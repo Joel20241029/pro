@@ -9,9 +9,8 @@ import type { GameSession } from "../game/GameSession";
 import { PatrolRapidView } from "./PatrolRapidView";
 import { PatrolThrowCue } from "./PatrolThrowCue";
 import type { WorldItem } from "./WorldInteraction";
+import { WORLD_ART } from "./config/WorldArtConfig";
 
-/** 旧单人出征沿用原尺寸。双人旋甩再放大约 30%，阴影和就绪提示同步缩放。 */
-const LOOK = { spriteSize: 49, actorScale: .75, spinScale: 1.625 };
 // 沿用村民气泡高度与字体。长句扩宽，蓄力时在箭头侧面留出阅读空间。
 const TIPS = { hint: "按住任一人往下拉，松手发射", call: PATROL.spin.name, width: 340, side: 147 } as const;
 
@@ -83,28 +82,24 @@ export class PatrolVisuals {
         const impact = this.cue.impact;
         const age = impact ? time - impact.started : 0;
         const landing = impact && age < .32 ? [{ index: impact.actor, at: impact.at, distance: 0,
-            lift: 10 * Math.sin(Math.PI * Math.min(1, age / .32)), rotation: 52, squash: 1 - .36 * (1 - age / .32) }] : [];
+            lift: 10 * Math.sin(Math.PI * Math.min(1, age / .32)), rotation: 52 }] : [];
         const spin = patrol?.spin;
-        const scale = LOOK.actorScale * (battle.patrol.spin ? LOOK.spinScale : 1);
         const angle = this.cue.orbitAngle;
         const pair = spin && angle !== null ? spin.actors.map((actor, i) => ({ ...actor, ...spin.orbit(i, angle) })) : spin?.actors;
         const actors = [...(pair ?? patrol?.units ?? []), ...landing];
         const ready = !!spin?.canGather && !blocked && this.game.patrolDragReady;
         actors.forEach((unit, i) => {
-            const { root, body, shadow, focus } = this.nodes[i];
+            const { root, body, focus } = this.nodes[i];
             root.visible = true;
-            shadow.scale(scale, scale);
             focus.visible = ready;
-            focus.scale(scale, scale);
             root.pos(unit.at.x, layout.worldY(unit.at.y));
             const seed = appearanceSeed(APPEARANCE_DOMAIN.patrol, battle.base.rng.world, battle.base.day, unit.index);
             const frame = PATROL_ACTOR_FRAMES[seed % PATROL_ACTOR_FRAMES.length];
-            const width = LOOK.spriteSize * scale * layout.personScale;
+            const width = this.art.widthForVisibleHeight(frame, WORLD_ART.villageActor.standingHeight);
             this.art.applyFrame(body, frame, width);
             body.pos(0, -("lift" in unit ? (unit.lift as number ?? 0) : 0));
             body.rotation = "rotation" in unit ? unit.rotation as number ?? 0 : 0;
-            body.scaleY = "squash" in unit ? unit.squash as number ?? 1 : 1;
-            body.scaleX = 1 / body.scaleY;
+            body.scale(1, 1);
             depth.push({ id: root.name, y: root.y, node: root });
         });
         this.updateTips(spin, dt);

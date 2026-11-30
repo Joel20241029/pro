@@ -1,3 +1,4 @@
+import type { ZHAO, HERO_BALANCE, ZhaoReturnMode } from "../config/ZhaoHeroConfig";
 import { EnemyKind, TowerKind, Trait } from "./GameConfig";
 import type { PatrolMode } from "../config/PatrolConfig";
 import type { TowerFlag, WaveRhythm } from "../config/DefenseConfig";
@@ -7,7 +8,7 @@ import type { VillagerQuality } from "../config/VillagerQuality";
 import type { DailyTaskDay } from "./DailyTaskState";
 import type { Expedition } from "./Expedition";
 export type Job = "WAITING" | "SEWING";
-export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId;
+export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId;
 export interface Person {
     id: string; name: string; sex: "MALE" | "FEMALE"; origin: "FOUNDER" | "TRAVELER" | "BORN";
     appearance: string; traits: Trait[]; generation: number;
@@ -54,6 +55,7 @@ export interface GameState {
     deliveryUnlocked?: true;
     /** 招募与尔币扣款同笔保存，缺席表示尚未招募。 */
     songLeiUnlocked?: true;
+    zhaoUnlocked?: true;
     /** 白天选择下次派谁。旧村缺此字段时沿用开局英雄智卓。 */
     selectedHero?: HeroChoice;
     /** 每村独立保存弹种等级。同弹种的所有塔共享升级结果。 */
@@ -74,6 +76,9 @@ export interface GameState {
         adults: string[]; elders: string[]; hungry?: true; reward?: NightReward; tactic: string; extraSlots?: (string | null)[];
         /** 每个新夜只有一名出战英雄，读档重打仍使用开战时的人选。 */
         activeHero?: HeroChoice;
+        /** 当前夜采用四英平衡，旧夜无标记维持之前参数。 */
+        heroBalance?: typeof HERO_BALANCE;
+        zhaoReturn?: ZhaoReturnMode;
         /** true 是路肩停车，ROUTE_HUNT 是沿路索敌。已开始的夜战保留其战前规则。 */
         deliveryPatrol?: true | typeof DELIVERY_PATROL_HUNT;
         /** 单英雄规则以前的战前快照。 */

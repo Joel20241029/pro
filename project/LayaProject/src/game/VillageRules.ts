@@ -1,3 +1,5 @@
+import { HERO_BALANCE, ZHAO, ZHAO_OUTLET_RETURN } from "../config/ZhaoHeroConfig";
+import { zhaoRecruitmentReason } from "./DeliverySortie";
 import { QUALITY_CHANCE_SCALE, rollVillagerQuality, VILLAGER_QUALITY } from "../config/VillagerQuality";
 import { ADULT_APPEARANCE, RULE, TRAIT_POOL, TOWERS, TowerKind, VILLAGER_NAMES } from "./GameConfig";
 import { PATROL_MODE, PatrolMode } from "../config/PatrolConfig";
@@ -67,7 +69,7 @@ export type Command = {
 } | {
     type: "PATROL_UPGRADE";
 } | {
-    type: "RECRUIT_DELIVERY" | "RECRUIT_SONGLEI";
+    type: "RECRUIT_DELIVERY" | "RECRUIT_SONGLEI" | "RECRUIT_ZHAO";
 } | {
     type: "SELECT_HERO";
     id: HeroChoice;
@@ -174,9 +176,18 @@ export function applyCommand(s: GameState, c: Command) {
             s.songLeiUnlocked = true;
             break;
         }
+        case "RECRUIT_ZHAO": {
+            requireRule(s.phase === "DAY", "只能在白天招募");
+            const reason = zhaoRecruitmentReason(s);
+            requireRule(!reason, reason ?? "");
+            spend(s, ZHAO.recruitment.coins);
+            s.zhaoUnlocked = true;
+            break;
+        }
         case "SELECT_HERO":
             requireRule(c.id === HERO.actorId || (c.id === DELIVERY_HERO.actorId && s.deliveryUnlocked === true) ||
-                (c.id === SONGLEI.actorId && s.songLeiUnlocked === true), "此英雄尚未加入村庄");
+                (c.id === SONGLEI.actorId && s.songLeiUnlocked === true) ||
+                (c.id === ZHAO.actorId && s.zhaoUnlocked === true), "此英雄尚未加入村庄");
             s.selectedHero = c.id;
             break;
         case "TACTIC_LEARN":
@@ -328,12 +339,13 @@ export function applyCommand(s: GameState, c: Command) {
             const reward = economy(s);
             s.night = { adults: s.people.filter(p => isAvailableAdult(s, p)).map(p => p.id), elders: s.people.filter(isElder).map(p => p.id),
                 reward, tactic: s.tactics.equipped, activeHero: s.selectedHero ?? HERO.actorId, extendedHeroSortie: SLOWER_HERO_SORTIE,
-                reinforcedEnemies: true, spreadEnemyFormation: true, returnPoint: nightReturnPoint(s) };
+                reinforcedEnemies: true, spreadEnemyFormation: true, heroBalance: HERO_BALANCE, returnPoint: nightReturnPoint(s) };
             if (s.rewardDie !== undefined) {
                 s.night.rewardDie = s.rewardDie;
                 delete s.rewardDie;
             }
             if (s.night.activeHero === DELIVERY_HERO.actorId) s.night.deliveryPatrol = DELIVERY_PATROL_HUNT;
+            if (s.night.activeHero === ZHAO.actorId) s.night.zhaoReturn = ZHAO_OUTLET_RETURN;
             if (s.tactics.extraSlots) s.night.extraSlots = s.tactics.extraSlots.slice();
             if (s.patrol.captain) {
                 s.night.patrolSquad = true;

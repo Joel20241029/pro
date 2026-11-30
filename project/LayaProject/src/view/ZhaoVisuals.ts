@@ -1,0 +1,161 @@
+import { ZHAO } from "../config/ZhaoHeroConfig";
+import { RULE } from "../config/RuleConfig";
+import type { BattleSimulation, CombatFeedback, Enemy } from "../game/BattleSimulation";
+import { enemyPoint } from "../game/BattleRoad";
+import type { GameLayout } from "./GameLayout";
+import { HeroStroll } from "./HeroStroll";
+import type { SpriteFrames } from "./SpriteFrames";
+import type { WorldItem } from "./WorldInteraction";
+import { WORLD_ART } from "./config/WorldArtConfig";
+
+const STOPS = [{ x: 448, y: 926 }, { x: 483, y: 979 }, { x: 419, y: 1001 }, { x: 405, y: 947 }] as const;
+/** 已审轮辐四相按实际移动距离前进。战斗光环尺寸只控制画面，不影响命中判定。 */
+const FX = {
+    lift: 57, outletLift: 94, topPadding: 6, rampSeconds: .38, fallSeconds: .33, impactSeconds: .42,
+    wheelPhaseDistance: 8, wheelPhases: 4, legacyCanvasWidth: 153, wheelHubX: 8,
+    purple: "#a171ff", core: "#f4e4ff", dim: "#634ba8", amber: "#ffc079"
+} as const;
+
+export function zhaoLiftHeight(enemy: Enemy, tick: number) {
+    if (!enemy.zhaoLift) return 0;
+    const { start, until, route } = enemy.zhaoLift;
+    if (route?.stages) {
+        const { riseEnd, descentAt } = route.stages;
+        const ratio = Math.max(0, Math.min(1, (tick - start) / (riseEnd - start), (until - tick) / (until - descentAt)));
+        return FX.outletLift * ratio * ratio * (3 - 2 * ratio);
+    }
+    const rising = Math.max(0, Math.min(1, (tick - start) * RULE.step / FX.rampSeconds));
+    const falling = Math.max(0, Math.min(1, 1 - (until - tick) * RULE.step / FX.fallSeconds));
+    return FX.lift * Math.sin(rising * Math.PI / 2) * (1 - falling * falling);
+}
+
+/** 按落点到地图画布顶边的空间限制抬升，整段使用同一上限。 */
+export function zhaoLiftPose(enemy: Enemy, tick: number, layout: GameLayout) {
+    const lift = zhaoLiftHeight(enemy, tick);
+    const route = enemy.zhaoLift?.route;
+    if (!route?.stages) return { lift, degrees: 0 };
+    const goalY = layout.worldY(enemyPoint({ ...enemy, progress: route.to }).y);
+    return { lift, degrees: 0, ceiling: { nominal: FX.outletLift, space: goalY - FX.topPadding } };
+}
+
+type Impact = { event: Extract<CombatFeedback, { type: "zhaoHit" | "zhaoFall" }>; start: number };
+
+export class ZhaoVisuals {
+    readonly stroll = new HeroStroll(STOPS);
+    readonly body = new Laya.Sprite();
+    private readonly effects = new Laya.Sprite();
+    private readonly impacts: Impact[] = [];
+    private battle: BattleSimulation | null = null;
+    private at: { x: number; y: number } | null = null;
+    private distance = 0;
+
+    constructor(world: Laya.Sprite, private readonly art: SpriteFrames) {
+        this.body.name = ZHAO.actorId;
+        this.body.hitArea = new Laya.Rectangle();
+        this.effects.name = "ZhaoGravityWave";
+        for (const node of [this.body, this.effects]) {
+            node.visible = node.mouseEnabled = false;
+            world.addChild(node);
+        }
+    }
+
+    get hasImpact() { return this.impacts.length > 0; }
+
+    update(battle: BattleSimulation | null, layout: GameLayout, events: readonly CombatFeedback[], clock: number,
+        day: boolean, pickable: boolean): WorldItem[] {
+        if (this.battle !== battle) {
+            this.impacts.length = 0;
+            this.at = null;
+            this.distance = 0;
+        }
+        this.battle = battle;
+        const zhao = battle?.zhao;
+        const active = this.art.ready("night") && zhao && !battle.outcome && zhao.phase !== "resting" ? zhao : null;
+        const strolling = day && this.art.ready("village");
+        this.body.visible = !!active || strolling;
+        this.body.mouseEnabled = strolling && pickable;
+        this.effects.visible = !!zhao && this.art.ready("night");
+        const depth: WorldItem[] = [];
+        const g = this.effects.graphics;
+        g.clear();
+        const tick = Math.max(0, (battle?.tick ?? 0) - 1);
+        const width = this.art.ready("village") ?
+            this.art.widthForVisibleHeight(ZHAO.spritePrefix + "_down_idle", WORLD_ART.villageActor.standingHeight) : 0;
+        const hubHeight = ZHAO.launchHeight * width / FX.legacyCanvasWidth;
+        if (this.body.visible) {
+            const pos = active ? active.position : null;
+            const at = pos ? { x: pos.x, y: layout.worldY(pos.y) } : this.stroll.position(layout);
+            const direction = (active?.direction ?? this.stroll.direction).toLowerCase();
+            const side = direction === "left" || direction === "right";
+            let moving = this.stroll.walking;
+            if (active) {
+                const step = this.at ? Math.hypot(pos.x - this.at.x, pos.y - this.at.y) : 0;
+                moving = step > 0;
+                this.distance += step;
+                this.at = { ...pos };
+            } else this.at = null;
+            const root = `${ZHAO.spritePrefix}_${direction}`;
+            const phase = Math.floor((active ? this.distance : this.stroll.travel.distance) / FX.wheelPhaseDistance) % FX.wheelPhases;
+            let frame = root + (side ? `_roll_0${moving ? phase : 0}` : "_idle");
+            if (active && active.attackAt !== null) {
+                if (direction === "right" && (active.flight || tick > active.attackAt))
+                    frame = root + `_attack_0${active.flight ? 2 + Number(tick > active.flight.start) : 1}`;
+                if (!active.flight) {
+                    const progress = Math.min(1, (tick - active.attackAt) * RULE.step / ZHAO.windupSeconds);
+                    const y = at.y - hubHeight;
+                    const hubX = at.x + (direction === "left" ? FX.wheelHubX : direction === "right" ? -FX.wheelHubX : 0);
+                    g.drawCircle(hubX, y, 6 + 9 * progress, null, FX.purple, 2.5);
+                    g.drawCircle(hubX, y, 2 + 2 * progress, FX.core);
+                }
+            }
+            this.art.applyFrame(this.body, frame, width);
+            this.body.pos(at.x, at.y);
+            if (strolling) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
+            depth.push({ id: ZHAO.actorId, node: this.body, y: at.y });
+        }
+        if (!this.effects.visible) return depth;
+        const flight = zhao.flight;
+        if (flight) {
+            const p = Math.min(1, Math.max(0, (tick - flight.start) / (flight.landing - flight.start)));
+            const fromY = layout.worldY(flight.from.y) - hubHeight, toY = layout.worldY(flight.at.y) - ZHAO.launchHeight;
+            const dx = flight.at.x - flight.from.x, dy = toY - fromY, length = Math.hypot(dx, dy) || 1;
+            const ux = dx / length, uy = dy / length, x = flight.from.x + dx * p, y = fromY + dy * p;
+            for (const offset of [24, 12, 0]) {
+                const shape: number[] = [];
+                for (let i = -5; i <= 5; i++) {
+                    const v = i / 5, forward = 15 * (1 - v * v) - offset, across = v * (offset ? 12 : 21);
+                    shape.push(forward * ux - across * uy, forward * uy + across * ux);
+                }
+                g.drawLines(x, y, shape, offset ? FX.dim : FX.purple, offset ? 2 : 8);
+                if (!offset) g.drawLines(x, y, shape, FX.core, 2.5);
+            }
+        }
+        for (const e of battle.enemies) if (e.hp > 0 && e.zhaoLift && !e.zhaoLift.route) {
+            const at = enemyPoint(e), y = layout.worldY(at.y), lift = zhaoLiftHeight(e, tick);
+            g.drawEllipse(at.x, y, 21, 5, null, FX.dim, 1.5);
+            for (const offset of [8, 23]) {
+                g.drawEllipse(at.x, y - lift - offset, 21 + offset / 6, 5, null, FX.purple, 3);
+                g.drawEllipse(at.x, y - lift - offset, 20 + offset / 6, 4, null, FX.core, 1);
+            }
+        }
+        for (const event of events) {
+            if ((event.type === "zhaoHit" && !event.hurt.some(enemy => enemy.zhaoLift?.route)) ||
+                (event.type === "zhaoFall" && !zhao.returnToSpawn))
+                this.impacts.push({ event, start: clock });
+        }
+        while (this.impacts.length && clock - this.impacts[0].start >= FX.impactSeconds) this.impacts.shift();
+        for (const { event, start } of this.impacts) {
+            const delta = Math.max(0, (clock - start) / FX.impactSeconds);
+            const fall = event.type === "zhaoFall", { x } = event.at, y = layout.worldY(event.at.y) - (fall ? 0 : ZHAO.launchHeight);
+            g.drawEllipse(x, y, 9 + delta * 31, (fall ? 4 : 8) + delta * (fall ? 6 : 18), null,
+                fall ? FX.amber : FX.purple, 3 * (1 - delta));
+            for (let i = 0; i < 6; i++) {
+                const angle = i * Math.PI / 3;
+                g.drawCircle(x + Math.cos(angle) * (9 + delta * 32), y + Math.sin(angle) * (fall ? 8 : 19) - (fall ? delta * 11 : 0),
+                    (fall ? 3 : 2) * (1 - delta), fall ? FX.amber : FX.core);
+            }
+        }
+        depth.push({ id: this.effects.name, node: this.effects, y: layout.worldY(900) });
+        return depth;
+    }
+}

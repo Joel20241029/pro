@@ -1,3 +1,4 @@
+import { ZhaoVisuals, zhaoLiftPose } from "./ZhaoVisuals";
 import { CombatPresentation } from "./CombatPresentation";
 import { EnemyVisuals, enemyImpactLift } from "./EnemyVisuals";
 import { EssenceFeedback, GameSession } from "../game/GameSession";
@@ -89,6 +90,7 @@ export class VillageWorld {
     private heroVisuals = new HeroVisuals(this.world, this.art);
     private songLeiVisuals = new HeroVisuals(this.world, this.art, SONGLEI);
     private deliveryVisuals = new DeliveryHeroVisuals(this.world, this.art);
+    private zhaoVisuals = new ZhaoVisuals(this.world, this.art);
     private patrolTimer: Laya.Text | undefined;
     private patrolGlow: Laya.Sprite | undefined;
     private factoryLight: Laya.Sprite;
@@ -121,7 +123,7 @@ export class VillageWorld {
     private villageMotionSeconds = 0;
     private hitTop = new Laya.Point();
     private hitBottom = new Laya.Point();
-    get hasPatrolImpact() { return this.feedback.hasPatrolImpact || !!this.patrolVisuals?.hasLanding || this.deliveryVisuals.hasImpact; }
+    get hasPatrolImpact() { return this.feedback.hasPatrolImpact || !!this.patrolVisuals?.hasLanding || this.deliveryVisuals.hasImpact || this.zhaoVisuals.hasImpact; }
     get hasEnemyDeaths() { return this.feedback.deaths.size > 0; }
     constructor(private game: GameSession, private art: SpriteFrames, private ui: UiWidgets, private layout: GameLayout,
         houseClicked: (name: string, visual: BuildingVisuals) => void, personClicked: (id: string) => void, private playDefeat?: () => void,
@@ -130,7 +132,7 @@ export class VillageWorld {
         this.rage = new TowerRageEffects(this.world, art);
         this.shield = new GateShieldEffects(this.world, art);
         this.summon = new SummonChargeVisuals(this.world, art);
-        const clickNodes: Laya.Sprite[] = [this.heroVisuals.body, this.deliveryVisuals.body, this.songLeiVisuals.body];
+        const clickNodes: Laya.Sprite[] = [this.heroVisuals.body, this.deliveryVisuals.body, this.songLeiVisuals.body, this.zhaoVisuals.body];
         for (const p of this.scene.props) {
             const node = new Laya.Sprite();
             node.name = p.id;
@@ -259,6 +261,7 @@ export class VillageWorld {
         this.heroVisuals.stroll.reset();
         this.deliveryVisuals.stroll.reset();
         this.songLeiVisuals.stroll.reset();
+        this.zhaoVisuals.stroll.reset();
         this.heroTip.hide();
         this.deliveryTip.hide();
         this.nextHeroSpeech = HERO_SPEECH.first;
@@ -280,7 +283,7 @@ export class VillageWorld {
         const previous = this.layout, scene = layoutVillage(next);
         this.walkNavigation = this.navigation(scene);
         this.motion.relayout(this.walkNavigation, scene.stops, p => ({ x: p.x, y: next.worldY(previous.referenceY(p.y)) }));
-        for (const visual of [this.heroVisuals, this.deliveryVisuals, this.songLeiVisuals])
+        for (const visual of [this.heroVisuals, this.deliveryVisuals, this.songLeiVisuals, this.zhaoVisuals])
             visual.stroll.relayout(previous, next, this.walkNavigation);
         this.layout = next;
         this.scene = scene;
@@ -358,7 +361,7 @@ export class VillageWorld {
         if (advancing) {
             if (s?.phase === "DAY" || s?.phase === "NIGHT") this.villageMotionSeconds += visualTime;
             const gateTraffic = daylight ? this.motion.crossingGate(this.layout.gateY)
-                : this.game.battle?.hero?.atGate === true || this.game.battle?.delivery?.atGate === true;
+                : this.game.battle?.hero?.atGate === true || this.game.battle?.delivery?.atGate === true || this.game.battle?.zhao?.atGate === true;
             this.props.forEach(p => p.visual?.advance(visualTime, s?.phase === "NIGHT",
                 p.id === "building:gate" && gateTraffic));
             if (daylight) this.villageBuildingAmbient.advance(visualTime, false, false);
@@ -385,6 +388,7 @@ export class VillageWorld {
                     this.nextDeliverySpeech = Math.max(0, this.nextDeliverySpeech - visualDelta);
                 }
                 if (s.songLeiUnlocked) this.songLeiVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
+                if (s.zhaoUnlocked) this.zhaoVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
                 const visible = (id: string) => {
                     if (!this.motion.visiblePeople.some(p => p.id === id)) return false;
                     const pose = this.motion.get(id);
@@ -457,6 +461,7 @@ export class VillageWorld {
             this.heroVisuals.update(null, this.layout, []);
             this.deliveryVisuals.update(null, this.layout, [], 0, 0, false, false);
             this.songLeiVisuals.update(null, this.layout, []);
+            this.zhaoVisuals.update(null, this.layout, [], 0, false, false);
             this.rage.update(null, []);
             this.shield.reset();
             depth.sort(compareDepth).forEach((p, i) => p.node.zIndex = i);
@@ -646,7 +651,8 @@ export class VillageWorld {
                     this.feedback.flashing(e.seq), this.feedback.deathPose(e.seq), this.feedback.hitShake(e.seq), mindTime,
                     this.feedback.zhouLoveCue(e.seq), e.hp > 0 && presentation.isPoisoned(e.seq), this.feedback.burstAge(e.seq),
                     e.hp > 0 && (deliveryEnemySlow(e, presentation.tick) > 0 || (e.slowTicks > 0 && this.feedback.frosted(e.seq))),
-                    this.feedback.patrolImpactAge(e.seq), this.feedback.patrolAir(e.seq),
+                    this.feedback.patrolImpactAge(e.seq), e.hp > 0 && e.zhaoLift ?
+                        zhaoLiftPose(e, presentation.tick - 1, this.layout) : this.feedback.patrolAir(e.seq),
                     heroImpact?.delivery || heroImpact?.electric ? undefined : heroImpact?.age,
                     electric.paralyzed || electric.age !== undefined ? electric : undefined);
                 const recoil = this.feedback.patrolRecoil(e.seq, verticalScale);
@@ -676,9 +682,11 @@ export class VillageWorld {
             this.feedback.presentationTick, dayHero && s.deliveryUnlocked === true, !this.residentCuesBlocked);
         const songLeiDepth = this.songLeiVisuals.update(presentation, this.layout, events, this.feedback.time,
             dayHero && s.songLeiUnlocked === true, !this.residentCuesBlocked);
-        [...depth, ...rageDepth, ...shieldDepth, ...summonDepth, ...patrolDepth, ...heroDepth, ...deliveryDepth, ...songLeiDepth]
+        const zhaoDepth = this.zhaoVisuals.update(presentation, this.layout, events, this.feedback.time,
+            dayHero && s.zhaoUnlocked === true, !this.residentCuesBlocked);
+        [...depth, ...zhaoDepth, ...rageDepth, ...shieldDepth, ...summonDepth, ...patrolDepth, ...heroDepth, ...deliveryDepth, ...songLeiDepth]
             .sort(compareDepth).forEach((p, i) => p.node.zIndex = i);
-        this.interaction.update((dayHero ? [...depth, ...heroDepth, ...deliveryDepth, ...songLeiDepth] : depth).sort(compareDepth));
+        this.interaction.update((dayHero ? [...depth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...zhaoDepth] : depth).sort(compareDepth));
         return events.some(event => event.type === "mercy");
     }
 }

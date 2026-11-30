@@ -1,3 +1,4 @@
+import { ZHAO } from "../../config/ZhaoHeroConfig";
 import { nightRewardMultiplier } from "../../config/ShopConfig";
 import { PATROL, PATROL_ACTOR_FRAMES, PATROL_MODE } from "../../config/PatrolConfig";
 import { HERO, SONGLEI } from "../../config/HeroConfig";
@@ -148,7 +149,7 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
     ctx.ui.label(patrol, captain ? rapid ? PATROL.rapid.name : PATROL.spin.name : `${PATROL.role}待任命`,
         132, 49, 330, 32, captain ? C.ink : C.muted, true, 49);
     ctx.ui.button(patrol, "?", 499, 29, 61, () => ctx.open({ type: "nightPatrolHelp", back: p }), C.muted, 56);
-    const hero = s.selectedHero === SONGLEI.actorId ? SONGLEI : s.selectedHero === DELIVERY_HERO.actorId ? DELIVERY_HERO : HERO;
+    const hero = s.selectedHero === ZHAO.actorId ? ZHAO : s.selectedHero === SONGLEI.actorId ? SONGLEI : s.selectedHero === DELIVERY_HERO.actorId ? DELIVERY_HERO : HERO;
     const heroRow = new Laya.Sprite();
     heroRow.y = patrol.y + v.patrol + v.gap; body.content.addChild(heroRow);
     ctx.art.panel(heroRow, "panel_card", cardWidth, v.hero);

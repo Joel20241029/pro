@@ -42,7 +42,7 @@ export class HeroVisuals {
             node.mouseEnabled = node.visible = false;
             world.addChild(node);
         }
-        this.shadow.graphics.drawEllipse(0, 1, ART.shadowWidth * WORLD_ART.heroScale, ART.shadowHeight * WORLD_ART.heroScale,
+        this.shadow.graphics.drawEllipse(0, 1, ART.shadowWidth, ART.shadowHeight,
             "rgba(48,29,31,.38)", null, 0);
     }
 
@@ -72,6 +72,8 @@ export class HeroVisuals {
         this.body.mouseEnabled = strolling && pickable;
         this.effects.visible = show && this.strikes.length > 0;
         const depth: WorldItem[] = [];
+        const width = ready ? this.art.widthForVisibleHeight(this.model.spritePrefix + "_down_idle", WORLD_ART.villageActor.standingHeight) : 0;
+        const poseScale = width / ART.size;
         if (this.body.visible) {
             const contact = nightPose && this.contact?.hit;
             const direction = contact?.direction ?? nightPose?.direction ?? this.stroll.direction;
@@ -83,10 +85,6 @@ export class HeroVisuals {
             const at = combatPosition ? { x: combatPosition.x, y: layout.worldY(combatPosition.y) }
                 : this.stroll.position(layout);
             const villageWalk = strolling && !nightPose;
-            const battleWidth = ART.size * WORLD_ART.heroScale;
-            const width = villageWalk
-                ? this.art.widthForVisibleHeight(this.model.spritePrefix + "_down_idle", WORLD_ART.villageActor.standingHeight)
-                : battleWidth;
             const travel = villageWalk ? this.stroll.travel : undefined;
             const walkFrame = this.walk.frameAt(this.model.actorId, { ...at, direction, walking: motion === "walk", travel },
                 root + "_walk", width, layout, time);
@@ -96,7 +94,7 @@ export class HeroVisuals {
             this.body.scaleX = mirror ? -1 : 1;
             this.body.pos(at.x, at.y);
             if (strolling) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
-            this.shadow.scaleX = this.shadow.scaleY = width / battleWidth;
+            this.shadow.scaleX = this.shadow.scaleY = poseScale;
             this.shadow.pos(at.x, at.y);
             depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
                 { id: this.body.name, node: this.body, y: at.y });
@@ -107,7 +105,7 @@ export class HeroVisuals {
             let top = 0;
             for (const { hit, since } of this.strikes) {
                 const progress = (time - since) / ART.arcTime, fade = 1 - progress * progress;
-                const x = hit.at.x, y = layout.worldY(hit.at.y) - ART.armY * WORLD_ART.heroScale;
+                const x = hit.at.x, y = layout.worldY(hit.at.y) - ART.armY * poseScale;
                 const sweep = hit.strike === 0 ? 1 : -1;
                 const angle = AIM[hit.direction] + sweep * (progress - .5) * .46;
                 const radius = ART.arcRadius * (.82 + .36 * progress);

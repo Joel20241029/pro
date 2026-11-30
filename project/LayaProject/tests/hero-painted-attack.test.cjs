@@ -7,9 +7,14 @@ const { DeliverySortie } = read('game/DeliverySortie');
 const { HeroSortie } = read('game/HeroSortie');
 const { HERO, SONGLEI } = read('config/HeroConfig');
 const { RULE } = read('config/RuleConfig');
-const { WORLD_ART } = read('view/config/WorldArtConfig');
 const clips = new Map(require('../../../res/animations.json').animations.map(clip => [clip.id, clip]));
+const frames = require("../../../res/atlases/frames.json").frames;
 const art = {
+    widthForVisibleHeight: SpriteFrames.prototype.widthForVisibleHeight,
+    contentBounds: id => {
+        const f = frames[id];
+        return f.rotated ? { ...f, rect: { ...f.rect, w: f.rect.h, h: f.rect.w } } : f;
+    },
     ready: () => true,
     animation: id => { assert(clips.has(id), id); return clips.get(id); },
     frameId: SpriteFrames.prototype.frameId,
@@ -54,8 +59,8 @@ test('the complete painted throw hands the bag to one projectile on the release 
                     left: [-19.02, -33.81], right: [36.6, -29.78] };
                 const [handX, handY] = hands[direction];
                 assert(Math.abs(bag.rotation)===0);
-                assert(Math.abs(bag.x - bag.width * 10.875/59 - view.body.x - handX*WORLD_ART.heroScale)<.25);
-                assert(Math.abs(bag.y - bag.width * 20.635/59 - hero.position.y - handY*WORLD_ART.heroScale)<.25);
+                assert(Math.abs(bag.x - bag.width * 10.875/59 - view.body.x - handX*view.body.width/127.5)<.25);
+                assert(Math.abs(bag.y - bag.width * 20.635/59 - hero.position.y - handY*view.body.width/127.5)<.25);
             }
             if (event?.type === 'deliveryHit') {
                 assert.equal(view.body.frame, 'hero_delivery_' + direction + '_idle');

@@ -70,7 +70,13 @@ test('the summon and its twenty rendered doubles use the same villager chief art
     global.Laya = { Sprite };
     try {
         const world = new Sprite(), frames = new Map();
-        const art = { ready: stage => stage === 'village', animation: id => heroClips.get(id), applyFrame: (node, frame) => frames.set(node, frame) };
+        const source = require('../../../res/atlases/frames.json').frames[HERO.spritePrefix + '_down_idle'];
+        const art = { ready: stage => stage === 'village', animation: id => heroClips.get(id),
+            widthForVisibleHeight: (id, height) => {
+                assert.equal(id, HERO.spritePrefix + '_down_idle');
+                return height * source.sourceSize.w / (source.rotated ? source.rect.w : source.rect.h);
+            },
+            applyFrame: (node, frame, width) => { frames.set(node, frame); node.width = width; } };
         const visual = new SummonChargeVisuals(world, art), b = battle();
         gathered(b);
         for (let i = 0; i < 16; i++) b.step();
@@ -81,6 +87,8 @@ test('the summon and its twenty rendered doubles use the same villager chief art
         const units = world.children.filter(node => node.name.startsWith('SummonedVillager:'));
         assert.equal(units.length, SUMMON_CHARGE.count);
         assert(units.every(unit => unit.visible && frames.get(unit.children[1]).startsWith(HERO.spritePrefix + '_')));
+        assert(units.every(unit => unit.children[1].width === art.widthForVisibleHeight(HERO.spritePrefix + '_down_idle', 96)
+            && unit.children[1].scaleY === 1));
         assert.equal(frames.get(units[0].children[1]), frames.get(units[1].children[1]));
         assert(units[0].children[1].scaleX < 0 && units[1].children[1].scaleX > 0);
     } finally { global.Laya = saved; }

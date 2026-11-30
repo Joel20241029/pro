@@ -25,7 +25,8 @@ export function atlasGroup(asset) {
         case 'terrain': return 'terrain';
         case 'decorations': return 'map';
         case 'building-parts': return 'buildings';
-        case 'characters': {
+        case 'characters':
+            if (asset.id.startsWith('hero_zhaoliang_')) return asset.id.includes('_attack_') ? 'delivery_combat' : 'heroes'; {
             if (asset.id.startsWith('hero_delivery_'))
                 return /_(ride(?:_\d+)?|attack_\d+|windup|throw|recover)$/.test(asset.id) ? 'delivery_combat' : 'heroes';
             return /^hero_(zhizhuo|songlei)_/.test(asset.id) ? 'heroes' : 'characters';

@@ -1,3 +1,4 @@
+import { HERO_TUNING } from "../config/ZhaoHeroConfig";
 import { ExtendedHeroSortie, HERO, SLOWER_HERO_SORTIE, SONGLEI } from "../config/HeroConfig";
 import type { WaveRhythm } from "../config/DefenseConfig";
 import { ENEMIES } from "../config/EnemyConfig";
@@ -23,8 +24,8 @@ const DIRECTIONS: Record<Direction, RoadPoint> = {
     UP: { x: 0, y: -1 }, DOWN: { x: 0, y: 1 }, LEFT: { x: -1, y: 0 }, RIGHT: { x: 1, y: 0 }
 };
 /** 村委会预览与战斗快照共用单瓶伤害，按当夜成长取整。 */
-export function heroStrikeDamage(day: number, rhythm: WaveRhythm | undefined, solo = true, electric = false) {
-    return Math.floor((electric ? SONGLEI.damage : solo ? HERO.duel.bottleDamage : HERO.bottleDamage) *
+export function heroStrikeDamage(day: number, rhythm: WaveRhythm | undefined, solo = true, electric = false, balanced = true) {
+    return Math.floor((electric ? (balanced ? HERO_TUNING.electric : SONGLEI.damage) : solo ? (balanced ? HERO_TUNING.bottle : HERO.duel.bottleDamage) : HERO.bottleDamage) *
         (rhythm === undefined ? enemyPower(day) : waveDifficulty(day, rhythm).health));
 }
 

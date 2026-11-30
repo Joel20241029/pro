@@ -1,9 +1,10 @@
+import { HERO_BALANCE, ZHAO } from "../config/ZhaoHeroConfig";
 import { appearanceSeed, APPEARANCE_DOMAIN } from "./EnemySeed";
 import { COMBAT, FIXED_NIGHT, isDenseWave, REINFORCED_NIGHT, WAVE, WAVE_RHYTHM } from "../config/DefenseConfig";
 import { HEAVY_ORDINARY } from "../config/EnemyConfig";
 import { PATROL } from "../config/PatrolConfig";
 import { HERO, SONGLEI } from "../config/HeroConfig";
-import { DELIVERY_HERO } from "../config/DeliveryHeroConfig";
+import { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import { towerStats } from "./TowerStats";
 import { ENEMIES, EnemyKind, PADS, RULE, TOWERS, TowerKind } from "./GameConfig";
 import { enemyPoint, onBattleRoad, PATH_LENGTH, RoadPoint, spreadRoadLane } from "./BattleRoad";
@@ -16,7 +17,7 @@ import { DRAGON_POISON, HAND_SPEED, KING_MERCY_TACTIC, TIMED_BLAST, TacticDefini
 import { EnemyRoadStep, SummonCharge, SummonCollision } from "./SummonCharge";
 import { Patrol, PatrolTarget } from "./Patrol";
 import { HeroSortie, heroStrikeDamage, HeroHit, HeroTarget, paralyzed } from "./HeroSortie";
-import { DeliverySortie, deliveryDamage, deliveryEnemySlow, DeliveryEvent } from "./DeliverySortie";
+import { zhaoAirborne, zhaoReturnProgress, zhaoDamage, type ZhaoEvent, DeliverySortie, deliveryDamage, deliveryEnemySlow, DeliveryEvent } from "./DeliverySortie";
 import type { DailyTaskCombat } from "./DailyTaskCombat";
 export interface Enemy {
     seq: number;
@@ -36,6 +37,11 @@ export interface Enemy {
     deliverySlowUntil?: number;
     /** 麻痹截止战斗步；每次开战按战前快照重演，不单独存储。 */
     paralyzedUntil?: number;
+    /** 仅赵靓回抛规则的敌人记录。召唤怪从召唤时的进度出场。 */
+    spawnProgress?: number;
+    zhaoLift?: { start: number; until: number; damage: number; route?: {
+        from: number; to: number; stages?: { riseEnd: number; descentAt: number }
+    } };
     born: number;
     summoned: number;
 }
@@ -57,7 +63,7 @@ export type CombatFeedback = { type: "shot"; shot: Shot; target: number; hurt: E
     { type: "poison"; hurt: Enemy[] } |
     { type: "zhouLove"; cleared: boolean; targets: Enemy[] } |
     { type: "patrolLanding"; at: RoadPoint; actor: number; tick: number; radius: number } |
-    ({ type: "heroHit"; tick: number } & HeroHit) | DeliveryEvent |
+    ({ type: "heroHit"; tick: number } & HeroHit) | DeliveryEvent | ZhaoEvent |
     ({ type: "summon"; tick: number } & SummonCollision) |
     ({ type: "patrol"; tick: number } & SummonCollision);
 export class BattleSimulation {
@@ -77,6 +83,7 @@ export class BattleSimulation {
     readonly patrol: Patrol | null;
     readonly hero: HeroSortie | null;
     readonly delivery: DeliverySortie | null;
+    readonly zhao: DeliverySortie | null;
     summonCharge: SummonCharge | null = null;
     blastAt: Readonly<RoadPoint> | null = null;
     private tapWindow: { remaining: number; taps: number } | null = null;
@@ -110,14 +117,16 @@ export class BattleSimulation {
             ? Math.min(REINFORCED_NIGHT.maximumHealthPercent, REINFORCED_NIGHT.initialHealthPercent + (state.day - 1) * REINFORCED_NIGHT.healthPercentPerNight)
             : 100;
         this.patrol = this.base.patrol.captain ? new Patrol(this.base) : null;
-        const night = state.night, solo = night.activeHero !== undefined;
+        const night = state.night, solo = night.activeHero !== undefined, balanced = night.heroBalance === HERO_BALANCE;
         // 旧双人测试快照由智卓出战。更早尚未启用英雄的夜战维持原样。
         const selected = night.activeHero ?? (night.heroSortie ? HERO.actorId : night.deliveryHero ? DELIVERY_HERO.actorId : undefined);
         this.hero = selected === HERO.actorId || selected === SONGLEI.actorId
-            ? new HeroSortie(heroStrikeDamage(state.day, state.wave.rhythm, solo, selected === SONGLEI.actorId),
+            ? new HeroSortie(heroStrikeDamage(state.day, state.wave.rhythm, solo, selected === SONGLEI.actorId, balanced),
                 night.reinforcedEnemies === true, night.extendedHeroSortie, solo, selected) : null;
         this.delivery = selected === DELIVERY_HERO.actorId
-            ? new DeliverySortie(deliveryDamage(state.day, state.wave.rhythm, solo), solo, night.deliveryPatrol) : null;
+            ? new DeliverySortie(deliveryDamage(state.day, state.wave.rhythm, solo, balanced), solo, night.deliveryPatrol) : null;
+        this.zhao = selected === ZHAO.actorId
+            ? new DeliverySortie(zhaoDamage(state.day, state.wave.rhythm), true, DELIVERY_PATROL_HUNT, true, night.zhaoReturn) : null;
         const loadout = [state.night.tactic, ...(state.night.extraSlots ?? [])];
         this.tactics = loadout.filter(id => id !== null).map(id => ({ ...tacticDefinition(id) }));
         this.tactic = this.tactics[0];
@@ -303,6 +312,7 @@ export class BattleSimulation {
         const seq = this.seq++;
         const roadLane = this.base.night!.spreadEnemyFormation ? spreadRoadLane(seq) : undefined;
         this.enemies.push({ seq, kind, appearanceSeed: seed, progress, roadLane, walkDistance: 0, hp, maxHp, speed: baseSpeed * speedScale * (affix === "FAST" ? COMBAT.fastSpeed : affix === "STURDY" ? COMBAT.sturdySpeed : 1), slow: 0, slowTicks: 0, born: this.tick, summoned: 0 });
+        if (this.zhao?.returnToSpawn) this.enemies[this.enemies.length - 1].spawnProgress = progress;
         if (this.poison) this.infect(seq);
     }
     step(realSeconds = RULE.step / RULE.battleSpeed) {
@@ -335,15 +345,29 @@ export class BattleSimulation {
         const traces: EnemyRoadStep[] = [];
         const patrolTargets: PatrolTarget[] = [];
         const heroTargets: HeroTarget[] = [];
+        const ranged = this.delivery ?? this.zhao;
         for (const e of this.enemies) {
+            let returned = false;
+            if (e.zhaoLift && !zhaoAirborne(e, this.tick)) {
+                const { damage, route } = e.zhaoLift;
+                delete e.zhaoLift;
+                if (e.hp > 0) {
+                    if (route) { e.progress = route.to; returned = true; }
+                    e.hp -= damage;
+                    this.feedback.push({ type: "zhaoFall", at: enemyPoint(e), hurt: [{ ...e }], tick: this.tick });
+                    if (e.hp <= 0) continue;
+                }
+            }
+            const carried = zhaoAirborne(e, this.tick) && e.zhaoLift?.route;
+            if (carried) e.progress = zhaoReturnProgress(e.zhaoLift, this.tick);
             const startProgress = e.progress;
             const before = enemyPoint(e);
-            if (!frozen && !paralyzed(e, this.tick))
+            if (!returned && !frozen && !paralyzed(e, this.tick) && !zhaoAirborne(e, this.tick))
                 e.progress += e.speed * RULE.step * (1 - Math.max(e.slowTicks > 0 ? e.slow : 0, deliveryEnemySlow(e, this.tick)));
             const after = enemyPoint(e);
             e.walkDistance += Math.hypot(after.x - before.x, after.y - before.y);
             if (this.patrol && !this.patrol.rapid && e.hp > 0) patrolTargets.push({ enemy: e, fromY: before.y, at: after });
-            if ((this.hero?.phase === "sortie" || this.delivery?.needsTargets) && e.hp > 0) heroTargets.push({ enemy: e, at: after });
+            if ((this.hero?.phase === "sortie" || ranged?.needsTargets) && e.hp > 0) heroTargets.push({ enemy: e, at: after });
             if (traceEnemies && e.hp > 0) {
                 const end = e.progress >= PATH_LENGTH
                     ? Math.max(0, (PATH_LENGTH - startProgress) / (e.progress - startProgress || 1)) : 1;
@@ -362,13 +386,13 @@ export class BattleSimulation {
         // 智卓和巡防共享真实移动足点。出手在撞门前，死去的敌人不会继续撞门。
         const heroHit = this.hero?.advance(this.tick, heroTargets);
         if (heroHit) this.feedback.push({ type: "heroHit", tick: this.tick, ...heroHit });
-        const deliveryEvent = this.delivery?.advance(this.tick, heroTargets);
+        const deliveryEvent = ranged?.advance(this.tick, heroTargets);
         if (deliveryEvent) this.feedback.push(deliveryEvent);
         // 读引爆这一战斗步的真实足点；同一步内先结算爆炸，再处理仍活着的触门敌人。
         if (this.blastAt && this.bellTicks === 1) this.detonate(this.blastAt);
         let poisonedKills = this.tickPoison();
         for (const e of this.enemies) {
-            if (e.hp > 0 && e.progress >= PATH_LENGTH && !paralyzed(e, this.tick)) {
+            if (e.hp > 0 && e.progress >= PATH_LENGTH && !paralyzed(e, this.tick) && !zhaoAirborne(e, this.tick)) {
                 const blocked = this.gateProtected, at = enemyPoint(e);
                 const enemy = ENEMIES[e.kind], impact = this.denseWave && !enemy.boss ? WAVE.ordinaryGateScale * (this.fixedPace ? FIXED_NIGHT.ordinaryGateDamage : 1) : 1;
                 if (!blocked) this.gate -= Math.ceil(enemy.gate * impact * (this.waveDifficulty?.gate ?? this.olderEnemyPower));
@@ -456,7 +480,7 @@ export class BattleSimulation {
         }
         this.enemies = this.enemies.filter(e => e.hp > 0);
         this.shots = this.shots.filter(s => this.tick - s.tick < COMBAT.shotLifetimeTicks).slice(-RULE.effectCap);
-        if (!this.enemies.length && this.pendingCount === 0 && !this.patrol?.spin?.flying && !this.delivery?.flight)
+        if (!this.enemies.length && this.pendingCount === 0 && !this.patrol?.spin?.flying && !ranged?.flight)
             this.outcome = "WIN";
         for (const e of this.enemies)
             if (existingSlow.has(e.seq) && !refreshed.has(e.seq) && e.slowTicks > 0)

@@ -48,7 +48,7 @@ export class EnemyVisuals {
         this.body.name = "EnemyBody"; this.body.mouseEnabled = false;
         node.addChild(this.body);
     }
-    draw(kind: EnemyKind, seed: number, walkDistance: number, mirror: boolean, flashing = false, death?: { scaleY: number; alpha: number }, shake = 0, mindTime?: number, love?: ZhouLoveCue, poisoned = false, burstAge?: number, frosted = false, patrolImpactAge?: number, patrolAir?: { lift: number; degrees: number }, heroImpactAge?: number, electric?: { paralyzed: boolean; age?: number }) {
+    draw(kind: EnemyKind, seed: number, walkDistance: number, mirror: boolean, flashing = false, death?: { scaleY: number; alpha: number }, shake = 0, mindTime?: number, love?: ZhouLoveCue, poisoned = false, burstAge?: number, frosted = false, patrolImpactAge?: number, patrolAir?: { lift: number; degrees: number; ceiling?: { nominal: number; space: number } }, heroImpactAge?: number, electric?: { paralyzed: boolean; age?: number }) {
         const definition = this.art.enemyLayouts[kind], look = ENEMY_LOOKS[kind];
         if (!definition) throw new Error("未声明的怪物布局：" + kind);
         let value = seed >>> 0;
@@ -62,7 +62,6 @@ export class EnemyVisuals {
         this.node.alpha = death ? death.alpha : 1;
         const phase = mindTime === undefined ? 0 : mindTime / MIND_VISUAL.cycle * Math.PI * 2 + seed % 7;
         const bodyShift = (shake + (mindTime === undefined ? 0 : MIND_VISUAL.sway * Math.sin(phase))) / (mirror ? -scale : scale);
-        const lift = (patrolAir?.lift ?? 0) / scale;
         const frame = definition.frames[index], canvas = definition.canvas;
         const statusCount = Number(mindTime !== undefined) + Number(frosted) + Number(poisoned) + Number(electric?.paralyzed === true);
         const statusStep = FEEDBACK.enemyStatus.spacing / (mirror ? -scale : scale);
@@ -73,8 +72,17 @@ export class EnemyVisuals {
         const headY = frame.y + (bounds ? bounds.trimOffset.y * spriteUnit : 0);
         const impactY = headY + (bounds ? bounds.rect.h * BODY_CONTACT_RATIO * spriteUnit : 0);
         const statusY = headY - FEEDBACK.enemyStatus.lift / scale;
+        const cap = patrolAir?.ceiling;
+        const headHeight = (definition.foot.y - headY) * scale;
+        const factor = cap ? Math.max(0, Math.min(1, (cap.space - headHeight) / cap.nominal)) : 1;
+        const lift = (patrolAir?.lift ?? 0) * factor / scale;
         // 只转身体与配饰，根节点的阴影和地面深度不离开脚点轨迹。
-        if (patrolAir) {
+        if (cap) {
+            // 回抛不转身体，直接沿原脚点抬升，换帧时也没有旋转轴偏移。
+            this.body.pivot(0, 0);
+            this.body.pos(bodyShift, -lift);
+            this.body.rotation = 0;
+        } else if (patrolAir) {
             this.body.pivot(definition.foot.x, impactY);
             this.body.pos(definition.foot.x + bodyShift, impactY - lift);
             this.body.rotation = (mirror ? -1 : 1) * patrolAir.degrees;

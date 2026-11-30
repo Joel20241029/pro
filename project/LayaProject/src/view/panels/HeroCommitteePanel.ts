@@ -1,7 +1,8 @@
+import { ZHAO } from "../../config/ZhaoHeroConfig";
 import { DELIVERY_HERO as DELIVERY } from "../../config/DeliveryHeroConfig";
 import { HERO, SONGLEI } from "../../config/HeroConfig";
 import type { GameState, HeroChoice } from "../../game/GameState";
-import { deliveryDamage, deliveryRecruitmentReason } from "../../game/DeliverySortie";
+import { deliveryDamage, deliveryRecruitmentReason, zhaoDamage, zhaoRecruitmentReason } from "../../game/DeliverySortie";
 import { heroStrikeDamage, songLeiRecruitmentReason } from "../../game/HeroSortie";
 import { RULE } from "../../config/RuleConfig";
 import { ScrollList } from "../ScrollList";
@@ -19,7 +20,7 @@ type RosterEntry = {
         unlocked: (state: GameState) => boolean;
         reason: (state: GameState) => string | null;
         cost: { coins: number };
-        command: "RECRUIT_DELIVERY" | "RECRUIT_SONGLEI";
+        command: "RECRUIT_DELIVERY" | "RECRUIT_SONGLEI" | "RECRUIT_ZHAO";
     };
 };
 
@@ -55,7 +56,16 @@ const ROSTER: readonly RosterEntry[] = [
         ].join("\n"),
         lore: SONGLEI.lore,
         recruitment: { unlocked: s => s.songLeiUnlocked === true, reason: songLeiRecruitmentReason,
-            cost: SONGLEI.recruitment, command: "RECRUIT_SONGLEI" } }
+            cost: SONGLEI.recruitment, command: "RECRUIT_SONGLEI" } },
+    { id: ZHAO.actorId, name: ZHAO.name, frame: `${ZHAO.spritePrefix}_down_idle`, skill: ZHAO.attackName,
+        describe: s => [
+            `远程单体伤害 ${amount(zhaoDamage(s.day, s.wave?.rhythm))}`,
+            `${ZHAO.lift.chancePercent}% 概率升空停步，落地追加 ${Math.round(ZHAO.lift.fallRatio * 100)}% 摔落伤害`,
+            "抬高后送回统一刷怪入口，落地再受伤"
+        ].join("\n"),
+        lore: ZHAO.lore,
+        recruitment: { unlocked: s => s.zhaoUnlocked === true, reason: zhaoRecruitmentReason,
+            cost: ZHAO.recruitment, command: "RECRUIT_ZHAO" } }
 ];
 
 // 村委会图文卡保留全身图。展开资料共用列表滚动，派出和招募仍位于每张卡的上半部分。

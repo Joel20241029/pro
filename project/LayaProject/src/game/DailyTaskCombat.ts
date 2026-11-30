@@ -29,6 +29,8 @@ export class DailyTaskCombat {
                 case "mercy":
                 case "heroHit":
                 case "deliveryHit":
+                case "zhaoHit":
+                case "zhaoFall":
                 case "poison": this.countKills(event.hurt); break;
                 case "patrol":
                 case "summon": this.countKills([event.enemy]); break;

@@ -1,3 +1,4 @@
+import { HERO_BALANCE, ZHAO, ZHAO_RETURN, ZHAO_SLOW_RETURN, ZHAO_OUTLET_RETURN } from "../config/ZhaoHeroConfig";
 import { PATROL, PATROL_MODE } from "../config/PatrolConfig";
 import { LIANG_ESSENCE, YUEXIU_DICE } from "../config/ShopConfig";
 import { HERO, SLOWER_HERO_SORTIE, SONGLEI } from "../config/HeroConfig";
@@ -46,8 +47,9 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
     check(s.rewardDie === undefined || s.phase === "DAY" && int(s.rewardDie, 1, YUEXIU_DICE.faces), "下场守夜骰子点数无效");
     check(s.deliveryUnlocked === undefined || (s.deliveryUnlocked === true && s.completed >= DELIVERY_HERO.recruitment.waves), "外卖大王招募状态无效");
     check(s.songLeiUnlocked === undefined || (s.songLeiUnlocked === true && s.completed >= SONGLEI.recruitment.waves), "宋磊招募状态无效");
+    check(s.zhaoUnlocked === undefined || (s.zhaoUnlocked === true && s.completed >= ZHAO.recruitment.waves), "赵靓招募状态无效");
     const heroAvailable = (id: unknown) => id === HERO.actorId || (id === DELIVERY_HERO.actorId && s.deliveryUnlocked === true) ||
-        (id === SONGLEI.actorId && s.songLeiUnlocked === true);
+        (id === SONGLEI.actorId && s.songLeiUnlocked === true) || (id === ZHAO.actorId && s.zhaoUnlocked === true);
     check(s.selectedHero === undefined || heroAvailable(s.selectedHero), "出战英雄无效");
     check(["DAY", "NIGHT", "DAWN", "GAME_OVER"].includes(s.phase));
     check(s.tactics && ids(s.tactics.learned, TACTICS.length) && s.tactics.learned.includes(DEFAULT_TACTIC) &&
@@ -140,6 +142,10 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
         check(s.night && s.night.tactic === s.tactics.equipped, "本夜战技快照不一致");
         if (s.night.activeHero !== undefined)
             check(heroAvailable(s.night.activeHero) && s.night.heroSortie === undefined && s.night.deliveryHero === undefined, "本夜出战英雄快照无效");
+        check(s.night.heroBalance === undefined || s.night.heroBalance === HERO_BALANCE, "英雄平衡快照无效");
+        check(s.night.activeHero !== ZHAO.actorId || s.night.heroBalance === HERO_BALANCE, "赵靓出战缺少规则标记");
+        check(s.night.zhaoReturn === undefined ||
+            (s.night.zhaoReturn === ZHAO_RETURN || s.night.zhaoReturn === ZHAO_SLOW_RETURN || s.night.zhaoReturn === ZHAO_OUTLET_RETURN) && s.night.activeHero === ZHAO.actorId, "赵靓回抛快照无效");
         if (s.night.deliveryPatrol !== undefined)
             check((s.night.deliveryPatrol === true || s.night.deliveryPatrol === DELIVERY_PATROL_HUNT) &&
                 s.night.activeHero === DELIVERY_HERO.actorId, "本夜大王巡路快照无效");

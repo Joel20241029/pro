@@ -7,9 +7,10 @@ import type { SpriteFrames } from "./SpriteFrames";
 import { walkDirection, WalkDirection } from "./VillagerAppearance";
 import { WalkAnimation } from "./WalkAnimation";
 import { FEEDBACK } from "./config/FeedbackConfig";
+import { WORLD_ART } from "./config/WorldArtConfig";
 
-/** 智卓帧的可见部分较窄，分身画布略放大以保持原队列读感。单位为 720 逻辑画布像素和表现秒。 */
-const V = { canvas: 54, fadeDistance: 48, aftermath: .32, endFade: .22 } as const;
+/** 分身使用智卓本人尺寸，进场只淡入。单位为逻辑像素和表现秒。 */
+const V = { fadeDistance: 48, aftermath: .32, endFade: .22 } as const;
 type Hit = Extract<CombatFeedback, { type: "summon" }>;
 type Depth = { id: string; y: number; node: Laya.Sprite };
 interface Actor { root: Laya.Sprite; dust: Laya.Sprite; body: Laya.Sprite; direction: WalkDirection; }
@@ -70,6 +71,7 @@ export class SummonChargeVisuals {
             ring.graphics.drawEllipse(0, 0, w * .75, w * .35, null, "#fff1b6", 1);
             depth.push({ id: ring.name, y: ring.y - 31, node: ring });
         }
+        const width = this.art.widthForVisibleHeight(HERO.spritePrefix + "_down_idle", WORLD_ART.villageActor.standingHeight);
         for (const unit of rush.villagers) {
             const actor = this.actors[unit.index], { root, body, dust } = actor;
             root.visible = !unit.retired && ending > 0;
@@ -80,13 +82,11 @@ export class SummonChargeVisuals {
             actor.direction = walkDirection(dx, dy, actor.direction);
             const mirror = actor.direction === "LEFT";
             const clip = `${HERO.spritePrefix}_${mirror ? "right" : actor.direction.toLowerCase()}_walk`;
-            const width = V.canvas;
-            const entryScale = layout.personScale * (.83 + .17 * Math.min(1, rush.gathered * 2.5));
             const frame = this.walk.frameAt(root.name, {
                 x: root.x, y: root.y, direction: actor.direction, walking: unit.distance > 0
-            }, clip, width * entryScale, layout);
+            }, clip, width, layout);
             this.art.applyFrame(body, frame, width);
-            body.scale(mirror ? -entryScale : entryScale, entryScale);
+            body.scale(mirror ? -1 : 1, 1);
             dust.graphics.clear();
             dust.graphics.drawEllipse(0, 1, width * .23, width * .09, "rgba(64,45,24,0.28)", null, 0);
             if (unit.distance > 0) {

@@ -13,6 +13,8 @@ import { WalkAnimation } from "./WalkAnimation";
 const WALK = [{ x: 501, y: 860 }, { x: 548, y: 875 }, { x: 516, y: 949 }, { x: 498, y: 977 }] as const;
 const LOOK = { width: 127.5, bag: 41, word: 138, arc: 111, seconds: .68 } as const;
 /** 沿用原画中车胎 x=84 到人物着地鞋 x=110 的间隔。按 168 像素画布换算，避免停车时遮住人物。 */
+/** 正、背面的骑姿比站姿头小，取同向站姿和骑姿的头宽比。仅用于电动车骑姿。 */
+const RIDE_HEAD_SCALE = { ridingOut: 82 / 75, ridingBack: 91 / 78 } as const;
 const PARKED_STANDING_GAP = (110 - 84) / 168;
 /** 四向松手原画映射到 LOOK.width 后的纸袋中心与含透明边的宽度。
  * 已从掌心扣除独立纸袋图的提手偏移，使贴手图与空中图在交接时同大、同位。 */
@@ -47,7 +49,7 @@ export class DeliveryHeroVisuals {
         this.body.hitArea = new Laya.Rectangle();
         this.scooter = create("DeliveryParkedScooter");
         this.shadow = create("DeliveryShadow");
-        this.shadow.graphics.drawEllipse(0, 1, 18 * WORLD_ART.heroScale, 5 * WORLD_ART.heroScale,
+        this.shadow.graphics.drawEllipse(0, 1, 18, 5,
             "rgba(48,29,31,.38)", null, 0);
         this.bag = create("DeliveryBag");
         this.splash = create("DeliveryFoodSplash");
@@ -68,7 +70,9 @@ export class DeliveryHeroVisuals {
         if (this.landing && clock - this.landing.time >= LOOK.seconds) this.landing = null;
         const active = delivery && !battle?.outcome && delivery.phase !== "resting" ? delivery : null;
         const parkedOnRoad = active?.phase === "fighting" || active?.phase === "walkingBack";
-        const width = LOOK.width * WORLD_ART.heroScale;
+        const width = this.art.ready("village")
+            ? this.art.widthForVisibleHeight(C.spritePrefix + "_down_idle", WORLD_ART.villageActor.standingHeight) : 0;
+        const poseScale = width / LOOK.width;
         // 下车后脚留在车旁；走离车位过程中自然回到逻辑路径。纸袋起点共用该画面偏移。
         const seatGap = parkedOnRoad && active
             ? Math.max(0, width * PARKED_STANDING_GAP - Math.hypot(active.position.x - active.parked.x,
@@ -80,9 +84,8 @@ export class DeliveryHeroVisuals {
         this.body.mouseEnabled = strolling && pickable;
         if (this.body.visible) {
             const villageWalk = strolling && !active;
-            const bodyWidth = villageWalk
-                ? this.art.widthForVisibleHeight(C.spritePrefix + "_down_idle", WORLD_ART.villageActor.standingHeight)
-                : width;
+            const bodyWidth = active?.phase === "ridingOut" || active?.phase === "ridingBack"
+                ? width * RIDE_HEAD_SCALE[active.phase] : width;
             const direction = active?.direction ?? this.stroll.direction;
             const root = `${C.spritePrefix}_${direction.toLowerCase()}`;
             const at = active ? { x: active.position.x + seatGap, y: layout.worldY(active.position.y) } : this.stroll.position(layout);
@@ -95,7 +98,7 @@ export class DeliveryHeroVisuals {
             this.art.applyFrame(this.body, frame, bodyWidth);
             this.body.pos(at.x, at.y);
             if (strolling) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
-            this.shadow.scaleX = this.shadow.scaleY = bodyWidth / width;
+            this.shadow.scaleX = this.shadow.scaleY = bodyWidth / LOOK.width;
             this.shadow.pos(at.x, at.y);
             depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .02, ground: true },
                 { id: this.body.name, node: this.body, y: at.y });
@@ -113,12 +116,12 @@ export class DeliveryHeroVisuals {
         if (flight && delivery) {
             const p = Math.max(0, Math.min(1, (tick - flight.start) / (flight.landing - flight.start)));
             const release = RELEASE[flight.direction];
-            const start = { x: flight.from.x + seatGap + release.x * WORLD_ART.heroScale,
-                y: layout.worldY(flight.from.y) + release.y * WORLD_ART.heroScale };
+            const start = { x: flight.from.x + seatGap + release.x * poseScale,
+                y: layout.worldY(flight.from.y) + release.y * poseScale };
             const end = { x: flight.at.x, y: layout.worldY(flight.at.y) - 12 };
             const x = start.x + (end.x - start.x) * p;
             const y = start.y + (end.y - start.y) * p - LOOK.arc * 4 * p * (1 - p);
-            const heldWidth = release.width * WORLD_ART.heroScale;
+            const heldWidth = release.width * poseScale;
             const width = LOOK.bag + (heldWidth - LOOK.bag) * (1 - p) ** 3;
             this.art.applyFrame(this.bag, "delivery_bag", width);
             this.bag.pos(x, y);

@@ -37519,6 +37519,566 @@
         "sourceCellRgbaHash": "952fbf52958370c8b04bcc1c9af820438bd1f645bcc6401f5c4048149caeeec2",
         "outputHash": "3b2bb0483d210a27fef6cfb9e65ed0517ca62a25cbe3811060ca810f0f2063c0"
       }
+    },
+    {
+      "id": "hero_zhaoliang_down_idle",
+      "label": "hero_zhaoliang_down_idle",
+      "category": "characters",
+      "categoryLabel": "X教授赵靓",
+      "path": "runtime/characters/hero_zhaoliang_down_idle.png",
+      "width": 156,
+      "height": 160,
+      "pivot": {
+        "x": 78,
+        "y": 148
+      },
+      "sourceSheet": "source/rendered2d/production/zhaoliang/frames/hero_zhaoliang_down_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "nineSlice": null,
+      "mapping": "zhaoliang",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "赵靓全身轮椅姿态和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "8012370dd27fbecc5c26a94614aa1a6fe8eb098bf1f138cdd6d6e13c0264b5fc",
+        "outputHash": "8012370dd27fbecc5c26a94614aa1a6fe8eb098bf1f138cdd6d6e13c0264b5fc",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_zhaoliang_up_idle",
+      "label": "hero_zhaoliang_up_idle",
+      "category": "characters",
+      "categoryLabel": "X教授赵靓",
+      "path": "runtime/characters/hero_zhaoliang_up_idle.png",
+      "width": 156,
+      "height": 160,
+      "pivot": {
+        "x": 78,
+        "y": 148
+      },
+      "sourceSheet": "source/rendered2d/production/zhaoliang/frames/hero_zhaoliang_up_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "nineSlice": null,
+      "mapping": "zhaoliang",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "赵靓全身轮椅姿态和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "e35152498e3c776c657666c055faa99bd9571b6fcf2e481e91984a86b8fa376a",
+        "outputHash": "e35152498e3c776c657666c055faa99bd9571b6fcf2e481e91984a86b8fa376a",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_zhaoliang_left_roll_00",
+      "label": "hero_zhaoliang_left_roll_00",
+      "category": "characters",
+      "categoryLabel": "X教授赵靓",
+      "path": "runtime/characters/hero_zhaoliang_left_roll_00.png",
+      "width": 156,
+      "height": 160,
+      "pivot": {
+        "x": 78,
+        "y": 148
+      },
+      "sourceSheet": "source/rendered2d/production/zhaoliang/frames/hero_zhaoliang_left_roll_00.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "nineSlice": null,
+      "mapping": "zhaoliang",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "赵靓全身轮椅姿态和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "0d306ff9837abd8b04b0a68541676ec8b20ec035bd8fcebef1caf063fc54cadf",
+        "outputHash": "0d306ff9837abd8b04b0a68541676ec8b20ec035bd8fcebef1caf063fc54cadf",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_zhaoliang_left_roll_01",
+      "label": "hero_zhaoliang_left_roll_01",
+      "category": "characters",
+      "categoryLabel": "X教授赵靓",
+      "path": "runtime/characters/hero_zhaoliang_left_roll_01.png",
+      "width": 156,
+      "height": 160,
+      "pivot": {
+        "x": 78,
+        "y": 148
+      },
+      "sourceSheet": "source/rendered2d/production/zhaoliang/frames/hero_zhaoliang_left_roll_01.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "nineSlice": null,
+      "mapping": "zhaoliang",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "赵靓全身轮椅姿态和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "413963adea9dca355751cbdcb05d68708f3b60bfeb509ed941646b3795a125a3",
+        "outputHash": "413963adea9dca355751cbdcb05d68708f3b60bfeb509ed941646b3795a125a3",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_zhaoliang_left_roll_02",
+      "label": "hero_zhaoliang_left_roll_02",
+      "category": "characters",
+      "categoryLabel": "X教授赵靓",
+      "path": "runtime/characters/hero_zhaoliang_left_roll_02.png",
+      "width": 156,
+      "height": 160,
+      "pivot": {
+        "x": 78,
+        "y": 148
+      },
+      "sourceSheet": "source/rendered2d/production/zhaoliang/frames/hero_zhaoliang_left_roll_02.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "nineSlice": null,
+      "mapping": "zhaoliang",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "赵靓全身轮椅姿态和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "d7062120741ceaec511fab8d5be0c3cfb0470240da4478559fc64ce527c8eb3c",
+        "outputHash": "d7062120741ceaec511fab8d5be0c3cfb0470240da4478559fc64ce527c8eb3c",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_zhaoliang_left_roll_03",
+      "label": "hero_zhaoliang_left_roll_03",
+      "category": "characters",
+      "categoryLabel": "X教授赵靓",
+      "path": "runtime/characters/hero_zhaoliang_left_roll_03.png",
+      "width": 156,
+      "height": 160,
+      "pivot": {
+        "x": 78,
+        "y": 148
+      },
+      "sourceSheet": "source/rendered2d/production/zhaoliang/frames/hero_zhaoliang_left_roll_03.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "nineSlice": null,
+      "mapping": "zhaoliang",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "赵靓全身轮椅姿态和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "c199833806cd9fdfcbfe5f3e1c87133930f8120fc0a526a9b5cb0766a7a9e60b",
+        "outputHash": "c199833806cd9fdfcbfe5f3e1c87133930f8120fc0a526a9b5cb0766a7a9e60b",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_zhaoliang_right_roll_00",
+      "label": "hero_zhaoliang_right_roll_00",
+      "category": "characters",
+      "categoryLabel": "X教授赵靓",
+      "path": "runtime/characters/hero_zhaoliang_right_roll_00.png",
+      "width": 156,
+      "height": 160,
+      "pivot": {
+        "x": 78,
+        "y": 148
+      },
+      "sourceSheet": "source/rendered2d/production/zhaoliang/frames/hero_zhaoliang_right_roll_00.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "nineSlice": null,
+      "mapping": "zhaoliang",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "赵靓全身轮椅姿态和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "5fd2c784d1237177c45a9e283640f3c2c14d2dfe86141f449ed2c9ea93484342",
+        "outputHash": "5fd2c784d1237177c45a9e283640f3c2c14d2dfe86141f449ed2c9ea93484342",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_zhaoliang_right_roll_01",
+      "label": "hero_zhaoliang_right_roll_01",
+      "category": "characters",
+      "categoryLabel": "X教授赵靓",
+      "path": "runtime/characters/hero_zhaoliang_right_roll_01.png",
+      "width": 156,
+      "height": 160,
+      "pivot": {
+        "x": 78,
+        "y": 148
+      },
+      "sourceSheet": "source/rendered2d/production/zhaoliang/frames/hero_zhaoliang_right_roll_01.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "nineSlice": null,
+      "mapping": "zhaoliang",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "赵靓全身轮椅姿态和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "7934b5629f17c619a6175caf88ac05e6ebc6cb8f1fed1b837217b470daba6208",
+        "outputHash": "7934b5629f17c619a6175caf88ac05e6ebc6cb8f1fed1b837217b470daba6208",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_zhaoliang_right_roll_02",
+      "label": "hero_zhaoliang_right_roll_02",
+      "category": "characters",
+      "categoryLabel": "X教授赵靓",
+      "path": "runtime/characters/hero_zhaoliang_right_roll_02.png",
+      "width": 156,
+      "height": 160,
+      "pivot": {
+        "x": 78,
+        "y": 148
+      },
+      "sourceSheet": "source/rendered2d/production/zhaoliang/frames/hero_zhaoliang_right_roll_02.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "nineSlice": null,
+      "mapping": "zhaoliang",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "赵靓全身轮椅姿态和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "63d605e9d7e556da3416e739bb0d384ed10d541b2cc6ce43b8ce40a18faf5010",
+        "outputHash": "63d605e9d7e556da3416e739bb0d384ed10d541b2cc6ce43b8ce40a18faf5010",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_zhaoliang_right_roll_03",
+      "label": "hero_zhaoliang_right_roll_03",
+      "category": "characters",
+      "categoryLabel": "X教授赵靓",
+      "path": "runtime/characters/hero_zhaoliang_right_roll_03.png",
+      "width": 156,
+      "height": 160,
+      "pivot": {
+        "x": 78,
+        "y": 148
+      },
+      "sourceSheet": "source/rendered2d/production/zhaoliang/frames/hero_zhaoliang_right_roll_03.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "nineSlice": null,
+      "mapping": "zhaoliang",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "赵靓全身轮椅姿态和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "3fefd3ec1fc1b6e09dcfbae7eeb89b64ec713adc1d4ac973076456637aa07e42",
+        "outputHash": "3fefd3ec1fc1b6e09dcfbae7eeb89b64ec713adc1d4ac973076456637aa07e42",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_zhaoliang_right_attack_01",
+      "label": "hero_zhaoliang_right_attack_01",
+      "category": "characters",
+      "categoryLabel": "X教授赵靓",
+      "path": "runtime/characters/hero_zhaoliang_right_attack_01.png",
+      "width": 156,
+      "height": 160,
+      "pivot": {
+        "x": 78,
+        "y": 148
+      },
+      "sourceSheet": "source/rendered2d/production/zhaoliang/frames/hero_zhaoliang_right_attack_01.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "nineSlice": null,
+      "mapping": "zhaoliang",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "赵靓全身轮椅姿态和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "932b04b6cac1c2ca64e17e9cf66715ac7c3711c992ae2f86cc5d762cfbabe21d",
+        "outputHash": "932b04b6cac1c2ca64e17e9cf66715ac7c3711c992ae2f86cc5d762cfbabe21d",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_zhaoliang_right_attack_02",
+      "label": "hero_zhaoliang_right_attack_02",
+      "category": "characters",
+      "categoryLabel": "X教授赵靓",
+      "path": "runtime/characters/hero_zhaoliang_right_attack_02.png",
+      "width": 156,
+      "height": 160,
+      "pivot": {
+        "x": 78,
+        "y": 148
+      },
+      "sourceSheet": "source/rendered2d/production/zhaoliang/frames/hero_zhaoliang_right_attack_02.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "nineSlice": null,
+      "mapping": "zhaoliang",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "赵靓全身轮椅姿态和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "3962c539110b1da4d761e35966d0fee8cd3f6133db27415a29f4f9143bc32a03",
+        "outputHash": "3962c539110b1da4d761e35966d0fee8cd3f6133db27415a29f4f9143bc32a03",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_zhaoliang_right_attack_03",
+      "label": "hero_zhaoliang_right_attack_03",
+      "category": "characters",
+      "categoryLabel": "X教授赵靓",
+      "path": "runtime/characters/hero_zhaoliang_right_attack_03.png",
+      "width": 156,
+      "height": 160,
+      "pivot": {
+        "x": 78,
+        "y": 148
+      },
+      "sourceSheet": "source/rendered2d/production/zhaoliang/frames/hero_zhaoliang_right_attack_03.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 156,
+        "h": 160
+      },
+      "nineSlice": null,
+      "mapping": "zhaoliang",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "赵靓全身轮椅姿态和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "7f81ac11f47bd897dd06144c951145abd1278b052de4bdee6c05345ea0bc57ed",
+        "outputHash": "7f81ac11f47bd897dd06144c951145abd1278b052de4bdee6c05345ea0bc57ed",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "zhaoliang_portrait",
+      "label": "zhaoliang_portrait",
+      "category": "ui/icons",
+      "categoryLabel": "X教授赵靓",
+      "path": "runtime/ui/icons/zhaoliang_portrait.png",
+      "width": 142,
+      "height": 180,
+      "pivot": {
+        "x": 0,
+        "y": 0
+      },
+      "sourceSheet": "source/rendered2d/production/zhaoliang/frames/zhaoliang_portrait.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 142,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 142,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhaoliang",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "赵靓全身轮椅姿态和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "e11893792dda35b1144ba31143d753136361c877d154d4e97a977c5e0882a675",
+        "outputHash": "e11893792dda35b1144ba31143d753136361c877d154d4e97a977c5e0882a675",
+        "fullCanvas": true
+      }
     }
   ],
   "animations": {

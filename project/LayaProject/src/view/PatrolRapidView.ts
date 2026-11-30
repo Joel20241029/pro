@@ -5,6 +5,7 @@ import { RAPID_ROOF_LIFT } from "./PatrolThrowCue";
 import { AnchoredTip } from "./AnchoredTip";
 import type { GameLayout } from "./GameLayout";
 import type { SpriteFrames } from "./SpriteFrames";
+import { WORLD_ART } from "./config/WorldArtConfig";
 
 type Gun = NonNullable<NonNullable<BattleSimulation["patrol"]>["rapid"]>;
 const TRACERS = ["#ffd477", "#e8bcff", "#a7ebe2"] as const;
@@ -136,7 +137,7 @@ export class PatrolRapidView {
             const body = this.bullets[i] ?? (this.bullets[i] = this.root.addChildAt(new Laya.Sprite(), this.root.getChildIndex(this.fx)));
             body.mouseEnabled = false; body.visible = true;
             const frame = PATROL_ACTOR_FRAMES[shot.index % PATROL_ACTOR_FRAMES.length];
-            this.art.applyFrame(body, frame, 96);
+            this.art.applyFrame(body, frame, this.art.widthForVisibleHeight(frame, WORLD_ART.villageActor.standingHeight));
             body.pivot(body.width*.5,body.height*.53);
             body.pos(ax,ay);
             body.rotation = (time*420+shot.index*65) % 360;
