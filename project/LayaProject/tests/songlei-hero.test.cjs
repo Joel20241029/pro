@@ -10,6 +10,8 @@ const { generateWave } = read('game/WaveGenerator');
 const { createGame, applyCommand } = read('game/VillageRules');
 const { validateState } = read('storage/StateValidation');
 const { appearanceSeed } = read('game/EnemySeed');
+const { CombatPresentation } = read('view/CombatPresentation');
+const { FEEDBACK } = read('view/config/FeedbackConfig');
 
 const recruit = { type: 'RECRUIT_SONGLEI' };
 const select = { type: 'SELECT_HERO', id: SONGLEI.actorId };
@@ -87,6 +89,8 @@ test('electrical hit tries the furthest-progress living target and switches on p
 });
 
 test('an enemy paralyzed on the crossing step waits at the gate while its neighbor moves', () => {
+    assert.equal(SONGLEI.paralysis.seconds / RULE.battleSpeed, 2.4);
+    assert.equal(SONGLEI.paralysis.bossSeconds / RULE.battleSpeed, 1);
     // Find a published deterministic roll that triggers on the first contact.
     let seed = 1;
     while (appearanceSeed(0x50415241, seed, 8, hitTick, 0) % 100 >= SONGLEI.paralysis.chancePercent) seed++;
@@ -119,6 +123,24 @@ test('an enemy paralyzed on the crossing step waits at the gate while its neighb
     Object.assign(hero.position, point);
     for (let tick = 0; tick <= hitTick; tick++) hero.advance(tick, [{ enemy: boss, at: point }]);
     assert.equal(boss.paralyzedUntil, hitTick + Math.round(SONGLEI.paralysis.bossSeconds / RULE.step));
+});
+
+test('only electric contact is retained for the lightning lifespan without monster recoil', () => {
+    const feedback = new CombatPresentation();
+    const at = pointAt(PATH_LENGTH - 60), first = monster(1, PATH_LENGTH - 45, 21);
+    const second = monster(2, PATH_LENGTH - 55, 22);
+    feedback.sync({ enemies: [first, second] }, [
+        { type: 'heroHit', at, hurt: [first], direction: 'DOWN', strike: 0, electric: true },
+        { type: 'heroHit', at, hurt: [second], direction: 'DOWN', strike: 1 }
+    ]);
+    feedback.advance(FEEDBACK.electricImpactSeconds - .02);
+    const impact = feedback.heroImpact(first.seq, 1.1);
+    assert.equal(impact.electric, true);
+    assert.equal(impact.age, FEEDBACK.electricImpactSeconds - .02);
+    assert.equal(Math.hypot(impact.x, impact.y), 0);
+    assert.equal(feedback.heroImpact(second.seq, 1.1), undefined);
+    feedback.advance(.03);
+    assert.equal(feedback.heroImpact(first.seq, 1.1), undefined);
 });
 
 test('all twenty Song Lei poses, eight clips and the prep portrait are in the native village contract', () => {

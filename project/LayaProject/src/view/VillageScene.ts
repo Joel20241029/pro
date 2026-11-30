@@ -1,7 +1,7 @@
 import { ROAD_PROFILE } from "../config/RoadGeometry";
 import { PADS, TowerKind } from "../game/GameConfig";
 import { GameLayout } from "./GameLayout";
-import { FACTORY_PROP } from "./config/VillageSceneConfig";
+import { FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, VILLAGE_BUILDING_HEIGHTS, VILLAGE_GATE, VILLAGE_HOUSE_SCALE } from "./config/VillageSceneConfig";
 import { GroundPoint, Footprint, TOWER_VIEW, TOWER_SCREEN_LAYOUTS, VILLAGE_PROPS, LANDSCAPE_FOOTPRINTS, MOTION, CAMP_STOPS, VILLAGE_STOPS } from "./config/VillageSceneConfig";
 export { GroundPoint, Footprint, VillageProp, TOWER_VIEW, VILLAGE_PROPS, LANDSCAPE_FOOTPRINTS, MOTION, CAMP_STOPS, WEDDING, VILLAGE_STOPS } from "./config/VillageSceneConfig";
 export function towerLaunch(index: number, _kind: TowerKind, pads: readonly GroundPoint[] = PADS): GroundPoint {
@@ -32,6 +32,7 @@ export function layoutVillage(layout: GameLayout) {
         const clearance = index === 0 ? TOWER_VIEW.upperLeftRoadClearance
             : index === 1 ? TOWER_VIEW.upperRightRoadClearance
             : index === 4 ? TOWER_VIEW.lowerRightRoadClearance
+            : index === 5 ? TOWER_VIEW.lowerLeftSixthClearance
             : index === 2 && authored === TOWER_SCREEN_LAYOUTS[0] ? TOWER_VIEW.compactLowerLeftRoadClearance
             : TOWER_VIEW.roadClearance;
         const edgeGap = TOWER_VIEW.footprintWidth / 2 + clearance;
@@ -43,6 +44,9 @@ export function layoutVillage(layout: GameLayout) {
         }
         return { x, y };
     });
+    const gateFoot = layout.worldY(VILLAGE_GATE.y);
+    const bounds = { ...MOTION.bounds, top: layout.worldY(MOTION.bounds.top), bottom: layout.footerTop - 14 };
+    const rowAbove: Record<string, string> = { [HOUSE_PROP]: PATROL_PROP, [FACTORY_PROP]: HERO_COMMITTEE_PROP };
     const props = VILLAGE_PROPS.map(p => {
         const [signX, signY] = authored.friendshipSign;
         const at = p.id === "deco:friendship-road-sign" ? point({ x: signX, y: signY }) : point(p);
@@ -51,21 +55,30 @@ export function layoutVillage(layout: GameLayout) {
             at.x = pad.x;
             at.y = pad.y + towerFootOffset;
         }
-        const dx = at.x - p.x, dy = at.y - p.y;
-        return { ...p, ...at, footprint: p.footprint ? { left: p.footprint.left + dx, right: p.footprint.right + dx, top: p.footprint.top + dy, bottom: p.footprint.bottom + dy } : null };
+        if (p.id === FACTORY_PROP) at.y = Math.min(at.y, bounds.bottom - FACTORY_YARD.doorClearance - 1);
+        const buildingHeight = VILLAGE_BUILDING_HEIGHTS[p.id], upper = rowAbove[p.id];
+        const upperFoot = upper ? layout.worldY(VILLAGE_PROPS.find(prop => prop.id === upper)!.y) : gateFoot;
+        const opening = at.y - upperFoot - (upper ? VILLAGE_HOUSE_SCALE.rowGap : VILLAGE_HOUSE_SCALE.gateGap);
+        const visualScale = buildingHeight ? Math.min(VILLAGE_HOUSE_SCALE.normal, opening / buildingHeight) : 1;
+        // 只扩大墙基和门阶占地。屋檐仍可遮住背后的行人。
+        const foundationScale = Math.max(1, visualScale);
+        return { ...p, ...at, visualScale,
+            footprint: p.footprint ? {
+                left: at.x + (p.footprint.left - p.x) * foundationScale,
+                right: at.x + (p.footprint.right - p.x) * foundationScale,
+                top: at.y + (p.footprint.top - p.y) * foundationScale,
+                bottom: at.y + p.footprint.bottom - p.y
+            } : null };
     });
     // 小村庄优先占用靠近村中央的位置；基准排序固定，换屏时不交换席位。
     const campCenter = { x: 360, y: 964 };
     const campOrder = CAMP_STOPS.map((_, i) => i).sort((a, b) => distance(CAMP_STOPS[a], campCenter) - distance(CAMP_STOPS[b], campCenter));
     const camp = campOrder.map(i => point(CAMP_STOPS[i]));
     const nightCamp = campOrder.map(i => point(VILLAGE_STOPS.nightRest[i]));
-    const relative = <T extends GroundPoint>(points: T[], anchor: string) => {
-        const before = VILLAGE_PROPS.find(p => p.id === anchor)!, after = props.find(p => p.id === anchor)!;
-        return points.map(p => ({ ...p, y: after.y + p.y - before.y }));
-    };
+    const factory = props.find(p => p.id === FACTORY_PROP)!;
+    const factoryDoor = [{ x: FACTORY_YARD.doorX, y: factory.y + FACTORY_YARD.doorClearance }];
     const stops = {
-        homes: VILLAGE_STOPS.homes.map(point), factoryDoor: relative(VILLAGE_STOPS.factoryDoor, FACTORY_PROP),
-        sewing: relative(VILLAGE_STOPS.sewing, FACTORY_PROP),
+        homes: VILLAGE_STOPS.homes.map(point), factoryDoor,
         rest: camp, nightRest: nightCamp, children: camp, waiting: VILLAGE_STOPS.waiting.map(point),
         wedding: VILLAGE_STOPS.wedding.map(point), // 首塔在短屏靠近林带边缘，驻塔村民从通行区的一侧接近。
         towers: pads.map(p => ({
@@ -76,7 +89,6 @@ export function layoutVillage(layout: GameLayout) {
     const landscape = LANDSCAPE_FOOTPRINTS.map((r, i) => ({ ...r,
         top: i < 2 ? layout.worldY(r.top) : layout.gateY - (830 - r.top), bottom: layout.worldY(r.bottom)
     }));
-    const bounds = { ...MOTION.bounds, top: layout.worldY(MOTION.bounds.top), bottom: layout.footerTop - 14 };
     const sign = props.find(p => p.id === "deco:friendship-road-sign")!;
     const friendshipSign = "restingSign" in authored ? {
         prop: sign, active: { x: sign.x, y: sign.y }, resting: point({ x: authored.restingSign[0], y: authored.restingSign[1] })

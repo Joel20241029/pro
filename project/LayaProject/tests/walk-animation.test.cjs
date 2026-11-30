@@ -1,42 +1,133 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const {WalkAnimation}=require(path.join(process.env.DAIDAI_TEST_BUILD,'view/WalkAnimation.js'));
+const {HeroStroll}=require(path.join(process.env.DAIDAI_TEST_BUILD,'view/HeroStroll.js'));
 const {VillagerMotion}=require(path.join(process.env.DAIDAI_TEST_BUILD,'view/VillagerMotion.js'));
 const {createGame}=require(path.join(process.env.DAIDAI_TEST_BUILD,'game/VillageRules.js'));
-const recipe=require('../../../res/source/rendered2d/production_recipe.json');
+const {PATROL_ACTOR_FRAMES}=require(path.join(process.env.DAIDAI_TEST_BUILD,'config/PatrolConfig.js'));
+const {RESOURCE_CONTRACT}=require(path.join(process.env.DAIDAI_TEST_BUILD,'config/ResourceManifest.js'));
+const recipe=require('../../../res/source/asset_recipe.json');
 const clips=new Map(recipe.animations.animations.map(c=>[c.id,c]));
 const art={animation:id=>clips.get(id)};
-test('seven walking models retain true views and the same gait period with a four-frame back view',()=>{
- for(const identity of ['blue','straw','red','jade','elite_male','elite_female','child']) for(const direction of ['_down','_right','_up','_left']){
-  const c=clips.get(`villager_${identity}_walk${direction}`);
-  assert.equal(c.frameIds.length,direction==='_up'?4:6);assert.equal(c.frameIds.length/c.fps,.5);assert(!c.frameIds.includes(c.restFrame));assert(c.stridePixels>0);
+test('every village and hero walk supplies distinct full frames plus a separate rest pose',()=>{
+ const walks=recipe.animations.animations.filter(c=>c.category==='characters'&&c.id.includes('_walk'));
+ assert.equal(walks.length,39);
+ for(const c of walks){
+  assert.equal(c.frameCount,6,c.id);
+  assert.equal(c.frameIds.length/c.fps,1);assert(!c.frameIds.includes(c.restFrame));assert(c.stridePixels>0);
   const frames=c.frameIds.map(id=>recipe.assets.find(a=>a.id===id));
-  assert.equal(new Set(frames.map(a=>a.provenance.outputHash)).size,c.frameIds.length);
+  const uniqueFrames=new Set(c.frameIds).size;
+  assert.equal(uniqueFrames,c.frameCount,c.id);
+  assert.equal(new Set(frames.map(a=>a.provenance.outputHash)).size,uniqueFrames,c.id);
   assert(frames.every(a=>a.width===c.canvas.w && a.pivot.y===frames[0].pivot.y));
  }
 });
-test('distance drives both feet; stop/start and direction changes retain the same gait phase',()=>{
- const walk=new WalkAnimation(art),id='villager_blue_walk_down',c=clips.get(id),width=84,stride=c.stridePixels/c.canvas.w*width;
- const pose={id:'test',walkDistance:0,walking:true},count=c.frameIds.length,right='villager_blue_walk_right';
- for(let i=0;i<count;i++){
-  pose.walkDistance=(i+.1)*stride/count;
-  assert.equal(walk.frame(pose,id,width),c.frameIds[i]);
-  pose.walking=false;assert.equal(walk.frame(pose,id,width),c.restFrame);
-  pose.walking=true;assert.equal(walk.frame(pose,id,width),c.frameIds[i]);
-  assert.equal(walk.frame(pose,right,width),clips.get(right).frameIds[i]);
-  const up=clips.get('villager_blue_walk_up');
-  assert.equal(walk.frame(pose,up.id,width),up.frameIds[Math.floor((i+.1)*up.frameCount/count)]);
+test('all actor gait cycles follow travelled distance across frame boundaries and wrap',()=>{
+ for (const c of [...clips.values()].filter(clip=>clip.category==='characters'&&clip.id.includes('_walk'))) {
+  const id=c.id;
+  const direction=(/_(up|down|left|right)(?:_walk)?$/.exec(id)?.[1]??'up').toUpperCase();
+  const width=84,stride=c.stridePixels/c.canvas.w*width,walk=new WalkAnimation(art),space={};
+  const vertical=direction==='UP'||direction==='DOWN',sign=direction==='UP'||direction==='LEFT'?-1:1;
+  const count=c.frameIds.length, samples=count*64;
+  for(let i=0;i<=samples*2;i++){
+   // Avoid exact 0.5 ties so floating-point rounding of cumulative distance cannot pick either neighbor.
+   const phase=(i+(i===0?0:.01))/samples,axis=92+sign*phase*stride;
+   const pose={direction,walking:true,x:vertical?230:axis,y:vertical?axis:230};
+   const frame=walk.frameAt('test',pose,id,width,space);
+   assert.equal(frame,c.frameIds[Math.round(phase*count)%count],id);
+  }
  }
- // A resize must not recalculate the past distance with the new scale.
- assert.equal(walk.frame(pose,id,width*1.25),c.frameIds[count-1]);
- pose.walkDistance+=stride*1.25/count;assert.equal(walk.frame(pose,id,width*1.25),c.frameIds[0]);
- walk.retain(new Set());pose.walkDistance=0;assert.equal(walk.frame(pose,id,width),c.frameIds[0]);
+});
+test('turning, stopping, resizing and walking backwards preserve the anatomical step',()=>{
+ const width=84,space={},walk=new WalkAnimation(art);
+ const down=clips.get('villager_blue_walk_down'),left=clips.get('villager_blue_walk_left');
+ const stride=c=>c.stridePixels/c.canvas.w*width;
+ const poseAt=(c,phase)=>c.frameIds[Math.round(phase*c.frameIds.length)%c.frameIds.length];
+ const draw=(x,y,c,direction,walking=true,layout=space,displayWidth=width)=>
+  walk.frameAt('test',{x,y,direction,walking},c.id,displayWidth,layout);
+ const phase=.26,turnedAt=100+stride(down)*phase;
+ assert.equal(draw(80,100,down,'DOWN'),down.frameIds[0]);
+ assert.equal(draw(80,turnedAt,down,'DOWN'),poseAt(down,phase));
+ assert.equal(draw(80,turnedAt,left,'LEFT'),poseAt(left,phase));
+ assert.equal(draw(80,turnedAt,left,'LEFT',false),left.restFrame);
+ assert.equal(draw(82,100,left,'LEFT'),poseAt(left,phase));
+ const resized={};
+ assert.equal(draw(200,50,left,'LEFT',true,resized,width*1.25),poseAt(left,phase));
+ const step=1/left.frameIds.length;
+ assert.equal(draw(200+stride(left)*1.25*step,50,left,'LEFT',true,resized,width*1.25),poseAt(left,phase-step));
+ walk.retain(new Set());
+ assert.equal(draw(200,50,left,'LEFT'),left.frameIds[0]);
+});
+test('village actors share one six-frame cycle independent of heading, width or waypoint bends',()=>{
+ const walker=new WalkAnimation(art),space={};
+ const headings=['down','right','up','left'];
+ for(const [id,cycleDistance] of [['blue',40],['child',31],['zhizhuo',42]]){
+  const clipFor=direction=>id==='zhizhuo' ? 'hero_zhizhuo_'+(direction==='left'?'right':direction)+'_walk'
+   : 'villager_'+id+'_walk_'+direction;
+  for(let i=0;i<=6;i++){
+   const direction=headings[i%headings.length], clip=clips.get(clipFor(direction));
+   const pose={x:220+i*2,y:900+i*3,direction:direction.toUpperCase(),walking:true,
+    travel:{distance:i/6*cycleDistance,cycleDistance}};
+   assert.equal(walker.frameAt(id,pose,clip.id,i%2?113:150,space),clip.frameIds[i%6],id+direction);
+  }
+ }
+});
+test('a stroll counts its final partial step and ignores screen relayout displacement',()=>{
+ const walker=new HeroStroll([{x:100,y:200},{x:113,y:200}]);
+ const base={worldY:y=>y,referenceY:y=>y};
+ const shifted={worldY:y=>y+100,referenceY:y=>y-100};
+ const navigation={route:(_from,to)=>[to],relocate:p=>p};
+ walker.advance(3,base,navigation);
+ walker.advance(.2,base,navigation);
+ walker.advance(.2,base,navigation);
+ const traveled=walker.travel.distance;
+ assert.ok(Math.abs(traveled-13)<1e-9);
+ assert.equal(walker.walking,false);
+ walker.relayout(base,shifted,navigation);
+ assert.deepEqual(walker.position(shifted),{x:113,y:300});
+ assert.equal(walker.travel.distance,traveled);
+});
+test('village stopping uses the same passing foot throughout the settle window',()=>{
+ const walker=new WalkAnimation(art),space={},clip=clips.get('villager_blue_walk_down');
+ const draw=(distance,walking,clock)=>walker.frameAt('resident',{
+  x:300,y:850,direction:'DOWN',walking,travel:{distance,cycleDistance:40}
+ },clip.id,113,space,clock);
+ draw(0,false,0);
+ draw(0,true,.01);
+ draw(9.6,true,.25);
+ assert.equal(draw(10.4,false,.27),clip.frameIds[5]);
+ assert.equal(draw(10.4,false,.32),clip.frameIds[5]);
+ assert.equal(draw(10.4,false,.4),clip.restFrame);
 });
 test('1x/2x/3x movement advances the same phase for the same total travel, without another time multiplier',()=>{
  const id='villager_red_walk_left',c=clips.get(id),width=84,stride=c.stridePixels/c.canvas.w*width;
  for(const speed of [1,2,3]){
-  const walk=new WalkAnimation(art),pose={id:'test',walkDistance:0,walking:true};
-  for(let i=0;i<24/speed;i++){pose.walkDistance+=stride/32*speed;walk.frame(pose,id,width);}
-  const phase=walk.frame(pose,id,width);assert([c.frameIds[Math.floor(.75*c.frameIds.length)],c.frameIds[Math.ceil(.75*c.frameIds.length)-1]].includes(phase));
+  const walk=new WalkAnimation(art),pose={x:220,y:175,direction:'LEFT',walking:true},space={};
+  walk.frameAt('test',pose,id,width,space);
+  for(let i=0;i<24/speed;i++){pose.x-=stride*.76/24*speed;walk.frameAt('test',pose,id,width,space);}
+  assert.equal(walk.frameAt('test',pose,id,width,space),c.frameIds[Math.round(.76*c.frameIds.length)%c.frameIds.length]);
+ }
+});
+test('the patrol ships three fixed back views and no walk sequence',()=>{
+ assert.equal(PATROL_ACTOR_FRAMES.length,3);
+ assert.deepEqual(RESOURCE_CONTRACT.village.frames.filter(id=>id.startsWith('patrol_walk')).sort(), [...PATROL_ACTOR_FRAMES].sort());
+ assert(!RESOURCE_CONTRACT.village.clips.some(id=>id.startsWith('patrol_walk')));
+ for(const id of PATROL_ACTOR_FRAMES)
+  assert.equal(recipe.assets.find(asset=>asset.id===id)?.animation,null,id);
+});
+test('hero gait uses its painted stride, keeps step phase through a turn and settles into rest',()=>{
+ for(const role of ['zhizhuo','songlei','delivery']) {
+  const walker=new WalkAnimation(art),space={},width=153;
+  const right=clips.get('hero_'+role+'_right_walk');
+  const down=clips.get('hero_'+role+'_down_walk');
+  const stride=clip=>clip.stridePixels / clip.canvas.w * width;
+  const draw=(clip,direction,x,y,walking,clock)=>walker.frameAt(role,{x,y,direction,walking},clip.id,width,space,clock);
+  const frame=(clip,phase)=>clip.frameIds[Math.round(phase*clip.frameCount)%clip.frameCount];
+  assert.equal(draw(right,'RIGHT',0,0,true,1),frame(right,.25));
+  assert.equal(draw(right,'RIGHT',stride(right)/2,0,true,1.3),frame(right,.75));
+  assert.equal(draw(down,'DOWN',stride(right)/2,0,true,1.325),frame(down,.75));
+  assert.equal(draw(down,'DOWN',stride(right)/2,stride(down)/4,true,1.475),frame(down,0));
+  assert.equal(draw(down,'DOWN',stride(right)/2,stride(down)/4,false,1.5),frame(down,.25));
+  assert.equal(draw(down,'DOWN',stride(right)/2,stride(down)/4,false,1.625),down.restFrame);
  }
 });
 test('motion distance counts each route segment, stays frozen when paused, and never changes game data',()=>{

@@ -1,4 +1,5 @@
 import { CONFIG_VERSION } from "../game/GameConfig";
+import { LEGACY_TOWER_SLOT_COUNT } from "../config/DefenseConfig";
 import { GameState, nightReturnPoint } from "../game/GameState";
 import { LEGACY_COIN_CONFIG_VERSION, migrateLegacyCoinSave, restoreLegacyNight } from "./LegacyCoinSave";
 import { validateState } from "./StateValidation";
@@ -40,9 +41,12 @@ function decode(raw: string | null): Slot {
         if (e.villageId !== undefined && (typeof e.villageId !== "string" || !e.villageId.length)) return { kind: "corrupt" };
         const { checksum, ...body } = e;
         if (typeof checksum !== "string" || crc32(canonical(body)) !== checksum || !Number.isSafeInteger(e.revision) || e.revision < 1 || typeof e.commitId !== "string" || !e.commitId.length) return { kind: "corrupt" };
-        // 只转换 v22 的运行态。原封套参与槽位比较和道具事务补写，当前版本不会重复兑换。
+        // 原封套参与槽位比较和道具事务补写。校验通过后，只转换运行态，不改本夜的快照或原始记录。
         const legacy = e.configVersion === LEGACY_COIN_CONFIG_VERSION;
-        const state = legacy ? migrateLegacyCoinSave(e.payload) : e.payload as GameState;
+        const stored = legacy ? migrateLegacyCoinSave(e.payload) : e.payload as GameState;
+        const state: GameState = Array.isArray(stored?.towers) && stored.towers.length === LEGACY_TOWER_SLOT_COUNT
+            ? { ...stored, towers: [...stored.towers, { kind: null, level: 0, operator: null }] }
+            : stored;
         validateState(state, legacy);
         return { kind: "valid", data: e, state };
     } catch { return { kind: "corrupt" }; }

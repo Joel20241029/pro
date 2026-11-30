@@ -43,7 +43,7 @@ Laya.Point = class { setTo(x, y) { this.x = x; this.y = y; return this; } };
 const { VillageWorld } = require(path.join(compiled, 'view/VillageWorld.js'));
 const { GameLayout } = require(path.join(compiled, 'view/GameLayout.js'));
 const { layoutVillage, VillageNavigation } = require(path.join(compiled, 'view/VillageScene.js'));
-const layout = new GameLayout({ windowWidth: 390, windowHeight: 844, screenTop: 0, statusBarHeight: 47, safeArea: { top: 47, bottom: 810 } }, { width: 88, height: 32, bottom: 76 });
+const layout = new GameLayout({ windowWidth: 390, windowHeight: 844, screenTop: 0, statusBarHeight: 47, safeArea: { top: 47, bottom: 810 } }, { width: 88, height: 32, top: 44, bottom: 76, left: 292, right: 380 });
 const scene = layoutVillage(layout);
 const { GameSession } = require(path.join(compiled, 'game/GameSession.js'));
 const { SaveStore } = require(path.join(compiled, 'storage/SaveStore.js'));
@@ -142,6 +142,7 @@ function gameView(session, platform) {
         const box = new Sprite().size(size.width, size.height); box.name = 'panel:' + title; overlay.addChild(box); return box;
     };
     const village = Object.create(VillageWorld.prototype);
+    village.villageBuildingAmbient = { reset() {} };
     Object.assign(village, { game: session, layout, scene, walkNavigation: new VillageNavigation(scene.props, scene.landscape, scene.bounds),
         feedback: { hasPatrolImpact: false, deaths: new Map() }, motion: { sync() {} }, thoughts: { sync() {} }, crying: { sync() {} }, cryIcon: new Sprite(), speechTip: { hide() {} }, heroTip: { hide() {} }, deliveryTip: { hide() {} }, heroVisuals: { stroll: { reset() {} } }, deliveryVisuals: { stroll: { reset() {} } }, songLeiVisuals: { stroll: { reset() {} } }, essenceArrow: new Sprite(), essenceTip: { hide() {} }, shield: { reset() {} }, summon: { reset() {} }, interaction: { cancelPresses() {}, clearDepth() {} }, drawScenery() {} });
     Object.assign(view, { resources: { ready: () => true }, game: session, observedVillageRevision: session.villageRevision, platform, layout, panels, village,
@@ -441,7 +442,7 @@ test('same logical layout still updates native CSS bounds and Layout touch coord
     view.panels.advance(.24);
     const box = view.overlay.getChildAt(0), ranking = box.getChildByName('FriendRankingCanvas');
     s.wx.getWindowInfo = () => ({ windowWidth: 390, windowHeight: 844, screenTop: 0, statusBarHeight: 47, safeArea: { top: 47, bottom: 810 } });
-    s.wx.getMenuButtonBoundingClientRect = () => ({ width: 88, height: 32, bottom: 76 });
+    s.wx.getMenuButtonBoundingClientRect = () => ({ width: 88, height: 32, top: 44, bottom: 76, left: 292, right: 380 });
     const transform = Laya.SpriteUtils.getTransformRelativeToWindow;
     Laya.SpriteUtils.getTransformRelativeToWindow = () => ({ x: 61, y: 82, scaleX: .75, scaleY: .75 });
     try { view.resize(); } finally { Laya.SpriteUtils.getTransformRelativeToWindow = transform; }

@@ -23,9 +23,11 @@ export const TOWERS = {
 export const REINFORCED_NIGHT = { initialHealthPercent: 130, healthPercentPerNight: 1, maximumHealthPercent: 200 } as const;
 /** 720×1280 的固定逻辑路径/塔位，首版地图配置；改变坐标会影响射程和到门时间。 */
 export const PATH = [{ x: 360, y: 230 }, { x: 360, y: 350 }, { x: 250, y: 435 }, { x: 470, y: 550 }, { x: 360, y: 655 }, { x: 360, y: 760 }];
-/** 正常战场高度的塔位基准。下标沿用存档编号，与屏幕投影、战斗索敌及弹道共用。 */
+/** 1.0.155 及此前的村庄存档只有五个塔位，读档时只为这一长度补第六位。 */
+export const LEGACY_TOWER_SLOT_COUNT = 5;
+/** 正常战场高度的塔位基准。新塔追加在末尾，前五位的存档编号和索敌坐标不动。 */
 export const PADS: readonly { x: number; y: number }[] = [
-    { x: 236, y: 356 }, { x: 543, y: 314 }, { x: 212, y: 624 }, { x: 401, y: 526 }, { x: 547, y: 716 }
+    { x: 236, y: 356 }, { x: 543, y: 314 }, { x: 212, y: 624 }, { x: 401, y: 526 }, { x: 547, y: 716 }, { x: 311, y: 690 }
 ];
 /** 已发存档保留原先的生命倍率、出怪窗口与撞门规则。词缀仍由新旧波次共用。 */
 export const WAVE = {

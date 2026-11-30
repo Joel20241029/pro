@@ -6,12 +6,20 @@ import type { GameLayout } from "./GameLayout";
 import type { SpriteFrames } from "./SpriteFrames";
 import { HeroStroll } from "./HeroStroll";
 import type { WorldItem } from "./WorldInteraction";
+import { WORLD_ART } from "./config/WorldArtConfig";
+import { WalkAnimation } from "./WalkAnimation";
 
 /** 路线沿村内右侧空地，与智卓的南侧停留点错开。显示尺寸仅影响地图表现。 */
 const WALK = [{ x: 501, y: 860 }, { x: 548, y: 875 }, { x: 516, y: 949 }, { x: 498, y: 977 }] as const;
-const LOOK = { width: 127.5, bag: 41, word: 138, scooter: 74, arc: 111, arm: 38, seconds: .68 } as const;
-/** 按四方向投掷帧的手部位置放出外卖，落点仍由模拟决定。 */
-const RELEASE_X = { UP: -27, DOWN: 27, LEFT: -30, RIGHT: 30 } as const;
+const LOOK = { width: 127.5, bag: 41, word: 138, arc: 111, seconds: .68 } as const;
+/** 沿用原画中车胎 x=84 到人物着地鞋 x=110 的间隔。按 168 像素画布换算，避免停车时遮住人物。 */
+const PARKED_STANDING_GAP = (110 - 84) / 168;
+/** 四向松手原画映射到 LOOK.width 后的纸袋中心与含透明边的宽度。
+ * 已从掌心扣除独立纸袋图的提手偏移，使贴手图与空中图在交接时同大、同位。 */
+const RELEASE = {
+    UP: { x: -24.08, y: -55.43, width: 18.89 }, DOWN: { x: 31.42, y: -26.48, width: 36.32 },
+    LEFT: { x: -15.36, y: -26.87, width: 19.83 }, RIGHT: { x: 40.43, y: -22.51, width: 20.8 }
+} as const;
 type Landing = { hit: Extract<CombatFeedback, { type: "deliveryHit" }>; time: number };
 
 export class DeliveryHeroVisuals {
@@ -24,8 +32,10 @@ export class DeliveryHeroVisuals {
     private word: Laya.Sprite;
     private battle: BattleSimulation | null = null;
     private landing: Landing | null = null;
+    private readonly walk: WalkAnimation;
 
     constructor(world: Laya.Sprite, private art: SpriteFrames) {
+        this.walk = new WalkAnimation(art);
         const create = (name: string) => {
             const node = new Laya.Sprite();
             node.name = name;
@@ -37,7 +47,8 @@ export class DeliveryHeroVisuals {
         this.body.hitArea = new Laya.Rectangle();
         this.scooter = create("DeliveryParkedScooter");
         this.shadow = create("DeliveryShadow");
-        this.shadow.graphics.drawEllipse(0, 1, 18, 5, "rgba(48,29,31,.38)", null, 0);
+        this.shadow.graphics.drawEllipse(0, 1, 18 * WORLD_ART.heroScale, 5 * WORLD_ART.heroScale,
+            "rgba(48,29,31,.38)", null, 0);
         this.bag = create("DeliveryBag");
         this.splash = create("DeliveryFoodSplash");
         this.word = create("DeliveryArrived");
@@ -46,52 +57,72 @@ export class DeliveryHeroVisuals {
     get hasImpact() { return this.landing !== null; }
 
     update(battle: BattleSimulation | null, layout: GameLayout, events: readonly CombatFeedback[], clock: number,
-        tick: number, day: boolean, pickable: boolean): WorldItem[] {
+        nextTick: number, day: boolean, pickable: boolean): WorldItem[] {
+        // BattleSimulation.step 在更新人物与外卖后递增 tick；当前画面对应刚处理完的那一步。
+        const tick = Math.max(0, nextTick - 1);
+        if (this.battle !== battle) this.walk.reset();
         if (this.battle !== battle || !battle) this.landing = null;
         this.battle = battle;
         const delivery = this.art.ready("night") ? battle?.delivery : null;
         for (const hit of events) if (delivery && hit.type === "deliveryHit") this.landing = { hit, time: clock };
         if (this.landing && clock - this.landing.time >= LOOK.seconds) this.landing = null;
         const active = delivery && !battle?.outcome && delivery.phase !== "resting" ? delivery : null;
+        const parkedOnRoad = active?.phase === "fighting" || active?.phase === "walkingBack";
+        const width = LOOK.width * WORLD_ART.heroScale;
+        // 下车后脚留在车旁；走离车位过程中自然回到逻辑路径。纸袋起点共用该画面偏移。
+        const seatGap = parkedOnRoad && active
+            ? Math.max(0, width * PARKED_STANDING_GAP - Math.hypot(active.position.x - active.parked.x,
+                active.position.y - active.parked.y) / 2) // 离车走过两个侧跨距离后完成过渡。
+            : 0;
         const strolling = day && this.art.ready("village");
         const depth: WorldItem[] = [];
         this.body.visible = this.shadow.visible = !!active || strolling;
         this.body.mouseEnabled = strolling && pickable;
         if (this.body.visible) {
-            const root = `${C.spritePrefix}_${(active?.direction ?? this.stroll.direction).toLowerCase()}`;
-            const frame = active ? this.battleFrame(active, root, tick) : this.stroll.walking
-                ? this.art.frameId(root + "_walk", this.stroll.elapsed) : root + "_idle";
-            const at = active ? { x: active.position.x, y: layout.worldY(active.position.y) } : this.stroll.position(layout);
-            const wobble = active?.phase === "ridingOut" || active?.phase === "ridingBack" ? Math.sin(tick * .66) * 1.15 : 0;
-            this.art.applyFrame(this.body, frame, LOOK.width);
-            this.body.pos(at.x, at.y + wobble);
+            const villageWalk = strolling && !active;
+            const bodyWidth = villageWalk
+                ? this.art.widthForVisibleHeight(C.spritePrefix + "_down_idle", WORLD_ART.villageActor.standingHeight)
+                : width;
+            const direction = active?.direction ?? this.stroll.direction;
+            const root = `${C.spritePrefix}_${direction.toLowerCase()}`;
+            const at = active ? { x: active.position.x + seatGap, y: layout.worldY(active.position.y) } : this.stroll.position(layout);
+            const walking = active ? (active.phase === "fighting" || active.phase === "walkingBack") && active.walking
+                : this.stroll.walking;
+            const travel = villageWalk ? this.stroll.travel : undefined;
+            const walkFrame = this.walk.frameAt(C.actorId, { ...at, direction, walking, travel }, root + "_walk", bodyWidth, layout, clock);
+            const usesBattlePose = active && !walking && (active.phase !== "fighting" || active.attackAt !== null);
+            const frame = usesBattlePose ? this.battleFrame(active, root, tick) : walkFrame;
+            this.art.applyFrame(this.body, frame, bodyWidth);
+            this.body.pos(at.x, at.y);
             if (strolling) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
+            this.shadow.scaleX = this.shadow.scaleY = bodyWidth / width;
             this.shadow.pos(at.x, at.y);
             depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .02, ground: true },
                 { id: this.body.name, node: this.body, y: at.y });
-        }
-        const parkedOnRoad = active?.phase === "fighting" || active?.phase === "dismount" ||
-            active?.phase === "mounting" || active?.phase === "walkingBack";
+        } else this.walk.reset();
         this.scooter.visible = strolling || parkedOnRoad;
         if (this.scooter.visible) {
-            this.art.applyFrame(this.scooter, "delivery_bike", LOOK.scooter);
-            const spot = parkedOnRoad && active
-                ? active.roaming ? active.parked : { x: active.parked.x - 42, y: active.parked.y - 4 }
-                : C.garage;
+            this.art.applyFrame(this.scooter, "delivery_bike", width);
+            const spot = parkedOnRoad && active ? active.parked : C.garage;
             this.scooter.pos(spot.x, layout.worldY(spot.y));
-            depth.push({ id: this.scooter.name, node: this.scooter, y: this.scooter.y });
+            // 同一地面线先画停车层，再盖住靠近车的英雄边缘。
+            depth.push({ id: this.scooter.name, node: this.scooter, y: this.scooter.y - .01 });
         }
         const flight = battle?.outcome ? null : delivery?.flight;
         this.bag.visible = !!flight;
         if (flight && delivery) {
             const p = Math.max(0, Math.min(1, (tick - flight.start) / (flight.landing - flight.start)));
-            const start = { x: flight.from.x + RELEASE_X[flight.direction], y: layout.worldY(flight.from.y) - LOOK.arm };
+            const release = RELEASE[flight.direction];
+            const start = { x: flight.from.x + seatGap + release.x * WORLD_ART.heroScale,
+                y: layout.worldY(flight.from.y) + release.y * WORLD_ART.heroScale };
             const end = { x: flight.at.x, y: layout.worldY(flight.at.y) - 12 };
             const x = start.x + (end.x - start.x) * p;
             const y = start.y + (end.y - start.y) * p - LOOK.arc * 4 * p * (1 - p);
-            this.art.applyFrame(this.bag, "delivery_bag", LOOK.bag);
+            const heldWidth = release.width * WORLD_ART.heroScale;
+            const width = LOOK.bag + (heldWidth - LOOK.bag) * (1 - p) ** 3;
+            this.art.applyFrame(this.bag, "delivery_bag", width);
             this.bag.pos(x, y);
-            this.bag.rotation = (end.x < start.x ? -1 : 1) * (25 - 285 * p);
+            this.bag.rotation = (end.x < start.x ? -1 : 1) * -285 * p;
             depth.push({ id: this.bag.name, node: this.bag, y: layout.worldY(flight.at.y) + 3 });
         }
         this.word.visible = this.splash.visible = !!this.landing;
@@ -129,16 +160,25 @@ export class DeliveryHeroVisuals {
     }
 
     private battleFrame(delivery: DeliverySortie, root: string, tick: number) {
-        if (delivery.phase === "ridingOut") return C.spritePrefix + "_up_ride";
-        if (delivery.phase === "ridingBack") return C.spritePrefix + "_down_ride";
-        if (delivery.walking) {
-            const clip = this.art.animation(root + "_walk");
-            const stride = clip.stridePixels! / clip.canvas.w * LOOK.width;
-            return this.art.frameId(clip.id, delivery.walkDistance / stride * (clip.frameIds.length / clip.fps));
+        if (delivery.phase === "ridingOut" || delivery.phase === "ridingBack") {
+            const facing = delivery.phase === "ridingOut" ? "up" : "down";
+            return this.art.frameId(`${C.spritePrefix}_${facing}_ride_cycle`, tick * RULE.step);
         }
         if (delivery.phase !== "fighting") return root + "_idle";
         if (delivery.attackAt === null) return root + "_idle";
-        if (!delivery.flight) return root + "_windup";
-        return (tick - delivery.flight.start) * RULE.step < .16 ? root + "_throw" : root + "_recover";
+        const clip = this.art.animation(root + "_attack");
+        const release = clip.contactFrame!;
+        const flight = delivery.flight;
+        // 袋子离手前只取持袋动作。按战斗步换帧，暂停、瞄准减速及目标丢失与模拟一致。
+        if (!flight) {
+            const windupTicks = Math.ceil(C.windupSeconds / RULE.step);
+            const elapsed = Math.max(0, tick - delivery.attackAt);
+            return clip.frameIds[Math.min(release - 1, Math.floor(elapsed * release / windupTicks))];
+        }
+        // flight 与空手帧在同一个战斗步出现，收势在真实落地前播完。
+        const elapsed = Math.max(0, tick - flight.start);
+        const recoveryFrames = clip.frameIds.length - release;
+        const index = release + Math.floor(elapsed * recoveryFrames / (flight.landing - flight.start));
+        return clip.frameIds[Math.min(index, clip.frameIds.length - 1)];
     }
 }

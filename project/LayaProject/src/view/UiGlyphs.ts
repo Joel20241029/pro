@@ -16,6 +16,12 @@ function journal(s: Laya.Sprite) {
 }
 const PAINTERS: Record<string, Painter> = {
     icon_settings: journal, icon_journal: journal,
+    icon_factory_wrench: s => {
+        const g = s.graphics;
+        g.drawCircle(32, 32, 29, "#fbefd0", "#815a3c", 3);
+        poly(g, [13,46,32,27,32,18,40,10,46,10,41,21,45,25,55,20,54,29,47,36,38,36,19,54,13,53], "#73858c", "#333840", 3.6);
+        line(g, [19,46,33,32], "#e3edf0", 3);
+    },
     icon_yuexiu_cards: s => {
         const g = s.graphics;
         poly(g, [7, 20, 30, 8, 49, 44, 25, 57], "#8da8c5", "#493241", 3);

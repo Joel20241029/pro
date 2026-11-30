@@ -1,4 +1,4 @@
-import { PATROL, PATROL_MODE } from "../../config/PatrolConfig";
+import { PATROL, PATROL_ACTOR_FRAMES, PATROL_MODE } from "../../config/PatrolConfig";
 import { clone, GameState, isAvailableAdult } from "../../game/GameState";
 import { patrolUpgradeReason, patrolCaptain, patrolCost, patrolSpinStats } from "../../game/PatrolRules";
 import { applyCommand } from "../../game/VillageRules";
@@ -14,8 +14,8 @@ import { patrolActionHints } from "../PatrolActionHints";
 function modePicture(ctx: PanelContext, parent: Laya.Sprite, rapid: boolean, x: number, y: number) {
     if (rapid) ctx.ui.image(parent, "patrol_rapid_gun", x, y, 185, 132);
     else {
-        ctx.ui.image(parent, "patrol_walk_0", x, y + 4, 97, 124);
-        ctx.ui.image(parent, "patrol_walk_shuffle_0", x + 87, y + 8, 97, 120);
+        ctx.ui.image(parent, PATROL_ACTOR_FRAMES[0], x, y + 4, 97, 124);
+        ctx.ui.image(parent, PATROL_ACTOR_FRAMES[1], x + 87, y + 8, 97, 120);
     }
 }
 
@@ -130,12 +130,12 @@ export function drawPatrolPanel(ctx: PanelContext, s: GameState, panel: Panel, a
         ctx.ui.label(box, `${amount(level)} 级 → ${amount(level + 1)} 级`, 268, 148, 342, 39, C.ink, true, 60);
         const gains = new Laya.Sprite(); gains.pos(UI.inset, 263); box.addChild(gains);
         ctx.art.panel(gains, "panel_card", UI.contentWidth, 135);
-        ctx.ui.image(gains, "patrol_walk_0", 20, 6, 49, 54);
+        ctx.ui.image(gains, PATROL_ACTOR_FRAMES[0], 20, 6, 49, 54);
         ctx.ui.label(gains, "旋甩　伤害提升、补员更快", 89, 9, 490, 28, C.ink, true, 52);
         ctx.ui.image(gains, "patrol_rapid_gun", 12, 74, 65, 47);
         ctx.ui.label(gains, `连发　弹仓增加 ${PATROL.rapid.roundsPerLevel} 发`, 89, 74, 490, 28, C.ink, true, 50);
         ctx.ui.coinCost(box, s, patrolCost(s), 121, 415, 425, 54);
-        if (reason) ctx.ui.label(box, reason, UI.inset, 472, UI.contentWidth, 25, C.red, true, 42).align = "center";
+        if (reason) ctx.ui.costReason(box, reason, UI.inset, 472, UI.contentWidth, 42, 25);
         const confirm = ctx.ui.centerButton(box, "确认升级", reason ? 532 : 484, () => {
             if (ctx.current !== panel || panel.pendingPatrolLevel !== undefined || s.patrol.level !== level) return;
             panel.pendingPatrolLevel = level + 1;

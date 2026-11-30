@@ -28,8 +28,8 @@ function taskCopy(task: DailyTask): [title: string, condition?: string] {
         arrowHits: [`弓箭命中 ${goal} 只来敌`, "单夜守胜"],
         stoneSplash: [`石弹一击命中 ${goal} 只`, "单夜守胜"],
         frostHits: [`冰弹减速 ${goal} 只来敌`, "单夜守胜"],
-        sewCoins: [`缝纫赚取 ${goal} 尔币`, "仅累计白天缝纫收入"],
-        towerBuild: ["建造防塔", "在空塔位建造"], towerUpgrade: ["升级防塔"], factoryUpgrade: ["升级缝纫工坊"],
+        sewCoins: ["工厂追加累计", "守夜成功后累计"],
+        towerBuild: ["建造防塔", "在空塔位建造"], towerUpgrade: ["升级防塔"], factoryUpgrade: ["升级电子厂"],
         gateUpgrade: ["加固城门"], repair: ["修复城门"],
         houseBuild: ["增建民居"], marriage: ["安排成家"],
         child: ["迎接孩子"], operator: ["安排驻塔", "填补空岗"]
@@ -77,8 +77,9 @@ export function drawDailyTaskPanel(ctx: PanelContext, s: GameState, claim: (task
         const bar = { x: 140, y: 109, width: 266, height: 12 } as const;
         const oneNight = task.kind === "gateHits" || task.kind === "gateHealth";
         const fraction = oneNight ? `${Number(task.progress === task.goal)}/1` : `${task.progress}/${task.goal}`;
-        const progress = ctx.ui.label(card, fraction, bar.x, bar.y + 15, bar.width, 25, C.green, true, 32);
-        progress.name = "TaskProgress";
+        if (task.kind === "sewCoins")
+            ctx.ui.iconValue(card, "icon_coin", fraction, bar.x, bar.y + 15, bar.width, 32, C.green, 25, "left");
+        else ctx.ui.label(card, fraction, bar.x, bar.y + 15, bar.width, 25, C.green, true, 32).name = "TaskProgress";
         card.graphics.drawRoundRect(bar.x, bar.y, bar.width, bar.height, 6, 6, 6, 6, C.paper);
         if (task.progress > 0) {
             const fill = bar.width * task.progress / task.goal;

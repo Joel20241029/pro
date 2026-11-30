@@ -24,7 +24,7 @@ export function drawNightResult(ctx: PanelContext, result: NightResult, flying: 
     const rows: [string, number][] = [
         [result.rewardDie === undefined ? "守夜基础奖励" : `基础奖励（骰子 ×${nightRewardMultiplier(result.rewardDie)}）`, result.base]
     ];
-    if (result.sewing) rows.push(["制衣追加", result.sewing]);
+    if (result.sewing) rows.push(["工厂追加", result.sewing]);
     if (result.boss) rows.push(["击败首领", result.boss]);
     const top = 149, cardY = 142, cardH = 82 + rows.length * 42;
     const recapY = cardY + cardH + 18, patrolY = recapY + (result.recap ? 149 : 0);

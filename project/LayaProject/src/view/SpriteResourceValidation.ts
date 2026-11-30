@@ -36,11 +36,14 @@ export function validateSpriteStage(content: {
     }
     for (const clip of clips) {
         const directContact = clip.id.includes("_work_");
+        // 旭勇的攻击片段须同时包含持袋与空手姿势；contactFrame 是独立飞行外卖接替的第一帧。
+        const deliveryThrow = clip.id.startsWith("hero_delivery_") && clip.id.endsWith("_attack");
         if (loaded.clips.has(clip.id) || !Number.isFinite(clip.fps) || clip.fps <= 0 || clip.frameIds.length < 2 ||
             !clip.frameIds.every(id => created.has(id)) || !created.has(clip.restFrame) || !clip.canvas ||
             (clip.displayScale !== undefined && (!Number.isFinite(clip.displayScale) || clip.displayScale <= 0)) ||
             (clip.id.includes("_walk") && stage === "village" && !(clip.stridePixels > 0)) ||
-            (directContact && (!Number.isInteger(clip.contactFrame) || clip.contactFrame < 0 || clip.contactFrame >= clip.frameIds.length)))
+            ((directContact || deliveryThrow) && (!Number.isInteger(clip.contactFrame) ||
+                clip.contactFrame < (deliveryThrow ? 1 : 0) || clip.contactFrame >= clip.frameIds.length)))
             throw new Error("动画帧不完整：" + clip.id);
     }
     if (stage === "village") {

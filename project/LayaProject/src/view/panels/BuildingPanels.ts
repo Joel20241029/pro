@@ -1,3 +1,4 @@
+import { FACTORY_NAME } from "../../config/RuleConfig";
 import { STARTER_AMMO, TOWER_AMMO, TOWER_BUILD_COINS } from "../../config/DefenseConfig";
 import { towerStats } from "../../game/TowerStats";
 import { patrolCaptain, patrolCost } from "../../game/PatrolRules";
@@ -45,7 +46,7 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
                 34, 213, 518, 26, C.green, true, 40).align = "center";
         }
         if (cost.coins) ctx.ui.coinCost(box, s, cost, 101, footer - 86, 384, 50);
-        if (reason) ctx.ui.label(box, reason, 34, footer - 36, 518, 23, C.red, false, 29).align = "center";
+        if (reason) ctx.ui.costReason(box, reason, 34, footer - 36, 518, 32, 23);
         ctx.ui.button(box, "取消", 69, footer, 170, () => ctx.open(p.back!, true), C.muted, UI.action.pairHeight);
         const canConfirm = day && !blocked && !reason && !change.submitted;
         const confirm = ctx.ui.button(box, `确认${verb}`, 263, footer, 254, () => {
@@ -67,8 +68,8 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
             id: string; icon: string; title: string; effect: string; cost: CoinCost | null;
             reason: string | null; verb: string; action: () => void;
         }> = [
-            { id: "FACTORY", icon: FACTORY_FRAME, title: `曙光里制衣厂 · ${amount(s.factory.level)} 级`,
-                effect: "产出尔币 · 安排制衣", cost: null, reason: null, verb: "去查看",
+            { id: "FACTORY", icon: FACTORY_FRAME, title: `${FACTORY_NAME} · ${amount(s.factory.level)} 级`,
+                effect: "守夜追加 · 安排进厂", cost: null, reason: null, verb: "去查看",
                 action: () => ctx.open({ type: "factory", back: p }) },
             { id: "GATE", icon: "motion_gate_body", title: `城门加固 · ${amount(s.gateLevel)} 级`,
                 effect: gateEffect, cost: gateCost, reason: upgradeUnavailableReason(s, gateCost), verb: "升级",
@@ -192,7 +193,7 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
         ctx.ui.label(box, "全村使用此弹药的塔同步提升", 184, 173, 435, 25, C.muted, false, 50);
         ctx.ui.coinCost(box, s, cost, 120, 235, 420, 50);
         const reason = upgradeUnavailableReason(s, cost);
-        if (reason) ctx.ui.label(box, reason, UI.inset, 282, UI.contentWidth, 23, C.red, false, 36).align = "center";
+        if (reason) ctx.ui.costReason(box, reason, UI.inset, 282, UI.contentWidth, 36, 23);
         ctx.ui.button(box, "取消", 91, 326, 191, () => ctx.open(p.back!, true), C.muted, 60);
         const confirm = ctx.ui.button(box, "确认升级", 328, 326, 242, () => {
             if (ctx.current !== p || ctx.game.saves.pending) return;

@@ -20,6 +20,11 @@ export function growthPreview(current: number, next: number) {
     const before = amount(current), after = amount(next);
     return before === after ? `${before}（+${amount(next - current)}）` : `${before} → ${after}`;
 }
+// 业务错误沿用原字符串；只在显示层识别有明确金额的两种费用提示。
+export function coinReason(reason: string) {
+    const match = /^(还缺|需要至少) (\d+) 尔币(.*)$/.exec(reason);
+    return match ? `${match[1]} ${match[2]}${match[3]}` : null;
+}
 /** 费用行用红字标出尔币不足。保留其余资格和时段限制。 */
 export function reasonBesideCost(reason: string | null) {
     return reason?.startsWith("还缺 ") || reason === "尔币不足" ? null : reason;

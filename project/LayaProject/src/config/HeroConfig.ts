@@ -63,6 +63,6 @@ export const SONGLEI = {
     // 第一只首领之后开放。尔币费用按开村经营实跑校准，给守门与招募都留支出空间。
     recruitment: { waves: 12, coins: 115 },
     damage: 11, interval: 1.6, walkSpeed: 57, windupRange: 55, hitRange: 74,
-    // 每棍独立抽样，倒下的怪不再附加状态。调整时同时观察重复控住首领的概率。
-    paralysis: { chancePercent: 30, seconds: 5.4, bossSeconds: 2.1 }
+    // 每棍独立抽样；三倍战速下普通怪停步 2.4 秒，首领停步 1 秒。
+    paralysis: { chancePercent: 30, seconds: 7.2, bossSeconds: 3 }
 } as const;

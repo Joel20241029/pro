@@ -1,22 +1,56 @@
 import { SpriteFrames } from "./SpriteFrames";
-import { VillagerPose } from "./VillagerMotion";
+import type { WalkDirection } from "./VillagerAppearance";
 
-/** 行走相位跟随实际路程，和劳动计时分离；保留规范化周期，换屏/成长/精英缩放不跳帧。
- * stridePixels 为离线模型一整轮左右脚的侧向步幅；八向共享节奏，避免俯视压缩造成前后向碎步。
- * 倍速已经包含在路程里，不能在此再乘一次。 */
+type MappedWalker = {
+    x: number; y: number; direction: WalkDirection; walking: boolean;
+    travel?: { distance: number; cycleDistance: number };
+};
+
+/** 带表现时钟的角色停步时短暂停在过脚姿势，不改变移动或攻击计时。 */
+const WALK_SETTLE_SECONDS = .10;
+
+/** 用实际行进距离选择整人画帧；转向、停步和出手都共用地图上的足底坐标。 */
 export class WalkAnimation {
-    private cycles = new Map<string, { distance: number; phase: number }>();
+    private walkers = new Map<string, MappedWalker & { phase: number; space: object; stoppedAt?: number }>();
     constructor(private art: SpriteFrames) {}
-    frame(pose: Readonly<Pick<VillagerPose, "id" | "walkDistance" | "walking">>, clipId: string, displayWidth: number) {
+
+    frameAt(id: string, at: MappedWalker, clipId: string, displayWidth: number, space: object, heroClock?: number) {
         const clip = this.art.animation(clipId);
         if (!(clip.stridePixels > 0)) throw new Error("行走动画缺少完整周期步幅：" + clipId);
-        let cycle = this.cycles.get(pose.id);
-        if (!cycle) { cycle = { distance: 0, phase: 0 }; this.cycles.set(pose.id, cycle); }
-        const moved = pose.walkDistance - cycle.distance;
-        if (moved < 0) throw new Error("行走累计路程倒退：" + pose.id);
-        cycle.phase = (cycle.phase + moved / (clip.stridePixels / clip.canvas.w * displayWidth)) % 1;
-        cycle.distance = pose.walkDistance;
-        return pose.walking ? clip.frameIds[Math.floor(cycle.phase * clip.frameIds.length)] : clip.restFrame;
+        const stride = at.travel?.cycleDistance ?? clip.stridePixels / clip.canvas.w * displayWidth;
+        const previous = this.walkers.get(id);
+        const vertical = at.direction === "UP" || at.direction === "DOWN";
+        const axis = vertical ? "y" : "x";
+        const sign = at.direction === "UP" || at.direction === "LEFT" ? -1 : 1;
+        let moved = 0;
+        if (at.travel && previous?.travel)
+            moved = Math.max(0, at.travel.distance - previous.travel.distance);
+        else if (!at.travel && !previous?.travel && at.walking && previous?.walking && previous.space === space)
+            moved = sign * (at[axis] - previous[axis]);
+        const count = clip.frameIds.length;
+        const lastPhase = previous?.phase ?? 0;
+        const passingPhase = lastPhase < .5 ? .25 : .75;
+        const stoppedAt = !at.walking && heroClock !== undefined && previous?.space === space
+            ? previous.walking ? heroClock : previous.stoppedAt : undefined;
+        const leavingRest = at.walking && heroClock !== undefined && !previous?.walking;
+        const phase = ((((leavingRest ? passingPhase : lastPhase) + moved / stride) % 1) + 1) % 1;
+        this.walkers.set(id, { ...at, phase, space, stoppedAt });
+        if (!at.walking) {
+            if (stoppedAt !== undefined && heroClock! - stoppedAt < WALK_SETTLE_SECONDS) {
+                const settlePhase = at.travel ? (phase < .5 ? .25 : .75) : passingPhase;
+                return clip.frameIds[Math.round(settlePhase * count) % count];
+            }
+            return clip.restFrame;
+        }
+        const sample = Math.round(phase * count);
+        return clip.frameIds[sample % count];
     }
-    retain(ids: ReadonlySet<string>) { for (const id of this.cycles.keys()) if (!ids.has(id)) this.cycles.delete(id); }
+
+    retain(ids: ReadonlySet<string>) {
+        for (const id of this.walkers.keys()) if (!ids.has(id)) this.walkers.delete(id);
+    }
+
+    reset() {
+        this.walkers.clear();
+    }
 }

@@ -54,7 +54,7 @@ test('the summon and its twenty rendered doubles use the same villager chief art
     assert.equal(HERO.name, '村长·智卓');
     assert.equal(spec.icon, HERO.portrait);
     assert(RESOURCE_CONTRACT.village.frames.includes(spec.icon));
-    for (const facing of ['up', 'down', 'left', 'right']) {
+    for (const facing of ['up', 'down', 'right']) {
         const id = `${HERO.spritePrefix}_${facing}_walk`;
         assert(RESOURCE_CONTRACT.village.clips.includes(id));
         assert(heroClips.get(id).stridePixels > 0);
@@ -65,7 +65,7 @@ test('the summon and its twenty rendered doubles use the same villager chief art
         graphics = { clear() {}, drawEllipse() {}, drawCircle() {} };
         addChild(node) { this.children.push(node); }
         pos(x, y) { this.x = x; this.y = y; }
-        scale() {}
+        scale(x, y) { this.scaleX = x; this.scaleY = y; }
     }
     global.Laya = { Sprite };
     try {
@@ -74,10 +74,15 @@ test('the summon and its twenty rendered doubles use the same villager chief art
         const visual = new SummonChargeVisuals(world, art), b = battle();
         gathered(b);
         for (let i = 0; i < 16; i++) b.step();
+        const [left, right] = b.summonCharge.villagers;
+        left.at = { x: left.from.x - 10, y: left.from.y };
+        right.at = { x: right.from.x + 10, y: right.from.y };
         visual.update(b, { worldY: y => y, personScale: 1 }, [], 1);
         const units = world.children.filter(node => node.name.startsWith('SummonedVillager:'));
         assert.equal(units.length, SUMMON_CHARGE.count);
         assert(units.every(unit => unit.visible && frames.get(unit.children[1]).startsWith(HERO.spritePrefix + '_')));
+        assert.equal(frames.get(units[0].children[1]), frames.get(units[1].children[1]));
+        assert(units[0].children[1].scaleX < 0 && units[1].children[1].scaleX > 0);
     } finally { global.Laya = saved; }
 });
 

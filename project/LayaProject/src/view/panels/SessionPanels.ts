@@ -49,7 +49,7 @@ export function drawBoot(ctx: PanelContext) {
     }
     const buttonY = 547;
     const box = ctx.modal("一处村落，代代相守", "", false, { width: UI.panelWidth, height: buttonY + 122 },
-        "可安排村民缝纫、驻塔、成家与迎接孩子。孩子优先继承父母的天赋，成年后自动补岗。");
+        "可安排村民进电子厂、驻塔、成家与迎接孩子。孩子优先继承父母的天赋，成年后自动补岗。");
     cardArt(ctx, box, "icon_house", 151, 122, 366, 350, C.paper);
     ctx.ui.label(box, "白天经营，夜晚守村", 42, 475, 584, 35, C.ink, true, 58).align = "center";
     ctx.ui.centerButton(box, "开始开村", buttonY, () => ctx.game.newVillage(), C.gold);

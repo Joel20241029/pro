@@ -6,7 +6,7 @@ import type { PatrolTarget } from "./Patrol";
 import type { SummonCollision } from "./SummonCharge";
 
 const SPIN = PATROL.spin;
-export interface PatrolSpinActor { index: number; at: RoadPoint; distance: number; lift?: number; rotation?: number; squash?: number; }
+export interface PatrolSpinActor { index: number; at: RoadPoint; distance: number; arrived?: boolean; lift?: number; rotation?: number; squash?: number; }
 interface PairMember extends PatrolSpinActor {
     arrived: boolean; from: RoadPoint; exit: RoadPoint; to: RoadPoint;
     firstLeg: number; length: number; speed: number;

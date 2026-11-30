@@ -87,7 +87,7 @@ test("Playing effects does not change damage, targeting, outcome or business sta
     }
     ok(observed > 0); equal([a.outcome, a.tick, a.gate, a.base], [b.outcome, b.tick, b.gate, b.base]); equal(m.poses.length, 0);
 });
-test("All three tower types launch from their visible source anchor at all five pads", () => {
+test("All three tower types launch from their visible source anchor at all six pads", () => {
     for (let tower = 0; tower < PADS.length; tower++) for (const kind of ["ARROW", "STONE", "SLOW"] as TowerKind[]) {
         const b = battle(), m = new ProjectileMotion(), s = { ...shot(kind), tower };
         b.tick = 1; b.shots = [s]; m.update(b); const start = towerLaunch(tower, kind);

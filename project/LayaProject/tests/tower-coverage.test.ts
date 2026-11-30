@@ -53,7 +53,7 @@ test("Every pad attacks even a durable FAST runner before it leaves that tower's
     }
 });
 
-test("All five staffed towers participate when one durable enemy crosses the complete path", () => {
+test("All six staffed towers participate when one durable enemy crosses the complete path", () => {
     const battle = battleAt(0, "ARROW");
     battle.base.towers = PADS.map((_, i) => ({ kind: kinds[i % kinds.length], level: 1, operator: battle.base.people[i].id }));
     battle.base.wave!.entries = []; battle.enemies.push(durableRunner());

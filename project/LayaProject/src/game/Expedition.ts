@@ -47,7 +47,7 @@ export function startExpedition(s: GameState, id: string, route: ExpeditionRoute
     autoAssignNightDuties(s);
 }
 
-/** 白天预览用真实补岗计算守夜缝纫加成变化，人员变化后更新。 */
+/** 白天预览用真实补岗计算工厂守夜加成变化，人员变化后更新。 */
 export function expeditionDeparturePreview(s: GameState, id: string, route: ExpeditionRoute) {
     const next = clone(s);
     startExpedition(next, id, route);

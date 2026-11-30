@@ -49,7 +49,7 @@ test('full population saves, settles coins and ages all adults even if only a su
  const original=JSON.stringify(s),shown=selection.select(s,s.towers,[]);
  assert(shown.length<=20);assert.equal(JSON.stringify(s),original);assert.equal(sewingSlots(s.factory.level),107);
  const production=economy(s);
- assert.equal(production.sewing,15);
+ assert.equal(production.sewing,20);
  const values=new Map(),port={read:k=>values.get(k)??null,write:(k,v)=>values.set(k,v)};
  const save=new SaveStore(port);save.inspect();save.prepare(s);save.commit();assert.equal(new SaveStore(port).inspect().state.people.length,107);
  const coins=s.coins,nights=new Map(s.people.map(p=>[p.id,p.nights]));
@@ -79,10 +79,14 @@ test('three consecutive weddings retain six appearances while workers return to 
  }
  assert.equal(celebrated.size,6);assert.equal(s.families.length,3);
 });
-test('five pads start with two towers and validate all five occupants',()=>{
- const s=createGame(7);assert.equal(PADS.length,5);assert.equal(s.towers.length,5);assert.equal(s.towers.filter(t=>t.kind).length,2);
- s.houses=3;s.coins=500;for(let i=2;i<5;i++)applyCommand(s,{type:'TOWER',index:i,kind:'ARROW'});
- assert(s.towers.every(t=>t.kind&&t.operator));assert.equal(new Set(s.towers.map(t=>t.operator)).size,5);validateState(s);
+test('six pads start with two towers and the last can be staffed without taking the patrol captain',()=>{
+ const s=createGame(7);assert.equal(PADS.length,6);assert.equal(s.towers.length,PADS.length);assert.equal(s.towers.filter(t=>t.kind).length,2);
+ const captain=s.patrol.captain;
+ s.houses=3;s.coins=500;for(let i=2;i<PADS.length;i++)applyCommand(s,{type:'TOWER',index:i,kind:'ARROW'});
+ assert(s.towers.every(t=>t.kind));assert.equal(s.towers.at(-1).operator,null);
+ const operator=s.towers[2].operator;applyCommand(s,{type:'OPERATOR',index:5,id:operator});
+ assert.equal(s.towers.at(-1).operator,operator);assert.equal(s.towers[2].operator,null);assert.equal(s.patrol.captain,captain);
+ assert.equal(new Set(s.towers.flatMap(t=>t.operator?[t.operator]:[])).size,5);validateState(s);
  const b=structuredClone(s);b.towers.pop();assert.throws(()=>validateState(b));
 });
 test('extended batches keep growing and new waves do not wait at the legacy field limit',()=>{

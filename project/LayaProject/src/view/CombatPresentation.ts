@@ -121,7 +121,7 @@ export class CombatPresentation {
             if (this.clock - hit.started >= (hit.recoil ? Math.max(spec.seconds, spec.recoilSeconds) : spec.seconds)) this.patrolHits.delete(seq);
         }
         for (const [seq, hit] of this.heroHits)
-            if (this.clock - hit.started >= HERO_IMPACT_SECONDS) this.heroHits.delete(seq);
+            if (this.clock - hit.started >= (hit.electric ? FEEDBACK.electricImpactSeconds : HERO_IMPACT_SECONDS)) this.heroHits.delete(seq);
         for (const [seq, cue] of this.loveTargets) {
             const seconds = cue.cleared ? FEEDBACK.impact.frameCount / FEEDBACK.impact.fps : FEEDBACK.loveHeal.seconds;
             if (this.clock - cue.started >= seconds) this.loveTargets.delete(seq);

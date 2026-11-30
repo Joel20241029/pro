@@ -74,7 +74,7 @@ test('enemies spread across the road, remain continuous around bends and gather 
   for(let seq=1;seq<40;seq++)assert.deepEqual(enemyPoint(enemy(kind,seq,PATH_LENGTH+3)),end);
  }
 });
-test('all five pads and three tower types can attack every kind on multiple road positions',()=>{
+test('all six pads and three tower types can attack every kind on multiple road positions',()=>{
  for(let index=0;index<PADS.length;index++)for(const tower of Object.keys(TOWERS))for(const kind of Object.keys(ENEMIES))for(const seq of [0,1,2,7]){
   let closest=Infinity,progress=0;
   for(let at=0;at<PATH_LENGTH;at+=2){const p=enemyPoint(enemy(kind,seq,at)),d=Math.hypot(p.x-PADS[index].x,p.y-PADS[index].y);if(d<closest){closest=d;progress=at;}}

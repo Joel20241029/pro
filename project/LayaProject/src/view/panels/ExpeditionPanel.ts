@@ -166,7 +166,7 @@ export function drawExpeditionPanel(ctx: PanelContext, s: GameState, panel: Pane
         const preview = expeditionDeparturePreview(s, p.id, route);
         const assignment = preview.replacements.length ? `${preview.replacements.map(v => v.name).join("、")}补岗` : JOB_NAMES[p.job];
         residentCardText(ctx, candidate, assignment, 145, 58, width - 318, 35, 24, C.muted);
-        if (preview.coins) ctx.ui.iconValue(candidate, "icon_coin", `守夜缝纫 ${signed(preview.coins)}`,
+        if (preview.coins) ctx.ui.iconValue(candidate, "icon_coin", `工厂追加 ${signed(preview.coins)}`,
             145, 110, width - 174, 38, C.muted, 24, "left");
         ctx.ui.button(candidate, "派出探索", width - 165, 42, 150, () => {
             if (ctx.current !== panel || actionHintsBlocked(ctx.game)) return;

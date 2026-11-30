@@ -8,7 +8,6 @@ import { tacticRevealed } from "../game/Tactics";
 import { economy } from "../game/VillageQueries";
 import { expeditionClaimQuote } from "../game/Expedition";
 import { itemDefinition } from "../config/ShopConfig";
-import { amount } from "./ViewText";
 import { C } from "./UiTheme";
 import { GameHud } from "./GameHud";
 import { FEEDBACK } from "./config/FeedbackConfig";
@@ -31,8 +30,6 @@ type FlightPoint = { x: number; y: number; size: number };
 type RewardFlight = { icon: string; source: FlightPoint; raised: FlightPoint; elapsed: number | null };
 type DailyFlight = RewardFlight & { kind: TaskKind; date: string };
 type ExpeditionFlight = RewardFlight & { run: number; departedAfter: number };
-type SewingPayout = { from: FlightPoint; icon: Laya.Sprite; value: Laya.Text; age: number };
-const SEWING_FLIGHT = { seconds: .65, size: 44, gap: 10, labelWidth: 116, labelHeight: 40 } as const;
 type Stage = "impact" | "summary" | "collect" | "unlock" | "tactic";
 
 /** 结算、解锁与领取飞行只展示已提交的结果。 */
@@ -44,8 +41,6 @@ export class NightResultPresentation {
     private featureUnlock = -1;
     private dailyFlight: DailyFlight | null = null;
     private expeditionFlight: ExpeditionFlight | null = null;
-    private sewingPayouts: SewingPayout[] = [];
-    private sewingLayer = new Laya.Sprite();
     private newTactic: TacticDefinition | null = null;
     private phase: Stage | null = null;
     private elapsed = 0;
@@ -59,13 +54,11 @@ export class NightResultPresentation {
 
     constructor(private ui: UiWidgets, private hud: GameHud, private refresh: () => void) {
         this.layer.name = "NightFlights"; this.layer.mouseEnabled = false;
-        this.layer.addChild(this.sewingLayer); this.sewingLayer.mouseEnabled = false;
     }
 
     reset() {
         this.dailyFlight = null;
         this.expeditionFlight = null;
-        this.sewingPayouts.length = 0; this.sewingLayer.destroyChildren();
         this.featureUnlock = -1;
         this.lastResult = null; this.result = null; this.phase = null; this.box = null; this.sources = []; this.newTactic = null;
         this.hideFlights();
@@ -136,15 +129,6 @@ export class NightResultPresentation {
         if (this.expeditionFlight?.elapsed === null && !game.saves.pending) this.expeditionFlight = null;
     }
 
-    showSewingPayout(from: { x: number; y: number }, coins: number) {
-        const v = SEWING_FLIGHT;
-        const icon = this.ui.image(this.sewingLayer, "icon_coin", from.x, from.y, v.size);
-        icon.pivot(v.size / 2, v.size / 2);
-        const value = this.ui.label(this.sewingLayer, `+${amount(coins, true)}`, 0, 0, v.labelWidth, 24, C.timber, true, v.labelHeight);
-        value.wordWrap = false;
-        this.sewingPayouts.push({ from: { ...from, size: v.size }, icon, value, age: 0 });
-    }
-
     draw(ctx: PanelContext, safeHeight: number): boolean {
         if (this.phase === "impact") return true;
         if (!this.phase || !this.result) return false;
@@ -166,21 +150,6 @@ export class NightResultPresentation {
         this.hideFlights();
         const flight = this.dailyFlight;
         const expedition = this.expeditionFlight;
-        const wallet = this.hud.coinIcon;
-        for (let i = this.sewingPayouts.length - 1; i >= 0; i--) {
-            const payout = this.sewingPayouts[i], { icon, value } = payout, v = SEWING_FLIGHT;
-            if (!wallet || payout.age >= v.seconds) {
-                icon.destroy(true); value.destroy(true); this.sewingPayouts.splice(i, 1);
-                continue;
-            }
-            const t = payout.age / v.seconds;
-            this.curve(icon, payout.from, this.center(wallet), t * t, i % 2 ? 1 : -1);
-            icon.alpha = 1 - .28 * t;
-            value.pos(icon.x + v.gap, icon.y - v.labelHeight);
-            value.alpha = 1 - t;
-            this.sewingLayer.visible = this.layer.visible = true;
-            payout.age += seconds;
-        }
         const reward = expedition && expedition.elapsed !== null ? expedition : flight;
         if (reward && reward.elapsed !== null) {
             const backpack = this.hud.featureButtons.find(node => node.name === "BackpackButton");
@@ -297,7 +266,7 @@ export class NightResultPresentation {
     }
 
     hideFlights() {
-        this.layer.visible = this.sewingLayer.visible = false;
+        this.layer.visible = false;
         this.tiles.forEach(tile => tile.visible = false);
     }
 }

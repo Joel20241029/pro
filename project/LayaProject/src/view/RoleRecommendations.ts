@@ -11,7 +11,7 @@ const RECOMMENDATION_LIMIT = 3;
 /** 对应村务产出与战斗公式中生效的加成。实际调岗资格仍由原操作检查。 */
 function roleBenefit(person: Person, role: Role) {
     const quality = VILLAGER_QUALITY[person.quality], traits = person.traits;
-    if (role === "SEWING") return quality.sewingDay - VILLAGER_QUALITY.COMMON.sewingDay +
+    if (role === "SEWING") return quality.sewingNight - VILLAGER_QUALITY.COMMON.sewingNight +
         (traits.includes("trait_crafty") ? SEWING.craftyBonus : 0);
     const damage = traits.includes("trait_strong") ? 1 + COMBAT.strongDamage : 1;
     const speed = traits.includes("trait_nimble") ? 1 + COMBAT.nimbleSpeed : 1;

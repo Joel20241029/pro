@@ -2,6 +2,9 @@
 export const PATROL_MODE = { spin: "spin", rapid: "rapid" } as const;
 export type PatrolMode = typeof PATROL_MODE[keyof typeof PATROL_MODE];
 
+/** 黄衣、青衣、红衣各一张背向整人图，按原外观池顺序供出征、速射和面板共用。 */
+export const PATROL_ACTOR_FRAMES = ["patrol_walk_idle", "patrol_walk_shuffle_idle", "patrol_walk_waddle_idle"] as const;
+
 /** 淡紫儿之家出征配置。时间以战斗秒计，调参后用同种子对照漏门和出征人数。 */
 export const PATROL = {
     building: "淡紫儿之家", actor: "淡紫儿", role: "淡紫队长", appoint: "任命淡紫队长",
@@ -40,8 +43,8 @@ export const PATROL = {
         interval: 4.5, intervalGrowth: .16, intervalFloor: 3.2, minimum: 2.8,
         // 落地按足点判断圈内所有活怪。半径为地图参考像素，调整会改变命中范围。
         radius: 90,
-        // 门内集合点与之家入口用地图参考像素。集合步速独立于旧版撞怪出征。
-        house: { x: 226, y: 940 }, houseExit: { x: 274, y: 945 }, center: { x: 360, y: 910 },
+        // 按村庄双排布局从左上房屋的右侧门口进出。集合点继续对齐城门下方的拖拽区。
+        house: { x: 190, y: 926 }, houseExit: { x: 224, y: 931 }, center: { x: 360, y: 910 },
         exitOffset: 9, shoulder: 43, orbitDepth: 19, walkSpeeds: [72, 78, 82, 87],
         flight: 1.7, flightByDistance: .55,
         // 地图参考坐标横跨战场与村内。拖拽用 GameLayout 投影，伤害始终在参考坐标计算。

@@ -4,9 +4,7 @@ const motionQuality=require('../../../res/source/rendered2d/production/cartoon-v
 const source=path.resolve(__dirname,'../../../res');
 const {TOWER_IMPACT,TOWER_IMPACT_SCALE}=require(path.join(process.env.DAIDAI_TEST_BUILD,'view/config/FeedbackConfig.js'));
 const sewingModels=['blue','straw','red','jade','elite_male','elite_female'];
-const sewingLayers=['sew_station',...Array.from({length:8},(_,i)=>'sew_motion_'+i),
- ...sewingModels.flatMap(model=>['sew_'+model,'sew_'+model+'_smile'])];
-const factoryAssets=new Set([...sewingLayers,'sew_wheel','icon_coin','motion_factory_body']);
+const factoryAssets=new Set(['icon_coin','motion_factory_body']);
 function sourceDigest(files){
  const {createHash}=require('node:crypto'),result=createHash('sha256');
  for(const name of [...files].sort()){
@@ -36,7 +34,8 @@ test('HD replacement contains only selected source images; pixels and native pre
   assert(a.sourceSheet.startsWith(a.id.startsWith('cannon_') ? 'source/buildings/stone-cannon/' : 'source/rendered2d/production/'));
   assert(fs.existsSync(path.join(source,a.sourceSheet)));assert.equal(a.sampling,'Lanczos');
   if(factoryAssets.has(a.id)){
-   assert.equal(a.sourceSheet,factoryFolder+(a.id==='motion_factory_body'?'':'parts/')+a.id+'.png');
+   assert.equal(a.sourceSheet,a.id==='icon_coin' ? factoryFolder+'parts/icon_coin.png'
+    : 'source/rendered2d/production/electronics-factory/factory-body.png');
    assert(a.runtime);
   }else{
    assert(a.provenance.sourceHash,a.id);assert(a.provenance.outputHash,a.id);
@@ -45,12 +44,8 @@ test('HD replacement contains only selected source images; pixels and native pre
  }
  const factorySources=recipe.assets.filter(a=>factoryAssets.has(a.id)).map(a=>a.sourceSheet);
  assert.equal(factorySources.length,factoryAssets.size);
- // The reviewed station uses a common machine, independent facial layers and a separate factory sign.
- // Hash file names and contents so swapping expressions or replacing a source layer is observable.
- const masters=['factory-master.png','masters/factory-sign.png','masters/station.png','masters/smile.png','masters/coin-glyph.png'].map(name=>factoryFolder+name);
- masters.push(...sewingModels.filter(m=>m!=='blue').map(m=>'source/rendered2d/production/cartoon-v1/frames/portrait_hd_'+m+'_down_idle.png'));
- assert.equal(sourceDigest(masters),'e085b9074673e60868ff791ba19f09391f084f7a441934f7f7812b2e0af2bb15');
- assert.equal(sourceDigest(factorySources),'f4289ec420b149b79b0c456b97406a0842fcaf151bea43d799b953c16978d46d');
+ for(const model of sewingModels) assert(recipe.animations.animations.some(c=>c.id===`villager_${model}_walk_down`));
+ assert(!recipe.assets.some(a=>/^sew_|^motion_factory_cloth_/.test(a.id)));
  assert.equal(Object.keys(recipe.animations.walkDirections).length,7);
  assert.deepEqual(recipe.animations.laborDirections,{});
  for(const directions of Object.values(recipe.animations.walkDirections)){
@@ -174,20 +169,16 @@ test('villager combat clips and pages stay out of both resource stages',()=>{
  const manifest=require('../../../res/manifest.json');
  assert(!recipe.animations.animations.some(clip=>/^villager_.*_strike_/.test(clip.id)));
  assert(!recipe.assets.some(asset=>asset.category==='characters'&&asset.bundle==='battle'&&asset.id.startsWith('villager_')));
- assert.equal(recipe.assets.filter(asset=>asset.category==='characters'&&asset.bundle==='battle'&&asset.id.startsWith('hero_zhizhuo_')).length,36);
+ const zhizhuo=recipe.animations.animations.filter(clip=>clip.mapping==='zhizhuo');
+ const required=new Set(zhizhuo.flatMap(clip=>[...clip.frameIds,clip.restFrame]));
+ assert.deepEqual(new Set(recipe.assets.filter(asset=>asset.category==='characters'&&asset.bundle==='battle'&&asset.id.startsWith('hero_zhizhuo_')).map(asset=>asset.id)),required);
  assert(!manifest.runtimeWhitelist.some(file=>file.includes('night_characters')));
  assert(!manifest.runtimeWhitelist.includes('bundles/map/terrain_0.png'));
 });
 test('resizing preserves normalized feet and stride; panel portraits retain their original resolution',()=>{
  const byId=new Map(recipe.assets.map(a=>[a.id,a]));
  for(const a of recipe.assets){
-  if(factoryAssets.has(a.id)){
-   if(sewingLayers.includes(a.id)){
-    assert.equal(a.width,192);assert.equal(a.height,192);
-    assert.equal(a.pivot.x/a.width,.5);assert.equal(a.pivot.y/a.height,.953);
-   }
-   continue;
-  }
+  if(factoryAssets.has(a.id)) continue;
   const original=a.provenance.normalizedCanvas;if(!original)continue;
   assert.equal(a.width/original.width,a.provenance.runtimeScale);
   assert(Math.abs(a.pivot.x/a.width-original.pivot.x/original.width)<1e-12);
@@ -195,12 +186,23 @@ test('resizing preserves normalized feet and stride; panel portraits retain thei
  }
  for(const clip of recipe.animations.animations){
   const a=byId.get(clip.frameIds[0]);assert.deepEqual(clip.canvas,{w:a.width,h:a.height});assert.deepEqual(clip.pivot,a.pivot);
-  if(clip.mapping==='patrol'){assert.equal(clip.frameCount,4);assert(clip.stridePixels>0);assert.deepEqual(clip.pivot,{x:48,y:93});continue;}
-  if(['zhizhuo','delivery','songlei'].includes(clip.mapping)){assert.equal(clip.frameCount,4);assert.deepEqual(clip.pivot,{x:72,y:134});continue;}
+  if(clip.mapping==='patrol'){
+   assert.equal(clip.frameCount/clip.fps,1);
+   assert(clip.stridePixels>0);
+   assert.deepEqual(clip.pivot,{x:72,y:139.5});
+   continue;
+  }
+  if(['zhizhuo','delivery','songlei'].includes(clip.mapping)&&!clip.id.endsWith('_ride_cycle')){
+   if(clip.id.endsWith('_walk')) assert.equal(clip.frameCount/clip.fps,1,clip.id);
+   else if(clip.mapping==='delivery') assert(Number.isInteger(clip.contactFrame)&&clip.contactFrame>0&&clip.contactFrame<clip.frameCount,clip.id);
+   else assert.equal(clip.frameCount,8,clip.id);
+   assert.equal(clip.pivot.x/clip.canvas.w,.5);
+   assert(Math.abs(clip.pivot.y/clip.canvas.h-134/144)<1e-12);
+  }
   if(clip.stridePixels===undefined)continue;
   if(a.category==='enemies') { const d=defs[a.id.replace(/_walk_\d+$/,'')];assert(Math.abs(clip.stridePixels/clip.canvas.w-d.stride/d.canvas)<1e-12);continue; }
-  const role=clip.id.slice('villager_'.length).split('_walk_')[0];
-  assert(Math.abs(clip.stridePixels/clip.canvas.w-(role==='child'?motionQuality.childStride:motionQuality.villagerStride))<1e-12);
+  assert.equal(clip.frameCount,clip.frameIds.length,clip.id);
+  assert(clip.stridePixels>0&&clip.stridePixels<clip.canvas.w,clip.id);
  }
  const portraits=recipe.assets.filter(a=>a.id.startsWith('portrait_'));assert.equal(portraits.length,9);
  for(const a of portraits){assert.equal(a.width,384);assert(!a.provenance.runtimeScale);assert(a.id==='portrait_hd_elder_down_idle'||byId.has(a.id.slice('portrait_'.length)));}
@@ -216,25 +218,27 @@ test('enemy textures and attachments retain their sampling budget before the app
  }
 });
 
-test('compact actor textures preserve normalized pivots, stride and the authored frame sequence',()=>{
+test('upgraded actor frames keep the normalized pivots and animation cadence at 150% texture size',()=>{
  const packed=require('../../../res/atlases/frames.json').frames;
  const clips=new Map(require('../../../res/animations.json').animations.map(clip=>[clip.id,clip]));
- for(const [id,width] of [['hd_blue_down_0',96],['hd_child_down_0',84],['hd_elite_female_right_1',96],['hero_zhizhuo_down_idle',112],['hero_delivery_down_idle',112],['portrait_hd_blue_down_idle',320]]){
+ for(const [id,width] of [['hd_blue_down_0',144],['hd_child_down_0',126],['hd_elite_female_right_1',144],['hero_zhizhuo_down_idle',168],['hero_delivery_down_idle',168],['hero_songlei_down_idle',216],['hd_baby_idle_1',120],['hd_elder_chair',144],['portrait_hd_blue_down_idle',320]]){
   const source=recipe.assets.find(asset=>asset.id===id),frame=packed[id];
   assert.equal(frame.sourceSize.w,width,id);
-  assert(width<source.width,id);
+  if(id.startsWith('portrait_')) assert(width<source.width,id);
+  else assert.equal(width,source.provenance.normalizedCanvas.width*1.5,id);
   assert(Math.abs(frame.pivot.x/width-source.pivot.x/source.width)<1e-12,id);
   assert(Math.abs(frame.pivot.y/frame.sourceSize.h-source.pivot.y/source.height)<1e-12,id);
  }
- for(const id of [...sewingLayers,'sew_wheel']){
-  const authored=recipe.assets.find(a=>a.id===id),frame=packed[id];
-  assert.deepEqual(frame.sourceSize,{w:authored.width,h:authored.height},id);
-  assert.deepEqual(frame.pivot,authored.pivot,id);
- }
- for(const original of recipe.animations.animations.filter(clip=>clip.id.startsWith('villager_')||clip.id.startsWith('hero_zhizhuo_'))){
+ for(const original of recipe.animations.animations.filter(clip=>clip.id.startsWith('villager_')||/^hero_(zhizhuo|delivery|songlei)_/.test(clip.id))){
   const next=clips.get(original.id);
   assert.deepEqual(next.frameIds,original.frameIds);
   assert.equal(next.fps,original.fps);
+  if(next.id.includes('_walk')){
+   const uniqueIds=new Set(next.frameIds);
+   assert(uniqueIds.size>=4,next.id);
+   const hashes=Array.from(uniqueIds,id=>recipe.assets.find(a=>a.id===id).provenance.outputHash);
+   assert.equal(new Set(hashes).size,uniqueIds.size,next.id);
+  }
   if(original.stridePixels!==undefined)
    assert(Math.abs(next.stridePixels/next.canvas.w-original.stridePixels/original.canvas.w)<1e-12,original.id);
  }

@@ -28,10 +28,10 @@
               "_$id": "47dacd81",
               "_$type": "Sprite",
               "name": "Structure",
-              "x": 10,
-              "y": 25,
+              "x": 10.0,
+              "y": 12.0,
               "width": 108,
-              "height": 95,
+              "height": 108.0,
               "texture": {
                 "_$uuid": "77f01e64-02fb-a53c-7dfc-c9b30dc86adc",
                 "_$type": "Texture"
@@ -41,25 +41,12 @@
               "_$id": "a2c1575e",
               "_$type": "Sprite",
               "name": "Loop:motion_house_smoke",
-              "x": 77,
-              "y": 8,
-              "width": 21,
-              "height": 25,
+              "x": 83.511,
+              "y": -35.786,
+              "width": 59.2,
+              "height": 56.0,
               "texture": {
                 "_$uuid": "7c52856c-09f1-4595-56e2-e69938566072",
-                "_$type": "Texture"
-              }
-            },
-            {
-              "_$id": "79a09f95",
-              "_$type": "Sprite",
-              "name": "Loop:motion_house_window",
-              "x": 66,
-              "y": 77,
-              "width": 19,
-              "height": 14,
-              "texture": {
-                "_$uuid": "b12bffef-e0fc-2df4-42d1-c99beb51eb77",
                 "_$type": "Texture"
               },
               "_$comp": [
@@ -78,10 +65,10 @@
           "_$id": "7225bda3",
           "_$type": "Sprite",
           "name": "VisualBounds",
-          "x": -12,
-          "y": -44,
-          "width": 152,
-          "height": 178,
+          "x": 10.0,
+          "y": -35.786,
+          "width": 132.711,
+          "height": 155.786,
           "visible": false
         },
         {

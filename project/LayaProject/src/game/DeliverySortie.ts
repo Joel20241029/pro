@@ -11,7 +11,7 @@ import type { GameState } from "./GameState";
 import { appearanceSeed } from "./EnemySeed";
 
 type Direction = "UP" | "DOWN" | "LEFT" | "RIGHT";
-type Phase = "ridingOut" | "dismount" | "fighting" | "walkingBack" | "mounting" | "ridingBack" | "resting";
+type Phase = "ridingOut" | "fighting" | "walkingBack" | "ridingBack" | "resting";
 type Side = -1 | 1;
 type DeliveryFlight = { at: RoadPoint; from: RoadPoint; seq: number; start: number; landing: number; direction: Direction };
 export type DeliveryEvent =
@@ -73,7 +73,7 @@ export class DeliverySortie {
     walkDistance = 0;
     phase: Phase = "ridingOut";
     direction: Direction = "UP";
-    phaseAt = 0;
+    private phaseAt = 0;
     attackAt: number | null = null;
     flight: DeliveryFlight | null = null;
     private nextAttack = 0;
@@ -103,6 +103,11 @@ export class DeliverySortie {
     private enter(phase: Phase, tick: number) {
         this.phase = phase;
         this.phaseAt = tick;
+        if (phase === "fighting") {
+            this.nextAttack = tick;
+            this.nextLook = tick;
+            this.footGoal = this.parked.y;
+        }
     }
 
     advance(tick: number, targets: readonly HeroTarget[]): DeliveryEvent | null {
@@ -127,27 +132,19 @@ export class DeliverySortie {
                 else if (this.hunting) {
                     if (targets.some(t => this.inReach(t))) {
                         this.parkedAt = { ...this.position };
-                        this.enter("dismount", tick);
+                        this.enter("fighting", tick);
                     } else this.followRoad(roadHead.y, this.side, P.rideSpeed);
                 } else {
                     if (this.roaming && !this.chosen) this.chooseParking(targets);
                     if (this.roaming && this.position.y !== this.parked.y) this.followRoad(this.parked.y, 0, P.rideSpeed);
-                    else if (this.ride(this.parked)) this.enter("dismount", tick);
+                    else if (this.ride(this.parked)) this.enter("fighting", tick);
                 }
                 break;
             }
-            case "dismount":
-                if (elapsed >= ticks(C.transitionSeconds)) {
-                    this.enter("fighting", tick);
-                    this.nextAttack = tick;
-                    this.nextLook = tick;
-                    this.footGoal = this.parked.y;
-                }
-                break;
             case "fighting": {
                 if (elapsed >= ticks(this.rules.fightSeconds)) {
                     this.attackAt = null;
-                    this.enter(this.roaming ? "walkingBack" : "mounting", tick);
+                    this.enter(this.roaming ? "walkingBack" : "ridingBack", tick);
                     break;
                 }
                 if (this.flight) break;
@@ -175,8 +172,8 @@ export class DeliverySortie {
                         : this.target(targets);
                     this.nextAttack = this.attackAt + ticks(this.rules.intervalSeconds);
                     if (!target) { this.attackAt = null; break; }
-                    this.face(target.at.x - this.position.x, target.at.y - this.position.y);
-                    this.lastThrowDirection = this.direction;
+                    // 目标继续按落点实时计算，持袋到松手沿用起手时的朝向。
+                    this.lastThrowDirection = this.facing(target.at.x - this.position.x, target.at.y - this.position.y);
                     const lead = 1 - Math.max(target.enemy.slowTicks > 0 ? target.enemy.slow : 0, deliveryEnemySlow(target.enemy, tick));
                     const aheadProgress = Math.min(PATH_LENGTH, target.enemy.progress + target.enemy.speed * C.flightSeconds * C.lead * lead);
                     let at: RoadPoint;
@@ -192,10 +189,7 @@ export class DeliverySortie {
                 break;
             }
             case "walkingBack":
-                if (this.walk(this.parked.y)) this.enter("mounting", tick);
-                break;
-            case "mounting":
-                if (elapsed >= ticks(C.transitionSeconds)) this.enter("ridingBack", tick);
+                if (this.walk(this.parked.y)) this.enter("ridingBack", tick);
                 break;
             case "ridingBack": {
                 const returnSide = this.hunting ? this.side === -1 ? 1 : -1 : 0;

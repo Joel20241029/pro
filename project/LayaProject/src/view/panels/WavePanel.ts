@@ -1,5 +1,5 @@
 import { nightRewardMultiplier } from "../../config/ShopConfig";
-import { PATROL, PATROL_MODE } from "../../config/PatrolConfig";
+import { PATROL, PATROL_ACTOR_FRAMES, PATROL_MODE } from "../../config/PatrolConfig";
 import { HERO, SONGLEI } from "../../config/HeroConfig";
 import { DELIVERY_HERO } from "../../config/DeliveryHeroConfig";
 import { patrolCaptain } from "../../game/PatrolRules";
@@ -27,8 +27,8 @@ const PREPARATION = { top: 115, overview: 150, supplies: 150, tactics: 138, patr
 function patrolPicture(ctx: PanelContext, parent: Laya.Sprite, rapid: boolean, x: number, y: number, size: number) {
     if (rapid) ctx.ui.image(parent, "patrol_rapid_gun", x, y, size, size);
     else {
-        ctx.ui.image(parent, "patrol_walk_0", x, y + size * .08, size * .55, size * .84);
-        ctx.ui.image(parent, "patrol_walk_shuffle_0", x + size * .45, y + size * .12, size * .55, size * .84);
+        ctx.ui.image(parent, PATROL_ACTOR_FRAMES[0], x, y + size * .08, size * .55, size * .84);
+        ctx.ui.image(parent, PATROL_ACTOR_FRAMES[1], x + size * .45, y + size * .12, size * .55, size * .84);
     }
 }
 
@@ -64,7 +64,7 @@ function drawNightDetails(ctx: PanelContext, s: GameState, p: Panel, available: 
     balances.pos(UI.inset, balancesTop); box.addChild(balances);
     ctx.art.panel(balances, "panel_card", UI.contentWidth, balancesHeight);
     const expected: [string, number][] = [
-        ["守夜基础奖励", balance.base], ["制衣追加", balance.sewing]
+        ["守夜基础奖励", balance.base], ["工厂追加", balance.sewing]
     ];
     if (balance.boss) expected.push(["首领奖励", balance.boss]);
     expected.push(["守夜奖励合计", balance.total]);
@@ -116,7 +116,7 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
 
     const supplies = new Laya.Sprite(); supplies.y = overviewHeight + v.gap; body.content.addChild(supplies);
     ctx.art.panel(supplies, "panel_card", cardWidth, v.supplies);
-    const entries = ["守住后可得", s.rewardDie === undefined ? "其中制衣追加" : "骰子影响基础奖励", "城门耐久"];
+    const entries = ["守住后可得", s.rewardDie === undefined ? "其中工厂追加" : "骰子影响基础奖励", "城门耐久"];
     entries.forEach((name, i) => ctx.ui.label(supplies, name, 22, 10 + 44 * i, 205, 26, C.ink, true, 40));
     ctx.ui.iconValue(supplies, "icon_coin", `+${amount(balance.total, true)}`, 361, 10, 193, 40, C.green, 27);
     if (s.rewardDie === undefined) ctx.ui.iconValue(supplies, "icon_coin", `+${amount(balance.sewing, true)}`, 361, 54, 193, 40, C.green, 27);

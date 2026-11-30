@@ -1,7 +1,7 @@
 import { createGame, applyCommand, economy, finishNight } from "../src/game/VillageRules";
 import { clone } from "../src/game/GameState";
 import { RULE } from "../src/game/GameConfig";
-import { enemyPower, gateCapacity, sewingSlots, residentialCost, sewingYield, upgradeCost } from "../src/game/Growth";
+import { enemyPower, gateCapacity, sewingSlots, residentialCost, factoryContribution, upgradeCost } from "../src/game/Growth";
 import { maleBirthProbability, nextSex, travelerDue } from "../src/game/Population";
 import { SeededRandom } from "../src/game/SeededRandom";
 import { validateState } from "../src/storage/StateValidation";
@@ -22,10 +22,10 @@ function test(name: string, run: () => void) { run(); passed++; console.log("PAS
 test("Higher factory levels increase output and slots for one coin payment", () => {
     const s = createGame(1); s.coins = 600; s.factory.level = 2;
     const before = economy(s), cost = upgradeCost("FACTORY", s.factory.level), coins = s.coins;
-    const p = s.people[0], batch = sewingYield(s, p, "day");
+    const p = s.people[0], contribution = factoryContribution(s, p);
     applyCommand(s, { type: "BUILD", kind: "FACTORY" });
     equal([s.factory.level, s.coins], [3, coins - cost.coins]);
-    equal(sewingYield(s, p, "day"), batch + 1); ok(economy(s).sewing > before.sewing);
+    equal(factoryContribution(s, p), contribution + 1); ok(economy(s).sewing > before.sewing);
     equal([sewingSlots(3), sewingSlots(5), sewingSlots(1000)], [10, 14, RULE.populationCap]); validateState(s);
     s.coins = 0; const denied = JSON.stringify(s);
     try { applyCommand(s, { type: "BUILD", kind: "FACTORY" }); throw new Error("must reject"); }

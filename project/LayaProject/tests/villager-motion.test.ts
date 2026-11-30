@@ -2,11 +2,12 @@ import { applyCommand, createGame } from "../src/game/VillageRules";
 import { clone } from "../src/game/GameState";
 import { BattleSimulation } from "../src/game/BattleSimulation";
 import { RULE } from "../src/game/GameConfig";
-import { sewingDayCap } from "../src/game/Growth";
 import { GameLayout } from "../src/view/GameLayout";
 import { compareDepth, distance, layoutVillage, MOTION, VillageNavigation, VILLAGE_PROPS, VILLAGE_STOPS, WEDDING } from "../src/view/VillageScene";
 import { VillagerMotion, walkDirection, WalkDirection } from "../src/view/VillagerMotion";
 import { villagerModel } from "../src/view/VillagerAppearance";
+import { WalkAnimation } from "../src/view/WalkAnimation";
+import type { SpriteFrames } from "../src/view/SpriteFrames";
 
 let passed = 0;
 function ok(v: unknown, reason = "assertion failed"): asserts v { if (!v) throw new Error(reason); }
@@ -19,6 +20,24 @@ function createMotionVillage(seed: number, legacy?: Parameters<typeof createGame
 }
 function test(name: string, f: () => void) { f(); passed++; console.log("PASS", name); }
 const navigation = new VillageNavigation();
+
+test("Baked poses follow mapped axis travel, pause at rest and preserve phase through a relayout", () => {
+    const frames = Array.from({length: 8}, (_, i) => String(i));
+    const art = { animation: () => ({ stridePixels: 40, canvas: { w: 100 }, frameIds: frames, restFrame: "rest" }) };
+    const walk = new WalkAnimation(art as unknown as SpriteFrames);
+    const layout = {}, changedLayout = {};
+    const pose = (x: number, y: number, walking = true, space = layout) =>
+        walk.frameAt("hero", { x, y, direction: "RIGHT", walking }, "walk", 100, space);
+    equal(pose(100, 100), "0");
+    equal(pose(105, 118), "1");
+    equal(pose(110, 118), "2");
+    equal(pose(200, 118, false), "rest");
+    equal(pose(205, 118), "2");
+    equal(pose(500, 120, true, changedLayout), "2");
+    equal(pose(505, 120, true, changedLayout), "3");
+    walk.reset();
+    equal(pose(505, 120), "0");
+});
 
 test("Walking faces the actual travel axis, keeps hysteresis at the diagonal boundary and holds at rest", () => {
     for (const previous of ["UP", "DOWN", "LEFT", "RIGHT"] as WalkDirection[]) {
@@ -47,7 +66,7 @@ test("Forest, posts and palisades block passage; residents can cross through the
 });
 
 test("Every real map stop is reachable without crossing any footprint", () => {
-    const stops = [...VILLAGE_STOPS.homes, ...VILLAGE_STOPS.sewing, ...VILLAGE_STOPS.rest, ...VILLAGE_STOPS.children, ...VILLAGE_STOPS.towers, ...VILLAGE_STOPS.wedding];
+    const stops = [...VILLAGE_STOPS.homes, ...VILLAGE_STOPS.factoryDoor, ...VILLAGE_STOPS.rest, ...VILLAGE_STOPS.children, ...VILLAGE_STOPS.towers, ...VILLAGE_STOPS.wedding];
     for (const from of stops) for (const to of stops) {
         const route = navigation.route(from, to); let at = from;
         for (const p of route) { ok(navigation.clear(at, p), "path crosses building"); at = p; }
@@ -56,7 +75,7 @@ test("Every real map stop is reachable without crossing any footprint", () => {
 });
 test("A walk from behind a house goes around its foundation", () => {
     const house = VILLAGE_PROPS.find(p => p.id === "building:house-a")!;
-    const behind = { x: house.x, y: house.footprint!.top - MOTION.clearance - 20 }, front = { x: house.x, y: house.footprint!.bottom + MOTION.clearance + 24 };
+    const behind = { x: house.x, y: house.footprint!.top - MOTION.clearance - 20 }, front = { x: house.x, y: house.footprint!.bottom + MOTION.clearance + 4 };
     ok(!navigation.clear(behind, front)); const route = navigation.route(behind, front); ok(route.length > 1);
     ok(compareDepth({ id: "person:1:1", y: behind.y }, house) < 0);
     ok(compareDepth({ id: "person:1:1", y: front.y }, house) > 0);
@@ -76,7 +95,7 @@ test("Working founders keep their routines while idle founders face forward at s
             ok(navigation.walkable(m)); ok(navigation.clear(previous[i], m));
             ok(distance(previous[i], m) <= MOTION.adultSpeed * .05 + 1e-7, "movement exceeds speed");
             if (distance(initial[i], m) > 40) traveled.add(p.id);
-            if (!m.walking && m.clip === "sewing") working.add(p.id);
+            if (!m.walking && m.insideFactory) working.add(p.id);
         });
     }
     const waiting = s.people.filter(p => p.job === "WAITING");
@@ -86,45 +105,31 @@ test("Working founders keep their routines while idle founders face forward at s
     motion.update(.25); idle.forEach(m => equal([motion.get(m.id).x, motion.get(m.id).y], [m.x, m.y]));
     equal(JSON.stringify(s), before);
 });
-test("A committed sewing batch sends seated and indoor workers on a break before they return", () => {
-    const s = createGame(42), motion = new VillagerMotion();
-    motion.sync(s, s.towers);
-    for (let i = 0; i < 120; i++) motion.update(.25);
-    const seated = s.people.find(p => motion.get(p.id).clip === "sewing")!;
-    const indoor = s.people.find(p => motion.get(p.id).insideFactory)!;
-    ok(seated && indoor);
-    s.factory.batches = 1;
-    s.factory.earned = 10;
-    motion.sync(s, s.towers);
-    for (const p of [seated, indoor]) {
-        const pose = motion.get(p.id);
-        ok(pose.walking && pose.clip !== "sewing" && !pose.insideFactory);
+test("The factory door staggers six workers and every worker makes repeated outdoor rounds", () => {
+    const state = createGame(42), motion = new VillagerMotion();
+    motion.sync(state, state.towers);
+    const workers = state.people.filter(p => p.job === "SEWING");
+    const entered = new Map<string, number>(), left = new Map<string, number>();
+    const stateBefore = JSON.stringify(state);
+    let previousTick = -20, busy = false;
+    for (let tick = 0; tick < 2400; tick++) {
+        const inside = new Set(workers.filter(p => motion.get(p.id).insideFactory).map(p => p.id));
+        motion.update(.05);
+        busy ||= workers.some(p => motion.get(p.id).walking) && workers.some(p => motion.get(p.id).insideFactory);
+        for (const { id } of workers) {
+            const pose = motion.get(id);
+            if (inside.has(id) === pose.insideFactory) continue;
+            ok(tick - previousTick >= 15);
+            previousTick = tick;
+            const events = pose.insideFactory ? entered : left;
+            events.set(id, (events.get(id) ?? 0) + 1);
+        }
     }
-    for (let i = 0; i < 160 && motion.get(seated.id).walking; i++) motion.update(.25);
-    const rest = { ...motion.get(seated.id) };
-    ok(!rest.walking && rest.clip !== "sewing" && VILLAGE_STOPS.rest.some(at => distance(at, rest) < .01));
-    for (let i = 0; i < MOTION.sewingBreakSeconds * 4 - 1; i++) { motion.sync(s, s.towers); motion.update(.25); }
-    ok(distance(rest, motion.get(seated.id)) < .01);
-    for (let i = 0; i < 120; i++) { motion.sync(s, s.towers); motion.update(.25); }
-    equal(motion.get(seated.id).clip, "sewing");
-    ok(motion.get(indoor.id).insideFactory);
+    ok(busy);
+    for (const { id } of workers) ok((entered.get(id) ?? 0) >= 2 && (left.get(id) ?? 0) >= 2);
+    equal(JSON.stringify(state), stateBefore);
 });
-test("Exhausted sewing stays closed after reloading, yields to the night route and opens on a new day", () => {
-    const s = createGame(42), motion = new VillagerMotion(), person = s.people.find(p => p.id === s.towers[0].operator)!;
-    s.factory.batches = 1;
-    s.factory.earned = sewingDayCap(s);
-    motion.sync(s, s.towers);
-    for (let i = 0; i < 160; i++) motion.update(.25);
-    for (const p of s.people) ok(!motion.get(p.id).walking && motion.get(p.id).clip !== "sewing" && !motion.get(p.id).insideFactory);
-    applyCommand(s, { type: "NIGHT" });
-    motion.sync(s, s.towers);
-    for (let i = 0; i < 160; i++) motion.update(.25);
-    ok(motion.get(person.id).insideTower);
-    s.phase = "DAWN"; s.day++; s.factory.batches = s.factory.earned = 0;
-    motion.sync(s, s.towers);
-    for (let i = 0; i < 160; i++) motion.update(.25);
-    equal(s.people.filter(p => motion.get(p.id).clip === "sewing").length, 3);
-});
+
 test("Moving poses match signed displacement across work, tower travel and return", () => {
     const s = createMotionVillage(17), motion = new VillagerMotion(navigation), directions = new Set<WalkDirection>(); motion.sync(s, s.towers);
     for (let i = 0; i < 4800; i++) {
@@ -223,7 +228,8 @@ test("Full population and maximum production slots stay bounded and outside buil
     const motion = new VillagerMotion(navigation); motion.sync(s, s.towers);
     for (let i = 0; i < 3600; i++) { motion.update(.05); for (const p of motion.visiblePeople) ok(navigation.walkable(motion.get(p.id))); }
     equal(motion.count, 20); equal(s.people.length, 20);
-    equal(motion.visiblePeople.filter(p => motion.get(p.id).insideFactory).length, 3);
+    ok(motion.visiblePeople.some(p => motion.get(p.id).insideFactory));
+    ok(motion.visiblePeople.some(p => p.job === "SEWING" && !motion.get(p.id).insideFactory));
 });
 test("New spouses walk to reachable meeting points, wait for each other, then show hearts without changing business state", () => {
     const s = createMotionVillage(17), motion = new VillagerMotion(navigation); motion.sync(s, s.towers);
@@ -266,7 +272,7 @@ test("Changing a spouse's job during the ceremony restores the latest daily rout
     p.job = "SEWING"; motion.sync(s, s.towers);
     equal([motion.get(p.id).x, motion.get(p.id).y], [at.x, at.y]); ok(motion.get(p.id).heartElapsed !== null);
     let worked = false;
-    for (let i = 0; i < 1400; i++) { motion.update(.05); const m = motion.get(p.id); if (!m.walking && m.clip === "sewing") { worked = true; } }
+    for (let i = 0; i < 1400; i++) { motion.update(.05); const m = motion.get(p.id); if (!m.walking && m.insideFactory) { worked = true; } }
     ok(worked);
 });
 test("Night cancels both meeting and queued weddings, and dawn does not replay them", () => {
@@ -302,27 +308,25 @@ test("Multiple new families celebrate one pair at a time with no lingering poole
     equal([...seen].sort(), [s.people[2].id, s.people[3].id, s.people[4].id, s.people[5].id].sort());
     ok(s.people.every(p => motion.get(p.id).heartElapsed === null));
 });
-test("Men and women work facing forward and keep the machine foot position on resize", () => {
+test("Workers keep the factory door and resume their outdoor route after resizing", () => {
     const menu = { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 };
     const before = new GameLayout({ windowWidth: 360, windowHeight: 720, statusBarHeight: 24 }, menu);
     const after = new GameLayout({ windowWidth: 360, windowHeight: 800, statusBarHeight: 24 }, menu);
     const original = layoutVillage(before), resized = layoutVillage(after);
-    ok(original.stops.sewing[0].y !== resized.stops.sewing[0].y);
-    const s = createMotionVillage(3);
-    const workers = s.people.slice(0, 3);
-    workers.forEach(p => p.job = "SEWING");
-    const motion = new VillagerMotion(new VillageNavigation(original.props, original.landscape, original.bounds), original.stops);
+    const s = createGame(3), worker = s.people[0];
+    const nav = (scene: ReturnType<typeof layoutVillage>) => new VillageNavigation(scene.props, scene.landscape, scene.bounds);
+    const motion = new VillagerMotion(nav(original), original.stops);
     motion.sync(s, s.towers);
-    for (let i = 0; i < 1200; i++) motion.update(.05);
-    for (const scene of [original, resized]) {
-        for (const [i, worker] of workers.entries()) {
-            const pose = motion.get(worker.id), stop = scene.stops.sewing[i];
-            ok(pose.animated && !pose.walking && pose.elapsed > .5);
-            equal([pose.clip, pose.direction, pose.x, pose.y], ["sewing", "DOWN", stop.x, stop.y]);
-        }
-        if (scene === original) motion.relayout(new VillageNavigation(resized.props, resized.landscape, resized.bounds), resized.stops,
-            p => ({ x: p.x, y: after.worldY(before.referenceY(p.y)) }));
+    for (let i = 0; i < 1200 && !motion.get(worker.id).insideFactory; i++) motion.update(.05);
+    ok(motion.get(worker.id).insideFactory);
+    motion.relayout(nav(resized), resized.stops, p => ({ x: p.x, y: after.worldY(before.referenceY(p.y)) }));
+    const pose = motion.get(worker.id);
+    equal([pose.insideFactory, pose.x, pose.y], [true, resized.stops.factoryDoor[0].x, resized.stops.factoryDoor[0].y]);
+    let wentOut = false;
+    for (let i = 0; i < 1000; i++) {
+        motion.update(.05); wentOut ||= motion.get(worker.id).walking && !motion.get(worker.id).insideFactory;
     }
+    ok(wentOut);
 });
 test("Retirement seats elders in separate chairs that keep rocking in place from daytime to night", () => {
     const s = createMotionVillage(1), motion = new VillagerMotion(navigation); motion.sync(s, s.towers);
@@ -339,7 +343,7 @@ test("Retirement seats elders in separate chairs that keep rocking in place from
             const m = motion.get(p.id);
             equal([m.x, m.y, m.walkDistance], [seats[i].x, seats[i].y, seats[i].walkDistance]);
             ok(navigation.walkable(m) && m.elapsed > 0 && m.animated && !m.walking && !m.insideTower);
-            equal(m.clip, "hd_elder_chair");
+            equal(m.clip, "villager_elder_rock");
         });
         equal(JSON.stringify(s), state);
     }
@@ -357,10 +361,10 @@ test("Many generations never alias home/rest slots by permanent person number", 
     equal([motion.get(survivor).x, motion.get(survivor).y], [before.x, before.y]);
     for (let i = 0; i < 1200; i++) { motion.update(.05); for (const p of motion.visiblePeople) ok(navigation.walkable(motion.get(p.id))); }
 });
-test("Factory frontage leaves each staffed machine reachable in front of the building", () => {
+test("The factory door remains reachable in front of the building", () => {
     const factory = VILLAGE_PROPS.find(p => p.id === "building:factory")!;
     ok(factory.footprint && !navigation.walkable(factory));
-    for (const p of VILLAGE_STOPS.sewing) { ok(navigation.walkable(p)); ok(p.y > factory.y); }
+    for (const p of VILLAGE_STOPS.factoryDoor) { ok(navigation.walkable(p)); ok(p.y > factory.y); }
 });
 test("Mixed full village never parks unrelated home/rest/work routines on top of one another", () => {
     const s = createMotionVillage(1); s.families = [];

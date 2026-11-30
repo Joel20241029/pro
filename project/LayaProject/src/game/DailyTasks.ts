@@ -4,11 +4,11 @@ import { BattleSimulation } from "./BattleSimulation";
 import { PATH_LENGTH, pointAt } from "./BattleRoad";
 import { DailyTaskCombat } from "./DailyTaskCombat";
 import { activeDailyTasks, DailyTask } from "./DailyTaskState";
-import { ENEMIES, RULE, SEWING } from "./GameConfig";
+import { ENEMIES, RULE } from "./GameConfig";
 import { clone, GameState, isAvailableAdult } from "./GameState";
-import { gateCapacity, repairCost, residentialCost, residentialUpgradeReason, sewingDayCap, sewingYield, upgradeCost, upgradeUnavailableReason, UpgradeCost } from "./Growth";
+import { gateCapacity, repairCost, residentialCost, residentialUpgradeReason, upgradeCost, upgradeUnavailableReason, UpgradeCost } from "./Growth";
 import { SeededRandom } from "./SeededRandom";
-import { birthUnavailableReason, canMarry } from "./VillageQueries";
+import { birthUnavailableReason, canMarry, economy } from "./VillageQueries";
 import { applyCommand, Command } from "./VillageRules";
 
 type Candidate = Pick<DailyTask, "kind" | "goal" | "enemy" | "tactic"> & { cost?: UpgradeCost };
@@ -58,6 +58,7 @@ export function prepareDailyTasks(s: GameState, date: string) {
     if (wins) {
         const { battle, combat } = witness;
         count(0, "win", 1);
+        count(2, "sewCoins", economy(battle.base).sewing);
         count(0, "kills", combat.totalKills);
         const gate = Math.floor(100 * battle.gate / gateCapacity(s)), [healthMin, healthMax] = TASK_GOALS.gateHealth;
         if (gate > 0) buckets[0].push({ kind: "gateHealth", goal: Math.min(gate, healthMin + rng.range(healthMax - healthMin + 1)) });
@@ -86,9 +87,6 @@ export function prepareDailyTasks(s: GameState, date: string) {
     }
 
     const adults = s.people.filter(p => isAvailableAdult(s, p));
-    const sewingBatch = adults.reduce((sum, p) => sum + (p.job === "SEWING" ? sewingYield(s, p, "day") : 0), 0);
-    count(2, "sewCoins", Math.min(sewingDayCap(s) - s.factory.earned, sewingBatch * (SEWING.maxBatches - s.factory.batches)));
-
     if (s.towers.some(t => !t.kind)) affordable(3, "towerBuild", { coins: TOWER_BUILD_COINS });
     const towerLevels = s.towers.filter(t => t.kind).map(t => t.level);
     if (towerLevels.length) affordable(3, "towerUpgrade", upgradeCost("TOWER", Math.min(...towerLevels)));
@@ -151,16 +149,12 @@ export function creditTaskCommand(before: GameState, after: GameState, c: Comman
     }
 }
 
-/** 只有已进入本次保存候选的缝纫收入才能记入目标。 */
-export function creditTaskSewing(s: GameState, date: string, coins: number) {
-    credit(s, date, task => task.kind === "sewCoins" ? coins : 0);
-}
-
 export function creditTaskVictory(s: GameState, date: string, battle: BattleSimulation, combat: DailyTaskCombat) {
     if (battle.outcome !== "WIN") return;
     credit(s, date, task => {
         switch (task.kind) {
             case "win": return 1;
+            case "sewCoins": return economy(battle.base).sewing;
             case "kills": return combat.totalKills;
             case "gateHealth": return 100 * battle.gate / gateCapacity(battle.base) >= task.goal ? task.goal : 0;
             case "gateHits": return combat.gateHits <= task.goal ? task.goal : 0;

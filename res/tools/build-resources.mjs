@@ -29,6 +29,9 @@ const compactVillagerWidths = { 96: 80, 104: 84, 120: 96, 144: 116, 168: 136 };
 const compactActorScales = new Map();
 for (const asset of recipe.assets) {
     if (!asset.runtime) continue;
+    // 定稿序列按上版交付画布扩大 1.5 倍，配方已登记实际纹理尺寸与同比例锚点。
+    if (asset.provenance?.runtimeScale === 1.5 &&
+        (asset.provenance.method === 'paintedCel' || asset.provenance.renderer === 'tools/hd2d/render-expressive-cast.py')) continue;
     const width = asset.id.startsWith('portrait_hd_') ? 320
         : asset.category !== 'characters' ? undefined
         : /^hero_(zhizhuo|delivery)_/.test(asset.id) ? 112
@@ -256,7 +259,8 @@ for (const clip of recipe.animations.animations) {
     const enemy = clip.category === 'enemies';
     const oneShot = clip.category === 'effects' && clip.loop === false;
     const badFrames = enemy ? ![6, 8].includes(list.length) || !(clip.stridePixels > 0) :
-        list.length < 2 || (walking && !(clip.stridePixels > 0)) || (oneShot && list.length > 8) ||
+        list.length < 2 || (walking && (!(clip.stridePixels > 0) || !(clip.fps > 0))) || (oneShot && list.length > 8) ||
+        (/^hero_delivery_.*_attack$/.test(clip.id) && (!Number.isInteger(clip.contactFrame) || clip.contactFrame < 1 || clip.contactFrame >= list.length)) ||
         (clip.id.includes('_work_') && (!Number.isInteger(clip.contactFrame) || clip.contactFrame < 0 || clip.contactFrame >= list.length));
     if (clip.frameCount !== list.length || badFrames || list.some(a => !a || !a.runtime || !frames[a.id] || a.width !== clip.canvas.w || a.height !== clip.canvas.h || a.pivot.x !== clip.pivot.x || a.pivot.y !== clip.pivot.y)) throw new Error('动画运行引用、帧数、画布或 pivot 不一致：' + clip.id);
     const rest = assets.find(a => a.id === clip.restFrame);
@@ -273,7 +277,7 @@ for (const [groups, headings] of [[recipe.animations.walkDirections, villagerDir
         const first = directionClips[0];
         const walking = groups === recipe.animations.walkDirections;
         if (directionClips.some(c => c.canvas.w !== first.canvas.w || c.canvas.h !== first.canvas.h || c.pivot.x !== first.pivot.x || c.pivot.y !== first.pivot.y ||
-            (walking ? c.frameCount / c.fps !== first.frameCount / first.fps || c.stridePixels !== first.stridePixels : c.frameCount !== first.frameCount || c.fps !== first.fps)))
+            (walking ? c.frameCount / c.fps !== first.frameCount / first.fps : c.frameCount !== first.frameCount || c.fps !== first.fps)))
             throw new Error('各方向画布、足底或动画节拍不一致：' + character);
     }
 }

@@ -18,9 +18,14 @@ export class NightControls {
     constructor(private game: GameSession, ui: UiWidgets, panels: GamePanels, refresh: () => void) {
         this.node.name = "NightControls";
         this.node.size(LAYOUT.width, LAYOUT.footerHeight);
+        this.node.mouseThrough = true;
         const cfg = HUD.night, main = HUD.footer.start;
         const tactics = game.battle!.tactics;
-        this.status = ui.label(this.node, "", cfg.status.x, cfg.status.y, cfg.status.width, cfg.status.font, C.ink, true, cfg.status.height);
+        const spec = cfg.status, radius = spec.radius;
+        const status = this.node.addChild(new Laya.Sprite()).pos(spec.x, spec.y).size(spec.width, spec.height);
+        status.mouseEnabled = false;
+        status.graphics.drawRoundRect(0, 0, spec.width, spec.height, radius, radius, radius, radius, C.outline, C.trim, 2);
+        this.status = ui.label(this.node, "", spec.x, spec.y, spec.width, spec.font, C.lightEdge, true, spec.height);
         this.status.name = "NightStatus";
         this.status.align = "center"; this.status.wordWrap = false; this.status.overflow = Laya.Text.SHRINK;
         const paused = game.pauses.has("USER");

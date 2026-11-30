@@ -1,7 +1,7 @@
 import { GameState, isExploring, Person, Tower } from "../game/GameState";
 
 
-/** 二十个地图演员共用既有池；白天同时可见的制衣工以实际摆放的机位数为限。 */
+/** 二十个地图演员共用既有池；进厂工作的村民继续占用原演员位置。 */
 export const RESIDENT_DISPLAY = { limit: 20 } as const;
 
 /** 稳定选取地图演员，不复制或改写村民数据；正在庆祝的夫妻作为整体选择。 */

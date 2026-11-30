@@ -121,7 +121,7 @@ export class GameView {
                 this.root.addChild(layer);
             }
         }
-        this.tip = new Tip(art);
+        this.tip = new Tip(art, this.ui);
         this.tip.stackingRoot = true;
         this.tip.zIndex = 6;
         this.tip.pos(360, (this.layout.safeTop + this.layout.safeBottom) / 2);
@@ -141,7 +141,9 @@ export class GameView {
     /** 保留原面板/开放域实例与人物日程，不执行命令、读档或重复请求授权。 */
     resize() {
         const next = new GameLayout(this.platform.window, this.platform.menu), previous = this.layout;
-        if (next.height === previous.height && next.safeTop === previous.safeTop && next.safeBottom === previous.safeBottom && next.resourcesY === previous.resourcesY) {
+        if (next.height === previous.height && next.safeTop === previous.safeTop && next.safeBottom === previous.safeBottom &&
+            next.resourcesX === previous.resourcesX && next.resourcesY === previous.resourcesY &&
+            next.rightInset === previous.rightInset && next.rightControlsY === previous.rightControlsY) {
             // 等比例窗口缩放可能不改变逻辑布局；原生榜单仍需更新 CSS 像素与触摸区域。
             this.panels.relayout(next);
             return;
@@ -195,13 +197,8 @@ export class GameView {
         if (this.panels.current?.type === "start") this.reminder.reset();
         if (this.game.saves.pending)
             this.tip.visible = false;
-        // 批次到账会同时让村民离开工位，先记录上一帧的头顶坐标。
-        const sewingPayouts = this.game.takeSewingFeedback().map(payout => ({
-            ...payout, anchor: this.village.sewingAnchor(payout.id)
-        }));
         this.hud.clear();
         this.village.drawScenery(s?.phase === "NIGHT" || this.results.playingFinalImpact);
-        this.hud.drawHeader(this.layout);
         const restoringNight = s?.phase === "NIGHT" && !this.resources.ready("night");
         if (s) {
             this.village.sync(s, preserveOverlay);
@@ -218,20 +215,6 @@ export class GameView {
         });
         if (s && this.hud.tacticBadge && !this.tacticNotices.unread && !tacticActionReady(s)) this.hud.tacticBadge.visible = false;
         this.updateActors();
-        let bundledCoins = 0;
-        for (const { anchor, coins } of sewingPayouts) {
-            if (anchor) {
-                const start = this.village.world.localToGlobal(new Laya.Point(anchor.x, anchor.y), false, this.root);
-                this.results.showSewingPayout(start, coins);
-            } else bundledCoins += coins;
-        }
-        if (bundledCoins) {
-            const factory = this.village.world.getChildByName(FACTORY_PROP) as Laya.Sprite | undefined;
-            if (factory?.visible) {
-                const start = factory.localToGlobal(new Laya.Point(factory.width / 2, 0), false, this.root);
-                this.results.showSewingPayout(start, bundledCoins);
-            }
-        }
         this.handSpeed.update(this.layout, 0, this.overlay.numChildren > 0, this.results.playingFinalImpact);
     }
     update(delta: number) {

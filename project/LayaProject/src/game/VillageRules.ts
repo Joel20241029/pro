@@ -191,16 +191,16 @@ export function applyCommand(s: GameState, c: Command) {
             s.tactics.extraSlots![c.slot - 1] = null;
             break;
         case "JOB": {
-            requireRule(c.job === "SEWING", "请选择制衣岗位");
+            requireRule(c.job === "SEWING", "请选择电子厂岗位");
             const p = person(s, c.id);
-            requireRule(isAvailableAdult(s, p), "只有在村且未荣休的成年村民可以制衣");
-            requireRule(p.job !== "SEWING", "该村民已经在制衣");
+            requireRule(isAvailableAdult(s, p), "只有在村且未荣休的成年村民可以进厂");
+            requireRule(p.job !== "SEWING", "该村民已经在电子厂工作");
             const full = s.people.filter(q => q.job === "SEWING").length >= sewingSlots(s.factory.level);
             if (c.replace) {
                 const replaced = person(s, c.replace);
-                requireRule(full && replaced.job === "SEWING", "请选择当前在岗的制衣村民");
+                requireRule(full && replaced.job === "SEWING", "请选择当前在岗的电子厂村民");
                 replaced.job = "WAITING";
-            } else requireRule(!full, "制衣岗位已满，请选择替换对象或升级制衣厂");
+            } else requireRule(!full, "电子厂岗位已满，请选择替换对象或升级电子厂");
             p.job = "SEWING";
             break;
         }

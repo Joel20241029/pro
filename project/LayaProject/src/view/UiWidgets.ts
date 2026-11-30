@@ -2,7 +2,7 @@ import { SpriteFrames } from "./SpriteFrames";
 import { C, UI, PANEL_TEXT } from "./UiTheme";
 import { drawUiGlyph } from "./UiGlyphs";
 import { bindButtonClick } from "./ButtonFeedback";
-import { reasonBesideCost } from "./ViewText";
+import { coinReason, reasonBesideCost } from "./ViewText";
 import { HUD } from "./config/HudConfig";
 
 export type CoinCost = { coins: number };
@@ -86,6 +86,15 @@ export class UiWidgets {
     coinCost(parent: Laya.Sprite, owned: CoinCost, cost: CoinCost, x: number, y: number, width: number, height: number) {
         return this.iconValue(parent, "icon_coin", String(cost.coins), x, y, width, height,
             owned.coins < cost.coins ? C.red : C.timber, 25, "left");
+    }
+    /** 有金额的原因使用与费用一致的币图，资格和时段原因照常用文字。 */
+    costReason(parent: Laya.Sprite, reason: string, x: number, y: number, width: number, height: number, font: number) {
+        const money = coinReason(reason);
+        if (money) this.iconValue(parent, "icon_coin", money, x, y, width, height, C.red, font);
+        else {
+            const text = this.label(parent, reason, x, y, width, font, C.red, false, height);
+            text.align = "center"; text.wordWrap = false; text.overflow = Laya.Text.SHRINK;
+        }
     }
     /** 图标与文案共享按压面层；内容变化时仍以实际字宽居中，不依赖固定文字位置。 */
     buttonIcon(button: Laya.Sprite, id: string, size = 40) {

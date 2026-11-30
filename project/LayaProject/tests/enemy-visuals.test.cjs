@@ -7,7 +7,7 @@ const {FEEDBACK,TOWER_IMPACT}=require(path.join(built,'view/config/FeedbackConfi
 const definitions=require('../../../res/native/enemies.json').definitions;
 const frames=require('../../../res/atlases/frames.json').frames;
 class Sprite {
- constructor(){this.calls=[];this.children=[];this.graphics={clear:()=>this.calls.length=0,drawImage:(...args)=>this.calls.push(args),drawTexture:(...args)=>this.calls.push(args),drawTriangles:(...args)=>this.calls.push(args),drawCircle(){},drawCurves(){},drawPoly(){},drawRoundRect(){},drawLines(){}};}
+ constructor(){this.calls=[];this.children=[];this.graphics={clear:()=>this.calls.length=0,drawImage:(...args)=>this.calls.push(args),drawTexture:(...args)=>this.calls.push(args),drawTriangles:(...args)=>this.calls.push(args),drawCircle(){},drawCurves(){},drawPoly(){},drawRoundRect(){},drawLines:(...args)=>this.calls.push(args)};}
  addChild(child){this.children.push(child);}
  scale(x,y){this.scaleX=x;this.scaleY=y;return this;}
  size(w,h){this.width=w;this.height=h;return this;}
@@ -57,6 +57,29 @@ test('frost and the other head statuses share a centered row across mirror, expi
  }
  visual.draw('enemy_raider',0,0,false);
  assert.deepEqual(marks(),[]);
+});
+test('the vertical electrical strike fades independently of paralysis and other enemy indicators',()=>{
+ const {node,visual}=fixture(),kind='enemy_raider';
+ const draw=(age,mirror=false)=>visual.draw(kind,0,0,mirror,false,undefined,0,undefined,undefined,true,
+     undefined,true,undefined,undefined,undefined,{paralyzed:true,age});
+ draw(0);
+ const bolt=node.children.find(child=>child.name==='ElectricBatonImpact');
+ const centerline=bolt.calls.at(-1)[2];
+ const axisSpan=parity=>{
+  const axis=centerline.filter((_,i)=>i%2===parity);
+  return Math.max(...axis)-Math.min(...axis);
+ };
+ assert(axisSpan(1)>axisSpan(0)*2);
+ assert.equal(bolt.x,node.pivotX);
+ assert(bolt.y<node.pivotY);
+ draw(FEEDBACK.electricImpactSeconds-.02,true);
+ assert(bolt.visible&&bolt.alpha>0&&bolt.alpha<1);
+ draw(FEEDBACK.electricImpactSeconds,true);
+ assert(!bolt.visible);
+ for(const name of ['FrostMark','DragonPoisonMark','ParalysisMark'])
+     assert(node.children.find(child=>child.name===name).visible);
+ visual.draw(kind,0,0,false);
+ assert(node.children.slice(1).every(child=>!child.visible));
 });
 test('patrol uses arrow impact frames and keeps their size as the target moves, mirrors and flattens',()=>{
  const {node,visual}=fixture(),kind='enemy_raider';

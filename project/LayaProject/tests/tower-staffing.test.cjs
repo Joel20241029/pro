@@ -60,14 +60,14 @@ test('only an adult shortage leaves built towers unstaffed and empty building pa
 
 test('manual cross-tower choice swaps operators and selecting the current villager is a no-op', () => {
     const s = createGame(7), before = operators(s);
-    assignOperator(s, 0, before[1]); assert.deepEqual(operators(s), [before[1], before[0], null, null, null]);
+    assignOperator(s, 0, before[1]); assert.deepEqual(operators(s), [before[1], before[0], null, null, null, null]);
     const same = canonical(s); assignOperator(s, 0, before[1]); assert.equal(canonical(s), same); assertCoverage(s);
 });
 
 test('during a shortage the player can move the only operator to a chosen later tower', () => {
     const s = createGame(7), id = s.people[1].id; retainWorkers(s, [s.patrol.captain, id]);
-    assignOperator(s, 1, id); assert.deepEqual(operators(s), [null, id, null, null, null]);
-    autoAssignOperators(s); assert.deepEqual(operators(s), [null, id, null, null, null]); assertCoverage(s);
+    assignOperator(s, 1, id); assert.deepEqual(operators(s), [null, id, null, null, null, null]);
+    autoAssignOperators(s); assert.deepEqual(operators(s), [null, id, null, null, null, null]); assertCoverage(s);
 });
 
 test('moving a captain to a chosen tower fills the captain vacancy without moving that tower guard', () => {

@@ -339,7 +339,7 @@ for (const [label, file, mutate] of [
     ['missing frame', villageFrames, data => { delete data.frames[Object.keys(data.frames)[0]]; }],
     ['incomplete clips', villageAnimations, data => data.animations.pop()],
     ['missing villager walk direction', villageAnimations, data => { delete data.walkDirections.elite_female.RIGHT; }],
-    ['missing sewing pedal frame', villageFrames, data => { delete data.frames.sew_motion_3; }],
+    ['missing committee flag frame', root + 'map/frames.bin', data => { delete data.frames.motion_committee_flag_3; }],
     ['invalid building layout', root + 'buildings/buildings.bin', data => { delete data.layouts.HOUSE_1_1; }],
     ['invalid late frame', villageFrames, data => { data.frames[Object.keys(data.frames)[2]].rect.w = 0; }]
 ]) test(label + ' rolls back staged textures and retries metadata', async () => {
@@ -376,12 +376,15 @@ for (const [label, alter] of [
 test('daytime scene includes real directions, full portraits and the shared effects', async () => {
     const f = setup(); await boot(f);
     const art = f.main.frames;
-    for (const name of ['shadow_actor', 'fx_rage_orbit', 'fx_hearts', 'icon_baby_cry', 'hd_elder_chair', 'motion_factory_body', 'icon_coin', 'sew_station', 'sew_wheel']) assert(art.get(name));
+    for (const name of ['shadow_actor', 'fx_rage_orbit', 'fx_hearts', 'icon_baby_cry', 'hd_elder_chair', 'motion_factory_body', 'icon_coin']) assert(art.get(name));
     for (const identity of ['blue', 'straw', 'red', 'jade', 'elite_male', 'elite_female', 'child'])
         for (const direction of ['DOWN', 'RIGHT', 'UP', 'LEFT']) assert.equal(art.walk(identity, direction).mirror, false);
-    for (let i = 0; i < 8; i++) assert(art.get('sew_motion_' + i));
-    for (const identity of ['blue', 'straw', 'red', 'jade', 'elite_male', 'elite_female'])
-        assert.notEqual(art.get('sew_' + identity), art.get('sew_' + identity + '_smile'));
+    for (const identity of ['blue', 'straw', 'red', 'jade', 'elite_male', 'elite_female']) {
+        assert.throws(() => art.animation(`villager_${identity}_sewing`), /未声明的动画/);
+        assert.throws(() => art.get(`sew_${identity}_full_3`), /未声明的图片/);
+    }
+    for (const id of ['sew_station', 'sew_feed_0', 'sew_blue_body_0', 'sew_wheel'])
+        assert.throws(() => art.get(id), /未声明的图片/);
     assert.throws(() => art.get('hd_blue_work_right_1'), /未声明的图片/);
     for (const sex of ['MALE', 'FEMALE']) {
         const person = { id: "1:1", sex, appearance: sex === 'MALE' ? 'male_a' : 'female_a', adult: true, elderNights: 0, nights: 12, growth: 0 };

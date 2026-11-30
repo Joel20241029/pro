@@ -147,10 +147,14 @@ test('cosmetic rebuilds preserve queued upgrades while a fresh village cancels a
  assert.equal(v.beginVisibleUpgrade(), false); assert.doesNotThrow(() => v.advance(.6));
 });
 
-test('every tower keeps its weapon below the HUD on the shortest screen', () => {
+test('every tower keeps its weapon below the HUD with short and tall device HUDs', () => {
  const { GameLayout } = require(path.join(build, 'view/GameLayout.js'));
  const { frames: regions } = require('../../../res/atlases/frames.json');
- const layout = new GameLayout({windowWidth:320,windowHeight:568,statusBarHeight:20,safeArea:{top:20,bottom:568,left:0,right:320}}, {width:88,height:32,top:24,bottom:56,left:222,right:310});
+ const { HUD } = require(path.join(build, 'view/config/HudConfig.js'));
+ const profiles = [[320,568,20,568,24,56,222], [320,568,20,568,24,56,187], [390,844,47,810,44,76,292]];
+ for (const [w,h,safeTop,safeBottom,menuTop,menuBottom,menuLeft] of profiles) {
+ const layout = new GameLayout({windowWidth:w,windowHeight:h,statusBarHeight:safeTop,safeArea:{top:safeTop,bottom:safeBottom,left:0,right:w}},
+     {width:w-10-menuLeft,height:menuBottom-menuTop,top:menuTop,bottom:menuBottom,left:menuLeft,right:w-10});
  const { layoutVillage } = require(path.join(build, 'view/VillageScene.js'));
  const scene = layoutVillage(layout);
  for(const [padIndex, pad] of scene.pads.entries()) for(const kind of ['CANNON']) for(const level of [1,12]) {
@@ -171,10 +175,13 @@ test('every tower keeps its weapon below the HUD on the shortest screen', () => 
     const bottom=y+(f.rotated ? f.rect.w : f.rect.h)/f.sourceSize.h*node.height;
     for(const [px,py] of [[x,y],[right,y],[x,bottom],[right,bottom]]) {
      const point=node.localToGlobal({x:px,y:py},false,world);
-     assert(point.y>=layout.mapTop,`${kind}:${level} ${node.name} clips HUD by ${layout.mapTop-point.y}`);
+     const leftChip = point.x >= layout.resourcesX && point.x <= layout.resourcesX + HUD.top.statusWidth;
+     const minimum = leftChip ? layout.statusY + HUD.top.statusHeight : menuBottom * 720 / w;
+     assert(point.y >= minimum, `${w}/${menuLeft} pad ${padIndex + 1}: ${kind}:${level} ${node.name} clips HUD by ${minimum-point.y}`);
     }
    }
   }
+ }
  }
 });
 

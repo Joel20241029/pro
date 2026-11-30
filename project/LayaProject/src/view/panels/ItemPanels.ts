@@ -176,8 +176,13 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
     ctx.ui.label(detail, item?.name ?? "待识别道具", 18, 11, copyWidth, 30, C.ink, true, 40);
     const copy = ctx.ui.label(detail, item?.description ?? "库存已保留", 18, 51, copyWidth, 24, C.muted, false, reason ? 44 : 66);
     copy.wordWrap = true; copy.overflow = Laya.Text.SHRINK;
-    const status = dice && state.rewardDie !== undefined ? `已掷出 ${state.rewardDie} 点 · 基础奖部分 ×${nightRewardMultiplier(state.rewardDie)}` : reason;
-    if (status) ctx.ui.label(detail, status, 18, 96, copyWidth, 23, C.muted, false, 30);
+    if (dice) {
+        copy.height = 39;
+        const roll = state.rewardDie;
+        if (roll !== undefined) copy.text = `已掷出 ${roll} 点 · 下场守夜生效`;
+        ctx.ui.iconValue(detail, "icon_coin", roll === undefined ? `最多 ${YUEXIU_DICE.stakeCap} 参与` : `最多 ${YUEXIU_DICE.stakeCap} ×${nightRewardMultiplier(roll)}`,
+            18, 92, copyWidth, 32, C.timber, 23, "left");
+    } else if (reason) ctx.ui.label(detail, reason, 18, 96, copyWidth, 23, C.muted, false, 30);
     if ((patrolItem || dice || repair) && item) {
         ctx.ui.button(detail, "使用", width - 139, 36, 122, () => {
             if (ctx.current !== panel) return;
@@ -230,8 +235,10 @@ function drawItemAction(ctx: PanelContext, state: GameState, panel: Panel) {
         ctx.ui.image(display, item.icon, (UI.contentWidth - 220) / 2, 23, 220);
         const patrol = offer.id === PATROL_RATION.id || offer.id === LIANG_INDULGENCE.id;
         const description = patrol ? `${item.description}\n使用突突队守夜时保留，等下次旋转生效。` : item.description;
-        const copy = ctx.ui.label(box, description, UI.inset, 385, UI.contentWidth, 26, C.ink, true, 71);
+        const dice = offer.id === YUEXIU_DICE.id;
+        const copy = ctx.ui.label(box, description, UI.inset, 385, UI.contentWidth, 26, C.ink, true, dice ? 36 : 71);
         copy.align = "center"; copy.valign = "middle"; copy.overflow = Laya.Text.SHRINK;
+        if (dice) ctx.ui.iconValue(box, "icon_coin", `最多 ${YUEXIU_DICE.stakeCap} 参与`, UI.inset, 422, UI.contentWidth, 34, C.timber, 23);
         const cost = box.addChild(new Laya.Sprite()), footer = 536;
         cost.size(350, 56).pos((box.width - 350) / 2, footer - 74);
         ctx.art.panel(cost, "panel_card", cost.width, cost.height);
@@ -324,10 +331,12 @@ function drawRewardDice(ctx: PanelContext, state: GameState, panel: Panel) {
         panel.rewardDiceAnimationDone = true;
         ctx.refresh();
     } : undefined));
-    const text = roll === undefined ? ITEMS[YUEXIU_DICE.id].description
-        : animation ? "骰子滚动中…" : `${roll} 点 · 下场守夜最多 ${YUEXIU_DICE.stakeCap} 尔币 ×${nightRewardMultiplier(roll)}`;
-    const line = ctx.ui.label(box, text, 36, 278, width - 72, 28, roll !== undefined && roll < YUEXIU_DICE.highFrom ? C.red : C.ink, true, 80);
+    const text = roll === undefined ? ITEMS[YUEXIU_DICE.id].description : animation ? "骰子滚动中…" : `掷出 ${roll} 点 · 下场守夜生效`;
+    const color = roll !== undefined && roll < YUEXIU_DICE.highFrom ? C.red : C.ink;
+    const line = ctx.ui.label(box, text, 36, 271, width - 72, 27, color, true, animation ? 82 : 49);
     line.align = "center"; line.valign = "middle"; line.overflow = Laya.Text.SHRINK;
+    if (!animation) ctx.ui.iconValue(box, "icon_coin", `最多 ${YUEXIU_DICE.stakeCap}${roll === undefined ? " 参与" : ` ×${nightRewardMultiplier(roll)}`}`,
+        36, 320, width - 72, 38, color, 27);
     if (animation) return;
     const back = () => ctx.open(panel.back!, true);
     if (roll !== undefined) {

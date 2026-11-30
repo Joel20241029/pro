@@ -4,7 +4,7 @@ const read = file => require(`${process.env.DAIDAI_TEST_BUILD}/${file}.js`);
 const { GameSession } = read('game/GameSession');
 const { SaveStore } = read('storage/SaveStore');
 const { createGame, applyCommand, economy, finishNight } = read('game/VillageRules');
-const { sewingDayCap, sewingSlots, sewingYield, upgradeCost } = read('game/Growth');
+const { sewingDayCap, sewingSlots, factoryContribution, upgradeCost } = read('game/Growth');
 const { SEWING } = read('config/RuleConfig');
 const { VILLAGER_QUALITY } = read('config/VillagerQuality');
 const { generateWave } = read('game/WaveGenerator');
@@ -32,77 +32,82 @@ function advance(game, ms) {
     for (let elapsed = 0; elapsed < ms; elapsed += 250) game.update(.25);
 }
 
-test('factory raises jobs and both types of output without replacing the current staff', () => {
+test('factory raises jobs and victory contributions without replacing the current staff', () => {
     const s = createGame(5), p = s.people[0];
     const crew = s.people.filter(q => q.job === 'SEWING');
     assert.equal(crew.length, 6);
     assert.equal(sewingSlots(s.factory.level), 6);
-    assert.equal(sewingYield(s, p, 'day'), 6);
-    assert.equal(sewingYield(s, p, 'night'), 3);
+    assert.equal(factoryContribution(s, p), 3);
     s.coins = 500;
     const price = upgradeCost('FACTORY', s.factory.level).coins;
     applyCommand(s, { type: 'BUILD', kind: 'FACTORY' });
     assert.equal(s.coins, 500 - price);
     assert.equal(sewingSlots(s.factory.level), 8);
-    assert.equal(sewingYield(s, p, 'day'), 7);
-    assert.equal(sewingYield(s, p, 'night'), 3);
+    assert.equal(factoryContribution(s, p), 3);
     applyCommand(s, { type: 'BUILD', kind: 'FACTORY' });
-    assert.equal(sewingYield(s, p, 'day'), 8);
-    assert.equal(sewingYield(s, p, 'night'), 4);
+    assert.equal(factoryContribution(s, p), 4);
     assert.deepEqual(s.people.filter(q => q.job === 'SEWING'), crew);
-    const yields = Object.keys(VILLAGER_QUALITY).map(quality => sewingYield(s, { ...p, quality }, 'day'));
-    assert.deepEqual(yields, [8, 9, 10, 11]);
+    const yields = Object.keys(VILLAGER_QUALITY).map(quality => factoryContribution(s, { ...p, quality }));
+    assert.deepEqual(yields, [4, 5, 6, 7]);
     validateState(s);
 });
 
-test('a daytime batch credits once after a successful retry, shares the cap, and survives a reload', () => {
-    const fixture = openVillage(), game = fixture.open(), cap = sewingDayCap(game.state);
-    advance(game, SEWING.batchMs - 250);
-    assert.equal(game.state.coins, 90);
+test('daytime work never pays, and the locked victory reward survives write failure exactly once', () => {
+    const fixture = openVillage(), game = fixture.open(), initial = game.state.coins;
+    const forecast = economy(game.state);
+    advance(game, SEWING.batchMs * SEWING.maxBatches);
+    assert.equal(game.state.coins, initial);
+    assert.equal(game.state.factory.batches, 0);
+    game.command({ type: 'NIGHT' });
+    assert.deepEqual(game.state.night.reward, forecast);
     fixture.failWrites(true);
-    advance(game, 250);
+    const battle = game.battle;
+    battle.cursor = battle.base.wave.entries.length;
+    game.update(.25);
+    assert.equal(battle.outcome, 'WIN');
     assert(game.saves.pending);
-    assert.equal(game.state.coins, 90);
-    assert.deepEqual(game.takeSewingFeedback(), []);
+    assert.equal(game.state.coins, initial);
     fixture.failWrites(false);
     game.retry();
-    const shares = game.takeSewingFeedback();
-    assert.equal(shares.length, 6);
-    assert.equal(shares.reduce((sum, share) => sum + share.coins, 0), cap);
-    assert.equal(game.state.coins, 90 + cap);
-    assert.deepEqual(game.takeSewingFeedback(), []);
-    advance(game, SEWING.batchMs * 3);
-    assert.equal(game.state.coins, 90 + cap);
-    assert.equal(fixture.open().state.factory.earned, cap);
+    assert.equal(game.state.coins, initial + forecast.total);
+    advance(game, SEWING.batchMs * 2);
+    assert.equal(fixture.open().state.coins, initial + forecast.total);
 });
 
-test('partial foreground work resumes at the saved point and is frozen during battle', () => {
-    const fixture = openVillage(), first = fixture.open();
-    first.pause('CHOICE');
-    advance(first, 5000);
-    first.resume('CHOICE');
+test('legacy daytime earnings stay in the wallet; reloads and retreat never restart old batches', () => {
+    const legacy = createGame(42), originalBalance = legacy.coins;
+    const paid = sewingDayCap(legacy);
+    legacy.coins += paid;
+    legacy.factory = { level: 1, batches: 1, earned: paid, elapsedMs: 5000 };
+    const fixture = openVillage(legacy), first = fixture.open();
+    advance(first, SEWING.batchMs * 2);
     first.hide();
-    advance(first, 10_000);
     const reloaded = fixture.open();
-    assert.equal(reloaded.sewingProgressMs, 5000);
+    assert.deepEqual(reloaded.state.factory, legacy.factory);
     reloaded.command({ type: 'NIGHT' });
     reloaded.pause('CHOICE');
     reloaded.abandonNight();
     assert.equal(reloaded.state.phase, 'DAY');
-    assert.equal(reloaded.sewingProgressMs, 5000);
-    advance(reloaded, SEWING.batchMs - 5000);
-    assert.equal(reloaded.state.factory.batches, 1);
+    advance(reloaded, SEWING.batchMs);
+    assert.equal(reloaded.state.coins, originalBalance + paid);
+    assert.deepEqual(reloaded.state.factory, legacy.factory);
 });
 
-test('victory chooses the locked payout and refreshes work; losses keep earnings and the cap', () => {
+test('victory pays the locked amount once; losses preserve earlier wallet earnings', () => {
     const state = createGame(9);
     state.factory.earned = sewingDayCap(state);
     state.factory.batches = 1;
     const forecast = economy(state), initial = state.coins;
-    assert.deepEqual(forecast, { base: 30, sewing: 14, boss: 0, total: 44 });
+    assert.deepEqual(forecast, { base: 40, sewing: 14, boss: 0, total: 54 });
     applyCommand(state, { type: 'NIGHT' });
     assert.equal(state.coins, initial);
     assert.deepEqual(state.night.reward, forecast);
+    const existingNight = structuredClone(state);
+    existingNight.night.reward = { base: 30, sewing: 14, boss: 0, total: 44 };
+    const loaded = openVillage(existingNight).open().state;
+    assert.deepEqual(economy(loaded), existingNight.night.reward);
+    finishNight(loaded, 200, loaded.towers.map(t => t.operator));
+    assert.equal(loaded.coins, initial + 44);
     const lost = structuredClone(state);
     finishNight(lost, 0, lost.towers.map(t => t.operator));
     assert.equal(lost.coins, initial);

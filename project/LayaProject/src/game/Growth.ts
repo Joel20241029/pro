@@ -11,13 +11,14 @@ export function gateCapacity(s: GameState) { return Math.ceil(RULE.gateMax * lev
 export function sewingSlots(level: number) {
     return Math.min(RULE.populationCap, SEWING.baseSlots + SEWING.slotsPerUpgrade * (level - 1));
 }
-export function sewingYield(s: GameState, p: Person, period: "day" | "night") {
+/** 入夜时按在岗品质和厂房等级锁定每人的工厂贡献。 */
+export function factoryContribution(s: GameState, p: Person) {
     const n = s.factory.level - 1;
     const quality = VILLAGER_QUALITY[p.quality];
     const crafty = p.traits.includes("trait_crafty") ? SEWING.craftyBonus : 0;
-    return period === "day" ? quality.sewingDay + n * SEWING.dayPerUpgrade + crafty :
-        quality.sewingNight + Math.floor(n / SEWING.nightUpgradeLevels) + crafty;
+    return quality.sewingNight + Math.floor(n / SEWING.nightUpgradeLevels) + crafty;
 }
+/** 旧版制衣收入的上限，只用于原存档合法性校验。 */
 export function sewingDayCap(s: GameState) {
     const reference = SEWING.dayReference + s.completed * SEWING.dayReferenceStep;
     return Math.min(Math.floor(reference * SEWING.dayCapMaxRatio),

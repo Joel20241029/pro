@@ -4,7 +4,7 @@ import { PATROL } from "../../config/PatrolConfig";
 export const STARTER_LESSONS = [
     { target: "start", title: "准备守夜", text: "白天可以慢慢准备。点「开始守夜」，先看来敌和奖励，再确认出战。" },
     { target: "families", title: "安排家庭", text: "打开「家庭」迎接孩子。家里已有孩子，可以查看距成年还有几夜。" },
-    { target: "factory", title: "看看制衣厂", text: "点击「制衣厂」查看制衣村民。白天制衣赚尔币，守住一夜还有额外奖励。" },
+    { target: "factory", title: "看看电子厂", text: "点击「电子厂」查看在岗村民。守夜成功后，厂里的工人会带来额外奖励。" },
     { target: "tower", title: "加固防线", text: "点空塔底座的「＋」建塔。点已有的塔，可以升级或更换驻守者。" },
     { target: "tactics", title: "使用战技", text: "左侧「战技」可以查看和更换。守夜时点底栏施放，等敌人进射程再用塔的增益。" }
 ] as const;

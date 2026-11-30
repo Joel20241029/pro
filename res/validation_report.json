@@ -1,12 +1,12 @@
 {
-  "date": "2026-11-27T05:37:20.881Z",
+  "date": "2026-11-29T14:11:20.171Z",
   "status": "passed",
   "checks": {
-    "pngCount": 638,
-    "runtimeCount": 576,
+    "pngCount": 732,
+    "runtimeCount": 670,
     "reserveCount": 62,
-    "animationGroups": 73,
-    "atlasPages": 12,
+    "animationGroups": 74,
+    "atlasPages": 16,
     "runtimeReferencesComplete": true,
     "reserveAssetsExcluded": true,
     "atlasRectsAndPaddingNonOverlapping": true,
@@ -19,11 +19,11 @@
     "nineSliceCornersPreserved": true
   },
   "packing": {
-    "sourceCanvasPixels": 12241313,
-    "atlasContentPixels": 6783921,
-    "savedContentPixels": 5457392,
-    "savedContentPercent": 44.58,
-    "trimmedAssetCount": 535,
+    "sourceCanvasPixels": 18342141,
+    "atlasContentPixels": 9950011,
+    "savedContentPixels": 8392130,
+    "savedContentPercent": 45.75,
+    "trimmedAssetCount": 627,
     "alphaThreshold": 0,
     "nineSlicePreserved": true,
     "paddingPerSide": 2

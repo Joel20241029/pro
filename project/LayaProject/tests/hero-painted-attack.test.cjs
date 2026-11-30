@@ -1,0 +1,231 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const read = path => require(`${process.env.DAIDAI_TEST_BUILD}/${path}.js`);
+const { DeliveryHeroVisuals } = read('view/DeliveryHeroVisuals');
+const { SpriteFrames } = read('view/SpriteFrames');
+const { DeliverySortie } = read('game/DeliverySortie');
+const { HeroSortie } = read('game/HeroSortie');
+const { HERO, SONGLEI } = read('config/HeroConfig');
+const { RULE } = read('config/RuleConfig');
+const { WORLD_ART } = read('view/config/WorldArtConfig');
+const clips = new Map(require('../../../res/animations.json').animations.map(clip => [clip.id, clip]));
+const art = {
+    ready: () => true,
+    animation: id => { assert(clips.has(id), id); return clips.get(id); },
+    frameId: SpriteFrames.prototype.frameId,
+    applyFrame: (sprite, id, width) => { sprite.frame = id; sprite.width = width; }
+};
+const directions = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+
+test('the complete painted throw hands the bag to one projectile on the release tick in all four directions', () => {
+    class Sprite {
+        graphics = { drawEllipse() {} };
+        pos(x, y) { this.x = x; this.y = y; }
+    }
+    global.Laya = { Sprite, Rectangle: class {} };
+    const layout = { worldY: y => y };
+    for (const [direction, [dx, dy]] of Object.entries(directions)) {
+        const nodes = new Map();
+        const view = new DeliveryHeroVisuals({ addChild: child => nodes.set(child.name, child) }, art);
+        const hero = new DeliverySortie(1);
+        hero.phase = 'fighting';
+        const target = { enemy: { seq: 1, kind: 'enemy_raider', hp: 10, progress: 100, speed: 0 },
+            at: { x: hero.position.x + dx * 20, y: hero.position.y + dy * 20 } };
+        const clip = art.animation('hero_delivery_' + direction + '_attack');
+        const count = dx === 0 ? 6 : 8;
+        const root = 'hero_delivery_' + direction;
+        assert.equal(clip.frameIds.length, count);
+        assert.equal(clip.contactFrame, count / 2);
+        assert.equal(clip.restFrame, root + '_windup');
+        assert.equal(clip.frameIds[clip.contactFrame], root + '_throw');
+        assert.equal(clip.frameIds[count - 1], root + '_recover');
+        const battle = { delivery: hero, outcome: null };
+        const seen = [];
+        for (let tick = 0; tick < 40; tick++) {
+            const event = hero.advance(tick, [target]);
+            view.update(battle, layout, [], 0, tick + 1, false, false);
+            const bag = nodes.get('DeliveryBag');
+            assert.equal(bag.visible, Boolean(hero.flight));
+            if (hero.attackAt !== null && seen.at(-1) !== view.body.frame) seen.push(view.body.frame);
+            if (event?.type === 'deliveryThrow') {
+                assert.equal(view.body.frame, clip.frameIds[clip.contactFrame]);
+                // Independent measurements from the release-pose hand and the transparent projectile's handle.
+                const hands = { up: [-27.56, -62.04], down: [24.72, -39.18],
+                    left: [-19.02, -33.81], right: [36.6, -29.78] };
+                const [handX, handY] = hands[direction];
+                assert(Math.abs(bag.rotation)===0);
+                assert(Math.abs(bag.x - bag.width * 10.875/59 - view.body.x - handX*WORLD_ART.heroScale)<.25);
+                assert(Math.abs(bag.y - bag.width * 20.635/59 - hero.position.y - handY*WORLD_ART.heroScale)<.25);
+            }
+            if (event?.type === 'deliveryHit') {
+                assert.equal(view.body.frame, 'hero_delivery_' + direction + '_idle');
+                break;
+            }
+        }
+        assert.deepEqual(seen, clip.frameIds, direction);
+    }
+});
+
+test('four directional painted melee clips show both contact poses exactly on their simulated hits', () => {
+    const { HeroVisuals } = read('view/HeroVisuals');
+    class Sprite {
+        graphics = { drawEllipse() {}, clear() {}, drawPoly() {}, drawLines() {} };
+        pos(x, y) { this.x = x; this.y = y; }
+    }
+    global.Laya = { Sprite, Rectangle: class {} };
+    const layout = { worldY: y => y };
+    const world = { addChild() {} };
+    assert.equal(clips.has('hero_zhizhuo_left_attack'), false);
+    assert.equal(clips.has('hero_zhizhuo_left_walk'), false);
+    for (const model of [HERO, SONGLEI]) for (const [direction, [dx, dy]] of Object.entries(directions)) {
+        const hero = new HeroSortie(1, true, undefined, true, model.actorId);
+        // Keep the target alive long enough to observe both simulated impacts.
+        hero.position.y = 650;
+        const enemy = { seq: 1, kind: 'enemy_raider', hp: 200, progress: 100, appearanceSeed: 17 };
+        const target = { enemy, at: { x: hero.position.x + dx * 10, y: hero.position.y + dy * 10 } };
+        const mirror = model === HERO && direction === 'left';
+        const id = model.spritePrefix + '_' + (mirror ? 'right' : direction) + '_attack', clip = art.animation(id);
+        const view = new HeroVisuals(world, art, model);
+        assert.equal(clip.frameIds.length, 8);
+        if (model === SONGLEI) assert.notEqual(clip.frameIds[2], clip.frameIds[3], id + ' must retract between strikes');
+        const landed = new Set();
+        for (let tick = 0; tick < Math.round(HERO.extendedSortieSeconds / RULE.step) && landed.size < 2; tick++) {
+            const hit = hero.advance(tick, [target]);
+            if (!hit) continue;
+            const index = hit.strike === 0 ? 2 : 4;
+            assert.equal(hero.direction, direction.toUpperCase());
+            assert.equal(art.frameId(id, hero.motionSeconds), clip.frameIds[index]);
+            view.update({ hero, tick, outcome: null }, layout, [{ ...hit, type: 'heroHit' }], tick * RULE.step);
+            assert.equal(view.body.frame, clip.frameIds[index]);
+            assert.equal(view.body.scaleX, mirror ? -1 : 1);
+            landed.add(hit.strike);
+        }
+        assert.deepEqual([...landed], [0, 1], id);
+    }
+});
+
+test('the courier keeps the windup side when a target crosses the release diagonal', () => {
+    const hero = new DeliverySortie(1);
+    hero.phase = 'fighting';
+    const target = { enemy: { seq: 1, kind: 'enemy_raider', hp: 10, progress: 100, speed: 0 },
+        at: { x: hero.position.x + 20, y: hero.position.y + 19 } };
+    hero.advance(0, [target]);
+    assert.equal(hero.direction, 'RIGHT');
+    target.at.y = hero.position.y + 21;
+    for (let tick = 1; tick <= 25; tick++) {
+        const event = hero.advance(tick, [target]);
+        if (event?.type !== 'deliveryThrow') continue;
+        assert.equal(hero.direction, 'RIGHT');
+        assert.equal(event.flight.direction, 'RIGHT');
+        assert.equal(event.flight.at.y, target.at.y);
+        return;
+    }
+    assert.fail('the aimed target stayed in range but the throw never released');
+});
+
+test('seat changes switch directly between riding and standing by the same bike', () => {
+    class Sprite {
+        graphics = { drawEllipse() {} };
+        pos(x, y) { this.x = x; this.y = y; }
+    }
+    global.Laya = { Sprite, Rectangle: class {} };
+    const hero = new DeliverySortie(1);
+    Object.assign(hero.position, hero.parked);
+    const nodes = new Map(), layout = { worldY: y => y };
+    const view = new DeliveryHeroVisuals({ addChild: p => nodes.set(p.name, p) }, art);
+    const battle = { delivery: hero, outcome: null };
+    const bike = nodes.get('DeliveryParkedScooter');
+    const draw = (phase, tick) => {
+        hero.phase = phase;
+        view.update(battle, layout, [], 0, tick + 1, false, false);
+        assert.equal(view.body.y, hero.position.y);
+    };
+    draw('ridingOut', 0);
+    assert.equal(view.body.frame, 'hero_delivery_up_ride');
+    assert.equal(view.body.x, hero.parked.x);
+    assert.equal(bike.visible, false);
+    draw('fighting', 1);
+    assert.equal(view.body.frame, 'hero_delivery_up_idle');
+    assert.equal(bike.visible, true);
+    assert.equal(bike.width, view.body.width);
+    assert.deepEqual([bike.x, bike.y], [hero.parked.x, hero.parked.y]);
+    const stoodBeside = view.body.x;
+    assert(stoodBeside > bike.x);
+    draw('walkingBack', 2);
+    assert.equal(bike.visible, true);
+    assert.equal(view.body.x, stoodBeside);
+    assert.equal(view.body.frame, 'hero_delivery_up_idle');
+    draw('ridingBack', 3);
+    assert.equal(view.body.frame, art.frameId('hero_delivery_down_ride_cycle', 3 * RULE.step));
+    assert.equal(view.body.x, hero.parked.x);
+    assert.equal(bike.visible, false);
+});
+
+test('batched simulation ticks still show the doctor contacting the enemy on the first rendered lightning frame', () => {
+    const { HeroVisuals } = read('view/HeroVisuals');
+    class Sprite {
+        graphics = { drawEllipse() {}, clear() {} };
+        pos(x, y) { this.x = x; this.y = y; }
+    }
+    global.Laya = { Sprite, Rectangle: class {} };
+    const hero = new HeroSortie(1, true, undefined, true, SONGLEI.actorId);
+    hero.position.y = 650;
+    const target = { enemy: { seq: 1, kind: 'enemy_raider', hp: 300, progress: 100, appearanceSeed: 17 },
+        at: { x: hero.position.x + 10, y: hero.position.y } };
+    const battle = { hero, outcome: null, tick: 0 };
+    const view = new HeroVisuals({ addChild() {} }, art, SONGLEI);
+    const layout = { worldY: y => y };
+    let stunned = false;
+    for (let tick = 0; tick < 1000; tick++) {
+        const hit = hero.advance(tick, [target]);
+        if (!hit || !target.enemy.paralyzedUntil) continue;
+        const event = { ...hit, type: 'heroHit', tick };
+        hero.advance(tick + 1, [target]);
+        assert.equal(hero.motion, 'idle');
+        battle.tick = tick + 2;
+        const clip = art.animation('hero_songlei_right_attack');
+        const contact = clip.frameIds[hit.strike === 0 ? 2 : 4];
+        view.update(battle, layout, [event]);
+        assert.equal(view.body.frame, contact);
+        view.update(battle, layout, []);
+        assert.equal(view.body.frame, contact, 'a duplicate render in the same battle tick keeps the pose');
+        hero.advance(tick + 2, [target]);
+        battle.tick++;
+        view.update(battle, layout, []);
+        assert.equal(view.body.frame, 'hero_songlei_right_idle');
+        stunned = true;
+        break;
+    }
+    assert(stunned);
+});
+
+test('a winning melee contact shows the real final pose, then clears on the presentation clock', () => {
+    const { HeroVisuals } = read('view/HeroVisuals');
+    class Sprite {
+        graphics = { drawEllipse() {}, clear() {}, drawPoly() {}, drawLines() {} };
+        pos(x, y) { this.x = x; this.y = y; }
+    }
+    global.Laya = { Sprite, Rectangle: class {} };
+    const layout = { worldY: y => y };
+    for (const model of [HERO, SONGLEI]) {
+        const hero = new HeroSortie(1, true, undefined, true, model.actorId);
+        const view = new HeroVisuals({ addChild() {} }, art, model);
+        // The view sees an event and a frozen simulation tick on the same render.
+        const battle = { hero, outcome: 'WIN', tick: 12 };
+        const at = { x: 302, y: 650 };
+        const hit = { type: 'heroHit', strike: 1, direction: 'LEFT', at, hurt: [{ hp: 0 }],
+            electric: model === SONGLEI, tick: 11 };
+        view.update(battle, layout, [], 0);
+        assert.equal(view.body.visible, false);
+        view.update(battle, layout, [hit], 1);
+        const clip = art.animation(model.spritePrefix + (model === HERO ? '_right_attack' : '_left_attack'));
+        assert.equal(view.body.visible, true);
+        assert.equal(view.body.frame, clip.frameIds[4]);
+        assert.equal(view.body.scaleX, model === HERO ? -1 : 1);
+        assert.deepEqual([view.body.x, view.body.y], [at.x, at.y]);
+        view.update(battle, layout, [], 1.05);
+        assert.equal(view.body.visible, true);
+        view.update(battle, layout, [], 1.25);
+        assert.equal(view.body.visible, false);
+    }
+});

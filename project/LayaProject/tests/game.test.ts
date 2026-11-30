@@ -32,7 +32,7 @@ test("Only employed adults add their production to post-night rewards", () => {
     const s = createGame(1); s.people.forEach(p => { p.job = "WAITING"; p.traits = ["trait_strong"]; });
     s.people[0].job = s.people[1].job = "SEWING";
     const child = clone(s.people[0]); child.id = "1:7"; child.adult = false; s.people.push(child);
-    const e = economy(s); equal([e.base, e.sewing, e.total], [30, 4, 34]);
+    const e = economy(s); equal([e.base, e.sewing, e.total], [40, 4, 44]);
 });
 test("Birth once, two successful nights, new adult receives its configured lifespan", () => {
     const s = createGame(6); applyCommand(s, { type: "BIRTH", family: s.families[0].id }); equal(s.coins, RULE.initialCoins - RULE.birthCost); validateState(s);

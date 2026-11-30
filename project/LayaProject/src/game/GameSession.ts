@@ -1,7 +1,7 @@
 import { summarizeFullHouseVisit } from "./VillageLifecycle";
 import { BattleSimulation, CombatFeedback } from "./BattleSimulation";
 import { clone, GameState, isAvailableAdult, ownsTowerAmmo } from "./GameState";
-import { RULE, SEWING } from "./GameConfig";
+import { RULE } from "./GameConfig";
 import { applyCommand, Command, createGame, finishNight } from "./VillageRules";
 import { LoadResult, SaveMode, SaveStore } from "../storage/SaveStore";
 import { DeviceSettings } from "../storage/DeviceSettings";
@@ -11,9 +11,9 @@ import { ICE_AMMO_OFFER, ItemId, ITEMS, LIANG_ESSENCE, LIANG_INDULGENCE, PatrolI
 import { essenceTargets, gateKitUnavailable, patrolItemUnavailable, rewardDiceUnavailable, shopOffer } from "./ShopRules";
 import { DAILY_GIFT_ITEM, dailyGiftAvailable, localGiftDate } from "./DailyRation";
 import { BLAST_TACTIC, KING_MERCY, KING_MERCY_TACTIC } from "../config/TacticConfig";
-import { gateCapacity, gateRepairQuote, sewingDayCap, sewingYield } from "./Growth";
+import { gateCapacity, gateRepairQuote } from "./Growth";
 import { generateWave } from "./WaveGenerator";
-import { spend, earnCoins, requireRule } from "./VillageStateOps";
+import { spend, requireRule } from "./VillageStateOps";
 import { expeditionClaimQuote } from "./Expedition";
 import { EXPEDITION } from "../config/ExpeditionConfig";
 import { mercyOffering } from "./Tactics";
@@ -21,14 +21,13 @@ import { mercyOffering } from "./Tactics";
 import { DAILY_TASKS, TaskKind } from "../config/DailyTaskConfig";
 import { DailyTaskCombat } from "./DailyTaskCombat";
 import { claimDailyTask } from "./DailyTaskState";
-import { creditTaskCommand, creditTaskSewing, creditTaskVictory, dailyTasksNeedRefresh, prepareDailyTasks } from "./DailyTasks";
+import { creditTaskCommand, creditTaskVictory, dailyTasksNeedRefresh, prepareDailyTasks } from "./DailyTasks";
 import type { RoadPoint } from "./BattleRoad";
 import { PATROL } from "../config/PatrolConfig";
 import { autoAssignNightDuties } from "./VillageJobs";
 export type Pause = "USER" | "BACKGROUND" | "WAIT_RESUME" | "CHOICE" | "SAVE_PENDING" | "DISABLED" | "DAILY_RATION" | "ASSETS";
 /** 体验版一键验收用目标关卡和资源。只写测试村庄的双槽。 */
 const TEST_ENTRY = { day: 30, resources: 500 } as const;
-export interface SewingFeedback { id: string; coins: number; }
 export interface EssenceFeedback { person: string; nights: number; }
 export class GameSession {
     state: GameState | null = null; battle: BattleSimulation | null = null;
@@ -67,15 +66,6 @@ export class GameSession {
     private pendingEssence: EssenceFeedback | undefined;
     private essenceFeedback: EssenceFeedback | undefined;
     private purchaseFeedback = false;
-    private sewingElapsedMs = 0;
-    get sewingProgressMs() { return this.sewingElapsedMs; }
-    private pendingSewing: SewingFeedback[] = [];
-    private sewingFeedback: SewingFeedback[] = [];
-    takeSewingFeedback() {
-        const events = this.sewingFeedback;
-        this.sewingFeedback = [];
-        return events;
-    }
     takeEssenceFeedback() { const result = this.essenceFeedback; this.essenceFeedback = undefined; return result; }
     takePurchaseFeedback() { const result = this.purchaseFeedback; this.purchaseFeedback = false; return result; }
     constructor(readonly saves: SaveStore, private today = () => localGiftDate(new Date()), readonly testEntryEnabled = false) {}
@@ -166,14 +156,12 @@ export class GameSession {
             this.dailyRationDate = null;
             this.aimingBlastIn = null;
             this.nextTaskClockCheck = 0;
-            this.sewingFeedback = [];
         }
         if (abandonedNight) {
             this.pauses.delete("USER");
             this.pauses.delete("CHOICE");
             this.aimingBlastIn = this.aimingPatrolIn = null;
         }
-        this.sewingElapsedMs = s.factory.elapsedMs;
         this.state = s; this.boot = null; this.error = ""; this.pauses.delete("SAVE_PENDING");
         if (!sameNight) {
             // 清晨递归FINALIZE及结算保存重试保留尚未消费的最终事件；不能把最后一击清掉。
@@ -191,14 +179,11 @@ export class GameSession {
         this.checkDailyRation();
         this.changed();
     }
-    private submit(next: GameState, keepBattle = false, start?: SaveMode, backpack?: BackpackChange, essence?: EssenceFeedback, sewing: SewingFeedback[] = []) {
+    private submit(next: GameState, keepBattle = false, start?: SaveMode, backpack?: BackpackChange, essence?: EssenceFeedback) {
         try {
-            if (start === undefined && !sewing.length && this.state?.phase === "DAY" && this.state.day === next.day)
-                next.factory = { ...next.factory, elapsedMs: Math.min(SEWING.batchMs - 1, Math.floor(this.sewingElapsedMs)) };
             if (start !== undefined) next.settings = this.deviceSettings.resolve(next.settings);
             this.saves.prepare(next, start, start !== undefined, backpack); this.continuingBattle = keepBattle; this.pendingNewVillage = start !== undefined;
             this.pendingEssence = essence;
-            this.pendingSewing = sewing;
             this.stopPatrolRapid();
             this.pauses.add("SAVE_PENDING"); this.retry();
         } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
@@ -208,8 +193,6 @@ export class GameSession {
         try {
             const purchase = this.saves.pending.backpack?.change.delta === 1 && !!this.state && this.state.coins > this.saves.pending.state.coins;
             const state = this.saves.commit(), newVillage = this.pendingNewVillage;
-            this.sewingFeedback.push(...this.pendingSewing);
-            this.pendingSewing = [];
             this.essenceFeedback = this.pendingEssence; this.pendingEssence = undefined;
             this.purchaseFeedback = purchase || !!(this.state && !newVillage && !ownsTowerAmmo(this.state, "SLOW") && state.iceAmmoUnlocked);
             this.pendingNewVillage = false; this.accept(state, newVillage);
@@ -353,9 +336,7 @@ export class GameSession {
     resume(reason: Pause) { this.pauses.delete(reason); this.accumulator = 0; }
     hide = () => {
         this.pause("BACKGROUND");
-        if (this.state?.phase === "DAY" && !this.saves.pending && Math.floor(this.sewingElapsedMs) !== this.state.factory.elapsedMs)
-            this.submit(clone(this.state));
-        else this.changed();
+        this.changed();
     };
     show = () => { this.resume("BACKGROUND"); this.pause("WAIT_RESUME"); this.enter(); };
     get canRingBell() { return this.canCast(this.battle?.tactics[0].id); }
@@ -441,32 +422,6 @@ export class GameSession {
         try { this.battle.reassign(index, id); this.error = ""; this.changed(); return true; }
         catch (e) { this.error = String(e); this.changed(); return false; }
     }
-    /** 只推进前台白天的批次。耗尽额度停工，飞币只消费成功写入的反馈。 */
-    private updateSewing(state: GameState, realDelta: number) {
-        const remaining = sewingDayCap(state) - state.factory.earned;
-        if (state.factory.batches >= SEWING.maxBatches || remaining <= 0 ||
-            !state.people.some(p => p.job === "SEWING" && isAvailableAdult(state, p))) return;
-        this.sewingElapsedMs = Math.min(SEWING.batchMs, this.sewingElapsedMs + realDelta * 1000);
-        if (this.sewingElapsedMs < SEWING.batchMs) return;
-        const contributions = state.people.filter(p => p.job === "SEWING" && isAvailableAdult(state, p))
-            .map(p => ({ id: p.id, coins: sewingYield(state, p, "day") }));
-        const production = contributions.reduce((sum, contribution) => sum + contribution.coins, 0);
-        const total = Math.min(remaining, production, Number.MAX_SAFE_INTEGER - state.coins);
-        if (!total) return;
-        // 收工批次按各人的产量比例分摊，既保留品质差异，也不会在首批触顶时漏掉后排工人。
-        const payout = contributions.map(({ id, coins }) => ({ id, coins: Math.floor(coins * total / production) }));
-        let unassigned = total - payout.reduce((sum, contribution) => sum + contribution.coins, 0);
-        for (const share of payout) {
-            if (unassigned === 0) break;
-            share.coins++;
-            unassigned--;
-        }
-        const next = clone(state);
-        earnCoins(next, total);
-        next.factory = { ...next.factory, batches: next.factory.batches + 1, earned: next.factory.earned + total, elapsedMs: 0 };
-        creditTaskSewing(next, this.taskDate, total);
-        this.submit(next, false, undefined, undefined, undefined, payout.filter(p => p.coins > 0));
-    }
     update(delta: number) {
         const now = Date.now();
         if (this.state?.phase === "DAY" && now >= this.nextTaskClockCheck) {
@@ -475,11 +430,7 @@ export class GameSession {
         }
         if (this.saves.pending || !this.state) return;
         const realDelta = Math.min(RULE.frameCap, Math.max(0, delta));
-        if (this.state.phase === "DAY") {
-            if (!this.pauses.size || this.pauses.size === 1 && this.pauses.has("CHOICE"))
-                this.updateSewing(this.state, realDelta);
-            return;
-        }
+        if (this.state.phase === "DAY") return;
         if (this.pauses.size || !this.battle || this.battle.outcome) return;
         if (this.battle.handSpeed) {
             const battle = this.battle;

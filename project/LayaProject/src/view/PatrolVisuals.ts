@@ -1,6 +1,6 @@
 import { AnchoredTip } from "./AnchoredTip";
 import { SPEECH } from "./config/VillagerSpeechConfig";
-import { PATROL } from "../config/PatrolConfig";
+import { PATROL, PATROL_ACTOR_FRAMES } from "../config/PatrolConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import { appearanceSeed, APPEARANCE_DOMAIN } from "../game/EnemySeed";
 import type { GameLayout } from "./GameLayout";
@@ -12,10 +12,8 @@ import type { WorldItem } from "./WorldInteraction";
 
 /** 旧单人出征沿用原尺寸。双人旋甩再放大约 30%，阴影和就绪提示同步缩放。 */
 const LOOK = { spriteSize: 49, actorScale: .75, spinScale: 1.625 };
-/** 出征外观池，索引只选择美术片段，每种步态按图集内记录的步幅换帧。 */
 // 沿用村民气泡高度与字体。长句扩宽，蓄力时在箭头侧面留出阅读空间。
 const TIPS = { hint: "按住任一人往下拉，松手发射", call: PATROL.spin.name, width: 340, side: 147 } as const;
-const WALK_CLIPS = ["patrol_walk", "patrol_walk_shuffle", "patrol_walk_waddle"] as const;
 
 export class PatrolVisuals {
     private nodes: { root: Laya.Sprite; body: Laya.Sprite; shadow: Laya.Sprite; focus: Laya.Sprite }[] = [];
@@ -100,11 +98,10 @@ export class PatrolVisuals {
             focus.scale(scale, scale);
             root.pos(unit.at.x, layout.worldY(unit.at.y));
             const seed = appearanceSeed(APPEARANCE_DOMAIN.patrol, battle.base.rng.world, battle.base.day, unit.index);
-            const clipId = WALK_CLIPS[seed % WALK_CLIPS.length];
-            const clip = this.art.animation(clipId);
-            const time = unit.distance / clip.stridePixels! * clip.frameIds.length / clip.fps;
-            this.art.applyFrame(body, this.art.frameId(clipId, time), LOOK.spriteSize * scale * layout.personScale);
-            body.y = "lift" in unit ? -(unit.lift as number ?? 0) : 0;
+            const frame = PATROL_ACTOR_FRAMES[seed % PATROL_ACTOR_FRAMES.length];
+            const width = LOOK.spriteSize * scale * layout.personScale;
+            this.art.applyFrame(body, frame, width);
+            body.pos(0, -("lift" in unit ? (unit.lift as number ?? 0) : 0));
             body.rotation = "rotation" in unit ? unit.rotation as number ?? 0 : 0;
             body.scaleY = "squash" in unit ? unit.squash as number ?? 1 : 1;
             body.scaleX = 1 / body.scaleY;

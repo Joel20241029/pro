@@ -5,10 +5,24 @@ import { RankingView } from "../RankingView";
 import { RankingCanvasUnsupported } from "../../platform/WechatRankingCanvas";
 import { RANKING_CANVAS } from "../../config/RankingConfig";
 import { tacticRevealed } from "../../game/Tactics";
-import { GUIDE_CHAPTERS } from "../GameGuide";
+import { GUIDE_CHAPTERS, GuideSection } from "../GameGuide";
+import { tacticDefinition } from "../../config/TacticConfig";
 import { Panel, PanelContext } from "./PanelContext";
 import { replayButtonPress } from "../ButtonFeedback";
 import { cardArt } from "./PanelCards";
+/** 玩法说明的独立页和折叠详情统一用原金币图标附上金额。 */
+function guideBody(ctx: PanelContext, section: GuideSection, card: Laya.Sprite, width: number, x: number, top: number, font: number) {
+    const copy = ctx.ui.label(card, section.body, x, top, width - x * 2, font, C.ink, false, UI.panelHeight);
+    copy.height = Math.ceil(copy.textHeight) + 8;
+    const rows = [...(section.coinDetails ?? [])];
+    if (section.tactic) rows.unshift(`学习费用 ${tacticDefinition(section.tactic).coins}`);
+    let bottom = top + copy.height;
+    for (const row of rows) {
+        ctx.ui.iconValue(card, "icon_coin", row, x, bottom + 5, width - x * 2, 42, C.timber, 25, "left");
+        bottom += 47;
+    }
+    return bottom + top;
+}
 export function drawJournalPanel(ctx: PanelContext, s: GameState, p: Panel, available: number, deferRankingCanvas = false) {
     if (p.type === "ranking") {
         const box = ctx.modal("好友守村榜", "");
@@ -49,9 +63,7 @@ export function drawJournalPanel(ctx: PanelContext, s: GameState, p: Panel, avai
         const section = GUIDE_CHAPTERS[p.tab ?? 0].sections[p.index!];
         const inset = 24, top = 118, bottom = UI.action.bottom;
         const card = new Laya.Sprite();
-        const body = ctx.ui.label(card, section.body, inset, inset, UI.contentWidth - inset * 2, 29, C.ink, false, UI.panelHeight);
-        body.height = Math.ceil(body.textHeight) + 8;
-        const cardHeight = body.height + inset * 2;
+        const cardHeight = guideBody(ctx, section, card, UI.contentWidth, inset, inset, 29);
         const reserved = top + bottom;
         const height = Math.min(available - bottom, reserved + cardHeight);
         const box = ctx.modal(section.title, "", true, { width: UI.panelWidth, height });
@@ -87,9 +99,7 @@ export function drawJournalPanel(ctx: PanelContext, s: GameState, p: Panel, avai
         const detail = sections.find(row => row.index === p.index);
         const body = detail ? new Laya.Sprite().size(rowWidth, 0) : null;
         if (body && detail) {
-            const copy = ctx.ui.label(body, detail.section.body, 24, 17, rowWidth - 48, 28, C.ink, false, UI.panelHeight);
-            copy.height = Math.ceil(copy.textHeight) + 6;
-            body.height = copy.height + 34;
+            body.height = guideBody(ctx, detail.section, body, rowWidth, 24, 17, 28);
             ctx.art.panel(body, "panel_card", rowWidth, body.height);
         }
         const list = new ScrollList(UI.contentWidth, height - top - UI.inset,

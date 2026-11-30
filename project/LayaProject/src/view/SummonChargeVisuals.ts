@@ -78,13 +78,15 @@ export class SummonChargeVisuals {
             root.alpha = ending * Math.min(1, unit.progress / V.fadeDistance) * (.3 + .7 * Math.min(1, rush.gathered * 2.8));
             const dx = unit.at.x - unit.from.x, dy = unit.at.y - unit.from.y;
             actor.direction = walkDirection(dx, dy, actor.direction);
-            const clip = `${HERO.spritePrefix}_${actor.direction.toLowerCase()}_walk`;
+            const mirror = actor.direction === "LEFT";
+            const clip = `${HERO.spritePrefix}_${mirror ? "right" : actor.direction.toLowerCase()}_walk`;
             const width = V.canvas;
-            const scale = layout.personScale;
-            const frame = this.walk.frame({ id: root.name, walkDistance: unit.distance, walking: unit.distance > 0 }, clip, width * scale);
+            const entryScale = layout.personScale * (.83 + .17 * Math.min(1, rush.gathered * 2.5));
+            const frame = this.walk.frameAt(root.name, {
+                x: root.x, y: root.y, direction: actor.direction, walking: unit.distance > 0
+            }, clip, width * entryScale, layout);
             this.art.applyFrame(body, frame, width);
-            const entryScale = scale * (.83 + .17 * Math.min(1, rush.gathered * 2.5));
-            body.scale(entryScale, entryScale);
+            body.scale(mirror ? -entryScale : entryScale, entryScale);
             dust.graphics.clear();
             dust.graphics.drawEllipse(0, 1, width * .23, width * .09, "rgba(64,45,24,0.28)", null, 0);
             if (unit.distance > 0) {

@@ -59,12 +59,16 @@ export class WorldInteraction {
         for (let i = this.pickDepth.length - 1; i >= 0; i--) {
             const item = this.pickDepth[i], node = item.node;
             if (item.ground || !node.visible || node.destroyed) continue;
-            if (item.personId && (!state.people.some(p => p.id === item.personId) || !this.motion().visiblePeople.some(p => p.id === item.personId) || this.motion().get(item.personId).insideTower)) continue;
+            if (item.personId) {
+                if (!state.people.some(p => p.id === item.personId) || !this.motion().visiblePeople.some(p => p.id === item.personId)) continue;
+                const pose = this.motion().get(item.personId);
+                if (pose.insideTower || pose.insideFactory) continue;
+            }
             node.globalToLocal(this.pickPoint.setTo(stageX, stageY));
             // 人物只取自身贴图，红心不扩大点击范围；建筑/树木包含自己的可见部件。
             const hero = state.phase === "DAY" && (item.id === HERO_ACTOR_ID || item.id === DELIVERY_HERO.actorId || item.id === SONGLEI.actorId);
-            const atMachine = item.personId && this.motion().get(item.personId).clip === "sewing";
-            const bounds = atMachine ? node.hitArea as Laya.Rectangle : item.personId || hero ? node.getGraphicBounds(false, this.pickBounds) : node.getSelfBounds(this.pickBounds, true);
+            const singleImage = item.personId || hero || item.id === FACTORY_PROP || item.id === HERO_COMMITTEE_PROP;
+            const bounds = singleImage ? node.getGraphicBounds(false, this.pickBounds) : node.getSelfBounds(this.pickBounds, true);
             if (bounds.contains(this.pickPoint.x, this.pickPoint.y))
                 return item.personId || hero || HOUSE_TIP_NAMES[item.id] || item.id === FACTORY_PROP || item.id === PATROL_PROP || item.id === HERO_COMMITTEE_PROP ? item : null;
         }

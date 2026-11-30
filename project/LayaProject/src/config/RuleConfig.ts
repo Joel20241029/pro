@@ -14,15 +14,17 @@ export const RESIDENTIAL = {
     lastBedLevel: 100, initialCapacity: 8, capacityPerLevel: 1,
     coinsBase: 35, coinsPerLevel: 10, coinsQuadratic: .5
 } as const;
-/** 试算基线。常驻制衣每批 30 秒，每次成功守夜刷新额度和批次；同步调整预览及实际入账。 */
+/** 电子厂的正式名称，建设、引导和管理面板共用。 */
+export const FACTORY_NAME = "曙光里电子厂";
+/** 电子厂按胜利结算。旧前台批次、时长和额度仅供 v23 兼容校验。 */
 export const SEWING = {
     batchMs: 30_000, maxBatches: 3, baseSlots: 6, slotsPerUpgrade: 2,
-    dayPerUpgrade: 1, nightUpgradeLevels: 2, craftyBonus: 1,
+    nightUpgradeLevels: 2, craftyBonus: 1,
     dayReference: 42, dayReferenceStep: 3, dayCapBaseRatio: .5,
     dayCapMaxRatio: .65, dayCapPerUpgrade: 3
 } as const;
-/** 日常胜利底薪按成功波次增长；制衣加成受底薪约束，年度首领另发津贴。 */
-export const WIN_REWARD = { base: 30, perWave: 3, sewingLimit: .5, bossBonus: .25 } as const;
+/** 取消前台配额后提高基础胜利奖励 10 尔币，胜利追加仍受底薪约束，首领另发津贴。 */
+export const WIN_REWARD = { base: 40, perWave: 3, sewingLimit: .5, bossBonus: .25 } as const;
 /** 已确认的柔性人口平衡：出生最多偏置25个百分点、旅人35个百分点；不使用固定交替性别。
  * 旅人保留第5天起每4夜的来访时点，成年性别断档可提前；所有来访至少间隔3次成功守夜。
  * 两种人口都为空时为50%，计数排除老人。调整会影响后续出生/旅人，不重抽已经生成的人。

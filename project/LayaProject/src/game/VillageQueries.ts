@@ -3,7 +3,7 @@ import { RESIDENTIAL, WIN_REWARD } from "../config/RuleConfig";
 import { nightRewardWithDice } from "../config/ShopConfig";
 import { RULE } from "./GameConfig";
 import { GameState, isWorkingAdult, isAvailableAdult, isExploring, NightReward, Person } from "./GameState";
-import { sewingYield } from "./Growth";
+import { factoryContribution } from "./Growth";
 /** 村务只读查询与预检；不修改状态、不消耗随机数。 */
 export function person(s: GameState, id: string): Person {
     const p = s.people.find(p => p.id === id);
@@ -38,13 +38,13 @@ export function birthUnavailableReason(s: GameState, familyId: string): string |
         return `还缺 ${RULE.birthCost - s.coins} 尔币`;
     return null;
 }
-/** 守夜准备锁定工资和骰子结果；参与缝纫的村民在战斗前已经确定。 */
+/** 守夜准备锁定工资和骰子结果；电子厂在岗村民在战斗前已经确定。 */
 export function economy(s: GameState): NightReward {
     if (s.night?.reward) return s.night.reward;
     if (s.phase === "NIGHT") return { base: 0, sewing: 0, boss: 0, total: 0 };
     const basePay = WIN_REWARD.base + WIN_REWARD.perWave * s.completed;
     const sewingPay = s.people.reduce((sum, p) => sum + (p.job === "SEWING" && isAvailableAdult(s, p) ?
-        sewingYield(s, p, "night") : 0), 0);
+        factoryContribution(s, p) : 0), 0);
     const sewing = Math.min(sewingPay, Math.floor(basePay * WIN_REWARD.sewingLimit));
     const boss = s.day % BOSS_INTERVAL_NIGHTS === 0 ? Math.floor((basePay + sewing) * WIN_REWARD.bossBonus) : 0;
     const base = nightRewardWithDice(basePay, s.rewardDie);

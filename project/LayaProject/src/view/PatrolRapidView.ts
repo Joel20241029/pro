@@ -1,4 +1,4 @@
-import { PATROL } from "../config/PatrolConfig";
+import { PATROL, PATROL_ACTOR_FRAMES } from "../config/PatrolConfig";
 import type { BattleSimulation } from "../game/BattleSimulation";
 import type { RoadPoint } from "../game/BattleRoad";
 import { RAPID_ROOF_LIFT } from "./PatrolThrowCue";
@@ -7,7 +7,6 @@ import type { GameLayout } from "./GameLayout";
 import type { SpriteFrames } from "./SpriteFrames";
 
 type Gun = NonNullable<NonNullable<BattleSimulation["patrol"]>["rapid"]>;
-const ACTOR_CLIPS = ["patrol_walk", "patrol_walk_shuffle", "patrol_walk_waddle"] as const;
 const TRACERS = ["#ffd477", "#e8bcff", "#a7ebe2"] as const;
 // Both 228px barrel views have the same pivot-to-bore distance. The rear view
 // points vertically up like the previous battle sprite; the profile angles up-right.
@@ -136,8 +135,8 @@ export class PatrolRapidView {
             g.drawLine(bx,by,ax,ay,TRACERS[shot.index % TRACERS.length],6);
             const body = this.bullets[i] ?? (this.bullets[i] = this.root.addChildAt(new Laya.Sprite(), this.root.getChildIndex(this.fx)));
             body.mouseEnabled = false; body.visible = true;
-            const clip = ACTOR_CLIPS[shot.index % ACTOR_CLIPS.length];
-            this.art.applyFrame(body,this.art.frameId(clip,time+shot.index*.13),96);
+            const frame = PATROL_ACTOR_FRAMES[shot.index % PATROL_ACTOR_FRAMES.length];
+            this.art.applyFrame(body, frame, 96);
             body.pivot(body.width*.5,body.height*.53);
             body.pos(ax,ay);
             body.rotation = (time*420+shot.index*65) % 360;

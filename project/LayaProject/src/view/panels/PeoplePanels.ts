@@ -18,7 +18,7 @@ import { residentCardText, residentListItem, RESIDENT_ROW_HEIGHT } from "./Resid
 
 /** 岗位标签复用名册和详情入口。只在当前面板保存筛选与排序。 */
 const ROSTER_TABS: readonly { title: string; role?: WorkRole; filter?: "idle" | "elder" }[] =
-    [{ title: "全部" }, { title: "制衣", role: "SEWING" },
+    [{ title: "全部" }, { title: "电子厂", role: "SEWING" },
         { title: "待安排", filter: "idle" }, { title: "养老", filter: "elder" }];
 const HISTORY_TABS: typeof ROSTER_TABS = [{ title: "最近" }, { title: "珍藏" }];
 const PEOPLE_ROW = { height: RESIDENT_ROW_HEIGHT, gap: 12, actionY: 103, actionH: 52, artRight: 177 } as const;
@@ -84,7 +84,7 @@ export function drawPeoplePanel(ctx: PanelContext, s: GameState, p: Panel, safeH
         const filter = p.type === "people" ? ROSTER_TABS[rosterTab]?.filter : undefined;
         if (filter === "idle") list = s.people.filter(q => q.job === "WAITING" && isAvailableAdult(s, q));
         else if (filter === "elder") list = s.people.filter(isElder);
-        let title = "村民名册", sub = `制衣空岗优先安排擅长的村民。\n待安排 ${s.people.filter(q => isAvailableAdult(s, q) && q.job === "WAITING").length} 人 · 养老 ${s.people.filter(isElder).length} 人`;
+        let title = "村民名册", sub = `电子厂空岗优先安排擅长的村民。\n待安排 ${s.people.filter(q => isAvailableAdult(s, q) && q.job === "WAITING").length} 人 · 养老 ${s.people.filter(isElder).length} 人`;
         if (p.type === "history") {
             list = s.history.slice().reverse();
             if (rosterTab === 1) list = list.filter(q => s.favorites.includes(q.id));
@@ -102,7 +102,7 @@ export function drawPeoplePanel(ctx: PanelContext, s: GameState, p: Panel, safeH
             const tower = towers[p.index!];
             role = tower.kind ?? undefined;
             title = "选择驻塔村民";
-            sub = "可选在村未退休的成年人。白天制衣照常。\n选中其他塔手会换防，调任队长会自动补任。\n守夜重进会恢复战前安排。";
+            sub = "可选在村未退休的成年人。白天上工照常。\n选中其他塔手会换防，调任队长会自动补任。\n守夜重进会恢复战前安排。";
         }
         if (p.type === "workers") {
             list = s.people.filter(q => isAvailableAdult(s, q) && q.job === p.job && q.id !== p.id);
@@ -178,7 +178,7 @@ export function drawPeoplePanel(ctx: PanelContext, s: GameState, p: Panel, safeH
                 row.graphics.drawLine(21, rowHeight / 2, width - 21, rowHeight / 2, C.trim, 1);
                 const jobs = (["SEWING"] as const).filter(job => job !== q.job);
                 const vacantJob = q.job === "WAITING" && jobs.find(job => jobHints[job]);
-                if (!jobs.length) residentCardText(ctx, row, "正在制衣", 115, 19, width - 137, 54, 26, C.muted);
+                if (!jobs.length) residentCardText(ctx, row, "电子厂在岗", 115, 19, width - 137, 54, 26, C.muted);
                 jobs.forEach((job, i) => {
                     const choice = dayJobChoice(ctx, s, job, p);
                     const title = choice.full ? `换到${JOB_NAMES[job]}` : JOB_NAMES[job];

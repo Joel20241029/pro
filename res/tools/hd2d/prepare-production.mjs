@@ -240,7 +240,7 @@ importImage({ id: 'tile_ground_grass', source: 'source/rendered2d/generated/envi
 importImage({ id: 'map_road', source: 'design/hd2d/parts/road_sprite.png', category: 'terrain', width: 512, height: 768, alphaCutoff: 0, fullCanvas: true });
 // 城门脚横路只保留母图中的窄带；清除极低alpha背景噪点，保留道路及草边的渐隐过渡。
 importImage({ id: 'map_gate_lane', source: 'source/rendered2d/generated/environment/gate_lane.png', crop: [16, 464, 1504, 128], category: 'terrain', width: 512, height: 48, alphaCutoff: 16, fullCanvas: true });
-const mapSource = generated('environment/village_map');
+const mapSource = 'source/rendered2d/production/terrain/spring-village/master.png';
 const fittedMap = path.join(work, 'village-map-aligned.png');
 const { width: mapWidth, height: mapHeight, wallRow, sourceSha256, registration } =
     fitVillageMap(root, path.join(root, mapSource), fittedMap, magick);

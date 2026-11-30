@@ -29,7 +29,12 @@ export class GameLayout {
     readonly height: number;
     readonly safeTop: number;
     readonly safeBottom: number;
+    readonly resourcesX: number;
     readonly resourcesY: number;
+    readonly statusY: number;
+    readonly leftControlsY: number;
+    readonly rightControlsY: number;
+    readonly rightInset: number;
     readonly mapTop: number;
     readonly gateY: number;
     readonly footerTop: number;
@@ -43,11 +48,21 @@ export class GameLayout {
         // 无safeArea时按真实状态栏/窗口边界布局，不猜刘海型号或固定底部手势高度。
         this.safeTop = Math.max(0, (window.safeArea ? window.safeArea.top : window.statusBarHeight) - screenTop) * scale;
         this.safeBottom = Math.min(window.windowHeight, window.safeArea ? window.safeArea.bottom - screenTop : window.windowHeight) * scale;
-        const hasMenu = menu.width > 0 && menu.height > 0;
+        const top = HUD.top, hasMenu = menu.width > 0 && menu.height > 0;
         const menuBottom = hasMenu ? (menu.bottom - screenTop) * scale : this.safeTop;
-        // 微信「更多游戏」可在胶囊同一行向左展开，资源从这一行下方起排。
-        this.resourcesY = Math.max(this.safeTop, menuBottom) + LAYOUT.menuGap;
-        this.mapTop = this.resourcesY + HUD.resource.height + LAYOUT.resourceBottomGap + HUD.statusHeight;
+        this.resourcesX = Math.max(0, window.safeArea?.left ?? 0) * scale + top.inset;
+        this.rightInset = Math.max(0, window.windowWidth - (window.safeArea?.right ?? window.windowWidth)) * scale;
+        const resourceRight = this.resourcesX + HUD.resource.width + top.menuGap;
+        const menuLeft = menu.left * scale - top.moreGamesWidth;
+        const alignedTop = (menu.top + menu.bottom - screenTop * 2) * scale / 2 - HUD.resource.height / 2;
+        const belowMenu = hasMenu && resourceRight > menuLeft;
+        const systemBottom = Math.max(this.safeTop, menuBottom);
+        this.resourcesY = belowMenu ? systemBottom + top.menuGap : Math.max(this.safeTop + top.menuGap, hasMenu ? alignedTop : 0);
+        this.statusY = this.resourcesY + HUD.resource.height + top.statusGap;
+        this.leftControlsY = this.statusY + top.statusHeight + top.sideGap;
+        // 顶部可见地形继续铺到屏幕边缘，战场入口从设备胶囊下方映射，给炮口和顶部读数留净空。
+        this.mapTop = belowMenu ? this.resourcesY + HUD.resource.height : systemBottom;
+        this.rightControlsY = systemBottom + top.sideGap;
         // 战场上限700、居民区至少260逻辑像素，保持短屏站点可走。
         this.footerTop = this.safeBottom - LAYOUT.footerHeight;
         const mapHeight = this.footerTop - this.mapTop;

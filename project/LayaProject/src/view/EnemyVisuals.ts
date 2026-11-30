@@ -8,11 +8,12 @@ import { DRAGON_POISON } from "../config/TacticConfig";
 import { drawUiGlyph } from "./UiGlyphs";
 /** 留诊只摆动身体，脚底阴影、受击点与头顶的状态符号保留同一地图锚点。 */
 const MIND_VISUAL = { sway: 2.5, cycle: .55, markSize: 24, violet: "#6739a2", light: "#f3dcff" } as const;
-/** 宋磊受击电弧使用表现秒，麻痹图标则由战斗步决定是否持续。 */
-const ELECTRIC_VISUAL = { seconds: .20, markSize: 24, fill: "#4c3274", outline: "#c0a9ff", core: "#eeffff" } as const;
+/** 主闪电从怪物头侧劈向躯干。电弧和主脉在同一逻辑画布内绘制。 */
+const ELECTRIC_VISUAL = { markSize: 24, fill: "#4c3274", outline: "#c0a9ff", core: "#fff8d9" } as const;
+const ELECTRIC_BOLT = [-14, -38, 12, -22, -4, -13, 10, -2, -11, 23] as const;
 const ELECTRIC_BRANCHES = [
-    [-32, 11, -17, -7, -5, 5, 8, -14, 18, -7, 30, -20],
-    [-25, -20, -13, -12, -5, -18, 7, 1, 22, -4, 29, 12]
+    [12, -22, 25, -17, 17, -10, 28, -1],
+    [-4, -13, -19, -10, -15, -1, -27, 8]
 ] as const;
 /** Laya 的批量图片路径会忽略旋转帧的顶点顺序。地图怪物使用同一组双三角形索引还原这类帧。 */
 /** 躯干落点取在有效高度中线略下的位置，与巡防命中共用。 */
@@ -139,25 +140,27 @@ export class EnemyVisuals {
             this.paralysisMark.pos(statusX + (statusCount - 1) * statusStep, statusY);
             this.paralysisMark.scale((mirror ? -1 : 1) / scale, 1 / scale);
         } else if (this.paralysisMark) this.paralysisMark.visible = false;
-        if (electric?.age !== undefined && electric.age < ELECTRIC_VISUAL.seconds) {
+        if (electric?.age !== undefined && electric.age < FEEDBACK.electricImpactSeconds) {
             if (!this.electricImpact) {
                 const impact = this.electricImpact = new Laya.Sprite();
                 impact.name = "ElectricBatonImpact";
                 impact.mouseEnabled = false;
                 for (const points of ELECTRIC_BRANCHES) {
-                    impact.graphics.drawLines(0, 0, [...points], "#3760a9", 7);
-                    impact.graphics.drawLines(0, 0, [...points], "#55dfff", 4);
-                    impact.graphics.drawLines(0, 0, [...points], ELECTRIC_VISUAL.core, 1.6);
+                    impact.graphics.drawLines(0, 0, [...points], "#46358c", 5);
+                    impact.graphics.drawLines(0, 0, [...points], "#8ceeff", 2.5);
                 }
+                impact.graphics.drawLines(0, 0, [...ELECTRIC_BOLT], "#46358c", 9);
+                impact.graphics.drawLines(0, 0, [...ELECTRIC_BOLT], "#81dfff", 6);
+                impact.graphics.drawLines(0, 0, [...ELECTRIC_BOLT], ELECTRIC_VISUAL.core, 3.4);
                 this.node.addChild(impact);
             }
-            const age = electric.age / ELECTRIC_VISUAL.seconds;
+            const age = electric.age / FEEDBACK.electricImpactSeconds;
             const impact = this.electricImpact, squash = death?.scaleY ?? 1;
             const size = (.85 + age * .32) / scale;
             impact.visible = true;
             impact.pos(definition.foot.x, impactY);
             impact.scale((mirror ? -1 : 1) * size, size / Math.max(.20, squash));
-            impact.rotation = Math.floor(age * 4) % 2 ? -11 : 8;
+            impact.rotation = Math.floor(age * 4) % 2 ? -8 : 6;
             impact.alpha = 1 - age * age;
         } else if (this.electricImpact) this.electricImpact.visible = false;
         if (love && (love.cleared || !death)) {

@@ -3,6 +3,10 @@ export const WORLD_ART = {
     // 进村阶段的整图，将图集 pivot.y 当作墙脚线，随 GameLayout 映射战场和居民区。
     terrain: "map_scene",
     dayTint: "#ffffff", nightTint: "#9ca9bd",
+    // 以成年村民正面站姿约 96 逻辑像素为基准；村内六帧步态每秒走完一轮，移动速度另由路线决定。
+    villageActor: { standingHeight: 96, walkCycleSeconds: 1 },
+    // 三位英雄的地图角色、接地影和出手挂点统一放大 20%，碰撞、步频和射程沿用原值。
+    heroScale: 1.2,
     // 开战前预分配原有存活及退场表现的常用节点，三倍怪群按实际可见数追加。
     enemyPoolReserve: 80,
     // 阴影贴图中心位于192画布约(96,142)，软边保留alpha。地面投影向右下偏移，照明来自左上。

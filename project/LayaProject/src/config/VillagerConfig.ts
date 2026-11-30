@@ -11,7 +11,7 @@ export const VILLAGER_NAMES = {
     special: ["旭勇", "智卓", "二百", "翟毅", "周博", "赵靓", "龙龙", "昭易", "明波", "宋磊", "徐超", "四辈儿"]
 } as const;
 export const TRAITS = {
-    trait_crafty: ["巧手", "提高制衣收入和守夜后的制衣奖励。"],
+    trait_crafty: ["巧手", "提高守夜成功后的工厂追加。"],
     trait_strong: ["强健", "驻塔或担任淡紫队长时，提高攻击伤害。"],
     trait_nimble: ["灵巧", "驻塔提高攻速，任淡紫队长时缩短两种打法的准备时间。"]
 } as const;

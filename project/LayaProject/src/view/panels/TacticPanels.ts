@@ -22,7 +22,7 @@ export function drawMercyConfirm(ctx: PanelContext, s: GameState) {
     ctx.art.panel(materials, "panel_card", contentWidth, v.costH);
     ctx.ui.iconValue(materials, "icon_coin", cost.coins ? `−${cost.coins}` : "0", 0, readoutY, cell, v.readoutH,
         cost.reason ? C.red : C.ink, 29);
-    if (cost.reason) ctx.ui.label(box, cost.reason, v.inset, v.reasonY + portraitSpace, contentWidth, 24, C.red, true, 32).align = "center";
+    if (cost.reason) ctx.ui.costReason(box, cost.reason, v.inset, v.reasonY + portraitSpace, contentWidth, 32, 24);
     ctx.ui.button(box, "暂缓", v.cancelX, footerY, v.cancelW, () => ctx.close(), C.muted, UI.action.pairHeight);
     ctx.ui.button(box, "确认奉王", v.confirmX, footerY, v.confirmW,
         () => ctx.game.confirmMercy(), C.gold, UI.action.pairHeight, cost.reason === null);
@@ -46,7 +46,7 @@ export function drawTacticPanel(ctx: PanelContext, s: GameState, p: Panel, avail
         materials.pos(UI.inset, v.costY + portraitSpace); box.addChild(materials);
         ctx.art.panel(materials, "panel_card", contentWidth, 46);
         ctx.ui.coinCost(materials, s, cost, 90, 1, 310, 44);
-        if (reason) ctx.ui.label(box, reason, UI.inset, v.reasonY + portraitSpace, contentWidth, 24, C.red, false, 30).align = "center";
+        if (reason) ctx.ui.costReason(box, reason, UI.inset, v.reasonY + portraitSpace, contentWidth, 34, 24);
         ctx.ui.button(box, "取消", v.cancelX, footerY, v.cancelW, () => ctx.open(p.back!, true), C.muted, UI.action.pairHeight);
         const canUnlock = !actionHintsBlocked(ctx.game) && !reason;
         const confirm = ctx.ui.button(box, "确认解锁", v.confirmX, footerY, v.confirmW, () => {

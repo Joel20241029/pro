@@ -27,10 +27,10 @@
               "_$id": "cd08d18b",
               "_$type": "Sprite",
               "name": "Structure",
-              "x": 16,
-              "y": 15,
+              "x": 16.0,
+              "y": 28.266999999999996,
               "width": 96,
-              "height": 105,
+              "height": 91.733,
               "texture": {
                 "_$uuid": "585088b7-8505-c861-d69a-a766f656c3b0",
                 "_$type": "Texture"
@@ -40,10 +40,10 @@
               "_$id": "738f75ca",
               "_$type": "Sprite",
               "name": "Loop:motion_patrol_lantern",
-              "x": 88,
-              "y": 53,
-              "width": 28,
-              "height": 37,
+              "x": 101.698,
+              "y": 63.234,
+              "width": 29.6,
+              "height": 32.8,
               "texture": {
                 "_$uuid": "d737e2b9-e467-e197-28b5-22cc85ce2b9c",
                 "_$type": "Texture"
@@ -57,19 +57,6 @@
                   "autoPlay": false
                 }
               ]
-            },
-            {
-              "_$id": "b8da827b",
-              "_$type": "Sprite",
-              "name": "Loop:motion_patrol_streamer",
-              "x": 15,
-              "y": 54,
-              "width": 35,
-              "height": 31,
-              "texture": {
-                "_$uuid": "d16e2dcf-f089-3e26-aeda-66f50447f4f2",
-                "_$type": "Texture"
-              }
             }
           ]
         },
@@ -77,7 +64,11 @@
           "_$id": "6378e3d2",
           "_$type": "Sprite",
           "name": "VisualBounds",
-          "visible": false
+          "visible": false,
+          "x": 16.0,
+          "y": 28.266999999999996,
+          "width": 115.298,
+          "height": 91.733
         },
         {
           "_$id": "38eee32c",

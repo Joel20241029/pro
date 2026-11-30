@@ -1,5 +1,4 @@
 import { CombatPresentation } from "./CombatPresentation";
-import { SewingVisual } from "./SewingVisual";
 import { EnemyVisuals, enemyImpactLift } from "./EnemyVisuals";
 import { EssenceFeedback, GameSession } from "../game/GameSession";
 import { LIANG_ESSENCE } from "../config/ShopConfig";
@@ -23,6 +22,7 @@ import { VillagerThought, VillagerThoughts } from "./VillagerThoughts";
 import { CRY, NewbornCry } from "./NewbornCry";
 import { SPEECH } from "./config/VillagerSpeechConfig";
 import { BuildingLook, BuildingVisuals } from "./BuildingVisuals";
+import { BuildingAmbient } from "./BuildingAmbient";
 import { UiWidgets } from "./UiWidgets";
 import { HOUSE_TIP_NAMES } from "./config/AnchoredTipConfig";
 import { HUD, LAYOUT } from "./config/HudConfig";
@@ -33,7 +33,7 @@ import { WorldInteraction, WorldItem } from "./WorldInteraction";
 import { ProjectileVisuals } from "./ProjectileVisuals";
 import { SummonChargeVisuals } from "./SummonChargeVisuals";
 import { PatrolVisuals } from "./PatrolVisuals";
-import { FACTORY_PROP, HERO_COMMITTEE_PROP, PATROL_PROP } from "./config/VillageSceneConfig";
+import { COMMITTEE_FLAG, COMMITTEE_FLAGPOLE, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, RESIDENT_ART_SCALE } from "./config/VillageSceneConfig";
 import { PATROL } from "../config/PatrolConfig";
 import { TimedBlastVisuals } from "./TimedBlastVisuals";
 import { HeroVisuals } from "./HeroVisuals";
@@ -55,9 +55,10 @@ const DELIVERY_SPEECH = {
     lines: ["村东头，还有一单。", "门口就好，我不歇脚。", "这单算村里建设费。", "汤没洒，我先走了。"]
 } as const;
 // 守夜及最后击飞期间收起日间生产设施，给淡紫儿留出操作空间；建筑状态和占地仍由原系统维护。
-const DAY_ONLY_PROPS = new Set(["building:house-a", FACTORY_PROP, HERO_COMMITTEE_PROP]);
+const DAY_ONLY_PROPS = new Set([HOUSE_PROP, FACTORY_PROP, HERO_COMMITTEE_PROP]);
 /** 地图、人物、建筑与战斗表现的唯一所有者。视觉时钟不推进 GameSession/业务随机数。 */
 export class VillageWorld {
+    private readonly villageBuildingAmbient = new BuildingAmbient(this.art);
     readonly scenery = new Laya.Sprite();
     readonly world = new Laya.Sprite();
     readonly shots = new Laya.Sprite();
@@ -90,6 +91,8 @@ export class VillageWorld {
     private deliveryVisuals = new DeliveryHeroVisuals(this.world, this.art);
     private patrolTimer: Laya.Text | undefined;
     private patrolGlow: Laya.Sprite | undefined;
+    private factoryLight: Laya.Sprite;
+    private readonly workBadges: Laya.Sprite[] = [];
     private walkNavigation = this.navigation();
     private motion = new VillagerMotion(this.walkNavigation, this.scene.stops);
     private navigation(scene = this.scene) {
@@ -104,7 +107,6 @@ export class VillageWorld {
     private feedback = new CombatPresentation();
     // 结算会同步刷新；同一 Laya 帧随后收到的旧 delta 不得跳过刚出现的接触/红闪。
     private feedbackFrame = -1;
-    private sewing: SewingVisual[] = [];
     private projectiles = new ProjectileMotion();
     private projectileVisuals: ProjectileVisuals;
     private rage: TowerRageEffects;
@@ -135,7 +137,7 @@ export class VillageWorld {
             node.mouseEnabled = false;
             node.stackingRoot = true;
             this.art.applyFrame(node, p.frame, p.size);
-            node.pos(p.x, p.y);
+            node.pos(p.x, p.y).scale(p.visualScale, p.visualScale);
             this.world.addChild(node);
             const upgradeable = p.id !== FACTORY_PROP && p.id !== HERO_COMMITTEE_PROP && (p.id.startsWith("tower:") || p.id.startsWith("building:"));
             this.props.push({ id: p.id, y: p.ground ? -1 : p.y, node, ground: p.ground, visual: upgradeable ? new BuildingVisuals(node, art) : undefined });
@@ -143,11 +145,29 @@ export class VillageWorld {
                 node.visible = false;
                 node.hitArea = new Laya.Rectangle(0, 0, node.width, node.height);
                 clickNodes.push(node);
+                if (p.id === HERO_COMMITTEE_PROP) {
+                    const { frame, x, y, width, height } = COMMITTEE_FLAGPOLE;
+                    this.ui.image(node, frame, x, y, width, height, false).mouseEnabled = false;
+                    const loop = COMMITTEE_FLAG, part = new Laya.Sprite();
+                    part.name = "Loop:" + loop.clip;
+                    part.mouseEnabled = false;
+                    part.texture = this.art.get(this.art.frameId(loop.clip, 0));
+                    part.pos(loop.x, loop.y).size(loop.width, loop.height);
+                    node.addChild(part);
+                    this.villageBuildingAmbient.bind(part);
+                } else {
+                    // 电路板上的通电指示灯沿用房身足点，白天随场景时钟脉动。
+                    const light = this.factoryLight = node.addChild(new Laya.Sprite());
+                    light.name = "FactoryPowerLight"; light.mouseEnabled = false;
+                    light.pos(node.width * .60, node.height * .64);
+                    light.graphics.drawCircle(0, 0, 3, "#d4ff8c", "#4b6027", 1.2);
+                }
             }
             if (p.id === PATROL_PROP) {
                 node.visible = false;
                 node.hitArea = new Laya.Rectangle(0, 0, p.size, p.size);
-                this.patrolTimer = this.ui.label(node, "", 0, -26, p.size, 21, "#fff2d9", true, 28);
+                // 左上屋顶靠近城墙，守夜提示放在屋脚下，给村名牌留出空间。
+                this.patrolTimer = this.ui.label(node, "", 0, p.size, p.size, 21, "#fff2d9", true, 28);
                 this.patrolTimer.name = "PatrolCountdown";
                 this.patrolTimer.align = "center";
                 this.patrolTimer.stroke = 2;
@@ -191,6 +211,9 @@ export class VillageWorld {
             heart.visible = false;
             s.addChild(heart);
             this.hearts.push(heart);
+            const badge = this.ui.image(s, "icon_factory_wrench", 0, 0, FACTORY_YARD.wrenchSize);
+            badge.name = "FactoryWorkBadge"; badge.mouseEnabled = badge.visible = false;
+            this.workBadges.push(badge);
         }
         this.reserveEnemies(WORLD_ART.enemyPoolReserve);
         this.projectileVisuals = new ProjectileVisuals(this.shots, art);
@@ -210,12 +233,6 @@ export class VillageWorld {
     towerAnchor(index: number) {
         const at = this.scene.pads[index];
         return { x: at.x, y: at.y + HUD.tower.top };
-    }
-    /** 已就座村民头顶的世界层坐标，用于已入账批次的飞币。进厂途中或未在场的工人没有可见起点。 */
-    sewingAnchor(id: string): { x: number; y: number } | null {
-        const actor = this.people.find(node => node.visible && node.name === "person:" + id);
-        if (!actor || !this.motion.visiblePeople.some(p => p.id === id) || this.motion.get(id).clip !== "sewing") return null;
-        return { x: actor.x, y: actor.y - (actor.pivotY + 2) * actor.scaleY };
     }
     /** 返回血条下边沿，复用原2D城门上方布局，不依赖上一帧建筑是否已绘制。 */
     gateAnchor() {
@@ -256,6 +273,7 @@ export class VillageWorld {
         this.renderDelta = 0;
         this.sceneSeconds = 0;
         this.villageMotionSeconds = 0;
+        this.villageBuildingAmbient.reset();
         this.freshBuildingVillage = true;
     }
     relayout(next: GameLayout) {
@@ -271,6 +289,7 @@ export class VillageWorld {
             const at = scene.props[i];
             p.y = at.ground ? -1 : at.y;
             p.node.pos(at.x, at.y);
+            p.node.scaleX = p.node.scaleY = at.visualScale;
         });
     }
     sync(s: GameState, preserveOverlay: boolean) {
@@ -305,11 +324,21 @@ export class VillageWorld {
         const uv = texture.uv, wallV = uv[1] + (uv[5] - uv[1]) * (terrain.pivot.y / terrain.sourceSize.h);
         const graphics = this.scenery.graphics;
         graphics.drawRect(0, 0, LAYOUT.width, height, C.grass);
+        // 沿北端镜像铺同一贴图到屏幕边缘，接缝处共享同一行，HUD 下保留正常尺寸的地表。
+        if (mapTop > 0) {
+            const northV = uv[1] + (wallV - uv[1]) * mapTop / (gateY - mapTop);
+            graphics.drawTexture(texture, 0, 0, LAYOUT.width, mapTop, null, 1, tint, null,
+                [uv[0], northV, uv[2], northV, uv[4], uv[1], uv[6], uv[1]]);
+        }
         // 同一不旋转图集帧的两段共享墙脚像素和屏幕坐标，保持土路与动态对象在所有比例下对齐。
         graphics.drawTexture(texture, 0, mapTop, LAYOUT.width, gateY - mapTop, null, 1, tint, null,
             [uv[0], uv[1], uv[2], uv[3], uv[4], wallV, uv[6], wallV]);
         graphics.drawTexture(texture, 0, gateY, LAYOUT.width, footerTop - gateY, null, 1, tint, null,
             [uv[0], wallV, uv[2], wallV, uv[4], uv[5], uv[6], uv[7]]);
+        // 南端沿末行续铺地表。最多只采居民区，短屏的安全区也不会映出城墙或截到图集邻图。
+        const southV = uv[5] - (uv[5] - wallV) * Math.min(1, (height - footerTop) / (footerTop - gateY));
+        graphics.drawTexture(texture, 0, footerTop, LAYOUT.width, height - footerTop, null, 1, tint, null,
+            [uv[0], uv[7], uv[2], uv[5], uv[4], southV, uv[6], southV]);
         const shadow = WORLD_ART.shadow;
         for (const prop of this.scene.props) {
             if (night && DAY_ONLY_PROPS.has(prop.id)) continue;
@@ -332,6 +361,7 @@ export class VillageWorld {
                 : this.game.battle?.hero?.atGate === true || this.game.battle?.delivery?.atGate === true;
             this.props.forEach(p => p.visual?.advance(visualTime, s?.phase === "NIGHT",
                 p.id === "building:gate" && gateTraffic));
+            if (daylight) this.villageBuildingAmbient.advance(visualTime, false, false);
         }
         const battle = this.game.battle;
         if (battle !== this.lastBattle) {
@@ -358,7 +388,7 @@ export class VillageWorld {
                 const visible = (id: string) => {
                     if (!this.motion.visiblePeople.some(p => p.id === id)) return false;
                     const pose = this.motion.get(id);
-                    return !pose.insideTower && pose.y > this.layout.worldY(840) && pose.heartElapsed === null;
+                    return !pose.insideTower && !pose.insideFactory && pose.y > this.layout.worldY(840) && pose.heartElapsed === null;
                 };
                 if (this.essence) {
                     this.essence.elapsed += visualDelta;
@@ -418,6 +448,7 @@ export class VillageWorld {
         if (this.residentCuesBlocked) { this.hideSpeech(); this.heroTip.hide(); this.deliveryTip.hide(); this.crying.dismiss(); }
         if (s?.phase !== "DAY" && this.essence) { this.essence = null; this.essenceTip.hide(); }
         const depth = this.props.slice();
+        this.factoryLight.alpha = .64 + .36 * Math.sin(this.sceneSeconds * 3.4);
         const booth = this.props.find(item => item.id === PATROL_PROP)!;
         booth.node.visible = !!s;
         booth.node.mouseEnabled = !!s && !panelOpen;
@@ -501,26 +532,28 @@ export class VillageWorld {
             n.visible = !pose.insideTower && !pose.insideFactory;
             n.name = `person:${p.id}`;
             const model = villagerModel(p), walkingClip = pose.clip.endsWith("_walk");
-            const seated = model === "elder", sewing = pose.clip === "sewing";
             const facing = walkingClip ? this.art.walk(model, pose.direction) : { clip: pose.clip, mirror: false };
-            const scale = this.layout.personScale;
-            const size = p.adult ? 56 : p.growth === 0 ? 42 : 48;
-            if (sewing) {
-                this.art.applyFrame(n, "sew_station", size);
-                const machine = this.sewing[i] || (this.sewing[i] = new SewingVisual(n, this.art));
-                machine.draw(model, p.quality, pose.elapsed, i, size);
-                // 岗位的头、手、踏板是分层贴图，点击区域按完整的工位轮廓设置。
-                (n.hitArea as Laya.Rectangle).setTo(size * .19, size * .03, size * .66, size * .93);
-            } else {
-                if (this.sewing[i]) this.sewing[i].parts.visible = false;
-                const frame = seated ? facing.clip : walkingClip ? this.walkAnimation.frame(pose, facing.clip, size * scale) : this.art.frameId(facing.clip, pose.elapsed, pose.animated);
-                this.art.applyFrame(n, frame, size);
-                n.getGraphicBounds(false, n.hitArea as Laya.Rectangle);
-            }
-            const rock = MOTION.elderRock;
-            n.rotation = seated ? rock.angleDegrees * Math.sin(pose.elapsed * Math.PI * 2 / rock.periodSeconds) : 0;
+            const scale = this.layout.personScale * RESIDENT_ART_SCALE;
+            const baseSize = p.adult ? 56 : p.growth === 0 ? 42 : 48;
+            const size = p.adult && walkingClip
+                ? this.art.widthForVisibleHeight(this.art.animation(this.art.walk(model, "DOWN").clip).restFrame,
+                    WORLD_ART.villageActor.standingHeight) / scale
+                : baseSize;
+            const travel = { distance: pose.walkDistance,
+                cycleDistance: (p.adult ? MOTION.adultSpeed : MOTION.childSpeed) * WORLD_ART.villageActor.walkCycleSeconds };
+            const frame = walkingClip ? this.walkAnimation.frameAt(p.id, { ...pose, travel }, facing.clip, size * scale, this.layout, this.sceneSeconds)
+                : this.art.frameId(facing.clip, pose.elapsed, pose.animated);
+            this.art.applyFrame(n, frame, size);
+            const bounds = n.getGraphicBounds(false, n.hitArea as Laya.Rectangle);
             n.pos(pose.x, pose.y);
             n.scale((facing.mirror ? -1 : 1) * scale, scale);
+            const badge = this.workBadges[i];
+            badge.visible = n.visible && s.phase === "DAY" && p.adult && p.job === "SEWING" && pose.heartElapsed === null;
+            if (badge.visible) {
+                const size = FACTORY_YARD.wrenchSize;
+                badge.pos(bounds.x + (bounds.width - size * (facing.mirror ? -1 : 1)) / 2, bounds.y - size - FACTORY_YARD.wrenchGap);
+                badge.scaleX = facing.mirror ? -1 : 1;
+            }
             if (p.quality !== "COMMON" && n.visible) {
                 const { plane, disc } = this.qualityRings[i], ring = WORLD_ART.qualityRing, width = ring.width * scale;
                 const ringFrame = ring.frames[p.quality];

@@ -10,7 +10,7 @@ class Sprite {
     constructor() {
         this.x = this.y = this.pivotX = this.pivotY = this.width = this.height = 0;
         this.scaleX = this.scaleY = this.alpha = 1; this.visible = true; this.name = '';
-        this.children = []; this.events = {}; this.graphics = { clear() {}, drawCircle() {}, drawEllipse() {} };
+        this.children = []; this.events = {}; this.graphics = { clear() {}, drawCircle() {}, drawEllipse() {}, drawPoly() {}, drawLines() {} };
     }
     pos(x, y) { this.x = x; this.y = y; return this; }
     size(width, height) { this.width = width; this.height = height; return this; }
@@ -49,10 +49,12 @@ const { GameLayout } = require(path.join(build, 'view/GameLayout.js'));
 const { UiWidgets } = require(path.join(build, 'view/UiWidgets.js'));
 const { createGame } = require(path.join(build, 'game/VillageRules.js'));
 const { compareDepth } = require(path.join(build, 'view/VillageScene.js'));
+const { SpriteFrames } = require(path.join(build, 'view/SpriteFrames.js'));
 const art = {
     panel() {},
     ready: () => true,
     contentBounds: () => ({rect:{w:64,h:64},sourceSize:{w:64,h:64},trimOffset:{x:0,y:0}}),
+    widthForVisibleHeight: SpriteFrames.prototype.widthForVisibleHeight,
     animation: () => ({frameIds:['person'],restFrame:'person',stridePixels:48,canvas:{w:256,h:256}}),
     get: id => id, frameId: clip => clip, walk: () => ({ clip: 'villager_male_a_walk', mirror: false }),
     applyFrame(node, _id, size) { node.size(size, size).pivot(size / 2, size * 15 / 16); }

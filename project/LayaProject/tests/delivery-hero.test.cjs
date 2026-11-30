@@ -12,11 +12,11 @@ const { generateWave } = read('game/WaveGenerator');
 const { validateState } = read('storage/StateValidation');
 const { RESOURCE_CONTRACT } = read('config/ResourceManifest');
 
-test('only the front and rear riding poses ship with night combat, with one parked side view shared from village', () => {
+test('only the front and rear riding poses accompany the village parked scooter', () => {
     const village = RESOURCE_CONTRACT.village.frames, night = RESOURCE_CONTRACT.night.frames;
     assert(village.includes('delivery_bike'));
     assert(!night.includes('delivery_bike'));
-    assert.deepEqual([...village, ...night].filter(id => /^hero_delivery_.*_(ride|stepoff)$/.test(id)),
+    assert.deepEqual([...village, ...night].filter(id => /^hero_delivery_.*_(ride|stepoff)$/.test(id)).sort(),
         ['hero_delivery_down_ride', 'hero_delivery_up_ride']);
 });
 
@@ -87,14 +87,14 @@ test('roaming delivery parks at different shoulders, steps out at chill speed an
         const at = { ...enemyPoint(ordinary), y: delivery.phase === 'fighting' ? delivery.parked.y - 48 : 695 };
         const prev = delivery.phase;
         delivery.advance(tick, parked.length < 2 ? [{ enemy: ordinary, at }] : []);
-        if (prev === 'ridingOut' && delivery.phase === 'dismount') parked.push({ ...delivery.parked });
+        if (prev === 'ridingOut' && delivery.phase === 'fighting') parked.push({ ...delivery.parked });
         if (delivery.walking && delivery.phase === 'fighting') {
             stepped = true;
             const edge = roadFootprintBounds(delivery.position.y, { halfWidth: 0, back: 0, front: 0 });
             assert(delivery.position.x < edge.left || delivery.position.x > edge.right);
             assert.deepEqual(delivery.parked, parked[0]);
         }
-        if (prev === 'walkingBack' && delivery.phase === 'mounting') {
+        if (prev === 'walkingBack' && delivery.phase === 'ridingBack') {
             cameBack = true;
             assert.deepEqual(delivery.position, delivery.parked);
         }
@@ -143,7 +143,7 @@ test('route hunter rides empty road, stops at first reachable enemy, walks betwe
             farthestEmptyY = Math.min(farthestEmptyY, courier.position.y);
             if (courier.position.y <= mouth.y) assert(onBattleRoad(courier.position));
         }
-        if (courier.phase === 'dismount' && !parked) {
+        if (before === 'ridingOut' && courier.phase === 'fighting' && !parked) {
             assert(targets.length);
             parked = { ...courier.parked };
             assert.deepEqual(courier.position, parked);
@@ -153,7 +153,7 @@ test('route hunter rides empty road, stops at first reachable enemy, walks betwe
         }
         if (event?.type === 'deliveryThrow') throws.push(event.flight);
         if (courier.phase === 'walkingBack') walkBack = true;
-        if (courier.phase === 'mounting' && !mounted) {
+        if (before === 'walkingBack' && courier.phase === 'ridingBack' && !mounted) {
             assert.deepEqual(courier.position, parked);
             mounted = true;
         }
@@ -172,7 +172,7 @@ test('route hunter rides empty road, stops at first reachable enemy, walks betwe
     assert(throws[1].from.y <= throws[0].from.y - C.hunt.stepAfterThrow);
 });
 
-test('the courier waits for dismount, hits one direct and four splash targets, and cycles back through the gate', () => {
+test('the courier starts combat on arrival, preserves the throw windup, and rides straight back', () => {
     const delivery = new DeliverySortie(20);
     const home = { ...delivery.position };
     const { x, y } = delivery.parked;
@@ -193,8 +193,9 @@ test('the courier waits for dismount, hits one direct and four splash targets, a
         if (event?.type === 'deliveryThrow') throws.push({ tick, ...event.flight });
         if (event?.type === 'deliveryHit') hits.push({ tick, ...event });
     }
-    assert.deepEqual([...transitions.keys()], ['ridingOut', 'dismount', 'fighting', 'mounting', 'ridingBack', 'resting']);
-    assert(throws[0].tick >= transitions.get('fighting'));
+    assert.deepEqual([...transitions.keys()], ['ridingOut', 'fighting', 'ridingBack', 'resting']);
+    assert.equal(throws[0].tick - transitions.get('fighting'), 1 + Math.ceil(C.windupSeconds / RULE.step));
+    assert.equal(transitions.get('ridingBack') - transitions.get('fighting'), Math.ceil(C.solo.fightSeconds / RULE.step));
     assert.equal((throws[1].tick - throws[0].tick) * RULE.step, C.solo.intervalSeconds);
     assert.equal(hits[0].tick, throws[0].landing);
     assert.equal(hits[0].direction, 'RIGHT');

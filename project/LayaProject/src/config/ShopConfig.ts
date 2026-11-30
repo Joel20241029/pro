@@ -19,7 +19,7 @@ export const ITEMS = {
     gate_kit: { name: "修门工具", description: "使用后修复一次城门耐久", icon: "icon_build" },
     patrol_ration: { name: "靓哥的底线", description: `下次使用「${PATROL.spin.name}」守夜，砸地伤害 +50%`, icon: "icon_liang_briefs" },
     liang_indulgence: { name: "靓哥的放纵", description: `下次使用「${PATROL.spin.name}」守夜，砸地半径 +25%`, icon: "icon_liang_bra" },
-    yuexiu_dice: { name: "越秀路六家", description: `下场守夜基础奖励中最多 ${YUEXIU_DICE.stakeCap} 尔币参与投掷。1–3 点减半，4–6 点翻倍。`, icon: "icon_yuexiu_cards" },
+    yuexiu_dice: { name: "越秀路六家", description: "下场守夜的部分基础奖励，掷出 1–3 点减半，4–6 点翻倍。", icon: "icon_yuexiu_cards" },
     liang_essence: { name: "靓哥的精华", description: "成年村民随机延后退休 5–20 夜", icon: "icon_liang_essence" }
 } as const;
 export type ItemId = keyof typeof ITEMS;

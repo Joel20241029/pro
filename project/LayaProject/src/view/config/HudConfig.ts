@@ -3,8 +3,9 @@
  * 资源条避让微信胶囊，回收的顶部间距交给地图。
  */
 export const LAYOUT = {
-    width: 720, menuGap: 8, resourceBottomGap: 6,
-    footerHeight: 228, battleMax: 700, villageMin: 260, battleMin: 440, battleRatio: .68,
+    width: 720,
+    // 悬浮底栏与清晨摘要共用 190 逻辑像素，地图装饰继续铺到手势区。
+    footerHeight: 190, battleMax: 700, villageMin: 260, battleMin: 440, battleRatio: .68,
     // 高清共同画布含完整四向动作留白；按2026-11-13反馈再放大约7%，足点/速度不变，步幅随显示尺寸换算。
     personMin: 86, personMax: 90, personBase: 56, personGrowthHeight: 300, personGrowthStep: 40,
     // 390逻辑宽对照后确定：地图村民放大5%，保留足点及行走目标。砍树接触检查覆盖6个成年模型和5棵树。
@@ -18,10 +19,12 @@ export const LAYOUT = {
  * 设置与左侧入口呼应，守夜时位于整夜效果框下方。
  */
 export const HUD = {
-    statusHeight: 32,
+    // 左上同框读数可与微信胶囊同排；给可能出现的「更多游戏」留出左侧宽度。
+    top: { inset: 14, menuGap: 8, moreGamesWidth: 170, sideGap: 13,
+        statusGap: 8, statusHeight: 36, statusWidth: 239, nightStatusWidth: 360 },
     settings: { right: 10, size: 94, gap: 10, icon: 46, iconTop: 8, captionTop: 57, font: 23 },
-    // 高清图标按可见裁框居中后与文字同高；44px图文区及8px间距避免透明留白造成错位。
-    resource: { x: 28, step: 226, width: 212, textY: 0, textWidth: 154, font: 30, minFont: 20, height: 44, icon: 44, iconY: 4, gap: 8, textPadding: 4 },
+    // 共用一块纯色底，两个单元各自居中，容纳缩写余额和三位数人口。
+    resource: { width: 269, height: 57, radius: 16, cellInset: 7, font: 28 },
     // 白天将血条放在矮门顶端；连发时将整组读数放到门脚下方，为炮身转向留出空间。
     gate: { x: 304, width: 112, font: 22, height: 28, stroke: 1.5, barTop: -76, rapidBarBottom: 70, barWidth: 88, barHeight: 7, barInset: 2, fillWidth: 84, fillHeight: 3, dangerRatio: .35 },
     // 四塔说明贴近足底（pad.y-95+124*15/16），统一居中且不按塔位左右偏移。
@@ -38,24 +41,27 @@ export const HUD = {
     /** 白天两侧各两个村务入口，主按钮保持圆形并为底部手势留出净空。
      */
     footer: {
-        info: { x: 28, y: 7, width: 474, height: 36, font: 24 },
-        wave: { x: 536, y: 0, width: 156, height: 48, font: 24 },
+        // 白天用两张独立的读数牌；整块空白仍属于地图。来敌保留完整牌面的热区。
+        info: { x: 28, y: 9, width: 224, height: 42, font: 23, radius: 13 },
+        wave: { x: 468, y: 9, width: 224, height: 42, font: 24 },
         // 盾牌与四字按钮文案居中，保留圆钮边缘留白。
-        start: { x: 274, y: 47, size: 172, icon: 70, iconY: 17, textX: 29, textY: 90, textWidth: 114, textHeight: 36, font: 28 },
-        navigation: { xs: [28, 148, 468, 588], y: 83, width: 104, height: 112, icon: 57, iconY: 7, textX: 8, textY: 68, textHeight: 34, font: 28 }
+        start: { x: 274, y: 8, size: 172, icon: 70, iconY: 17, textX: 29, textY: 90, textWidth: 114, textHeight: 36, font: 28 },
+        navigation: { xs: [28, 148, 468, 588], y: 61, width: 104, height: 112, icon: 57, iconY: 7, textX: 8, textY: 68, textHeight: 34, font: 28 },
+        // 清晨和失败的系统摘要独立成牌，并为下一行入口和安全区预留高度。
+        summary: { x: 28, y: 9, width: 664, height: 79, inset: 12, font: 23, navigationY: 99 }
     },
     /** 守夜底栏上方固定暂停，下一行按已装配数量居中。 */
     night: {
         // 夜况在退出和暂停之间缩排，两边热区与三战技圆钮保持间距。
-        status: { x: 123, y: 17, width: 474, height: 54, font: 24 },
+        status: { x: 190, y: 3, width: 340, height: 37, font: 22, radius: 12 },
         exitX: 11,
         // 100 方形热区进入 320 宽屏仍有 44 点；奶油按钮的可见高度较小，给战技让出视觉空间。
         pause: { x: 609, y: 14, width: 100, height: 61, hitHeight: 100, icon: 33, iconX: 6, textX: 34, textWidth: 57, font: 23 },
         // 按一至三项战技排列。圆环、按钮弹性及地图高度沿用原值，第三枚的热区与暂停相隔 12 逻辑像素。
         rows: [
-            { y: 47, size: 172, centers: [360] },
-            { y: 58, size: 162, centers: [264, 456] },
-            { y: 67, size: 148, centers: [197, 360, 523] }
+            { y: 52, size: 128, centers: [360] },
+            { y: 54, size: 124, centers: [264, 456] },
+            { y: 56, size: 120, centers: [197, 360, 523] }
         ],
         // 两行分别按圆皮在该高度的宽度留边，缩小到多槽时沿用同一比例。
         heart: { icon: 61, iconY: 15, textY: 79, textWidth: 118, textHeight: 32, textFont: 28,

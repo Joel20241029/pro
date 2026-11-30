@@ -17,7 +17,7 @@ import { drawPeoplePanel } from "./panels/PeoplePanels";
 import { drawPersonDetailPanel } from "./panels/PersonDetailPanel";
 import { drawFamilyPanel } from "./panels/FamilyPanel";
 import { drawBuildingPanel } from "./panels/BuildingPanels";
-import { drawFactoryPanel, sewingProgressText } from "./panels/FactoryPanel";
+import { drawFactoryPanel } from "./panels/FactoryPanel";
 import { drawHeroCommittee } from "./panels/HeroCommitteePanel";
 import { drawWavePanel } from "./panels/WavePanel";
 import { drawJournalPanel } from "./panels/JournalPanels";
@@ -34,7 +34,6 @@ import type { TacticNotices } from "./TacticNotices";
 /** 面板状态与 CHOICE 暂停的唯一所有者。绘制模块不会各自缓存面板或注册刷新回调。 */
 export class GamePanels implements PanelContext {
     current: Panel | null = null;
-    private sewingProgress: Laya.Text | null = null;
     private motion = new PanelMotion(this.overlay);
     private deferRankingCanvas = false;
     private seenGuides = new Set<GuideTrack>();
@@ -101,11 +100,6 @@ export class GamePanels implements PanelContext {
         this.motion.relayout(layout, previous.height !== layout.height || previous.safeTop !== layout.safeTop || previous.safeBottom !== layout.safeBottom);
     }
     advance(seconds: number) {
-        const label = this.current?.type === "factory" && this.game.state ? this.sewingProgress : null;
-        if (label && !label.destroyed) {
-            const progress = sewingProgressText(this.game.state!, this.game.sewingProgressMs);
-            if (label.text !== progress) label.text = progress;
-        }
         return this.motion.advance(seconds, this.layout);
     }
     claimExpedition(coin: Laya.Sprite) {
@@ -226,7 +220,7 @@ export class GamePanels implements PanelContext {
         else if (["backpack", "shop", "itemOffer", "essenceConfirm", "rewardDice"].includes(p.type))
             drawItemPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type.startsWith("factory"))
-            this.sewingProgress = drawFactoryPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop) ?? null;
+            drawFactoryPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "families")
             drawFamilyPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "start" || p.type === "nightDetails" || p.type === "nightPatrolHelp")

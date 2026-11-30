@@ -7,7 +7,7 @@ const { clone } = read('game/GameState');
 const { generateWave } = read('game/WaveGenerator');
 const { BattleSimulation } = read('game/BattleSimulation');
 const { DailyTaskCombat } = read('game/DailyTaskCombat');
-const { prepareDailyTasks, creditTaskCommand, creditTaskVictory, creditTaskSewing } = read('game/DailyTasks');
+const { prepareDailyTasks, creditTaskCommand, creditTaskVictory } = read('game/DailyTasks');
 const { claimDailyTask, dailyTaskStatus, dailyTasksClaimable, validDailyTaskDay, migrateLegacyDailyTaskDay } = read('game/DailyTaskState');
 const { SaveStore } = read('storage/SaveStore');
 const { GameSession } = read('game/GameSession');
@@ -141,14 +141,20 @@ test('expanding a population-capped residence credits its single daily task', ()
     assert.equal(s.houses, before.houses + 1);
     assert.equal(s.dailyTasks.tasks[0].progress, 1);
 });
-test('sewing progress tracks credited coins and leaves wallet settlement to the economy transaction', () => {
-    const s = attach(village(), [{ kind: 'sewCoins', goal: 8 }]);
-    const wallet = s.coins;
-    creditTaskSewing(s, tomorrow, 5);
-    assert.equal(s.dailyTasks.tasks[0].progress, 0);
-    creditTaskSewing(s, today, 5);
-    assert.equal(s.dailyTasks.tasks[0].progress, 5);
-    creditTaskSewing(s, today, 5);
+test('factory tasks count locked contributions on victory and preserve prior progress', () => {
+    const s = attach(village(), [{ kind: 'sewCoins', goal: 8, progress: 2 }]);
+    const wallet = s.coins, combat = new DailyTaskCombat();
+    const base = clone(s);
+    applyCommand(base, { type: 'NIGHT' });
+    const locked = base.night.reward;
+    base.night.reward = { ...locked, sewing: 5, total: locked.base + 5 + locked.boss };
+    const battle = { outcome: 'WIN', base };
+    creditTaskVictory(s, tomorrow, battle, combat);
+    creditTaskVictory(s, today, { ...battle, outcome: 'LOSE' }, combat);
+    assert.equal(s.dailyTasks.tasks[0].progress, 2);
+    creditTaskVictory(s, today, battle, combat);
+    assert.equal(s.dailyTasks.tasks[0].progress, 7);
+    creditTaskVictory(s, today, battle, combat);
     assert.equal(s.dailyTasks.tasks[0].progress, 8);
     assert.equal(s.coins, wallet);
 });

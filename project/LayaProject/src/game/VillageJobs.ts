@@ -1,8 +1,8 @@
 import { GameState, isAvailableAdult, Job } from "./GameState";
-import { sewingSlots, sewingYield } from "./Growth";
+import { factoryContribution, sewingSlots } from "./Growth";
 import { person } from "./VillageQueries";
 import { requireRule } from "./VillageStateOps";
-export const JOB_NAMES: Record<Job, string> = { WAITING: "待安排", SEWING: "制衣" };
+export const JOB_NAMES: Record<Job, string> = { WAITING: "待安排", SEWING: "电子厂" };
 /** 只补空岗，已有安排优先；同等效率沿用在村顺序。驻塔和队长是另一个夜间岗位。 */
 export function autoAssignJobs(s: GameState) {
     for (const p of s.people)
@@ -10,8 +10,7 @@ export function autoAssignJobs(s: GameState) {
     const free = sewingSlots(s.factory.level) - s.people.filter(p => p.job === "SEWING").length;
     if (free <= 0) return;
     const candidates = s.people.filter(p => isAvailableAdult(s, p) && p.job === "WAITING");
-    candidates.sort((a, b) => sewingYield(s, b, "day") - sewingYield(s, a, "day") ||
-        sewingYield(s, b, "night") - sewingYield(s, a, "night"));
+    candidates.sort((a, b) => factoryContribution(s, b) - factoryContribution(s, a));
     for (const p of candidates.slice(0, free)) p.job = "SEWING";
 }
 /** 已建塔有成年村民就补满；沿用在村顺序与塔位顺序，不换已有驻守、不占白天岗位、不消耗随机数。 */

@@ -4,11 +4,13 @@ if (!compiled) throw new Error('Set DAIDAI_TEST_BUILD to the compiled project un
 const { ROAD_PROFILE } = require(path.join(compiled, 'config/RoadGeometry.js'));
 const { GameLayout } = require(path.join(compiled, 'view/GameLayout.js'));
 const { HUD, LAYOUT } = require(path.join(compiled, 'view/config/HudConfig.js'));
-const { layoutVillage, VillageNavigation, towerLaunch, TOWER_VIEW, distance } = require(path.join(compiled, 'view/VillageScene.js'));
+const { layoutVillage, VillageNavigation, towerLaunch, TOWER_VIEW, MOTION, distance } = require(path.join(compiled, 'view/VillageScene.js'));
 const { VillagerMotion } = require(path.join(compiled, 'view/VillagerMotion.js'));
 const { ProjectileMotion } = require(path.join(compiled, 'view/ProjectileMotion.js'));
 const { createGame, applyCommand } = require(path.join(compiled, 'game/VillageRules.js'));
 const { BattleSimulation } = require(path.join(compiled, 'game/BattleSimulation.js'));
+const { FACTORY_PROP, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, FACTORY_YARD, VILLAGE_BUILDING_HEIGHTS, RESIDENT_ART_SCALE } =
+    require(path.join(compiled, 'view/config/VillageSceneConfig.js'));
 const profiles = [
     ['small 16:9', 320, 568, 20, 568, 24, 56], ['plus 16:9', 414, 736, 20, 736, 24, 56],
     ['18:9', 360, 720, 24, 696, 28, 60], ['iPhone X', 375, 812, 44, 778, 40, 72],
@@ -24,7 +26,11 @@ function near(a,b) { assert(Math.abs(a-b)<1e-6,`${a} != ${b}`); }
 for(const profile of profiles) test(`${profile[0]}: safe controls, expanded village, reachable stops and intact source proportions`, () => {
     const l=layout(profile), {scene,nav}=sceneAt(l), [name,w,h,top,bottom,mt,mb]=profile;
     near(l.height,h*720/w); near(l.safeTop,top*720/w); near(l.safeBottom,bottom*720/w);
-    assert(l.resourcesY>=mb*720/w-1e-6); near(l.footerTop+LAYOUT.footerHeight,l.safeBottom);
+    assert(l.resourcesY>=l.safeTop); near(l.footerTop+LAYOUT.footerHeight,l.safeBottom);
+    const menuLeft=(w-98)*720/w-HUD.top.moreGamesWidth;
+    assert(l.resourcesX+HUD.resource.width+HUD.top.menuGap<=menuLeft || l.resourcesY>=mb*720/w);
+    assert(l.statusY>=l.resourcesY+HUD.resource.height);
+    assert(l.leftControlsY>=l.statusY+HUD.top.statusHeight && l.rightControlsY>=mb*720/w);
     const oldMapTop = Math.max(top*720/w + 64, mb*720/w + 40) + 118;
     const oldFooterTop = l.safeBottom - 242;
     assert(l.footerTop-l.mapTop >= oldFooterTop-oldMapTop+82-1e-6, 'at least 82 more logical pixels are visible');
@@ -32,15 +38,22 @@ for(const profile of profiles) test(`${profile[0]}: safe controls, expanded vill
     near(l.worldY(LAYOUT.referenceGate + LAYOUT.referenceVillageHeight),l.footerTop);
     for(const row of HUD.night.rows) assert(l.footerTop + row.y + row.size < l.safeBottom);
     assert(l.footerTop-l.gateY>=260);
-    const adultCanvas = l.personScale * 56;
-    assert(adultCanvas >= 90.3 - 1e-6 && adultCanvas <= 94.5 + 1e-6);
+    const adultCanvas = l.personScale * 56 * RESIDENT_ART_SCALE;
+    assert(adultCanvas >= 108.36 - 1e-6 && adultCanvas <= 113.4 + 1e-6);
     assert(l.safeBottom-l.safeTop>=860, 'full panel must fit safe region');
     assert.deepEqual(scene.props.filter(p=>p.id.startsWith('building:house-')).map(p=>p.id), ['building:house-a']);
     assert(!scene.props.some(p => p.id === 'building:hearth'));
     const yardY = l.worldY(964);
     assert(nav.clear({ x: 330, y: yardY }, { x: 390, y: yardY }), 'villagers can cross the former hearth site');
-    const patrol=scene.props.find(p=>p.id==='building:patrol');
-    near(patrol.size,148); near(patrol.x,226);
+    const building = id => scene.props.find(p => p.id === id);
+    const patrol=building(PATROL_PROP), house=building(HOUSE_PROP), committee=building(HERO_COMMITTEE_PROP), factory=building(FACTORY_PROP);
+    assert(patrol.y < house.y && committee.y < factory.y, 'patrol and committee occupy the back row');
+    assert(Math.abs(patrol.y - committee.y) < 8 && Math.abs(house.y - factory.y) < 8);
+    assert(Math.max(patrol.footprint.right, house.footprint.right) < 300);
+    assert(Math.min(committee.footprint.left, factory.footprint.left) > 440);
+    for (const [back, front] of [[patrol,house],[committee,factory]])
+        assert(front.y - VILLAGE_BUILDING_HEIGHTS[front.id] * front.visualScale > back.y,
+            'the lower roof leaves a visible gap from the house above');
     const { PATROL } = require(path.join(compiled, 'config/PatrolConfig.js'));
     near(patrol.x, PATROL.spin.house.x); near(patrol.y, l.worldY(PATROL.spin.house.y));
     assert(scene.stops.nightRest.every(at => {
@@ -56,9 +69,10 @@ for(const profile of profiles) test(`${profile[0]}: safe controls, expanded vill
         for(const end of nav.route(at,p)) { assert(nav.clear(at,end)); at=end; }
         near(distance(at,p),0);
     }
-    const factory=scene.props.find(p=>p.id==='building:factory');
-    for(const p of scene.stops.sewing) near(p.y-factory.y,31);
-    assert.deepEqual(TOWER_VIEW.facing, [1, -1, 1, -1, -1], `${name}: two towers west and three east`);
+    near(scene.stops.factoryDoor[0].x, FACTORY_YARD.doorX);
+    near(scene.stops.factoryDoor[0].y - factory.y, FACTORY_YARD.doorClearance);
+    assert.deepEqual(TOWER_VIEW.facing, [1, -1, 1, -1, -1, 1], `${name}: three towers on each bank`);
+    assert.equal(scene.pads.length, 6);
     assert(scene.pads[0].y < scene.pads[3].y && scene.pads[3].y < scene.pads[2].y && scene.pads[2].y < scene.pads[4].y);
     assert(scene.pads[1].y < scene.pads[3].y);
     for (const [i, pad] of scene.pads.entries()) {
@@ -89,9 +103,11 @@ for(const profile of profiles) test(`${profile[0]}: safe controls, expanded vill
 test('missing safeArea uses reported status bar; screenTop removes already excluded status pixels; empty menu adds no phantom inset', () => {
     const menu={top:0,bottom:0,left:0,right:0,width:0,height:0};
     let l=new GameLayout({windowWidth:360,windowHeight:800,screenTop:0,statusBarHeight:24},menu);
-    near(l.safeTop,48); near(l.safeBottom,1600); near(l.resourcesY,56);
+    near(l.safeTop,48); near(l.safeBottom,1600); near(l.resourcesY,48+HUD.top.menuGap);
     l=new GameLayout({windowWidth:360,windowHeight:776,screenTop:24,statusBarHeight:24,safeArea:{top:24,bottom:776,left:0,right:360}}, {top:28,bottom:60,left:262,right:350,width:88,height:32});
-    near(l.safeTop,0); near(l.safeBottom,1504); near(l.resourcesY,80);
+    near(l.safeTop,0); near(l.safeBottom,1504); near(l.resourcesY, Math.max(HUD.top.menuGap, (28+60-2*24)*2/2-HUD.resource.height/2));
+    const wide = new GameLayout({windowWidth:320,windowHeight:568,statusBarHeight:20}, {left:187,right:310,width:123,height:32,top:24,bottom:56});
+    near(wide.resourcesY,56*720/320+HUD.top.menuGap);
 });
 test('iPhone 12 window without screenTop keeps layout, village stops and controls inside the visible window', () => {
     const menu={top:51,bottom:83,left:292,right:380,width:88,height:32};
@@ -100,7 +116,7 @@ test('iPhone 12 window without screenTop keeps layout, village stops and control
         const l=new GameLayout(metrics,menu);
         for(const [key,value] of Object.entries(l)) assert(Number.isFinite(value),`invalid layout ${key}: ${value}`);
         assert.deepEqual(l,new GameLayout({...metrics,screenTop:0},menu));
-        assert(l.resourcesY>=menu.bottom*720/390-1e-6); near(l.footerTop+LAYOUT.footerHeight,l.safeBottom);
+        assert(l.rightControlsY>=menu.bottom*720/390-1e-6); near(l.footerTop+LAYOUT.footerHeight,l.safeBottom);
         const {scene,nav}=sceneAt(l);
         for(const [key,stops] of Object.entries(scene.stops)) for(const point of stops) {
             assert(Number.isFinite(point.x) && Number.isFinite(point.y),`invalid ${key} stop`);

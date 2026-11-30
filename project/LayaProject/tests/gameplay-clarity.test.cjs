@@ -213,7 +213,7 @@ test('the patrol card opens from the construction list without materials and ret
     view.box.getChildByName('button:升级').event('click');
     assert.equal(view.current.type,'patrolUpgrade');
     assert(!view.box.getChildByName('button:确认升级').handlers.click);
-    assert(view.box.children.some(n=>n.text?.includes(`还缺 ${upgradeCost('PATROL', 1).coins} 尔币`)));
+    assert(view.box.children.some(n => n.name === 'readout:icon_coin' && n.getChildByName('readoutText')?.text === `还缺 ${upgradeCost('PATROL', 1).coins}`));
     view.box.getChildByName('PatrolUpgradeBack').event('click');
     assert.equal(view.box.getChildByName('button:返回'), undefined);
     const detailBack = view.box.getChildByName('PatrolDetailBack');
@@ -491,12 +491,16 @@ test('help topics preserve their directory, selected chapter and scroll position
 test('leaving a pressed button, ranking entry or tower cancels the engine click and its sound', () => {
     const { game } = session(), view = panelView(game), opened = [];
     game.state.legacy.bestNight = 1;
-    const layout = { mapTop: 280, footerTop: 980, gateY: 680, height: 1280, safeTop: 0, dateY: 42, resourcesY: 124 };
+    const layout = { mapTop: 0, footerTop: 980, gateY: 680, height: 1280, safeTop: 0, resourcesX: 14, resourcesY: 124, statusY: 189, leftControlsY: 238, rightControlsY: 175, rightInset: 0 };
     view.ui.image = imageNode; view.open = panel => opened.push(panel);
     const hud = new GameHud(game, view.art, view.ui, view, () => {});
     // Label anchors are a fixture; touch targets retain the 2D scene pad offset.
     const anchors = { towerAnchor: i => PADS[i], gateAnchor: () => ({ x: 360, y: 680 }) };
-    hud.drawHeader(layout); hud.draw(game.state, layout, { pads: PADS }, anchors);
+    hud.draw(game.state, layout, { pads: PADS }, anchors);
+    const resources = hud.node.getChildByName('VillageResourceReadout');
+    assert.equal(hud.coinIcon.parent.parent, resources);
+    assert(resources.getChildByName('readout:icon_population'));
+    assert(hud.node.getChildByName('VillageStatusChip'));
     const { tower: target } = require(path.join(compiled, 'view/config/HudConfig.js')).HUD;
     const tower = hud.node.children.find(n => n.x === PADS[0].x + target.hitX && n.y === PADS[0].y + target.hitY && n.width === target.hitWidth);
     const entries = [hud.node.getChildByName('button:设置'), hud.node.getChildByName('RankingButton'), tower];
@@ -844,7 +848,7 @@ test('job tabs show incumbents and suitable idle villagers; assignment respects 
     const safeBottom = view.layout.safeBottom;
     view.layout.safeBottom = 620;
     view.open(detail);
-    body().getChildByName('ResidentDetail:jobs').getChildByName('button:更换制衣村民').event('click');
+    body().getChildByName('ResidentDetail:jobs').getChildByName('button:更换电子厂村民').event('click');
     assert.equal(view.current.back, detail);
     view.box.getChildByName('WorkersBack').event('click');
     assert.equal(view.current, detail);
@@ -852,7 +856,7 @@ test('job tabs show incumbents and suitable idle villagers; assignment respects 
     view.layout.safeBottom = safeBottom;
     // Increasing the factory level opens a slot. Capture the actual outgoing command without saving a fixture.
     s.factory.level = 10; view.open({type:'people'});
-    const sewingTab = view.box.getChildByName('button:制衣');
+    const sewingTab = view.box.getChildByName('button:电子厂');
     assert(sewingTab.getChildByName('buttonFace').getChildByName('JobTabActionHint'));
     sewingTab.event('click');
     let command; view.send = c => { command = c; };
@@ -863,9 +867,8 @@ test('job tabs show incumbents and suitable idle villagers; assignment respects 
     s.phase = 'NIGHT'; view.open({type:'people',tab:1});
     assert(!body().getChildByName('JobCandidate:' + candidate.id));
 });
-test('factory view reads the live timer, keeps price confirmation and brings players back to the current factory level', () => {
+test('factory view quotes night rewards, keeps price confirmation and returns to the current factory level', () => {
     const { game } = session(), view = panelView(game);
-    const { sewingDayCap } = require(path.join(compiled, 'game/Growth'));
     const { SEWING } = require(path.join(compiled, 'config/RuleConfig'));
     const nodes = node => [node, ...node.children.flatMap(nodes)];
     const find = name => nodes(view.box).find(node => node.name === name);
@@ -875,21 +878,18 @@ test('factory view reads the live timer, keeps price confirmation and brings pla
     const back = { type: 'build' }, factory = { type: 'factory', back };
     game.state.coins = 200;
     view.open(factory);
-    assert.equal(find('SewingProgress').text, '下一批 30 秒 · 已完成 0/3 批');
-    for (let i = 0; i < 40; i++) game.update(.25);
+    assert(nodes(view.box).some(node => node.text === '守夜成功后结算'));
+    assert(!find('SewingProgress'));
+    for (let i = 0; i < SEWING.batchMs / 250; i++) game.update(.25);
     view.advance(.25);
-    assert.equal(find('SewingProgress').text, '下一批 20 秒 · 已完成 0/3 批');
-    const paid = sewingDayCap(game.state);
-    for (let i = 40; i < SEWING.batchMs / 250; i++) game.update(.25);
-    assert.equal(game.state.coins, 200 + paid);
-    assert.equal(find('SewingProgress').text, '已收工 · 守住下一波再开工');
-    find('button:升级制衣厂').event('click');
+    assert.equal(game.state.coins, 200);
+    find('button:升级电子厂').event('click');
     assert.equal(view.current.type, 'spendConfirm');
     assert.equal(game.state.factory.level, 1);
     find('button:确认升级').event('click');
     assert.equal(view.current, factory);
     assert.equal(game.state.factory.level, 2);
-    assert.equal(game.state.coins, 200 + paid - upgradeCost('FACTORY', 1).coins);
+    assert.equal(game.state.coins, 200 - upgradeCost('FACTORY', 1).coins);
     find('PanelBack').event('click');
     assert.equal(view.current, back);
 });
@@ -938,7 +938,7 @@ test('the roster uses one arrangement button for weekday jobs and night towers',
     const assignment = () => rows().getChildByName('RosterAssignment:' + target.id);
     const tower = s.towers.findIndex(t => t.kind && t.operator !== target.id);
     const commands = []; view.send = c => { commands.push(c); };
-    assignment().getChildByName('button:制衣').event('click');
+    assignment().getChildByName('button:电子厂').event('click');
     assignment().getChildByName(`button:${tower + 1}塔`).event('click');
     assert.deepEqual(commands, [
         { type: 'JOB', id: target.id, job: 'SEWING' },
@@ -949,7 +949,7 @@ test('the roster uses one arrangement button for weekday jobs and night towers',
     assert.equal(view.current, panel);
     s.factory.level = 1;
     first().getChildByName('button:安排').event('click');
-    assignment().getChildByName('button:换到制衣').event('click');
+    assignment().getChildByName('button:换到电子厂').event('click');
     assert.equal(view.current.type, 'workers');
     view.box.getChildByName('WorkersBack').event('click');
     assert.equal(view.current, panel);
@@ -1118,7 +1118,7 @@ test('round slots open a separate confirmation, and the spotlight guide can be s
     const list = view.box.getChildByName('ScrollList');
     assert(list.y + list.height <= guide().y && guide().y + guide().height < view.box.height);
     choose(2);
-    assert(view.box.children.some(node => node.text === '还缺 5 尔币'));
+    assert(view.box.children.some(node => node.name === 'readout:icon_coin' && node.getChildByName('readoutText')?.text === '还缺 5'));
     assert(!confirm().handlers.click);
     view.box.getChildByName('button:取消').event('click');
     choose(3);

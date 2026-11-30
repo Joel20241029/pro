@@ -217,7 +217,7 @@ export function drawTacticOverview(ctx: PanelContext, s: GameState, panel: Panel
                     detail: skill.summary, coins: skill.coins, showBadge: true }, submit);
             }, removable ? C.muted : C.gold, actionHeight, enabled);
             if (enabled && !removable && actionSpot === undefined) actionSpot = y;
-            if (reason) compactLabel(ctx, row, reason, actionX - 8, 110, actionWidth + 16, 29, 22, C.red).align = "center";
+            if (reason) ctx.ui.costReason(row, reason, actionX - 8, 110, actionWidth + 16, 33, 22);
         }
         if (actionHint || unread) ctx.ui.cellActionBadge(row, actionHint ? "TacticChoiceActionHint" : "TacticReadHint");
         y += step;

@@ -105,6 +105,11 @@ export class SpriteFrames {
         const height = size * f.sourceSize.h / f.sourceSize.w;
         sprite.size(size, height).pivot(f.pivot.x / f.sourceSize.w * size, f.pivot.y / f.sourceSize.h * height);
     }
+    /** 用固定参考图的可见高度换算母画布宽度，供同一角色所有朝向和步态共用。 */
+    widthForVisibleHeight(reference: string, height: number) {
+        const f = this.contentBounds(reference);
+        return height * f.sourceSize.w / f.rect.h;
+    }
     walk(character: string, direction: WalkDirection) { const pose = this.directions[character]?.[direction]; if (!pose) throw new Error(`未声明的方向：${character}/${direction}`); return pose; }
     enemyMirror(kind: string, dx: number) { return dx > 0 && this.enemyFacing[kind] === "LEFT"; }
     panel(sprite: Laya.Sprite, id: string, width: number, height: number) {

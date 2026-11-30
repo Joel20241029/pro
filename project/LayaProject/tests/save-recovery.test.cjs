@@ -3,8 +3,9 @@ const compiled = process.env.DAIDAI_TEST_BUILD;
 if (!compiled) throw new Error('Set DAIDAI_TEST_BUILD to the compiled project under Downloads');
 const { SaveStore, canonical, crc32 } = require(path.join(compiled, 'storage/SaveStore.js'));
 const { GameSession } = require(path.join(compiled, 'game/GameSession.js'));
-const { createGame } = require(path.join(compiled, 'game/VillageRules.js'));
+const { createGame, applyCommand } = require(path.join(compiled, 'game/VillageRules.js'));
 const { CONFIG_VERSION } = require(path.join(compiled, 'game/GameConfig.js'));
+const { LEGACY_TOWER_SLOT_COUNT } = require(path.join(compiled, 'config/DefenseConfig.js'));
 global.Laya = { Sprite: class {}, OpenDataContextView: class {}, Texture2D: class {} };
 const { drawBoot } = require(path.join(compiled, 'view/panels/SessionPanels.js'));
 const keys = ['daidai_village.save.a', 'daidai_village.save.b'];
@@ -44,6 +45,29 @@ function assertNewVillage(game, storage) {
     const writes = storage.writes.length, reopened = session(storage);
     assert.deepEqual(reopened.state, game.state); assert.equal(storage.writes.length, writes);
 }
+
+test('five-slot day and in-progress night saves grow one empty pad without changing the stored envelope or night snapshot', () => {
+    for (const phase of ['DAY', 'NIGHT']) {
+        const payload = createGame(7);
+        payload.towers[0].level = 4;
+        if (phase === 'NIGHT') applyCommand(payload, { type: 'NIGHT' });
+        payload.towers.length = LEGACY_TOWER_SLOT_COUNT;
+        const body = { schemaVersion: 5, configVersion: CONFIG_VERSION, revision: 2,
+            commitId: `legacy-five:${phase}`, commitType: 'NORMAL', villageId: 'existing-village', payload };
+        const raw = canonical({ ...body, checksum: crc32(canonical(body)) });
+        const storage = new MemoryStore([raw, null]), store = new SaveStore(storage);
+        const loaded = store.inspect();
+        assert.equal(loaded.kind, 'ready');
+        assert.deepEqual(loaded.state, { ...payload, towers: [...payload.towers, { kind: null, level: 0, operator: null }] });
+        assert.equal(store.villageId, 'existing-village');
+        assert.equal(storage.writes.length, 0);
+        assert.equal(storage.read(keys[0]), raw);
+        store.prepare(loaded.state); store.commit();
+        assert.equal(storage.read(keys[0]), raw);
+        assert.deepEqual(JSON.parse(storage.read(keys[1])).payload, loaded.state);
+        assert.deepEqual(new SaveStore(storage).inspect(), loaded);
+    }
+});
 
 test('a prior annual-challenge save remains untouched until the player chooses to restart', () => {
     const raw = envelope(17, 5, 1, 3);

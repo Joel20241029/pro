@@ -16,7 +16,7 @@ export const DELIVERY_HERO = {
     attackName: "外卖加急",
     recruitment: { waves: 6, coins: 90 },
     // 先骑到路肩。面板显示的是下车后的有效投掷窗口与进门后实际休息时间。
-    fightSeconds: 12, restSeconds: 11, transitionSeconds: .36,
+    fightSeconds: 12, restSeconds: 11,
     rideSpeed: 130, parkingLead: 105, roadShoulder: 4,
     // 首夜基准低于石弹；同波体质等比成长。两秒一袋限制群伤的持续产出。
     damage: 14, splashRatio: .5, splashTargets: 2, range: 185, radius: 64,
