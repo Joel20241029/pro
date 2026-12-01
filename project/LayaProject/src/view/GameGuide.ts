@@ -1,13 +1,15 @@
+import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { ZHAO } from "../config/ZhaoHeroConfig";
 import { BOSS_INTERVAL_NIGHTS } from "../config/EnemyConfig";
 import { TOWER_AMMO } from "../config/DefenseConfig";
 import { DELIVERY_HERO } from "../config/DeliveryHeroConfig";
 import { HERO, SONGLEI } from "../config/HeroConfig";
+import { HERO_TEAM } from "../config/HeroTeamConfig";
 import { PATROL } from "../config/PatrolConfig";
 import { VILLAGER_QUALITY } from "../config/VillagerQuality";
 import { GROWTH, RULE } from "../game/GameConfig";
-import { BLAST_TACTIC, DRAGON_POISON, DRAGON_POISON_TACTIC, HAND_SPEED, HAND_SPEED_TACTIC, KING_MERCY, KING_MERCY_TACTIC, MIND_LOCK_TACTIC, RAGE_TACTIC, SHIELD_TACTIC, SPLIT_TACTIC, SUMMON_CHARGE, SUMMON_TACTIC, TACTIC_SLOTS, TIMED_BLAST, tacticDefinition, ZHOU_LOVE_SPAWN_HEALTH_PERCENT, ZHOU_LOVE_HEAL, ZHOU_LOVE_TACTIC } from "../config/TacticConfig";
+import { BLAST_TACTIC, DEFAULT_TACTIC, DRAGON_POISON, DRAGON_POISON_TACTIC, HAND_SPEED, HAND_SPEED_TACTIC, KING_MERCY, KING_MERCY_TACTIC, MIND_LOCK_TACTIC, RAGE_TACTIC, SHIELD_TACTIC, SPLIT_TACTIC, SUMMON_CHARGE, SUMMON_TACTIC, TACTIC_SLOTS, TIMED_BLAST, tacticDefinition, ZHOU_LOVE_SPAWN_HEALTH_PERCENT, ZHOU_LOVE_HEAL, ZHOU_LOVE_TACTIC } from "../config/TacticConfig";
 import { STARTER_LESSONS } from "./config/StarterGuideConfig";
 
 function tacticRequirement(id: string) {
@@ -56,7 +58,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<{ title: string; sections: readonly G
         { title: "扩建民居", body: `每级扩建增加 1 个住房名额，村里最多可容纳 ${RULE.populationCap} 人。孩子和老人也占住房。` },
         { title: "升级电子厂", body: "升级增加工厂岗位。每两级提高每个在岗村民的贡献，守夜成功后一起结算。" },
         { title: PATROL.building, body: `开村自带 ${PATROL.startLevel} 级，有成年村民时自动安排队长。白天可以更换队长和守夜打法。选旋甩，按住淡紫儿后拉，松手砸地；选连发，按住城门枪架后拉，拉住扫射，松手停火。队长白天照常工作，夜间不能同时驻塔。` },
-        { title: "文明里村委会", body: `每夜只派一名英雄，在村委会或守夜准备页更换。${HERO.name}开局出战，擅长贴身打首领。${DELIVERY_HERO.name}守住 ${DELIVERY_HERO.recruitment.waves} 波后开放招募，外卖可溅射和减速。${SONGLEI.name}守住 ${SONGLEI.recruitment.waves} 波后开放招募，优先打离城门最近的怪物，麻痹后换目标。${ZHAO.name}守住 ${ZHAO.recruitment.waves} 波后开放招募，发射升空震波，把怪物抬高后送回地图上方入口，落地再受一次伤害。${ERNAN.name}守住 ${ERNAN.recruitment.waves} 波后开放招募，甩面横扫，整夜留在城外。命中有概率给主目标加辣，二楠和塔后续攻击它时伤害提高。` },
+        { title: "文明里村委会", body: `每夜最多派出 ${HERO_TEAM.limit} 名英雄，可在村委会或守夜准备页调整队伍。${HERO.name}开局出战，擅长贴身打首领。${DELIVERY_HERO.name}守住 ${DELIVERY_HERO.recruitment.waves} 波后开放招募，外卖可溅射和减速。${SONGLEI.name}守住 ${SONGLEI.recruitment.waves} 波后开放招募，优先打离城门最近的怪物，麻痹后换目标。${ZHAO.name}守住 ${ZHAO.recruitment.waves} 波后开放招募，发射升空震波，把怪物抬高后送回地图上方入口，落地再受一次伤害。${ERNAN.name}守住 ${ERNAN.recruitment.waves} 波后开放招募，甩面横扫，整夜留在城外。命中有概率给主目标加辣，二楠和塔后续攻击它时伤害提高。${ZHAIYI.name}守住 ${ZHAIYI.recruitment.waves} 波后可招募，身边的恶臭会持续消耗怪物，近身拍击有概率临时降低生命上限。` },
         { title: "城门加固与修复", body: `加固提高城门耐久上限，并补上本次增加的耐久，原有损伤仍保留。修复针对受损城门，每次基础恢复上限的 ${Math.round(GROWTH.repairFraction * 100)}%，最多恢复到满。城门完好时无需修复。背包中的修门工具也能补一格城门耐久。` },
         { title: "建塔、装弹与升级", body: "开局的两座石炮塔分别装有弓箭和石弹。新塔默认装弓箭，白天可免费换弹。商城可买断冰弹，驻塔村民的强健和灵巧适用于所有弹药。升级塔身强化本塔，升级弹药强化全村同种弹药。" },
         { title: "越往后越需要建设", body: "用尔币升级电子厂、防塔和城门。民居可扩到住房上限。随着来敌变强，可轮流改善收入、防线和居民接班。" }
@@ -67,19 +69,19 @@ export const GUIDE_CHAPTERS: ReadonlyArray<{ title: string; sections: readonly G
         { title: "五类小怪，各有特点", body: "灰牙劫掠者是基础来敌；赤帽疾行者移动快；铁鬃卫士血厚、走得慢；石背野猪厚血、撞门较重；苔角巫医会降低附近防塔攻速。战前列表显示本夜的种类、数量和特点，向上滑动可看全。颜色和配件只改变外观，不额外增加属性。" },
         { title: `每 ${BOSS_INTERVAL_NIGHTS} 夜一场首领战`, body: `每 ${BOSS_INTERVAL_NIGHTS} 夜出现一位首领：裂岩食人魔会召唤援兵；黑铁督军缓慢推进，撞门伤害高；霜脊狼王速度快；熔牙巨兽血量厚、撞门重；古木祭司会扰乱塔的攻速。前五场依次登场，之后循环；夜数和词缀仍会影响强度。` },
         { title: "先准备资源，再确认守夜", body: "启动图上的进度条会显示准备情况，地图、建筑和村民齐备后进入村庄。点击开始守夜时准备战斗素材，完成后再确认出战。准备期间不扣资源、不推进时间。失败可点重试，已经下载的文件会留在缓存中。" },
-        { title: "战技：白天装配，守夜施放", body: `守住第 3 波后，排行下方出现战技入口。点要更换的圆槽，选一张战技卡，再点底部「换上」。大王之心和第一槽开局自带；其余槽位达到指定波次后付费解锁。白天免费更换已学战技，同一战技只能占一槽。每个战技独立冷却，限次战技各算本夜剩余次数。`, coinDetails: TACTIC_SLOTS.map((s, i) => `第 ${i + 2} 槽费用 ${s.coins} · 守住 ${s.unlockWaves} 波`) },
+        { title: "战技：白天装配，守夜施放", body: `守住第 3 波后，排行下方出现战技入口。点要更换的圆槽，选一张战技卡，再点底部「换上」。${tacticDefinition(DEFAULT_TACTIC).name}和第一槽开局自带；其余槽位达到指定波次后付费解锁。白天免费更换已学战技，同一战技只能占一槽。每个战技独立冷却，限次战技各算本夜剩余次数。`, coinDetails: TACTIC_SLOTS.map((s, i) => `第 ${i + 2} 槽费用 ${s.coins} · 守住 ${s.unlockWaves} 波`) },
         { title: "战技：接续施放", body: `同时只生效一种战技，效果结束即可施放其他已就绪的战技。冷却从发动开始，战技列表按常速实际秒数显示冷却。暂停冻结计时。点战技列表中的问号卡片可展开传闻。重新开村后，战技和槽位回到初始状态。` },
-        { title: "大王之心：短时加速集火", body: `外卖大王的送餐铃一响，所有已驻人的塔攻速提高 ${Math.round((RULE.bellSpeedMultiplier - 1) * 100)}%，持续 ${RULE.bellTicks * RULE.step} 个战斗秒。塔上金色光圈与倒计时表示正在生效。等敌人进入射程、比较密集时再用，单次伤害不变。` },
-        { tactic: SHIELD_TACTIC, title: "二楠之盾：守住最后一道门", body: `${tacticRequirement(SHIELD_TACTIC)}城门免疫触门伤害${tacticDefinition(SHIELD_TACTIC).ticks * RULE.step}个战斗秒。敌人到门仍退场，青蓝护罩和倒计时表示生效。` },
-        { tactic: RAGE_TACTIC, title: "百毅靓之怒：强化每次攻击", body: `${tacticRequirement(RAGE_TACTIC)}全塔伤害提高50%，持续${tacticDefinition(RAGE_TACTIC).ticks * RULE.step}个战斗秒。弓箭强化单体伤害，石弹强化范围伤害，冰弹只强化主目标伤害，减速不变。塔顶红白旋刃与倒计时表示正在生效。` },
-        { tactic: SPLIT_TACTIC, title: "分裂术·超：三目标齐射", body: `${tacticRequirement(SPLIT_TACTIC)}全塔每次同时攻击射程内至多3个不同目标，持续${tacticDefinition(SPLIT_TACTIC).ticks * RULE.step}个战斗秒。攻速、射程和单发伤害不变，石弹同轮溅射不叠伤，冰弹保留减速。金色光圈与倒计时表示生效。` },
-        { tactic: BLAST_TACTIC, title: "孟昭易·泻火：预判来路", body: `${tacticRequirement(BLAST_TACTIC)}点泻火，再点友谊路埋弹。${TIMED_BLAST.delaySeconds}个战斗秒后引爆。脚底在圈内或边线上时，怪物和首领都会被直接击败。每夜可用${tacticDefinition(BLAST_TACTIC).usesPerNight}次。埋下后冷却${tacticDefinition(BLAST_TACTIC).cooldownSeconds}秒，埋下前再点泻火可取消。` },
-        { tactic: MIND_LOCK_TACTIC, title: "宋磊·留诊：全场停步", body: `${tacticRequirement(MIND_LOCK_TACTIC)}全场怪物停步${tacticDefinition(MIND_LOCK_TACTIC).ticks * RULE.step}个战斗秒，首领和这段时间新入场的怪物也受影响。塔可照常攻击，首领仍会召唤或干扰防塔。冷却结束后可再次使用。` },
-        { tactic: HAND_SPEED_TACTIC, title: "明波的手速：连点引爆", body: `${tacticRequirement(HAND_SPEED_TACTIC)}冻结战场，${HAND_SPEED.seconds}秒内点满${HAND_SPEED.burstTaps}次立即引爆，把在场敌人（含首领）的血量压至最大生命的${HAND_SPEED.burstRemainingPercent}%，已低于该值的维持原血量。次数不足时，倒计时结束后每次点击扣除小怪${HAND_SPEED.ordinaryPermille / 10}%、首领${HAND_SPEED.bossPermille / 10}%的最大生命。连点结束后冷却${tacticDefinition(HAND_SPEED_TACTIC).cooldownSeconds}秒，冷却结束即可再用。` },
-        { tactic: SUMMON_TACTIC, title: tacticDefinition(SUMMON_TACTIC).name, body: `${tacticRequirement(SUMMON_TACTIC)}${HERO.name}的 ${SUMMON_CHARGE.count} 名分身「老谭儿」在城门前集结，沿路冲锋，一人换一只小怪。每撞到首领一次，扣其最大生命的 ${SUMMON_CHARGE.bossHitPercent}%，对每只首领单次最多扣 ${SUMMON_CHARGE.bossMaxPercent}%。达到上限后，其余分身继续冲锋。每夜可用${tacticDefinition(SUMMON_TACTIC).usesPerNight}次，冷却${tacticDefinition(SUMMON_TACTIC).cooldownSeconds}秒。` },
-        { tactic: ZHOU_LOVE_TACTIC, title: "周博的爱 · 出手见分晓", body: `${tacticRequirement(ZHOU_LOVE_TACTIC)}按当晚在村的成年村民统计，老人和精英也计入。女多男少时击倒所有在场来敌（含首领），本波后续入场者仅有${ZHOU_LOVE_SPAWN_HEALTH_PERCENT}%的初始生命。男多或持平时，来敌各回复最大生命的${ZHOU_LOVE_HEAL * 100}%，最多回满。每夜可用一次，效果当场结算。` },
-        { tactic: DRAGON_POISON_TACTIC, title: "龙龙主母 · 中毒会续时", body: `${tacticRequirement(DRAGON_POISON_TACTIC)}发动时在场的敌人立刻染毒，本夜后续来敌也会在入场时染毒。每只敌人的毒效基础持续${DRAGON_POISON.seconds}个战斗秒。每秒扣小怪${DRAGON_POISON.smallPermille / 10}%、首领${DRAGON_POISON.bossPermille / 10}%最大生命。每击杀一只中毒来敌，其余中毒目标延长1秒，累计最多延长${DRAGON_POISON.maxExtraSeconds}秒。每夜可用一次。` },
-        { tactic: KING_MERCY_TACTIC, title: "大王的怜悯 · 献纳救村", body: `${tacticRequirement(KING_MERCY_TACTIC)}确认奉王后献出当前尔币的 ${KING_MERCY.offeringPercent}%，歼灭在场敌人（含首领），修满城门。余额达到最低门槛才可施放。冷却为 ${KING_MERCY.baseCooldownWaves} 波加累计施放次数，从施放后的下一波开始计。卸下也会继续累计成功守夜的进度。`, coinDetails: [`施放所需最低余额 ${KING_MERCY.minimumCoins}`] },
+        { title: tacticDefinition(DEFAULT_TACTIC).name, body: `加班铃一响，所有已驻人的塔攻速提高 ${Math.round((RULE.bellSpeedMultiplier - 1) * 100)}%，持续 ${RULE.bellTicks * RULE.step} 个战斗秒。塔上金色光圈与倒计时表示正在生效。等敌人进入射程、比较密集时再用，单次伤害不变。` },
+        { tactic: SHIELD_TACTIC, title: tacticDefinition(SHIELD_TACTIC).name, body: `${tacticRequirement(SHIELD_TACTIC)}城门免疫触门伤害${tacticDefinition(SHIELD_TACTIC).ticks * RULE.step}个战斗秒。敌人到门仍退场，青蓝护罩和倒计时表示生效。` },
+        { tactic: RAGE_TACTIC, title: tacticDefinition(RAGE_TACTIC).name, body: `${tacticRequirement(RAGE_TACTIC)}全塔伤害提高50%，持续${tacticDefinition(RAGE_TACTIC).ticks * RULE.step}个战斗秒。弓箭强化单体伤害，石弹强化范围伤害，冰弹只强化主目标伤害，减速不变。塔顶红白旋刃与倒计时表示正在生效。` },
+        { tactic: SPLIT_TACTIC, title: tacticDefinition(SPLIT_TACTIC).name, body: `${tacticRequirement(SPLIT_TACTIC)}全塔每次同时攻击射程内至多3个不同目标，持续${tacticDefinition(SPLIT_TACTIC).ticks * RULE.step}个战斗秒。攻速、射程和单发伤害不变，石弹同轮溅射不叠伤，冰弹保留减速。金色光圈与倒计时表示生效。` },
+        { tactic: BLAST_TACTIC, title: tacticDefinition(BLAST_TACTIC).name, body: `${tacticRequirement(BLAST_TACTIC)}点下战技按钮，再点友谊路埋弹。${TIMED_BLAST.delaySeconds}个战斗秒后引爆。脚底在圈内或边线上时，怪物和首领都会被直接击败。每夜可用${tacticDefinition(BLAST_TACTIC).usesPerNight}次。埋下后冷却${tacticDefinition(BLAST_TACTIC).cooldownSeconds}秒，埋下前再点一次战技按钮可取消。` },
+        { tactic: MIND_LOCK_TACTIC, title: tacticDefinition(MIND_LOCK_TACTIC).name, body: `${tacticRequirement(MIND_LOCK_TACTIC)}全场怪物停步${tacticDefinition(MIND_LOCK_TACTIC).ticks * RULE.step}个战斗秒，首领和这段时间新入场的怪物也受影响。塔可照常攻击，首领仍会召唤或干扰防塔。冷却结束后可再次使用。` },
+        { tactic: HAND_SPEED_TACTIC, title: tacticDefinition(HAND_SPEED_TACTIC).name, body: `${tacticRequirement(HAND_SPEED_TACTIC)}冻结战场，${HAND_SPEED.seconds}秒内点满${HAND_SPEED.burstTaps}次立即引爆，把在场敌人（含首领）的血量压至最大生命的${HAND_SPEED.burstRemainingPercent}%，已低于该值的维持原血量。次数不足时，倒计时结束后每次点击扣除小怪${HAND_SPEED.ordinaryPermille / 10}%、首领${HAND_SPEED.bossPermille / 10}%的最大生命。连点结束后冷却${tacticDefinition(HAND_SPEED_TACTIC).cooldownSeconds}秒，冷却结束即可再用。` },
+        { tactic: SUMMON_TACTIC, title: tacticDefinition(SUMMON_TACTIC).name, body: `${tacticRequirement(SUMMON_TACTIC)}${SUMMON_CHARGE.count} 名普通村民在城门前集结，沿路冲锋，一人换一只小怪。每撞到首领一次，扣其最大生命的 ${SUMMON_CHARGE.bossHitPercent}%，对每只首领单次最多扣 ${SUMMON_CHARGE.bossMaxPercent}%。达到上限后，其余村民继续冲锋。每夜可用${tacticDefinition(SUMMON_TACTIC).usesPerNight}次，冷却${tacticDefinition(SUMMON_TACTIC).cooldownSeconds}秒。` },
+        { tactic: ZHOU_LOVE_TACTIC, title: tacticDefinition(ZHOU_LOVE_TACTIC).name, body: `${tacticRequirement(ZHOU_LOVE_TACTIC)}按当晚在村的成年村民统计，老人和精英也计入。女多男少时击倒所有在场来敌（含首领），本波后续入场者仅有${ZHOU_LOVE_SPAWN_HEALTH_PERCENT}%的初始生命。男多或持平时，来敌各回复最大生命的${ZHOU_LOVE_HEAL * 100}%，最多回满。每夜可用一次，效果当场结算。` },
+        { tactic: DRAGON_POISON_TACTIC, title: tacticDefinition(DRAGON_POISON_TACTIC).name, body: `${tacticRequirement(DRAGON_POISON_TACTIC)}发动时在场的敌人立刻染毒，本夜后续来敌也会在入场时染毒。每只敌人的毒效基础持续${DRAGON_POISON.seconds}个战斗秒。每秒扣小怪${DRAGON_POISON.smallPermille / 10}%、首领${DRAGON_POISON.bossPermille / 10}%最大生命。每击杀一只中毒来敌，其余中毒目标延长1秒，累计最多延长${DRAGON_POISON.maxExtraSeconds}秒。每夜可用一次。` },
+        { tactic: KING_MERCY_TACTIC, title: tacticDefinition(KING_MERCY_TACTIC).name, body: `${tacticRequirement(KING_MERCY_TACTIC)}确认修门后支付当前尔币的 ${KING_MERCY.offeringPercent}%，歼灭在场敌人（含首领），修满城门。余额达到最低门槛才可施放。冷却为 ${KING_MERCY.baseCooldownWaves} 波加累计施放次数，从施放后的下一波开始计。卸下也会继续累计成功守夜的进度。`, coinDetails: [`施放所需最低余额 ${KING_MERCY.minimumCoins}`] },
         { title: "守夜、暂停与换人", body: "守夜以固定节奏进行。装备的战技在下方，倒计时显示当前节奏下还剩几秒。按住淡紫儿瞄准时战场放慢，松手恢复。点守夜底栏右上角的“暂停”可以休息，再点“继续”即可恢复。打开面板也会临时暂停。夜间换人会保留防塔攻击冷却和本夜战技次数。" },
         { title: "防塔无人驻守", body: "无人驻守的塔不会开火。战前准备会提示空塔，点塔可安排仍在村庄的成年村民。" },
         { title: "持续守村", body: "按连续天数推进。来敌随守过的波数变强，村庄可以持续经营。" }

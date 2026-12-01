@@ -28,7 +28,7 @@ function battle(kind = 'ARROW', tactic = RAGE_TACTIC) {
 }
 test('rage learns at ten current-village wins with one exact 60-coin debit', () => {
     const t = tacticDefinition(RAGE_TACTIC);
-    assert.deepEqual([t.name, t.unlockWaves, t.coins, t.effect, t.multiplier, t.ticks * RULE.step], ['百毅靓之怒', 10, 60, 'ATTACK_DAMAGE', 1.5, 18]);
+    assert.deepEqual([t.name, t.unlockWaves, t.coins, t.effect, t.multiplier, t.ticks * RULE.step], ['塔塔发火', 10, 60, 'ATTACK_DAMAGE', 1.5, 18]);
     const s = createGame(7); s.completed = 9; s.day = 10; s.legacy.bestNight = 100; s.tactics.learned.push(SHIELD_TACTIC);
     assert.equal(tacticUnavailableReason(s, RAGE_TACTIC, 'LEARN'), '还需守住 1 波'); assert(!canLearnTactic(s));
     const old = clone(s); assert.throws(() => applyCommand(s, { type: 'TACTIC_LEARN', id: RAGE_TACTIC })); assert.deepEqual(s, old);

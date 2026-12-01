@@ -2,7 +2,7 @@ import { ROAD_PROFILE } from "../config/RoadGeometry";
 import { PADS, TowerKind } from "../game/GameConfig";
 import { GameLayout } from "./GameLayout";
 import { FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, VILLAGE_BUILDING_HEIGHTS, VILLAGE_GATE, VILLAGE_HOUSE_SCALE } from "./config/VillageSceneConfig";
-import { GroundPoint, Footprint, TOWER_VIEW, TOWER_SCREEN_LAYOUTS, VILLAGE_PROPS, LANDSCAPE_FOOTPRINTS, MOTION, CAMP_STOPS, VILLAGE_STOPS } from "./config/VillageSceneConfig";
+import { GroundPoint, Footprint, TOWER_VIEW, TOWER_SCREEN_LAYOUTS, VILLAGE_PROPS, LANDSCAPE_FOOTPRINTS, BAKED_TREE_FOOTPRINTS, MOTION, CAMP_STOPS, VILLAGE_STOPS } from "./config/VillageSceneConfig";
 export { GroundPoint, Footprint, VillageProp, TOWER_VIEW, VILLAGE_PROPS, LANDSCAPE_FOOTPRINTS, MOTION, CAMP_STOPS, WEDDING, VILLAGE_STOPS } from "./config/VillageSceneConfig";
 export function towerLaunch(index: number, _kind: TowerKind, pads: readonly GroundPoint[] = PADS): GroundPoint {
     const pad = pads[index], at = TOWER_VIEW.muzzle, scale = TOWER_VIEW.size / TOWER_VIEW.canvas;
@@ -89,6 +89,10 @@ export function layoutVillage(layout: GameLayout) {
     const landscape = LANDSCAPE_FOOTPRINTS.map((r, i) => ({ ...r,
         top: i < 2 ? layout.worldY(r.top) : layout.gateY - (830 - r.top), bottom: layout.worldY(r.bottom)
     }));
+    for (const r of BAKED_TREE_FOOTPRINTS) {
+        const bottom = layout.worldY(r.bottom);
+        landscape.push({ ...r, top: bottom - (r.bottom - r.top), bottom });
+    }
     const sign = props.find(p => p.id === "deco:friendship-road-sign")!;
     const friendshipSign = "restingSign" in authored ? {
         prop: sign, active: { x: sign.x, y: sign.y }, resting: point({ x: authored.restingSign[0], y: authored.restingSign[1] })
@@ -112,7 +116,7 @@ export class VillageNavigation {
         to: number;
         cost: number;
     }[][] = [];
-    constructor(props = VILLAGE_PROPS, landscape = LANDSCAPE_FOOTPRINTS, readonly bounds: Footprint = MOTION.bounds) {
+    constructor(props = VILLAGE_PROPS, landscape = [...LANDSCAPE_FOOTPRINTS, ...BAKED_TREE_FOOTPRINTS], readonly bounds: Footprint = MOTION.bounds) {
         // 可开合的双扇门可穿行。门柱已计入两侧城墙的碰撞块。
         this.obstacles = [...props.filter(p => p.footprint && p.id !== "building:gate").map(p => p.footprint!), ...landscape].map(r => ({
             left: r.left - MOTION.clearance, top: r.top - MOTION.clearance,

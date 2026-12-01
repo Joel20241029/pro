@@ -1,3 +1,4 @@
+import { ZhaiyiVisuals } from "./ZhaiyiVisuals";
 import { ErnanVisuals } from "./ErnanVisuals";
 import { spiced } from "../game/ErnanSortie";
 import { ZhaoVisuals, zhaoLiftPose } from "./ZhaoVisuals";
@@ -93,6 +94,7 @@ export class VillageWorld {
     private songLeiVisuals = new HeroVisuals(this.world, this.art, SONGLEI);
     private deliveryVisuals = new DeliveryHeroVisuals(this.world, this.art);
     private ernanVisuals = new ErnanVisuals(this.world, this.art);
+    private zhaiyiVisuals = new ZhaiyiVisuals(this.world, this.art);
     private zhaoVisuals = new ZhaoVisuals(this.world, this.art);
     private patrolTimer: Laya.Text | undefined;
     private patrolGlow: Laya.Sprite | undefined;
@@ -126,7 +128,7 @@ export class VillageWorld {
     private villageMotionSeconds = 0;
     private hitTop = new Laya.Point();
     private hitBottom = new Laya.Point();
-    get hasPatrolImpact() { return this.feedback.hasPatrolImpact || !!this.patrolVisuals?.hasLanding || this.deliveryVisuals.hasImpact || this.zhaoVisuals.hasImpact || this.ernanVisuals.hasImpact; }
+    get hasPatrolImpact() { return this.feedback.hasPatrolImpact || !!this.patrolVisuals?.hasLanding || this.deliveryVisuals.hasImpact || this.zhaoVisuals.hasImpact || this.ernanVisuals.hasImpact || this.zhaiyiVisuals.hasImpact; }
     get hasEnemyDeaths() { return this.feedback.deaths.size > 0; }
     constructor(private game: GameSession, private art: SpriteFrames, private ui: UiWidgets, private layout: GameLayout,
         houseClicked: (name: string, visual: BuildingVisuals) => void, personClicked: (id: string) => void, private playDefeat?: () => void,
@@ -135,7 +137,7 @@ export class VillageWorld {
         this.rage = new TowerRageEffects(this.world, art);
         this.shield = new GateShieldEffects(this.world, art);
         this.summon = new SummonChargeVisuals(this.world, art);
-        const clickNodes: Laya.Sprite[] = [this.heroVisuals.body, this.deliveryVisuals.body, this.songLeiVisuals.body, this.zhaoVisuals.body, this.ernanVisuals.body];
+        const clickNodes: Laya.Sprite[] = [this.heroVisuals.body, this.deliveryVisuals.body, this.songLeiVisuals.body, this.zhaoVisuals.body, this.ernanVisuals.body, this.zhaiyiVisuals.body];
         for (const p of this.scene.props) {
             const node = new Laya.Sprite();
             node.name = p.id;
@@ -198,8 +200,6 @@ export class VillageWorld {
                 title.wordWrap = false;
                 title.overflow = Laya.Text.SHRINK;
             }
-            if (p.canopyDetails) for (const detail of p.canopyDetails)
-                this.ui.image(node, detail.frame, p.size * detail.x, p.size * detail.y, p.size * detail.size, p.size * detail.size, false).alpha = detail.alpha;
         }
         for (let i = 0; i < RESIDENT_DISPLAY.limit; i++) {
             const s = new Laya.Sprite();
@@ -266,6 +266,7 @@ export class VillageWorld {
         this.songLeiVisuals.stroll.reset();
         this.zhaoVisuals.stroll.reset();
         this.ernanVisuals.stroll.reset();
+        this.zhaiyiVisuals.stroll.reset();
         this.heroTip.hide();
         this.deliveryTip.hide();
         this.nextHeroSpeech = HERO_SPEECH.first;
@@ -287,7 +288,7 @@ export class VillageWorld {
         const previous = this.layout, scene = layoutVillage(next);
         this.walkNavigation = this.navigation(scene);
         this.motion.relayout(this.walkNavigation, scene.stops, p => ({ x: p.x, y: next.worldY(previous.referenceY(p.y)) }));
-        for (const visual of [this.heroVisuals, this.deliveryVisuals, this.songLeiVisuals, this.zhaoVisuals, this.ernanVisuals])
+        for (const visual of [this.heroVisuals, this.deliveryVisuals, this.songLeiVisuals, this.zhaoVisuals, this.ernanVisuals, this.zhaiyiVisuals])
             visual.stroll.relayout(previous, next, this.walkNavigation);
         this.layout = next;
         this.scene = scene;
@@ -350,9 +351,8 @@ export class VillageWorld {
         for (const prop of this.scene.props) {
             if (night && DAY_ONLY_PROPS.has(prop.id)) continue;
             if (prop.ground || prop.id.startsWith("wall:") || prop.id.startsWith("deco:")) continue;
-            const tree = prop.id.startsWith("tree:");
-            const width = prop.size * (tree ? shadow.treeWidth : shadow.buildingWidth);
-            const image = this.ui.image(this.scenery, tree ? "shadow_tree" : "shadow_actor", prop.x - width * shadow.centerX + shadow.x, prop.y - width * shadow.centerY + shadow.y, width, width, false);
+            const width = prop.size * shadow.buildingWidth;
+            const image = this.ui.image(this.scenery, "shadow_actor", prop.x - width * shadow.centerX + shadow.x, prop.y - width * shadow.centerY + shadow.y, width, width, false);
             image.alpha = shadow.alpha;
         }
     }
@@ -365,7 +365,7 @@ export class VillageWorld {
         if (advancing) {
             if (s?.phase === "DAY" || s?.phase === "NIGHT") this.villageMotionSeconds += visualTime;
             const gateTraffic = daylight ? this.motion.crossingGate(this.layout.gateY)
-                : this.game.battle?.hero?.atGate === true || this.game.battle?.delivery?.atGate === true || this.game.battle?.zhao?.atGate === true;
+                : this.game.battle?.heroesAtGate === true;
             this.props.forEach(p => p.visual?.advance(visualTime, s?.phase === "NIGHT",
                 p.id === "building:gate" && gateTraffic));
             if (daylight) this.villageBuildingAmbient.advance(visualTime, false, false);
@@ -392,6 +392,7 @@ export class VillageWorld {
                     this.nextDeliverySpeech = Math.max(0, this.nextDeliverySpeech - visualDelta);
                 }
                 if (s.songLeiUnlocked) this.songLeiVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
+                if (s.zhaiyiUnlocked) this.zhaiyiVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
                 if (s.ernanUnlocked) this.ernanVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
                 if (s.zhaoUnlocked) this.zhaoVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
                 const visible = (id: string) => {
@@ -467,6 +468,7 @@ export class VillageWorld {
             this.deliveryVisuals.update(null, this.layout, [], 0, 0, false, false);
             this.songLeiVisuals.update(null, this.layout, []);
             this.ernanVisuals.update(null, this.layout, []);
+            this.zhaiyiVisuals.update(null, this.layout, []);
             this.zhaoVisuals.update(null, this.layout, [], 0, false, false);
             this.rage.update(null, []);
             this.shield.reset();
@@ -690,11 +692,13 @@ export class VillageWorld {
             dayHero && s.songLeiUnlocked === true, !this.residentCuesBlocked);
         const ernanDepth = this.ernanVisuals.update(presentation, this.layout, events, this.feedback.time,
             dayHero && s.ernanUnlocked === true, !this.residentCuesBlocked);
+        const zhaiyiDepth = this.zhaiyiVisuals.update(presentation, this.layout, events, this.feedback.time,
+            dayHero && s.zhaiyiUnlocked === true, !this.residentCuesBlocked);
         const zhaoDepth = this.zhaoVisuals.update(presentation, this.layout, events, this.feedback.time,
             dayHero && s.zhaoUnlocked === true, !this.residentCuesBlocked);
-        [...depth, ...zhaoDepth, ...rageDepth, ...shieldDepth, ...summonDepth, ...patrolDepth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...ernanDepth]
+        [...depth, ...zhaoDepth, ...rageDepth, ...shieldDepth, ...summonDepth, ...patrolDepth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...ernanDepth, ...zhaiyiDepth]
             .sort(compareDepth).forEach((p, i) => p.node.zIndex = i);
-        this.interaction.update((dayHero ? [...depth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...zhaoDepth, ...ernanDepth] : depth).sort(compareDepth));
+        this.interaction.update((dayHero ? [...depth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...zhaoDepth, ...ernanDepth, ...zhaiyiDepth] : depth).sort(compareDepth));
         return events.some(event => event.type === "mercy");
     }
 }

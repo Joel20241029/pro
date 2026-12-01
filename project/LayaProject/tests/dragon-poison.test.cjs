@@ -44,7 +44,7 @@ function stepUntil(b, tick) {
 
 test('dragon poison learns at wave 45 with one fee and survives a saved loadout round-trip', () => {
     const s = village(), t = tacticDefinition(DRAGON_POISON_TACTIC);
-    assert.deepEqual([t.name, t.buttonName, t.unlockWaves, t.usesPerNight, t.coins], ['龙龙主母', '主母', 45, 1, 230]);
+    assert.deepEqual([t.name, t.unlockWaves, t.usesPerNight, t.coins], ['过期卤汁', 45, 1, 230]);
     assert.equal(s.coins, 20);
     const old = createGame(43); old.completed = 44; old.day = 45; old.coins = 250;
     assert.throws(() => applyCommand(old, { type: 'TACTIC_LEARN', id: DRAGON_POISON_TACTIC }), /还需守住 1 波/);

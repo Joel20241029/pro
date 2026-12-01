@@ -6,6 +6,7 @@ import { PATH_LENGTH, pointAt, roadFootprintBounds, type RoadPoint } from "./Bat
 import type { Enemy } from "./BattleSimulation";
 import type { GameState } from "./GameState";
 import type { HeroTarget } from "./HeroSortie";
+import type { HeroDeparture } from "./HeroTeam";
 import { appearanceSeed } from "./EnemySeed";
 import { enemyPower } from "./Growth";
 import { waveDifficulty } from "./WaveDifficulty";
@@ -44,10 +45,20 @@ export class ErnanSortie {
     private nextAttackAt = 0;
     private primary = 0;
     private facing: RoadPoint = { x: 0, y: -1 };
+    private started: boolean;
 
-    constructor(readonly damage: number) {}
+    constructor(readonly damage: number, private readonly team?: HeroDeparture) {
+        this.started = team === undefined;
+    }
+
+    get ready() { return this.started; }
+    get atGate() { return this.ready && Math.abs(this.position.y - HERO.gateY) <= HERO.gateTriggerDistance; }
 
     advance(tick: number, targets: readonly HeroTarget[]): ErnanHit | null {
+        if (!this.started) {
+            if (tick < this.team!.firstTick || !this.team!.rotation.allow("depart", tick)) return null;
+            this.started = true;
+        }
         if (this.position.y > MOUTH.y) {
             this.move(MOUTH);
             return null;

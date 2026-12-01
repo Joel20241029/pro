@@ -1,5 +1,4 @@
 import { SUMMON_CHARGE } from "../config/TacticConfig";
-import { HERO } from "../config/HeroConfig";
 import { enemyPoint } from "../game/BattleRoad";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import type { GameLayout } from "./GameLayout";
@@ -9,14 +8,19 @@ import { WalkAnimation } from "./WalkAnimation";
 import { FEEDBACK } from "./config/FeedbackConfig";
 import { WORLD_ART } from "./config/WorldArtConfig";
 
-/** 分身使用智卓本人尺寸，进场只淡入。单位为逻辑像素和表现秒。 */
+/** 冲锋村民按普通成人的站姿定标，进场只淡入。单位为逻辑像素和表现秒。 */
 const V = { fadeDistance: 48, aftermath: .32, endFade: .22 } as const;
+/** 按冲锋队列编号循环使用四套普通成人服装，只影响表现。 */
+const MODELS = ["blue", "red", "straw", "jade"] as const;
 type Hit = Extract<CombatFeedback, { type: "summon" }>;
 type Depth = { id: string; y: number; node: Laya.Sprite };
-interface Actor { root: Laya.Sprite; dust: Laya.Sprite; body: Laya.Sprite; direction: WalkDirection; }
+interface Actor {
+    root: Laya.Sprite; dust: Laya.Sprite; body: Laya.Sprite; direction: WalkDirection;
+    model: typeof MODELS[number]; width: number;
+}
 interface Impact { node: Laya.Sprite; hit: Hit | null; seenAt: number; }
 
-/** 固定20组节点复用村长的四向行走图集。逻辑退场即时发生，短光效可在结算后继续播放。 */
+/** 冲锋队复用普通成人的四向行走图集。逻辑退场即时发生，短光效可在结算后继续播放。 */
 export class SummonChargeVisuals {
     private battle: BattleSimulation | null = null;
     private actors: Actor[] = [];
@@ -47,12 +51,15 @@ export class SummonChargeVisuals {
         if (!rush || !this.art.ready("village")) return [];
         if (!this.ring) {
             this.ring = this.sprite("SummonGateRing");
+            const widths = MODELS.map(model => this.art.widthForVisibleHeight(
+                this.art.animation(this.art.walk(model, "DOWN").clip).restFrame, WORLD_ART.villageActor.standingHeight));
             for (let i = 0; i < SUMMON_CHARGE.count; i++) {
                 const root = this.sprite(`SummonedVillager:${i}`);
                 root.stackingRoot = true;
                 const dust = this.sprite("SummonDust", root), body = this.sprite("SummonBody", root);
                 dust.visible = body.visible = true;
-                this.actors.push({ root, dust, body, direction: "UP" });
+                const modelIndex = i % MODELS.length;
+                this.actors.push({ root, dust, body, direction: "UP", model: MODELS[modelIndex], width: widths[modelIndex] });
                 this.impacts.push({ node: this.sprite(`SummonImpact:${i}`), hit: null, seenAt: 0 });
             }
         }
@@ -71,17 +78,15 @@ export class SummonChargeVisuals {
             ring.graphics.drawEllipse(0, 0, w * .75, w * .35, null, "#fff1b6", 1);
             depth.push({ id: ring.name, y: ring.y - 31, node: ring });
         }
-        const width = this.art.widthForVisibleHeight(HERO.spritePrefix + "_down_idle", WORLD_ART.villageActor.standingHeight);
         for (const unit of rush.villagers) {
-            const actor = this.actors[unit.index], { root, body, dust } = actor;
+            const actor = this.actors[unit.index], { root, body, dust, model, width } = actor;
             root.visible = !unit.retired && ending > 0;
             if (!root.visible) continue;
             root.pos(unit.at.x, layout.worldY(unit.at.y));
             root.alpha = ending * Math.min(1, unit.progress / V.fadeDistance) * (.3 + .7 * Math.min(1, rush.gathered * 2.8));
             const dx = unit.at.x - unit.from.x, dy = unit.at.y - unit.from.y;
             actor.direction = walkDirection(dx, dy, actor.direction);
-            const mirror = actor.direction === "LEFT";
-            const clip = `${HERO.spritePrefix}_${mirror ? "right" : actor.direction.toLowerCase()}_walk`;
+            const { clip, mirror } = this.art.walk(model, actor.direction);
             const frame = this.walk.frameAt(root.name, {
                 x: root.x, y: root.y, direction: actor.direction, walking: unit.distance > 0
             }, clip, width, layout);

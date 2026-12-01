@@ -36,7 +36,7 @@ function fixture() {
 }
 test('shield requires five current wins and one atomic 45-coin purchase', () => {
     const t = tacticDefinition(SHIELD_TACTIC);
-    assert.deepEqual([t.name,t.unlockWaves,t.coins,t.ticks * RULE.step,t.effect], ['二楠之盾',5,45,12,'GATE_INVULNERABLE']);
+    assert.deepEqual([t.name,t.unlockWaves,t.coins,t.ticks * RULE.step,t.effect], ['城门打烊',5,45,12,'GATE_INVULNERABLE']);
     assert(!('multiplier' in t));
     assert.throws(() => validateTactics(TACTICS.map(x => x.id === SHIELD_TACTIC ? {...x,multiplier:1} : x)));
     const s = createGame(7); s.day = 5; s.completed = 4; s.legacy.bestNight = 99;

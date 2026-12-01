@@ -52,6 +52,7 @@ export class PatrolRapid {
             !Number.isFinite(origin.y) || !Number.isFinite(muzzleDistance) || muzzleDistance < 0) return false;
         this.direction = { x: direction.x / length, y: direction.y / length };
         this.muzzle = { x: origin.x + muzzleDistance * this.direction.x, y: origin.y + muzzleDistance * this.direction.y };
+        if (!this.held) this.intervalLeft = spec.firstShotDelaySeconds;
         this.held = true;
         return true;
     }
@@ -66,19 +67,23 @@ export class PatrolRapid {
             this.reloadRemaining = Math.max(0, this.reloadRemaining - realSeconds);
             if (this.reloadRemaining < 1e-9) { this.reloadRemaining = 0; this.ammo = this.capacity; }
         }
+        this.intervalLeft -= realSeconds;
+        let fired: RapidProjectile | undefined;
         if (this.held && this.intervalLeft <= 1e-9) {
-            this.projectiles.push({ index: this.shotsFired++, at: this.muzzle, direction: this.direction });
+            fired = { index: this.shotsFired++, at: this.muzzle, direction: this.direction };
+            this.projectiles.push(fired);
             this.ammo--;
             this.intervalLeft += 1 / spec.shotsPerSecond;
             if (!this.ammo) { this.stop(); this.reloadRemaining = this.reloadSeconds; }
         }
-        this.intervalLeft -= realSeconds;
         // 半速时两发之间是 7.5 个战斗步。连射保留不足一步的余量，停火不积攒弹数。
         if (!this.held) this.intervalLeft = Math.max(0, this.intervalLeft);
         const hits: SummonCollision[] = [];
         const distance = spec.speed * realSeconds;
         for (let i = 0; i < this.projectiles.length;) {
             const bullet = this.projectiles[i], from = bullet.at;
+            // 这一控制步末才扣弹，不能拿新发的小人与发射前的运动轨迹做碰撞。
+            if (bullet === fired) { i++; continue; }
             const dx = bullet.direction.x * distance, dy = bullet.direction.y * distance;
             const to = { x: from.x + dx, y: from.y + dy };
             // 同一弹步只有普通/首领两个躯干高度，不逐怪为弹道创建临时对象。

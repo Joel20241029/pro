@@ -75,6 +75,9 @@ for(const profile of profiles) test(`${profile[0]}: safe controls, expanded vill
     assert.equal(scene.pads.length, 6);
     assert(scene.pads[0].y < scene.pads[3].y && scene.pads[3].y < scene.pads[2].y && scene.pads[2].y < scene.pads[4].y);
     assert(scene.pads[1].y < scene.pads[3].y);
+    const gateHealthTop = l.gateY + HUD.gate.barTop - HUD.gate.height - 5;
+    const sixthTowerLabelBottom = scene.pads[5].y + HUD.tower.top + HUD.tower.occupiedHeight;
+    assert(sixthTowerLabelBottom < gateHealthTop, `${name}: 塔位六连同驻守标签应在城门血量上方`);
     for (const [i, pad] of scene.pads.entries()) {
         const { footprint } = scene.props.find(p => p.id === `tower:${i}`);
         const road = ROAD_PROFILE.filter(([y]) => y >= l.referenceY(footprint.top) - 4 && y <= l.referenceY(footprint.bottom) + 4);
@@ -199,7 +202,7 @@ test('layout resize without screenTop preserves the visible popup and updates th
     const box={width:668,height:860,y:0,pos(x,y){this.x=x;this.y=y;},scale(){},getChildByName(name){assert.equal(name,'FriendRankingCanvas');return ranking;}};
     const overlay={numChildren:1,graphics:{clear(){clears++;},drawRect(){}},size(){},getChildAt(){return box;}};
     const view=Object.create(GameView.prototype), w={windowWidth:360,windowHeight:880,statusBarHeight:28,safeArea:{top:28,bottom:856,left:0,right:360}}, menu={width:88,height:32,top:32,bottom:64,left:262,right:350};
-    const village=Object.create(VillageWorld.prototype); Object.assign(village,{layout:old,scene:data.scene,motion,heroVisuals:{stroll:{relayout(){}}},deliveryVisuals:{stroll:{relayout(){}}},songLeiVisuals:{stroll:{relayout(){}}}, zhaoVisuals:{stroll:{relayout(){}}}, ernanVisuals:{stroll:{relayout(){}}},props:data.scene.props.map(p=>({...p,node:{pos(){}}}))});
+    const village=Object.create(VillageWorld.prototype); Object.assign(village,{layout:old,scene:data.scene,motion,heroVisuals:{stroll:{relayout(){}}},deliveryVisuals:{stroll:{relayout(){}}},songLeiVisuals:{stroll:{relayout(){}}}, zhaoVisuals:{stroll:{relayout(){}}}, ernanVisuals:{stroll:{relayout(){}}}, zhaiyiVisuals:{stroll:{relayout(){}}},props:data.scene.props.map(p=>({...p,node:{pos(){}}}))});
     const panels=new GamePanels(game,{}, {}, {},overlay,old,()=>{},{});
     Object.assign(view,{layout:old,village,panels,platform:{window:w,menu},root:{size(){}},overlay,tip:{pos(){}},refresh(preserve){assert.equal(preserve,true);refreshes++;}});
     const before=JSON.stringify(game);view.resize();assert.equal(view.overlay,overlay);assert.equal(view.overlay.getChildAt(0),box);assert.equal(viewportUpdates,1);

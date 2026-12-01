@@ -160,7 +160,11 @@ test('the full-size terrain uses one village atlas page and keeps its gate align
  assert.equal(table.pages.find(p=>p.id===frame.page).runtimeFile,'map/terrain_0.jpg');
  const jpg=fs.readFileSync(path.join(source,'bundles/map/terrain_0.jpg'));
  assert.equal(jpg.readUInt16BE(0),0xffd8);
- const reserves=['deco_blossom_pink','deco_bush','deco_rocks','hd_part_brace','map_gate_lane','map_road','tile_ground_grass'];
+ assert.equal(asset.provenance.treeCompositeHash,sha(path.join(source,asset.sourceSheet)));
+ const retiredTrees=['deco_tree_oak','deco_tree_pine','shadow_tree','deco_apple_pair','deco_pear_pair',
+  'deco_blossom_ivory','deco_blossom_pink','deco_bush','deco_rocks'];
+ for (const id of retiredTrees) assert(!table.frames[id] && !recipe.assets.some(entry=>entry.id===id),id);
+ const reserves=['hd_part_brace','map_gate_lane','map_road','tile_ground_grass'];
  const retained = recipe.assets.filter(a=>!a.runtime).map(a=>a.id);
  for(const id of reserves)assert(retained.includes(id),id);
  for(const id of retained)assert(!table.frames[id],id);

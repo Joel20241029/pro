@@ -1,3 +1,6 @@
+import { ZHAIYI } from "../../config/ZhaiyiHeroConfig";
+import { HERO_TEAM } from "../../config/HeroTeamConfig";
+import { selectedHeroes } from "../../game/HeroTeam";
 import { ERNAN } from "../../config/ErnanHeroConfig";
 import { ZHAO } from "../../config/ZhaoHeroConfig";
 import { nightRewardMultiplier } from "../../config/ShopConfig";
@@ -150,14 +153,24 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
     ctx.ui.label(patrol, captain ? rapid ? PATROL.rapid.name : PATROL.spin.name : `${PATROL.role}待任命`,
         132, 49, 330, 32, captain ? C.ink : C.muted, true, 49);
     ctx.ui.button(patrol, "?", 499, 29, 61, () => ctx.open({ type: "nightPatrolHelp", back: p }), C.muted, 56);
-    const hero = s.selectedHero === ERNAN.actorId ? ERNAN : s.selectedHero === ZHAO.actorId ? ZHAO : s.selectedHero === SONGLEI.actorId ? SONGLEI : s.selectedHero === DELIVERY_HERO.actorId ? DELIVERY_HERO : HERO;
+    const portraits = [HERO, DELIVERY_HERO, SONGLEI, ZHAO, ERNAN, ZHAIYI];
+    const team = selectedHeroes(s);
     const heroRow = new Laya.Sprite();
     heroRow.y = patrol.y + v.patrol + v.gap; body.content.addChild(heroRow);
     ctx.art.panel(heroRow, "panel_card", cardWidth, v.hero);
-    ctx.ui.image(heroRow, hero.portrait, 19, 10, 92);
-    ctx.ui.label(heroRow, "出战英雄", 132, 17, 302, 25, C.muted, false, 31);
-    const heroName = ctx.ui.label(heroRow, hero.name, 132, 49, 302, 32, C.ink, true, 49);
-    heroName.overflow = Laya.Text.SHRINK;
+    const teamCount = ctx.ui.label(heroRow, `出战英雄 ${team.length}/${HERO_TEAM.limit}`, 16, 40, 154, 22, C.ink, true, 33);
+    teamCount.wordWrap = false; teamCount.overflow = Laya.Text.SHRINK;
+    for (let index = 0; index < HERO_TEAM.limit; index++) {
+        const hero = portraits.find(entry => entry.actorId === team[index]);
+        const x = 172 + index * 84;
+        if (hero) {
+            ctx.ui.image(heroRow, hero.portrait, x + 8, 6, 56);
+            const name = ctx.ui.label(heroRow, hero.name, x - 3, 70, 82, 18, C.muted, true, 31);
+            name.align = "center"; name.wordWrap = false; name.overflow = Laya.Text.SHRINK;
+        } else {
+            ctx.ui.label(heroRow, "空位", x + 13, 43, 60, 21, C.muted, false, 27);
+        }
+    }
     ctx.ui.button(heroRow, "更换", 445, 28, 116, () => ctx.open({ type: "heroCommittee", back: p }), C.green, 56, day);
 
     const buttonTop = height - UI.action.bottom - UI.action.pairHeight;

@@ -4,10 +4,10 @@ import { requireRule, spend } from "./VillageStateOps";
 
 export type TacticAction = "LEARN" | "EQUIP";
 export function equippedTactics(s: GameState) { return [s.tactics.equipped, ...(s.tactics.extraSlots ?? [])]; }
-/** 读实时余额，确认面板与提交共用同一献纳报价。 */
+/** 读实时余额，确认面板与提交共用同一修门报价。 */
 export function mercyOffering(s: Pick<GameState, "coins">) {
     const coins = Math.max(KING_MERCY.minimumCoins, Math.ceil(s.coins * KING_MERCY.offeringPercent / 100));
-    return { coins, reason: s.coins < coins ? `需要至少 ${KING_MERCY.minimumCoins} 尔币，祈求未成` : null };
+    return { coins, reason: s.coins < coins ? `修门至少需要 ${KING_MERCY.minimumCoins} 尔币` : null };
 }
 /** 已学会的传承战技始终可见；其余守住对应波数才揭晓，列表和说明书共用。 */
 export function tacticRevealed(s: GameState, id: string): boolean {

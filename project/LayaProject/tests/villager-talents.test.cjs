@@ -64,7 +64,7 @@ test('nimble rapid captain empties the actual magazine at normal cadence and rel
     for (const gun of [plain,rapid]) {
         assert(gun.aim({x:0,y:-1}, spec.origin, spec.muzzleDistance));
         const tick = 1 / 60;
-        for (let i = 0; i <= (gun.capacity - 1) * 60 / spec.shotsPerSecond; i++) gun.advance(tick, []);
+        for (let i = 0; i < (spec.firstShotDelaySeconds + (gun.capacity - 1) / spec.shotsPerSecond) * 60; i++) gun.advance(tick, []);
         assert.equal(gun.ammo, 0);
     }
     assert.equal(plain.reloadRemaining,4);

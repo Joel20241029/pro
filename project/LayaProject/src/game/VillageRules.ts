@@ -1,3 +1,5 @@
+import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
+import { zhaiyiRecruitmentReason } from "./ZhaiyiSortie";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { ernanRecruitmentReason } from "./ErnanSortie";
 import { HERO_BALANCE, ZHAO, ZHAO_OUTLET_RETURN } from "../config/ZhaoHeroConfig";
@@ -8,10 +10,12 @@ import { PATROL_MODE, PatrolMode } from "../config/PatrolConfig";
 import { STARTER_AMMO, TOWER_BUILD_COINS } from "../config/DefenseConfig";
 import { towerFlag } from "./EnemySeed";
 import { HERO, SLOWER_HERO_SORTIE, SONGLEI } from "../config/HeroConfig";
+import { HERO_TEAM } from "../config/HeroTeamConfig";
 import { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import { deliveryRecruitmentReason } from "./DeliverySortie";
 import { songLeiRecruitmentReason } from "./HeroSortie";
 import { GameState, HeroChoice, ownsTowerAmmo, isElder, isAvailableAdult, Job, nightReturnPoint, Person } from "./GameState";
+import { heroAvailable, selectedHeroes, validHeroTeam } from "./HeroTeam";
 import type { ExpeditionRoute } from "../config/ExpeditionConfig";
 import { settleExpedition, startExpedition } from "./Expedition";
 import { SeededRandom } from "./SeededRandom";
@@ -71,10 +75,13 @@ export type Command = {
 } | {
     type: "PATROL_UPGRADE";
 } | {
-    type: "RECRUIT_DELIVERY" | "RECRUIT_SONGLEI" | "RECRUIT_ZHAO" | "RECRUIT_ERNAN";
+    type: "RECRUIT_DELIVERY" | "RECRUIT_SONGLEI" | "RECRUIT_ZHAO" | "RECRUIT_ERNAN" | "RECRUIT_ZHAIYI";
 } | {
     type: "SELECT_HERO";
     id: HeroChoice;
+} | {
+    type: "SET_HERO_TEAM";
+    ids: readonly HeroChoice[];
 } | {
     type: "PATROL_CAPTAIN";
     id: string;
@@ -194,12 +201,23 @@ export function applyCommand(s: GameState, c: Command) {
             s.ernanUnlocked = true;
             break;
         }
+        case "RECRUIT_ZHAIYI": {
+            requireRule(s.phase === "DAY", "只能在白天招募");
+            const reason = zhaiyiRecruitmentReason(s);
+            requireRule(reason === null, reason ?? "");
+            spend(s, ZHAIYI.recruitment.coins);
+            s.zhaiyiUnlocked = true;
+            break;
+        }
         case "SELECT_HERO":
-            requireRule(c.id === HERO.actorId || (c.id === DELIVERY_HERO.actorId && s.deliveryUnlocked === true) ||
-                (c.id === SONGLEI.actorId && s.songLeiUnlocked === true) ||
-                (c.id === ZHAO.actorId && s.zhaoUnlocked === true) ||
-                (c.id === ERNAN.actorId && s.ernanUnlocked === true), "此英雄尚未加入村庄");
+            requireRule(heroAvailable(s, c.id), "此英雄尚未加入村庄");
             s.selectedHero = c.id;
+            delete s.selectedHeroes;
+            break;
+        case "SET_HERO_TEAM":
+            requireRule(validHeroTeam(s, c.ids), `请选择 1–${HERO_TEAM.limit} 名不同的已招募英雄`);
+            s.selectedHeroes = c.ids.slice();
+            delete s.selectedHero;
             break;
         case "TACTIC_LEARN":
         case "TACTIC_EQUIP":
@@ -347,16 +365,17 @@ export function applyCommand(s: GameState, c: Command) {
         case "NIGHT": {
             requireRule(s.wave !== null, "波次未准备好");
             autoAssignNightDuties(s);
-            const reward = economy(s);
+            const reward = economy(s), heroes = selectedHeroes(s);
+            const lineup = heroes.length > 1 ? { activeHeroes: [...heroes], heroTeamRules: HERO_TEAM.rules } : { activeHero: heroes[0] };
             s.night = { adults: s.people.filter(p => isAvailableAdult(s, p)).map(p => p.id), elders: s.people.filter(isElder).map(p => p.id),
-                reward, tactic: s.tactics.equipped, activeHero: s.selectedHero ?? HERO.actorId, extendedHeroSortie: SLOWER_HERO_SORTIE,
+                reward, tactic: s.tactics.equipped, ...lineup, extendedHeroSortie: SLOWER_HERO_SORTIE,
                 reinforcedEnemies: true, spreadEnemyFormation: true, heroBalance: HERO_BALANCE, returnPoint: nightReturnPoint(s) };
             if (s.rewardDie !== undefined) {
                 s.night.rewardDie = s.rewardDie;
                 delete s.rewardDie;
             }
-            if (s.night.activeHero === DELIVERY_HERO.actorId) s.night.deliveryPatrol = DELIVERY_PATROL_HUNT;
-            if (s.night.activeHero === ZHAO.actorId) s.night.zhaoReturn = ZHAO_OUTLET_RETURN;
+            if (heroes.includes(DELIVERY_HERO.actorId)) s.night.deliveryPatrol = DELIVERY_PATROL_HUNT;
+            if (heroes.includes(ZHAO.actorId)) s.night.zhaoReturn = ZHAO_OUTLET_RETURN;
             if (s.tactics.extraSlots) s.night.extraSlots = s.tactics.extraSlots.slice();
             if (s.patrol.captain) {
                 s.night.patrolSquad = true;

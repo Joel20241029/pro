@@ -8,7 +8,6 @@ import type { SpriteFrames } from "./SpriteFrames";
 import { WORLD_ART } from "./config/WorldArtConfig";
 
 type Gun = NonNullable<NonNullable<BattleSimulation["patrol"]>["rapid"]>;
-const TRACERS = ["#ffd477", "#e8bcff", "#a7ebe2"] as const;
 // Both 228px barrel views have the same pivot-to-bore distance. The rear view
 // points vertically up like the previous battle sprite; the profile angles up-right.
 // The flash, return stroke and smoke all finish within one normal firing interval.
@@ -131,9 +130,6 @@ export class PatrolRapidView {
         }
         for (let i=0; i<rapid.projectiles.length; i++) {
             const shot = rapid.projectiles[i], ax = shot.at.x, ay = layout.worldY(shot.at.y);
-            const by = layout.worldY(shot.at.y - 32*shot.direction.y);
-            const bx = ax - 32*shot.direction.x;
-            g.drawLine(bx,by,ax,ay,TRACERS[shot.index % TRACERS.length],6);
             const body = this.bullets[i] ?? (this.bullets[i] = this.root.addChildAt(new Laya.Sprite(), this.root.getChildIndex(this.fx)));
             body.mouseEnabled = false; body.visible = true;
             const frame = PATROL_ACTOR_FRAMES[shot.index % PATROL_ACTOR_FRAMES.length];
@@ -152,7 +148,7 @@ export class PatrolRapidView {
         this.ammo.text = rapid.reloadRemaining > 0 ? `补弹 ${Math.ceil(rapid.reloadRemaining)} 秒` : `余弹 ${rapid.ammo} / ${rapid.capacity}`;
         if (showHint) {
             this.hintBounds.setTo(x, y - PATROL.rapid.muzzleDistance - 8, 0, 0);
-            if (!this.hint.visible) this.hint.show("按住枪架后拉，拉住扫射", () => ({ node: this.root, bounds: this.hintBounds }));
+            if (!this.hint.visible) this.hint.show("按住枪架或后方，后拉瞄准", () => ({ node: this.root, bounds: this.hintBounds }));
             this.hint.advance(dt);
         } else if (this.hint.visible) this.hint.hide();
     }

@@ -3,12 +3,12 @@ export const WORLD_ART = {
     // 进村阶段的整图，将图集 pivot.y 当作墙脚线，随 GameLayout 映射战场和居民区。
     terrain: "map_scene",
     dayTint: "#ffffff", nightTint: "#9ca9bd",
-    // 以成年村民和英雄的正面待机可见高度为城内外共同基准；步速另由路线决定。
+    // 正面待机可见高度是城内外共同基准。一秒一轮、每轮两步是英雄共用的视觉节奏。
     villageActor: { standingHeight: 96, walkCycleSeconds: 1 },
     // 开战前预分配原有存活及退场表现的常用节点，三倍怪群按实际可见数追加。
     enemyPoolReserve: 80,
     // 阴影贴图中心位于192画布约(96,142)，软边保留alpha。地面投影向右下偏移，照明来自左上。
-    shadow: { centerX: .5, centerY: .74, actorWidth: .72, buildingWidth: .94, treeWidth: .88, alpha: .36, x: 4, y: 3 },
+    shadow: { centerX: .5, centerY: .74, actorWidth: .72, buildingWidth: .94, alpha: .36, x: 4, y: 3 },
     // 真圆贴图旋转后由父节点投影成固定椭圆，由人物自然遮挡后缘。
     qualityRing: {
         frames: { ELITE: "fx_quality_elite", HERO: "fx_quality_hero", LEGENDARY: "fx_quality_legendary" },

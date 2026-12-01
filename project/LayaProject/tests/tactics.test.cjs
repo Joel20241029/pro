@@ -42,8 +42,12 @@ function fixture(s = state()) {
     return { game: reopen(), reopen, port, values, writes };
 }
 
-test('production includes the summon while preserving the free heart combat parameters', () => {
+test('the production display names are separate from stable tactic IDs and the free tactic parameters', () => {
     assert.deepEqual(production.map(t => t.id), [DEFAULT_TACTIC, SHIELD_TACTIC, RAGE_TACTIC, SPLIT_TACTIC, BLAST_TACTIC, MIND_LOCK_TACTIC, "MINGBO_HAND_SPEED", SUMMON_TACTIC, ZHOU_LOVE_TACTIC, DRAGON_POISON_TACTIC, KING_MERCY_TACTIC]);
+    assert.deepEqual(production.map(t => t.name), [
+        '全塔加班', '城门打烊', '塔塔发火', '一炮管三家', '脚下有惊喜', '全体罚站',
+        '手指打卡', '临时工来了', '村口抽签', '过期卤汁', '加钱修门'
+    ]);
     const t = production[0];
     assert.equal(t.coins + t.unlockWaves, 0);
     assert.equal(t.ticks, RULE.bellTicks); assert.equal(t.multiplier, RULE.bellSpeedMultiplier);

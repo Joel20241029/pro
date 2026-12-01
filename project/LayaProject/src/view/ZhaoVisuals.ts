@@ -7,12 +7,13 @@ import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
 import type { WorldItem } from "./WorldInteraction";
 import { WORLD_ART } from "./config/WorldArtConfig";
+import { drawHeroGroundShadow } from "./HeroGroundShadow";
 
 const STOPS = [{ x: 448, y: 926 }, { x: 483, y: 979 }, { x: 419, y: 1001 }, { x: 405, y: 947 }] as const;
-/** 已审轮辐四相按实际移动距离前进。战斗光环尺寸只控制画面，不影响命中判定。 */
+/** 左右轮辐已有四相整帧。战斗光环尺寸只控制画面。 */
 const FX = {
     lift: 57, outletLift: 94, topPadding: 6, rampSeconds: .38, fallSeconds: .33, impactSeconds: .42,
-    wheelPhaseDistance: 8, wheelPhases: 4, legacyCanvasWidth: 153, wheelHubX: 8,
+    wheelPhases: 4, legacyCanvasWidth: 153, wheelHubX: 8,
     purple: "#a171ff", core: "#f4e4ff", dim: "#634ba8", amber: "#ffc079"
 } as const;
 
@@ -43,17 +44,18 @@ type Impact = { event: Extract<CombatFeedback, { type: "zhaoHit" | "zhaoFall" }>
 export class ZhaoVisuals {
     readonly stroll = new HeroStroll(STOPS);
     readonly body = new Laya.Sprite();
+    private readonly shadow = new Laya.Sprite();
     private readonly effects = new Laya.Sprite();
     private readonly impacts: Impact[] = [];
     private battle: BattleSimulation | null = null;
-    private at: { x: number; y: number } | null = null;
-    private distance = 0;
 
     constructor(world: Laya.Sprite, private readonly art: SpriteFrames) {
         this.body.name = ZHAO.actorId;
         this.body.hitArea = new Laya.Rectangle();
+        this.shadow.name = "HeroShadow:zhaoliang";
+        this.shadow.graphics.drawEllipse(0, 1, 19, 5, "rgba(48,29,31,.38)", null, 0);
         this.effects.name = "ZhaoGravityWave";
-        for (const node of [this.body, this.effects]) {
+        for (const node of [this.shadow, this.body, this.effects]) {
             node.visible = node.mouseEnabled = false;
             world.addChild(node);
         }
@@ -65,14 +67,12 @@ export class ZhaoVisuals {
         day: boolean, pickable: boolean): WorldItem[] {
         if (this.battle !== battle) {
             this.impacts.length = 0;
-            this.at = null;
-            this.distance = 0;
         }
         this.battle = battle;
-        const zhao = battle?.zhao;
+        const zhao = battle?.heroReady(ZHAO.actorId) ? battle.zhao : null;
         const active = this.art.ready("night") && zhao && !battle.outcome && zhao.phase !== "resting" ? zhao : null;
         const strolling = day && this.art.ready("village");
-        this.body.visible = !!active || strolling;
+        this.body.visible = this.shadow.visible = !!active || strolling;
         this.body.mouseEnabled = strolling && pickable;
         this.effects.visible = !!zhao && this.art.ready("night");
         const depth: WorldItem[] = [];
@@ -87,15 +87,10 @@ export class ZhaoVisuals {
             const at = pos ? { x: pos.x, y: layout.worldY(pos.y) } : this.stroll.position(layout);
             const direction = (active?.direction ?? this.stroll.direction).toLowerCase();
             const side = direction === "left" || direction === "right";
-            let moving = this.stroll.walking;
-            if (active) {
-                const step = this.at ? Math.hypot(pos.x - this.at.x, pos.y - this.at.y) : 0;
-                moving = step > 0;
-                this.distance += step;
-                this.at = { ...pos };
-            } else this.at = null;
+            const moving = active ? active.phase === "ridingOut" || active.phase === "ridingBack" || active.walking
+                : this.stroll.walking;
             const root = `${ZHAO.spritePrefix}_${direction}`;
-            const phase = Math.floor((active ? this.distance : this.stroll.travel.distance) / FX.wheelPhaseDistance) % FX.wheelPhases;
+            const phase = Math.floor(clock / WORLD_ART.villageActor.walkCycleSeconds * FX.wheelPhases) % FX.wheelPhases;
             let frame = root + (side ? `_roll_0${moving ? phase : 0}` : "_idle");
             if (active && active.attackAt !== null) {
                 if (direction === "right" && (active.flight || tick > active.attackAt))
@@ -110,8 +105,10 @@ export class ZhaoVisuals {
             }
             this.art.applyFrame(this.body, frame, width);
             this.body.pos(at.x, at.y);
+            drawHeroGroundShadow(this.shadow, this.art, frame, at, width);
             if (strolling) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
-            depth.push({ id: ZHAO.actorId, node: this.body, y: at.y });
+            depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
+                { id: ZHAO.actorId, node: this.body, y: at.y });
         }
         if (!this.effects.visible) return depth;
         const flight = zhao.flight;

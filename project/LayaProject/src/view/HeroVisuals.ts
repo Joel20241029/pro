@@ -6,6 +6,7 @@ import { HeroStroll } from "./HeroStroll";
 import { HERO, SONGLEI } from "../config/HeroConfig";
 import { WORLD_ART } from "./config/WorldArtConfig";
 import { WalkAnimation } from "./WalkAnimation";
+import { drawHeroGroundShadow } from "./HeroGroundShadow";
 
 type HeroStrike = Extract<CombatFeedback, { type: "heroHit" }>;
 export const HERO_ACTOR_ID = HERO.actorId;
@@ -33,7 +34,7 @@ export class HeroVisuals {
 
     constructor(world: Laya.Sprite, private art: SpriteFrames, private readonly model: typeof HERO | typeof SONGLEI = HERO) {
         this.stroll = new HeroStroll(model === SONGLEI ? SONGLEI_STROLL : STROLL);
-        this.walk = new WalkAnimation(art);
+        this.walk = new WalkAnimation(art, WORLD_ART.villageActor.walkCycleSeconds);
         this.body.name = model.actorId;
         this.body.hitArea = new Laya.Rectangle();
         this.shadow.name = model === SONGLEI ? "HeroShadow:songlei" : "HeroShadow:zhizhuo";
@@ -53,10 +54,10 @@ export class HeroVisuals {
             this.walk.reset();
         }
         this.battle = battle;
-        const hero = battle?.hero?.actorId === this.model.actorId ? battle.hero : null;
+        const hero = battle?.heroReady(this.model.actorId) ? battle.meleeHero(this.model.actorId) : null;
         // 电棍命中只在受击怪物上播放闪电，挥空也不显示命中光效。
         if (this.contact?.drawTick !== battle?.tick) this.contact = null;
-        if (hero) for (const hit of events) if (hit.type === "heroHit") {
+        if (hero) for (const hit of events) if (hit.type === "heroHit" && (hit.actorId === undefined || hit.actorId === this.model.actorId)) {
             if (hit.hurt.length) this.contact = { hit, drawTick: battle!.tick, since: time };
             if (!hit.electric) this.strikes.push({ hit, since: time });
         }
@@ -84,9 +85,7 @@ export class HeroVisuals {
             const combatPosition = contact?.at ?? nightPose?.position;
             const at = combatPosition ? { x: combatPosition.x, y: layout.worldY(combatPosition.y) }
                 : this.stroll.position(layout);
-            const villageWalk = strolling && !nightPose;
-            const travel = villageWalk ? this.stroll.travel : undefined;
-            const walkFrame = this.walk.frameAt(this.model.actorId, { ...at, direction, walking: motion === "walk", travel },
+            const walkFrame = this.walk.frameAt(this.model.actorId, { ...at, direction, walking: motion === "walk" },
                 root + "_walk", width, layout, time);
             const attackTime = contact ? HERO.attackSeconds * HERO.strikeFrames[contact.strike] / HERO.attackFrames : nightPose?.motionSeconds;
             const frame = motion === "attack" ? this.art.frameId(root + "_attack", attackTime!) : walkFrame;
@@ -95,7 +94,7 @@ export class HeroVisuals {
             this.body.pos(at.x, at.y);
             if (strolling) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
             this.shadow.scaleX = this.shadow.scaleY = poseScale;
-            this.shadow.pos(at.x, at.y);
+            drawHeroGroundShadow(this.shadow, this.art, frame, at, width, mirror);
             depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
                 { id: this.body.name, node: this.body, y: at.y });
         } else this.walk.reset();

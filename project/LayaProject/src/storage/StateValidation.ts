@@ -1,8 +1,10 @@
+import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { HERO_BALANCE, ZHAO, ZHAO_RETURN, ZHAO_SLOW_RETURN, ZHAO_OUTLET_RETURN } from "../config/ZhaoHeroConfig";
 import { PATROL, PATROL_MODE } from "../config/PatrolConfig";
 import { LIANG_ESSENCE, YUEXIU_DICE } from "../config/ShopConfig";
-import { HERO, SLOWER_HERO_SORTIE, SONGLEI } from "../config/HeroConfig";
+import { SLOWER_HERO_SORTIE, SONGLEI } from "../config/HeroConfig";
+import { HERO_TEAM } from "../config/HeroTeamConfig";
 import { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import { patrolSpinStats, patrolStats } from "../game/PatrolRules";
 import { validDailyTaskDay } from "../game/DailyTaskState";
@@ -10,6 +12,7 @@ import { VILLAGER_QUALITY } from "../config/VillagerQuality";
 import { SEWING } from "../config/RuleConfig";
 import { ADULT_APPEARANCE, ENEMIES, PADS, RULE, TOWERS, TRAITS } from "../game/GameConfig";
 import { GameState, isElder, isWorkingAdult, isAvailableAdult, Person } from "../game/GameState";
+import { heroAvailable, validHeroTeam } from "../game/HeroTeam";
 import { validExpedition } from "../game/Expedition";
 import { gateCapacity, levelPower, sewingDayCap, sewingSlots, upgradeCost } from "../game/Growth";
 import { validGiftDate } from "../game/DailyRation";
@@ -49,11 +52,10 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
     check(s.deliveryUnlocked === undefined || (s.deliveryUnlocked === true && s.completed >= DELIVERY_HERO.recruitment.waves), "外卖大王招募状态无效");
     check(s.songLeiUnlocked === undefined || (s.songLeiUnlocked === true && s.completed >= SONGLEI.recruitment.waves), "宋磊招募状态无效");
     check(s.zhaoUnlocked === undefined || (s.zhaoUnlocked === true && s.completed >= ZHAO.recruitment.waves), "赵靓招募状态无效");
+    check(s.zhaiyiUnlocked === undefined || (s.zhaiyiUnlocked === true && s.completed >= ZHAIYI.recruitment.waves), "翟毅招募状态无效");
     check(s.ernanUnlocked === undefined || (s.ernanUnlocked === true && s.completed >= ERNAN.recruitment.waves), "二楠招募状态无效");
-    const heroAvailable = (id: unknown) => id === HERO.actorId || (id === DELIVERY_HERO.actorId && s.deliveryUnlocked === true) ||
-        (id === SONGLEI.actorId && s.songLeiUnlocked === true) || (id === ZHAO.actorId && s.zhaoUnlocked === true) ||
-        (id === ERNAN.actorId && s.ernanUnlocked === true);
-    check(s.selectedHero === undefined || heroAvailable(s.selectedHero), "出战英雄无效");
+    check(s.selectedHero === undefined || heroAvailable(s, s.selectedHero), "出战英雄无效");
+    check(s.selectedHeroes === undefined || s.selectedHero === undefined && validHeroTeam(s, s.selectedHeroes), "出战名单无效");
     check(["DAY", "NIGHT", "DAWN", "GAME_OVER"].includes(s.phase));
     check(s.tactics && ids(s.tactics.learned, TACTICS.length) && s.tactics.learned.includes(DEFAULT_TACTIC) &&
         s.tactics.learned.every(id => TACTICS.some(t => t.id === id)) && s.tactics.learned.includes(s.tactics.equipped), "战技存档无效");
@@ -61,7 +63,7 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
     const mercy = s.tactics.mercyCooldown;
     if (mercy !== undefined) {
         check(mercy && int(mercy.casts, 1, Number.MAX_SAFE_INTEGER - KING_MERCY.baseCooldownWaves) &&
-            int(mercy.wavesLeft, 0, KING_MERCY.baseCooldownWaves + mercy.casts) && s.tactics.learned.includes(KING_MERCY_TACTIC), "怜悯冷却存档无效");
+            int(mercy.wavesLeft, 0, KING_MERCY.baseCooldownWaves + mercy.casts) && s.tactics.learned.includes(KING_MERCY_TACTIC), "修门冷却存档无效");
     }
     if (extra !== undefined) {
         check(Array.isArray(extra) && extra.length <= TACTIC_SLOTS.length && extra.every(id => id === null || s.tactics.learned.includes(id)), "战技槽存档无效");
@@ -144,14 +146,23 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
     if (s.phase === "NIGHT") {
         check(s.night && s.night.tactic === s.tactics.equipped, "本夜战技快照不一致");
         if (s.night.activeHero !== undefined)
-            check(heroAvailable(s.night.activeHero) && s.night.heroSortie === undefined && s.night.deliveryHero === undefined, "本夜出战英雄快照无效");
+            check(heroAvailable(s, s.night.activeHero) && s.night.heroSortie === undefined && s.night.deliveryHero === undefined, "本夜出战英雄快照无效");
+        if (s.night.activeHeroes !== undefined || s.night.heroTeamRules !== undefined) {
+            check(s.night.heroTeamRules === HERO_TEAM.rules && validHeroTeam(s, s.night.activeHeroes, 2) && s.night.activeHero === undefined &&
+                s.night.heroSortie === undefined && s.night.deliveryHero === undefined && s.night.heroBalance === HERO_BALANCE, "本夜出战名单快照无效");
+            if (s.night.activeHeroes.includes(DELIVERY_HERO.actorId))
+                check(s.night.deliveryPatrol === DELIVERY_PATROL_HUNT, "本夜大王巡路快照无效");
+            if (s.night.activeHeroes.includes(ZHAO.actorId))
+                check(s.night.zhaoReturn === ZHAO_OUTLET_RETURN, "本夜赵靓回抛快照无效");
+        }
+        const heroes = s.night.activeHeroes ?? [s.night.activeHero];
         check(s.night.heroBalance === undefined || s.night.heroBalance === HERO_BALANCE, "英雄平衡快照无效");
-        check(s.night.activeHero !== ZHAO.actorId || s.night.heroBalance === HERO_BALANCE, "赵靓出战缺少规则标记");
+        check(!heroes.includes(ZHAO.actorId) || s.night.heroBalance === HERO_BALANCE, "赵靓出战缺少规则标记");
         check(s.night.zhaoReturn === undefined ||
-            (s.night.zhaoReturn === ZHAO_RETURN || s.night.zhaoReturn === ZHAO_SLOW_RETURN || s.night.zhaoReturn === ZHAO_OUTLET_RETURN) && s.night.activeHero === ZHAO.actorId, "赵靓回抛快照无效");
+            (s.night.zhaoReturn === ZHAO_RETURN || s.night.zhaoReturn === ZHAO_SLOW_RETURN || s.night.zhaoReturn === ZHAO_OUTLET_RETURN) && heroes.includes(ZHAO.actorId), "赵靓回抛快照无效");
         if (s.night.deliveryPatrol !== undefined)
             check((s.night.deliveryPatrol === true || s.night.deliveryPatrol === DELIVERY_PATROL_HUNT) &&
-                s.night.activeHero === DELIVERY_HERO.actorId, "本夜大王巡路快照无效");
+                heroes.includes(DELIVERY_HERO.actorId), "本夜大王巡路快照无效");
         if (s.night.heroSortie !== undefined) check(s.night.heroSortie === true, "本夜英雄快照无效");
         if (s.night.deliveryHero !== undefined) check(s.night.deliveryHero === true && s.deliveryUnlocked === true, "本夜外卖大王快照无效");
         if (s.night.extendedHeroSortie !== undefined)
@@ -164,7 +175,7 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
             check(back.dailyTasks === undefined || validDailyTaskDay(back.dailyTasks), "战前任务进度无效");
             const cooldown = back.mercyCooldown;
             if (cooldown !== undefined) check(cooldown && mercy && int(cooldown.casts, 1, mercy.casts) &&
-                int(cooldown.wavesLeft, 0, KING_MERCY.baseCooldownWaves + cooldown.casts), "战前怜悯冷却无效");
+                int(cooldown.wavesLeft, 0, KING_MERCY.baseCooldownWaves + cooldown.casts), "战前修门冷却无效");
         }
         const reward = s.night.reward;
         if (reward !== undefined) {
@@ -190,7 +201,7 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
             nightExtra.every((id, i) => id === extra[i]), "本夜战技槽快照不一致");
         if (s.night.mercySpent !== undefined) {
             check(s.night.mercySpent === true && (s.night.tactic === KING_MERCY_TACTIC || nightExtra?.includes(KING_MERCY_TACTIC)) &&
-                mercy && mercy.wavesLeft === KING_MERCY.baseCooldownWaves + mercy.casts, "本夜怜悯存档无效");
+                mercy && mercy.wavesLeft === KING_MERCY.baseCooldownWaves + mercy.casts, "本夜修门存档无效");
         }
         check(s.night && ids(s.night.adults, RULE.populationCap) && ids(s.night.elders, RULE.populationCap) &&
             (s.night.hungry === undefined || s.night.hungry === true));

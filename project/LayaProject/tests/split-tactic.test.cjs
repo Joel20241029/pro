@@ -35,7 +35,7 @@ const shots = b => b.feedback.filter(e => e.type === 'shot');
 test('split uses the approved name, cost, fifteen current-village wins and fifteen combat seconds', () => {
     const t = tacticDefinition(SPLIT_TACTIC);
     assert.deepEqual([t.name, t.effect, t.targets, t.ticks * RULE.step, t.unlockWaves, t.coins],
-        ['分裂术·超', 'MULTI_TARGET', 3, 15, 15, 80]);
+        ['一炮管三家', 'MULTI_TARGET', 3, 15, 15, 80]);
     const s = createGame(7); s.completed = 14; s.day = 15; s.legacy.bestNight = 100;
     assert.equal(tacticUnavailableReason(s, SPLIT_TACTIC, 'LEARN'), '还需守住 1 波');
     const before = clone(s); assert.throws(() => applyCommand(s, { type: 'TACTIC_LEARN', id: SPLIT_TACTIC })); assert.deepEqual(s, before);

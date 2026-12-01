@@ -1,10 +1,10 @@
 import { ERNAN } from "../config/ErnanHeroConfig";
-import { RULE } from "../config/RuleConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import type { GameLayout } from "./GameLayout";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
 import { WalkAnimation } from "./WalkAnimation";
+import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import type { WorldItem } from "./WorldInteraction";
 import { WORLD_ART } from "./config/WorldArtConfig";
 
@@ -22,7 +22,7 @@ export class ErnanVisuals {
     private contact: { event: Extract<CombatFeedback, { type: "ernanHit" }>; at: number } | null = null;
 
     constructor(world: Laya.Sprite, private readonly art: SpriteFrames) {
-        this.walk = new WalkAnimation(art);
+        this.walk = new WalkAnimation(art, WORLD_ART.villageActor.walkCycleSeconds);
         this.body.name = ERNAN.actorId;
         this.body.hitArea = new Laya.Rectangle();
         this.shadow.name = "HeroShadow:ernan";
@@ -42,7 +42,7 @@ export class ErnanVisuals {
             this.walk.reset();
             this.contact = null;
         }
-        const hero = battle?.ernan;
+        const hero = battle?.heroReady(ERNAN.actorId) ? battle.ernan : null;
         if (this.contact && time - this.contact.at >= CONTACT_VISIBLE_SECONDS) this.contact = null;
         for (const event of events) if (event.type === "ernanHit" && event.hurt.length)
             this.contact = { event, at: time };
@@ -60,14 +60,12 @@ export class ErnanVisuals {
         const position = contact?.at ?? active?.position;
         const at = position ? { x: position.x, y: layout.worldY(position.y) } : this.stroll.position(layout);
         const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
-        const travel = active ? { distance: active.walkDistance,
-            cycleDistance: ERNAN.walkSpeed * RULE.battleSpeed * WORLD_ART.villageActor.walkCycleSeconds } : this.stroll.travel;
-        const walkFrame = this.walk.frameAt(ERNAN.actorId, { ...at, direction, walking, travel }, root + "_walk", width, layout, time);
+        const walkFrame = this.walk.frameAt(ERNAN.actorId, { ...at, direction, walking }, root + "_walk", width, layout, time);
         const attack = active && (contact || active.motion === "attack");
         const frame = attack ? this.art.frameId(root + "_attack", contact ? ERNAN.contactSeconds : active.motionSeconds) : walkFrame;
         this.art.applyFrame(this.body, frame, width);
         this.body.pos(at.x, at.y);
-        this.shadow.pos(at.x, at.y);
+        drawHeroGroundShadow(this.shadow, this.art, frame, at, width);
         if (day) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
         return [{ id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
             { id: this.body.name, node: this.body, y: at.y }];

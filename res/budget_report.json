@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-11-30T11:09:56.115Z",
-  "runtimeAssetCount": 721,
-  "reserveAssetCount": 62,
-  "animationCount": 82,
-  "animationFrames": 553,
+  "generatedAt": "2026-12-01T04:55:33.166Z",
+  "runtimeAssetCount": 752,
+  "reserveAssetCount": 59,
+  "animationCount": 90,
+  "animationFrames": 585,
   "categoryStats": {
     "enemies": {
       "count": 70,
@@ -18,9 +18,9 @@
       "reserve": 0
     },
     "characters": {
-      "count": 423,
-      "bytes": 10693230,
-      "runtime": 423,
+      "count": 459,
+      "bytes": 11767446,
+      "runtime": 459,
       "reserve": 0
     },
     "building-parts": {
@@ -41,12 +41,6 @@
       "runtime": 48,
       "reserve": 5
     },
-    "decorations": {
-      "count": 21,
-      "bytes": 555072,
-      "runtime": 14,
-      "reserve": 7
-    },
     "ui/panels": {
       "count": 17,
       "bytes": 33926,
@@ -59,16 +53,22 @@
       "runtime": 2,
       "reserve": 0
     },
+    "decorations": {
+      "count": 12,
+      "bytes": 249642,
+      "runtime": 8,
+      "reserve": 4
+    },
     "terrain": {
       "count": 4,
-      "bytes": 2433470,
+      "bytes": 2461036,
       "runtime": 1,
       "reserve": 3
     },
     "ui": {
-      "count": 1,
-      "bytes": 39895,
-      "runtime": 1,
+      "count": 2,
+      "bytes": 141110,
+      "runtime": 2,
       "reserve": 0
     }
   },
@@ -77,20 +77,20 @@
       "id": "ui_0",
       "path": "atlases/ui_0.png",
       "runtimeFile": "ui/ui_0.png",
-      "width": 1023,
-      "height": 894,
-      "bytes": 720116,
-      "sha256": "81e3a26ef49a4a12b14d4668f97ba8b7486c492559f6cd15b6ae6e86a3dde6f6",
+      "width": 956,
+      "height": 1024,
+      "bytes": 789571,
+      "sha256": "9b889447e140476634f03acaeca8e5128a52da728ca4811cae5141ace58911bb",
       "group": "ui"
     },
     {
       "id": "ui_1",
       "path": "atlases/ui_1.png",
       "runtimeFile": "ui/ui_1.png",
-      "width": 94,
-      "height": 708,
-      "bytes": 52470,
-      "sha256": "6f82f35d6a30aea3253ed91dbddf6f9e9be23dbbeaf09289d5a664964a19bc3b",
+      "width": 177,
+      "height": 90,
+      "bytes": 1696,
+      "sha256": "25281c2f4f276dcd40eb0338e2b8da9b7a8f432fee07f2d4ea34a7541c5c6f5f",
       "group": "ui"
     },
     {
@@ -99,18 +99,18 @@
       "runtimeFile": "map/terrain_0.jpg",
       "width": 1126,
       "height": 1406,
-      "bytes": 416646,
-      "sha256": "6d8eea15a530d06a41b7e491bd6a18b813645fcdf30367cf1935ea200e15cca1",
+      "bytes": 436958,
+      "sha256": "20954ebfb2601c795c76f3e4063c972046b18922e76d96d426be5e7b37718b1c",
       "group": "terrain"
     },
     {
       "id": "map_0",
       "path": "atlases/map_0.png",
       "runtimeFile": "map/map_0.png",
-      "width": 948,
-      "height": 370,
-      "bytes": 369907,
-      "sha256": "c73c70092c6a61c7cdc5b2088328eccc1c2993fd78ff46cfda147fb9ede6917d",
+      "width": 244,
+      "height": 695,
+      "bytes": 210051,
+      "sha256": "27f588dad9bc248444ebac8df30d5687507c66fde9848962831b768a63335bcb",
       "group": "map"
     },
     {
@@ -197,40 +197,40 @@
       "id": "heroes_0",
       "path": "atlases/heroes_0.png",
       "runtimeFile": "characters/heroes_0.png",
-      "width": 1024,
-      "height": 959,
-      "bytes": 1652872,
-      "sha256": "9172cd9e53be8daedf955edf3093dc4abe28adefb9acdc70a1e2654ab3872faa",
+      "width": 958,
+      "height": 1019,
+      "bytes": 1567564,
+      "sha256": "9e9b7bf71198c56f54ed7b6eab92c8ec172261862f5d7bfe0731704380fa6708",
       "group": "heroes"
     },
     {
       "id": "heroes_1",
       "path": "atlases/heroes_1.png",
       "runtimeFile": "characters/heroes_1.png",
-      "width": 1016,
-      "height": 957,
-      "bytes": 1579788,
-      "sha256": "0582c1e36d2ae374e187a404320b52ce1570bcf227d6c89071d9b6aa9aff4726",
+      "width": 958,
+      "height": 1015,
+      "bytes": 1590296,
+      "sha256": "1d8695710f1ae64426a03d139d85233ad69b8d8c5320a4705d1d6b054a97cc86",
       "group": "heroes"
     },
     {
       "id": "heroes_2",
       "path": "atlases/heroes_2.png",
       "runtimeFile": "characters/heroes_2.png",
-      "width": 364,
-      "height": 944,
-      "bytes": 497388,
-      "sha256": "3810d6b79eb034a6970a84ed63f395fdaf5dd236a4f4f2851ce00243993d491c",
+      "width": 926,
+      "height": 553,
+      "bytes": 689064,
+      "sha256": "a8a5d5028f17cabd9878bca7a8264c563755b27e856ef4bbf121edb0f14fd9fd",
       "group": "heroes"
     },
     {
       "id": "delivery_combat_0",
       "path": "atlases/delivery_combat_0.png",
       "runtimeFile": "characters/delivery_combat_0.png",
-      "width": 687,
-      "height": 998,
-      "bytes": 1126566,
-      "sha256": "8f8a4004bce73fe9ac34045ce79cb07e8d7556f25b2102291b441effadcd7b64",
+      "width": 1023,
+      "height": 768,
+      "bytes": 1288100,
+      "sha256": "70626158c33f1c9399af3664e07410a9ba5903dbe02aac73ecb1731d82926e57",
       "group": "delivery_combat"
     },
     {
@@ -245,21 +245,21 @@
     }
   ],
   "packing": {
-    "sourceCanvasPixels": 19617741,
-    "atlasContentPixels": 10348255,
-    "savedContentPixels": 9269486,
-    "savedContentPercent": 47.25,
-    "trimmedAssetCount": 678,
+    "sourceCanvasPixels": 20585381,
+    "atlasContentPixels": 10445777,
+    "savedContentPixels": 10139604,
+    "savedContentPercent": 49.26,
+    "trimmedAssetCount": 709,
     "alphaThreshold": 0,
     "nineSlicePreserved": true,
     "paddingPerSide": 2
   },
   "selectedRuntime": {
     "mode": "atlas_plus_audio",
-    "atlasImageBytes": 13929113,
-    "metadataBytes": 195973,
+    "atlasImageBytes": 14086660,
+    "metadataBytes": 215337,
     "audioBytes": 176167,
-    "totalBytes": 14301253,
+    "totalBytes": 14478164,
     "files": [
       "bundles/map/frames.bin",
       "bundles/characters/animations.bin",
@@ -311,8 +311,8 @@
   },
   "sourceBytes": 49652112,
   "budgetComparison": {
-    "villageAtlasImageBytes": 11067681,
-    "nightAtlasImageBytes": 2861432
+    "villageAtlasImageBytes": 11063694,
+    "nightAtlasImageBytes": 3022966
   },
   "limitations": [
     "Atlas content-pixel savings are not identical to PNG byte savings",

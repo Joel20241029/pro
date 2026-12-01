@@ -1,7 +1,7 @@
 import { TOWER_AMMO } from "../config/DefenseConfig";
 import { FEATURE_WINS, featureUnlocked } from "../config/DailyTaskConfig";
 import { ITEMS, LIANG_INDULGENCE, nightRewardMultiplier, PATROL_RATION } from "../config/ShopConfig";
-import { DRAGON_POISON } from "../config/TacticConfig";
+import { BLAST_TACTIC, DRAGON_POISON, tacticDefinition } from "../config/TacticConfig";
 import { dailyTasksClaimable } from "../game/DailyTaskState";
 import { HUD, LAYOUT } from "./config/HudConfig";
 import { GameSession } from "../game/GameSession";
@@ -277,14 +277,14 @@ export class GameHud {
                 const tactic = battle.tactic;
                 const effect = tactic.effect === "GATE_INVULNERABLE" ? "城门无敌" :
                     tactic.effect === "MULTI_TARGET" ? `同时攻击 ${tactic.targets} 目标` :
-                    tactic.effect === "SUMMON_CHARGE" ? (battle.summonCharge?.gathered === 1 ? "分身冲锋中" : "分身集结中") :
+                    tactic.effect === "SUMMON_CHARGE" ? (battle.summonCharge?.gathered === 1 ? "村民冲锋中" : "村民集结中") :
                     tactic.effect === "MIND_LOCK" ? "全场定身" : tactic.effect === "TIMED_BLAST" ? "即将引爆" :
                         tactic.effect === "DRAGON_POISON" ? "毒伤持续" : "multiplier" in tactic ?
                         `${tactic.effect === "ATTACK_DAMAGE" ? "伤害" : "攻速"} +${Math.round((tactic.multiplier - 1) * 100)}%` : "";
                 const duration = tactic.effect === "SUMMON_CHARGE" ? "" : ` · 还剩 ${seconds}秒`;
                 const hand = battle.handSpeed;
                 this.nightStatus.text = hand ? "战场已冻结" :
-                    this.game.blastAiming ? "点友谊路埋弹 · 再点泻火取消" : ringing ?
+                    this.game.blastAiming ? `点友谊路埋弹 · 再点「${tacticDefinition(BLAST_TACTIC).name}」取消` : ringing ?
                     `${tactic.name} · ${effect}${duration}` : `守夜中 · 已守 ${amount(s.completed)} 波`;
             }
             if (this.hp)

@@ -2314,6 +2314,214 @@
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas"
+    },
+    {
+      "id": "hero_zhaiyi_down_walk",
+      "frameIds": [
+        "hero_zhaiyi_down_walk_0",
+        "hero_zhaiyi_down_walk_1",
+        "hero_zhaiyi_down_walk_2",
+        "hero_zhaiyi_down_walk_3"
+      ],
+      "fps": 4,
+      "frameCount": 4,
+      "loop": true,
+      "restFrame": "hero_zhaiyi_down_idle",
+      "category": "characters",
+      "mapping": "zhaiyi",
+      "canvas": {
+        "w": 200,
+        "h": 160
+      },
+      "pivot": {
+        "x": 100,
+        "y": 138
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "presentation",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_zhaiyi_down_attack",
+      "frameIds": [
+        "hero_zhaiyi_down_attack_0",
+        "hero_zhaiyi_down_attack_1",
+        "hero_zhaiyi_down_attack_2",
+        "hero_zhaiyi_down_attack_3"
+      ],
+      "fps": 5,
+      "frameCount": 4,
+      "loop": false,
+      "restFrame": "hero_zhaiyi_down_attack_0",
+      "category": "characters",
+      "mapping": "zhaiyi",
+      "canvas": {
+        "w": 200,
+        "h": 160
+      },
+      "pivot": {
+        "x": 100,
+        "y": 138
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 2
+    },
+    {
+      "id": "hero_zhaiyi_left_walk",
+      "frameIds": [
+        "hero_zhaiyi_left_walk_0",
+        "hero_zhaiyi_left_walk_1",
+        "hero_zhaiyi_left_walk_2",
+        "hero_zhaiyi_left_walk_3"
+      ],
+      "fps": 4,
+      "frameCount": 4,
+      "loop": true,
+      "restFrame": "hero_zhaiyi_left_idle",
+      "category": "characters",
+      "mapping": "zhaiyi",
+      "canvas": {
+        "w": 200,
+        "h": 160
+      },
+      "pivot": {
+        "x": 100,
+        "y": 138
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "presentation",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_zhaiyi_left_attack",
+      "frameIds": [
+        "hero_zhaiyi_left_attack_0",
+        "hero_zhaiyi_left_attack_1",
+        "hero_zhaiyi_left_attack_2",
+        "hero_zhaiyi_left_attack_3"
+      ],
+      "fps": 5,
+      "frameCount": 4,
+      "loop": false,
+      "restFrame": "hero_zhaiyi_left_attack_0",
+      "category": "characters",
+      "mapping": "zhaiyi",
+      "canvas": {
+        "w": 200,
+        "h": 160
+      },
+      "pivot": {
+        "x": 100,
+        "y": 138
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 2
+    },
+    {
+      "id": "hero_zhaiyi_right_walk",
+      "frameIds": [
+        "hero_zhaiyi_right_walk_0",
+        "hero_zhaiyi_right_walk_1",
+        "hero_zhaiyi_right_walk_2",
+        "hero_zhaiyi_right_walk_3"
+      ],
+      "fps": 4,
+      "frameCount": 4,
+      "loop": true,
+      "restFrame": "hero_zhaiyi_right_idle",
+      "category": "characters",
+      "mapping": "zhaiyi",
+      "canvas": {
+        "w": 200,
+        "h": 160
+      },
+      "pivot": {
+        "x": 100,
+        "y": 138
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "presentation",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_zhaiyi_right_attack",
+      "frameIds": [
+        "hero_zhaiyi_right_attack_0",
+        "hero_zhaiyi_right_attack_1",
+        "hero_zhaiyi_right_attack_2",
+        "hero_zhaiyi_right_attack_3"
+      ],
+      "fps": 5,
+      "frameCount": 4,
+      "loop": false,
+      "restFrame": "hero_zhaiyi_right_attack_0",
+      "category": "characters",
+      "mapping": "zhaiyi",
+      "canvas": {
+        "w": 200,
+        "h": 160
+      },
+      "pivot": {
+        "x": 100,
+        "y": 138
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 2
+    },
+    {
+      "id": "hero_zhaiyi_up_walk",
+      "frameIds": [
+        "hero_zhaiyi_up_walk_0",
+        "hero_zhaiyi_up_walk_1",
+        "hero_zhaiyi_up_walk_2",
+        "hero_zhaiyi_up_walk_3"
+      ],
+      "fps": 4,
+      "frameCount": 4,
+      "loop": true,
+      "restFrame": "hero_zhaiyi_up_idle",
+      "category": "characters",
+      "mapping": "zhaiyi",
+      "canvas": {
+        "w": 200,
+        "h": 160
+      },
+      "pivot": {
+        "x": 100,
+        "y": 138
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "presentation",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_zhaiyi_up_attack",
+      "frameIds": [
+        "hero_zhaiyi_up_attack_0",
+        "hero_zhaiyi_up_attack_1",
+        "hero_zhaiyi_up_attack_2",
+        "hero_zhaiyi_up_attack_3"
+      ],
+      "fps": 5,
+      "frameCount": 4,
+      "loop": false,
+      "restFrame": "hero_zhaiyi_up_attack_0",
+      "category": "characters",
+      "mapping": "zhaiyi",
+      "canvas": {
+        "w": 200,
+        "h": 160
+      },
+      "pivot": {
+        "x": 100,
+        "y": 138
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 2
     }
   ],
   "walkDirections": {

@@ -38,7 +38,7 @@ test('skills are ordered in five-wave steps, with the hand speed lore and learni
         [0,0,0], [1,5,45], [2,10,60], [3,15,80], [4,20,100], [5,25,125],
         [6,30,150], [7,35,180], [8,40,205], [9,45,230], [10,50,260]
     ]);
-    assert.match(TACTICS[6].lore, /讲义气.*手速也是全村第一/);
+    assert.match(TACTICS[6].lore, /打卡机.*手指/);
 });
 
 test('fourteen taps preserve the freeze until timeout and apply proportional damage once', () => {

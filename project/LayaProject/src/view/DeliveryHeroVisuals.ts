@@ -8,6 +8,7 @@ import { HeroStroll } from "./HeroStroll";
 import type { WorldItem } from "./WorldInteraction";
 import { WORLD_ART } from "./config/WorldArtConfig";
 import { WalkAnimation } from "./WalkAnimation";
+import { drawHeroGroundShadow } from "./HeroGroundShadow";
 
 /** 路线沿村内右侧空地，与智卓的南侧停留点错开。显示尺寸仅影响地图表现。 */
 const WALK = [{ x: 501, y: 860 }, { x: 548, y: 875 }, { x: 516, y: 949 }, { x: 498, y: 977 }] as const;
@@ -37,7 +38,7 @@ export class DeliveryHeroVisuals {
     private readonly walk: WalkAnimation;
 
     constructor(world: Laya.Sprite, private art: SpriteFrames) {
-        this.walk = new WalkAnimation(art);
+        this.walk = new WalkAnimation(art, WORLD_ART.villageActor.walkCycleSeconds);
         const create = (name: string) => {
             const node = new Laya.Sprite();
             node.name = name;
@@ -63,9 +64,12 @@ export class DeliveryHeroVisuals {
         // BattleSimulation.step 在更新人物与外卖后递增 tick；当前画面对应刚处理完的那一步。
         const tick = Math.max(0, nextTick - 1);
         if (this.battle !== battle) this.walk.reset();
-        if (this.battle !== battle || !battle) this.landing = null;
+        if (this.battle !== battle) {
+            this.landing = null;
+            this.walk.reset();
+        }
         this.battle = battle;
-        const delivery = this.art.ready("night") ? battle?.delivery : null;
+        const delivery = this.art.ready("night") && battle?.heroReady(C.actorId) ? battle.delivery : null;
         for (const hit of events) if (delivery && hit.type === "deliveryHit") this.landing = { hit, time: clock };
         if (this.landing && clock - this.landing.time >= LOOK.seconds) this.landing = null;
         const active = delivery && !battle?.outcome && delivery.phase !== "resting" ? delivery : null;
@@ -83,7 +87,6 @@ export class DeliveryHeroVisuals {
         this.body.visible = this.shadow.visible = !!active || strolling;
         this.body.mouseEnabled = strolling && pickable;
         if (this.body.visible) {
-            const villageWalk = strolling && !active;
             const bodyWidth = active?.phase === "ridingOut" || active?.phase === "ridingBack"
                 ? width * RIDE_HEAD_SCALE[active.phase] : width;
             const direction = active?.direction ?? this.stroll.direction;
@@ -91,15 +94,14 @@ export class DeliveryHeroVisuals {
             const at = active ? { x: active.position.x + seatGap, y: layout.worldY(active.position.y) } : this.stroll.position(layout);
             const walking = active ? (active.phase === "fighting" || active.phase === "walkingBack") && active.walking
                 : this.stroll.walking;
-            const travel = villageWalk ? this.stroll.travel : undefined;
-            const walkFrame = this.walk.frameAt(C.actorId, { ...at, direction, walking, travel }, root + "_walk", bodyWidth, layout, clock);
+            const walkFrame = this.walk.frameAt(C.actorId, { ...at, direction, walking }, root + "_walk", bodyWidth, layout, clock);
             const usesBattlePose = active && !walking && (active.phase !== "fighting" || active.attackAt !== null);
-            const frame = usesBattlePose ? this.battleFrame(active, root, tick) : walkFrame;
+            const frame = usesBattlePose ? this.battleFrame(active, root, tick, clock) : walkFrame;
             this.art.applyFrame(this.body, frame, bodyWidth);
             this.body.pos(at.x, at.y);
             if (strolling) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
             this.shadow.scaleX = this.shadow.scaleY = bodyWidth / LOOK.width;
-            this.shadow.pos(at.x, at.y);
+            drawHeroGroundShadow(this.shadow, this.art, frame, at, bodyWidth);
             depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .02, ground: true },
                 { id: this.body.name, node: this.body, y: at.y });
         } else this.walk.reset();
@@ -162,10 +164,12 @@ export class DeliveryHeroVisuals {
         return depth;
     }
 
-    private battleFrame(delivery: DeliverySortie, root: string, tick: number) {
+    private battleFrame(delivery: DeliverySortie, root: string, tick: number, clock: number) {
         if (delivery.phase === "ridingOut" || delivery.phase === "ridingBack") {
             const facing = delivery.phase === "ridingOut" ? "up" : "down";
-            return this.art.frameId(`${C.spritePrefix}_${facing}_ride_cycle`, tick * RULE.step);
+            const { frameIds } = this.art.animation(`${C.spritePrefix}_${facing}_ride_cycle`);
+            const phase = clock / WORLD_ART.villageActor.walkCycleSeconds % 1;
+            return frameIds[Math.floor(phase * frameIds.length)];
         }
         if (delivery.phase !== "fighting") return root + "_idle";
         if (delivery.attackAt === null) return root + "_idle";

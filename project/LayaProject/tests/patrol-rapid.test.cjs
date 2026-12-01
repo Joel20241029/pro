@@ -19,11 +19,11 @@ const run = (rapid, seconds) => {
 
 test('partial pulls retain rounds and cadence; empty clip reloads once and requires a fresh pull', () => {
     const rapid = new PatrolRapid(16, 1, PATROL.rapid.reloadSeconds);
-    assert(pull(rapid)); run(rapid, .75);
+    assert(pull(rapid)); run(rapid, spec.firstShotDelaySeconds + .55);
     assert.equal(rapid.ammo, 5);
     rapid.stop(); run(rapid, 2);
     assert.equal(rapid.ammo, 5);
-    assert(pull(rapid)); run(rapid, 1.05);
+    assert(pull(rapid)); run(rapid, spec.firstShotDelaySeconds + 1.05);
     assert.equal(rapid.shotsFired, 8);
     assert.equal(rapid.ammo, 0);
     assert(!pull(rapid));
@@ -35,7 +35,26 @@ test('partial pulls retain rounds and cadence; empty clip reloads once and requi
     assert.equal(rapid.shotsFired, 8);
     assert(pull(rapid)); run(rapid, .1); rapid.stop();
     assert(pull(rapid)); run(rapid, .1);
+    assert.equal(rapid.shotsFired, 8, "each new pull has its own preparation time");
+    run(rapid, spec.firstShotDelaySeconds - .1);
     assert.equal(rapid.shotsFired, 9);
+});
+
+test('aiming can sweep for a full half second before the first round, and releases spend nothing', () => {
+    const rapid = new PatrolRapid(16, 1, spec.reloadSeconds);
+    assert(pull(rapid));
+    run(rapid, spec.firstShotDelaySeconds - dt);
+    rapid.stop();
+    run(rapid, 1);
+    assert.equal(rapid.shotsFired, 0);
+    assert.equal(rapid.ammo, rapid.capacity);
+    assert(pull(rapid));
+    run(rapid, spec.firstShotDelaySeconds - dt);
+    assert(rapid.aim({ x: 1, y: 0 }, spec.origin, 0));
+    assert.equal(rapid.shotsFired, 0);
+    rapid.advance(dt, []);
+    assert.equal(rapid.shotsFired, 1);
+    assert.deepEqual(rapid.projectiles[0], { index: 0, at: spec.origin, direction: { x: 1, y: 0 } });
 });
 
 test('night starts with the booth magazine and refills to the same level-dependent capacity', () => {
@@ -48,7 +67,7 @@ test('night starts with the booth magazine and refills to the same level-depende
         assert.equal(rapid.capacity, capacity);
         assert.equal(rapid.ammo, capacity);
         assert(pull(rapid));
-        run(rapid, capacity / spec.shotsPerSecond);
+        run(rapid, spec.firstShotDelaySeconds + (capacity - 1) / spec.shotsPerSecond);
         assert.equal(rapid.shotsFired, capacity);
         assert.equal(rapid.ammo, 0);
         run(rapid, spec.reloadSeconds);
@@ -69,7 +88,7 @@ test('an in-flight actor retains its bearing; nearest enemy takes one hit even w
     });
     const behind = enemyStep(0, -15), first = enemyStep(1, 0);
     rapid.aim(up, origin, 0);
-    rapid.advance(dt, []);
+    run(rapid, spec.firstShotDelaySeconds);
     rapid.aim({ x: 1, y: 0 }, origin, 0);
     assert.deepEqual(rapid.projectiles[0].direction, up);
     rapid.stop();
@@ -98,7 +117,7 @@ test('a full-health first-night raider takes three rapid rounds on new nights an
         const trace = { enemy, from: foot, to: foot, end: 1 };
         rapid.aim(up, { x: foot.x, y: 610 }, 0);
         const healthAfterHit = [];
-        for (let i = 0; i < Math.ceil(1 / dt) && enemy.hp > 0; i++) {
+        for (let i = 0; i < Math.ceil((1 + spec.firstShotDelaySeconds) / dt) && enemy.hp > 0; i++) {
             if (rapid.advance(dt, [trace]).length) healthAfterHit.push(enemy.hp);
         }
         assert.deepEqual(healthAfterHit, healthAfterRounds);
@@ -133,7 +152,8 @@ test('session only marks an actual first shot; pausing freezes reload and never 
     assert(session.aimPatrolRapid(up)); session.stopPatrolRapid();
     session.update(dt);
     assert(!session.hasFiredPatrolRapid);
-    assert(session.aimPatrolRapid(up)); session.update(dt);
+    assert(session.aimPatrolRapid(up));
+    for (let i = 0; i < Math.round(spec.firstShotDelaySeconds / dt); i++) session.update(dt);
     assert(session.hasFiredPatrolRapid);
     assert(!session.hasLaunchedPatrol);
     assert(new GameSession(store).hasFiredPatrolRapid);
@@ -141,7 +161,7 @@ test('session only marks an actual first shot; pausing freezes reload and never 
     for (let i = 0; i < 20; i++) session.update(dt);
     assert.equal(rapid.shotsFired, 1);
     assert(session.aimPatrolRapid(up));
-    for (let i = 0; i < 110; i++) session.update(dt);
+    for (let i = 0; i < 130; i++) session.update(dt);
     assert.equal(rapid.ammo, 0);
     const reload = rapid.reloadRemaining;
     session.hide();
@@ -167,11 +187,16 @@ test('holding the roof slows the battle but retains four rounds and full project
     assert.equal(battle.tick, Math.round(RULE.battleSpeed * PATROL.spin.aimSpeedRatio / RULE.step));
     assert.equal(rapid.shotsFired, 0);
     session.aimPatrolRapid({x:1,y:0},{x:20,y:960},0);
+    advance(29);
+    assert.equal(rapid.shotsFired, 0);
+    advance(1);
+    assert.equal(rapid.shotsFired, 1);
+    assert.equal(rapid.projectiles[0].at.x, 20);
     advance(30);
-    assert.equal(rapid.shotsFired, 2);
+    assert.equal(rapid.shotsFired, 3);
     assert(Math.abs(rapid.projectiles[0].at.x - (20 + spec.speed / 2)) < 1e-6);
     advance(210);
-    assert.equal(rapid.shotsFired,16);
+    assert.equal(rapid.shotsFired,17);
     advance(60);
     assert.equal(rapid.ammo,0);
     assert.equal(session.battleSpeed,RULE.battleSpeed);
@@ -198,7 +223,8 @@ test('a rapid round grazes the widened torso ellipse and misses just outside it 
                 const trace = { enemy: {seq: 1, kind, hp: 100}, from: foot, to: foot, end: 1 };
                 const start = vertical ? { x: torso.x + offset, y: torso.y + 70 } : { x: torso.x - 70, y: torso.y + offset };
                 rapid.aim(vertical ? up : {x: 1, y: 0}, start, 0);
-                let hits = rapid.advance(dt, [trace]).length;
+                run(rapid, spec.firstShotDelaySeconds);
+                let hits = 0;
                 rapid.stop();
                 for (let i = 0; i < 20; i++) hits += rapid.advance(dt, [trace]).length;
                 assert.equal(hits, expected, kind + ' offset ' + offset);

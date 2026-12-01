@@ -148,7 +148,7 @@ const { GameHud } = require(path.join(compiled, 'view/GameHud.js'));
 test('night status names the equipped effect rather than calling every tactic attack speed', () => {
     const { game } = session();
     const hud = Object.create(GameHud.prototype); hud.game = game; hud.nightStatus = { text: '' };
-    for (const [effect, name, label] of [['ATTACK_SPEED','大王之心','攻速'],['ATTACK_DAMAGE','百毅靓之怒','伤害']]) {
+    for (const [effect, name, label] of [['ATTACK_SPEED','全塔加班','攻速'],['ATTACK_DAMAGE','塔塔发火','伤害']]) {
         game.battle = { outcome: null, bellTicks: 300, tactic: { effect, name, multiplier: 1.5 } };
         hud.update(); assert.equal(hud.nightStatus.text, `${name} · ${label} +50% · 还剩 5秒`);
     }
@@ -341,13 +341,13 @@ test('night controls retain independent pause reasons and combat actions on the 
     game.battle.base.wave.entries = [{tick:RULE.bellTicks*10,kind:'enemy_raider'}];
     const controls = () => hud.node.getChildByName('NightControls');
     const button = name => controls().getChildByName('button:'+name);
-    const heartFace = () => button('大王之心').getChildByName('buttonFace');
-    assert.deepEqual(controls().children.filter(n => n.name.startsWith('button:')).map(n => n.name), ['button:退出','button:暂停','button:大王之心']);
+    const heartFace = () => button('全塔加班').getChildByName('buttonFace');
+    assert.deepEqual(controls().children.filter(n => n.name.startsWith('button:')).map(n => n.name), ['button:退出','button:暂停','button:全塔加班']);
     for(const name of ['村民','家庭','建设','家谱']) assert.equal(hud.node.getChildByName('button:'+name),undefined);
     assert.equal(heartFace().getChildByName('HeartState').text, '就绪');
-    button('大王之心').event('click'); assert.equal(game.battle.usesLeftFor(game.battle.tactic), null);
+    button('全塔加班').event('click'); assert.equal(game.battle.usesLeftFor(game.battle.tactic), null);
     assert.equal(heartFace().getChildByName('HeartState').text,'生效 6秒');
-    assert.equal(button('大王之心').mouseEnabled,false);
+    assert.equal(button('全塔加班').mouseEnabled,false);
     button('暂停').event('click'); assert(game.pauses.has('USER'));
     const remaining = game.battle.bellTicks; game.update(1); hud.update();
     assert.equal(game.battle.bellTicks,remaining);
@@ -358,10 +358,10 @@ test('night controls retain independent pause reasons and combat actions on the 
     game.resume('CHOICE'); draw();
     while (game.battle.bellTicks) game.update(RULE.step);
     hud.update(); assert.equal(heartFace().getChildByName('HeartState').text, '冷却 12秒');
-    assert.equal(button('大王之心').mouseEnabled,false); assert.equal(heartFace().getChildByName('buttonSkin').filters.length,1);
+    assert.equal(button('全塔加班').mouseEnabled,false); assert.equal(heartFace().getChildByName('buttonSkin').filters.length,1);
     while (game.battle.tacticCooldownTicks) game.update(RULE.step);
     hud.update(); assert.equal(heartFace().getChildByName('HeartState').text, '就绪');
-    button('大王之心').event('click'); assert.equal(game.battle.usesLeftFor(game.battle.tactic), null);
+    button('全塔加班').event('click'); assert.equal(game.battle.usesLeftFor(game.battle.tactic), null);
     while (game.battle.bellTicks) game.update(RULE.step);
     hud.update(); assert.equal(heartFace().getChildByName('HeartState').text, '冷却 12秒');
     game.newVillage(); assert.equal(hud.node.getChildByName('NightControls'),undefined);
@@ -406,7 +406,7 @@ test('paused unused heart can become actionable without binding its click twice'
     const { game }=session(), view=panelView(game); view.ui.image=imageNode;
     game.command({type:'NIGHT'}); game.pause('USER');
     const controls=new NightControls(game,view.ui,view,()=>{});
-    const button=controls.node.getChildByName('button:大王之心'), face=button.getChildByName('buttonFace');
+    const button=controls.node.getChildByName('button:全塔加班'), face=button.getChildByName('buttonFace');
     assert.equal(button.mouseEnabled,false); assert.equal(face.getChildByName('HeartState').text,'暂停中');
     const firstFilter=face.getChildByName('buttonSkin').filters[0];
     assert.notEqual(firstFilter,face.getChildByName('buttonIcon').filters[0]);
@@ -582,7 +582,7 @@ test('centered actions and paired confirmation buttons keep room above the lower
     assert.deepEqual([marriage.width,marriage.height,marriage.x*2+marriage.width],[320,92,view.box.width]);
     assert(view.box.getChildByName('ScrollList').y>marriage.y+marriage.height);
     for(const [type,secondary,primary] of [
-        ['restart','取消','确认重新开村'],['mercyConfirm','暂缓','确认奉王'],['tacticSlotUnlock','取消','确认解锁']
+        ['restart','取消','确认重新开村'],['mercyConfirm','暂缓','确认修门'],['tacticSlotUnlock','取消','确认解锁']
     ]){
         view.draw(game.state,{type,index:1,back:{type:'tactics'}});
         const cancel=view.box.getChildByName('button:'+secondary);

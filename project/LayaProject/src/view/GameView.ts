@@ -261,7 +261,7 @@ export class GameView {
         this.reminder.tick(day?.day ?? 0, showGuide ? this.hud.startButton : null, visualDelta);
     }
     private updateActors() {
-        if (this.village.render(this.overlay.numChildren > 0, this.anchoredTip.visible)) this.tip.show("大王怜悯你，急单已送达！");
+        if (this.village.render(this.overlay.numChildren > 0, this.anchoredTip.visible)) this.tip.show("加钱修门完成，城门已修满！");
         this.hud.update();
         // 每日礼/欢迎回来等自动面板也通过overlay显示，不仅检查主动打开的panels.current。
         if (this.overlay.numChildren) { this.anchoredTip.hide(); this.reminder.hide(); }

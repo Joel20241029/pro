@@ -22,7 +22,6 @@ export interface VillageProp extends GroundPoint {
     /** 同一木牌底图的独立文字，与牌体共用缩放、重排和足底排序。 */
     signText?: string;
     /** 村内树冠的小点缀：坐标和尺寸相对树宽，透明度控制视觉强度；随树遮挡，不独立置顶。 */
-    canopyDetails?: readonly { frame: string; x: number; y: number; size: number; alpha: number }[];
 }
 /** 128px塔源画布的实际弓口/投石兜/水晶挂点；仅表现，不移动逻辑塔位或射程。
  * 左侧1/3/6塔向右、右侧2/4/5塔向左。
@@ -44,18 +43,21 @@ export const TOWER_VIEW = {
 } as const;
 /** 显示塔位沿用存档塔位编号。战斗索敌使用常规高度基准，短屏绘制按下方各档避让。 */
 export const TOWER_DISPLAY_PADS: readonly GroundPoint[] = PADS;
-const sixthDisplay = [311, 690] as const;
+// 第六座沿左岸向北挪 52 个参考像素，足底和驻守说明留在血量读数上方。
+// 仅移动画面锚点，塔位编号与战斗索敌坐标仍使用 PADS。
+const sixthDisplay = [311, 638] as const;
 /** points 为六个塔位的屏幕锚点。rightTowerLift 按第四、第五塔顺序沿路向北偏移。
  * 常规屏采用确认稿的 32、60；短屏依据三种塔的攻击轮廓、驻守标签和路牌位置收紧上移量。
  * 常规、长屏的 restingSign 是日间第五位为空或石塔时的原牌位；高武器和守夜动作使用 friendshipSign 避让。
+ * 左岸第三塔各档上移 16 个参考像素，最短屏再向左收 9，避免与上移后的第六塔热区相撞。
  * 这些值只影响显示、交互及驻塔站点；改动时须核对道路净距与相邻塔、路牌的遮挡。
  */
 export const TOWER_SCREEN_LAYOUTS = [
-    { height: 492, friendshipSign: [660, 435], rightTowerLift: [32, 22], scale: .80, points: [[214,351], [538,353], [175,667], [439,533], [545,690], sixthDisplay] },
-    { height: 523, friendshipSign: [660, 430], rightTowerLift: [14, 7], scale: .88, points: [[226,348], [540,356], [175,653], [401,509], [530,671], sixthDisplay] },
-    { height: 593, friendshipSign: [650, 489], rightTowerLift: [32, 38], scale: .88, points: [[228,362], [543,331], [175,643], [413,531], [530,682], sixthDisplay] },
-    { height: 650, friendshipSign: [598, 470], restingSign: [575,499], rightTowerLift: [32, 60], scale: .88, points: [[236,356], [543,314], [175,624], [401,526], [523,694], sixthDisplay] },
-    { height: 700, friendshipSign: [575, 477], restingSign: [575,499], rightTowerLift: [32, 60], scale: .88, points: [[238,360], [543,302], [175,606], [396,522], [514,698], sixthDisplay] }
+    { height: 492, friendshipSign: [660, 435], rightTowerLift: [32, 22], scale: .80, points: [[214,351], [538,353], [166,651], [439,533], [545,690], sixthDisplay] },
+    { height: 523, friendshipSign: [660, 430], rightTowerLift: [14, 7], scale: .88, points: [[226,348], [540,356], [175,637], [401,509], [530,671], sixthDisplay] },
+    { height: 593, friendshipSign: [650, 489], rightTowerLift: [32, 38], scale: .88, points: [[228,362], [543,331], [175,627], [413,531], [530,682], sixthDisplay] },
+    { height: 650, friendshipSign: [598, 470], restingSign: [575,499], rightTowerLift: [32, 60], scale: .88, points: [[236,356], [543,314], [175,608], [401,526], [523,694], sixthDisplay] },
+    { height: 700, friendshipSign: [575, 477], restingSign: [575,499], rightTowerLift: [32, 60], scale: .88, points: [[238,360], [543,302], [175,590], [396,522], [514,698], sixthDisplay] }
 ] as const;
 /** 既有固定地图与高清母画布足底（中心、15/16 高度）。占地仅覆盖底座，屋顶/树冠可以遮住行人。 */
 function prop(id: string, frame: string, left: number, top: number, size: number, baseWidth: number, baseDepth: number): VillageProp {
@@ -98,23 +100,6 @@ export const VILLAGE_PROPS: VillageProp[] = [
     // 村名牌靠左城墙，底座落在已有墙体安全边内；牌面与火把分开，不增加通行障碍。
     { id: "deco:village-sign", frame: "deco_village_sign", x: 153, y: 836, size: 140, footprint: null, signText: "文明里村" },
     { id: "deco:friendship-road-sign", frame: "deco_village_sign", x: 575, y: 499, size: 120, footprint: null, signText: "友谊路" },
-    // 下方圆树与左侧松树横向错开66，保留两棵树各自的树冠轮廓；仍保留原高度/尺寸。
-    { id: "tree:logging", frame: "deco_tree_oak", x: 79, y: 1026, size: 90, footprint: { left: 68, top: 1011, right: 90, bottom: 1026 }, canopyDetails: [
-        { frame: "deco_apple_pair", x: .22, y: .37, size: .14, alpha: .85 },
-        { frame: "deco_apple_pair", x: .59, y: .24, size: .12, alpha: .8 }
-    ] },
-    // 角落圆树参考原伐木树90宽，调整至84/86宽，树冠高度超过成人；足底靠边并留出完整树冠。
-    // 花果各一簇、低透明度，无闪烁或跳动；复用林带素材，仅树干底部参与寻路阻挡。
-    // 花树靠城墙内侧，与民房屋顶错开。
-    { id: "tree:corner-blossom", frame: "deco_tree_oak", x: 38, y: 836, size: 84, footprint: { left: 27, top: 821, right: 49, bottom: 836 }, canopyDetails: [
-        { frame: "deco_blossom_ivory", x: .55, y: .28, size: .12, alpha: .78 }
-    ] },
-    { id: "tree:corner-fruit", frame: "deco_tree_oak", x: 684, y: 1023, size: 86, footprint: { left: 673, top: 1008, right: 695, bottom: 1023 }, canopyDetails: [
-        { frame: "deco_pear_pair", x: .25, y: .33, size: .12, alpha: .8 }
-    ] },
-    // 松树使用88宽，与圆树同一量级、树形稍高；根部仍在行走横向边界外，左右错位保留活动区。
-    { id: "tree:corner-pine-left", frame: "deco_tree_pine", x: 30, y: 938, size: 88, footprint: { left: 19, top: 923, right: 41, bottom: 938 } },
-    { id: "tree:corner-pine-right", frame: "deco_tree_pine", x: 697, y: 901, size: 88, footprint: { left: 686, top: 886, right: 708, bottom: 901 } },
     // 左下佟楼、右下厂房，预留西侧绕行和厂前活动区。
     prop(HOUSE_PROP, "motion_house_body", 116.5, 916.6875, 107, 97, 29),
     prop(FACTORY_PROP, FACTORY_FRAME, 477, 877.375, 150, 130, 25),
@@ -129,6 +114,14 @@ export const LANDSCAPE_FOOTPRINTS: Footprint[] = [
     { left: 0, top: 260, right: 154, bottom: 764 }, { left: 566, top: 260, right: 720, bottom: 764 },
     { left: -7, top: 817, right: 319, bottom: 830 }, { left: 401, top: 817, right: 727, bottom: 830 },
 
+];
+/** 树冠随底图绘制，原来五处树根仍按村庄参考坐标参与绕障。 */
+export const BAKED_TREE_FOOTPRINTS: readonly Footprint[] = [
+    { left: 68, top: 1011, right: 90, bottom: 1026 },
+    { left: 27, top: 821, right: 49, bottom: 836 },
+    { left: 673, top: 1008, right: 695, bottom: 1023 },
+    { left: 19, top: 923, right: 41, bottom: 938 },
+    { left: 686, top: 886, right: 708, bottom: 901 }
 ];
 /** 纯表现参数：逻辑像素/秒与秒；调整只改变行走节奏、驻足时间和离建筑的距离，不参与生产/战斗结算。 */
 export const MOTION = {

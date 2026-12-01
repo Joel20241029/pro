@@ -56,7 +56,7 @@ function fixture(coins = 81, cooldown) {
 
 test('mercy learns on wave fifty, while generic, cancelled and underfunded casts spend nothing', () => {
     const def = tacticDefinition(KING_MERCY_TACTIC);
-    assert.deepEqual([def.name, def.unlockWaves, def.coins], ['大王的怜悯', 50, 260]);
+    assert.deepEqual([def.name, def.unlockWaves, def.coins], ['加钱修门', 50, 260]);
     assert.throws(() => applyCommand(preparedDay(49), { type: 'TACTIC_LEARN', id: def.id }), /还需守住 1 波/);
     for (const coins of [0, KING_MERCY.minimumCoins - 1]) {
         const { game, b, writes } = fixture(coins);
@@ -69,7 +69,7 @@ test('mercy learns on wave fifty, while generic, cancelled and underfunded casts
         game.update(.25);
         assert.equal(b.tick, 0);
         game.confirmMercy();
-        assert.match(game.error, /需要至少 20 尔币/);
+        assert.match(game.error, /修门至少需要 20 尔币/);
         game.resume('CHOICE');
         assert.equal(writes(), before);
         assert.equal(game.state.coins, coins);

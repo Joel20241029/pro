@@ -21,8 +21,8 @@ export function rapidProjection(layout: GameLayout, ux: number, uy: number) {
 const LOOK = { dragThreshold: 12, arrowGap: 43, arrowMin: 66, arrowGrowth: 130,
     // 旋甩角色放大后，起手区仍覆盖头顶和两侧留白；松手后此矩形不再拦截屏幕。
     hitPaddingX: 76, hitAbove: 108, hitBelow: 35,
-    // 连发单独扩大门楼起手区；离开此区域后仍由最初按下的触点控制。
-    rapidHalfWidth: 124, rapidAbove: 124, rapidBelow: 124,
+    // 保留门楼前方的起手区。门后放宽到村内中段，避免盖住两侧塔的起手区和底栏。
+    rapidHalfWidth: 124, rapidAbove: 124, rapidRearHalfWidth: 240, rapidRearDepth: 258,
     // 落地沿用 .72 表现秒；空砸沿用十颗小尘粒。群怪共用一团命中尘土。
     dustCount: 10, cueSeconds: .72, wordWidth: 173, hitWordScale: .66 } as const;
 // 单团尘云的手绘轮廓，按命中半径记录横向位置、地面纵深、扬起高度和两轴半径。
@@ -77,6 +77,10 @@ export class PatrolThrowCue {
     private aim = new Laya.Sprite();
     private dust = new Laya.Sprite();
     private touchRegion = new Laya.Rectangle();
+    private rapidRearRegion = new Laya.Rectangle();
+    private readonly hitArea: Laya.IHitArea = {
+        contains: (x, y) => this.touchRegion.contains(x, y) || (!!this.battle?.patrol?.rapid && this.rapidRearRegion.contains(x, y))
+    };
     private capture = new Laya.Sprite();
     private word?: Laya.Sprite;
     // 每颗命中弹独立弹字；同一轮连射反复利用已淡出的节点。
@@ -106,7 +110,7 @@ export class PatrolThrowCue {
         this.world.addChild(this.dust);
         this.aim.name = "PatrolThrowCue";
         this.aim.mouseEnabled = false;
-        this.aim.hitArea = this.touchRegion;
+        this.aim.hitArea = this.hitArea;
         this.world.addChild(this.aim);
         // 与 HUD 同属画面根节点，起手区优先于地图上的建筑和村民。
         this.aim.zIndex = 4;
@@ -134,7 +138,7 @@ export class PatrolThrowCue {
         const point = this.world.globalToLocal(this.p.setTo(event.stageX, event.stageY));
         if (rapid) this.placeRapidHitRegion(layout);
         else if (spin) this.placeHitRegion(layout, spin.actors);
-        if (!this.touchRegion.contains(point.x, point.y) || (!rapid && !spin?.gather())) return;
+        if (!this.hitArea.contains(point.x, point.y, this.aim) || (!rapid && !spin?.gather())) return;
         this.press = { id: event.touchId, x: point.x, y: point.y };
         this.game.setPatrolAiming(true);
         const root = this.world.parent as Laya.Sprite;
@@ -208,8 +212,12 @@ export class PatrolThrowCue {
 
     private placeRapidHitRegion(layout: GameLayout) {
         const origin = PATROL.rapid.origin;
-        this.touchRegion.setTo(origin.x - LOOK.rapidHalfWidth, layout.gateY - RAPID_ROOF_LIFT - LOOK.rapidAbove,
-            LOOK.rapidHalfWidth * 2, LOOK.rapidAbove + LOOK.rapidBelow);
+        const roofY = layout.gateY - RAPID_ROOF_LIFT, frontTop = Math.max(layout.mapTop, roofY - LOOK.rapidAbove);
+        this.touchRegion.setTo(origin.x - LOOK.rapidHalfWidth, frontTop, LOOK.rapidHalfWidth * 2, roofY - frontTop);
+        const left = Math.max(0, origin.x - LOOK.rapidRearHalfWidth);
+        const right = Math.min(PATROL.spin.map.width, origin.x + LOOK.rapidRearHalfWidth);
+        const bottom = Math.min(layout.footerTop, roofY + LOOK.rapidRearDepth);
+        this.rapidRearRegion.setTo(left, roofY, right - left, bottom - roofY);
     }
 
     private placeHitRegion(layout: GameLayout, actors: readonly { at: RoadPoint }[]) {

@@ -1,4 +1,4 @@
-import { KING_MERCY_TACTIC, TACTIC_SLOTS, tacticDefinition } from "../../config/TacticConfig";
+import { KING_MERCY, KING_MERCY_TACTIC, TACTIC_SLOTS, tacticDefinition } from "../../config/TacticConfig";
 import { GameState } from "../../game/GameState";
 import { mercyOffering, slotUnavailableReason } from "../../game/Tactics";
 import { actionHintsBlocked } from "../ActionHints";
@@ -15,8 +15,8 @@ export function drawMercyConfirm(ctx: PanelContext, s: GameState) {
     const portrait = new Laya.Sprite(); portrait.pos((v.width - iconSize) / 2, v.questionY); box.addChild(portrait);
     ctx.art.panel(portrait, "panel_portrait_frame", iconSize, iconSize);
     ctx.ui.image(portrait, tactic.icon, 7, 7, iconSize - 14);
-    ctx.ui.label(box, "愿奉旭勇为文明里村的外卖大王？", v.inset, v.questionY + portraitSpace, contentWidth, 28, C.cream, true, 40).align = "center";
-    ctx.ui.label(box, "献出当前一半尔币。\n大王接下急单，清敌并修满城门。", v.inset, v.effectY + portraitSpace, contentWidth, 26, C.cream, false, v.effectH).align = "center";
+    ctx.ui.label(box, "请木匠现在赶来修门？", v.inset, v.questionY + portraitSpace, contentWidth, 28, C.cream, true, 40).align = "center";
+    ctx.ui.label(box, `支付当前一半尔币，最低 ${KING_MERCY.minimumCoins} 尔币。\n木匠清走眼前的怪，并修满城门。`, v.inset, v.effectY + portraitSpace, contentWidth, 26, C.cream, false, v.effectH).align = "center";
     const materials = new Laya.Sprite(), cell = contentWidth, readoutY = (v.costH - v.readoutH) / 2;
     materials.pos(v.inset, v.costY + portraitSpace); box.addChild(materials);
     ctx.art.panel(materials, "panel_card", contentWidth, v.costH);
@@ -24,7 +24,7 @@ export function drawMercyConfirm(ctx: PanelContext, s: GameState) {
         cost.reason ? C.red : C.ink, 29);
     if (cost.reason) ctx.ui.costReason(box, cost.reason, v.inset, v.reasonY + portraitSpace, contentWidth, 32, 24);
     ctx.ui.button(box, "暂缓", v.cancelX, footerY, v.cancelW, () => ctx.close(), C.muted, UI.action.pairHeight);
-    ctx.ui.button(box, "确认奉王", v.confirmX, footerY, v.confirmW,
+    ctx.ui.button(box, "确认修门", v.confirmX, footerY, v.confirmW,
         () => ctx.game.confirmMercy(), C.gold, UI.action.pairHeight, cost.reason === null);
 }
 

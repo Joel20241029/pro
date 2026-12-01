@@ -11,10 +11,10 @@ const { GameSession } = read('game/GameSession');
 const { SaveStore } = read('storage/SaveStore');
 const { CombatPresentation } = read('view/CombatPresentation');
 const { SUMMON_TACTIC, SUMMON_CHARGE, tacticDefinition } = read('config/TacticConfig');
-const { HERO } = read('config/HeroConfig');
 const { RESOURCE_CONTRACT } = read('config/ResourceManifest');
 const { SummonChargeVisuals } = read('view/SummonChargeVisuals');
-const heroClips = new Map(require('../../../res/animations.json').animations.map(clip => [clip.id, clip]));
+const animationData = require('../../../res/animations.json');
+const clips = new Map(animationData.animations.map(clip => [clip.id, clip]));
 const { RULE } = read('config/RuleConfig');
 
 function state() {
@@ -49,15 +49,17 @@ function gathered(b) {
     for (let i = 0; i < SUMMON_CHARGE.gatherTicks; i++) b.step();
 }
 
-test('the summon and its twenty rendered doubles use the same villager chief art', () => {
+test('the summon depicts twenty ordinary villagers with distinct directional art and the common standing height', () => {
     const spec = tacticDefinition(SUMMON_TACTIC);
-    assert.equal(HERO.name, '村长·智卓');
-    assert.equal(spec.icon, HERO.portrait);
+    assert.equal(spec.name, '临时工来了');
+    assert.equal(spec.icon, 'icon_population');
     assert(RESOURCE_CONTRACT.village.frames.includes(spec.icon));
-    for (const facing of ['up', 'down', 'right']) {
-        const id = `${HERO.spritePrefix}_${facing}_walk`;
-        assert(RESOURCE_CONTRACT.village.clips.includes(id));
-        assert(heroClips.get(id).stridePixels > 0);
+    const models = ['blue', 'red', 'straw', 'jade'];
+    for (const model of models) {
+        for (const { clip } of Object.values(animationData.walkDirections[model])) {
+            assert(RESOURCE_CONTRACT.village.clips.includes(clip));
+            assert(clips.get(clip).stridePixels > 0);
+        }
     }
     const saved = global.Laya;
     class Sprite {
@@ -70,11 +72,13 @@ test('the summon and its twenty rendered doubles use the same villager chief art
     global.Laya = { Sprite };
     try {
         const world = new Sprite(), frames = new Map();
-        const source = require('../../../res/atlases/frames.json').frames[HERO.spritePrefix + '_down_idle'];
-        const art = { ready: stage => stage === 'village', animation: id => heroClips.get(id),
+        const source = require('../../../res/atlases/frames.json').frames;
+        const art = { ready: stage => stage === 'village', animation: id => clips.get(id),
+            walk: (model, direction) => animationData.walkDirections[model][direction],
             widthForVisibleHeight: (id, height) => {
-                assert.equal(id, HERO.spritePrefix + '_down_idle');
-                return height * source.sourceSize.w / (source.rotated ? source.rect.w : source.rect.h);
+                assert.equal(height, 96);
+                const frame = source[id];
+                return height * frame.sourceSize.w / (frame.rotated ? frame.rect.w : frame.rect.h);
             },
             applyFrame: (node, frame, width) => { frames.set(node, frame); node.width = width; } };
         const visual = new SummonChargeVisuals(world, art), b = battle();
@@ -86,11 +90,18 @@ test('the summon and its twenty rendered doubles use the same villager chief art
         visual.update(b, { worldY: y => y, personScale: 1 }, [], 1);
         const units = world.children.filter(node => node.name.startsWith('SummonedVillager:'));
         assert.equal(units.length, SUMMON_CHARGE.count);
-        assert(units.every(unit => unit.visible && frames.get(unit.children[1]).startsWith(HERO.spritePrefix + '_')));
-        assert(units.every(unit => unit.children[1].width === art.widthForVisibleHeight(HERO.spritePrefix + '_down_idle', 96)
-            && unit.children[1].scaleY === 1));
-        assert.equal(frames.get(units[0].children[1]), frames.get(units[1].children[1]));
-        assert(units[0].children[1].scaleX < 0 && units[1].children[1].scaleX > 0);
+        units.forEach((unit,i) => {
+            const model = models[i % models.length], body = unit.children[1], shown = frames.get(body);
+            const still = clips.get(art.walk(model, 'DOWN').clip).restFrame;
+            assert(unit.visible && Object.values(animationData.walkDirections[model])
+                .some(({ clip }) => clips.get(clip).frameIds.includes(shown)));
+            assert.equal(body.width, art.widthForVisibleHeight(still, 96));
+            assert.equal(body.scaleY, 1);
+        });
+        assert(clips.get(art.walk('blue', 'LEFT').clip).frameIds.includes(frames.get(units[0].children[1])));
+        assert(clips.get(art.walk('red', 'RIGHT').clip).frameIds.includes(frames.get(units[1].children[1])));
+        assert.equal(units[0].children[1].scaleX, 1);
+        assert.equal(units[1].children[1].scaleX, 1);
     } finally { global.Laya = saved; }
 });
 

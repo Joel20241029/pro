@@ -9,6 +9,7 @@ import { enemyPower } from "./Growth";
 import { waveDifficulty } from "./WaveDifficulty";
 import { appearanceSeed } from "./EnemySeed";
 import type { GameState } from "./GameState";
+import type { HeroTour } from "./HeroTeam";
 
 type Direction = "UP" | "DOWN" | "LEFT" | "RIGHT";
 type Phase = "sortie" | "returning" | "resting";
@@ -51,6 +52,7 @@ export class HeroSortie {
     motionSeconds = 0;
     private phaseEndsAt: number;
     private readonly sortieTicks: number;
+    private readonly restTicks: number;
     private readonly movementScale: number;
     private readonly walkTempo: number;
     private readonly attackTicks: number;
@@ -58,13 +60,16 @@ export class HeroSortie {
     private lockedTarget: number | null = null;
     private attackAt: number | null = null;
     private nextAttackAt = 0;
+    private started: boolean;
 
     constructor(readonly damage: number, reinforced: boolean, extended?: ExtendedHeroSortie, private readonly solo = false,
-        readonly actorId: typeof HERO.actorId | typeof SONGLEI.actorId = HERO.actorId) {
+        readonly actorId: typeof HERO.actorId | typeof SONGLEI.actorId = HERO.actorId, private readonly team?: HeroTour) {
         const pace = extended === SLOWER_HERO_SORTIE ? HERO.slowerPace : 1;
         this.movementScale = (extended ? HERO.extendedMovementScale : reinforced ? HERO.movementScale : 1) * pace;
-        this.sortieTicks = Math.round((extended ? HERO.extendedSortieSeconds : HERO.sortieSeconds) / RULE.step);
+        this.sortieTicks = Math.round((team?.fightSeconds ?? (extended ? HERO.extendedSortieSeconds : HERO.sortieSeconds)) / RULE.step);
+        this.restTicks = Math.round((team?.restSeconds ?? HERO.restSeconds) / RULE.step);
         this.phaseEndsAt = this.sortieTicks;
+        this.started = team === undefined;
         this.walkTempo = extended ? HERO.extendedWalkTempo * pace : 1;
         this.attackTicks = Math.round((this.electric ? SONGLEI.interval : solo ? HERO.duel.interval : HERO.attackSeconds) / RULE.step);
         // 四帧映射到当轮时长，命中始终与两张实际接触帧对齐。
@@ -72,9 +77,10 @@ export class HeroSortie {
     }
 
     get electric() { return this.actorId === SONGLEI.actorId; }
+    get ready() { return this.started; }
 
     get atGate() {
-        return this.phase !== "resting" && Math.abs(this.position.y - HERO.gateY) <= HERO.gateTriggerDistance;
+        return this.ready && this.phase !== "resting" && Math.abs(this.position.y - HERO.gateY) <= HERO.gateTriggerDistance;
     }
 
     secondsRemaining(tick: number) {
@@ -82,21 +88,30 @@ export class HeroSortie {
     }
 
     advance(tick: number, targets: readonly HeroTarget[]): HeroHit | null {
+        if (!this.started) {
+            if (tick < this.team!.firstTick || !this.team!.rotation.allow("depart", tick)) return null;
+            this.started = true;
+            this.phaseEndsAt = tick + this.sortieTicks;
+        }
         if (this.phase === "resting") {
-            if (tick < this.phaseEndsAt) return null;
+            if (tick < this.phaseEndsAt || this.team && !this.team.rotation.allow("depart", tick)) return null;
             this.phase = "sortie";
             this.phaseEndsAt = tick + this.sortieTicks;
             this.nextAttackAt = tick;
         }
-        if (this.phase === "sortie" && tick >= this.phaseEndsAt) {
+        const returnDue = this.phase === "sortie" && tick >= this.phaseEndsAt;
+        const finishSwing = this.attackAt === null || tick >= this.attackAt + this.attackTicks;
+        if (returnDue && (!this.team || finishSwing && this.team.rotation.allow("return", tick))) {
             this.phase = "returning";
             this.attackAt = null;
         }
         if (this.phase === "returning") {
             const destination = this.position.y < MOUTH.y ? MOUTH : HERO.restPoint;
             if (this.move(destination, HERO.returnSpeed * this.movementScale) && destination === HERO.restPoint) {
-                this.phase = "resting";
-                this.phaseEndsAt = tick + Math.round(HERO.restSeconds / RULE.step);
+                if (!this.team || this.team.rotation.allow("rest", tick)) {
+                    this.phase = "resting";
+                    this.phaseEndsAt = tick + this.restTicks;
+                }
                 this.motion = "idle";
                 this.motionSeconds = 0;
             }
@@ -116,7 +131,8 @@ export class HeroSortie {
             }
             this.attackAt = null;
         }
-        const target = this.electric ? this.closestToGate(tick, targets) : this.closest(targets);
+        // 到期后可以收完当次挥击。若同伴刚开始回门，只站在原处等轮到自己。
+        const target = returnDue ? undefined : this.electric ? this.closestToGate(tick, targets) : this.closest(targets);
         if (!target) {
             this.motion = "idle";
             this.motionSeconds = 0;

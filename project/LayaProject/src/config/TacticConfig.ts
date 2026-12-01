@@ -1,6 +1,4 @@
 import { RULE } from "./RuleConfig";
-import { HERO } from "./HeroConfig";
-import { DELIVERY_HERO } from "./DeliveryHeroConfig";
 import { RESOURCE_CONTRACT } from "./ResourceManifest";
 import { PATH_LENGTH } from "../game/BattleRoad";
 
@@ -10,7 +8,7 @@ const SINGLE_USE_COOLDOWN = 7;
 export const TACTIC_SLOTS = [{ unlockWaves: 15, coins: 120 }, { unlockWaves: 35, coins: 235 }] as const;
 
 /** 村庄战技与村民天赋分离；目录只登记已实现的效果。
- * 波数是当前村庄成功防守数，尔币为一次学习费用。大王的怜悯另在施放时献纳库存。
+ * 波数是当前村庄成功防守数，尔币为一次学习费用。加钱修门另在施放时扣费。
  * 持续时间使用固定战斗步，暂停与倍速由原战斗时钟管理；更改效果需重新调平。
  */
 interface TacticBase {
@@ -18,7 +16,7 @@ interface TacticBase {
     summary: string; detail?: string; lore: string;
     unlockWaves: number; coins: number;
     ticks: number;
-    /** 常速下的实际秒。怜悯仅按胜利波数冷却。 */
+    /** 常速下的实际秒。加钱修门仅按胜利波数冷却。 */
     cooldownSeconds: number;
     /** 冷却型省略本字段。 */
     usesPerNight?: number;
@@ -30,19 +28,19 @@ export type TacticDefinition = TacticBase & (
     { effect: "GATE_INVULNERABLE" } |
     { effect: "SUMMON_CHARGE" | "MIND_LOCK" | "TIMED_BLAST" | "HAND_SPEED" | "ZHOU_LOVE" | "DRAGON_POISON" | "KING_MERCY" }
 );
-/** 本轮确认的分身冲锋节奏；时间用战斗步，距离用720图宽逻辑单位。 */
+/** 召集村民的冲锋节奏；时间用战斗步，距离用720图宽逻辑单位。 */
 const summonPace = { gatherTicks: 12, startDelayTicks: 7, minSpeed: 125, maxSpeed: 175, gateInset: 7 } as const;
-/** 分身散在约两个塔身长的路段内；横向分位覆盖两侧，前后间距错开避免形成横排。 */
+/** 村民散在约两个塔身长的路段内；横向分位覆盖两侧，前后间距错开避免形成横排。 */
 export const SUMMON_CHARGE = {
     ...summonPace,
     count: 20, formationDepth: 166, laneSpread: .94,
-    // 分身用较窄的脚部占地贴路；角色素材和显示尺寸的调整只影响表现。
+    // 冲锋村民用较窄的脚部占地贴路；角色素材和显示尺寸的调整只影响表现。
     footprint: { halfWidth: 10, back: 16, front: 3 },
-    // 半径涵盖分身与怪物的脚部，首领占地更宽。纵深以脚底而非头部或武器判定。
+    // 半径涵盖村民与怪物的脚部，首领占地更宽。纵深以脚底而非头部或武器判定。
     contact: { ordinary: { x: 24, y: 14 }, boss: { x: 33, y: 19 } },
     // 对每只首领每次冲锋最多结算三次伤害；百分比基于出生生命值。
     bossHitPercent: 15, bossMaxPercent: 45,
-    // 覆盖最迟起跑和最慢分身跑完整段路；全员退场时提前结束。
+    // 覆盖最迟起跑和最慢村民跑完整段路；全员退场时提前结束。
     maxTicks: summonPace.gatherTicks + summonPace.startDelayTicks +
         Math.ceil((PATH_LENGTH - summonPace.gateInset) / (summonPace.minSpeed * RULE.step))
 } as const;
@@ -55,9 +53,9 @@ export const SHIELD_TACTIC = "ERNAN_SHIELD";
 export const SPLIT_TACTIC = "SPLIT_SUPER";
 /** 1.0.53 的召唤战技标识，用于战前快照和已学战技列表。 */
 export const SUMMON_TACTIC = "ZHIZHUO_SUMMON";
-/** 留诊战技的稳定存档标识；显示名称可独立调整。 */
+/** 全体罚站的稳定存档标识；显示名称可独立调整。 */
 export const MIND_LOCK_TACTIC = "SONGLEI_MIND_LOCK";
-/** 泻火的唯一击杀半径为 140 地图逻辑像素，预览、波纹与判定共用。 */
+/** 脚下有惊喜的唯一击杀半径为 140 地图逻辑像素，预览、波纹与判定共用。 */
 export const BLAST_TACTIC = "MENGZHAOYI_BLAST";
 export const TIMED_BLAST = {
     icon: "icon_tactic_blast", delaySeconds: 3, radius: 140
@@ -69,7 +67,7 @@ export const HAND_SPEED = {
     icon: "icon_tactic_hand_speed", seconds: 4, burstTaps: 15, burstRemainingPercent: 10,
     ordinaryPermille: 30, bossPermille: 10
 } as const;
-/** 周博战技的持久身份。成功清场后，本夜后续来敌（包括首领和召唤怪）以此比例进入，最大生命沿用原值。 */
+/** 村口抽签的持久身份。成功清场后，本夜后续来敌（包括首领和召唤怪）以此比例进入，最大生命沿用原值。 */
 export const ZHOU_LOVE_TACTIC = "ZHOU_BO_LOVE";
 export const ZHOU_LOVE_SPAWN_HEALTH_PERCENT = 65;
 /** 男村民更多或人数持平时，沿用按最大生命恢复的比例。 */
@@ -81,7 +79,7 @@ export const DRAGON_POISON = {
     icon: "icon_tactic_dragon_poison", seconds: 6, intervalTicks: 1 / RULE.step,
     smallPermille: 40, bossPermille: 15, maxExtraSeconds: 3
 } as const;
-/** 怜悯的固定存档标识。献纳按确认时的库存向上取整，冷却为基础波数加累计成功施放次数。 */
+/** 加钱修门的固定存档标识。费用按确认时的库存向上取整，冷却为基础波数加累计成功施放次数。 */
 export const KING_MERCY_TACTIC = "KING_MERCY";
 export const KING_MERCY = { offeringPercent: 50, minimumCoins: 20, baseCooldownWaves: 5 } as const;
 /** 以战斗秒配置沿用固定逻辑步，卡片显示常速下玩家看到的秒数。 */
@@ -105,73 +103,73 @@ const tacticLearning = [
     { unlockWaves: 50, coins: 260 }
 ] as const;
 export const TACTICS: readonly TacticDefinition[] = [{
-    id: DEFAULT_TACTIC, name: "大王之心", icon: "icon_crowned_heart", order: 0,
-    summary: `全塔攻速 +50% · 持续 ${ATTACK_BOOST_SECONDS} 秒`,
-    lore: `先贤${DELIVERY_HERO.givenName}一单一单攒下尔币，把文明里村建了起来。后来他连守夜的单都接。城门一响铃，守塔人便连射不停。后人称那声铃为「大王之心」，他本人管这叫催单。`,
+    id: DEFAULT_TACTIC, name: "全塔加班", icon: "icon_stone", order: 0,
+    summary: `守塔人加个班 · 全塔攻速 +50%，持续 ${ATTACK_BOOST_SECONDS} 秒`,
+    lore: "从前下工铃和加班铃用的是同一口钟。守塔人听见铃声，刚把凳子搬来坐下，楼下又喊了一声「再打一轮！」",
     ...tacticLearning[0],
     effect: "ATTACK_SPEED", ticks: RULE.bellTicks, cooldownSeconds: 18, multiplier: RULE.bellSpeedMultiplier
 }, {
-    id: SHIELD_TACTIC, name: "二楠之盾", icon: "icon_tactic_shield", order: 1,
-    summary: `城门无敌 · 持续 ${SHIELD_SECONDS / RULE.battleSpeed} 秒`,
-    lore: "二楠是文明里村最出色的厨师。敌军来袭的那一夜，他搁下了厨刀，从此未再回到炉火旁。多年以后，村里人已说不清他最拿手的是哪道菜，却还记得，那夜的城门始终没有打开。",
+    id: SHIELD_TACTIC, name: "城门打烊", icon: "icon_tactic_shield", order: 1,
+    summary: `打烊谢客 · 城门无敌 ${SHIELD_SECONDS / RULE.battleSpeed} 秒`,
+    lore: "守门人把「今日打烊」挂得格外低，怕来客瞧不见。怪物还是上来撞门，他只好隔着门回一句「明天也别来了。」",
     ...tacticLearning[1],
     effect: "GATE_INVULNERABLE", ticks: SHIELD_SECONDS / RULE.step, cooldownSeconds: 18
 }, {
-    id: RAGE_TACTIC, name: "百毅靓之怒", icon: "icon_tactic_rage", order: 2,
-    summary: `全塔伤害 +50% · 持续 ${ATTACK_BOOST_SECONDS} 秒`,
-    lore: "相传，文明里村的三位开拓者曾立誓并肩，生死与共。至于谁是谁的爹，三人争了一辈子。直到敌军兵临城下，塔上齐声喝道：「退后，让爹来！」",
+    id: RAGE_TACTIC, name: "塔塔发火", icon: "icon_tactic_rage", order: 2,
+    summary: `全塔都上火 · 全塔伤害 +50%，持续 ${ATTACK_BOOST_SECONDS} 秒`,
+    lore: "怪物在塔下骂了一句「打得还没我扔得疼」。那一晚，附近几座塔谁都没接话，只是默默把弹药换成了大号。",
     ...tacticLearning[2],
-    // 与大王之心等长；独立伤害乘区1.5在最终取整前计算。
+    // 与全塔加班等长；独立伤害乘区1.5在最终取整前计算。
     effect: "ATTACK_DAMAGE", ticks: RULE.bellTicks, cooldownSeconds: 18, multiplier: 1.5
 }, {
-    id: SPLIT_TACTIC, name: "分裂术·超", icon: "icon_arrow", order: 3,
-    summary: `全塔齐射 3 目标 · 持续 ${SPLIT_SECONDS / RULE.battleSpeed} 秒`,
-    lore: "相传，守塔人超生得一副讨喜的模样，风流之名传遍了整条友谊路。他能一面同三个姑娘调笑，一面盯住三路来敌。后来，守塔人学会了他的三路齐射，至于他怎么哄得三个姑娘都不生气，至今无人参透。",
+    id: SPLIT_TACTIC, name: "一炮管三家", icon: "icon_arrow", order: 3,
+    summary: `一轮照顾三家 · 全塔齐射 3 个目标，持续 ${SPLIT_SECONDS / RULE.battleSpeed} 秒`,
+    lore: "村里送喜饼讲究见者有份。这规矩传到守塔人耳朵里，当晚三拨怪物都挨了一发。他回去还特地在账本上记了个「均分」。",
     ...tacticLearning[3],
     // 保持每轮三目标及各塔原攻速。
     effect: "MULTI_TARGET", ticks: SPLIT_SECONDS / RULE.step, cooldownSeconds: 19, targets: 3
 }, {
-    id: BLAST_TACTIC, name: "孟昭易·泻火", buttonName: "泻火", icon: TIMED_BLAST.icon, order: 4,
-    summary: `点路面埋弹 · ${TIMED_BLAST.delaySeconds / RULE.battleSpeed} 秒后引爆，范围内敌人全灭`,
-    lore: `孟昭易曾是村中德高望重的长者，因一桩不苟之事，被${HERO.name}放逐。那桩事究竟是什么，无人知晓。村庄遇袭时，他闻讯毅然归来。自那一夜起，旧事再无人提及。`,
+    id: BLAST_TACTIC, name: "脚下有惊喜", icon: TIMED_BLAST.icon, order: 4,
+    summary: `点路面埋份惊喜 · ${TIMED_BLAST.delaySeconds / RULE.battleSpeed} 秒后引爆，圈内敌人全灭`,
+    lore: "村里给友谊路立了块牌子，上面只写「小心脚下」。跑头一个的怪还回头嘱咐大伙别踩坑，话刚说完，他就替大家试了。",
     ...tacticLearning[4],
     effect: "TIMED_BLAST", ticks: TIMED_BLAST.delaySeconds / RULE.step, cooldownSeconds: 20, usesPerNight: 2
 }, {
-    id: MIND_LOCK_TACTIC, name: "宋磊·留诊", icon: "icon_view", order: 5,
-    summary: `全场怪物停步 ${MIND_LOCK_SECONDS / RULE.battleSpeed} 秒 · 首领也会停步`,
-    lore: "吴家窑诊所的旧簿里，宋磊的名字排在头一页。他早年替村民诊心，最常开的医嘱是少动心思。后来他弃医从淫，自己头一个违了医嘱。村里至今还留着他的诊签，背面只写四个字：「照我说的。」",
+    id: MIND_LOCK_TACTIC, name: "全体罚站", icon: "icon_slow", order: 5,
+    summary: `全场怪物原地罚站 ${MIND_LOCK_SECONDS / RULE.battleSpeed} 秒 · 首领也得站`,
+    lore: "守夜人一嗓子喊出「都给我站住」。山下的怪全停了，连首领都下意识背起手。他愣了片刻才想起，自己早就毕业了。",
     ...tacticLearning[5],
     effect: "MIND_LOCK", ticks: MIND_LOCK_SECONDS / RULE.step, cooldownSeconds: 16
 }, {
-    id: HAND_SPEED_TACTIC, name: "明波的手速", buttonName: "手速", icon: HAND_SPEED.icon, order: 6,
-    summary: `冻结战场 · 连点 ${HAND_SPEED.burstTaps} 次压至 ${HAND_SPEED.burstRemainingPercent}% 血量`,
-    lore: "明波是文明里村最讲义气的人，手速也是全村第一。守夜人常说，找明波帮忙，最好先把话想清楚。你才喊出一个「明」字，他已经出手了。",
+    id: HAND_SPEED_TACTIC, name: "手指打卡", icon: HAND_SPEED.icon, order: 6,
+    summary: `冻结战场 · 连点打卡 ${HAND_SPEED.burstTaps} 次，压至 ${HAND_SPEED.burstRemainingPercent}% 血量`,
+    lore: "打卡机只认手指，守夜人就替全村按了一遍。怪物等着看他什么时候下班，一抬头才发现，挨这顿的都是自己人。",
     ...tacticLearning[6],
     // 连点结束后战斗时钟恢复，26 秒后可再次使用。长夜能再出手，近门时仍需要把握时机。
     effect: "HAND_SPEED", ticks: HAND_SPEED.seconds / RULE.step, cooldownSeconds: 26
 }, {
-    id: SUMMON_TACTIC, name: `${HERO.givenName}的召唤`, icon: HERO.portrait, order: 7,
-    summary: `${SUMMON_CHARGE.count} 名${HERO.givenName}分身冲锋`,
-    detail: `${HERO.name}召出 ${SUMMON_CHARGE.count} 名分身\n一人换一小怪\n每只首领最多扣 ${SUMMON_CHARGE.bossMaxPercent}% 最大生命`,
-    lore: `${HERO.givenName}是文明里村的第一任村长，深得民心。相传他举起一对旧酒瓶，瓶口一碰，城门前便站满了和他一模一样的「老谭儿」。那阵仗，连守门人也数不清哪位才是村长。`,
+    id: SUMMON_TACTIC, name: "临时工来了", icon: "icon_population", order: 7,
+    summary: `${SUMMON_CHARGE.count} 名村民临时上岗 · 集结后冲锋`,
+    detail: `${SUMMON_CHARGE.count} 名普通村民集结冲锋\n一人换一只小怪\n每只首领最多扣 ${SUMMON_CHARGE.bossMaxPercent}% 最大生命`,
+    lore: "村口招临时工，说是只干一趟，管一顿饭。大伙领着袖标刚跑出去，就听见后面喊「说好了，只跑一趟！」",
     ...tacticLearning[7],
     effect: "SUMMON_CHARGE", ticks: SUMMON_CHARGE.maxTicks, cooldownSeconds: 24, usesPerNight: 2
 }, {
-    id: ZHOU_LOVE_TACTIC, name: "周博的爱", icon: "icon_heart", order: 8,
-    summary: `女村民更多：清场，后续来敌剩 ${ZHOU_LOVE_SPAWN_HEALTH_PERCENT}% 生命\n男多或持平：在场来敌回复 ${ZHOU_LOVE_HEAL * 100}% 最大生命`,
-    lore: "少年曾有凌云志，为情所困伴酒眠。\n城下敌军催战鼓，案头旧信压经年。\n酒醒挥手千军倒，醉里偏教敌命延。\n功过两页留灯下，且看今宵写哪边。",
+    id: ZHOU_LOVE_TACTIC, name: "村口抽签", icon: "icon_tactic_scroll", order: 8,
+    summary: `女村民更多 · 清场，后续来敌剩 ${ZHOU_LOVE_SPAWN_HEALTH_PERCENT}% 生命\n男多或持平 · 在场来敌回 ${ZHOU_LOVE_HEAL * 100}% 最大生命`,
+    lore: "签筒里就两根签，一根写着「送走」，一根写着「送补汤」。守门人每次摇完都先数人头，最怕村里恰好来了位大爷。",
     ...tacticLearning[8],
     effect: "ZHOU_LOVE", ticks: 0, cooldownSeconds: SINGLE_USE_COOLDOWN, usesPerNight: 1
 }, {
-    id: DRAGON_POISON_TACTIC, name: "龙龙主母", buttonName: "主母", icon: DRAGON_POISON.icon, order: 9,
-    summary: `整波来敌入场染毒 · 击倒中毒怪续时\n小怪基础扣 ${DRAGON_POISON.smallPermille * DRAGON_POISON.seconds / 10}%，首领扣 ${DRAGON_POISON.bossPermille * DRAGON_POISON.seconds / 10}% 最大生命`,
-    lore: "龙龙冲阵浑似莽夫，下毒时连敌人的脚步都算得准。村人把「主」去一点，往「母」上一搁，凑成个「毒」字，便喊他「主母」。至于他好龙阳的传闻，村里至今没人说得准。",
+    id: DRAGON_POISON_TACTIC, name: "过期卤汁", icon: DRAGON_POISON.icon, order: 9,
+    summary: `这口卤汁喝早了 · 入场染毒，击倒中毒怪续时\n小怪基础扣 ${DRAGON_POISON.smallPermille * DRAGON_POISON.seconds / 10}%，首领扣 ${DRAGON_POISON.bossPermille * DRAGON_POISON.seconds / 10}% 最大生命`,
+    lore: "村里有口老卤锅，锅盖上写着「闻着没事」。有怪偷尝了一勺，吃完也说没事，就是一路走、一路掉血。",
     ...tacticLearning[9],
     effect: "DRAGON_POISON", ticks: DRAGON_POISON.seconds * DRAGON_POISON.intervalTicks, cooldownSeconds: SINGLE_USE_COOLDOWN, usesPerNight: 1
 }, {
-    id: KING_MERCY_TACTIC, name: "大王的怜悯", buttonName: "怜悯", icon: "icon_shield", order: 10,
-    summary: "献出半数尔币 · 击败在场敌军，修满城门",
-    lore: `旧祠账册里，${DELIVERY_HERO.givenName}的急单都记在一本账上。只要村里喊救命，外卖大王便清场、修门，全给送到。至于半袋尔币，账上只写了五个字：夜间配送费。`,
+    id: KING_MERCY_TACTIC, name: "加钱修门", icon: "icon_build", order: 10,
+    summary: "付出半数尔币 · 清走在场敌军，修满城门",
+    lore: "夜里敲开木匠的门，他看了一眼排到路口的怪，只问「加班费谁出？」尔币刚到手，木匠连门带堵门的客人一起收拾了。",
     ...tacticLearning[10],
     effect: "KING_MERCY", ticks: 0, cooldownSeconds: 0, usesPerNight: 1
 }];

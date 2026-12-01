@@ -11,6 +11,7 @@ import { HERO } from "../config/HeroConfig";
 import { waveDifficulty } from "./WaveDifficulty";
 import type { GameState } from "./GameState";
 import { appearanceSeed } from "./EnemySeed";
+import type { HeroTour } from "./HeroTeam";
 
 type Direction = "UP" | "DOWN" | "LEFT" | "RIGHT";
 type Phase = "ridingOut" | "fighting" | "walkingBack" | "ridingBack" | "resting";
@@ -120,17 +121,21 @@ export class DeliverySortie {
         radius: number; splashTargets: number; splashRatio: number };
     readonly roaming: boolean;
     readonly hunting: boolean;
+    private started: boolean;
 
     constructor(readonly damage: number, solo = true, patrol?: boolean | typeof DELIVERY_PATROL_HUNT,
-        readonly gravity = false, private readonly returnMode?: ZhaoReturnMode) {
-        this.rules = gravity ? { ...C.solo, ...ZHAO } : solo ? C.solo : C;
+        readonly gravity = false, private readonly returnMode?: ZhaoReturnMode, private readonly team?: HeroTour) {
+        const rules = gravity ? { ...C.solo, ...ZHAO } : solo ? C.solo : C;
+        this.rules = team ? { ...rules, fightSeconds: team.fightSeconds, restSeconds: team.restSeconds } : rules;
         this.start = gravity ? { x: turn.x, y: home.y } : home;
         this.position = { ...this.start };
         this.roaming = Boolean(patrol);
         this.hunting = patrol === DELIVERY_PATROL_HUNT;
+        this.started = team === undefined;
     }
 
     get returnToSpawn() { return this.returnMode !== undefined; }
+    get ready() { return this.started; }
 
     get parked(): Readonly<RoadPoint> { return this.parkedAt; }
     get needsTargets() {
@@ -138,7 +143,7 @@ export class DeliverySortie {
     }
 
     get atGate() {
-        return this.phase !== "resting" && Math.abs(this.position.y - HERO.gateY) <= HERO.gateTriggerDistance &&
+        return this.ready && this.phase !== "resting" && Math.abs(this.position.y - HERO.gateY) <= HERO.gateTriggerDistance &&
             (!this.roaming || Math.abs(this.position.x - turn.x) <= P.gateHalfWidth);
     }
 
@@ -153,6 +158,11 @@ export class DeliverySortie {
     }
 
     advance(tick: number, candidates: readonly HeroTarget[]): DeliveryEvent | ZhaoEvent | null {
+        if (!this.started) {
+            if (tick < this.team!.firstTick || !this.team!.rotation.allow("depart", tick)) return null;
+            this.started = true;
+            this.phaseAt = tick;
+        }
         const targets = this.gravity ? candidates.filter(({ enemy }) => !zhaoAirborne(enemy, tick)) : candidates;
         const windup = this.gravity ? ZHAO.windupSeconds : C.windupSeconds;
         const flightTime = this.gravity ? ZHAO.flightSeconds : C.flightSeconds;
@@ -165,7 +175,7 @@ export class DeliverySortie {
         const elapsed = tick - this.phaseAt;
         switch (this.phase) {
             case "resting":
-                if (elapsed >= ticks(this.rules.restSeconds)) {
+                if (elapsed >= ticks(this.rules.restSeconds) && (!this.team || this.team.rotation.allow("depart", tick))) {
                     this.chosen = this.merged = false;
                     if (this.hunting) this.side = this.side === -1 ? 1 : -1;
                     this.enter("ridingOut", tick);
@@ -189,7 +199,8 @@ export class DeliverySortie {
             case "fighting": {
                 if (elapsed >= ticks(this.rules.fightSeconds)) {
                     this.attackAt = null;
-                    this.enter(this.roaming && !this.gravity ? "walkingBack" : "ridingBack", tick);
+                    if (!this.team || this.team.rotation.allow("return", tick))
+                        this.enter(this.roaming && !this.gravity ? "walkingBack" : "ridingBack", tick);
                     break;
                 }
                 if (this.flight) break;
@@ -248,7 +259,8 @@ export class DeliverySortie {
                     break;
                 }
                 const destination = this.position.y < mouth.y ? mouth : this.position.y < turn.y ? turn : this.start;
-                if (this.ride(destination) && destination === this.start) this.enter("resting", tick);
+                if (this.ride(destination) && destination === this.start && (!this.team || this.team.rotation.allow("rest", tick)))
+                    this.enter("resting", tick);
                 break;
             }
         }

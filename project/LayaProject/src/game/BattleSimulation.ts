@@ -1,3 +1,5 @@
+import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
+import { ZhaiyiSortie, effectiveEnemyMaxHp, zhaiyiDamage, type ZhaiyiHit, type ZhaiyiAura } from "./ZhaiyiSortie";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { ErnanSortie, ernanDamage, spiced, type ErnanHit } from "./ErnanSortie";
 import { HERO_BALANCE, ZHAO } from "../config/ZhaoHeroConfig";
@@ -6,12 +8,14 @@ import { COMBAT, FIXED_NIGHT, isDenseWave, REINFORCED_NIGHT, WAVE, WAVE_RHYTHM }
 import { HEAVY_ORDINARY } from "../config/EnemyConfig";
 import { PATROL } from "../config/PatrolConfig";
 import { HERO, SONGLEI } from "../config/HeroConfig";
+import { HERO_TEAM } from "../config/HeroTeamConfig";
 import { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import { towerStats } from "./TowerStats";
 import { ENEMIES, EnemyKind, PADS, RULE, TOWERS, TowerKind } from "./GameConfig";
 import { enemyPoint, onBattleRoad, PATH_LENGTH, RoadPoint, spreadRoadLane } from "./BattleRoad";
 export { pointAt, PATH_LENGTH } from "./BattleRoad";
-import { clone, GameState } from "./GameState";
+import { clone, GameState, type HeroChoice } from "./GameState";
+import { HeroRotation } from "./HeroTeam";
 import { assignOperator, person } from "./VillageRules";
 import { waveDifficulty } from "./WaveDifficulty";
 import { enemyPower, gateCapacity, levelPower } from "./Growth";
@@ -46,6 +50,8 @@ export interface Enemy {
     } };
     /** 仅本夜：加辣结束的战斗步。 */
     ernanSpiceUntil?: number;
+    /** 本夜临时上限截止步，maxHp 保留出生基准。 */
+    zhaiyiWeakness?: { until: number };
     born: number;
     summoned: number;
 }
@@ -67,7 +73,7 @@ export type CombatFeedback = { type: "shot"; shot: Shot; target: number; hurt: E
     { type: "poison"; hurt: Enemy[] } |
     { type: "zhouLove"; cleared: boolean; targets: Enemy[] } |
     { type: "patrolLanding"; at: RoadPoint; actor: number; tick: number; radius: number } |
-    ({ type: "heroHit"; tick: number } & HeroHit) | DeliveryEvent | ZhaoEvent | ErnanHit |
+    ({ type: "heroHit"; tick: number; actorId?: HeroChoice } & HeroHit) | DeliveryEvent | ZhaoEvent | ErnanHit | ZhaiyiHit | ZhaiyiAura |
     ({ type: "summon"; tick: number } & SummonCollision) |
     ({ type: "patrol"; tick: number } & SummonCollision);
 export class BattleSimulation {
@@ -86,9 +92,11 @@ export class BattleSimulation {
     bellTicks = 0;
     readonly patrol: Patrol | null;
     readonly hero: HeroSortie | null;
+    readonly songLei: HeroSortie | null;
     readonly delivery: DeliverySortie | null;
     readonly zhao: DeliverySortie | null;
     readonly ernan: ErnanSortie | null;
+    readonly zhaiyi: ZhaiyiSortie | null;
     summonCharge: SummonCharge | null = null;
     blastAt: Readonly<RoadPoint> | null = null;
     private tapWindow: { remaining: number; taps: number } | null = null;
@@ -122,17 +130,34 @@ export class BattleSimulation {
             ? Math.min(REINFORCED_NIGHT.maximumHealthPercent, REINFORCED_NIGHT.initialHealthPercent + (state.day - 1) * REINFORCED_NIGHT.healthPercentPerNight)
             : 100;
         this.patrol = this.base.patrol.captain ? new Patrol(this.base) : null;
-        const night = state.night, solo = night.activeHero !== undefined, balanced = night.heroBalance === HERO_BALANCE;
+        const night = state.night, team = night.heroTeamRules === HERO_TEAM.rules ? night.activeHeroes : undefined;
+        const modern = night.activeHero !== undefined || !!team, balanced = night.heroBalance === HERO_BALANCE;
         // 旧双人测试快照由智卓出战。更早尚未启用英雄的夜战维持原样。
         const selected = night.activeHero ?? (night.heroSortie ? HERO.actorId : night.deliveryHero ? DELIVERY_HERO.actorId : undefined);
-        this.hero = selected === HERO.actorId || selected === SONGLEI.actorId
-            ? new HeroSortie(heroStrikeDamage(state.day, state.wave.rhythm, solo, selected === SONGLEI.actorId, balanced),
-                night.reinforcedEnemies === true, night.extendedHeroSortie, solo, selected) : null;
-        this.delivery = selected === DELIVERY_HERO.actorId
-            ? new DeliverySortie(deliveryDamage(state.day, state.wave.rhythm, solo, balanced), solo, night.deliveryPatrol) : null;
-        this.zhao = selected === ZHAO.actorId
-            ? new DeliverySortie(zhaoDamage(state.day, state.wave.rhythm), true, DELIVERY_PATROL_HUNT, true, night.zhaoReturn) : null;
-        this.ernan = selected === ERNAN.actorId ? new ErnanSortie(ernanDamage(state.day, state.wave.rhythm)) : null;
+        const hasHero = (id: HeroChoice) => team ? team.includes(id) : selected === id;
+        const rotation = team ? new HeroRotation() : undefined;
+        const departure = (id: HeroChoice) => rotation ? {
+            firstTick: Math.round(team!.indexOf(id) * HERO_TEAM.entrySeconds / RULE.step), rotation
+        } : undefined;
+        const tour = (id: keyof typeof HERO_TEAM.profiles) => {
+            const timing = departure(id);
+            return timing ? { ...timing, ...HERO_TEAM.profiles[id] } : undefined;
+        };
+        const melee = (id: typeof HERO.actorId | typeof SONGLEI.actorId) => new HeroSortie(
+            heroStrikeDamage(state.day, state.wave.rhythm, modern, id === SONGLEI.actorId, balanced),
+            night.reinforcedEnemies === true, night.extendedHeroSortie, modern, id, tour(id));
+        // 保持旧夜读取单个近战实例的接口。组队时宋磊有独立的出战状态。
+        this.hero = hasHero(HERO.actorId) ? melee(HERO.actorId) : !team && hasHero(SONGLEI.actorId) ? melee(SONGLEI.actorId) : null;
+        this.songLei = team && hasHero(SONGLEI.actorId) ? melee(SONGLEI.actorId) : null;
+        this.delivery = hasHero(DELIVERY_HERO.actorId)
+            ? new DeliverySortie(deliveryDamage(state.day, state.wave.rhythm, modern, balanced), modern,
+                night.deliveryPatrol, false, undefined, tour(DELIVERY_HERO.actorId)) : null;
+        this.zhao = hasHero(ZHAO.actorId)
+            ? new DeliverySortie(zhaoDamage(state.day, state.wave.rhythm), true, DELIVERY_PATROL_HUNT, true, night.zhaoReturn, tour(ZHAO.actorId)) : null;
+        this.ernan = hasHero(ERNAN.actorId)
+            ? new ErnanSortie(ernanDamage(state.day, state.wave.rhythm), departure(ERNAN.actorId)) : null;
+        this.zhaiyi = hasHero(ZHAIYI.actorId)
+            ? new ZhaiyiSortie(zhaiyiDamage(state.day, state.wave.rhythm), tour(ZHAIYI.actorId)) : null;
         const loadout = [state.night.tactic, ...(state.night.extraSlots ?? [])];
         this.tactics = loadout.filter(id => id !== null).map(id => ({ ...tacticDefinition(id) }));
         this.tactic = this.tactics[0];
@@ -140,6 +165,20 @@ export class BattleSimulation {
         if (state.night.mercySpent) {
             this.personal.set(KING_MERCY_TACTIC, { uses: 1, readyAt: 0 });
         }
+    }
+    meleeHero(id: HeroChoice) {
+        return this.hero?.actorId === id ? this.hero : this.songLei?.actorId === id ? this.songLei : null;
+    }
+    heroReady(id: HeroChoice): boolean {
+        if (id === DELIVERY_HERO.actorId) return this.delivery?.ready === true;
+        if (id === ZHAO.actorId) return this.zhao?.ready === true;
+        if (id === ZHAIYI.actorId) return this.zhaiyi?.ready === true;
+        if (id === ERNAN.actorId) return this.ernan?.ready === true;
+        return this.meleeHero(id)?.ready === true;
+    }
+    get heroesAtGate() {
+        return this.hero?.atGate === true || this.songLei?.atGate === true || this.delivery?.atGate === true ||
+            this.zhao?.atGate === true || this.ernan?.atGate === true || this.zhaiyi?.atGate === true;
     }
     get operators() { return this.base.towers.map(t => t.operator); }
     get pendingCount() { return this.base.wave!.entries.length - this.cursor + this.queued.length; }
@@ -241,7 +280,7 @@ export class BattleSimulation {
         const cleared = majority > 0, targets: Enemy[] = [];
         for (const enemy of this.enemies) {
             if (enemy.hp <= 0) continue;
-            enemy.hp = cleared ? 0 : Math.min(enemy.maxHp, enemy.hp + Math.floor(enemy.maxHp * ZHOU_LOVE_HEAL));
+            enemy.hp = cleared ? 0 : Math.min(effectiveEnemyMaxHp(enemy, this.tick), enemy.hp + Math.floor(enemy.maxHp * ZHOU_LOVE_HEAL));
             targets.push({ ...enemy });
         }
         if (cleared) {
@@ -311,7 +350,8 @@ export class BattleSimulation {
             : 1;
         const baseHp = this.fixedPace && !data.boss ? data.hp * (kind === "enemy_raider" ? FIXED_NIGHT.raiderHealth : FIXED_NIGHT.otherOrdinaryHealth) : data.hp;
         const baseSpeed = this.fixedPace ? data.speed * FIXED_NIGHT.enemySpeed : data.speed;
-        const heroPressure = (this.base.night!.activeHero !== undefined || this.hero) && !data.boss ? 1 + HERO.ordinaryHealthBonus : 1;
+        const heroPressure = (this.base.night!.activeHero !== undefined || this.base.night!.activeHeroes?.length || this.hero) &&
+            !data.boss ? 1 + HERO.ordinaryHealthBonus : 1;
         const baselineHp = Math.ceil(baseHp * power * heavyScale * (affix === "FAST" ? COMBAT.fastHealth : affix === "STURDY" ? COMBAT.sturdyHealth : 1) * healthScale * patrolHealth * heroPressure);
         const maxHp = Math.round(baselineHp * this.enemyHealthPercent / 100);
         const hp = this.zhouLoveWeakensSpawns ? Math.max(1, Math.floor(maxHp * ZHOU_LOVE_SPAWN_HEALTH_PERCENT / 100)) : maxHp;
@@ -351,7 +391,8 @@ export class BattleSimulation {
         const traces: EnemyRoadStep[] = [];
         const patrolTargets: PatrolTarget[] = [];
         const heroTargets: HeroTarget[] = [];
-        const ranged = this.delivery ?? this.zhao;
+        const needsHeroTargets = this.hero?.phase === "sortie" || this.songLei?.phase === "sortie" ||
+            this.delivery?.needsTargets || this.zhao?.needsTargets || this.ernan || this.zhaiyi;
         for (const e of this.enemies) {
             let returned = false;
             if (e.zhaoLift && !zhaoAirborne(e, this.tick)) {
@@ -373,7 +414,7 @@ export class BattleSimulation {
             const after = enemyPoint(e);
             e.walkDistance += Math.hypot(after.x - before.x, after.y - before.y);
             if (this.patrol && !this.patrol.rapid && e.hp > 0) patrolTargets.push({ enemy: e, fromY: before.y, at: after });
-            if ((this.hero?.phase === "sortie" || ranged?.needsTargets || this.ernan) && e.hp > 0) heroTargets.push({ enemy: e, at: after });
+            if (needsHeroTargets && e.hp > 0) heroTargets.push({ enemy: e, at: after });
             if (traceEnemies && e.hp > 0) {
                 const end = e.progress >= PATH_LENGTH
                     ? Math.max(0, (PATH_LENGTH - startProgress) / (e.progress - startProgress || 1)) : 1;
@@ -390,12 +431,23 @@ export class BattleSimulation {
         const landing = this.patrol?.spin?.landing;
         if (landing) this.feedback.push({ type: "patrolLanding", tick: this.tick, ...landing });
         // 智卓和巡防共享真实移动足点。出手在撞门前，死去的敌人不会继续撞门。
-        const heroHit = this.hero?.advance(this.tick, heroTargets);
-        if (heroHit) this.feedback.push({ type: "heroHit", tick: this.tick, ...heroHit });
+        for (const hero of [this.hero, this.songLei]) {
+            const hit = hero?.advance(this.tick, heroTargets);
+            if (hit) this.feedback.push({ type: "heroHit", tick: this.tick, ...hit,
+                ...(this.base.night!.activeHeroes ? { actorId: hero!.actorId } : {}) });
+        }
         const ernanHit = this.ernan?.advance(this.tick, heroTargets);
         if (ernanHit) this.feedback.push(ernanHit);
-        const deliveryEvent = ranged?.advance(this.tick, heroTargets);
-        if (deliveryEvent) this.feedback.push(deliveryEvent);
+        if (this.zhaiyi) {
+            const hit = this.zhaiyi.advance(this.tick, heroTargets);
+            if (hit) this.feedback.push(hit);
+            const aura = this.zhaiyi.pulseAura(heroTargets);
+            if (aura) this.feedback.push(aura);
+        }
+        for (const ranged of [this.delivery, this.zhao]) {
+            const event = ranged?.advance(this.tick, heroTargets);
+            if (event) this.feedback.push(event);
+        }
         // 读引爆这一战斗步的真实足点；同一步内先结算爆炸，再处理仍活着的触门敌人。
         if (this.blastAt && this.bellTicks === 1) this.detonate(this.blastAt);
         let poisonedKills = this.tickPoison();
@@ -488,7 +540,7 @@ export class BattleSimulation {
         }
         this.enemies = this.enemies.filter(e => e.hp > 0);
         this.shots = this.shots.filter(s => this.tick - s.tick < COMBAT.shotLifetimeTicks).slice(-RULE.effectCap);
-        if (!this.enemies.length && this.pendingCount === 0 && !this.patrol?.spin?.flying && !ranged?.flight)
+        if (!this.enemies.length && this.pendingCount === 0 && !this.patrol?.spin?.flying && !this.delivery?.flight && !this.zhao?.flight)
             this.outcome = "WIN";
         for (const e of this.enemies)
             if (existingSlow.has(e.seq) && !refreshed.has(e.seq) && e.slowTicks > 0)

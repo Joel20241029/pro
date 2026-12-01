@@ -1,15 +1,17 @@
+import type { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import type { ERNAN } from "../config/ErnanHeroConfig";
 import type { ZHAO, HERO_BALANCE, ZhaoReturnMode } from "../config/ZhaoHeroConfig";
 import { EnemyKind, TowerKind, Trait } from "./GameConfig";
 import type { PatrolMode } from "../config/PatrolConfig";
 import type { TowerFlag, WaveRhythm } from "../config/DefenseConfig";
 import type { ExtendedHeroSortie, HERO, SONGLEI } from "../config/HeroConfig";
+import type { HERO_TEAM } from "../config/HeroTeamConfig";
 import type { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import type { VillagerQuality } from "../config/VillagerQuality";
 import type { DailyTaskDay } from "./DailyTaskState";
 import type { Expedition } from "./Expedition";
 export type Job = "WAITING" | "SEWING";
-export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId | typeof ERNAN.actorId;
+export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId | typeof ERNAN.actorId | typeof ZHAIYI.actorId;
 export interface Person {
     id: string; name: string; sex: "MALE" | "FEMALE"; origin: "FOUNDER" | "TRAVELER" | "BORN";
     appearance: string; traits: Trait[]; generation: number;
@@ -58,8 +60,11 @@ export interface GameState {
     songLeiUnlocked?: true;
     zhaoUnlocked?: true;
     ernanUnlocked?: true;
-    /** 白天选择下次派谁。旧村缺此字段时沿用开局英雄智卓。 */
+    zhaiyiUnlocked?: true;
+    /** 旧村单选记录。缺席且无新名单时沿用开局英雄智卓。 */
     selectedHero?: HeroChoice;
+    /** 有序出战名单，选人命令会一次提交各槽位。 */
+    selectedHeroes?: HeroChoice[];
     /** 每村独立保存弹种等级。同弹种的所有塔共享升级结果。 */
     ammoLevels: Record<TowerKind, number>;
     /** 开局即有此建筑，夜战只读战前快照。 */
@@ -76,8 +81,11 @@ export interface GameState {
     history: Person[]; favorites: string[]; choices: Choice[];
     wave: Wave | null; night: {
         adults: string[]; elders: string[]; hungry?: true; reward?: NightReward; tactic: string; extraSlots?: (string | null)[];
-        /** 每个新夜只有一名出战英雄，读档重打仍使用开战时的人选。 */
+        /** 历史夜与单人阵容按原规则复演。 */
         activeHero?: HeroChoice;
+        /** 多人阵容固定在开战快照中，重演保留招募名单与顺序。 */
+        activeHeroes?: HeroChoice[];
+        heroTeamRules?: typeof HERO_TEAM.rules;
         /** 当前夜采用四英平衡，旧夜无标记维持之前参数。 */
         heroBalance?: typeof HERO_BALANCE;
         zhaoReturn?: ZhaoReturnMode;

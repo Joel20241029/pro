@@ -53,7 +53,8 @@ const { SpriteFrames } = require(path.join(build, 'view/SpriteFrames.js'));
 const art = {
     panel() {},
     ready: () => true,
-    contentBounds: () => ({rect:{w:64,h:64},sourceSize:{w:64,h:64},trimOffset:{x:0,y:0}}),
+    contentBounds: () => ({rect:{w:64,h:64},sourceSize:{w:64,h:64},trimOffset:{x:0,y:0},
+        pivot:{x:32,y:64},groundContact:{x:32,y:64}}),
     widthForVisibleHeight: SpriteFrames.prototype.widthForVisibleHeight,
     animation: () => ({frameIds:['person'],restFrame:'person',stridePixels:48,canvas:{w:256,h:256}}),
     get: id => id, frameId: clip => clip, walk: () => ({ clip: 'villager_male_a_walk', mirror: false }),

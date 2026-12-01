@@ -23,6 +23,19 @@ const write = (name, data) => { const p = path.join(root, name); fs.mkdirSync(pa
 const hash = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 const geometry = r => `${r.w}x${r.h}+${r.x}+${r.y}`;
 const decode = file => run([file, '-depth', '8', 'rgba:-']);
+// 半不透明像素排除抗锯齿尾巴；鞋底、轮胎触地以末七个源像素行的中心为准。
+function heroGroundContact(asset, pixels, bottom) {
+    const opaque = (x, y) => pixels[(y * asset.width + x) * 4 + 3] >= 128;
+    let y = bottom;
+    while (y >= 0 && !Array.from({ length: asset.width }, (_, x) => opaque(x, y)).some(Boolean)) y--;
+    if (y < 0) throw new Error('英雄帧缺少接地像素：' + asset.id);
+    let left = asset.width, right = -1;
+    for (let row = Math.max(0, y - 6); row <= y; row++) for (let x = 0; x < asset.width; x++) {
+        if (!opaque(x, row)) continue;
+        left = Math.min(left, x); right = Math.max(right, x);
+    }
+    return { x: (left + right + 1) / 2, y: y + 1 };
+}
 const recipe = read('source/asset_recipe.json'), assets = [];
 // 地图角色的实际显示小于母画布。下采样交付贴图，按同比例换算锚点和步幅，不修改可编辑原画。
 const compactVillagerWidths = { 96: 80, 104: 84, 120: 96, 144: 116, 168: 136 };
@@ -112,6 +125,8 @@ for (const a of recipe.assets) {
         }
     }
     if (right < 0) throw new Error(`空图片：${a.id}`);
+    const groundContact = /^hero_(zhizhuo|delivery|songlei|zhaoliang|ernan|zhaiyi)_/.test(a.id)
+        ? heroGroundContact(a, pixels, bottom) : undefined;
     // 九宫格的固定边缘与中心区域保留原画布，普通图片只删除完全透明的外圈。
     if (a.nineSlice) { left = top = 0; right = a.width - 1; bottom = a.height - 1; }
     const trim = { x: left, y: top, w: right - left + 1, h: bottom - top + 1 };
@@ -129,6 +144,7 @@ for (const a of recipe.assets) {
     execFileSync(magick, ['-size', `${ew}x${eh}`, '-depth', '8', 'rgba:-', '-strip', packedFile], { input: extruded });
     assets.push({ ...a, atlasGroup: a.runtime ? atlasGroup(a) : null, bytes: fs.statSync(out).size, sha256: hash(out), alpha: 'rgba',
         untrimmedSize: { w: a.width, h: a.height }, trimOffset: { x: left, y: top }, atlasTrim: isTrimmed,
+        groundContact,
         displaySize: { w: a.width, h: a.height }, pivotUnit: 'pixels in original source canvas, origin top-left',
         importStatus: a.runtime ? 'imported_via_atlas' : 'source_only_reserve', reviewStatus: 'visual_v11',
         _trim: trim, _pixels: pixels, _packedFile: packedFile });
@@ -240,7 +256,8 @@ for (const [group, { category, standalone, jpegQuality }] of Object.entries(atla
             }
             a.atlasPage = id; a.atlasRect = rect; if (rotated) a.atlasRotated = true;
             a.importedLayaAtlasPath = `assets/resources/gameplay/${category}/${filename}`; a.importedFrameId = a.id;
-            frames[a.id] = { page: id, rect, ...(rotated ? { rotated } : {}), sourceSize: { w: a.width, h: a.height }, trimOffset: a.trimOffset, pivot: a.pivot, nineSlice: a.nineSlice };
+            frames[a.id] = { page: id, rect, ...(rotated ? { rotated } : {}), sourceSize: { w: a.width, h: a.height },
+                trimOffset: a.trimOffset, pivot: a.pivot, groundContact: a.groundContact, nineSlice: a.nineSlice };
         }
         if (jpegQuality) {
             if (!standalone || run([lossless, '-format', '%[opaque]', 'info:']).toString() !== 'True')

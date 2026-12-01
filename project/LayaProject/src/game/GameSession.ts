@@ -461,7 +461,7 @@ export class GameSession {
         this.combatFeedback.push(...battle.feedback);
         // 每批人只产生一个落地事件，包括空砸；在本步结算换场前交付音效，表现信箱仍保留完整事件。
         if (this.onPatrolLanding && battle.feedback.some(event => event.type === "patrolLanding")) this.onPatrolLanding();
-        if (this.onHeroHit && battle.feedback.some(event => (event.type === "heroHit" || event.type === "ernanHit") && event.hurt.length)) this.onHeroHit();
+        if (this.onHeroHit && battle.feedback.some(event => (event.type === "heroHit" || event.type === "ernanHit" || event.type === "zhaiyiHit") && event.hurt.length)) this.onHeroHit();
         if (this.onDeliveryHit && battle.feedback.some(event => event.type === "deliveryHit")) this.onDeliveryHit();
         if (!battle.outcome) return false;
         this.finishedBattle = battle;

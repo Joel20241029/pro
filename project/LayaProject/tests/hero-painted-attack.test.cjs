@@ -44,7 +44,7 @@ test('the complete painted throw hands the bag to one projectile on the release 
         assert.equal(clip.restFrame, root + '_windup');
         assert.equal(clip.frameIds[clip.contactFrame], root + '_throw');
         assert.equal(clip.frameIds[count - 1], root + '_recover');
-        const battle = { delivery: hero, outcome: null };
+        const battle = { delivery: hero, outcome: null, heroReady: () => true };
         const seen = [];
         for (let tick = 0; tick < 40; tick++) {
             const event = hero.advance(tick, [target]);
@@ -100,7 +100,7 @@ test('four directional painted melee clips show both contact poses exactly on th
             const index = hit.strike === 0 ? 2 : 4;
             assert.equal(hero.direction, direction.toUpperCase());
             assert.equal(art.frameId(id, hero.motionSeconds), clip.frameIds[index]);
-            view.update({ hero, tick, outcome: null }, layout, [{ ...hit, type: 'heroHit' }], tick * RULE.step);
+            view.update({ hero, tick, outcome: null, heroReady: () => true, meleeHero: () => hero }, layout, [{ ...hit, type: 'heroHit' }], tick * RULE.step);
             assert.equal(view.body.frame, clip.frameIds[index]);
             assert.equal(view.body.scaleX, mirror ? -1 : 1);
             landed.add(hit.strike);
@@ -138,11 +138,11 @@ test('seat changes switch directly between riding and standing by the same bike'
     Object.assign(hero.position, hero.parked);
     const nodes = new Map(), layout = { worldY: y => y };
     const view = new DeliveryHeroVisuals({ addChild: p => nodes.set(p.name, p) }, art);
-    const battle = { delivery: hero, outcome: null };
+    const battle = { delivery: hero, outcome: null, heroReady: () => true };
     const bike = nodes.get('DeliveryParkedScooter');
-    const draw = (phase, tick) => {
+    const draw = (phase, tick, clock = 0) => {
         hero.phase = phase;
-        view.update(battle, layout, [], 0, tick + 1, false, false);
+        view.update(battle, layout, [], clock, tick + 1, false, false);
         assert.equal(view.body.y, hero.position.y);
     };
     draw('ridingOut', 0);
@@ -161,9 +161,32 @@ test('seat changes switch directly between riding and standing by the same bike'
     assert.equal(view.body.x, stoodBeside);
     assert.equal(view.body.frame, 'hero_delivery_up_idle');
     draw('ridingBack', 3);
-    assert.equal(view.body.frame, art.frameId('hero_delivery_down_ride_cycle', 3 * RULE.step));
+    const ride = art.animation('hero_delivery_down_ride_cycle');
+    assert.equal(view.body.frame, ride.frameIds[0]);
+    draw('ridingBack', 45, .26);
+    assert.equal(view.body.frame, ride.frameIds[1]);
+    draw('ridingBack', 75, 1.26);
+    assert.equal(view.body.frame, ride.frameIds[1]);
     assert.equal(view.body.x, hero.parked.x);
     assert.equal(bike.visible, false);
+});
+
+test('hero ground shadow follows painted contact under different scales and mirroring', () => {
+    const { drawHeroGroundShadow } = read('view/HeroGroundShadow');
+    const point = { pos(x, y) { this.x = x; this.y = y; } };
+    for (const [id, expectedOffset] of [
+        ['hero_songlei_up_walk_0', -16.5], ['hero_delivery_left_walk_0', 12.5],
+        ['hero_zhizhuo_right_idle', 6.5], ['hero_zhaoliang_right_roll_00', -1.5],
+        ['hero_ernan_down_idle', 0]
+    ]) {
+        const { sourceSize, pivot, groundContact } = art.contentBounds(id);
+        assert.equal(groundContact.x - pivot.x, expectedOffset, id);
+        for (const mirror of [true, false]) {
+            drawHeroGroundShadow(point, art, id, { x: 100, y: 160 }, sourceSize.w / 2, mirror);
+            assert.equal(point.x, 100 + expectedOffset * (mirror ? -.5 : .5), id);
+            assert.equal(point.y, 160 + (groundContact.y - pivot.y) / 2, id);
+        }
+    }
 });
 
 test('batched simulation ticks still show the doctor contacting the enemy on the first rendered lightning frame', () => {
@@ -177,7 +200,7 @@ test('batched simulation ticks still show the doctor contacting the enemy on the
     hero.position.y = 650;
     const target = { enemy: { seq: 1, kind: 'enemy_raider', hp: 300, progress: 100, appearanceSeed: 17 },
         at: { x: hero.position.x + 10, y: hero.position.y } };
-    const battle = { hero, outcome: null, tick: 0 };
+    const battle = { hero, outcome: null, tick: 0, heroReady: () => true, meleeHero: () => hero };
     const view = new HeroVisuals({ addChild() {} }, art, SONGLEI);
     const layout = { worldY: y => y };
     let stunned = false;
@@ -216,7 +239,7 @@ test('a winning melee contact shows the real final pose, then clears on the pres
         const hero = new HeroSortie(1, true, undefined, true, model.actorId);
         const view = new HeroVisuals({ addChild() {} }, art, model);
         // The view sees an event and a frozen simulation tick on the same render.
-        const battle = { hero, outcome: 'WIN', tick: 12 };
+        const battle = { hero, outcome: 'WIN', tick: 12, heroReady: () => true, meleeHero: () => hero };
         const at = { x: 302, y: 650 };
         const hit = { type: 'heroHit', strike: 1, direction: 'LEFT', at, hurt: [{ hp: 0 }],
             electric: model === SONGLEI, tick: 11 };
