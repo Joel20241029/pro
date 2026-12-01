@@ -1,3 +1,4 @@
+import type { ERNAN } from "../config/ErnanHeroConfig";
 import type { ZHAO, HERO_BALANCE, ZhaoReturnMode } from "../config/ZhaoHeroConfig";
 import { EnemyKind, TowerKind, Trait } from "./GameConfig";
 import type { PatrolMode } from "../config/PatrolConfig";
@@ -8,7 +9,7 @@ import type { VillagerQuality } from "../config/VillagerQuality";
 import type { DailyTaskDay } from "./DailyTaskState";
 import type { Expedition } from "./Expedition";
 export type Job = "WAITING" | "SEWING";
-export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId;
+export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId | typeof ERNAN.actorId;
 export interface Person {
     id: string; name: string; sex: "MALE" | "FEMALE"; origin: "FOUNDER" | "TRAVELER" | "BORN";
     appearance: string; traits: Trait[]; generation: number;
@@ -56,6 +57,7 @@ export interface GameState {
     /** 招募与尔币扣款同笔保存，缺席表示尚未招募。 */
     songLeiUnlocked?: true;
     zhaoUnlocked?: true;
+    ernanUnlocked?: true;
     /** 白天选择下次派谁。旧村缺此字段时沿用开局英雄智卓。 */
     selectedHero?: HeroChoice;
     /** 每村独立保存弹种等级。同弹种的所有塔共享升级结果。 */

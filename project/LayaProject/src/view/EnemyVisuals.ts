@@ -42,13 +42,14 @@ export class EnemyVisuals {
     private burstImpact?: Laya.Sprite;
     private patrolImpact?: Laya.Sprite;
     private heroImpact?: Laya.Sprite;
+    private spiceMark?: Laya.Sprite;
     private paralysisMark?: Laya.Sprite;
     private electricImpact?: Laya.Sprite;
     constructor(readonly node: Laya.Sprite, private art: SpriteFrames) {
         this.body.name = "EnemyBody"; this.body.mouseEnabled = false;
         node.addChild(this.body);
     }
-    draw(kind: EnemyKind, seed: number, walkDistance: number, mirror: boolean, flashing = false, death?: { scaleY: number; alpha: number }, shake = 0, mindTime?: number, love?: ZhouLoveCue, poisoned = false, burstAge?: number, frosted = false, patrolImpactAge?: number, patrolAir?: { lift: number; degrees: number; ceiling?: { nominal: number; space: number } }, heroImpactAge?: number, electric?: { paralyzed: boolean; age?: number }) {
+    draw(kind: EnemyKind, seed: number, walkDistance: number, mirror: boolean, flashing = false, death?: { scaleY: number; alpha: number }, shake = 0, mindTime?: number, love?: ZhouLoveCue, poisoned = false, burstAge?: number, frosted = false, patrolImpactAge?: number, patrolAir?: { lift: number; degrees: number; ceiling?: { nominal: number; space: number } }, heroImpactAge?: number, electric?: { paralyzed: boolean; age?: number }, spiced = false) {
         const definition = this.art.enemyLayouts[kind], look = ENEMY_LOOKS[kind];
         if (!definition) throw new Error("未声明的怪物布局：" + kind);
         let value = seed >>> 0;
@@ -63,7 +64,7 @@ export class EnemyVisuals {
         const phase = mindTime === undefined ? 0 : mindTime / MIND_VISUAL.cycle * Math.PI * 2 + seed % 7;
         const bodyShift = (shake + (mindTime === undefined ? 0 : MIND_VISUAL.sway * Math.sin(phase))) / (mirror ? -scale : scale);
         const frame = definition.frames[index], canvas = definition.canvas;
-        const statusCount = Number(mindTime !== undefined) + Number(frosted) + Number(poisoned) + Number(electric?.paralyzed === true);
+        const statusCount = Number(mindTime !== undefined) + Number(frosted) + Number(poisoned) + Number(electric?.paralyzed === true) + Number(spiced);
         const statusStep = FEEDBACK.enemyStatus.spacing / (mirror ? -scale : scale);
         const statusX = definition.foot.x - (statusCount - 1) * statusStep / 2;
         const bounds = statusCount || love || burstAge !== undefined || patrolImpactAge !== undefined || patrolAir || heroImpactAge !== undefined || electric?.age !== undefined
@@ -145,9 +146,24 @@ export class EnemyVisuals {
                 this.node.addChild(mark);
             }
             this.paralysisMark.visible = true;
-            this.paralysisMark.pos(statusX + (statusCount - 1) * statusStep, statusY);
+            this.paralysisMark.pos(statusX + (statusCount - 1 - Number(spiced)) * statusStep, statusY);
             this.paralysisMark.scale((mirror ? -1 : 1) / scale, 1 / scale);
         } else if (this.paralysisMark) this.paralysisMark.visible = false;
+        if (spiced) {
+            if (!this.spiceMark) {
+                const mark = this.spiceMark = new Laya.Sprite();
+                mark.name = "ErnanSpiceMark";
+                mark.mouseEnabled = false;
+                mark.graphics.drawCircle(0, 0, 11, "#fff0d0", "#a96e4c", 1);
+                mark.graphics.drawLines(0, 0, [4, -4, 6, -7, 8, -6], "#42713b", 2);
+                mark.graphics.drawPoly(0, 0, [4, -5, 6, -2, 4, 2, 0, 5, -7, 6, -3, 2, 0, 1, 1, -3],
+                    "#db4833", "#943526", 1);
+                this.node.addChild(mark);
+            }
+            this.spiceMark.visible = true;
+            this.spiceMark.pos(statusX + (statusCount - 1) * statusStep, statusY);
+            this.spiceMark.scale((mirror ? -1 : 1) / scale, 1 / scale);
+        } else if (this.spiceMark) this.spiceMark.visible = false;
         if (electric?.age !== undefined && electric.age < FEEDBACK.electricImpactSeconds) {
             if (!this.electricImpact) {
                 const impact = this.electricImpact = new Laya.Sprite();

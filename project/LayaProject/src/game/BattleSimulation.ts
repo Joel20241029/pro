@@ -1,3 +1,5 @@
+import { ERNAN } from "../config/ErnanHeroConfig";
+import { ErnanSortie, ernanDamage, spiced, type ErnanHit } from "./ErnanSortie";
 import { HERO_BALANCE, ZHAO } from "../config/ZhaoHeroConfig";
 import { appearanceSeed, APPEARANCE_DOMAIN } from "./EnemySeed";
 import { COMBAT, FIXED_NIGHT, isDenseWave, REINFORCED_NIGHT, WAVE, WAVE_RHYTHM } from "../config/DefenseConfig";
@@ -42,6 +44,8 @@ export interface Enemy {
     zhaoLift?: { start: number; until: number; damage: number; route?: {
         from: number; to: number; stages?: { riseEnd: number; descentAt: number }
     } };
+    /** 仅本夜：加辣结束的战斗步。 */
+    ernanSpiceUntil?: number;
     born: number;
     summoned: number;
 }
@@ -63,7 +67,7 @@ export type CombatFeedback = { type: "shot"; shot: Shot; target: number; hurt: E
     { type: "poison"; hurt: Enemy[] } |
     { type: "zhouLove"; cleared: boolean; targets: Enemy[] } |
     { type: "patrolLanding"; at: RoadPoint; actor: number; tick: number; radius: number } |
-    ({ type: "heroHit"; tick: number } & HeroHit) | DeliveryEvent | ZhaoEvent |
+    ({ type: "heroHit"; tick: number } & HeroHit) | DeliveryEvent | ZhaoEvent | ErnanHit |
     ({ type: "summon"; tick: number } & SummonCollision) |
     ({ type: "patrol"; tick: number } & SummonCollision);
 export class BattleSimulation {
@@ -84,6 +88,7 @@ export class BattleSimulation {
     readonly hero: HeroSortie | null;
     readonly delivery: DeliverySortie | null;
     readonly zhao: DeliverySortie | null;
+    readonly ernan: ErnanSortie | null;
     summonCharge: SummonCharge | null = null;
     blastAt: Readonly<RoadPoint> | null = null;
     private tapWindow: { remaining: number; taps: number } | null = null;
@@ -127,6 +132,7 @@ export class BattleSimulation {
             ? new DeliverySortie(deliveryDamage(state.day, state.wave.rhythm, solo, balanced), solo, night.deliveryPatrol) : null;
         this.zhao = selected === ZHAO.actorId
             ? new DeliverySortie(zhaoDamage(state.day, state.wave.rhythm), true, DELIVERY_PATROL_HUNT, true, night.zhaoReturn) : null;
+        this.ernan = selected === ERNAN.actorId ? new ErnanSortie(ernanDamage(state.day, state.wave.rhythm)) : null;
         const loadout = [state.night.tactic, ...(state.night.extraSlots ?? [])];
         this.tactics = loadout.filter(id => id !== null).map(id => ({ ...tacticDefinition(id) }));
         this.tactic = this.tactics[0];
@@ -367,7 +373,7 @@ export class BattleSimulation {
             const after = enemyPoint(e);
             e.walkDistance += Math.hypot(after.x - before.x, after.y - before.y);
             if (this.patrol && !this.patrol.rapid && e.hp > 0) patrolTargets.push({ enemy: e, fromY: before.y, at: after });
-            if ((this.hero?.phase === "sortie" || ranged?.needsTargets) && e.hp > 0) heroTargets.push({ enemy: e, at: after });
+            if ((this.hero?.phase === "sortie" || ranged?.needsTargets || this.ernan) && e.hp > 0) heroTargets.push({ enemy: e, at: after });
             if (traceEnemies && e.hp > 0) {
                 const end = e.progress >= PATH_LENGTH
                     ? Math.max(0, (PATH_LENGTH - startProgress) / (e.progress - startProgress || 1)) : 1;
@@ -386,6 +392,8 @@ export class BattleSimulation {
         // 智卓和巡防共享真实移动足点。出手在撞门前，死去的敌人不会继续撞门。
         const heroHit = this.hero?.advance(this.tick, heroTargets);
         if (heroHit) this.feedback.push({ type: "heroHit", tick: this.tick, ...heroHit });
+        const ernanHit = this.ernan?.advance(this.tick, heroTargets);
+        if (ernanHit) this.feedback.push(ernanHit);
         const deliveryEvent = ranged?.advance(this.tick, heroTargets);
         if (deliveryEvent) this.feedback.push(deliveryEvent);
         // 读引爆这一战斗步的真实足点；同一步内先结算爆炸，再处理仍活着的触门敌人。
@@ -453,7 +461,7 @@ export class BattleSimulation {
                     claimed.add(e); return true;
                 }) : [target];
                 for (const e of hurt) {
-                    e.hp -= Math.max(1, Math.floor(stats.damage * tacticDamage));
+                    e.hp -= Math.max(1, Math.floor(stats.damage * tacticDamage * (spiced(e, this.tick) ? ERNAN.spice.multiplier : 1)));
                 }
                 const slowed: number[] | undefined = tower.kind === "SLOW" ? [] : undefined;
                 if (slowed) {

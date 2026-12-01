@@ -6,6 +6,7 @@
     "bundles/map/frames.bin",
     "bundles/characters/animations.bin",
     "bundles/ui/ui_0.png",
+    "bundles/ui/ui_1.png",
     "bundles/map/terrain_0.jpg",
     "bundles/map/map_0.png",
     "bundles/buildings/buildings_0.png",
@@ -43,6 +44,7 @@
       "bundles/map/frames.bin",
       "bundles/characters/animations.bin",
       "bundles/ui/ui_0.png",
+      "bundles/ui/ui_1.png",
       "bundles/map/terrain_0.jpg",
       "bundles/map/map_0.png",
       "bundles/buildings/buildings_0.png",
@@ -80,8 +82,8 @@
     "bundles/music/hero_hit.mp3",
     "bundles/music/delivery_splash.mp3"
   ],
-  "assetCount": 746,
-  "runtimeAssetCount": 684,
+  "assetCount": 783,
+  "runtimeAssetCount": 721,
   "reserveAssetCount": 62,
   "assets": [
     {
@@ -22305,14 +22307,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 856,
-        "y": 478,
+        "x": 2,
+        "y": 2,
         "w": 90,
         "h": 84
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_population"
     },
     {
@@ -22386,11 +22388,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 693,
-        "y": 580,
-        "w": 86,
-        "h": 91
+        "x": 916,
+        "y": 701,
+        "w": 91,
+        "h": 86
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_build"
     },
@@ -22465,11 +22468,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 471,
-        "y": 936,
-        "w": 96,
-        "h": 81
+        "x": 804,
+        "y": 306,
+        "w": 81,
+        "h": 96
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_house"
     },
@@ -22544,12 +22548,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 661,
-        "y": 864,
-        "w": 73,
-        "h": 84
+        "x": 470,
+        "y": 671,
+        "w": 84,
+        "h": 73
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_family"
     },
@@ -22624,8 +22627,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 606,
-        "y": 582,
+        "x": 784,
+        "y": 534,
         "w": 83,
         "h": 93
       },
@@ -22704,8 +22707,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 614,
-        "y": 679,
+        "x": 823,
+        "y": 729,
         "w": 89,
         "h": 91
       },
@@ -22782,15 +22785,15 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 739,
-        "y": 765,
+        "x": 2,
+        "y": 538,
         "w": 76,
         "h": 82
       },
       "atlasRotated": true,
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_stone"
     },
     {
@@ -22862,14 +22865,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 841,
-        "y": 645,
+        "x": 2,
+        "y": 90,
         "w": 87,
         "h": 87
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_slow"
     },
     {
@@ -22943,11 +22946,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 560,
-        "y": 783,
-        "w": 85,
-        "h": 92
+        "x": 871,
+        "y": 612,
+        "w": 92,
+        "h": 85
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_shield"
     },
@@ -23022,8 +23026,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 856,
-        "y": 566,
+        "x": 378,
+        "y": 671,
         "w": 88,
         "h": 75
       },
@@ -23102,8 +23106,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 679,
-        "y": 378,
+        "x": 488,
+        "y": 451,
         "w": 66,
         "h": 96
       },
@@ -23182,11 +23186,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 371,
-        "y": 936,
-        "w": 96,
-        "h": 83
+        "x": 649,
+        "y": 768,
+        "w": 83,
+        "h": 96
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_trophy"
     },
@@ -23261,8 +23266,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 573,
-        "y": 484,
+        "x": 687,
+        "y": 534,
         "w": 93,
         "h": 94
       },
@@ -23819,14 +23824,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 649,
-        "y": 774,
+        "x": 2,
+        "y": 361,
         "w": 86,
         "h": 86
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "panel_button_green"
     },
     {
@@ -23907,8 +23912,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 508,
-        "y": 588,
+        "x": 656,
+        "y": 666,
         "w": 94,
         "h": 94
       },
@@ -23993,8 +23998,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 573,
-        "y": 378,
+        "x": 680,
+        "y": 428,
         "w": 102,
         "h": 102
       },
@@ -24077,14 +24082,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 707,
-        "y": 675,
+        "x": 2,
+        "y": 181,
         "w": 86,
         "h": 86
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "panel_button_disabled"
     },
     {
@@ -24165,8 +24170,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 261,
-        "y": 862,
+        "x": 378,
+        "y": 451,
         "w": 106,
         "h": 106
       },
@@ -24251,8 +24256,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 398,
-        "y": 600,
+        "x": 804,
+        "y": 410,
         "w": 106,
         "h": 106
       },
@@ -24337,8 +24342,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 50,
-        "y": 748,
+        "x": 755,
+        "y": 172,
         "w": 130,
         "h": 130
       },
@@ -24423,8 +24428,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 184,
-        "y": 740,
+        "x": 378,
+        "y": 329,
         "w": 118,
         "h": 118
       },
@@ -24509,8 +24514,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 416,
-        "y": 710,
+        "x": 488,
+        "y": 566,
         "w": 98,
         "h": 98
       },
@@ -24595,8 +24600,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 371,
-        "y": 834,
+        "x": 558,
+        "y": 464,
         "w": 98,
         "h": 98
       },
@@ -24681,8 +24686,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 762,
-        "y": 478,
+        "x": 916,
+        "y": 791,
         "w": 90,
         "h": 90
       },
@@ -24760,8 +24765,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 378,
-        "y": 2,
+        "x": 2,
+        "y": 378,
         "w": 372,
         "h": 372
       },
@@ -24839,11 +24844,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 157,
-        "y": 608,
-        "w": 115,
-        "h": 128
+        "x": 889,
+        "y": 172,
+        "w": 128,
+        "h": 115
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_night_shield"
     },
@@ -24997,11 +25003,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 149,
-        "y": 882,
-        "w": 108,
-        "h": 120
+        "x": 558,
+        "y": 230,
+        "w": 120,
+        "h": 108
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_crowned_heart"
     },
@@ -25076,8 +25083,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 320,
-        "y": 378,
+        "x": 590,
+        "y": 566,
         "w": 93,
         "h": 96
       },
@@ -25156,8 +25163,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 518,
-        "y": 686,
+        "x": 754,
+        "y": 632,
         "w": 92,
         "h": 93
       },
@@ -25930,8 +25937,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 417,
-        "y": 378,
+        "x": 558,
+        "y": 768,
         "w": 87,
         "h": 96
       },
@@ -27821,11 +27828,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 571,
-        "y": 969,
-        "w": 51,
-        "h": 53
+        "x": 967,
+        "y": 612,
+        "w": 53,
+        "h": 51
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "panel_anchored_tip_tail"
     },
@@ -29195,12 +29203,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 2,
-        "y": 760,
-        "w": 44,
-        "h": 148
+        "x": 782,
+        "y": 124,
+        "w": 148,
+        "h": 44
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "tag_recommended"
     },
@@ -29275,8 +29282,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 2,
-        "y": 608,
+        "x": 955,
+        "y": 2,
         "w": 44,
         "h": 148
       },
@@ -30736,12 +30743,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 670,
-        "y": 484,
-        "w": 88,
-        "h": 92
+        "x": 871,
+        "y": 520,
+        "w": 92,
+        "h": 88
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_backpack"
     },
@@ -30808,8 +30814,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 473,
-        "y": 812,
+        "x": 736,
+        "y": 764,
         "w": 83,
         "h": 94
       },
@@ -30880,8 +30886,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 661,
-        "y": 952,
+        "x": 823,
+        "y": 824,
         "w": 83,
         "h": 68
       },
@@ -30952,8 +30958,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 783,
-        "y": 572,
+        "x": 967,
+        "y": 520,
         "w": 54,
         "h": 88
       },
@@ -31024,8 +31030,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 508,
-        "y": 378,
+        "x": 500,
+        "y": 329,
         "w": 54,
         "h": 88
       },
@@ -31096,12 +31102,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 222,
-        "y": 478,
-        "w": 115,
-        "h": 120
+        "x": 889,
+        "y": 291,
+        "w": 120,
+        "h": 115
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "patrol_rapid_gun"
     },
@@ -31168,12 +31173,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 2,
-        "y": 378,
-        "w": 216,
-        "h": 226
+        "x": 378,
+        "y": 2,
+        "w": 226,
+        "h": 216
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "patrol_rapid_barrel"
     },
@@ -31240,8 +31244,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 754,
-        "y": 2,
+        "x": 2,
+        "y": 754,
         "w": 184,
         "h": 112
       },
@@ -31312,8 +31316,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 2,
-        "y": 912,
+        "x": 608,
+        "y": 128,
         "w": 143,
         "h": 98
       },
@@ -35298,14 +35302,15 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 748,
-        "y": 951,
-        "w": 82,
-        "h": 71
+        "x": 2,
+        "y": 624,
+        "w": 71,
+        "h": 82
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "atlasRotated": true,
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "cannon_ammo_stone"
     },
     {
@@ -35367,15 +35372,15 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 738,
-        "y": 864,
+        "x": 2,
+        "y": 451,
         "w": 80,
         "h": 83
       },
       "atlasRotated": true,
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "cannon_ammo_arrow"
     },
     {
@@ -35456,8 +35461,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 341,
-        "y": 478,
+        "x": 558,
+        "y": 342,
         "w": 118,
         "h": 118
       },
@@ -35542,8 +35547,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 276,
-        "y": 602,
+        "x": 682,
+        "y": 306,
         "w": 118,
         "h": 118
       },
@@ -35626,14 +35631,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 571,
-        "y": 879,
+        "x": 2,
+        "y": 271,
         "w": 86,
         "h": 86
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "panel_button_fern"
     },
     {
@@ -35714,8 +35719,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 463,
-        "y": 478,
+        "x": 914,
+        "y": 410,
         "w": 106,
         "h": 106
       },
@@ -35800,8 +35805,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 306,
-        "y": 724,
+        "x": 378,
+        "y": 561,
         "w": 106,
         "h": 106
       },
@@ -35960,11 +35965,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 50,
-        "y": 608,
-        "w": 103,
-        "h": 136
+        "x": 378,
+        "y": 222,
+        "w": 136,
+        "h": 103
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "zhizhuo_portrait"
     },
@@ -38411,8 +38417,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 375,
-        "y": 2,
+        "x": 195,
+        "y": 439,
         "w": 88,
         "h": 137
       },
@@ -38575,8 +38581,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 548,
-        "y": 142,
+        "x": 380,
+        "y": 284,
         "w": 91,
         "h": 136
       },
@@ -38985,8 +38991,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 290,
-        "y": 426,
+        "x": 194,
+        "y": 750,
         "w": 84,
         "h": 137
       },
@@ -39067,8 +39073,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 265,
-        "y": 144,
+        "x": 278,
+        "y": 2,
         "w": 97,
         "h": 137
       },
@@ -39149,7 +39155,7 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 461,
+        "x": 368,
         "y": 143,
         "w": 83,
         "h": 137
@@ -39477,8 +39483,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 506,
-        "y": 565,
+        "x": 494,
+        "y": 2,
         "w": 91,
         "h": 136
       },
@@ -39559,8 +39565,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 278,
-        "y": 2,
+        "x": 2,
+        "y": 761,
         "w": 93,
         "h": 137
       },
@@ -39641,8 +39647,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 366,
-        "y": 143,
+        "x": 112,
+        "y": 609,
         "w": 91,
         "h": 137
       },
@@ -40212,8 +40218,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 754,
-        "y": 356,
+        "x": 782,
+        "y": 2,
         "w": 169,
         "h": 118
       },
@@ -42149,8 +42155,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 754,
-        "y": 230,
+        "x": 608,
+        "y": 2,
         "w": 170,
         "h": 122
       },
@@ -42214,8 +42220,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 222,
-        "y": 378,
+        "x": 558,
+        "y": 668,
         "w": 94,
         "h": 96
       },
@@ -52142,8 +52148,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 570,
-        "y": 282,
+        "x": 389,
+        "y": 720,
         "w": 98,
         "h": 133
       },
@@ -52224,8 +52230,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 112,
-        "y": 609,
+        "x": 184,
+        "y": 298,
         "w": 105,
         "h": 137
       },
@@ -52306,8 +52312,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 465,
-        "y": 425,
+        "x": 294,
+        "y": 580,
         "w": 99,
         "h": 136
       },
@@ -52388,8 +52394,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 568,
-        "y": 424,
+        "x": 284,
+        "y": 861,
         "w": 111,
         "h": 135
       },
@@ -52470,7 +52476,7 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 467,
+        "x": 379,
         "y": 2,
         "w": 111,
         "h": 136
@@ -52634,8 +52640,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 312,
-        "y": 567,
+        "x": 207,
+        "y": 580,
         "w": 83,
         "h": 137
       },
@@ -52716,8 +52722,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 378,
-        "y": 426,
+        "x": 287,
+        "y": 439,
         "w": 83,
         "h": 137
       },
@@ -52798,8 +52804,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 184,
-        "y": 298,
+        "x": 265,
+        "y": 144,
         "w": 99,
         "h": 137
       },
@@ -52880,11 +52886,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 221,
-        "y": 580,
-        "w": 87,
-        "h": 137
+        "x": 143,
+        "y": 902,
+        "w": 137,
+        "h": 87
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_left_attack_5"
     },
@@ -52962,8 +52969,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 382,
-        "y": 284,
+        "x": 293,
+        "y": 285,
         "w": 83,
         "h": 137
       },
@@ -53044,8 +53051,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 582,
-        "y": 2,
+        "x": 455,
+        "y": 142,
         "w": 91,
         "h": 136
       },
@@ -53126,8 +53133,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 469,
-        "y": 284,
+        "x": 374,
+        "y": 426,
         "w": 97,
         "h": 136
       },
@@ -53208,8 +53215,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 399,
-        "y": 567,
+        "x": 282,
+        "y": 721,
         "w": 103,
         "h": 136
       },
@@ -53290,11 +53297,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 195,
-        "y": 439,
-        "w": 91,
-        "h": 137
+        "x": 2,
+        "y": 902,
+        "w": 137,
+        "h": 91
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_right_attack_5"
     },
@@ -53372,8 +53380,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 287,
-        "y": 285,
+        "x": 99,
+        "y": 761,
         "w": 91,
         "h": 137
       },
@@ -59136,8 +59144,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 643,
-        "y": 142,
+        "x": 397,
+        "y": 566,
         "w": 83,
         "h": 133
       },
@@ -59205,8 +59213,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 677,
-        "y": 2,
+        "x": 399,
+        "y": 857,
         "w": 83,
         "h": 133
       },
@@ -59274,8 +59282,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 672,
-        "y": 279,
+        "x": 486,
+        "y": 857,
         "w": 83,
         "h": 133
       },
@@ -59343,14 +59351,2571 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 754,
-        "y": 118,
+        "x": 374,
+        "y": 754,
         "w": 180,
         "h": 108
       },
       "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "zhaoliang_portrait"
+    },
+    {
+      "id": "hero_ernan_down_idle",
+      "label": "hero_ernan_down_idle",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_down_idle.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_down_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "31bb66cf8d47ebbf50d0c9532127f7f64b60ccd5eb959f388c531b8be30d61c5",
+        "outputHash": "31bb66cf8d47ebbf50d0c9532127f7f64b60ccd5eb959f388c531b8be30d61c5",
+        "fullCanvas": true
+      },
+      "atlasGroup": "heroes",
+      "bytes": 14465,
+      "sha256": "ff818e71017a8ffdb8624dfc9a71c3bbc90553acb49ef7a66eda76ad9fea85b3",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 71,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_2",
+      "atlasRect": {
+        "x": 266,
+        "y": 2,
+        "w": 58,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_2.png",
+      "importedFrameId": "hero_ernan_down_idle"
+    },
+    {
+      "id": "hero_ernan_down_walk_0",
+      "label": "hero_ernan_down_walk_0",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_down_walk_0.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_down_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "ac679da4a5dee913cb2bcd759a170711bc0b6b792d059b49b5a6486f2929bdcb",
+        "outputHash": "ac679da4a5dee913cb2bcd759a170711bc0b6b792d059b49b5a6486f2929bdcb",
+        "fullCanvas": true
+      },
+      "atlasGroup": "heroes",
+      "bytes": 14553,
+      "sha256": "1ce99f227e1b3b861383449395b25e114ccee8278eab7bcc0dd51f09301fc51c",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 71,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_2",
+      "atlasRect": {
+        "x": 220,
+        "y": 773,
+        "w": 58,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_2.png",
+      "importedFrameId": "hero_ernan_down_walk_0"
+    },
+    {
+      "id": "hero_ernan_down_walk_1",
+      "label": "hero_ernan_down_walk_1",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_down_walk_1.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_down_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "14cf240dcc611afdb398437beaf76de579c1c09560809b396f8468b7fc5e0a89",
+        "outputHash": "14cf240dcc611afdb398437beaf76de579c1c09560809b396f8468b7fc5e0a89",
+        "fullCanvas": true
+      },
+      "atlasGroup": "heroes",
+      "bytes": 14251,
+      "sha256": "aff69d463ae162bcb1bddf9e97b69fc737771d516b26f5c20c2b3ecd5e7d954b",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 71,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_2",
+      "atlasRect": {
+        "x": 241,
+        "y": 673,
+        "w": 58,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_2.png",
+      "importedFrameId": "hero_ernan_down_walk_1"
+    },
+    {
+      "id": "hero_ernan_down_walk_2",
+      "label": "hero_ernan_down_walk_2",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_down_walk_2.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_down_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "7f23c5bd1dec57577f0b6db103fce3976f526d2db33742974c1d32a7b0557914",
+        "outputHash": "7f23c5bd1dec57577f0b6db103fce3976f526d2db33742974c1d32a7b0557914",
+        "fullCanvas": true
+      },
+      "atlasGroup": "heroes",
+      "bytes": 13850,
+      "sha256": "51b7fa187b5bdd01f1931b44fa7dfd13f7e8baebadc6372a979b01d7e0058c99",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 70,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_2",
+      "atlasRect": {
+        "x": 263,
+        "y": 236,
+        "w": 59,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_2.png",
+      "importedFrameId": "hero_ernan_down_walk_2"
+    },
+    {
+      "id": "hero_ernan_down_walk_3",
+      "label": "hero_ernan_down_walk_3",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_down_walk_3.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_down_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "86a70faab674acdf394ab8e56272609d62b19c88db0e633c064e5ed4e404cb75",
+        "outputHash": "86a70faab674acdf394ab8e56272609d62b19c88db0e633c064e5ed4e404cb75",
+        "fullCanvas": true
+      },
+      "atlasGroup": "heroes",
+      "bytes": 14005,
+      "sha256": "e0788f7c1fc730b9d7f8005da493c6fb9478c42a467f246e6f45e06e299199aa",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 70,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_2",
+      "atlasRect": {
+        "x": 265,
+        "y": 119,
+        "w": 59,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_2.png",
+      "importedFrameId": "hero_ernan_down_walk_3"
+    },
+    {
+      "id": "hero_ernan_down_attack_0",
+      "label": "hero_ernan_down_attack_0",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_down_attack_0.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_down_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "92b85916131fd6ab7782b70e87008959176cca2620d75228ac4e4fc6dab76d47",
+        "outputHash": "92b85916131fd6ab7782b70e87008959176cca2620d75228ac4e4fc6dab76d47",
+        "fullCanvas": true
+      },
+      "atlasGroup": "delivery_combat",
+      "bytes": 14434,
+      "sha256": "d59efa7e62a8162212f7491ae2cc29185e4b3287f28906a8af1a95349fe59a85",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 70,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "delivery_combat_0",
+      "atlasRect": {
+        "x": 576,
+        "y": 484,
+        "w": 96,
+        "h": 59
+      },
+      "atlasRotated": true,
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
+      "importedFrameId": "hero_ernan_down_attack_0"
+    },
+    {
+      "id": "hero_ernan_down_attack_1",
+      "label": "hero_ernan_down_attack_1",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_down_attack_1.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_down_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "a34504affe7a258e3ef305eb672356eaad74e7fce3fe9417a1f5417cf98f3c5c",
+        "outputHash": "a34504affe7a258e3ef305eb672356eaad74e7fce3fe9417a1f5417cf98f3c5c",
+        "fullCanvas": true
+      },
+      "atlasGroup": "delivery_combat",
+      "bytes": 14979,
+      "sha256": "700a49d03791abeaca51946bc65adbba86a4ac1c8ac27f6bfa184ae82789b459",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 71,
+        "y": 15
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "delivery_combat_0",
+      "atlasRect": {
+        "x": 566,
+        "y": 243,
+        "w": 58,
+        "h": 97
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
+      "importedFrameId": "hero_ernan_down_attack_1"
+    },
+    {
+      "id": "hero_ernan_down_attack_2",
+      "label": "hero_ernan_down_attack_2",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_down_attack_2.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_down_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "f18a2cd74e6ccdcf98f5ac3a81abca8792bfbdc2b6f4f3f830b4bb5d9bd394a4",
+        "outputHash": "f18a2cd74e6ccdcf98f5ac3a81abca8792bfbdc2b6f4f3f830b4bb5d9bd394a4",
+        "fullCanvas": true
+      },
+      "atlasGroup": "delivery_combat",
+      "bytes": 17323,
+      "sha256": "1c2247619b1816c37ef1423b857545a9170ca0087f53d72a03ef553ba07beb78",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 54,
+        "y": 15
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "delivery_combat_0",
+      "atlasRect": {
+        "x": 550,
+        "y": 142,
+        "w": 86,
+        "h": 97
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
+      "importedFrameId": "hero_ernan_down_attack_2"
+    },
+    {
+      "id": "hero_ernan_down_attack_3",
+      "label": "hero_ernan_down_attack_3",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_down_attack_3.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_down_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "134fa86cc6d9580bce6d1710a52f7766e101262e8ad21ef4a7a4b4fa65cf3f0a",
+        "outputHash": "134fa86cc6d9580bce6d1710a52f7766e101262e8ad21ef4a7a4b4fa65cf3f0a",
+        "fullCanvas": true
+      },
+      "atlasGroup": "delivery_combat",
+      "bytes": 15432,
+      "sha256": "009f74acd4087034613b44779690cbc07d09d0c2db59b1fd080b458081beb362",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 70,
+        "y": 15
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "delivery_combat_0",
+      "atlasRect": {
+        "x": 540,
+        "y": 383,
+        "w": 59,
+        "h": 97
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
+      "importedFrameId": "hero_ernan_down_attack_3"
+    },
+    {
+      "id": "ernan_portrait",
+      "label": "ernan_portrait",
+      "category": "ui",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/ui/icons/ernan_portrait.png",
+      "width": 142,
+      "height": 180,
+      "pivot": {
+        "x": 0,
+        "y": 0
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/ernan_portrait.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 142,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 142,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "ab7e901298f99a6f7c3e3f36d41f55eb736ba6eb94a5f37000ea12c4c78b5bf1",
+        "outputHash": "ab7e901298f99a6f7c3e3f36d41f55eb736ba6eb94a5f37000ea12c4c78b5bf1",
+        "fullCanvas": true
+      },
+      "atlasGroup": "ui",
+      "bytes": 39895,
+      "sha256": "a949fda400a06ae3e02c985990cec755179ceb8f27431180b7ceff8fd3670341",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 142,
+        "h": 180
+      },
+      "trimOffset": {
+        "x": 16,
+        "y": 0
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 142,
+        "h": 180
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "ui_0",
+      "atlasRect": {
+        "x": 190,
+        "y": 754,
+        "w": 180,
+        "h": 109
+      },
+      "atlasRotated": true,
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedFrameId": "ernan_portrait"
+    },
+    {
+      "id": "hero_ernan_up_idle",
+      "label": "hero_ernan_up_idle",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_up_idle.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_up_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "daeea92cea25a5e3fbb10ab6fdf1f22d271844bf03ddb4e0970dd734fb681377",
+        "outputHash": "daeea92cea25a5e3fbb10ab6fdf1f22d271844bf03ddb4e0970dd734fb681377",
+        "fullCanvas": true
+      },
+      "atlasGroup": "heroes",
+      "bytes": 13698,
+      "sha256": "8c050ec78e60cec0505eacd355eabc8456fcc6e08e1c40b30d6aa7c6ee5e9c63",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 70,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_2",
+      "atlasRect": {
+        "x": 240,
+        "y": 455,
+        "w": 61,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_2.png",
+      "importedFrameId": "hero_ernan_up_idle"
+    },
+    {
+      "id": "hero_ernan_up_walk_0",
+      "label": "hero_ernan_up_walk_0",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_up_walk_0.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_up_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "3876d683f8d990e3d281fdd8b68b8549644a70b957ab67894a4fde544aa63ba3",
+        "outputHash": "3876d683f8d990e3d281fdd8b68b8549644a70b957ab67894a4fde544aa63ba3",
+        "fullCanvas": true
+      },
+      "atlasGroup": "heroes",
+      "bytes": 14022,
+      "sha256": "10dcfa54b2e651003ada115fd92078e0a99783ef87664a8a1e5d16eae990baac",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 69,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_1",
+      "atlasRect": {
+        "x": 823,
+        "y": 388,
+        "w": 62,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedFrameId": "hero_ernan_up_walk_0"
+    },
+    {
+      "id": "hero_ernan_up_walk_1",
+      "label": "hero_ernan_up_walk_1",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_up_walk_1.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_up_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "6e168df14e52c13fc2fef528c1ccbeade8713987c37424566dc20bd56a987693",
+        "outputHash": "6e168df14e52c13fc2fef528c1ccbeade8713987c37424566dc20bd56a987693",
+        "fullCanvas": true
+      },
+      "atlasGroup": "heroes",
+      "bytes": 13729,
+      "sha256": "bb2033305c95183c9457439e0e7ca9941377dfaca484536f64ca744f33c09406",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 69,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_2",
+      "atlasRect": {
+        "x": 88,
+        "y": 823,
+        "w": 62,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_2.png",
+      "importedFrameId": "hero_ernan_up_walk_1"
+    },
+    {
+      "id": "hero_ernan_up_walk_2",
+      "label": "hero_ernan_up_walk_2",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_up_walk_2.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_up_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "c229c312f5667e6331aa54871a77cd2e82bce4324d5ed8f4c6bedca2b46437c7",
+        "outputHash": "c229c312f5667e6331aa54871a77cd2e82bce4324d5ed8f4c6bedca2b46437c7",
+        "fullCanvas": true
+      },
+      "atlasGroup": "heroes",
+      "bytes": 13758,
+      "sha256": "f7ab6d750bee337b01e7396a224475361e8c2934d6ce5132552ac180d7d243b4",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 69,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_2",
+      "atlasRect": {
+        "x": 154,
+        "y": 823,
+        "w": 62,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_2.png",
+      "importedFrameId": "hero_ernan_up_walk_2"
+    },
+    {
+      "id": "hero_ernan_up_walk_3",
+      "label": "hero_ernan_up_walk_3",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_up_walk_3.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_up_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "fa281700e522ada0404d67cf32c078c47d33d32b0acee60f1305992cc92d2f6b",
+        "outputHash": "fa281700e522ada0404d67cf32c078c47d33d32b0acee60f1305992cc92d2f6b",
+        "fullCanvas": true
+      },
+      "atlasGroup": "heroes",
+      "bytes": 13575,
+      "sha256": "45dfce2c746ae64d343fb43ee126eea3632539c301cc4aa38a40540a36bb7d17",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 69,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_2",
+      "atlasRect": {
+        "x": 174,
+        "y": 473,
+        "w": 62,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_2.png",
+      "importedFrameId": "hero_ernan_up_walk_3"
+    },
+    {
+      "id": "hero_ernan_up_attack_0",
+      "label": "hero_ernan_up_attack_0",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_up_attack_0.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_up_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "2c723026606d70cec26e4692cbe31466c81e771fb6985397f5b91de3dc57da1d",
+        "outputHash": "2c723026606d70cec26e4692cbe31466c81e771fb6985397f5b91de3dc57da1d",
+        "fullCanvas": true
+      },
+      "atlasGroup": "delivery_combat",
+      "bytes": 13333,
+      "sha256": "407b7e835e8fd4a2e3d169759afd4774ed7faea1846029ffdc3a41638f806032",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 69,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "delivery_combat_0",
+      "atlasRect": {
+        "x": 560,
+        "y": 749,
+        "w": 62,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
+      "importedFrameId": "hero_ernan_up_attack_0"
+    },
+    {
+      "id": "hero_ernan_up_attack_1",
+      "label": "hero_ernan_up_attack_1",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_up_attack_1.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_up_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "7c92a55e95b9bd4319b4194180882ca14ddf4184da6d39de34ff36e9cfc5b806",
+        "outputHash": "7c92a55e95b9bd4319b4194180882ca14ddf4184da6d39de34ff36e9cfc5b806",
+        "fullCanvas": true
+      },
+      "atlasGroup": "delivery_combat",
+      "bytes": 14218,
+      "sha256": "35ba75cb786e36cead43cc3ea88683926697edf2b63018f99537b3c875a86153",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 67,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "delivery_combat_0",
+      "atlasRect": {
+        "x": 567,
+        "y": 549,
+        "w": 66,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
+      "importedFrameId": "hero_ernan_up_attack_1"
+    },
+    {
+      "id": "hero_ernan_up_attack_2",
+      "label": "hero_ernan_up_attack_2",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_up_attack_2.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_up_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "94d036f695a81e15dbbc6cf477ba7bebdfc12546d268fab0effc2a43f8ea4a1c",
+        "outputHash": "94d036f695a81e15dbbc6cf477ba7bebdfc12546d268fab0effc2a43f8ea4a1c",
+        "fullCanvas": true
+      },
+      "atlasGroup": "delivery_combat",
+      "bytes": 14700,
+      "sha256": "dc69cd2e75cedeea716d5639be6ba5715c5cd0d5ba3db21c9f866c1ab018db18",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 68,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "delivery_combat_0",
+      "atlasRect": {
+        "x": 491,
+        "y": 649,
+        "w": 76,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
+      "importedFrameId": "hero_ernan_up_attack_2"
+    },
+    {
+      "id": "hero_ernan_up_attack_3",
+      "label": "hero_ernan_up_attack_3",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_up_attack_3.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_up_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "2c4c30f49bfd791d05fbbaed93a34723503c11dd4fc1546e481a500b4e71128a",
+        "outputHash": "2c4c30f49bfd791d05fbbaed93a34723503c11dd4fc1546e481a500b4e71128a",
+        "fullCanvas": true
+      },
+      "atlasGroup": "delivery_combat",
+      "bytes": 13668,
+      "sha256": "b06a87fda8b3f6bf5bab528afeb2ec2f2a2d2987e970994cd588a657f198c65c",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 69,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "delivery_combat_0",
+      "atlasRect": {
+        "x": 571,
+        "y": 649,
+        "w": 62,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
+      "importedFrameId": "hero_ernan_up_attack_3"
+    },
+    {
+      "id": "hero_ernan_left_idle",
+      "label": "hero_ernan_left_idle",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_left_idle.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_left_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "39e01f5d0e7afcfce99d0d898ffb76484bcb1c59f0d3c9bc90663f632d3c0da6",
+        "outputHash": "39e01f5d0e7afcfce99d0d898ffb76484bcb1c59f0d3c9bc90663f632d3c0da6",
+        "fullCanvas": true
+      },
+      "atlasGroup": "heroes",
+      "bytes": 12804,
+      "sha256": "6c0edfd2fef7dc962388dc696adf1a2377489026b0b6dd5cc07ac73a3d065aad",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 72,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_2",
+      "atlasRect": {
+        "x": 220,
+        "y": 873,
+        "w": 96,
+        "h": 57
+      },
+      "atlasRotated": true,
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_2.png",
+      "importedFrameId": "hero_ernan_left_idle"
+    },
+    {
+      "id": "hero_ernan_left_walk_0",
+      "label": "hero_ernan_left_walk_0",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_left_walk_0.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_left_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "266900677427b930157e698581eaf49e18064358ea1ffe2ea381681a4f97e14d",
+        "outputHash": "266900677427b930157e698581eaf49e18064358ea1ffe2ea381681a4f97e14d",
+        "fullCanvas": true
+      },
+      "atlasGroup": "heroes",
+      "bytes": 14226,
+      "sha256": "0d137699013c53db4d7e4e12181e0d9c1f04e473bf1c70ed44c55426c35ea016",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 72,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_2",
+      "atlasRect": {
+        "x": 282,
+        "y": 773,
+        "w": 57,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_2.png",
+      "importedFrameId": "hero_ernan_left_walk_0"
+    },
+    {
+      "id": "hero_ernan_left_walk_1",
+      "label": "hero_ernan_left_walk_1",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_left_walk_1.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_left_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "9149ec029a654d5190b1684a3a12ee296eaec5c28699856a64e0169a66958772",
+        "outputHash": "9149ec029a654d5190b1684a3a12ee296eaec5c28699856a64e0169a66958772",
+        "fullCanvas": true
+      },
+      "atlasGroup": "heroes",
+      "bytes": 12388,
+      "sha256": "32cc7a9c8d3414a8e260e2949a56c22aa378c6e99ff810725ec277181a683a3e",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 72,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_2",
+      "atlasRect": {
+        "x": 303,
+        "y": 673,
+        "w": 57,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_2.png",
+      "importedFrameId": "hero_ernan_left_walk_1"
+    },
+    {
+      "id": "hero_ernan_left_walk_2",
+      "label": "hero_ernan_left_walk_2",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_left_walk_2.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_left_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "d26a7a884302aa9bc1bf6d0ab5618934d83887eae70142669dbe62117280c290",
+        "outputHash": "d26a7a884302aa9bc1bf6d0ab5618934d83887eae70142669dbe62117280c290",
+        "fullCanvas": true
+      },
+      "atlasGroup": "heroes",
+      "bytes": 13947,
+      "sha256": "262b9dab2c89d08bf101930388b5eac6624816904381bffcf5cf0dcc1a875295",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 72,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_2",
+      "atlasRect": {
+        "x": 304,
+        "y": 555,
+        "w": 57,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_2.png",
+      "importedFrameId": "hero_ernan_left_walk_2"
+    },
+    {
+      "id": "hero_ernan_left_walk_3",
+      "label": "hero_ernan_left_walk_3",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_left_walk_3.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_left_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "ae0cccbec799f9ac2d40ce681a4dc5b23b6704d3a06d97c6a54f503835205f56",
+        "outputHash": "ae0cccbec799f9ac2d40ce681a4dc5b23b6704d3a06d97c6a54f503835205f56",
+        "fullCanvas": true
+      },
+      "atlasGroup": "heroes",
+      "bytes": 12497,
+      "sha256": "1fe2275d6d8c9cf9fbdac7e00854d4918af6c243c1509dbbbcb52a3536852d42",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 72,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_2",
+      "atlasRect": {
+        "x": 305,
+        "y": 455,
+        "w": 57,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_2.png",
+      "importedFrameId": "hero_ernan_left_walk_3"
+    },
+    {
+      "id": "hero_ernan_left_attack_0",
+      "label": "hero_ernan_left_attack_0",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_left_attack_0.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_left_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "d1d510d0391ff8aae3ca38ada86b299b0a75592b186c0c55b6d79b66cc1dd943",
+        "outputHash": "d1d510d0391ff8aae3ca38ada86b299b0a75592b186c0c55b6d79b66cc1dd943",
+        "fullCanvas": true
+      },
+      "atlasGroup": "delivery_combat",
+      "bytes": 13260,
+      "sha256": "ffbe62b7cfd10e2840fd33246b04c40611a578c875db42063e4832896804d743",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 72,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "delivery_combat_0",
+      "atlasRect": {
+        "x": 628,
+        "y": 243,
+        "w": 57,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
+      "importedFrameId": "hero_ernan_left_attack_0"
+    },
+    {
+      "id": "hero_ernan_left_attack_1",
+      "label": "hero_ernan_left_attack_1",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_left_attack_1.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_left_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "7d84fb2a6f72cba7332e4141eb794e60eedb6b52596452b298be5c5ada5dae7d",
+        "outputHash": "7d84fb2a6f72cba7332e4141eb794e60eedb6b52596452b298be5c5ada5dae7d",
+        "fullCanvas": true
+      },
+      "atlasGroup": "delivery_combat",
+      "bytes": 14071,
+      "sha256": "77c11700a20b87778ac182543853d012af1a45bba16ffac9ee7a6fd80d744b16",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 64,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "delivery_combat_0",
+      "atlasRect": {
+        "x": 491,
+        "y": 749,
+        "w": 65,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
+      "importedFrameId": "hero_ernan_left_attack_1"
+    },
+    {
+      "id": "hero_ernan_left_attack_2",
+      "label": "hero_ernan_left_attack_2",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_left_attack_2.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_left_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "25cdfcb70fb32bc874a10755eba3ecff7abd0ac4f0995bce82d6eb5bca63999a",
+        "outputHash": "25cdfcb70fb32bc874a10755eba3ecff7abd0ac4f0995bce82d6eb5bca63999a",
+        "fullCanvas": true
+      },
+      "atlasGroup": "delivery_combat",
+      "bytes": 16727,
+      "sha256": "f44e2dbf591fb7ae7684ae9e3624be3d9128d24b5538a2b9eee2aa6a66a7d09a",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 50,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "delivery_combat_0",
+      "atlasRect": {
+        "x": 484,
+        "y": 549,
+        "w": 79,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
+      "importedFrameId": "hero_ernan_left_attack_2"
+    },
+    {
+      "id": "hero_ernan_left_attack_3",
+      "label": "hero_ernan_left_attack_3",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_left_attack_3.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_left_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "cbdf9d03eef585faadccd3ba0e47aae8294cda212b275d743c608d2236cd9db3",
+        "outputHash": "cbdf9d03eef585faadccd3ba0e47aae8294cda212b275d743c608d2236cd9db3",
+        "fullCanvas": true
+      },
+      "atlasGroup": "delivery_combat",
+      "bytes": 14018,
+      "sha256": "c57ea2825e878146f17affcd6cf8c737f9a60bbd4e98ccba5582c01d8248a0bd",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 70,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "delivery_combat_0",
+      "atlasRect": {
+        "x": 603,
+        "y": 344,
+        "w": 59,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
+      "importedFrameId": "hero_ernan_left_attack_3"
+    },
+    {
+      "id": "hero_ernan_right_idle",
+      "label": "hero_ernan_right_idle",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_right_idle.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_right_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "a580c971e91b241836befa66d748ba4386bbc2b553d17aea3729e954a443461a",
+        "outputHash": "a580c971e91b241836befa66d748ba4386bbc2b553d17aea3729e954a443461a",
+        "fullCanvas": true
+      },
+      "atlasGroup": "heroes",
+      "bytes": 13518,
+      "sha256": "f3388e0642ae5e907cb73aeee213e00fd4ecb051ba779e1a839bd997b50dd9ac",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 70,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_2",
+      "atlasRect": {
+        "x": 190,
+        "y": 355,
+        "w": 61,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_2.png",
+      "importedFrameId": "hero_ernan_right_idle"
+    },
+    {
+      "id": "hero_ernan_right_walk_0",
+      "label": "hero_ernan_right_walk_0",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_right_walk_0.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_right_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "77a621b2cf6e52df7745e0fffe135b4821c29e34a1d1a6ab2515685d979a61b1",
+        "outputHash": "77a621b2cf6e52df7745e0fffe135b4821c29e34a1d1a6ab2515685d979a61b1",
+        "fullCanvas": true
+      },
+      "atlasGroup": "heroes",
+      "bytes": 15113,
+      "sha256": "4387994542d22c110d9a6e8ca28f46c13f9d93c222773dd3065be99316476f4c",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 70,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_2",
+      "atlasRect": {
+        "x": 174,
+        "y": 573,
+        "w": 61,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_2.png",
+      "importedFrameId": "hero_ernan_right_walk_0"
+    },
+    {
+      "id": "hero_ernan_right_walk_1",
+      "label": "hero_ernan_right_walk_1",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_right_walk_1.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_right_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "c8f46cb4c748a1837e4063476f844e77219110aa526da8cd8b6d6eca70731e41",
+        "outputHash": "c8f46cb4c748a1837e4063476f844e77219110aa526da8cd8b6d6eca70731e41",
+        "fullCanvas": true
+      },
+      "atlasGroup": "heroes",
+      "bytes": 13356,
+      "sha256": "66e40ebed9409348abc7283e9a320414ab0ae141372ae311bfd217bfe2e6e4dd",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 70,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_2",
+      "atlasRect": {
+        "x": 176,
+        "y": 673,
+        "w": 61,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_2.png",
+      "importedFrameId": "hero_ernan_right_walk_1"
+    },
+    {
+      "id": "hero_ernan_right_walk_2",
+      "label": "hero_ernan_right_walk_2",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_right_walk_2.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_right_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "97e79a04a4201b1ae76d8573647ac26284ced3d8ac66f83698dcb43ab211e6e5",
+        "outputHash": "97e79a04a4201b1ae76d8573647ac26284ced3d8ac66f83698dcb43ab211e6e5",
+        "fullCanvas": true
+      },
+      "atlasGroup": "heroes",
+      "bytes": 14838,
+      "sha256": "7310a2b7ee936a0e80e3b928f276c80f6c67f1f27595e60853fc1d7cc5ccabce",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 70,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_2",
+      "atlasRect": {
+        "x": 255,
+        "y": 355,
+        "w": 60,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_2.png",
+      "importedFrameId": "hero_ernan_right_walk_2"
+    },
+    {
+      "id": "hero_ernan_right_walk_3",
+      "label": "hero_ernan_right_walk_3",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_right_walk_3.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_right_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "d6fce98d11344801e18f95ea80687ce92f44e445d6bb32075947efa802ca545e",
+        "outputHash": "d6fce98d11344801e18f95ea80687ce92f44e445d6bb32075947efa802ca545e",
+        "fullCanvas": true
+      },
+      "atlasGroup": "heroes",
+      "bytes": 13357,
+      "sha256": "f8cb6ff5ddc714cf74884817762a1b64343f80a15f935775f15ef2caa6b59037",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 70,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_2",
+      "atlasRect": {
+        "x": 239,
+        "y": 573,
+        "w": 61,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_2.png",
+      "importedFrameId": "hero_ernan_right_walk_3"
+    },
+    {
+      "id": "hero_ernan_right_attack_0",
+      "label": "hero_ernan_right_attack_0",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_right_attack_0.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_right_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "17d9799211ecb0c3e02ebdd667826f8d6fe252b064a56d6e02f897051800df98",
+        "outputHash": "17d9799211ecb0c3e02ebdd667826f8d6fe252b064a56d6e02f897051800df98",
+        "fullCanvas": true
+      },
+      "atlasGroup": "delivery_combat",
+      "bytes": 14092,
+      "sha256": "dd5a698f8dd94742d04010f84326daf417bd23f26e63e386c3317e47a433e7ec",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 70,
+        "y": 15
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "delivery_combat_0",
+      "atlasRect": {
+        "x": 475,
+        "y": 383,
+        "w": 61,
+        "h": 97
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
+      "importedFrameId": "hero_ernan_right_attack_0"
+    },
+    {
+      "id": "hero_ernan_right_attack_1",
+      "label": "hero_ernan_right_attack_1",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_right_attack_1.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_right_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "8c411446347838e6bf480040ec2c75c0db38ada97ced32373d594766c5f0f6fb",
+        "outputHash": "8c411446347838e6bf480040ec2c75c0db38ada97ced32373d594766c5f0f6fb",
+        "fullCanvas": true
+      },
+      "atlasGroup": "delivery_combat",
+      "bytes": 14973,
+      "sha256": "442c72dc1d9349d9e54a4b847218363af3944d528787a7835625764d7552cdcf",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 70,
+        "y": 15
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "delivery_combat_0",
+      "atlasRect": {
+        "x": 589,
+        "y": 2,
+        "w": 63,
+        "h": 97
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
+      "importedFrameId": "hero_ernan_right_attack_1"
+    },
+    {
+      "id": "hero_ernan_right_attack_2",
+      "label": "hero_ernan_right_attack_2",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_right_attack_2.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_right_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "99ddba16e519362abeb7bfd74090c4ab2f3a5ef24ba0d8d86034fd05caac9e3e",
+        "outputHash": "99ddba16e519362abeb7bfd74090c4ab2f3a5ef24ba0d8d86034fd05caac9e3e",
+        "fullCanvas": true
+      },
+      "atlasGroup": "delivery_combat",
+      "bytes": 16828,
+      "sha256": "2bd513407159fae02905dc478802d9b975e0eb657c810cc2c08883b7122948f5",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 70,
+        "y": 15
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "delivery_combat_0",
+      "atlasRect": {
+        "x": 475,
+        "y": 282,
+        "w": 87,
+        "h": 97
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
+      "importedFrameId": "hero_ernan_right_attack_2"
+    },
+    {
+      "id": "hero_ernan_right_attack_3",
+      "label": "hero_ernan_right_attack_3",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_right_attack_3.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_right_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "53dbd29cbf049ef9474e1b35b8bf8839f705ad75b8bb05b8087895b21a4f4e1b",
+        "outputHash": "53dbd29cbf049ef9474e1b35b8bf8839f705ad75b8bb05b8087895b21a4f4e1b",
+        "fullCanvas": true
+      },
+      "atlasGroup": "delivery_combat",
+      "bytes": 15185,
+      "sha256": "5ebe2fa70593a348090f1c4a139aa622667886c131eeab1c30520fdc32ccbbfb",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 125
+      },
+      "trimOffset": {
+        "x": 70,
+        "y": 15
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 125
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "delivery_combat_0",
+      "atlasRect": {
+        "x": 475,
+        "y": 484,
+        "w": 97,
+        "h": 61
+      },
+      "atlasRotated": true,
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
+      "importedFrameId": "hero_ernan_right_attack_3"
     }
   ],
   "audio": {

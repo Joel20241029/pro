@@ -10,9 +10,9 @@ const clips=new Map(recipe.animations.animations.map(c=>[c.id,c]));
 const art={animation:id=>clips.get(id)};
 test('every village and hero walk supplies distinct full frames plus a separate rest pose',()=>{
  const walks=recipe.animations.animations.filter(c=>c.category==='characters'&&c.id.includes('_walk'));
- assert.equal(walks.length,39);
+ assert.equal(walks.length,43);
  for(const c of walks){
-  assert.equal(c.frameCount,6,c.id);
+  assert.equal(c.frameCount,c.id.startsWith("hero_ernan_") ? 4 : 6,c.id);
   assert.equal(c.frameIds.length/c.fps,1);assert(!c.frameIds.includes(c.restFrame));assert(c.stridePixels>0);
   const frames=c.frameIds.map(id=>recipe.assets.find(a=>a.id===id));
   const uniqueFrames=new Set(c.frameIds).size;

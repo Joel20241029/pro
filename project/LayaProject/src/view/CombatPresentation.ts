@@ -82,7 +82,7 @@ export class CombatPresentation {
                         electric: event.type === 'heroHit' && event.electric === true });
                     this.immediateHit(enemy);
                 }
-            } else if (event.type === 'blast' || event.type === 'poison' || event.type === 'zhaoHit' || event.type === 'zhaoFall') {
+            } else if (event.type === 'blast' || event.type === 'poison' || event.type === 'zhaoHit' || event.type === 'zhaoFall' || event.type === 'ernanHit') {
                 event.hurt.forEach(enemy => this.immediateHit(enemy));
             } else if (event.type === 'zhouLove') {
                 for (const enemy of event.targets) {

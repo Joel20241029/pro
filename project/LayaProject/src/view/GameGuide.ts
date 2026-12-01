@@ -1,3 +1,4 @@
+import { ERNAN } from "../config/ErnanHeroConfig";
 import { ZHAO } from "../config/ZhaoHeroConfig";
 import { BOSS_INTERVAL_NIGHTS } from "../config/EnemyConfig";
 import { TOWER_AMMO } from "../config/DefenseConfig";
@@ -55,7 +56,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<{ title: string; sections: readonly G
         { title: "扩建民居", body: `每级扩建增加 1 个住房名额，村里最多可容纳 ${RULE.populationCap} 人。孩子和老人也占住房。` },
         { title: "升级电子厂", body: "升级增加工厂岗位。每两级提高每个在岗村民的贡献，守夜成功后一起结算。" },
         { title: PATROL.building, body: `开村自带 ${PATROL.startLevel} 级，有成年村民时自动安排队长。白天可以更换队长和守夜打法。选旋甩，按住淡紫儿后拉，松手砸地；选连发，按住城门枪架后拉，拉住扫射，松手停火。队长白天照常工作，夜间不能同时驻塔。` },
-        { title: "文明里村委会", body: `每夜只派一名英雄，在村委会或守夜准备页更换。${HERO.name}开局出战，擅长贴身打首领。${DELIVERY_HERO.name}守住 ${DELIVERY_HERO.recruitment.waves} 波后开放招募，外卖可溅射和减速。${SONGLEI.name}守住 ${SONGLEI.recruitment.waves} 波后开放招募，优先打离城门最近的怪物，麻痹后换目标。${ZHAO.name}守住 ${ZHAO.recruitment.waves} 波后开放招募，发射升空震波，把怪物抬高后送回地图上方入口，落地再受一次伤害。` },
+        { title: "文明里村委会", body: `每夜只派一名英雄，在村委会或守夜准备页更换。${HERO.name}开局出战，擅长贴身打首领。${DELIVERY_HERO.name}守住 ${DELIVERY_HERO.recruitment.waves} 波后开放招募，外卖可溅射和减速。${SONGLEI.name}守住 ${SONGLEI.recruitment.waves} 波后开放招募，优先打离城门最近的怪物，麻痹后换目标。${ZHAO.name}守住 ${ZHAO.recruitment.waves} 波后开放招募，发射升空震波，把怪物抬高后送回地图上方入口，落地再受一次伤害。${ERNAN.name}守住 ${ERNAN.recruitment.waves} 波后开放招募，甩面横扫，整夜留在城外。命中有概率给主目标加辣，二楠和塔后续攻击它时伤害提高。` },
         { title: "城门加固与修复", body: `加固提高城门耐久上限，并补上本次增加的耐久，原有损伤仍保留。修复针对受损城门，每次基础恢复上限的 ${Math.round(GROWTH.repairFraction * 100)}%，最多恢复到满。城门完好时无需修复。背包中的修门工具也能补一格城门耐久。` },
         { title: "建塔、装弹与升级", body: "开局的两座石炮塔分别装有弓箭和石弹。新塔默认装弓箭，白天可免费换弹。商城可买断冰弹，驻塔村民的强健和灵巧适用于所有弹药。升级塔身强化本塔，升级弹药强化全村同种弹药。" },
         { title: "越往后越需要建设", body: "用尔币升级电子厂、防塔和城门。民居可扩到住房上限。随着来敌变强，可轮流改善收入、防线和居民接班。" }

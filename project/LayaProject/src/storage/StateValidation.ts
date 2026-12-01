@@ -1,3 +1,4 @@
+import { ERNAN } from "../config/ErnanHeroConfig";
 import { HERO_BALANCE, ZHAO, ZHAO_RETURN, ZHAO_SLOW_RETURN, ZHAO_OUTLET_RETURN } from "../config/ZhaoHeroConfig";
 import { PATROL, PATROL_MODE } from "../config/PatrolConfig";
 import { LIANG_ESSENCE, YUEXIU_DICE } from "../config/ShopConfig";
@@ -48,8 +49,10 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
     check(s.deliveryUnlocked === undefined || (s.deliveryUnlocked === true && s.completed >= DELIVERY_HERO.recruitment.waves), "外卖大王招募状态无效");
     check(s.songLeiUnlocked === undefined || (s.songLeiUnlocked === true && s.completed >= SONGLEI.recruitment.waves), "宋磊招募状态无效");
     check(s.zhaoUnlocked === undefined || (s.zhaoUnlocked === true && s.completed >= ZHAO.recruitment.waves), "赵靓招募状态无效");
+    check(s.ernanUnlocked === undefined || (s.ernanUnlocked === true && s.completed >= ERNAN.recruitment.waves), "二楠招募状态无效");
     const heroAvailable = (id: unknown) => id === HERO.actorId || (id === DELIVERY_HERO.actorId && s.deliveryUnlocked === true) ||
-        (id === SONGLEI.actorId && s.songLeiUnlocked === true) || (id === ZHAO.actorId && s.zhaoUnlocked === true);
+        (id === SONGLEI.actorId && s.songLeiUnlocked === true) || (id === ZHAO.actorId && s.zhaoUnlocked === true) ||
+        (id === ERNAN.actorId && s.ernanUnlocked === true);
     check(s.selectedHero === undefined || heroAvailable(s.selectedHero), "出战英雄无效");
     check(["DAY", "NIGHT", "DAWN", "GAME_OVER"].includes(s.phase));
     check(s.tactics && ids(s.tactics.learned, TACTICS.length) && s.tactics.learned.includes(DEFAULT_TACTIC) &&

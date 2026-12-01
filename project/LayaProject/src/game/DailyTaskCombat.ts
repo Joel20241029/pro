@@ -27,6 +27,7 @@ export class DailyTaskCombat {
                 case "blast":
                 case "handSpeed":
                 case "mercy":
+                case "ernanHit":
                 case "heroHit":
                 case "deliveryHit":
                 case "zhaoHit":

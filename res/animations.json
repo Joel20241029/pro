@@ -2110,6 +2110,210 @@
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "contactFrame": 4
+    },
+    {
+      "id": "hero_ernan_down_walk",
+      "frameIds": [
+        "hero_ernan_down_walk_0",
+        "hero_ernan_down_walk_1",
+        "hero_ernan_down_walk_2",
+        "hero_ernan_down_walk_3"
+      ],
+      "frameCount": 4,
+      "fps": 4,
+      "loop": true,
+      "restFrame": "hero_ernan_down_idle",
+      "category": "characters",
+      "mapping": "ernan",
+      "canvas": {
+        "w": 200,
+        "h": 125
+      },
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "clock": "distance",
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_ernan_down_attack",
+      "frameIds": [
+        "hero_ernan_down_attack_0",
+        "hero_ernan_down_attack_1",
+        "hero_ernan_down_attack_2",
+        "hero_ernan_down_attack_3"
+      ],
+      "frameCount": 4,
+      "fps": 5,
+      "loop": false,
+      "restFrame": "hero_ernan_down_attack_0",
+      "category": "characters",
+      "mapping": "ernan",
+      "canvas": {
+        "w": 200,
+        "h": 125
+      },
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "clock": "battle",
+      "trimPolicy": "atlas_trim_restore_source_canvas"
+    },
+    {
+      "id": "hero_ernan_up_walk",
+      "frameIds": [
+        "hero_ernan_up_walk_0",
+        "hero_ernan_up_walk_1",
+        "hero_ernan_up_walk_2",
+        "hero_ernan_up_walk_3"
+      ],
+      "frameCount": 4,
+      "fps": 4,
+      "loop": true,
+      "restFrame": "hero_ernan_up_idle",
+      "category": "characters",
+      "mapping": "ernan",
+      "canvas": {
+        "w": 200,
+        "h": 125
+      },
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "clock": "distance",
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_ernan_up_attack",
+      "frameIds": [
+        "hero_ernan_up_attack_0",
+        "hero_ernan_up_attack_1",
+        "hero_ernan_up_attack_2",
+        "hero_ernan_up_attack_3"
+      ],
+      "frameCount": 4,
+      "fps": 5,
+      "loop": false,
+      "restFrame": "hero_ernan_up_attack_0",
+      "category": "characters",
+      "mapping": "ernan",
+      "canvas": {
+        "w": 200,
+        "h": 125
+      },
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "clock": "battle",
+      "trimPolicy": "atlas_trim_restore_source_canvas"
+    },
+    {
+      "id": "hero_ernan_left_walk",
+      "frameIds": [
+        "hero_ernan_left_walk_0",
+        "hero_ernan_left_walk_1",
+        "hero_ernan_left_walk_2",
+        "hero_ernan_left_walk_3"
+      ],
+      "frameCount": 4,
+      "fps": 4,
+      "loop": true,
+      "restFrame": "hero_ernan_left_idle",
+      "category": "characters",
+      "mapping": "ernan",
+      "canvas": {
+        "w": 200,
+        "h": 125
+      },
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "clock": "distance",
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_ernan_left_attack",
+      "frameIds": [
+        "hero_ernan_left_attack_0",
+        "hero_ernan_left_attack_1",
+        "hero_ernan_left_attack_2",
+        "hero_ernan_left_attack_3"
+      ],
+      "frameCount": 4,
+      "fps": 5,
+      "loop": false,
+      "restFrame": "hero_ernan_left_attack_0",
+      "category": "characters",
+      "mapping": "ernan",
+      "canvas": {
+        "w": 200,
+        "h": 125
+      },
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "clock": "battle",
+      "trimPolicy": "atlas_trim_restore_source_canvas"
+    },
+    {
+      "id": "hero_ernan_right_walk",
+      "frameIds": [
+        "hero_ernan_right_walk_0",
+        "hero_ernan_right_walk_1",
+        "hero_ernan_right_walk_2",
+        "hero_ernan_right_walk_3"
+      ],
+      "frameCount": 4,
+      "fps": 4,
+      "loop": true,
+      "restFrame": "hero_ernan_right_idle",
+      "category": "characters",
+      "mapping": "ernan",
+      "canvas": {
+        "w": 200,
+        "h": 125
+      },
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "clock": "distance",
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_ernan_right_attack",
+      "frameIds": [
+        "hero_ernan_right_attack_0",
+        "hero_ernan_right_attack_1",
+        "hero_ernan_right_attack_2",
+        "hero_ernan_right_attack_3"
+      ],
+      "frameCount": 4,
+      "fps": 5,
+      "loop": false,
+      "restFrame": "hero_ernan_right_attack_0",
+      "category": "characters",
+      "mapping": "ernan",
+      "canvas": {
+        "w": 200,
+        "h": 125
+      },
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "clock": "battle",
+      "trimPolicy": "atlas_trim_restore_source_canvas"
     }
   ],
   "walkDirections": {
@@ -2236,6 +2440,24 @@
       },
       "LEFT": {
         "clip": "villager_child_walk_left",
+        "mirror": false
+      }
+    },
+    "hero_ernan": {
+      "DOWN": {
+        "clip": "hero_ernan_down_walk",
+        "mirror": false
+      },
+      "UP": {
+        "clip": "hero_ernan_up_walk",
+        "mirror": false
+      },
+      "LEFT": {
+        "clip": "hero_ernan_left_walk",
+        "mirror": false
+      },
+      "RIGHT": {
+        "clip": "hero_ernan_right_walk",
         "mirror": false
       }
     }

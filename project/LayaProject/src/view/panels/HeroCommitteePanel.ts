@@ -1,3 +1,5 @@
+import { ERNAN } from "../../config/ErnanHeroConfig";
+import { ernanDamage, ernanRecruitmentReason } from "../../game/ErnanSortie";
 import { ZHAO } from "../../config/ZhaoHeroConfig";
 import { DELIVERY_HERO as DELIVERY } from "../../config/DeliveryHeroConfig";
 import { HERO, SONGLEI } from "../../config/HeroConfig";
@@ -20,7 +22,7 @@ type RosterEntry = {
         unlocked: (state: GameState) => boolean;
         reason: (state: GameState) => string | null;
         cost: { coins: number };
-        command: "RECRUIT_DELIVERY" | "RECRUIT_SONGLEI" | "RECRUIT_ZHAO";
+        command: "RECRUIT_DELIVERY" | "RECRUIT_SONGLEI" | "RECRUIT_ZHAO" | "RECRUIT_ERNAN";
     };
 };
 
@@ -65,7 +67,16 @@ const ROSTER: readonly RosterEntry[] = [
         ].join("\n"),
         lore: ZHAO.lore,
         recruitment: { unlocked: s => s.zhaoUnlocked === true, reason: zhaoRecruitmentReason,
-            cost: ZHAO.recruitment, command: "RECRUIT_ZHAO" } }
+            cost: ZHAO.recruitment, command: "RECRUIT_ZHAO" } },
+    { id: ERNAN.actorId, name: ERNAN.name, frame: `${ERNAN.spritePrefix}_down_idle`, skill: ERNAN.attackName,
+        describe: s => [
+            `中距离横扫，主目标伤害 ${amount(ernanDamage(s.day, s.wave?.rhythm))}`,
+            `每次命中有 ${ERNAN.spice.chancePercent}% 几率加辣，二楠与塔对其伤害 +${Math.round((ERNAN.spice.multiplier - 1) * 100)}%`,
+            `加辣持续 ${ERNAN.spice.displaySeconds} 秒，重复触发刷新。二楠整夜在外作战`
+        ].join("\n"),
+        lore: ERNAN.lore,
+        recruitment: { unlocked: s => s.ernanUnlocked === true, reason: ernanRecruitmentReason,
+            cost: ERNAN.recruitment, command: "RECRUIT_ERNAN" } }
 ];
 
 // 村委会图文卡保留全身图。展开资料共用列表滚动，派出和招募仍位于每张卡的上半部分。

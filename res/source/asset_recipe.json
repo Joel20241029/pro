@@ -38079,6 +38079,1486 @@
         "outputHash": "e11893792dda35b1144ba31143d753136361c877d154d4e97a977c5e0882a675",
         "fullCanvas": true
       }
+    },
+    {
+      "id": "hero_ernan_down_idle",
+      "label": "hero_ernan_down_idle",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_down_idle.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_down_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "31bb66cf8d47ebbf50d0c9532127f7f64b60ccd5eb959f388c531b8be30d61c5",
+        "outputHash": "31bb66cf8d47ebbf50d0c9532127f7f64b60ccd5eb959f388c531b8be30d61c5",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_down_walk_0",
+      "label": "hero_ernan_down_walk_0",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_down_walk_0.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_down_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "ac679da4a5dee913cb2bcd759a170711bc0b6b792d059b49b5a6486f2929bdcb",
+        "outputHash": "ac679da4a5dee913cb2bcd759a170711bc0b6b792d059b49b5a6486f2929bdcb",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_down_walk_1",
+      "label": "hero_ernan_down_walk_1",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_down_walk_1.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_down_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "14cf240dcc611afdb398437beaf76de579c1c09560809b396f8468b7fc5e0a89",
+        "outputHash": "14cf240dcc611afdb398437beaf76de579c1c09560809b396f8468b7fc5e0a89",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_down_walk_2",
+      "label": "hero_ernan_down_walk_2",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_down_walk_2.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_down_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "7f23c5bd1dec57577f0b6db103fce3976f526d2db33742974c1d32a7b0557914",
+        "outputHash": "7f23c5bd1dec57577f0b6db103fce3976f526d2db33742974c1d32a7b0557914",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_down_walk_3",
+      "label": "hero_ernan_down_walk_3",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_down_walk_3.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_down_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "86a70faab674acdf394ab8e56272609d62b19c88db0e633c064e5ed4e404cb75",
+        "outputHash": "86a70faab674acdf394ab8e56272609d62b19c88db0e633c064e5ed4e404cb75",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_down_attack_0",
+      "label": "hero_ernan_down_attack_0",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_down_attack_0.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_down_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "92b85916131fd6ab7782b70e87008959176cca2620d75228ac4e4fc6dab76d47",
+        "outputHash": "92b85916131fd6ab7782b70e87008959176cca2620d75228ac4e4fc6dab76d47",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_down_attack_1",
+      "label": "hero_ernan_down_attack_1",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_down_attack_1.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_down_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "a34504affe7a258e3ef305eb672356eaad74e7fce3fe9417a1f5417cf98f3c5c",
+        "outputHash": "a34504affe7a258e3ef305eb672356eaad74e7fce3fe9417a1f5417cf98f3c5c",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_down_attack_2",
+      "label": "hero_ernan_down_attack_2",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_down_attack_2.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_down_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "f18a2cd74e6ccdcf98f5ac3a81abca8792bfbdc2b6f4f3f830b4bb5d9bd394a4",
+        "outputHash": "f18a2cd74e6ccdcf98f5ac3a81abca8792bfbdc2b6f4f3f830b4bb5d9bd394a4",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_down_attack_3",
+      "label": "hero_ernan_down_attack_3",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_down_attack_3.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_down_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "134fa86cc6d9580bce6d1710a52f7766e101262e8ad21ef4a7a4b4fa65cf3f0a",
+        "outputHash": "134fa86cc6d9580bce6d1710a52f7766e101262e8ad21ef4a7a4b4fa65cf3f0a",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "ernan_portrait",
+      "label": "ernan_portrait",
+      "category": "ui",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/ui/icons/ernan_portrait.png",
+      "width": 142,
+      "height": 180,
+      "pivot": {
+        "x": 0,
+        "y": 0
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/ernan_portrait.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 142,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 142,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "ab7e901298f99a6f7c3e3f36d41f55eb736ba6eb94a5f37000ea12c4c78b5bf1",
+        "outputHash": "ab7e901298f99a6f7c3e3f36d41f55eb736ba6eb94a5f37000ea12c4c78b5bf1",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_up_idle",
+      "label": "hero_ernan_up_idle",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_up_idle.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_up_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "daeea92cea25a5e3fbb10ab6fdf1f22d271844bf03ddb4e0970dd734fb681377",
+        "outputHash": "daeea92cea25a5e3fbb10ab6fdf1f22d271844bf03ddb4e0970dd734fb681377",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_up_walk_0",
+      "label": "hero_ernan_up_walk_0",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_up_walk_0.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_up_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "3876d683f8d990e3d281fdd8b68b8549644a70b957ab67894a4fde544aa63ba3",
+        "outputHash": "3876d683f8d990e3d281fdd8b68b8549644a70b957ab67894a4fde544aa63ba3",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_up_walk_1",
+      "label": "hero_ernan_up_walk_1",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_up_walk_1.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_up_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "6e168df14e52c13fc2fef528c1ccbeade8713987c37424566dc20bd56a987693",
+        "outputHash": "6e168df14e52c13fc2fef528c1ccbeade8713987c37424566dc20bd56a987693",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_up_walk_2",
+      "label": "hero_ernan_up_walk_2",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_up_walk_2.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_up_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "c229c312f5667e6331aa54871a77cd2e82bce4324d5ed8f4c6bedca2b46437c7",
+        "outputHash": "c229c312f5667e6331aa54871a77cd2e82bce4324d5ed8f4c6bedca2b46437c7",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_up_walk_3",
+      "label": "hero_ernan_up_walk_3",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_up_walk_3.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_up_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "fa281700e522ada0404d67cf32c078c47d33d32b0acee60f1305992cc92d2f6b",
+        "outputHash": "fa281700e522ada0404d67cf32c078c47d33d32b0acee60f1305992cc92d2f6b",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_up_attack_0",
+      "label": "hero_ernan_up_attack_0",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_up_attack_0.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_up_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "2c723026606d70cec26e4692cbe31466c81e771fb6985397f5b91de3dc57da1d",
+        "outputHash": "2c723026606d70cec26e4692cbe31466c81e771fb6985397f5b91de3dc57da1d",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_up_attack_1",
+      "label": "hero_ernan_up_attack_1",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_up_attack_1.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_up_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "7c92a55e95b9bd4319b4194180882ca14ddf4184da6d39de34ff36e9cfc5b806",
+        "outputHash": "7c92a55e95b9bd4319b4194180882ca14ddf4184da6d39de34ff36e9cfc5b806",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_up_attack_2",
+      "label": "hero_ernan_up_attack_2",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_up_attack_2.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_up_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "94d036f695a81e15dbbc6cf477ba7bebdfc12546d268fab0effc2a43f8ea4a1c",
+        "outputHash": "94d036f695a81e15dbbc6cf477ba7bebdfc12546d268fab0effc2a43f8ea4a1c",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_up_attack_3",
+      "label": "hero_ernan_up_attack_3",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_up_attack_3.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_up_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "2c4c30f49bfd791d05fbbaed93a34723503c11dd4fc1546e481a500b4e71128a",
+        "outputHash": "2c4c30f49bfd791d05fbbaed93a34723503c11dd4fc1546e481a500b4e71128a",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_left_idle",
+      "label": "hero_ernan_left_idle",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_left_idle.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_left_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "39e01f5d0e7afcfce99d0d898ffb76484bcb1c59f0d3c9bc90663f632d3c0da6",
+        "outputHash": "39e01f5d0e7afcfce99d0d898ffb76484bcb1c59f0d3c9bc90663f632d3c0da6",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_left_walk_0",
+      "label": "hero_ernan_left_walk_0",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_left_walk_0.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_left_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "266900677427b930157e698581eaf49e18064358ea1ffe2ea381681a4f97e14d",
+        "outputHash": "266900677427b930157e698581eaf49e18064358ea1ffe2ea381681a4f97e14d",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_left_walk_1",
+      "label": "hero_ernan_left_walk_1",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_left_walk_1.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_left_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "9149ec029a654d5190b1684a3a12ee296eaec5c28699856a64e0169a66958772",
+        "outputHash": "9149ec029a654d5190b1684a3a12ee296eaec5c28699856a64e0169a66958772",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_left_walk_2",
+      "label": "hero_ernan_left_walk_2",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_left_walk_2.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_left_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "d26a7a884302aa9bc1bf6d0ab5618934d83887eae70142669dbe62117280c290",
+        "outputHash": "d26a7a884302aa9bc1bf6d0ab5618934d83887eae70142669dbe62117280c290",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_left_walk_3",
+      "label": "hero_ernan_left_walk_3",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_left_walk_3.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_left_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "ae0cccbec799f9ac2d40ce681a4dc5b23b6704d3a06d97c6a54f503835205f56",
+        "outputHash": "ae0cccbec799f9ac2d40ce681a4dc5b23b6704d3a06d97c6a54f503835205f56",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_left_attack_0",
+      "label": "hero_ernan_left_attack_0",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_left_attack_0.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_left_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "d1d510d0391ff8aae3ca38ada86b299b0a75592b186c0c55b6d79b66cc1dd943",
+        "outputHash": "d1d510d0391ff8aae3ca38ada86b299b0a75592b186c0c55b6d79b66cc1dd943",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_left_attack_1",
+      "label": "hero_ernan_left_attack_1",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_left_attack_1.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_left_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "7d84fb2a6f72cba7332e4141eb794e60eedb6b52596452b298be5c5ada5dae7d",
+        "outputHash": "7d84fb2a6f72cba7332e4141eb794e60eedb6b52596452b298be5c5ada5dae7d",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_left_attack_2",
+      "label": "hero_ernan_left_attack_2",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_left_attack_2.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_left_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "25cdfcb70fb32bc874a10755eba3ecff7abd0ac4f0995bce82d6eb5bca63999a",
+        "outputHash": "25cdfcb70fb32bc874a10755eba3ecff7abd0ac4f0995bce82d6eb5bca63999a",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_left_attack_3",
+      "label": "hero_ernan_left_attack_3",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_left_attack_3.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_left_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "cbdf9d03eef585faadccd3ba0e47aae8294cda212b275d743c608d2236cd9db3",
+        "outputHash": "cbdf9d03eef585faadccd3ba0e47aae8294cda212b275d743c608d2236cd9db3",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_right_idle",
+      "label": "hero_ernan_right_idle",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_right_idle.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_right_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "a580c971e91b241836befa66d748ba4386bbc2b553d17aea3729e954a443461a",
+        "outputHash": "a580c971e91b241836befa66d748ba4386bbc2b553d17aea3729e954a443461a",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_right_walk_0",
+      "label": "hero_ernan_right_walk_0",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_right_walk_0.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_right_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "77a621b2cf6e52df7745e0fffe135b4821c29e34a1d1a6ab2515685d979a61b1",
+        "outputHash": "77a621b2cf6e52df7745e0fffe135b4821c29e34a1d1a6ab2515685d979a61b1",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_right_walk_1",
+      "label": "hero_ernan_right_walk_1",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_right_walk_1.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_right_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "c8f46cb4c748a1837e4063476f844e77219110aa526da8cd8b6d6eca70731e41",
+        "outputHash": "c8f46cb4c748a1837e4063476f844e77219110aa526da8cd8b6d6eca70731e41",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_right_walk_2",
+      "label": "hero_ernan_right_walk_2",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_right_walk_2.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_right_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "97e79a04a4201b1ae76d8573647ac26284ced3d8ac66f83698dcb43ab211e6e5",
+        "outputHash": "97e79a04a4201b1ae76d8573647ac26284ced3d8ac66f83698dcb43ab211e6e5",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_right_walk_3",
+      "label": "hero_ernan_right_walk_3",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_right_walk_3.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_right_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "d6fce98d11344801e18f95ea80687ce92f44e445d6bb32075947efa802ca545e",
+        "outputHash": "d6fce98d11344801e18f95ea80687ce92f44e445d6bb32075947efa802ca545e",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_right_attack_0",
+      "label": "hero_ernan_right_attack_0",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_right_attack_0.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_right_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "17d9799211ecb0c3e02ebdd667826f8d6fe252b064a56d6e02f897051800df98",
+        "outputHash": "17d9799211ecb0c3e02ebdd667826f8d6fe252b064a56d6e02f897051800df98",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_right_attack_1",
+      "label": "hero_ernan_right_attack_1",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_right_attack_1.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_right_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "8c411446347838e6bf480040ec2c75c0db38ada97ced32373d594766c5f0f6fb",
+        "outputHash": "8c411446347838e6bf480040ec2c75c0db38ada97ced32373d594766c5f0f6fb",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_right_attack_2",
+      "label": "hero_ernan_right_attack_2",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_right_attack_2.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_right_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "99ddba16e519362abeb7bfd74090c4ab2f3a5ef24ba0d8d86034fd05caac9e3e",
+        "outputHash": "99ddba16e519362abeb7bfd74090c4ab2f3a5ef24ba0d8d86034fd05caac9e3e",
+        "fullCanvas": true
+      }
+    },
+    {
+      "id": "hero_ernan_right_attack_3",
+      "label": "hero_ernan_right_attack_3",
+      "category": "characters",
+      "categoryLabel": "板面王二楠",
+      "path": "runtime/characters/hero_ernan_right_attack_3.png",
+      "width": 200,
+      "height": 125,
+      "pivot": {
+        "x": 100,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/ernan/frames/hero_ernan_right_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 125
+      },
+      "nineSlice": null,
+      "mapping": "ernan",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二楠四向整帧和守夜准备肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "53dbd29cbf049ef9474e1b35b8bf8839f705ad75b8bb05b8087895b21a4f4e1b",
+        "outputHash": "53dbd29cbf049ef9474e1b35b8bf8839f705ad75b8bb05b8087895b21a4f4e1b",
+        "fullCanvas": true
+      }
     }
   ],
   "animations": {
@@ -40193,6 +41673,210 @@
         "clock": "battle",
         "trimPolicy": "atlas_trim_restore_source_canvas",
         "contactFrame": 4
+      },
+      {
+        "id": "hero_ernan_down_walk",
+        "frameIds": [
+          "hero_ernan_down_walk_0",
+          "hero_ernan_down_walk_1",
+          "hero_ernan_down_walk_2",
+          "hero_ernan_down_walk_3"
+        ],
+        "frameCount": 4,
+        "fps": 4,
+        "loop": true,
+        "restFrame": "hero_ernan_down_idle",
+        "category": "characters",
+        "mapping": "ernan",
+        "canvas": {
+          "w": 200,
+          "h": 125
+        },
+        "pivot": {
+          "x": 100,
+          "y": 112
+        },
+        "clock": "distance",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "stridePixels": 42
+      },
+      {
+        "id": "hero_ernan_down_attack",
+        "frameIds": [
+          "hero_ernan_down_attack_0",
+          "hero_ernan_down_attack_1",
+          "hero_ernan_down_attack_2",
+          "hero_ernan_down_attack_3"
+        ],
+        "frameCount": 4,
+        "fps": 5,
+        "loop": false,
+        "restFrame": "hero_ernan_down_attack_0",
+        "category": "characters",
+        "mapping": "ernan",
+        "canvas": {
+          "w": 200,
+          "h": 125
+        },
+        "pivot": {
+          "x": 100,
+          "y": 112
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas"
+      },
+      {
+        "id": "hero_ernan_up_walk",
+        "frameIds": [
+          "hero_ernan_up_walk_0",
+          "hero_ernan_up_walk_1",
+          "hero_ernan_up_walk_2",
+          "hero_ernan_up_walk_3"
+        ],
+        "frameCount": 4,
+        "fps": 4,
+        "loop": true,
+        "restFrame": "hero_ernan_up_idle",
+        "category": "characters",
+        "mapping": "ernan",
+        "canvas": {
+          "w": 200,
+          "h": 125
+        },
+        "pivot": {
+          "x": 100,
+          "y": 112
+        },
+        "clock": "distance",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "stridePixels": 42
+      },
+      {
+        "id": "hero_ernan_up_attack",
+        "frameIds": [
+          "hero_ernan_up_attack_0",
+          "hero_ernan_up_attack_1",
+          "hero_ernan_up_attack_2",
+          "hero_ernan_up_attack_3"
+        ],
+        "frameCount": 4,
+        "fps": 5,
+        "loop": false,
+        "restFrame": "hero_ernan_up_attack_0",
+        "category": "characters",
+        "mapping": "ernan",
+        "canvas": {
+          "w": 200,
+          "h": 125
+        },
+        "pivot": {
+          "x": 100,
+          "y": 112
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas"
+      },
+      {
+        "id": "hero_ernan_left_walk",
+        "frameIds": [
+          "hero_ernan_left_walk_0",
+          "hero_ernan_left_walk_1",
+          "hero_ernan_left_walk_2",
+          "hero_ernan_left_walk_3"
+        ],
+        "frameCount": 4,
+        "fps": 4,
+        "loop": true,
+        "restFrame": "hero_ernan_left_idle",
+        "category": "characters",
+        "mapping": "ernan",
+        "canvas": {
+          "w": 200,
+          "h": 125
+        },
+        "pivot": {
+          "x": 100,
+          "y": 112
+        },
+        "clock": "distance",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "stridePixels": 42
+      },
+      {
+        "id": "hero_ernan_left_attack",
+        "frameIds": [
+          "hero_ernan_left_attack_0",
+          "hero_ernan_left_attack_1",
+          "hero_ernan_left_attack_2",
+          "hero_ernan_left_attack_3"
+        ],
+        "frameCount": 4,
+        "fps": 5,
+        "loop": false,
+        "restFrame": "hero_ernan_left_attack_0",
+        "category": "characters",
+        "mapping": "ernan",
+        "canvas": {
+          "w": 200,
+          "h": 125
+        },
+        "pivot": {
+          "x": 100,
+          "y": 112
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas"
+      },
+      {
+        "id": "hero_ernan_right_walk",
+        "frameIds": [
+          "hero_ernan_right_walk_0",
+          "hero_ernan_right_walk_1",
+          "hero_ernan_right_walk_2",
+          "hero_ernan_right_walk_3"
+        ],
+        "frameCount": 4,
+        "fps": 4,
+        "loop": true,
+        "restFrame": "hero_ernan_right_idle",
+        "category": "characters",
+        "mapping": "ernan",
+        "canvas": {
+          "w": 200,
+          "h": 125
+        },
+        "pivot": {
+          "x": 100,
+          "y": 112
+        },
+        "clock": "distance",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "stridePixels": 42
+      },
+      {
+        "id": "hero_ernan_right_attack",
+        "frameIds": [
+          "hero_ernan_right_attack_0",
+          "hero_ernan_right_attack_1",
+          "hero_ernan_right_attack_2",
+          "hero_ernan_right_attack_3"
+        ],
+        "frameCount": 4,
+        "fps": 5,
+        "loop": false,
+        "restFrame": "hero_ernan_right_attack_0",
+        "category": "characters",
+        "mapping": "ernan",
+        "canvas": {
+          "w": 200,
+          "h": 125
+        },
+        "pivot": {
+          "x": 100,
+          "y": 112
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas"
       }
     ],
     "walkDirections": {
@@ -40319,6 +42003,24 @@
         },
         "LEFT": {
           "clip": "villager_child_walk_left",
+          "mirror": false
+        }
+      },
+      "hero_ernan": {
+        "DOWN": {
+          "clip": "hero_ernan_down_walk",
+          "mirror": false
+        },
+        "UP": {
+          "clip": "hero_ernan_up_walk",
+          "mirror": false
+        },
+        "LEFT": {
+          "clip": "hero_ernan_left_walk",
+          "mirror": false
+        },
+        "RIGHT": {
+          "clip": "hero_ernan_right_walk",
           "mirror": false
         }
       }

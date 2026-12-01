@@ -1,3 +1,4 @@
+import { ERNAN } from "../config/ErnanHeroConfig";
 import { ZHAO } from "../config/ZhaoHeroConfig";
 import { GameState } from "../game/GameState";
 import { BuildingVisuals } from "./BuildingVisuals";
@@ -38,7 +39,7 @@ export class WorldInteraction {
                 else if (target.id === FACTORY_PROP) factoryClicked?.();
                 else if (target.id === PATROL_PROP) patrolClicked?.();
                 else if (target.id === HERO_COMMITTEE_PROP) committeeClicked?.();
-                else if (target.id === HERO_ACTOR_ID || target.id === DELIVERY_HERO.actorId || target.id === SONGLEI.actorId || target.id === ZHAO.actorId)
+                else if (target.id === HERO_ACTOR_ID || target.id === DELIVERY_HERO.actorId || target.id === SONGLEI.actorId || target.id === ZHAO.actorId || target.id === ERNAN.actorId)
                     committeeClicked?.(target.id);
                 else houseClicked(HOUSE_TIP_NAMES[target.id], target.visual!);
             });
@@ -67,7 +68,7 @@ export class WorldInteraction {
             }
             node.globalToLocal(this.pickPoint.setTo(stageX, stageY));
             // 人物只取自身贴图，红心不扩大点击范围；建筑/树木包含自己的可见部件。
-            const hero = state.phase === "DAY" && (item.id === HERO_ACTOR_ID || item.id === DELIVERY_HERO.actorId || item.id === SONGLEI.actorId || item.id === ZHAO.actorId);
+            const hero = state.phase === "DAY" && (item.id === HERO_ACTOR_ID || item.id === DELIVERY_HERO.actorId || item.id === SONGLEI.actorId || item.id === ZHAO.actorId || item.id === ERNAN.actorId);
             const singleImage = item.personId || hero || item.id === FACTORY_PROP || item.id === HERO_COMMITTEE_PROP;
             const bounds = singleImage ? node.getGraphicBounds(false, this.pickBounds) : node.getSelfBounds(this.pickBounds, true);
             if (bounds.contains(this.pickPoint.x, this.pickPoint.y))

@@ -1,3 +1,5 @@
+import { ErnanVisuals } from "./ErnanVisuals";
+import { spiced } from "../game/ErnanSortie";
 import { ZhaoVisuals, zhaoLiftPose } from "./ZhaoVisuals";
 import { CombatPresentation } from "./CombatPresentation";
 import { EnemyVisuals, enemyImpactLift } from "./EnemyVisuals";
@@ -90,6 +92,7 @@ export class VillageWorld {
     private heroVisuals = new HeroVisuals(this.world, this.art);
     private songLeiVisuals = new HeroVisuals(this.world, this.art, SONGLEI);
     private deliveryVisuals = new DeliveryHeroVisuals(this.world, this.art);
+    private ernanVisuals = new ErnanVisuals(this.world, this.art);
     private zhaoVisuals = new ZhaoVisuals(this.world, this.art);
     private patrolTimer: Laya.Text | undefined;
     private patrolGlow: Laya.Sprite | undefined;
@@ -123,7 +126,7 @@ export class VillageWorld {
     private villageMotionSeconds = 0;
     private hitTop = new Laya.Point();
     private hitBottom = new Laya.Point();
-    get hasPatrolImpact() { return this.feedback.hasPatrolImpact || !!this.patrolVisuals?.hasLanding || this.deliveryVisuals.hasImpact || this.zhaoVisuals.hasImpact; }
+    get hasPatrolImpact() { return this.feedback.hasPatrolImpact || !!this.patrolVisuals?.hasLanding || this.deliveryVisuals.hasImpact || this.zhaoVisuals.hasImpact || this.ernanVisuals.hasImpact; }
     get hasEnemyDeaths() { return this.feedback.deaths.size > 0; }
     constructor(private game: GameSession, private art: SpriteFrames, private ui: UiWidgets, private layout: GameLayout,
         houseClicked: (name: string, visual: BuildingVisuals) => void, personClicked: (id: string) => void, private playDefeat?: () => void,
@@ -132,7 +135,7 @@ export class VillageWorld {
         this.rage = new TowerRageEffects(this.world, art);
         this.shield = new GateShieldEffects(this.world, art);
         this.summon = new SummonChargeVisuals(this.world, art);
-        const clickNodes: Laya.Sprite[] = [this.heroVisuals.body, this.deliveryVisuals.body, this.songLeiVisuals.body, this.zhaoVisuals.body];
+        const clickNodes: Laya.Sprite[] = [this.heroVisuals.body, this.deliveryVisuals.body, this.songLeiVisuals.body, this.zhaoVisuals.body, this.ernanVisuals.body];
         for (const p of this.scene.props) {
             const node = new Laya.Sprite();
             node.name = p.id;
@@ -262,6 +265,7 @@ export class VillageWorld {
         this.deliveryVisuals.stroll.reset();
         this.songLeiVisuals.stroll.reset();
         this.zhaoVisuals.stroll.reset();
+        this.ernanVisuals.stroll.reset();
         this.heroTip.hide();
         this.deliveryTip.hide();
         this.nextHeroSpeech = HERO_SPEECH.first;
@@ -283,7 +287,7 @@ export class VillageWorld {
         const previous = this.layout, scene = layoutVillage(next);
         this.walkNavigation = this.navigation(scene);
         this.motion.relayout(this.walkNavigation, scene.stops, p => ({ x: p.x, y: next.worldY(previous.referenceY(p.y)) }));
-        for (const visual of [this.heroVisuals, this.deliveryVisuals, this.songLeiVisuals, this.zhaoVisuals])
+        for (const visual of [this.heroVisuals, this.deliveryVisuals, this.songLeiVisuals, this.zhaoVisuals, this.ernanVisuals])
             visual.stroll.relayout(previous, next, this.walkNavigation);
         this.layout = next;
         this.scene = scene;
@@ -388,6 +392,7 @@ export class VillageWorld {
                     this.nextDeliverySpeech = Math.max(0, this.nextDeliverySpeech - visualDelta);
                 }
                 if (s.songLeiUnlocked) this.songLeiVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
+                if (s.ernanUnlocked) this.ernanVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
                 if (s.zhaoUnlocked) this.zhaoVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
                 const visible = (id: string) => {
                     if (!this.motion.visiblePeople.some(p => p.id === id)) return false;
@@ -461,6 +466,7 @@ export class VillageWorld {
             this.heroVisuals.update(null, this.layout, []);
             this.deliveryVisuals.update(null, this.layout, [], 0, 0, false, false);
             this.songLeiVisuals.update(null, this.layout, []);
+            this.ernanVisuals.update(null, this.layout, []);
             this.zhaoVisuals.update(null, this.layout, [], 0, false, false);
             this.rage.update(null, []);
             this.shield.reset();
@@ -654,7 +660,7 @@ export class VillageWorld {
                     this.feedback.patrolImpactAge(e.seq), e.hp > 0 && e.zhaoLift ?
                         zhaoLiftPose(e, presentation.tick - 1, this.layout) : this.feedback.patrolAir(e.seq),
                     heroImpact?.delivery || heroImpact?.electric ? undefined : heroImpact?.age,
-                    electric.paralyzed || electric.age !== undefined ? electric : undefined);
+                    electric.paralyzed || electric.age !== undefined ? electric : undefined, e.hp > 0 && spiced(e, presentation.tick));
                 const recoil = this.feedback.patrolRecoil(e.seq, verticalScale);
                 n.pos(at.x + (recoil?.x ?? 0) + (heroImpact?.x ?? 0), y + (recoil?.y ?? 0) + (heroImpact?.y ?? 0));
                 depth.push({ id: n.name, y: n.y, node: n });
@@ -682,11 +688,13 @@ export class VillageWorld {
             this.feedback.presentationTick, dayHero && s.deliveryUnlocked === true, !this.residentCuesBlocked);
         const songLeiDepth = this.songLeiVisuals.update(presentation, this.layout, events, this.feedback.time,
             dayHero && s.songLeiUnlocked === true, !this.residentCuesBlocked);
+        const ernanDepth = this.ernanVisuals.update(presentation, this.layout, events, this.feedback.time,
+            dayHero && s.ernanUnlocked === true, !this.residentCuesBlocked);
         const zhaoDepth = this.zhaoVisuals.update(presentation, this.layout, events, this.feedback.time,
             dayHero && s.zhaoUnlocked === true, !this.residentCuesBlocked);
-        [...depth, ...zhaoDepth, ...rageDepth, ...shieldDepth, ...summonDepth, ...patrolDepth, ...heroDepth, ...deliveryDepth, ...songLeiDepth]
+        [...depth, ...zhaoDepth, ...rageDepth, ...shieldDepth, ...summonDepth, ...patrolDepth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...ernanDepth]
             .sort(compareDepth).forEach((p, i) => p.node.zIndex = i);
-        this.interaction.update((dayHero ? [...depth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...zhaoDepth] : depth).sort(compareDepth));
+        this.interaction.update((dayHero ? [...depth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...zhaoDepth, ...ernanDepth] : depth).sort(compareDepth));
         return events.some(event => event.type === "mercy");
     }
 }

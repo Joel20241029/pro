@@ -1,3 +1,5 @@
+import { ERNAN } from "../config/ErnanHeroConfig";
+import { ernanRecruitmentReason } from "./ErnanSortie";
 import { HERO_BALANCE, ZHAO, ZHAO_OUTLET_RETURN } from "../config/ZhaoHeroConfig";
 import { zhaoRecruitmentReason } from "./DeliverySortie";
 import { QUALITY_CHANCE_SCALE, rollVillagerQuality, VILLAGER_QUALITY } from "../config/VillagerQuality";
@@ -69,7 +71,7 @@ export type Command = {
 } | {
     type: "PATROL_UPGRADE";
 } | {
-    type: "RECRUIT_DELIVERY" | "RECRUIT_SONGLEI" | "RECRUIT_ZHAO";
+    type: "RECRUIT_DELIVERY" | "RECRUIT_SONGLEI" | "RECRUIT_ZHAO" | "RECRUIT_ERNAN";
 } | {
     type: "SELECT_HERO";
     id: HeroChoice;
@@ -184,10 +186,19 @@ export function applyCommand(s: GameState, c: Command) {
             s.zhaoUnlocked = true;
             break;
         }
+        case "RECRUIT_ERNAN": {
+            requireRule(s.phase === "DAY", "只能在白天招募");
+            const reason = ernanRecruitmentReason(s);
+            requireRule(reason === null, reason ?? "");
+            spend(s, ERNAN.recruitment.coins);
+            s.ernanUnlocked = true;
+            break;
+        }
         case "SELECT_HERO":
             requireRule(c.id === HERO.actorId || (c.id === DELIVERY_HERO.actorId && s.deliveryUnlocked === true) ||
                 (c.id === SONGLEI.actorId && s.songLeiUnlocked === true) ||
-                (c.id === ZHAO.actorId && s.zhaoUnlocked === true), "此英雄尚未加入村庄");
+                (c.id === ZHAO.actorId && s.zhaoUnlocked === true) ||
+                (c.id === ERNAN.actorId && s.ernanUnlocked === true), "此英雄尚未加入村庄");
             s.selectedHero = c.id;
             break;
         case "TACTIC_LEARN":

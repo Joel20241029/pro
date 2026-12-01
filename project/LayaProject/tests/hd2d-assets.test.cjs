@@ -46,7 +46,7 @@ test('HD replacement contains only selected source images; pixels and native pre
  assert.equal(factorySources.length,factoryAssets.size);
  for(const model of sewingModels) assert(recipe.animations.animations.some(c=>c.id===`villager_${model}_walk_down`));
  assert(!recipe.assets.some(a=>/^sew_|^motion_factory_cloth_/.test(a.id)));
- assert.equal(Object.keys(recipe.animations.walkDirections).length,7);
+ assert.equal(Object.keys(recipe.animations.walkDirections).length,8);
  assert.deepEqual(recipe.animations.laborDirections,{});
  for(const directions of Object.values(recipe.animations.walkDirections)){
   assert.deepEqual(Object.keys(directions).sort(),['DOWN','LEFT','RIGHT','UP']);
