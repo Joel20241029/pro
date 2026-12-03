@@ -16,7 +16,8 @@ export function drawMercyConfirm(ctx: PanelContext, s: GameState) {
     ctx.art.panel(portrait, "panel_portrait_frame", iconSize, iconSize);
     ctx.ui.image(portrait, tactic.icon, 7, 7, iconSize - 14);
     ctx.ui.label(box, "请木匠现在赶来修门？", v.inset, v.questionY + portraitSpace, contentWidth, 28, C.cream, true, 40).align = "center";
-    ctx.ui.label(box, `支付当前 ${tacticEffects(s.wave?.rhythm).mercy.offeringPercent}% 尔币，最低 ${KING_MERCY.minimumCoins} 尔币。\n木匠清走眼前的怪，并修满城门。`, v.inset, v.effectY + portraitSpace, contentWidth, 26, C.cream, false, v.effectH).align = "center";
+    ctx.ui.label(box, `支付余额的 ${tacticEffects(s.wave?.rhythm).mercy.offeringPercent}%。木匠清走眼前的怪，并修满城门。`, v.inset, v.effectY + portraitSpace, contentWidth, 26, C.cream, false, 48).align = "center";
+    ctx.ui.iconValue(box, "icon_coin", `最低余额 ${KING_MERCY.minimumCoins}`, v.inset, v.effectY + portraitSpace + 48, contentWidth, v.effectH - 48, C.cream, 23);
     const materials = new Laya.Sprite(), cell = contentWidth, readoutY = (v.costH - v.readoutH) / 2;
     materials.pos(v.inset, v.costY + portraitSpace); box.addChild(materials);
     ctx.art.panel(materials, "panel_card", contentWidth, v.costH);

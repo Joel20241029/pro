@@ -2,7 +2,7 @@
 export const PATROL_MODE = { spin: "spin", rapid: "rapid" } as const;
 export type PatrolMode = typeof PATROL_MODE[keyof typeof PATROL_MODE];
 /** 商城结果卡与之家技能列表共用展示文案和既有插画。按当前两个可选招式排序。 */
-/** 单人旋甩从村民原稿沿用秃头背影，战场与技能卡共用这张帧。 */
+/** 同造型旋甩沿用村民原稿的秃头背影，战场与技能卡共用这张帧。 */
 export const PATROL_SPIN_ACTOR_FRAME = "hd_elite_male_up_idle";
 export const PATROL_CARD_ART = {
     spin: { name: "淡紫儿飞速旋转", icon: PATROL_SPIN_ACTOR_FRAME },
@@ -11,8 +11,15 @@ export const PATROL_CARD_ART = {
 
 /** 新旋甩在到点时直接就位。标记冻结每场的出场时机，已有夜战仍按进出房屋的路径重演。 */
 export const PATROL_SPIN_COUNTDOWN = "AT_COUNTDOWN_END" as const;
-/** 新开夜冻结为单人，已有夜的无标记和倒计时标记继续使用各自的双人重演。 */
+/** 体验版的单人规则仅供已开守夜续接。 */
 export const PATROL_SPIN_SOLO = "SOLO_COUNTDOWN" as const;
+/** 新夜两名同造型村民在倒计时后直接就位。一人留地，一人飞出，仍结算一次落点。 */
+export const PATROL_SPIN_TWIN = "TWIN_COUNTDOWN" as const;
+export type PatrolSpinEntry = typeof PATROL_SPIN_COUNTDOWN | typeof PATROL_SPIN_SOLO | typeof PATROL_SPIN_TWIN;
+
+export function isPatrolSpinEntry(rule: unknown): rule is PatrolSpinEntry {
+    return rule === PATROL_SPIN_COUNTDOWN || rule === PATROL_SPIN_SOLO || rule === PATROL_SPIN_TWIN;
+}
 
 /** 复用村民的静止帧，供出征、速射和面板共用。调整顺序改变表现选人，不影响驻人或战斗。 */
 export const PATROL_ACTOR_FRAMES = ["hd_red_down_idle", "hd_blue_down_idle", "hd_elite_female_down_idle"] as const;

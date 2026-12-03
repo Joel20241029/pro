@@ -15,7 +15,7 @@ import { GameLayout } from "./GameLayout";
 import { C, UI } from "./UiTheme";
 import { UiWidgets } from "./UiWidgets";
 import { GamePanels } from "./GamePanels";
-import { amount, coloredName } from "./ViewText";
+import { amount, coloredName, displayVillageSummary } from "./ViewText";
 import { actionHints, actionHintsBlocked } from "./ActionHints";
 import { itemActionHints } from "./panels/ItemPanels";
 import { tacticActionReady } from "./panels/TacticLoadoutPanels";
@@ -316,7 +316,7 @@ export class GameHud {
             const summary = this.node.addChild(new Laya.Sprite()).pos(spec.x, bottomY + spec.y).size(spec.width, spec.height);
             summary.mouseEnabled = false;
             summary.graphics.drawRoundRect(0, 0, spec.width, spec.height, r, r, r, r, C.cream, C.outline, 2);
-            const text = this.ui.label(summary, s.summary, spec.inset, 0, spec.width - 2 * spec.inset, spec.font, C.ink, true, spec.height);
+            const text = this.ui.label(summary, displayVillageSummary(s.summary), spec.inset, 0, spec.width - 2 * spec.inset, spec.font, C.ink, true, spec.height);
             text.overflow = Laya.Text.SHRINK;
         }
         if (s.phase !== "NIGHT") HUD.navigation.forEach(({ title, panel, icon }, i) => {

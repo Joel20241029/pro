@@ -203,7 +203,7 @@ export class GameView {
             this.game.resume("CHOICE");
             this.anchoredTip.hide();
             const hero = HERO_CARD_ROSTER.find(entry => entry.actorId === essence.person);
-            if (hero) this.tip.show(`${hero.name}寿命增加 ${essence.nights} 年`);
+            if (hero) this.tip.show(`${hero.name}寿命增加 ${essence.nights} 夜`);
             else this.village.showEssence(essence);
         }
         if (this.shownErrorRevision !== this.game.errorRevision) {
@@ -331,7 +331,7 @@ export class GameView {
 
             const buildIndex = s.towers.findIndex((_, i) => towerActionHints(s, i, false).build);
             if (day && s.completed > 0 && buildIndex >= 0)
-                step("build", "尔币够建一座塔。点有加号的空塔位。", guideButton(this.hud.node, `TowerHotspot:${buildIndex}`));
+                step("build", "现在可以建一座塔。点有加号的空塔位。", guideButton(this.hud.node, `TowerHotspot:${buildIndex}`));
             else if (type === "tower") {
                 const build = target("button:建造石炮塔");
                 const upgrade = towerActionHints(s, panel.index!, false).upgrade ? target("button:升级塔身") : undefined;
@@ -343,7 +343,7 @@ export class GameView {
             if (day && s.completed >= 2 && hints?.marriage)
                 step("family", "有村民可以成家了，点「家庭」给他们安排。", this.hud.guideTargets.families);
             if (day && s.completed >= 2 && hints?.nurture)
-                step("birth", "有床位也有足够的尔币。点「家庭」可迎接孩子。", this.hud.guideTargets.families);
+                step("birth", "有空床位，费用也够了。点「家庭」可迎接孩子。", this.hud.guideTargets.families);
             if (type === "families" && hints) {
                 const tabs = panel.tab;
                 if (hints.marriage && (tabs !== 1 || !hints.nurture)) {

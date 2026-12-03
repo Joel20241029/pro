@@ -4,12 +4,14 @@ import { ERNAN } from "./ErnanHeroConfig";
 import { HERO, SONGLEI } from "./HeroConfig";
 import { ZHAIYI } from "./ZhaiyiHeroConfig";
 import { ZHAO } from "./ZhaoHeroConfig";
+import { XUCHAO } from "./XuchaoHeroConfig";
 
 /** 开局奖励覆盖一次合成。常规卡池前三位从首夜开放，其余沿用原招募波数。 */
 export const HERO_CARD_ROSTER = [
     { ...HERO, opensAfter: 0 }, { ...DELIVERY_HERO, opensAfter: 0 }, { ...SONGLEI, opensAfter: 0 },
     { ...ZHAO, opensAfter: ZHAO.recruitment.waves }, { ...ERNAN, opensAfter: ERNAN.recruitment.waves },
-    { ...ZHAIYI, opensAfter: ZHAIYI.recruitment.waves }, { ...ERBAI, opensAfter: ERBAI.recruitment.waves }
+    { ...ZHAIYI, opensAfter: ZHAIYI.recruitment.waves }, { ...ERBAI, opensAfter: ERBAI.recruitment.waves },
+    { ...XUCHAO, opensAfter: XUCHAO.recruitment.waves }
 ] as const;
 
 /** 胜波和抽卡各自计保底。起始寿命按胜场消耗，晚年和预警阈值只影响表现。 */

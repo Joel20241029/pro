@@ -15,8 +15,8 @@ import { SHOP_DRAW_TAB } from "./CardDrawNavigation";
 import { unknownCardArt } from "./PanelCards";
 import type { Panel, PanelContext } from "./PanelContext";
 
-/** 通用商品在上方。卡册横排三格，窄屏沿用商城的滚动区。 */
-const OFFER = { height: 220, gap: 12, inset: 17, buttonHeight: 96 } as const;
+/** 通用商品在上方。按钮第二行显示实际支付，余额靠右，窄屏沿用商城滚动区。 */
+const OFFER = { height: 220, gap: 12, inset: 17, buttonHeight: 96, priceY: 50, priceHeight: 33, balanceWidth: 228 } as const;
 const CATALOG = { columns: 3, gap: 12, cellHeight: 148, headerHeight: 56 } as const;
 const CARDS = [...HERO_CARD_ROSTER.map(card => card.actorId), PATROL_MODE.spin, PATROL_MODE.rapid, ...TACTICS.map(tactic => tactic.id)];
 
@@ -25,9 +25,10 @@ export function shopDrawReady(s: GameState) {
 }
 
 export function drawShopCardOffers(ctx: PanelContext, s: GameState, p: Panel, box: Laya.Sprite, top: number, bottom: number) {
-    const balance = ctx.ui.label(box, `余额 ${amount(s.coins)} 尔币`, UI.inset, top, UI.contentWidth, 27, C.ink, true, 41);
+    const balance = new Laya.Sprite().pos(UI.inset + UI.contentWidth - OFFER.balanceWidth, top);
     balance.name = "CardShopBalance";
-    balance.align = "right";
+    box.addChild(balance);
+    ctx.ui.iconValue(balance, "icon_coin", `余额 ${amount(s.coins)}`, 0, 0, OFFER.balanceWidth, 41, C.ink, 27);
     top += 48;
     const width = UI.contentWidth - UI.scrollGutter, catalogTop = OFFER.height + CATALOG.headerHeight;
     const step = CATALOG.cellHeight + CATALOG.gap;
@@ -69,10 +70,21 @@ export function drawShopCardOffers(ctx: PanelContext, s: GameState, p: Panel, bo
     CARD_DRAW.sizes.forEach((size, i) => {
         const starter = opening && size === CARD_DRAW.single;
         const quote = cardDrawQuote(s, size, starter);
-        const price = quote.tickets ? quote.coins ? `${quote.tickets}券+${quote.coins}币` : `${quote.tickets} 张券` : `${quote.coins} 尔币`;
-        const button = ctx.ui.button(offer, CARD_DRAW.labels[size] + "\n" + price, OFFER.inset + i * (actionWidth + OFFER.gap), 108,
-            actionWidth, () => purchase(size, starter), C.gold, OFFER.buttonHeight, active && quote.ready);
+        const enabled = active && quote.ready;
+        const button = ctx.ui.button(offer, CARD_DRAW.labels[size], OFFER.inset + i * (actionWidth + OFFER.gap), 108,
+            actionWidth, () => purchase(size, starter), C.gold, OFFER.buttonHeight, enabled);
         button.name = `CardDrawBuy:${size}`;
+        const face = button.getChildByName("buttonFace") as Laya.Sprite;
+        const title = face.getChildByName("buttonText") as Laya.Text;
+        title.height = OFFER.priceY - title.y;
+        const priceColor = enabled ? C.ink : C.muted, innerWidth = actionWidth - 2 * OFFER.inset;
+        if (quote.coins) {
+            const price = quote.tickets ? `${quote.coins} + ${quote.tickets} 张券` : amount(quote.coins);
+            ctx.ui.iconValue(face, "icon_coin", price, OFFER.inset, OFFER.priceY, innerWidth, OFFER.priceHeight, priceColor, 22);
+        } else {
+            const price = quote.tickets ? `${quote.tickets} 张券` : "免费";
+            ctx.ui.label(face, price, OFFER.inset, OFFER.priceY, innerWidth, 22, priceColor, true, OFFER.priceHeight).align = "center";
+        }
     });
 
     const known = CARDS.map(id => heroCardId(id) ? heroDiscovered(s, id)

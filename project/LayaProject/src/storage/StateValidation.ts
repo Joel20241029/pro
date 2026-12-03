@@ -2,10 +2,11 @@ import { SPRING_ROAD_V2 } from "../config/SpringRoadConfig";
 import { STRAIGHT_PADS } from "../config/StraightRoadConfig";
 import { isStraightRoad, roadFor } from "../game/BattleRoad";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
+import { XUCHAO, isXuchaoRules } from "../config/XuchaoHeroConfig";
 import { ERBAI } from "../config/ErbaiHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { HERO_BALANCE, ZHAO, ZHAO_RETURN, ZHAO_SLOW_RETURN, ZHAO_OUTLET_RETURN } from "../config/ZhaoHeroConfig";
-import { PATROL, PATROL_MODE, PATROL_SPIN_COUNTDOWN, PATROL_SPIN_SOLO } from "../config/PatrolConfig";
+import { PATROL, PATROL_MODE, isPatrolSpinEntry } from "../config/PatrolConfig";
 import { LIANG_ESSENCE, YUEXIU_DICE } from "../config/ShopConfig";
 import { SLOWER_HERO_SORTIE, SONGLEI } from "../config/HeroConfig";
 import { HERO_FIELD, HERO_TEAM, HERO_TRAINING } from "../config/HeroTeamConfig";
@@ -266,6 +267,11 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
         check(s.night.roadVersion === undefined || s.night.roadVersion === SPRING_ROAD_V2 || straight, "本夜道路快照无效");
         check(straight === isStraightNight(s.wave!.rhythm), "本夜道路与节奏版本不一致");
         const heroes = s.night.activeHeroes ?? [s.night.activeHero];
+        const summon = s.night.xuchao;
+        check(heroes.includes(XUCHAO.actorId)
+            ? !!summon && isXuchaoRules(summon.rules) && int(summon.summonDamage, 1) &&
+                int(s.night.heroAttack?.[XUCHAO.actorId], 1) && s.night.heroFieldRules === HERO_FIELD.continuousRules
+            : summon === undefined, "本夜点徐超召唤规则快照无效");
         const trained = heroes.filter(id => id !== undefined && heroLevelForNight(s, id) !== undefined);
         if (s.night.heroAttack !== undefined || trained.length) {
             const attack = s.night.heroAttack;
@@ -306,7 +312,7 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
         const patrolReady = unstaffed || !!patrol.captain;
         if (s.night.patrolSquad !== undefined) check(s.night.patrolSquad === true && patrolReady, "本夜淡紫儿出征规则无效");
         if (s.night.patrolSpinEntry !== undefined)
-            check((s.night.patrolSpinEntry === PATROL_SPIN_COUNTDOWN || s.night.patrolSpinEntry === PATROL_SPIN_SOLO) && s.night.patrolSpin === true &&
+            check(isPatrolSpinEntry(s.night.patrolSpinEntry) && s.night.patrolSpin === true &&
                 s.night.patrolMode === PATROL_MODE.spin, "本夜淡紫儿出场规则无效");
         if (s.night.patrolSpin !== undefined) check(s.night.patrolSpin === true && s.night.patrolSquad === true, "本夜淡紫儿旋转规则无效");
         if (s.night.patrolMode !== undefined) {

@@ -1,6 +1,8 @@
 import { DELIVERY_HERO } from "../config/DeliveryHeroConfig";
 import { ZHAO } from "../config/ZhaoHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
+import { XUCHAO } from "../config/XuchaoHeroConfig";
+import { XuchaoVisuals } from "./XuchaoVisuals";
 import { ERBAI } from "../config/ErbaiHeroConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { heroIsElder } from "../game/HeroCollection";
@@ -112,6 +114,7 @@ export class VillageWorld {
     private ernanVisuals = new ErnanVisuals(this.world, this.art);
     private zhaiyiVisuals = new ZhaiyiVisuals(this.world, this.art);
     private erbaiVisuals = new ErbaiVisuals(this.world, this.art);
+    private xuchaoVisuals = new XuchaoVisuals(this.world, this.art);
     private zhaoVisuals = new ZhaoVisuals(this.world, this.art);
     private patrolCountdown: Laya.Sprite;
     private patrolStatus: Laya.Text;
@@ -147,7 +150,7 @@ export class VillageWorld {
     private villageMotionSeconds = 0;
     private hitTop = new Laya.Point();
     private hitBottom = new Laya.Point();
-    get hasPatrolImpact() { return this.feedback.hasPatrolImpact || !!this.patrolVisuals?.hasLanding || this.deliveryVisuals.hasImpact || this.zhaoVisuals.hasImpact || this.ernanVisuals.hasImpact || this.zhaiyiVisuals.hasImpact || this.erbaiVisuals.hasImpact; }
+    get hasPatrolImpact() { return this.feedback.hasPatrolImpact || !!this.patrolVisuals?.hasLanding || this.deliveryVisuals.hasImpact || this.zhaoVisuals.hasImpact || this.ernanVisuals.hasImpact || this.zhaiyiVisuals.hasImpact || this.erbaiVisuals.hasImpact || this.xuchaoVisuals.hasImpact; }
     get hasEnemyDeaths() { return this.feedback.deaths.size > 0; }
     constructor(private game: GameSession, private art: SpriteFrames, private ui: UiWidgets, private layout: GameLayout,
         houseClicked: (name: string, visual: BuildingVisuals) => void, personClicked: (id: string) => void, private playDefeat?: () => void,
@@ -156,7 +159,7 @@ export class VillageWorld {
         this.rage = new TowerRageEffects(this.world, art);
         this.shield = new GateShieldEffects(this.world, art);
         this.summon = new SummonChargeVisuals(this.world, art);
-        const clickNodes: Laya.Sprite[] = [this.heroVisuals.body, this.deliveryVisuals.body, this.songLeiVisuals.body, this.zhaoVisuals.body, this.ernanVisuals.body, this.zhaiyiVisuals.body, this.erbaiVisuals.body];
+        const clickNodes: Laya.Sprite[] = [this.heroVisuals.body, this.deliveryVisuals.body, this.songLeiVisuals.body, this.zhaoVisuals.body, this.ernanVisuals.body, this.zhaiyiVisuals.body, this.erbaiVisuals.body, this.xuchaoVisuals.body];
         for (const p of this.scene.props) {
             const node = new Laya.Sprite();
             node.name = p.id;
@@ -292,6 +295,7 @@ export class VillageWorld {
         this.ernanVisuals.stroll.reset();
         this.zhaiyiVisuals.stroll.reset();
         this.erbaiVisuals.stroll.reset();
+        this.xuchaoVisuals.stroll.reset();
         this.heroTip.hide();
         this.deliveryTip.hide();
         this.nextHeroSpeech = HERO_SPEECH.first;
@@ -320,7 +324,7 @@ export class VillageWorld {
         const previous = this.layout, scene = layoutVillage(next, this.road);
         this.walkNavigation = this.navigation(scene);
         this.motion.relayout(this.walkNavigation, scene.stops, p => ({ x: p.x, y: next.worldY(previous.referenceY(p.y)) }));
-        for (const visual of [this.heroVisuals, this.deliveryVisuals, this.songLeiVisuals, this.zhaoVisuals, this.ernanVisuals, this.zhaiyiVisuals, this.erbaiVisuals])
+        for (const visual of [this.heroVisuals, this.deliveryVisuals, this.songLeiVisuals, this.zhaoVisuals, this.ernanVisuals, this.zhaiyiVisuals, this.erbaiVisuals, this.xuchaoVisuals])
             visual.stroll.relayout(previous, next, this.walkNavigation);
         this.layout = next;
         this.scene = scene;
@@ -444,6 +448,7 @@ export class VillageWorld {
                 if (heroAvailable(s, SONGLEI.actorId)) this.songLeiVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
                 if (heroAvailable(s, ZHAIYI.actorId)) this.zhaiyiVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
                 if (heroAvailable(s, ERBAI.actorId)) this.erbaiVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
+                if (heroAvailable(s, XUCHAO.actorId)) this.xuchaoVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
                 if (heroAvailable(s, ERNAN.actorId)) this.ernanVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
                 if (heroAvailable(s, ZHAO.actorId)) this.zhaoVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
                 const visible = (id: string) => {
@@ -519,8 +524,9 @@ export class VillageWorld {
         countdown.visible = !!spin?.countdownEntry && !battle?.outcome;
         if (countdown.visible && spin && battle) {
             const wait = spin.secondsUntil(battle.tick);
-            const seconds = Math.max(1, Math.ceil(wait / RULE.battleSpeed));
-            const caption = spin.flying ? "飞行中" : this.game.patrolAiming ? "松手发射" : spin.canGather ? "按住村民下拉" : `准备中 · ${seconds}秒`;
+            const seconds = Math.max(1, Math.ceil(wait / this.game.battleSpeed));
+            const readyHint = spin.solo ? "按住村民下拉" : "按住任一人下拉";
+            const caption = spin.flying ? "飞行中" : this.game.patrolAiming ? "松手发射" : spin.canGather ? readyHint : `准备中 · ${seconds}秒`;
             if (this.patrolStatus.text !== caption) this.patrolStatus.text = caption;
             const fill = spin.canGather || spin.flying ? 1 : Math.max(0, 1 - wait / battle.patrol!.stats.seconds);
             const notch = Math.round(fill * 150), key = `${notch}:${spin.canGather}`;
@@ -544,6 +550,7 @@ export class VillageWorld {
             this.ernanVisuals.update(null, this.layout, []);
             this.zhaiyiVisuals.update(null, this.layout, []);
             this.erbaiVisuals.update(null, this.layout, []);
+            this.xuchaoVisuals.update(null, this.layout, [], 0);
             this.zhaoVisuals.update(null, this.layout, [], 0, false, false);
             this.rage.update(null, []);
             this.shield.reset();
@@ -780,11 +787,13 @@ export class VillageWorld {
             dayHero && heroAvailable(s, ZHAO.actorId), !this.residentCuesBlocked);
         const erbaiDepth = this.erbaiVisuals.update(presentation, this.layout, events, this.feedback.time,
             dayHero && heroAvailable(s, ERBAI.actorId), !this.residentCuesBlocked);
+        const xuchaoDepth = this.xuchaoVisuals.update(presentation, this.layout, events, this.feedback.time,
+            dayHero && heroAvailable(s, XUCHAO.actorId), !this.residentCuesBlocked);
         const heroBodies = [
             [HERO.actorId, this.heroVisuals.body], [DELIVERY_HERO.actorId, this.deliveryVisuals.body],
             [SONGLEI.actorId, this.songLeiVisuals.body], [ERNAN.actorId, this.ernanVisuals.body],
             [ZHAIYI.actorId, this.zhaiyiVisuals.body], [ZHAO.actorId, this.zhaoVisuals.body],
-            [ERBAI.actorId, this.erbaiVisuals.body]
+            [ERBAI.actorId, this.erbaiVisuals.body], [XUCHAO.actorId, this.xuchaoVisuals.body]
         ] as const;
         for (const [id, body] of heroBodies) {
             const life = s.heroCards?.living[id];
@@ -794,11 +803,11 @@ export class VillageWorld {
         if (battle?.scheduler && !battle.outcome) {
             this.restBadges.update(battle.scheduler, [this.heroVisuals.body, this.songLeiVisuals.body,
                 this.deliveryVisuals.body, this.zhaoVisuals.body, this.ernanVisuals.body,
-                this.zhaiyiVisuals.body, this.erbaiVisuals.body]);
+                this.zhaiyiVisuals.body, this.erbaiVisuals.body, this.xuchaoVisuals.body]);
         }
-        [...depth, ...zhaoDepth, ...rageDepth, ...shieldDepth, ...summonDepth, ...patrolDepth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth]
+        [...depth, ...zhaoDepth, ...rageDepth, ...shieldDepth, ...summonDepth, ...patrolDepth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth, ...xuchaoDepth]
             .sort(compareDepth).forEach((p, i) => p.node.zIndex = i);
-        this.interaction.update((dayHero ? [...depth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...zhaoDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth] : depth).sort(compareDepth));
+        this.interaction.update((dayHero ? [...depth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...zhaoDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth, ...xuchaoDepth] : depth).sort(compareDepth));
         return events.some(event => event.type === "mercy");
     }
 }

@@ -1,10 +1,11 @@
 import type { RoadVersion } from "./BattleRoad";
+import type { XUCHAO, XuchaoNight } from "../config/XuchaoHeroConfig";
 import type { ERBAI } from "../config/ErbaiHeroConfig";
 import type { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import type { ERNAN } from "../config/ErnanHeroConfig";
 import type { ZHAO, HERO_BALANCE, ZhaoReturnMode } from "../config/ZhaoHeroConfig";
 import { EnemyKind, TowerKind, Trait } from "./GameConfig";
-import type { PATROL_SPIN_COUNTDOWN, PATROL_SPIN_SOLO, PatrolMode } from "../config/PatrolConfig";
+import type { PatrolSpinEntry, PatrolMode } from "../config/PatrolConfig";
 import type { TowerFlag, WaveRhythm } from "../config/DefenseConfig";
 import type { ExtendedHeroSortie, HERO, SONGLEI } from "../config/HeroConfig";
 import type { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
@@ -17,7 +18,7 @@ import type { PatrolCollection } from "./PatrolSkills";
 import type { CardBatch } from "./CardDraw";
 
 export type Job = "WAITING" | "SEWING";
-export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId | typeof ERNAN.actorId | typeof ZHAIYI.actorId | typeof ERBAI.actorId;
+export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId | typeof ERNAN.actorId | typeof ZHAIYI.actorId | typeof ERBAI.actorId | typeof XUCHAO.actorId;
 export interface Person {
     id: string; name: string; sex: "MALE" | "FEMALE"; origin: "FOUNDER" | "TRAVELER" | "BORN";
     appearance: string; traits: Trait[]; generation: number;
@@ -111,6 +112,7 @@ export interface GameState {
         heroTeamRules?: typeof HERO_TEAM.rules;
         /** 已升级参战英雄的基础攻击，按开战时的整数值重演。 */
         heroAttack?: Partial<Record<HeroChoice, number>>;
+        xuchao?: XuchaoNight;
         heroFieldRules?: typeof HERO_FIELD.rules | typeof HERO_FIELD.stableRules | typeof HERO_FIELD.continuousRules;
         /** 当前夜采用四英平衡，旧夜无标记维持之前参数。 */
         heroBalance?: typeof HERO_BALANCE;
@@ -139,7 +141,7 @@ export interface GameState {
         /** 自选技能独立出战，缺省时旧夜继续使用队长规则。 */
         patrolUnstaffed?: true;
         patrolSpin?: true;
-        patrolSpinEntry?: typeof PATROL_SPIN_COUNTDOWN | typeof PATROL_SPIN_SOLO;
+        patrolSpinEntry?: PatrolSpinEntry;
         /** 本夜实际出战的打法。历史夜战无此字段，按原有出征标记重演。 */
         patrolMode?: PatrolMode;
         patrolRation?: true;

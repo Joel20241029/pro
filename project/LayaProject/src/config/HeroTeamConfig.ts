@@ -1,3 +1,4 @@
+import { XUCHAO } from "./XuchaoHeroConfig";
 import { ZHAIYI } from "./ZhaiyiHeroConfig";
 import { ERBAI } from "./ErbaiHeroConfig";
 import { DELIVERY_HERO } from "./DeliveryHeroConfig";
@@ -17,6 +18,7 @@ export const HERO_BASE_DAMAGE = {
     [ERNAN.actorId]: 54,
     [ZHAIYI.actorId]: 38,
     [ERBAI.actorId]: 150,
+    [XUCHAO.actorId]: XUCHAO.damage,
 } as const;
 
 /** 新英雄和无等级旧档从 1 级起，每级增加 1 级基础攻击的 15%，调整影响之后计算的攻击。 */
@@ -25,12 +27,12 @@ export const HERO_TRAINING = { initialLevel: 1, attackPerLevelPercent: 15 } as c
 /** 新版一级单击和每级成长。提高免费英雄的开局贡献，控制高等级多人叠加。 */
 const REBALANCED_HERO_DAMAGE: Record<keyof typeof HERO_BASE_DAMAGE, number> = {
     [HERO.actorId]: 22, [DELIVERY_HERO.actorId]: 58, [SONGLEI.actorId]: 53, [ZHAO.actorId]: 180,
-    [ERNAN.actorId]: 57, [ZHAIYI.actorId]: 40, [ERBAI.actorId]: 156
+    [ERNAN.actorId]: 57, [ZHAIYI.actorId]: 40, [ERBAI.actorId]: 156, [XUCHAO.actorId]: XUCHAO.damage
 };
 /** V13 同星级的英雄按补位、控制和群伤实测调整。数值用于新夜与同版本详情。 */
 const CARD_HERO_DAMAGE: typeof REBALANCED_HERO_DAMAGE = {
     [HERO.actorId]: 24, [DELIVERY_HERO.actorId]: 51, [SONGLEI.actorId]: 43, [ZHAO.actorId]: 150,
-    [ERNAN.actorId]: 61, [ZHAIYI.actorId]: 57, [ERBAI.actorId]: 198
+    [ERNAN.actorId]: 61, [ZHAIYI.actorId]: 57, [ERBAI.actorId]: 198, [XUCHAO.actorId]: XUCHAO.damage
 };
 export const REBALANCED_HERO_PERCENT = 11;
 export const REBALANCED_ERBAI_INTERVAL = .93;
@@ -57,6 +59,7 @@ export const HERO_TEAM = {
         [ZHAO.actorId]: { fightSeconds: 13, restSeconds: 13 },
         [ZHAIYI.actorId]: ZHAIYI.tour,
         [ERBAI.actorId]: ERBAI.tour,
+        [XUCHAO.actorId]: XUCHAO.tour,
     }
 } as const;
 

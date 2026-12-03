@@ -1,5 +1,5 @@
 import { ZHAIYI } from "../../config/ZhaiyiHeroConfig";
-import { ERBAI } from "../../config/ErbaiHeroConfig";
+import { HERO_CARD_ROSTER } from "../../config/HeroCardConfig";
 import { HERO_TEAM } from "../../config/HeroTeamConfig";
 import { selectedHeroes } from "../../game/HeroTeam";
 import { ERNAN } from "../../config/ErnanHeroConfig";
@@ -85,7 +85,7 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
     const day = s.phase === "DAY", balance = economy(s), wave = s.wave!;
     const built = s.towers.filter(t => t.kind), staffed = built.filter(t => t.operator).length;
     const mode = selectedPatrolMode(s), rapid = mode === PATROL_MODE.rapid;
-    const controls = rapid ? "按住城门枪架后拉，持续连发。" : "倒计时结束后，按住淡紫儿后拉，松手砸地。";
+    const controls = rapid ? "按住城门枪架后拉，持续连发。" : "两人就位后，按住任一人下拉，松手砸地。";
     if (p.type === "nightPatrolHelp") {
         if (!mode) {
             const box = ctx.modal("淡紫儿技能", "", true, { width: 540, height: 345 });
@@ -169,7 +169,7 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
             () => openCardShop(ctx, p), C.green, 56);
         link.name = "WavePatrolShopLink";
     }
-    const portraits = [HERO, DELIVERY_HERO, SONGLEI, ZHAO, ERNAN, ZHAIYI, ERBAI];
+    const portraits = HERO_CARD_ROSTER;
     const team = selectedHeroes(s);
     const heroRow = new Laya.Sprite();
     heroRow.y = patrol.y + v.patrol + v.gap; body.content.addChild(heroRow);

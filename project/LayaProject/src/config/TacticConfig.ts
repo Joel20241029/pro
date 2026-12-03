@@ -1,4 +1,4 @@
-import { RULE } from "./RuleConfig";
+import { RULE, secondsAtBattlePace } from "./RuleConfig";
 import { RESOURCE_CONTRACT } from "./ResourceManifest";
 import { PATH_LENGTH } from "../game/BattleRoad";
 import { CURRENT_WAVE_RHYTHM, WAVE_RHYTHM, type WaveRhythm } from "./DefenseConfig";
@@ -85,7 +85,7 @@ export const KING_MERCY_TACTIC = "KING_MERCY";
 export const KING_MERCY = { offeringPercent: 50, minimumCoins: 20, baseCooldownWaves: 5 } as const;
 /** 以战斗秒配置沿用固定逻辑步，卡片显示常速下玩家看到的秒数。 */
 const SHIELD_SECONDS = 12, SPLIT_SECONDS = 15, MIND_LOCK_SECONDS = 9;
-const ATTACK_BOOST_SECONDS = RULE.bellTicks * RULE.step / RULE.battleSpeed;
+const ATTACK_BOOST_SECONDS = secondsAtBattlePace(RULE.bellTicks * RULE.step);
 
 /** 每守住五波开放一项。档位费用随学习进度递增，最高档仍可用初始仓储支付。 */
 const tacticLearning = [
@@ -111,7 +111,7 @@ export const TACTICS: readonly TacticDefinition[] = [{
     effect: "ATTACK_SPEED", ticks: RULE.bellTicks, cooldownSeconds: 18, multiplier: RULE.bellSpeedMultiplier
 }, {
     id: SHIELD_TACTIC, name: "城门打烊", icon: "icon_tactic_shield", order: 1,
-    summary: `打烊谢客 · 城门无敌 ${SHIELD_SECONDS / RULE.battleSpeed} 秒`,
+    summary: `打烊谢客 · 城门无敌 ${secondsAtBattlePace(SHIELD_SECONDS)} 秒`,
     lore: "守门人把「今日打烊」挂得格外低，怕来客瞧不见。怪物还是上来撞门，他只好隔着门回一句「明天也别来了。」",
     ...tacticLearning[1],
     effect: "GATE_INVULNERABLE", ticks: SHIELD_SECONDS / RULE.step, cooldownSeconds: 18
@@ -124,20 +124,20 @@ export const TACTICS: readonly TacticDefinition[] = [{
     effect: "ATTACK_DAMAGE", ticks: RULE.bellTicks, cooldownSeconds: 18, multiplier: 1.5
 }, {
     id: SPLIT_TACTIC, name: "一炮管三家", icon: "icon_arrow", order: 3,
-    summary: `一轮照顾三家 · 全塔齐射 3 个目标，持续 ${SPLIT_SECONDS / RULE.battleSpeed} 秒`,
+    summary: `一轮照顾三家 · 全塔齐射 3 个目标，持续 ${secondsAtBattlePace(SPLIT_SECONDS)} 秒`,
     lore: "村里送喜饼讲究见者有份。这规矩传到守塔人耳朵里，当晚三拨怪物都挨了一发。他回去还特地在账本上记了个「均分」。",
     ...tacticLearning[3],
     // 保持每轮三目标及各塔原攻速。
     effect: "MULTI_TARGET", ticks: SPLIT_SECONDS / RULE.step, cooldownSeconds: 19, targets: 3
 }, {
     id: BLAST_TACTIC, name: "脚下有惊喜", icon: TIMED_BLAST.icon, order: 4,
-    summary: `点路面埋份惊喜 · ${TIMED_BLAST.delaySeconds / RULE.battleSpeed} 秒后引爆，圈内敌人全灭`,
+    summary: `点路面埋份惊喜 · ${secondsAtBattlePace(TIMED_BLAST.delaySeconds)} 秒后引爆，圈内敌人全灭`,
     lore: "村里给友谊路立了块牌子，上面只写「小心脚下」。跑头一个的怪还回头嘱咐大伙别踩坑，话刚说完，他就替大家试了。",
     ...tacticLearning[4],
     effect: "TIMED_BLAST", ticks: TIMED_BLAST.delaySeconds / RULE.step, cooldownSeconds: 20, usesPerNight: 2
 }, {
     id: MIND_LOCK_TACTIC, name: "全体罚站", icon: "icon_slow", order: 5,
-    summary: `全场怪物原地罚站 ${MIND_LOCK_SECONDS / RULE.battleSpeed} 秒 · 首领也得站`,
+    summary: `全场怪物原地罚站 ${secondsAtBattlePace(MIND_LOCK_SECONDS)} 秒 · 首领也得站`,
     lore: "守夜人一嗓子喊出「都给我站住」。山下的怪全停了，连首领都下意识背起手。他愣了片刻才想起，自己早就毕业了。",
     ...tacticLearning[5],
     effect: "MIND_LOCK", ticks: MIND_LOCK_SECONDS / RULE.step, cooldownSeconds: 16
@@ -169,8 +169,8 @@ export const TACTICS: readonly TacticDefinition[] = [{
     effect: "DRAGON_POISON", ticks: DRAGON_POISON.seconds * DRAGON_POISON.intervalTicks, cooldownSeconds: SINGLE_USE_COOLDOWN, usesPerNight: 1
 }, {
     id: KING_MERCY_TACTIC, name: "加钱修门", icon: "icon_build", order: 10,
-    summary: "付出半数尔币 · 清走在场敌军，修满城门",
-    lore: "夜里敲开木匠的门，他看了一眼排到路口的怪，只问「加班费谁出？」尔币刚到手，木匠连门带堵门的客人一起收拾了。",
+    summary: "付出半数余额 · 清走在场敌军，修满城门",
+    lore: "夜里敲开木匠的门，他看了一眼排到路口的怪，只问「加班费谁出？」加班费刚到手，木匠连门带堵门的客人一起收拾了。",
     ...tacticLearning[10],
     effect: "KING_MERCY", ticks: 0, cooldownSeconds: 0, usesPerNight: 1
 }];
@@ -218,19 +218,19 @@ const BALANCED_TACTICS: readonly TacticDefinition[] = TACTICS.map((skill): Tacti
     switch (price.effect) {
         case "ATTACK_SPEED":
             return { ...price, multiplier: overtime.multiplier, ticks: overtime.seconds / RULE.step, cooldownSeconds: overtime.cooldown,
-                summary: `守塔人加个班 · 全塔攻速 +${Math.round((overtime.multiplier - 1) * 100)}%，持续 ${overtime.seconds / RULE.battleSpeed} 秒` };
+                summary: `守塔人加个班 · 全塔攻速 +${Math.round((overtime.multiplier - 1) * 100)}%，持续 ${secondsAtBattlePace(overtime.seconds)} 秒` };
         case "ATTACK_DAMAGE":
             return { ...price, multiplier: rage.multiplier, ticks: rage.seconds / RULE.step, cooldownSeconds: rage.cooldown,
-                summary: `全塔都上火 · 全塔伤害 +${Math.round((rage.multiplier - 1) * 100)}%，持续 ${rage.seconds / RULE.battleSpeed} 秒` };
+                summary: `全塔都上火 · 全塔伤害 +${Math.round((rage.multiplier - 1) * 100)}%，持续 ${secondsAtBattlePace(rage.seconds)} 秒` };
         case "GATE_INVULNERABLE":
             return { ...price, ticks: shieldSeconds / RULE.step, cooldownSeconds: 17,
-                summary: `打烊谢客 · 城门无敌 ${shieldSeconds / RULE.battleSpeed} 秒` };
+                summary: `打烊谢客 · 城门无敌 ${secondsAtBattlePace(shieldSeconds)} 秒` };
         case "MULTI_TARGET":
             return { ...price, ticks: splitSeconds / RULE.step, cooldownSeconds: 20,
-                summary: `一轮照顾三家 · 全塔齐射 ${price.targets} 个目标，持续 ${splitSeconds / RULE.battleSpeed} 秒` };
+                summary: `一轮照顾三家 · 全塔齐射 ${price.targets} 个目标，持续 ${secondsAtBattlePace(splitSeconds)} 秒` };
         case "MIND_LOCK":
             return { ...price, ticks: mindLockSeconds / RULE.step, cooldownSeconds: 17,
-                summary: `全场怪物原地罚站 ${mindLockSeconds / RULE.battleSpeed} 秒 · 首领也得站` };
+                summary: `全场怪物原地罚站 ${secondsAtBattlePace(mindLockSeconds)} 秒 · 首领也得站` };
         case "TIMED_BLAST": return { ...price, cooldownSeconds: 25 };
         case "SUMMON_CHARGE": return { ...price, cooldownSeconds: 22 };
         case "HAND_SPEED": return { ...price, cooldownSeconds: 30 };
@@ -258,17 +258,17 @@ const CARD_TACTICS: readonly TacticDefinition[] = BALANCED_TACTICS.map((skill): 
     const { blast, hand, poison, summon, love, mercy } = CARD_TACTIC_EFFECTS;
     switch (skill.effect) {
         case "ATTACK_SPEED": return { ...skill, multiplier: 1.51, cooldownSeconds: 15,
-            summary: "全塔攻速 +51%，持续 " + 18 / RULE.battleSpeed + " 秒" };
+            summary: "全塔攻速 +51%，持续 " + secondsAtBattlePace(18) + " 秒" };
         case "ATTACK_DAMAGE": return { ...skill, multiplier: 1.56, cooldownSeconds: 17,
-            summary: "全塔伤害 +56%，持续 " + 15 / RULE.battleSpeed + " 秒" };
+            summary: "全塔伤害 +56%，持续 " + secondsAtBattlePace(15) + " 秒" };
         case "GATE_INVULNERABLE": return { ...skill, ticks: Math.round(21 / RULE.step), cooldownSeconds: 16,
-            summary: "城门无敌 " + 21 / RULE.battleSpeed + " 秒" };
+            summary: "城门无敌 " + secondsAtBattlePace(21) + " 秒" };
         case "MULTI_TARGET": return { ...skill, ticks: Math.round(8.5 / RULE.step), cooldownSeconds: 21,
-            summary: `全塔每轮最多齐射 ${skill.targets} 个目标，持续 ${8.5 / RULE.battleSpeed} 秒` };
+            summary: `全塔每轮最多齐射 ${skill.targets} 个目标，持续 ${secondsAtBattlePace(8.5)} 秒` };
         case "MIND_LOCK": return { ...skill, ticks: Math.round(13 / RULE.step), cooldownSeconds: 15,
-            summary: "全场怪物停步 " + 13 / RULE.battleSpeed + " 秒 · 首领也得站" };
+            summary: "全场怪物停步 " + secondsAtBattlePace(13) + " 秒 · 首领也得站" };
         case "TIMED_BLAST": return { ...skill, ticks: Math.round(blast.delaySeconds / RULE.step), usesPerNight: 3, cooldownSeconds: 15,
-            summary: `在路面埋弹，${blast.delaySeconds} 个战斗秒后引爆，击倒半径 ${blast.radius} 内的敌人` };
+            summary: `在路面埋弹，${secondsAtBattlePace(blast.delaySeconds)} 秒后引爆，击倒半径 ${blast.radius} 内的敌人` };
         case "HAND_SPEED": return { ...skill, cooldownSeconds: 32,
             summary: `冻结战场 · 连点 ${hand.burstTaps} 次，压至 ${hand.burstRemainingPercent}% 血量` };
         case "SUMMON_CHARGE": return { ...skill, cooldownSeconds: 24,
@@ -278,7 +278,7 @@ const CARD_TACTICS: readonly TacticDefinition[] = BALANCED_TACTICS.map((skill): 
             summary: `女村民更多 · 清场，后续来敌剩 ${love.spawnHealth}% 生命\n男多或持平 · 在场来敌回复 ${love.heal * 100}% 最大生命` };
         case "DRAGON_POISON": return { ...skill, ticks: poison.seconds * poison.intervalTicks,
             summary: `入场染毒 · 小怪基础扣 ${poison.smallPermille * poison.seconds / 10}%，首领扣 ${poison.bossPermille * poison.seconds / 10}% 最大生命` };
-        case "KING_MERCY": return { ...skill, summary: `付出 ${mercy.offeringPercent}% 尔币 · 清走在场敌军，修满城门` };
+        case "KING_MERCY": return { ...skill, summary: `付出 ${mercy.offeringPercent}% 余额 · 清走在场敌军，修满城门` };
     }
 });
 

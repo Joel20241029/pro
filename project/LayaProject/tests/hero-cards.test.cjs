@@ -158,7 +158,7 @@ test('victories age both active and benched heroes, expiry records the generatio
     s.heroCards.living[id].years = HERO_CARDS.warningYears + 1;
     s.heroCards.living[bench].years = 1;
     win(s);
-    assert.match(s.summary, /还剩 3 年寿命/);
+    assert.match(s.summary, /还剩 3 夜寿命/);
     assert.equal(s.heroCards.living[bench], undefined);
     assert.equal(s.heroCards.history[0].id, bench);
     for (let i = 0; i < HERO_CARDS.warningYears; i++) win(s);

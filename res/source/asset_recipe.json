@@ -23191,6 +23191,53 @@
       }
     },
     {
+      "id": "fx_telang_instant_kill",
+      "label": "秒杀！",
+      "category": "effects",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/effects/fx_telang_instant_kill.png",
+      "width": 216,
+      "height": 95,
+      "pivot": {
+        "x": 108,
+        "y": 0
+      },
+      "sourceSheet": "source/rendered2d/production/telang/fx_instant_kill.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 1837,
+        "h": 856
+      },
+      "sourceCropWithinCell": {
+        "x": 206,
+        "y": 129,
+        "w": 1420,
+        "h": 626
+      },
+      "nineSlice": null,
+      "mapping": "telang",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "吞噬命中提示",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/telang/fx_instant_kill.png",
+        "sourceHash": "0d443b0caf67c46fc5d0d42bfa2b6fb239623b47fac8028c85ad819e7d62eaf3",
+        "outputHash": "6eddef4479943d066edccd29b611b8d1f5a404ad7ccb51898225c26ffbc6fa2a",
+        "fullCanvas": false,
+        "renderer": "ImageGen",
+        "styleReferences": [
+          "fx_patrol_bang",
+          "fx_patrol_uh",
+          "fx_delivery_arrived"
+        ]
+      }
+    },
+    {
       "id": "hero_songlei_down_idle",
       "label": "hero_songlei_down_idle",
       "category": "characters",
@@ -39045,6 +39092,3336 @@
         "fullCanvas": true,
         "outputHash": "15c7659f01b02a3e8bcd3c9855fa63fb2104571b91ab0c18d75e1fe238578562"
       }
+    },
+    {
+      "id": "hero_xuchao_down_idle",
+      "label": "hero_xuchao_down_idle",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_down_idle.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_down_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_down_idle.png",
+        "sourceHash": "b77524f46cbc3a948b8209e171291356727158987b08d624f3733d90e9254eab",
+        "outputHash": "cfece7bfd493422171a383eaf3a8fe48a85b538b1d2fa8959558986ad64a6b21"
+      }
+    },
+    {
+      "id": "hero_xuchao_down_walk_0",
+      "label": "hero_xuchao_down_walk_0",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_down_walk_0.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_down_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_down_walk_0.png",
+        "sourceHash": "babe67c4b0400ef98672dc3dbfd8d9da4cde6cd471d1dfa45bb8404982ac2c84",
+        "outputHash": "390e10324e9aea7203cb35204ca7cf4bab51fbdd67355cdb7806d7decb4b9c08"
+      }
+    },
+    {
+      "id": "hero_xuchao_down_walk_1",
+      "label": "hero_xuchao_down_walk_1",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_down_walk_1.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_down_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_down_walk_1.png",
+        "sourceHash": "c011cc196bc3ca0f438c3ece2ba6916bb08dcfe9a4bfec916249c79bf407c9f5",
+        "outputHash": "2e799cbdfc1f58daae0ec511ceaedd9daa97f1d86ae1c9d27296f22de8163ab0"
+      }
+    },
+    {
+      "id": "hero_xuchao_down_walk_2",
+      "label": "hero_xuchao_down_walk_2",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_down_walk_2.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_down_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_down_walk_2.png",
+        "sourceHash": "7c2d35f697297c115a65ac336ee31ad83ba8abbfa2f1543234471bf07110db8d",
+        "outputHash": "f318788fece89973c04f009dd60bdf75a0c9aa39867b55349e9d0ccb068b8bad"
+      }
+    },
+    {
+      "id": "hero_xuchao_down_walk_3",
+      "label": "hero_xuchao_down_walk_3",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_down_walk_3.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_down_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_down_walk_3.png",
+        "sourceHash": "4043714af79060bd75acd7c18b52f01d66a468b053e29d9ab5c4b41c8e17347a",
+        "outputHash": "a7dcc43c7f7a0005eab842ca50e23d468307f4ac4634eb2a9f80ebc216b41b10"
+      }
+    },
+    {
+      "id": "hero_xuchao_down_attack_0",
+      "label": "hero_xuchao_down_attack_0",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_down_attack_0.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_down_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_down_attack_0.png",
+        "sourceHash": "b77524f46cbc3a948b8209e171291356727158987b08d624f3733d90e9254eab",
+        "outputHash": "cfece7bfd493422171a383eaf3a8fe48a85b538b1d2fa8959558986ad64a6b21"
+      }
+    },
+    {
+      "id": "hero_xuchao_down_attack_1",
+      "label": "hero_xuchao_down_attack_1",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_down_attack_1.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_down_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_down_attack_1.png",
+        "sourceHash": "0d3de7d3c1332cb99cb1138b48731db3f42503e0e6f4f7beab80bec43fb0d21d",
+        "outputHash": "871537caeeaa0bd7762fea47b7aaa7b853031d81ee9afa26d9eda2528bc82a7b"
+      }
+    },
+    {
+      "id": "hero_xuchao_down_attack_2",
+      "label": "hero_xuchao_down_attack_2",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_down_attack_2.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_down_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_down_attack_2.png",
+        "sourceHash": "f1c5f3d154aac7d8c5fd4d7dcb450557ef171a6955ad1e496b6df98a04dcf857",
+        "outputHash": "47e8b16ba25f919d598ff5aeb630bf1cf357512286f844a2689f6764affb2ae0"
+      }
+    },
+    {
+      "id": "hero_xuchao_down_attack_3",
+      "label": "hero_xuchao_down_attack_3",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_down_attack_3.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_down_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_down_attack_3.png",
+        "sourceHash": "931c029603a22975083ed90202294443fa7c9d2110fb81ca74a24d59aec3e7a6",
+        "outputHash": "dee18dac8553aba1b8d65c683938093e1eeee798d269507be152d8b841e87864"
+      }
+    },
+    {
+      "id": "hero_xuchao_right_idle",
+      "label": "hero_xuchao_right_idle",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_right_idle.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_right_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_right_idle.png",
+        "sourceHash": "58d565dfe3f632a86923ee10ff45ad051839b76701c17fbcc2b6e8648adad58d",
+        "outputHash": "cb4d08f55240b6f2bd596f0f45331961f7d90c1466e22d973b3c3061530dbf70"
+      }
+    },
+    {
+      "id": "hero_xuchao_right_walk_0",
+      "label": "hero_xuchao_right_walk_0",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_right_walk_0.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_right_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_right_walk_0.png",
+        "sourceHash": "deb392827ebbbfa62613a0ced143cc9b64a133f4b16cff71410f49ad83d30846",
+        "outputHash": "7fbdf65845ceb5868e7e5292d602f8e254648c0edffcfd96fe81b4715ad319e4"
+      }
+    },
+    {
+      "id": "hero_xuchao_right_walk_1",
+      "label": "hero_xuchao_right_walk_1",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_right_walk_1.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_right_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_right_walk_1.png",
+        "sourceHash": "563fbd97b89b83b639aa25f334fb6656ac87706f405773885e989a28d2be9768",
+        "outputHash": "d45a3a43e338e948415624867be2abc02dcc0c5eca5741db4763becda7838a6c"
+      }
+    },
+    {
+      "id": "hero_xuchao_right_walk_2",
+      "label": "hero_xuchao_right_walk_2",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_right_walk_2.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_right_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_right_walk_2.png",
+        "sourceHash": "33fa5cdcf55792f34b1388be982f2bf74548b7e1f5630a00488c637be22cae02",
+        "outputHash": "4c823c87740b795aed31ab2725a005ff6d4665e4707c8763a87862266cbbe936"
+      }
+    },
+    {
+      "id": "hero_xuchao_right_walk_3",
+      "label": "hero_xuchao_right_walk_3",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_right_walk_3.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_right_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_right_walk_3.png",
+        "sourceHash": "5fa8795a2abf757f9660d6697b0a75da6adc7870344cda294c82ca4c50737a6e",
+        "outputHash": "d52bc4b9bd4f72a6a50f20f947bbef6951c0b9b420c6207e85d32d25531b7fb3"
+      }
+    },
+    {
+      "id": "hero_xuchao_right_attack_0",
+      "label": "hero_xuchao_right_attack_0",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_right_attack_0.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_right_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_right_attack_0.png",
+        "sourceHash": "58d565dfe3f632a86923ee10ff45ad051839b76701c17fbcc2b6e8648adad58d",
+        "outputHash": "cb4d08f55240b6f2bd596f0f45331961f7d90c1466e22d973b3c3061530dbf70"
+      }
+    },
+    {
+      "id": "hero_xuchao_right_attack_1",
+      "label": "hero_xuchao_right_attack_1",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_right_attack_1.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_right_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_right_attack_1.png",
+        "sourceHash": "0c1ae8c038287449443bbb998aa5331130493f9f9684e8eff7e9a6ad258c9eb6",
+        "outputHash": "985fa8ce9067b8b4bea8dbee075add22323d002eadbb01025718a17a0a320946"
+      }
+    },
+    {
+      "id": "hero_xuchao_right_attack_2",
+      "label": "hero_xuchao_right_attack_2",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_right_attack_2.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_right_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_right_attack_2.png",
+        "sourceHash": "32dae50dbee7b4a47fd0b5f08a28da96114b54f75d49984006c0b414da329ba0",
+        "outputHash": "0c6f7a337cfb0b11cb2803a5051f2f8554829e5b1232d448b918849f31f77e87"
+      }
+    },
+    {
+      "id": "hero_xuchao_right_attack_3",
+      "label": "hero_xuchao_right_attack_3",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_right_attack_3.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_right_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_right_attack_3.png",
+        "sourceHash": "519dc1a31f8a8fd64da922a9ed66b9127a2d30b99f6a32b9eb03992591dc6541",
+        "outputHash": "1a1c66966184e6d144cbe693fbb5a8e8dd693e95d96e9215fbaec6a140285583"
+      }
+    },
+    {
+      "id": "hero_xuchao_up_idle",
+      "label": "hero_xuchao_up_idle",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_up_idle.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_up_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_up_idle.png",
+        "sourceHash": "b2fd197cff851a68670d0afb86935562a3d1a539d08b37b5d00ff4f4184b472e",
+        "outputHash": "41d2f57dee2269e0af768faf1c5fa757b4c6c56326d8ddbc14aadb2ba3866584"
+      }
+    },
+    {
+      "id": "hero_xuchao_up_walk_0",
+      "label": "hero_xuchao_up_walk_0",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_up_walk_0.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_up_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_up_walk_0.png",
+        "sourceHash": "282791f99bcceb48e9bbb6fd29a9fc3be23ed8669ed79085937c99b5d30e8b88",
+        "outputHash": "eb8b4765666e55d81067012c8028e04f06e5d0fa91de3eb1683a01eb02834644"
+      }
+    },
+    {
+      "id": "hero_xuchao_up_walk_1",
+      "label": "hero_xuchao_up_walk_1",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_up_walk_1.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_up_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_up_walk_1.png",
+        "sourceHash": "25397b27e4add349bc9c135d8ad6b060e0952630dccd9662cae95e00a1ea84f3",
+        "outputHash": "3f4f5117b64fbf5ab920e810cf041cb89ce0ae654760db4e09751aa815482b1e"
+      }
+    },
+    {
+      "id": "hero_xuchao_up_walk_2",
+      "label": "hero_xuchao_up_walk_2",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_up_walk_2.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_up_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_up_walk_2.png",
+        "sourceHash": "dee287266caf0a4b6099093b1d94f858f4d70267a9a329c1dc29a31f6a7ed860",
+        "outputHash": "ce4142ad626ba0f5a4487a676a138f23baf747f538eb5dd1811e4136b7c4c07c"
+      }
+    },
+    {
+      "id": "hero_xuchao_up_walk_3",
+      "label": "hero_xuchao_up_walk_3",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_up_walk_3.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_up_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_up_walk_3.png",
+        "sourceHash": "d40d311b6bdccae0a5f8d3a6e788a4a87d8e2c72ad4703fd337f047abe8798f7",
+        "outputHash": "f9c9612e3c3b799f8f718c3dfa3b17cc7ec90575d4853fc6b5facb9fed685aef"
+      }
+    },
+    {
+      "id": "hero_xuchao_up_attack_0",
+      "label": "hero_xuchao_up_attack_0",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_up_attack_0.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_up_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_up_attack_0.png",
+        "sourceHash": "b2fd197cff851a68670d0afb86935562a3d1a539d08b37b5d00ff4f4184b472e",
+        "outputHash": "41d2f57dee2269e0af768faf1c5fa757b4c6c56326d8ddbc14aadb2ba3866584"
+      }
+    },
+    {
+      "id": "hero_xuchao_up_attack_1",
+      "label": "hero_xuchao_up_attack_1",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_up_attack_1.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_up_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_up_attack_1.png",
+        "sourceHash": "ea902c90c38de077a17cded8b21c3cccb7c3e09d311b6c1b9fe226039d74dc9f",
+        "outputHash": "32d2a1b372a85f02babbe6c077e493c0c843b235493982a775c7f9f251fa2534"
+      }
+    },
+    {
+      "id": "hero_xuchao_up_attack_2",
+      "label": "hero_xuchao_up_attack_2",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_up_attack_2.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_up_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_up_attack_2.png",
+        "sourceHash": "93c54a2922431e6bd536be61dade0e7f75cc698aff0b7c2a8f9e6db9be1cd543",
+        "outputHash": "74402128594e37f967387d03b9d69cbd8fc37970714216e8c5a24cd06559bb7d"
+      }
+    },
+    {
+      "id": "hero_xuchao_up_attack_3",
+      "label": "hero_xuchao_up_attack_3",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_up_attack_3.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_up_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_up_attack_3.png",
+        "sourceHash": "6de27d09652f231bcdb9aec3a8480f8b845d6d8200edda51ddf2fcbabfe0bdd7",
+        "outputHash": "16f5d823653b45eb8cbc3b277a897b67f308bf7007978351361a480db8c17208"
+      }
+    },
+    {
+      "id": "hero_xuchao_left_idle",
+      "label": "hero_xuchao_left_idle",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_left_idle.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_left_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_left_idle.png",
+        "sourceHash": "68dc7fc5a5d8b745a3fe322e4e08923643920e29b1dd90c06a0d2ede62b3de65",
+        "outputHash": "2e211b86ffe323fb1c92a8805c827cb73f4234a5eac9741428bc1151069bed0f"
+      }
+    },
+    {
+      "id": "hero_xuchao_left_walk_0",
+      "label": "hero_xuchao_left_walk_0",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_left_walk_0.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_left_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_left_walk_0.png",
+        "sourceHash": "820d853c46a8bb7f2e8c3b973711badbcfc477636743973022fb8ec9820be332",
+        "outputHash": "7c0b584a27c8f5965ffefa001779ed92b27dad779827ab61502556a83ddc0cae"
+      }
+    },
+    {
+      "id": "hero_xuchao_left_walk_1",
+      "label": "hero_xuchao_left_walk_1",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_left_walk_1.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_left_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_left_walk_1.png",
+        "sourceHash": "6ba2eb2d30af361a314e1ff5b3e6447402cdd3bdaa32b8eea34ba1442923f16e",
+        "outputHash": "1eb6e938ddfabb5053beaf22997e1f0d164fb5eeae531c0b489501eaa1742dbe"
+      }
+    },
+    {
+      "id": "hero_xuchao_left_walk_2",
+      "label": "hero_xuchao_left_walk_2",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_left_walk_2.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_left_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_left_walk_2.png",
+        "sourceHash": "b06c12d0eb2d51da5dacfd903d97aab60d584debc9c86f7b8b32dcdadacbd8db",
+        "outputHash": "da4b4363fa5bd82438caa7e425fdda57751f13818ac6b182eec975a71036c62a"
+      }
+    },
+    {
+      "id": "hero_xuchao_left_walk_3",
+      "label": "hero_xuchao_left_walk_3",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_left_walk_3.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_left_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_left_walk_3.png",
+        "sourceHash": "9ed56b0537bc3ee313e4ebe71fad0f7efdb7e7a1e034eacf641b4e167f170352",
+        "outputHash": "fbb3abd3a8e8861aeef0e49a875939720c002106024588eaf99a5b20e05a2f60"
+      }
+    },
+    {
+      "id": "hero_xuchao_left_attack_0",
+      "label": "hero_xuchao_left_attack_0",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_left_attack_0.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_left_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_left_attack_0.png",
+        "sourceHash": "68dc7fc5a5d8b745a3fe322e4e08923643920e29b1dd90c06a0d2ede62b3de65",
+        "outputHash": "2e211b86ffe323fb1c92a8805c827cb73f4234a5eac9741428bc1151069bed0f"
+      }
+    },
+    {
+      "id": "hero_xuchao_left_attack_1",
+      "label": "hero_xuchao_left_attack_1",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_left_attack_1.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_left_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_left_attack_1.png",
+        "sourceHash": "5f5fb3b8f8b8e9438b5e6c5d05200acdfe42fa1bae13bb41718b79a917ea0c83",
+        "outputHash": "d379bdf90ce1969c8e087d6028e7bf66ed4dd563305c6fde26a60d1b800eb5e5"
+      }
+    },
+    {
+      "id": "hero_xuchao_left_attack_2",
+      "label": "hero_xuchao_left_attack_2",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_left_attack_2.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_left_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_left_attack_2.png",
+        "sourceHash": "b2f0f870713e2812f23b4add03e4ef0b02d9521a23e91e2fdcc4b12cd658d5a8",
+        "outputHash": "e9560ad17eec7e3763b5721abafc7943a1ce4ab5ec249b9a5b9fcdcb5640ffc1"
+      }
+    },
+    {
+      "id": "hero_xuchao_left_attack_3",
+      "label": "hero_xuchao_left_attack_3",
+      "category": "characters",
+      "categoryLabel": "点徐超",
+      "path": "runtime/characters/hero_xuchao_left_attack_3.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "xuchao",
+      "sourceSheet": "source/rendered2d/production/xuchao/cels/hero_xuchao_left_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/cels/hero_xuchao_left_attack_3.png",
+        "sourceHash": "a49a95793eda884ece9b1ddb3e1c4e9a5fda128adb5befeb7e48a33ad568759b",
+        "outputHash": "4b886127af8638af64fdafee4dda3106e5242e0e47962272dec20cf81713004f"
+      }
+    },
+    {
+      "id": "hero_telang_down_idle",
+      "label": "hero_telang_down_idle",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_down_idle.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_down_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_down_idle.png",
+        "sourceHash": "184e30338a910074b46ea32fa6e6f89f13667505a84343550a6c07246e55e7db",
+        "outputHash": "5c26bf6ef995953e515e0a959f68702cfb866d006302611f35d83a659fa7b034"
+      }
+    },
+    {
+      "id": "hero_telang_down_walk_0",
+      "label": "hero_telang_down_walk_0",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_down_walk_0.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_down_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_down_walk_0.png",
+        "sourceHash": "a616ad4af215325f636f809b76b481fc97f1652eb84770b8d3bbcf040e9429bd",
+        "outputHash": "99fa0fee449d6b2cd426de855b9bda6cb6940cf5f2bc8d34083e2afecaccd341"
+      }
+    },
+    {
+      "id": "hero_telang_down_walk_1",
+      "label": "hero_telang_down_walk_1",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_down_walk_1.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_down_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_down_walk_1.png",
+        "sourceHash": "ab1ec3ecf56b2230bf6ea44fcd482efc0f168caf0af767085876ab6cdfb3c7ee",
+        "outputHash": "6c713a2ae733d96e11e83d0a829fa9b0c57989b04979a49de71ed733655041a7"
+      }
+    },
+    {
+      "id": "hero_telang_down_walk_2",
+      "label": "hero_telang_down_walk_2",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_down_walk_2.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_down_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_down_walk_2.png",
+        "sourceHash": "46194b627b359c2602f34ea2200c1a928379903672eb83aab9c985e881d7a320",
+        "outputHash": "4103254fa6b677ef40c181c3e4bd1745518d9190e31d4bfbfa9165f3315862d6"
+      }
+    },
+    {
+      "id": "hero_telang_down_walk_3",
+      "label": "hero_telang_down_walk_3",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_down_walk_3.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_down_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_down_walk_3.png",
+        "sourceHash": "5e3fd8664f0be8988951d9b7b6b5735accd13d968e0db62836614b3fbd5138a6",
+        "outputHash": "156d0b6e43de897cf5489b3842e054a8022d2429a27a14b1eeeec478ebf6f6ed"
+      }
+    },
+    {
+      "id": "hero_telang_down_walk_4",
+      "label": "hero_telang_down_walk_4",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_down_walk_4.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_down_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_down_walk_4.png",
+        "sourceHash": "b3f5497c2540a6b6c6e9f8941e52b54630d7cb4cfc1848ef3c337ed7723b4160",
+        "outputHash": "c62b0cb1bf6414d639546e9300572427b4954f26b40d1b88999f3d5215fb4789"
+      }
+    },
+    {
+      "id": "hero_telang_down_walk_5",
+      "label": "hero_telang_down_walk_5",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_down_walk_5.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_down_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_down_walk_5.png",
+        "sourceHash": "9ec0445584d6987daa86d59abff8b0eff725a1fc36108c3b3e18c72838367564",
+        "outputHash": "cafefb0aea6dc4a30c7a3c492816f1a78df764162c27fbde9cbfaffdba610b7e"
+      }
+    },
+    {
+      "id": "hero_telang_down_attack_0",
+      "label": "hero_telang_down_attack_0",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_down_attack_0.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_down_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_down_attack_0.png",
+        "sourceHash": "184e30338a910074b46ea32fa6e6f89f13667505a84343550a6c07246e55e7db",
+        "outputHash": "5c26bf6ef995953e515e0a959f68702cfb866d006302611f35d83a659fa7b034"
+      }
+    },
+    {
+      "id": "hero_telang_down_attack_1",
+      "label": "hero_telang_down_attack_1",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_down_attack_1.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_down_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_down_attack_1.png",
+        "sourceHash": "e7368ebfb020fa4808fcf3aa14cc2874477865bb872b1fc5b6d752ed2ab6039d",
+        "outputHash": "0011e750824c533c81f2f226c7882dd08d221c987f074f0f0ee6470d408194cc"
+      }
+    },
+    {
+      "id": "hero_telang_down_attack_2",
+      "label": "hero_telang_down_attack_2",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_down_attack_2.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_down_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_down_attack_2.png",
+        "sourceHash": "cc1f2975d80d8e08dd65ebae436900076fd45cb521a3c20e165677ed91c05906",
+        "outputHash": "0f69b1560fcef2fd95967f17d5512dd4774c69f522e4ef512cdf89abee8c4b41"
+      }
+    },
+    {
+      "id": "hero_telang_down_attack_3",
+      "label": "hero_telang_down_attack_3",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_down_attack_3.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_down_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_down_attack_3.png",
+        "sourceHash": "9dd20881b1390af8e4948d80959c9dd58f2c970df5673283c5194e9b779b7081",
+        "outputHash": "d69d8ec9bb52d632ce5cdcd842642fcba8146b1d13bd0698218372bb1f089575"
+      }
+    },
+    {
+      "id": "hero_telang_right_idle",
+      "label": "hero_telang_right_idle",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_right_idle.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_right_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_right_idle.png",
+        "sourceHash": "5864b025b60099af746cf22b181037154fb0786ac8dedc58e3c8da4b69f937fd",
+        "outputHash": "7569ce4072551c630f0d5d880e233beb22421785cc94a9efa8da4672fe676177"
+      }
+    },
+    {
+      "id": "hero_telang_right_walk_0",
+      "label": "hero_telang_right_walk_0",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_right_walk_0.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_right_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_right_walk_0.png",
+        "sourceHash": "1e532288736f2dedd3f9a4560323c32f0e138e81b9969070e891501e361b7c35",
+        "outputHash": "077a1cc81de37ad585c46ab3befd1fa867327a1530301be1fd5eac0440af29ac"
+      }
+    },
+    {
+      "id": "hero_telang_right_walk_1",
+      "label": "hero_telang_right_walk_1",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_right_walk_1.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_right_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_right_walk_1.png",
+        "sourceHash": "9064d4ffc929f3049f7446a98aae8598a14ec97d098fde31d5ad0463bb4318d0",
+        "outputHash": "9b1183b07a8ca8ea88859dc500510955f86cd57ea44efea03fb99d40944c8a36"
+      }
+    },
+    {
+      "id": "hero_telang_right_walk_2",
+      "label": "hero_telang_right_walk_2",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_right_walk_2.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_right_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_right_walk_2.png",
+        "sourceHash": "fe7f3def0b65d031ebb8012fe0e9ca3da4c13d222d07fe75074b2d4837b43112",
+        "outputHash": "d7c2fff4a31029e031c113ae87dbe305c53a4909922e6a622fbfb82b81f4d94e"
+      }
+    },
+    {
+      "id": "hero_telang_right_walk_3",
+      "label": "hero_telang_right_walk_3",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_right_walk_3.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_right_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_right_walk_3.png",
+        "sourceHash": "f5a7e0ce1da3eb06a4347d8c9da447097890e37921de797d15a2fb8ea63c34c8",
+        "outputHash": "e03d73622f73f3fbb15d5396197b6dbc125b5993b94ada32fa152e23c9883d1a"
+      }
+    },
+    {
+      "id": "hero_telang_right_walk_4",
+      "label": "hero_telang_right_walk_4",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_right_walk_4.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_right_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_right_walk_4.png",
+        "sourceHash": "ae36c835791a0c33cf2405810abdda54208f4957c6b1e271ec318c8ae8649c56",
+        "outputHash": "7713282733e71a091a130a6d15e45bb3a609f282f37c33c7b4d6ca29e5507236"
+      }
+    },
+    {
+      "id": "hero_telang_right_walk_5",
+      "label": "hero_telang_right_walk_5",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_right_walk_5.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_right_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_right_walk_5.png",
+        "sourceHash": "08943ccb322a86c67bd36d6347a5e87a48e1f2a4640567bc6c2fdb184564c362",
+        "outputHash": "b5d530f894aa891f01850442714de626ee1ab79cde1a35cc8fe5458d3959ebca"
+      }
+    },
+    {
+      "id": "hero_telang_right_attack_0",
+      "label": "hero_telang_right_attack_0",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_right_attack_0.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_right_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_right_attack_0.png",
+        "sourceHash": "5864b025b60099af746cf22b181037154fb0786ac8dedc58e3c8da4b69f937fd",
+        "outputHash": "7569ce4072551c630f0d5d880e233beb22421785cc94a9efa8da4672fe676177"
+      }
+    },
+    {
+      "id": "hero_telang_right_attack_1",
+      "label": "hero_telang_right_attack_1",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_right_attack_1.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_right_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_right_attack_1.png",
+        "sourceHash": "f354e70003577875444d6fd4d12c5957464d3dd9c84fab037c240ea7ad0afdaf",
+        "outputHash": "5ce6f4277eca3eb001f1ed22936d6286aeec4a7ac8632833cba3ee8fc19f15bc"
+      }
+    },
+    {
+      "id": "hero_telang_right_attack_2",
+      "label": "hero_telang_right_attack_2",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_right_attack_2.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_right_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_right_attack_2.png",
+        "sourceHash": "6f7c2aa62e1dbcf4f532cc47a4651f782f5618360808178cd1425359f2ee3835",
+        "outputHash": "5df0af6622a7dbffe4030e97940f668a40695560f58f44ff35ce5e0cd3afcccc"
+      }
+    },
+    {
+      "id": "hero_telang_right_attack_3",
+      "label": "hero_telang_right_attack_3",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_right_attack_3.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_right_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_right_attack_3.png",
+        "sourceHash": "e10183e678f513c9d9682ce5d58532e6e327e0a02c02a0dc72728f5b19ea1cb9",
+        "outputHash": "434fa6bfdec0823b4273818757f82312e4148cf1054f30797bfc9a80eb65b509"
+      }
+    },
+    {
+      "id": "hero_telang_up_idle",
+      "label": "hero_telang_up_idle",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_up_idle.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_up_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_up_idle.png",
+        "sourceHash": "38b35cfad0ff550790299bf5a002673bb2571a36d6d07abae9442fcece38b45b",
+        "outputHash": "ca987d29fed975adc1b1adc1a43c009f96e69c46c2fe06584b44ad4c9b96b5c8"
+      }
+    },
+    {
+      "id": "hero_telang_up_walk_0",
+      "label": "hero_telang_up_walk_0",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_up_walk_0.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_up_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_up_walk_0.png",
+        "sourceHash": "5e27b160bf189722778ea6ea33e5119b1975a22d0d8849087391dd4f3e074380",
+        "outputHash": "5428ed246bdcddff92e34379b85b484a6251658d9f5b98712843b7144c533daa"
+      }
+    },
+    {
+      "id": "hero_telang_up_walk_1",
+      "label": "hero_telang_up_walk_1",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_up_walk_1.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_up_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_up_walk_1.png",
+        "sourceHash": "99d097cf0f90beff8e2c955e40c0f14124fd765f17c397e31af677d9bd982904",
+        "outputHash": "b3539f10aa17ba0301fa7b5e0a9d2e2b6b37a0f79f23a88c2ed9429a8725112c"
+      }
+    },
+    {
+      "id": "hero_telang_up_walk_2",
+      "label": "hero_telang_up_walk_2",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_up_walk_2.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_up_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_up_walk_2.png",
+        "sourceHash": "d6c64cc8d9b947ccfd1c27a2808f5ff86d5a5c2ec443dc7369161cdb1727a8a4",
+        "outputHash": "31422554ef50dcd2ac66b70e8d15eacfddf2d8cd8c8605af135adf2156bee876"
+      }
+    },
+    {
+      "id": "hero_telang_up_walk_3",
+      "label": "hero_telang_up_walk_3",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_up_walk_3.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_up_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_up_walk_3.png",
+        "sourceHash": "24ad0b9c901de1eea27104ed11c7ab149238f4c920dea4f94f4d0218c36bc64b",
+        "outputHash": "74b61e7379a8cc8fbab66f852fd5727b5c60eca3fd0f4ea612fb6f6d20a12d1f"
+      }
+    },
+    {
+      "id": "hero_telang_up_walk_4",
+      "label": "hero_telang_up_walk_4",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_up_walk_4.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_up_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_up_walk_4.png",
+        "sourceHash": "4478c4b82f9d38a40d233d67a781233c7b130a1fda36e465ec3168454caca44a",
+        "outputHash": "013d0a6a6c4bdbfe9ce2746c57525694d90997bd2dc17916e8e528a50f9e63eb"
+      }
+    },
+    {
+      "id": "hero_telang_up_walk_5",
+      "label": "hero_telang_up_walk_5",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_up_walk_5.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_up_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_up_walk_5.png",
+        "sourceHash": "c20dd000848b87576479fd68599b9c02d9d23b59a7c336579aa5a7f147062089",
+        "outputHash": "5357ac86a83e9ca05953a78f9d40a112ea33eb7e1bbcc47f20a1a0cbd86790e5"
+      }
+    },
+    {
+      "id": "hero_telang_up_attack_0",
+      "label": "hero_telang_up_attack_0",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_up_attack_0.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_up_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_up_attack_0.png",
+        "sourceHash": "38b35cfad0ff550790299bf5a002673bb2571a36d6d07abae9442fcece38b45b",
+        "outputHash": "ca987d29fed975adc1b1adc1a43c009f96e69c46c2fe06584b44ad4c9b96b5c8"
+      }
+    },
+    {
+      "id": "hero_telang_up_attack_1",
+      "label": "hero_telang_up_attack_1",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_up_attack_1.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_up_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_up_attack_1.png",
+        "sourceHash": "a5ec6947183ee8ce8a786a46243611254460beafb451df8abd64286a3a8c2a26",
+        "outputHash": "f883115a9ccc25fae4fac0ba6b6561a8c79a901026612f212d162e0a208781ca"
+      }
+    },
+    {
+      "id": "hero_telang_up_attack_2",
+      "label": "hero_telang_up_attack_2",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_up_attack_2.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_up_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_up_attack_2.png",
+        "sourceHash": "46a814d01f2ddefa1dc5bc1e6cbbba75890019720b39994871aa8e0c2ba8b177",
+        "outputHash": "e7f732e3ba5285265e21461707d2b6dd754c2f8aafd17b7429702bf48816f3ea"
+      }
+    },
+    {
+      "id": "hero_telang_up_attack_3",
+      "label": "hero_telang_up_attack_3",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_up_attack_3.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_up_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_up_attack_3.png",
+        "sourceHash": "047b0bd13ff114a27df105ab66bf7e6ddd531023ca51e8df09d602708d5405ae",
+        "outputHash": "b1deab2367cd8ae7bf2c028f2be91e88cf318ada7f06d4e5bf6a67f24d6c1a89"
+      }
+    },
+    {
+      "id": "hero_telang_left_idle",
+      "label": "hero_telang_left_idle",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_left_idle.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_left_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_left_idle.png",
+        "sourceHash": "35fdce855b32d95ab72e104d773e93336fa54e6ecbf125842cc4a951bc5adea7",
+        "outputHash": "3e13b1484b769b5aab864383fbd0f46f566c1abd80c0c5843bc6483ed670c6c0"
+      }
+    },
+    {
+      "id": "hero_telang_left_walk_0",
+      "label": "hero_telang_left_walk_0",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_left_walk_0.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_left_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_left_walk_0.png",
+        "sourceHash": "ef1c2a10ff158a1aabd64f75e3bffd55d4fbc3cb600b94f4ef3c32cf2f6aca50",
+        "outputHash": "f3fed77dd008c78b7622776bf28df25a2baa1ea5353a3909d2617eb84abec935"
+      }
+    },
+    {
+      "id": "hero_telang_left_walk_1",
+      "label": "hero_telang_left_walk_1",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_left_walk_1.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_left_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_left_walk_1.png",
+        "sourceHash": "740c6f4f68531a04cc868746bf7efdf10d2e8fe7cef50b6b1af04c8fbb961580",
+        "outputHash": "1eb2d5e0b029ee74b30d51e655e4acbe224632d9fa80a5a844b6edd9104979af"
+      }
+    },
+    {
+      "id": "hero_telang_left_walk_2",
+      "label": "hero_telang_left_walk_2",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_left_walk_2.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_left_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_left_walk_2.png",
+        "sourceHash": "96181f074643130f828de041f7b3133dd2e6e53d4e31cb98fb57ef8266c1e8ba",
+        "outputHash": "ff61532e1248559baa81c92c0a57e0bf98697c020485255bf0715b345f97a205"
+      }
+    },
+    {
+      "id": "hero_telang_left_walk_3",
+      "label": "hero_telang_left_walk_3",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_left_walk_3.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_left_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_left_walk_3.png",
+        "sourceHash": "70d11761a5da8814a58c3dd5d15a5472331a19265ebdd7da2bd591626fd66b40",
+        "outputHash": "60b81bdd649e23c57cc0d5aa3f20ba707c4cbe201bd12ddf4baf1c3e0108851e"
+      }
+    },
+    {
+      "id": "hero_telang_left_walk_4",
+      "label": "hero_telang_left_walk_4",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_left_walk_4.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_left_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_left_walk_4.png",
+        "sourceHash": "1786be561ba9f340db66d5d7b6708cad2703fb85c6fc59f62f47859968475c47",
+        "outputHash": "a448a70f34441791fb2051bc89591e0bf1c3ff5f1521d9c66be636c49cf82b8b"
+      }
+    },
+    {
+      "id": "hero_telang_left_walk_5",
+      "label": "hero_telang_left_walk_5",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_left_walk_5.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_left_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_left_walk_5.png",
+        "sourceHash": "e7f612872d53225c55e3379cb98afef2d3faad399f8fc12c54c18bc80f873b46",
+        "outputHash": "305c3cebb5c900feca00bb3ba0349a7d9adece894b6b6c2b20f6e20871dbeadb"
+      }
+    },
+    {
+      "id": "hero_telang_left_attack_0",
+      "label": "hero_telang_left_attack_0",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_left_attack_0.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_left_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_left_attack_0.png",
+        "sourceHash": "35fdce855b32d95ab72e104d773e93336fa54e6ecbf125842cc4a951bc5adea7",
+        "outputHash": "3e13b1484b769b5aab864383fbd0f46f566c1abd80c0c5843bc6483ed670c6c0"
+      }
+    },
+    {
+      "id": "hero_telang_left_attack_1",
+      "label": "hero_telang_left_attack_1",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_left_attack_1.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_left_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_left_attack_1.png",
+        "sourceHash": "e7c851fb8b77a092d41b24ef7e6a527613e72cdf9b9486df3b7b87442a2c0cda",
+        "outputHash": "73f05abf3839acf66d96d37cbfec1db94dfa12650b71bb34d698c7998b450be5"
+      }
+    },
+    {
+      "id": "hero_telang_left_attack_2",
+      "label": "hero_telang_left_attack_2",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_left_attack_2.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_left_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_left_attack_2.png",
+        "sourceHash": "a10565bc2391c70059304d6a3e75e9556de0b2082438e4f650324270b08b4e2e",
+        "outputHash": "7e14f232eb56e6f8c8fcd3eb635bfb7f78ca00afb19499b631ccbea4732ab552"
+      }
+    },
+    {
+      "id": "hero_telang_left_attack_3",
+      "label": "hero_telang_left_attack_3",
+      "category": "characters",
+      "categoryLabel": "特浪·普",
+      "path": "runtime/characters/hero_telang_left_attack_3.png",
+      "width": 220,
+      "height": 160,
+      "bundle": "base",
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "守夜与日间完整整帧",
+      "runtime": true,
+      "mapping": "telang",
+      "sourceSheet": "source/rendered2d/production/telang/cels/hero_telang_left_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 160
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/telang/cels/hero_telang_left_attack_3.png",
+        "sourceHash": "a79edf876e8b27c15d4c91a68d7f219b25ba4b2bf2e3fb8ffc1e21c95ea1c9ff",
+        "outputHash": "48b6fefabcdfa2a72d1691091bb5675ec2c355f5c41edbc8cb8a810dd62bc1bc"
+      }
+    },
+    {
+      "id": "portrait_hero_xuchao_full",
+      "label": "portrait_hero_xuchao_full",
+      "category": "characters",
+      "categoryLabel": "点徐超原稿全身立绘",
+      "path": "runtime/characters/portrait_hero_xuchao_full.png",
+      "width": 270,
+      "height": 320,
+      "bundle": "characters",
+      "pivot": {
+        "x": 135,
+        "y": 320
+      },
+      "resizeMode": "stretch",
+      "nineSlice": null,
+      "animation": null,
+      "usage": "英雄名册原稿单图",
+      "runtime": true,
+      "mapping": "hero_full_portraits",
+      "sourceSheet": "source/rendered2d/production/xuchao/portrait.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 270,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 270,
+        "h": 320
+      },
+      "fitPadding": 0,
+      "sampling": "Lanczos",
+      "provenance": {
+        "fullCanvas": true,
+        "source": "source/rendered2d/production/xuchao/portrait.png",
+        "sourceHash": "d990a0752daf184b597c22921b9b2e490023bac248cc1299b94281f116981003",
+        "outputHash": "9d7e08065a915e10f0aab4f6120776b76430b828e2a61ac7a9ef79a2a3fd6f8f",
+        "master": "source/rendered2d/production/xuchao/masters/attack-down.png",
+        "masterHash": "a812b737e7597dec003e8e004897a73558f34639e8d8a8e4ca99aac8f75fa0eb",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 485,
+          "h": 809
+        },
+        "method": "originalFrontCel"
+      }
     }
   ],
   "animations": {
@@ -41443,6 +44820,430 @@
         "trimPolicy": "atlas_trim_restore_source_canvas",
         "clock": "battle",
         "contactFrame": 1
+      },
+      {
+        "id": "hero_xuchao_down_walk",
+        "frameIds": [
+          "hero_xuchao_down_walk_0",
+          "hero_xuchao_down_walk_1",
+          "hero_xuchao_down_walk_2",
+          "hero_xuchao_down_walk_3"
+        ],
+        "frameCount": 4,
+        "fps": 4,
+        "loop": true,
+        "restFrame": "hero_xuchao_down_idle",
+        "category": "characters",
+        "mapping": "hero_xuchao_down",
+        "canvas": {
+          "w": 220,
+          "h": 160
+        },
+        "pivot": {
+          "x": 110,
+          "y": 138
+        },
+        "clock": "scene",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "stridePixels": 48
+      },
+      {
+        "id": "hero_xuchao_down_attack",
+        "frameIds": [
+          "hero_xuchao_down_attack_0",
+          "hero_xuchao_down_attack_1",
+          "hero_xuchao_down_attack_2",
+          "hero_xuchao_down_attack_3"
+        ],
+        "frameCount": 4,
+        "fps": 6,
+        "loop": false,
+        "restFrame": "hero_xuchao_down_attack_0",
+        "category": "characters",
+        "mapping": "hero_xuchao_down",
+        "canvas": {
+          "w": 220,
+          "h": 160
+        },
+        "pivot": {
+          "x": 110,
+          "y": 138
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "contactFrame": 2
+      },
+      {
+        "id": "hero_xuchao_right_walk",
+        "frameIds": [
+          "hero_xuchao_right_walk_0",
+          "hero_xuchao_right_walk_1",
+          "hero_xuchao_right_walk_2",
+          "hero_xuchao_right_walk_3"
+        ],
+        "frameCount": 4,
+        "fps": 4,
+        "loop": true,
+        "restFrame": "hero_xuchao_right_idle",
+        "category": "characters",
+        "mapping": "hero_xuchao_right",
+        "canvas": {
+          "w": 220,
+          "h": 160
+        },
+        "pivot": {
+          "x": 110,
+          "y": 138
+        },
+        "clock": "scene",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "stridePixels": 48
+      },
+      {
+        "id": "hero_xuchao_right_attack",
+        "frameIds": [
+          "hero_xuchao_right_attack_0",
+          "hero_xuchao_right_attack_1",
+          "hero_xuchao_right_attack_2",
+          "hero_xuchao_right_attack_3"
+        ],
+        "frameCount": 4,
+        "fps": 6,
+        "loop": false,
+        "restFrame": "hero_xuchao_right_attack_0",
+        "category": "characters",
+        "mapping": "hero_xuchao_right",
+        "canvas": {
+          "w": 220,
+          "h": 160
+        },
+        "pivot": {
+          "x": 110,
+          "y": 138
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "contactFrame": 2
+      },
+      {
+        "id": "hero_xuchao_up_walk",
+        "frameIds": [
+          "hero_xuchao_up_walk_0",
+          "hero_xuchao_up_walk_1",
+          "hero_xuchao_up_walk_2",
+          "hero_xuchao_up_walk_3"
+        ],
+        "frameCount": 4,
+        "fps": 4,
+        "loop": true,
+        "restFrame": "hero_xuchao_up_idle",
+        "category": "characters",
+        "mapping": "hero_xuchao_up",
+        "canvas": {
+          "w": 220,
+          "h": 160
+        },
+        "pivot": {
+          "x": 110,
+          "y": 138
+        },
+        "clock": "scene",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "stridePixels": 48
+      },
+      {
+        "id": "hero_xuchao_up_attack",
+        "frameIds": [
+          "hero_xuchao_up_attack_0",
+          "hero_xuchao_up_attack_1",
+          "hero_xuchao_up_attack_2",
+          "hero_xuchao_up_attack_3"
+        ],
+        "frameCount": 4,
+        "fps": 6,
+        "loop": false,
+        "restFrame": "hero_xuchao_up_attack_0",
+        "category": "characters",
+        "mapping": "hero_xuchao_up",
+        "canvas": {
+          "w": 220,
+          "h": 160
+        },
+        "pivot": {
+          "x": 110,
+          "y": 138
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "contactFrame": 2
+      },
+      {
+        "id": "hero_xuchao_left_walk",
+        "frameIds": [
+          "hero_xuchao_left_walk_0",
+          "hero_xuchao_left_walk_1",
+          "hero_xuchao_left_walk_2",
+          "hero_xuchao_left_walk_3"
+        ],
+        "frameCount": 4,
+        "fps": 4,
+        "loop": true,
+        "restFrame": "hero_xuchao_left_idle",
+        "category": "characters",
+        "mapping": "hero_xuchao_left",
+        "canvas": {
+          "w": 220,
+          "h": 160
+        },
+        "pivot": {
+          "x": 110,
+          "y": 138
+        },
+        "clock": "scene",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "stridePixels": 48
+      },
+      {
+        "id": "hero_xuchao_left_attack",
+        "frameIds": [
+          "hero_xuchao_left_attack_0",
+          "hero_xuchao_left_attack_1",
+          "hero_xuchao_left_attack_2",
+          "hero_xuchao_left_attack_3"
+        ],
+        "frameCount": 4,
+        "fps": 6,
+        "loop": false,
+        "restFrame": "hero_xuchao_left_attack_0",
+        "category": "characters",
+        "mapping": "hero_xuchao_left",
+        "canvas": {
+          "w": 220,
+          "h": 160
+        },
+        "pivot": {
+          "x": 110,
+          "y": 138
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "contactFrame": 2
+      },
+      {
+        "id": "hero_telang_down_walk",
+        "frameIds": [
+          "hero_telang_down_walk_0",
+          "hero_telang_down_walk_1",
+          "hero_telang_down_walk_2",
+          "hero_telang_down_walk_3",
+          "hero_telang_down_walk_4",
+          "hero_telang_down_walk_5"
+        ],
+        "frameCount": 6,
+        "fps": 4.8,
+        "loop": true,
+        "restFrame": "hero_telang_down_idle",
+        "category": "characters",
+        "mapping": "hero_telang_down",
+        "canvas": {
+          "w": 220,
+          "h": 160
+        },
+        "pivot": {
+          "x": 110,
+          "y": 138
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "stridePixels": 62
+      },
+      {
+        "id": "hero_telang_down_attack",
+        "frameIds": [
+          "hero_telang_down_attack_0",
+          "hero_telang_down_attack_1",
+          "hero_telang_down_attack_2",
+          "hero_telang_down_attack_3"
+        ],
+        "frameCount": 4,
+        "fps": 7,
+        "loop": false,
+        "restFrame": "hero_telang_down_attack_0",
+        "category": "characters",
+        "mapping": "hero_telang_down",
+        "canvas": {
+          "w": 220,
+          "h": 160
+        },
+        "pivot": {
+          "x": 110,
+          "y": 138
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "contactFrame": 2
+      },
+      {
+        "id": "hero_telang_right_walk",
+        "frameIds": [
+          "hero_telang_right_walk_0",
+          "hero_telang_right_walk_1",
+          "hero_telang_right_walk_2",
+          "hero_telang_right_walk_3",
+          "hero_telang_right_walk_4",
+          "hero_telang_right_walk_5"
+        ],
+        "frameCount": 6,
+        "fps": 4.8,
+        "loop": true,
+        "restFrame": "hero_telang_right_idle",
+        "category": "characters",
+        "mapping": "hero_telang_right",
+        "canvas": {
+          "w": 220,
+          "h": 160
+        },
+        "pivot": {
+          "x": 110,
+          "y": 138
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "stridePixels": 62
+      },
+      {
+        "id": "hero_telang_right_attack",
+        "frameIds": [
+          "hero_telang_right_attack_0",
+          "hero_telang_right_attack_1",
+          "hero_telang_right_attack_2",
+          "hero_telang_right_attack_3"
+        ],
+        "frameCount": 4,
+        "fps": 7,
+        "loop": false,
+        "restFrame": "hero_telang_right_attack_0",
+        "category": "characters",
+        "mapping": "hero_telang_right",
+        "canvas": {
+          "w": 220,
+          "h": 160
+        },
+        "pivot": {
+          "x": 110,
+          "y": 138
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "contactFrame": 2
+      },
+      {
+        "id": "hero_telang_up_walk",
+        "frameIds": [
+          "hero_telang_up_walk_0",
+          "hero_telang_up_walk_1",
+          "hero_telang_up_walk_2",
+          "hero_telang_up_walk_3",
+          "hero_telang_up_walk_4",
+          "hero_telang_up_walk_5"
+        ],
+        "frameCount": 6,
+        "fps": 4.8,
+        "loop": true,
+        "restFrame": "hero_telang_up_idle",
+        "category": "characters",
+        "mapping": "hero_telang_up",
+        "canvas": {
+          "w": 220,
+          "h": 160
+        },
+        "pivot": {
+          "x": 110,
+          "y": 138
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "stridePixels": 62
+      },
+      {
+        "id": "hero_telang_up_attack",
+        "frameIds": [
+          "hero_telang_up_attack_0",
+          "hero_telang_up_attack_1",
+          "hero_telang_up_attack_2",
+          "hero_telang_up_attack_3"
+        ],
+        "frameCount": 4,
+        "fps": 7,
+        "loop": false,
+        "restFrame": "hero_telang_up_attack_0",
+        "category": "characters",
+        "mapping": "hero_telang_up",
+        "canvas": {
+          "w": 220,
+          "h": 160
+        },
+        "pivot": {
+          "x": 110,
+          "y": 138
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "contactFrame": 2
+      },
+      {
+        "id": "hero_telang_left_walk",
+        "frameIds": [
+          "hero_telang_left_walk_0",
+          "hero_telang_left_walk_1",
+          "hero_telang_left_walk_2",
+          "hero_telang_left_walk_3",
+          "hero_telang_left_walk_4",
+          "hero_telang_left_walk_5"
+        ],
+        "frameCount": 6,
+        "fps": 4.8,
+        "loop": true,
+        "restFrame": "hero_telang_left_idle",
+        "category": "characters",
+        "mapping": "hero_telang_left",
+        "canvas": {
+          "w": 220,
+          "h": 160
+        },
+        "pivot": {
+          "x": 110,
+          "y": 138
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "stridePixels": 62
+      },
+      {
+        "id": "hero_telang_left_attack",
+        "frameIds": [
+          "hero_telang_left_attack_0",
+          "hero_telang_left_attack_1",
+          "hero_telang_left_attack_2",
+          "hero_telang_left_attack_3"
+        ],
+        "frameCount": 4,
+        "fps": 7,
+        "loop": false,
+        "restFrame": "hero_telang_left_attack_0",
+        "category": "characters",
+        "mapping": "hero_telang_left",
+        "canvas": {
+          "w": 220,
+          "h": 160
+        },
+        "pivot": {
+          "x": 110,
+          "y": 138
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "contactFrame": 2
       }
     ],
     "walkDirections": {

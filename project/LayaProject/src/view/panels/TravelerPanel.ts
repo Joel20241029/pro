@@ -5,6 +5,7 @@ import { capacity } from "../../game/VillageRules";
 import { actionHintsBlocked } from "../ActionHints";
 import { ScrollList } from "../ScrollList";
 import { C, UI } from "../UiTheme";
+import { displayVillageSummary } from "../ViewText";
 import { cardArt, detailTabs, DETAIL_TABS } from "./PanelCards";
 import type { PanelContext } from "./PanelContext";
 import { drawResidentTalent, drawResidentQuality, residentCardText } from "./ResidentCards";
@@ -28,7 +29,7 @@ export function drawTravelerPanel(ctx: TravelerView, state: GameState, traveler:
     const footerHeight = LAYOUT.home + (full ? LAYOUT.fullNote : 0) + UI.action.pairHeight + UI.action.bottom;
     const height = Math.min(bodyTop + Math.max(profileHeight, talentHeight) + LAYOUT.gap + footerHeight, Math.floor(safeHeight) - 2 * LAYOUT.screenMargin);
     const help = "有空余住房就能接纳旅人。谢绝后可在白天扩建民居，等待下一位旅人。";
-    const box = ctx.modal(TRAVELER_TITLE, "", false, { width: UI.panelWidth, height }, state.summary ? `${state.summary}\n\n${help}` : help);
+    const box = ctx.modal(TRAVELER_TITLE, "", false, { width: UI.panelWidth, height }, state.summary ? `${displayVillageSummary(state.summary)}\n\n${help}` : help);
     const footerTop = height - footerHeight, available = footerTop - bodyTop;
     if (details) detailTabs(ctx, box, special ? ["基本资料", "天赋", "品质"] : ["基本资料", "天赋"], section,
         UI.inset, LAYOUT.top, UI.contentWidth, tab => { details.tab = tab; details.scroll = 0; ctx.refresh(); });

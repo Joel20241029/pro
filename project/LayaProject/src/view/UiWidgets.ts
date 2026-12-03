@@ -232,8 +232,12 @@ export class UiWidgets {
     choiceAction(parent: Laya.Sprite, title: string, y: number, action: () => void, reason?: string, detail?: string) {
         const description = reason ?? detail;
         if (description) {
-            const note = this.label(parent, description, UI.inset, y - 38, parent.width - 2 * UI.inset, 23, C.muted, false, 34);
-            note.align = "center"; note.wordWrap = false; note.overflow = Laya.Text.SHRINK;
+            const width = parent.width - 2 * UI.inset;
+            if (coinReason(description)) this.costReason(parent, description, UI.inset, y - 38, width, 34, 23);
+            else {
+                const note = this.label(parent, description, UI.inset, y - 38, width, 23, C.muted, false, 34);
+                note.align = "center"; note.wordWrap = false; note.overflow = Laya.Text.SHRINK;
+            }
         }
         return this.centerButton(parent, title, y, action, C.gold, !reason, 310, 66);
     }

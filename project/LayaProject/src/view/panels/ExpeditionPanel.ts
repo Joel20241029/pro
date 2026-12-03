@@ -72,8 +72,10 @@ export function drawExpeditionReportPopup(ctx: PanelContext, s: GameState, trip:
     const box = ctx.modal("521探索战报", "", false, { width: UI.panelWidth, height: buttonY + STYLE.action + STYLE.bottom });
     explorer(ctx, box, s, trip);
     reportCard(ctx, box, trip.reports[count - 1], STYLE.inset, top, count);
-    const status = left ? `再守住 ${left} 夜回村` : trip.rewardConverted ? "旧奖励已折算为尔币" : "已回村 · 可领取本趟收获";
-    residentCardText(ctx, box, status, STYLE.inset, top + STYLE.report + 12, CONTENT_WIDTH, 39, 26, C.muted).align = "center";
+    const statusY = top + STYLE.report + 12;
+    if (!left && trip.rewardConverted) ctx.ui.iconValue(box, "icon_coin", "旧奖励已折入余额", STYLE.inset, statusY, CONTENT_WIDTH, 39, C.muted, 26);
+    else residentCardText(ctx, box, left ? `再守住 ${left} 夜回村` : "已回村 · 可领取本趟收获",
+        STYLE.inset, statusY, CONTENT_WIDTH, 39, 26, C.muted).align = "center";
     ctx.ui.centerButton(box, left || trip.rewardConverted ? "继续" : "查看收获", buttonY, () => ctx.send({
         type: "ACK_EXPEDITION_REPORT", run: s.run, departedAfter: trip.departedAfter, reportCount: count
     }), C.gold, !actionHintsBlocked(ctx.game), CONTENT_WIDTH, STYLE.action);
@@ -183,7 +185,7 @@ function drawDispatch(ctx: PanelContext, s: GameState, panel: Panel, available: 
         residentCardText(ctx, footer, assignment, STYLE.pad, 53, textWidth, 27, 23, C.muted);
         if (preview.coins) {
             const signed = preview.coins > 0 ? `+${preview.coins}` : String(preview.coins);
-            residentCardText(ctx, footer, `工厂追加 ${signed} 尔币`, STYLE.pad, 81, textWidth, 25, 23, C.muted);
+            ctx.ui.iconValue(footer, "icon_coin", `工厂追加 ${signed}`, STYLE.pad, 81, textWidth, 25, C.muted, 23, "left");
         }
     }
     ctx.ui.button(footer, "派出探索", CONTENT_WIDTH - STYLE.pad - buttonWidth, 27, buttonWidth, () => {

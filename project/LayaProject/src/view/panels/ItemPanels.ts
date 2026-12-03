@@ -154,7 +154,7 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
     const heroTab = (panel.tab ?? (heroes.length ? 0 : 1)) === 0;
     const recipients = !essenceSelected ? [] : heroTab ? heroes.map(hero => ({
         id: hero.actorId, portrait: hero.portrait, name: hero.name,
-        note: `剩 ${state.heroCards!.living[hero.actorId]!.years} 年 · 不限使用次数`
+        note: `剩 ${state.heroCards!.living[hero.actorId]!.years} 夜 · 不限使用次数`
     })) : targets.map(target => ({
         id: target.id, portrait: ctx.art.portraitId(target), name: coloredName(target),
         note: `距退休 ${target.nights} 夜 · 还可用 ${LIANG_ESSENCE.maxUses - (target.retirementDelayUses ?? 0)} 次`
@@ -308,7 +308,7 @@ function drawItemAction(ctx: PanelContext, state: GameState, panel: Panel) {
     if (hero) {
         ctx.ui.image(box, hero.portrait, (box.width - 104) / 2, 110, 104);
         centered(box, `给${hero.name}使用「靓哥的精华」？`, 222, 29, 45, true);
-        centered(box, `随机延长寿命 ${LIANG_ESSENCE.minNights}–${LIANG_ESSENCE.maxNights} 年`, 268);
+        centered(box, `随机延长寿命 ${LIANG_ESSENCE.minNights}–${LIANG_ESSENCE.maxNights} 夜`, 268);
         centered(box, "在世英雄不限使用次数", 310);
     } else if (target) {
         ctx.ui.image(box, ctx.art.portraitId(target), (box.width - 104) / 2, 110, 104);

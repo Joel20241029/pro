@@ -4,7 +4,7 @@ import type { GameState } from "../../game/GameState";
 import { heroCardId } from "../../game/HeroCollection";
 import { ScrollList } from "../ScrollList";
 import { C, UI } from "../UiTheme";
-import { amount } from "../ViewText";
+import { amount, coinReason } from "../ViewText";
 import { cardDrawArt } from "./CardDrawCards";
 import type { Panel, PanelContext } from "./PanelContext";
 
@@ -364,7 +364,9 @@ export function drawHeroDraw(ctx: PanelContext, s: GameState, p: Panel, availabl
             count.align = "center"; count.wordWrap = false; count.overflow = Laya.Text.SHRINK;
         });
     } else {
-        center(ctx, box, ctx.game.error || "抽卡尚未完成", (height - 54) / 2, 30, C.muted, 54);
+        const message = ctx.game.error || "抽卡尚未完成";
+        if (coinReason(message)) ctx.ui.costReason(box, message, UI.inset, (height - 54) / 2, box.width - 2 * UI.inset, 54, 30);
+        else center(ctx, box, message, (height - 54) / 2, 30, C.muted, 54);
     }
     const recruit = revealed && last.starter && s.openingGuide && !s.openingGuide.complete;
     const done = ctx.ui.centerButton(box, recruit ? "去合成英雄" : revealed ? "完成" : "返回商城", bottom,

@@ -7,8 +7,11 @@ import { TOWER_AMMO } from "../config/DefenseConfig";
 import { HERO_TEAM } from "../config/HeroTeamConfig";
 import { PATROL } from "../config/PatrolConfig";
 import { VILLAGER_QUALITY } from "../config/VillagerQuality";
+import { secondsAtBattlePace } from "../config/RuleConfig";
 import { GROWTH, RULE } from "../game/GameConfig";
-import { BLAST_TACTIC, DEFAULT_TACTIC, DRAGON_POISON, DRAGON_POISON_TACTIC, HAND_SPEED, HAND_SPEED_TACTIC, KING_MERCY, KING_MERCY_TACTIC, CARD_TACTIC_EFFECTS, MIND_LOCK_TACTIC, RAGE_TACTIC, SHIELD_TACTIC, SPLIT_TACTIC, SUMMON_CHARGE, SUMMON_TACTIC, TACTIC_BALANCE, TACTIC_SLOTS, TIMED_BLAST, tacticDefinition, ZHOU_LOVE_SPAWN_HEALTH_PERCENT, ZHOU_LOVE_HEAL, ZHOU_LOVE_TACTIC } from "../config/TacticConfig";
+import { BLAST_TACTIC, DEFAULT_TACTIC, DRAGON_POISON_TACTIC, HAND_SPEED_TACTIC, KING_MERCY, KING_MERCY_TACTIC,
+    CARD_TACTIC_EFFECTS, MIND_LOCK_TACTIC, RAGE_TACTIC, SHIELD_TACTIC, SPLIT_TACTIC, SUMMON_TACTIC,
+    TACTIC_SLOTS, tacticDefinition, ZHOU_LOVE_TACTIC } from "../config/TacticConfig";
 import { STARTER_LESSONS } from "./config/StarterGuideConfig";
 
 /** 游戏内只读手册：依据当前 VillageRules/Growth/BattleSimulation，数值引用同一配置。
@@ -24,10 +27,10 @@ export const GUIDE_CHAPTERS: ReadonlyArray<{ title: string; sections: readonly G
     { title: "起步", sections: [
         { title: "开村到首夜", body: STARTER_LESSONS.map(({ title, text }, index) => `第 ${index + 1} 步 · ${title}\n${text}`).join("\n\n") },
         { title: "白天和夜晚分别做什么", body: "白天没有倒计时，可以安排工作、成家、迎接孩子和建设。准备好后点“开始守夜”，先查看胜利奖励和防线，再确认出战。守住后进入新一天，继续经营同一座村庄。" },
-        { title: "尔币和人口怎么看", body: "圆币图标旁是可用尔币，用来建设、购买物品和抽取卡片。双人图标旁的 6/8 表示在村 6 人、住房可容纳 8 人，孩子和老人也占名额。" },
+        { title: "余额和人口怎么看", body: "圆币图标旁是当前余额，用来建设、购买物品和抽取卡片。双人图标旁的 6/8 表示在村 6 人、住房可容纳 8 人，孩子和老人也占名额。" },
         { title: "每日礼怎么领", body: "每天到村可手动领取一件修门工具，领取后存入背包。当天按设备本地日期计算。" },
-        { title: "尔币什么时候到账", body: "成功守夜后统一发放基础奖励、工厂追加和首领奖励。白天进电子厂工作只影响守夜追加。" },
-        { title: "灰色按钮为什么点不了", body: "费用标红表示尔币不足，其他条件会写在按钮旁。迎接孩子和接纳旅人都需要住房空位。" },
+        { title: "守夜奖励什么时候到账", body: "成功守夜后统一发放基础奖励、工厂追加和首领奖励。白天进电子厂工作只影响守夜追加。" },
+        { title: "灰色按钮为什么点不了", body: "费用标红表示余额不足，其他条件会写在按钮旁。迎接孩子和接纳旅人都需要住房空位。" },
         { title: "怎么保存和继续", body: "操作成功后自动保存。退出期间不会生产、成长或战斗，回来后点继续。夜战中退出再重进，会从已保存的本夜开头重打；本夜临时换人和战技使用也按战前状态重置。读取失败按提示核对，异版进度需明确确认才能放弃重开。" },
         { title: "好友榜与重新开村", body: "守住一波后，左侧出现排行榜。打开时按微信提示完成授权，以单局最高成功防守波数排行。背包和商城开村当天即可使用。战技开村即可打开，排行榜和任务随守夜进度开放。守夜时收起左侧入口。重新开村会清空村庄进度、背包、商城和本村引导，已同步的好友榜最高成绩会保留。" }
     ] },
@@ -53,11 +56,11 @@ export const GUIDE_CHAPTERS: ReadonlyArray<{ title: string; sections: readonly G
         { title: "升级电子厂", body: "升级增加工厂岗位。每两级提高每个在岗村民的贡献，守夜成功后一起结算。" },
         { title: PATROL.building, body: `开村自带 ${PATROL.startLevel} 级。技能卡可从商城的彩蛋券中获得。白天选用已学会的技能即可出征，同名技能卡升星会提升该技能伤害。` },
         { title: "文明里村委会", body: `点村委会直接打开英雄名册，也可在名册跳转到商城抽卡。获得卡片后会在名册揭晓英雄；攒够同名卡即可合成、上阵或升星。每夜最多上阵 ${HERO_TEAM.limit} 位英雄。` },
-        { title: "彩蛋券和掉卡", body: `在商城「抽卡」可完成第一次单抽，获得英雄卡、淡紫儿技能和战技。单抽 ${CARD_DRAW.price} 尔币，五连和十连按抽数计费，旧券自动抵扣。三类卡共用一张彩蛋券。守住一波另有 ${HERO_CARDS.victoryPercent}% 概率掉英雄卡。` },
-        { title: "英雄寿命与传承", body: `每次守夜获胜，在世英雄各少一年寿命。英雄寿终后记入家谱，同名英雄可再次合成。背包里的靓哥的精华可给在世英雄随机延寿 ${LIANG_ESSENCE.minNights}–${LIANG_ESSENCE.maxNights} 年，英雄可反复使用，成年村民每代每人最多用 ${LIANG_ESSENCE.maxUses} 次。` },
+        { title: "彩蛋券和掉卡", body: `在商城「抽卡」可完成第一次单抽，获得英雄卡、淡紫儿技能和战技。五连和十连按抽数计费，旧券自动抵扣。三类卡共用一张彩蛋券。守住一波另有 ${HERO_CARDS.victoryPercent}% 概率掉英雄卡。`, coinDetails: [`单抽 ${CARD_DRAW.price}`] },
+        { title: "英雄寿命与传承", body: `每次守夜获胜，在世英雄各减少一夜寿命。英雄寿终后记入家谱，同名英雄可再次合成。背包里的靓哥的精华可给在世英雄随机延寿 ${LIANG_ESSENCE.minNights}–${LIANG_ESSENCE.maxNights} 夜，英雄可反复使用，成年村民每代每人最多用 ${LIANG_ESSENCE.maxUses} 次。` },
         { title: "城门加固与修复", body: `加固提高城门耐久上限，并补上本次增加的耐久，原有损伤仍保留。修复针对受损城门，每次基础恢复上限的 ${Math.round(GROWTH.repairFraction * 100)}%，最多恢复到满。城门完好时无需修复。背包中的修门工具也能补一格城门耐久。` },
         { title: "建塔、装弹与升级", body: "开局的两座石炮塔分别装有弓箭和石弹。新塔默认装弓箭，白天可免费换弹。商城可买断冰弹，驻塔村民的强健和灵巧适用于所有弹药。升级塔身强化本塔，升级弹药强化全村同种弹药。" },
-        { title: "越往后越需要建设", body: "用尔币升级电子厂、防塔和城门。民居可扩到住房上限。随着来敌变强，可轮流改善收入、防线和居民接班。" }
+        { title: "越往后越需要建设", body: "用守夜奖励升级电子厂、防塔和城门。民居可扩到住房上限。随着来敌变强，可轮流改善收入、防线和居民接班。" }
     ] },
     { title: "守夜", sections: [
         { title: "守住城门就是胜利", body: "有人驻守的塔会自动攻击射程内敌人。敌人到达城门会造成伤害并离场；清完本夜全部敌人且城门仍有耐久，就算守住一波。城门耐久归零则失败，这一夜不计入纪录，也不推进年龄。" },
@@ -67,17 +70,17 @@ export const GUIDE_CHAPTERS: ReadonlyArray<{ title: string; sections: readonly G
         { title: "先准备资源，再确认守夜", body: "启动图上的进度条会显示准备情况，地图、建筑和村民齐备后进入村庄。点击开始守夜时准备战斗素材，完成后再确认出战。准备期间不扣资源、不推进时间。失败可点重试，已经下载的文件会留在缓存中。" },
         { title: "战技：白天装配，守夜施放", body: "从商城抽到战技即学会。点圆槽后选一张已学会的战技装配。白天可免费更换，一个战技只能占一槽。各战技独立计算冷却或当夜次数。", coinDetails: TACTIC_SLOTS.map((s, i) => `第 ${i + 2} 槽费用 ${s.coins} · 守住 ${s.unlockWaves} 波`) },
         { title: "战技：接续施放", body: `同时只生效一种战技，效果结束即可施放其他已就绪的战技。冷却从发动开始，战技列表按常速实际秒数显示冷却。暂停冻结计时。点战技列表中的问号卡片可展开传闻。重新开村后，战技和槽位回到初始状态。` },
-        { title: tacticDefinition(DEFAULT_TACTIC).name, body: `加班铃一响，所有已驻人的塔攻速提高 ${Math.round((TACTIC_BALANCE.overtime.multiplier - 1) * 100)}%，持续 ${TACTIC_BALANCE.overtime.seconds} 个战斗秒。塔上金色光圈与倒计时表示正在生效。等敌人进入射程、比较密集时再用，单次伤害不变。` },
-        { tactic: SHIELD_TACTIC, title: tacticDefinition(SHIELD_TACTIC).name, body: `城门免疫触门伤害${tacticDefinition(SHIELD_TACTIC).ticks * RULE.step}个战斗秒。敌人到门仍退场，青蓝护罩和倒计时表示生效。` },
-        { tactic: RAGE_TACTIC, title: tacticDefinition(RAGE_TACTIC).name, body: `全塔伤害提高${Math.round((TACTIC_BALANCE.rage.multiplier - 1) * 100)}%，持续${tacticDefinition(RAGE_TACTIC).ticks * RULE.step}个战斗秒。弓箭强化单体伤害，石弹强化范围伤害，冰弹只强化主目标伤害，减速不变。塔顶红白旋刃与倒计时表示正在生效。` },
-        { tactic: SPLIT_TACTIC, title: tacticDefinition(SPLIT_TACTIC).name, body: `全塔每次同时攻击射程内至多3个不同目标，持续${tacticDefinition(SPLIT_TACTIC).ticks * RULE.step}个战斗秒。攻速、射程和单发伤害不变，石弹同轮溅射不叠伤，冰弹保留减速。金色光圈与倒计时表示生效。` },
-        { tactic: BLAST_TACTIC, title: tacticDefinition(BLAST_TACTIC).name, body: `点下战技按钮，再点友谊路埋弹。${CARD_TACTIC_EFFECTS.blast.delaySeconds}个战斗秒后引爆。脚底在圈内或边线上时，怪物和首领都会被直接击败。每夜可用${tacticDefinition(BLAST_TACTIC).usesPerNight}次。埋下后冷却${tacticDefinition(BLAST_TACTIC).cooldownSeconds}秒，埋下前再点一次战技按钮可取消。` },
-        { tactic: MIND_LOCK_TACTIC, title: tacticDefinition(MIND_LOCK_TACTIC).name, body: `全场怪物停步${tacticDefinition(MIND_LOCK_TACTIC).ticks * RULE.step}个战斗秒，首领和这段时间新入场的怪物也受影响。塔可照常攻击，首领仍会召唤或干扰防塔。冷却结束后可再次使用。` },
+        { title: tacticDefinition(DEFAULT_TACTIC).name, body: `${tacticDefinition(DEFAULT_TACTIC).summary}。塔上金色光圈与倒计时表示正在生效。等敌人进入射程、比较密集时再用，单次伤害不变。` },
+        { tactic: SHIELD_TACTIC, title: tacticDefinition(SHIELD_TACTIC).name, body: `城门免疫触门伤害 ${secondsAtBattlePace(tacticDefinition(SHIELD_TACTIC).ticks * RULE.step)} 秒。敌人到门仍退场，青蓝护罩和倒计时表示生效。` },
+        { tactic: RAGE_TACTIC, title: tacticDefinition(RAGE_TACTIC).name, body: `${tacticDefinition(RAGE_TACTIC).summary}。弓箭强化单体伤害，石弹强化范围伤害，冰弹只强化主目标伤害，减速不变。塔顶红白旋刃与倒计时表示正在生效。` },
+        { tactic: SPLIT_TACTIC, title: tacticDefinition(SPLIT_TACTIC).name, body: `${tacticDefinition(SPLIT_TACTIC).summary}。攻速、射程和单发伤害不变，石弹同轮溅射不叠伤，冰弹保留减速。金色光圈与倒计时表示生效。` },
+        { tactic: BLAST_TACTIC, title: tacticDefinition(BLAST_TACTIC).name, body: `点下战技按钮，再点友谊路埋弹。${secondsAtBattlePace(CARD_TACTIC_EFFECTS.blast.delaySeconds)} 秒后引爆。脚底在圈内或边线上时，怪物和首领都会被直接击败。每夜可用${tacticDefinition(BLAST_TACTIC).usesPerNight}次。埋下后冷却${tacticDefinition(BLAST_TACTIC).cooldownSeconds}秒，埋下前再点一次战技按钮可取消。` },
+        { tactic: MIND_LOCK_TACTIC, title: tacticDefinition(MIND_LOCK_TACTIC).name, body: `全场怪物停步 ${secondsAtBattlePace(tacticDefinition(MIND_LOCK_TACTIC).ticks * RULE.step)} 秒，首领和这段时间新入场的怪物也受影响。塔可照常攻击，首领仍会召唤或干扰防塔。冷却结束后可再次使用。` },
         { tactic: HAND_SPEED_TACTIC, title: tacticDefinition(HAND_SPEED_TACTIC).name, body: `冻结战场，${CARD_TACTIC_EFFECTS.hand.seconds}秒内点满${CARD_TACTIC_EFFECTS.hand.burstTaps}次立即引爆，把在场敌人（含首领）的血量压至最大生命的${CARD_TACTIC_EFFECTS.hand.burstRemainingPercent}%，已低于该值的维持原血量。次数不足时，倒计时结束后每次点击扣除小怪${CARD_TACTIC_EFFECTS.hand.ordinaryPermille / 10}%、首领${CARD_TACTIC_EFFECTS.hand.bossPermille / 10}%的最大生命。连点结束后冷却${tacticDefinition(HAND_SPEED_TACTIC).cooldownSeconds}秒，冷却结束即可再用。` },
         { tactic: SUMMON_TACTIC, title: tacticDefinition(SUMMON_TACTIC).name, body: `${CARD_TACTIC_EFFECTS.summon.count} 名普通村民在城门前集结，沿路冲锋，一人换一只小怪。每撞到首领一次，扣其最大生命的 ${CARD_TACTIC_EFFECTS.summon.bossHitPercent}%，对每只首领单次最多扣 ${CARD_TACTIC_EFFECTS.summon.bossMaxPercent}%。达到上限后，其余村民继续冲锋。每夜可用${tacticDefinition(SUMMON_TACTIC).usesPerNight}次，冷却${tacticDefinition(SUMMON_TACTIC).cooldownSeconds}秒。` },
         { tactic: ZHOU_LOVE_TACTIC, title: tacticDefinition(ZHOU_LOVE_TACTIC).name, body: `按当晚在村的成年村民统计，老人和精英也计入。女多男少时击倒所有在场来敌（含首领），本波后续入场者仅有${CARD_TACTIC_EFFECTS.love.spawnHealth}%的初始生命。男多或持平时，来敌各回复最大生命的${CARD_TACTIC_EFFECTS.love.heal * 100}%，最多回满。每夜可用一次，效果当场结算。` },
-        { tactic: DRAGON_POISON_TACTIC, title: tacticDefinition(DRAGON_POISON_TACTIC).name, body: `发动时在场的敌人立刻染毒，本夜后续来敌也会在入场时染毒。每只敌人的毒效基础持续${CARD_TACTIC_EFFECTS.poison.seconds}个战斗秒。每秒扣小怪${CARD_TACTIC_EFFECTS.poison.smallPermille / 10}%、首领${CARD_TACTIC_EFFECTS.poison.bossPermille / 10}%最大生命。每击杀一只中毒来敌，其余中毒目标延长1秒，累计最多延长${CARD_TACTIC_EFFECTS.poison.maxExtraSeconds}秒。每夜可用一次。` },
-        { tactic: KING_MERCY_TACTIC, title: tacticDefinition(KING_MERCY_TACTIC).name, body: `确认修门后支付当前尔币的 ${CARD_TACTIC_EFFECTS.mercy.offeringPercent}%，歼灭在场敌人（含首领），修满城门。余额达到最低门槛才可施放。冷却为 ${KING_MERCY.baseCooldownWaves} 波加累计施放次数，从施放后的下一波开始计。卸下也会继续累计成功守夜的进度。`, coinDetails: [`施放所需最低余额 ${KING_MERCY.minimumCoins}`] },
+        { tactic: DRAGON_POISON_TACTIC, title: tacticDefinition(DRAGON_POISON_TACTIC).name, body: `发动时在场的敌人立刻染毒，本夜后续来敌也会在入场时染毒。每只敌人的毒效基础持续 ${secondsAtBattlePace(tacticDefinition(DRAGON_POISON_TACTIC).ticks * RULE.step)} 秒。每 ${secondsAtBattlePace(CARD_TACTIC_EFFECTS.poison.intervalTicks * RULE.step)} 秒扣小怪${CARD_TACTIC_EFFECTS.poison.smallPermille / 10}%、首领${CARD_TACTIC_EFFECTS.poison.bossPermille / 10}%最大生命。每击杀一只中毒来敌，其余中毒目标延长一个扣血间隔，累计最多延长 ${secondsAtBattlePace(CARD_TACTIC_EFFECTS.poison.maxExtraSeconds * CARD_TACTIC_EFFECTS.poison.intervalTicks * RULE.step)} 秒。每夜可用一次。` },
+        { tactic: KING_MERCY_TACTIC, title: tacticDefinition(KING_MERCY_TACTIC).name, body: `确认修门后按当前余额扣费，歼灭在场敌人（含首领），修满城门。余额达到最低门槛才可施放。冷却为 ${KING_MERCY.baseCooldownWaves} 波加累计施放次数，从施放后的下一波开始计。卸下也会继续累计成功守夜的进度。`, coinDetails: [`支付余额的 ${CARD_TACTIC_EFFECTS.mercy.offeringPercent}%`, `施放所需最低余额 ${KING_MERCY.minimumCoins}`] },
         { title: "守夜、暂停与换人", body: "守夜以固定节奏进行。装备的战技在下方，倒计时显示当前节奏下还剩几秒。按住淡紫儿瞄准时战场放慢，松手恢复。点守夜底栏右上角的“暂停”可以休息，再点“继续”即可恢复。打开面板也会临时暂停。夜间换人会保留防塔攻击冷却和本夜战技次数。" },
         { title: "防塔无人驻守", body: "无人驻守的塔不会开火。战前准备会提示空塔。点塔的「安排驻守」，到村民名册选一位在村的成年村民。" },
         { title: "持续守村", body: "按连续天数推进。来敌随守过的波数变强，村庄可以持续经营。" }

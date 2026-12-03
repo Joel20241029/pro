@@ -224,7 +224,7 @@ test('resizing preserves normalized feet and stride; panel portraits retain thei
  for(const a of portraits){assert.equal(a.width,384);assert(!a.provenance.runtimeScale);assert(a.id==='portrait_hd_elder_down_idle'||byId.has(a.id.slice('portrait_'.length)));}
  const {frames}=require('../../../res/atlases/frames.json');
  const heroPortraits=recipe.assets.filter(a=>a.mapping==='hero_full_portraits');
- assert.equal(heroPortraits.length,7);
+ assert.equal(heroPortraits.length,8);
  assert.equal(new Set(heroPortraits.map(a=>frames[a.id].page)).size,heroPortraits.length);
  for(const a of heroPortraits){
   const {master,masterHash,masterRect}=a.provenance;

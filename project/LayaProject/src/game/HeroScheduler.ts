@@ -5,6 +5,7 @@ import { DELIVERY_HERO as DELIVERY } from "../config/DeliveryHeroConfig";
 import { ZHAO } from "../config/ZhaoHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
+import { XUCHAO } from "../config/XuchaoHeroConfig";
 import { ERBAI } from "../config/ErbaiHeroConfig";
 import { ENEMIES, RULE } from "./GameConfig";
 import { enemyPoint, type BattleRoad, type RoadPoint } from "./BattleRoad";
@@ -50,6 +51,8 @@ function profile(id: HeroChoice, actor: FieldActor, action: NonNullable<ReturnTy
         delay: DELIVERY.windupSeconds + DELIVERY.flightSeconds, radius: actor.rules!.radius, count: actor.rules!.splashTargets, sweep: -1 };
     if (id === ZHAO.actorId) return { windup: actor.rules!.range, hit: actor.rules!.range,
         delay: ZHAO.windupSeconds + ZHAO.flightSeconds, radius: action.zhaoSplashRadius, count: action.zhaoSplashTargets, sweep: -1 };
+    if (id === XUCHAO.actorId) return { windup: XUCHAO.wave.range, hit: XUCHAO.wave.range,
+        delay: XUCHAO.wave.windup + XUCHAO.wave.flight, radius: 0, count: 0, sweep: -1 };
     if (id === ERNAN.actorId) return { windup: ERNAN.windupRange * action.noodleReach, hit: ERNAN.hitRange * action.noodleReach,
         delay: ERNAN.contactSeconds, radius: 0, count: action.noodleSplashTargets, sweep: ERNAN.sweepCos };
     if (id === ZHAIYI.actorId) return { windup: ZHAIYI.windupRange * action.zhaiyiReach, hit: ZHAIYI.hitRange * action.zhaiyiReach,
@@ -67,7 +70,7 @@ function profile(id: HeroChoice, actor: FieldActor, action: NonNullable<ReturnTy
 export function fieldTour(id: HeroChoice, team: boolean, scale: number) {
     if (id === ERNAN.actorId) return { fightSeconds: HERO_FIELD.ernanFight, restSeconds: HERO_FIELD.ernanRest };
     const solo = id === DELIVERY.actorId ? DELIVERY.solo : id === ZHAO.actorId ? ZHAO :
-        id === ZHAIYI.actorId ? ZHAIYI.tour : id === ERBAI.actorId ? ERBAI.tour :
+        id === ZHAIYI.actorId ? ZHAIYI.tour : id === ERBAI.actorId ? ERBAI.tour : id === XUCHAO.actorId ? XUCHAO.tour :
         { fightSeconds: HERO.extendedSortieSeconds, restSeconds: HERO.restSeconds };
     const base = team ? HERO_TEAM.profiles[id] : solo;
     return { fightSeconds: base.fightSeconds * scale, restSeconds: base.restSeconds };
@@ -179,7 +182,7 @@ export class HeroScheduler {
     private choose(m: Member, tick: number, targets: readonly HeroTarget[], towerCoverage: (target: HeroTarget) => number, frozen: boolean) {
         const { actor, id } = m, here = actor.position, p = profile(id, actor, this.action, this.heroEffects);
         const heroEffects = this.heroEffects;
-        const ranged = id === DELIVERY.actorId || id === ZHAO.actorId;
+        const ranged = id === DELIVERY.actorId || id === ZHAO.actorId || id === XUCHAO.actorId;
         const speed = (t: HeroTarget) => t.enemy.speed * (1 - Math.max(t.enemy.slowTicks > 0 ? t.enemy.slow : 0, deliveryEnemySlow(t.enemy, tick)));
         const stop = (t: HeroTarget) => Math.max(0, (t.enemy.paralyzedUntil ?? tick) - tick) * RULE.step;
         const seconds = (t: HeroTarget) => (frozen ? HERO_FIELD.lookAhead : 0) + stop(t) + (this.road.length - t.enemy.progress) / speed(t);
@@ -202,7 +205,8 @@ export class HeroScheduler {
                     const facing = contact.facing;
                     const inSweep = !facing || (spot.x - origin!.x) * facing.x + (spot.y - origin!.y) * facing.y >=
                         distance(origin!, spot) * contact.sweep!;
-                    if (inRange && inSweep && (!contact.point || distance(contact.point, spot) <= DELIVERY.directTolerance))
+                    if (inRange && inSweep && (!contact.point || distance(contact.point, spot) <=
+                        (other.id === XUCHAO.actorId ? XUCHAO.wave.contactRadius : DELIVERY.directTolerance)))
                         booked += other.actor.damage;
                 }
                 if (other.target === enemy.seq && other.until > tick + ticks(HERO_FIELD.handoffWindow)) assigned++;

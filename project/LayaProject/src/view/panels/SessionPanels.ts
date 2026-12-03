@@ -1,5 +1,6 @@
 import { GameState } from "../../game/GameState";
 import { C, UI } from "../UiTheme";
+import { coinReason } from "../ViewText";
 import { DAILY_GIFT_ITEM } from "../../game/DailyRation";
 import { ITEMS } from "../../config/ShopConfig";
 import { PanelContext } from "./PanelContext";
@@ -57,7 +58,9 @@ export function drawBoot(ctx: PanelContext) {
 export function drawPending(ctx: PanelContext) {
     const buttonY = STATUS.footer + 50, width = 620;
     const box = statusBox(ctx, "正在核对保存结果", "重试会核对同一笔操作。", "icon_journal", width, buttonY);
-    ctx.ui.label(box, ctx.game.error || "正在保存…", 40, 339, width - 80, 26, C.red, false, 62).align = "center";
+    const message = ctx.game.error || "正在保存…";
+    if (coinReason(message)) ctx.ui.costReason(box, message, 40, 339, width - 80, 62, 26);
+    else ctx.ui.label(box, message, 40, 339, width - 80, 26, C.red, false, 62).align = "center";
     ctx.ui.centerButton(box, "重试保存", buttonY, () => ctx.game.retry(), C.gold);
 }
 export function drawNightExitConfirm(ctx: PanelContext, s: GameState) {

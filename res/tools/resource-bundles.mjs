@@ -18,7 +18,7 @@ export const atlasGroups = {
     delivery_combat: { category: 'characters', stage: 'night' },
     night_effects: { category: 'effects', stage: 'night' },
     // 全身立绘一人一页。portrait_ 帧继续使用村庄分包的 ASTC 4×4 精度。
-    ...Object.fromEntries(['zhizhuo', 'delivery', 'songlei', 'zhaoliang', 'ernan', 'zhaiyi', 'erbai']
+    ...Object.fromEntries(['zhizhuo', 'delivery', 'songlei', 'zhaoliang', 'ernan', 'zhaiyi', 'erbai', 'xuchao']
         .map(hero => [`portrait_hero_${hero}_full`, { category: 'characters', stage: 'village', standalone: true }]))
 };
 /** 村内常驻特效及已加载的战技红环，三种品质小图共用此图页。 */
@@ -34,7 +34,8 @@ export function atlasGroup(asset) {
         case 'building-parts': return 'buildings';
         case 'characters':
             if (asset.id.startsWith('portrait_hero_') && atlasGroups[asset.id]?.standalone) return asset.id;
-            if (/^hero_(zhaoliang|ernan|zhaiyi|erbai)_/.test(asset.id)) return asset.id.includes('_attack_') ? 'delivery_combat' : 'heroes'; {
+            if (asset.id.startsWith('hero_telang_')) return 'delivery_combat';
+            if (/^hero_(zhaoliang|ernan|zhaiyi|erbai|xuchao)_/.test(asset.id)) return asset.id.includes('_attack_') ? 'delivery_combat' : 'heroes'; {
             if (asset.id.startsWith('hero_delivery_'))
                 return /_(ride(?:_\d+)?|attack_\d+|windup|throw|recover)$/.test(asset.id) ? 'delivery_combat' : 'heroes';
             return /^hero_(zhizhuo|songlei)_/.test(asset.id) ? 'heroes' : 'characters';

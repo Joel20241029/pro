@@ -306,16 +306,14 @@ test('legacy patrol pairs stop recruiting when ready and deal flat damage to eve
     assert.deepEqual(spin.landing.at, { x: 700, y: 150 });
 });
 
-test('new nights save the solo rule and older countdowns still replay two actors', () => {
-    const { PATROL_SPIN_COUNTDOWN, PATROL_SPIN_SOLO } = load('config/PatrolConfig');
+test('new nights save the twin rule and older nights replay their own formation', () => {
+    const { PATROL_SPIN_COUNTDOWN, PATROL_SPIN_SOLO, PATROL_SPIN_TWIN } = load('config/PatrolConfig');
     const s = unlocked();
     applyCommand(s, { type: 'NIGHT' });
-    assert.equal(s.night.patrolSpinEntry, PATROL_SPIN_SOLO);
-    validateState(s);
-    assert(new Patrol(s).spin.solo);
-    s.night.patrolSpinEntry = PATROL_SPIN_COUNTDOWN;
+    assert.equal(s.night.patrolSpinEntry, PATROL_SPIN_TWIN);
     validateState(s);
     const patrol = new Patrol(s), spin = patrol.spin, first = patrol.stats.ticks;
+    assert(!spin.solo);
     const point = { x: 390, y: 340 };
     assert.equal(spin.secondsUntil(first - 1), RULE.step);
     spin.advance(first - 1, []);
@@ -338,6 +336,18 @@ test('new nights save the solo rule and older countdowns still replay two actors
     spin.advance(now + first, []);
     assert.equal(spin.deployments, 4);
     assert(spin.ready);
+
+    s.night.patrolSpinEntry = PATROL_SPIN_COUNTDOWN;
+    validateState(s);
+    const older = new Patrol(s).spin;
+    older.advance(first, []);
+    assert.equal(older.actors.length, 2);
+    s.night.patrolSpinEntry = PATROL_SPIN_SOLO;
+    validateState(s);
+    const solo = new Patrol(s).spin;
+    solo.advance(first, []);
+    assert.equal(solo.actors.length, 1);
+
     delete s.night.patrolSpinEntry;
     validateState(s);
     const legacy = new Patrol(s).spin;

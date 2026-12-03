@@ -2,6 +2,7 @@ import { SPRING_ROAD_V2 } from "../config/SpringRoadConfig";
 import { STRAIGHT_ROAD_V5 } from "../config/StraightRoadConfig";
 import { isStraightNight, usesSlowSiege, usesSustainedCombat, WAVE_RHYTHM } from "../config/DefenseConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
+import { XUCHAO, XUCHAO_RULES } from "../config/XuchaoHeroConfig";
 import { ERBAI } from "../config/ErbaiHeroConfig";
 import { erbaiRecruitmentReason } from "./ErbaiSortie";
 import { zhaiyiRecruitmentReason } from "./ZhaiyiSortie";
@@ -11,7 +12,7 @@ import { HERO_BALANCE, ZHAO, ZHAO_OUTLET_RETURN } from "../config/ZhaoHeroConfig
 import { zhaoRecruitmentReason } from "./DeliverySortie";
 import { QUALITY_CHANCE_SCALE, rollVillagerQuality, VILLAGER_QUALITY } from "../config/VillagerQuality";
 import { ADULT_APPEARANCE, RULE, TRAIT_POOL, TOWERS, TowerKind, VILLAGER_NAMES } from "./GameConfig";
-import { PATROL_MODE, PATROL_SPIN_SOLO, PatrolMode } from "../config/PatrolConfig";
+import { PATROL_MODE, PATROL_SPIN_TWIN, PatrolMode } from "../config/PatrolConfig";
 import type { DrawCount } from "../config/CardDrawConfig";
 import { STARTER_AMMO, TOWER_BUILD_COINS } from "../config/DefenseConfig";
 import { towerFlag } from "./EnemySeed";
@@ -24,7 +25,7 @@ import { GameState, HeroChoice, ownsTowerAmmo, isElder, isAvailableAdult, Job, n
 import { spendHeroCards } from "./HeroCollection";
 import { drawCardBatch } from "./CardDraw";
 import { patrolSkillStars, patrolStarCardCost, selectedPatrolMode } from "./PatrolSkills";
-import { heroAttackAt, heroAvailable, heroLevelForNight, heroUpgradeQuote, selectedHeroes, validHeroTeam } from "./HeroTeam";
+import { heroAttackAt, heroAvailable, heroLevelForNight, heroUpgradeQuote, selectedHeroes, validHeroTeam, xuchaoSummonAttackAt } from "./HeroTeam";
 import type { ExpeditionRoute } from "../config/ExpeditionConfig";
 import { settleExpedition, startExpedition } from "./Expedition";
 import { SeededRandom } from "./SeededRandom";
@@ -438,7 +439,12 @@ export function applyCommand(s: GameState, c: Command) {
                 reinforcedEnemies: true, spreadEnemyFormation: true, heroBalance: HERO_BALANCE, returnPoint: nightReturnPoint(s) };
             for (const id of heroes) {
                 const level = heroLevelForNight(s, id);
-                if (level !== undefined) (s.night.heroAttack ??= {})[id] = heroAttackAt(id, level, s.wave.rhythm);
+                if (level !== undefined) {
+                    (s.night.heroAttack ??= {})[id] = heroAttackAt(id, level, s.wave.rhythm);
+                    if (id === XUCHAO.actorId) s.night.xuchao = {
+                        rules: XUCHAO_RULES, summonDamage: xuchaoSummonAttackAt(level, s.wave.rhythm)
+                    };
+                }
             }
             if (s.rewardDie !== undefined) {
                 s.night.rewardDie = s.rewardDie;
@@ -454,7 +460,7 @@ export function applyCommand(s: GameState, c: Command) {
                 s.night.patrolMode = patrolMode;
                 if (s.night.patrolMode === PATROL_MODE.spin) {
                     s.night.patrolSpin = true;
-                    s.night.patrolSpinEntry = PATROL_SPIN_SOLO;
+                    s.night.patrolSpinEntry = PATROL_SPIN_TWIN;
                 }
             }
             if (s.night.patrolSpin && s.patrol.rationReady) {

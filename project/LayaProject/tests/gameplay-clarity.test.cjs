@@ -850,7 +850,8 @@ test('family readiness reorders on entry only; current card data and button stat
     const status = cards()[1].children.find(n=>n.text===birthUnavailableReason(game.state,a.id));
     assert(status && status.y + status.height + 12 <= cards()[1].height);
     game.state.coins=0;view.refresh();assert.equal(cards()[0].name,'family:'+b.id);
-    assert(!cards()[0].getChildByName('button:迎接孩子'));assert(cards()[0].children.some(n=>n.text==='尔币不足'));
+    assert(!cards()[0].getChildByName('button:迎接孩子'));
+    assert(cards()[0].children.some(n=>n.name==='readout:icon_coin' && n.children.some(t=>t.text==='余额不足')));
     view.close();view.open({type:'families',tab:1});assert.equal(cards()[0].name,'family:'+a.id);
     game.state.coins=RULE.birthCost;view.refresh();
     cards()[1].getChildByName('button:迎接孩子').event('click',{});view.refresh();
@@ -1873,6 +1874,6 @@ test('521 preserves the report acknowledgement and both reward actions after the
     assert.equal(claim.name,'icon_build');
     trip.rewardConverted=true;
     drawExpeditionReportPopup(view,s,trip);
-    assert(view.box.children.some(node=>node.text==='旧奖励已折算为尔币'));
+    assert(view.box.children.some(n=>n.name==='readout:icon_coin' && n.children.some(t=>t.text==='旧奖励已折入余额')));
     assert(view.box.getChildByName('button:继续'));
 });

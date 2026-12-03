@@ -72,9 +72,15 @@ export class CombatPresentation {
                     this.immediateHit(enemy);
                 }
             } else if (event.type === "heroHit" || event.type === "deliveryHit" || event.type === "zhaoHit" || event.type === "zhaoFall" ||
-                event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "zhaiyiAura" || event.type === "erbaiHit") {
+                event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "zhaiyiAura" || event.type === "erbaiHit" || event.type === "xuchaoHit") {
                 for (const enemy of event.hurt) {
                     if (this.retired.has(enemy.seq)) continue;
+                    if (event.type === "xuchaoHit" && event.swallowed) {
+                        this.deathPositions.set(enemy.seq, event.at);
+                        this.retired.add(enemy.seq);
+                        this.flashes.delete(enemy.seq);
+                        continue;
+                    }
                     const point = enemyPoint(enemy);
                     let dx = point.x - event.at.x, dy = point.y - event.at.y;
                     if (Math.hypot(dx, dy) < 1) ({ x: dx, y: dy } = "direction" in event ? HERO_FACING[event.direction] : HERO_FACING.UP);

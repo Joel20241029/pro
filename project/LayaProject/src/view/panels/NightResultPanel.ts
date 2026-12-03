@@ -41,7 +41,7 @@ export function drawNightResult(ctx: PanelContext, result: NightResult, flying: 
     const fixed = top + footerGap + collectHeight + UI.action.bottom;
     const viewport = Math.min(content, safeHeight - 32 - fixed), height = fixed + viewport;
     const box = ctx.modal("守夜成功", `第 ${result.night} 夜结算`, false, { width: UI.panelWidth, height },
-        flying ? undefined : "守夜胜利后结算尔币。「收下」后继续。");
+        flying ? undefined : "守夜胜利后结算奖励。「收下」后继续。");
     let body = box, x = UI.inset + UI.scrollGutter / 2, y = top;
     if (viewport < content) {
         const scroll = new ScrollList(UI.contentWidth, viewport, content);

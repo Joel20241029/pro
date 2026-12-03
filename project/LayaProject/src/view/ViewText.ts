@@ -20,12 +20,19 @@ export function growthPreview(current: number, next: number) {
     const before = amount(current), after = amount(next);
     return before === after ? `${before}（+${amount(next - current)}）` : `${before} → ${after}`;
 }
-// 业务错误沿用原字符串；只在显示层识别有明确金额的两种费用提示。
+/** 业务错误在界面上沿用原意，货币名称由调用处的圆币图标提供。 */
 export function coinReason(reason: string) {
-    const match = /^(还缺|需要至少) (\d+) 尔币(.*)$/.exec(reason);
+    if (reason === "尔币不足") return "余额不足";
+    if (reason === "尔币已达安全范围") return "余额已达上限";
+    const match = /^(还缺|需要至少|修门至少需要) (\d+) 尔币(.*)$/.exec(reason);
     return match ? `${match[1]} ${match[2]}${match[3]}` : null;
 }
 /** 费用行用红字标出尔币不足。保留其余资格和时段限制。 */
 export function reasonBesideCost(reason: string | null) {
     return reason?.startsWith("还缺 ") || reason === "尔币不足" ? null : reason;
+}
+
+/** 存档里的旧守夜简报以年写英雄寿命，显示时沿用其数值换成夜。 */
+export function displayVillageSummary(summary: string) {
+    return summary.replace(/还剩 (\d+) 年寿命/g, "还剩 $1 夜寿命");
 }

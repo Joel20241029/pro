@@ -12,7 +12,7 @@ export const DELIVERY_HERO = {
     givenName: XUYONG,
     portrait: "delivery_portrait",
     spritePrefix: "hero_delivery",
-    lore: "旭勇一单一单送外卖，用挣来的尔币把文明里村建了起来。村民没见他歇过脚，只见他停下来找零，便叫他外卖大王。",
+    lore: "旭勇一单一单送外卖，用送外卖挣的工钱把文明里村建了起来。村民没见他歇过脚，只见他停下来找零，便叫他外卖大王。",
     attackName: "外卖加急",
     recruitment: { waves: 6, coins: 82 },
     // 先骑到路肩。面板显示的是下车后的有效投掷窗口与进门后实际休息时间。

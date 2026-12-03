@@ -55,3 +55,8 @@ export const RULE = {
     slowTicks: 30, hungerSpeed: .7, disruptSpeed: .8,
     spawnTicks: 480, summonTicks: [120, 240], effectCap: 32
 } as const;
+
+/** 详情和说明显示常速下实际经过的秒数，保留至多两位小数。只用于展示。 */
+export function secondsAtBattlePace(simulationSeconds: number) {
+    return Math.round(simulationSeconds / RULE.battleSpeed * 100) / 100;
+}

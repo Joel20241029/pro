@@ -105,7 +105,7 @@ export function resolveHeroVictory(state: GameState): string {
             delete box.living[id];
             state.selectedHeroes = state.selectedHeroes?.filter(hero => hero !== id) ?? [];
             messages.push(`${name}寿终，已记入家谱。`);
-        } else if (life.years === HERO_CARDS.warningYears) messages.push(`${name}还剩 ${life.years} 年寿命。`);
+        } else if (life.years === HERO_CARDS.warningYears) messages.push(`${name}还剩 ${life.years} 夜寿命。`);
     }
     box.history = box.history.slice(-HERO_CARDS.historyLimit);
     const random = new SeededRandom(box.rng);

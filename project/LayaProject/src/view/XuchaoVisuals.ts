@@ -1,0 +1,157 @@
+import { XUCHAO as C } from "../config/XuchaoHeroConfig";
+import type { BattleSimulation, CombatFeedback, Enemy } from "../game/BattleSimulation";
+import type { RoadPoint } from "../game/BattleRoad";
+import type { XuchaoSortie } from "../game/XuchaoSortie";
+import { EnemyVisuals } from "./EnemyVisuals";
+import type { GameLayout } from "./GameLayout";
+import { drawHeroGroundShadow } from "./HeroGroundShadow";
+import { HeroStroll } from "./HeroStroll";
+import type { SpriteFrames } from "./SpriteFrames";
+import { WalkAnimation } from "./WalkAnimation";
+import type { WorldItem } from "./WorldInteraction";
+import { WORLD_ART } from "./config/WorldArtConfig";
+
+/** 村内落脚沿南侧民居路线。特效按角色可见高度定位，动画宽度不参与命中判定。 */
+const STROLL = [{ x: 489, y: 966 }, { x: 517, y: 1017 }, { x: 462, y: 1020 }] as const;
+/** 秒杀字效参照淡紫儿命中飘字的画幅和抬升高度，贴图以字幅上沿中心定位。 */
+const LOOK = { summonCycle: 1.25, intake: .28, textSeconds: .62, waveSize: 7, mouthHeight: .57, waveHeight: .52,
+    textLift: 100, textFrame: "fx_telang_instant_kill", textWidth: 112, buffRing: 15, ghostLift: 26 } as const;
+type Capture = { start: number; from: RoadPoint; to: RoadPoint; enemy: Enemy };
+
+export class XuchaoVisuals {
+    readonly body = new Laya.Sprite();
+    readonly stroll = new HeroStroll(STROLL);
+    private readonly companion = new Laya.Sprite();
+    private readonly shadow = new Laya.Sprite();
+    private readonly companionShadow = new Laya.Sprite();
+    private readonly effects = new Laya.Sprite();
+    private readonly ghost = new Laya.Sprite();
+    private readonly text = new Laya.Sprite();
+    private readonly swallowed: EnemyVisuals;
+    private readonly walk: WalkAnimation;
+    private readonly summonWalk: WalkAnimation;
+    private battle: BattleSimulation | null = null;
+    private capture: Capture | null = null;
+
+    constructor(world: Laya.Sprite, private readonly art: SpriteFrames) {
+        this.walk = new WalkAnimation(art, WORLD_ART.villageActor.walkCycleSeconds);
+        this.summonWalk = new WalkAnimation(art, LOOK.summonCycle);
+        this.body.name = C.actorId;
+        this.body.hitArea = new Laya.Rectangle();
+        this.companion.name = C.summon.name;
+        this.shadow.name = "HeroShadow:xuchao";
+        this.companionShadow.name = "HeroShadow:telang";
+        this.shadow.graphics.drawEllipse(0, 1, 16, 5, "rgba(48,29,31,.38)", null, 0);
+        this.companionShadow.graphics.drawEllipse(0, 1, 20, 6, "rgba(48,29,31,.38)", null, 0);
+        this.effects.name = "XuchaoEffects";
+        this.text.name = "TelangInstantKill";
+        for (const node of [this.shadow, this.body, this.companionShadow, this.companion, this.ghost, this.effects, this.text]) {
+            node.visible = node.mouseEnabled = false;
+            world.addChild(node);
+        }
+        this.swallowed = new EnemyVisuals(this.ghost, art);
+    }
+
+    get hasImpact() { return this.capture !== null; }
+
+    update(battle: BattleSimulation | null, layout: GameLayout, events: readonly CombatFeedback[], time: number,
+        day = false, pickable = false): WorldItem[] {
+        if (this.battle !== battle) {
+            this.battle = battle;
+            this.capture = null;
+            this.walk.reset();
+            this.summonWalk.reset();
+        }
+        const hero = battle?.xuchao;
+        for (const event of events) if (event.type === "xuchaoHit" && event.swallowed && hero)
+            this.capture = { start: time, from: event.at, to: { ...hero.summon.position }, enemy: event.hurt[0] };
+        if (this.capture && time - this.capture.start >= LOOK.textSeconds) this.capture = null;
+
+        const night = !!hero && this.art.ready("night") && (!battle!.outcome || !!this.capture);
+        this.body.visible = this.shadow.visible = this.art.ready("village") && (day || night);
+        this.body.mouseEnabled = this.body.visible && day && pickable;
+        this.companion.visible = this.companionShadow.visible = night;
+        this.ghost.visible = this.text.visible = this.effects.visible = false;
+        if (!this.body.visible) return [];
+
+        const height = WORLD_ART.villageActor.standingHeight;
+        const width = this.art.widthForVisibleHeight(C.spritePrefix + "_down_idle", height);
+        const at = night ? this.draw(this.body, this.shadow, this.walk, C.spritePrefix, width, layout, time, hero!.owner)
+            : this.draw(this.body, this.shadow, this.walk, C.spritePrefix, width, layout, time);
+        if (day) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
+        const depth: WorldItem[] = [
+            { id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
+            { id: this.body.name, node: this.body, y: at.y }
+        ];
+
+        if (!night) return depth;
+        const tick = battle!.tick;
+        const scale = hero!.spawnProgress(tick);
+        const grow = .06 + .94 * (1 - (1 - scale) ** 3);
+        this.companionShadow.scale(grow, grow);
+        const fullWidth = this.art.widthForVisibleHeight(C.summon.spritePrefix + "_down_idle", height * C.summon.heightScale);
+        const buddy = this.draw(this.companion, this.companionShadow, this.summonWalk, C.summon.spritePrefix, fullWidth * grow, layout, time, hero!.summon);
+        depth.push({ id: this.companionShadow.name, node: this.companionShadow, y: buddy.y - .01, ground: true },
+            { id: this.companion.name, node: this.companion, y: buddy.y });
+
+        const g = this.effects.graphics;
+        g.clear();
+        const wave = hero!.projectile;
+        if (wave && !battle!.outcome) {
+            const t = Math.max(0, Math.min(1, (tick - wave.start) / (wave.contact - wave.start)));
+            const x = wave.origin.x + (wave.aim.x - wave.origin.x) * t;
+            const y = layout.worldY(wave.origin.y + (wave.aim.y - wave.origin.y) * t) - height * LOOK.waveHeight;
+            g.drawCircle(x, y, LOOK.waveSize + 2, "rgba(73,231,202,.35)");
+            g.drawCircle(x, y, LOOK.waveSize, "#48c7b6", "#ddfff3", 2);
+            g.drawCircle(x - 1, y - 1, LOOK.waveSize * .48, "#ddfff3");
+        }
+        if (tick < hero!.buffUntil && !battle!.outcome) {
+            const pulse = 1 + .10 * Math.sin(time * 12);
+            g.drawEllipse(buddy.x, buddy.y - 3, LOOK.buffRing * pulse, 5, null, "#f2b84c", 1.6);
+        }
+        this.effects.visible = !!wave || tick < hero!.buffUntil;
+        if (this.effects.visible) depth.push({ id: this.effects.name, node: this.effects, y: Math.max(at.y, buddy.y) + .2 });
+
+        const capture = this.capture;
+        if (capture) {
+            const age = time - capture.start;
+            const t = Math.max(0, Math.min(1, age / LOOK.intake));
+            if (t < 1) {
+                const progress = t * t;
+                const x = capture.from.x + (capture.to.x - capture.from.x) * progress;
+                const y = layout.worldY(capture.from.y + (capture.to.y - capture.from.y) * progress)
+                    - height * LOOK.mouthHeight * progress - LOOK.ghostLift * Math.sin(t * Math.PI);
+                const { enemy } = capture;
+                this.swallowed.draw(enemy.kind, enemy.appearanceSeed, enemy.walkDistance, false);
+                const shrink = 1 - .92 * progress;
+                this.ghost.scale(this.ghost.scaleX * shrink, this.ghost.scaleY * shrink).pos(x, y);
+                this.ghost.alpha = 1 - progress;
+                this.ghost.visible = true;
+                depth.push({ id: "TelangSwallow", node: this.ghost, y: buddy.y + .25 });
+            }
+            this.art.applyFrame(this.text, LOOK.textFrame, LOOK.textWidth);
+            this.text.visible = true;
+            this.text.alpha = Math.min(1, (LOOK.textSeconds - age) / .2);
+            this.text.pos(capture.from.x, Math.max(layout.mapTop, layout.worldY(capture.from.y) - LOOK.textLift - age * 28));
+            // 飘字绘制在战场实体上方，目标脚底深度只用于人物和吸入动作。
+            depth.push({ id: this.text.name, node: this.text, y: Infinity });
+        }
+        return depth;
+    }
+
+    private draw(node: Laya.Sprite, shadow: Laya.Sprite, walk: WalkAnimation, prefix: string,
+        width: number, layout: GameLayout, time: number, pose?: XuchaoSortie["owner"]) {
+        const direction = pose?.direction ?? this.stroll.direction;
+        const root = prefix + "_" + direction.toLowerCase();
+        const at = pose ? { x: pose.position.x, y: layout.worldY(pose.position.y) } : this.stroll.position(layout);
+        const attack = pose?.motion === "attack" ? this.art.animation(root + "_attack") : null;
+        const frame = attack
+            ? attack.frameIds[Math.min(attack.frameIds.length - 1, Math.floor(pose!.motionSeconds * attack.fps))]
+            : walk.frameAt(node.name, { ...at, direction, walking: pose ? pose.motion === "walk" : this.stroll.walking },
+                root + "_walk", width, layout, time);
+        this.art.applyFrame(node, frame, width);
+        node.pos(at.x, at.y);
+        drawHeroGroundShadow(shadow, this.art, frame, at, width);
+        return at;
+    }
+}

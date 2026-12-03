@@ -12,6 +12,7 @@ import { C } from "./UiTheme";
 import { GameHud } from "./GameHud";
 import { FEEDBACK } from "./config/FeedbackConfig";
 import { UiWidgets } from "./UiWidgets";
+import { displayVillageSummary } from "./ViewText";
 import { SIDE_FEATURES } from "./config/TacticUiConfig";
 import { drawFeatureUnlock, drawNightResult, drawTacticUnlock, NightResult } from "./panels/NightResultPanel";
 import { PanelContext } from "./panels/PanelContext";
@@ -98,7 +99,7 @@ export class NightResultPresentation {
         const production = economy(battle.base);
         this.lastResult = battle;
         this.result = { night: battle.base.day, ...production,
-            rewardDie: battle.base.night?.rewardDie, patrol: battle.patrol ?? undefined, recap: s.summary.replace(/^守夜成功！/, "") };
+            rewardDie: battle.base.night?.rewardDie, patrol: battle.patrol ?? undefined, recap: displayVillageSummary(s.summary).replace(/^守夜成功！/, "") };
         this.featureUnlock = SIDE_FEATURES.findIndex(feature => {
             const threshold = FEATURE_WINS[feature.panel];
             if (feature.panel === "expedition") return battle.base.completed < threshold && threshold <= s.completed;

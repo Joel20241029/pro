@@ -1,4 +1,6 @@
 import { ZHAIYI } from "../../config/ZhaiyiHeroConfig";
+import { XUCHAO, XUCHAO_DEVOUR_COOLDOWN, XUCHAO_RULES } from "../../config/XuchaoHeroConfig";
+import { xuchaoSummonAttackAt } from "../../game/HeroTeam";
 import { ERBAI } from "../../config/ErbaiHeroConfig";
 import { erbaiAudience, erbaiDamage } from "../../game/ErbaiSortie";
 import { EXPANDED_DEFENSE, WAVE_RHYTHM, heroCombatMode, heroPressureAction, straightHeroEffects } from "../../config/DefenseConfig";
@@ -16,7 +18,7 @@ import { HERO, SONGLEI } from "../../config/HeroConfig";
 import type { GameState, HeroChoice } from "../../game/GameState";
 import { deliveryDamage, zhaoDamage } from "../../game/DeliverySortie";
 import { heroStrikeDamage } from "../../game/HeroSortie";
-import { RULE } from "../../config/RuleConfig";
+import { RULE, secondsAtBattlePace } from "../../config/RuleConfig";
 import { ScrollList } from "../ScrollList";
 import { openCardShop } from "./CardDrawNavigation";
 import { C, UI } from "../UiTheme";
@@ -38,7 +40,7 @@ const ROSTER: readonly RosterEntry[] = [
         describe: (s, attack) => {
             const damage = attack ?? heroStrikeDamage(s.day, s.wave?.rhythm);
             return [
-                `每 ${Math.round(HERO.duel.interval * (effects(s)?.bottleInterval ?? 1) * 100) / 100} 秒连打两瓶${pressureActions(s) ? "，可同时扫到附近怪物" : "，瞄准同一敌人"}`,
+                `每 ${secondsAtBattlePace(Math.round(HERO.duel.interval * (effects(s)?.bottleInterval ?? 1) / RULE.step) * RULE.step)} 秒连打两瓶${pressureActions(s) ? "，可同时扫到附近怪物" : "，瞄准同一敌人"}`,
                 `单瓶伤害 ${amount(damage)}，对首领 ${amount(Math.floor(damage * HERO.duel.bossMultiplier * (effects(s)?.bottleBossBoost ?? 1)))}`
             ].join("\n");
         },
@@ -46,9 +48,9 @@ const ROSTER: readonly RosterEntry[] = [
     { id: DELIVERY.actorId, name: DELIVERY.name, spritePrefix: DELIVERY.spritePrefix,
         skill: DELIVERY.attackName,
         describe: (s, attack) => [
-            `每 ${Math.round(DELIVERY.solo.intervalSeconds * (pressureActions(s)?.deliveryInterval ?? 1) * 100) / 100} 秒一投，直击 ${amount(attack ?? deliveryDamage(s.day, s.wave?.rhythm))}`,
+            `每 ${secondsAtBattlePace(DELIVERY.solo.intervalSeconds * (pressureActions(s)?.deliveryInterval ?? 1))} 秒一投，直击 ${amount(attack ?? deliveryDamage(s.day, s.wave?.rhythm))}`,
             `最多溅射 ${DELIVERY.solo.splashTargets + (effects(s)?.deliveryExtraTargets ?? 0)} 只，各受 ${Math.round((effects(s)?.deliverySplashRatio ?? DELIVERY.solo.splashRatio) * 100)}% 伤害`,
-            `命中减速 ${Math.round(DELIVERY.patrol.slow * 100)}%，持续 ${DELIVERY.patrol.slowSeconds} 秒`
+            `命中减速 ${Math.round(DELIVERY.patrol.slow * 100)}%，持续 ${secondsAtBattlePace(DELIVERY.patrol.slowSeconds)} 秒`
         ].join("\n"),
         lore: DELIVERY.lore },
     { id: SONGLEI.actorId, name: SONGLEI.name, spritePrefix: SONGLEI.spritePrefix,
@@ -56,7 +58,7 @@ const ROSTER: readonly RosterEntry[] = [
         describe: (s, attack) => [
             `先打最靠近城门的怪物，麻痹后换目标`,
             `单棍伤害 ${amount(attack ?? heroStrikeDamage(s.day, s.wave?.rhythm, true, true))}，存活的主目标有 ${effects(s)?.paralysisChance ?? SONGLEI.paralysis.chancePercent}% 概率麻痹`,
-            `普通怪停步 ${SONGLEI.paralysis.seconds / RULE.battleSpeed} 秒，首领 ${SONGLEI.paralysis.bossSeconds / RULE.battleSpeed} 秒`
+            `普通怪停步 ${secondsAtBattlePace(SONGLEI.paralysis.seconds)} 秒，首领 ${secondsAtBattlePace(SONGLEI.paralysis.bossSeconds)} 秒`
         ].join("\n"),
         lore: SONGLEI.lore },
     { id: ZHAO.actorId, name: ZHAO.name, spritePrefix: ZHAO.spritePrefix, skill: ZHAO.attackName,
@@ -76,7 +78,7 @@ const ROSTER: readonly RosterEntry[] = [
     { id: ZHAIYI.actorId, name: ZHAIYI.name, spritePrefix: ZHAIYI.spritePrefix, skill: ZHAIYI.auraName,
         describe: (s, attack) => [
             `贴身下砸，单次伤害 ${amount(attack ?? zhaiyiDamage(s.day, s.wave?.rhythm))}`,
-            `光环每${effects(s) ? ` ${effects(s)!.auraCadence} ` : ""}秒扣圈内怪物原始最大生命的 ${effects(s)?.auraPercent ?? ZHAIYI.aura.percent}%`,
+            `光环每 ${secondsAtBattlePace(Math.round(ZHAIYI.aura.seconds * (effects(s)?.auraCadence ?? 1) / RULE.step) * RULE.step)} 秒扣圈内怪物原始最大生命的 ${effects(s)?.auraPercent ?? ZHAIYI.aura.percent}%`,
             `普攻有 ${effects(s)?.weaknessChance ?? ZHAIYI.weakness.chancePercent}% 概率压低上限 ${ZHAIYI.weakness.percent}%，首领 ${ZHAIYI.weakness.bossPercent}%`,
             `持续 ${ZHAIYI.weakness.displaySeconds} 秒，可刷新，到期不回血`
         ].join("\n"),
@@ -95,6 +97,12 @@ const ROSTER: readonly RosterEntry[] = [
             ].join("\n");
         },
         lore: ERBAI.lore },
+    { id: XUCHAO.actorId, name: XUCHAO.name, spritePrefix: XUCHAO.spritePrefix, skill: XUCHAO.attackName,
+        describe: (s, attack) => [
+            `单体能量波伤害 ${amount(attack ?? XUCHAO.damage)}。入夜后${XUCHAO.summon.name}随他出战。`,
+            `双拳伤害 ${amount(xuchaoSummonAttackAt(s.heroCards?.living[XUCHAO.actorId]?.stars ?? 1))}。命中普通怪有 ${XUCHAO.summon.devourChance}% 概率吞噬，成功后冷却 ${secondsAtBattlePace(XUCHAO_DEVOUR_COOLDOWN[s.night?.xuchao?.rules ?? XUCHAO_RULES])} 秒。首领免疫。`,
+            `发射能量波有 ${XUCHAO.buff.chance}% 概率让同伴攻速和伤害提高 ${Math.round((XUCHAO.buff.speed - 1) * 100)}%，持续 ${secondsAtBattlePace(XUCHAO.buff.seconds)} 秒，可刷新。`
+        ].join("\n"), lore: XUCHAO.lore },
 ];
 
 // 只让卡片内容滚动。名单、详情和阵容顶部使用同一面板尺寸。
@@ -170,7 +178,7 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
         const cost = life ? heroStarCardCost(life.stars) : HERO_CARDS.recruitCards;
         const attack = life ? heroAttackAt(hero.id, life.stars, s.wave?.rhythm) : undefined;
         const aging = !!life && heroIsElder(life);
-        const lifeText = life ? `第 ${life.generation} 代 · ${life.stars} 星 · ${aging ? "晚年" : "壮年"} · 剩 ${life.years} 年` : "";
+        const lifeText = life ? `第 ${life.generation} 代 · ${life.stars} 星 · ${aging ? "衰老" : "健壮"} · 剩 ${life.years} 夜` : "";
         const card = new Laya.Sprite();
         const discovered = heroDiscovered(s, hero.id);
         card.name = discovered ? `heroCommittee:${hero.id}` : `heroCommittee:unknown:${index}`;
@@ -218,7 +226,7 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
                 if (!canAct() || !available) return;
                 ctx.confirmSpend({ title: `${action} · ${hero.name}`, actionText: `确认${action}`, image: `${hero.spritePrefix}_down_idle`,
                     detail: life ? `${life.stars} 星 → ${life.stars + 1} 星 · 基础攻击 ${growthPreview(attack!, nextAttack!)}`
-                        : `第 ${generation + 1} 代加入村庄，初始寿命 ${HERO_CARDS.startingYears} 年。`,
+                        : `第 ${generation + 1} 代加入村庄，初始寿命 ${HERO_CARDS.startingYears} 夜。`,
                     quantity: `${hero.name}卡 ×${amount(cost)}`, showBadge: true },
                 () => ctx.send({ type: "SPEND_HERO_CARDS", id: hero.id, stars: life?.stars ?? 0, generation }));
             }, C.gold, 50, canAct() && available);

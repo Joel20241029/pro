@@ -1,3 +1,4 @@
+import { XUCHAO } from "../config/XuchaoHeroConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { ERBAI } from "../config/ErbaiHeroConfig";
 import { DELIVERY_HERO } from "../config/DeliveryHeroConfig";
@@ -21,7 +22,16 @@ export function heroAvailable(state: GameState, id: unknown): id is HeroChoice {
 }
 
 export function heroAttackAt(id: HeroChoice, level: number, rhythm: WaveRhythm = CURRENT_WAVE_RHYTHM) {
-    const base = heroBaseDamage(id, rhythm), upgrades = level - HERO_TRAINING.initialLevel;
+    return attackAtLevel(heroBaseDamage(id, rhythm), level, rhythm);
+}
+
+/** 同伴随同一席位的等级成长，使用自己的基数和英雄的整数舍入。 */
+export function xuchaoSummonAttackAt(level: number, rhythm: WaveRhythm = CURRENT_WAVE_RHYTHM) {
+    return attackAtLevel(XUCHAO.summon.damage, level, rhythm);
+}
+
+function attackAtLevel(base: number, level: number, rhythm: WaveRhythm) {
+    const upgrades = level - HERO_TRAINING.initialLevel;
     const perHundred = base * (usesBalancedCombat(rhythm) ? REBALANCED_HERO_PERCENT : HERO_TRAINING.attackPerLevelPercent);
     // 百级整段先换算，避免高等级在百分数除法前丢失整数精度。
     return base + Math.floor(upgrades / 100) * perHundred + Math.round(upgrades % 100 * perHundred / 100);

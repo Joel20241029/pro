@@ -70,7 +70,7 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
     if (p.type === "build") {
         const height = Math.min(UI.panelHeight, availableHeight - 32);
         const box = ctx.modal("建设村落", "", true, { width: UI.panelWidth, height },
-            "费用标红表示尔币不足。扩建民居增加住房。");
+            "费用标红表示余额不足。扩建民居增加住房。");
         const hints = constructionHints(s, blocked);
         const gateEffect = `耐久上限 ${growthPreview(gateCapacity(s), gateCapacity({ ...s, gateLevel: s.gateLevel + 1 }))}`;
         const gateCost = upgradeCost("GATE", s.gateLevel);
@@ -179,7 +179,7 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
         staff.name = "TowerRosterLink";
         if (hints.staff) ctx.ui.cellActionBadge(garrison, "TowerStaffActionHint");
         const stats = towerStats(state, equipped, tower.level, operator), combat = card(box, 472, 115);
-        const entries = [["单发伤害", Math.floor(stats.damage)], ["每秒攻击", (operator ? stats.speed / stats.interval : 0).toFixed(2)], ["射程", Math.round(stats.range)]];
+        const entries = [["单发伤害", Math.floor(stats.damage)], ["每秒攻击", (operator ? RULE.battleSpeed * stats.speed / stats.interval : 0).toFixed(2)], ["射程", Math.round(stats.range)]];
         const inset = UI.frameText.compactX, columnWidth = (combat.width - 2 * inset) / entries.length;
         entries.forEach(([name, value], i) => {
             const x = inset + i * columnWidth;
@@ -269,7 +269,7 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
         const current = towerStats(state, equipped!, tower.level, operator), next = towerStats(state, selected, tower.level, operator);
         const entries: [string, string, string][] = [
             ["单发伤害", String(Math.floor(current.damage)), String(Math.floor(next.damage))],
-            ["每秒攻击", (operator ? current.speed / current.interval : 0).toFixed(2), (operator ? next.speed / next.interval : 0).toFixed(2)],
+            ["每秒攻击", (operator ? RULE.battleSpeed * current.speed / current.interval : 0).toFixed(2), (operator ? RULE.battleSpeed * next.speed / next.interval : 0).toFixed(2)],
             ["射程", String(Math.round(current.range)), String(Math.round(next.range))]
         ];
         if (showSlow) entries.push(["命中减速", Math.round(current.slow * 100) + "%", Math.round(next.slow * 100) + "%"]);

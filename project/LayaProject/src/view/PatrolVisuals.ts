@@ -1,6 +1,6 @@
 import { AnchoredTip } from "./AnchoredTip";
 import { SPEECH } from "./config/VillagerSpeechConfig";
-import { PATROL, PATROL_ACTOR_FRAMES, PATROL_SPIN_ACTOR_FRAME } from "../config/PatrolConfig";
+import { PATROL, PATROL_ACTOR_FRAMES, PATROL_SPIN_ACTOR_FRAME, PATROL_SPIN_TWIN } from "../config/PatrolConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import { appearanceSeed, APPEARANCE_DOMAIN } from "../game/EnemySeed";
 import type { GameLayout } from "./GameLayout";
@@ -96,6 +96,7 @@ export class PatrolVisuals {
             ? PATROL_WAITING_SPREAD * Math.max(0, 1 - Math.abs(angle ?? 0) / SPREAD_BLEND_ANGLE) : 0;
         const actors = [...(pair ?? patrol?.units ?? []), ...landing];
         const ready = !!spin?.canGather && !blocked && this.game.patrolDragReady;
+        const sameAppearance = spin?.solo || battle.base.night?.patrolSpinEntry === PATROL_SPIN_TWIN;
         actors.forEach((unit, i) => {
             const { root, body, focus } = this.nodes[i];
             root.visible = true;
@@ -104,7 +105,7 @@ export class PatrolVisuals {
             const at = patrolGroundPosition(layout, unit.at, onFoot ? booth : undefined, onFoot ? waitingSpread : 0);
             root.pos(at.x, at.y);
             const seed = appearanceSeed(APPEARANCE_DOMAIN.patrol, battle.base.rng.world, battle.base.day, unit.index);
-            const frame = spin?.solo ? PATROL_SPIN_ACTOR_FRAME : PATROL_ACTOR_FRAMES[seed % PATROL_ACTOR_FRAMES.length];
+            const frame = sameAppearance ? PATROL_SPIN_ACTOR_FRAME : PATROL_ACTOR_FRAMES[seed % PATROL_ACTOR_FRAMES.length];
             const width = this.art.widthForVisibleHeight(frame, PATROL_ACTOR_HEIGHT);
             this.art.applyFrame(body, frame, width);
             body.pos(0, -("lift" in unit ? (unit.lift as number ?? 0) : 0));

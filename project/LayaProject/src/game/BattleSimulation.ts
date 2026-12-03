@@ -1,3 +1,5 @@
+import { XUCHAO, isXuchaoRules } from "../config/XuchaoHeroConfig";
+import { XuchaoSortie, type XuchaoHit } from "./XuchaoSortie";
 import { STRAIGHT_ROAD, STRAIGHT_ROAD_V1, STRAIGHT_ROAD_V2 } from "../config/StraightRoadConfig";
 import { SeededRandom } from "./SeededRandom";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
@@ -80,7 +82,7 @@ export type CombatFeedback = { type: "shot"; shot: Shot; target: number; hurt: E
     { type: "poison"; hurt: Enemy[] } |
     { type: "zhouLove"; cleared: boolean; targets: Enemy[] } |
     { type: "patrolLanding"; at: RoadPoint; actor: number; tick: number; radius: number } |
-    ({ type: "heroHit"; tick: number; actorId?: HeroChoice } & HeroHit) | DeliveryEvent | ZhaoEvent | ErnanHit | ZhaiyiHit | ZhaiyiAura | ErbaiHit |
+    ({ type: "heroHit"; tick: number; actorId?: HeroChoice } & HeroHit) | DeliveryEvent | ZhaoEvent | ErnanHit | ZhaiyiHit | ZhaiyiAura | ErbaiHit | XuchaoHit |
     ({ type: "summon"; tick: number } & SummonCollision) |
     ({ type: "patrol"; tick: number } & SummonCollision);
 export class BattleSimulation {
@@ -106,6 +108,7 @@ export class BattleSimulation {
     readonly ernan: ErnanSortie | null;
     readonly zhaiyi: ZhaiyiSortie | null;
     readonly erbai: ErbaiSortie | null;
+    readonly xuchao: XuchaoSortie | null;
     summonCharge: SummonCharge | null = null;
     blastAt: Readonly<RoadPoint> | null = null;
     private tapWindow: { remaining: number; taps: number } | null = null;
@@ -201,10 +204,16 @@ export class BattleSimulation {
                 this.base.people, this.road, tour(ERBAI.actorId), fightScale, heroPressureAction(intense)?.erbaiReach,
                 state.wave.rhythm === WAVE_RHYTHM.cardTuned ? CARD_ERBAI_INTERVAL : this.rebalanced ? REBALANCED_ERBAI_INTERVAL : 1,
                 state.wave.rhythm === WAVE_RHYTHM.cardTuned) : null;
+        if (hasHero(XUCHAO.actorId) && (!isXuchaoRules(night.xuchao?.rules) ||
+            !night.heroAttack?.[XUCHAO.actorId] || night.heroFieldRules !== HERO_FIELD.continuousRules))
+            throw new Error("缺少点徐超的开夜快照");
+        this.xuchao = hasHero(XUCHAO.actorId)
+            ? new XuchaoSortie(night.heroAttack![XUCHAO.actorId]!, night.xuchao!, this.road, state.rng.world, state.day)
+            : null;
         this.scheduler = night.heroFieldRules !== undefined
             ? new HeroScheduler(this.road, (team ?? [selected!]).map(id => {
                 const actor = id === DELIVERY_HERO.actorId ? this.delivery : id === ZHAO.actorId ? this.zhao :
-                    id === ERNAN.actorId ? this.ernan : id === ZHAIYI.actorId ? this.zhaiyi : id === ERBAI.actorId ? this.erbai : this.meleeHero(id);
+                    id === ERNAN.actorId ? this.ernan : id === ZHAIYI.actorId ? this.zhaiyi : id === ERBAI.actorId ? this.erbai : id === XUCHAO.actorId ? this.xuchao : this.meleeHero(id);
                 return [id, actor!] as [HeroChoice, FieldActor];
             }), fightScale, night.heroFieldRules !== HERO_FIELD.rules, night.heroFieldRules === HERO_FIELD.continuousRules,
                 state.wave.rhythm) : null;
@@ -535,6 +544,10 @@ export class BattleSimulation {
         for (const ranged of [this.delivery, this.zhao]) {
             const event = ranged && advance(ranged.gravity ? ZHAO.actorId : DELIVERY_HERO.actorId, ranged);
             if (event) this.feedback.push(event);
+        }
+        if (this.xuchao && this.xuchao.spawnProgress(this.tick) >= 1) {
+            const order = this.scheduler!.order(XUCHAO.actorId, this.tick, heroTargets, coverage, frozen);
+            if (order) this.feedback.push(...this.xuchao.advance(this.tick, heroTargets, order));
         }
         // 读引爆这一战斗步的真实足点；同一步内先结算爆炸，再处理仍活着的触门敌人。
         if (this.blastAt && this.bellTicks === 1) this.detonate(this.blastAt);

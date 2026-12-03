@@ -196,9 +196,11 @@ export function drawFamilyPanel(ctx: PanelContext, s: GameState, p: FamilyView, 
             }, C.gold, 55);
             ctx.ui.cellActionBadge(card, "BirthActionHint");
         } else {
-            const status = reason ? reasonBesideCost(reason) ?? "尔币不足" : "暂不可迎接";
-            const note = ctx.ui.label(card, status, center + 20, 174, center - 38, 25, C.muted, true, 56);
-            note.align = "center"; note.valign = "middle"; note.leading = 4; note.overflow = Laya.Text.SHRINK;
+            const status = reason ? reasonBesideCost(reason) : "暂不可迎接";
+            if (status) {
+                const note = ctx.ui.label(card, status, center + 20, 174, center - 38, 25, C.muted, true, 56);
+                note.align = "center"; note.valign = "middle"; note.leading = 4; note.overflow = Laya.Text.SHRINK;
+            } else ctx.ui.costReason(card, "尔币不足", center + 20, 185, center - 38, 34, 25);
         }
     });
 }
