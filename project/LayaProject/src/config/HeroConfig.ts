@@ -65,8 +65,8 @@ export const ZHIZHUO_WHIRL = {
     duration: 1.75, pulseInterval: .25, cooldown: 4,
     // 半径接近常用近战有效范围。单个目标每秒输出接近普攻，目标上限控制首抽英雄的清场强度。
     radius: 96, targets: 4, damageMultiplier: 1.5,
-    // 每转一圈用半秒，让双瓶方向在游戏实显下仍可分辨。
-    turnSeconds: .5
+    // 一圈为 1/3 实际秒，守夜常速下正好 16 步，每个动作格持续 2 步。
+    turnSeconds: 1 / 3
 } as const;
 
 /** 第三名英雄在首领波后招募。用较低单击伤害换单体控制，随同波怪物生命倍率成长。

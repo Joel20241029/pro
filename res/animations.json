@@ -1134,7 +1134,7 @@
         "hero_zhizhuo_spin_right_1"
       ],
       "frameCount": 8,
-      "fps": 16,
+      "fps": 24,
       "loop": true,
       "restFrame": "hero_zhizhuo_spin_down_0",
       "category": "characters",

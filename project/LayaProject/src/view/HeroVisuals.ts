@@ -23,7 +23,7 @@ const ART = {
     arcRadius: 66, arcHeight: .72, arcTime: .19, arcSamples: 16, arcHalfSweep: 1.17, bladeWidth: 19
 } as const;
 /** 腰高和宽度按角色画布换算，与两瓶水平伸展的瓶底位置对齐。 */
-const WHIRL_ART = { lift: .40, reach: .54, ellipse: .34, ribbon: .065, curls: 3 } as const;
+const WHIRL_ART = { lift: .375, reach: .54, ellipse: .31, ribbon: .15, sweep: 2.65, curls: 3, flashTime: .10 } as const;
 
 export class HeroVisuals {
     readonly body = new Laya.Sprite();
@@ -109,7 +109,7 @@ export class HeroVisuals {
                 const { frameIds, canvas } = this.art.animation(this.model.spritePrefix + "_spin_loop");
                 // 方向只由真实战斗步推进。末次命中停留在已经播到的那一格。
                 const elapsed = Math.min(nightPose!.motionSeconds / battle!.normalPace, ZHIZHUO_WHIRL.duration);
-                const travelled = Math.floor(elapsed / ZHIZHUO_WHIRL.turnSeconds * frameIds.length);
+                const travelled = Math.floor(elapsed * frameIds.length / ZHIZHUO_WHIRL.turnSeconds + Number.EPSILON * frameIds.length);
                 const posesPerDirection = frameIds.length / 4;
                 const slot = (WHIRL_SLOT[direction] * posesPerDirection + travelled) % frameIds.length;
                 frame = frameIds[slot];
@@ -143,41 +143,40 @@ export class HeroVisuals {
                 const radius = width * WHIRL_ART.reach, height = radius * WHIRL_ART.ellipse;
                 const elapsed = nightPose!.motionSeconds / battle!.normalPace;
                 const sweep = elapsed / ZHIZHUO_WHIRL.turnSeconds * Math.PI * 2;
-                const energy = this.hasWhirlImpact ? "#fff2ae" : "#d8fff2";
-                // 前、后各绘半圈，背侧的风从角色身后穿过，迎面的风扫过酒瓶和身体。
+                const flash = this.whirlContactSince !== null && time - this.whirlContactSince < WHIRL_ART.flashTime;
+                const energy = flash ? "#fff6bd" : "#e4fff8";
+                // 两道风各从一只瓶底拖出。弧线由宽变细，并随向后旋转向外抬升。
                 for (const half of [0, 1]) {
-                    const layer = half ? behind : g, ring: number[] = [];
-                    for (let i = 0; i <= ART.arcSamples; i++) {
-                        const a = (half + i / ART.arcSamples) * Math.PI;
-                        ring.push(Math.cos(a) * radius, Math.sin(a) * height);
-                    }
-                    layer.drawLines(x, center, ring, "rgba(87,220,200,.42)", radius * .056);
+                    const layer = half ? behind : g;
                     for (let side = 0; side < 2; side++) {
-                        const front: number[] = [], back: number[] = [], edge: number[] = [];
+                        const front: number[] = [], back: number[] = [], core: number[] = [], inner: number[] = [];
                         for (let i = 0; i <= ART.arcSamples; i++) {
-                            const t = i / ART.arcSamples, a = sweep + side * Math.PI - 1.65 * t;
+                            const t = i / ART.arcSamples, a = sweep + side * Math.PI - WHIRL_ART.sweep * t;
                             const cos = Math.cos(a), sin = Math.sin(a);
                             if ((sin < 0 ? 1 : 0) !== half) continue;
-                            const tip = width * WHIRL_ART.ribbon * Math.sin(t * Math.PI) ** .75;
-                            front.push(cos * (radius + tip), sin * height + tip * .5);
-                            back.unshift(cos * (radius - tip), sin * height - tip * .6);
-                            edge.push(cos * radius, sin * height);
+                            const coreX = cos * radius * (1 + .08 * t);
+                            const coreY = sin * height - radius * .31 * t ** 1.5;
+                            const sweepWidth = width * WHIRL_ART.ribbon * Math.sin(t * Math.PI) ** .75 * (1 - .55 * t);
+                            front.push(coreX + cos * sweepWidth * .52, coreY + sweepWidth * .57);
+                            back.unshift(coreX - cos * sweepWidth * .58, coreY - sweepWidth * .62);
+                            core.push(coreX + cos * sweepWidth * .18, coreY + sweepWidth * .28);
+                            inner.unshift(coreX - cos * sweepWidth * .33, coreY - sweepWidth * .12);
                         }
-                        if (edge.length >= 6) {
-                            layer.drawPoly(x, center, front.concat(back), half ? "rgba(82,195,185,.42)" : "rgba(103,232,218,.72)");
-                            layer.drawLines(x, center, edge, energy, radius * .041);
+                        if (core.length >= 6) {
+                            layer.drawPoly(x, center, front.concat(back), half ? "rgba(53,184,164,.56)" : "rgba(71,214,192,.79)");
+                            layer.drawPoly(x, center, core.concat(inner), energy);
                         }
                     }
                 }
                 for (let i = 0; i < WHIRL_ART.curls; i++) {
-                    const a = sweep + i * Math.PI * 2 / WHIRL_ART.curls + Math.PI / 4;
+                    const a = sweep + i * Math.PI * 2 / WHIRL_ART.curls - Math.PI / 5;
                     const layer = Math.sin(a) < 0 ? behind : g, air: number[] = [];
                     for (let p = 0; p <= ART.arcSamples; p++) {
-                        const t = p / ART.arcSamples, bend = a + .80 * t;
-                        const expanded = radius * (1 + .16 * Math.sin(t * Math.PI));
-                        air.push(Math.cos(bend) * expanded, Math.sin(bend) * height - radius * .28 * t - 2);
+                        const t = p / ART.arcSamples, bend = a + .76 * t;
+                        const expanded = radius * (1.05 + .17 * Math.sin(t * Math.PI));
+                        air.push(Math.cos(bend) * expanded, Math.sin(bend) * height - radius * (.09 + .39 * t * t));
                     }
-                    layer.drawLines(x, center, air, i === 0 ? "rgba(233,255,248,.85)" : "rgba(163,239,225,.64)", radius * .04);
+                    layer.drawLines(x, center, air, i === 0 ? "rgba(232,255,248,.86)" : "rgba(133,225,210,.64)", radius * .046);
                 }
                 depth.push({ id: this.whirlBehind.name, y: foot - .005, node: this.whirlBehind });
                 top = foot + height;
