@@ -148,6 +148,7 @@ test('new wall-approach nights keep the wave plan and skills while reducing all 
         state.wave = generateWave(state, rhythm);
         applyCommand(state, { type: 'SET_HERO_TEAM', ids: ids.map(id => 'Hero:' + id) });
         applyCommand(state, { type: 'NIGHT' });
+        delete state.night.paceRules;
         return new BattleSimulation(state);
     };
     for (const [team, actors] of [
@@ -212,6 +213,7 @@ test('slow siege retimes an identical queue, slows every enemy, and only adds or
         const state = createLegacyHeroVillage(14);
         state.wave = generateWave(state, rhythm);
         applyCommand(state, { type: 'NIGHT' });
+        delete state.night.paceRules;
         return new BattleSimulation(state);
     });
     assert.equal(next.base.wave.entries.at(-1).tick, waveDifficulty(1, WAVE_RHYTHM.slowSiege).spawnTicks);

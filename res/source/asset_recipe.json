@@ -20226,18 +20226,18 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/zhizhuo-down-idle.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-walk-registered.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 168,
-        "h": 168
+        "w": 336,
+        "h": 336
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 168,
-        "h": 168
+        "w": 336,
+        "h": 336
       },
       "nineSlice": null,
       "mapping": "zhizhuo",
@@ -20261,10 +20261,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/zhizhuo-down-idle.png",
-        "sourceHash": "a544520fc1821c66b5df3c9f64d8ac98a708020c177f6ccfc979659371736114",
-        "sourceCellRgbaHash": "917017977ab75609f6fa4b1b5a159627b24b4f574b49fe951562d3d4baa84c00",
-        "outputHash": "39feaafb8aab6e1ca62fd7741adbd925a4ce9de573dba92e1feb880a5374c712"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-walk-registered.png",
+        "sourceHash": "6ebc168986ae7e23e85ffcf196597f1e030b9f477d317433c9cee3d978656a73",
+        "sourceCellRgbaHash": "1875f43de5da5038e0ebf62741a209356667ddda694ec05d756b50c40f533237",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-walk.png",
+        "masterHash": "b0022b7dd5e82feba21cc3ea0b9afb45328121d92e4eb1480ad49a3c7127340c",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 443,
+          "h": 443
+        },
+        "outputHash": "b5cd212e7bd7e0a3691dfc4d78494bebe42312073c8c295b640c3b13bf82376d"
       }
     },
     {
@@ -20302,18 +20310,20 @@
       "usage": "英雄四向资源或委员会静态图",
       "bundle": "base",
       "provenance": {
-        "renderer": "tools/hd2d/render-expressive-cast.py",
-        "source": "source/rendered2d/production/expressive-cast/masters/front.png",
-        "sourceHash": "3eaf6e0caf33b4f21b99e14e89f0068b2174dccc03e8789ef7f818a86381df37",
-        "outputHash": "5efb20e29ac51aab30883d67867b2e95975f5f789cc7db72361a5061314fc899",
-        "crop": [
-          0,
-          0,
-          144,
-          144
-        ],
+        "source": "source/rendered2d/production/expressive-cast/frames/zhizhuo_portrait.png",
+        "sourceHash": "d9bb2abb8df95e3748e94f56925615a166fa22ca4e7d4e9f29494e9bb63569a7",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-walk.png",
+        "masterHash": "b0022b7dd5e82feba21cc3ea0b9afb45328121d92e4eb1480ad49a3c7127340c",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 443,
+          "h": 443
+        },
+        "method": "originalFrontCel",
+        "fullCanvas": true,
         "alphaCutoff": 0,
-        "fullCanvas": true
+        "outputHash": "6d4471762f2b2a612b4b09d47a1cfe2d414b5476dc8035d759648ddf614dd4f3"
       }
     },
     {
@@ -20328,18 +20338,18 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-down-walk.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-walk-registered.png",
       "sourceRect": {
-        "x": 0,
+        "x": 336,
         "y": 0,
-        "w": 168,
-        "h": 168
+        "w": 336,
+        "h": 336
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 168,
-        "h": 168
+        "w": 336,
+        "h": 336
       },
       "nineSlice": null,
       "mapping": "zhizhuo",
@@ -20363,10 +20373,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-down-walk.png",
-        "sourceHash": "61b9350894165aacdffe8dada83cbf37b541b9210da3445fe7765aea8f569a8a",
-        "sourceCellRgbaHash": "384aea01f019652f75cd1ae08a467355a8ed28455828909c9273b2960bc93041",
-        "outputHash": "327164f289e4d04907634844d23e63c195530826e0118f4d34774c7d1451fabc"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-walk-registered.png",
+        "sourceHash": "6ebc168986ae7e23e85ffcf196597f1e030b9f477d317433c9cee3d978656a73",
+        "sourceCellRgbaHash": "77d82a3f13ccf193fafd55e16317c3a39b072204a66561c6c9abd4ee49995c0e",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-walk.png",
+        "masterHash": "b0022b7dd5e82feba21cc3ea0b9afb45328121d92e4eb1480ad49a3c7127340c",
+        "masterRect": {
+          "x": 444,
+          "y": 0,
+          "w": 444,
+          "h": 443
+        },
+        "outputHash": "4e63f17674301e988c47cc48081c1ae1b775bf42073b7d18e3bb4c65d8a01965"
       }
     },
     {
@@ -20381,18 +20399,18 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-down-walk.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-walk-registered.png",
       "sourceRect": {
-        "x": 168,
+        "x": 672,
         "y": 0,
-        "w": 168,
-        "h": 168
+        "w": 336,
+        "h": 336
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 168,
-        "h": 168
+        "w": 336,
+        "h": 336
       },
       "nineSlice": null,
       "mapping": "zhizhuo",
@@ -20416,10 +20434,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-down-walk.png",
-        "sourceHash": "61b9350894165aacdffe8dada83cbf37b541b9210da3445fe7765aea8f569a8a",
-        "sourceCellRgbaHash": "d47b3aa0b2e566bd529f5fa0d100ff8ec484ea648b4c71e355a9f2b8a2d1b886",
-        "outputHash": "af34d8bb1cbbdb3888a3a8fe549c3ba2663807412cc0102d2bb0938586660e77"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-walk-registered.png",
+        "sourceHash": "6ebc168986ae7e23e85ffcf196597f1e030b9f477d317433c9cee3d978656a73",
+        "sourceCellRgbaHash": "47bdb258476e8322d6bc075e653379466a837bcd0df5f8d446c5cd289c413310",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-walk.png",
+        "masterHash": "b0022b7dd5e82feba21cc3ea0b9afb45328121d92e4eb1480ad49a3c7127340c",
+        "masterRect": {
+          "x": 888,
+          "y": 0,
+          "w": 443,
+          "h": 443
+        },
+        "outputHash": "0943c4a3336b8d42c756b965612d4a673ca0bee46676e0f7229f35c4fcc19ed5"
       }
     },
     {
@@ -20434,18 +20460,18 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-down-walk.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-walk-registered.png",
       "sourceRect": {
-        "x": 336,
+        "x": 1008,
         "y": 0,
-        "w": 168,
-        "h": 168
+        "w": 336,
+        "h": 336
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 168,
-        "h": 168
+        "w": 336,
+        "h": 336
       },
       "nineSlice": null,
       "mapping": "zhizhuo",
@@ -20469,10 +20495,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-down-walk.png",
-        "sourceHash": "61b9350894165aacdffe8dada83cbf37b541b9210da3445fe7765aea8f569a8a",
-        "sourceCellRgbaHash": "d08bfe23a6586dd211dce804f2fbba9c5a61ddf375cb2226643d3bce71ca7e7c",
-        "outputHash": "24b59df7c2cb1b0882bc2c41e675dd595b74f4bbfe28f04d604b4d4f1ad64b95"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-walk-registered.png",
+        "sourceHash": "6ebc168986ae7e23e85ffcf196597f1e030b9f477d317433c9cee3d978656a73",
+        "sourceCellRgbaHash": "3288d08b5b586ca67c0fdc8512fbd88b2d7ac87ab61bd5a598c6fe227f25efdc",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-walk.png",
+        "masterHash": "b0022b7dd5e82feba21cc3ea0b9afb45328121d92e4eb1480ad49a3c7127340c",
+        "masterRect": {
+          "x": 1332,
+          "y": 0,
+          "w": 444,
+          "h": 443
+        },
+        "outputHash": "3c65c8ece1374a4eab67766191964fe9e0f83bb5d106b5f62f46e4b1ae35cef4"
       }
     },
     {
@@ -20487,18 +20521,18 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-down-walk.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-walk-registered.png",
       "sourceRect": {
-        "x": 504,
-        "y": 0,
-        "w": 168,
-        "h": 168
+        "x": 0,
+        "y": 336,
+        "w": 336,
+        "h": 336
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 168,
-        "h": 168
+        "w": 336,
+        "h": 336
       },
       "nineSlice": null,
       "mapping": "zhizhuo",
@@ -20522,10 +20556,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-down-walk.png",
-        "sourceHash": "61b9350894165aacdffe8dada83cbf37b541b9210da3445fe7765aea8f569a8a",
-        "sourceCellRgbaHash": "a422c25082ab38925cbf2d4071079ab19567293ed1325898abd7315d9d3afe24",
-        "outputHash": "e5154b9a3775510d90e92b3ef17f01b71b54fc1c4eb477d7d2484001a93be84e"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-walk-registered.png",
+        "sourceHash": "6ebc168986ae7e23e85ffcf196597f1e030b9f477d317433c9cee3d978656a73",
+        "sourceCellRgbaHash": "9636dcd17831455798bc94bb105652d0d5334ce7dbceb764ad07b21b68d2da57",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-walk.png",
+        "masterHash": "b0022b7dd5e82feba21cc3ea0b9afb45328121d92e4eb1480ad49a3c7127340c",
+        "masterRect": {
+          "x": 0,
+          "y": 444,
+          "w": 443,
+          "h": 444
+        },
+        "outputHash": "24d8f7ddf1a3070b24a5a302ccb26835449db90e27c7169b1864ba2ed3cd3175"
       }
     },
     {
@@ -20540,7 +20582,7 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/zhizhuo-down-attack.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-attack-registered.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -20575,10 +20617,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/zhizhuo-down-attack.png",
-        "sourceHash": "a0b4ca4f7bf3bfec9bf749b4edac30d90becbcb40b920d84658a21c61480b551",
-        "sourceCellRgbaHash": "3e17cf6fbeabd987f72f1fcf60f1769a235cea724dc366e40b479c24363de0d8",
-        "outputHash": "1ff71e177ee94306cce2590e7531268dcde4564b7903038813679c6316c01af3"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-attack-registered.png",
+        "sourceHash": "eb5a2a58911df864c9af9db77b204d6ecf9a6acbc89b08c6110f405642049082",
+        "sourceCellRgbaHash": "c60c6182a5ec0c2ea8384079d8c0c714ccde8d828e927a3aac590d9ec210946a",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-attack.png",
+        "masterHash": "25813dacd844c3b0259acf8bc7757713a479db34d15e44652d45a1029d36ac7f",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 443,
+          "h": 443
+        },
+        "outputHash": "44b9fad3e823b1b40e472ba5a91adc872f04cf778e984e545ac1ddfc8525643c"
       }
     },
     {
@@ -20593,9 +20643,9 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-down-attack.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-attack-registered.png",
       "sourceRect": {
-        "x": 0,
+        "x": 336,
         "y": 0,
         "w": 336,
         "h": 336
@@ -20628,10 +20678,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-down-attack.png",
-        "sourceHash": "dc7d94e1761f8930b85bea3cf96927502fbefe8aa0ef7f83eeb036057bd23053",
-        "sourceCellRgbaHash": "3acaae1573eb1f41804b032b0a5824a6777f7925a8e2768d21b4df55341e23f5",
-        "outputHash": "52847ed8e08bc04539544960c992fa34fe2113ee4c2ac372853a195d24d387bd"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-attack-registered.png",
+        "sourceHash": "eb5a2a58911df864c9af9db77b204d6ecf9a6acbc89b08c6110f405642049082",
+        "sourceCellRgbaHash": "b6fe3b6ce370a823bc4e756ba1b28dd697f9f02f165f77abf2eb4838cbc223cb",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-attack.png",
+        "masterHash": "25813dacd844c3b0259acf8bc7757713a479db34d15e44652d45a1029d36ac7f",
+        "masterRect": {
+          "x": 444,
+          "y": 0,
+          "w": 444,
+          "h": 443
+        },
+        "outputHash": "7c727c914c357fa45c9b2a451f223eab7aacbd6c5a78f93a030823f807112619"
       }
     },
     {
@@ -20646,9 +20704,9 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/zhizhuo-down-attack.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-attack-registered.png",
       "sourceRect": {
-        "x": 336,
+        "x": 672,
         "y": 0,
         "w": 336,
         "h": 336
@@ -20681,10 +20739,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/zhizhuo-down-attack.png",
-        "sourceHash": "a0b4ca4f7bf3bfec9bf749b4edac30d90becbcb40b920d84658a21c61480b551",
-        "sourceCellRgbaHash": "07559c7712f3037de677b6de32c43fec1f5c71cea3bbde2ec54c9c980a845b57",
-        "outputHash": "1330f7e13c0d09a5b7566549269791fbc9c975548d1379ad0f1ab937792fa70a"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-attack-registered.png",
+        "sourceHash": "eb5a2a58911df864c9af9db77b204d6ecf9a6acbc89b08c6110f405642049082",
+        "sourceCellRgbaHash": "b91786f675c7ff3ecf3422555598b7dbba4ec6605038fc38cfa85b515bcfd533",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-attack.png",
+        "masterHash": "25813dacd844c3b0259acf8bc7757713a479db34d15e44652d45a1029d36ac7f",
+        "masterRect": {
+          "x": 888,
+          "y": 0,
+          "w": 443,
+          "h": 443
+        },
+        "outputHash": "f4adcb5edddb06fc759c4e47eb0e637d2a6663c79b19849732e539b650ab1f53"
       }
     },
     {
@@ -20699,9 +20765,9 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-down-attack.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-attack-registered.png",
       "sourceRect": {
-        "x": 336,
+        "x": 1008,
         "y": 0,
         "w": 336,
         "h": 336
@@ -20734,10 +20800,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-down-attack.png",
-        "sourceHash": "dc7d94e1761f8930b85bea3cf96927502fbefe8aa0ef7f83eeb036057bd23053",
-        "sourceCellRgbaHash": "dd5f37f40c172caaa79fa63dc97c47d9d53b549afb187d02cf17293492f458c2",
-        "outputHash": "3beae5f096143a3b278d45fcf6b2f63489d92e72cd43a420d66063c28e5ba89a"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-attack-registered.png",
+        "sourceHash": "eb5a2a58911df864c9af9db77b204d6ecf9a6acbc89b08c6110f405642049082",
+        "sourceCellRgbaHash": "43f19e288bc419951ece3f3a73143e1db471dd58998df85e70d7ec933ab433d9",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-attack.png",
+        "masterHash": "25813dacd844c3b0259acf8bc7757713a479db34d15e44652d45a1029d36ac7f",
+        "masterRect": {
+          "x": 1332,
+          "y": 0,
+          "w": 444,
+          "h": 443
+        },
+        "outputHash": "37318ce9994d0417834fdf7657a73b10901e11097b8ad62bcc7ca203347d4d3e"
       }
     },
     {
@@ -20752,7 +20826,7 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-idle.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-walk-registered.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -20787,10 +20861,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-idle.png",
-        "sourceHash": "32b8eff9ea7cf0fbf966b56a2c0fb10593e069ddf0d2486f8c22792299acccac",
-        "sourceCellRgbaHash": "bf75de8ddf7dbe80983db75ffa067a35fa2c0dd8ef3383ff9c1d6094232f61ae",
-        "outputHash": "cd1e93e5176443793f4beaee7b416f7a89647d8a47287cf3ee3b504b53dc022f"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-walk-registered.png",
+        "sourceHash": "1be6781984cb3c209a4aa1aa609bae4b1dcfae50bd87b2d24aaae7cdba945cb7",
+        "sourceCellRgbaHash": "0e1e585d147a1bd0b1349234e3a0cfc8b856d336eb10878aca9eab58410ad01f",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-right-walk.png",
+        "masterHash": "ae336dfd1f57fba80b55033798eb3a746fe126601ad8c72bd76e983f8ab2151d",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 443,
+          "h": 443
+        },
+        "outputHash": "701372c6ab112b41b7ad2c30bbc77696cd04f3ef97a45192a0d237075655d8d4"
       }
     },
     {
@@ -20805,9 +20887,9 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-walk.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-walk-registered.png",
       "sourceRect": {
-        "x": 0,
+        "x": 336,
         "y": 0,
         "w": 336,
         "h": 336
@@ -20840,10 +20922,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-walk.png",
-        "sourceHash": "a68c1b658b2ba3a7a627748758d6e1c5d4bc869aad9eddeebda0e0ff0a5839b8",
-        "sourceCellRgbaHash": "38ed28d535a76b7bb2de2a8cfe76623496d2025929e74e789405a9d93c08b702",
-        "outputHash": "2ff14f1413ae2eba9fd1b595245e8efc404d3205123b7e393d629195c5c94f0b"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-walk-registered.png",
+        "sourceHash": "1be6781984cb3c209a4aa1aa609bae4b1dcfae50bd87b2d24aaae7cdba945cb7",
+        "sourceCellRgbaHash": "b4b8217c7e517990a4b3bda4cfa675de802f09571afbbbdc7a2bfaf20efa4790",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-right-walk.png",
+        "masterHash": "ae336dfd1f57fba80b55033798eb3a746fe126601ad8c72bd76e983f8ab2151d",
+        "masterRect": {
+          "x": 444,
+          "y": 0,
+          "w": 444,
+          "h": 443
+        },
+        "outputHash": "8384c7ce93a5fa004516f8bfa8b918487c356ce95877ddc10edd20737f68f125"
       }
     },
     {
@@ -20858,9 +20948,9 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-walk.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-walk-registered.png",
       "sourceRect": {
-        "x": 336,
+        "x": 672,
         "y": 0,
         "w": 336,
         "h": 336
@@ -20893,10 +20983,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-walk.png",
-        "sourceHash": "a68c1b658b2ba3a7a627748758d6e1c5d4bc869aad9eddeebda0e0ff0a5839b8",
-        "sourceCellRgbaHash": "0d1505f463250d6c4efef7d7823b95a756a317c81c23b678071fdf461128d889",
-        "outputHash": "04f6785ff57f8036aef0298d1ac48dad8035c0cf8bc5f50ef5379fa1f57348a7"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-walk-registered.png",
+        "sourceHash": "1be6781984cb3c209a4aa1aa609bae4b1dcfae50bd87b2d24aaae7cdba945cb7",
+        "sourceCellRgbaHash": "d714868789b17ca547746efa7a1c8cd03862298056503d481a7fade387d547ee",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-right-walk.png",
+        "masterHash": "ae336dfd1f57fba80b55033798eb3a746fe126601ad8c72bd76e983f8ab2151d",
+        "masterRect": {
+          "x": 888,
+          "y": 0,
+          "w": 443,
+          "h": 443
+        },
+        "outputHash": "e70a0938f96072ac47f65240b10094fe469b3d2d0d443490b8d0ef9193ac90a5"
       }
     },
     {
@@ -20911,60 +21009,7 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-walk.png",
-      "sourceRect": {
-        "x": 672,
-        "y": 0,
-        "w": 336,
-        "h": 336
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 336,
-        "h": 336
-      },
-      "nineSlice": null,
-      "mapping": "zhizhuo",
-      "animation": "hero_zhizhuo_right_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "英雄四向资源或委员会静态图",
-      "bundle": "battle",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 112,
-          "height": 112,
-          "pivot": {
-            "x": 56,
-            "y": 104.22222222222223
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-walk.png",
-        "sourceHash": "a68c1b658b2ba3a7a627748758d6e1c5d4bc869aad9eddeebda0e0ff0a5839b8",
-        "sourceCellRgbaHash": "cbeadb391c334722d14c5e30f80a65b2e22702137c8d94ed5e110ae61cce1ae1",
-        "outputHash": "768802c62ba56416cfcbf0853bc532204bf863fc418187b129fdd8f60326db52"
-      }
-    },
-    {
-      "id": "hero_zhizhuo_right_walk_3",
-      "label": "hero_zhizhuo_right_walk_3",
-      "category": "characters",
-      "categoryLabel": "文明里村委会",
-      "path": "runtime/characters/hero_zhizhuo_right_walk_3.png",
-      "width": 168,
-      "height": 168,
-      "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-walk.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-walk-registered.png",
       "sourceRect": {
         "x": 1008,
         "y": 0,
@@ -20999,10 +21044,79 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-walk.png",
-        "sourceHash": "a68c1b658b2ba3a7a627748758d6e1c5d4bc869aad9eddeebda0e0ff0a5839b8",
-        "sourceCellRgbaHash": "ac10914c971ca139bf809bdcef961197de60a2867310d13c9edce9bf7437bf7f",
-        "outputHash": "f47b490349ea6c86dcaebd4befe5cc92753560bbed22b72c710becdf053c75b4"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-walk-registered.png",
+        "sourceHash": "1be6781984cb3c209a4aa1aa609bae4b1dcfae50bd87b2d24aaae7cdba945cb7",
+        "sourceCellRgbaHash": "3e594007d7fc3eab5caf0bba3c0e5d976621a9ae51199d307b8cd7095ee5a04a",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-right-walk.png",
+        "masterHash": "ae336dfd1f57fba80b55033798eb3a746fe126601ad8c72bd76e983f8ab2151d",
+        "masterRect": {
+          "x": 1332,
+          "y": 0,
+          "w": 444,
+          "h": 443
+        },
+        "outputHash": "d758cd25a8443586a63976120541baabb05df585104a3935ee4698b4fbb232aa"
+      }
+    },
+    {
+      "id": "hero_zhizhuo_right_walk_3",
+      "label": "hero_zhizhuo_right_walk_3",
+      "category": "characters",
+      "categoryLabel": "文明里村委会",
+      "path": "runtime/characters/hero_zhizhuo_right_walk_3.png",
+      "width": 168,
+      "height": 168,
+      "pivot": {
+        "x": 84,
+        "y": 156.33333333333334
+      },
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-walk-registered.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 336,
+        "w": 336,
+        "h": 336
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "nineSlice": null,
+      "mapping": "zhizhuo",
+      "animation": "hero_zhizhuo_right_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "英雄四向资源或委员会静态图",
+      "bundle": "battle",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 112,
+          "height": 112,
+          "pivot": {
+            "x": 56,
+            "y": 104.22222222222223
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-walk-registered.png",
+        "sourceHash": "1be6781984cb3c209a4aa1aa609bae4b1dcfae50bd87b2d24aaae7cdba945cb7",
+        "sourceCellRgbaHash": "62f6899cb182574cb67f9b31fe20feca6fcb0791edf1a89728f60645466cc698",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-right-walk.png",
+        "masterHash": "ae336dfd1f57fba80b55033798eb3a746fe126601ad8c72bd76e983f8ab2151d",
+        "masterRect": {
+          "x": 0,
+          "y": 444,
+          "w": 443,
+          "h": 444
+        },
+        "outputHash": "dacdc2ccb1d99236b9b48ee5ce004d2c1cd2fdf4bc6e9b70144ae7cd4a085a4e"
       }
     },
     {
@@ -21017,7 +21131,7 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-attack.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-attack-registered.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -21052,10 +21166,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-attack.png",
-        "sourceHash": "c0b36aa67766221ec54b9ad5c40d7678f3503dd623be7763d1296ffdab1f8401",
-        "sourceCellRgbaHash": "5082f2eaf6a788fca5c506e58de4bd4fb47b6575bf3a09a7e1fa5a3d3aaf14af",
-        "outputHash": "e1fdcd8207edda30991ff7f8b262c892933be2426f19872fd764c6b442a3982e"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-attack-registered.png",
+        "sourceHash": "a9fe7b9a62b54d8c7983353a250b92a092168cf1ca2afe94f54b5d4c858eda28",
+        "sourceCellRgbaHash": "865d6d073ffe47e628629340514b4b6c4921b8a170f5e58473b78783f3ce66a1",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-right-attack.png",
+        "masterHash": "d5a879f9205bd0579cabde31268627d581a40e04e8231a4dbe21bc395c78be1b",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 443,
+          "h": 443
+        },
+        "outputHash": "657008465beb385747611d4821531fe7d4e01aed7fdabc6d82a60e07a38dc916"
       }
     },
     {
@@ -21070,7 +21192,7 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-attack.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-attack-registered.png",
       "sourceRect": {
         "x": 336,
         "y": 0,
@@ -21105,10 +21227,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-attack.png",
-        "sourceHash": "c0b36aa67766221ec54b9ad5c40d7678f3503dd623be7763d1296ffdab1f8401",
-        "sourceCellRgbaHash": "7cce966be7d3b1c5afcf2d4fadfa8f67bc3a43d46704d57bc527edd70547644f",
-        "outputHash": "3b6083b80e89e6182d66d24137200611305b88fe4723ff71c26e078e456d465c"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-attack-registered.png",
+        "sourceHash": "a9fe7b9a62b54d8c7983353a250b92a092168cf1ca2afe94f54b5d4c858eda28",
+        "sourceCellRgbaHash": "a840d97c5a01f6326682e0c8fc054dea73732122e97f3de07181209cce17f9e9",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-right-attack.png",
+        "masterHash": "d5a879f9205bd0579cabde31268627d581a40e04e8231a4dbe21bc395c78be1b",
+        "masterRect": {
+          "x": 444,
+          "y": 0,
+          "w": 444,
+          "h": 443
+        },
+        "outputHash": "97afcbd95ebd2125fcc23e0497a77f73d5a4b4bc698ea96162a3ff26909ad046"
       }
     },
     {
@@ -21123,7 +21253,7 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-attack.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-attack-registered.png",
       "sourceRect": {
         "x": 672,
         "y": 0,
@@ -21158,10 +21288,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-attack.png",
-        "sourceHash": "c0b36aa67766221ec54b9ad5c40d7678f3503dd623be7763d1296ffdab1f8401",
-        "sourceCellRgbaHash": "ddfa5e09751c3bd78de4ac7e219269c3c23c06abad2e5ef258549315a810b5d0",
-        "outputHash": "e971ce0e4f3fc5e169634e9b85c8967790bcfd49c9702fcd39265382a36cc16b"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-attack-registered.png",
+        "sourceHash": "a9fe7b9a62b54d8c7983353a250b92a092168cf1ca2afe94f54b5d4c858eda28",
+        "sourceCellRgbaHash": "7fa0a61025421e437e73fb5769278dc0456baf72842e59b5f0838f6e03743bc4",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-right-attack.png",
+        "masterHash": "d5a879f9205bd0579cabde31268627d581a40e04e8231a4dbe21bc395c78be1b",
+        "masterRect": {
+          "x": 888,
+          "y": 0,
+          "w": 443,
+          "h": 443
+        },
+        "outputHash": "e5fec95dbb7b590beed17625c16134c534d382e61f0ed8f3e8dea5131b6312f8"
       }
     },
     {
@@ -21176,7 +21314,7 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-attack.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-attack-registered.png",
       "sourceRect": {
         "x": 1008,
         "y": 0,
@@ -21211,10 +21349,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-attack.png",
-        "sourceHash": "c0b36aa67766221ec54b9ad5c40d7678f3503dd623be7763d1296ffdab1f8401",
-        "sourceCellRgbaHash": "230c3e12f761d28fc0c6913a6bf83280b1b7982621a7f360931bbb9c5e8d1887",
-        "outputHash": "af48d577c6be09b659b68e993b0d65b92e5e241d7a5a235387c5c425e1c2e5c3"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-attack-registered.png",
+        "sourceHash": "a9fe7b9a62b54d8c7983353a250b92a092168cf1ca2afe94f54b5d4c858eda28",
+        "sourceCellRgbaHash": "05dccd79688e2c3736aa73295a9cfc14265693f652fce0d5272f1a94e8785c81",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-right-attack.png",
+        "masterHash": "d5a879f9205bd0579cabde31268627d581a40e04e8231a4dbe21bc395c78be1b",
+        "masterRect": {
+          "x": 1332,
+          "y": 0,
+          "w": 444,
+          "h": 443
+        },
+        "outputHash": "59c1e7c8be23ae2ff6160b5ceb2d6ce9ec7365c7b546cfa3f989cb126392d7bf"
       }
     },
     {
@@ -21229,18 +21375,18 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-idle.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-walk-registered.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 168,
-        "h": 168
+        "w": 336,
+        "h": 336
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 168,
-        "h": 168
+        "w": 336,
+        "h": 336
       },
       "nineSlice": null,
       "mapping": "zhizhuo",
@@ -21264,10 +21410,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-idle.png",
-        "sourceHash": "e1a24d4ec65bb743cdceb3693586267c67e62e2d568c6b896ea6683920f6fb78",
-        "sourceCellRgbaHash": "b180a2dd9441df54d3d58c75d958f371b74f7072453093c1f48d14a42ae29766",
-        "outputHash": "904f89c9cacb050d3a881d60e2e7d5e04d995f23fc28643e0380061443f99404"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-walk-registered.png",
+        "sourceHash": "f24b00a96b68612aa84e3ea75ac56ef64283c4dbafef160fe89342b72288cee9",
+        "sourceCellRgbaHash": "5bade28127e752bf67f873e39b0a3a140a3f1c2287bfc6ca076f4486e90c73c4",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-up-walk.png",
+        "masterHash": "dff086e3321be6ca1e99386669a1bd518047c5bb62831e652747034c88275a30",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 443,
+          "h": 443
+        },
+        "outputHash": "8309e0973dfff8e5a43ecee09dd809a7429f10db6db94f9e60aa14f25936450d"
       }
     },
     {
@@ -21282,18 +21436,18 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-walk.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-walk-registered.png",
       "sourceRect": {
-        "x": 504,
-        "y": 0,
-        "w": 168,
-        "h": 168
+        "x": 0,
+        "y": 336,
+        "w": 336,
+        "h": 336
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 168,
-        "h": 168
+        "w": 336,
+        "h": 336
       },
       "nineSlice": null,
       "mapping": "zhizhuo",
@@ -21317,10 +21471,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-walk.png",
-        "sourceHash": "818cfe9a6bde19d1147652b78229588a74e16de93fbd5d05e0ce7b550aafea56",
-        "sourceCellRgbaHash": "a3a3c947d5e737523fede82f3a51b69aba9c9f6970d331ab411da34f18efa6dd",
-        "outputHash": "49b6887a9968d36016ec053ad5feeb3ded31d01b179ef24402a072e4dda51f71"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-walk-registered.png",
+        "sourceHash": "f24b00a96b68612aa84e3ea75ac56ef64283c4dbafef160fe89342b72288cee9",
+        "sourceCellRgbaHash": "cdf515e7884c09dcd0b153f7c7bd4e4a1ca54aedea41bd72ba9345e59fd8510e",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-up-walk.png",
+        "masterHash": "dff086e3321be6ca1e99386669a1bd518047c5bb62831e652747034c88275a30",
+        "masterRect": {
+          "x": 0,
+          "y": 444,
+          "w": 443,
+          "h": 444
+        },
+        "outputHash": "0c32f3933fe7bcf88383ae03b60fa340852b3d73acf6ac7e13e2b53fb0a51e43"
       }
     },
     {
@@ -21335,18 +21497,18 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-walk.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-walk-registered.png",
       "sourceRect": {
-        "x": 0,
-        "y": 168,
-        "w": 168,
-        "h": 168
+        "x": 336,
+        "y": 336,
+        "w": 336,
+        "h": 336
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 168,
-        "h": 168
+        "w": 336,
+        "h": 336
       },
       "nineSlice": null,
       "mapping": "zhizhuo",
@@ -21370,10 +21532,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-walk.png",
-        "sourceHash": "818cfe9a6bde19d1147652b78229588a74e16de93fbd5d05e0ce7b550aafea56",
-        "sourceCellRgbaHash": "524b46d6fec4628ef64f730795442a394a7587bfaa1f839baa99119e9ec1f1b7",
-        "outputHash": "2d74583dd258c681e507d0d5a5a963dea5277f2f608f777412ca66d9d9e3472a"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-walk-registered.png",
+        "sourceHash": "f24b00a96b68612aa84e3ea75ac56ef64283c4dbafef160fe89342b72288cee9",
+        "sourceCellRgbaHash": "9ffdb4921c4db9fabd351486dba6db29f15e0aa3fee1c5e91a4f35783c4aedb1",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-up-walk.png",
+        "masterHash": "dff086e3321be6ca1e99386669a1bd518047c5bb62831e652747034c88275a30",
+        "masterRect": {
+          "x": 444,
+          "y": 444,
+          "w": 444,
+          "h": 444
+        },
+        "outputHash": "01b418acc7bad47080a59222856d572aa484dbf2dad2418671d74d59707d6d94"
       }
     },
     {
@@ -21388,18 +21558,18 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-walk.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-walk-registered.png",
       "sourceRect": {
-        "x": 168,
-        "y": 168,
-        "w": 168,
-        "h": 168
+        "x": 672,
+        "y": 336,
+        "w": 336,
+        "h": 336
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 168,
-        "h": 168
+        "w": 336,
+        "h": 336
       },
       "nineSlice": null,
       "mapping": "zhizhuo",
@@ -21423,10 +21593,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-walk.png",
-        "sourceHash": "818cfe9a6bde19d1147652b78229588a74e16de93fbd5d05e0ce7b550aafea56",
-        "sourceCellRgbaHash": "b18bdc5edb69d849adff7e55ed6674569f756a228602815a54ec12ed6ebe7856",
-        "outputHash": "a6c5a5f9d5575d051e77c8853b255578edf8960e33073d646681d5b5b4431a0d"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-walk-registered.png",
+        "sourceHash": "f24b00a96b68612aa84e3ea75ac56ef64283c4dbafef160fe89342b72288cee9",
+        "sourceCellRgbaHash": "0496c57f3fa6a2a3af2afedaf4d1836d395e0f1636b2114e15d63551a87cc7fb",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-up-walk.png",
+        "masterHash": "dff086e3321be6ca1e99386669a1bd518047c5bb62831e652747034c88275a30",
+        "masterRect": {
+          "x": 888,
+          "y": 444,
+          "w": 443,
+          "h": 444
+        },
+        "outputHash": "e4a3ac9751be4342fd687865571d895ba221f0d2b60c6ad8ace78439e88145a0"
       }
     },
     {
@@ -21441,7 +21619,7 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-attack.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-attack-registered.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -21476,10 +21654,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-attack.png",
-        "sourceHash": "20db7b3cef2fcc3bf3cba6dada5387bc7fbd6b6d3a60757e0bc2c7eab672de86",
-        "sourceCellRgbaHash": "9d9f8de1331cbe403dcb23dfc28050c19cc31236e6a44bf37ba673efe933492f",
-        "outputHash": "c03bf66ac7651f2b525152f5767fb2456ee3a6f44c4890079df3503d3bcb0076"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-attack-registered.png",
+        "sourceHash": "e229d58510996d9174522aa939d38ed816f60353b68f480e192794682d90fd33",
+        "sourceCellRgbaHash": "5900998364c105cde13fe0ff6737ea407bf7d1157c12c073ea6757f137432a76",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-up-attack.png",
+        "masterHash": "33ad78eb2d309b52feaeda19f5bec7f7cbda0f59c17ebe838acf3563abc3fddf",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 443,
+          "h": 443
+        },
+        "outputHash": "42e795448345a1b5732b7941f8b0811ccdb441336e11e840c23fdc5683bd5d5a"
       }
     },
     {
@@ -21494,7 +21680,7 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-attack.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-attack-registered.png",
       "sourceRect": {
         "x": 336,
         "y": 0,
@@ -21529,10 +21715,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-attack.png",
-        "sourceHash": "20db7b3cef2fcc3bf3cba6dada5387bc7fbd6b6d3a60757e0bc2c7eab672de86",
-        "sourceCellRgbaHash": "79b5d851ff956136227d0f8b6f9b7a5cc9ccf319e08b6e0637e1a88fa707694e",
-        "outputHash": "a272fbb87dd0250e6a6a4b8a805ffb015f25fd2d54675bfb1a1c7163d29c2503"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-attack-registered.png",
+        "sourceHash": "e229d58510996d9174522aa939d38ed816f60353b68f480e192794682d90fd33",
+        "sourceCellRgbaHash": "aef1d62ee908031a3ae23b330672d9dc456819ade74870e45c9e70bc9cecb539",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-up-attack.png",
+        "masterHash": "33ad78eb2d309b52feaeda19f5bec7f7cbda0f59c17ebe838acf3563abc3fddf",
+        "masterRect": {
+          "x": 444,
+          "y": 0,
+          "w": 444,
+          "h": 443
+        },
+        "outputHash": "400bfbc78c7fe7e1aedc93f502891a75660c4a39e92f630280f570f248b98dbc"
       }
     },
     {
@@ -21547,7 +21741,7 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-attack.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-attack-registered.png",
       "sourceRect": {
         "x": 672,
         "y": 0,
@@ -21582,10 +21776,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-attack.png",
-        "sourceHash": "20db7b3cef2fcc3bf3cba6dada5387bc7fbd6b6d3a60757e0bc2c7eab672de86",
-        "sourceCellRgbaHash": "1e03110d6c40b6a71ba00a005d55a6f9ca7520de337e852435e7c0098be0e164",
-        "outputHash": "2b574e06a07b92463eff7e5599b23c30fb34174d7f11bdc5305907613024c163"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-attack-registered.png",
+        "sourceHash": "e229d58510996d9174522aa939d38ed816f60353b68f480e192794682d90fd33",
+        "sourceCellRgbaHash": "aa8cd81195ac3b5173296ad62fc5d36da345d53e6b65aea5a53058bc7462cfef",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-up-attack.png",
+        "masterHash": "33ad78eb2d309b52feaeda19f5bec7f7cbda0f59c17ebe838acf3563abc3fddf",
+        "masterRect": {
+          "x": 888,
+          "y": 0,
+          "w": 443,
+          "h": 443
+        },
+        "outputHash": "4996078f8db055f8ddc556a3861b0c0f237111a6f0bf751c95bae6c5e538ed42"
       }
     },
     {
@@ -21600,7 +21802,7 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-attack.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-attack-registered.png",
       "sourceRect": {
         "x": 1008,
         "y": 0,
@@ -21635,10 +21837,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-attack.png",
-        "sourceHash": "20db7b3cef2fcc3bf3cba6dada5387bc7fbd6b6d3a60757e0bc2c7eab672de86",
-        "sourceCellRgbaHash": "aa3988e6ac8d9efad0fcd3ccd4f56d879c1d6a82d38cb66a4838dfad76f329ac",
-        "outputHash": "738db7ac7ca4b43ae22ac602eac9fa5fdabdc0ca3b220fae280478fc68200341"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-attack-registered.png",
+        "sourceHash": "e229d58510996d9174522aa939d38ed816f60353b68f480e192794682d90fd33",
+        "sourceCellRgbaHash": "1883018099e06a3d45201a16851d1ef86739841b14a09e256b61a65241d3657a",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-up-attack.png",
+        "masterHash": "33ad78eb2d309b52feaeda19f5bec7f7cbda0f59c17ebe838acf3563abc3fddf",
+        "masterRect": {
+          "x": 1332,
+          "y": 0,
+          "w": 444,
+          "h": 443
+        },
+        "outputHash": "7afa39df62757b33925b438b0ae5d31323c7ab8c3721c5e2bcfe89b7970c6cf8"
       }
     },
     {
@@ -28590,18 +28800,18 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-down-walk.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-walk-registered.png",
       "sourceRect": {
-        "x": 0,
-        "y": 168,
-        "w": 168,
-        "h": 168
+        "x": 336,
+        "y": 336,
+        "w": 336,
+        "h": 336
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 168,
-        "h": 168
+        "w": 336,
+        "h": 336
       },
       "nineSlice": null,
       "mapping": "zhizhuo",
@@ -28625,10 +28835,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-down-walk.png",
-        "sourceHash": "61b9350894165aacdffe8dada83cbf37b541b9210da3445fe7765aea8f569a8a",
-        "sourceCellRgbaHash": "f49cbb9ca2e54291792a228fca9023c5a7eea656414048226615e59b481e667c",
-        "outputHash": "700e095af5c97d11c83d1862612df849fc8e027d652e9a3a8b3b6163c0fa3156"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-walk-registered.png",
+        "sourceHash": "6ebc168986ae7e23e85ffcf196597f1e030b9f477d317433c9cee3d978656a73",
+        "sourceCellRgbaHash": "73d474b5bee1976fd73d7aad7eed48a028f69dcc71b93d07567d5ceaeb917891",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-walk.png",
+        "masterHash": "b0022b7dd5e82feba21cc3ea0b9afb45328121d92e4eb1480ad49a3c7127340c",
+        "masterRect": {
+          "x": 444,
+          "y": 444,
+          "w": 444,
+          "h": 444
+        },
+        "outputHash": "eb7087ea7604c46131395813a3ba4bf5cc072573d63669dbbb25886327bc0236"
       }
     },
     {
@@ -28643,18 +28861,18 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-down-walk.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-walk-registered.png",
       "sourceRect": {
-        "x": 168,
-        "y": 168,
-        "w": 168,
-        "h": 168
+        "x": 672,
+        "y": 336,
+        "w": 336,
+        "h": 336
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 168,
-        "h": 168
+        "w": 336,
+        "h": 336
       },
       "nineSlice": null,
       "mapping": "zhizhuo",
@@ -28678,10 +28896,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-down-walk.png",
-        "sourceHash": "61b9350894165aacdffe8dada83cbf37b541b9210da3445fe7765aea8f569a8a",
-        "sourceCellRgbaHash": "5bdbe873ceb4752f1ee29c661885063c2814df906b347fd01399d2eb10f3613e",
-        "outputHash": "af45cf2fbb7d3f82ec0e05575a4b02e8419716702c0ee80563b431e26b930311"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-walk-registered.png",
+        "sourceHash": "6ebc168986ae7e23e85ffcf196597f1e030b9f477d317433c9cee3d978656a73",
+        "sourceCellRgbaHash": "09c1436100d5ccead49c51c30b4f36f3c1c526a9d5d9a4ebc403e8317118817f",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-walk.png",
+        "masterHash": "b0022b7dd5e82feba21cc3ea0b9afb45328121d92e4eb1480ad49a3c7127340c",
+        "masterRect": {
+          "x": 888,
+          "y": 444,
+          "w": 443,
+          "h": 444
+        },
+        "outputHash": "c0d627fa40d96da8c1285529273406ee0981e04388ee0f90ec56856cbe543318"
       }
     },
     {
@@ -28696,18 +28922,18 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-walk.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-walk-registered.png",
       "sourceRect": {
-        "x": 0,
+        "x": 336,
         "y": 0,
-        "w": 168,
-        "h": 168
+        "w": 336,
+        "h": 336
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 168,
-        "h": 168
+        "w": 336,
+        "h": 336
       },
       "nineSlice": null,
       "mapping": "zhizhuo",
@@ -28731,10 +28957,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-walk.png",
-        "sourceHash": "818cfe9a6bde19d1147652b78229588a74e16de93fbd5d05e0ce7b550aafea56",
-        "sourceCellRgbaHash": "ac09ba57ab9274029abe8fed42b68329af0f7cb2e31622324aef27c466dc2334",
-        "outputHash": "c9f31b4506687957d2920934beb90d1f5135661e4f991662baa86ccb2e3bdfe5"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-walk-registered.png",
+        "sourceHash": "f24b00a96b68612aa84e3ea75ac56ef64283c4dbafef160fe89342b72288cee9",
+        "sourceCellRgbaHash": "903ed02eed1fe62014e4b039340312cba434834c89b587afd5470083e259a70e",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-up-walk.png",
+        "masterHash": "dff086e3321be6ca1e99386669a1bd518047c5bb62831e652747034c88275a30",
+        "masterRect": {
+          "x": 444,
+          "y": 0,
+          "w": 444,
+          "h": 443
+        },
+        "outputHash": "467eabf68f6bebcc0296e33679b5d83bca6c8330a0a6287ed918c1f632d6d740"
       }
     },
     {
@@ -28749,18 +28983,18 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-walk.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-walk-registered.png",
       "sourceRect": {
-        "x": 168,
+        "x": 672,
         "y": 0,
-        "w": 168,
-        "h": 168
+        "w": 336,
+        "h": 336
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 168,
-        "h": 168
+        "w": 336,
+        "h": 336
       },
       "nineSlice": null,
       "mapping": "zhizhuo",
@@ -28784,10 +29018,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-walk.png",
-        "sourceHash": "818cfe9a6bde19d1147652b78229588a74e16de93fbd5d05e0ce7b550aafea56",
-        "sourceCellRgbaHash": "5ab3d27e6f6987cad03a0ee19fa21f7518046ada59c93986ec7b7b710c80a36c",
-        "outputHash": "78c676e8096b353875e41ae34fd3281e979da5ec57d0eadf7e1f985ab6bcf083"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-walk-registered.png",
+        "sourceHash": "f24b00a96b68612aa84e3ea75ac56ef64283c4dbafef160fe89342b72288cee9",
+        "sourceCellRgbaHash": "6b7c52abce281768418cb6b8ba2c2b53c4bdb274d63ba9da227ebe8f2972f99c",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-up-walk.png",
+        "masterHash": "dff086e3321be6ca1e99386669a1bd518047c5bb62831e652747034c88275a30",
+        "masterRect": {
+          "x": 888,
+          "y": 0,
+          "w": 443,
+          "h": 443
+        },
+        "outputHash": "0364346086333d8ab3cca858e88520c7447a01cdf358898edbacfac6db0cfd02"
       }
     },
     {
@@ -28802,18 +29044,18 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-walk.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-walk-registered.png",
       "sourceRect": {
-        "x": 336,
+        "x": 1008,
         "y": 0,
-        "w": 168,
-        "h": 168
+        "w": 336,
+        "h": 336
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 168,
-        "h": 168
+        "w": 336,
+        "h": 336
       },
       "nineSlice": null,
       "mapping": "zhizhuo",
@@ -28837,10 +29079,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-walk.png",
-        "sourceHash": "818cfe9a6bde19d1147652b78229588a74e16de93fbd5d05e0ce7b550aafea56",
-        "sourceCellRgbaHash": "06a749043e26fccc8a38b1c20fb342d526103a4ef93a8bbf687318bb08472eab",
-        "outputHash": "a2bc4494919385c38b139c4628da370fa2e12c9c527d0527c534ec63620f37cb"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-walk-registered.png",
+        "sourceHash": "f24b00a96b68612aa84e3ea75ac56ef64283c4dbafef160fe89342b72288cee9",
+        "sourceCellRgbaHash": "6a35b4e70629945a96ae250efebea767ada6fc37cb480dd0410a07721fd2346e",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-up-walk.png",
+        "masterHash": "dff086e3321be6ca1e99386669a1bd518047c5bb62831e652747034c88275a30",
+        "masterRect": {
+          "x": 1332,
+          "y": 0,
+          "w": 444,
+          "h": 443
+        },
+        "outputHash": "64f3734453471963590d4110f0650a6e76d68523aae4449d6e2774f32eab9fcf"
       }
     },
     {
@@ -29293,377 +29543,6 @@
           2052,
           480
         ]
-      }
-    },
-    {
-      "id": "hero_zhizhuo_down_attack_4",
-      "label": "hero_zhizhuo_down_attack_4",
-      "category": "characters",
-      "categoryLabel": "文明里村委会",
-      "path": "runtime/characters/hero_zhizhuo_down_attack_4.png",
-      "width": 168,
-      "height": 168,
-      "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/zhizhuo-down-attack.png",
-      "sourceRect": {
-        "x": 672,
-        "y": 0,
-        "w": 336,
-        "h": 336
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 336,
-        "h": 336
-      },
-      "nineSlice": null,
-      "mapping": "zhizhuo",
-      "animation": "hero_zhizhuo_down_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "英雄四向资源或委员会静态图",
-      "bundle": "battle",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 112,
-          "height": 112,
-          "pivot": {
-            "x": 56,
-            "y": 104.22222222222223
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/zhizhuo-down-attack.png",
-        "sourceHash": "a0b4ca4f7bf3bfec9bf749b4edac30d90becbcb40b920d84658a21c61480b551",
-        "sourceCellRgbaHash": "7276f6fa5c61abc6d7637249abb64e9d030a73b0144ab14c24072c85ec3107d9",
-        "outputHash": "eb2356791295695cd2af2dc72fb3b2e4050cc14dd7e07681fbd4df6715adf112"
-      }
-    },
-    {
-      "id": "hero_zhizhuo_down_attack_6",
-      "label": "hero_zhizhuo_down_attack_6",
-      "category": "characters",
-      "categoryLabel": "文明里村委会",
-      "path": "runtime/characters/hero_zhizhuo_down_attack_6.png",
-      "width": 168,
-      "height": 168,
-      "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/zhizhuo-down-attack.png",
-      "sourceRect": {
-        "x": 1008,
-        "y": 0,
-        "w": 336,
-        "h": 336
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 336,
-        "h": 336
-      },
-      "nineSlice": null,
-      "mapping": "zhizhuo",
-      "animation": "hero_zhizhuo_down_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "英雄四向资源或委员会静态图",
-      "bundle": "battle",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 112,
-          "height": 112,
-          "pivot": {
-            "x": 56,
-            "y": 104.22222222222223
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/zhizhuo-down-attack.png",
-        "sourceHash": "a0b4ca4f7bf3bfec9bf749b4edac30d90becbcb40b920d84658a21c61480b551",
-        "sourceCellRgbaHash": "fe6e6cac8c1adb0d8f6486b3c026ce2e60bfb28da4a8d316187c2ece61488bf1",
-        "outputHash": "a1556838c73bc213ecae283edbb5921b347317811213dded27474a80a34e579f"
-      }
-    },
-    {
-      "id": "hero_zhizhuo_up_attack_4",
-      "label": "hero_zhizhuo_up_attack_4",
-      "category": "characters",
-      "categoryLabel": "文明里村委会",
-      "path": "runtime/characters/hero_zhizhuo_up_attack_4.png",
-      "width": 168,
-      "height": 168,
-      "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-attack.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 336,
-        "w": 336,
-        "h": 336
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 336,
-        "h": 336
-      },
-      "nineSlice": null,
-      "mapping": "zhizhuo",
-      "animation": "hero_zhizhuo_up_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "英雄四向资源或委员会静态图",
-      "bundle": "battle",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 112,
-          "height": 112,
-          "pivot": {
-            "x": 56,
-            "y": 104.22222222222223
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-attack.png",
-        "sourceHash": "20db7b3cef2fcc3bf3cba6dada5387bc7fbd6b6d3a60757e0bc2c7eab672de86",
-        "sourceCellRgbaHash": "12d731f9b0f56918af7015ee3aa3a02cb5c9474bdc8f752ee1849b83d5ac5b75",
-        "outputHash": "8e46860e6e397846a6f92eeea1903af78617a4bc3b37d82a891a0a7b5d32e25f"
-      }
-    },
-    {
-      "id": "hero_zhizhuo_up_attack_6",
-      "label": "hero_zhizhuo_up_attack_6",
-      "category": "characters",
-      "categoryLabel": "文明里村委会",
-      "path": "runtime/characters/hero_zhizhuo_up_attack_6.png",
-      "width": 168,
-      "height": 168,
-      "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-attack.png",
-      "sourceRect": {
-        "x": 336,
-        "y": 336,
-        "w": 336,
-        "h": 336
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 336,
-        "h": 336
-      },
-      "nineSlice": null,
-      "mapping": "zhizhuo",
-      "animation": "hero_zhizhuo_up_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "英雄四向资源或委员会静态图",
-      "bundle": "battle",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 112,
-          "height": 112,
-          "pivot": {
-            "x": 56,
-            "y": 104.22222222222223
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-up-attack.png",
-        "sourceHash": "20db7b3cef2fcc3bf3cba6dada5387bc7fbd6b6d3a60757e0bc2c7eab672de86",
-        "sourceCellRgbaHash": "10fe343062fd07b98eab531ccf2ca0f9400e6ba40ea35aab93edc4825fb26e29",
-        "outputHash": "b1ddffb7be96f5387a3f82e7fb09fdeadd9b2c67f86aefff496b56eedc3c78e5"
-      }
-    },
-    {
-      "id": "hero_zhizhuo_right_attack_4",
-      "label": "hero_zhizhuo_right_attack_4",
-      "category": "characters",
-      "categoryLabel": "文明里村委会",
-      "path": "runtime/characters/hero_zhizhuo_right_attack_4.png",
-      "width": 168,
-      "height": 168,
-      "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-attack.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 336,
-        "w": 336,
-        "h": 336
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 336,
-        "h": 336
-      },
-      "nineSlice": null,
-      "mapping": "zhizhuo",
-      "animation": "hero_zhizhuo_right_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "英雄四向资源或委员会静态图",
-      "bundle": "battle",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 112,
-          "height": 112,
-          "pivot": {
-            "x": 56,
-            "y": 104.22222222222223
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-attack.png",
-        "sourceHash": "c0b36aa67766221ec54b9ad5c40d7678f3503dd623be7763d1296ffdab1f8401",
-        "sourceCellRgbaHash": "4e8dfd9e0bd411f61c4feb478f026878f12e858a17d76cd0325fb3b971e7a65b",
-        "outputHash": "8a763e38faa2b0fb56083e70d3d2e674b4c7802dccf8c839ba50424a56946e75"
-      }
-    },
-    {
-      "id": "hero_zhizhuo_right_attack_5",
-      "label": "hero_zhizhuo_right_attack_5",
-      "category": "characters",
-      "categoryLabel": "文明里村委会",
-      "path": "runtime/characters/hero_zhizhuo_right_attack_5.png",
-      "width": 168,
-      "height": 168,
-      "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-attack.png",
-      "sourceRect": {
-        "x": 336,
-        "y": 336,
-        "w": 336,
-        "h": 336
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 336,
-        "h": 336
-      },
-      "nineSlice": null,
-      "mapping": "zhizhuo",
-      "animation": "hero_zhizhuo_right_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "英雄四向资源或委员会静态图",
-      "bundle": "battle",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 112,
-          "height": 112,
-          "pivot": {
-            "x": 56,
-            "y": 104.22222222222223
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-attack.png",
-        "sourceHash": "c0b36aa67766221ec54b9ad5c40d7678f3503dd623be7763d1296ffdab1f8401",
-        "sourceCellRgbaHash": "495aa25a34c752f7d7a56aeee1eb56966d9492b24a95fd5c204100b6e608394b",
-        "outputHash": "41d3cc396c9813d467fd5ce76cf0b8798ec5e72740e7cded16d2ace002fcf11a"
-      }
-    },
-    {
-      "id": "hero_zhizhuo_right_attack_6",
-      "label": "hero_zhizhuo_right_attack_6",
-      "category": "characters",
-      "categoryLabel": "文明里村委会",
-      "path": "runtime/characters/hero_zhizhuo_right_attack_6.png",
-      "width": 168,
-      "height": 168,
-      "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-attack.png",
-      "sourceRect": {
-        "x": 672,
-        "y": 336,
-        "w": 336,
-        "h": 336
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 336,
-        "h": 336
-      },
-      "nineSlice": null,
-      "mapping": "zhizhuo",
-      "animation": "hero_zhizhuo_right_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "英雄四向资源或委员会静态图",
-      "bundle": "battle",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 112,
-          "height": 112,
-          "pivot": {
-            "x": 56,
-            "y": 104.22222222222223
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-attack.png",
-        "sourceHash": "c0b36aa67766221ec54b9ad5c40d7678f3503dd623be7763d1296ffdab1f8401",
-        "sourceCellRgbaHash": "46c3697aa9cc886880657cf22dd6d5fbcb9b6a71238ea0221bc7b355743b23af",
-        "outputHash": "4a966117141031ceed2844e4e95bdedcc8ce67f08c5adff957dfe297201443e3"
       }
     },
     {
@@ -32002,60 +31881,7 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-walk.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 336,
-        "w": 336,
-        "h": 336
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 336,
-        "h": 336
-      },
-      "nineSlice": null,
-      "mapping": "zhizhuo",
-      "animation": "hero_zhizhuo_right_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "英雄四向资源或委员会静态图",
-      "bundle": "battle",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 112,
-          "height": 112,
-          "pivot": {
-            "x": 56,
-            "y": 104.22222222222223
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-walk.png",
-        "sourceHash": "a68c1b658b2ba3a7a627748758d6e1c5d4bc869aad9eddeebda0e0ff0a5839b8",
-        "sourceCellRgbaHash": "3293cdc1ea9ce1ad60da9118067b687e971ef840ddc6ca4c24d01c084ee25da2",
-        "outputHash": "1209cd6391a1470e60be704cc1d160df6d5b1b8c985a43e528b6ea4f90bc42b8"
-      }
-    },
-    {
-      "id": "hero_zhizhuo_right_walk_5",
-      "label": "hero_zhizhuo_right_walk_5",
-      "category": "characters",
-      "categoryLabel": "文明里村委会",
-      "path": "runtime/characters/hero_zhizhuo_right_walk_5.png",
-      "width": 168,
-      "height": 168,
-      "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-walk.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-walk-registered.png",
       "sourceRect": {
         "x": 336,
         "y": 336,
@@ -32090,10 +31916,79 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-right-walk.png",
-        "sourceHash": "a68c1b658b2ba3a7a627748758d6e1c5d4bc869aad9eddeebda0e0ff0a5839b8",
-        "sourceCellRgbaHash": "13fa2fd888fcc4d02c59391e18138e718f56799c15938f5dbbfe09963bac0cc1",
-        "outputHash": "af8909ca61e34a1e78e79a0df886090ccf2121ad05bc8d1332258d10759ab18c"
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-walk-registered.png",
+        "sourceHash": "1be6781984cb3c209a4aa1aa609bae4b1dcfae50bd87b2d24aaae7cdba945cb7",
+        "sourceCellRgbaHash": "851ec305a9c547835dc5496fe5f2b1eaa4d867e93691b31a507eb60e600e16f1",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-right-walk.png",
+        "masterHash": "ae336dfd1f57fba80b55033798eb3a746fe126601ad8c72bd76e983f8ab2151d",
+        "masterRect": {
+          "x": 444,
+          "y": 444,
+          "w": 444,
+          "h": 444
+        },
+        "outputHash": "69c292d0656861e76e543998e24c2adaabc09d69dcbcebc3e686fe069b22cb06"
+      }
+    },
+    {
+      "id": "hero_zhizhuo_right_walk_5",
+      "label": "hero_zhizhuo_right_walk_5",
+      "category": "characters",
+      "categoryLabel": "文明里村委会",
+      "path": "runtime/characters/hero_zhizhuo_right_walk_5.png",
+      "width": 168,
+      "height": 168,
+      "pivot": {
+        "x": 84,
+        "y": 156.33333333333334
+      },
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-walk-registered.png",
+      "sourceRect": {
+        "x": 672,
+        "y": 336,
+        "w": 336,
+        "h": 336
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "nineSlice": null,
+      "mapping": "zhizhuo",
+      "animation": "hero_zhizhuo_right_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "英雄四向资源或委员会静态图",
+      "bundle": "battle",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 112,
+          "height": 112,
+          "pivot": {
+            "x": 56,
+            "y": 104.22222222222223
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-walk-registered.png",
+        "sourceHash": "1be6781984cb3c209a4aa1aa609bae4b1dcfae50bd87b2d24aaae7cdba945cb7",
+        "sourceCellRgbaHash": "2d3d1f717c174f072acc095e81eb3de302654fa5492f2692f71b742d158a0c7b",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-right-walk.png",
+        "masterHash": "ae336dfd1f57fba80b55033798eb3a746fe126601ad8c72bd76e983f8ab2151d",
+        "masterRect": {
+          "x": 888,
+          "y": 444,
+          "w": 443,
+          "h": 444
+        },
+        "outputHash": "f5c0043f91c22ba8d7d83d507e4781ee9b3173c1bfd08d513c89d15a987546d6"
       }
     },
     {
@@ -35453,11 +35348,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "c075fa5056d33abfdaa899d05443b43b075f2d7713b60b5418268833f0672862",
-        "outputHash": "c075fa5056d33abfdaa899d05443b43b075f2d7713b60b5418268833f0672862",
+        "sourceHash": "abee1abf4ed4a56f291b9209bd94c272bc750bce2a1a7318df20f4f7d775af00",
+        "outputHash": "abee1abf4ed4a56f291b9209bd94c272bc750bce2a1a7318df20f4f7d775af00",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/down.png",
-        "masterHash": "7b1a58f4ea4fed7e75f427cd77853b6370b81bfcce0ceb8537b3f4c652d1334d"
+        "master": "source/rendered2d/production/zhaiyi/masters/down-short-cloth.png",
+        "masterHash": "2cea401f5a707ff6a6ee87fc079b8f28fc0c1a7f15f6b43ccbcf78c0551d0b06"
       }
     },
     {
@@ -35495,11 +35390,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "900cc001064c03e602d59593452442598e7277a55fa880f31c66240369583fdd",
-        "outputHash": "900cc001064c03e602d59593452442598e7277a55fa880f31c66240369583fdd",
+        "sourceHash": "9db0967f69193c9774afc86b8b139b07d30baaaf455ba4ad9258d82cdb3d32aa",
+        "outputHash": "9db0967f69193c9774afc86b8b139b07d30baaaf455ba4ad9258d82cdb3d32aa",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/down.png",
-        "masterHash": "7b1a58f4ea4fed7e75f427cd77853b6370b81bfcce0ceb8537b3f4c652d1334d"
+        "master": "source/rendered2d/production/zhaiyi/masters/down-short-cloth.png",
+        "masterHash": "2cea401f5a707ff6a6ee87fc079b8f28fc0c1a7f15f6b43ccbcf78c0551d0b06"
       }
     },
     {
@@ -35537,11 +35432,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "b23cb72a98d538272388450e774ad4c6f1671437c20d79f1bc5bae73726cd925",
-        "outputHash": "b23cb72a98d538272388450e774ad4c6f1671437c20d79f1bc5bae73726cd925",
+        "sourceHash": "cb6ab0e0bbf3e310b45cf35d94759babcc7b44b3887c7b429a94770b1bc1de65",
+        "outputHash": "cb6ab0e0bbf3e310b45cf35d94759babcc7b44b3887c7b429a94770b1bc1de65",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/down.png",
-        "masterHash": "7b1a58f4ea4fed7e75f427cd77853b6370b81bfcce0ceb8537b3f4c652d1334d"
+        "master": "source/rendered2d/production/zhaiyi/masters/down-short-cloth.png",
+        "masterHash": "2cea401f5a707ff6a6ee87fc079b8f28fc0c1a7f15f6b43ccbcf78c0551d0b06"
       }
     },
     {
@@ -35579,11 +35474,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "9470e76bc34dc41303d0fe2e4c547398564a5a83bbd131f2f6af2a34c4a97871",
-        "outputHash": "9470e76bc34dc41303d0fe2e4c547398564a5a83bbd131f2f6af2a34c4a97871",
+        "sourceHash": "7b223832ec7b5118a27f0a0f6b7c5df12987ac9b8a1266184759a84b7f1137df",
+        "outputHash": "7b223832ec7b5118a27f0a0f6b7c5df12987ac9b8a1266184759a84b7f1137df",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/down.png",
-        "masterHash": "7b1a58f4ea4fed7e75f427cd77853b6370b81bfcce0ceb8537b3f4c652d1334d"
+        "master": "source/rendered2d/production/zhaiyi/masters/down-short-cloth.png",
+        "masterHash": "2cea401f5a707ff6a6ee87fc079b8f28fc0c1a7f15f6b43ccbcf78c0551d0b06"
       }
     },
     {
@@ -35621,11 +35516,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "8f22250c76414932e6f75a86f57d6cdcae0e7e998139d0198b4cd660efabbb22",
-        "outputHash": "8f22250c76414932e6f75a86f57d6cdcae0e7e998139d0198b4cd660efabbb22",
+        "sourceHash": "7782f36b4c879a8bf8707dba505902b01666f23ee2ff3d36a9d98fdac1a0328e",
+        "outputHash": "7782f36b4c879a8bf8707dba505902b01666f23ee2ff3d36a9d98fdac1a0328e",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/down.png",
-        "masterHash": "7b1a58f4ea4fed7e75f427cd77853b6370b81bfcce0ceb8537b3f4c652d1334d"
+        "master": "source/rendered2d/production/zhaiyi/masters/down-short-cloth.png",
+        "masterHash": "2cea401f5a707ff6a6ee87fc079b8f28fc0c1a7f15f6b43ccbcf78c0551d0b06"
       }
     },
     {
@@ -35663,11 +35558,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "fa450ca6eeed6a47744a250355389206a25f0d0693300fb0b15a28cf8c441775",
-        "outputHash": "fa450ca6eeed6a47744a250355389206a25f0d0693300fb0b15a28cf8c441775",
+        "sourceHash": "8803b81c6e161cf06997b080abe59f808d494200d52496be9d29f5d98deae0ba",
+        "outputHash": "8803b81c6e161cf06997b080abe59f808d494200d52496be9d29f5d98deae0ba",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/down-attack.png",
-        "masterHash": "97eb0c61bafe8219d34a4d2bf2f6486e0c9a2dbb96f77fb011ab4dfb4cc0f30c"
+        "master": "source/rendered2d/production/zhaiyi/masters/down-short-cloth.png",
+        "masterHash": "2cea401f5a707ff6a6ee87fc079b8f28fc0c1a7f15f6b43ccbcf78c0551d0b06"
       }
     },
     {
@@ -35705,11 +35600,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "08c1191beec7c72ea6140116507fa40d44bcb019246fad25c39cd374e3129a18",
-        "outputHash": "08c1191beec7c72ea6140116507fa40d44bcb019246fad25c39cd374e3129a18",
+        "sourceHash": "9246d9575da3cb91d8c0d513fffcf61d8179693b5138be2777a107a88705e262",
+        "outputHash": "9246d9575da3cb91d8c0d513fffcf61d8179693b5138be2777a107a88705e262",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/down-attack.png",
-        "masterHash": "97eb0c61bafe8219d34a4d2bf2f6486e0c9a2dbb96f77fb011ab4dfb4cc0f30c"
+        "master": "source/rendered2d/production/zhaiyi/masters/down-short-cloth.png",
+        "masterHash": "2cea401f5a707ff6a6ee87fc079b8f28fc0c1a7f15f6b43ccbcf78c0551d0b06"
       }
     },
     {
@@ -35747,11 +35642,15 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "e91ac83cbdaaf5493d2165b672e62f1986f9fd2aa34095b6b9c8abb233fe62a2",
-        "outputHash": "e91ac83cbdaaf5493d2165b672e62f1986f9fd2aa34095b6b9c8abb233fe62a2",
+        "sourceHash": "09a49ed44fba427f03c6e0b29e4324508e4a6c5c675142d9b5d49200473a2ccb",
+        "outputHash": "09a49ed44fba427f03c6e0b29e4324508e4a6c5c675142d9b5d49200473a2ccb",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/down-attack.png",
-        "masterHash": "97eb0c61bafe8219d34a4d2bf2f6486e0c9a2dbb96f77fb011ab4dfb4cc0f30c"
+        "master": "source/rendered2d/production/zhaiyi/masters/down-short-cloth.png",
+        "masterHash": "2cea401f5a707ff6a6ee87fc079b8f28fc0c1a7f15f6b43ccbcf78c0551d0b06"
+      },
+      "groundContact": {
+        "x": 100,
+        "y": 138
       }
     },
     {
@@ -35789,389 +35688,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "659584d859230c2afd2683b89b376e68c8627ab1c9bd581640c59d4604add53c",
-        "outputHash": "659584d859230c2afd2683b89b376e68c8627ab1c9bd581640c59d4604add53c",
+        "sourceHash": "d1c0895f89836d826dc71ff200d7f71e49c38d9a8c018dca959b8e829734a1f6",
+        "outputHash": "d1c0895f89836d826dc71ff200d7f71e49c38d9a8c018dca959b8e829734a1f6",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/down-attack.png",
-        "masterHash": "97eb0c61bafe8219d34a4d2bf2f6486e0c9a2dbb96f77fb011ab4dfb4cc0f30c"
-      }
-    },
-    {
-      "id": "hero_zhaiyi_left_idle",
-      "label": "hero_zhaiyi_left_idle",
-      "category": "characters",
-      "categoryLabel": "暴露者翟毅",
-      "path": "runtime/characters/hero_zhaiyi_left_idle.png",
-      "width": 200,
-      "height": 160,
-      "pivot": {
-        "x": 100,
-        "y": 138
-      },
-      "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_left_idle.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 200,
-        "h": 160
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 200,
-        "h": 160
-      },
-      "nineSlice": null,
-      "mapping": "zhaiyi",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "翟毅四向完整动作和肖像",
-      "bundle": "base",
-      "provenance": {
-        "sourceHash": "a12ebd3400fd3507099abfd998157a5392e1b8af684b0a7c641ccfd743c66bb5",
-        "outputHash": "a12ebd3400fd3507099abfd998157a5392e1b8af684b0a7c641ccfd743c66bb5",
-        "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/left.png",
-        "masterHash": "a63905f1f10b00cb0a5205e75623e733b74be900883ef90c2c268e1d12565ad1"
-      }
-    },
-    {
-      "id": "hero_zhaiyi_left_walk_0",
-      "label": "hero_zhaiyi_left_walk_0",
-      "category": "characters",
-      "categoryLabel": "暴露者翟毅",
-      "path": "runtime/characters/hero_zhaiyi_left_walk_0.png",
-      "width": 200,
-      "height": 160,
-      "pivot": {
-        "x": 100,
-        "y": 138
-      },
-      "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_left_walk_0.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 200,
-        "h": 160
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 200,
-        "h": 160
-      },
-      "nineSlice": null,
-      "mapping": "zhaiyi",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "翟毅四向完整动作和肖像",
-      "bundle": "base",
-      "provenance": {
-        "sourceHash": "6af90da00a7f76b7fb7b6b938fa8a79bfa4de0bfa137def5a710325ae231e952",
-        "outputHash": "6af90da00a7f76b7fb7b6b938fa8a79bfa4de0bfa137def5a710325ae231e952",
-        "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/left.png",
-        "masterHash": "a63905f1f10b00cb0a5205e75623e733b74be900883ef90c2c268e1d12565ad1"
-      }
-    },
-    {
-      "id": "hero_zhaiyi_left_walk_1",
-      "label": "hero_zhaiyi_left_walk_1",
-      "category": "characters",
-      "categoryLabel": "暴露者翟毅",
-      "path": "runtime/characters/hero_zhaiyi_left_walk_1.png",
-      "width": 200,
-      "height": 160,
-      "pivot": {
-        "x": 100,
-        "y": 138
-      },
-      "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_left_walk_1.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 200,
-        "h": 160
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 200,
-        "h": 160
-      },
-      "nineSlice": null,
-      "mapping": "zhaiyi",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "翟毅四向完整动作和肖像",
-      "bundle": "base",
-      "provenance": {
-        "sourceHash": "a3c7a96d368ed35fb77021f15324dcd9a203c0331334e0e9a7a796b70e1c6b58",
-        "outputHash": "a3c7a96d368ed35fb77021f15324dcd9a203c0331334e0e9a7a796b70e1c6b58",
-        "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/left.png",
-        "masterHash": "a63905f1f10b00cb0a5205e75623e733b74be900883ef90c2c268e1d12565ad1"
-      }
-    },
-    {
-      "id": "hero_zhaiyi_left_walk_2",
-      "label": "hero_zhaiyi_left_walk_2",
-      "category": "characters",
-      "categoryLabel": "暴露者翟毅",
-      "path": "runtime/characters/hero_zhaiyi_left_walk_2.png",
-      "width": 200,
-      "height": 160,
-      "pivot": {
-        "x": 100,
-        "y": 138
-      },
-      "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_left_walk_2.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 200,
-        "h": 160
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 200,
-        "h": 160
-      },
-      "nineSlice": null,
-      "mapping": "zhaiyi",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "翟毅四向完整动作和肖像",
-      "bundle": "base",
-      "provenance": {
-        "sourceHash": "3de939c26b9019a136d47b9a0a4f23be6911ebdfcd5c7acf9fe277caf945a916",
-        "outputHash": "3de939c26b9019a136d47b9a0a4f23be6911ebdfcd5c7acf9fe277caf945a916",
-        "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/left.png",
-        "masterHash": "a63905f1f10b00cb0a5205e75623e733b74be900883ef90c2c268e1d12565ad1"
-      }
-    },
-    {
-      "id": "hero_zhaiyi_left_walk_3",
-      "label": "hero_zhaiyi_left_walk_3",
-      "category": "characters",
-      "categoryLabel": "暴露者翟毅",
-      "path": "runtime/characters/hero_zhaiyi_left_walk_3.png",
-      "width": 200,
-      "height": 160,
-      "pivot": {
-        "x": 100,
-        "y": 138
-      },
-      "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_left_walk_3.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 200,
-        "h": 160
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 200,
-        "h": 160
-      },
-      "nineSlice": null,
-      "mapping": "zhaiyi",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "翟毅四向完整动作和肖像",
-      "bundle": "base",
-      "provenance": {
-        "sourceHash": "7921d155fea64fd3607d569b32887f3d3dd71823fcc24f56bfe10724be5f6417",
-        "outputHash": "7921d155fea64fd3607d569b32887f3d3dd71823fcc24f56bfe10724be5f6417",
-        "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/left.png",
-        "masterHash": "a63905f1f10b00cb0a5205e75623e733b74be900883ef90c2c268e1d12565ad1"
-      }
-    },
-    {
-      "id": "hero_zhaiyi_left_attack_0",
-      "label": "hero_zhaiyi_left_attack_0",
-      "category": "characters",
-      "categoryLabel": "暴露者翟毅",
-      "path": "runtime/characters/hero_zhaiyi_left_attack_0.png",
-      "width": 200,
-      "height": 160,
-      "pivot": {
-        "x": 100,
-        "y": 138
-      },
-      "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_left_attack_0.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 200,
-        "h": 160
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 200,
-        "h": 160
-      },
-      "nineSlice": null,
-      "mapping": "zhaiyi",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "翟毅四向完整动作和肖像",
-      "bundle": "base",
-      "provenance": {
-        "sourceHash": "57209d8c6aefd66c57f4edc1aa3106059dbfeb85e7ee58a346bf2932f92e1d6d",
-        "outputHash": "57209d8c6aefd66c57f4edc1aa3106059dbfeb85e7ee58a346bf2932f92e1d6d",
-        "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/left.png",
-        "masterHash": "a63905f1f10b00cb0a5205e75623e733b74be900883ef90c2c268e1d12565ad1"
-      }
-    },
-    {
-      "id": "hero_zhaiyi_left_attack_1",
-      "label": "hero_zhaiyi_left_attack_1",
-      "category": "characters",
-      "categoryLabel": "暴露者翟毅",
-      "path": "runtime/characters/hero_zhaiyi_left_attack_1.png",
-      "width": 200,
-      "height": 160,
-      "pivot": {
-        "x": 100,
-        "y": 138
-      },
-      "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_left_attack_1.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 200,
-        "h": 160
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 200,
-        "h": 160
-      },
-      "nineSlice": null,
-      "mapping": "zhaiyi",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "翟毅四向完整动作和肖像",
-      "bundle": "base",
-      "provenance": {
-        "sourceHash": "4b6485e6ffa2fc2f34aa4c074bdefec970c856bee5fd902b2250b294694bd069",
-        "outputHash": "4b6485e6ffa2fc2f34aa4c074bdefec970c856bee5fd902b2250b294694bd069",
-        "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/left.png",
-        "masterHash": "a63905f1f10b00cb0a5205e75623e733b74be900883ef90c2c268e1d12565ad1"
-      }
-    },
-    {
-      "id": "hero_zhaiyi_left_attack_2",
-      "label": "hero_zhaiyi_left_attack_2",
-      "category": "characters",
-      "categoryLabel": "暴露者翟毅",
-      "path": "runtime/characters/hero_zhaiyi_left_attack_2.png",
-      "width": 200,
-      "height": 160,
-      "pivot": {
-        "x": 100,
-        "y": 138
-      },
-      "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_left_attack_2.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 200,
-        "h": 160
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 200,
-        "h": 160
-      },
-      "nineSlice": null,
-      "mapping": "zhaiyi",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "翟毅四向完整动作和肖像",
-      "bundle": "base",
-      "provenance": {
-        "sourceHash": "4fd4243be6f1e363b3b28f787f4bb24e9701b2d252cef99be2187d4d84431854",
-        "outputHash": "4fd4243be6f1e363b3b28f787f4bb24e9701b2d252cef99be2187d4d84431854",
-        "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/left.png",
-        "masterHash": "a63905f1f10b00cb0a5205e75623e733b74be900883ef90c2c268e1d12565ad1"
-      }
-    },
-    {
-      "id": "hero_zhaiyi_left_attack_3",
-      "label": "hero_zhaiyi_left_attack_3",
-      "category": "characters",
-      "categoryLabel": "暴露者翟毅",
-      "path": "runtime/characters/hero_zhaiyi_left_attack_3.png",
-      "width": 200,
-      "height": 160,
-      "pivot": {
-        "x": 100,
-        "y": 138
-      },
-      "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_left_attack_3.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 200,
-        "h": 160
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 200,
-        "h": 160
-      },
-      "nineSlice": null,
-      "mapping": "zhaiyi",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "翟毅四向完整动作和肖像",
-      "bundle": "base",
-      "provenance": {
-        "sourceHash": "d5d19add9f8f341c44c6bf8ad6f9afac9ea2dcf8200e6cb30c2a07f94a467d30",
-        "outputHash": "d5d19add9f8f341c44c6bf8ad6f9afac9ea2dcf8200e6cb30c2a07f94a467d30",
-        "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/left.png",
-        "masterHash": "a63905f1f10b00cb0a5205e75623e733b74be900883ef90c2c268e1d12565ad1"
+        "master": "source/rendered2d/production/zhaiyi/masters/down-short-cloth.png",
+        "masterHash": "2cea401f5a707ff6a6ee87fc079b8f28fc0c1a7f15f6b43ccbcf78c0551d0b06"
       }
     },
     {
@@ -36209,11 +35730,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "c3c252cd7504dd4c7ae0bd046d0b30a7a1bfa241a07973c2825936c45e311399",
-        "outputHash": "c3c252cd7504dd4c7ae0bd046d0b30a7a1bfa241a07973c2825936c45e311399",
+        "sourceHash": "ee72209273772f0feddf127fb696df1859b898c8390dcb565f2424428589084c",
+        "outputHash": "ee72209273772f0feddf127fb696df1859b898c8390dcb565f2424428589084c",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/right.png",
-        "masterHash": "e05749fe70b5b6f549a991a7569eff3ce3be01efa3490d9eb7a07d27c582f323"
+        "master": "source/rendered2d/production/zhaiyi/masters/right-short-cloth.png",
+        "masterHash": "5982bf4f5e84f87959080ebf7cf15968dab28bbfee73b6c9591f1c4ad37a1893"
       }
     },
     {
@@ -36251,11 +35772,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "8fdc0af25e575e9d0f1429a3b47ed81f9c77113314d96989f09059d55058de2c",
-        "outputHash": "8fdc0af25e575e9d0f1429a3b47ed81f9c77113314d96989f09059d55058de2c",
+        "sourceHash": "cc003a621e13a4a9517e6b3eccf04101c12718372b5dfa679834625529d06306",
+        "outputHash": "cc003a621e13a4a9517e6b3eccf04101c12718372b5dfa679834625529d06306",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/right.png",
-        "masterHash": "e05749fe70b5b6f549a991a7569eff3ce3be01efa3490d9eb7a07d27c582f323"
+        "master": "source/rendered2d/production/zhaiyi/masters/right-short-cloth.png",
+        "masterHash": "5982bf4f5e84f87959080ebf7cf15968dab28bbfee73b6c9591f1c4ad37a1893"
       }
     },
     {
@@ -36293,11 +35814,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "64eabd6475d7b9c70d2e70f64062c4097eac235573acd3a6e8483335f5d53015",
-        "outputHash": "64eabd6475d7b9c70d2e70f64062c4097eac235573acd3a6e8483335f5d53015",
+        "sourceHash": "55bc2a5e3f885f4949cb27f8effd8f1dc30f05b1ca2e6cf24db3c110b5ca55ac",
+        "outputHash": "55bc2a5e3f885f4949cb27f8effd8f1dc30f05b1ca2e6cf24db3c110b5ca55ac",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/right.png",
-        "masterHash": "e05749fe70b5b6f549a991a7569eff3ce3be01efa3490d9eb7a07d27c582f323"
+        "master": "source/rendered2d/production/zhaiyi/masters/right-short-cloth.png",
+        "masterHash": "5982bf4f5e84f87959080ebf7cf15968dab28bbfee73b6c9591f1c4ad37a1893"
       }
     },
     {
@@ -36335,11 +35856,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "cfd212014ae0ed540e467d87dd640499d6c063591cd59387db27845cb5e62fc0",
-        "outputHash": "cfd212014ae0ed540e467d87dd640499d6c063591cd59387db27845cb5e62fc0",
+        "sourceHash": "298c0ac0f681c23b4a84c1f7ef8333e1858c79e2af1f6aff6e6c67a915a390cd",
+        "outputHash": "298c0ac0f681c23b4a84c1f7ef8333e1858c79e2af1f6aff6e6c67a915a390cd",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/right.png",
-        "masterHash": "e05749fe70b5b6f549a991a7569eff3ce3be01efa3490d9eb7a07d27c582f323"
+        "master": "source/rendered2d/production/zhaiyi/masters/right-short-cloth.png",
+        "masterHash": "5982bf4f5e84f87959080ebf7cf15968dab28bbfee73b6c9591f1c4ad37a1893"
       }
     },
     {
@@ -36377,11 +35898,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "df882c4005c686b685ba2a4c0df5a3c5e35b6b2fa34895ff01cb740f97ef96b6",
-        "outputHash": "df882c4005c686b685ba2a4c0df5a3c5e35b6b2fa34895ff01cb740f97ef96b6",
+        "sourceHash": "2d319f3f7b5e37cc81d195999c7fd05c2faf4e433b259f3d1a911da541f1dff5",
+        "outputHash": "2d319f3f7b5e37cc81d195999c7fd05c2faf4e433b259f3d1a911da541f1dff5",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/right.png",
-        "masterHash": "e05749fe70b5b6f549a991a7569eff3ce3be01efa3490d9eb7a07d27c582f323"
+        "master": "source/rendered2d/production/zhaiyi/masters/right-short-cloth.png",
+        "masterHash": "5982bf4f5e84f87959080ebf7cf15968dab28bbfee73b6c9591f1c4ad37a1893"
       }
     },
     {
@@ -36419,11 +35940,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "855ae23ecdc08d481c481e4f130e7d429152e1c71230f06363afae000aa0636b",
-        "outputHash": "855ae23ecdc08d481c481e4f130e7d429152e1c71230f06363afae000aa0636b",
+        "sourceHash": "8b8bebbb48a183d30bc939dbb8becffaaf3ad8e77fd462698a85eef97ea9baa8",
+        "outputHash": "8b8bebbb48a183d30bc939dbb8becffaaf3ad8e77fd462698a85eef97ea9baa8",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/right.png",
-        "masterHash": "e05749fe70b5b6f549a991a7569eff3ce3be01efa3490d9eb7a07d27c582f323"
+        "master": "source/rendered2d/production/zhaiyi/masters/right-short-cloth.png",
+        "masterHash": "5982bf4f5e84f87959080ebf7cf15968dab28bbfee73b6c9591f1c4ad37a1893"
       }
     },
     {
@@ -36461,11 +35982,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "7bbc494ab4a52b64ba3dd7e55470b3e8ee9fd9657fcf59dc9fe715699cec5cfb",
-        "outputHash": "7bbc494ab4a52b64ba3dd7e55470b3e8ee9fd9657fcf59dc9fe715699cec5cfb",
+        "sourceHash": "039f96181c1ceff29ba404f08b196d133a9bd73fb615915dc6a23278215c57e0",
+        "outputHash": "039f96181c1ceff29ba404f08b196d133a9bd73fb615915dc6a23278215c57e0",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/right.png",
-        "masterHash": "e05749fe70b5b6f549a991a7569eff3ce3be01efa3490d9eb7a07d27c582f323"
+        "master": "source/rendered2d/production/zhaiyi/masters/right-short-cloth.png",
+        "masterHash": "5982bf4f5e84f87959080ebf7cf15968dab28bbfee73b6c9591f1c4ad37a1893"
       }
     },
     {
@@ -36503,11 +36024,15 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "b77c05db24196845f225cd6f9f134431740b56aa84f46029476145f24ebc25a1",
-        "outputHash": "b77c05db24196845f225cd6f9f134431740b56aa84f46029476145f24ebc25a1",
+        "sourceHash": "14e302d1a277e869b3bf566eaa1d59365cd5ff993d6b11862cd0c692282591f5",
+        "outputHash": "14e302d1a277e869b3bf566eaa1d59365cd5ff993d6b11862cd0c692282591f5",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/right.png",
-        "masterHash": "e05749fe70b5b6f549a991a7569eff3ce3be01efa3490d9eb7a07d27c582f323"
+        "master": "source/rendered2d/production/zhaiyi/masters/right-short-cloth.png",
+        "masterHash": "5982bf4f5e84f87959080ebf7cf15968dab28bbfee73b6c9591f1c4ad37a1893"
+      },
+      "groundContact": {
+        "x": 100,
+        "y": 138
       }
     },
     {
@@ -36545,11 +36070,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "75dc5485c4bea91db07b157efe99511a0d3102fc7accb96dbc70a61fc852292f",
-        "outputHash": "75dc5485c4bea91db07b157efe99511a0d3102fc7accb96dbc70a61fc852292f",
+        "sourceHash": "1eaef3b327f383a9fc914235f29ce732d5f22627760b6e7c0527156552b255ec",
+        "outputHash": "1eaef3b327f383a9fc914235f29ce732d5f22627760b6e7c0527156552b255ec",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/right.png",
-        "masterHash": "e05749fe70b5b6f549a991a7569eff3ce3be01efa3490d9eb7a07d27c582f323"
+        "master": "source/rendered2d/production/zhaiyi/masters/right-short-cloth.png",
+        "masterHash": "5982bf4f5e84f87959080ebf7cf15968dab28bbfee73b6c9591f1c4ad37a1893"
       }
     },
     {
@@ -36587,11 +36112,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "85197e5e7716ff115fe60cf4b1924a674fdac9263e0a227b83cc833b85833383",
-        "outputHash": "85197e5e7716ff115fe60cf4b1924a674fdac9263e0a227b83cc833b85833383",
+        "sourceHash": "3d7cfdcd0d137ca81561677ace3c3e22313816e82fe1aca2b94e1ce81faef76c",
+        "outputHash": "3d7cfdcd0d137ca81561677ace3c3e22313816e82fe1aca2b94e1ce81faef76c",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/up.png",
-        "masterHash": "d49c394821f3ef56e4dd2dff3ca426b487b21314f2b7598af6a8a4a9f4e8cf2c"
+        "master": "source/rendered2d/production/zhaiyi/masters/up-short-cloth.png",
+        "masterHash": "3cf57ab3a7635310ef330820e57ce10a80778a8ea0fbe40f65f39953323d1a96"
       }
     },
     {
@@ -36629,11 +36154,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "5d1640fdb9faf3c9d302336b1c6a6f9085a01938113368af34d7ac68ba4eb312",
-        "outputHash": "5d1640fdb9faf3c9d302336b1c6a6f9085a01938113368af34d7ac68ba4eb312",
+        "sourceHash": "3988538b3c0567758ec4134cd132b56ed546200482203caacef4afebe175d452",
+        "outputHash": "3988538b3c0567758ec4134cd132b56ed546200482203caacef4afebe175d452",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/up.png",
-        "masterHash": "d49c394821f3ef56e4dd2dff3ca426b487b21314f2b7598af6a8a4a9f4e8cf2c"
+        "master": "source/rendered2d/production/zhaiyi/masters/up-short-cloth.png",
+        "masterHash": "3cf57ab3a7635310ef330820e57ce10a80778a8ea0fbe40f65f39953323d1a96"
       }
     },
     {
@@ -36671,11 +36196,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "427321197c608a5aec57c266269fb14af2fb6f5bb28175c53d769b522721aadb",
-        "outputHash": "427321197c608a5aec57c266269fb14af2fb6f5bb28175c53d769b522721aadb",
+        "sourceHash": "9e86240e56af5610b8808dad7f453ed4dbb72c5c4a2c84f7f50f4f7068d52f9c",
+        "outputHash": "9e86240e56af5610b8808dad7f453ed4dbb72c5c4a2c84f7f50f4f7068d52f9c",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/up.png",
-        "masterHash": "d49c394821f3ef56e4dd2dff3ca426b487b21314f2b7598af6a8a4a9f4e8cf2c"
+        "master": "source/rendered2d/production/zhaiyi/masters/up-short-cloth.png",
+        "masterHash": "3cf57ab3a7635310ef330820e57ce10a80778a8ea0fbe40f65f39953323d1a96"
       }
     },
     {
@@ -36713,11 +36238,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "ed38c36d0556873b8f8758bc2e573ec02c6d46a83860b0b82916a4e05538e2fc",
-        "outputHash": "ed38c36d0556873b8f8758bc2e573ec02c6d46a83860b0b82916a4e05538e2fc",
+        "sourceHash": "33b9165c408a75c5be4d0027f8be0408ef4d946ff84501188d54b173c742c429",
+        "outputHash": "33b9165c408a75c5be4d0027f8be0408ef4d946ff84501188d54b173c742c429",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/up.png",
-        "masterHash": "d49c394821f3ef56e4dd2dff3ca426b487b21314f2b7598af6a8a4a9f4e8cf2c"
+        "master": "source/rendered2d/production/zhaiyi/masters/up-short-cloth.png",
+        "masterHash": "3cf57ab3a7635310ef330820e57ce10a80778a8ea0fbe40f65f39953323d1a96"
       }
     },
     {
@@ -36755,11 +36280,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "55e45f939d04ae2de9239d72bc67928120d0fbbaaf1ae0f861bd0a9432b34ca8",
-        "outputHash": "55e45f939d04ae2de9239d72bc67928120d0fbbaaf1ae0f861bd0a9432b34ca8",
+        "sourceHash": "17bab11d6b0e756223466fd988ba64aa7f39de185226db4045ccbc72d4eb7046",
+        "outputHash": "17bab11d6b0e756223466fd988ba64aa7f39de185226db4045ccbc72d4eb7046",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/up.png",
-        "masterHash": "d49c394821f3ef56e4dd2dff3ca426b487b21314f2b7598af6a8a4a9f4e8cf2c"
+        "master": "source/rendered2d/production/zhaiyi/masters/up-short-cloth.png",
+        "masterHash": "3cf57ab3a7635310ef330820e57ce10a80778a8ea0fbe40f65f39953323d1a96"
       }
     },
     {
@@ -36797,11 +36322,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "a83b32d56c85f2d334d1ee0e9e4a00ae4b3e170dec424a42e021ca701b348229",
-        "outputHash": "a83b32d56c85f2d334d1ee0e9e4a00ae4b3e170dec424a42e021ca701b348229",
+        "sourceHash": "31f7f5bb93ff6879900ecbc799597629e9ccb2a5040b0635cd0d79f92dd37c2d",
+        "outputHash": "31f7f5bb93ff6879900ecbc799597629e9ccb2a5040b0635cd0d79f92dd37c2d",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/up-attack.png",
-        "masterHash": "fca025444977f7c240236377b451cfde33ab129626c7df1ae45ff8aaf8e64e61"
+        "master": "source/rendered2d/production/zhaiyi/masters/up-short-cloth.png",
+        "masterHash": "3cf57ab3a7635310ef330820e57ce10a80778a8ea0fbe40f65f39953323d1a96"
       }
     },
     {
@@ -36839,11 +36364,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "d50a3f43776fe90668937ee455732ed894bd88d89a9838d7423325a259368f57",
-        "outputHash": "d50a3f43776fe90668937ee455732ed894bd88d89a9838d7423325a259368f57",
+        "sourceHash": "34279635bbfbdfd9bff79e97aa5d141f621bccdae5d0a5dfd949cb9803f997d1",
+        "outputHash": "34279635bbfbdfd9bff79e97aa5d141f621bccdae5d0a5dfd949cb9803f997d1",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/up-attack.png",
-        "masterHash": "fca025444977f7c240236377b451cfde33ab129626c7df1ae45ff8aaf8e64e61"
+        "master": "source/rendered2d/production/zhaiyi/masters/up-short-cloth.png",
+        "masterHash": "3cf57ab3a7635310ef330820e57ce10a80778a8ea0fbe40f65f39953323d1a96"
       }
     },
     {
@@ -36881,11 +36406,15 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "b70d8956c370eafb3a1321919ae6b7732e917f467ac6b7adca927ed102eed4a2",
-        "outputHash": "b70d8956c370eafb3a1321919ae6b7732e917f467ac6b7adca927ed102eed4a2",
+        "sourceHash": "ecf866995984834f97dfea78fc2694522801245e66b32d7c5a2f1607832c24d0",
+        "outputHash": "ecf866995984834f97dfea78fc2694522801245e66b32d7c5a2f1607832c24d0",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/up-attack.png",
-        "masterHash": "fca025444977f7c240236377b451cfde33ab129626c7df1ae45ff8aaf8e64e61"
+        "master": "source/rendered2d/production/zhaiyi/masters/up-short-cloth.png",
+        "masterHash": "3cf57ab3a7635310ef330820e57ce10a80778a8ea0fbe40f65f39953323d1a96"
+      },
+      "groundContact": {
+        "x": 100,
+        "y": 138
       }
     },
     {
@@ -36923,11 +36452,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "50cd51e44cbb246062f60065f8ad5a62a2bebdad0b1c08938181d3aaefdc3a32",
-        "outputHash": "50cd51e44cbb246062f60065f8ad5a62a2bebdad0b1c08938181d3aaefdc3a32",
+        "sourceHash": "671df4f4566c2837d15ea32c9803d4b57e4101525433c5c22aad367e4ec42307",
+        "outputHash": "671df4f4566c2837d15ea32c9803d4b57e4101525433c5c22aad367e4ec42307",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/up-attack.png",
-        "masterHash": "fca025444977f7c240236377b451cfde33ab129626c7df1ae45ff8aaf8e64e61"
+        "master": "source/rendered2d/production/zhaiyi/masters/up-short-cloth.png",
+        "masterHash": "3cf57ab3a7635310ef330820e57ce10a80778a8ea0fbe40f65f39953323d1a96"
       }
     },
     {
@@ -36965,11 +36494,11 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "b1331368c15ac710a446ac3e1bd4bc0c0c208dbb4b1b7b5e7effe040cda0e872",
-        "outputHash": "b1331368c15ac710a446ac3e1bd4bc0c0c208dbb4b1b7b5e7effe040cda0e872",
+        "sourceHash": "80a7f009cca68b190eb8a8584038eb71693d8706eb654d368fc36a82bd1f11f3",
+        "outputHash": "80a7f009cca68b190eb8a8584038eb71693d8706eb654d368fc36a82bd1f11f3",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/down.png",
-        "masterHash": "7b1a58f4ea4fed7e75f427cd77853b6370b81bfcce0ceb8537b3f4c652d1334d"
+        "master": "source/rendered2d/production/zhaiyi/masters/down-short-cloth.png",
+        "masterHash": "2cea401f5a707ff6a6ee87fc079b8f28fc0c1a7f15f6b43ccbcf78c0551d0b06"
       }
     },
     {
@@ -37467,9 +36996,13 @@
       "bundle": "base",
       "provenance": {
         "source": "source/rendered2d/production/erbai/cels/down_05.png",
-        "sourceHash": "afab76bd699ef534325d3ce822f7c9e3a627595f46b030d3bc1ad57c9c228bc2",
-        "outputHash": "afab76bd699ef534325d3ce822f7c9e3a627595f46b030d3bc1ad57c9c228bc2",
+        "sourceHash": "f01d8e4e1fbaba52e601d1721d0a810b04e8a318517f9c4b9d62d8d47dde2f26",
+        "outputHash": "f01d8e4e1fbaba52e601d1721d0a810b04e8a318517f9c4b9d62d8d47dde2f26",
         "fullCanvas": true
+      },
+      "groundContact": {
+        "x": 110,
+        "y": 138
       }
     },
     {
@@ -37508,9 +37041,13 @@
       "bundle": "base",
       "provenance": {
         "source": "source/rendered2d/production/erbai/cels/down_06.png",
-        "sourceHash": "085b2488b01e06235563dee409ea0e517fadf4b2a3cff1f481a401db5f1a1cc1",
-        "outputHash": "085b2488b01e06235563dee409ea0e517fadf4b2a3cff1f481a401db5f1a1cc1",
+        "sourceHash": "113f2b0102b94d48209a1f502ab49159d575650be1ea5a66741faa694c88d142",
+        "outputHash": "113f2b0102b94d48209a1f502ab49159d575650be1ea5a66741faa694c88d142",
         "fullCanvas": true
+      },
+      "groundContact": {
+        "x": 110,
+        "y": 138
       }
     },
     {
@@ -37549,9 +37086,13 @@
       "bundle": "base",
       "provenance": {
         "source": "source/rendered2d/production/erbai/cels/down_07.png",
-        "sourceHash": "a1af94a909301ff6daf9f4499283bb424749d32094b99f5b0178691e4674f3a1",
-        "outputHash": "a1af94a909301ff6daf9f4499283bb424749d32094b99f5b0178691e4674f3a1",
+        "sourceHash": "d170d9f3b402b3c0c40cdfa1ae8afad4abe2535ad4bf3b9ca6ffa5e4f291770b",
+        "outputHash": "d170d9f3b402b3c0c40cdfa1ae8afad4abe2535ad4bf3b9ca6ffa5e4f291770b",
         "fullCanvas": true
+      },
+      "groundContact": {
+        "x": 110,
+        "y": 138
       }
     },
     {
@@ -37590,9 +37131,13 @@
       "bundle": "base",
       "provenance": {
         "source": "source/rendered2d/production/erbai/cels/down_08.png",
-        "sourceHash": "234ebc77c1fdbef8001beaf675d01aa415d2ea567c98472e196dcf42b7d90edb",
-        "outputHash": "234ebc77c1fdbef8001beaf675d01aa415d2ea567c98472e196dcf42b7d90edb",
+        "sourceHash": "365c701929a8f40212d658358e0698283a8056a77838f57ec6c2b277321bc863",
+        "outputHash": "365c701929a8f40212d658358e0698283a8056a77838f57ec6c2b277321bc863",
         "fullCanvas": true
+      },
+      "groundContact": {
+        "x": 110,
+        "y": 138
       }
     },
     {
@@ -38759,14 +38304,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 194,
-        "h": 261
+        "w": 238,
+        "h": 320
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 194,
-        "h": 261
+        "w": 238,
+        "h": 320
       },
       "nineSlice": null,
       "mapping": "hero_full_portraits",
@@ -38779,18 +38324,19 @@
       "bundle": "characters",
       "provenance": {
         "source": "source/rendered2d/production/hero-portraits/zhizhuo.png",
-        "sourceHash": "c56a063f9c501a69a887cead57515a9f06f1af2c2cab5dbfdbec250aa6c21d1a",
-        "master": "source/rendered2d/production/expressive-cast/masters/front.png",
-        "masterHash": "3eaf6e0caf33b4f21b99e14e89f0068b2174dccc03e8789ef7f818a86381df37",
+        "sourceHash": "78ef214aff3c464c121408d9508fdf226ad088e5c78695f2aeee78c77d108e11",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-walk.png",
+        "masterHash": "b0022b7dd5e82feba21cc3ea0b9afb45328121d92e4eb1480ad49a3c7127340c",
         "masterRect": {
-          "x": 370,
-          "y": 718,
-          "w": 346,
-          "h": 291
+          "x": 0,
+          "y": 0,
+          "w": 443,
+          "h": 443
         },
         "method": "originalFrontCel",
         "fullCanvas": true,
-        "outputHash": "f793f5cec37787f7506bf73bcc5ff1f7df7d0e5c23f1e760cbfcf6256bf46bbe"
+        "alphaCutoff": 0,
+        "outputHash": "5a08be68105a018722cbc3ac57e7d2435c7b5a8b8e8d39721e97964725687801"
       }
     },
     {
@@ -39009,14 +38555,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 182,
-        "h": 289
+        "w": 202,
+        "h": 320
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 182,
-        "h": 289
+        "w": 202,
+        "h": 320
       },
       "nineSlice": null,
       "mapping": "hero_full_portraits",
@@ -39029,18 +38575,18 @@
       "bundle": "characters",
       "provenance": {
         "source": "source/rendered2d/production/hero-portraits/zhaiyi.png",
-        "sourceHash": "fdcf7e31c9f9aad4101260012fd5e3cbaaad9e97f37a3938f91f816c095b68cc",
-        "master": "source/rendered2d/production/zhaiyi/masters/down.png",
-        "masterHash": "7b1a58f4ea4fed7e75f427cd77853b6370b81bfcce0ceb8537b3f4c652d1334d",
+        "sourceHash": "e94547c2143a5726b06258ae6e5b45b02b1596433aef7f6ccffca02589455414",
+        "master": "source/rendered2d/production/zhaiyi/masters/down-short-cloth.png",
+        "masterHash": "2cea401f5a707ff6a6ee87fc079b8f28fc0c1a7f15f6b43ccbcf78c0551d0b06",
         "masterRect": {
           "x": 0,
           "y": 0,
-          "w": 512,
-          "h": 341
+          "w": 800,
+          "h": 640
         },
         "method": "originalFrontCel",
         "fullCanvas": true,
-        "outputHash": "ad613dfa3866470315edb9324439de2eb0edd8ec81ffcde6ab7b4c4abfc4557a"
+        "outputHash": "e94547c2143a5726b06258ae6e5b45b02b1596433aef7f6ccffca02589455414"
       }
     },
     {
@@ -40688,8 +40234,8 @@
       "provenance": {
         "fullCanvas": true,
         "source": "source/rendered2d/production/telang/cels/hero_telang_down_walk_1.png",
-        "sourceHash": "ab1ec3ecf56b2230bf6ea44fcd482efc0f168caf0af767085876ab6cdfb3c7ee",
-        "outputHash": "6c713a2ae733d96e11e83d0a829fa9b0c57989b04979a49de71ed733655041a7"
+        "sourceHash": "0952979f05623a7008b6fb988461b2ba30238df0e84f62975a42cbf530ef3a70",
+        "outputHash": "8989fb186b5cadcd67d009dc460841cb7869dcdf99499cb80a93a0c0c6b1362f"
       }
     },
     {
@@ -40729,8 +40275,8 @@
       "provenance": {
         "fullCanvas": true,
         "source": "source/rendered2d/production/telang/cels/hero_telang_down_walk_2.png",
-        "sourceHash": "46194b627b359c2602f34ea2200c1a928379903672eb83aab9c985e881d7a320",
-        "outputHash": "4103254fa6b677ef40c181c3e4bd1745518d9190e31d4bfbfa9165f3315862d6"
+        "sourceHash": "5d37b027b7e46bcd8a3995345b274ed0c893264ad37bbb63e2c246703854fa7e",
+        "outputHash": "74639aa6f0cd36bb8d276c189609db30acc48b7f51e156844a60fdb9719fc089"
       }
     },
     {
@@ -40811,8 +40357,8 @@
       "provenance": {
         "fullCanvas": true,
         "source": "source/rendered2d/production/telang/cels/hero_telang_down_walk_4.png",
-        "sourceHash": "b3f5497c2540a6b6c6e9f8941e52b54630d7cb4cfc1848ef3c337ed7723b4160",
-        "outputHash": "c62b0cb1bf6414d639546e9300572427b4954f26b40d1b88999f3d5215fb4789"
+        "sourceHash": "bf4d125fb9b4ddbef4271203038015f501acc4c0b8b8c3da7c745c1515abb272",
+        "outputHash": "274414981e35c812bfd08182664a42b6659a9cbb8718a5ba2a6948aad28384eb"
       }
     },
     {
@@ -40852,8 +40398,8 @@
       "provenance": {
         "fullCanvas": true,
         "source": "source/rendered2d/production/telang/cels/hero_telang_down_walk_5.png",
-        "sourceHash": "9ec0445584d6987daa86d59abff8b0eff725a1fc36108c3b3e18c72838367564",
-        "outputHash": "cafefb0aea6dc4a30c7a3c492816f1a78df764162c27fbde9cbfaffdba610b7e"
+        "sourceHash": "698138ba474d45b6896f365fd18806ae688edd006eb7efc186485a0af5a57b4e",
+        "outputHash": "d0dbdaddbf8bf234eb6b63ec2c73d9e81a82885d4fc00e9eabb85e1060bc5e0c"
       }
     },
     {
@@ -41508,8 +41054,8 @@
       "provenance": {
         "fullCanvas": true,
         "source": "source/rendered2d/production/telang/cels/hero_telang_up_idle.png",
-        "sourceHash": "38b35cfad0ff550790299bf5a002673bb2571a36d6d07abae9442fcece38b45b",
-        "outputHash": "ca987d29fed975adc1b1adc1a43c009f96e69c46c2fe06584b44ad4c9b96b5c8"
+        "sourceHash": "f410c1f6897ca0e54275564b372c2c1ad391adb62ee7b6a18a7460c5d3ebdccd",
+        "outputHash": "26e268f49baad1240d098f64d545adf05948e405cd46e2a7cf49d1e2dc699f2d"
       }
     },
     {
@@ -41795,8 +41341,8 @@
       "provenance": {
         "fullCanvas": true,
         "source": "source/rendered2d/production/telang/cels/hero_telang_up_attack_0.png",
-        "sourceHash": "38b35cfad0ff550790299bf5a002673bb2571a36d6d07abae9442fcece38b45b",
-        "outputHash": "ca987d29fed975adc1b1adc1a43c009f96e69c46c2fe06584b44ad4c9b96b5c8"
+        "sourceHash": "f410c1f6897ca0e54275564b372c2c1ad391adb62ee7b6a18a7460c5d3ebdccd",
+        "outputHash": "26e268f49baad1240d098f64d545adf05948e405cd46e2a7cf49d1e2dc699f2d"
       }
     },
     {
@@ -41836,8 +41382,8 @@
       "provenance": {
         "fullCanvas": true,
         "source": "source/rendered2d/production/telang/cels/hero_telang_up_attack_1.png",
-        "sourceHash": "a5ec6947183ee8ce8a786a46243611254460beafb451df8abd64286a3a8c2a26",
-        "outputHash": "f883115a9ccc25fae4fac0ba6b6561a8c79a901026612f212d162e0a208781ca"
+        "sourceHash": "1bc211f0d0b977fc6f99b5be1641ca2543482d0f044826613c3cdfefa831e507",
+        "outputHash": "641a614ed951dc530f02d13fbac84e42c2f62b1cdcc5128c7807b862fd5cbf9d"
       }
     },
     {
@@ -41918,8 +41464,8 @@
       "provenance": {
         "fullCanvas": true,
         "source": "source/rendered2d/production/telang/cels/hero_telang_up_attack_3.png",
-        "sourceHash": "047b0bd13ff114a27df105ab66bf7e6ddd531023ca51e8df09d602708d5405ae",
-        "outputHash": "b1deab2367cd8ae7bf2c028f2be91e88cf318ada7f06d4e5bf6a67f24d6c1a89"
+        "sourceHash": "e4a386985131dc36e5d84d53a9ca1f2c6b23e141df822ab13de2a9363d46d2b3",
+        "outputHash": "42f94783f3f4025928858cc7bcf439a6db77fbc970a6778eedc4129bc9b9e00d"
       }
     },
     {
@@ -42421,6 +41967,372 @@
           "h": 809
         },
         "method": "originalFrontCel"
+      }
+    },
+    {
+      "id": "hero_zhizhuo_spin_down_0",
+      "label": "hero_zhizhuo_spin_down_0",
+      "category": "characters",
+      "categoryLabel": "文明里村委会",
+      "path": "runtime/characters/hero_zhizhuo_spin_down_0.png",
+      "width": 216,
+      "height": 168,
+      "pivot": {
+        "x": 108,
+        "y": 156.33333333333334
+      },
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-spin-registered.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 432,
+        "h": 336
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 432,
+        "h": 336
+      },
+      "nineSlice": null,
+      "mapping": "zhizhuo",
+      "animation": "hero_zhizhuo_spin_loop",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "双瓶旋风四向动画",
+      "bundle": "battle",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 112,
+          "pivot": {
+            "x": 72,
+            "y": 104.22222222222223
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-spin-registered.png",
+        "sourceHash": "6ae5a924caf0f22c20e26fddf31657bcce4d56e9770b7df420f8e628c66f4b60",
+        "sourceCellRgbaHash": "606ec589561782b0e695bd0916c01e5bab47b59a5ca946ea8385ea8e6081ac5b",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-spin.png",
+        "masterHash": "ca36a152b9908fffe945c9b9b830cf8b236a294d03e87a96743b3663b3eca47a",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 627,
+          "h": 627
+        },
+        "outputHash": "c8e115737c7f6a3a796e9690e0a5515609f6366d4d3e9dcc72c458d1d3151aa8"
+      }
+    },
+    {
+      "id": "hero_zhizhuo_spin_down_1",
+      "label": "hero_zhizhuo_spin_down_1",
+      "category": "characters",
+      "categoryLabel": "文明里村委会",
+      "path": "runtime/characters/hero_zhizhuo_spin_down_1.png",
+      "width": 216,
+      "height": 168,
+      "pivot": {
+        "x": 108,
+        "y": 156.33333333333334
+      },
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-spin-registered.png",
+      "sourceRect": {
+        "x": 432,
+        "y": 0,
+        "w": 432,
+        "h": 336
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 432,
+        "h": 336
+      },
+      "nineSlice": null,
+      "mapping": "zhizhuo",
+      "animation": "hero_zhizhuo_spin_loop",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "双瓶旋风四向动画",
+      "bundle": "battle",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 112,
+          "pivot": {
+            "x": 72,
+            "y": 104.22222222222223
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-spin-registered.png",
+        "sourceHash": "6ae5a924caf0f22c20e26fddf31657bcce4d56e9770b7df420f8e628c66f4b60",
+        "sourceCellRgbaHash": "9506e5a05652f3c92f8b984770457f1f2aecc9dea28023e2f498f3e0d451490e",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-spin.png",
+        "masterHash": "ca36a152b9908fffe945c9b9b830cf8b236a294d03e87a96743b3663b3eca47a",
+        "masterRect": {
+          "x": 627,
+          "y": 0,
+          "w": 627,
+          "h": 627
+        },
+        "outputHash": "6965033a3a607a0d3cd7ca612cb54ec4c53212f877b632d1d3a402f4f4ad7a91"
+      }
+    },
+    {
+      "id": "hero_zhizhuo_spin_up_0",
+      "label": "hero_zhizhuo_spin_up_0",
+      "category": "characters",
+      "categoryLabel": "文明里村委会",
+      "path": "runtime/characters/hero_zhizhuo_spin_up_0.png",
+      "width": 216,
+      "height": 168,
+      "pivot": {
+        "x": 108,
+        "y": 156.33333333333334
+      },
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-spin-registered.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 432,
+        "h": 336
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 432,
+        "h": 336
+      },
+      "nineSlice": null,
+      "mapping": "zhizhuo",
+      "animation": "hero_zhizhuo_spin_loop",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "双瓶旋风四向动画",
+      "bundle": "battle",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 112,
+          "pivot": {
+            "x": 72,
+            "y": 104.22222222222223
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-spin-registered.png",
+        "sourceHash": "b7221bbd489ef5925f1d32e043526f500b1c1053ece51bf5d390c0026be989d4",
+        "sourceCellRgbaHash": "b41eb66bdf98e3106eedbab23a749f815b7614eaf200db2d5a201bd641ece596",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-up-spin.png",
+        "masterHash": "2d115c4f027158fc465a1fd3c94fab4464671ee7a24b50f3b98306538846567e",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 627,
+          "h": 627
+        },
+        "outputHash": "ec50c31652ba70a7beffe4ff421fabe7267f246d06119882e58fc897e6657a87"
+      }
+    },
+    {
+      "id": "hero_zhizhuo_spin_up_1",
+      "label": "hero_zhizhuo_spin_up_1",
+      "category": "characters",
+      "categoryLabel": "文明里村委会",
+      "path": "runtime/characters/hero_zhizhuo_spin_up_1.png",
+      "width": 216,
+      "height": 168,
+      "pivot": {
+        "x": 108,
+        "y": 156.33333333333334
+      },
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-spin-registered.png",
+      "sourceRect": {
+        "x": 432,
+        "y": 0,
+        "w": 432,
+        "h": 336
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 432,
+        "h": 336
+      },
+      "nineSlice": null,
+      "mapping": "zhizhuo",
+      "animation": "hero_zhizhuo_spin_loop",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "双瓶旋风四向动画",
+      "bundle": "battle",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 112,
+          "pivot": {
+            "x": 72,
+            "y": 104.22222222222223
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-spin-registered.png",
+        "sourceHash": "b7221bbd489ef5925f1d32e043526f500b1c1053ece51bf5d390c0026be989d4",
+        "sourceCellRgbaHash": "b52856ff5ab9e61677351238704a1e5aeecb570312bffccffc81b1a1226492b8",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-up-spin.png",
+        "masterHash": "2d115c4f027158fc465a1fd3c94fab4464671ee7a24b50f3b98306538846567e",
+        "masterRect": {
+          "x": 627,
+          "y": 0,
+          "w": 627,
+          "h": 627
+        },
+        "outputHash": "c405f80e5777ecf49754b3d2de428d7df77c9d53f174b54f6a1baf0a23a97d80"
+      }
+    },
+    {
+      "id": "hero_zhizhuo_spin_right_0",
+      "label": "hero_zhizhuo_spin_right_0",
+      "category": "characters",
+      "categoryLabel": "文明里村委会",
+      "path": "runtime/characters/hero_zhizhuo_spin_right_0.png",
+      "width": 216,
+      "height": 168,
+      "pivot": {
+        "x": 108,
+        "y": 156.33333333333334
+      },
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-spin-registered.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 432,
+        "h": 336
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 432,
+        "h": 336
+      },
+      "nineSlice": null,
+      "mapping": "zhizhuo",
+      "animation": "hero_zhizhuo_spin_loop",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "双瓶旋风四向动画",
+      "bundle": "battle",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 112,
+          "pivot": {
+            "x": 72,
+            "y": 104.22222222222223
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-spin-registered.png",
+        "sourceHash": "760b26bda7cc20c6395942073b4e46f7d551c670ae6ebb42813a1cddafb84bb8",
+        "sourceCellRgbaHash": "2c9386c3152a1a896d25cf517de5c647b54b0d4dbd1925aa13a24f051d008fd7",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-right-spin.png",
+        "masterHash": "d7e15b81e76ca57c79f68b66d6d7441d2a5b704ef5cc9644d003a259cce9510b",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 627,
+          "h": 627
+        },
+        "outputHash": "48627bae14572c9db9947e6adabc7a5cd8d1fff9d561fd345ecc75eb320fe949"
+      }
+    },
+    {
+      "id": "hero_zhizhuo_spin_right_1",
+      "label": "hero_zhizhuo_spin_right_1",
+      "category": "characters",
+      "categoryLabel": "文明里村委会",
+      "path": "runtime/characters/hero_zhizhuo_spin_right_1.png",
+      "width": 216,
+      "height": 168,
+      "pivot": {
+        "x": 108,
+        "y": 156.33333333333334
+      },
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-spin-registered.png",
+      "sourceRect": {
+        "x": 432,
+        "y": 0,
+        "w": 432,
+        "h": 336
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 432,
+        "h": 336
+      },
+      "nineSlice": null,
+      "mapping": "zhizhuo",
+      "animation": "hero_zhizhuo_spin_loop",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "双瓶旋风四向动画",
+      "bundle": "battle",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 112,
+          "pivot": {
+            "x": 72,
+            "y": 104.22222222222223
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-spin-registered.png",
+        "sourceHash": "760b26bda7cc20c6395942073b4e46f7d551c670ae6ebb42813a1cddafb84bb8",
+        "sourceCellRgbaHash": "6cb421ca57854529c5dea6990e605f97ac8e878f6763d39ef4b67e3af49f6dad",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-right-spin.png",
+        "masterHash": "d7e15b81e76ca57c79f68b66d6d7441d2a5b704ef5cc9644d003a259cce9510b",
+        "masterRect": {
+          "x": 627,
+          "y": 0,
+          "w": 627,
+          "h": 627
+        },
+        "outputHash": "9bd4127acb167f9f09804b982f6206cc79279b2fdc8a21a74a8d45e0bb2388a9"
       }
     }
   ],
@@ -43419,14 +43331,10 @@
           "hero_zhizhuo_down_attack_0",
           "hero_zhizhuo_down_attack_1",
           "hero_zhizhuo_down_attack_2",
-          "hero_zhizhuo_down_attack_3",
-          "hero_zhizhuo_down_attack_4",
-          "hero_zhizhuo_down_attack_3",
-          "hero_zhizhuo_down_attack_6",
-          "hero_zhizhuo_down_attack_0"
+          "hero_zhizhuo_down_attack_3"
         ],
-        "frameCount": 8,
-        "fps": 8,
+        "frameCount": 4,
+        "fps": 4,
         "loop": false,
         "restFrame": "hero_zhizhuo_down_idle",
         "category": "characters",
@@ -43440,7 +43348,8 @@
           "y": 156.33333333333334
         },
         "clock": "battle",
-        "trimPolicy": "atlas_trim_restore_source_canvas"
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "contactFrame": 1
       },
       {
         "id": "hero_zhizhuo_right_walk",
@@ -43476,14 +43385,10 @@
           "hero_zhizhuo_right_attack_0",
           "hero_zhizhuo_right_attack_1",
           "hero_zhizhuo_right_attack_2",
-          "hero_zhizhuo_right_attack_3",
-          "hero_zhizhuo_right_attack_4",
-          "hero_zhizhuo_right_attack_5",
-          "hero_zhizhuo_right_attack_6",
-          "hero_zhizhuo_right_attack_0"
+          "hero_zhizhuo_right_attack_3"
         ],
-        "frameCount": 8,
-        "fps": 8,
+        "frameCount": 4,
+        "fps": 4,
         "loop": false,
         "restFrame": "hero_zhizhuo_right_idle",
         "category": "characters",
@@ -43497,7 +43402,8 @@
           "y": 156.33333333333334
         },
         "clock": "battle",
-        "trimPolicy": "atlas_trim_restore_source_canvas"
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "contactFrame": 1
       },
       {
         "id": "hero_zhizhuo_up_walk",
@@ -43533,14 +43439,10 @@
           "hero_zhizhuo_up_attack_0",
           "hero_zhizhuo_up_attack_1",
           "hero_zhizhuo_up_attack_2",
-          "hero_zhizhuo_up_attack_3",
-          "hero_zhizhuo_up_attack_4",
-          "hero_zhizhuo_up_attack_3",
-          "hero_zhizhuo_up_attack_6",
-          "hero_zhizhuo_up_attack_0"
+          "hero_zhizhuo_up_attack_3"
         ],
-        "frameCount": 8,
-        "fps": 8,
+        "frameCount": 4,
+        "fps": 4,
         "loop": false,
         "restFrame": "hero_zhizhuo_up_idle",
         "category": "characters",
@@ -43551,6 +43453,36 @@
         },
         "pivot": {
           "x": 84,
+          "y": 156.33333333333334
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "contactFrame": 1
+      },
+      {
+        "id": "hero_zhizhuo_spin_loop",
+        "frameIds": [
+          "hero_zhizhuo_spin_down_0",
+          "hero_zhizhuo_spin_down_1",
+          "hero_zhizhuo_spin_right_0",
+          "hero_zhizhuo_spin_right_1",
+          "hero_zhizhuo_spin_up_0",
+          "hero_zhizhuo_spin_up_1",
+          "hero_zhizhuo_spin_right_0",
+          "hero_zhizhuo_spin_right_1"
+        ],
+        "frameCount": 8,
+        "fps": 16,
+        "loop": true,
+        "restFrame": "hero_zhizhuo_spin_down_0",
+        "category": "characters",
+        "mapping": "zhizhuo",
+        "canvas": {
+          "w": 216,
+          "h": 168
+        },
+        "pivot": {
+          "x": 108,
           "y": 156.33333333333334
         },
         "clock": "battle",
@@ -44443,58 +44375,6 @@
         "frameCount": 4,
         "loop": false,
         "restFrame": "hero_zhaiyi_down_attack_0",
-        "category": "characters",
-        "mapping": "zhaiyi",
-        "canvas": {
-          "w": 200,
-          "h": 160
-        },
-        "pivot": {
-          "x": 100,
-          "y": 138
-        },
-        "trimPolicy": "atlas_trim_restore_source_canvas",
-        "clock": "battle",
-        "contactFrame": 2
-      },
-      {
-        "id": "hero_zhaiyi_left_walk",
-        "frameIds": [
-          "hero_zhaiyi_left_walk_0",
-          "hero_zhaiyi_left_walk_1",
-          "hero_zhaiyi_left_walk_2",
-          "hero_zhaiyi_left_walk_3"
-        ],
-        "fps": 4,
-        "frameCount": 4,
-        "loop": true,
-        "restFrame": "hero_zhaiyi_left_idle",
-        "category": "characters",
-        "mapping": "zhaiyi",
-        "canvas": {
-          "w": 200,
-          "h": 160
-        },
-        "pivot": {
-          "x": 100,
-          "y": 138
-        },
-        "trimPolicy": "atlas_trim_restore_source_canvas",
-        "clock": "presentation",
-        "stridePixels": 42
-      },
-      {
-        "id": "hero_zhaiyi_left_attack",
-        "frameIds": [
-          "hero_zhaiyi_left_attack_0",
-          "hero_zhaiyi_left_attack_1",
-          "hero_zhaiyi_left_attack_2",
-          "hero_zhaiyi_left_attack_3"
-        ],
-        "fps": 5,
-        "frameCount": 4,
-        "loop": false,
-        "restFrame": "hero_zhaiyi_left_attack_0",
         "category": "characters",
         "mapping": "zhaiyi",
         "canvas": {

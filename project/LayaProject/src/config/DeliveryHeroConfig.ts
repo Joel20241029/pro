@@ -22,12 +22,13 @@ export const DELIVERY_HERO = {
     damage: 14, splashRatio: .5, splashTargets: 2, range: 185, radius: 64,
     intervalSeconds: 2, windupSeconds: .36, flightSeconds: .52,
     // V13 纸袋延长滞空，瞄点预判和实际落地都使用该倍率。
-    readableFlightScale: 1.45,
+    // 卡牌夜在原 0.52 的飞行时长上加长 45%，保存最终时长供飞行与命中统一读取。
+    cardFlightSeconds: .754,
     // 单英雄夜战降低投掷频率，扩大群伤与有效出战窗口以补偿。旧夜重放保留上面的数值。
     solo: { damage: 26, intervalSeconds: 3.2, fightSeconds: 20, restSeconds: 8,
         range: 220, radius: 76, splashTargets: 4, splashRatio: .6 },
     // 骑车沿用智卓当前实际步速。实测两侧路肩外移 10 像素、y655–760 不碰塔底。
-    patrol: { rideSpeed: HERO.walkSpeed * HERO.extendedMovementScale * HERO.slowerPace, walkSpeed: 46,
+    patrol: { rideSpeed: HERO.steadyMovement.walk, walkSpeed: 46,
         shoulder: 10, stops: [665, 700, 735], nearY: 760, farY: 655, stride: 12, gateHalfWidth: 41,
         // 两个单人投掷射程的路程约抵一只近敌的选位权重，让大王肯绕几步接近被前排塔拦下的怪群。
         parkingTravelWeight: 440,

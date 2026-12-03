@@ -8,6 +8,9 @@ const { WechatPlatform } = require(path.join(compiled, 'platform/WechatPlatform.
 const { HERO_CARD_ROSTER } = require(path.join(compiled, 'config/HeroCardConfig.js'));
 const { heroDiscovered } = require(path.join(compiled, 'game/HeroCollection.js'));
 const { generateWave } = require(path.join(compiled, 'game/WaveGenerator.js'));
+const { BattleSimulation } = require(path.join(compiled, 'game/BattleSimulation.js'));
+const { FIXED_ENEMY_MOTION } = require(path.join(compiled, 'config/EnemyConfig.js'));
+const { validateState } = require(path.join(compiled, 'storage/StateValidation.js'));
 const { expeditionUnavailableReason, startExpedition } = require(path.join(compiled, 'game/Expedition.js'));
 
 test('trial jumps to wave 30 in its own save and keeps the cloud leaderboard read-only', () => {
@@ -35,7 +38,12 @@ test('trial jumps to wave 30 in its own save and keeps the cloud leaderboard rea
     assert.equal(release.game.testEntryEnabled, false);
     const normal = new Map(values);
     release.game.jumpToTestNight();
+    release.game.runTestAction({ type: "coins", amount: 500 });
+    release.game.runTestAction({ type: "wave", wave: 50 });
+    release.game.runTestAction({ type: "gate" });
+    release.game.runTestAction({ type: "hero", hero: HERO_CARD_ROSTER[0].actorId });
     assert.equal(release.game.state.day, 1);
+    assert.equal(release.game.testGateInvulnerable, false);
     assert.deepEqual(values, normal);
     assert.deepEqual(release.game.state.heroCards.living, {});
     release.platform.syncBestNight(3);
@@ -95,4 +103,192 @@ test('trial jumps to wave 30 in its own save and keeps the cloud leaderboard rea
     assert.deepEqual(reloaded.state.wave, wave);
     assert.deepEqual(reloaded.state.heroCards.living, heroes);
     for (const [key, value] of normal) assert.equal(values.get(key), value);
+});
+
+test('test tools use the test save and keep exact backward jumps available without rewriting incompatible progress', () => {
+    const values = new Map();
+    const port = { read: key => values.get(key) ?? null,
+        write: (key, value) => values.set(key, value), remove: key => values.delete(key) };
+    const game = new GameSession(new SaveStore(port), () => '2026-12-03', true);
+    game.load();
+    game.newVillage();
+    game.pause('CHOICE');
+    const initialCoins = game.state.coins;
+    game.runTestAction({ type: 'coins', amount: 500 });
+    assert.equal(game.state.coins, initialCoins + 500);
+    game.pause('BACKGROUND');
+    game.runTestAction({ type: 'coins', amount: 500 });
+    assert.equal(game.state.coins, initialCoins + 500);
+    game.resume('BACKGROUND');
+    game.runTestAction({ type: 'systems' });
+    assert.equal(game.state.day, 9);
+    assert.deepEqual(game.state.tactics.extraSlots, [null, null]);
+    assert.equal(game.state.iceAmmoUnlocked, true);
+
+    game.runTestAction({ type: 'skills' });
+    assert.equal(game.state.tactics.learned.length, 11);
+    assert.deepEqual(Object.keys(game.state.patrol.skillCards.skills), ['spin', 'rapid']);
+    assert.equal(game.state.heroCards.starter, true);
+    const hero = HERO_CARD_ROSTER.at(-1).actorId;
+    game.runTestAction({ type: 'heroes' });
+    assert.equal(Object.keys(game.state.heroCards.living).length, HERO_CARD_ROSTER.length);
+    game.command({ type: 'SET_HERO_TEAM', ids: [hero] });
+    for (const wave of [10, 20, 30, 50, 100, 12, 100]) {
+        game.runTestAction({ type: 'wave', wave });
+        assert.equal(game.state.day, wave);
+        assert.equal(game.state.completed, wave - 1);
+        assert.equal(game.temporaryTestActive, false);
+    }
+    const late = structuredClone(game.state);
+    late.heroCards.living[hero].lived = 40;
+    game.saves.prepare(late);
+    game.saves.commit();
+    game.load();
+    const original = new Map(values);
+    game.runTestAction({ type: 'wave', wave: 10 });
+    assert.equal(game.error, '');
+    assert.equal(game.state.day, 10);
+    assert.equal(game.temporaryTestActive, true);
+    assert.deepEqual(game.state.selectedHeroes, [hero]);
+    game.runTestAction({ type: 'coins', amount: 5000 });
+    assert.equal(game.state.coins, initialCoins + 5500);
+    assert.deepEqual(values, original);
+    game.runTestAction({ type: 'return' });
+    assert.equal(game.temporaryTestActive, false);
+    assert.equal(game.state.day, 100);
+    assert.equal(game.state.heroCards.living[hero].lived, 40);
+    assert.equal(game.state.coins, initialCoins + 500);
+    assert.deepEqual(values, original);
+});
+
+test('hero trial keeps the chosen wave, removes towers and protects the gate only in the isolated village', () => {
+    const values = new Map();
+    const port = { read: key => values.get(key) ?? null,
+        write: (key, value) => values.set(key, value), remove: key => values.delete(key) };
+    const game = new GameSession(new SaveStore(port), () => '2026-12-03', true);
+    game.load();
+    game.newVillage();
+    game.runTestAction({ type: 'wave', wave: 30 });
+    const original = new Map(values);
+    const { towers, wave } = structuredClone(game.state);
+    assert(towers.some(tower => tower.kind));
+
+    const hero = HERO_CARD_ROSTER.at(-1).actorId;
+    game.runTestAction({ type: 'hero', hero });
+    assert(game.temporaryTestActive && game.heroTrialActive);
+    assert.deepEqual(game.state.wave, wave);
+    assert.deepEqual(game.state.selectedHeroes, [hero]);
+    assert.deepEqual(Object.keys(game.state.heroCards.living), [hero]);
+    assert.equal(game.state.openingGuide.complete, true);
+    assert.deepEqual(game.state.towers, towers.map(() => ({ kind: null, level: 0, operator: null })));
+    game.command({ type: 'TOWER', kind: towers[0].kind, index: 0 });
+    assert.match(game.error, /无法建塔/);
+
+    game.command({ type: 'NIGHT' });
+    const battle = game.battle;
+    assert(battle?.testGateInvulnerable);
+    assert.equal(battle.base.night.activeHero, hero);
+    assert(battle.base.towers.every(tower => tower.kind === null));
+    const gate = battle.gate;
+    while (!battle.enemies.length) battle.step();
+    battle.enemies[0].progress = battle.road.length;
+    battle.step();
+    assert.equal(battle.gate, gate);
+    assert(battle.feedback.some(event => event.type === 'gate' && event.blocked));
+    game.runTestAction({ type: 'gate' });
+    assert(battle.testGateInvulnerable);
+    assert.deepEqual(values, original);
+
+    game.pause('CHOICE');
+    game.runTestAction({ type: 'return' });
+    assert.equal(game.state.phase, 'DAY');
+    assert.equal(game.heroTrialActive, false);
+    assert.equal(game.testGateInvulnerable, false);
+    assert.deepEqual(game.state.towers, towers);
+    assert.deepEqual(game.state.selectedHeroes, []);
+    assert.deepEqual(values, original);
+});
+
+test('test gate switch protects the real touch-gate outcome and can be disabled in the same battle', () => {
+    const values = new Map();
+    const port = { read: key => values.get(key) ?? null, write: (key, value) => values.set(key, value) };
+    const game = new GameSession(new SaveStore(port), () => '2026-12-03', true);
+    game.load();
+    game.newVillage();
+    game.runTestAction({ type: 'gate' });
+    game.command({ type: 'NIGHT' });
+    const battle = game.battle;
+    assert(battle?.testGateInvulnerable);
+    const gate = battle.gate;
+    while (!battle.enemies.length) battle.step();
+    const enemy = structuredClone(battle.enemies[0]);
+    enemy.progress = battle.road.length;
+    battle.enemies = [structuredClone(enemy)];
+    battle.step();
+    assert.equal(battle.gate, gate);
+    assert(battle.feedback.some(event => event.type === 'gate' && event.blocked));
+    game.pause('CHOICE');
+    game.runTestAction({ type: 'gate' });
+    battle.enemies = [structuredClone(enemy)];
+    battle.step();
+    assert(battle.gate < gate);
+    assert(battle.feedback.some(event => event.type === 'gate' && !event.blocked));
+    game.runTestAction({ type: 'repair' });
+    assert.equal(battle.gate, gate);
+});
+
+test('new-night clock slows the run without reintroducing per-wave or affix movement and gate scaling', () => {
+    const values = new Map();
+    const port = { read: key => values.get(key) ?? null,
+        write: (key, value) => values.set(key, value), remove: key => values.delete(key) };
+    const game = new GameSession(new SaveStore(port), () => '2026-12-03', true);
+    game.load();
+    game.newVillage();
+    game.runTestAction({ type: 'wave', wave: 30 });
+    game.runTestAction({ type: 'hero', hero: HERO_CARD_ROSTER.at(-1).actorId });
+    game.command({ type: 'NIGHT' });
+    const battle = game.battle;
+    assert.equal(battle.normalPace, 2.4);
+    const oneSecond = () => { for (let frame = 0; frame < 60; frame++) game.update(1 / 60); };
+    oneSecond();
+    assert.equal(battle.tick, 48);
+    for (let frame = 0; frame < 600 && !game.patrolDragReady; frame++) game.update(1 / 60);
+    assert(game.patrolDragReady);
+    game.setPatrolAiming(true);
+    const tick = battle.tick;
+    oneSecond();
+    assert.equal(battle.tick, tick + 24);
+    game.pause('USER');
+    oneSecond();
+    assert.equal(battle.tick, tick + 24);
+
+    const old = structuredClone(battle.base);
+    delete old.night.paceRules;
+    assert.equal(new BattleSimulation(old).normalPace, 3);
+    validateState(old);
+    const invalid = structuredClone(battle.base);
+    invalid.night.paceRules = 'UNKNOWN';
+    assert.throws(() => validateState(invalid), /节拍无效/);
+
+    const run = (day, affix, kind, legacy = false) => {
+        const saved = structuredClone(legacy ? old : battle.base);
+        saved.day = day;
+        saved.wave.affix = affix;
+        const b = new BattleSimulation(saved);
+        b.cursor = b.base.wave.entries.length;
+        b.spawn(kind, b.road.length, 73);
+        const enemy = b.enemies[0];
+        const before = b.gate;
+        b.step();
+        assert(b.feedback.some(event => event.type === 'gate'));
+        return { hp: enemy.maxHp, speed: enemy.speed * b.normalPace, gate: before - b.gate };
+    };
+    for (const [kind, stats] of Object.entries(FIXED_ENEMY_MOTION)) {
+        const first = run(30, 'NONE', kind), late = run(100, 'STURDY', kind);
+        assert(Math.abs(first.speed - stats.speed) < 1e-9);
+        assert.deepEqual([first.speed, first.gate], [late.speed, stats.gate]);
+        assert.equal(late.gate, stats.gate);
+        assert(late.hp > first.hp);
+        assert.notEqual(run(30, 'NONE', kind, true).speed, run(100, 'STURDY', kind, true).speed);
+    }
 });

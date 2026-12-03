@@ -159,7 +159,7 @@ export class GameHud {
             column.name = "SideMenuColumn";
             column.visible = column.mouseEnabled = this.sideExpanded;
             if (showTest) {
-                const test = this.ui.button(column, "测试", 0, 0, side.size, () => this.game.jumpToTestNight(), C.gold, side.size, !blocked);
+                const test = this.ui.button(column, "测试", 0, 0, side.size, () => this.panels.open({ type: "testTools" }), C.gold, side.size, !blocked);
                 test.name = "TestJumpButton";
             }
             unlocked.forEach((entry, slot) => {
@@ -212,11 +212,11 @@ export class GameHud {
         this.gateShield = this.ui.image(this.node, "icon_tactic_shield",
             gateAnchor.x + HUD.gate.width / 2 + shield.iconGap,
             gateAnchor.y - HUD.gate.height - HUD.gate.barHeight - 5, shield.iconSize);
-        this.gateShield.name = "GateShieldBadge"; this.gateShield.visible = !!battle?.gateProtected;
+        this.gateShield.name = "GateShieldBadge"; this.gateShield.visible = !!(battle?.gateProtected || battle?.testGateInvulnerable);
         const emptyPad = s.towers.findIndex(t => !t.kind);
         // 第四波从真实可点塔位中优先指向首个空位，建满时教玩家使用第一座塔。
         const guidePad = emptyPad < 0 ? 0 : emptyPad;
-        for (let i = 0; i < scene.pads.length; i++) {
+        for (let i = 0; i < scene.pads.length && !this.game.heroTrialActive; i++) {
             const t = battle?.base.towers[i] || s.towers[i], pos = anchors.towerAnchor(i);
             const b = new Laya.Sprite();
             const pad = scene.pads[i];
@@ -361,7 +361,7 @@ export class GameHud {
         }
         if (this.gateGauge) {
             const ratio = (battle ? battle.gate : s.gate) / gateCapacity(s);
-            const protectedGate = !!battle?.gateProtected, shield = SHIELD_VISUAL.hud;
+            const protectedGate = !!(battle?.gateProtected || battle?.testGateInvulnerable), shield = SHIELD_VISUAL.hud;
             const y = this.gateAnchorY - (protectedGate && !this.shieldCompact ? shield.raise : 0);
             this.hp.fontSize = protectedGate && this.shieldCompact ? shield.compactFont : HUD.gate.font;
             this.hp.y = y - HUD.gate.height - HUD.gate.barHeight - 5;

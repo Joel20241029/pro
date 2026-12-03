@@ -151,7 +151,7 @@ test('night swaps preserve battle progress and saved assignments, then resume wi
     game.pause('CHOICE'); assert.equal(game.reassign(0, original[1]), true);
     assert.deepEqual(battle.operators.slice(0, 2), [original[1], original[0]]); assert.equal(battle.tick, tick);
     assert.equal(canonical(game.state), baseline); game.resume('CHOICE'); game.update(.05);
-    assert.equal(game.battle, battle); assert.equal(battle.tick, tick + game.state.settings.speed);
+    assert.equal(game.battle, battle); assert.equal(battle.tick, tick + Math.floor(battle.normalPace));
     const reopened = new GameSession(new SaveStore(storage)); reopened.load(); assert.deepEqual(reopened.battle.operators, original);
 });
 

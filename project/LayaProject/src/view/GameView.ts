@@ -25,6 +25,7 @@ import { Tip } from "./Tip";
 import { AnchoredTip } from "./AnchoredTip";
 import { WechatPlatform } from "../platform/WechatPlatform";
 import { UiWidgets } from "./UiWidgets";
+import { C } from "./UiTheme";
 import { VillageWorld } from "./VillageWorld";
 import { GameHud } from "./GameHud";
 import { HandSpeedVisuals } from "./HandSpeedVisuals";
@@ -48,6 +49,7 @@ export class GameView {
     private anchoredTip = new AnchoredTip(this.art);
     private reminder = new StartNightReminder(this.art);
     private openingGuide = new OpeningGuide(this.art, this.ui);
+    private openingTestButton?: Laya.Sprite;
     private guideInventory: ReturnType<typeof backpackInventory>;
     private weakGuides = {
         start: new StarterGuide(this.game.guides.track("nightAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.firstNight }]),
@@ -62,7 +64,8 @@ export class GameView {
         slot: new StarterGuide(this.game.guides.track("extraSlotAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.extraSlot }]),
         life: new StarterGuide(this.game.guides.track("heroLifespan"), this.art, this.ui, [{ text: VILLAGE_TIPS.life }])
     };
-    private tacticNotices = new TacticNotices(this.platform, () => this.game.saves.villageId);
+    private tacticNotices = new TacticNotices(this.game.villagePort, () => this.game.saves.villageId);
+    private observedTemporaryTest = false;
     private village = new VillageWorld(this.game, this.art, this.ui, this.layout, (name, visual) => {
         const state = this.game.state;
         if (!this.overlay.numChildren && state?.phase === "DAY") {
@@ -129,6 +132,13 @@ export class GameView {
         this.ui.bindClick(this.reminder, () => this.panels.open({ type: "start" }));
         this.openingGuide.zIndex = 8;
         this.root.addChild(this.openingGuide);
+        if (this.game.testEntryEnabled) {
+            // 测试首抽从独立入口进入，普通引导遮罩仍只放行当前目标。
+            const entry = this.ui.button(this.root, "测试", 0, 0, 104, () => this.panels.open({ type: "testTools" }), C.gold, 64);
+            entry.name = "OpeningTestTools"; entry.visible = false;
+            entry.stackingRoot = true; entry.zIndex = this.openingGuide.zIndex + 1;
+            this.openingTestButton = entry;
+        }
         for (const [id, guide] of Object.entries(this.weakGuides)) {
             guide.node.name = `VillageTip:${id}`;
             for (const layer of [guide.spotlight, guide.node]) {
@@ -212,7 +222,13 @@ export class GameView {
                 this.tip.show(this.game.error);
         }
         this.results.observe(this.game, s, this.village.hasPatrolImpact);
-        if (s) this.tacticNotices.observe(s, newVillage);
+        const temporaryTest = Boolean(this.game.temporaryTestActive);
+        const testScopeChanged = this.game.testEntryEnabled && this.observedTemporaryTest !== temporaryTest;
+        if (testScopeChanged) {
+            this.observedTemporaryTest = temporaryTest;
+            this.tacticNotices.reloadScope();
+        }
+        if (s) this.tacticNotices.observe(s, newVillage && !testScopeChanged);
         if (this.panels.current?.type === "start") this.reminder.reset();
         if (this.game.saves.pending)
             this.tip.visible = false;
@@ -261,7 +277,12 @@ export class GameView {
     private updateGuides(active: boolean, delta: number) {
         const s = this.game.state, panel = this.panels.current, battle = this.game.battle;
         const free = active && !!s && !this.results.active && !actionHintsBlocked(this.game);
-        const opening = free && s?.phase === "DAY" && s.openingGuide && !s.openingGuide.complete;
+        const opening = free && panel?.type !== "testTools" && s?.phase === "DAY" && s.openingGuide && !s.openingGuide.complete;
+        const test = this.openingTestButton;
+        if (test) {
+            test.visible = !!opening && !panel && this.game.canUseTestTools;
+            test.pos(this.root.width - this.layout.rightInset - test.width - 20, this.layout.safeBottom - 216);
+        }
         const target = (name: string | RegExp) => guideButton(this.overlay, name);
         if (opening) {
             let sprite: Laya.Sprite | undefined, copy: string;
@@ -305,7 +326,7 @@ export class GameView {
             this.openingGuide.show(this.layout, copy, sprite);
         } else this.openingGuide.visible = false;
 
-        const canPrompt = free && !opening && !this.anchoredTip.visible;
+        const canPrompt = free && !opening && panel?.type !== "testTools" && !this.anchoredTip.visible;
         const day = canPrompt && s?.phase === "DAY" && !this.overlay.numChildren;
         type Guide = Exclude<keyof typeof this.weakGuides, "life">;
         const steps: Partial<Record<Guide, { copy: string; node?: Laya.Sprite }>> = {};

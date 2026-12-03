@@ -7,7 +7,7 @@ import type { ZHAO, HERO_BALANCE, ZhaoReturnMode } from "../config/ZhaoHeroConfi
 import { EnemyKind, TowerKind, Trait } from "./GameConfig";
 import type { PatrolSpinEntry, PatrolMode } from "../config/PatrolConfig";
 import type { TowerFlag, WaveRhythm } from "../config/DefenseConfig";
-import type { ExtendedHeroSortie, HERO, SONGLEI } from "../config/HeroConfig";
+import type { ExtendedHeroSortie, HERO, SONGLEI, ZHIZHUO_WHIRL } from "../config/HeroConfig";
 import type { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
 import type { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import type { VillagerQuality } from "../config/VillagerQuality";
@@ -16,6 +16,7 @@ import type { Expedition } from "./Expedition";
 import type { HeroCollection } from "./HeroCollection";
 import type { PatrolCollection } from "./PatrolSkills";
 import type { CardBatch } from "./CardDraw";
+import type { NIGHT_PACE } from "../config/RuleConfig";
 
 export type Job = "WAITING" | "SEWING";
 export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId | typeof ERNAN.actorId | typeof ZHAIYI.actorId | typeof ERBAI.actorId | typeof XUCHAO.actorId;
@@ -105,6 +106,7 @@ export interface GameState {
     history: Person[]; favorites: string[]; choices: Choice[];
     wave: Wave | null; night: {
         adults: string[]; elders: string[]; hungry?: true; reward?: NightReward; tactic: string | null; extraSlots?: (string | null)[];
+        paceRules?: typeof NIGHT_PACE.rules;
         /** 历史夜与单人阵容按原规则复演。 */
         activeHero?: HeroChoice;
         /** 多人阵容固定在开战快照中，重演保留招募名单与顺序。 */
@@ -112,6 +114,7 @@ export interface GameState {
         heroTeamRules?: typeof HERO_TEAM.rules;
         /** 已升级参战英雄的基础攻击，按开战时的整数值重演。 */
         heroAttack?: Partial<Record<HeroChoice, number>>;
+        zhizhuoWhirl?: typeof ZHIZHUO_WHIRL.rules;
         xuchao?: XuchaoNight;
         heroFieldRules?: typeof HERO_FIELD.rules | typeof HERO_FIELD.stableRules | typeof HERO_FIELD.continuousRules;
         /** 当前夜采用四英平衡，旧夜无标记维持之前参数。 */

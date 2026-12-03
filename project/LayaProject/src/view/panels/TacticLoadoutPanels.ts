@@ -1,4 +1,5 @@
 import { DEFAULT_TACTIC, TACTICS, TACTIC_SLOTS, tacticDefinition } from "../../config/TacticConfig";
+import { nightPace } from "../../config/RuleConfig";
 import { GameState } from "../../game/GameState";
 import { equippedTactics, nextTacticSlotReady, tacticRevealed, tacticUnavailableReason } from "../../game/Tactics";
 import { actionHintsBlocked } from "../ActionHints";
@@ -52,7 +53,7 @@ export function drawTacticOverview(ctx: PanelContext, s: GameState, panel: Panel
     compactLabel(ctx, box, "出战槽位", UI.inset, 110, 220, 34, 28, C.ink, true);
 
     for (let i = 0; i <= TACTIC_SLOTS.length; i++) {
-        const id = equipped[i], skill = id ? tacticDefinition(id, s.wave?.rhythm) : null, opened = i < equipped.length, active = i === slot;
+        const id = equipped[i], skill = id ? tacticDefinition(id, s.wave?.rhythm, nightPace(s.night)) : null, opened = i < equipped.length, active = i === slot;
         const x = UI.inset + i * (spec.width + spec.gap);
         const card = ctx.ui.button(box, "", x, spec.top, spec.width, () => {
             if (ctx.current !== panel) return;
@@ -77,7 +78,7 @@ export function drawTacticOverview(ctx: PanelContext, s: GameState, panel: Panel
     const expandedId = panel.preview, detail = new Laya.Sprite();
     let detailHeight = 0;
     if (expandedId) {
-        const skill = tacticDefinition(expandedId, s.wave?.rhythm), known = tacticRevealed(s, expandedId);
+        const skill = tacticDefinition(expandedId, s.wave?.rhythm, nightPace(s.night)), known = tacticRevealed(s, expandedId);
         detail.name = "TacticDetails";
         const section = panel.tab ?? 0;
         let y = 15;
@@ -117,7 +118,7 @@ export function drawTacticOverview(ctx: PanelContext, s: GameState, panel: Panel
 
     let y = 0;
     for (const [index, { id }] of TACTICS.entries()) {
-        const skill = tacticDefinition(id, s.wave?.rhythm), revealed = tacticRevealed(s, id);
+        const skill = tacticDefinition(id, s.wave?.rhythm, nightPace(s.night)), revealed = tacticRevealed(s, id);
         const equippedAt = equipped.indexOf(id), expanded = expandedId === id;
         const removable = equippedAt === slot && slot > 0;
         const hasAction = revealed && day && (equippedAt < 0 || removable);

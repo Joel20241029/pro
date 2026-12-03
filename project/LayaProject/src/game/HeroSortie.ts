@@ -2,7 +2,7 @@ import { walkDirection } from "../view/VillagerAppearance";
 import type { FieldContact, FieldOrder } from "./HeroScheduler";
 import { HERO_TUNING } from "../config/ZhaoHeroConfig";
 import { heroBaseDamage } from "../config/HeroTeamConfig";
-import { ExtendedHeroSortie, HERO, SLOWER_HERO_SORTIE, SONGLEI } from "../config/HeroConfig";
+import { ExtendedHeroSortie, HERO, SLOWER_HERO_SORTIE, SONGLEI, ZHIZHUO_WHIRL } from "../config/HeroConfig";
 import { heroPressureAction, straightHeroDamage, straightHeroEffects, usesSustainedCombat, type HeroCombatMode, type WaveRhythm } from "../config/DefenseConfig";
 import { ENEMIES } from "../config/EnemyConfig";
 import { RULE } from "../config/RuleConfig";
@@ -11,18 +11,23 @@ import type { Enemy } from "./BattleSimulation";
 import { enemyPower } from "./Growth";
 import { waveDifficulty } from "./WaveDifficulty";
 import { appearanceSeed } from "./EnemySeed";
+import { SeededRandom } from "./SeededRandom";
+import { zhaoAirborne } from "./DeliverySortie";
 import type { GameState } from "./GameState";
 import type { HeroTour } from "./HeroTeam";
 
 type Direction = "UP" | "DOWN" | "LEFT" | "RIGHT";
 type Phase = "sortie" | "returning" | "resting";
-type Motion = "idle" | "walk" | "attack";
+type Motion = "idle" | "walk" | "attack" | "whirl";
 export type HeroTarget = { enemy: Enemy; at: RoadPoint };
 export type HeroHit = { at: RoadPoint; hurt: Enemy[]; strike: 0 | 1; direction: Direction; electric?: true };
+export type ZhizhuoWhirlEvent = { type: "zhizhuoWhirl"; phase: "start" | "pulse"; at: RoadPoint; hurt: Enemy[]; tick: number };
 
 const FOOTPRINT = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
 /** 独立战斗随机域，同一夜读档重试可复演，调整抽样不影响村民或敌阵。 */
 const PARALYSIS_SEED = 0x50415241;
+/** 双瓶旋风只用自己的种子重演，每次完成有效挥击独立抽取。 */
+const WHIRL_SEED = 0x57484952;
 const DIRECTIONS: Record<Direction, RoadPoint> = {
     UP: { x: 0, y: -1 }, DOWN: { x: 0, y: 1 }, LEFT: { x: -1, y: 0 }, RIGHT: { x: 1, y: 0 }
 };
@@ -56,7 +61,8 @@ export class HeroSortie {
     private phaseEndsAt: number;
     private readonly sortieTicks: number;
     private readonly restTicks: number;
-    private readonly movementScale: number;
+    readonly fieldSpeed: number;
+    private readonly returnSpeed: number;
     private readonly walkTempo: number;
     private readonly attackTicks: number;
     private readonly strikeTicks: number[];
@@ -65,24 +71,38 @@ export class HeroSortie {
     private attackAt: number | null = null;
     private nextAttackAt = 0;
     private started: boolean;
+    private readonly whirl?: { duration: number; pulse: number; cooldown: number; random: SeededRandom };
+    private whirlAt: number | null = null;
+    private whirlReadyAt = 0;
+    private hitThisSwing = false;
 
     constructor(readonly damage: number, reinforced: boolean, extended?: ExtendedHeroSortie, private readonly solo = false,
         readonly actorId: typeof HERO.actorId | typeof SONGLEI.actorId = HERO.actorId, private readonly team?: HeroTour,
-        private readonly road: BattleRoad = legacyRoad, private readonly intense: HeroCombatMode = false, fightScale = 1) {
+        private readonly road: BattleRoad = legacyRoad, private readonly intense: HeroCombatMode = false, fightScale = 1, movement?: number,
+        whirl?: { pace: number; seed: number; day: number }) {
         const pace = extended === SLOWER_HERO_SORTIE ? HERO.slowerPace : 1;
-        this.movementScale = (extended ? HERO.extendedMovementScale : reinforced ? HERO.movementScale : 1) * pace;
+        const legacyMovement = (extended ? HERO.extendedMovementScale : reinforced ? HERO.movementScale : 1) * pace;
+        const walk = movement === undefined ? HERO.walkSpeed * legacyMovement : HERO.steadyMovement.walk * movement;
+        this.fieldSpeed = this.electric ? SONGLEI.walkSpeed * (movement ?? 1) : walk;
+        this.returnSpeed = movement === undefined ? HERO.returnSpeed * legacyMovement : HERO.steadyMovement.return * movement;
         this.sortieTicks = Math.round((team?.fightSeconds ?? (extended ? HERO.extendedSortieSeconds : HERO.sortieSeconds)) * fightScale / RULE.step);
         this.restTicks = Math.round((team?.restSeconds ?? HERO.restSeconds) / RULE.step);
         this.phaseEndsAt = this.sortieTicks;
         this.started = team === undefined;
-        this.walkTempo = extended ? HERO.extendedWalkTempo * pace : 1;
+        this.walkTempo = movement !== undefined ? HERO.steadyMovement.walkTempo : extended ? HERO.extendedWalkTempo * pace : 1;
         const action = heroPressureAction(intense);
         this.reach = action?.meleeReach ?? 1;
         const paceOfAttack = this.electric ? (action?.electricInterval ?? 1)
             : (straightHeroEffects(intense)?.bottleInterval ?? 1);
         this.attackTicks = Math.round((this.electric ? SONGLEI.interval : solo ? HERO.duel.interval : HERO.attackSeconds) * paceOfAttack / RULE.step);
-        // 四帧映射到当轮时长，命中始终与两张实际接触帧对齐。
-        this.strikeTicks = HERO.strikeFrames.map(frame => Math.ceil(this.attackTicks * frame / HERO.attackFrames));
+        const strikeFrames = actorId === HERO.actorId && whirl
+            ? HERO.strikeFrames.slice(0, ZHIZHUO_WHIRL.strikesPerSwing) : HERO.strikeFrames;
+        this.strikeTicks = strikeFrames.map(frame => Math.ceil(this.attackTicks * frame / HERO.attackFrames));
+        if (actorId === HERO.actorId && whirl) {
+            const toSteps = (seconds: number) => Math.round(seconds * whirl.pace / RULE.step);
+            this.whirl = { duration: toSteps(ZHIZHUO_WHIRL.duration), pulse: toSteps(ZHIZHUO_WHIRL.pulseInterval),
+                cooldown: toSteps(ZHIZHUO_WHIRL.cooldown), random: new SeededRandom(appearanceSeed(WHIRL_SEED, whirl.seed, whirl.day)) };
+        }
     }
 
     get electric() { return this.actorId === SONGLEI.actorId; }
@@ -96,16 +116,17 @@ export class HeroSortie {
         return this.phase === "returning" ? 0 : Math.max(0, this.phaseEndsAt - tick) * RULE.step;
     }
 
-    get fieldSpeed() { return this.electric ? SONGLEI.walkSpeed : HERO.walkSpeed * this.movementScale; }
     get fieldReadyAt() { return this.nextAttackAt; }
-    fieldBusy(tick: number) { return this.attackAt !== null && tick < this.attackAt + this.attackTicks; }
+    fieldBusy(tick: number) {
+        return this.whirlAt !== null || this.canRollWhirl(tick) || this.attackAt !== null && tick < this.attackAt + this.attackTicks;
+    }
     fieldContact(tick: number): FieldContact | undefined {
         if (this.attackAt === null) return;
         const at = this.attackAt + (this.strikeTicks.find(offset => this.attackAt! + offset >= tick) ?? -1);
         if (at >= tick) return { seq: this.lockedTarget!, tick: at, origin: this.position, range: (this.electric ? SONGLEI.hitRange : HERO.hitRange) * this.reach, facing: DIRECTIONS[this.direction], sweep: HERO.sweepCos };
     }
 
-    advance(tick: number, targets: readonly HeroTarget[], order?: FieldOrder): HeroHit | null {
+    advance(tick: number, targets: readonly HeroTarget[], order?: FieldOrder): HeroHit | ZhizhuoWhirlEvent | null {
         if (order) this.started = true;
         if (!this.started) {
             if (tick < this.team!.firstTick || !this.team!.rotation.allow("depart", tick)) return null;
@@ -118,6 +139,14 @@ export class HeroSortie {
             this.phaseEndsAt = tick + this.sortieTicks;
             this.nextAttackAt = tick;
         }
+        if (this.whirlAt !== null) return this.advanceWhirl(tick, targets);
+        if (this.canRollWhirl(tick) && this.whirl!.random.range(100) < ZHIZHUO_WHIRL.chance) {
+            this.attackAt = this.lockedTarget = null;
+            this.whirlAt = tick;
+            this.motion = "whirl";
+            this.motionSeconds = 0;
+            return { type: "zhizhuoWhirl", phase: "start", at: { ...this.position }, hurt: [], tick };
+        }
         const returnDue = !order && this.phase === "sortie" && tick >= this.phaseEndsAt;
         const finishSwing = this.attackAt === null || tick >= this.attackAt + this.attackTicks;
         if (returnDue && (!this.team || finishSwing && this.team.rotation.allow("return", tick))) {
@@ -126,7 +155,7 @@ export class HeroSortie {
         }
         if (this.phase === "returning") {
             const destination = this.position.y < this.road.endY ? this.road.pointAt(this.road.length) : HERO.restPoint;
-            if (this.move(destination, HERO.returnSpeed * this.movementScale) && destination === HERO.restPoint) {
+            if (this.move(destination, this.returnSpeed) && destination === HERO.restPoint) {
                 if (!this.team || this.team.rotation.allow("rest", tick)) {
                     this.phase = "resting";
                     this.phaseEndsAt = tick + this.restTicks;
@@ -136,7 +165,7 @@ export class HeroSortie {
             }
             return null;
         }
-        const speed = this.electric ? SONGLEI.walkSpeed : HERO.walkSpeed * this.movementScale;
+        const speed = this.fieldSpeed;
         if (!order && this.position.y > this.road.endY) {
             this.move(this.road.pointAt(this.road.length), speed);
             return null;
@@ -146,13 +175,16 @@ export class HeroSortie {
             if (elapsed < this.attackTicks) {
                 this.motionSeconds = elapsed * HERO.attackSeconds / this.attackTicks;
                 const strike = this.strikeTicks.indexOf(elapsed);
-                return strike === 0 || strike === 1 ? this.strike(tick, targets, strike) : null;
+                if (strike !== 0 && strike !== 1) return null;
+                const hit = this.strike(tick, targets, strike);
+                if (this.whirl && hit.hurt.length) this.hitThisSwing = true;
+                return hit;
             }
             this.attackAt = null;
         }
         // 到期后可以收完当次挥击。若同伴刚开始回门，只站在原处等轮到自己。
         if (order && (this.position.x !== order.at.x || this.position.y !== order.at.y)) {
-            this.move(order.at, order.retreat ? HERO.returnSpeed * this.movementScale : speed, order.steady);
+            this.move(order.at, order.retreat ? this.returnSpeed : speed, order.steady);
             return null;
         }
         const target = order ? order.target : returnDue ? undefined : this.electric ? this.closestToGate(tick, targets) : this.closest(targets);
@@ -168,6 +200,7 @@ export class HeroSortie {
                 return null;
             }
             this.attackAt = tick;
+            this.hitThisSwing = false;
             this.lockedTarget = this.solo || this.electric ? target.enemy.seq : null;
             this.motion = "attack";
             this.motionSeconds = 0;
@@ -175,6 +208,34 @@ export class HeroSortie {
             this.move(target.at, speed);
         }
         return null;
+    }
+
+    private canRollWhirl(tick: number) {
+        return !!this.whirl && this.hitThisSwing && this.attackAt !== null &&
+            tick === this.attackAt + this.attackTicks && tick >= this.whirlReadyAt;
+    }
+
+    private advanceWhirl(tick: number, targets: readonly HeroTarget[]): ZhizhuoWhirlEvent | null {
+        const whirl = this.whirl!, elapsed = tick - this.whirlAt!;
+        this.motionSeconds = elapsed * RULE.step;
+        // 终点先结算最后一圈命中，下一个模拟步才恢复追击或回村。
+        if (elapsed >= whirl.duration) {
+            this.whirlAt = null;
+            this.whirlReadyAt = tick + whirl.cooldown;
+        }
+        if (elapsed % whirl.pulse !== 0) return null;
+        const hurt = targets.filter(({ enemy }) => enemy.hp > 0 && !zhaoAirborne(enemy, tick))
+            .map(({ enemy, at }) => ({ enemy, distance: Math.hypot(at.x - this.position.x, at.y - this.position.y) }))
+            .filter(({ distance }) => distance <= ZHIZHUO_WHIRL.radius)
+            .sort((a, b) => a.distance - b.distance || a.enemy.seq - b.enemy.seq)
+            .slice(0, ZHIZHUO_WHIRL.targets)
+            .map(({ enemy }) => {
+                const boss = ENEMIES[enemy.kind].boss
+                    ? HERO.duel.bossMultiplier * (straightHeroEffects(this.intense)?.bottleBossBoost ?? 1) : 1;
+                enemy.hp -= Math.floor(this.damage * ZHIZHUO_WHIRL.damageMultiplier * boss);
+                return { ...enemy };
+            });
+        return { type: "zhizhuoWhirl", phase: "pulse", at: { ...this.position }, hurt, tick };
     }
 
     private closestToGate(tick: number, targets: readonly HeroTarget[]) {
@@ -225,7 +286,8 @@ export class HeroSortie {
         const hurt = chosen.map(({ target: { enemy } }, index) => {
             const boss = (this.solo || this.electric) && ENEMIES[enemy.kind].boss;
             const damage = !this.electric && this.solo && boss ? Math.floor(this.damage * HERO.duel.bossMultiplier * (tuned?.bottleBossBoost ?? 1)) : this.damage;
-            enemy.hp -= action && index > 0 ? Math.floor(damage * action.meleeSideDamage) : damage;
+            const contactDamage = action && index > 0 ? Math.floor(damage * action.meleeSideDamage) : damage;
+            enemy.hp -= contactDamage * (this.whirl ? ZHIZHUO_WHIRL.formerHitsPerSwing : 1);
             const chance = tuned?.paralysisChance ?? SONGLEI.paralysis.chancePercent;
             if (this.electric && index === 0 && enemy.hp > 0 && appearanceSeed(PARALYSIS_SEED, enemy.appearanceSeed, enemy.seq, tick, strike) % 100 < chance) {
                 enemy.paralyzedUntil = tick + Math.round((boss ? SONGLEI.paralysis.bossSeconds : SONGLEI.paralysis.seconds) / RULE.step);

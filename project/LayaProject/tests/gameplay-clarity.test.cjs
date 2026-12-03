@@ -2,6 +2,7 @@ const { test } = require('node:test'), assert = require('node:assert/strict'), p
 const compiled = process.env.DAIDAI_TEST_BUILD;
 if (!compiled) throw new Error('Set DAIDAI_TEST_BUILD to the compiled project under Downloads');
 const { RULE, TOWERS, PADS } = require(path.join(compiled, 'game/GameConfig.js'));
+const { NIGHT_PACE } = require(path.join(compiled, 'config/RuleConfig.js'));
 const { FIXED_NIGHT, TOWER_BUILD_COINS } = require(path.join(compiled, 'config/DefenseConfig.js'));
 const { TACTIC_SLOTS, tacticCooldownTicks, tacticDefinition } = require(path.join(compiled, 'config/TacticConfig.js'));
 const { createGame, applyCommand, birthUnavailableReason } = require(path.join(compiled, 'game/VillageRules.js'));
@@ -52,7 +53,7 @@ test('18 combat seconds take exactly six real seconds for any saved speed', () =
     }
 });
 
-test('villages use fixed fast timing; legacy speeds remain valid and pauses survive a settings change', () => {
+test('new nights use their saved pace; legacy device speeds remain valid and pauses survive a settings change', () => {
     const { game, values } = session();
     const { validateState } = require(path.join(compiled, 'storage/StateValidation.js'));
     assert.equal(game.state.settings.speed, RULE.battleSpeed);
@@ -64,8 +65,9 @@ test('villages use fixed fast timing; legacy speeds remain valid and pauses surv
     assert.equal(game.battle, battle); assert.equal(battle.tick, 0);
     const reloaded = new GameSession(new SaveStore({ read: k => values.get(k) ?? null, write: (k, v) => values.set(k, v) }));
     reloaded.load(); assert.deepEqual(reloaded.state.settings, { speed: RULE.battleSpeed, music: false });
-    game.resume('USER'); game.update(.25); assert.equal(battle.tick, 15);
-    game.update(.25); assert.equal(battle.tick, 30);
+    assert.equal(reloaded.battle.normalPace, NIGHT_PACE.normal);
+    game.resume('USER'); game.update(.25); assert.equal(battle.tick, 12);
+    game.update(.25); assert.equal(battle.tick, 24);
 });
 
 test('every pause freezes bell and attacks; tower swaps retain current charge and duration', () => {
@@ -155,7 +157,7 @@ test('night status names the equipped effect rather than calling every tactic at
     const hud = Object.create(GameHud.prototype); hud.game = game; hud.nightStatus = { text: '' };
     for (const [effect, name, label] of [['ATTACK_SPEED','全塔加班','攻速'],['ATTACK_DAMAGE','塔塔发火','伤害']]) {
         game.battle = { outcome: null, bellTicks: 300, tactic: { effect, name, multiplier: 1.5 } };
-        hud.update(); assert.equal(hud.nightStatus.text, `${name} · ${label} +50% · 还剩 5秒`);
+        hud.update(); assert.equal(hud.nightStatus.text, `${name} · ${label} +50% · 还剩 7秒`);
     }
 });
 const { UiWidgets } = require(path.join(compiled, 'view/UiWidgets.js'));
@@ -591,7 +593,7 @@ test('opening and closing help removes only CHOICE, leaving independent pauses i
     view.open({ type: 'guide', tab: 4 }); game.update(.25); assert.equal(game.battle.tick, tick);
     view.close(); assert.deepEqual([...game.pauses].sort(), ['USER', 'BACKGROUND', 'WAIT_RESUME', 'SAVE_PENDING', 'DISABLED'].sort());
     for (const reason of [...game.pauses]) game.resume(reason);
-    game.update(RULE.step); assert.equal(game.battle.tick, tick + RULE.battleSpeed);
+    game.update(RULE.step); assert.equal(game.battle.tick, tick + Math.floor(NIGHT_PACE.normal));
 });
 
 test('tower building is disabled before payment when short of coins or during night', () => {

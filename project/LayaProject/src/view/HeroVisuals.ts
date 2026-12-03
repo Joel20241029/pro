@@ -3,7 +3,7 @@ import type { GameLayout } from "./GameLayout";
 import type { SpriteFrames } from "./SpriteFrames";
 import type { WorldItem } from "./WorldInteraction";
 import { HeroStroll } from "./HeroStroll";
-import { HERO, SONGLEI } from "../config/HeroConfig";
+import { HERO, SONGLEI, ZHIZHUO_WHIRL } from "../config/HeroConfig";
 import { WORLD_ART } from "./config/WorldArtConfig";
 import { WalkAnimation } from "./WalkAnimation";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
@@ -15,20 +15,26 @@ const STROLL = [{ x: 454, y: 950 }, { x: 467, y: 884 }, { x: 360, y: 854 }, { x:
 /** 宋磊在村内左侧绕行，避开右侧大王和城门中线。 */
 const SONGLEI_STROLL = [{ x: 268, y: 920 }, { x: 224, y: 975 }, { x: 331, y: 982 }, { x: 313, y: 917 }] as const;
 const AIM = { UP: -Math.PI / 2, RIGHT: 0, DOWN: Math.PI / 2, LEFT: Math.PI } as const;
+/** 旋风从入招方向依次转过四个正向。每向两帧，左向重复引用右侧原画。 */
+const WHIRL_SLOT = { DOWN: 0, RIGHT: 1, UP: 2, LEFT: 3 } as const;
 /** 地图显示尺寸和挥击余光按渲染像素及表现秒计算，伤害仍由战斗接触帧决定。 */
 const ART = {
     size: 127.5, armY: 30, shadowWidth: 16.875, shadowHeight: 4.92,
     arcRadius: 66, arcHeight: .72, arcTime: .19, arcSamples: 16, arcHalfSweep: 1.17, bladeWidth: 19
 } as const;
+/** 腰高和宽度按角色画布换算，与两瓶水平伸展的瓶底位置对齐。 */
+const WHIRL_ART = { lift: .40, reach: .54, ellipse: .34, ribbon: .065, curls: 3 } as const;
 
 export class HeroVisuals {
     readonly body = new Laya.Sprite();
     private shadow = new Laya.Sprite();
     private effects = new Laya.Sprite();
+    private whirlBehind = new Laya.Sprite();
     private battle: BattleSimulation | null = null;
     private strikes: { hit: HeroStrike; since: number }[] = [];
     // 一次绘制可能汇集多个战斗步。命中反馈首次上屏时，整人和闪电/刀光使用同一次接触快照。
     private contact: { hit: HeroStrike; drawTick: number; since: number } | null = null;
+    private whirlContactSince: number | null = null;
     readonly stroll: HeroStroll;
     private readonly walk: WalkAnimation;
 
@@ -39,7 +45,8 @@ export class HeroVisuals {
         this.body.hitArea = new Laya.Rectangle();
         this.shadow.name = model === SONGLEI ? "HeroShadow:songlei" : "HeroShadow:zhizhuo";
         this.effects.name = model === SONGLEI ? "HeroElectricSwings" : "HeroBottleSwings";
-        for (const node of [this.shadow, this.body, this.effects]) {
+        this.whirlBehind.name = "ZhizhuoWhirlBehind";
+        for (const node of [this.shadow, this.whirlBehind, this.body, this.effects]) {
             node.mouseEnabled = node.visible = false;
             world.addChild(node);
         }
@@ -47,10 +54,13 @@ export class HeroVisuals {
             "rgba(48,29,31,.38)", null, 0);
     }
 
+    get hasWhirlImpact() { return this.whirlContactSince !== null; }
+
     update(battle: BattleSimulation | null, layout: GameLayout, events: readonly CombatFeedback[], time = 0, day = false, pickable = false): WorldItem[] {
         if (this.battle !== battle) {
             this.strikes = [];
             this.contact = null;
+            this.whirlContactSince = null;
             this.walk.reset();
         }
         this.battle = battle;
@@ -62,46 +72,116 @@ export class HeroVisuals {
             if (!hit.electric) this.strikes.push({ hit, since: time });
         }
         this.strikes = this.strikes.filter(strike => time - strike.since < ART.arcTime);
+        if (this.whirlContactSince !== null && time - this.whirlContactSince >= ART.arcTime) this.whirlContactSince = null;
+        if (hero && this.model === HERO && events.some(event => event.type === "zhizhuoWhirl" && event.hurt.length))
+            this.whirlContactSince = time;
         const ready = this.art.ready("village");
         const show = !!hero && ready;
         const strolling = day && ready;
         // The simulation tick freezes on a win. Let the final contact finish on
         // the visual clock; the result screen keeps its original timing.
         const finishingStrike = battle?.outcome === "WIN" && this.contact !== null && time - this.contact.since < ART.arcTime;
-        const nightPose = show && (finishingStrike || hero.phase !== "resting" && !battle!.outcome) ? hero : null;
+        const finishingWhirl = battle?.outcome === "WIN" && hero?.motion === "whirl" && this.hasWhirlImpact;
+        const nightPose = show && (finishingStrike || finishingWhirl || hero.phase !== "resting" && !battle!.outcome) ? hero : null;
+        const spinning = nightPose?.motion === "whirl" && this.art.ready("night");
         this.shadow.visible = this.body.visible = strolling || !!nightPose;
         this.body.mouseEnabled = strolling && pickable;
-        this.effects.visible = show && this.strikes.length > 0;
+        this.effects.visible = show && (this.strikes.length > 0 || spinning);
+        this.whirlBehind.visible = !!spinning;
         const depth: WorldItem[] = [];
         const width = ready ? this.art.widthForVisibleHeight(this.model.spritePrefix + "_down_idle", WORLD_ART.villageActor.standingHeight) : 0;
         const poseScale = width / ART.size;
         if (this.body.visible) {
-            const contact = nightPose && this.contact?.hit;
+            const contact = !spinning && nightPose && this.contact?.hit;
             const direction = contact?.direction ?? nightPose?.direction ?? this.stroll.direction;
             const motion = contact ? "attack" : nightPose?.motion ?? (this.stroll.walking ? "walk" : "idle");
-            // 智卓左右共用一套侧向整帧。真实方向仍用于脚步位移与命中特效。
-            const mirror = this.model === HERO && direction === "LEFT";
+            // 智卓的站走也共用右侧资源。命中与脚步位移读取真实方向。
+            let mirror = !spinning && direction === "LEFT" && (motion === "attack" || this.model === HERO);
             const root = `${this.model.spritePrefix}_${mirror ? "right" : direction.toLowerCase()}`;
             const combatPosition = contact?.at ?? nightPose?.position;
             const at = combatPosition ? { x: combatPosition.x, y: layout.worldY(combatPosition.y) }
                 : this.stroll.position(layout);
-            const walkFrame = this.walk.frameAt(this.model.actorId, { ...at, direction, walking: motion === "walk" },
-                root + "_walk", width, layout, time);
-            const attackTime = contact ? HERO.attackSeconds * HERO.strikeFrames[contact.strike] / HERO.attackFrames : nightPose?.motionSeconds;
-            const frame = motion === "attack" ? this.art.frameId(root + "_attack", attackTime!) : walkFrame;
-            this.art.applyFrame(this.body, frame, width);
+            const attackTime = contact ? HERO.attackSeconds * HERO.strikeFrames[this.model === HERO ? 0 : contact.strike] / HERO.attackFrames
+                : nightPose?.motionSeconds;
+            let frame: string;
+            let frameWidth = width;
+            if (spinning) {
+                const { frameIds, canvas } = this.art.animation(this.model.spritePrefix + "_spin_loop");
+                // 方向只由真实战斗步推进。末次命中停留在已经播到的那一格。
+                const elapsed = Math.min(nightPose!.motionSeconds / battle!.normalPace, ZHIZHUO_WHIRL.duration);
+                const travelled = Math.floor(elapsed / ZHIZHUO_WHIRL.turnSeconds * frameIds.length);
+                const posesPerDirection = frameIds.length / 4;
+                const slot = (WHIRL_SLOT[direction] * posesPerDirection + travelled) % frameIds.length;
+                frame = frameIds[slot];
+                mirror = Math.floor(slot / posesPerDirection) === WHIRL_SLOT.LEFT;
+                // 两瓶横向展开使用更宽的透明画布，角色高度和足底继续按待机原画计算。
+                frameWidth *= canvas.w / canvas.h;
+                this.walk.reset();
+            } else {
+                const walkFrame = this.walk.frameAt(this.model.actorId, { ...at, direction, walking: motion === "walk" },
+                    root + "_walk", width, layout, time);
+                frame = motion === "attack" ? this.art.frameId(root + "_attack", attackTime!) : walkFrame;
+            }
+            this.art.applyFrame(this.body, frame, frameWidth);
             this.body.scaleX = mirror ? -1 : 1;
             this.body.pos(at.x, at.y);
             if (strolling) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
             this.shadow.scaleX = this.shadow.scaleY = poseScale;
-            drawHeroGroundShadow(this.shadow, this.art, frame, at, width, mirror);
+            drawHeroGroundShadow(this.shadow, this.art, frame, at, frameWidth, mirror);
             depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
                 { id: this.body.name, node: this.body, y: at.y });
         } else this.walk.reset();
         const g = this.effects.graphics;
         g.clear();
+        const behind = this.whirlBehind.graphics;
+        behind.clear();
         if (this.effects.visible) {
             let top = 0;
+            if (spinning) {
+                const { x, y } = nightPose!.position;
+                const foot = layout.worldY(y), center = foot - width * WHIRL_ART.lift;
+                const radius = width * WHIRL_ART.reach, height = radius * WHIRL_ART.ellipse;
+                const elapsed = nightPose!.motionSeconds / battle!.normalPace;
+                const sweep = elapsed / ZHIZHUO_WHIRL.turnSeconds * Math.PI * 2;
+                const energy = this.hasWhirlImpact ? "#fff2ae" : "#d8fff2";
+                // 前、后各绘半圈，背侧的风从角色身后穿过，迎面的风扫过酒瓶和身体。
+                for (const half of [0, 1]) {
+                    const layer = half ? behind : g, ring: number[] = [];
+                    for (let i = 0; i <= ART.arcSamples; i++) {
+                        const a = (half + i / ART.arcSamples) * Math.PI;
+                        ring.push(Math.cos(a) * radius, Math.sin(a) * height);
+                    }
+                    layer.drawLines(x, center, ring, "rgba(87,220,200,.42)", radius * .056);
+                    for (let side = 0; side < 2; side++) {
+                        const front: number[] = [], back: number[] = [], edge: number[] = [];
+                        for (let i = 0; i <= ART.arcSamples; i++) {
+                            const t = i / ART.arcSamples, a = sweep + side * Math.PI - 1.65 * t;
+                            const cos = Math.cos(a), sin = Math.sin(a);
+                            if ((sin < 0 ? 1 : 0) !== half) continue;
+                            const tip = width * WHIRL_ART.ribbon * Math.sin(t * Math.PI) ** .75;
+                            front.push(cos * (radius + tip), sin * height + tip * .5);
+                            back.unshift(cos * (radius - tip), sin * height - tip * .6);
+                            edge.push(cos * radius, sin * height);
+                        }
+                        if (edge.length >= 6) {
+                            layer.drawPoly(x, center, front.concat(back), half ? "rgba(82,195,185,.42)" : "rgba(103,232,218,.72)");
+                            layer.drawLines(x, center, edge, energy, radius * .041);
+                        }
+                    }
+                }
+                for (let i = 0; i < WHIRL_ART.curls; i++) {
+                    const a = sweep + i * Math.PI * 2 / WHIRL_ART.curls + Math.PI / 4;
+                    const layer = Math.sin(a) < 0 ? behind : g, air: number[] = [];
+                    for (let p = 0; p <= ART.arcSamples; p++) {
+                        const t = p / ART.arcSamples, bend = a + .80 * t;
+                        const expanded = radius * (1 + .16 * Math.sin(t * Math.PI));
+                        air.push(Math.cos(bend) * expanded, Math.sin(bend) * height - radius * .28 * t - 2);
+                    }
+                    layer.drawLines(x, center, air, i === 0 ? "rgba(233,255,248,.85)" : "rgba(163,239,225,.64)", radius * .04);
+                }
+                depth.push({ id: this.whirlBehind.name, y: foot - .005, node: this.whirlBehind });
+                top = foot + height;
+            }
             for (const { hit, since } of this.strikes) {
                 const progress = (time - since) / ART.arcTime, fade = 1 - progress * progress;
                 const x = hit.at.x, y = layout.worldY(hit.at.y) - ART.armY * poseScale;

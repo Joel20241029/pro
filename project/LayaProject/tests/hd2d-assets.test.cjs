@@ -211,6 +211,10 @@ test('resizing preserves normalized feet and stride; panel portraits retain thei
   if(['zhizhuo','delivery','songlei'].includes(clip.mapping)&&!clip.id.endsWith('_ride_cycle')){
    if(clip.id.endsWith('_walk')) assert.equal(clip.frameCount/clip.fps,1,clip.id);
    else if(clip.mapping==='delivery') assert(Number.isInteger(clip.contactFrame)&&clip.contactFrame>0&&clip.contactFrame<clip.frameCount,clip.id);
+   else if(clip.mapping==='zhizhuo'&&clip.id.endsWith('_attack')){
+    assert.equal(clip.frameCount,4,clip.id);
+    assert.equal(clip.contactFrame,1,clip.id);
+   }
    else assert.equal(clip.frameCount,8,clip.id);
    assert.equal(clip.pivot.x/clip.canvas.w,.5);
    assert(Math.abs(clip.pivot.y/clip.canvas.h-134/144)<1e-12);

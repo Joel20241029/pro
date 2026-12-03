@@ -1,6 +1,7 @@
 import { SPRING_ROAD_V2 } from "../config/SpringRoadConfig";
 import { STRAIGHT_ROAD_V5 } from "../config/StraightRoadConfig";
 import { isStraightNight, usesSlowSiege, usesSustainedCombat, WAVE_RHYTHM } from "../config/DefenseConfig";
+import { NIGHT_PACE } from "../config/RuleConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { XUCHAO, XUCHAO_RULES } from "../config/XuchaoHeroConfig";
 import { ERBAI } from "../config/ErbaiHeroConfig";
@@ -16,7 +17,7 @@ import { PATROL_MODE, PATROL_SPIN_TWIN, PatrolMode } from "../config/PatrolConfi
 import type { DrawCount } from "../config/CardDrawConfig";
 import { STARTER_AMMO, TOWER_BUILD_COINS } from "../config/DefenseConfig";
 import { towerFlag } from "./EnemySeed";
-import { HERO, SLOWER_HERO_SORTIE, SONGLEI } from "../config/HeroConfig";
+import { HERO, SLOWER_HERO_SORTIE, SONGLEI, ZHIZHUO_WHIRL } from "../config/HeroConfig";
 import { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
 import { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import { deliveryRecruitmentReason } from "./DeliverySortie";
@@ -431,12 +432,13 @@ export function applyCommand(s: GameState, c: Command) {
             const reward = economy(s), heroes = selectedHeroes(s);
             const lineup = heroes.length > 1 ? { activeHeroes: [...heroes], heroTeamRules: HERO_TEAM.rules } : heroes.length ? { activeHero: heroes[0] } : {};
             s.night = { adults: s.people.filter(p => isAvailableAdult(s, p)).map(p => p.id), elders: s.people.filter(isElder).map(p => p.id),
-                reward, tactic: s.tactics.equipped, patrolUnstaffed: true, ...lineup, extendedHeroSortie: SLOWER_HERO_SORTIE,
+                reward, tactic: s.tactics.equipped, paceRules: NIGHT_PACE.rules, patrolUnstaffed: true, ...lineup, extendedHeroSortie: SLOWER_HERO_SORTIE,
                 roadVersion: isStraightNight(s.wave.rhythm) ? STRAIGHT_ROAD_V5 : SPRING_ROAD_V2,
                 ...(!heroes.length ? {} : usesSustainedCombat(s.wave.rhythm) ? { heroFieldRules: HERO_FIELD.continuousRules } :
                     usesSlowSiege(s.wave.rhythm) ? { heroFieldRules: HERO_FIELD.stableRules } :
                     s.wave.rhythm === WAVE_RHYTHM.wallApproach ? { heroFieldRules: HERO_FIELD.rules } : {}),
                 reinforcedEnemies: true, spreadEnemyFormation: true, heroBalance: HERO_BALANCE, returnPoint: nightReturnPoint(s) };
+            if (heroes.includes(HERO.actorId)) s.night.zhizhuoWhirl = ZHIZHUO_WHIRL.rules;
             for (const id of heroes) {
                 const level = heroLevelForNight(s, id);
                 if (level !== undefined) {

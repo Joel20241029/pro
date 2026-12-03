@@ -10,6 +10,8 @@ import { drawUiGlyph } from "./UiGlyphs";
 const MIND_VISUAL = { sway: 2.5, cycle: .55, markSize: 24, violet: "#6739a2", light: "#f3dcff" } as const;
 /** 主闪电从怪物头侧劈向躯干。电弧和主脉在同一逻辑画布内绘制。 */
 const ELECTRIC_VISUAL = { markSize: 24, fill: "#4c3274", outline: "#c0a9ff", core: "#fff8d9" } as const;
+/** 恶臭气纹和压血向下箭头沿用怪物状态栏尺寸。底色区分持续光环与下砸减益。 */
+const ZHAIYI_STATUS = { radius: 11, stench: "#46552f", gas: "#e0ef9c", weakness: "#633c32", arrow: "#ffd1a0" } as const;
 const ELECTRIC_BOLT = [-14, -38, 12, -22, -4, -13, 10, -2, -11, 23] as const;
 const ELECTRIC_BRANCHES = [
     [12, -22, 25, -17, 17, -10, 28, -1],
@@ -44,12 +46,16 @@ export class EnemyVisuals {
     private heroImpact?: Laya.Sprite;
     private spiceMark?: Laya.Sprite;
     private paralysisMark?: Laya.Sprite;
+    private stenchMark?: Laya.Sprite;
+    private weaknessMark?: Laya.Sprite;
+    private statusHead?: Laya.Point;
     private electricImpact?: Laya.Sprite;
     constructor(readonly node: Laya.Sprite, private art: SpriteFrames) {
         this.body.name = "EnemyBody"; this.body.mouseEnabled = false;
         node.addChild(this.body);
     }
-    draw(kind: EnemyKind, seed: number, walkDistance: number, mirror: boolean, flashing = false, death?: { scaleY: number; alpha: number }, shake = 0, mindTime?: number, love?: ZhouLoveCue, poisoned = false, burstAge?: number, frosted = false, patrolImpactAge?: number, patrolAir?: { lift: number; degrees: number; ceiling?: { nominal: number; space: number } }, heroImpactAge?: number, electric?: { paralyzed: boolean; age?: number }, spiced = false) {
+    draw(kind: EnemyKind, seed: number, walkDistance: number, mirror: boolean, flashing = false, death?: { scaleY: number; alpha: number }, shake = 0, mindTime?: number, love?: ZhouLoveCue, poisoned = false, burstAge?: number, frosted = false, patrolImpactAge?: number, patrolAir?: { lift: number; degrees: number; ceiling?: { nominal: number; space: number } }, heroImpactAge?: number, electric?: { paralyzed: boolean; age?: number }, spiced = false,
+        zhaiyi?: { stench: boolean; weakened: boolean }) {
         const definition = this.art.enemyLayouts[kind], look = ENEMY_LOOKS[kind];
         if (!definition) throw new Error("未声明的怪物布局：" + kind);
         let value = seed >>> 0;
@@ -64,15 +70,15 @@ export class EnemyVisuals {
         const phase = mindTime === undefined ? 0 : mindTime / MIND_VISUAL.cycle * Math.PI * 2 + seed % 7;
         const bodyShift = (shake + (mindTime === undefined ? 0 : MIND_VISUAL.sway * Math.sin(phase))) / (mirror ? -scale : scale);
         const frame = definition.frames[index], canvas = definition.canvas;
-        const statusCount = Number(mindTime !== undefined) + Number(frosted) + Number(poisoned) + Number(electric?.paralyzed === true) + Number(spiced);
+        const stench = !death && zhaiyi?.stench === true, weakened = !death && zhaiyi?.weakened === true;
+        const zhaiyiCount = Number(stench) + Number(weakened);
+        const statusCount = Number(mindTime !== undefined) + Number(frosted) + Number(poisoned) + Number(electric?.paralyzed === true) + Number(spiced) + zhaiyiCount;
         const statusStep = FEEDBACK.enemyStatus.spacing / (mirror ? -scale : scale);
-        const statusX = definition.foot.x - (statusCount - 1) * statusStep / 2;
         const bounds = statusCount || love || burstAge !== undefined || patrolImpactAge !== undefined || patrolAir || heroImpactAge !== undefined || electric?.age !== undefined
             ? this.art.contentBounds(frame.body) : null;
         const spriteUnit = bounds ? canvas / bounds.sourceSize.h : 0;
         const headY = frame.y + (bounds ? bounds.trimOffset.y * spriteUnit : 0);
         const impactY = headY + (bounds ? bounds.rect.h * BODY_CONTACT_RATIO * spriteUnit : 0);
-        const statusY = headY - FEEDBACK.enemyStatus.lift / scale;
         const cap = patrolAir?.ceiling;
         const headHeight = (definition.foot.y - headY) * scale;
         const factor = cap ? Math.max(0, Math.min(1, (cap.space - headHeight) / cap.nominal)) : 1;
@@ -92,6 +98,11 @@ export class EnemyVisuals {
             this.body.pos(bodyShift, 0);
             this.body.rotation = 0;
         }
+        // 击飞时把身体变换后的头点投到父容器，状态图标保持正立。
+        const statusHead = patrolAir && zhaiyiCount
+            ? this.body.toParentPoint((this.statusHead ??= new Laya.Point()).setTo(definition.foot.x, headY)) : null;
+        const statusX = (statusHead?.x ?? definition.foot.x) - (statusCount - 1) * statusStep / 2;
+        const statusY = (statusHead?.y ?? headY) - FEEDBACK.enemyStatus.lift / scale;
         if (mindTime !== undefined) {
             if (!this.mark) {
                 this.mark = new Laya.Sprite();
@@ -146,7 +157,7 @@ export class EnemyVisuals {
                 this.node.addChild(mark);
             }
             this.paralysisMark.visible = true;
-            this.paralysisMark.pos(statusX + (statusCount - 1 - Number(spiced)) * statusStep, statusY);
+            this.paralysisMark.pos(statusX + (statusCount - 1 - Number(spiced) - zhaiyiCount) * statusStep, statusY);
             this.paralysisMark.scale((mirror ? -1 : 1) / scale, 1 / scale);
         } else if (this.paralysisMark) this.paralysisMark.visible = false;
         if (spiced) {
@@ -161,9 +172,36 @@ export class EnemyVisuals {
                 this.node.addChild(mark);
             }
             this.spiceMark.visible = true;
-            this.spiceMark.pos(statusX + (statusCount - 1) * statusStep, statusY);
+            this.spiceMark.pos(statusX + (statusCount - 1 - zhaiyiCount) * statusStep, statusY);
             this.spiceMark.scale((mirror ? -1 : 1) / scale, 1 / scale);
         } else if (this.spiceMark) this.spiceMark.visible = false;
+        if (stench) {
+            if (!this.stenchMark) {
+                const mark = this.stenchMark = new Laya.Sprite();
+                mark.name = "ZhaiyiStenchMark";
+                mark.mouseEnabled = false;
+                mark.graphics.drawCircle(0, 0, ZHAIYI_STATUS.radius, ZHAIYI_STATUS.stench, ZHAIYI_STATUS.gas, 1.5);
+                for (const x of [-5, 0, 5])
+                    mark.graphics.drawCurves(x, 0, [0, 6, -3, 3, 0, 0, 3, -3, 0, -6], ZHAIYI_STATUS.gas, 1.8);
+                this.node.addChild(mark);
+            }
+            this.stenchMark.visible = true;
+            this.stenchMark.pos(statusX + (statusCount - 1 - Number(weakened)) * statusStep, statusY);
+            this.stenchMark.scale((mirror ? -1 : 1) / scale, 1 / scale);
+        } else if (this.stenchMark) this.stenchMark.visible = false;
+        if (weakened) {
+            if (!this.weaknessMark) {
+                const mark = this.weaknessMark = new Laya.Sprite();
+                mark.name = "ZhaiyiWeaknessMark";
+                mark.mouseEnabled = false;
+                mark.graphics.drawCircle(0, 0, ZHAIYI_STATUS.radius, ZHAIYI_STATUS.weakness, ZHAIYI_STATUS.arrow, 1.5);
+                mark.graphics.drawLines(0, 0, [0, -6, 0, 5, -5, 0, 0, 5, 5, 0], ZHAIYI_STATUS.arrow, 2);
+                this.node.addChild(mark);
+            }
+            this.weaknessMark.visible = true;
+            this.weaknessMark.pos(statusX + (statusCount - 1) * statusStep, statusY);
+            this.weaknessMark.scale((mirror ? -1 : 1) / scale, 1 / scale);
+        } else if (this.weaknessMark) this.weaknessMark.visible = false;
         if (electric?.age !== undefined && electric.age < FEEDBACK.electricImpactSeconds) {
             if (!this.electricImpact) {
                 const impact = this.electricImpact = new Laya.Sprite();

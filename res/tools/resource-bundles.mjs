@@ -34,6 +34,7 @@ export function atlasGroup(asset) {
         case 'building-parts': return 'buildings';
         case 'characters':
             if (asset.id.startsWith('portrait_hero_') && atlasGroups[asset.id]?.standalone) return asset.id;
+            if (asset.id.startsWith('hero_zhizhuo_spin_')) return 'delivery_combat';
             if (asset.id.startsWith('hero_telang_')) return 'delivery_combat';
             if (/^hero_(zhaoliang|ernan|zhaiyi|erbai|xuchao)_/.test(asset.id)) return asset.id.includes('_attack_') ? 'delivery_combat' : 'heroes'; {
             if (asset.id.startsWith('hero_delivery_'))

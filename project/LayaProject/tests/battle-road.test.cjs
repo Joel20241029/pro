@@ -5,7 +5,8 @@ const {BattleSimulation}=require(path.join(build,'game/BattleSimulation'));
 const {createGame,applyCommand}=require(path.join(build,'game/VillageRules'));
 const {ENEMIES,PATH,PADS,TOWERS,RULE}=require(path.join(build,'game/GameConfig'));
 const {generateWave}=require(path.join(build,'game/WaveGenerator'));
-const {FIXED_NIGHT,WAVE,WAVE_RHYTHM}=require(path.join(build,'config/DefenseConfig'));
+const {WAVE_RHYTHM}=require(path.join(build,'config/DefenseConfig'));
+const {FIXED_ENEMY_MOTION}=require(path.join(build,'config/EnemyConfig'));
 const {ROAD_MOVEMENT}=require(path.join(build,'config/RoadMovementConfig'));
 const enemy=(kind,seq,progress)=>({kind,seq,progress,appearanceSeed:91,hp:1e6,speed:0,slow:0,slowTicks:0, walkDistance: 0,born:0,summoned:RULE.summonTicks.length});
 function battle(tower,index=0){
@@ -101,8 +102,7 @@ test('lateral placement does not change the arrival tick, gate damage or pending
   let expectedProgress=0,steps=0;while(expectedProgress<PATH_LENGTH){expectedProgress+=e.speed*RULE.step;steps++;}
   for(let i=0;i<steps-1;i++){b.step();assert(!b.feedback.some(e=>e.type==='gate'));}
   b.step();assert(b.feedback.some(e=>e.type==='gate'));assert.equal(b.enemies.length,0);assert.equal(b.pendingCount,0);
-  const {gate,boss}=ENEMIES[kind];
-  assert.equal(b.gate,1e9-Math.ceil(gate*(boss?1:WAVE.ordinaryGateScale*FIXED_NIGHT.ordinaryGateDamage)*b.waveDifficulty.gate));assert.equal(b.outcome,'WIN');
+  assert.equal(b.gate,1e9-FIXED_ENEMY_MOTION[kind].gate);assert.equal(b.outcome,'WIN');
  }
 });
 test('splash uses actual lateral distance, not equal progress on the old single line',()=>{

@@ -65,13 +65,22 @@ test('aura charges only during continuous range contact and uses the original en
     victim.hp = 850;
     victim.zhaiyiWeakness = { until: 300 };
     const interval = ticks(C.aura.seconds);
-    for (let i = 1; i < interval; i++) assert.equal(actor.pulseAura([near]), null);
+    assert.equal(actor.isAuraContact(victim.seq), false);
+    for (let i = 1; i < interval; i++) {
+        assert.equal(actor.pulseAura([near]), null);
+        assert.equal(actor.isAuraContact(victim.seq), true);
+    }
     assert.equal(actor.pulseAura([far]), null);
+    assert.equal(actor.isAuraContact(victim.seq), false);
+    assert.equal(victim.zhaiyiWeakness.until, 300);
     for (let i = 1; i < interval; i++) assert.equal(actor.pulseAura([near]), null);
     assert.equal(actor.pulseAura([near]).hurt[0].hp, 840);
     assert.equal(effectiveEnemyMaxHp(victim, 150), 900);
     assert.equal(effectiveEnemyMaxHp(victim, 300), 1000);
     assert.equal(victim.hp, 840);
+    actor.advance(interval, [], { at: actor.position, retreat: true });
+    assert.equal(actor.isAuraContact(victim.seq), false);
+    assert.equal(actor.pulseAura([near]), null);
 });
 
 test('a successful smash clamps immediately, refreshes without stacking, and uses reduced boss pressure', () => {

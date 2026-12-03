@@ -52,7 +52,8 @@ export class ErnanSortie {
     private started: boolean;
     private readonly action;
 
-    constructor(readonly damage: number, private readonly team?: HeroDeparture, private readonly road: BattleRoad = legacyRoad, private readonly intense: HeroCombatMode = false) {
+    constructor(readonly damage: number, private readonly team?: HeroDeparture, private readonly road: BattleRoad = legacyRoad,
+        private readonly intense: HeroCombatMode = false, private readonly movement = 1) {
         this.started = team === undefined;
         this.action = heroPressureAction(intense);
     }
@@ -60,7 +61,7 @@ export class ErnanSortie {
     get ready() { return this.started; }
     get atGate() { return this.ready && Math.abs(this.position.y - HERO.gateY) <= HERO.gateTriggerDistance; }
 
-    get fieldSpeed() { return C.walkSpeed; }
+    get fieldSpeed() { return C.walkSpeed * this.movement; }
     get fieldReadyAt() { return this.nextAttackAt; }
     fieldBusy(tick: number) { return this.attackAt !== null && tick < this.attackAt + ticks(C.poseSeconds); }
     fieldContact(tick: number): FieldContact | undefined {
@@ -143,7 +144,7 @@ export class ErnanSortie {
         const dx = goal.x - this.position.x, dy = goal.y - this.position.y;
         const distance = Math.hypot(dx, dy);
         if (distance === 0) return;
-        const scale = Math.min(1, C.walkSpeed * RULE.step / distance);
+        const scale = Math.min(1, this.fieldSpeed * RULE.step / distance);
         const previous = { ...this.position };
         this.position.x += dx * scale;
         this.position.y += dy * scale;

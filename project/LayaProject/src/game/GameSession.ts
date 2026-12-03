@@ -1,12 +1,12 @@
-import { HERO_CARD_ROSTER, HERO_CARDS } from "../config/HeroCardConfig";
-import { HERO_TRAINING } from "../config/HeroTeamConfig";
 import { heroCardId, migrateHeroCollection } from "./HeroCollection";
 import { summarizeFullHouseVisit } from "./VillageLifecycle";
 import { BattleSimulation, CombatFeedback } from "./BattleSimulation";
 import { clone, GameState, ownsTowerAmmo } from "./GameState";
 import { RULE } from "./GameConfig";
+import { nightPace } from "../config/RuleConfig";
 import { applyCommand, Command, createGame, finishNight } from "./VillageRules";
-import { LoadResult, SaveMode, SaveStore } from "../storage/SaveStore";
+import { LoadResult, SaveMode, SaveStore, type StoragePort } from "../storage/SaveStore";
+import { validateState } from "../storage/StateValidation";
 import { DeviceSettings } from "../storage/DeviceSettings";
 import { BackpackChange, VillageItemStorage } from "../storage/VillageItemStorage";
 import { VillageGuides, type GuideTrack } from "../storage/VillageGuides";
@@ -28,6 +28,8 @@ import { creditTaskCommand, creditTaskVictory, dailyTasksNeedRefresh, prepareDai
 import type { RoadPoint } from "./BattleRoad";
 import { PATROL } from "../config/PatrolConfig";
 import { autoAssignNightDuties } from "./VillageJobs";
+import { adaptTemporaryTestWave, grantTestHero, grantTestHeroes, grantTestSkills, grantTestSystems, prepareTestOpening, setTestWave,
+    TEST_COIN_AMOUNTS, TEST_SYSTEM_WAVE, TEST_WAVES, type TestAction } from "./TestTools";
 export type Pause = "USER" | "BACKGROUND" | "WAIT_RESUME" | "CHOICE" | "SAVE_PENDING" | "DISABLED" | "DAILY_RATION" | "ASSETS";
 /** 体验版一键验收用目标关卡和资源。只写测试村庄的双槽。 */
 const TEST_ENTRY = { day: 30, resources: 500 } as const;
@@ -69,9 +71,22 @@ export class GameSession {
     /** 只在进入/返回/重开时更新；不会在常驻跨午夜时自动打断游戏。 */
     private visitDate: string | null = null;
     dailyRationDate: string | null = null;
-    private deviceSettings = new DeviceSettings(this.saves.port);
-    readonly villageItems = new VillageItemStorage(this.saves.port, () => this.saves.villageId);
-    readonly guides = new VillageGuides(this.saves.port, () => this.saves.villageId);
+    private temporaryTest: { saves: SaveStore; settings: DeviceSettings; heroTrial: boolean } | null = null;
+    private mainDeviceSettings = new DeviceSettings(this.mainSaves.port);
+    private get deviceSettings() { return this.temporaryTest?.settings ?? this.mainDeviceSettings; }
+    get saves() { return this.temporaryTest?.saves ?? this.mainSaves; }
+    /** 村庄辅助数据和双槽同时切换，临时测试的道具及引导不写回原村庄。 */
+    readonly villagePort: StoragePort = {
+        read: key => this.saves.port.read(key),
+        write: (key, value) => this.saves.port.write(key, value),
+        remove: key => this.saves.port.remove?.(key)
+    };
+    readonly villageItems = new VillageItemStorage(this.villagePort, () => this.saves.villageId);
+    readonly guides = new VillageGuides(this.villagePort, () => this.saves.villageId);
+    get temporaryTestActive() { return this.temporaryTest !== null; }
+    get heroTrialActive() { return this.temporaryTest?.heroTrial === true; }
+    private manualTestGateInvulnerable = false;
+    get testGateInvulnerable() { return this.heroTrialActive || this.manualTestGateInvulnerable; }
     private pendingGuide?: GuideTrack;
     private recordedGuides = new Set<GuideTrack>();
     private pendingEssence: EssenceFeedback | undefined;
@@ -79,7 +94,7 @@ export class GameSession {
     private purchaseFeedback = false;
     takeEssenceFeedback() { const result = this.essenceFeedback; this.essenceFeedback = undefined; return result; }
     takePurchaseFeedback() { const result = this.purchaseFeedback; this.purchaseFeedback = false; return result; }
-    constructor(readonly saves: SaveStore, private today = () => localGiftDate(new Date()), readonly testEntryEnabled = false) {}
+    constructor(private readonly mainSaves: SaveStore, private today = () => localGiftDate(new Date()), readonly testEntryEnabled = false) {}
     get taskDate() { return this.today(); }
     enter() { this.visitDate = this.today(); this.checkDailyRation(); if (!this.refreshDailyTasks()) this.changed(); }
 
@@ -182,7 +197,8 @@ export class GameSession {
             // 清晨递归FINALIZE及结算保存重试保留尚未消费的最终事件；不能把最后一击清掉。
             if (newVillage || abandonedNight || s.phase === "NIGHT") { this.finishedBattle = null; this.combatFeedback = []; }
             this.taskCombat = s.phase === "NIGHT" && s.dailyTasks?.tasks.length ? new DailyTaskCombat() : null;
-            this.battle = s.phase === "NIGHT" ? new BattleSimulation(s, this.taskCombat ?? undefined) : null; this.accumulator = 0;
+            this.battle = s.phase === "NIGHT" ? new BattleSimulation(s, this.taskCombat ?? undefined,
+                this.testEntryEnabled && this.testGateInvulnerable) : null; this.accumulator = 0;
         } else if (mercyAccepted && this.battle) {
             const before = this.battle.feedback.length;
             this.battle.applyPaidMercy();
@@ -316,19 +332,8 @@ export class GameSession {
         next.day = day; next.completed = completed;
         next.legacy.bestNight = Math.max(next.legacy.bestNight, completed);
         next.coins = TEST_ENTRY.resources;
-        for (const { actorId } of HERO_CARD_ROSTER) {
-            if (collection.living[actorId]) continue;
-            const generation = (collection.generations[actorId] ?? 0) + 1;
-            if (!Number.isSafeInteger(generation)) {
-                this.error = "英雄代数已达安全范围";
-                this.changed();
-                return;
-            }
-            collection.generations[actorId] = generation;
-            collection.living[actorId] = {
-                generation, stars: HERO_TRAINING.initialLevel, years: HERO_CARDS.startingYears, lived: 0
-            };
-        }
+        try { grantTestHeroes(next); }
+        catch (error) { this.error = error instanceof Error ? error.message : String(error); this.changed(); return; }
         next.factory = { ...next.factory, batches: 0, earned: 0, elapsedMs: 0 };
         if (offset !== 0) {
             // 对齐依赖波数的记录，保留家族和探索的相对进度。
@@ -341,9 +346,96 @@ export class GameSession {
         prepareDailyTasks(next, this.taskDate);
         this.submit(next);
     }
+    get canUseTestTools() {
+        return this.testEntryEnabled && !!this.state && !this.saves.pending && this.dailyRationDate === null &&
+            [...this.pauses].every(reason => reason === "CHOICE" || reason === "USER");
+    }
+    runTestAction(action: TestAction) {
+        const state = this.state;
+        if (!state || !this.canUseTestTools) return;
+        if (action.type === "return" && this.temporaryTest) {
+            if (!this.heroTrialActive) this.manualTestGateInvulnerable = false;
+            this.temporaryTest = null;
+            this.pauses.delete("USER");
+            this.currentVillageRevision++;
+            this.recordedGuides.clear();
+            this.finishedBattle = null;
+            this.combatFeedback = [];
+            this.load();
+            return;
+        }
+        if (action.type === "gate" && (state.phase === "DAY" || state.phase === "NIGHT")) {
+            if (this.heroTrialActive) return;
+            this.manualTestGateInvulnerable = !this.manualTestGateInvulnerable;
+            if (this.battle) this.battle.testGateInvulnerable = this.testGateInvulnerable;
+            this.changed();
+            return;
+        }
+        if (action.type === "repair" && state.phase === "NIGHT" && this.battle && !this.battle.outcome) {
+            this.battle.gate = gateCapacity(state);
+            this.changed();
+            return;
+        }
+        if (state.phase !== "DAY") return;
+        const next = clone(state);
+        try {
+            let temporary = false;
+            switch (action.type) {
+                case "coins":
+                    requireRule(TEST_COIN_AMOUNTS.some(amount => action.amount === amount) &&
+                        Number.isSafeInteger(next.coins + action.amount), "余额达到测试上限");
+                    next.coins += action.amount;
+                    break;
+                case "wave":
+                    requireRule(TEST_WAVES.some(wave => action.wave === wave), "测试波次无效");
+                    setTestWave(next, action.wave);
+                    if (action.wave < state.day) {
+                        try { validateState(next); }
+                        catch { adaptTemporaryTestWave(next); validateState(next); temporary = !this.temporaryTest; }
+                    }
+                    break;
+                case "skills": grantTestSkills(next); break;
+                case "heroes": grantTestHeroes(next); break;
+                case "systems":
+                    if (next.day < TEST_SYSTEM_WAVE) setTestWave(next, TEST_SYSTEM_WAVE);
+                    grantTestSystems(next);
+                    break;
+                case "prepare": prepareTestOpening(next); break;
+                case "hero":
+                    requireRule(heroCardId(action.hero), "测试英雄不存在");
+                    grantTestHero(next, action.hero);
+                    prepareTestOpening(next, action.hero);
+                    applyCommand(next, { type: "SET_HERO_TEAM", ids: [action.hero] });
+                    // 保留阵位数组形状，让寻路、驻塔校验、备战和战斗共用同一份无塔村庄副本。
+                    next.towers = next.towers.map<GameState["towers"][number]>(() => ({ kind: null, level: 0, operator: null }));
+                    temporary = !this.temporaryTest;
+                    break;
+                case "repair": next.gate = gateCapacity(next); break;
+                default: return;
+            }
+            prepareDailyTasks(next, this.taskDate);
+            if (temporary) {
+                validateState(next);
+                const values = new Map<string, string>();
+                const port: StoragePort = { read: key => values.get(key) ?? null,
+                    write: (key, value) => { values.set(key, value); }, remove: key => { values.delete(key); } };
+                const saves = new SaveStore(port);
+                saves.inspect();
+                const settings = new DeviceSettings(port);
+                settings.write(next.settings);
+                this.temporaryTest = { saves, settings, heroTrial: action.type === "hero" };
+                this.submit(next, false, "CLEAN_START");
+            } else {
+                if (action.type === "hero" && this.temporaryTest) this.temporaryTest.heroTrial = true;
+                this.submit(next);
+            }
+        } catch (error) { this.error = error instanceof Error ? error.message : String(error); this.changed(); }
+    }
     command(c: Command) {
         if (!this.state || this.saves.pending || (c.type === "NIGHT" && this.pauses.has("ASSETS"))) return;
         try {
+            if (c.type === "TOWER" && this.heroTrialActive) throw new Error("英雄试战中无法建塔");
+            if (c.type === "SET_HERO_TEAM" && this.heroTrialActive) throw new Error("请从测试工具选择试战英雄");
             if (c.type === "NIGHT" && this.state.expedition?.reportPending) throw new Error("请先查看探索战报");
             const before = this.state, next = clone(before), date = this.taskDate;
             if (c.type !== "MUSIC") prepareDailyTasks(next, date);
@@ -449,7 +541,8 @@ export class GameSession {
         return !!this.aimingPatrolIn && this.aimingPatrolIn === this.battle && (this.patrolDragReady || this.patrolRapidReady);
     }
     get battleSpeed() {
-        return this.patrolAiming ? RULE.battleSpeed * PATROL.spin.aimSpeedRatio : RULE.battleSpeed;
+        const pace = this.battle?.normalPace ?? nightPace(null);
+        return this.patrolAiming ? pace * PATROL.spin.aimSpeedRatio : pace;
     }
     get hasFiredPatrolRapid() { return this.deviceSettings.hasFiredPatrolRapid; }
     get hasLaunchedPatrol() { return this.deviceSettings.hasLaunchedPatrol; }
@@ -516,7 +609,9 @@ export class GameSession {
         this.combatFeedback.push(...battle.feedback);
         // 每批人只产生一个落地事件，包括空砸；在本步结算换场前交付音效，表现信箱仍保留完整事件。
         if (this.onPatrolLanding && battle.feedback.some(event => event.type === "patrolLanding")) this.onPatrolLanding();
-        if (this.onHeroHit && battle.feedback.some(event => (event.type === "heroHit" || event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "erbaiHit" || event.type === "xuchaoHit") && event.hurt.length)) this.onHeroHit();
+        if (this.onHeroHit && battle.feedback.some(event => (event.type === "heroHit" || event.type === "zhizhuoWhirl" ||
+            event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "erbaiHit" || event.type === "xuchaoHit") &&
+            event.hurt.length)) this.onHeroHit();
         if (this.onDeliveryHit && battle.feedback.some(event => event.type === "deliveryHit")) this.onDeliveryHit();
         if (!battle.outcome) return false;
         this.finishedBattle = battle;

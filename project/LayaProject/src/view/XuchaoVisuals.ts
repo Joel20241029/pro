@@ -14,7 +14,7 @@ import { WORLD_ART } from "./config/WorldArtConfig";
 /** 村内落脚沿南侧民居路线。特效按角色可见高度定位，动画宽度不参与命中判定。 */
 const STROLL = [{ x: 489, y: 966 }, { x: 517, y: 1017 }, { x: 462, y: 1020 }] as const;
 /** 秒杀字效参照淡紫儿命中飘字的画幅和抬升高度，贴图以字幅上沿中心定位。 */
-const LOOK = { summonCycle: 1.25, intake: .28, textSeconds: .62, waveSize: 7, mouthHeight: .57, waveHeight: .52,
+const LOOK = { summonCycle: 1.25, intake: .28, textSeconds: .62, waveSize: 18, mouthHeight: .57, waveHeight: .52,
     textLift: 100, textFrame: "fx_telang_instant_kill", textWidth: 112, buffRing: 15, ghostLift: 26 } as const;
 type Capture = { start: number; from: RoadPoint; to: RoadPoint; enemy: Enemy };
 
@@ -101,9 +101,11 @@ export class XuchaoVisuals {
             const t = Math.max(0, Math.min(1, (tick - wave.start) / (wave.contact - wave.start)));
             const x = wave.origin.x + (wave.aim.x - wave.origin.x) * t;
             const y = layout.worldY(wave.origin.y + (wave.aim.y - wave.origin.y) * t) - height * LOOK.waveHeight;
-            g.drawCircle(x, y, LOOK.waveSize + 2, "rgba(73,231,202,.35)");
-            g.drawCircle(x, y, LOOK.waveSize, "#48c7b6", "#ddfff3", 2);
-            g.drawCircle(x - 1, y - 1, LOOK.waveSize * .48, "#ddfff3");
+            // 冷色光圈内保留深色轮廓，让能量球在草地和浅色怪物身上都能找到边界。
+            g.drawCircle(x, y, LOOK.waveSize + 5, "rgba(73,231,202,.35)");
+            g.drawCircle(x, y, LOOK.waveSize + 2, "#145361");
+            g.drawCircle(x, y, LOOK.waveSize, "#48c7b6", "#ddfff3", 3);
+            g.drawCircle(x - 3, y - 3, LOOK.waveSize * .48, "#ddfff3");
         }
         if (tick < hero!.buffUntil && !battle!.outcome) {
             const pulse = 1 + .10 * Math.sin(time * 12);
@@ -144,14 +146,17 @@ export class XuchaoVisuals {
         const direction = pose?.direction ?? this.stroll.direction;
         const root = prefix + "_" + direction.toLowerCase();
         const at = pose ? { x: pose.position.x, y: layout.worldY(pose.position.y) } : this.stroll.position(layout);
-        const attack = pose?.motion === "attack" ? this.art.animation(root + "_attack") : null;
+        const attacking = pose?.motion === "attack";
+        const mirror = attacking && direction === "LEFT";
+        const attack = attacking ? this.art.animation((mirror ? prefix + "_right" : root) + "_attack") : null;
         const frame = attack
             ? attack.frameIds[Math.min(attack.frameIds.length - 1, Math.floor(pose!.motionSeconds * attack.fps))]
             : walk.frameAt(node.name, { ...at, direction, walking: pose ? pose.motion === "walk" : this.stroll.walking },
                 root + "_walk", width, layout, time);
         this.art.applyFrame(node, frame, width);
+        node.scaleX = mirror ? -1 : 1;
         node.pos(at.x, at.y);
-        drawHeroGroundShadow(shadow, this.art, frame, at, width);
+        drawHeroGroundShadow(shadow, this.art, frame, at, width, mirror);
         return at;
     }
 }

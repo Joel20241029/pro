@@ -14,6 +14,8 @@ const STOPS = [{ x: 448, y: 926 }, { x: 483, y: 979 }, { x: 419, y: 1001 }, { x:
 const FX = {
     lift: 57, outletLift: 94, topPadding: 6, rampSeconds: .38, fallSeconds: .33, impactSeconds: .42,
     wheelPhases: 4, legacyCanvasWidth: 153, wheelHubX: 8,
+    // 只缩放飞行中的三道弧线和描边，蓄力、落点和击飞判定使用原尺寸与时钟。
+    flightScale: 1.7,
     purple: "#a171ff", core: "#f4e4ff", dim: "#634ba8", amber: "#ffc079"
 } as const;
 
@@ -91,10 +93,13 @@ export class ZhaoVisuals {
                 : this.stroll.walking;
             const root = `${ZHAO.spritePrefix}_${direction}`;
             const phase = Math.floor(clock / WORLD_ART.villageActor.walkCycleSeconds * FX.wheelPhases) % FX.wheelPhases;
+            let mirror = false;
             let frame = root + (side ? `_roll_0${moving ? phase : 0}` : "_idle");
             if (active && active.attackAt !== null) {
-                if (direction === "right" && (active.flight || tick > active.attackAt))
-                    frame = root + `_attack_0${active.flight ? 2 + Number(tick > active.flight.start) : 1}`;
+                if (side && (active.flight || tick > active.attackAt)) {
+                    frame = ZHAO.spritePrefix + `_right_attack_0${active.flight ? 2 + Number(tick > active.flight.start) : 1}`;
+                    mirror = direction === "left";
+                }
                 if (!active.flight) {
                     const progress = Math.min(1, (tick - active.attackAt) * RULE.step / ZHAO.windupSeconds);
                     const y = at.y - hubHeight;
@@ -104,8 +109,9 @@ export class ZhaoVisuals {
                 }
             }
             this.art.applyFrame(this.body, frame, width);
+            this.body.scaleX = mirror ? -1 : 1;
             this.body.pos(at.x, at.y);
-            drawHeroGroundShadow(this.shadow, this.art, frame, at, width);
+            drawHeroGroundShadow(this.shadow, this.art, frame, at, width, mirror);
             if (strolling) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
             depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
                 { id: ZHAO.actorId, node: this.body, y: at.y });
@@ -121,10 +127,10 @@ export class ZhaoVisuals {
                 const shape: number[] = [];
                 for (let i = -5; i <= 5; i++) {
                     const v = i / 5, forward = 15 * (1 - v * v) - offset, across = v * (offset ? 12 : 21);
-                    shape.push(forward * ux - across * uy, forward * uy + across * ux);
+                    shape.push((forward * ux - across * uy) * FX.flightScale, (forward * uy + across * ux) * FX.flightScale);
                 }
-                g.drawLines(x, y, shape, offset ? FX.dim : FX.purple, offset ? 2 : 8);
-                if (!offset) g.drawLines(x, y, shape, FX.core, 2.5);
+                g.drawLines(x, y, shape, offset ? FX.dim : FX.purple, (offset ? 2 : 8) * FX.flightScale);
+                if (!offset) g.drawLines(x, y, shape, FX.core, 2.5 * FX.flightScale);
             }
         }
         for (const e of battle.enemies) if (e.hp > 0 && e.zhaoLift && !e.zhaoLift.route) {

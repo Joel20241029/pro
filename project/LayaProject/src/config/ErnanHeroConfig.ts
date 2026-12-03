@@ -1,6 +1,4 @@
-import { RULE } from "./RuleConfig";
-
-/** 审定的第五位英雄。招募承接赵靓档位；加辣 3 秒按固定战速下的画面时间计。 */
+/** 审定的第五位英雄。招募承接赵靓档位。 */
 export const ERNAN = {
     actorId: "Hero:ernan",
     name: "板面王·二楠",
@@ -13,5 +11,6 @@ export const ERNAN = {
     damage: 9, walkSpeed: 48, windupRange: 100, hitRange: 116, sweepCos: .5,
     intervalSeconds: 3.6, poseSeconds: .8, contactSeconds: .4,
     splashTargets: 2, splashRatio: .45,
-    spice: { chancePercent: 20, multiplier: 1.15, displaySeconds: 3, seconds: 3 * RULE.battleSpeed }
+    // 已校准的加辣时长是旧常速 3 秒对应的 9 个逻辑秒。暂停和瞄准继承守夜节拍。
+    spice: { chancePercent: 20, multiplier: 1.15, seconds: 9 }
 } as const;

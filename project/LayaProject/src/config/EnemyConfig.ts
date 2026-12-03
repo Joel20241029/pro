@@ -20,6 +20,19 @@ export const ENEMIES: Record<EnemyKind, EnemyDefinition> = {
     enemy_tuskking: { name: "熔牙巨兽", brief: "厚血重撞", hp: 720, speed: 14, gate: 50, cost: 12, weight: 0, unlock: 12, boss: true, summon: false, disrupt: false },
     enemy_shaman: { name: "古木祭司", brief: "扰乱攻速", hp: 480, speed: 18, gate: 35, cost: 12, weight: 0, unlock: 12, boss: true, summon: false, disrupt: true }
 };
+/** 新夜怪物的正常移速和单次撞门伤害。移速以地图单位/实际秒记录，按 1.0.230 首夜无词缀基础节奏减两成；撞门取各敌种开放波的既有伤害。用于全部新夜和首领召唤，旧夜仍按存档曲线。 */
+export const FIXED_ENEMY_MOTION = {
+    enemy_raider: { speed: 69.75, gate: 4 },
+    enemy_runner: { speed: 135.63, gate: 3 },
+    enemy_armored: { speed: 42.63, gate: 9 },
+    enemy_boar: { speed: 54.25, gate: 7 },
+    enemy_disruptor: { speed: 54.25, gate: 6 },
+    enemy_chief: { speed: 34.88, gate: 37 },
+    enemy_commander: { speed: 32.94, gate: 37 },
+    enemy_wolfking: { speed: 65.88, gate: 28 },
+    enemy_tuskking: { speed: 27.13, gate: 46 },
+    enemy_shaman: { speed: 34.88, gate: 32 }
+} as const satisfies Record<EnemyKind, Pick<EnemyDefinition, "speed" | "gate">>;
 /** 铁鬃、野猪和巫医沿用重型小怪的逐波生命成长。此分类仅作用于初始血量。 */
 export const HEAVY_ORDINARY: ReadonlySet<EnemyKind> = new Set<EnemyKind>(["enemy_armored", "enemy_boar", "enemy_disruptor"]);
 /** 延续原每 12 波一场的首领节奏；调整只影响之后生成的波次。 */

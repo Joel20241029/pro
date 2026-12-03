@@ -1,5 +1,5 @@
 import { PATROL, PATROL_CARD_ART, PATROL_MODE } from "../../config/PatrolConfig";
-import { secondsAtBattlePace } from "../../config/RuleConfig";
+import { nightPace, secondsAtBattlePace } from "../../config/RuleConfig";
 import { GameState } from "../../game/GameState";
 import { patrolUpgradeReason, patrolCaptain, patrolCost, patrolSkillUpgradeReason, patrolSpinStats } from "../../game/PatrolRules";
 import { patrolSkillStars, patrolStarCardCost, selectedPatrolMode } from "../../game/PatrolSkills";
@@ -36,7 +36,7 @@ export function drawPatrolPanel(ctx: PanelContext, s: GameState, panel: Panel, a
     const spinName = PATROL.spin.name, rapidName = PATROL_CARD_ART.rapid.name;
     const details = [];
     if (spinRank) details.push({
-        title: "旋甩", body: `每次 ${amount(spinStats.damage)} 伤害，每 ${secondsAtBattlePace(spinStats.seconds)} 秒就绪。松手后投出一人。落点圈内所有敌人受到相同伤害。`
+        title: "旋甩", body: `每次 ${amount(spinStats.damage)} 伤害，每 ${secondsAtBattlePace(spinStats.seconds, nightPace(s.night))} 秒就绪。松手后投出一人。落点圈内所有敌人受到相同伤害。`
     });
     if (rapidRank) details.push({
         title: "连发", body: `每发 ${amount(patrolRapidDamage(rapidStats.damage, s.wave?.rhythm))} 伤害，${amount(patrolRapidCapacity(level, s.wave?.rhythm))} 发/仓，每秒 ${patrolRapidNumbers(s.wave?.rhythm).shotsPerSecond} 发。松手保留余弹，打空后 ${patrolReloadSeconds(current, s.wave?.rhythm)} 秒补满。`
@@ -56,7 +56,7 @@ export function drawPatrolPanel(ctx: PanelContext, s: GameState, panel: Panel, a
                 ["补弹", `${patrolReloadSeconds(current, rhythm)} 秒`]
             ] : [
                 ["砸地伤害", amount(attack.damage)],
-                ["就绪间隔", `${secondsAtBattlePace(attack.seconds)} 秒`],
+                ["就绪间隔", `${secondsAtBattlePace(attack.seconds, nightPace(s.night))} 秒`],
                 ["砸地半径", amount(new PatrolSpin(attack, wide ? true : undefined, rhythm, true).radius)]
             ];
         };

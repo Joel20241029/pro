@@ -1,4 +1,4 @@
-import { RULE, secondsAtBattlePace } from "./RuleConfig";
+import { NIGHT_PACE, RULE, secondsAtBattlePace } from "./RuleConfig";
 import { RESOURCE_CONTRACT } from "./ResourceManifest";
 import { PATH_LENGTH } from "../game/BattleRoad";
 import { CURRENT_WAVE_RHYTHM, WAVE_RHYTHM, type WaveRhythm } from "./DefenseConfig";
@@ -176,8 +176,8 @@ export const TACTICS: readonly TacticDefinition[] = [{
 }];
 
 /** 从常速显示换算到战斗步。暂停、减速由战斗时钟统一管理。 */
-export function tacticCooldownTicks(tactic: TacticDefinition) {
-    return tactic.cooldownSeconds * RULE.battleSpeed / RULE.step;
+export function tacticCooldownTicks(tactic: TacticDefinition, pace: number = NIGHT_PACE.normal) {
+    return Math.round(tactic.cooldownSeconds * pace / RULE.step);
 }
 
 /** 配置错误直接暴露，不能把未知技能静默当成默认技能。供启动与配置测试共用。 */
@@ -282,11 +282,15 @@ const CARD_TACTICS: readonly TacticDefinition[] = BALANCED_TACTICS.map((skill): 
     }
 });
 
-export function tacticDefinition(id: string, rhythm: WaveRhythm = CURRENT_WAVE_RHYTHM): TacticDefinition {
+export function tacticDefinition(id: string, rhythm: WaveRhythm = CURRENT_WAVE_RHYTHM, pace: number = NIGHT_PACE.normal): TacticDefinition {
     const found = TACTICS.find(t => t.id === id);
     if (!found) throw new Error("战技不存在");
-    if (rhythm === WAVE_RHYTHM.cardTuned) return CARD_TACTICS[found.order];
-    return rhythm === WAVE_RHYTHM.rebalanced ? BALANCED_TACTICS.find(t => t.id === id) ?? found : found;
+    const skill = rhythm === WAVE_RHYTHM.cardTuned ? CARD_TACTICS[found.order]
+        : rhythm === WAVE_RHYTHM.rebalanced ? BALANCED_TACTICS[found.order] : found;
+    if (pace === NIGHT_PACE.normal || !skill.summary.includes(" 秒")) return skill;
+    // 带秒的摘要由同一份持续步数生成。续接旧夜时按它自己的常速呈现。
+    const duration = skill.ticks * RULE.step;
+    return { ...skill, summary: skill.summary.replace(`${secondsAtBattlePace(duration)} 秒`, `${secondsAtBattlePace(duration, pace)} 秒`) };
 }
 validateTactics();
 validateTactics(BALANCED_TACTICS);

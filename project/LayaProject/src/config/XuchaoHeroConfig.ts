@@ -1,13 +1,20 @@
-/** 新夜用 V2。V1 保留给体验版 1.0.224 已保存的守夜，确保续接时吞噬结果一致。 */
+/** V1 用于 1.0.224 已保存的守夜。 */
 export const XUCHAO_LEGACY_RULES = "XUCHAO_V1" as const;
-export const XUCHAO_RULES = "XUCHAO_V2" as const;
+/** V2 用于 1.0.225–1.0.228 已保存的守夜。 */
+export const XUCHAO_SHORT_COOLDOWN_RULES = "XUCHAO_V2" as const;
+/** V3 用于 1.0.229 新开的守夜。 */
+export const XUCHAO_RULES = "XUCHAO_V3" as const;
 
-/** 每次成功吞噬后的锁定时间，单位为战斗秒。V2 缩短触发间隔，概率和首领免疫沿用原规则。 */
-export const XUCHAO_DEVOUR_COOLDOWN = { [XUCHAO_LEGACY_RULES]: 30, [XUCHAO_RULES]: 5 } as const;
-export type XuchaoNight = { rules: keyof typeof XUCHAO_DEVOUR_COOLDOWN; summonDamage: number };
+/** 可吞噬目标的命中概率与成功后的锁定时间，分别以百分比和战斗秒计。旧行冻结，避免续接时改变击杀结果。 */
+export const XUCHAO_DEVOUR = {
+    [XUCHAO_LEGACY_RULES]: { chance: 3, cooldown: 30 },
+    [XUCHAO_SHORT_COOLDOWN_RULES]: { chance: 3, cooldown: 5 },
+    [XUCHAO_RULES]: { chance: 30, cooldown: 5 }
+} as const;
+export type XuchaoNight = { rules: keyof typeof XUCHAO_DEVOUR; summonDamage: number };
 
 export function isXuchaoRules(rules: unknown): rules is XuchaoNight["rules"] {
-    return rules === XUCHAO_LEGACY_RULES || rules === XUCHAO_RULES;
+    return typeof rules === "string" && Object.prototype.hasOwnProperty.call(XUCHAO_DEVOUR, rules);
 }
 
 /** 24 波卡池的单席召唤师。以下时长使用战斗秒，数值随新夜规则冻结。 */
@@ -32,8 +39,8 @@ export const XUCHAO = {
         // 与召唤师共用席位；放大结束后才走动。120% 的外观大小只影响表现。
         spawnSeconds: 1.2, walkSpeed: 155, offset: 28, leash: 270,
         reach: 65, interval: 2.4, windup: .30, pose: .70,
-        // 有效接触时仅对仍存活的普通怪判定。详情展示当前开夜规则的间隔。
-        devourChance: 3, devourCooldown: XUCHAO_DEVOUR_COOLDOWN[XUCHAO_RULES], randomDomain: 0x544c4456
+        // 吞噬使用独立随机流，以便按原守夜快照确定性续接。
+        randomDomain: 0x544c4456
     }
 } as const;
 

@@ -1,4 +1,5 @@
 import { GameState } from "../../game/GameState";
+import { nightPace } from "../../config/RuleConfig";
 import { C, UI } from "../UiTheme";
 import { ScrollList } from "../ScrollList";
 import { RankingView } from "../RankingView";
@@ -11,7 +12,8 @@ import { replayButtonPress } from "../ButtonFeedback";
 import { cardArt } from "./PanelCards";
 /** 玩法说明的独立页和折叠详情统一用原金币图标附上金额。 */
 function guideBody(ctx: PanelContext, section: GuideSection, card: Laya.Sprite, width: number, x: number, top: number, font: number) {
-    const copy = ctx.ui.label(card, section.body, x, top, width - x * 2, font, C.ink, false, UI.panelHeight);
+    const body = typeof section.body === "string" ? section.body : section.body(nightPace(ctx.game.state?.night ?? null));
+    const copy = ctx.ui.label(card, body, x, top, width - x * 2, font, C.ink, false, UI.panelHeight);
     copy.height = Math.ceil(copy.textHeight) + 8;
     const rows = [...(section.coinDetails ?? [])];
     let bottom = top + copy.height;
@@ -124,7 +126,9 @@ export function drawJournalPanel(ctx: PanelContext, s: GameState, p: Panel, avai
         return;
     }
     const top = 118, rowHeight = 135, gap = 13, panelWidth = 620, cardWidth = panelWidth - 64;
-    const box = ctx.modal("设置", "", true, { width: panelWidth, height: top + rowHeight * 3 + gap * 2 + UI.action.bottom },
+    const showTest = ctx.game.testEntryEnabled && s.phase === "NIGHT";
+    const box = ctx.modal("设置", "", true, { width: panelWidth, height: top + rowHeight * 3 + gap * 2 +
+        (showTest ? rowHeight + gap : 0) + UI.action.bottom },
         "村落进度保存在本机。离开期间没有收益或损耗。好友榜同步最高守村纪录。");
     const settings = [
         { icon: "icon_settings", title: "游戏声音", button: s.settings.music ? "游戏声音 · 开" : "游戏声音 · 关",
@@ -134,6 +138,8 @@ export function drawJournalPanel(ctx: PanelContext, s: GameState, p: Panel, avai
         { icon: "icon_house", title: "从第一天开始", button: "重新开村…",
             action: () => ctx.open({ type: "restart", back: p }), color: C.red }
     ];
+    if (showTest) settings.push({ icon: "icon_settings", title: "测试工具", button: "打开测试",
+        action: () => ctx.open({ type: "testTools", back: p }), color: C.gold });
     settings.forEach(({ icon, title, button, action, color }, i) => {
         const row = box.addChild(new Laya.Sprite()).pos(32, top + i * (rowHeight + gap)).size(cardWidth, rowHeight);
         ctx.art.panel(row, "panel_card", cardWidth, rowHeight);

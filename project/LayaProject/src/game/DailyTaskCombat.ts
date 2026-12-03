@@ -33,6 +33,7 @@ export class DailyTaskCombat {
                 case "erbaiHit":
                 case "xuchaoHit":
                 case "heroHit":
+                case "zhizhuoWhirl":
                 case "deliveryHit":
                 case "zhaoHit":
                 case "zhaoFall":

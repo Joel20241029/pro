@@ -19,6 +19,7 @@ import { EssenceFeedback, GameSession } from "../game/GameSession";
 import { LIANG_ESSENCE } from "../config/ShopConfig";
 import { GameState, isAvailableAdult } from "../game/GameState";
 import { RULE } from "../game/GameConfig";
+import { NIGHT_PACE } from "../config/RuleConfig";
 import { HeroRestBadges } from "./HeroRestBadges";
 import { BattleSimulation } from "../game/BattleSimulation";
 import { enemyPoint, spreadStraightRoad, type BattleRoad } from "../game/BattleRoad";
@@ -150,7 +151,9 @@ export class VillageWorld {
     private villageMotionSeconds = 0;
     private hitTop = new Laya.Point();
     private hitBottom = new Laya.Point();
-    get hasPatrolImpact() { return this.feedback.hasPatrolImpact || !!this.patrolVisuals?.hasLanding || this.deliveryVisuals.hasImpact || this.zhaoVisuals.hasImpact || this.ernanVisuals.hasImpact || this.zhaiyiVisuals.hasImpact || this.erbaiVisuals.hasImpact || this.xuchaoVisuals.hasImpact; }
+    get hasPatrolImpact() { return this.feedback.hasPatrolImpact || !!this.patrolVisuals?.hasLanding || this.heroVisuals.hasWhirlImpact ||
+        this.deliveryVisuals.hasImpact || this.zhaoVisuals.hasImpact || this.ernanVisuals.hasImpact || this.zhaiyiVisuals.hasImpact ||
+        this.erbaiVisuals.hasImpact || this.xuchaoVisuals.hasImpact; }
     get hasEnemyDeaths() { return this.feedback.deaths.size > 0; }
     constructor(private game: GameSession, private art: SpriteFrames, private ui: UiWidgets, private layout: GameLayout,
         houseClicked: (name: string, visual: BuildingVisuals) => void, personClicked: (id: string) => void, private playDefeat?: () => void,
@@ -414,7 +417,8 @@ export class VillageWorld {
         const advancing = !frozen && !this.game.pauses.size;
         // 清晨结算期间，村民已切回白天路线，继续走完回村路径并触发过门动画。
         const daylight = s?.phase === "DAY" || s?.phase === "DAWN";
-        const visualTime = Math.min(RULE.frameCap, Math.max(0, delta)) * (this.game.patrolAiming ? PATROL.spin.aimSpeedRatio : 1);
+        const presentationRate = !daylight && this.game.presentationBattle?.fixedMovement ? NIGHT_PACE.presentationRate : 1;
+        const visualTime = Math.min(RULE.frameCap, Math.max(0, delta)) * presentationRate * (this.game.patrolAiming ? PATROL.spin.aimSpeedRatio : 1);
         if (advancing) {
             if (s?.phase === "DAY" || s?.phase === "NIGHT") this.villageMotionSeconds += visualTime;
             const gateTraffic = daylight ? this.motion.crossingGate(this.layout.gateY)
@@ -574,6 +578,7 @@ export class VillageWorld {
                 level = s.gateLevel;
             }
             else if (p.id.startsWith("tower:")) {
+                p.node.visible = !this.game.heroTrialActive;
                 const index = Number(p.id.split(":")[1]), t = (battle ? battle.base.towers : s.towers)[index];
                 p.node.texture = t.kind ? null : this.art.get("building_tower_pad");
                 const scale = this.scene.towerScale * (t.kind ? 1 : TOWER_VIEW.emptyScale);
@@ -738,6 +743,10 @@ export class VillageWorld {
                 const y = this.layout.worldY(at.y), verticalScale = this.layout.worldY(at.y + 1) - y;
                 const heroImpact = this.feedback.heroImpact(e.seq, verticalScale);
                 const electric = { paralyzed: e.hp > 0 && paralyzed(e, presentation.tick), age: heroImpact?.electric ? heroImpact.age : undefined };
+                const zhaiyi = !presentation.outcome && e.hp > 0 && (presentation.zhaiyi || e.zhaiyiWeakness) ? {
+                    stench: presentation.zhaiyi?.isAuraContact(e.seq) === true,
+                    weakened: (e.zhaiyiWeakness?.until ?? 0) > presentation.tick
+                } : undefined;
                 n.visible = true;
                 n.name = `enemy:${e.seq}`;
                 this.enemyVisuals[i].draw(e.kind, e.appearanceSeed, e.walkDistance,
@@ -748,7 +757,7 @@ export class VillageWorld {
                     this.feedback.patrolImpactAge(e.seq), e.hp > 0 && e.zhaoLift ?
                         zhaoLiftPose(e, presentation.tick - 1, this.layout) : this.feedback.patrolAir(e.seq),
                     heroImpact?.delivery || heroImpact?.electric ? undefined : heroImpact?.age,
-                    electric.paralyzed || electric.age !== undefined ? electric : undefined, e.hp > 0 && spiced(e, presentation.tick));
+                    electric.paralyzed || electric.age !== undefined ? electric : undefined, e.hp > 0 && spiced(e, presentation.tick), zhaiyi);
                 const recoil = this.feedback.patrolRecoil(e.seq, verticalScale);
                 n.pos(at.x + (recoil?.x ?? 0) + (heroImpact?.x ?? 0), y + (recoil?.y ?? 0) + (heroImpact?.y ?? 0));
                 depth.push({ id: n.name, y: n.y, node: n });

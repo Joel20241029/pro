@@ -60,7 +60,8 @@ export class ZhaiyiSortie {
     private readonly action;
     readonly auraRadius: number;
 
-    constructor(readonly damage: number, private readonly team?: HeroTour, private readonly road: BattleRoad = legacyRoad, private readonly intense: HeroCombatMode = false, fightScale = 1) {
+    constructor(readonly damage: number, private readonly team?: HeroTour, private readonly road: BattleRoad = legacyRoad,
+        private readonly intense: HeroCombatMode = false, fightScale = 1, private readonly movement = 1) {
         this.started = !team;
         this.action = heroPressureAction(intense);
         this.auraRadius = C.aura.radius * (this.action?.zhaiyiAuraRadius ?? 1);
@@ -74,8 +75,9 @@ export class ZhaiyiSortie {
     }
     private fieldAura = true;
     get auraActive() { return this.fieldAura && this.ready && this.phase !== "resting" && this.position.y <= this.road.endY; }
+    isAuraContact(seq: number) { return this.auraActive && this.auraContacts.has(seq); }
 
-    get fieldSpeed() { return C.walkSpeed; }
+    get fieldSpeed() { return C.walkSpeed * this.movement; }
     get fieldReadyAt() { return this.nextAttackAt; }
     fieldBusy(tick: number) { return this.attackAt !== null && tick < this.attackAt + ticks(C.poseSeconds); }
     fieldContact(tick: number): FieldContact | undefined {
@@ -180,7 +182,7 @@ export class ZhaiyiSortie {
     private move(goal: RoadPoint) {
         const before = { ...this.position };
         const dx = goal.x - before.x, dy = goal.y - before.y, distance = Math.hypot(dx, dy);
-        const step = C.walkSpeed * RULE.step, reached = distance <= step;
+        const step = this.fieldSpeed * RULE.step, reached = distance <= step;
         this.position.x = reached ? goal.x : before.x + dx / distance * step;
         this.position.y = reached ? goal.y : before.y + dy / distance * step;
         if (this.position.y <= this.road.endY) {

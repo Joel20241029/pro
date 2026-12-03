@@ -1,4 +1,4 @@
-import { FACTORY_NAME } from "../../config/RuleConfig";
+import { FACTORY_NAME, nightPace } from "../../config/RuleConfig";
 import { STARTER_AMMO, TOWER_AMMO, TOWER_BUILD_COINS } from "../../config/DefenseConfig";
 import { towerStats } from "../../game/TowerStats";
 import { selectedPatrolMode } from "../../game/PatrolSkills";
@@ -179,7 +179,7 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
         staff.name = "TowerRosterLink";
         if (hints.staff) ctx.ui.cellActionBadge(garrison, "TowerStaffActionHint");
         const stats = towerStats(state, equipped, tower.level, operator), combat = card(box, 472, 115);
-        const entries = [["单发伤害", Math.floor(stats.damage)], ["每秒攻击", (operator ? RULE.battleSpeed * stats.speed / stats.interval : 0).toFixed(2)], ["射程", Math.round(stats.range)]];
+        const entries = [["单发伤害", Math.floor(stats.damage)], ["每秒攻击", (operator ? nightPace(state.night) * stats.speed / stats.interval : 0).toFixed(2)], ["射程", Math.round(stats.range)]];
         const inset = UI.frameText.compactX, columnWidth = (combat.width - 2 * inset) / entries.length;
         entries.forEach(([name, value], i) => {
             const x = inset + i * columnWidth;
@@ -267,9 +267,10 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
         ctx.ui.label(comparison, "当前", 239, 11, 128, 23, C.muted, true, 34).align = "right";
         ctx.ui.label(comparison, "换装后", 443, 11, 121, 23, C.ink, true, 34).align = "right";
         const current = towerStats(state, equipped!, tower.level, operator), next = towerStats(state, selected, tower.level, operator);
+        const pace = nightPace(state.night);
         const entries: [string, string, string][] = [
             ["单发伤害", String(Math.floor(current.damage)), String(Math.floor(next.damage))],
-            ["每秒攻击", (operator ? RULE.battleSpeed * current.speed / current.interval : 0).toFixed(2), (operator ? RULE.battleSpeed * next.speed / next.interval : 0).toFixed(2)],
+            ["每秒攻击", (operator ? pace * current.speed / current.interval : 0).toFixed(2), (operator ? pace * next.speed / next.interval : 0).toFixed(2)],
             ["射程", String(Math.round(current.range)), String(Math.round(next.range))]
         ];
         if (showSlow) entries.push(["命中减速", Math.round(current.slow * 100) + "%", Math.round(next.slow * 100) + "%"]);

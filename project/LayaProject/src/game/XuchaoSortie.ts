@@ -1,4 +1,4 @@
-import { XUCHAO as C, XUCHAO_DEVOUR_COOLDOWN, type XuchaoNight } from "../config/XuchaoHeroConfig";
+import { XUCHAO as C, XUCHAO_DEVOUR, type XuchaoNight } from "../config/XuchaoHeroConfig";
 import { HERO } from "../config/HeroConfig";
 import { ENEMIES, RULE } from "./GameConfig";
 import type { Enemy } from "./BattleSimulation";
@@ -36,13 +36,14 @@ export class XuchaoSortie {
     private readonly buffRandom: SeededRandom;
     private readonly devourRandom: SeededRandom;
 
-    constructor(readonly damage: number, private readonly rules: XuchaoNight, private readonly road: BattleRoad, seed: number, day: number) {
+    constructor(readonly damage: number, private readonly rules: XuchaoNight, private readonly road: BattleRoad, seed: number, day: number,
+        private readonly movement = 1) {
         this.buffRandom = new SeededRandom(appearanceSeed(C.buff.randomDomain, seed, day));
         this.devourRandom = new SeededRandom(appearanceSeed(C.summon.randomDomain, seed, day));
     }
 
     get position() { return this.owner.position; }
-    get fieldSpeed() { return C.walkSpeed; }
+    get fieldSpeed() { return C.walkSpeed * this.movement; }
 
     spawnProgress(tick: number) { return Math.min(1, tick / ticks(C.summon.spawnSeconds)); }
     fieldBusy(tick: number) { return this.attack !== null && tick < this.attack.finish; }
@@ -74,7 +75,7 @@ export class XuchaoSortie {
             }
         } else {
             this.attack = null;
-            this.move(this.owner, order.at, C.walkSpeed);
+            this.move(this.owner, order.at, this.fieldSpeed);
             const target = order.target;
             if (target && live(target, tick) && tick >= this.fieldReadyAt && distance(this.position, target.at) <= C.wave.range) {
                 this.attack = this.start(this.owner, target, tick, C.wave.windup, C.wave.pose, order.aim ?? target.at);
@@ -97,11 +98,12 @@ export class XuchaoSortie {
             if (!target) return null;
             const { enemy } = target;
             // 已死目标不会二次计数。Boss 只结算普通拳击。
+            const devour = XUCHAO_DEVOUR[this.rules.rules];
             const swallowed = !ENEMIES[enemy.kind].boss && tick >= this.devourReadyAt &&
-                this.devourRandom.range(100) < C.summon.devourChance;
+                this.devourRandom.range(100) < devour.chance;
             if (swallowed) {
                 enemy.hp = 0;
-                this.devourReadyAt = tick + ticks(XUCHAO_DEVOUR_COOLDOWN[this.rules.rules]);
+                this.devourReadyAt = tick + ticks(devour.cooldown);
             } else enemy.hp -= Math.floor(this.rules.summonDamage * (tick < this.buffUntil ? C.buff.damage : 1));
             return this.feedback("summon", target, tick, swallowed);
         }
@@ -116,7 +118,7 @@ export class XuchaoSortie {
             if (gap < reach || gap === reach && target.enemy.seq < nearest!.enemy.seq) { nearest = target; reach = gap; }
         }
         if (!nearest || reach > C.summon.reach) {
-            this.move(this.summon, nearest?.at ?? follow, C.summon.walkSpeed);
+            this.move(this.summon, nearest?.at ?? follow, C.summon.walkSpeed * this.movement);
             return null;
         }
 

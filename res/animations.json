@@ -993,14 +993,10 @@
         "hero_zhizhuo_down_attack_0",
         "hero_zhizhuo_down_attack_1",
         "hero_zhizhuo_down_attack_2",
-        "hero_zhizhuo_down_attack_3",
-        "hero_zhizhuo_down_attack_4",
-        "hero_zhizhuo_down_attack_3",
-        "hero_zhizhuo_down_attack_6",
-        "hero_zhizhuo_down_attack_0"
+        "hero_zhizhuo_down_attack_3"
       ],
-      "frameCount": 8,
-      "fps": 8,
+      "frameCount": 4,
+      "fps": 4,
       "loop": false,
       "restFrame": "hero_zhizhuo_down_idle",
       "category": "characters",
@@ -1014,7 +1010,8 @@
         "y": 156.33333333333334
       },
       "clock": "battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas"
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "contactFrame": 1
     },
     {
       "id": "hero_zhizhuo_right_walk",
@@ -1050,14 +1047,10 @@
         "hero_zhizhuo_right_attack_0",
         "hero_zhizhuo_right_attack_1",
         "hero_zhizhuo_right_attack_2",
-        "hero_zhizhuo_right_attack_3",
-        "hero_zhizhuo_right_attack_4",
-        "hero_zhizhuo_right_attack_5",
-        "hero_zhizhuo_right_attack_6",
-        "hero_zhizhuo_right_attack_0"
+        "hero_zhizhuo_right_attack_3"
       ],
-      "frameCount": 8,
-      "fps": 8,
+      "frameCount": 4,
+      "fps": 4,
       "loop": false,
       "restFrame": "hero_zhizhuo_right_idle",
       "category": "characters",
@@ -1071,7 +1064,8 @@
         "y": 156.33333333333334
       },
       "clock": "battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas"
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "contactFrame": 1
     },
     {
       "id": "hero_zhizhuo_up_walk",
@@ -1107,14 +1101,10 @@
         "hero_zhizhuo_up_attack_0",
         "hero_zhizhuo_up_attack_1",
         "hero_zhizhuo_up_attack_2",
-        "hero_zhizhuo_up_attack_3",
-        "hero_zhizhuo_up_attack_4",
-        "hero_zhizhuo_up_attack_3",
-        "hero_zhizhuo_up_attack_6",
-        "hero_zhizhuo_up_attack_0"
+        "hero_zhizhuo_up_attack_3"
       ],
-      "frameCount": 8,
-      "fps": 8,
+      "frameCount": 4,
+      "fps": 4,
       "loop": false,
       "restFrame": "hero_zhizhuo_up_idle",
       "category": "characters",
@@ -1125,6 +1115,36 @@
       },
       "pivot": {
         "x": 84,
+        "y": 156.33333333333334
+      },
+      "clock": "battle",
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "contactFrame": 1
+    },
+    {
+      "id": "hero_zhizhuo_spin_loop",
+      "frameIds": [
+        "hero_zhizhuo_spin_down_0",
+        "hero_zhizhuo_spin_down_1",
+        "hero_zhizhuo_spin_right_0",
+        "hero_zhizhuo_spin_right_1",
+        "hero_zhizhuo_spin_up_0",
+        "hero_zhizhuo_spin_up_1",
+        "hero_zhizhuo_spin_right_0",
+        "hero_zhizhuo_spin_right_1"
+      ],
+      "frameCount": 8,
+      "fps": 16,
+      "loop": true,
+      "restFrame": "hero_zhizhuo_spin_down_0",
+      "category": "characters",
+      "mapping": "zhizhuo",
+      "canvas": {
+        "w": 216,
+        "h": 168
+      },
+      "pivot": {
+        "x": 108,
         "y": 156.33333333333334
       },
       "clock": "battle",
@@ -2017,58 +2037,6 @@
       "frameCount": 4,
       "loop": false,
       "restFrame": "hero_zhaiyi_down_attack_0",
-      "category": "characters",
-      "mapping": "zhaiyi",
-      "canvas": {
-        "w": 200,
-        "h": 160
-      },
-      "pivot": {
-        "x": 100,
-        "y": 138
-      },
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "clock": "battle",
-      "contactFrame": 2
-    },
-    {
-      "id": "hero_zhaiyi_left_walk",
-      "frameIds": [
-        "hero_zhaiyi_left_walk_0",
-        "hero_zhaiyi_left_walk_1",
-        "hero_zhaiyi_left_walk_2",
-        "hero_zhaiyi_left_walk_3"
-      ],
-      "fps": 4,
-      "frameCount": 4,
-      "loop": true,
-      "restFrame": "hero_zhaiyi_left_idle",
-      "category": "characters",
-      "mapping": "zhaiyi",
-      "canvas": {
-        "w": 200,
-        "h": 160
-      },
-      "pivot": {
-        "x": 100,
-        "y": 138
-      },
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "clock": "presentation",
-      "stridePixels": 42
-    },
-    {
-      "id": "hero_zhaiyi_left_attack",
-      "frameIds": [
-        "hero_zhaiyi_left_attack_0",
-        "hero_zhaiyi_left_attack_1",
-        "hero_zhaiyi_left_attack_2",
-        "hero_zhaiyi_left_attack_3"
-      ],
-      "fps": 5,
-      "frameCount": 4,
-      "loop": false,
-      "restFrame": "hero_zhaiyi_left_attack_0",
       "category": "characters",
       "mapping": "zhaiyi",
       "canvas": {

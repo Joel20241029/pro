@@ -12,7 +12,9 @@ const clips=new Map(recipe.animations.animations.map(c=>[c.id,c]));
 const art={animation:id=>clips.get(id)};
 test('every village and hero walk supplies distinct full frames plus a separate rest pose',()=>{
  const walks=recipe.animations.animations.filter(c=>c.category==='characters'&&c.id.includes('_walk'));
- assert.equal(walks.length,47);
+ assert.equal(walks.length,46);
+ assert(walks.some(c=>c.id==='hero_zhaiyi_right_walk'));
+ assert(!walks.some(c=>c.id==='hero_zhaiyi_left_walk'));
  for(const c of walks){
   assert.equal(c.frameCount,/^hero_(ernan|zhaiyi|erbai|xuchao)_/.test(c.id) ? 4 : 6,c.id);
   assert.equal(c.frameIds.length/c.fps,c.id.startsWith("hero_telang_") ? 1.25 : 1);assert(!c.frameIds.includes(c.restFrame));assert(c.stridePixels>0);

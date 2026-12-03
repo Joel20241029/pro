@@ -5,7 +5,7 @@ const { GameSession } = read('game/GameSession'), { BattleSimulation, PATH_LENGT
 const { createGame, applyCommand, finishNight } = read('game/VillageRules'), { SaveStore } = read('storage/SaveStore');
 const { enemyPoint } = read('game/BattleRoad'), { RULE, PADS } = read('game/GameConfig');
 const { FEEDBACK } = read('view/config/FeedbackConfig');
-const { POPULATION } = read('config/RuleConfig');
+const { NIGHT_PACE, POPULATION } = read('config/RuleConfig');
 const enemy = (seq = 1, hp = 0) => ({ seq, hp, kind: 'enemy_raider', appearanceSeed: 0, progress: 250, walkDistance: 30, speed: 0, slow: 0, slowTicks: 0, born: 0, summoned: 0 });
 function battle() { const s = createGame(7); applyCommand(s, { type: 'NIGHT' }); return new BattleSimulation(s); }
 function fatal(b, kind = 'ARROW') {
@@ -84,7 +84,7 @@ test('defeat preserves the gate death snapshot but does not keep living monsters
 });
 
 class Sprite {
-    constructor() { this.children = []; this.graphics = { clear() {}, drawTexture() {}, drawImage() {} }; }
+    constructor() { this.children = []; this.graphics = { clear() {}, drawTexture() {}, drawImage() {}, drawCircle() {}, drawCurves() {}, drawLines() {} }; }
     addChild(n) { this.children.push(n); return n; } size(w, h) { this.width = w; this.height = h; return this; }
     pivot(x, y) { this.pivotX = x; this.pivotY = y; return this; } scale(x, y) { this.scaleX = x; this.scaleY = y; return this; }
     pos(x, y) { this.x = x; this.y = y; return this; }
@@ -153,8 +153,9 @@ test('last-kill synchronous render cannot spend the old frame delta before conta
         assert.equal(p.poses[0].impactShift, 0);
         world.advance(delta); p.update(b, undefined, undefined, undefined, f);
         assert.equal(f.time, 0); assert(p.poses[0].contact); assert(f.flashing(1));
-        Laya.timer.currFrame++; world.advance(delta); assert.equal(f.time, delta);
-        world.game.pauses.add('USER'); Laya.timer.currFrame++; world.advance(delta); assert.equal(f.time, delta);
+        const expected = delta * NIGHT_PACE.presentationRate;
+        Laya.timer.currFrame++; world.advance(delta); assert.equal(f.time, expected);
+        world.game.pauses.add('USER'); Laya.timer.currFrame++; world.advance(delta); assert.equal(f.time, expected);
     }
 });
 test('all ten monsters retain the same foot pivot and restore full scale/alpha when a dead pool slot is reused', () => {
@@ -165,6 +166,25 @@ test('all ten monsters retain the same foot pivot and restore full scale/alpha w
         near(n.scaleX, normal.x); near(n.scaleY, normal.y * .22); near(n.alpha, .3); assert.deepEqual([n.pivotX, n.pivotY], [normal.px, normal.py]);
         v.draw(kind, 0, 0, true); near(n.scaleY, normal.y); near(n.alpha, 1);
     }
+});
+test('Zhaiyi stench and weakness remain separate and clear on a reused enemy slot', () => {
+    const table = JSON.parse(fs.readFileSync(path.join(project, 'assets/resources/gameplay/enemies/frames.bin'))).frames;
+    const n = new Sprite(), v = new EnemyVisuals(n, { enemyLayouts: layouts, get: id => id, contentBounds: id => table[id] });
+    const draw = (status, mirror = false, death) => v.draw('enemy_raider', 0, 0, mirror,
+        false, death, 0, undefined, undefined, false, undefined, false, undefined, undefined, undefined, undefined, false, status);
+    const byName = id => n.children.find(item => item.name === id);
+    draw({ stench: true, weakened: true });
+    const gas = byName('ZhaiyiStenchMark'), weakness = byName('ZhaiyiWeaknessMark');
+    assert(gas.visible && weakness.visible);
+    assert(gas.x < weakness.x);
+    draw({ stench: true, weakened: true }, true);
+    assert(gas.x > weakness.x);
+    draw({ stench: false, weakened: true });
+    assert(!gas.visible && weakness.visible);
+    draw({ stench: true, weakened: true }, false, { scaleY: .5, alpha: .2 });
+    assert(!gas.visible && !weakness.visible);
+    draw(undefined);
+    assert(!gas.visible && !weakness.visible);
 });
 test('a burst exceeding eighty visible bodies expands reusable slots instead of truncating deaths', () => {
     const world = Object.create(VillageWorld.prototype); Object.assign(world, { world: new Sprite(), enemies: [], enemyVisuals: [], art: { enemyLayouts: layouts, get: id => id } });

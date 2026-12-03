@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const load = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
-const { XUCHAO: C, XUCHAO_RULES, XUCHAO_LEGACY_RULES } = load('config/XuchaoHeroConfig');
+const { XUCHAO: C, XUCHAO_DEVOUR, XUCHAO_RULES, XUCHAO_LEGACY_RULES, XUCHAO_SHORT_COOLDOWN_RULES } = load('config/XuchaoHeroConfig');
 const { ENEMIES, RULE } = load('game/GameConfig');
 const { createGame, applyCommand } = load('game/VillageRules');
 const { heroCardPool } = load('game/HeroCollection');
@@ -33,10 +33,12 @@ test('点徐超复用招募与队伍席位，只有出战新夜保存同伴伤�
     assert.equal(state.night.xuchao.rules, XUCHAO_RULES);
     assert(state.night.xuchao.summonDamage > C.summon.damage);
     assert(new BattleSimulation(state).xuchao);
-    const previousNight = structuredClone(state);
-    previousNight.night.xuchao.rules = XUCHAO_LEGACY_RULES;
-    validateState(previousNight);
-    assert(new BattleSimulation(previousNight).xuchao);
+    for (const rules of [XUCHAO_LEGACY_RULES, XUCHAO_SHORT_COOLDOWN_RULES]) {
+        const previousNight = structuredClone(state);
+        previousNight.night.xuchao.rules = rules;
+        validateState(previousNight);
+        assert(new BattleSimulation(previousNight).xuchao);
+    }
     const unknownNight = structuredClone(state);
     unknownNight.night.xuchao.rules = 'XUCHAO_UNKNOWN';
     assert.throws(() => validateState(unknownNight), /点徐超/);
@@ -80,7 +82,7 @@ test('入场不移动或攻击，发射触发强化，吞噬只结算一次且 B
     assert(caster.buffUntil > start);
     const boss = target(2, bossKind);
     hits = [];
-    const later = start + Math.ceil((C.summon.devourCooldown + C.summon.interval) / RULE.step);
+    const later = start + Math.ceil((XUCHAO_DEVOUR[XUCHAO_RULES].cooldown + C.summon.interval) / RULE.step);
     for (let tick = later; tick < later + 30; tick++) hits.push(...caster.advance(tick, [boss], { at, target: boss }));
     assert(hits.some(e => e.source === 'summon'));
     assert(hits.some(e => e.source === 'wave'));
@@ -90,14 +92,15 @@ test('入场不移动或攻击，发射触发强化，吞噬只结算一次且 B
     assert(boss.enemy.hp < 1000);
 });
 
-test('新夜吞噬在第 5 秒恢复判定，已开始的旧夜仍为 30 秒', () => {
+test('吞噬按新旧守夜快照读取概率和冷却，命中阈值和冷却恢复时刻准确', () => {
     const road = roadFor();
     const at = road.pointAt(road.length - 75);
     const start = Math.round(C.summon.spawnSeconds / RULE.step);
-    for (const [rules, seconds] of [[XUCHAO_RULES, 5], [XUCHAO_LEGACY_RULES, 30]]) {
+    for (const [rules, chance, seconds] of [[XUCHAO_RULES, 30, 5], [XUCHAO_SHORT_COOLDOWN_RULES, 3, 5], [XUCHAO_LEGACY_RULES, 3, 30]]) {
         const caster = new XuchaoSortie(C.damage, { rules, summonDamage: C.summon.damage }, road, 1, 25);
         let rolls = 0;
-        caster.devourRandom.range = () => { rolls++; return 0; };
+        let roll = chance;
+        caster.devourRandom.range = limit => { assert.equal(limit, 100); rolls++; return roll; };
         Object.assign(caster.owner.position, at);
         Object.assign(caster.summon.position, at);
         const contact = tick => {
@@ -106,11 +109,13 @@ test('新夜吞噬在第 5 秒恢复判定，已开始的旧夜仍为 30 秒', (
             caster.summonAttack = { start: tick - 1, hit: tick, finish: tick + 1, seq: enemy.seq, aim: at };
             return caster.advance(tick, [target], { at }).find(e => e.source === 'summon');
         };
-        const ready = start + Math.round(seconds / RULE.step);
-        assert.equal(contact(start).swallowed, true);
+        assert.equal(contact(start).swallowed, false);
+        roll = chance - 1;
+        assert.equal(contact(start + 1).swallowed, true);
+        const ready = start + 1 + Math.round(seconds / RULE.step);
         assert.equal(contact(ready - 1).swallowed, false);
-        assert.equal(rolls, 1);
-        assert.equal(contact(ready).swallowed, true);
         assert.equal(rolls, 2);
+        assert.equal(contact(ready).swallowed, true);
+        assert.equal(rolls, 3);
     }
 });

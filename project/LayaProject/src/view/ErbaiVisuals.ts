@@ -77,11 +77,14 @@ export class ErbaiVisuals {
         const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
         const walkFrame = this.walk.frameAt(ERBAI.actorId, { ...at, direction, walking }, root + "_walk", width, layout, time);
         const attack = active && (contact || active.motion === "attack");
-        const frame = attack ? this.art.frameId(root + "_attack", contact ? ERBAI.contactSeconds : active.motionSeconds) : walkFrame;
+        const mirror = !!attack && direction === "LEFT";
+        const attackRoot = mirror ? ERBAI.spritePrefix + "_right" : root;
+        const frame = attack ? this.art.frameId(attackRoot + "_attack", contact ? ERBAI.contactSeconds : active.motionSeconds) : walkFrame;
         this.art.applyFrame(this.body, frame, width);
+        this.body.scaleX = mirror ? -1 : 1;
         this.body.pos(at.x, at.y);
         for (const mark of [this.up, this.down]) mark.pos(this.body.pivotX, this.body.pivotY - MARK_HEIGHT);
-        drawHeroGroundShadow(this.shadow, this.art, frame, at, width);
+        drawHeroGroundShadow(this.shadow, this.art, frame, at, width, mirror);
         if (day) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
         return [
             { id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },

@@ -38,7 +38,7 @@ export const RULE = {
     elderNights: 3, retirementNoticeNights: 2,
     // 开局沿用固定最高档，敌人强度按连续守夜波数增长。
     maxTier: 3, historyCap: 60, favoriteCap: 20,
-    // 守夜固定采用旧界面 ×2 档的真实倍率，每现实秒推进 3 个战斗秒；瞄准减速以它为基准。
+    // 旧夜在前台每秒推进 3 个逻辑秒。历史排怪、效果和设备记录仍以它为基准。
     battleSpeed: 3,
     // 旧界面 ×1 档曾将实际倍率 2 写入存档和设备设置。仅供读取校验。
     legacySlowSpeed: 2,
@@ -56,7 +56,22 @@ export const RULE = {
     spawnTicks: 480, summonTicks: [120, 240], effectCap: 32
 } as const;
 
-/** 详情和说明显示常速下实际经过的秒数，保留至多两位小数。只用于展示。 */
-export function secondsAtBattlePace(simulationSeconds: number) {
-    return Math.round(simulationSeconds / RULE.battleSpeed * 100) / 100;
+/** 1.0.231 新开的守夜采用较缓的节拍。旧夜的存档快照没有该标记。 */
+export const NIGHT_PACE = {
+    rules: "NIGHT_PACE_V1",
+    normal: 2.4,
+    // 英雄配置的移动数值按这个基准换算为每现实秒位移，与战斗播放倍率独立。
+    movementBasis: 2.4,
+    // 位移和原本按现实时间播放的守夜动作收慢两成，白天沿用村庄节奏。
+    presentationRate: .8
+} as const;
+
+/** 白天展示将新开的守夜。已经开始的守夜按快照解析。 */
+export function nightPace(night: { paceRules?: typeof NIGHT_PACE.rules } | null) {
+    return night && night.paceRules !== NIGHT_PACE.rules ? RULE.battleSpeed : NIGHT_PACE.normal;
+}
+
+/** 详情和说明显示指定常速下实际经过的秒数，保留至多两位小数。 */
+export function secondsAtBattlePace(simulationSeconds: number, pace: number = NIGHT_PACE.normal) {
+    return Math.round(simulationSeconds / pace * 100) / 100;
 }

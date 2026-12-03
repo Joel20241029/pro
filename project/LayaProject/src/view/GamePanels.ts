@@ -30,6 +30,7 @@ import { drawPatrolPanel } from "./panels/PatrolPanels";
 import { attachPanelHelp, type PanelHelpText } from "./PanelHelp";
 import { drawItemPanel } from "./panels/ItemPanels";
 import { drawNightExitConfirm } from "./panels/SessionPanels";
+import { drawTestToolsPanel } from "./panels/TestToolsPanel";
 import type { GuideTrack } from "../storage/VillageGuides";
 import type { TacticNotices } from "./TacticNotices";
 import type { HeroDrawCue } from "../config/AudioConfig";
@@ -56,6 +57,7 @@ export class GamePanels implements PanelContext {
         readonly heroDrawSound?: (cue: HeroDrawCue | null) => void) { }
     open(panel: Panel, preserve = false) {
         if (!this.resources.ready("village") || this.game.pauses.has("ASSETS")) return;
+        if (panel.type === "testTools" && !this.game.canUseTestTools) return;
         if (panel.type === "mercyConfirm" && !this.game.canCast(KING_MERCY_TACTIC)) return;
         if (panel.type === "nightExit" && (this.game.state?.phase !== "NIGHT" || !this.game.battle || this.game.battle.outcome || this.game.saves.pending)) return;
         if ((panel.type.startsWith("hero") || panel.type.startsWith("factory")) && this.game.state?.phase !== "DAY") return;
@@ -212,6 +214,8 @@ export class GamePanels implements PanelContext {
             if (applied) this.current = p = p.back ?? { type: "patrol" };
         }
         if (p.spend) drawSpendConfirm(this, s, p);
+        else if (p.type === "testTools" && this.game.testEntryEnabled)
+            drawTestToolsPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type.startsWith("patrol")) drawPatrolPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "mercyConfirm") drawMercyConfirm(this, s);
         else if (p.type === "nightExit") drawNightExitConfirm(this, s);

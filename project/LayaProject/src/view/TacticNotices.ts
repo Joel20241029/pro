@@ -12,6 +12,7 @@ export class TacticNotices {
     constructor(private port: StoragePort, private owner = (): string | null => null) {}
     get unread() { return !!this.current?.unread.length; }
     hasUnread(id: string) { return this.current?.unread.includes(id) === true; }
+    reloadScope() { this.loaded = false; this.current = null; }
     observe(s: GameState, newVillage: boolean) {
         if (!this.loaded) {
             this.loaded = true;

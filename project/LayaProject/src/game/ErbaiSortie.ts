@@ -62,7 +62,8 @@ export class ErbaiSortie {
     private facing: RoadPoint = { x: 0, y: -1 };
 
     constructor(baseDamage: number, people: readonly Person[], private readonly road: BattleRoad,
-        private readonly team?: HeroTour, fightScale = 1, private readonly reach = 1, intervalScale = 1, cardTuned = false) {
+        private readonly team?: HeroTour, fightScale = 1, private readonly reach = 1, intervalScale = 1, cardTuned = false,
+        private readonly movement = 1) {
         this.audience = erbaiAudience(people, cardTuned);
         this.damage = baseDamage * this.audience.multiplier;
         this.intervalTicks = C.intervalSeconds * intervalScale / (RULE.step * this.audience.multiplier);
@@ -79,7 +80,7 @@ export class ErbaiSortie {
         return this.ready && this.phase !== "resting" && Math.abs(this.position.y - HERO.gateY) <= HERO.gateTriggerDistance;
     }
 
-    get fieldSpeed() { return C.walkSpeed; }
+    get fieldSpeed() { return C.walkSpeed * this.movement; }
     get fieldReadyAt() { return this.nextAttackAt; }
     fieldBusy(tick: number) { return this.attackAt !== null && tick < this.attackAt + C.poseSeconds / (RULE.step * this.poseSpeed); }
     fieldContact(tick: number): FieldContact | undefined {
@@ -170,7 +171,7 @@ export class ErbaiSortie {
     private move(goal: RoadPoint) {
         const before = { ...this.position };
         const dx = goal.x - before.x, dy = goal.y - before.y, distance = Math.hypot(dx, dy);
-        const step = C.walkSpeed * RULE.step, reached = distance <= step;
+        const step = this.fieldSpeed * RULE.step, reached = distance <= step;
         this.position.x = reached ? goal.x : before.x + dx / distance * step;
         this.position.y = reached ? goal.y : before.y + dy / distance * step;
         if (this.position.y <= this.road.endY) {

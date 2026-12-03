@@ -25,6 +25,12 @@ const geometry = r => `${r.w}x${r.h}+${r.x}+${r.y}`;
 const decode = file => run([file, '-depth', '8', 'rgba:-']);
 // 半不透明像素排除抗锯齿尾巴；鞋底、轮胎触地以末七个源像素行的中心为准。
 function heroGroundContact(asset, pixels, bottom) {
+    if (asset.groundContact) {
+        const { x, y } = asset.groundContact;
+        if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > asset.width || y < 0 || y > asset.height)
+            throw new Error('英雄脚底锚点超出画布：' + asset.id);
+        return asset.groundContact;
+    }
     const opaque = (x, y) => pixels[(y * asset.width + x) * 4 + 3] >= 128;
     let y = bottom;
     while (y >= 0 && !Array.from({ length: asset.width }, (_, x) => opaque(x, y)).some(Boolean)) y--;
@@ -55,6 +61,8 @@ for (const asset of recipe.assets) {
     asset.width = width;
     asset.height = Math.round(asset.height * scale);
     asset.pivot = { x: asset.pivot.x * scale, y: asset.pivot.y * scale };
+    if (asset.groundContact)
+        asset.groundContact = { x: asset.groundContact.x * scale, y: asset.groundContact.y * scale };
 }
 for (const clip of recipe.animations.animations) {
     const scale = compactActorScales.get(clip.frameIds[0]);

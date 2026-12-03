@@ -13,6 +13,9 @@ export const HERO = {
     portrait: "zhizhuo_portrait",
     spritePrefix: "hero_zhizhuo",
     committeeName: "文明里村委会",
+    legacyAttackName: "双瓶连挥",
+    attackName: "单瓶挥击",
+    lore: "文明里村首任村长。一身花泳装、两只旧酒瓶，是他守村口的行头。村民听见瓶子一碰，就知道该给他的旋风让道了。",
     // 出门、追怪都计入一轮出击；回到门内后才开始休息。
     sortieSeconds: 12,
     restSeconds: 8,
@@ -27,12 +30,14 @@ export const HERO = {
     extendedWalkTempo: .5,
     // 新档按上次半速再减三成，行走动画和实际移动采用同一减速比。
     slowerPace: .7,
+    // 当前夜把已连续调过的出战速度列成最终值，旧夜仍保留上面的历史组合。
+    steadyMovement: { walk: 42, return: 49, walkTempo: .35 },
     // 参考地图城门基线 830。门内站点和落脚余量只控制往返路线及开门反馈。
     gateY: 830,
     restPoint: { x: 360, y: 852 },
     gateTriggerDistance: 27,
     roadEdgeInset: 8,
-    // 每轮攻击采用 4 帧，起手、右瓶命中、左瓶命中、收瓶。
+    // 新普攻以四帧表现蓄力、命中、卸力和收回。旧夜及宋磊保留两段接触。
     attackSeconds: 1,
     attackFrames: 4,
     strikeFrames: [1, 2],
@@ -44,10 +49,24 @@ export const HERO = {
     targetsPerBottle: 2,
     // 基础伤害低于石弹；随波次体质等比例成长，固定的休息时长约束总出手数。
     bottleDamage: 9,
-    // 单英雄夜战的双瓶只锁定一只，保留两段动作。首领加伤突出贴身集火，与群伤英雄区分。
+    // 单英雄夜战锁定一只。首领加伤突出贴身集火，与群伤英雄区分。
     duel: { bottleDamage: 13, interval: 1.25, bossMultiplier: 1.35 },
     // 按同波次的有/无英雄试算，仅增加参战新夜战普通怪的生命，首领、出怪与撞门规则沿用。
     ordinaryHealthBonus: .05
+} as const;
+
+/** 单瓶命中后的原地群攻。前三个时长按守夜常速的实际秒配置，并换成固定模拟步。 */
+export const ZHIZHUO_WHIRL = {
+    rules: "ZHIZHUO_WHIRL_V1",
+    name: "双瓶旋风",
+    // 新夜只有一次普攻接触，合并旧版每轮两次接触的伤害。旋风仍按原单瓶基础计算。
+    strikesPerSwing: 1, formerHitsPerSwing: 2,
+    chance: 20,
+    duration: 1.75, pulseInterval: .25, cooldown: 4,
+    // 半径接近常用近战有效范围。单个目标每秒输出接近普攻，目标上限控制首抽英雄的清场强度。
+    radius: 96, targets: 4, damageMultiplier: 1.5,
+    // 每转一圈用半秒，让双瓶方向在游戏实显下仍可分辨。
+    turnSeconds: .5
 } as const;
 
 /** 第三名英雄在首领波后招募。用较低单击伤害换单体控制，随同波怪物生命倍率成长。

@@ -12,72 +12,54 @@ fs.mkdirSync(work, { recursive: true });
 fs.mkdirSync(path.join(source, 'frames'), { recursive: true });
 const run = (...args) => execFileSync(process.env.VILLAGE_MAGICK ?? '/opt/homebrew/bin/magick', args.map(String)).toString().trim();
 const canvas = { w: 200, h: 160 }, pivot = { x: 100, y: 138 };
-const standingHeight = 96;
+// 原画在 4 倍画布上完成脚底配准。九格依次为待机、四格步行、四格下砸。
+const masterScale = 4;
+const masterCell = { w: canvas.w * masterScale, h: canvas.h * masterScale };
 const hash = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 const recipeFile = path.join(res, 'source/asset_recipe.json');
 const recipe = JSON.parse(fs.readFileSync(recipeFile, 'utf8'));
-recipe.assets = recipe.assets.filter(a => a.mapping !== 'zhaiyi');
-recipe.animations.animations = recipe.animations.animations.filter(a => a.mapping !== 'zhaiyi');
+const assets = [], animations = [];
 const measurements = [];
 
 function register(id, file, master, w, h, foot, category = 'characters') {
     const rect = { x: 0, y: 0, w, h };
-    recipe.assets.push({
+    assets.push({
         id, label: id, category, categoryLabel: '暴露者翟毅',
         path: `runtime/${category === 'ui' ? 'ui/icons' : 'characters'}/${id}.png`,
         width: w, height: h, pivot: foot, sourceSheet: path.relative(res, file),
         sourceRect: rect, sourceCropWithinCell: rect, nineSlice: null, mapping: 'zhaiyi', animation: null,
         fitPadding: 0, resizeMode: 'stretch', sampling: 'Lanczos', runtime: true, usage: '翟毅四向完整动作和肖像', bundle: 'base',
         provenance: { sourceHash: hash(file), outputHash: hash(file), fullCanvas: true,
-            master: path.relative(res, master), masterHash: hash(master) }
+            master: path.relative(res, master), masterHash: hash(master) },
+        ...(id.endsWith('_attack_2') ? { groundContact: pivot } : {})
     });
 }
 
-function exportSheet(name, columns, rows, cells, referenceHeight, widthRatio = 1) {
-    const master = path.join(source, 'masters', name + '.png');
+function exportSheet(master, cells) {
     const [sheetWidth, sheetHeight] = run(master, '-format', '%w %h', 'info:').split(' ').map(Number);
+    const { w, h } = masterCell;
+    if (sheetWidth !== w * 3 || sheetHeight !== h * 3)
+        throw new Error('翟毅原画九格画布不符：' + master);
     for (const [index, id] of cells) {
-        const col = index % columns, row = Math.floor(index / columns);
-        const left = Math.floor(col * sheetWidth / columns), top = Math.floor(row * sheetHeight / rows);
-        const w = Math.floor((col + 1) * sheetWidth / columns) - left;
-        const h = Math.floor((row + 1) * sheetHeight / rows) - top;
-        const cel = path.join(work, id + '-cel.png');
-        run(master, '-crop', `${w}x${h}+${left}+${top}`, '+repage',
-            '-alpha', 'set', '-fuzz', '8%', '-fill', 'none', '-draw', 'alpha 0,0 floodfill', '-fuzz', '0%', '-trim', '+repage', cel);
-        const [width, height] = run(cel, '-format', '%w %h', 'info:').split(' ').map(Number);
-        referenceHeight ??= height;
-        const scale = standingHeight / referenceHeight;
-        // 统一缩放整张 cel，只对齐实际脚底与头冠横向中心，保留屈膝等原画位移。
-        const [headWidth, headLeft] = run(cel, '-crop', `${width}x${Math.round(height * .23)}+0+0`,
-            '+repage', '-trim', '-format', '%w %X', 'info:').split(' ').map(Number);
-        const scaleX = scale * widthRatio;
-        const targetWidth = Math.round(width * scaleX), targetHeight = Math.round(height * scale);
-        const x = pivot.x - Math.round((headLeft + headWidth / 2) * scaleX), y = pivot.y - targetHeight;
-        if (x < 0 || y < 0 || x + targetWidth > canvas.w) throw new Error('完整帧超出共用画布：' + id);
+        const left = (index % 3) * w, top = Math.floor(index / 3) * h;
         const out = path.join(source, 'frames', id + '.png');
-        run('-size', `${canvas.w}x${canvas.h}`, 'canvas:none', '(', cel, '-resize', `${targetWidth}x${targetHeight}!`, ')',
-            '-geometry', `+${x}+${y}`, '-compose', 'over', '-composite', '-strip', out);
-        measurements.push({ id, cell: index + 1, visibleHeight: targetHeight, crownWidth: Math.round(headWidth * scaleX), bottom: y + targetHeight });
+        run(master, '-crop', `${w}x${h}+${left}+${top}`, '+repage', '-filter', 'Lanczos',
+            '-resize', `${canvas.w}x${canvas.h}!`, '-strip', out);
+        measurements.push({ id, cell: index + 1, masterRect: { x: left, y: top, w, h }, pivot });
         register(id, out, master, canvas.w, canvas.h, pivot);
     }
 }
 
-for (const direction of ['down', 'left', 'right', 'up']) {
+const masterFor = direction => path.join(source, 'masters', direction + '-short-cloth.png');
+for (const direction of ['down', 'right', 'up']) {
     const root = 'hero_zhaiyi_' + direction;
     const idle = root + '_idle';
     const walk = Array.from({ length: 4 }, (_, i) => root + '_walk_' + i);
     const attack = Array.from({ length: 4 }, (_, i) => root + '_attack_' + i);
-    const all = [[0, idle], ...walk.map((id, i) => [1 + i, id])];
-    const separateAttack = direction === 'down' || direction === 'up';
-    if (!separateAttack) all.push(...attack.map((id, i) => [5 + i, id]));
-    // 同一原稿只用一组倍率：左侧与右侧发冠对齐，背面下砸与同向待机对齐。
-    exportSheet(direction, 3, 3, all, undefined, direction === 'left' ? .97 : 1);
-    if (separateAttack)
-        exportSheet(direction + '-attack', 2, 2, attack.map((id, i) => [i, id]),
-            direction === 'down' ? 518 : 550, direction === 'up' ? 1.045 : 1);
+    exportSheet(masterFor(direction), [idle, ...walk, ...attack].map((id, index) => [index, id]));
     for (const [action, frameIds, fps, loop, restFrame] of [
         ['walk', walk, 4, true, idle], ['attack', attack, 5, false, attack[0]]
-    ]) recipe.animations.animations.push({
+    ]) animations.push({
         id: root + '_' + action, frameIds, fps, frameCount: frameIds.length, loop, restFrame,
         category: 'characters', mapping: 'zhaiyi', canvas, pivot,
         trimPolicy: 'atlas_trim_restore_source_canvas', clock: loop ? 'presentation' : 'battle',
@@ -85,8 +67,27 @@ for (const direction of ['down', 'left', 'right', 'up']) {
     });
 }
 const portrait = path.join(source, 'frames/zhaiyi_portrait.png');
-run(path.join(source, 'frames/hero_zhaiyi_down_idle.png'), '-trim', '+repage',
-    '-resize', '142x180', '-background', 'none', '-gravity', 'center', '-extent', '142x180', '-strip', portrait);
-register('zhaiyi_portrait', portrait, path.join(source, 'masters/down.png'), 142, 180, { x: 0, y: 0 }, 'ui');
+const front = path.join(work, 'zhaiyi-front-high.png'), frontMaster = masterFor('down');
+run(frontMaster, '-crop', `${masterCell.w}x${masterCell.h}+0+0`, '+repage', '-trim', '+repage', front);
+run(front, '-resize', '142x180', '-background', 'none', '-gravity', 'center', '-extent', '142x180', '-strip', portrait);
+register('zhaiyi_portrait', portrait, frontMaster, 142, 180, { x: 0, y: 0 }, 'ui');
+
+const full = recipe.assets.find(asset => asset.id === 'portrait_hero_zhaiyi_full');
+if (!full) throw new Error('缺少翟毅高清立绘配方');
+const fullSource = path.join(res, full.sourceSheet), fullRect = { x: 0, y: 0, w: full.width, h: full.height };
+const fullSize = `${full.width}x${full.height}`;
+run(front, '-resize', fullSize, '-background', 'none', '-gravity', 'south', '-extent', fullSize, '-strip', fullSource);
+full.sourceRect = full.sourceCropWithinCell = fullRect;
+Object.assign(full.provenance, { sourceHash: hash(fullSource), outputHash: hash(fullSource),
+    master: path.relative(res, frontMaster), masterHash: hash(frontMaster),
+    masterRect: { x: 0, y: 0, ...masterCell } });
+// 原有的角色配方集中登记，原地更新以保持其他资源的顺序。
+for (const [registry, replacement] of [[recipe.assets, assets], [recipe.animations.animations, animations]]) {
+    const start = registry.findIndex(entry => entry.mapping === 'zhaiyi');
+    const count = registry.filter(entry => entry.mapping === 'zhaiyi').length;
+    if (start < 0 || !registry.slice(start, start + count).every(entry => entry.mapping === 'zhaiyi'))
+        throw new Error('翟毅配方需要连续登记');
+    registry.splice(start, count, ...replacement);
+}
 fs.writeFileSync(recipeFile, JSON.stringify(recipe, null, 2) + '\n');
 fs.writeFileSync(path.join(work, 'frame-measurements.json'), JSON.stringify(measurements, null, 2) + '\n');

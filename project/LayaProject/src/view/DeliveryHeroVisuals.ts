@@ -13,19 +13,20 @@ import { drawHeroGroundShadow } from "./HeroGroundShadow";
 /** 路线沿村内右侧空地，与智卓的南侧停留点错开。显示尺寸仅影响地图表现。 */
 const WALK = [{ x: 501, y: 860 }, { x: 548, y: 875 }, { x: 516, y: 949 }, { x: 498, y: 977 }] as const;
 const LOOK = {
-    width: 127.5, bag: 65, word: 138, arc: 145, seconds: .76,
+    // 纸袋松手后逐渐放大，飞行主体约为英雄站姿高度量级。松手帧继续读取 RELEASE 的手持比例。
+    width: 127.5, bag: 106, word: 138, arc: 145, seconds: .76,
     // 尾迹采样同一段抛线，颜色和间距只影响纸袋可见性。
-    trail: { points: 7, span: .42, width: 5, fade: .72 }
+    trail: { points: 7, span: .42, width: 8, fade: .82 }
 } as const;
 /** 沿用原画中车胎 x=84 到人物着地鞋 x=110 的间隔。按 168 像素画布换算，避免停车时遮住人物。 */
 /** 正、背面的骑姿比站姿头小，取同向站姿和骑姿的头宽比。仅用于电动车骑姿。 */
 const RIDE_HEAD_SCALE = { ridingOut: 82 / 75, ridingBack: 91 / 78 } as const;
 const PARKED_STANDING_GAP = (110 - 84) / 168;
-/** 四向松手原画映射到 LOOK.width 后的纸袋中心与含透明边的宽度。
- * 已从掌心扣除独立纸袋图的提手偏移，使贴手图与空中图在交接时同大、同位。 */
+/** 松手原画映射到 LOOK.width 后的纸袋中心与宽度，已扣除提手偏移以对齐掌心。
+ * 左向同步镜像右侧原画与飞行纸袋，共用出手尺寸和高度。 */
 const RELEASE = {
     UP: { x: -24.08, y: -55.43, width: 18.89 }, DOWN: { x: 31.42, y: -26.48, width: 36.32 },
-    LEFT: { x: -15.36, y: -26.87, width: 19.83 }, RIGHT: { x: 40.43, y: -22.51, width: 20.8 }
+    RIGHT: { x: 40.43, y: -22.51, width: 20.8 }
 } as const;
 type Landing = { hit: Extract<CombatFeedback, { type: "deliveryHit" }>; time: number };
 
@@ -103,12 +104,14 @@ export class DeliveryHeroVisuals {
                 : this.stroll.walking;
             const walkFrame = this.walk.frameAt(C.actorId, { ...at, direction, walking }, root + "_walk", bodyWidth, layout, clock);
             const usesBattlePose = active && !walking && (active.phase !== "fighting" || active.attackAt !== null);
-            const frame = usesBattlePose ? this.battleFrame(active, root, tick, clock) : walkFrame;
+            const mirror = !!usesBattlePose && active.phase === "fighting" && direction === "LEFT";
+            const frame = usesBattlePose ? this.battleFrame(active, mirror ? C.spritePrefix + "_right" : root, tick, clock) : walkFrame;
             this.art.applyFrame(this.body, frame, bodyWidth);
+            this.body.scaleX = mirror ? -1 : 1;
             this.body.pos(at.x, at.y);
             if (strolling) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
             this.shadow.scaleX = this.shadow.scaleY = bodyWidth / LOOK.width;
-            drawHeroGroundShadow(this.shadow, this.art, frame, at, bodyWidth);
+            drawHeroGroundShadow(this.shadow, this.art, frame, at, bodyWidth, mirror);
             depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .02, ground: true },
                 { id: this.body.name, node: this.body, y: at.y });
         } else this.walk.reset();
@@ -124,8 +127,9 @@ export class DeliveryHeroVisuals {
         this.bag.visible = this.bagTrail.visible = !!flight;
         if (flight && delivery) {
             const p = Math.max(0, Math.min(1, (tick - flight.start) / (flight.landing - flight.start)));
-            const release = RELEASE[flight.direction];
-            const start = { x: flight.from.x + seatGap + release.x * poseScale,
+            const facing = flight.direction === "LEFT" ? -1 : 1;
+            const release = RELEASE[flight.direction === "LEFT" ? "RIGHT" : flight.direction];
+            const start = { x: flight.from.x + seatGap + release.x * poseScale * facing,
                 y: layout.worldY(flight.from.y) + release.y * poseScale };
             const end = { x: flight.at.x, y: layout.worldY(flight.at.y) - 12 };
             const { trail } = LOOK, g = this.bagTrail.graphics;
@@ -143,6 +147,7 @@ export class DeliveryHeroVisuals {
             const heldWidth = release.width * poseScale;
             const width = LOOK.bag + (heldWidth - LOOK.bag) * (1 - p) ** 3;
             this.art.applyFrame(this.bag, "delivery_bag", width);
+            this.bag.scaleX = facing;
             this.bag.pos(x, y);
             this.bag.rotation = (end.x < start.x ? -1 : 1) * -285 * p;
             const depthY = layout.worldY(flight.at.y);

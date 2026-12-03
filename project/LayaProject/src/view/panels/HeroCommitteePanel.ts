@@ -1,5 +1,5 @@
 import { ZHAIYI } from "../../config/ZhaiyiHeroConfig";
-import { XUCHAO, XUCHAO_DEVOUR_COOLDOWN, XUCHAO_RULES } from "../../config/XuchaoHeroConfig";
+import { XUCHAO, XUCHAO_DEVOUR, XUCHAO_RULES } from "../../config/XuchaoHeroConfig";
 import { xuchaoSummonAttackAt } from "../../game/HeroTeam";
 import { ERBAI } from "../../config/ErbaiHeroConfig";
 import { erbaiAudience, erbaiDamage } from "../../game/ErbaiSortie";
@@ -14,11 +14,11 @@ import { ERNAN } from "../../config/ErnanHeroConfig";
 import { ernanDamage } from "../../game/ErnanSortie";
 import { ZHAO } from "../../config/ZhaoHeroConfig";
 import { DELIVERY_HERO as DELIVERY } from "../../config/DeliveryHeroConfig";
-import { HERO, SONGLEI } from "../../config/HeroConfig";
+import { HERO, SONGLEI, ZHIZHUO_WHIRL } from "../../config/HeroConfig";
 import type { GameState, HeroChoice } from "../../game/GameState";
 import { deliveryDamage, zhaoDamage } from "../../game/DeliverySortie";
 import { heroStrikeDamage } from "../../game/HeroSortie";
-import { RULE, secondsAtBattlePace } from "../../config/RuleConfig";
+import { RULE, nightPace, secondsAtBattlePace } from "../../config/RuleConfig";
 import { ScrollList } from "../ScrollList";
 import { openCardShop } from "./CardDrawNavigation";
 import { C, UI } from "../UiTheme";
@@ -34,23 +34,32 @@ type RosterEntry = {
 
 const pressureActions = (s: GameState) => heroPressureAction(heroCombatMode(s.wave?.rhythm));
 const effects = (s: GameState) => straightHeroEffects(heroCombatMode(s.wave?.rhythm));
+const seconds = (s: GameState, duration: number) => secondsAtBattlePace(duration, nightPace(s.night));
 const ROSTER: readonly RosterEntry[] = [
     { id: HERO.actorId, name: HERO.name, spritePrefix: HERO.spritePrefix,
-        skill: "双瓶连挥",
+        skill: ZHIZHUO_WHIRL.name,
         describe: (s, attack) => {
             const damage = attack ?? heroStrikeDamage(s.day, s.wave?.rhythm);
+            const newSwing = !s.night || s.night.zhizhuoWhirl === ZHIZHUO_WHIRL.rules;
+            const hits = newSwing ? ZHIZHUO_WHIRL.formerHitsPerSwing : 1;
+            const bossDamage = Math.floor(damage * HERO.duel.bossMultiplier * (effects(s)?.bottleBossBoost ?? 1));
             return [
-                `每 ${secondsAtBattlePace(Math.round(HERO.duel.interval * (effects(s)?.bottleInterval ?? 1) / RULE.step) * RULE.step)} 秒连打两瓶${pressureActions(s) ? "，可同时扫到附近怪物" : "，瞄准同一敌人"}`,
-                `单瓶伤害 ${amount(damage)}，对首领 ${amount(Math.floor(damage * HERO.duel.bossMultiplier * (effects(s)?.bottleBossBoost ?? 1)))}`
+                `每 ${seconds(s, Math.round(HERO.duel.interval * (effects(s)?.bottleInterval ?? 1) / RULE.step) * RULE.step)} 秒${newSwing ? HERO.attackName : HERO.legacyAttackName}${pressureActions(s) ? "，可同时扫到附近怪物" : "，瞄准同一敌人"}`,
+                `单次命中伤害 ${amount(damage * hits)}，对首领 ${amount(bossDamage * hits)}`,
+                ...(newSwing ? [
+                    `挥瓶命中后有 ${ZHIZHUO_WHIRL.chance}% 概率原地转 ${ZHIZHUO_WHIRL.duration} 秒`,
+                    `每 ${ZHIZHUO_WHIRL.pulseInterval} 秒扫最多 ${ZHIZHUO_WHIRL.targets} 只，单次伤害 ${amount(Math.floor(damage * ZHIZHUO_WHIRL.damageMultiplier))}`,
+                    `旋风结束后冷却 ${ZHIZHUO_WHIRL.cooldown} 秒，首领也能被扫中`
+                ] : [])
             ].join("\n");
         },
-        lore: "文明里村首任村长。相传他提着两只旧酒瓶守过村口，碰响一只，就知道另一只也该出手了。" },
+        lore: HERO.lore },
     { id: DELIVERY.actorId, name: DELIVERY.name, spritePrefix: DELIVERY.spritePrefix,
         skill: DELIVERY.attackName,
         describe: (s, attack) => [
-            `每 ${secondsAtBattlePace(DELIVERY.solo.intervalSeconds * (pressureActions(s)?.deliveryInterval ?? 1))} 秒一投，直击 ${amount(attack ?? deliveryDamage(s.day, s.wave?.rhythm))}`,
+            `每 ${seconds(s, DELIVERY.solo.intervalSeconds * (pressureActions(s)?.deliveryInterval ?? 1))} 秒一投，直击 ${amount(attack ?? deliveryDamage(s.day, s.wave?.rhythm))}`,
             `最多溅射 ${DELIVERY.solo.splashTargets + (effects(s)?.deliveryExtraTargets ?? 0)} 只，各受 ${Math.round((effects(s)?.deliverySplashRatio ?? DELIVERY.solo.splashRatio) * 100)}% 伤害`,
-            `命中减速 ${Math.round(DELIVERY.patrol.slow * 100)}%，持续 ${secondsAtBattlePace(DELIVERY.patrol.slowSeconds)} 秒`
+            `命中减速 ${Math.round(DELIVERY.patrol.slow * 100)}%，持续 ${seconds(s, DELIVERY.patrol.slowSeconds)} 秒`
         ].join("\n"),
         lore: DELIVERY.lore },
     { id: SONGLEI.actorId, name: SONGLEI.name, spritePrefix: SONGLEI.spritePrefix,
@@ -58,7 +67,7 @@ const ROSTER: readonly RosterEntry[] = [
         describe: (s, attack) => [
             `先打最靠近城门的怪物，麻痹后换目标`,
             `单棍伤害 ${amount(attack ?? heroStrikeDamage(s.day, s.wave?.rhythm, true, true))}，存活的主目标有 ${effects(s)?.paralysisChance ?? SONGLEI.paralysis.chancePercent}% 概率麻痹`,
-            `普通怪停步 ${secondsAtBattlePace(SONGLEI.paralysis.seconds)} 秒，首领 ${secondsAtBattlePace(SONGLEI.paralysis.bossSeconds)} 秒`
+            `普通怪停步 ${seconds(s, SONGLEI.paralysis.seconds)} 秒，首领 ${seconds(s, SONGLEI.paralysis.bossSeconds)} 秒`
         ].join("\n"),
         lore: SONGLEI.lore },
     { id: ZHAO.actorId, name: ZHAO.name, spritePrefix: ZHAO.spritePrefix, skill: ZHAO.attackName,
@@ -72,15 +81,15 @@ const ROSTER: readonly RosterEntry[] = [
         describe: (s, attack) => [
             `中距离横扫，主目标伤害 ${amount(attack ?? ernanDamage(s.day, s.wave?.rhythm))}`,
             `存活的主目标有 ${effects(s)?.spiceChance ?? ERNAN.spice.chancePercent}% 几率加辣，二楠与塔对其伤害 +${Math.round(((effects(s)?.spiceMultiplier ?? ERNAN.spice.multiplier) - 1) * 100)}%`,
-            `加辣持续 ${ERNAN.spice.displaySeconds} 秒，重复触发刷新`
+            `加辣持续 ${seconds(s, ERNAN.spice.seconds)} 秒，重复触发刷新`
         ].join("\n"),
         lore: ERNAN.lore },
     { id: ZHAIYI.actorId, name: ZHAIYI.name, spritePrefix: ZHAIYI.spritePrefix, skill: ZHAIYI.auraName,
         describe: (s, attack) => [
             `贴身下砸，单次伤害 ${amount(attack ?? zhaiyiDamage(s.day, s.wave?.rhythm))}`,
-            `光环每 ${secondsAtBattlePace(Math.round(ZHAIYI.aura.seconds * (effects(s)?.auraCadence ?? 1) / RULE.step) * RULE.step)} 秒扣圈内怪物原始最大生命的 ${effects(s)?.auraPercent ?? ZHAIYI.aura.percent}%`,
+            `光环每 ${seconds(s, Math.round(ZHAIYI.aura.seconds * (effects(s)?.auraCadence ?? 1) / RULE.step) * RULE.step)} 秒扣圈内怪物原始最大生命的 ${effects(s)?.auraPercent ?? ZHAIYI.aura.percent}%`,
             `普攻有 ${effects(s)?.weaknessChance ?? ZHAIYI.weakness.chancePercent}% 概率压低上限 ${ZHAIYI.weakness.percent}%，首领 ${ZHAIYI.weakness.bossPercent}%`,
-            `持续 ${ZHAIYI.weakness.displaySeconds} 秒，可刷新，到期不回血`
+            `持续 ${seconds(s, ZHAIYI.weakness.seconds)} 秒，可刷新，到期不回血`
         ].join("\n"),
         lore: ZHAIYI.lore },
     { id: ERBAI.actorId, name: ERBAI.name, spritePrefix: ERBAI.spritePrefix, skill: ERBAI.skill,
@@ -98,11 +107,14 @@ const ROSTER: readonly RosterEntry[] = [
         },
         lore: ERBAI.lore },
     { id: XUCHAO.actorId, name: XUCHAO.name, spritePrefix: XUCHAO.spritePrefix, skill: XUCHAO.attackName,
-        describe: (s, attack) => [
-            `单体能量波伤害 ${amount(attack ?? XUCHAO.damage)}。入夜后${XUCHAO.summon.name}随他出战。`,
-            `双拳伤害 ${amount(xuchaoSummonAttackAt(s.heroCards?.living[XUCHAO.actorId]?.stars ?? 1))}。命中普通怪有 ${XUCHAO.summon.devourChance}% 概率吞噬，成功后冷却 ${secondsAtBattlePace(XUCHAO_DEVOUR_COOLDOWN[s.night?.xuchao?.rules ?? XUCHAO_RULES])} 秒。首领免疫。`,
-            `发射能量波有 ${XUCHAO.buff.chance}% 概率让同伴攻速和伤害提高 ${Math.round((XUCHAO.buff.speed - 1) * 100)}%，持续 ${secondsAtBattlePace(XUCHAO.buff.seconds)} 秒，可刷新。`
-        ].join("\n"), lore: XUCHAO.lore },
+        describe: (s, attack) => {
+            const devour = XUCHAO_DEVOUR[s.night?.xuchao?.rules ?? XUCHAO_RULES];
+            return [
+                `单体能量波伤害 ${amount(attack ?? XUCHAO.damage)}。入夜后${XUCHAO.summon.name}随他出战。`,
+                `双拳伤害 ${amount(xuchaoSummonAttackAt(s.heroCards?.living[XUCHAO.actorId]?.stars ?? 1))}。命中普通怪有 ${devour.chance}% 概率吞噬，成功后冷却 ${seconds(s, devour.cooldown)} 秒。首领免疫。`,
+                `发射能量波有 ${XUCHAO.buff.chance}% 概率让同伴攻速和伤害提高 ${Math.round((XUCHAO.buff.speed - 1) * 100)}%，持续 ${seconds(s, XUCHAO.buff.seconds)} 秒，可刷新。`
+            ].join("\n");
+        }, lore: XUCHAO.lore },
 ];
 
 // 只让卡片内容滚动。名单、详情和阵容顶部使用同一面板尺寸。
@@ -213,7 +225,8 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
         stats.name = "HeroLifeStats";
         if (!detail) {
             const nextAttack = life ? heroAttackAt(hero.id, life.stars + 1, s.wave?.rhythm) : undefined;
-            line(attack === undefined ? hero.skill : `基础攻击 ${amount(attack)} · ${hero.skill}`, 104, C.ink);
+            const skill = hero.id === HERO.actorId && s.night && !s.night.zhizhuoWhirl ? HERO.legacyAttackName : hero.skill;
+            line(attack === undefined ? skill : `基础攻击 ${amount(attack)} · ${skill}`, 104, C.ink);
             const progress = line(`同名卡 ${amount(count)} / ${amount(cost)}`, 139, count >= cost ? C.green : C.muted);
             progress.name = "HeroCardProgress";
             const gap = 10, y = 174, width = (textWidth - gap * 2) / 3;

@@ -14,6 +14,7 @@ import { unknownCardArt } from "./PanelCards";
 import { featureUnlocked } from "../../config/DailyTaskConfig";
 import { tacticDefinition } from "../../config/TacticConfig";
 import { ENEMIES } from "../../game/GameConfig";
+import { NIGHT_PACE } from "../../config/RuleConfig";
 import { GameState } from "../../game/GameState";
 import { gateCapacity } from "../../game/Growth";
 import { economy } from "../../game/VillageRules";
@@ -29,6 +30,9 @@ import { cardArt } from "./PanelCards";
 
 /** 词缀沿用战斗配置，在备战首页和敌情窗显示。 */
 const AFFIX_NAME = { NONE: "平常夜", FAST: "疾行来袭", STURDY: "坚韧来袭", GROUP: "结队来袭" } as const;
+// 新夜 FAST 只减血，沿用原枚举保留种子、词缀分布与已保存的队列。
+const affixName = (s: GameState) => s.wave!.affix === "FAST" && (!s.night || s.night.paceRules === NIGHT_PACE.rules)
+    ? "轻装来袭" : AFFIX_NAME[s.wave!.affix];
 /** 备战视觉尺寸。短屏缩小内容窗口，启动操作和分包进度始终放在窗口下方。 */
 const PREPARATION = { top: 115, overview: 150, supplies: 150, tactics: 138, patrol: 112, hero: 112, gap: 13, progress: 72, warning: 36 } as const;
 
@@ -51,7 +55,7 @@ function drawNightDetails(ctx: PanelContext, s: GameState, p: Panel, available: 
     const headline = new Laya.Sprite(); headline.pos(UI.inset, 111); box.addChild(headline);
     ctx.art.panel(headline, "panel_card", UI.contentWidth, 76);
     ctx.ui.image(headline, "icon_night_shield", 20, 8, 60);
-    const heading = ctx.ui.label(headline, `${AFFIX_NAME[wave.affix]} · 来敌 ${amount(wave.entries.length, true)} 名`, 96, 8, 464, 31, C.ink, true, 60);
+    const heading = ctx.ui.label(headline, `${affixName(s)} · 来敌 ${amount(wave.entries.length, true)} 名`, 96, 8, 464, 31, C.ink, true, 60);
     heading.overflow = Laya.Text.SHRINK;
     const rows = new ScrollList(UI.contentWidth, listHeight, enemies.length * rowHeight, p.scroll, offset => p.scroll = offset);
     rows.pos(UI.inset, listTop); box.addChild(rows);
@@ -118,9 +122,12 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
     const threat = new Laya.Sprite(); body.content.addChild(threat);
     ctx.art.panel(threat, "panel_card", cardWidth, overviewHeight);
     ctx.ui.image(threat, "icon_night_shield", 20, 17, 112);
-    ctx.ui.label(threat, `第 ${s.day} 夜 · ${AFFIX_NAME[wave.affix]}`, 151, 12, 405, 26, C.muted, false, 34);
+    ctx.ui.label(threat, `第 ${s.day} 夜 · ${affixName(s)}`, 151, 12, 405, 26, C.muted, false, 34);
     ctx.ui.label(threat, `来敌 ${amount(wave.entries.length, true)} 名`, 151, 46, 410, 40, C.ink, true, 54);
-    ctx.ui.iconValue(threat, "icon_build", `${staffed}/${built.length} 已驻守`, 151, 103, 402, 36, C.ink, 26, "left");
+    if (ctx.game.heroTrialActive)
+        ctx.ui.iconValue(threat, "icon_tactic_shield", "英雄试战 · 无塔 · 城门无敌", 151, 103, 402, 36, C.ink, 26, "left");
+    else
+        ctx.ui.iconValue(threat, "icon_build", `${staffed}/${built.length} 已驻守`, 151, 103, 402, 36, C.ink, 26, "left");
     warnings.forEach((message, i) => {
         const warning = ctx.ui.label(threat, message, 23, v.overview - 3 + i * v.warning, cardWidth - 46, 24, C.red, true, v.warning);
         warning.overflow = Laya.Text.SHRINK;
@@ -187,7 +194,8 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
             ctx.ui.label(heroRow, "空位", x + 13, 43, 60, 21, C.muted, false, 27);
         }
     }
-    ctx.ui.button(heroRow, team.length ? "更换" : "选英雄", 445, 28, 116, () => ctx.open({ type: "heroCommittee", back: p }), C.green, 56, day);
+    if (!ctx.game.heroTrialActive)
+        ctx.ui.button(heroRow, team.length ? "更换" : "选英雄", 445, 28, 116, () => ctx.open({ type: "heroCommittee", back: p }), C.green, 56, day);
 
     const buttonTop = height - UI.action.bottom - UI.action.pairHeight;
     if (preparing) {

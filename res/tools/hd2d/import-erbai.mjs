@@ -17,11 +17,14 @@ recipe.animations.animations = recipe.animations.animations.filter(clip => clip.
 function register(id, file, size, anchor, category) {
     const { w, h } = size, rect = { x: 0, y: 0, w, h };
     const sourceSheet = path.relative(res, file), digest = hash(file);
+    // 正面挥棒已按鞋底配准。圆头伸到鞋底下方时仍用鞋底为阴影接地点。
+    const forwardAttack = id.startsWith('hero_erbai_down_attack_');
     recipe.assets.push({ id, label: id, category, categoryLabel: '妇女之友二百',
         path: `runtime/${category === 'ui' ? 'ui/icons' : 'characters'}/${id}.png`, width: w, height: h, pivot: anchor,
         sourceSheet, sourceRect: rect, sourceCropWithinCell: rect, nineSlice: null, mapping: 'erbai', animation: null,
         fitPadding: 0, resizeMode: 'stretch', sampling: 'Lanczos', runtime: true, usage: '二百四向完整动作与肖像', bundle: 'base',
-        provenance: { source: sourceSheet, sourceHash: digest, outputHash: digest, fullCanvas: true } });
+        provenance: { source: sourceSheet, sourceHash: digest, outputHash: digest, fullCanvas: true },
+        ...(forwardAttack ? { groundContact: anchor } : {}) });
 }
 
 for (const direction of ['down', 'left', 'right', 'up']) {

@@ -131,7 +131,7 @@ export class DeliverySortie {
     constructor(readonly damage: number, solo = true, patrol?: boolean | typeof DELIVERY_PATROL_HUNT,
         readonly gravity = false, private readonly returnMode?: ZhaoReturnMode, private readonly team?: HeroTour,
         private readonly road: BattleRoad = legacyRoad, private readonly intense: HeroCombatMode = false, fightScale = 1,
-        private readonly parkOnce = false) {
+        private readonly parkOnce = false, private readonly movement = 1) {
         this.mouth = road.pointAt(road.length);
         this.roadHead = road.pointAt(0);
         const stop = road.pointAt(road.length - C.parkingLead);
@@ -146,7 +146,7 @@ export class DeliverySortie {
             restSeconds: team?.restSeconds ?? rules.restSeconds };
         this.start = gravity ? { x: turn.x, y: home.y } : home;
         this.position = { ...this.start };
-        this.flightTime = gravity ? ZHAO.flightSeconds : C.flightSeconds * (intense === WAVE_RHYTHM.cardTuned ? C.readableFlightScale : 1);
+        this.flightTime = gravity ? ZHAO.flightSeconds : intense === WAVE_RHYTHM.cardTuned ? C.cardFlightSeconds : C.flightSeconds;
         this.roaming = Boolean(patrol);
         this.hunting = patrol === DELIVERY_PATROL_HUNT;
         this.started = team === undefined;
@@ -176,7 +176,7 @@ export class DeliverySortie {
         }
     }
 
-    get fieldSpeed() { return this.gravity ? P.rideSpeed : P.walkSpeed; }
+    get fieldSpeed() { return (this.gravity ? P.rideSpeed : P.walkSpeed) * this.movement; }
     get fieldReadyAt() { return this.nextAttack; }
     fieldBusy(_tick: number) { return this.attackAt !== null || this.flight !== null; }
     fieldContact(tick: number): FieldContact | undefined {
@@ -198,7 +198,7 @@ export class DeliverySortie {
                 this.phase = riding ? order.retreat ? "ridingBack" : "ridingOut" : "fighting";
                 this.walking = false;
                 if (this.position.x !== order.at.x || this.position.y !== order.at.y) {
-                    this.move(order.at, riding ? P.rideSpeed : this.fieldSpeed, order.steady);
+                    this.move(order.at, riding || this.gravity ? P.rideSpeed : P.walkSpeed, order.steady);
                     this.walkDistance += Math.hypot(this.position.x - before.x, this.position.y - before.y);
                     this.walking = true;
                     return null;
@@ -478,7 +478,7 @@ export class DeliverySortie {
 
     private move(goal: RoadPoint, speed: number, steady = false) {
         const dx = goal.x - this.position.x, dy = goal.y - this.position.y, distance = Math.hypot(dx, dy);
-        const step = speed * RULE.step;
+        const step = speed * this.movement * RULE.step;
         if (steady) this.direction = walkDirection(dx, dy, this.direction);
         else this.face(dx, dy);
         if (distance <= step) {

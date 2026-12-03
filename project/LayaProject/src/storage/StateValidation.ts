@@ -3,6 +3,7 @@ import { STRAIGHT_PADS } from "../config/StraightRoadConfig";
 import { isStraightRoad, roadFor } from "../game/BattleRoad";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { XUCHAO, isXuchaoRules } from "../config/XuchaoHeroConfig";
+import { NIGHT_PACE } from "../config/RuleConfig";
 import { ERBAI } from "../config/ErbaiHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { HERO_BALANCE, ZHAO, ZHAO_RETURN, ZHAO_SLOW_RETURN, ZHAO_OUTLET_RETURN } from "../config/ZhaoHeroConfig";
@@ -18,7 +19,7 @@ import { SEWING } from "../config/RuleConfig";
 import { ADULT_APPEARANCE, ENEMIES, RULE, TOWERS, TRAITS } from "../game/GameConfig";
 import { GameState, isElder, isWorkingAdult, isAvailableAdult, Person } from "../game/GameState";
 import { HERO_CARDS } from "../config/HeroCardConfig";
-import { HERO } from "../config/HeroConfig";
+import { HERO, ZHIZHUO_WHIRL } from "../config/HeroConfig";
 import { CARD_DRAW, PAID_OPENING_DRAW, PATROL_SKILL_CARDS } from "../config/CardDrawConfig";
 import { isTacticCard, type CardBatch } from "../game/CardDraw";
 import { patrolSkillStars, selectedPatrolMode } from "../game/PatrolSkills";
@@ -248,6 +249,7 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
     } else check(s.wave === null);
     if (s.phase === "NIGHT") {
         check(s.night && s.night.tactic === s.tactics.equipped, "本夜战技快照不一致");
+        check(s.night.paceRules === undefined || s.night.paceRules === NIGHT_PACE.rules, "本夜守夜节拍无效");
         if (s.night.activeHero !== undefined)
             check(heroAvailable(s, s.night.activeHero) && s.night.heroSortie === undefined && s.night.deliveryHero === undefined, "本夜出战英雄快照无效");
         if (s.night.activeHeroes !== undefined || s.night.heroTeamRules !== undefined) {
@@ -267,6 +269,9 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
         check(s.night.roadVersion === undefined || s.night.roadVersion === SPRING_ROAD_V2 || straight, "本夜道路快照无效");
         check(straight === isStraightNight(s.wave!.rhythm), "本夜道路与节奏版本不一致");
         const heroes = s.night.activeHeroes ?? [s.night.activeHero];
+        check(s.night.zhizhuoWhirl === undefined ||
+            s.night.zhizhuoWhirl === ZHIZHUO_WHIRL.rules && heroes.includes(HERO.actorId) && s.night.paceRules === NIGHT_PACE.rules,
+            "本夜智卓旋风快照无效");
         const summon = s.night.xuchao;
         check(heroes.includes(XUCHAO.actorId)
             ? !!summon && isXuchaoRules(summon.rules) && int(summon.summonDamage, 1) &&
