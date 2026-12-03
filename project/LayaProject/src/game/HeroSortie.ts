@@ -2,7 +2,7 @@ import { walkDirection } from "../view/VillagerAppearance";
 import type { FieldContact, FieldOrder } from "./HeroScheduler";
 import { HERO_TUNING } from "../config/ZhaoHeroConfig";
 import { heroBaseDamage } from "../config/HeroTeamConfig";
-import { ExtendedHeroSortie, HERO, SLOWER_HERO_SORTIE, SONGLEI, ZHIZHUO_WHIRL } from "../config/HeroConfig";
+import { ExtendedHeroSortie, HERO, SLOWER_HERO_SORTIE, SONGLEI, ZHIZHUO_WHIRL, ZhizhuoWhirlRules } from "../config/HeroConfig";
 import { heroPressureAction, straightHeroDamage, straightHeroEffects, usesSustainedCombat, type HeroCombatMode, type WaveRhythm } from "../config/DefenseConfig";
 import { ENEMIES } from "../config/EnemyConfig";
 import { RULE } from "../config/RuleConfig";
@@ -71,7 +71,7 @@ export class HeroSortie {
     private attackAt: number | null = null;
     private nextAttackAt = 0;
     private started: boolean;
-    private readonly whirl?: { duration: number; pulse: number; cooldown: number; random: SeededRandom };
+    private readonly whirl?: { duration: number; pulse: number; cooldown: number; rules: ZhizhuoWhirlRules; random: SeededRandom };
     private whirlAt: number | null = null;
     private whirlReadyAt = 0;
     private hitThisSwing = false;
@@ -79,7 +79,7 @@ export class HeroSortie {
     constructor(readonly damage: number, reinforced: boolean, extended?: ExtendedHeroSortie, private readonly solo = false,
         readonly actorId: typeof HERO.actorId | typeof SONGLEI.actorId = HERO.actorId, private readonly team?: HeroTour,
         private readonly road: BattleRoad = legacyRoad, private readonly intense: HeroCombatMode = false, fightScale = 1, movement?: number,
-        whirl?: { pace: number; seed: number; day: number }) {
+        whirl?: { pace: number; seed: number; day: number; rules: ZhizhuoWhirlRules }) {
         const pace = extended === SLOWER_HERO_SORTIE ? HERO.slowerPace : 1;
         const legacyMovement = (extended ? HERO.extendedMovementScale : reinforced ? HERO.movementScale : 1) * pace;
         const walk = movement === undefined ? HERO.walkSpeed * legacyMovement : HERO.steadyMovement.walk * movement;
@@ -101,7 +101,8 @@ export class HeroSortie {
         if (actorId === HERO.actorId && whirl) {
             const toSteps = (seconds: number) => Math.round(seconds * whirl.pace / RULE.step);
             this.whirl = { duration: toSteps(ZHIZHUO_WHIRL.duration), pulse: toSteps(ZHIZHUO_WHIRL.pulseInterval),
-                cooldown: toSteps(ZHIZHUO_WHIRL.cooldown), random: new SeededRandom(appearanceSeed(WHIRL_SEED, whirl.seed, whirl.day)) };
+                cooldown: toSteps(ZHIZHUO_WHIRL.cooldown), rules: whirl.rules,
+                random: new SeededRandom(appearanceSeed(WHIRL_SEED, whirl.seed, whirl.day)) };
         }
     }
 
@@ -224,17 +225,17 @@ export class HeroSortie {
             this.whirlReadyAt = tick + whirl.cooldown;
         }
         if (elapsed % whirl.pulse !== 0) return null;
-        const hurt = targets.filter(({ enemy }) => enemy.hp > 0 && !zhaoAirborne(enemy, tick))
+        const inRange = targets.filter(({ enemy }) => enemy.hp > 0 && !zhaoAirborne(enemy, tick))
             .map(({ enemy, at }) => ({ enemy, distance: Math.hypot(at.x - this.position.x, at.y - this.position.y) }))
             .filter(({ distance }) => distance <= ZHIZHUO_WHIRL.radius)
-            .sort((a, b) => a.distance - b.distance || a.enemy.seq - b.enemy.seq)
-            .slice(0, ZHIZHUO_WHIRL.targets)
-            .map(({ enemy }) => {
-                const boss = ENEMIES[enemy.kind].boss
-                    ? HERO.duel.bossMultiplier * (straightHeroEffects(this.intense)?.bottleBossBoost ?? 1) : 1;
-                enemy.hp -= Math.floor(this.damage * ZHIZHUO_WHIRL.damageMultiplier * boss);
-                return { ...enemy };
-            });
+            .sort((a, b) => a.distance - b.distance || a.enemy.seq - b.enemy.seq);
+        if (whirl.rules === ZHIZHUO_WHIRL.legacyRules) inRange.length = Math.min(inRange.length, ZHIZHUO_WHIRL.legacyTargets);
+        const hurt = inRange.map(({ enemy }) => {
+            const boss = ENEMIES[enemy.kind].boss
+                ? HERO.duel.bossMultiplier * (straightHeroEffects(this.intense)?.bottleBossBoost ?? 1) : 1;
+            enemy.hp -= Math.floor(this.damage * ZHIZHUO_WHIRL.damageMultiplier * boss);
+            return { ...enemy };
+        });
         return { type: "zhizhuoWhirl", phase: "pulse", at: { ...this.position }, hurt, tick };
     }
 

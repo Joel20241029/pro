@@ -22,9 +22,10 @@ const ART = {
     size: 127.5, armY: 30, shadowWidth: 16.875, shadowHeight: 4.92,
     arcRadius: 66, arcHeight: .72, arcTime: .19, arcSamples: 16, arcHalfSweep: 1.17, bladeWidth: 19
 } as const;
-/** 腰高和宽度按角色画布换算，与两瓶水平伸展的瓶底位置对齐。 */
+/** 风带从横持的瓶底起笔。加粗风带及外展的风尾，瓶影轨迹仍与手部对齐。 */
 const WHIRL_ART = {
-    lift: .40, reach: .62, ellipse: .36, ribbon: .25, sweep: 2.79, curls: 4, flashTime: .10,
+    lift: .40, reach: .62, ellipse: .36, ribbon: .30, sweep: 2.79, wakeSpread: .30,
+    curls: 4, curlReach: 1.22, curlSpread: .24, flashTime: .10,
     bottle: "fx_zhizhuo_bottle_trail", bottleLength: .225, bottleWidth: .084, bottleGripOrbit: .42,
     bottleTrail: [1, .75, .57, .43, .32]
 } as const;
@@ -88,6 +89,9 @@ export class HeroVisuals {
         const finishingWhirl = battle?.outcome === "WIN" && hero?.motion === "whirl" && this.hasWhirlImpact;
         const nightPose = show && (finishingStrike || finishingWhirl || hero.phase !== "resting" && !battle!.outcome) ? hero : null;
         const spinning = nightPose?.motion === "whirl" && this.art.ready("night");
+        const turns = spinning
+            ? Math.min(nightPose!.motionSeconds / battle!.normalPace, ZHIZHUO_WHIRL.duration) / ZHIZHUO_WHIRL.turnSeconds
+            : 0;
         this.shadow.visible = this.body.visible = strolling || !!nightPose;
         this.body.mouseEnabled = strolling && pickable;
         this.effects.visible = show && (this.strikes.length > 0 || spinning);
@@ -112,8 +116,8 @@ export class HeroVisuals {
             if (spinning) {
                 const { frameIds, canvas } = this.art.animation(this.model.spritePrefix + "_spin_loop");
                 // 方向只由真实战斗步推进。末次命中停留在已经播到的那一格。
-                const elapsed = Math.min(nightPose!.motionSeconds / battle!.normalPace, ZHIZHUO_WHIRL.duration);
-                const travelled = Math.floor(elapsed * frameIds.length / ZHIZHUO_WHIRL.turnSeconds + Number.EPSILON * frameIds.length);
+                const progress = turns * frameIds.length;
+                const travelled = Math.floor(progress + Number.EPSILON * Math.max(1, progress));
                 const posesPerDirection = frameIds.length / 4;
                 const slot = (WHIRL_SLOT[direction] * posesPerDirection + travelled) % frameIds.length;
                 frame = frameIds[slot];
@@ -145,8 +149,7 @@ export class HeroVisuals {
                 const { x, y } = nightPose!.position;
                 const foot = layout.worldY(y), center = foot - width * WHIRL_ART.lift;
                 const radius = width * WHIRL_ART.reach, height = radius * WHIRL_ART.ellipse;
-                const elapsed = nightPose!.motionSeconds / battle!.normalPace;
-                const sweep = elapsed / ZHIZHUO_WHIRL.turnSeconds * Math.PI * 2;
+                const sweep = turns * Math.PI * 2;
                 const flash = this.whirlContactSince !== null && time - this.whirlContactSince < WHIRL_ART.flashTime;
                 const energy = flash ? "#fff0b1" : "#ff8877";
                 // 两道风各从一只瓶底拖出。弧线由宽变细，并随向后旋转向外抬升。
@@ -158,7 +161,7 @@ export class HeroVisuals {
                             const t = i / ART.arcSamples, a = sweep + side * Math.PI - WHIRL_ART.sweep * t;
                             const cos = Math.cos(a), sin = Math.sin(a);
                             if ((sin < 0 ? 1 : 0) !== half) continue;
-                            const coreX = cos * radius * (1 + .08 * t);
+                            const coreX = cos * radius * (1 + WHIRL_ART.wakeSpread * t);
                             const coreY = sin * height - radius * .48 * t ** 1.5;
                             const sweepWidth = width * WHIRL_ART.ribbon * Math.sin(t * Math.PI) ** .75 * (1 - .55 * t);
                             front.push(coreX + cos * sweepWidth * .52, coreY + sweepWidth * .57);
@@ -177,14 +180,14 @@ export class HeroVisuals {
                     const layer = Math.sin(a) < 0 ? behind : g, air: number[] = [];
                     for (let p = 0; p <= ART.arcSamples; p++) {
                         const t = p / ART.arcSamples, bend = a + .76 * t;
-                        const expanded = radius * (1.05 + .17 * Math.sin(t * Math.PI));
+                        const expanded = radius * (WHIRL_ART.curlReach + WHIRL_ART.curlSpread * Math.sin(t * Math.PI));
                         air.push(Math.cos(bend) * expanded, Math.sin(bend) * height - radius * (.09 + .39 * t * t));
                     }
                     layer.drawLines(x, center, air, i === 0 ? "rgba(255,171,139,.93)" : "rgba(240,65,62,.72)", radius * .055);
                 }
                 // 瓶影固定在近侧五个方向，用原瓶身保持各角度的完整长度和瓶颈形状。
                 const trail = WHIRL_ART.bottleTrail, count = trail.length;
-                const leading = Math.floor(elapsed / ZHIZHUO_WHIRL.turnSeconds * 2 * count) % count;
+                const leading = Math.floor(turns * 2 * count) % count;
                 const bottle = this.art.get(WHIRL_ART.bottle);
                 const bottleLength = width * WHIRL_ART.bottleLength, bottleWidth = width * WHIRL_ART.bottleWidth;
                 for (let i = 0; i < count; i++) {

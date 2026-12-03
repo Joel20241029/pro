@@ -57,17 +57,20 @@ export const HERO = {
 
 /** 单瓶命中后的原地群攻。前三个时长按守夜常速的实际秒配置，并换成固定模拟步。 */
 export const ZHIZHUO_WHIRL = {
-    rules: "ZHIZHUO_WHIRL_V1",
+    // V1 按开战快照保留四目标上限，V2 新夜扫中范围内的所有有效目标。
+    legacyRules: "ZHIZHUO_WHIRL_V1",
+    rules: "ZHIZHUO_WHIRL_V2",
     name: "双瓶旋风",
     // 新夜只有一次普攻接触，合并旧版每轮两次接触的伤害。旋风仍按原单瓶基础计算。
     strikesPerSwing: 1, formerHitsPerSwing: 2,
     chance: 20,
     duration: 1.75, pulseInterval: .25, cooldown: 4,
-    // 半径接近常用近战有效范围。单个目标每秒输出接近普攻，目标上限控制首抽英雄的清场强度。
-    radius: 96, targets: 4, damageMultiplier: 1.5,
-    // 一圈为 1/3 实际秒，守夜常速下正好 16 步，每个动作格持续 2 步。
-    turnSeconds: 1 / 3
+    // 命中半径和单次伤害倍率沿用 V1，四目标只用于重演已开始的 V1 守夜。
+    radius: 96, legacyTargets: 4, damageMultiplier: 1.5,
+    // 表现每实际秒四圈。转速只决定取帧和风带角度，伤害用独立的扫击间隔。
+    turnSeconds: .25
 } as const;
+export type ZhizhuoWhirlRules = typeof ZHIZHUO_WHIRL["legacyRules" | "rules"];
 
 /** 第三名英雄在首领波后招募。用较低单击伤害换单体控制，随同波怪物生命倍率成长。
  * 时长均为战斗秒，受暂停及瞄准减速影响。首领按较短麻痹时长计算。

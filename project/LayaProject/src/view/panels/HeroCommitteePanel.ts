@@ -40,7 +40,9 @@ const ROSTER: readonly RosterEntry[] = [
         skill: ZHIZHUO_WHIRL.name,
         describe: (s, attack) => {
             const damage = attack ?? heroStrikeDamage(s.day, s.wave?.rhythm);
-            const newSwing = !s.night || s.night.zhizhuoWhirl === ZHIZHUO_WHIRL.rules;
+            const newSwing = !s.night || s.night.zhizhuoWhirl !== undefined;
+            const sweepTargets = s.night?.zhizhuoWhirl === ZHIZHUO_WHIRL.legacyRules
+                ? `最多 ${ZHIZHUO_WHIRL.legacyTargets} 只圈内地面怪物` : "圈内所有地面怪物";
             const hits = newSwing ? ZHIZHUO_WHIRL.formerHitsPerSwing : 1;
             const bossDamage = Math.floor(damage * HERO.duel.bossMultiplier * (effects(s)?.bottleBossBoost ?? 1));
             return [
@@ -48,7 +50,7 @@ const ROSTER: readonly RosterEntry[] = [
                 `单次命中伤害 ${amount(damage * hits)}，对首领 ${amount(bossDamage * hits)}`,
                 ...(newSwing ? [
                     `挥瓶命中后有 ${ZHIZHUO_WHIRL.chance}% 概率原地转 ${ZHIZHUO_WHIRL.duration} 秒`,
-                    `每 ${ZHIZHUO_WHIRL.pulseInterval} 秒扫最多 ${ZHIZHUO_WHIRL.targets} 只，单次伤害 ${amount(Math.floor(damage * ZHIZHUO_WHIRL.damageMultiplier))}`,
+                    `每 ${ZHIZHUO_WHIRL.pulseInterval} 秒扫${sweepTargets}，单次伤害 ${amount(Math.floor(damage * ZHIZHUO_WHIRL.damageMultiplier))}`,
                     `旋风结束后冷却 ${ZHIZHUO_WHIRL.cooldown} 秒，首领也能被扫中`
                 ] : [])
             ].join("\n");

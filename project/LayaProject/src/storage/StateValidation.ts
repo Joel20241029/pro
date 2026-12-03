@@ -270,7 +270,8 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
         check(straight === isStraightNight(s.wave!.rhythm), "本夜道路与节奏版本不一致");
         const heroes = s.night.activeHeroes ?? [s.night.activeHero];
         check(s.night.zhizhuoWhirl === undefined ||
-            s.night.zhizhuoWhirl === ZHIZHUO_WHIRL.rules && heroes.includes(HERO.actorId) && s.night.paceRules === NIGHT_PACE.rules,
+            (s.night.zhizhuoWhirl === ZHIZHUO_WHIRL.legacyRules || s.night.zhizhuoWhirl === ZHIZHUO_WHIRL.rules) &&
+            heroes.includes(HERO.actorId) && s.night.paceRules === NIGHT_PACE.rules,
             "本夜智卓旋风快照无效");
         const summon = s.night.xuchao;
         check(heroes.includes(XUCHAO.actorId)

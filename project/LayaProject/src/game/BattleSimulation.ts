@@ -14,7 +14,7 @@ import { COMBAT, EXPANDED_DEFENSE, expandedOrdinaryHealth, FIXED_NIGHT, isDenseW
 import { FIXED_ENEMY_MOTION, HEAVY_ORDINARY } from "../config/EnemyConfig";
 import { NIGHT_PACE, nightPace } from "../config/RuleConfig";
 import { PATROL } from "../config/PatrolConfig";
-import { HERO, SONGLEI, ZHIZHUO_WHIRL } from "../config/HeroConfig";
+import { HERO, SONGLEI } from "../config/HeroConfig";
 import { CARD_ERBAI_INTERVAL, HERO_FIELD, HERO_TEAM, REBALANCED_ERBAI_INTERVAL } from "../config/HeroTeamConfig";
 import { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import { towerStats } from "./TowerStats";
@@ -190,8 +190,8 @@ export class BattleSimulation {
         const melee = (id: typeof HERO.actorId | typeof SONGLEI.actorId) => new HeroSortie(
             night.heroAttack?.[id] ?? heroStrikeDamage(state.day, state.wave.rhythm, modern, id === SONGLEI.actorId, balanced),
             night.reinforcedEnemies === true, night.extendedHeroSortie, modern, id, tour(id), this.road, intense, fightScale, heroMovement,
-            id === HERO.actorId && night.zhizhuoWhirl === ZHIZHUO_WHIRL.rules
-                ? { pace: this.normalPace, seed: state.rng.world, day: state.day } : undefined);
+            id === HERO.actorId && night.zhizhuoWhirl !== undefined
+                ? { pace: this.normalPace, seed: state.rng.world, day: state.day, rules: night.zhizhuoWhirl } : undefined);
         // 保持旧夜读取单个近战实例的接口。组队时宋磊有独立的出战状态。
         this.hero = hasHero(HERO.actorId) ? melee(HERO.actorId) : !team && hasHero(SONGLEI.actorId) ? melee(SONGLEI.actorId) : null;
         this.songLei = team && hasHero(SONGLEI.actorId) ? melee(SONGLEI.actorId) : null;

@@ -23,6 +23,38 @@ const art = {
 };
 const directions = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
+test('Zhizhuo cards use his full portrait, and saved nights keep their own whirlwind rules', () => {
+    const { cardDrawArt } = read('view/panels/CardDrawCards');
+    const fullPortrait = `portrait_${HERO.spritePrefix}_full`;
+    assert.equal(cardDrawArt(HERO.actorId).portrait, fullPortrait);
+    assert.equal(cardDrawArt(SONGLEI.actorId).portrait, SONGLEI.portrait);
+    assert.equal(art.contentBounds(fullPortrait).sourceSize.h, 320);
+
+    const { createGame, applyCommand } = read('game/VillageRules');
+    const { generateWave } = read('game/WaveGenerator');
+    const { BattleSimulation } = read('game/BattleSimulation');
+    const { validateState } = read('storage/StateValidation');
+    const state = createGame(43);
+    state.day = 24;
+    state.legacy.bestNight = state.completed = state.day - 1;
+    state.wave = generateWave(state);
+    state.heroCards.living[HERO.actorId] = { generation: 1, stars: 1, years: 30, lived: 0 };
+    state.heroCards.generations[HERO.actorId] = 1;
+    applyCommand(state, { type: 'SET_HERO_TEAM', ids: [HERO.actorId] });
+    applyCommand(state, { type: 'NIGHT' });
+    validateState(state);
+    assert.equal(state.night.zhizhuoWhirl, ZHIZHUO_WHIRL.rules);
+    assert.equal(new BattleSimulation(state).hero.whirl.rules, ZHIZHUO_WHIRL.rules);
+    state.night.zhizhuoWhirl = ZHIZHUO_WHIRL.legacyRules;
+    validateState(state);
+    assert.equal(new BattleSimulation(state).hero.whirl.rules, ZHIZHUO_WHIRL.legacyRules);
+    delete state.night.zhizhuoWhirl;
+    validateState(state);
+    assert.equal(new BattleSimulation(state).hero.whirl, undefined);
+    state.night.zhizhuoWhirl = 'UNKNOWN_WHIRL';
+    assert.throws(() => validateState(state), /智卓旋风快照/);
+});
+
 test('the complete painted throw hands the bag to one projectile on the release tick in all four directions', () => {
     class Sprite {
         graphics = { drawEllipse() {}, clear() {}, drawLine() {} };
@@ -115,7 +147,8 @@ test('four directional painted melee clips show their contact poses on simulated
     }
 });
 
-test('current Zhizhuo uses one bottle contact and rotates through four orthogonal poses', () => {
+for (const rules of [ZHIZHUO_WHIRL.legacyRules, ZHIZHUO_WHIRL.rules])
+test(`Zhizhuo ${rules} sweeps the intended targets and rotates through four orthogonal poses`, () => {
     const { HeroVisuals } = read('view/HeroVisuals');
     class Sprite {
         textures = [];
@@ -131,11 +164,12 @@ test('current Zhizhuo uses one bottle contact and rotates through four orthogona
     const nodes = new Map();
     const world = { addChild(node) { nodes.set(node.name, node); } }, layout = { worldY: y => y }, normalPace = 2.4;
     const spin = art.animation('hero_zhizhuo_spin_loop');
+    assert.equal(spin.fps, spin.frameIds.length / ZHIZHUO_WHIRL.turnSeconds);
     assert.deepEqual(spin.frameIds, ['down', 'right', 'up', 'right'].flatMap(direction =>
         [0, 1].map(pose => 'hero_zhizhuo_spin_' + direction + '_' + pose)));
     for (const [direction, [dx, dy]] of Object.entries(directions)) {
         const hero = new HeroSortie(13, true, undefined, true, HERO.actorId, undefined, undefined, false, 1, undefined,
-            { pace: normalPace, seed: 3, day: 1 });
+            { pace: normalPace, seed: 3, day: 1, rules });
         hero.whirl.random.range = () => 0;
         hero.position.y = 650;
         const anchor = { ...hero.position };
@@ -144,8 +178,10 @@ test('current Zhizhuo uses one bottle contact and rotates through four orthogona
         const primary = make(1, dx * 10, dy * 10);
         const boss = make(3, 24, 0, { kind: 'enemy_chief' });
         const air = make(2, -8, 0, { zhaoLift: { until: 1000 } });
-        const side = make(5, -24, 0), rear = make(4, 0, 24), crowdedOut = make(6, 0, -60), far = make(7, 0, -97);
-        const unordered = [far, crowdedOut, side, rear, boss, air, primary];
+        const side = make(5, -24, 0), rear = make(4, 0, 24), fifth = make(6, 0, -60), far = make(7, 0, -97),
+            edge = make(8, 96, 0), dead = make(9, 3, 0, { hp: 0 });
+        const unordered = [far, fifth, side, edge, dead, rear, boss, air, primary];
+        const legacy = rules === ZHIZHUO_WHIRL.legacyRules;
         const view = new HeroVisuals(world, art);
         const battle = { hero, tick: 0, normalPace, outcome: null, heroReady: () => true, meleeHero: () => hero };
         const rotation = ['down', 'right', 'up', 'left'];
@@ -164,8 +200,8 @@ test('current Zhizhuo uses one bottle contact and rotates through four orthogona
             }
             if (start !== undefined) {
                 const elapsed = tick - start;
-                const poseTicks = Math.round(ZHIZHUO_WHIRL.turnSeconds * normalPace / RULE.step / spin.frameIds.length);
-                const index = (rotation.indexOf(direction) * 2 + Math.floor(elapsed / poseTicks)) % spin.frameIds.length;
+                const turnTicks = 12;
+                const index = (rotation.indexOf(direction) * 2 + Math.floor(elapsed * spin.frameIds.length / turnTicks)) % spin.frameIds.length;
                 assert.equal(view.body.frame, spin.frameIds[index]);
                 assert.equal(view.body.scaleX, index >= 6 ? -1 : 1);
                 assert.deepEqual(hero.position, anchor);
@@ -175,7 +211,7 @@ test('current Zhizhuo uses one bottle contact and rotates through four orthogona
                 assert(ghosts.every((ghost, i) => i === 0 || ghost[5].tx > ghosts[i - 1][5].tx));
                 if (event?.phase === 'pulse') {
                     pulses.push(elapsed);
-                    assert.deepEqual(event.hurt.map(enemy => enemy.seq), [1, 3, 4, 5]);
+                    assert.deepEqual(event.hurt.map(enemy => enemy.seq), legacy ? [1, 3, 4, 5] : [1, 3, 4, 5, 6, 8]);
                 }
                 if (elapsed === Math.round(ZHIZHUO_WHIRL.duration * normalPace / RULE.step)) break;
             }
@@ -184,7 +220,9 @@ test('current Zhizhuo uses one bottle contact and rotates through four orthogona
         assert.deepEqual(pulses, [12, 24, 36, 48, 60, 72, 84]);
         assert.equal(hero.whirlReadyAt, start + 84 + 192);
         assert.equal(boss.enemy.hp, 1000 - 7 * Math.floor(13 * ZHIZHUO_WHIRL.damageMultiplier * HERO.duel.bossMultiplier));
-        for (const target of [air, crowdedOut, far]) assert.equal(target.enemy.hp, 1000);
+        for (const target of [air, far]) assert.equal(target.enemy.hp, 1000);
+        assert.equal(dead.enemy.hp, 0);
+        for (const target of [fifth, edge]) assert.equal(target.enemy.hp, legacy ? 1000 : 1000 - 7 * Math.floor(13 * ZHIZHUO_WHIRL.damageMultiplier));
     }
 });
 
@@ -300,7 +338,7 @@ test('hero ground shadow follows painted contact under different scales and mirr
     const point = { pos(x, y) { this.x = x; this.y = y; } };
     for (const [id, expectedOffset] of [
         ['hero_songlei_up_walk_0', -16.5], ['hero_delivery_left_walk_0', 12.5],
-        ['hero_zhizhuo_right_idle', 6.5], ['hero_zhaoliang_right_roll_00', -1.5],
+        ['hero_zhizhuo_right_idle', 3], ['hero_zhaoliang_right_roll_00', -1.5],
         ['hero_ernan_down_idle', 0]
     ]) {
         const { sourceSize, pivot, groundContact } = art.contentBounds(id);

@@ -20226,7 +20226,7 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-walk-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -20261,18 +20261,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-walk-registered.png",
-        "sourceHash": "6ebc168986ae7e23e85ffcf196597f1e030b9f477d317433c9cee3d978656a73",
-        "sourceCellRgbaHash": "1875f43de5da5038e0ebf62741a209356667ddda694ec05d756b50c40f533237",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-walk.png",
-        "masterHash": "b0022b7dd5e82feba21cc3ea0b9afb45328121d92e4eb1480ad49a3c7127340c",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
+        "sourceHash": "a886f12515a50cf7e9bc96c9fa3d1e542c77c6a0ae049ff09461a68b0ef49835",
+        "sourceCellRgbaHash": "0f5c4b509d3061a94772451aa8a3efdce1428383f85b306fd54bd0ef3fc0ef1e",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-a65c45d4.png",
+        "masterHash": "ce16b41326e338651f22aec40529ebe1b7631c9875a29edb94f0ff082766bc2b",
         "masterRect": {
-          "x": 0,
-          "y": 0,
-          "w": 443,
-          "h": 443
+          "x": 940,
+          "y": 627,
+          "w": 314,
+          "h": 313
         },
-        "outputHash": "b5cd212e7bd7e0a3691dfc4d78494bebe42312073c8c295b640c3b13bf82376d"
+        "outputHash": "ac1c936f325a4503b1f0206c9247fe62e4c30c2280762925fa4492b1ee3ea223"
+      },
+      "groundContact": {
+        "x": 89,
+        "y": 156.5
       }
     },
     {
@@ -20311,19 +20315,19 @@
       "bundle": "base",
       "provenance": {
         "source": "source/rendered2d/production/expressive-cast/frames/zhizhuo_portrait.png",
-        "sourceHash": "d9bb2abb8df95e3748e94f56925615a166fa22ca4e7d4e9f29494e9bb63569a7",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-walk.png",
-        "masterHash": "b0022b7dd5e82feba21cc3ea0b9afb45328121d92e4eb1480ad49a3c7127340c",
+        "sourceHash": "b37b9618e991cacb49676f2f20c665277d1e7b27d544b8861e1a15a430f5e31c",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-a65c45d4.png",
+        "masterHash": "ce16b41326e338651f22aec40529ebe1b7631c9875a29edb94f0ff082766bc2b",
         "masterRect": {
-          "x": 0,
-          "y": 0,
-          "w": 443,
-          "h": 443
+          "x": 940,
+          "y": 627,
+          "w": 314,
+          "h": 313
         },
         "method": "originalFrontCel",
         "fullCanvas": true,
         "alphaCutoff": 0,
-        "outputHash": "6d4471762f2b2a612b4b09d47a1cfe2d414b5476dc8035d759648ddf614dd4f3"
+        "outputHash": "adcbee4557bbf2e55d86f8d69f71e1500b5e5b480c0c8de8379e53d56583ded6"
       }
     },
     {
@@ -20338,9 +20342,9 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-down-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
       "sourceRect": {
-        "x": 0,
+        "x": 432,
         "y": 0,
         "w": 336,
         "h": 336
@@ -20373,22 +20377,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-down-registered.png",
-        "sourceHash": "b15c0bd6c330933061143e7210cf5b0fc3d2b79ec5b3f3b2e3d59ad049e7672d",
-        "sourceCellRgbaHash": "5db1ae6e02e26b0273f211811eff12a2a14dbb771080e11ba5ca8ebdb213586e",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-gait-down-master.png",
-        "masterHash": "c071f3996b7a4383ac1698851c70acabde049895af4eb29dada2df7652c9874f",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
+        "sourceHash": "a886f12515a50cf7e9bc96c9fa3d1e542c77c6a0ae049ff09461a68b0ef49835",
+        "sourceCellRgbaHash": "49fcffaa7a83645187695c4c4539880821d1a14f75a8d11631d2a8fbe4c88788",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-a65c45d4.png",
+        "masterHash": "ce16b41326e338651f22aec40529ebe1b7631c9875a29edb94f0ff082766bc2b",
         "masterRect": {
-          "x": 0,
+          "x": 313,
           "y": 0,
-          "w": 443,
-          "h": 444
+          "w": 314,
+          "h": 313
         },
-        "outputHash": "9f2ddee9465be7b1bd59f439992203380be64e071d237fe4eeb02812b3426a06"
+        "outputHash": "6b86ad01b671e9318bf627b9d9a4180efff0ea4a399ac5211d07dbf1e8cf0724"
       },
       "groundContact": {
-        "x": 95.65,
-        "y": 156.33
+        "x": 71.5,
+        "y": 156
       }
     },
     {
@@ -20403,9 +20407,9 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-down-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
       "sourceRect": {
-        "x": 336,
+        "x": 864,
         "y": 0,
         "w": 336,
         "h": 336
@@ -20438,22 +20442,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-down-registered.png",
-        "sourceHash": "b15c0bd6c330933061143e7210cf5b0fc3d2b79ec5b3f3b2e3d59ad049e7672d",
-        "sourceCellRgbaHash": "36654b9eecbd036e3c2606c24c4c7d8aa63be38d1030487f3d049ef948b0b95e",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-gait-down-master.png",
-        "masterHash": "c071f3996b7a4383ac1698851c70acabde049895af4eb29dada2df7652c9874f",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
+        "sourceHash": "a886f12515a50cf7e9bc96c9fa3d1e542c77c6a0ae049ff09461a68b0ef49835",
+        "sourceCellRgbaHash": "4d98e95db668381c8e801c6bc2e48ad0d3e7963f889974a0a306c5223fc5116f",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-a65c45d4.png",
+        "masterHash": "ce16b41326e338651f22aec40529ebe1b7631c9875a29edb94f0ff082766bc2b",
         "masterRect": {
-          "x": 444,
+          "x": 627,
           "y": 0,
-          "w": 444,
-          "h": 443
+          "w": 313,
+          "h": 313
         },
-        "outputHash": "272e227d361037543b6e50b342dfce095a586424a7be6f957fac6ecb40f2accd"
+        "outputHash": "57e4e1e3c8d65a4fded8dd3b2aef5f1b4ba6d558bc9d72c86c6bbe4a92a3ed8f"
       },
       "groundContact": {
-        "x": 71.85,
-        "y": 156.33
+        "x": 78,
+        "y": 156.5
       }
     },
     {
@@ -20468,9 +20472,9 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-down-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
       "sourceRect": {
-        "x": 672,
+        "x": 1296,
         "y": 0,
         "w": 336,
         "h": 336
@@ -20503,22 +20507,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-down-registered.png",
-        "sourceHash": "b15c0bd6c330933061143e7210cf5b0fc3d2b79ec5b3f3b2e3d59ad049e7672d",
-        "sourceCellRgbaHash": "3e1885e7ddf23177eb6c142a8b3d2f0a858d9ba16436e63fb88a088b50e3d4ce",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-gait-down-master.png",
-        "masterHash": "c071f3996b7a4383ac1698851c70acabde049895af4eb29dada2df7652c9874f",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
+        "sourceHash": "a886f12515a50cf7e9bc96c9fa3d1e542c77c6a0ae049ff09461a68b0ef49835",
+        "sourceCellRgbaHash": "9aaf1e0f33ccf0222dd24b2a95fb356c135f86ae81ecc1821e2be22b50f16292",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-a65c45d4.png",
+        "masterHash": "ce16b41326e338651f22aec40529ebe1b7631c9875a29edb94f0ff082766bc2b",
         "masterRect": {
-          "x": 888,
+          "x": 940,
           "y": 0,
-          "w": 443,
-          "h": 443
+          "w": 314,
+          "h": 313
         },
-        "outputHash": "39adca3535af7a0cb052cc8deb3eb3523df034b0133effea8297f231376125b6"
+        "outputHash": "45f9e3bee45137c156993710c11454f8d1d473c6198292134d54c6e996e29446"
       },
       "groundContact": {
-        "x": 70.16,
-        "y": 156.33
+        "x": 68,
+        "y": 156.5
       }
     },
     {
@@ -20533,7 +20537,7 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-down-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
       "sourceRect": {
         "x": 0,
         "y": 336,
@@ -20568,22 +20572,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-down-registered.png",
-        "sourceHash": "b15c0bd6c330933061143e7210cf5b0fc3d2b79ec5b3f3b2e3d59ad049e7672d",
-        "sourceCellRgbaHash": "c8075e63d965b592700abb37d26abe78bcff2cd9ad1436170e67b2f32c4b146c",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-gait-down-master.png",
-        "masterHash": "c071f3996b7a4383ac1698851c70acabde049895af4eb29dada2df7652c9874f",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
+        "sourceHash": "a886f12515a50cf7e9bc96c9fa3d1e542c77c6a0ae049ff09461a68b0ef49835",
+        "sourceCellRgbaHash": "e62107e3c478b5068114a402212aa2fe3b88ae996b9acf2d960f6985405554ef",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-a65c45d4.png",
+        "masterHash": "ce16b41326e338651f22aec40529ebe1b7631c9875a29edb94f0ff082766bc2b",
         "masterRect": {
           "x": 0,
-          "y": 444,
-          "w": 444,
-          "h": 443
+          "y": 313,
+          "w": 313,
+          "h": 314
         },
-        "outputHash": "1e16bc6b3796e56539151a608be5f49bcc169aa93be5a7e5999ba6c76e1ddd2f"
+        "outputHash": "7d9bfacc8b5fcaf8aac152b9a65409a20f33c1e7018ba75bc9a89ae12d997b2c"
       },
       "groundContact": {
-        "x": 69.82,
-        "y": 156.33
+        "x": 96.5,
+        "y": 156.5
       }
     },
     {
@@ -20598,10 +20602,10 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-attack-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
       "sourceRect": {
-        "x": 0,
-        "y": 0,
+        "x": 1296,
+        "y": 336,
         "w": 336,
         "h": 336
       },
@@ -20633,18 +20637,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-attack-registered.png",
-        "sourceHash": "eb5a2a58911df864c9af9db77b204d6ecf9a6acbc89b08c6110f405642049082",
-        "sourceCellRgbaHash": "c60c6182a5ec0c2ea8384079d8c0c714ccde8d828e927a3aac590d9ec210946a",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-attack.png",
-        "masterHash": "25813dacd844c3b0259acf8bc7757713a479db34d15e44652d45a1029d36ac7f",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
+        "sourceHash": "a886f12515a50cf7e9bc96c9fa3d1e542c77c6a0ae049ff09461a68b0ef49835",
+        "sourceCellRgbaHash": "b3f741c2fd79c57801bf10bd6d55b6e0504605bd7e379248b846ff9dbecc4808",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-a65c45d4.png",
+        "masterHash": "ce16b41326e338651f22aec40529ebe1b7631c9875a29edb94f0ff082766bc2b",
         "masterRect": {
           "x": 0,
-          "y": 0,
-          "w": 443,
-          "h": 443
+          "y": 627,
+          "w": 313,
+          "h": 313
         },
-        "outputHash": "44b9fad3e823b1b40e472ba5a91adc872f04cf778e984e545ac1ddfc8525643c"
+        "outputHash": "96067fb2373b15ff29efd020f1a28b528da73a6f5d53b9b4ef80878448a63af2"
+      },
+      "groundContact": {
+        "x": 90,
+        "y": 156
       }
     },
     {
@@ -20659,10 +20667,10 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-attack-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
       "sourceRect": {
-        "x": 336,
-        "y": 0,
+        "x": 0,
+        "y": 672,
         "w": 336,
         "h": 336
       },
@@ -20694,18 +20702,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-attack-registered.png",
-        "sourceHash": "eb5a2a58911df864c9af9db77b204d6ecf9a6acbc89b08c6110f405642049082",
-        "sourceCellRgbaHash": "b6fe3b6ce370a823bc4e756ba1b28dd697f9f02f165f77abf2eb4838cbc223cb",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-attack.png",
-        "masterHash": "25813dacd844c3b0259acf8bc7757713a479db34d15e44652d45a1029d36ac7f",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
+        "sourceHash": "a886f12515a50cf7e9bc96c9fa3d1e542c77c6a0ae049ff09461a68b0ef49835",
+        "sourceCellRgbaHash": "6b6276e12f10b02dc2e0bd4710a3c75277f1dbaa198dfde1e82bdc437da91bda",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-a65c45d4.png",
+        "masterHash": "ce16b41326e338651f22aec40529ebe1b7631c9875a29edb94f0ff082766bc2b",
         "masterRect": {
-          "x": 444,
-          "y": 0,
-          "w": 444,
-          "h": 443
+          "x": 313,
+          "y": 627,
+          "w": 314,
+          "h": 313
         },
-        "outputHash": "7c727c914c357fa45c9b2a451f223eab7aacbd6c5a78f93a030823f807112619"
+        "outputHash": "9607b7e22c21d6e2f9fa55d392231c373b121ec08fe3d6bff8c358fb622fc4e0"
+      },
+      "groundContact": {
+        "x": 76,
+        "y": 156
       }
     },
     {
@@ -20720,10 +20732,10 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-attack-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
       "sourceRect": {
-        "x": 672,
-        "y": 0,
+        "x": 432,
+        "y": 672,
         "w": 336,
         "h": 336
       },
@@ -20755,18 +20767,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-attack-registered.png",
-        "sourceHash": "eb5a2a58911df864c9af9db77b204d6ecf9a6acbc89b08c6110f405642049082",
-        "sourceCellRgbaHash": "b91786f675c7ff3ecf3422555598b7dbba4ec6605038fc38cfa85b515bcfd533",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-attack.png",
-        "masterHash": "25813dacd844c3b0259acf8bc7757713a479db34d15e44652d45a1029d36ac7f",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
+        "sourceHash": "a886f12515a50cf7e9bc96c9fa3d1e542c77c6a0ae049ff09461a68b0ef49835",
+        "sourceCellRgbaHash": "8c9b1524df112eab4fed534a93882810470c2a96f2f7529d643e2a0c7d26b686",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-a65c45d4.png",
+        "masterHash": "ce16b41326e338651f22aec40529ebe1b7631c9875a29edb94f0ff082766bc2b",
         "masterRect": {
-          "x": 888,
-          "y": 0,
-          "w": 443,
-          "h": 443
+          "x": 627,
+          "y": 627,
+          "w": 313,
+          "h": 313
         },
-        "outputHash": "f4adcb5edddb06fc759c4e47eb0e637d2a6663c79b19849732e539b650ab1f53"
+        "outputHash": "2ba7b10cc52b3ee91d5cc25db86c29a212d308d1685e39116082528a3c5a119e"
+      },
+      "groundContact": {
+        "x": 88,
+        "y": 156.5
       }
     },
     {
@@ -20781,10 +20797,10 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-attack-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
       "sourceRect": {
-        "x": 1008,
-        "y": 0,
+        "x": 864,
+        "y": 672,
         "w": 336,
         "h": 336
       },
@@ -20816,18 +20832,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-attack-registered.png",
-        "sourceHash": "eb5a2a58911df864c9af9db77b204d6ecf9a6acbc89b08c6110f405642049082",
-        "sourceCellRgbaHash": "43f19e288bc419951ece3f3a73143e1db471dd58998df85e70d7ec933ab433d9",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-attack.png",
-        "masterHash": "25813dacd844c3b0259acf8bc7757713a479db34d15e44652d45a1029d36ac7f",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
+        "sourceHash": "a886f12515a50cf7e9bc96c9fa3d1e542c77c6a0ae049ff09461a68b0ef49835",
+        "sourceCellRgbaHash": "0f5c4b509d3061a94772451aa8a3efdce1428383f85b306fd54bd0ef3fc0ef1e",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-a65c45d4.png",
+        "masterHash": "ce16b41326e338651f22aec40529ebe1b7631c9875a29edb94f0ff082766bc2b",
         "masterRect": {
-          "x": 1332,
-          "y": 0,
-          "w": 444,
-          "h": 443
+          "x": 940,
+          "y": 627,
+          "w": 314,
+          "h": 313
         },
-        "outputHash": "37318ce9994d0417834fdf7657a73b10901e11097b8ad62bcc7ca203347d4d3e"
+        "outputHash": "ac1c936f325a4503b1f0206c9247fe62e4c30c2280762925fa4492b1ee3ea223"
+      },
+      "groundContact": {
+        "x": 89,
+        "y": 156.5
       }
     },
     {
@@ -20842,7 +20862,7 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-walk-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -20877,18 +20897,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-walk-registered.png",
-        "sourceHash": "1be6781984cb3c209a4aa1aa609bae4b1dcfae50bd87b2d24aaae7cdba945cb7",
-        "sourceCellRgbaHash": "0e1e585d147a1bd0b1349234e3a0cfc8b856d336eb10878aca9eab58410ad01f",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-right-walk.png",
-        "masterHash": "ae336dfd1f57fba80b55033798eb3a746fe126601ad8c72bd76e983f8ab2151d",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
+        "sourceHash": "8df7e5c956becf4b45bf6f5556f7cd1986ce0a81cd985e2fb8530988a59e1c45",
+        "sourceCellRgbaHash": "f746cb1f1d1b5f515aa220d7f707df36c6e458af3b7d782f4a8b88093a55a269",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-bebf717d.png",
+        "masterHash": "1c7c0ccf89583ab40bd8ffd401514376039f36561f111406f45c199b5953e2f8",
         "masterRect": {
           "x": 0,
           "y": 0,
-          "w": 443,
-          "h": 443
+          "w": 313,
+          "h": 313
         },
-        "outputHash": "701372c6ab112b41b7ad2c30bbc77696cd04f3ef97a45192a0d237075655d8d4"
+        "outputHash": "7768bad45d73eff024f391c07d53201b461856fa6ed8d0870bfd5163572bbbfe"
+      },
+      "groundContact": {
+        "x": 87,
+        "y": 156.5
       }
     },
     {
@@ -20903,9 +20927,9 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-right-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
       "sourceRect": {
-        "x": 0,
+        "x": 432,
         "y": 0,
         "w": 336,
         "h": 336
@@ -20938,22 +20962,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-right-registered.png",
-        "sourceHash": "7a0de9565b9fd2e07e77ffb6ddd731640aa1546590add8f37051ee2a4f2093ef",
-        "sourceCellRgbaHash": "4318551104bbb5aa831a56526af0dcbc0163b53333427dd73bb61f2df67ea7b6",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-gait-right-master.png",
-        "masterHash": "172e3b95267ba36fd0baf5d87b34f2b7a076c62b20007f2aec1e68a0aa0384f0",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
+        "sourceHash": "8df7e5c956becf4b45bf6f5556f7cd1986ce0a81cd985e2fb8530988a59e1c45",
+        "sourceCellRgbaHash": "bf743cdf471683e5bf754e55211877376880f353a02331c4983bb93d6ff9e27c",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-bebf717d.png",
+        "masterHash": "1c7c0ccf89583ab40bd8ffd401514376039f36561f111406f45c199b5953e2f8",
         "masterRect": {
-          "x": 0,
+          "x": 313,
           "y": 0,
-          "w": 512,
-          "h": 512
+          "w": 314,
+          "h": 313
         },
-        "outputHash": "767362e77514a5192c72735c09067092ea42aa9265d731a534d69a0c4167703f"
+        "outputHash": "a26b626508f4b578a90bc06b966efb8f5ad4aae602654656b68f2ee53511cbf3"
       },
       "groundContact": {
-        "x": 80.76,
-        "y": 156.33
+        "x": 85.5,
+        "y": 156.5
       }
     },
     {
@@ -20968,9 +20992,9 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-right-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
       "sourceRect": {
-        "x": 336,
+        "x": 864,
         "y": 0,
         "w": 336,
         "h": 336
@@ -21003,22 +21027,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-right-registered.png",
-        "sourceHash": "7a0de9565b9fd2e07e77ffb6ddd731640aa1546590add8f37051ee2a4f2093ef",
-        "sourceCellRgbaHash": "52f3946ea81f98ae6c0929aa7c9367a919d2a5d021bcb8146e2b8e4188be6cd4",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-gait-right-master.png",
-        "masterHash": "172e3b95267ba36fd0baf5d87b34f2b7a076c62b20007f2aec1e68a0aa0384f0",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
+        "sourceHash": "8df7e5c956becf4b45bf6f5556f7cd1986ce0a81cd985e2fb8530988a59e1c45",
+        "sourceCellRgbaHash": "944a729b20d1bb4ea2dfed29600f333c208d4999e888e67162f4278da06c22ae",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-bebf717d.png",
+        "masterHash": "1c7c0ccf89583ab40bd8ffd401514376039f36561f111406f45c199b5953e2f8",
         "masterRect": {
-          "x": 512,
+          "x": 627,
           "y": 0,
-          "w": 512,
-          "h": 512
+          "w": 313,
+          "h": 313
         },
-        "outputHash": "fac0f951a3a0ed204f01d937cedcb7fdae246ae3d8de11ade83f04a7cc222ffb"
+        "outputHash": "00801ef0c48ec80411d2e81bcbac986a3638954e2343e96bb8ecaed26182dbc9"
       },
       "groundContact": {
-        "x": 103.16,
-        "y": 156.33
+        "x": 99,
+        "y": 156.5
       }
     },
     {
@@ -21033,9 +21057,9 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-right-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
       "sourceRect": {
-        "x": 672,
+        "x": 1296,
         "y": 0,
         "w": 336,
         "h": 336
@@ -21068,22 +21092,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-right-registered.png",
-        "sourceHash": "7a0de9565b9fd2e07e77ffb6ddd731640aa1546590add8f37051ee2a4f2093ef",
-        "sourceCellRgbaHash": "29458c9f305c2b2d7304428ba8c2ee96e5ea3588827bc91e5878e7af4164914c",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-gait-right-master.png",
-        "masterHash": "172e3b95267ba36fd0baf5d87b34f2b7a076c62b20007f2aec1e68a0aa0384f0",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
+        "sourceHash": "8df7e5c956becf4b45bf6f5556f7cd1986ce0a81cd985e2fb8530988a59e1c45",
+        "sourceCellRgbaHash": "1b7e3775ac2ec848f25a6f7edfd1bdbcf5cd6ce5f6d06623553821ef45adb1ed",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-bebf717d.png",
+        "masterHash": "1c7c0ccf89583ab40bd8ffd401514376039f36561f111406f45c199b5953e2f8",
         "masterRect": {
-          "x": 1024,
+          "x": 940,
           "y": 0,
-          "w": 512,
-          "h": 512
+          "w": 314,
+          "h": 313
         },
-        "outputHash": "e019c5d144722b849a14335810ba97ecd1df785711121fe7959eae519fe783ed"
+        "outputHash": "34610de44db8dea53720f3ea14d11af6a47a2997e251950fdd822044a8eebb52"
       },
       "groundContact": {
-        "x": 94.18,
-        "y": 156.33
+        "x": 99.5,
+        "y": 156.5
       }
     },
     {
@@ -21098,7 +21122,7 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-right-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
       "sourceRect": {
         "x": 0,
         "y": 336,
@@ -21133,22 +21157,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-right-registered.png",
-        "sourceHash": "7a0de9565b9fd2e07e77ffb6ddd731640aa1546590add8f37051ee2a4f2093ef",
-        "sourceCellRgbaHash": "c5ded42c76270ef220c2e3c58a41b15221da37721d228dc2fd33618c8684a390",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-gait-right-master.png",
-        "masterHash": "172e3b95267ba36fd0baf5d87b34f2b7a076c62b20007f2aec1e68a0aa0384f0",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
+        "sourceHash": "8df7e5c956becf4b45bf6f5556f7cd1986ce0a81cd985e2fb8530988a59e1c45",
+        "sourceCellRgbaHash": "c3883a112e9e13e7115a0191a1afa32f8dfb12070b854586ecaac59736b27e94",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-bebf717d.png",
+        "masterHash": "1c7c0ccf89583ab40bd8ffd401514376039f36561f111406f45c199b5953e2f8",
         "masterRect": {
           "x": 0,
-          "y": 512,
-          "w": 512,
-          "h": 512
+          "y": 313,
+          "w": 313,
+          "h": 314
         },
-        "outputHash": "9d6c3df578a5038a3ddf530e4696a5d318f96163a94a96a549fde17ebe1addde"
+        "outputHash": "f84630ee255b61986c970579c4dde044812812248d63e33513772eeeed17bdfb"
       },
       "groundContact": {
-        "x": 68.22,
-        "y": 156.33
+        "x": 77,
+        "y": 156.5
       }
     },
     {
@@ -21163,10 +21187,10 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-attack-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
       "sourceRect": {
-        "x": 0,
-        "y": 0,
+        "x": 1296,
+        "y": 336,
         "w": 336,
         "h": 336
       },
@@ -21198,18 +21222,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-attack-registered.png",
-        "sourceHash": "a9fe7b9a62b54d8c7983353a250b92a092168cf1ca2afe94f54b5d4c858eda28",
-        "sourceCellRgbaHash": "865d6d073ffe47e628629340514b4b6c4921b8a170f5e58473b78783f3ce66a1",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-right-attack.png",
-        "masterHash": "d5a879f9205bd0579cabde31268627d581a40e04e8231a4dbe21bc395c78be1b",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
+        "sourceHash": "8df7e5c956becf4b45bf6f5556f7cd1986ce0a81cd985e2fb8530988a59e1c45",
+        "sourceCellRgbaHash": "82f72f291a2de06cef019f1e4a732773f6810336ae7bb0b7ecf178b4c8e0c6f2",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-0c57cdf6.png",
+        "masterHash": "b7611c40f8e815aabd292a10cdf2f766bc11cd2efefcda3fb8a330c6bf09608b",
         "masterRect": {
           "x": 0,
-          "y": 0,
-          "w": 443,
-          "h": 443
+          "y": 627,
+          "w": 313,
+          "h": 313
         },
-        "outputHash": "657008465beb385747611d4821531fe7d4e01aed7fdabc6d82a60e07a38dc916"
+        "outputHash": "d0138bda35ee2db967cece353f1ed066326682ca977173104ed9e0f7aeb7a05f"
+      },
+      "groundContact": {
+        "x": 85.5,
+        "y": 156.5
       }
     },
     {
@@ -21224,10 +21252,10 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-attack-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
       "sourceRect": {
-        "x": 336,
-        "y": 0,
+        "x": 0,
+        "y": 672,
         "w": 336,
         "h": 336
       },
@@ -21259,18 +21287,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-attack-registered.png",
-        "sourceHash": "a9fe7b9a62b54d8c7983353a250b92a092168cf1ca2afe94f54b5d4c858eda28",
-        "sourceCellRgbaHash": "a840d97c5a01f6326682e0c8fc054dea73732122e97f3de07181209cce17f9e9",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-right-attack.png",
-        "masterHash": "d5a879f9205bd0579cabde31268627d581a40e04e8231a4dbe21bc395c78be1b",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
+        "sourceHash": "8df7e5c956becf4b45bf6f5556f7cd1986ce0a81cd985e2fb8530988a59e1c45",
+        "sourceCellRgbaHash": "9d61197e16241e9e7bed2c9cad0bbb8be2b899bf48fb490f4948d77dc2551a58",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-0c57cdf6.png",
+        "masterHash": "b7611c40f8e815aabd292a10cdf2f766bc11cd2efefcda3fb8a330c6bf09608b",
         "masterRect": {
-          "x": 444,
-          "y": 0,
-          "w": 444,
-          "h": 443
+          "x": 313,
+          "y": 627,
+          "w": 314,
+          "h": 313
         },
-        "outputHash": "97afcbd95ebd2125fcc23e0497a77f73d5a4b4bc698ea96162a3ff26909ad046"
+        "outputHash": "ec2a5b806e35aebcada770353026a00b26860fd9604673af9a3c2a18891993aa"
+      },
+      "groundContact": {
+        "x": 85.5,
+        "y": 156.5
       }
     },
     {
@@ -21285,10 +21317,10 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-attack-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
       "sourceRect": {
-        "x": 672,
-        "y": 0,
+        "x": 432,
+        "y": 672,
         "w": 336,
         "h": 336
       },
@@ -21320,18 +21352,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-attack-registered.png",
-        "sourceHash": "a9fe7b9a62b54d8c7983353a250b92a092168cf1ca2afe94f54b5d4c858eda28",
-        "sourceCellRgbaHash": "7fa0a61025421e437e73fb5769278dc0456baf72842e59b5f0838f6e03743bc4",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-right-attack.png",
-        "masterHash": "d5a879f9205bd0579cabde31268627d581a40e04e8231a4dbe21bc395c78be1b",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
+        "sourceHash": "8df7e5c956becf4b45bf6f5556f7cd1986ce0a81cd985e2fb8530988a59e1c45",
+        "sourceCellRgbaHash": "7ea21800a7556863f83b908b8666bde2b0e4e299e12d7f9b0d0d43389d3ae2cb",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-0c57cdf6.png",
+        "masterHash": "b7611c40f8e815aabd292a10cdf2f766bc11cd2efefcda3fb8a330c6bf09608b",
         "masterRect": {
-          "x": 888,
-          "y": 0,
-          "w": 443,
-          "h": 443
+          "x": 627,
+          "y": 627,
+          "w": 313,
+          "h": 313
         },
-        "outputHash": "e5fec95dbb7b590beed17625c16134c534d382e61f0ed8f3e8dea5131b6312f8"
+        "outputHash": "a7659556ca6a13bf512031f16d52d9628aad3fbc35137cadb1c4c44a4e1e31b3"
+      },
+      "groundContact": {
+        "x": 83.5,
+        "y": 156
       }
     },
     {
@@ -21346,10 +21382,10 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-attack-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
       "sourceRect": {
-        "x": 1008,
-        "y": 0,
+        "x": 864,
+        "y": 672,
         "w": 336,
         "h": 336
       },
@@ -21381,18 +21417,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-attack-registered.png",
-        "sourceHash": "a9fe7b9a62b54d8c7983353a250b92a092168cf1ca2afe94f54b5d4c858eda28",
-        "sourceCellRgbaHash": "05dccd79688e2c3736aa73295a9cfc14265693f652fce0d5272f1a94e8785c81",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-right-attack.png",
-        "masterHash": "d5a879f9205bd0579cabde31268627d581a40e04e8231a4dbe21bc395c78be1b",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
+        "sourceHash": "8df7e5c956becf4b45bf6f5556f7cd1986ce0a81cd985e2fb8530988a59e1c45",
+        "sourceCellRgbaHash": "f746cb1f1d1b5f515aa220d7f707df36c6e458af3b7d782f4a8b88093a55a269",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-bebf717d.png",
+        "masterHash": "1c7c0ccf89583ab40bd8ffd401514376039f36561f111406f45c199b5953e2f8",
         "masterRect": {
-          "x": 1332,
+          "x": 0,
           "y": 0,
-          "w": 444,
-          "h": 443
+          "w": 313,
+          "h": 313
         },
-        "outputHash": "59c1e7c8be23ae2ff6160b5ceb2d6ce9ec7365c7b546cfa3f989cb126392d7bf"
+        "outputHash": "7768bad45d73eff024f391c07d53201b461856fa6ed8d0870bfd5163572bbbfe"
+      },
+      "groundContact": {
+        "x": 87,
+        "y": 156.5
       }
     },
     {
@@ -21407,7 +21447,7 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-walk-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -21442,18 +21482,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-walk-registered.png",
-        "sourceHash": "f24b00a96b68612aa84e3ea75ac56ef64283c4dbafef160fe89342b72288cee9",
-        "sourceCellRgbaHash": "5bade28127e752bf67f873e39b0a3a140a3f1c2287bfc6ca076f4486e90c73c4",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-up-walk.png",
-        "masterHash": "dff086e3321be6ca1e99386669a1bd518047c5bb62831e652747034c88275a30",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
+        "sourceHash": "3007336e885e5801dfbd31573aa293545b0a124af4578313f059d89757a25a3e",
+        "sourceCellRgbaHash": "0dc5dc0d26eb39bc6a2bdcc64a69aadb4b858789f53e40f4fc47be2ab6922a73",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-6806474e.png",
+        "masterHash": "6d5811d9b963cd83199b317c2951795d42fb9de07572c526ab8567051024e872",
         "masterRect": {
           "x": 0,
-          "y": 0,
-          "w": 443,
-          "h": 443
+          "y": 512,
+          "w": 512,
+          "h": 512
         },
-        "outputHash": "8309e0973dfff8e5a43ecee09dd809a7429f10db6db94f9e60aa14f25936450d"
+        "outputHash": "c9d619647aea9899acbe6f131a9717563dad48cd37fed6b50c47c14b31a8e436"
+      },
+      "groundContact": {
+        "x": 79.5,
+        "y": 157
       }
     },
     {
@@ -21468,7 +21512,7 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-up-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
       "sourceRect": {
         "x": 0,
         "y": 336,
@@ -21503,22 +21547,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-up-registered.png",
-        "sourceHash": "0208cc5f5bbcdc1f80e9d6bc05130e5c2e3ae3fde3f0dc787a9d8556889e9db0",
-        "sourceCellRgbaHash": "5200fa581dd106daa1a199b0eed71b1efc88f093ac1fd3612632f36cbac777ad",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-gait-up-master.png",
-        "masterHash": "9ca3defc3a2c4a6650d2aba71a645ed8d2160e83a1cc335c52bdb571c85c87b0",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
+        "sourceHash": "3007336e885e5801dfbd31573aa293545b0a124af4578313f059d89757a25a3e",
+        "sourceCellRgbaHash": "23b493399230c6165379977ae3a635298a630c16868316c425dd86251960b004",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-cd6b2a3a.png",
+        "masterHash": "45c3b2a2bc4439d0e6c87ddb983bb11c781d4d234c85fd2620c8fdd8c964b394",
         "masterRect": {
           "x": 0,
-          "y": 512,
-          "w": 512,
-          "h": 512
+          "y": 391,
+          "w": 502,
+          "h": 391
         },
-        "outputHash": "0f96d1323050685c52b5aaa3db85d612fe212ebd4cc7b6d01080d12d98af74ff"
+        "outputHash": "7b45115a213e893d418efb13bf4115d2c3f243c159aebcef18ca27c31f7ecb00"
       },
       "groundContact": {
-        "x": 95.32,
-        "y": 151.54
+        "x": 68,
+        "y": 156.5
       }
     },
     {
@@ -21533,9 +21577,9 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-up-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
       "sourceRect": {
-        "x": 336,
+        "x": 432,
         "y": 336,
         "w": 336,
         "h": 336
@@ -21568,22 +21612,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-up-registered.png",
-        "sourceHash": "0208cc5f5bbcdc1f80e9d6bc05130e5c2e3ae3fde3f0dc787a9d8556889e9db0",
-        "sourceCellRgbaHash": "742a5171f62e3fa66debb9a4a6791157bc30eba0bbf8c036a35a126eeb46e521",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-gait-up-master.png",
-        "masterHash": "9ca3defc3a2c4a6650d2aba71a645ed8d2160e83a1cc335c52bdb571c85c87b0",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
+        "sourceHash": "3007336e885e5801dfbd31573aa293545b0a124af4578313f059d89757a25a3e",
+        "sourceCellRgbaHash": "a56d4771f35ffcf7e4d8b6e5c1d1843b1b2b7ff7ff2ed5e017b2ca384346f3ca",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-cd6b2a3a.png",
+        "masterHash": "45c3b2a2bc4439d0e6c87ddb983bb11c781d4d234c85fd2620c8fdd8c964b394",
         "masterRect": {
-          "x": 512,
-          "y": 512,
-          "w": 512,
-          "h": 512
+          "x": 502,
+          "y": 391,
+          "w": 503,
+          "h": 391
         },
-        "outputHash": "cdfef6ad6b10216f314a44397e57e225300d963259e4d9d1a2921d52e15e257c"
+        "outputHash": "da762dbb97c8450f0eacac46eb24c07e6febefd683cd9566a809b3b33f8b1038"
       },
       "groundContact": {
-        "x": 69.93,
-        "y": 151.86
+        "x": 98,
+        "y": 156.5
       }
     },
     {
@@ -21598,9 +21642,9 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-up-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
       "sourceRect": {
-        "x": 672,
+        "x": 864,
         "y": 336,
         "w": 336,
         "h": 336
@@ -21633,22 +21677,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-up-registered.png",
-        "sourceHash": "0208cc5f5bbcdc1f80e9d6bc05130e5c2e3ae3fde3f0dc787a9d8556889e9db0",
-        "sourceCellRgbaHash": "698178b6ad5bb64d0b007f53708c79734732a1ad6f7614af022b091cdcb17eff",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-gait-up-master.png",
-        "masterHash": "9ca3defc3a2c4a6650d2aba71a645ed8d2160e83a1cc335c52bdb571c85c87b0",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
+        "sourceHash": "3007336e885e5801dfbd31573aa293545b0a124af4578313f059d89757a25a3e",
+        "sourceCellRgbaHash": "1dbe4e0d5035eefdd2c65de92a99372c5a828ca4b1736cf393cc44e88c8af61e",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-cd6b2a3a.png",
+        "masterHash": "45c3b2a2bc4439d0e6c87ddb983bb11c781d4d234c85fd2620c8fdd8c964b394",
         "masterRect": {
-          "x": 1024,
-          "y": 512,
-          "w": 512,
-          "h": 512
+          "x": 1005,
+          "y": 391,
+          "w": 502,
+          "h": 391
         },
-        "outputHash": "9559ae7ad4a46838ec04ab49c6665fe6ed498f3807c5bd113a725a28825a5c28"
+        "outputHash": "c3d0a599026b311db4acebae731cf6a649c470df7ae000b76de5cdb5f4e2994f"
       },
       "groundContact": {
-        "x": 70.41,
-        "y": 156.33
+        "x": 71.5,
+        "y": 156.5
       }
     },
     {
@@ -21663,10 +21707,10 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-attack-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
       "sourceRect": {
-        "x": 0,
-        "y": 0,
+        "x": 1296,
+        "y": 336,
         "w": 336,
         "h": 336
       },
@@ -21698,18 +21742,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-attack-registered.png",
-        "sourceHash": "e229d58510996d9174522aa939d38ed816f60353b68f480e192794682d90fd33",
-        "sourceCellRgbaHash": "5900998364c105cde13fe0ff6737ea407bf7d1157c12c073ea6757f137432a76",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-up-attack.png",
-        "masterHash": "33ad78eb2d309b52feaeda19f5bec7f7cbda0f59c17ebe838acf3563abc3fddf",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
+        "sourceHash": "3007336e885e5801dfbd31573aa293545b0a124af4578313f059d89757a25a3e",
+        "sourceCellRgbaHash": "cee3a1f33178acd6cae7037eeb43de5dc5f686f8db0988e6529baa43a2ed8265",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-6806474e.png",
+        "masterHash": "6d5811d9b963cd83199b317c2951795d42fb9de07572c526ab8567051024e872",
         "masterRect": {
           "x": 0,
           "y": 0,
-          "w": 443,
-          "h": 443
+          "w": 512,
+          "h": 512
         },
-        "outputHash": "42e795448345a1b5732b7941f8b0811ccdb441336e11e840c23fdc5683bd5d5a"
+        "outputHash": "2ed660d1ebf2b4f5c3b937ac7de20fb7a2912e1416668128782a839f4cdd0b3e"
+      },
+      "groundContact": {
+        "x": 80.5,
+        "y": 157
       }
     },
     {
@@ -21724,10 +21772,10 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-attack-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
       "sourceRect": {
-        "x": 336,
-        "y": 0,
+        "x": 0,
+        "y": 672,
         "w": 336,
         "h": 336
       },
@@ -21759,18 +21807,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-attack-registered.png",
-        "sourceHash": "e229d58510996d9174522aa939d38ed816f60353b68f480e192794682d90fd33",
-        "sourceCellRgbaHash": "aef1d62ee908031a3ae23b330672d9dc456819ade74870e45c9e70bc9cecb539",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-up-attack.png",
-        "masterHash": "33ad78eb2d309b52feaeda19f5bec7f7cbda0f59c17ebe838acf3563abc3fddf",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
+        "sourceHash": "3007336e885e5801dfbd31573aa293545b0a124af4578313f059d89757a25a3e",
+        "sourceCellRgbaHash": "a6c01b0ef3de710e249f45e0627137c0f3b025da6d144d3b7b253ba6eb4ef9ae",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-6806474e.png",
+        "masterHash": "6d5811d9b963cd83199b317c2951795d42fb9de07572c526ab8567051024e872",
         "masterRect": {
-          "x": 444,
+          "x": 512,
           "y": 0,
-          "w": 444,
-          "h": 443
+          "w": 512,
+          "h": 512
         },
-        "outputHash": "400bfbc78c7fe7e1aedc93f502891a75660c4a39e92f630280f570f248b98dbc"
+        "outputHash": "a766a955d8f9e36cd1a318f9669e3d3ccc01dba6ce3ef5c249ec22e1ddbe81ec"
+      },
+      "groundContact": {
+        "x": 80,
+        "y": 157
       }
     },
     {
@@ -21785,10 +21837,10 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-attack-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
       "sourceRect": {
-        "x": 672,
-        "y": 0,
+        "x": 432,
+        "y": 672,
         "w": 336,
         "h": 336
       },
@@ -21820,18 +21872,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-attack-registered.png",
-        "sourceHash": "e229d58510996d9174522aa939d38ed816f60353b68f480e192794682d90fd33",
-        "sourceCellRgbaHash": "aa8cd81195ac3b5173296ad62fc5d36da345d53e6b65aea5a53058bc7462cfef",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-up-attack.png",
-        "masterHash": "33ad78eb2d309b52feaeda19f5bec7f7cbda0f59c17ebe838acf3563abc3fddf",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
+        "sourceHash": "3007336e885e5801dfbd31573aa293545b0a124af4578313f059d89757a25a3e",
+        "sourceCellRgbaHash": "a98d9c53e29a3a77543164ff2b33364ee924f043727c08766658e715a1ccb1fa",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-6806474e.png",
+        "masterHash": "6d5811d9b963cd83199b317c2951795d42fb9de07572c526ab8567051024e872",
         "masterRect": {
-          "x": 888,
+          "x": 1024,
           "y": 0,
-          "w": 443,
-          "h": 443
+          "w": 512,
+          "h": 512
         },
-        "outputHash": "4996078f8db055f8ddc556a3861b0c0f237111a6f0bf751c95bae6c5e538ed42"
+        "outputHash": "23a02a860894dffeff440b46808ea0611f48bdd3b9edfa5589d91be7d404453b"
+      },
+      "groundContact": {
+        "x": 79.5,
+        "y": 157
       }
     },
     {
@@ -21846,10 +21902,10 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-attack-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
       "sourceRect": {
-        "x": 1008,
-        "y": 0,
+        "x": 864,
+        "y": 672,
         "w": 336,
         "h": 336
       },
@@ -21881,18 +21937,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-attack-registered.png",
-        "sourceHash": "e229d58510996d9174522aa939d38ed816f60353b68f480e192794682d90fd33",
-        "sourceCellRgbaHash": "1883018099e06a3d45201a16851d1ef86739841b14a09e256b61a65241d3657a",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-up-attack.png",
-        "masterHash": "33ad78eb2d309b52feaeda19f5bec7f7cbda0f59c17ebe838acf3563abc3fddf",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
+        "sourceHash": "3007336e885e5801dfbd31573aa293545b0a124af4578313f059d89757a25a3e",
+        "sourceCellRgbaHash": "0dc5dc0d26eb39bc6a2bdcc64a69aadb4b858789f53e40f4fc47be2ab6922a73",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-6806474e.png",
+        "masterHash": "6d5811d9b963cd83199b317c2951795d42fb9de07572c526ab8567051024e872",
         "masterRect": {
-          "x": 1332,
-          "y": 0,
-          "w": 444,
-          "h": 443
+          "x": 0,
+          "y": 512,
+          "w": 512,
+          "h": 512
         },
-        "outputHash": "7afa39df62757b33925b438b0ae5d31323c7ab8c3721c5e2bcfe89b7970c6cf8"
+        "outputHash": "c9d619647aea9899acbe6f131a9717563dad48cd37fed6b50c47c14b31a8e436"
+      },
+      "groundContact": {
+        "x": 79.5,
+        "y": 157
       }
     },
     {
@@ -28844,9 +28904,9 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-down-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
       "sourceRect": {
-        "x": 336,
+        "x": 432,
         "y": 336,
         "w": 336,
         "h": 336
@@ -28879,22 +28939,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-down-registered.png",
-        "sourceHash": "b15c0bd6c330933061143e7210cf5b0fc3d2b79ec5b3f3b2e3d59ad049e7672d",
-        "sourceCellRgbaHash": "3b797703edf860222cc34f4a331bafa9981d0f94ff33882e89428a9682bc74b1",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-gait-down-master.png",
-        "masterHash": "c071f3996b7a4383ac1698851c70acabde049895af4eb29dada2df7652c9874f",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
+        "sourceHash": "a886f12515a50cf7e9bc96c9fa3d1e542c77c6a0ae049ff09461a68b0ef49835",
+        "sourceCellRgbaHash": "0a6d31ae5b768f5fd50f4e97799090a21a44c3556432b48f48c4c027fed3a0d6",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-a65c45d4.png",
+        "masterHash": "ce16b41326e338651f22aec40529ebe1b7631c9875a29edb94f0ff082766bc2b",
         "masterRect": {
-          "x": 444,
-          "y": 444,
-          "w": 443,
-          "h": 444
+          "x": 313,
+          "y": 313,
+          "w": 314,
+          "h": 314
         },
-        "outputHash": "fd819945b1fbeac57486cdb845716ba6f1c140ddf4e7adad05a6a306bdd81236"
+        "outputHash": "e0673fb5f6af23aa79c5b53927315e27cbe7f411d00ae926bfd30b9477a6e38e"
       },
       "groundContact": {
-        "x": 98.85,
-        "y": 156.33
+        "x": 89,
+        "y": 156.5
       }
     },
     {
@@ -28909,9 +28969,9 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-down-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
       "sourceRect": {
-        "x": 672,
+        "x": 864,
         "y": 336,
         "w": 336,
         "h": 336
@@ -28944,22 +29004,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-down-registered.png",
-        "sourceHash": "b15c0bd6c330933061143e7210cf5b0fc3d2b79ec5b3f3b2e3d59ad049e7672d",
-        "sourceCellRgbaHash": "64ad6249a2faffdd02683c238391e3f51a7cc50009225269afd51d2cbf381980",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-gait-down-master.png",
-        "masterHash": "c071f3996b7a4383ac1698851c70acabde049895af4eb29dada2df7652c9874f",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
+        "sourceHash": "a886f12515a50cf7e9bc96c9fa3d1e542c77c6a0ae049ff09461a68b0ef49835",
+        "sourceCellRgbaHash": "a5fe8acf231850a4d4e69f4c20183ce98f24245faa917856bedf055085f063d4",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-a65c45d4.png",
+        "masterHash": "ce16b41326e338651f22aec40529ebe1b7631c9875a29edb94f0ff082766bc2b",
         "masterRect": {
-          "x": 888,
-          "y": 444,
-          "w": 444,
-          "h": 444
+          "x": 627,
+          "y": 313,
+          "w": 313,
+          "h": 314
         },
-        "outputHash": "71b61fc8403f522eda88e4c7545d4db500399c5e5175acd635f00373488b3ba0"
+        "outputHash": "ee4fd4011a9951fa4d57cbc6b5ce8bc6b63f3c1b31846c09a0c4ff69ef8cd973"
       },
       "groundContact": {
-        "x": 97.16,
-        "y": 156.33
+        "x": 98,
+        "y": 156.5
       }
     },
     {
@@ -28974,9 +29034,9 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-up-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
       "sourceRect": {
-        "x": 0,
+        "x": 432,
         "y": 0,
         "w": 336,
         "h": 336
@@ -29009,22 +29069,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-up-registered.png",
-        "sourceHash": "0208cc5f5bbcdc1f80e9d6bc05130e5c2e3ae3fde3f0dc787a9d8556889e9db0",
-        "sourceCellRgbaHash": "3486eff02a5bc8fd0060bf6adffa695c8dd90fe3c1d5021634a5c121747b2ea9",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-gait-up-master.png",
-        "masterHash": "9ca3defc3a2c4a6650d2aba71a645ed8d2160e83a1cc335c52bdb571c85c87b0",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
+        "sourceHash": "3007336e885e5801dfbd31573aa293545b0a124af4578313f059d89757a25a3e",
+        "sourceCellRgbaHash": "48a8768a842b7ca8653f51b6de8cfdd93fa5c61dbc1862d64490831a668b13b7",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-cd6b2a3a.png",
+        "masterHash": "45c3b2a2bc4439d0e6c87ddb983bb11c781d4d234c85fd2620c8fdd8c964b394",
         "masterRect": {
-          "x": 0,
+          "x": 502,
           "y": 0,
-          "w": 512,
-          "h": 512
+          "w": 503,
+          "h": 391
         },
-        "outputHash": "f94f22aeec1b0459ac87a01aae4ea4087d8d415c17b4c5c6250d139d00c21b6c"
+        "outputHash": "c0016506849dbc7a67bccb6239c45a2f9bf3c2a4e8e881651e7d0626e67beab2"
       },
       "groundContact": {
-        "x": 71.69,
-        "y": 148.35
+        "x": 99.5,
+        "y": 156
       }
     },
     {
@@ -29039,9 +29099,9 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-up-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
       "sourceRect": {
-        "x": 336,
+        "x": 864,
         "y": 0,
         "w": 336,
         "h": 336
@@ -29074,22 +29134,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-up-registered.png",
-        "sourceHash": "0208cc5f5bbcdc1f80e9d6bc05130e5c2e3ae3fde3f0dc787a9d8556889e9db0",
-        "sourceCellRgbaHash": "56e7085df3bd9ea89051e3b6817a72cb67602e48241f8c0035f516d6816296a5",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-gait-up-master.png",
-        "masterHash": "9ca3defc3a2c4a6650d2aba71a645ed8d2160e83a1cc335c52bdb571c85c87b0",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
+        "sourceHash": "3007336e885e5801dfbd31573aa293545b0a124af4578313f059d89757a25a3e",
+        "sourceCellRgbaHash": "5955b881ed937f4aafdb9851cfda30c731e6097bd7fba697b9d3270a283504fe",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-cd6b2a3a.png",
+        "masterHash": "45c3b2a2bc4439d0e6c87ddb983bb11c781d4d234c85fd2620c8fdd8c964b394",
         "masterRect": {
-          "x": 512,
+          "x": 1005,
           "y": 0,
-          "w": 512,
-          "h": 512
+          "w": 502,
+          "h": 391
         },
-        "outputHash": "2182efb0950a71a69618c7871e231094d9476997fc618bb2fdf57c1a197c57d5"
+        "outputHash": "cfe2543d32a1b923d7ce9b6dfe12fd5e36737ca7ac391d146540cf3d2609deed"
       },
       "groundContact": {
-        "x": 98.07,
-        "y": 154.09
+        "x": 72,
+        "y": 156.5
       }
     },
     {
@@ -29104,9 +29164,9 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-up-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
       "sourceRect": {
-        "x": 672,
+        "x": 1296,
         "y": 0,
         "w": 336,
         "h": 336
@@ -29139,22 +29199,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-up-registered.png",
-        "sourceHash": "0208cc5f5bbcdc1f80e9d6bc05130e5c2e3ae3fde3f0dc787a9d8556889e9db0",
-        "sourceCellRgbaHash": "25ace4b85e0a5cba11a22bd504b200378c42d51a2a5095aad9df636fe8f638ec",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-gait-up-master.png",
-        "masterHash": "9ca3defc3a2c4a6650d2aba71a645ed8d2160e83a1cc335c52bdb571c85c87b0",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
+        "sourceHash": "3007336e885e5801dfbd31573aa293545b0a124af4578313f059d89757a25a3e",
+        "sourceCellRgbaHash": "990bc5405ad080f75e2f7713d2cb0c92016a6658e8825bb72d06a0a2ed6ed5b0",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-cd6b2a3a.png",
+        "masterHash": "45c3b2a2bc4439d0e6c87ddb983bb11c781d4d234c85fd2620c8fdd8c964b394",
         "masterRect": {
-          "x": 1024,
+          "x": 1507,
           "y": 0,
-          "w": 512,
-          "h": 512
+          "w": 503,
+          "h": 391
         },
-        "outputHash": "3ebac3cc79950ad3ceb0b3657173f200799407acb850efe3b50b2df3f3e652c3"
+        "outputHash": "789adc6f4f14974fcd3ed7f7eadbcca6304f2961312cf10cf97f316bb23cb55e"
       },
       "groundContact": {
-        "x": 97.59,
-        "y": 156.33
+        "x": 99,
+        "y": 156.5
       }
     },
     {
@@ -31945,9 +32005,9 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-right-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
       "sourceRect": {
-        "x": 336,
+        "x": 432,
         "y": 336,
         "w": 336,
         "h": 336
@@ -31980,22 +32040,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-right-registered.png",
-        "sourceHash": "7a0de9565b9fd2e07e77ffb6ddd731640aa1546590add8f37051ee2a4f2093ef",
-        "sourceCellRgbaHash": "4a8669a94f7b7915fe6acc1321c81ddc5c3b5a121d21d1a2b7c20c972c26d831",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-gait-right-master.png",
-        "masterHash": "172e3b95267ba36fd0baf5d87b34f2b7a076c62b20007f2aec1e68a0aa0384f0",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
+        "sourceHash": "8df7e5c956becf4b45bf6f5556f7cd1986ce0a81cd985e2fb8530988a59e1c45",
+        "sourceCellRgbaHash": "0def13fe93a1a5cfd253da6891a02a57acf9f81b8878c0c7a6558ca5ae09330f",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-bebf717d.png",
+        "masterHash": "1c7c0ccf89583ab40bd8ffd401514376039f36561f111406f45c199b5953e2f8",
         "masterRect": {
-          "x": 512,
-          "y": 512,
-          "w": 512,
-          "h": 512
+          "x": 313,
+          "y": 313,
+          "w": 314,
+          "h": 314
         },
-        "outputHash": "f8e566052c432056adc5b25601764d0a275bf7455d89daf6fb5e78b56a5d4a3b"
+        "outputHash": "e54c4c3c5076e71e9baeb81c55b61c203670d1a6f8a9eeba20782e857846b62c"
       },
       "groundContact": {
-        "x": 107.75,
-        "y": 156.01
+        "x": 78,
+        "y": 156.5
       }
     },
     {
@@ -32010,9 +32070,9 @@
         "x": 84,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-right-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
       "sourceRect": {
-        "x": 672,
+        "x": 864,
         "y": 336,
         "w": 336,
         "h": 336
@@ -32045,22 +32105,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-gait-right-registered.png",
-        "sourceHash": "7a0de9565b9fd2e07e77ffb6ddd731640aa1546590add8f37051ee2a4f2093ef",
-        "sourceCellRgbaHash": "b980ded3706c197198b11d5b8796a87590aabf87360c7c479a42836c8e846bb1",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-gait-right-master.png",
-        "masterHash": "172e3b95267ba36fd0baf5d87b34f2b7a076c62b20007f2aec1e68a0aa0384f0",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
+        "sourceHash": "8df7e5c956becf4b45bf6f5556f7cd1986ce0a81cd985e2fb8530988a59e1c45",
+        "sourceCellRgbaHash": "391fd00b7c44b5b350b3394ca5e69c1110566b4a14cae6655d6715c2baf30568",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-bebf717d.png",
+        "masterHash": "1c7c0ccf89583ab40bd8ffd401514376039f36561f111406f45c199b5953e2f8",
         "masterRect": {
-          "x": 1024,
-          "y": 512,
-          "w": 512,
-          "h": 512
+          "x": 627,
+          "y": 313,
+          "w": 313,
+          "h": 314
         },
-        "outputHash": "65f17d399a5ab35d48568927f74902ddb442dbf6531ad2401106470d3e35ac6a"
+        "outputHash": "1e2d9046c2fbbd02455d434d9c1de432018b31c0d3750eaba3fea5417edebbe5"
       },
       "groundContact": {
-        "x": 98.6,
-        "y": 156.33
+        "x": 102,
+        "y": 156.5
       }
     },
     {
@@ -38396,19 +38456,19 @@
       "bundle": "characters",
       "provenance": {
         "source": "source/rendered2d/production/hero-portraits/zhizhuo.png",
-        "sourceHash": "78ef214aff3c464c121408d9508fdf226ad088e5c78695f2aeee78c77d108e11",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-walk.png",
-        "masterHash": "b0022b7dd5e82feba21cc3ea0b9afb45328121d92e4eb1480ad49a3c7127340c",
+        "sourceHash": "6a20e5780d4beb11ffebde164cb5d0847ec1d3062edf8118f9b0368d4dd40cb3",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-a65c45d4.png",
+        "masterHash": "ce16b41326e338651f22aec40529ebe1b7631c9875a29edb94f0ff082766bc2b",
         "masterRect": {
-          "x": 0,
-          "y": 0,
-          "w": 443,
-          "h": 443
+          "x": 940,
+          "y": 627,
+          "w": 314,
+          "h": 313
         },
         "method": "originalFrontCel",
         "fullCanvas": true,
         "alphaCutoff": 0,
-        "outputHash": "5a08be68105a018722cbc3ac57e7d2435c7b5a8b8e8d39721e97964725687801"
+        "outputHash": "b99eed18a392c57f2da904043bb9a9c088e99d5b8f20351ec2a1a949b382d6b9"
       }
     },
     {
@@ -42053,10 +42113,10 @@
         "x": 108,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-spin-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
       "sourceRect": {
-        "x": 0,
-        "y": 0,
+        "x": 1296,
+        "y": 672,
         "w": 432,
         "h": 336
       },
@@ -42088,18 +42148,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-spin-registered.png",
-        "sourceHash": "6ae5a924caf0f22c20e26fddf31657bcce4d56e9770b7df420f8e628c66f4b60",
-        "sourceCellRgbaHash": "606ec589561782b0e695bd0916c01e5bab47b59a5ca946ea8385ea8e6081ac5b",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-spin.png",
-        "masterHash": "ca36a152b9908fffe945c9b9b830cf8b236a294d03e87a96743b3663b3eca47a",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
+        "sourceHash": "a886f12515a50cf7e9bc96c9fa3d1e542c77c6a0ae049ff09461a68b0ef49835",
+        "sourceCellRgbaHash": "1d7201698a91455eaf1e63521a739eaf1cf57f4df543d3b3cfc698c41ae94b46",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-a65c45d4.png",
+        "masterHash": "ce16b41326e338651f22aec40529ebe1b7631c9875a29edb94f0ff082766bc2b",
         "masterRect": {
           "x": 0,
-          "y": 0,
-          "w": 627,
-          "h": 627
+          "y": 940,
+          "w": 313,
+          "h": 314
         },
-        "outputHash": "c8e115737c7f6a3a796e9690e0a5515609f6366d4d3e9dcc72c458d1d3151aa8"
+        "outputHash": "4829a91fdfb4b039fe42b707979353ea8bc46f339ac7a43d36d568ab3f489b41"
+      },
+      "groundContact": {
+        "x": 108,
+        "y": 156.5
       }
     },
     {
@@ -42114,10 +42178,10 @@
         "x": 108,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-spin-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
       "sourceRect": {
-        "x": 432,
-        "y": 0,
+        "x": 0,
+        "y": 1008,
         "w": 432,
         "h": 336
       },
@@ -42149,18 +42213,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-down-spin-registered.png",
-        "sourceHash": "6ae5a924caf0f22c20e26fddf31657bcce4d56e9770b7df420f8e628c66f4b60",
-        "sourceCellRgbaHash": "9506e5a05652f3c92f8b984770457f1f2aecc9dea28023e2f498f3e0d451490e",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-down-spin.png",
-        "masterHash": "ca36a152b9908fffe945c9b9b830cf8b236a294d03e87a96743b3663b3eca47a",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-down.png",
+        "sourceHash": "a886f12515a50cf7e9bc96c9fa3d1e542c77c6a0ae049ff09461a68b0ef49835",
+        "sourceCellRgbaHash": "050b1b98746dec6c7edb1f650256ccaeb38aa1a5746c1168bd2ab6338266247b",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-a65c45d4.png",
+        "masterHash": "ce16b41326e338651f22aec40529ebe1b7631c9875a29edb94f0ff082766bc2b",
         "masterRect": {
-          "x": 627,
-          "y": 0,
-          "w": 627,
-          "h": 627
+          "x": 313,
+          "y": 940,
+          "w": 314,
+          "h": 314
         },
-        "outputHash": "6965033a3a607a0d3cd7ca612cb54ec4c53212f877b632d1d3a402f4f4ad7a91"
+        "outputHash": "73251f2b7e167247c8ac7ca7f746dd858ed3bcd96b2c88cbe5c6c8f790f5e02f"
+      },
+      "groundContact": {
+        "x": 111,
+        "y": 156.5
       }
     },
     {
@@ -42175,10 +42243,10 @@
         "x": 108,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-spin-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
       "sourceRect": {
-        "x": 0,
-        "y": 0,
+        "x": 1296,
+        "y": 672,
         "w": 432,
         "h": 336
       },
@@ -42210,18 +42278,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-spin-registered.png",
-        "sourceHash": "b7221bbd489ef5925f1d32e043526f500b1c1053ece51bf5d390c0026be989d4",
-        "sourceCellRgbaHash": "b41eb66bdf98e3106eedbab23a749f815b7614eaf200db2d5a201bd641ece596",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-up-spin.png",
-        "masterHash": "2d115c4f027158fc465a1fd3c94fab4464671ee7a24b50f3b98306538846567e",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
+        "sourceHash": "3007336e885e5801dfbd31573aa293545b0a124af4578313f059d89757a25a3e",
+        "sourceCellRgbaHash": "95ac0ad4f7b7c51cae51aede5ac4c7d13d3597c47e3c89e29e529a328cb541ef",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-6806474e.png",
+        "masterHash": "6d5811d9b963cd83199b317c2951795d42fb9de07572c526ab8567051024e872",
         "masterRect": {
-          "x": 0,
-          "y": 0,
-          "w": 627,
-          "h": 627
+          "x": 512,
+          "y": 512,
+          "w": 512,
+          "h": 512
         },
-        "outputHash": "ec50c31652ba70a7beffe4ff421fabe7267f246d06119882e58fc897e6657a87"
+        "outputHash": "99892dd9260dbf58539c2ebe2d60d4ef1cf8361a228e10172d23b61f54ba5df2"
+      },
+      "groundContact": {
+        "x": 104,
+        "y": 157
       }
     },
     {
@@ -42236,10 +42308,10 @@
         "x": 108,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-spin-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
       "sourceRect": {
-        "x": 432,
-        "y": 0,
+        "x": 0,
+        "y": 1008,
         "w": 432,
         "h": 336
       },
@@ -42271,18 +42343,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-up-spin-registered.png",
-        "sourceHash": "b7221bbd489ef5925f1d32e043526f500b1c1053ece51bf5d390c0026be989d4",
-        "sourceCellRgbaHash": "b52856ff5ab9e61677351238704a1e5aeecb570312bffccffc81b1a1226492b8",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-up-spin.png",
-        "masterHash": "2d115c4f027158fc465a1fd3c94fab4464671ee7a24b50f3b98306538846567e",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-up.png",
+        "sourceHash": "3007336e885e5801dfbd31573aa293545b0a124af4578313f059d89757a25a3e",
+        "sourceCellRgbaHash": "1d0e9ca74e5bfc9328f82c481c5fc02be67eea7d337c4960d761e658b370faef",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-6806474e.png",
+        "masterHash": "6d5811d9b963cd83199b317c2951795d42fb9de07572c526ab8567051024e872",
         "masterRect": {
-          "x": 627,
-          "y": 0,
-          "w": 627,
-          "h": 627
+          "x": 1024,
+          "y": 512,
+          "w": 512,
+          "h": 512
         },
-        "outputHash": "c405f80e5777ecf49754b3d2de428d7df77c9d53f174b54f6a1baf0a23a97d80"
+        "outputHash": "ceceedf83467da528f7f98f026233325997b5d259b6a56e164b9845971607ac3"
+      },
+      "groundContact": {
+        "x": 99,
+        "y": 156.5
       }
     },
     {
@@ -42297,10 +42373,10 @@
         "x": 108,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-spin-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
       "sourceRect": {
-        "x": 0,
-        "y": 0,
+        "x": 1296,
+        "y": 672,
         "w": 432,
         "h": 336
       },
@@ -42332,18 +42408,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-spin-registered.png",
-        "sourceHash": "760b26bda7cc20c6395942073b4e46f7d551c670ae6ebb42813a1cddafb84bb8",
-        "sourceCellRgbaHash": "2c9386c3152a1a896d25cf517de5c647b54b0d4dbd1925aa13a24f051d008fd7",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-right-spin.png",
-        "masterHash": "d7e15b81e76ca57c79f68b66d6d7441d2a5b704ef5cc9644d003a259cce9510b",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
+        "sourceHash": "8df7e5c956becf4b45bf6f5556f7cd1986ce0a81cd985e2fb8530988a59e1c45",
+        "sourceCellRgbaHash": "db06369590575de46fa1a9c12631f0c8ae6519cb4952536258105b04043ecbb0",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-0c57cdf6.png",
+        "masterHash": "b7611c40f8e815aabd292a10cdf2f766bc11cd2efefcda3fb8a330c6bf09608b",
         "masterRect": {
           "x": 0,
-          "y": 0,
-          "w": 627,
-          "h": 627
+          "y": 940,
+          "w": 313,
+          "h": 314
         },
-        "outputHash": "48627bae14572c9db9947e6adabc7a5cd8d1fff9d561fd345ecc75eb320fe949"
+        "outputHash": "125b329b18113cacc19fca897e37db7e29e1ef53e2b4d8f8f5b25bbaf27e7938"
+      },
+      "groundContact": {
+        "x": 109,
+        "y": 156
       }
     },
     {
@@ -42358,10 +42438,10 @@
         "x": 108,
         "y": 156.33333333333334
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-spin-registered.png",
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
       "sourceRect": {
-        "x": 432,
-        "y": 0,
+        "x": 0,
+        "y": 1008,
         "w": 432,
         "h": 336
       },
@@ -42393,18 +42473,22 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-v2-right-spin-registered.png",
-        "sourceHash": "760b26bda7cc20c6395942073b4e46f7d551c670ae6ebb42813a1cddafb84bb8",
-        "sourceCellRgbaHash": "6cb421ca57854529c5dea6990e605f97ac8e878f6763d39ef4b67e3af49f6dad",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-v2-right-spin.png",
-        "masterHash": "d7e15b81e76ca57c79f68b66d6d7441d2a5b704ef5cc9644d003a259cce9510b",
+        "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-short-legs-right.png",
+        "sourceHash": "8df7e5c956becf4b45bf6f5556f7cd1986ce0a81cd985e2fb8530988a59e1c45",
+        "sourceCellRgbaHash": "107d739583d333def47d27dd1ab530323516d0a64e5328a720725a4468f921f0",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-short-legs-0c57cdf6.png",
+        "masterHash": "b7611c40f8e815aabd292a10cdf2f766bc11cd2efefcda3fb8a330c6bf09608b",
         "masterRect": {
-          "x": 627,
-          "y": 0,
-          "w": 627,
-          "h": 627
+          "x": 313,
+          "y": 940,
+          "w": 314,
+          "h": 314
         },
-        "outputHash": "9bd4127acb167f9f09804b982f6206cc79279b2fdc8a21a74a8d45e0bb2388a9"
+        "outputHash": "d9e4323f04ea3a2c0c6b5b18739c7a76b9c524b39cc3912230dad322366c2a6b"
+      },
+      "groundContact": {
+        "x": 102.5,
+        "y": 156
       }
     },
     {
@@ -43595,7 +43679,7 @@
           "hero_zhizhuo_spin_right_1"
         ],
         "frameCount": 8,
-        "fps": 24,
+        "fps": 32,
         "loop": true,
         "restFrame": "hero_zhizhuo_spin_down_0",
         "category": "characters",
