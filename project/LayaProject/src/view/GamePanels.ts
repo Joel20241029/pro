@@ -18,6 +18,7 @@ import { drawPersonDetailPanel } from "./panels/PersonDetailPanel";
 import { drawFamilyPanel } from "./panels/FamilyPanel";
 import { drawBuildingPanel } from "./panels/BuildingPanels";
 import { drawFactoryPanel } from "./panels/FactoryPanel";
+import { drawHeroDraw } from "./panels/HeroDrawPanel";
 import { drawHeroCommittee } from "./panels/HeroCommitteePanel";
 import { drawWavePanel } from "./panels/WavePanel";
 import { drawJournalPanel } from "./panels/JournalPanels";
@@ -26,25 +27,38 @@ import { KING_MERCY_TACTIC } from "../config/TacticConfig";
 import { equippedTactics } from "../game/Tactics";
 import { PanelMotion } from "./PanelMotion";
 import { drawPatrolPanel } from "./panels/PatrolPanels";
-import { attachPanelHelp } from "./PanelHelp";
+import { attachPanelHelp, type PanelHelpText } from "./PanelHelp";
 import { drawItemPanel } from "./panels/ItemPanels";
 import { drawNightExitConfirm } from "./panels/SessionPanels";
 import type { GuideTrack } from "../storage/VillageGuides";
 import type { TacticNotices } from "./TacticNotices";
+import type { HeroDrawCue } from "../config/AudioConfig";
 /** 面板状态与 CHOICE 暂停的唯一所有者。绘制模块不会各自缓存面板或注册刷新回调。 */
 export class GamePanels implements PanelContext {
-    current: Panel | null = null;
+    private panel: Panel | null = null;
+    get current() { return this.panel; }
+    set current(next: Panel | null) {
+        const previous = this.panel;
+        if (previous === next) return;
+        this.panel = next;
+        if (previous?.type === "heroDraw") {
+            delete previous.heroDrawMotion;
+            delete previous.heroRevealedSerial;
+            this.heroDrawSound?.(null);
+        }
+    }
     private motion = new PanelMotion(this.overlay);
     private deferRankingCanvas = false;
     private seenGuides = new Set<GuideTrack>();
     constructor(readonly game: GameSession, readonly art: SpriteFrames, readonly platform: WechatPlatform, readonly ui: UiWidgets, readonly overlay: Laya.Sprite, public layout: GameLayout, readonly refresh: () => void, readonly resources: ResourcePreparation, private tacticsNotices?: TacticNotices,
         private onDailyClaim?: (kind: TaskKind, date: string, icon: Laya.Sprite) => void,
-        private onExpeditionClaim?: (icon: Laya.Sprite) => void) { }
+        private onExpeditionClaim?: (icon: Laya.Sprite) => void,
+        readonly heroDrawSound?: (cue: HeroDrawCue | null) => void) { }
     open(panel: Panel, preserve = false) {
         if (!this.resources.ready("village") || this.game.pauses.has("ASSETS")) return;
         if (panel.type === "mercyConfirm" && !this.game.canCast(KING_MERCY_TACTIC)) return;
         if (panel.type === "nightExit" && (this.game.state?.phase !== "NIGHT" || !this.game.battle || this.game.battle.outcome || this.game.saves.pending)) return;
-        if ((panel.type === "heroCommittee" || panel.type.startsWith("factory")) && this.game.state?.phase !== "DAY") return;
+        if ((panel.type.startsWith("hero") || panel.type.startsWith("factory")) && this.game.state?.phase !== "DAY") return;
         if (panel.type === "expedition" && (this.game.state?.phase !== "DAY" || !featureUnlocked(this.game.state.completed, "expedition"))) return;
         const bestNight = this.game.state?.legacy.bestNight ?? 0;
         if (panel.type === "dailyTasks" && (!featureUnlocked(bestNight, "dailyTasks") || this.game.state?.phase !== "DAY")) return;
@@ -107,13 +121,14 @@ export class GamePanels implements PanelContext {
     }
     confirmSpend(details: SpendDetails, commit: () => void) {
         const origin = this.current;
-        if (!origin || origin.spend || this.game.state?.phase !== "DAY" || actionHintsBlocked(this.game)) return;
+        if (origin?.spend || this.game.state?.phase !== "DAY" || actionHintsBlocked(this.game)) return;
         const revision = this.game.villageRevision;
-        const prompt: Panel = { type: "spendConfirm", back: origin, spend: { ...details, commit: () => {
+        const prompt: Panel = { type: "spendConfirm", back: origin ?? undefined, spend: { ...details, commit: () => {
             if (this.current !== prompt || this.game.villageRevision !== revision || this.game.state?.phase !== "DAY" ||
                 actionHintsBlocked(this.game)) return;
             // 先恢复原页对象，让既有成功回执、滚动和保存重试继续命中原调用方。
             this.current = origin;
+            if (!origin) this.game.resume("CHOICE");
             try { commit(); }
             finally { if (this.current === origin) this.refresh(); }
         } } };
@@ -125,13 +140,12 @@ export class GamePanels implements PanelContext {
             this.current = null;
             this.game.resume("CHOICE");
         }
-        if (c.type === "PATROL_CAPTAIN" && this.current?.type === "patrolCandidates") this.current.id = c.id;
         this.game.command(c);
     }
     modal(title: string, subtitle: string, close = true, size?: {
         width: number;
         height: number;
-    }, help?: string) {
+    }, help?: PanelHelpText) {
         const width = size ? size.width : UI.panelWidth, height = size ? size.height : UI.panelHeight;
         const box = new Laya.Sprite();
         box.name = `panel:${title}`;
@@ -145,18 +159,19 @@ export class GamePanels implements PanelContext {
             page === "nightExit" || page === "mercyConfirm" || page === "tactics" || page === "tacticSlotUnlock" ||
             page === "ranking" || ["守夜成功", "守夜失败", "守夜资源", "恢复守夜", "新战技揭晓"].includes(title);
         const villageHeader = page === "build" || page === "tower" || page === "towerConfirm" || page === "towerAmmo" ||
-            page === "ammoUpgrade" || page === "heroCommittee" || page?.startsWith("patrol") ||
+            page === "ammoUpgrade" || page?.startsWith("hero") || page?.startsWith("patrol") ||
             page === "spendConfirm" && this.current?.back?.type === "build";
         const headerSkin = battleHeader ? "panel_header_night" : villageHeader ? "panel_header_fern" : "panel_header";
         this.art.panel(header, headerSkin, width - 36, 82); box.addChild(header);
         this.overlay.addChild(box);
         const headingInset = help ? 154 : 86;
-        const heading = this.ui.label(box, title, headingInset, 28, width - headingInset * 2, title.replace(/<[^>]*>/g, "").length > 12 ? 32 : UI.title, villageHeader && !battleHeader ? C.outline : C.lightEdge, true, 60);
+        const heading = this.ui.label(box, title, headingInset, 32, width - headingInset * 2, title.replace(/<[^>]*>/g, "").length > 12 ? 32 : UI.title, villageHeader && !battleHeader ? C.outline : C.lightEdge, true, 52);
         heading.align = "center"; heading.wordWrap = false; heading.overflow = Laya.Text.SHRINK;
         if (subtitle) {
             // 流程说明可占两行，常驻状态栏只占一行，给紧接的筛选或操作区留白。
             const multiline = subtitle.includes("\n") || !close && subtitle.length > 27;
-            const detail = this.ui.label(box, subtitle, UI.inset, 108, width - UI.inset * 2, 27, C.muted, false, multiline ? 82 : 46);
+            const detailInset = UI.inset + 8;
+            const detail = this.ui.label(box, subtitle, detailInset, 108, width - detailInset * 2, 27, C.muted, false, multiline ? 82 : 46);
             detail.align = "center"; detail.valign = "middle";
             detail.wordWrap = multiline; detail.overflow = Laya.Text.SHRINK;
         }
@@ -196,22 +211,17 @@ export class GamePanels implements PanelContext {
             delete p.pendingPatrolLevel;
             if (applied) this.current = p = p.back ?? { type: "patrol" };
         }
-        if ((p.type === "patrolConfirm" || p.type === "patrolCandidates") && p.id && !this.game.saves.pending) {
-            if (!this.game.error && s.patrol.captain === p.id) {
-                const detail = p.type === "patrolConfirm" ? p.back?.back : p.back;
-                this.current = p = detail ?? { type: "patrol" };
-            } else if (p.type === "patrolCandidates") delete p.id;
-        }
         if (p.spend) drawSpendConfirm(this, s, p);
         else if (p.type.startsWith("patrol")) drawPatrolPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "mercyConfirm") drawMercyConfirm(this, s);
         else if (p.type === "nightExit") drawNightExitConfirm(this, s);
+        else if (p.type === "heroDraw") drawHeroDraw(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "heroCommittee") drawHeroCommittee(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "tactics" || p.type === "tacticSlotUnlock")
             drawTacticPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "person" || p.type === "ancestor")
             drawPersonDetailPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
-        else if (["people", "history", "partners", "operators", "workers"].includes(p.type))
+        else if (["people", "history", "partners"].includes(p.type))
             drawPeoplePanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "dailyTasks")
             drawDailyTaskPanel(this, s, (task, date, icon) => this.onDailyClaim?.(task.kind, date, icon), this.layout.safeBottom - this.layout.safeTop);
@@ -219,7 +229,7 @@ export class GamePanels implements PanelContext {
             drawExpeditionPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (["backpack", "shop", "itemOffer", "essenceConfirm", "rewardDice"].includes(p.type))
             drawItemPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
-        else if (p.type.startsWith("factory"))
+        else if (p.type === "factory")
             drawFactoryPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "families")
             drawFamilyPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);

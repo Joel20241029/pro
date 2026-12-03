@@ -44,7 +44,7 @@ function night(s, victory = true, readReport = true) {
 function storage(s) {
     const data = new Map();
     let interrupted = false;
-    const port = { read: key => data.get(key) ?? null, write(key, value) {
+    const port = { read: key => data.get(key) ?? null, remove: key => data.delete(key), write(key, value) {
         if (interrupted) throw new Error('保存中断');
         data.set(key, value);
     } };

@@ -23,7 +23,7 @@ function enemy(seq, kind = 'enemy_raider', progress = PATH_LENGTH - 1, speed = 4
 }
 function battle(tactic = SHIELD_TACTIC) {
     const s = learned(); s.tactics.equipped = tactic;
-    applyCommand(s, { type: 'NIGHT' }); const b = new BattleSimulation(s);
+    applyCommand(s, { type: 'NIGHT' }); delete s.night.roadVersion; const b = new BattleSimulation(s);
     b.base.towers.forEach(t => { t.kind = null; t.operator = null; });
     b.cursor = b.base.wave.entries.length; b.seq = 100;
     b.enemies = [enemy(99, 'enemy_raider', 100, 0)]; return b;
@@ -34,17 +34,17 @@ function fixture() {
     const reopen = () => { const g = new GameSession(new SaveStore(port)); g.load(); return g; };
     return { game: reopen(), reopen };
 }
-test('shield requires five current wins and one atomic 45-coin purchase', () => {
+test('shield requires five current wins and one atomic 40-coin purchase', () => {
     const t = tacticDefinition(SHIELD_TACTIC);
-    assert.deepEqual([t.name,t.unlockWaves,t.coins,t.ticks * RULE.step,t.effect], ['城门打烊',5,45,12,'GATE_INVULNERABLE']);
+    assert.deepEqual([t.name,t.unlockWaves,t.coins,t.ticks * RULE.step,t.effect], ['城门打烊',5,40,15,'GATE_INVULNERABLE']);
     assert(!('multiplier' in t));
     assert.throws(() => validateTactics(TACTICS.map(x => x.id === SHIELD_TACTIC ? {...x,multiplier:1} : x)));
     const s = createGame(7); s.day = 5; s.completed = 4; s.legacy.bestNight = 99;
     assert.equal(tacticUnavailableReason(s, SHIELD_TACTIC, 'LEARN'),'还需守住 1 波');
     const old = clone(s); assert.throws(() => applyCommand(s,{type:'TACTIC_LEARN',id:SHIELD_TACTIC})); assert.deepEqual(s,old);
-    s.day = 6; s.completed = 5; s.coins = 44;
+    s.day = 6; s.completed = 5; s.coins = 39;
     assert.equal(tacticUnavailableReason(s,SHIELD_TACTIC,'LEARN'),'还缺 1 尔币');
-    s.coins = 45; applyCommand(s,{type:'TACTIC_LEARN',id:SHIELD_TACTIC});
+    s.coins = 40; applyCommand(s,{type:'TACTIC_LEARN',id:SHIELD_TACTIC});
     assert.deepEqual([s.coins,s.tactics.equipped],[0,SHIELD_TACTIC]);
     assert.throws(() => applyCommand(s,{type:'TACTIC_LEARN',id:SHIELD_TACTIC}));
     applyCommand(s,{type:'TACTIC_EQUIP',id:DEFAULT_TACTIC}); applyCommand(s,{type:'TACTIC_EQUIP',id:SHIELD_TACTIC});
@@ -64,7 +64,7 @@ test('last protected tick blocks all simultaneous arrivals, next tick resumes ex
     assert.equal(b.gate,1000); assert.equal(b.bellTicks,0); assert(!b.gateProtected);
     const blocked = b.feedback.slice(); assert.equal(blocked.length,2); assert(blocked.every(e=>e.blocked));
     b.enemies.push(enemy(2)); b.step();
-    assert.equal(b.gate,1000 - Math.ceil(ENEMIES.enemy_raider.gate * (WAVE.ordinaryGateScale * FIXED_NIGHT.ordinaryGateDamage) * waveDifficulty(b.base.day).gate));
+    assert.equal(b.gate,1000 - Math.ceil(ENEMIES.enemy_raider.gate * (WAVE.ordinaryGateScale * FIXED_NIGHT.ordinaryGateDamage) * waveDifficulty(b.base.day, b.base.wave.rhythm).gate));
     assert.equal(b.feedback[0].blocked,false); assert(blocked.every(e=>e.blocked));
 });
 test('unactivated shield and expired shield preserve lethal arrival and failure', () => {
@@ -74,17 +74,22 @@ test('unactivated shield and expired shield preserve lethal arrival and failure'
         b.step(); assert.equal(b.gate,0); assert.equal(b.outcome,'LOSE'); assert.equal(b.feedback[0].blocked,false);
     }
 });
-test('shield lasts exactly 240 combat steps and cannot be refreshed', () => {
+test('shield lasts exactly 300 combat steps and cannot be refreshed', () => {
     const b = battle(); b.bell();
-    for(let i=0;i<239;i++){assert(b.gateProtected);b.step();}
+    for(let i=0;i<299;i++){assert(b.gateProtected);b.step();}
     assert.equal(b.bellTicks,1); b.step(); assert.equal(b.bellTicks,0); assert(!b.gateProtected);
-    b.bell(); assert.equal(b.bellTicks,0); assert.equal(b.tick,240);
+    b.bell(); assert.equal(b.bellTicks,0); assert.equal(b.tick,300);
 });
 test('blocking a summoning chief preserves already spawned children, then stops future summons', () => {
     const b = battle(); b.tick=RULE.summonTicks[0]; b.enemies.push(enemy(0,'enemy_chief',PATH_LENGTH-3.5,100));
     b.bell(); b.step(); assert.equal(b.enemies.length,3); assert(!b.enemies.some(e=>e.kind==='enemy_chief'));
     const children=b.enemies.filter(e=>e.seq!==99); assert.equal(children.length,2); assert(children.every(e=>e.kind==='enemy_raider'));
-    b.step(); assert.equal(b.enemies.length,1); assert.equal(b.feedback.filter(e=>e.type==='gate'&&e.blocked).length,2);
+    let blockedChildren = 0;
+    for (let i = 0; i < 4 && b.enemies.length > 1; i++) {
+        b.step();
+        blockedChildren += b.feedback.filter(e=>e.type==='gate'&&e.blocked).length;
+    }
+    assert.equal(b.enemies.length,1); assert.equal(blockedChildren,2);
     while(b.tick<RULE.summonTicks.at(-1)+2)b.step(); assert.equal(b.pendingCount,0); assert.equal(b.enemies.length,1);
 });
 test('last blocked enemy wins immediately while its non-flashing death finishes visually', () => {
@@ -106,14 +111,14 @@ test('shield does not change tower damage, cadence or crowd-control', () => {
 });
 test('pause, reassignment and 3x keep the same shield; reopen restarts saved pre-night state', () => {
     const f=fixture(),g=f.game; g.command({type:'NIGHT'}); const b=g.battle; g.bell();
-    g.pause('CHOICE');g.update(.1);assert.equal(b.bellTicks,240);assert(g.reassign(0,g.state.people[2].id));
-    g.resume('CHOICE');g.command({type:'SPEED',value:3});g.update(.1);assert.equal(g.battle,b);assert.equal(b.bellTicks,234);
-    g.bell();assert.equal(b.bellTicks,234); const reopened=f.reopen();
+    g.pause('CHOICE');g.update(.1);assert.equal(b.bellTicks,300);assert(g.reassign(0,g.state.people[2].id));
+    g.resume('CHOICE');g.command({type:'SPEED',value:3});g.update(.1);assert.equal(g.battle,b);assert.equal(b.bellTicks,294);
+    g.bell();assert.equal(b.bellTicks,294); const reopened=f.reopen();
     assert.equal(reopened.battle.tactic.id,SHIELD_TACTIC);assert.equal(reopened.battle.bellTicks,0);assert.equal(reopened.battle.tick,0);
 });
 test('session settles final block without holding the night open for visual feedback', () => {
     const f=fixture(),g=f.game;g.command({type:'NIGHT'});const b=g.battle;
-    b.base.towers.forEach(t=>{t.kind=null;t.operator=null;});b.cursor=b.base.wave.entries.length;b.enemies=[enemy(0)];b.gate=1;g.bell();g.update(.05);
+    b.base.towers.forEach(t=>{t.kind=null;t.operator=null;});b.cursor=b.base.wave.entries.length;b.enemies=[enemy(0, 'enemy_raider', b.road.length - 1)];b.gate=1;g.bell();g.update(.05);
     assert.equal(g.battle,null);assert.equal(g.state.completed,21);assert.equal(g.state.gate,1);assert.equal(g.presentationBattle,b);
     const events=g.takeCombatFeedback();assert.equal(events.length,1);assert(events[0].blocked);assert.deepEqual(g.takeCombatFeedback(),[]);
 });

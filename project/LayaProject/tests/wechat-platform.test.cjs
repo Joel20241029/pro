@@ -144,10 +144,11 @@ function gameView(session, platform) {
     const village = Object.create(VillageWorld.prototype);
     village.villageBuildingAmbient = { reset() {} };
     Object.assign(village, { game: session, layout, scene, walkNavigation: new VillageNavigation(scene.props, scene.landscape, scene.bounds),
-        feedback: { hasPatrolImpact: false, deaths: new Map() }, motion: { sync() {} }, thoughts: { sync() {} }, crying: { sync() {} }, cryIcon: new Sprite(), speechTip: { hide() {} }, heroTip: { hide() {} }, deliveryTip: { hide() {} }, heroVisuals: { stroll: { reset() {} } }, deliveryVisuals: { stroll: { reset() {} } }, songLeiVisuals: { stroll: { reset() {} } }, zhaoVisuals: { stroll: { reset() {} } }, ernanVisuals: { stroll: { reset() {} } }, zhaiyiVisuals: { stroll: { reset() {} } }, essenceArrow: new Sprite(), essenceTip: { hide() {} }, shield: { reset() {} }, summon: { reset() {} }, interaction: { cancelPresses() {}, clearDepth() {} }, drawScenery() {} });
+        feedback: { hasPatrolImpact: false, deaths: new Map() }, motion: { sync() {} }, syncRoad() {}, thoughts: { sync() {} }, crying: { sync() {} }, cryIcon: new Sprite(), speechTip: { hide() {} }, heroTip: { hide() {} }, deliveryTip: { hide() {} }, heroVisuals: { stroll: { reset() {} } }, deliveryVisuals: { stroll: { reset() {} } }, songLeiVisuals: { stroll: { reset() {} } }, zhaoVisuals: { stroll: { reset() {} } }, ernanVisuals: { stroll: { reset() {} } }, zhaiyiVisuals: { stroll: { reset() {} } }, erbaiVisuals: { stroll: { reset() {} } }, essenceArrow: new Sprite(), essenceTip: { hide() {} }, shield: { reset() {} }, summon: { reset() {} }, interaction: { cancelPresses() {}, clearDepth() {} }, drawScenery() {} });
     Object.assign(view, { resources: { ready: () => true }, game: session, observedVillageRevision: session.villageRevision, platform, layout, panels, village,
         shownErrorRevision: 0, observedRun: 0, observedDawn: 0, overlay, tip: { show() {} }, anchoredTip: { hide() {} },
         reminder: { reset() {}, tick() {}, hide() {} }, patrolGuide: { resetProgress() {}, hide() {}, tick() {}, node: { visible: false } }, starterGuide: { resetProgress() {}, hide() {}, tick() {}, node: { visible: false } },
+        weakGuides: {}, openingGuide: { visible: false },
         tacticNotices: new TacticNotices(platform), updateActors() {} });
     view.hud = new GameHud(session, art, ui, panels, () => view.refresh());
     view.results = new NightResultPresentation(ui, view.hud, () => view.refresh());
@@ -177,17 +178,19 @@ test('the terminal patrol impact plays before both the victory and defeat panels
 });
 test('first committed win retains the summary through collection and reveals only the ranking on landing', () => {
     const s = setup(), session = new GameSession(new SaveStore(s.platform)); session.load(); session.newVillage();
+    // 用能守住新怪群的塔来触发真实胜利流程。
+    session.state.towers[0].level = 8; session.state.towers[1].level = 8;
     const view = gameView(session, s.platform), main = new Main(); main.platform = s.platform; main.session = session;
-    const itemButtons = () => ['BackpackButton', 'ShopButton'].map(name => view.hud.node.getChildByName(name));
-    session.changed = () => view.refresh(); view.refresh(); assert.equal(view.hud.node.getChildByName('RankingButton'), undefined);
+    const itemButtons = () => ['BackpackButton', 'ShopButton'].map(name => view.hud.featureButtons.find(button => button.name === name));
+    session.changed = () => view.refresh(); view.refresh(); assert.equal(view.hud.featureButtons.find(button => button.name === 'RankingButton'), undefined);
     const [bag, shop] = itemButtons();
     assert(bag.visible && bag.mouseEnabled && shop.visible && shop.mouseEnabled);
     assert.equal(shop.y - bag.y - bag.height, TACTIC_UI.side.gap);
-    session.command({ type: 'NIGHT' }); assert.equal(view.hud.node.getChildByName('RankingButton'), undefined);
+    session.command({ type: 'NIGHT' }); assert.equal(view.hud.featureButtons.find(button => button.name === 'RankingButton'), undefined);
     assert(itemButtons().every(button => button === undefined));
     for (let step = 0; step < 1000 && session.state.phase === 'NIGHT'; step++) session.update(.25);
-    const box = () => view.overlay.getChildAt(0), ranking = () => view.hud.node.getChildByName('RankingButton');
-    const tactics = () => view.hud.node.getChildByName('TacticsButton');
+    const box = () => view.overlay.getChildAt(0), ranking = () => view.hud.featureButtons.find(button => button.name === 'RankingButton');
+    const tactics = () => view.hud.featureButtons.find(button => button.name === 'TacticsButton');
     assert.equal(session.state.completed, 1, 'the win is committed before the presentation');
     assert.equal(view.overlay.numChildren, 0); assert(view.results.playingFinalImpact);
     view.results.advance(1, false, true); assert.equal(view.overlay.numChildren, 0);
@@ -223,15 +226,15 @@ test('first committed win retains the summary through collection and reveals onl
     assert.equal(ranking().visible, true); assert.equal(tactics(), undefined);
     assert.equal(session.state.coins,stock);
     assert.equal(s.privacy.length,0);
-    session.newVillage(); assert.equal(session.state.completed, 0); assert.equal(view.hud.node.getChildByName('RankingButton'), undefined);
+    session.newVillage(); assert.equal(session.state.completed, 0); assert.equal(view.hud.featureButtons.find(button => button.name === 'RankingButton'), undefined);
     assert(itemButtons().every(button => button?.visible && button.mouseEnabled));
 });
 test('failed first wave and an uncommitted victory do not unlock ranking', () => {
     const s = setup(), session = new GameSession(new SaveStore(s.platform)); session.load(); session.newVillage();
     const view = gameView(session, s.platform), failed = createGame(2); applyCommand(failed, { type: 'NIGHT' }); finishNight(failed, 0, failed.towers.map(t => t.operator));
-    session.state = failed; view.refresh(); assert.equal(view.hud.node.getChildByName('RankingButton'), undefined);
+    session.state = failed; view.refresh(); assert.equal(view.hud.featureButtons.find(button => button.name === 'RankingButton'), undefined);
     session.newVillage(); const candidate = JSON.parse(JSON.stringify(session.state)); applyCommand(candidate, { type: 'NIGHT' }); finishNight(candidate, 200, candidate.towers.map(t => t.operator));
-    session.saves.prepare(candidate); view.refresh(); assert.equal(view.hud.node.getChildByName('RankingButton'), undefined);
+    session.saves.prepare(candidate); view.refresh(); assert.equal(view.hud.featureButtons.find(button => button.name === 'RankingButton'), undefined);
 });
 test('a committed defeat opens restart directly without collection or an unlock', () => {
     const env = setup(), session = new GameSession(new SaveStore(env.platform)); session.load(); session.newVillage();
@@ -260,7 +263,7 @@ test('a committed defeat opens restart directly without collection or an unlock'
     assert.equal(box().height - restart.y - restart.height, 48);
     assert.equal(box().getChildByName('button:收下'),undefined);
     view.results.advance(2); assert.equal(view.results.layer.visible,false);
-    assert.equal(view.hud.node.getChildByName('RankingButton'),undefined);
+    assert.equal(view.hud.featureButtons.find(button => button.name === 'RankingButton'),undefined);
     assert.equal(JSON.stringify([...env.storage]),stored);
     restart.action();
     assert.equal(box().name, 'panel:确认重新开村');

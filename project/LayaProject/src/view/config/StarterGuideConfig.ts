@@ -1,19 +1,21 @@
-import { PATROL } from "../../config/PatrolConfig";
-
-/** 第 n 条对应首次准备第 n 波时的白天。调整文案会同步游戏内「起步」手册。 */
+/** 说明书与开村操作顺序一致。弱提示由实际可操作状态触发。 */
 export const STARTER_LESSONS = [
-    { target: "start", title: "准备守夜", text: "白天可以慢慢准备。点「开始守夜」，先看来敌和奖励，再确认出战。" },
-    { target: "families", title: "安排家庭", text: "打开「家庭」迎接孩子。家里已有孩子，可以查看距成年还有几夜。" },
-    { target: "factory", title: "看看电子厂", text: "点击「电子厂」查看在岗村民。守夜成功后，厂里的工人会带来额外奖励。" },
-    { target: "tower", title: "加固防线", text: "点空塔底座的「＋」建塔。点已有的塔，可以升级或更换驻守者。" },
-    { target: "tactics", title: "使用战技", text: "左侧「战技」可以查看和更换。守夜时点底栏施放，等敌人进射程再用塔的增益。" }
-] as const;
-export type StarterTarget = typeof STARTER_LESSONS[number]["target"] | "build" | "people";
-/** 淡紫儿引导独立查看记录；旧档也可看到新系统，跳过不会改变五波引导进度。 */
-export const PATROL_LESSONS = [
-    { text: `点${PATROL.building}，在「切换打法」里选旋甩或连发。` }
+    { title: "完成开局首抽", text: "到商城完成第一次单抽，一次领齐英雄卡、淡紫儿技能和战技。" },
+    { title: "把三项能力带进首夜", text: "合成英雄并上阵。淡紫儿技能随首张卡启用。打开战技，把抽到的战技装进第一个圆槽。" },
+    { title: "看准敌人再出手", text: "英雄自行战斗。怪物进入塔的射程后可以放战技，淡紫儿准备好后可以瞄准发射。" },
+    { title: "用首夜收益加固村庄", text: "白天可以建塔或升级，也可以到家庭迎接孩子。到村民名册安排进厂和驻塔。" }
 ] as const;
 
-/** 开村即可查看的单步引导。空背包、空商城也可打开并完成。 */
-export const BACKPACK_LESSON = [{ text: "打开背包就能看到每件道具的用途，点旁边的按钮就能使用或选村民。" }] as const;
-export const SHOP_LESSON = [{ text: "买下的道具在背包里使用，买到的弹药可在塔上换装。" }] as const;
+export type StarterTarget = "start" | "families" | "factory" | "tower" | "tactics" | "build" | "people";
+
+export const VILLAGE_TIPS = {
+    firstNight: "三项能力都准备好了。点「开始守夜」看今晚来敌，准备好再出战。",
+    cast: "怪物已进塔的射程。点战技可以让防塔在这一段打得更快。",
+    build: "守夜奖励能用来建塔或升级。先选一个空塔位，再看花费。",
+    family: "家庭里可以迎接孩子。孩子成年后，村里才有新的劳动力。",
+    people: "村民白天可以进厂，夜里也能驻塔。在名册点「安排」，可以分开调整两项岗位。",
+    backpack: "从背包查看道具。修门工具留给城门受损时使用。",
+    star: "同名卡够升星了。先点「资料」看实际数值，再决定要不要升星。",
+    extraSlot: "有额外的战技槽可以解锁。点锁住的圆槽查看条件。",
+    life: "英雄的剩余寿命在名册里。靓哥的精华可以给已经合成的英雄延寿。"
+} as const;

@@ -66,7 +66,7 @@ export function drawDailyTaskPanel(ctx: PanelContext, s: GameState, claim: (task
         const [name, requirement] = taskCopy(task);
         card.graphics.drawCircle(74, 70, 49, C.petalCenter);
         const reward = ITEMS[task.reward], icon = ctx.ui.image(card, reward.icon, 31, 27, 86);
-        const rewardName = ctx.ui.label(card, reward.name, 10, 116, 128, 23, C.timber, true, 39);
+        const rewardName = ctx.ui.label(card, reward.name, UI.frameText.compactX, 116, 124, 23, C.timber, true, 37);
         rewardName.align = "center"; rewardName.wordWrap = false; rewardName.overflow = Laya.Text.SHRINK;
         const title = ctx.ui.label(card, name, 140, 18, 288, 30, C.ink, true, 43);
         title.wordWrap = false; title.overflow = Laya.Text.SHRINK;

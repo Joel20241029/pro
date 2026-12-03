@@ -1,3 +1,4 @@
+const { createLegacyHeroVillage } = require('./helpers/legacy-hero-village.cjs');
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const read = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
@@ -7,7 +8,7 @@ const { RULE } = read('config/RuleConfig');
 const { BattleSimulation, PATH_LENGTH } = read('game/BattleSimulation');
 const { enemyPoint, onBattleRoad, pointAt, roadFootprintBounds } = read('game/BattleRoad');
 const { DeliverySortie, deliveryEnemySlow } = read('game/DeliverySortie');
-const { applyCommand, createGame } = read('game/VillageRules');
+const { applyCommand } = read('game/VillageRules');
 const { generateWave } = read('game/WaveGenerator');
 const { validateState } = read('storage/StateValidation');
 const { RESOURCE_CONTRACT } = read('config/ResourceManifest');
@@ -21,7 +22,7 @@ test('only the front and rear riding poses accompany the village parked scooter'
 });
 
 test('recruitment is once per village and only equips the new night snapshot', () => {
-    const state = createGame(31);
+    const state = createLegacyHeroVillage(31);
     const recruit = { type: 'RECRUIT_DELIVERY' };
     const select = { type: 'SELECT_HERO', id: C.actorId };
     assert.throws(() => applyCommand(state, recruit), /守住/);
@@ -65,6 +66,7 @@ test('recruitment is once per village and only equips the new night snapshot', (
     assert.equal(chief.enemies[0].maxHp, nextNight.enemies[0].maxHp);
     state.night.heroSortie = true;
     assert.throws(() => validateState(state), /本夜出战英雄快照/);
+    delete state.night.heroFieldRules;
     delete state.night.activeHero;
     delete state.night.deliveryPatrol;
     state.night.deliveryHero = true;

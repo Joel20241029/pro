@@ -1,9 +1,11 @@
+import type { FieldContact, FieldOrder } from "./HeroScheduler";
 import { ZHAIYI as C } from "../config/ZhaiyiHeroConfig";
 import { HERO } from "../config/HeroConfig";
+import { heroBaseDamage } from "../config/HeroTeamConfig";
 import { ENEMIES } from "../config/EnemyConfig";
 import { RULE } from "../config/RuleConfig";
-import type { WaveRhythm } from "../config/DefenseConfig";
-import { PATH_LENGTH, pointAt, roadFootprintBounds, type RoadPoint } from "./BattleRoad";
+import { heroPressureAction, straightHeroDamage, straightHeroEffects, usesSustainedCombat, type HeroCombatMode, type WaveRhythm } from "../config/DefenseConfig";
+import { legacyRoad, type BattleRoad, type RoadPoint } from "./BattleRoad";
 import type { Enemy } from "./BattleSimulation";
 import type { GameState } from "./GameState";
 import type { HeroTarget } from "./HeroSortie";
@@ -15,16 +17,17 @@ import { walkDirection, type WalkDirection } from "../view/VillagerAppearance";
 
 type Phase = "sortie" | "returning" | "resting";
 export type ZhaiyiHit = { type: "zhaiyiHit"; at: RoadPoint; hurt: Enemy[]; tick: number; direction: WalkDirection; weakened: boolean };
-export type ZhaiyiAura = { type: "zhaiyiAura"; hurt: Enemy[] };
+export type ZhaiyiAura = { type: "zhaiyiAura"; at: RoadPoint; hurt: Enemy[] };
 
-const MOUTH = pointAt(PATH_LENGTH);
 const FOOTPRINT = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
 const ticks = (seconds: number) => Math.round(seconds / RULE.step);
 // 独立随机域保持战前存档的回放可复现，不推进敌阵和村庄随机数。
 const WEAKNESS_SEED = 0x5a484149;
 
 export function zhaiyiDamage(day: number, rhythm?: WaveRhythm) {
-    return Math.floor(C.damage * (rhythm === undefined ? enemyPower(day) : waveDifficulty(day, rhythm).health));
+    if (usesSustainedCombat(rhythm)) return heroBaseDamage(C.actorId, rhythm);
+    return Math.floor(C.damage * (rhythm === undefined ? enemyPower(day) : waveDifficulty(day, rhythm).health) *
+        straightHeroDamage(day, rhythm));
 }
 
 export function zhaiyiRecruitmentReason(state: GameState) {
@@ -48,29 +51,47 @@ export class ZhaiyiSortie {
     phase: Phase = "sortie";
     private started: boolean;
     private phaseEndsAt: number;
+    private readonly fightTicks: number;
     private attackAt: number | null = null;
     private nextAttackAt = 0;
     private targetSeq = 0;
     private readonly auraContacts = new Map<number, number>();
 
-    constructor(readonly damage: number, private readonly team?: HeroTour) {
+    private readonly action;
+    readonly auraRadius: number;
+
+    constructor(readonly damage: number, private readonly team?: HeroTour, private readonly road: BattleRoad = legacyRoad, private readonly intense: HeroCombatMode = false, fightScale = 1) {
         this.started = !team;
-        this.phaseEndsAt = ticks(C.tour.fightSeconds);
+        this.action = heroPressureAction(intense);
+        this.auraRadius = C.aura.radius * (this.action?.zhaiyiAuraRadius ?? 1);
+        this.fightTicks = ticks((team?.fightSeconds ?? C.tour.fightSeconds) * fightScale);
+        this.phaseEndsAt = this.fightTicks;
     }
 
     get ready() { return this.started; }
     get atGate() {
         return this.ready && this.phase !== "resting" && Math.abs(this.position.y - HERO.gateY) <= HERO.gateTriggerDistance;
     }
-    get auraActive() { return this.ready && this.phase !== "resting" && this.position.y <= MOUTH.y; }
+    private fieldAura = true;
+    get auraActive() { return this.fieldAura && this.ready && this.phase !== "resting" && this.position.y <= this.road.endY; }
 
-    advance(tick: number, targets: readonly HeroTarget[]): ZhaiyiHit | null {
+    get fieldSpeed() { return C.walkSpeed; }
+    get fieldReadyAt() { return this.nextAttackAt; }
+    fieldBusy(tick: number) { return this.attackAt !== null && tick < this.attackAt + ticks(C.poseSeconds); }
+    fieldContact(tick: number): FieldContact | undefined {
+        if (this.attackAt === null) return;
+        const at = this.attackAt + ticks(C.contactSeconds);
+        if (at >= tick) return { seq: this.targetSeq, tick: at, origin: this.position, range: C.hitRange * (this.action?.zhaiyiReach ?? 1) };
+    }
+
+    advance(tick: number, targets: readonly HeroTarget[], order?: FieldOrder): ZhaiyiHit | null {
+        if (order) { this.started = true; this.fieldAura = !order.retreat && !order.travel; }
         if (!this.started || this.phase === "resting") {
             if (tick < (!this.started ? this.team!.firstTick : this.phaseEndsAt) ||
                 this.team && !this.team.rotation.allow("depart", tick)) return null;
             this.started = true;
             this.phase = "sortie";
-            this.phaseEndsAt = tick + ticks(this.team?.fightSeconds ?? C.tour.fightSeconds);
+            this.phaseEndsAt = tick + this.fightTicks;
         }
         if (this.phase === "sortie" && this.attackAt !== null) {
             const elapsed = tick - this.attackAt;
@@ -80,12 +101,12 @@ export class ZhaiyiSortie {
             }
             this.attackAt = null;
         }
-        if (this.phase === "sortie" && tick >= this.phaseEndsAt) {
+        if (!order && this.phase === "sortie" && tick >= this.phaseEndsAt) {
             if (!this.team || this.team.rotation.allow("return", tick)) this.phase = "returning";
             else { this.motion = "idle"; return null; }
         }
         if (this.phase === "returning") {
-            const goal = this.position.y < MOUTH.y ? MOUTH : HERO.restPoint;
+            const goal = this.position.y < this.road.endY ? this.road.pointAt(this.road.length) : HERO.restPoint;
             if (this.move(goal) && goal === HERO.restPoint) {
                 this.motion = "idle";
                 if (!this.team || this.team.rotation.allow("rest", tick)) {
@@ -95,20 +116,24 @@ export class ZhaiyiSortie {
             }
             return null;
         }
-        if (this.position.y > MOUTH.y) { this.move(MOUTH); return null; }
+        if (!order && this.position.y > this.road.endY) { this.move(this.road.pointAt(this.road.length)); return null; }
+        if (order && (this.position.x !== order.at.x || this.position.y !== order.at.y)) {
+            this.move(order.at);
+            return null;
+        }
         let closest: HeroTarget | undefined, distance = Infinity;
-        for (const target of targets) {
+        for (const target of order ? order.target ? [order.target] : [] : targets) {
             if (target.enemy.hp <= 0) continue;
             const d = Math.hypot(target.at.x - this.position.x, target.at.y - this.position.y);
             if (d < distance) { closest = target; distance = d; }
         }
-        if (closest && distance > C.windupRange) { this.move(closest.at); return null; }
+        if (closest && distance > C.windupRange * (this.action?.zhaiyiReach ?? 1)) { this.move(closest.at); return null; }
         this.motion = "idle";
         if (!closest || tick < this.nextAttackAt) return null;
         this.direction = walkDirection(closest.at.x - this.position.x, closest.at.y - this.position.y, this.direction);
         this.targetSeq = closest.enemy.seq;
         this.attackAt = tick;
-        this.nextAttackAt = tick + ticks(C.intervalSeconds);
+        this.nextAttackAt = tick + ticks(C.intervalSeconds * (this.action?.zhaiyiInterval ?? 1));
         this.motion = "attack";
         this.motionSeconds = 0;
         return null;
@@ -117,31 +142,33 @@ export class ZhaiyiSortie {
     pulseAura(targets: readonly HeroTarget[]): ZhaiyiAura | null {
         if (!this.auraActive) { this.auraContacts.clear(); return null; }
         const inside = new Set<number>(), hurt: Enemy[] = [];
-        const interval = ticks(C.aura.seconds);
+        const interval = ticks(C.aura.seconds * (straightHeroEffects(this.intense)?.auraCadence ?? 1));
+        const percent = straightHeroEffects(this.intense)?.auraPercent ?? C.aura.percent;
         for (const { enemy, at } of targets) {
-            if (enemy.hp <= 0 || Math.hypot(at.x - this.position.x, at.y - this.position.y) > C.aura.radius) continue;
+            if (enemy.hp <= 0 || Math.hypot(at.x - this.position.x, at.y - this.position.y) > this.auraRadius) continue;
             inside.add(enemy.seq);
             const elapsed = (this.auraContacts.get(enemy.seq) ?? 0) + 1;
             this.auraContacts.set(enemy.seq, elapsed);
             if (elapsed % interval !== 0) continue;
             // 按累计百分比取整，让小数伤害在后续跳伤补齐。
-            const pulses = elapsed / interval, amount = enemy.maxHp * C.aura.percent / 100;
+            const pulses = elapsed / interval, amount = enemy.maxHp * percent / 100;
             const damage = Math.floor(pulses * amount) - Math.floor((pulses - 1) * amount);
             if (damage) { enemy.hp -= damage; hurt.push({ ...enemy }); }
         }
         for (const seq of this.auraContacts.keys()) if (!inside.has(seq)) this.auraContacts.delete(seq);
-        return hurt.length ? { type: "zhaiyiAura", hurt } : null;
+        return hurt.length ? { type: "zhaiyiAura", at: { ...this.position }, hurt } : null;
     }
 
     private strike(tick: number, targets: readonly HeroTarget[]): ZhaiyiHit {
         const { x, y } = this.position;
         const target = targets.find(({ enemy, at }) => enemy.seq === this.targetSeq && enemy.hp > 0 &&
-            Math.hypot(at.x - x, at.y - y) <= C.hitRange);
+            Math.hypot(at.x - x, at.y - y) <= C.hitRange * (this.action?.zhaiyiReach ?? 1));
         const event: ZhaiyiHit = { type: "zhaiyiHit", at: { x, y }, hurt: [], tick, direction: this.direction, weakened: false };
         if (!target) return event;
         const enemy = target.enemy;
         enemy.hp -= this.damage;
-        if (enemy.hp > 0 && appearanceSeed(WEAKNESS_SEED, enemy.appearanceSeed, enemy.seq, tick) % 100 < C.weakness.chancePercent) {
+        const chance = straightHeroEffects(this.intense)?.weaknessChance ?? C.weakness.chancePercent;
+        if (enemy.hp > 0 && appearanceSeed(WEAKNESS_SEED, enemy.appearanceSeed, enemy.seq, tick) % 100 < chance) {
             enemy.zhaiyiWeakness = { until: tick + ticks(C.weakness.seconds) };
             enemy.hp = Math.min(enemy.hp, effectiveEnemyMaxHp(enemy, tick));
             event.weakened = true;
@@ -156,8 +183,8 @@ export class ZhaiyiSortie {
         const step = C.walkSpeed * RULE.step, reached = distance <= step;
         this.position.x = reached ? goal.x : before.x + dx / distance * step;
         this.position.y = reached ? goal.y : before.y + dy / distance * step;
-        if (this.position.y <= MOUTH.y) {
-            const { left, right } = roadFootprintBounds(this.position.y, FOOTPRINT);
+        if (this.position.y <= this.road.endY) {
+            const { left, right } = this.road.roadFootprintBounds(this.position.y, FOOTPRINT);
             this.position.x = Math.max(left, Math.min(right, this.position.x));
         }
         this.direction = walkDirection(this.position.x - before.x, this.position.y - before.y, this.direction);

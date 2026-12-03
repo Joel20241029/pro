@@ -1,14 +1,26 @@
 /** 玩家在之家选择的守夜打法，也是存档标识。缺少选择的村庄沿用旋甩；变更标识会影响旧档。 */
 export const PATROL_MODE = { spin: "spin", rapid: "rapid" } as const;
 export type PatrolMode = typeof PATROL_MODE[keyof typeof PATROL_MODE];
+/** 商城结果卡与之家技能列表共用展示文案和既有插画。按当前两个可选招式排序。 */
+/** 单人旋甩从村民原稿沿用秃头背影，战场与技能卡共用这张帧。 */
+export const PATROL_SPIN_ACTOR_FRAME = "hd_elite_male_up_idle";
+export const PATROL_CARD_ART = {
+    spin: { name: "淡紫儿飞速旋转", icon: PATROL_SPIN_ACTOR_FRAME },
+    rapid: { name: "城门连发", icon: "patrol_rapid_gun" }
+} as const;
 
-/** 黄衣、青衣、红衣各一张背向整人图，按原外观池顺序供出征、速射和面板共用。 */
-export const PATROL_ACTOR_FRAMES = ["patrol_walk_idle", "patrol_walk_shuffle_idle", "patrol_walk_waddle_idle"] as const;
+/** 新旋甩在到点时直接就位。标记冻结每场的出场时机，已有夜战仍按进出房屋的路径重演。 */
+export const PATROL_SPIN_COUNTDOWN = "AT_COUNTDOWN_END" as const;
+/** 新开夜冻结为单人，已有夜的无标记和倒计时标记继续使用各自的双人重演。 */
+export const PATROL_SPIN_SOLO = "SOLO_COUNTDOWN" as const;
+
+/** 复用村民的静止帧，供出征、速射和面板共用。调整顺序改变表现选人，不影响驻人或战斗。 */
+export const PATROL_ACTOR_FRAMES = ["hd_red_down_idle", "hd_blue_down_idle", "hd_elite_female_down_idle"] as const;
 
 /** 淡紫儿之家出征配置。时间以战斗秒计，调参后用同种子对照漏门和出征人数。 */
 export const PATROL = {
     building: "淡紫儿之家", actor: "淡紫儿", role: "淡紫队长", appoint: "任命淡紫队长",
-    // 开村配发 1 级空岗；首次升级沿用原巡防升级费用。
+    // 开村配发 1 级；首次升级沿用原巡防升级费用。
     startLevel: 1,
     powerShare: .45, strongBonus: .15,
     first: 3, interval: 7.5, minimum: 4.5, nimbleBonus: .08,
@@ -37,7 +49,7 @@ export const PATROL = {
     },
     // 双人旋转按战斗步推进。冷却来自补员，后期每级仍加伤害，补员趋近保底时间。
     spin: {
-        name: "淡紫儿飞速旋转",
+        name: PATROL_CARD_ART.spin.name,
         // 瞄准采用固定守夜常速的一半。弧顶与横摆以逻辑像素计，只影响飞行演出。
         aimSpeedRatio: .5, arcHeight: 155, arcSway: 70,
         damageGrowth: .16, earlyDamageGrowth: .24,
@@ -45,7 +57,7 @@ export const PATROL = {
         interval: 4.5, intervalGrowth: .16, intervalFloor: 3.2, minimum: 2.8,
         // 落地按足点判断圈内所有活怪。半径为地图参考像素，调整会改变命中范围。
         radius: 90,
-        // 按村庄双排布局从左上房屋的右侧门口进出。集合点继续对齐城门下方的拖拽区。
+        // 房门坐标供旧夜回放。集合点是新旧两种出场共用的发射位。
         house: { x: 190, y: 926 }, houseExit: { x: 224, y: 931 }, center: { x: 360, y: 910 },
         exitOffset: 9, shoulder: 43, orbitDepth: 19, walkSpeeds: [72, 78, 82, 87],
         flight: 1.7, flightByDistance: .55,

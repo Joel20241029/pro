@@ -1,14 +1,15 @@
 import { FACTORY_NAME } from "../../config/RuleConfig";
 import { STARTER_AMMO, TOWER_AMMO, TOWER_BUILD_COINS } from "../../config/DefenseConfig";
 import { towerStats } from "../../game/TowerStats";
-import { patrolCaptain, patrolCost } from "../../game/PatrolRules";
+import { selectedPatrolMode } from "../../game/PatrolSkills";
+import { patrolCost } from "../../game/PatrolRules";
 import { PATROL } from "../../config/PatrolConfig";
 import { HERO } from "../../config/HeroConfig";
 import { capacity, person } from "../../game/VillageRules";
 import { replacementOperators } from "../../game/VillageJobs";
 import { GameState, ownsTowerAmmo } from "../../game/GameState";
-import { RULE, TOWERS, TowerKind } from "../../game/GameConfig";
-import { gateCapacity, gateRepairQuote, levelPower, repairCost, residentialCost, residentialUpgradeReason, upgradeCost, upgradeUnavailableReason } from "../../game/Growth";
+import { RULE, TowerKind } from "../../game/GameConfig";
+import { gateCapacity, gateRepairQuote, repairCost, residentialCost, residentialUpgradeReason, upgradeCost, upgradeUnavailableReason } from "../../game/Growth";
 import { C, UI } from "../UiTheme";
 import { PATROL_BOOTH_FRAME } from "../BuildingLayout";
 import { FACTORY_FRAME, HERO_COMMITTEE_FRAME } from "../config/VillageSceneConfig";
@@ -22,6 +23,14 @@ import type { CoinCost } from "../UiWidgets";
 
 /** 弹药单列卡片承载大图和操作，比较区独立于列表滚动。单位为逻辑像素。 */
 const AMMO_LAYOUT = { top: 116, row: 140, step: 152, listMax: 368, gap: 14, compare: 190, safeMargin: 32 } as const;
+
+export function houseExpansionSpend(s: GameState) {
+    return {
+        title: "增建民居", actionText: "确认增建", image: "motion_house_body",
+        detail: capacity(s) < RULE.populationCap ? "住房 +1" : "住房容量已满",
+        coins: residentialCost(s.houses).coins, showBadge: true
+    };
+}
 
 export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, availableHeight: number) {
     const day = s.phase === "DAY";
@@ -41,8 +50,9 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
         const details = ctx.ui.label(box, description, 175, 111, 355, 30, C.cream, true, 92);
         details.align = "center";
         if (!to) {
-            const damage = TOWERS[kind].damage;
-            ctx.ui.label(box, `基础伤害 ${growthPreview(Math.floor(damage * levelPower(level)), Math.floor(damage * levelPower(level + 1)))}`,
+            const operator = tower?.operator ? person(s, tower.operator) : undefined;
+            const current = towerStats(s, kind, level, operator), next = towerStats(s, kind, level + 1, operator);
+            ctx.ui.label(box, `单发伤害 ${growthPreview(Math.floor(current.damage), Math.floor(next.damage))}`,
                 34, 213, 518, 26, C.green, true, 40).align = "center";
         }
         if (cost.coins) ctx.ui.coinCost(box, s, cost, 101, footer - 86, 384, 50);
@@ -76,18 +86,18 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
                 action: () => ctx.confirmSpend({ title: "升级城门", actionText: "确认升级", image: "motion_gate_body",
                     detail: gateEffect, coins: gateCost.coins, showBadge: true }, () => ctx.send({ type: "BUILD", kind: "GATE" })) }
         ];
-        const level = s.patrol.level, captain = patrolCaptain(s);
+        const level = s.patrol.level, mode = selectedPatrolMode(s);
         entries.unshift({
             id: "PATROL", icon: PATROL_BOOTH_FRAME,
             title: `${PATROL.building} · ${amount(level)} 级`,
-            effect: captain ? `队长 · ${coloredName(captain)}` : `${PATROL.role}待任命`,
+            effect: mode ? `已选用 · ${PATROL[mode].name}` : "尚未学会技能",
             cost: patrolCost(s), reason: null, verb: "去查看", action: () => ctx.open({ type: "patrol", back: p })
         });
         entries.unshift({ id: "HERO_COMMITTEE", icon: HERO_COMMITTEE_FRAME, title: HERO.committeeName,
-            effect: HERO.name + " · 自动出战", cost: null, reason: null, verb: "去查看",
+            effect: "查看和安排英雄", cost: null, reason: null, verb: "去查看",
             action: () => ctx.open({ type: "heroCommittee", back: p }) });
         const houseCost = residentialCost(s.houses), repair = gateRepairQuote(s);
-        const houseEffect = capacity(s) < RULE.populationCap ? "住房 +1" : "住房容量已满";
+        const expansion = houseExpansionSpend(s);
         const confirmRepair = (full: boolean) => {
             const restored = full ? repair.maximum : Math.min(repair.maximum, s.gate + repair.perRepair);
             ctx.confirmSpend({
@@ -98,11 +108,9 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
         };
         entries.push(
             { id: "HOUSE", icon: "motion_house_body", title: `民居扩建 · ${amount(s.houses)} 级`,
-                effect: houseEffect, cost: houseCost,
-                reason: residentialUpgradeReason(s), verb: "增建", action: () => ctx.confirmSpend({
-                    title: "增建民居", actionText: "确认增建", image: "motion_house_body", detail: houseEffect,
-                    coins: houseCost.coins, showBadge: true
-                }, () => ctx.send({ type: "BUILD", kind: "HOUSE" })) },
+                effect: expansion.detail, cost: houseCost,
+                reason: residentialUpgradeReason(s), verb: "增建",
+                action: () => ctx.confirmSpend(expansion, () => ctx.send({ type: "BUILD", kind: "HOUSE" })) },
             { id: "REPAIR", icon: "motion_gate_body", title: "修复城门", effect: `当前耐久 ${amount(s.gate)}/${amount(gateCapacity(s))}`, cost: s.gate >= gateCapacity(s) ? null : { coins: repairCost(s) },
                 reason: !day ? "请在白天修门" : s.gate >= gateCapacity(s) ? "城门完好，无需修复" : s.coins < repairCost(s) ? "尔币不足" : null, verb: "修复", action: () => confirmRepair(false) }
         );
@@ -138,7 +146,7 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
     if (p.type === "tower") {
         const hints = towerActionHints(state, index, blocked);
         const box = ctx.modal(equipped ? "石炮塔" : "空塔位", "", true,
-            { width: UI.panelWidth, height: equipped ? 720 : 480 }, "建成后自动补上可用成年人。白天可换装已拥有的弹药。升级塔身只强化本塔，同种弹药的等级全村共享。每秒攻击按战斗时间计算。");
+            { width: UI.panelWidth, height: equipped ? 720 : 480 }, "建成后自动补上可用成年人。进村民名册可调整驻守，主动撤岗的塔会留空。白天可换装拥有的弹药。同种弹药等级全村共享。");
         if (p.back) ctx.ui.backButton(box, () => ctx.open(p.back!, true));
         const profile = card(box, 115, equipped ? 157 : 250);
         ctx.ui.image(profile, "cannon_portrait", 18, 10, equipped ? 133 : 222);
@@ -162,17 +170,22 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
         if (hints.ammo) ctx.ui.cellActionBadge(ammoRow, "TowerAmmoActionHint");
         const garrison = card(box, 370, 91);
         if (operator) ctx.ui.image(garrison, ctx.art.portraitId(operator), 16, 8, 74);
-        ctx.ui.label(garrison, operator ? coloredName(operator) : "无人驻守", 104, 5, 300, 30, C.ink, true, 43);
-        ctx.ui.label(garrison, operator ? "驻塔" : "停火", 104, 48, 300, 24, operator ? C.muted : C.red, false, 35);
-        ctx.ui.button(garrison, "选村民", 421, 17, 143,
-            () => ctx.open({ type: "operators", index, back: p }), C.muted, 56,
-            !blocked && replacementOperators(state, index).length > 0);
+        const operatorName = ctx.ui.label(garrison, operator ? coloredName(operator) : "无人驻守", 104, 9, 300, 30, C.ink, true, 37);
+        operatorName.wordWrap = false; operatorName.overflow = Laya.Text.SHRINK;
+        ctx.ui.label(garrison, operator ? "驻塔" : "停火", 104, 49, 300, 24, operator ? C.muted : C.red, false, 30);
+        const staff = ctx.ui.button(garrison, "安排驻守", 421, 17, 143,
+            () => ctx.open({ type: "people", rosterTarget: "tower", index, preview: operator?.id, rosterFocus: operator?.id, back: p }), C.muted, 56,
+            !blocked && (!!operator || replacementOperators(state, index).length > 0));
+        staff.name = "TowerRosterLink";
         if (hints.staff) ctx.ui.cellActionBadge(garrison, "TowerStaffActionHint");
         const stats = towerStats(state, equipped, tower.level, operator), combat = card(box, 472, 115);
         const entries = [["单发伤害", Math.floor(stats.damage)], ["每秒攻击", (operator ? stats.speed / stats.interval : 0).toFixed(2)], ["射程", Math.round(stats.range)]];
+        const inset = UI.frameText.compactX, columnWidth = (combat.width - 2 * inset) / entries.length;
         entries.forEach(([name, value], i) => {
-            ctx.ui.label(combat, String(name), i * 194 + 9, 10, 190, 25, C.muted, false, 40).align = "center";
-            ctx.ui.label(combat, String(value), i * 194 + 9, 51, 190, 33, C.green, true, 48).align = "center";
+            const x = inset + i * columnWidth;
+            ctx.ui.label(combat, String(name), x, 12, columnWidth, 25, C.muted, false, 38).align = "center";
+            const number = ctx.ui.label(combat, String(value), x, 51, columnWidth, 33, C.green, true, 48);
+            number.align = "center"; number.wordWrap = false; number.overflow = Laya.Text.SHRINK;
         });
         if (operator && stats.speed !== 1) {
             const bonus = Math.round((stats.speed - 1) * 100);
@@ -233,7 +246,7 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
         const title = ctx.ui.label(face, `${item.name} · ${amount(state.ammoLevels[kind])} 级`, 137, 18, copyWidth, 29, C.ink, true, 43);
         const effect = ctx.ui.label(face, item.effect, 137, 65, copyWidth, 24, C.muted, false, 36);
         for (const text of [title, effect]) { text.wordWrap = false; text.overflow = Laya.Text.SHRINK; }
-        if (equippedHere) ctx.ui.label(face, "✓ 已装备", 137, 104, copyWidth, 22, C.green, true, 31);
+        if (equippedHere) ctx.ui.label(face, "✓ 已装备", 137, 104, copyWidth, 22, C.green, true, 25);
         if (day) {
             ctx.ui.button(tile, "升级" + item.name, actionX, equippedHere ? 43 : 77, 154,
                 () => ctx.open({ type: "ammoUpgrade", index, id: kind, back: p }), equippedHere ? C.gold : C.muted, 50, !blocked);
@@ -250,9 +263,9 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
     const comparisonY = layout.top + listHeight + layout.gap;
     if (comparing) {
         const comparison = card(box, comparisonY, layout.compare);
-        ctx.ui.label(comparison, "换装预览", 24, 6, 182, 27, C.ink, true, 38);
-        ctx.ui.label(comparison, "当前", 239, 6, 128, 23, C.muted, true, 38).align = "right";
-        ctx.ui.label(comparison, "换装后", 443, 6, 121, 23, C.ink, true, 38).align = "right";
+        ctx.ui.label(comparison, "换装预览", 24, 11, 182, 27, C.ink, true, 34);
+        ctx.ui.label(comparison, "当前", 239, 11, 128, 23, C.muted, true, 34).align = "right";
+        ctx.ui.label(comparison, "换装后", 443, 11, 121, 23, C.ink, true, 34).align = "right";
         const current = towerStats(state, equipped!, tower.level, operator), next = towerStats(state, selected, tower.level, operator);
         const entries: [string, string, string][] = [
             ["单发伤害", String(Math.floor(current.damage)), String(Math.floor(next.damage))],
@@ -260,13 +273,13 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
             ["射程", String(Math.round(current.range)), String(Math.round(next.range))]
         ];
         if (showSlow) entries.push(["命中减速", Math.round(current.slow * 100) + "%", Math.round(next.slow * 100) + "%"]);
-        else entries.push(["溅射半径", String(TOWERS[equipped!].splash), String(TOWERS[selected].splash)]);
+        else entries.push(["溅射半径", String(current.splash), String(next.splash)]);
         entries.forEach(([label, before, after], i) => {
-            const y = 44 + i * 34, delta = parseFloat(after) - parseFloat(before);
-            ctx.ui.label(comparison, label, 25, y, 207, 25, C.ink, false, 33);
-            ctx.ui.label(comparison, before, 239, y, 128, 26, C.muted, false, 33).align = "right";
-            ctx.ui.label(comparison, "→", 378, y, 48, 23, C.muted, false, 33).align = "center";
-            ctx.ui.label(comparison, after, 434, y, 130, 26, delta > 0 ? C.green : delta < 0 ? C.red : C.ink, true, 33).align = "right";
+            const y = 47 + i * 33, delta = parseFloat(after) - parseFloat(before);
+            ctx.ui.label(comparison, label, 25, y, 207, 25, C.ink, false, 32);
+            ctx.ui.label(comparison, before, 239, y, 128, 26, C.muted, false, 32).align = "right";
+            ctx.ui.label(comparison, "→", 378, y, 48, 23, C.muted, false, 32).align = "center";
+            ctx.ui.label(comparison, after, 434, y, 130, 26, delta > 0 ? C.green : delta < 0 ? C.red : C.ink, true, 32).align = "right";
         });
     }
 }

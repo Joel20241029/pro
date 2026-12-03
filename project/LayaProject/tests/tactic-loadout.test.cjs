@@ -25,10 +25,10 @@ const equip = (s, id, slot) => applyCommand(s, { type: 'TACTIC_EQUIP', id, slot 
 test('slot thresholds, each exact cost, duplicate validation and compatibility with the saved night', () => {
     assert.throws(() => unlock(village(14), 1), /还需守住 1 波/);
     const middle = village(15);
-    middle.coins = 119;
+    middle.coins = 104;
     assert.throws(() => unlock(middle, 1), /还缺 1 尔币/);
-    assert.equal(middle.coins, 119);
-    middle.coins = 120;
+    assert.equal(middle.coins, 104);
+    middle.coins = 105;
     unlock(middle, 1);
     assert.deepEqual([middle.coins, middle.tactics.extraSlots], [0, [null]]);
     assert.throws(() => unlock(middle, 1), /按顺序/);
@@ -39,14 +39,14 @@ test('slot thresholds, each exact cost, duplicate validation and compatibility w
     const s = village(35);
     assert.throws(() => unlock(s, 2), /按顺序/);
     unlock(s, 1);
-    s.coins = 234;
+    s.coins = 209;
     assert.throws(() => unlock(s, 2), /还缺 1 尔币/);
-    assert.equal(s.coins, 234);
-    s.coins = 235;
+    assert.equal(s.coins, 209);
+    s.coins = 210;
     unlock(s, 2);
     assert.deepEqual([s.coins, s.tactics.extraSlots], [0, [null, null]]);
     assert.throws(() => equip(s, DEFAULT_TACTIC, 2), /已携带/);
-    s.coins = 105;
+    s.coins = tacticDefinition(RAGE_TACTIC).coins + tacticDefinition(SHIELD_TACTIC).coins;
     learn(s, RAGE_TACTIC, 1);
     learn(s, SHIELD_TACTIC, 2);
     applyCommand(s, { type: 'TACTIC_CLEAR_SLOT', slot: 1 });
@@ -95,7 +95,7 @@ test('cooldown-only tactics recharge independently and can rotate beyond three t
     assert(fresh.canCast(DEFAULT_TACTIC));
 });
 
-test('nine-second hold stops walk and progress for live and newly spawned enemies while tower shots still land', () => {
+test('ten-and-a-half-second hold stops walk and progress for live and newly spawned enemies while tower shots still land', () => {
     const s = village(50);
     learn(s, MIND_LOCK_TACTIC, 0);
     applyCommand(s, { type: 'NIGHT' });
@@ -107,7 +107,7 @@ test('nine-second hold stops walk and progress for live and newly spawned enemie
     const duration = tacticDefinition(MIND_LOCK_TACTIC).ticks;
     b.bell();
     for (let i = 0; i < duration; i++) b.step();
-    assert.equal(duration * RULE.step, 9);
+    assert.equal(duration * RULE.step, 10.5);
     assert.deepEqual([boss.progress, boss.walkDistance], [160, 45]);
     assert(boss.hp < boss.maxHp, 'towers continued firing');
     assert(boss.summoned > 0, 'boss still summons while rooted');

@@ -6,7 +6,6 @@ interface PatrolHop { at: number; seconds: number; dx: number; dy: number; dista
 interface Defeat { enemy: Enemy; fatal: Shot | null; started: number | null; hop?: PatrolHop; }
 export interface ZhouLoveCue { cleared: boolean; age: number; }
 const HERO_FACING = { RIGHT: { x: 1, y: 0 }, LEFT: { x: -1, y: 0 }, UP: { x: 0, y: -1 }, DOWN: { x: 0, y: 1 } } as const;
-const HERO_IMPACT_SECONDS = TOWER_IMPACT.ARROW.frameCount / TOWER_IMPACT.ARROW.fps;
 /** 独立视觉时间线。死亡快照不进入 simulation.enemies；保留统一死亡位置供迟到弹道使用。 */
 export class CombatPresentation {
     private battle: BattleSimulation | null = null;
@@ -25,7 +24,7 @@ export class CombatPresentation {
     private loveTargets = new Map<number, { cleared: boolean; started: number }>();
     private burstTargets = new Map<number, number>();
     private patrolHits = new Map<number, { started: number; recoil: { dx: number; dy: number; pixels: number } | null }>();
-    private heroHits = new Map<number, { started: number; dx: number; dy: number; delivery: boolean; electric: boolean }>();
+    private heroHits = new Map<number, { started: number; dx: number; dy: number; pixels: number; delivery: boolean; electric: boolean }>();
     sync(battle: BattleSimulation | null, events: CombatFeedback[]) {
         if (battle !== this.battle || !battle) {
             this.battle = battle; this.shots.clear(); this.deaths.clear(); this.deathPositions.clear(); this.flashes.clear(); this.retired.clear();
@@ -72,17 +71,20 @@ export class CombatPresentation {
                     this.burstTargets.set(enemy.seq, this.clock);
                     this.immediateHit(enemy);
                 }
-            } else if (event.type === 'heroHit' || event.type === 'deliveryHit') {
+            } else if (event.type === "heroHit" || event.type === "deliveryHit" || event.type === "zhaoHit" || event.type === "zhaoFall" ||
+                event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "zhaiyiAura" || event.type === "erbaiHit") {
                 for (const enemy of event.hurt) {
                     if (this.retired.has(enemy.seq)) continue;
                     const point = enemyPoint(enemy);
                     let dx = point.x - event.at.x, dy = point.y - event.at.y;
-                    if (dx === 0 && dy === 0) ({ x: dx, y: dy } = HERO_FACING[event.direction]);
-                    this.heroHits.set(enemy.seq, { started: this.clock, dx, dy, delivery: event.type === 'deliveryHit',
-                        electric: event.type === 'heroHit' && event.electric === true });
+                    if (Math.hypot(dx, dy) < 1) ({ x: dx, y: dy } = "direction" in event ? HERO_FACING[event.direction] : HERO_FACING.UP);
+                    const spec = FEEDBACK.heroRecoil, distance = ENEMIES[enemy.kind].boss ? spec.bossPixels : spec.commonPixels;
+                    this.heroHits.set(enemy.seq, { started: this.clock, dx, dy,
+                        pixels: distance * (event.type === "zhaiyiAura" ? spec.auraShare : 1), delivery: event.type === "deliveryHit",
+                        electric: event.type === "heroHit" && event.electric === true });
                     this.immediateHit(enemy);
                 }
-            } else if (event.type === 'blast' || event.type === 'poison' || event.type === 'zhaoHit' || event.type === 'zhaoFall' || event.type === 'ernanHit' || event.type === 'zhaiyiHit' || event.type === 'zhaiyiAura') {
+            } else if (event.type === "blast" || event.type === "poison") {
                 event.hurt.forEach(enemy => this.immediateHit(enemy));
             } else if (event.type === 'zhouLove') {
                 for (const enemy of event.targets) {
@@ -121,7 +123,7 @@ export class CombatPresentation {
             if (this.clock - hit.started >= (hit.recoil ? Math.max(spec.seconds, spec.recoilSeconds) : spec.seconds)) this.patrolHits.delete(seq);
         }
         for (const [seq, hit] of this.heroHits)
-            if (this.clock - hit.started >= (hit.electric ? FEEDBACK.electricImpactSeconds : HERO_IMPACT_SECONDS)) this.heroHits.delete(seq);
+            if (this.clock - hit.started >= Math.max(FEEDBACK.heroRecoil.seconds, hit.electric ? FEEDBACK.electricImpactSeconds : 0)) this.heroHits.delete(seq);
         for (const [seq, cue] of this.loveTargets) {
             const seconds = cue.cleared ? FEEDBACK.impact.frameCount / FEEDBACK.impact.fps : FEEDBACK.loveHeal.seconds;
             if (this.clock - cue.started >= seconds) this.loveTargets.delete(seq);
@@ -162,7 +164,7 @@ export class CombatPresentation {
         const y = hit.dy * verticalScale, distance = Math.hypot(hit.dx, y);
         const strength = age < spec.peakSeconds ? Math.sin(age / spec.peakSeconds * Math.PI / 2)
             : Math.max(0, (spec.seconds - age) / (spec.seconds - spec.peakSeconds)) ** 2;
-        const scale = !hit.electric && distance > 0 ? strength * spec.pixels / distance : 0;
+        const scale = distance > 0 ? strength * hit.pixels / distance : 0;
         const impact = { age, x: hit.dx * scale, y: y * scale, delivery: hit.delivery };
         return hit.electric ? { ...impact, electric: true } : impact;
     }

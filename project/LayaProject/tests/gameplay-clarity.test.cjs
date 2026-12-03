@@ -3,12 +3,13 @@ const compiled = process.env.DAIDAI_TEST_BUILD;
 if (!compiled) throw new Error('Set DAIDAI_TEST_BUILD to the compiled project under Downloads');
 const { RULE, TOWERS, PADS } = require(path.join(compiled, 'game/GameConfig.js'));
 const { FIXED_NIGHT, TOWER_BUILD_COINS } = require(path.join(compiled, 'config/DefenseConfig.js'));
-const { TACTIC_SLOTS, tacticCooldownTicks } = require(path.join(compiled, 'config/TacticConfig.js'));
+const { TACTIC_SLOTS, tacticCooldownTicks, tacticDefinition } = require(path.join(compiled, 'config/TacticConfig.js'));
 const { createGame, applyCommand, birthUnavailableReason } = require(path.join(compiled, 'game/VillageRules.js'));
 const { BattleSimulation, pointAt, PATH_LENGTH } = require(path.join(compiled, 'game/BattleSimulation.js'));
 const { GameSession } = require(path.join(compiled, 'game/GameSession.js'));
 const { SaveStore, canonical } = require(path.join(compiled, 'storage/SaveStore.js'));
 const { upgradeCost, upgradeUnavailableReason } = require(path.join(compiled, 'game/Growth.js'));
+const { learnPatrol } = require('./helpers/patrol-skills.cjs');
 
 function session() {
     const values = new Map(), store = new SaveStore({ read: k => values.get(k) ?? null, write: (k, v) => values.set(k, v) });
@@ -81,7 +82,11 @@ test('every pause freezes bell and attacks; tower swaps retain current charge an
 test('bell increases actual fire rate by 50%, damage stays unchanged', () => {
     const results = [];
     for (const bell of [false, true]) {
-        const b = longBattle(); b.base.towers.slice(1).forEach(t => t.operator = null);
+        const s = createGame(7);
+        const { WAVE_RHYTHM } = require(path.join(compiled, 'config/DefenseConfig.js'));
+        const { generateWave } = require(path.join(compiled, 'game/WaveGenerator.js'));
+        s.wave = generateWave(s, WAVE_RHYTHM.fixed);
+        const b = longBattle(s); b.base.towers.slice(1).forEach(t => t.operator = null);
         const op = b.base.people.find(p => p.id === b.operators[0]); op.traits = ['trait_crafty']; op.quality = "COMMON";
         let progress = 0, distance = Infinity;
         for (let at = 0; at < PATH_LENGTH; at++) {
@@ -198,7 +203,7 @@ test('the patrol card opens from the construction list without materials and ret
     view.open({ type: 'build' });
     assert(card());
 
-    const s = game.state;
+    const s = learnPatrol(game.state);
     s.coins = 0;
     const build = { type: 'build', scroll: 14 };
     view.open(build);
@@ -293,6 +298,7 @@ test('the patrol card opens from the construction list without materials and ret
 
 test('patrol house selection stays visible, fits a short screen and preserves prepared goods on rapid nights', () => {
     const { game } = session(), view = panelView(game);
+    learnPatrol(game.state, true);
     view.ui.image = imageNode;
     const detail = { type: 'patrol' };
     view.art.portraitId=p=>p.id;
@@ -307,23 +313,23 @@ test('patrol house selection stays visible, fits a short screen and preserves pr
     assert(view.box.height <= short.safeBottom-short.safeTop);
     assert(find(game.state.patrol.captain));
     assert.match(copy(),/淡紫儿飞速旋转/); assert.doesNotMatch(copy(),/城门连发/);
-    find('button:切换打法').event('click');
+    find('button:管理技能').event('click');
     assert.equal(view.current.type,'patrolModes');
     assert(find('PatrolMode:rapid').y >= find('PatrolMode:spin').y + find('PatrolMode:spin').height);
     assert.equal(view.box.getChildByName('button:选用'), undefined);
-    assert.equal(find('PatrolMode:spin').getChildByName('button:选用'), undefined);
+    assert(!find('PatrolSkillEquip:spin').mouseEnabled);
     const { coins } = game.state;
-    find('PatrolMode:rapid').getChildByName('button:选用').event('click');
+    find('PatrolSkillEquip:rapid').event('click');
     assert.equal(game.state.patrol.mode,'rapid'); assert.equal(view.current,detail);
     assert.equal(game.state.coins, coins);
     assert(find('PatrolBuffActionHint'));
-    find('button:切换打法').event('click');
+    find('button:管理技能').event('click');
     assertCellBadge(find('PatrolMode:spin'), 'PatrolBuffActionHint');
     find('PatrolModesBack').event('click');
     assert.match(copy(),/城门连发/); assert.match(copy(),/伤害、范围提升 · 下次旋甩生效/);
     game.command({type:'NIGHT'}); view.open(detail);
     assert.match(copy(),/下次旋甩生效/);
-    find('button:查看打法').event('click'); assert.equal(find('button:选用'), undefined);
+    find('button:管理技能').event('click'); assert.equal(find('PatrolSkillEquip:spin'), undefined);
     find('PatrolModesBack').event('click');
     find('button:升级').event('click'); assert(!find('button:确认升级').handlers.click);
     assert.equal(game.state.patrol.level,1);
@@ -357,13 +363,13 @@ test('night controls retain independent pause reasons and combat actions on the 
     assert(!game.pauses.has('USER')); assert(game.pauses.has('CHOICE'));
     game.resume('CHOICE'); draw();
     while (game.battle.bellTicks) game.update(RULE.step);
-    hud.update(); assert.equal(heartFace().getChildByName('HeartState').text, '冷却 12秒');
+    hud.update(); assert.equal(heartFace().getChildByName('HeartState').text, '冷却 10秒');
     assert.equal(button('全塔加班').mouseEnabled,false); assert.equal(heartFace().getChildByName('buttonSkin').filters.length,1);
     while (game.battle.tacticCooldownTicks) game.update(RULE.step);
     hud.update(); assert.equal(heartFace().getChildByName('HeartState').text, '就绪');
     button('全塔加班').event('click'); assert.equal(game.battle.usesLeftFor(game.battle.tactic), null);
     while (game.battle.bellTicks) game.update(RULE.step);
-    hud.update(); assert.equal(heartFace().getChildByName('HeartState').text, '冷却 12秒');
+    hud.update(); assert.equal(heartFace().getChildByName('HeartState').text, '冷却 10秒');
     game.newVillage(); assert.equal(hud.node.getChildByName('NightControls'),undefined);
     for(const name of ['村民','家庭','建设','家谱']) assert(hud.node.getChildByName('button:'+name));
 });
@@ -374,6 +380,7 @@ test('night footer centers one to three equipped skills between separate exit an
     const ids = [DEFAULT_TACTIC, SHIELD_TACTIC, RAGE_TACTIC];
     for (const count of [1, 2, 3]) {
         const { game } = session(), view = panelView(game);
+        learnPatrol(game.state);
         view.ui.image = imageNode;
         game.state.tactics = { learned: ids.slice(0, count), equipped: DEFAULT_TACTIC, extraSlots: ids.slice(1, count) };
         game.command({ type: 'NIGHT' });
@@ -436,6 +443,7 @@ test('empty tower plus keeps its phase, fixed hit bounds and disappears after co
 });
 test('action badges follow the pressed button face, sit on its upper-right corner and update after resources change',()=>{
     const {game}=session(),view=panelView(game),hud=new GameHud(game,view.art,view.ui,view,()=>{});
+    learnPatrol(game.state);
     view.art.contentBounds=()=>({rect:{w:64,h:64},sourceSize:{w:64,h:64},trimOffset:{x:0,y:0}});view.art.get=()=>({});
     const layout={mapTop:280,footerTop:980,gateY:680,height:1280,safeTop:0,dateY:42,resourcesY:124};
     const anchors={towerAnchor:i=>PADS[i],gateAnchor:()=>({x:360,y:680})};
@@ -497,13 +505,20 @@ test('leaving a pressed button, ranking entry or tower cancels the engine click 
     // Label anchors are a fixture; touch targets retain the 2D scene pad offset.
     const anchors = { towerAnchor: i => PADS[i], gateAnchor: () => ({ x: 360, y: 680 }) };
     hud.draw(game.state, layout, { pads: PADS }, anchors);
+    const toggle = hud.node.getChildByName('SideMenuLayer').getChildByName('SideMenuToggle');
+    assert.equal(toggle.getChildByName('buttonFace').getChildByName('buttonText').text, '功能');
+    assert.equal(hud.featureTarget('RankingButton'), toggle);
+    toggle.event('click', { touchId: 42 });
+    hud.clear(); hud.draw(game.state, layout, { pads: PADS }, anchors);
+    assert.equal(hud.node.getChildByName('SideMenuLayer').getChildByName('SideMenuToggle').getChildByName('buttonFace').getChildByName('buttonText').text, '收起');
+    view.clickSounds = 0;
     const resources = hud.node.getChildByName('VillageResourceReadout');
     assert.equal(hud.coinIcon.parent.parent, resources);
     assert(resources.getChildByName('readout:icon_population'));
     assert(hud.node.getChildByName('VillageStatusChip'));
     const { tower: target } = require(path.join(compiled, 'view/config/HudConfig.js')).HUD;
     const tower = hud.node.children.find(n => n.x === PADS[0].x + target.hitX && n.y === PADS[0].y + target.hitY && n.width === target.hitWidth);
-    const entries = [hud.node.getChildByName('button:设置'), hud.node.getChildByName('RankingButton'), tower];
+    const entries = [hud.node.getChildByName('button:设置'), hud.featureTarget('RankingButton'), tower];
     const cancelled = [];
     Laya.InputManager = { cancelClick: id => cancelled.push(id) };
     for (const [index, entry] of entries.entries()) {
@@ -538,6 +553,36 @@ test('leaving a pressed button, ranking entry or tower cancels the engine click 
     button.event('out'); // ScrollList already cancelled its pointer and sends a visual reset without event data.
     assert.deepEqual([face.scaleX,face.scaleY],[1,1]);
     assert.deepEqual(cancelled, [0, 1, 2]);
+});
+
+test('expanded side features retain full vertical buttons beyond the wall and expose the real guide target', () => {
+    const { game } = session(), view = panelView(game), opened = [];
+    const { SIDE_FEATURES, TACTIC_UI } = require(path.join(compiled, 'view/config/TacticUiConfig.js'));
+    game.state.legacy.bestNight = game.state.completed = 20;
+    const layout = { mapTop: 0, footerTop: 770, gateY: 670, height: 960, safeTop: 0, resourcesX: 14, resourcesY: 90, statusY: 150, leftControlsY: 200, rightControlsY: 150, rightInset: 0 };
+    const anchors = { towerAnchor: i => PADS[i], gateAnchor: () => ({ x: 360, y: layout.gateY }) };
+    view.ui.image = imageNode; view.open = panel => opened.push(panel);
+    const redraw = () => { hud.clear(); hud.draw(game.state, layout, { pads: PADS }, anchors); };
+    const hud = new GameHud(game, view.art, view.ui, view, redraw);
+    const layer = () => hud.node.getChildByName('SideMenuLayer');
+    const column = () => layer().getChildByName('SideMenuColumn');
+    redraw();
+    assert.equal(column().visible, false);
+    assert.equal(hud.featureTarget('TacticsButton', true), undefined); // The first request expands and redraws.
+    const { size, gap } = TACTIC_UI.side;
+    assert.equal(column().visible, true);
+    assert.equal(column().scrollRect, undefined);
+    assert.deepEqual(column().children.map(node => [node.name, node.y, node.width, node.height]),
+        SIDE_FEATURES.map(({ name }, i) => [name, i * (size + gap), size, size]));
+    const last = hud.featureTarget('ExpeditionButton');
+    assert.equal(last.parent, column());
+    assert(column().y + last.y > layout.gateY);
+    assert.equal(hud.featureTarget('TacticsButton', true), column().getChildByName('TacticsButton'));
+    last.event('click', { touchId: 1 });
+    assert.deepEqual(opened, [{ type: 'expedition' }]);
+    layer().getChildByName('SideMenuToggle').event('click', { touchId: 2 });
+    assert.equal(column().visible, false);
+    assert.equal(hud.featureTarget('TacticsButton', true), undefined); // Repeated guide ticks respect manual collapse.
 });
 
 test('opening and closing help removes only CHOICE, leaving independent pauses intact', () => {
@@ -607,8 +652,8 @@ test('resizing an open guide preserves its panel, scroll list, offset and pause 
     const view = Object.create(GameView.prototype);
     view.handSpeed = { update() {} };
     Object.assign(view, { resources: { ready: () => true }, game, panels, overlay, layout: new GameLayout(window, menu), platform: { window: { ...window, windowHeight: 900, safeArea: { top: 47, bottom: 866 } }, menu },
-        root: new Sprite(), tip: { pos() {} }, results:{observe(){}}, tacticNotices:{observe(){}}, observedVillageRevision: game.villageRevision,
-        village: { scene: { pads: PADS }, relayout() {}, sync() {}, drawScenery() {}, towerAnchor: i => PADS[i], gateAnchor: () => ({ x: 360, y: 680 }) }, updateActors() {} });
+        root: new Sprite(), tip: { pos() {} }, results:{observe(){}}, tacticNotices:{observe(){}}, observedVillageRevision: game.villageRevision, weakGuides: {},
+        village: { scene: { pads: PADS }, relayout() {}, sync() {}, syncRoad() {}, drawScenery() {}, towerAnchor: i => PADS[i], gateAnchor: () => ({ x: 360, y: 680 }) }, updateActors() {} });
     view.hud = new GameHud(game, panels.art, panels.ui, panels, () => view.refresh()); panels.ui.image = imageNode;
     view.resize();
     assert.equal(overlay.getChildAt(0), box); assert.equal(box.getChildByName('ScrollList'), rows);
@@ -618,6 +663,8 @@ test('resizing an open guide preserves its panel, scroll list, offset and pause 
 
 test('night preparation keeps its actions while details and controls open separately',()=>{
     const {game} = session(), view = panelView(game); view.ui.image = imageNode;
+    learnPatrol(game.state, true);
+    view.art.portraitId = () => 'portrait';
     view.resources = { ready:()=>true, states:{night:{phase:'READY'}}, ensure:()=>{} };
     const nodes = node => [node,...node.children.flatMap(nodes)];
     const texts = () => nodes(view.box).map(node => node.text).filter(Boolean);
@@ -649,27 +696,126 @@ test('night preparation keeps its actions while details and controls open separa
     assert(texts().includes('按住城门枪架后拉，持续连发。'));
     view.box.getChildByName('PanelBack').event('click',{});
     assert.equal(view.current,panel); assert.equal(game.state.phase,'DAY');
+    nodes(view.box).find(node => node.name === 'button:设置').event('click',{});
+    assert.equal(view.current.type,'patrol');
+    assert.equal(view.current.back,panel);
+    view.box.getChildByName('PatrolDetailBack').event('click',{});
+    assert.equal(view.current,panel);
+    nodes(view.box).find(node => node.name === 'button:选英雄').event('click', {});
+    assert.equal(view.current.type, 'heroCommittee');
+    assert.equal(view.current.back, panel);
+    assert(nodes(view.box).some(node => node.name === 'HeroRosterShopLink'));
+    view.box.getChildByName('heroCommittee:back').event('click', {});
+    assert.equal(view.current, panel);
+});
+
+test('unknown heroes have no visible identity, details or wish button until their first card', () => {
+    const { game } = session(), view = panelView(game); view.ui.image = imageNode;
+    game.changed = view.refresh;
+    const hero = 'Hero:zhizhuo';
+    const descendants = node => [node, ...node.children.flatMap(descendants)];
+    const text = () => descendants(view.box).map(node => node.text).filter(Boolean);
+    const construction = { type: 'build' };
+    view.open(construction);
+    const row = view.box.getChildByName('ScrollList').content.children.find(card =>
+        descendants(card).some(node => node.text === '文明里村委会'));
+    assert(row && row.mouseEnabled);
+    row.event('click');
+    const roster = view.current;
+    assert.equal(roster.type, 'heroCommittee');
+    assert.equal(roster.back, construction);
+    assert(text().includes('尚未发现') && text().includes('？'));
+    assert(!text().some(label => /智卓|双瓶连挥|资料/.test(label)));
+    const before = game.state.coins;
+    descendants(view.box).find(node => node.name === 'HeroLockedShopLink').event('click');
+    assert.equal(view.current.back, roster);
+    assert.equal(view.current.tab, 2);
+    assert.equal(game.state.coins, before);
+    assert.equal(descendants(view.box).filter(node => node.name.startsWith('CardCatalog:unknown:')).length, 9);
+    assert(!text().some(label => /智卓|飞速旋转|城门连发/.test(label)));
+    assert(!descendants(view.box).some(node => node.name.startsWith('HeroWish:')));
+    game.command({ type: 'DRAW_CARDS', size: 1, starter: true, previousSerial: 0 });
+    assert(descendants(view.box).some(node => node.name === 'HeroWish:' + hero));
+    assert(text().some(label => /智卓/.test(label)));
+    assert(text().includes('飞速旋转') && !text().includes('城门连发'));
+    assert.equal(descendants(view.box).filter(node => node.name.startsWith('CardCatalog:unknown:')).length, 7);
+    view.open({ type: 'heroCommittee', id: hero });
+    assert(text().includes('技能') && text().some(label => /智卓/.test(label)));
+    game.command({ type: 'SPEND_HERO_CARDS', id: hero, stars: 0, generation: 0 });
+    assert.equal(game.state.heroCards.cards[hero], 0);
+    assert(text().includes('技能') && text().some(label => /智卓/.test(label)));
+});
+
+test('hero roster and details reuse the full portrait and closing it preserves the current page', () => {
+    const { game } = session(), view = panelView(game);
+    const hero = 'Hero:songlei', frame = 'portrait_hero_songlei_full';
+    game.state.heroCards.cards[hero] = 1;
+    view.ui.image = (...args) => {
+        const node = imageNode(...args);
+        node.frame = args[1];
+        return node;
+    };
+    const page = { type: 'heroCommittee', scroll: 355 };
+    const card = () => view.box.getChildByName('ScrollList').content.getChildByName('heroCommittee:' + hero);
+    view.open(page);
+    assert(!card().getChildByName('HeroPortrait:' + hero));
+    game.state.openingGuide.complete = true;
+    view.refresh();
+    const tapPortrait = () => {
+        const button = card().getChildByName('HeroPortrait:' + hero);
+        assert.equal(button.frame, frame);
+        button.event('click', { stopPropagation() {} });
+        const viewer = view.box.getChildByName('HeroPortraitMask').getChildByName('panel:英雄立绘');
+        assert.equal(viewer.getChildByName('HeroPortraitFull').frame, frame);
+        viewer.getChildByName('HeroPortraitClose').event('click');
+        assert.equal(view.current, page);
+        assert(!view.box.getChildByName('HeroPortraitMask'));
+        assert.equal(page.scroll, 355);
+    };
+    tapPortrait();
+    page.heroPreview = hero;
+    page.tab = 1;
+    view.refresh();
+    tapPortrait();
+    assert.equal(page.tab, 1);
+    assert.equal(page.heroPreview, hero);
+});
+
+test('the village house can open the existing expansion confirmation and return to the map', () => {
+    const { game } = session(), view = panelView(game); view.ui.image = imageNode; game.changed = view.refresh;
+    const { houseExpansionSpend } = require(path.join(compiled, 'view/panels/BuildingPanels.js'));
+    const expand = () => view.confirmSpend(houseExpansionSpend(game.state), () => view.send({ type: 'BUILD', kind: 'HOUSE' }, false));
+    const before = game.state.houses, wallet = game.state.coins, cost = houseExpansionSpend(game.state).coins;
+    expand();
+    assert.equal(view.current.type, 'spendConfirm'); assert(game.pauses.has('CHOICE'));
+    view.box.getChildByName('button:取消').event('click', {});
+    assert.equal(view.current, null); assert(!game.pauses.has('CHOICE'));
+    assert.equal(game.state.houses, before); assert.equal(game.state.coins, wallet);
+    expand();
+    view.box.getChildByName('button:确认增建').event('click', {});
+    assert.equal(view.current, null); assert(!game.pauses.has('CHOICE'));
+    assert.equal(game.state.houses, before + 1); assert.equal(game.state.coins, wallet - cost);
 });
 
 test('disabled bulk repair has no clickable row behind it and a single repair stays available',()=>{
     const {game} = session(), view = panelView(game); view.ui.image=imageNode;
-    game.state.gate=80; game.state.coins=23; view.open({type:'build'});
+    game.state.gate=80; game.state.coins=20; view.open({type:'build'});
     const construction = view.current;
     const rows=view.box.getChildByName('ScrollList').content.children;
     const row=rows.find(node=>node.getChildByName('button:修一次'));
     assert(row); row.event('click',{}); row.getChildByName('RepairFull').event('click',{});
-    assert.deepEqual([game.state.gate,game.state.coins],[80,23]);
+    assert.deepEqual([game.state.gate,game.state.coins],[80,20]);
     row.getChildByName('button:修一次').event('click',{});
     assert.equal(view.current.type,'spendConfirm');
-    assert.deepEqual([game.state.gate,game.state.coins],[80,23]);
+    assert.deepEqual([game.state.gate,game.state.coins],[80,20]);
     view.box.getChildByName('button:确认修复').event('click',{});
     assert.equal(view.current, construction);
-    assert.deepEqual([game.state.gate,game.state.coins],[120,15]);
-    game.state.coins=16; view.refresh();
+    assert.deepEqual([game.state.gate,game.state.coins],[120,13]);
+    game.state.coins=14; view.refresh();
     const full=view.box.getChildByName('ScrollList').content.children.find(node=>node.getChildByName('RepairFull'));
     full.getChildByName('RepairFull').event('click',{});
     assert.equal(view.current.type,'spendConfirm');
-    assert.deepEqual([game.state.gate,game.state.coins],[120,16]);
+    assert.deepEqual([game.state.gate,game.state.coins],[120,14]);
     view.box.getChildByName('button:确认修满').event('click',{});
     assert.equal(view.current,construction);
     assert.deepEqual([game.state.gate,game.state.coins],[200,0]);
@@ -701,7 +847,8 @@ test('family readiness reorders on entry only; current card data and button stat
     view.layout.safeBottom=view.layout.safeTop+864;view.refresh();
     const list=view.box.getChildByName('ScrollList');
     assert.equal(view.box.height,816);assert(list.content.children[1].y + cards()[1].height <= list.height);
-    assert(cards()[1].children.some(n=>n.text===birthUnavailableReason(game.state,a.id)));
+    const status = cards()[1].children.find(n=>n.text===birthUnavailableReason(game.state,a.id));
+    assert(status && status.y + status.height + 12 <= cards()[1].height);
     game.state.coins=0;view.refresh();assert.equal(cards()[0].name,'family:'+b.id);
     assert(!cards()[0].getChildByName('button:迎接孩子'));assert(cards()[0].children.some(n=>n.text==='尔币不足'));
     view.close();view.open({type:'families',tab:1});assert.equal(cards()[0].name,'family:'+a.id);
@@ -767,6 +914,47 @@ test('family tabs isolate actionable dots and preserve their own scroll position
     assert.equal(rows().offset, 1030);
     assert.equal(canonical([...values]), save);
 });
+test('family panels leave visible gaps between availability, actions, headings and scroll content', () => {
+    const { game } = session(), view = panelView(game), s = game.state;
+    view.ui.image = imageNode; view.art.portraitId = p => p.id;
+    const find = (root, predicate) => [root, ...root.children.flatMap(function descendants(node) {
+        return [node, ...node.children.flatMap(descendants)];
+    })].find(predicate);
+    const separate = (a, b) => assert(a.y + a.height + 8 <= b.y, `${a.name || a.text} overlaps ${b.name || b.text}`);
+    const heading = () => find(view.box, n => n.text === '已有家庭');
+    const list = () => view.box.getChildByName('ScrollList');
+    const arrange = () => view.box.getChildByName('button:安排村民成家');
+
+    for (const safeHeight of [864, 1190]) {
+        view.layout.safeBottom = view.layout.safeTop + safeHeight;
+        view.open({type:'families', tab:0});
+        const hint = find(view.box, n => n.text === '为成年、未退休的单身男女安排成家。');
+        separate(hint, arrange()); separate(arrange(), heading()); separate(heading(), list());
+
+        const free = s.people.filter(p => !s.families.some(f => f.partners.includes(p.id)));
+        s.families.push({id:'1:f2', partners:[free.find(p => p.sex === 'MALE').id, free.find(p => p.sex === 'FEMALE').id], lastBirth:null});
+        const second = [free.find(p => p.sex === 'MALE' && !s.families[1].partners.includes(p.id)),
+            free.find(p => p.sex === 'FEMALE' && !s.families[1].partners.includes(p.id))];
+        const savedNights = second[0].nights;
+        second[0].nights = 0;
+        view.open({type:'families', tab:0});
+        assert.equal(arrange(), undefined);
+        const unavailable = find(view.box, n => n.text === '暂无可成家的单身男女');
+        separate(unavailable.parent, heading()); separate(heading(), list());
+        assert(list().rowVisible(0, 402));
+
+        second[0].nights = savedNights;
+        view.refresh();
+        const onePair = find(view.box, n => n.name === 'button:确认成家').parent;
+        separate(onePair, heading()); separate(heading(), list());
+        assert(list().height > 0);
+
+        view.open({type:'families', tab:1});
+        const stock = view.box.children.find(n => n.getChildByName('readout:icon_house'));
+        separate(stock, list()); assert(list().rowVisible(0, 502));
+        s.families.pop();
+    }
+});
 test('family candidates stay in the family tab and only the second card action commits marriage', () => {
     const { game, values } = session(), view = panelView(game), s = game.state;
     const { canMarry } = require(path.join(compiled, 'game/VillageRules.js'));
@@ -821,51 +1009,33 @@ test('role recommendations shortlist three pending adults by benefit and retain 
     assert.deepEqual(recommendedPeople(people,'SEWING',towers).map(p=>p.id),['elite','first','second']);
     assert.deepEqual(recommendedPeople(people,'SEWING',[]).map(p=>p.id),['elite','guard','first']);
 });
-test('job tabs show incumbents and suitable idle villagers; assignment respects full slots and nighttime', () => {
+test('factory and person detail link to the same tab-free roster and focus the resident', () => {
     const {game} = session(), view = panelView(game), s = game.state;
     view.art.portraitId = q => q.id;
     view.ui.image = imageNode;
-    const byJob = job => s.people.filter(q => q.job === job);
-    const workers = byJob('SEWING');
-    const candidate = { ...workers[0], id: 'sewing:candidate', job: 'WAITING' };
-    s.people.push(candidate);
-    // Add an eligible idling adult after the starter jobs filled automatically.
-    s.towers.forEach(tower => { if (tower.operator === candidate.id) tower.operator = null; });
-    const body = () => view.box.getChildByName('ScrollList').content;
-    const action = label => body().getChildByName('JobCandidate:' + candidate.id).getChildByName('button:' + label);
-    const incumbentRows = () => body().children.filter(row => !row.name && row.numChildren).map(row => row.getChildAt(0).name);
-    const roster = {type:'people',tab:1};
-    view.open(roster);
-    assert.equal(incumbentRows().length, 4);
-    for (const q of workers.slice(0, 4)) assert(incumbentRows().some(name => name.includes(q.name)));
-    assert(!body().getChildByName('JobCandidate:' + workers[0].id));
-    action('调岗').event('click'); assert.equal(view.current.type,'workers'); assert.equal(view.current.id,candidate.id); assert.equal(view.current.job,'SEWING');
-    assert.equal(candidate.job,'WAITING');
-    view.box.getChildByName('WorkersBack').event('click');
-    assert.equal(view.current, roster);
-    assert.equal(view.current.tab, 1);
-    const detail = {type:'person', id:candidate.id, scroll:40};
-    const safeBottom = view.layout.safeBottom;
-    view.layout.safeBottom = 620;
+    const nodes = node => [node, ...node.children.flatMap(nodes)];
+    const get = name => nodes(view.box).find(node => node.name === name);
+    const worker = s.people.find(q => q.job === 'SEWING');
+    const distant = s.people.at(-1);
+
+    const factory = {type:'factory'};
+    view.open(factory);
+    get('FactoryRosterLink').event('click');
+    assert.equal(view.current.type, 'people');
+    assert.equal(view.current.back, factory);
+    assert.equal(view.current.preview, worker.id);
+    for (const tab of ['电子厂', '待安排', '养老']) assert(!get('button:' + tab));
+    assert(get('button:撤掉工厂岗位'));
+
+    const detail = {type:'person', id:distant.id, tab:2};
     view.open(detail);
-    body().getChildByName('ResidentDetail:jobs').getChildByName('button:更换电子厂村民').event('click');
+    get('button:去名册安排 ›').event('click');
+    assert.equal(view.current.type, 'people');
     assert.equal(view.current.back, detail);
-    view.box.getChildByName('WorkersBack').event('click');
+    assert.equal(view.current.preview, distant.id);
+    assert(get('RosterAssignment:' + distant.id));
+    get('PanelBack').event('click');
     assert.equal(view.current, detail);
-    assert.equal(view.box.getChildByName('ScrollList').offset, 40);
-    view.layout.safeBottom = safeBottom;
-    // Increasing the factory level opens a slot. Capture the actual outgoing command without saving a fixture.
-    s.factory.level = 10; view.open({type:'people'});
-    const sewingTab = view.box.getChildByName('button:电子厂');
-    assert(sewingTab.getChildByName('buttonFace').getChildByName('JobTabActionHint'));
-    sewingTab.event('click');
-    let command; view.send = c => { command = c; };
-    assertCellBadge(action('安排').parent, 'JobVacancyActionHint');
-    action('安排').event('click'); assert.deepEqual(command,{type:'JOB',id:candidate.id,job:'SEWING'});
-    view.box.getChildByName('button:待安排').event('click');
-    assert(!body().getChildByName('JobCandidate:' + candidate.id));
-    s.phase = 'NIGHT'; view.open({type:'people',tab:1});
-    assert(!body().getChildByName('JobCandidate:' + candidate.id));
 });
 test('factory view quotes night rewards, keeps price confirmation and returns to the current factory level', () => {
     const { game } = session(), view = panelView(game);
@@ -899,13 +1069,18 @@ test('a short screen scrolls the full victory breakdown behind a fixed collect b
     const { drawNightResult } = require(path.join(compiled, 'view/panels/NightResultPanel'));
     const safeHeight = 680;
     let claimed = false;
+    const recap = '1 位村民荣休，1 位孩子已经成年。4 位长辈安然辞世，已记入家谱。';
     const { box, sources } = drawNightResult(view, { night: 12, base: 54, sewing: 25, boss: 15, total: 94,
-        recap: '1 位村民荣休，1 位孩子已经成年。', patrol: { deployments: 5, kills: 15 } }, false, () => claimed = true, safeHeight);
+        recap, patrol: { deployments: 5, kills: 15 } }, false, () => claimed = true, safeHeight);
     assert(box.height < safeHeight);
     const body = box.getChildByName('ScrollList'), claim = box.getChildByName('button:收下');
     assert(body.maximum > 0);
     assert(body.y + body.height < claim.y);
     assert(box.height > claim.y + claim.height);
+    const recapCard = body.content.children.find(node => node.children.some(label => label.text === recap));
+    const recapText = recapCard.children.find(label => label.text === recap);
+    assert(recapText.x >= 24 && recapCard.width - recapText.x - recapText.width >= 24);
+    assert(recapText.height >= recapText.textHeight && recapCard.height - recapText.y - recapText.height >= 16);
     assert.equal(sources.length, 1);
     claim.event('click');
     assert(claimed);
@@ -924,9 +1099,9 @@ test('the roster uses one arrangement button for weekday jobs and night towers',
     const { game } = session(), view = panelView(game), s = game.state;
     view.ui.image = imageNode; view.art.portraitId = q => q.id;
     const target = { ...s.people[0], id: 'sewing:candidate', job: 'WAITING' };
-    s.people.push(target);
+    s.people.unshift(target);
     s.factory.level = 10;
-    const panel = { type: 'people', tab: 2 };
+    const panel = { type: 'people' };
     view.open(panel);
     const rows = () => view.box.getChildByName('ScrollList').content;
     const first = () => rows().children[0];
@@ -938,20 +1113,36 @@ test('the roster uses one arrangement button for weekday jobs and night towers',
     const assignment = () => rows().getChildByName('RosterAssignment:' + target.id);
     const tower = s.towers.findIndex(t => t.kind && t.operator !== target.id);
     const commands = []; view.send = c => { commands.push(c); };
-    assignment().getChildByName('button:电子厂').event('click');
-    assignment().getChildByName(`button:${tower + 1}塔`).event('click');
+    assignment().getChildByName('button:安排进厂').event('click');
+    assignment().getChildByName(`button:第${tower + 1}塔`).event('click');
     assert.deepEqual(commands, [
         { type: 'JOB', id: target.id, job: 'SEWING' },
         { type: 'OPERATOR', id: target.id, index: tower }
     ]);
+    for (const slot of s.towers) if (!slot.kind) Object.assign(slot, { kind: 'ARROW', level: 1 });
+    view.refresh();
+    const towerButtons = assignment().children.filter(node => /^button:.*\d塔$/.test(node.name));
+    assert.equal(towerButtons.length, 8);
+    assert.equal(new Set(towerButtons.map(button => button.y)).size, 2);
+    for (const button of towerButtons) {
+        assert(button.x + button.width <= assignment().width);
+        assert(button.y + button.height <= assignment().height);
+    }
+    assignment().getChildByName('button:第8塔').event('click');
+    assert.deepEqual(commands.at(-1), { type: 'OPERATOR', id: target.id, index: 7 });
     first().getChildByName('button:收起').event('click');
     assert.equal(assignment(), undefined);
     assert.equal(view.current, panel);
     s.factory.level = 1;
     first().getChildByName('button:安排').event('click');
     assignment().getChildByName('button:换到电子厂').event('click');
-    assert.equal(view.current.type, 'workers');
-    view.box.getChildByName('WorkersBack').event('click');
+    assert.equal(view.current, panel);
+    assert.equal(panel.rosterIncoming, target.id);
+    const incumbent = s.people.find(q => q.job === 'SEWING');
+    rows().getChildByName('RosterPerson:' + incumbent.id).getChildByName('button:换下').event('click');
+    assert.deepEqual(commands.at(-1), { type: 'JOB', id: target.id, job: 'SEWING', replace: incumbent.id });
+    delete panel.pendingChoice;
+    view.box.getChildByName('button:结束选人').event('click');
     assert.equal(view.current, panel);
     assert(assignment());
 });
@@ -1026,7 +1217,7 @@ test('the single list opens anonymous lore and revealed details inline and confi
     const nodes=n=>[n,...n.children.flatMap(nodes)];
     const list=()=>view.box.getChildByName('ScrollList');
     const card=id=>list().content.getChildByName(`TacticCard:${id}`);
-    const expanded=()=>list().content.children.find(row=>nodes(row).some(node=>node.name==='TacticLore'));
+    const expanded=()=>list().content.getChildByName('TacticDetails');
     game.state.legacy.bestNight=3;
     for(const [waves,revealed]of [[3,1],[4,1],[5,2],[9,2],[10,3],[14,3],[15,4],[19,4],[20,5],[24,5],[25,6],[29,6],[30,7],[34,7],[35,8],[39,8],[40,9],[44,9],[45,10],[49,10],[50,11]]){
         game.state.completed=waves;view.open({type:'tactics'});const content=list().content;
@@ -1053,17 +1244,23 @@ test('the single list opens anonymous lore and revealed details inline and confi
     assert.equal(expanded(),undefined);
 
     game.state.completed=50;view.refresh();
-    for(const t of TACTICS){
+    for(const {id} of TACTICS){
+        const t = tacticDefinition(id);
         card(t.id).getChildByName('TacticInspect').event('click');
-        const detail=labels(expanded()), lore=nodes(expanded()).find(node=>node.name==='TacticLore');
         assert.equal(view.current,panel);assert.equal(panel.preview,t.id);
-        assert.equal(lore.text,t.lore);assert(lore.height>=lore.textHeight);
+        assert(expanded().getChildByName('TacticEffect').text.includes(t.detail ?? t.summary));
+        assert.equal(expanded().getChildByName('TacticLore'),undefined);
         assert(labels(card(t.id)).includes(t.summary));
-        assert.equal(detail.includes(t.detail ?? t.summary), !!t.detail && t.detail !== t.summary);
-        if(t.effect!=='KING_MERCY') assert(detail.includes(t.usesPerNight===undefined?`冷却型 · ${t.cooldownSeconds} 秒`:t.usesPerNight===1?'每夜 1 次':`每夜 2 次 · 冷却 ${t.cooldownSeconds} 秒`));
+        expanded().getChildByName('button:使用').event('click');
+        const timing=expanded().getChildByName('TacticTiming').text;
+        if(t.effect!=='KING_MERCY') assert(timing.includes(t.usesPerNight===undefined?`冷却型 · ${t.cooldownSeconds} 秒`:t.usesPerNight===1?'每夜 1 次':`每夜 2 次 · 冷却 ${t.cooldownSeconds} 秒`));
+        expanded().getChildByName('button:传闻').event('click');
+        const lore=expanded().getChildByName('TacticLore');
+        assert.equal(lore.text,t.lore);assert(lore.height>=lore.textHeight);
+        assert.equal(expanded().getChildByName('TacticEffect'),undefined);
     }
     assert.equal(JSON.stringify(game.state.tactics),before);
-    game.state.completed=10;const tactic=TACTICS[1];
+    game.state.completed=10;const tactic=tacticDefinition(TACTICS[1].id);
     game.state.coins=1;view.open({type:'tactics'});
     assert(labels(card(tactic.id)).includes(String(tactic.coins)));
     assert(!labels(card(tactic.id)).includes(`1/${tactic.coins}`));
@@ -1474,7 +1671,7 @@ test('backpack grid keeps inventory and confirmation tied to the selected item',
     view.refresh();
     assert(!contents().children.some(child=>child.name.startsWith('EssenceTarget:')));
     assert(!itemActionHints(game,game.state,false).backpack);
-    assert(hasText(detail('liang_essence'), '没有可使用的成年村民'));
+    assert(hasText(detail('liang_essence'), '没有可使用的英雄或村民'));
     game.villageItems.saveItems({});
     view.refresh();
     assert(hasText(view.box, '背包里还没有道具'));
@@ -1532,7 +1729,7 @@ test('ice ammo stays out of tower inventory until the shop purchase, then equips
     assert(!view.box.children.some(child => child.getChildByName('ShopBuyHint')));
     confirm.event('click');
     assert(game.state.iceAmmoUnlocked);
-    assert(!itemActionHints(game,game.state,false).shop);
+    assert(!itemActionHints(game, game.state, false).shop, 'the remaining balance cannot cover the opening pull');
     assert.equal(game.state.coins, 0);
     openAmmo();
     assertCellBadge(entry('SLOW'), 'AmmoEquipActionHint');
@@ -1563,11 +1760,15 @@ test('traveler ability detail preserves the pending invitation, with a badge on 
     assert(welcome.getChildByName('buttonFace').getChildByName('TravelerAcceptHint'));
     view.box.getChildByName('button:能力详情').event('click');
     drawSessionPanel(view,s,690);
-    assert(view.box.getChildByName('ScrollList').content.getChildByName('Traveler:details'));
+    assert(view.box.getChildByName('Traveler:details'));
+    assert.equal(view.box.getChildByName('Traveler:profile'),undefined);
+    view.box.getChildByName('button:品质').event('click');
+    drawSessionPanel(view,s,690);
+    assert(view.box.getChildByName('Traveler:quality'));
     assert(view.box.getChildByName('button:欢迎加入'));
     view.box.getChildByName('button:收起详情').event('click');
     drawSessionPanel(view,s,690);
-    assert(!view.box.getChildByName('ScrollList').content.getChildByName('Traveler:details'));
+    assert(!view.box.getChildByName('Traveler:details'));
     assert.equal(canonical(s),before); assert.equal(canonical([...values]),saved);
     while (s.people.length < capacity(s)) s.people.push({...traveler});
     drawSessionPanel(view,s,690);
@@ -1596,33 +1797,82 @@ test('daily tasks show victory conditions and mark only a usable item claim', ()
     assert(view.box.children.some(node=>node.text==='每天 00:00 刷新'));
 });
 
-test('521 uses the route selected in the scroll list and dispatches from a candidate card', () => {
+test('521 keeps route and dispatch controls fixed while candidates scroll', () => {
     const {game} = session(), view = panelView(game), s = game.state;
     s.completed = s.legacy.bestNight = 8;
     view.ui.image = imageNode;
     view.art.portraitId = p => p.id;
-    view.layout.safeBottom = 640;
+    view.layout.safeBottom = view.layout.safeTop + 640;
     const panel = {type:'expedition'};
     const list = () => view.box.getChildByName('ScrollList');
     const cards = () => list().content.children.flatMap(row=>row.children);
+    const footer = () => view.box.getChildByName('ExpeditionDispatchFooter');
+    const dispatch = () => footer().getChildByName('button:派出探索');
     view.open(panel);
-    assert.equal(cards().filter(card=>card.name.startsWith('ExpeditionRoute:')).length,2);
-    cards().find(card=>card.name==='ExpeditionRoute:overnight').event('click');
+    const routes = view.box.children.filter(card=>card.name.startsWith('ExpeditionRoute:'));
+    assert.equal(routes.length,2);
+    assert.equal(routes[0].y,routes[1].y);
+    assert(routes[0].x + routes[0].width < routes[1].x);
+    assert(routes[0].y + routes[0].height < list().y);
+    assert(list().y + list().height < footer().y);
+    assert(footer().y + footer().height < view.box.height && view.box.height <= 640);
+    assert(!dispatch().handlers.click);
+    assert(!cards().some(card=>card.name.startsWith('ExpeditionRoute:')));
+    routes.find(card=>card.name==='ExpeditionRoute:overnight').event('click');
     assert.equal(panel.expeditionRoute,'overnight');
     list().setOffset(190);
-    const candidate = cards().find(card=>card.name.startsWith('ExpeditionPerson:') && card.getChildByName('button:派出探索'));
+    const candidate = cards().find(card=>card.name.startsWith('ExpeditionPerson:') && card.handlers.click);
     assert(candidate);
+    const id = candidate.name.slice('ExpeditionPerson:'.length);
+    candidate.event('click');
+    assert.equal(panel.preview, id);
+    assert.equal(list().offset,190);
     const commands = [];
     view.send = command => commands.push(command);
-    candidate.getChildByName('button:派出探索').event('click');
+    dispatch().event('click');
     assert.deepEqual(commands, []);
     assert.equal(view.current.type, 'spendConfirm');
     assert.match(view.current.spend.detail, /通宵区.*夜/);
     view.box.getChildByName('button:取消').event('click');
     assert.equal(view.current, panel);
     assert.equal(panel.expeditionRoute, 'overnight');
+    assert.equal(panel.preview, id);
     assert.equal(list().offset, 190);
-    cards().find(card => card.name === candidate.name).getChildByName('button:派出探索').event('click');
+    dispatch().event('click');
     view.box.getChildByName('button:确认派出').event('click');
-    assert.deepEqual(commands,[{type:'START_EXPEDITION',id:candidate.name.slice('ExpeditionPerson:'.length),route:'overnight'}]);
+    assert.deepEqual(commands,[{type:'START_EXPEDITION',id,route:'overnight'}]);
+});
+
+test('521 preserves the report acknowledgement and both reward actions after the layout change', () => {
+    const {game} = session(), view = panelView(game), s = game.state;
+    const { drawExpeditionReportPopup, drawExpeditionReturn } = require(path.join(compiled, 'view/panels/ExpeditionPanel.js'));
+    view.ui.image = imageNode;
+    view.art.portraitId = p => p.id;
+    view.layout.safeBottom = view.layout.safeTop + 640;
+    s.completed = s.legacy.bestNight = 11;
+    const [member] = s.people;
+    const trip = s.expedition = { route:'lobby', personId:member.id, name:member.name, departedAfter:8, reports:[{event:'keyboard'}] };
+    view.open({type:'expedition'});
+    const progress = view.box.getChildByName('ExpeditionProgress'), list = view.box.getChildByName('ScrollList');
+    assert(progress.children.some(node=>node.text==='探索进度 1 / 3 夜'));
+    assert(progress.y + progress.height < list.y);
+    assert(list.y + list.height < view.box.height);
+    let command, claim;
+    view.send = next => { command=next; };
+    view.claimExpedition = icon => { claim=icon; };
+    trip.reports.push({event:'reconnect'}, {event:'snacks'}); trip.remaining=true;
+    drawExpeditionReportPopup(view,s,trip);
+    assert(view.box.getChildByName('ExpeditionReport').children.some(node=>node.text==='第 3 夜'));
+    view.box.getChildByName('button:查看收获').event('click');
+    assert.deepEqual(command,{type:'ACK_EXPEDITION_REPORT',run:s.run,departedAfter:8,reportCount:3});
+    drawExpeditionReturn(view,s,true);
+    assert(view.box.getChildByName('ExpeditionReward').children.some(node=>node.text==='修门工具 ×1'));
+    view.box.getChildByName('button:稍后领取').event('click');
+    assert.deepEqual(command,{type:'DISMISS_EXPEDITION'});
+    view.box.getChildByName('button:收下').event('click');
+    assert.equal(claim.name,'icon_build');
+    trip.rewardConverted=true;
+    drawExpeditionReportPopup(view,s,trip);
+    assert(view.box.children.some(node=>node.text==='旧奖励已折算为尔币'));
+    assert(view.box.getChildByName('button:继续'));
 });

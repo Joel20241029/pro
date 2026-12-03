@@ -21,12 +21,17 @@ export const LAYOUT = {
 export const HUD = {
     // 左上同框读数可与微信胶囊同排；给可能出现的「更多游戏」留出左侧宽度。
     top: { inset: 14, menuGap: 8, moreGamesWidth: 170, sideGap: 13,
-        statusGap: 8, statusHeight: 36, statusWidth: 239, nightStatusWidth: 360 },
+        // 夜间读数与状态共用左侧窄列，给中央入场的怪物留出可见宽度。
+        statusGap: 8, statusHeight: 36, statusWidth: 239, nightStatusWidth: 156 },
     settings: { right: 10, size: 94, gap: 10, icon: 46, iconTop: 8, captionTop: 57, font: 23 },
     // 共用一块纯色底，两个单元各自居中，容纳缩写余额和三位数人口。
     resource: { width: 269, height: 57, radius: 16, cellInset: 7, font: 28 },
     // 白天将血条放在矮门顶端；连发时将整组读数放到门脚下方，为炮身转向留出空间。
-    gate: { x: 304, width: 112, font: 22, height: 28, stroke: 1.5, barTop: -76, rapidBarBottom: 70, barWidth: 88, barHeight: 7, barInset: 2, fillWidth: 84, fillHeight: 3, dangerRatio: .35 },
+    gate: { x: 304, width: 112, font: 22, height: 28, stroke: 1.5, barTop: -76, rapidBarBottom: 70,
+        // 路面中席留给英雄，城门读数放在门内侧正下方。
+        fieldBarBottom: 58,
+        // 短屏仍为旋转双人的头顶和起手预留净空，单位为逻辑像素。
+        spinActorGap: 18, barWidth: 88, barHeight: 7, barInset: 2, fillWidth: 84, fillHeight: 3, dangerRatio: .35 },
     // 四塔说明贴近足底（pad.y-95+124*15/16），统一居中且不按塔位左右偏移。
     // 20号字、2px行距和轻描边让长精英名也与短屏城门分开；144宽保持两行，点击区另按放大后的塔身配置。
     tower: { hitX: -68, hitY: -98, hitWidth: 136, hitHeight: 152, labelWidth: 144, top: 24, font: 20, leading: 2, stroke: 1.5, occupiedHeight: 44, emptyHeight: 28 },

@@ -6,6 +6,7 @@ import { nextSex, travelerDue } from "./Population";
 import { person, capacity } from "./VillageQueries";
 import { autoAssignJobs, autoAssignNightDuties } from "./VillageJobs";
 import { requireRule, newId, pruneHistory, earnCoins } from "./VillageStateOps";
+import { migrateHeroCollection, resolveHeroVictory } from "./HeroCollection";
 import { advanceExpedition } from "./Expedition";
 /** 客满的定期来访已按原规则抽人并记入间隔，只把无法接纳的待办换成清晨消息。 */
 export function summarizeFullHouseVisit(s: GameState) {
@@ -14,10 +15,14 @@ export function summarizeFullHouseVisit(s: GameState) {
     s.summary += "有旅人经过，村中客满。";
 }
 
-export function finishNight(s: GameState, gate: number, operators: (string | null)[]) {
+export function finishNight(s: GameState, gate: number, operators: (string | null)[], liveTowers?: GameState["towers"]) {
     requireRule(s.phase === "NIGHT" && s.night, "守夜已经结算");
     s.gate = gate;
-    s.towers.forEach((t, i) => t.operator = operators[i]);
+    s.towers.forEach((t, i) => {
+        t.operator = operators[i];
+        if (liveTowers?.[i].heldVacant) t.heldVacant = true;
+        else if (liveTowers || t.operator !== null) delete t.heldVacant;
+    });
     if (gate <= 0) {
         s.phase = "GAME_OVER";
         s.wave = null;
@@ -26,7 +31,7 @@ export function finishNight(s: GameState, gate: number, operators: (string | nul
         return;
     }
     if (s.night.reward) earnCoins(s, s.night.reward.total);
-    s.factory = { level: s.factory.level, batches: 0, earned: 0, elapsedMs: 0 };
+    s.factory = { ...s.factory, batches: 0, earned: 0, elapsedMs: 0 };
     const mercy = s.tactics.mercyCooldown;
     if (mercy && mercy.wavesLeft > 0 && !s.night.mercySpent) mercy.wavesLeft--;
     const world = new SeededRandom(s.rng.world);
@@ -91,5 +96,7 @@ export function finishNight(s: GameState, gate: number, operators: (string | nul
     }
     s.rng.world = world.state;
     s.summary = `守夜成功！${grown.length ? `${grown.length} 个孩子成年。` : ""}${retired.length ? `${retired.length} 位村民荣休，留村养老。` : ""}${departed.length ? `${departed.length} 位长辈安然辞世，已记入家谱。` : ""}`;
+    s.summary += resolveHeroVictory(s);
+    migrateHeroCollection(s);
     summarizeFullHouseVisit(s);
 }

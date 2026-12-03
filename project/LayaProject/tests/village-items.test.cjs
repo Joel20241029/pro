@@ -9,6 +9,7 @@ const { GameSession } = read('game/GameSession');
 const { createGame } = read('game/VillageRules');
 const { featureUnlocked } = read('config/DailyTaskConfig');
 const { SHOP_PRODUCTS, ITEMS, LIANG_ESSENCE, PATROL_RATION, LIANG_INDULGENCE, ICE_AMMO_OFFER, YUEXIU_DICE } = read('config/ShopConfig');
+const { learnPatrol } = require('./helpers/patrol-skills.cjs');
 
 const mainA = 'daidai_village.save.a', mainB = 'daidai_village.save.b';
 const unrelated = 'daidai_village.device_settings';
@@ -168,6 +169,7 @@ test('backpack and shop are available before the first night, with only configur
 test('patrol ration atomically consumes one bag and boosts only the next night, including reload', () => {
     const f = fixture(), game = f.reopen(), id = PATROL_RATION.id;
     game.newVillage();
+    learnPatrol(game.state);
     assert.equal(game.state.completed, 0);
     const { coins } = game.state;
     game.buyItem(id);
@@ -194,14 +196,15 @@ test('patrol ration atomically consumes one bag and boosts only the next night, 
     const combat = f.reopen(), { patrolSpinStats, patrolCaptain } = read('game/PatrolRules');
     assert.equal(combat.state.patrol.rationReady, undefined);
     assert.equal(combat.state.night.patrolRation, true);
-    const normal = patrolSpinStats(combat.state.patrol.level, patrolCaptain(combat.state));
-    assert.equal(combat.battle.patrol.stats.damage, Math.round(normal.damage * 1.5));
+    const normal = patrolSpinStats(combat.state.patrol.level, patrolCaptain(combat.state), false, combat.state.wave.rhythm);
+    assert.equal(combat.battle.patrol.stats.damage, Math.round(normal.damage * 1.42));
     assert.equal(combat.battle.patrol.stats.ticks, normal.ticks);
 });
 
 test('wide impact and damage supplies persist independently through purchase, retry and night replay', () => {
     const f = fixture(), game = f.reopen(), id = LIANG_INDULGENCE.id;
     game.newVillage();
+    learnPatrol(game.state);
     game.state.legacy.bestNight = 13;
     game.state.coins = 240;
     game.buyItem(id);
@@ -223,7 +226,7 @@ test('wide impact and damage supplies persist independently through purchase, re
     assert.equal(night.state.patrol.radiusReady, undefined);
     assert.equal(night.state.night.patrolWideImpact, true);
     assert.equal(night.state.night.patrolRation, true);
-    assert.equal(night.battle.patrol.spin.radius, 112.5);
+    assert.equal(night.battle.patrol.spin.radius, 122);
     night.usePatrolItem(id);
     assert.match(night.error, /白天/);
     assert.equal(night.villageItems.backpack().items[id], 1);
@@ -235,7 +238,7 @@ test('wide impact and damage supplies persist independently through purchase, re
     assert.equal(s.night.patrolRation, undefined);
     assert.equal(s.night.patrolWideImpact, undefined);
     const { Patrol } = read('game/Patrol');
-    assert.equal(new Patrol(s).spin.radius, 90);
+    assert.equal(new Patrol(s).spin.radius, 100);
 });
 
 test('house selection survives reopening and both prepared supplies wait through rapid nights for a spin night', () => {
@@ -243,6 +246,7 @@ test('house selection survives reopening and both prepared supplies wait through
     const { applyCommand, finishNight } = read('game/VillageRules');
     const { validateState } = read('storage/StateValidation');
     game.newVillage(); game.state.legacy.bestNight = 13;
+    learnPatrol(game.state, true);
     game.villageItems.saveItems({ [PATROL_RATION.id]: 2, [LIANG_INDULGENCE.id]: 1 });
     game.usePatrolItem(PATROL_RATION.id);
     game.command({ type: 'PATROL_MODE', mode: 'rapid' });
@@ -394,7 +398,7 @@ test('ice purchase unlocks both towers and a single shared upgrade survives reop
     const { upgradeCost } = read('game/Growth');
     const f = fixture(), game = f.reopen();
     game.newVillage();
-    assert.deepEqual(game.state.towers.map(t => t.kind), ['ARROW','STONE',null,null,null,null]);
+    assert.deepEqual(game.state.towers.map(t => t.kind), ['ARROW','STONE',null,null,null,null,null,null]);
     assert.equal(game.state.completed, 0);
     assert.equal(game.state.iceAmmoUnlocked, undefined);
     game.state.coins = ICE_AMMO_OFFER.coins - 1;
@@ -414,7 +418,7 @@ test('ice purchase unlocks both towers and a single shared upgrade survives reop
     for (let attempt=0;attempt<2;attempt++) game.command({type:'UPGRADE_AMMO',kind:'SLOW',level:1});
     assert.equal(game.state.coins,180 - ICE_AMMO_OFFER.coins - cost.coins);
     assert.deepEqual(game.state.ammoLevels,{ARROW:1,STONE:1,SLOW:2});
-    damage().forEach((d,i)=>assert(Math.abs(d-original[i]*1.05)<1e-9));
+    damage().forEach((d,i)=>assert(Math.abs(d-original[i]*1.10)<1e-9));
     const next = f.reopen();
     assert.deepEqual(next.state.ammoLevels, game.state.ammoLevels);
     assert.deepEqual(next.state.towers, game.state.towers);

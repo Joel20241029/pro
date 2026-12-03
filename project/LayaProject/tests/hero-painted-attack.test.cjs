@@ -171,6 +171,51 @@ test('seat changes switch directly between riding and standing by the same bike'
     assert.equal(bike.visible, false);
 });
 
+test('the continuous-night scooter stays at the first dismount through walking, throwing and later travel', () => {
+    class Sprite {
+        graphics = { drawEllipse() {} };
+        pos(x, y) { this.x = x; this.y = y; }
+        getGraphicBounds() {}
+    }
+    global.Laya = { Sprite, Rectangle: class {} };
+    const { legacyRoad } = read('game/BattleRoad');
+    const { DELIVERY_HERO } = read('config/DeliveryHeroConfig');
+    const hero = new DeliverySortie(1, true, undefined, false, undefined, undefined, legacyRoad, false, 1, true);
+    const spot = legacyRoad.pointAt(legacyRoad.length);
+    Object.assign(hero.position, spot);
+    const nodes = new Map(), layout = { worldY: y => y };
+    const view = new DeliveryHeroVisuals({ addChild: p => nodes.set(p.name, p) }, art);
+    const battle = { delivery: hero, outcome: null, heroReady: () => true };
+    const bike = nodes.get('DeliveryParkedScooter');
+    const draw = tick => view.update(battle, layout, [], tick * RULE.step, tick + 1, false, false);
+    draw(0);
+    assert.equal(view.body.frame, 'hero_delivery_up_ride');
+    assert.equal(bike.visible, false);
+    const at = { x: spot.x, y: spot.y - 75 };
+    const target = { enemy: { seq: 1, kind: 'enemy_raider', hp: 10, progress: 100, speed: 0 }, at };
+    let thrown = false;
+    for (let tick = 1; tick <= 100; tick++) {
+        const event = hero.advance(tick, [target], { at, target: thrown ? undefined : target });
+        draw(tick);
+        assert.equal(bike.visible, true);
+        assert.deepEqual({ x: bike.x, y: bike.y }, spot);
+        assert(!view.body.frame.includes('_ride'));
+        if (event?.type === 'deliveryThrow') thrown = true;
+    }
+    assert(thrown);
+    assert.equal(view.body.y, at.y);
+    hero.advance(101, [], { at: spot, travel: true, retreat: true });
+    draw(101);
+    assert(hero.walking && view.body.frame.includes('_walk'));
+    assert.deepEqual({ x: bike.x, y: bike.y }, spot);
+    battle.outcome = 'WIN';
+    draw(102);
+    assert.equal(bike.visible, false);
+    view.update(null, layout, [], 0, 0, true, false);
+    assert.equal(bike.visible, true);
+    assert.deepEqual({ x: bike.x, y: bike.y }, DELIVERY_HERO.garage);
+});
+
 test('hero ground shadow follows painted contact under different scales and mirroring', () => {
     const { drawHeroGroundShadow } = read('view/HeroGroundShadow');
     const point = { pos(x, y) { this.x = x; this.y = y; } };

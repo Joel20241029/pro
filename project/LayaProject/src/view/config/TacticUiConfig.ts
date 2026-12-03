@@ -4,10 +4,8 @@ import { EXPEDITION } from "../../config/ExpeditionConfig";
  * 侧边徽章共享按压容器，卡片图标/文字/按钮分区；只影响表现，不参与学习资格或扣费。
  */
 export const TACTIC_UI = {
-    // 一号塔点击区左边界为107；徽章右沿102，四种屏幕和三类塔均保留5px逻辑间隔。
-    side: { x: 6, top: 12, size: 96, gap: 12, icon: 44, iconY: 8, textY: 55, font: 26,
-        // 四、五入口在短屏缩小间距及面高，保持左边界和塔点击区的横向间隔。
-        compactGap: 8, expeditionGap: 4, minSize: 74 },
+    // 侧栏按钮保持原尺寸与行距，超过城墙也继续竖排。
+    side: { x: 6, size: 96, gap: 12, icon: 44, iconY: 8, textY: 55, font: 26 },
     // 确认面板集中展示解锁条件、费用及操作，单位为720宽布局中的逻辑像素。
     unlock: { width: 544, conditionY: 106, costY: 185, reasonY: 235, footerY: 274, cancelX: 55, cancelW: 170, confirmX: 249, confirmW: 258 },
     // 怜悯确认框使用独立边距与扣费行。缺料提示保留专行，按钮果冻回弹也留有余量。

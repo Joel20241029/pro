@@ -48,9 +48,9 @@ test("A new retiree is not aged with an existing elder, even when that elder dep
 test("Only active sewing staff contribute to victory pay, without upkeep", () => {
     const s = createGame(1); s.people.forEach(p => p.job = "WAITING");
     for (const p of s.people.slice(0, 2)) { p.nights = 0; p.elderNights = 3; }
-    equal(economy(s), { base: 40, sewing: 0, boss: 0, total: 40 });
+    equal(economy(s), { base: 46, sewing: 0, boss: 0, total: 46 });
     s.people[2].job = "SEWING"; s.coins = 0;
-    equal(economy(s), { base: 40, sewing: 2, boss: 0, total: 42 });
+    equal(economy(s), { base: 46, sewing: 2, boss: 0, total: 48 });
 });
 test("Failed nights and a replay do not decrement elder life or change the wallet", () => {
     const s = separateCaptainVillage(2), p = s.people[0]; p.nights = 0; p.elderNights = 2; p.job = "WAITING";

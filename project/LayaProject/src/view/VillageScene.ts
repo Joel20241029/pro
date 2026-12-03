@@ -1,31 +1,42 @@
-import { ROAD_PROFILE } from "../config/RoadGeometry";
+import { isExpandedRoad, isStraightRoad, legacyRoad, spreadStraightRoad, springRoad, type BattleRoad } from "../game/BattleRoad";
 import { PADS, TowerKind } from "../game/GameConfig";
 import { GameLayout } from "./GameLayout";
-import { FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, VILLAGE_BUILDING_HEIGHTS, VILLAGE_GATE, VILLAGE_HOUSE_SCALE } from "./config/VillageSceneConfig";
-import { GroundPoint, Footprint, TOWER_VIEW, TOWER_SCREEN_LAYOUTS, VILLAGE_PROPS, LANDSCAPE_FOOTPRINTS, BAKED_TREE_FOOTPRINTS, MOTION, CAMP_STOPS, VILLAGE_STOPS } from "./config/VillageSceneConfig";
+import { COMMITTEE_FLAG, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, STRAIGHT_VILLAGE_BUILDINGS, VILLAGE_BUILDING_HEIGHTS, VILLAGE_GATE, VILLAGE_HOUSE_SCALE } from "./config/VillageSceneConfig";
+import { GroundPoint, Footprint, TOWER_VIEW, TOWER_SCREEN_LAYOUTS, VILLAGE_PROPS, STRAIGHT_TOWER_PROPS, LANDSCAPE_FOOTPRINTS, BAKED_TREE_FOOTPRINTS, MOTION, CAMP_STOPS, VILLAGE_STOPS, STRAIGHT_VILLAGE_STOPS } from "./config/VillageSceneConfig";
 export { GroundPoint, Footprint, VillageProp, TOWER_VIEW, VILLAGE_PROPS, LANDSCAPE_FOOTPRINTS, MOTION, CAMP_STOPS, WEDDING, VILLAGE_STOPS } from "./config/VillageSceneConfig";
 export function towerLaunch(index: number, _kind: TowerKind, pads: readonly GroundPoint[] = PADS): GroundPoint {
     const pad = pads[index], at = TOWER_VIEW.muzzle, scale = TOWER_VIEW.size / TOWER_VIEW.canvas;
     return { x: pad.x + (at.x - TOWER_VIEW.canvas / 2) * scale * TOWER_VIEW.facing[index], y: pad.y + TOWER_VIEW.top + at.y * scale };
 }
 /** 建筑底座保持图片的真实尺寸；制衣工位跟随厂房足点，不能把动作点单独拉到图外。 */
-export function layoutVillage(layout: GameLayout) {
+export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad) {
     const point = (p: GroundPoint): GroundPoint => ({ x: p.x, y: layout.worldY(p.y) });
     const battleHeight = layout.gateY - layout.mapTop;
     const authored = TOWER_SCREEN_LAYOUTS.reduce((best, candidate) =>
         Math.abs(candidate.height - battleHeight) < Math.abs(best.height - battleHeight) ? candidate : best);
-    const towerScale = authored.scale;
+    const revised = road === springRoad, straight = isStraightRoad(road), expanded = isExpandedRoad(road), spreadRows = road === spreadStraightRoad;
+    const straightRowGap = straight ? layout.worldY(road.pads[2].y) - layout.worldY(road.pads[0].y) : 0;
+    const labels = TOWER_VIEW.straightLabels, reserve = TOWER_VIEW.spreadLabelClearance;
+    const straightLabelTopGap = spreadRows ? reserve.footGap : labels.topGap;
+    const rowGap = spreadRows ? reserve.nextTowerGap : labels.rowGap;
+    const towerRise = spreadRows ? reserve.maximumRise : TOWER_VIEW.size;
+    const compactTowerLabels = straight && (spreadRows
+        ? straightRowGap - straightLabelTopGap - rowGap - labels.normalHeight < towerRise * reserve.scaleForTwoLines
+        : straightRowGap < labels.compactRowGap);
+    const straightLabelHeight = compactTowerLabels ? labels.compactHeight : labels.normalHeight;
+    const towerScale = straight ? Math.min(authored.scale, (straightRowGap - straightLabelHeight - straightLabelTopGap - rowGap) / towerRise) : authored.scale;
     const towerFootOffset = (TOWER_VIEW.top + TOWER_VIEW.size * 15 / 16) * towerScale;
     const roadEdge = (y: number, onLeft: boolean) => {
         const foot = y + towerFootOffset;
         const top = layout.referenceY(foot - TOWER_VIEW.footprintDepth);
         const bottom = layout.referenceY(foot);
-        const samples = ROAD_PROFILE.filter(([row], i) =>
-            (i === 0 || ROAD_PROFILE[i - 1][0] <= bottom) &&
-            (i === ROAD_PROFILE.length - 1 || ROAD_PROFILE[i + 1][0] >= top));
+        const samples = road.profile.filter(([row], i) =>
+            (i === 0 || road.profile[i - 1][0] <= bottom) &&
+            (i === road.profile.length - 1 || road.profile[i + 1][0] >= top));
         return onLeft ? Math.min(...samples.map(([, left]) => left)) : Math.max(...samples.map(([, , right]) => right));
     };
-    const pads = authored.points.map(([baseX, refY], index) => {
+    const pads = straight ? road.pads.map(point) : revised
+        ? road.pads.map((p, i) => point(i === road.pads.length - 1 ? { x: p.x, y: TOWER_VIEW.springSixthDisplayY } : p)) : authored.points.map(([baseX, refY], index) => {
         const minY = layout.mapTop + TOWER_VIEW.hudClearance * towerScale + TOWER_VIEW.hudEdgePadding;
         const y = Math.max(layout.worldY(refY), minY);
         const onLeft = TOWER_VIEW.facing[index] > 0;
@@ -47,21 +58,46 @@ export function layoutVillage(layout: GameLayout) {
     const gateFoot = layout.worldY(VILLAGE_GATE.y);
     const bounds = { ...MOTION.bounds, top: layout.worldY(MOTION.bounds.top), bottom: layout.footerTop - 14 };
     const rowAbove: Record<string, string> = { [HOUSE_PROP]: PATROL_PROP, [FACTORY_PROP]: HERO_COMMITTEE_PROP };
-    const props = VILLAGE_PROPS.map(p => {
-        const [signX, signY] = authored.friendshipSign;
-        const at = p.id === "deco:friendship-road-sign" ? point({ x: signX, y: signY }) : point(p);
+    const edgeBuildings = new Map<string, GroundPoint & { visualScale: number }>();
+    if (straight) {
+        const edge = STRAIGHT_VILLAGE_BUILDINGS, { rowGap, gateGap, normal } = VILLAGE_HOUSE_SCALE;
+        for (const [back, front] of [[PATROL_PROP, HOUSE_PROP], [HERO_COMMITTEE_PROP, FACTORY_PROP]] as const) {
+            const backHeight = VILLAGE_BUILDING_HEIGHTS[back], frontHeight = VILLAGE_BUILDING_HEIGHTS[front];
+            const backExtent = backHeight - (back === HERO_COMMITTEE_PROP ? COMMITTEE_FLAG.y : 0);
+            const frontLimit = bounds.bottom - edge.frontGap[front];
+            const backY = layout.worldY(VILLAGE_PROPS.find(prop => prop.id === back)!.y);
+            const frontY = layout.worldY(VILLAGE_PROPS.find(prop => prop.id === front)!.y);
+            const currentFrontY = front === FACTORY_PROP ? Math.min(frontY, frontLimit) : frontY;
+            const currentBackScale = Math.min(normal, (backY - gateFoot - gateGap) / backHeight);
+            const currentFrontScale = Math.min(normal, (currentFrontY - backY - rowGap) / frontHeight);
+            const currentHeight = backExtent * currentBackScale + frontHeight * currentFrontScale;
+            const available = frontLimit - gateFoot;
+            const compact = currentHeight * edge.scaleGrowth + gateGap + rowGap > available;
+            const wallGap = compact ? edge.compactGap : gateGap, eaveGap = compact ? edge.compactGap : rowGap;
+            const growth = Math.min(edge.scaleGrowth, (available - wallGap - eaveGap) / currentHeight);
+            const backScale = currentBackScale * growth, frontScale = currentFrontScale * growth;
+            const backFoot = Math.max(gateFoot + wallGap + backExtent * backScale,
+                Math.min(backY, frontLimit - eaveGap - frontHeight * frontScale));
+            const frontFoot = Math.max(backFoot + eaveGap + frontHeight * frontScale, Math.min(frontY, frontLimit));
+            edgeBuildings.set(back, { x: edge.x[back], y: backFoot, visualScale: backScale });
+            edgeBuildings.set(front, { x: edge.x[front], y: frontFoot, visualScale: frontScale });
+        }
+    }
+    const props = (straight ? [...VILLAGE_PROPS, ...STRAIGHT_TOWER_PROPS] : VILLAGE_PROPS).map(p => {
+        const edge = edgeBuildings.get(p.id);
+        const at = edge ?? point(p);
         if (p.id.startsWith("tower:")) {
             const pad = pads[Number(p.id.split(":")[1])];
             at.x = pad.x;
             at.y = pad.y + towerFootOffset;
         }
-        if (p.id === FACTORY_PROP) at.y = Math.min(at.y, bounds.bottom - FACTORY_YARD.doorClearance - 1);
+        if (p.id === FACTORY_PROP && !edge) at.y = Math.min(at.y, bounds.bottom - FACTORY_YARD.doorClearance - 1);
         const buildingHeight = VILLAGE_BUILDING_HEIGHTS[p.id], upper = rowAbove[p.id];
         const upperFoot = upper ? layout.worldY(VILLAGE_PROPS.find(prop => prop.id === upper)!.y) : gateFoot;
         const opening = at.y - upperFoot - (upper ? VILLAGE_HOUSE_SCALE.rowGap : VILLAGE_HOUSE_SCALE.gateGap);
-        const visualScale = buildingHeight ? Math.min(VILLAGE_HOUSE_SCALE.normal, opening / buildingHeight) : 1;
+        const visualScale = edge?.visualScale ?? (buildingHeight ? Math.min(VILLAGE_HOUSE_SCALE.normal, opening / buildingHeight) : 1);
         // 只扩大墙基和门阶占地。屋檐仍可遮住背后的行人。
-        const foundationScale = Math.max(1, visualScale);
+        const foundationScale = edge ? visualScale : Math.max(1, visualScale);
         return { ...p, ...at, visualScale,
             footprint: p.footprint ? {
                 left: at.x + (p.footprint.left - p.x) * foundationScale,
@@ -76,10 +112,14 @@ export function layoutVillage(layout: GameLayout) {
     const camp = campOrder.map(i => point(CAMP_STOPS[i]));
     const nightCamp = campOrder.map(i => point(VILLAGE_STOPS.nightRest[i]));
     const factory = props.find(p => p.id === FACTORY_PROP)!;
-    const factoryDoor = [{ x: FACTORY_YARD.doorX, y: factory.y + FACTORY_YARD.doorClearance }];
+    const factoryDoor = [{
+        x: straight ? factory.x + FACTORY_YARD.doorOffsetX * factory.visualScale : FACTORY_YARD.doorX,
+        y: factory.y + FACTORY_YARD.doorClearance
+    }];
+    const residentStops = straight ? STRAIGHT_VILLAGE_STOPS : VILLAGE_STOPS;
     const stops = {
-        homes: VILLAGE_STOPS.homes.map(point), factoryDoor,
-        rest: camp, nightRest: nightCamp, children: camp, waiting: VILLAGE_STOPS.waiting.map(point),
+        homes: residentStops.homes.map(point), factoryDoor,
+        rest: camp, nightRest: nightCamp, waiting: residentStops.waiting.map(point),
         wedding: VILLAGE_STOPS.wedding.map(point), // 首塔在短屏靠近林带边缘，驻塔村民从通行区的一侧接近。
         towers: pads.map(p => ({
             x: Math.max(LANDSCAPE_FOOTPRINTS[0].right + MOTION.clearance + MOTION.cornerGap, Math.min(p.x, LANDSCAPE_FOOTPRINTS[1].left - MOTION.clearance - MOTION.cornerGap)),
@@ -89,15 +129,12 @@ export function layoutVillage(layout: GameLayout) {
     const landscape = LANDSCAPE_FOOTPRINTS.map((r, i) => ({ ...r,
         top: i < 2 ? layout.worldY(r.top) : layout.gateY - (830 - r.top), bottom: layout.worldY(r.bottom)
     }));
-    for (const r of BAKED_TREE_FOOTPRINTS) {
+    for (const r of straight ? [] : BAKED_TREE_FOOTPRINTS) {
         const bottom = layout.worldY(r.bottom);
         landscape.push({ ...r, top: bottom - (r.bottom - r.top), bottom });
     }
-    const sign = props.find(p => p.id === "deco:friendship-road-sign")!;
-    const friendshipSign = "restingSign" in authored ? {
-        prop: sign, active: { x: sign.x, y: sign.y }, resting: point({ x: authored.restingSign[0], y: authored.restingSign[1] })
-    } : null;
-    return { props, pads, stops, landscape, bounds, towerScale, friendshipSign };
+    return { props, pads, stops, landscape, bounds, towerScale, towerFootOffset, revised, straight, expanded, spreadRows,
+        compactTowerLabels, straightLabelHeight, straightLabelTopGap };
 }
 export interface DepthKey {
     id: string;

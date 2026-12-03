@@ -1,7 +1,7 @@
 import { ENEMIES } from "../config/EnemyConfig";
 import { RULE } from "../config/RuleConfig";
-import { SUMMON_CHARGE as C } from "../config/TacticConfig";
-import { PATH_LENGTH, pointAt, roadFootprintBounds } from "./BattleRoad";
+import { SUMMON_CHARGE, tacticEffects } from "../config/TacticConfig";
+import { legacyRoad, type BattleRoad } from "./BattleRoad";
 import type { Enemy } from "./BattleSimulation";
 
 type Point = { x: number; y: number };
@@ -21,9 +21,9 @@ export interface SummonedVillager {
 }
 export interface SummonCollision { enemy: Enemy; index: number; at: Point; dx: number; dy: number; }
 
-export function lanePoint(progress: number, lane: number): Point {
-    const { y } = pointAt(progress);
-    const { left, right } = roadFootprintBounds(y, C.footprint);
+export function lanePoint(progress: number, lane: number, road: BattleRoad = legacyRoad): Point {
+    const { y } = road.pointAt(progress);
+    const { left, right } = road.roadFootprintBounds(y, SUMMON_CHARGE.footprint);
     return { x: (left + right) / 2 + (right - left) * lane, y };
 }
 
@@ -42,21 +42,26 @@ export function contactTime(unit: RoadStep, target: EnemyRoadStep, size: Readonl
 export class SummonCharge {
     private age = 0;
     private readonly bossDamagePercent = new Map<number, number>();
-    readonly villagers: SummonedVillager[] = Array.from({ length: C.count }, (_, index) => {
-        // 用与20互质的步长遍历横向与速度分位；错开顺序，重播不消耗村庄随机数。
-        const last = C.count - 1;
-        const lane = (((index * 7 + 10) % C.count) / last - .5) * C.laneSpread;
-        const speed = C.minSpeed + (C.maxSpeed - C.minSpeed) * ((index * 13) % C.count) / last;
-        const delay = (index * 5) % (C.startDelayTicks + 1);
-        const depth = (index + (index % 3 === 1 ? .45 : -.35)) / last;
-        const progress = PATH_LENGTH - C.gateInset - C.formationDepth * Math.max(0, depth);
-        const at = lanePoint(progress, lane);
-        return { index, progress, lane, speed, delay, at, from: at, distance: 0, retired: false };
-    });
+    readonly villagers: SummonedVillager[];
+    constructor(private readonly road: BattleRoad = legacyRoad, private readonly spec: ReturnType<typeof tacticEffects>["summon"] = SUMMON_CHARGE) {
+        const C = this.spec;
+        this.villagers = Array.from({ length: C.count }, (_, index) => {
+            // 用与阵列人数互质的步长遍历横向与速度分位；错开顺序，重播不消耗村庄随机数。
+            const last = C.count - 1;
+            const lane = (((index * 7 + 10) % C.count) / last - .5) * C.laneSpread;
+            const speed = C.minSpeed + (C.maxSpeed - C.minSpeed) * ((index * 13) % C.count) / last;
+            const delay = (index * 5) % (C.startDelayTicks + 1);
+            const depth = (index + (index % 3 === 1 ? .45 : -.35)) / last;
+            const progress = this.road.length - C.gateInset - C.formationDepth * Math.max(0, depth);
+            const at = lanePoint(progress, lane, this.road);
+            return { index, progress, lane, speed, delay, at, from: at, distance: 0, retired: false };
+        });
+    }
     get active() { return this.villagers.some(v => !v.retired); }
-    get gathered() { return Math.min(1, this.age / C.gatherTicks); }
+    get gathered() { return Math.min(1, this.age / this.spec.gatherTicks); }
 
     advance(targets: EnemyRoadStep[]): SummonCollision[] {
+        const C = this.spec;
         const chargeTick = this.age++ - C.gatherTicks;
         if (chargeTick < 0) return [];
         const departing: SummonedVillager[] = [];
@@ -68,13 +73,13 @@ export class SummonCharge {
             const from = unit.at;
             unit.progress = Math.max(0, unit.progress - distance);
             unit.from = from;
-            unit.at = lanePoint(unit.progress, unit.lane);
+            unit.at = lanePoint(unit.progress, unit.lane, this.road);
             unit.distance += Math.hypot(unit.at.x - from.x, unit.at.y - from.y);
             const step = { from, to: unit.at, end };
             if (unit.progress === 0) departing.push(unit);
             for (const target of targets) {
                 const time = contactTime(step, target, ENEMIES[target.enemy.kind].boss ? C.contact.boss : C.contact.ordinary);
-                const reachesGate = target.enemy.progress >= PATH_LENGTH;
+                const reachesGate = target.enemy.progress >= this.road.length;
                 if (time <= end && (reachesGate ? time < target.end : time <= target.end))
                     contacts.push({ time, unit, step, target });
             }

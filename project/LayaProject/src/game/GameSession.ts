@@ -1,18 +1,21 @@
+import { HERO_CARD_ROSTER, HERO_CARDS } from "../config/HeroCardConfig";
+import { HERO_TRAINING } from "../config/HeroTeamConfig";
+import { heroCardId, migrateHeroCollection } from "./HeroCollection";
 import { summarizeFullHouseVisit } from "./VillageLifecycle";
 import { BattleSimulation, CombatFeedback } from "./BattleSimulation";
-import { clone, GameState, isAvailableAdult, ownsTowerAmmo } from "./GameState";
+import { clone, GameState, ownsTowerAmmo } from "./GameState";
 import { RULE } from "./GameConfig";
 import { applyCommand, Command, createGame, finishNight } from "./VillageRules";
 import { LoadResult, SaveMode, SaveStore } from "../storage/SaveStore";
 import { DeviceSettings } from "../storage/DeviceSettings";
 import { BackpackChange, VillageItemStorage } from "../storage/VillageItemStorage";
-import { VillageGuides } from "../storage/VillageGuides";
+import { VillageGuides, type GuideTrack } from "../storage/VillageGuides";
 import { ICE_AMMO_OFFER, ItemId, ITEMS, LIANG_ESSENCE, LIANG_INDULGENCE, PatrolItemId, YUEXIU_DICE } from "../config/ShopConfig";
-import { essenceTargets, gateKitUnavailable, patrolItemUnavailable, rewardDiceUnavailable, shopOffer } from "./ShopRules";
+import { essenceTargets, heroEssenceTargets, gateKitUnavailable, patrolItemUnavailable, rewardDiceUnavailable, shopOffer } from "./ShopRules";
 import { DAILY_GIFT_ITEM, dailyGiftAvailable, localGiftDate } from "./DailyRation";
 import { BLAST_TACTIC, KING_MERCY, KING_MERCY_TACTIC } from "../config/TacticConfig";
 import { gateCapacity, gateRepairQuote } from "./Growth";
-import { generateWave } from "./WaveGenerator";
+import { generateWave, refreshPlannedWave } from "./WaveGenerator";
 import { spend, requireRule } from "./VillageStateOps";
 import { expeditionClaimQuote } from "./Expedition";
 import { EXPEDITION } from "../config/ExpeditionConfig";
@@ -28,6 +31,12 @@ import { autoAssignNightDuties } from "./VillageJobs";
 export type Pause = "USER" | "BACKGROUND" | "WAIT_RESUME" | "CHOICE" | "SAVE_PENDING" | "DISABLED" | "DAILY_RATION" | "ASSETS";
 /** 体验版一键验收用目标关卡和资源。只写测试村庄的双槽。 */
 const TEST_ENTRY = { day: 30, resources: 500 } as const;
+/** 动作引导在与按钮对应的村务提交成功后结束。查看、取消和保存重试不写完成。 */
+const GUIDE_COMMANDS: Partial<Record<Command["type"], GuideTrack>> = {
+    NIGHT: "nightAction", TOWER: "buildAction", UPGRADE: "buildAction", FAMILY: "marriageAction",
+    BIRTH: "birthAction", JOB: "workerAction", OPERATOR: "workerAction", PATROL_SKILL_UPGRADE: "starAction",
+    TACTIC_EQUIP: "extraSlotAction"
+};
 export interface EssenceFeedback { person: string; nights: number; }
 export class GameSession {
     state: GameState | null = null; battle: BattleSimulation | null = null;
@@ -63,6 +72,8 @@ export class GameSession {
     private deviceSettings = new DeviceSettings(this.saves.port);
     readonly villageItems = new VillageItemStorage(this.saves.port, () => this.saves.villageId);
     readonly guides = new VillageGuides(this.saves.port, () => this.saves.villageId);
+    private pendingGuide?: GuideTrack;
+    private recordedGuides = new Set<GuideTrack>();
     private pendingEssence: EssenceFeedback | undefined;
     private essenceFeedback: EssenceFeedback | undefined;
     private purchaseFeedback = false;
@@ -134,8 +145,12 @@ export class GameSession {
         this.submit(createGame(Date.now() >>> 0), false, mode);
     }
     private accept(s: GameState, newVillage = false) {
-        // 旧白天档在校验后才补岗，只改变运行态；下次正常保存时入档。已开打的夜战按存档重放。
-        if (s.phase === "DAY" && s.patrol.captain === null && s.people.some(p => isAvailableAdult(s, p))) {
+        if (!s.heroCards && (s.phase === "DAY" || s.phase === "DAWN")) {
+            s = clone(s);
+            migrateHeroCollection(s);
+        }
+        // 旧村白天或清晨释放队长；已开打的夜战按旧岗位重放到结算。
+        if ((s.phase === "DAY" || s.phase === "DAWN") && s.patrol.captain !== null) {
             s = clone(s);
             autoAssignNightDuties(s);
         }
@@ -179,11 +194,16 @@ export class GameSession {
         this.checkDailyRation();
         this.changed();
     }
-    private submit(next: GameState, keepBattle = false, start?: SaveMode, backpack?: BackpackChange, essence?: EssenceFeedback) {
+    private recordGuide(guide: GuideTrack) {
+        if (this.recordedGuides.has(guide)) return;
+        try { this.guides.mark(guide); this.recordedGuides.add(guide); }
+        catch (error) { console.warn("[村庄引导] 无法记录操作结果", error); }
+    }
+    private submit(next: GameState, keepBattle = false, start?: SaveMode, backpack?: BackpackChange, essence?: EssenceFeedback, guide?: GuideTrack) {
         try {
             if (start !== undefined) next.settings = this.deviceSettings.resolve(next.settings);
             this.saves.prepare(next, start, start !== undefined, backpack); this.continuingBattle = keepBattle; this.pendingNewVillage = start !== undefined;
-            this.pendingEssence = essence;
+            this.pendingEssence = essence; this.pendingGuide = guide;
             this.stopPatrolRapid();
             this.pauses.add("SAVE_PENDING"); this.retry();
         } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
@@ -195,6 +215,9 @@ export class GameSession {
             const state = this.saves.commit(), newVillage = this.pendingNewVillage;
             this.essenceFeedback = this.pendingEssence; this.pendingEssence = undefined;
             this.purchaseFeedback = purchase || !!(this.state && !newVillage && !ownsTowerAmmo(this.state, "SLOW") && state.iceAmmoUnlocked);
+            if (newVillage) this.recordedGuides.clear();
+            if (this.pendingGuide) this.recordGuide(this.pendingGuide);
+            this.pendingGuide = undefined;
             this.pendingNewVillage = false; this.accept(state, newVillage);
         } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
     }
@@ -227,22 +250,31 @@ export class GameSession {
             const next = clone(state), quote = gateRepairQuote(state);
             next.gate = Math.min(quote.maximum, state.gate + quote.perRepair);
             creditTaskCommand(state, next, { type: "REPAIR" }, this.taskDate);
-            this.submit(next, false, undefined, { id, delta: -1, before: count });
+            this.submit(next, false, undefined, { id, delta: -1, before: count }, undefined, "backpackAction");
         } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
     }
     useEssence(person: string) {
         const state = this.state;
         if (!state || this.saves.pending || this.pauses.has("BACKGROUND") || this.pauses.has("DISABLED")) return;
         try {
-            if (!essenceTargets(state).some(p => p.id === person)) throw new Error("这位村民当前无法使用道具");
+            const heroId = heroCardId(person) ? person : undefined;
+            if (heroId ? !heroEssenceTargets(state).some(hero => hero.actorId === heroId)
+                : !essenceTargets(state).some(p => p.id === person)) throw new Error("此人当前无法使用道具");
             const count = this.villageItems.backpack().items[LIANG_ESSENCE.id] ?? 0;
             if (!count) throw new Error("背包里没有靓哥的精华");
             // 只在确认后抽一次，重试使用存档候选，不推进既有的家庭与世界随机序列。
             const nights = LIANG_ESSENCE.minNights + Math.floor(Math.random() * (LIANG_ESSENCE.maxNights - LIANG_ESSENCE.minNights + 1));
-            const next = clone(state), target = next.people.find(p => p.id === person)!;
-            target.nights += nights;
-            target.retirementDelayUses = (target.retirementDelayUses ?? 0) + 1;
-            this.submit(next, false, undefined, { id: LIANG_ESSENCE.id, delta: -1, before: count }, { person, nights });
+            const next = clone(state);
+            if (heroId) {
+                const life = next.heroCards!.living[heroId]!;
+                requireRule(Number.isSafeInteger(life.years + nights), "寿命已达安全范围");
+                life.years += nights;
+            } else {
+                const target = next.people.find(p => p.id === person)!;
+                target.nights += nights;
+                target.retirementDelayUses = (target.retirementDelayUses ?? 0) + 1;
+            }
+            this.submit(next, false, undefined, { id: LIANG_ESSENCE.id, delta: -1, before: count }, { person, nights }, "essenceAction");
         } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
     }
     usePatrolItem(id: PatrolItemId) {
@@ -256,7 +288,7 @@ export class GameSession {
             const next = clone(state);
             if (id === LIANG_INDULGENCE.id) next.patrol.radiusReady = true;
             else next.patrol.rationReady = true;
-            this.submit(next, false, undefined, { id, delta: -1, before: count });
+            this.submit(next, false, undefined, { id, delta: -1, before: count }, undefined, "backpackAction");
         } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
     }
     rollRewardDice() {
@@ -275,11 +307,28 @@ export class GameSession {
     jumpToTestNight() {
         const state = this.state;
         if (!this.testEntryEnabled || state?.phase !== "DAY" || this.saves.pending || this.pauses.size || this.dailyRationDate !== null) return;
-        const { day, resources } = TEST_ENTRY, completed = day - 1;
-        const next = clone(state), offset = completed - state.completed;
+        const next = clone(state), collection = next.heroCards!;
+        // 测试跳关不能跳到已有英雄家谱或已守护年数之前，否则原记录无法通过校验。
+        const earliest = 1 + Math.max(0, ...collection.history.map(hero => hero.wave),
+            ...Object.values(collection.living).map(hero => hero.lived));
+        const day = Math.max(TEST_ENTRY.day, earliest), completed = day - 1;
+        const offset = completed - state.completed;
         next.day = day; next.completed = completed;
         next.legacy.bestNight = Math.max(next.legacy.bestNight, completed);
-        next.coins = resources;
+        next.coins = TEST_ENTRY.resources;
+        for (const { actorId } of HERO_CARD_ROSTER) {
+            if (collection.living[actorId]) continue;
+            const generation = (collection.generations[actorId] ?? 0) + 1;
+            if (!Number.isSafeInteger(generation)) {
+                this.error = "英雄代数已达安全范围";
+                this.changed();
+                return;
+            }
+            collection.generations[actorId] = generation;
+            collection.living[actorId] = {
+                generation, stars: HERO_TRAINING.initialLevel, years: HERO_CARDS.startingYears, lived: 0
+            };
+        }
         next.factory = { ...next.factory, batches: 0, earned: 0, elapsedMs: 0 };
         if (offset !== 0) {
             // 对齐依赖波数的记录，保留家族和探索的相对进度。
@@ -309,7 +358,10 @@ export class GameSession {
                 return;
             }
             const backpack = gift ? { id: gift, delta: 1 as const, before: this.villageItems.backpack().items[gift] ?? 0 } : undefined;
-            this.submit(next, next.phase === "NIGHT" && this.state.phase === "NIGHT", undefined, backpack);
+            const nonGuideAction = (c.type === "JOB" && c.job !== "SEWING") ||
+                (c.type === "OPERATOR" && c.id === null) || (c.type === "TACTIC_EQUIP" && !c.slot);
+            this.submit(next, next.phase === "NIGHT" && before.phase === "NIGHT", undefined, backpack, undefined,
+                nonGuideAction ? undefined : GUIDE_COMMANDS[c.type]);
         }
         catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
     }
@@ -329,6 +381,8 @@ export class GameSession {
         if (night.rewardDie !== undefined) next.rewardDie = night.rewardDie;
         next.night = null;
         next.phase = "DAY";
+        migrateHeroCollection(next);
+        refreshPlannedWave(next);
         // SaveStore publishes the state only after the same candidate has committed, including retries.
         this.submit(next);
     }
@@ -339,17 +393,17 @@ export class GameSession {
         this.changed();
     };
     show = () => { this.resume("BACKGROUND"); this.pause("WAIT_RESUME"); this.enter(); };
-    get canRingBell() { return this.canCast(this.battle?.tactics[0].id); }
+    get canRingBell() { return this.canCast(this.battle?.tactics[0]?.id); }
     canCast(id?: string) { return this.state?.phase === "NIGHT" && id !== undefined && this.battle?.canCast(id) === true && !this.pauses.size && !this.saves.pending; }
     get blastAiming() { return this.aimingBlastIn !== null && this.aimingBlastIn === this.battle && this.canCast(BLAST_TACTIC); }
-    bell(id = this.battle?.tactics[0].id) {
+    bell(id = this.battle?.tactics[0]?.id) {
         if (id === KING_MERCY_TACTIC || !this.canCast(id)) return;
         const aim = id === BLAST_TACTIC && !this.blastAiming;
         if (aim) this.stopPatrolRapid();
         this.aimingBlastIn = aim ? this.battle : null;
         if (id !== BLAST_TACTIC) {
             const beforeCast = this.battle.feedback.length;
-            this.battle.bell(id);
+            if (this.battle.bell(id)) this.recordGuide("castAction");
             if (this.battle.handSpeed) this.stopPatrolRapid();
             // 瞬发战技在点击当下产生反馈，不能等下一步清空信箱再收集。
             this.combatFeedback.push(...this.battle.feedback.slice(beforeCast));
@@ -406,6 +460,7 @@ export class GameSession {
     }
     placeBlast(at: RoadPoint) {
         if (!this.blastAiming || !this.battle?.bell(BLAST_TACTIC, at)) return false;
+        this.recordGuide("castAction");
         this.aimingBlastIn = null;
         this.changed();
         return true;
@@ -416,7 +471,7 @@ export class GameSession {
         if (!battle.handSpeed && !this.collectBattleStep(battle, state)) this.changed();
         return true;
     }
-    reassign(index: number, id: string) {
+    reassign(index: number, id: string | null) {
         // 夜间调任允许手动暂停或面板临时暂停；关闭面板只解除 CHOICE，其余暂停仍由各自流程管理。
         if (this.pauses.has("ASSETS") || !this.battle || (!this.pauses.has("USER") && !this.pauses.has("CHOICE")) || this.saves.pending) return false;
         try { this.battle.reassign(index, id); this.error = ""; this.changed(); return true; }
@@ -461,14 +516,14 @@ export class GameSession {
         this.combatFeedback.push(...battle.feedback);
         // 每批人只产生一个落地事件，包括空砸；在本步结算换场前交付音效，表现信箱仍保留完整事件。
         if (this.onPatrolLanding && battle.feedback.some(event => event.type === "patrolLanding")) this.onPatrolLanding();
-        if (this.onHeroHit && battle.feedback.some(event => (event.type === "heroHit" || event.type === "ernanHit" || event.type === "zhaiyiHit") && event.hurt.length)) this.onHeroHit();
+        if (this.onHeroHit && battle.feedback.some(event => (event.type === "heroHit" || event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "erbaiHit") && event.hurt.length)) this.onHeroHit();
         if (this.onDeliveryHit && battle.feedback.some(event => event.type === "deliveryHit")) this.onDeliveryHit();
         if (!battle.outcome) return false;
         this.finishedBattle = battle;
         const next = clone(state);
         if (this.taskCombat) creditTaskVictory(next, this.taskDate, battle, this.taskCombat);
         next.patrol.captain = battle.base.patrol.captain;
-        finishNight(next, battle.gate, battle.operators);
+        finishNight(next, battle.gate, battle.operators, battle.base.towers);
         this.submit(next);
         return true;
     }

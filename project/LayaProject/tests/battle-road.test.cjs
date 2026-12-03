@@ -4,19 +4,22 @@ const {enemyPoint,pointAt,PATH_LENGTH,roadFootprintBounds,spreadRoadLane}=requir
 const {BattleSimulation}=require(path.join(build,'game/BattleSimulation'));
 const {createGame,applyCommand}=require(path.join(build,'game/VillageRules'));
 const {ENEMIES,PATH,PADS,TOWERS,RULE}=require(path.join(build,'game/GameConfig'));
-const {FIXED_NIGHT,WAVE}=require(path.join(build,'config/DefenseConfig'));
+const {generateWave}=require(path.join(build,'game/WaveGenerator'));
+const {FIXED_NIGHT,WAVE,WAVE_RHYTHM}=require(path.join(build,'config/DefenseConfig'));
 const {ROAD_MOVEMENT}=require(path.join(build,'config/RoadMovementConfig'));
 const enemy=(kind,seq,progress)=>({kind,seq,progress,appearanceSeed:91,hp:1e6,speed:0,slow:0,slowTicks:0, walkDistance: 0,born:0,summoned:RULE.summonTicks.length});
 function battle(tower,index=0){
- const state=createGame(41);applyCommand(state,{type:'NIGHT'});const b=new BattleSimulation(state);
+ const state=createGame(41);applyCommand(state,{type:'NIGHT'});delete state.night.roadVersion;const b=new BattleSimulation(state);
  b.cursor=b.base.wave.entries.length;b.base.towers.forEach((t,i)=>{t.kind=i===index?tower:null;t.operator=i===index?state.people[0].id:null;});
  b.gate=1e9;return b;
 }
-test('new nights assign all five continuous road bands, while old nights reconstruct the original path',()=>{
+test('spring-road nights assign all five continuous road bands, while old nights reconstruct the original path',()=>{
  const state=createGame(19);
+ state.wave=generateWave(state,WAVE_RHYTHM.fixed);
  applyCommand(state,{type:'NIGHT'});
  const expanded=new BattleSimulation(state);
  delete state.night.spreadEnemyFormation;
+ delete state.night.roadVersion;
  const original=new BattleSimulation(state);
  const widths=new Set(),bands=new Set();
  for(let seq=0;seq<160;seq++){
@@ -28,7 +31,8 @@ test('new nights assign all five continuous road bands, while old nights reconst
   widths.add(lane.toFixed(2));bands.add(Math.round(lane/.19));
   const a=enemyPoint(newEnemy),b=enemyPoint(oldEnemy);
   assert.equal(a.y,b.y);
-  assert.deepEqual(enemyPoint({...newEnemy,progress:PATH_LENGTH}),enemyPoint({...oldEnemy,progress:PATH_LENGTH}));
+  assert(expanded.road.length > original.road.length);
+  assert.equal(enemyPoint({...newEnemy,progress:expanded.road.length}).y, enemyPoint({...oldEnemy,progress:original.road.length}).y);
  }
  assert.equal(bands.size,5);
  assert(widths.size>55);
@@ -98,7 +102,7 @@ test('lateral placement does not change the arrival tick, gate damage or pending
   for(let i=0;i<steps-1;i++){b.step();assert(!b.feedback.some(e=>e.type==='gate'));}
   b.step();assert(b.feedback.some(e=>e.type==='gate'));assert.equal(b.enemies.length,0);assert.equal(b.pendingCount,0);
   const {gate,boss}=ENEMIES[kind];
-  assert.equal(b.gate,1e9-Math.ceil(gate*(boss?1:WAVE.ordinaryGateScale*FIXED_NIGHT.ordinaryGateDamage)));assert.equal(b.outcome,'WIN');
+  assert.equal(b.gate,1e9-Math.ceil(gate*(boss?1:WAVE.ordinaryGateScale*FIXED_NIGHT.ordinaryGateDamage)*b.waveDifficulty.gate));assert.equal(b.outcome,'WIN');
  }
 });
 test('splash uses actual lateral distance, not equal progress on the old single line',()=>{
@@ -113,4 +117,28 @@ test('splash uses actual lateral distance, not equal progress on the old single 
  assert(pair,'expected a wide road section');const b=battle('STONE',1);b.enemies=pair;b.step();
  assert(pair[0].hp<1e6);assert.equal(pair[1].hp,1e6);
  assert.deepEqual(b.feedback.find(e=>e.type==='shot').hurt.map(e=>e.seq),[pair[0].seq]);
+});
+
+test('spring road preserves old-night replay and gives every tower range over every enemy lane', () => {
+ const { SPRING_ROAD_V2 } = require(path.join(build,'config/SpringRoadConfig'));
+ const state=createGame(41);
+ state.wave=generateWave(state,WAVE_RHYTHM.fixed);
+ applyCommand(state,{type:'NIGHT'});
+ const next=new BattleSimulation(state);
+ assert.equal(state.night.roadVersion,SPRING_ROAD_V2);
+ assert(next.road.length>PATH_LENGTH);
+ assert.equal(next.road.pointAt(next.road.length).x,360);
+ const paths=[];
+ for(const kind of Object.keys(ENEMIES))for(const roadLane of [-.475,0,.475]){
+  const points=[];
+  for(let progress=0;progress<=next.road.length;progress+=2)points.push(enemyPoint({...enemy(kind,0,progress),roadLane,roadVersion:SPRING_ROAD_V2}));
+  paths.push(points);
+ }
+ const shortest=Math.min(...Object.values(TOWERS).map(t=>t.range));
+ for(const pad of next.road.pads)for(const points of paths)
+  assert(points.some(pos=>Math.hypot(pos.x-pad.x,pos.y-pad.y)<shortest),JSON.stringify(pad));
+ delete state.night.roadVersion;
+ const previous=new BattleSimulation(state);
+ assert.equal(previous.road.length,PATH_LENGTH);
+ assert.deepEqual(previous.road.pads,PADS);
 });

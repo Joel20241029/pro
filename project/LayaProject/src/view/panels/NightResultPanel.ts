@@ -26,18 +26,27 @@ export function drawNightResult(ctx: PanelContext, result: NightResult, flying: 
     ];
     if (result.sewing) rows.push(["工厂追加", result.sewing]);
     if (result.boss) rows.push(["击败首领", result.boss]);
-    const top = 149, cardY = 142, cardH = 82 + rows.length * 42;
-    const recapY = cardY + cardH + 18, patrolY = recapY + (result.recap ? 149 : 0);
+    const top = 149, cardY = 142, cardH = 86 + rows.length * 42;
+    const width = UI.contentWidth - UI.scrollGutter;
+    const update = result.recap ? new Laya.Sprite() : null;
+    if (update) {
+        ctx.ui.label(update, "村中变化", 24, 12, width - 48, 29, C.ink, true, 42);
+        const text = ctx.ui.label(update, result.recap, 24, 56, width - 48, 27, C.ink, false);
+        text.height = Math.ceil(text.textHeight) + 4; text.valign = "top";
+        update.size(width, 56 + text.height + 16);
+        ctx.art.panel(update, "panel_card_blue", update.width, update.height);
+    }
+    const recapY = cardY + cardH + 18, patrolY = recapY + (update ? update.height + 16 : 0);
     const content = patrolY + (patrol ? 60 : 0), collectHeight = 74, footerGap = 13;
     const fixed = top + footerGap + collectHeight + UI.action.bottom;
     const viewport = Math.min(content, safeHeight - 32 - fixed), height = fixed + viewport;
     const box = ctx.modal("守夜成功", `第 ${result.night} 夜结算`, false, { width: UI.panelWidth, height },
         flying ? undefined : "守夜胜利后结算尔币。「收下」后继续。");
-    let body = box, x: number = UI.inset, y = top, width = UI.contentWidth;
+    let body = box, x = UI.inset + UI.scrollGutter / 2, y = top;
     if (viewport < content) {
         const scroll = new ScrollList(UI.contentWidth, viewport, content);
         scroll.pos(UI.inset, top); box.addChild(scroll);
-        body = scroll.content; x = y = 0; width -= UI.scrollGutter;
+        body = scroll.content; x = y = 0;
     }
     cardArt(ctx, body, "icon_night_shield", x + (width - 120) / 2, y + 10, 120, 114);
     const card = new Laya.Sprite().pos(x, y + cardY).size(width, cardH);
@@ -51,13 +60,7 @@ export function drawNightResult(ctx: PanelContext, result: NightResult, flying: 
         ctx.ui.iconValue(card, "icon_coin", `+${amount(amountEarned, true)}`, 333, y, width - 357, 37, C.timber, 27);
     });
 
-    if (result.recap) {
-        const update = new Laya.Sprite(); update.pos(x, y + recapY); body.addChild(update);
-        ctx.art.panel(update, "panel_card_blue", width, 133);
-        ctx.ui.label(update, "村中变化", 24, 10, width - 48, 29, C.ink, true, 42);
-        const text = ctx.ui.label(update, result.recap, 24, 54, width - 48, 27, C.ink, false, 65);
-        text.valign = "middle"; text.overflow = Laya.Text.SHRINK;
-    }
+    if (update) body.addChild(update).pos(x, y + recapY);
     if (patrol) ctx.ui.label(body, `淡紫儿出征 ${patrol.deployments} 人次 · 击败 ${patrol.kills} 名来敌`,
         x + 10, y + patrolY, width - 20, 29, C.cream, true, 42).align = "center";
     ctx.ui.centerButton(box, flying ? "正在收下…" : "收下", top + viewport + footerGap, collect, C.gold, !flying, UI.action.width, collectHeight);
@@ -68,7 +71,7 @@ export function drawFeatureUnlock(ctx: PanelContext, index: number) {
     const entry = SIDE_FEATURES[index], width = 570, iconSize = 92;
     const box = ctx.modal("功能解锁", `首次守住 ${FEATURE_WINS[entry.panel]} 波`, false, { width, height: 340 });
     const icon = ctx.ui.image(box, entry.icon, (width - iconSize) / 2, 166, iconSize);
-    ctx.ui.label(box, entry.unlock, 0, 270, width, 28, C.cream, true, 40).align = "center";
+    ctx.ui.label(box, entry.unlock, UI.inset, 270, width - 2 * UI.inset, 28, C.cream, true, 40).align = "center";
     return { box, sources: [icon] };
 }
 

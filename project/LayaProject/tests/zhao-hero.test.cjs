@@ -1,3 +1,4 @@
+const { createLegacyHeroVillage } = require('./helpers/legacy-hero-village.cjs');
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const read = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
@@ -9,11 +10,11 @@ const { DeliverySortie, zhaoAirborne } = read("game/DeliverySortie");
 const { DELIVERY_PATROL_HUNT } = read("config/DeliveryHeroConfig");
 const { heroStrikeDamage } = read("game/HeroSortie");
 const { generateWave } = read("game/WaveGenerator");
-const { createGame, applyCommand } = read("game/VillageRules");
+const { applyCommand } = read("game/VillageRules");
 const { validateState } = read("storage/StateValidation");
 
 function village(day) {
-    const s = createGame(31);
+    const s = createLegacyHeroVillage(31);
     s.completed = s.legacy.bestNight = day - 1;
     s.day = day;
     s.wave = generateWave(s);
@@ -77,11 +78,11 @@ test("lift blocks progress and landing damages one time before gate resolution",
     s.patrol.captain = null;
     s.towers.forEach(tower => tower.operator = null);
     const battle = new BattleSimulation(s);
-    const p = PATH_LENGTH - .01;
+    const p = battle.road.length - .01;
     const first = enemy(1, p, 88, 4);
     first.zhaoLift = { start: 0, until: battle.tick + 2, damage: 6 };
     const other = enemy(2, p - 100, 12);
-    battle.enemies = [first, other];
+    battle.enemies = [first, other].map(e => Object.assign(e, {roadVersion: s.night.roadVersion, roadLane: 0}));
     const gate = battle.gate;
     let falls = 0;
     while (battle.tick <= 3 && !battle.outcome) {

@@ -1,11 +1,12 @@
 import { RULE } from "./RuleConfig";
 import { RESOURCE_CONTRACT } from "./ResourceManifest";
 import { PATH_LENGTH } from "../game/BattleRoad";
+import { CURRENT_WAVE_RHYTHM, WAVE_RHYTHM, type WaveRhythm } from "./DefenseConfig";
 
 /** 单次战技保留原内部冷却。耗尽时本夜以次数为准。 */
 const SINGLE_USE_COOLDOWN = 7;
 /** 额外槽按次序购买；解锁后增加可携带的战技。 */
-export const TACTIC_SLOTS = [{ unlockWaves: 15, coins: 120 }, { unlockWaves: 35, coins: 235 }] as const;
+export const TACTIC_SLOTS = [{ unlockWaves: 15, coins: 105 }, { unlockWaves: 35, coins: 210 }] as const;
 
 /** 村庄战技与村民天赋分离；目录只登记已实现的效果。
  * 波数是当前村庄成功防守数，尔币为一次学习费用。加钱修门另在施放时扣费。
@@ -204,9 +205,89 @@ export function validateTactics(definitions: readonly TacticDefinition[] = TACTI
     if (!initial || initial.unlockWaves !== 0 || initial.coins !== 0)
         throw new Error("初始战技必须免费可用");
 }
-export function tacticDefinition(id: string): TacticDefinition {
+/** 新夜把冷却型战技的出手机会与更长的波次配平。时长按战斗秒，冷却按现实秒。 */
+export const TACTIC_BALANCE = {
+    overtime: { multiplier: 1.45, seconds: 18, cooldown: 16 },
+    rage: { multiplier: 1.60, seconds: 15, cooldown: 18 },
+    shieldSeconds: 15, splitSeconds: 12, mindLockSeconds: 10.5
+} as const;
+const LEARN_COINS = [0, 40, 56, 74, 92, 112, 135, 165, 195, 218, 250] as const;
+const BALANCED_TACTICS: readonly TacticDefinition[] = TACTICS.map((skill): TacticDefinition => {
+    const price = { ...skill, coins: LEARN_COINS[skill.order] };
+    const { overtime, rage, shieldSeconds, splitSeconds, mindLockSeconds } = TACTIC_BALANCE;
+    switch (price.effect) {
+        case "ATTACK_SPEED":
+            return { ...price, multiplier: overtime.multiplier, ticks: overtime.seconds / RULE.step, cooldownSeconds: overtime.cooldown,
+                summary: `守塔人加个班 · 全塔攻速 +${Math.round((overtime.multiplier - 1) * 100)}%，持续 ${overtime.seconds / RULE.battleSpeed} 秒` };
+        case "ATTACK_DAMAGE":
+            return { ...price, multiplier: rage.multiplier, ticks: rage.seconds / RULE.step, cooldownSeconds: rage.cooldown,
+                summary: `全塔都上火 · 全塔伤害 +${Math.round((rage.multiplier - 1) * 100)}%，持续 ${rage.seconds / RULE.battleSpeed} 秒` };
+        case "GATE_INVULNERABLE":
+            return { ...price, ticks: shieldSeconds / RULE.step, cooldownSeconds: 17,
+                summary: `打烊谢客 · 城门无敌 ${shieldSeconds / RULE.battleSpeed} 秒` };
+        case "MULTI_TARGET":
+            return { ...price, ticks: splitSeconds / RULE.step, cooldownSeconds: 20,
+                summary: `一轮照顾三家 · 全塔齐射 ${price.targets} 个目标，持续 ${splitSeconds / RULE.battleSpeed} 秒` };
+        case "MIND_LOCK":
+            return { ...price, ticks: mindLockSeconds / RULE.step, cooldownSeconds: 17,
+                summary: `全场怪物原地罚站 ${mindLockSeconds / RULE.battleSpeed} 秒 · 首领也得站` };
+        case "TIMED_BLAST": return { ...price, cooldownSeconds: 25 };
+        case "SUMMON_CHARGE": return { ...price, cooldownSeconds: 22 };
+        case "HAND_SPEED": return { ...price, cooldownSeconds: 30 };
+        default: return price;
+    }
+});
+/** V13 从对照试跑调整的战技参数。非 V13 读原配方，存量夜晚沿原参数复演。 */
+export const CARD_TACTIC_EFFECTS = {
+    blast: { ...TIMED_BLAST, delaySeconds: 2, radius: 182 },
+    hand: { ...HAND_SPEED, burstRemainingPercent: 33, ordinaryPermille: 29, bossPermille: 11 },
+    poison: { ...DRAGON_POISON, seconds: 5, smallPermille: 31, bossPermille: 14, maxExtraSeconds: 2 },
+    summon: { ...SUMMON_CHARGE, count: 18, bossHitPercent: 13, bossMaxPercent: 39 },
+    love: { spawnHealth: 73, heal: .10 },
+    mercy: { ...KING_MERCY, offeringPercent: 60 }
+} as const;
+
+const LEGACY_TACTIC_EFFECTS = { blast: TIMED_BLAST, hand: HAND_SPEED, poison: DRAGON_POISON, summon: SUMMON_CHARGE,
+    love: { spawnHealth: ZHOU_LOVE_SPAWN_HEALTH_PERCENT, heal: ZHOU_LOVE_HEAL }, mercy: KING_MERCY } as const;
+
+export function tacticEffects(rhythm?: WaveRhythm) {
+    return rhythm === WAVE_RHYTHM.cardTuned ? CARD_TACTIC_EFFECTS : LEGACY_TACTIC_EFFECTS;
+}
+
+const CARD_TACTICS: readonly TacticDefinition[] = BALANCED_TACTICS.map((skill): TacticDefinition => {
+    const { blast, hand, poison, summon, love, mercy } = CARD_TACTIC_EFFECTS;
+    switch (skill.effect) {
+        case "ATTACK_SPEED": return { ...skill, multiplier: 1.51, cooldownSeconds: 15,
+            summary: "全塔攻速 +51%，持续 " + 18 / RULE.battleSpeed + " 秒" };
+        case "ATTACK_DAMAGE": return { ...skill, multiplier: 1.56, cooldownSeconds: 17,
+            summary: "全塔伤害 +56%，持续 " + 15 / RULE.battleSpeed + " 秒" };
+        case "GATE_INVULNERABLE": return { ...skill, ticks: Math.round(21 / RULE.step), cooldownSeconds: 16,
+            summary: "城门无敌 " + 21 / RULE.battleSpeed + " 秒" };
+        case "MULTI_TARGET": return { ...skill, ticks: Math.round(8.5 / RULE.step), cooldownSeconds: 21,
+            summary: `全塔每轮最多齐射 ${skill.targets} 个目标，持续 ${8.5 / RULE.battleSpeed} 秒` };
+        case "MIND_LOCK": return { ...skill, ticks: Math.round(13 / RULE.step), cooldownSeconds: 15,
+            summary: "全场怪物停步 " + 13 / RULE.battleSpeed + " 秒 · 首领也得站" };
+        case "TIMED_BLAST": return { ...skill, ticks: Math.round(blast.delaySeconds / RULE.step), usesPerNight: 3, cooldownSeconds: 15,
+            summary: `在路面埋弹，${blast.delaySeconds} 个战斗秒后引爆，击倒半径 ${blast.radius} 内的敌人` };
+        case "HAND_SPEED": return { ...skill, cooldownSeconds: 32,
+            summary: `冻结战场 · 连点 ${hand.burstTaps} 次，压至 ${hand.burstRemainingPercent}% 血量` };
+        case "SUMMON_CHARGE": return { ...skill, cooldownSeconds: 24,
+            summary: `${summon.count} 位村民集结后冲锋`,
+            detail: `${summon.count} 位村民集结冲锋，一人换一只小怪。每只首领最多扣 ${summon.bossMaxPercent}% 最大生命。` };
+        case "ZHOU_LOVE": return { ...skill,
+            summary: `女村民更多 · 清场，后续来敌剩 ${love.spawnHealth}% 生命\n男多或持平 · 在场来敌回复 ${love.heal * 100}% 最大生命` };
+        case "DRAGON_POISON": return { ...skill, ticks: poison.seconds * poison.intervalTicks,
+            summary: `入场染毒 · 小怪基础扣 ${poison.smallPermille * poison.seconds / 10}%，首领扣 ${poison.bossPermille * poison.seconds / 10}% 最大生命` };
+        case "KING_MERCY": return { ...skill, summary: `付出 ${mercy.offeringPercent}% 尔币 · 清走在场敌军，修满城门` };
+    }
+});
+
+export function tacticDefinition(id: string, rhythm: WaveRhythm = CURRENT_WAVE_RHYTHM): TacticDefinition {
     const found = TACTICS.find(t => t.id === id);
     if (!found) throw new Error("战技不存在");
-    return found;
+    if (rhythm === WAVE_RHYTHM.cardTuned) return CARD_TACTICS[found.order];
+    return rhythm === WAVE_RHYTHM.rebalanced ? BALANCED_TACTICS.find(t => t.id === id) ?? found : found;
 }
 validateTactics();
+validateTactics(BALANCED_TACTICS);
+validateTactics(CARD_TACTICS);

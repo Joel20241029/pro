@@ -23,7 +23,8 @@ function enemy(seq, progress = 260 - seq, hp = 100000, kind = 'enemy_raider') {
     return { seq, kind, appearanceSeed: 87, progress, hp, speed: 0, slow: 0, slowTicks: 0, walkDistance: 0, born: 0, summoned: 0 };
 }
 function battle(kind = 'ARROW', active = true) {
-    const s = learned(); applyCommand(s, { type: 'NIGHT' });
+    const s = learned(); s.wave = generateWave(s, read('config/DefenseConfig').WAVE_RHYTHM.fixed);
+    applyCommand(s, { type: 'NIGHT' }); delete s.night.roadVersion;
     const b = new BattleSimulation(s);
     b.base.towers.forEach((t, i) => { t.kind = i === 0 ? kind : null; t.level = 1; t.operator = i === 0 ? s.people[0].id : null; });
     for (const p of b.base.people) { p.traits = ['trait_crafty']; p.quality = "COMMON"; }
@@ -32,16 +33,16 @@ function battle(kind = 'ARROW', active = true) {
 }
 const shots = b => b.feedback.filter(e => e.type === 'shot');
 
-test('split uses the approved name, cost, fifteen current-village wins and fifteen combat seconds', () => {
+test('split uses the approved name, cost, fifteen current-village wins and twelve combat seconds', () => {
     const t = tacticDefinition(SPLIT_TACTIC);
     assert.deepEqual([t.name, t.effect, t.targets, t.ticks * RULE.step, t.unlockWaves, t.coins],
-        ['一炮管三家', 'MULTI_TARGET', 3, 15, 15, 80]);
+        ['一炮管三家', 'MULTI_TARGET', 3, 12, 15, 74]);
     const s = createGame(7); s.completed = 14; s.day = 15; s.legacy.bestNight = 100;
     assert.equal(tacticUnavailableReason(s, SPLIT_TACTIC, 'LEARN'), '还需守住 1 波');
     const before = clone(s); assert.throws(() => applyCommand(s, { type: 'TACTIC_LEARN', id: SPLIT_TACTIC })); assert.deepEqual(s, before);
-    s.completed = 15; s.day = 16; s.coins = 79;
+    s.completed = 15; s.day = 16; s.coins = 73;
     assert.equal(tacticUnavailableReason(s, SPLIT_TACTIC, 'LEARN'), '还缺 1 尔币');
-    s.coins = 80; applyCommand(s, { type: 'TACTIC_LEARN', id: SPLIT_TACTIC });
+    s.coins = 74; applyCommand(s, { type: 'TACTIC_LEARN', id: SPLIT_TACTIC });
     assert.deepEqual([s.coins, s.tactics.equipped], [0, SPLIT_TACTIC]);
     assert.throws(() => applyCommand(s, { type: 'TACTIC_LEARN', id: SPLIT_TACTIC }));
     applyCommand(s, { type: 'TACTIC_EQUIP', id: DEFAULT_TACTIC }); applyCommand(s, { type: 'TACTIC_EQUIP', id: SPLIT_TACTIC });
@@ -155,7 +156,7 @@ test('cadence is identical to uncast attacks; final active step fires three then
 test('max catch-up preserves all volley events and normal four-tower load fits the existing visual pool', () => {
     for (const kind of ['ARROW', 'STONE', 'SLOW']) {
         const b = battle(kind), f = new CombatPresentation(), p = new ProjectileMotion();
-        b.base.towers.forEach((t, i) => { t.kind = kind; t.operator = b.base.people[i].id; });
+        b.base.towers.slice(0, 4).forEach((t, i) => { t.kind = kind; t.operator = b.base.people[i].id; });
         b.base.people.forEach(v => v.traits = ['trait_nimble']);
         b.enemies = Array.from({ length: 36 }, (_, i) => enemy(i, 140 + i * 14, 10000000));
         let maxPoses = 0, launched = 0, arrived = 0, forcedDiscard = 0;

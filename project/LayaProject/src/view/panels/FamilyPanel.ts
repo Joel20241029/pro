@@ -14,7 +14,8 @@ import { residentCardText } from "./ResidentCards";
 /** 720 逻辑宽的家庭页单列。头像、状态和操作分开放，只有名单滚动。 */
 const FAMILY_UI = {
     tabs: { top: 115, height: 68, gap: 16 },
-    rowsTop: { marriage: 365, unavailable: 312, nurture: 254 },
+    sectionGap: 14, headingHeight: 40, headingGap: 10,
+    statusHeight: 64, availableHintHeight: 38, pairHeight: 298,
     rowGap: 14,
     marriageHeight: 194, nurtureHeight: 244, portrait: 138, candidate: 154
 } as const;
@@ -25,10 +26,10 @@ function drawPartners(ctx: PanelContext, card: Laya.Sprite, partners: Person[], 
     partners.forEach((parent, i) => {
         const x = cardWidth * (i ? .75 : .25);
         drawResidentAvatar(ctx, card, ctx.art.portraitId(parent), x - portrait / 2, 10, portrait);
-        const name = ctx.ui.label(card, coloredName(parent), x - 128, 146, 256, 29, C.ink, true, 42);
+        const name = ctx.ui.label(card, coloredName(parent), x - 128, 150, 256, 29, C.ink, true, 34);
         name.align = "center"; name.wordWrap = false; name.overflow = Laya.Text.ELLIPSIS;
         if (showTraits) {
-            const traits = ctx.ui.label(card, parent.traits.map(t => TRAITS[t][0]).join(" · "), x - 133, 185, 266, 24, C.muted, false, 32);
+            const traits = ctx.ui.label(card, parent.traits.map(t => TRAITS[t][0]).join(" · "), x - 133, 187, 266, 24, C.muted, false, 29);
             traits.align = "center"; traits.wordWrap = false; traits.overflow = Laya.Text.SHRINK;
         }
     });
@@ -41,7 +42,7 @@ export function drawFamilyPanel(ctx: PanelContext, s: GameState, p: FamilyView, 
     const tab = p.tab ??= hints.nurture && !hints.marriage ? 1 : 0;
     const nurture = tab === 1;
     const pair = hints.onlyPair;
-    const help = nurture ? `双亲需未退休，村中有空床位。同一家庭两次迎接孩子须间隔 ${RULE.birthCooldown} 次守夜胜利。孩子随村成长，守住 ${RULE.growNights} 夜可让孩子成年。`
+    const help = nurture ? `双亲需未退休，村中有空床位。同一家庭两次迎接孩子须间隔 ${RULE.birthCooldown} 次守夜胜利。婴儿累计守住 ${RULE.growNights} 夜后直接成年。`
         : "成家需要成年、未退休、没有配偶的一男一女。直系亲属和兄弟姐妹不能成家。";
     const height = Math.min(UI.panelHeight, safeHeight - 48);
     const box = ctx.modal("家庭与养育", "", true, { width: UI.panelWidth, height }, help), tabs = FAMILY_UI.tabs, tabWidth = (UI.contentWidth - tabs.gap) / 2;
@@ -101,42 +102,57 @@ export function drawFamilyPanel(ctx: PanelContext, s: GameState, p: FamilyView, 
         return;
     }
 
-    if (!nurture) {
-        const subtitle = pair ? "可以成家的一对" : hints.marriage ? "为成年、未退休的单身男女安排成家。"
-            : s.phase !== "DAY" ? "白天可安排成家" : !Number.isSafeInteger(s.nextFamily + 1) ? "家庭编号已达安全范围" : "暂无可成家的单身男女";
-        ctx.ui.label(box, subtitle, UI.inset, hints.marriage ? 195 : 214, UI.contentWidth, 27, C.muted, false, 40).align = "center";
-    }
+    const { sectionGap, headingHeight, headingGap, statusHeight, availableHintHeight, pairHeight } = FAMILY_UI;
+    const contentTop = tabs.top + tabs.height + sectionGap;
+    let sectionBottom: number;
     if (nurture) {
-        const stock = new Laya.Sprite(); stock.pos(UI.inset, 198); box.addChild(stock);
-        ctx.art.panel(stock, "panel_card", UI.contentWidth, 62);
-        ctx.ui.iconValue(stock, "icon_house", `空床 ${capacity(s) - s.people.length}`, 15, 4, 185, 54);
-        ctx.ui.coinCost(stock, s, { coins: RULE.birthCost }, 301, 4, UI.contentWidth - 319, 54);
+        const stock = new Laya.Sprite(); stock.pos(UI.inset, contentTop).size(UI.contentWidth, statusHeight); box.addChild(stock);
+        ctx.art.panel(stock, "panel_card", UI.contentWidth, statusHeight);
+        ctx.ui.iconValue(stock, "icon_house", `空床 ${capacity(s) - s.people.length}`, 15, 8, 185, 46);
+        ctx.ui.coinCost(stock, s, { coins: RULE.birthCost }, 301, 8, UI.contentWidth - 319, 46);
+        sectionBottom = stock.y + stock.height;
     } else if (pair) {
-        const card = new Laya.Sprite(); card.pos(UI.inset, 242).size(UI.contentWidth, 298); box.addChild(card);
-        ctx.art.panel(card, "panel_card", UI.contentWidth, 298);
+        residentCardText(ctx, box, "可以成家的一对", UI.inset, contentTop, UI.contentWidth, availableHintHeight, 27, C.muted).align = "center";
+        const cardY = contentTop + availableHintHeight + headingGap;
+        const card = new Laya.Sprite(); card.pos(UI.inset, cardY).size(UI.contentWidth, pairHeight); box.addChild(card);
+        ctx.art.panel(card, "panel_card", UI.contentWidth, pairHeight);
         drawPartners(ctx, card, pair, UI.contentWidth, true);
         ctx.ui.button(card, "确认成家", (UI.contentWidth - 224) / 2, 222, 224,
             () => ctx.send({ type: "FAMILY", a: pair[0].id, b: pair[1].id }), C.gold, 60);
         ctx.ui.cellActionBadge(card, "MarriageActionHint");
-    } else {
-        const button = ctx.ui.centerButton(box, "安排村民成家", 238, () => {
+        sectionBottom = card.y + card.height;
+    } else if (hints.marriage) {
+        residentCardText(ctx, box, "为成年、未退休的单身男女安排成家。",
+            UI.inset, contentTop, UI.contentWidth, availableHintHeight, 27, C.muted).align = "center";
+        const button = ctx.ui.centerButton(box, "安排村民成家", contentTop + availableHintHeight + headingGap, () => {
             p.pairing = true; ctx.refresh();
-        }, C.green, hints.marriage);
-        if (hints.marriage) ctx.ui.actionBadge(button, "MarriageActionHint");
+        });
+        ctx.ui.actionBadge(button, "MarriageActionHint");
+        sectionBottom = button.y + button.height;
+    } else {
+        const subtitle = s.phase !== "DAY" ? "白天可安排成家" : !Number.isSafeInteger(s.nextFamily + 1) ? "家庭编号已达安全范围" : "暂无可成家的单身男女";
+        const status = new Laya.Sprite(); status.pos(UI.inset, contentTop).size(UI.contentWidth, statusHeight); box.addChild(status);
+        ctx.art.panel(status, "panel_card_blue", UI.contentWidth, statusHeight);
+        residentCardText(ctx, status, subtitle, 20, 10, UI.contentWidth - 40, statusHeight - 20, 27, C.ink).align = "center";
+        sectionBottom = status.y + status.height;
     }
-    const rowsTop = pair ? 602 : FAMILY_UI.rowsTop[nurture ? "nurture" : hints.marriage ? "marriage" : "unavailable"];
-    if (!nurture) ctx.ui.label(box, "已有家庭", UI.inset + 2, rowsTop - 42, 320, 28, C.ink, true, 40);
+    const sectionTop = sectionBottom + sectionGap;
+    if (!nurture) residentCardText(ctx, box, "已有家庭", UI.inset + 2, sectionTop, UI.contentWidth - 4, headingHeight, 28, C.ink, true);
+    const rowsTop = nurture ? sectionTop : sectionTop + headingHeight + headingGap;
 
     const viewport = height - rowsTop - UI.inset;
     if (!s.families.length) {
         const text = nurture ? "还没有可以养育的家庭\n先到「成家」安排村民"
             : hints.marriage ? "还没有家庭\n点击上方按钮，为村民牵线吧" : "还没有家庭\n可以等孩子成年或旅人加入";
-        const emptyIcon = 108;
-        ctx.ui.image(box, nurture ? "icon_baby" : "icon_family", (box.width - emptyIcon) / 2, rowsTop + viewport / 2 - 109, emptyIcon);
+        const emptyTextHeight = Math.min(90, viewport);
+        const emptyIcon = Math.min(108, Math.max(0, viewport - emptyTextHeight - sectionGap));
+        const iconBlock = emptyIcon > 0 ? emptyIcon + sectionGap : 0;
+        const emptyTop = rowsTop + (viewport - emptyTextHeight - iconBlock) / 2;
+        if (emptyIcon > 0) ctx.ui.image(box, nurture ? "icon_baby" : "icon_family", (box.width - emptyIcon) / 2, emptyTop, emptyIcon);
         const empty = ctx.ui.label(box, text,
-            UI.inset, rowsTop + viewport / 2 + 7, UI.contentWidth, 28, C.muted, false, 90);
+            UI.inset + 16, emptyTop + iconBlock, UI.contentWidth - 32, 28, C.muted, false, emptyTextHeight);
         empty.name = "emptyState";
-        empty.align = "center"; empty.valign = "middle";
+        empty.align = "center"; empty.valign = "middle"; empty.overflow = Laya.Text.SHRINK;
         return;
     }
     const cardWidth = UI.contentWidth - UI.scrollGutter;
@@ -167,8 +183,8 @@ export function drawFamilyPanel(ctx: PanelContext, s: GameState, p: FamilyView, 
         const child = s.people.find(q => !q.adult && q.parents.some(id => family.partners.includes(id)));
         if (child) ctx.ui.image(card, ctx.art.portraitId(child), 19, 178, 50);
         const childX = child ? 71 : 18;
-        const childText = ctx.ui.label(card, child ? `${coloredName(child)}\n成长 ${child.growth}/${RULE.growNights}` : "暂无未成年孩子",
-            childX, 167, center - childX + 16, 25, C.muted, false, 74);
+        const childText = ctx.ui.label(card, child ? `${coloredName(child)}\n婴儿成长 ${child.growth}/${RULE.growNights}` : "暂无婴儿",
+            childX, 171, center - childX + 16, 25, C.muted, false, 60);
         childText.valign = "middle"; childText.overflow = Laya.Text.SHRINK;
 
         const reason = birthUnavailableReason(s, family.id) ?? (Number.isSafeInteger(s.nextPerson + 1) ? null : "人口编号已达安全范围");
@@ -181,8 +197,8 @@ export function drawFamilyPanel(ctx: PanelContext, s: GameState, p: FamilyView, 
             ctx.ui.cellActionBadge(card, "BirthActionHint");
         } else {
             const status = reason ? reasonBesideCost(reason) ?? "尔币不足" : "暂不可迎接";
-            const note = ctx.ui.label(card, status, center + 25, 167, center - 43, 25, C.muted, true, 74);
-            note.align = "center"; note.valign = "middle"; note.overflow = Laya.Text.SHRINK;
+            const note = ctx.ui.label(card, status, center + 20, 174, center - 38, 25, C.muted, true, 56);
+            note.align = "center"; note.valign = "middle"; note.leading = 4; note.overflow = Laya.Text.SHRINK;
         }
     });
 }

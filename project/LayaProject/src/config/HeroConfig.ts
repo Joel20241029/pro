@@ -61,7 +61,7 @@ export const SONGLEI = {
     attackName: "双棍麻痹",
     lore: "吴家窑诊所关门后，宋磊拎着两根电棍去了城门。守门人问他来做什么，他说，看看谁跑得最急。",
     // 第一只首领之后开放。尔币费用按开村经营实跑校准，给守门与招募都留支出空间。
-    recruitment: { waves: 12, coins: 115 },
+    recruitment: { waves: 12, coins: 112 },
     damage: 11, interval: 1.6, walkSpeed: 57, windupRange: 55, hitRange: 74,
     // 每棍独立抽样；三倍战速下普通怪停步 2.4 秒，首领停步 1 秒。
     paralysis: { chancePercent: 30, seconds: 7.2, bossSeconds: 3 }

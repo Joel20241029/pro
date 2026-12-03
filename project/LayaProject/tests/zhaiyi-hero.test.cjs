@@ -1,3 +1,4 @@
+const { createLegacyHeroVillage } = require('./helpers/legacy-hero-village.cjs');
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const read = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
@@ -7,7 +8,7 @@ const { HERO, SONGLEI } = read('config/HeroConfig');
 const { ZhaiyiSortie, effectiveEnemyMaxHp } = read('game/ZhaiyiSortie');
 const { appearanceSeed } = read('game/EnemySeed');
 const { pointAt, PATH_LENGTH, BattleSimulation } = read('game/BattleSimulation');
-const { createGame, applyCommand } = read('game/VillageRules');
+const { applyCommand } = read('game/VillageRules');
 const { generateWave } = read('game/WaveGenerator');
 const { validateState } = read('storage/StateValidation');
 const ticks = seconds => Math.round(seconds / RULE.step);
@@ -19,7 +20,7 @@ function enemy(kind = 'enemy_raider') {
 
 test('recruits Zhaiyi at the configured milestone and preserves single and triple lineup snapshots', () => {
     for (const ids of [[C.actorId], [HERO.actorId, SONGLEI.actorId, C.actorId]]) {
-        const state = createGame(19);
+        const state = createLegacyHeroVillage(19);
         assert.throws(() => applyCommand(state, { type: 'RECRUIT_ZHAIYI' }), /22/);
         state.completed = state.legacy.bestNight = 22;
         state.day = 23;
@@ -34,10 +35,11 @@ test('recruits Zhaiyi at the configured milestone and preserves single and tripl
         applyCommand(state, { type: 'NIGHT' });
         const restored = JSON.parse(JSON.stringify(state));
         validateState(restored);
+        delete restored.night.heroFieldRules;
         const battle = new BattleSimulation(restored);
         assert(battle.zhaiyi);
         assert.equal(battle.heroReady(C.actorId), ids.length === 1);
-        battle.enemies = [enemy()];
+        battle.enemies = [{...enemy(), progress: battle.road.length - 80, roadVersion: restored.night.roadVersion, roadLane: 0}];
         battle.enemies[0].maxHp = battle.enemies[0].hp = 1000000;
         battle.base.wave.entries = [];
         battle.base.towers.forEach(tower => tower.operator = null);

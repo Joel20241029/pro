@@ -4,7 +4,8 @@ import { UiWidgets } from "./UiWidgets";
 import { ScrollList } from "./ScrollList";
 
 /** 问号只解释当前面板。遮罩留在面板内，关闭后保留原滚动和操作状态。 */
-export function attachPanelHelp(box: Laya.Sprite, heading: Laya.Text, body: string, art: SpriteFrames, ui: UiWidgets) {
+export type PanelHelpText = string | readonly { title: string; body: string }[];
+export function attachPanelHelp(box: Laya.Sprite, heading: Laya.Text, body: PanelHelpText, art: SpriteFrames, ui: UiWidgets) {
     const size = 48;
     const x = Math.min(box.width - 134, box.width / 2 + Math.min(heading.width, heading.textWidth) / 2 + 10);
     const toggle = ui.button(box, "?", x, 34, size, () => {
@@ -16,20 +17,30 @@ export function attachPanelHelp(box: Laya.Sprite, heading: Laya.Text, body: stri
         box.addChild(shield);
         const card = new Laya.Sprite(), width = Math.min(548, box.width - 70);
         shield.addChild(card);
-        const inset = 27, top = 82, bottom = 30, maxHeight = box.height - 48;
-        const text = ui.label(card, body, inset, top, width - inset * 2 - UI.scrollGutter, 28, C.ink, false, maxHeight);
-        text.height = Math.ceil(text.textHeight) + 4;
-        const height = Math.min(maxHeight, Math.max(188, top + text.height + bottom));
+        const inset = 30, top = 88, bottom = 32, maxHeight = box.height - 48;
+        const contentWidth = width - inset * 2, content = new Laya.Sprite();
+        const sections = typeof body === "string" ? [{ title: "", body }] : body;
+        let contentHeight = 0;
+        for (const [i, section] of sections.entries()) {
+            if (i) contentHeight += 17;
+            if (section.title) {
+                ui.label(content, section.title, 0, contentHeight, contentWidth - UI.scrollGutter, 25, C.green, true, 34);
+                contentHeight += 38;
+            }
+            const text = ui.label(content, section.body, 0, contentHeight, contentWidth - UI.scrollGutter, 28, C.ink, false, maxHeight);
+            text.height = Math.ceil(text.textHeight) + 4;
+            contentHeight += text.height;
+        }
+        const height = Math.min(maxHeight, Math.max(188, top + contentHeight + bottom));
         art.panel(card, "panel_card", width, height);
         card.pos((box.width - width) / 2, (box.height - height) / 2);
-        if (top + text.height + bottom > height) {
-            const list = new ScrollList(width - inset * 2, height - top - bottom, text.height);
+        if (top + contentHeight + bottom > height) {
+            const list = new ScrollList(contentWidth, height - top - bottom, contentHeight);
             list.pos(inset, top);
             card.addChild(list);
-            list.content.addChild(text);
-            text.pos(0, 0);
-        }
-        ui.label(card, "说明", 74, 18, width - 148, 33, C.ink, true, 56).align = "center";
+            list.content.addChild(content);
+        } else card.addChild(content.pos(inset, top));
+        ui.label(card, "说明", 74, 20, width - 148, 33, C.ink, true, 52).align = "center";
         ui.button(card, "×", width - 70, 18, size, () => shield.destroy(true), C.red, size);
     }, C.gold, size);
     toggle.name = "PanelHelpButton";

@@ -122,9 +122,9 @@ export class BuildingVisuals {
             this.badge.scaleX = this.owner.scaleX;
         }
     }
-    syncPennant(flag: TowerFlag | undefined, facing: number) {
+    syncPennant(flag: TowerFlag | undefined, facing: number, inward = false) {
         if (flag) this.pennant ??= new TowerPennant(this.owner);
-        this.pennant?.sync(flag, facing, this.bodyScale);
+        this.pennant?.sync(flag, facing, this.bodyScale, inward);
     }
     /** 面板收起后再播。塔的整套表现共用足点，其他建筑沿用本地部件动画。 */
     beginVisibleUpgrade(): boolean {

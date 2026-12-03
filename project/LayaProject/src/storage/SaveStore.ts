@@ -1,6 +1,8 @@
 import { CONFIG_VERSION } from "../game/GameConfig";
-import { LEGACY_TOWER_SLOT_COUNT } from "../config/DefenseConfig";
+import { CURRENT_WAVE_RHYTHM, LEGACY_TOWER_SLOT_COUNT, PADS } from "../config/DefenseConfig";
+import { STRAIGHT_PADS } from "../config/StraightRoadConfig";
 import { GameState, nightReturnPoint } from "../game/GameState";
+import { refreshPlannedWave } from "../game/WaveGenerator";
 import { LEGACY_COIN_CONFIG_VERSION, migrateLegacyCoinSave, restoreLegacyNight } from "./LegacyCoinSave";
 import { validateState } from "./StateValidation";
 import { BackpackChange, clearVillageItemSaves, validBackpackChange, VillageItemStorage } from "./VillageItemStorage";
@@ -44,8 +46,8 @@ function decode(raw: string | null): Slot {
         // 原封套参与槽位比较和道具事务补写。校验通过后，只转换运行态，不改本夜的快照或原始记录。
         const legacy = e.configVersion === LEGACY_COIN_CONFIG_VERSION;
         const stored = legacy ? migrateLegacyCoinSave(e.payload) : e.payload as GameState;
-        const state: GameState = Array.isArray(stored?.towers) && stored.towers.length === LEGACY_TOWER_SLOT_COUNT
-            ? { ...stored, towers: [...stored.towers, { kind: null, level: 0, operator: null }] }
+        const state: GameState = Array.isArray(stored?.towers) && [LEGACY_TOWER_SLOT_COUNT, PADS.length].includes(stored.towers.length)
+            ? { ...stored, towers: [...stored.towers, ...STRAIGHT_PADS.slice(stored.towers.length).map((): GameState["towers"][number] => ({ kind: null, level: 0, operator: null }))] }
             : stored;
         validateState(state, legacy);
         return { kind: "valid", data: e, state };
@@ -81,6 +83,11 @@ export class SaveStore {
         const back = state.night && (state.night.returnPoint ?? (sameDay ? nightReturnPoint(previous.state) : undefined));
         const restored = data.configVersion === LEGACY_COIN_CONFIG_VERSION ? restoreLegacyNight(state, back) : state;
         if (restored !== state) validateState(restored);
+        // 白天尚未开战，重排版号升级的来敌队列，抽样使用副本保持存档的世界随机进度。
+        if (restored.phase === "DAY" && restored.wave!.rhythm !== CURRENT_WAVE_RHYTHM) {
+            refreshPlannedWave(restored);
+            validateState(restored);
+        }
         if (data.backpackChange && !new VillageItemStorage(this.port, () => this.owner).applied(data.commitId)) {
             this.pending = { raw: this.baseline[i]!, state: restored, revision: data.revision, target: i, baseline: this.baseline.slice(),
                 mode: "NORMAL", villageId: this.owner, opening: false, backpack: { change: data.backpackChange, operation: data.commitId } };

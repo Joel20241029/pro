@@ -14,7 +14,7 @@ function ok(v: unknown, reason = "assertion failed"): asserts v { if (!v) throw 
 function equal(a: unknown, b: unknown) { ok(JSON.stringify(a) === JSON.stringify(b), `${JSON.stringify(a)} != ${JSON.stringify(b)}`); }
 function createMotionVillage(seed: number, legacy?: Parameters<typeof createGame>[1]) {
     const state = createGame(seed, legacy);
-    // Motion scenarios explicitly assign their work party and keep the remaining actors on waiting posts.
+    // Motion scenarios explicitly assign their work party and leave the remaining actors free to stroll.
     state.people.forEach(p => p.job = "WAITING");
     return state;
 }
@@ -66,7 +66,7 @@ test("Forest, posts and palisades block passage; residents can cross through the
 });
 
 test("Every real map stop is reachable without crossing any footprint", () => {
-    const stops = [...VILLAGE_STOPS.homes, ...VILLAGE_STOPS.factoryDoor, ...VILLAGE_STOPS.rest, ...VILLAGE_STOPS.children, ...VILLAGE_STOPS.towers, ...VILLAGE_STOPS.wedding];
+    const stops = [...VILLAGE_STOPS.homes, ...VILLAGE_STOPS.factoryDoor, ...VILLAGE_STOPS.rest, ...VILLAGE_STOPS.towers, ...VILLAGE_STOPS.wedding];
     for (const from of stops) for (const to of stops) {
         const route = navigation.route(from, to); let at = from;
         for (const p of route) { ok(navigation.clear(at, p), "path crosses building"); at = p; }
@@ -82,12 +82,13 @@ test("A walk from behind a house goes around its foundation", () => {
     const tied = [{ id: "person:1:2", y: 950 }, { id: "enemy:2", y: 950 }, { id: "building:a", y: 950 }];
     equal(tied.slice().reverse().sort(compareDepth), tied.slice().sort(compareDepth));
 });
-test("Working founders keep their routines while idle founders face forward at stationary posts", () => {
+test("Working founders keep their routines while idle founders stroll between several village stops", () => {
     const s = createMotionVillage(17), motion = new VillagerMotion(navigation);
     s.people.slice(0, 3).forEach(p => p.job = "SEWING");
     const before = JSON.stringify(s); motion.sync(s, s.towers);
     const initial = s.people.map(p => ({ ...motion.get(p.id) }));
     const traveled = new Set<string>(), working = new Set<string>();
+    const idleStops = new Map<string, Set<string>>();
     for (let step = 0; step < 2400; step++) {
         const previous = s.people.map(p => ({ ...motion.get(p.id) })); motion.update(.05);
         s.people.forEach((p, i) => {
@@ -96,13 +97,17 @@ test("Working founders keep their routines while idle founders face forward at s
             ok(distance(previous[i], m) <= MOTION.adultSpeed * .05 + 1e-7, "movement exceeds speed");
             if (distance(initial[i], m) > 40) traveled.add(p.id);
             if (!m.walking && m.insideFactory) working.add(p.id);
+            if (!m.walking && p.job === "WAITING") {
+                ok(!m.animated && m.direction === "DOWN");
+                ok(VILLAGE_STOPS.waiting.some(point => distance(point, m) < .01));
+                const stops = idleStops.get(p.id) ?? new Set<string>();
+                stops.add(`${m.x}:${m.y}`); idleStops.set(p.id, stops);
+            }
         });
     }
     const waiting = s.people.filter(p => p.job === "WAITING");
     equal(traveled.size, s.people.length); equal(working.size, 3);
-    const idle = waiting.map(p => ({ ...motion.get(p.id) }));
-    idle.forEach(m => { ok(!m.walking && !m.animated && m.direction === "DOWN"); ok(VILLAGE_STOPS.waiting.some(p => distance(p, m) < .01)); });
-    motion.update(.25); idle.forEach(m => equal([motion.get(m.id).x, motion.get(m.id).y], [m.x, m.y]));
+    for (const p of waiting) ok((idleStops.get(p.id)?.size ?? 0) >= 3);
     equal(JSON.stringify(s), before);
 });
 test("The factory door staggers six workers and every worker makes repeated outdoor rounds", () => {
@@ -205,18 +210,22 @@ test("Tower watch hides only after arrival and reappears on reassignment, replac
     ok(openedForReturn, "returning tower guards should open the gate when approaching it");
     ok(!motion.crossingGate(830), "the gate should close after the guards pass");
 });
-test("Babies stay home, children walk, growth retains position, retired people are removed", () => {
+test("Infants stay in the cradle through the first win, then walk from the same position as adults", () => {
     const s = createMotionVillage(3); applyCommand(s, { type: "BIRTH", family: s.families[0].id });
     const child = s.people[s.people.length - 1], motion = new VillagerMotion(navigation); motion.sync(s, s.towers);
     const baby = { ...motion.get(child.id) };
     for (let i = 0; i < 50; i++) motion.update(.1);
     equal([motion.get(child.id).x, motion.get(child.id).y], [baby.x, baby.y]); ok(!motion.get(child.id).walking);
     child.growth = 1; motion.sync(s, s.towers);
-    // 新儿童沿用自己的稳定活动位，先完成最多一次短驻足，再离开婴儿位置行走。
-    for (let i = 0; i < 50 && !motion.get(child.id).walking; i++) motion.update(.1);
-    ok(motion.get(child.id).walking);
+    for (let i = 0; i < 50; i++) motion.update(.1);
+    equal([motion.get(child.id).x, motion.get(child.id).y], [baby.x, baby.y]);
+    equal(motion.get(child.id).clip, "villager_baby_idle");
+    equal(villagerModel(child), "baby");
+    ok(!motion.get(child.id).walking);
     const feet = { ...motion.get(child.id) }; child.adult = true; child.nights = RULE.adultNights; child.job = "WAITING"; motion.sync(s, s.towers);
     equal([motion.get(child.id).x, motion.get(child.id).y], [feet.x, feet.y]);
+    ok(motion.get(child.id).walking);
+    ok(motion.get(child.id).clip.endsWith("_walk"));
     s.people.splice(0, 1); motion.sync(s, s.towers); equal(motion.count, s.people.length);
     const next = createMotionVillage(99); next.run = s.run + 1; next.people.forEach(p => p.id = `${next.run}:${p.id.split(":")[1]}`);
     motion.sync(next, next.towers); equal(motion.count, next.people.length);

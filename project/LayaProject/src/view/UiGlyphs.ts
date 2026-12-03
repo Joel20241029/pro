@@ -32,6 +32,17 @@ const PAINTERS: Record<string, Painter> = {
         line(g, [46, 47, 51, 47], "#c94450", 2.3);
     },
     icon_back: s => line(s.graphics, [41, 11, 20, 32, 41, 53], G.dark, 8),
+    icon_question: s => {
+        const g = s.graphics;
+        // 可见外框以 64 像素画布的中心为准，避免不同字体的问号字身偏移。
+        line(g, [16, 21, 17, 16, 21, 12, 26, 10, 32, 9, 38, 10, 43, 12, 47, 17, 48, 23,
+            47, 28, 43, 32, 37, 36, 33, 40, 32, 44], G.dark, 7);
+        g.drawCircle(16, 21, 3.5, G.dark);
+        g.drawCircle(32, 9, 3.5, G.dark);
+        g.drawCircle(48, 23, 3.5, G.dark);
+        g.drawCircle(32, 44, 3.5, G.dark);
+        g.drawCircle(32, 54.5, 4, G.dark);
+    },
     icon_expedition_521: s => {
         const g = s.graphics;
         g.drawRoundRect(6, 6, 52, 35, 7, 7, 7, 7, "#ad5068", "#623742", 3);

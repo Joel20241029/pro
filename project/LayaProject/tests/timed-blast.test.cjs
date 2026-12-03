@@ -21,6 +21,7 @@ function state(waves = 50) {
 
 function fight() {
     const s = state();
+    s.wave = read('game/WaveGenerator').generateWave(s, read('config/DefenseConfig').WAVE_RHYTHM.fixed);
     s.tactics.extraSlots = [null, null];
     applyCommand(s, { type: 'TACTIC_LEARN', id: BLAST_TACTIC, slot: 1 });
     applyCommand(s, { type: 'NIGHT' });
@@ -38,11 +39,11 @@ const castPoint = enemyPoint(enemy(0, 'enemy_raider', 120, 1));
 
 test('blast purchase uses twenty current wins and reordered learned skills remain visible on old saves', () => {
     const s = state(19), t = tacticDefinition(BLAST_TACTIC);
-    assert.deepEqual([t.name, t.unlockWaves, t.coins, t.usesPerNight, t.ticks], ['脚下有惊喜', 20, 100, 2, 60]);
+    assert.deepEqual([t.name, t.unlockWaves, t.coins, t.usesPerNight, t.ticks], ['脚下有惊喜', 20, 92, 2, 60]);
     assert.throws(() => applyCommand(s, { type: 'TACTIC_LEARN', id: BLAST_TACTIC }), /还需守住 1 波/);
     s.completed = 20; s.day = 21;
     applyCommand(s, { type: 'TACTIC_LEARN', id: BLAST_TACTIC });
-    assert.equal(s.coins, 100);
+    assert.equal(s.coins, 108);
     s.tactics.learned.push(SUMMON_TACTIC);
     assert(tacticRevealed(s, SUMMON_TACTIC));
     applyCommand(s, { type: 'TACTIC_EQUIP', id: SUMMON_TACTIC });
@@ -123,7 +124,7 @@ test('blast includes the exact boundary and excludes the same enemy just outside
 test('two bombs observe the exact personal cooldown and leave the heart usable', () => {
     const b = fight();
     b.base.wave.entries[0].tick = 5000;
-    const blast = tacticDefinition(BLAST_TACTIC);
+    const blast = tacticDefinition(BLAST_TACTIC, b.base.wave.rhythm);
     const cooldown = tacticCooldownTicks(blast);
     assert(b.bell(BLAST_TACTIC, castPoint));
     assert.equal(b.usesLeftFor(blast), 1);

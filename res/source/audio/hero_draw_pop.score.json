@@ -1,0 +1,19 @@
+{
+  "title": "马桶彩蛋机 · 啵与水花",
+  "sampleRate": 22050,
+  "durationSeconds": 0.45,
+  "mp3Bitrate": "32k",
+  "synthesis": {
+    "seed": 7251,
+    "peak": 0.82,
+    "notes": [
+      {"voice": "bubble", "at": 0, "length": 0.15, "fromHz": 960, "toHz": 170, "gain": 1.05, "decay": 2.35},
+      {"voice": "snap", "at": 0, "length": 0.048, "fromHz": 840, "toHz": 230, "gain": 0.52, "decay": 3.1},
+      {"voice": "water", "at": 0.026, "length": 0.29, "fromHz": 640, "toHz": 240, "gain": 0.76, "decay": 1.5},
+      {"voice": "bubble", "at": 0.14, "length": 0.10, "fromHz": 630, "toHz": 890, "gain": 0.29, "decay": 2.1},
+      {"voice": "bubble", "at": 0.22, "length": 0.10, "fromHz": 470, "toHz": 630, "gain": 0.2, "decay": 2.1},
+      {"voice": "bubble", "at": 0.30, "length": 0.10, "fromHz": 350, "toHz": 530, "gain": 0.12, "decay": 2.4}
+    ]
+  },
+  "bundle": "base"
+}

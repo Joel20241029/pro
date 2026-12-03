@@ -15,12 +15,10 @@ export function walkDirection(dx: number, dy: number, previous: WalkDirection): 
     return DIRECTIONS[(Math.round(angle / SECTOR) + DIRECTIONS.length) % DIRECTIONS.length];
 }
 
-/** 按村民永久编号选外观。编号每两人换一档，使开局男女均能显示两套造型。 */
+/** 地图与头像共用两套成年外观。成长进度只用于计算剩余守夜次数。 */
 export function villagerModel(person: Person, historical = false) {
     if (historical || isElder(person)) return "elder";
-    if (!person.adult) return person.growth === 0 ? "baby" : "child";
+    if (!person.adult) return "baby";
     if (person.quality !== "COMMON") return person.sex === "MALE" ? "elite_male" : "elite_female";
-    const sequence = Number(person.id.slice(person.id.lastIndexOf(":") + 1));
-    const alternate = Math.floor((sequence - 1) / 2) % 2 === 1;
-    return person.sex === "MALE" ? (alternate ? "straw" : "blue") : (alternate ? "jade" : "red");
+    return person.sex === "MALE" ? "blue" : "red";
 }

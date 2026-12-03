@@ -50,7 +50,7 @@ export class SpriteFrames {
             const descriptors = table.pages as { id: string; runtimeFile: string }[];
             if (new Set(descriptors.map(p => p.id)).size !== descriptors.length || descriptors.some(p =>
                 !/^[a-z_]+\/[a-z0-9_]+\.png$/.test(p.runtimeFile) &&
-                !(p.id === "terrain_0" && p.runtimeFile === "map/terrain_0.jpg"))) throw new Error("图集页名不合法");
+                !(["terrain_0", "terrain_spring_0", "terrain_straight_0"].includes(p.id) && p.runtimeFile === `map/${p.id}.jpg`))) throw new Error("图集页名不合法");
             const loaded = await this.readBatch(stage, descriptors.map(p => ({ url: p.runtimeFile, type: Laya.Loader.IMAGE })));
             if (this.disposed) throw new Error("资源容器已经销毁");
             const pages: Record<string, Laya.Texture> = {}; descriptors.forEach((p, i) => {

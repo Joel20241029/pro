@@ -1,52 +1,100 @@
-import { PATH } from '../config/DefenseConfig';
+import { SPRING_PADS, SPRING_PATH, SPRING_PROFILE, SPRING_ROAD_V2 } from "../config/SpringRoadConfig";
+import { EXPANDED_PADS, SHOULDER_PADS, SPREAD_STRAIGHT_ENTRY_Y, SPREAD_STRAIGHT_PADS, STRAIGHT_PADS, STRAIGHT_ROAD, STRAIGHT_ROAD_V1, STRAIGHT_ROAD_V2, STRAIGHT_ROAD_V3, STRAIGHT_ROAD_V4, STRAIGHT_ROAD_V5 } from "../config/StraightRoadConfig";
+import { PATH, PADS, isStraightNight } from '../config/DefenseConfig';
+import type { GameState } from './GameState';
 import { ENEMIES, EnemyKind } from '../config/EnemyConfig';
 import { ROAD_PROFILE } from '../config/RoadGeometry';
 import { ROAD_MOVEMENT } from '../config/RoadMovementConfig';
 import { appearanceSeed } from './EnemySeed';
 
-// 保留首版进度轴及长度。道路变宽只改变横向坐标，不重算到门时间或索敌优先级。
-const LENGTHS = PATH.slice(1).map((p, i) => Math.hypot(p.x - PATH[i].x, p.y - PATH[i].y));
-export const PATH_LENGTH = LENGTHS.reduce((a, b) => a + b, 0);
-function progressY(progress: number) {
-    let left = progress;
-    for (let i = 0; i < LENGTHS.length; i++) {
-        if (left <= LENGTHS[i])
-            return PATH[i].y + (PATH[i + 1].y - PATH[i].y) * left / LENGTHS[i];
-        left -= LENGTHS[i];
-    }
-    return PATH[PATH.length - 1].y;
-}
-export function pointAt(progress: number) {
-    const y = progressY(progress);
-    const { left, right } = roadFootprintBounds(y, { halfWidth: 0, back: 0, front: 0 });
-    return { x: (left + right) / 2, y };
-}
-
 type RoadFootprint = { halfWidth: number; back: number; front: number };
 export interface RoadPoint { x: number; y: number; }
-/** 施放目标只允许当前来敌经过的土路，排除草地和城门后的横路。 */
-export function onBattleRoad(at: RoadPoint): boolean {
-    if (!Number.isFinite(at.x) || !Number.isFinite(at.y) || at.y < PATH[0].y || at.y > PATH[PATH.length - 1].y) return false;
-    const { left, right } = roadFootprintBounds(at.y, { halfWidth: 0, back: 0, front: 0 });
-    return at.x >= left && at.x <= right;
+type RoadRows = readonly (readonly [number, number, number])[];
+
+function buildRoad(path: readonly RoadPoint[], profile: RoadRows, pads: readonly RoadPoint[]) {
+    const lengths = path.slice(1).map((p, i) => Math.hypot(p.x - path[i].x, p.y - path[i].y));
+    const length = lengths.reduce((a, b) => a + b, 0);
+    const endY = path[path.length - 1].y;
+
+    function progressY(progress: number) {
+        let left = progress;
+        for (let i = 0; i < lengths.length; i++) {
+            if (left <= lengths[i])
+                return path[i].y + (path[i + 1].y - path[i].y) * left / lengths[i];
+            left -= lengths[i];
+        }
+        return endY;
+    }
+
+    /** 取脚部纵深内的路缘交集，保证整只脚落在路面内。 */
+    function roadFootprintBounds(y: number, footprint: EnemyKind | RoadFootprint) {
+        const size = typeof footprint === "string" ? (ENEMIES[footprint].boss ? ROAD_MOVEMENT.boss : ROAD_MOVEMENT.ordinary) : footprint;
+        const top = y - size.back, bottom = y + size.front;
+        const first = profile[0][0], step = profile[1][0] - first;
+        if (!Number.isFinite(y) || top < first || bottom > profile[profile.length - 1][0]) throw new Error("怪物足点超出道路采样范围");
+        let left = -Infinity, right = Infinity;
+        const sample = (at: number) => {
+            const i = Math.min(Math.floor((at - first) / step), profile.length - 2), a = profile[i], b = profile[i + 1], t = (at - a[0]) / step;
+            left = Math.max(left, a[1] + (b[1] - a[1]) * t);
+            right = Math.min(right, a[2] + (b[2] - a[2]) * t);
+        };
+        sample(top); sample(bottom);
+        for (let at = first + (Math.floor((top - first) / step) + 1) * step; at < bottom; at += step) sample(at);
+        left += size.halfWidth; right -= size.halfWidth;
+        if (left > right) throw new Error("路面不足以容纳足部：" + (typeof footprint === "string" ? footprint : y));
+        return { left, right };
+    }
+
+    function pointAt(progress: number) {
+        const y = progressY(progress);
+        const { left, right } = roadFootprintBounds(y, { halfWidth: 0, back: 0, front: 0 });
+        return { x: (left + right) / 2, y };
+    }
+
+    /** 战技目标只允许当前怪物经过的纵向土路。 */
+    function onBattleRoad(at: RoadPoint): boolean {
+        if (!Number.isFinite(at.x) || !Number.isFinite(at.y) || at.y < path[0].y || at.y > endY) return false;
+        const { left, right } = roadFootprintBounds(at.y, { halfWidth: 0, back: 0, front: 0 });
+        return at.x >= left && at.x <= right;
+    }
+
+    return { length, pads, profile, endY, progressY, pointAt, onBattleRoad, roadFootprintBounds };
 }
-/** 取整个足部纵深内左右边界的交集；怪物与临时冲锋角色复用同一道路剖面。 */
-export function roadFootprintBounds(y: number, footprint: EnemyKind | RoadFootprint) {
-    const size = typeof footprint === "string" ? (ENEMIES[footprint].boss ? ROAD_MOVEMENT.boss : ROAD_MOVEMENT.ordinary) : footprint;
-    const top = y - size.back, bottom = y + size.front;
-    const first = ROAD_PROFILE[0][0], step = ROAD_PROFILE[1][0] - first;
-    if (!Number.isFinite(y) || top < first || bottom > ROAD_PROFILE[ROAD_PROFILE.length - 1][0]) throw new Error('怪物足点超出道路采样范围');
-    let left = -Infinity, right = Infinity;
-    const sample = (at: number) => {
-        const i = Math.min(Math.floor((at - first) / step), ROAD_PROFILE.length - 2), a = ROAD_PROFILE[i], b = ROAD_PROFILE[i + 1], t = (at - a[0]) / step;
-        left = Math.max(left, a[1] + (b[1] - a[1]) * t);
-        right = Math.min(right, a[2] + (b[2] - a[2]) * t);
-    };
-    sample(top); sample(bottom);
-    for (let at = first + (Math.floor((top - first) / step) + 1) * step; at < bottom; at += step) sample(at);
-    left += size.halfWidth; right -= size.halfWidth;
-    if (left > right) throw new Error('路面不足以容纳足部：' + (typeof footprint === "string" ? footprint : y));
-    return { left, right };
+
+// 旧夜保留旧的进度轴、脚点、索敌塔位和道具目标。
+export const legacyRoad = buildRoad(PATH, ROAD_PROFILE, PADS);
+export const springRoad = buildRoad(SPRING_PATH, SPRING_PROFILE, SPRING_PADS);
+export type RoadVersion = typeof SPRING_ROAD_V2 | typeof STRAIGHT_ROAD_V1 | typeof STRAIGHT_ROAD_V2 | typeof STRAIGHT_ROAD_V3 | typeof STRAIGHT_ROAD_V4 | typeof STRAIGHT_ROAD_V5;
+const straight = STRAIGHT_ROAD;
+function buildStraightRoad(entryY: number, pads: readonly RoadPoint[]) {
+    return buildRoad([{ x: straight.center, y: entryY }, { x: straight.center, y: straight.wallY }],
+        [[entryY - ROAD_MOVEMENT.boss.back, straight.left, straight.right],
+            [straight.wallY + ROAD_MOVEMENT.boss.front, straight.left, straight.right]], pads);
+}
+export const straightRoad = buildStraightRoad(straight.entryY, STRAIGHT_PADS);
+export const expandedRoad = { ...straightRoad, pads: EXPANDED_PADS };
+export const shoulderRoad = { ...expandedRoad, pads: SHOULDER_PADS };
+export const spreadStraightRoad = buildStraightRoad(SPREAD_STRAIGHT_ENTRY_Y, SPREAD_STRAIGHT_PADS);
+export type BattleRoad = ReturnType<typeof buildRoad>;
+export const { length: PATH_LENGTH, pointAt, onBattleRoad, roadFootprintBounds } = legacyRoad;
+export function roadFor(version?: RoadVersion): BattleRoad {
+    if (version === STRAIGHT_ROAD_V5) return spreadStraightRoad;
+    if (version === STRAIGHT_ROAD_V4) return shoulderRoad;
+    if (version === STRAIGHT_ROAD_V3) return expandedRoad;
+    if (version === STRAIGHT_ROAD_V1 || version === STRAIGHT_ROAD_V2) return straightRoad;
+    return version === SPRING_ROAD_V2 ? springRoad : legacyRoad;
+}
+
+export function isExpandedRoad(road: BattleRoad) { return road === expandedRoad || road === shoulderRoad || road === spreadStraightRoad; }
+export function isStraightRoad(road: BattleRoad) { return road === straightRoad || isExpandedRoad(road); }
+
+/** 白天预览下一场开战。已开夜始终使用本夜快照。 */
+export function usesExpandedDefense(state: Pick<GameState, "wave" | "night">) {
+    return state.night ? isExpandedRoad(roadFor(state.night.roadVersion)) : isStraightNight(state.wave?.rhythm);
+}
+
+export function straightRoadLane(worldSeed: number, day: number, seq: number) {
+    return appearanceSeed(straight.laneSeed, worldSeed, day, seq) / straight.seedSpan - .5;
 }
 
 /** 新入场单怪预采样一个固定横位，无需为路径或表现消耗业务随机数。 */
@@ -72,10 +120,15 @@ function originalRoadLane(seq: number) {
 }
 
 /** 渲染与战斗共用足点。没有预采样横位的旧夜继续按原三条带重演。 */
-export function enemyPoint(enemy: { seq: number; kind: EnemyKind; progress: number; roadLane?: number }) {
-    const y = progressY(enemy.progress), bounds = roadFootprintBounds(y, enemy.kind);
+export function enemyPoint(enemy: { seq: number; kind: EnemyKind; progress: number; roadLane?: number; roadVersion?: RoadVersion }) {
+    const road = roadFor(enemy.roadVersion);
+    const y = road.progressY(enemy.progress), bounds = road.roadFootprintBounds(y, enemy.kind);
+    if (isStraightRoad(road)) {
+        const lane = enemy.roadLane!;
+        return { x: (bounds.left + bounds.right) / 2 + (bounds.right - bounds.left) * lane, y };
+    }
     const lane = enemy.roadLane ?? originalRoadLane(enemy.seq);
-    const t = Math.max(0, (y - ROAD_MOVEMENT.gatherY) / (PATH[PATH.length - 1].y - ROAD_MOVEMENT.gatherY));
+    const t = Math.max(0, (y - ROAD_MOVEMENT.gatherY) / (road.endY - ROAD_MOVEMENT.gatherY));
     const gather = t * t * (3 - 2 * t);
     const width = bounds.right - bounds.left + 2 * ROAD_MOVEMENT.shoulderAllowance;
     return { x: (bounds.left + bounds.right) / 2 + width * lane * (1 - gather), y };

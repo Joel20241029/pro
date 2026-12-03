@@ -5,6 +5,8 @@ const compiled = process.env.DAIDAI_TEST_BUILD;
 const { GameSession } = require(path.join(compiled, 'game/GameSession.js'));
 const { SaveStore } = require(path.join(compiled, 'storage/SaveStore.js'));
 const { WechatPlatform } = require(path.join(compiled, 'platform/WechatPlatform.js'));
+const { HERO_CARD_ROSTER } = require(path.join(compiled, 'config/HeroCardConfig.js'));
+const { heroDiscovered } = require(path.join(compiled, 'game/HeroCollection.js'));
 const { generateWave } = require(path.join(compiled, 'game/WaveGenerator.js'));
 const { expeditionUnavailableReason, startExpedition } = require(path.join(compiled, 'game/Expedition.js'));
 
@@ -35,6 +37,7 @@ test('trial jumps to wave 30 in its own save and keeps the cloud leaderboard rea
     release.game.jumpToTestNight();
     assert.equal(release.game.state.day, 1);
     assert.deepEqual(values, normal);
+    assert.deepEqual(release.game.state.heroCards.living, {});
     release.platform.syncBestNight(3);
     assert.deepEqual(messages.splice(0), [{ bestNight: 3 }]);
 
@@ -55,6 +58,12 @@ test('trial jumps to wave 30 in its own save and keeps the cloud leaderboard rea
     assert.deepEqual([state.day, state.completed, state.coins], [30, 29, 500]);
     assert.deepEqual(state.people, people);
     assert.deepEqual(state.towers, towers);
+    assert.deepEqual(Object.keys(state.heroCards.living), HERO_CARD_ROSTER.map(hero => hero.actorId));
+    for (const hero of HERO_CARD_ROSTER) {
+        assert(heroDiscovered(state, hero.actorId));
+        assert.equal(state.heroCards.living[hero.actorId].stars, 1);
+    }
+    assert.deepEqual(state.selectedHeroes, []);
     assert(state.wave.entries.length > 0);
     assert.deepEqual(open().game.state, state);
     for (const [key, value] of normal) assert.equal(values.get(key), value);
@@ -81,7 +90,9 @@ test('trial jumps to wave 30 in its own save and keeps the cloud leaderboard rea
     assert.equal(reloaded.state.expedition.departedAfter, 29);
     assert.equal(reloaded.state.expedition.personId, explorer.id);
     const wave = reloaded.state.wave;
+    const heroes = structuredClone(reloaded.state.heroCards.living);
     reloaded.jumpToTestNight();
     assert.deepEqual(reloaded.state.wave, wave);
+    assert.deepEqual(reloaded.state.heroCards.living, heroes);
     for (const [key, value] of normal) assert.equal(values.get(key), value);
 });

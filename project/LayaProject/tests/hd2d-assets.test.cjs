@@ -3,7 +3,7 @@ const recipe=require('../../../res/source/asset_recipe.json'),defs=require('../.
 const motionQuality=require('../../../res/source/rendered2d/production/cartoon-v1/motion-quality.json');
 const source=path.resolve(__dirname,'../../../res');
 const {TOWER_IMPACT,TOWER_IMPACT_SCALE}=require(path.join(process.env.DAIDAI_TEST_BUILD,'view/config/FeedbackConfig.js'));
-const sewingModels=['blue','straw','red','jade','elite_male','elite_female'];
+const sewingModels=['blue','red','elite_male','elite_female'];
 const factoryAssets=new Set(['icon_coin','motion_factory_body']);
 function sourceDigest(files){
  const {createHash}=require('node:crypto'),result=createHash('sha256');
@@ -34,7 +34,8 @@ test('HD replacement contains only selected source images; pixels and native pre
   assert(a.sourceSheet.startsWith(a.id.startsWith('cannon_') ? 'source/buildings/stone-cannon/' : 'source/rendered2d/production/'));
   assert(fs.existsSync(path.join(source,a.sourceSheet)));assert.equal(a.sampling,'Lanczos');
   if(factoryAssets.has(a.id)){
-   assert.equal(a.sourceSheet,a.id==='icon_coin' ? factoryFolder+'parts/icon_coin.png'
+   const original=a.id==='icon_coin' ? a.sourceSheet : a.provenance.contactFade.source;
+   assert.equal(original,a.id==='icon_coin' ? factoryFolder+'parts/icon_coin.png'
     : 'source/rendered2d/production/electronics-factory/factory-body.png');
    assert(a.runtime);
   }else{
@@ -46,7 +47,7 @@ test('HD replacement contains only selected source images; pixels and native pre
  assert.equal(factorySources.length,factoryAssets.size);
  for(const model of sewingModels) assert(recipe.animations.animations.some(c=>c.id===`villager_${model}_walk_down`));
  assert(!recipe.assets.some(a=>/^sew_|^motion_factory_cloth_/.test(a.id)));
- assert.equal(Object.keys(recipe.animations.walkDirections).length,8);
+ assert.deepEqual(Object.keys(recipe.animations.walkDirections).sort(),['blue','elite_female','elite_male','hero_ernan','red']);
  assert.deepEqual(recipe.animations.laborDirections,{});
  for(const directions of Object.values(recipe.animations.walkDirections)){
   assert.deepEqual(Object.keys(directions).sort(),['DOWN','LEFT','RIGHT','UP']);
@@ -125,15 +126,15 @@ test('AnySize pages end at the last padded slot and rotation preserves the logic
  const atlas=require('../../../res/atlases/frames.json');
  const {padding,frames}=atlas;
  assert(Object.values(frames).some(frame=>frame.rotated));
- assert(atlas.pages.some(page=>page.group!=='terrain' && page.width!==page.height &&
+ assert(atlas.pages.some(page=>!page.group.startsWith('terrain') && page.width!==page.height &&
   ((page.width & (page.width-1))!==0 || (page.height & (page.height-1))!==0)));
  for(const page of atlas.pages){
   const packed=Object.values(frames).filter(frame=>frame.page===page.id);
   assert.equal(page.width,Math.max(...packed.map(({rect})=>rect.x+rect.w+padding)));
   assert.equal(page.height,Math.max(...packed.map(({rect})=>rect.y+rect.h+padding)));
-  if(page.group!=='terrain')assert(Math.max(page.width,page.height)<=1024);
+  if(!page.group.startsWith('terrain'))assert(Math.max(page.width,page.height)<=1024);
   for(const {rect,sourceSize,trimOffset,rotated,nineSlice} of packed){
-   assert(!rotated || (!nineSlice && page.group!=='terrain'));
+   assert(!rotated || (!nineSlice && !page.group.startsWith('terrain')));
    assert(trimOffset.x+(rotated?rect.h:rect.w)<=sourceSize.w);
    assert(trimOffset.y+(rotated?rect.w:rect.h)<=sourceSize.h);
   }
@@ -168,6 +169,17 @@ test('the full-size terrain uses one village atlas page and keeps its gate align
  const retained = recipe.assets.filter(a=>!a.runtime).map(a=>a.id);
  for(const id of reserves)assert(retained.includes(id),id);
  for(const id of retained)assert(!table.frames[id],id);
+});
+test('straight terrain keeps its wall alignment after adding ground-only display margins',()=>{
+ const {WORLD_ART}=require(path.join(process.env.DAIDAI_TEST_BUILD,'view/config/WorldArtConfig'));
+ const table=JSON.parse(fs.readFileSync(path.join(source,'bundles/map/frames.bin'),'utf8'));
+ const frame=table.frames[WORLD_ART.straightTerrain];
+ const {north,south}=WORLD_ART.straightEdgeRows;
+ assert.equal(frame.sourceSize.w,1072);
+ assert.equal(frame.sourceSize.h-north-south,1467);
+ assert.equal(frame.pivot.y-north,949);
+ assert.deepEqual(frame.trimOffset,{x:0,y:0});
+ assert.equal(table.pages.find(p=>p.id===frame.page).runtimeFile,'map/terrain_straight_0.jpg');
 });
 test('villager combat clips and pages stay out of both resource stages',()=>{
  const manifest=require('../../../res/manifest.json');
@@ -208,8 +220,18 @@ test('resizing preserves normalized feet and stride; panel portraits retain thei
   assert.equal(clip.frameCount,clip.frameIds.length,clip.id);
   assert(clip.stridePixels>0&&clip.stridePixels<clip.canvas.w,clip.id);
  }
- const portraits=recipe.assets.filter(a=>a.id.startsWith('portrait_'));assert.equal(portraits.length,9);
+ const portraits=recipe.assets.filter(a=>a.id.startsWith('portrait_hd_'));assert.equal(portraits.length,6);
  for(const a of portraits){assert.equal(a.width,384);assert(!a.provenance.runtimeScale);assert(a.id==='portrait_hd_elder_down_idle'||byId.has(a.id.slice('portrait_'.length)));}
+ const {frames}=require('../../../res/atlases/frames.json');
+ const heroPortraits=recipe.assets.filter(a=>a.mapping==='hero_full_portraits');
+ assert.equal(heroPortraits.length,7);
+ assert.equal(new Set(heroPortraits.map(a=>frames[a.id].page)).size,heroPortraits.length);
+ for(const a of heroPortraits){
+  const {master,masterHash,masterRect}=a.provenance;
+  assert.equal(Math.max(a.width,a.height),320);
+  assert.equal(require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(source,master))).digest('hex'),masterHash);
+  assert(masterRect.w>0&&masterRect.h>0);
+ }
  assert(byId.has('hd_elder_chair'));
  assert(!recipe.assets.some(a=>/^hd_elder_(down|up|left|right)_/.test(a.id)));
 });
@@ -225,7 +247,7 @@ test('enemy textures and attachments retain their sampling budget before the app
 test('upgraded actor frames keep the normalized pivots and animation cadence at 150% texture size',()=>{
  const packed=require('../../../res/atlases/frames.json').frames;
  const clips=new Map(require('../../../res/animations.json').animations.map(clip=>[clip.id,clip]));
- for(const [id,width] of [['hd_blue_down_0',144],['hd_child_down_0',126],['hd_elite_female_right_1',144],['hero_zhizhuo_down_idle',168],['hero_delivery_down_idle',168],['hero_songlei_down_idle',216],['hd_baby_idle_1',120],['hd_elder_chair',144],['portrait_hd_blue_down_idle',320]]){
+ for(const [id,width] of [['hd_blue_down_0',144],['hd_elite_female_right_1',144],['hero_zhizhuo_down_idle',168],['hero_delivery_down_idle',168],['hero_songlei_down_idle',216],['hd_baby_idle_1',120],['hd_elder_chair',144],['portrait_hd_blue_down_idle',320]]){
   const source=recipe.assets.find(asset=>asset.id===id),frame=packed[id];
   assert.equal(frame.sourceSize.w,width,id);
   if(id.startsWith('portrait_')) assert(width<source.width,id);

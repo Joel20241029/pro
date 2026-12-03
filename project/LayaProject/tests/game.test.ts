@@ -32,7 +32,7 @@ test("Only employed adults add their production to post-night rewards", () => {
     const s = createGame(1); s.people.forEach(p => { p.job = "WAITING"; p.traits = ["trait_strong"]; });
     s.people[0].job = s.people[1].job = "SEWING";
     const child = clone(s.people[0]); child.id = "1:7"; child.adult = false; s.people.push(child);
-    const e = economy(s); equal([e.base, e.sewing, e.total], [40, 4, 44]);
+    const e = economy(s); equal([e.base, e.sewing, e.total], [46, 4, 50]);
 });
 test("Birth once, two successful nights, new adult receives its configured lifespan", () => {
     const s = createGame(6); applyCommand(s, { type: "BIRTH", family: s.families[0].id }); equal(s.coins, RULE.initialCoins - RULE.birthCost); validateState(s);
@@ -54,7 +54,7 @@ test("Parents and siblings blocked, unrelated origins allowed", () => {
 });
 test("Wave budget and object limits over 10,000 days", () => {
     const s = createGame(11);
-    for (let d = 1; d <= 1000; d++) { s.day = d; const w = generateWave(s); equal(w.entries.reduce((a, e) => a + ENEMIES[e.kind].cost, 0), w.budget); equal(w.entries.length, waveDifficulty(d).count); equal(w.entries.filter(e => ENEMIES[e.kind].boss).length, d % 12 === 0 ? 1 : 0); }
+    for (let d = 1; d <= 1000; d++) { s.day = d; const w = generateWave(s); equal(w.entries.reduce((a, e) => a + ENEMIES[e.kind].cost, 0), w.budget); equal(w.entries.length, waveDifficulty(d, w.rhythm).count); equal(w.entries.filter(e => ENEMIES[e.kind].boss).length, d % 12 === 0 ? 1 : 0); }
 });
 test("Initial battle is winnable, replay is deterministic", () => {
     const s = createGame(7); applyCommand(s, { type: "NIGHT" }); const a = new BattleSimulation(s), b = new BattleSimulation(s);
@@ -63,7 +63,7 @@ test("Initial battle is winnable, replay is deterministic", () => {
 });
 test("Gate arrival loss precedes a tower firing in same tick", () => {
     const s = createGame(1); applyCommand(s, { type: "NIGHT" }); const b = new BattleSimulation(s); b.gate = 1;
-    b.enemies.push({ appearanceSeed: 1, seq: 100, kind: "enemy_raider", progress: PATH_LENGTH - .1, hp: 1, maxHp: 1, speed: 36, slow: 0, slowTicks: 0, walkDistance: 0, born: 0, summoned: 0 }); b.step(); equal(b.outcome, "LOSE"); equal(b.shots.length, 0);
+    b.enemies.push({ appearanceSeed: 1, seq: 100, kind: "enemy_raider", progress: b.road.length - .1, hp: 1, maxHp: 1, speed: 36, slow: 0, slowTicks: 0, walkDistance: 0, born: 0, summoned: 0 }); b.step(); equal(b.outcome, "LOSE"); equal(b.shots.length, 0);
 });
 test("Save write-before failure preserves candidate and retries once", () => {
     const m = new MemoryStore(), store = new SaveStore(m); equal(store.inspect().kind, "new"); store.prepare(createGame(1)); m.fail = "BEFORE"; rejects(() => store.commit()); const raw = store.pending!.raw; m.fail = "NONE"; store.commit(); equal(m.writes, 1); equal([...m.values.values()][0], raw); equal(new SaveStore(m).inspect().kind, "ready");

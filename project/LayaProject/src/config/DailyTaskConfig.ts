@@ -3,7 +3,7 @@ import { EXPEDITION } from "./ExpeditionConfig";
 /** 三项依次奖励维修和两种巡防消耗品，每种每日最多一件。 */
 export const DAILY_TASKS = { limit: 3, rewards: ["gate_kit", "patrol_ration", "liang_indulgence"], winsToUnlock: 6, clockCheckMs: 1000 } as const;
 /** 左侧入口的首次胜利门槛。0 表示开村即开放，不触发守夜解锁演出。 */
-export const FEATURE_WINS = { ranking: 1, tactics: 3, dailyTasks: DAILY_TASKS.winsToUnlock, backpack: 0, shop: 0, expedition: EXPEDITION.wins } as const;
+export const FEATURE_WINS = { ranking: 1, tactics: 0, dailyTasks: DAILY_TASKS.winsToUnlock, backpack: 0, shop: 0, expedition: EXPEDITION.wins } as const;
 
 /** 目标区间是抽取上限，出题按生产、有效防线、现有人员及余额收紧至当前可完成的数值。 */
 export const TASK_GOALS = {

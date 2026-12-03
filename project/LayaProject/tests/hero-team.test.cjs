@@ -1,3 +1,4 @@
+const { createLegacyHeroVillage } = require('./helpers/legacy-hero-village.cjs');
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const read = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
@@ -5,16 +6,18 @@ const { HERO, SONGLEI } = read('config/HeroConfig');
 const { DELIVERY_HERO } = read('config/DeliveryHeroConfig');
 const { ZHAO } = read('config/ZhaoHeroConfig');
 const { ERNAN } = read('config/ErnanHeroConfig');
+const { ZHAIYI } = read('config/ZhaiyiHeroConfig');
+const { ERBAI } = read('config/ErbaiHeroConfig');
 const { HERO_TEAM } = read('config/HeroTeamConfig');
 const { RULE } = read('config/RuleConfig');
 const { BattleSimulation, PATH_LENGTH } = read('game/BattleSimulation');
-const { selectedHeroes } = read('game/HeroTeam');
-const { createGame, applyCommand } = read('game/VillageRules');
+const { heroAttackAt, heroUpgradeQuote, selectedHeroes } = read('game/HeroTeam');
+const { applyCommand } = read('game/VillageRules');
 const { generateWave } = read('game/WaveGenerator');
 const { validateState } = read('storage/StateValidation');
 
 function recruitedVillage() {
-    const state = createGame(31);
+    const state = createLegacyHeroVillage(31);
     state.completed = state.legacy.bestNight = ERNAN.recruitment.waves;
     state.day = state.completed + 1;
     state.wave = generateWave(state);
@@ -25,7 +28,7 @@ function recruitedVillage() {
 }
 
 test('hero selection allows one to three distinct recruited members and snapshots their order independently', () => {
-    const fresh = createGame(31);
+    const fresh = createLegacyHeroVillage(31);
     assert.deepEqual(selectedHeroes(fresh), [HERO.actorId]);
     for (const ids of [[], [HERO.actorId, HERO.actorId], [HERO.actorId, ZHAO.actorId], [HERO.actorId, ,]]) {
         assert.throws(() => applyCommand(fresh, { type: 'SET_HERO_TEAM', ids }), /请选择/);
@@ -70,15 +73,78 @@ test('legacy solo selection and a single-member new selection keep the same repl
     assert.equal(next.outcome, prior.outcome);
 });
 
+test('hero training charges once per level, continues past ten, and rejects unsafe totals', () => {
+    const s = createLegacyHeroVillage(31), id = HERO.actorId;
+    const upgrade = (level, hero = id) => applyCommand(s, { type: 'UPGRADE_HERO', id: hero, level });
+    assert.deepEqual(heroUpgradeQuote(s, id), {
+        level: 1, attack: 22, nextAttack: 24, cost: { coins: 28 }, reason: null
+    });
+    assert.throws(() => upgrade(1, DELIVERY_HERO.actorId), /尚未加入/);
+    s.coins = 27;
+    assert.throws(() => upgrade(1), /还缺 1 尔币/);
+    assert.equal(s.coins, 27);
+    assert.equal(s.heroLevels, undefined);
+    s.coins = 910;
+    upgrade(1);
+    assert.throws(() => upgrade(1), /等级已变化/);
+    assert.equal(s.coins, 882);
+    for (let level = 2; level <= 10; level++) upgrade(level);
+    assert.equal(s.coins, 0);
+    assert.deepEqual(s.heroLevels, { [id]: 11 });
+    assert.equal(heroAttackAt(id, 11), 46);
+    assert.equal(heroUpgradeQuote(s, id).cost.coins, 168);
+    validateState(s);
+
+    s.heroLevels[id] = 1_000_000_000_000_000;
+    s.coins = Number.MAX_SAFE_INTEGER;
+    validateState(s);
+    assert.throws(() => upgrade(s.heroLevels[id]), /安全范围/);
+    assert.equal(s.coins, Number.MAX_SAFE_INTEGER);
+    for (const heroLevels of [[], { [id]: 1 }, { [id]: 2.5 }, { [DELIVERY_HERO.actorId]: 2 }])
+        assert.throws(() => validateState({ ...s, heroLevels }), /英雄等级/);
+});
+
+test('all seven trained heroes use their frozen starting attack with their existing skill formulas', () => {
+    const day = recruitedVillage();
+    day.completed = day.legacy.bestNight = Math.max(ZHAIYI.recruitment.waves, ERBAI.recruitment.waves);
+    day.day = day.completed + 1;
+    day.wave = generateWave(day);
+    day.coins = ZHAIYI.recruitment.coins + ERBAI.recruitment.coins + 196;
+    applyCommand(day, { type: 'RECRUIT_ZHAIYI' });
+    applyCommand(day, { type: 'RECRUIT_ERBAI' });
+    const actors = [
+        [HERO.actorId, 'hero', 24], [SONGLEI.actorId, 'hero', 59], [DELIVERY_HERO.actorId, 'delivery', 64],
+        [ZHAO.actorId, 'zhao', 200], [ERNAN.actorId, 'ernan', 63], [ZHAIYI.actorId, 'zhaiyi', 44], [ERBAI.actorId, 'erbai', 173]
+    ];
+    const prior = structuredClone(day);
+    applyCommand(prior, { type: 'NIGHT' });
+    for (const [id] of actors) applyCommand(day, { type: 'UPGRADE_HERO', id, level: 1 });
+    assert.equal(day.coins, 0);
+    assert.equal(new BattleSimulation(prior).hero.damage, 22);
+    for (const [id, actor, attack] of actors) {
+        const state = structuredClone(day);
+        applyCommand(state, { type: 'SET_HERO_TEAM', ids: [id] });
+        applyCommand(state, { type: 'NIGHT' });
+        assert.deepEqual(state.night.heroAttack, { [id]: attack });
+        validateState(JSON.parse(JSON.stringify(state)));
+        assert.throws(() => applyCommand(state, { type: 'UPGRADE_HERO', id, level: 2 }), /白天/);
+        assert.throws(() => validateState({ ...state, night: { ...state.night, heroAttack: {} } }), /英雄攻击快照/);
+        const unit = new BattleSimulation(state)[actor];
+        assert.equal(unit.damage, attack * (actor === 'erbai' ? unit.audience.multiplier : 1));
+    }
+});
+
 function traceTeam(ids) {
     const state = recruitedVillage();
     applyCommand(state, { type: 'SET_HERO_TEAM', ids });
     applyCommand(state, { type: 'NIGHT' });
+    delete state.night.heroFieldRules;
     const battle = new BattleSimulation(state);
     // Keep durable targets on the road so the assertions can observe several whole rotations.
     battle.enemies = [12, 48, 92, 135, 190].map((offset, index) => ({
         seq: index + 1000, kind: 'enemy_raider', appearanceSeed: index + 19,
-        progress: PATH_LENGTH - offset, walkDistance: 0, maxHp: 100000, hp: 100000,
+        progress: battle.road.length - offset, roadVersion: state.night.roadVersion, roadLane: 0,
+        walkDistance: 0, maxHp: 100000, hp: 100000,
         speed: 0, slow: 0, slowTicks: 0, born: 0, summoned: 0
     }));
     battle.base.wave.entries = [];

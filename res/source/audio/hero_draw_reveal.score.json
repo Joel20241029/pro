@@ -1,0 +1,20 @@
+{
+  "title": "马桶彩蛋机 · 裂壳与亮相",
+  "sampleRate": 22050,
+  "durationSeconds": 0.90,
+  "mp3Bitrate": "32k",
+  "synthesis": {
+    "seed": 37616,
+    "peak": 0.78,
+    "notes": [
+      {"voice": "snap", "at": 0, "length": 0.094, "fromHz": 1700, "toHz": 330, "gain": 0.78, "decay": 2.65},
+      {"voice": "snap", "at": 0.078, "length": 0.068, "fromHz": 2210, "toHz": 580, "gain": 0.41, "decay": 2.3},
+      {"voice": "bell", "at": 0.13, "length": 0.23, "fromHz": 523.25, "toHz": 523.25, "gain": 0.42, "decay": 1.35},
+      {"voice": "bell", "at": 0.212, "length": 0.24, "fromHz": 659.25, "toHz": 659.25, "gain": 0.42, "decay": 1.4},
+      {"voice": "bell", "at": 0.29, "length": 0.46, "fromHz": 783.99, "toHz": 783.99, "gain": 0.5, "decay": 1.35},
+      {"voice": "bell", "at": 0.29, "length": 0.53, "fromHz": 1046.5, "toHz": 1046.5, "gain": 0.68, "decay": 1.6},
+      {"voice": "bell", "at": 0.41, "length": 0.44, "fromHz": 1318.51, "toHz": 1318.51, "gain": 0.31, "decay": 1.6}
+    ]
+  },
+  "bundle": "base"
+}

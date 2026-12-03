@@ -1,16 +1,17 @@
 import { BattleSimulation } from "../game/BattleSimulation";
-import { RULE, PADS } from "../game/GameConfig";
+import { RULE } from "../game/GameConfig";
+import { STRAIGHT_PADS } from "../config/StraightRoadConfig";
 import { BuildingVisuals } from "./BuildingVisuals";
 import { SpriteFrames } from "./SpriteFrames";
 import { RAGE_VISUAL as V } from "./config/RageVisualConfig";
 
-/** 四塔固定复用节点，前后光分属world同级层，永不进入建筑子树或点选范围。 */
+/** 按最大塔位数复用节点，前后光分属 world 同级层。 */
 export class TowerRageEffects {
     private pairs: { back: Laya.Sprite; front: Laya.Sprite; slices: { clip: Laya.Sprite; blade: Laya.Sprite }[] }[] = [];
     private battle: BattleSimulation | null = null;
     private active = false; private startedAt = -Infinity; private endedAt = -Infinity;
     constructor(world: Laya.Sprite, private art: SpriteFrames) {
-        for (let i = 0; i < PADS.length; i++) {
+        for (let i = 0; i < STRAIGHT_PADS.length; i++) {
             const back = new Laya.Sprite(), front = new Laya.Sprite();
             back.name = `RageBack:${i}`; front.name = `RageFront:${i}`;
             for (const node of [back, front]) {
@@ -33,7 +34,7 @@ export class TowerRageEffects {
         const depth: { id: string; y: number; node: Laya.Sprite }[] = [];
         this.pairs.forEach(p => { p.back.visible = p.front.visible = false; });
         if (battle !== this.battle) { this.battle = battle; this.active = false; this.startedAt = this.endedAt = -Infinity; }
-        if (!battle || battle.outcome || battle.tactic.effect !== "ATTACK_DAMAGE" || !this.art.ready("night")) return depth;
+        if (!battle || battle.outcome || battle.tactic?.effect !== "ATTACK_DAMAGE" || !this.art.ready("night")) return depth;
         const now = battle.tick * RULE.step, active = battle.bellTicks > 0;
         // 首次看见发动起算短闪，最高档（实际倍率3）追帧不能吞掉点击反馈；真实增伤时长仍读取bellTicks。
         if (!this.active && active) this.startedAt = now;
@@ -45,7 +46,7 @@ export class TowerRageEffects {
         const cast = active ? Math.max(0, 1 - (now - this.startedAt) / V.castSeconds) : 0;
         const angle = (now - this.startedAt) / V.turnSeconds * 360;
         battle.base.towers.forEach((tower, i) => {
-            if (!tower.kind || !tower.operator) return;
+            if (!battle.road.pads[i] || !tower.kind || !tower.operator) return;
             const pair = this.pairs[i], host = towers[i], at = host.visual.weaponAnchor();
             const width = V.ringWidth[tower.kind] * at.scale * (1 + pulse * V.pulseScale + cast * V.castScale), height = width * V.ringHeightRatio;
             for (const node of [pair.back, pair.front]) { node.visible = true; node.pos(at.x, at.y - V.centerTop[tower.kind] * at.scale); node.graphics.clear(); node.alpha = fade; }

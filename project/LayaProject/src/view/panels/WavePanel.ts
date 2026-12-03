@@ -1,13 +1,16 @@
 import { ZHAIYI } from "../../config/ZhaiyiHeroConfig";
+import { ERBAI } from "../../config/ErbaiHeroConfig";
 import { HERO_TEAM } from "../../config/HeroTeamConfig";
 import { selectedHeroes } from "../../game/HeroTeam";
 import { ERNAN } from "../../config/ErnanHeroConfig";
 import { ZHAO } from "../../config/ZhaoHeroConfig";
 import { nightRewardMultiplier } from "../../config/ShopConfig";
-import { PATROL, PATROL_ACTOR_FRAMES, PATROL_MODE } from "../../config/PatrolConfig";
+import { PATROL, PATROL_CARD_ART, PATROL_MODE } from "../../config/PatrolConfig";
 import { HERO, SONGLEI } from "../../config/HeroConfig";
 import { DELIVERY_HERO } from "../../config/DeliveryHeroConfig";
-import { patrolCaptain } from "../../game/PatrolRules";
+import { selectedPatrolMode } from "../../game/PatrolSkills";
+import { openCardShop } from "./CardDrawNavigation";
+import { unknownCardArt } from "./PanelCards";
 import { featureUnlocked } from "../../config/DailyTaskConfig";
 import { tacticDefinition } from "../../config/TacticConfig";
 import { ENEMIES } from "../../game/GameConfig";
@@ -31,10 +34,7 @@ const PREPARATION = { top: 115, overview: 150, supplies: 150, tactics: 138, patr
 
 function patrolPicture(ctx: PanelContext, parent: Laya.Sprite, rapid: boolean, x: number, y: number, size: number) {
     if (rapid) ctx.ui.image(parent, "patrol_rapid_gun", x, y, size, size);
-    else {
-        ctx.ui.image(parent, PATROL_ACTOR_FRAMES[0], x, y + size * .08, size * .55, size * .84);
-        ctx.ui.image(parent, PATROL_ACTOR_FRAMES[1], x + size * .45, y + size * .12, size * .55, size * .84);
-    }
+    else ctx.ui.image(parent, PATROL_CARD_ART.spin.icon, x, y, size, size);
 }
 
 function drawNightDetails(ctx: PanelContext, s: GameState, p: Panel, available: number) {
@@ -84,14 +84,21 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
     if (p.type === "nightDetails") return drawNightDetails(ctx, s, p, available);
     const day = s.phase === "DAY", balance = economy(s), wave = s.wave!;
     const built = s.towers.filter(t => t.kind), staffed = built.filter(t => t.operator).length;
-    const captain = patrolCaptain(s), rapid = s.patrol.mode === PATROL_MODE.rapid;
-    const controls = rapid ? "按住城门枪架后拉，持续连发。" : "按住淡紫儿后拉，松手砸地。";
+    const mode = selectedPatrolMode(s), rapid = mode === PATROL_MODE.rapid;
+    const controls = rapid ? "按住城门枪架后拉，持续连发。" : "倒计时结束后，按住淡紫儿后拉，松手砸地。";
     if (p.type === "nightPatrolHelp") {
+        if (!mode) {
+            const box = ctx.modal("淡紫儿技能", "", true, { width: 540, height: 345 });
+            if (p.back) ctx.ui.backButton(box, () => ctx.open(p.back!, true));
+            unknownCardArt(ctx, box, 207, 118, 126, 120);
+            if (day) ctx.ui.centerButton(box, "去商城抽卡 ›", 254, () => openCardShop(ctx, p), C.green, true, 235, 61);
+            return;
+        }
         const box = ctx.modal(rapid ? PATROL.rapid.name : PATROL.spin.name, "", true, { width: 540, height: 345 });
         if (p.back) ctx.ui.backButton(box, () => ctx.open(p.back!, true));
         patrolPicture(ctx, box, rapid, (box.width - 144) / 2, 109, 144);
         const text = ctx.ui.label(box, controls, UI.inset, 261, box.width - 2 * UI.inset, 29, C.ink, true, 50);
-        text.align = "center"; text.valign = "middle";
+        text.align = "center"; text.valign = "middle"; text.overflow = Laya.Text.SHRINK;
         return;
     }
     const warnings = [
@@ -131,13 +138,13 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
 
     const strip = new Laya.Sprite().size(cardWidth, v.tactics); strip.y = supplies.y + v.supplies + v.gap; body.content.addChild(strip);
     ctx.art.panel(strip, "panel_card", cardWidth, v.tactics);
-    ctx.ui.label(strip, "出战战技", 22, 8, 420, 25, C.muted, true, 32);
-    const selected = equippedTactics(s).filter(id => id !== null).map(tacticDefinition), cell = 134;
+    ctx.ui.label(strip, "出战战技", 22, 12, 420, 25, C.muted, true, 30);
+    const selected = equippedTactics(s).filter(id => id !== null).map(id => tacticDefinition(id, s.wave?.rhythm)), cell = 134;
     if (!selected.length) ctx.ui.label(strip, "未携带战技", 22, 49, 400, 31, C.ink, true, 52);
     for (const [i, tactic] of selected.entries()) {
         const x = 22 + i * cell, artSize = 56;
-        ctx.ui.image(strip, tactic.icon, x + (cell - artSize) / 2, 41, artSize);
-        const name = ctx.ui.label(strip, tactic.name, x, 96, cell, 25, C.ink, true, 30);
+        ctx.ui.image(strip, tactic.icon, x + (cell - artSize) / 2, 43, artSize - 4);
+        const name = ctx.ui.label(strip, tactic.name, x + 5, 96, cell - 10, 25, C.ink, true, 33);
         name.align = "center";
         name.wordWrap = false; name.overflow = Laya.Text.SHRINK;
     }
@@ -148,12 +155,21 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
     }
     const patrol = new Laya.Sprite(); patrol.y = strip.y + v.tactics + v.gap; body.content.addChild(patrol);
     ctx.art.panel(patrol, "panel_card", cardWidth, v.patrol);
-    patrolPicture(ctx, patrol, rapid, 14, 7, 98);
-    ctx.ui.label(patrol, "淡紫儿打法", 132, 17, 330, 25, C.muted, false, 31);
-    ctx.ui.label(patrol, captain ? rapid ? PATROL.rapid.name : PATROL.spin.name : `${PATROL.role}待任命`,
-        132, 49, 330, 32, captain ? C.ink : C.muted, true, 49);
-    ctx.ui.button(patrol, "?", 499, 29, 61, () => ctx.open({ type: "nightPatrolHelp", back: p }), C.muted, 56);
-    const portraits = [HERO, DELIVERY_HERO, SONGLEI, ZHAO, ERNAN, ZHAIYI];
+    if (mode) patrolPicture(ctx, patrol, rapid, 14, 7, 98);
+    else unknownCardArt(ctx, patrol, 30, 15, 68, 81);
+    ctx.ui.label(patrol, "淡紫儿打法", 132, 17, 240, 25, C.muted, false, 31);
+    const patrolName = ctx.ui.label(patrol, !mode ? "尚未学会技能" : rapid ? PATROL.rapid.name : PATROL.spin.name,
+        132, 49, 240, 32, mode ? C.ink : C.muted, true, 49);
+    patrolName.overflow = Laya.Text.SHRINK;
+    if (mode) {
+        ctx.ui.button(patrol, "设置", 381, 29, 114, () => ctx.open({ type: "patrol", back: p }), C.green, 56, day);
+        ctx.ui.button(patrol, "?", 505, 29, 56, () => ctx.open({ type: "nightPatrolHelp", back: p }), C.muted, 56);
+    } else if (day) {
+        const link = ctx.ui.button(patrol, "去商城抽卡 ›", 365, 29, 196,
+            () => openCardShop(ctx, p), C.green, 56);
+        link.name = "WavePatrolShopLink";
+    }
+    const portraits = [HERO, DELIVERY_HERO, SONGLEI, ZHAO, ERNAN, ZHAIYI, ERBAI];
     const team = selectedHeroes(s);
     const heroRow = new Laya.Sprite();
     heroRow.y = patrol.y + v.patrol + v.gap; body.content.addChild(heroRow);
@@ -164,14 +180,14 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
         const hero = portraits.find(entry => entry.actorId === team[index]);
         const x = 172 + index * 84;
         if (hero) {
-            ctx.ui.image(heroRow, hero.portrait, x + 8, 6, 56);
-            const name = ctx.ui.label(heroRow, hero.name, x - 3, 70, 82, 18, C.muted, true, 31);
+            ctx.ui.image(heroRow, hero.portrait, x + 9, 10, 53);
+            const name = ctx.ui.label(heroRow, hero.name, x - 1, 66, 78, 18, C.muted, true, 29);
             name.align = "center"; name.wordWrap = false; name.overflow = Laya.Text.SHRINK;
         } else {
             ctx.ui.label(heroRow, "空位", x + 13, 43, 60, 21, C.muted, false, 27);
         }
     }
-    ctx.ui.button(heroRow, "更换", 445, 28, 116, () => ctx.open({ type: "heroCommittee", back: p }), C.green, 56, day);
+    ctx.ui.button(heroRow, team.length ? "更换" : "选英雄", 445, 28, 116, () => ctx.open({ type: "heroCommittee", back: p }), C.green, 56, day);
 
     const buttonTop = height - UI.action.bottom - UI.action.pairHeight;
     if (preparing) {

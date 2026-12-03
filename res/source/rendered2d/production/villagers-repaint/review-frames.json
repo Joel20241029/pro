@@ -1,0 +1,4592 @@
+{
+  "frames": {
+    "hd_blue_down_idle": {
+      "action": "villager_blue_walk_down",
+      "master": "villager_blue_walk_down.png",
+      "rectangle": [
+        101,
+        22,
+        343,
+        377
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        112,
+        122
+      ],
+      "new_bounds": [
+        34,
+        5,
+        112,
+        122
+      ]
+    },
+    "hd_blue_down_3": {
+      "action": "villager_blue_walk_down",
+      "master": "villager_blue_walk_down.png",
+      "rectangle": [
+        545,
+        22,
+        787,
+        377
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        112,
+        122
+      ],
+      "new_bounds": [
+        34,
+        5,
+        112,
+        122
+      ]
+    },
+    "hd_blue_down_4": {
+      "action": "villager_blue_walk_down",
+      "master": "villager_blue_walk_down.png",
+      "rectangle": [
+        988,
+        22,
+        1230,
+        377
+      ],
+      "reference_bounds": [
+        33,
+        7,
+        112,
+        122
+      ],
+      "new_bounds": [
+        34,
+        5,
+        112,
+        122
+      ]
+    },
+    "hd_blue_down_5": {
+      "action": "villager_blue_walk_down",
+      "master": "villager_blue_walk_down.png",
+      "rectangle": [
+        1431,
+        22,
+        1674,
+        377
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        112,
+        122
+      ],
+      "new_bounds": [
+        34,
+        5,
+        112,
+        122
+      ]
+    },
+    "hd_blue_down_0": {
+      "action": "villager_blue_walk_down",
+      "master": "villager_blue_walk_down.png",
+      "rectangle": [
+        101,
+        465,
+        343,
+        819
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        112,
+        122
+      ],
+      "new_bounds": [
+        34,
+        6,
+        112,
+        122
+      ]
+    },
+    "hd_blue_down_1": {
+      "action": "villager_blue_walk_down",
+      "master": "villager_blue_walk_down.png",
+      "rectangle": [
+        545,
+        465,
+        787,
+        819
+      ],
+      "reference_bounds": [
+        32,
+        7,
+        111,
+        122
+      ],
+      "new_bounds": [
+        32,
+        6,
+        110,
+        122
+      ]
+    },
+    "hd_blue_down_2": {
+      "action": "villager_blue_walk_down",
+      "master": "villager_blue_walk_down.png",
+      "rectangle": [
+        988,
+        465,
+        1230,
+        819
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        112,
+        122
+      ],
+      "new_bounds": [
+        34,
+        6,
+        112,
+        122
+      ]
+    },
+    "portrait_hd_blue_down_idle": {
+      "action": "villager_blue_walk_down",
+      "master": "villager_blue_walk_down.png",
+      "rectangle": [
+        101,
+        22,
+        343,
+        377
+      ],
+      "variant": "portrait"
+    },
+    "hd_blue_right_idle": {
+      "action": "villager_blue_walk_right",
+      "master": "villager_blue_walk_right.png",
+      "rectangle": [
+        76,
+        21,
+        326,
+        373
+      ],
+      "reference_bounds": [
+        29,
+        6,
+        108,
+        122
+      ],
+      "new_bounds": [
+        28,
+        5,
+        110,
+        122
+      ]
+    },
+    "hd_blue_right_0": {
+      "action": "villager_blue_walk_right",
+      "master": "villager_blue_walk_right.png",
+      "rectangle": [
+        523,
+        21,
+        772,
+        373
+      ],
+      "reference_bounds": [
+        29,
+        6,
+        108,
+        122
+      ],
+      "new_bounds": [
+        28,
+        5,
+        109,
+        122
+      ]
+    },
+    "hd_blue_right_1": {
+      "action": "villager_blue_walk_right",
+      "master": "villager_blue_walk_right.png",
+      "rectangle": [
+        966,
+        21,
+        1215,
+        373
+      ],
+      "reference_bounds": [
+        29,
+        7,
+        108,
+        122
+      ],
+      "new_bounds": [
+        28,
+        5,
+        110,
+        122
+      ]
+    },
+    "hd_blue_right_2": {
+      "action": "villager_blue_walk_right",
+      "master": "villager_blue_walk_right.png",
+      "rectangle": [
+        1409,
+        21,
+        1658,
+        373
+      ],
+      "reference_bounds": [
+        29,
+        6,
+        108,
+        122
+      ],
+      "new_bounds": [
+        28,
+        5,
+        109,
+        122
+      ]
+    },
+    "hd_blue_right_3": {
+      "action": "villager_blue_walk_right",
+      "master": "villager_blue_walk_right.png",
+      "rectangle": [
+        76,
+        467,
+        326,
+        816
+      ],
+      "reference_bounds": [
+        29,
+        6,
+        108,
+        122
+      ],
+      "new_bounds": [
+        28,
+        6,
+        110,
+        122
+      ]
+    },
+    "hd_blue_right_4": {
+      "action": "villager_blue_walk_right",
+      "master": "villager_blue_walk_right.png",
+      "rectangle": [
+        523,
+        467,
+        771,
+        816
+      ],
+      "reference_bounds": [
+        29,
+        7,
+        108,
+        122
+      ],
+      "new_bounds": [
+        28,
+        6,
+        109,
+        122
+      ]
+    },
+    "hd_blue_right_5": {
+      "action": "villager_blue_walk_right",
+      "master": "villager_blue_walk_right.png",
+      "rectangle": [
+        966,
+        467,
+        1215,
+        816
+      ],
+      "reference_bounds": [
+        29,
+        6,
+        108,
+        122
+      ],
+      "new_bounds": [
+        28,
+        6,
+        109,
+        122
+      ]
+    },
+    "hd_blue_up_idle": {
+      "action": "villager_blue_walk_up",
+      "master": "villager_blue_walk_up.png",
+      "rectangle": [
+        101,
+        25,
+        350,
+        379
+      ],
+      "reference_bounds": [
+        32,
+        6,
+        112,
+        122
+      ],
+      "new_bounds": [
+        32,
+        5,
+        112,
+        122
+      ]
+    },
+    "hd_blue_up_1": {
+      "action": "villager_blue_walk_up",
+      "master": "villager_blue_walk_up.png",
+      "rectangle": [
+        544,
+        25,
+        793,
+        379
+      ],
+      "reference_bounds": [
+        32,
+        6,
+        112,
+        122
+      ],
+      "new_bounds": [
+        32,
+        5,
+        112,
+        122
+      ]
+    },
+    "villager_blue_walk_up_bridge_0": {
+      "action": "villager_blue_walk_up",
+      "master": "villager_blue_walk_up.png",
+      "rectangle": [
+        988,
+        25,
+        1237,
+        379
+      ],
+      "reference_bounds": [
+        32,
+        7,
+        112,
+        122
+      ],
+      "new_bounds": [
+        32,
+        5,
+        113,
+        122
+      ]
+    },
+    "hd_blue_up_2": {
+      "action": "villager_blue_walk_up",
+      "master": "villager_blue_walk_up.png",
+      "rectangle": [
+        1431,
+        25,
+        1681,
+        379
+      ],
+      "reference_bounds": [
+        32,
+        6,
+        112,
+        122
+      ],
+      "new_bounds": [
+        32,
+        5,
+        112,
+        122
+      ]
+    },
+    "villager_blue_walk_up_bridge_1": {
+      "action": "villager_blue_walk_up",
+      "master": "villager_blue_walk_up.png",
+      "rectangle": [
+        101,
+        468,
+        350,
+        821
+      ],
+      "reference_bounds": [
+        32,
+        6,
+        112,
+        122
+      ],
+      "new_bounds": [
+        32,
+        6,
+        113,
+        122
+      ]
+    },
+    "hd_blue_up_3": {
+      "action": "villager_blue_walk_up",
+      "master": "villager_blue_walk_up.png",
+      "rectangle": [
+        544,
+        468,
+        793,
+        821
+      ],
+      "reference_bounds": [
+        32,
+        7,
+        112,
+        122
+      ],
+      "new_bounds": [
+        32,
+        6,
+        112,
+        122
+      ]
+    },
+    "villager_blue_walk_up_bridge_2": {
+      "action": "villager_blue_walk_up",
+      "master": "villager_blue_walk_up.png",
+      "rectangle": [
+        988,
+        468,
+        1237,
+        821
+      ],
+      "reference_bounds": [
+        32,
+        6,
+        112,
+        122
+      ],
+      "new_bounds": [
+        32,
+        6,
+        113,
+        122
+      ]
+    },
+    "hd_blue_left_idle": {
+      "action": "villager_blue_walk_left",
+      "master": "villager_blue_walk_left.png",
+      "rectangle": [
+        77,
+        13,
+        325,
+        377
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        110,
+        122
+      ],
+      "new_bounds": [
+        32,
+        5,
+        110,
+        122
+      ]
+    },
+    "hd_blue_left_0": {
+      "action": "villager_blue_walk_left",
+      "master": "villager_blue_walk_left.png",
+      "rectangle": [
+        520,
+        13,
+        768,
+        377
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        110,
+        122
+      ],
+      "new_bounds": [
+        32,
+        5,
+        110,
+        122
+      ]
+    },
+    "hd_blue_left_1": {
+      "action": "villager_blue_walk_left",
+      "master": "villager_blue_walk_left.png",
+      "rectangle": [
+        964,
+        13,
+        1211,
+        377
+      ],
+      "reference_bounds": [
+        33,
+        7,
+        110,
+        122
+      ],
+      "new_bounds": [
+        32,
+        5,
+        110,
+        122
+      ]
+    },
+    "hd_blue_left_2": {
+      "action": "villager_blue_walk_left",
+      "master": "villager_blue_walk_left.png",
+      "rectangle": [
+        1407,
+        13,
+        1655,
+        377
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        110,
+        122
+      ],
+      "new_bounds": [
+        32,
+        5,
+        110,
+        122
+      ]
+    },
+    "hd_blue_left_3": {
+      "action": "villager_blue_walk_left",
+      "master": "villager_blue_walk_left.png",
+      "rectangle": [
+        77,
+        456,
+        324,
+        820
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        110,
+        122
+      ],
+      "new_bounds": [
+        32,
+        5,
+        110,
+        122
+      ]
+    },
+    "hd_blue_left_4": {
+      "action": "villager_blue_walk_left",
+      "master": "villager_blue_walk_left.png",
+      "rectangle": [
+        520,
+        456,
+        768,
+        820
+      ],
+      "reference_bounds": [
+        33,
+        7,
+        110,
+        122
+      ],
+      "new_bounds": [
+        32,
+        5,
+        110,
+        122
+      ]
+    },
+    "hd_blue_left_5": {
+      "action": "villager_blue_walk_left",
+      "master": "villager_blue_walk_left.png",
+      "rectangle": [
+        964,
+        456,
+        1211,
+        820
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        110,
+        122
+      ],
+      "new_bounds": [
+        32,
+        5,
+        110,
+        122
+      ]
+    },
+    "hd_straw_down_idle": {
+      "action": "villager_straw_walk_down",
+      "master": "villager_straw_walk_down.png",
+      "rectangle": [
+        84,
+        28,
+        358,
+        377
+      ],
+      "reference_bounds": [
+        26,
+        6,
+        117,
+        122
+      ],
+      "new_bounds": [
+        26,
+        6,
+        117,
+        122
+      ]
+    },
+    "hd_straw_down_1": {
+      "action": "villager_straw_walk_down",
+      "master": "villager_straw_walk_down.png",
+      "rectangle": [
+        526,
+        28,
+        799,
+        377
+      ],
+      "reference_bounds": [
+        28,
+        6,
+        118,
+        122
+      ],
+      "new_bounds": [
+        28,
+        5,
+        118,
+        122
+      ]
+    },
+    "villager_straw_walk_down_bridge_0": {
+      "action": "villager_straw_walk_down",
+      "master": "villager_straw_walk_down.png",
+      "rectangle": [
+        971,
+        28,
+        1243,
+        377
+      ],
+      "reference_bounds": [
+        27,
+        7,
+        118,
+        122
+      ],
+      "new_bounds": [
+        28,
+        6,
+        118,
+        122
+      ]
+    },
+    "hd_straw_down_2": {
+      "action": "villager_straw_walk_down",
+      "master": "villager_straw_walk_down.png",
+      "rectangle": [
+        1414,
+        28,
+        1685,
+        377
+      ],
+      "reference_bounds": [
+        26,
+        6,
+        117,
+        122
+      ],
+      "new_bounds": [
+        27,
+        6,
+        116,
+        122
+      ]
+    },
+    "villager_straw_walk_down_bridge_1": {
+      "action": "villager_straw_walk_down",
+      "master": "villager_straw_walk_down.png",
+      "rectangle": [
+        84,
+        469,
+        355,
+        820
+      ],
+      "reference_bounds": [
+        25,
+        6,
+        116,
+        122
+      ],
+      "new_bounds": [
+        26,
+        5,
+        116,
+        122
+      ]
+    },
+    "hd_straw_down_3": {
+      "action": "villager_straw_walk_down",
+      "master": "villager_straw_walk_down.png",
+      "rectangle": [
+        526,
+        469,
+        799,
+        820
+      ],
+      "reference_bounds": [
+        26,
+        7,
+        116,
+        122
+      ],
+      "new_bounds": [
+        26,
+        5,
+        116,
+        122
+      ]
+    },
+    "villager_straw_walk_down_bridge_2": {
+      "action": "villager_straw_walk_down",
+      "master": "villager_straw_walk_down.png",
+      "rectangle": [
+        972,
+        469,
+        1247,
+        820
+      ],
+      "reference_bounds": [
+        27,
+        6,
+        117,
+        122
+      ],
+      "new_bounds": [
+        26,
+        5,
+        117,
+        122
+      ]
+    },
+    "portrait_hd_straw_down_idle": {
+      "action": "villager_straw_walk_down",
+      "master": "villager_straw_walk_down.png",
+      "rectangle": [
+        84,
+        28,
+        358,
+        377
+      ],
+      "variant": "portrait"
+    },
+    "hd_straw_right_idle": {
+      "action": "villager_straw_walk_right",
+      "master": "villager_straw_walk_right.png",
+      "rectangle": [
+        67,
+        20,
+        315,
+        373
+      ],
+      "reference_bounds": [
+        24,
+        6,
+        103,
+        122
+      ],
+      "new_bounds": [
+        24,
+        5,
+        104,
+        122
+      ]
+    },
+    "hd_straw_right_0": {
+      "action": "villager_straw_walk_right",
+      "master": "villager_straw_walk_right.png",
+      "rectangle": [
+        511,
+        20,
+        759,
+        373
+      ],
+      "reference_bounds": [
+        24,
+        6,
+        103,
+        122
+      ],
+      "new_bounds": [
+        24,
+        5,
+        104,
+        122
+      ]
+    },
+    "hd_straw_right_1": {
+      "action": "villager_straw_walk_right",
+      "master": "villager_straw_walk_right.png",
+      "rectangle": [
+        954,
+        20,
+        1203,
+        373
+      ],
+      "reference_bounds": [
+        24,
+        7,
+        103,
+        122
+      ],
+      "new_bounds": [
+        23,
+        5,
+        104,
+        122
+      ]
+    },
+    "hd_straw_right_2": {
+      "action": "villager_straw_walk_right",
+      "master": "villager_straw_walk_right.png",
+      "rectangle": [
+        1398,
+        20,
+        1645,
+        373
+      ],
+      "reference_bounds": [
+        24,
+        6,
+        103,
+        122
+      ],
+      "new_bounds": [
+        24,
+        5,
+        104,
+        122
+      ]
+    },
+    "hd_straw_right_3": {
+      "action": "villager_straw_walk_right",
+      "master": "villager_straw_walk_right.png",
+      "rectangle": [
+        67,
+        464,
+        315,
+        815
+      ],
+      "reference_bounds": [
+        24,
+        6,
+        106,
+        122
+      ],
+      "new_bounds": [
+        25,
+        5,
+        105,
+        122
+      ]
+    },
+    "hd_straw_right_4": {
+      "action": "villager_straw_walk_right",
+      "master": "villager_straw_walk_right.png",
+      "rectangle": [
+        511,
+        464,
+        759,
+        815
+      ],
+      "reference_bounds": [
+        24,
+        7,
+        103,
+        122
+      ],
+      "new_bounds": [
+        24,
+        5,
+        104,
+        122
+      ]
+    },
+    "hd_straw_right_5": {
+      "action": "villager_straw_walk_right",
+      "master": "villager_straw_walk_right.png",
+      "rectangle": [
+        954,
+        464,
+        1203,
+        815
+      ],
+      "reference_bounds": [
+        24,
+        6,
+        103,
+        122
+      ],
+      "new_bounds": [
+        23,
+        5,
+        104,
+        122
+      ]
+    },
+    "hd_straw_up_idle": {
+      "action": "villager_straw_walk_up",
+      "master": "villager_straw_walk_up.png",
+      "rectangle": [
+        92,
+        27,
+        348,
+        383
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        111,
+        122
+      ],
+      "new_bounds": [
+        30,
+        5,
+        113,
+        122
+      ]
+    },
+    "hd_straw_up_1": {
+      "action": "villager_straw_walk_up",
+      "master": "villager_straw_walk_up.png",
+      "rectangle": [
+        536,
+        27,
+        792,
+        383
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        111,
+        122
+      ],
+      "new_bounds": [
+        31,
+        5,
+        113,
+        122
+      ]
+    },
+    "villager_straw_walk_up_bridge_0": {
+      "action": "villager_straw_walk_up",
+      "master": "villager_straw_walk_up.png",
+      "rectangle": [
+        980,
+        27,
+        1235,
+        383
+      ],
+      "reference_bounds": [
+        33,
+        7,
+        111,
+        122
+      ],
+      "new_bounds": [
+        30,
+        5,
+        113,
+        122
+      ]
+    },
+    "hd_straw_up_2": {
+      "action": "villager_straw_walk_up",
+      "master": "villager_straw_walk_up.png",
+      "rectangle": [
+        1423,
+        27,
+        1679,
+        383
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        111,
+        122
+      ],
+      "new_bounds": [
+        31,
+        5,
+        113,
+        122
+      ]
+    },
+    "villager_straw_walk_up_bridge_1": {
+      "action": "villager_straw_walk_up",
+      "master": "villager_straw_walk_up.png",
+      "rectangle": [
+        92,
+        470,
+        348,
+        825
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        111,
+        122
+      ],
+      "new_bounds": [
+        30,
+        6,
+        113,
+        122
+      ]
+    },
+    "hd_straw_up_3": {
+      "action": "villager_straw_walk_up",
+      "master": "villager_straw_walk_up.png",
+      "rectangle": [
+        536,
+        470,
+        792,
+        825
+      ],
+      "reference_bounds": [
+        33,
+        7,
+        111,
+        122
+      ],
+      "new_bounds": [
+        31,
+        6,
+        113,
+        122
+      ]
+    },
+    "villager_straw_walk_up_bridge_2": {
+      "action": "villager_straw_walk_up",
+      "master": "villager_straw_walk_up.png",
+      "rectangle": [
+        980,
+        470,
+        1235,
+        825
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        111,
+        122
+      ],
+      "new_bounds": [
+        30,
+        6,
+        113,
+        122
+      ]
+    },
+    "hd_straw_left_idle": {
+      "action": "villager_straw_walk_left",
+      "master": "villager_straw_walk_left.png",
+      "rectangle": [
+        99,
+        30,
+        350,
+        392
+      ],
+      "reference_bounds": [
+        37,
+        6,
+        115,
+        122
+      ],
+      "new_bounds": [
+        36,
+        5,
+        115,
+        122
+      ]
+    },
+    "hd_straw_left_0": {
+      "action": "villager_straw_walk_left",
+      "master": "villager_straw_walk_left.png",
+      "rectangle": [
+        543,
+        30,
+        793,
+        392
+      ],
+      "reference_bounds": [
+        34,
+        6,
+        115,
+        122
+      ],
+      "new_bounds": [
+        34,
+        5,
+        114,
+        122
+      ]
+    },
+    "hd_straw_left_1": {
+      "action": "villager_straw_walk_left",
+      "master": "villager_straw_walk_left.png",
+      "rectangle": [
+        985,
+        30,
+        1236,
+        392
+      ],
+      "reference_bounds": [
+        37,
+        7,
+        115,
+        122
+      ],
+      "new_bounds": [
+        36,
+        5,
+        115,
+        122
+      ]
+    },
+    "hd_straw_left_2": {
+      "action": "villager_straw_walk_left",
+      "master": "villager_straw_walk_left.png",
+      "rectangle": [
+        1429,
+        30,
+        1679,
+        392
+      ],
+      "reference_bounds": [
+        37,
+        6,
+        115,
+        122
+      ],
+      "new_bounds": [
+        36,
+        5,
+        115,
+        122
+      ]
+    },
+    "hd_straw_left_3": {
+      "action": "villager_straw_walk_left",
+      "master": "villager_straw_walk_left.png",
+      "rectangle": [
+        99,
+        474,
+        350,
+        833
+      ],
+      "reference_bounds": [
+        37,
+        6,
+        115,
+        122
+      ],
+      "new_bounds": [
+        36,
+        6,
+        115,
+        122
+      ]
+    },
+    "hd_straw_left_4": {
+      "action": "villager_straw_walk_left",
+      "master": "villager_straw_walk_left.png",
+      "rectangle": [
+        543,
+        474,
+        793,
+        833
+      ],
+      "reference_bounds": [
+        37,
+        7,
+        115,
+        122
+      ],
+      "new_bounds": [
+        36,
+        6,
+        116,
+        122
+      ]
+    },
+    "hd_straw_left_5": {
+      "action": "villager_straw_walk_left",
+      "master": "villager_straw_walk_left.png",
+      "rectangle": [
+        985,
+        474,
+        1237,
+        833
+      ],
+      "reference_bounds": [
+        37,
+        6,
+        115,
+        122
+      ],
+      "new_bounds": [
+        36,
+        6,
+        116,
+        122
+      ]
+    },
+    "hd_red_down_idle": {
+      "action": "villager_red_walk_down",
+      "master": "villager_red_walk_down.png",
+      "rectangle": [
+        64,
+        27,
+        379,
+        379
+      ],
+      "reference_bounds": [
+        20,
+        6,
+        125,
+        123
+      ],
+      "new_bounds": [
+        20,
+        5,
+        125,
+        123
+      ]
+    },
+    "hd_red_down_3": {
+      "action": "villager_red_walk_down",
+      "master": "villager_red_walk_down.png",
+      "rectangle": [
+        509,
+        27,
+        823,
+        379
+      ],
+      "reference_bounds": [
+        20,
+        6,
+        125,
+        123
+      ],
+      "new_bounds": [
+        20,
+        5,
+        125,
+        123
+      ]
+    },
+    "hd_red_down_4": {
+      "action": "villager_red_walk_down",
+      "master": "villager_red_walk_down.png",
+      "rectangle": [
+        953,
+        27,
+        1266,
+        379
+      ],
+      "reference_bounds": [
+        20,
+        7,
+        125,
+        123
+      ],
+      "new_bounds": [
+        20,
+        5,
+        124,
+        123
+      ]
+    },
+    "hd_red_down_5": {
+      "action": "villager_red_walk_down",
+      "master": "villager_red_walk_down.png",
+      "rectangle": [
+        1396,
+        27,
+        1709,
+        379
+      ],
+      "reference_bounds": [
+        20,
+        6,
+        125,
+        123
+      ],
+      "new_bounds": [
+        20,
+        5,
+        124,
+        123
+      ]
+    },
+    "hd_red_down_0": {
+      "action": "villager_red_walk_down",
+      "master": "villager_red_walk_down.png",
+      "rectangle": [
+        64,
+        469,
+        379,
+        822
+      ],
+      "reference_bounds": [
+        20,
+        6,
+        125,
+        123
+      ],
+      "new_bounds": [
+        20,
+        5,
+        125,
+        123
+      ]
+    },
+    "hd_red_down_1": {
+      "action": "villager_red_walk_down",
+      "master": "villager_red_walk_down.png",
+      "rectangle": [
+        508,
+        469,
+        822,
+        822
+      ],
+      "reference_bounds": [
+        19,
+        7,
+        124,
+        123
+      ],
+      "new_bounds": [
+        19,
+        5,
+        124,
+        123
+      ]
+    },
+    "hd_red_down_2": {
+      "action": "villager_red_walk_down",
+      "master": "villager_red_walk_down.png",
+      "rectangle": [
+        952,
+        469,
+        1266,
+        822
+      ],
+      "reference_bounds": [
+        20,
+        6,
+        125,
+        123
+      ],
+      "new_bounds": [
+        20,
+        5,
+        124,
+        123
+      ]
+    },
+    "portrait_hd_red_down_idle": {
+      "action": "villager_red_walk_down",
+      "master": "villager_red_walk_down.png",
+      "rectangle": [
+        64,
+        27,
+        379,
+        379
+      ],
+      "variant": "portrait"
+    },
+    "hd_red_right_idle": {
+      "action": "villager_red_walk_right",
+      "master": "villager_red_walk_right.png",
+      "rectangle": [
+        67,
+        29,
+        342,
+        390
+      ],
+      "reference_bounds": [
+        28,
+        6,
+        110,
+        122
+      ],
+      "new_bounds": [
+        26,
+        5,
+        113,
+        122
+      ]
+    },
+    "hd_red_right_0": {
+      "action": "villager_red_walk_right",
+      "master": "villager_red_walk_right.png",
+      "rectangle": [
+        511,
+        29,
+        786,
+        390
+      ],
+      "reference_bounds": [
+        28,
+        6,
+        110,
+        122
+      ],
+      "new_bounds": [
+        26,
+        6,
+        113,
+        122
+      ]
+    },
+    "hd_red_right_1": {
+      "action": "villager_red_walk_right",
+      "master": "villager_red_walk_right.png",
+      "rectangle": [
+        955,
+        29,
+        1230,
+        390
+      ],
+      "reference_bounds": [
+        28,
+        7,
+        110,
+        122
+      ],
+      "new_bounds": [
+        26,
+        5,
+        113,
+        122
+      ]
+    },
+    "hd_red_right_2": {
+      "action": "villager_red_walk_right",
+      "master": "villager_red_walk_right.png",
+      "rectangle": [
+        1398,
+        29,
+        1673,
+        390
+      ],
+      "reference_bounds": [
+        28,
+        6,
+        110,
+        122
+      ],
+      "new_bounds": [
+        26,
+        5,
+        113,
+        122
+      ]
+    },
+    "hd_red_right_3": {
+      "action": "villager_red_walk_right",
+      "master": "villager_red_walk_right.png",
+      "rectangle": [
+        67,
+        472,
+        342,
+        832
+      ],
+      "reference_bounds": [
+        28,
+        6,
+        110,
+        122
+      ],
+      "new_bounds": [
+        26,
+        6,
+        113,
+        122
+      ]
+    },
+    "hd_red_right_4": {
+      "action": "villager_red_walk_right",
+      "master": "villager_red_walk_right.png",
+      "rectangle": [
+        511,
+        472,
+        786,
+        832
+      ],
+      "reference_bounds": [
+        28,
+        7,
+        110,
+        122
+      ],
+      "new_bounds": [
+        26,
+        6,
+        113,
+        122
+      ]
+    },
+    "hd_red_right_5": {
+      "action": "villager_red_walk_right",
+      "master": "villager_red_walk_right.png",
+      "rectangle": [
+        955,
+        472,
+        1230,
+        832
+      ],
+      "reference_bounds": [
+        28,
+        6,
+        110,
+        122
+      ],
+      "new_bounds": [
+        25,
+        5,
+        113,
+        122
+      ]
+    },
+    "hd_red_up_idle": {
+      "action": "villager_red_walk_up",
+      "master": "villager_red_walk_up.png",
+      "rectangle": [
+        66,
+        26,
+        374,
+        383
+      ],
+      "reference_bounds": [
+        24,
+        6,
+        119,
+        122
+      ],
+      "new_bounds": [
+        22,
+        6,
+        122,
+        122
+      ]
+    },
+    "hd_red_up_1": {
+      "action": "villager_red_walk_up",
+      "master": "villager_red_walk_up.png",
+      "rectangle": [
+        509,
+        26,
+        816,
+        383
+      ],
+      "reference_bounds": [
+        24,
+        6,
+        119,
+        122
+      ],
+      "new_bounds": [
+        22,
+        6,
+        122,
+        122
+      ]
+    },
+    "hd_red_up_2": {
+      "action": "villager_red_walk_up",
+      "master": "villager_red_walk_up.png",
+      "rectangle": [
+        952,
+        26,
+        1260,
+        383
+      ],
+      "reference_bounds": [
+        24,
+        7,
+        119,
+        122
+      ],
+      "new_bounds": [
+        22,
+        5,
+        122,
+        122
+      ]
+    },
+    "hd_red_up_3": {
+      "action": "villager_red_walk_up",
+      "master": "villager_red_walk_up.png",
+      "rectangle": [
+        1396,
+        26,
+        1704,
+        383
+      ],
+      "reference_bounds": [
+        24,
+        6,
+        119,
+        122
+      ],
+      "new_bounds": [
+        22,
+        5,
+        122,
+        122
+      ]
+    },
+    "hd_red_up_4": {
+      "action": "villager_red_walk_up",
+      "master": "villager_red_walk_up.png",
+      "rectangle": [
+        66,
+        470,
+        374,
+        827
+      ],
+      "reference_bounds": [
+        24,
+        6,
+        119,
+        122
+      ],
+      "new_bounds": [
+        22,
+        5,
+        122,
+        122
+      ]
+    },
+    "hd_red_up_5": {
+      "action": "villager_red_walk_up",
+      "master": "villager_red_walk_up.png",
+      "rectangle": [
+        509,
+        470,
+        816,
+        827
+      ],
+      "reference_bounds": [
+        24,
+        7,
+        119,
+        122
+      ],
+      "new_bounds": [
+        22,
+        5,
+        122,
+        122
+      ]
+    },
+    "hd_red_up_0": {
+      "action": "villager_red_walk_up",
+      "master": "villager_red_walk_up.png",
+      "rectangle": [
+        952,
+        470,
+        1260,
+        827
+      ],
+      "reference_bounds": [
+        24,
+        6,
+        119,
+        122
+      ],
+      "new_bounds": [
+        22,
+        5,
+        122,
+        122
+      ]
+    },
+    "hd_red_left_idle": {
+      "action": "villager_red_walk_left",
+      "master": "villager_red_walk_left.png",
+      "rectangle": [
+        98,
+        27,
+        360,
+        387
+      ],
+      "reference_bounds": [
+        34,
+        6,
+        117,
+        123
+      ],
+      "new_bounds": [
+        34,
+        5,
+        118,
+        123
+      ]
+    },
+    "hd_red_left_0": {
+      "action": "villager_red_walk_left",
+      "master": "villager_red_walk_left.png",
+      "rectangle": [
+        541,
+        27,
+        803,
+        387
+      ],
+      "reference_bounds": [
+        34,
+        6,
+        117,
+        123
+      ],
+      "new_bounds": [
+        34,
+        5,
+        118,
+        123
+      ]
+    },
+    "hd_red_left_1": {
+      "action": "villager_red_walk_left",
+      "master": "villager_red_walk_left.png",
+      "rectangle": [
+        985,
+        27,
+        1247,
+        387
+      ],
+      "reference_bounds": [
+        34,
+        6,
+        117,
+        123
+      ],
+      "new_bounds": [
+        34,
+        5,
+        118,
+        123
+      ]
+    },
+    "hd_red_left_2": {
+      "action": "villager_red_walk_left",
+      "master": "villager_red_walk_left.png",
+      "rectangle": [
+        1428,
+        27,
+        1690,
+        387
+      ],
+      "reference_bounds": [
+        34,
+        5,
+        117,
+        123
+      ],
+      "new_bounds": [
+        34,
+        5,
+        118,
+        123
+      ]
+    },
+    "hd_red_left_3": {
+      "action": "villager_red_walk_left",
+      "master": "villager_red_walk_left.png",
+      "rectangle": [
+        98,
+        470,
+        360,
+        828
+      ],
+      "reference_bounds": [
+        34,
+        6,
+        117,
+        123
+      ],
+      "new_bounds": [
+        34,
+        6,
+        118,
+        123
+      ]
+    },
+    "hd_red_left_4": {
+      "action": "villager_red_walk_left",
+      "master": "villager_red_walk_left.png",
+      "rectangle": [
+        541,
+        470,
+        803,
+        828
+      ],
+      "reference_bounds": [
+        34,
+        6,
+        117,
+        123
+      ],
+      "new_bounds": [
+        34,
+        6,
+        118,
+        123
+      ]
+    },
+    "hd_red_left_5": {
+      "action": "villager_red_walk_left",
+      "master": "villager_red_walk_left.png",
+      "rectangle": [
+        985,
+        470,
+        1247,
+        828
+      ],
+      "reference_bounds": [
+        34,
+        5,
+        117,
+        123
+      ],
+      "new_bounds": [
+        34,
+        6,
+        118,
+        123
+      ]
+    },
+    "hd_jade_down_idle": {
+      "action": "villager_jade_walk_down",
+      "master": "villager_jade_walk_down.png",
+      "rectangle": [
+        72,
+        22,
+        376,
+        377
+      ],
+      "reference_bounds": [
+        23,
+        6,
+        123,
+        122
+      ],
+      "new_bounds": [
+        23,
+        5,
+        123,
+        122
+      ]
+    },
+    "hd_jade_down_3": {
+      "action": "villager_jade_walk_down",
+      "master": "villager_jade_walk_down.png",
+      "rectangle": [
+        515,
+        22,
+        819,
+        377
+      ],
+      "reference_bounds": [
+        23,
+        6,
+        123,
+        122
+      ],
+      "new_bounds": [
+        23,
+        5,
+        123,
+        122
+      ]
+    },
+    "hd_jade_down_4": {
+      "action": "villager_jade_walk_down",
+      "master": "villager_jade_walk_down.png",
+      "rectangle": [
+        958,
+        22,
+        1263,
+        377
+      ],
+      "reference_bounds": [
+        23,
+        7,
+        123,
+        122
+      ],
+      "new_bounds": [
+        23,
+        6,
+        123,
+        122
+      ]
+    },
+    "hd_jade_down_5": {
+      "action": "villager_jade_walk_down",
+      "master": "villager_jade_walk_down.png",
+      "rectangle": [
+        1402,
+        22,
+        1706,
+        377
+      ],
+      "reference_bounds": [
+        23,
+        6,
+        123,
+        122
+      ],
+      "new_bounds": [
+        23,
+        5,
+        123,
+        122
+      ]
+    },
+    "hd_jade_down_0": {
+      "action": "villager_jade_walk_down",
+      "master": "villager_jade_walk_down.png",
+      "rectangle": [
+        72,
+        466,
+        376,
+        818
+      ],
+      "reference_bounds": [
+        23,
+        6,
+        123,
+        122
+      ],
+      "new_bounds": [
+        23,
+        6,
+        123,
+        122
+      ]
+    },
+    "hd_jade_down_1": {
+      "action": "villager_jade_walk_down",
+      "master": "villager_jade_walk_down.png",
+      "rectangle": [
+        515,
+        466,
+        819,
+        818
+      ],
+      "reference_bounds": [
+        22,
+        7,
+        122,
+        122
+      ],
+      "new_bounds": [
+        22,
+        5,
+        122,
+        122
+      ]
+    },
+    "hd_jade_down_2": {
+      "action": "villager_jade_walk_down",
+      "master": "villager_jade_walk_down.png",
+      "rectangle": [
+        958,
+        466,
+        1263,
+        818
+      ],
+      "reference_bounds": [
+        23,
+        6,
+        123,
+        122
+      ],
+      "new_bounds": [
+        23,
+        5,
+        123,
+        122
+      ]
+    },
+    "portrait_hd_jade_down_idle": {
+      "action": "villager_jade_walk_down",
+      "master": "villager_jade_walk_down.png",
+      "rectangle": [
+        72,
+        22,
+        376,
+        377
+      ],
+      "variant": "portrait"
+    },
+    "hd_jade_right_idle": {
+      "action": "villager_jade_walk_right",
+      "master": "villager_jade_walk_right.png",
+      "rectangle": [
+        80,
+        27,
+        310,
+        372
+      ],
+      "reference_bounds": [
+        35,
+        6,
+        110,
+        122
+      ],
+      "new_bounds": [
+        34,
+        5,
+        110,
+        122
+      ]
+    },
+    "hd_jade_right_0": {
+      "action": "villager_jade_walk_right",
+      "master": "villager_jade_walk_right.png",
+      "rectangle": [
+        523,
+        27,
+        753,
+        372
+      ],
+      "reference_bounds": [
+        35,
+        6,
+        110,
+        122
+      ],
+      "new_bounds": [
+        34,
+        5,
+        110,
+        122
+      ]
+    },
+    "hd_jade_right_1": {
+      "action": "villager_jade_walk_right",
+      "master": "villager_jade_walk_right.png",
+      "rectangle": [
+        966,
+        27,
+        1196,
+        372
+      ],
+      "reference_bounds": [
+        35,
+        7,
+        110,
+        122
+      ],
+      "new_bounds": [
+        34,
+        5,
+        110,
+        122
+      ]
+    },
+    "hd_jade_right_2": {
+      "action": "villager_jade_walk_right",
+      "master": "villager_jade_walk_right.png",
+      "rectangle": [
+        1410,
+        27,
+        1640,
+        372
+      ],
+      "reference_bounds": [
+        35,
+        6,
+        110,
+        122
+      ],
+      "new_bounds": [
+        34,
+        5,
+        110,
+        122
+      ]
+    },
+    "hd_jade_right_3": {
+      "action": "villager_jade_walk_right",
+      "master": "villager_jade_walk_right.png",
+      "rectangle": [
+        80,
+        471,
+        310,
+        813
+      ],
+      "reference_bounds": [
+        35,
+        6,
+        110,
+        122
+      ],
+      "new_bounds": [
+        34,
+        6,
+        110,
+        122
+      ]
+    },
+    "hd_jade_right_4": {
+      "action": "villager_jade_walk_right",
+      "master": "villager_jade_walk_right.png",
+      "rectangle": [
+        523,
+        471,
+        753,
+        813
+      ],
+      "reference_bounds": [
+        35,
+        7,
+        110,
+        122
+      ],
+      "new_bounds": [
+        34,
+        6,
+        110,
+        122
+      ]
+    },
+    "hd_jade_right_5": {
+      "action": "villager_jade_walk_right",
+      "master": "villager_jade_walk_right.png",
+      "rectangle": [
+        966,
+        471,
+        1196,
+        813
+      ],
+      "reference_bounds": [
+        35,
+        6,
+        110,
+        122
+      ],
+      "new_bounds": [
+        34,
+        6,
+        110,
+        122
+      ]
+    },
+    "hd_jade_up_idle": {
+      "action": "villager_jade_walk_up",
+      "master": "villager_jade_walk_up.png",
+      "rectangle": [
+        68,
+        25,
+        372,
+        384
+      ],
+      "reference_bounds": [
+        26,
+        6,
+        119,
+        122
+      ],
+      "new_bounds": [
+        23,
+        5,
+        122,
+        122
+      ]
+    },
+    "hd_jade_up_1": {
+      "action": "villager_jade_walk_up",
+      "master": "villager_jade_walk_up.png",
+      "rectangle": [
+        512,
+        25,
+        815,
+        384
+      ],
+      "reference_bounds": [
+        26,
+        6,
+        119,
+        122
+      ],
+      "new_bounds": [
+        24,
+        5,
+        122,
+        122
+      ]
+    },
+    "villager_jade_walk_up_bridge_0": {
+      "action": "villager_jade_walk_up",
+      "master": "villager_jade_walk_up.png",
+      "rectangle": [
+        955,
+        25,
+        1259,
+        384
+      ],
+      "reference_bounds": [
+        26,
+        7,
+        119,
+        122
+      ],
+      "new_bounds": [
+        23,
+        5,
+        122,
+        122
+      ]
+    },
+    "hd_jade_up_2": {
+      "action": "villager_jade_walk_up",
+      "master": "villager_jade_walk_up.png",
+      "rectangle": [
+        1400,
+        25,
+        1703,
+        384
+      ],
+      "reference_bounds": [
+        26,
+        6,
+        119,
+        122
+      ],
+      "new_bounds": [
+        24,
+        5,
+        122,
+        122
+      ]
+    },
+    "villager_jade_walk_up_bridge_1": {
+      "action": "villager_jade_walk_up",
+      "master": "villager_jade_walk_up.png",
+      "rectangle": [
+        68,
+        468,
+        372,
+        826
+      ],
+      "reference_bounds": [
+        26,
+        6,
+        119,
+        122
+      ],
+      "new_bounds": [
+        23,
+        5,
+        122,
+        122
+      ]
+    },
+    "hd_jade_up_3": {
+      "action": "villager_jade_walk_up",
+      "master": "villager_jade_walk_up.png",
+      "rectangle": [
+        512,
+        468,
+        815,
+        826
+      ],
+      "reference_bounds": [
+        26,
+        7,
+        120,
+        122
+      ],
+      "new_bounds": [
+        24,
+        5,
+        122,
+        122
+      ]
+    },
+    "villager_jade_walk_up_bridge_2": {
+      "action": "villager_jade_walk_up",
+      "master": "villager_jade_walk_up.png",
+      "rectangle": [
+        955,
+        468,
+        1259,
+        826
+      ],
+      "reference_bounds": [
+        26,
+        6,
+        119,
+        122
+      ],
+      "new_bounds": [
+        23,
+        5,
+        122,
+        122
+      ]
+    },
+    "hd_jade_left_idle": {
+      "action": "villager_jade_walk_left",
+      "master": "villager_jade_walk_left.png",
+      "rectangle": [
+        85,
+        19,
+        313,
+        366
+      ],
+      "reference_bounds": [
+        30,
+        6,
+        105,
+        122
+      ],
+      "new_bounds": [
+        30,
+        5,
+        105,
+        122
+      ]
+    },
+    "hd_jade_left_0": {
+      "action": "villager_jade_walk_left",
+      "master": "villager_jade_walk_left.png",
+      "rectangle": [
+        528,
+        19,
+        757,
+        366
+      ],
+      "reference_bounds": [
+        30,
+        6,
+        105,
+        122
+      ],
+      "new_bounds": [
+        30,
+        5,
+        105,
+        122
+      ]
+    },
+    "hd_jade_left_1": {
+      "action": "villager_jade_walk_left",
+      "master": "villager_jade_walk_left.png",
+      "rectangle": [
+        971,
+        19,
+        1200,
+        366
+      ],
+      "reference_bounds": [
+        30,
+        6,
+        105,
+        122
+      ],
+      "new_bounds": [
+        30,
+        5,
+        105,
+        122
+      ]
+    },
+    "hd_jade_left_2": {
+      "action": "villager_jade_walk_left",
+      "master": "villager_jade_walk_left.png",
+      "rectangle": [
+        1415,
+        19,
+        1644,
+        366
+      ],
+      "reference_bounds": [
+        30,
+        6,
+        105,
+        122
+      ],
+      "new_bounds": [
+        30,
+        5,
+        105,
+        122
+      ]
+    },
+    "hd_jade_left_3": {
+      "action": "villager_jade_walk_left",
+      "master": "villager_jade_walk_left.png",
+      "rectangle": [
+        85,
+        462,
+        313,
+        808
+      ],
+      "reference_bounds": [
+        30,
+        6,
+        105,
+        122
+      ],
+      "new_bounds": [
+        30,
+        5,
+        105,
+        122
+      ]
+    },
+    "hd_jade_left_4": {
+      "action": "villager_jade_walk_left",
+      "master": "villager_jade_walk_left.png",
+      "rectangle": [
+        528,
+        462,
+        758,
+        808
+      ],
+      "reference_bounds": [
+        30,
+        6,
+        105,
+        122
+      ],
+      "new_bounds": [
+        30,
+        5,
+        105,
+        122
+      ]
+    },
+    "hd_jade_left_5": {
+      "action": "villager_jade_walk_left",
+      "master": "villager_jade_walk_left.png",
+      "rectangle": [
+        971,
+        462,
+        1200,
+        808
+      ],
+      "reference_bounds": [
+        30,
+        6,
+        105,
+        122
+      ],
+      "new_bounds": [
+        30,
+        5,
+        105,
+        122
+      ]
+    },
+    "hd_elite_male_down_idle": {
+      "action": "villager_elite_male_walk_down",
+      "master": "villager_elite_male_walk_down.png",
+      "rectangle": [
+        94,
+        27,
+        348,
+        380
+      ],
+      "reference_bounds": [
+        30,
+        6,
+        113,
+        122
+      ],
+      "new_bounds": [
+        30,
+        6,
+        112,
+        122
+      ]
+    },
+    "hd_elite_male_down_0": {
+      "action": "villager_elite_male_walk_down",
+      "master": "villager_elite_male_walk_down.png",
+      "rectangle": [
+        538,
+        27,
+        792,
+        380
+      ],
+      "reference_bounds": [
+        30,
+        6,
+        113,
+        122
+      ],
+      "new_bounds": [
+        30,
+        5,
+        113,
+        122
+      ]
+    },
+    "hd_elite_male_down_1": {
+      "action": "villager_elite_male_walk_down",
+      "master": "villager_elite_male_walk_down.png",
+      "rectangle": [
+        982,
+        27,
+        1236,
+        380
+      ],
+      "reference_bounds": [
+        30,
+        7,
+        114,
+        122
+      ],
+      "new_bounds": [
+        30,
+        5,
+        113,
+        122
+      ]
+    },
+    "hd_elite_male_down_2": {
+      "action": "villager_elite_male_walk_down",
+      "master": "villager_elite_male_walk_down.png",
+      "rectangle": [
+        1426,
+        27,
+        1679,
+        380
+      ],
+      "reference_bounds": [
+        30,
+        6,
+        113,
+        122
+      ],
+      "new_bounds": [
+        30,
+        5,
+        112,
+        122
+      ]
+    },
+    "hd_elite_male_down_3": {
+      "action": "villager_elite_male_walk_down",
+      "master": "villager_elite_male_walk_down.png",
+      "rectangle": [
+        94,
+        469,
+        348,
+        821
+      ],
+      "reference_bounds": [
+        30,
+        6,
+        113,
+        122
+      ],
+      "new_bounds": [
+        30,
+        6,
+        112,
+        122
+      ]
+    },
+    "hd_elite_male_down_4": {
+      "action": "villager_elite_male_walk_down",
+      "master": "villager_elite_male_walk_down.png",
+      "rectangle": [
+        538,
+        469,
+        792,
+        821
+      ],
+      "reference_bounds": [
+        30,
+        7,
+        113,
+        122
+      ],
+      "new_bounds": [
+        30,
+        6,
+        113,
+        122
+      ]
+    },
+    "hd_elite_male_down_5": {
+      "action": "villager_elite_male_walk_down",
+      "master": "villager_elite_male_walk_down.png",
+      "rectangle": [
+        981,
+        469,
+        1236,
+        821
+      ],
+      "reference_bounds": [
+        30,
+        6,
+        113,
+        122
+      ],
+      "new_bounds": [
+        30,
+        5,
+        113,
+        122
+      ]
+    },
+    "portrait_hd_elite_male_down_idle": {
+      "action": "villager_elite_male_walk_down",
+      "master": "villager_elite_male_walk_down.png",
+      "rectangle": [
+        94,
+        27,
+        348,
+        380
+      ],
+      "variant": "portrait"
+    },
+    "hd_elite_male_right_idle": {
+      "action": "villager_elite_male_walk_right",
+      "master": "villager_elite_male_walk_right.png",
+      "rectangle": [
+        89,
+        26,
+        325,
+        376
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        112,
+        122
+      ],
+      "new_bounds": [
+        34,
+        5,
+        111,
+        122
+      ]
+    },
+    "hd_elite_male_right_0": {
+      "action": "villager_elite_male_walk_right",
+      "master": "villager_elite_male_walk_right.png",
+      "rectangle": [
+        532,
+        26,
+        769,
+        376
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        112,
+        122
+      ],
+      "new_bounds": [
+        34,
+        5,
+        111,
+        122
+      ]
+    },
+    "hd_elite_male_right_1": {
+      "action": "villager_elite_male_walk_right",
+      "master": "villager_elite_male_walk_right.png",
+      "rectangle": [
+        976,
+        26,
+        1212,
+        376
+      ],
+      "reference_bounds": [
+        33,
+        7,
+        112,
+        122
+      ],
+      "new_bounds": [
+        34,
+        5,
+        111,
+        122
+      ]
+    },
+    "hd_elite_male_right_2": {
+      "action": "villager_elite_male_walk_right",
+      "master": "villager_elite_male_walk_right.png",
+      "rectangle": [
+        1419,
+        26,
+        1656,
+        376
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        112,
+        122
+      ],
+      "new_bounds": [
+        34,
+        5,
+        111,
+        122
+      ]
+    },
+    "hd_elite_male_right_3": {
+      "action": "villager_elite_male_walk_right",
+      "master": "villager_elite_male_walk_right.png",
+      "rectangle": [
+        89,
+        469,
+        326,
+        819
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        112,
+        122
+      ],
+      "new_bounds": [
+        34,
+        5,
+        111,
+        122
+      ]
+    },
+    "hd_elite_male_right_4": {
+      "action": "villager_elite_male_walk_right",
+      "master": "villager_elite_male_walk_right.png",
+      "rectangle": [
+        533,
+        469,
+        769,
+        819
+      ],
+      "reference_bounds": [
+        33,
+        7,
+        112,
+        122
+      ],
+      "new_bounds": [
+        34,
+        5,
+        111,
+        122
+      ]
+    },
+    "hd_elite_male_right_5": {
+      "action": "villager_elite_male_walk_right",
+      "master": "villager_elite_male_walk_right.png",
+      "rectangle": [
+        976,
+        469,
+        1212,
+        819
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        112,
+        122
+      ],
+      "new_bounds": [
+        34,
+        5,
+        111,
+        122
+      ]
+    },
+    "hd_elite_male_up_idle": {
+      "action": "villager_elite_male_walk_up",
+      "master": "villager_elite_male_walk_up.png",
+      "rectangle": [
+        97,
+        26,
+        341,
+        382
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        111,
+        122
+      ],
+      "new_bounds": [
+        33,
+        5,
+        111,
+        122
+      ]
+    },
+    "hd_elite_male_up_2": {
+      "action": "villager_elite_male_walk_up",
+      "master": "villager_elite_male_walk_up.png",
+      "rectangle": [
+        541,
+        26,
+        785,
+        382
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        111,
+        122
+      ],
+      "new_bounds": [
+        33,
+        5,
+        111,
+        122
+      ]
+    },
+    "villager_elite_male_walk_up_bridge_0": {
+      "action": "villager_elite_male_walk_up",
+      "master": "villager_elite_male_walk_up.png",
+      "rectangle": [
+        984,
+        26,
+        1227,
+        382
+      ],
+      "reference_bounds": [
+        33,
+        7,
+        110,
+        122
+      ],
+      "new_bounds": [
+        32,
+        5,
+        110,
+        122
+      ]
+    },
+    "hd_elite_male_up_3": {
+      "action": "villager_elite_male_walk_up",
+      "master": "villager_elite_male_walk_up.png",
+      "rectangle": [
+        1428,
+        26,
+        1672,
+        382
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        111,
+        122
+      ],
+      "new_bounds": [
+        33,
+        5,
+        111,
+        122
+      ]
+    },
+    "villager_elite_male_walk_up_bridge_1": {
+      "action": "villager_elite_male_walk_up",
+      "master": "villager_elite_male_walk_up.png",
+      "rectangle": [
+        97,
+        469,
+        341,
+        825
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        111,
+        122
+      ],
+      "new_bounds": [
+        33,
+        5,
+        111,
+        122
+      ]
+    },
+    "hd_elite_male_up_0": {
+      "action": "villager_elite_male_walk_up",
+      "master": "villager_elite_male_walk_up.png",
+      "rectangle": [
+        541,
+        469,
+        785,
+        825
+      ],
+      "reference_bounds": [
+        34,
+        7,
+        111,
+        122
+      ],
+      "new_bounds": [
+        34,
+        5,
+        112,
+        122
+      ]
+    },
+    "villager_elite_male_walk_up_bridge_2": {
+      "action": "villager_elite_male_walk_up",
+      "master": "villager_elite_male_walk_up.png",
+      "rectangle": [
+        984,
+        469,
+        1227,
+        825
+      ],
+      "reference_bounds": [
+        33,
+        6,
+        111,
+        122
+      ],
+      "new_bounds": [
+        33,
+        5,
+        111,
+        122
+      ]
+    },
+    "hd_elite_male_left_idle": {
+      "action": "villager_elite_male_walk_left",
+      "master": "villager_elite_male_walk_left.png",
+      "rectangle": [
+        95,
+        29,
+        338,
+        382
+      ],
+      "reference_bounds": [
+        31,
+        6,
+        110,
+        122
+      ],
+      "new_bounds": [
+        32,
+        5,
+        110,
+        122
+      ]
+    },
+    "hd_elite_male_left_0": {
+      "action": "villager_elite_male_walk_left",
+      "master": "villager_elite_male_walk_left.png",
+      "rectangle": [
+        537,
+        29,
+        780,
+        382
+      ],
+      "reference_bounds": [
+        31,
+        6,
+        110,
+        122
+      ],
+      "new_bounds": [
+        32,
+        6,
+        110,
+        122
+      ]
+    },
+    "hd_elite_male_left_1": {
+      "action": "villager_elite_male_walk_left",
+      "master": "villager_elite_male_walk_left.png",
+      "rectangle": [
+        981,
+        29,
+        1223,
+        382
+      ],
+      "reference_bounds": [
+        31,
+        7,
+        110,
+        122
+      ],
+      "new_bounds": [
+        32,
+        5,
+        110,
+        122
+      ]
+    },
+    "hd_elite_male_left_2": {
+      "action": "villager_elite_male_walk_left",
+      "master": "villager_elite_male_walk_left.png",
+      "rectangle": [
+        1425,
+        29,
+        1666,
+        382
+      ],
+      "reference_bounds": [
+        31,
+        6,
+        110,
+        122
+      ],
+      "new_bounds": [
+        32,
+        5,
+        109,
+        122
+      ]
+    },
+    "hd_elite_male_left_3": {
+      "action": "villager_elite_male_walk_left",
+      "master": "villager_elite_male_walk_left.png",
+      "rectangle": [
+        95,
+        471,
+        338,
+        824
+      ],
+      "reference_bounds": [
+        31,
+        6,
+        110,
+        122
+      ],
+      "new_bounds": [
+        32,
+        6,
+        110,
+        122
+      ]
+    },
+    "hd_elite_male_left_4": {
+      "action": "villager_elite_male_walk_left",
+      "master": "villager_elite_male_walk_left.png",
+      "rectangle": [
+        538,
+        471,
+        780,
+        824
+      ],
+      "reference_bounds": [
+        31,
+        7,
+        110,
+        122
+      ],
+      "new_bounds": [
+        32,
+        5,
+        110,
+        122
+      ]
+    },
+    "hd_elite_male_left_5": {
+      "action": "villager_elite_male_walk_left",
+      "master": "villager_elite_male_walk_left.png",
+      "rectangle": [
+        981,
+        471,
+        1224,
+        824
+      ],
+      "reference_bounds": [
+        31,
+        6,
+        110,
+        122
+      ],
+      "new_bounds": [
+        31,
+        5,
+        110,
+        122
+      ]
+    },
+    "hd_elite_female_down_idle": {
+      "action": "villager_elite_female_walk_down",
+      "master": "villager_elite_female_walk_down.png",
+      "rectangle": [
+        31,
+        24,
+        408,
+        380
+      ],
+      "reference_bounds": [
+        9,
+        6,
+        135,
+        122
+      ],
+      "new_bounds": [
+        10,
+        6,
+        135,
+        122
+      ]
+    },
+    "hd_elite_female_down_0": {
+      "action": "villager_elite_female_walk_down",
+      "master": "villager_elite_female_walk_down.png",
+      "rectangle": [
+        476,
+        24,
+        852,
+        380
+      ],
+      "reference_bounds": [
+        9,
+        6,
+        135,
+        122
+      ],
+      "new_bounds": [
+        10,
+        6,
+        135,
+        122
+      ]
+    },
+    "hd_elite_female_down_1": {
+      "action": "villager_elite_female_walk_down",
+      "master": "villager_elite_female_walk_down.png",
+      "rectangle": [
+        919,
+        24,
+        1295,
+        380
+      ],
+      "reference_bounds": [
+        9,
+        7,
+        135,
+        122
+      ],
+      "new_bounds": [
+        10,
+        5,
+        135,
+        122
+      ]
+    },
+    "hd_elite_female_down_2": {
+      "action": "villager_elite_female_walk_down",
+      "master": "villager_elite_female_walk_down.png",
+      "rectangle": [
+        1363,
+        24,
+        1739,
+        380
+      ],
+      "reference_bounds": [
+        9,
+        6,
+        135,
+        122
+      ],
+      "new_bounds": [
+        10,
+        5,
+        135,
+        122
+      ]
+    },
+    "hd_elite_female_down_3": {
+      "action": "villager_elite_female_walk_down",
+      "master": "villager_elite_female_walk_down.png",
+      "rectangle": [
+        31,
+        468,
+        408,
+        821
+      ],
+      "reference_bounds": [
+        9,
+        6,
+        135,
+        122
+      ],
+      "new_bounds": [
+        10,
+        5,
+        135,
+        122
+      ]
+    },
+    "hd_elite_female_down_4": {
+      "action": "villager_elite_female_walk_down",
+      "master": "villager_elite_female_walk_down.png",
+      "rectangle": [
+        475,
+        468,
+        852,
+        821
+      ],
+      "reference_bounds": [
+        8,
+        7,
+        134,
+        122
+      ],
+      "new_bounds": [
+        8,
+        5,
+        133,
+        122
+      ]
+    },
+    "hd_elite_female_down_5": {
+      "action": "villager_elite_female_walk_down",
+      "master": "villager_elite_female_walk_down.png",
+      "rectangle": [
+        919,
+        468,
+        1295,
+        821
+      ],
+      "reference_bounds": [
+        9,
+        6,
+        135,
+        122
+      ],
+      "new_bounds": [
+        10,
+        5,
+        135,
+        122
+      ]
+    },
+    "portrait_hd_elite_female_down_idle": {
+      "action": "villager_elite_female_walk_down",
+      "master": "villager_elite_female_walk_down.png",
+      "rectangle": [
+        31,
+        24,
+        408,
+        380
+      ],
+      "variant": "portrait"
+    },
+    "hd_elite_female_right_idle": {
+      "action": "villager_elite_female_walk_right",
+      "master": "villager_elite_female_walk_right.png",
+      "rectangle": [
+        48,
+        27,
+        320,
+        384
+      ],
+      "reference_bounds": [
+        24,
+        6,
+        111,
+        122
+      ],
+      "new_bounds": [
+        24,
+        5,
+        111,
+        122
+      ]
+    },
+    "hd_elite_female_right_0": {
+      "action": "villager_elite_female_walk_right",
+      "master": "villager_elite_female_walk_right.png",
+      "rectangle": [
+        492,
+        27,
+        764,
+        384
+      ],
+      "reference_bounds": [
+        24,
+        6,
+        111,
+        122
+      ],
+      "new_bounds": [
+        24,
+        5,
+        111,
+        122
+      ]
+    },
+    "hd_elite_female_right_1": {
+      "action": "villager_elite_female_walk_right",
+      "master": "villager_elite_female_walk_right.png",
+      "rectangle": [
+        935,
+        27,
+        1206,
+        384
+      ],
+      "reference_bounds": [
+        24,
+        7,
+        111,
+        122
+      ],
+      "new_bounds": [
+        24,
+        5,
+        111,
+        122
+      ]
+    },
+    "hd_elite_female_right_2": {
+      "action": "villager_elite_female_walk_right",
+      "master": "villager_elite_female_walk_right.png",
+      "rectangle": [
+        1380,
+        27,
+        1651,
+        384
+      ],
+      "reference_bounds": [
+        24,
+        6,
+        111,
+        122
+      ],
+      "new_bounds": [
+        24,
+        5,
+        111,
+        122
+      ]
+    },
+    "hd_elite_female_right_3": {
+      "action": "villager_elite_female_walk_right",
+      "master": "villager_elite_female_walk_right.png",
+      "rectangle": [
+        48,
+        470,
+        320,
+        825
+      ],
+      "reference_bounds": [
+        24,
+        6,
+        111,
+        122
+      ],
+      "new_bounds": [
+        24,
+        6,
+        111,
+        122
+      ]
+    },
+    "hd_elite_female_right_4": {
+      "action": "villager_elite_female_walk_right",
+      "master": "villager_elite_female_walk_right.png",
+      "rectangle": [
+        492,
+        470,
+        764,
+        825
+      ],
+      "reference_bounds": [
+        24,
+        7,
+        111,
+        122
+      ],
+      "new_bounds": [
+        24,
+        6,
+        111,
+        122
+      ]
+    },
+    "hd_elite_female_right_5": {
+      "action": "villager_elite_female_walk_right",
+      "master": "villager_elite_female_walk_right.png",
+      "rectangle": [
+        935,
+        470,
+        1206,
+        825
+      ],
+      "reference_bounds": [
+        24,
+        6,
+        111,
+        122
+      ],
+      "new_bounds": [
+        24,
+        6,
+        111,
+        122
+      ]
+    },
+    "hd_elite_female_up_idle": {
+      "action": "villager_elite_female_walk_up",
+      "master": "villager_elite_female_walk_up.png",
+      "rectangle": [
+        40,
+        28,
+        401,
+        385
+      ],
+      "reference_bounds": [
+        15,
+        6,
+        132,
+        122
+      ],
+      "new_bounds": [
+        14,
+        5,
+        132,
+        122
+      ]
+    },
+    "hd_elite_female_up_2": {
+      "action": "villager_elite_female_walk_up",
+      "master": "villager_elite_female_walk_up.png",
+      "rectangle": [
+        484,
+        28,
+        844,
+        385
+      ],
+      "reference_bounds": [
+        15,
+        6,
+        132,
+        122
+      ],
+      "new_bounds": [
+        14,
+        6,
+        132,
+        122
+      ]
+    },
+    "villager_elite_female_walk_up_bridge_0": {
+      "action": "villager_elite_female_walk_up",
+      "master": "villager_elite_female_walk_up.png",
+      "rectangle": [
+        927,
+        28,
+        1287,
+        385
+      ],
+      "reference_bounds": [
+        14,
+        7,
+        131,
+        122
+      ],
+      "new_bounds": [
+        14,
+        5,
+        132,
+        122
+      ]
+    },
+    "hd_elite_female_up_3": {
+      "action": "villager_elite_female_walk_up",
+      "master": "villager_elite_female_walk_up.png",
+      "rectangle": [
+        1371,
+        28,
+        1731,
+        385
+      ],
+      "reference_bounds": [
+        15,
+        6,
+        132,
+        122
+      ],
+      "new_bounds": [
+        14,
+        5,
+        133,
+        122
+      ]
+    },
+    "villager_elite_female_walk_up_bridge_1": {
+      "action": "villager_elite_female_walk_up",
+      "master": "villager_elite_female_walk_up.png",
+      "rectangle": [
+        40,
+        472,
+        401,
+        826
+      ],
+      "reference_bounds": [
+        15,
+        6,
+        132,
+        122
+      ],
+      "new_bounds": [
+        14,
+        6,
+        132,
+        122
+      ]
+    },
+    "hd_elite_female_up_0": {
+      "action": "villager_elite_female_walk_up",
+      "master": "villager_elite_female_walk_up.png",
+      "rectangle": [
+        484,
+        472,
+        844,
+        826
+      ],
+      "reference_bounds": [
+        15,
+        7,
+        132,
+        122
+      ],
+      "new_bounds": [
+        14,
+        6,
+        132,
+        122
+      ]
+    },
+    "villager_elite_female_walk_up_bridge_2": {
+      "action": "villager_elite_female_walk_up",
+      "master": "villager_elite_female_walk_up.png",
+      "rectangle": [
+        927,
+        472,
+        1287,
+        826
+      ],
+      "reference_bounds": [
+        15,
+        6,
+        132,
+        122
+      ],
+      "new_bounds": [
+        14,
+        5,
+        132,
+        122
+      ]
+    },
+    "hd_elite_female_left_idle": {
+      "action": "villager_elite_female_walk_left",
+      "master": "villager_elite_female_walk_left.png",
+      "rectangle": [
+        75,
+        18,
+        357,
+        381
+      ],
+      "reference_bounds": [
+        31,
+        6,
+        118,
+        122
+      ],
+      "new_bounds": [
+        30,
+        5,
+        120,
+        122
+      ]
+    },
+    "hd_elite_female_left_0": {
+      "action": "villager_elite_female_walk_left",
+      "master": "villager_elite_female_walk_left.png",
+      "rectangle": [
+        519,
+        18,
+        800,
+        381
+      ],
+      "reference_bounds": [
+        31,
+        6,
+        118,
+        122
+      ],
+      "new_bounds": [
+        30,
+        5,
+        120,
+        122
+      ]
+    },
+    "hd_elite_female_left_1": {
+      "action": "villager_elite_female_walk_left",
+      "master": "villager_elite_female_walk_left.png",
+      "rectangle": [
+        962,
+        18,
+        1244,
+        381
+      ],
+      "reference_bounds": [
+        31,
+        7,
+        118,
+        122
+      ],
+      "new_bounds": [
+        30,
+        5,
+        120,
+        122
+      ]
+    },
+    "hd_elite_female_left_2": {
+      "action": "villager_elite_female_walk_left",
+      "master": "villager_elite_female_walk_left.png",
+      "rectangle": [
+        1406,
+        18,
+        1687,
+        381
+      ],
+      "reference_bounds": [
+        31,
+        6,
+        118,
+        122
+      ],
+      "new_bounds": [
+        30,
+        5,
+        120,
+        122
+      ]
+    },
+    "hd_elite_female_left_3": {
+      "action": "villager_elite_female_walk_left",
+      "master": "villager_elite_female_walk_left.png",
+      "rectangle": [
+        75,
+        461,
+        357,
+        821
+      ],
+      "reference_bounds": [
+        31,
+        6,
+        118,
+        122
+      ],
+      "new_bounds": [
+        30,
+        6,
+        120,
+        122
+      ]
+    },
+    "hd_elite_female_left_4": {
+      "action": "villager_elite_female_walk_left",
+      "master": "villager_elite_female_walk_left.png",
+      "rectangle": [
+        519,
+        461,
+        800,
+        821
+      ],
+      "reference_bounds": [
+        31,
+        7,
+        118,
+        122
+      ],
+      "new_bounds": [
+        30,
+        5,
+        120,
+        122
+      ]
+    },
+    "hd_elite_female_left_5": {
+      "action": "villager_elite_female_walk_left",
+      "master": "villager_elite_female_walk_left.png",
+      "rectangle": [
+        962,
+        461,
+        1244,
+        821
+      ],
+      "reference_bounds": [
+        31,
+        6,
+        118,
+        122
+      ],
+      "new_bounds": [
+        30,
+        5,
+        120,
+        122
+      ]
+    },
+    "hd_child_down_idle": {
+      "action": "villager_child_walk_down",
+      "master": "villager_child_walk_down.png",
+      "rectangle": [
+        88,
+        28,
+        354,
+        379
+      ],
+      "reference_bounds": [
+        25,
+        5,
+        101,
+        107
+      ],
+      "new_bounds": [
+        24,
+        4,
+        101,
+        107
+      ]
+    },
+    "hd_child_down_0": {
+      "action": "villager_child_walk_down",
+      "master": "villager_child_walk_down.png",
+      "rectangle": [
+        532,
+        28,
+        798,
+        379
+      ],
+      "reference_bounds": [
+        25,
+        5,
+        101,
+        107
+      ],
+      "new_bounds": [
+        24,
+        4,
+        101,
+        107
+      ]
+    },
+    "hd_child_down_1": {
+      "action": "villager_child_walk_down",
+      "master": "villager_child_walk_down.png",
+      "rectangle": [
+        975,
+        28,
+        1241,
+        379
+      ],
+      "reference_bounds": [
+        25,
+        5,
+        102,
+        107
+      ],
+      "new_bounds": [
+        26,
+        4,
+        102,
+        107
+      ]
+    },
+    "hd_child_down_2": {
+      "action": "villager_child_walk_down",
+      "master": "villager_child_walk_down.png",
+      "rectangle": [
+        1418,
+        28,
+        1685,
+        379
+      ],
+      "reference_bounds": [
+        25,
+        5,
+        101,
+        107
+      ],
+      "new_bounds": [
+        24,
+        6,
+        101,
+        107
+      ]
+    },
+    "hd_child_down_3": {
+      "action": "villager_child_walk_down",
+      "master": "villager_child_walk_down.png",
+      "rectangle": [
+        88,
+        470,
+        354,
+        822
+      ],
+      "reference_bounds": [
+        25,
+        5,
+        101,
+        107
+      ],
+      "new_bounds": [
+        24,
+        4,
+        101,
+        107
+      ]
+    },
+    "hd_child_down_4": {
+      "action": "villager_child_walk_down",
+      "master": "villager_child_walk_down.png",
+      "rectangle": [
+        532,
+        470,
+        798,
+        822
+      ],
+      "reference_bounds": [
+        24,
+        6,
+        101,
+        107
+      ],
+      "new_bounds": [
+        24,
+        4,
+        101,
+        107
+      ]
+    },
+    "hd_child_down_5": {
+      "action": "villager_child_walk_down",
+      "master": "villager_child_walk_down.png",
+      "rectangle": [
+        975,
+        470,
+        1241,
+        822
+      ],
+      "reference_bounds": [
+        25,
+        5,
+        101,
+        107
+      ],
+      "new_bounds": [
+        24,
+        4,
+        101,
+        107
+      ]
+    },
+    "portrait_hd_child_down_idle": {
+      "action": "villager_child_walk_down",
+      "master": "villager_child_walk_down.png",
+      "rectangle": [
+        88,
+        28,
+        354,
+        379
+      ],
+      "variant": "portrait"
+    },
+    "hd_child_right_idle": {
+      "action": "villager_child_walk_right",
+      "master": "villager_child_walk_right.png",
+      "rectangle": [
+        92,
+        27,
+        326,
+        376
+      ],
+      "reference_bounds": [
+        30,
+        5,
+        99,
+        107
+      ],
+      "new_bounds": [
+        30,
+        4,
+        98,
+        107
+      ]
+    },
+    "hd_child_right_0": {
+      "action": "villager_child_walk_right",
+      "master": "villager_child_walk_right.png",
+      "rectangle": [
+        535,
+        27,
+        770,
+        376
+      ],
+      "reference_bounds": [
+        30,
+        5,
+        99,
+        107
+      ],
+      "new_bounds": [
+        31,
+        4,
+        98,
+        107
+      ]
+    },
+    "hd_child_right_1": {
+      "action": "villager_child_walk_right",
+      "master": "villager_child_walk_right.png",
+      "rectangle": [
+        978,
+        27,
+        1213,
+        376
+      ],
+      "reference_bounds": [
+        30,
+        5,
+        99,
+        107
+      ],
+      "new_bounds": [
+        31,
+        4,
+        98,
+        107
+      ]
+    },
+    "hd_child_right_2": {
+      "action": "villager_child_walk_right",
+      "master": "villager_child_walk_right.png",
+      "rectangle": [
+        1423,
+        27,
+        1658,
+        376
+      ],
+      "reference_bounds": [
+        30,
+        5,
+        99,
+        107
+      ],
+      "new_bounds": [
+        31,
+        4,
+        98,
+        107
+      ]
+    },
+    "hd_child_right_3": {
+      "action": "villager_child_walk_right",
+      "master": "villager_child_walk_right.png",
+      "rectangle": [
+        91,
+        471,
+        326,
+        816
+      ],
+      "reference_bounds": [
+        30,
+        5,
+        99,
+        107
+      ],
+      "new_bounds": [
+        30,
+        5,
+        98,
+        107
+      ]
+    },
+    "hd_child_right_4": {
+      "action": "villager_child_walk_right",
+      "master": "villager_child_walk_right.png",
+      "rectangle": [
+        535,
+        471,
+        770,
+        816
+      ],
+      "reference_bounds": [
+        30,
+        5,
+        99,
+        107
+      ],
+      "new_bounds": [
+        30,
+        5,
+        98,
+        107
+      ]
+    },
+    "hd_child_right_5": {
+      "action": "villager_child_walk_right",
+      "master": "villager_child_walk_right.png",
+      "rectangle": [
+        978,
+        471,
+        1213,
+        816
+      ],
+      "reference_bounds": [
+        30,
+        5,
+        99,
+        107
+      ],
+      "new_bounds": [
+        31,
+        5,
+        98,
+        107
+      ]
+    },
+    "hd_child_up_idle": {
+      "action": "villager_child_walk_up",
+      "master": "villager_child_walk_up.png",
+      "rectangle": [
+        95,
+        28,
+        341,
+        380
+      ],
+      "reference_bounds": [
+        28,
+        4,
+        97,
+        107
+      ],
+      "new_bounds": [
+        27,
+        4,
+        98,
+        107
+      ]
+    },
+    "hd_child_up_2": {
+      "action": "villager_child_walk_up",
+      "master": "villager_child_walk_up.png",
+      "rectangle": [
+        539,
+        28,
+        783,
+        380
+      ],
+      "reference_bounds": [
+        28,
+        4,
+        97,
+        107
+      ],
+      "new_bounds": [
+        27,
+        4,
+        98,
+        107
+      ]
+    },
+    "villager_child_walk_up_bridge_0": {
+      "action": "villager_child_walk_up",
+      "master": "villager_child_walk_up.png",
+      "rectangle": [
+        983,
+        28,
+        1228,
+        380
+      ],
+      "reference_bounds": [
+        28,
+        5,
+        97,
+        107
+      ],
+      "new_bounds": [
+        27,
+        3,
+        98,
+        107
+      ]
+    },
+    "hd_child_up_3": {
+      "action": "villager_child_walk_up",
+      "master": "villager_child_walk_up.png",
+      "rectangle": [
+        1427,
+        28,
+        1672,
+        380
+      ],
+      "reference_bounds": [
+        28,
+        4,
+        97,
+        107
+      ],
+      "new_bounds": [
+        27,
+        3,
+        98,
+        107
+      ]
+    },
+    "villager_child_walk_up_bridge_1": {
+      "action": "villager_child_walk_up",
+      "master": "villager_child_walk_up.png",
+      "rectangle": [
+        95,
+        471,
+        341,
+        822
+      ],
+      "reference_bounds": [
+        28,
+        4,
+        97,
+        107
+      ],
+      "new_bounds": [
+        27,
+        4,
+        98,
+        107
+      ]
+    },
+    "hd_child_up_0": {
+      "action": "villager_child_walk_up",
+      "master": "villager_child_walk_up.png",
+      "rectangle": [
+        539,
+        471,
+        784,
+        822
+      ],
+      "reference_bounds": [
+        28,
+        5,
+        98,
+        107
+      ],
+      "new_bounds": [
+        28,
+        3,
+        99,
+        107
+      ]
+    },
+    "villager_child_walk_up_bridge_2": {
+      "action": "villager_child_walk_up",
+      "master": "villager_child_walk_up.png",
+      "rectangle": [
+        983,
+        471,
+        1228,
+        822
+      ],
+      "reference_bounds": [
+        28,
+        4,
+        97,
+        107
+      ],
+      "new_bounds": [
+        27,
+        3,
+        98,
+        107
+      ]
+    },
+    "hd_child_left_idle": {
+      "action": "villager_child_walk_left",
+      "master": "villager_child_walk_left.png",
+      "rectangle": [
+        88,
+        24,
+        344,
+        387
+      ],
+      "reference_bounds": [
+        27,
+        5,
+        97,
+        107
+      ],
+      "new_bounds": [
+        26,
+        4,
+        97,
+        107
+      ]
+    },
+    "hd_child_left_0": {
+      "action": "villager_child_walk_left",
+      "master": "villager_child_walk_left.png",
+      "rectangle": [
+        533,
+        24,
+        788,
+        387
+      ],
+      "reference_bounds": [
+        27,
+        5,
+        97,
+        107
+      ],
+      "new_bounds": [
+        26,
+        4,
+        97,
+        107
+      ]
+    },
+    "hd_child_left_1": {
+      "action": "villager_child_walk_left",
+      "master": "villager_child_walk_left.png",
+      "rectangle": [
+        976,
+        24,
+        1231,
+        387
+      ],
+      "reference_bounds": [
+        27,
+        5,
+        97,
+        107
+      ],
+      "new_bounds": [
+        26,
+        4,
+        97,
+        107
+      ]
+    },
+    "hd_child_left_2": {
+      "action": "villager_child_walk_left",
+      "master": "villager_child_walk_left.png",
+      "rectangle": [
+        1420,
+        24,
+        1675,
+        387
+      ],
+      "reference_bounds": [
+        27,
+        4,
+        97,
+        107
+      ],
+      "new_bounds": [
+        26,
+        4,
+        97,
+        107
+      ]
+    },
+    "hd_child_left_3": {
+      "action": "villager_child_walk_left",
+      "master": "villager_child_walk_left.png",
+      "rectangle": [
+        89,
+        467,
+        344,
+        829
+      ],
+      "reference_bounds": [
+        27,
+        5,
+        97,
+        107
+      ],
+      "new_bounds": [
+        26,
+        5,
+        97,
+        107
+      ]
+    },
+    "hd_child_left_4": {
+      "action": "villager_child_walk_left",
+      "master": "villager_child_walk_left.png",
+      "rectangle": [
+        533,
+        467,
+        788,
+        829
+      ],
+      "reference_bounds": [
+        27,
+        5,
+        97,
+        107
+      ],
+      "new_bounds": [
+        26,
+        5,
+        97,
+        107
+      ]
+    },
+    "hd_child_left_5": {
+      "action": "villager_child_walk_left",
+      "master": "villager_child_walk_left.png",
+      "rectangle": [
+        976,
+        467,
+        1231,
+        829
+      ],
+      "reference_bounds": [
+        27,
+        4,
+        97,
+        107
+      ],
+      "new_bounds": [
+        26,
+        5,
+        97,
+        107
+      ]
+    },
+    "hd_baby_idle_1": {
+      "action": "villager_baby_idle",
+      "master": "villager_baby_idle.png",
+      "rectangle": [
+        121,
+        123,
+        422,
+        480
+      ],
+      "reference_bounds": [
+        26,
+        4,
+        94,
+        86
+      ],
+      "new_bounds": [
+        26,
+        3,
+        95,
+        86
+      ]
+    },
+    "hd_baby_idle_2": {
+      "action": "villager_baby_idle",
+      "master": "villager_baby_idle.png",
+      "rectangle": [
+        664,
+        123,
+        965,
+        480
+      ],
+      "reference_bounds": [
+        26,
+        4,
+        94,
+        86
+      ],
+      "new_bounds": [
+        26,
+        3,
+        95,
+        86
+      ]
+    },
+    "hd_baby_idle_3": {
+      "action": "villager_baby_idle",
+      "master": "villager_baby_idle.png",
+      "rectangle": [
+        1207,
+        123,
+        1508,
+        480
+      ],
+      "reference_bounds": [
+        26,
+        4,
+        93,
+        86
+      ],
+      "new_bounds": [
+        25,
+        4,
+        94,
+        86
+      ]
+    },
+    "hd_baby_idle_4": {
+      "action": "villager_baby_idle",
+      "master": "villager_baby_idle.png",
+      "rectangle": [
+        1751,
+        123,
+        2052,
+        480
+      ],
+      "reference_bounds": [
+        26,
+        4,
+        94,
+        86
+      ],
+      "new_bounds": [
+        26,
+        4,
+        95,
+        86
+      ]
+    },
+    "portrait_hd_baby_idle_1": {
+      "action": "villager_baby_idle",
+      "master": "villager_baby_idle.png",
+      "rectangle": [
+        121,
+        123,
+        422,
+        480
+      ],
+      "variant": "portrait"
+    },
+    "hd_elder_chair": {
+      "action": "villager_elder_rock",
+      "master": "villager_elder_rock.png",
+      "rectangle": [
+        112,
+        131,
+        433,
+        555
+      ],
+      "reference_bounds": [
+        29,
+        8,
+        115,
+        124
+      ],
+      "new_bounds": [
+        28,
+        7,
+        116,
+        124
+      ]
+    },
+    "hd_elder_chair_rock_1": {
+      "action": "villager_elder_rock",
+      "master": "villager_elder_rock.png",
+      "rectangle": [
+        653,
+        131,
+        972,
+        555
+      ],
+      "reference_bounds": [
+        29,
+        9,
+        114,
+        124
+      ],
+      "new_bounds": [
+        28,
+        9,
+        115,
+        124
+      ]
+    },
+    "hd_elder_chair_rock_2": {
+      "action": "villager_elder_rock",
+      "master": "villager_elder_rock.png",
+      "rectangle": [
+        1185,
+        131,
+        1527,
+        555
+      ],
+      "reference_bounds": [
+        26,
+        9,
+        118,
+        124
+      ],
+      "new_bounds": [
+        25,
+        9,
+        119,
+        124
+      ]
+    },
+    "hd_elder_chair_rock_3": {
+      "action": "villager_elder_rock",
+      "master": "villager_elder_rock.png",
+      "rectangle": [
+        1736,
+        131,
+        2064,
+        555
+      ],
+      "reference_bounds": [
+        28,
+        7,
+        116,
+        124
+      ],
+      "new_bounds": [
+        28,
+        7,
+        117,
+        124
+      ]
+    },
+    "portrait_hd_elder_down_idle": {
+      "action": "villager_elder_rock",
+      "master": "villager_elder_rock.png",
+      "rectangle": [
+        112,
+        131,
+        433,
+        555
+      ],
+      "variant": "portrait"
+    }
+  },
+  "issues": {}
+}

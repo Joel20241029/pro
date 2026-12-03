@@ -10,7 +10,7 @@ class Sprite {
     constructor() {
         this.x = this.y = this.pivotX = this.pivotY = this.width = this.height = 0;
         this.scaleX = this.scaleY = this.alpha = 1; this.visible = true; this.name = '';
-        this.children = []; this.events = {}; this.graphics = { clear() {}, drawCircle() {}, drawEllipse() {}, drawPoly() {}, drawLines() {} };
+        this.children = []; this.events = {}; this.graphics = { clear() {}, drawCircle() {}, drawEllipse() {}, drawPoly() {}, drawLine() {}, drawLines() {} };
     }
     pos(x, y) { this.x = x; this.y = y; return this; }
     size(width, height) { this.width = width; this.height = height; return this; }
@@ -43,7 +43,7 @@ class Sprite {
 }
 class Text extends Sprite {}
 const cancelled = [];
-global.Laya = { Sprite, Text, Point, Rectangle, timer: { currFrame: 0 }, Event: { MOUSE_DOWN: 'down', MOUSE_UP: 'up', MOUSE_OUT: 'out', CLICK: 'click', UNDISPLAY: 'undisplay' }, InputManager: { cancelClick: id => cancelled.push(id) } };
+global.Laya = { Sprite, Text, Point, Rectangle, ColorFilter: class { gray() { return this; } }, timer: { currFrame: 0 }, Event: { MOUSE_DOWN: 'down', MOUSE_UP: 'up', MOUSE_OUT: 'out', CLICK: 'click', UNDISPLAY: 'undisplay' }, InputManager: { cancelClick: id => cancelled.push(id) } };
 const { VillageWorld } = require(path.join(build, 'view/VillageWorld.js'));
 const { GameLayout } = require(path.join(build, 'view/GameLayout.js'));
 const { UiWidgets } = require(path.join(build, 'view/UiWidgets.js'));

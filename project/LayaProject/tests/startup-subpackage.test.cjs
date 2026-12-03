@@ -51,9 +51,10 @@ function setup() {
                 else if (url.endsWith('.mc')) { assert(fs.statSync(file).size > 0); value = { binary: file }; }
                 else {
                     const bytes = fs.readFileSync(file);
-                    if (url === root + 'map/terrain_0.jpg') {
+                    if (['map/terrain_0.jpg', 'map/terrain_spring_0.jpg', 'map/terrain_straight_0.jpg'].some(file => url === root + file)) {
                         assert.equal(bytes.readUInt16BE(0), 0xffd8);
-                        value = { width: 1126, height: 1406, bitmap: {} };
+                        const straight = url === root + 'map/terrain_straight_0.jpg';
+                        value = { width: straight ? 1076 : 1126, height: straight ? 2005 : 1406, bitmap: {} };
                     } else {
                         assert(url.endsWith('.png'), url);
                         value = { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20), bitmap: {} };
@@ -117,7 +118,7 @@ test('patrol flight follows the live night, and each landing reaches native audi
     const { enemyPoint, PATH_LENGTH } = actualRequire('./game/BattleRoad');
     await boot(f);
     f.main.platform.syncBestNight = () => {};
-    const session = f.main.session, state = createGame(245);
+    const session = f.main.session, state = require('./helpers/patrol-skills.cjs').learnPatrol(createGame(245));
     applyCommand(state, {type: 'NIGHT'});
     // Night audio tests schedule kills by the patrol itself.
     delete state.night.activeHero;
@@ -173,7 +174,7 @@ test('patrol flight follows the live night, and each landing reaches native audi
     next.base.towers.forEach(tower => tower.operator = null);
     until(() => inFlight.canGather); inFlight.gather(); assert(session.throwPatrol(miss, 0));
     f.main.onUpdate(); assert.equal(count('play', 'flight'), 5);
-    next.gate = 1; next.enemies[0].progress = PATH_LENGTH;
+    next.gate = 1; next.enemies[0].progress = next.road.length;
     f.main.onUpdate();
     assert.equal(next.outcome, 'LOSE'); assert.equal(count('stop', 'flight'), 5);
     assert.equal(count('play', 'landing'), 2);
@@ -196,7 +197,7 @@ test('rapid fire plays on real shots, respects mute, and a lethal hit adds no im
     const { enemyPoint } = actualRequire('./game/BattleRoad');
     await boot(f);
     f.main.platform.syncBestNight = () => {};
-    const s = f.main.session, state = createGame(245);
+    const s = f.main.session, state = require('./helpers/patrol-skills.cjs').learnPatrol(createGame(245), true);
     applyCommand(state, {type: 'PATROL_MODE', mode: 'rapid'});
     applyCommand(state, {type: 'NIGHT'});
     delete state.night.activeHero;
@@ -377,9 +378,9 @@ test('daytime scene includes real directions, full portraits and the shared effe
     const f = setup(); await boot(f);
     const art = f.main.frames;
     for (const name of ['shadow_actor', 'fx_rage_orbit', 'fx_hearts', 'icon_baby_cry', 'hd_elder_chair', 'motion_factory_body', 'icon_coin']) assert(art.get(name));
-    for (const identity of ['blue', 'straw', 'red', 'jade', 'elite_male', 'elite_female', 'child'])
+    for (const identity of ['blue', 'red', 'elite_male', 'elite_female'])
         for (const direction of ['DOWN', 'RIGHT', 'UP', 'LEFT']) assert.equal(art.walk(identity, direction).mirror, false);
-    for (const identity of ['blue', 'straw', 'red', 'jade', 'elite_male', 'elite_female']) {
+    for (const identity of ['blue', 'red', 'elite_male', 'elite_female']) {
         assert.throws(() => art.animation(`villager_${identity}_sewing`), /未声明的动画/);
         assert.throws(() => art.get(`sew_${identity}_full_3`), /未声明的图片/);
     }
@@ -390,8 +391,11 @@ test('daytime scene includes real directions, full portraits and the shared effe
         const person = { id: "1:1", sex, appearance: sex === 'MALE' ? 'male_a' : 'female_a', adult: true, elderNights: 0, nights: 12, growth: 0 };
         assert(art.get(art.portraitId(person)));
         assert(art.get(art.portraitId(person, true)));
-        person.adult = false; assert(art.get(art.portraitId(person)));
-        person.growth = 1; assert.equal(art.portraitId(person), art.portraitId({ ...person, sex: sex === 'MALE' ? 'FEMALE' : 'MALE' })); assert(art.get(art.portraitId(person)));
+        person.adult = false;
+        for (const growth of [0, 1]) {
+            person.growth = growth;
+            assert.equal(art.portraitId(person), 'portrait_hd_baby_idle_1');
+        }
     }
     f.main.onDestroy();
 });

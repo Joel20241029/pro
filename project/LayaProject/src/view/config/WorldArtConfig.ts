@@ -2,7 +2,16 @@
 export const WORLD_ART = {
     // 进村阶段的整图，将图集 pivot.y 当作墙脚线，随 GameLayout 映射战场和居民区。
     terrain: "map_scene",
+    springTerrain: "map_scene_spring_road_v2",
+    straightTerrain: "map_scene_straight_road_v1",
+    // 直道主图上下单独烘入的地表延展行数。与 bake-straight-road.mjs 的成品配准对应。
+    straightEdgeRows: { north: 208, south: 326 },
     dayTint: "#ffffff", nightTint: "#9ca9bd",
+    // 土面沿用场景的建筑占地。留出草土过渡和门阶前的裸土空间，单位为地图逻辑像素。
+    buildingGround: {
+        tower: { frame: "ground_tower_soil", side: 20, back: 12, front: 20 },
+        house: { frame: "ground_house_soil", side: 18, back: 9, front: 18 }
+    },
     // 正面待机可见高度是城内外共同基准。一秒一轮、每轮两步是英雄共用的视觉节奏。
     villageActor: { standingHeight: 96, walkCycleSeconds: 1 },
     // 开战前预分配原有存活及退场表现的常用节点，三倍怪群按实际可见数追加。
@@ -15,9 +24,7 @@ export const WORLD_ART = {
         width: 59, heightRatio: .43, turnSeconds: 5.6, alpha: .88
     },
     // 高清牌面为256×144母画布，下方木桩不参与文字居中。
-    sign: { x: .08, y: .18, width: .84, height: .22, font: 22 },
     // 小牌文字对齐原图木板的视觉中心，字体与窄牌面的可见高度匹配。
-    friendshipSign: { x: .13, y: .135, width: .74, height: .235, font: 22 },
     // 原箭矢素材朝右上45度；显示时补偿这一角度，不改变飞行轨迹或逻辑命中。
     arrowAngleOffset: Math.atan2(81 - 20, 85 - 10) * 180 / Math.PI
 } as const;

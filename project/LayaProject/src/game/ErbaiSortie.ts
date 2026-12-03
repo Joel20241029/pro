@@ -1,0 +1,184 @@
+import type { FieldContact, FieldOrder } from "./HeroScheduler";
+import { ERBAI as C } from "../config/ErbaiHeroConfig";
+import { RULE } from "../config/RuleConfig";
+import { HERO } from "../config/HeroConfig";
+import { heroBaseDamage } from "../config/HeroTeamConfig";
+import { straightHeroDamage, usesSustainedCombat, type WaveRhythm } from "../config/DefenseConfig";
+import { type BattleRoad, type RoadPoint } from "./BattleRoad";
+import type { Enemy } from "./BattleSimulation";
+import type { GameState, Person } from "./GameState";
+import type { HeroTarget } from "./HeroSortie";
+import type { HeroTour } from "./HeroTeam";
+import { enemyPower } from "./Growth";
+import { waveDifficulty } from "./WaveDifficulty";
+import { walkDirection, type WalkDirection } from "../view/VillagerAppearance";
+
+type Phase = "sortie" | "returning" | "resting";
+export type ErbaiHit = { type: "erbaiHit"; at: RoadPoint; hurt: Enemy[]; tick: number; direction: WalkDirection };
+const FOOTPRINT = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
+const EPSILON = 1e-7;
+
+/** 名册含孩子、老人和仍在册的探索者。取快照时的净差，不读取家谱。 */
+export function erbaiAudience(people: readonly Person[], cardTuned = false) {
+    const difference = people.reduce((net, person) => net + (person.sex === "FEMALE" ? 1 : -1), 0);
+    const raw = difference > 0 ? difference : difference < 0 ? 1 / -difference : 1;
+    return {
+        difference,
+        multiplier: cardTuned ? Math.sqrt(raw) : raw,
+        targets: Math.max(1, difference),
+    };
+}
+
+export function erbaiDamage(day: number, rhythm?: WaveRhythm) {
+    if (usesSustainedCombat(rhythm)) return heroBaseDamage(C.actorId, rhythm);
+    return Math.floor(C.damage * (rhythm === undefined ? enemyPower(day) : waveDifficulty(day, rhythm).health) *
+        straightHeroDamage(day, rhythm));
+}
+
+export function erbaiRecruitmentReason(state: GameState) {
+    if (state.erbaiUnlocked) return `${C.name}已加入`;
+    if (state.completed < C.recruitment.waves) return `守住 ${C.recruitment.waves} 波后可招募`;
+    return state.coins < C.recruitment.coins ? "尔币不足" : null;
+}
+
+export class ErbaiSortie {
+    readonly position: RoadPoint = { ...HERO.restPoint };
+    readonly audience: ReturnType<typeof erbaiAudience>;
+    readonly intervalTicks: number;
+    readonly damage: number;
+    direction: WalkDirection = "UP";
+    motion: "idle" | "walk" | "attack" = "idle";
+    motionSeconds = 0;
+    phase: Phase = "sortie";
+    private readonly fightTicks: number;
+    private readonly restTicks: number;
+    private readonly poseSpeed: number;
+    private started: boolean;
+    private phaseEndsAt: number;
+    private attackAt: number | null = null;
+    private nextAttackAt = 0;
+    private contactPending = false;
+    private targetSeq = 0;
+    private facing: RoadPoint = { x: 0, y: -1 };
+
+    constructor(baseDamage: number, people: readonly Person[], private readonly road: BattleRoad,
+        private readonly team?: HeroTour, fightScale = 1, private readonly reach = 1, intervalScale = 1, cardTuned = false) {
+        this.audience = erbaiAudience(people, cardTuned);
+        this.damage = baseDamage * this.audience.multiplier;
+        this.intervalTicks = C.intervalSeconds * intervalScale / (RULE.step * this.audience.multiplier);
+        // 男多时延长两下之间的等待。挥棒自身沿用自然的发力速度。
+        this.poseSpeed = Math.max(1, this.audience.multiplier);
+        this.started = !team;
+        this.fightTicks = Math.round((team?.fightSeconds ?? C.tour.fightSeconds) * fightScale / RULE.step);
+        this.restTicks = Math.round((team?.restSeconds ?? C.tour.restSeconds) / RULE.step);
+        this.phaseEndsAt = this.fightTicks;
+    }
+
+    get ready() { return this.started; }
+    get atGate() {
+        return this.ready && this.phase !== "resting" && Math.abs(this.position.y - HERO.gateY) <= HERO.gateTriggerDistance;
+    }
+
+    get fieldSpeed() { return C.walkSpeed; }
+    get fieldReadyAt() { return this.nextAttackAt; }
+    fieldBusy(tick: number) { return this.attackAt !== null && tick < this.attackAt + C.poseSeconds / (RULE.step * this.poseSpeed); }
+    fieldContact(tick: number): FieldContact | undefined {
+        if (this.attackAt === null) return;
+        const at = Math.ceil(this.attackAt + C.contactSeconds / (RULE.step * this.poseSpeed) - EPSILON);
+        if (at >= tick) return { seq: this.targetSeq, tick: at, origin: this.position, range: C.hitRange * this.reach, facing: this.facing, sweep: C.sweepCos };
+    }
+
+    advance(tick: number, targets: readonly HeroTarget[], order?: FieldOrder): ErbaiHit | null {
+        if (order) this.started = true;
+        if (!this.started || this.phase === "resting") {
+            if (tick < (!this.started ? this.team!.firstTick : this.phaseEndsAt) ||
+                this.team && !this.team.rotation.allow("depart", tick)) return null;
+            this.started = true;
+            this.phase = "sortie";
+            this.phaseEndsAt = tick + this.fightTicks;
+        }
+        let hit: ErbaiHit | null = null;
+        if (this.attackAt !== null) {
+            hit = this.updateSwing(tick, targets);
+            if (this.motionSeconds + EPSILON < C.poseSeconds) return hit;
+            this.attackAt = null;
+        }
+        if (!order && this.phase === "sortie" && tick >= this.phaseEndsAt) {
+            if (!this.team || this.team.rotation.allow("return", tick)) this.phase = "returning";
+            else { this.motion = "idle"; return hit; }
+        }
+        if (this.phase === "returning") {
+            const goal = this.position.y < this.road.endY ? this.road.pointAt(this.road.length) : HERO.restPoint;
+            if (this.move(goal) && goal === HERO.restPoint) {
+                this.motion = "idle";
+                if (!this.team || this.team.rotation.allow("rest", tick)) {
+                    this.phase = "resting";
+                    this.phaseEndsAt = tick + this.restTicks;
+                }
+            }
+            return hit;
+        }
+        if (!order && this.position.y > this.road.endY) { this.move(this.road.pointAt(this.road.length)); return hit; }
+        if (order && (this.position.x !== order.at.x || this.position.y !== order.at.y)) {
+            this.move(order.at);
+            return hit;
+        }
+
+        const nearest = this.nearby(order ? order.target ? [order.target] : [] : targets)[0];
+        if (nearest && nearest.distance > C.windupRange * this.reach) { this.move(nearest.target.at); return hit; }
+        this.motion = "idle";
+        if (!nearest || tick + EPSILON < this.nextAttackAt) return hit;
+
+        const { target, distance } = nearest;
+        const aim = order?.aim ?? target.at;
+        const dx = aim.x - this.position.x, dy = aim.y - this.position.y;
+        this.direction = walkDirection(dx, dy, this.direction);
+        const aimDistance = Math.hypot(dx, dy);
+        if (aimDistance > 0) this.facing = { x: dx / aimDistance, y: dy / aimDistance };
+        this.targetSeq = target.enemy.seq;
+        // 目标持续可打时沿用小数节拍。错过整步则从本步起手，不补打丢失的攻击。
+        this.attackAt = this.nextAttackAt > tick - 1 ? this.nextAttackAt : tick;
+        this.nextAttackAt = this.attackAt + this.intervalTicks;
+        this.contactPending = true;
+        this.motion = "attack";
+        return this.updateSwing(tick, targets) ?? hit;
+    }
+
+    private updateSwing(tick: number, targets: readonly HeroTarget[]): ErbaiHit | null {
+        this.motionSeconds = Math.max(0, (tick - this.attackAt!) * RULE.step * this.poseSpeed);
+        if (!this.contactPending || this.motionSeconds + EPSILON < C.contactSeconds) return null;
+        this.contactPending = false;
+        const { x, y } = this.position;
+        const inReach = this.nearby(targets).filter(({ target, distance }) =>
+            distance <= C.hitRange * this.reach && (target.at.x - x) * this.facing.x + (target.at.y - y) * this.facing.y >= distance * C.sweepCos);
+        const primary = inReach.find(entry => entry.target.enemy.seq === this.targetSeq) ?? inReach[0];
+        if (!primary) return null;
+        const chosen = [primary, ...inReach.filter(entry => entry !== primary).slice(0, this.audience.targets - 1)];
+        const hurt = chosen.map(({ target: { enemy } }) => {
+            enemy.hp -= this.damage;
+            return { ...enemy };
+        });
+        return { type: "erbaiHit", at: { x, y }, hurt, tick, direction: this.direction };
+    }
+
+    private nearby(targets: readonly HeroTarget[]) {
+        return targets.filter(target => target.enemy.hp > 0).map(target => ({
+            target, distance: Math.hypot(target.at.x - this.position.x, target.at.y - this.position.y),
+        })).sort((a, b) => a.distance - b.distance || a.target.enemy.seq - b.target.enemy.seq);
+    }
+
+    private move(goal: RoadPoint) {
+        const before = { ...this.position };
+        const dx = goal.x - before.x, dy = goal.y - before.y, distance = Math.hypot(dx, dy);
+        const step = C.walkSpeed * RULE.step, reached = distance <= step;
+        this.position.x = reached ? goal.x : before.x + dx / distance * step;
+        this.position.y = reached ? goal.y : before.y + dy / distance * step;
+        if (this.position.y <= this.road.endY) {
+            const { left, right } = this.road.roadFootprintBounds(this.position.y, FOOTPRINT);
+            this.position.x = Math.max(left, Math.min(right, this.position.x));
+        }
+        this.direction = walkDirection(this.position.x - before.x, this.position.y - before.y, this.direction);
+        this.motion = "walk";
+        return reached;
+    }
+}

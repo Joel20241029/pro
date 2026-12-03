@@ -85,7 +85,7 @@ export class NightControls {
         this.status.text = `${stateText}场上 ${amount(battle.enemies.length, true)} · 待来 ${amount(battle.pendingCount, true)}`;
         for (const button of this.buttons) {
             const { tactic, heart, skin, icon, note, ring } = button;
-            const ringing = active && battle.tactic.id === tactic.id;
+            const ringing = active && battle.tactic?.id === tactic.id;
             const left = battle.usesLeftFor(tactic);
             const mercy = tactic.effect === "KING_MERCY";
             const waves = mercy ? this.game.state!.tactics.mercyCooldown?.wavesLeft ?? 0 : 0;

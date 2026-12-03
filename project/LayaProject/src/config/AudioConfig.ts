@@ -14,5 +14,13 @@ export const MUSIC = { file: "village_loop.mp3", battleFile: "battle_loop.mp3", 
     // 所有英雄共用实际命中的短击声。50 毫秒间隔防重播，保留三倍速下相距约 83 毫秒的双瓶接触。
     heroHit: { file: "hero_hit.mp3", volume: .35, intervalMs: 50 },
     // 一袋落地只发一次餐盒与汤汁声，群伤不会叠音。
-    deliverySplash: { file: "delivery_splash.mp3", volume: .38, intervalMs: 0 }
+    deliverySplash: { file: "delivery_splash.mp3", volume: .38, intervalMs: 0 },
+    // 村委会彩蛋机的三段短音，分别随进水、弹蛋和裂壳开始。走现有声音开关，音量按白天背景音乐混合。
+    heroDraw: {
+        flush: { file: "hero_draw_flush.mp3", volume: .37, intervalMs: 0 },
+        pop: { file: "hero_draw_pop.mp3", volume: .46, intervalMs: 0 },
+        reveal: { file: "hero_draw_reveal.mp3", volume: .41, intervalMs: 0 }
+    }
 } as const;
+
+export type HeroDrawCue = keyof typeof MUSIC.heroDraw;

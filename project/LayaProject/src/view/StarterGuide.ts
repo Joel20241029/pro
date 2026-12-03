@@ -31,6 +31,7 @@ export class StarterGuide {
     private cutout = "";
     private seen: number | null = null;
     private activeWave = 0;
+    private instruction?: string;
     private remaining = 0;
 
     constructor(private storage: StoragePort, private art: SpriteFrames, private ui: UiWidgets,
@@ -56,6 +57,21 @@ export class StarterGuide {
     resetProgress() {
         this.hide();
         this.seen = null;
+        this.instruction = undefined;
+    }
+
+    syncProgress() { this.seen = null; }
+    get completed() { return this.readSeen() >= this.lessons.length; }
+
+    /** 每个可点击步骤沿用同一卡片。动作成功由 GameSession 记录，关闭提示不记完成。 */
+    follow(copy: string | undefined, layout: GameLayout, target?: Laya.Sprite) {
+        const instruction = this.completed ? undefined : copy;
+        if (this.instruction !== instruction) {
+            this.hide();
+            this.instruction = instruction;
+            if (instruction) this.show(1, instruction);
+        }
+        if (this.node.visible) this.layoutCard(layout, target);
     }
 
     /** 已主动打开功能，也视为读完该单步提示。 */
@@ -104,7 +120,8 @@ export class StarterGuide {
         if (right <= left || bottom <= top) return;
         if (x < right && x + this.node.width > left && y < bottom && y + this.node.height > top) {
             const above = top - CARD.gap - this.node.height;
-            this.node.y = above >= layout.safeTop ? above : bottom + CARD.gap;
+            const below = bottom + CARD.gap;
+            this.node.y = above >= layout.safeTop ? above : Math.min(below, layout.safeBottom - this.node.height);
         }
         this.spotlight.visible = true;
         const bounds = [root.width, root.height, left, top, right, bottom].join(",");
@@ -119,7 +136,7 @@ export class StarterGuide {
         catch (error) { console.warn("[智卓引导] 无法保存查看记录", error); }
     }
 
-    private show(wave: number) {
+    private show(wave: number, instruction?: string) {
         const lesson = this.lessons[wave - 1], { width, inset, portrait, gap, actionHeight } = CARD;
         const paper = new Laya.Sprite();
         paper.mouseEnabled = false;
@@ -127,7 +144,7 @@ export class StarterGuide {
         this.ui.image(this.node, HERO.portrait, inset, inset, portrait);
         const textX = inset + portrait + gap, textWidth = width - textX - inset;
         this.ui.label(this.node, HERO.name, textX, 12, textWidth, 29, C.timber, true, 40);
-        const text = this.ui.label(this.node, lesson.text, textX, 56, textWidth, 27, C.ink, false, 200);
+        const text = this.ui.label(this.node, instruction ?? lesson.text, textX, 56, textWidth, 27, C.ink, false, 200);
         text.height = Math.ceil(text.textHeight) + 4;
         const actionTop = Math.max(inset + portrait, text.y + text.height) + gap;
         const height = actionTop + actionHeight + UI.action.bottom;
@@ -141,6 +158,101 @@ export class StarterGuide {
         this.activeWave = wave;
         this.remaining = CARD.seconds;
         this.node.visible = true;
-        this.saveSeen(wave);
+        if (instruction === undefined) this.saveSeen(wave);
     }
+}
+
+/** 新村准备阶段的单目标遮罩。绘制与拦截分别使用相同的四个矩形。 */
+export class OpeningGuide extends Laya.Sprite {
+    private shade = new Laya.Sprite();
+    private note = new Laya.Sprite();
+    private text: Laya.Text;
+    private blockers = Array.from({ length: 4 }, () => new Laya.Sprite());
+    private cutout = "";
+
+    constructor(art: SpriteFrames, ui: UiWidgets) {
+        super();
+        this.name = "OpeningGuide";
+        this.mouseEnabled = this.mouseThrough = true;
+        this.stackingRoot = true;
+        this.visible = false;
+        this.shade.mouseEnabled = false;
+        this.addChild(this.shade);
+        for (const block of this.blockers) {
+            block.mouseEnabled = true;
+            this.addChild(block);
+        }
+        this.note.mouseEnabled = false;
+        this.note.size(CARD.width, 112);
+        art.panel(this.note, "panel_card_fern", this.note.width, this.note.height);
+        this.text = ui.label(this.note, "", 26, 17, CARD.width - 52, 29, C.ink, true, 78);
+        this.text.align = "center"; this.text.valign = "middle"; this.text.overflow = Laya.Text.SHRINK;
+        this.addChild(this.note);
+    }
+
+    show(layout: GameLayout, copy: string, target?: Laya.Sprite) {
+        const root = this.parent as Laya.Sprite;
+        this.visible = true;
+        this.size(root.width, root.height);
+        let left = 0, top = 0, right = 0, bottom = 0;
+        if (target) {
+            const area = target.hitArea;
+            const rect = area instanceof Laya.Rectangle ? area : new Laya.Rectangle(0, 0, target.width, target.height);
+            const a = root.globalToLocal(target.localToGlobal(new Laya.Point(rect.x, rect.y)));
+            const b = root.globalToLocal(target.localToGlobal(new Laya.Point(rect.x + rect.width, rect.y + rect.height)));
+            left = Math.max(0, Math.floor(Math.min(a.x, b.x))); top = Math.max(0, Math.floor(Math.min(a.y, b.y)));
+            right = Math.min(root.width, Math.ceil(Math.max(a.x, b.x))); bottom = Math.min(root.height, Math.ceil(Math.max(a.y, b.y)));
+        }
+        const cutout = [root.width, root.height, left, top, right, bottom, !!target].join(",");
+        if (cutout !== this.cutout) {
+            this.cutout = cutout;
+            if (target) drawGuideSpotlight(this.shade.graphics, root.width, root.height, left, top, right, bottom);
+            else this.shade.graphics.clear();
+            const rects = [
+                [0, 0, root.width, top], [0, bottom, root.width, root.height - bottom],
+                [0, top, left, bottom - top], [right, top, root.width - right, bottom - top]
+            ];
+            rects.forEach(([x, y, w, h], index) => {
+                const block = this.blockers[index];
+                block.visible = !!target && w > 0 && h > 0;
+                block.pos(x, y).size(w, h);
+                block.hitArea = new Laya.Rectangle(0, 0, w, h);
+            });
+        }
+        const above = top - this.note.height - CARD.gap;
+        // 首抽结果需要完整露出三种卡片。优先把引导文字放到结果框外，点击仍只指向原按钮。
+        const result = target?.name === "CardDrawDone" ? target.parent as Laya.Sprite : undefined;
+        const belowResult = result
+            ? root.globalToLocal(result.localToGlobal(new Laya.Point(0, result.height))).y + CARD.gap
+            : layout.safeBottom;
+        const y = belowResult + this.note.height <= layout.safeBottom ? belowResult
+            : above >= layout.safeTop ? above
+                : Math.min(layout.safeBottom - this.note.height, Math.max(layout.safeTop, bottom + CARD.gap));
+        this.note.pos((root.width - this.note.width) / 2, y);
+        this.note.visible = !!copy;
+        if (this.text.text !== copy) this.text.text = copy;
+    }
+}
+
+/** 结果、合成和装配重绘后重新定位实际按钮。 */
+export function guideButton(node: Laya.Node, name: string | RegExp, requireButton = true): Laya.Sprite | undefined {
+    if (node instanceof Laya.Sprite) {
+        if (!node.visible) return undefined;
+        if ((typeof name === "string" ? node.name === name : name.test(node.name)) && (!requireButton || node.mouseEnabled)) {
+            const center = node.localToGlobal(new Laya.Point(node.width / 2, node.height / 2));
+            let visible = true;
+            for (let parent = node.parent; parent instanceof Laya.Sprite && visible; parent = parent.parent) {
+                if (parent.scrollRect) {
+                    const at = parent.globalToLocal(new Laya.Point(center.x, center.y));
+                    visible = parent.scrollRect.contains(at.x, at.y);
+                }
+            }
+            if (visible) return node;
+        }
+    }
+    for (let i = node.numChildren - 1; i >= 0; i--) {
+        const button = guideButton(node.getChildAt(i), name, requireButton);
+        if (button) return button;
+    }
+    return undefined;
 }

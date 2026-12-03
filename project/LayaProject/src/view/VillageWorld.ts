@@ -1,15 +1,25 @@
+import { DELIVERY_HERO } from "../config/DeliveryHeroConfig";
+import { ZHAO } from "../config/ZhaoHeroConfig";
+import { ERNAN } from "../config/ErnanHeroConfig";
+import { ERBAI } from "../config/ErbaiHeroConfig";
+import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
+import { heroIsElder } from "../game/HeroCollection";
+import { heroAvailable } from "../game/HeroTeam";
 import { ZhaiyiVisuals } from "./ZhaiyiVisuals";
+import { ErbaiVisuals } from "./ErbaiVisuals";
 import { ErnanVisuals } from "./ErnanVisuals";
 import { spiced } from "../game/ErnanSortie";
 import { ZhaoVisuals, zhaoLiftPose } from "./ZhaoVisuals";
 import { CombatPresentation } from "./CombatPresentation";
 import { EnemyVisuals, enemyImpactLift } from "./EnemyVisuals";
+import { actionHintsBlocked, villageBuildingActionHints } from "./ActionHints";
 import { EssenceFeedback, GameSession } from "../game/GameSession";
 import { LIANG_ESSENCE } from "../config/ShopConfig";
-import { GameState } from "../game/GameState";
+import { GameState, isAvailableAdult } from "../game/GameState";
 import { RULE } from "../game/GameConfig";
+import { HeroRestBadges } from "./HeroRestBadges";
 import { BattleSimulation } from "../game/BattleSimulation";
-import { enemyPoint } from "../game/BattleRoad";
+import { enemyPoint, spreadStraightRoad, type BattleRoad } from "../game/BattleRoad";
 import { deliveryEnemySlow } from "../game/DeliverySortie";
 import { gateCapacity } from "../game/Growth";
 import { SpriteFrames } from "./SpriteFrames";
@@ -36,12 +46,12 @@ import { GateShieldEffects } from "./GateShieldEffects";
 import { WorldInteraction, WorldItem } from "./WorldInteraction";
 import { ProjectileVisuals } from "./ProjectileVisuals";
 import { SummonChargeVisuals } from "./SummonChargeVisuals";
-import { PatrolVisuals } from "./PatrolVisuals";
+import { PATROL_ACTOR_HEIGHT, PatrolVisuals } from "./PatrolVisuals";
 import { COMMITTEE_FLAG, COMMITTEE_FLAGPOLE, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, RESIDENT_ART_SCALE } from "./config/VillageSceneConfig";
-import { PATROL } from "../config/PatrolConfig";
+import { PATROL, PATROL_CARD_ART } from "../config/PatrolConfig";
 import { TimedBlastVisuals } from "./TimedBlastVisuals";
 import { HeroVisuals } from "./HeroVisuals";
-import { SONGLEI } from "../config/HeroConfig";
+import { HERO, SONGLEI } from "../config/HeroConfig";
 import { paralyzed } from "../game/HeroSortie";
 import { DeliveryHeroVisuals } from "./DeliveryHeroVisuals";
 import { towerFlag } from "../game/EnemySeed";
@@ -59,7 +69,7 @@ const DELIVERY_SPEECH = {
     lines: ["村东头，还有一单。", "门口就好，我不歇脚。", "这单算村里建设费。", "汤没洒，我先走了。"]
 } as const;
 // 守夜及最后击飞期间收起日间生产设施，给淡紫儿留出操作空间；建筑状态和占地仍由原系统维护。
-const DAY_ONLY_PROPS = new Set([HOUSE_PROP, FACTORY_PROP, HERO_COMMITTEE_PROP]);
+const DAY_ONLY_PROPS = new Set([HOUSE_PROP, FACTORY_PROP, HERO_COMMITTEE_PROP, PATROL_PROP]);
 /** 地图、人物、建筑与战斗表现的唯一所有者。视觉时钟不推进 GameSession/业务随机数。 */
 export class VillageWorld {
     private readonly villageBuildingAmbient = new BuildingAmbient(this.art);
@@ -70,6 +80,10 @@ export class VillageWorld {
     readonly speechTip = new AnchoredTip(this.art, SPEECH.width, SPEECH.height, SPEECH.font, true);
     readonly heroTip = new AnchoredTip(this.art, SPEECH.width, SPEECH.height, SPEECH.font, true, SPEECH.seconds);
     readonly deliveryTip = new AnchoredTip(this.art, SPEECH.width, SPEECH.height, SPEECH.font, true, SPEECH.seconds);
+    private buildingHints?: ReturnType<typeof villageBuildingActionHints>;
+    private readonly buildingBadges = new Map<string, Laya.Sprite>();
+    private readonly badgeBounds = new Laya.Rectangle();
+    private readonly agingFilter = [new Laya.ColorFilter().gray()];
     private nextHeroSpeech: number = HERO_SPEECH.first;
     private nextDeliverySpeech: number = DELIVERY_SPEECH.first;
     private heroSpeechPoint = new Laya.Point();
@@ -88,17 +102,22 @@ export class VillageWorld {
     private props: WorldItem[] = [];
     private interaction = new WorldInteraction(() => this.game.state, () => this.motion);
     private freshBuildingVillage = true;
-    scene = layoutVillage(this.layout);
+    private road: BattleRoad = spreadStraightRoad;
+    scene = layoutVillage(this.layout, this.road);
     private patrolVisuals = new PatrolVisuals(this.world, this.art, this.game);
     private heroVisuals = new HeroVisuals(this.world, this.art);
     private songLeiVisuals = new HeroVisuals(this.world, this.art, SONGLEI);
     private deliveryVisuals = new DeliveryHeroVisuals(this.world, this.art);
+    private readonly restBadges = new HeroRestBadges(this.world);
     private ernanVisuals = new ErnanVisuals(this.world, this.art);
     private zhaiyiVisuals = new ZhaiyiVisuals(this.world, this.art);
+    private erbaiVisuals = new ErbaiVisuals(this.world, this.art);
     private zhaoVisuals = new ZhaoVisuals(this.world, this.art);
-    private patrolTimer: Laya.Text | undefined;
-    private patrolGlow: Laya.Sprite | undefined;
-    private factoryLight: Laya.Sprite;
+    private patrolCountdown: Laya.Sprite;
+    private patrolStatus: Laya.Text;
+    private patrolCharge: Laya.Sprite;
+    private patrolChargeKey = "";
+    private committeeFlag: Laya.Sprite | undefined;
     private readonly workBadges: Laya.Sprite[] = [];
     private walkNavigation = this.navigation();
     private motion = new VillagerMotion(this.walkNavigation, this.scene.stops);
@@ -128,7 +147,7 @@ export class VillageWorld {
     private villageMotionSeconds = 0;
     private hitTop = new Laya.Point();
     private hitBottom = new Laya.Point();
-    get hasPatrolImpact() { return this.feedback.hasPatrolImpact || !!this.patrolVisuals?.hasLanding || this.deliveryVisuals.hasImpact || this.zhaoVisuals.hasImpact || this.ernanVisuals.hasImpact || this.zhaiyiVisuals.hasImpact; }
+    get hasPatrolImpact() { return this.feedback.hasPatrolImpact || !!this.patrolVisuals?.hasLanding || this.deliveryVisuals.hasImpact || this.zhaoVisuals.hasImpact || this.ernanVisuals.hasImpact || this.zhaiyiVisuals.hasImpact || this.erbaiVisuals.hasImpact; }
     get hasEnemyDeaths() { return this.feedback.deaths.size > 0; }
     constructor(private game: GameSession, private art: SpriteFrames, private ui: UiWidgets, private layout: GameLayout,
         houseClicked: (name: string, visual: BuildingVisuals) => void, personClicked: (id: string) => void, private playDefeat?: () => void,
@@ -137,7 +156,7 @@ export class VillageWorld {
         this.rage = new TowerRageEffects(this.world, art);
         this.shield = new GateShieldEffects(this.world, art);
         this.summon = new SummonChargeVisuals(this.world, art);
-        const clickNodes: Laya.Sprite[] = [this.heroVisuals.body, this.deliveryVisuals.body, this.songLeiVisuals.body, this.zhaoVisuals.body, this.ernanVisuals.body, this.zhaiyiVisuals.body];
+        const clickNodes: Laya.Sprite[] = [this.heroVisuals.body, this.deliveryVisuals.body, this.songLeiVisuals.body, this.zhaoVisuals.body, this.ernanVisuals.body, this.zhaiyiVisuals.body, this.erbaiVisuals.body];
         for (const p of this.scene.props) {
             const node = new Laya.Sprite();
             node.name = p.id;
@@ -153,52 +172,37 @@ export class VillageWorld {
                 node.hitArea = new Laya.Rectangle(0, 0, node.width, node.height);
                 clickNodes.push(node);
                 if (p.id === HERO_COMMITTEE_PROP) {
+                    const assembly = this.committeeFlag = node.addChild(new Laya.Sprite());
+                    assembly.name = "CommitteeFlagAssembly";
+                    assembly.mouseEnabled = false;
+                    assembly.pos(this.scene.straight ? node.width : 0, 0).scale(this.scene.straight ? -1 : 1, 1);
                     const { frame, x, y, width, height } = COMMITTEE_FLAGPOLE;
-                    this.ui.image(node, frame, x, y, width, height, false).mouseEnabled = false;
+                    this.ui.image(assembly, frame, x, y, width, height, false).mouseEnabled = false;
                     const loop = COMMITTEE_FLAG, part = new Laya.Sprite();
                     part.name = "Loop:" + loop.clip;
                     part.mouseEnabled = false;
                     part.texture = this.art.get(this.art.frameId(loop.clip, 0));
                     part.pos(loop.x, loop.y).size(loop.width, loop.height);
-                    node.addChild(part);
+                    assembly.addChild(part);
                     this.villageBuildingAmbient.bind(part);
                 } else {
-                    // 电路板上的通电指示灯沿用房身足点，白天随场景时钟脉动。
-                    const light = this.factoryLight = node.addChild(new Laya.Sprite());
-                    light.name = "FactoryPowerLight"; light.mouseEnabled = false;
-                    light.pos(node.width * .60, node.height * .64);
-                    light.graphics.drawCircle(0, 0, 3, "#d4ff8c", "#4b6027", 1.2);
+                    this.villageBuildingAmbient.bindFactory(node);
                 }
+            }
+            if (DAY_ONLY_PROPS.has(p.id)) {
+                const badge = this.ui.image(this.world, "icon_action_dot", 0, 0, HUD.actionDot.size);
+                badge.name = `BuildingActionHint:${p.id}`;
+                badge.visible = false;
+                this.buildingBadges.set(p.id, badge);
             }
             if (p.id === PATROL_PROP) {
                 node.visible = false;
                 node.hitArea = new Laya.Rectangle(0, 0, p.size, p.size);
-                // 左上屋顶靠近城墙，守夜提示放在屋脚下，给村名牌留出空间。
-                this.patrolTimer = this.ui.label(node, "", 0, p.size, p.size, 21, "#fff2d9", true, 28);
-                this.patrolTimer.name = "PatrolCountdown";
-                this.patrolTimer.align = "center";
-                this.patrolTimer.stroke = 2;
-                this.patrolTimer.strokeColor = "#743345";
-                this.patrolTimer.mouseEnabled = false;
-                this.patrolGlow = node.addChild(new Laya.Sprite());
-                this.patrolGlow.mouseEnabled = false;
-
                 clickNodes.push(node);
             }
             if (HOUSE_TIP_NAMES[p.id]) {
                 node.hitArea = new Laya.Rectangle();
                 clickNodes.push(node);
-            }
-            if (p.signText) {
-                const sign = p.id === "deco:friendship-road-sign" ? WORLD_ART.friendshipSign : WORLD_ART.sign;
-                const title = this.ui.label(node, p.signText, p.size * sign.x, p.size * sign.y, p.size * sign.width, sign.font, "#59391e", true, p.size * sign.height);
-                title.fontSize = sign.font;
-                title.stroke = .7;
-                title.strokeColor = "#f8d79c";
-                title.align = "center";
-                title.valign = "middle";
-                title.wordWrap = false;
-                title.overflow = Laya.Text.SHRINK;
             }
         }
         for (let i = 0; i < RESIDENT_DISPLAY.limit; i++) {
@@ -232,6 +236,18 @@ export class VillageWorld {
             plane.mouseEnabled = disc.mouseEnabled = false;
             plane.addChild(disc); this.world.addChild(plane); this.qualityRings.push({ plane, disc });
         }
+        const plate = this.patrolCountdown = this.world.addChild(new Laya.Sprite()).size(264, 94);
+        plate.name = "PatrolSpinCountdown";
+        this.art.panel(plate, "panel_card_fern", plate.width, plate.height);
+        this.ui.image(plate, PATROL_CARD_ART.spin.icon, 14, 25, 43);
+        const title = this.ui.label(plate, PATROL.spin.name, 66, 8, 185, 24, C.ink, true, 30);
+        title.align = "center";
+        title.wordWrap = false; title.overflow = Laya.Text.SHRINK;
+        this.patrolStatus = this.ui.label(plate, "", 66, 41, 185, 24, C.ink, true, 30);
+        this.patrolStatus.align = "center";
+        this.patrolStatus.wordWrap = false; this.patrolStatus.overflow = Laya.Text.SHRINK;
+        this.patrolCharge = plate.addChild(new Laya.Sprite()).pos(83.5, 78);
+        plate.visible = plate.mouseEnabled = false;
         this.interaction.bind(clickNodes, this.ui, houseClicked, personClicked, patrolClicked, committeeClicked, factoryClicked);
     }
     /** 高清 HUD 沿用像素塔足底下方的标签位置，与塔的左右镜像无关。 */
@@ -241,7 +257,15 @@ export class VillageWorld {
     }
     /** 返回血条下边沿，复用原2D城门上方布局，不依赖上一帧建筑是否已绘制。 */
     gateAnchor() {
-        return { x: HUD.gate.x + HUD.gate.width / 2, y: this.layout.gateY + (this.game.battle?.patrol?.rapid ? HUD.gate.rapidBarBottom : HUD.gate.barTop + HUD.gate.barHeight) };
+        const battle = this.game.battle;
+        let barBottom = battle?.patrol?.rapid ? HUD.gate.rapidBarBottom :
+            battle?.scheduler?.stable ? HUD.gate.fieldBarBottom : HUD.gate.barTop + HUD.gate.barHeight;
+        const spin = battle?.patrol?.spin;
+        if (spin?.countdownEntry) {
+            const actorTop = this.layout.worldY(spin.center.y) - PATROL_ACTOR_HEIGHT;
+            barBottom = Math.min(barBottom, actorTop - this.layout.gateY - HUD.gate.spinActorGap);
+        }
+        return { x: HUD.gate.x + HUD.gate.width / 2, y: this.layout.gateY + barBottom };
     }
     destroy() {
         this.patrolVisuals.destroy();
@@ -267,6 +291,7 @@ export class VillageWorld {
         this.zhaoVisuals.stroll.reset();
         this.ernanVisuals.stroll.reset();
         this.zhaiyiVisuals.stroll.reset();
+        this.erbaiVisuals.stroll.reset();
         this.heroTip.hide();
         this.deliveryTip.hide();
         this.nextHeroSpeech = HERO_SPEECH.first;
@@ -284,23 +309,40 @@ export class VillageWorld {
         this.villageBuildingAmbient.reset();
         this.freshBuildingVillage = true;
     }
+    syncRoad(presentingBattle: boolean) {
+        const road = (presentingBattle ? this.game.presentationBattle?.road : undefined) ?? spreadStraightRoad;
+        if (this.road !== road) {
+            this.road = road;
+            this.relayout(this.layout);
+        }
+    }
     relayout(next: GameLayout) {
-        const previous = this.layout, scene = layoutVillage(next);
+        const previous = this.layout, scene = layoutVillage(next, this.road);
         this.walkNavigation = this.navigation(scene);
         this.motion.relayout(this.walkNavigation, scene.stops, p => ({ x: p.x, y: next.worldY(previous.referenceY(p.y)) }));
-        for (const visual of [this.heroVisuals, this.deliveryVisuals, this.songLeiVisuals, this.zhaoVisuals, this.ernanVisuals, this.zhaiyiVisuals])
+        for (const visual of [this.heroVisuals, this.deliveryVisuals, this.songLeiVisuals, this.zhaoVisuals, this.ernanVisuals, this.zhaiyiVisuals, this.erbaiVisuals])
             visual.stroll.relayout(previous, next, this.walkNavigation);
         this.layout = next;
         this.scene = scene;
         this.backgroundKey = "";
         this.props.forEach((p, i) => {
             const at = scene.props[i];
+            if (!at) {
+                p.node.visible = false;
+                const occluder = p.visual?.occluder();
+                if (occluder) occluder.node.visible = false;
+                return;
+            }
+            if (p.id.startsWith("tower:")) p.node.visible = true;
             p.y = at.ground ? -1 : at.y;
             p.node.pos(at.x, at.y);
             p.node.scaleX = p.node.scaleY = at.visualScale;
+            if (p.id === HERO_COMMITTEE_PROP && this.committeeFlag)
+                this.committeeFlag.pos(scene.straight ? p.node.width : 0, 0).scale(scene.straight ? -1 : 1, 1);
         });
     }
     sync(s: GameState, preserveOverlay: boolean) {
+        this.buildingHints = villageBuildingActionHints(s, actionHintsBlocked(this.game));
         if (!preserveOverlay)
             this.motion.sync(s, this.game.battle ? this.game.battle.base.towers : s.towers, s.phase === "DAY" ? this.essence?.person : undefined);
         this.thoughts.sync(s);
@@ -312,14 +354,6 @@ export class VillageWorld {
     }
     hideSpeech() { this.thoughts.current = this.shownThought = null; this.speechTip.hide(); }
     drawScenery(night: boolean) {
-        const sign = this.scene.friendshipSign;
-        if (sign) {
-            const fifth = this.game.state?.towers[4].kind;
-            const at = !night && (!fifth || fifth === "STONE") ? sign.resting : sign.active;
-            const item = this.props.find(p => p.id === sign.prop.id)!;
-            sign.prop.x = at.x; sign.prop.y = item.y = at.y;
-            item.node.pos(at.x, at.y);
-        }
         const key = night ? "night" : "day";
         if (this.backgroundKey === key)
             return;
@@ -328,29 +362,44 @@ export class VillageWorld {
         this.scenery.graphics.clear();
         const { mapTop, gateY, footerTop, height } = this.layout;
         const tint = night ? WORLD_ART.nightTint : WORLD_ART.dayTint;
-        const texture = this.art.get(WORLD_ART.terrain), terrain = this.art.contentBounds(WORLD_ART.terrain);
-        const uv = texture.uv, wallV = uv[1] + (uv[5] - uv[1]) * (terrain.pivot.y / terrain.sourceSize.h);
+        const frame = this.scene.straight ? WORLD_ART.straightTerrain : this.scene.revised ? WORLD_ART.springTerrain : WORLD_ART.terrain;
+        const texture = this.art.get(frame), terrain = this.art.contentBounds(frame);
+        const uv = texture.uv, uvPerRow = (uv[5] - uv[1]) / terrain.sourceSize.h;
+        const wallV = uv[1] + uvPerRow * terrain.pivot.y;
+        const edge = this.scene.straight ? WORLD_ART.straightEdgeRows : null;
+        const topV = edge ? uv[1] + uvPerRow * edge.north : uv[1];
+        const bottomV = edge ? uv[5] - uvPerRow * edge.south : uv[5];
         const graphics = this.scenery.graphics;
         graphics.drawRect(0, 0, LAYOUT.width, height, C.grass);
-        // 沿北端镜像铺同一贴图到屏幕边缘，接缝处共享同一行，HUD 下保留正常尺寸的地表。
+        // 直道采独立地表延展，两端与主图共用接缝行。旧地图仍用原有采样。
         if (mapTop > 0) {
-            const northV = uv[1] + (wallV - uv[1]) * mapTop / (gateY - mapTop);
+            const span = (wallV - topV) * mapTop / (gateY - mapTop);
+            const northV = edge ? Math.max(uv[1], topV - span) : topV + span;
             graphics.drawTexture(texture, 0, 0, LAYOUT.width, mapTop, null, 1, tint, null,
-                [uv[0], northV, uv[2], northV, uv[4], uv[1], uv[6], uv[1]]);
+                [uv[0], northV, uv[2], northV, uv[4], topV, uv[6], topV]);
         }
         // 同一不旋转图集帧的两段共享墙脚像素和屏幕坐标，保持土路与动态对象在所有比例下对齐。
         graphics.drawTexture(texture, 0, mapTop, LAYOUT.width, gateY - mapTop, null, 1, tint, null,
-            [uv[0], uv[1], uv[2], uv[3], uv[4], wallV, uv[6], wallV]);
+            [uv[0], topV, uv[2], topV, uv[4], wallV, uv[6], wallV]);
         graphics.drawTexture(texture, 0, gateY, LAYOUT.width, footerTop - gateY, null, 1, tint, null,
-            [uv[0], wallV, uv[2], wallV, uv[4], uv[5], uv[6], uv[7]]);
+            [uv[0], wallV, uv[2], wallV, uv[4], bottomV, uv[6], bottomV]);
         // 南端沿末行续铺地表。最多只采居民区，短屏的安全区也不会映出城墙或截到图集邻图。
-        const southV = uv[5] - (uv[5] - wallV) * Math.min(1, (height - footerTop) / (footerTop - gateY));
+        const span = (bottomV - wallV) * Math.min(1, (height - footerTop) / (footerTop - gateY));
+        const southV = edge ? Math.min(uv[5], bottomV + span) : bottomV - span;
         graphics.drawTexture(texture, 0, footerTop, LAYOUT.width, height - footerTop, null, 1, tint, null,
-            [uv[0], uv[7], uv[2], uv[5], uv[4], southV, uv[6], southV]);
+            [uv[0], bottomV, uv[2], bottomV, uv[4], southV, uv[6], southV]);
         const shadow = WORLD_ART.shadow;
         for (const prop of this.scene.props) {
             if (night && DAY_ONLY_PROPS.has(prop.id)) continue;
             if (prop.ground || prop.id.startsWith("wall:") || prop.id.startsWith("deco:")) continue;
+            const ground = prop.id.startsWith("tower:") ? WORLD_ART.buildingGround.tower
+                : DAY_ONLY_PROPS.has(prop.id) ? WORLD_ART.buildingGround.house : null;
+            const footprint = prop.footprint;
+            if (ground && footprint) {
+                graphics.drawTexture(this.art.get(ground.frame), footprint.left - ground.side, footprint.top - ground.back,
+                    footprint.right - footprint.left + ground.side * 2,
+                    footprint.bottom - footprint.top + ground.back + ground.front, null, 1, tint);
+            }
             const width = prop.size * shadow.buildingWidth;
             const image = this.ui.image(this.scenery, "shadow_actor", prop.x - width * shadow.centerX + shadow.x, prop.y - width * shadow.centerY + shadow.y, width, width, false);
             image.alpha = shadow.alpha;
@@ -368,7 +417,8 @@ export class VillageWorld {
                 : this.game.battle?.heroesAtGate === true;
             this.props.forEach(p => p.visual?.advance(visualTime, s?.phase === "NIGHT",
                 p.id === "building:gate" && gateTraffic));
-            if (daylight) this.villageBuildingAmbient.advance(visualTime, false, false);
+            if (daylight) this.villageBuildingAmbient.advance(visualTime, false, false,
+                s.phase === "DAY" && s.people.some(p => p.job === "SEWING" && isAvailableAdult(s, p)));
         }
         const battle = this.game.battle;
         if (battle !== this.lastBattle) {
@@ -383,18 +433,19 @@ export class VillageWorld {
             this.sceneSeconds += visualDelta;
             if (this.motion.update(visualDelta)) this.motion.sync(s, battle ? battle.base.towers : s.towers, s.phase === "DAY" ? this.essence?.person : undefined);
             if (s.phase === "DAY" && !this.residentCuesBlocked) {
-                this.heroVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
+                if (heroAvailable(s, HERO.actorId)) this.heroVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
                 this.heroTip.advance(visualDelta);
                 this.nextHeroSpeech = Math.max(0, this.nextHeroSpeech - visualDelta);
-                if (s.deliveryUnlocked) {
+                if (heroAvailable(s, DELIVERY_HERO.actorId)) {
                     this.deliveryVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
                     this.deliveryTip.advance(visualDelta);
                     this.nextDeliverySpeech = Math.max(0, this.nextDeliverySpeech - visualDelta);
                 }
-                if (s.songLeiUnlocked) this.songLeiVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
-                if (s.zhaiyiUnlocked) this.zhaiyiVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
-                if (s.ernanUnlocked) this.ernanVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
-                if (s.zhaoUnlocked) this.zhaoVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
+                if (heroAvailable(s, SONGLEI.actorId)) this.songLeiVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
+                if (heroAvailable(s, ZHAIYI.actorId)) this.zhaiyiVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
+                if (heroAvailable(s, ERBAI.actorId)) this.erbaiVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
+                if (heroAvailable(s, ERNAN.actorId)) this.ernanVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
+                if (heroAvailable(s, ZHAO.actorId)) this.zhaoVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
                 const visible = (id: string) => {
                     if (!this.motion.visiblePeople.some(p => p.id === id)) return false;
                     const pose = this.motion.get(id);
@@ -410,9 +461,9 @@ export class VillageWorld {
                     if (!this.crying.current && !speaking) this.thoughts.update(s, visualDelta, visible);
                     this.speechTip.advance(visualDelta);
                     if (!speaking && !this.thoughts.current && !this.crying.current) {
-                        if (!this.nextHeroSpeech && this.heroVisuals.stroll.standing && this.showHeroSpeech(this.heroVisuals.body, this.heroTip, HERO_SPEECH.lines))
+                        if (heroAvailable(s, HERO.actorId) && !this.nextHeroSpeech && this.heroVisuals.stroll.standing && this.showHeroSpeech(this.heroVisuals.body, this.heroTip, HERO_SPEECH.lines))
                             this.nextHeroSpeech = HERO_SPEECH.interval + Math.random() * HERO_SPEECH.variance;
-                        else if (s.deliveryUnlocked && !this.nextDeliverySpeech && this.deliveryVisuals.stroll.standing &&
+                        else if (heroAvailable(s, DELIVERY_HERO.actorId) && !this.nextDeliverySpeech && this.deliveryVisuals.stroll.standing &&
                             this.showHeroSpeech(this.deliveryVisuals.body, this.deliveryTip, DELIVERY_SPEECH.lines))
                             this.nextDeliverySpeech = DELIVERY_SPEECH.interval + Math.random() * DELIVERY_SPEECH.variance;
                     }
@@ -444,9 +495,12 @@ export class VillageWorld {
         const events = this.game.takeCombatFeedback();
         this.feedback.sync(presentation, events);
         this.blast.update(this.layout, presentation, events, this.feedback.time, panelOpen);
+        this.restBadges.update(null, []);
         this.bellAura.visible = false;
         this.bellAura.graphics.clear();
         this.people.forEach(n => n.visible = false);
+        this.workBadges.forEach(n => n.visible = false);
+        this.buildingBadges.forEach(n => n.visible = false);
         this.enemies.forEach(n => n.visible = false);
         this.actorShadows.forEach(n => n.visible = false);
         this.qualityRings.forEach(({ plane }) => plane.visible = false);
@@ -458,10 +512,30 @@ export class VillageWorld {
         if (this.residentCuesBlocked) { this.hideSpeech(); this.heroTip.hide(); this.deliveryTip.hide(); this.crying.dismiss(); }
         if (s?.phase !== "DAY" && this.essence) { this.essence = null; this.essenceTip.hide(); }
         const depth = this.props.slice();
-        this.factoryLight.alpha = .64 + .36 * Math.sin(this.sceneSeconds * 3.4);
         const booth = this.props.find(item => item.id === PATROL_PROP)!;
-        booth.node.visible = !!s;
-        booth.node.mouseEnabled = !!s && !panelOpen;
+        booth.node.visible = !!s && !night;
+        booth.node.mouseEnabled = booth.node.visible && s?.phase === "DAY" && !panelOpen;
+        const spin = battle?.patrol?.spin, countdown = this.patrolCountdown;
+        countdown.visible = !!spin?.countdownEntry && !battle?.outcome;
+        if (countdown.visible && spin && battle) {
+            const wait = spin.secondsUntil(battle.tick);
+            const seconds = Math.max(1, Math.ceil(wait / RULE.battleSpeed));
+            const caption = spin.flying ? "飞行中" : this.game.patrolAiming ? "松手发射" : spin.canGather ? "按住村民下拉" : `准备中 · ${seconds}秒`;
+            if (this.patrolStatus.text !== caption) this.patrolStatus.text = caption;
+            const fill = spin.canGather || spin.flying ? 1 : Math.max(0, 1 - wait / battle.patrol!.stats.seconds);
+            const notch = Math.round(fill * 150), key = `${notch}:${spin.canGather}`;
+            if (this.patrolChargeKey !== key) {
+                this.patrolChargeKey = key;
+                const g = this.patrolCharge.graphics;
+                g.clear(); g.drawRect(0, 0, 150, 5, C.lockedRim);
+                if (notch > 0) g.drawRect(0, 0, notch, 5, spin.canGather ? C.green : C.gold);
+            }
+            // 地面操作牌放在双人脚点下，避开城门耐久条和演员头部。
+            const belowActors = 47, footerGap = 26;
+            const statusY = Math.min(this.layout.footerTop - countdown.height - footerGap, this.layout.worldY(spin.center.y) + belowActors);
+            countdown.pos(spin.center.x - countdown.width / 2, statusY);
+            depth.push({ id: countdown.name, y: Infinity, node: countdown, ground: true });
+        }
         if (!s) {
             this.patrolVisuals.update(null, this.layout);
             this.heroVisuals.update(null, this.layout, []);
@@ -469,6 +543,7 @@ export class VillageWorld {
             this.songLeiVisuals.update(null, this.layout, []);
             this.ernanVisuals.update(null, this.layout, []);
             this.zhaiyiVisuals.update(null, this.layout, []);
+            this.erbaiVisuals.update(null, this.layout, []);
             this.zhaoVisuals.update(null, this.layout, [], 0, false, false);
             this.rage.update(null, []);
             this.shield.reset();
@@ -477,25 +552,14 @@ export class VillageWorld {
             return false;
         }
         for (const p of this.props) {
+            if (p.id.startsWith("tower:") && !this.scene.pads[Number(p.id.split(":")[1])]) continue;
             if (DAY_ONLY_PROPS.has(p.id)) p.node.visible = !night;
             if (p.id === HERO_COMMITTEE_PROP || p.id === FACTORY_PROP) p.node.mouseEnabled = s.phase === "DAY" && !panelOpen;
             let kind: BuildingLook | null = null, level = 0, damaged = false, facing = 1;
             let flag: TowerFlag | undefined;
-            if (p.id === PATROL_PROP) {
+            if (p.id === PATROL_PROP && p.node.visible) {
                 kind = "PATROL";
                 level = s.patrol.level;
-                const size = p.node.width;
-                const timer = this.patrolTimer!, glow = this.patrolGlow!, patrol = battle?.patrol;
-                timer.visible = !!battle && !battle.patrol?.rapid;
-                timer.text = patrol?.spin?.canGather ? "按住后拉" : patrol?.spin?.flying ? "出击中" :
-                    patrol ? `${Math.ceil(patrol.secondsUntil(battle!.tick))} 秒` : "待任命";
-                glow.visible = !!battle;
-                if (glow.visible) {
-                    glow.graphics.clear();
-                    glow.graphics.drawEllipse(size * .37, size * .51, size * .22, size * .19, "rgba(255,151,175,0.20)", null, 0);
-                }
-                glow.alpha = .55 + .45 * Math.sin(this.sceneSeconds * 4);
-
             }
             if (p.id === "building:gate") {
                 damaged = (battle ? battle.gate : s.gate) / gateCapacity(s) < .35;
@@ -517,13 +581,28 @@ export class VillageWorld {
                 level = s.houses;
             }
             p.visual?.sync(kind, level, this.freshBuildingVillage, damaged, facing);
-            if (p.id.startsWith("tower:")) p.visual!.syncPennant(flag, facing);
+            if (p.id.startsWith("tower:")) p.visual!.syncPennant(flag, facing, this.scene.spreadRows && (p.id === "tower:0" || p.id === "tower:1"));
             if (!panelOpen && !this.game.pauses.size) p.visual?.beginVisibleUpgrade();
             if (HOUSE_TIP_NAMES[p.id]) {
                 const { node, bounds } = p.visual!.bodyRegion();
                 node.localToGlobal(this.hitTop.setTo(bounds.x, bounds.y), false, p.node);
                 node.localToGlobal(this.hitBottom.setTo(bounds.x + bounds.width, bounds.y + bounds.height), false, p.node);
                 (p.node.hitArea as Laya.Rectangle).setTo(this.hitTop.x, this.hitTop.y, this.hitBottom.x - this.hitTop.x, this.hitBottom.y - this.hitTop.y);
+            }
+            const badge = this.buildingBadges.get(p.id), hints = this.buildingHints;
+            const pending = p.id === HOUSE_PROP ? hints?.house : p.id === FACTORY_PROP ? hints?.factory
+                : p.id === PATROL_PROP ? hints?.patrol : hints?.committee;
+            if (badge && pending && p.node.visible && s.phase === "DAY" && !panelOpen) {
+                const body = p.visual?.bodyRegion();
+                const owner = body?.node ?? p.node;
+                const bounds = body?.bounds ?? p.node.getGraphicBounds(false, this.badgeBounds);
+                const anchor = this.hitTop.setTo(bounds.x + bounds.width, bounds.y);
+                owner.localToGlobal(anchor, false, this.world);
+                const { size, inset } = HUD.actionDot;
+                const right = LAYOUT.width - this.layout.rightInset - size - inset;
+                badge.pos(Math.max(inset, Math.min(anchor.x - size * .5, right)), anchor.y - size * .35);
+                badge.visible = true;
+                depth.push({ id: badge.name, y: Infinity, node: badge, ground: true });
             }
             const extra = p.visual?.occluder();
             if (extra) {
@@ -533,7 +612,7 @@ export class VillageWorld {
             }
         }
         for (const p of this.props)
-            if (p.id.startsWith("tower:"))
+            if (p.id.startsWith("tower:") && this.scene.pads[Number(p.id.split(":")[1])])
                 p.visual!.updateAttack(presentation, Number(p.id.split(":")[1]), this.feedback.shots.keys(), this.feedback.presentationTick * RULE.step, y => this.layout.worldY(y));
         this.projectiles.update(presentation, this.layout, this.scene.pads, index => this.props.find(p => p.id === `tower:${index}`)!.visual!.launchPoint(), this.feedback, enemy => enemyImpactLift(this.art, enemy));
         if (this.feedback.takeDefeatCue() && !this.game.pauses.size) this.playDefeat?.();
@@ -547,13 +626,13 @@ export class VillageWorld {
             const model = villagerModel(p), walkingClip = pose.clip.endsWith("_walk");
             const facing = walkingClip ? this.art.walk(model, pose.direction) : { clip: pose.clip, mirror: false };
             const scale = this.layout.personScale * RESIDENT_ART_SCALE;
-            const baseSize = p.adult ? 56 : p.growth === 0 ? 42 : 48;
+            const baseSize = p.adult ? 56 : 42;
             const size = p.adult && walkingClip
                 ? this.art.widthForVisibleHeight(this.art.animation(this.art.walk(model, "DOWN").clip).restFrame,
                     WORLD_ART.villageActor.standingHeight) / scale
                 : baseSize;
             const travel = { distance: pose.walkDistance,
-                cycleDistance: (p.adult ? MOTION.adultSpeed : MOTION.childSpeed) * WORLD_ART.villageActor.walkCycleSeconds };
+                cycleDistance: MOTION.adultSpeed * WORLD_ART.villageActor.walkCycleSeconds };
             const frame = walkingClip ? this.walkAnimation.frameAt(p.id, { ...pose, travel }, facing.clip, size * scale, this.layout, this.sceneSeconds)
                 : this.art.frameId(facing.clip, pose.elapsed, pose.animated);
             this.art.applyFrame(n, frame, size);
@@ -561,7 +640,7 @@ export class VillageWorld {
             n.pos(pose.x, pose.y);
             n.scale((facing.mirror ? -1 : 1) * scale, scale);
             const badge = this.workBadges[i];
-            badge.visible = n.visible && s.phase === "DAY" && p.adult && p.job === "SEWING" && pose.heartElapsed === null;
+            badge.visible = n.visible && s.phase === "DAY" && isAvailableAdult(s, p) && pose.walkingToWork;
             if (badge.visible) {
                 const size = FACTORY_YARD.wrenchSize;
                 badge.pos(bounds.x + (bounds.width - size * (facing.mirror ? -1 : 1)) / 2, bounds.y - size - FACTORY_YARD.wrenchGap);
@@ -629,14 +708,14 @@ export class VillageWorld {
             this.cryIcon.visible = true;
         }
         if (battle && this.art.ready("night")) {
-            const ringing = !battle.outcome && battle.bellTicks > 0 && (battle.tactic.effect === "ATTACK_SPEED" || battle.tactic.effect === "MULTI_TARGET");
+            const ringing = !battle.outcome && battle.bellTicks > 0 && (battle.tactic?.effect === "ATTACK_SPEED" || battle.tactic?.effect === "MULTI_TARGET");
             if (ringing) {
                 this.bellAura.visible = true;
                 // 相位只跟随战斗tick，暂停和打开面板时冻结；最多四圈，不新增图片、计时器或逐帧节点。
                 const pulse = Math.sin(battle.tick * RULE.step * Math.PI * 2);
                 battle.base.towers.forEach((tower, i) => {
                     const pad = this.scene.pads[i];
-                    if (tower.kind && tower.operator)
+                    if (pad && tower.kind && tower.operator)
                         this.bellAura.graphics.drawCircle(pad.x, pad.y - 40, 46 + pulse * 4, "rgba(246,207,114,0.12)", "#f6cf72", 3);
                 });
             }
@@ -683,22 +762,43 @@ export class VillageWorld {
         const rageDepth = this.rage.update(battle, this.props.filter(p => p.id.startsWith("tower:")).map(p => ({ node: p.node, visual: p.visual! })));
         const shieldDepth = this.shield.update(battle, { node: gate.node, visual: gate.visual! }, this.layout, events);
         const summonDepth = this.summon.update(presentation, this.layout, events, this.feedback.time);
-        const patrolDepth = this.patrolVisuals.update(presentation, this.layout, events, this.feedback.time, panelOpen);
+        const presentedSpin = presentation?.patrol?.spin;
+        // 旧夜仍用原房门坐标投影行进路线，战斗画面上的房屋统一隐藏。
+        const legacyBooth = presentedSpin && !presentedSpin.countdownEntry ? booth.node : undefined;
+        const patrolDepth = this.patrolVisuals.update(presentation, this.layout, events, this.feedback.time, panelOpen, legacyBooth);
         const dayHero = s.phase === "DAY" && !night;
-        const heroDepth = this.heroVisuals.update(presentation, this.layout, events, this.feedback.time, dayHero, !this.residentCuesBlocked);
+        const heroDepth = this.heroVisuals.update(presentation, this.layout, events, this.feedback.time, dayHero && heroAvailable(s, HERO.actorId), !this.residentCuesBlocked);
         const deliveryDepth = this.deliveryVisuals.update(presentation, this.layout, events, this.feedback.time,
-            this.feedback.presentationTick, dayHero && s.deliveryUnlocked === true, !this.residentCuesBlocked);
+            this.feedback.presentationTick, dayHero && heroAvailable(s, DELIVERY_HERO.actorId), !this.residentCuesBlocked);
         const songLeiDepth = this.songLeiVisuals.update(presentation, this.layout, events, this.feedback.time,
-            dayHero && s.songLeiUnlocked === true, !this.residentCuesBlocked);
+            dayHero && heroAvailable(s, SONGLEI.actorId), !this.residentCuesBlocked);
         const ernanDepth = this.ernanVisuals.update(presentation, this.layout, events, this.feedback.time,
-            dayHero && s.ernanUnlocked === true, !this.residentCuesBlocked);
+            dayHero && heroAvailable(s, ERNAN.actorId), !this.residentCuesBlocked);
         const zhaiyiDepth = this.zhaiyiVisuals.update(presentation, this.layout, events, this.feedback.time,
-            dayHero && s.zhaiyiUnlocked === true, !this.residentCuesBlocked);
+            dayHero && heroAvailable(s, ZHAIYI.actorId), !this.residentCuesBlocked);
         const zhaoDepth = this.zhaoVisuals.update(presentation, this.layout, events, this.feedback.time,
-            dayHero && s.zhaoUnlocked === true, !this.residentCuesBlocked);
-        [...depth, ...zhaoDepth, ...rageDepth, ...shieldDepth, ...summonDepth, ...patrolDepth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...ernanDepth, ...zhaiyiDepth]
+            dayHero && heroAvailable(s, ZHAO.actorId), !this.residentCuesBlocked);
+        const erbaiDepth = this.erbaiVisuals.update(presentation, this.layout, events, this.feedback.time,
+            dayHero && heroAvailable(s, ERBAI.actorId), !this.residentCuesBlocked);
+        const heroBodies = [
+            [HERO.actorId, this.heroVisuals.body], [DELIVERY_HERO.actorId, this.deliveryVisuals.body],
+            [SONGLEI.actorId, this.songLeiVisuals.body], [ERNAN.actorId, this.ernanVisuals.body],
+            [ZHAIYI.actorId, this.zhaiyiVisuals.body], [ZHAO.actorId, this.zhaoVisuals.body],
+            [ERBAI.actorId, this.erbaiVisuals.body]
+        ] as const;
+        for (const [id, body] of heroBodies) {
+            const life = s.heroCards?.living[id];
+            const aging = dayHero && life && heroIsElder(life) ? this.agingFilter : null;
+            if (body.filters?.[0] !== aging?.[0]) body.filters = aging;
+        }
+        if (battle?.scheduler && !battle.outcome) {
+            this.restBadges.update(battle.scheduler, [this.heroVisuals.body, this.songLeiVisuals.body,
+                this.deliveryVisuals.body, this.zhaoVisuals.body, this.ernanVisuals.body,
+                this.zhaiyiVisuals.body, this.erbaiVisuals.body]);
+        }
+        [...depth, ...zhaoDepth, ...rageDepth, ...shieldDepth, ...summonDepth, ...patrolDepth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth]
             .sort(compareDepth).forEach((p, i) => p.node.zIndex = i);
-        this.interaction.update((dayHero ? [...depth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...zhaoDepth, ...ernanDepth, ...zhaiyiDepth] : depth).sort(compareDepth));
+        this.interaction.update((dayHero ? [...depth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...zhaoDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth] : depth).sort(compareDepth));
         return events.some(event => event.type === "mercy");
     }
 }

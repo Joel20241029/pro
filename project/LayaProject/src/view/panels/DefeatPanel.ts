@@ -31,7 +31,7 @@ export function drawGameOver(ctx: PanelContext, state: GameState) {
 
     const stat = (node: Laya.Sprite, x: number, width: number, name: string, value: number, unit: string) => {
         text(node, name, x, 61, width, 33, 26, C.muted).align = "center";
-        text(node, `${value} ${unit}`, x, 95, width, 51, 37, C.ink, true).align = "center";
+        text(node, `${value} ${unit}`, x, 94, width, 44, 37, C.ink, true).align = "center";
     };
     const village = card("DefeatVillage", 307, 152);
     text(village, "本局村庄", 26, 12, 300, 44, 33, C.ink, true);
@@ -41,8 +41,8 @@ export function drawGameOver(ctx: PanelContext, state: GameState) {
     stat(village, 208, 184, "迎来孩子", state.stats.births, "人");
     stat(village, 396, 184, "荣休村民", state.stats.retirees, "位");
     const history = card("DefeatHistory", 474, 54);
-    text(history, `最长坚守 ${state.legacy.bestNight} 夜`, 22, 5, 260, 44, 25, C.muted).align = "center";
-    text(history, `累计出生 ${state.legacy.births} 人`, 310, 5, 263, 44, 25, C.muted).align = "center";
+    text(history, `最长坚守 ${state.legacy.bestNight} 夜`, 22, 9, 260, 36, 25, C.muted).align = "center";
+    text(history, `累计出生 ${state.legacy.births} 人`, 310, 9, 263, 36, 25, C.muted).align = "center";
 
     const buttonY = box.height - DEFEAT.buttonHeight - UI.action.bottom;
     ctx.ui.centerButton(box, "重新开村", buttonY, () => ctx.open({ type: "restart" }),

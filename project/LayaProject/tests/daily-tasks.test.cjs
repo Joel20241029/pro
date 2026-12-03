@@ -52,6 +52,8 @@ test('generated tasks remain unchanged on same date, carry one small reward each
     for (let seed=1;seed<=35;seed++) {
         const s = village(seed);
         s.coins = 150; s.gate -= 20;
+        // 生成覆盖需要可完成的战斗任务，给翻倍后的来敌安排足够火力。
+        s.towers[0].level = 8; s.towers[1].level = 8;
         const baseline = clone(s);
         prepareDailyTasks(s,today);
         assert.equal(s.dailyTasks.tasks.length, DAILY_TASKS.limit);
@@ -93,10 +95,10 @@ test('full repair charges once at the single-repair price including the last par
         assert.equal(s.dailyTasks.tasks[0].progress, 1);
         assert.throws(() => applyCommand(s,command));
     }
-    const s = village(); s.gate = 80; s.coins = 23;
+    const s = village(); s.gate = 80; s.coins = 20;
     assert.throws(() => applyCommand(s,{type:'REPAIR',full:true}));
-    assert.deepEqual([s.gate,s.coins],[80,23]);
-    applyCommand(s,{type:'REPAIR'}); assert.deepEqual([s.gate,s.coins],[120,15]);
+    assert.deepEqual([s.gate,s.coins],[80,20]);
+    applyCommand(s,{type:'REPAIR'}); assert.deepEqual([s.gate,s.coins],[120,13]);
 });
 test('old combat task goals still load alongside the dense-wave ranges', () => {
     const s = attach(village(), [{ kind: 'kills', goal: 12 }, { kind: 'enemyKind', goal: 4, enemy: 'enemy_raider' }]);
@@ -119,6 +121,18 @@ test('generation rejects won-night and tower goals in a doomed next wave and rej
         assert.deepEqual(s.dailyTasks.tasks, []);
         assert(validDailyTaskDay(s.dailyTasks));
     }
+});
+test('battle tasks stay available when arrivals extend past the old forecast window', () => {
+    const s = village();
+    s.day = 24;
+    s.completed = s.legacy.bestNight = 23;
+    s.wave = generateWave(s);
+    s.gateLevel = 12;
+    s.gate = gateCapacity(s);
+    for (const tower of s.towers) if (tower.kind) tower.level = 20;
+    assert(s.wave.entries.at(-1).tick > 3600);
+    prepareDailyTasks(s, today);
+    assert(['win', 'kills', 'gateHealth', 'gateHits', 'enemyKind', 'enemyTypes'].includes(s.dailyTasks.tasks[0]?.kind));
 });
 test('construction and family progress advance only for real successful changes', () => {
     const s=attach(village(), [{kind:'towerBuild'},{kind:'repair'},{kind:'marriage'}]);
@@ -160,7 +174,7 @@ test('factory tasks count locked contributions on victory and preserve prior pro
 });
 test('successful combat counts actual kills, useful tower hits and successful tactic uses; no credit for defeat', () => {
     const s=attach(village(),[{kind:'kills',goal:6},{kind:'towersHit',goal:2},{kind:'casts'}]);
-    s.towers[0].level=2; s.towers[1].level=4;
+    s.towers[0].level=8; s.towers[1].level=8;
     applyCommand(s,{type:'NIGHT'});
     const combat = new DailyTaskCombat(), battle = new BattleSimulation(s,combat);
     assert(battle.bell());

@@ -1,9 +1,12 @@
+import { walkDirection } from "../view/VillagerAppearance";
+import type { FieldContact, FieldOrder } from "./HeroScheduler";
 import { HERO_TUNING } from "../config/ZhaoHeroConfig";
+import { heroBaseDamage } from "../config/HeroTeamConfig";
 import { ExtendedHeroSortie, HERO, SLOWER_HERO_SORTIE, SONGLEI } from "../config/HeroConfig";
-import type { WaveRhythm } from "../config/DefenseConfig";
+import { heroPressureAction, straightHeroDamage, straightHeroEffects, usesSustainedCombat, type HeroCombatMode, type WaveRhythm } from "../config/DefenseConfig";
 import { ENEMIES } from "../config/EnemyConfig";
 import { RULE } from "../config/RuleConfig";
-import { PATH_LENGTH, pointAt, roadFootprintBounds, RoadPoint } from "./BattleRoad";
+import { legacyRoad, type BattleRoad, type RoadPoint } from "./BattleRoad";
 import type { Enemy } from "./BattleSimulation";
 import { enemyPower } from "./Growth";
 import { waveDifficulty } from "./WaveDifficulty";
@@ -17,17 +20,17 @@ type Motion = "idle" | "walk" | "attack";
 export type HeroTarget = { enemy: Enemy; at: RoadPoint };
 export type HeroHit = { at: RoadPoint; hurt: Enemy[]; strike: 0 | 1; direction: Direction; electric?: true };
 
-const MOUTH = pointAt(PATH_LENGTH);
 const FOOTPRINT = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
 /** 独立战斗随机域，同一夜读档重试可复演，调整抽样不影响村民或敌阵。 */
 const PARALYSIS_SEED = 0x50415241;
 const DIRECTIONS: Record<Direction, RoadPoint> = {
     UP: { x: 0, y: -1 }, DOWN: { x: 0, y: 1 }, LEFT: { x: -1, y: 0 }, RIGHT: { x: 1, y: 0 }
 };
-/** 村委会预览与战斗快照共用单瓶伤害，按当夜成长取整。 */
+/** 村委会预览与战斗快照共用单击伤害，保留已开打的旧夜成长算法。 */
 export function heroStrikeDamage(day: number, rhythm: WaveRhythm | undefined, solo = true, electric = false, balanced = true) {
+    if (usesSustainedCombat(rhythm)) return heroBaseDamage(electric ? SONGLEI.actorId : HERO.actorId, rhythm);
     return Math.floor((electric ? (balanced ? HERO_TUNING.electric : SONGLEI.damage) : solo ? (balanced ? HERO_TUNING.bottle : HERO.duel.bottleDamage) : HERO.bottleDamage) *
-        (rhythm === undefined ? enemyPower(day) : waveDifficulty(day, rhythm).health));
+        (rhythm === undefined ? enemyPower(day) : waveDifficulty(day, rhythm).health) * straightHeroDamage(day, rhythm));
 }
 
 export function paralyzed(enemy: Enemy, tick: number) {
@@ -57,21 +60,27 @@ export class HeroSortie {
     private readonly walkTempo: number;
     private readonly attackTicks: number;
     private readonly strikeTicks: number[];
+    private readonly reach: number;
     private lockedTarget: number | null = null;
     private attackAt: number | null = null;
     private nextAttackAt = 0;
     private started: boolean;
 
     constructor(readonly damage: number, reinforced: boolean, extended?: ExtendedHeroSortie, private readonly solo = false,
-        readonly actorId: typeof HERO.actorId | typeof SONGLEI.actorId = HERO.actorId, private readonly team?: HeroTour) {
+        readonly actorId: typeof HERO.actorId | typeof SONGLEI.actorId = HERO.actorId, private readonly team?: HeroTour,
+        private readonly road: BattleRoad = legacyRoad, private readonly intense: HeroCombatMode = false, fightScale = 1) {
         const pace = extended === SLOWER_HERO_SORTIE ? HERO.slowerPace : 1;
         this.movementScale = (extended ? HERO.extendedMovementScale : reinforced ? HERO.movementScale : 1) * pace;
-        this.sortieTicks = Math.round((team?.fightSeconds ?? (extended ? HERO.extendedSortieSeconds : HERO.sortieSeconds)) / RULE.step);
+        this.sortieTicks = Math.round((team?.fightSeconds ?? (extended ? HERO.extendedSortieSeconds : HERO.sortieSeconds)) * fightScale / RULE.step);
         this.restTicks = Math.round((team?.restSeconds ?? HERO.restSeconds) / RULE.step);
         this.phaseEndsAt = this.sortieTicks;
         this.started = team === undefined;
         this.walkTempo = extended ? HERO.extendedWalkTempo * pace : 1;
-        this.attackTicks = Math.round((this.electric ? SONGLEI.interval : solo ? HERO.duel.interval : HERO.attackSeconds) / RULE.step);
+        const action = heroPressureAction(intense);
+        this.reach = action?.meleeReach ?? 1;
+        const paceOfAttack = this.electric ? (action?.electricInterval ?? 1)
+            : (straightHeroEffects(intense)?.bottleInterval ?? 1);
+        this.attackTicks = Math.round((this.electric ? SONGLEI.interval : solo ? HERO.duel.interval : HERO.attackSeconds) * paceOfAttack / RULE.step);
         // 四帧映射到当轮时长，命中始终与两张实际接触帧对齐。
         this.strikeTicks = HERO.strikeFrames.map(frame => Math.ceil(this.attackTicks * frame / HERO.attackFrames));
     }
@@ -87,7 +96,17 @@ export class HeroSortie {
         return this.phase === "returning" ? 0 : Math.max(0, this.phaseEndsAt - tick) * RULE.step;
     }
 
-    advance(tick: number, targets: readonly HeroTarget[]): HeroHit | null {
+    get fieldSpeed() { return this.electric ? SONGLEI.walkSpeed : HERO.walkSpeed * this.movementScale; }
+    get fieldReadyAt() { return this.nextAttackAt; }
+    fieldBusy(tick: number) { return this.attackAt !== null && tick < this.attackAt + this.attackTicks; }
+    fieldContact(tick: number): FieldContact | undefined {
+        if (this.attackAt === null) return;
+        const at = this.attackAt + (this.strikeTicks.find(offset => this.attackAt! + offset >= tick) ?? -1);
+        if (at >= tick) return { seq: this.lockedTarget!, tick: at, origin: this.position, range: (this.electric ? SONGLEI.hitRange : HERO.hitRange) * this.reach, facing: DIRECTIONS[this.direction], sweep: HERO.sweepCos };
+    }
+
+    advance(tick: number, targets: readonly HeroTarget[], order?: FieldOrder): HeroHit | null {
+        if (order) this.started = true;
         if (!this.started) {
             if (tick < this.team!.firstTick || !this.team!.rotation.allow("depart", tick)) return null;
             this.started = true;
@@ -99,14 +118,14 @@ export class HeroSortie {
             this.phaseEndsAt = tick + this.sortieTicks;
             this.nextAttackAt = tick;
         }
-        const returnDue = this.phase === "sortie" && tick >= this.phaseEndsAt;
+        const returnDue = !order && this.phase === "sortie" && tick >= this.phaseEndsAt;
         const finishSwing = this.attackAt === null || tick >= this.attackAt + this.attackTicks;
         if (returnDue && (!this.team || finishSwing && this.team.rotation.allow("return", tick))) {
             this.phase = "returning";
             this.attackAt = null;
         }
         if (this.phase === "returning") {
-            const destination = this.position.y < MOUTH.y ? MOUTH : HERO.restPoint;
+            const destination = this.position.y < this.road.endY ? this.road.pointAt(this.road.length) : HERO.restPoint;
             if (this.move(destination, HERO.returnSpeed * this.movementScale) && destination === HERO.restPoint) {
                 if (!this.team || this.team.rotation.allow("rest", tick)) {
                     this.phase = "resting";
@@ -118,8 +137,8 @@ export class HeroSortie {
             return null;
         }
         const speed = this.electric ? SONGLEI.walkSpeed : HERO.walkSpeed * this.movementScale;
-        if (this.position.y > MOUTH.y) {
-            this.move(MOUTH, speed);
+        if (!order && this.position.y > this.road.endY) {
+            this.move(this.road.pointAt(this.road.length), speed);
             return null;
         }
         if (this.attackAt !== null) {
@@ -132,12 +151,17 @@ export class HeroSortie {
             this.attackAt = null;
         }
         // 到期后可以收完当次挥击。若同伴刚开始回门，只站在原处等轮到自己。
-        const target = returnDue ? undefined : this.electric ? this.closestToGate(tick, targets) : this.closest(targets);
+        if (order && (this.position.x !== order.at.x || this.position.y !== order.at.y)) {
+            this.move(order.at, order.retreat ? HERO.returnSpeed * this.movementScale : speed, order.steady);
+            return null;
+        }
+        const target = order ? order.target : returnDue ? undefined : this.electric ? this.closestToGate(tick, targets) : this.closest(targets);
         if (!target) {
             this.motion = "idle";
             this.motionSeconds = 0;
-        } else if (Math.hypot(target.at.x - this.position.x, target.at.y - this.position.y) <= (this.electric ? SONGLEI.windupRange : HERO.windupRange)) {
-            this.face(target.at.x - this.position.x, target.at.y - this.position.y);
+        } else if (Math.hypot(target.at.x - this.position.x, target.at.y - this.position.y) <= (this.electric ? SONGLEI.windupRange : HERO.windupRange) * this.reach) {
+            const aim = order?.aim ?? target.at;
+            this.face(aim.x - this.position.x, aim.y - this.position.y);
             if (tick < this.nextAttackAt) {
                 this.motion = "idle";
                 this.motionSeconds = 0;
@@ -184,19 +208,26 @@ export class HeroSortie {
 
     private strike(tick: number, targets: readonly HeroTarget[], strike: 0 | 1): HeroHit {
         const forward = DIRECTIONS[this.direction], near: { target: HeroTarget; distance: number }[] = [];
+        const action = heroPressureAction(this.intense);
         for (const target of targets) {
-            if (target.enemy.hp <= 0 || ((this.solo || this.electric) && target.enemy.seq !== this.lockedTarget)) continue;
+            if (target.enemy.hp <= 0 || (!action && (this.solo || this.electric) && target.enemy.seq !== this.lockedTarget)) continue;
             if (this.electric && paralyzed(target.enemy, tick)) continue;
             const dx = target.at.x - this.position.x, dy = target.at.y - this.position.y;
             const distance = Math.hypot(dx, dy);
-            if (distance <= (this.electric ? SONGLEI.hitRange : HERO.hitRange) && dx * forward.x + dy * forward.y >= distance * HERO.sweepCos)
+            if (distance <= (this.electric ? SONGLEI.hitRange : HERO.hitRange) * this.reach && dx * forward.x + dy * forward.y >= distance * HERO.sweepCos)
                 near.push({ target, distance });
         }
         near.sort((a, b) => a.distance - b.distance || a.target.enemy.seq - b.target.enemy.seq);
-        const hurt = near.slice(0, this.solo || this.electric ? 1 : HERO.targetsPerBottle).map(({ target: { enemy } }) => {
+        const primary = near.find(hit => hit.target.enemy.seq === this.lockedTarget) ?? near[0];
+        const chosen = action && primary ? [primary, ...near.filter(hit => hit !== primary).slice(0, action.meleeSideTargets)]
+            : near.slice(0, this.solo || this.electric ? 1 : HERO.targetsPerBottle);
+        const tuned = straightHeroEffects(this.intense);
+        const hurt = chosen.map(({ target: { enemy } }, index) => {
             const boss = (this.solo || this.electric) && ENEMIES[enemy.kind].boss;
-            enemy.hp -= !this.electric && this.solo && boss ? Math.floor(this.damage * HERO.duel.bossMultiplier) : this.damage;
-            if (this.electric && enemy.hp > 0 && appearanceSeed(PARALYSIS_SEED, enemy.appearanceSeed, enemy.seq, tick, strike) % 100 < SONGLEI.paralysis.chancePercent) {
+            const damage = !this.electric && this.solo && boss ? Math.floor(this.damage * HERO.duel.bossMultiplier * (tuned?.bottleBossBoost ?? 1)) : this.damage;
+            enemy.hp -= action && index > 0 ? Math.floor(damage * action.meleeSideDamage) : damage;
+            const chance = tuned?.paralysisChance ?? SONGLEI.paralysis.chancePercent;
+            if (this.electric && index === 0 && enemy.hp > 0 && appearanceSeed(PARALYSIS_SEED, enemy.appearanceSeed, enemy.seq, tick, strike) % 100 < chance) {
                 enemy.paralyzedUntil = tick + Math.round((boss ? SONGLEI.paralysis.bossSeconds : SONGLEI.paralysis.seconds) / RULE.step);
                 this.nextAttackAt = this.attackAt! + this.attackTicks;
                 this.attackAt = null;
@@ -207,17 +238,18 @@ export class HeroSortie {
             : { at: { ...this.position }, hurt, strike, direction: this.direction };
     }
 
-    private move(goal: RoadPoint, speed: number): boolean {
+    private move(goal: RoadPoint, speed: number, steady = false): boolean {
         const previous = { ...this.position };
         const dx = goal.x - previous.x, dy = goal.y - previous.y, distance = Math.hypot(dx, dy);
         const step = speed * RULE.step, reached = distance <= step;
         this.position.x = reached ? goal.x : previous.x + dx / distance * step;
         this.position.y = reached ? goal.y : previous.y + dy / distance * step;
-        if (this.position.y <= MOUTH.y) {
-            const { left, right } = roadFootprintBounds(this.position.y, FOOTPRINT);
+        if (this.position.y <= this.road.endY) {
+            const { left, right } = this.road.roadFootprintBounds(this.position.y, FOOTPRINT);
             this.position.x = Math.max(left, Math.min(right, this.position.x));
         }
-        this.face(this.position.x - previous.x, this.position.y - previous.y);
+        if (steady) this.direction = walkDirection(this.position.x - previous.x, this.position.y - previous.y, this.direction);
+        else this.face(this.position.x - previous.x, this.position.y - previous.y);
         this.motionSeconds = this.motion === "walk" ? this.motionSeconds + RULE.step * this.walkTempo : 0;
         this.motion = "walk";
         return reached;

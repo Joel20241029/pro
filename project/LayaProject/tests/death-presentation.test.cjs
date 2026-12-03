@@ -56,7 +56,7 @@ function endingSession(day, lose = false) {
     const b = g.battle; b.cursor = b.base.wave.entries.length;
     let progress = 0, closest = Infinity;
     for (let i = 0; i < PATH_LENGTH; i++) { const at = enemyPoint({ ...enemy(), progress: i }), d = Math.hypot(at.x - PADS[0].x, at.y - PADS[0].y); if (d < closest) { closest = d; progress = i; } }
-    b.enemies = [{ ...enemy(1, 1), progress: lose ? PATH_LENGTH : progress }]; if (lose) b.gate = 1;
+    b.enemies = [{ ...enemy(1, 1), progress: lose ? b.road.length : progress }]; if (lose) b.gate = 1;
     return { g, b, values, failWrites(value) { fail = value; } };
 }
 for (const day of [1, 3]) test(`last kill on day ${day} preserves final events through settlement without delaying business state`, () => {
@@ -143,8 +143,8 @@ test('last-kill synchronous render cannot spend the old frame delta before conta
         const b = battle(), f = new CombatPresentation(), p = new ProjectileMotion(), event = fatal(b);
         const world = Object.create(VillageWorld.prototype);
         Object.assign(world, { feedback: f, feedbackFrame: -1, props: [{ id: 'building:patrol', node: new Sprite() }], people: [], enemies: [], actorShadows: [], qualityRings: [], hearts: [],
-            factoryLight: new Sprite(), bellAura: new Sprite(), cryIcon: new Sprite(), essenceArrow: new Sprite(), patrolBuffSign: new Sprite(), crying: { dismiss() {} }, hideSpeech() {}, heroTip: { hide() {} }, deliveryTip: { hide() {} }, projectileVisuals: { clear() {} }, rage: { update() {} }, patrolVisuals: { update() { return []; } }, heroVisuals: { update() { return []; } }, deliveryVisuals: { update() { return []; } }, songLeiVisuals: { update() { return []; } }, zhaoVisuals: { update() { return []; } }, ernanVisuals: { update() { return []; } }, zhaiyiVisuals: { update() { return []; } }, shield: { reset() {} },
-            interaction: { clearDepth() {} }, blast: { update() {} }, handSpeed: { update() {} }, renderDelta: 0, lastBattle: null, lastBattleTick: 0,
+            factoryLight: new Sprite(), bellAura: new Sprite(), cryIcon: new Sprite(), essenceArrow: new Sprite(), patrolCountdown: new Sprite(), workBadges: [], buildingBadges: new Map(), patrolBuffSign: new Sprite(), crying: { dismiss() {} }, hideSpeech() {}, heroTip: { hide() {} }, deliveryTip: { hide() {} }, projectileVisuals: { clear() {} }, rage: { update() {} }, patrolVisuals: { update() { return []; } }, heroVisuals: { update() { return []; } }, deliveryVisuals: { update() { return []; } }, songLeiVisuals: { update() { return []; } }, zhaoVisuals: { update() { return []; } }, ernanVisuals: { update() { return []; } }, zhaiyiVisuals: { update() { return []; } }, erbaiVisuals: { update() { return []; } }, shield: { reset() {} },
+            interaction: { clearDepth() {} }, restBadges: { update() {} }, blast: { update() {} }, handSpeed: { update() {} }, renderDelta: 0, lastBattle: null, lastBattleTick: 0,
             game: { state: null, battle: null, presentationBattle: b, pauses: new Set(), takeCombatFeedback: () => [event] } });
         b.tick = 20; b.outcome = 'WIN'; Laya.timer.currFrame = 100;
         world.render(false); p.update(b, undefined, undefined, undefined, f);

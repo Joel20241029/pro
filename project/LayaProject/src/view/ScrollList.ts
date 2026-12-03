@@ -37,6 +37,13 @@ export class ScrollList extends Laya.Sprite {
         if (this.changed) this.changed(this.offset);
         this.refreshRows();
     }
+    rowVisible(top: number, height: number) {
+        return top >= this.offset && top + height <= this.offset + this.height;
+    }
+    revealRow(top: number, height: number) {
+        if (!this.rowVisible(top, height))
+            this.setOffset(top < this.offset ? top : top + height - this.height);
+    }
     /** 名册/家庭可超过百人，只挂载可见窗口前后各一行；数据和排序快照仍保留全部条目。
      * 行离开窗口销毁其事件绑定，重新进入按固定索引绘制，避免回收节点持有上一人的回调。
      */

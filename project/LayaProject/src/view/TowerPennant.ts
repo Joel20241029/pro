@@ -16,6 +16,7 @@ export class TowerPennant {
     private readonly cloth = new Laya.Sprite();
     private kind: TowerFlag | undefined;
     private time = 0;
+    private clothFacing = 1;
 
     constructor(private owner: Laya.Sprite) {
         this.root.name = "TowerPennant";
@@ -25,14 +26,15 @@ export class TowerPennant {
         this.root.addChild(this.cloth);
     }
 
-    sync(kind: TowerFlag | undefined, facing: number, scale: number) {
+    sync(kind: TowerFlag | undefined, facing: number, scale: number, inward = false) {
         this.root.visible = !!kind;
         if (!kind) return;
         const style = STYLES[kind];
         this.root.pos(this.owner.pivotX - facing * style.x * scale, this.owner.pivotY + style.y * scale).scale(-facing * scale, scale);
-        if (this.kind === kind) return;
-        this.kind = kind;
-        this.draw(kind);
+        if (this.kind !== kind) { this.kind = kind; this.draw(kind); }
+        // 首排旗布折向塔身，旗杆仍在原处。左右按钮和夜间效果框拥有自己的横向空间。
+        this.clothFacing = inward ? -1 : 1;
+        this.cloth.scaleX = this.clothFacing * Math.abs(this.cloth.scaleX);
     }
 
     advance(delta: number) {
@@ -40,7 +42,7 @@ export class TowerPennant {
         this.time += delta;
         const gust = this.time * 4.1 + STYLES[this.kind].phase;
         this.cloth.rotation = Math.sin(gust) * 7 + Math.sin(gust * 2 + 1) * 2;
-        this.cloth.scaleX = CLOTH_SCALE * (.91 + .09 * Math.cos(gust));
+        this.cloth.scaleX = this.clothFacing * CLOTH_SCALE * (.91 + .09 * Math.cos(gust));
     }
 
     private draw(kind: TowerFlag) {

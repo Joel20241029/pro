@@ -1,4 +1,9 @@
+import { SPRING_ROAD_V2 } from "../config/SpringRoadConfig";
+import { STRAIGHT_ROAD_V5 } from "../config/StraightRoadConfig";
+import { isStraightNight, usesSlowSiege, usesSustainedCombat, WAVE_RHYTHM } from "../config/DefenseConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
+import { ERBAI } from "../config/ErbaiHeroConfig";
+import { erbaiRecruitmentReason } from "./ErbaiSortie";
 import { zhaiyiRecruitmentReason } from "./ZhaiyiSortie";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { ernanRecruitmentReason } from "./ErnanSortie";
@@ -6,16 +11,20 @@ import { HERO_BALANCE, ZHAO, ZHAO_OUTLET_RETURN } from "../config/ZhaoHeroConfig
 import { zhaoRecruitmentReason } from "./DeliverySortie";
 import { QUALITY_CHANCE_SCALE, rollVillagerQuality, VILLAGER_QUALITY } from "../config/VillagerQuality";
 import { ADULT_APPEARANCE, RULE, TRAIT_POOL, TOWERS, TowerKind, VILLAGER_NAMES } from "./GameConfig";
-import { PATROL_MODE, PatrolMode } from "../config/PatrolConfig";
+import { PATROL_MODE, PATROL_SPIN_SOLO, PatrolMode } from "../config/PatrolConfig";
+import type { DrawCount } from "../config/CardDrawConfig";
 import { STARTER_AMMO, TOWER_BUILD_COINS } from "../config/DefenseConfig";
 import { towerFlag } from "./EnemySeed";
 import { HERO, SLOWER_HERO_SORTIE, SONGLEI } from "../config/HeroConfig";
-import { HERO_TEAM } from "../config/HeroTeamConfig";
+import { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
 import { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import { deliveryRecruitmentReason } from "./DeliverySortie";
 import { songLeiRecruitmentReason } from "./HeroSortie";
 import { GameState, HeroChoice, ownsTowerAmmo, isElder, isAvailableAdult, Job, nightReturnPoint, Person } from "./GameState";
-import { heroAvailable, selectedHeroes, validHeroTeam } from "./HeroTeam";
+import { spendHeroCards } from "./HeroCollection";
+import { drawCardBatch } from "./CardDraw";
+import { patrolSkillStars, patrolStarCardCost, selectedPatrolMode } from "./PatrolSkills";
+import { heroAttackAt, heroAvailable, heroLevelForNight, heroUpgradeQuote, selectedHeroes, validHeroTeam } from "./HeroTeam";
 import type { ExpeditionRoute } from "../config/ExpeditionConfig";
 import { settleExpedition, startExpedition } from "./Expedition";
 import { SeededRandom } from "./SeededRandom";
@@ -26,7 +35,7 @@ import { dailyGiftAvailable } from "./DailyRation";
 import { person, capacity, canMarry, birthUnavailableReason, economy } from "./VillageQueries";
 import { autoAssignJobs, autoAssignNightDuties, autoAssignOperators, assignOperator } from "./VillageJobs";
 import { requireRule, spend, newId, remember, pruneHistory } from "./VillageStateOps";
-import { patrolUpgradeReason, patrolCost } from "./PatrolRules";
+import { patrolUpgradeReason, patrolCost, patrolSkillUpgradeReason } from "./PatrolRules";
 import { applyTactic, unlockTacticSlot } from "./Tactics";
 /** 原村务 API 保持不变；内部模块只依赖具体实现，禁止反向引用此入口。 */
 export { createGame } from "./VillageCreation";
@@ -34,7 +43,7 @@ export { finishNight } from "./VillageLifecycle";
 export { person, capacity, canMarry, birthUnavailableReason, economy } from "./VillageQueries";
 export { JOB_NAMES, autoAssignJobs, autoAssignOperators, assignOperator } from "./VillageJobs";
 export type Command = {
-    type: "TACTIC_LEARN" | "TACTIC_EQUIP";
+    type: "TACTIC_EQUIP";
     id: string;
     slot?: number;
 } | {
@@ -75,7 +84,7 @@ export type Command = {
 } | {
     type: "PATROL_UPGRADE";
 } | {
-    type: "RECRUIT_DELIVERY" | "RECRUIT_SONGLEI" | "RECRUIT_ZHAO" | "RECRUIT_ERNAN" | "RECRUIT_ZHAIYI";
+    type: "RECRUIT_DELIVERY" | "RECRUIT_SONGLEI" | "RECRUIT_ZHAO" | "RECRUIT_ERNAN" | "RECRUIT_ZHAIYI" | "RECRUIT_ERBAI";
 } | {
     type: "SELECT_HERO";
     id: HeroChoice;
@@ -83,8 +92,23 @@ export type Command = {
     type: "SET_HERO_TEAM";
     ids: readonly HeroChoice[];
 } | {
-    type: "PATROL_CAPTAIN";
-    id: string;
+    type: "UPGRADE_HERO";
+    id: HeroChoice;
+    level: number;
+} | {
+    type: "DRAW_CARDS";
+    size: DrawCount;
+    starter: boolean;
+    previousSerial: number;
+} | {
+    type: "PATROL_SKILL_UPGRADE";
+    mode: PatrolMode;
+    stars: number;
+} | {
+    type: "SPEND_HERO_CARDS";
+    id: HeroChoice;
+    stars: number;
+    generation: number;
 } | {
     type: "REPAIR";
     full?: boolean;
@@ -102,7 +126,7 @@ export type Command = {
 } | {
     type: "OPERATOR";
     index: number;
-    id: string;
+    id: string | null;
 } | {
     type: "NIGHT";
 } | {
@@ -161,13 +185,20 @@ export function applyCommand(s: GameState, c: Command) {
     }
     if (c.type === "FINALIZE") {
         requireRule(s.phase === "DAWN" && !s.choices.length, "请先完成清晨事项");
-        if (s.patrol.captain === null) autoAssignNightDuties(s);
+        autoAssignNightDuties(s);
         s.wave = generateWave(s);
         s.phase = "DAY";
         return;
     }
     requireRule(s.phase === "DAY", "请在白天安排村务");
+    if (s.heroCards) requireRule(!c.type.startsWith("RECRUIT_") && c.type !== "UPGRADE_HERO", "请在村委会使用英雄卡");
     switch (c.type) {
+        case "DRAW_CARDS":
+            drawCardBatch(s, c.size, c.starter, c.previousSerial);
+            break;
+        case "SPEND_HERO_CARDS":
+            spendHeroCards(s, c.id, c.stars, c.generation);
+            break;
         case "START_EXPEDITION":
             startExpedition(s, c.id, c.route);
             break;
@@ -209,19 +240,38 @@ export function applyCommand(s: GameState, c: Command) {
             s.zhaiyiUnlocked = true;
             break;
         }
+        case "RECRUIT_ERBAI": {
+            requireRule(s.phase === "DAY", "只能在白天招募");
+            const reason = erbaiRecruitmentReason(s);
+            requireRule(reason === null, reason ?? "");
+            spend(s, ERBAI.recruitment.coins);
+            s.erbaiUnlocked = true;
+            break;
+        }
         case "SELECT_HERO":
             requireRule(heroAvailable(s, c.id), "此英雄尚未加入村庄");
-            s.selectedHero = c.id;
-            delete s.selectedHeroes;
+            if (s.heroCards) s.selectedHeroes = [c.id];
+            else {
+                s.selectedHero = c.id;
+                delete s.selectedHeroes;
+            }
             break;
         case "SET_HERO_TEAM":
-            requireRule(validHeroTeam(s, c.ids), `请选择 1–${HERO_TEAM.limit} 名不同的已招募英雄`);
+            requireRule(validHeroTeam(s, c.ids), s.heroCards ? `最多选择 ${HERO_TEAM.limit} 名不同的已招募英雄` : `请选择 1–${HERO_TEAM.limit} 名不同的已招募英雄`);
             s.selectedHeroes = c.ids.slice();
             delete s.selectedHero;
             break;
-        case "TACTIC_LEARN":
+        case "UPGRADE_HERO": {
+            requireRule(heroAvailable(s, c.id), "此英雄尚未加入村庄");
+            const { level, cost, reason } = heroUpgradeQuote(s, c.id);
+            requireRule(level === c.level, "英雄等级已变化");
+            requireRule(!reason, reason!);
+            spend(s, cost.coins);
+            s.heroLevels = { ...s.heroLevels, [c.id]: level + 1 };
+            break;
+        }
         case "TACTIC_EQUIP":
-            applyTactic(s, c.id, c.type === "TACTIC_LEARN" ? "LEARN" : "EQUIP", c.slot);
+            applyTactic(s, c.id, c.slot);
             break;
         case "TACTIC_UNLOCK_SLOT":
             unlockTacticSlot(s, c.slot);
@@ -231,16 +281,26 @@ export function applyCommand(s: GameState, c: Command) {
             s.tactics.extraSlots![c.slot - 1] = null;
             break;
         case "JOB": {
-            requireRule(c.job === "SEWING", "请选择电子厂岗位");
             const p = person(s, c.id);
-            requireRule(isAvailableAdult(s, p), "只有在村且未荣休的成年村民可以进厂");
+            requireRule(isAvailableAdult(s, p), "只有在村且未荣休的成年村民可以调整岗位");
+            if (c.job === "WAITING") {
+                requireRule(p.job === "SEWING" && !c.replace, "请选择当前在岗的电子厂村民");
+                p.job = "WAITING";
+                s.factory.heldVacancies = (s.factory.heldVacancies ?? 0) + 1;
+                break;
+            }
+            requireRule(c.job === "SEWING", "请选择电子厂岗位");
             requireRule(p.job !== "SEWING", "该村民已经在电子厂工作");
             const full = s.people.filter(q => q.job === "SEWING").length >= sewingSlots(s.factory.level);
             if (c.replace) {
                 const replaced = person(s, c.replace);
-                requireRule(full && replaced.job === "SEWING", "请选择当前在岗的电子厂村民");
+                requireRule(replaced.job === "SEWING", "请选择当前在岗的电子厂村民");
                 replaced.job = "WAITING";
-            } else requireRule(!full, "电子厂岗位已满，请选择替换对象或升级电子厂");
+            } else {
+                requireRule(!full, "电子厂岗位已满，请选择替换对象或升级电子厂");
+                if (s.factory.heldVacancies === 1) delete s.factory.heldVacancies;
+                else if (s.factory.heldVacancies) s.factory.heldVacancies--;
+            }
             p.job = "SEWING";
             break;
         }
@@ -301,21 +361,23 @@ export function applyCommand(s: GameState, c: Command) {
         }
         case "PATROL_MODE":
             requireRule(c.mode === PATROL_MODE.spin || c.mode === PATROL_MODE.rapid, "未知的淡紫儿打法");
+            requireRule(patrolSkillStars(s, c.mode) > 0, "请先抽到这项技能");
             s.patrol.mode = c.mode;
             break;
+        case "PATROL_SKILL_UPGRADE": {
+            const reason = patrolSkillUpgradeReason(s, c.mode);
+            requireRule(reason === null, reason!);
+            const skill = s.patrol.skillCards!.skills[c.mode]!;
+            requireRule(skill.stars === c.stars, "技能星级已变化");
+            skill.cards -= patrolStarCardCost(skill.stars);
+            skill.stars++;
+            break;
+        }
         case "PATROL_UPGRADE": {
             const reason = patrolUpgradeReason(s);
             requireRule(reason === null, reason!);
             spend(s, patrolCost(s).coins);
             s.patrol.level++;
-            break;
-        }
-        case "PATROL_CAPTAIN": {
-            requireRule(isAvailableAdult(s, person(s, c.id)), "请选择在村、成年且未荣休的村民");
-            const tower = s.towers.find(t => t.operator === c.id);
-            if (tower) tower.operator = null;
-            s.patrol.captain = c.id;
-            autoAssignOperators(s);
             break;
         }
         case "REPAIR": {
@@ -366,10 +428,18 @@ export function applyCommand(s: GameState, c: Command) {
             requireRule(s.wave !== null, "波次未准备好");
             autoAssignNightDuties(s);
             const reward = economy(s), heroes = selectedHeroes(s);
-            const lineup = heroes.length > 1 ? { activeHeroes: [...heroes], heroTeamRules: HERO_TEAM.rules } : { activeHero: heroes[0] };
+            const lineup = heroes.length > 1 ? { activeHeroes: [...heroes], heroTeamRules: HERO_TEAM.rules } : heroes.length ? { activeHero: heroes[0] } : {};
             s.night = { adults: s.people.filter(p => isAvailableAdult(s, p)).map(p => p.id), elders: s.people.filter(isElder).map(p => p.id),
-                reward, tactic: s.tactics.equipped, ...lineup, extendedHeroSortie: SLOWER_HERO_SORTIE,
+                reward, tactic: s.tactics.equipped, patrolUnstaffed: true, ...lineup, extendedHeroSortie: SLOWER_HERO_SORTIE,
+                roadVersion: isStraightNight(s.wave.rhythm) ? STRAIGHT_ROAD_V5 : SPRING_ROAD_V2,
+                ...(!heroes.length ? {} : usesSustainedCombat(s.wave.rhythm) ? { heroFieldRules: HERO_FIELD.continuousRules } :
+                    usesSlowSiege(s.wave.rhythm) ? { heroFieldRules: HERO_FIELD.stableRules } :
+                    s.wave.rhythm === WAVE_RHYTHM.wallApproach ? { heroFieldRules: HERO_FIELD.rules } : {}),
                 reinforcedEnemies: true, spreadEnemyFormation: true, heroBalance: HERO_BALANCE, returnPoint: nightReturnPoint(s) };
+            for (const id of heroes) {
+                const level = heroLevelForNight(s, id);
+                if (level !== undefined) (s.night.heroAttack ??= {})[id] = heroAttackAt(id, level, s.wave.rhythm);
+            }
             if (s.rewardDie !== undefined) {
                 s.night.rewardDie = s.rewardDie;
                 delete s.rewardDie;
@@ -377,10 +447,15 @@ export function applyCommand(s: GameState, c: Command) {
             if (heroes.includes(DELIVERY_HERO.actorId)) s.night.deliveryPatrol = DELIVERY_PATROL_HUNT;
             if (heroes.includes(ZHAO.actorId)) s.night.zhaoReturn = ZHAO_OUTLET_RETURN;
             if (s.tactics.extraSlots) s.night.extraSlots = s.tactics.extraSlots.slice();
-            if (s.patrol.captain) {
+            const patrolMode = selectedPatrolMode(s);
+            s.night.patrolSkillStars = patrolMode ? patrolSkillStars(s, patrolMode) : 0;
+            if (patrolMode && s.night.patrolSkillStars > 0) {
                 s.night.patrolSquad = true;
-                s.night.patrolMode = s.patrol.mode ?? PATROL_MODE.spin;
-                if (s.night.patrolMode === PATROL_MODE.spin) s.night.patrolSpin = true;
+                s.night.patrolMode = patrolMode;
+                if (s.night.patrolMode === PATROL_MODE.spin) {
+                    s.night.patrolSpin = true;
+                    s.night.patrolSpinEntry = PATROL_SPIN_SOLO;
+                }
             }
             if (s.night.patrolSpin && s.patrol.rationReady) {
                 s.night.patrolRation = true;
@@ -393,8 +468,12 @@ export function applyCommand(s: GameState, c: Command) {
             s.phase = "NIGHT";
             break;
         }
+        default:
+            requireRule(false, "当前操作已停用");
     }
-    if (c.type === "JOB" || c.type === "BIRTH" || c.type === "BUILD")
+    if (s.openingGuide && !s.openingGuide.complete && !s.heroCards?.starter &&
+        selectedHeroes(s).length > 0 && selectedPatrolMode(s) && s.tactics.equipped) s.openingGuide.complete = true;
+    if ((c.type === "JOB" && c.job === "SEWING" && !c.replace) || c.type === "BIRTH" || c.type === "BUILD")
         autoAssignJobs(s);
     if (c.type === "TOWER")
         autoAssignOperators(s);

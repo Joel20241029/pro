@@ -125,7 +125,7 @@ for (const a of recipe.assets) {
         }
     }
     if (right < 0) throw new Error(`空图片：${a.id}`);
-    const groundContact = /^hero_(zhizhuo|delivery|songlei|zhaoliang|ernan|zhaiyi)_/.test(a.id)
+    const groundContact = /^hero_(zhizhuo|delivery|songlei|zhaoliang|ernan|zhaiyi|erbai)_/.test(a.id)
         ? heroGroundContact(a, pixels, bottom) : undefined;
     // 九宫格的固定边缘与中心区域保留原画布，普通图片只删除完全透明的外圈。
     if (a.nineSlice) { left = top = 0; right = a.width - 1; bottom = a.height - 1; }

@@ -11,7 +11,7 @@ const { validateState } = require(path.join(compiled, 'storage/StateValidation.j
 const { TOWER_BUILD_COINS } = require(path.join(compiled, 'config/DefenseConfig.js'));
 const { RULE } = require(path.join(compiled, 'game/GameConfig.js'));
 class Sprite { pos() {return this;} size() {return this;} addChild(n) {return n;} }
-global.Laya = { Sprite, OpenDataContextView: class {}, Texture2D: class {} };
+global.Laya = { Sprite, Text: { SHRINK: 'shrink' }, OpenDataContextView: class {}, Texture2D: class {} };
 const { drawBuildingPanel } = require(path.join(compiled, 'view/panels/BuildingPanels.js'));
 
 function operators(s) { return s.towers.map(t => t.operator); }
@@ -60,14 +60,14 @@ test('only an adult shortage leaves built towers unstaffed and empty building pa
 
 test('manual cross-tower choice swaps operators and selecting the current villager is a no-op', () => {
     const s = createGame(7), before = operators(s);
-    assignOperator(s, 0, before[1]); assert.deepEqual(operators(s), [before[1], before[0], null, null, null, null]);
+    assignOperator(s, 0, before[1]); assert.deepEqual(operators(s), [before[1], before[0], ...before.slice(2)]);
     const same = canonical(s); assignOperator(s, 0, before[1]); assert.equal(canonical(s), same); assertCoverage(s);
 });
 
 test('during a shortage the player can move the only operator to a chosen later tower', () => {
     const s = createGame(7), id = s.people[1].id; retainWorkers(s, [s.patrol.captain, id]);
-    assignOperator(s, 1, id); assert.deepEqual(operators(s), [null, id, null, null, null, null]);
-    autoAssignOperators(s); assert.deepEqual(operators(s), [null, id, null, null, null, null]); assertCoverage(s);
+    assignOperator(s, 1, id); assert.deepEqual(operators(s), [null, id, ...operators(s).slice(2).map(() => null)]);
+    autoAssignOperators(s); assert.deepEqual(operators(s), [null, id, ...operators(s).slice(2).map(() => null)]); assertCoverage(s);
 });
 
 test('moving a captain to a chosen tower fills the captain vacancy without moving that tower guard', () => {
@@ -88,10 +88,10 @@ test('moving a captain to a chosen tower fills the captain vacancy without movin
     }
 });
 
-test('null, empty, missing, child and retired selections are rejected without modifying assignments', () => {
+test('empty, missing, child and retired selections are rejected without modifying assignments', () => {
     const s = createGame(7); applyCommand(s, { type: 'BIRTH', family: s.families[0].id, carer: s.people[0].id });
     retainWorkers(s, [s.people[0].id, s.people[1].id]); const before = canonical(s), child = s.people.find(p => !p.adult);
-    for (const id of [null, '', 'missing', child.id, s.people[2].id]) assert.throws(() => assignOperator(s, 0, id));
+    for (const id of ['', 'missing', child.id, s.people[2].id]) assert.throws(() => assignOperator(s, 0, id));
     assert.throws(() => assignOperator(s, 2, s.people[0].id)); assert.equal(canonical(s), before);
 });
 
@@ -175,12 +175,60 @@ test('night captain reassignment carries both jobs through settlement while cold
     assertCoverage(game.state);
 });
 
-test('tower panel offers replacement but no release action, and explains auto staffing', () => {
-    const s = createGame(7), buttons = [], view = {}; let help;
+test('tower panel links the existing operator to the unified roster', () => {
+    const s = createGame(7), buttons = [], view = {}; let help, link;
     Object.assign(view, { art: {panel(){}, portraitId(p){return p.id;}}, game: { state: s, battle: null, pauses: new Set(), saves: {pending: false}, dailyRationDate: null },
         modal(title, overview, close, size, text) { help = text; return new Sprite(); },
         ui: { image() {}, iconValue() {}, cellActionBadge() {}, actionBadge() {}, label() { return {}; }, centerButton(parent, text) { buttons.push(text); },
-            button(parent, text) { buttons.push(text); return { getChildByName: () => ({ getChildByName: () => new Sprite() }) }; } } });
-    drawBuildingPanel(view, s, { type: 'tower', index: 0 });
-    assert(buttons.includes('选村民')); assert(!buttons.some(text => text.includes('释放'))); assert(help.includes('自动补上可用成年人'));
+            button(parent, text, x, y, width, activate) { buttons.push(text); if (text === "安排驻守") link = activate; return { getChildByName: () => ({ getChildByName: () => new Sprite() }) }; } } });
+    let destination;
+    view.open = panel => { destination = panel; };
+    const origin = { type: 'tower', index: 0 };
+    drawBuildingPanel(view, s, origin);
+    assert(buttons.includes('安排驻守')); assert(help.includes('主动撤岗的塔会留空'));
+    link();
+    const id = s.towers[0].operator;
+    assert.deepEqual(destination, { type: 'people', rosterTarget: 'tower', index: 0, preview: id, rosterFocus: id, back: origin });
+});
+
+
+test('a deliberate factory vacancy survives ordinary staffing and dawn until manually filled', () => {
+    const s = createGame(7), id = s.towers[0].operator;
+    const worker = s.people.find(p => p.id === id);
+    applyCommand(s, { type: 'JOB', id, job: 'WAITING' });
+    assert.equal(worker.job, 'WAITING');
+    assert.equal(s.factory.heldVacancies, 1);
+    assert.equal(s.towers[0].operator, id);
+    validateState(s);
+    applyCommand(s, { type: 'NIGHT' });
+    finishNight(s, s.gate, operators(s));
+    for (const type of s.choices.map(() => 'CHOOSE')) applyCommand(s, { type, value: 'decline' });
+    if (s.phase === 'DAWN') applyCommand(s, { type: 'FINALIZE' });
+    assert.equal(worker.job, 'WAITING');
+    assert.equal(s.factory.heldVacancies, 1);
+    applyCommand(s, { type: 'JOB', id, job: 'SEWING' });
+    assert.equal(worker.job, 'SEWING');
+    assert.equal(s.factory.heldVacancies, undefined);
+    validateState(s);
+});
+
+test('active-night tower release survives settlement and a cold read, then clears the vacancy on manual staffing', () => {
+    const values = new Map(), storage = { read: key => values.get(key) ?? null, write: (key, raw) => values.set(key, raw) };
+    const game = new GameSession(new SaveStore(storage)); game.load(); game.newVillage();
+    game.command({ type: 'NIGHT' }); game.pause('CHOICE');
+    const battle = game.battle, original = game.state.towers[0].operator;
+    assert.equal(game.reassign(0, null), true);
+    assert.equal(battle.operators[0], null);
+    assert.equal(game.state.towers[0].operator, original);
+    battle.outcome = 'WIN';
+    assert(game.collectBattleStep(battle, game.state));
+    assert.equal(game.state.towers[0].heldVacant, true);
+    const reopened = new GameSession(new SaveStore(storage)); reopened.load();
+    assert.equal(reopened.state.towers[0].operator, null);
+    assert.equal(reopened.state.towers[0].heldVacant, true);
+    assert.equal(reopened.state.people.find(p => p.id === original).job, 'SEWING');
+    assignOperator(reopened.state, 0, original);
+    assert.equal(reopened.state.towers[0].operator, original);
+    assert.equal(reopened.state.towers[0].heldVacant, undefined);
+    validateState(reopened.state);
 });

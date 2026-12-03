@@ -21,6 +21,7 @@ function village() {
 
 function battle() {
     const s = village();
+    s.wave = generateWave(s, read('config/DefenseConfig').WAVE_RHYTHM.fixed);
     applyCommand(s, { type: 'NIGHT' });
     // This isolated poison fixture uses a night without committee support.
     delete s.night.activeHero;
@@ -44,15 +45,15 @@ function stepUntil(b, tick) {
 
 test('dragon poison learns at wave 45 with one fee and survives a saved loadout round-trip', () => {
     const s = village(), t = tacticDefinition(DRAGON_POISON_TACTIC);
-    assert.deepEqual([t.name, t.unlockWaves, t.usesPerNight, t.coins], ['过期卤汁', 45, 1, 230]);
-    assert.equal(s.coins, 20);
+    assert.deepEqual([t.name, t.unlockWaves, t.usesPerNight, t.coins], ['过期卤汁', 45, 1, 218]);
+    assert.equal(s.coins, 32);
     const old = createGame(43); old.completed = 44; old.day = 45; old.coins = 250;
     assert.throws(() => applyCommand(old, { type: 'TACTIC_LEARN', id: DRAGON_POISON_TACTIC }), /还需守住 1 波/);
     applyCommand(s, { type: 'NIGHT' });
     const values = new Map(), port = { read: k => values.get(k) ?? null, write: (k,v) => values.set(k,v) };
     const store = new SaveStore(port); store.inspect(); store.prepare(s); store.commit();
     const game = new GameSession(new SaveStore(port)); game.load();
-    assert.equal(game.state.coins, 20);
+    assert.equal(game.state.coins, 32);
     assert.deepEqual(game.battle.tactics.map(t => t.id), [DEFAULT_TACTIC, DRAGON_POISON_TACTIC]);
     game.bell(DRAGON_POISON_TACTIC);
     game.pause('USER'); game.update(RULE.step);
@@ -141,7 +142,7 @@ test('a tower kill of a poisoned enemy extends other poisoned targets and total 
 
 test('kill on the last poison tick can extend the effect; gate exit removes a target without adding time', () => {
     const b = battle(), survivor = enemy(11, 'enemy_commander', 1000), last = enemy(12, 'enemy_raider', 240);
-    const escape = enemy(13, 'enemy_raider', 1000, PATH_LENGTH);
+    const escape = enemy(13, 'enemy_raider', 1000, b.road.length);
     b.enemies = [survivor, last, escape];
     const gate = b.gate;
     assert(b.bell(DRAGON_POISON_TACTIC));
@@ -150,7 +151,7 @@ test('kill on the last poison tick can extend the effect; gate exit removes a ta
     assert(!b.isPoisoned(escape.seq));
     assert.equal(b.bellTicks, 119);
     stepUntil(b, 119);
-    last.progress = PATH_LENGTH;
+    last.progress = b.road.length;
     const gateBeforeTick = b.gate; b.step();
     assert.equal(b.gate, gateBeforeTick);
     assert(!b.isPoisoned(last.seq));

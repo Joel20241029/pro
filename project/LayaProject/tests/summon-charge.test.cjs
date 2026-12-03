@@ -41,6 +41,7 @@ function setup(b) {
 function battle() {
     const s = state();
     applyCommand(s, { type: 'NIGHT' });
+    delete s.night.roadVersion;
     return setup(new BattleSimulation(s));
 }
 
@@ -54,7 +55,7 @@ test('the summon depicts twenty ordinary villagers with distinct directional art
     assert.equal(spec.name, '临时工来了');
     assert.equal(spec.icon, 'icon_population');
     assert(RESOURCE_CONTRACT.village.frames.includes(spec.icon));
-    const models = ['blue', 'red', 'straw', 'jade'];
+    const models = ['blue', 'red'];
     for (const model of models) {
         for (const { clip } of Object.values(animationData.walkDirections[model])) {
             assert(RESOURCE_CONTRACT.village.clips.includes(clip));
@@ -105,14 +106,14 @@ test('the summon depicts twenty ordinary villagers with distinct directional art
     } finally { global.Laya = saved; }
 });
 
-test('summon reveals at 35 current wins and costs 180 coins once', () => {
+test('summon reveals at 35 current wins and costs 165 coins once', () => {
     const s = createGame(2);
-    s.completed = 34; s.legacy.bestNight = 62; s.coins = 180;
+    s.completed = 34; s.legacy.bestNight = 62; s.coins = 165;
     assert.throws(() => applyCommand(s, { type: 'TACTIC_LEARN', id: SUMMON_TACTIC }), /还需守住 1 波/);
-    s.completed = 35; s.coins = 179;
+    s.completed = 35; s.coins = 164;
     assert.throws(() => applyCommand(s, { type: 'TACTIC_LEARN', id: SUMMON_TACTIC }), /还缺 1 尔币/);
-    assert.equal(s.coins, 179);
-    s.coins = 180; applyCommand(s, { type: 'TACTIC_LEARN', id: SUMMON_TACTIC });
+    assert.equal(s.coins, 164);
+    s.coins = 165; applyCommand(s, { type: 'TACTIC_LEARN', id: SUMMON_TACTIC });
     assert.deepEqual([s.coins, s.tactics.equipped], [0, SUMMON_TACTIC]);
     assert.throws(() => applyCommand(s, { type: 'TACTIC_LEARN', id: SUMMON_TACTIC }));
     assert.equal(tacticDefinition(SUMMON_TACTIC).usesPerNight, 2);
@@ -261,7 +262,7 @@ test('a new charge respects the fixed clock and pauses, and the last hit settles
     assert.equal(b.tick, SUMMON_CHARGE.gatherTicks);
     assert(b.summonCharge.villagers.every(v => v.distance === 0));
     const start = b.summonCharge.villagers[0].progress;
-    b.enemies = [enemy(0, start - 18, 70), enemy(1, start - 10)];
+    b.enemies = [enemy(0, start - 18, 70), enemy(1, start - 10)].map(e => ({...e, roadVersion: g.state.night.roadVersion, roadLane: 0}));
     b.enemies[1].hp = 0; // A lethal tower hit from an earlier combat step cannot consume another unit.
     g.update(RULE.step);
     assert.equal(g.battle, null);

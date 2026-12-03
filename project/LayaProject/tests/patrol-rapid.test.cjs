@@ -1,9 +1,11 @@
+const { createLegacyHeroVillage } = require('./helpers/legacy-hero-village.cjs');
+const { learnPatrol } = require('./helpers/patrol-skills.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const load = file => require(path.join(process.env.DAIDAI_TEST_BUILD, file));
 const { PATROL } = load('config/PatrolConfig');
-const { PatrolRapid, patrolRapidDamage } = load('game/PatrolRapid');
+const { PatrolRapid, patrolRapidDamage, patrolRapidNumbers } = load('game/PatrolRapid');
 const { createGame, applyCommand } = load('game/VillageRules');
 const { GameSession } = load('game/GameSession');
 const { BattleSimulation } = load('game/BattleSimulation');
@@ -58,19 +60,20 @@ test('aiming can sweep for a full half second before the first round, and releas
 });
 
 test('night starts with the booth magazine and refills to the same level-dependent capacity', () => {
-    for (const [level, capacity] of [[1, 8], [2, 11], [3, 14], [5, 20], [10, 35]]) {
-        const state = createGame(31);
+    for (const [level, capacity] of [[1, 10], [2, 13], [3, 16], [5, 22], [10, 37]]) {
+        const state = learnPatrol(createGame(31), true);
         state.patrol.level = level;
         applyCommand(state, { type: 'PATROL_MODE', mode: 'rapid' });
         applyCommand(state, { type: 'NIGHT' });
         const rapid = new BattleSimulation(state).patrol.rapid;
+        const numbers = patrolRapidNumbers(state.wave.rhythm);
         assert.equal(rapid.capacity, capacity);
         assert.equal(rapid.ammo, capacity);
         assert(pull(rapid));
-        run(rapid, spec.firstShotDelaySeconds + (capacity - 1) / spec.shotsPerSecond);
+        run(rapid, numbers.firstShotDelaySeconds + (capacity - 1) / numbers.shotsPerSecond + dt);
         assert.equal(rapid.shotsFired, capacity);
         assert.equal(rapid.ammo, 0);
-        run(rapid, spec.reloadSeconds);
+        run(rapid, rapid.reloadSeconds);
         assert.equal(rapid.ammo, capacity);
         assert.equal(rapid.shotsFired, capacity);
     }
@@ -101,9 +104,11 @@ test('an in-flight actor retains its bearing; nearest enemy takes one hit even w
     assert.equal(behind.enemy.hp, rapid.damage);
 });
 
-test('a full-health first-night raider takes three rapid rounds on new nights and two on saved old nights', () => {
-    for (const [reinforced, startingHealth, healthAfterRounds] of [[true, 47, [27, 7, -13]], [false, 36, [16, -4]]]) {
-        const state = createGame(31);
+test('a full-health first-night raider takes three rapid rounds after the health boost and two in a historical night', () => {
+    for (const [reinforced, startingHealth, healthAfterRounds] of [[true, 61, [36, 11, -14]], [false, 36, [16, -4]]]) {
+        const state = createLegacyHeroVillage(31);
+        const rhythm = load('config/DefenseConfig').WAVE_RHYTHM;
+        state.wave = generateWave(state, reinforced ? rhythm.straight : rhythm.fixed);
         applyCommand(state, { type: 'PATROL_MODE', mode: 'rapid' });
         applyCommand(state, { type: 'NIGHT' });
         if (!reinforced) delete state.night.reinforcedEnemies;
@@ -125,7 +130,7 @@ test('a full-health first-night raider takes three rapid rounds on new nights an
 });
 
 test('rapid and spin snapshots apply the same monster pressure, including after the initial grace period', () => {
-    const state = createGame(43);
+    const state = learnPatrol(createGame(43), true);
     state.day = 29; state.completed = 28; state.wave = generateWave(state);
     applyCommand(state, { type: 'NIGHT' });
     const spin = new BattleSimulation(state);
@@ -145,7 +150,7 @@ test('rapid and spin snapshots apply the same monster pressure, including after 
 test('session only marks an actual first shot; pausing freezes reload and never resumes fire by itself', () => {
     const values = new Map();
     const store = new SaveStore({ read: k => values.get(k) ?? null, write: (k,v) => values.set(k,v) });
-    const state = createGame(31); applyCommand(state, { type: 'NIGHT' });
+    const state = learnPatrol(createGame(31), true); applyCommand(state, { type: 'NIGHT' });
     state.night.patrolMode = 'rapid'; delete state.night.patrolSpin;
     const session = new GameSession(store), battle = new BattleSimulation(state), rapid = battle.patrol.rapid;
     session.battle = battle; session.state = state;
@@ -153,7 +158,7 @@ test('session only marks an actual first shot; pausing freezes reload and never 
     session.update(dt);
     assert(!session.hasFiredPatrolRapid);
     assert(session.aimPatrolRapid(up));
-    for (let i = 0; i < Math.round(spec.firstShotDelaySeconds / dt); i++) session.update(dt);
+    for (let i = 0; i < Math.ceil(patrolRapidNumbers(state.wave.rhythm).firstShotDelaySeconds / dt); i++) session.update(dt);
     assert(session.hasFiredPatrolRapid);
     assert(!session.hasLaunchedPatrol);
     assert(new GameSession(store).hasFiredPatrolRapid);
@@ -161,7 +166,7 @@ test('session only marks an actual first shot; pausing freezes reload and never 
     for (let i = 0; i < 20; i++) session.update(dt);
     assert.equal(rapid.shotsFired, 1);
     assert(session.aimPatrolRapid(up));
-    for (let i = 0; i < 130; i++) session.update(dt);
+    for (let i = 0; i < 140; i++) session.update(dt);
     assert.equal(rapid.ammo, 0);
     const reload = rapid.reloadRemaining;
     session.hide();
@@ -169,12 +174,12 @@ test('session only marks an actual first shot; pausing freezes reload and never 
     assert.equal(rapid.reloadRemaining, reload);
     session.resume('BACKGROUND');
     for (let i = 0; i < 260; i++) session.update(dt);
-    assert.equal(rapid.ammo, 8);
-    assert.equal(rapid.shotsFired, 8);
+    assert.equal(rapid.ammo, 10);
+    assert.equal(rapid.shotsFired, 10);
 });
 
-test('holding the roof slows the battle but retains four rounds and full projectile distance per real second', () => {
-    const state = createGame(31);
+test('holding the roof slows the battle but retains its firing cadence and full projectile distance per real second', () => {
+    const state = learnPatrol(createGame(31), true);
     state.patrol.level = 5;
     applyCommand(state, { type: 'PATROL_MODE', mode: 'rapid' });
     applyCommand(state, { type: 'NIGHT' });
@@ -187,7 +192,7 @@ test('holding the roof slows the battle but retains four rounds and full project
     assert.equal(battle.tick, Math.round(RULE.battleSpeed * PATROL.spin.aimSpeedRatio / RULE.step));
     assert.equal(rapid.shotsFired, 0);
     session.aimPatrolRapid({x:1,y:0},{x:20,y:960},0);
-    advance(29);
+    advance(25);
     assert.equal(rapid.shotsFired, 0);
     advance(1);
     assert.equal(rapid.shotsFired, 1);
@@ -196,14 +201,14 @@ test('holding the roof slows the battle but retains four rounds and full project
     assert.equal(rapid.shotsFired, 3);
     assert(Math.abs(rapid.projectiles[0].at.x - (20 + spec.speed / 2)) < 1e-6);
     advance(210);
-    assert.equal(rapid.shotsFired,17);
+    assert.equal(rapid.shotsFired,19);
     advance(60);
     assert.equal(rapid.ammo,0);
     assert.equal(session.battleSpeed,RULE.battleSpeed);
     advance(240);
     assert.equal(rapid.ammo,rapid.capacity);
     assert.equal(session.patrolAiming,false);
-    assert.equal(rapid.shotsFired,20);
+    assert.equal(rapid.shotsFired,22);
     session.setPatrolAiming(true);
     session.pause('BACKGROUND'); session.resume('BACKGROUND');
     assert.equal(session.battleSpeed,RULE.battleSpeed);

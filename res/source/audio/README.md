@@ -7,3 +7,5 @@
 `patrol_flight.score.json` 调整巡防飞行气哨的音高轨迹、气息和泛音。每个循环包含整数个载波周期，气流噪声滤波从上个周期末端连续取样。`patrol_landing.score.json` 调整踏地声的下沉音高、鞋底共鸣和砂土颗粒，三层各自衰减。两份乐谱均记录随机种子，可复现相同的母带。
 
 `hero_hit.master.wav` 是定稿的 E 款「卡通剑气」母带，44.1 kHz 单声道，约 0.188 秒。`hero_hit.score.json` 保存母带校验值与编码参数，交付的 `hero_hit.mp3` 与单支试听版逐字节一致。
+
+`hero_draw_flush.score.json`、`hero_draw_pop.score.json` 和 `hero_draw_reveal.score.json` 是马桶彩蛋机的三段合成谱。对应进水开盖、弹蛋水花和裂壳亮相，按抽奖面板时间轴单独播放，三段成品共用 12 KB 预算。

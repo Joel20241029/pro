@@ -317,7 +317,7 @@
       },
       "clock": "scene_visual_or_battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 28.297
+      "stridePixels": 43.199999999999996
     },
     {
       "id": "villager_blue_walk_right",
@@ -345,7 +345,7 @@
       },
       "clock": "scene_visual_or_battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 15.357
+      "stridePixels": 43.199999999999996
     },
     {
       "id": "villager_blue_walk_up",
@@ -373,7 +373,7 @@
       },
       "clock": "scene_visual_or_battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 28.297
+      "stridePixels": 43.199999999999996
     },
     {
       "id": "villager_blue_walk_left",
@@ -401,119 +401,7 @@
       },
       "clock": "scene_visual_or_battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 15.357
-    },
-    {
-      "id": "villager_straw_walk_down",
-      "frameIds": [
-        "hd_straw_down_1",
-        "villager_straw_walk_down_bridge_0",
-        "hd_straw_down_2",
-        "villager_straw_walk_down_bridge_1",
-        "hd_straw_down_3",
-        "villager_straw_walk_down_bridge_2"
-      ],
-      "frameCount": 6,
-      "fps": 6,
-      "loop": true,
-      "restFrame": "hd_straw_down_idle",
-      "category": "characters",
-      "mapping": "villager_straw_walk_down",
-      "canvas": {
-        "w": 144,
-        "h": 144
-      },
-      "pivot": {
-        "x": 72,
-        "y": 122.101775147929
-      },
-      "clock": "scene_visual_or_battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 28.297
-    },
-    {
-      "id": "villager_straw_walk_right",
-      "frameIds": [
-        "hd_straw_right_0",
-        "hd_straw_right_1",
-        "hd_straw_right_2",
-        "hd_straw_right_3",
-        "hd_straw_right_4",
-        "hd_straw_right_5"
-      ],
-      "frameCount": 6,
-      "fps": 6,
-      "loop": true,
-      "restFrame": "hd_straw_right_idle",
-      "category": "characters",
-      "mapping": "villager_straw_walk_right",
-      "canvas": {
-        "w": 144,
-        "h": 144
-      },
-      "pivot": {
-        "x": 72,
-        "y": 122.101775147929
-      },
-      "clock": "scene_visual_or_battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 15.336
-    },
-    {
-      "id": "villager_straw_walk_up",
-      "frameIds": [
-        "hd_straw_up_1",
-        "villager_straw_walk_up_bridge_0",
-        "hd_straw_up_2",
-        "villager_straw_walk_up_bridge_1",
-        "hd_straw_up_3",
-        "villager_straw_walk_up_bridge_2"
-      ],
-      "frameCount": 6,
-      "fps": 6,
-      "loop": true,
-      "restFrame": "hd_straw_up_idle",
-      "category": "characters",
-      "mapping": "villager_straw_walk_up",
-      "canvas": {
-        "w": 144,
-        "h": 144
-      },
-      "pivot": {
-        "x": 72,
-        "y": 122.101775147929
-      },
-      "clock": "scene_visual_or_battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 28.297
-    },
-    {
-      "id": "villager_straw_walk_left",
-      "frameIds": [
-        "hd_straw_left_0",
-        "hd_straw_left_1",
-        "hd_straw_left_2",
-        "hd_straw_left_3",
-        "hd_straw_left_4",
-        "hd_straw_left_5"
-      ],
-      "frameCount": 6,
-      "fps": 6,
-      "loop": true,
-      "restFrame": "hd_straw_left_idle",
-      "category": "characters",
-      "mapping": "villager_straw_walk_left",
-      "canvas": {
-        "w": 144,
-        "h": 144
-      },
-      "pivot": {
-        "x": 72,
-        "y": 122.101775147929
-      },
-      "clock": "scene_visual_or_battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 15.357
+      "stridePixels": 43.199999999999996
     },
     {
       "id": "villager_red_walk_down",
@@ -541,7 +429,7 @@
       },
       "clock": "scene_visual_or_battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 28.297
+      "stridePixels": 43.199999999999996
     },
     {
       "id": "villager_red_walk_right",
@@ -569,7 +457,7 @@
       },
       "clock": "scene_visual_or_battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 15.357
+      "stridePixels": 43.199999999999996
     },
     {
       "id": "villager_red_walk_up",
@@ -597,7 +485,7 @@
       },
       "clock": "scene_visual_or_battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 28.297
+      "stridePixels": 43.199999999999996
     },
     {
       "id": "villager_red_walk_left",
@@ -625,119 +513,7 @@
       },
       "clock": "scene_visual_or_battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 15.468
-    },
-    {
-      "id": "villager_jade_walk_down",
-      "frameIds": [
-        "hd_jade_down_3",
-        "hd_jade_down_4",
-        "hd_jade_down_5",
-        "hd_jade_down_0",
-        "hd_jade_down_1",
-        "hd_jade_down_2"
-      ],
-      "frameCount": 6,
-      "fps": 6,
-      "loop": true,
-      "restFrame": "hd_jade_down_idle",
-      "category": "characters",
-      "mapping": "villager_jade_walk_down",
-      "canvas": {
-        "w": 144,
-        "h": 144
-      },
-      "pivot": {
-        "x": 72,
-        "y": 122.101775147929
-      },
-      "clock": "scene_visual_or_battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 28.297
-    },
-    {
-      "id": "villager_jade_walk_right",
-      "frameIds": [
-        "hd_jade_right_0",
-        "hd_jade_right_1",
-        "hd_jade_right_2",
-        "hd_jade_right_3",
-        "hd_jade_right_4",
-        "hd_jade_right_5"
-      ],
-      "frameCount": 6,
-      "fps": 6,
-      "loop": true,
-      "restFrame": "hd_jade_right_idle",
-      "category": "characters",
-      "mapping": "villager_jade_walk_right",
-      "canvas": {
-        "w": 144,
-        "h": 144
-      },
-      "pivot": {
-        "x": 72,
-        "y": 122.101775147929
-      },
-      "clock": "scene_visual_or_battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 15.336
-    },
-    {
-      "id": "villager_jade_walk_up",
-      "frameIds": [
-        "hd_jade_up_1",
-        "villager_jade_walk_up_bridge_0",
-        "hd_jade_up_2",
-        "villager_jade_walk_up_bridge_1",
-        "hd_jade_up_3",
-        "villager_jade_walk_up_bridge_2"
-      ],
-      "frameCount": 6,
-      "fps": 6,
-      "loop": true,
-      "restFrame": "hd_jade_up_idle",
-      "category": "characters",
-      "mapping": "villager_jade_walk_up",
-      "canvas": {
-        "w": 144,
-        "h": 144
-      },
-      "pivot": {
-        "x": 72,
-        "y": 122.101775147929
-      },
-      "clock": "scene_visual_or_battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 28.297
-    },
-    {
-      "id": "villager_jade_walk_left",
-      "frameIds": [
-        "hd_jade_left_0",
-        "hd_jade_left_1",
-        "hd_jade_left_2",
-        "hd_jade_left_3",
-        "hd_jade_left_4",
-        "hd_jade_left_5"
-      ],
-      "frameCount": 6,
-      "fps": 6,
-      "loop": true,
-      "restFrame": "hd_jade_left_idle",
-      "category": "characters",
-      "mapping": "villager_jade_walk_left",
-      "canvas": {
-        "w": 144,
-        "h": 144
-      },
-      "pivot": {
-        "x": 72,
-        "y": 122.101775147929
-      },
-      "clock": "scene_visual_or_battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 15.357
+      "stridePixels": 43.199999999999996
     },
     {
       "id": "villager_elite_male_walk_down",
@@ -765,7 +541,7 @@
       },
       "clock": "scene_visual_or_battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 28.297
+      "stridePixels": 43.199999999999996
     },
     {
       "id": "villager_elite_male_walk_right",
@@ -793,7 +569,7 @@
       },
       "clock": "scene_visual_or_battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 15.336
+      "stridePixels": 43.199999999999996
     },
     {
       "id": "villager_elite_male_walk_up",
@@ -821,7 +597,7 @@
       },
       "clock": "scene_visual_or_battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 28.297
+      "stridePixels": 43.199999999999996
     },
     {
       "id": "villager_elite_male_walk_left",
@@ -849,7 +625,7 @@
       },
       "clock": "scene_visual_or_battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 15.336
+      "stridePixels": 43.199999999999996
     },
     {
       "id": "villager_elite_female_walk_down",
@@ -877,7 +653,7 @@
       },
       "clock": "scene_visual_or_battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 28.297
+      "stridePixels": 43.199999999999996
     },
     {
       "id": "villager_elite_female_walk_right",
@@ -905,7 +681,7 @@
       },
       "clock": "scene_visual_or_battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 15.357
+      "stridePixels": 43.199999999999996
     },
     {
       "id": "villager_elite_female_walk_up",
@@ -933,7 +709,7 @@
       },
       "clock": "scene_visual_or_battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 28.297
+      "stridePixels": 43.199999999999996
     },
     {
       "id": "villager_elite_female_walk_left",
@@ -961,119 +737,7 @@
       },
       "clock": "scene_visual_or_battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 15.357
-    },
-    {
-      "id": "villager_child_walk_down",
-      "frameIds": [
-        "hd_child_down_0",
-        "hd_child_down_1",
-        "hd_child_down_2",
-        "hd_child_down_3",
-        "hd_child_down_4",
-        "hd_child_down_5"
-      ],
-      "frameCount": 6,
-      "fps": 6,
-      "loop": true,
-      "restFrame": "hd_child_down_idle",
-      "category": "characters",
-      "mapping": "villager_child_walk_down",
-      "canvas": {
-        "w": 126,
-        "h": 126
-      },
-      "pivot": {
-        "x": 63,
-        "y": 106.83905325443787
-      },
-      "clock": "scene_visual_or_battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 24.99
-    },
-    {
-      "id": "villager_child_walk_right",
-      "frameIds": [
-        "hd_child_right_0",
-        "hd_child_right_1",
-        "hd_child_right_2",
-        "hd_child_right_3",
-        "hd_child_right_4",
-        "hd_child_right_5"
-      ],
-      "frameCount": 6,
-      "fps": 6,
-      "loop": true,
-      "restFrame": "hd_child_right_idle",
-      "category": "characters",
-      "mapping": "villager_child_walk_right",
-      "canvas": {
-        "w": 126,
-        "h": 126
-      },
-      "pivot": {
-        "x": 63,
-        "y": 106.83905325443787
-      },
-      "clock": "scene_visual_or_battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 13.504
-    },
-    {
-      "id": "villager_child_walk_up",
-      "frameIds": [
-        "hd_child_up_2",
-        "villager_child_walk_up_bridge_0",
-        "hd_child_up_3",
-        "villager_child_walk_up_bridge_1",
-        "hd_child_up_0",
-        "villager_child_walk_up_bridge_2"
-      ],
-      "frameCount": 6,
-      "fps": 6,
-      "loop": true,
-      "restFrame": "hd_child_up_idle",
-      "category": "characters",
-      "mapping": "villager_child_walk_up",
-      "canvas": {
-        "w": 126,
-        "h": 126
-      },
-      "pivot": {
-        "x": 63,
-        "y": 106.83905325443787
-      },
-      "clock": "scene_visual_or_battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 24.99
-    },
-    {
-      "id": "villager_child_walk_left",
-      "frameIds": [
-        "hd_child_left_0",
-        "hd_child_left_1",
-        "hd_child_left_2",
-        "hd_child_left_3",
-        "hd_child_left_4",
-        "hd_child_left_5"
-      ],
-      "frameCount": 6,
-      "fps": 6,
-      "loop": true,
-      "restFrame": "hd_child_left_idle",
-      "category": "characters",
-      "mapping": "villager_child_walk_left",
-      "canvas": {
-        "w": 126,
-        "h": 126
-      },
-      "pivot": {
-        "x": 63,
-        "y": 106.83905325443787
-      },
-      "clock": "scene_visual_or_battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 13.504
+      "stridePixels": 43.199999999999996
     },
     {
       "id": "villager_baby_idle",
@@ -2522,6 +2186,214 @@
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "clock": "battle",
       "contactFrame": 2
+    },
+    {
+      "id": "hero_erbai_down_walk",
+      "frameIds": [
+        "hero_erbai_down_walk_0",
+        "hero_erbai_down_walk_1",
+        "hero_erbai_down_walk_2",
+        "hero_erbai_down_walk_3"
+      ],
+      "fps": 4,
+      "frameCount": 4,
+      "loop": true,
+      "restFrame": "hero_erbai_down_idle",
+      "category": "characters",
+      "mapping": "erbai",
+      "canvas": {
+        "w": 220,
+        "h": 160
+      },
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "presentation",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_erbai_down_attack",
+      "frameIds": [
+        "hero_erbai_down_attack_0",
+        "hero_erbai_down_attack_1",
+        "hero_erbai_down_attack_2",
+        "hero_erbai_down_attack_3"
+      ],
+      "fps": 5,
+      "frameCount": 4,
+      "loop": false,
+      "restFrame": "hero_erbai_down_attack_0",
+      "category": "characters",
+      "mapping": "erbai",
+      "canvas": {
+        "w": 220,
+        "h": 160
+      },
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 1
+    },
+    {
+      "id": "hero_erbai_left_walk",
+      "frameIds": [
+        "hero_erbai_left_walk_0",
+        "hero_erbai_left_walk_1",
+        "hero_erbai_left_walk_2",
+        "hero_erbai_left_walk_3"
+      ],
+      "fps": 4,
+      "frameCount": 4,
+      "loop": true,
+      "restFrame": "hero_erbai_left_idle",
+      "category": "characters",
+      "mapping": "erbai",
+      "canvas": {
+        "w": 220,
+        "h": 160
+      },
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "presentation",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_erbai_left_attack",
+      "frameIds": [
+        "hero_erbai_left_attack_0",
+        "hero_erbai_left_attack_1",
+        "hero_erbai_left_attack_2",
+        "hero_erbai_left_attack_3"
+      ],
+      "fps": 5,
+      "frameCount": 4,
+      "loop": false,
+      "restFrame": "hero_erbai_left_attack_0",
+      "category": "characters",
+      "mapping": "erbai",
+      "canvas": {
+        "w": 220,
+        "h": 160
+      },
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 1
+    },
+    {
+      "id": "hero_erbai_right_walk",
+      "frameIds": [
+        "hero_erbai_right_walk_0",
+        "hero_erbai_right_walk_1",
+        "hero_erbai_right_walk_2",
+        "hero_erbai_right_walk_3"
+      ],
+      "fps": 4,
+      "frameCount": 4,
+      "loop": true,
+      "restFrame": "hero_erbai_right_idle",
+      "category": "characters",
+      "mapping": "erbai",
+      "canvas": {
+        "w": 220,
+        "h": 160
+      },
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "presentation",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_erbai_right_attack",
+      "frameIds": [
+        "hero_erbai_right_attack_0",
+        "hero_erbai_right_attack_1",
+        "hero_erbai_right_attack_2",
+        "hero_erbai_right_attack_3"
+      ],
+      "fps": 5,
+      "frameCount": 4,
+      "loop": false,
+      "restFrame": "hero_erbai_right_attack_0",
+      "category": "characters",
+      "mapping": "erbai",
+      "canvas": {
+        "w": 220,
+        "h": 160
+      },
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 1
+    },
+    {
+      "id": "hero_erbai_up_walk",
+      "frameIds": [
+        "hero_erbai_up_walk_0",
+        "hero_erbai_up_walk_1",
+        "hero_erbai_up_walk_2",
+        "hero_erbai_up_walk_3"
+      ],
+      "fps": 4,
+      "frameCount": 4,
+      "loop": true,
+      "restFrame": "hero_erbai_up_idle",
+      "category": "characters",
+      "mapping": "erbai",
+      "canvas": {
+        "w": 220,
+        "h": 160
+      },
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "presentation",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_erbai_up_attack",
+      "frameIds": [
+        "hero_erbai_up_attack_0",
+        "hero_erbai_up_attack_1",
+        "hero_erbai_up_attack_2",
+        "hero_erbai_up_attack_3"
+      ],
+      "fps": 5,
+      "frameCount": 4,
+      "loop": false,
+      "restFrame": "hero_erbai_up_attack_0",
+      "category": "characters",
+      "mapping": "erbai",
+      "canvas": {
+        "w": 220,
+        "h": 160
+      },
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 1
     }
   ],
   "walkDirections": {
@@ -2543,24 +2415,6 @@
         "mirror": false
       }
     },
-    "straw": {
-      "DOWN": {
-        "clip": "villager_straw_walk_down",
-        "mirror": false
-      },
-      "RIGHT": {
-        "clip": "villager_straw_walk_right",
-        "mirror": false
-      },
-      "UP": {
-        "clip": "villager_straw_walk_up",
-        "mirror": false
-      },
-      "LEFT": {
-        "clip": "villager_straw_walk_left",
-        "mirror": false
-      }
-    },
     "red": {
       "DOWN": {
         "clip": "villager_red_walk_down",
@@ -2576,24 +2430,6 @@
       },
       "LEFT": {
         "clip": "villager_red_walk_left",
-        "mirror": false
-      }
-    },
-    "jade": {
-      "DOWN": {
-        "clip": "villager_jade_walk_down",
-        "mirror": false
-      },
-      "RIGHT": {
-        "clip": "villager_jade_walk_right",
-        "mirror": false
-      },
-      "UP": {
-        "clip": "villager_jade_walk_up",
-        "mirror": false
-      },
-      "LEFT": {
-        "clip": "villager_jade_walk_left",
         "mirror": false
       }
     },
@@ -2630,24 +2466,6 @@
       },
       "LEFT": {
         "clip": "villager_elite_female_walk_left",
-        "mirror": false
-      }
-    },
-    "child": {
-      "DOWN": {
-        "clip": "villager_child_walk_down",
-        "mirror": false
-      },
-      "RIGHT": {
-        "clip": "villager_child_walk_right",
-        "mirror": false
-      },
-      "UP": {
-        "clip": "villager_child_walk_up",
-        "mirror": false
-      },
-      "LEFT": {
-        "clip": "villager_child_walk_left",
         "mirror": false
       }
     },

@@ -12,7 +12,7 @@ export class NewbornCry {
     private wait: number = CRY.firstRepeat;
 
     sync(people: readonly Person[]) {
-        const children = people.filter(p => !p.adult && p.growth === 0).map(p => p.id);
+        const children = people.filter(p => !p.adult).map(p => p.id);
         if (this.children) {
             const added = children.find(id => !this.children!.includes(id));
             if (added) { this.newborn = added; this.wait = CRY.delayAfterBirth; }

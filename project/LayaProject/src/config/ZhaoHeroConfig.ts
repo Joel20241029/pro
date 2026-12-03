@@ -14,7 +14,7 @@ export const ZHAO = {
     spritePrefix: "hero_zhaoliang",
     attackName: "升空震波",
     lore: "相传，赵靓是文明里村的先贤，也是令村人闻风丧胆的「百毅靓」团伙的组织者和头领。他上知天文，下肢残疾，常年坐着轮椅，平日最爱捉弄村里的孩子。孩子们老远一听见轮子响，就知道这位赵先生又来了。",
-    recruitment: { waves: 16, coins: 145 },
+    recruitment: { waves: 16, coins: 138 },
     // 射程和出战窗口沿用大王的同档巡路节奏。升空、坠地和弹道均使用战斗秒。
     damage: 38, intervalSeconds: 2.7, fightSeconds: 20, restSeconds: 8, range: 220,
     windupSeconds: .45, flightSeconds: .44, launchHeight: 22,

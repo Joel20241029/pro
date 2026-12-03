@@ -44,6 +44,29 @@ function setup(){
  const music=new WechatMusic(()=>calls.problems++);
  return{music,calls,tracks,events};
 }
+test('hero draw sounds use the music setting and stop when the draw is skipped, left, or suspended', () => {
+ const {music,tracks,calls,events}=setup();
+ music.heroDrawSound('flush');
+ assert.equal(calls.created,0);
+ music.setEnabled(true);music.interact();
+ music.heroDrawSound('flush');music.heroDrawSound('pop');music.heroDrawSound('reveal');
+ const cues=tracks.slice(1);
+ for(const [index,name] of ['flush','pop','reveal'].entries()){
+  assert.deepEqual(cues[index].played,[`resources/music/hero_draw_${name}.mp3`]);
+  assert.equal(cues[index].loop,false);
+ }
+ music.heroDrawSound(null);
+ assert.deepEqual(cues.map(track=>track.stops),[1,1,1]);
+ events.begin.forEach(fn=>fn());
+ music.heroDrawSound('pop');
+ events.end.forEach(fn=>fn());
+ music.heroDrawSound('reveal');
+ assert.deepEqual(cues.map(track=>track.played.length),[1,1,1]);
+ music.interact();music.heroDrawSound('flush');music.setEnabled(false);
+ assert.deepEqual(cues.map(track=>track.stops),[4,3,3]);
+ assert.deepEqual(cues.map(track=>track.played.length),[2,1,1]);
+ music.destroy();assert.equal(calls.destroy,4);
+});
 test('gesture starts one looping context without requiring unsupported global audio options',()=>{
  const {music,calls,tracks}=setup();music.setEnabled(true);assert.equal(calls.play,0);music.interact();music.interact();
  assert.equal(calls.created,1);assert.equal(calls.play,1);const audio=tracks[0];

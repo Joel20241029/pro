@@ -1,5 +1,7 @@
 import { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import { RULE } from "../game/GameConfig";
+import { isStraightRoad } from "../game/BattleRoad";
+import { STRAIGHT_ROAD } from "../config/StraightRoadConfig";
 import { BuildingVisuals } from "./BuildingVisuals";
 import { GameLayout } from "./GameLayout";
 import { SpriteFrames } from "./SpriteFrames";
@@ -34,7 +36,7 @@ export class GateShieldEffects {
         const depth: { id: string; y: number; node: Laya.Sprite }[] = [];
         if (battle !== this.battle) { this.reset(); this.battle = battle; }
         this.back.visible = this.front.visible = false;
-        if (!battle || battle.outcome || battle.tactic.effect !== "GATE_INVULNERABLE") { this.reset(); return depth; }
+        if (!battle || battle.outcome || battle.tactic?.effect !== "GATE_INVULNERABLE") { this.reset(); return depth; }
         if (!gate || !this.art.ready("night")) return depth;
         const now = battle.tick * RULE.step, active = battle.gateProtected;
         if (!this.active && active) this.startedAt = now;
@@ -51,7 +53,9 @@ export class GateShieldEffects {
         const top = node.localToGlobal(new Laya.Point(bounds.x, bounds.y), false, this.world);
         const bottom = node.localToGlobal(new Laya.Point(bounds.x + bounds.width, bounds.y + bounds.height), false, this.world);
         const compact = layout.gateY - layout.mapTop < V.compactBattleHeight;
-        const width = (bottom.x - top.x) * V.widthScale, height = (bottom.y - top.y) * (compact ? V.compactHeightScale : V.heightScale);
+        const gateWidth = (bottom.x - top.x) * V.widthScale;
+        const width = isStraightRoad(battle.road) ? Math.max(gateWidth, STRAIGHT_ROAD.right - STRAIGHT_ROAD.left) : gateWidth;
+        const height = (bottom.y - top.y) * (compact ? V.compactHeightScale : V.heightScale);
         const x = (top.x + bottom.x) / 2, y = bottom.y + V.footGap;
         const cast = Math.min(1, Math.max(0, now - this.startedAt) / V.castSeconds);
         const expand = active ? V.initialHeight + (1 - V.initialHeight) * (1 - Math.pow(1 - cast, 3)) : fade;

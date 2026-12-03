@@ -1,6 +1,6 @@
 import { RULE } from "../config/RuleConfig";
 import { TIMED_BLAST } from "../config/TacticConfig";
-import { onBattleRoad, PATH_LENGTH, pointAt, RoadPoint } from "../game/BattleRoad";
+import { type RoadPoint } from "../game/BattleRoad";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import { GameSession } from "../game/GameSession";
 import { GameLayout } from "./GameLayout";
@@ -40,7 +40,7 @@ export class TimedBlastVisuals {
     private move(event: Laya.Event) {
         if (!this.game.blastAiming) return;
         const at = this.roadPoint(event);
-        this.preview = onBattleRoad(at) ? at : null;
+        this.preview = this.game.battle?.road.onBattleRoad(at) ? at : null;
     }
 
     // 圆周跨城墙时地图纵轴比例会变；逐点变换使预告与命中范围共用同一几何。
@@ -70,14 +70,15 @@ export class TimedBlastVisuals {
         if (this.impact) this.impact.visible = false;
         if (!aiming) this.preview = undefined;
 
+        const spec = battle?.tacticNumbers.blast ?? TIMED_BLAST;
         const planted = battle && !battle.outcome ? battle.blastAt : null;
-        const at = planted ?? (aiming ? this.preview === undefined ? pointAt(PATH_LENGTH / 2) : this.preview : null);
+        const at = planted ?? (aiming && battle ? this.preview === undefined ? battle.road.pointAt(battle.road.length / 2) : this.preview : null);
         if (at) {
-            const remaining = planted ? battle!.bellTicks * RULE.step : TIMED_BLAST.delaySeconds;
+            const remaining = planted ? battle!.bellTicks * RULE.step : spec.delaySeconds;
             const flash = remaining < V.blinkSeconds && Math.floor(remaining / V.blinkSeconds * V.blinkCount * 2) % 2 === 0;
-            this.circle(at, TIMED_BLAST.radius, "#ffce78", flash ? "rgba(255,111,25,0.23)" : "rgba(255,174,58,0.11)");
+            this.circle(at, spec.radius, "#ffce78", flash ? "rgba(255,111,25,0.23)" : "rgba(255,174,58,0.11)");
             if (planted) {
-                this.circle(at, TIMED_BLAST.radius, "#fff1ad", null, 1 - remaining / TIMED_BLAST.delaySeconds);
+                this.circle(at, spec.radius, "#fff1ad", null, 1 - remaining / spec.delaySeconds);
                 this.marker ??= this.ui.image(this.node, TIMED_BLAST.icon, 0, 0, V.shell);
                 this.marker.name = "TimedBlastShell";
                 this.marker.pos(at.x - V.shell / 2, layout.worldY(at.y) - V.shell * .8);
@@ -91,7 +92,7 @@ export class TimedBlastVisuals {
         const progress = age / V.burstSeconds, hit = this.burst.at;
         this.node.graphics.save();
         this.node.graphics.alpha(1 - progress);
-        this.circle(hit, TIMED_BLAST.radius * (.22 + .78 * (1 - (1 - progress) ** 2)), "#ff9b35", "rgba(255,123,30,0.18)");
+        this.circle(hit, spec.radius * (.22 + .78 * (1 - (1 - progress) ** 2)), "#ff9b35", "rgba(255,123,30,0.18)");
         this.node.graphics.restore();
         if (!this.art.ready("night")) return;
         this.impact ??= new Laya.Sprite();

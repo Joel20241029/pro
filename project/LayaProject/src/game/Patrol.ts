@@ -1,8 +1,8 @@
-import { PATROL, PATROL_MODE } from "../config/PatrolConfig";
+import { PATROL, PATROL_MODE, PATROL_SPIN_COUNTDOWN, PATROL_SPIN_SOLO } from "../config/PatrolConfig";
 import { RULE } from "../config/RuleConfig";
 import { ENEMIES } from "../config/EnemyConfig";
 import { SUMMON_CHARGE } from "../config/TacticConfig";
-import { PATH_LENGTH, RoadPoint } from "./BattleRoad";
+import { roadFor, type BattleRoad, type RoadPoint } from "./BattleRoad";
 import { GameState } from "./GameState";
 import { patrolCaptain, patrolSpinStats, patrolStats } from "./PatrolRules";
 import { EnemyRoadStep, lanePoint, SummonCollision } from "./SummonCharge";
@@ -27,14 +27,17 @@ export class Patrol {
     deployments = 0;
     kills = 0;
 
-    constructor(state: GameState) {
+    constructor(state: GameState, private readonly road: BattleRoad = roadFor(state.night?.roadVersion)) {
         this.squad = state.night?.patrolSquad === true;
         const captain = patrolCaptain(state);
         const rapid = state.night?.patrolMode === PATROL_MODE.rapid;
-        this.stats = state.night?.patrolSpin || rapid ? patrolSpinStats(state.patrol.level, captain, state.night?.patrolRation)
-            : patrolStats(state.patrol.level, captain, this.squad);
-        this.rapid = rapid ? new PatrolRapid(this.stats.damage, state.patrol.level, patrolReloadSeconds(captain)) : null;
-        this.spin = state.night?.patrolSpin ? new PatrolSpin(this.stats, state.night.patrolWideImpact) : null;
+        const rhythm = state.wave?.rhythm;
+        this.stats = state.night?.patrolSpin || rapid ? patrolSpinStats(state.patrol.level, captain, state.night?.patrolRation, rhythm, state.night?.patrolSkillStars)
+            : patrolStats(state.patrol.level, captain, this.squad, rhythm);
+        this.rapid = rapid ? new PatrolRapid(this.stats.damage, state.patrol.level, patrolReloadSeconds(captain, rhythm), rhythm) : null;
+        this.spin = state.night?.patrolSpin ? new PatrolSpin(this.stats, state.night.patrolWideImpact, rhythm,
+            state.night.patrolSpinEntry === PATROL_SPIN_COUNTDOWN || state.night.patrolSpinEntry === PATROL_SPIN_SOLO,
+            state.night.patrolSpinEntry === PATROL_SPIN_SOLO) : null;
     }
 
     secondsUntil(tick: number) { return this.rapid?.reloadRemaining ?? this.spin?.secondsUntil(tick) ?? Math.max(0, this.due - tick) * RULE.step; }
@@ -58,7 +61,7 @@ export class Patrol {
             const index = this.deployments++;
             const lanes = this.squad ? PATROL.squad.lanes : PATROL.legacy.lanes;
             const lane = lanes[index % lanes.length], speed = this.squad ? PATROL.squad.speeds[index % PATROL.squad.speeds.length] : PATROL.legacy.speed;
-            this.units.push({ index, progress: PATH_LENGTH, lane, speed, at: lanePoint(PATH_LENGTH, 0), distance: 0 });
+            this.units.push({ index, progress: this.road.length, lane, speed, at: lanePoint(this.road.length, 0, this.road), distance: 0 });
             this.due = tick + this.stats.ticks;
         }
         const hits: SummonCollision[] = [];
@@ -67,7 +70,7 @@ export class Patrol {
             const from = unit.at;
             unit.progress = Math.max(0, unit.progress - unit.speed * RULE.step);
             // 出门统一从中间开始，走过一段后才分到不同的路面位置。
-            unit.at = lanePoint(unit.progress, unit.lane * Math.min(1, (PATH_LENGTH - unit.progress) / PATROL.spreadDistance));
+            unit.at = lanePoint(unit.progress, unit.lane * Math.min(1, (this.road.length - unit.progress) / PATROL.spreadDistance), this.road);
             unit.distance += Math.hypot(unit.at.x - from.x, unit.at.y - from.y);
             let contact: PatrolTarget | null = null, first = Infinity;
             for (const target of targets) {

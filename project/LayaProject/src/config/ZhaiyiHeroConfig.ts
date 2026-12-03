@@ -9,7 +9,7 @@ export const ZHAIYI = {
     attackName: "当头一拍",
     auraName: "恶臭光环",
     lore: "翟毅是「百毅靓」最年轻的成员。入伙时赵靓让他带件趁手的家伙，他倒真带来了。如今村口一阵怪味，大家就知道翟毅已经上工。",
-    recruitment: { waves: 22, coins: 195 },
+    recruitment: { waves: 22, coins: 182 },
     // 短手低伤，换来较宽的地面光环。四格下砸的第三格为接触帧。
     damage: 8, walkSpeed: 48, windupRange: 49, hitRange: 68,
     intervalSeconds: 2.7, poseSeconds: .8, contactSeconds: .4,

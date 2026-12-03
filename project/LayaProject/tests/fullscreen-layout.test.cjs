@@ -9,6 +9,7 @@ const { VillagerMotion } = require(path.join(compiled, 'view/VillagerMotion.js')
 const { ProjectileMotion } = require(path.join(compiled, 'view/ProjectileMotion.js'));
 const { createGame, applyCommand } = require(path.join(compiled, 'game/VillageRules.js'));
 const { BattleSimulation } = require(path.join(compiled, 'game/BattleSimulation.js'));
+const { shoulderRoad } = require(path.join(compiled, 'game/BattleRoad.js'));
 const { FACTORY_PROP, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, FACTORY_YARD, VILLAGE_BUILDING_HEIGHTS, RESIDENT_ART_SCALE } =
     require(path.join(compiled, 'view/config/VillageSceneConfig.js'));
 const profiles = [
@@ -71,7 +72,7 @@ for(const profile of profiles) test(`${profile[0]}: safe controls, expanded vill
     }
     near(scene.stops.factoryDoor[0].x, FACTORY_YARD.doorX);
     near(scene.stops.factoryDoor[0].y - factory.y, FACTORY_YARD.doorClearance);
-    assert.deepEqual(TOWER_VIEW.facing, [1, -1, 1, -1, -1, 1], `${name}: three towers on each bank`);
+    assert.deepEqual(TOWER_VIEW.facing.slice(0, scene.pads.length), [1, -1, 1, -1, -1, 1], `${name}: three towers on each bank`);
     assert.equal(scene.pads.length, 6);
     assert(scene.pads[0].y < scene.pads[3].y && scene.pads[3].y < scene.pads[2].y && scene.pads[2].y < scene.pads[4].y);
     assert(scene.pads[1].y < scene.pads[3].y);
@@ -102,6 +103,97 @@ for(const profile of profiles) test(`${profile[0]}: safe controls, expanded vill
     motion.sync(state,state.towers);
     for(let i=0;i<2400;i++) { motion.update(.05); for(const p of motion.visiblePeople) assert(nav.walkable(motion.get(p.id))); }
     assert.equal(JSON.stringify(state),before);
+});
+test('straight village opens a wider plaza and all stations stay reachable at each screen ratio', () => {
+    for (const profile of profiles) {
+        const viewport=layout(profile), old=layoutVillage(viewport), scene=layoutVillage(viewport, shoulderRoad);
+        const nav=new VillageNavigation(scene.props, scene.landscape, scene.bounds);
+        const structure=(layout,id)=>layout.props.find(p=>p.id===id);
+        const oldSpace=structure(old,FACTORY_PROP).footprint.left-structure(old,HOUSE_PROP).footprint.right;
+        const plazaSpace=structure(scene,FACTORY_PROP).footprint.left-structure(scene,HOUSE_PROP).footprint.right;
+        assert(plazaSpace>oldSpace+70, `${profile[0]} central plaza`);
+        for (const [rear,front] of [[PATROL_PROP,HOUSE_PROP],[HERO_COMMITTEE_PROP,FACTORY_PROP]]) {
+            const back=structure(scene,rear), nearHouse=structure(scene,front);
+            assert(viewport.gateY < back.y-VILLAGE_BUILDING_HEIGHTS[rear]*back.visualScale);
+            assert(back.y < nearHouse.y-VILLAGE_BUILDING_HEIGHTS[front]*nearHouse.visualScale);
+            assert(nearHouse.y < viewport.footerTop);
+            const beforeScale=structure(old,rear).visualScale;
+            assert(back.visualScale>=beforeScale && back.visualScale<=1.5);
+            assert(nearHouse.visualScale>=structure(old,front).visualScale && nearHouse.visualScale<=1.5);
+            if (profile[0]==='iPhone 13' || profile[0]==='long outer screen') near(nearHouse.visualScale, 1.5);
+        }
+        const factory=structure(scene,FACTORY_PROP), door=scene.stops.factoryDoor[0];
+        near(door.x,factory.x+FACTORY_YARD.doorOffsetX*factory.visualScale);
+        near(door.y,factory.y+FACTORY_YARD.doorClearance);
+        assert.equal(scene.landscape.length,4, 'straight terrain contains no inner tree obstacle');
+        const center=scene.stops.rest[0];
+        for (const [key,stops] of Object.entries(scene.stops)) {
+            for (const point of stops) {
+                assert(nav.walkable(point), `${profile[0]}:${key} ${JSON.stringify(point)}`);
+                near(distance(nav.route(center,point).at(-1),point),0);
+            }
+        }
+        const state=createGame(7);
+        while(state.people.length<20)state.people.push({...state.people[state.people.length%6],id:`1:${state.people.length+1}`});
+        for (const workers of [0,6,12,20]) {
+            state.people.forEach((person,index)=>person.job=index<workers?'SEWING':'WAITING');
+            const draw=new VillagerMotion(nav,scene.stops);
+            const before=JSON.stringify(state);
+            draw.sync(state,state.towers);
+            for(let frame=0;frame<300;frame++) {
+                draw.update(.05);
+                for(const person of draw.visiblePeople) assert(nav.walkable(draw.get(person.id)));
+            }
+            assert.equal(JSON.stringify(state),before);
+        }
+    }
+});
+test('idle villagers visit several points on short screens and resume after resizing', () => {
+    const { spreadStraightRoad } = require(path.join(compiled, 'game/BattleRoad.js'));
+    const small = layout(profiles[0]), long = layout(profiles[9]);
+    const stage = screen => {
+        const scene = layoutVillage(screen, spreadStraightRoad);
+        return { scene, nav: new VillageNavigation(scene.props, scene.landscape, scene.bounds) };
+    };
+    const first = stage(small), next = stage(long);
+    const s = createGame(73), idle = s.people.slice(0, 3);
+    for (const person of idle) person.job = 'WAITING';
+    const snapshot = JSON.stringify(s);
+    const motion = new VillagerMotion(first.nav, first.scene.stops);
+    const visits = new Map(idle.map(person => [person.id, new Set()]));
+    motion.sync(s, s.towers);
+    for (let frame = 0; frame < 2200; frame++) {
+        if (frame === 900) {
+            motion.relayout(next.nav, next.scene.stops, p => ({ x: p.x, y: long.worldY(small.referenceY(p.y)) }));
+            motion.sync(s, s.towers);
+        }
+        motion.update(.05);
+        for (const person of idle) {
+            const pose = motion.get(person.id);
+            assert((frame < 900 ? first.nav : next.nav).walkable(pose));
+            if (!pose.walking) visits.get(person.id).add(pose.x);
+        }
+    }
+    assert(idle.length > 0);
+    for (const stops of visits.values()) assert(stops.size >= 3);
+    assert.equal(JSON.stringify(s), snapshot);
+});
+
+test('patrol departure uses the displayed house and rejoins unshifted gathering coordinates', () => {
+    const { PATROL } = require(path.join(compiled, 'config/PatrolConfig.js'));
+    const { patrolGroundPosition } = require(path.join(compiled, 'view/PatrolThrowCue.js'));
+    const { house,houseExit,center,shoulder }=PATROL.spin;
+    for (const profile of profiles) {
+        const viewport=layout(profile), scene=layoutVillage(viewport,shoulderRoad);
+        const booth=scene.props.find(p=>p.id===PATROL_PROP);
+        const departure=patrolGroundPosition(viewport,house,booth), exit=patrolGroundPosition(viewport,houseExit,booth);
+        near(departure.x,booth.x); near(departure.y,booth.y);
+        near(exit.x-departure.x,houseExit.x-house.x);
+        const assembly={x:center.x-shoulder,y:center.y};
+        near(distance(patrolGroundPosition(viewport,assembly,booth),patrolGroundPosition(viewport,assembly)),0);
+        const beforeAssembly={x:assembly.x-.001,y:assembly.y};
+        assert(distance(patrolGroundPosition(viewport,beforeAssembly,booth),patrolGroundPosition(viewport,assembly))<.003);
+    }
 });
 test('missing safeArea uses reported status bar; screenTop removes already excluded status pixels; empty menu adds no phantom inset', () => {
     const menu={top:0,bottom:0,left:0,right:0,width:0,height:0};
@@ -202,30 +294,29 @@ test('layout resize without screenTop preserves the visible popup and updates th
     const box={width:668,height:860,y:0,pos(x,y){this.x=x;this.y=y;},scale(){},getChildByName(name){assert.equal(name,'FriendRankingCanvas');return ranking;}};
     const overlay={numChildren:1,graphics:{clear(){clears++;},drawRect(){}},size(){},getChildAt(){return box;}};
     const view=Object.create(GameView.prototype), w={windowWidth:360,windowHeight:880,statusBarHeight:28,safeArea:{top:28,bottom:856,left:0,right:360}}, menu={width:88,height:32,top:32,bottom:64,left:262,right:350};
-    const village=Object.create(VillageWorld.prototype); Object.assign(village,{layout:old,scene:data.scene,motion,heroVisuals:{stroll:{relayout(){}}},deliveryVisuals:{stroll:{relayout(){}}},songLeiVisuals:{stroll:{relayout(){}}}, zhaoVisuals:{stroll:{relayout(){}}}, ernanVisuals:{stroll:{relayout(){}}}, zhaiyiVisuals:{stroll:{relayout(){}}},props:data.scene.props.map(p=>({...p,node:{pos(){}}}))});
+    const village=Object.create(VillageWorld.prototype); Object.assign(village,{layout:old,scene:data.scene,motion,heroVisuals:{stroll:{relayout(){}}},deliveryVisuals:{stroll:{relayout(){}}},songLeiVisuals:{stroll:{relayout(){}}}, zhaoVisuals:{stroll:{relayout(){}}}, ernanVisuals:{stroll:{relayout(){}}}, zhaiyiVisuals:{stroll:{relayout(){}}}, erbaiVisuals:{stroll:{relayout(){}}},props:data.scene.props.map(p=>({...p,node:{pos(){},getChildByName(){return null;}}}))});
     const panels=new GamePanels(game,{}, {}, {},overlay,old,()=>{},{});
     Object.assign(view,{layout:old,village,panels,platform:{window:w,menu},root:{size(){}},overlay,tip:{pos(){}},refresh(preserve){assert.equal(preserve,true);refreshes++;}});
     const before=JSON.stringify(game);view.resize();assert.equal(view.overlay,overlay);assert.equal(view.overlay.getChildAt(0),box);assert.equal(viewportUpdates,1);
     assert(Number.isFinite(box.y));assert(box.y>=view.layout.safeTop);assert(box.y+box.height<=view.layout.safeBottom);
     near(box.y,view.layout.safeTop+(view.layout.safeBottom-view.layout.safeTop-box.height)/2);view.resize();assert.equal(refreshes,1);assert.equal(clears,1);assert.equal(JSON.stringify(game),before);
 });
-test('approved right-bank tower positions and friendship sign follow the current tower and scene', () => {
-    global.Laya = { Sprite: class {}, OpenDataContextView: class {}, Texture2D: class {} };
-    const l = layout(profiles[4]), scene = layoutVillage(l);
-    near(scene.pads[3].x, 395.661); near(scene.pads[3].y, l.worldY(490));
-    near(scene.pads[4].x, 549.907); near(scene.pads[4].y, l.worldY(638));
-    const { VillageWorld } = require(path.join(compiled, 'view/VillageWorld.js'));
-    const state = createGame(7), sign = scene.friendshipSign.prop;
-    const item = { id: sign.id, y: sign.y, node: { pos(x, y) { this.x = x; this.y = y; } } };
-    const world = Object.assign(Object.create(VillageWorld.prototype), { game: { state }, scene, props: [item] });
-    for (const [kind, night, x, y] of [
-        ['STONE', false, 575, 499], ['STONE', true, 575, 477],
-        ['ARROW', false, 575, 477], ['SLOW', false, 575, 477], [null, false, 575, 499]
-    ]) {
-        state.towers[4].kind = kind;
-        world.backgroundKey = night ? 'night' : 'day';
-        world.drawScenery(night);
-        near(sign.x, x); near(sign.y, l.worldY(y));
-        near(item.node.x, sign.x); near(item.node.y, sign.y); near(item.y, sign.y);
+test('keep legacy right-bank positions and raise the spring gate-side tower without changing combat coordinates', () => {
+    const { springRoad } = require(path.join(compiled, 'game/BattleRoad.js'));
+    const { HUD } = require(path.join(compiled, 'view/config/HudConfig.js'));
+    const l = layout(profiles[4]), legacy = layoutVillage(l);
+    near(legacy.pads[3].x, 395.661); near(legacy.pads[3].y, l.worldY(490));
+    near(legacy.pads[4].x, 549.907); near(legacy.pads[4].y, l.worldY(638));
+    for (const profile of profiles) {
+        const viewport = layout(profile), scene = layoutVillage(viewport, springRoad);
+        near(scene.pads[5].y, viewport.worldY(662));
+        near(scene.pads[5].x, springRoad.pads[5].x);
+        const gateHpTop = viewport.gateY + HUD.gate.barTop - HUD.gate.height - 5;
+        const towerFoot = scene.props.find(p => p.id === 'tower:5').y;
+        assert(gateHpTop - towerFoot >= 28, 'gate health needs room above the gate');
+        assert(scene.pads[5].x - scene.pads[2].x >= 100, 'lower left towers need distinct footprints');
+        assert.equal(springRoad.pads[5].y, 698);
+        assert.equal(scene.props.filter(p => p.id.startsWith("wall:")).length, 2);
+        assert(scene.props.every(p => !p.id.endsWith("-sign")));
     }
 });

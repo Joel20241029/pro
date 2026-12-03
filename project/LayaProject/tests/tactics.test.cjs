@@ -148,7 +148,7 @@ test('heart still casts with no visible enemies, and pause or reassign keep its 
 });
 
 test('all five timed cooldown-only tactics can activate three times at their own exact boundaries', () => {
-    const timed = production.filter(t => t.usesPerNight === undefined && t.effect !== 'HAND_SPEED');
+    const timed = production.map(t => tacticDefinition(t.id)).filter(t => t.usesPerNight === undefined && t.effect !== 'HAND_SPEED');
     assert.equal(timed.length, 5);
     for (const tactic of timed) {
         const s = state(tactic.unlockWaves); s.tactics.learned = [...new Set([DEFAULT_TACTIC, tactic.id])];
@@ -163,7 +163,7 @@ test('all five timed cooldown-only tactics can activate three times at their own
         b.bell(); assert.equal(b.bellTicks, tactic.ticks); assert.equal(b.canCastTactic, false);
         const gate = b.gate;
         if (tactic.effect === 'GATE_INVULNERABLE') {
-            b.enemies = [{seq: 0, kind: 'enemy_raider', appearanceSeed: 87, progress: PATH_LENGTH - .01, hp: 100,
+            b.enemies = [{seq: 0, kind: 'enemy_raider', appearanceSeed: 87, progress: b.road.length - .01, hp: 100,
                 speed: 1, slow: 0, slowTicks: 0, walkDistance: 0, born: 0, summoned: 0}];
             b.step(); assert.equal(b.gate, gate); assert(b.feedback.some(e => e.type === 'gate' && e.blocked));
         }

@@ -30,9 +30,10 @@ test('saved night and chief summons replay identical appearances',()=>{
  const a=new BattleSimulation(s),b=new BattleSimulation(loaded.state);let sawSummon=false;
  for(let i=0;i<10000&&!a.outcome;i++){a.step();b.step();assert.deepEqual(a.enemies,b.enemies);if(a.enemies.some(e=>e.summoned))sawSummon=true;}
  // A no-tower wave may breach before the chief's first summon; independently isolate the same saved chief for its full quota.
- for(const battle of [a,b]){battle.outcome=null;battle.gate=100000;battle.enemies=[];battle.cursor=battle.base.wave.entries.length;battle.queued=[];battle.base.towers.forEach(t=>{t.kind=null;t.operator=null;});battle.spawn('enemy_chief',0,123);}
+ for(const battle of [a,b]){battle.outcome=null;battle.gate=100000;battle.enemies=[];battle.cursor=battle.base.wave.entries.length;battle.queued=[];battle.base.towers.forEach(t=>{t.kind=null;t.operator=null;});battle.hero=null;battle.spawn('enemy_chief',0,123);}
+ const nextSeq=a.seq;
  for(let i=0;i<260;i++){a.step();b.step();assert.deepEqual(a.enemies,b.enemies);if(a.enemies.some(e=>e.summoned))sawSummon=true;}
- assert(sawSummon);assert.equal(a.enemies.filter(e=>e.kind==='enemy_raider').length,4);
+ assert(sawSummon);assert.equal(a.seq-nextSeq,4);
 });
 test('presentation programming error remains the original error, never a retryable download failure',async()=>{
  const r=new ResourcePreparation({download:async()=>{},decode:async()=>{}}),error=new Error('broken UI');r.changed=()=>{throw error;};

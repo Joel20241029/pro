@@ -9,7 +9,7 @@ const kinds = ['HOUSE', 'GATE', 'CANNON', 'PATROL', 'HEARTH'];
 
 // Sprite matrix semantics are isolated here; actual .mc decoding/rendering is also checked in the editor.
 class Sprite {
- constructor() { Object.assign(this, { children: [], x: 0, y: 0, width: 0, height: 0, scaleX: 1, scaleY: 1, rotation: 0, alpha: 1, visible: true, anchorX: 0, anchorY: 0 }); this.graphics = { calls: [], drawLines() {}, save() {}, restore() {}, alpha() {}, clear() { this.calls=[]; }, drawImage(...args) { this.calls.push(args); } }; }
+ constructor() { Object.assign(this, { children: [], x: 0, y: 0, width: 0, height: 0, scaleX: 1, scaleY: 1, rotation: 0, alpha: 1, visible: true, anchorX: 0, anchorY: 0 }); this.graphics = { calls: [], drawLines() {}, drawLine() {}, drawPoly() {}, drawCircle() {}, save() {}, restore() {}, alpha() {}, clear() { this.calls=[]; }, drawImage(...args) { this.calls.push(args); } }; }
  get pivotX() { return this.anchorX * this.width; } get pivotY() { return this.anchorY * this.height; }
  addChild(n) { if (n.parent) n.parent.children.splice(n.parent.children.indexOf(n), 1); n.parent = this; this.children.push(n); return n; }
  destroyChildren() { this.children.slice().forEach(n => n.destroy(true)); }
@@ -214,6 +214,31 @@ test('factory frontage uses one signed image and retires both production prefab 
  assert(!VILLAGE_PROPS.some(p=>p.id==='building:farm'||p.id==='building:logging'));
 });
 
+test('factory runs a local light sequence and coasts to idle when work stops', () => {
+ const { BuildingAmbient } = require(path.join(build, 'view/BuildingAmbient.js'));
+ const body = new Sprite().size(150, 126).pos(552, 1018);
+ const clock = new BuildingAmbient(art);
+ clock.bindFactory(body);
+ const nodes = descendants(body), rotor = nodes.find(n => n.name === 'FactoryFanRotor');
+ const lights = nodes.filter(n => n.name?.startsWith('FactoryTrace:'));
+ assert(lights.length > 2 && lights.every(n => n.alpha === 0));
+ for (let i = 0; i < 20; i++) clock.advance(.04, false, false, true);
+ const first = lights.map(n => n.alpha), angle = rotor.rotation;
+ for (let i = 0; i < 10; i++) clock.advance(.04, false, false, true);
+ assert.notDeepEqual(lights.map(n => n.alpha), first);
+ assert.notEqual(rotor.rotation, angle);
+ clock.advance(.04, false, false, false);
+ assert(lights.some(n => n.alpha > 0));
+ for (let i = 0; i < 20; i++) clock.advance(.04, false, false, false);
+ assert(lights.every(n => n.alpha === 0));
+ const stop = rotor.rotation;
+ clock.advance(.04, false, false, false);
+ assert.equal(rotor.rotation, stop);
+ assert.deepEqual([body.x, body.y, body.width, body.height], [552, 1018, 150, 126]);
+ clock.reset();
+ assert.equal(rotor.rotation, 0);
+});
+
 test('both banks aim through nine authored poses, recoil and reset at dawn', () => {
  const {RULE}=require(path.join(build,'game/GameConfig.js'));
  for(const facing of [-1,1]){
@@ -242,7 +267,7 @@ test('rage blades rotate on a fixed projected plane, freeze with battle time and
  for(const kind of ['ARROW','STONE','SLOW'])for(const level of [1,4,8,12]){
   const a=create();a.visual.sync('CANNON',level,true);const before=descendants(a.owner).slice();
   const art={ready:()=>true,get:id=>id}, fx=new TowerRageEffects(a.world,art);
-  const battle={tick:15,bellTicks:285,tactic:{effect:'ATTACK_DAMAGE',ticks:300},outcome:null,base:{towers:[{kind,operator:'p'},...Array(3).fill({kind:null,operator:null})]}};
+  const battle={road:{pads:Array(4).fill({x:0,y:0})},tick:15,bellTicks:285,tactic:{effect:'ATTACK_DAMAGE',ticks:300},outcome:null,base:{towers:[{kind,operator:'p'},...Array(3).fill({kind:null,operator:null})]}};
   const hosts=Array(4).fill({node:a.owner,visual:a.visual}), depth=fx.update(battle,hosts);
   assert.equal(depth.length,2);assert.deepEqual(descendants(a.owner),before);
   const anchor=a.visual.weaponAnchor();assert.equal(depth[0].node.x,anchor.x);assert.equal(depth[1].node.y,anchor.y-RAGE_VISUAL.centerTop[kind]*anchor.scale);

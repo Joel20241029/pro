@@ -1,7 +1,7 @@
 const { test } = require('node:test'), assert = require('node:assert/strict'), path = require('node:path');
 const compiled = process.env.DAIDAI_TEST_BUILD;
 if (!compiled) throw new Error('Set DAIDAI_TEST_BUILD to the compiled project under Downloads');
-const { actionHints, actionHintsBlocked, constructionHints, towerActionHints, towerAmmoActionHints } = require(path.join(compiled, 'view/ActionHints.js'));
+const { actionHints, actionHintsBlocked, constructionHints, villageBuildingActionHints, towerActionHints, towerAmmoActionHints } = require(path.join(compiled, 'view/ActionHints.js'));
 const { createGame, applyCommand, capacity } = require(path.join(compiled, 'game/VillageRules.js'));
 const { RULE } = require(path.join(compiled, 'game/GameConfig.js'));
 const { TOWER_BUILD_COINS } = require(path.join(compiled, 'config/DefenseConfig.js'));
@@ -58,6 +58,33 @@ test('construction alerts for every affordable improvement and only marks damage
     assert(!constructionHints(s, false).HOUSE, 'housing stops once every bed is added');
     assert(!Object.values(constructionHints(s, true)).some(Boolean));
 });
+test('only the four village buildings aggregate actionable red dots', () => {
+    const s = createGame(3);
+    const flags = () => villageBuildingActionHints(s, false);
+    assert.deepEqual(flags(), { house: true, factory: true, patrol: true, committee: true });
+    assert.deepEqual(villageBuildingActionHints(s, true), { house: false, factory: false, patrol: false, committee: false });
+    s.coins = 0;
+    const id = 'Hero:zhizhuo';
+    assert.deepEqual(flags(), { house: false, factory: false, patrol: false, committee: false });
+    delete s.openingGuide.firstDraw;
+    assert.deepEqual(flags(), { house: false, factory: false, patrol: true, committee: true });
+    applyCommand(s, { type: 'DRAW_CARDS', size: 1, starter: true, previousSerial: 0 });
+    assert(!flags().patrol, 'claiming the old entitlement clears the skill badge');
+    assert(flags().committee, 'the unused first draw is ready to combine');
+    applyCommand(s, { type: 'SPEND_HERO_CARDS', id, stars: 0, generation: 0 });
+    assert(!flags().committee);
+    s.heroCards.cards[id] = 2;
+    assert(flags().committee, 'enough same-name cards for a star');
+    s.heroCards.cards[id] = 0;
+    s.heroCards.tickets = 1;
+    assert(flags().committee, 'a regular invitation is ready');
+    s.people.find(p => p.job === 'SEWING').job = 'WAITING';
+    assert(flags().factory);
+    assert(!flags().patrol, 'an empty historical captain slot needs no action');
+    s.phase = 'NIGHT';
+    assert.deepEqual(flags(), { house: false, factory: false, patrol: false, committee: false });
+});
+
 test('towers alert only for build, upgrade, genuine vacancy filling, and actionable ammo', () => {
     const s = createGame(1);
     const empty = s.towers.findIndex(t => !t.kind), tower = s.towers.findIndex(t => t.kind);

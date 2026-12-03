@@ -10,6 +10,5 @@ export const VILLAGER_LINES = {
     special: ["今晚我也守着", "这点活难不倒我"],
     SEWING: ["这颗螺丝拧紧了", "出门透口气"],
     WAITING: ["去村口透透气", "村里又热闹了"],
-    child: ["想去看小树", "今天长高了没"],
     elder: ["看看村里的树", "这儿晒太阳好"]
 } as const;

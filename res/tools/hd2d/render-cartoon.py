@@ -839,7 +839,11 @@ def main():
     # The approved hit lettering is a standalone authored image, outside the cartoon contact sheets.
     active=[a for a in recipe['assets'] if a['runtime'] and a['id'] not in ('fx_patrol_bang', 'fx_patrol_uh')
             and a.get('provenance', {}).get('renderer') != 'tools/hd2d/import-hero.py']
-    if options.patrol_cannon_only:
+    if options.gate_only:
+        active = [a for a in active if a['id'] == 'motion_gate_body' or a['animation'] == 'motion_gate_doors']
+        if not {a['id'] for a in active} <= registration.keys():
+            raise ValueError('gate recipe and geometry registration must match')
+    elif options.patrol_cannon_only:
         active=[a for a in active if a['id'] in PATROL_CANNON_FRAMES]
         if {a['id'] for a in active} != set(PATROL_CANNON_FRAMES) or not set(PATROL_CANNON_FRAMES) <= registration.keys():
             raise ValueError('patrol cannon recipe and geometry registration must match')
@@ -859,8 +863,6 @@ def main():
     proofs=json.loads(report.read_text()) if limited else {}
     count=0
     for a in active:
-        if options.gate_only and a['id'] != 'motion_gate_body' and a['animation'] != 'motion_gate_doors':
-            continue
         if surface_only and a['category'] not in ('ui/panels','ui/buttons') and not (options.flower_valley_only and a['category']=='terrain'):
             continue
         if options.tower_impacts_only and a['animation'] not in ('fx_impact_arrow', 'fx_tower_stone_impact', 'fx_tower_frost_impact'):

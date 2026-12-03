@@ -98,7 +98,8 @@ export class HandSpeedVisuals {
         this.count.pos(LAYOUT.width / 2, center);
         this.prompt.y = center + V.promptOffset;
         this.timer.y = center + V.timerOffset;
-        this.timer.text = `还剩 ${Math.ceil(window.remaining)} 秒 · 点满 ${HAND_SPEED.burstTaps} 次压至 ${HAND_SPEED.burstRemainingPercent}% 血量`;
+        const spec = this.game.battle?.tacticNumbers.hand ?? HAND_SPEED;
+        this.timer.text = `还剩 ${Math.ceil(window.remaining)} 秒 · 点满 ${spec.burstTaps} 次压至 ${spec.burstRemainingPercent}% 血量`;
         this.drawTaps();
     }
 

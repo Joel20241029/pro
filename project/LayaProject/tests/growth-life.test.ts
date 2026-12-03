@@ -46,7 +46,7 @@ test("Stopped upgrading loses against a late wave; large progress stays finite a
         const s = createGame(9); s.day = day; s.completed = day - 1; s.legacy.bestNight = s.completed; s.wave = generateWave(s);
         ok(Number.isFinite(enemyPower(day)) && enemyPower(day) > enemyPower(day - 1)); validateState(s);
         applyCommand(s, { type: "NIGHT" }); const b = new BattleSimulation(s);
-        while (!b.outcome && b.tick < 6000) b.step(); equal(b.outcome, "LOSE"); ok(b.enemies.length <= s.wave!.entries.length && s.wave!.entries.length === waveDifficulty(day).count);
+        while (!b.outcome && b.tick < 6000) b.step(); equal(b.outcome, "LOSE"); ok(b.enemies.length <= s.wave!.entries.length && s.wave!.entries.length === waveDifficulty(day, s.wave!.rhythm).count);
         ok(b.enemies.every(e => Number.isSafeInteger(e.hp)));
     }
 });
@@ -93,8 +93,14 @@ test("Camp has 20 unique navigable stops; newborn stays still while parents work
         const motion = new VillagerMotion(nav); motion.sync(s, s.towers); const baby = s.people[s.people.length - 1], original = { ...motion.get(baby.id) };
         for (let i = 0; i < 500; i++) motion.update(.1);
         equal([motion.get(baby.id).x, motion.get(baby.id).y], [original.x, original.y]);
+        applyCommand(s, { type: "DRAW_CARDS", size: 1, starter: true, previousSerial: 0 });
         applyCommand(s, { type: "NIGHT" }); motion.sync(s, s.towers); for (let i = 0; i < 2000; i++) motion.update(.1);
-        s.people.forEach(p => { const pose = motion.get(p.id); if (s.towers.some(t => t.operator === p.id)) ok(pose.insideTower); else ok(VILLAGE_STOPS.nightRest.some(at => distance(at, pose) < .01)); });
+        s.people.forEach(p => {
+            const pose = motion.get(p.id);
+            if (!p.adult) ok(!pose.walking && pose.clip === "villager_baby_idle");
+            if (s.towers.some(t => t.operator === p.id)) ok(pose.insideTower);
+            else ok(VILLAGE_STOPS.nightRest.some(at => distance(at, pose) < .01));
+        });
         const bed = { ...motion.get(baby.id) };
         motion.sync(s, s.towers); motion.update(2);
         equal([motion.get(baby.id).x, motion.get(baby.id).y], [bed.x, bed.y]);

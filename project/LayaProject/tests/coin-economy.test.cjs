@@ -98,7 +98,7 @@ test('victory pays the locked amount once; losses preserve earlier wallet earnin
     state.factory.earned = sewingDayCap(state);
     state.factory.batches = 1;
     const forecast = economy(state), initial = state.coins;
-    assert.deepEqual(forecast, { base: 40, sewing: 14, boss: 0, total: 54 });
+    assert.deepEqual(forecast, { base: 46, sewing: 14, boss: 0, total: 60 });
     applyCommand(state, { type: 'NIGHT' });
     assert.equal(state.coins, initial);
     assert.deepEqual(state.night.reward, forecast);

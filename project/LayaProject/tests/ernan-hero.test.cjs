@@ -1,3 +1,4 @@
+const { createLegacyHeroVillage } = require('./helpers/legacy-hero-village.cjs');
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const read = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
@@ -6,16 +7,16 @@ const { RULE } = read('config/RuleConfig');
 const { ErnanSortie, spiced } = read('game/ErnanSortie');
 const { pointAt, PATH_LENGTH } = read('game/BattleRoad');
 const { BattleSimulation } = read('game/BattleSimulation');
-const { createGame, applyCommand } = read('game/VillageRules');
+const { applyCommand } = read('game/VillageRules');
 const { generateWave } = read('game/WaveGenerator');
 const { validateState } = read('storage/StateValidation');
 
 test('Ernan is the only selected night hero, and recruitment and replay use the normal save', () => {
-    const s = createGame(19);
+    const s = createLegacyHeroVillage(19);
     assert.throws(() => applyCommand(s, { type: 'RECRUIT_ERNAN' }), /20/);
     s.day = 21;
     s.completed = s.legacy.bestNight = 20;
-    s.coins = 175;
+    s.coins = ERNAN.recruitment.coins;
     s.wave = generateWave(s);
     applyCommand(s, { type: 'RECRUIT_ERNAN' });
     assert.equal(s.coins, 0);

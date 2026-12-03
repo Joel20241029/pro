@@ -19,8 +19,11 @@ const { validateState } = load('storage/StateValidation');
 const { SaveStore, canonical, crc32 } = load('storage/SaveStore');
 const { GameSession } = load('game/GameSession');
 
+const { learnPatrol } = require('./helpers/patrol-skills.cjs');
+
 function unlocked() {
     const s = createGame(245);
+    delete s.patrol.skillCards;
     s.completed = s.legacy.bestNight = 5;
     s.day = s.completed + 1;
     s.wave = generateWave(s);
@@ -29,7 +32,9 @@ function unlocked() {
 
 test('patrol has a captain on the first day, upgrade costs coins and a retired captain is replaced', () => {
     const s = createGame(245), coins = s.coins, cost = patrolCost(s);
-    assert.deepEqual(s.patrol, { level: 1, captain: s.people[0].id });
+    assert.equal(s.patrol.level, 1);
+    assert.equal(s.patrol.captain, s.people[0].id);
+    assert.deepEqual(s.patrol.skillCards.skills, {});
     const tower = s.towers[0], p = s.people.find(p => p.id === tower.operator);
     p.nights = 1;
     applyCommand(s, { type: 'PATROL_UPGRADE' });
@@ -38,10 +43,13 @@ test('patrol has a captain on the first day, upgrade costs coins and a retired c
     assert.equal(p.job, 'SEWING');
     assert(tower.operator && tower.operator !== p.id);
     validateState(s);
+    learnPatrol(s);
     applyCommand(s, { type: 'NIGHT' });
     assert.equal(s.night.patrolSquad, true);
     finishNight(s, s.gate, s.towers.map(t => t.operator));
-    assert.deepEqual(s.patrol, { level: 2, captain: s.people[1].id });
+    assert.equal(s.patrol.level, 2);
+    assert.equal(s.patrol.captain, s.people[1].id);
+    assert.equal(s.patrol.mode, 'spin');
     validateState(s);
 });
 
@@ -86,6 +94,7 @@ test('a saved night without a captain replays unchanged until its next dawn', ()
     delete s.night.patrolSquad;
     delete s.night.patrolMode;
     delete s.night.patrolSpin;
+    delete s.night.patrolSpinEntry;
     const saves = new SaveStore(port); saves.inspect(); saves.prepare(s); saves.commit();
     const game = new GameSession(new SaveStore(port)); game.load();
     assert.deepEqual(game.state, s);
@@ -97,10 +106,12 @@ test('a saved night without a captain replays unchanged until its next dawn', ()
 
 test('guard resolves before gate damage even if the monster reaches the gate on the same step', () => {
     const s = unlocked();
+    s.wave = require(path.join(process.env.DAIDAI_TEST_BUILD, 'game/WaveGenerator')).generateWave(s, require(path.join(process.env.DAIDAI_TEST_BUILD, 'config/DefenseConfig')).WAVE_RHYTHM.fixed);
     applyCommand(s, { type: 'PATROL_CAPTAIN', id: s.people[0].id });
     applyCommand(s, { type: 'NIGHT' });
     delete s.night.patrolMode;
-    delete s.night.patrolSpin; // exercise the original in-progress night rule
+    delete s.night.patrolSpin;
+    delete s.night.patrolSpinEntry; // exercise the original in-progress night rule
     const stats = new DailyTaskCombat(), battle = new BattleSimulation(s, stats);
     battle.tick = Math.round(PATROL.first / RULE.step);
     battle.base.towers.forEach(t => { t.operator = null; });
@@ -210,7 +221,34 @@ test('modern patrol damage follows the first Y crossing including an endpoint, a
     assert.deepEqual(patrol.advance(firstTick + 1, targets), []);
 });
 
-test('new patrol pairs stop recruiting when ready and deal flat damage to every live target within the landing circle', () => {
+test('new spin uses only one actor at readiness, launch, landing and the next countdown', () => {
+    const { PatrolSpin } = load('game/PatrolSpin');
+    const at = { x: 40, y: 985 };
+    const spin = new PatrolSpin({ damage: 16, ticks: 90 }, undefined, undefined, true, true);
+    spin.advance(89, []);
+    assert.equal(spin.actors.length, 0);
+    spin.advance(90, []);
+    assert(spin.ready && spin.gather());
+    const [actor] = spin.actors;
+    assert.equal(spin.deployments, 1);
+    assert.equal(spin.actors.length, 1);
+    assert(spin.throwAt(90, at, -1.25));
+    assert.deepEqual(actor.at, spin.aimOrigin);
+    const enemy = { seq: 1, kind: 'enemy_runner', hp: 40 };
+    let tick = 90;
+    while (spin.flying) {
+        assert.deepEqual(spin.actors, [actor]);
+        spin.advance(++tick, [{ enemy, at }]);
+    }
+    assert.equal(enemy.hp, 24);
+    assert.deepEqual(spin.landing, { at, radius: spin.radius, actor: actor.index });
+    assert.equal(spin.actors.length, 0);
+    spin.advance(tick + 90, []);
+    assert.equal(spin.actors.length, 1);
+    assert.equal(spin.deployments, 2);
+});
+
+test('legacy patrol pairs stop recruiting when ready and deal flat damage to every live target within the landing circle', () => {
     const { PatrolSpin, patrolArc } = load('game/PatrolSpin');
     const seconds = PATROL.spin.interval, readyTicks = seconds / RULE.step;
     const spin = new PatrolSpin({ damage: 16, ticks: readyTicks });
@@ -268,6 +306,45 @@ test('new patrol pairs stop recruiting when ready and deal flat damage to every 
     assert.deepEqual(spin.landing.at, { x: 700, y: 150 });
 });
 
+test('new nights save the solo rule and older countdowns still replay two actors', () => {
+    const { PATROL_SPIN_COUNTDOWN, PATROL_SPIN_SOLO } = load('config/PatrolConfig');
+    const s = unlocked();
+    applyCommand(s, { type: 'NIGHT' });
+    assert.equal(s.night.patrolSpinEntry, PATROL_SPIN_SOLO);
+    validateState(s);
+    assert(new Patrol(s).spin.solo);
+    s.night.patrolSpinEntry = PATROL_SPIN_COUNTDOWN;
+    validateState(s);
+    const patrol = new Patrol(s), spin = patrol.spin, first = patrol.stats.ticks;
+    const point = { x: 390, y: 340 };
+    assert.equal(spin.secondsUntil(first - 1), RULE.step);
+    spin.advance(first - 1, []);
+    assert.equal(spin.actors.length, 0);
+    assert(!spin.canGather);
+    spin.advance(first, []);
+    assert(spin.canGather && spin.ready);
+    assert.deepEqual(spin.actors.map(actor => actor.at), [spin.orbit(0, 0).at, spin.orbit(1, 0).at]);
+    assert(spin.throwAt(first, point, -1));
+    const thrower = spin.orbit(0, -1).at;
+    let now = first;
+    while (spin.flying) {
+        spin.advance(++now, []);
+        if (spin.flying) assert.deepEqual(spin.actors[0].at, thrower);
+    }
+    assert.deepEqual(spin.landing.at, point);
+    assert.equal(spin.actors.length, 0);
+    spin.advance(now + first - 1, []);
+    assert(!spin.canGather);
+    spin.advance(now + first, []);
+    assert.equal(spin.deployments, 4);
+    assert(spin.ready);
+    delete s.night.patrolSpinEntry;
+    validateState(s);
+    const legacy = new Patrol(s).spin;
+    legacy.advance(first - 1, []);
+    assert(legacy.actors.length === 2 && !legacy.ready);
+});
+
 test('new patrol has a distinct save rule and continuous damage growth with bounded replenishment', () => {
     const { patrolSpinStats } = load('game/PatrolRules');
     const s = unlocked();
@@ -283,6 +360,7 @@ test('new patrol has a distinct save rule and continuous damage growth with boun
     assert(patrolSpinStats(1000, { quality: 'LEGENDARY', traits: ['trait_nimble', 'trait_crafty'] }).seconds >= PATROL.spin.minimum);
     delete s.night.patrolMode;
     delete s.night.patrolSpin;
+    delete s.night.patrolSpinEntry;
     assert.equal(new Patrol(s).spin, null);
 });
 
@@ -313,7 +391,7 @@ test('the tutorial is completed only by a successful cast and survives a new vil
     const data = new Map();
     const port = { read: key => data.get(key) ?? null, write: (key,value) => data.set(key,value), remove: key => data.delete(key) };
     const session = new GameSession(new SaveStore(port));
-    const state = createGame(245);
+    const state = learnPatrol(createGame(245));
     applyCommand(state, { type: 'PATROL_CAPTAIN', id: state.people[0].id });
     applyCommand(state, { type: 'NIGHT' });
     session.battle = new BattleSimulation(state);
@@ -453,7 +531,7 @@ test('held patrol aim runs at half the normal HUD rate, restores the fixed clock
     for (const speed of [RULE.legacySlowSpeed, RULE.battleSpeed]) {
         const port = { read: () => null, write() {}, remove() {} };
         const game = new GameSession(new SaveStore(port));
-        const state = createGame(245);
+        const state = learnPatrol(createGame(245));
         applyCommand(state, { type: 'PATROL_CAPTAIN', id: state.people[0].id });
         applyCommand(state, { type: 'NIGHT' });
         state.settings.speed = speed;

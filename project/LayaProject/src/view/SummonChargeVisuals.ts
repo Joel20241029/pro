@@ -11,7 +11,7 @@ import { WORLD_ART } from "./config/WorldArtConfig";
 /** 冲锋村民按普通成人的站姿定标，进场只淡入。单位为逻辑像素和表现秒。 */
 const V = { fadeDistance: 48, aftermath: .32, endFade: .22 } as const;
 /** 按冲锋队列编号循环使用四套普通成人服装，只影响表现。 */
-const MODELS = ["blue", "red", "straw", "jade"] as const;
+const MODELS = ["blue", "red"] as const;
 type Hit = Extract<CombatFeedback, { type: "summon" }>;
 type Depth = { id: string; y: number; node: Laya.Sprite };
 interface Actor {

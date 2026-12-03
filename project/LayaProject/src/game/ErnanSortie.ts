@@ -1,8 +1,11 @@
+import { walkDirection } from "../view/VillagerAppearance";
+import type { FieldContact, FieldOrder } from "./HeroScheduler";
 import { ERNAN as C } from "../config/ErnanHeroConfig";
 import { HERO } from "../config/HeroConfig";
-import type { WaveRhythm } from "../config/DefenseConfig";
+import { heroBaseDamage } from "../config/HeroTeamConfig";
+import { heroPressureAction, straightHeroDamage, straightHeroEffects, usesSustainedCombat, type HeroCombatMode, type WaveRhythm } from "../config/DefenseConfig";
 import { RULE } from "../config/RuleConfig";
-import { PATH_LENGTH, pointAt, roadFootprintBounds, type RoadPoint } from "./BattleRoad";
+import { legacyRoad, type BattleRoad, type RoadPoint } from "./BattleRoad";
 import type { Enemy } from "./BattleSimulation";
 import type { GameState } from "./GameState";
 import type { HeroTarget } from "./HeroSortie";
@@ -16,12 +19,13 @@ export type ErnanHit = { type: "ernanHit"; at: RoadPoint; hurt: Enemy[]; tick: n
 
 /** 加辣单独抽样，同一个战前存档重演时不消耗敌阵或村庄随机数。 */
 const SPICE_SEED = 0x45524e41;
-const MOUTH = pointAt(PATH_LENGTH);
 const FOOTPRINT = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
 const ticks = (seconds: number) => Math.round(seconds / RULE.step);
 
 export function ernanDamage(day: number, rhythm?: WaveRhythm) {
-    return Math.floor(C.damage * (rhythm === undefined ? enemyPower(day) : waveDifficulty(day, rhythm).health));
+    if (usesSustainedCombat(rhythm)) return heroBaseDamage(C.actorId, rhythm);
+    return Math.floor(C.damage * (rhythm === undefined ? enemyPower(day) : waveDifficulty(day, rhythm).health) *
+        straightHeroDamage(day, rhythm));
 }
 
 export function ernanRecruitmentReason(state: GameState) {
@@ -46,21 +50,33 @@ export class ErnanSortie {
     private primary = 0;
     private facing: RoadPoint = { x: 0, y: -1 };
     private started: boolean;
+    private readonly action;
 
-    constructor(readonly damage: number, private readonly team?: HeroDeparture) {
+    constructor(readonly damage: number, private readonly team?: HeroDeparture, private readonly road: BattleRoad = legacyRoad, private readonly intense: HeroCombatMode = false) {
         this.started = team === undefined;
+        this.action = heroPressureAction(intense);
     }
 
     get ready() { return this.started; }
     get atGate() { return this.ready && Math.abs(this.position.y - HERO.gateY) <= HERO.gateTriggerDistance; }
 
-    advance(tick: number, targets: readonly HeroTarget[]): ErnanHit | null {
+    get fieldSpeed() { return C.walkSpeed; }
+    get fieldReadyAt() { return this.nextAttackAt; }
+    fieldBusy(tick: number) { return this.attackAt !== null && tick < this.attackAt + ticks(C.poseSeconds); }
+    fieldContact(tick: number): FieldContact | undefined {
+        if (this.attackAt === null) return;
+        const at = this.attackAt + ticks(C.contactSeconds);
+        if (at >= tick) return { seq: this.primary, tick: at, origin: this.position, range: C.hitRange * (this.action?.noodleReach ?? 1), facing: this.facing, sweep: C.sweepCos };
+    }
+
+    advance(tick: number, targets: readonly HeroTarget[], order?: FieldOrder): ErnanHit | null {
+        if (order) this.started = true;
         if (!this.started) {
             if (tick < this.team!.firstTick || !this.team!.rotation.allow("depart", tick)) return null;
             this.started = true;
         }
-        if (this.position.y > MOUTH.y) {
-            this.move(MOUTH);
+        if (!order && this.position.y > this.road.endY) {
+            this.move(this.road.pointAt(this.road.length));
             return null;
         }
         if (this.attackAt !== null) {
@@ -71,20 +87,25 @@ export class ErnanSortie {
             }
             this.attackAt = null;
         }
-        const nearest = this.nearby(targets)[0];
-        if (nearest && nearest.distance > C.windupRange) {
+        if (order && (this.position.x !== order.at.x || this.position.y !== order.at.y)) {
+            this.move(order.at, order.steady);
+            return null;
+        }
+        const nearest = this.nearby(order ? order.target ? [order.target] : [] : targets)[0];
+        if (nearest && nearest.distance > C.windupRange * (this.action?.noodleReach ?? 1)) {
             this.move(nearest.target.at);
             return null;
         }
         this.motion = "idle";
         if (nearest && tick >= this.nextAttackAt) {
-            const { x, y } = nearest.target.at;
+            const { x, y } = order?.aim ?? nearest.target.at;
             const dx = x - this.position.x, dy = y - this.position.y;
             this.face(dx, dy);
-            if (nearest.distance > 0) this.facing = { x: dx / nearest.distance, y: dy / nearest.distance };
+            const distance = Math.hypot(dx, dy);
+            if (distance > 0) this.facing = { x: dx / distance, y: dy / distance };
             this.primary = nearest.target.enemy.seq;
             this.attackAt = tick;
-            this.nextAttackAt = tick + ticks(C.intervalSeconds);
+            this.nextAttackAt = tick + ticks(C.intervalSeconds * (this.action?.noodleInterval ?? 1));
             this.motion = "attack";
             this.motionSeconds = 0;
         }
@@ -99,23 +120,26 @@ export class ErnanSortie {
 
     private strike(tick: number, targets: readonly HeroTarget[]): ErnanHit {
         const near = this.nearby(targets).filter(({ target, distance }) =>
-            distance <= C.hitRange && this.facing.x * (target.at.x - this.position.x)
+            distance <= C.hitRange * (this.action?.noodleReach ?? 1) && this.facing.x * (target.at.x - this.position.x)
                 + this.facing.y * (target.at.y - this.position.y) >= distance * C.sweepCos);
         const primary = near.find(({ target }) => target.enemy.seq === this.primary) ?? near[0];
         if (!primary) return { type: "ernanHit", at: { ...this.position }, hurt: [], tick, direction: this.direction };
-        const hits = [primary, ...near.filter(h => h !== primary).slice(0, C.splashTargets)];
+        const hits = [primary, ...near.filter(h => h !== primary).slice(0, this.action?.noodleSplashTargets ?? C.splashTargets)];
+        const tuned = straightHeroEffects(this.intense);
+        const spiceMultiplier = tuned?.spiceMultiplier ?? C.spice.multiplier;
+        const spiceChance = tuned?.spiceChance ?? C.spice.chancePercent;
         const hurt = hits.map(({ target: { enemy } }, index) => {
-            enemy.hp -= Math.max(1, Math.floor(this.damage * (index ? C.splashRatio : 1)
-                * (spiced(enemy, tick) ? C.spice.multiplier : 1)));
+            enemy.hp -= Math.max(1, Math.floor(this.damage * (index ? (this.action?.noodleSplashRatio ?? C.splashRatio) : 1)
+                * (spiced(enemy, tick) ? spiceMultiplier : 1)));
             return enemy;
         });
         const victim = primary.target.enemy;
-        if (victim.hp > 0 && appearanceSeed(SPICE_SEED, victim.appearanceSeed, victim.seq, tick) % 100 < C.spice.chancePercent)
+        if (victim.hp > 0 && appearanceSeed(SPICE_SEED, victim.appearanceSeed, victim.seq, tick) % 100 < spiceChance)
             victim.ernanSpiceUntil = tick + ticks(C.spice.seconds);
         return { type: "ernanHit", at: { ...this.position }, hurt: hurt.map(enemy => ({ ...enemy })), tick, direction: this.direction };
     }
 
-    private move(goal: RoadPoint) {
+    private move(goal: RoadPoint, steady = false) {
         const dx = goal.x - this.position.x, dy = goal.y - this.position.y;
         const distance = Math.hypot(dx, dy);
         if (distance === 0) return;
@@ -123,12 +147,13 @@ export class ErnanSortie {
         const previous = { ...this.position };
         this.position.x += dx * scale;
         this.position.y += dy * scale;
-        if (this.position.y <= MOUTH.y) {
-            const { left, right } = roadFootprintBounds(this.position.y, FOOTPRINT);
+        if (this.position.y <= this.road.endY) {
+            const { left, right } = this.road.roadFootprintBounds(this.position.y, FOOTPRINT);
             this.position.x = Math.max(left, Math.min(right, this.position.x));
         }
         this.walkDistance += Math.hypot(this.position.x - previous.x, this.position.y - previous.y);
-        this.face(this.position.x - previous.x, this.position.y - previous.y);
+        if (steady) this.direction = walkDirection(this.position.x - previous.x, this.position.y - previous.y, this.direction);
+        else this.face(this.position.x - previous.x, this.position.y - previous.y);
         this.motion = "walk";
     }
 

@@ -49,13 +49,26 @@ const DUST_FRONT = [
 ] as const;
 const bound = (value: number) => Math.max(0, Math.min(1, value));
 
+/** 每侧让出 25 逻辑像素，供最宽的两名待命村民留出净空。仅影响画面足点和起手热区。 */
+export const PATROL_WAITING_SPREAD = 25;
+
+/** 将近屋的一段按当前屏幕上的房身足点平移，出屋后逐渐接回原集合区。空中和伤害坐标仍由战斗模拟给出。 */
+export function patrolGroundPosition(layout: GameLayout, point: RoadPoint, booth?: RoadPoint, waitingSpread = 0): RoadPoint {
+    const y = layout.worldY(point.y);
+    if (!booth) return { x: point.x + Math.sign(point.x - PATROL.spin.center.x) * waitingSpread, y };
+    const { center, shoulder, house, houseExit } = PATROL.spin;
+    const firstAssemblyX = center.x - shoulder;
+    const weight = bound((firstAssemblyX - point.x) / (firstAssemblyX - houseExit.x));
+    return { x: point.x + (booth.x - house.x) * weight, y: y + (booth.y - layout.worldY(house.y)) * weight };
+}
+
 function edgeDistance(at: RoadPoint, ux: number, uy: number, top: number, bottom: number) {
     const side = ux === 0 ? Infinity : ((ux > 0 ? PATROL.spin.map.width : 0) - at.x) / ux;
     const vertical = uy === 0 ? Infinity : ((uy > 0 ? bottom : top) - at.y) / uy;
     return Math.min(side, vertical);
 }
 
-/** 手指拉到画面边缘为满力，从双人中心沿反向飞到可玩地图的边缘。 */
+/** 手指拉到画面边缘为满力，从发射中心沿反向飞到可玩地图的边缘。 */
 export function patrolPull(press: RoadPoint, touch: RoadPoint, center: RoadPoint,
     layout: Pick<GameLayout, "height" | "mapTop" | "footerTop">) {
     // Laya 的触点取整，画布底边可能是小数。把最后半个逻辑像素对齐到真实边界。
@@ -72,7 +85,7 @@ export function patrolPull(press: RoadPoint, touch: RoadPoint, center: RoadPoint
     return { power, ux, uy, x: center.x + ux * reach, y: center.y + uy * reach };
 }
 
-/** 手势只在待命双人身上开始。箭头、轨迹点和尘粒共用绘图层。 */
+/** 手势只在待命的淡紫儿身上开始。箭头、轨迹点和尘粒共用绘图层。 */
 export class PatrolThrowCue {
     private aim = new Laya.Sprite();
     private dust = new Laya.Sprite();
@@ -87,6 +100,7 @@ export class PatrolThrowCue {
     private rapidWords: { node: Laya.Sprite; at: RoadPoint; started: number; side: number }[] = [];
     get hasRapidWords() { return this.rapidWords.some(word => word.node.visible); }
     private layout: GameLayout | null = null;
+    private booth?: RoadPoint;
     private battle: BattleSimulation | null = null;
     private press: { id: number; x: number; y: number } | null = null;
     private preview: ReturnType<typeof patrolPull> = null;
@@ -137,7 +151,7 @@ export class PatrolThrowCue {
         if (!layout || this.press || !(rapid ? this.game.patrolRapidReady : this.game.patrolDragReady)) return;
         const point = this.world.globalToLocal(this.p.setTo(event.stageX, event.stageY));
         if (rapid) this.placeRapidHitRegion(layout);
-        else if (spin) this.placeHitRegion(layout, spin.actors);
+        else if (spin) this.placeHitRegion(layout, spin.actors, spin.countdownEntry && !spin.solo ? PATROL_WAITING_SPREAD : 0);
         if (!this.hitArea.contains(point.x, point.y, this.aim) || (!rapid && !spin?.gather())) return;
         this.press = { id: event.touchId, x: point.x, y: point.y };
         this.game.setPatrolAiming(true);
@@ -220,17 +234,19 @@ export class PatrolThrowCue {
         this.rapidRearRegion.setTo(left, roofY, right - left, bottom - roofY);
     }
 
-    private placeHitRegion(layout: GameLayout, actors: readonly { at: RoadPoint }[]) {
+    private placeHitRegion(layout: GameLayout, actors: readonly { at: RoadPoint }[], waitingSpread: number) {
         const [first, second] = actors;
-        const left = Math.min(first.at.x, second.at.x), right = Math.max(first.at.x, second.at.x);
-        const firstY = layout.worldY(first.at.y), secondY = layout.worldY(second.at.y);
-        const top = Math.min(firstY, secondY), bottom = Math.max(firstY, secondY);
+        const a = patrolGroundPosition(layout, first.at, this.booth, waitingSpread);
+        const b = second ? patrolGroundPosition(layout, second.at, this.booth, waitingSpread) : a;
+        const left = Math.min(a.x, b.x), right = Math.max(a.x, b.x);
+        const top = Math.min(a.y, b.y), bottom = Math.max(a.y, b.y);
         this.touchRegion.setTo(left - LOOK.hitPaddingX, top - LOOK.hitAbove,
             right - left + 2 * LOOK.hitPaddingX, bottom - top + LOOK.hitAbove + LOOK.hitBelow);
     }
 
-    update(layout: GameLayout, battle: BattleSimulation | null, events: CombatFeedback[], time: number, blocked: boolean) {
+    update(layout: GameLayout, battle: BattleSimulation | null, events: CombatFeedback[], time: number, blocked: boolean, booth?: RoadPoint) {
         this.layout = layout;
+        this.booth = booth;
         const root = this.world.parent as Laya.Sprite | null;
         if (root && this.aim.parent === this.world) root.addChild(this.aim);
         if (battle !== this.battle) {
@@ -282,7 +298,7 @@ export class PatrolThrowCue {
         }
         if ((enabled || this.press) && spin) {
             const center = spin.center, y = layout.worldY(center.y), radius = PATROL.spin.shoulder;
-            this.placeHitRegion(layout, spin.actors);
+            this.placeHitRegion(layout, spin.actors, spin.countdownEntry && !spin.solo ? PATROL_WAITING_SPREAD : 0);
             if (this.preview) {
                 const { power, ux, uy } = this.preview;
                 const target = this.landingTarget()!;

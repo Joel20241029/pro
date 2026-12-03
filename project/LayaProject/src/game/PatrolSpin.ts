@@ -1,6 +1,8 @@
 import { PATROL } from "../config/PatrolConfig";
 import { LIANG_INDULGENCE } from "../config/ShopConfig";
 import { RULE } from "../config/RuleConfig";
+import { CARD_BATTLE_BALANCE, BATTLE_BALANCE } from "../config/BattleBalanceConfig";
+import { WAVE_RHYTHM, type WaveRhythm } from "../config/DefenseConfig";
 import type { RoadPoint } from "./BattleRoad";
 import type { PatrolTarget } from "./Patrol";
 import type { SummonCollision } from "./SummonCharge";
@@ -41,19 +43,23 @@ export class PatrolSpin {
     readonly center = SPIN.center;
     private releaseAngle = 0;
 
-    constructor(private stats: { damage: number; ticks: number }, wideImpact?: true) {
-        this.radius = wideImpact ? SPIN.radius * LIANG_INDULGENCE.radiusMultiplier : SPIN.radius;
+    constructor(private stats: { damage: number; ticks: number }, wideImpact?: true, rhythm?: WaveRhythm,
+        readonly countdownEntry = false, readonly solo = false) {
+        const balance = rhythm === WAVE_RHYTHM.cardTuned ? CARD_BATTLE_BALANCE.patrol.spin : rhythm === WAVE_RHYTHM.rebalanced ? BATTLE_BALANCE.patrol.spin : null;
+        const radius = balance?.radius ?? SPIN.radius;
+        this.radius = wideImpact ? radius * (balance?.wideImpact ?? LIANG_INDULGENCE.radiusMultiplier) : radius;
         this.due = stats.ticks;
         this.nextPair = this.planPair();
         this.walkTicks = this.getWalkTicks();
     }
     private getWalkTicks() {
+        if (this.countdownEntry) return 0;
         return Math.max(...this.nextPair.map(actor => Math.ceil(actor.length / actor.speed / RULE.step)));
     }
-    get canGather() { return !this.target && this.pair.length === 2; }
+    get canGather() { return !this.target && this.pair.length === (this.solo ? 1 : 2); }
     get ready() { return this.canGather && this.pair.every(actor => actor.arrived); }
 
-    /** 玩家选中了已经出场的双人，把他们就位到正常发射点。 */
+    /** 玩家选中了出场的淡紫儿，立即就位到发射点。 */
     gather() {
         if (!this.canGather) return false;
         for (const actor of this.pair) {
@@ -68,7 +74,7 @@ export class PatrolSpin {
     flightProgress(tick: number) { return this.target ? clamp((tick - this.start) / this.flightTicks) : 0; }
     get aimOrigin() { return this.orbit(1, this.releaseAngle).at; }
     orbit(slot: number, angle: number) {
-        const side = slot === 0 ? -1 : 1;
+        const side = !this.solo && slot === 0 ? -1 : 1;
         return {
             at: { x: this.center.x + side * SPIN.shoulder * Math.cos(angle), y: this.center.y + side * SPIN.orbitDepth * Math.sin(angle) },
             rotation: -side * Math.cos(angle) * 9
@@ -78,11 +84,12 @@ export class PatrolSpin {
     secondsUntil(tick: number) { return Math.max(0, this.due - tick) * RULE.step; }
 
     private planPair() {
-        return [-1, 1].map((side, slot): PairMember => {
+        return (this.solo ? [1] : [-1, 1]).map((side, slot): PairMember => {
             const index = this.deployments + slot;
             const from = { x: SPIN.house.x + side * SPIN.exitOffset, y: SPIN.house.y + slot * SPIN.exitOffset };
             const exit = { x: SPIN.houseExit.x, y: SPIN.houseExit.y + slot * SPIN.exitOffset };
             const to = { x: this.center.x + side * SPIN.shoulder, y: this.center.y };
+            if (this.countdownEntry) return { index, from: to, exit: to, to, firstLeg: 0, length: 0, speed: 0, at: to, distance: 0, arrived: true };
             const firstLeg = Math.hypot(exit.x - from.x, exit.y - from.y);
             return { index, from, exit, to, firstLeg, length: firstLeg + Math.hypot(to.x - exit.x, to.y - exit.y),
                 speed: SPIN.walkSpeeds[index % SPIN.walkSpeeds.length], at: from, distance: 0, arrived: false };
@@ -120,20 +127,25 @@ export class PatrolSpin {
             return [];
         }
         const [first, second] = this.pair;
+        const flyer = this.solo ? first : second;
         const progress = this.flightProgress(tick);
         const position = patrolArc(this.aimOrigin, this.target, progress);
-        second.at = position;
-        second.lift = position.lift;
-        second.rotation = this.orbit(1, this.releaseAngle).rotation + progress * 360;
-        const retreat = this.orbit(0, this.releaseAngle);
-        first.at = progress < .65 ? along(retreat.at, SPIN.houseExit, progress / .65)
-            : along(SPIN.houseExit, SPIN.house, (progress - .65) / .35);
-        first.distance += 2;
-        first.rotation = retreat.rotation * (1 - progress);
+        flyer.at = position;
+        flyer.lift = position.lift;
+        flyer.rotation = this.orbit(1, this.releaseAngle).rotation + progress * 360;
+        if (!this.solo) {
+            const retreat = this.orbit(0, this.releaseAngle);
+            if (!this.countdownEntry) {
+                first.at = progress < .65 ? along(retreat.at, SPIN.houseExit, progress / .65)
+                    : along(SPIN.houseExit, SPIN.house, (progress - .65) / .35);
+                first.distance += 2;
+            }
+            first.rotation = retreat.rotation * (1 - progress);
+        }
         if (progress < 1) return [];
 
         const at = this.target;
-        this.landing = { at, actor: second.index, radius: this.radius };
+        this.landing = { at, actor: flyer.index, radius: this.radius };
         this.target = null;
         this.pair = [];
         this.due = tick + this.stats.ticks;
@@ -142,7 +154,7 @@ export class PatrolSpin {
         return targets.filter(({ enemy, at: foot }) => enemy.hp > 0 && Math.hypot(foot.x - at.x, foot.y - at.y) <= this.radius)
             .map(({ enemy, at: foot }) => {
                 enemy.hp -= this.stats.damage;
-                return { enemy: { ...enemy }, at: foot, index: second.index, dx: foot.x - at.x, dy: foot.y - at.y };
+                return { enemy: { ...enemy }, at: foot, index: flyer.index, dx: foot.x - at.x, dy: foot.y - at.y };
             });
     }
 }

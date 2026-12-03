@@ -49,6 +49,10 @@ export class NightResultPresentation {
     private point = new Laya.Point();
     shownFeatures: number = SIDE_FEATURES.length;
     get active() { return this.phase !== null; }
+    get revealingSideFeature() {
+        return this.phase === "unlock" ? SIDE_FEATURES[this.featureUnlock]?.name
+            : this.phase === "tactic" ? "TacticsButton" : undefined;
+    }
     get revealingTactic() { return this.newTactic !== null; }
     get playingFinalImpact() { return this.phase === "impact"; }
 
@@ -81,7 +85,7 @@ export class NightResultPresentation {
         }
         const battle = game.presentationBattle;
         if (!s || game.battle || game.saves.pending || !battle?.outcome || battle === this.lastResult || battle.base.run !== s.run) return;
-        const patrolImpact = patrolImpactPlaying || battle.feedback.some(event => event.type === "patrol" || event.type === "deliveryHit" || event.type === "zhaoFall" || event.type === "zhaoHit" || event.type === "ernanHit" || event.type === "zhaiyiHit");
+        const patrolImpact = patrolImpactPlaying || battle.feedback.some(event => event.type === "patrol" || event.type === "deliveryHit" || event.type === "zhaoFall" || event.type === "zhaoHit" || event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "erbaiHit");
         if (battle.outcome === "LOSE") {
             if (s.phase !== "GAME_OVER" || !patrolImpact) return;
             this.lastResult = battle;
@@ -152,7 +156,7 @@ export class NightResultPresentation {
         const expedition = this.expeditionFlight;
         const reward = expedition && expedition.elapsed !== null ? expedition : flight;
         if (reward && reward.elapsed !== null) {
-            const backpack = this.hud.featureButtons.find(node => node.name === "BackpackButton");
+            const backpack = this.hud.featureTarget("BackpackButton");
             if (backpack && reward.elapsed < RAISED_FLIGHT_SECONDS) {
                 this.raisedFlight(0, reward.icon, reward.source, backpack, reward.raised, MOTION.gainPeak, reward.elapsed);
                 reward.elapsed += seconds;

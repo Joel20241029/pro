@@ -1,7 +1,6 @@
 import { DAILY_TASKS, DENSE_TASK_GOALS, TASK_GOALS, TaskKind, featureUnlocked } from "../config/DailyTaskConfig";
-import { isDenseWave, TOWER_BUILD_COINS } from "../config/DefenseConfig";
+import { isDenseWave, TOWER_BUILD_COINS, usesBalancedCombat } from "../config/DefenseConfig";
 import { BattleSimulation } from "./BattleSimulation";
-import { PATH_LENGTH, pointAt } from "./BattleRoad";
 import { DailyTaskCombat } from "./DailyTaskCombat";
 import { activeDailyTasks, DailyTask } from "./DailyTaskState";
 import { ENEMIES, RULE } from "./GameConfig";
@@ -14,6 +13,8 @@ import { applyCommand, Command } from "./VillageRules";
 type Candidate = Pick<DailyTask, "kind" | "goal" | "enemy" | "tactic"> & { cost?: UpgradeCost };
 /** Keeps preflight bounded on late-game waves. A forecast that reaches the limit cannot qualify a combat task. */
 const FORECAST_SECONDS = 180;
+/** Longer waves need time after the last spawn to reach the gate. This is in fixed combat seconds. */
+const FORECAST_AFTER_ARRIVAL_SECONDS = 60;
 
 export function dailyTasksNeedRefresh(s: GameState, date: string) {
     return s.phase === "DAY" && featureUnlocked(s.legacy.bestNight, "dailyTasks") &&
@@ -22,12 +23,16 @@ export function dailyTasksNeedRefresh(s: GameState, date: string) {
 
 function forecast(s: GameState, useTactics: boolean) {
     const combat = new DailyTaskCombat(), battle = new BattleSimulation(s, combat);
-    while (!battle.outcome && battle.tick < FORECAST_SECONDS / RULE.step) {
+    const entries = s.wave!.entries;
+    const limit = usesBalancedCombat(s.wave?.rhythm)
+        ? Math.max(FORECAST_SECONDS / RULE.step, entries[entries.length - 1].tick + FORECAST_AFTER_ARRIVAL_SECONDS / RULE.step)
+        : FORECAST_SECONDS / RULE.step;
+    while (!battle.outcome && battle.tick < limit) {
         if (useTactics && battle.enemies.length) {
             const tactic = battle.tactics.find(t => t.effect !== "KING_MERCY" && battle.canCast(t.id));
             if (tactic) {
                 const foremost = battle.enemies.reduce((a, b) => b.progress > a.progress ? b : a);
-                battle.bell(tactic.id, pointAt(Math.min(PATH_LENGTH, foremost.progress)));
+                battle.bell(tactic.id, battle.road.pointAt(Math.min(battle.road.length, foremost.progress)));
             }
         }
         battle.step();

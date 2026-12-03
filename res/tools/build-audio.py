@@ -191,6 +191,38 @@ def delivery_splash_samples(score):
     return samples
 
 
+def hero_draw_samples(score):
+    rate, duration = score['sampleRate'], score['durationSeconds']
+    recipe = score['synthesis']
+    rng = random.Random(recipe['seed'])
+    samples = [0.0] * round(duration * rate)
+    for note in recipe['notes']:
+        start = round(note['at'] * rate)
+        count = min(round(note['length'] * rate), len(samples) - start)
+        voice = note['voice']
+        filtered = 0.0
+        phase = 0.0
+        for i in range(count):
+            progress = i / count
+            hz = note['fromHz'] + (note['toHz'] - note['fromHz']) * progress
+            phase += math.tau * hz / rate
+            noise = rng.uniform(-1, 1)
+            filtered += .22 * (noise - filtered)
+            if voice == 'water':
+                signal = 1.5 * filtered + .31 * math.sin(phase + .35 * math.sin(phase * .73))
+            elif voice == 'snap':
+                signal = .72 * (noise - filtered) + .43 * math.sin(phase) + .19 * math.sin(phase * 2.6)
+            elif voice == 'bell':
+                signal = math.sin(phase) + .22 * math.sin(phase * 2.02) + .08 * math.sin(phase * 3.89)
+            elif voice == 'bubble':
+                signal = math.sin(phase) + .21 * math.sin(phase * 2) + .25 * filtered
+            else:
+                raise ValueError(f'Unknown hero draw audio voice: {voice}')
+            envelope = min(1, i / (rate * .003)) * (1 - progress) ** note['decay']
+            samples[start + i] += signal * envelope * note['gain']
+    return samples
+
+
 def build(name, render):
     score_path = root / f'source/audio/{name}.score.json'
     score = json.loads(score_path.read_text())
@@ -232,6 +264,11 @@ if tracks[0]['bytes'] > 120_000:
     raise ValueError('Village music exceeded the approved 120 KB target')
 if sum(track['bytes'] for track in tracks[1:]) > 80_000:
     raise ValueError('Battle and interface audio exceeded the approved 80 KB target')
+# Three short village draw cues have a separate 12 KB cap. The existing audio cap still guards the original tracks.
+hero_draw = [build(f'hero_draw_{cue}', hero_draw_samples) for cue in ('flush', 'pop', 'reveal')]
+if sum(track['bytes'] for track in hero_draw) > 12_000:
+    raise ValueError('Hero draw audio exceeded the 12 KB target')
+tracks.extend(hero_draw)
 report = {'tracks': tracks, 'bytes': sum(track['bytes'] for track in tracks)}
 (root / 'audio/manifest.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
 if args.sync:

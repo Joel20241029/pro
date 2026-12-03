@@ -108,7 +108,7 @@ export class UiWidgets {
         const icon = face.getChildByName("buttonIcon") as Laya.Sprite;
         if (!text || !icon) return;
         const width = (face.parent as Laya.Sprite).width, gap = 7;
-        const textWidth = Math.min(Math.ceil(text.textWidth) + 4, width - icon.width - gap - 24);
+        const textWidth = Math.min(Math.ceil(text.textWidth) + 4, width - icon.width - gap - 2 * UI.frameText.compactX);
         const left = (width - icon.width - gap - textWidth) / 2;
         icon.x = left;
         icon.y = text.y + (text.height - icon.height) / 2 + this.glyphInk(text).offset;
@@ -180,7 +180,7 @@ export class UiWidgets {
         const badge = new Laya.Sprite(); badge.pos(row.width - badgeWidth - 16, (row.height - badgeHeight) / 2); badge.mouseEnabled = false;
         badge.name = "BuildAction"; badge.size(badgeWidth, badgeHeight);
         this.art.panel(badge, reason ? "panel_button_disabled" : "panel_button_gold", badgeWidth, badgeHeight); face.addChild(badge);
-        this.label(badge, reason ? "未满足" : caption, 8, 8, badgeWidth - 16, 28, reason ? C.muted : C.ink, true, badgeHeight - 16).align = "center";
+        this.label(badge, reason ? "未满足" : caption, UI.frameText.compactX, 10, badgeWidth - 2 * UI.frameText.compactX, 28, reason ? C.muted : C.ink, true, badgeHeight - 20).align = "center";
         return row;
     }
     /** 村民与家庭共用图文条目：头像留独立区域，文字不挤进边框，滚动仍由ScrollList取消误触。 */
@@ -213,7 +213,9 @@ export class UiWidgets {
         if (copy && copy.x < statusX) copy.width = statusX - copy.x - 8;
         const y = (row.height - 40) / 2;
         if (locked) this.image(face, "icon_slot_lock", statusX, y + 7, 25);
-        const badge = this.label(face, locked ? "未解锁" : "✓ " + applied, statusX + (locked ? 29 : 0), y, locked ? 93 : 115,
+        const badgeX = statusX + (locked ? 29 : 0);
+        const badgeWidth = Math.min(locked ? 93 : 115, row.width - badgeX - UI.frameText.compactX);
+        const badge = this.label(face, locked ? "未解锁" : "✓ " + applied, badgeX, y, badgeWidth,
             24, locked ? C.muted : C.green, true, 40);
         badge.valign = "middle"; badge.wordWrap = false; badge.overflow = Laya.Text.SHRINK;
     }
@@ -261,11 +263,15 @@ export class UiWidgets {
         if (card) this.art.panel(face, enabled ? (card === true ? "panel_card" : card) : "panel_card_disabled", w, h);
         else this.art.panel(face, skin, w, h);
         b.addChild(face);
-        if (title) {
-            // 家庭说明/迎接按钮只有50～54高，不能继续扣掉普通按钮的28px纵向留白。
-            const insetY = h < 48 ? 4 : h <= 60 ? 8 : 14;
+        if (title === "?") {
+            const size = Math.min(w, h) * .55;
+            this.image(face, "icon_question", (w - size) / 2, (h - size) / 2, size);
+        } else if (title) {
+            // 驻塔按钮使用紧凑字号，标准按钮保持原有阅读尺寸。
+            const insetY = h < 48 ? UI.frameText.compactY : h <= 60 ? 9 : 14;
             const textColor = !enabled ? C.muted : C.ink;
             const t = this.label(face, title, 16, insetY, w - 32, h <= 60 ? 26 : UI.button, textColor, true, h - insetY * 2);
+            if (h < 44) t.fontSize = 22;
             t.name = "buttonText";
             t.align = "center";
             t.valign = "middle";
@@ -276,8 +282,8 @@ export class UiWidgets {
             // 小尺寸关闭按钮只有一个符号，按实际边框留白；其余按钮正文不进入固定14px边缘。
             if (w < 80) {
                 t.fontSize = 24;
-                t.pos(10, 8);
-                t.size(w - 20, h - 16);
+                t.pos(UI.frameText.compactX, 8);
+                t.size(w - 2 * UI.frameText.compactX, h - 16);
             }
         }
         if (enabled)

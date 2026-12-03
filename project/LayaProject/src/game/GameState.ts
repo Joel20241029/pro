@@ -1,17 +1,23 @@
+import type { RoadVersion } from "./BattleRoad";
+import type { ERBAI } from "../config/ErbaiHeroConfig";
 import type { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import type { ERNAN } from "../config/ErnanHeroConfig";
 import type { ZHAO, HERO_BALANCE, ZhaoReturnMode } from "../config/ZhaoHeroConfig";
 import { EnemyKind, TowerKind, Trait } from "./GameConfig";
-import type { PatrolMode } from "../config/PatrolConfig";
+import type { PATROL_SPIN_COUNTDOWN, PATROL_SPIN_SOLO, PatrolMode } from "../config/PatrolConfig";
 import type { TowerFlag, WaveRhythm } from "../config/DefenseConfig";
 import type { ExtendedHeroSortie, HERO, SONGLEI } from "../config/HeroConfig";
-import type { HERO_TEAM } from "../config/HeroTeamConfig";
+import type { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
 import type { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import type { VillagerQuality } from "../config/VillagerQuality";
 import type { DailyTaskDay } from "./DailyTaskState";
 import type { Expedition } from "./Expedition";
+import type { HeroCollection } from "./HeroCollection";
+import type { PatrolCollection } from "./PatrolSkills";
+import type { CardBatch } from "./CardDraw";
+
 export type Job = "WAITING" | "SEWING";
-export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId | typeof ERNAN.actorId | typeof ZHAIYI.actorId;
+export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId | typeof ERNAN.actorId | typeof ZHAIYI.actorId | typeof ERBAI.actorId;
 export interface Person {
     id: string; name: string; sex: "MALE" | "FEMALE"; origin: "FOUNDER" | "TRAVELER" | "BORN";
     appearance: string; traits: Trait[]; generation: number;
@@ -26,7 +32,11 @@ export interface Person {
 }
 export interface Family { id: string; partners: string[]; lastBirth: number | null; }
 /** kind 保存该塔所装弹种；null 表示塔位尚未建设。 */
-export interface Tower { kind: TowerKind | null; level: number; operator: string | null; flag?: TowerFlag; }
+export interface Tower {
+    kind: TowerKind | null; level: number; operator: string | null; flag?: TowerFlag;
+    /** 玩家撤防后保留空位，直到手动派驻。旧档和自然空缺无此标记。 */
+    heldVacant?: true;
+}
 export interface Wave {
     budget: number; tier: number; affix: "NONE" | "FAST" | "STURDY" | "GROUP";
     entries: { kind: EnemyKind; tick: number; appearanceSeed: number }[];
@@ -48,7 +58,11 @@ export interface GameState {
     phase: "DAY" | "NIGHT" | "DAWN" | "GAME_OVER"; coins: number; gate: number;
     houses: number; gateLevel: number; tier: number;
     /** 批次、入账与部分进度随钱包共同入档；成功守夜才刷新。 */
-    factory: { level: number; batches: number; earned: number; elapsedMs: number };
+    factory: {
+        level: number; batches: number; earned: number; elapsedMs: number;
+        /** 玩家撤岗留下的岗位数，自然空岗仍自动补员。旧档缺席视作没有保留空位。 */
+        heldVacancies?: number;
+    };
     /** 上次提供旅人时的成功守夜数；谢绝也记时，新村null，不迁移旧配置。 */
     lastTraveler: number | null;
     people: Person[]; families: Family[]; towers: Tower[];
@@ -61,33 +75,47 @@ export interface GameState {
     zhaoUnlocked?: true;
     ernanUnlocked?: true;
     zhaiyiUnlocked?: true;
+    erbaiUnlocked?: true;
     /** 旧村单选记录。缺席且无新名单时沿用开局英雄智卓。 */
     selectedHero?: HeroChoice;
     /** 有序出战名单，选人命令会一次提交各槽位。 */
     selectedHeroes?: HeroChoice[];
+    /** 当前村庄已升级的英雄。未记录的英雄从初始等级起步。 */
+    heroLevels?: Partial<Record<HeroChoice, number>>;
+    heroCards?: HeroCollection;
+    /** 通用彩蛋券最近一笔成交。兼容旧英雄券回执，已到账的卡仍分别记入名册与技能册。 */
+    lastCardDraw?: CardBatch;
+    /** 新村强引导。旧村缺省，完成后即使卸下能力也不再进入。 */
+    openingGuide?: { complete?: true; firstDraw?: typeof import("../config/CardDrawConfig").PAID_OPENING_DRAW };
     /** 每村独立保存弹种等级。同弹种的所有塔共享升级结果。 */
     ammoLevels: Record<TowerKind, number>;
     /** 开局即有此建筑，夜战只读战前快照。 */
-    patrol: { level: number; captain: string | null; mode?: PatrolMode; rationReady?: true; radiusReady?: true };
+    patrol: { level: number; captain: string | null; mode?: PatrolMode; rationReady?: true; radiusReady?: true;
+        skillCards?: PatrolCollection };
     /** 已投出的点数，等下一场开战转入战前快照。 */
     rewardDie?: number;
     /** 战技学习结果与当前携带；资格由本村成功波数推导，查看提醒使用独立的界面记录。 */
     // 旧档携带项仍是第一槽。额外数组的长度记录已购槽数，null 表示空槽。
     tactics: {
-        learned: string[]; equipped: string; extraSlots?: (string | null)[];
+        learned: string[]; equipped: string | null; extraSlots?: (string | null)[];
         /** 怜悯首次施放前无记录。累计次数和剩余波数随已学战技保存，与当前装配无关。 */
         mercyCooldown?: { casts: number; wavesLeft: number };
     };
     history: Person[]; favorites: string[]; choices: Choice[];
     wave: Wave | null; night: {
-        adults: string[]; elders: string[]; hungry?: true; reward?: NightReward; tactic: string; extraSlots?: (string | null)[];
+        adults: string[]; elders: string[]; hungry?: true; reward?: NightReward; tactic: string | null; extraSlots?: (string | null)[];
         /** 历史夜与单人阵容按原规则复演。 */
         activeHero?: HeroChoice;
         /** 多人阵容固定在开战快照中，重演保留招募名单与顺序。 */
         activeHeroes?: HeroChoice[];
         heroTeamRules?: typeof HERO_TEAM.rules;
+        /** 已升级参战英雄的基础攻击，按开战时的整数值重演。 */
+        heroAttack?: Partial<Record<HeroChoice, number>>;
+        heroFieldRules?: typeof HERO_FIELD.rules | typeof HERO_FIELD.stableRules | typeof HERO_FIELD.continuousRules;
         /** 当前夜采用四英平衡，旧夜无标记维持之前参数。 */
         heroBalance?: typeof HERO_BALANCE;
+        /** 战前地图标记，旧夜无此字段。 */
+        roadVersion?: RoadVersion;
         zhaoReturn?: ZhaoReturnMode;
         /** true 是路肩停车，ROUTE_HUNT 是沿路索敌。已开始的夜战保留其战前规则。 */
         deliveryPatrol?: true | typeof DELIVERY_PATROL_HUNT;
@@ -106,7 +134,12 @@ export interface GameState {
         mercySpent?: true;
         /** 历史字段名。标记现代交会判定与出征间隔；无标记的旧夜战沿用原接触规则。 */
         patrolSquad?: true;
+        /** 新卡牌夜冻结对应星级。0 代表本夜无巡防，缺席沿用历史快照。 */
+        patrolSkillStars?: number;
+        /** 自选技能独立出战，缺省时旧夜继续使用队长规则。 */
+        patrolUnstaffed?: true;
         patrolSpin?: true;
+        patrolSpinEntry?: typeof PATROL_SPIN_COUNTDOWN | typeof PATROL_SPIN_SOLO;
         /** 本夜实际出战的打法。历史夜战无此字段，按原有出征标记重演。 */
         patrolMode?: PatrolMode;
         patrolRation?: true;

@@ -5,7 +5,8 @@ const { SaveStore, canonical, crc32 } = require(path.join(compiled, 'storage/Sav
 const { GameSession } = require(path.join(compiled, 'game/GameSession.js'));
 const { createGame, applyCommand } = require(path.join(compiled, 'game/VillageRules.js'));
 const { CONFIG_VERSION } = require(path.join(compiled, 'game/GameConfig.js'));
-const { LEGACY_TOWER_SLOT_COUNT } = require(path.join(compiled, 'config/DefenseConfig.js'));
+const { LEGACY_TOWER_SLOT_COUNT, WAVE_RHYTHM } = require(path.join(compiled, 'config/DefenseConfig.js'));
+const { waveDifficulty } = require(path.join(compiled, 'game/WaveDifficulty.js'));
 global.Laya = { Sprite: class {}, OpenDataContextView: class {}, Texture2D: class {} };
 const { drawBoot } = require(path.join(compiled, 'view/panels/SessionPanels.js'));
 const keys = ['daidai_village.save.a', 'daidai_village.save.b'];
@@ -46,9 +47,11 @@ function assertNewVillage(game, storage) {
     assert.deepEqual(reopened.state, game.state); assert.equal(storage.writes.length, writes);
 }
 
-test('five-slot day and in-progress night saves grow one empty pad without changing the stored envelope or night snapshot', () => {
+test('five-slot day and in-progress night saves grow to eight pads without changing the stored envelope or the active night', () => {
     for (const phase of ['DAY', 'NIGHT']) {
         const payload = createGame(7);
+        const { generateWave } = require(path.join(process.env.DAIDAI_TEST_BUILD, 'game/WaveGenerator'));
+        payload.wave = generateWave(payload, WAVE_RHYTHM.fixed);
         payload.towers[0].level = 4;
         if (phase === 'NIGHT') applyCommand(payload, { type: 'NIGHT' });
         payload.towers.length = LEGACY_TOWER_SLOT_COUNT;
@@ -58,7 +61,13 @@ test('five-slot day and in-progress night saves grow one empty pad without chang
         const storage = new MemoryStore([raw, null]), store = new SaveStore(storage);
         const loaded = store.inspect();
         assert.equal(loaded.kind, 'ready');
-        assert.deepEqual(loaded.state, { ...payload, towers: [...payload.towers, { kind: null, level: 0, operator: null }] });
+        const wave = loaded.state.wave;
+        const signature = entries => entries.map(({kind, appearanceSeed}) => [kind, appearanceSeed]);
+        if (phase === 'DAY') {
+            assert.equal(wave.rhythm, WAVE_RHYTHM.cardTuned);
+            assert.deepEqual(signature(wave.entries), signature(payload.wave.entries));
+        } else assert.deepEqual(wave, payload.wave);
+        assert.deepEqual(loaded.state, { ...payload, wave, towers: [...payload.towers, ...Array.from({length:3}, () => ({ kind: null, level: 0, operator: null }))] });
         assert.equal(store.villageId, 'existing-village');
         assert.equal(storage.writes.length, 0);
         assert.equal(storage.read(keys[0]), raw);
@@ -251,7 +260,8 @@ test('v22 migration rolls back the recorded night once and preserves both slots 
     assert.equal(loaded.state.rewardDie, 6);
     assert.equal(loaded.state.patrol.rationReady, true);
     assert.equal(loaded.state.patrol.radiusReady, true);
-    assert.deepEqual(loaded.state.wave, payload.wave);
+    assert.equal(loaded.state.wave.rhythm, WAVE_RHYTHM.cardTuned);
+    assert.equal(loaded.state.wave.entries.length, payload.wave.entries.length);
     assert.deepEqual(loaded.state.rng, payload.rng);
     assert.equal(memory.writes.length, 0);
     assert.equal(memory.read(keys[0]), raw);

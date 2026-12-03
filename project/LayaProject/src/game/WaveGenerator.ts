@@ -1,14 +1,14 @@
 import { appearanceSeed, APPEARANCE_DOMAIN } from "./EnemySeed";
 import { BOSS_INTERVAL_NIGHTS, BOSS_ROTATION } from "../config/EnemyConfig";
 import { PATROL } from "../config/PatrolConfig";
-import { WAVE_PROGRESSION, WAVE, WAVE_RHYTHM } from "../config/DefenseConfig";
+import { CURRENT_WAVE_RHYTHM, WAVE_PROGRESSION, WAVE, WaveRhythm } from "../config/DefenseConfig";
 import { ENEMIES, EnemyKind } from "./GameConfig";
 import { GameState, Wave } from "./GameState";
 import { SeededRandom } from "./SeededRandom";
-import { waveArrivalTick, waveDifficulty } from "./WaveDifficulty";
-export function generateWave(s: GameState): Wave {
+import { burstArrivalTick, waveArrivalTick, waveDifficulty } from "./WaveDifficulty";
+export function generateWave(s: GameState, rhythm: WaveRhythm = CURRENT_WAVE_RHYTHM): Wave {
     const rng = new SeededRandom(s.rng.world);
-    const difficulty = waveDifficulty(s.day);
+    const difficulty = waveDifficulty(s.day, rhythm);
     const affix: Wave["affix"] = s.day < WAVE.affixStartDay ? "NONE" : WAVE.affixes[rng.range(WAVE.affixes.length)];
     const kinds: EnemyKind[] = [];
     const candidates = (Object.keys(ENEMIES) as EnemyKind[]).filter(k => !ENEMIES[k].boss && ENEMIES[k].unlock <= s.day);
@@ -38,16 +38,34 @@ export function generateWave(s: GameState): Wave {
         const index = (s.day / BOSS_INTERVAL_NIGHTS - 1) % BOSS_ROTATION.length;
         kinds.splice(Math.floor(kinds.length / 2), 0, BOSS_ROTATION[index]);
     }
-    const grouped = affix === "GROUP";
-    const entries = kinds.map((kind, i) => {
-        const last = kinds.length - 1;
-        const groupStart = grouped ? Math.floor(i / WAVE.groupSize) * WAVE.groupSize : i;
-        const groupTick = waveArrivalTick(groupStart, kinds.length, difficulty.baseSpawnTicks);
-        const evenTick = waveArrivalTick(i, kinds.length, difficulty.baseSpawnTicks);
-        const tick = i === last ? difficulty.spawnTicks : Math.floor(groupTick + (evenTick - groupTick) * WAVE.groupStagger) * difficulty.arrivalScale;
-        return { kind, appearanceSeed: appearanceSeed(APPEARANCE_DOMAIN.wave, s.rng.world, s.day, i), tick };
-    });
+    const entries = timeWave(kinds.map((kind, i) => ({
+        kind, appearanceSeed: appearanceSeed(APPEARANCE_DOMAIN.wave, s.rng.world, s.day, i)
+    })), affix, difficulty);
     const budget = entries.reduce((sum, { kind }) => sum + ENEMIES[kind].cost, 0);
     s.rng.world = rng.state;
-    return { budget, affix, tier: s.tier, entries, ordinaryHealthPercent: WAVE_PROGRESSION.ordinaryHealthPercent, rhythm: WAVE_RHYTHM.fixed };
+    return { budget, affix, tier: s.tier, entries, ordinaryHealthPercent: WAVE_PROGRESSION.ordinaryHealthPercent, rhythm };
+}
+
+/** 分批及结队时间共用，白天可保留种类、外观种子和 RNG 单独重排时间。 */
+function timeWave(planned: readonly Pick<Wave["entries"][number], "kind" | "appearanceSeed">[],
+    affix: Wave["affix"], difficulty: ReturnType<typeof waveDifficulty>): Wave["entries"] {
+    const grouped = affix === "GROUP";
+    const arrival = (slot: number) => difficulty.bursts ? burstArrivalTick(slot, planned.length, difficulty.baseSpawnTicks, difficulty.bursts)
+        : waveArrivalTick(slot, planned.length, difficulty.baseSpawnTicks);
+    return planned.map((entry, i) => {
+        const last = planned.length - 1;
+        const groupStart = grouped ? Math.floor(i / WAVE.groupSize) * WAVE.groupSize : i;
+        const groupTick = arrival(groupStart);
+        const evenTick = arrival(i);
+        const tick = i === last ? difficulty.spawnTicks : Math.floor(groupTick + (evenTick - groupTick) * WAVE.groupStagger) * difficulty.arrivalScale;
+        return { ...entry, tick };
+    });
+}
+
+export function refreshPlannedWave(s: GameState) {
+    const wave = s.wave!;
+    const rhythm = CURRENT_WAVE_RHYTHM;
+    if (wave.rhythm === rhythm) return;
+    s.wave = { ...wave, rhythm, ordinaryHealthPercent: WAVE_PROGRESSION.ordinaryHealthPercent,
+        entries: timeWave(wave.entries, wave.affix, waveDifficulty(s.day, rhythm)) };
 }

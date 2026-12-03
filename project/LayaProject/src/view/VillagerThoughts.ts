@@ -35,10 +35,10 @@ export class VillagerThoughts {
         if (this.current || this.wait > 0) return;
         const index = this.pending.findIndex(q => visible(q.id));
         const event = index < 0 ? null : this.pending.splice(index, 1)[0];
-        const candidates = s.people.filter(p => (p.adult || p.growth > 0) && visible(p.id));
+        const candidates = s.people.filter(p => p.adult && visible(p.id));
         if (!candidates.length) return;
         const p = event ? s.people.find(p => p.id === event.id)! : candidates[Math.floor(this.sample() * candidates.length)];
-        const lines = event ? VILLAGER_LINES[event.moment as "retire" | "farewell"] : isElder(p) ? VILLAGER_LINES.elder : !p.adult ? VILLAGER_LINES.child : p.quality !== "COMMON" ? VILLAGER_LINES.special : VILLAGER_LINES[p.job];
+        const lines = event ? VILLAGER_LINES[event.moment as "retire" | "farewell"] : isElder(p) ? VILLAGER_LINES.elder : p.quality !== "COMMON" ? VILLAGER_LINES.special : VILLAGER_LINES[p.job];
         this.current = { id: p.id, text: lines[Math.floor(this.sample() * lines.length)], remaining: SPEECH.seconds, priority: !!event, moment: event ? event.moment : "ordinary" };
         this.wait = SPEECH.idleMin + this.sample() * SPEECH.idleSpread;
     }

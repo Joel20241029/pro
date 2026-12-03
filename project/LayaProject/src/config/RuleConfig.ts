@@ -1,13 +1,12 @@
+import { BATTLE_BALANCE } from "./BattleBalanceConfig";
+
 /** v23 启用尔币和制衣厂。v22 交易经过校验后在读档入口转换。 */
 export const CONFIG_VERSION = 23;
-/** 保留既有建筑战力与怪物成长，费用按本轮尔币收支试算重定。 */
+/** 城门容量、历史夜和旧档校验沿用已有成长；下一次建设按战斗经济配置报价。 */
 export const GROWTH = {
     powerLinear: .45, powerQuadratic: .05, enemyStartDay: 12, enemyLevelNights: 32,
-    costs: {
-        GATE: [40, 15, 1], TOWER: [45, 20, 2], AMMO: [35, 14, 1],
-        PATROL: [48, 18, 2], FACTORY: [55, 18, 2]
-    },
-    repairCoinsPerLevel: 4, repairFraction: .2
+    costs: BATTLE_BALANCE.economy.costs,
+    repairCoinsPerLevel: BATTLE_BALANCE.economy.repair.perLevel, repairFraction: BATTLE_BALANCE.economy.repair.fraction
 } as const;
 /** 民居只提升居住容量，等级与住房上限同步。 */
 export const RESIDENTIAL = {
@@ -23,8 +22,8 @@ export const SEWING = {
     dayReference: 42, dayReferenceStep: 3, dayCapBaseRatio: .5,
     dayCapMaxRatio: .65, dayCapPerUpgrade: 3
 } as const;
-/** 取消前台配额后提高基础胜利奖励 10 尔币，胜利追加仍受底薪约束，首领另发津贴。 */
-export const WIN_REWARD = { base: 40, perWave: 3, sewingLimit: .5, bossBonus: .25 } as const;
+/** 胜利收益在开战时保存，本表用于尚未开打的下一夜。 */
+export const WIN_REWARD = BATTLE_BALANCE.economy.reward;
 /** 已确认的柔性人口平衡：出生最多偏置25个百分点、旅人35个百分点；不使用固定交替性别。
  * 旅人保留第5天起每4夜的来访时点，成年性别断档可提前；所有来访至少间隔3次成功守夜。
  * 两种人口都为空时为50%，计数排除老人。调整会影响后续出生/旅人，不重抽已经生成的人。
@@ -34,7 +33,7 @@ export const RULE = {
     // 真实人口安全上界由住宅最终容量推导；地图绘制人数另由表现配置控制。
     populationCap: RESIDENTIAL.initialCapacity + (RESIDENTIAL.lastBedLevel - 1) * RESIDENTIAL.capacityPerLevel,
     // 开局够建第三座塔并升一次塔身，迎接孩子沿用原冷却与成长周期。
-    initialCoins: 90, gateMax: 200, repairCost: 8,
+    initialCoins: 90, gateMax: 200, repairCost: BATTLE_BALANCE.economy.repair.first,
     birthCost: 18, birthCooldown: 4, growNights: 2, adultNights: 12,
     elderNights: 3, retirementNoticeNights: 2,
     // 开局沿用固定最高档，敌人强度按连续守夜波数增长。

@@ -86,7 +86,7 @@ export class ZhaiyiVisuals {
         drawHeroGroundShadow(this.shadow, this.art, frame, at, width);
         if (day) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
         if (active?.auraActive && !battle?.outcome) {
-            const { radius } = ZHAIYI.aura;
+            const radius = active.auraRadius;
             const y = active.position.y, near = layout.worldY(y - radius), far = layout.worldY(y + radius);
             this.aura.visible = true;
             this.aura.graphics.clear();

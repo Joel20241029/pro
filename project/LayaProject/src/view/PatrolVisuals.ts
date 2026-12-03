@@ -1,18 +1,23 @@
 import { AnchoredTip } from "./AnchoredTip";
 import { SPEECH } from "./config/VillagerSpeechConfig";
-import { PATROL, PATROL_ACTOR_FRAMES } from "../config/PatrolConfig";
+import { PATROL, PATROL_ACTOR_FRAMES, PATROL_SPIN_ACTOR_FRAME } from "../config/PatrolConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import { appearanceSeed, APPEARANCE_DOMAIN } from "../game/EnemySeed";
 import type { GameLayout } from "./GameLayout";
 import type { SpriteFrames } from "./SpriteFrames";
 import type { GameSession } from "../game/GameSession";
 import { PatrolRapidView } from "./PatrolRapidView";
-import { PatrolThrowCue } from "./PatrolThrowCue";
+import { patrolGroundPosition, PATROL_WAITING_SPREAD, PatrolThrowCue } from "./PatrolThrowCue";
 import type { WorldItem } from "./WorldInteraction";
+import type { GroundPoint } from "./VillageScene";
 import { WORLD_ART } from "./config/WorldArtConfig";
 
+/** 淡紫儿双人与英雄共用站姿可见高度。城门读数按同一高度预留净空。 */
+export const PATROL_ACTOR_HEIGHT = WORLD_ART.villageActor.standingHeight;
 // 沿用村民气泡高度与字体。长句扩宽，蓄力时在箭头侧面留出阅读空间。
 const TIPS = { hint: "按住任一人往下拉，松手发射", call: PATROL.spin.name, width: 340, side: 147 } as const;
+/** 蓄力的前半弧度内收回旋转站位，避免刚开始拖动时人物横跳。 */
+const SPREAD_BLEND_ANGLE = .5;
 
 export class PatrolVisuals {
     private nodes: { root: Laya.Sprite; body: Laya.Sprite; shadow: Laya.Sprite; focus: Laya.Sprite }[] = [];
@@ -36,8 +41,9 @@ export class PatrolVisuals {
         this.call?.hide(); this.call?.removeSelf();
     }
 
-    update(battle: BattleSimulation | null, layout: GameLayout, events: CombatFeedback[] = [], time = 0, blocked = false): WorldItem[] {
-        this.cue.update(layout, battle, events, time, blocked);
+    update(battle: BattleSimulation | null, layout: GameLayout, events: CombatFeedback[] = [], time = 0, blocked = false,
+        booth?: GroundPoint): WorldItem[] {
+        this.cue.update(layout, battle, events, time, blocked, booth);
         const patrol = battle?.outcome ? null : battle?.patrol;
         for (const { root } of this.nodes) root.visible = false;
         const depth: WorldItem[] = [];
@@ -86,16 +92,20 @@ export class PatrolVisuals {
         const spin = patrol?.spin;
         const angle = this.cue.orbitAngle;
         const pair = spin && angle !== null ? spin.actors.map((actor, i) => ({ ...actor, ...spin.orbit(i, angle) })) : spin?.actors;
+        const waitingSpread = spin?.countdownEntry && !spin.solo && spin.canGather
+            ? PATROL_WAITING_SPREAD * Math.max(0, 1 - Math.abs(angle ?? 0) / SPREAD_BLEND_ANGLE) : 0;
         const actors = [...(pair ?? patrol?.units ?? []), ...landing];
         const ready = !!spin?.canGather && !blocked && this.game.patrolDragReady;
         actors.forEach((unit, i) => {
             const { root, body, focus } = this.nodes[i];
             root.visible = true;
             focus.visible = ready;
-            root.pos(unit.at.x, layout.worldY(unit.at.y));
+            const onFoot = spin && i < spin.actors.length && (!spin.flying || !spin.solo && i === 0);
+            const at = patrolGroundPosition(layout, unit.at, onFoot ? booth : undefined, onFoot ? waitingSpread : 0);
+            root.pos(at.x, at.y);
             const seed = appearanceSeed(APPEARANCE_DOMAIN.patrol, battle.base.rng.world, battle.base.day, unit.index);
-            const frame = PATROL_ACTOR_FRAMES[seed % PATROL_ACTOR_FRAMES.length];
-            const width = this.art.widthForVisibleHeight(frame, WORLD_ART.villageActor.standingHeight);
+            const frame = spin?.solo ? PATROL_SPIN_ACTOR_FRAME : PATROL_ACTOR_FRAMES[seed % PATROL_ACTOR_FRAMES.length];
+            const width = this.art.widthForVisibleHeight(frame, PATROL_ACTOR_HEIGHT);
             this.art.applyFrame(body, frame, width);
             body.pos(0, -("lift" in unit ? (unit.lift as number ?? 0) : 0));
             body.rotation = "rotation" in unit ? unit.rotation as number ?? 0 : 0;
@@ -113,7 +123,7 @@ export class PatrolVisuals {
             return;
         }
         const [first, second] = this.nodes;
-        if (spin.canGather && !this.game.hasLaunchedPatrol) {
+        if (!spin.countdownEntry && spin.canGather && !this.game.hasLaunchedPatrol) {
             if (!this.hint) {
                 this.hint = new AnchoredTip(this.art, TIPS.width, SPEECH.height, SPEECH.font, true, Infinity);
                 this.hint.name = "PatrolLaunchHint";

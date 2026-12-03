@@ -1,11 +1,14 @@
+import { walkDirection } from "../view/VillagerAppearance";
+import type { FieldContact, FieldOrder } from "./HeroScheduler";
 import { HERO_TUNING, ZHAO, ZHAO_SLOW_RETURN, ZHAO_OUTLET_RETURN, type ZhaoReturnMode } from "../config/ZhaoHeroConfig";
+import { heroBaseDamage } from "../config/HeroTeamConfig";
 import { ENEMIES } from "../config/EnemyConfig";
 import { DELIVERY_HERO as C, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import { RULE } from "../config/RuleConfig";
-import type { WaveRhythm } from "../config/DefenseConfig";
+import { WAVE_RHYTHM, heroPressureAction, straightHeroDamage, straightHeroEffects, usesSustainedCombat, type HeroCombatMode, type WaveRhythm } from "../config/DefenseConfig";
 import type { Enemy } from "./BattleSimulation";
 import type { HeroTarget } from "./HeroSortie";
-import { enemyPoint, PATH_LENGTH, pointAt, roadFootprintBounds, RoadPoint } from "./BattleRoad";
+import { enemyPoint, legacyRoad, type BattleRoad, type RoadPoint } from "./BattleRoad";
 import { enemyPower } from "./Growth";
 import { HERO } from "../config/HeroConfig";
 import { waveDifficulty } from "./WaveDifficulty";
@@ -41,14 +44,8 @@ export function zhaoReturnProgress(lift: NonNullable<Enemy["zhaoLift"]>, tick: n
 }
 
 const ticks = (seconds: number) => Math.ceil(seconds / RULE.step);
-const mouth = pointAt(PATH_LENGTH);
-const roadHead = pointAt(0);
 /** 车位与村门内侧转弯点分开，先横移再通过中央门洞。 */
 const home = C.garage, turn = HERO.restPoint;
-const stop = pointAt(PATH_LENGTH - C.parkingLead);
-const edge = roadFootprintBounds(stop.y, { halfWidth: 0, back: 0, front: 0 });
-/** 在道旁下车，出入仍经过城门中心。战斗位置不阻塞怪物或其他英雄。 */
-const park = { x: edge.left - C.roadShoulder, y: stop.y };
 const P = C.patrol;
 const HUNT = C.hunt;
 /** 本地选敌只用战斗步做抽样，读回同一夜仍可复演，不影响村庄随机状态。 */
@@ -56,14 +53,14 @@ const HUNT_DIRECTION_SEED = 0x44544854;
 /** 升空使用独立随机域，读回同一夜时由敌人与战斗步复演。 */
 const ZHAO_LIFT_SEED = 0x5a48414f;
 
-function roadside(y: number, side: Side | 0): RoadPoint {
-    const { left, right } = roadFootprintBounds(y, { halfWidth: 0, back: 0, front: 0 });
+function roadside(road: BattleRoad, y: number, side: Side | 0): RoadPoint {
+    const { left, right } = road.roadFootprintBounds(y, { halfWidth: 0, back: 0, front: 0 });
     return { x: side < 0 ? left - P.shoulder : side > 0 ? right + P.shoulder : (left + right) / 2, y };
 }
 
-function huntLane(y: number, side: Side | 0): RoadPoint {
-    const { left, right } = roadFootprintBounds(y, { halfWidth: 0, back: 0, front: 0 });
-    const spread = Math.min(1, (mouth.y - y) / HUNT.gateMergeDistance);
+function huntLane(road: BattleRoad, y: number, side: Side | 0): RoadPoint {
+    const { left, right } = road.roadFootprintBounds(y, { halfWidth: 0, back: 0, front: 0 });
+    const spread = Math.min(1, (road.endY - y) / HUNT.gateMergeDistance);
     return { x: (left + right) / 2 + (right - left) * HUNT.laneOffset * spread * side, y };
 }
 
@@ -72,11 +69,15 @@ export function deliveryEnemySlow(enemy: Pick<Enemy, "deliverySlowUntil">, tick:
 }
 
 export function deliveryDamage(day: number, rhythm: WaveRhythm | undefined, solo = true, balanced = true) {
-    return Math.floor((solo ? (balanced ? HERO_TUNING.delivery : C.solo.damage) : C.damage) * (rhythm === undefined ? enemyPower(day) : waveDifficulty(day, rhythm).health));
+    if (usesSustainedCombat(rhythm)) return heroBaseDamage(C.actorId, rhythm);
+    return Math.floor((solo ? (balanced ? HERO_TUNING.delivery : C.solo.damage) : C.damage) *
+        (rhythm === undefined ? enemyPower(day) : waveDifficulty(day, rhythm).health) * straightHeroDamage(day, rhythm));
 }
 
 export function zhaoDamage(day: number, rhythm: WaveRhythm | undefined) {
-    return Math.floor(ZHAO.damage * (rhythm === undefined ? enemyPower(day) : waveDifficulty(day, rhythm).health));
+    if (usesSustainedCombat(rhythm)) return heroBaseDamage(ZHAO.actorId, rhythm);
+    return Math.floor(ZHAO.damage * (rhythm === undefined ? enemyPower(day) : waveDifficulty(day, rhythm).health) *
+        straightHeroDamage(day, rhythm));
 }
 
 export function zhaoRecruitmentReason(state: GameState) {
@@ -98,7 +99,10 @@ export function deliveryRecruitmentReason(state: GameState) {
 
 export class DeliverySortie {
     readonly position: RoadPoint;
-    private parkedAt: RoadPoint = park;
+    private parkedAt: RoadPoint;
+    private parkedForNight = false;
+    private readonly mouth: RoadPoint;
+    private readonly roadHead: RoadPoint;
     private side: Side = -1;
     private chosen = false;
     private merged = false;
@@ -122,13 +126,27 @@ export class DeliverySortie {
     readonly roaming: boolean;
     readonly hunting: boolean;
     private started: boolean;
+    private readonly flightTime: number;
 
     constructor(readonly damage: number, solo = true, patrol?: boolean | typeof DELIVERY_PATROL_HUNT,
-        readonly gravity = false, private readonly returnMode?: ZhaoReturnMode, private readonly team?: HeroTour) {
-        const rules = gravity ? { ...C.solo, ...ZHAO } : solo ? C.solo : C;
-        this.rules = team ? { ...rules, fightSeconds: team.fightSeconds, restSeconds: team.restSeconds } : rules;
+        readonly gravity = false, private readonly returnMode?: ZhaoReturnMode, private readonly team?: HeroTour,
+        private readonly road: BattleRoad = legacyRoad, private readonly intense: HeroCombatMode = false, fightScale = 1,
+        private readonly parkOnce = false) {
+        this.mouth = road.pointAt(road.length);
+        this.roadHead = road.pointAt(0);
+        const stop = road.pointAt(road.length - C.parkingLead);
+        const edge = road.roadFootprintBounds(stop.y, { halfWidth: 0, back: 0, front: 0 });
+        this.parkedAt = { x: edge.left - C.roadShoulder, y: stop.y };
+        const base = gravity ? { ...C.solo, ...ZHAO } : solo ? C.solo : C;
+        const tuned = straightHeroEffects(intense), action = heroPressureAction(intense);
+        const rules = tuned && !gravity ? { ...base, splashTargets: base.splashTargets + tuned.deliveryExtraTargets,
+            splashRatio: tuned.deliverySplashRatio } : base;
+        this.rules = { ...rules, intervalSeconds: rules.intervalSeconds * (action ? gravity ? action.zhaoInterval : action.deliveryInterval : 1),
+            radius: rules.radius * (!gravity && action ? action.deliveryRadius : 1), fightSeconds: (team?.fightSeconds ?? rules.fightSeconds) * fightScale,
+            restSeconds: team?.restSeconds ?? rules.restSeconds };
         this.start = gravity ? { x: turn.x, y: home.y } : home;
         this.position = { ...this.start };
+        this.flightTime = gravity ? ZHAO.flightSeconds : C.flightSeconds * (intense === WAVE_RHYTHM.cardTuned ? C.readableFlightScale : 1);
         this.roaming = Boolean(patrol);
         this.hunting = patrol === DELIVERY_PATROL_HUNT;
         this.started = team === undefined;
@@ -138,6 +156,7 @@ export class DeliverySortie {
     get ready() { return this.started; }
 
     get parked(): Readonly<RoadPoint> { return this.parkedAt; }
+    get fixedParking(): Readonly<RoadPoint> | undefined { return this.parkedForNight ? this.parkedAt : undefined; }
     get needsTargets() {
         return this.phase === "fighting" || this.roaming && this.phase === "ridingOut" && !this.chosen;
     }
@@ -157,7 +176,38 @@ export class DeliverySortie {
         }
     }
 
-    advance(tick: number, candidates: readonly HeroTarget[]): DeliveryEvent | ZhaoEvent | null {
+    get fieldSpeed() { return this.gravity ? P.rideSpeed : P.walkSpeed; }
+    get fieldReadyAt() { return this.nextAttack; }
+    fieldBusy(_tick: number) { return this.attackAt !== null || this.flight !== null; }
+    fieldContact(tick: number): FieldContact | undefined {
+        const f = this.flight;
+        if (f && f.landing >= tick) return { seq: f.seq, tick: f.landing, point: this.gravity ? undefined : f.at };
+    }
+
+    advance(tick: number, candidates: readonly HeroTarget[], order?: FieldOrder): DeliveryEvent | ZhaoEvent | null {
+        if (order) {
+            this.started = true;
+            if (!this.fieldBusy(tick)) {
+                const before = { ...this.position };
+                // 第一条步行指令到来时，车留在大王尚未迈步的下车点。
+                if (this.parkOnce && !this.parkedForNight && !order.travel) {
+                    this.parkedAt = before;
+                    this.parkedForNight = true;
+                }
+                const riding = order.travel && !this.parkedForNight;
+                this.phase = riding ? order.retreat ? "ridingBack" : "ridingOut" : "fighting";
+                this.walking = false;
+                if (this.position.x !== order.at.x || this.position.y !== order.at.y) {
+                    this.move(order.at, riding ? P.rideSpeed : this.fieldSpeed, order.steady);
+                    this.walkDistance += Math.hypot(this.position.x - before.x, this.position.y - before.y);
+                    this.walking = true;
+                    return null;
+                }
+                if (order.retreat && !this.parkedForNight) this.parkedAt = { ...this.position };
+                if (!order.target || tick < this.nextAttack || !this.inReach(order.target)) return null;
+                if (!this.parkedForNight) this.parkedAt = { ...this.position };
+            }
+        }
         if (!this.started) {
             if (tick < this.team!.firstTick || !this.team!.rotation.allow("depart", tick)) return null;
             this.started = true;
@@ -165,7 +215,7 @@ export class DeliverySortie {
         }
         const targets = this.gravity ? candidates.filter(({ enemy }) => !zhaoAirborne(enemy, tick)) : candidates;
         const windup = this.gravity ? ZHAO.windupSeconds : C.windupSeconds;
-        const flightTime = this.gravity ? ZHAO.flightSeconds : C.flightSeconds;
+        const flightTime = this.flightTime;
         this.walking = false;
         if (this.flight && tick >= this.flight.landing) {
             const flight = this.flight;
@@ -183,12 +233,12 @@ export class DeliverySortie {
                 break;
             case "ridingOut": {
                 if (this.position.y === turn.y && this.position.x !== turn.x) this.ride(turn);
-                else if (this.position.y > mouth.y) this.ride(mouth);
+                else if (this.position.y > this.mouth.y) this.ride(this.mouth);
                 else if (this.hunting) {
                     if (targets.some(t => this.inReach(t))) {
                         this.parkedAt = { ...this.position };
                         this.enter("fighting", tick);
-                    } else this.followRoad(roadHead.y, this.side, P.rideSpeed);
+                    } else this.followRoad(this.roadHead.y, this.side, P.rideSpeed);
                 } else {
                     if (this.roaming && !this.chosen) this.chooseParking(targets);
                     if (this.roaming && this.position.y !== this.parked.y) this.followRoad(this.parked.y, 0, P.rideSpeed);
@@ -197,20 +247,20 @@ export class DeliverySortie {
                 break;
             }
             case "fighting": {
-                if (elapsed >= ticks(this.rules.fightSeconds)) {
+                if (!order && elapsed >= ticks(this.rules.fightSeconds)) {
                     this.attackAt = null;
                     if (!this.team || this.team.rotation.allow("return", tick))
                         this.enter(this.roaming && !this.gravity ? "walkingBack" : "ridingBack", tick);
                     break;
                 }
                 if (this.flight) break;
-                if (this.hunting && this.position.y !== this.footGoal) {
+                if (!order && this.hunting && this.position.y !== this.footGoal) {
                     this.walk(this.footGoal);
                     break;
                 }
                 if (this.attackAt === null) {
-                    if (tick >= this.nextAttack && elapsed + ticks(windup) + ticks(flightTime) < ticks(this.rules.fightSeconds)) {
-                        const target = this.hunting ? this.huntTarget(targets, tick) : this.target(targets);
+                    if (tick >= this.nextAttack && (order || elapsed + ticks(windup) + ticks(flightTime) < ticks(this.rules.fightSeconds))) {
+                        const target = order ? order.target : this.hunting ? this.huntTarget(targets, tick) : this.target(targets);
                         if (target) {
                             this.face(target.at.x - this.position.x, target.at.y - this.position.y);
                             this.aimedEnemy = target.enemy.seq;
@@ -218,12 +268,13 @@ export class DeliverySortie {
                             break;
                         }
                     }
+                    if (order) break;
                     if (this.hunting) {
-                        if (!targets.some(t => this.inReach(t))) this.walk(roadHead.y);
+                        if (!targets.some(t => this.inReach(t))) this.walk(this.roadHead.y);
                         this.footGoal = this.position.y;
                     } else if (this.roaming) this.reposition(tick, targets);
                 } else if (tick >= this.attackAt + ticks(windup)) {
-                    const target = this.hunting
+                    const target = order ? targets.find(t => t.enemy.seq === this.aimedEnemy && this.inReach(t)) : this.hunting
                         ? targets.find(t => t.enemy.seq === this.aimedEnemy && this.inReach(t)) ?? this.huntTarget(targets, tick)
                         : this.target(targets);
                     this.nextAttack = this.attackAt + ticks(this.rules.intervalSeconds);
@@ -231,11 +282,11 @@ export class DeliverySortie {
                     // 目标继续按落点实时计算，持袋到松手沿用起手时的朝向。
                     this.lastThrowDirection = this.facing(target.at.x - this.position.x, target.at.y - this.position.y);
                     const lead = 1 - Math.max(target.enemy.slowTicks > 0 ? target.enemy.slow : 0, deliveryEnemySlow(target.enemy, tick));
-                    const aheadProgress = Math.min(PATH_LENGTH, target.enemy.progress + target.enemy.speed * flightTime * C.lead * lead);
+                    const aheadProgress = Math.min(this.road.length, target.enemy.progress + target.enemy.speed * flightTime * C.lead * lead);
                     let at: RoadPoint;
                     if (this.roaming) at = enemyPoint({ ...target.enemy, progress: aheadProgress });
                     else {
-                        const ahead = pointAt(aheadProgress), now = pointAt(target.enemy.progress);
+                        const ahead = this.road.pointAt(aheadProgress), now = this.road.pointAt(target.enemy.progress);
                         at = { x: target.at.x + ahead.x - now.x, y: target.at.y + ahead.y - now.y };
                     }
                     this.flight = { at, from: { ...this.position }, seq: target.enemy.seq, start: tick,
@@ -250,15 +301,15 @@ export class DeliverySortie {
             case "ridingBack": {
                 const returnSide = this.hunting ? this.side === -1 ? 1 : -1 : 0;
                 if (this.roaming && !this.merged) {
-                    const lane = this.hunting ? huntLane(this.parked.y, returnSide) : roadside(this.parked.y, returnSide);
+                    const lane = this.hunting ? huntLane(this.road, this.parked.y, returnSide) : roadside(this.road, this.parked.y, returnSide);
                     this.merged = this.ride(lane);
                     break;
                 }
-                if (this.roaming && this.position.y < mouth.y) {
-                    this.followRoad(mouth.y, returnSide, P.rideSpeed);
+                if (this.roaming && this.position.y < this.mouth.y) {
+                    this.followRoad(this.mouth.y, returnSide, P.rideSpeed);
                     break;
                 }
-                const destination = this.position.y < mouth.y ? mouth : this.position.y < turn.y ? turn : this.start;
+                const destination = this.position.y < this.mouth.y ? this.mouth : this.position.y < turn.y ? turn : this.start;
                 if (this.ride(destination) && destination === this.start && (!this.team || this.team.rotation.allow("rest", tick)))
                     this.enter("resting", tick);
                 break;
@@ -270,7 +321,7 @@ export class DeliverySortie {
     private target(targets: readonly HeroTarget[]): HeroTarget | undefined {
         let nearest: HeroTarget | undefined, distance = Infinity;
         for (const t of targets) {
-            if (t.enemy.hp <= 0 || t.enemy.progress >= PATH_LENGTH) continue;
+            if (t.enemy.hp <= 0 || t.enemy.progress >= this.road.length) continue;
             const d = Math.hypot(t.at.x - this.position.x, t.at.y - this.position.y);
             if (d <= this.rules.range && (d < distance || d === distance && nearest && t.enemy.seq < nearest.enemy.seq)) {
                 nearest = t;
@@ -281,7 +332,7 @@ export class DeliverySortie {
     }
 
     private inReach(t: HeroTarget) {
-        return t.enemy.hp > 0 && t.enemy.progress < PATH_LENGTH &&
+        return t.enemy.hp > 0 && t.enemy.progress < this.road.length &&
             Math.hypot(t.at.x - this.position.x, t.at.y - this.position.y) <= this.rules.range;
     }
 
@@ -316,19 +367,22 @@ export class DeliverySortie {
         this.attackAt = null;
         if (this.hunting) {
             const ahead = this.position.y - HUNT.stepAfterThrow;
-            this.footGoal = ahead >= roadHead.y ? ahead : this.position.y + HUNT.stepAfterThrow;
+            this.footGoal = ahead >= this.roadHead.y ? ahead : this.position.y + HUNT.stepAfterThrow;
         }
         if (this.gravity) {
-            const direct = targets.find(({ enemy }) => enemy.seq === flight.seq && enemy.hp > 0 && enemy.progress < PATH_LENGTH);
+            const direct = targets.find(({ enemy }) => enemy.seq === flight.seq && enemy.hp > 0 && enemy.progress < this.road.length);
             if (!direct) return { type: "zhaoHit", at: flight.at, hurt: [], tick };
             const { enemy, at } = direct;
             enemy.hp -= this.damage;
-            if (enemy.hp > 0 && appearanceSeed(ZHAO_LIFT_SEED, enemy.appearanceSeed, enemy.seq, tick) % 100 < ZHAO.lift.chancePercent) {
+            const tuned = straightHeroEffects(this.intense), action = heroPressureAction(this.intense);
+            const chance = tuned?.liftChance ?? ZHAO.lift.chancePercent;
+            const fallRatio = tuned?.fallRatio ?? ZHAO.lift.fallRatio;
+            if (enemy.hp > 0 && (!action || !zhaoAirborne(enemy, tick)) && appearanceSeed(ZHAO_LIFT_SEED, enemy.appearanceSeed, enemy.seq, tick) % 100 < chance) {
                 const outlet = this.returnMode === ZHAO_OUTLET_RETURN;
                 const timing = outlet || this.returnMode === ZHAO_SLOW_RETURN ? ZHAO.slowReturn : ZHAO.lift;
                 const boss = ENEMIES[enemy.kind].boss;
                 const duration = boss ? timing.bossSeconds : timing.seconds;
-                enemy.zhaoLift = { start: tick, until: tick + 1 + ticks(duration), damage: Math.max(1, Math.floor(this.damage * ZHAO.lift.fallRatio)) };
+                enemy.zhaoLift = { start: tick, until: tick + 1 + ticks(duration), damage: Math.max(1, Math.floor(this.damage * fallRatio)) };
                 if (outlet) {
                     const stages = boss ? ZHAO.outletStages.boss : ZHAO.outletStages.ordinary;
                     enemy.zhaoLift.route = { from: enemy.progress, to: 0,
@@ -337,9 +391,20 @@ export class DeliverySortie {
                     enemy.zhaoLift.route = { from: enemy.progress, to: enemy.spawnProgress };
                 }
             }
-            return { type: "zhaoHit", at, hurt: [{ ...enemy }], tick };
+            const hurt = [{ ...enemy }];
+            if (action) {
+                const { zhaoSplashRadius, zhaoSplashTargets, zhaoSplashDamage } = action;
+                const nearby = targets.filter(t => t.enemy !== enemy && t.enemy.hp > 0 && t.enemy.progress < this.road.length)
+                    .map(t => ({ enemy: t.enemy, distance: Math.hypot(t.at.x - at.x, t.at.y - at.y) }))
+                    .filter(t => t.distance <= zhaoSplashRadius).sort((a, b) => a.distance - b.distance || a.enemy.seq - b.enemy.seq);
+                for (const { enemy: secondary } of nearby.slice(0, zhaoSplashTargets)) {
+                    secondary.hp -= Math.floor(this.damage * zhaoSplashDamage);
+                    hurt.push({ ...secondary });
+                }
+            }
+            return { type: "zhaoHit", at, hurt, tick };
         }
-        const near = targets.filter(t => t.enemy.hp > 0 && (!this.roaming || t.enemy.progress < PATH_LENGTH)).map(target => ({
+        const near = targets.filter(t => t.enemy.hp > 0 && (!this.roaming || t.enemy.progress < this.road.length)).map(target => ({
             target, distance: Math.hypot(target.at.x - flight.at.x, target.at.y - flight.at.y)
         })).filter(t => t.distance <= this.rules.radius).sort((a, b) => a.distance - b.distance || a.target.enemy.seq - b.target.enemy.seq);
         const direct = near.find(t => t.target.enemy.seq === flight.seq && t.distance <= C.directTolerance);
@@ -361,10 +426,10 @@ export class DeliverySortie {
         for (const side of [preferredSide, -preferredSide] as Side[]) for (const y of P.stops) {
             // 连续出征换一处视野，固定怪阵下也会从相邻点重新接近。
             if (this.lap && y === lastY && side === lastSide) continue;
-            const spot = roadside(y, side);
-            let score = -(mouth.y - y) / P.parkingTravelWeight;
+            const spot = roadside(this.road, y, side);
+            let score = -(this.mouth.y - y) / P.parkingTravelWeight;
             for (const { enemy, at } of targets)
-                if (enemy.hp > 0 && enemy.progress < PATH_LENGTH)
+                if (enemy.hp > 0 && enemy.progress < this.road.length)
                     score += Math.max(0, 1 - Math.hypot(at.x - spot.x, at.y - spot.y) / this.rules.range);
             if (score > best) { best = score; this.parkedAt = spot; this.side = side; }
         }
@@ -377,7 +442,7 @@ export class DeliverySortie {
             this.nextLook = tick + ticks(P.scanSeconds);
             let sum = 0, weight = 0;
             for (const { at, enemy } of targets) {
-                if (enemy.hp <= 0 || enemy.progress >= PATH_LENGTH) continue;
+                if (enemy.hp <= 0 || enemy.progress >= this.road.length) continue;
                 const proximity = Math.max(0, 1 - Math.abs(this.position.y - at.y) / this.rules.range);
                 sum += at.y * proximity;
                 weight += proximity;
@@ -403,7 +468,7 @@ export class DeliverySortie {
     private followRoad(y: number, side: Side | 0, speed: number) {
         const delta = y - this.position.y;
         const stepY = Math.abs(delta) <= P.stride ? y : this.position.y + Math.sign(delta) * P.stride;
-        const goal = this.hunting ? huntLane(stepY, side) : roadside(stepY, side);
+        const goal = this.hunting ? huntLane(this.road, stepY, side) : roadside(this.road, stepY, side);
         return this.move(goal, speed) && stepY === y;
     }
 
@@ -411,10 +476,11 @@ export class DeliverySortie {
         return this.move(goal, this.roaming ? P.rideSpeed : C.rideSpeed);
     }
 
-    private move(goal: RoadPoint, speed: number) {
+    private move(goal: RoadPoint, speed: number, steady = false) {
         const dx = goal.x - this.position.x, dy = goal.y - this.position.y, distance = Math.hypot(dx, dy);
         const step = speed * RULE.step;
-        this.face(dx, dy);
+        if (steady) this.direction = walkDirection(dx, dy, this.direction);
+        else this.face(dx, dy);
         if (distance <= step) {
             Object.assign(this.position, goal);
             return true;

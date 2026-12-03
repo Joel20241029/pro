@@ -7,6 +7,7 @@ const { VILLAGER_QUALITY } = load('config/VillagerQuality');
 const { validateState } = load('storage/StateValidation');
 const { towerStats } = load('game/TowerStats');
 const { Patrol } = load('game/Patrol');
+const { patrolRapidNumbers } = load('game/PatrolRapid');
 const { patrolSpinStats } = load('game/PatrolRules');
 const { PATROL } = load('config/PatrolConfig');
 
@@ -45,31 +46,32 @@ test('strong and nimble stack on every ammo without altering range or ice slow',
         const normal = towerStats(s, kind, 1, person);
         person.traits = ['trait_strong','trait_nimble'];
         const both = towerStats(s, kind, 1, person);
-        assert.equal(both.damage, normal.damage * 1.45);
-        assert.equal(both.speed, 1.35);
+        assert(Math.abs(both.damage - normal.damage * 1.40) < 1e-10);
+        assert.equal(both.speed, 1.32);
         assert.deepEqual([both.range,both.slow], [normal.range,normal.slow]);
     }
 });
 
-test('nimble rapid captain empties the actual magazine at normal cadence and reloads in three seconds', () => {
-    const s = createGame(1), captain = s.people.find(p => p.id === s.patrol.captain);
+test('nimble rapid captain empties the actual magazine at normal cadence and retains the reload discount', () => {
+    const s = require('./helpers/patrol-skills.cjs').learnPatrol(createGame(1), true);
+    const captain = s.people.find(p => p.id === s.patrol.captain);
     applyCommand(s, {type:'PATROL_MODE', mode:'rapid'});
     applyCommand(s, {type:'NIGHT'});
-    const base = patrolSpinStats(1,captain), plain = new Patrol(s).rapid;
+    const base = patrolSpinStats(1,captain,false,s.wave.rhythm), plain = new Patrol(s).rapid;
     captain.traits = ['trait_strong','trait_nimble'];
-    const spin = patrolSpinStats(1,captain), rapid = new Patrol(s).rapid;
+    const spin = patrolSpinStats(1,captain,false,s.wave.rhythm), rapid = new Patrol(s).rapid;
     assert(spin.damage > base.damage && spin.ticks < base.ticks);
     assert(rapid.damage > plain.damage);
-    const spec = PATROL.rapid;
+    const spec = { ...PATROL.rapid, ...patrolRapidNumbers(s.wave.rhythm) };
     for (const gun of [plain,rapid]) {
         assert(gun.aim({x:0,y:-1}, spec.origin, spec.muzzleDistance));
         const tick = 1 / 60;
         for (let i = 0; i < (spec.firstShotDelaySeconds + (gun.capacity - 1) / spec.shotsPerSecond) * 60; i++) gun.advance(tick, []);
         assert.equal(gun.ammo, 0);
     }
-    assert.equal(plain.reloadRemaining,4);
-    assert.equal(rapid.reloadRemaining,3);
-    rapid.advance(2.9,[]); assert.equal(rapid.ammo,0);
+    assert.equal(plain.reloadRemaining,3.6);
+    assert.equal(rapid.reloadRemaining,2.7);
+    rapid.advance(2.6,[]); assert.equal(rapid.ammo,0);
     rapid.advance(.1,[]); assert.equal(rapid.ammo,rapid.capacity);
-    plain.advance(3,[]); assert.equal(plain.ammo,0);
+    plain.advance(2.7,[]); assert.equal(plain.ammo,0);
 });

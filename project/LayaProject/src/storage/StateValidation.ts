@@ -1,23 +1,33 @@
+import { SPRING_ROAD_V2 } from "../config/SpringRoadConfig";
+import { STRAIGHT_PADS } from "../config/StraightRoadConfig";
+import { isStraightRoad, roadFor } from "../game/BattleRoad";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
+import { ERBAI } from "../config/ErbaiHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { HERO_BALANCE, ZHAO, ZHAO_RETURN, ZHAO_SLOW_RETURN, ZHAO_OUTLET_RETURN } from "../config/ZhaoHeroConfig";
-import { PATROL, PATROL_MODE } from "../config/PatrolConfig";
+import { PATROL, PATROL_MODE, PATROL_SPIN_COUNTDOWN, PATROL_SPIN_SOLO } from "../config/PatrolConfig";
 import { LIANG_ESSENCE, YUEXIU_DICE } from "../config/ShopConfig";
 import { SLOWER_HERO_SORTIE, SONGLEI } from "../config/HeroConfig";
-import { HERO_TEAM } from "../config/HeroTeamConfig";
+import { HERO_FIELD, HERO_TEAM, HERO_TRAINING } from "../config/HeroTeamConfig";
 import { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
-import { patrolSpinStats, patrolStats } from "../game/PatrolRules";
+import { patrolDamageSafe, patrolSpinStats, patrolStats } from "../game/PatrolRules";
 import { validDailyTaskDay } from "../game/DailyTaskState";
 import { VILLAGER_QUALITY } from "../config/VillagerQuality";
 import { SEWING } from "../config/RuleConfig";
-import { ADULT_APPEARANCE, ENEMIES, PADS, RULE, TOWERS, TRAITS } from "../game/GameConfig";
+import { ADULT_APPEARANCE, ENEMIES, RULE, TOWERS, TRAITS } from "../game/GameConfig";
 import { GameState, isElder, isWorkingAdult, isAvailableAdult, Person } from "../game/GameState";
-import { heroAvailable, validHeroTeam } from "../game/HeroTeam";
+import { HERO_CARDS } from "../config/HeroCardConfig";
+import { HERO } from "../config/HeroConfig";
+import { CARD_DRAW, PAID_OPENING_DRAW, PATROL_SKILL_CARDS } from "../config/CardDrawConfig";
+import { isTacticCard, type CardBatch } from "../game/CardDraw";
+import { patrolSkillStars, selectedPatrolMode } from "../game/PatrolSkills";
+import { heroCardId, heroCardPool } from "../game/HeroCollection";
+import { heroAttackAt, heroAvailable, heroLevelForNight, validHeroTeam } from "../game/HeroTeam";
 import { validExpedition } from "../game/Expedition";
 import { gateCapacity, levelPower, sewingDayCap, sewingSlots, upgradeCost } from "../game/Growth";
 import { validGiftDate } from "../game/DailyRation";
 import { capacity } from "../game/VillageQueries";
-import { TOWER_FLAGS, WAVE_PROGRESSION, WAVE, WAVE_RHYTHM } from "../config/DefenseConfig";
+import { TOWER_FLAGS, WAVE_PROGRESSION, WAVE, WAVE_RHYTHM, usesBalancedCombat, isStraightNight, usesSustainedCombat } from "../config/DefenseConfig";
 import { waveDifficulty } from "../game/WaveDifficulty";
 import { DEFAULT_TACTIC, KING_MERCY, KING_MERCY_TACTIC, TACTICS, TACTIC_SLOTS } from "../config/TacticConfig";
 /** 与生成器共用预算配置；覆盖一年末、累计跨年加成及最高挑战档，调难度后不会误拒合法存档。 */
@@ -45,6 +55,56 @@ function validatePerson(p: Person) {
     else if (isWorkingAdult(p)) check(p.elderNights === 0);
     else check(p.job === "WAITING");
 }
+function validCardBatch(batch: CardBatch, validId: (id: unknown) => boolean, starterRewards: Readonly<Record<string, number>>, showNew = false) {
+    if (!batch || !int(batch.serial, 1) || !CARD_DRAW.sizes.includes(batch.size) || typeof batch.starter !== "boolean" ||
+        !Array.isArray(batch.entries) || !batch.entries.length ||
+        batch.entries.length > (batch.starter ? Object.keys(starterRewards).length : batch.size)) return false;
+    const entries = new Set<string>();
+    let total = 0;
+    for (const card of batch.entries) {
+        if (!card || !validId(card.id) || entries.has(card.id) ||
+            (batch.starter ? !int(card.count, 1) || card.count !== starterRewards[card.id] : !int(card.count, 1, batch.size)) ||
+            (card.learned !== undefined && (!showNew || card.learned !== true))) return false;
+        entries.add(card.id);
+        total += card.count;
+    }
+    return batch.starter ? batch.size === CARD_DRAW.single : total === batch.size;
+}
+
+function validateHeroCollection(s: GameState) {
+    const box = s.heroCards;
+    const record = (v: unknown) => v && typeof v === "object" && !Array.isArray(v);
+    const message = "英雄卡与寿命存档无效";
+    check(box && typeof box.starter === "boolean" && int(box.tickets) && int(box.rng, 0, 0xffffffff) &&
+        int(box.misses, 0, HERO_CARDS.victoryPity - 1) && int(box.wishMisses, 0, HERO_CARDS.wishPity - 1) &&
+        (box.wish === undefined ? box.wishMisses === 0 : heroCardPool(s.completed).some(h => h.actorId === box.wish)) &&
+        record(box.cards) && record(box.living) && record(box.generations) && Array.isArray(box.history) &&
+        box.history.length <= HERO_CARDS.historyLimit && s.selectedHero === undefined && s.heroLevels === undefined &&
+        validHeroTeam(s, s.selectedHeroes), message);
+    check(Object.entries(box.cards).every(([id, count]) => heroCardId(id) && int(count)), message);
+    check(Object.entries(box.generations).every(([id, generation]) => heroCardId(id) && int(generation, 1)), message);
+    check(Object.entries(box.living).every(([id, life]) => heroCardId(id) && life &&
+        life.generation === box.generations[id] && int(life.generation, 1) && int(life.stars, 1) &&
+        int(heroAttackAt(id, life.stars), 1) && int(life.years, 1) && int(life.lived, 0, s.completed)), message);
+    const archived = new Set<string>();
+    let wave = 0;
+    for (const hero of box.history) {
+        check(hero && heroCardId(hero.id) && int(hero.generation, 1, box.generations[hero.id] ?? 0) &&
+            hero.generation !== box.living[hero.id]?.generation && int(hero.stars, 1) &&
+            int(heroAttackAt(hero.id, hero.stars), 1) && int(hero.wave, Math.max(1, wave), s.completed), message);
+        const key = `${hero.id}:${hero.generation}`;
+        check(!archived.has(key), message);
+        archived.add(key);
+        wave = hero.wave;
+    }
+    const draw = box.lastDraw;
+    check(draw === undefined || draw && heroCardId(draw.id) && int(draw.serial, 1) &&
+        (draw.count === 1 || draw.id === HERO.actorId && draw.count === HERO_CARDS.recruitCards && !box.starter), message);
+    const batch = box.lastBatch;
+    check(batch === undefined || draw === undefined && validCardBatch(batch, heroCardId, { [HERO.actorId]: HERO_CARDS.recruitCards }) &&
+        (!batch.starter || !box.starter), message);
+}
+
 /** 载入即验证业务引用；损坏内容不自动补值、不自动清档。 */
 export function validateState(s: GameState, migratingLegacyNight = false) {
     check(s && int(s.run, 1) && int(s.nextPerson, 1) && int(s.nextFamily, 1) && int(s.day, 1) && int(s.completed) && s.day === s.completed + 1);
@@ -53,12 +113,25 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
     check(s.songLeiUnlocked === undefined || (s.songLeiUnlocked === true && s.completed >= SONGLEI.recruitment.waves), "宋磊招募状态无效");
     check(s.zhaoUnlocked === undefined || (s.zhaoUnlocked === true && s.completed >= ZHAO.recruitment.waves), "赵靓招募状态无效");
     check(s.zhaiyiUnlocked === undefined || (s.zhaiyiUnlocked === true && s.completed >= ZHAIYI.recruitment.waves), "翟毅招募状态无效");
+    check(s.erbaiUnlocked === undefined || (s.erbaiUnlocked === true && s.completed >= ERBAI.recruitment.waves), "二百招募状态无效");
     check(s.ernanUnlocked === undefined || (s.ernanUnlocked === true && s.completed >= ERNAN.recruitment.waves), "二楠招募状态无效");
+    if (s.heroCards !== undefined) validateHeroCollection(s);
     check(s.selectedHero === undefined || heroAvailable(s, s.selectedHero), "出战英雄无效");
     check(s.selectedHeroes === undefined || s.selectedHero === undefined && validHeroTeam(s, s.selectedHeroes), "出战名单无效");
+    if (s.heroLevels !== undefined) {
+        const levels = s.heroLevels;
+        check(levels && typeof levels === "object" && !Array.isArray(levels) &&
+            Object.entries(levels).every(([id, level]) => heroAvailable(s, id) && int(level, HERO_TRAINING.initialLevel + 1) &&
+                int(heroAttackAt(id, level), 1)), "英雄等级存档无效");
+    }
     check(["DAY", "NIGHT", "DAWN", "GAME_OVER"].includes(s.phase));
-    check(s.tactics && ids(s.tactics.learned, TACTICS.length) && s.tactics.learned.includes(DEFAULT_TACTIC) &&
-        s.tactics.learned.every(id => TACTICS.some(t => t.id === id)) && s.tactics.learned.includes(s.tactics.equipped), "战技存档无效");
+    check(s.tactics && ids(s.tactics.learned, TACTICS.length) && s.tactics.learned.every(isTacticCard) &&
+        (s.tactics.equipped === null ? s.openingGuide !== undefined : s.tactics.learned.includes(s.tactics.equipped)), "战技存档无效");
+    if (s.openingGuide !== undefined) {
+        check(s.openingGuide && (s.openingGuide.firstDraw === undefined || s.openingGuide.firstDraw === PAID_OPENING_DRAW) &&
+            (s.openingGuide.complete === undefined || s.openingGuide.complete === true) &&
+            !!s.heroCards && (!s.openingGuide.complete || !s.heroCards.starter), "开村引导存档无效");
+    }
     const extra = s.tactics.extraSlots;
     const mercy = s.tactics.mercyCooldown;
     if (mercy !== undefined) {
@@ -91,6 +164,7 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
     check(s.people.every(p => p.ancestors.every(id => s.people.some(a => a.id === id))));
     const sewing = workers.filter(p => p.job === "SEWING");
     check(sewing.length <= sewingSlots(factory.level) && sewing.every(p => isAvailableAdult(s, p)), "制衣厂岗位存档无效");
+    check(factory.heldVacancies === undefined || int(factory.heldVacancies, 1, sewingSlots(factory.level) - sewing.length), "电子厂保留空岗无效");
     check(Array.isArray(s.families) && s.families.length <= Math.floor(s.people.length / 2));
     const partners: string[] = [];
     for (const f of s.families) {
@@ -99,23 +173,48 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
         check(a.sex !== b.sex && !a.ancestors.includes(b.id) && !b.ancestors.includes(a.id) && !a.parents.some(id => b.parents.includes(id))); partners.push(...f.partners);
     }
     check(new Set(partners).size === partners.length && new Set(s.families.map(f => f.id)).size === s.families.length);
-    check(Array.isArray(s.towers) && s.towers.length === PADS.length);
+    check(Array.isArray(s.towers) && s.towers.length === STRAIGHT_PADS.length);
     check(s.ammoLevels && Object.keys(TOWERS).every(k => int(s.ammoLevels[k as keyof typeof TOWERS], 1)), "弹药等级无效");
     check(s.iceAmmoUnlocked === undefined || s.iceAmmoUnlocked === true, "冰弹解锁数据无效");
     const operators: string[] = [];
     for (const t of s.towers) {
         check(t.kind === null ? t.level === 0 && t.operator === null : own(t.kind, TOWERS) && int(t.level, 1) && Number.isSafeInteger(Math.ceil(levelPower(t.level) * TOWERS[t.kind].damage)));
         check(t.flag === undefined || (t.kind !== null && TOWER_FLAGS.includes(t.flag)), "塔旗样式无效");
+        check(t.heldVacant === undefined || (t.heldVacant === true && t.kind !== null && t.operator === null), "塔位保留空岗无效");
         if (t.kind === "SLOW") check(s.iceAmmoUnlocked === true, "未解锁冰弹");
         if (t.operator !== null) { check(workers.some(p => p.id === t.operator)); operators.push(t.operator); }
     }
     check(new Set(operators).size === operators.length && ids(s.favorites, RULE.favoriteCap) && s.favorites.every(id => s.history.some(p => p.id === id)));
     const { patrol } = s;
     const spin = s.phase !== "NIGHT" || s.night?.patrolSpin === true || s.night?.patrolMode === PATROL_MODE.rapid;
-    const patrolNumbers = (captain?: Person) => spin ? patrolSpinStats(patrol.level, captain, patrol.rationReady || s.night?.patrolRation)
-        : patrolStats(patrol.level, captain, captain ? s.night?.patrolSquad === true : undefined);
+    const patrolNumbers = (captain?: Person) => spin ? patrolSpinStats(patrol.level, captain, patrol.rationReady || s.night?.patrolRation, s.wave?.rhythm)
+        : patrolStats(patrol.level, captain, captain ? s.night?.patrolSquad === true : undefined, s.wave?.rhythm);
     check(patrol && int(patrol.level, PATROL.startLevel) && int(patrolNumbers().damage, 1), "淡紫儿建筑数据无效");
     check(patrol.mode === undefined || patrol.mode === PATROL_MODE.rapid || patrol.mode === PATROL_MODE.spin, "淡紫儿打法无效");
+    const skillBox = patrol.skillCards, skillMessage = "淡紫儿技能卡存档无效";
+    if (skillBox !== undefined) {
+        const validMode = (id: unknown) => id === PATROL_MODE.spin || id === PATROL_MODE.rapid;
+        check(skillBox && typeof skillBox.starter === "boolean" && typeof skillBox.firstPaid === "boolean" &&
+            (skillBox.rng === undefined || int(skillBox.rng, 0, 0xffffffff)) &&
+            skillBox.skills && typeof skillBox.skills === "object" && !Array.isArray(skillBox.skills), skillMessage);
+        const assigned = s.people.find(person => person.id === patrol.captain);
+        check(Object.entries(skillBox.skills).every(([id, skill]) => validMode(id) && skill &&
+            int(skill.stars, PATROL_SKILL_CARDS.initialStars) && int(skill.cards) &&
+            patrolDamageSafe(s, id as keyof typeof skillBox.skills, skill.stars, patrol.level, assigned)), skillMessage);
+        check(patrol.mode === undefined ? !Object.keys(skillBox.skills).length : !!skillBox.skills[patrol.mode], skillMessage);
+        const batch = skillBox.lastDraw;
+        check(batch === undefined || validCardBatch(batch, validMode, { [PATROL_MODE.spin]: CARD_DRAW.single }, true) &&
+            (batch.starter ? !skillBox.starter : !skillBox.firstPaid) && batch.entries.every(card => !!skillBox.skills[card.id]), skillMessage);
+    }
+    if (s.lastCardDraw !== undefined) {
+        const batch = s.lastCardDraw, heroes = s.heroCards;
+        check(heroes && validCardBatch(batch, id => heroCardId(id) || id === PATROL_MODE.spin || id === PATROL_MODE.rapid || isTacticCard(id),
+            { [HERO.actorId]: HERO_CARDS.recruitCards, [PATROL_MODE.spin]: CARD_DRAW.single, [DEFAULT_TACTIC]: CARD_DRAW.single }, true) &&
+            batch.serial > Math.max(heroes.lastDraw?.serial ?? 0, heroes.lastBatch?.serial ?? 0, skillBox?.lastDraw?.serial ?? 0) &&
+            (!batch.starter || !heroes.starter && !skillBox?.starter) &&
+            batch.entries.every(card => heroCardId(card.id) || (card.id === PATROL_MODE.spin || card.id === PATROL_MODE.rapid
+                ? !!skillBox?.skills[card.id] : s.tactics.learned.includes(card.id))), "彩蛋券抽卡回执无效");
+    }
     // 跨过连发夜或队长荣休时，已备的商品仍属于村庄。旋甩实际出战时，两件商品原子转入当夜快照。
     if (patrol.rationReady !== undefined) check(patrol.rationReady === true && !s.night?.patrolSpin, "淡紫儿鼓舞数据无效");
     if (patrol.radiusReady !== undefined) check(patrol.radiusReady === true && !s.night?.patrolSpin, "淡紫儿砸地范围准备状态无效");
@@ -134,7 +233,10 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
         check(w && w.tier === s.tier && ["NONE", "FAST", "STURDY", "GROUP"].includes(w.affix) && Array.isArray(w.entries) && w.entries.length > 0);
         check(w.rhythm === undefined || Object.values(WAVE_RHYTHM).includes(w.rhythm), "波次难度规则无效");
         const plan = w.rhythm === undefined ? null : waveDifficulty(s.day, w.rhythm);
-        const count = plan?.count ?? RULE.planCap;
+        // 白天升级会保留此前已排的来敌；早期新版计划更短，旧队列仍需通过合法性检查。
+        const count = usesBalancedCombat(w.rhythm)
+            ? Math.max(RULE.planCap, waveDifficulty(s.day, WAVE_RHYTHM.increasedHealth).count, plan!.count)
+            : plan?.count ?? RULE.planCap;
         check(w.entries.length <= count && int(w.budget, 1, count * MAX_ENEMY_COST));
         const healthBand = s.day >= WAVE.ordinaryHealthStageDay ? 1 : 0;
         check(plan ? w.ordinaryHealthPercent === WAVE_PROGRESSION.ordinaryHealthPercent :
@@ -155,7 +257,21 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
             if (s.night.activeHeroes.includes(ZHAO.actorId))
                 check(s.night.zhaoReturn === ZHAO_OUTLET_RETURN, "本夜赵靓回抛快照无效");
         }
+        check(s.night.heroFieldRules === undefined || !!(s.night.activeHero || s.night.activeHeroes) &&
+            (s.night.heroFieldRules === HERO_FIELD.rules && s.wave!.rhythm === WAVE_RHYTHM.wallApproach ||
+             s.night.heroFieldRules === HERO_FIELD.stableRules &&
+                (s.wave!.rhythm === WAVE_RHYTHM.slowSiege || s.wave!.rhythm === WAVE_RHYTHM.sustainedCombat) ||
+             s.night.heroFieldRules === HERO_FIELD.continuousRules && usesSustainedCombat(s.wave!.rhythm)), "本夜场上调度快照无效");
+        const straight = isStraightRoad(roadFor(s.night.roadVersion));
+        check(s.night.roadVersion === undefined || s.night.roadVersion === SPRING_ROAD_V2 || straight, "本夜道路快照无效");
+        check(straight === isStraightNight(s.wave!.rhythm), "本夜道路与节奏版本不一致");
         const heroes = s.night.activeHeroes ?? [s.night.activeHero];
+        const trained = heroes.filter(id => id !== undefined && heroLevelForNight(s, id) !== undefined);
+        if (s.night.heroAttack !== undefined || trained.length) {
+            const attack = s.night.heroAttack;
+            check(attack && typeof attack === "object" && !Array.isArray(attack) &&
+                Object.keys(attack).length === trained.length && trained.every(id => int(attack[id], 1)), "本夜英雄攻击快照无效");
+        }
         check(s.night.heroBalance === undefined || s.night.heroBalance === HERO_BALANCE, "英雄平衡快照无效");
         check(!heroes.includes(ZHAO.actorId) || s.night.heroBalance === HERO_BALANCE, "赵靓出战缺少规则标记");
         check(s.night.zhaoReturn === undefined ||
@@ -185,13 +301,25 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
             // 无精确回退点的旧夜已经入库，沿用旧战斗，不生成第二份胜利奖励。
             check(back === undefined || migratingLegacyNight, "缺少本夜尔币奖励快照");
         }
-        if (s.night.patrolSquad !== undefined) check(s.night.patrolSquad === true && !!patrol.captain, "本夜淡紫儿出征规则无效");
+        const unstaffed = s.night.patrolUnstaffed === true;
+        check(s.night.patrolUnstaffed === undefined || unstaffed && patrol.captain === null, "本夜淡紫儿驻人规则无效");
+        const patrolReady = unstaffed || !!patrol.captain;
+        if (s.night.patrolSquad !== undefined) check(s.night.patrolSquad === true && patrolReady, "本夜淡紫儿出征规则无效");
+        if (s.night.patrolSpinEntry !== undefined)
+            check((s.night.patrolSpinEntry === PATROL_SPIN_COUNTDOWN || s.night.patrolSpinEntry === PATROL_SPIN_SOLO) && s.night.patrolSpin === true &&
+                s.night.patrolMode === PATROL_MODE.spin, "本夜淡紫儿出场规则无效");
         if (s.night.patrolSpin !== undefined) check(s.night.patrolSpin === true && s.night.patrolSquad === true, "本夜淡紫儿旋转规则无效");
         if (s.night.patrolMode !== undefined) {
             check(s.night.patrolSquad === true && s.night.patrolMode === (patrol.mode ?? PATROL_MODE.spin) &&
                 (s.night.patrolMode === PATROL_MODE.spin) === (s.night.patrolSpin === true), "本夜淡紫儿打法不一致");
         } else {
             check(patrol.mode === undefined || !patrol.captain, "缺少本夜淡紫儿打法");
+        }
+        if (unstaffed || skillBox !== undefined || s.night.patrolSkillStars !== undefined) {
+            const mode = selectedPatrolMode(s), stars = mode && patrolReady ? patrolSkillStars(s, mode) : 0;
+            check((unstaffed || skillBox !== undefined) && s.night.patrolSkillStars === stars &&
+                (stars > 0 ? s.night.patrolMode === mode : s.night.patrolMode === undefined && s.night.patrolSquad === undefined),
+                "本夜淡紫儿技能快照无效");
         }
         if (s.night.patrolRation !== undefined) check(s.night.patrolRation === true && s.night.patrolSpin === true, "本夜淡紫儿鼓舞无效");
         if (s.night.patrolWideImpact !== undefined) check(s.night.patrolWideImpact === true && s.night.patrolSpin === true, "本夜淡紫儿砸地范围无效");

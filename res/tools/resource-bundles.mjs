@@ -6,6 +6,9 @@ export const atlasGroups = {
     // 单张整图保持原采样尺寸；散件页按实际占位输出。
     // 不透明整图使用已选的 94 品质及全色度采样；保留草纹和路边颜色。
     terrain: { category: 'map', stage: 'village', standalone: true, jpegQuality: 94 },
+    // 各版地图独立单页，正在进行的旧夜需要加载原地图。
+    terrain_spring: { category: 'map', stage: 'village', standalone: true, jpegQuality: 94 },
+    terrain_straight: { category: 'map', stage: 'village', standalone: true, jpegQuality: 94 },
     map: { category: 'map', stage: 'village' },
     buildings: { category: 'buildings', stage: 'village' },
     characters: { category: 'characters', stage: 'village' },
@@ -13,7 +16,10 @@ export const atlasGroups = {
     enemies: { category: 'enemies', stage: 'night' },
     heroes: { category: 'characters', stage: 'village' },
     delivery_combat: { category: 'characters', stage: 'night' },
-    night_effects: { category: 'effects', stage: 'night' }
+    night_effects: { category: 'effects', stage: 'night' },
+    // 全身立绘一人一页。portrait_ 帧继续使用村庄分包的 ASTC 4×4 精度。
+    ...Object.fromEntries(['zhizhuo', 'delivery', 'songlei', 'zhaoliang', 'ernan', 'zhaiyi', 'erbai']
+        .map(hero => [`portrait_hero_${hero}_full`, { category: 'characters', stage: 'village', standalone: true }]))
 };
 /** 村内常驻特效及已加载的战技红环，三种品质小图共用此图页。 */
 const villageEffects = new Set(['fx_hearts', 'icon_baby_cry', 'fx_rage_orbit', 'fx_rage_up', 'fx_quality_elite', 'fx_quality_hero', 'fx_quality_legendary', 'delivery_bike']);
@@ -22,11 +28,13 @@ export function atlasGroup(asset) {
     const category = asset.category.split('/')[0];
     switch (category) {
         case 'ui': return 'ui';
-        case 'terrain': return 'terrain';
+        case 'terrain': return asset.id === 'map_scene_straight_road_v1' ? 'terrain_straight'
+            : asset.id === 'map_scene_spring_road_v2' ? 'terrain_spring' : 'terrain';
         case 'decorations': return 'map';
         case 'building-parts': return 'buildings';
         case 'characters':
-            if (/^hero_(zhaoliang|ernan|zhaiyi)_/.test(asset.id)) return asset.id.includes('_attack_') ? 'delivery_combat' : 'heroes'; {
+            if (asset.id.startsWith('portrait_hero_') && atlasGroups[asset.id]?.standalone) return asset.id;
+            if (/^hero_(zhaoliang|ernan|zhaiyi|erbai)_/.test(asset.id)) return asset.id.includes('_attack_') ? 'delivery_combat' : 'heroes'; {
             if (asset.id.startsWith('hero_delivery_'))
                 return /_(ride(?:_\d+)?|attack_\d+|windup|throw|recover)$/.test(asset.id) ? 'delivery_combat' : 'heroes';
             return /^hero_(zhizhuo|songlei)_/.test(asset.id) ? 'heroes' : 'characters';

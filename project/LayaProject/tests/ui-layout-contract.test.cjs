@@ -44,3 +44,17 @@ test('the skin, caption and icon share one pressed face with a fixed outer hit a
  const center=[face.x,face.y];button.events.down({touchId:1});assert(face.scaleX>1&&face.scaleY<1);
  assert.deepEqual([face.x,face.y],center);assert.equal(button.y,20);button.events.up({touchId:1});assert.equal(face.scaleY,1);
 });
+test('short action labels and icon groups keep their text bounds inside the rendered frame', () => {
+ const ui = new UiWidgets(art, () => {}), parent = new Sprite();
+ for (const [caption, width, height] of [['第 8 塔', 105, 34], ['迎接孩子', 144, 54], ['×', 54, 54]]) {
+  const button = ui.button(parent, caption, 0, 0, width, () => {}, undefined, height);
+  const label = button.getChildByName('buttonFace').getChildByName('buttonText');
+  assert(label.x >= 12 && width - label.x - label.width >= 12);
+  assert(label.y >= 6 && height - label.y - label.height >= 6);
+ }
+ const button = ui.button(parent, '确认修满', 0, 0, 152, () => {}, undefined, 58);
+ ui.buttonIcon(button, 'icon_coin', 24);
+ const face = button.getChildByName('buttonFace'), icon = face.getChildByName('buttonIcon'), label = face.getChildByName('buttonText');
+ assert(icon.x >= 12 && button.width - label.x - label.width >= 12);
+ assert(label.x - icon.x - icon.width >= 7);
+});

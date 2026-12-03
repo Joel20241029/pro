@@ -4,7 +4,7 @@ import { StoragePort } from "../storage/SaveStore";
 import { TACTIC_NOTICES_KEY } from "../storage/VillageGuides";
 
 /** 单独保存该局的查看状态，界面记录失败不会拦住战技列表或村庄存档。 */
-type Notices = { villageId?: string | null; run: number; completed: number; unread: string[] };
+type Notices = { villageId?: string | null; run: number; completed: number; unread: string[]; learned?: string[] };
 
 export class TacticNotices {
     private loaded = false;
@@ -28,10 +28,10 @@ export class TacticNotices {
         }
         const villageId = this.owner(), previous = this.current;
         const sameRun = !!previous && previous.run === s.run && !newVillage && (previous.villageId === undefined || previous.villageId === villageId);
-        const unread = sameRun ? TACTICS.filter(t => t.unlockWaves > 0 && t.unlockWaves <= s.completed &&
-            (previous.unread.includes(t.id) || (t.unlockWaves > previous.completed && !s.tactics.learned.includes(t.id)))).map(t => t.id) : [];
-        this.current = { villageId, run: s.run, completed: s.completed, unread };
-        if (!sameRun || previous.villageId !== villageId || previous.completed !== s.completed || previous.unread.join("|") !== unread.join("|"))
+        const unread = sameRun ? TACTICS.filter(t => s.tactics.learned.includes(t.id) &&
+            (previous.unread.includes(t.id) || previous.learned && !previous.learned.includes(t.id))).map(t => t.id) : [];
+        this.current = { villageId, run: s.run, completed: s.completed, unread, learned: s.tactics.learned.slice() };
+        if (!sameRun || previous.villageId !== villageId || previous.completed !== s.completed || previous.unread.join("|") !== unread.join("|") || previous.learned?.join("|") !== s.tactics.learned.join("|"))
             this.save();
     }
     markSeen(id: string) {

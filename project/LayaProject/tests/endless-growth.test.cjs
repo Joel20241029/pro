@@ -1,7 +1,7 @@
 const {test}=require('node:test'), assert=require('node:assert/strict'), path=require('node:path');
 const read=file=>require(path.join(process.env.DAIDAI_TEST_BUILD,file));
 const {createGame,applyCommand,capacity,economy,finishNight}=read('game/VillageRules');
-const {RULE,PADS,ENEMIES}=read('game/GameConfig');
+const {RULE,ENEMIES}=read('game/GameConfig');
 const {residentialCost,sewingSlots}=read('game/Growth');
 const {validateState}=read('storage/StateValidation');
 const {SaveStore}=read('storage/SaveStore');
@@ -9,6 +9,7 @@ const {VisibleResidents}=read('view/VisibleResidents');
 const {VillagerMotion}=read('view/VillagerMotion');
 const {generateWave}=read('game/WaveGenerator');
 const {waveDifficulty}=read('game/WaveDifficulty');
+const { STRAIGHT_PADS }=read('config/StraightRoadConfig');
 const {BattleSimulation}=read('game/BattleSimulation');
 const {tacticRevealed}=read('game/Tactics');
 const {TACTICS}=read('config/TacticConfig');
@@ -21,7 +22,7 @@ test('grouped waves stagger their three arrivals within the existing wave window
  const wave=candidates.find(w=>w.affix==='GROUP');
  assert(wave);
  const ticks=wave.entries.map(entry=>entry.tick);
- const expected=waveDifficulty(12).spawnTicks;
+ const expected=waveDifficulty(12,wave.rhythm).spawnTicks;
  assert.equal(ticks[0],0);assert.equal(ticks.at(-1),expected);
  assert(ticks.every((t,i)=>!i||t>ticks[i-1]));
  assert(ticks[WAVE.groupSize]-ticks[WAVE.groupSize-1]>ticks[1]-ticks[0]);
@@ -79,12 +80,12 @@ test('three consecutive weddings retain six appearances while workers return to 
  }
  assert.equal(celebrated.size,6);assert.equal(s.families.length,3);
 });
-test('six pads start with two towers and the last can be staffed without taking the patrol captain',()=>{
- const s=createGame(7);assert.equal(PADS.length,6);assert.equal(s.towers.length,PADS.length);assert.equal(s.towers.filter(t=>t.kind).length,2);
+test('eight pads start with two towers and the last can be staffed without taking the patrol captain',()=>{
+ const s=createGame(7);assert.equal(STRAIGHT_PADS.length,8);assert.equal(s.towers.length,STRAIGHT_PADS.length);assert.equal(s.towers.filter(t=>t.kind).length,2);
  const captain=s.patrol.captain;
- s.houses=3;s.coins=500;for(let i=2;i<PADS.length;i++)applyCommand(s,{type:'TOWER',index:i,kind:'ARROW'});
+ s.houses=3;s.coins=500;for(let i=2;i<STRAIGHT_PADS.length;i++)applyCommand(s,{type:'TOWER',index:i,kind:'ARROW'});
  assert(s.towers.every(t=>t.kind));assert.equal(s.towers.at(-1).operator,null);
- const operator=s.towers[2].operator;applyCommand(s,{type:'OPERATOR',index:5,id:operator});
+ const operator=s.towers[2].operator;applyCommand(s,{type:'OPERATOR',index:7,id:operator});
  assert.equal(s.towers.at(-1).operator,operator);assert.equal(s.towers[2].operator,null);assert.equal(s.patrol.captain,captain);
  assert.equal(new Set(s.towers.flatMap(t=>t.operator?[t.operator]:[])).size,5);validateState(s);
  const b=structuredClone(s);b.towers.pop();assert.throws(()=>validateState(b));
@@ -94,13 +95,13 @@ test('extended batches keep growing and new waves do not wait at the legacy fiel
  const counts=[];
  for(const day of [1,13,37,73,301,10001]){
   const s=createGame(7);s.day=day;s.completed=day-1;s.legacy.bestNight=s.completed;s.tier=3;s.wave=generateWave(s);
-  const expected=waveDifficulty(day);
+  const expected=waveDifficulty(day,s.wave.rhythm);
   assert.equal(s.wave.entries.length,expected.count);assert.equal(s.wave.entries.at(-1).tick,expected.spawnTicks);
   validateState(s);counts.push(s.wave.entries.length);
  }
  const historical=createGame(7);delete historical.wave.rhythm;historical.wave.entries.at(-1).tick=WAVE.spawnWindowTicks.maximum+1;
  assert.throws(()=>validateState(historical));
- assert.equal(counts[0],51);assert(counts[3]>counts[0]*2);assert(counts.at(-1)>5000);
+ assert.equal(counts[0],52);assert(counts[3]>counts[0]*2);assert(counts.at(-1)>5000);
  const s=createGame(7);applyCommand(s,{type:'NIGHT'});s.towers.forEach(t=>{t.kind=null;t.level=0;t.operator=null;});
  const allAtOnce=96;
  s.wave.entries=Array.from({length:allAtOnce},(_,i)=>({kind:'enemy_raider',tick:0,appearanceSeed:i}));

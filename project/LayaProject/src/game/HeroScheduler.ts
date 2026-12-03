@@ -1,0 +1,259 @@
+import { HERO_TEAM, HERO_FIELD } from "../config/HeroTeamConfig";
+import { WAVE_RHYTHM, heroCombatMode, heroPressureAction, straightHeroEffects, type WaveRhythm } from "../config/DefenseConfig";
+import { HERO, SONGLEI } from "../config/HeroConfig";
+import { DELIVERY_HERO as DELIVERY } from "../config/DeliveryHeroConfig";
+import { ZHAO } from "../config/ZhaoHeroConfig";
+import { ERNAN } from "../config/ErnanHeroConfig";
+import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
+import { ERBAI } from "../config/ErbaiHeroConfig";
+import { ENEMIES, RULE } from "./GameConfig";
+import { enemyPoint, type BattleRoad, type RoadPoint } from "./BattleRoad";
+import type { HeroChoice } from "./GameState";
+import type { HeroTarget } from "./HeroSortie";
+import { deliveryEnemySlow, zhaoAirborne } from "./DeliverySortie";
+import { spiced } from "./ErnanSortie";
+
+export interface FieldOrder {
+    at: RoadPoint;
+    target?: HeroTarget;
+    aim?: RoadPoint;
+    travel?: boolean;
+    retreat?: boolean;
+    steady?: boolean;
+}
+
+export interface FieldContact {
+    seq: number; tick: number; point?: RoadPoint; origin?: RoadPoint; range?: number;
+    facing?: RoadPoint; sweep?: number;
+}
+export interface FieldActor {
+    position: RoadPoint;
+    damage: number;
+    fieldSpeed: number;
+    fieldReadyAt: number;
+    fieldContact(tick: number): FieldContact | undefined;
+    fieldBusy(tick: number): boolean;
+    rules?: { range: number; radius: number; splashTargets: number };
+    auraRadius?: number;
+    audience?: { targets: number; multiplier: number };
+}
+type Phase = "waiting" | "entering" | "active" | "retreating" | "resting";
+type Member = { id: HeroChoice; actor: FieldActor; slot: number; phase: Phase; until: number;
+    fightTicks: number; restTicks: number; target?: number;
+    pursuit?: { option: Option; until: number; initiallyInReach: boolean }; };
+type Option = { target: HeroTarget; at: RoadPoint; aim: RoadPoint; score: number; };
+const ticks = (seconds: number) => Math.round(seconds / RULE.step);
+const distance = (a: RoadPoint, b: RoadPoint) => Math.hypot(a.x - b.x, a.y - b.y);
+function profile(id: HeroChoice, actor: FieldActor, action: NonNullable<ReturnType<typeof heroPressureAction>>,
+    heroEffects: NonNullable<ReturnType<typeof straightHeroEffects>>) {
+    if (id === DELIVERY.actorId) return { windup: actor.rules!.range, hit: actor.rules!.range,
+        delay: DELIVERY.windupSeconds + DELIVERY.flightSeconds, radius: actor.rules!.radius, count: actor.rules!.splashTargets, sweep: -1 };
+    if (id === ZHAO.actorId) return { windup: actor.rules!.range, hit: actor.rules!.range,
+        delay: ZHAO.windupSeconds + ZHAO.flightSeconds, radius: action.zhaoSplashRadius, count: action.zhaoSplashTargets, sweep: -1 };
+    if (id === ERNAN.actorId) return { windup: ERNAN.windupRange * action.noodleReach, hit: ERNAN.hitRange * action.noodleReach,
+        delay: ERNAN.contactSeconds, radius: 0, count: action.noodleSplashTargets, sweep: ERNAN.sweepCos };
+    if (id === ZHAIYI.actorId) return { windup: ZHAIYI.windupRange * action.zhaiyiReach, hit: ZHAIYI.hitRange * action.zhaiyiReach,
+        delay: ZHAIYI.contactSeconds, radius: actor.auraRadius!, count: Infinity, sweep: -1 };
+    if (id === ERBAI.actorId) return { windup: ERBAI.windupRange * action.erbaiReach, hit: ERBAI.hitRange * action.erbaiReach,
+        delay: ERBAI.contactSeconds / Math.max(1, actor.audience!.multiplier),
+        radius: 0, count: actor.audience!.targets - 1, sweep: ERBAI.sweepCos };
+    const melee = id === SONGLEI.actorId ? SONGLEI : HERO;
+    const interval = id === SONGLEI.actorId ? SONGLEI.interval * action.electricInterval : HERO.duel.interval * heroEffects.bottleInterval;
+    return { windup: melee.windupRange * action.meleeReach, hit: melee.hitRange * action.meleeReach,
+        delay: Math.ceil(ticks(interval) * HERO.strikeFrames[0] / HERO.attackFrames) * RULE.step,
+        radius: 0, count: action.meleeSideTargets, sweep: HERO.sweepCos };
+}
+
+export function fieldTour(id: HeroChoice, team: boolean, scale: number) {
+    if (id === ERNAN.actorId) return { fightSeconds: HERO_FIELD.ernanFight, restSeconds: HERO_FIELD.ernanRest };
+    const solo = id === DELIVERY.actorId ? DELIVERY.solo : id === ZHAO.actorId ? ZHAO :
+        id === ZHAIYI.actorId ? ZHAIYI.tour : id === ERBAI.actorId ? ERBAI.tour :
+        { fightSeconds: HERO.extendedSortieSeconds, restSeconds: HERO.restSeconds };
+    const base = team ? HERO_TEAM.profiles[id] : solo;
+    return { fightSeconds: base.fightSeconds * scale, restSeconds: base.restSeconds };
+}
+
+/** 每夜独立的选位与轮换。预测用于调度，伤害继续由英雄在接触帧结算。 */
+export class HeroScheduler {
+    private readonly members: Member[];
+    private readonly mouth: RoadPoint;
+    private lastRest = -Infinity;
+    private lastResume = -Infinity;
+    private readonly action: NonNullable<ReturnType<typeof heroPressureAction>>;
+    private readonly heroEffects: NonNullable<ReturnType<typeof straightHeroEffects>>;
+
+    constructor(private readonly road: BattleRoad, roster: readonly [HeroChoice, FieldActor][], scale: number,
+        readonly stable = false, private readonly continuous = false, rhythm?: WaveRhythm) {
+        const mode = heroCombatMode(rhythm ?? WAVE_RHYTHM.heroPressure);
+        this.action = heroPressureAction(mode)!;
+        this.heroEffects = straightHeroEffects(mode)!;
+        this.mouth = road.pointAt(road.length);
+        this.members = roster.map(([id, actor], slot) => {
+            const tour = fieldTour(id, roster.length > 1, scale);
+            return { id, actor, slot, phase: "waiting", until: ticks(slot * HERO_TEAM.entrySeconds),
+                fightTicks: ticks(tour.fightSeconds), restTicks: ticks(tour.restSeconds) };
+        });
+    }
+    visible(id: HeroChoice) { return this.members.some(m => m.id === id && (m.phase !== "waiting" || m.slot === 0)); }
+    resting(id: HeroChoice) { return this.members.some(m => m.id === id && m.phase === "resting"); }
+    get atGate() { return this.members.some(m => m.phase === "entering" && Math.abs(m.actor.position.y - HERO.gateY) <= HERO.gateTriggerDistance); }
+
+    order(id: HeroChoice, tick: number, targets: readonly HeroTarget[], towerCoverage: (target: HeroTarget) => number, frozen: boolean): FieldOrder | undefined {
+        const m = this.members.find(member => member.id === id)!;
+        const here = m.actor.position;
+        if (m.phase === "waiting") {
+            if (tick < m.until) return;
+            m.phase = "entering";
+        }
+        if (m.phase === "entering") {
+            if (distance(here, this.mouth) > .01) {
+                const at = Math.abs(here.x - this.mouth.x) > .01 && here.y > HERO.gateY
+                    ? { x: this.mouth.x, y: here.y } : this.mouth;
+                return { at, travel: true };
+            }
+            m.phase = "active";
+            m.until = Infinity;
+        }
+        if (m.phase === "active" && tick >= m.until) {
+            m.target = undefined;
+            m.pursuit = undefined;
+            if (!m.actor.fieldBusy(tick) && tick - this.lastRest >= ticks(HERO_TEAM.separationSeconds)) {
+                m.phase = "retreating";
+                this.lastRest = tick;
+            } else return { at: here };
+        }
+        const offsets = this.stable ? HERO_FIELD.roadRearOffsets : HERO_FIELD.rearOffsets;
+        const depth = this.stable ? HERO_FIELD.roadRearDepth : HERO_FIELD.rearDepth;
+        const rear = { x: this.mouth.x + offsets[m.slot], y: this.road.endY + depth };
+        if (m.phase === "retreating") {
+            if (distance(here, rear) > .01) return { at: here.y < rear.y ? { x: here.x, y: rear.y } : rear, travel: true, retreat: true };
+            m.phase = "resting";
+            m.until = tick + m.restTicks;
+        }
+        if (m.phase === "resting") {
+            if (tick < m.until || tick - this.lastResume < ticks(HERO_TEAM.separationSeconds)) return { at: rear, retreat: true };
+            m.phase = "active";
+            m.until = Infinity;
+            this.lastResume = tick;
+        }
+        if (m.actor.fieldBusy(tick)) return { at: here };
+        const prior = this.stable ? this.committedMove(m, tick, targets, frozen) : undefined;
+        const best = prior ?? this.choose(m, tick, targets, towerCoverage, frozen);
+        if (this.stable && !prior) m.pursuit = best && {
+            option: best, until: tick + ticks(HERO_FIELD.moveCommitSeconds),
+            initiallyInReach: distance(here, best.target.at) <= profile(id, m.actor, this.action, this.heroEffects).windup
+        };
+        if (!best) {
+            m.target = undefined;
+            const hold = { x: this.mouth.x + HERO_FIELD.watchOffsets[m.slot], y: this.road.endY - HERO_FIELD.watchDepth };
+            return { at: here.y > this.road.endY && Math.abs(here.x - hold.x) > .01 ? { x: hold.x, y: here.y } : hold };
+        }
+        m.target = best.target.enemy.seq;
+        const inPlace = distance(here, best.at) < .01;
+        if (!this.continuous && inPlace && tick >= m.actor.fieldReadyAt && m.until === Infinity) m.until = tick + m.fightTicks;
+        const safeApproach = here.y > this.road.endY && Math.abs(here.x - best.at.x) > .01;
+        return { at: safeApproach ? { x: best.at.x, y: here.y } : best.at, target: inPlace ? best.target : undefined, aim: best.aim };
+    }
+
+    private committedMove(m: Member, tick: number, targets: readonly HeroTarget[], frozen: boolean) {
+        const task = m.pursuit, here = m.actor.position;
+        if (!task || tick >= task.until || distance(here, task.option.at) <= HERO_FIELD.nearWaypoint) return;
+        const available = (t: HeroTarget) => t.enemy.hp > 0 && t.enemy.progress < this.road.length &&
+            !zhaoAirborne(t.enemy, tick) && (m.id !== SONGLEI.actorId || (t.enemy.paralyzedUntil ?? 0) <= tick);
+        const target = targets.find(t => t.enemy.seq === task.option.target.enemy.seq && available(t));
+        if (!target) return;
+        const p = profile(m.id, m.actor, this.action, this.heroEffects);
+        if (!task.initiallyInReach && distance(here, target.at) <= p.windup && tick >= m.actor.fieldReadyAt) return;
+        const timeToWall = (t: HeroTarget) => {
+            const speed = t.enemy.speed * (1 - Math.max(t.enemy.slowTicks > 0 ? t.enemy.slow : 0, deliveryEnemySlow(t.enemy, tick)));
+            return (this.road.length - t.enemy.progress) / speed + Math.max(0, (t.enemy.paralyzedUntil ?? tick) - tick) * RULE.step;
+        };
+        if (!frozen && here.y <= this.road.endY && tick >= m.actor.fieldReadyAt && targets.some(t => {
+            if (t === target || !available(t) || (t.enemy.paralyzedUntil ?? 0) > tick || distance(here, t.at) > p.windup) return false;
+            const deadline = timeToWall(t);
+            return deadline > p.delay && deadline - p.delay < HERO_FIELD.urgentWindow && deadline < timeToWall(target);
+        })) return;
+        return { ...task.option, target };
+    }
+
+    private choose(m: Member, tick: number, targets: readonly HeroTarget[], towerCoverage: (target: HeroTarget) => number, frozen: boolean) {
+        const { actor, id } = m, here = actor.position, p = profile(id, actor, this.action, this.heroEffects);
+        const heroEffects = this.heroEffects;
+        const ranged = id === DELIVERY.actorId || id === ZHAO.actorId;
+        const speed = (t: HeroTarget) => t.enemy.speed * (1 - Math.max(t.enemy.slowTicks > 0 ? t.enemy.slow : 0, deliveryEnemySlow(t.enemy, tick)));
+        const stop = (t: HeroTarget) => Math.max(0, (t.enemy.paralyzedUntil ?? tick) - tick) * RULE.step;
+        const seconds = (t: HeroTarget) => (frozen ? HERO_FIELD.lookAhead : 0) + stop(t) + (this.road.length - t.enemy.progress) / speed(t);
+        const predict = (t: HeroTarget, time: number) => enemyPoint({ ...t.enemy, progress: Math.min(this.road.length,
+            t.enemy.progress + (frozen ? 0 : speed(t) * Math.max(0, time - stop(t)))) });
+        const live = targets.filter(t => t.enemy.hp > 0 && t.enemy.progress < this.road.length && !zhaoAirborne(t.enemy, tick));
+        const candidates = live.filter(t => id !== SONGLEI.actorId || (t.enemy.paralyzedUntil ?? 0) <= tick)
+            .sort((a, b) => seconds(a) - seconds(b) || a.enemy.seq - b.enemy.seq).slice(0, HERO_FIELD.candidates);
+        let best: Option | undefined;
+        for (const target of candidates) {
+            const enemy = target.enemy, deadline = seconds(target);
+            let booked = 0, assigned = 0;
+            for (const other of this.members) {
+                if (other === m || other.phase !== "active") continue;
+                const contact = other.actor.fieldContact(tick);
+                if (contact?.seq === enemy.seq && contact.tick >= tick && (contact.tick - tick) * RULE.step < deadline) {
+                    const spot = predict(target, (contact.tick - tick) * RULE.step);
+                    const origin = contact.origin;
+                    const inRange = !origin || distance(origin, spot) <= contact.range!;
+                    const facing = contact.facing;
+                    const inSweep = !facing || (spot.x - origin!.x) * facing.x + (spot.y - origin!.y) * facing.y >=
+                        distance(origin!, spot) * contact.sweep!;
+                    if (inRange && inSweep && (!contact.point || distance(contact.point, spot) <= DELIVERY.directTolerance))
+                        booked += other.actor.damage;
+                }
+                if (other.target === enemy.seq && other.until > tick + ticks(HERO_FIELD.handoffWindow)) assigned++;
+            }
+            if (booked >= enemy.hp) continue;
+            const intercept = predict(target, Math.min(deadline, distance(here, target.at) / (actor.fieldSpeed + speed(target))));
+            const ahead = Math.min(this.road.endY, intercept.y + p.windup * (ranged ? HERO_FIELD.rangedLead : HERO_FIELD.meleeLead));
+            if (ahead < this.road.endY - this.road.length * HERO_FIELD.engagementDepth && deadline > HERO_FIELD.lookAhead) continue;
+            const edges = this.road.roadFootprintBounds(ahead, { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 });
+            const side = target.at.x < this.mouth.x ? -1 : 1;
+            const x = ranged ? (side < 0 ? edges.left : edges.right) : intercept.x +
+                (assigned ? here.x < intercept.x ? -1 : 1 : side) * p.windup * HERO_FIELD.sideLead;
+            const at = { x: Math.max(edges.left, Math.min(edges.right, x)), y: ahead };
+            const options = here.y <= this.road.endY ? [here, at] : [at];
+            for (const point of options) {
+                const walk = distance(here, point) / actor.fieldSpeed;
+                const start = Math.max(walk, (actor.fieldReadyAt - tick) * RULE.step);
+                const hit = start + p.delay;
+                const aim = predict(target, hit);
+                if (hit > deadline || distance(point, predict(target, start)) > p.windup ||
+                    !ranged && (distance(point, aim) > p.hit || point === here && distance(point, target.at) > p.windup)) continue;
+                const dx = aim.x - point.x, dy = aim.y - point.y, length = Math.hypot(dx, dy) || 1;
+                const four = id === HERO.actorId || id === SONGLEI.actorId;
+                const ux = four ? (Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) : 0) : dx / length;
+                const uy = four ? (Math.abs(dx) > Math.abs(dy) ? 0 : Math.sign(dy)) : dy / length;
+                const center = id === ZHAIYI.actorId ? point : id === DELIVERY.actorId
+                    ? predict(target, start + DELIVERY.windupSeconds + DELIVERY.flightSeconds * DELIVERY.lead) : aim;
+                let cover = 0;
+                if (p.count) for (const secondary of live) {
+                    if (secondary === target) continue;
+                    const spot = predict(secondary, hit), d = distance(spot, point);
+                    if (p.radius ? distance(spot, center) <= p.radius &&
+                        (id !== ZHAIYI.actorId || distance(predict(secondary, hit + heroEffects.auraCadence * RULE.battleSpeed), center) <= p.radius)
+                        : d <= p.hit && (spot.x - point.x) * ux + (spot.y - point.y) * uy >= d * p.sweep) cover++;
+                }
+                const boss = ENEMIES[enemy.kind].boss;
+                const damage = actor.damage * (id === HERO.actorId && boss ? HERO.duel.bossMultiplier * heroEffects.bottleBossBoost : 1);
+                const control = id === ZHAO.actorId || id === SONGLEI.actorId;
+                const w = HERO_FIELD.priority;
+                const handoff = this.members.some(other => other !== m && other.phase === "active" &&
+                    other.until <= tick + ticks(HERO_FIELD.handoffWindow) && other.target === enemy.seq);
+                const score = w.urgency / (1 + deadline) + Math.min(1, damage / (enemy.hp - booked)) * w.damage +
+                    Math.min(p.count, cover) * w.cover - hit * w.travel -
+                    (assigned && !boss && deadline > HERO_FIELD.supportDeadline ? w.claim : 0) +
+                    (m.target === enemy.seq ? w.stick : 0) + (handoff ? w.stick : 0) +
+                    (boss && (id === HERO.actorId || id === ZHAO.actorId) ? w.boss : 0) +
+                    (control && deadline < HERO_FIELD.supportDeadline && enemy.hp > damage ? w.control : 0) +
+                    (id === ERNAN.actorId && enemy.hp > damage && !spiced(enemy, tick) ? towerCoverage(target) * w.spice : 0);
+                if (!best || score > best.score) best = { target, at: point, aim, score };
+            }
+        }
+        return best;
+    }
+}

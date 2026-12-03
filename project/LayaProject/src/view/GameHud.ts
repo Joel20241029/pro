@@ -10,10 +10,9 @@ import { GameState } from "../game/GameState";
 import { RULE, TOWERS } from "../game/GameConfig";
 import { gateCapacity } from "../game/Growth";
 import { SpriteFrames } from "./SpriteFrames";
-import { layoutVillage } from "./VillageScene";
+import { layoutVillage, TOWER_VIEW } from "./VillageScene";
 import { GameLayout } from "./GameLayout";
 import { C, UI } from "./UiTheme";
-import { ScrollList } from "./ScrollList";
 import { UiWidgets } from "./UiWidgets";
 import { GamePanels } from "./GamePanels";
 import { amount, coloredName } from "./ViewText";
@@ -42,7 +41,10 @@ export class GameHud {
     private shownNightEffects = "";
     private buildHints: Laya.Sprite[] = [];
     private hintSeconds = 0;
-    private sideScroll = 0;
+    private sideExpanded = false;
+    private sideMenu: Laya.Sprite | null = null;
+    private readonly openedForGuides = new Set<string>();
+    private sideMenuBadge: Laya.Sprite | null = null;
     coinIcon: Laya.Sprite | null = null;
     readonly featureButtons: Laya.Sprite[] = [];
     guideTargets: Partial<Record<StarterTarget, Laya.Sprite>> = {};
@@ -61,33 +63,56 @@ export class GameHud {
         this.guideTargets = {};
         this.coinIcon = null;
         this.featureButtons.length = 0;
+        this.sideMenu = this.sideMenuBadge = null;
         this.node.destroyChildren();
         this.node.graphics.clear();
     }
-    draw(s: GameState, layout: GameLayout, scene: ReturnType<typeof layoutVillage>, anchors: WorldHudAnchors, shownFeatures: number = SIDE_FEATURES.length, tacticUnread = false) {
+    resetSideMenu() {
+        this.sideExpanded = false;
+        this.openedForGuides.clear();
+    }
+    featureTarget(name: string, openForGuide = false) {
+        const entry = this.featureButtons.find(button => button.name === name);
+        if (openForGuide && entry?.visible && !this.openedForGuides.has(name)) {
+            this.openedForGuides.add(name);
+            if (!this.sideExpanded) {
+                this.sideExpanded = true;
+                this.refresh();
+                return undefined;
+            }
+        }
+        return this.sideExpanded && entry?.visible ? entry : openForGuide ? undefined : this.sideMenu ?? undefined;
+    }
+    draw(s: GameState, layout: GameLayout, scene: ReturnType<typeof layoutVillage>, anchors: WorldHudAnchors, shownFeatures: number = SIDE_FEATURES.length, tacticUnread = false, revealingFeature?: string) {
         const battle = this.game.battle, bottomY = layout.footerTop;
         const blocked = actionHintsBlocked(this.game);
         const hints = actionHints(s, blocked);
         const resource = HUD.resource, top = HUD.top, night = s.phase === "NIGHT";
+        const resourceWidth = night ? top.nightStatusWidth : resource.width;
         const readouts = this.node.addChild(new Laya.Sprite()).pos(layout.resourcesX, layout.resourcesY)
-            .size(resource.width, resource.height);
+            .size(resourceWidth, resource.height);
         readouts.name = "VillageResourceReadout";
-        const half = resource.width / 2, cell = half - 2 * resource.cellInset, radius = resource.radius;
-        readouts.graphics.drawRoundRect(0, 3, resource.width, resource.height, radius, radius, radius, radius, C.outline);
-        readouts.graphics.drawRoundRect(0, 0, resource.width, resource.height, radius, radius, radius, radius, C.cream, C.trim, 2);
-        readouts.graphics.drawLine(half, 12, half, resource.height - 12, C.trim, 2);
+        const half = resourceWidth / 2, cell = (night ? resourceWidth : half) - 2 * resource.cellInset, radius = resource.radius;
+        const cellHeight = night ? resource.height / 2 : resource.height;
+        const resourceFont = night ? UI.mapLabel : resource.font;
+        readouts.graphics.drawRoundRect(0, 3, resourceWidth, resource.height, radius, radius, radius, radius, C.outline);
+        readouts.graphics.drawRoundRect(0, 0, resourceWidth, resource.height, radius, radius, radius, radius, C.cream, C.trim, 2);
+        if (night) readouts.graphics.drawLine(12, cellHeight, resourceWidth - 12, cellHeight, C.trim, 1);
+        else readouts.graphics.drawLine(half, 12, half, resource.height - 12, C.trim, 2);
         this.coinIcon = this.ui.iconValue(readouts, "icon_coin", amount(s.coins, true), resource.cellInset, 0,
-            cell, resource.height, C.ink, resource.font);
-        this.ui.iconValue(readouts, "icon_population", `${s.people.length}/${capacity(s)}`, half + resource.cellInset, 0,
-            cell, resource.height, C.ink, resource.font);
+            cell, cellHeight, C.ink, resourceFont);
+        this.ui.iconValue(readouts, "icon_population", `${s.people.length}/${capacity(s)}`, (night ? 0 : half) + resource.cellInset, night ? cellHeight : 0,
+            cell, cellHeight, C.ink, resourceFont);
         const statusWidth = night ? top.nightStatusWidth : top.statusWidth;
         const status = this.node.addChild(new Laya.Sprite()).pos(layout.resourcesX, layout.statusY).size(statusWidth, top.statusHeight);
         status.name = "VillageStatusChip";
         const statusRadius = top.statusHeight / 2;
         status.graphics.drawRoundRect(0, 0, statusWidth, top.statusHeight, statusRadius, statusRadius, statusRadius, statusRadius,
             night ? C.nightRibbon : C.dayRibbon);
-        this.nightStatus = this.ui.label(status, night ? `守夜中 · 已守 ${amount(s.completed)} 波`
-            : `第 ${s.day} 天 · 已守 ${amount(s.completed)} 波`, 10, 0, statusWidth - 20, 22, C.lightEdge, true, top.statusHeight);
+        const textInset = UI.frameText.compactX;
+        this.nightStatus = this.ui.label(status, night ? `守夜 · ${amount(s.completed)}波`
+            : `第 ${s.day} 天 · 已守 ${amount(s.completed)} 波`, textInset, 4,
+            statusWidth - 2 * textInset, 22, C.lightEdge, true, top.statusHeight - 8);
         this.nightStatus.align = "center";
         this.nightStatus.wordWrap = false;
         this.nightStatus.overflow = Laya.Text.SHRINK;
@@ -113,39 +138,42 @@ export class GameHud {
             const side = TACTIC_UI.side;
             const unlocked = SIDE_FEATURES.filter(entry => featureUnlocked(entry.panel === "expedition" ? s.completed : s.legacy.bestNight, entry.panel));
             const showTest = this.game.testEntryEnabled && s.phase === "DAY";
-            const testSlots = Number(showTest), slots = unlocked.length + testSlots;
-            const available = layout.gateY - layout.leftControlsY - side.top;
-            const compact = slots > 3 && available < slots * (side.size + side.gap) - side.gap;
-            const gap = compact ? slots >= SIDE_FEATURES.length ? side.expeditionGap : side.compactGap : side.gap;
-            const size = compact ? Math.max(side.minSize, Math.min(side.size, Math.floor((available + gap) / slots - gap))) : side.size;
-            const ratio = size / side.size;
-            const height = slots * (size + gap) - gap;
-            let parent = this.node, x = layout.resourcesX - top.inset + side.x, y = layout.leftControlsY;
-            if ((showTest || unlocked.length === SIDE_FEATURES.length) && height > available) {
-                const reveal = shownFeatures === SIDE_FEATURES.length - 1;
-                const rail = new ScrollList(size + UI.scrollGutter, available, height,
-                    reveal ? height - available : this.sideScroll, offset => this.sideScroll = offset);
-                rail.name = "SideFeatureRail";
-                rail.pos(x, y); this.node.addChild(rail);
-                parent = rail.content; x = y = 0;
-            } else this.sideScroll = 0;
+            const testSlots = Number(showTest);
+            const railY = layout.leftControlsY + side.size + side.gap;
+            const sideX = layout.resourcesX - top.inset + side.x;
+            const layer = this.node.addChild(new Laya.Sprite());
+            layer.name = "SideMenuLayer";
+            layer.zOrder = 1;
+            layer.mouseEnabled = true;
+            if (revealingFeature) this.sideExpanded = true;
+            const menu = this.sideMenu = this.ui.button(layer, this.sideExpanded ? "收起" : "功能", sideX, layout.leftControlsY, side.size,
+                () => {
+                    this.sideExpanded = !this.sideExpanded;
+                    this.refresh();
+                }, C.muted, side.size);
+            menu.name = "SideMenuToggle";
+            const menuText = (menu.getChildByName("buttonFace") as Laya.Sprite).getChildByName("buttonText") as Laya.Text;
+            menuText.fontSize = side.font;
+            // 保持按钮原尺寸和固定行距，短屏的末项可以越过城墙位置。
+            const column = layer.addChild(new Laya.Sprite()).pos(sideX, railY);
+            column.name = "SideMenuColumn";
+            column.visible = column.mouseEnabled = this.sideExpanded;
             if (showTest) {
-                const test = this.ui.button(parent, "测试", x, y, size, () => this.game.jumpToTestNight(), C.gold, size, !blocked);
+                const test = this.ui.button(column, "测试", 0, 0, side.size, () => this.game.jumpToTestNight(), C.gold, side.size, !blocked);
                 test.name = "TestJumpButton";
             }
             unlocked.forEach((entry, slot) => {
-                const title = entry.panel === "expedition" && compact ? "勇闯" : entry.title;
-                const b = this.ui.button(parent, title, x, y + (slot + testSlots) * (size + gap), size,
-                    () => this.panels.open({ type: entry.panel }), C.muted, size);
+                const b = this.ui.button(column, entry.title, 0, (slot + testSlots) * (side.size + side.gap), side.size,
+                    () => this.panels.open({ type: entry.panel }), C.muted, side.size);
                 b.name = entry.name;
                 b.visible = FEATURE_WINS[entry.panel] === 0 || SIDE_FEATURES.indexOf(entry) < shownFeatures;
                 b.mouseEnabled = b.visible;
                 this.featureButtons.push(b);
-                if (entry.panel === "tactics") this.guideTargets.tactics = b;
+
                 const face = b.getChildByName("buttonFace") as Laya.Sprite;
-                this.ui.image(face, entry.icon, (size - side.icon * ratio) / 2, side.iconY * ratio, side.icon * ratio).name = "buttonIcon";
+                this.ui.image(face, entry.icon, (side.size - side.icon) / 2, side.iconY, side.icon).name = "buttonIcon";
                 const text = face.getChildByName("buttonText") as Laya.Text;
-                text.pos(12, side.textY * ratio); text.size(size - 24, 32 * ratio); text.fontSize = Math.round(side.font * ratio);
+                text.pos(12, side.textY); text.size(side.size - 24, 28); text.fontSize = side.font;
                 if (entry.panel === "tactics" && !blocked && s.phase === "DAY" && (tacticUnread || tacticActionReady(s)))
                     this.tacticBadge = this.ui.actionBadge(b, "TacticActionHint");
                 if (entry.panel === "dailyTasks" && !blocked && dailyTasksClaimable(s, this.game.taskDate))
@@ -154,6 +182,12 @@ export class GameHud {
                     this.ui.actionBadge(b, "ExpeditionActionHint");
                 if ((entry.panel === "shop" || entry.panel === "backpack") && itemHints[entry.panel])
                     this.ui.actionBadge(b, `ActionHint:${entry.panel}`);
+                if (!this.sideExpanded && b.visible && !this.sideMenuBadge &&
+                    (entry.panel === "tactics" && this.tacticBadge ||
+                        entry.panel === "dailyTasks" && !blocked && dailyTasksClaimable(s, this.game.taskDate) ||
+                        entry.panel === "expedition" && !blocked && s.phase === "DAY" && s.expedition?.remaining ||
+                        (entry.panel === "shop" || entry.panel === "backpack") && itemHints[entry.panel]))
+                    this.sideMenuBadge = this.ui.actionBadge(menu, "SideMenuActionHint");
             });
         }
         const gate = battle?.gate ?? s.gate, gateAnchor = anchors.gateAnchor();
@@ -161,7 +195,10 @@ export class GameHud {
         this.shieldCompact = layout.gateY - layout.mapTop < SHIELD_VISUAL.compactBattleHeight;
         // 血量与血条对齐二维城门上沿，窗口重排时使用同一布局挂点。
         // 沿用资源栏的整数千进制显示，避免高等级数值变长挤到右侧塔身；血条仍按真实耐久比例绘制。
-        this.hp = this.ui.label(this.node, `${amount(gate, true)}/${amount(gateCapacity(s), true)}`.replace(/\.\d(?=[kmbtq])/g, ""), gateAnchor.x - HUD.gate.width / 2, gateAnchor.y - HUD.gate.height - HUD.gate.barHeight - 5, HUD.gate.width, HUD.gate.font, C.cream, true, HUD.gate.height);
+        const gateLeft = gateAnchor.x - HUD.gate.width / 2, gateRight = gateAnchor.x + HUD.gate.width / 2;
+        const gateTop = gateAnchor.y - HUD.gate.height - HUD.gate.barHeight - 5;
+        this.hp = this.ui.label(this.node, `${amount(gate, true)}/${amount(gateCapacity(s), true)}`.replace(/\.\d(?=[kmbtq])/g, ""), gateLeft, gateTop, HUD.gate.width, HUD.gate.font, C.cream, true, HUD.gate.height);
+        this.hp.name = "GateHealthReadout";
         this.hp.fontSize = HUD.gate.font;
         this.hp.stroke = HUD.gate.stroke;
         this.hp.align = "center";
@@ -182,8 +219,24 @@ export class GameHud {
         for (let i = 0; i < scene.pads.length; i++) {
             const t = battle?.base.towers[i] || s.towers[i], pos = anchors.towerAnchor(i);
             const b = new Laya.Sprite();
-            b.pos(scene.pads[i].x + HUD.tower.hitX, scene.pads[i].y + HUD.tower.hitY);
-            b.size(HUD.tower.hitWidth, t.kind ? HUD.tower.hitHeight : HUD.towerBuildHint.hitHeight);
+            const pad = scene.pads[i];
+            // 靠近的塔按两座塔的中线划开。视觉位置与炮口位置不受点击区影响。
+            const hitWidth = scene.revised ? scene.pads.reduce<number>((width, other) =>
+                other !== pad && Math.abs(other.y - pad.y) < HUD.towerBuildHint.hitHeight
+                    ? Math.min(width, Math.abs(other.x - pad.x)) : width, HUD.tower.hitWidth) : HUD.tower.hitWidth;
+            let hitTop = pad.y + HUD.tower.hitY;
+            let hitBottom = hitTop + (t.kind ? HUD.tower.hitHeight : HUD.towerBuildHint.hitHeight);
+            if (scene.straight) {
+                const centerAbovePad = HUD.tower.hitY + HUD.tower.hitHeight / 2;
+                for (const other of scene.pads) {
+                    if (other === pad || other.x !== pad.x) continue;
+                    const divide = (other.y + pad.y) / 2 + centerAbovePad;
+                    if (other.y < pad.y) hitTop = Math.max(hitTop, divide);
+                    else hitBottom = Math.min(hitBottom, divide);
+                }
+            }
+            b.pos(pad.x - hitWidth / 2, hitTop);
+            b.size(hitWidth, hitBottom - hitTop);
             b.name = `TowerHotspot:${i}`;
             // 塔面板只使用 open/close 配对管理的 CHOICE 暂停，不把临时调任变成手动暂停。
             this.ui.bindClick(b, () => this.panels.open({ type: "tower", index: i }));
@@ -198,12 +251,28 @@ export class GameHud {
                 continue;
             }
             const op = t.operator ? coloredName(person(s, t.operator)) : "成年村民不足";
-            // 沿用城门文字的独立字号做法，避开通用地图文字24号下限；所有塔名与姓名都对齐塔中心。
-            const label = this.ui.label(this.node, `${TOWER_AMMO[t.kind].name} ${amount(t.level)}阶\n${op}`, pos.x - HUD.tower.labelWidth / 2, pos.y, HUD.tower.labelWidth, HUD.tower.font, t.operator ? C.cream : "#fff0b2", true, HUD.tower.occupiedHeight);
-            label.fontSize = HUD.tower.font;
-            label.leading = HUD.tower.leading;
+            // 相邻两行塔名与姓名维持塔心对齐，仅在与新地图城门读数重叠时靠路侧边缘对齐。
+            const left = pos.x - HUD.tower.labelWidth / 2, right = pos.x + HUD.tower.labelWidth / 2;
+            const sharesGateSpace = scene.revised && pos.y < gateAnchor.y && pos.y + HUD.tower.occupiedHeight > gateTop &&
+                right > gateLeft && left < gateRight;
+            const gateOnRight = pos.x < gateAnchor.x;
+            const towerLabel = TOWER_VIEW.straightLabels;
+            const atWall = scene.expanded && pad.y === scene.pads[scene.pads.length - 1].y;
+            const labelWidth = atWall ? towerLabel.wallLabelWidth : HUD.tower.labelWidth;
+            const labelX = atWall ? (gateOnRight ? towerLabel.wallInset : LAYOUT.width - labelWidth - towerLabel.wallInset) : sharesGateSpace
+                ? gateOnRight ? gateLeft - HUD.gate.barInset - HUD.tower.labelWidth : gateRight + HUD.gate.barInset
+                : left;
+            const towerInfo = `${TOWER_AMMO[t.kind].name} ${amount(t.level)}阶`;
+            const caption = atWall || scene.compactTowerLabels ? t.operator ? op : towerInfo : `${towerInfo}\n${op}`;
+            const labelY = atWall ? pad.y + towerLabel.wallLabelY : scene.straight ? pad.y + scene.towerFootOffset + scene.straightLabelTopGap : pos.y;
+            const fontSize = scene.straight ? towerLabel.font : HUD.tower.font;
+            const labelHeight = atWall ? towerLabel.compactHeight : scene.straight ? scene.straightLabelHeight : HUD.tower.occupiedHeight;
+            const label = this.ui.label(this.node, caption, labelX, labelY, labelWidth, fontSize, t.operator ? C.cream : "#fff0b2", true, labelHeight);
+            label.name = `TowerOperator:${i}`;
+            label.fontSize = fontSize;
+            label.leading = scene.straight ? 0 : HUD.tower.leading;
             label.stroke = HUD.tower.stroke;
-            label.align = "center";
+            label.align = sharesGateSpace ? gateOnRight ? "right" : "left" : "center";
             label.valign = "top";
             label.wordWrap = false;
             label.overflow = Laya.Text.SHRINK;
@@ -275,16 +344,16 @@ export class GameHud {
             const ringing = !battle.outcome && battle.bellTicks > 0, seconds = Math.ceil(battle.bellTicks * RULE.step / this.game.battleSpeed);
             if (this.nightStatus) {
                 const tactic = battle.tactic;
-                const effect = tactic.effect === "GATE_INVULNERABLE" ? "城门无敌" :
-                    tactic.effect === "MULTI_TARGET" ? `同时攻击 ${tactic.targets} 目标` :
-                    tactic.effect === "SUMMON_CHARGE" ? (battle.summonCharge?.gathered === 1 ? "村民冲锋中" : "村民集结中") :
-                    tactic.effect === "MIND_LOCK" ? "全场定身" : tactic.effect === "TIMED_BLAST" ? "即将引爆" :
-                        tactic.effect === "DRAGON_POISON" ? "毒伤持续" : "multiplier" in tactic ?
-                        `${tactic.effect === "ATTACK_DAMAGE" ? "伤害" : "攻速"} +${Math.round((tactic.multiplier - 1) * 100)}%` : "";
-                const duration = tactic.effect === "SUMMON_CHARGE" ? "" : ` · 还剩 ${seconds}秒`;
+                const effect = tactic?.effect === "GATE_INVULNERABLE" ? "城门无敌" :
+                    tactic?.effect === "MULTI_TARGET" ? `同时攻击 ${tactic.targets} 目标` :
+                    tactic?.effect === "SUMMON_CHARGE" ? (battle.summonCharge?.gathered === 1 ? "村民冲锋中" : "村民集结中") :
+                    tactic?.effect === "MIND_LOCK" ? "全场定身" : tactic?.effect === "TIMED_BLAST" ? "即将引爆" :
+                        tactic?.effect === "DRAGON_POISON" ? "毒伤持续" : tactic && "multiplier" in tactic ?
+                        `${tactic?.effect === "ATTACK_DAMAGE" ? "伤害" : "攻速"} +${Math.round((tactic.multiplier - 1) * 100)}%` : "";
+                const duration = tactic?.effect === "SUMMON_CHARGE" ? "" : ` · 还剩 ${seconds}秒`;
                 const hand = battle.handSpeed;
                 this.nightStatus.text = hand ? "战场已冻结" :
-                    this.game.blastAiming ? `点友谊路埋弹 · 再点「${tacticDefinition(BLAST_TACTIC).name}」取消` : ringing ?
+                    this.game.blastAiming ? `点友谊路埋弹 · 再点「${tacticDefinition(BLAST_TACTIC).name}」取消` : ringing && tactic ?
                     `${tactic.name} · ${effect}${duration}` : `守夜中 · 已守 ${amount(s.completed)} 波`;
             }
             if (this.hp)

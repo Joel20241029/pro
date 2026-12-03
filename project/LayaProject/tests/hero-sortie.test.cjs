@@ -1,3 +1,4 @@
+const { createLegacyHeroVillage } = require('./helpers/legacy-hero-village.cjs');
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const read = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
@@ -12,7 +13,7 @@ const { SaveStore } = read('storage/SaveStore');
 const { validateState } = read('storage/StateValidation');
 const { heroStrikeDamage } = read('game/HeroSortie');
 const { generateWave } = read('game/WaveGenerator');
-const { TOWER_FLAGS } = read('config/DefenseConfig');
+const { TOWER_FLAGS, EXPANDED_DEFENSE, HERO_PRESSURE, WAVE_RHYTHM } = read('config/DefenseConfig');
 
 test('a newly built tower saves its flag without consuming gameplay randomness', () => {
     const flags = new Set();
@@ -32,8 +33,8 @@ test('a newly built tower saves its flag without consuming gameplay randomness',
     assert.deepEqual(flags, new Set(TOWER_FLAGS));
 });
 
-test('a new night has the free hero while old active nights keep their own rules', () => {
-    const state = createGame(12);
+test('pre-card nights with the free hero keep their original rules', () => {
+    const state = createLegacyHeroVillage(12);
     const coins = state.coins;
     applyCommand(state, { type: 'NIGHT' });
     validateState(state);
@@ -43,6 +44,8 @@ test('a new night has the free hero while old active nights keep their own rules
     assert.equal(state.night.returnPoint.coins, coins);
     const current = new BattleSimulation(state);
     const oldNight = clone(state);
+    oldNight.night.roadVersion = read('config/StraightRoadConfig').STRAIGHT_ROAD_V2;
+    delete oldNight.night.heroFieldRules;
     delete oldNight.night.activeHero;
     oldNight.night.heroSortie = true;
     oldNight.night.extendedHeroSortie = true;
@@ -60,7 +63,7 @@ test('a new night has the free hero while old active nights keep their own rules
     assert(Math.abs(firstStep(current) / firstStep(halfSpeed) - .7) < 1e-10);
     assert(Math.abs(firstStep(halfSpeed) / firstStep(previous) - .5) < 1e-10);
     assert(Math.abs(firstStep(previous) / firstStep(original) - HERO.movementScale) < 1e-10);
-    assert.equal(current.hero.secondsRemaining(0), 24);
+    assert.equal(current.hero.secondsRemaining(0), Math.round(HERO.extendedSortieSeconds * EXPANDED_DEFENSE.sortieScale * HERO_PRESSURE.action.sortieScale / RULE.step) * RULE.step);
     assert.equal(halfSpeed.hero.secondsRemaining(0), 24);
     assert.equal(previous.hero.secondsRemaining(0), 12);
     assert.equal(original.hero.secondsRemaining(0), 12);
@@ -116,8 +119,9 @@ test('new double-bottle rounds lock one enemy, prefer a nearby boss, and never s
     assert.equal(Math.floor(strikes[1].motion * HERO.attackFrames), HERO.strikeFrames[1]);
 });
 
-test('the first night uses real road positions and cycles returning, resting and deploying', () => {
-    const state = createGame(1);
+test('the historical straight opening uses real road positions and cycles returning, resting and deploying', () => {
+    const state = createLegacyHeroVillage(1);
+    state.wave = generateWave(state, WAVE_RHYTHM.straight);
     applyCommand(state, { type: 'NIGHT' });
     const battle = new BattleSimulation(state), hero = battle.hero;
     assert.deepEqual(hero.position, HERO.restPoint);
@@ -140,7 +144,7 @@ test('the first night uses real road positions and cycles returning, resting and
         }
     }
     assert(firstHit);
-    assert.equal(returnAt * RULE.step, 24);
+    assert.equal(returnAt * RULE.step, HERO.extendedSortieSeconds * EXPANDED_DEFENSE.sortieScale);
     assert.equal(redeployedAt - restedAt, Math.round(HERO.restSeconds / RULE.step));
 });
 
@@ -152,6 +156,9 @@ test('pausing freezes the sortie and abandoning retires the current actor', () =
     }));
     session.load();
     session.newVillage();
+    session.command({ type: 'DRAW_CARDS', size: 1, starter: true, previousSerial: 0 });
+    session.command({ type: 'SPEND_HERO_CARDS', id: HERO.actorId, stars: 0, generation: 0 });
+    session.command({ type: 'SET_HERO_TEAM', ids: [HERO.actorId] });
     session.command({ type: 'NIGHT' });
     const hero = session.battle.hero;
     const rest = { ...hero.position };
@@ -172,7 +179,7 @@ test('pausing freezes the sortie and abandoning retires the current actor', () =
 });
 
 test('committee damage agrees with the actual battle and shared hero sound only emits on contact', () => {
-    const state = createGame(47);
+    const state = createLegacyHeroVillage(47);
     state.day = 35; state.completed = state.legacy.bestNight = 34;
     state.wave = generateWave(state);
     const damage = heroStrikeDamage(state.day, state.wave.rhythm);

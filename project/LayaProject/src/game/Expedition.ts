@@ -31,7 +31,6 @@ export function expeditionUnavailableReason(s: GameState, id: string): string | 
     if (s.expedition) return s.expedition.remaining ? "请先收下上一趟的奖励" : "已有村民在探索";
     const p = s.people.find(q => q.id === id);
     if (!p || !isWorkingAdult(p)) return "只能派出成年、未退休的村民";
-    if (s.patrol.captain === id) return "淡紫队长需留村";
     if (s.towers.some(t => t.operator === id)) return "正在驻塔，请先调换塔手";
     return null;
 }
@@ -106,7 +105,7 @@ export function validExpedition(s: GameState) {
     if (trip.remaining !== undefined) return trip.remaining === true && trip.reports.length === route.nights;
     return trip.reports.length < route.nights && trip.departedAfter + trip.reports.length === s.completed &&
         !!member && member.name === trip.name && isWorkingAdult(member) && member.job === "WAITING" &&
-        s.patrol.captain !== trip.personId && !s.towers.some(t => t.operator === trip.personId);
+        !s.towers.some(t => t.operator === trip.personId);
 }
 
 /** V22 的逐夜物资范围，用来核验待折算的旧探索报告。 */

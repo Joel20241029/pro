@@ -1,5 +1,6 @@
 import { MUSIC_ROOT } from "../config/ResourceConfig";
 import { MUSIC } from "../game/GameConfig";
+import type { HeroDrawCue } from "../config/AudioConfig";
 
 /** 仅列本游戏用到的微信官方 InnerAudioContext API；依据 minigame-api-typings。 */
 interface InnerAudio {
@@ -35,6 +36,11 @@ export class WechatMusic {
     private rapidFire: CombatAudio = { spec: MUSIC.rapidFire, context: null, lastAt: -Infinity };
     private heroHit: CombatAudio = { spec: MUSIC.heroHit, context: null, lastAt: -Infinity };
     private deliveryHit: CombatAudio = { spec: MUSIC.deliverySplash, context: null, lastAt: -Infinity };
+    private heroDrawSounds: Record<HeroDrawCue, CombatAudio> = {
+        flush: { spec: MUSIC.heroDraw.flush, context: null, lastAt: -Infinity },
+        pop: { spec: MUSIC.heroDraw.pop, context: null, lastAt: -Infinity },
+        reveal: { spec: MUSIC.heroDraw.reveal, context: null, lastAt: -Infinity }
+    };
     private flightPlaying = false;
     private battle = false;
     private enabled = false;
@@ -113,6 +119,7 @@ export class WechatMusic {
         try { this.tower.context?.stop(); } catch (error) { this.fail(error); }
         try { this.defeat.context?.stop(); } catch (error) { this.fail(error); }
         this.setPatrolFlight(false);
+        this.heroDrawSound(null);
         for (const cue of [this.landing, this.rapidFire, this.heroHit, this.deliveryHit]) {
             try { cue.context?.stop(); } catch (error) { this.fail(error); }
         }
@@ -140,6 +147,12 @@ export class WechatMusic {
     deliverySplash() {
         this.playCombatSound(this.deliveryHit);
     }
+    heroDrawSound(cue: HeroDrawCue | null) {
+        if (cue) this.playCombatSound(this.heroDrawSounds[cue]);
+        else for (const sound of Object.values(this.heroDrawSounds)) {
+            try { sound.context?.stop(); } catch (error) { this.fail(error); }
+        }
+    }
     patrolLanding() {
         this.setPatrolFlight(false);
         this.playCombatSound(this.landing);
@@ -166,6 +179,10 @@ export class WechatMusic {
         const contexts = [this.audio, this.clickAudio, this.tower.context, this.defeat.context, this.flight.context, this.landing.context, this.rapidFire.context, this.heroHit.context, this.deliveryHit.context];
         // 先解除引用，销毁过程中及之后的错误都不能影响当前状态。
         this.audio = this.clickAudio = this.tower.context = this.defeat.context = this.flight.context = this.landing.context = this.rapidFire.context = this.heroHit.context = this.deliveryHit.context = null;
+        for (const sound of Object.values(this.heroDrawSounds)) {
+            contexts.push(sound.context);
+            sound.context = null;
+        }
         this.flightPlaying = false;
         let failure: { error: unknown } | null = null;
         for (const audio of contexts) {

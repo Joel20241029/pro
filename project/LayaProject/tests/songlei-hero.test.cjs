@@ -1,3 +1,4 @@
+const { createLegacyHeroVillage } = require('./helpers/legacy-hero-village.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const read = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
@@ -7,7 +8,7 @@ const { RESOURCE_CONTRACT } = read('config/ResourceManifest');
 const { BattleSimulation, PATH_LENGTH, pointAt } = read('game/BattleSimulation');
 const { HeroSortie, paralyzed } = read('game/HeroSortie');
 const { generateWave } = read('game/WaveGenerator');
-const { createGame, applyCommand } = read('game/VillageRules');
+const { applyCommand } = read('game/VillageRules');
 const { validateState } = read('storage/StateValidation');
 const { appearanceSeed } = read('game/EnemySeed');
 const { CombatPresentation } = read('view/CombatPresentation');
@@ -18,7 +19,7 @@ const select = { type: 'SELECT_HERO', id: SONGLEI.actorId };
 const hitTick = Math.ceil(Math.round(SONGLEI.interval / RULE.step) / HERO.attackFrames);
 
 function eligible() {
-    const state = createGame(31);
+    const state = createLegacyHeroVillage(31);
     state.completed = state.legacy.bestNight = SONGLEI.recruitment.waves;
     state.day = state.completed + 1;
     state.wave = generateWave(state);
@@ -32,7 +33,7 @@ function monster(seq, progress, seed, kind = 'enemy_raider') {
 }
 
 test('Song Lei unlocks once, validates with old villages, and is the only hero in his night replay', () => {
-    const old = createGame(12);
+    const old = createLegacyHeroVillage(12);
     validateState(old);
     assert.throws(() => applyCommand(old, recruit), /守住/);
     assert.throws(() => applyCommand(old, select), /尚未加入/);
@@ -95,7 +96,7 @@ test('an enemy paralyzed on the crossing step waits at the gate while its neighb
     let seed = 1;
     while (appearanceSeed(0x50415241, seed, 8, hitTick, 0) % 100 >= SONGLEI.paralysis.chancePercent) seed++;
     const s = eligible();
-    applyCommand(s, recruit); applyCommand(s, select); applyCommand(s, { type: 'NIGHT' });
+    applyCommand(s, recruit); applyCommand(s, select); applyCommand(s, { type: 'NIGHT' }); delete s.night.roadVersion; delete s.night.heroFieldRules;
     s.wave.entries = [];
     s.patrol.captain = null;
     s.towers.forEach(tower => tower.operator = null);

@@ -92,7 +92,7 @@ test('spin kills somersault to a displaced landing, with one defeat cue and no s
  assert(!f.hasPatrolImpact);assert(!f.deaths.has(8));assert.equal(f.patrolRecoil(8,1),undefined);
 });
 test('real stone hurt set contains splash victims; slow-only neighbors have no damage event',()=>{
- for(const kind of ['STONE','SLOW']){const b=battle(kind);const target=enemy(10);b.enemies=[target,nearbyEnemy(target,kind)];b.step();const e=b.feedback.find(e=>e.type==='shot');assert(e);assert.equal(e.hurt.length,kind==='STONE'?2:1);if(kind==='SLOW')assert.equal(b.enemies[0].slowTicks,RULE.slowTicks);}
+ for(const kind of ['STONE','SLOW']){const b=battle(kind);const target=enemy(10);b.enemies=[target,nearbyEnemy(target,kind)];b.step();const e=b.feedback.find(e=>e.type==='shot');assert(e);assert.equal(e.hurt.length,kind==='STONE'?2:1);if(kind==='SLOW')assert.equal(b.enemies[0].slowTicks,38);}
 });
 test('frost reaches living splash targets at visual impact and clears with the underlying slow',()=>{
  const b=battle('SLOW'),f=new CombatPresentation(),p=new ProjectileMotion(),a=enemy(10),neighbor=nearbyEnemy(a,'SLOW'),far=enemy(12,1000,PATH_LENGTH-1);

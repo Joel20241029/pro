@@ -1,8 +1,12 @@
 import { ICE_AMMO_OFFER, itemDefinition, ITEMS, LIANG_ESSENCE, LIANG_INDULGENCE, nightRewardMultiplier, PATROL_RATION, SHOP_PRODUCTS, YUEXIU_DICE } from "../../config/ShopConfig";
+import { SHOP_DRAW_TAB } from "./CardDrawNavigation";
+import { drawShopCardOffers, shopDrawReady } from "./ShopCardDraw";
+import { PATROL_MODE } from "../../config/PatrolConfig";
+import { patrolSkillStars } from "../../game/PatrolSkills";
 import { featureUnlocked } from "../../config/DailyTaskConfig";
 import { GameState, ownsTowerAmmo } from "../../game/GameState";
 import type { GameSession } from "../../game/GameSession";
-import { essenceTargets, gateKitUnavailable, patrolItemUnavailable, rewardDiceUnavailable } from "../../game/ShopRules";
+import { essenceTargets, heroEssenceTargets, gateKitUnavailable, patrolItemUnavailable, rewardDiceUnavailable } from "../../game/ShopRules";
 import { actionHintsBlocked } from "../ActionHints";
 import { replayButtonPress } from "../ButtonFeedback";
 import { ScrollList } from "../ScrollList";
@@ -11,15 +15,16 @@ import { coloredName } from "../ViewText";
 import { Panel, PanelContext } from "./PanelContext";
 
 /** 商城大图单列，背包三列。选择道具后在同一滚动区域显示操作。 */
-const LAYOUT = { top: 121, gutter: 24, insetBottom: UI.action.bottom, shopHeight: 720, backpackHeight: 728,
+const LAYOUT = { top: 121, gutter: 24, insetBottom: UI.action.bottom, shopHeight: 720, cardShopHeight: 1040, backpackHeight: 728,
     // 审稿图的商城标签和列表位置。缩短安全区时只压缩列表视口，可继续滚动。
     shopTabs: { top: 115, height: 60, gap: 14, icon: 38 }, shopListTop: 202,
-    shopRow: 154, itemIcon: 122, bagTile: 166, bagIcon: 94, detail: 132, target: 112, rowGap: 12, emptyIcon: 112 } as const;
+    shopRow: 154, itemIcon: 122, bagTile: 176, bagIcon: 88, detail: 132, target: 112, rowGap: 12, emptyIcon: 112 } as const;
 
 /** 按商城现有 ammo 字段分组。新打开的商城默认展示第一项消耗品。 */
-const SHOP_TABS = [
+const SHOP_TABS: ReadonlyArray<{ title: string; icon: string; ammo?: boolean }> = [
     { title: "消耗品", icon: "icon_backpack", ammo: false },
-    { title: "弹药", icon: "cannon_ammo_stone", ammo: true }
+    { title: "弹药", icon: "cannon_ammo_stone", ammo: true },
+    { title: "抽卡", icon: "hero_egg_machine" }
 ] as const;
 
 type Product = typeof SHOP_PRODUCTS[number];
@@ -27,7 +32,7 @@ function backpackAction(state: GameState, id: string, hasEssenceTarget: boolean)
     const patrolItem = id === PATROL_RATION.id || id === LIANG_INDULGENCE.id ? id : undefined;
     const essence = id === LIANG_ESSENCE.id, dice = id === YUEXIU_DICE.id, repair = id === "gate_kit";
     const reason = patrolItem ? patrolItemUnavailable(state, patrolItem)
-        : dice ? rewardDiceUnavailable(state) : repair ? gateKitUnavailable(state) : essence && !hasEssenceTarget ? "没有可使用的成年村民" : null;
+        : dice ? rewardDiceUnavailable(state) : repair ? gateKitUnavailable(state) : essence && !hasEssenceTarget ? "没有可使用的英雄或村民" : null;
     return { patrolItem, dice, repair, reason, enabled: !!(patrolItem || essence || dice || repair) && reason === null };
 }
 
@@ -39,7 +44,7 @@ function purchaseReady(state: GameState, offer: Product, inventory: Record<strin
 }
 
 /** 角标仅提示能提交的操作。读取失败时保留已打开界面原有的存档错误提示。 */
-function backpackInventory(game: GameSession) {
+export function backpackInventory(game: GameSession) {
     try { return game.villageItems.backpack().items; }
     catch { return undefined; }
 }
@@ -49,9 +54,9 @@ export function itemActionHints(game: GameSession, state: GameState, blocked: bo
     const bagOpen = featureUnlocked(state.legacy.bestNight, "backpack");
     const shopOpen = featureUnlocked(state.legacy.bestNight, "shop");
     const inventory = bagOpen || shopOpen ? backpackInventory(game) : undefined;
-    const hasTarget = !!inventory?.[LIANG_ESSENCE.id] && essenceTargets(state).length > 0;
+    const hasTarget = !!inventory?.[LIANG_ESSENCE.id] && (essenceTargets(state).length > 0 || heroEssenceTargets(state).length > 0);
     const backpack = bagOpen && !!inventory && Object.keys(inventory).some(id => backpackAction(state, id, hasTarget).enabled);
-    let shop = false;
+    let shop = shopOpen && shopDrawReady(state);
     if (shopOpen && SHOP_PRODUCTS.some(offer => purchaseReady(state, offer, inventory))) {
         try { game.villageItems.shop(); shop = true; }
         catch { /* 商城列表已有读取错误的处理。 */ }
@@ -75,17 +80,18 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
         return;
     }
     const shop = panel.type === "shop", title = shop ? "商城" : "背包";
-    const spec = LAYOUT, height = Math.min(shop ? spec.shopHeight : spec.backpackHeight, availableHeight - spec.gutter * 2);
+    const spec = LAYOUT, targetHeight = shop ? panel.tab === SHOP_DRAW_TAB ? spec.cardShopHeight : spec.shopHeight : spec.backpackHeight;
+    const height = Math.min(targetHeight, availableHeight - spec.gutter * 2);
     const box = ctx.modal(title, "", true, { width: UI.panelWidth, height }, shop
-        ? "按分类查看商品。点购买后可以查看商品效果和费用。" : "道具名称旁显示库存数量。精华需要选定村民并确认后使用。");
+        ? "选择抽取张数，确认费用后开奖。抽到的卡会点亮卡册。其他商品可查看详情和费用。" : "道具名称旁显示库存数量。精华需要选定英雄或村民并确认后使用。");
     const canOperate = state.phase === "DAY" && !actionHintsBlocked(ctx.game);
     if (shop) {
-        try { ctx.game.villageItems.shop(); }
-        catch { message(ctx, box, "icon_shop", "商城存档暂时无法读取"); return; }
-        const inventory = canOperate ? backpackInventory(ctx.game) : undefined;
+        if (panel.back) ctx.ui.backButton(box, () => ctx.open(panel.back!, true));
+        const tab = panel.tab ?? 0, tabs = spec.shopTabs;
+        const inventory = canOperate && tab !== SHOP_DRAW_TAB ? backpackInventory(ctx.game) : undefined;
         const enabled = canOperate && featureUnlocked(state.legacy.bestNight, "shop");
         const purchasable = (product: Product) => enabled && purchaseReady(state, product, inventory);
-        const tab = panel.tab ?? 0, tabs = spec.shopTabs, tabWidth = (UI.contentWidth - tabs.gap) / SHOP_TABS.length;
+        const tabWidth = (UI.contentWidth - (SHOP_TABS.length - 1) * tabs.gap) / SHOP_TABS.length;
         const groups = SHOP_TABS.map(entry => SHOP_PRODUCTS.filter(product => (product.ammo !== undefined) === entry.ammo));
         SHOP_TABS.forEach(({ title, icon }, i) => {
             const button = ctx.ui.tabButton(box, title, UI.inset + i * (tabWidth + tabs.gap), tabs.top, tabWidth, tabs.height, tab === i, () => {
@@ -95,9 +101,17 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
                 ctx.refresh();
             });
             ctx.ui.buttonIcon(button, icon, tabs.icon);
+            if (i === SHOP_DRAW_TAB) button.name = "OpenCardShop";
             if (i === tab && panel.tabFeedback) { replayButtonPress(button); delete panel.tabFeedback; }
-            if (i !== tab && groups[i].some(purchasable)) ctx.ui.actionBadge(button, "ShopTabActionHint");
+            if ((i === SHOP_DRAW_TAB ? enabled && shopDrawReady(state) : i !== tab && groups[i].some(purchasable)))
+                ctx.ui.actionBadge(button, "ShopTabActionHint");
         });
+        if (tab === SHOP_DRAW_TAB) {
+            drawShopCardOffers(ctx, state, panel, box, spec.shopListTop - 10, spec.insetBottom);
+            return;
+        }
+        try { ctx.game.villageItems.shop(); }
+        catch { message(ctx, box, "icon_shop", "商城存档暂时无法读取", spec.shopListTop); return; }
         const products = groups[tab];
         if (!products.length) {
             const { title, icon } = SHOP_TABS[tab];
@@ -133,31 +147,42 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
     catch { message(ctx, box, "icon_backpack", "背包存档暂时无法读取"); return; }
     if (!entries.length) { message(ctx, box, "icon_backpack", "背包里还没有道具"); return; }
     const columns = 3, width = UI.contentWidth - UI.scrollGutter, tileWidth = (width - (columns - 1) * spec.rowGap) / columns;
+    const heroes = entries.some(([id]) => id === LIANG_ESSENCE.id) ? heroEssenceTargets(state) : [];
     const targets = entries.some(([id]) => id === LIANG_ESSENCE.id) ? essenceTargets(state).sort((a, b) => a.nights - b.nights) : [];
     const selected = entries.find(([id]) => id === panel.id);
-    const recipients = selected?.[0] === LIANG_ESSENCE.id ? targets : [];
+    const essenceSelected = selected?.[0] === LIANG_ESSENCE.id;
+    const heroTab = (panel.tab ?? (heroes.length ? 0 : 1)) === 0;
+    const recipients = !essenceSelected ? [] : heroTab ? heroes.map(hero => ({
+        id: hero.actorId, portrait: hero.portrait, name: hero.name,
+        note: `剩 ${state.heroCards!.living[hero.actorId]!.years} 年 · 不限使用次数`
+    })) : targets.map(target => ({
+        id: target.id, portrait: ctx.art.portraitId(target), name: coloredName(target),
+        note: `距退休 ${target.nights} 夜 · 还可用 ${LIANG_ESSENCE.maxUses - (target.retirementDelayUses ?? 0)} 次`
+    }));
+    const hasTarget = heroes.length + targets.length > 0;
     const gridStep = spec.bagTile + spec.rowGap, targetStep = spec.target + spec.rowGap;
     const detailY = Math.ceil(entries.length / columns) * gridStep;
-    const targetY = detailY + spec.detail + spec.rowGap + 40;
-    const contentHeight = recipients.length ? targetY + recipients.length * targetStep - spec.rowGap
+    const targetY = detailY + spec.detail + spec.rowGap + 64;
+    const contentHeight = essenceSelected ? targetY + Math.max(1, recipients.length) * targetStep - spec.rowGap
         : selected ? detailY + spec.detail : detailY - spec.rowGap;
     const viewport = height - spec.top - spec.insetBottom;
     const list = new ScrollList(UI.contentWidth, viewport, contentHeight, panel.scroll, y => panel.scroll = y);
     list.pos(UI.inset, spec.top); box.addChild(list);
     const tileText = (tile: Laya.Sprite, value: string, y: number, font: number, color = C.ink) => {
-        const label = ctx.ui.label(tile, value, 8, y, tile.width - 16, font, color, true, 34);
+        const inset = UI.frameText.compactX;
+        const label = ctx.ui.label(tile, value, inset, y, tile.width - 2 * inset, font, color, true, 33);
         label.align = "center"; label.wordWrap = false; label.overflow = Laya.Text.SHRINK;
     };
     entries.forEach(([id, count], index) => {
-        const item = itemDefinition(id), { enabled } = backpackAction(state, id, !!targets.length);
+        const item = itemDefinition(id), { enabled } = backpackAction(state, id, hasTarget);
         const tile = list.content.addChild(new Laya.Sprite()).size(tileWidth, spec.bagTile)
             .pos(index % columns * (tileWidth + spec.rowGap), Math.floor(index / columns) * gridStep);
         tile.name = `BackpackItem:${id}`;
         ctx.art.panel(tile, "panel_card", tileWidth, spec.bagTile);
         ctx.ui.choiceState(tile, selected?.[0] === id);
         ctx.ui.image(tile, item?.icon ?? "icon_backpack", (tileWidth - spec.bagIcon) / 2, 11, spec.bagIcon);
-        tileText(tile, item?.name ?? "待识别道具", 103, 26);
-        tileText(tile, `×${count}`, 133, 24, C.muted);
+        tileText(tile, item?.name ?? "待识别道具", 104, 26);
+        tileText(tile, `×${count}`, 137, 24, C.muted);
         ctx.ui.bindClick(tile, () => {
             if (ctx.current !== panel || panel.id === id) return;
             panel.id = id;
@@ -168,26 +193,31 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
     });
     if (!selected) return;
     const [id] = selected, item = itemDefinition(id);
-    const { patrolItem, dice, repair, reason, enabled } = backpackAction(state, id, !!targets.length);
+    const { patrolItem, dice, repair, reason, enabled } = backpackAction(state, id, hasTarget);
     const detail = list.content.addChild(new Laya.Sprite()).pos(0, detailY).size(width, spec.detail);
     detail.name = `BackpackDetail:${id}`;
     ctx.art.panel(detail, "panel_card", width, spec.detail);
     const copyWidth = patrolItem || dice || repair ? width - 172 : width - 36;
     ctx.ui.label(detail, item?.name ?? "待识别道具", 18, 11, copyWidth, 30, C.ink, true, 40);
-    const copy = ctx.ui.label(detail, item?.description ?? "库存已保留", 18, 51, copyWidth, 24, C.muted, false, reason ? 44 : 66);
+    const description = patrolItem && !patrolSkillStars(state, PATROL_MODE.spin)
+        ? "下次出战使用对应技能时生效" : item?.description ?? "库存已保留";
+    const copy = ctx.ui.label(detail, description, 18, 51, copyWidth, 24, C.muted, false, reason ? 44 : 66);
     copy.wordWrap = true; copy.overflow = Laya.Text.SHRINK;
     if (dice) {
         copy.height = 39;
         const roll = state.rewardDie;
         if (roll !== undefined) copy.text = `已掷出 ${roll} 点 · 下场守夜生效`;
         ctx.ui.iconValue(detail, "icon_coin", roll === undefined ? `最多 ${YUEXIU_DICE.stakeCap} 参与` : `最多 ${YUEXIU_DICE.stakeCap} ×${nightRewardMultiplier(roll)}`,
-            18, 92, copyWidth, 32, C.timber, 23, "left");
-    } else if (reason) ctx.ui.label(detail, reason, 18, 96, copyWidth, 23, C.muted, false, 30);
+            18, 92, copyWidth, 28, C.timber, 23, "left");
+    } else if (reason) {
+        const note = ctx.ui.label(detail, reason, 18, 96, copyWidth, 23, C.muted, false, 26);
+        note.wordWrap = false; note.overflow = Laya.Text.SHRINK;
+    }
     if ((patrolItem || dice || repair) && item) {
         ctx.ui.button(detail, "使用", width - 139, 36, 122, () => {
             if (ctx.current !== panel) return;
             if (dice) { ctx.open({ type: "rewardDice", back: panel }); return; }
-            ctx.confirmSpend({ title: item.name, actionText: "确认使用", image: item.icon, detail: item.description, quantity: "×1" },
+            ctx.confirmSpend({ title: item.name, actionText: "确认使用", image: item.icon, detail: description, quantity: "×1" },
                 () => {
                     if (ctx.current !== panel) return;
                     if (repair) ctx.game.useGateKit();
@@ -196,16 +226,26 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
         }, C.gold, 62, canOperate && enabled);
         if (canOperate && enabled) ctx.ui.cellActionBadge(detail, "BackpackUseHint");
     }
-    if (recipients.length) ctx.ui.label(list.content, "选择一位村民", 15, targetY - 40, width - 30, 26, C.ink, true, 40);
+    if (essenceSelected) {
+        [`英雄 ${heroes.length}`, `村民 ${targets.length}`].forEach((label, index) => {
+            const tabWidth = (width - 12) / 2;
+            ctx.ui.tabButton(list.content, label, index * (tabWidth + 12), targetY - 60, tabWidth, 52, (index === 0) === heroTab, () => {
+                panel.tab = index;
+                panel.scroll = targetY - 60;
+                ctx.refresh();
+            });
+        });
+        if (!recipients.length) ctx.ui.label(list.content, heroTab ? "暂无在世英雄" : "暂无可延后退休的村民",
+            15, targetY + 12, width - 30, 24, C.muted, true, 56).align = "center";
+    }
     recipients.forEach((target, index) => {
         const row = list.content.addChild(new Laya.Sprite()).pos(0, targetY + index * targetStep).size(width, spec.target);
         row.name = `EssenceTarget:${target.id}`;
         ctx.art.panel(row, "panel_card", width, spec.target);
-        ctx.ui.image(row, ctx.art.portraitId(target), 11, 11, 90);
-        const title = ctx.ui.label(row, coloredName(target), 113, 10, width - 265, 29, C.ink, true, 43);
+        ctx.ui.image(row, target.portrait, 11, 11, 90);
+        const title = ctx.ui.label(row, target.name, 113, 10, width - 265, 29, C.ink, true, 43);
         title.wordWrap = false; title.overflow = Laya.Text.SHRINK;
-        const uses = LIANG_ESSENCE.maxUses - (target.retirementDelayUses ?? 0);
-        const notes = ctx.ui.label(row, `距退休 ${target.nights} 夜 · 还可用 ${uses} 次`, 113, 59, width - 265, 24, C.muted, false, 37);
+        const notes = ctx.ui.label(row, target.note, 113, 59, width - 265, 24, C.muted, false, 37);
         notes.wordWrap = false; notes.overflow = Laya.Text.SHRINK;
         ctx.ui.button(row, "使用", width - 122 - UI.cellActionDot.clearRight, 25, 122, () => {
             if (ctx.current === panel) ctx.open({ type: "essenceConfirm", id: target.id, back: panel });
@@ -225,16 +265,18 @@ function drawItemAction(ctx: PanelContext, state: GameState, panel: Panel) {
         const offer = SHOP_PRODUCTS.find(product => product.id === panel.id);
         if (!offer) return;
         const item = ITEMS[offer.id];
+        const patrol = offer.id === PATROL_RATION.id || offer.id === LIANG_INDULGENCE.id;
+        const hiddenSkill = patrol && !patrolSkillStars(state, PATROL_MODE.spin);
         const box = ctx.modal(item.name, "", true, { width: UI.panelWidth, height: 648 },
-            offer.lore ? `村中传闻\n${offer.lore}` : undefined);
+            offer.lore && !hiddenSkill ? `村中传闻\n${offer.lore}` : undefined);
         ctx.ui.backButton(box, back);
         const display = new Laya.Sprite();
         display.pos(UI.inset, 116); box.addChild(display);
         ctx.art.panel(display, "panel_card", UI.contentWidth, 267);
         display.graphics.drawEllipse(UI.contentWidth / 2, 133, 119, 109, "#ffe3ce", null, 0);
         ctx.ui.image(display, item.icon, (UI.contentWidth - 220) / 2, 23, 220);
-        const patrol = offer.id === PATROL_RATION.id || offer.id === LIANG_INDULGENCE.id;
-        const description = patrol ? `${item.description}\n使用突突队守夜时保留，等下次旋转生效。` : item.description;
+        const description = hiddenSkill ? "留到下次出战使用对应技能时生效。"
+            : patrol ? `${item.description}\n其他打法出战时保留，等对应技能出战时生效。` : item.description;
         const dice = offer.id === YUEXIU_DICE.id;
         const copy = ctx.ui.label(box, description, UI.inset, 385, UI.contentWidth, 26, C.ink, true, dice ? 36 : 71);
         copy.align = "center"; copy.valign = "middle"; copy.overflow = Laya.Text.SHRINK;
@@ -261,17 +303,24 @@ function drawItemAction(ctx: PanelContext, state: GameState, panel: Panel) {
     const targets = essenceTargets(state);
     const canUseEssence = canOperate && !!backpackInventory(ctx.game)?.[LIANG_ESSENCE.id];
     const target = targets.find(p => p.id === panel.id);
+    const hero = heroEssenceTargets(state).find(entry => entry.actorId === panel.id);
     const box = ctx.modal("确认使用", "", false, { width: UI.panelWidth, height: 454 });
-    if (target) {
+    if (hero) {
+        ctx.ui.image(box, hero.portrait, (box.width - 104) / 2, 110, 104);
+        centered(box, `给${hero.name}使用「靓哥的精华」？`, 222, 29, 45, true);
+        centered(box, `随机延长寿命 ${LIANG_ESSENCE.minNights}–${LIANG_ESSENCE.maxNights} 年`, 268);
+        centered(box, "在世英雄不限使用次数", 310);
+    } else if (target) {
         ctx.ui.image(box, ctx.art.portraitId(target), (box.width - 104) / 2, 110, 104);
         centered(box, `给${target.name}使用「靓哥的精华」？`, 222, 29, 45, true);
         centered(box, `随机延后退休 ${LIANG_ESSENCE.minNights}–${LIANG_ESSENCE.maxNights} 夜`, 268);
         centered(box, `${target.name}还可使用 ${LIANG_ESSENCE.maxUses - (target.retirementDelayUses ?? 0)} 次`, 310);
-    } else centered(box, "这位村民当前无法使用道具", 230);
+    } else centered(box, "此人当前无法使用道具", 230);
     ctx.ui.button(box, "取消", 112, 365, 158, back, C.muted, 62);
+    const recipientId = hero?.actorId ?? target?.id;
     const confirm = ctx.ui.button(box, "确认使用", 335, 365, 195,
-        () => { if (target && ctx.current === panel) ctx.game.useEssence(target.id); }, C.gold, 62, !!target && canUseEssence);
-    if (target && canUseEssence) ctx.ui.actionBadge(confirm, "EssenceConfirmHint");
+        () => { if (recipientId && ctx.current === panel) ctx.game.useEssence(recipientId); }, C.gold, 62, !!recipientId && canUseEssence);
+    if (recipientId && canUseEssence) ctx.ui.actionBadge(confirm, "EssenceConfirmHint");
 }
 
 /** 一次约一秒，以真实帧时钟播放。中间点数只作演出，最后一帧读取已提交的结果。 */

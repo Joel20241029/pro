@@ -36,12 +36,12 @@ function battle() {
     return prepare(new BattleSimulation(s));
 }
 
-test('the village draw learns at wave 40, costs 205 coins and explains the two outcomes in lore', () => {
+test('the village draw learns at wave 40, costs 195 coins and explains the two outcomes in lore', () => {
     const s = village(), t = tacticDefinition(ZHOU_LOVE_TACTIC);
-    assert.deepEqual([t.name, t.unlockWaves, t.ticks, t.usesPerNight, t.coins], ['村口抽签', 40, 0, 1, 205]);
+    assert.deepEqual([t.name, t.unlockWaves, t.ticks, t.usesPerNight, t.coins], ['村口抽签', 40, 0, 1, 195]);
     assert.match(t.lore, /签筒.*送走.*送补汤/);
     assert.match(t.summary, /女村民更多.*清场/);
-    assert.deepEqual([s.coins, s.tactics.extraSlots[0]], [20, ZHOU_LOVE_TACTIC]);
+    assert.deepEqual([s.coins, s.tactics.extraSlots[0]], [30, ZHOU_LOVE_TACTIC]);
     const early = createGame(13); early.completed = 39; early.day = 40; early.coins = 225;
     assert.throws(() => applyCommand(early, { type: 'TACTIC_LEARN', id: ZHOU_LOVE_TACTIC }), /还需守住 1 波/);
 });

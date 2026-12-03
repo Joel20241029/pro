@@ -6,7 +6,6 @@ import { RankingCanvasUnsupported } from "../../platform/WechatRankingCanvas";
 import { RANKING_CANVAS } from "../../config/RankingConfig";
 import { tacticRevealed } from "../../game/Tactics";
 import { GUIDE_CHAPTERS, GuideSection } from "../GameGuide";
-import { tacticDefinition } from "../../config/TacticConfig";
 import { Panel, PanelContext } from "./PanelContext";
 import { replayButtonPress } from "../ButtonFeedback";
 import { cardArt } from "./PanelCards";
@@ -15,7 +14,6 @@ function guideBody(ctx: PanelContext, section: GuideSection, card: Laya.Sprite, 
     const copy = ctx.ui.label(card, section.body, x, top, width - x * 2, font, C.ink, false, UI.panelHeight);
     copy.height = Math.ceil(copy.textHeight) + 8;
     const rows = [...(section.coinDetails ?? [])];
-    if (section.tactic) rows.unshift(`学习费用 ${tacticDefinition(section.tactic).coins}`);
     let bottom = top + copy.height;
     for (const row of rows) {
         ctx.ui.iconValue(card, "icon_coin", row, x, bottom + 5, width - x * 2, 42, C.timber, 25, "left");
@@ -99,7 +97,7 @@ export function drawJournalPanel(ctx: PanelContext, s: GameState, p: Panel, avai
         const detail = sections.find(row => row.index === p.index);
         const body = detail ? new Laya.Sprite().size(rowWidth, 0) : null;
         if (body && detail) {
-            body.height = guideBody(ctx, detail.section, body, rowWidth, 24, 17, 28);
+            body.height = guideBody(ctx, detail.section, body, rowWidth, 24, 20, 28);
             ctx.art.panel(body, "panel_card", rowWidth, body.height);
         }
         const list = new ScrollList(UI.contentWidth, height - top - UI.inset,
@@ -140,7 +138,7 @@ export function drawJournalPanel(ctx: PanelContext, s: GameState, p: Panel, avai
         const row = box.addChild(new Laya.Sprite()).pos(32, top + i * (rowHeight + gap)).size(cardWidth, rowHeight);
         ctx.art.panel(row, "panel_card", cardWidth, rowHeight);
         cardArt(ctx, row, icon, 16, 10, 191, 115);
-        ctx.ui.label(row, title, 226, 10, cardWidth - 242, 31, C.ink, true, 44);
+        ctx.ui.label(row, title, 226, 12, cardWidth - 250, 31, C.ink, true, 42);
         ctx.ui.button(row, button, 226, 59, cardWidth - 245, action, color, 57);
     });
 }

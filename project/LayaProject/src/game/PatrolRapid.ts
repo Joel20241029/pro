@@ -1,5 +1,7 @@
 import { PATROL } from "../config/PatrolConfig";
 import { ENEMIES } from "../config/EnemyConfig";
+import { CARD_BATTLE_BALANCE, BATTLE_BALANCE } from "../config/BattleBalanceConfig";
+import { WAVE_RHYTHM, type WaveRhythm } from "../config/DefenseConfig";
 import type { RoadPoint } from "./BattleRoad";
 import { contactTime, EnemyRoadStep, SummonCollision } from "./SummonCharge";
 
@@ -7,17 +9,23 @@ import type { Person } from "./GameState";
 
 const spec = PATROL.rapid;
 
-export function patrolRapidCapacity(level: number) {
-    return spec.capacity + (level - PATROL.startLevel) * spec.roundsPerLevel;
+export function patrolRapidNumbers(rhythm?: WaveRhythm) {
+    return rhythm === WAVE_RHYTHM.cardTuned ? CARD_BATTLE_BALANCE.patrol.rapid : rhythm === WAVE_RHYTHM.rebalanced ? BATTLE_BALANCE.patrol.rapid : spec;
 }
 
-export function patrolRapidDamage(spinDamage: number) {
-    return Math.max(1, Math.round(spinDamage * spec.damageShare));
+export function patrolRapidCapacity(level: number, rhythm?: WaveRhythm) {
+    const balance = patrolRapidNumbers(rhythm);
+    return balance.capacity + (level - PATROL.startLevel) * balance.roundsPerLevel;
+}
+
+export function patrolRapidDamage(spinDamage: number, rhythm?: WaveRhythm) {
+    return Math.max(1, Math.round(spinDamage * patrolRapidNumbers(rhythm).damageShare));
 }
 
 /** 灵巧在机关枪模式，仅缩短打空后的整仓补弹。 */
-export function patrolReloadSeconds(captain?: Person) {
-    return spec.reloadSeconds * (captain?.traits.includes("trait_nimble") ? 1 - spec.nimbleReloadReduction : 1);
+export function patrolReloadSeconds(captain?: Person, rhythm?: WaveRhythm) {
+    const balance = patrolRapidNumbers(rhythm);
+    return balance.reloadSeconds * (captain?.traits.includes("trait_nimble") ? 1 - balance.nimbleReloadReduction : 1);
 }
 
 interface RapidProjectile {
@@ -39,11 +47,13 @@ export class PatrolRapid {
     private held = false;
     private intervalLeft = 0;
     private muzzle: RoadPoint = spec.origin;
+    private readonly numbers: ReturnType<typeof patrolRapidNumbers>;
 
-    constructor(spinDamage: number, level: number, readonly reloadSeconds: number) {
-        this.capacity = patrolRapidCapacity(level);
+    constructor(spinDamage: number, level: number, readonly reloadSeconds: number, rhythm?: WaveRhythm) {
+        this.numbers = patrolRapidNumbers(rhythm);
+        this.capacity = patrolRapidCapacity(level, rhythm);
         this.ammo = this.capacity;
-        this.damage = patrolRapidDamage(spinDamage);
+        this.damage = patrolRapidDamage(spinDamage, rhythm);
     }
 
     aim(direction: RoadPoint, origin: RoadPoint, muzzleDistance: number) {
@@ -52,7 +62,7 @@ export class PatrolRapid {
             !Number.isFinite(origin.y) || !Number.isFinite(muzzleDistance) || muzzleDistance < 0) return false;
         this.direction = { x: direction.x / length, y: direction.y / length };
         this.muzzle = { x: origin.x + muzzleDistance * this.direction.x, y: origin.y + muzzleDistance * this.direction.y };
-        if (!this.held) this.intervalLeft = spec.firstShotDelaySeconds;
+        if (!this.held) this.intervalLeft = this.numbers.firstShotDelaySeconds;
         this.held = true;
         return true;
     }
@@ -73,7 +83,7 @@ export class PatrolRapid {
             fired = { index: this.shotsFired++, at: this.muzzle, direction: this.direction };
             this.projectiles.push(fired);
             this.ammo--;
-            this.intervalLeft += 1 / spec.shotsPerSecond;
+            this.intervalLeft += 1 / this.numbers.shotsPerSecond;
             if (!this.ammo) { this.stop(); this.reloadRemaining = this.reloadSeconds; }
         }
         // 半速时两发之间是 7.5 个战斗步。连射保留不足一步的余量，停火不积攒弹数。

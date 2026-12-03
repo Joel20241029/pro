@@ -1,6 +1,3 @@
-import { patrolCaptain, patrolSpinStats } from "../game/PatrolRules";
-import { patrolRapidCapacity, patrolRapidDamage, patrolReloadSeconds } from "../game/PatrolRapid";
-import { PATROL, PATROL_MODE, PatrolMode } from "../config/PatrolConfig";
 import { TOWER_AMMO, TOWER_BUILD_COINS } from "../config/DefenseConfig";
 import { SHOP_PRODUCTS } from "../config/ShopConfig";
 import { GameSession, Pause } from "../game/GameSession";
@@ -9,6 +6,10 @@ import { birthUnavailableReason, canMarry } from "../game/VillageQueries";
 import { gateCapacity, sewingSlots, repairCost, residentialUpgradeReason, upgradeCost, upgradeUnavailableReason } from "../game/Growth";
 import { replacementOperators } from "../game/VillageJobs";
 import type { TowerKind } from "../config/DefenseConfig";
+import { HERO_CARD_ROSTER } from "../config/HeroCardConfig";
+import { CARD_DRAW } from "../config/CardDrawConfig";
+import { cardDrawQuote } from "../game/CardDraw";
+import { heroCardSpendReady } from "../game/HeroCollection";
 import { patrolActionHints } from "./PatrolActionHints";
 
 /** 这些状态暂时不能提交村务。普通面板的 CHOICE 暂停不遮掉红点，关闭面板也不会当成“已处理”。 */
@@ -54,6 +55,14 @@ export function constructionHints(s: GameState, blocked: boolean) {
     };
 }
 
+export function villageBuildingActionHints(s: GameState, blocked: boolean) {
+    const construction = constructionHints(s, blocked), cards = s.heroCards;
+    const committee = !blocked && s.phase === "DAY" && !!cards &&
+        (cardDrawQuote(s, CARD_DRAW.single, true).ready || cards.tickets > 0 && cardDrawQuote(s, CARD_DRAW.single, false).ready ||
+            HERO_CARD_ROSTER.some(hero => heroCardSpendReady(s, hero.actorId)));
+    return { house: construction.HOUSE, factory: construction.FACTORY, patrol: construction.PATROL, committee };
+}
+
 /** 塔内只提示已解锁弹药的升级和首次装配。购买提醒由商城计算。 */
 export function towerAmmoActionHints(s: GameState, kind: TowerKind, blocked: boolean) {
     const owned = ownsTowerAmmo(s, kind), active = !blocked && s.phase === "DAY";
@@ -75,36 +84,10 @@ export function towerActionHints(s: GameState, index: number, blocked: boolean) 
     }
     hints.upgrade = upgradeUnavailableReason(s, upgradeCost("TOWER", tower.level)) === null;
     hints.staff = !tower.operator && replacementOperators(s, index).some(person =>
-        person.id !== s.patrol.captain && !s.towers.some(other => other.operator === person.id));
+        !s.towers.some(other => other.operator === person.id));
     hints.ammo = (Object.keys(TOWER_AMMO) as TowerKind[]).some(kind =>
         Object.values(towerAmmoActionHints(s, kind, blocked)).some(Boolean));
     return hints;
-}
-
-/** 旋甩按每批伤害，连发按整仓含补弹的持续输出比较，与打法候选排序共用。 */
-export function patrolOutput(level: number, mode: PatrolMode, person: Person) {
-    const stats = patrolSpinStats(level, person);
-    if (mode === PATROL_MODE.spin) return stats.damage / stats.seconds;
-    const rounds = patrolRapidCapacity(level);
-    const cycle = (rounds - 1) / PATROL.rapid.shotsPerSecond + patrolReloadSeconds(person);
-    return patrolRapidDamage(stats.damage) * rounds / cycle;
-}
-
-export function captainRecommendation(s: GameState, blocked: boolean) {
-    if (blocked || s.phase !== "DAY") return null;
-    const current = patrolCaptain(s), mode = s.patrol.mode ?? PATROL_MODE.spin;
-    if (!current) return null;
-    const stationed = new Set(s.towers.map(t => t.operator));
-    let best: Person | undefined, output = patrolOutput(s.patrol.level, mode, current);
-    for (const p of s.people) {
-        if (!isAvailableAdult(s, p) || p === current || stationed.has(p.id)) continue;
-        const value = patrolOutput(s.patrol.level, mode, p);
-        if (value > output || (best && value === output && p.nights > best.nights)) {
-            best = p;
-            output = value;
-        }
-    }
-    return best ?? null;
 }
 
 export function actionHints(s: GameState, blocked: boolean) {

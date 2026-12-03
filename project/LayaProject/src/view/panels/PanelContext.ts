@@ -8,6 +8,8 @@ import { SpriteFrames } from "../SpriteFrames";
 import { UiWidgets } from "../UiWidgets";
 import type { TowerKind } from "../../config/DefenseConfig";
 import type { ExpeditionRoute } from "../../config/ExpeditionConfig";
+import type { PanelHelpText } from "../PanelHelp";
+import type { HeroDrawCue } from "../../config/AudioConfig";
 /** 二次确认只保存本次操作的展示报价。实际扣费仍由原命令校验和提交。 */
 export type SpendDetails = {
     title: string;
@@ -25,6 +27,12 @@ export type Panel = {
     scroll?: number;
     /** 村委会中浏览的人选和今晚出战人选分开。回到名单仍显示原卡片和滚动位置。 */
     heroPreview?: HeroChoice;
+    /** 立绘浮层只存在于当前英雄名册或资料页，关闭后保留本页的滚动与页签。 */
+    heroPortrait?: HeroChoice;
+    /** 播放游标只在本次打开期间存在，窗口重绘时也不会重放已发出的音效。 */
+    heroDrawMotion?: { after: number; started?: number; cue?: HeroDrawCue };
+    /** 仅在本次打开中展示已揭晓的序号。存档回执仍由抽卡事务保留。 */
+    heroRevealedSerial?: number;
     /** 候选高亮只保存在打开的面板，战斗或存档以实际提交结果为准。 */
     preview?: string;
     expeditionRoute?: ExpeditionRoute;
@@ -49,13 +57,17 @@ export type Panel = {
     /** 家庭的成家、养育列表各自保留本次打开的滚动位置。 */
     familyScroll?: [number?, number?];
     /** 商城打开期间分别保存消耗品与弹药列表的位置。 */
-    shopScroll?: [number?, number?];
+    shopScroll?: [number?, number?, number?];
     /** 玩法说明每一页保留各自的阅读位置。 */
     guideScroll?: (number | undefined)[];
-    /** 名册按岗位存放当前查看的滚动位置和排序。 */
-    rosterViews?: { scroll?: number; rowOrder?: string[] }[];
+    /** 家谱页签各自保存本次阅读位置。 */
+    rosterViews?: (number | undefined)[];
+    /** 岗位链接携带原岗位和当前人员，仍打开同一村民名册。 */
+    rosterTarget?: "factory" | "tower";
+    rosterFocus?: string;
+    /** 电子厂满员时，在同一列表为此人选一位现任工人换下。 */
+    rosterIncoming?: string;
     a?: string;
-    job?: "SEWING";
 };
 /** 绘制模块只访问这些明确服务；current 由 GamePanels 唯一持有，滚动回调沿用同一个 Panel 对象。 */
 export interface PanelContext {
@@ -66,6 +78,7 @@ export interface PanelContext {
     readonly ui: UiWidgets;
     current: Panel | null;
     readonly refresh: () => void;
+    readonly heroDrawSound?: (cue: HeroDrawCue | null) => void;
     unreadTactic(id: string): boolean;
     markTacticRead(id: string): void;
     guideSeen(track: GuideTrack): boolean;
@@ -78,6 +91,6 @@ export interface PanelContext {
     modal(title: string, subtitle: string, close?: boolean, size?: {
         width: number;
         height: number;
-    }, help?: string): Laya.Sprite;
+    }, help?: PanelHelpText): Laya.Sprite;
     draw(state: GameState, panel: Panel): void;
 }

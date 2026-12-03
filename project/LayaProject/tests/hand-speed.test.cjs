@@ -120,18 +120,18 @@ test('zero taps deal nothing and enemies only touch the gate after the freeze ex
     assert.equal(empty.usesLeftFor(empty.tactic), null);
 
     const last = setup(2).b;
-    last.enemies = [enemy(103, 'enemy_raider', 3, 100, PATH_LENGTH - 1, 25)];
+    last.enemies = [enemy(103, 'enemy_raider', 3, 100, last.road.length - 1, 25)];
     last.bell(HAND_SPEED_TACTIC); assert(last.tapHandSpeed());
     last.step(HAND_SPEED.seconds);
     assert(last.feedback.some(e => e.type === 'handSpeed' && e.hurt[0].hp === 0));
     assert(!last.feedback.some(e => e.type === 'gate'));
 
     const lose = setup(2).b;
-    lose.gate = 1; lose.enemies = [enemy(104, 'enemy_raider', 50, 100, PATH_LENGTH - 1, 25)];
+    lose.gate = 1; lose.enemies = [enemy(104, 'enemy_raider', 50, 100, lose.road.length - 1, 25)];
     lose.bell(HAND_SPEED_TACTIC); assert(lose.tapHandSpeed()); lose.step(2);
     assert.equal(lose.gate, 1);
     assert.equal(lose.outcome, null);
-    assert.equal(lose.enemies[0].progress, PATH_LENGTH - 1);
+    assert.equal(lose.enemies[0].progress, lose.road.length - 1);
     lose.step(HAND_SPEED.seconds - 2);
     assert.equal(lose.gate, 1);
     assert.equal(lose.outcome, null);
@@ -147,7 +147,7 @@ test('hand speed becomes usable twice after its own cooldown, counting from the 
     b.base.wave.entries[0].tick = 4000;
     assert(b.bell(HAND_SPEED_TACTIC));
     const ticks = tacticCooldownTicks(b.tactic);
-    assert.equal(b.tactic.cooldownSeconds, 26);
+    assert.equal(b.tactic.cooldownSeconds, 30);
     for (let i = 0; i < HAND_SPEED.burstTaps; i++) assert(b.tapHandSpeed());
     assert.equal(b.cooldownFor(HAND_SPEED_TACTIC), ticks);
     for (let i = 0; i < ticks - 1; i++) b.step();
@@ -165,7 +165,7 @@ test('a final hand speed kill is saved and supplies a single daily kill and a vi
     game.battle = new BattleSimulation(b.base, taskCombat);
     const battle = game.battle;
     battle.base.wave.entries = [];
-    battle.enemies = [enemy(110, 'enemy_raider', 3, 100, PATH_LENGTH - 1, 25)];
+    battle.enemies = [enemy(110, 'enemy_raider', 3, 100, battle.road.length - 1, 25)];
     game.bell(HAND_SPEED_TACTIC);
     assert(game.tapHandSpeed());
     for (let i = 0; i < HAND_SPEED.seconds / .25; i++) game.update(.25);
@@ -175,7 +175,7 @@ test('a final hand speed kill is saved and supplies a single daily kill and a vi
     assert.equal(taskCombat.totalKills, 1);
     const events = game.takeCombatFeedback(), hits = events.filter(event => event.type === 'handSpeed');
     assert.equal(hits.length, 1);
-    assert.deepEqual(hits[0].hurt.map(e => [e.hp, e.progress]), [[0, PATH_LENGTH - 1]]);
+    assert.deepEqual(hits[0].hurt.map(e => [e.hp, e.progress]), [[0, battle.road.length - 1]]);
     const view = new CombatPresentation();
     view.sync(battle, events);
     assert.equal(view.burstAge(110), 0);

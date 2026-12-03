@@ -1,11 +1,15 @@
+import { PAID_OPENING_DRAW } from "../config/CardDrawConfig";
 import { STARTER_AMMO } from "../config/DefenseConfig";
-import { FOUNDERS, PADS, RULE, Trait } from "./GameConfig";
+import { FOUNDERS, RULE, Trait } from "./GameConfig";
+import { STRAIGHT_PADS } from "../config/StraightRoadConfig";
 import { clone, GameState, Legacy, Person, Tower } from "./GameState";
 import { generateWave } from "./WaveGenerator";
 import { autoAssignJobs, autoAssignNightDuties } from "./VillageJobs";
 import { requireRule, newId, remember } from "./VillageStateOps";
 import { PATROL } from "../config/PatrolConfig";
-import { DEFAULT_TACTIC } from "../config/TacticConfig";
+import { newHeroCollection } from "./HeroCollection";
+import { newPatrolCollection } from "./PatrolSkills";
+
 export function createGame(seed: number, old?: Legacy, inherited?: Trait, history: Person[] = [], favorites: string[] = []): GameState {
     // 每日村礼按当前村庄领取；即使传承其他记录，新村也从未领取开始。
     const legacy: Legacy = old ? { ...clone(old), lastRationDate: null } : { births: 0, retirees: 0, bestNight: 0, traits: [], nextRun: 1, lastRationDate: null };
@@ -17,16 +21,17 @@ export function createGame(seed: number, old?: Legacy, inherited?: Trait, histor
         phase: "DAY", coins: RULE.initialCoins, gate: RULE.gateMax,
         houses: 1, gateLevel: 1, factory: { level: 1, batches: 0, earned: 0, elapsedMs: 0 }, tier: RULE.maxTier, lastTraveler: null,
         people: [], families: [], towers: [], history: clone(history), favorites: favorites.slice(), choices: [], wave: null, night: null,
+        heroCards: newHeroCollection(seed, true), selectedHeroes: [], openingGuide: { firstDraw: PAID_OPENING_DRAW },
         ammoLevels: { ARROW: 1, STONE: 1, SLOW: 1 },
-        patrol: { level: PATROL.startLevel, captain: null },
-        tactics: { learned: [DEFAULT_TACTIC], equipped: DEFAULT_TACTIC },
+        patrol: { level: PATROL.startLevel, captain: null, skillCards: newPatrolCollection(true) },
+        tactics: { learned: [], equipped: null },
         // 家庭与世界通过不同固定掩码分离；战斗不使用随机数，重进不重新取时间。
         rng: { family: (seed ^ 0xa341316c) >>> 0, world: (seed ^ 0xc8013ea4) >>> 0 },
         stats: { births: 0, retirees: 0, generation: 1 }, legacy, settings: { speed: RULE.battleSpeed, music: true }, summary: ""
     };
     s.people = FOUNDERS.map((f, i): Person => ({ id: newId(s), name: f.name, sex: f.sex, origin: "FOUNDER", quality: "COMMON", appearance: f.appearance, traits: [i === 0 && inherited ? inherited : f.trait], generation: 1, parents: [], ancestors: [], adult: true, nights: f.nights, elderNights: 0, growth: 0, job: f.job }));
     s.families.push({ id: `${s.run}:f1`, partners: [s.people[0].id, s.people[1].id], lastBirth: null });
-    s.towers = PADS.map((_, i): Tower => i === 0 ? { kind: STARTER_AMMO[0], level: 1, operator: s.people[3].id } : i === 1 ? { kind: STARTER_AMMO[1], level: 1, operator: s.people[2].id } : { kind: null, level: 0, operator: null });
+    s.towers = STRAIGHT_PADS.map((_, i): Tower => i === 0 ? { kind: STARTER_AMMO[0], level: 1, operator: s.people[3].id } : i === 1 ? { kind: STARTER_AMMO[1], level: 1, operator: s.people[2].id } : { kind: null, level: 0, operator: null });
     s.people.forEach(p => p.traits.forEach(trait => remember(s, trait)));
     autoAssignJobs(s);
     autoAssignNightDuties(s);

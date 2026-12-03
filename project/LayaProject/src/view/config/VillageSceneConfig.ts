@@ -1,4 +1,5 @@
 import { PADS } from "../../game/GameConfig";
+import { STRAIGHT_PADS } from "../../config/StraightRoadConfig";
 import { PATROL } from "../../config/PatrolConfig";
 import { PATROL_BOOTH_FRAME } from "../BuildingLayout";
 export interface GroundPoint {
@@ -19,8 +20,6 @@ export interface VillageProp extends GroundPoint {
     ground?: boolean;
     /** 短屏额外压缩显示尺寸，逻辑足点和占地独立维持。 */
     visualScale?: number;
-    /** 同一木牌底图的独立文字，与牌体共用缩放、重排和足底排序。 */
-    signText?: string;
     /** 村内树冠的小点缀：坐标和尺寸相对树宽，透明度控制视觉强度；随树遮挡，不独立置顶。 */
 }
 /** 128px塔源画布的实际弓口/投石兜/水晶挂点；仅表现，不移动逻辑塔位或射程。
@@ -29,7 +28,7 @@ export interface VillageProp extends GroundPoint {
 export const TOWER_VIEW = {
     // 三种塔按反馈统一从108放大到124（约15%），top同步上移15以保留原地面足点；空石圈仍约78宽。
     // 最大占地84×34与放大后的底座一致，三种塔共用可行走边界，实际攻击范围由 DefenseConfig 定义。
-    size: 124, top: -95, canvas: 128, emptyScale: .63, footprintWidth: 84, footprintDepth: 34, facing: [1, -1, 1, -1, -1, 1],
+    size: 124, top: -95, canvas: 128, emptyScale: .63, footprintWidth: 84, footprintDepth: 34, facing: [1, -1, 1, -1, -1, 1, 1, -1],
     // 放大后的武器最高轮廓与顶栏之间预留空间。
     hudClearance: 176, hudEdgePadding: 8,
     // 塔脚离逻辑路边的余量含美术加宽的土路外沿及底座可见宽度。
@@ -38,6 +37,14 @@ export const TOWER_VIEW = {
     lowerRightRoadClearance: 25,
     // 第六座放在下段左弯内肩，逻辑底座仍留在路外。
     lowerLeftSixthClearance: 12,
+    // 确认稿将春日第六座塔的显示足点上移 36，给门血留空，战斗索敌仍用原坐标。
+    springSixthDisplayY: 662,
+    // 同列四塔的显示间距。短屏只显示一行，把空间留给炮口和塔身。
+    straightLabels: { compactRowGap: 112, font: 16, normalHeight: 34, compactHeight: 19, topGap: 3, rowGap: 4,
+        // 末排靠篱笆时，一行标签侧排在塔外与草边之间。
+        wallInset: 12, wallLabelWidth: 92, wallLabelY: -6 },
+    // 新直道按最高炮管、旗尖、回弹预留足点之上的实际范围。两行会挤小塔身时收为一行。
+    spreadLabelClearance: { maximumRise: 176, footGap: 6, nextTowerGap: 7, scaleForTwoLines: .68 },
     // 定稿炮管静止姿态，由 Weapon 与 Muzzle 相加，围绕足点放大 25%。
     muzzle: { x: 64 + (70.16 + 31.36 - 64) * 1.25, y: 120 + (57.28 - 29.12 - 120) * 1.25 }
 } as const;
@@ -48,16 +55,15 @@ export const TOWER_DISPLAY_PADS: readonly GroundPoint[] = PADS;
 const sixthDisplay = [311, 638] as const;
 /** points 为六个塔位的屏幕锚点。rightTowerLift 按第四、第五塔顺序沿路向北偏移。
  * 常规屏采用确认稿的 32、60；短屏依据三种塔的攻击轮廓、驻守标签和路牌位置收紧上移量。
- * 常规、长屏的 restingSign 是日间第五位为空或石塔时的原牌位；高武器和守夜动作使用 friendshipSign 避让。
  * 左岸第三塔各档上移 16 个参考像素，最短屏再向左收 9，避免与上移后的第六塔热区相撞。
- * 这些值只影响显示、交互及驻塔站点；改动时须核对道路净距与相邻塔、路牌的遮挡。
+ * 这些值只影响显示、交互及驻塔站点；改动时须核对道路净距与相邻塔的遮挡。
  */
 export const TOWER_SCREEN_LAYOUTS = [
-    { height: 492, friendshipSign: [660, 435], rightTowerLift: [32, 22], scale: .80, points: [[214,351], [538,353], [166,651], [439,533], [545,690], sixthDisplay] },
-    { height: 523, friendshipSign: [660, 430], rightTowerLift: [14, 7], scale: .88, points: [[226,348], [540,356], [175,637], [401,509], [530,671], sixthDisplay] },
-    { height: 593, friendshipSign: [650, 489], rightTowerLift: [32, 38], scale: .88, points: [[228,362], [543,331], [175,627], [413,531], [530,682], sixthDisplay] },
-    { height: 650, friendshipSign: [598, 470], restingSign: [575,499], rightTowerLift: [32, 60], scale: .88, points: [[236,356], [543,314], [175,608], [401,526], [523,694], sixthDisplay] },
-    { height: 700, friendshipSign: [575, 477], restingSign: [575,499], rightTowerLift: [32, 60], scale: .88, points: [[238,360], [543,302], [175,590], [396,522], [514,698], sixthDisplay] }
+    { height: 492, rightTowerLift: [32, 22], scale: .80, points: [[214,351], [538,353], [166,651], [439,533], [545,690], sixthDisplay] },
+    { height: 523, rightTowerLift: [14, 7], scale: .88, points: [[226,348], [540,356], [175,637], [401,509], [530,671], sixthDisplay] },
+    { height: 593, rightTowerLift: [32, 38], scale: .88, points: [[228,362], [543,331], [175,627], [413,531], [530,682], sixthDisplay] },
+    { height: 650, rightTowerLift: [32, 60], scale: .88, points: [[236,356], [543,314], [175,608], [401,526], [523,694], sixthDisplay] },
+    { height: 700, rightTowerLift: [32, 60], scale: .88, points: [[238,360], [543,302], [175,590], [396,522], [514,698], sixthDisplay] }
 ] as const;
 /** 既有固定地图与高清母画布足底（中心、15/16 高度）。占地仅覆盖底座，屋顶/树冠可以遮住行人。 */
 function prop(id: string, frame: string, left: number, top: number, size: number, baseWidth: number, baseDepth: number): VillageProp {
@@ -76,7 +82,7 @@ export const HERO_COMMITTEE_FRAME = "hero_committee";
 /** 原地图机位下四座房屋的可见高度。短屏按这一高度算屋檐净空。 */
 export const VILLAGE_BUILDING_HEIGHTS: Record<string, number> = {
     [PATROL_PROP]: 123, [HERO_COMMITTEE_PROP]: 113,
-    [HOUSE_PROP]: 113, [FACTORY_PROP]: 126
+    [HOUSE_PROP]: 131, [FACTORY_PROP]: 126
 };
 /** 由定稿局部图的透明边换算到地图逻辑像素，挂点相对房身左上角。 */
 export const COMMITTEE_FLAG = { clip: "motion_committee_flag", x: 134.164, y: -7.907, width: 52.8, height: 47.2 } as const;
@@ -84,38 +90,50 @@ export const COMMITTEE_FLAG = { clip: "motion_committee_flag", x: 134.164, y: -7
 export const COMMITTEE_FLAGPOLE = { frame: "village_committee_flagpole", x: 124.034, y: 3.349, width: 16, height: 111.2 } as const;
 /** 参考地图的上班门口、纯表现时间以及在岗标记。所有时间用画面秒，不影响守夜奖金。 */
 export const FACTORY_YARD = {
-    doorX: 500, doorClearance: 13, firstDepartureGap: .74, doorwayGap: .8,
+    // 厂门中线在门面原画 x≈37/188，换算至 150 宽基础画面，距离房身中心约 45。
+    doorX: 500, doorOffsetX: -45, doorClearance: 13, firstDepartureGap: .74, doorwayGap: .8,
     indoorMinimum: 9, indoorVariance: 7, outdoorMinimum: 4, outdoorVariance: 4,
     wrenchSize: 23, wrenchGap: 6
 } as const;
 /** 房屋放大以脚点为中心。紧凑屏优先为城墙及同侧下排留出净空。 */
 export const VILLAGE_HOUSE_SCALE = { normal: 1.2, rowGap: 8, gateGap: 12 } as const;
+/** 直道村庄把前后两排建筑沿外侧布置，常规屏在旧 1.2 倍画面基础上加大四分之一。 */
+export const STRAIGHT_VILLAGE_BUILDINGS = {
+    scaleGrowth: 1.25,
+    x: { [PATROL_PROP]: 112, [HOUSE_PROP]: 108, [HERO_COMMITTEE_PROP]: 598, [FACTORY_PROP]: 600 },
+    // 左排只需留出底栏净空，右排额外要预留工人离开门槛的足点。
+    frontGap: { [HOUSE_PROP]: 8, [FACTORY_PROP]: FACTORY_YARD.doorClearance + 1 },
+    // 当两座放大屋身无法放进短屏高度时，先收紧装饰留白，保留可见间隙。
+    compactGap: 6
+} as const;
 /** 村民大小为纯表现倍率，与同一布局中复用 personScale 的淡紫儿和战技独立。 */
 export const RESIDENT_ART_SCALE = 1.2;
 // 128×62 的矮木门按等比画在原村口中心，足点稍前于木栅以盖住接缝。
 export const VILLAGE_GATE = prop("building:gate", "motion_gate_body", 307, 730.875, 106, 108, 14);
+const towerProp = (p: GroundPoint, i: number) => prop(`tower:${i}`, "building_tower_pad", p.x - TOWER_VIEW.size / 2,
+    p.y + TOWER_VIEW.top, TOWER_VIEW.size, TOWER_VIEW.footprintWidth, TOWER_VIEW.footprintDepth);
 export const VILLAGE_PROPS: VillageProp[] = [
-    // 两个内段搭接矮寨门的门柱，栅栏和门石共用同一条地面基线。
-    ...[28, 92, 156, 220, 500, 564, 628, 692, 274, 446].map((x, i): VillageProp => ({ id: `wall:${i}`, frame: "building_palisade", x, y: 830, size: 78, footprint: null })),
-    // 村名牌靠左城墙，底座落在已有墙体安全边内；牌面与火把分开，不增加通行障碍。
-    { id: "deco:village-sign", frame: "deco_village_sign", x: 153, y: 836, size: 140, footprint: null, signText: "文明里村" },
-    { id: "deco:friendship-road-sign", frame: "deco_village_sign", x: 575, y: 499, size: 120, footprint: null, signText: "友谊路" },
-    // 左下佟楼、右下厂房，预留西侧绕行和厂前活动区。
-    prop(HOUSE_PROP, "motion_house_body", 116.5, 916.6875, 107, 97, 29),
+    // 左右连续木栅在木门两侧各搭接少量像素，仍以 y=830 为墙脚。村名牌属于左段素材。
+    { id: "wall:0", frame: "building_palisade_west", x: 158.5, y: 830, size: 327, footprint: null },
+    { id: "wall:1", frame: "building_palisade_east", x: 561.5, y: 830, size: 327, footprint: null },
+    // 左下佟楼画布从 107 到 124；维持参考脚点 (170, 1017)，同步扩大底座占地。
+    prop(HOUSE_PROP, "motion_house_body", 108, 900.75, 124, 112, 34),
     prop(FACTORY_PROP, FACTORY_FRAME, 477, 877.375, 150, 130, 25),
     // 地图左上房屋与出击、回屋用同一个参考足点。
     prop(PATROL_PROP, PATROL_BOOTH_FRAME, PATROL.spin.house.x - 69, PATROL.spin.house.y - 129.375, 138, 95, 32),
     prop(HERO_COMMITTEE_PROP, HERO_COMMITTEE_FRAME, 465.5, 806.8125, 125, 91, 24),
     VILLAGE_GATE,
-    ...TOWER_DISPLAY_PADS.map((p, i) => prop(`tower:${i}`, "building_tower_pad", p.x - TOWER_VIEW.size / 2, p.y + TOWER_VIEW.top, TOWER_VIEW.size, TOWER_VIEW.footprintWidth, TOWER_VIEW.footprintDepth))
+    ...TOWER_DISPLAY_PADS.map(towerProp)
 ];
+/** 当前地图多出的最后一排，旧图的场景与寻路均只使用原六座。 */
+export const STRAIGHT_TOWER_PROPS = STRAIGHT_PADS.slice(PADS.length).map((p, i) => towerProp(p, i + PADS.length));
 /** 林带合并为两个固定块。左右栅栏一直阻挡到门柱内侧，中央双扇门洞供村民通行。 */
 export const LANDSCAPE_FOOTPRINTS: Footprint[] = [
     { left: 0, top: 260, right: 154, bottom: 764 }, { left: 566, top: 260, right: 720, bottom: 764 },
     { left: -7, top: 817, right: 319, bottom: 830 }, { left: 401, top: 817, right: 727, bottom: 830 },
 
 ];
-/** 树冠随底图绘制，原来五处树根仍按村庄参考坐标参与绕障。 */
+/** 树冠随底图绘制，旧弯道仍按原五处树根绕行。 */
 export const BAKED_TREE_FOOTPRINTS: readonly Footprint[] = [
     { left: 68, top: 1011, right: 90, bottom: 1026 },
     { left: 27, top: 821, right: 49, bottom: 836 },
@@ -125,13 +143,13 @@ export const BAKED_TREE_FOOTPRINTS: readonly Footprint[] = [
 ];
 /** 纯表现参数：逻辑像素/秒与秒；调整只改变行走节奏、驻足时间和离建筑的距离，不参与生产/战斗结算。 */
 export const MOTION = {
-    adultSpeed: 40, childSpeed: 31, clearance: 7, cornerGap: 1,
+    adultSpeed: 40, clearance: 7, cornerGap: 1,
     // 放大后的待命村民与固定歇脚点保留此足底间距，避免站定时相叠。
     waitingClearance: 24,
+    // 闲逛到站后短暂停留，纯表现秒，不改变村民岗位、产出或守夜规则。
+    waitingRest: { minimum: 1.8, spread: 2.7 },
     // 门前接近区略宽于门洞，纵向预留开门所需的步行距离。只驱动门扇表现。
     gateApproachWidth: 62, gateApproachDepth: 36,
-    // 摇椅只围绕接地点轻摆，座位及寿命不被动画推进。
-    restSeconds: 1.8,
     bounds: { left: 44, top: 275, right: 676, bottom: 1028 }
 } as const;
 /** 村中央的20个足底站点，避开建筑和厂房；新生儿从出生起使用其中的育儿位置。
@@ -171,7 +189,6 @@ export const VILLAGE_STOPS = {
     // 有意包含屋后与屋前的休息点，行人绕过墙基后会自然发生遮挡切换。
     rest: CAMP_STOPS,
     nightRest: NIGHT_CAMP_STOPS,
-    children: CAMP_STOPS,
     // 南侧和中央草地留足满员的待命席。每排优先靠中间，座位离开两排房屋底座。
     waiting: [[53,1026],[101,1026],[185,1026],[240,1026],[275,1026],[318,1026],[362,1026],[405,1026],[448,1026],[648,1026],
         [64,985],[100,977],[254,990],[296,990],[337,990],[376,990],[417,990],[454,990],[650,979],
@@ -181,4 +198,14 @@ export const VILLAGE_STOPS = {
     // 村中空地的双人会合点，与所有家门/工作点共用导航和足底遮挡；不新增建筑或家庭归属。
     wedding: [{ x: 330, y: 990 }, { x: 370, y: 990 }],
     towers: TOWER_DISPLAY_PADS.map(p => ({ x: p.x, y: p.y + 54 }))
+};
+
+/** 直道村中央的镜头站位。乡邻留在建筑内缘之间，工厂门口另由房身计算。 */
+export const STRAIGHT_VILLAGE_STOPS = {
+    homes: [[214,896],[258,896],[454,896],[484,896],[214,936],[258,936],[454,936],[484,936],
+        [214,976],[258,976],[450,976],[484,976],[214,1014],[258,1014],[446,1014],[484,1014],
+        [219,855],[263,855],[446,855],[484,855]].map(([x, y]) => ({ x, y })),
+    waiting: [1018, 978, 938, 898, 858].reduce<GroundPoint[]>((stops, y) =>
+        stops.concat([220, 256, 292, 328, 364, 400, 436, 472].map(x => ({ x, y }))), [])
+        .sort((a, b) => b.y - a.y || Math.abs(a.x - 360) - Math.abs(b.x - 360))
 };

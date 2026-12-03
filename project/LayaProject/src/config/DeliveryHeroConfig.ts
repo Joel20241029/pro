@@ -14,13 +14,15 @@ export const DELIVERY_HERO = {
     spritePrefix: "hero_delivery",
     lore: "旭勇一单一单送外卖，用挣来的尔币把文明里村建了起来。村民没见他歇过脚，只见他停下来找零，便叫他外卖大王。",
     attackName: "外卖加急",
-    recruitment: { waves: 6, coins: 90 },
+    recruitment: { waves: 6, coins: 82 },
     // 先骑到路肩。面板显示的是下车后的有效投掷窗口与进门后实际休息时间。
     fightSeconds: 12, restSeconds: 11,
     rideSpeed: 130, parkingLead: 105, roadShoulder: 4,
     // 首夜基准低于石弹；同波体质等比成长。两秒一袋限制群伤的持续产出。
     damage: 14, splashRatio: .5, splashTargets: 2, range: 185, radius: 64,
     intervalSeconds: 2, windupSeconds: .36, flightSeconds: .52,
+    // V13 纸袋延长滞空，瞄点预判和实际落地都使用该倍率。
+    readableFlightScale: 1.45,
     // 单英雄夜战降低投掷频率，扩大群伤与有效出战窗口以补偿。旧夜重放保留上面的数值。
     solo: { damage: 26, intervalSeconds: 3.2, fightSeconds: 20, restSeconds: 8,
         range: 220, radius: 76, splashTargets: 4, splashRatio: .6 },

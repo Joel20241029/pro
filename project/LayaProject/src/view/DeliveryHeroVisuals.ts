@@ -12,7 +12,11 @@ import { drawHeroGroundShadow } from "./HeroGroundShadow";
 
 /** 路线沿村内右侧空地，与智卓的南侧停留点错开。显示尺寸仅影响地图表现。 */
 const WALK = [{ x: 501, y: 860 }, { x: 548, y: 875 }, { x: 516, y: 949 }, { x: 498, y: 977 }] as const;
-const LOOK = { width: 127.5, bag: 41, word: 138, arc: 111, seconds: .68 } as const;
+const LOOK = {
+    width: 127.5, bag: 65, word: 138, arc: 145, seconds: .76,
+    // 尾迹采样同一段抛线，颜色和间距只影响纸袋可见性。
+    trail: { points: 7, span: .42, width: 5, fade: .72 }
+} as const;
 /** 沿用原画中车胎 x=84 到人物着地鞋 x=110 的间隔。按 168 像素画布换算，避免停车时遮住人物。 */
 /** 正、背面的骑姿比站姿头小，取同向站姿和骑姿的头宽比。仅用于电动车骑姿。 */
 const RIDE_HEAD_SCALE = { ridingOut: 82 / 75, ridingBack: 91 / 78 } as const;
@@ -31,6 +35,7 @@ export class DeliveryHeroVisuals {
     private scooter: Laya.Sprite;
     private shadow: Laya.Sprite;
     private bag: Laya.Sprite;
+    private bagTrail: Laya.Sprite;
     private splash: Laya.Sprite;
     private word: Laya.Sprite;
     private battle: BattleSimulation | null = null;
@@ -52,6 +57,7 @@ export class DeliveryHeroVisuals {
         this.shadow = create("DeliveryShadow");
         this.shadow.graphics.drawEllipse(0, 1, 18, 5,
             "rgba(48,29,31,.38)", null, 0);
+        this.bagTrail = create("DeliveryBagTrail");
         this.bag = create("DeliveryBag");
         this.splash = create("DeliveryFoodSplash");
         this.word = create("DeliveryArrived");
@@ -73,14 +79,15 @@ export class DeliveryHeroVisuals {
         for (const hit of events) if (delivery && hit.type === "deliveryHit") this.landing = { hit, time: clock };
         if (this.landing && clock - this.landing.time >= LOOK.seconds) this.landing = null;
         const active = delivery && !battle?.outcome && delivery.phase !== "resting" ? delivery : null;
-        const parkedOnRoad = active?.phase === "fighting" || active?.phase === "walkingBack";
+        const parkedSpot = active?.fixedParking ??
+            (active?.phase === "fighting" || active?.phase === "walkingBack" ? active.parked : undefined);
         const width = this.art.ready("village")
             ? this.art.widthForVisibleHeight(C.spritePrefix + "_down_idle", WORLD_ART.villageActor.standingHeight) : 0;
         const poseScale = width / LOOK.width;
         // 下车后脚留在车旁；走离车位过程中自然回到逻辑路径。纸袋起点共用该画面偏移。
-        const seatGap = parkedOnRoad && active
-            ? Math.max(0, width * PARKED_STANDING_GAP - Math.hypot(active.position.x - active.parked.x,
-                active.position.y - active.parked.y) / 2) // 离车走过两个侧跨距离后完成过渡。
+        const seatGap = parkedSpot && active
+            ? Math.max(0, width * PARKED_STANDING_GAP - Math.hypot(active.position.x - parkedSpot.x,
+                active.position.y - parkedSpot.y) / 2) // 离车走过两个侧跨距离后完成过渡。
             : 0;
         const strolling = day && this.art.ready("village");
         const depth: WorldItem[] = [];
@@ -105,30 +112,42 @@ export class DeliveryHeroVisuals {
             depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .02, ground: true },
                 { id: this.body.name, node: this.body, y: at.y });
         } else this.walk.reset();
-        this.scooter.visible = strolling || parkedOnRoad;
+        this.scooter.visible = strolling || !!parkedSpot;
         if (this.scooter.visible) {
             this.art.applyFrame(this.scooter, "delivery_bike", width);
-            const spot = parkedOnRoad && active ? active.parked : C.garage;
+            const spot = parkedSpot ?? C.garage;
             this.scooter.pos(spot.x, layout.worldY(spot.y));
             // 同一地面线先画停车层，再盖住靠近车的英雄边缘。
             depth.push({ id: this.scooter.name, node: this.scooter, y: this.scooter.y - .01 });
         }
         const flight = battle?.outcome ? null : delivery?.flight;
-        this.bag.visible = !!flight;
+        this.bag.visible = this.bagTrail.visible = !!flight;
         if (flight && delivery) {
             const p = Math.max(0, Math.min(1, (tick - flight.start) / (flight.landing - flight.start)));
             const release = RELEASE[flight.direction];
             const start = { x: flight.from.x + seatGap + release.x * poseScale,
                 y: layout.worldY(flight.from.y) + release.y * poseScale };
             const end = { x: flight.at.x, y: layout.worldY(flight.at.y) - 12 };
-            const x = start.x + (end.x - start.x) * p;
-            const y = start.y + (end.y - start.y) * p - LOOK.arc * 4 * p * (1 - p);
+            const { trail } = LOOK, g = this.bagTrail.graphics;
+            g.clear();
+            let x = start.x, y = start.y;
+            for (let i = 0; i <= trail.points; i++) {
+                const t = Math.max(0, p - trail.span * (1 - i / trail.points));
+                const px = start.x + (end.x - start.x) * t;
+                const py = start.y + (end.y - start.y) * t - LOOK.arc * 4 * t * (1 - t);
+                if (i > 0 && t > 0)
+                    g.drawLine(x, y, px, py, `rgba(255,224,152,${trail.fade * i / trail.points})`, trail.width * (.3 + .7 * i / trail.points));
+                x = px;
+                y = py;
+            }
             const heldWidth = release.width * poseScale;
             const width = LOOK.bag + (heldWidth - LOOK.bag) * (1 - p) ** 3;
             this.art.applyFrame(this.bag, "delivery_bag", width);
             this.bag.pos(x, y);
             this.bag.rotation = (end.x < start.x ? -1 : 1) * -285 * p;
-            depth.push({ id: this.bag.name, node: this.bag, y: layout.worldY(flight.at.y) + 3 });
+            const depthY = layout.worldY(flight.at.y);
+            depth.push({ id: this.bagTrail.name, node: this.bagTrail, y: depthY + 2 },
+                { id: this.bag.name, node: this.bag, y: depthY + 3 });
         }
         this.word.visible = this.splash.visible = !!this.landing;
         if (this.landing) {

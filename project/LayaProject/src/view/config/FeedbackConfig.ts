@@ -4,8 +4,8 @@ export const FEEDBACK = {
     flashSeconds: .14, flashColor: '#ff6560',
     // 视觉接触后短促衰减，位移是 720 画布像素。身体和挂件使用同一偏移，足点及阴影固定。
     hitShake: { seconds: .10, pixels: 4.2, cycles: 1.5 },
-    // 挥瓶受击的顺向后挫，按屏幕逻辑像素计。快速顶出并收回，不改变怪物行进进度。
-    heroRecoil: { seconds: .18, peakSeconds: .05, pixels: 17 },
+    // 英雄命中沿出手方向后挫，普通怪与首领分别限幅。纯表现位移使用 720 逻辑像素。
+    heroRecoil: { seconds: .30, peakSeconds: .065, commonPixels: 34, bossPixels: 19, auraShare: .62 },
     // 电棍命中的躯干闪电使用表现秒，独立于怪物的麻痹时间和箭击帧长。
     electricImpactSeconds: .25,
     // 淡紫落地对实际命中的怪单独加重反馈，720 画布像素，不参与塔弹或伤害计算。

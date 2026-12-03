@@ -1,24 +1,52 @@
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
+import { ERBAI } from "../config/ErbaiHeroConfig";
 import { DELIVERY_HERO } from "../config/DeliveryHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { HERO, SONGLEI } from "../config/HeroConfig";
-import { HERO_TEAM } from "../config/HeroTeamConfig";
+import { HERO_TEAM, HERO_TRAINING, REBALANCED_HERO_PERCENT, heroBaseDamage } from "../config/HeroTeamConfig";
+import { CURRENT_WAVE_RHYTHM, usesBalancedCombat, type WaveRhythm } from "../config/DefenseConfig";
 import { RULE } from "../config/RuleConfig";
 import { ZHAO } from "../config/ZhaoHeroConfig";
 import type { GameState, HeroChoice } from "./GameState";
+import { upgradeCost, upgradeUnavailableReason } from "./Growth";
 
 export function heroAvailable(state: GameState, id: unknown): id is HeroChoice {
+    if (state.heroCards) {
+        return typeof id === "string" && Object.prototype.hasOwnProperty.call(state.heroCards.living, id);
+    }
     return id === HERO.actorId || id === DELIVERY_HERO.actorId && state.deliveryUnlocked === true ||
         id === SONGLEI.actorId && state.songLeiUnlocked === true || id === ZHAO.actorId && state.zhaoUnlocked === true ||
-        id === ERNAN.actorId && state.ernanUnlocked === true || id === ZHAIYI.actorId && state.zhaiyiUnlocked === true;
+        id === ERNAN.actorId && state.ernanUnlocked === true || id === ZHAIYI.actorId && state.zhaiyiUnlocked === true ||
+        id === ERBAI.actorId && state.erbaiUnlocked === true;
+}
+
+export function heroAttackAt(id: HeroChoice, level: number, rhythm: WaveRhythm = CURRENT_WAVE_RHYTHM) {
+    const base = heroBaseDamage(id, rhythm), upgrades = level - HERO_TRAINING.initialLevel;
+    const perHundred = base * (usesBalancedCombat(rhythm) ? REBALANCED_HERO_PERCENT : HERO_TRAINING.attackPerLevelPercent);
+    // 百级整段先换算，避免高等级在百分数除法前丢失整数精度。
+    return base + Math.floor(upgrades / 100) * perHundred + Math.round(upgrades % 100 * perHundred / 100);
+}
+
+export function heroUpgradeQuote(state: GameState, id: HeroChoice) {
+    const level = state.heroLevels?.[id] ?? HERO_TRAINING.initialLevel;
+    const rhythm = state.wave?.rhythm ?? CURRENT_WAVE_RHYTHM;
+    const attack = heroAttackAt(id, level, rhythm), nextAttack = heroAttackAt(id, level + 1, rhythm), cost = upgradeCost("HERO", level);
+    const canRepresentUpgrade = Number.isSafeInteger(level + 1) && Number.isSafeInteger(nextAttack) && Number.isSafeInteger(cost.coins);
+    const reason = state.phase !== "DAY" ? "请在白天升级" :
+        !canRepresentUpgrade ? "升级数值已达安全范围" : upgradeUnavailableReason(state, cost);
+    return { level, attack, nextAttack: canRepresentUpgrade ? nextAttack : undefined, cost, reason };
 }
 
 /** 旧村只有单选字段。没有单选记录的开局沿用免费英雄。 */
-export function selectedHeroes(state: GameState): readonly HeroChoice[] {
-    return state.selectedHeroes ?? [state.selectedHero ?? HERO.actorId];
+export function heroLevelForNight(state: GameState, id: HeroChoice) {
+    return state.heroCards?.living[id]?.stars ?? state.heroLevels?.[id];
 }
 
-export function validHeroTeam(state: GameState, value: unknown, minimum = 1): value is HeroChoice[] {
+export function selectedHeroes(state: GameState): readonly HeroChoice[] {
+    return state.selectedHeroes ?? (state.heroCards ? [] : [state.selectedHero ?? HERO.actorId]);
+}
+
+export function validHeroTeam(state: GameState, value: unknown, minimum = state.heroCards ? 0 : 1): value is HeroChoice[] {
     if (!Array.isArray(value) || value.length < minimum || value.length > HERO_TEAM.limit ||
         new Set(value).size !== value.length) return false;
     // Array.every 会跳过稀疏项。逐槽验证，确保命令和存档都没有空槽或未招募者。

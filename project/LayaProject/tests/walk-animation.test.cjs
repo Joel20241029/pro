@@ -2,7 +2,9 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),path=requ
 const {WalkAnimation}=require(path.join(process.env.DAIDAI_TEST_BUILD,'view/WalkAnimation.js'));
 const {HeroStroll}=require(path.join(process.env.DAIDAI_TEST_BUILD,'view/HeroStroll.js'));
 const {VillagerMotion}=require(path.join(process.env.DAIDAI_TEST_BUILD,'view/VillagerMotion.js'));
-const {createGame}=require(path.join(process.env.DAIDAI_TEST_BUILD,'game/VillageRules.js'));
+const {applyCommand,createGame,finishNight}=require(path.join(process.env.DAIDAI_TEST_BUILD,'game/VillageRules.js'));
+const {villagerModel}=require(path.join(process.env.DAIDAI_TEST_BUILD,'view/VillagerAppearance.js'));
+const {SaveStore}=require(path.join(process.env.DAIDAI_TEST_BUILD,'storage/SaveStore.js'));
 const {PATROL_ACTOR_FRAMES}=require(path.join(process.env.DAIDAI_TEST_BUILD,'config/PatrolConfig.js'));
 const {RESOURCE_CONTRACT}=require(path.join(process.env.DAIDAI_TEST_BUILD,'config/ResourceManifest.js'));
 const recipe=require('../../../res/source/asset_recipe.json');
@@ -10,9 +12,9 @@ const clips=new Map(recipe.animations.animations.map(c=>[c.id,c]));
 const art={animation:id=>clips.get(id)};
 test('every village and hero walk supplies distinct full frames plus a separate rest pose',()=>{
  const walks=recipe.animations.animations.filter(c=>c.category==='characters'&&c.id.includes('_walk'));
- assert.equal(walks.length,47);
+ assert.equal(walks.length,39);
  for(const c of walks){
-  assert.equal(c.frameCount,/^hero_(ernan|zhaiyi)_/.test(c.id) ? 4 : 6,c.id);
+  assert.equal(c.frameCount,/^hero_(ernan|zhaiyi|erbai)_/.test(c.id) ? 4 : 6,c.id);
   assert.equal(c.frameIds.length/c.fps,1);assert(!c.frameIds.includes(c.restFrame));assert(c.stridePixels>0);
   const frames=c.frameIds.map(id=>recipe.assets.find(a=>a.id===id));
   const uniqueFrames=new Set(c.frameIds).size;
@@ -60,7 +62,7 @@ test('turning, stopping, resizing and walking backwards preserve the anatomical 
 test('village actors share one six-frame cycle independent of heading, width or waypoint bends',()=>{
  const walker=new WalkAnimation(art),space={};
  const headings=['down','right','up','left'];
- for(const [id,cycleDistance] of [['blue',40],['child',31],['zhizhuo',42]]){
+ for(const [id,cycleDistance] of [['blue',40],['red',40],['elite_male',40],['elite_female',40],['zhizhuo',42]]){
   const clipFor=direction=>id==='zhizhuo' ? 'hero_zhizhuo_'+(direction==='left'?'right':direction)+'_walk'
    : 'villager_'+id+'_walk_'+direction;
   for(let i=0;i<=6;i++){
@@ -84,6 +86,37 @@ test('a stroll completes its final partial step and relocates on screen resize',
  walker.relayout(base,shifted,navigation);
  assert.deepEqual(walker.position(shifted),{x:113,y:300});
 });
+test('an old one-win baby still uses the cradle and becomes an adult in place after the second win',()=>{
+ const initial=createGame(3);
+ applyCommand(initial,{type:'BIRTH',family:initial.families[0].id});
+ const id=initial.people.at(-1).id;
+ const win=state=>{
+  applyCommand(state,{type:'NIGHT'});
+  finishNight(state,state.gate,state.towers.map(tower=>tower.operator));
+  while(state.choices.length) applyCommand(state,{type:'CHOOSE',value:'decline'});
+  applyCommand(state,{type:'FINALIZE'});
+ };
+ assert.equal(villagerModel(initial.people.at(-1)),'baby');
+ win(initial);
+ const bytes=new Map(),port={read:key=>bytes.get(key)??null,write:(key,value)=>void bytes.set(key,value)};
+ const writer=new SaveStore(port);
+ writer.inspect();writer.prepare(initial);writer.commit();
+ const loaded=new SaveStore(port).inspect();
+ assert.equal(loaded.kind,'ready');
+ const state=loaded.state,person=()=>state.people.find(person=>person.id===id);
+ assert.deepEqual([person().adult,person().growth,villagerModel(person())],[false,1,'baby']);
+ const motion=new VillagerMotion();motion.sync(state,state.towers);
+ applyCommand(state,{type:'NIGHT'});
+ motion.sync(state,state.towers);
+ const {x,y}=motion.get(id);
+ for(let i=0;i<50;i++) motion.update(.1);
+ assert.deepEqual([motion.get(id).x,motion.get(id).y,motion.get(id).clip],[x,y,'villager_baby_idle']);
+ finishNight(state,state.gate,state.towers.map(tower=>tower.operator));
+ motion.sync(state,state.towers);
+ assert.deepEqual([person().adult,person().growth],[true,2]);
+ assert.deepEqual([motion.get(id).x,motion.get(id).y],[x,y]);
+ assert.match(motion.get(id).clip,/_walk$/);
+});
 test('village stopping uses the same passing foot throughout the settle window',()=>{
  const walker=new WalkAnimation(art),space={},clip=clips.get('villager_blue_walk_down');
  const draw=(distance,walking,clock)=>walker.frameAt('resident',{
@@ -105,12 +138,14 @@ test('1x/2x/3x movement advances the same phase for the same total travel, witho
   assert.equal(walk.frameAt('test',pose,id,width,space),c.frameIds[Math.round(.76*c.frameIds.length)%c.frameIds.length]);
  }
 });
-test('the patrol ships three fixed back views and no walk sequence',()=>{
+test('patrol actors reuse the village idle frames and do not ship dedicated character art',()=>{
  assert.equal(PATROL_ACTOR_FRAMES.length,3);
- assert.deepEqual(RESOURCE_CONTRACT.village.frames.filter(id=>id.startsWith('patrol_walk')).sort(), [...PATROL_ACTOR_FRAMES].sort());
- assert(!RESOURCE_CONTRACT.village.clips.some(id=>id.startsWith('patrol_walk')));
- for(const id of PATROL_ACTOR_FRAMES)
-  assert.equal(recipe.assets.find(asset=>asset.id===id)?.animation,null,id);
+ assert(RESOURCE_CONTRACT.village.frames.every(id=>!id.startsWith('patrol_walk')));
+ assert(RESOURCE_CONTRACT.village.clips.every(id=>!id.startsWith('patrol_walk')));
+ for(const id of PATROL_ACTOR_FRAMES) {
+  assert(RESOURCE_CONTRACT.village.frames.includes(id),id);
+  assert(id.startsWith('hd_')&&id.endsWith('_down_idle'),id);
+ }
 });
 test('hero gait takes one visual second at any speed or heading and holds through pause and rest',()=>{
  for(const role of ['zhizhuo','songlei','delivery','ernan','zhaiyi']) {
