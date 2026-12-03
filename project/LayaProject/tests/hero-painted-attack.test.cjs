@@ -16,6 +16,7 @@ const art = {
         return f.rotated ? { ...f, rect: { ...f.rect, w: f.rect.h, h: f.rect.w } } : f;
     },
     ready: () => true,
+    get: id => { assert(frames[id], id); return id; },
     animation: id => { assert(clips.has(id), id); return clips.get(id); },
     frameId: SpriteFrames.prototype.frameId,
     applyFrame: (sprite, id, width) => { sprite.frame = id; sprite.width = width; }
@@ -117,11 +118,18 @@ test('four directional painted melee clips show their contact poses on simulated
 test('current Zhizhuo uses one bottle contact and rotates through four orthogonal poses', () => {
     const { HeroVisuals } = read('view/HeroVisuals');
     class Sprite {
-        graphics = { drawEllipse() {}, clear() {}, drawPoly() {}, drawLines() {} };
+        textures = [];
+        graphics = {
+            drawEllipse() {}, clear: () => { this.textures.length = 0; }, drawPoly() {}, drawLines() {},
+            drawTexture: (...parameters) => this.textures.push(parameters)
+        };
         pos(x, y) { this.x = x; this.y = y; }
     }
-    global.Laya = { Sprite, Rectangle: class {} };
-    const world = { addChild() {} }, layout = { worldY: y => y }, normalPace = 2.4;
+    global.Laya = { Sprite, Rectangle: class {}, Matrix: class {
+        constructor(a, b, c, d, tx, ty) { Object.assign(this, { a, b, c, d, tx, ty }); }
+    } };
+    const nodes = new Map();
+    const world = { addChild(node) { nodes.set(node.name, node); } }, layout = { worldY: y => y }, normalPace = 2.4;
     const spin = art.animation('hero_zhizhuo_spin_loop');
     assert.deepEqual(spin.frameIds, ['down', 'right', 'up', 'right'].flatMap(direction =>
         [0, 1].map(pose => 'hero_zhizhuo_spin_' + direction + '_' + pose)));
@@ -161,6 +169,10 @@ test('current Zhizhuo uses one bottle contact and rotates through four orthogona
                 assert.equal(view.body.frame, spin.frameIds[index]);
                 assert.equal(view.body.scaleX, index >= 6 ? -1 : 1);
                 assert.deepEqual(hero.position, anchor);
+                const ghosts = nodes.get('HeroBottleSwings').textures;
+                assert.equal(ghosts.length, 5);
+                assert(ghosts.every(([id,,,length]) => id === 'fx_zhizhuo_bottle_trail' && length === ghosts[0][3]));
+                assert(ghosts.every((ghost, i) => i === 0 || ghost[5].tx > ghosts[i - 1][5].tx));
                 if (event?.phase === 'pulse') {
                     pulses.push(elapsed);
                     assert.deepEqual(event.hurt.map(enemy => enemy.seq), [1, 3, 4, 5]);

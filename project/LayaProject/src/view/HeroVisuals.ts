@@ -23,7 +23,11 @@ const ART = {
     arcRadius: 66, arcHeight: .72, arcTime: .19, arcSamples: 16, arcHalfSweep: 1.17, bladeWidth: 19
 } as const;
 /** 腰高和宽度按角色画布换算，与两瓶水平伸展的瓶底位置对齐。 */
-const WHIRL_ART = { lift: .375, reach: .54, ellipse: .31, ribbon: .15, sweep: 2.65, curls: 3, flashTime: .10 } as const;
+const WHIRL_ART = {
+    lift: .40, reach: .62, ellipse: .36, ribbon: .25, sweep: 2.79, curls: 4, flashTime: .10,
+    bottle: "fx_zhizhuo_bottle_trail", bottleLength: .225, bottleWidth: .084, bottleGripOrbit: .42,
+    bottleTrail: [1, .75, .57, .43, .32]
+} as const;
 
 export class HeroVisuals {
     readonly body = new Laya.Sprite();
@@ -144,7 +148,7 @@ export class HeroVisuals {
                 const elapsed = nightPose!.motionSeconds / battle!.normalPace;
                 const sweep = elapsed / ZHIZHUO_WHIRL.turnSeconds * Math.PI * 2;
                 const flash = this.whirlContactSince !== null && time - this.whirlContactSince < WHIRL_ART.flashTime;
-                const energy = flash ? "#fff6bd" : "#e4fff8";
+                const energy = flash ? "#fff0b1" : "#ff8877";
                 // 两道风各从一只瓶底拖出。弧线由宽变细，并随向后旋转向外抬升。
                 for (const half of [0, 1]) {
                     const layer = half ? behind : g;
@@ -155,7 +159,7 @@ export class HeroVisuals {
                             const cos = Math.cos(a), sin = Math.sin(a);
                             if ((sin < 0 ? 1 : 0) !== half) continue;
                             const coreX = cos * radius * (1 + .08 * t);
-                            const coreY = sin * height - radius * .31 * t ** 1.5;
+                            const coreY = sin * height - radius * .48 * t ** 1.5;
                             const sweepWidth = width * WHIRL_ART.ribbon * Math.sin(t * Math.PI) ** .75 * (1 - .55 * t);
                             front.push(coreX + cos * sweepWidth * .52, coreY + sweepWidth * .57);
                             back.unshift(coreX - cos * sweepWidth * .58, coreY - sweepWidth * .62);
@@ -163,7 +167,7 @@ export class HeroVisuals {
                             inner.unshift(coreX - cos * sweepWidth * .33, coreY - sweepWidth * .12);
                         }
                         if (core.length >= 6) {
-                            layer.drawPoly(x, center, front.concat(back), half ? "rgba(53,184,164,.56)" : "rgba(71,214,192,.79)");
+                            layer.drawPoly(x, center, front.concat(back), half ? "rgba(149,26,42,.59)" : "rgba(226,36,42,.85)");
                             layer.drawPoly(x, center, core.concat(inner), energy);
                         }
                     }
@@ -176,7 +180,19 @@ export class HeroVisuals {
                         const expanded = radius * (1.05 + .17 * Math.sin(t * Math.PI));
                         air.push(Math.cos(bend) * expanded, Math.sin(bend) * height - radius * (.09 + .39 * t * t));
                     }
-                    layer.drawLines(x, center, air, i === 0 ? "rgba(232,255,248,.86)" : "rgba(133,225,210,.64)", radius * .046);
+                    layer.drawLines(x, center, air, i === 0 ? "rgba(255,171,139,.93)" : "rgba(240,65,62,.72)", radius * .055);
+                }
+                // 瓶影固定在近侧五个方向，用原瓶身保持各角度的完整长度和瓶颈形状。
+                const trail = WHIRL_ART.bottleTrail, count = trail.length;
+                const leading = Math.floor(elapsed / ZHIZHUO_WHIRL.turnSeconds * 2 * count) % count;
+                const bottle = this.art.get(WHIRL_ART.bottle);
+                const bottleLength = width * WHIRL_ART.bottleLength, bottleWidth = width * WHIRL_ART.bottleWidth;
+                for (let i = 0; i < count; i++) {
+                    const a = Math.PI * (1 - i / (count - 1)), cos = Math.cos(a), sin = Math.sin(a);
+                    const grip = width * WHIRL_ART.bottleGripOrbit;
+                    const transform = new Laya.Matrix(cos, sin, -sin, cos, x + cos * grip, center + sin * height * .30);
+                    g.drawTexture(bottle, 0, -bottleWidth / 2, bottleLength, bottleWidth, transform,
+                        trail[(leading - i + count) % count]);
                 }
                 depth.push({ id: this.whirlBehind.name, y: foot - .005, node: this.whirlBehind });
                 top = foot + height;
