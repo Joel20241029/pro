@@ -335,8 +335,10 @@ export function drawHeroDraw(ctx: PanelContext, s: GameState, p: Panel, availabl
             }
             return true;
         }, finish)).pos(30, 154);
-        const skip = ctx.ui.centerButton(box, "跳过动画", height - 97, () => finish(true), C.green, true, 244, 70);
-        skip.name = "HeroDrawSkip";
+        if (!s.openingGuide || s.openingGuide.complete) {
+            const skip = ctx.ui.centerButton(box, "跳过动画", height - 97, () => finish(true), C.green, true, 244, 70);
+            skip.name = "HeroDrawSkip";
+        }
         return;
     }
     ctx.ui.backButton(box, back);

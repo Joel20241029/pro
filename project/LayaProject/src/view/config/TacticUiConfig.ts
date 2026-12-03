@@ -16,7 +16,7 @@ export const TACTIC_UI = {
     }
 } as const;
 
-/** 分波解锁演出与左侧入口共用图标和身份，调整顺序须同时检查飞行落点。 */
+/** 分波解锁演出和两侧入口共用图标与身份。此处顺序用于解锁，界面各列独立排位。 */
 export const SIDE_FEATURES = [
     { title: "排行", name: "RankingButton", panel: "ranking", icon: "icon_trophy", unlock: "好友守村榜" },
     { title: "战技", name: "TacticsButton", panel: "tactics", icon: "icon_tactic_scroll", unlock: "守村战技" },

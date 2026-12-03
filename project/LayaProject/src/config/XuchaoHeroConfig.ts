@@ -4,6 +4,8 @@ export const XUCHAO_LEGACY_RULES = "XUCHAO_V1" as const;
 export const XUCHAO_SHORT_COOLDOWN_RULES = "XUCHAO_V2" as const;
 /** V3 用于 1.0.229 新开的守夜。 */
 export const XUCHAO_RULES = "XUCHAO_V3" as const;
+/** 战场召唤是独立的开夜快照，避免续接旧夜时改变两名角色的进场时序。 */
+export const XUCHAO_FIELD_SUMMON = "FIELD_SUMMON_V1" as const;
 
 /** 可吞噬目标的命中概率与成功后的锁定时间，分别以百分比和战斗秒计。旧行冻结，避免续接时改变击杀结果。 */
 export const XUCHAO_DEVOUR = {
@@ -11,7 +13,7 @@ export const XUCHAO_DEVOUR = {
     [XUCHAO_SHORT_COOLDOWN_RULES]: { chance: 3, cooldown: 5 },
     [XUCHAO_RULES]: { chance: 30, cooldown: 5 }
 } as const;
-export type XuchaoNight = { rules: keyof typeof XUCHAO_DEVOUR; summonDamage: number };
+export type XuchaoNight = { rules: keyof typeof XUCHAO_DEVOUR; summonDamage: number; arrival?: typeof XUCHAO_FIELD_SUMMON };
 
 export function isXuchaoRules(rules: unknown): rules is XuchaoNight["rules"] {
     return typeof rules === "string" && Object.prototype.hasOwnProperty.call(XUCHAO_DEVOUR, rules);
@@ -36,8 +38,10 @@ export const XUCHAO = {
     tour: { fightSeconds: 54, restSeconds: 10 },
     summon: {
         name: "特浪·普", spritePrefix: "hero_telang", damage: 48, heightScale: 1.2,
-        // 与召唤师共用席位；放大结束后才走动。120% 的外观大小只影响表现。
+        // 旧夜使用开战即召唤的模拟时长。120% 的外观大小在两套规则中相同。
         spawnSeconds: 1.2, walkSpeed: 155, offset: 28, leash: 270,
+        // 战场停稳后展示 2 个实际秒。演出时拉开两人脚点，避免同一排的立绘互相遮住。
+        fieldArrival: { seconds: 2, sideGap: 78 },
         reach: 65, interval: 2.4, windup: .30, pose: .70,
         // 吞噬使用独立随机流，以便按原守夜快照确定性续接。
         randomDomain: 0x544c4456

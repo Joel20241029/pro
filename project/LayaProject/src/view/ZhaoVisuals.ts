@@ -91,14 +91,13 @@ export class ZhaoVisuals {
             const side = direction === "left" || direction === "right";
             const moving = active ? active.phase === "ridingOut" || active.phase === "ridingBack" || active.walking
                 : this.stroll.walking;
-            const root = `${ZHAO.spritePrefix}_${direction}`;
+            const mirror = direction === "left";
+            const root = `${ZHAO.spritePrefix}_${mirror ? "right" : direction}`;
             const phase = Math.floor(clock / WORLD_ART.villageActor.walkCycleSeconds * FX.wheelPhases) % FX.wheelPhases;
-            let mirror = false;
             let frame = root + (side ? `_roll_0${moving ? phase : 0}` : "_idle");
             if (active && active.attackAt !== null) {
                 if (side && (active.flight || tick > active.attackAt)) {
-                    frame = ZHAO.spritePrefix + `_right_attack_0${active.flight ? 2 + Number(tick > active.flight.start) : 1}`;
-                    mirror = direction === "left";
+                    frame = root + `_attack_0${active.flight ? 2 + Number(tick > active.flight.start) : 1}`;
                 }
                 if (!active.flight) {
                     const progress = Math.min(1, (tick - active.attackAt) * RULE.step / ZHAO.windupSeconds);

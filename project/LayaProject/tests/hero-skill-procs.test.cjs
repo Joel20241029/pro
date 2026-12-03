@@ -1,0 +1,129 @@
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const load = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
+const { HERO_SKILLS: S } = load('config/HeroSkillConfig');
+const { HERO, SONGLEI } = load('config/HeroConfig');
+const { RULE, NIGHT_PACE } = load('config/RuleConfig');
+const { appearanceSeed } = load('game/EnemySeed');
+const { roadFor } = load('game/BattleRoad');
+const { HeroSortie } = load('game/HeroSortie');
+const { DeliverySortie, deliveryEnemySlow } = load('game/DeliverySortie');
+const { ZhaiyiSortie, effectiveEnemyMaxHp } = load('game/ZhaiyiSortie');
+const { ErnanSortie } = load('game/ErnanSortie');
+const { ErbaiSortie } = load('game/ErbaiSortie');
+const { XuchaoSortie } = load('game/XuchaoSortie');
+const { XUCHAO_RULES } = load('config/XuchaoHeroConfig');
+const { WAVE_RHYTHM } = load('config/DefenseConfig');
+const { ZHAO_OUTLET_RETURN } = load('config/ZhaoHeroConfig');
+const clock = seconds => Math.round(seconds * NIGHT_PACE.normal / RULE.step);
+const mode = WAVE_RHYTHM.cardTuned;
+const road = roadFor();
+const origin = { x: 350, y: 600 };
+const foe = (seq, x = 0, y = -18, kind = 'enemy_raider') => ({
+    enemy: { seq, kind, hp: 1000, maxHp: 1000, progress: 10, appearanceSeed: 13 },
+    at: { x: origin.x + x, y: origin.y + y }
+});
+function rollAt(enemy, domain, tick, value, ...extra) {
+    const seed = Array.from({ length: 4096 }, (_, i) => i).find(i => appearanceSeed(domain, i, enemy.seq, tick, ...extra) % 100 === value);
+    assert.notEqual(seed, undefined);
+    enemy.appearanceSeed = seed;
+}
+const eye = target => ({ at: target.at, from: origin, seq: target.enemy.seq, start: 0, landing: 0, direction: 'UP' });
+
+test('new launch controls share a real four-second boss recovery, and normal lightning chains to two live enemies', () => {
+    const tick = 96;
+    const song = new HeroSortie(10, true, undefined, true, SONGLEI.actorId, undefined, road, mode, 1, 1, undefined, clock);
+    Object.assign(song.position, origin);
+    song.attackAt = tick - 1;
+    const [first, second, third] = [foe(1), foe(2, -22), foe(3, 22)];
+    rollAt(first.enemy, 0x50415241, tick, S.songlei.chance, 0);
+    assert.equal(song.strike(tick, [first, second, third], 0).electricChain, undefined);
+    rollAt(first.enemy, 0x50415241, tick + 1, S.songlei.chance - 1, 0);
+    assert.equal(song.strike(tick + 1, [first, second, third], 0).electricChain.length, 3);
+    assert.equal(first.enemy.paralyzedUntil - tick - 1, clock(S.songlei.duration));
+    assert.equal(second.enemy.paralyzedUntil - tick - 1, clock(S.songlei.chainDuration));
+    assert.equal(song.attackAt, tick - 1);
+
+    const boss = foe(4, 0, -18, 'enemy_chief');
+    rollAt(boss.enemy, 0x50415241, tick, S.songlei.chance - 1, 0);
+    song.strike(tick, [boss], 0);
+    assert.equal(boss.enemy.paralyzedUntil, tick + clock(S.songlei.bossDuration));
+    const zhao = new DeliverySortie(10, true, true, true, ZHAO_OUTLET_RETURN, undefined, road, mode, 1, false, 1, clock);
+    const ready = boss.enemy.hardControlReadyAt;
+    assert.equal(ready, boss.enemy.paralyzedUntil + clock(S.bossControlRecovery));
+    rollAt(boss.enemy, 0x5a48414f, ready - 1, S.zhao.bossChance - 1);
+    zhao.land(eye(boss), [boss], ready - 1);
+    assert.equal(boss.enemy.zhaoLift, undefined);
+    rollAt(boss.enemy, 0x5a48414f, ready, S.zhao.bossChance - 1);
+    zhao.land(eye(boss), [boss], ready);
+    assert.equal(boss.enemy.zhaoLift.until, ready + 1 + clock(S.zhao.bossDuration));
+    assert.equal(boss.enemy.hardControlReadyAt, boss.enemy.zhaoLift.until + clock(S.bossControlRecovery));
+});
+
+test('the new ground procs roll once and apply integer-second statuses to the intended targets', () => {
+    const delivery = new DeliverySortie(10, true, true, false, undefined, undefined, road, mode, 1, false, 1, clock);
+    const tick = clock(2);
+    const primary = foe(11);
+    rollAt(primary.enemy, 0x44525553, tick, S.delivery.chance - 1);
+    const flight = { ...eye(primary), landing: tick };
+    const outer = foe(12, delivery.rules.radius + 12);
+    const bomb = delivery.land(flight, [primary, outer], tick);
+    assert(bomb.rush);
+    assert.equal(bomb.hurt.length, 2);
+    assert.equal(deliveryEnemySlow(primary.enemy, tick + clock(S.delivery.duration)), S.delivery.slowPercent / 100);
+    assert.equal(deliveryEnemySlow(primary.enemy, tick + clock(S.delivery.duration) + 1), 0);
+    assert.equal(delivery.land(flight, [primary, outer], tick + 1).rush, undefined);
+
+    const ernan = new ErnanSortie(12, undefined, road, mode, 1, clock);
+    Object.assign(ernan.position, origin);
+    const noodles = [foe(21), foe(22, 4), foe(23, -4), foe(24, 5)];
+    rollAt(noodles[0].enemy, 0x45524e41, tick, S.ernan.chance - 1);
+    assert(ernan.strike(tick, noodles).spiceApplied);
+    assert.equal(noodles.filter(t => t.enemy.ernanSpiceUntil === tick + clock(S.ernan.duration)).length, S.ernan.targets);
+
+    const zhaiyi = new ZhaiyiSortie(12, undefined, road, mode, 1, 1, clock);
+    Object.assign(zhaiyi.position, origin);
+    const sour = foe(31);
+    rollAt(sour.enemy, 0x5a484142, tick, S.zhaiyi.auraChance - 1);
+    const aura = zhaiyi.pulseAura([sour], tick);
+    assert(aura.boosted);
+    assert.equal(zhaiyi.auraRadius, S.zhaiyi.auraRadius);
+    zhaiyi.pulseAura([sour], tick + clock(S.zhaiyi.auraDuration));
+    assert.equal(zhaiyi.auraBoosted, false);
+    zhaiyi.targetSeq = sour.enemy.seq;
+    rollAt(sour.enemy, 0x5a484149, tick, S.zhaiyi.weaknessChance - 1);
+    assert(zhaiyi.strike(tick, [sour]).weakened);
+    assert.equal(effectiveEnemyMaxHp(sour.enemy, tick), 850);
+    assert.equal(effectiveEnemyMaxHp(sour.enemy, tick + clock(S.zhaiyi.weaknessDuration)), 1000);
+});
+
+test('heavy blows honor their damage and target floor, devour honors probability and excludes bosses', () => {
+    const tick = clock(5);
+    const erbai = new ErbaiSortie(100, [], road, undefined, 1, 1, 1, true, 1, clock);
+    Object.assign(erbai.position, origin);
+    const targets = [foe(41), foe(42, -4), foe(43, 4)];
+    erbai.targetSeq = targets[0].enemy.seq;
+    erbai.attackAt = tick - 10;
+    erbai.contactPending = true;
+    rollAt(targets[0].enemy, 0x45524248, tick, S.erbai.chance - 1);
+    const heavy = erbai.updateSwing(tick, targets);
+    assert(heavy.heavy);
+    assert.equal(heavy.hurt.length, S.erbai.targets);
+    assert(heavy.hurt.every(e => e.hp === 1000 - (100 + S.erbai.damageBonus)));
+    assert.equal(erbai.heavyReadyAt, tick + clock(S.erbai.cooldown));
+
+    const caster = new XuchaoSortie(6, { rules: XUCHAO_RULES, summonDamage: 30 }, road, 7, 36, 1, clock);
+    Object.assign(caster.owner.position, origin);
+    Object.assign(caster.summon.position, origin);
+    const meal = foe(51), boss = foe(52, 0, -18, 'enemy_chief');
+    const blow = (target, at) => {
+        caster.summonAttack = { start: at - 4, hit: at, finish: at + 7, seq: target.enemy.seq, aim: target.at };
+        return caster.advanceSummon(at, [target], { at: origin }).swallowed;
+    };
+    caster.devourRandom.range = () => S.xuchao.devourChance;
+    assert.equal(blow(meal, tick), false);
+    caster.devourRandom.range = () => S.xuchao.devourChance - 1;
+    assert.equal(blow(boss, tick + 1), false);
+    assert.equal(blow(meal, tick + 1), true);
+    assert.equal(caster.devourReadyAt, tick + 1 + clock(S.xuchao.devourCooldown));
+});

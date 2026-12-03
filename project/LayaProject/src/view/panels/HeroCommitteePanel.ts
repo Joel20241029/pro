@@ -15,6 +15,7 @@ import { ernanDamage } from "../../game/ErnanSortie";
 import { ZHAO } from "../../config/ZhaoHeroConfig";
 import { DELIVERY_HERO as DELIVERY } from "../../config/DeliveryHeroConfig";
 import { HERO, SONGLEI, ZHIZHUO_WHIRL } from "../../config/HeroConfig";
+import { HERO_SKILL_RULES, HERO_SKILLS as SKILL } from "../../config/HeroSkillConfig";
 import type { GameState, HeroChoice } from "../../game/GameState";
 import { deliveryDamage, zhaoDamage } from "../../game/DeliverySortie";
 import { heroStrikeDamage } from "../../game/HeroSortie";
@@ -35,6 +36,7 @@ type RosterEntry = {
 const pressureActions = (s: GameState) => heroPressureAction(heroCombatMode(s.wave?.rhythm));
 const effects = (s: GameState) => straightHeroEffects(heroCombatMode(s.wave?.rhythm));
 const seconds = (s: GameState, duration: number) => secondsAtBattlePace(duration, nightPace(s.night));
+const usesNewSkills = (s: GameState) => !s.night || s.night.heroSkills === HERO_SKILL_RULES;
 const ROSTER: readonly RosterEntry[] = [
     { id: HERO.actorId, name: HERO.name, spritePrefix: HERO.spritePrefix,
         skill: ZHIZHUO_WHIRL.name,
@@ -45,6 +47,11 @@ const ROSTER: readonly RosterEntry[] = [
                 ? `最多 ${ZHIZHUO_WHIRL.legacyTargets} 只圈内地面怪物` : "圈内所有地面怪物";
             const hits = newSwing ? ZHIZHUO_WHIRL.formerHitsPerSwing : 1;
             const bossDamage = Math.floor(damage * HERO.duel.bossMultiplier * (effects(s)?.bottleBossBoost ?? 1));
+            if (usesNewSkills(s)) return [
+                `挥瓶命中并收招后有 ${SKILL.zhizhuo.chance}% 概率发动旋风，原地转 ${SKILL.zhizhuo.duration} 秒`,
+                `每秒扫 ${SKILL.zhizhuo.sweepsPerSecond} 次，击中圈内所有地面怪物，单次伤害 ${amount(Math.floor(damage * ZHIZHUO_WHIRL.damageMultiplier))}`,
+                `收招后冷却 ${SKILL.zhizhuo.cooldown} 秒，首领也能被扫中`
+            ].join("\n");
             return [
                 `每 ${seconds(s, Math.round(HERO.duel.interval * (effects(s)?.bottleInterval ?? 1) / RULE.step) * RULE.step)} 秒${newSwing ? HERO.attackName : HERO.legacyAttackName}${pressureActions(s) ? "，可同时扫到附近怪物" : "，瞄准同一敌人"}`,
                 `单次命中伤害 ${amount(damage * hits)}，对首领 ${amount(bossDamage * hits)}`,
@@ -58,41 +65,61 @@ const ROSTER: readonly RosterEntry[] = [
         lore: HERO.lore },
     { id: DELIVERY.actorId, name: DELIVERY.name, spritePrefix: DELIVERY.spritePrefix,
         skill: DELIVERY.attackName,
-        describe: (s, attack) => [
+        describe: (s, attack) => (usesNewSkills(s) ? [
+            `纸袋直击伤害 ${amount(attack ?? deliveryDamage(s.day, s.wave?.rhythm))}，落地可溅射减速`,
+            `命中有 ${SKILL.delivery.chance}% 概率加急爆包，爆炸范围增大 ${SKILL.delivery.radiusBonus}%`,
+            `普通怪减速 ${SKILL.delivery.slowPercent}%，持续 ${SKILL.delivery.duration} 秒，爆包冷却 ${SKILL.delivery.cooldown} 秒`
+        ] : [
             `每 ${seconds(s, DELIVERY.solo.intervalSeconds * (pressureActions(s)?.deliveryInterval ?? 1))} 秒一投，直击 ${amount(attack ?? deliveryDamage(s.day, s.wave?.rhythm))}`,
             `最多溅射 ${DELIVERY.solo.splashTargets + (effects(s)?.deliveryExtraTargets ?? 0)} 只，各受 ${Math.round((effects(s)?.deliverySplashRatio ?? DELIVERY.solo.splashRatio) * 100)}% 伤害`,
             `命中减速 ${Math.round(DELIVERY.patrol.slow * 100)}%，持续 ${seconds(s, DELIVERY.patrol.slowSeconds)} 秒`
-        ].join("\n"),
+        ]).join("\n"),
         lore: DELIVERY.lore },
     { id: SONGLEI.actorId, name: SONGLEI.name, spritePrefix: SONGLEI.spritePrefix,
         skill: SONGLEI.attackName,
-        describe: (s, attack) => [
+        describe: (s, attack) => (usesNewSkills(s) ? [
+            `单棍伤害 ${amount(attack ?? heroStrikeDamage(s.day, s.wave?.rhythm, true, true))}，有 ${SKILL.songlei.chance}% 概率触发连锁`,
+            `主目标麻痹 ${SKILL.songlei.duration} 秒，附近最多 ${SKILL.songlei.chainTargets} 只普通怪各麻痹 ${SKILL.songlei.chainDuration} 秒`,
+            `首领麻痹 ${SKILL.songlei.bossDuration} 秒，恢复后有 ${SKILL.bossControlRecovery} 秒硬控间隔`
+        ] : [
             `先打最靠近城门的怪物，麻痹后换目标`,
             `单棍伤害 ${amount(attack ?? heroStrikeDamage(s.day, s.wave?.rhythm, true, true))}，存活的主目标有 ${effects(s)?.paralysisChance ?? SONGLEI.paralysis.chancePercent}% 概率麻痹`,
             `普通怪停步 ${seconds(s, SONGLEI.paralysis.seconds)} 秒，首领 ${seconds(s, SONGLEI.paralysis.bossSeconds)} 秒`
-        ].join("\n"),
+        ]).join("\n"),
         lore: SONGLEI.lore },
     { id: ZHAO.actorId, name: ZHAO.name, spritePrefix: ZHAO.spritePrefix, skill: ZHAO.attackName,
-        describe: (s, attack) => [
+        describe: (s, attack) => (usesNewSkills(s) ? [
+            `震波命中普通怪有 ${SKILL.zhao.chance}% 概率抬起附近最多 ${1 + SKILL.zhao.extraLiftTargets} 只，持续 ${SKILL.zhao.duration} 秒`,
+            `首领有 ${SKILL.zhao.bossChance}% 概率被单独抬起 ${SKILL.zhao.bossDuration} 秒`,
+            `首领落地后有 ${SKILL.bossControlRecovery} 秒硬控间隔，落地追加 ${Math.round((effects(s)?.fallRatio ?? ZHAO.lift.fallRatio) * 100)}% 伤害`
+        ] : [
             `远程主目标伤害 ${amount(attack ?? zhaoDamage(s.day, s.wave?.rhythm))}`,
             `${effects(s)?.liftChance ?? ZHAO.lift.chancePercent}% 概率升空停步，落地追加 ${Math.round((effects(s)?.fallRatio ?? ZHAO.lift.fallRatio) * 100)}% 摔落伤害`,
             pressureActions(s) ? `震波溅射附近 ${pressureActions(s)!.zhaoSplashTargets} 只，主目标可抬回入口` : "抬高后送回统一刷怪入口，落地再受伤"
-        ].join("\n"),
+        ]).join("\n"),
         lore: ZHAO.lore },
     { id: ERNAN.actorId, name: ERNAN.name, spritePrefix: ERNAN.spritePrefix, skill: ERNAN.attackName,
-        describe: (s, attack) => [
+        describe: (s, attack) => (usesNewSkills(s) ? [
+            `中距离横扫，主目标伤害 ${amount(attack ?? ernanDamage(s.day, s.wave?.rhythm))}`,
+            `命中有 ${SKILL.ernan.chance}% 概率给最多 ${SKILL.ernan.targets} 只存活目标加辣，持续 ${SKILL.ernan.duration} 秒`,
+            `二楠和塔对加辣目标伤害提高 ${SKILL.ernan.damageBonus}%，再次加辣刷新时长`
+        ] : [
             `中距离横扫，主目标伤害 ${amount(attack ?? ernanDamage(s.day, s.wave?.rhythm))}`,
             `存活的主目标有 ${effects(s)?.spiceChance ?? ERNAN.spice.chancePercent}% 几率加辣，二楠与塔对其伤害 +${Math.round(((effects(s)?.spiceMultiplier ?? ERNAN.spice.multiplier) - 1) * 100)}%`,
             `加辣持续 ${seconds(s, ERNAN.spice.seconds)} 秒，重复触发刷新`
-        ].join("\n"),
+        ]).join("\n"),
         lore: ERNAN.lore },
     { id: ZHAIYI.actorId, name: ZHAIYI.name, spritePrefix: ZHAIYI.spritePrefix, skill: ZHAIYI.auraName,
-        describe: (s, attack) => [
+        describe: (s, attack) => (usesNewSkills(s) ? [
+            `光环每秒扣圈内怪物原始最大生命的 ${SKILL.zhaiyi.auraDamagePercent}%`,
+            `圈内有敌人时有 ${SKILL.zhaiyi.auraChance}% 概率强化恶臭 ${SKILL.zhaiyi.auraDuration} 秒，范围和伤害增加，结束后冷却 ${SKILL.zhaiyi.auraCooldown} 秒`,
+            `下砸有 ${SKILL.zhaiyi.weaknessChance}% 概率压低生命上限 ${SKILL.zhaiyi.weaknessPercent}%，首领 ${ZHAIYI.weakness.bossPercent}%，持续 ${SKILL.zhaiyi.weaknessDuration} 秒`
+        ] : [
             `贴身下砸，单次伤害 ${amount(attack ?? zhaiyiDamage(s.day, s.wave?.rhythm))}`,
             `光环每 ${seconds(s, Math.round(ZHAIYI.aura.seconds * (effects(s)?.auraCadence ?? 1) / RULE.step) * RULE.step)} 秒扣圈内怪物原始最大生命的 ${effects(s)?.auraPercent ?? ZHAIYI.aura.percent}%`,
             `普攻有 ${effects(s)?.weaknessChance ?? ZHAIYI.weakness.chancePercent}% 概率压低上限 ${ZHAIYI.weakness.percent}%，首领 ${ZHAIYI.weakness.bossPercent}%`,
             `持续 ${seconds(s, ZHAIYI.weakness.seconds)} 秒，可刷新，到期不回血`
-        ].join("\n"),
+        ]).join("\n"),
         lore: ZHAIYI.lore },
     { id: ERBAI.actorId, name: ERBAI.name, spritePrefix: ERBAI.spritePrefix, skill: ERBAI.skill,
         describe: (s, attack) => {
@@ -103,14 +130,22 @@ const ROSTER: readonly RosterEntry[] = [
             return [
                 `${now}　基础伤害 ${amount(attack ?? erbaiDamage(s.day, s.wave?.rhythm))}`,
                 "开战数在册村民，孩子和老人也计入。",
-                softened ? `当前伤害与攻速倍率 ×${multiplier.toFixed(2)}，最多攻击 ${targets} 只。`
+                softened ? `当前伤害与攻速为基础的 ${Math.round(multiplier * 100)}%，普通挥棒最多打 ${targets} 只。`
                     : "女多几人，伤害与攻速就乘几，男多则除以人数差。",
+                ...(usesNewSkills(s) ? [
+                    `命中有 ${SKILL.erbai.chance}% 概率出重棒，伤害提高 ${SKILL.erbai.damageBonus}%，能扫至少 ${SKILL.erbai.targets} 个目标，冷却 ${SKILL.erbai.cooldown} 秒`
+                ] : []),
             ].join("\n");
         },
         lore: ERBAI.lore },
     { id: XUCHAO.actorId, name: XUCHAO.name, spritePrefix: XUCHAO.spritePrefix, skill: XUCHAO.attackName,
         describe: (s, attack) => {
             const devour = XUCHAO_DEVOUR[s.night?.xuchao?.rules ?? XUCHAO_RULES];
+            if (usesNewSkills(s)) return [
+                `能量波伤害 ${amount(attack ?? XUCHAO.damage)}。抵达战场后召出${XUCHAO.summon.name}，随后一同作战。`,
+                `发射时有 ${SKILL.xuchao.buffChance}% 概率让同伴攻速和伤害提高 ${SKILL.xuchao.buffBonus}%，持续 ${SKILL.xuchao.buffDuration} 秒`,
+                `双拳命中普通怪有 ${SKILL.xuchao.devourChance}% 概率吞噬，成功后冷却 ${SKILL.xuchao.devourCooldown} 秒。首领免疫。`
+            ].join("\n");
             return [
                 `单体能量波伤害 ${amount(attack ?? XUCHAO.damage)}。入夜后${XUCHAO.summon.name}随他出战。`,
                 `双拳伤害 ${amount(xuchaoSummonAttackAt(s.heroCards?.living[XUCHAO.actorId]?.stars ?? 1))}。命中普通怪有 ${devour.chance}% 概率吞噬，成功后冷却 ${seconds(s, devour.cooldown)} 秒。首领免疫。`,

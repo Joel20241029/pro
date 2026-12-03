@@ -49,14 +49,12 @@ export class GameView {
     private anchoredTip = new AnchoredTip(this.art);
     private reminder = new StartNightReminder(this.art);
     private openingGuide = new OpeningGuide(this.art, this.ui);
-    private openingTestButton?: Laya.Sprite;
+    private familyGuideDone = { marriage: false, birth: false };
     private guideInventory: ReturnType<typeof backpackInventory>;
     private weakGuides = {
         start: new StarterGuide(this.game.guides.track("nightAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.firstNight }]),
         cast: new StarterGuide(this.game.guides.track("castAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.cast }]),
         build: new StarterGuide(this.game.guides.track("buildAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.build }]),
-        family: new StarterGuide(this.game.guides.track("marriageAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.family }]),
-        birth: new StarterGuide(this.game.guides.track("birthAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.family }]),
         essence: new StarterGuide(this.game.guides.track("essenceAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.life }]),
         people: new StarterGuide(this.game.guides.track("workerAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.people }]),
         items: new StarterGuide(this.game.guides.track("backpackAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.backpack }]),
@@ -130,15 +128,6 @@ export class GameView {
         this.reminder.stackingRoot = true;
         this.root.addChild(this.reminder);
         this.ui.bindClick(this.reminder, () => this.panels.open({ type: "start" }));
-        this.openingGuide.zIndex = 8;
-        this.root.addChild(this.openingGuide);
-        if (this.game.testEntryEnabled) {
-            // 测试首抽从独立入口进入，普通引导遮罩仍只放行当前目标。
-            const entry = this.ui.button(this.root, "测试", 0, 0, 104, () => this.panels.open({ type: "testTools" }), C.gold, 64);
-            entry.name = "OpeningTestTools"; entry.visible = false;
-            entry.stackingRoot = true; entry.zIndex = this.openingGuide.zIndex + 1;
-            this.openingTestButton = entry;
-        }
         for (const [id, guide] of Object.entries(this.weakGuides)) {
             guide.node.name = `VillageTip:${id}`;
             for (const layer of [guide.spotlight, guide.node]) {
@@ -157,6 +146,8 @@ export class GameView {
         this.handSpeed.node.stackingRoot = true;
         this.handSpeed.node.zIndex = this.results.layer.zIndex + 1;
         this.root.addChild(this.handSpeed.node);
+        this.openingGuide.zIndex = this.handSpeed.node.zIndex + 1;
+        this.root.addChild(this.openingGuide);
         this.overlay.size(720, this.layout.height);
         this.overlay.mouseEnabled = true;
         this.overlay.mouseThrough = true;
@@ -179,8 +170,9 @@ export class GameView {
         this.tip.pos(360, (next.safeTop + next.safeBottom) / 2);
         this.panels.relayout(next);
         const panel = this.panels.current?.type;
+        const familyOpen = panel === "families" || panel === "spendConfirm" && this.panels.current?.back?.type === "families";
         const travelerOpen = this.overlay.numChildren > 0 && this.overlay.getChildAt(0).name === `panel:${TRAVELER_TITLE}`;
-        this.refresh(panel !== "person" && panel !== "ancestor" && !travelerOpen);
+        this.refresh(panel !== "person" && panel !== "ancestor" && !travelerOpen && !familyOpen);
     }
     refresh(preserveOverlay = false) {
         const s = this.game.state;
@@ -200,6 +192,9 @@ export class GameView {
             for (const guide of Object.values(this.weakGuides)) guide.resetProgress();
         }
         for (const guide of Object.values(this.weakGuides)) guide.syncProgress();
+        if (s?.phase === "DAY" && s.completed >= 2 && !actionHintsBlocked(this.game)) {
+            this.familyGuideDone = { marriage: this.panels.guideSeen("marriageAction"), birth: this.panels.guideSeen("birthAction") };
+        }
         this.guideInventory = s?.phase === "DAY" ? backpackInventory(this.game) : undefined;
         const essence = this.game.takeEssenceFeedback();
         if (this.game.takePurchaseFeedback() && this.panels.current?.type === "itemOffer") {
@@ -253,6 +248,7 @@ export class GameView {
         if (s && this.hud.tacticBadge && !this.tacticNotices.unread && !tacticActionReady(s)) this.hud.tacticBadge.visible = false;
         this.updateActors();
         this.handSpeed.update(this.layout, 0, this.overlay.numChildren > 0, this.results.playingFinalImpact);
+        this.updateOpeningGuide(!this.game.pauses.has("BACKGROUND") && !this.game.pauses.has("DISABLED") && !this.results.active && !actionHintsBlocked(this.game));
     }
     update(delta: number) {
         const active = !this.game.pauses.has("BACKGROUND") && !this.game.pauses.has("DISABLED");
@@ -274,57 +270,122 @@ export class GameView {
         this.updateGuides(active, visualDelta);
     }
 
+    private updateOpeningGuide(free: boolean) {
+        const s = this.game.state, panel = this.panels.current;
+        if (!free || panel?.type === "testTools" || s?.phase !== "DAY" || !s.openingGuide || s.openingGuide.complete) {
+            if (free && this.updateFamilyGuide()) return true;
+            this.openingGuide.hide();
+            return false;
+        }
+        // 入场或退场的面板还未接受触摸。动画结束以前整屏拦截，不开放上一页的孔。
+        if (this.overlay.numChildren && (!panel || !(this.overlay.getChildAt(0) as Laya.Sprite).mouseEnabled)) {
+            this.openingGuide.show(this.layout);
+            return true;
+        }
+        const target = (name: string | RegExp) => guideButton(this.overlay, name);
+        let sprite: Laya.Sprite | undefined, copy: string;
+        if (panel?.type === "heroDraw") {
+            sprite = target("CardDrawDone");
+            copy = sprite ? openingDrawPending(s) ? "返回商城，点「单抽」。" : "三类奖励已到账。先去合成英雄。"
+                : "彩蛋机正在开奖，等卡片亮相后就能继续。";
+        } else if (openingDrawPending(s)) {
+            if (panel?.type === "spendConfirm" && panel.back?.type === "shop") {
+                sprite = target("button:确认抽卡");
+                copy = "点「确认抽卡」，抽取这批守村卡片。";
+            } else if (panel?.type === "shop") {
+                sprite = target(`CardDrawBuy:${CARD_DRAW.single}`);
+                copy = sprite ? "点「单抽」，首抽获得英雄卡、淡紫儿技能和战技。" : "点「抽卡」，找到「单抽」。";
+                sprite ??= target("OpenCardShop");
+            } else {
+                sprite = this.hud.featureTarget("ShopButton");
+                copy = sprite?.name === "ShopButton" ? "打开商城，完成第一次单抽。" : "打开「功能」，找到商城。";
+            }
+        } else if (!selectedHeroes(s).length) {
+            if (panel?.type === "spendConfirm") {
+                sprite = target("button:确认合成");
+                copy = "确认合成，让第一位英雄加入村庄。";
+            } else if (panel?.type === "heroCommittee") {
+                const recruited = !!s.heroCards?.living[HERO.actorId];
+                sprite = target(recruited ? "HeroLineupAction" : "HeroCombineAction");
+                copy = recruited ? "点「上阵」，让英雄参与今晚的守夜。" : "同名卡已集齐。合成你的第一位英雄。";
+            } else {
+                sprite = guideButton(this.village.world, HERO_COMMITTEE_PROP);
+                copy = "打开文明里村委会，合成英雄。";
+            }
+        } else if (panel?.type === "heroCommittee") {
+            sprite = target("HeroRosterDone");
+            copy = "英雄已经上阵，淡紫儿技能也已就绪。接着装配战技。";
+        } else if (panel?.type === "tactics") {
+            sprite = target(`TacticEquip:${DEFAULT_TACTIC}`);
+            copy = "点「装配」，把首抽获得的战技放进第一槽。";
+        } else {
+            sprite = this.hud.featureTarget("TacticsButton");
+            copy = sprite?.name === "TacticsButton" ? "打开战技，装配首抽获得的能力。" : "打开「功能」，找到战技。";
+        }
+        // 村委会入口和行人可能重叠。此步骤指定建筑本身，避免点中恰好走过的村民。
+        this.openingGuide.show(this.layout, copy, sprite, sprite?.name === HERO_COMMITTEE_PROP ? { activate: () => {
+            this.playClick();
+            this.panels.open({ type: "heroCommittee" });
+        } } : undefined);
+        return true;
+    }
+
+    private updateFamilyGuide() {
+        const s = this.game.state, panel = this.panels.current;
+        if (s?.phase !== "DAY" || s.completed < 2 || this.game.heroTrialActive ||
+            s.expedition?.reportPending || s.expedition?.remaining && !s.expedition.noticed) return false;
+        const confirmingBirth = panel?.type === "spendConfirm" && panel.back?.type === "families" && panel.spend?.actionText === "确认迎接";
+        if (panel ? panel.type !== "families" && !confirmingBirth : !!this.overlay.numChildren) return false;
+        const { marriage: marriageDone, birth: birthDone } = this.familyGuideDone;
+        if (marriageDone && birthDone) return false;
+        const hints = familyActionHints(s, false);
+        const marriage = !marriageDone && hints.marriage, birth = !birthDone && hints.nurture;
+        const teachingBirth = birth && (confirmingBirth || panel?.tab === 1 || !marriage);
+        if (confirmingBirth ? !teachingBirth : !marriage && !birth) return false;
+
+        if (panel && (!this.overlay.numChildren || !(this.overlay.getChildAt(0) as Laya.Sprite).mouseEnabled)) {
+            this.openingGuide.show(this.layout);
+            return true;
+        }
+        const button = (name: string) => guideButton(this.overlay, "button:" + name);
+        let sprite: Laya.Sprite | undefined, list: Laya.Sprite | undefined, copy: string;
+        if (!panel) {
+            sprite = this.hud.guideTargets.families;
+            copy = teachingBirth ? "有空床位，也备好了费用。点「家庭」迎接孩子。" : "有村民可以成家了。点「家庭」给他们安排。";
+        } else if (confirmingBirth) {
+            sprite = button("确认迎接");
+            copy = "核对费用，点「确认迎接」。孩子会加入村民名册。";
+        } else if (teachingBirth) {
+            if (panel.tab !== 1) {
+                sprite = button("养育");
+                copy = "点「养育」，查看哪些家庭可以迎接孩子。";
+            } else {
+                list = guideButton(this.overlay, "FamilyNurtureViewport");
+                copy = "滑动名单，在合适的家庭点「迎接孩子」。";
+            }
+        } else if (panel.tab === 1) {
+            sprite = button("成家");
+            copy = "点「成家」，给符合条件的村民安排成家。";
+        } else {
+            list = guideButton(this.overlay, "FamilyPairingViewport");
+            if (list) {
+                copy = guideButton(this.overlay, "button:重选", true) || guideButton(this.overlay, "button:确认成家", true)
+                    ? "可以滑动名单挑选另一位，再点「确认成家」。"
+                    : "可以滑动名单。找到想选的人，点「选为第一位」。";
+            } else {
+                sprite = button("确认成家") ?? button("安排村民成家");
+                copy = sprite?.name === "button:确认成家" ? "核对这对村民，点「确认成家」。" : "点「安排村民成家」，从名单里挑选两位。";
+            }
+        }
+        this.openingGuide.show(this.layout, copy, list ?? sprite, list ? { listViewport: true } : undefined);
+        return true;
+    }
+
     private updateGuides(active: boolean, delta: number) {
         const s = this.game.state, panel = this.panels.current, battle = this.game.battle;
         const free = active && !!s && !this.results.active && !actionHintsBlocked(this.game);
-        const opening = free && panel?.type !== "testTools" && s?.phase === "DAY" && s.openingGuide && !s.openingGuide.complete;
-        const test = this.openingTestButton;
-        if (test) {
-            test.visible = !!opening && !panel && this.game.canUseTestTools;
-            test.pos(this.root.width - this.layout.rightInset - test.width - 20, this.layout.safeBottom - 216);
-        }
+        const opening = this.updateOpeningGuide(free);
         const target = (name: string | RegExp) => guideButton(this.overlay, name);
-        if (opening) {
-            let sprite: Laya.Sprite | undefined, copy: string;
-            if (panel?.type === "heroDraw") {
-                sprite = target("CardDrawDone") ?? target("HeroDrawSkip");
-                copy = target("CardDrawDone") && !openingDrawPending(s) ? "三类奖励已到账。先去合成英雄。"
-                    : openingDrawPending(s) ? "返回商城，点「单抽」。" : "看看第一批守村伙伴，也可以跳过动画。";
-            } else if (openingDrawPending(s)) {
-                if (panel?.type === "spendConfirm" && panel.back?.type === "shop") {
-                    sprite = target("button:确认抽卡");
-                    copy = "点「确认抽卡」，抽取这批守村卡片。";
-                } else if (panel?.type === "shop") {
-                    sprite = target(`CardDrawBuy:${CARD_DRAW.single}`) ?? target("OpenCardShop");
-                    copy = target(`CardDrawBuy:${CARD_DRAW.single}`) ? "点「单抽」，首抽获得英雄卡、淡紫儿技能和战技。" : "点「抽卡」，找到「单抽」。";
-                } else {
-                    sprite = this.hud.featureTarget("ShopButton");
-                    copy = sprite?.name === "ShopButton" ? "打开商城，完成第一次单抽。" : "打开「功能」，找到商城。";
-                }
-            } else if (!selectedHeroes(s).length) {
-                if (panel?.type === "spendConfirm") {
-                    sprite = target("button:确认合成");
-                    copy = "确认合成，让第一位英雄加入村庄。";
-                } else if (panel?.type === "heroCommittee") {
-                    const recruited = !!s.heroCards?.living[HERO.actorId];
-                    sprite = target(recruited ? "HeroLineupAction" : "HeroCombineAction");
-                    copy = recruited ? "点「上阵」，让英雄参与今晚的守夜。" : "同名卡已集齐。合成你的第一位英雄。";
-                } else {
-                    sprite = guideButton(this.village.world, HERO_COMMITTEE_PROP);
-                    copy = "打开文明里村委会，合成英雄。";
-                }
-            } else if (panel?.type === "heroCommittee") {
-                sprite = target("HeroRosterDone");
-                copy = "英雄已经上阵，淡紫儿技能也已就绪。接着装配战技。";
-            } else if (panel?.type === "tactics") {
-                sprite = target(`TacticEquip:${DEFAULT_TACTIC}`);
-                copy = "点「装配」，把首抽获得的战技放进第一槽。";
-            } else {
-                sprite = this.hud.featureTarget("TacticsButton");
-                copy = sprite?.name === "TacticsButton" ? "打开战技，装配首抽获得的能力。" : "打开「功能」，找到战技。";
-            }
-            this.openingGuide.show(this.layout, copy, sprite);
-        } else this.openingGuide.visible = false;
 
         const canPrompt = free && !opening && panel?.type !== "testTools" && !this.anchoredTip.visible;
         const day = canPrompt && s?.phase === "DAY" && !this.overlay.numChildren;
@@ -333,8 +394,6 @@ export class GameView {
         const step = (guide: Guide, copy: string, node?: Laya.Sprite) => { steps[guide] = { copy, node }; };
         if (canPrompt && s) {
             const type = panel?.type, back = panel?.back?.type;
-            const familyActive = (day || type === "families") && (!this.weakGuides.family.completed || !this.weakGuides.birth.completed);
-            const hints = familyActive ? familyActionHints(s, false) : undefined;
             if (s.completed === 0 && s.openingGuide?.complete) {
                 if (day) step("start", VILLAGE_TIPS.firstNight, this.hud.startButton);
                 else if (type === "start") {
@@ -360,33 +419,6 @@ export class GameView {
             } else if (type === "towerConfirm") {
                 const confirm = target(/^button:确认(建造|升级)$/);
                 if (confirm) step("build", "核对费用，点下方确认完成这一步。", confirm);
-            }
-            if (day && s.completed >= 2 && hints?.marriage)
-                step("family", "有村民可以成家了，点「家庭」给他们安排。", this.hud.guideTargets.families);
-            if (day && s.completed >= 2 && hints?.nurture)
-                step("birth", "有空床位，费用也够了。点「家庭」可迎接孩子。", this.hud.guideTargets.families);
-            if (type === "families" && hints) {
-                const tabs = panel.tab;
-                if (hints.marriage && (tabs !== 1 || !hints.nurture)) {
-                    const pair = target("button:确认成家"), first = target("button:选为第一位"), arrange = target("button:安排村民成家");
-                    step("family", tabs === 1 ? "先切到「成家」，再选合适的村民。"
-                        : pair ? "选好两位村民后，点「确认成家」。"
-                        : first ? "先选一位村民，再从下一页选另一位。"
-                        : arrange ? "点「安排村民成家」，从名单里挑选两位。"
-                        : "滑动候选名单，找到可成家的村民并确认。",
-                    tabs === 1 ? target("button:成家") : pair ?? first ?? arrange);
-                }
-                if (hints.nurture) step("birth", tabs !== 1 ? "想迎接孩子，先点「养育」。"
-                    : "找到有空床的家庭，点「迎接孩子」。", tabs !== 1 ? target("button:养育") : target("button:迎接孩子"));
-            }
-            if (type === "partners") {
-                const pair = target("button:确认成家"), first = target("button:选为第一位");
-                if (pair || first) step("family", pair ? "选好两位村民后，点「确认成家」。"
-                    : "先选一位村民，再从下一页选另一位。", pair ?? first);
-            }
-            if (type === "spendConfirm" && back === "families" && panel?.spend?.actionText === "确认迎接") {
-                const confirm = target("button:确认迎接");
-                if (confirm) step("birth", "核对费用，点「确认迎接」。孩子会加入村民名册。", confirm);
             }
             if (day && s.completed >= 3 && s.people.some(p => p.job === "WAITING" && isAvailableAdult(s, p)))
                 step("people", VILLAGE_TIPS.people, this.hud.guideTargets.people);
@@ -438,7 +470,7 @@ export class GameView {
             }
         }
         let prompting = false;
-        for (const key of ["start", "cast", "family", "birth", "build", "people", "items", "essence", "star", "slot"] as const) {
+        for (const key of ["start", "cast", "build", "people", "items", "essence", "star", "slot"] as const) {
             const option = !prompting ? steps[key] : undefined;
             const guide = this.weakGuides[key];
             guide.follow(option?.copy, this.layout, option?.node);

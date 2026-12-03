@@ -3,7 +3,7 @@ import { STRAIGHT_ROAD_V5 } from "../config/StraightRoadConfig";
 import { isStraightNight, usesSlowSiege, usesSustainedCombat, WAVE_RHYTHM } from "../config/DefenseConfig";
 import { NIGHT_PACE } from "../config/RuleConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
-import { XUCHAO, XUCHAO_RULES } from "../config/XuchaoHeroConfig";
+import { XUCHAO, XUCHAO_FIELD_SUMMON, XUCHAO_RULES } from "../config/XuchaoHeroConfig";
 import { ERBAI } from "../config/ErbaiHeroConfig";
 import { erbaiRecruitmentReason } from "./ErbaiSortie";
 import { zhaiyiRecruitmentReason } from "./ZhaiyiSortie";
@@ -18,6 +18,7 @@ import type { DrawCount } from "../config/CardDrawConfig";
 import { STARTER_AMMO, TOWER_BUILD_COINS } from "../config/DefenseConfig";
 import { towerFlag } from "./EnemySeed";
 import { HERO, SLOWER_HERO_SORTIE, SONGLEI, ZHIZHUO_WHIRL } from "../config/HeroConfig";
+import { HERO_SKILL_RULES } from "../config/HeroSkillConfig";
 import { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
 import { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import { deliveryRecruitmentReason } from "./DeliverySortie";
@@ -439,12 +440,13 @@ export function applyCommand(s: GameState, c: Command) {
                     s.wave.rhythm === WAVE_RHYTHM.wallApproach ? { heroFieldRules: HERO_FIELD.rules } : {}),
                 reinforcedEnemies: true, spreadEnemyFormation: true, heroBalance: HERO_BALANCE, returnPoint: nightReturnPoint(s) };
             if (heroes.includes(HERO.actorId)) s.night.zhizhuoWhirl = ZHIZHUO_WHIRL.rules;
+            if (heroes.length) s.night.heroSkills = HERO_SKILL_RULES;
             for (const id of heroes) {
                 const level = heroLevelForNight(s, id);
                 if (level !== undefined) {
                     (s.night.heroAttack ??= {})[id] = heroAttackAt(id, level, s.wave.rhythm);
                     if (id === XUCHAO.actorId) s.night.xuchao = {
-                        rules: XUCHAO_RULES, summonDamage: xuchaoSummonAttackAt(level, s.wave.rhythm)
+                        rules: XUCHAO_RULES, summonDamage: xuchaoSummonAttackAt(level, s.wave.rhythm), arrival: XUCHAO_FIELD_SUMMON
                     };
                 }
             }

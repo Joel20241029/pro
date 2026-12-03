@@ -80,7 +80,8 @@ export class ZhaiyiVisuals {
             this.aura.visible = true;
             this.aura.graphics.clear();
             this.aura.graphics.drawEllipse(x, (near + far) / 2, radius, (far - near) / 2,
-                "rgba(170,180,75,.12)", "rgba(143,151,52,.60)", 2);
+                active.auraBoosted ? "rgba(168,192,66,.24)" : "rgba(170,180,75,.12)",
+                active.auraBoosted ? "#e0da67" : "rgba(143,151,52,.60)", active.auraBoosted ? 4 : 2);
             // 圈边短气纹只做淡淡的滚动，判定仍以战斗地图上的半径为准。
             for (const offset of [-.75, .64, .35]) {
                 const base = layout.worldY(y) + offset * (far - near) / 4;

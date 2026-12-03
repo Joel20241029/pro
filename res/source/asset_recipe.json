@@ -40325,8 +40325,17 @@
       "provenance": {
         "fullCanvas": true,
         "source": "source/rendered2d/production/telang/cels/hero_telang_down_walk_0.png",
-        "sourceHash": "a616ad4af215325f636f809b76b481fc97f1652eb84770b8d3bbcf040e9429bd",
-        "outputHash": "99fa0fee449d6b2cd426de855b9bda6cb6940cf5f2bc8d34083e2afecaccd341"
+        "sourceHash": "814740198844d0ac9d06146a792e64b33199db0380285500ff46a7365fc33326",
+        "outputHash": "e4a5b38faf58908ecfc982c5a5e99183f45d65531a86b43a5de43cb27cec85fb",
+        "method": "paintedCel",
+        "master": "source/rendered2d/production/telang/masters/down-walk-continuous.png",
+        "masterHash": "8f5aaf084d83166694761bff2af263e6e23cf8faaede76bf9203f91c4b63175a",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 512,
+          "h": 512
+        }
       }
     },
     {
@@ -40366,8 +40375,17 @@
       "provenance": {
         "fullCanvas": true,
         "source": "source/rendered2d/production/telang/cels/hero_telang_down_walk_1.png",
-        "sourceHash": "0952979f05623a7008b6fb988461b2ba30238df0e84f62975a42cbf530ef3a70",
-        "outputHash": "8989fb186b5cadcd67d009dc460841cb7869dcdf99499cb80a93a0c0c6b1362f"
+        "sourceHash": "8ad463307dec1a5942ff3024630db11de0d7b540aa5fa2d758d384987bb66410",
+        "outputHash": "e05107805e775ee6642c8ccdd28ccc2a62e274e24684ab0c6c28a7dab153eaad",
+        "method": "paintedCel",
+        "master": "source/rendered2d/production/telang/masters/down-walk-continuous.png",
+        "masterHash": "8f5aaf084d83166694761bff2af263e6e23cf8faaede76bf9203f91c4b63175a",
+        "masterRect": {
+          "x": 512,
+          "y": 0,
+          "w": 512,
+          "h": 512
+        }
       }
     },
     {
@@ -40407,8 +40425,17 @@
       "provenance": {
         "fullCanvas": true,
         "source": "source/rendered2d/production/telang/cels/hero_telang_down_walk_2.png",
-        "sourceHash": "5d37b027b7e46bcd8a3995345b274ed0c893264ad37bbb63e2c246703854fa7e",
-        "outputHash": "74639aa6f0cd36bb8d276c189609db30acc48b7f51e156844a60fdb9719fc089"
+        "sourceHash": "2dc5957d873b4c51a706b4a6a334e82e3d316b1e70243150ac1d84310462e716",
+        "outputHash": "bd6fa8cb5826454fb50b8392a52dabc3342adf4ec0835d625598084693050635",
+        "method": "paintedCel",
+        "master": "source/rendered2d/production/telang/masters/down-walk-continuous.png",
+        "masterHash": "8f5aaf084d83166694761bff2af263e6e23cf8faaede76bf9203f91c4b63175a",
+        "masterRect": {
+          "x": 1024,
+          "y": 0,
+          "w": 512,
+          "h": 512
+        }
       }
     },
     {
@@ -40448,8 +40475,17 @@
       "provenance": {
         "fullCanvas": true,
         "source": "source/rendered2d/production/telang/cels/hero_telang_down_walk_3.png",
-        "sourceHash": "5e3fd8664f0be8988951d9b7b6b5735accd13d968e0db62836614b3fbd5138a6",
-        "outputHash": "156d0b6e43de897cf5489b3842e054a8022d2429a27a14b1eeeec478ebf6f6ed"
+        "sourceHash": "dbd63c1363c9c3f11fb32da6c73bfb650de934e10614cba9e07b4614ea40aee3",
+        "outputHash": "b2afb01b7b34086e9700bf5db983cc29df49e155ef0ab3f81fc8952e6d5f47d7",
+        "method": "paintedCel",
+        "master": "source/rendered2d/production/telang/masters/down-walk-continuous.png",
+        "masterHash": "8f5aaf084d83166694761bff2af263e6e23cf8faaede76bf9203f91c4b63175a",
+        "masterRect": {
+          "x": 0,
+          "y": 512,
+          "w": 512,
+          "h": 512
+        }
       }
     },
     {
@@ -40489,8 +40525,17 @@
       "provenance": {
         "fullCanvas": true,
         "source": "source/rendered2d/production/telang/cels/hero_telang_down_walk_4.png",
-        "sourceHash": "bf4d125fb9b4ddbef4271203038015f501acc4c0b8b8c3da7c745c1515abb272",
-        "outputHash": "274414981e35c812bfd08182664a42b6659a9cbb8718a5ba2a6948aad28384eb"
+        "sourceHash": "8cd69b4cc25bc3c677bc65bfbe1e5e12dc1aa51366037452554411d6b3bf546b",
+        "outputHash": "633861ef24b874db3ea060124a26ffafe043a4b255ba5602a5526a23434bd70a",
+        "method": "paintedCel",
+        "master": "source/rendered2d/production/telang/masters/down-walk-continuous.png",
+        "masterHash": "8f5aaf084d83166694761bff2af263e6e23cf8faaede76bf9203f91c4b63175a",
+        "masterRect": {
+          "x": 512,
+          "y": 512,
+          "w": 512,
+          "h": 512
+        }
       }
     },
     {
@@ -40530,8 +40575,17 @@
       "provenance": {
         "fullCanvas": true,
         "source": "source/rendered2d/production/telang/cels/hero_telang_down_walk_5.png",
-        "sourceHash": "698138ba474d45b6896f365fd18806ae688edd006eb7efc186485a0af5a57b4e",
-        "outputHash": "d0dbdaddbf8bf234eb6b63ec2c73d9e81a82885d4fc00e9eabb85e1060bc5e0c"
+        "sourceHash": "110ceec9139027d51685a94607b3161716feb21d9d6c73e1a110756d7b9f9d28",
+        "outputHash": "156be5a72b855d6c761250dfe04469090e7beffae6b5aa7e4d24e9c910d0eff5",
+        "method": "paintedCel",
+        "master": "source/rendered2d/production/telang/masters/down-walk-continuous.png",
+        "masterHash": "8f5aaf084d83166694761bff2af263e6e23cf8faaede76bf9203f91c4b63175a",
+        "masterRect": {
+          "x": 1024,
+          "y": 512,
+          "w": 512,
+          "h": 512
+        }
       }
     },
     {

@@ -1,5 +1,6 @@
 import type { FieldContact, FieldOrder } from "./HeroScheduler";
 import { ERBAI as C } from "../config/ErbaiHeroConfig";
+import { HERO_SKILLS, type HeroSkillClock } from "../config/HeroSkillConfig";
 import { RULE } from "../config/RuleConfig";
 import { HERO } from "../config/HeroConfig";
 import { heroBaseDamage } from "../config/HeroTeamConfig";
@@ -11,12 +12,15 @@ import type { HeroTarget } from "./HeroSortie";
 import type { HeroTour } from "./HeroTeam";
 import { enemyPower } from "./Growth";
 import { waveDifficulty } from "./WaveDifficulty";
+import { appearanceSeed } from "./EnemySeed";
 import { walkDirection, type WalkDirection } from "../view/VillagerAppearance";
 
 type Phase = "sortie" | "returning" | "resting";
-export type ErbaiHit = { type: "erbaiHit"; at: RoadPoint; hurt: Enemy[]; tick: number; direction: WalkDirection };
+export type ErbaiHit = { type: "erbaiHit"; at: RoadPoint; hurt: Enemy[]; tick: number; direction: WalkDirection; heavy?: true };
 const FOOTPRINT = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
 const EPSILON = 1e-7;
+/** 重棒在命中步独立抽取，使用本地战斗随机域。 */
+const HEAVY_SWING_SEED = 0x45524248;
 
 /** 名册含孩子、老人和仍在册的探索者。取快照时的净差，不读取家谱。 */
 export function erbaiAudience(people: readonly Person[], cardTuned = false) {
@@ -42,6 +46,7 @@ export function erbaiRecruitmentReason(state: GameState) {
 }
 
 export class ErbaiSortie {
+    private heavyReadyAt = 0;
     readonly position: RoadPoint = { ...HERO.restPoint };
     readonly audience: ReturnType<typeof erbaiAudience>;
     readonly intervalTicks: number;
@@ -63,7 +68,7 @@ export class ErbaiSortie {
 
     constructor(baseDamage: number, people: readonly Person[], private readonly road: BattleRoad,
         private readonly team?: HeroTour, fightScale = 1, private readonly reach = 1, intervalScale = 1, cardTuned = false,
-        private readonly movement = 1) {
+        private readonly movement = 1, private readonly skillClock?: HeroSkillClock) {
         this.audience = erbaiAudience(people, cardTuned);
         this.damage = baseDamage * this.audience.multiplier;
         this.intervalTicks = C.intervalSeconds * intervalScale / (RULE.step * this.audience.multiplier);
@@ -154,12 +159,19 @@ export class ErbaiSortie {
             distance <= C.hitRange * this.reach && (target.at.x - x) * this.facing.x + (target.at.y - y) * this.facing.y >= distance * C.sweepCos);
         const primary = inReach.find(entry => entry.target.enemy.seq === this.targetSeq) ?? inReach[0];
         if (!primary) return null;
-        const chosen = [primary, ...inReach.filter(entry => entry !== primary).slice(0, this.audience.targets - 1)];
+        const skill = HERO_SKILLS.erbai;
+        const enemy = primary.target.enemy;
+        const heavy = this.skillClock && tick >= this.heavyReadyAt &&
+            appearanceSeed(HEAVY_SWING_SEED, enemy.appearanceSeed, enemy.seq, tick) % 100 < skill.chance;
+        if (heavy) this.heavyReadyAt = tick + this.skillClock!(skill.cooldown);
+        const capacity = heavy ? Math.max(this.audience.targets, skill.targets) : this.audience.targets;
+        const damage = heavy ? this.damage * (100 + skill.damageBonus) / 100 : this.damage;
+        const chosen = [primary, ...inReach.filter(entry => entry !== primary).slice(0, capacity - 1)];
         const hurt = chosen.map(({ target: { enemy } }) => {
-            enemy.hp -= this.damage;
+            enemy.hp -= damage;
             return { ...enemy };
         });
-        return { type: "erbaiHit", at: { x, y }, hurt, tick, direction: this.direction };
+        return { type: "erbaiHit", at: { x, y }, hurt, tick, direction: this.direction, ...(heavy ? { heavy: true } : {}) };
     }
 
     private nearby(targets: readonly HeroTarget[]) {

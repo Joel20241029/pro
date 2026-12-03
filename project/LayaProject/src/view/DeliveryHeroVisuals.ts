@@ -95,17 +95,19 @@ export class DeliveryHeroVisuals {
         this.body.visible = this.shadow.visible = !!active || strolling;
         this.body.mouseEnabled = strolling && pickable;
         if (this.body.visible) {
-            const bodyWidth = active?.phase === "ridingOut" || active?.phase === "ridingBack"
-                ? width * RIDE_HEAD_SCALE[active.phase] : width;
+            const riding = active?.phase === "ridingOut" || active?.phase === "ridingBack";
+            const bodyWidth = riding ? width * RIDE_HEAD_SCALE[active.phase] : width;
             const direction = active?.direction ?? this.stroll.direction;
-            const root = `${C.spritePrefix}_${direction.toLowerCase()}`;
+            const left = direction === "LEFT";
+            const root = `${C.spritePrefix}_${left ? "right" : direction.toLowerCase()}`;
             const at = active ? { x: active.position.x + seatGap, y: layout.worldY(active.position.y) } : this.stroll.position(layout);
             const walking = active ? (active.phase === "fighting" || active.phase === "walkingBack") && active.walking
                 : this.stroll.walking;
             const walkFrame = this.walk.frameAt(C.actorId, { ...at, direction, walking }, root + "_walk", bodyWidth, layout, clock);
             const usesBattlePose = active && !walking && (active.phase !== "fighting" || active.attackAt !== null);
-            const mirror = !!usesBattlePose && active.phase === "fighting" && direction === "LEFT";
-            const frame = usesBattlePose ? this.battleFrame(active, mirror ? C.spritePrefix + "_right" : root, tick, clock) : walkFrame;
+            // 骑行帧固定从正面或背面取图，只有步行和出手的侧面需要翻转。
+            const mirror = left && !riding;
+            const frame = usesBattlePose ? this.battleFrame(active, root, tick, clock) : walkFrame;
             this.art.applyFrame(this.body, frame, bodyWidth);
             this.body.scaleX = mirror ? -1 : 1;
             this.body.pos(at.x, at.y);

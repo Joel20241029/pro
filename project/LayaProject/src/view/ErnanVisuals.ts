@@ -56,15 +56,14 @@ export class ErnanVisuals {
         const width = this.art.widthForVisibleHeight(ERNAN.spritePrefix + "_down_idle", WORLD_ART.villageActor.standingHeight);
         const contact = active && this.contact && (battle?.outcome || time - this.contact.at < LIVE_CONTACT_SECONDS) ? this.contact.event : undefined;
         const direction = contact?.direction ?? active?.direction ?? this.stroll.direction;
-        const root = ERNAN.spritePrefix + "_" + direction.toLowerCase();
+        const mirror = direction === "LEFT";
+        const root = ERNAN.spritePrefix + "_" + (mirror ? "right" : direction.toLowerCase());
         const position = contact?.at ?? active?.position;
         const at = position ? { x: position.x, y: layout.worldY(position.y) } : this.stroll.position(layout);
         const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
         const walkFrame = this.walk.frameAt(ERNAN.actorId, { ...at, direction, walking }, root + "_walk", width, layout, time);
         const attack = active && (contact || active.motion === "attack");
-        const mirror = !!attack && direction === "LEFT";
-        const attackRoot = mirror ? ERNAN.spritePrefix + "_right" : root;
-        const frame = attack ? this.art.frameId(attackRoot + "_attack", contact ? ERNAN.contactSeconds : active.motionSeconds) : walkFrame;
+        const frame = attack ? this.art.frameId(root + "_attack", contact ? ERNAN.contactSeconds : active.motionSeconds) : walkFrame;
         this.art.applyFrame(this.body, frame, width);
         this.body.scaleX = mirror ? -1 : 1;
         this.body.pos(at.x, at.y);

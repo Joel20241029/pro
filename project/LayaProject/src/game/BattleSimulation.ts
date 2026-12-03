@@ -15,6 +15,7 @@ import { FIXED_ENEMY_MOTION, HEAVY_ORDINARY } from "../config/EnemyConfig";
 import { NIGHT_PACE, nightPace } from "../config/RuleConfig";
 import { PATROL } from "../config/PatrolConfig";
 import { HERO, SONGLEI } from "../config/HeroConfig";
+import { HERO_SKILL_RULES, HERO_SKILLS, type HeroSkillClock } from "../config/HeroSkillConfig";
 import { CARD_ERBAI_INTERVAL, HERO_FIELD, HERO_TEAM, REBALANCED_ERBAI_INTERVAL } from "../config/HeroTeamConfig";
 import { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import { towerStats } from "./TowerStats";
@@ -51,8 +52,10 @@ export interface Enemy {
     slowTicks: number;
     /** 外卖减速用独立截止步，可与冰塔计时重叠。 */
     deliverySlowUntil?: number;
+    deliveryRushSlowUntil?: number;
     /** 麻痹截止战斗步；每次开战按战前快照重演，不单独存储。 */
     paralyzedUntil?: number;
+    hardControlReadyAt?: number;
     /** 仅赵靓回抛规则的敌人记录。召唤怪从召唤时的进度出场。 */
     spawnProgress?: number;
     zhaoLift?: { start: number; until: number; damage: number; route?: {
@@ -61,7 +64,7 @@ export interface Enemy {
     /** 仅本夜：加辣结束的战斗步。 */
     ernanSpiceUntil?: number;
     /** 本夜临时上限截止步，maxHp 保留出生基准。 */
-    zhaiyiWeakness?: { until: number };
+    zhaiyiWeakness?: { until: number; percent?: number };
     born: number;
     summoned: number;
 }
@@ -144,11 +147,15 @@ export class BattleSimulation {
     readonly road: BattleRoad;
     readonly normalPace: number;
     readonly fixedMovement: boolean;
+    readonly strengthenedHeroSkills: boolean;
     constructor(state: GameState, private readonly tasks?: DailyTaskCombat, public testGateInvulnerable = false) {
         if (state.phase !== "NIGHT" || !state.wave || !state.night)
             throw new Error("缺少已保存的战前状态");
         this.base = clone(state);
         this.normalPace = nightPace(state.night);
+        this.strengthenedHeroSkills = state.night.heroSkills === HERO_SKILL_RULES;
+        const skillClock: HeroSkillClock | undefined = this.strengthenedHeroSkills
+            ? seconds => Math.round(seconds * this.normalPace / RULE.step) : undefined;
         this.fixedMovement = state.night.paceRules === NIGHT_PACE.rules;
         this.rebalanced = state.wave.rhythm === WAVE_RHYTHM.rebalanced || state.wave.rhythm === WAVE_RHYTHM.cardTuned;
         this.road = roadFor(state.night.roadVersion);
@@ -191,33 +198,35 @@ export class BattleSimulation {
             night.heroAttack?.[id] ?? heroStrikeDamage(state.day, state.wave.rhythm, modern, id === SONGLEI.actorId, balanced),
             night.reinforcedEnemies === true, night.extendedHeroSortie, modern, id, tour(id), this.road, intense, fightScale, heroMovement,
             id === HERO.actorId && night.zhizhuoWhirl !== undefined
-                ? { pace: this.normalPace, seed: state.rng.world, day: state.day, rules: night.zhizhuoWhirl } : undefined);
+                ? { pace: this.normalPace, seed: state.rng.world, day: state.day, rules: night.zhizhuoWhirl } : undefined,
+            skillClock);
         // 保持旧夜读取单个近战实例的接口。组队时宋磊有独立的出战状态。
         this.hero = hasHero(HERO.actorId) ? melee(HERO.actorId) : !team && hasHero(SONGLEI.actorId) ? melee(SONGLEI.actorId) : null;
         this.songLei = team && hasHero(SONGLEI.actorId) ? melee(SONGLEI.actorId) : null;
         this.delivery = hasHero(DELIVERY_HERO.actorId)
             ? new DeliverySortie(night.heroAttack?.[DELIVERY_HERO.actorId] ?? deliveryDamage(state.day, state.wave.rhythm, modern, balanced), modern,
                 night.deliveryPatrol, false, undefined, tour(DELIVERY_HERO.actorId), this.road, intense, fightScale,
-                night.heroFieldRules === HERO_FIELD.continuousRules, heroMovement) : null;
+                night.heroFieldRules === HERO_FIELD.continuousRules, heroMovement, skillClock) : null;
         this.zhao = hasHero(ZHAO.actorId)
             ? new DeliverySortie(night.heroAttack?.[ZHAO.actorId] ?? zhaoDamage(state.day, state.wave.rhythm),
-                true, DELIVERY_PATROL_HUNT, true, night.zhaoReturn, tour(ZHAO.actorId), this.road, intense, fightScale, false, heroMovement) : null;
+                true, DELIVERY_PATROL_HUNT, true, night.zhaoReturn, tour(ZHAO.actorId), this.road, intense, fightScale, false, heroMovement,
+                skillClock) : null;
         this.ernan = hasHero(ERNAN.actorId)
             ? new ErnanSortie(night.heroAttack?.[ERNAN.actorId] ?? ernanDamage(state.day, state.wave.rhythm),
-                departure(ERNAN.actorId), this.road, intense, heroMovement) : null;
+                departure(ERNAN.actorId), this.road, intense, heroMovement, skillClock) : null;
         this.zhaiyi = hasHero(ZHAIYI.actorId)
             ? new ZhaiyiSortie(night.heroAttack?.[ZHAIYI.actorId] ?? zhaiyiDamage(state.day, state.wave.rhythm),
-                tour(ZHAIYI.actorId), this.road, intense, fightScale, heroMovement) : null;
+                tour(ZHAIYI.actorId), this.road, intense, fightScale, heroMovement, skillClock) : null;
         this.erbai = hasHero(ERBAI.actorId)
             ? new ErbaiSortie(night.heroAttack?.[ERBAI.actorId] ?? erbaiDamage(state.day, state.wave.rhythm),
                 this.base.people, this.road, tour(ERBAI.actorId), fightScale, heroPressureAction(intense)?.erbaiReach,
                 state.wave.rhythm === WAVE_RHYTHM.cardTuned ? CARD_ERBAI_INTERVAL : this.rebalanced ? REBALANCED_ERBAI_INTERVAL : 1,
-                state.wave.rhythm === WAVE_RHYTHM.cardTuned, heroMovement) : null;
+                state.wave.rhythm === WAVE_RHYTHM.cardTuned, heroMovement, skillClock) : null;
         if (hasHero(XUCHAO.actorId) && (!isXuchaoRules(night.xuchao?.rules) ||
             !night.heroAttack?.[XUCHAO.actorId] || night.heroFieldRules !== HERO_FIELD.continuousRules))
             throw new Error("缺少点徐超的开夜快照");
         this.xuchao = hasHero(XUCHAO.actorId)
-            ? new XuchaoSortie(night.heroAttack![XUCHAO.actorId]!, night.xuchao!, this.road, state.rng.world, state.day, heroMovement)
+            ? new XuchaoSortie(night.heroAttack![XUCHAO.actorId]!, night.xuchao!, this.road, state.rng.world, state.day, heroMovement, skillClock, this.normalPace)
             : null;
         this.scheduler = night.heroFieldRules !== undefined
             ? new HeroScheduler(this.road, (team ?? [selected!]).map(id => {
@@ -548,14 +557,14 @@ export class BattleSimulation {
         if (this.zhaiyi) {
             const hit = advance(ZHAIYI.actorId, this.zhaiyi);
             if (hit) this.feedback.push(hit);
-            const aura = this.zhaiyi.pulseAura(heroTargets);
+            const aura = this.zhaiyi.pulseAura(heroTargets, this.tick);
             if (aura) this.feedback.push(aura);
         }
         for (const ranged of [this.delivery, this.zhao]) {
             const event = ranged && advance(ranged.gravity ? ZHAO.actorId : DELIVERY_HERO.actorId, ranged);
             if (event) this.feedback.push(event);
         }
-        if (this.xuchao && this.xuchao.spawnProgress(this.tick) >= 1) {
+        if (this.xuchao && (this.xuchao.usesFieldSummon || this.xuchao.spawnProgress(this.tick) >= 1)) {
             const order = this.scheduler!.order(XUCHAO.actorId, this.tick, heroTargets, coverage, frozen);
             if (order) this.feedback.push(...this.xuchao.advance(this.tick, heroTargets, order));
         }
@@ -625,8 +634,9 @@ export class BattleSimulation {
                     claimed.add(e); return true;
                 }) : [target];
                 for (const e of hurt) {
-                    e.hp -= Math.max(1, Math.floor(stats.damage * tacticDamage * (spiced(e, this.tick)
-                        ? (straightHeroEffects(this.heroCombat)?.spiceMultiplier ?? ERNAN.spice.multiplier) : 1)));
+                    const spiceMultiplier = this.strengthenedHeroSkills ? 1 + HERO_SKILLS.ernan.damageBonus / 100
+                        : straightHeroEffects(this.heroCombat)?.spiceMultiplier ?? ERNAN.spice.multiplier;
+                    e.hp -= Math.max(1, Math.floor(stats.damage * tacticDamage * (spiced(e, this.tick) ? spiceMultiplier : 1)));
                 }
                 const slowed: number[] | undefined = tower.kind === "SLOW" ? [] : undefined;
                 if (slowed) {

@@ -3,7 +3,7 @@ import { C, UI } from "./UiTheme";
 /** 手指拖动容器；仅依赖核心 Sprite，名册与家庭使用可见窗口，其他短列表直接挂载。 */
 export class ScrollList extends Laya.Sprite {
     readonly content = new Laya.Sprite();
-    private clipRoot = new Laya.Sprite();
+    readonly clipRoot = new Laya.Sprite();
     private thumb = new Laya.Sprite();
     private offset = 0;
     private touch: number | null = null;

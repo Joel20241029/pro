@@ -8,6 +8,7 @@ import { EnemyKind, TowerKind, Trait } from "./GameConfig";
 import type { PatrolSpinEntry, PatrolMode } from "../config/PatrolConfig";
 import type { TowerFlag, WaveRhythm } from "../config/DefenseConfig";
 import type { ExtendedHeroSortie, HERO, SONGLEI, ZhizhuoWhirlRules } from "../config/HeroConfig";
+import type { HERO_SKILL_RULES } from "../config/HeroSkillConfig";
 import type { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
 import type { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import type { VillagerQuality } from "../config/VillagerQuality";
@@ -115,6 +116,7 @@ export interface GameState {
         /** 已升级参战英雄的基础攻击，按开战时的整数值重演。 */
         heroAttack?: Partial<Record<HeroChoice, number>>;
         zhizhuoWhirl?: ZhizhuoWhirlRules;
+        heroSkills?: typeof HERO_SKILL_RULES;
         xuchao?: XuchaoNight;
         heroFieldRules?: typeof HERO_FIELD.rules | typeof HERO_FIELD.stableRules | typeof HERO_FIELD.continuousRules;
         /** 当前夜采用四英平衡，旧夜无标记维持之前参数。 */

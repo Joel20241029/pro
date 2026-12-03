@@ -1,6 +1,7 @@
 import { walkDirection } from "../view/VillagerAppearance";
 import type { FieldContact, FieldOrder } from "./HeroScheduler";
 import { ERNAN as C } from "../config/ErnanHeroConfig";
+import { HERO_SKILLS, type HeroSkillClock } from "../config/HeroSkillConfig";
 import { HERO } from "../config/HeroConfig";
 import { heroBaseDamage } from "../config/HeroTeamConfig";
 import { heroPressureAction, straightHeroDamage, straightHeroEffects, usesSustainedCombat, type HeroCombatMode, type WaveRhythm } from "../config/DefenseConfig";
@@ -15,7 +16,7 @@ import { enemyPower } from "./Growth";
 import { waveDifficulty } from "./WaveDifficulty";
 
 type Direction = "UP" | "DOWN" | "LEFT" | "RIGHT";
-export type ErnanHit = { type: "ernanHit"; at: RoadPoint; hurt: Enemy[]; tick: number; direction: Direction };
+export type ErnanHit = { type: "ernanHit"; at: RoadPoint; hurt: Enemy[]; tick: number; direction: Direction; spiceApplied?: true };
 
 /** 加辣单独抽样，同一个战前存档重演时不消耗敌阵或村庄随机数。 */
 const SPICE_SEED = 0x45524e41;
@@ -53,7 +54,7 @@ export class ErnanSortie {
     private readonly action;
 
     constructor(readonly damage: number, private readonly team?: HeroDeparture, private readonly road: BattleRoad = legacyRoad,
-        private readonly intense: HeroCombatMode = false, private readonly movement = 1) {
+        private readonly intense: HeroCombatMode = false, private readonly movement = 1, private readonly skillClock?: HeroSkillClock) {
         this.started = team === undefined;
         this.action = heroPressureAction(intense);
     }
@@ -127,17 +128,23 @@ export class ErnanSortie {
         if (!primary) return { type: "ernanHit", at: { ...this.position }, hurt: [], tick, direction: this.direction };
         const hits = [primary, ...near.filter(h => h !== primary).slice(0, this.action?.noodleSplashTargets ?? C.splashTargets)];
         const tuned = straightHeroEffects(this.intense);
-        const spiceMultiplier = tuned?.spiceMultiplier ?? C.spice.multiplier;
-        const spiceChance = tuned?.spiceChance ?? C.spice.chancePercent;
+        const skill = HERO_SKILLS.ernan;
+        const spiceMultiplier = this.skillClock ? 1 + skill.damageBonus / 100 : tuned?.spiceMultiplier ?? C.spice.multiplier;
+        const spiceChance = this.skillClock ? skill.chance : tuned?.spiceChance ?? C.spice.chancePercent;
         const hurt = hits.map(({ target: { enemy } }, index) => {
             enemy.hp -= Math.max(1, Math.floor(this.damage * (index ? (this.action?.noodleSplashRatio ?? C.splashRatio) : 1)
                 * (spiced(enemy, tick) ? spiceMultiplier : 1)));
             return enemy;
         });
         const victim = primary.target.enemy;
-        if (victim.hp > 0 && appearanceSeed(SPICE_SEED, victim.appearanceSeed, victim.seq, tick) % 100 < spiceChance)
-            victim.ernanSpiceUntil = tick + ticks(C.spice.seconds);
-        return { type: "ernanHit", at: { ...this.position }, hurt: hurt.map(enemy => ({ ...enemy })), tick, direction: this.direction };
+        const spiceCandidates = (this.skillClock ? hurt : [victim]).filter(enemy => enemy.hp > 0);
+        const applied = spiceCandidates.length > 0 && appearanceSeed(SPICE_SEED, victim.appearanceSeed, victim.seq, tick) % 100 < spiceChance;
+        if (applied) {
+            const until = tick + (this.skillClock ? this.skillClock(skill.duration) : ticks(C.spice.seconds));
+            for (const enemy of spiceCandidates.slice(0, this.skillClock ? skill.targets : 1)) enemy.ernanSpiceUntil = until;
+        }
+        return { type: "ernanHit", at: { ...this.position }, hurt: hurt.map(enemy => ({ ...enemy })), tick, direction: this.direction,
+            ...(applied && this.skillClock ? { spiceApplied: true } : {}) };
     }
 
     private move(goal: RoadPoint, steady = false) {

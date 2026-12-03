@@ -70,6 +70,7 @@ export function drawFamilyPanel(ctx: PanelContext, s: GameState, p: FamilyView, 
         }, C.muted, 50);
         const rows = new ScrollList(UI.contentWidth, height - top - UI.inset, candidates.length * step,
             p.pairingScroll, offset => p.pairingScroll = offset);
+        rows.clipRoot.name = "FamilyPairingViewport";
         rows.pos(UI.inset, top); box.addChild(rows);
         rows.setVirtualRows(candidates.length, step, (index, row) => {
             const q = candidates[index], selected = q === first, width = UI.contentWidth - UI.scrollGutter;
@@ -160,6 +161,7 @@ export function drawFamilyPanel(ctx: PanelContext, s: GameState, p: FamilyView, 
     const list = nurture ? orderPanelRows(p, s.families, f => f.id, f => birthUnavailableReason(s, f.id) === null) : s.families;
     const scroll = p.familyScroll ??= [];
     const rows = new ScrollList(UI.contentWidth, viewport, list.length * step - FAMILY_UI.rowGap, scroll[tab], value => scroll[tab] = value);
+    if (nurture) rows.clipRoot.name = "FamilyNurtureViewport";
     rows.pos(UI.inset, rowsTop);
     box.addChild(rows);
     rows.setVirtualRows(list.length, step, (i, row) => {

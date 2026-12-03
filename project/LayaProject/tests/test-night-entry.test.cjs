@@ -264,6 +264,8 @@ test('new-night clock slows the run without reintroducing per-wave or affix move
 
     const old = structuredClone(battle.base);
     delete old.night.paceRules;
+    delete old.night.heroSkills;
+    delete old.night.xuchao?.arrival;
     assert.equal(new BattleSimulation(old).normalPace, 3);
     validateState(old);
     const invalid = structuredClone(battle.base);

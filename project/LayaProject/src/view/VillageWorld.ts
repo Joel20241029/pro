@@ -12,6 +12,7 @@ import { ErbaiVisuals } from "./ErbaiVisuals";
 import { ErnanVisuals } from "./ErnanVisuals";
 import { spiced } from "../game/ErnanSortie";
 import { ZhaoVisuals, zhaoLiftPose } from "./ZhaoVisuals";
+import { HeroSkillEffects } from "./HeroSkillEffects";
 import { CombatPresentation } from "./CombatPresentation";
 import { EnemyVisuals, enemyImpactLift } from "./EnemyVisuals";
 import { actionHintsBlocked, villageBuildingActionHints } from "./ActionHints";
@@ -117,6 +118,7 @@ export class VillageWorld {
     private erbaiVisuals = new ErbaiVisuals(this.world, this.art);
     private xuchaoVisuals = new XuchaoVisuals(this.world, this.art);
     private zhaoVisuals = new ZhaoVisuals(this.world, this.art);
+    private heroSkills = new HeroSkillEffects(this.world);
     private patrolCountdown: Laya.Sprite;
     private patrolStatus: Laya.Text;
     private patrolCharge: Laya.Sprite;
@@ -555,6 +557,7 @@ export class VillageWorld {
             this.zhaiyiVisuals.update(null, this.layout, []);
             this.erbaiVisuals.update(null, this.layout, []);
             this.xuchaoVisuals.update(null, this.layout, [], 0);
+            this.heroSkills.update(null, this.layout, [], 0);
             this.zhaoVisuals.update(null, this.layout, [], 0, false, false);
             this.rage.update(null, []);
             this.shield.reset();
@@ -798,6 +801,7 @@ export class VillageWorld {
             dayHero && heroAvailable(s, ERBAI.actorId), !this.residentCuesBlocked);
         const xuchaoDepth = this.xuchaoVisuals.update(presentation, this.layout, events, this.feedback.time,
             dayHero && heroAvailable(s, XUCHAO.actorId), !this.residentCuesBlocked);
+        const skillDepth = this.heroSkills.update(presentation, this.layout, events, this.feedback.time);
         const heroBodies = [
             [HERO.actorId, this.heroVisuals.body], [DELIVERY_HERO.actorId, this.deliveryVisuals.body],
             [SONGLEI.actorId, this.songLeiVisuals.body], [ERNAN.actorId, this.ernanVisuals.body],
@@ -814,7 +818,7 @@ export class VillageWorld {
                 this.deliveryVisuals.body, this.zhaoVisuals.body, this.ernanVisuals.body,
                 this.zhaiyiVisuals.body, this.erbaiVisuals.body, this.xuchaoVisuals.body]);
         }
-        [...depth, ...zhaoDepth, ...rageDepth, ...shieldDepth, ...summonDepth, ...patrolDepth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth, ...xuchaoDepth]
+        [...depth, ...zhaoDepth, ...rageDepth, ...shieldDepth, ...summonDepth, ...patrolDepth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth, ...xuchaoDepth, ...skillDepth]
             .sort(compareDepth).forEach((p, i) => p.node.zIndex = i);
         this.interaction.update((dayHero ? [...depth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...zhaoDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth, ...xuchaoDepth] : depth).sort(compareDepth));
         return events.some(event => event.type === "mercy");

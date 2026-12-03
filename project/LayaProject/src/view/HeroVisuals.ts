@@ -90,7 +90,7 @@ export class HeroVisuals {
         const nightPose = show && (finishingStrike || finishingWhirl || hero.phase !== "resting" && !battle!.outcome) ? hero : null;
         const spinning = nightPose?.motion === "whirl" && this.art.ready("night");
         const turns = spinning
-            ? Math.min(nightPose!.motionSeconds / battle!.normalPace, ZHIZHUO_WHIRL.duration) / ZHIZHUO_WHIRL.turnSeconds
+            ? nightPose!.motionSeconds / battle!.normalPace / ZHIZHUO_WHIRL.turnSeconds
             : 0;
         this.shadow.visible = this.body.visible = strolling || !!nightPose;
         this.body.mouseEnabled = strolling && pickable;
@@ -103,8 +103,8 @@ export class HeroVisuals {
             const contact = !spinning && nightPose && this.contact?.hit;
             const direction = contact?.direction ?? nightPose?.direction ?? this.stroll.direction;
             const motion = contact ? "attack" : nightPose?.motion ?? (this.stroll.walking ? "walk" : "idle");
-            // 智卓的站走也共用右侧资源。命中与脚步位移读取真实方向。
-            let mirror = !spinning && direction === "LEFT" && (motion === "attack" || this.model === HERO);
+            // 侧向动画只取右侧原画。命中与脚步位移读取真实方向。
+            let mirror = !spinning && direction === "LEFT";
             const root = `${this.model.spritePrefix}_${mirror ? "right" : direction.toLowerCase()}`;
             const combatPosition = contact?.at ?? nightPose?.position;
             const at = combatPosition ? { x: combatPosition.x, y: layout.worldY(combatPosition.y) }

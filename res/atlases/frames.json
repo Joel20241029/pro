@@ -162,19 +162,19 @@
       "path": "atlases/delivery_combat_0.png",
       "runtimeFile": "characters/delivery_combat_0.png",
       "width": 1024,
-      "height": 1024,
-      "bytes": 1647805,
-      "sha256": "7ea8320087a8ad4f3c4ff17d21dc0fbd052b72a156bab75f85cb7f57ae251f60",
+      "height": 978,
+      "bytes": 1538821,
+      "sha256": "fdd7b45bfba86863955bf4dcf710145e0cec2a8780864ab64cb798254ed5f5b5",
       "group": "delivery_combat"
     },
     {
       "id": "delivery_combat_1",
       "path": "atlases/delivery_combat_1.png",
       "runtimeFile": "characters/delivery_combat_1.png",
-      "width": 975,
-      "height": 1024,
-      "bytes": 1604730,
-      "sha256": "bebd89098161648ddba1c4ee0779e8d3d720f2f7998dd9a23a0d9752c1c63b53",
+      "width": 1022,
+      "height": 1023,
+      "bytes": 1695862,
+      "sha256": "a456bdda8f87fb1055e84654522b192b7c3f39b44eacefa77336873afbf9c715",
       "group": "delivery_combat"
     },
     {
@@ -14421,10 +14421,9 @@
       "rect": {
         "x": 482,
         "y": 2,
-        "w": 151,
-        "h": 85
+        "w": 85,
+        "h": 151
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -14446,12 +14445,11 @@
     "hero_delivery_down_ride": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 637,
-        "y": 2,
-        "w": 151,
-        "h": 82
+        "x": 326,
+        "y": 130,
+        "w": 82,
+        "h": 151
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -14473,12 +14471,11 @@
     "hero_delivery_down_ride_1": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 792,
-        "y": 2,
-        "w": 150,
-        "h": 85
+        "x": 2,
+        "y": 146,
+        "w": 85,
+        "h": 150
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -14500,12 +14497,11 @@
     "hero_delivery_up_ride_1": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 637,
-        "y": 88,
-        "w": 149,
-        "h": 81
+        "x": 91,
+        "y": 146,
+        "w": 81,
+        "h": 149
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -14527,12 +14523,11 @@
     "hero_delivery_up_ride": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 482,
-        "y": 91,
-        "w": 149,
-        "h": 80
+        "x": 176,
+        "y": 146,
+        "w": 80,
+        "h": 149
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -14554,8 +14549,8 @@
     "hero_telang_right_walk_2": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 326,
-        "y": 130,
+        "x": 571,
+        "y": 2,
         "w": 148,
         "h": 125
       },
@@ -14580,12 +14575,11 @@
     "hero_delivery_up_ride_3": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 790,
-        "y": 91,
-        "w": 148,
-        "h": 83
+        "x": 723,
+        "y": 2,
+        "w": 83,
+        "h": 148
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -14607,8 +14601,8 @@
     "hero_zhizhuo_spin_right_1": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 635,
-        "y": 173,
+        "x": 571,
+        "y": 131,
         "w": 146,
         "h": 141
       },
@@ -14633,8 +14627,8 @@
     "hero_telang_left_walk_5": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 478,
-        "y": 175,
+        "x": 412,
+        "y": 157,
         "w": 146,
         "h": 127
       },
@@ -14659,8 +14653,8 @@
     "hero_telang_left_attack_2": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 785,
-        "y": 178,
+        "x": 260,
+        "y": 285,
         "w": 146,
         "h": 125
       },
@@ -14685,8 +14679,8 @@
     "hero_telang_left_walk_4": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 785,
-        "y": 307,
+        "x": 91,
+        "y": 299,
         "w": 146,
         "h": 123
       },
@@ -14711,8 +14705,8 @@
     "hero_telang_right_attack_2": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 2,
-        "y": 146,
+        "x": 810,
+        "y": 2,
         "w": 145,
         "h": 125
       },
@@ -14737,8 +14731,8 @@
     "hero_zhizhuo_spin_up_1": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 151,
-        "y": 146,
+        "x": 810,
+        "y": 131,
         "w": 143,
         "h": 141
       },
@@ -14763,8 +14757,8 @@
     "hero_zhizhuo_spin_up_0": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 2,
-        "y": 275,
+        "x": 562,
+        "y": 276,
         "w": 142,
         "h": 141
       },
@@ -14789,8 +14783,8 @@
     "hero_telang_right_walk_4": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 298,
-        "y": 259,
+        "x": 410,
+        "y": 288,
         "w": 142,
         "h": 128
       },
@@ -14815,8 +14809,8 @@
     "hero_zhizhuo_spin_right_0": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 148,
-        "y": 291,
+        "x": 241,
+        "y": 414,
         "w": 141,
         "h": 141
       },
@@ -14841,7 +14835,7 @@
     "hero_telang_left_walk_3": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 2,
+        "x": 386,
         "y": 420,
         "w": 141,
         "h": 125
@@ -14867,12 +14861,11 @@
     "hero_delivery_up_throw": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 444,
-        "y": 306,
-        "w": 139,
-        "h": 106
+        "x": 2,
+        "y": 426,
+        "w": 106,
+        "h": 139
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -14894,12 +14887,11 @@
     "hero_delivery_up_attack_4": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 293,
-        "y": 391,
-        "w": 139,
-        "h": 102
+        "x": 112,
+        "y": 426,
+        "w": 102,
+        "h": 139
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -14921,12 +14913,11 @@
     "hero_delivery_up_recover": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 147,
-        "y": 436,
-        "w": 139,
-        "h": 89
+        "x": 708,
+        "y": 276,
+        "w": 89,
+        "h": 139
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -14948,12 +14939,11 @@
     "hero_delivery_up_windup": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 587,
-        "y": 318,
-        "w": 139,
-        "h": 88
+        "x": 801,
+        "y": 276,
+        "w": 88,
+        "h": 139
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -14975,12 +14965,11 @@
     "hero_delivery_down_throw": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 587,
-        "y": 410,
-        "w": 138,
-        "h": 99
+        "x": 893,
+        "y": 276,
+        "w": 99,
+        "h": 138
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -15002,12 +14991,11 @@
     "hero_delivery_down_attack_2": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 436,
-        "y": 416,
-        "w": 137,
-        "h": 105
+        "x": 893,
+        "y": 418,
+        "w": 105,
+        "h": 137
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -15029,12 +15017,11 @@
     "hero_delivery_left_attack_3": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 290,
-        "y": 497,
-        "w": 137,
-        "h": 99
+        "x": 708,
+        "y": 419,
+        "w": 99,
+        "h": 137
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -15056,12 +15043,11 @@
     "hero_delivery_left_throw": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 147,
-        "y": 529,
-        "w": 137,
-        "h": 97
+        "x": 531,
+        "y": 421,
+        "w": 97,
+        "h": 137
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -15083,12 +15069,11 @@
     "hero_delivery_right_throw": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 2,
+        "x": 386,
         "y": 549,
-        "w": 137,
-        "h": 93
+        "w": 93,
+        "h": 137
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -15110,12 +15095,11 @@
     "hero_delivery_right_attack_5": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 729,
-        "y": 434,
-        "w": 137,
-        "h": 91
+        "x": 218,
+        "y": 559,
+        "w": 91,
+        "h": 137
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -15137,12 +15121,11 @@
     "hero_delivery_right_attack_6": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 577,
-        "y": 513,
-        "w": 137,
-        "h": 91
+        "x": 811,
+        "y": 559,
+        "w": 91,
+        "h": 137
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -15164,12 +15147,11 @@
     "hero_delivery_right_recover": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 431,
-        "y": 525,
-        "w": 137,
-        "h": 91
+        "x": 906,
+        "y": 559,
+        "w": 91,
+        "h": 137
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -15191,12 +15173,11 @@
     "hero_delivery_down_windup": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 288,
-        "y": 600,
-        "w": 137,
-        "h": 88
+        "x": 632,
+        "y": 560,
+        "w": 88,
+        "h": 137
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -15218,8 +15199,8 @@
     "hero_delivery_left_attack_5": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 935,
-        "y": 178,
+        "x": 483,
+        "y": 562,
         "w": 87,
         "h": 137
       },
@@ -15244,8 +15225,8 @@
     "hero_delivery_left_windup": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 935,
-        "y": 319,
+        "x": 313,
+        "y": 690,
         "w": 84,
         "h": 137
       },
@@ -15270,12 +15251,11 @@
     "hero_delivery_left_attack_1": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 143,
-        "y": 630,
-        "w": 137,
-        "h": 83
+        "x": 724,
+        "y": 560,
+        "w": 83,
+        "h": 137
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -15298,11 +15278,10 @@
       "page": "delivery_combat_0",
       "rect": {
         "x": 2,
-        "y": 646,
-        "w": 137,
-        "h": 83
+        "y": 831,
+        "w": 83,
+        "h": 137
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -15324,12 +15303,11 @@
     "hero_delivery_left_attack_6": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 870,
-        "y": 460,
-        "w": 137,
-        "h": 83
+        "x": 89,
+        "y": 569,
+        "w": 83,
+        "h": 137
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -15351,12 +15329,11 @@
     "hero_delivery_left_recover": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 718,
-        "y": 529,
-        "w": 137,
-        "h": 83
+        "x": 2,
+        "y": 569,
+        "w": 83,
+        "h": 137
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -15378,12 +15355,11 @@
     "hero_delivery_up_attack_2": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 572,
-        "y": 608,
-        "w": 136,
-        "h": 111
+        "x": 176,
+        "y": 700,
+        "w": 111,
+        "h": 136
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -15405,12 +15381,11 @@
     "hero_delivery_right_attack_3": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 429,
-        "y": 620,
-        "w": 136,
-        "h": 103
+        "x": 89,
+        "y": 840,
+        "w": 103,
+        "h": 136
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -15432,12 +15407,11 @@
     "hero_delivery_down_attack_4": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 284,
-        "y": 692,
-        "w": 136,
-        "h": 99
+        "x": 196,
+        "y": 840,
+        "w": 99,
+        "h": 136
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -15459,12 +15433,11 @@
     "hero_delivery_right_attack_2": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 143,
-        "y": 717,
-        "w": 136,
-        "h": 97
+        "x": 299,
+        "y": 831,
+        "w": 97,
+        "h": 136
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -15486,12 +15459,11 @@
     "hero_delivery_down_recover": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 2,
-        "y": 733,
-        "w": 136,
-        "h": 91
+        "x": 400,
+        "y": 831,
+        "w": 91,
+        "h": 136
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -15513,12 +15485,11 @@
     "hero_delivery_right_attack_1": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 859,
-        "y": 547,
-        "w": 136,
-        "h": 91
+        "x": 811,
+        "y": 700,
+        "w": 91,
+        "h": 136
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -15540,12 +15511,11 @@
     "hero_delivery_right_windup": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 712,
-        "y": 616,
-        "w": 136,
-        "h": 91
+        "x": 906,
+        "y": 700,
+        "w": 91,
+        "h": 136
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -15567,12 +15537,11 @@
     "hero_delivery_up_attack_1": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 852,
-        "y": 642,
-        "w": 135,
-        "h": 111
+        "x": 495,
+        "y": 840,
+        "w": 111,
+        "h": 135
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -15594,12 +15563,11 @@
     "hero_delivery_down_attack_1": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 712,
-        "y": 711,
-        "w": 133,
-        "h": 98
+        "x": 495,
+        "y": 703,
+        "w": 98,
+        "h": 133
       },
-      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -15621,12 +15589,11 @@
     "hero_zhaoliang_right_attack_01": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 569,
-        "y": 723,
-        "w": 133,
-        "h": 83
+        "x": 597,
+        "y": 701,
+        "w": 83,
+        "h": 133
       },
-      "rotated": true,
       "sourceSize": {
         "w": 156,
         "h": 160
@@ -15648,12 +15615,11 @@
     "hero_zhaoliang_right_attack_02": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 424,
-        "y": 727,
-        "w": 133,
-        "h": 83
+        "x": 684,
+        "y": 701,
+        "w": 83,
+        "h": 133
       },
-      "rotated": true,
       "sourceSize": {
         "w": 156,
         "h": 160
@@ -15675,12 +15641,11 @@
     "hero_zhaoliang_right_attack_03": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 283,
-        "y": 795,
-        "w": 133,
-        "h": 83
+        "x": 610,
+        "y": 840,
+        "w": 83,
+        "h": 133
       },
-      "rotated": true,
       "sourceSize": {
         "w": 156,
         "h": 160
@@ -15702,8 +15667,8 @@
     "hero_telang_left_walk_0": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 142,
-        "y": 818,
+        "x": 697,
+        "y": 840,
         "w": 132,
         "h": 127
       },
@@ -15728,8 +15693,8 @@
     "hero_telang_left_walk_1": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 2,
-        "y": 828,
+        "x": 833,
+        "y": 840,
         "w": 132,
         "h": 124
       },
@@ -15751,169 +15716,11 @@
       },
       "nineSlice": null
     },
-    "hero_telang_up_walk_0": {
-      "page": "delivery_combat_0",
-      "rect": {
-        "x": 278,
-        "y": 882,
-        "w": 116,
-        "h": 128
-      },
-      "sourceSize": {
-        "w": 220,
-        "h": 160
-      },
-      "trimOffset": {
-        "x": 50,
-        "y": 11
-      },
-      "pivot": {
-        "x": 110,
-        "y": 138
-      },
-      "groundContact": {
-        "x": 100.5,
-        "y": 138
-      },
-      "nineSlice": null
-    },
-    "hero_telang_right_walk_1": {
-      "page": "delivery_combat_0",
-      "rect": {
-        "x": 398,
-        "y": 882,
-        "w": 122,
-        "h": 127
-      },
-      "sourceSize": {
-        "w": 220,
-        "h": 160
-      },
-      "trimOffset": {
-        "x": 32,
-        "y": 13
-      },
-      "pivot": {
-        "x": 110,
-        "y": 138
-      },
-      "groundContact": {
-        "x": 86,
-        "y": 139
-      },
-      "nineSlice": null
-    },
-    "hero_telang_up_walk_2": {
-      "page": "delivery_combat_0",
-      "rect": {
-        "x": 561,
-        "y": 810,
-        "w": 127,
-        "h": 117
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 220,
-        "h": 160
-      },
-      "trimOffset": {
-        "x": 50,
-        "y": 13
-      },
-      "pivot": {
-        "x": 110,
-        "y": 138
-      },
-      "groundContact": {
-        "x": 117.5,
-        "y": 139
-      },
-      "nineSlice": null
-    },
-    "hero_telang_left_attack_1": {
-      "page": "delivery_combat_0",
-      "rect": {
-        "x": 849,
-        "y": 757,
-        "w": 127,
-        "h": 112
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 220,
-        "h": 160
-      },
-      "trimOffset": {
-        "x": 69,
-        "y": 12
-      },
-      "pivot": {
-        "x": 110,
-        "y": 138
-      },
-      "groundContact": {
-        "x": 137,
-        "y": 138
-      },
-      "nineSlice": null
-    },
-    "hero_telang_right_walk_3": {
-      "page": "delivery_combat_0",
-      "rect": {
-        "x": 692,
-        "y": 873,
-        "w": 116,
-        "h": 126
-      },
-      "sourceSize": {
-        "w": 220,
-        "h": 160
-      },
-      "trimOffset": {
-        "x": 41,
-        "y": 13
-      },
-      "pivot": {
-        "x": 110,
-        "y": 138
-      },
-      "groundContact": {
-        "x": 102.5,
-        "y": 138
-      },
-      "nineSlice": null
-    },
-    "hero_telang_down_walk_2": {
-      "page": "delivery_combat_0",
-      "rect": {
-        "x": 812,
-        "y": 873,
-        "w": 115,
-        "h": 126
-      },
-      "sourceSize": {
-        "w": 220,
-        "h": 160
-      },
-      "trimOffset": {
-        "x": 47,
-        "y": 13
-      },
-      "pivot": {
-        "x": 110,
-        "y": 138
-      },
-      "groundContact": {
-        "x": 118,
-        "y": 138
-      },
-      "nineSlice": null
-    },
     "hero_xuchao_left_attack_0": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 931,
-        "y": 873,
+        "x": 89,
+        "y": 710,
         "w": 83,
         "h": 125
       },
@@ -15935,29 +15742,28 @@
       },
       "nineSlice": null
     },
-    "hero_xuchao_left_attack_1": {
+    "hero_zhaiyi_up_attack_1": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 524,
-        "y": 931,
-        "w": 125,
-        "h": 83
+        "x": 2,
+        "y": 710,
+        "w": 81,
+        "h": 106
       },
-      "rotated": true,
       "sourceSize": {
-        "w": 220,
+        "w": 200,
         "h": 160
       },
       "trimOffset": {
         "x": 65,
-        "y": 14
+        "y": 35
       },
       "pivot": {
-        "x": 110,
+        "x": 100,
         "y": 138
       },
       "groundContact": {
-        "x": 104.5,
+        "x": 102,
         "y": 138
       },
       "nineSlice": null
@@ -15965,12 +15771,11 @@
     "hero_erbai_down_attack_1": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 420,
-        "y": 814,
-        "w": 104,
-        "h": 64
+        "x": 957,
+        "y": 131,
+        "w": 64,
+        "h": 104
       },
-      "rotated": true,
       "sourceSize": {
         "w": 220,
         "h": 160
@@ -15992,12 +15797,11 @@
     "hero_zhaiyi_down_attack_0": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 138,
-        "y": 949,
-        "w": 103,
-        "h": 73
+        "x": 811,
+        "y": 419,
+        "w": 73,
+        "h": 103
       },
-      "rotated": true,
       "sourceSize": {
         "w": 200,
         "h": 160
@@ -16019,12 +15823,11 @@
     "hero_erbai_down_attack_2": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 2,
-        "y": 956,
-        "w": 103,
-        "h": 64
+        "x": 313,
+        "y": 559,
+        "w": 64,
+        "h": 103
       },
-      "rotated": true,
       "sourceSize": {
         "w": 220,
         "h": 160
@@ -16046,7 +15849,7 @@
     "hero_zhaiyi_right_attack_1": {
       "page": "delivery_combat_0",
       "rect": {
-        "x": 946,
+        "x": 959,
         "y": 2,
         "w": 63,
         "h": 103
@@ -16069,11 +15872,297 @@
       },
       "nineSlice": null
     },
-    "hero_telang_left_walk_2": {
+    "hero_zhaiyi_down_attack_3": {
+      "page": "delivery_combat_0",
+      "rect": {
+        "x": 632,
+        "y": 421,
+        "w": 67,
+        "h": 102
+      },
+      "sourceSize": {
+        "w": 200,
+        "h": 160
+      },
+      "trimOffset": {
+        "x": 65,
+        "y": 39
+      },
+      "pivot": {
+        "x": 100,
+        "y": 138
+      },
+      "groundContact": {
+        "x": 100.5,
+        "y": 138
+      },
+      "nineSlice": null
+    },
+    "hero_erbai_down_attack_0": {
+      "page": "delivery_combat_0",
+      "rect": {
+        "x": 401,
+        "y": 690,
+        "w": 75,
+        "h": 101
+      },
+      "sourceSize": {
+        "w": 220,
+        "h": 160
+      },
+      "trimOffset": {
+        "x": 78,
+        "y": 40
+      },
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "groundContact": {
+        "x": 110,
+        "y": 138
+      },
+      "nineSlice": null
+    },
+    "hero_zhaiyi_down_attack_2": {
+      "page": "delivery_combat_0",
+      "rect": {
+        "x": 721,
+        "y": 154,
+        "w": 83,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 200,
+        "h": 160
+      },
+      "trimOffset": {
+        "x": 56,
+        "y": 41
+      },
+      "pivot": {
+        "x": 100,
+        "y": 138
+      },
+      "groundContact": {
+        "x": 100,
+        "y": 138
+      },
+      "nineSlice": null
+    },
+    "hero_zhaiyi_right_attack_3": {
+      "page": "delivery_combat_0",
+      "rect": {
+        "x": 260,
+        "y": 146,
+        "w": 59,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 200,
+        "h": 160
+      },
+      "trimOffset": {
+        "x": 71,
+        "y": 41
+      },
+      "pivot": {
+        "x": 100,
+        "y": 138
+      },
+      "groundContact": {
+        "x": 97,
+        "y": 138
+      },
+      "nineSlice": null
+    },
+    "hero_erbai_down_attack_3": {
+      "page": "delivery_combat_0",
+      "rect": {
+        "x": 2,
+        "y": 300,
+        "w": 77,
+        "h": 99
+      },
+      "sourceSize": {
+        "w": 220,
+        "h": 160
+      },
+      "trimOffset": {
+        "x": 76,
+        "y": 41
+      },
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "groundContact": {
+        "x": 110,
+        "y": 138
+      },
+      "nineSlice": null
+    },
+    "hero_telang_up_walk_0": {
       "page": "delivery_combat_1",
       "rect": {
         "x": 2,
         "y": 2,
+        "w": 116,
+        "h": 128
+      },
+      "sourceSize": {
+        "w": 220,
+        "h": 160
+      },
+      "trimOffset": {
+        "x": 50,
+        "y": 11
+      },
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "groundContact": {
+        "x": 100.5,
+        "y": 138
+      },
+      "nineSlice": null
+    },
+    "hero_telang_right_walk_1": {
+      "page": "delivery_combat_1",
+      "rect": {
+        "x": 2,
+        "y": 134,
+        "w": 122,
+        "h": 127
+      },
+      "sourceSize": {
+        "w": 220,
+        "h": 160
+      },
+      "trimOffset": {
+        "x": 32,
+        "y": 13
+      },
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "groundContact": {
+        "x": 86,
+        "y": 139
+      },
+      "nineSlice": null
+    },
+    "hero_telang_up_walk_2": {
+      "page": "delivery_combat_1",
+      "rect": {
+        "x": 122,
+        "y": 2,
+        "w": 117,
+        "h": 127
+      },
+      "sourceSize": {
+        "w": 220,
+        "h": 160
+      },
+      "trimOffset": {
+        "x": 50,
+        "y": 13
+      },
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "groundContact": {
+        "x": 117.5,
+        "y": 139
+      },
+      "nineSlice": null
+    },
+    "hero_telang_left_attack_1": {
+      "page": "delivery_combat_1",
+      "rect": {
+        "x": 2,
+        "y": 265,
+        "w": 112,
+        "h": 127
+      },
+      "sourceSize": {
+        "w": 220,
+        "h": 160
+      },
+      "trimOffset": {
+        "x": 69,
+        "y": 12
+      },
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "groundContact": {
+        "x": 137,
+        "y": 138
+      },
+      "nineSlice": null
+    },
+    "hero_telang_down_walk_4": {
+      "page": "delivery_combat_1",
+      "rect": {
+        "x": 2,
+        "y": 396,
+        "w": 122,
+        "h": 126
+      },
+      "sourceSize": {
+        "w": 220,
+        "h": 160
+      },
+      "trimOffset": {
+        "x": 49,
+        "y": 12
+      },
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "groundContact": {
+        "x": 133,
+        "y": 138
+      },
+      "nineSlice": null
+    },
+    "hero_telang_right_walk_3": {
+      "page": "delivery_combat_1",
+      "rect": {
+        "x": 118,
+        "y": 265,
+        "w": 116,
+        "h": 126
+      },
+      "sourceSize": {
+        "w": 220,
+        "h": 160
+      },
+      "trimOffset": {
+        "x": 41,
+        "y": 13
+      },
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "groundContact": {
+        "x": 102.5,
+        "y": 138
+      },
+      "nineSlice": null
+    },
+    "hero_telang_left_walk_2": {
+      "page": "delivery_combat_1",
+      "rect": {
+        "x": 128,
+        "y": 133,
         "w": 115,
         "h": 126
       },
@@ -16098,8 +16187,8 @@
     "hero_telang_up_walk_3": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 2,
-        "y": 132,
+        "x": 243,
+        "y": 2,
         "w": 115,
         "h": 126
       },
@@ -16125,7 +16214,7 @@
       "page": "delivery_combat_1",
       "rect": {
         "x": 2,
-        "y": 262,
+        "y": 526,
         "w": 112,
         "h": 126
       },
@@ -16151,7 +16240,7 @@
       "page": "delivery_combat_1",
       "rect": {
         "x": 2,
-        "y": 392,
+        "y": 656,
         "w": 124,
         "h": 125
       },
@@ -16173,11 +16262,37 @@
       },
       "nineSlice": null
     },
-    "hero_telang_up_attack_3": {
+    "hero_telang_down_walk_2": {
       "page": "delivery_combat_1",
       "rect": {
         "x": 118,
-        "y": 262,
+        "y": 526,
+        "w": 121,
+        "h": 125
+      },
+      "sourceSize": {
+        "w": 220,
+        "h": 160
+      },
+      "trimOffset": {
+        "x": 54,
+        "y": 14
+      },
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "groundContact": {
+        "x": 113,
+        "y": 138
+      },
+      "nineSlice": null
+    },
+    "hero_telang_up_attack_3": {
+      "page": "delivery_combat_1",
+      "rect": {
+        "x": 128,
+        "y": 395,
         "w": 121,
         "h": 125
       },
@@ -16202,8 +16317,8 @@
     "hero_telang_up_attack_1": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 121,
-        "y": 2,
+        "x": 238,
+        "y": 263,
         "w": 120,
         "h": 125
       },
@@ -16228,8 +16343,8 @@
     "hero_telang_right_walk_0": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 121,
-        "y": 131,
+        "x": 247,
+        "y": 132,
         "w": 119,
         "h": 125
       },
@@ -16251,11 +16366,37 @@
       },
       "nineSlice": null
     },
+    "hero_telang_down_walk_5": {
+      "page": "delivery_combat_1",
+      "rect": {
+        "x": 362,
+        "y": 2,
+        "w": 117,
+        "h": 125
+      },
+      "sourceSize": {
+        "w": 220,
+        "h": 160
+      },
+      "trimOffset": {
+        "x": 54,
+        "y": 13
+      },
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "groundContact": {
+        "x": 106,
+        "y": 138
+      },
+      "nineSlice": null
+    },
     "hero_telang_up_walk_1": {
       "page": "delivery_combat_1",
       "rect": {
         "x": 2,
-        "y": 521,
+        "y": 785,
         "w": 117,
         "h": 125
       },
@@ -16280,8 +16421,8 @@
     "hero_telang_right_attack_1": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 2,
-        "y": 650,
+        "x": 123,
+        "y": 785,
         "w": 116,
         "h": 125
       },
@@ -16303,41 +16444,14 @@
       },
       "nineSlice": null
     },
-    "hero_telang_down_walk_5": {
-      "page": "delivery_combat_1",
-      "rect": {
-        "x": 2,
-        "y": 779,
-        "w": 114,
-        "h": 125
-      },
-      "sourceSize": {
-        "w": 220,
-        "h": 160
-      },
-      "trimOffset": {
-        "x": 57,
-        "y": 14
-      },
-      "pivot": {
-        "x": 110,
-        "y": 138
-      },
-      "groundContact": {
-        "x": 101.5,
-        "y": 138
-      },
-      "nineSlice": null
-    },
     "hero_telang_down_attack_1": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 2,
-        "y": 908,
-        "w": 125,
-        "h": 113
+        "x": 130,
+        "y": 655,
+        "w": 113,
+        "h": 125
       },
-      "rotated": true,
       "sourceSize": {
         "w": 220,
         "h": 160
@@ -16359,8 +16473,8 @@
     "hero_telang_down_attack_0": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 120,
-        "y": 779,
+        "x": 243,
+        "y": 524,
         "w": 111,
         "h": 125
       },
@@ -16385,8 +16499,8 @@
     "hero_telang_down_idle": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 122,
-        "y": 650,
+        "x": 253,
+        "y": 392,
         "w": 111,
         "h": 125
       },
@@ -16411,8 +16525,8 @@
     "hero_telang_left_attack_0": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 123,
-        "y": 521,
+        "x": 362,
+        "y": 261,
         "w": 111,
         "h": 125
       },
@@ -16437,8 +16551,8 @@
     "hero_telang_left_idle": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 130,
-        "y": 391,
+        "x": 370,
+        "y": 131,
         "w": 111,
         "h": 125
       },
@@ -16463,8 +16577,8 @@
     "hero_telang_right_attack_3": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 243,
-        "y": 260,
+        "x": 483,
+        "y": 2,
         "w": 110,
         "h": 125
       },
@@ -16489,8 +16603,8 @@
     "hero_telang_right_attack_0": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 244,
-        "y": 131,
+        "x": 243,
+        "y": 784,
         "w": 107,
         "h": 125
       },
@@ -16515,8 +16629,8 @@
     "hero_telang_right_idle": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 245,
-        "y": 2,
+        "x": 247,
+        "y": 653,
         "w": 107,
         "h": 125
       },
@@ -16541,8 +16655,8 @@
     "hero_telang_up_attack_0": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 355,
-        "y": 131,
+        "x": 354,
+        "y": 782,
         "w": 104,
         "h": 125
       },
@@ -16567,8 +16681,8 @@
     "hero_telang_up_idle": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 356,
-        "y": 2,
+        "x": 358,
+        "y": 521,
         "w": 104,
         "h": 125
       },
@@ -16590,15 +16704,40 @@
       },
       "nineSlice": null
     },
+    "hero_xuchao_left_attack_1": {
+      "page": "delivery_combat_1",
+      "rect": {
+        "x": 368,
+        "y": 390,
+        "w": 83,
+        "h": 125
+      },
+      "sourceSize": {
+        "w": 220,
+        "h": 160
+      },
+      "trimOffset": {
+        "x": 65,
+        "y": 14
+      },
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "groundContact": {
+        "x": 104.5,
+        "y": 138
+      },
+      "nineSlice": null
+    },
     "hero_xuchao_left_attack_2": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 131,
-        "y": 908,
-        "w": 125,
-        "h": 83
+        "x": 455,
+        "y": 390,
+        "w": 83,
+        "h": 125
       },
-      "rotated": true,
       "sourceSize": {
         "w": 220,
         "h": 160
@@ -16620,8 +16759,8 @@
     "hero_xuchao_left_attack_3": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 235,
-        "y": 779,
+        "x": 477,
+        "y": 260,
         "w": 83,
         "h": 125
       },
@@ -16646,8 +16785,8 @@
     "hero_xuchao_right_attack_0": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 237,
-        "y": 650,
+        "x": 485,
+        "y": 131,
         "w": 83,
         "h": 125
       },
@@ -16672,8 +16811,8 @@
     "hero_xuchao_right_attack_1": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 238,
-        "y": 520,
+        "x": 358,
+        "y": 650,
         "w": 83,
         "h": 125
       },
@@ -16698,8 +16837,8 @@
     "hero_xuchao_right_attack_2": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 245,
-        "y": 389,
+        "x": 445,
+        "y": 650,
         "w": 83,
         "h": 125
       },
@@ -16724,12 +16863,11 @@
     "hero_xuchao_right_attack_3": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 260,
-        "y": 908,
-        "w": 125,
-        "h": 83
+        "x": 466,
+        "y": 519,
+        "w": 83,
+        "h": 125
       },
-      "rotated": true,
       "sourceSize": {
         "w": 220,
         "h": 160
@@ -16751,8 +16889,8 @@
     "hero_xuchao_down_attack_0": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 322,
-        "y": 779,
+        "x": 542,
+        "y": 389,
         "w": 80,
         "h": 125
       },
@@ -16777,8 +16915,8 @@
     "hero_xuchao_down_attack_1": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 324,
-        "y": 649,
+        "x": 564,
+        "y": 260,
         "w": 80,
         "h": 125
       },
@@ -16803,8 +16941,8 @@
     "hero_xuchao_down_attack_2": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 325,
-        "y": 518,
+        "x": 572,
+        "y": 131,
         "w": 80,
         "h": 125
       },
@@ -16829,8 +16967,8 @@
     "hero_xuchao_down_attack_3": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 332,
-        "y": 389,
+        "x": 597,
+        "y": 2,
         "w": 80,
         "h": 125
       },
@@ -16855,8 +16993,8 @@
     "hero_xuchao_up_attack_0": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 357,
-        "y": 260,
+        "x": 462,
+        "y": 779,
         "w": 80,
         "h": 125
       },
@@ -16881,12 +17019,11 @@
     "hero_xuchao_up_attack_3": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 389,
-        "y": 908,
-        "w": 125,
-        "h": 80
+        "x": 532,
+        "y": 648,
+        "w": 80,
+        "h": 125
       },
-      "rotated": true,
       "sourceSize": {
         "w": 220,
         "h": 160
@@ -16908,8 +17045,8 @@
     "hero_xuchao_up_attack_1": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 406,
-        "y": 778,
+        "x": 553,
+        "y": 518,
         "w": 79,
         "h": 125
       },
@@ -16934,8 +17071,8 @@
     "hero_xuchao_up_attack_2": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 408,
-        "y": 647,
+        "x": 626,
+        "y": 389,
         "w": 79,
         "h": 125
       },
@@ -16957,11 +17094,63 @@
       },
       "nineSlice": null
     },
+    "hero_telang_down_walk_1": {
+      "page": "delivery_combat_1",
+      "rect": {
+        "x": 648,
+        "y": 260,
+        "w": 120,
+        "h": 124
+      },
+      "sourceSize": {
+        "w": 220,
+        "h": 160
+      },
+      "trimOffset": {
+        "x": 53,
+        "y": 14
+      },
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "groundContact": {
+        "x": 90,
+        "y": 138
+      },
+      "nineSlice": null
+    },
+    "hero_telang_down_walk_3": {
+      "page": "delivery_combat_1",
+      "rect": {
+        "x": 656,
+        "y": 131,
+        "w": 116,
+        "h": 124
+      },
+      "sourceSize": {
+        "w": 220,
+        "h": 160
+      },
+      "trimOffset": {
+        "x": 54,
+        "y": 15
+      },
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "groundContact": {
+        "x": 99,
+        "y": 138
+      },
+      "nineSlice": null
+    },
     "hero_telang_up_walk_5": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 409,
-        "y": 518,
+        "x": 681,
+        "y": 2,
         "w": 115,
         "h": 124
       },
@@ -16983,11 +17172,37 @@
       },
       "nineSlice": null
     },
+    "hero_telang_down_walk_0": {
+      "page": "delivery_combat_1",
+      "rect": {
+        "x": 800,
+        "y": 2,
+        "w": 114,
+        "h": 124
+      },
+      "sourceSize": {
+        "w": 220,
+        "h": 160
+      },
+      "trimOffset": {
+        "x": 54,
+        "y": 14
+      },
+      "pivot": {
+        "x": 110,
+        "y": 138
+      },
+      "groundContact": {
+        "x": 111,
+        "y": 138
+      },
+      "nineSlice": null
+    },
     "hero_telang_down_attack_3": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 416,
-        "y": 389,
+        "x": 546,
+        "y": 777,
         "w": 110,
         "h": 124
       },
@@ -17012,8 +17227,8 @@
     "hero_telang_up_attack_2": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 441,
-        "y": 260,
+        "x": 918,
+        "y": 2,
         "w": 102,
         "h": 124
       },
@@ -17035,37 +17250,11 @@
       },
       "nineSlice": null
     },
-    "hero_telang_down_walk_0": {
-      "page": "delivery_combat_1",
-      "rect": {
-        "x": 463,
-        "y": 131,
-        "w": 108,
-        "h": 123
-      },
-      "sourceSize": {
-        "w": 220,
-        "h": 160
-      },
-      "trimOffset": {
-        "x": 56,
-        "y": 16
-      },
-      "pivot": {
-        "x": 110,
-        "y": 138
-      },
-      "groundContact": {
-        "x": 111.5,
-        "y": 138
-      },
-      "nineSlice": null
-    },
     "hero_telang_up_walk_4": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 464,
-        "y": 2,
+        "x": 616,
+        "y": 647,
         "w": 115,
         "h": 122
       },
@@ -17087,89 +17276,11 @@
       },
       "nineSlice": null
     },
-    "hero_telang_down_walk_3": {
-      "page": "delivery_combat_1",
-      "rect": {
-        "x": 489,
-        "y": 776,
-        "w": 108,
-        "h": 122
-      },
-      "sourceSize": {
-        "w": 220,
-        "h": 160
-      },
-      "trimOffset": {
-        "x": 55,
-        "y": 17
-      },
-      "pivot": {
-        "x": 110,
-        "y": 138
-      },
-      "groundContact": {
-        "x": 99,
-        "y": 138
-      },
-      "nineSlice": null
-    },
-    "hero_telang_down_walk_4": {
-      "page": "delivery_combat_1",
-      "rect": {
-        "x": 491,
-        "y": 646,
-        "w": 111,
-        "h": 121
-      },
-      "sourceSize": {
-        "w": 220,
-        "h": 160
-      },
-      "trimOffset": {
-        "x": 56,
-        "y": 18
-      },
-      "pivot": {
-        "x": 110,
-        "y": 138
-      },
-      "groundContact": {
-        "x": 100,
-        "y": 138
-      },
-      "nineSlice": null
-    },
-    "hero_telang_down_walk_1": {
-      "page": "delivery_combat_1",
-      "rect": {
-        "x": 518,
-        "y": 902,
-        "w": 108,
-        "h": 120
-      },
-      "sourceSize": {
-        "w": 220,
-        "h": 160
-      },
-      "trimOffset": {
-        "x": 56,
-        "y": 19
-      },
-      "pivot": {
-        "x": 110,
-        "y": 138
-      },
-      "groundContact": {
-        "x": 120.5,
-        "y": 138
-      },
-      "nineSlice": null
-    },
     "hero_zhaiyi_down_attack_1": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 528,
-        "y": 517,
+        "x": 2,
+        "y": 914,
         "w": 79,
         "h": 107
       },
@@ -17191,63 +17302,11 @@
       },
       "nineSlice": null
     },
-    "hero_zhaiyi_up_attack_1": {
-      "page": "delivery_combat_1",
-      "rect": {
-        "x": 530,
-        "y": 388,
-        "w": 81,
-        "h": 106
-      },
-      "sourceSize": {
-        "w": 200,
-        "h": 160
-      },
-      "trimOffset": {
-        "x": 65,
-        "y": 35
-      },
-      "pivot": {
-        "x": 100,
-        "y": 138
-      },
-      "groundContact": {
-        "x": 102,
-        "y": 138
-      },
-      "nineSlice": null
-    },
-    "hero_zhaiyi_down_attack_3": {
-      "page": "delivery_combat_1",
-      "rect": {
-        "x": 547,
-        "y": 258,
-        "w": 67,
-        "h": 102
-      },
-      "sourceSize": {
-        "w": 200,
-        "h": 160
-      },
-      "trimOffset": {
-        "x": 65,
-        "y": 39
-      },
-      "pivot": {
-        "x": 100,
-        "y": 138
-      },
-      "groundContact": {
-        "x": 100.5,
-        "y": 138
-      },
-      "nineSlice": null
-    },
     "hero_zhaiyi_up_attack_3": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 575,
-        "y": 128,
+        "x": 85,
+        "y": 914,
         "w": 65,
         "h": 102
       },
@@ -17272,12 +17331,11 @@
     "hero_erbai_left_attack_2": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 583,
-        "y": 2,
-        "w": 89,
-        "h": 101
+        "x": 154,
+        "y": 914,
+        "w": 101,
+        "h": 89
       },
-      "rotated": true,
       "sourceSize": {
         "w": 220,
         "h": 160
@@ -17296,37 +17354,11 @@
       },
       "nineSlice": null
     },
-    "hero_erbai_down_attack_0": {
-      "page": "delivery_combat_1",
-      "rect": {
-        "x": 601,
-        "y": 771,
-        "w": 75,
-        "h": 101
-      },
-      "sourceSize": {
-        "w": 220,
-        "h": 160
-      },
-      "trimOffset": {
-        "x": 78,
-        "y": 40
-      },
-      "pivot": {
-        "x": 110,
-        "y": 138
-      },
-      "groundContact": {
-        "x": 110,
-        "y": 138
-      },
-      "nineSlice": null
-    },
     "hero_zhaiyi_up_attack_0": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 606,
-        "y": 628,
+        "x": 259,
+        "y": 913,
         "w": 68,
         "h": 101
       },
@@ -17348,37 +17380,11 @@
       },
       "nineSlice": null
     },
-    "hero_zhaiyi_down_attack_2": {
-      "page": "delivery_combat_1",
-      "rect": {
-        "x": 611,
-        "y": 498,
-        "w": 83,
-        "h": 100
-      },
-      "sourceSize": {
-        "w": 200,
-        "h": 160
-      },
-      "trimOffset": {
-        "x": 56,
-        "y": 41
-      },
-      "pivot": {
-        "x": 100,
-        "y": 138
-      },
-      "groundContact": {
-        "x": 100,
-        "y": 138
-      },
-      "nineSlice": null
-    },
     "hero_zhaiyi_right_attack_0": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 615,
-        "y": 364,
+        "x": 331,
+        "y": 913,
         "w": 63,
         "h": 100
       },
@@ -17400,63 +17406,11 @@
       },
       "nineSlice": null
     },
-    "hero_zhaiyi_right_attack_3": {
-      "page": "delivery_combat_1",
-      "rect": {
-        "x": 618,
-        "y": 234,
-        "w": 59,
-        "h": 100
-      },
-      "sourceSize": {
-        "w": 200,
-        "h": 160
-      },
-      "trimOffset": {
-        "x": 71,
-        "y": 41
-      },
-      "pivot": {
-        "x": 100,
-        "y": 138
-      },
-      "groundContact": {
-        "x": 97,
-        "y": 138
-      },
-      "nineSlice": null
-    },
-    "hero_erbai_down_attack_3": {
-      "page": "delivery_combat_1",
-      "rect": {
-        "x": 644,
-        "y": 107,
-        "w": 77,
-        "h": 99
-      },
-      "sourceSize": {
-        "w": 220,
-        "h": 160
-      },
-      "trimOffset": {
-        "x": 76,
-        "y": 41
-      },
-      "pivot": {
-        "x": 110,
-        "y": 138
-      },
-      "groundContact": {
-        "x": 110,
-        "y": 138
-      },
-      "nineSlice": null
-    },
     "hero_zhaiyi_up_attack_2": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 676,
-        "y": 2,
+        "x": 398,
+        "y": 911,
         "w": 72,
         "h": 99
       },
@@ -17481,8 +17435,8 @@
     "hero_zhaiyi_right_attack_2": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 630,
-        "y": 876,
+        "x": 474,
+        "y": 908,
         "w": 80,
         "h": 98
       },
@@ -17507,12 +17461,11 @@
     "hero_erbai_right_attack_1": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 681,
-        "y": 210,
-        "w": 95,
-        "h": 97
+        "x": 558,
+        "y": 905,
+        "w": 97,
+        "h": 95
       },
-      "rotated": true,
       "sourceSize": {
         "w": 220,
         "h": 160
@@ -17534,8 +17487,8 @@
     "hero_ernan_right_attack_2": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 725,
-        "y": 105,
+        "x": 659,
+        "y": 905,
         "w": 87,
         "h": 97
       },
@@ -17560,8 +17513,8 @@
     "hero_ernan_down_attack_2": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 752,
-        "y": 2,
+        "x": 636,
+        "y": 518,
         "w": 86,
         "h": 97
       },
@@ -17586,8 +17539,8 @@
     "hero_ernan_right_attack_1": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 678,
-        "y": 602,
+        "x": 709,
+        "y": 388,
         "w": 63,
         "h": 97
       },
@@ -17612,12 +17565,11 @@
     "hero_ernan_right_attack_0": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 678,
-        "y": 703,
-        "w": 97,
-        "h": 61
+        "x": 772,
+        "y": 259,
+        "w": 61,
+        "h": 97
       },
-      "rotated": true,
       "sourceSize": {
         "w": 200,
         "h": 125
@@ -17639,8 +17591,8 @@
     "hero_ernan_right_attack_3": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 680,
-        "y": 768,
+        "x": 776,
+        "y": 130,
         "w": 61,
         "h": 97
       },
@@ -17665,8 +17617,8 @@
     "hero_ernan_down_attack_3": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 714,
-        "y": 869,
+        "x": 660,
+        "y": 773,
         "w": 59,
         "h": 97
       },
@@ -17691,8 +17643,8 @@
     "hero_ernan_down_attack_1": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 745,
-        "y": 768,
+        "x": 723,
+        "y": 773,
         "w": 58,
         "h": 97
       },
@@ -17717,8 +17669,8 @@
     "hero_erbai_left_attack_1": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 777,
-        "y": 869,
+        "x": 750,
+        "y": 874,
         "w": 96,
         "h": 96
       },
@@ -17743,12 +17695,11 @@
     "hero_ernan_left_attack_2": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 877,
-        "y": 2,
-        "w": 96,
-        "h": 79
+        "x": 726,
+        "y": 489,
+        "w": 79,
+        "h": 96
       },
-      "rotated": true,
       "sourceSize": {
         "w": 200,
         "h": 125
@@ -17770,12 +17721,11 @@
     "hero_erbai_left_attack_3": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 877,
-        "y": 85,
-        "w": 96,
-        "h": 76
+        "x": 776,
+        "y": 360,
+        "w": 76,
+        "h": 96
       },
-      "rotated": true,
       "sourceSize": {
         "w": 220,
         "h": 160
@@ -17797,12 +17747,11 @@
     "hero_ernan_up_attack_2": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 877,
-        "y": 165,
-        "w": 96,
-        "h": 76
+        "x": 837,
+        "y": 231,
+        "w": 76,
+        "h": 96
       },
-      "rotated": true,
       "sourceSize": {
         "w": 200,
         "h": 125
@@ -17824,8 +17773,8 @@
     "hero_erbai_up_attack_3": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 780,
-        "y": 206,
+        "x": 841,
+        "y": 130,
         "w": 75,
         "h": 96
       },
@@ -17850,12 +17799,11 @@
     "hero_ernan_up_attack_1": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 877,
-        "y": 245,
-        "w": 96,
-        "h": 66
+        "x": 920,
+        "y": 130,
+        "w": 66,
+        "h": 96
       },
-      "rotated": true,
       "sourceSize": {
         "w": 200,
         "h": 125
@@ -17877,8 +17825,8 @@
     "hero_ernan_left_attack_1": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 807,
-        "y": 306,
+        "x": 917,
+        "y": 230,
         "w": 65,
         "h": 96
       },
@@ -17903,12 +17851,11 @@
     "hero_ernan_up_attack_0": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 698,
-        "y": 311,
-        "w": 96,
-        "h": 62
+        "x": 917,
+        "y": 330,
+        "w": 62,
+        "h": 96
       },
-      "rotated": true,
       "sourceSize": {
         "w": 200,
         "h": 125
@@ -17930,12 +17877,11 @@
     "hero_ernan_up_attack_3": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 698,
-        "y": 377,
-        "w": 96,
-        "h": 62
+        "x": 735,
+        "y": 589,
+        "w": 62,
+        "h": 96
       },
-      "rotated": true,
       "sourceSize": {
         "w": 200,
         "h": 125
@@ -17957,12 +17903,11 @@
     "hero_ernan_down_attack_0": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 877,
-        "y": 315,
-        "w": 96,
-        "h": 59
+        "x": 785,
+        "y": 689,
+        "w": 59,
+        "h": 96
       },
-      "rotated": true,
       "sourceSize": {
         "w": 200,
         "h": 125
@@ -17984,12 +17929,11 @@
     "hero_ernan_left_attack_3": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 877,
-        "y": 378,
-        "w": 96,
-        "h": 59
+        "x": 801,
+        "y": 589,
+        "w": 59,
+        "h": 96
       },
-      "rotated": true,
       "sourceSize": {
         "w": 200,
         "h": 125
@@ -18011,8 +17955,8 @@
     "hero_ernan_left_attack_0": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 816,
-        "y": 103,
+        "x": 856,
+        "y": 331,
         "w": 57,
         "h": 96
       },
@@ -18037,12 +17981,11 @@
     "hero_erbai_right_attack_3": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 877,
-        "y": 441,
-        "w": 95,
-        "h": 80
+        "x": 917,
+        "y": 430,
+        "w": 80,
+        "h": 95
       },
-      "rotated": true,
       "sourceSize": {
         "w": 220,
         "h": 160
@@ -18064,8 +18007,8 @@
     "hero_erbai_right_attack_0": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 779,
-        "y": 443,
+        "x": 809,
+        "y": 460,
         "w": 79,
         "h": 95
       },
@@ -18090,12 +18033,11 @@
     "hero_erbai_up_attack_2": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 877,
-        "y": 525,
-        "w": 95,
-        "h": 78
+        "x": 892,
+        "y": 529,
+        "w": 78,
+        "h": 95
       },
-      "rotated": true,
       "sourceSize": {
         "w": 220,
         "h": 160
@@ -18117,8 +18059,8 @@
     "hero_erbai_up_attack_1": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 698,
-        "y": 443,
+        "x": 864,
+        "y": 628,
         "w": 77,
         "h": 95
       },
@@ -18143,12 +18085,11 @@
     "hero_erbai_up_attack_0": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 745,
-        "y": 607,
-        "w": 95,
-        "h": 75
+        "x": 945,
+        "y": 628,
+        "w": 75,
+        "h": 95
       },
-      "rotated": true,
       "sourceSize": {
         "w": 220,
         "h": 160
@@ -18170,12 +18111,11 @@
     "hero_erbai_left_attack_0": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 779,
-        "y": 686,
-        "w": 95,
-        "h": 65
+        "x": 848,
+        "y": 727,
+        "w": 65,
+        "h": 95
       },
-      "rotated": true,
       "sourceSize": {
         "w": 220,
         "h": 160
@@ -18197,12 +18137,11 @@
     "hero_erbai_right_attack_2": {
       "page": "delivery_combat_1",
       "rect": {
-        "x": 807,
-        "y": 755,
-        "w": 90,
-        "h": 93
+        "x": 917,
+        "y": 727,
+        "w": 93,
+        "h": 90
       },
-      "rotated": true,
       "sourceSize": {
         "w": 220,
         "h": 160

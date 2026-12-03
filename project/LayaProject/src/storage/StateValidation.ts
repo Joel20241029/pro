@@ -2,7 +2,7 @@ import { SPRING_ROAD_V2 } from "../config/SpringRoadConfig";
 import { STRAIGHT_PADS } from "../config/StraightRoadConfig";
 import { isStraightRoad, roadFor } from "../game/BattleRoad";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
-import { XUCHAO, isXuchaoRules } from "../config/XuchaoHeroConfig";
+import { XUCHAO, XUCHAO_FIELD_SUMMON, XUCHAO_RULES, isXuchaoRules } from "../config/XuchaoHeroConfig";
 import { NIGHT_PACE } from "../config/RuleConfig";
 import { ERBAI } from "../config/ErbaiHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
@@ -20,6 +20,7 @@ import { ADULT_APPEARANCE, ENEMIES, RULE, TOWERS, TRAITS } from "../game/GameCon
 import { GameState, isElder, isWorkingAdult, isAvailableAdult, Person } from "../game/GameState";
 import { HERO_CARDS } from "../config/HeroCardConfig";
 import { HERO, ZHIZHUO_WHIRL } from "../config/HeroConfig";
+import { HERO_SKILL_RULES } from "../config/HeroSkillConfig";
 import { CARD_DRAW, PAID_OPENING_DRAW, PATROL_SKILL_CARDS } from "../config/CardDrawConfig";
 import { isTacticCard, type CardBatch } from "../game/CardDraw";
 import { patrolSkillStars, selectedPatrolMode } from "../game/PatrolSkills";
@@ -269,6 +270,9 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
         check(s.night.roadVersion === undefined || s.night.roadVersion === SPRING_ROAD_V2 || straight, "本夜道路快照无效");
         check(straight === isStraightNight(s.wave!.rhythm), "本夜道路与节奏版本不一致");
         const heroes = s.night.activeHeroes ?? [s.night.activeHero];
+        check(s.night.heroSkills === undefined || s.night.heroSkills === HERO_SKILL_RULES &&
+            heroes.some(id => id !== undefined) && s.night.paceRules === NIGHT_PACE.rules &&
+            (!heroes.includes(HERO.actorId) || s.night.zhizhuoWhirl === ZHIZHUO_WHIRL.rules), "本夜英雄技能快照无效");
         check(s.night.zhizhuoWhirl === undefined ||
             (s.night.zhizhuoWhirl === ZHIZHUO_WHIRL.legacyRules || s.night.zhizhuoWhirl === ZHIZHUO_WHIRL.rules) &&
             heroes.includes(HERO.actorId) && s.night.paceRules === NIGHT_PACE.rules,
@@ -276,6 +280,7 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
         const summon = s.night.xuchao;
         check(heroes.includes(XUCHAO.actorId)
             ? !!summon && isXuchaoRules(summon.rules) && int(summon.summonDamage, 1) &&
+                (summon.arrival === undefined || summon.arrival === XUCHAO_FIELD_SUMMON && summon.rules === XUCHAO_RULES && s.night.paceRules === NIGHT_PACE.rules) &&
                 int(s.night.heroAttack?.[XUCHAO.actorId], 1) && s.night.heroFieldRules === HERO_FIELD.continuousRules
             : summon === undefined, "本夜点徐超召唤规则快照无效");
         const trained = heroes.filter(id => id !== undefined && heroLevelForNight(s, id) !== undefined);

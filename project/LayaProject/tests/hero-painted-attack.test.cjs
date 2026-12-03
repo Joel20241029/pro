@@ -6,6 +6,7 @@ const { SpriteFrames } = read('view/SpriteFrames');
 const { DeliverySortie } = read('game/DeliverySortie');
 const { HeroSortie } = read('game/HeroSortie');
 const { HERO, SONGLEI, ZHIZHUO_WHIRL } = read('config/HeroConfig');
+const { HERO_SKILL_RULES, HERO_SKILLS } = read('config/HeroSkillConfig');
 const { RULE } = read('config/RuleConfig');
 const clips = new Map(require('../../../res/animations.json').animations.map(clip => [clip.id, clip]));
 const frames = require("../../../res/atlases/frames.json").frames;
@@ -44,9 +45,16 @@ test('Zhizhuo cards use his full portrait, and saved nights keep their own whirl
     applyCommand(state, { type: 'NIGHT' });
     validateState(state);
     assert.equal(state.night.zhizhuoWhirl, ZHIZHUO_WHIRL.rules);
+    assert.equal(state.night.heroSkills, HERO_SKILL_RULES);
+    assert(new BattleSimulation(state).strengthenedHeroSkills);
     assert.equal(new BattleSimulation(state).hero.whirl.rules, ZHIZHUO_WHIRL.rules);
+    const invalid = structuredClone(state);
+    invalid.night.heroSkills = 'UNKNOWN_SKILL_RULES';
+    assert.throws(() => validateState(invalid), /英雄技能快照/);
+    delete state.night.heroSkills;
     state.night.zhizhuoWhirl = ZHIZHUO_WHIRL.legacyRules;
     validateState(state);
+    assert.equal(new BattleSimulation(state).strengthenedHeroSkills, false);
     assert.equal(new BattleSimulation(state).hero.whirl.rules, ZHIZHUO_WHIRL.legacyRules);
     delete state.night.zhizhuoWhirl;
     validateState(state);
@@ -147,8 +155,8 @@ test('four directional painted melee clips show their contact poses on simulated
     }
 });
 
-for (const rules of [ZHIZHUO_WHIRL.legacyRules, ZHIZHUO_WHIRL.rules])
-test(`Zhizhuo ${rules} sweeps the intended targets and rotates through four orthogonal poses`, () => {
+for (const [rules, enhanced] of [[ZHIZHUO_WHIRL.legacyRules, false], [ZHIZHUO_WHIRL.rules, false], [ZHIZHUO_WHIRL.rules, true]])
+test(`Zhizhuo ${enhanced ? HERO_SKILL_RULES : rules} sweeps the intended targets and rotates through four orthogonal poses`, () => {
     const { HeroVisuals } = read('view/HeroVisuals');
     class Sprite {
         textures = [];
@@ -163,13 +171,17 @@ test(`Zhizhuo ${rules} sweeps the intended targets and rotates through four orth
     } };
     const nodes = new Map();
     const world = { addChild(node) { nodes.set(node.name, node); } }, layout = { worldY: y => y }, normalPace = 2.4;
+    const clock = seconds => Math.round(seconds * normalPace / RULE.step);
+    const duration = clock(enhanced ? HERO_SKILLS.zhizhuo.duration : ZHIZHUO_WHIRL.duration);
+    const cooldown = clock(enhanced ? HERO_SKILLS.zhizhuo.cooldown : ZHIZHUO_WHIRL.cooldown);
+    const expectedPulses = Array.from({length: duration / 12}, (_, index) => (index + 1) * 12);
     const spin = art.animation('hero_zhizhuo_spin_loop');
     assert.equal(spin.fps, spin.frameIds.length / ZHIZHUO_WHIRL.turnSeconds);
     assert.deepEqual(spin.frameIds, ['down', 'right', 'up', 'right'].flatMap(direction =>
         [0, 1].map(pose => 'hero_zhizhuo_spin_' + direction + '_' + pose)));
     for (const [direction, [dx, dy]] of Object.entries(directions)) {
         const hero = new HeroSortie(13, true, undefined, true, HERO.actorId, undefined, undefined, false, 1, undefined,
-            { pace: normalPace, seed: 3, day: 1, rules });
+            { pace: normalPace, seed: 3, day: 1, rules }, enhanced ? clock : undefined);
         hero.whirl.random.range = () => 0;
         hero.position.y = 650;
         const anchor = { ...hero.position };
@@ -178,16 +190,16 @@ test(`Zhizhuo ${rules} sweeps the intended targets and rotates through four orth
         const primary = make(1, dx * 10, dy * 10);
         const boss = make(3, 24, 0, { kind: 'enemy_chief' });
         const air = make(2, -8, 0, { zhaoLift: { until: 1000 } });
-        const side = make(5, -24, 0), rear = make(4, 0, 24), fifth = make(6, 0, -60), far = make(7, 0, -97),
-            edge = make(8, 96, 0), dead = make(9, 3, 0, { hp: 0 });
-        const unordered = [far, fifth, side, edge, dead, rear, boss, air, primary];
+        const side = make(5, -24, 0), rear = make(4, 0, 24), fifth = make(6, 0, -60), far = make(7, 0, -111),
+            edge = make(8, 96, 0), dead = make(9, 3, 0, { hp: 0 }), newEdge = make(10, 110, 0);
+        const unordered = [far, fifth, side, edge, dead, rear, boss, air, primary, newEdge];
         const legacy = rules === ZHIZHUO_WHIRL.legacyRules;
         const view = new HeroVisuals(world, art);
         const battle = { hero, tick: 0, normalPace, outcome: null, heroReady: () => true, meleeHero: () => hero };
         const rotation = ['down', 'right', 'up', 'left'];
         const hits = [], pulses = [];
         let start;
-        for (let tick = 0; tick <= 140; tick++) {
+        for (let tick = 0; tick <= duration + 100; tick++) {
             battle.tick = tick;
             const event = hero.advance(tick, start === undefined ? [primary] : unordered);
             if (event?.phase === 'start') start = tick;
@@ -211,18 +223,20 @@ test(`Zhizhuo ${rules} sweeps the intended targets and rotates through four orth
                 assert(ghosts.every((ghost, i) => i === 0 || ghost[5].tx > ghosts[i - 1][5].tx));
                 if (event?.phase === 'pulse') {
                     pulses.push(elapsed);
-                    assert.deepEqual(event.hurt.map(enemy => enemy.seq), legacy ? [1, 3, 4, 5] : [1, 3, 4, 5, 6, 8]);
+                    assert.deepEqual(event.hurt.map(enemy => enemy.seq), enhanced ? [1, 3, 4, 5, 6, 8, 10]
+                        : legacy ? [1, 3, 4, 5] : [1, 3, 4, 5, 6, 8]);
                 }
-                if (elapsed === Math.round(ZHIZHUO_WHIRL.duration * normalPace / RULE.step)) break;
+                if (elapsed === duration) break;
             }
         }
         assert.equal(hits.length, 1);
-        assert.deepEqual(pulses, [12, 24, 36, 48, 60, 72, 84]);
-        assert.equal(hero.whirlReadyAt, start + 84 + 192);
-        assert.equal(boss.enemy.hp, 1000 - 7 * Math.floor(13 * ZHIZHUO_WHIRL.damageMultiplier * HERO.duel.bossMultiplier));
+        assert.deepEqual(pulses, expectedPulses);
+        assert.equal(hero.whirlReadyAt, start + duration + cooldown);
+        assert.equal(boss.enemy.hp, 1000 - expectedPulses.length * Math.floor(13 * ZHIZHUO_WHIRL.damageMultiplier * HERO.duel.bossMultiplier));
         for (const target of [air, far]) assert.equal(target.enemy.hp, 1000);
         assert.equal(dead.enemy.hp, 0);
-        for (const target of [fifth, edge]) assert.equal(target.enemy.hp, legacy ? 1000 : 1000 - 7 * Math.floor(13 * ZHIZHUO_WHIRL.damageMultiplier));
+        for (const target of [fifth, edge])
+            assert.equal(target.enemy.hp, legacy ? 1000 : 1000 - expectedPulses.length * Math.floor(13 * ZHIZHUO_WHIRL.damageMultiplier));
     }
 });
 

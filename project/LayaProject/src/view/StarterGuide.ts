@@ -13,7 +13,7 @@ const CARD = { width: 600, inset: 20, portrait: 70, gap: 16, seconds: 8, actionH
 /** 42% 纯黑仍保留地图细节。逻辑像素留白与金边只影响显示，点击沿用原入口。 */
 const SPOT = { shade: "rgba(0,0,0,0.42)", edge: "#ffe29d", inset: 8, line: 3 };
 
-/** 地图入口和面板内入口共用挖空遮罩；绘制层由调用方保持点击穿透。 */
+/** 地图入口和面板内入口共用挖空遮罩，触摸由各自的引导层处理。 */
 export function drawGuideSpotlight(g: Laya.Graphics, width: number, height: number, left: number, top: number, right: number, bottom: number) {
     g.clear();
     g.drawRect(0, 0, width, top, SPOT.shade);
@@ -165,72 +165,135 @@ export class StarterGuide {
 /** 新村准备阶段的单目标遮罩。绘制与拦截分别使用相同的四个矩形。 */
 export class OpeningGuide extends Laya.Sprite {
     private shade = new Laya.Sprite();
+    private tap = new Laya.Sprite();
+    private fullScreen = new Laya.Rectangle();
+    private listArea?: Laya.HitArea;
+    private listInput = false;
     private note = new Laya.Sprite();
     private text: Laya.Text;
-    private blockers = Array.from({ length: 4 }, () => new Laya.Sprite());
+    private target?: Laya.Sprite;
+    private activate?: () => void;
+    private pressed = new Set<number>();
     private cutout = "";
 
     constructor(art: SpriteFrames, ui: UiWidgets) {
         super();
         this.name = "OpeningGuide";
-        this.mouseEnabled = this.mouseThrough = true;
+        this.mouseEnabled = true;
         this.stackingRoot = true;
         this.visible = false;
         this.shade.mouseEnabled = false;
         this.addChild(this.shade);
-        for (const block of this.blockers) {
-            block.mouseEnabled = true;
-            this.addChild(block);
-        }
+        this.hitArea = this.fullScreen;
+        this.tap.name = "OpeningGuideTarget";
+        this.tap.hitArea = new Laya.Rectangle();
+        this.tap.mouseEnabled = true;
+        this.addChild(this.tap);
+        const { width, inset, portrait, gap } = CARD;
+        const textX = inset + portrait + gap;
+        this.note.name = "OpeningGuideNote";
         this.note.mouseEnabled = false;
-        this.note.size(CARD.width, 112);
+        this.note.size(width, 112);
         art.panel(this.note, "panel_card_fern", this.note.width, this.note.height);
-        this.text = ui.label(this.note, "", 26, 17, CARD.width - 52, 29, C.ink, true, 78);
-        this.text.align = "center"; this.text.valign = "middle"; this.text.overflow = Laya.Text.SHRINK;
+        ui.image(this.note, HERO.portrait, inset, inset, portrait);
+        ui.label(this.note, HERO.name, textX, 9, width - textX - inset, 25, C.timber, true, 36);
+        this.text = ui.label(this.note, "", textX, 45, width - textX - inset, 26, C.ink, false, 60);
+        this.text.overflow = Laya.Text.SHRINK;
         this.addChild(this.note);
+        // 名单从罩内拖到罩外时，ScrollList 仍需收到 stage 上的松手事件来结束拖动。
+        for (const type of [Laya.Event.MOUSE_DOWN, Laya.Event.MOUSE_UP, Laya.Event.CLICK, Laya.Event.DOUBLE_CLICK, Laya.Event.MOUSE_WHEEL])
+            this.on(type, this, (event: Laya.Event) => {
+                if (!this.listInput || type !== Laya.Event.MOUSE_UP) event.stopPropagation();
+            });
+        this.tap.on(Laya.Event.MOUSE_DOWN, this, (event: Laya.Event) => {
+            this.pressed.add(event.touchId);
+            if (!this.activate) this.target?.event(Laya.Event.MOUSE_DOWN, event);
+        });
+        this.tap.on(Laya.Event.MOUSE_UP, this, (event: Laya.Event) => {
+            if (!this.activate && this.pressed.has(event.touchId)) this.target?.event(Laya.Event.MOUSE_UP, event);
+        });
+        this.tap.on(Laya.Event.MOUSE_OUT, this, (event: Laya.Event) => {
+            if (this.pressed.delete(event.touchId) && !this.activate) this.target?.event(Laya.Event.MOUSE_OUT, event);
+        });
+        this.tap.on(Laya.Event.CLICK, this, (event: Laya.Event) => {
+            event.stopPropagation();
+            if (!this.pressed.delete(event.touchId) || !this.target?.mouseEnabled || this.target.destroyed) return;
+            if (this.activate) this.activate();
+            else this.target.event(Laya.Event.CLICK, event);
+        });
     }
 
-    show(layout: GameLayout, copy: string, target?: Laya.Sprite) {
+    hide() {
+        this.visible = false;
+        this.pressed.clear();
+        this.target = this.activate = undefined;
+    }
+
+    show(layout: GameLayout, copy = "", target?: Laya.Sprite, interaction?: { activate?: () => void; listViewport?: boolean }) {
         const root = this.parent as Laya.Sprite;
         this.visible = true;
         this.size(root.width, root.height);
+        this.fullScreen.setTo(0, 0, root.width, root.height);
+        if (target !== this.target) {
+            for (const touchId of this.pressed) Laya.InputManager.cancelClick(touchId);
+            if (!this.activate) this.target?.event(Laya.Event.MOUSE_OUT);
+            this.pressed.clear();
+        }
+        this.target = target;
+        this.activate = interaction?.activate;
         let left = 0, top = 0, right = 0, bottom = 0;
         if (target) {
             const area = target.hitArea;
             const rect = area instanceof Laya.Rectangle ? area : new Laya.Rectangle(0, 0, target.width, target.height);
             const a = root.globalToLocal(target.localToGlobal(new Laya.Point(rect.x, rect.y)));
             const b = root.globalToLocal(target.localToGlobal(new Laya.Point(rect.x + rect.width, rect.y + rect.height)));
-            left = Math.max(0, Math.floor(Math.min(a.x, b.x))); top = Math.max(0, Math.floor(Math.min(a.y, b.y)));
-            right = Math.min(root.width, Math.ceil(Math.max(a.x, b.x))); bottom = Math.min(root.height, Math.ceil(Math.max(a.y, b.y)));
+            left = Math.max(0, Math.min(a.x, b.x)); top = Math.max(0, Math.min(a.y, b.y));
+            right = Math.min(root.width, Math.max(a.x, b.x)); bottom = Math.min(root.height, Math.max(a.y, b.y));
+            for (let parent = target.parent; parent instanceof Laya.Sprite && parent !== root; parent = parent.parent) {
+                const clip = parent.scrollRect;
+                if (!clip) continue;
+                const start = root.globalToLocal(parent.localToGlobal(new Laya.Point(clip.x, clip.y)));
+                const end = root.globalToLocal(parent.localToGlobal(new Laya.Point(clip.right, clip.bottom)));
+                left = Math.max(left, start.x); top = Math.max(top, start.y);
+                right = Math.min(right, end.x); bottom = Math.min(bottom, end.y);
+            }
         }
-        const cutout = [root.width, root.height, left, top, right, bottom, !!target].join(",");
+        const open = !!target && right > left && bottom > top;
+        this.listInput = open && !!interaction?.listViewport;
+        const cutout = [root.width, root.height, left, top, right, bottom, open, this.listInput].join(",");
         if (cutout !== this.cutout) {
             this.cutout = cutout;
-            if (target) drawGuideSpotlight(this.shade.graphics, root.width, root.height, left, top, right, bottom);
-            else this.shade.graphics.clear();
-            const rects = [
-                [0, 0, root.width, top], [0, bottom, root.width, root.height - bottom],
-                [0, top, left, bottom - top], [right, top, root.width - right, bottom - top]
-            ];
-            rects.forEach(([x, y, w, h], index) => {
-                const block = this.blockers[index];
-                block.visible = !!target && w > 0 && h > 0;
-                block.pos(x, y).size(w, h);
-                block.hitArea = new Laya.Rectangle(0, 0, w, h);
-            });
+            const graphics = this.shade.graphics;
+            if (open) {
+                drawGuideSpotlight(graphics, root.width, root.height, left, top, right, bottom);
+                this.tap.pos(left, top).size(right - left, bottom - top);
+                (this.tap.hitArea as Laya.Rectangle).setTo(0, 0, this.tap.width, this.tap.height);
+            } else {
+                graphics.clear();
+                graphics.drawRect(0, 0, root.width, root.height, SPOT.shade);
+            }
+            this.hitArea = this.fullScreen;
+            if (this.listInput) {
+                // 只有名单的实际裁剪区走原生触摸，保留列表的拖动和取消误点规则。
+                const area = this.listArea ??= new Laya.HitArea();
+                area.hit.clear(); area.hit.drawRect(0, 0, root.width, root.height, SPOT.shade);
+                area.unHit.clear(); area.unHit.drawRect(left, top, right - left, bottom - top, SPOT.shade);
+                this.hitArea = area;
+            }
+            this.tap.visible = open && !this.listInput;
         }
-        const above = top - this.note.height - CARD.gap;
-        // 首抽结果需要完整露出三种卡片。优先把引导文字放到结果框外，点击仍只指向原按钮。
-        const result = target?.name === "CardDrawDone" ? target.parent as Laya.Sprite : undefined;
-        const belowResult = result
-            ? root.globalToLocal(result.localToGlobal(new Laya.Point(0, result.height))).y + CARD.gap
-            : layout.safeBottom;
-        const y = belowResult + this.note.height <= layout.safeBottom ? belowResult
-            : above >= layout.safeTop ? above
-                : Math.min(layout.safeBottom - this.note.height, Math.max(layout.safeTop, bottom + CARD.gap));
-        this.note.pos((root.width - this.note.width) / 2, y);
         this.note.visible = !!copy;
+        if (!copy) return;
         if (this.text.text !== copy) this.text.text = copy;
+        const lastRow = layout.safeBottom - this.note.height;
+        const aboveTarget = top - this.note.height - CARD.gap;
+        const result = target?.name === "CardDrawDone" ? target.parent as Laya.Sprite : undefined;
+        const belowResult = result ? root.globalToLocal(result.localToGlobal(new Laya.Point(0, result.height))).y + CARD.gap : layout.safeBottom;
+        const aboveResult = result ? root.globalToLocal(result.localToGlobal(new Laya.Point())).y - this.note.height - CARD.gap : -Infinity;
+        // 优先放在结算框外，为三张首抽奖励留出阅读空间。
+        const y = belowResult <= lastRow ? belowResult : aboveResult >= layout.safeTop ? aboveResult
+            : !open ? lastRow : aboveTarget >= layout.safeTop ? aboveTarget : Math.min(lastRow, bottom + CARD.gap);
+        this.note.pos((root.width - this.note.width) / 2, y);
     }
 }
 

@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-03T10:04:03.589Z",
+  "date": "2026-12-03T10:31:56.400Z",
   "status": "passed",
   "checks": {
     "pngCount": 846,
@@ -20,9 +20,9 @@
   },
   "packing": {
     "sourceCanvasPixels": 27245945,
-    "atlasContentPixels": 15353573,
-    "savedContentPixels": 11892372,
-    "savedContentPercent": 43.65,
+    "atlasContentPixels": 15360504,
+    "savedContentPixels": 11885441,
+    "savedContentPercent": 43.62,
     "trimmedAssetCount": 736,
     "alphaThreshold": 0,
     "nineSlicePreserved": true,

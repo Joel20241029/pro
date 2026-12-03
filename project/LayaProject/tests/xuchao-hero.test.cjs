@@ -1,7 +1,8 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const load = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
-const { XUCHAO: C, XUCHAO_DEVOUR, XUCHAO_RULES, XUCHAO_LEGACY_RULES, XUCHAO_SHORT_COOLDOWN_RULES } = load('config/XuchaoHeroConfig');
+const { XUCHAO: C, XUCHAO_DEVOUR, XUCHAO_FIELD_SUMMON, XUCHAO_RULES, XUCHAO_LEGACY_RULES, XUCHAO_SHORT_COOLDOWN_RULES } = load('config/XuchaoHeroConfig');
+const { HERO } = load('config/HeroConfig');
 const { ENEMIES, RULE } = load('game/GameConfig');
 const { createGame, applyCommand } = load('game/VillageRules');
 const { heroCardPool } = load('game/HeroCollection');
@@ -31,10 +32,12 @@ test('点徐超复用招募与队伍席位，只有出战新夜保存同伴伤�
     validateState(state);
     assert.equal(state.night.activeHero, C.actorId);
     assert.equal(state.night.xuchao.rules, XUCHAO_RULES);
+    assert.equal(state.night.xuchao.arrival, XUCHAO_FIELD_SUMMON);
     assert(state.night.xuchao.summonDamage > C.summon.damage);
     assert(new BattleSimulation(state).xuchao);
     for (const rules of [XUCHAO_LEGACY_RULES, XUCHAO_SHORT_COOLDOWN_RULES]) {
         const previousNight = structuredClone(state);
+        delete previousNight.night.xuchao.arrival;
         previousNight.night.xuchao.rules = rules;
         validateState(previousNight);
         assert(new BattleSimulation(previousNight).xuchao);
@@ -43,6 +46,9 @@ test('点徐超复用招募与队伍席位，只有出战新夜保存同伴伤�
     unknownNight.night.xuchao.rules = 'XUCHAO_UNKNOWN';
     assert.throws(() => validateState(unknownNight), /点徐超/);
     assert.throws(() => new BattleSimulation(unknownNight), /点徐超/);
+    const unknownArrival = structuredClone(state);
+    unknownArrival.night.xuchao.arrival = 'FIELD_SUMMON_UNKNOWN';
+    assert.throws(() => validateState(unknownArrival), /点徐超/);
     const invalid = structuredClone(state);
     delete invalid.night.xuchao;
     assert.throws(() => validateState(invalid), /点徐超/);
@@ -52,6 +58,48 @@ test('点徐超复用招募与队伍席位，只有出战新夜保存同伴伤�
     validateState(old);
     assert.equal(old.night.xuchao, undefined);
     assert.equal(new BattleSimulation(old).xuchao, null);
+});
+
+test('徐超按席位离村，站稳后用两秒召唤，演出中两人保持待机', () => {
+    for (const ids of [[C.actorId], [HERO.actorId, C.actorId]]) {
+        const state = fresh();
+        for (const id of ids) {
+            state.heroCards.living[id] = { generation: 1, stars: 2, years: 30, lived: 0 };
+            state.heroCards.generations[id] = 1;
+        }
+        applyCommand(state, { type: 'SET_HERO_TEAM', ids });
+        applyCommand(state, { type: 'NIGHT' });
+        const battle = new BattleSimulation(state, undefined, true), caster = battle.xuchao;
+        if (ids.length > 1) assert.equal(battle.scheduler.visible(C.actorId), false);
+        let walkedUnaccompanied = false;
+        for (let i = 0; i < 400 && caster.summonAt === undefined; i++) {
+            battle.step();
+            assert.equal(caster.spawnProgress(battle.tick), 0);
+            walkedUnaccompanied ||= caster.owner.motion === 'walk';
+        }
+        assert(walkedUnaccompanied);
+        assert(battle.road.onBattleRoad(caster.position));
+        assert.deepEqual(caster.summon.position, { x: caster.position.x + C.summon.fieldArrival.sideGap, y: caster.position.y });
+        const start = battle.tick, anchor = { ...caster.position }, duration = Math.round(2 * battle.normalPace / RULE.step);
+        for (let i = 0; i < duration; i++) {
+            battle.step();
+            assert.equal(caster.owner.motion, 'idle');
+            assert.equal(caster.summon.motion, 'idle');
+            assert.deepEqual(caster.position, anchor);
+            assert.equal(caster.projectile, null);
+            assert(!battle.feedback.some(event => event.type === 'xuchaoHit'));
+        }
+        assert.equal(battle.tick, start + duration);
+        assert.equal(caster.spawnProgress(battle.tick), 1);
+        battle.step();
+        assert(caster.owner.motion !== 'idle' || caster.summon.motion !== 'idle');
+
+        delete state.night.xuchao.arrival;
+        const previous = new BattleSimulation(state, undefined, true);
+        previous.step();
+        assert.deepEqual(previous.xuchao.position, HERO.restPoint);
+        assert(previous.xuchao.spawnProgress(previous.tick) > 0);
+    }
 });
 
 test('入场不移动或攻击，发射触发强化，吞噬只结算一次且 Boss 免疫', () => {

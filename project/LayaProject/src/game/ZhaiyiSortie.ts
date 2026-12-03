@@ -1,5 +1,6 @@
 import type { FieldContact, FieldOrder } from "./HeroScheduler";
 import { ZHAIYI as C } from "../config/ZhaiyiHeroConfig";
+import { HERO_SKILLS, type HeroSkillClock } from "../config/HeroSkillConfig";
 import { HERO } from "../config/HeroConfig";
 import { heroBaseDamage } from "../config/HeroTeamConfig";
 import { ENEMIES } from "../config/EnemyConfig";
@@ -17,12 +18,14 @@ import { walkDirection, type WalkDirection } from "../view/VillagerAppearance";
 
 type Phase = "sortie" | "returning" | "resting";
 export type ZhaiyiHit = { type: "zhaiyiHit"; at: RoadPoint; hurt: Enemy[]; tick: number; direction: WalkDirection; weakened: boolean };
-export type ZhaiyiAura = { type: "zhaiyiAura"; at: RoadPoint; hurt: Enemy[] };
+export type ZhaiyiAura = { type: "zhaiyiAura"; at: RoadPoint; hurt: Enemy[]; boosted?: true };
 
 const FOOTPRINT = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
 const ticks = (seconds: number) => Math.round(seconds / RULE.step);
 // 独立随机域保持战前存档的回放可复现，不推进敌阵和村庄随机数。
 const WEAKNESS_SEED = 0x5a484149;
+/** 强化光环独立于下砸虚弱，使用有目标的战斗步重演。 */
+const AURA_BOOST_SEED = 0x5a484142;
 
 export function zhaiyiDamage(day: number, rhythm?: WaveRhythm) {
     if (usesSustainedCombat(rhythm)) return heroBaseDamage(C.actorId, rhythm);
@@ -39,7 +42,7 @@ export function zhaiyiRecruitmentReason(state: GameState) {
 /** 原有百分比技能读取出生时的 maxHp，只有当前血量的上限受减益限制。 */
 export function effectiveEnemyMaxHp(enemy: Enemy, tick: number) {
     if (!enemy.zhaiyiWeakness || tick >= enemy.zhaiyiWeakness.until) return enemy.maxHp;
-    const percent = ENEMIES[enemy.kind].boss ? C.weakness.bossPercent : C.weakness.percent;
+    const percent = enemy.zhaiyiWeakness.percent ?? (ENEMIES[enemy.kind].boss ? C.weakness.bossPercent : C.weakness.percent);
     return Math.max(1, Math.floor(enemy.maxHp * (100 - percent) / 100));
 }
 
@@ -58,13 +61,17 @@ export class ZhaiyiSortie {
     private readonly auraContacts = new Map<number, number>();
 
     private readonly action;
-    readonly auraRadius: number;
+    private readonly baseAuraRadius: number;
+    private nextAuraRollAt = 0;
+    private auraBoostedUntil = 0;
+    private auraTick = 0;
 
     constructor(readonly damage: number, private readonly team?: HeroTour, private readonly road: BattleRoad = legacyRoad,
-        private readonly intense: HeroCombatMode = false, fightScale = 1, private readonly movement = 1) {
+        private readonly intense: HeroCombatMode = false, fightScale = 1, private readonly movement = 1,
+        private readonly skillClock?: HeroSkillClock) {
         this.started = !team;
         this.action = heroPressureAction(intense);
-        this.auraRadius = C.aura.radius * (this.action?.zhaiyiAuraRadius ?? 1);
+        this.baseAuraRadius = C.aura.radius * (this.action?.zhaiyiAuraRadius ?? 1);
         this.fightTicks = ticks((team?.fightSeconds ?? C.tour.fightSeconds) * fightScale);
         this.phaseEndsAt = this.fightTicks;
     }
@@ -75,6 +82,8 @@ export class ZhaiyiSortie {
     }
     private fieldAura = true;
     get auraActive() { return this.fieldAura && this.ready && this.phase !== "resting" && this.position.y <= this.road.endY; }
+    get auraBoosted() { return this.auraTick < this.auraBoostedUntil; }
+    get auraRadius() { return this.auraBoosted ? HERO_SKILLS.zhaiyi.auraRadius : this.baseAuraRadius; }
     isAuraContact(seq: number) { return this.auraActive && this.auraContacts.has(seq); }
 
     get fieldSpeed() { return C.walkSpeed * this.movement; }
@@ -141,11 +150,27 @@ export class ZhaiyiSortie {
         return null;
     }
 
-    pulseAura(targets: readonly HeroTarget[]): ZhaiyiAura | null {
+    pulseAura(targets: readonly HeroTarget[], tick = 0): ZhaiyiAura | null {
+        this.auraTick = tick;
         if (!this.auraActive) { this.auraContacts.clear(); return null; }
         const inside = new Set<number>(), hurt: Enemy[] = [];
-        const interval = ticks(C.aura.seconds * (straightHeroEffects(this.intense)?.auraCadence ?? 1));
-        const percent = straightHeroEffects(this.intense)?.auraPercent ?? C.aura.percent;
+        const skill = HERO_SKILLS.zhaiyi, clock = this.skillClock;
+        let boosted = false;
+        if (clock && tick >= this.nextAuraRollAt) {
+            const nearby = targets.find(({ enemy, at }) => enemy.hp > 0 &&
+                Math.hypot(at.x - this.position.x, at.y - this.position.y) <= this.baseAuraRadius);
+            if (nearby) {
+                const { enemy } = nearby;
+                boosted = appearanceSeed(AURA_BOOST_SEED, enemy.appearanceSeed, enemy.seq, tick) % 100 < skill.auraChance;
+                if (boosted) {
+                    this.auraBoostedUntil = tick + clock(skill.auraDuration);
+                    this.nextAuraRollAt = this.auraBoostedUntil + clock(skill.auraCooldown);
+                } else this.nextAuraRollAt = tick + clock(skill.auraRollInterval);
+            }
+        }
+        const interval = clock ? clock(skill.auraRollInterval) : ticks(C.aura.seconds * (straightHeroEffects(this.intense)?.auraCadence ?? 1));
+        const percent = clock ? skill.auraDamagePercent * (this.auraBoosted ? 1 + skill.auraDamageBonus / 100 : 1)
+            : straightHeroEffects(this.intense)?.auraPercent ?? C.aura.percent;
         for (const { enemy, at } of targets) {
             if (enemy.hp <= 0 || Math.hypot(at.x - this.position.x, at.y - this.position.y) > this.auraRadius) continue;
             inside.add(enemy.seq);
@@ -158,7 +183,7 @@ export class ZhaiyiSortie {
             if (damage) { enemy.hp -= damage; hurt.push({ ...enemy }); }
         }
         for (const seq of this.auraContacts.keys()) if (!inside.has(seq)) this.auraContacts.delete(seq);
-        return hurt.length ? { type: "zhaiyiAura", at: { ...this.position }, hurt } : null;
+        return hurt.length || boosted ? { type: "zhaiyiAura", at: { ...this.position }, hurt, ...(boosted ? { boosted: true } : {}) } : null;
     }
 
     private strike(tick: number, targets: readonly HeroTarget[]): ZhaiyiHit {
@@ -169,9 +194,12 @@ export class ZhaiyiSortie {
         if (!target) return event;
         const enemy = target.enemy;
         enemy.hp -= this.damage;
-        const chance = straightHeroEffects(this.intense)?.weaknessChance ?? C.weakness.chancePercent;
+        const skill = HERO_SKILLS.zhaiyi;
+        const chance = this.skillClock ? skill.weaknessChance : straightHeroEffects(this.intense)?.weaknessChance ?? C.weakness.chancePercent;
         if (enemy.hp > 0 && appearanceSeed(WEAKNESS_SEED, enemy.appearanceSeed, enemy.seq, tick) % 100 < chance) {
-            enemy.zhaiyiWeakness = { until: tick + ticks(C.weakness.seconds) };
+            enemy.zhaiyiWeakness = this.skillClock ? { until: tick + this.skillClock(skill.weaknessDuration),
+                percent: ENEMIES[enemy.kind].boss ? C.weakness.bossPercent : skill.weaknessPercent }
+                : { until: tick + ticks(C.weakness.seconds) };
             enemy.hp = Math.min(enemy.hp, effectiveEnemyMaxHp(enemy, tick));
             event.weakened = true;
         }

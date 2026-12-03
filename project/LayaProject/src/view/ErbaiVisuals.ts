@@ -71,15 +71,14 @@ export class ErbaiVisuals {
         const width = this.art.widthForVisibleHeight(ERBAI.spritePrefix + "_down_idle", WORLD_ART.villageActor.standingHeight);
         const contact = active && this.contact && (battle?.outcome || time - this.contact.at < CONTACT.live) ? this.contact.event : undefined;
         const direction = contact?.direction ?? active?.direction ?? this.stroll.direction;
-        const root = ERBAI.spritePrefix + "_" + direction.toLowerCase();
+        const mirror = direction === "LEFT";
+        const root = ERBAI.spritePrefix + "_" + (mirror ? "right" : direction.toLowerCase());
         const position = contact?.at ?? active?.position;
         const at = position ? { x: position.x, y: layout.worldY(position.y) } : this.stroll.position(layout);
         const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
         const walkFrame = this.walk.frameAt(ERBAI.actorId, { ...at, direction, walking }, root + "_walk", width, layout, time);
         const attack = active && (contact || active.motion === "attack");
-        const mirror = !!attack && direction === "LEFT";
-        const attackRoot = mirror ? ERBAI.spritePrefix + "_right" : root;
-        const frame = attack ? this.art.frameId(attackRoot + "_attack", contact ? ERBAI.contactSeconds : active.motionSeconds) : walkFrame;
+        const frame = attack ? this.art.frameId(root + "_attack", contact ? ERBAI.contactSeconds : active.motionSeconds) : walkFrame;
         this.art.applyFrame(this.body, frame, width);
         this.body.scaleX = mirror ? -1 : 1;
         this.body.pos(at.x, at.y);

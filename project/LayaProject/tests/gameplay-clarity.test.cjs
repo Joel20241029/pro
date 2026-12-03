@@ -557,7 +557,7 @@ test('leaving a pressed button, ranking entry or tower cancels the engine click 
     assert.deepEqual(cancelled, [0, 1, 2]);
 });
 
-test('expanded side features retain full vertical buttons beyond the wall and expose the real guide target', () => {
+test('the daily tasks and expedition are below settings and remain available when the left menu is closed', () => {
     const { game } = session(), view = panelView(game), opened = [];
     const { SIDE_FEATURES, TACTIC_UI } = require(path.join(compiled, 'view/config/TacticUiConfig.js'));
     game.state.legacy.bestNight = game.state.completed = 20;
@@ -568,20 +568,25 @@ test('expanded side features retain full vertical buttons beyond the wall and ex
     const hud = new GameHud(game, view.art, view.ui, view, redraw);
     const layer = () => hud.node.getChildByName('SideMenuLayer');
     const column = () => layer().getChildByName('SideMenuColumn');
+    const right = () => layer().getChildByName('RightFeatureColumn');
     redraw();
+    assert.equal(column().visible, false);
+    assert.deepEqual(right().children.map(node => node.name), ['DailyTasksButton', 'ExpeditionButton']);
+    assert.equal(right().x, hud.settings.x);
+    assert(right().y > hud.settings.y + hud.settings.height);
+    const expedition = hud.featureTarget('ExpeditionButton', true);
+    assert.equal(expedition.parent, right());
+    expedition.event('click', { touchId: 1 });
+    assert.deepEqual(opened, [{ type: 'expedition' }]);
     assert.equal(column().visible, false);
     assert.equal(hud.featureTarget('TacticsButton', true), undefined); // The first request expands and redraws.
     const { size, gap } = TACTIC_UI.side;
     assert.equal(column().visible, true);
     assert.equal(column().scrollRect, undefined);
     assert.deepEqual(column().children.map(node => [node.name, node.y, node.width, node.height]),
-        SIDE_FEATURES.map(({ name }, i) => [name, i * (size + gap), size, size]));
-    const last = hud.featureTarget('ExpeditionButton');
-    assert.equal(last.parent, column());
-    assert(column().y + last.y > layout.gateY);
+        SIDE_FEATURES.filter(({ panel }) => panel !== 'dailyTasks' && panel !== 'expedition')
+            .map(({ name }, i) => [name, i * (size + gap), size, size]));
     assert.equal(hud.featureTarget('TacticsButton', true), column().getChildByName('TacticsButton'));
-    last.event('click', { touchId: 1 });
-    assert.deepEqual(opened, [{ type: 'expedition' }]);
     layer().getChildByName('SideMenuToggle').event('click', { touchId: 2 });
     assert.equal(column().visible, false);
     assert.equal(hud.featureTarget('TacticsButton', true), undefined); // Repeated guide ticks respect manual collapse.
@@ -654,7 +659,8 @@ test('resizing an open guide preserves its panel, scroll list, offset and pause 
     const view = Object.create(GameView.prototype);
     view.handSpeed = { update() {} };
     Object.assign(view, { resources: { ready: () => true }, game, panels, overlay, layout: new GameLayout(window, menu), platform: { window: { ...window, windowHeight: 900, safeArea: { top: 47, bottom: 866 } }, menu },
-        root: new Sprite(), tip: { pos() {} }, results:{observe(){}}, tacticNotices:{observe(){}}, observedVillageRevision: game.villageRevision, weakGuides: {},
+        root: new Sprite(), tip: { pos() {} }, results:{observe(){}}, tacticNotices:{observe(){}}, observedVillageRevision: game.villageRevision,
+        weakGuides: {}, openingGuide: { show() {}, hide() {} },
         village: { scene: { pads: PADS }, relayout() {}, sync() {}, syncRoad() {}, drawScenery() {}, towerAnchor: i => PADS[i], gateAnchor: () => ({ x: 360, y: 680 }) }, updateActors() {} });
     view.hud = new GameHud(game, panels.art, panels.ui, panels, () => view.refresh()); panels.ui.image = imageNode;
     view.resize();

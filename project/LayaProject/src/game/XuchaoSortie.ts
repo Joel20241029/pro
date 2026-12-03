@@ -1,9 +1,12 @@
-import { XUCHAO as C, XUCHAO_DEVOUR, type XuchaoNight } from "../config/XuchaoHeroConfig";
+import { XUCHAO as C, XUCHAO_DEVOUR, XUCHAO_FIELD_SUMMON, type XuchaoNight } from "../config/XuchaoHeroConfig";
 import { HERO } from "../config/HeroConfig";
+import { HERO_FIELD } from "../config/HeroTeamConfig";
+import { NIGHT_PACE } from "../config/RuleConfig";
 import { ENEMIES, RULE } from "./GameConfig";
 import type { Enemy } from "./BattleSimulation";
 import type { BattleRoad, RoadPoint } from "./BattleRoad";
 import type { FieldContact, FieldOrder } from "./HeroScheduler";
+import { HERO_SKILLS, type HeroSkillClock } from "../config/HeroSkillConfig";
 import type { HeroTarget } from "./HeroSortie";
 import { appearanceSeed } from "./EnemySeed";
 import { SeededRandom } from "./SeededRandom";
@@ -33,27 +36,59 @@ export class XuchaoSortie {
     private summonAttack: Windup | null = null;
     private summonReadyAt = 0;
     private devourReadyAt = 0;
+    private summonAt?: number;
+    private readonly rally?: RoadPoint;
+    private readonly arrivalTicks: number;
     private readonly buffRandom: SeededRandom;
     private readonly devourRandom: SeededRandom;
 
     constructor(readonly damage: number, private readonly rules: XuchaoNight, private readonly road: BattleRoad, seed: number, day: number,
-        private readonly movement = 1) {
+        private readonly movement = 1, private readonly skillClock?: HeroSkillClock, pace: number = NIGHT_PACE.normal) {
         this.buffRandom = new SeededRandom(appearanceSeed(C.buff.randomDomain, seed, day));
         this.devourRandom = new SeededRandom(appearanceSeed(C.summon.randomDomain, seed, day));
+        this.arrivalTicks = ticks(C.summon.fieldArrival.seconds * pace);
+        if (rules.arrival === XUCHAO_FIELD_SUMMON) {
+            const y = road.endY - HERO_FIELD.watchDepth;
+            const { left, right } = road.roadFootprintBounds(y, footprint);
+            this.rally = { x: (left + right) / 2, y };
+        }
     }
 
     get position() { return this.owner.position; }
     get fieldSpeed() { return C.walkSpeed * this.movement; }
 
-    spawnProgress(tick: number) { return Math.min(1, tick / ticks(C.summon.spawnSeconds)); }
-    fieldBusy(tick: number) { return this.attack !== null && tick < this.attack.finish; }
+    get usesFieldSummon() { return !!this.rally; }
+    spawnProgress(tick: number) {
+        const start = this.rally ? this.summonAt : 0;
+        const duration = this.rally ? this.arrivalTicks : ticks(C.summon.spawnSeconds);
+        return start === undefined ? 0 : Math.min(1, Math.max(0, (tick - start) / duration));
+    }
+    fieldBusy(tick: number) {
+        return this.usesFieldSummon && this.spawnProgress(tick) < 1 || this.attack !== null && tick < this.attack.finish;
+    }
     fieldContact(tick: number): FieldContact | undefined {
         const wave = this.projectile;
         if (wave && wave.contact >= tick) return { seq: wave.seq, tick: wave.contact, point: wave.aim };
     }
 
     advance(tick: number, targets: readonly HeroTarget[], order: FieldOrder): XuchaoHit[] {
-        if (this.spawnProgress(tick) < 1) return [];
+        if (this.spawnProgress(tick) < 1) {
+            if (this.rally && this.summonAt === undefined) {
+                // 调度仍负责穿门。越过门口后走到既有的门外接战纵深，再站定开始演出。
+                this.move(this.owner, order.travel ? order.at : this.rally, this.fieldSpeed);
+                if (this.owner.motion === "idle" && distance(this.position, this.rally) < .01) {
+                    const { right } = this.road.roadFootprintBounds(this.position.y, footprint);
+                    const side = right - this.position.x >= C.summon.fieldArrival.sideGap ? 1 : -1;
+                    this.owner.direction = side === 1 ? "RIGHT" : "LEFT";
+                    this.summon.direction = "DOWN";
+                    this.summon.position.x = this.position.x + side * C.summon.fieldArrival.sideGap;
+                    this.summon.position.y = this.position.y;
+                    // 步进结束后先渲染零比例，两人等演出整段播完才恢复索敌。
+                    this.summonAt = tick + 1;
+                }
+            }
+            return [];
+        }
         const hits: XuchaoHit[] = [];
         const wave = this.projectile;
         if (wave && tick >= wave.contact) {
@@ -71,7 +106,10 @@ export class XuchaoSortie {
             if (tick === action.hit) {
                 this.projectile = { origin: { ...this.position }, aim: action.aim, seq: action.seq,
                     start: tick, contact: tick + ticks(C.wave.flight) };
-                if (this.buffRandom.range(100) < C.buff.chance) this.buffUntil = tick + ticks(C.buff.seconds);
+                const launchTarget = !this.skillClock || targets.some(target => target.enemy.seq === action.seq && live(target, tick));
+                const chance = this.skillClock ? HERO_SKILLS.xuchao.buffChance : C.buff.chance;
+                if (launchTarget && this.buffRandom.range(100) < chance)
+                    this.buffUntil = tick + (this.skillClock ? this.skillClock(HERO_SKILLS.xuchao.buffDuration) : ticks(C.buff.seconds));
             }
         } else {
             this.attack = null;
@@ -99,12 +137,16 @@ export class XuchaoSortie {
             const { enemy } = target;
             // 已死目标不会二次计数。Boss 只结算普通拳击。
             const devour = XUCHAO_DEVOUR[this.rules.rules];
+            const chance = this.skillClock ? HERO_SKILLS.xuchao.devourChance : devour.chance;
             const swallowed = !ENEMIES[enemy.kind].boss && tick >= this.devourReadyAt &&
-                this.devourRandom.range(100) < devour.chance;
+                this.devourRandom.range(100) < chance;
             if (swallowed) {
                 enemy.hp = 0;
-                this.devourReadyAt = tick + ticks(devour.cooldown);
-            } else enemy.hp -= Math.floor(this.rules.summonDamage * (tick < this.buffUntil ? C.buff.damage : 1));
+                this.devourReadyAt = tick + (this.skillClock ? this.skillClock(HERO_SKILLS.xuchao.devourCooldown) : ticks(devour.cooldown));
+            } else {
+                const buffDamage = this.skillClock ? 1 + HERO_SKILLS.xuchao.buffBonus / 100 : C.buff.damage;
+                enemy.hp -= Math.floor(this.rules.summonDamage * (tick < this.buffUntil ? buffDamage : 1));
+            }
             return this.feedback("summon", target, tick, swallowed);
         }
 
@@ -124,7 +166,8 @@ export class XuchaoSortie {
 
         this.summon.motion = "idle";
         if (tick >= this.summonReadyAt) {
-            const speed = tick < this.buffUntil ? C.buff.speed : 1;
+            const buffSpeed = this.skillClock ? 1 + HERO_SKILLS.xuchao.buffBonus / 100 : C.buff.speed;
+            const speed = tick < this.buffUntil ? buffSpeed : 1;
             this.summonAttack = this.start(this.summon, nearest, tick, C.summon.windup / speed, C.summon.pose / speed, nearest.at);
             this.summonReadyAt = tick + ticks(C.summon.interval / speed);
         }

@@ -1,4 +1,6 @@
 import { XUCHAO as C } from "../config/XuchaoHeroConfig";
+import { HERO_SKILLS } from "../config/HeroSkillConfig";
+import { NIGHT_PACE } from "../config/RuleConfig";
 import type { BattleSimulation, CombatFeedback, Enemy } from "../game/BattleSimulation";
 import type { RoadPoint } from "../game/BattleRoad";
 import type { XuchaoSortie } from "../game/XuchaoSortie";
@@ -65,9 +67,11 @@ export class XuchaoVisuals {
         const hero = battle?.xuchao;
         for (const event of events) if (event.type === "xuchaoHit" && event.swallowed && hero)
             this.capture = { start: time, from: event.at, to: { ...hero.summon.position }, enemy: event.hurt[0] };
-        if (this.capture && time - this.capture.start >= LOOK.textSeconds) this.capture = null;
+        const textDuration = battle?.strengthenedHeroSkills ? HERO_SKILLS.impactDuration * NIGHT_PACE.presentationRate : LOOK.textSeconds;
+        if (this.capture && time - this.capture.start >= textDuration) this.capture = null;
 
-        const night = !!hero && this.art.ready("night") && (!battle!.outcome || !!this.capture);
+        const night = !!hero && this.art.ready("night") && (!battle!.outcome || !!this.capture) &&
+            (!hero.usesFieldSummon || !!battle!.scheduler?.visible(C.actorId));
         this.body.visible = this.shadow.visible = this.art.ready("village") && (day || night);
         this.body.mouseEnabled = this.body.visible && day && pickable;
         this.companion.visible = this.companionShadow.visible = night;
@@ -87,7 +91,9 @@ export class XuchaoVisuals {
         if (!night) return depth;
         const tick = battle!.tick;
         const scale = hero!.spawnProgress(tick);
-        const grow = .06 + .94 * (1 - (1 - scale) ** 3);
+        const grow = hero!.usesFieldSummon ? scale * scale * (3 - 2 * scale) : .06 + .94 * (1 - (1 - scale) ** 3);
+        this.companion.visible = this.companionShadow.visible = grow > 0;
+        if (!this.companion.visible) return depth;
         this.companionShadow.scale(grow, grow);
         const fullWidth = this.art.widthForVisibleHeight(C.summon.spritePrefix + "_down_idle", height * C.summon.heightScale);
         const buddy = this.draw(this.companion, this.companionShadow, this.summonWalk, C.summon.spritePrefix, fullWidth * grow, layout, time, hero!.summon);
@@ -110,6 +116,13 @@ export class XuchaoVisuals {
         if (tick < hero!.buffUntil && !battle!.outcome) {
             const pulse = 1 + .10 * Math.sin(time * 12);
             g.drawEllipse(buddy.x, buddy.y - 3, LOOK.buffRing * pulse, 5, null, "#f2b84c", 1.6);
+            if (battle!.strengthenedHeroSkills) {
+                const chest = buddy.y - height / 3;
+                g.drawEllipse(buddy.x, chest, height * .43 * pulse, height * .37, "rgba(245,178,38,.12)", "#efbe58", 3);
+                g.drawLines(at.x, at.y - height * LOOK.waveHeight,
+                    [0, 0, (buddy.x - at.x) / 2, (chest - at.y + height * LOOK.waveHeight) / 2 - 12,
+                        buddy.x - at.x, chest - at.y + height * LOOK.waveHeight], "#ffd875", 3);
+            }
         }
         this.effects.visible = !!wave || tick < hero!.buffUntil;
         if (this.effects.visible) depth.push({ id: this.effects.name, node: this.effects, y: Math.max(at.y, buddy.y) + .2 });
@@ -133,8 +146,8 @@ export class XuchaoVisuals {
             }
             this.art.applyFrame(this.text, LOOK.textFrame, LOOK.textWidth);
             this.text.visible = true;
-            this.text.alpha = Math.min(1, (LOOK.textSeconds - age) / .2);
-            this.text.pos(capture.from.x, Math.max(layout.mapTop, layout.worldY(capture.from.y) - LOOK.textLift - age * 28));
+            this.text.alpha = Math.min(1, (textDuration - age) / .2);
+            this.text.pos(capture.from.x, Math.max(layout.mapTop, layout.worldY(capture.from.y) - LOOK.textLift - Math.min(age, LOOK.textSeconds) * 28));
             // 飘字绘制在战场实体上方，目标脚底深度只用于人物和吸入动作。
             depth.push({ id: this.text.name, node: this.text, y: Infinity });
         }
@@ -144,15 +157,19 @@ export class XuchaoVisuals {
     private draw(node: Laya.Sprite, shadow: Laya.Sprite, walk: WalkAnimation, prefix: string,
         width: number, layout: GameLayout, time: number, pose?: XuchaoSortie["owner"]) {
         const direction = pose?.direction ?? this.stroll.direction;
-        const root = prefix + "_" + direction.toLowerCase();
+        const mirror = direction === "LEFT";
+        const root = prefix + "_" + (mirror ? "right" : direction.toLowerCase());
         const at = pose ? { x: pose.position.x, y: layout.worldY(pose.position.y) } : this.stroll.position(layout);
         const attacking = pose?.motion === "attack";
-        const mirror = attacking && direction === "LEFT";
-        const attack = attacking ? this.art.animation((mirror ? prefix + "_right" : root) + "_attack") : null;
+        const attack = attacking ? this.art.animation(root + "_attack") : null;
+        // 召唤物从挥拳切回走路时，步态时钟从相邻的过脚相位继续。
+        const walking = pose ? pose.motion === "walk" : this.stroll.walking;
+        const walkFrame = !attack || walk === this.summonWalk
+            ? walk.frameAt(node.name, { ...at, direction, walking }, root + "_walk", width, layout, time)
+            : undefined;
         const frame = attack
             ? attack.frameIds[Math.min(attack.frameIds.length - 1, Math.floor(pose!.motionSeconds * attack.fps))]
-            : walk.frameAt(node.name, { ...at, direction, walking: pose ? pose.motion === "walk" : this.stroll.walking },
-                root + "_walk", width, layout, time);
+            : walkFrame!;
         this.art.applyFrame(node, frame, width);
         node.scaleX = mirror ? -1 : 1;
         node.pos(at.x, at.y);

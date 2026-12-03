@@ -33704,12 +33704,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 288,
-        "y": 600,
-        "w": 137,
-        "h": 88
+        "x": 632,
+        "y": 560,
+        "w": 88,
+        "h": 137
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_down_windup"
     },
@@ -33791,12 +33790,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 587,
-        "y": 410,
-        "w": 138,
-        "h": 99
+        "x": 893,
+        "y": 276,
+        "w": 99,
+        "h": 138
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_down_throw"
     },
@@ -33878,12 +33876,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 2,
-        "y": 733,
-        "w": 136,
-        "h": 91
+        "x": 400,
+        "y": 831,
+        "w": 91,
+        "h": 136
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_down_recover"
     },
@@ -33965,12 +33962,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 637,
-        "y": 2,
-        "w": 151,
-        "h": 82
+        "x": 326,
+        "y": 130,
+        "w": 82,
+        "h": 151
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_down_ride"
     },
@@ -34310,8 +34306,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 935,
-        "y": 319,
+        "x": 313,
+        "y": 690,
         "w": 84,
         "h": 137
       },
@@ -34396,12 +34392,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 147,
-        "y": 529,
-        "w": 137,
-        "h": 97
+        "x": 531,
+        "y": 421,
+        "w": 97,
+        "h": 137
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_left_throw"
     },
@@ -34483,12 +34478,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 718,
-        "y": 529,
-        "w": 137,
-        "h": 83
+        "x": 2,
+        "y": 569,
+        "w": 83,
+        "h": 137
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_left_recover"
     },
@@ -34828,12 +34822,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 712,
-        "y": 616,
-        "w": 136,
-        "h": 91
+        "x": 906,
+        "y": 700,
+        "w": 91,
+        "h": 136
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_right_windup"
     },
@@ -34915,12 +34908,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 2,
+        "x": 386,
         "y": 549,
-        "w": 137,
-        "h": 93
+        "w": 93,
+        "h": 137
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_right_throw"
     },
@@ -35002,12 +34994,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 431,
-        "y": 525,
-        "w": 137,
-        "h": 91
+        "x": 906,
+        "y": 559,
+        "w": 91,
+        "h": 137
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_right_recover"
     },
@@ -35261,12 +35252,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 587,
-        "y": 318,
-        "w": 139,
-        "h": 88
+        "x": 801,
+        "y": 276,
+        "w": 88,
+        "h": 139
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_up_windup"
     },
@@ -35348,12 +35338,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 444,
-        "y": 306,
-        "w": 139,
-        "h": 106
+        "x": 2,
+        "y": 426,
+        "w": 106,
+        "h": 139
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_up_throw"
     },
@@ -35435,12 +35424,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 147,
-        "y": 436,
-        "w": 139,
-        "h": 89
+        "x": 708,
+        "y": 276,
+        "w": 89,
+        "h": 139
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_up_recover"
     },
@@ -35522,12 +35510,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 482,
-        "y": 91,
-        "w": 149,
-        "h": 80
+        "x": 176,
+        "y": 146,
+        "w": 80,
+        "h": 149
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_up_ride"
     },
@@ -45598,12 +45585,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 792,
-        "y": 2,
-        "w": 150,
-        "h": 85
+        "x": 2,
+        "y": 146,
+        "w": 85,
+        "h": 150
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_down_ride_1"
     },
@@ -45687,10 +45673,9 @@
       "atlasRect": {
         "x": 482,
         "y": 2,
-        "w": 151,
-        "h": 85
+        "w": 85,
+        "h": 151
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_down_ride_3"
     },
@@ -45772,12 +45757,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 637,
-        "y": 88,
-        "w": 149,
-        "h": 81
+        "x": 91,
+        "y": 146,
+        "w": 81,
+        "h": 149
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_up_ride_1"
     },
@@ -45859,12 +45843,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 790,
-        "y": 91,
-        "w": 148,
-        "h": 83
+        "x": 723,
+        "y": 2,
+        "w": 83,
+        "h": 148
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_up_ride_3"
     },
@@ -47158,12 +47141,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 712,
-        "y": 711,
-        "w": 133,
-        "h": 98
+        "x": 495,
+        "y": 703,
+        "w": 98,
+        "h": 133
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_down_attack_1"
     },
@@ -47245,12 +47227,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 436,
-        "y": 416,
-        "w": 137,
-        "h": 105
+        "x": 893,
+        "y": 418,
+        "w": 105,
+        "h": 137
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_down_attack_2"
     },
@@ -47332,12 +47313,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 284,
-        "y": 692,
-        "w": 136,
-        "h": 99
+        "x": 196,
+        "y": 840,
+        "w": 99,
+        "h": 136
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_down_attack_4"
     },
@@ -47419,12 +47399,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 852,
-        "y": 642,
-        "w": 135,
-        "h": 111
+        "x": 495,
+        "y": 840,
+        "w": 111,
+        "h": 135
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_up_attack_1"
     },
@@ -47506,12 +47485,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 572,
-        "y": 608,
-        "w": 136,
-        "h": 111
+        "x": 176,
+        "y": 700,
+        "w": 111,
+        "h": 136
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_up_attack_2"
     },
@@ -47593,12 +47571,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 293,
-        "y": 391,
-        "w": 139,
-        "h": 102
+        "x": 112,
+        "y": 426,
+        "w": 102,
+        "h": 139
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_up_attack_4"
     },
@@ -47680,12 +47657,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 143,
-        "y": 630,
-        "w": 137,
-        "h": 83
+        "x": 724,
+        "y": 560,
+        "w": 83,
+        "h": 137
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_left_attack_1"
     },
@@ -47768,11 +47744,10 @@
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
         "x": 2,
-        "y": 646,
-        "w": 137,
-        "h": 83
+        "y": 831,
+        "w": 83,
+        "h": 137
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_left_attack_2"
     },
@@ -47854,12 +47829,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 290,
-        "y": 497,
-        "w": 137,
-        "h": 99
+        "x": 708,
+        "y": 419,
+        "w": 99,
+        "h": 137
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_left_attack_3"
     },
@@ -47941,8 +47915,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 935,
-        "y": 178,
+        "x": 483,
+        "y": 562,
         "w": 87,
         "h": 137
       },
@@ -48027,12 +48001,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 870,
-        "y": 460,
-        "w": 137,
-        "h": 83
+        "x": 89,
+        "y": 569,
+        "w": 83,
+        "h": 137
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_left_attack_6"
     },
@@ -48114,12 +48087,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 859,
-        "y": 547,
-        "w": 136,
-        "h": 91
+        "x": 811,
+        "y": 700,
+        "w": 91,
+        "h": 136
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_right_attack_1"
     },
@@ -48201,12 +48173,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 143,
-        "y": 717,
-        "w": 136,
-        "h": 97
+        "x": 299,
+        "y": 831,
+        "w": 97,
+        "h": 136
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_right_attack_2"
     },
@@ -48288,12 +48259,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 429,
-        "y": 620,
-        "w": 136,
-        "h": 103
+        "x": 89,
+        "y": 840,
+        "w": 103,
+        "h": 136
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_right_attack_3"
     },
@@ -48375,12 +48345,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 729,
-        "y": 434,
-        "w": 137,
-        "h": 91
+        "x": 218,
+        "y": 559,
+        "w": 91,
+        "h": 137
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_right_attack_5"
     },
@@ -48462,12 +48431,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 577,
-        "y": 513,
-        "w": 137,
-        "h": 91
+        "x": 811,
+        "y": 559,
+        "w": 91,
+        "h": 137
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_delivery_right_attack_6"
     },
@@ -52722,12 +52690,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 569,
-        "y": 723,
-        "w": 133,
-        "h": 83
+        "x": 597,
+        "y": 701,
+        "w": 83,
+        "h": 133
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_zhaoliang_right_attack_01"
     },
@@ -52796,12 +52763,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 424,
-        "y": 727,
-        "w": 133,
-        "h": 83
+        "x": 684,
+        "y": 701,
+        "w": 83,
+        "h": 133
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_zhaoliang_right_attack_02"
     },
@@ -52870,12 +52836,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 283,
-        "y": 795,
-        "w": 133,
-        "h": 83
+        "x": 610,
+        "y": 840,
+        "w": 83,
+        "h": 133
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_zhaoliang_right_attack_03"
     },
@@ -53378,12 +53343,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 877,
-        "y": 315,
-        "w": 96,
-        "h": 59
+        "x": 785,
+        "y": 689,
+        "w": 59,
+        "h": 96
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_ernan_down_attack_0"
     },
@@ -53452,8 +53416,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 745,
-        "y": 768,
+        "x": 723,
+        "y": 773,
         "w": 58,
         "h": 97
       },
@@ -53525,8 +53489,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 752,
-        "y": 2,
+        "x": 636,
+        "y": 518,
         "w": 86,
         "h": 97
       },
@@ -53598,8 +53562,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 714,
-        "y": 869,
+        "x": 660,
+        "y": 773,
         "w": 59,
         "h": 97
       },
@@ -54106,12 +54070,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 698,
-        "y": 311,
-        "w": 96,
-        "h": 62
+        "x": 917,
+        "y": 330,
+        "w": 62,
+        "h": 96
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_ernan_up_attack_0"
     },
@@ -54180,12 +54143,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 877,
-        "y": 245,
-        "w": 96,
-        "h": 66
+        "x": 920,
+        "y": 130,
+        "w": 66,
+        "h": 96
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_ernan_up_attack_1"
     },
@@ -54254,12 +54216,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 877,
-        "y": 165,
-        "w": 96,
-        "h": 76
+        "x": 837,
+        "y": 231,
+        "w": 76,
+        "h": 96
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_ernan_up_attack_2"
     },
@@ -54328,12 +54289,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 698,
-        "y": 377,
-        "w": 96,
-        "h": 62
+        "x": 735,
+        "y": 589,
+        "w": 62,
+        "h": 96
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_ernan_up_attack_3"
     },
@@ -54767,8 +54727,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 816,
-        "y": 103,
+        "x": 856,
+        "y": 331,
         "w": 57,
         "h": 96
       },
@@ -54840,8 +54800,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 807,
-        "y": 306,
+        "x": 917,
+        "y": 230,
         "w": 65,
         "h": 96
       },
@@ -54913,12 +54873,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 877,
-        "y": 2,
-        "w": 96,
-        "h": 79
+        "x": 726,
+        "y": 489,
+        "w": 79,
+        "h": 96
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_ernan_left_attack_2"
     },
@@ -54987,12 +54946,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 877,
-        "y": 378,
-        "w": 96,
-        "h": 59
+        "x": 801,
+        "y": 589,
+        "w": 59,
+        "h": 96
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_ernan_left_attack_3"
     },
@@ -55426,12 +55384,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 678,
-        "y": 703,
-        "w": 97,
-        "h": 61
+        "x": 772,
+        "y": 259,
+        "w": 61,
+        "h": 97
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_ernan_right_attack_0"
     },
@@ -55500,8 +55457,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 678,
-        "y": 602,
+        "x": 709,
+        "y": 388,
         "w": 63,
         "h": 97
       },
@@ -55573,8 +55530,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 725,
-        "y": 105,
+        "x": 659,
+        "y": 905,
         "w": 87,
         "h": 97
       },
@@ -55646,8 +55603,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 680,
-        "y": 768,
+        "x": 776,
+        "y": 130,
         "w": 61,
         "h": 97
       },
@@ -56096,12 +56053,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 138,
-        "y": 949,
-        "w": 103,
-        "h": 73
+        "x": 811,
+        "y": 419,
+        "w": 73,
+        "h": 103
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_zhaiyi_down_attack_0"
     },
@@ -56172,8 +56128,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 528,
-        "y": 517,
+        "x": 2,
+        "y": 914,
         "w": 79,
         "h": 107
       },
@@ -56245,14 +56201,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "delivery_combat_1",
+      "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 611,
-        "y": 498,
+        "x": 721,
+        "y": 154,
         "w": 83,
         "h": 100
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_zhaiyi_down_attack_2"
     },
     {
@@ -56320,14 +56276,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "delivery_combat_1",
+      "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 547,
-        "y": 258,
+        "x": 632,
+        "y": 421,
         "w": 67,
         "h": 102
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_zhaiyi_down_attack_3"
     },
     {
@@ -56772,8 +56728,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 615,
-        "y": 364,
+        "x": 331,
+        "y": 913,
         "w": 63,
         "h": 100
       },
@@ -56847,7 +56803,7 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 946,
+        "x": 959,
         "y": 2,
         "w": 63,
         "h": 103
@@ -56922,8 +56878,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 630,
-        "y": 876,
+        "x": 474,
+        "y": 908,
         "w": 80,
         "h": 98
       },
@@ -56995,14 +56951,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "delivery_combat_1",
+      "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 618,
-        "y": 234,
+        "x": 260,
+        "y": 146,
         "w": 59,
         "h": 100
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_zhaiyi_right_attack_3"
     },
     {
@@ -57447,8 +57403,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 606,
-        "y": 628,
+        "x": 259,
+        "y": 913,
         "w": 68,
         "h": 101
       },
@@ -57520,14 +57476,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "delivery_combat_1",
+      "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 530,
-        "y": 388,
+        "x": 2,
+        "y": 710,
         "w": 81,
         "h": 106
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_zhaiyi_up_attack_1"
     },
     {
@@ -57597,8 +57553,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 676,
-        "y": 2,
+        "x": 398,
+        "y": 911,
         "w": 72,
         "h": 99
       },
@@ -57672,8 +57628,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 575,
-        "y": 128,
+        "x": 85,
+        "y": 914,
         "w": 65,
         "h": 102
       },
@@ -58614,14 +58570,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "delivery_combat_1",
+      "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 601,
-        "y": 771,
+        "x": 401,
+        "y": 690,
         "w": 75,
         "h": 101
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_erbai_down_attack_0"
     },
     {
@@ -58690,12 +58646,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 420,
-        "y": 814,
-        "w": 104,
-        "h": 64
+        "x": 957,
+        "y": 131,
+        "w": 64,
+        "h": 104
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_erbai_down_attack_1"
     },
@@ -58765,12 +58720,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 2,
-        "y": 956,
-        "w": 103,
-        "h": 64
+        "x": 313,
+        "y": 559,
+        "w": 64,
+        "h": 103
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_erbai_down_attack_2"
     },
@@ -58838,14 +58792,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "delivery_combat_1",
+      "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 644,
-        "y": 107,
+        "x": 2,
+        "y": 300,
         "w": 77,
         "h": 99
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
       "importedFrameId": "hero_erbai_down_attack_3"
     },
     {
@@ -59284,12 +59238,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 779,
-        "y": 686,
-        "w": 95,
-        "h": 65
+        "x": 848,
+        "y": 727,
+        "w": 65,
+        "h": 95
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_erbai_left_attack_0"
     },
@@ -59359,8 +59312,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 777,
-        "y": 869,
+        "x": 750,
+        "y": 874,
         "w": 96,
         "h": 96
       },
@@ -59433,12 +59386,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 583,
-        "y": 2,
-        "w": 89,
-        "h": 101
+        "x": 154,
+        "y": 914,
+        "w": 101,
+        "h": 89
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_erbai_left_attack_2"
     },
@@ -59508,12 +59460,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 877,
-        "y": 85,
-        "w": 96,
-        "h": 76
+        "x": 776,
+        "y": 360,
+        "w": 76,
+        "h": 96
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_erbai_left_attack_3"
     },
@@ -59953,8 +59904,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 779,
-        "y": 443,
+        "x": 809,
+        "y": 460,
         "w": 79,
         "h": 95
       },
@@ -60027,12 +59978,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 681,
-        "y": 210,
-        "w": 95,
-        "h": 97
+        "x": 558,
+        "y": 905,
+        "w": 97,
+        "h": 95
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_erbai_right_attack_1"
     },
@@ -60102,12 +60052,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 807,
-        "y": 755,
-        "w": 90,
-        "h": 93
+        "x": 917,
+        "y": 727,
+        "w": 93,
+        "h": 90
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_erbai_right_attack_2"
     },
@@ -60177,12 +60126,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 877,
-        "y": 441,
-        "w": 95,
-        "h": 80
+        "x": 917,
+        "y": 430,
+        "w": 80,
+        "h": 95
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_erbai_right_attack_3"
     },
@@ -60622,12 +60570,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 745,
-        "y": 607,
-        "w": 95,
-        "h": 75
+        "x": 945,
+        "y": 628,
+        "w": 75,
+        "h": 95
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_erbai_up_attack_0"
     },
@@ -60697,8 +60644,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 698,
-        "y": 443,
+        "x": 864,
+        "y": 628,
         "w": 77,
         "h": 95
       },
@@ -60771,12 +60718,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 877,
-        "y": 525,
-        "w": 95,
-        "h": 78
+        "x": 892,
+        "y": 529,
+        "w": 78,
+        "h": 95
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_erbai_up_attack_2"
     },
@@ -60846,8 +60792,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 780,
-        "y": 206,
+        "x": 841,
+        "y": 130,
         "w": 75,
         "h": 96
       },
@@ -61915,8 +61861,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 322,
-        "y": 779,
+        "x": 542,
+        "y": 389,
         "w": 80,
         "h": 125
       },
@@ -61989,8 +61935,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 324,
-        "y": 649,
+        "x": 564,
+        "y": 260,
         "w": 80,
         "h": 125
       },
@@ -62063,8 +62009,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 325,
-        "y": 518,
+        "x": 572,
+        "y": 131,
         "w": 80,
         "h": 125
       },
@@ -62137,8 +62083,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 332,
-        "y": 389,
+        "x": 597,
+        "y": 2,
         "w": 80,
         "h": 125
       },
@@ -62581,8 +62527,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 237,
-        "y": 650,
+        "x": 485,
+        "y": 131,
         "w": 83,
         "h": 125
       },
@@ -62655,8 +62601,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 238,
-        "y": 520,
+        "x": 358,
+        "y": 650,
         "w": 83,
         "h": 125
       },
@@ -62729,8 +62675,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 245,
-        "y": 389,
+        "x": 445,
+        "y": 650,
         "w": 83,
         "h": 125
       },
@@ -62803,12 +62749,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 260,
-        "y": 908,
-        "w": 125,
-        "h": 83
+        "x": 466,
+        "y": 519,
+        "w": 83,
+        "h": 125
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_xuchao_right_attack_3"
     },
@@ -63248,8 +63193,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 357,
-        "y": 260,
+        "x": 462,
+        "y": 779,
         "w": 80,
         "h": 125
       },
@@ -63322,8 +63267,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 406,
-        "y": 778,
+        "x": 553,
+        "y": 518,
         "w": 79,
         "h": 125
       },
@@ -63396,8 +63341,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 408,
-        "y": 647,
+        "x": 626,
+        "y": 389,
         "w": 79,
         "h": 125
       },
@@ -63470,12 +63415,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 389,
-        "y": 908,
-        "w": 125,
-        "h": 80
+        "x": 532,
+        "y": 648,
+        "w": 80,
+        "h": 125
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_xuchao_up_attack_3"
     },
@@ -63915,8 +63859,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 931,
-        "y": 873,
+        "x": 89,
+        "y": 710,
         "w": 83,
         "h": 125
       },
@@ -63987,15 +63931,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "delivery_combat_0",
+      "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 524,
-        "y": 931,
-        "w": 125,
-        "h": 83
+        "x": 368,
+        "y": 390,
+        "w": 83,
+        "h": 125
       },
-      "atlasRotated": true,
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_xuchao_left_attack_1"
     },
     {
@@ -64064,12 +64007,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 131,
-        "y": 908,
-        "w": 125,
-        "h": 83
+        "x": 455,
+        "y": 390,
+        "w": 83,
+        "h": 125
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_xuchao_left_attack_2"
     },
@@ -64139,8 +64081,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 235,
-        "y": 779,
+        "x": 477,
+        "y": 260,
         "w": 83,
         "h": 125
       },
@@ -64213,8 +64155,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 122,
-        "y": 650,
+        "x": 253,
+        "y": 392,
         "w": 111,
         "h": 125
       },
@@ -64258,24 +64200,33 @@
       "provenance": {
         "fullCanvas": true,
         "source": "source/rendered2d/production/telang/cels/hero_telang_down_walk_0.png",
-        "sourceHash": "a616ad4af215325f636f809b76b481fc97f1652eb84770b8d3bbcf040e9429bd",
-        "outputHash": "99fa0fee449d6b2cd426de855b9bda6cb6940cf5f2bc8d34083e2afecaccd341"
+        "sourceHash": "814740198844d0ac9d06146a792e64b33199db0380285500ff46a7365fc33326",
+        "outputHash": "e4a5b38faf58908ecfc982c5a5e99183f45d65531a86b43a5de43cb27cec85fb",
+        "method": "paintedCel",
+        "master": "source/rendered2d/production/telang/masters/down-walk-continuous.png",
+        "masterHash": "8f5aaf084d83166694761bff2af263e6e23cf8faaede76bf9203f91c4b63175a",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 512,
+          "h": 512
+        }
       },
       "atlasGroup": "delivery_combat",
-      "bytes": 27103,
-      "sha256": "99fa0fee449d6b2cd426de855b9bda6cb6940cf5f2bc8d34083e2afecaccd341",
+      "bytes": 27371,
+      "sha256": "e4a5b38faf58908ecfc982c5a5e99183f45d65531a86b43a5de43cb27cec85fb",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 220,
         "h": 160
       },
       "trimOffset": {
-        "x": 56,
-        "y": 16
+        "x": 54,
+        "y": 14
       },
       "atlasTrim": true,
       "groundContact": {
-        "x": 111.5,
+        "x": 111,
         "y": 138
       },
       "displaySize": {
@@ -64287,10 +64238,10 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 463,
-        "y": 131,
-        "w": 108,
-        "h": 123
+        "x": 800,
+        "y": 2,
+        "w": 114,
+        "h": 124
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_telang_down_walk_0"
@@ -64332,24 +64283,33 @@
       "provenance": {
         "fullCanvas": true,
         "source": "source/rendered2d/production/telang/cels/hero_telang_down_walk_1.png",
-        "sourceHash": "0952979f05623a7008b6fb988461b2ba30238df0e84f62975a42cbf530ef3a70",
-        "outputHash": "8989fb186b5cadcd67d009dc460841cb7869dcdf99499cb80a93a0c0c6b1362f"
+        "sourceHash": "8ad463307dec1a5942ff3024630db11de0d7b540aa5fa2d758d384987bb66410",
+        "outputHash": "e05107805e775ee6642c8ccdd28ccc2a62e274e24684ab0c6c28a7dab153eaad",
+        "method": "paintedCel",
+        "master": "source/rendered2d/production/telang/masters/down-walk-continuous.png",
+        "masterHash": "8f5aaf084d83166694761bff2af263e6e23cf8faaede76bf9203f91c4b63175a",
+        "masterRect": {
+          "x": 512,
+          "y": 0,
+          "w": 512,
+          "h": 512
+        }
       },
       "atlasGroup": "delivery_combat",
-      "bytes": 26471,
-      "sha256": "8989fb186b5cadcd67d009dc460841cb7869dcdf99499cb80a93a0c0c6b1362f",
+      "bytes": 27652,
+      "sha256": "e05107805e775ee6642c8ccdd28ccc2a62e274e24684ab0c6c28a7dab153eaad",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 220,
         "h": 160
       },
       "trimOffset": {
-        "x": 56,
-        "y": 19
+        "x": 53,
+        "y": 14
       },
       "atlasTrim": true,
       "groundContact": {
-        "x": 120.5,
+        "x": 90,
         "y": 138
       },
       "displaySize": {
@@ -64361,10 +64321,10 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 518,
-        "y": 902,
-        "w": 108,
-        "h": 120
+        "x": 648,
+        "y": 260,
+        "w": 120,
+        "h": 124
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_telang_down_walk_1"
@@ -64406,24 +64366,33 @@
       "provenance": {
         "fullCanvas": true,
         "source": "source/rendered2d/production/telang/cels/hero_telang_down_walk_2.png",
-        "sourceHash": "5d37b027b7e46bcd8a3995345b274ed0c893264ad37bbb63e2c246703854fa7e",
-        "outputHash": "74639aa6f0cd36bb8d276c189609db30acc48b7f51e156844a60fdb9719fc089"
+        "sourceHash": "2dc5957d873b4c51a706b4a6a334e82e3d316b1e70243150ac1d84310462e716",
+        "outputHash": "bd6fa8cb5826454fb50b8392a52dabc3342adf4ec0835d625598084693050635",
+        "method": "paintedCel",
+        "master": "source/rendered2d/production/telang/masters/down-walk-continuous.png",
+        "masterHash": "8f5aaf084d83166694761bff2af263e6e23cf8faaede76bf9203f91c4b63175a",
+        "masterRect": {
+          "x": 1024,
+          "y": 0,
+          "w": 512,
+          "h": 512
+        }
       },
       "atlasGroup": "delivery_combat",
-      "bytes": 27992,
-      "sha256": "74639aa6f0cd36bb8d276c189609db30acc48b7f51e156844a60fdb9719fc089",
+      "bytes": 28108,
+      "sha256": "bd6fa8cb5826454fb50b8392a52dabc3342adf4ec0835d625598084693050635",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 220,
         "h": 160
       },
       "trimOffset": {
-        "x": 47,
-        "y": 13
+        "x": 54,
+        "y": 14
       },
       "atlasTrim": true,
       "groundContact": {
-        "x": 118,
+        "x": 113,
         "y": 138
       },
       "displaySize": {
@@ -64433,14 +64402,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "delivery_combat_0",
+      "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 812,
-        "y": 873,
-        "w": 115,
-        "h": 126
+        "x": 118,
+        "y": 526,
+        "w": 121,
+        "h": 125
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_telang_down_walk_2"
     },
     {
@@ -64480,20 +64449,29 @@
       "provenance": {
         "fullCanvas": true,
         "source": "source/rendered2d/production/telang/cels/hero_telang_down_walk_3.png",
-        "sourceHash": "5e3fd8664f0be8988951d9b7b6b5735accd13d968e0db62836614b3fbd5138a6",
-        "outputHash": "156d0b6e43de897cf5489b3842e054a8022d2429a27a14b1eeeec478ebf6f6ed"
+        "sourceHash": "dbd63c1363c9c3f11fb32da6c73bfb650de934e10614cba9e07b4614ea40aee3",
+        "outputHash": "b2afb01b7b34086e9700bf5db983cc29df49e155ef0ab3f81fc8952e6d5f47d7",
+        "method": "paintedCel",
+        "master": "source/rendered2d/production/telang/masters/down-walk-continuous.png",
+        "masterHash": "8f5aaf084d83166694761bff2af263e6e23cf8faaede76bf9203f91c4b63175a",
+        "masterRect": {
+          "x": 0,
+          "y": 512,
+          "w": 512,
+          "h": 512
+        }
       },
       "atlasGroup": "delivery_combat",
-      "bytes": 26797,
-      "sha256": "156d0b6e43de897cf5489b3842e054a8022d2429a27a14b1eeeec478ebf6f6ed",
+      "bytes": 27181,
+      "sha256": "b2afb01b7b34086e9700bf5db983cc29df49e155ef0ab3f81fc8952e6d5f47d7",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 220,
         "h": 160
       },
       "trimOffset": {
-        "x": 55,
-        "y": 17
+        "x": 54,
+        "y": 15
       },
       "atlasTrim": true,
       "groundContact": {
@@ -64509,10 +64487,10 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 489,
-        "y": 776,
-        "w": 108,
-        "h": 122
+        "x": 656,
+        "y": 131,
+        "w": 116,
+        "h": 124
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_telang_down_walk_3"
@@ -64554,24 +64532,33 @@
       "provenance": {
         "fullCanvas": true,
         "source": "source/rendered2d/production/telang/cels/hero_telang_down_walk_4.png",
-        "sourceHash": "bf4d125fb9b4ddbef4271203038015f501acc4c0b8b8c3da7c745c1515abb272",
-        "outputHash": "274414981e35c812bfd08182664a42b6659a9cbb8718a5ba2a6948aad28384eb"
+        "sourceHash": "8cd69b4cc25bc3c677bc65bfbe1e5e12dc1aa51366037452554411d6b3bf546b",
+        "outputHash": "633861ef24b874db3ea060124a26ffafe043a4b255ba5602a5526a23434bd70a",
+        "method": "paintedCel",
+        "master": "source/rendered2d/production/telang/masters/down-walk-continuous.png",
+        "masterHash": "8f5aaf084d83166694761bff2af263e6e23cf8faaede76bf9203f91c4b63175a",
+        "masterRect": {
+          "x": 512,
+          "y": 512,
+          "w": 512,
+          "h": 512
+        }
       },
       "atlasGroup": "delivery_combat",
-      "bytes": 26663,
-      "sha256": "274414981e35c812bfd08182664a42b6659a9cbb8718a5ba2a6948aad28384eb",
+      "bytes": 27158,
+      "sha256": "633861ef24b874db3ea060124a26ffafe043a4b255ba5602a5526a23434bd70a",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 220,
         "h": 160
       },
       "trimOffset": {
-        "x": 56,
-        "y": 18
+        "x": 49,
+        "y": 12
       },
       "atlasTrim": true,
       "groundContact": {
-        "x": 100,
+        "x": 133,
         "y": 138
       },
       "displaySize": {
@@ -64583,10 +64570,10 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 491,
-        "y": 646,
-        "w": 111,
-        "h": 121
+        "x": 2,
+        "y": 396,
+        "w": 122,
+        "h": 126
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_telang_down_walk_4"
@@ -64628,24 +64615,33 @@
       "provenance": {
         "fullCanvas": true,
         "source": "source/rendered2d/production/telang/cels/hero_telang_down_walk_5.png",
-        "sourceHash": "698138ba474d45b6896f365fd18806ae688edd006eb7efc186485a0af5a57b4e",
-        "outputHash": "d0dbdaddbf8bf234eb6b63ec2c73d9e81a82885d4fc00e9eabb85e1060bc5e0c"
+        "sourceHash": "110ceec9139027d51685a94607b3161716feb21d9d6c73e1a110756d7b9f9d28",
+        "outputHash": "156be5a72b855d6c761250dfe04469090e7beffae6b5aa7e4d24e9c910d0eff5",
+        "method": "paintedCel",
+        "master": "source/rendered2d/production/telang/masters/down-walk-continuous.png",
+        "masterHash": "8f5aaf084d83166694761bff2af263e6e23cf8faaede76bf9203f91c4b63175a",
+        "masterRect": {
+          "x": 1024,
+          "y": 512,
+          "w": 512,
+          "h": 512
+        }
       },
       "atlasGroup": "delivery_combat",
-      "bytes": 27303,
-      "sha256": "d0dbdaddbf8bf234eb6b63ec2c73d9e81a82885d4fc00e9eabb85e1060bc5e0c",
+      "bytes": 28162,
+      "sha256": "156be5a72b855d6c761250dfe04469090e7beffae6b5aa7e4d24e9c910d0eff5",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 220,
         "h": 160
       },
       "trimOffset": {
-        "x": 57,
-        "y": 14
+        "x": 54,
+        "y": 13
       },
       "atlasTrim": true,
       "groundContact": {
-        "x": 101.5,
+        "x": 106,
         "y": 138
       },
       "displaySize": {
@@ -64657,9 +64653,9 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 2,
-        "y": 779,
-        "w": 114,
+        "x": 362,
+        "y": 2,
+        "w": 117,
         "h": 125
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
@@ -64731,8 +64727,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 120,
-        "y": 779,
+        "x": 243,
+        "y": 524,
         "w": 111,
         "h": 125
       },
@@ -64805,12 +64801,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 2,
-        "y": 908,
-        "w": 125,
-        "h": 113
+        "x": 130,
+        "y": 655,
+        "w": 113,
+        "h": 125
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_telang_down_attack_1"
     },
@@ -64881,7 +64876,7 @@
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
         "x": 2,
-        "y": 262,
+        "y": 526,
         "w": 112,
         "h": 126
       },
@@ -64954,8 +64949,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 416,
-        "y": 389,
+        "x": 546,
+        "y": 777,
         "w": 110,
         "h": 124
       },
@@ -65028,8 +65023,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 245,
-        "y": 2,
+        "x": 247,
+        "y": 653,
         "w": 107,
         "h": 125
       },
@@ -65102,8 +65097,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 121,
-        "y": 131,
+        "x": 247,
+        "y": 132,
         "w": 119,
         "h": 125
       },
@@ -65174,14 +65169,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "delivery_combat_0",
+      "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 398,
-        "y": 882,
+        "x": 2,
+        "y": 134,
         "w": 122,
         "h": 127
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_telang_right_walk_1"
     },
     {
@@ -65250,8 +65245,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 326,
-        "y": 130,
+        "x": 571,
+        "y": 2,
         "w": 148,
         "h": 125
       },
@@ -65322,14 +65317,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "delivery_combat_0",
+      "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 692,
-        "y": 873,
+        "x": 118,
+        "y": 265,
         "w": 116,
         "h": 126
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_telang_right_walk_3"
     },
     {
@@ -65398,8 +65393,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 298,
-        "y": 259,
+        "x": 410,
+        "y": 288,
         "w": 142,
         "h": 128
       },
@@ -65546,8 +65541,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 244,
-        "y": 131,
+        "x": 243,
+        "y": 784,
         "w": 107,
         "h": 125
       },
@@ -65620,8 +65615,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 2,
-        "y": 650,
+        "x": 123,
+        "y": 785,
         "w": 116,
         "h": 125
       },
@@ -65694,8 +65689,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 2,
-        "y": 146,
+        "x": 810,
+        "y": 2,
         "w": 145,
         "h": 125
       },
@@ -65768,8 +65763,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 243,
-        "y": 260,
+        "x": 483,
+        "y": 2,
         "w": 110,
         "h": 125
       },
@@ -65842,8 +65837,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 356,
-        "y": 2,
+        "x": 358,
+        "y": 521,
         "w": 104,
         "h": 125
       },
@@ -65914,14 +65909,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "delivery_combat_0",
+      "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 278,
-        "y": 882,
+        "x": 2,
+        "y": 2,
         "w": 116,
         "h": 128
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_telang_up_walk_0"
     },
     {
@@ -65991,7 +65986,7 @@
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
         "x": 2,
-        "y": 521,
+        "y": 785,
         "w": 117,
         "h": 125
       },
@@ -66062,15 +66057,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "delivery_combat_0",
+      "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 561,
-        "y": 810,
-        "w": 127,
-        "h": 117
+        "x": 122,
+        "y": 2,
+        "w": 117,
+        "h": 127
       },
-      "atlasRotated": true,
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_telang_up_walk_2"
     },
     {
@@ -66139,8 +66133,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 2,
-        "y": 132,
+        "x": 243,
+        "y": 2,
         "w": 115,
         "h": 126
       },
@@ -66213,8 +66207,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 464,
-        "y": 2,
+        "x": 616,
+        "y": 647,
         "w": 115,
         "h": 122
       },
@@ -66287,8 +66281,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 409,
-        "y": 518,
+        "x": 681,
+        "y": 2,
         "w": 115,
         "h": 124
       },
@@ -66361,8 +66355,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 355,
-        "y": 131,
+        "x": 354,
+        "y": 782,
         "w": 104,
         "h": 125
       },
@@ -66435,8 +66429,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 121,
-        "y": 2,
+        "x": 238,
+        "y": 263,
         "w": 120,
         "h": 125
       },
@@ -66509,8 +66503,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 441,
-        "y": 260,
+        "x": 918,
+        "y": 2,
         "w": 102,
         "h": 124
       },
@@ -66583,8 +66577,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 118,
-        "y": 262,
+        "x": 128,
+        "y": 395,
         "w": 121,
         "h": 125
       },
@@ -66657,8 +66651,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 130,
-        "y": 391,
+        "x": 370,
+        "y": 131,
         "w": 111,
         "h": 125
       },
@@ -66731,8 +66725,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 142,
-        "y": 818,
+        "x": 697,
+        "y": 840,
         "w": 132,
         "h": 127
       },
@@ -66805,8 +66799,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 2,
-        "y": 828,
+        "x": 833,
+        "y": 840,
         "w": 132,
         "h": 124
       },
@@ -66879,8 +66873,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 2,
-        "y": 2,
+        "x": 128,
+        "y": 133,
         "w": 115,
         "h": 126
       },
@@ -66953,7 +66947,7 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 2,
+        "x": 386,
         "y": 420,
         "w": 141,
         "h": 125
@@ -67027,8 +67021,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 785,
-        "y": 307,
+        "x": 91,
+        "y": 299,
         "w": 146,
         "h": 123
       },
@@ -67101,8 +67095,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 478,
-        "y": 175,
+        "x": 412,
+        "y": 157,
         "w": 146,
         "h": 127
       },
@@ -67175,8 +67169,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 123,
-        "y": 521,
+        "x": 362,
+        "y": 261,
         "w": 111,
         "h": 125
       },
@@ -67247,15 +67241,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "delivery_combat_0",
+      "atlasPage": "delivery_combat_1",
       "atlasRect": {
-        "x": 849,
-        "y": 757,
-        "w": 127,
-        "h": 112
+        "x": 2,
+        "y": 265,
+        "w": 112,
+        "h": 127
       },
-      "atlasRotated": true,
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/delivery_combat_1.png",
       "importedFrameId": "hero_telang_left_attack_1"
     },
     {
@@ -67324,8 +67317,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 785,
-        "y": 178,
+        "x": 260,
+        "y": 285,
         "w": 146,
         "h": 125
       },
@@ -67399,7 +67392,7 @@
       "atlasPage": "delivery_combat_1",
       "atlasRect": {
         "x": 2,
-        "y": 392,
+        "y": 656,
         "w": 124,
         "h": 125
       },
@@ -67759,8 +67752,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 2,
-        "y": 275,
+        "x": 562,
+        "y": 276,
         "w": 142,
         "h": 141
       },
@@ -67853,8 +67846,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 151,
-        "y": 146,
+        "x": 810,
+        "y": 131,
         "w": 143,
         "h": 141
       },
@@ -67947,8 +67940,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 148,
-        "y": 291,
+        "x": 241,
+        "y": 414,
         "w": 141,
         "h": 141
       },
@@ -68041,8 +68034,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "delivery_combat_0",
       "atlasRect": {
-        "x": 635,
-        "y": 173,
+        "x": 571,
+        "y": 131,
         "w": 146,
         "h": 141
       },

@@ -26,6 +26,8 @@ import type { StarterTarget } from "./config/StarterGuideConfig";
 interface WorldHudAnchors { towerAnchor(index: number): { x: number; y: number }; gateAnchor(): { x: number; y: number }; }
 /** 图标只占右侧炮塔外的窄空地，效果多时向下增加行。 */
 const NIGHT_EFFECTS = { width: 122, margin: 8, titleHeight: 28, cell: 38, rowHeight: 48, columns: 3, icon: 26 } as const;
+/** 日间设置下方的固定入口，和功能菜单分开收纳。 */
+const RIGHT_FEATURE_COLUMN = "RightFeatureColumn";
 /** 常驻信息与操作区。每次 refresh 重画 chrome；战斗帧只更新文字、血条，不重建按钮。 */
 export class GameHud {
     readonly node = new Laya.Sprite();
@@ -73,6 +75,7 @@ export class GameHud {
     }
     featureTarget(name: string, openForGuide = false) {
         const entry = this.featureButtons.find(button => button.name === name);
+        if (entry?.parent?.name === RIGHT_FEATURE_COLUMN) return entry.visible ? entry : undefined;
         if (openForGuide && entry?.visible && !this.openedForGuides.has(name)) {
             this.openedForGuides.add(name);
             if (!this.sideExpanded) {
@@ -136,7 +139,9 @@ export class GameHud {
         if (s.phase !== "NIGHT") {
             const itemHints = itemActionHints(this.game, s, blocked);
             const side = TACTIC_UI.side;
+            const right = HUD.settings;
             const unlocked = SIDE_FEATURES.filter(entry => featureUnlocked(entry.panel === "expedition" ? s.completed : s.legacy.bestNight, entry.panel));
+            const rightEntries = unlocked.filter(entry => entry.panel === "dailyTasks" || entry.panel === "expedition");
             const showTest = this.game.testEntryEnabled && s.phase === "DAY";
             const testSlots = Number(showTest);
             const railY = layout.leftControlsY + side.size + side.gap;
@@ -145,7 +150,7 @@ export class GameHud {
             layer.name = "SideMenuLayer";
             layer.zOrder = 1;
             layer.mouseEnabled = true;
-            if (revealingFeature) this.sideExpanded = true;
+            if (revealingFeature && !rightEntries.some(entry => entry.name === revealingFeature)) this.sideExpanded = true;
             const menu = this.sideMenu = this.ui.button(layer, this.sideExpanded ? "收起" : "功能", sideX, layout.leftControlsY, side.size,
                 () => {
                     this.sideExpanded = !this.sideExpanded;
@@ -158,22 +163,30 @@ export class GameHud {
             const column = layer.addChild(new Laya.Sprite()).pos(sideX, railY);
             column.name = "SideMenuColumn";
             column.visible = column.mouseEnabled = this.sideExpanded;
+            const rightColumn = layer.addChild(new Laya.Sprite()).pos(LAYOUT.width - right.right - right.size - layout.rightInset,
+                layout.rightControlsY + right.size + right.gap);
+            rightColumn.name = RIGHT_FEATURE_COLUMN;
             if (showTest) {
                 const test = this.ui.button(column, "测试", 0, 0, side.size, () => this.panels.open({ type: "testTools" }), C.gold, side.size, !blocked);
                 test.name = "TestJumpButton";
             }
-            unlocked.forEach((entry, slot) => {
-                const b = this.ui.button(column, entry.title, 0, (slot + testSlots) * (side.size + side.gap), side.size,
-                    () => this.panels.open({ type: entry.panel }), C.muted, side.size);
+            let leftSlot = testSlots, rightSlot = 0;
+            unlocked.forEach(entry => {
+                const onRight = rightEntries.some(rightEntry => rightEntry === entry);
+                const { size, gap, icon, font } = onRight ? right : side;
+                const slot = onRight ? rightSlot++ : leftSlot++;
+                const b = this.ui.button(onRight ? rightColumn : column, entry.title, 0, slot * (size + gap), size,
+                    () => this.panels.open({ type: entry.panel }), C.muted, size);
                 b.name = entry.name;
                 b.visible = FEATURE_WINS[entry.panel] === 0 || SIDE_FEATURES.indexOf(entry) < shownFeatures;
                 b.mouseEnabled = b.visible;
                 this.featureButtons.push(b);
 
                 const face = b.getChildByName("buttonFace") as Laya.Sprite;
-                this.ui.image(face, entry.icon, (side.size - side.icon) / 2, side.iconY, side.icon).name = "buttonIcon";
+                this.ui.image(face, entry.icon, (size - icon) / 2, onRight ? right.iconTop : side.iconY, icon).name = "buttonIcon";
                 const text = face.getChildByName("buttonText") as Laya.Text;
-                text.pos(12, side.textY); text.size(side.size - 24, 28); text.fontSize = side.font;
+                const textInset = onRight ? 8 : 12;
+                text.pos(textInset, onRight ? right.captionTop : side.textY); text.size(size - 2 * textInset, 28); text.fontSize = font;
                 if (entry.panel === "tactics" && !blocked && s.phase === "DAY" && (tacticUnread || tacticActionReady(s)))
                     this.tacticBadge = this.ui.actionBadge(b, "TacticActionHint");
                 if (entry.panel === "dailyTasks" && !blocked && dailyTasksClaimable(s, this.game.taskDate))
@@ -182,10 +195,8 @@ export class GameHud {
                     this.ui.actionBadge(b, "ExpeditionActionHint");
                 if ((entry.panel === "shop" || entry.panel === "backpack") && itemHints[entry.panel])
                     this.ui.actionBadge(b, `ActionHint:${entry.panel}`);
-                if (!this.sideExpanded && b.visible && !this.sideMenuBadge &&
+                if (!onRight && !this.sideExpanded && b.visible && !this.sideMenuBadge &&
                     (entry.panel === "tactics" && this.tacticBadge ||
-                        entry.panel === "dailyTasks" && !blocked && dailyTasksClaimable(s, this.game.taskDate) ||
-                        entry.panel === "expedition" && !blocked && s.phase === "DAY" && s.expedition?.remaining ||
                         (entry.panel === "shop" || entry.panel === "backpack") && itemHints[entry.panel]))
                     this.sideMenuBadge = this.ui.actionBadge(menu, "SideMenuActionHint");
             });
