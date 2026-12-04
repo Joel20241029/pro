@@ -1,4 +1,4 @@
-/** 本村达 8 胜解锁；短线给一件修门工具，长线给一件巡防消耗品。 */
+/** 本村达 8 胜解锁。路线原奖励只用于已出发的旧趟。 */
 export const EXPEDITION = { name: "勇闯521", wins: 8 } as const;
 export const EXPEDITION_ROUTES = {
     lobby: { name: "521大厅", nights: 3, reward: "gate_kit" },
@@ -6,6 +6,18 @@ export const EXPEDITION_ROUTES = {
 } as const;
 export type ExpeditionRoute = keyof typeof EXPEDITION_ROUTES;
 export type ExpeditionRewardId = typeof EXPEDITION_ROUTES[ExpeditionRoute]["reward"];
+
+/** 新出发的探索每趟等概率抽出一项。长线耗时更长，尔币区间相应提高。
+ * 途中只在非终夜独立抽取并随胜利提交，回村奖励与途中收入分开结算。 */
+export const EXPEDITION_REWARDS = {
+    rule: "EXPEDITION_REWARDS_V1",
+    midChance: 40,
+    pool: ["gate_kit", "patrol_ration", "coins"],
+    amounts: {
+        lobby: { mid: [4, 8], final: [20, 30] },
+        overnight: { mid: [6, 12], final: [40, 55] }
+    }
+} as const;
 
 /** 同一趟里事件不重复。键写入存档，编辑文案时保留原键。 */
 export const EXPEDITION_EVENTS = {

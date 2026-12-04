@@ -69,6 +69,8 @@ export const HERO_FIELD = {
     stableRules: "FIELD_SCHEDULER_V2",
     // 从 V8 新开战起整夜留场。已开打的快照继续通过 V1/V2 执行原轮换。
     continuousRules: "FIELD_SCHEDULER_V3",
+    // 新开夜使用队伍协同与独立召唤物。V1–V3 快照沿用各自的调度，不能改写旧夜重演。
+    tacticalRules: "FIELD_SCHEDULER_V4",
     ernanFight: 54, ernanRest: 6,
     rearOffsets: [-105, 105, -275], rearDepth: 26,
     // 三席落在撞门线后方的实际土路。移动承诺 0.6 战斗秒，短时突发威胁可提前打断。
@@ -80,3 +82,21 @@ export const HERO_FIELD = {
     // 权重分别表示撞墙风险、有效直伤、覆盖收益、行动用时、换目标及职业适配。
     priority: { urgency: 12, damage: 2, cover: .56, travel: 1.35, claim: 2.8, stick: .9, boss: .75, control: 2, spice: .42 },
 } as const;
+
+/** V4 战术调度。救援预警按常速实秒定义，选位、承诺和动画沿用战斗步。 */
+export const HERO_TACTICS = {
+    gateWarningSeconds: 1.2, // 临门风险预警。调大时英雄会更早回防。
+    rescueLimit: 2, // 战前最多三席。常规救援保留第三席处理原战线。
+    planSeconds: .3, // 常规站位评估间隔，急怪变化、目标失效或有人可出手时可立即重估。
+    routeLookSeconds: .45, // 比较预计脚点的短时段，避开同行锁步和路径交叉。
+    regroupSeconds: 2.4, // 接敌间隙先守原地，当前常速约 1 秒，避免每次击杀后立即折返回守望点。
+    companionGap: XUCHAO.summon.fieldArrival.sideGap, // 复用已验证的 78 像素错位间距，窄处和紧急接触可缩短。
+    formationOffsets: [-.38, .38, 0], // 以路宽百分比安排三个独立守望席，换屏时不变。
+    watchDepth: { rear: .65, front: 1.15, companion: 1.55 }, // 乘以旧守望纵深。远程靠后，召唤物在另一侧靠前。
+    // 确定致死优先于只打一点伤害，座位和朝向权重只用于可行候选之间的选择。
+    scores: { spacing: 3, flank: 1.8, band: .8, towerArea: .55, controlOpportunity: 1.2, reverse: 2, lethalRescue: 4 },
+} as const;
+
+export function continuousHeroField(rule: unknown) {
+    return rule === HERO_FIELD.continuousRules || rule === HERO_FIELD.tacticalRules;
+}

@@ -2,10 +2,13 @@ import { BattleSimulation, CombatFeedback, Enemy, Shot } from '../game/BattleSim
 import { enemyPoint } from '../game/BattleRoad';
 import { FEEDBACK, TOWER_IMPACT } from './config/FeedbackConfig';
 import { ENEMIES, RULE } from '../game/GameConfig';
+import { spiced } from '../game/ErnanSortie';
 interface PatrolHop { at: number; seconds: number; dx: number; dy: number; distance: number; lift: number; }
 interface Defeat { enemy: Enemy; fatal: Shot | null; started: number | null; hop?: PatrolHop; }
 export interface ZhouLoveCue { cleared: boolean; age: number; }
 const HERO_FACING = { RIGHT: { x: 1, y: 0 }, LEFT: { x: -1, y: 0 }, UP: { x: 0, y: -1 }, DOWN: { x: 0, y: 1 } } as const;
+/** 加辣火星的表现秒数。只在现有弹体第一次到达时记录一次。 */
+export const SPICED_TOWER_FLASH = .18;
 /** 独立视觉时间线。死亡快照不进入 simulation.enemies；保留统一死亡位置供迟到弹道使用。 */
 export class CombatPresentation {
     private battle: BattleSimulation | null = null;
@@ -20,6 +23,7 @@ export class CombatPresentation {
     private deathPositions = new Map<number, { x: number; y: number }>();
     private flashes = new Map<number, number>();
     private visibleFrost = new Set<number>();
+    private spiceFlashes = new Map<number, number>();
     private retired = new Set<number>();
     private loveTargets = new Map<number, { cleared: boolean; started: number }>();
     private burstTargets = new Map<number, number>();
@@ -30,6 +34,7 @@ export class CombatPresentation {
             this.battle = battle; this.shots.clear(); this.deaths.clear(); this.deathPositions.clear(); this.flashes.clear(); this.retired.clear();
             this.loveTargets.clear(); this.burstTargets.clear();
             this.visibleFrost.clear();
+            this.spiceFlashes.clear();
             this.patrolHits.clear();
             this.heroHits.clear();
             this.tailSeconds = 0; this.defeatCue = false;
@@ -124,6 +129,8 @@ export class CombatPresentation {
         this.clock += delta;
         if (this.battle?.outcome) this.tailSeconds += delta;
         for (const [seq, end] of this.flashes) if (end <= this.clock) this.flashes.delete(seq);
+        for (const [seq, start] of this.spiceFlashes)
+            if (this.clock - start >= SPICED_TOWER_FLASH) this.spiceFlashes.delete(seq);
         for (const [seq, started] of this.burstTargets)
             if (this.clock - started >= FEEDBACK.impact.frameCount / FEEDBACK.impact.fps) this.burstTargets.delete(seq);
         for (const [seq, hit] of this.patrolHits) {
@@ -236,12 +243,19 @@ export class CombatPresentation {
             const death = this.deaths.get(enemy.seq);
             if (death && death.started !== null) continue;
             const alive = this.battle?.enemies.find(e => e.seq === enemy.seq);
-            if ((alive && !this.battle?.zhaoReturnProtected?.(alive)) || this.deaths.has(enemy.seq)) this.flashes.set(enemy.seq, this.clock + FEEDBACK.flashSeconds);
+            if ((alive && !this.battle?.zhaoReturnProtected?.(alive)) || this.deaths.has(enemy.seq)) {
+                this.flashes.set(enemy.seq, this.clock + FEEDBACK.flashSeconds);
+                if (spiced(enemy, shot.tick)) this.spiceFlashes.set(enemy.seq, this.clock);
+            }
             if (death?.fatal === shot) this.startDefeat(death);
         }
     }
     flashing(seq: number) { return this.flashes.has(seq) || this.patrolImpactAge(seq) !== undefined; }
     frosted(seq: number) { return this.visibleFrost.has(seq); }
+    spiceFlashAge(seq: number) {
+        const start = this.spiceFlashes.get(seq);
+        return start === undefined ? undefined : this.clock - start;
+    }
     hitShake(seq: number) {
         const patrolAge = this.patrolImpactAge(seq);
         if (patrolAge !== undefined && patrolAge < FEEDBACK.patrolHit.shakeSeconds) {

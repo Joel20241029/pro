@@ -37,7 +37,8 @@ export const XUCHAO = {
     buff: { chance: 20, speed: 1.25, damage: 1.25, seconds: 4.5, randomDomain: 0x58554246 },
     tour: { fightSeconds: 54, restSeconds: 10 },
     summon: {
-        name: "特浪·普", spritePrefix: "hero_telang", damage: 48, heightScale: 1.2,
+        // 只用于 V4 战场指令，编队、战报和存档仍使用徐超的英雄身份。
+        actorId: "Companion:telang", name: "特浪·普", spritePrefix: "hero_telang", damage: 48, heightScale: 1.2,
         // 旧夜使用开战即召唤的模拟时长。120% 的外观大小在两套规则中相同。
         spawnSeconds: 1.2, walkSpeed: 155, offset: 28, leash: 270,
         // 战场停稳后展示 2 个实际秒。演出时拉开两人脚点，避免同一排的立绘互相遮住。

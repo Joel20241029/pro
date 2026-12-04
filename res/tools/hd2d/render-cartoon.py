@@ -313,6 +313,10 @@ def tower_impact(size, kind, frame, count):
         box = tuple(round(v * unit) for v in (x - rx, y - ry, x + rx, y + ry))
         draw.arc(box, start, end, fill=color, width=max(1, round(width * unit)))
 
+    def stroke(points, color, width):
+        draw.line([(round(x * unit), round(y * unit)) for x, y in points],
+                  fill=color, width=max(1, round(width * unit)), joint='curve')
+
     def facet(x, y, degrees, length, width, ink, face, highlight):
         # The long axis points away from the contact. The light face stays slim
         # enough for the monster to show through the gaps between fragments.
@@ -336,6 +340,8 @@ def tower_impact(size, kind, frame, count):
                       (5, -4), (24, -2), (9, 2), (13, 7), (3, 4), (-2, 10), (-3, 4)]],
                     gold, ink, 1)
             facet(center + 2, center, -5, 15 * core, 2.2 * core, white, white, '#ffffff')
+            stroke([(center - 16 * core, center + 4 * core), (center - 8 * core, center + 2 * core),
+                    (center + 4 * core, center + 1 * core)], '#ffe794', 1.1)
         for i, (angle, reach, length) in enumerate([
                 (-52, 36, 10), (19, 38, 11), (62, 27, 6), (153, 28, 7), (-150, 34, 8)]):
             radius = 8 + reach * expansion
@@ -375,10 +381,12 @@ def tower_impact(size, kind, frame, count):
             polygon([(px + u * radius, py + v * radius) for u, v in rock], '#bb7944', ink, 1)
             polygon([(px + u * radius, py + v * radius) for u, v in
                      [(-.72, -.26), (-.37, -.63), (.36, -.59), (.59, -.16), (-.19, .05)]], '#ffe0a0')
+            polygon([(px + u * radius, py + v * radius) for u, v in
+                     [(-.16, .02), (.72, -.14), (.47, .53), (-.52, .50)]], '#8f4f31')
     else:
         # Fracture around an open center: the first contact glints, broad
         # two-faced crystals travel outwards, and a broken frost rim dissolves.
-        ink, blue, white = '#236586', '#57d5f3', '#e8ffff'
+        ink, blue, white = '#1b5379', '#5edcf6', '#f2ffff'
         if frame <= 3:
             flash = (1, .78, .36)[frame - 1]
             facet(center, center, -64, 10 * flash, 2.3 * flash, ink, white, white)
@@ -405,21 +413,73 @@ def tower_impact(size, kind, frame, count):
     return layer.resize(size, SCALE)
 
 
+TOWER_PROJECTILES = ('fx_arrow', 'fx_stone', 'fx_ice')
+TOWER_IMPACT_CLIPS = ('fx_impact_arrow', 'fx_tower_stone_impact', 'fx_tower_frost_impact')
+
+
+def tower_projectile(name, size):
+    # Draw at 4×, then sample once back to the original 128 px canvas. The
+    # arrowhead keeps its old normalized contact point and shaft angle.
+    w, h = (4 * n for n in size)
+    layer = blank((w, h))
+    draw = ImageDraw.Draw(layer)
+
+    def points(shape):
+        return [(round(x * w), round(y * h)) for x, y in shape]
+
+    def polygon(shape, fill, edge=None, width=.012):
+        draw.polygon(points(shape), fill=fill, outline=edge, width=max(1, round(width * w)))
+
+    def stroke(shape, color, width):
+        draw.line(points(shape), fill=color, width=max(1, round(width * w)), joint='curve')
+
+    if name == 'fx_arrow':
+        shaft = [(.11, .81), (.84, .21)]
+        stroke(shaft, '#37232a', .064)
+        stroke(shaft, '#b9783c', .044)
+        stroke([(.13, .793), (.81, .236)], '#f2c27b', .014)
+        polygon([(.11, .81), (.10, .72), (.154, .61), (.33, .615), (.247, .70), (.224, .795), (.16, .842)],
+                '#d68f4c', '#49313a', .017)
+        polygon([(.117, .743), (.166, .632), (.305, .632), (.226, .694)], '#ffe0a0')
+        stroke([(.139, .766), (.201, .706), (.252, .659)], '#f6c471', .012)
+        polygon([(.68, .302), (.747, .244), (.775, .276), (.721, .337)], '#e9a557', '#573330', .012)
+        polygon([(.96875, .0625), (.838, .357), (.812, .251), (.714, .237)], '#8db4c3', '#302835', .019)
+        polygon([(.948, .083), (.815, .232), (.746, .226)], '#effbff')
+        polygon([(.948, .090), (.838, .323), (.820, .245)], '#6594a9')
+    elif name == 'fx_stone':
+        silhouette = [(.13, .47), (.20, .32), (.38, .17), (.62, .18), (.76, .26), (.86, .43),
+                      (.79, .70), (.63, .80), (.48, .86), (.26, .75), (.16, .60)]
+        polygon(silhouette, '#956d55', '#44302d', .032)
+        polygon([(.16, .46), (.23, .33), (.39, .20), (.60, .21), (.72, .28), (.59, .41), (.43, .49), (.30, .43)],
+                '#c59b76')
+        polygon([(.30, .45), (.43, .49), (.60, .42), (.63, .55), (.51, .65), (.36, .64), (.24, .56)], '#a67f64')
+        polygon([(.62, .45), (.76, .30), (.83, .43), (.77, .68), (.49, .83), (.48, .68), (.64, .54)], '#674d46')
+        polygon([(.19, .60), (.28, .65), (.39, .72), (.46, .81), (.29, .73)], '#7e5a4d')
+        stroke([(.32, .32), (.39, .33), (.48, .42), (.51, .54), (.47, .60)], '#604431', .018)
+        stroke([(.35, .30), (.43, .33), (.50, .40)], '#e5ba8a', .013)
+        stroke([(.59, .61), (.67, .59), (.72, .56)], '#ab8068', .014)
+    else:
+        silhouette = [(.13, .47), (.21, .30), (.39, .17), (.64, .18), (.76, .26), (.86, .43),
+                      (.78, .70), (.62, .81), (.47, .86), (.27, .73), (.18, .60)]
+        polygon(silhouette, '#339bce', '#184765', .033)
+        polygon([(.22, .32), (.40, .20), (.64, .21), (.73, .28), (.62, .41), (.44, .44), (.31, .40)], '#bdefff')
+        polygon([(.17, .47), (.22, .34), (.32, .41), (.44, .44), (.42, .65), (.31, .70), (.20, .59)], '#70d3f6')
+        polygon([(.44, .45), (.62, .42), (.68, .57), (.58, .71), (.42, .65)], '#48bfe8')
+        polygon([(.72, .30), (.83, .44), (.75, .69), (.61, .79), (.56, .72), (.68, .57), (.62, .42)], '#2379aa')
+        polygon([(.32, .70), (.42, .66), (.58, .72), (.61, .79), (.47, .83)], '#1d6d9e')
+        stroke([(.25, .34), (.40, .225), (.60, .235)], '#f1ffff', .024)
+        stroke([(.35, .43), (.445, .47), (.43, .59)], '#c7faff', .014)
+        stroke([(.73, .39), (.79, .44), (.755, .535)], '#93e8ff', .013)
+    return layer.resize(size, SCALE)
+
+
 def effect(name,size):
     w,h=size; x,y=w*.5,h*.5
     out=blank(size); d=ImageDraw.Draw(out)
     r=min(w,h)
     def points(sequence): return [(w*px,h*py) for px,py in sequence]
-    if name=='fx_arrow':
-        d.line(points([(.10,.81),(.85,.20)]),fill=INK,width=max(2,round(r*.08)))
-        d.line(points([(.10,.81),(.85,.20)]),fill='#c48b4c',width=max(1,round(r*.038)))
-        d.polygon(points([(.96,.06),(.83,.36),(.82,.24),(.71,.24)]),fill='#c7eff1',outline=INK,width=max(1,round(r*.014)))
-        d.polygon(points([(.11,.82),(.14,.63),(.34,.63),(.24,.82)]),fill='#f0bd56',outline=INK,width=max(1,round(r*.018)))
-    elif name in ('fx_stone','fx_ice'):
-        ice=name=='fx_ice'
-        d.polygon(points([(.20,.32),(.38,.17),(.72,.19),(.85,.41),(.77,.72),(.48,.85),(.21,.68),(.13,.47)]),fill='#55c8f1' if ice else '#9b7052',outline='#154c70' if ice else INK,width=max(1,round(r*.045)))
-        d.polygon(points([(.22,.34),(.40,.23),(.66,.22),(.7,.4),(.46,.51)]),fill='#bdedff' if ice else '#c69e6d')
-        d.polygon(points([(.46,.54),(.71,.42),(.80,.43),(.72,.67),(.48,.79)]),fill='#258dd0' if ice else '#79533e')
+    if name in TOWER_PROJECTILES:
+        return tower_projectile(name, size)
     elif name=='icon_baby_cry':
         ellipse(d,x,y,r*.43,r*.40,fill='#ffe2aa',outline=INK,width=max(2,r//25))
         for s in (-1,1):
@@ -442,10 +502,10 @@ def effect(name,size):
         return impact(size,1,5,frost=name=='fx_shield_hit')
     else:
         pref,i=name.rsplit('_',1)
-        if pref not in ('fx_tower_stone_impact','fx_tower_frost_impact','fx_impact_arrow','fx_impact_stone'):
+        if pref not in (*TOWER_IMPACT_CLIPS, 'fx_impact_stone'):
             raise ValueError(name)
         if pref != 'fx_impact_stone':
-            kind = ('fx_impact_arrow', 'fx_tower_stone_impact', 'fx_tower_frost_impact').index(pref)
+            kind = TOWER_IMPACT_CLIPS.index(pref)
             return tower_impact(size, kind, int(i), 5 if kind == 0 else 8)
         return impact(size,int(i),5,brown=True)
     return out
@@ -820,6 +880,7 @@ def main():
     args=argparse.ArgumentParser()
     args.add_argument('--actors-only',action='store_true',help='Rebuild character drawings, their UI icons and effects')
     args.add_argument('--tower-impacts-only',action='store_true',help='Rebuild only the three tower hit sequences')
+    args.add_argument('--tower-art-only',action='store_true',help='Rebuild only tower projectiles and their three hit sequences')
     args.add_argument('--gate-only',action='store_true',help='Rebuild the palisade frame and hinged leaves')
     args.add_argument('--flower-valley-only',action='store_true',help='Rebuild the flower-valley map and interface surfaces')
     args.add_argument('--ui-surfaces-only',action='store_true',help='Rebuild only the common interface surfaces')
@@ -827,19 +888,24 @@ def main():
     args.add_argument('--village-map-only',action='store_true',help='Rebuild only the village terrain and rotating quality rings')
     options=args.parse_args()
     surface_only=options.flower_valley_only or options.ui_surfaces_only
-    limited=options.actors_only or options.tower_impacts_only or surface_only or options.gate_only or options.patrol_cannon_only or options.village_map_only
+    limited=options.actors_only or options.tower_impacts_only or options.tower_art_only or surface_only or options.gate_only or options.patrol_cannon_only or options.village_map_only
     if options.patrol_cannon_only:
         register_patrol_cannon()
-    elif not options.tower_impacts_only and not options.ui_surfaces_only and not options.gate_only:
+    elif not options.tower_impacts_only and not options.tower_art_only and not options.ui_surfaces_only and not options.gate_only:
         register_boards()
     recipe=json.loads(RECIPE.read_text())
-    if not options.patrol_cannon_only and not options.village_map_only and not options.ui_surfaces_only:
+    if not options.patrol_cannon_only and not options.village_map_only and not options.ui_surfaces_only and not options.tower_art_only:
         apply_motion_quality(recipe)
     registration=json.loads((SOURCE/'registration.json').read_text())
     # The approved hit lettering is a standalone authored image, outside the cartoon contact sheets.
     active=[a for a in recipe['assets'] if a['runtime'] and a['id'] not in ('fx_patrol_bang', 'fx_patrol_uh')
             and a.get('provenance', {}).get('renderer') != 'tools/hd2d/import-hero.py']
-    if options.gate_only:
+    if options.tower_art_only:
+        active = [a for a in active if a['id'] in TOWER_PROJECTILES or a['animation'] in TOWER_IMPACT_CLIPS]
+        if {a['id'] for a in active if a['animation'] is None} != set(TOWER_PROJECTILES) or \
+                {a['animation'] for a in active if a['animation']} != set(TOWER_IMPACT_CLIPS):
+            raise ValueError('tower artwork is missing projectiles or hit sequences')
+    elif options.gate_only:
         active = [a for a in active if a['id'] == 'motion_gate_body' or a['animation'] == 'motion_gate_doors']
         if not {a['id'] for a in active} <= registration.keys():
             raise ValueError('gate recipe and geometry registration must match')
@@ -858,7 +924,7 @@ def main():
     elif set(registration)!=set(a['id'] for a in active):
         raise ValueError('active recipe and geometry registration must match')
     RASTER.mkdir(exist_ok=True)
-    actors=None if options.tower_impacts_only or surface_only or options.gate_only or options.patrol_cannon_only or options.village_map_only else SimpleActors(ROOT,MASTERS,chroma,registration)
+    actors=None if options.tower_impacts_only or options.tower_art_only or surface_only or options.gate_only or options.patrol_cannon_only or options.village_map_only else SimpleActors(ROOT,MASTERS,chroma,registration)
     report=SOURCE/'render-report.json'
     proofs=json.loads(report.read_text()) if limited else {}
     count=0

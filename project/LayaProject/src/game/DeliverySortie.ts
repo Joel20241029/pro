@@ -183,6 +183,7 @@ export class DeliverySortie {
 
     get fieldSpeed() { return (this.gravity ? P.rideSpeed : P.walkSpeed) * this.movement; }
     get fieldReadyAt() { return this.nextAttack; }
+    fieldImpactDelay() { return (ticks(this.gravity ? ZHAO.windupSeconds : C.windupSeconds) + ticks(this.flightTime)) * RULE.step; }
     fieldBusy(_tick: number) { return this.attackAt !== null || this.flight !== null; }
     fieldContact(tick: number): FieldContact | undefined {
         const f = this.flight;

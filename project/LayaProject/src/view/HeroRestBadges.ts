@@ -10,7 +10,7 @@ export class HeroRestBadges {
 
     constructor(private readonly world: Laya.Sprite) {}
 
-    update(scheduler: HeroScheduler | null, bodies: readonly Laya.Sprite[]) {
+    update(scheduler: Pick<HeroScheduler, "resting" | "stable"> | null, bodies: readonly Laya.Sprite[]) {
         for (const badge of this.badges.values()) badge.visible = false;
         if (!scheduler) return;
         for (const body of bodies) {

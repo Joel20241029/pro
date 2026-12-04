@@ -1,7 +1,8 @@
+import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 import { PATROL, PATROL_ACTOR_FRAMES } from "../config/PatrolConfig";
 import type { BattleSimulation } from "../game/BattleSimulation";
 import type { RoadPoint } from "../game/BattleRoad";
-import { drawPatrolAimArrow, RAPID_ROOF_LIFT } from "./PatrolThrowCue";
+import { drawPatrolAimArrow, RAPID_ROOF_LIFT, rapidScreenDirection } from "./PatrolThrowCue";
 import { AnchoredTip } from "./AnchoredTip";
 import type { GameLayout } from "./GameLayout";
 import type { SpriteFrames } from "./SpriteFrames";
@@ -71,7 +72,9 @@ export class PatrolRapidView {
         const x = PATROL.rapid.origin.x, y = layout.gateY - RAPID_ROOF_LIFT;
         const dt = this.clock ? Math.max(0, time - this.clock) : 0;
         this.clock = time;
-        const dx = rapid.direction.x, dy = layout.worldY(rapid.direction.y + PATROL.rapid.origin.y) - layout.worldY(PATROL.rapid.origin.y);
+        const facing = layout.battlePerspective ? rapidScreenDirection(layout, rapid.direction) : { x: rapid.direction.x,
+            y: layout.worldY(rapid.direction.y + PATROL.rapid.origin.y) - layout.worldY(PATROL.rapid.origin.y) };
+        const { x: dx, y: dy } = facing;
         const length = Math.hypot(dx, dy);
         const ux = aim ? aim.x : dx / length, uy = aim ? aim.y : dy / length;
         // Camera sits on the village side. Shots sent up the map show the closed breech.
@@ -121,11 +124,11 @@ export class PatrolRapidView {
             g.drawCircle(fx, fy, r * .31, "#fff3cb");
         }
         for (let i=0; i<rapid.projectiles.length; i++) {
-            const shot = rapid.projectiles[i], ax = shot.at.x, ay = layout.worldY(shot.at.y);
+            const shot = rapid.projectiles[i], { x: ax, y: ay } = projectBattlePoint(layout, shot.at);
             const body = this.bullets[i] ?? (this.bullets[i] = this.root.addChildAt(new Laya.Sprite(), this.root.getChildIndex(this.fx)));
             body.mouseEnabled = false; body.visible = true;
             const frame = PATROL_ACTOR_FRAMES[shot.index % PATROL_ACTOR_FRAMES.length];
-            this.art.applyFrame(body, frame, this.art.widthForVisibleHeight(frame, WORLD_ART.villageActor.standingHeight));
+            this.art.applyFrame(body, frame, this.art.widthForVisibleHeight(frame, WORLD_ART.villageActor.standingHeight) * battleActorScale(layout, shot.at.y));
             body.pivot(body.width*.5,body.height*.53);
             body.pos(ax,ay);
             body.rotation = (time*420+shot.index*65) % 360;

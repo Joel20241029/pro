@@ -1,3 +1,4 @@
+import { battleActorScale, drawBattleRange, projectBattlePoint } from "./BattleProjection";
 import { DELIVERY_HERO as C } from "../config/DeliveryHeroConfig";
 import { RULE } from "../config/RuleConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
@@ -97,10 +98,11 @@ export class DeliveryHeroVisuals {
         if (this.body.visible) {
             const phase = active?.phase, riding = phase === "ridingOut" || phase === "ridingBack";
             const bodyWidth = riding ? width * RIDE_HEAD_SCALE[phase] : width;
+            const scale = active ? battleActorScale(layout, active.position.y) : 1;
             const direction = active?.direction ?? this.stroll.direction;
             const left = direction === "LEFT";
             const root = `${C.spritePrefix}_${left ? "right" : direction.toLowerCase()}`;
-            const at = active ? { x: active.position.x + seatGap, y: layout.worldY(active.position.y) } : this.stroll.position(layout);
+            const at = active ? projectBattlePoint(layout, { x: active.position.x + seatGap, y: active.position.y }) : this.stroll.position(layout);
             const walking = active ? (active.phase === "fighting" || active.phase === "walkingBack") && active.walking
                 : this.stroll.walking;
             const walkFrame = this.walk.frameAt(C.actorId, { ...at, direction, walking }, root + "_walk", bodyWidth, layout, clock);
@@ -108,20 +110,20 @@ export class DeliveryHeroVisuals {
             // 骑行帧固定从正面或背面取图，只有步行和出手的侧面需要翻转。
             const mirror = left && !riding;
             const frame = usesBattlePose ? this.battleFrame(active, root, tick, clock) : walkFrame;
-            this.art.applyFrame(this.body, frame, bodyWidth);
+            this.art.applyFrame(this.body, frame, bodyWidth * scale);
             this.body.scaleX = mirror ? -1 : 1;
             this.body.pos(at.x, at.y);
             if (strolling) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
-            this.shadow.scaleX = this.shadow.scaleY = bodyWidth / LOOK.width;
-            drawHeroGroundShadow(this.shadow, this.art, frame, at, bodyWidth, mirror);
+            this.shadow.scaleX = this.shadow.scaleY = bodyWidth * scale / LOOK.width;
+            drawHeroGroundShadow(this.shadow, this.art, frame, at, bodyWidth * scale, mirror);
             depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .02, ground: true },
                 { id: this.body.name, node: this.body, y: at.y });
         } else this.walk.reset();
         this.scooter.visible = strolling || !!parkedSpot;
         if (this.scooter.visible) {
-            this.art.applyFrame(this.scooter, "delivery_bike", width);
-            const spot = parkedSpot ?? C.garage;
-            this.scooter.pos(spot.x, layout.worldY(spot.y));
+            const spot = parkedSpot ?? C.garage, at = projectBattlePoint(layout, spot);
+            this.art.applyFrame(this.scooter, "delivery_bike", width * battleActorScale(layout, spot.y));
+            this.scooter.pos(at.x, at.y);
             // 同一地面线先画停车层，再盖住靠近车的英雄边缘。
             depth.push({ id: this.scooter.name, node: this.scooter, y: this.scooter.y - .01 });
         }
@@ -131,9 +133,13 @@ export class DeliveryHeroVisuals {
             const p = Math.max(0, Math.min(1, (tick - flight.start) / (flight.landing - flight.start)));
             const facing = flight.direction === "LEFT" ? -1 : 1;
             const release = RELEASE[flight.direction === "LEFT" ? "RIGHT" : flight.direction];
-            const start = { x: flight.from.x + seatGap + release.x * poseScale * facing,
-                y: layout.worldY(flight.from.y) + release.y * poseScale };
-            const end = { x: flight.at.x, y: layout.worldY(flight.at.y) - 12 };
+            const startGround = projectBattlePoint(layout, { x: flight.from.x + seatGap, y: flight.from.y });
+            const startScale = battleActorScale(layout, flight.from.y), endScale = battleActorScale(layout, flight.at.y);
+            const start = { x: startGround.x + release.x * poseScale * startScale * facing,
+                y: startGround.y + release.y * poseScale * startScale };
+            const end = projectBattlePoint(layout, flight.at);
+            const depthY = end.y;
+            end.y -= 12 * endScale;
             const { trail } = LOOK, g = this.bagTrail.graphics;
             g.clear();
             let x = start.x, y = start.y;
@@ -147,41 +153,57 @@ export class DeliveryHeroVisuals {
                 y = py;
             }
             const heldWidth = release.width * poseScale;
-            const width = LOOK.bag + (heldWidth - LOOK.bag) * (1 - p) ** 3;
+            const width = LOOK.bag * endScale + (heldWidth * startScale - LOOK.bag * endScale) * (1 - p) ** 3;
             this.art.applyFrame(this.bag, "delivery_bag", width);
             this.bag.scaleX = facing;
             this.bag.pos(x, y);
             this.bag.rotation = (end.x < start.x ? -1 : 1) * -285 * p;
-            const depthY = layout.worldY(flight.at.y);
             depth.push({ id: this.bagTrail.name, node: this.bagTrail, y: depthY + 2 },
                 { id: this.bag.name, node: this.bag, y: depthY + 3 });
         }
         this.word.visible = this.splash.visible = !!this.landing;
         if (this.landing) {
-            const { at, radius } = this.landing.hit;
+            const { at, radius, rush } = this.landing.hit;
             const age = Math.max(0, clock - this.landing.time);
-            const t = age / LOOK.seconds, x = at.x, y = layout.worldY(at.y), expand = 1 - (1 - t) ** 3;
+            const t = age / LOOK.seconds, { x, y } = projectBattlePoint(layout, at), expand = 1 - (1 - t) ** 3;
             const gold = (alpha: number) => `rgba(255,197,92,${alpha})`;
             const cream = (alpha: number) => `rgba(255,240,174,${alpha})`;
             const g = this.splash.graphics;
             g.clear();
             const r = radius * (.2 + .8 * expand);
-            g.drawEllipse(x, y, r, r * .32, gold((1 - t) * .38), cream(1 - t), 2.5);
-            for (let i = 0; i < 9; i++) {
-                const angle = Math.PI * 2 * i / 9, scatter = r * (.58 + i % 3 * .17);
+            const floor = (layout.worldY(at.y + r) - layout.worldY(at.y - r)) / 2;
+            drawBattleRange(g, layout, at, r, gold((1 - t) * (rush ? .19 : .14)), cream((1 - t) * .48), 1.6, true);
+            if (rush) {
+                // 边界留在实际落点。扩散圈只负责表现爆开的速度。
+                const guide = (layout.worldY(at.y + radius) - layout.worldY(at.y - radius)) / 2;
+                for (let i = 0; i < 12; i++) {
+                    const a = i * Math.PI / 6, b = a + .19;
+                    const from = projectBattlePoint(layout, { x: at.x + Math.cos(a) * radius, y: at.y + Math.sin(a) * radius });
+                    const to = projectBattlePoint(layout, { x: at.x + Math.cos(b) * radius, y: at.y + Math.sin(b) * radius });
+                    g.drawLine(from.x, layout.battlePerspective ? from.y : y + Math.sin(a) * guide,
+                        to.x, layout.battlePerspective ? to.y : y + Math.sin(b) * guide, gold((1 - t) ** 2 * .9), 2);
+                }
+            }
+            const scraps = rush ? 8 : 4;
+            for (let i = 0; i < scraps; i++) {
+                const angle = Math.PI * 2 * i / scraps, scatter = r * (.43 + i % 3 * .10);
                 g.drawEllipse(x + Math.cos(angle) * scatter,
-                    y + Math.sin(angle) * scatter * .34 - Math.sin(Math.PI * t) * (26 + i % 3 * 6),
-                    2 + (1 - t) * (3 + i % 3), 2 + (1 - t) * 3, i % 2 ? gold(1 - t) : cream(1 - t), null, 0);
+                    y + Math.sin(angle) * floor * .63 - Math.sin(Math.PI * t) * (17 + i % 3 * 5),
+                    1.5 + (1 - t) * (2 + i % 3), 1 + (1 - t) * 2, i % 2 ? gold(1 - t) : cream(1 - t), null, 0);
             }
-            if (t < .65) {
-                const lift = Math.sin(t / .65 * Math.PI) * 45;
-                g.drawRoundRect(x + 18 * t - 15, y - lift - 12, 31, 17, 3, 3, 3, 3, "#ffb268", "#8d4734", 2);
-                g.drawRoundRect(x - 31 * t - 13, y - lift * 1.17 - 17, 28, 8, 2, 2, 2, 2, "#fff1af", "#ad643c", 2);
+            if (rush && t < .68) {
+                const peel = t / .68, lift = Math.sin(peel * Math.PI) * 39, alpha = 1 - peel;
+                for (const side of [-1, 1]) {
+                    const px = x + side * (7 + 36 * peel), py = y - lift - 9;
+                    g.drawPoly(px, py, [0, -9, side * 13, -13, side * 19, 0, side * 2, 6,
+                        side * 4, -1, 0, -4], gold(alpha), `rgba(133,65,35,${alpha})`, 1.6);
+                }
+                g.drawPoly(x - 23 * peel, y - lift * 1.28 - 13, [-7, -3, 6, -5, 8, 2, -5, 4], cream(alpha));
             }
-            this.art.applyFrame(this.word, "fx_delivery_arrived", LOOK.word);
+            this.art.applyFrame(this.word, "fx_delivery_arrived", rush ? LOOK.word : LOOK.word * .68);
             const scale = .72 + .38 * Math.sin(Math.min(1, t / .26) * Math.PI / 2) - .1 * t;
             this.word.scale(scale, scale);
-            this.word.alpha = Math.min(1, (1 - t) * 2.5);
+            this.word.alpha = Math.min(rush ? 1 : .78, (1 - t) * 2.2);
             const halfWidth = this.word.width * scale / 2, halfHeight = this.word.height * scale / 2;
             this.word.pos(Math.max(halfWidth, Math.min(720 - halfWidth, x + 13)),
                 Math.max(layout.mapTop + halfHeight, Math.min(layout.footerTop - halfHeight, y - 96 - 25 * t)));

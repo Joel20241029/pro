@@ -1,3 +1,4 @@
+import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 import { SUMMON_CHARGE } from "../config/TacticConfig";
 import { enemyPoint } from "../game/BattleRoad";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
@@ -10,7 +11,7 @@ import { WORLD_ART } from "./config/WorldArtConfig";
 
 /** 冲锋村民按普通成人的站姿定标，进场只淡入。单位为逻辑像素和表现秒。 */
 const V = { fadeDistance: 48, aftermath: .32, endFade: .22 } as const;
-/** 按冲锋队列编号循环使用四套普通成人服装，只影响表现。 */
+/** 按冲锋队列编号交替使用两套成年外观。 */
 const MODELS = ["blue", "red"] as const;
 type Hit = Extract<CombatFeedback, { type: "summon" }>;
 type Depth = { id: string; y: number; node: Laya.Sprite };
@@ -71,7 +72,9 @@ export class SummonChargeVisuals {
         ring.visible = gathering && ending > 0;
         if (ring.visible) {
             const t = rush.gathered, w = 30 + 42 * t;
-            ring.pos(line.at.x, layout.worldY(line.at.y - 12));
+            const at = projectBattlePoint(layout, { x: line.at.x, y: line.at.y - 12 });
+            const scale = battleActorScale(layout, line.at.y);
+            ring.scale(scale, scale).pos(at.x, at.y);
             ring.alpha = Math.sin((.12 + .87 * t) * Math.PI) * ending;
             ring.graphics.clear();
             ring.graphics.drawEllipse(0, 0, w, w * .48, "rgba(244,175,56,0.21)", "#ffdb83", 3);
@@ -82,13 +85,14 @@ export class SummonChargeVisuals {
             const actor = this.actors[unit.index], { root, body, dust, model, width } = actor;
             root.visible = !unit.retired && ending > 0;
             if (!root.visible) continue;
-            root.pos(unit.at.x, layout.worldY(unit.at.y));
+            const at = projectBattlePoint(layout, unit.at), scale = battleActorScale(layout, unit.at.y);
+            root.scale(scale, scale).pos(at.x, at.y);
             root.alpha = ending * Math.min(1, unit.progress / V.fadeDistance) * (.3 + .7 * Math.min(1, rush.gathered * 2.8));
             const dx = unit.at.x - unit.from.x, dy = unit.at.y - unit.from.y;
             actor.direction = walkDirection(dx, dy, actor.direction);
             const { clip, mirror } = this.art.walk(model, actor.direction);
             const frame = this.walk.frameAt(root.name, {
-                x: root.x, y: root.y, direction: actor.direction, walking: unit.distance > 0
+                x: unit.at.x, y: root.y, direction: actor.direction, walking: unit.distance > 0
             }, clip, width, layout);
             this.art.applyFrame(body, frame, width);
             body.scale(mirror ? -1 : 1, 1);
@@ -110,8 +114,9 @@ export class SummonChargeVisuals {
             node.visible = hit !== null && t < 1;
             if (!node.visible || !hit) continue;
             const enemy = enemyPoint(hit.enemy), x = (hit.at.x + enemy.x) / 2, y = (hit.at.y + enemy.y) / 2;
-            node.pos(x, layout.worldY(y));
-            node.scale(FEEDBACK.impactScale, FEEDBACK.impactScale);
+            const at = projectBattlePoint(layout, { x, y }), scale = FEEDBACK.impactScale * battleActorScale(layout, y);
+            node.pos(at.x, at.y);
+            node.scale(scale, scale);
             node.alpha = 1 - t;
             node.graphics.clear();
             const spread = 1 - (1 - t) * (1 - t);

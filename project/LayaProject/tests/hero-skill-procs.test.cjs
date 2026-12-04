@@ -14,7 +14,8 @@ const { validateState } = load('storage/StateValidation');
 const { DeliverySortie, deliveryEnemySlow } = load('game/DeliverySortie');
 const { ZhaiyiSortie, effectiveEnemyMaxHp } = load('game/ZhaiyiSortie');
 const { ErnanSortie } = load('game/ErnanSortie');
-const { ErbaiSortie } = load('game/ErbaiSortie');
+const { ErbaiSortie, erbaiAudience } = load('game/ErbaiSortie');
+const { ERBAI } = load('config/ErbaiHeroConfig');
 const { XuchaoSortie } = load('game/XuchaoSortie');
 const { XUCHAO_RULES } = load('config/XuchaoHeroConfig');
 const { WAVE_RHYTHM } = load('config/DefenseConfig');
@@ -206,6 +207,41 @@ test('heavy blows honor their damage and target floor, devour honors probability
     assert.equal(blow(boss, tick + 1), false);
     assert.equal(blow(meal, tick + 1), true);
     assert.equal(caster.devourReadyAt, tick + 1 + clock(S.xuchao.devourCooldown));
+});
+
+test('new Erbai nights cap audience damage, keep attack speed and hit at most three targets', () => {
+    const audience = difference => Array.from({ length: Math.abs(difference) },
+        () => ({ sex: difference > 0 ? 'FEMALE' : 'MALE' }));
+    for (const [difference, multiplier, targets] of [[-9, .8, 1], [0, 1, 1], [2, 1.1, 1], [3, 1.15, 2], [9, 1.25, 2]]) {
+        assert.deepEqual(erbaiAudience(audience(difference), true, true), {
+            difference, multiplier, targets
+        });
+    }
+    const s = createGame(43);
+    s.day = 25;
+    s.legacy.bestNight = s.completed = 24;
+    s.wave = generateWave(s);
+    s.heroCards.living[ERBAI.actorId] = { generation: 1, stars: 1, years: 30, lived: 0 };
+    s.heroCards.generations[ERBAI.actorId] = 1;
+    applyCommand(s, { type: 'SET_HERO_TEAM', ids: [ERBAI.actorId] });
+    applyCommand(s, { type: 'NIGHT' });
+    assert.equal(s.night.erbaiAudience, ERBAI.audience.rule);
+    validateState(s);
+    const before = structuredClone(s);
+    delete before.night.erbaiAudience;
+    validateState(before);
+    assert.equal(new BattleSimulation(before).erbai.poseSpeed, Math.max(1, erbaiAudience(s.people, true).multiplier));
+
+    const hero = new ErbaiSortie(100, audience(9), road, undefined, 1, 1, 1, true, 1, clock, true);
+    assert.equal(hero.damage, 125);
+    assert.equal(hero.intervalTicks, ERBAI.intervalSeconds / RULE.step);
+    Object.assign(hero.position, origin);
+    const tick = clock(5), foes = [foe(41), foe(42, -4), foe(43, 4), foe(44, 8)];
+    hero.targetSeq = foes[0].enemy.seq;
+    hero.attackAt = tick - 10;
+    hero.contactPending = true;
+    rollAt(foes[0].enemy, 0x45524248, tick, S.erbai.chance - 1);
+    assert.equal(hero.updateSwing(tick, foes).hurt.length, 3);
 });
 
 test('the 1.0.247 devour deals percentage damage and leaves the kill cue off even for low health', () => {

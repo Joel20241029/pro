@@ -88,11 +88,9 @@ export function finishNight(s: GameState, gate: number, operators: (string | nul
     if (travelerDue(s, capacity(s))) {
         s.lastTraveler = s.completed;
         const sex = nextSex(s.people, world, true);
-        // 与出生共用品质抽取和姓名池，姓名分支不推进世界随机流。
-        const nameState = world.state, nameIndex = world.range(VILLAGER_NAMES.traveler.length);
+        // 沿用先抽姓名、再抽品质的顺序，保持世界随机流。
+        const name = VILLAGER_NAMES.traveler[world.range(VILLAGER_NAMES.traveler.length)];
         const quality = rollVillagerQuality(world.range(QUALITY_CHANCE_SCALE), s.completed, "traveler");
-        const name = quality !== "COMMON" ? VILLAGER_NAMES.special[new SeededRandom(nameState).range(VILLAGER_NAMES.special.length)]
-            : VILLAGER_NAMES.traveler[nameIndex];
         const traveler: Person = { id: newId(s), name, sex, origin: "TRAVELER", quality, appearance: ADULT_APPEARANCE[sex], traits: world.choices(TRAIT_POOL, VILLAGER_QUALITY[quality].traitCount), generation: 1, parents: [], ancestors: [], adult: true, nights: VILLAGER_QUALITY[quality].adultNights, elderNights: 0, growth: 0, job: "WAITING" };
         s.choices.push({ kind: "TRAVELER", person: traveler });
     }

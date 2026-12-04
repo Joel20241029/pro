@@ -54,7 +54,7 @@ const launcherAsset = files.find(file => file.path === launcher);
 if (!mainFiles.includes(launcher) || launcherAsset?.sha256 !== hash(path.join(projectRoot, 'assets', launcher)))
     errors.push('主包启动图缺失或与工程字节不一致');
 const audioPaths = manifest.mainAudio.map(file => file.replace(/^bundles\//, 'resources/'));
-const allowedMain = new Set([launcher, 'resources/layaAir.png', ...audioPaths]);
+const allowedMain = new Set([launcher, ...audioPaths]);
 for (const file of audioPaths) {
     if (files.find(entry => entry.path === file)?.sha256 !== hash(path.join(projectRoot, 'assets', file)))
         errors.push('主包音频缺失或与工程不一致：' + file);

@@ -31,7 +31,7 @@ const RAISED_FLIGHT_SECONDS = MOTION.grow + MOTION.hold + MOTION.flight;
 type FlightPoint = { x: number; y: number; size: number };
 type RewardFlight = { icon: string; source: FlightPoint; raised: FlightPoint; elapsed: number | null };
 type DailyFlight = RewardFlight & { kind: TaskKind; date: string };
-type ExpeditionFlight = RewardFlight & { run: number; departedAfter: number };
+type ExpeditionFlight = RewardFlight & { run: number; departedAfter: number; coins: boolean };
 type Stage = "impact" | "summary" | "collect" | "unlock" | "tactic";
 
 /** 结算、解锁与领取飞行只展示已提交的结果。 */
@@ -139,7 +139,8 @@ export class NightResultPresentation {
         const reward = expeditionClaimQuote(s);
         if (!reward) return;
         const source = this.center(icon), plaque = icon.parent?.parent as Laya.Sprite | undefined;
-        this.expeditionFlight = { run: s.run, departedAfter: trip.departedAfter, icon: itemDefinition(reward)!.icon,
+        this.expeditionFlight = { run: s.run, departedAfter: trip.departedAfter, coins: typeof reward !== "string",
+            icon: typeof reward === "string" ? itemDefinition(reward)!.icon : "icon_coin",
             source, raised: plaque?.width && plaque.height ? this.center(plaque) : source, elapsed: null };
         game.command({ type: "CLAIM_EXPEDITION" });
         if (this.expeditionFlight?.elapsed === null && !game.saves.pending) this.expeditionFlight = null;
@@ -168,9 +169,9 @@ export class NightResultPresentation {
         const expedition = this.expeditionFlight;
         const reward = expedition && expedition.elapsed !== null ? expedition : flight;
         if (reward && reward.elapsed !== null) {
-            const backpack = this.hud.featureTarget("BackpackButton");
-            if (backpack && reward.elapsed < RAISED_FLIGHT_SECONDS) {
-                this.raisedFlight(0, reward.icon, reward.source, backpack, reward.raised, MOTION.gainPeak, reward.elapsed);
+            const target = reward === expedition && expedition.coins ? this.hud.coinIcon : this.hud.featureTarget("BackpackButton");
+            if (target && reward.elapsed < RAISED_FLIGHT_SECONDS) {
+                this.raisedFlight(0, reward.icon, reward.source, target, reward.raised, MOTION.gainPeak, reward.elapsed);
                 reward.elapsed += seconds;
             } else if (reward === expedition) this.expeditionFlight = null;
             else this.dailyFlight = null;

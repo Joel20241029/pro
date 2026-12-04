@@ -12,4 +12,7 @@ export const ERBAI = {
     windupRange: 60, hitRange: 78, sweepCos: 0,
     poseSeconds: .8, contactSeconds: .2,
     tour: { fightSeconds: 15, restSeconds: 12 },
+    // 1.0.252 的新夜把在册人口净差限制在单击伤害和普通挥棒目标数。
+    // 每人差按方案增加或减少 5 个百分点，80%–125% 限制养成的影响，3 人差开启第二目标。
+    audience: { rule: "ERBAI_AUDIENCE_V1", damagePerPerson: .05, minimum: .80, maximum: 1.25, secondTargetDifference: 3 },
 } as const;

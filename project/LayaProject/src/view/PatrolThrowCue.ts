@@ -1,3 +1,4 @@
+import { battleActorScale, battleRangePoints, battleScreenX, projectBattlePoint, unprojectBattlePoint } from "./BattleProjection";
 import { PATROL } from "../config/PatrolConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import type { RoadPoint } from "../game/BattleRoad";
@@ -11,11 +12,21 @@ import { HUD } from "./config/HudConfig";
 export const RAPID_ROOF_LIFT = 53;
 /** 触点和枪口先在画面中对齐，再转换成战斗使用的地图单位。 */
 export function rapidProjection(layout: GameLayout, ux: number, uy: number) {
-    const y = layout.gateY - RAPID_ROOF_LIFT, refY = layout.referenceY(y);
-    const dx = ux * PATROL.rapid.muzzleDistance;
-    const dy = layout.referenceY(y + uy * PATROL.rapid.muzzleDistance) - refY;
+    const x = PATROL.rapid.origin.x, y = layout.gateY - RAPID_ROOF_LIFT;
+    const origin = unprojectBattlePoint(layout, { x, y });
+    const muzzle = unprojectBattlePoint(layout, { x: x + ux * PATROL.rapid.muzzleDistance, y: y + uy * PATROL.rapid.muzzleDistance });
+    const dx = muzzle.x - origin.x, dy = muzzle.y - origin.y;
     const muzzleDistance = Math.hypot(dx, dy);
-    return { origin: { x: PATROL.rapid.origin.x, y: refY }, direction: { x: dx / muzzleDistance, y: dy / muzzleDistance }, muzzleDistance };
+    return { origin, direction: { x: dx / muzzleDistance, y: dy / muzzleDistance }, muzzleDistance };
+}
+
+/** 枪管始终沿准星的画面方向，短屏的纵向比例在墙上方和墙下方各自求出。 */
+export function rapidScreenDirection(layout: GameLayout, direction: RoadPoint) {
+    const x = PATROL.rapid.origin.x, y = layout.gateY - RAPID_ROOF_LIFT;
+    const origin = unprojectBattlePoint(layout, { x, y });
+    const span = layout.battlePerspective ? PATROL.rapid.muzzleDistance : 1;
+    const end = projectBattlePoint(layout, { x: origin.x + direction.x * span, y: origin.y + direction.y * span });
+    return { x: end.x - x, y: end.y - y };
 }
 
 // 手势、箭头和轨迹共用逻辑屏幕像素，地图只在提交目标时换回参考坐标。
@@ -67,12 +78,13 @@ export const PATROL_WAITING_SPREAD = 25;
 
 /** 将近屋的一段按当前屏幕上的房身足点平移，出屋后逐渐接回原集合区。空中和伤害坐标仍由战斗模拟给出。 */
 export function patrolGroundPosition(layout: GameLayout, point: RoadPoint, booth?: RoadPoint, waitingSpread = 0): RoadPoint {
-    const y = layout.worldY(point.y);
-    if (!booth) return { x: point.x + Math.sign(point.x - PATROL.spin.center.x) * waitingSpread, y };
+    const at = projectBattlePoint(layout, point);
+    if (!booth) return { x: at.x + Math.sign(point.x - PATROL.spin.center.x) * waitingSpread, y: at.y };
     const { center, shoulder, house, houseExit } = PATROL.spin;
     const firstAssemblyX = center.x - shoulder;
     const weight = bound((firstAssemblyX - point.x) / (firstAssemblyX - houseExit.x));
-    return { x: point.x + (booth.x - house.x) * weight, y: y + (booth.y - layout.worldY(house.y)) * weight };
+    const anchor = projectBattlePoint(layout, house);
+    return { x: at.x + (booth.x - anchor.x) * weight, y: at.y + (booth.y - anchor.y) * weight };
 }
 
 function edgeDistance(at: RoadPoint, ux: number, uy: number, top: number, bottom: number) {
@@ -201,7 +213,7 @@ export class PatrolThrowCue {
             return;
         }
         const center = this.battle!.patrol!.spin!.center;
-        const preview = patrolPull(this.press, point, { x: center.x, y: layout.worldY(center.y) }, layout);
+        const preview = patrolPull(this.press, point, projectBattlePoint(layout, center), layout);
         if (preview && !this.preview) { this.orbitStarted = this.battle!.tick; this.angle = 0; }
         this.preview = preview;
         Laya.InputManager.cancelClick(event.touchId);
@@ -217,9 +229,8 @@ export class PatrolThrowCue {
                 this.hitArea.contains(point.x, point.y, this.aim) && event.nativeEvent?.type !== "touchcancel";
             this.cancel();
             if (tap) {
-                const roof = layout.gateY - RAPID_ROOF_LIFT, ref = layout.referenceY(roof);
-                const dx = rapid.direction.x, dy = layout.worldY(ref + rapid.direction.y) - roof;
-                const length = Math.hypot(dx, dy), ray = rapidProjection(layout, dx / length, dy / length);
+                const { x, y } = rapidScreenDirection(layout, rapid.direction);
+                const length = Math.hypot(x, y), ray = rapidProjection(layout, x / length, y / length);
                 this.game.firePatrolRapid(ray.direction, ray.origin, ray.muzzleDistance);
             }
             event.stopPropagation();
@@ -238,8 +249,8 @@ export class PatrolThrowCue {
     private landingTarget(): RoadPoint | null {
         if (!this.preview) return null;
         const map = PATROL.spin.map;
-        return { x: Math.max(0, Math.min(map.width, this.preview.x)),
-            y: Math.max(map.top, Math.min(map.bottom, this.layout!.referenceY(this.preview.y))) };
+        const point = unprojectBattlePoint(this.layout!, this.preview);
+        return { x: Math.max(0, Math.min(map.width, point.x)), y: Math.max(map.top, Math.min(map.bottom, point.y)) };
     }
     get aimHorizontal() { return this.preview?.ux; }
     get orbitAngle() { return this.preview ? this.angle : null; }
@@ -337,18 +348,19 @@ export class PatrolThrowCue {
             node.scale(scale, scale);
             node.alpha = 1 - bound((t - .46) / .54);
             const w = node.width * scale / 2, h = node.height * scale / 2;
-            node.pos(Math.max(w, Math.min(PATROL.spin.map.width - w, word.at.x + word.side * (18 + 12 * t))),
+            node.pos(Math.max(w, Math.min(PATROL.spin.map.width - w, battleScreenX(layout, word.at.x, word.at.y) + word.side * (18 + 12 * t))),
                 Math.max(layout.mapTop + h, Math.min(layout.footerTop - h, layout.worldY(word.at.y) - 22 - 26 * t)));
         }
         if ((enabled || this.press) && spin) {
-            const center = spin.center, y = layout.worldY(center.y), radius = PATROL.spin.shoulder;
+            const center = projectBattlePoint(layout, spin.center), { y } = center, radius = PATROL.spin.shoulder;
             this.placeHitRegion(layout, spin.actors, spin.countdownEntry && !spin.solo ? PATROL_WAITING_SPREAD : 0);
             if (this.preview) {
                 const { power, ux, uy } = this.preview;
-                const target = this.landingTarget()!;
+                const target = projectBattlePoint(layout, this.landingTarget()!);
                 g.save();
                 g.clipRect(0, layout.mapTop, PATROL.spin.map.width, layout.footerTop - layout.mapTop);
-                this.circle(target, spin.radius, "#ffedb0", "rgba(255,175,100,.21)", 4);
+                // 准星固定为屏幕正圆，圆心随实际落点投影。
+                g.drawCircle(target.x, target.y, spin.radius, "rgba(255,175,100,.21)", "#ffedb0", 4);
                 g.restore();
                 this.angle -= (battle!.tick - this.orbitStarted) * (.23 + power * .24);
                 this.orbitStarted = battle!.tick;
@@ -365,7 +377,8 @@ export class PatrolThrowCue {
                 const progress = flight - i * .045;
                 if (progress <= 0) continue;
                 const point = patrolArc(spin.aimOrigin, selected, progress);
-                g.drawCircle(point.x, layout.worldY(point.y) - point.lift - 13, 5 - i * .55,
+                const at = projectBattlePoint(layout, point);
+                g.drawCircle(at.x, at.y - point.lift - 13, (5 - i * .55) * battleActorScale(layout, point.y),
                     `rgba(255,210,171,${1 - i * .12})`);
             }
         }
@@ -381,11 +394,12 @@ export class PatrolThrowCue {
             g.save();
             g.clipRect(0, layout.mapTop, PATROL.spin.map.width, layout.footerTop - layout.mapTop);
             g.alpha(1 - t);
-            this.circle(at, radius * (.12 + .56 * wave), "#eabfa4", null, 3);
+            g.drawLines(0, 0, battleRangePoints(layout, at, radius * (.12 + .56 * wave), 36), "#eabfa4", 3);
             for (let i = 0; i < LOOK.dustCount; i++) {
                 const a = (i + .5) * Math.PI * 2 / LOOK.dustCount;
                 const d = radius * (.14 + .40 * wave);
-                const x = at.x + Math.cos(a) * d, y = layout.worldY(at.y + Math.sin(a) * d) - Math.sin(Math.PI * t) * (6 + i % 3 * 4);
+                const point = projectBattlePoint(layout, { x: at.x + Math.cos(a) * d, y: at.y + Math.sin(a) * d });
+                const x = point.x, y = point.y - Math.sin(Math.PI * t) * (6 + i % 3 * 4);
                 g.drawEllipse(x, y, 2 + (1 - t) * 5, 2 + (1 - t) * 3, i % 2 ? "#f7cb9a" : "#ddacbc", null, 0);
             }
             g.restore();
@@ -402,7 +416,7 @@ export class PatrolThrowCue {
         this.word.scale(scale, scale);
         this.word.alpha = hit ? 1 - bound((t - .32) / .38) : 1 - bound((t - .62) / .31);
         const halfWidth = this.word.width * scale / 2, halfHeight = this.word.height * scale / 2;
-        this.word.pos(Math.min(PATROL.spin.map.width - halfWidth, Math.max(halfWidth, at.x + (hit ? 39 : 9))),
+        this.word.pos(Math.min(PATROL.spin.map.width - halfWidth, Math.max(halfWidth, battleScreenX(layout, at.x, at.y) + (hit ? 39 : 9))),
             Math.min(layout.footerTop - halfHeight, Math.max(layout.mapTop + halfHeight, layout.worldY(at.y) - (hit ? 100 : 72) - 28 * t)));
     }
 
@@ -415,8 +429,9 @@ export class PatrolThrowCue {
         this.dust.alpha = 1 - drift;
         g.save();
         g.clipRect(0, layout.mapTop, PATROL.spin.map.width, layout.footerTop - layout.mapTop);
-        const foot = layout.worldY(at.y);
-        g.drawEllipse(at.x, foot + 4, r * .94 * spread, r * .12 * size, "rgba(91,58,41,.42)", null, 0);
+        const projected = projectBattlePoint(layout, at), foot = projected.y;
+        const depthScale = battleActorScale(layout, at.y);
+        g.drawEllipse(projected.x, foot + 4, r * .94 * spread, r * .12 * size, "rgba(91,58,41,.42)", null, 0);
         // 尘冠在角色背后升起；低矮前沿沿双脚外喷，并在后半段提早消散。
         // 两层沿用同一组绘图指令与表现时钟，每次落地各画一次。
         const front = this.aim.graphics;
@@ -429,9 +444,9 @@ export class PatrolThrowCue {
             const breadth = forward ? Math.max(.57, size) : size;
             for (const shade of ["shadow", "body", "light"] as const) {
                 for (const [i, lobe] of lobes.entries()) {
-                    const x = at.x + r * lobe.x * (reach + .17 * drift);
-                    const y = layout.worldY(at.y + r * lobe.depth * reach) - r * lobe.rise * rise - (forward ? 7 : 20) * drift;
-                    const rx = r * lobe.rx * breadth, ry = r * lobe.ry * breadth;
+                    const point = projectBattlePoint(layout, { x: at.x + r * lobe.x * (reach + .17 * drift), y: at.y + r * lobe.depth * reach });
+                    const x = point.x, y = point.y - r * lobe.rise * rise * depthScale - (forward ? 7 : 20) * drift;
+                    const rx = r * lobe.rx * breadth * depthScale, ry = r * lobe.ry * breadth * depthScale;
                     if (shade === "shadow") ink.drawEllipse(x, y, rx, ry, forward ? "#9d643d" : "#997049", null, 0);
                     else if (shade === "body") ink.drawEllipse(x - rx * .04, y - ry * .16, rx * .98, ry * .88,
                         forward ? "#e0aa73" : "#d5a571", null, 0);
@@ -444,22 +459,12 @@ export class PatrolThrowCue {
         }
         // 五块小土屑先斜向迸出，再沿抛物线落回地面。
         for (let i = 0; i < 5; i++) {
-            const side = i % 2 ? -1 : 1, x = at.x + side * r * (.78 + i * .15) * spread;
+            const side = i % 2 ? -1 : 1, x = battleScreenX(layout, at.x + side * r * (.78 + i * .15) * spread, at.y);
             const y = foot + (i % 3) * 3 - r * (.45 + (i % 3) * .19) * Math.sin(t * Math.PI);
             const chip = r * (.029 + (i % 2) * .013) * (1 - .55 * t);
             front.drawPoly(x, y, [-chip, 0, 0, -chip * 1.3, chip, -chip * .3, chip * .6, chip], "#b98552", null, 0);
         }
         front.restore();
         g.restore();
-    }
-
-    private circle(at: RoadPoint, radius: number, color: string, fill: string | null, line: number) {
-        const points: number[] = [];
-        for (let i = 0; i <= 36; i++) {
-            const a = i * Math.PI / 18;
-            points.push(at.x + radius * Math.cos(a), this.layout!.worldY(at.y + radius * Math.sin(a)));
-        }
-        if (fill) this.aim.graphics.drawPoly(0, 0, points, fill, color, line);
-        else this.aim.graphics.drawLines(0, 0, points, color, line);
     }
 }

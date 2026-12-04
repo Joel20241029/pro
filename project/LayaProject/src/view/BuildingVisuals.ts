@@ -176,7 +176,8 @@ export class BuildingVisuals {
         return { id: this.above.name, y: foot.y, node: this.above };
     }
     /** 齐射共用一次局部动画。表现时钟和弹道共用，结算时最后一发也能播完。 */
-    updateAttack(battle: BattleSimulation | null, tower: number, shots: Iterable<Shot>, time: number, screenY: (y: number) => number) {
+    updateAttack(battle: BattleSimulation | null, tower: number, shots: Iterable<Shot>, time: number,
+        screenY: (y: number) => number, screenX: (x: number, y: number) => number = x => x) {
         if (battle !== this.battle) { this.battle = battle; this.latestShot = null; }
         const barrel = this.barrel;
         if (!barrel || !this.muzzle) return;
@@ -187,7 +188,7 @@ export class BuildingVisuals {
         barrel.aimed.visible = !!shot;
         if (!shot) { this.muzzle.pos(barrel.restX, barrel.restY); return; }
         const pivot = this.weaponAnchor();
-        const dx = Math.max(0, (shot.x - pivot.x) * this.body!.scaleX);
+        const dx = Math.max(0, (screenX(shot.x, shot.y) - pivot.x) * this.body!.scaleX);
         const angle = Math.atan2(pivot.y - screenY(shot.y), dx);
         const index = Math.round((angle / Math.PI + .5) * (CANNON_MUZZLES.length - 1));
         const tip = CANNON_MUZZLES[index];

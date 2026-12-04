@@ -339,7 +339,7 @@ test('null atlas pages are retried after siblings finish', async () => {
 for (const [label, file, mutate] of [
     ['missing frame', villageFrames, data => { delete data.frames[Object.keys(data.frames)[0]]; }],
     ['incomplete clips', villageAnimations, data => data.animations.pop()],
-    ['missing villager walk direction', villageAnimations, data => { delete data.walkDirections.elite_female.RIGHT; }],
+    ['missing villager walk direction', villageAnimations, data => { delete data.walkDirections.red.RIGHT; }],
     ['missing committee flag frame', root + 'map/frames.bin', data => { delete data.frames.motion_committee_flag_3; }],
     ['invalid building layout', root + 'buildings/buildings.bin', data => { delete data.layouts.HOUSE_1_1; }],
     ['invalid late frame', villageFrames, data => { data.frames[Object.keys(data.frames)[2]].rect.w = 0; }]
@@ -378,7 +378,7 @@ test('daytime scene includes real directions, full portraits and the shared effe
     const f = setup(); await boot(f);
     const art = f.main.frames;
     for (const name of ['shadow_actor', 'fx_rage_orbit', 'fx_hearts', 'icon_baby_cry', 'hd_elder_chair', 'motion_factory_body', 'icon_coin']) assert(art.get(name));
-    for (const identity of ['blue', 'red', 'elite_male', 'elite_female'])
+    for (const identity of ['blue', 'red'])
         for (const direction of ['DOWN', 'RIGHT', 'UP', 'LEFT']) assert.equal(art.walk(identity, direction).mirror, false);
     for (const identity of ['blue', 'red', 'elite_male', 'elite_female']) {
         assert.throws(() => art.animation(`villager_${identity}_sewing`), /未声明的动画/);
@@ -387,9 +387,16 @@ test('daytime scene includes real directions, full portraits and the shared effe
     for (const id of ['sew_station', 'sew_feed_0', 'sew_blue_body_0', 'sew_wheel'])
         assert.throws(() => art.get(id), /未声明的图片/);
     assert.throws(() => art.get('hd_blue_work_right_1'), /未声明的图片/);
+    assert(art.get('hd_elite_male_up_idle'));
+    assert.throws(() => art.get('hd_elite_female_down_idle'), /未声明的图片/);
     for (const sex of ['MALE', 'FEMALE']) {
         const person = { id: "1:1", sex, appearance: sex === 'MALE' ? 'male_a' : 'female_a', adult: true, elderNights: 0, nights: 12, growth: 0 };
-        assert(art.get(art.portraitId(person)));
+        const adultPortrait = sex === 'MALE' ? 'portrait_hd_blue_down_idle' : 'portrait_hd_red_down_idle';
+        for (const quality of ['COMMON', 'ELITE', 'HERO', 'LEGENDARY']) {
+            person.quality = quality;
+            assert.equal(art.portraitId(person), adultPortrait);
+            assert(art.get(adultPortrait));
+        }
         assert(art.get(art.portraitId(person, true)));
         person.adult = false;
         for (const growth of [0, 1]) {

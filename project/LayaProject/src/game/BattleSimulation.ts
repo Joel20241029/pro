@@ -16,7 +16,7 @@ import { NIGHT_PACE, PERCENT_COMBAT_RULES_V1, nightPace, usesPercentCombat } fro
 import { PATROL } from "../config/PatrolConfig";
 import { HERO, SONGLEI } from "../config/HeroConfig";
 import { HERO_SKILLS, isHeroSkillRules, songleiChainChance, type HeroSkillClock } from "../config/HeroSkillConfig";
-import { CARD_ERBAI_INTERVAL, HERO_FIELD, HERO_TEAM, REBALANCED_ERBAI_INTERVAL } from "../config/HeroTeamConfig";
+import { CARD_ERBAI_INTERVAL, HERO_FIELD, HERO_TEAM, REBALANCED_ERBAI_INTERVAL, continuousHeroField } from "../config/HeroTeamConfig";
 import { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import { towerStats } from "./TowerStats";
 import { CARD_BATTLE_BALANCE, BATTLE_BALANCE, balanceAtNight } from "../config/BattleBalanceConfig";
@@ -26,6 +26,7 @@ export { pointAt, PATH_LENGTH } from "./BattleRoad";
 import { clone, GameState, type HeroChoice } from "./GameState";
 import { HeroRotation } from "./HeroTeam";
 import { HeroScheduler, type FieldActor, type FieldOrder } from "./HeroScheduler";
+import { HeroFieldDirector } from "./HeroFieldDirector";
 import { assignOperator, person } from "./VillageRules";
 import { waveDifficulty } from "./WaveDifficulty";
 import { enemyPower, gateCapacity, levelPower } from "./Growth";
@@ -134,7 +135,7 @@ export class BattleSimulation {
     private charge: number[];
     private readonly entranceRandom?: SeededRandom;
     private readonly ordinaryHealthScale: number;
-    readonly scheduler: HeroScheduler | null;
+    readonly scheduler: HeroScheduler | HeroFieldDirector | null;
     private readonly crowdHealth?: ReturnType<typeof heroPressureScales>;
     private readonly wallHealthScale: number;
     private readonly siegeHealthScale: number;
@@ -217,7 +218,7 @@ export class BattleSimulation {
         this.delivery = hasHero(DELIVERY_HERO.actorId)
             ? new DeliverySortie(night.heroAttack?.[DELIVERY_HERO.actorId] ?? deliveryDamage(state.day, state.wave.rhythm, modern, balanced), modern,
                 night.deliveryPatrol, false, undefined, tour(DELIVERY_HERO.actorId), this.road, intense, fightScale,
-                night.heroFieldRules === HERO_FIELD.continuousRules, heroMovement, skillClock) : null;
+                continuousHeroField(night.heroFieldRules), heroMovement, skillClock) : null;
         this.zhao = hasHero(ZHAO.actorId)
             ? new DeliverySortie(night.heroAttack?.[ZHAO.actorId] ?? zhaoDamage(state.day, state.wave.rhythm),
                 true, DELIVERY_PATROL_HUNT, true, night.zhaoReturn, tour(ZHAO.actorId), this.road, intense, fightScale, false, heroMovement,
@@ -232,21 +233,26 @@ export class BattleSimulation {
             ? new ErbaiSortie(night.heroAttack?.[ERBAI.actorId] ?? erbaiDamage(state.day, state.wave.rhythm),
                 this.base.people, this.road, tour(ERBAI.actorId), fightScale, heroPressureAction(intense)?.erbaiReach,
                 state.wave.rhythm === WAVE_RHYTHM.cardTuned ? CARD_ERBAI_INTERVAL : this.rebalanced ? REBALANCED_ERBAI_INTERVAL : 1,
-                state.wave.rhythm === WAVE_RHYTHM.cardTuned, heroMovement, skillClock) : null;
+                state.wave.rhythm === WAVE_RHYTHM.cardTuned, heroMovement, skillClock,
+                night.erbaiAudience === ERBAI.audience.rule) : null;
         if (hasHero(XUCHAO.actorId) && (!isXuchaoRules(night.xuchao?.rules) ||
-            !night.heroAttack?.[XUCHAO.actorId] || night.heroFieldRules !== HERO_FIELD.continuousRules))
+            !night.heroAttack?.[XUCHAO.actorId] || !continuousHeroField(night.heroFieldRules)))
             throw new Error("缺少点徐超的开夜快照");
         this.xuchao = hasHero(XUCHAO.actorId)
             ? new XuchaoSortie(night.heroAttack![XUCHAO.actorId]!, night.xuchao!, this.road, state.rng.world, state.day,
                 heroMovement, skillClock, this.normalPace, night.combatRules === PERCENT_COMBAT_RULES_V1)
             : null;
-        this.scheduler = night.heroFieldRules !== undefined
-            ? new HeroScheduler(this.road, (team ?? [selected!]).map(id => {
+        if (night.heroFieldRules !== undefined) {
+            const roster = (team ?? [selected!]).map(id => {
                 const actor = id === DELIVERY_HERO.actorId ? this.delivery : id === ZHAO.actorId ? this.zhao :
                     id === ERNAN.actorId ? this.ernan : id === ZHAIYI.actorId ? this.zhaiyi : id === ERBAI.actorId ? this.erbai : id === XUCHAO.actorId ? this.xuchao : this.meleeHero(id);
                 return [id, actor!] as [HeroChoice, FieldActor];
-            }), fightScale, night.heroFieldRules !== HERO_FIELD.rules, night.heroFieldRules === HERO_FIELD.continuousRules,
-                state.wave.rhythm) : null;
+            });
+            this.scheduler = night.heroFieldRules === HERO_FIELD.tacticalRules
+                ? new HeroFieldDirector(this.road, roster, this.normalPace, state.wave.rhythm)
+                : new HeroScheduler(this.road, roster, fightScale, night.heroFieldRules !== HERO_FIELD.rules,
+                    continuousHeroField(night.heroFieldRules), state.wave.rhythm);
+        } else this.scheduler = null;
         this.tacticNumbers = tacticEffects(state.wave.rhythm);
         const loadout = [state.night.tactic, ...(state.night.extraSlots ?? [])];
         this.tactics = loadout.filter(id => id !== null).map(id =>
@@ -572,11 +578,22 @@ export class BattleSimulation {
             if (!tower.kind || !tower.operator) return count;
             return count + Number(Math.hypot(pad.x - target.at.x, pad.y - target.at.y) <= towerStats(this.base, tower.kind, tower.level).range);
         }, 0);
+        const scheduler = this.scheduler;
+        const director = scheduler instanceof HeroFieldDirector ? scheduler : null;
+        if (director) {
+            if (this.xuchao && this.xuchao.spawnProgress(this.tick) >= 1) director.joinCompanion(this.xuchao.summonFieldActor);
+            director.prepare({ tick: this.tick, targets: heroTargets, gate: this.gate,
+                thawAt: frozen ? this.tick + this.bellTicks : this.tick,
+                protectedThrough: this.testGateInvulnerable ? Infinity : this.gateProtected ? this.tick + this.bellTicks - 1 : -Infinity,
+                gateDamage: ({ enemy }) => this.gateImpact(enemy), towerCoverage: coverage });
+        }
+        const orderFor = (id: HeroChoice) => scheduler instanceof HeroScheduler
+            ? scheduler.order(id, this.tick, heroTargets, coverage, frozen) : scheduler?.order(id, this.tick);
         const advance = <T>(id: HeroChoice, actor: { advance(tick: number, targets: readonly HeroTarget[], order?: FieldOrder): T }): T | null => {
             if (!actor) return null;
-            const order = this.scheduler?.order(id, this.tick, heroTargets, coverage, frozen);
-            if (this.scheduler && !order) return null;
-            if (order && this.scheduler?.stable) order.steady = true;
+            const order = orderFor(id);
+            if (scheduler && !order) return null;
+            if (order && scheduler?.stable) order.steady = true;
             return actor.advance(this.tick, heroTargets, order);
         };
         // 智卓和巡防共享真实移动足点。出手在撞门前，死去的敌人不会继续撞门。
@@ -600,8 +617,8 @@ export class BattleSimulation {
             if (event) this.feedback.push(event);
         }
         if (this.xuchao && (this.xuchao.usesFieldSummon || this.xuchao.spawnProgress(this.tick) >= 1)) {
-            const order = this.scheduler!.order(XUCHAO.actorId, this.tick, heroTargets, coverage, frozen);
-            if (order) this.feedback.push(...this.xuchao.advance(this.tick, heroTargets, order));
+            const order = orderFor(XUCHAO.actorId);
+            if (order) this.feedback.push(...this.xuchao.advance(this.tick, heroTargets, order, director?.order(XUCHAO.summon.actorId, this.tick)));
         }
         // 读引爆这一战斗步的真实足点；同一步内先结算爆炸，再处理仍活着的触门敌人。
         if (this.blastAt && this.bellTicks === 1) this.detonate(this.blastAt);
@@ -609,9 +626,7 @@ export class BattleSimulation {
         for (const e of this.enemies) {
             if (e.hp > 0 && e.progress >= this.road.length && !paralyzed(e, this.tick) && !zhaoAirborne(e, this.tick)) {
                 const blocked = this.gateProtected || this.testGateInvulnerable, at = enemyPoint(e);
-                const enemy = ENEMIES[e.kind], impact = this.denseWave && !enemy.boss ? WAVE.ordinaryGateScale * (this.fixedPace ? FIXED_NIGHT.ordinaryGateDamage : 1) : 1;
-                if (!blocked) this.gate -= this.fixedMovement ? FIXED_ENEMY_MOTION[e.kind].gate
-                    : Math.ceil(enemy.gate * impact * (this.waveDifficulty?.gate ?? this.olderEnemyPower));
+                if (!blocked) this.gate -= this.gateImpact(e);
                 e.hp = 0;
                 this.poison?.targets.delete(e.seq);
                 // 快照记录逻辑坐标及当步保护状态；追帧、到期和窗口重排不能改写旧反馈。
@@ -709,5 +724,13 @@ export class BattleSimulation {
             this.bellTicks--;
         this.tasks?.observe(this.feedback);
         this.tick++;
+    }
+
+    /** 调度预警和真实撞门共用扣血口径。 */
+    private gateImpact(e: Enemy) {
+        const enemy = ENEMIES[e.kind];
+        const impact = this.denseWave && !enemy.boss ? WAVE.ordinaryGateScale * (this.fixedPace ? FIXED_NIGHT.ordinaryGateDamage : 1) : 1;
+        return this.fixedMovement ? FIXED_ENEMY_MOTION[e.kind].gate
+            : Math.ceil(enemy.gate * impact * (this.waveDifficulty?.gate ?? this.olderEnemyPower));
     }
 }

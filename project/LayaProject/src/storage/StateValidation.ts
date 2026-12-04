@@ -11,7 +11,7 @@ import { HERO_BALANCE, ZHAO, ZHAO_RETURN, ZHAO_SLOW_RETURN, ZHAO_OUTLET_RETURN }
 import { PATROL, PATROL_MODE, isPatrolSpinEntry } from "../config/PatrolConfig";
 import { LIANG_ESSENCE, YUEXIU_DICE } from "../config/ShopConfig";
 import { SLOWER_HERO_SORTIE, SONGLEI } from "../config/HeroConfig";
-import { HERO_FIELD, HERO_TEAM, HERO_TRAINING } from "../config/HeroTeamConfig";
+import { HERO_FIELD, HERO_TEAM, HERO_TRAINING, continuousHeroField } from "../config/HeroTeamConfig";
 import { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import { patrolDamageSafe, patrolSpinStats, patrolStats } from "../game/PatrolRules";
 import { validDailyTaskDay } from "../game/DailyTaskState";
@@ -271,7 +271,7 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
             (s.night.heroFieldRules === HERO_FIELD.rules && s.wave!.rhythm === WAVE_RHYTHM.wallApproach ||
              s.night.heroFieldRules === HERO_FIELD.stableRules &&
                 (s.wave!.rhythm === WAVE_RHYTHM.slowSiege || s.wave!.rhythm === WAVE_RHYTHM.sustainedCombat) ||
-             s.night.heroFieldRules === HERO_FIELD.continuousRules && usesSustainedCombat(s.wave!.rhythm)), "本夜场上调度快照无效");
+             continuousHeroField(s.night.heroFieldRules) && usesSustainedCombat(s.wave!.rhythm)), "本夜场上调度快照无效");
         const road = roadFor(s.night.roadVersion), straight = isStraightRoad(road);
         check(s.night.roadVersion === undefined || s.night.roadVersion === SPRING_ROAD_V2 || straight, "本夜道路快照无效");
         check(straight === isStraightNight(s.wave!.rhythm), "本夜道路与节奏版本不一致");
@@ -288,11 +288,13 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
             "本夜智卓旋风快照无效");
         check(s.night.songleiStrike === undefined || s.night.songleiStrike === SONGLEI.singleStrike.rule &&
             heroes.includes(SONGLEI.actorId) && s.night.heroSkills === HERO_SKILL_RULES, "本夜宋磊出招快照无效");
+        check(s.night.erbaiAudience === undefined || s.night.erbaiAudience === ERBAI.audience.rule &&
+            heroes.includes(ERBAI.actorId) && isHeroSkillRules(s.night.heroSkills), "本夜二百助威规则无效");
         const summon = s.night.xuchao;
         check(heroes.includes(XUCHAO.actorId)
             ? !!summon && isXuchaoRules(summon.rules) && int(summon.summonDamage, 1) &&
                 (summon.arrival === undefined || summon.arrival === XUCHAO_FIELD_SUMMON && summon.rules === XUCHAO_RULES && s.night.paceRules === NIGHT_PACE.rules) &&
-                int(s.night.heroAttack?.[XUCHAO.actorId], 1) && s.night.heroFieldRules === HERO_FIELD.continuousRules
+                int(s.night.heroAttack?.[XUCHAO.actorId], 1) && continuousHeroField(s.night.heroFieldRules)
             : summon === undefined, "本夜点徐超召唤规则快照无效");
         const trained = heroes.filter(id => id !== undefined && heroLevelForNight(s, id) !== undefined);
         if (s.night.heroAttack !== undefined || trained.length) {

@@ -7,7 +7,7 @@ import { EXPANDED_DEFENSE, WAVE_RHYTHM, heroCombatMode, heroPressureAction, stra
 import { usesExpandedDefense } from "../../game/BattleRoad";
 import { zhaiyiDamage } from "../../game/ZhaiyiSortie";
 import { HERO_TEAM } from "../../config/HeroTeamConfig";
-import { HERO_CARD_ROSTER, HERO_CARDS } from "../../config/HeroCardConfig";
+import { HERO_CARD_ROSTER, HERO_CARDS, heroFullPortrait } from "../../config/HeroCardConfig";
 import { heroCardSpendReady, heroDiscovered, heroInfoUnlocked, heroIsElder, heroStarCardCost } from "../../game/HeroCollection";
 import { heroAttackAt, selectedHeroes } from "../../game/HeroTeam";
 import { ERNAN } from "../../config/ErnanHeroConfig";
@@ -101,7 +101,8 @@ const ROSTER: readonly RosterEntry[] = [
         describe: (s, attack) => (usesNewSkills(s) ? [
             `震波命中普通怪有 ${SKILL.zhao.chance}% 概率抬起附近最多 ${1 + SKILL.zhao.extraLiftTargets} 只，持续 ${SKILL.zhao.duration} 秒`,
             `首领有 ${SKILL.zhao.bossChance}% 概率被单独抬起 ${SKILL.zhao.bossDuration} 秒`,
-            `首领落地后有 ${SKILL.bossControlRecovery} 秒硬控间隔，落地追加 ${Math.round((effects(s)?.fallRatio ?? ZHAO.lift.fallRatio) * 100)}% 伤害`
+            `升空后被送回入口，途中不受攻击，落地追加 ${Math.round((effects(s)?.fallRatio ?? ZHAO.lift.fallRatio) * 100)}% 伤害`,
+            `首领落地后有 ${SKILL.bossControlRecovery} 秒硬控间隔`
         ] : [
             `远程主目标伤害 ${amount(attack ?? zhaoDamage(s.day, s.wave?.rhythm))}`,
             `${effects(s)?.liftChance ?? ZHAO.lift.chancePercent}% 概率升空停步，落地追加 ${Math.round((effects(s)?.fallRatio ?? ZHAO.lift.fallRatio) * 100)}% 摔落伤害`,
@@ -134,16 +135,21 @@ const ROSTER: readonly RosterEntry[] = [
     { id: ERBAI.actorId, name: ERBAI.name, spritePrefix: ERBAI.spritePrefix, skill: ERBAI.skill,
         describe: (s, attack) => {
             const softened = s.wave?.rhythm === WAVE_RHYTHM.cardTuned;
-            const { difference, targets, multiplier } = erbaiAudience(s.people, softened);
+            const bounded = !s.night || s.night.erbaiAudience === ERBAI.audience.rule;
+            const { difference, targets, multiplier } = erbaiAudience(s.people, softened, bounded);
             const now = difference > 0 ? `↑ 当前女多 ${difference} · ${targets} 个目标`
                 : difference < 0 ? `↓ 当前男多 ${-difference} · 单体` : "当前人数相等 · 基础单体";
+            const bonus = Math.round((multiplier - 1) * 100);
+            const hit = bounded ? Math.round((attack ?? erbaiDamage(s.day, s.wave?.rhythm)) * multiplier)
+                : attack ?? erbaiDamage(s.day, s.wave?.rhythm);
             return [
-                `${now}　基础伤害 ${amount(attack ?? erbaiDamage(s.day, s.wave?.rhythm))}`,
+                `${now}　${bounded ? "单击" : "基础"}伤害 ${amount(hit)}`,
                 "开战数在册村民，孩子和老人也计入。",
-                softened ? `当前伤害与攻速为基础的 ${Math.round(multiplier * 100)}%，普通挥棒最多打 ${targets} 只。`
+                bounded ? `人口差使单击伤害 ${bonus >= 0 ? "+" : ""}${bonus}%，普通挥棒最多打 ${targets} 只。`
+                    : softened ? `当前伤害与攻速为基础的 ${Math.round(multiplier * 100)}%，普通挥棒最多打 ${targets} 只。`
                     : "女多几人，伤害与攻速就乘几，男多则除以人数差。",
                 ...(usesNewSkills(s) ? [
-                    `命中有 ${SKILL.erbai.chance}% 概率出重棒，伤害提高 ${SKILL.erbai.damageBonus}%，能扫至少 ${SKILL.erbai.targets} 个目标，冷却 ${SKILL.erbai.cooldown} 秒`
+                    `命中有 ${SKILL.erbai.chance}% 概率出重棒，伤害提高 ${SKILL.erbai.damageBonus}%，最多扫 ${bounded ? SKILL.erbai.targets : Math.max(targets, SKILL.erbai.targets)} 只，冷却 ${SKILL.erbai.cooldown} 秒`
                 ] : []),
             ].join("\n");
         },
@@ -171,7 +177,6 @@ const LAYOUT = { width: 668, inset: 25, lineupTop: 104, lineupHeight: 92,
     listTop: 211, viewport: 520, screenRatio: .56, bottom: 22, footer: 98,
     rowHeight: 236, detailHeight: 397, gap: 10 } as const;
 const contentWidth = LAYOUT.width - LAYOUT.inset * 2;
-const fullPortrait = (hero: RosterEntry) => `portrait_${hero.spritePrefix}_full`;
 
 // 720 逻辑画布下的审阅稿尺寸。立绘宽高约为第一版的二分之一，短屏等比收紧图像区域。
 const PORTRAIT = { width: 488, height: 572, artHeight: 332, inset: 25,
@@ -190,7 +195,7 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
     const canPreview = (id: HeroChoice) => canAct() && ctx.game.state === s && heroInfoUnlocked(s, id) &&
         !p.heroPortrait && (!s.openingGuide || s.openingGuide.complete);
     const portraitButton = (hero: RosterEntry, parent: Laya.Sprite, x: number, y: number, width: number, height: number) => {
-        const portrait = cardArt(ctx, parent, fullPortrait(hero), x, y, width, height);
+        const portrait = cardArt(ctx, parent, heroFullPortrait(hero), x, y, width, height);
         if (canPreview(hero.id)) {
             portrait.name = `HeroPortrait:${hero.id}`;
             ctx.ui.bindClick(portrait, event => {
@@ -372,7 +377,7 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
         viewer.graphics.drawRoundRect(inset, artTop, width - inset * 2, windowHeight,
             24, 24, 24, 24, C.cream, C.trim, 2);
         const figureHeight = Math.min(PORTRAIT.artHeight, windowHeight - inset);
-        const art = ctx.ui.image(viewer, fullPortrait(preview), inset * 2,
+        const art = ctx.ui.image(viewer, heroFullPortrait(preview), inset * 2,
             artTop + (windowHeight - figureHeight) / 2, width - inset * 4, figureHeight);
         art.name = "HeroPortraitFull";
     }

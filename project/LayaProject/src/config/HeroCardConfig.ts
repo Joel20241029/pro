@@ -14,6 +14,11 @@ export const HERO_CARD_ROSTER = [
     { ...XUCHAO, opensAfter: XUCHAO.recruitment.waves }
 ] as const;
 
+/** 已解锁的英雄在需要完整形象的界面共用独立全身立绘。 */
+export function heroFullPortrait(hero: { spritePrefix: string }) {
+    return `portrait_${hero.spritePrefix}_full`;
+}
+
 /** 胜波和抽卡各自计保底。起始寿命按胜场消耗，晚年和预警阈值只影响表现。 */
 export const HERO_CARDS = {
     recruitCards: 4, starCardOffset: 1, startingYears: 30, elderYears: 6, warningYears: 3,

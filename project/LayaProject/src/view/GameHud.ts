@@ -241,7 +241,8 @@ export class GameHud {
             if (scene.straight) {
                 const centerAbovePad = HUD.tower.hitY + HUD.tower.hitHeight / 2;
                 for (const other of scene.pads) {
-                    if (other === pad || other.x !== pad.x) continue;
+                    if (other === pad || (scene.perspective ? (other.x < LAYOUT.width / 2) !== (pad.x < LAYOUT.width / 2)
+                        : other.x !== pad.x)) continue;
                     const divide = (other.y + pad.y) / 2 + centerAbovePad;
                     if (other.y < pad.y) hitTop = Math.max(hitTop, divide);
                     else hitBottom = Math.min(hitBottom, divide);

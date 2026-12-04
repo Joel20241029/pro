@@ -31,6 +31,8 @@ export const TOWER_VIEW = {
     size: 124, top: -95, canvas: 128, emptyScale: .63, footprintWidth: 84, footprintDepth: 34, facing: [1, -1, 1, -1, -1, 1, 1, -1],
     // 六塔以同屏八塔实显为基准放大 12%，短屏仍受实际排距和顶部留空限制。
     sixTowerScale: 1.12,
+    // 在六塔当前实显上再放大两成。仅推移画面锚点，末排两行说明与城门之间保留该净空。
+    sixTowerDisplayBoost: 1.20, sixTowerGateCaptionGap: 14,
     // 放大后的武器最高轮廓与顶栏之间预留空间。
     hudClearance: 176, hudEdgePadding: 8,
     // 塔脚离逻辑路边的余量含美术加宽的土路外沿及底座可见宽度。

@@ -2264,7 +2264,7 @@
     ]
   },
   "fx_arrow": {
-    "sha256": "a1bd9505708f037a955c67863d2aa7e2efd0530d90b509e135899e402fab92ad",
+    "sha256": "9236b9eb002a6d1725294d9e3700ba44281e7eaa5f0ae8c1f757e7fa08604b5f",
     "master": "tools/hd2d/render-cartoon.py",
     "size": [
       128,
@@ -2272,7 +2272,7 @@
     ]
   },
   "fx_stone": {
-    "sha256": "d70629cc09b82a2d2994eedf0df169e9742b1b77f3be455946fbc7aaecad9542",
+    "sha256": "47e2e55ead223b5823dec4c14796520855f391afd5238d9de9262f1165fe5b5d",
     "master": "tools/hd2d/render-cartoon.py",
     "size": [
       128,
@@ -2280,7 +2280,7 @@
     ]
   },
   "fx_ice": {
-    "sha256": "f349ed73afa9615659cfb9317d70bfd394da409c358776d7e082b970e0940d5a",
+    "sha256": "73250098d2ed94386b5232cffcbcb6e354c285df64ccdb03c43ed3ebfa78f031",
     "master": "tools/hd2d/render-cartoon.py",
     "size": [
       128,
@@ -2640,7 +2640,7 @@
     ]
   },
   "fx_impact_arrow_1": {
-    "sha256": "c1c3aab1ad02d444e2e07213199271e66058d899cf7f050af82096511215f9bf",
+    "sha256": "528d948888fbe3d7b4310efa64fc88c3e403123c1b35ca05401563788e368b45",
     "master": "tools/hd2d/render-cartoon.py",
     "size": [
       320,
@@ -2648,7 +2648,7 @@
     ]
   },
   "fx_impact_arrow_2": {
-    "sha256": "1722203125060c60ff1f1f6544ecd00818d6295d0849fcc8f82e4424bcb6f94b",
+    "sha256": "46a7dc12333cf2462e92f847f716eb39797576392bcb1fbf082ca205edc9b986",
     "master": "tools/hd2d/render-cartoon.py",
     "size": [
       320,
@@ -2656,7 +2656,7 @@
     ]
   },
   "fx_impact_arrow_3": {
-    "sha256": "e55fe982284c81bd7d079134caa26db7c44a70b567cc60d96e1ee16820c8fa0c",
+    "sha256": "7fdbd73c51ed2fdc509a718150d55ba390db40afacc9bb42b457f123af4ba178",
     "master": "tools/hd2d/render-cartoon.py",
     "size": [
       320,
@@ -3288,7 +3288,7 @@
     ]
   },
   "fx_tower_stone_impact_1": {
-    "sha256": "80074c546a7c2e2bb6e589edb5de781fe00e46bbe37a2eac14ef9b7fe220c669",
+    "sha256": "4ac5868930edb6b5a3ad43304b910308d289c1399178afff56965f5090027905",
     "master": "tools/hd2d/render-cartoon.py",
     "size": [
       320,
@@ -3296,7 +3296,7 @@
     ]
   },
   "fx_tower_stone_impact_2": {
-    "sha256": "7066853b448e6cdc3d3b0f1f8df82177cbe0f8d71d944465a86a75ae5b30d7e9",
+    "sha256": "1ea9d33a3a6d1d36bade02891d5869a59e50b16e59593afda8a88a58138868c9",
     "master": "tools/hd2d/render-cartoon.py",
     "size": [
       320,
@@ -3304,7 +3304,7 @@
     ]
   },
   "fx_tower_stone_impact_3": {
-    "sha256": "54aa8cf5dde4eb282439e0ca04cdd05d29b5da0db39e130af521afc6b99ff2e7",
+    "sha256": "0d655af3136887df1df9d5af843e97728c0fffca47fb98328a6a8c26d5cda46e",
     "master": "tools/hd2d/render-cartoon.py",
     "size": [
       320,
@@ -3312,7 +3312,7 @@
     ]
   },
   "fx_tower_stone_impact_4": {
-    "sha256": "7fe1856e6f78939c71e38f0bf5dccd676def290a1b0de17bfd239df5b16b81d1",
+    "sha256": "6de66814531b09aa211b19fecaad7252a160e4983cf17e56787124527c4627a7",
     "master": "tools/hd2d/render-cartoon.py",
     "size": [
       320,
@@ -3320,7 +3320,7 @@
     ]
   },
   "fx_tower_stone_impact_5": {
-    "sha256": "a0fff32a1b184f29297e6a30263d1080aca98b1a5b159e28166125a1cfd6e749",
+    "sha256": "cb6111864f86eec854c8ac96174f8a097091a52adf2340fae9c258ee96ac3375",
     "master": "tools/hd2d/render-cartoon.py",
     "size": [
       320,
@@ -3328,7 +3328,7 @@
     ]
   },
   "fx_tower_stone_impact_6": {
-    "sha256": "74e74852357d823c5066864e7c359ddc272aaadcf55f975165c1467f4427ac4d",
+    "sha256": "eb336394a55bb527232de188408c8497964f557328ee468d61b4c5fc3d344203",
     "master": "tools/hd2d/render-cartoon.py",
     "size": [
       320,
@@ -3336,7 +3336,7 @@
     ]
   },
   "fx_tower_stone_impact_7": {
-    "sha256": "8abe9b1522c7e19455bfec7ae704a3ffaa861fdf9d06cfd212f94c2248364544",
+    "sha256": "97edb9f870a002f1b2a7d46b168bd5f17cf7b3b2a766f59be0d71c6b5f0ed02c",
     "master": "tools/hd2d/render-cartoon.py",
     "size": [
       320,
@@ -3344,7 +3344,7 @@
     ]
   },
   "fx_tower_stone_impact_8": {
-    "sha256": "71e8da425670ef842d2b47b11492cc6b29945c9231fd102073c0842c01bdfa64",
+    "sha256": "8bc878a442afdf0bf9d7dade8080a5392effde8600306c17f5278f13e2dd4834",
     "master": "tools/hd2d/render-cartoon.py",
     "size": [
       320,
@@ -3352,7 +3352,7 @@
     ]
   },
   "fx_tower_frost_impact_1": {
-    "sha256": "159ae7abe1f36c3c5b9c39c66fa013d1f5dc3633d83e8abc2c980393468d60a7",
+    "sha256": "f4ea33338582bd3ce646683ad25e9b97402bcfbf24500bf0a04c9c4c27645359",
     "master": "tools/hd2d/render-cartoon.py",
     "size": [
       320,
@@ -3360,7 +3360,7 @@
     ]
   },
   "fx_tower_frost_impact_2": {
-    "sha256": "e8d87533ecd05e4354c2d65ea14bc99c5e1fefef2f4bca7c311d05107ff609a9",
+    "sha256": "36dbbfb6fea4ccaa56fa8dd349fb3833c558e3c56e2bcbc5bfcd827474a0bd96",
     "master": "tools/hd2d/render-cartoon.py",
     "size": [
       320,
@@ -3368,7 +3368,7 @@
     ]
   },
   "fx_tower_frost_impact_3": {
-    "sha256": "1862349deb55ffd425f020b4131fbf98dd8e32290b3fbf46cd3ed73ed12a0a1f",
+    "sha256": "c7b9f8d0c3ca5d77405acec3897de88d6eca2a44420876059e52fee505bc9978",
     "master": "tools/hd2d/render-cartoon.py",
     "size": [
       320,
@@ -3376,7 +3376,7 @@
     ]
   },
   "fx_tower_frost_impact_4": {
-    "sha256": "8c59875bf494bdbd1adb37f4b112f3518374af17384b905ca253a477be21e800",
+    "sha256": "5505026b34205caa314bca1d4fb3ed8f1457e8c25e9bf6a82d7e0a7bf32ecfa3",
     "master": "tools/hd2d/render-cartoon.py",
     "size": [
       320,
@@ -3384,7 +3384,7 @@
     ]
   },
   "fx_tower_frost_impact_5": {
-    "sha256": "50e95e8fed28f8e17d4e09002a408f98b8a278e31783c8972c50404b27af70c8",
+    "sha256": "b3cd6a913225712ed5a76207a53308f0512df29738dbb00c0108336916446bc1",
     "master": "tools/hd2d/render-cartoon.py",
     "size": [
       320,
@@ -3392,7 +3392,7 @@
     ]
   },
   "fx_tower_frost_impact_6": {
-    "sha256": "d565b2bb34c70c2b416e665c4e6e3140f5d758537b3def8ef959bfc3655e7766",
+    "sha256": "17d5fb37237c012933a852a56737f1d7d027f47f5c7372866462fd400361a555",
     "master": "tools/hd2d/render-cartoon.py",
     "size": [
       320,
@@ -3400,7 +3400,7 @@
     ]
   },
   "fx_tower_frost_impact_7": {
-    "sha256": "d8fab77a34415c00be249216ddf5ec08f94e33efa26a9b943a82ffff239496fe",
+    "sha256": "834a6545d138177a377cd0abca5be60b7834b64a39f075b10acc9fa69d501eb0",
     "master": "tools/hd2d/render-cartoon.py",
     "size": [
       320,
@@ -3408,7 +3408,7 @@
     ]
   },
   "fx_tower_frost_impact_8": {
-    "sha256": "4534f8b59d6fea7ac3a552c203c0e572477321b8756e31196064fa3aaef1fb93",
+    "sha256": "4cf986209648b500d34f0dd1aaf28bafcf1e836c6d2e9639dcbe05216d2d3124",
     "master": "tools/hd2d/render-cartoon.py",
     "size": [
       320,

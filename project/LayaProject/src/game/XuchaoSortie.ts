@@ -5,7 +5,7 @@ import { NIGHT_PACE } from "../config/RuleConfig";
 import { ENEMIES, RULE } from "./GameConfig";
 import type { Enemy } from "./BattleSimulation";
 import type { BattleRoad, RoadPoint } from "./BattleRoad";
-import type { FieldContact, FieldOrder } from "./HeroScheduler";
+import type { FieldActor, FieldContact, FieldOrder } from "./HeroScheduler";
 import { HERO_SKILLS, type HeroSkillClock } from "../config/HeroSkillConfig";
 import type { HeroTarget } from "./HeroSortie";
 import { appearanceSeed } from "./EnemySeed";
@@ -13,7 +13,7 @@ import { SeededRandom } from "./SeededRandom";
 import { zhaoAirborne } from "./DeliverySortie";
 import { walkDirection, type WalkDirection } from "../view/VillagerAppearance";
 
-type Body = { position: RoadPoint; direction: WalkDirection; motion: "idle" | "walk" | "attack"; motionSeconds: number };
+type Body = { position: RoadPoint; direction: WalkDirection; motion: "idle" | "walk" | "attack"; motionSeconds: number; walkDistance: number };
 type Windup = { start: number; hit: number; finish: number; seq: number; aim: RoadPoint };
 export type RoundWave = { origin: RoadPoint; aim: RoadPoint; seq: number; start: number; contact: number };
 export type XuchaoHit = { type: "xuchaoHit"; source: "wave" | "summon"; swallowed: boolean; at: RoadPoint;
@@ -23,12 +23,13 @@ const footprint = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
 const ticks = (seconds: number) => Math.round(seconds / RULE.step);
 const distance = (a: RoadPoint, b: RoadPoint) => Math.hypot(a.x - b.x, a.y - b.y);
 const live = (target: HeroTarget, tick: number) => target.enemy.hp > 0 && !zhaoAirborne(target.enemy, tick);
-const bodyAt = (position: RoadPoint): Body => ({ position, direction: "UP", motion: "idle", motionSeconds: 0 });
+const bodyAt = (position: RoadPoint): Body => ({ position, direction: "UP", motion: "idle", motionSeconds: 0, walkDistance: 0 });
 
-/** 一位调度成员和一名独立近战同伴。步时钟、命中和专用随机流都在战斗模型内。 */
+/** 两个身体共用召唤和强化生命周期，分别持有移动、动作、接触时刻和攻击冷却。 */
 export class XuchaoSortie {
     readonly owner = bodyAt({ ...HERO.restPoint });
     readonly summon = bodyAt({ x: HERO.restPoint.x + C.summon.offset, y: HERO.restPoint.y });
+    readonly summonFieldActor: FieldActor;
     projectile: RoundWave | null = null;
     fieldReadyAt = 0;
     buffUntil = 0;
@@ -47,6 +48,18 @@ export class XuchaoSortie {
         private readonly percentDevour = false) {
         this.buffRandom = new SeededRandom(appearanceSeed(C.buff.randomDomain, seed, day));
         this.devourRandom = new SeededRandom(appearanceSeed(C.summon.randomDomain, seed, day));
+        const sortie = this;
+        this.summonFieldActor = {
+            position: this.summon.position, damage: rules.summonDamage, fieldSpeed: C.summon.walkSpeed * movement,
+            get fieldReadyAt() { return sortie.summonReadyAt; },
+            fieldBusy(tick) { return sortie.summonAttack !== null && tick < sortie.summonAttack.finish; },
+            fieldImpactDelay(tick) { return ticks(C.summon.windup / sortie.summonAttackSpeed(tick)) * RULE.step; },
+            fieldContact(tick) {
+                const attack = sortie.summonAttack;
+                if (attack && attack.hit >= tick) return { seq: attack.seq, tick: attack.hit,
+                    origin: sortie.summon.position, range: C.summon.reach };
+            },
+        };
         this.arrivalTicks = ticks(C.summon.fieldArrival.seconds * pace);
         if (rules.arrival === XUCHAO_FIELD_SUMMON) {
             const y = road.endY - HERO_FIELD.watchDepth;
@@ -57,6 +70,7 @@ export class XuchaoSortie {
 
     get position() { return this.owner.position; }
     get fieldSpeed() { return C.walkSpeed * this.movement; }
+    fieldImpactDelay() { return (ticks(C.wave.windup) + ticks(C.wave.flight)) * RULE.step; }
 
     get usesFieldSummon() { return !!this.rally; }
     spawnProgress(tick: number) {
@@ -72,7 +86,7 @@ export class XuchaoSortie {
         if (wave && wave.contact >= tick) return { seq: wave.seq, tick: wave.contact, point: wave.aim };
     }
 
-    advance(tick: number, targets: readonly HeroTarget[], order: FieldOrder): XuchaoHit[] {
+    advance(tick: number, targets: readonly HeroTarget[], order: FieldOrder, summonOrder?: FieldOrder): XuchaoHit[] {
         if (this.spawnProgress(tick) < 1) {
             if (this.rally && this.summonAt === undefined) {
                 // 调度仍负责穿门。越过门口后走到既有的门外接战纵深，再站定开始演出。
@@ -122,12 +136,12 @@ export class XuchaoSortie {
             }
         }
 
-        const summonHit = this.advanceSummon(tick, targets, order);
+        const summonHit = this.advanceSummon(tick, targets, order, summonOrder);
         if (summonHit) hits.push(summonHit);
         return hits;
     }
 
-    private advanceSummon(tick: number, targets: readonly HeroTarget[], order: FieldOrder) {
+    private advanceSummon(tick: number, targets: readonly HeroTarget[], order: FieldOrder, directed?: FieldOrder) {
         const attack = this.summonAttack;
         if (attack && tick < attack.finish) {
             this.summon.motionSeconds = (tick - attack.start) / (attack.finish - attack.start) * C.summon.pose;
@@ -153,6 +167,13 @@ export class XuchaoSortie {
         }
 
         this.summonAttack = null;
+        if (directed) {
+            this.move(this.summon, directed.at, this.summonFieldActor.fieldSpeed);
+            const target = directed.target;
+            if (target && live(target, tick) && distance(this.summon.position, target.at) <= C.summon.reach)
+                this.startSummonStrike(tick, target);
+            return null;
+        }
         const follow = { x: this.position.x + C.summon.offset, y: this.position.y };
         let nearest: HeroTarget | undefined;
         let reach = Infinity;
@@ -167,13 +188,20 @@ export class XuchaoSortie {
         }
 
         this.summon.motion = "idle";
-        if (tick >= this.summonReadyAt) {
-            const buffSpeed = this.skillClock ? 1 + HERO_SKILLS.xuchao.buffBonus / 100 : C.buff.speed;
-            const speed = tick < this.buffUntil ? buffSpeed : 1;
-            this.summonAttack = this.start(this.summon, nearest, tick, C.summon.windup / speed, C.summon.pose / speed, nearest.at);
-            this.summonReadyAt = tick + ticks(C.summon.interval / speed);
-        }
+        this.startSummonStrike(tick, nearest);
         return null;
+    }
+
+    private summonAttackSpeed(tick: number) {
+        if (tick >= this.buffUntil) return 1;
+        return this.skillClock ? 1 + HERO_SKILLS.xuchao.buffBonus / 100 : C.buff.speed;
+    }
+
+    private startSummonStrike(tick: number, target: HeroTarget) {
+        if (tick < this.summonReadyAt) return;
+        const speed = this.summonAttackSpeed(tick);
+        this.summonAttack = this.start(this.summon, target, tick, C.summon.windup / speed, C.summon.pose / speed, target.at);
+        this.summonReadyAt = tick + ticks(C.summon.interval / speed);
     }
 
     private start(body: Body, enemy: HeroTarget, tick: number, windup: number, pose: number, aim: RoadPoint): Windup {
@@ -195,7 +223,9 @@ export class XuchaoSortie {
             const { left, right } = this.road.roadFootprintBounds(y, footprint);
             x = Math.max(left, Math.min(right, x));
         }
-        if (Math.hypot(x - p.x, y - p.y) < .01) return;
+        const moved = Math.hypot(x - p.x, y - p.y);
+        if (moved < .01) return;
+        body.walkDistance += moved;
         body.direction = walkDirection(x - p.x, y - p.y, body.direction);
         p.x = x;
         p.y = y;

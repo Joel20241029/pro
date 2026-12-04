@@ -93,7 +93,7 @@ test('the summon depicts twenty ordinary villagers with distinct directional art
         const art = { ready: stage => stage === 'village', animation: id => clips.get(id),
             walk: (model, direction) => animationData.walkDirections[model][direction],
             widthForVisibleHeight: (id, height) => {
-                assert.equal(height, 96);
+                assert.equal(height, 86.4);
                 const frame = source[id];
                 return height * frame.sourceSize.w / (frame.rotated ? frame.rect.w : frame.rect.h);
             },
@@ -112,7 +112,7 @@ test('the summon depicts twenty ordinary villagers with distinct directional art
             const still = clips.get(art.walk(model, 'DOWN').clip).restFrame;
             assert(unit.visible && Object.values(animationData.walkDirections[model])
                 .some(({ clip }) => clips.get(clip).frameIds.includes(shown)));
-            assert.equal(body.width, art.widthForVisibleHeight(still, 96));
+            assert.equal(body.width, art.widthForVisibleHeight(still, 86.4));
             assert.equal(body.scaleY, 1);
         });
         assert(clips.get(art.walk('blue', 'LEFT').clip).frameIds.includes(frames.get(units[0].children[1])));

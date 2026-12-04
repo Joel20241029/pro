@@ -450,7 +450,8 @@ export class GameSession {
                 this.state = next; this.error = ""; this.changed();
                 return;
             }
-            const backpack = gift ? { id: gift, delta: 1 as const, before: this.villageItems.backpack().items[gift] ?? 0 } : undefined;
+            const backpack = typeof gift === "string"
+                ? { id: gift, delta: 1 as const, before: this.villageItems.backpack().items[gift] ?? 0 } : undefined;
             const nonGuideAction = (c.type === "JOB" && c.job !== "SEWING") ||
                 (c.type === "OPERATOR" && c.id === null) || (c.type === "TACTIC_EQUIP" && !c.slot);
             this.submit(next, next.phase === "NIGHT" && before.phase === "NIGHT", undefined, backpack, undefined,

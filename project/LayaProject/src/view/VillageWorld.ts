@@ -5,7 +5,6 @@ import { XUCHAO } from "../config/XuchaoHeroConfig";
 import { XuchaoVisuals } from "./XuchaoVisuals";
 import { ERBAI } from "../config/ErbaiHeroConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
-import { heroIsElder } from "../game/HeroCollection";
 import { heroAvailable } from "../game/HeroTeam";
 import { ZhaiyiVisuals } from "./ZhaiyiVisuals";
 import { ErbaiVisuals } from "./ErbaiVisuals";
@@ -29,6 +28,7 @@ import { gateCapacity } from "../game/Growth";
 import { SpriteFrames } from "./SpriteFrames";
 import { compareDepth, layoutVillage, MOTION, TOWER_VIEW, VillageNavigation, WEDDING } from "./VillageScene";
 import { GameLayout } from "./GameLayout";
+import { BATTLE_PERSPECTIVE, battleActorScale, battleScreenX, drawBattleGround, projectBattlePoint } from "./BattleProjection";
 import { RESIDENT_DISPLAY } from "./VisibleResidents";
 import { VillagerMotion } from "./VillagerMotion";
 import { villagerModel } from "./VillagerAppearance";
@@ -87,7 +87,6 @@ export class VillageWorld {
     private buildingHints?: ReturnType<typeof villageBuildingActionHints>;
     private readonly buildingBadges = new Map<string, Laya.Sprite>();
     private readonly badgeBounds = new Laya.Rectangle();
-    private readonly agingFilter = [new Laya.ColorFilter().gray()];
     private nextHeroSpeech: number = HERO_SPEECH.first;
     private nextDeliverySpeech: number = DELIVERY_SPEECH.first;
     private heroSpeechPoint = new Laya.Point();
@@ -270,7 +269,7 @@ export class VillageWorld {
             battle?.scheduler?.stable ? HUD.gate.fieldBarBottom : HUD.gate.barTop + HUD.gate.barHeight;
         const spin = battle?.patrol?.spin;
         if (spin?.countdownEntry) {
-            const actorTop = this.layout.worldY(spin.center.y) - PATROL_ACTOR_HEIGHT;
+            const actorTop = this.layout.worldY(spin.center.y) - PATROL_ACTOR_HEIGHT * battleActorScale(this.layout, spin.center.y);
             barBottom = Math.min(barBottom, actorTop - this.layout.gateY - HUD.gate.spinActorGap);
         }
         return { x: HUD.gate.x + HUD.gate.width / 2, y: this.layout.gateY + barBottom };
@@ -321,13 +320,17 @@ export class VillageWorld {
     syncRoad(presentingBattle: boolean) {
         const state = this.game.state;
         const road = (presentingBattle ? this.game.presentationBattle?.road : undefined) ?? (state && !state.towerLayout ? spreadStraightRoad : centeredSixTowerRoad);
-        if (this.road !== road) {
+        const perspective = road === centeredSixTowerRoad;
+        if (this.road !== road || this.layout.battlePerspective !== perspective) {
             this.road = road;
+            this.layout.battlePerspective = perspective;
             this.relayout(this.layout);
         }
     }
     relayout(next: GameLayout) {
-        const previous = this.layout, scene = layoutVillage(next, this.road);
+        const previous = this.layout;
+        next.battlePerspective = previous.battlePerspective;
+        const scene = layoutVillage(next, this.road);
         this.walkNavigation = this.navigation(scene);
         this.motion.relayout(this.walkNavigation, scene.stops, p => ({ x: p.x, y: next.worldY(previous.referenceY(p.y)) }));
         for (const visual of [this.heroVisuals, this.deliveryVisuals, this.songLeiVisuals, this.zhaoVisuals, this.ernanVisuals, this.zhaiyiVisuals, this.erbaiVisuals, this.xuchaoVisuals])
@@ -385,19 +388,15 @@ export class VillageWorld {
         if (mapTop > 0) {
             const span = (wallV - topV) * mapTop / (gateY - mapTop);
             const northV = edge ? Math.max(uv[1], topV - span) : topV + span;
-            graphics.drawTexture(texture, 0, 0, LAYOUT.width, mapTop, null, 1, tint, null,
-                [uv[0], northV, uv[2], northV, uv[4], topV, uv[6], topV]);
+            drawBattleGround(graphics, this.layout, texture, 0, mapTop, northV, topV, tint);
         }
         // 同一不旋转图集帧的两段共享墙脚像素和屏幕坐标，保持土路与动态对象在所有比例下对齐。
-        graphics.drawTexture(texture, 0, mapTop, LAYOUT.width, gateY - mapTop, null, 1, tint, null,
-            [uv[0], topV, uv[2], topV, uv[4], wallV, uv[6], wallV]);
-        graphics.drawTexture(texture, 0, gateY, LAYOUT.width, footerTop - gateY, null, 1, tint, null,
-            [uv[0], wallV, uv[2], wallV, uv[4], bottomV, uv[6], bottomV]);
+        drawBattleGround(graphics, this.layout, texture, mapTop, gateY, topV, wallV, tint);
+        drawBattleGround(graphics, this.layout, texture, gateY, footerTop, wallV, bottomV, tint);
         // 南端沿末行续铺地表。最多只采居民区，短屏的安全区也不会映出城墙或截到图集邻图。
         const span = (bottomV - wallV) * Math.min(1, (height - footerTop) / (footerTop - gateY));
         const southV = edge ? Math.min(uv[5], bottomV + span) : bottomV - span;
-        graphics.drawTexture(texture, 0, footerTop, LAYOUT.width, height - footerTop, null, 1, tint, null,
-            [uv[0], bottomV, uv[2], bottomV, uv[4], southV, uv[6], southV]);
+        drawBattleGround(graphics, this.layout, texture, footerTop, height, bottomV, southV, tint);
         const shadow = WORLD_ART.shadow;
         for (const prop of this.scene.props) {
             if (night && DAY_ONLY_PROPS.has(prop.id)) continue;
@@ -410,7 +409,9 @@ export class VillageWorld {
                     footprint.right - footprint.left + ground.side * 2,
                     footprint.bottom - footprint.top + ground.back + ground.front, null, 1, tint);
             }
-            const width = prop.size * shadow.buildingWidth;
+            const depth = this.scene.perspective && prop.id.startsWith("tower:")
+                ? BATTLE_PERSPECTIVE.towerFactors[Math.floor(Number(prop.id.split(":")[1]) / 2)] : 1;
+            const width = prop.size * shadow.buildingWidth * depth;
             const image = this.ui.image(this.scenery, "shadow_actor", prop.x - width * shadow.centerX + shadow.x, prop.y - width * shadow.centerY + shadow.y, width, width, false);
             image.alpha = shadow.alpha;
         }
@@ -546,7 +547,7 @@ export class VillageWorld {
             // 地面操作牌放在双人脚点下，避开城门耐久条和演员头部。
             const belowActors = 47, footerGap = 26;
             const statusY = Math.min(this.layout.footerTop - countdown.height - footerGap, this.layout.worldY(spin.center.y) + belowActors);
-            countdown.pos(spin.center.x - countdown.width / 2, statusY);
+            countdown.pos(battleScreenX(this.layout, spin.center.x, spin.center.y) - countdown.width / 2, statusY);
             depth.push({ id: countdown.name, y: Infinity, node: countdown, ground: true });
         }
         if (!s) {
@@ -586,7 +587,7 @@ export class VillageWorld {
                 const index = Number(p.id.split(":")[1]);
                 const t = (presentation?.road === this.road ? presentation.base.towers : s.towers)[index];
                 p.node.texture = t.kind ? null : this.art.get("building_tower_pad");
-                const scale = this.scene.towerScale * (t.kind ? 1 : TOWER_VIEW.emptyScale);
+                const scale = this.scene.towerScales[index] * (t.kind ? 1 : TOWER_VIEW.emptyScale);
                 p.node.scale(scale, scale);
                 facing = this.scene.towerFacing[index];
                 kind = t.kind ? "CANNON" : null;
@@ -630,8 +631,10 @@ export class VillageWorld {
         }
         for (const p of this.props)
             if (p.id.startsWith("tower:") && this.scene.pads[Number(p.id.split(":")[1])])
-                p.visual!.updateAttack(presentation, Number(p.id.split(":")[1]), this.feedback.shots.keys(), this.feedback.presentationTick * RULE.step, y => this.layout.worldY(y));
-        this.projectiles.update(presentation, this.layout, this.scene.pads, index => this.props.find(p => p.id === `tower:${index}`)!.visual!.launchPoint(), this.feedback, enemy => enemyImpactLift(this.art, enemy));
+                p.visual!.updateAttack(presentation, Number(p.id.split(":")[1]), this.feedback.shots.keys(), this.feedback.presentationTick * RULE.step,
+                    y => this.layout.worldY(y), (x, y) => battleScreenX(this.layout, x, y));
+        this.projectiles.update(presentation, this.layout, this.scene.pads, index => this.props.find(p => p.id === `tower:${index}`)!.visual!.launchPoint(), this.feedback,
+            enemy => enemyImpactLift(this.art, enemy), this.scene.perspective ? this.scene.towerScales : undefined);
         if (this.feedback.takeDefeatCue() && !this.game.pauses.size) this.playDefeat?.();
         this.freshBuildingVillage = false;
         this.walkAnimation.retain(new Set(this.motion.visiblePeople.map(p => p.id)));
@@ -643,7 +646,7 @@ export class VillageWorld {
             const model = villagerModel(p), walkingClip = pose.clip.endsWith("_walk");
             const facing = walkingClip ? this.art.walk(model, pose.direction) : { clip: pose.clip, mirror: false };
             const scale = this.layout.personScale * RESIDENT_ART_SCALE;
-            const baseSize = p.adult ? 56 : 42;
+            const baseSize = (p.adult ? 56 : 42) * WORLD_ART.villageActor.displayScale;
             const size = p.adult && walkingClip
                 ? this.art.widthForVisibleHeight(this.art.animation(this.art.walk(model, "DOWN").clip).restFrame,
                     WORLD_ART.villageActor.standingHeight) / scale
@@ -728,12 +731,15 @@ export class VillageWorld {
             const ringing = !battle.outcome && battle.bellTicks > 0 && (battle.tactic?.effect === "ATTACK_SPEED" || battle.tactic?.effect === "MULTI_TARGET");
             if (ringing) {
                 this.bellAura.visible = true;
-                // 相位只跟随战斗tick，暂停和打开面板时冻结；最多四圈，不新增图片、计时器或逐帧节点。
+                // 相位只跟随战斗 tick，暂停和打开面板时冻结。光圈沿用所在塔排的表现倍率。
                 const pulse = Math.sin(battle.tick * RULE.step * Math.PI * 2);
                 battle.base.towers.forEach((tower, i) => {
                     const pad = this.scene.pads[i];
-                    if (pad && tower.kind && tower.operator)
-                        this.bellAura.graphics.drawCircle(pad.x, pad.y - 40, 46 + pulse * 4, "rgba(246,207,114,0.12)", "#f6cf72", 3);
+                    if (pad && tower.kind && tower.operator) {
+                        const scale = this.scene.towerScales[i] / this.scene.towerScale;
+                        this.bellAura.graphics.drawCircle(pad.x, pad.y - 40 * scale, (46 + pulse * 4) * scale,
+                            "rgba(246,207,114,0.12)", "#f6cf72", 3);
+                    }
                 });
             }
         }
@@ -745,7 +751,9 @@ export class VillageWorld {
             this.reserveEnemies(visibleEnemies.length);
             visibleEnemies.forEach(({ enemy: e, mindTime }, i) => {
                 const n = this.enemies[i], at = enemyPoint(e);
-                const y = this.layout.worldY(at.y), verticalScale = this.layout.worldY(at.y + 1) - y;
+                const screen = projectBattlePoint(this.layout, at), y = screen.y;
+                const verticalScale = this.layout.worldY(at.y + 1) - y;
+                const ahead = enemyPoint({ ...e, progress: e.progress + 1 });
                 const heroImpact = this.feedback.heroImpact(e.seq, verticalScale);
                 const electric = { paralyzed: e.hp > 0 && paralyzed(e, presentation.tick), age: heroImpact?.electric ? heroImpact.age : undefined };
                 const zhaiyi = !presentation.outcome && e.hp > 0 && (presentation.zhaiyi || e.zhaiyiWeakness) ? {
@@ -755,16 +763,18 @@ export class VillageWorld {
                 n.visible = true;
                 n.name = `enemy:${e.seq}`;
                 this.enemyVisuals[i].draw(e.kind, e.appearanceSeed, e.walkDistance,
-                    this.art.enemyMirror(e.kind, enemyPoint({ ...e, progress: e.progress + 1 }).x - at.x),
+                    this.art.enemyMirror(e.kind, battleScreenX(this.layout, ahead.x, ahead.y) - screen.x),
                     this.feedback.flashing(e.seq), this.feedback.deathPose(e.seq), this.feedback.hitShake(e.seq), mindTime,
                     this.feedback.zhouLoveCue(e.seq), e.hp > 0 && presentation.isPoisoned(e.seq), this.feedback.burstAge(e.seq),
-                    e.hp > 0 && (deliveryEnemySlow(e, presentation.tick) > 0 || (e.slowTicks > 0 && this.feedback.frosted(e.seq))),
+                    e.hp > 0 && e.slowTicks > 0 && this.feedback.frosted(e.seq),
                     this.feedback.patrolImpactAge(e.seq), e.hp > 0 && e.zhaoLift ?
                         zhaoLiftPose(e, presentation.tick - 1, this.layout) : this.feedback.patrolAir(e.seq),
                     heroImpact?.delivery || heroImpact?.electric ? undefined : heroImpact?.age,
-                    electric.paralyzed || electric.age !== undefined ? electric : undefined, e.hp > 0 && spiced(e, presentation.tick), zhaiyi);
+                    electric.paralyzed || electric.age !== undefined ? electric : undefined, e.hp > 0 && spiced(e, presentation.tick), zhaiyi,
+                    e.hp > 0 && deliveryEnemySlow(e, presentation.tick) > (e.slowTicks > 0 ? e.slow : 0),
+                    this.feedback.spiceFlashAge(e.seq), battleActorScale(this.layout, at.y));
                 const recoil = this.feedback.patrolRecoil(e.seq, verticalScale);
-                n.pos(at.x + (recoil?.x ?? 0) + (heroImpact?.x ?? 0), y + (recoil?.y ?? 0) + (heroImpact?.y ?? 0));
+                n.pos(screen.x + (recoil?.x ?? 0) + (heroImpact?.x ?? 0), y + (recoil?.y ?? 0) + (heroImpact?.y ?? 0));
                 depth.push({ id: n.name, y: n.y, node: n });
             });
             this.projectileVisuals.draw(this.projectiles.poses);
@@ -804,17 +814,6 @@ export class VillageWorld {
         const xuchaoDepth = this.xuchaoVisuals.update(presentation, this.layout, events, this.feedback.time,
             dayHero && heroAvailable(s, XUCHAO.actorId), !this.residentCuesBlocked);
         const skillDepth = this.heroSkills.update(presentation, this.layout, events, this.feedback.time);
-        const heroBodies = [
-            [HERO.actorId, this.heroVisuals.body], [DELIVERY_HERO.actorId, this.deliveryVisuals.body],
-            [SONGLEI.actorId, this.songLeiVisuals.body], [ERNAN.actorId, this.ernanVisuals.body],
-            [ZHAIYI.actorId, this.zhaiyiVisuals.body], [ZHAO.actorId, this.zhaoVisuals.body],
-            [ERBAI.actorId, this.erbaiVisuals.body], [XUCHAO.actorId, this.xuchaoVisuals.body]
-        ] as const;
-        for (const [id, body] of heroBodies) {
-            const life = s.heroCards?.living[id];
-            const aging = dayHero && life && heroIsElder(life) ? this.agingFilter : null;
-            if (body.filters?.[0] !== aging?.[0]) body.filters = aging;
-        }
         if (battle?.scheduler && !battle.outcome) {
             this.restBadges.update(battle.scheduler, [this.heroVisuals.body, this.songLeiVisuals.body,
                 this.deliveryVisuals.body, this.zhaoVisuals.body, this.ernanVisuals.body,

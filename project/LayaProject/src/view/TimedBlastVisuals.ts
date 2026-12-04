@@ -1,3 +1,4 @@
+import { battleActorScale, battleRangePoints, projectBattlePoint, unprojectBattlePoint } from "./BattleProjection";
 import { RULE } from "../config/RuleConfig";
 import { TIMED_BLAST } from "../config/TacticConfig";
 import { type RoadPoint } from "../game/BattleRoad";
@@ -34,7 +35,7 @@ export class TimedBlastVisuals {
 
     private roadPoint(event: Laya.Event): RoadPoint {
         const p = this.node.globalToLocal(this.pointer.setTo(event.stageX, event.stageY));
-        return { x: p.x, y: this.layout.referenceY(p.y) };
+        return unprojectBattlePoint(this.layout, p);
     }
 
     private move(event: Laya.Event) {
@@ -45,11 +46,7 @@ export class TimedBlastVisuals {
 
     // 圆周跨城墙时地图纵轴比例会变；逐点变换使预告与命中范围共用同一几何。
     private circle(at: RoadPoint, radius: number, line: string, fill: string | null, fraction = 1) {
-        const points: number[] = [];
-        for (let i = 0; i <= V.segments; i++) {
-            const a = -Math.PI / 2 + fraction * Math.PI * 2 * i / V.segments;
-            points.push(at.x + radius * Math.cos(a), this.layout.worldY(at.y + radius * Math.sin(a)));
-        }
+        const points = battleRangePoints(this.layout, at, radius, V.segments, -Math.PI / 2, fraction * Math.PI * 2);
         if (fill) this.node.graphics.drawPoly(0, 0, points, fill, line, 2);
         else this.node.graphics.drawLines(0, 0, points, line, 3);
     }
@@ -81,7 +78,8 @@ export class TimedBlastVisuals {
                 this.circle(at, spec.radius, "#fff1ad", null, 1 - remaining / spec.delaySeconds);
                 this.marker ??= this.ui.image(this.node, TIMED_BLAST.icon, 0, 0, V.shell);
                 this.marker.name = "TimedBlastShell";
-                this.marker.pos(at.x - V.shell / 2, layout.worldY(at.y) - V.shell * .8);
+                const foot = projectBattlePoint(layout, at), scale = battleActorScale(layout, at.y);
+                this.marker.scale(scale, scale).pos(foot.x - V.shell * scale / 2, foot.y - V.shell * scale * .8);
                 this.marker.alpha = flash ? .6 : 1;
                 this.marker.visible = true;
             }
@@ -97,8 +95,9 @@ export class TimedBlastVisuals {
         if (!this.art.ready("night")) return;
         this.impact ??= new Laya.Sprite();
         if (!this.impact.parent) { this.impact.name = "TimedBlastImpact"; this.impact.mouseEnabled = false; this.node.addChild(this.impact); }
-        this.art.applyFrame(this.impact, this.art.frameId("fx_impact_stone", age), V.impactSize * (.65 + progress * .4));
-        this.impact.pos(hit.x, layout.worldY(hit.y));
+        this.art.applyFrame(this.impact, this.art.frameId("fx_impact_stone", age), V.impactSize * (.65 + progress * .4) * battleActorScale(layout, hit.y));
+        const foot = projectBattlePoint(layout, hit);
+        this.impact.pos(foot.x, foot.y);
         this.impact.alpha = 1 - progress ** 2;
         this.impact.visible = true;
     }

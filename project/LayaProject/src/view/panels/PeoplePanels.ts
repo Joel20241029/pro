@@ -1,4 +1,4 @@
-import { HERO_CARD_ROSTER } from "../../config/HeroCardConfig";
+import { HERO_CARD_ROSTER, heroFullPortrait } from "../../config/HeroCardConfig";
 import { sewingSlots } from "../../game/Growth";
 import { PATROL } from "../../config/PatrolConfig";
 import { GameState, isElder, isAvailableAdult, isExploring, Person } from "../../game/GameState";
@@ -84,7 +84,7 @@ export function drawPeoplePanel(ctx: PanelContext, s: GameState, p: Panel, safeH
                 const ancestor = ancestors[index], hero = HERO_CARD_ROSTER.find(entry => entry.actorId === ancestor.id)!;
                 row.size(width, step - 12);
                 ctx.art.panel(row, "panel_card", width, row.height);
-                ctx.ui.image(row, hero.portrait, 14, 10, 88);
+                ctx.ui.image(row, heroFullPortrait(hero), 14, 10, 88);
                 ctx.ui.label(row, `${hero.name} · 第 ${ancestor.generation} 代`, 119, 14, width - 135, 29, C.ink, true, 47).overflow = Laya.Text.SHRINK;
                 ctx.ui.label(row, `最高 ${ancestor.stars} 星 · 守住第 ${ancestor.wave} 波后寿终`,
                     119, 60, width - 135, 24, C.muted, false, 38).overflow = Laya.Text.SHRINK;

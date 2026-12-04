@@ -1,5 +1,5 @@
 import { ZHAIYI } from "../../config/ZhaiyiHeroConfig";
-import { HERO_CARD_ROSTER } from "../../config/HeroCardConfig";
+import { HERO_CARD_ROSTER, heroFullPortrait } from "../../config/HeroCardConfig";
 import { HERO_TEAM } from "../../config/HeroTeamConfig";
 import { selectedHeroes } from "../../game/HeroTeam";
 import { ERNAN } from "../../config/ErnanHeroConfig";
@@ -187,7 +187,7 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
         const hero = portraits.find(entry => entry.actorId === team[index]);
         const x = 172 + index * 84;
         if (hero) {
-            ctx.ui.image(heroRow, hero.portrait, x + 9, 10, 53);
+            ctx.ui.image(heroRow, heroFullPortrait(hero), x + 9, 10, 53);
             const name = ctx.ui.label(heroRow, hero.name, x - 1, 66, 78, 18, C.muted, true, 29);
             name.align = "center"; name.wordWrap = false; name.overflow = Laya.Text.SHRINK;
         } else {

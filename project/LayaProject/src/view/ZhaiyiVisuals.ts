@@ -1,3 +1,4 @@
+import { battleActorScale, projectBattlePoint, battleScreenX, drawBattleRange } from "./BattleProjection";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import type { GameLayout } from "./GameLayout";
@@ -12,6 +13,8 @@ import { WORLD_ART } from "./config/WorldArtConfig";
 const STROLL = [{ x: 336, y: 986 }, { x: 281, y: 960 }, { x: 315, y: 923 }] as const;
 const CONTACT_VISIBLE_SECONDS = .13;
 const LIVE_CONTACT_SECONDS = .05;
+/** 强化的外扩只用于提示状态切换，判定半径当步已由战斗模型生效。 */
+const AURA_EXPAND_SECONDS = .34;
 
 export class ZhaiyiVisuals {
     readonly body = new Laya.Sprite();
@@ -20,6 +23,7 @@ export class ZhaiyiVisuals {
     private readonly shadow = new Laya.Sprite();
     private readonly aura = new Laya.Sprite();
     private battle: BattleSimulation | null = null;
+    private boostAt = -Infinity;
     private contact: { event: Extract<CombatFeedback, { type: "zhaiyiHit" }>; at: number } | null = null;
 
     constructor(world: Laya.Sprite, private readonly art: SpriteFrames) {
@@ -43,11 +47,14 @@ export class ZhaiyiVisuals {
             this.battle = battle;
             this.walk.reset();
             this.contact = null;
+            this.boostAt = -Infinity;
         }
         const hero = battle?.heroReady(ZHAIYI.actorId) ? battle.zhaiyi : null;
         if (this.contact && time - this.contact.at >= CONTACT_VISIBLE_SECONDS) this.contact = null;
-        for (const event of events) if (event.type === "zhaiyiHit" && event.hurt.length)
-            this.contact = { event, at: time };
+        for (const event of events) {
+            if (event.type === "zhaiyiHit" && event.hurt.length) this.contact = { event, at: time };
+            if (event.type === "zhaiyiAura" && event.boosted) this.boostAt = time;
+        }
         const active = hero && hero.phase !== "resting" && this.art.ready("night") && (!battle?.outcome || this.contact) ? hero : null;
         this.aura.visible = false;
         const depth: WorldItem[] = [];
@@ -63,15 +70,17 @@ export class ZhaiyiVisuals {
         const mirror = direction === "LEFT";
         const root = ZHAIYI.spritePrefix + "_" + (mirror ? "right" : direction.toLowerCase());
         const position = contact?.at ?? active?.position;
-        const at = position ? { x: position.x, y: layout.worldY(position.y) } : this.stroll.position(layout);
+        const at = position ? projectBattlePoint(layout, position) : this.stroll.position(layout);
+        const scale = position ? battleActorScale(layout, position.y) : 1;
         const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
         const walkFrame = this.walk.frameAt(ZHAIYI.actorId, { ...at, direction, walking }, root + "_walk", width, layout, time);
         const attack = active && (contact || active.motion === "attack");
         const frame = attack ? this.art.frameId(root + "_attack", contact ? ZHAIYI.contactSeconds : active.motionSeconds) : walkFrame;
-        this.art.applyFrame(this.body, frame, width);
+        this.art.applyFrame(this.body, frame, width * scale);
         this.body.scaleX = mirror ? -1 : 1;
         this.body.pos(at.x, at.y);
-        drawHeroGroundShadow(this.shadow, this.art, frame, at, width, mirror);
+        this.shadow.scale(scale, scale);
+        drawHeroGroundShadow(this.shadow, this.art, frame, at, width * scale, mirror);
         if (day) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
         if (active?.auraActive && !battle?.outcome) {
             const radius = active.auraRadius;
@@ -79,14 +88,20 @@ export class ZhaiyiVisuals {
             const near = layout.worldY(y - radius), far = layout.worldY(y + radius);
             this.aura.visible = true;
             this.aura.graphics.clear();
-            this.aura.graphics.drawEllipse(x, (near + far) / 2, radius, (far - near) / 2,
-                active.auraBoosted ? "rgba(168,192,66,.24)" : "rgba(170,180,75,.12)",
-                active.auraBoosted ? "#e0da67" : "rgba(143,151,52,.60)", active.auraBoosted ? 4 : 2);
+            drawBattleRange(this.aura.graphics, layout, active.position, radius,
+                active.auraBoosted ? "rgba(168,192,66,.13)" : "rgba(170,180,75,.08)",
+                active.auraBoosted ? "rgba(224,218,103,.72)" : "rgba(143,151,52,.55)", active.auraBoosted ? 2.6 : 1.6);
+            const bloom = (time - this.boostAt) / AURA_EXPAND_SECONDS;
+            if (active.auraBoosted && bloom < 1) {
+                const spread = 1 - .42 * (1 - bloom) ** 2;
+                drawBattleRange(this.aura.graphics, layout, active.position, radius * spread,
+                    null, `rgba(222,238,111,${(1 - bloom) * .85})`, 2.3);
+            }
             // 圈边短气纹只做淡淡的滚动，判定仍以战斗地图上的半径为准。
             for (const offset of [-.75, .64, .35]) {
                 const base = layout.worldY(y) + offset * (far - near) / 4;
                 const lean = Math.sin(time * 5 + offset * 6) * 4;
-                this.aura.graphics.drawLines(x + radius * offset, base, [0, 0, -3, -6, 2 + lean, -12, lean, -19],
+                this.aura.graphics.drawLines(battleScreenX(layout, x + radius * offset, layout.referenceY(base)), base, [0, 0, -3, -6, 2 + lean, -12, lean, -19],
                     "rgba(134,146,56,.48)", 2);
             }
             depth.push({ id: this.aura.name, node: this.aura, y: layout.worldY(y) - .03, ground: true });

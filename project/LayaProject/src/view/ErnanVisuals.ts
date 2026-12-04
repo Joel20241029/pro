@@ -1,3 +1,4 @@
+import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import type { GameLayout } from "./GameLayout";
@@ -59,15 +60,17 @@ export class ErnanVisuals {
         const mirror = direction === "LEFT";
         const root = ERNAN.spritePrefix + "_" + (mirror ? "right" : direction.toLowerCase());
         const position = contact?.at ?? active?.position;
-        const at = position ? { x: position.x, y: layout.worldY(position.y) } : this.stroll.position(layout);
+        const at = position ? projectBattlePoint(layout, position) : this.stroll.position(layout);
+        const scale = position ? battleActorScale(layout, position.y) : 1;
         const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
         const walkFrame = this.walk.frameAt(ERNAN.actorId, { ...at, direction, walking }, root + "_walk", width, layout, time);
         const attack = active && (contact || active.motion === "attack");
         const frame = attack ? this.art.frameId(root + "_attack", contact ? ERNAN.contactSeconds : active.motionSeconds) : walkFrame;
-        this.art.applyFrame(this.body, frame, width);
+        this.art.applyFrame(this.body, frame, width * scale);
         this.body.scaleX = mirror ? -1 : 1;
         this.body.pos(at.x, at.y);
-        drawHeroGroundShadow(this.shadow, this.art, frame, at, width, mirror);
+        this.shadow.scale(scale, scale);
+        drawHeroGroundShadow(this.shadow, this.art, frame, at, width * scale, mirror);
         if (day) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
         return [{ id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
             { id: this.body.name, node: this.body, y: at.y }];

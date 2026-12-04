@@ -1,3 +1,4 @@
+import { battleScreenX } from "./BattleProjection";
 import { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import { RULE } from "../game/GameConfig";
 import { isStraightRoad } from "../game/BattleRoad";
@@ -83,7 +84,7 @@ export class GateShieldEffects {
             hit.node.size(size, size).pivot(size / 2, size / 2);
             hit.node.graphics.clear(); hit.node.graphics.drawImage(this.art.get("fx_shield_hit"), 0, 0, size, size);
             // 到门足点投到同一护罩表面；逻辑坐标随布局换算，不伪造左右撞击方向。
-            hit.node.pos(hit.x - x, Math.max(-height + size / 2, Math.min(-size / 2, layout.worldY(hit.y) - y)));
+            hit.node.pos(battleScreenX(layout, hit.x, hit.y) - x, Math.max(-height + size / 2, Math.min(-size / 2, layout.worldY(hit.y) - y)));
             hit.node.alpha = 1 - age;
         }
         depth.push({ id: this.back.name, y: gate.node.y - .001, node: this.back },

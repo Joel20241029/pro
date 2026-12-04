@@ -2,8 +2,8 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const recipe=require('../../../res/source/asset_recipe.json'),defs=require('../../../res/native/enemies.json').definitions;
 const motionQuality=require('../../../res/source/rendered2d/production/cartoon-v1/motion-quality.json');
 const source=path.resolve(__dirname,'../../../res');
-const {TOWER_IMPACT,TOWER_IMPACT_SCALE}=require(path.join(process.env.DAIDAI_TEST_BUILD,'view/config/FeedbackConfig.js'));
-const sewingModels=['blue','red','elite_male','elite_female'];
+const {TOWER_IMPACT,TOWER_IMPACT_SCALE,TOWER_HIT_DRAW_WIDTH}=require(path.join(process.env.DAIDAI_TEST_BUILD,'view/config/FeedbackConfig.js'));
+const sewingModels=['blue','red'];
 const factoryAssets=new Set(['icon_coin','motion_factory_body']);
 function sourceDigest(files){
  const {createHash}=require('node:crypto'),result=createHash('sha256');
@@ -47,7 +47,8 @@ test('HD replacement contains only selected source images; pixels and native pre
  assert.equal(factorySources.length,factoryAssets.size);
  for(const model of sewingModels) assert(recipe.animations.animations.some(c=>c.id===`villager_${model}_walk_down`));
  assert(!recipe.assets.some(a=>/^sew_|^motion_factory_cloth_/.test(a.id)));
- assert.deepEqual(Object.keys(recipe.animations.walkDirections).sort(),['blue','elite_female','elite_male','hero_ernan','red']);
+ assert.deepEqual(Object.keys(recipe.animations.walkDirections).sort(),['blue','hero_ernan','red']);
+ assert.deepEqual(recipe.assets.filter(a=>/^(?:portrait_)?hd_elite_/.test(a.id)).map(a=>a.id),['hd_elite_male_up_idle']);
  assert.deepEqual(recipe.animations.laborDirections,{});
  for(const [actor,directions] of Object.entries(recipe.animations.walkDirections)){
   assert.deepEqual(Object.keys(directions).sort(),['DOWN','LEFT','RIGHT','UP']);
@@ -69,6 +70,7 @@ test('HD replacement contains only selected source images; pixels and native pre
   for(const id of clip.frameIds){const a=recipe.assets.find(f=>f.id===id); assert.equal(a.bundle,'battle'); assert.deepEqual(a.pivot,{x:size/2,y:size/2});}
  }
  const packed=require('../../../res/atlases/frames.json').frames;
+ assert.equal(TOWER_HIT_DRAW_WIDTH,224);
  for (const {clip:id,frameCount,fps,size:displaySize} of Object.values(TOWER_IMPACT)){
   const size=motionQuality.impactSources[id];
   const clip=recipe.animations.animations.find(a=>a.id===id);assert.equal(clip.frameCount,frameCount);assert.equal(clip.fps,fps);assert.equal(clip.loop,false);
@@ -226,7 +228,7 @@ test('resizing preserves normalized feet and stride; panel portraits retain thei
   assert.equal(clip.frameCount,clip.frameIds.length,clip.id);
   assert(clip.stridePixels>0&&clip.stridePixels<clip.canvas.w,clip.id);
  }
- const portraits=recipe.assets.filter(a=>a.id.startsWith('portrait_hd_'));assert.equal(portraits.length,6);
+ const portraits=recipe.assets.filter(a=>a.id.startsWith('portrait_hd_'));assert.equal(portraits.length,4);
  for(const a of portraits){assert.equal(a.width,384);assert(!a.provenance.runtimeScale);assert(a.id==='portrait_hd_elder_down_idle'||byId.has(a.id.slice('portrait_'.length)));}
  const {frames}=require('../../../res/atlases/frames.json');
  const heroPortraits=recipe.assets.filter(a=>a.mapping==='hero_full_portraits');
@@ -253,7 +255,7 @@ test('enemy textures and attachments retain their sampling budget before the app
 test('actor texture budgets preserve normalized pivots, animation cadence and standalone portraits',()=>{
  const packed=require('../../../res/atlases/frames.json').frames;
  const clips=new Map(require('../../../res/animations.json').animations.map(clip=>[clip.id,clip]));
- for(const [id,width] of [['hd_blue_down_0',144],['hd_elite_female_right_1',144],['hd_baby_idle_1',120],['hd_elder_chair',144],['portrait_hd_blue_down_idle',320]]){
+ for(const [id,width] of [['hd_blue_down_0',144],['hd_red_right_1',144],['hd_baby_idle_1',120],['hd_elder_chair',144],['portrait_hd_blue_down_idle',320]]){
   const source=recipe.assets.find(asset=>asset.id===id),frame=packed[id];
   assert.equal(frame.sourceSize.w,width,id);
   if(id.startsWith('portrait_')) assert(width<source.width,id);

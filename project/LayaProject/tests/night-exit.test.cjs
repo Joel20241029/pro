@@ -128,7 +128,7 @@ test('historic day or returned night keeps planned monsters and upgrades its wav
         assert.deepEqual(open().state, game.state);
         game.command({ type: 'NIGHT' });
         assert.equal(game.battle.base.wave.rhythm, WAVE_RHYTHM.rebalanced);
-        assert.equal(game.state.night.heroFieldRules, HERO_FIELD.continuousRules);
+        assert.equal(game.state.night.heroFieldRules, HERO_FIELD.tacticalRules);
     }
 });
 

@@ -210,7 +210,8 @@ test('iPhone 12 window without screenTop keeps layout, village stops and control
     for(const safeArea of [{top:47,bottom:810,left:0,right:390},undefined]) {
         const metrics={windowWidth:390,windowHeight:844,statusBarHeight:47,safeArea};
         const l=new GameLayout(metrics,menu);
-        for(const [key,value] of Object.entries(l)) assert(Number.isFinite(value),`invalid layout ${key}: ${value}`);
+        const {battlePerspective: _perspective,...coordinates}=l;
+        for(const [key,value] of Object.entries(coordinates)) assert(Number.isFinite(value),`invalid layout ${key}: ${value}`);
         assert.deepEqual(l,new GameLayout({...metrics,screenTop:0},menu));
         assert(l.rightControlsY>=menu.bottom*720/390-1e-6); near(l.footerTop+LAYOUT.footerHeight,l.safeBottom);
         const {scene,nav}=sceneAt(l);

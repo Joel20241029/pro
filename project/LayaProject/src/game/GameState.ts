@@ -125,9 +125,10 @@ export interface GameState {
         heroAttack?: Partial<Record<HeroChoice, number>>;
         zhizhuoWhirl?: ZhizhuoWhirlRules;
         songleiStrike?: typeof SONGLEI.singleStrike.rule;
+        erbaiAudience?: typeof ERBAI.audience.rule;
         heroSkills?: HeroSkillRules;
         xuchao?: XuchaoNight;
-        heroFieldRules?: typeof HERO_FIELD.rules | typeof HERO_FIELD.stableRules | typeof HERO_FIELD.continuousRules;
+        heroFieldRules?: typeof HERO_FIELD.rules | typeof HERO_FIELD.stableRules | typeof HERO_FIELD.continuousRules | typeof HERO_FIELD.tacticalRules;
         /** 当前夜采用四英平衡，旧夜无标记维持之前参数。 */
         heroBalance?: typeof HERO_BALANCE;
         /** 战前地图标记，旧夜无此字段。 */

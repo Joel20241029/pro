@@ -126,6 +126,7 @@ export class HeroSortie {
     }
 
     get fieldReadyAt() { return this.nextAttackAt; }
+    fieldImpactDelay() { return this.strikeTicks[0] * RULE.step; }
     fieldBusy(tick: number) {
         return this.whirlAt !== null || this.canRollWhirl(tick) || this.attackAt !== null && tick < this.attackAt + this.attackTicks;
     }

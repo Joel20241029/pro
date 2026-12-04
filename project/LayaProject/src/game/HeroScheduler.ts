@@ -34,9 +34,12 @@ export interface FieldActor {
     fieldReadyAt: number;
     fieldContact(tick: number): FieldContact | undefined;
     fieldBusy(tick: number): boolean;
+    /** 首次可能接触的实际战斗秒。旧调度仍使用原来的估算。 */
+    fieldImpactDelay?(tick: number): number;
     rules?: { range: number; radius: number; splashTargets: number };
     auraRadius?: number;
-    audience?: { targets: number; multiplier: number };
+    audience?: { targets: number };
+    poseSpeed?: number;
     singleParalysis?: boolean;
 }
 type Phase = "waiting" | "entering" | "active" | "retreating" | "resting";
@@ -46,7 +49,7 @@ type Member = { id: HeroChoice; actor: FieldActor; slot: number; phase: Phase; u
 type Option = { target: HeroTarget; at: RoadPoint; aim: RoadPoint; score: number; };
 const ticks = (seconds: number) => Math.round(seconds / RULE.step);
 const distance = (a: RoadPoint, b: RoadPoint) => Math.hypot(a.x - b.x, a.y - b.y);
-function profile(id: HeroChoice, actor: FieldActor, action: NonNullable<ReturnType<typeof heroPressureAction>>,
+export function fieldProfile(id: HeroChoice, actor: FieldActor, action: NonNullable<ReturnType<typeof heroPressureAction>>,
     heroEffects: NonNullable<ReturnType<typeof straightHeroEffects>>) {
     if (id === DELIVERY.actorId) return { windup: actor.rules!.range, hit: actor.rules!.range,
         delay: DELIVERY.windupSeconds + DELIVERY.flightSeconds, radius: actor.rules!.radius, count: actor.rules!.splashTargets, sweep: -1 };
@@ -59,7 +62,7 @@ function profile(id: HeroChoice, actor: FieldActor, action: NonNullable<ReturnTy
     if (id === ZHAIYI.actorId) return { windup: ZHAIYI.windupRange * action.zhaiyiReach, hit: ZHAIYI.hitRange * action.zhaiyiReach,
         delay: ZHAIYI.contactSeconds, radius: actor.auraRadius!, count: Infinity, sweep: -1 };
     if (id === ERBAI.actorId) return { windup: ERBAI.windupRange * action.erbaiReach, hit: ERBAI.hitRange * action.erbaiReach,
-        delay: ERBAI.contactSeconds / Math.max(1, actor.audience!.multiplier),
+        delay: ERBAI.contactSeconds / actor.poseSpeed!,
         radius: 0, count: actor.audience!.targets - 1, sweep: ERBAI.sweepCos };
     const melee = id === SONGLEI.actorId ? SONGLEI : HERO;
     const interval = id === SONGLEI.actorId ? SONGLEI.interval * action.electricInterval : HERO.duel.interval * heroEffects.bottleInterval;
@@ -145,7 +148,7 @@ export class HeroScheduler {
         const best = prior ?? this.choose(m, tick, targets, towerCoverage, frozen);
         if (this.stable && !prior) m.pursuit = best && {
             option: best, until: tick + ticks(HERO_FIELD.moveCommitSeconds),
-            initiallyInReach: distance(here, best.target.at) <= profile(id, m.actor, this.action, this.heroEffects).windup
+            initiallyInReach: distance(here, best.target.at) <= fieldProfile(id, m.actor, this.action, this.heroEffects).windup
         };
         if (!best) {
             m.target = undefined;
@@ -166,7 +169,7 @@ export class HeroScheduler {
             !zhaoAirborne(t.enemy, tick) && (m.id !== SONGLEI.actorId || (t.enemy.paralyzedUntil ?? 0) <= tick);
         const target = targets.find(t => t.enemy.seq === task.option.target.enemy.seq && available(t));
         if (!target) return;
-        const p = profile(m.id, m.actor, this.action, this.heroEffects);
+        const p = fieldProfile(m.id, m.actor, this.action, this.heroEffects);
         if (!task.initiallyInReach && distance(here, target.at) <= p.windup && tick >= m.actor.fieldReadyAt) return;
         const timeToWall = (t: HeroTarget) => {
             const speed = t.enemy.speed * (1 - Math.max(t.enemy.slowTicks > 0 ? t.enemy.slow : 0, deliveryEnemySlow(t.enemy, tick)));
@@ -181,7 +184,7 @@ export class HeroScheduler {
     }
 
     private choose(m: Member, tick: number, targets: readonly HeroTarget[], towerCoverage: (target: HeroTarget) => number, frozen: boolean) {
-        const { actor, id } = m, here = actor.position, p = profile(id, actor, this.action, this.heroEffects);
+        const { actor, id } = m, here = actor.position, p = fieldProfile(id, actor, this.action, this.heroEffects);
         const heroEffects = this.heroEffects;
         const ranged = id === DELIVERY.actorId || id === ZHAO.actorId || id === XUCHAO.actorId;
         const speed = (t: HeroTarget) => t.enemy.speed * (1 - Math.max(t.enemy.slowTicks > 0 ? t.enemy.slow : 0, deliveryEnemySlow(t.enemy, tick)));

@@ -26,7 +26,7 @@ export function isPatrolSpinEntry(rule: unknown): rule is PatrolSpinEntry {
 }
 
 /** 复用村民的静止帧，供出征、速射和面板共用。调整顺序改变表现选人，不影响驻人或战斗。 */
-export const PATROL_ACTOR_FRAMES = ["hd_red_down_idle", "hd_blue_down_idle", "hd_elite_female_down_idle"] as const;
+export const PATROL_ACTOR_FRAMES = ["hd_red_down_idle", "hd_blue_down_idle"] as const;
 
 /** 淡紫儿之家出征配置。时间以战斗秒计，调参后用同种子对照漏门和出征人数。 */
 export const PATROL = {

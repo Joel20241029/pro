@@ -322,11 +322,10 @@ export function applyCommand(s: GameState, c: Command) {
             spend(s, RULE.birthCost);
             const rng = new SeededRandom(s.rng.family), sex = nextSex(s.people, rng);
             const id = newId(s);
-            // 姓名分支使用原快照，主随机流仍按原顺序消费姓名和品质。
-            const nameState = rng.state, nameIndex = rng.range(VILLAGER_NAMES.child.length);
+            // 沿用先抽姓名、再抽品质的顺序，保持家族随机流。
+            const nameIndex = rng.range(VILLAGER_NAMES.child.length);
             const quality = rollVillagerQuality(rng.range(QUALITY_CHANCE_SCALE), s.completed, "birth");
-            const name = quality !== "COMMON" ? VILLAGER_NAMES.special[new SeededRandom(nameState).range(VILLAGER_NAMES.special.length)]
-                : `小${VILLAGER_NAMES.child[nameIndex]}${s.nextPerson - 1}`;
+            const name = `小${VILLAGER_NAMES.child[nameIndex]}${s.nextPerson - 1}`;
             const pool = Array.from(new Set([...parents[0].traits, ...parents[1].traits]));
             const count = VILLAGER_QUALITY[quality].traitCount;
             const traits = rng.choices(pool, Math.min(count, pool.length));
@@ -437,7 +436,7 @@ export function applyCommand(s: GameState, c: Command) {
             s.night = { adults: s.people.filter(p => isAvailableAdult(s, p)).map(p => p.id), elders: s.people.filter(isElder).map(p => p.id),
                 reward, tactic: s.tactics.equipped, paceRules: NIGHT_PACE.rules, patrolUnstaffed: true, ...lineup, extendedHeroSortie: SLOWER_HERO_SORTIE,
                 roadVersion: isStraightNight(s.wave.rhythm) ? straightRoadVersion : SPRING_ROAD_V2,
-                ...(!heroes.length ? {} : usesSustainedCombat(s.wave.rhythm) ? { heroFieldRules: HERO_FIELD.continuousRules } :
+                ...(!heroes.length ? {} : usesSustainedCombat(s.wave.rhythm) ? { heroFieldRules: HERO_FIELD.tacticalRules } :
                     usesSlowSiege(s.wave.rhythm) ? { heroFieldRules: HERO_FIELD.stableRules } :
                     s.wave.rhythm === WAVE_RHYTHM.wallApproach ? { heroFieldRules: HERO_FIELD.rules } : {}),
                 reinforcedEnemies: true, spreadEnemyFormation: true, heroBalance: HERO_BALANCE, returnPoint: nightReturnPoint(s) };
@@ -447,6 +446,7 @@ export function applyCommand(s: GameState, c: Command) {
             }
             if (heroes.includes(HERO.actorId)) s.night.zhizhuoWhirl = ZHIZHUO_WHIRL.rules;
             if (heroes.includes(SONGLEI.actorId)) s.night.songleiStrike = SONGLEI.singleStrike.rule;
+            if (heroes.includes(ERBAI.actorId)) s.night.erbaiAudience = ERBAI.audience.rule;
             if (heroes.length) s.night.heroSkills = HERO_SKILL_RULES;
             for (const id of heroes) {
                 const level = heroLevelForNight(s, id);

@@ -1,4 +1,4 @@
-import { HERO_CARD_ROSTER } from "../../config/HeroCardConfig";
+import { HERO_CARD_ROSTER, heroFullPortrait } from "../../config/HeroCardConfig";
 import { HERO, SONGLEI } from "../../config/HeroConfig";
 import { XUCHAO } from "../../config/XuchaoHeroConfig";
 import { DELIVERY_HERO } from "../../config/DeliveryHeroConfig";
@@ -26,8 +26,7 @@ export function cardDrawArt(s: GameState, id: CardId) {
     const hero = HERO_CARD_ROSTER.find(entry => entry.actorId === id);
     if (hero) {
         const unlocked = heroInfoUnlocked(s, hero.actorId);
-        const full = unlocked && (hero.actorId === HERO.actorId || hero.actorId === XUCHAO.actorId);
-        return { name: unlocked ? hero.name : "未合成英雄", portrait: full ? `portrait_${hero.spritePrefix}_full` : hero.portrait,
+        return { name: unlocked ? hero.name : "未合成英雄", portrait: unlocked ? heroFullPortrait(hero) : hero.portrait,
             headOnly: !unlocked,
             category: "英雄" as const };
     }

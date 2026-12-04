@@ -1,3 +1,6 @@
+/** 用户确认村民与英雄在村庄、守夜均按原地图显示尺寸的九成绘制，头像与立绘独立布局。 */
+const ACTOR_DISPLAY_SCALE = .9;
+
 /** 高清预渲染地图表现参数，单位为720逻辑画布。 */
 export const WORLD_ART = {
     // 进村阶段的整图，将图集 pivot.y 当作墙脚线，随 GameLayout 映射战场和居民区。
@@ -13,7 +16,7 @@ export const WORLD_ART = {
         house: { frame: "ground_house_soil", side: 18, back: 9, front: 18 }
     },
     // 正面待机可见高度是城内外共同基准。一秒一轮、每轮两步是英雄共用的视觉节奏。
-    villageActor: { standingHeight: 96, walkCycleSeconds: 1 },
+    villageActor: { standingHeight: 96 * ACTOR_DISPLAY_SCALE, displayScale: ACTOR_DISPLAY_SCALE, walkCycleSeconds: 1 },
     // 开战前预分配原有存活及退场表现的常用节点，三倍怪群按实际可见数追加。
     enemyPoolReserve: 80,
     // 阴影贴图中心位于192画布约(96,142)，软边保留alpha。地面投影向右下偏移，照明来自左上。

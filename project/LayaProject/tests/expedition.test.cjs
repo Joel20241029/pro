@@ -11,8 +11,8 @@ const { replacementOperators } = read('game/VillageJobs');
 const { essenceTargets } = read('game/ShopRules');
 const { expeditionClaimQuote, expeditionDeparturePreview, expeditionUnavailableReason, migrateLegacyExpedition } = read('game/Expedition');
 
-function village(completed = 8) {
-    const s = createGame(42);
+function village(completed = 8, seed = 42) {
+    const s = createGame(seed);
     s.completed = s.legacy.bestNight = completed;
     s.day = completed + 1;
     s.wave = generateWave(s);
@@ -125,9 +125,10 @@ test('521 night exit, loss and restarting never progress an active trip', () => 
     assert.equal(fixture.open().state.expedition, undefined);
 });
 
-test('521 claim is atomic across retries and grants one route item, without coins', () => {
+test('521 previous departures keep the route item and claim it atomically across retries', () => {
     const { s, id } = village();
     applyCommand(s, { type: 'START_EXPEDITION', id, route: 'lobby' });
+    delete s.expedition.rewardRules;
     for (let i = 0; i < 3; i++) night(s);
     const fixture = storage(s), game = fixture.open(), wallet = game.state.coins;
     assert.equal(expeditionClaimQuote(game.state), 'gate_kit');
@@ -145,6 +146,78 @@ test('521 claim is atomic across retries and grants one route item, without coin
     reloaded.command({ type: 'CLAIM_EXPEDITION' });
     assert.match(reloaded.error, /暂无/);
     assert.equal(reloaded.villageItems.backpack().items.gate_kit, 1);
+});
+
+test('521 new expeditions use the same three reward choices and route-specific coin ranges', () => {
+    for (const [route, nights, mid, final] of [['lobby', 3, [4, 8], [20, 30]], ['overnight', 5, [6, 12], [40, 55]]]) {
+        const rewards = new Set();
+        let drops = 0, empty = 0;
+        for (let seed = 1; seed <= 72; seed++) {
+            const { s, id } = village(8, seed);
+            applyCommand(s, { type: 'START_EXPEDITION', id, route });
+            const legacyTrip = clone(s);
+            delete legacyTrip.expedition.rewardRules;
+            let earned = 0;
+            for (let i = 1; i <= nights; i++) {
+                night(s); night(legacyTrip);
+                const { coins } = s.expedition.reports.at(-1);
+                if (i === nights) assert.equal(coins, undefined);
+                else if (coins === undefined) empty++;
+                else { assert(coins >= mid[0] && coins <= mid[1]); drops++; earned += coins; }
+                assert.equal(s.coins - legacyTrip.coins, earned);
+            }
+            const reward = expeditionClaimQuote(s);
+            rewards.add(typeof reward === 'string' ? reward : 'coins');
+            if (typeof reward !== 'string') assert(reward.coins >= final[0] && reward.coins <= final[1]);
+        }
+        assert.deepEqual(rewards, new Set(['gate_kit', 'patrol_ration', 'coins']));
+        const dropRate = drops / (drops + empty);
+        assert(dropRate > .2 && dropRate < .6, `${route} ${dropRate}`);
+    }
+});
+
+test('521 mid-trip and final wallet awards survive save retry and reload without paying twice', () => {
+    let s, id, expected;
+    for (let seed = 1; seed <= 72; seed++) {
+        ({ s, id } = village(8, seed));
+        applyCommand(s, { type: 'START_EXPEDITION', id, route: 'lobby' });
+        expected = clone(s);
+        for (let i = 0; i < 3; i++) night(expected);
+        if (expected.expedition.reports[0].coins && typeof expected.expedition.reward === 'object') break;
+    }
+    assert(expected.expedition.reports[0].coins && expected.expedition.reward.coins);
+    const fixture = storage(s), game = fixture.open();
+    game.command({ type: 'NIGHT' });
+    const wallet = game.state.coins;
+    const battle = game.battle;
+    battle.outcome = 'WIN';
+    fixture.interrupt(true);
+    assert(game.collectBattleStep(battle, game.state));
+    assert(game.saves.pending);
+    assert.equal(fixture.open().state.coins, wallet);
+    fixture.interrupt(false);
+    game.retry();
+    const result = fixture.open().state;
+    assert.deepEqual(result.expedition.reports, expected.expedition.reports.slice(0, 1));
+    const legacyTrip = clone(s);
+    delete legacyTrip.expedition.rewardRules;
+    night(legacyTrip);
+    assert.equal(result.coins, legacyTrip.coins + expected.expedition.reports[0].coins);
+    game.retry();
+    assert.equal(fixture.open().state.coins, result.coins);
+
+    const returned = storage(expected), claim = returned.open();
+    returned.interrupt(true);
+    claim.command({ type: 'CLAIM_EXPEDITION' });
+    assert(claim.saves.pending);
+    assert.deepEqual(expeditionClaimQuote(returned.open().state), expected.expedition.reward);
+    returned.interrupt(false);
+    claim.retry();
+    const reloaded = returned.open();
+    assert.equal(reloaded.state.expedition, undefined);
+    assert.equal(reloaded.state.coins, expected.coins + expected.expedition.reward.coins);
+    reloaded.command({ type: 'CLAIM_EXPEDITION' });
+    assert.equal(returned.open().state.coins, reloaded.state.coins);
 });
 
 test('521 unread reports survive reload and retries, while a stale acknowledgement cannot consume the next report', () => {

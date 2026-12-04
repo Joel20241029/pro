@@ -1,3 +1,4 @@
+import { battleActorScale } from "./BattleProjection";
 import { AnchoredTip } from "./AnchoredTip";
 import { SPEECH } from "./config/VillagerSpeechConfig";
 import { PATROL, PATROL_ACTOR_FRAMES, PATROL_SPIN_ACTOR_FRAME, PATROL_SPIN_TWIN } from "../config/PatrolConfig";
@@ -103,12 +104,13 @@ export class PatrolVisuals {
             focus.visible = ready;
             const onFoot = spin && i < spin.actors.length && (!spin.flying || !spin.solo && i === 0);
             const at = patrolGroundPosition(layout, unit.at, onFoot ? booth : undefined, onFoot ? waitingSpread : 0);
-            root.pos(at.x, at.y);
+            const scale = battleActorScale(layout, unit.at.y);
+            root.scale(scale, scale).pos(at.x, at.y);
             const seed = appearanceSeed(APPEARANCE_DOMAIN.patrol, battle.base.rng.world, battle.base.day, unit.index);
             const frame = sameAppearance ? PATROL_SPIN_ACTOR_FRAME : PATROL_ACTOR_FRAMES[seed % PATROL_ACTOR_FRAMES.length];
             const width = this.art.widthForVisibleHeight(frame, PATROL_ACTOR_HEIGHT);
             this.art.applyFrame(body, frame, width);
-            body.pos(0, -("lift" in unit ? (unit.lift as number ?? 0) : 0));
+            body.pos(0, -("lift" in unit ? (unit.lift as number ?? 0) / scale : 0));
             body.rotation = "rotation" in unit ? unit.rotation as number ?? 0 : 0;
             body.scale(1, 1);
             depth.push({ id: root.name, y: root.y, node: root });
@@ -134,7 +136,7 @@ export class PatrolVisuals {
             }
             const direction = this.cue.aimHorizontal;
             const x = direction === undefined ? 0 : direction > 0 ? -TIPS.side : TIPS.side;
-            const height = Math.max(first.body.height, second.body.height);
+            const height = Math.max(first.body.height * first.root.scaleY, second.body.height * second.root.scaleY);
             const bounds = this.hintBounds!;
             bounds.setTo((first.root.x + second.root.x) / 2 + x, Math.min(first.root.y, second.root.y) - height, 0, 0);
             if (!this.hint.visible) this.hint.show(TIPS.hint, () => ({ node: this.world, bounds }));

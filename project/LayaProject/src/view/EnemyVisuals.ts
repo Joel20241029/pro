@@ -3,7 +3,7 @@ import { Enemy } from "../game/BattleSimulation";
 import { EnemyKind } from "../config/EnemyConfig";
 import { SpriteFrames } from "./SpriteFrames";
 import { ENEMY_LOOKS, ENEMY_PALETTES, ENEMY_SCALES } from "./config/EnemyVisualConfig";
-import type { ZhouLoveCue } from "./CombatPresentation";
+import { SPICED_TOWER_FLASH, type ZhouLoveCue } from "./CombatPresentation";
 import { DRAGON_POISON } from "../config/TacticConfig";
 import { drawUiGlyph } from "./UiGlyphs";
 /** 留诊只摆动身体，脚底阴影、受击点与头顶的状态符号保留同一地图锚点。 */
@@ -45,6 +45,8 @@ export class EnemyVisuals {
     private patrolImpact?: Laya.Sprite;
     private heroImpact?: Laya.Sprite;
     private spiceMark?: Laya.Sprite;
+    private deliveryTracks?: Laya.Sprite;
+    private spiceFlash?: Laya.Sprite;
     private paralysisMark?: Laya.Sprite;
     private stenchMark?: Laya.Sprite;
     private weaknessMark?: Laya.Sprite;
@@ -55,14 +57,14 @@ export class EnemyVisuals {
         node.addChild(this.body);
     }
     draw(kind: EnemyKind, seed: number, walkDistance: number, mirror: boolean, flashing = false, death?: { scaleY: number; alpha: number }, shake = 0, mindTime?: number, love?: ZhouLoveCue, poisoned = false, burstAge?: number, frosted = false, patrolImpactAge?: number, patrolAir?: { lift: number; degrees: number; ceiling?: { nominal: number; space: number } }, heroImpactAge?: number, electric?: { paralyzed: boolean; age?: number }, spiced = false,
-        zhaiyi?: { stench: boolean; weakened: boolean }) {
+        zhaiyi?: { stench: boolean; weakened: boolean }, deliverySlow = false, spiceFlashAge?: number, depthScale = 1) {
         const definition = this.art.enemyLayouts[kind], look = ENEMY_LOOKS[kind];
         if (!definition) throw new Error("未声明的怪物布局：" + kind);
         let value = seed >>> 0;
         const pick = <T>(values: readonly T[]): T => { const choice = values[value % values.length]; value = Math.floor(value / values.length); return choice; };
         const color = pick(ENEMY_PALETTES), size = look.size * pick(ENEMY_SCALES), head = pick(look.head), back = pick(look.back);
-        const scale = size / definition.canvas;
-        const index = Math.floor(walkDistance / (definition.stride * scale) * definition.frames.length) % definition.frames.length;
+        const baseScale = size / definition.canvas, scale = baseScale * depthScale;
+        const index = Math.floor(walkDistance / (definition.stride * baseScale) * definition.frames.length) % definition.frames.length;
         const key = `${kind}:${seed}:${index}:${flashing}`;
         // 复用节点必须在缓存提前返回前恢复透明度/高度，尸体不能污染下一个活怪。
         this.node.scale(mirror ? -scale : scale, scale * (death ? death.scaleY : 1));
@@ -74,7 +76,8 @@ export class EnemyVisuals {
         const zhaiyiCount = Number(stench) + Number(weakened);
         const statusCount = Number(mindTime !== undefined) + Number(frosted) + Number(poisoned) + Number(electric?.paralyzed === true) + Number(spiced) + zhaiyiCount;
         const statusStep = FEEDBACK.enemyStatus.spacing / (mirror ? -scale : scale);
-        const bounds = statusCount || love || burstAge !== undefined || patrolImpactAge !== undefined || patrolAir || heroImpactAge !== undefined || electric?.age !== undefined
+        const bounds = statusCount || love || burstAge !== undefined || patrolImpactAge !== undefined || patrolAir ||
+            heroImpactAge !== undefined || electric?.age !== undefined || spiceFlashAge !== undefined
             ? this.art.contentBounds(frame.body) : null;
         const spriteUnit = bounds ? canvas / bounds.sourceSize.h : 0;
         const headY = frame.y + (bounds ? bounds.trimOffset.y * spriteUnit : 0);
@@ -103,6 +106,19 @@ export class EnemyVisuals {
             ? this.body.toParentPoint((this.statusHead ??= new Laya.Point()).setTo(definition.foot.x, headY)) : null;
         const statusX = (statusHead?.x ?? definition.foot.x) - (statusCount - 1) * statusStep / 2;
         const statusY = (statusHead?.y ?? headY) - FEEDBACK.enemyStatus.lift / scale;
+        if (!death && deliverySlow && !patrolAir) {
+            if (!this.deliveryTracks) {
+                const tracks = this.deliveryTracks = new Laya.Sprite();
+                tracks.name = "DeliverySlowTracks";
+                tracks.mouseEnabled = false;
+                tracks.graphics.drawEllipse(-7, 2, 9, 2.8, "rgba(108,62,35,.68)", "#e9b776", 1);
+                tracks.graphics.drawEllipse(7, 5, 7, 2.2, "rgba(108,62,35,.60)", "#e9b776", 1);
+                this.node.addChildAt(tracks, 0);
+            }
+            this.deliveryTracks.visible = true;
+            this.deliveryTracks.pos(definition.foot.x, definition.foot.y);
+            this.deliveryTracks.scale(1 / scale, 1 / scale);
+        } else if (this.deliveryTracks) this.deliveryTracks.visible = false;
         if (mindTime !== undefined) {
             if (!this.mark) {
                 this.mark = new Laya.Sprite();
@@ -175,6 +191,22 @@ export class EnemyVisuals {
             this.spiceMark.pos(statusX + (statusCount - 1 - zhaiyiCount) * statusStep, statusY);
             this.spiceMark.scale((mirror ? -1 : 1) / scale, 1 / scale);
         } else if (this.spiceMark) this.spiceMark.visible = false;
+        if (spiceFlashAge !== undefined && spiceFlashAge < SPICED_TOWER_FLASH) {
+            if (!this.spiceFlash) {
+                const flash = this.spiceFlash = new Laya.Sprite();
+                flash.name = "ErnanTowerSpiceFlash";
+                flash.mouseEnabled = false;
+                for (const side of [-1, 1])
+                    flash.graphics.drawLines(0, 0, [side * 7, -1, side * 13, -7, side * 19, -13],
+                        side === 1 ? "#ffe1a0" : "#ff954c", 2.3);
+                this.node.addChild(flash);
+            }
+            const t = spiceFlashAge / SPICED_TOWER_FLASH, size = (.82 + t * .40) / scale;
+            this.spiceFlash.pos(definition.foot.x + bodyShift, impactY - lift);
+            this.spiceFlash.scale((mirror ? -1 : 1) * size, size);
+            this.spiceFlash.alpha = 1 - t;
+            this.spiceFlash.visible = true;
+        } else if (this.spiceFlash) this.spiceFlash.visible = false;
         if (stench) {
             if (!this.stenchMark) {
                 const mark = this.stenchMark = new Laya.Sprite();

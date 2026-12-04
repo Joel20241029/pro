@@ -1,20 +1,26 @@
-import { EXPEDITION, EXPEDITION_EVENTS, EXPEDITION_ROUTES, ExpeditionRewardId, ExpeditionRoute } from "../config/ExpeditionConfig";
+import { EXPEDITION, EXPEDITION_EVENTS, EXPEDITION_REWARDS, EXPEDITION_ROUTES, ExpeditionRewardId, ExpeditionRoute } from "../config/ExpeditionConfig";
+import { appearanceSeed as mixSeed } from "./EnemySeed";
 import { clone, GameState, isWorkingAdult } from "./GameState";
 import { SeededRandom } from "./SeededRandom";
 import { autoAssignJobs, autoAssignNightDuties } from "./VillageJobs";
 import { economy } from "./VillageQueries";
-import { requireRule } from "./VillageStateOps";
+import { earnCoins, requireRule } from "./VillageStateOps";
 
-export type ExpeditionReport = { event: keyof typeof EXPEDITION_EVENTS };
+export type ExpeditionReport = { event: keyof typeof EXPEDITION_EVENTS; coins?: number };
+export type ExpeditionReward = ExpeditionRewardId | { coins: number };
 export type Expedition = {
     route: ExpeditionRoute;
     personId: string;
     name: string;
     departedAfter: number;
     reports: ExpeditionReport[];
+    /** 缺少规则表示 1.0.252 及此前已经出发的旅程。 */
+    rewardRules?: typeof EXPEDITION_REWARDS.rule;
+    /** 新趟在终夜胜利时确定最终收获，和战报一起保存。 */
+    reward?: ExpeditionReward;
     /** 最新胜利产生的战报待玩家确认，跟随同一份胜利存档提交。 */
     reportPending?: true;
-    /** 存在即表示已回村，路线道具可以一次领取。 */
+    /** 存在即表示已回村，最终收获可以一次领取。 */
     remaining?: true;
     /** 旧档未读终章仍需显示；旧奖励已计入币余额，不再发放路线道具。 */
     rewardConverted?: true;
@@ -24,6 +30,8 @@ export type Expedition = {
 
 /** 不消耗家庭和世界的随机流。按开村、出发时间和获胜夜生成各自事件。 */
 const EXPEDITION_RANDOM_DOMAIN = 0x35323145;
+/** 奖励单独抽样，调整奖池不会改变已有探索事件序列或其他村务随机流。 */
+const EXPEDITION_REWARD_DOMAIN = 0x35323152;
 
 export function expeditionUnavailableReason(s: GameState, id: string): string | null {
     if (s.phase !== "DAY") return "白天才可派出探索";
@@ -40,7 +48,8 @@ export function startExpedition(s: GameState, id: string, route: ExpeditionRoute
     requireRule(reason === null, reason!);
     requireRule(Object.prototype.hasOwnProperty.call(EXPEDITION_ROUTES, route), "探索路线无效");
     const member = s.people.find(q => q.id === id)!;
-    s.expedition = { route, personId: id, name: member.name, departedAfter: s.completed, reports: [] };
+    s.expedition = { route, personId: id, name: member.name, departedAfter: s.completed, reports: [],
+        rewardRules: EXPEDITION_REWARDS.rule };
     member.job = "WAITING";
     autoAssignJobs(s);
     autoAssignNightDuties(s);
@@ -62,16 +71,33 @@ export function expeditionNightsLeft(trip: Expedition) {
 export function advanceExpedition(s: GameState) {
     const trip = s.expedition;
     if (!trip || trip.remaining) return;
-    const random = new SeededRandom((s.rng.world ^ EXPEDITION_RANDOM_DOMAIN ^ s.run ^ Math.imul(trip.departedAfter, 0x45d9f3b) ^ s.completed) >>> 0);
+    const seed = s.rng.world ^ s.run ^ Math.imul(trip.departedAfter, 0x45d9f3b) ^ s.completed;
+    const random = new SeededRandom((seed ^ EXPEDITION_RANDOM_DOMAIN) >>> 0);
     const available = (Object.keys(EXPEDITION_EVENTS) as ExpeditionReport["event"][]).filter(event => !trip.reports.some(report => report.event === event));
-    trip.reports.push({ event: available[random.range(available.length)] });
+    const report: ExpeditionReport = { event: available[random.range(available.length)] };
+    const final = expeditionNightsLeft(trip) === 1;
+    if (trip.rewardRules === EXPEDITION_REWARDS.rule) {
+        const rewardRandom = new SeededRandom(mixSeed(EXPEDITION_REWARD_DOMAIN, s.run, s.rng.world, trip.departedAfter, s.completed));
+        const { pool, midChance, amounts } = EXPEDITION_REWARDS, range = amounts[trip.route];
+        if (final) {
+            const choice = pool[rewardRandom.range(pool.length)];
+            const [min, max] = range.final;
+            trip.reward = choice === "coins" ? { coins: min + rewardRandom.range(max - min + 1) } : choice;
+        } else if (rewardRandom.range(100) < midChance) {
+            const [min, max] = range.mid;
+            report.coins = min + rewardRandom.range(max - min + 1);
+            earnCoins(s, report.coins);
+        }
+    }
+    trip.reports.push(report);
     trip.reportPending = true;
-    if (expeditionNightsLeft(trip) === 0) trip.remaining = true;
+    if (final) trip.remaining = true;
 }
 
-export function expeditionClaimQuote(s: GameState): ExpeditionRewardId | null {
+export function expeditionClaimQuote(s: GameState): ExpeditionReward | null {
     const trip = s.expedition;
-    return trip?.remaining && !trip.rewardConverted ? EXPEDITION_ROUTES[trip.route].reward : null;
+    if (!trip?.remaining || trip.rewardConverted) return null;
+    return trip.rewardRules === EXPEDITION_REWARDS.rule ? trip.reward! : EXPEDITION_ROUTES[trip.route].reward;
 }
 
 export function settleExpedition(s: GameState, claim: boolean) {
@@ -79,7 +105,9 @@ export function settleExpedition(s: GameState, claim: boolean) {
     requireRule((s.phase === "DAY" || s.phase === "DAWN") && !!trip?.remaining, "暂无已归村的探索");
     requireRule(!trip?.reportPending, "请先查看探索战报");
     if (claim) {
-        requireRule(expeditionClaimQuote(s) !== null, "这趟奖励已经领取");
+        const reward = expeditionClaimQuote(s);
+        requireRule(reward !== null, "这趟奖励已经领取");
+        if (typeof reward !== "string") earnCoins(s, reward.coins);
         delete s.expedition;
         return;
     }
@@ -102,6 +130,21 @@ export function validExpedition(s: GameState) {
         (trip.rewardConverted !== undefined && (trip.rewardConverted !== true || !trip.remaining || !trip.reportPending))) return false;
     if (!trip.reports.every(report => report && Object.prototype.hasOwnProperty.call(EXPEDITION_EVENTS, report.event)) ||
         new Set(trip.reports.map(report => report.event)).size !== trip.reports.length) return false;
+    if (trip.rewardRules === undefined) {
+        if (trip.reward !== undefined || trip.reports.some(report => report.coins !== undefined)) return false;
+    } else {
+        if (trip.rewardRules !== EXPEDITION_REWARDS.rule || trip.rewardConverted) return false;
+        const { pool, amounts } = EXPEDITION_REWARDS, range = amounts[trip.route];
+        const inRange = (value: number, [min, max]: readonly [number, number]) =>
+            Number.isSafeInteger(value) && value >= min && value <= max;
+        if (!trip.reports.every((report, index) => report.coins === undefined ||
+            index < route.nights - 1 && inRange(report.coins, range.mid))) return false;
+        const reward = trip.reward;
+        if (trip.remaining) {
+            if (typeof reward === "string" ? !pool.includes(reward) :
+                !reward || !inRange(reward.coins, range.final)) return false;
+        } else if (reward !== undefined) return false;
+    }
     if (trip.remaining !== undefined) return trip.remaining === true && trip.reports.length === route.nights;
     return trip.reports.length < route.nights && trip.departedAfter + trip.reports.length === s.completed &&
         !!member && member.name === trip.name && isWorkingAdult(member) && member.job === "WAITING" &&

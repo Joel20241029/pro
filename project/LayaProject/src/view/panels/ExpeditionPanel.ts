@@ -11,7 +11,7 @@ import type { Panel, PanelContext } from "./PanelContext";
 import { residentCardText } from "./ResidentCards";
 
 const ROUTES = Object.keys(EXPEDITION_ROUTES) as ExpeditionRoute[];
-const HELP = "每守住一夜，就收到一份探索战报。探索期间暂停村务和寿命，村民回村后可领取路线道具。";
+const HELP = "每守住一夜，就收到一份探索战报。探索途中可能赚到尔币，回村后可领取随机收获。探索期间暂停村务和寿命。";
 /** 以 720 宽逻辑画布计。路线和派遣操作固定，中间名单独立滚动。 */
 const STYLE = {
     inset: 42, top: 113, bottom: 30, gap: 14,
@@ -34,7 +34,9 @@ function card(ctx: PanelContext, host: Laya.Sprite, name: string, x: number, y: 
 function reportCard(ctx: PanelContext, host: Laya.Sprite, report: ExpeditionReport, x: number, y: number, night: number) {
     const event = EXPEDITION_EVENTS[report.event];
     const box = card(ctx, host, "ExpeditionReport", x, y, CONTENT_WIDTH, STYLE.report);
-    residentCardText(ctx, box, event.area, STYLE.pad, 14, CONTENT_WIDTH - 172, 37, 31, C.ink, true);
+    residentCardText(ctx, box, event.area, STYLE.pad, 14, report.coins === undefined ? CONTENT_WIDTH - 172 : CONTENT_WIDTH - 342, 37, 31, C.ink, true);
+    if (report.coins !== undefined)
+        ctx.ui.iconValue(box, "icon_coin", `+${report.coins} 尔币`, CONTENT_WIDTH - 289, 15, 153, 30, C.green, 23, "left");
     residentCardText(ctx, box, `第 ${night} 夜`, CONTENT_WIDTH - 134, 14, 112, 37, 24, C.green, true).align = "right";
     const body = ctx.ui.label(box, event.text, STYLE.pad, 53, CONTENT_WIDTH - 2 * STYLE.pad, 25, C.ink, false, 48);
     body.overflow = Laya.Text.SHRINK;
@@ -89,11 +91,12 @@ export function drawExpeditionReturn(ctx: PanelContext, s: GameState, automatic:
     const box = ctx.modal(automatic ? "探索归来" : "探索行囊", "", !automatic,
         { width: UI.panelWidth, height: buttonY + STYLE.action + STYLE.bottom });
     explorer(ctx, box, s, trip, `${trip.reports.length} 夜 · 已回村`);
-    const item = ITEMS[reward];
+    const item = typeof reward === "string" ? ITEMS[reward] : null;
     const prize = card(ctx, box, "ExpeditionReward", STYLE.inset, top, CONTENT_WIDTH, STYLE.reward);
-    const icon = ctx.ui.image(prize, item.icon, 27, 18, 100);
-    residentCardText(ctx, prize, `${item.name} ×1`, 150, 19, CONTENT_WIDTH - 174, 49, 35, C.ink, true);
-    residentCardText(ctx, prize, "领取后放入背包", 150, 76, CONTENT_WIDTH - 174, 38, 26, C.muted);
+    const icon = ctx.ui.image(prize, item?.icon ?? "icon_coin", 27, 18, 100);
+    const title = typeof reward === "string" ? `${ITEMS[reward].name} ×1` : `尔币 +${reward.coins}`;
+    residentCardText(ctx, prize, title, 150, 19, CONTENT_WIDTH - 174, 49, 35, C.ink, true);
+    residentCardText(ctx, prize, item ? "领取后放入背包" : "领取后加入尔币余额", 150, 76, CONTENT_WIDTH - 174, 38, 26, C.muted);
     const blocked = actionHintsBlocked(ctx.game), alternateWidth = 212, primaryX = STYLE.inset + alternateWidth + STYLE.gap;
     if (automatic) ctx.ui.button(box, "稍后领取", STYLE.inset, buttonY, alternateWidth,
         () => ctx.send({ type: "DISMISS_EXPEDITION" }), C.muted, STYLE.action, !blocked);
@@ -140,12 +143,12 @@ function drawDispatch(ctx: PanelContext, s: GameState, panel: Panel, available: 
             }, C.muted, STYLE.route, true, isSelected ? "panel_card_fern" : "panel_card_blue");
         tile.name = `ExpeditionRoute:${value}`;
         ctx.ui.choiceState(tile, isSelected);
-        const face = tile.getChildByName("buttonFace") as Laya.Sprite, item = ITEMS[option.reward];
+        const face = tile.getChildByName("buttonFace") as Laya.Sprite;
         const titleWidth = routeWidth - 2 * STYLE.pad - (isSelected ? 32 : 0);
         residentCardText(ctx, face, option.name, STYLE.pad, 12, titleWidth, 35, 30, C.ink, true);
         if (isSelected) residentCardText(ctx, face, "✓", routeWidth - 51, 12, 29, 35, 25, C.green, true);
         residentCardText(ctx, face, `${option.nights} 夜回村`, STYLE.pad, 50, routeWidth - 2 * STYLE.pad, 29, 24, C.muted);
-        ctx.ui.iconValue(face, item.icon, `${item.name} ×1`, STYLE.pad, 87,
+        ctx.ui.iconValue(face, "icon_backpack", "随机道具或尔币", STYLE.pad, 87,
             routeWidth - 2 * STYLE.pad, 31, C.ink, 24, "left");
     });
     const listY = STYLE.top + STYLE.route + 54, footerY = height - STYLE.bottom - STYLE.footer;

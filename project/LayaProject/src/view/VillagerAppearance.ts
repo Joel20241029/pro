@@ -19,6 +19,5 @@ export function walkDirection(dx: number, dy: number, previous: WalkDirection): 
 export function villagerModel(person: Person, historical = false) {
     if (historical || isElder(person)) return "elder";
     if (!person.adult) return "baby";
-    if (person.quality !== "COMMON") return person.sex === "MALE" ? "elite_male" : "elite_female";
     return person.sex === "MALE" ? "blue" : "red";
 }

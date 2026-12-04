@@ -12,7 +12,7 @@ const clips=new Map(recipe.animations.animations.map(c=>[c.id,c]));
 const art={animation:id=>clips.get(id)};
 test('every village and hero walk supplies distinct full frames plus a separate rest pose',()=>{
  const walks=recipe.animations.animations.filter(c=>c.category==='characters'&&c.id.includes('_walk'));
- assert.equal(walks.length,40);
+ assert.equal(walks.length,32);
  assert(walks.some(c=>c.id==='hero_zhaiyi_right_walk'));
  for (const stage of Object.values(RESOURCE_CONTRACT)) {
   assert(![...stage.frames,...stage.clips].some(id=>/^hero_.+_left(?:_|$)/.test(id)));
@@ -67,7 +67,7 @@ test('turning, stopping, resizing and walking backwards preserve the anatomical 
 test('village actors share one six-frame cycle independent of heading, width or waypoint bends',()=>{
  const walker=new WalkAnimation(art),space={};
  const headings=['down','right','up','left'];
- for(const [id,cycleDistance] of [['blue',40],['red',40],['elite_male',40],['elite_female',40],['zhizhuo',42]]){
+ for(const [id,cycleDistance] of [['blue',40],['red',40],['zhizhuo',42]]){
   const clipFor=direction=>id==='zhizhuo' ? 'hero_zhizhuo_'+(direction==='left'?'right':direction)+'_walk'
    : 'villager_'+id+'_walk_'+direction;
   for(let i=0;i<=6;i++){
@@ -144,7 +144,7 @@ test('1x/2x/3x movement advances the same phase for the same total travel, witho
  }
 });
 test('patrol actors reuse the village idle frames and do not ship dedicated character art',()=>{
- assert.equal(PATROL_ACTOR_FRAMES.length,3);
+ assert.deepEqual(PATROL_ACTOR_FRAMES,['hd_red_down_idle','hd_blue_down_idle']);
  assert(RESOURCE_CONTRACT.village.frames.every(id=>!id.startsWith('patrol_walk')));
  assert(RESOURCE_CONTRACT.village.clips.every(id=>!id.startsWith('patrol_walk')));
  for(const id of PATROL_ACTOR_FRAMES) {

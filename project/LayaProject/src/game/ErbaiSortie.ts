@@ -23,8 +23,16 @@ const EPSILON = 1e-7;
 const HEAVY_SWING_SEED = 0x45524248;
 
 /** 名册含孩子、老人和仍在册的探索者。取快照时的净差，不读取家谱。 */
-export function erbaiAudience(people: readonly Person[], cardTuned = false) {
+export function erbaiAudience(people: readonly Person[], cardTuned = false, bounded = false) {
     const difference = people.reduce((net, person) => net + (person.sex === "FEMALE" ? 1 : -1), 0);
+    if (bounded) {
+        const { damagePerPerson, minimum, maximum, secondTargetDifference } = C.audience;
+        return {
+            difference,
+            multiplier: Math.max(minimum, Math.min(maximum, 1 + difference * damagePerPerson)),
+            targets: difference >= secondTargetDifference ? 2 : 1,
+        };
+    }
     const raw = difference > 0 ? difference : difference < 0 ? 1 / -difference : 1;
     return {
         difference,
@@ -57,7 +65,7 @@ export class ErbaiSortie {
     phase: Phase = "sortie";
     private readonly fightTicks: number;
     private readonly restTicks: number;
-    private readonly poseSpeed: number;
+    readonly poseSpeed: number;
     private started: boolean;
     private phaseEndsAt: number;
     private attackAt: number | null = null;
@@ -68,12 +76,14 @@ export class ErbaiSortie {
 
     constructor(baseDamage: number, people: readonly Person[], private readonly road: BattleRoad,
         private readonly team?: HeroTour, fightScale = 1, private readonly reach = 1, intervalScale = 1, cardTuned = false,
-        private readonly movement = 1, private readonly skillClock?: HeroSkillClock) {
-        this.audience = erbaiAudience(people, cardTuned);
-        this.damage = baseDamage * this.audience.multiplier;
-        this.intervalTicks = C.intervalSeconds * intervalScale / (RULE.step * this.audience.multiplier);
+        private readonly movement = 1, private readonly skillClock?: HeroSkillClock, boundedAudience = false) {
+        this.audience = erbaiAudience(people, cardTuned, boundedAudience);
+        const damage = baseDamage * this.audience.multiplier;
+        this.damage = boundedAudience ? Math.round(damage) : damage;
+        const attackSpeed = boundedAudience ? 1 : this.audience.multiplier;
+        this.intervalTicks = C.intervalSeconds * intervalScale / (RULE.step * attackSpeed);
         // 男多时延长两下之间的等待。挥棒自身沿用自然的发力速度。
-        this.poseSpeed = Math.max(1, this.audience.multiplier);
+        this.poseSpeed = Math.max(1, attackSpeed);
         this.started = !team;
         this.fightTicks = Math.round((team?.fightSeconds ?? C.tour.fightSeconds) * fightScale / RULE.step);
         this.restTicks = Math.round((team?.restSeconds ?? C.tour.restSeconds) / RULE.step);

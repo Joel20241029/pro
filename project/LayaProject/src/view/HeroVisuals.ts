@@ -1,3 +1,4 @@
+import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import type { GameLayout } from "./GameLayout";
 import type { SpriteFrames } from "./SpriteFrames";
@@ -107,12 +108,13 @@ export class HeroVisuals {
             let mirror = !spinning && direction === "LEFT";
             const root = `${this.model.spritePrefix}_${mirror ? "right" : direction.toLowerCase()}`;
             const combatPosition = contact?.at ?? nightPose?.position;
-            const at = combatPosition ? { x: combatPosition.x, y: layout.worldY(combatPosition.y) }
+            const at = combatPosition ? projectBattlePoint(layout, combatPosition)
                 : this.stroll.position(layout);
             const attackTime = contact ? HERO.attackSeconds * HERO.strikeFrames[this.model === HERO ? 0 : contact.strike] / HERO.attackFrames
                 : nightPose?.motionSeconds;
             let frame: string;
-            let frameWidth = width;
+            const scale = combatPosition ? battleActorScale(layout, combatPosition.y) : 1;
+            let frameWidth = width * scale;
             if (spinning) {
                 const { frameIds, canvas } = this.art.animation(this.model.spritePrefix + "_spin_loop");
                 // 方向只由真实战斗步推进。末次命中停留在已经播到的那一格。
@@ -135,7 +137,7 @@ export class HeroVisuals {
             this.body.scaleX = mirror ? -1 : 1;
             this.body.pos(at.x, at.y);
             if (strolling) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
-            this.shadow.scaleX = this.shadow.scaleY = poseScale;
+            this.shadow.scaleX = this.shadow.scaleY = poseScale * scale;
             drawHeroGroundShadow(this.shadow, this.art, frame, at, frameWidth, mirror);
             depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
                 { id: this.body.name, node: this.body, y: at.y });
@@ -147,8 +149,10 @@ export class HeroVisuals {
         if (this.effects.visible) {
             let top = 0;
             if (spinning) {
-                const { x, y } = nightPose!.position;
-                const foot = layout.worldY(y), center = foot - width * WHIRL_ART.lift;
+                const position = nightPose!.position;
+                const { x, y: foot } = projectBattlePoint(layout, position);
+                const width = poseScale * ART.size * battleActorScale(layout, position.y);
+                const center = foot - width * WHIRL_ART.lift;
                 const radius = width * WHIRL_ART.reach, height = radius * WHIRL_ART.ellipse;
                 const sweep = turns * Math.PI * 2;
                 const flash = this.whirlContactSince !== null && time - this.whirlContactSince < WHIRL_ART.flashTime;
@@ -203,16 +207,17 @@ export class HeroVisuals {
             }
             for (const { hit, since } of this.strikes) {
                 const progress = (time - since) / ART.arcTime, fade = 1 - progress * progress;
-                const x = hit.at.x, y = layout.worldY(hit.at.y) - ART.armY * poseScale;
+                const at = projectBattlePoint(layout, hit.at), scale = battleActorScale(layout, hit.at.y);
+                const x = at.x, y = at.y - ART.armY * poseScale * scale;
                 const sweep = hit.strike === 0 ? 1 : -1;
                 const angle = AIM[hit.direction] + sweep * (progress - .5) * .46;
-                const radius = ART.arcRadius * (.82 + .36 * progress);
+                const radius = ART.arcRadius * (.82 + .36 * progress) * scale;
                 const outer: number[] = [], inner: number[] = [];
                 // 弧的内外边在两端合拢成尖，剑气随挥动向外展开并退光。
                 for (let i = 0; i <= ART.arcSamples; i++) {
                     const t = i / ART.arcSamples, a = angle + sweep * (2 * t - 1) * ART.arcHalfSweep;
                     const dx = Math.cos(a), dy = Math.sin(a) * ART.arcHeight;
-                    const width = ART.bladeWidth * Math.sin(Math.PI * t) ** 1.3 * (.55 + .45 * t);
+                    const width = ART.bladeWidth * scale * Math.sin(Math.PI * t) ** 1.3 * (.55 + .45 * t);
                     outer.push(dx * radius, dy * radius);
                     inner.unshift(dx * (radius - width), dy * (radius - width));
                 }
@@ -220,7 +225,7 @@ export class HeroVisuals {
                 // 外沿亮、内沿留金色；保持薄刃轮廓，从正背四向都能看出挥动。
                 g.drawPoly(x, y, outer.concat(inner.slice(2, -2)), `rgba(${hue},${fade * .95})`);
                 g.drawLines(x, y, outer.slice(2, -2), `rgba(255,249,199,${fade})`, 2.8 * fade);
-                top = Math.max(top, layout.worldY(hit.at.y) + radius);
+                top = Math.max(top, at.y + radius);
             }
             depth.push({ id: this.effects.name, y: top, node: this.effects });
         }

@@ -26,6 +26,8 @@ export interface MenuBounds {
  * 地图北端140给高级塔顶部留白，城墙足底830、底边1038来自原VillageScene；只映射位置，图片不拉伸。
  */
 export class GameLayout {
+    /** 由场景按当前道路更新。窗口坐标换算本身独立于地表透视。 */
+    battlePerspective = false;
     readonly height: number;
     readonly safeTop: number;
     readonly safeBottom: number;
