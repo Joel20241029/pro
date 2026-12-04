@@ -158,6 +158,40 @@ test('four directional painted melee clips show their contact poses on simulated
     }
 });
 
+test('Songlei uses the one-strike contact cel in each direction and mirrors the right frame on the left', () => {
+    const { HeroVisuals } = read('view/HeroVisuals');
+    class Sprite {
+        graphics = { drawEllipse() {}, clear() {} };
+        pos(x, y) { this.x = x; this.y = y; }
+    }
+    global.Laya = { Sprite, Rectangle: class {} };
+    for (const [direction, [dx, dy]] of Object.entries(directions)) {
+        const mirror = direction === 'left', root = SONGLEI.spritePrefix + '_' + (mirror ? 'right' : direction);
+        const hero = new HeroSortie(2, true, undefined, true, SONGLEI.actorId, undefined, undefined, false,
+            1, undefined, undefined, () => 96, 0, true, true);
+        hero.position.y = 650;
+        const view = new HeroVisuals({ addChild() {} }, art, SONGLEI);
+        const target = { enemy: { seq: 1, kind: 'enemy_raider', hp: 200, progress: 100, appearanceSeed: 17 },
+            at: { x: hero.position.x + dx * 10, y: hero.position.y + dy * 10 } };
+        const clip = art.animation(root + '_single_attack');
+        assert.equal(clip.frameIds.length, 4);
+        assert.equal(clip.contactFrame, 1);
+        assert.equal(clip.fps, 4);
+        let count = 0;
+        for (let tick = 0; tick < hero.attackTicks; tick++) {
+            const hit = hero.advance(tick, [target]);
+            if (!hit) continue;
+            view.update({ tick, outcome: null, heroReady: () => true, meleeHero: () => hero }, { worldY: y => y },
+                [{ ...hit, type: 'heroHit' }], tick * RULE.step);
+            assert.equal(view.body.frame, clip.frameIds[1]);
+            assert.equal(view.body.scaleX, mirror ? -1 : 1);
+            assert.deepEqual(hit.hurt.map(e => e.hp), [198]);
+            count++;
+        }
+        assert.equal(count, 1);
+    }
+});
+
 test('Zhizhuo V3 hits half a road and never adds a seventh unique target in the same whirl', () => {
     const hero = new HeroSortie(13, true, undefined, true, HERO.actorId, undefined, undefined, false, 1, undefined,
         { pace: 2.4, seed: 3, day: 1, rules: ZHIZHUO_WHIRL.rules }, seconds => Math.round(seconds * 2.4 / RULE.step));
@@ -370,7 +404,7 @@ test('hero ground shadow follows painted contact under different scales and mirr
     const { drawHeroGroundShadow } = read('view/HeroGroundShadow');
     const point = { pos(x, y) { this.x = x; this.y = y; } };
     for (const [id, originalWidth, standingHeight, originalOffset] of [
-        ['hero_songlei_up_walk_0', 216, 165, -16.5], ['hero_delivery_right_walk_0', 168, 137, -5],
+        ['hero_songlei_up_walk_0', 216, 165, 18], ['hero_delivery_right_walk_0', 168, 137, -5],
         ['hero_zhizhuo_right_idle', 168, 140, 3], ['hero_zhaoliang_right_roll_00', 156, 133, -1.5],
         ['hero_ernan_down_idle', 200, 96, 0]
     ]) {

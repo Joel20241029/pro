@@ -79,6 +79,7 @@ test('saved Songlei skill versions keep their own chance in solo and team battle
         applyCommand(state, { type: 'NIGHT' });
         assert.equal(state.night.heroSkills, HERO_SKILL_RULES);
         delete state.night.combatRules;
+        delete state.night.songleiStrike;
         for (const [rules, cutoff] of [[HERO_SKILL_RULES, 35], [HERO_SKILL_RULES_V1, 70]]) {
             state.night.heroSkills = rules;
             validateState(state);
@@ -143,9 +144,23 @@ test('Songlei in current nights hurts only the locked target and cannot paralyze
     s.heroCards.generations[id] = 1;
     applyCommand(s, { type: 'SET_HERO_TEAM', ids: [id] });
     applyCommand(s, { type: 'NIGHT' });
+    validateState(s);
+    assert.equal(s.night.songleiStrike, SONGLEI.singleStrike.rule);
     const song = new BattleSimulation(s).meleeHero(id), tick = 96;
+    const legacy = structuredClone(s);
+    delete legacy.night.songleiStrike;
+    validateState(legacy);
+    const old = new BattleSimulation(legacy).meleeHero(id);
+    assert.equal(old.strikeTicks.length, 2);
+    assert.deepEqual(song.strikeTicks, [old.strikeTicks[0]]);
+    assert.equal(song.attackTicks, old.attackTicks);
+    assert.equal(song.damage, old.damage * 2);
     Object.assign(song.position, origin);
     const primary = foe(70), nearby = foe(71, 5);
+    const miss = foe(72);
+    song.lockedTarget = miss.enemy.seq;
+    rollAt(miss.enemy, 0x50415241, tick, S.songlei.chance, 0);
+    assert.equal(song.strike(tick, [miss], 0).electricChain, undefined);
     song.lockedTarget = primary.enemy.seq;
     rollAt(primary.enemy, 0x50415241, tick, S.songlei.chance - 1, 0);
     const first = song.strike(tick, [nearby, primary], 0);

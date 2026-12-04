@@ -182,7 +182,8 @@ export function drawTacticOverview(ctx: PanelContext, s: GameState, panel: Panel
                 const active = ctx.game.state;
                 if (!active || ctx.current !== panel || panel.pendingTactic || actionHintsBlocked(ctx.game) ||
                     (removable ? equippedTactics(active)[slot] !== id : tacticUnavailableReason(active, id, slot))) return;
-                panel.pendingTactic = { id: removable ? null : id, slot };
+                panel.pendingTactic = { id: removable ? null : id, slot,
+                    openingEquip: !!guiding && !removable && id === DEFAULT_TACTIC && slot === 0 };
                 ctx.send(removable ? { type: "TACTIC_CLEAR_SLOT", slot } : { type: "TACTIC_EQUIP", id, slot });
             }, removable ? C.muted : C.gold, actionHeight, !blocked && !reason);
             action.name = `TacticEquip:${id}`;

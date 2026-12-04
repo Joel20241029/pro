@@ -23298,7 +23298,7 @@
         "x": 108,
         "y": 201
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/down_walk.png",
       "sourceRect": {
         "x": 432,
         "y": 0,
@@ -23318,7 +23318,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -23333,10 +23333,14 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
-        "sourceHash": "846ceaac18792d1b2b6981411a442ab84ea3f13009e2a0adee3c3b1f8e6be3d1",
-        "sourceCellRgbaHash": "b18f7f4bdedda72e67a99b96e0ecc4a0373298cc90874b03c356cf89d9a54d04",
-        "outputHash": "22964cf80287457e613b606dbdb1b6498645f20e27ea8ad0d8f02aa1e3d9af97"
+        "source": "source/rendered2d/production/songlei/single-strike/down_walk.png",
+        "sourceHash": "716e3b3e8f36d74ec5af0622f6fd5fb4b9cfc122ae58a4d1cab5a9872bd18b11",
+        "sourceCellRgbaHash": "148f38c50ec5657ce5cfe65251be259a4e011723af9788d923eaee6f35e23177",
+        "outputHash": "ce1be52f92012f40cd6c1e4c2f123dacac70ee0be83ea62a84be77f85492e371"
+      },
+      "groundContact": {
+        "x": 91.0,
+        "y": 201
       }
     },
     {
@@ -23404,7 +23408,7 @@
         "x": 108,
         "y": 201
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/down_walk.png",
       "sourceRect": {
         "x": 216,
         "y": 0,
@@ -23424,7 +23428,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -23439,10 +23443,14 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
-        "sourceHash": "846ceaac18792d1b2b6981411a442ab84ea3f13009e2a0adee3c3b1f8e6be3d1",
-        "sourceCellRgbaHash": "e872f882920294e0d53f42779ac1e2b342887628df9647b57aa81407aac04134",
-        "outputHash": "187f351724afab760ebe60328c19dec5a3595cec4587a49c59045589a66d8797"
+        "source": "source/rendered2d/production/songlei/single-strike/down_walk.png",
+        "sourceHash": "716e3b3e8f36d74ec5af0622f6fd5fb4b9cfc122ae58a4d1cab5a9872bd18b11",
+        "sourceCellRgbaHash": "2d4a77013acf6f59f3d5936a4a9ee2ed1bae544eae7ef91b72a0725bb344e573",
+        "outputHash": "f3660a1a6b081d976f7f869979ebb1a024b255033e09745c9a4d9eefbe68f5e0"
+      },
+      "groundContact": {
+        "x": 90.5,
+        "y": 201
       }
     },
     {
@@ -23510,7 +23518,7 @@
         "x": 108,
         "y": 201
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-idle.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/up_idle.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -23530,7 +23538,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -23545,10 +23553,14 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-idle.png",
-        "sourceHash": "c077c0d17126eb2c34aee351fc5f90fa9d5bfb56c0e1b42fd1c2fb9138269eda",
-        "sourceCellRgbaHash": "2fb69d0aea8d8d1e5f0f2e49d1fee0e8ff0317f7b98772f79b546695b3a5e7e5",
-        "outputHash": "191a9f790c284f69c4705b8fdc80a671e36c8205b48b5dc58234ae2c230cec6c"
+        "source": "source/rendered2d/production/songlei/single-strike/up_idle.png",
+        "sourceHash": "2e66ff855708c0d416cd2b94a35baa85857ac7280f4861cf5457da9618993d32",
+        "sourceCellRgbaHash": "2b7e1d7a6b7b5499a25d54e39ff7dbf8045473fb8ba83f81ffea7afacdbf0f13",
+        "outputHash": "2e66ff855708c0d416cd2b94a35baa85857ac7280f4861cf5457da9618993d32"
+      },
+      "groundContact": {
+        "x": 105.0,
+        "y": 201
       }
     },
     {
@@ -23563,7 +23575,7 @@
         "x": 108,
         "y": 201
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/up_walk.png",
       "sourceRect": {
         "x": 216,
         "y": 0,
@@ -23583,7 +23595,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -23598,10 +23610,14 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
-        "sourceHash": "778d58be92920c7dc323f81cb20c17ffec0e14a89ec010ade5696fd71428b847",
-        "sourceCellRgbaHash": "66a104bc582cc87206f519383eec4b43430b34f473240af2d3fff4b365990bdc",
-        "outputHash": "29598425d480701afcbcd096ded11a777d595e2dbd9a87064f0b48c47e6fbaf1"
+        "source": "source/rendered2d/production/songlei/single-strike/up_walk.png",
+        "sourceHash": "14dc81c6ba83678c83b4c7661c27a1ac4eba8ceb27f48827a40f1776cc07c40c",
+        "sourceCellRgbaHash": "c60d8504437e2cd0fcce3e82e6d28175844bd03da7600f3bd304a79c0086fd50",
+        "outputHash": "2b03d754dfd99eccfc80721d736e70c3edcae7cc43c5b8641efc378fb73c4740"
+      },
+      "groundContact": {
+        "x": 126.0,
+        "y": 201
       }
     },
     {
@@ -23669,7 +23685,7 @@
         "x": 108,
         "y": 201
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/up_walk.png",
       "sourceRect": {
         "x": 432,
         "y": 0,
@@ -23689,7 +23705,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -23704,10 +23720,14 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
-        "sourceHash": "778d58be92920c7dc323f81cb20c17ffec0e14a89ec010ade5696fd71428b847",
-        "sourceCellRgbaHash": "6ba40705dbe65fd8de2422528a0aaaedbf044c104784d63bc0a66874d72d14ff",
-        "outputHash": "6c55b750749e8684a70537b8574c192992f42b1335d9df53e32787e9de6319fa"
+        "source": "source/rendered2d/production/songlei/single-strike/up_walk.png",
+        "sourceHash": "14dc81c6ba83678c83b4c7661c27a1ac4eba8ceb27f48827a40f1776cc07c40c",
+        "sourceCellRgbaHash": "e324b68d7022a69d0decb050fcfcf2a62a8e8167017b359c12559ddbab0f5330",
+        "outputHash": "246e2f044fcb1cb6b083bdb695eb7b23e3fc42033c194badc3485d0c1eaf1a8b"
+      },
+      "groundContact": {
+        "x": 126.0,
+        "y": 201
       }
     },
     {
@@ -23828,18 +23848,18 @@
         "x": 108,
         "y": 201
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/right_walk.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 432,
-        "h": 432
+        "w": 216,
+        "h": 216
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 432,
-        "h": 432
+        "w": 216,
+        "h": 216
       },
       "nineSlice": null,
       "mapping": "songlei",
@@ -23848,7 +23868,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -23863,10 +23883,14 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
-        "sourceHash": "b8963ae9ee934ecf516e428a32b60e3ebefe9aeb93109b4552746598860ce547",
-        "sourceCellRgbaHash": "b97d010db9056e65f42eb48a525879e6d11d03ffaa20b1a52353a58a66608fe9",
-        "outputHash": "d75543da6ce23df13ff50a2a9c47f82df334ad928f4eb7ccf39b9433b2d5f525"
+        "source": "source/rendered2d/production/songlei/single-strike/right_walk.png",
+        "sourceHash": "80287080ba2a7f24786cfe296e11d82fe99e31a2e45bc70273bb0f4aca5990bd",
+        "sourceCellRgbaHash": "6424f1c7f1ffbcc863238a3efff5bea5e176b2d6ec76927fef3e9189454c8cf7",
+        "outputHash": "835dc1f6665c31c50d5438b7a5ee17ce0ef3339c7e0f68bd17bb1b5026ce8da4"
+      },
+      "groundContact": {
+        "x": 119.0,
+        "y": 201
       }
     },
     {
@@ -23934,18 +23958,18 @@
         "x": 108,
         "y": 201
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/right_walk.png",
       "sourceRect": {
-        "x": 432,
+        "x": 216,
         "y": 0,
-        "w": 432,
-        "h": 432
+        "w": 216,
+        "h": 216
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 432,
-        "h": 432
+        "w": 216,
+        "h": 216
       },
       "nineSlice": null,
       "mapping": "songlei",
@@ -23954,7 +23978,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -23969,10 +23993,14 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
-        "sourceHash": "b8963ae9ee934ecf516e428a32b60e3ebefe9aeb93109b4552746598860ce547",
-        "sourceCellRgbaHash": "a076e484fea23c1e077f82b3a34af09563dc0fbe673df91f367dc4dcce046727",
-        "outputHash": "ea61e1e74058cface01a7174f1ffa67b09189854f39d8bd4a58f1cb825cb6879"
+        "source": "source/rendered2d/production/songlei/single-strike/right_walk.png",
+        "sourceHash": "80287080ba2a7f24786cfe296e11d82fe99e31a2e45bc70273bb0f4aca5990bd",
+        "sourceCellRgbaHash": "3f0af4c5bb2f65880a6f6252c9c9b56f27723398e126f431304d2ac94d8bf1ed",
+        "outputHash": "1d1d768e0094a6c93c79db5315cafbf93a15f407e210579d97a395215915f643"
+      },
+      "groundContact": {
+        "x": 115.5,
+        "y": 201
       }
     },
     {
@@ -27035,7 +27063,7 @@
         "x": 108,
         "y": 201
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/down_walk.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -27055,7 +27083,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -27070,10 +27098,14 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
-        "sourceHash": "846ceaac18792d1b2b6981411a442ab84ea3f13009e2a0adee3c3b1f8e6be3d1",
-        "sourceCellRgbaHash": "3489daca58d04a1ed71a774f7e02baef6c43f955f4cc888edb6a52b9dc27a374",
-        "outputHash": "42d87b88ce2614dda0703352679730ef2fce4529b1d6e557510ea8f353f71446"
+        "source": "source/rendered2d/production/songlei/single-strike/down_walk.png",
+        "sourceHash": "716e3b3e8f36d74ec5af0622f6fd5fb4b9cfc122ae58a4d1cab5a9872bd18b11",
+        "sourceCellRgbaHash": "803a1cb87da36d64db0afe1d0596735233022e3db6082c0e78aa2891c87be653",
+        "outputHash": "99376ef6b52bb3d2284540654a3da831dcfde9fec8e81f0a34c5fcda6ad06eed"
+      },
+      "groundContact": {
+        "x": 90.5,
+        "y": 201
       }
     },
     {
@@ -27088,10 +27120,10 @@
         "x": 108,
         "y": 201
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/down_walk.png",
       "sourceRect": {
-        "x": 216,
-        "y": 216,
+        "x": 1080,
+        "y": 0,
         "w": 216,
         "h": 216
       },
@@ -27108,7 +27140,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -27123,10 +27155,14 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
-        "sourceHash": "846ceaac18792d1b2b6981411a442ab84ea3f13009e2a0adee3c3b1f8e6be3d1",
-        "sourceCellRgbaHash": "ffec9494bedaf4d45646e10eb4ac9d470916e2260169825e1cbbe65d32f6b97f",
-        "outputHash": "70ed6694471ea4c2bcb7b2122e26e139529c80fec0e644272c347b6b574af902"
+        "source": "source/rendered2d/production/songlei/single-strike/down_walk.png",
+        "sourceHash": "716e3b3e8f36d74ec5af0622f6fd5fb4b9cfc122ae58a4d1cab5a9872bd18b11",
+        "sourceCellRgbaHash": "a4ec0fd3dac389bc8a8484f6cfbb0026a2373632e7345cdc59ddacf87e28437c",
+        "outputHash": "6a0f1b2b547d4cba8a3cdf6c2ecb72dacd3163d5267ad5969855862e5854c616"
+      },
+      "groundContact": {
+        "x": 124.5,
+        "y": 201
       }
     },
     {
@@ -27141,18 +27177,18 @@
         "x": 108,
         "y": 201
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/right_walk.png",
       "sourceRect": {
-        "x": 864,
+        "x": 432,
         "y": 0,
-        "w": 432,
-        "h": 432
+        "w": 216,
+        "h": 216
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 432,
-        "h": 432
+        "w": 216,
+        "h": 216
       },
       "nineSlice": null,
       "mapping": "songlei",
@@ -27161,7 +27197,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -27176,10 +27212,14 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
-        "sourceHash": "b8963ae9ee934ecf516e428a32b60e3ebefe9aeb93109b4552746598860ce547",
-        "sourceCellRgbaHash": "92ef81fa2812f042b18836351f2654adb60728f95a34c8e11a4c3c5d9ea6f536",
-        "outputHash": "382177a9107c1aecd66f35904b33d127b27659f054f2d721e07f7859a34c9198"
+        "source": "source/rendered2d/production/songlei/single-strike/right_walk.png",
+        "sourceHash": "80287080ba2a7f24786cfe296e11d82fe99e31a2e45bc70273bb0f4aca5990bd",
+        "sourceCellRgbaHash": "acc73d789effc6aec53846d609f15ccc83f19e666fb138af0eb0d6e9a985778c",
+        "outputHash": "102e2309b36cc71baac5c7441a5bd18b1f743bc5c8a86c42c872a6e644d50a61"
+      },
+      "groundContact": {
+        "x": 122.5,
+        "y": 201
       }
     },
     {
@@ -27194,18 +27234,18 @@
         "x": 108,
         "y": 201
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/right_walk.png",
       "sourceRect": {
-        "x": 1296,
+        "x": 648,
         "y": 0,
-        "w": 432,
-        "h": 432
+        "w": 216,
+        "h": 216
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 432,
-        "h": 432
+        "w": 216,
+        "h": 216
       },
       "nineSlice": null,
       "mapping": "songlei",
@@ -27214,7 +27254,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -27229,10 +27269,14 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
-        "sourceHash": "b8963ae9ee934ecf516e428a32b60e3ebefe9aeb93109b4552746598860ce547",
-        "sourceCellRgbaHash": "6d34d700748f2e57cc84d4f5db62967486f36d0b0e4c00806b429ce04bfdea7a",
-        "outputHash": "b19e87f7c15a955cf34a69178aeee7b6c11a180c3914ab811a0392506150912f"
+        "source": "source/rendered2d/production/songlei/single-strike/right_walk.png",
+        "sourceHash": "80287080ba2a7f24786cfe296e11d82fe99e31a2e45bc70273bb0f4aca5990bd",
+        "sourceCellRgbaHash": "9f76e916d5c57e42ed690f780f6f6135a1dd5bf43f6a980664afa13437e432de",
+        "outputHash": "df117854636f1b56949bcc453a58d7c8eb27f2976ccb3e942f3878f5ec002bdf"
+      },
+      "groundContact": {
+        "x": 118.0,
+        "y": 201
       }
     },
     {
@@ -27247,7 +27291,7 @@
         "x": 108,
         "y": 201
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/up_walk.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -27267,7 +27311,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -27282,10 +27326,14 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
-        "sourceHash": "778d58be92920c7dc323f81cb20c17ffec0e14a89ec010ade5696fd71428b847",
-        "sourceCellRgbaHash": "a660a9cb92caf23a35f32e9b22b04b4cc4c4612716a2987fca934ff9d3c0b80c",
-        "outputHash": "b2736f7d36dde5f53a1cceeed88a9cd0d9c5618c9a3de61031980bc88c0baffe"
+        "source": "source/rendered2d/production/songlei/single-strike/up_walk.png",
+        "sourceHash": "14dc81c6ba83678c83b4c7661c27a1ac4eba8ceb27f48827a40f1776cc07c40c",
+        "sourceCellRgbaHash": "c4b1b575631b2aaaae6e0e840b58e2e93e377a0eeba568cab6328567e12de79b",
+        "outputHash": "3b870b7391c971d241ed9efac714e17b91d135efe3144d2a690c14c7e4d11647"
+      },
+      "groundContact": {
+        "x": 125.0,
+        "y": 201
       }
     },
     {
@@ -27300,10 +27348,10 @@
         "x": 108,
         "y": 201
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/up_walk.png",
       "sourceRect": {
-        "x": 0,
-        "y": 216,
+        "x": 864,
+        "y": 0,
         "w": 216,
         "h": 216
       },
@@ -27320,7 +27368,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -27335,10 +27383,14 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
-        "sourceHash": "778d58be92920c7dc323f81cb20c17ffec0e14a89ec010ade5696fd71428b847",
-        "sourceCellRgbaHash": "b824a320b5d7e574d60be4ae3b10c414b65721a6c13395a07b2e16346964ea59",
-        "outputHash": "b6fdd704e82568867a3f9da0ae88fd71a3b0e7eb6f17e87a78efc379e413c82e"
+        "source": "source/rendered2d/production/songlei/single-strike/up_walk.png",
+        "sourceHash": "14dc81c6ba83678c83b4c7661c27a1ac4eba8ceb27f48827a40f1776cc07c40c",
+        "sourceCellRgbaHash": "149c484348fcdc72aa55f49b5a3e130f9b3a15f1dda8be987954cc1f549e588b",
+        "outputHash": "e801357eb9795b2b8718673026d73ac442d4d93ce6c4f350b05fb1c4aca2c216"
+      },
+      "groundContact": {
+        "x": 91.0,
+        "y": 201
       }
     },
     {
@@ -27526,10 +27578,10 @@
         "x": 108,
         "y": 201
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/down_walk.png",
       "sourceRect": {
-        "x": 0,
-        "y": 216,
+        "x": 864,
+        "y": 0,
         "w": 216,
         "h": 216
       },
@@ -27546,7 +27598,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -27561,10 +27613,14 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
-        "sourceHash": "846ceaac18792d1b2b6981411a442ab84ea3f13009e2a0adee3c3b1f8e6be3d1",
-        "sourceCellRgbaHash": "12655b0016ab96d1fa7e29ba2bd5b60e476264b26179426837c766fdfa21f015",
-        "outputHash": "bdb6696b3cfbbdfca27ad66362bada5e06a10ef4b8f12cd775e816ad1a593e74"
+        "source": "source/rendered2d/production/songlei/single-strike/down_walk.png",
+        "sourceHash": "716e3b3e8f36d74ec5af0622f6fd5fb4b9cfc122ae58a4d1cab5a9872bd18b11",
+        "sourceCellRgbaHash": "1cf38dc77913d1d26377084877eed85a39d5a20d980a010f1301096449f4daea",
+        "outputHash": "c8c6d4c142877d108aa6a9197348b0c8a7500bf3edd185cc2f9df16cc7769a38"
+      },
+      "groundContact": {
+        "x": 125.0,
+        "y": 201
       }
     },
     {
@@ -27579,7 +27635,7 @@
         "x": 108,
         "y": 201
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/down_walk.png",
       "sourceRect": {
         "x": 648,
         "y": 0,
@@ -27599,7 +27655,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -27614,10 +27670,14 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
-        "sourceHash": "846ceaac18792d1b2b6981411a442ab84ea3f13009e2a0adee3c3b1f8e6be3d1",
-        "sourceCellRgbaHash": "24599058ad18228595834c490fc757f093cec2c1f3369b2f641dea3b77a9fe97",
-        "outputHash": "2387bb1a299eb550f9f090099cb9e8e9468882bc9db87d665640bd5f46747438"
+        "source": "source/rendered2d/production/songlei/single-strike/down_walk.png",
+        "sourceHash": "716e3b3e8f36d74ec5af0622f6fd5fb4b9cfc122ae58a4d1cab5a9872bd18b11",
+        "sourceCellRgbaHash": "89aa1fc951944b5069d568c647dc96b58af87e2f213d21519f226f9d3974b7fe",
+        "outputHash": "13a2b013415b2d960fa64b96afda22f3b6a14d749f4576476bbf24a7405f4801"
+      },
+      "groundContact": {
+        "x": 125.0,
+        "y": 201
       }
     },
     {
@@ -27685,18 +27745,18 @@
         "x": 108,
         "y": 201
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/right_walk.png",
       "sourceRect": {
-        "x": 0,
-        "y": 432,
-        "w": 432,
-        "h": 432
+        "x": 864,
+        "y": 0,
+        "w": 216,
+        "h": 216
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 432,
-        "h": 432
+        "w": 216,
+        "h": 216
       },
       "nineSlice": null,
       "mapping": "songlei",
@@ -27705,7 +27765,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -27720,10 +27780,14 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
-        "sourceHash": "b8963ae9ee934ecf516e428a32b60e3ebefe9aeb93109b4552746598860ce547",
-        "sourceCellRgbaHash": "a58a171b65816f3756c3c737e4a9d565bd7e234ddc472a5f88b46d4dd3772142",
-        "outputHash": "d4a50e9cfb3ab3b7f6c77dcfbe28fdf2f61b5ef2ba92181ced2c9a1482263b3e"
+        "source": "source/rendered2d/production/songlei/single-strike/right_walk.png",
+        "sourceHash": "80287080ba2a7f24786cfe296e11d82fe99e31a2e45bc70273bb0f4aca5990bd",
+        "sourceCellRgbaHash": "f022d3196abc42b72bf0ccd8cd862a1646c7a70ee3fdbe186b8bf74bbd40d98a",
+        "outputHash": "1e95c6919d54aa40ca7612d7c59f830f3e951dffa8ab323a51ee2cb33936c89e"
+      },
+      "groundContact": {
+        "x": 112.5,
+        "y": 201
       }
     },
     {
@@ -27738,18 +27802,18 @@
         "x": 108,
         "y": 201
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/right_walk.png",
       "sourceRect": {
-        "x": 432,
-        "y": 432,
-        "w": 432,
-        "h": 432
+        "x": 1080,
+        "y": 0,
+        "w": 216,
+        "h": 216
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 432,
-        "h": 432
+        "w": 216,
+        "h": 216
       },
       "nineSlice": null,
       "mapping": "songlei",
@@ -27758,7 +27822,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -27773,10 +27837,14 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
-        "sourceHash": "b8963ae9ee934ecf516e428a32b60e3ebefe9aeb93109b4552746598860ce547",
-        "sourceCellRgbaHash": "c18165399cd87107871979efc39ac8b1d704ec4d4b441e799b94d4f3556eb8b6",
-        "outputHash": "6855e14cb196f916e7a2ad4003e2cdc4d6b0fb099c3cf8ad9a56771565580d79"
+        "source": "source/rendered2d/production/songlei/single-strike/right_walk.png",
+        "sourceHash": "80287080ba2a7f24786cfe296e11d82fe99e31a2e45bc70273bb0f4aca5990bd",
+        "sourceCellRgbaHash": "7cd1f8c23a523661ae53201b799b38f7e85b53f127da1f00df7d18c8fc254039",
+        "outputHash": "735a1c1ef943b3127aada3cefe44e6f5973358d59531b918a4328ff5331b04b2"
+      },
+      "groundContact": {
+        "x": 127.0,
+        "y": 201
       }
     },
     {
@@ -27844,10 +27912,10 @@
         "x": 108,
         "y": 201
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/up_walk.png",
       "sourceRect": {
-        "x": 216,
-        "y": 216,
+        "x": 1080,
+        "y": 0,
         "w": 216,
         "h": 216
       },
@@ -27864,7 +27932,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -27879,10 +27947,14 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
-        "sourceHash": "778d58be92920c7dc323f81cb20c17ffec0e14a89ec010ade5696fd71428b847",
-        "sourceCellRgbaHash": "d1e39ac1d838d199bc209eccdbda73c0b92387f78be02420472fee7a92580b03",
-        "outputHash": "4651542e950d0bed3412e4c5f1781d26cda83134eaf4197b0214d50b4e948d0f"
+        "source": "source/rendered2d/production/songlei/single-strike/up_walk.png",
+        "sourceHash": "14dc81c6ba83678c83b4c7661c27a1ac4eba8ceb27f48827a40f1776cc07c40c",
+        "sourceCellRgbaHash": "119d0c72321fcab7ccfd2dec8c388bbb65a6610be831653ef56d835c2fddf390",
+        "outputHash": "b27a23dcf524d9fcd2055986f867f4f87b5afb96ec2e8588108fd2dcc3e27b96"
+      },
+      "groundContact": {
+        "x": 91.0,
+        "y": 201
       }
     },
     {
@@ -27897,7 +27969,7 @@
         "x": 108,
         "y": 201
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/up_walk.png",
       "sourceRect": {
         "x": 648,
         "y": 0,
@@ -27917,7 +27989,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -27932,10 +28004,14 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
-        "sourceHash": "778d58be92920c7dc323f81cb20c17ffec0e14a89ec010ade5696fd71428b847",
-        "sourceCellRgbaHash": "5a89e8606e64823f16445f995f91475101324159dfb2d9c2fc0955b87266aa90",
-        "outputHash": "2beb0bc304df54a8f0437c8b04a2244474763c555f153382ab1499554e3cba34"
+        "source": "source/rendered2d/production/songlei/single-strike/up_walk.png",
+        "sourceHash": "14dc81c6ba83678c83b4c7661c27a1ac4eba8ceb27f48827a40f1776cc07c40c",
+        "sourceCellRgbaHash": "a9c5be4e3783a92d2647755632b5af3e3da82d3fa9cefa9fbb46f5c89d859699",
+        "outputHash": "8750073f79508c7dd3e1eed480cf2bf85f83bb0351f2de9a8333bdead590aed6"
+      },
+      "groundContact": {
+        "x": 90.5,
+        "y": 201
       }
     },
     {
@@ -39349,6 +39425,690 @@
         "alphaCutoff": 0,
         "outputHash": "86166e25c9f1a5814bf27b098bdd18d9f83e3f4fd626c338702bc6c0cf4f154e"
       }
+    },
+    {
+      "id": "hero_songlei_down_single_attack_0",
+      "label": "hero_songlei_down_single_attack_0",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_down_single_attack_0.png",
+      "width": 216,
+      "height": 216,
+      "pivot": {
+        "x": 108,
+        "y": 201
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/down_single_attack.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_down_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/down_single_attack.png",
+        "sourceHash": "0a9eb32722804476f97a3cf791bd3c4a4db56a2533283941fc6940a7c61d0d5b",
+        "sourceCellRgbaHash": "c77c2e952d8188568f899b57de766a3988bb16c11822d9fd1f9f4cdc85ec719f",
+        "outputHash": "bfa2851222027f8d0edd82b0f8356d4df72355bbe7d528f33e110555335f02fe"
+      },
+      "groundContact": {
+        "x": 107.5,
+        "y": 201
+      }
+    },
+    {
+      "id": "hero_songlei_down_single_attack_1",
+      "label": "hero_songlei_down_single_attack_1",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_down_single_attack_1.png",
+      "width": 216,
+      "height": 216,
+      "pivot": {
+        "x": 108,
+        "y": 201
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/down_single_attack.png",
+      "sourceRect": {
+        "x": 216,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_down_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/down_single_attack.png",
+        "sourceHash": "0a9eb32722804476f97a3cf791bd3c4a4db56a2533283941fc6940a7c61d0d5b",
+        "sourceCellRgbaHash": "5f983176dc71605e2f0af75e230dd60c65726c23cf3a2597c48f0251b6aa8332",
+        "outputHash": "c8069a0f767614da497d750b58b9652a7d3303250137566aed84263b67abc35c"
+      },
+      "groundContact": {
+        "x": 106.0,
+        "y": 201
+      }
+    },
+    {
+      "id": "hero_songlei_down_single_attack_2",
+      "label": "hero_songlei_down_single_attack_2",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_down_single_attack_2.png",
+      "width": 216,
+      "height": 216,
+      "pivot": {
+        "x": 108,
+        "y": 201
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/down_single_attack.png",
+      "sourceRect": {
+        "x": 432,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_down_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/down_single_attack.png",
+        "sourceHash": "0a9eb32722804476f97a3cf791bd3c4a4db56a2533283941fc6940a7c61d0d5b",
+        "sourceCellRgbaHash": "defeff4bce6a966ceb52a4f7e2b3594ec8731a00d4f06f448cd55ec850fdea48",
+        "outputHash": "6156659aa35030ad803f2773d0a76fa85358dd4181bbf2e33597feda558ca751"
+      },
+      "groundContact": {
+        "x": 113.0,
+        "y": 201
+      }
+    },
+    {
+      "id": "hero_songlei_down_single_attack_3",
+      "label": "hero_songlei_down_single_attack_3",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_down_single_attack_3.png",
+      "width": 216,
+      "height": 216,
+      "pivot": {
+        "x": 108,
+        "y": 201
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/down_single_attack.png",
+      "sourceRect": {
+        "x": 648,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_down_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/down_single_attack.png",
+        "sourceHash": "0a9eb32722804476f97a3cf791bd3c4a4db56a2533283941fc6940a7c61d0d5b",
+        "sourceCellRgbaHash": "3f4122e10f1746ae4ce6bbffa7e94013b139d03cb5b9bffb7a9fdfcbe77e6e4b",
+        "outputHash": "667d1472e03a195f5ffda454cfbce421f8047921ec63cd381ec96e4de3fe2ea9"
+      },
+      "groundContact": {
+        "x": 107.5,
+        "y": 201
+      }
+    },
+    {
+      "id": "hero_songlei_up_single_attack_0",
+      "label": "hero_songlei_up_single_attack_0",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_up_single_attack_0.png",
+      "width": 216,
+      "height": 216,
+      "pivot": {
+        "x": 108,
+        "y": 201
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/up_single_attack.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_up_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/up_single_attack.png",
+        "sourceHash": "22f6e42567c02df4ec2d55b2031bceceb04716c1ca318d4682c00ed8fab4907f",
+        "sourceCellRgbaHash": "ed36b8a1af3ab39e94650d361dafa95b74a51eec7f4f759eb5f33f2a63eec4e2",
+        "outputHash": "27d7939de824a1fb32904d9d5e634ffb6e1bb5cfdc85f6c90262690e3d059c23"
+      },
+      "groundContact": {
+        "x": 108.5,
+        "y": 201
+      }
+    },
+    {
+      "id": "hero_songlei_up_single_attack_1",
+      "label": "hero_songlei_up_single_attack_1",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_up_single_attack_1.png",
+      "width": 216,
+      "height": 216,
+      "pivot": {
+        "x": 108,
+        "y": 201
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/up_single_attack.png",
+      "sourceRect": {
+        "x": 216,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_up_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/up_single_attack.png",
+        "sourceHash": "22f6e42567c02df4ec2d55b2031bceceb04716c1ca318d4682c00ed8fab4907f",
+        "sourceCellRgbaHash": "ef76489a99edfce30085ef8c4bd0ba59e3985830266808a1f64cefebe357e3e1",
+        "outputHash": "d6603a11a61cc1fb6c6207c54671b952e05c318680c4858e56b296e8a9b1b1f9"
+      },
+      "groundContact": {
+        "x": 88.5,
+        "y": 201
+      }
+    },
+    {
+      "id": "hero_songlei_up_single_attack_2",
+      "label": "hero_songlei_up_single_attack_2",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_up_single_attack_2.png",
+      "width": 216,
+      "height": 216,
+      "pivot": {
+        "x": 108,
+        "y": 201
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/up_single_attack.png",
+      "sourceRect": {
+        "x": 432,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_up_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/up_single_attack.png",
+        "sourceHash": "22f6e42567c02df4ec2d55b2031bceceb04716c1ca318d4682c00ed8fab4907f",
+        "sourceCellRgbaHash": "3ecb5ba14900fcb777481b9c70264898d515aa7bdfcea989985f5f789f85154f",
+        "outputHash": "1e347008f2f89d1903b2c91bdc5b2952afad91d843cbeb22b6b357a9f4ffcfc4"
+      },
+      "groundContact": {
+        "x": 108.5,
+        "y": 201
+      }
+    },
+    {
+      "id": "hero_songlei_up_single_attack_3",
+      "label": "hero_songlei_up_single_attack_3",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_up_single_attack_3.png",
+      "width": 216,
+      "height": 216,
+      "pivot": {
+        "x": 108,
+        "y": 201
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/up_single_attack.png",
+      "sourceRect": {
+        "x": 648,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_up_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/up_single_attack.png",
+        "sourceHash": "22f6e42567c02df4ec2d55b2031bceceb04716c1ca318d4682c00ed8fab4907f",
+        "sourceCellRgbaHash": "a3e982c185e30a9f1f5b8c7bf619c211241078a11a219d5ba95f8c1da3d1539f",
+        "outputHash": "ca386aacac9472646d43a6c2be752b2ce42029e21eb186acc3037596bb7950c7"
+      },
+      "groundContact": {
+        "x": 109.5,
+        "y": 201
+      }
+    },
+    {
+      "id": "hero_songlei_right_single_attack_0",
+      "label": "hero_songlei_right_single_attack_0",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_right_single_attack_0.png",
+      "width": 216,
+      "height": 216,
+      "pivot": {
+        "x": 108,
+        "y": 201
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/right_single_attack.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_right_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/right_single_attack.png",
+        "sourceHash": "66a59d9a772644db5f5b18e7c604049331533647ae156f67fba5879a43c1b9fb",
+        "sourceCellRgbaHash": "437506af7ebeb1924f7da857465bb3a449fde6de6e0a6a45598cd32f82d184ab",
+        "outputHash": "46e472728572ce5bda192bcda258207fa826235b903c24b31b6a19caf4039c13"
+      },
+      "groundContact": {
+        "x": 113.5,
+        "y": 201
+      }
+    },
+    {
+      "id": "hero_songlei_right_single_attack_1",
+      "label": "hero_songlei_right_single_attack_1",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_right_single_attack_1.png",
+      "width": 216,
+      "height": 216,
+      "pivot": {
+        "x": 108,
+        "y": 201
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/right_single_attack.png",
+      "sourceRect": {
+        "x": 216,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_right_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/right_single_attack.png",
+        "sourceHash": "66a59d9a772644db5f5b18e7c604049331533647ae156f67fba5879a43c1b9fb",
+        "sourceCellRgbaHash": "0a5ddeadcf45f47612f8970db5d96127c8eea80c05b20c254f32b7e0ba126597",
+        "outputHash": "39cc468a637f3c676e58025a823a76396fd9f1914cbd5fcc3b76d6f4a67836ba"
+      },
+      "groundContact": {
+        "x": 107.0,
+        "y": 201
+      }
+    },
+    {
+      "id": "hero_songlei_right_single_attack_2",
+      "label": "hero_songlei_right_single_attack_2",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_right_single_attack_2.png",
+      "width": 216,
+      "height": 216,
+      "pivot": {
+        "x": 108,
+        "y": 201
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/right_single_attack.png",
+      "sourceRect": {
+        "x": 432,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_right_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/right_single_attack.png",
+        "sourceHash": "66a59d9a772644db5f5b18e7c604049331533647ae156f67fba5879a43c1b9fb",
+        "sourceCellRgbaHash": "d95ac5f08592023e2e9b9ea822b9be3bf909a6e4697ef861c76f62faec9cf278",
+        "outputHash": "9971bc8e62da8be28ab3352c44d0da7200ec3533d007de7eeebf81da5d75b920"
+      },
+      "groundContact": {
+        "x": 108.5,
+        "y": 201
+      }
+    },
+    {
+      "id": "hero_songlei_right_single_attack_3",
+      "label": "hero_songlei_right_single_attack_3",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_right_single_attack_3.png",
+      "width": 216,
+      "height": 216,
+      "pivot": {
+        "x": 108,
+        "y": 201
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/right_single_attack.png",
+      "sourceRect": {
+        "x": 648,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_right_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/right_single_attack.png",
+        "sourceHash": "66a59d9a772644db5f5b18e7c604049331533647ae156f67fba5879a43c1b9fb",
+        "sourceCellRgbaHash": "241cb25ea9d4bd7b0979d8b331f46c784b5de65848f01ab9e37e8c79675ab493",
+        "outputHash": "fe01c716bc3ad1439f543ddc72e63676d2dbab917f20cfe80a16e51f9f6ca22d"
+      },
+      "groundContact": {
+        "x": 114.5,
+        "y": 201
+      }
     }
   ],
   "animations": {
@@ -41817,6 +42577,81 @@
         "clock": "battle",
         "trimPolicy": "atlas_trim_restore_source_canvas",
         "contactFrame": 2
+      },
+      {
+        "id": "hero_songlei_down_single_attack",
+        "frameIds": [
+          "hero_songlei_down_single_attack_0",
+          "hero_songlei_down_single_attack_1",
+          "hero_songlei_down_single_attack_2",
+          "hero_songlei_down_single_attack_3"
+        ],
+        "frameCount": 4,
+        "fps": 4,
+        "loop": false,
+        "restFrame": "hero_songlei_down_idle",
+        "category": "characters",
+        "mapping": "songlei",
+        "canvas": {
+          "w": 216,
+          "h": 216
+        },
+        "pivot": {
+          "x": 108,
+          "y": 201
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "contactFrame": 1
+      },
+      {
+        "id": "hero_songlei_up_single_attack",
+        "frameIds": [
+          "hero_songlei_up_single_attack_0",
+          "hero_songlei_up_single_attack_1",
+          "hero_songlei_up_single_attack_2",
+          "hero_songlei_up_single_attack_3"
+        ],
+        "frameCount": 4,
+        "fps": 4,
+        "loop": false,
+        "restFrame": "hero_songlei_up_idle",
+        "category": "characters",
+        "mapping": "songlei",
+        "canvas": {
+          "w": 216,
+          "h": 216
+        },
+        "pivot": {
+          "x": 108,
+          "y": 201
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "contactFrame": 1
+      },
+      {
+        "id": "hero_songlei_right_single_attack",
+        "frameIds": [
+          "hero_songlei_right_single_attack_0",
+          "hero_songlei_right_single_attack_1",
+          "hero_songlei_right_single_attack_2",
+          "hero_songlei_right_single_attack_3"
+        ],
+        "frameCount": 4,
+        "fps": 4,
+        "loop": false,
+        "restFrame": "hero_songlei_right_idle",
+        "category": "characters",
+        "mapping": "songlei",
+        "canvas": {
+          "w": 216,
+          "h": 216
+        },
+        "pivot": {
+          "x": 108,
+          "y": 201
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "contactFrame": 1
       }
     ],
     "walkDirections": {

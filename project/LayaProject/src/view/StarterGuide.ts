@@ -64,12 +64,12 @@ export class StarterGuide {
     get completed() { return this.readSeen() >= this.lessons.length; }
 
     /** 每个可点击步骤沿用同一卡片。动作成功由 GameSession 记录，关闭提示不记完成。 */
-    follow(copy: string | undefined, layout: GameLayout, target?: Laya.Sprite) {
+    follow(copy: string | undefined, layout: GameLayout, target?: Laya.Sprite, acknowledge?: () => void) {
         const instruction = this.completed ? undefined : copy;
         if (this.instruction !== instruction) {
             this.hide();
             this.instruction = instruction;
-            if (instruction) this.show(1, instruction);
+            if (instruction) this.show(1, instruction, acknowledge);
         }
         if (this.node.visible) this.layoutCard(layout, target);
     }
@@ -136,7 +136,7 @@ export class StarterGuide {
         catch (error) { console.warn("[智卓引导] 无法保存查看记录", error); }
     }
 
-    private show(wave: number, instruction?: string) {
+    private show(wave: number, instruction?: string, acknowledge?: () => void) {
         const lesson = this.lessons[wave - 1], { width, inset, portrait, gap, actionHeight } = CARD;
         const paper = new Laya.Sprite();
         paper.mouseEnabled = false;
@@ -153,7 +153,10 @@ export class StarterGuide {
             this.saveSeen(this.lessons.length);
             this.hide();
         }, C.muted, actionHeight);
-        this.ui.button(this.node, "知道了", width - inset - 146, actionTop, 146, () => this.hide(), C.green, actionHeight);
+        this.ui.button(this.node, "知道了", width - inset - 146, actionTop, 146, () => {
+            acknowledge?.();
+            this.hide();
+        }, C.green, actionHeight);
         this.node.size(width, height);
         this.activeWave = wave;
         this.remaining = CARD.seconds;

@@ -446,6 +446,7 @@ export function applyCommand(s: GameState, c: Command) {
                 s.night.combatRules = PERCENT_COMBAT_RULES;
             }
             if (heroes.includes(HERO.actorId)) s.night.zhizhuoWhirl = ZHIZHUO_WHIRL.rules;
+            if (heroes.includes(SONGLEI.actorId)) s.night.songleiStrike = SONGLEI.singleStrike.rule;
             if (heroes.length) s.night.heroSkills = HERO_SKILL_RULES;
             for (const id of heroes) {
                 const level = heroLevelForNight(s, id);

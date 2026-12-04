@@ -1,5 +1,6 @@
 import { CARD_DRAW } from "../config/CardDrawConfig";
 import { openingDrawPending } from "../game/CardDraw";
+import type { BattleSimulation } from "../game/BattleSimulation";
 import { ResourcePreparation } from "../platform/ResourcePreparation";
 import type { HeroDrawCue } from "../config/AudioConfig";
 import { drawNightResourcePanel } from "./panels/ResourcePanel";
@@ -39,6 +40,7 @@ import { TacticNotices } from "./TacticNotices";
 import { tacticActionReady } from "./panels/TacticLoadoutPanels";
 import { drawBoot, drawSessionPanel } from "./panels/SessionPanels";
 import { TRAVELER_TITLE } from "./panels/TravelerPanel";
+import { SHOP_DRAW_TAB } from "./panels/CardDrawNavigation";
 /** 会话到表现的唯一刷新入口；各表现模块不自行订阅 changed，避免同步命令导致重复刷新。 */
 export class GameView {
     readonly root = new Laya.Sprite();
@@ -51,6 +53,8 @@ export class GameView {
     private openingGuide = new OpeningGuide(this.art, this.ui);
     private familyGuideDone = { marriage: false, birth: false };
     private guideInventory: ReturnType<typeof backpackInventory>;
+    private dismissedCastGuideIn: BattleSimulation | null = null;
+    private dismissCastGuide = () => { this.dismissedCastGuideIn = this.game.battle; };
     private weakGuides = {
         start: new StarterGuide(this.game.guides.track("nightAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.firstNight }]),
         cast: new StarterGuide(this.game.guides.track("castAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.cast }]),
@@ -283,7 +287,7 @@ export class GameView {
             return true;
         }
         const target = (name: string | RegExp) => guideButton(this.overlay, name);
-        let sprite: Laya.Sprite | undefined, copy: string;
+        let sprite: Laya.Sprite | undefined, copy: string, activate: (() => void) | undefined;
         if (panel?.type === "heroDraw") {
             sprite = target("CardDrawDone");
             copy = sprite ? openingDrawPending(s) ? "返回商城，点「单抽」。" : "三类奖励已到账。先去合成英雄。"
@@ -298,7 +302,13 @@ export class GameView {
                 sprite ??= target("OpenCardShop");
             } else {
                 sprite = this.hud.featureTarget("ShopButton");
-                copy = sprite?.name === "ShopButton" ? "打开商城，完成第一次单抽。" : "打开「功能」，找到商城。";
+                if (sprite?.name === "ShopButton") {
+                    copy = "打开商城的抽卡页，完成第一次单抽。";
+                    activate = () => {
+                        this.playClick();
+                        this.panels.open({ type: "shop", tab: SHOP_DRAW_TAB });
+                    };
+                } else copy = "打开「功能」，找到商城。";
             }
         } else if (!selectedHeroes(s).length) {
             if (panel?.type === "spendConfirm") {
@@ -323,10 +333,11 @@ export class GameView {
             copy = sprite?.name === "TacticsButton" ? "打开战技，装配首抽获得的能力。" : "打开「功能」，找到战技。";
         }
         // 村委会入口和行人可能重叠。此步骤指定建筑本身，避免点中恰好走过的村民。
-        this.openingGuide.show(this.layout, copy, sprite, sprite?.name === HERO_COMMITTEE_PROP ? { activate: () => {
+        if (sprite?.name === HERO_COMMITTEE_PROP) activate = () => {
             this.playClick();
             this.panels.open({ type: "heroCommittee" });
-        } } : undefined);
+        };
+        this.openingGuide.show(this.layout, copy, sprite, activate ? { activate } : undefined);
         return true;
     }
 
@@ -357,6 +368,7 @@ export class GameView {
 
     private updateGuides(active: boolean, delta: number) {
         const s = this.game.state, panel = this.panels.current, battle = this.game.battle;
+        if (this.dismissedCastGuideIn !== battle) this.dismissedCastGuideIn = null;
         const free = active && !!s && !this.results.active && !actionHintsBlocked(this.game);
         const opening = this.updateOpeningGuide(free);
         const target = (name: string | RegExp) => guideButton(this.overlay, name);
@@ -368,19 +380,11 @@ export class GameView {
         const step = (guide: Guide, copy: string, node?: Laya.Sprite) => { steps[guide] = { copy, node }; };
         if (canPrompt && s) {
             const type = panel?.type, back = panel?.back?.type;
-            if (s.completed === 0 && s.openingGuide?.complete) {
-                if (day) step("start", VILLAGE_TIPS.firstNight, this.hud.startButton);
-                else if (type === "start") {
-                    const start = target("button:开始守夜"), retry = target("button:重试准备守夜");
-                    if (start || retry) step("start", start ? "核对今晚的阵容，点底部「开始守夜」正式开战。"
-                        : "点「重试准备守夜」，资源就绪后再点「开始守夜」。", start ?? retry);
-                } else if (type === "nightDetails" && back === "start") {
-                    step("start", "看完敌情后返回备战，再点底部「开始守夜」。", target("PanelBack"));
-                }
-            }
+            if (day && s.completed === 0 && s.openingGuide?.complete)
+                step("start", VILLAGE_TIPS.firstNight, this.hud.startButton);
             const equipped = battle?.tactics[0];
             if (!this.overlay.numChildren && s.completed === 0 && equipped?.id === DEFAULT_TACTIC &&
-                this.game.canCast(equipped.id) && battle.shots.length > 0)
+                battle !== this.dismissedCastGuideIn && battle.towerHasFired && this.game.canCast(equipped.id))
                 step("cast", VILLAGE_TIPS.cast, guideButton(this.hud.node, `button:${equipped.name}`));
 
             const buildIndex = s.towers.findIndex((_, i) => towerActionHints(s, i, false).build);
@@ -447,7 +451,7 @@ export class GameView {
         for (const key of ["start", "cast", "build", "people", "items", "essence", "star", "slot"] as const) {
             const option = !prompting ? steps[key] : undefined;
             const guide = this.weakGuides[key];
-            guide.follow(option?.copy, this.layout, option?.node);
+            guide.follow(option?.copy, this.layout, option?.node, key === "cast" ? this.dismissCastGuide : undefined);
             prompting ||= guide.node.visible;
         }
         const life = this.weakGuides.life;

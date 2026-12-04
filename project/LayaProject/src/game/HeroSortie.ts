@@ -83,7 +83,7 @@ export class HeroSortie {
         private readonly road: BattleRoad = legacyRoad, private readonly intense: HeroCombatMode = false, fightScale = 1, movement?: number,
         whirl?: { pace: number; seed: number; day: number; rules: ZhizhuoWhirlRules },
         private readonly skillClock?: HeroSkillClock, private readonly chainChance: number = HERO_SKILLS.songlei.chance,
-        readonly singleParalysis = false) {
+        readonly singleParalysis = false, readonly singleStrike = false) {
         const pace = extended === SLOWER_HERO_SORTIE ? HERO.slowerPace : 1;
         const legacyMovement = (extended ? HERO.extendedMovementScale : reinforced ? HERO.movementScale : 1) * pace;
         const walk = movement === undefined ? HERO.walkSpeed * legacyMovement : HERO.steadyMovement.walk * movement;
@@ -99,7 +99,7 @@ export class HeroSortie {
         const paceOfAttack = this.electric ? (action?.electricInterval ?? 1)
             : (straightHeroEffects(intense)?.bottleInterval ?? 1);
         this.attackTicks = Math.round((this.electric ? SONGLEI.interval : solo ? HERO.duel.interval : HERO.attackSeconds) * paceOfAttack / RULE.step);
-        const strikeFrames = actorId === HERO.actorId && whirl
+        const strikeFrames = singleStrike ? HERO.strikeFrames.slice(0, 1) : actorId === HERO.actorId && whirl
             ? HERO.strikeFrames.slice(0, ZHIZHUO_WHIRL.strikesPerSwing) : HERO.strikeFrames;
         this.strikeTicks = strikeFrames.map(frame => Math.ceil(this.attackTicks * frame / HERO.attackFrames));
         if (actorId === HERO.actorId && whirl) {

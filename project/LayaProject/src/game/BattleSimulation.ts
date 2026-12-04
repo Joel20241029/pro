@@ -98,6 +98,8 @@ export class BattleSimulation {
     tactic?: TacticDefinition;
     enemies: Enemy[] = [];
     shots: Shot[] = [];
+    /** 本场守夜是否已有防塔开火，供首夜提示使用，不随弹道表现的清理重置。 */
+    towerHasFired = false;
     feedback: CombatFeedback[] = [];
     tick = 0;
     /** 累计有效齐射次数，仅供音效观察；分裂的三枚弹体仍计一次，不影响伤害或快照。 */
@@ -198,12 +200,17 @@ export class BattleSimulation {
             const timing = departure(id);
             return timing ? { ...timing, ...HERO_TEAM.profiles[id] } : undefined;
         };
-        const melee = (id: typeof HERO.actorId | typeof SONGLEI.actorId) => new HeroSortie(
-            night.heroAttack?.[id] ?? heroStrikeDamage(state.day, state.wave.rhythm, modern, id === SONGLEI.actorId, balanced),
-            night.reinforcedEnemies === true, night.extendedHeroSortie, modern, id, tour(id), this.road, intense, fightScale, heroMovement,
-            id === HERO.actorId && night.zhizhuoWhirl !== undefined
-                ? { pace: this.normalPace, seed: state.rng.world, day: state.day, rules: night.zhizhuoWhirl } : undefined,
-            skillClock, songleiChainChance(night.heroSkills), id === SONGLEI.actorId && this.percentCombat);
+        const melee = (id: typeof HERO.actorId | typeof SONGLEI.actorId) => {
+            const electric = id === SONGLEI.actorId;
+            const singleStrike = electric && night.songleiStrike === SONGLEI.singleStrike.rule;
+            const base = night.heroAttack?.[id] ?? heroStrikeDamage(state.day, state.wave.rhythm, modern, electric, balanced);
+            // 实例的命中伤害同时供组队索敌读取。存档仍保留升星后的基础值。
+            return new HeroSortie(singleStrike ? base * SONGLEI.singleStrike.damageMultiplier : base,
+                night.reinforcedEnemies === true, night.extendedHeroSortie, modern, id, tour(id), this.road, intense, fightScale, heroMovement,
+                id === HERO.actorId && night.zhizhuoWhirl !== undefined
+                    ? { pace: this.normalPace, seed: state.rng.world, day: state.day, rules: night.zhizhuoWhirl } : undefined,
+                skillClock, songleiChainChance(night.heroSkills), electric && (singleStrike || this.percentCombat), singleStrike);
+        };
         // 保持旧夜读取单个近战实例的接口。组队时宋磊有独立的出战状态。
         this.hero = hasHero(HERO.actorId) ? melee(HERO.actorId) : !team && hasHero(SONGLEI.actorId) ? melee(SONGLEI.actorId) : null;
         this.songLei = team && hasHero(SONGLEI.actorId) ? melee(SONGLEI.actorId) : null;
@@ -679,6 +686,7 @@ export class BattleSimulation {
                         }
                 }
                 const shot: Shot = { tower: i, x: center.x, y: center.y, kind: tower.kind, tick: this.tick, empowered };
+                this.towerHasFired = true;
                 this.shots.push(shot);
                 this.feedback.push({ type: "shot", shot, target: target.seq, hurt: hurt.map(e => ({ ...e })), ...(slowed?.length ? { slowed } : {}) });
             }

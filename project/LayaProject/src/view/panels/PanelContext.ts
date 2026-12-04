@@ -45,7 +45,7 @@ export type Panel = {
     rowOrder?: string[];
     /** 战技详情/战前返回链仅用于当前面板，保存失败时保留，成功后按来源导航。 */
     back?: Panel;
-    pendingTactic?: { id: string | null; slot: number };
+    pendingTactic?: { id: string | null; slot: number; openingEquip: boolean };
     /** 仅控制这一扇骰子弹窗的表现。实际结果由村庄事务提交。 */
     rewardDiceAnimationDone?: true;
     /** 只在这次购买的存档提交成功后选中新槽。 */

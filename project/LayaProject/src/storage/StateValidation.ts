@@ -21,7 +21,7 @@ import { ADULT_APPEARANCE, ENEMIES, RULE, TOWERS, TRAITS } from "../game/GameCon
 import { GameState, isElder, isWorkingAdult, isAvailableAdult, Person } from "../game/GameState";
 import { HERO_CARDS } from "../config/HeroCardConfig";
 import { HERO, ZHIZHUO_WHIRL } from "../config/HeroConfig";
-import { isHeroSkillRules } from "../config/HeroSkillConfig";
+import { HERO_SKILL_RULES, isHeroSkillRules } from "../config/HeroSkillConfig";
 import { CARD_DRAW, PAID_OPENING_DRAW, PATROL_SKILL_CARDS } from "../config/CardDrawConfig";
 import { isTacticCard, type CardBatch } from "../game/CardDraw";
 import { patrolSkillStars, selectedPatrolMode } from "../game/PatrolSkills";
@@ -286,6 +286,8 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
                 s.night.zhizhuoWhirl === ZHIZHUO_WHIRL.rules) &&
             heroes.includes(HERO.actorId) && s.night.paceRules === NIGHT_PACE.rules,
             "本夜智卓旋风快照无效");
+        check(s.night.songleiStrike === undefined || s.night.songleiStrike === SONGLEI.singleStrike.rule &&
+            heroes.includes(SONGLEI.actorId) && s.night.heroSkills === HERO_SKILL_RULES, "本夜宋磊出招快照无效");
         const summon = s.night.xuchao;
         check(heroes.includes(XUCHAO.actorId)
             ? !!summon && isXuchaoRules(summon.rules) && int(summon.summonDamage, 1) &&

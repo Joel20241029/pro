@@ -2464,6 +2464,81 @@
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "contactFrame": 2
+    },
+    {
+      "id": "hero_songlei_down_single_attack",
+      "frameIds": [
+        "hero_songlei_down_single_attack_0",
+        "hero_songlei_down_single_attack_1",
+        "hero_songlei_down_single_attack_2",
+        "hero_songlei_down_single_attack_3"
+      ],
+      "frameCount": 4,
+      "fps": 4,
+      "loop": false,
+      "restFrame": "hero_songlei_down_idle",
+      "category": "characters",
+      "mapping": "songlei",
+      "canvas": {
+        "w": 126,
+        "h": 126
+      },
+      "pivot": {
+        "x": 63.00000000000001,
+        "y": 117.25000000000001
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "contactFrame": 1
+    },
+    {
+      "id": "hero_songlei_up_single_attack",
+      "frameIds": [
+        "hero_songlei_up_single_attack_0",
+        "hero_songlei_up_single_attack_1",
+        "hero_songlei_up_single_attack_2",
+        "hero_songlei_up_single_attack_3"
+      ],
+      "frameCount": 4,
+      "fps": 4,
+      "loop": false,
+      "restFrame": "hero_songlei_up_idle",
+      "category": "characters",
+      "mapping": "songlei",
+      "canvas": {
+        "w": 126,
+        "h": 126
+      },
+      "pivot": {
+        "x": 63.00000000000001,
+        "y": 117.25000000000001
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "contactFrame": 1
+    },
+    {
+      "id": "hero_songlei_right_single_attack",
+      "frameIds": [
+        "hero_songlei_right_single_attack_0",
+        "hero_songlei_right_single_attack_1",
+        "hero_songlei_right_single_attack_2",
+        "hero_songlei_right_single_attack_3"
+      ],
+      "frameCount": 4,
+      "fps": 4,
+      "loop": false,
+      "restFrame": "hero_songlei_right_idle",
+      "category": "characters",
+      "mapping": "songlei",
+      "canvas": {
+        "w": 126,
+        "h": 126
+      },
+      "pivot": {
+        "x": 63.00000000000001,
+        "y": 117.25000000000001
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "contactFrame": 1
     }
   ],
   "walkDirections": {

@@ -1,0 +1,13 @@
+{
+  "appid": "wx46e59dc5dc95b52f",
+  "projectname": "DaiDaiVillage",
+  "compileType": "game",
+  "libVersion": "latest",
+  "setting": {
+    "urlCheck": true,
+    "es6": false,
+    "postcss": true,
+    "minified": false,
+    "newFeature": true
+  }
+}

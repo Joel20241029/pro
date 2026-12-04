@@ -124,6 +124,7 @@ export interface GameState {
         /** 已升级参战英雄的基础攻击，按开战时的整数值重演。 */
         heroAttack?: Partial<Record<HeroChoice, number>>;
         zhizhuoWhirl?: ZhizhuoWhirlRules;
+        songleiStrike?: typeof SONGLEI.singleStrike.rule;
         heroSkills?: HeroSkillRules;
         xuchao?: XuchaoNight;
         heroFieldRules?: typeof HERO_FIELD.rules | typeof HERO_FIELD.stableRules | typeof HERO_FIELD.continuousRules;

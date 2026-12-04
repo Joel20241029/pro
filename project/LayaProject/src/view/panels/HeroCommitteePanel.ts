@@ -79,7 +79,11 @@ const ROSTER: readonly RosterEntry[] = [
         lore: DELIVERY.lore },
     { id: SONGLEI.actorId, name: SONGLEI.name, spritePrefix: SONGLEI.spritePrefix,
         skill: SONGLEI.attackName,
-        describe: (s, attack) => (usesPercentCombat(s.night) ? [
+        describe: (s, attack) => (!s.night || s.night.songleiStrike === SONGLEI.singleStrike.rule ? [
+            `胸前单棍击中一只怪物，伤害 ${amount(attack ?? heroStrikeDamage(s.day, s.wave?.rhythm, true, true) * SONGLEI.singleStrike.damageMultiplier)}`,
+            `命中有 ${SKILL.songlei.chance}% 概率麻痹，普通怪 ${SKILL.songlei.duration} 秒，首领 ${SKILL.songlei.bossDuration} 秒`,
+            "每只怪物最多被麻痹一次"
+        ] : usesPercentCombat(s.night) ? [
             `每次只击中一只怪物，单棍伤害 ${amount(attack ?? heroStrikeDamage(s.day, s.wave?.rhythm, true, true))}`,
             `命中有 ${SKILL.songlei.chance}% 概率麻痹，普通怪 ${SKILL.songlei.duration} 秒，首领 ${SKILL.songlei.bossDuration} 秒`,
             "每只怪物最多被麻痹一次"
@@ -234,7 +238,9 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
         const generation = collection?.generations[hero.id] ?? 0;
         const avatar = HERO_CARD_ROSTER.find(entry => entry.actorId === hero.id)!.portrait;
         const cost = life ? heroStarCardCost(life.stars) : HERO_CARDS.recruitCards;
-        const attack = life ? heroAttackAt(hero.id, life.stars, s.wave?.rhythm) : undefined;
+        const singleStrike = hero.id === SONGLEI.actorId && (!s.night || s.night.songleiStrike === SONGLEI.singleStrike.rule);
+        const multiplier = singleStrike ? SONGLEI.singleStrike.damageMultiplier : 1;
+        const attack = life ? heroAttackAt(hero.id, life.stars, s.wave?.rhythm) * multiplier : undefined;
         const aging = !!life && heroIsElder(life);
         const lifeText = life ? `第 ${life.generation} 代 · ${life.stars} 星 · ${aging ? "衰老" : "健壮"} · 剩 ${life.years} 夜` : "";
         const card = new Laya.Sprite();
@@ -270,8 +276,9 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
         const stats = line(life ? lifeText : unlocked ? "等待合成下一代" : "合成后解锁资料与立绘", detail ? 62 : 68, lifeColor);
         stats.name = "HeroLifeStats";
         if (!detail) {
-            const nextAttack = life ? heroAttackAt(hero.id, life.stars + 1, s.wave?.rhythm) : undefined;
-            const skill = hero.id === HERO.actorId && s.night && !s.night.zhizhuoWhirl ? HERO.legacyAttackName : hero.skill;
+            const nextAttack = life ? heroAttackAt(hero.id, life.stars + 1, s.wave?.rhythm) * multiplier : undefined;
+            const skill = singleStrike ? SONGLEI.singleStrike.attackName
+                : hero.id === HERO.actorId && s.night && !s.night.zhizhuoWhirl ? HERO.legacyAttackName : hero.skill;
             if (unlocked) line(attack === undefined ? skill : `基础攻击 ${amount(attack)} · ${skill}`, 104, C.ink);
             const progress = line(`同名卡 ${amount(count)} / ${amount(cost)}`, unlocked ? 139 : 119, count >= cost ? C.green : C.muted);
             progress.name = "HeroCardProgress";

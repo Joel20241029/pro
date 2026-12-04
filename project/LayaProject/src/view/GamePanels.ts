@@ -202,10 +202,18 @@ export class GamePanels implements PanelContext {
             }
         }
         if (p.pendingTactic && !this.game.saves.pending) {
-            const { id, slot } = p.pendingTactic;
+            const { id, slot, openingEquip } = p.pendingTactic;
             const accepted = !this.game.error && equippedTactics(s)[slot] === id;
             delete p.pendingTactic;
-            if (accepted && id) { this.finishGuide("tacticAction"); this.markTacticRead(id); }
+            if (accepted && id) {
+                this.finishGuide("tacticAction");
+                this.markTacticRead(id);
+                if (openingEquip && s.openingGuide?.complete) {
+                    this.current = null;
+                    this.game.resume("CHOICE");
+                    return;
+                }
+            }
         }
         if (((p.type === "patrolModes" && p.id) || (p.type === "patrolUpgrade" && p.pendingPatrolLevel !== undefined)) && !this.game.saves.pending) {
             const applied = p.type === "patrolModes" ? s.patrol.mode === p.id : s.patrol.level === p.pendingPatrolLevel;

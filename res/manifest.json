@@ -102,8 +102,8 @@
     "bundles/music/hero_draw_pop.mp3",
     "bundles/music/hero_draw_reveal.mp3"
   ],
-  "assetCount": 775,
-  "runtimeAssetCount": 714,
+  "assetCount": 787,
+  "runtimeAssetCount": 726,
   "reserveAssetCount": 61,
   "assets": [
     {
@@ -30851,8 +30851,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 70,
-        "y": 542,
+        "x": 141,
+        "y": 2,
         "w": 69,
         "h": 102
       },
@@ -31026,8 +31026,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 156,
-        "y": 632,
+        "x": 214,
+        "y": 2,
         "w": 67,
         "h": 101
       },
@@ -31120,8 +31120,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 164,
-        "y": 737,
+        "x": 216,
+        "y": 213,
         "w": 67,
         "h": 101
       },
@@ -31214,8 +31214,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 146,
-        "y": 212,
+        "x": 218,
+        "y": 107,
         "w": 67,
         "h": 101
       },
@@ -31308,8 +31308,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 146,
-        "y": 317,
+        "x": 285,
+        "y": 2,
         "w": 67,
         "h": 101
       },
@@ -31402,8 +31402,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 73,
-        "y": 2,
+        "x": 138,
+        "y": 648,
         "w": 74,
         "h": 101
       },
@@ -31496,8 +31496,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 73,
-        "y": 212,
+        "x": 141,
+        "y": 322,
         "w": 69,
         "h": 101
       },
@@ -31590,8 +31590,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 73,
-        "y": 317,
+        "x": 143,
+        "y": 216,
         "w": 69,
         "h": 101
       },
@@ -31684,8 +31684,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 2,
-        "y": 650,
+        "x": 73,
+        "y": 110,
         "w": 69,
         "h": 102
       },
@@ -31778,8 +31778,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 217,
-        "y": 212,
+        "x": 216,
+        "y": 648,
         "w": 66,
         "h": 101
       },
@@ -31872,8 +31872,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 221,
-        "y": 107,
+        "x": 219,
+        "y": 531,
         "w": 66,
         "h": 101
       },
@@ -31966,8 +31966,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 222,
-        "y": 2,
+        "x": 288,
+        "y": 423,
         "w": 66,
         "h": 101
       },
@@ -32060,8 +32060,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 71,
-        "y": 434,
+        "x": 73,
+        "y": 216,
         "w": 66,
         "h": 102
       },
@@ -32154,8 +32154,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 284,
-        "y": 422,
+        "x": 358,
+        "y": 212,
         "w": 65,
         "h": 101
       },
@@ -32248,7 +32248,7 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 217,
+        "x": 357,
         "y": 317,
         "w": 65,
         "h": 101
@@ -32342,8 +32342,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 75,
-        "y": 648,
+        "x": 70,
+        "y": 862,
         "w": 77,
         "h": 101
       },
@@ -32436,8 +32436,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 83,
-        "y": 753,
+        "x": 138,
+        "y": 543,
         "w": 77,
         "h": 101
       },
@@ -32531,7 +32531,7 @@
       "atlasPage": "heroes_0",
       "atlasRect": {
         "x": 151,
-        "y": 107,
+        "y": 753,
         "w": 66,
         "h": 101
       },
@@ -32624,8 +32624,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 235,
-        "y": 737,
+        "x": 289,
+        "y": 107,
         "w": 67,
         "h": 101
       },
@@ -32718,8 +32718,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 287,
-        "y": 212,
+        "x": 429,
+        "y": 107,
         "w": 68,
         "h": 100
       },
@@ -32812,8 +32812,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 291,
-        "y": 107,
+        "x": 495,
+        "y": 2,
         "w": 68,
         "h": 100
       },
@@ -32906,8 +32906,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 141,
-        "y": 422,
+        "x": 214,
+        "y": 321,
         "w": 68,
         "h": 101
       },
@@ -33000,8 +33000,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 73,
-        "y": 107,
+        "x": 139,
+        "y": 428,
         "w": 74,
         "h": 101
       },
@@ -33094,8 +33094,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 213,
-        "y": 422,
+        "x": 217,
+        "y": 426,
         "w": 67,
         "h": 101
       },
@@ -33188,8 +33188,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 215,
-        "y": 527,
+        "x": 286,
+        "y": 318,
         "w": 67,
         "h": 101
       },
@@ -33282,8 +33282,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 227,
-        "y": 632,
+        "x": 287,
+        "y": 212,
         "w": 67,
         "h": 101
       },
@@ -33444,8 +33444,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 434,
-        "y": 722,
+        "x": 567,
+        "y": 730,
         "w": 69,
         "h": 98
       },
@@ -33530,12 +33530,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 474,
-        "y": 824,
-        "w": 98,
-        "h": 69
+        "x": 640,
+        "y": 730,
+        "w": 69,
+        "h": 98
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_delivery_down_walk_0"
     },
@@ -33617,8 +33616,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 499,
-        "y": 416,
+        "x": 655,
+        "y": 832,
         "w": 69,
         "h": 98
       },
@@ -34051,12 +34050,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 576,
-        "y": 824,
-        "w": 98,
-        "h": 68
+        "x": 501,
+        "y": 208,
+        "w": 68,
+        "h": 98
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_delivery_right_idle"
     },
@@ -34138,8 +34136,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 516,
-        "y": 309,
+        "x": 570,
+        "y": 310,
         "w": 68,
         "h": 98
       },
@@ -34224,8 +34222,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 789,
-        "y": 707,
+        "x": 800,
+        "y": 434,
         "w": 97,
         "h": 68
       },
@@ -34572,11 +34570,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 357,
-        "y": 526,
-        "w": 63,
-        "h": 99
+        "x": 493,
+        "y": 943,
+        "w": 99,
+        "h": 63
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_delivery_up_idle"
     },
@@ -34658,8 +34657,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 721,
-        "y": 2,
+        "x": 645,
+        "y": 206,
         "w": 63,
         "h": 98
       },
@@ -35464,8 +35463,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 499,
-        "y": 105,
+        "x": 567,
+        "y": 628,
         "w": 72,
         "h": 98
       },
@@ -35484,7 +35483,7 @@
         "x": 63.00000000000001,
         "y": 117.25000000000001
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/down_walk.png",
       "sourceRect": {
         "x": 432,
         "y": 0,
@@ -35504,7 +35503,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -35519,26 +35518,26 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
-        "sourceHash": "846ceaac18792d1b2b6981411a442ab84ea3f13009e2a0adee3c3b1f8e6be3d1",
-        "sourceCellRgbaHash": "b18f7f4bdedda72e67a99b96e0ecc4a0373298cc90874b03c356cf89d9a54d04",
-        "outputHash": "22964cf80287457e613b606dbdb1b6498645f20e27ea8ad0d8f02aa1e3d9af97"
+        "source": "source/rendered2d/production/songlei/single-strike/down_walk.png",
+        "sourceHash": "716e3b3e8f36d74ec5af0622f6fd5fb4b9cfc122ae58a4d1cab5a9872bd18b11",
+        "sourceCellRgbaHash": "148f38c50ec5657ce5cfe65251be259a4e011723af9788d923eaee6f35e23177",
+        "outputHash": "ce1be52f92012f40cd6c1e4c2f123dacac70ee0be83ea62a84be77f85492e371"
       },
       "groundContact": {
-        "x": 63.29166666666667,
+        "x": 53.083333333333336,
         "y": 117.25000000000001
       },
       "atlasGroup": "heroes",
-      "bytes": 19134,
-      "sha256": "6038f5e1bac70d4317a7e1de554d8eb4672a7703d4e2592177a4aee3660c56e5",
+      "bytes": 18715,
+      "sha256": "6b6021c2fb4c13449a2ff55c00d45a98465ca5feff4d58af71f82e117ca15ff9",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 126,
         "h": 126
       },
       "trimOffset": {
-        "x": 27,
-        "y": 22
+        "x": 28,
+        "y": 20
       },
       "atlasTrim": true,
       "displaySize": {
@@ -35550,10 +35549,10 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 500,
-        "y": 2,
-        "w": 72,
-        "h": 98
+        "x": 286,
+        "y": 636,
+        "w": 70,
+        "h": 100
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_down_walk_0"
@@ -35636,8 +35635,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 297,
-        "y": 202,
+        "x": 2,
+        "y": 902,
         "w": 71,
         "h": 96
       },
@@ -35656,7 +35655,7 @@
         "x": 63.00000000000001,
         "y": 117.25000000000001
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/down_walk.png",
       "sourceRect": {
         "x": 216,
         "y": 0,
@@ -35676,7 +35675,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -35691,18 +35690,18 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
-        "sourceHash": "846ceaac18792d1b2b6981411a442ab84ea3f13009e2a0adee3c3b1f8e6be3d1",
-        "sourceCellRgbaHash": "e872f882920294e0d53f42779ac1e2b342887628df9647b57aa81407aac04134",
-        "outputHash": "187f351724afab760ebe60328c19dec5a3595cec4587a49c59045589a66d8797"
+        "source": "source/rendered2d/production/songlei/single-strike/down_walk.png",
+        "sourceHash": "716e3b3e8f36d74ec5af0622f6fd5fb4b9cfc122ae58a4d1cab5a9872bd18b11",
+        "sourceCellRgbaHash": "2d4a77013acf6f59f3d5936a4a9ee2ed1bae544eae7ef91b72a0725bb344e573",
+        "outputHash": "f3660a1a6b081d976f7f869979ebb1a024b255033e09745c9a4d9eefbe68f5e0"
       },
       "groundContact": {
-        "x": 72.625,
+        "x": 52.79166666666667,
         "y": 117.25000000000001
       },
       "atlasGroup": "heroes",
-      "bytes": 18849,
-      "sha256": "75617c8a1e6f02d399dfe8bc699c10a4cb9c322b064f60656e29d2a0fa15ac3b",
+      "bytes": 18699,
+      "sha256": "ebd3d8d9d8215178d6be49551f4cd0cc5878bd6cd5260a4e8bebf82222f502fe",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 126,
@@ -35710,7 +35709,7 @@
       },
       "trimOffset": {
         "x": 28,
-        "y": 22
+        "y": 20
       },
       "atlasTrim": true,
       "displaySize": {
@@ -35722,10 +35721,10 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 424,
-        "y": 416,
-        "w": 71,
-        "h": 98
+        "x": 289,
+        "y": 528,
+        "w": 70,
+        "h": 100
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_down_walk_1"
@@ -35808,8 +35807,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 390,
-        "y": 604,
+        "x": 83,
+        "y": 102,
         "w": 83,
         "h": 95
       },
@@ -35828,7 +35827,7 @@
         "x": 63.00000000000001,
         "y": 117.25000000000001
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-idle.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/up_idle.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -35848,7 +35847,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -35863,26 +35862,26 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-idle.png",
-        "sourceHash": "c077c0d17126eb2c34aee351fc5f90fa9d5bfb56c0e1b42fd1c2fb9138269eda",
-        "sourceCellRgbaHash": "2fb69d0aea8d8d1e5f0f2e49d1fee0e8ff0317f7b98772f79b546695b3a5e7e5",
-        "outputHash": "191a9f790c284f69c4705b8fdc80a671e36c8205b48b5dc58234ae2c230cec6c"
+        "source": "source/rendered2d/production/songlei/single-strike/up_idle.png",
+        "sourceHash": "2e66ff855708c0d416cd2b94a35baa85857ac7280f4861cf5457da9618993d32",
+        "sourceCellRgbaHash": "2b7e1d7a6b7b5499a25d54e39ff7dbf8045473fb8ba83f81ffea7afacdbf0f13",
+        "outputHash": "2e66ff855708c0d416cd2b94a35baa85857ac7280f4861cf5457da9618993d32"
       },
       "groundContact": {
-        "x": 63.00000000000001,
-        "y": 117.83333333333334
+        "x": 61.25000000000001,
+        "y": 117.25000000000001
       },
       "atlasGroup": "heroes",
-      "bytes": 16745,
-      "sha256": "b855b41040ca5fe05cf0c0687c9f2c0a7d411cdb021a89e1f5ea12c6bee837cc",
+      "bytes": 14741,
+      "sha256": "150d83f4bdc6afb9db69431744c3d0002b51767a6f55456e0405160161fc092c",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 126,
         "h": 126
       },
       "trimOffset": {
-        "x": 33,
-        "y": 22
+        "x": 31,
+        "y": 20
       },
       "atlasTrim": true,
       "displaySize": {
@@ -35894,10 +35893,10 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 711,
-        "y": 410,
-        "w": 61,
-        "h": 98
+        "x": 433,
+        "y": 525,
+        "w": 64,
+        "h": 100
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_up_idle"
@@ -35914,7 +35913,7 @@
         "x": 63.00000000000001,
         "y": 117.25000000000001
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/up_walk.png",
       "sourceRect": {
         "x": 216,
         "y": 0,
@@ -35934,7 +35933,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -35949,26 +35948,26 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
-        "sourceHash": "778d58be92920c7dc323f81cb20c17ffec0e14a89ec010ade5696fd71428b847",
-        "sourceCellRgbaHash": "66a104bc582cc87206f519383eec4b43430b34f473240af2d3fff4b365990bdc",
-        "outputHash": "29598425d480701afcbcd096ded11a777d595e2dbd9a87064f0b48c47e6fbaf1"
+        "source": "source/rendered2d/production/songlei/single-strike/up_walk.png",
+        "sourceHash": "14dc81c6ba83678c83b4c7661c27a1ac4eba8ceb27f48827a40f1776cc07c40c",
+        "sourceCellRgbaHash": "c60d8504437e2cd0fcce3e82e6d28175844bd03da7600f3bd304a79c0086fd50",
+        "outputHash": "2b03d754dfd99eccfc80721d736e70c3edcae7cc43c5b8641efc378fb73c4740"
       },
       "groundContact": {
-        "x": 53.375,
-        "y": 117.83333333333334
+        "x": 73.5,
+        "y": 117.25000000000001
       },
       "atlasGroup": "heroes",
-      "bytes": 15913,
-      "sha256": "004ab9183008b43d77d22dfe5e13c9c1009cec3cbbe8fd4a114d9f32691006dc",
+      "bytes": 16078,
+      "sha256": "79490f7f51c79eb7c7fdc8b70a22468878a0e2d3354d61810c2976d9ece72551",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 126,
         "h": 126
       },
       "trimOffset": {
-        "x": 32,
-        "y": 22
+        "x": 31,
+        "y": 16
       },
       "atlasTrim": true,
       "displaySize": {
@@ -35980,10 +35979,10 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 727,
-        "y": 308,
-        "w": 61,
-        "h": 98
+        "x": 2,
+        "y": 543,
+        "w": 64,
+        "h": 104
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_up_walk_0"
@@ -36066,11 +36065,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 706,
-        "y": 513,
-        "w": 61,
-        "h": 98
+        "x": 846,
+        "y": 69,
+        "w": 98,
+        "h": 61
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_up_attack_0"
     },
@@ -36086,7 +36086,7 @@
         "x": 63.00000000000001,
         "y": 117.25000000000001
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/up_walk.png",
       "sourceRect": {
         "x": 432,
         "y": 0,
@@ -36106,7 +36106,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -36121,26 +36121,26 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
-        "sourceHash": "778d58be92920c7dc323f81cb20c17ffec0e14a89ec010ade5696fd71428b847",
-        "sourceCellRgbaHash": "6ba40705dbe65fd8de2422528a0aaaedbf044c104784d63bc0a66874d72d14ff",
-        "outputHash": "6c55b750749e8684a70537b8574c192992f42b1335d9df53e32787e9de6319fa"
+        "source": "source/rendered2d/production/songlei/single-strike/up_walk.png",
+        "sourceHash": "14dc81c6ba83678c83b4c7661c27a1ac4eba8ceb27f48827a40f1776cc07c40c",
+        "sourceCellRgbaHash": "e324b68d7022a69d0decb050fcfcf2a62a8e8167017b359c12559ddbab0f5330",
+        "outputHash": "246e2f044fcb1cb6b083bdb695eb7b23e3fc42033c194badc3485d0c1eaf1a8b"
       },
       "groundContact": {
-        "x": 62.12500000000001,
-        "y": 117.83333333333334
+        "x": 73.5,
+        "y": 117.25000000000001
       },
       "atlasGroup": "heroes",
-      "bytes": 16256,
-      "sha256": "1c53b804626df9c381e695520dbe5fd0628c880b96cb662bb197ab0431a2920f",
+      "bytes": 15950,
+      "sha256": "0a71e2690b3d182fbe33d5ae4fdb229b506a2bcd95afd8e7129f84e14d454a26",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 126,
         "h": 126
       },
       "trimOffset": {
-        "x": 33,
-        "y": 22
+        "x": 31,
+        "y": 16
       },
       "atlasTrim": true,
       "displaySize": {
@@ -36152,10 +36152,10 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 306,
-        "y": 734,
-        "w": 61,
-        "h": 99
+        "x": 2,
+        "y": 651,
+        "w": 64,
+        "h": 104
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_up_walk_1"
@@ -36238,8 +36238,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 139,
-        "y": 2,
+        "x": 2,
+        "y": 302,
         "w": 76,
         "h": 96
       },
@@ -36322,14 +36322,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 2,
-        "y": 507,
+        "x": 710,
+        "y": 615,
         "w": 63,
         "h": 97
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_right_idle"
     },
     {
@@ -36344,18 +36344,18 @@
         "x": 63.00000000000001,
         "y": 117.25000000000001
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/right_walk.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 432,
-        "h": 432
+        "w": 216,
+        "h": 216
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 432,
-        "h": 432
+        "w": 216,
+        "h": 216
       },
       "nineSlice": null,
       "mapping": "songlei",
@@ -36364,7 +36364,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -36379,26 +36379,26 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
-        "sourceHash": "b8963ae9ee934ecf516e428a32b60e3ebefe9aeb93109b4552746598860ce547",
-        "sourceCellRgbaHash": "b97d010db9056e65f42eb48a525879e6d11d03ffaa20b1a52353a58a66608fe9",
-        "outputHash": "d75543da6ce23df13ff50a2a9c47f82df334ad928f4eb7ccf39b9433b2d5f525"
+        "source": "source/rendered2d/production/songlei/single-strike/right_walk.png",
+        "sourceHash": "80287080ba2a7f24786cfe296e11d82fe99e31a2e45bc70273bb0f4aca5990bd",
+        "sourceCellRgbaHash": "6424f1c7f1ffbcc863238a3efff5bea5e176b2d6ec76927fef3e9189454c8cf7",
+        "outputHash": "835dc1f6665c31c50d5438b7a5ee17ce0ef3339c7e0f68bd17bb1b5026ce8da4"
       },
       "groundContact": {
-        "x": 63.29166666666667,
-        "y": 116.66666666666667
+        "x": 69.41666666666667,
+        "y": 117.25000000000001
       },
       "atlasGroup": "heroes",
-      "bytes": 14382,
-      "sha256": "dfe2b2ec7fa0730510af0df07d1f97d0f225cefc9d5c4d0d76f260e87b4c89ec",
+      "bytes": 15312,
+      "sha256": "14932ff890ed5349dcc279885ddcdbc088d710393fb274601dba356341947b1f",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 126,
         "h": 126
       },
       "trimOffset": {
-        "x": 26,
-        "y": 22
+        "x": 34,
+        "y": 20
       },
       "atlasTrim": true,
       "displaySize": {
@@ -36408,14 +36408,15 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 2,
-        "y": 608,
-        "w": 63,
-        "h": 97
+        "x": 286,
+        "y": 961,
+        "w": 100,
+        "h": 61
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "atlasRotated": true,
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_right_walk_0"
     },
     {
@@ -36494,14 +36495,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 74,
-        "y": 2,
+        "x": 800,
+        "y": 918,
         "w": 61,
         "h": 97
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_right_attack_0"
     },
     {
@@ -36516,18 +36517,18 @@
         "x": 63.00000000000001,
         "y": 117.25000000000001
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/right_walk.png",
       "sourceRect": {
-        "x": 432,
+        "x": 216,
         "y": 0,
-        "w": 432,
-        "h": 432
+        "w": 216,
+        "h": 216
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 432,
-        "h": 432
+        "w": 216,
+        "h": 216
       },
       "nineSlice": null,
       "mapping": "songlei",
@@ -36536,7 +36537,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -36551,26 +36552,26 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
-        "sourceHash": "b8963ae9ee934ecf516e428a32b60e3ebefe9aeb93109b4552746598860ce547",
-        "sourceCellRgbaHash": "a076e484fea23c1e077f82b3a34af09563dc0fbe673df91f367dc4dcce046727",
-        "outputHash": "ea61e1e74058cface01a7174f1ffa67b09189854f39d8bd4a58f1cb825cb6879"
+        "source": "source/rendered2d/production/songlei/single-strike/right_walk.png",
+        "sourceHash": "80287080ba2a7f24786cfe296e11d82fe99e31a2e45bc70273bb0f4aca5990bd",
+        "sourceCellRgbaHash": "3f0af4c5bb2f65880a6f6252c9c9b56f27723398e126f431304d2ac94d8bf1ed",
+        "outputHash": "1d1d768e0094a6c93c79db5315cafbf93a15f407e210579d97a395215915f643"
       },
       "groundContact": {
-        "x": 64.16666666666667,
-        "y": 116.66666666666667
+        "x": 67.375,
+        "y": 117.25000000000001
       },
       "atlasGroup": "heroes",
-      "bytes": 13994,
-      "sha256": "861eed6785fefe9f82c1e9f46dbe2713386fe73c54ddb7f79ad26619c555094d",
+      "bytes": 15649,
+      "sha256": "67368d7fde8829031a75ef575c59c539ac5816fa13259f7863901015e00450e9",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 126,
         "h": 126
       },
       "trimOffset": {
-        "x": 26,
-        "y": 23
+        "x": 32,
+        "y": 19
       },
       "atlasTrim": true,
       "displaySize": {
@@ -36580,14 +36581,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 371,
-        "y": 2,
+        "x": 219,
+        "y": 858,
         "w": 63,
-        "h": 96
+        "h": 101
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_right_walk_1"
     },
     {
@@ -36666,14 +36667,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 70,
-        "y": 305,
+        "x": 728,
+        "y": 817,
         "w": 62,
         "h": 97
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_right_attack_1"
     },
     {
@@ -41500,8 +41501,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 431,
-        "y": 620,
+        "x": 569,
+        "y": 523,
         "w": 70,
         "h": 98
       },
@@ -41586,8 +41587,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 572,
-        "y": 411,
+        "x": 573,
+        "y": 208,
         "w": 68,
         "h": 98
       },
@@ -41672,8 +41673,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 588,
-        "y": 309,
+        "x": 574,
+        "y": 104,
         "w": 68,
         "h": 98
       },
@@ -41758,8 +41759,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 363,
-        "y": 106,
+        "x": 428,
+        "y": 840,
         "w": 64,
         "h": 99
       },
@@ -41844,8 +41845,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 364,
-        "y": 2,
+        "x": 436,
+        "y": 734,
         "w": 64,
         "h": 99
       },
@@ -41864,7 +41865,7 @@
         "x": 63.00000000000001,
         "y": 117.25000000000001
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/down_walk.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -41884,7 +41885,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -41899,26 +41900,26 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
-        "sourceHash": "846ceaac18792d1b2b6981411a442ab84ea3f13009e2a0adee3c3b1f8e6be3d1",
-        "sourceCellRgbaHash": "3489daca58d04a1ed71a774f7e02baef6c43f955f4cc888edb6a52b9dc27a374",
-        "outputHash": "42d87b88ce2614dda0703352679730ef2fce4529b1d6e557510ea8f353f71446"
+        "source": "source/rendered2d/production/songlei/single-strike/down_walk.png",
+        "sourceHash": "716e3b3e8f36d74ec5af0622f6fd5fb4b9cfc122ae58a4d1cab5a9872bd18b11",
+        "sourceCellRgbaHash": "803a1cb87da36d64db0afe1d0596735233022e3db6082c0e78aa2891c87be653",
+        "outputHash": "99376ef6b52bb3d2284540654a3da831dcfde9fec8e81f0a34c5fcda6ad06eed"
       },
       "groundContact": {
-        "x": 65.91666666666667,
+        "x": 52.79166666666667,
         "y": 117.25000000000001
       },
       "atlasGroup": "heroes",
-      "bytes": 19102,
-      "sha256": "6188751e9af84b474373e5e547ef5f90fb83adc9f7408cd8d90f19420b352cde",
+      "bytes": 18246,
+      "sha256": "e7f09f670ec939438a2f95ff290a9c0582ced03109d88b51cc1a2cbc367f6cf5",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 126,
         "h": 126
       },
       "trimOffset": {
-        "x": 27,
-        "y": 22
+        "x": 28,
+        "y": 20
       },
       "atlasTrim": true,
       "displaySize": {
@@ -41930,10 +41931,10 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 513,
-        "y": 207,
-        "w": 72,
-        "h": 98
+        "x": 358,
+        "y": 422,
+        "w": 70,
+        "h": 100
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_down_walk_2"
@@ -41950,10 +41951,10 @@
         "x": 63.00000000000001,
         "y": 117.25000000000001
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/down_walk.png",
       "sourceRect": {
-        "x": 216,
-        "y": 216,
+        "x": 1080,
+        "y": 0,
         "w": 216,
         "h": 216
       },
@@ -41970,7 +41971,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -41985,26 +41986,26 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
-        "sourceHash": "846ceaac18792d1b2b6981411a442ab84ea3f13009e2a0adee3c3b1f8e6be3d1",
-        "sourceCellRgbaHash": "ffec9494bedaf4d45646e10eb4ac9d470916e2260169825e1cbbe65d32f6b97f",
-        "outputHash": "70ed6694471ea4c2bcb7b2122e26e139529c80fec0e644272c347b6b574af902"
+        "source": "source/rendered2d/production/songlei/single-strike/down_walk.png",
+        "sourceHash": "716e3b3e8f36d74ec5af0622f6fd5fb4b9cfc122ae58a4d1cab5a9872bd18b11",
+        "sourceCellRgbaHash": "a4ec0fd3dac389bc8a8484f6cfbb0026a2373632e7345cdc59ddacf87e28437c",
+        "outputHash": "6a0f1b2b547d4cba8a3cdf6c2ecb72dacd3163d5267ad5969855862e5854c616"
       },
       "groundContact": {
-        "x": 62.41666666666667,
+        "x": 72.625,
         "y": 117.25000000000001
       },
       "atlasGroup": "heroes",
-      "bytes": 19061,
-      "sha256": "02b53066c58984b7078127c22423c55f4e293a3613935c95bfba892607fe0232",
+      "bytes": 18726,
+      "sha256": "f5ab84bf3e9791bfecaafa2f3427ce1c3d19180056a58f5dff089ba174610db8",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 126,
         "h": 126
       },
       "trimOffset": {
-        "x": 27,
-        "y": 22
+        "x": 28,
+        "y": 20
       },
       "atlasTrim": true,
       "displaySize": {
@@ -42016,10 +42017,10 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 575,
-        "y": 104,
-        "w": 72,
-        "h": 98
+        "x": 221,
+        "y": 753,
+        "w": 71,
+        "h": 100
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_down_walk_3"
@@ -42036,18 +42037,18 @@
         "x": 63.00000000000001,
         "y": 117.25000000000001
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/right_walk.png",
       "sourceRect": {
-        "x": 864,
+        "x": 432,
         "y": 0,
-        "w": 432,
-        "h": 432
+        "w": 216,
+        "h": 216
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 432,
-        "h": 432
+        "w": 216,
+        "h": 216
       },
       "nineSlice": null,
       "mapping": "songlei",
@@ -42056,7 +42057,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -42071,26 +42072,26 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
-        "sourceHash": "b8963ae9ee934ecf516e428a32b60e3ebefe9aeb93109b4552746598860ce547",
-        "sourceCellRgbaHash": "92ef81fa2812f042b18836351f2654adb60728f95a34c8e11a4c3c5d9ea6f536",
-        "outputHash": "382177a9107c1aecd66f35904b33d127b27659f054f2d721e07f7859a34c9198"
+        "source": "source/rendered2d/production/songlei/single-strike/right_walk.png",
+        "sourceHash": "80287080ba2a7f24786cfe296e11d82fe99e31a2e45bc70273bb0f4aca5990bd",
+        "sourceCellRgbaHash": "acc73d789effc6aec53846d609f15ccc83f19e666fb138af0eb0d6e9a985778c",
+        "outputHash": "102e2309b36cc71baac5c7441a5bd18b1f743bc5c8a86c42c872a6e644d50a61"
       },
       "groundContact": {
-        "x": 60.083333333333336,
-        "y": 116.66666666666667
+        "x": 71.45833333333334,
+        "y": 117.25000000000001
       },
       "atlasGroup": "heroes",
-      "bytes": 14461,
-      "sha256": "24a0bba70ecbf299e95cfcc70f3941940af1783064d12084a8da288f5af3cb4c",
+      "bytes": 14722,
+      "sha256": "90fda4aa6965eecdf1c3bd8f8fe3213ab9748e6c3d1fff3b604274878ed8d80a",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 126,
         "h": 126
       },
       "trimOffset": {
-        "x": 26,
-        "y": 22
+        "x": 32,
+        "y": 23
       },
       "atlasTrim": true,
       "displaySize": {
@@ -42100,14 +42101,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 2,
-        "y": 305,
-        "w": 64,
-        "h": 97
+        "x": 712,
+        "y": 2,
+        "w": 63,
+        "h": 98
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_right_walk_2"
     },
     {
@@ -42122,18 +42123,18 @@
         "x": 63.00000000000001,
         "y": 117.25000000000001
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/right_walk.png",
       "sourceRect": {
-        "x": 1296,
+        "x": 648,
         "y": 0,
-        "w": 432,
-        "h": 432
+        "w": 216,
+        "h": 216
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 432,
-        "h": 432
+        "w": 216,
+        "h": 216
       },
       "nineSlice": null,
       "mapping": "songlei",
@@ -42142,7 +42143,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -42157,26 +42158,26 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
-        "sourceHash": "b8963ae9ee934ecf516e428a32b60e3ebefe9aeb93109b4552746598860ce547",
-        "sourceCellRgbaHash": "6d34d700748f2e57cc84d4f5db62967486f36d0b0e4c00806b429ce04bfdea7a",
-        "outputHash": "b19e87f7c15a955cf34a69178aeee7b6c11a180c3914ab811a0392506150912f"
+        "source": "source/rendered2d/production/songlei/single-strike/right_walk.png",
+        "sourceHash": "80287080ba2a7f24786cfe296e11d82fe99e31a2e45bc70273bb0f4aca5990bd",
+        "sourceCellRgbaHash": "9f76e916d5c57e42ed690f780f6f6135a1dd5bf43f6a980664afa13437e432de",
+        "outputHash": "df117854636f1b56949bcc453a58d7c8eb27f2976ccb3e942f3878f5ec002bdf"
       },
       "groundContact": {
-        "x": 63.583333333333336,
-        "y": 116.66666666666667
+        "x": 68.83333333333334,
+        "y": 117.25000000000001
       },
       "atlasGroup": "heroes",
-      "bytes": 14972,
-      "sha256": "67d80a8ae68a60e11e289135911370474ca1ba7b990cf6fa1242b79940bc5223",
+      "bytes": 14936,
+      "sha256": "dba8772e7d48d717472f4d473e613fee655b769723337df7b5d09a314a3e0fc3",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 126,
         "h": 126
       },
       "trimOffset": {
-        "x": 26,
-        "y": 22
+        "x": 32,
+        "y": 20
       },
       "atlasTrim": true,
       "displaySize": {
@@ -42186,14 +42187,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 2,
-        "y": 204,
-        "w": 66,
-        "h": 97
+        "x": 496,
+        "y": 837,
+        "w": 63,
+        "h": 99
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_right_walk_3"
     },
     {
@@ -42208,7 +42209,7 @@
         "x": 63.00000000000001,
         "y": 117.25000000000001
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/up_walk.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -42228,7 +42229,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -42243,26 +42244,26 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
-        "sourceHash": "778d58be92920c7dc323f81cb20c17ffec0e14a89ec010ade5696fd71428b847",
-        "sourceCellRgbaHash": "a660a9cb92caf23a35f32e9b22b04b4cc4c4612716a2987fca934ff9d3c0b80c",
-        "outputHash": "b2736f7d36dde5f53a1cceeed88a9cd0d9c5618c9a3de61031980bc88c0baffe"
+        "source": "source/rendered2d/production/songlei/single-strike/up_walk.png",
+        "sourceHash": "14dc81c6ba83678c83b4c7661c27a1ac4eba8ceb27f48827a40f1776cc07c40c",
+        "sourceCellRgbaHash": "c4b1b575631b2aaaae6e0e840b58e2e93e377a0eeba568cab6328567e12de79b",
+        "outputHash": "3b870b7391c971d241ed9efac714e17b91d135efe3144d2a690c14c7e4d11647"
       },
       "groundContact": {
-        "x": 60.083333333333336,
-        "y": 117.83333333333334
+        "x": 72.91666666666667,
+        "y": 117.25000000000001
       },
       "atlasGroup": "heroes",
-      "bytes": 15973,
-      "sha256": "6d2d15fdb9a94fddfd5bb2f63b8055c218fb1913e17251f856c2ab23ae17a2b7",
+      "bytes": 16128,
+      "sha256": "caeea90e57760b094d6dc5b707f30e712635b2d4e092ce27475ea60816ccbc13",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 126,
         "h": 126
       },
       "trimOffset": {
-        "x": 33,
-        "y": 22
+        "x": 31,
+        "y": 19
       },
       "atlasTrim": true,
       "displaySize": {
@@ -42274,10 +42275,10 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 728,
-        "y": 206,
-        "w": 61,
-        "h": 98
+        "x": 2,
+        "y": 759,
+        "w": 64,
+        "h": 104
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_up_walk_2"
@@ -42294,10 +42295,10 @@
         "x": 63.00000000000001,
         "y": 117.25000000000001
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/up_walk.png",
       "sourceRect": {
-        "x": 0,
-        "y": 216,
+        "x": 864,
+        "y": 0,
         "w": 216,
         "h": 216
       },
@@ -42314,7 +42315,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -42329,26 +42330,26 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
-        "sourceHash": "778d58be92920c7dc323f81cb20c17ffec0e14a89ec010ade5696fd71428b847",
-        "sourceCellRgbaHash": "b824a320b5d7e574d60be4ae3b10c414b65721a6c13395a07b2e16346964ea59",
-        "outputHash": "b6fdd704e82568867a3f9da0ae88fd71a3b0e7eb6f17e87a78efc379e413c82e"
+        "source": "source/rendered2d/production/songlei/single-strike/up_walk.png",
+        "sourceHash": "14dc81c6ba83678c83b4c7661c27a1ac4eba8ceb27f48827a40f1776cc07c40c",
+        "sourceCellRgbaHash": "149c484348fcdc72aa55f49b5a3e130f9b3a15f1dda8be987954cc1f549e588b",
+        "outputHash": "e801357eb9795b2b8718673026d73ac442d4d93ce6c4f350b05fb1c4aca2c216"
       },
       "groundContact": {
-        "x": 73.20833333333334,
-        "y": 117.83333333333334
+        "x": 53.083333333333336,
+        "y": 117.25000000000001
       },
       "atlasGroup": "heroes",
-      "bytes": 15863,
-      "sha256": "a473b1785ed899854c11e613250b0669f641c3fa7b168cbd6cbf8727f5804d49",
+      "bytes": 16194,
+      "sha256": "d643da2c620a113450e0bd15d6051c724b66868ca55af10a0feecfa27647454b",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 126,
         "h": 126
       },
       "trimOffset": {
-        "x": 33,
-        "y": 22
+        "x": 31,
+        "y": 16
       },
       "atlasTrim": true,
       "displaySize": {
@@ -42360,10 +42361,10 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 790,
-        "y": 104,
-        "w": 61,
-        "h": 98
+        "x": 2,
+        "y": 867,
+        "w": 64,
+        "h": 104
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_up_walk_3"
@@ -42626,11 +42627,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 359,
-        "y": 211,
-        "w": 73,
-        "h": 99
+        "x": 390,
+        "y": 948,
+        "w": 99,
+        "h": 73
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_down_attack_2"
     },
@@ -42646,10 +42648,10 @@
         "x": 63.00000000000001,
         "y": 117.25000000000001
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/down_walk.png",
       "sourceRect": {
-        "x": 0,
-        "y": 216,
+        "x": 864,
+        "y": 0,
         "w": 216,
         "h": 216
       },
@@ -42666,7 +42668,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -42681,26 +42683,26 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
-        "sourceHash": "846ceaac18792d1b2b6981411a442ab84ea3f13009e2a0adee3c3b1f8e6be3d1",
-        "sourceCellRgbaHash": "12655b0016ab96d1fa7e29ba2bd5b60e476264b26179426837c766fdfa21f015",
-        "outputHash": "bdb6696b3cfbbdfca27ad66362bada5e06a10ef4b8f12cd775e816ad1a593e74"
+        "source": "source/rendered2d/production/songlei/single-strike/down_walk.png",
+        "sourceHash": "716e3b3e8f36d74ec5af0622f6fd5fb4b9cfc122ae58a4d1cab5a9872bd18b11",
+        "sourceCellRgbaHash": "1cf38dc77913d1d26377084877eed85a39d5a20d980a010f1301096449f4daea",
+        "outputHash": "c8c6d4c142877d108aa6a9197348b0c8a7500bf3edd185cc2f9df16cc7769a38"
       },
       "groundContact": {
-        "x": 53.375,
+        "x": 72.91666666666667,
         "y": 117.25000000000001
       },
       "atlasGroup": "heroes",
-      "bytes": 18793,
-      "sha256": "17b53ab58fd162d0240d9f1dcfbe29d0c2222e238e6c3a175ce87892e12fd81e",
+      "bytes": 18572,
+      "sha256": "077045155e5da49c8d84c89a08be01613170ac350fe24a9cfe0f6fd41b397f69",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 126,
         "h": 126
       },
       "trimOffset": {
-        "x": 27,
-        "y": 22
+        "x": 28,
+        "y": 20
       },
       "atlasTrim": true,
       "displaySize": {
@@ -42712,10 +42714,10 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 424,
-        "y": 518,
-        "w": 71,
-        "h": 98
+        "x": 426,
+        "y": 317,
+        "w": 70,
+        "h": 100
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_down_walk_4"
@@ -42732,7 +42734,7 @@
         "x": 63.00000000000001,
         "y": 117.25000000000001
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/down_walk.png",
       "sourceRect": {
         "x": 648,
         "y": 0,
@@ -42752,7 +42754,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -42767,26 +42769,26 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-walk.png",
-        "sourceHash": "846ceaac18792d1b2b6981411a442ab84ea3f13009e2a0adee3c3b1f8e6be3d1",
-        "sourceCellRgbaHash": "24599058ad18228595834c490fc757f093cec2c1f3369b2f641dea3b77a9fe97",
-        "outputHash": "2387bb1a299eb550f9f090099cb9e8e9468882bc9db87d665640bd5f46747438"
+        "source": "source/rendered2d/production/songlei/single-strike/down_walk.png",
+        "sourceHash": "716e3b3e8f36d74ec5af0622f6fd5fb4b9cfc122ae58a4d1cab5a9872bd18b11",
+        "sourceCellRgbaHash": "89aa1fc951944b5069d568c647dc96b58af87e2f213d21519f226f9d3974b7fe",
+        "outputHash": "13a2b013415b2d960fa64b96afda22f3b6a14d749f4576476bbf24a7405f4801"
       },
       "groundContact": {
-        "x": 60.37500000000001,
+        "x": 72.91666666666667,
         "y": 117.25000000000001
       },
       "atlasGroup": "heroes",
-      "bytes": 19092,
-      "sha256": "88ccdd59d2648cf879ccb11674b736684dd65e3797fd6df53b0912c6ecdfca32",
+      "bytes": 18497,
+      "sha256": "a6ad5390cd70f9c11610d208625c8a1273b6ea4d437153ec871c009183c1b1ba",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 126,
         "h": 126
       },
       "trimOffset": {
-        "x": 27,
-        "y": 22
+        "x": 28,
+        "y": 20
       },
       "atlasTrim": true,
       "displaySize": {
@@ -42798,10 +42800,10 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 576,
-        "y": 2,
-        "w": 72,
-        "h": 98
+        "x": 427,
+        "y": 212,
+        "w": 70,
+        "h": 100
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_down_walk_5"
@@ -42884,11 +42886,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 712,
-        "y": 717,
-        "w": 73,
-        "h": 97
+        "x": 800,
+        "y": 357,
+        "w": 97,
+        "h": 73
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_right_attack_2"
     },
@@ -42904,18 +42907,18 @@
         "x": 63.00000000000001,
         "y": 117.25000000000001
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/right_walk.png",
       "sourceRect": {
-        "x": 0,
-        "y": 432,
-        "w": 432,
-        "h": 432
+        "x": 864,
+        "y": 0,
+        "w": 216,
+        "h": 216
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 432,
-        "h": 432
+        "w": 216,
+        "h": 216
       },
       "nineSlice": null,
       "mapping": "songlei",
@@ -42924,7 +42927,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -42939,26 +42942,26 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
-        "sourceHash": "b8963ae9ee934ecf516e428a32b60e3ebefe9aeb93109b4552746598860ce547",
-        "sourceCellRgbaHash": "a58a171b65816f3756c3c737e4a9d565bd7e234ddc472a5f88b46d4dd3772142",
-        "outputHash": "d4a50e9cfb3ab3b7f6c77dcfbe28fdf2f61b5ef2ba92181ced2c9a1482263b3e"
+        "source": "source/rendered2d/production/songlei/single-strike/right_walk.png",
+        "sourceHash": "80287080ba2a7f24786cfe296e11d82fe99e31a2e45bc70273bb0f4aca5990bd",
+        "sourceCellRgbaHash": "f022d3196abc42b72bf0ccd8cd862a1646c7a70ee3fdbe186b8bf74bbd40d98a",
+        "outputHash": "1e95c6919d54aa40ca7612d7c59f830f3e951dffa8ab323a51ee2cb33936c89e"
       },
       "groundContact": {
-        "x": 64.75,
-        "y": 116.66666666666667
+        "x": 65.625,
+        "y": 117.25000000000001
       },
       "atlasGroup": "heroes",
-      "bytes": 14359,
-      "sha256": "ef07453f3e5ff3f0d33bc452537578021833fcb8c2592b5dc52fcaf9537be7b8",
+      "bytes": 15542,
+      "sha256": "bc69585bba7ad0edcbb341f2d88be4990f762bbd533058e3e9116bf278208d8a",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 126,
         "h": 126
       },
       "trimOffset": {
-        "x": 26,
-        "y": 23
+        "x": 31,
+        "y": 19
       },
       "atlasTrim": true,
       "displaySize": {
@@ -42968,14 +42971,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 370,
-        "y": 102,
+        "x": 431,
+        "y": 630,
         "w": 64,
-        "h": 96
+        "h": 100
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_right_walk_4"
     },
     {
@@ -42990,18 +42993,18 @@
         "x": 63.00000000000001,
         "y": 117.25000000000001
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/right_walk.png",
       "sourceRect": {
-        "x": 432,
-        "y": 432,
-        "w": 432,
-        "h": 432
+        "x": 1080,
+        "y": 0,
+        "w": 216,
+        "h": 216
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 432,
-        "h": 432
+        "w": 216,
+        "h": 216
       },
       "nineSlice": null,
       "mapping": "songlei",
@@ -43010,7 +43013,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -43025,26 +43028,26 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-walk.png",
-        "sourceHash": "b8963ae9ee934ecf516e428a32b60e3ebefe9aeb93109b4552746598860ce547",
-        "sourceCellRgbaHash": "c18165399cd87107871979efc39ac8b1d704ec4d4b441e799b94d4f3556eb8b6",
-        "outputHash": "6855e14cb196f916e7a2ad4003e2cdc4d6b0fb099c3cf8ad9a56771565580d79"
+        "source": "source/rendered2d/production/songlei/single-strike/right_walk.png",
+        "sourceHash": "80287080ba2a7f24786cfe296e11d82fe99e31a2e45bc70273bb0f4aca5990bd",
+        "sourceCellRgbaHash": "7cd1f8c23a523661ae53201b799b38f7e85b53f127da1f00df7d18c8fc254039",
+        "outputHash": "735a1c1ef943b3127aada3cefe44e6f5973358d59531b918a4328ff5331b04b2"
       },
       "groundContact": {
-        "x": 60.37500000000001,
-        "y": 116.66666666666667
+        "x": 74.08333333333334,
+        "y": 117.25000000000001
       },
       "atlasGroup": "heroes",
-      "bytes": 14082,
-      "sha256": "5ab19b78c7a2c7c8bb624170cc422e9ded6e7e2a0c8f5a1e2ff169fdbbdd190c",
+      "bytes": 14531,
+      "sha256": "c2a462b2dcae8c34935977214e4546090a5a85231778c4fe61e84c77d968fc89",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 126,
         "h": 126
       },
       "trimOffset": {
-        "x": 26,
-        "y": 22
+        "x": 33,
+        "y": 23
       },
       "atlasTrim": true,
       "displaySize": {
@@ -43054,14 +43057,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 2,
-        "y": 709,
+        "x": 642,
+        "y": 412,
         "w": 63,
-        "h": 97
+        "h": 98
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_right_walk_5"
     },
     {
@@ -43142,8 +43145,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 774,
-        "y": 614,
+        "x": 842,
+        "y": 264,
         "w": 97,
         "h": 89
       },
@@ -43163,10 +43166,10 @@
         "x": 63.00000000000001,
         "y": 117.25000000000001
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/up_walk.png",
       "sourceRect": {
-        "x": 216,
-        "y": 216,
+        "x": 1080,
+        "y": 0,
         "w": 216,
         "h": 216
       },
@@ -43183,7 +43186,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -43198,26 +43201,26 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
-        "sourceHash": "778d58be92920c7dc323f81cb20c17ffec0e14a89ec010ade5696fd71428b847",
-        "sourceCellRgbaHash": "d1e39ac1d838d199bc209eccdbda73c0b92387f78be02420472fee7a92580b03",
-        "outputHash": "4651542e950d0bed3412e4c5f1781d26cda83134eaf4197b0214d50b4e948d0f"
+        "source": "source/rendered2d/production/songlei/single-strike/up_walk.png",
+        "sourceHash": "14dc81c6ba83678c83b4c7661c27a1ac4eba8ceb27f48827a40f1776cc07c40c",
+        "sourceCellRgbaHash": "119d0c72321fcab7ccfd2dec8c388bbb65a6610be831653ef56d835c2fddf390",
+        "outputHash": "b27a23dcf524d9fcd2055986f867f4f87b5afb96ec2e8588108fd2dcc3e27b96"
       },
       "groundContact": {
-        "x": 64.45833333333334,
-        "y": 117.83333333333334
+        "x": 53.083333333333336,
+        "y": 117.25000000000001
       },
       "atlasGroup": "heroes",
-      "bytes": 16199,
-      "sha256": "5373c6a4fd59d8be484436f13ea42e3e0798907da7786a9fc7465436718141c9",
+      "bytes": 15883,
+      "sha256": "b08e8fdfab8873db05d993a98a42fce2fa2962918001e2f88c795a2afff3b2e7",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 126,
         "h": 126
       },
       "trimOffset": {
-        "x": 33,
-        "y": 22
+        "x": 31,
+        "y": 16
       },
       "atlasTrim": true,
       "displaySize": {
@@ -43229,10 +43232,10 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 366,
-        "y": 629,
-        "w": 61,
-        "h": 99
+        "x": 70,
+        "y": 543,
+        "w": 64,
+        "h": 104
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_up_walk_4"
@@ -43249,7 +43252,7 @@
         "x": 63.00000000000001,
         "y": 117.25000000000001
       },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/up_walk.png",
       "sourceRect": {
         "x": 648,
         "y": 0,
@@ -43269,7 +43272,7 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
       "bundle": "base",
       "provenance": {
         "alphaCutoff": 0,
@@ -43284,26 +43287,26 @@
         },
         "runtimeScale": 1.5,
         "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-walk.png",
-        "sourceHash": "778d58be92920c7dc323f81cb20c17ffec0e14a89ec010ade5696fd71428b847",
-        "sourceCellRgbaHash": "5a89e8606e64823f16445f995f91475101324159dfb2d9c2fc0955b87266aa90",
-        "outputHash": "2beb0bc304df54a8f0437c8b04a2244474763c555f153382ab1499554e3cba34"
+        "source": "source/rendered2d/production/songlei/single-strike/up_walk.png",
+        "sourceHash": "14dc81c6ba83678c83b4c7661c27a1ac4eba8ceb27f48827a40f1776cc07c40c",
+        "sourceCellRgbaHash": "a9c5be4e3783a92d2647755632b5af3e3da82d3fa9cefa9fbb46f5c89d859699",
+        "outputHash": "8750073f79508c7dd3e1eed480cf2bf85f83bb0351f2de9a8333bdead590aed6"
       },
       "groundContact": {
-        "x": 66.79166666666667,
-        "y": 117.83333333333334
+        "x": 52.79166666666667,
+        "y": 117.25000000000001
       },
       "atlasGroup": "heroes",
-      "bytes": 15976,
-      "sha256": "d52402fb953c7014e6cca1acd4ebeefa63ed121fc4a381ca5848f2fcd77ecacd",
+      "bytes": 16091,
+      "sha256": "bf0e155f21beda16d6b3be6223441b520f145067b410a3f7f5f24c2fb6a68f8d",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 126,
         "h": 126
       },
       "trimOffset": {
-        "x": 33,
-        "y": 22
+        "x": 31,
+        "y": 19
       },
       "atlasTrim": true,
       "displaySize": {
@@ -43315,12 +43318,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 793,
-        "y": 206,
-        "w": 98,
-        "h": 61
+        "x": 2,
+        "y": 2,
+        "w": 64,
+        "h": 105
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_up_walk_5"
     },
@@ -43410,8 +43412,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 286,
-        "y": 527,
+        "x": 296,
+        "y": 740,
         "w": 67,
         "h": 100
       },
@@ -43504,8 +43506,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 353,
-        "y": 422,
+        "x": 360,
+        "y": 632,
         "w": 67,
         "h": 100
       },
@@ -43598,7 +43600,7 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 151,
+        "x": 356,
         "y": 2,
         "w": 67,
         "h": 101
@@ -43692,8 +43694,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 143,
-        "y": 527,
+        "x": 146,
+        "y": 108,
         "w": 68,
         "h": 101
       },
@@ -43786,8 +43788,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 292,
-        "y": 2,
+        "x": 286,
+        "y": 857,
         "w": 68,
         "h": 100
       },
@@ -44579,8 +44581,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 2,
-        "y": 756,
+        "x": 70,
+        "y": 757,
         "w": 77,
         "h": 101
       },
@@ -44663,14 +44665,15 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 130,
-        "y": 507,
-        "w": 91,
-        "h": 96
+        "x": 926,
+        "y": 720,
+        "w": 96,
+        "h": 91
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "atlasRotated": true,
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_down_attack_5"
     },
     {
@@ -44751,11 +44754,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 436,
-        "y": 208,
-        "w": 73,
-        "h": 98
+        "x": 596,
+        "y": 937,
+        "w": 98,
+        "h": 73
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_down_attack_6"
     },
@@ -44837,8 +44841,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 424,
-        "y": 314,
+        "x": 563,
+        "y": 835,
         "w": 88,
         "h": 98
       },
@@ -44921,14 +44925,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 138,
-        "y": 204,
+        "x": 944,
+        "y": 815,
         "w": 78,
         "h": 96
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_up_attack_5"
     },
     {
@@ -45009,8 +45013,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 645,
-        "y": 615,
+        "x": 948,
+        "y": 2,
         "w": 62,
         "h": 98
       },
@@ -45095,8 +45099,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 779,
-        "y": 818,
+        "x": 901,
+        "y": 409,
         "w": 97,
         "h": 70
       },
@@ -45182,12 +45186,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 678,
-        "y": 819,
-        "w": 97,
-        "h": 74
+        "x": 943,
+        "y": 308,
+        "w": 74,
+        "h": 97
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_right_attack_5"
     },
@@ -45267,14 +45270,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 72,
-        "y": 204,
+        "x": 780,
+        "y": 716,
         "w": 62,
         "h": 97
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_right_attack_6"
     },
     {
@@ -47577,8 +47580,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 286,
-        "y": 317,
+        "x": 360,
+        "y": 107,
         "w": 65,
         "h": 101
       },
@@ -47671,8 +47674,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 355,
-        "y": 316,
+        "x": 367,
+        "y": 736,
         "w": 65,
         "h": 100
       },
@@ -47755,14 +47758,15 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 2,
-        "y": 2,
-        "w": 68,
-        "h": 97
+        "x": 901,
+        "y": 483,
+        "w": 97,
+        "h": 68
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "atlasRotated": true,
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_delivery_right_walk_4"
     },
     {
@@ -47843,8 +47847,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 589,
-        "y": 206,
+        "x": 640,
+        "y": 2,
         "w": 68,
         "h": 98
       },
@@ -47927,14 +47931,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 2,
-        "y": 406,
+        "x": 728,
+        "y": 514,
         "w": 63,
         "h": 97
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_songlei_right_attack_3"
     },
     {
@@ -48015,8 +48019,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 651,
-        "y": 104,
+        "x": 570,
+        "y": 412,
         "w": 68,
         "h": 98
       },
@@ -48101,8 +48105,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 298,
-        "y": 631,
+        "x": 502,
+        "y": 420,
         "w": 64,
         "h": 99
       },
@@ -48993,11 +48997,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 499,
-        "y": 518,
-        "w": 69,
-        "h": 98
+        "x": 698,
+        "y": 934,
+        "w": 98,
+        "h": 69
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_delivery_down_walk_bridge_0"
     },
@@ -49079,8 +49084,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 505,
-        "y": 620,
+        "x": 501,
+        "y": 106,
         "w": 69,
         "h": 98
       },
@@ -49165,8 +49170,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 507,
-        "y": 722,
+        "x": 567,
+        "y": 2,
         "w": 69,
         "h": 98
       },
@@ -49251,8 +49256,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 572,
-        "y": 513,
+        "x": 646,
+        "y": 104,
         "w": 63,
         "h": 98
       },
@@ -49337,8 +49342,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 431,
-        "y": 105,
+        "x": 499,
+        "y": 629,
         "w": 64,
         "h": 99
       },
@@ -49423,8 +49428,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 432,
-        "y": 2,
+        "x": 501,
+        "y": 525,
         "w": 64,
         "h": 99
       },
@@ -49498,7 +49503,7 @@
       "atlasPage": "heroes_0",
       "atlasRect": {
         "x": 2,
-        "y": 434,
+        "y": 435,
         "w": 65,
         "h": 104
       },
@@ -49570,8 +49575,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 2,
-        "y": 542,
+        "x": 71,
+        "y": 435,
         "w": 64,
         "h": 104
       },
@@ -49644,7 +49649,7 @@
       "atlasPage": "heroes_0",
       "atlasRect": {
         "x": 2,
-        "y": 2,
+        "y": 111,
         "w": 67,
         "h": 104
       },
@@ -49716,8 +49721,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 2,
-        "y": 110,
+        "x": 70,
+        "y": 2,
         "w": 67,
         "h": 104
       },
@@ -49790,7 +49795,7 @@
       "atlasPage": "heroes_0",
       "atlasRect": {
         "x": 2,
-        "y": 218,
+        "y": 219,
         "w": 67,
         "h": 104
       },
@@ -49863,7 +49868,7 @@
       "atlasPage": "heroes_0",
       "atlasRect": {
         "x": 2,
-        "y": 326,
+        "y": 327,
         "w": 67,
         "h": 104
       },
@@ -50226,8 +50231,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 362,
-        "y": 402,
+        "x": 209,
+        "y": 602,
         "w": 58,
         "h": 96
       },
@@ -50299,8 +50304,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 364,
-        "y": 302,
+        "x": 209,
+        "y": 702,
         "w": 58,
         "h": 96
       },
@@ -50372,8 +50377,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 372,
-        "y": 202,
+        "x": 83,
+        "y": 2,
         "w": 58,
         "h": 96
       },
@@ -50445,8 +50450,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 327,
-        "y": 605,
+        "x": 207,
+        "y": 902,
         "w": 59,
         "h": 96
       },
@@ -50518,8 +50523,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 356,
-        "y": 504,
+        "x": 270,
+        "y": 902,
         "w": 59,
         "h": 96
       },
@@ -50957,8 +50962,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 291,
-        "y": 505,
+        "x": 145,
+        "y": 502,
         "w": 61,
         "h": 96
       },
@@ -51030,8 +51035,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 130,
-        "y": 607,
+        "x": 79,
+        "y": 502,
         "w": 62,
         "h": 96
       },
@@ -51103,8 +51108,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 130,
-        "y": 707,
+        "x": 80,
+        "y": 402,
         "w": 62,
         "h": 96
       },
@@ -51176,8 +51181,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 196,
-        "y": 607,
+        "x": 82,
+        "y": 302,
         "w": 62,
         "h": 96
       },
@@ -51249,8 +51254,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 225,
-        "y": 505,
+        "x": 79,
+        "y": 602,
         "w": 62,
         "h": 96
       },
@@ -51618,8 +51623,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 196,
-        "y": 707,
+        "x": 77,
+        "y": 802,
         "w": 61,
         "h": 96
       },
@@ -51691,12 +51696,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 203,
-        "y": 807,
-        "w": 96,
-        "h": 61
+        "x": 77,
+        "y": 902,
+        "w": 61,
+        "h": 96
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
       "importedFrameId": "hero_ernan_right_walk_0"
     },
@@ -51765,8 +51769,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 261,
-        "y": 707,
+        "x": 142,
+        "y": 802,
         "w": 61,
         "h": 96
       },
@@ -51838,8 +51842,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 298,
-        "y": 404,
+        "x": 146,
+        "y": 402,
         "w": 60,
         "h": 96
       },
@@ -51911,8 +51915,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 262,
-        "y": 605,
+        "x": 142,
+        "y": 902,
         "w": 61,
         "h": 96
       },
@@ -52281,14 +52285,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 69,
-        "y": 406,
+        "x": 777,
+        "y": 615,
         "w": 63,
         "h": 97
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_zhaiyi_down_idle"
     },
     {
@@ -52358,11 +52362,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 834,
-        "y": 466,
-        "w": 60,
-        "h": 97
+        "x": 901,
+        "y": 555,
+        "w": 97,
+        "h": 60
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_zhaiyi_down_walk_0"
     },
@@ -52433,8 +52438,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 300,
-        "y": 302,
+        "x": 145,
+        "y": 602,
         "w": 60,
         "h": 96
       },
@@ -52508,12 +52513,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 303,
-        "y": 807,
-        "w": 96,
-        "h": 60
+        "x": 145,
+        "y": 702,
+        "w": 60,
+        "h": 96
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
       "importedFrameId": "hero_zhaiyi_down_walk_2"
     },
@@ -52584,8 +52588,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 326,
-        "y": 705,
+        "x": 207,
+        "y": 802,
         "w": 60,
         "h": 96
       },
@@ -52961,14 +52965,15 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 69,
-        "y": 507,
-        "w": 57,
-        "h": 97
+        "x": 844,
+        "y": 619,
+        "w": 97,
+        "h": 57
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "atlasRotated": true,
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_zhaiyi_right_idle"
     },
     {
@@ -53036,14 +53041,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 69,
-        "y": 608,
+        "x": 945,
+        "y": 619,
         "w": 57,
         "h": 97
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_zhaiyi_right_walk_0"
     },
     {
@@ -53111,14 +53116,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 69,
-        "y": 709,
+        "x": 865,
+        "y": 680,
         "w": 57,
         "h": 97
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_zhaiyi_right_walk_1"
     },
     {
@@ -53188,8 +53193,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 390,
-        "y": 703,
+        "x": 223,
+        "y": 300,
         "w": 57,
         "h": 95
       },
@@ -53263,12 +53268,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 403,
-        "y": 802,
-        "w": 95,
-        "h": 57
+        "x": 236,
+        "y": 200,
+        "w": 57,
+        "h": 95
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
       "importedFrameId": "hero_zhaiyi_right_walk_3"
     },
@@ -53641,14 +53645,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 73,
-        "y": 103,
+        "x": 794,
+        "y": 817,
         "w": 62,
         "h": 97
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_zhaiyi_up_idle"
     },
     {
@@ -53718,8 +53722,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 711,
-        "y": 615,
+        "x": 779,
+        "y": 206,
         "w": 59,
         "h": 98
       },
@@ -53793,8 +53797,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 771,
-        "y": 512,
+        "x": 947,
+        "y": 206,
         "w": 59,
         "h": 98
       },
@@ -53868,11 +53872,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 371,
-        "y": 732,
-        "w": 59,
-        "h": 99
+        "x": 151,
+        "y": 963,
+        "w": 99,
+        "h": 59
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_zhaiyi_up_walk_2"
     },
@@ -53943,12 +53948,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 371,
-        "y": 835,
-        "w": 99,
-        "h": 59
+        "x": 504,
+        "y": 732,
+        "w": 59,
+        "h": 99
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_zhaiyi_up_walk_3"
     },
@@ -54821,8 +54825,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 219,
-        "y": 2,
+        "x": 2,
+        "y": 502,
         "w": 73,
         "h": 96
       },
@@ -54893,14 +54897,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 139,
-        "y": 102,
+        "x": 948,
+        "y": 915,
         "w": 74,
         "h": 96
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_erbai_down_walk_0"
     },
     {
@@ -54969,8 +54973,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 419,
-        "y": 502,
+        "x": 83,
+        "y": 201,
         "w": 74,
         "h": 95
       },
@@ -55043,8 +55047,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 217,
-        "y": 102,
+        "x": 2,
+        "y": 402,
         "w": 74,
         "h": 96
       },
@@ -55117,8 +55121,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 424,
-        "y": 402,
+        "x": 148,
+        "y": 300,
         "w": 71,
         "h": 95
       },
@@ -55491,8 +55495,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 136,
-        "y": 405,
+        "x": 2,
+        "y": 2,
         "w": 77,
         "h": 96
       },
@@ -55563,14 +55567,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 136,
-        "y": 305,
+        "x": 865,
+        "y": 915,
         "w": 79,
         "h": 96
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_erbai_right_walk_0"
     },
     {
@@ -55639,8 +55643,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 217,
-        "y": 405,
+        "x": 2,
+        "y": 102,
         "w": 77,
         "h": 96
       },
@@ -55711,15 +55715,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 103,
-        "y": 810,
-        "w": 96,
-        "h": 80
+        "x": 860,
+        "y": 815,
+        "w": 80,
+        "h": 96
       },
-      "atlasRotated": true,
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_erbai_right_walk_2"
     },
     {
@@ -55788,8 +55791,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 219,
-        "y": 304,
+        "x": 2,
+        "y": 202,
         "w": 77,
         "h": 96
       },
@@ -56160,8 +56163,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 220,
-        "y": 202,
+        "x": 2,
+        "y": 602,
         "w": 73,
         "h": 96
       },
@@ -56234,8 +56237,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 295,
-        "y": 102,
+        "x": 2,
+        "y": 702,
         "w": 71,
         "h": 96
       },
@@ -56308,8 +56311,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 434,
-        "y": 202,
+        "x": 170,
+        "y": 101,
         "w": 69,
         "h": 95
       },
@@ -56382,8 +56385,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 296,
-        "y": 2,
+        "x": 2,
+        "y": 802,
         "w": 71,
         "h": 96
       },
@@ -56456,8 +56459,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_1",
       "atlasRect": {
-        "x": 426,
-        "y": 302,
+        "x": 161,
+        "y": 201,
         "w": 71,
         "h": 95
       },
@@ -57453,8 +57456,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 652,
-        "y": 2,
+        "x": 642,
+        "y": 310,
         "w": 65,
         "h": 98
       },
@@ -57527,8 +57530,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 578,
-        "y": 615,
+        "x": 643,
+        "y": 514,
         "w": 63,
         "h": 98
       },
@@ -57599,15 +57602,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 2,
-        "y": 810,
-        "w": 97,
-        "h": 63
+        "x": 713,
+        "y": 716,
+        "w": 63,
+        "h": 97
       },
-      "atlasRotated": true,
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_xuchao_down_walk_1"
     },
     {
@@ -57676,8 +57678,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 639,
-        "y": 513,
+        "x": 709,
+        "y": 412,
         "w": 63,
         "h": 98
       },
@@ -57750,8 +57752,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 644,
-        "y": 411,
+        "x": 711,
+        "y": 308,
         "w": 63,
         "h": 98
       },
@@ -58122,14 +58124,15 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "heroes_1",
+      "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 2,
-        "y": 103,
-        "w": 67,
-        "h": 97
+        "x": 800,
+        "y": 506,
+        "w": 97,
+        "h": 67
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "atlasRotated": true,
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_xuchao_right_idle"
     },
     {
@@ -58198,8 +58201,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 660,
-        "y": 308,
+        "x": 712,
+        "y": 206,
         "w": 63,
         "h": 98
       },
@@ -58272,8 +58275,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 661,
-        "y": 206,
+        "x": 713,
+        "y": 104,
         "w": 63,
         "h": 98
       },
@@ -58346,8 +58349,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 723,
-        "y": 104,
+        "x": 779,
+        "y": 2,
         "w": 63,
         "h": 98
       },
@@ -58420,8 +58423,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 788,
-        "y": 2,
+        "x": 643,
+        "y": 616,
         "w": 63,
         "h": 98
       },
@@ -58794,11 +58797,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 580,
-        "y": 717,
-        "w": 63,
-        "h": 98
+        "x": 846,
+        "y": 2,
+        "w": 98,
+        "h": 63
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_xuchao_up_idle"
     },
@@ -58868,12 +58872,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 793,
-        "y": 271,
-        "w": 98,
-        "h": 61
+        "x": 780,
+        "y": 104,
+        "w": 61,
+        "h": 98
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_xuchao_up_walk_0"
     },
@@ -58943,12 +58946,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 792,
-        "y": 336,
-        "w": 98,
-        "h": 61
+        "x": 948,
+        "y": 104,
+        "w": 61,
+        "h": 98
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_xuchao_up_walk_1"
     },
@@ -59018,8 +59020,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 792,
-        "y": 401,
+        "x": 845,
+        "y": 134,
         "w": 98,
         "h": 61
       },
@@ -59093,11 +59095,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "heroes_0",
       "atlasRect": {
-        "x": 647,
-        "y": 717,
-        "w": 61,
-        "h": 98
+        "x": 845,
+        "y": 199,
+        "w": 98,
+        "h": 61
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
       "importedFrameId": "hero_xuchao_up_walk_3"
     },
@@ -62648,6 +62651,1038 @@
       "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/effects/night_effects_0.png",
       "importedFrameId": "fx_zhizhuo_bottle_trail"
+    },
+    {
+      "id": "hero_songlei_down_single_attack_0",
+      "label": "hero_songlei_down_single_attack_0",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_down_single_attack_0.png",
+      "width": 126,
+      "height": 126,
+      "pivot": {
+        "x": 63.00000000000001,
+        "y": 117.25000000000001
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/down_single_attack.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_down_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/down_single_attack.png",
+        "sourceHash": "0a9eb32722804476f97a3cf791bd3c4a4db56a2533283941fc6940a7c61d0d5b",
+        "sourceCellRgbaHash": "c77c2e952d8188568f899b57de766a3988bb16c11822d9fd1f9f4cdc85ec719f",
+        "outputHash": "bfa2851222027f8d0edd82b0f8356d4df72355bbe7d528f33e110555335f02fe"
+      },
+      "groundContact": {
+        "x": 62.708333333333336,
+        "y": 117.25000000000001
+      },
+      "atlasGroup": "heroes",
+      "bytes": 18341,
+      "sha256": "6d5842a41982c4ada58b197f50f3bbf6b6ed293eea471afaae9b6d2f42820d4f",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 126,
+        "h": 126
+      },
+      "trimOffset": {
+        "x": 30,
+        "y": 20
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 126,
+        "h": 126
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_0",
+      "atlasRect": {
+        "x": 363,
+        "y": 526,
+        "w": 66,
+        "h": 100
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
+      "importedFrameId": "hero_songlei_down_single_attack_0"
+    },
+    {
+      "id": "hero_songlei_down_single_attack_1",
+      "label": "hero_songlei_down_single_attack_1",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_down_single_attack_1.png",
+      "width": 126,
+      "height": 126,
+      "pivot": {
+        "x": 63.00000000000001,
+        "y": 117.25000000000001
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/down_single_attack.png",
+      "sourceRect": {
+        "x": 216,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_down_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/down_single_attack.png",
+        "sourceHash": "0a9eb32722804476f97a3cf791bd3c4a4db56a2533283941fc6940a7c61d0d5b",
+        "sourceCellRgbaHash": "5f983176dc71605e2f0af75e230dd60c65726c23cf3a2597c48f0251b6aa8332",
+        "outputHash": "c8069a0f767614da497d750b58b9652a7d3303250137566aed84263b67abc35c"
+      },
+      "groundContact": {
+        "x": 61.833333333333336,
+        "y": 117.25000000000001
+      },
+      "atlasGroup": "heroes",
+      "bytes": 18002,
+      "sha256": "685847cdc5b343583d18f318bca773a7701ab1ad4f1225a8beebd47cb86242f7",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 126,
+        "h": 126
+      },
+      "trimOffset": {
+        "x": 30,
+        "y": 20
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 126,
+        "h": 126
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_0",
+      "atlasRect": {
+        "x": 432,
+        "y": 421,
+        "w": 66,
+        "h": 100
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
+      "importedFrameId": "hero_songlei_down_single_attack_1"
+    },
+    {
+      "id": "hero_songlei_down_single_attack_2",
+      "label": "hero_songlei_down_single_attack_2",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_down_single_attack_2.png",
+      "width": 126,
+      "height": 126,
+      "pivot": {
+        "x": 63.00000000000001,
+        "y": 117.25000000000001
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/down_single_attack.png",
+      "sourceRect": {
+        "x": 432,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_down_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/down_single_attack.png",
+        "sourceHash": "0a9eb32722804476f97a3cf791bd3c4a4db56a2533283941fc6940a7c61d0d5b",
+        "sourceCellRgbaHash": "defeff4bce6a966ceb52a4f7e2b3594ec8731a00d4f06f448cd55ec850fdea48",
+        "outputHash": "6156659aa35030ad803f2773d0a76fa85358dd4181bbf2e33597feda558ca751"
+      },
+      "groundContact": {
+        "x": 65.91666666666667,
+        "y": 117.25000000000001
+      },
+      "atlasGroup": "heroes",
+      "bytes": 18269,
+      "sha256": "42622ff4c2267f531665b5168915e4ae1ac3326e459a7757afd6fd348d893c07",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 126,
+        "h": 126
+      },
+      "trimOffset": {
+        "x": 30,
+        "y": 20
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 126,
+        "h": 126
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_0",
+      "atlasRect": {
+        "x": 500,
+        "y": 316,
+        "w": 66,
+        "h": 100
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
+      "importedFrameId": "hero_songlei_down_single_attack_2"
+    },
+    {
+      "id": "hero_songlei_down_single_attack_3",
+      "label": "hero_songlei_down_single_attack_3",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_down_single_attack_3.png",
+      "width": 126,
+      "height": 126,
+      "pivot": {
+        "x": 63.00000000000001,
+        "y": 117.25000000000001
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/down_single_attack.png",
+      "sourceRect": {
+        "x": 648,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_down_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/down_single_attack.png",
+        "sourceHash": "0a9eb32722804476f97a3cf791bd3c4a4db56a2533283941fc6940a7c61d0d5b",
+        "sourceCellRgbaHash": "3f4122e10f1746ae4ce6bbffa7e94013b139d03cb5b9bffb7a9fdfcbe77e6e4b",
+        "outputHash": "667d1472e03a195f5ffda454cfbce421f8047921ec63cd381ec96e4de3fe2ea9"
+      },
+      "groundContact": {
+        "x": 62.708333333333336,
+        "y": 117.25000000000001
+      },
+      "atlasGroup": "heroes",
+      "bytes": 18362,
+      "sha256": "b6de910bf720510e320447df29b844500bfb726db1d0efd634f461ef67dda00f",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 126,
+        "h": 126
+      },
+      "trimOffset": {
+        "x": 30,
+        "y": 20
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 126,
+        "h": 126
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_0",
+      "atlasRect": {
+        "x": 358,
+        "y": 844,
+        "w": 66,
+        "h": 100
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
+      "importedFrameId": "hero_songlei_down_single_attack_3"
+    },
+    {
+      "id": "hero_songlei_up_single_attack_0",
+      "label": "hero_songlei_up_single_attack_0",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_up_single_attack_0.png",
+      "width": 126,
+      "height": 126,
+      "pivot": {
+        "x": 63.00000000000001,
+        "y": 117.25000000000001
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/up_single_attack.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_up_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/up_single_attack.png",
+        "sourceHash": "22f6e42567c02df4ec2d55b2031bceceb04716c1ca318d4682c00ed8fab4907f",
+        "sourceCellRgbaHash": "ed36b8a1af3ab39e94650d361dafa95b74a51eec7f4f759eb5f33f2a63eec4e2",
+        "outputHash": "27d7939de824a1fb32904d9d5e634ffb6e1bb5cfdc85f6c90262690e3d059c23"
+      },
+      "groundContact": {
+        "x": 63.29166666666667,
+        "y": 117.25000000000001
+      },
+      "atlasGroup": "heroes",
+      "bytes": 16988,
+      "sha256": "3fb1a30751205335e41d45ac8ccdc9f00ef072456d6e83fa11633b49ecfd1d95",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 126,
+        "h": 126
+      },
+      "trimOffset": {
+        "x": 31,
+        "y": 19
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 126,
+        "h": 126
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_0",
+      "atlasRect": {
+        "x": 427,
+        "y": 2,
+        "w": 64,
+        "h": 101
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
+      "importedFrameId": "hero_songlei_up_single_attack_0"
+    },
+    {
+      "id": "hero_songlei_up_single_attack_1",
+      "label": "hero_songlei_up_single_attack_1",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_up_single_attack_1.png",
+      "width": 126,
+      "height": 126,
+      "pivot": {
+        "x": 63.00000000000001,
+        "y": 117.25000000000001
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/up_single_attack.png",
+      "sourceRect": {
+        "x": 216,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_up_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/up_single_attack.png",
+        "sourceHash": "22f6e42567c02df4ec2d55b2031bceceb04716c1ca318d4682c00ed8fab4907f",
+        "sourceCellRgbaHash": "ef76489a99edfce30085ef8c4bd0ba59e3985830266808a1f64cefebe357e3e1",
+        "outputHash": "d6603a11a61cc1fb6c6207c54671b952e05c318680c4858e56b296e8a9b1b1f9"
+      },
+      "groundContact": {
+        "x": 51.625,
+        "y": 117.25000000000001
+      },
+      "atlasGroup": "heroes",
+      "bytes": 17400,
+      "sha256": "b9db4d06074705ad96f13efb37c9389b02682b38c1254ae5a7968c010bed6c5e",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 126,
+        "h": 126
+      },
+      "trimOffset": {
+        "x": 31,
+        "y": 18
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 126,
+        "h": 126
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_0",
+      "atlasRect": {
+        "x": 73,
+        "y": 322,
+        "w": 64,
+        "h": 102
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
+      "importedFrameId": "hero_songlei_up_single_attack_1"
+    },
+    {
+      "id": "hero_songlei_up_single_attack_2",
+      "label": "hero_songlei_up_single_attack_2",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_up_single_attack_2.png",
+      "width": 126,
+      "height": 126,
+      "pivot": {
+        "x": 63.00000000000001,
+        "y": 117.25000000000001
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/up_single_attack.png",
+      "sourceRect": {
+        "x": 432,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_up_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/up_single_attack.png",
+        "sourceHash": "22f6e42567c02df4ec2d55b2031bceceb04716c1ca318d4682c00ed8fab4907f",
+        "sourceCellRgbaHash": "3ecb5ba14900fcb777481b9c70264898d515aa7bdfcea989985f5f789f85154f",
+        "outputHash": "1e347008f2f89d1903b2c91bdc5b2952afad91d843cbeb22b6b357a9f4ffcfc4"
+      },
+      "groundContact": {
+        "x": 63.29166666666667,
+        "y": 117.25000000000001
+      },
+      "atlasGroup": "heroes",
+      "bytes": 17304,
+      "sha256": "ecb2f00433e6e3f8fdf17f82858bb1ed94d34fc447f554d7bb02e798716a27d4",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 126,
+        "h": 126
+      },
+      "trimOffset": {
+        "x": 31,
+        "y": 18
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 126,
+        "h": 126
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_0",
+      "atlasRect": {
+        "x": 70,
+        "y": 651,
+        "w": 64,
+        "h": 102
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
+      "importedFrameId": "hero_songlei_up_single_attack_2"
+    },
+    {
+      "id": "hero_songlei_up_single_attack_3",
+      "label": "hero_songlei_up_single_attack_3",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_up_single_attack_3.png",
+      "width": 126,
+      "height": 126,
+      "pivot": {
+        "x": 63.00000000000001,
+        "y": 117.25000000000001
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/up_single_attack.png",
+      "sourceRect": {
+        "x": 648,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_up_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/up_single_attack.png",
+        "sourceHash": "22f6e42567c02df4ec2d55b2031bceceb04716c1ca318d4682c00ed8fab4907f",
+        "sourceCellRgbaHash": "a3e982c185e30a9f1f5b8c7bf619c211241078a11a219d5ba95f8c1da3d1539f",
+        "outputHash": "ca386aacac9472646d43a6c2be752b2ce42029e21eb186acc3037596bb7950c7"
+      },
+      "groundContact": {
+        "x": 63.87500000000001,
+        "y": 117.25000000000001
+      },
+      "atlasGroup": "heroes",
+      "bytes": 16914,
+      "sha256": "1444c72c8d24750ee512d610d75f1a10db1af289958fc1653f1cd537ab54ec02",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 126,
+        "h": 126
+      },
+      "trimOffset": {
+        "x": 31,
+        "y": 19
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 126,
+        "h": 126
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_0",
+      "atlasRect": {
+        "x": 151,
+        "y": 858,
+        "w": 64,
+        "h": 101
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_0.png",
+      "importedFrameId": "hero_songlei_up_single_attack_3"
+    },
+    {
+      "id": "hero_songlei_right_single_attack_0",
+      "label": "hero_songlei_right_single_attack_0",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_right_single_attack_0.png",
+      "width": 126,
+      "height": 126,
+      "pivot": {
+        "x": 63.00000000000001,
+        "y": 117.25000000000001
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/right_single_attack.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_right_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/right_single_attack.png",
+        "sourceHash": "66a59d9a772644db5f5b18e7c604049331533647ae156f67fba5879a43c1b9fb",
+        "sourceCellRgbaHash": "437506af7ebeb1924f7da857465bb3a449fde6de6e0a6a45598cd32f82d184ab",
+        "outputHash": "46e472728572ce5bda192bcda258207fa826235b903c24b31b6a19caf4039c13"
+      },
+      "groundContact": {
+        "x": 66.20833333333334,
+        "y": 117.25000000000001
+      },
+      "atlasGroup": "heroes",
+      "bytes": 14766,
+      "sha256": "a09e4b63a801dd10307b6d5b6524cc2b438ef3c81285d5679e7e0d59fe4eb16e",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 126,
+        "h": 126
+      },
+      "trimOffset": {
+        "x": 31,
+        "y": 24
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 126,
+        "h": 126
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_1",
+      "atlasRect": {
+        "x": 77,
+        "y": 702,
+        "w": 64,
+        "h": 96
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedFrameId": "hero_songlei_right_single_attack_0"
+    },
+    {
+      "id": "hero_songlei_right_single_attack_1",
+      "label": "hero_songlei_right_single_attack_1",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_right_single_attack_1.png",
+      "width": 126,
+      "height": 126,
+      "pivot": {
+        "x": 63.00000000000001,
+        "y": 117.25000000000001
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/right_single_attack.png",
+      "sourceRect": {
+        "x": 216,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_right_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/right_single_attack.png",
+        "sourceHash": "66a59d9a772644db5f5b18e7c604049331533647ae156f67fba5879a43c1b9fb",
+        "sourceCellRgbaHash": "0a5ddeadcf45f47612f8970db5d96127c8eea80c05b20c254f32b7e0ba126597",
+        "outputHash": "39cc468a637f3c676e58025a823a76396fd9f1914cbd5fcc3b76d6f4a67836ba"
+      },
+      "groundContact": {
+        "x": 62.41666666666667,
+        "y": 117.25000000000001
+      },
+      "atlasGroup": "heroes",
+      "bytes": 15657,
+      "sha256": "f90a47711e077c96eab587cda9263c8e78842625020ceab8e4d781108c421b81",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 126,
+        "h": 126
+      },
+      "trimOffset": {
+        "x": 31,
+        "y": 25
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 126,
+        "h": 126
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_1",
+      "atlasRect": {
+        "x": 145,
+        "y": 2,
+        "w": 78,
+        "h": 95
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedFrameId": "hero_songlei_right_single_attack_1"
+    },
+    {
+      "id": "hero_songlei_right_single_attack_2",
+      "label": "hero_songlei_right_single_attack_2",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_right_single_attack_2.png",
+      "width": 126,
+      "height": 126,
+      "pivot": {
+        "x": 63.00000000000001,
+        "y": 117.25000000000001
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/right_single_attack.png",
+      "sourceRect": {
+        "x": 432,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_right_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/right_single_attack.png",
+        "sourceHash": "66a59d9a772644db5f5b18e7c604049331533647ae156f67fba5879a43c1b9fb",
+        "sourceCellRgbaHash": "d95ac5f08592023e2e9b9ea822b9be3bf909a6e4697ef861c76f62faec9cf278",
+        "outputHash": "9971bc8e62da8be28ab3352c44d0da7200ec3533d007de7eeebf81da5d75b920"
+      },
+      "groundContact": {
+        "x": 63.29166666666667,
+        "y": 117.25000000000001
+      },
+      "atlasGroup": "heroes",
+      "bytes": 14914,
+      "sha256": "f6f6bdc0579f5cd3c804db9be389a282c664a326e97c5fff2e826162b0b7b5cc",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 126,
+        "h": 126
+      },
+      "trimOffset": {
+        "x": 31,
+        "y": 25
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 126,
+        "h": 126
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_1",
+      "atlasRect": {
+        "x": 227,
+        "y": 2,
+        "w": 64,
+        "h": 95
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedFrameId": "hero_songlei_right_single_attack_2"
+    },
+    {
+      "id": "hero_songlei_right_single_attack_3",
+      "label": "hero_songlei_right_single_attack_3",
+      "category": "characters",
+      "categoryLabel": "大夫宋磊",
+      "path": "runtime/characters/hero_songlei_right_single_attack_3.png",
+      "width": 126,
+      "height": 126,
+      "pivot": {
+        "x": 63.00000000000001,
+        "y": 117.25000000000001
+      },
+      "sourceSheet": "source/rendered2d/production/songlei/single-strike/right_single_attack.png",
+      "sourceRect": {
+        "x": 648,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 216
+      },
+      "nineSlice": null,
+      "mapping": "songlei",
+      "animation": "hero_songlei_right_single_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宋磊四向走路、举棍待机及单棍普攻",
+      "bundle": "base",
+      "provenance": {
+        "alphaCutoff": 0,
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 144,
+          "height": 144,
+          "pivot": {
+            "x": 72,
+            "y": 134
+          }
+        },
+        "runtimeScale": 1.5,
+        "method": "paintedCel",
+        "source": "source/rendered2d/production/songlei/single-strike/right_single_attack.png",
+        "sourceHash": "66a59d9a772644db5f5b18e7c604049331533647ae156f67fba5879a43c1b9fb",
+        "sourceCellRgbaHash": "241cb25ea9d4bd7b0979d8b331f46c784b5de65848f01ab9e37e8c79675ab493",
+        "outputHash": "fe01c716bc3ad1439f543ddc72e63676d2dbab917f20cfe80a16e51f9f6ca22d"
+      },
+      "groundContact": {
+        "x": 66.79166666666667,
+        "y": 117.25000000000001
+      },
+      "atlasGroup": "heroes",
+      "bytes": 14639,
+      "sha256": "c195b1790dd5da777be082aa72806e733025569900b532e66fb6b5572a3e6115",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 126,
+        "h": 126
+      },
+      "trimOffset": {
+        "x": 31,
+        "y": 25
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 126,
+        "h": 126
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "heroes_1",
+      "atlasRect": {
+        "x": 210,
+        "y": 399,
+        "w": 64,
+        "h": 95
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/characters/heroes_1.png",
+      "importedFrameId": "hero_songlei_right_single_attack_3"
     }
   ],
   "audio": {

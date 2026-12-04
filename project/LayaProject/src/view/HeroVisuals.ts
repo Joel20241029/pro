@@ -128,7 +128,8 @@ export class HeroVisuals {
             } else {
                 const walkFrame = this.walk.frameAt(this.model.actorId, { ...at, direction, walking: motion === "walk" },
                     root + "_walk", width, layout, time);
-                frame = motion === "attack" ? this.art.frameId(root + "_attack", attackTime!) : walkFrame;
+                const attackClip = nightPose?.singleStrike ? "_single_attack" : "_attack";
+                frame = motion === "attack" ? this.art.frameId(root + attackClip, attackTime!) : walkFrame;
             }
             this.art.applyFrame(this.body, frame, frameWidth);
             this.body.scaleX = mirror ? -1 : 1;
