@@ -96,8 +96,8 @@
     "bundles/music/hero_draw_pop.mp3",
     "bundles/music/hero_draw_reveal.mp3"
   ],
-  "assetCount": 700,
-  "runtimeAssetCount": 634,
+  "assetCount": 701,
+  "runtimeAssetCount": 635,
   "reserveAssetCount": 66,
   "assets": [
     {
@@ -17767,7 +17767,7 @@
       "atlasPage": "map_0",
       "atlasRect": {
         "x": 2,
-        "y": 194,
+        "y": 162,
         "w": 240,
         "h": 173
       },
@@ -18474,8 +18474,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "map_0",
       "atlasRect": {
-        "x": 2,
-        "y": 371,
+        "x": 438,
+        "y": 312,
         "w": 170,
         "h": 80
       },
@@ -20103,19 +20103,19 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宽直道路肩、城外树石及右岸木牌。墙内草地留给居民活动",
+      "usage": "昼夜共用直道，城墙两侧是草地，村内蜿蜒踏石由远及近放大",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders-with-sign.png",
-        "sourceHash": "92e9ca6c4f775f024ec5cd689d06f5519e7709b648dba1b3356c887209690457",
-        "outputHash": "7283320180dfaa269003d5430515bdf95db812cec583433bbd543224f17cea34",
+        "sourceHash": "061a17349d8dda0f2dfe7ef009b981f60bd2efe0e6d21494d6c22ac36b7f9d82",
+        "outputHash": "fd16de4801c90bb2972ea814c36aca757244ef23f914439d0c3ea11c55784eb7",
         "renderer": "tools/hd2d/bake-straight-road.mjs",
         "base": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders.png",
         "integratedSign": "source/rendered2d/production/terrain/spring-village/friendship-road-sign-master.png"
       },
       "atlasGroup": "terrain_straight",
-      "bytes": 1836715,
-      "sha256": "7283320180dfaa269003d5430515bdf95db812cec583433bbd543224f17cea34",
+      "bytes": 1985145,
+      "sha256": "fd16de4801c90bb2972ea814c36aca757244ef23f914439d0c3ea11c55784eb7",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 1072,
@@ -22754,12 +22754,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 395,
-        "y": 2,
-        "w": 124,
-        "h": 148
+        "x": 2,
+        "y": 356,
+        "w": 148,
+        "h": 124
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_patrol_icon"
     },
@@ -22769,8 +22768,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_body.png",
-      "width": 160,
-      "height": 78,
+      "width": 200,
+      "height": 153,
       "pivot": {
         "x": 0,
         "y": 0
@@ -22779,14 +22778,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 160,
-        "h": 78
+        "w": 200,
+        "h": 153
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 160,
-        "h": 78
+        "w": 200,
+        "h": 153
       },
       "nineSlice": null,
       "mapping": "",
@@ -22795,42 +22794,41 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门石拱和左右石柱",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-frame.png",
-        "sourceHash": "7cb84d369fe3d03c7a5e62afb27db3bc85768221979501dc02423f8e24824ff4",
-        "outputHash": "c9ee3e4e4d945aa0aa96e33480371a23a7410cbcbfc59c2047820f35aa368a96",
+        "sourceHash": "e935dc13e1e33cb6fee1ad2390d2d1c458d4efefdae2951506c0e0655c5a033f",
+        "outputHash": "e37fb5e812065ad075e182c48ef0bc32e340225b6b5390f54a84f1f90090d9bd",
         "renderer": "tools/hd2d/render-cartoon.py"
       },
       "atlasGroup": "buildings",
-      "bytes": 11555,
-      "sha256": "5aa1071edad8eb1fa5800c1820894f1f94aab20fd0a820efa3743d8e94ce72bc",
+      "bytes": 32719,
+      "sha256": "a44e28ff182e6e9530050c6fbd6e8a0935e494b5a6c39b417551e4c470897c17",
       "alpha": "rgba",
       "untrimmedSize": {
-        "w": 160,
-        "h": 78
+        "w": 200,
+        "h": 153
       },
       "trimOffset": {
         "x": 0,
-        "y": 13
+        "y": 7
       },
       "atlasTrim": true,
       "displaySize": {
-        "w": 160,
-        "h": 78
+        "w": 200,
+        "h": 153
       },
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 135,
-        "y": 453,
-        "w": 65,
-        "h": 160
+        "x": 208,
+        "y": 2,
+        "w": 200,
+        "h": 146
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_gate_body"
     },
@@ -22840,8 +22838,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_0.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -22850,14 +22848,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -22866,40 +22864,40 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "9517eed83226ec6985d967c8ec51b84322d652b5aa97554b45c877641fcfe740",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "ff02b84fd2f6c671b3ebeb3ced9aed2434a9c1d4caf78ae919bc72325a064e33",
         "renderer": "tools/hd2d/render-cartoon.py"
       },
       "atlasGroup": "buildings",
-      "bytes": 8769,
-      "sha256": "f798d225f4bdd7a4c95766054fc90ceff3a46830b5d09c6b4c2bc42a42a165e0",
+      "bytes": 23040,
+      "sha256": "1cf9bfb0ee36537f32dae0f3a53e41baca2f6328aa3684395832698a5f4e5940",
       "alpha": "rgba",
       "untrimmedSize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "trimOffset": {
         "x": 0,
         "y": 0
       },
-      "atlasTrim": false,
+      "atlasTrim": true,
       "displaySize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 441,
-        "y": 383,
-        "w": 99,
-        "h": 46
+        "x": 683,
+        "y": 321,
+        "w": 111,
+        "h": 104
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_gate_doors_0"
@@ -22910,8 +22908,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_1.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -22920,14 +22918,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -22936,42 +22934,41 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "736b623a6bde2f1008cc0686b86a997691041725f6b713c3ed897d1c9a51b707",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "90bf29beed87b12c7066a2193c714d7c965a6f8bce577ee835f4f0838b8d4284",
         "renderer": "tools/hd2d/render-cartoon.py"
       },
       "atlasGroup": "buildings",
-      "bytes": 8374,
-      "sha256": "184bc62ce9a6eb12b8758baad3701eae3e46048c1e89cb70ae6113a55795b2fd",
+      "bytes": 21656,
+      "sha256": "9882f7ff726fc59af83932e581225264990ac1a7bac66a16875f67b0dd7f82d0",
       "alpha": "rgba",
       "untrimmedSize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "trimOffset": {
         "x": 0,
-        "y": 0
+        "y": 1
       },
-      "atlasTrim": false,
+      "atlasTrim": true,
       "displaySize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 512,
-        "y": 276,
-        "w": 46,
-        "h": 99
+        "x": 277,
+        "y": 460,
+        "w": 111,
+        "h": 101
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_gate_doors_1"
     },
@@ -22981,8 +22978,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_2.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -22991,14 +22988,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -23007,42 +23004,41 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "d576484acbe3c2d88c0b0c0fe5f5355f28c67b423e64f2f26dc4fdeda6fe3c30",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "c62818eca9c7db42a17e19754ea1df1db1b93f8f6dbe5afea140e3f964f648a0",
         "renderer": "tools/hd2d/render-cartoon.py"
       },
       "atlasGroup": "buildings",
-      "bytes": 7734,
-      "sha256": "140433478fd9b508332fef55d927f6c89dbd6ef57e04dba443f88255954fb34d",
+      "bytes": 19674,
+      "sha256": "31158e8ef92e8b6570742de5ef49b504e6f4678754edc9669dfce59ebdd79d90",
       "alpha": "rgba",
       "untrimmedSize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "trimOffset": {
         "x": 0,
-        "y": 0
+        "y": 1
       },
-      "atlasTrim": false,
+      "atlasTrim": true,
       "displaySize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 603,
-        "y": 2,
-        "w": 46,
-        "h": 99
+        "x": 2,
+        "y": 696,
+        "w": 111,
+        "h": 101
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_gate_doors_2"
     },
@@ -23052,8 +23048,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_3.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -23062,14 +23058,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -23078,42 +23074,41 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "709f104d118bb7eb17db0414bbc7960da581598e6e548afedbbb2ab8e874207a",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "82b7040fc24a5a8ef32e521cc5d4e8bcc05c3a6b0327fa1a19e722cc1100d69e",
         "renderer": "tools/hd2d/render-cartoon.py"
       },
       "atlasGroup": "buildings",
-      "bytes": 6461,
-      "sha256": "60fd74fc88162116012c765aa412e421300a867b3c4a86e83a0d5246aa4624e1",
+      "bytes": 16765,
+      "sha256": "f8f2b73fd64685fbccbf4d7d153ea3623195b0dafdb49cb81d3a8f2d7f3a5f2c",
       "alpha": "rgba",
       "untrimmedSize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "trimOffset": {
         "x": 0,
-        "y": 0
+        "y": 1
       },
-      "atlasTrim": false,
+      "atlasTrim": true,
       "displaySize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 636,
-        "y": 105,
-        "w": 46,
-        "h": 99
+        "x": 117,
+        "y": 619,
+        "w": 111,
+        "h": 101
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_gate_doors_3"
     },
@@ -23123,8 +23118,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_4.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -23133,14 +23128,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -23149,42 +23144,41 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "0d2b7e344da7544505b532453d3d2e72ec19daff81719d10298fb129ddf552c2",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "a9146ef81525acc41bd251732a9c35e695c1ff1f65ab0cfd13e08c394e83784f",
         "renderer": "tools/hd2d/render-cartoon.py"
       },
       "atlasGroup": "buildings",
-      "bytes": 4765,
-      "sha256": "1439ad2687e9d8b2079b1f4d8fbf344b27e405be1b53156c53d112b096e0bff6",
+      "bytes": 12161,
+      "sha256": "7a1e0d86edf0dc8509a0c7c67e8438b20be607f757162d106356e5aa350579ff",
       "alpha": "rgba",
       "untrimmedSize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "trimOffset": {
         "x": 0,
-        "y": 0
+        "y": 4
       },
-      "atlasTrim": false,
+      "atlasTrim": true,
       "displaySize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 653,
-        "y": 2,
-        "w": 46,
-        "h": 99
+        "x": 232,
+        "y": 619,
+        "w": 111,
+        "h": 98
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_gate_doors_4"
     },
@@ -23194,8 +23188,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_5.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -23204,14 +23198,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -23220,42 +23214,41 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "a1c735a1aa467b2118b9fa3642a8a5b3e3113ca06b3d1a1d7ba3f0dd6787877f",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "a1c27d413b89c52558958d0f3b44c28e76257b812e0294980d83b7defbc91f33",
         "renderer": "tools/hd2d/render-cartoon.py"
       },
       "atlasGroup": "buildings",
-      "bytes": 3493,
-      "sha256": "e1272bea5455693f3128a55f6f8fd9e77275bf9c84b026d6f522ece2737e39b1",
+      "bytes": 8619,
+      "sha256": "edb9000048d41674cab0146a78d3914c26871b2821ce7dbb1078ac0e0f45f7bd",
       "alpha": "rgba",
       "untrimmedSize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "trimOffset": {
         "x": 0,
-        "y": 0
+        "y": 8
       },
-      "atlasTrim": false,
+      "atlasTrim": true,
       "displaySize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 464,
-        "y": 433,
-        "w": 46,
-        "h": 99
+        "x": 587,
+        "y": 429,
+        "w": 111,
+        "h": 94
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_gate_doors_5"
     },
@@ -23265,8 +23258,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_6.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -23275,14 +23268,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -23291,40 +23284,40 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "a927151bba285f6f4c6573f8c8ab14fcf901b644a3c38365b7c560c3b64707a3",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "3dc7e2f60ced5f1bc39bd510bdb922c3b28ab3d6007b2d68aa690adb54b98cb8",
         "renderer": "tools/hd2d/render-cartoon.py"
       },
       "atlasGroup": "buildings",
-      "bytes": 3098,
-      "sha256": "e11d87451ff60f7474c625fe1164b76215a1b37793409301729b7e506602b8c5",
+      "bytes": 7328,
+      "sha256": "55e5888777e54042e3a7870589ec2fd28712728563f4e4d0f580a22ebfd939e8",
       "alpha": "rgba",
       "untrimmedSize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "trimOffset": {
         "x": 0,
-        "y": 0
+        "y": 10
       },
-      "atlasTrim": false,
+      "atlasTrim": true,
       "displaySize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 464,
-        "y": 536,
-        "w": 99,
-        "h": 46
+        "x": 2,
+        "y": 801,
+        "w": 111,
+        "h": 92
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_gate_doors_6"
@@ -23335,8 +23328,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_7.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -23345,14 +23338,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -23361,42 +23354,41 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "a927151bba285f6f4c6573f8c8ab14fcf901b644a3c38365b7c560c3b64707a3",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "3dc7e2f60ced5f1bc39bd510bdb922c3b28ab3d6007b2d68aa690adb54b98cb8",
         "renderer": "tools/hd2d/render-cartoon.py"
       },
       "atlasGroup": "buildings",
-      "bytes": 3098,
-      "sha256": "e11d87451ff60f7474c625fe1164b76215a1b37793409301729b7e506602b8c5",
+      "bytes": 7328,
+      "sha256": "55e5888777e54042e3a7870589ec2fd28712728563f4e4d0f580a22ebfd939e8",
       "alpha": "rgba",
       "untrimmedSize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "trimOffset": {
         "x": 0,
-        "y": 0
+        "y": 10
       },
-      "atlasTrim": false,
+      "atlasTrim": true,
       "displaySize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 514,
-        "y": 433,
-        "w": 46,
-        "h": 99
+        "x": 392,
+        "y": 477,
+        "w": 111,
+        "h": 92
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_gate_doors_7"
     },
@@ -23406,8 +23398,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_8.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -23416,14 +23408,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -23432,40 +23424,40 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "255bbf2a3b2c132680a391150de66266753d51b40fb5891a5bd602724dd2d15e",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "639e7f8aa2f8eebe9bd7285b6bdd7079250bc7a15f52dec4a52566fa6a470c8a",
         "renderer": "tools/hd2d/render-cartoon.py"
       },
       "atlasGroup": "buildings",
-      "bytes": 4092,
-      "sha256": "f2c1d92db03dc112ff71281cd229a16d4e1ba5ae1e9441bd8adc9bd524463bfc",
+      "bytes": 10297,
+      "sha256": "4623c90e59dcdea905ee6049fb861bbe1cb25cb9843fce3a86d1a75a48d4a6ec",
       "alpha": "rgba",
       "untrimmedSize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "trimOffset": {
         "x": 0,
-        "y": 0
+        "y": 6
       },
-      "atlasTrim": false,
+      "atlasTrim": true,
       "displaySize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 544,
-        "y": 379,
-        "w": 99,
-        "h": 46
+        "x": 232,
+        "y": 721,
+        "w": 111,
+        "h": 96
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_gate_doors_8"
@@ -23476,8 +23468,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_9.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -23486,14 +23478,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -23502,42 +23494,41 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "af1e701a1cffa0293a5831879113d884bdf41a4e9910c28eb0d4edf750b82451",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "bc146e2e73976293e780847beda2972d1d06f168db25da6dbca17a031da46409",
         "renderer": "tools/hd2d/render-cartoon.py"
       },
       "atlasGroup": "buildings",
-      "bytes": 5806,
-      "sha256": "025af247bf473f3c5fffc1192ee73de9af7f7b8629c05af774483669a590a9c2",
+      "bytes": 15204,
+      "sha256": "032044b42d8a359ba9b6bf041abfddea834c4dcb006f46ba723f0373f4f73f4d",
       "alpha": "rgba",
       "untrimmedSize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "trimOffset": {
         "x": 0,
-        "y": 0
+        "y": 1
       },
-      "atlasTrim": false,
+      "atlasTrim": true,
       "displaySize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 564,
-        "y": 429,
-        "w": 46,
-        "h": 99
+        "x": 117,
+        "y": 724,
+        "w": 111,
+        "h": 101
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_gate_doors_9"
     },
@@ -23547,8 +23538,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_10.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -23557,14 +23548,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -23573,42 +23564,41 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "b8360ffc45815836939ef9d542afc8547bdc25beca22ae0002f522f82951ebe9",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "7982d33f075fcca9b74b27214e2d650a33e48e592041d455a9d6e46687825b08",
         "renderer": "tools/hd2d/render-cartoon.py"
       },
       "atlasGroup": "buildings",
-      "bytes": 7326,
-      "sha256": "12483fc404fadca849e79177de1d9d3fecd592ebd041eafef6951415c72f6c4b",
+      "bytes": 19116,
+      "sha256": "15d100abaa54d57e6d5bf732d815eb4e2b32b888755ea149fe24b1e3854735da",
       "alpha": "rgba",
       "untrimmedSize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "trimOffset": {
         "x": 0,
-        "y": 0
+        "y": 1
       },
-      "atlasTrim": false,
+      "atlasTrim": true,
       "displaySize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 536,
-        "y": 111,
-        "w": 46,
-        "h": 99
+        "x": 124,
+        "y": 514,
+        "w": 111,
+        "h": 101
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_gate_doors_10"
     },
@@ -23618,8 +23608,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_11.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -23628,14 +23618,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -23644,40 +23634,40 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "2952df93d5ab995bfbbbaa7584c9e6367d0420f8c73b55c718a97dd01d855277",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "90bf29beed87b12c7066a2193c714d7c965a6f8bce577ee835f4f0838b8d4284",
         "renderer": "tools/hd2d/render-cartoon.py"
       },
       "atlasGroup": "buildings",
-      "bytes": 8530,
-      "sha256": "f2aaa7ad2cbc9686a9ce191b557e0dec635e669703d5a2304c1f69634349451b",
+      "bytes": 21656,
+      "sha256": "9882f7ff726fc59af83932e581225264990ac1a7bac66a16875f67b0dd7f82d0",
       "alpha": "rgba",
       "untrimmedSize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "trimOffset": {
         "x": 0,
-        "y": 0
+        "y": 1
       },
-      "atlasTrim": false,
+      "atlasTrim": true,
       "displaySize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 536,
-        "y": 214,
-        "w": 99,
-        "h": 46
+        "x": 2,
+        "y": 591,
+        "w": 111,
+        "h": 101
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_gate_doors_11"
@@ -23688,8 +23678,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_12.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -23698,14 +23688,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -23714,42 +23704,41 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "9517eed83226ec6985d967c8ec51b84322d652b5aa97554b45c877641fcfe740",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "ff02b84fd2f6c671b3ebeb3ced9aed2434a9c1d4caf78ae919bc72325a064e33",
         "renderer": "tools/hd2d/render-cartoon.py"
       },
       "atlasGroup": "buildings",
-      "bytes": 8769,
-      "sha256": "f798d225f4bdd7a4c95766054fc90ceff3a46830b5d09c6b4c2bc42a42a165e0",
+      "bytes": 23040,
+      "sha256": "1cf9bfb0ee36537f32dae0f3a53e41baca2f6328aa3684395832698a5f4e5940",
       "alpha": "rgba",
       "untrimmedSize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "trimOffset": {
         "x": 0,
         "y": 0
       },
-      "atlasTrim": false,
+      "atlasTrim": true,
       "displaySize": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 586,
-        "y": 111,
-        "w": 46,
-        "h": 99
+        "x": 472,
+        "y": 369,
+        "w": 111,
+        "h": 104
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_gate_doors_12"
     },
@@ -23820,12 +23809,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 356,
-        "y": 610,
-        "w": 118,
-        "h": 119
+        "x": 154,
+        "y": 392,
+        "w": 119,
+        "h": 118
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_house_body"
     },
@@ -23890,12 +23878,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 326,
-        "y": 466,
-        "w": 134,
-        "h": 140
+        "x": 328,
+        "y": 322,
+        "w": 140,
+        "h": 134
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_patrol_body"
     },
@@ -23961,12 +23948,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 441,
-        "y": 276,
-        "w": 67,
-        "h": 103
+        "x": 232,
+        "y": 821,
+        "w": 103,
+        "h": 67
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_hearth_body"
     },
@@ -24032,8 +24018,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 870,
-        "y": 135,
+        "x": 736,
+        "y": 776,
         "w": 38,
         "h": 39
       },
@@ -24102,8 +24088,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 587,
-        "y": 725,
+        "x": 654,
+        "y": 697,
         "w": 38,
         "h": 41
       },
@@ -24172,8 +24158,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 57,
-        "y": 724,
+        "x": 711,
+        "y": 679,
         "w": 38,
         "h": 42
       },
@@ -24242,8 +24228,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 99,
-        "y": 724,
+        "x": 602,
+        "y": 734,
         "w": 38,
         "h": 41
       },
@@ -24312,8 +24298,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 871,
-        "y": 65,
+        "x": 736,
+        "y": 819,
         "w": 38,
         "h": 39
       },
@@ -24382,8 +24368,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 753,
-        "y": 729,
+        "x": 726,
+        "y": 540,
         "w": 38,
         "h": 37
       },
@@ -24452,12 +24438,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 795,
-        "y": 728,
-        "w": 36,
-        "h": 38
+        "x": 666,
+        "y": 858,
+        "w": 38,
+        "h": 36
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_hearth_flame_6"
     },
@@ -24523,12 +24508,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 795,
-        "y": 686,
-        "w": 37,
-        "h": 38
+        "x": 820,
+        "y": 777,
+        "w": 38,
+        "h": 37
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_hearth_flame_7"
     },
@@ -24594,8 +24578,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 888,
-        "y": 2,
+        "x": 778,
+        "y": 777,
         "w": 38,
         "h": 39
       },
@@ -24664,12 +24648,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 639,
-        "y": 208,
-        "w": 41,
-        "h": 38
+        "x": 823,
+        "y": 688,
+        "w": 38,
+        "h": 41
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_hearth_flame_9"
     },
@@ -24740,12 +24723,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 2,
-        "y": 255,
-        "w": 165,
-        "h": 194
+        "x": 412,
+        "y": 2,
+        "w": 194,
+        "h": 165
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "cannon_masonry"
     },
@@ -24879,12 +24861,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 326,
-        "y": 317,
-        "w": 111,
-        "h": 145
+        "x": 534,
+        "y": 254,
+        "w": 145,
+        "h": 111
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "cannon_rest"
     },
@@ -24949,8 +24930,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 523,
-        "y": 2,
+        "x": 507,
+        "y": 477,
         "w": 76,
         "h": 105
       },
@@ -25018,12 +24999,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 429,
-        "y": 154,
-        "w": 103,
-        "h": 118
+        "x": 2,
+        "y": 484,
+        "w": 118,
+        "h": 103
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "cannon_yaw_1"
     },
@@ -25088,12 +25068,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 288,
-        "y": 2,
-        "w": 103,
-        "h": 152
+        "x": 172,
+        "y": 285,
+        "w": 152,
+        "h": 103
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "cannon_yaw_2"
     },
@@ -25159,7 +25138,7 @@
       "atlasPage": "buildings_0",
       "atlasRect": {
         "x": 2,
-        "y": 623,
+        "y": 255,
         "w": 166,
         "h": 97
       },
@@ -25227,12 +25206,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 171,
-        "y": 255,
-        "w": 103,
-        "h": 158
+        "x": 610,
+        "y": 2,
+        "w": 158,
+        "h": 103
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "cannon_yaw_4"
     },
@@ -25297,12 +25275,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 2,
-        "y": 453,
-        "w": 129,
-        "h": 166
+        "x": 208,
+        "y": 152,
+        "w": 166,
+        "h": 129
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "cannon_yaw_5"
     },
@@ -25367,12 +25344,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 278,
-        "y": 161,
-        "w": 147,
-        "h": 152
+        "x": 378,
+        "y": 171,
+        "w": 152,
+        "h": 147
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "cannon_yaw_6"
     },
@@ -25437,8 +25413,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 204,
-        "y": 417,
+        "x": 772,
+        "y": 2,
         "w": 118,
         "h": 156
       },
@@ -25506,8 +25482,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 208,
-        "y": 2,
+        "x": 770,
+        "y": 162,
         "w": 76,
         "h": 155
       },
@@ -28676,8 +28652,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 172,
-        "y": 617,
+        "x": 610,
+        "y": 109,
         "w": 156,
         "h": 141
       },
@@ -31686,8 +31662,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "map_0",
       "atlasRect": {
-        "x": 488,
-        "y": 194,
+        "x": 246,
+        "y": 263,
         "w": 188,
         "h": 158
       },
@@ -31755,8 +31731,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 332,
-        "y": 610,
+        "x": 850,
+        "y": 162,
         "w": 20,
         "h": 139
       },
@@ -31824,8 +31800,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 637,
-        "y": 650,
+        "x": 479,
+        "y": 811,
         "w": 56,
         "h": 57
       },
@@ -31893,12 +31869,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 809,
-        "y": 146,
-        "w": 57,
-        "h": 60
+        "x": 415,
+        "y": 804,
+        "w": 60,
+        "h": 57
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_house_smoke_1"
     },
@@ -31963,12 +31938,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 588,
-        "y": 582,
-        "w": 59,
-        "h": 64
+        "x": 487,
+        "y": 586,
+        "w": 64,
+        "h": 59
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_house_smoke_2"
     },
@@ -32033,12 +32007,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 751,
-        "y": 74,
-        "w": 60,
-        "h": 68
+        "x": 798,
+        "y": 392,
+        "w": 68,
+        "h": 60
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_house_smoke_3"
     },
@@ -32103,12 +32076,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 686,
-        "y": 105,
-        "w": 61,
-        "h": 72
+        "x": 339,
+        "y": 821,
+        "w": 72,
+        "h": 61
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_house_smoke_4"
     },
@@ -32173,12 +32145,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 208,
-        "y": 161,
-        "w": 58,
-        "h": 74
+        "x": 683,
+        "y": 254,
+        "w": 74,
+        "h": 58
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_house_smoke_5"
     },
@@ -32243,8 +32214,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 2,
-        "y": 724,
+        "x": 472,
+        "y": 322,
         "w": 51,
         "h": 42
       },
@@ -32312,12 +32283,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 773,
-        "y": 387,
-        "w": 44,
-        "h": 54
+        "x": 726,
+        "y": 581,
+        "w": 54,
+        "h": 44
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_house_smoke_7"
     },
@@ -32382,8 +32352,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 768,
-        "y": 215,
+        "x": 411,
+        "y": 739,
         "w": 59,
         "h": 61
       },
@@ -32451,8 +32421,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 701,
-        "y": 253,
+        "x": 772,
+        "y": 512,
         "w": 63,
         "h": 65
       },
@@ -32520,12 +32490,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 686,
-        "y": 181,
-        "w": 67,
-        "h": 68
+        "x": 415,
+        "y": 573,
+        "w": 68,
+        "h": 67
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_house_smoke_10"
     },
@@ -32590,12 +32559,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 631,
-        "y": 264,
-        "w": 66,
-        "h": 72
+        "x": 534,
+        "y": 171,
+        "w": 72,
+        "h": 66
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_house_smoke_11"
     },
@@ -32660,8 +32628,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 831,
-        "y": 210,
+        "x": 602,
+        "y": 682,
         "w": 48,
         "h": 48
       },
@@ -32729,12 +32697,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 796,
-        "y": 445,
-        "w": 48,
-        "h": 52
+        "x": 656,
+        "y": 592,
+        "w": 52,
+        "h": 48
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_house_smoke_13"
     },
@@ -32799,12 +32766,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 697,
-        "y": 626,
-        "w": 51,
-        "h": 56
+        "x": 542,
+        "y": 704,
+        "w": 56,
+        "h": 51
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_house_smoke_14"
     },
@@ -32869,8 +32835,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 714,
-        "y": 322,
+        "x": 347,
+        "y": 739,
         "w": 60,
         "h": 61
       },
@@ -32938,8 +32904,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 647,
-        "y": 340,
+        "x": 347,
+        "y": 615,
         "w": 63,
         "h": 65
       },
@@ -33007,12 +32973,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 703,
-        "y": 2,
-        "w": 67,
-        "h": 68
+        "x": 798,
+        "y": 321,
+        "w": 68,
+        "h": 67
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_house_smoke_17"
     },
@@ -33077,12 +33042,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 562,
-        "y": 264,
-        "w": 65,
-        "h": 73
+        "x": 117,
+        "y": 829,
+        "w": 73,
+        "h": 65
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_house_smoke_18"
     },
@@ -33147,8 +33111,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 753,
-        "y": 686,
+        "x": 778,
+        "y": 820,
         "w": 38,
         "h": 39
       },
@@ -33216,8 +33180,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 527,
-        "y": 726,
+        "x": 753,
+        "y": 690,
         "w": 41,
         "h": 38
       },
@@ -33285,8 +33249,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 478,
-        "y": 726,
+        "x": 277,
+        "y": 392,
         "w": 45,
         "h": 40
       },
@@ -33354,8 +33318,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 752,
-        "y": 591,
+        "x": 784,
+        "y": 581,
         "w": 48,
         "h": 53
       },
@@ -33423,8 +33387,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 698,
-        "y": 686,
+        "x": 842,
+        "y": 456,
         "w": 51,
         "h": 56
       },
@@ -33492,12 +33456,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 249,
-        "y": 577,
-        "w": 40,
-        "h": 36
+        "x": 776,
+        "y": 732,
+        "w": 36,
+        "h": 40
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_patrol_lantern_0"
     },
@@ -33562,12 +33525,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 278,
-        "y": 350,
-        "w": 40,
-        "h": 37
+        "x": 735,
+        "y": 732,
+        "w": 37,
+        "h": 40
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_patrol_lantern_1"
     },
@@ -33632,8 +33594,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 834,
-        "y": 335,
+        "x": 680,
+        "y": 770,
         "w": 35,
         "h": 40
       },
@@ -33701,12 +33663,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 562,
-        "y": 341,
-        "w": 41,
-        "h": 34
+        "x": 194,
+        "y": 829,
+        "w": 34,
+        "h": 41
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_patrol_lantern_3"
     },
@@ -33771,8 +33732,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 812,
-        "y": 501,
+        "x": 666,
+        "y": 814,
         "w": 33,
         "h": 40
       },
@@ -33840,12 +33801,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 706,
-        "y": 591,
-        "w": 41,
-        "h": 31
+        "x": 600,
+        "y": 779,
+        "w": 31,
+        "h": 41
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_patrol_lantern_5"
     },
@@ -33910,8 +33870,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 848,
-        "y": 441,
+        "x": 703,
+        "y": 814,
         "w": 29,
         "h": 40
       },
@@ -33979,12 +33939,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 803,
-        "y": 559,
-        "w": 41,
-        "h": 28
+        "x": 634,
+        "y": 824,
+        "w": 28,
+        "h": 41
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_patrol_lantern_7"
     },
@@ -34049,12 +34008,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 703,
-        "y": 74,
-        "w": 40,
-        "h": 27
+        "x": 816,
+        "y": 733,
+        "w": 27,
+        "h": 40
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_patrol_lantern_8"
     },
@@ -34119,8 +34077,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 141,
-        "y": 724,
+        "x": 847,
+        "y": 733,
         "w": 27,
         "h": 40
       },
@@ -34188,12 +34146,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 758,
-        "y": 559,
-        "w": 41,
-        "h": 28
+        "x": 555,
+        "y": 586,
+        "w": 28,
+        "h": 41
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_patrol_lantern_10"
     },
@@ -34258,12 +34215,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 278,
-        "y": 317,
-        "w": 41,
-        "h": 29
+        "x": 865,
+        "y": 688,
+        "w": 29,
+        "h": 41
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_patrol_lantern_11"
     },
@@ -34328,12 +34284,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 401,
-        "y": 733,
-        "w": 41,
-        "h": 30
+        "x": 600,
+        "y": 824,
+        "w": 30,
+        "h": 41
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_patrol_lantern_12"
     },
@@ -34398,12 +34353,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 356,
-        "y": 733,
-        "w": 41,
-        "h": 32
+        "x": 644,
+        "y": 742,
+        "w": 32,
+        "h": 41
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_patrol_lantern_13"
     },
@@ -34468,12 +34422,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 752,
-        "y": 648,
-        "w": 41,
-        "h": 34
+        "x": 239,
+        "y": 514,
+        "w": 34,
+        "h": 41
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_patrol_lantern_14"
     },
@@ -34538,12 +34491,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 204,
-        "y": 577,
-        "w": 41,
-        "h": 35
+        "x": 696,
+        "y": 725,
+        "w": 35,
+        "h": 41
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_patrol_lantern_15"
     },
@@ -34608,12 +34560,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 774,
-        "y": 2,
-        "w": 54,
-        "h": 66
+        "x": 587,
+        "y": 369,
+        "w": 66,
+        "h": 54
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_committee_flag_0"
     },
@@ -34678,12 +34629,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 536,
-        "y": 586,
-        "w": 48,
-        "h": 66
+        "x": 239,
+        "y": 565,
+        "w": 66,
+        "h": 48
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_committee_flag_1"
     },
@@ -34748,8 +34698,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 567,
-        "y": 532,
+        "x": 309,
+        "y": 565,
         "w": 66,
         "h": 46
       },
@@ -34817,12 +34767,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 757,
-        "y": 146,
-        "w": 48,
-        "h": 65
+        "x": 657,
+        "y": 540,
+        "w": 65,
+        "h": 48
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_committee_flag_3"
     },
@@ -34887,12 +34836,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 664,
-        "y": 409,
-        "w": 51,
-        "h": 62
+        "x": 347,
+        "y": 684,
+        "w": 62,
+        "h": 51
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_committee_flag_4"
     },
@@ -34957,12 +34905,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 832,
-        "y": 2,
-        "w": 52,
-        "h": 59
+        "x": 479,
+        "y": 755,
+        "w": 59,
+        "h": 52
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_committee_flag_5"
     },
@@ -35027,12 +34974,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 651,
-        "y": 565,
-        "w": 51,
-        "h": 57
+        "x": 537,
+        "y": 649,
+        "w": 57,
+        "h": 51
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_committee_flag_6"
     },
@@ -35097,12 +35043,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 746,
-        "y": 445,
-        "w": 46,
-        "h": 54
+        "x": 598,
+        "y": 632,
+        "w": 54,
+        "h": 46
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_committee_flag_7"
     },
@@ -35167,8 +35112,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 778,
-        "y": 336,
+        "x": 712,
+        "y": 629,
         "w": 52,
         "h": 46
       },
@@ -35236,12 +35181,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 828,
-        "y": 280,
-        "w": 49,
-        "h": 51
+        "x": 656,
+        "y": 644,
+        "w": 51,
+        "h": 49
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_committee_flag_9"
     },
@@ -35306,8 +35250,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 758,
-        "y": 503,
+        "x": 836,
+        "y": 632,
         "w": 50,
         "h": 52
       },
@@ -35375,8 +35319,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 692,
-        "y": 475,
+        "x": 839,
+        "y": 516,
         "w": 50,
         "h": 54
       },
@@ -35444,8 +35388,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 719,
-        "y": 387,
+        "x": 839,
+        "y": 574,
         "w": 50,
         "h": 54
       },
@@ -35513,12 +35457,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 821,
-        "y": 386,
-        "w": 48,
-        "h": 51
+        "x": 768,
+        "y": 638,
+        "w": 51,
+        "h": 48
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_committee_flag_13"
     },
@@ -35583,12 +35526,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 778,
-        "y": 280,
-        "w": 46,
-        "h": 52
+        "x": 481,
+        "y": 649,
+        "w": 52,
+        "h": 46
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_committee_flag_14"
     },
@@ -35653,12 +35595,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 706,
-        "y": 533,
-        "w": 48,
-        "h": 54
+        "x": 542,
+        "y": 759,
+        "w": 54,
+        "h": 48
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_committee_flag_15"
     },
@@ -35723,8 +35664,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 637,
-        "y": 711,
+        "x": 539,
+        "y": 811,
         "w": 57,
         "h": 51
       },
@@ -35792,12 +35733,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 815,
-        "y": 72,
-        "w": 52,
-        "h": 59
+        "x": 474,
+        "y": 699,
+        "w": 59,
+        "h": 52
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_committee_flag_17"
     },
@@ -35862,12 +35802,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 637,
-        "y": 499,
-        "w": 51,
-        "h": 62
+        "x": 415,
+        "y": 644,
+        "w": 62,
+        "h": 51
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_committee_flag_18"
     },
@@ -35933,11 +35872,10 @@
       "atlasPage": "buildings_0",
       "atlasRect": {
         "x": 587,
-        "y": 656,
-        "w": 46,
-        "h": 65
+        "y": 577,
+        "w": 65,
+        "h": 46
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_committee_flag_19"
     },
@@ -36002,12 +35940,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 614,
-        "y": 429,
-        "w": 46,
-        "h": 66
+        "x": 587,
+        "y": 527,
+        "w": 66,
+        "h": 46
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_committee_flag_20"
     },
@@ -36072,12 +36009,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 534,
-        "y": 656,
-        "w": 49,
-        "h": 66
+        "x": 702,
+        "y": 487,
+        "w": 66,
+        "h": 49
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_committee_flag_21"
     },
@@ -36142,12 +36078,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 478,
-        "y": 656,
-        "w": 52,
-        "h": 66
+        "x": 772,
+        "y": 456,
+        "w": 66,
+        "h": 52
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_committee_flag_22"
     },
@@ -36212,12 +36147,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "buildings_0",
       "atlasRect": {
-        "x": 478,
-        "y": 586,
-        "w": 54,
-        "h": 66
+        "x": 702,
+        "y": 429,
+        "w": 66,
+        "h": 54
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/buildings/buildings_0.png",
       "importedFrameId": "motion_committee_flag_23"
     },
@@ -46596,16 +46530,21 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "春日村口分段木栅，左段含固定村名牌",
+      "usage": "山石门西侧石基栏杆与文明里村牌匾",
       "bundle": "buildings",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/frames/building_palisade_west.png",
-        "sourceHash": "b7648d893bb6bf9a1f18c08312f3ad85e712dd887e4ae3566f50064f8716d5a6",
-        "outputHash": "b7648d893bb6bf9a1f18c08312f3ad85e712dd887e4ae3566f50064f8716d5a6"
+        "source": "source/rendered2d/production/cartoon-v1/masters/palisade-stone-span.png",
+        "sourceHash": "eb1ba8cd2c2347ba21d643797346ff9e22277f2ab7497360b6db9cf3075882fb",
+        "outputHash": "0ca7d76e43d3cc7015379d3839eaab6b09de1fbe7105af93c630d4992be6bdd1",
+        "plaque": {
+          "source": "source/rendered2d/production/cartoon-v1/masters/palisade-village-plaque.png",
+          "sourceHash": "e692af9527d4e2da02f2edd75e1de1483878810b801f4e455f92d8042a162a30"
+        },
+        "renderer": "tools/hd2d/render-cartoon.py"
       },
       "atlasGroup": "map",
-      "bytes": 98203,
-      "sha256": "6fa292e3ce89dad55a677b36acbfd785ebeffcfde8eb713c8922a8bd38ccbf70",
+      "bytes": 45061,
+      "sha256": "dfbfe8aac58b494969c635488235c27857e43ad9dbfb038a22691cd8b4614b98",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 654,
@@ -46613,7 +46552,7 @@
       },
       "trimOffset": {
         "x": 0,
-        "y": 4
+        "y": 20
       },
       "atlasTrim": true,
       "displaySize": {
@@ -46626,9 +46565,9 @@
       "atlasPage": "map_0",
       "atlasRect": {
         "x": 2,
-        "y": 98,
-        "w": 654,
-        "h": 92
+        "y": 82,
+        "w": 644,
+        "h": 76
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/map/map_0.png",
       "importedFrameId": "building_palisade_west"
@@ -46665,24 +46604,25 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "春日村口分段木栅，左段含固定村名牌",
+      "usage": "山石门东侧石基栏杆",
       "bundle": "buildings",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/frames/building_palisade_east.png",
-        "sourceHash": "ba434524999c7bcd24e62d49ba484cf7df56aa41730296e8cab3289cbc593b11",
-        "outputHash": "ba434524999c7bcd24e62d49ba484cf7df56aa41730296e8cab3289cbc593b11"
+        "source": "source/rendered2d/production/cartoon-v1/masters/palisade-stone-span.png",
+        "sourceHash": "eb1ba8cd2c2347ba21d643797346ff9e22277f2ab7497360b6db9cf3075882fb",
+        "outputHash": "22d4180b960d2a7cbaac3da2eaf0d445879fd1e22c5401b6525cf2310b05aae7",
+        "renderer": "tools/hd2d/render-cartoon.py"
       },
       "atlasGroup": "map",
-      "bytes": 95370,
-      "sha256": "35ba9673192651cadd8a143cc3254971e2801d3d1d7fd1abc2b28a9c41473902",
+      "bytes": 35299,
+      "sha256": "fa07ab4515190cef37ad70efb48ad2cde54581f6303ddeac4087be86dd8aaf21",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 654,
         "h": 96
       },
       "trimOffset": {
-        "x": 0,
-        "y": 4
+        "x": 10,
+        "y": 20
       },
       "atlasTrim": true,
       "displaySize": {
@@ -46696,11 +46636,81 @@
       "atlasRect": {
         "x": 2,
         "y": 2,
-        "w": 654,
-        "h": 92
+        "w": 644,
+        "h": 76
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/map/map_0.png",
       "importedFrameId": "building_palisade_east"
+    },
+    {
+      "id": "gate_stone_closed",
+      "label": "gate_stone_closed",
+      "category": "decorations",
+      "categoryLabel": "装饰",
+      "path": "runtime/decorations/gate_stone_closed.png",
+      "width": 200,
+      "height": 153,
+      "pivot": {
+        "x": 100,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/gate_stone_closed.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 153
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 153
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "建设、修复、升级与战败界面的闭合山石门",
+      "bundle": "buildings",
+      "provenance": {
+        "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-closed.png",
+        "sourceHash": "ef82a00b53cc566db3b149ed81ef9e52321b174a6b81ebdf772e381049d6662d",
+        "outputHash": "b25838651bd9ec9604d73a14bf200a4e4eedac0e55e79742308324930be21a03",
+        "renderer": "tools/hd2d/render-cartoon.py"
+      },
+      "atlasGroup": "map",
+      "bytes": 52239,
+      "sha256": "801f435b21fc890ebf87e82a5b13d34ce1feb57374a0bff39e6a007190f3c06b",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 200,
+        "h": 153
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 7
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 200,
+        "h": 153
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "map_0",
+      "atlasRect": {
+        "x": 488,
+        "y": 162,
+        "w": 200,
+        "h": 146
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/map/map_0.png",
+      "importedFrameId": "gate_stone_closed"
     },
     {
       "id": "ground_tower_soil",
@@ -46744,7 +46754,7 @@
           350,
           110
         ],
-        "sourceHash": "92e9ca6c4f775f024ec5cd689d06f5519e7709b648dba1b3356c887209690457",
+        "sourceHash": "061a17349d8dda0f2dfe7ef009b981f60bd2efe0e6d21494d6c22ac36b7f9d82",
         "outputHash": "ead4d66d78a312b67500d9131d40fa4fdaca6f4a936b092c98f80ca786341aea",
         "renderer": "tools/hd2d/paint-building-ground.mjs"
       },
@@ -46770,8 +46780,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "map_0",
       "atlasRect": {
-        "x": 246,
-        "y": 295,
+        "x": 2,
+        "y": 339,
         "w": 183,
         "h": 100
       },
@@ -46820,7 +46830,7 @@
           350,
           110
         ],
-        "sourceHash": "92e9ca6c4f775f024ec5cd689d06f5519e7709b648dba1b3356c887209690457",
+        "sourceHash": "061a17349d8dda0f2dfe7ef009b981f60bd2efe0e6d21494d6c22ac36b7f9d82",
         "outputHash": "8c67e928a9bbf091195ff203ff568f0c25a3b2917a6694efe7245bd614921d50",
         "renderer": "tools/hd2d/paint-building-ground.mjs"
       },
@@ -46847,7 +46857,7 @@
       "atlasPage": "map_0",
       "atlasRect": {
         "x": 246,
-        "y": 194,
+        "y": 162,
         "w": 238,
         "h": 97
       },

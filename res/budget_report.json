@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-04T07:13:44.749Z",
-  "runtimeAssetCount": 634,
+  "generatedAt": "2026-12-04T08:48:51.469Z",
+  "runtimeAssetCount": 635,
   "reserveAssetCount": 66,
   "animationCount": 80,
   "animationFrames": 480,
@@ -25,7 +25,7 @@
     },
     "building-parts": {
       "count": 153,
-      "bytes": 2328663,
+      "bytes": 2475396,
       "runtime": 106,
       "reserve": 47
     },
@@ -54,14 +54,14 @@
       "reserve": 1
     },
     "decorations": {
-      "count": 13,
-      "bytes": 471607,
-      "runtime": 7,
+      "count": 14,
+      "bytes": 410633,
+      "runtime": 8,
       "reserve": 6
     },
     "terrain": {
       "count": 4,
-      "bytes": 2301052,
+      "bytes": 2449482,
       "runtime": 1,
       "reserve": 3
     },
@@ -99,28 +99,28 @@
       "runtimeFile": "map/terrain_straight_0.jpg",
       "width": 1076,
       "height": 2005,
-      "bytes": 445776,
-      "sha256": "6658a4559a873d3fe4b319b620b986c6caf5c468d9794b7efa01e4a4dbd1d9fa",
+      "bytes": 508873,
+      "sha256": "9356cf58da47486b33b33c0535fbf9644ec9c8d14475d29ebd4a6caea015852c",
       "group": "terrain_straight"
     },
     {
       "id": "map_0",
       "path": "atlases/map_0.png",
       "runtimeFile": "map/map_0.png",
-      "width": 678,
-      "height": 453,
-      "bytes": 359276,
-      "sha256": "605c3e57a0d5ede70084d8ea855e7b9e393b27d7145d3554c479ce0b90bb810f",
+      "width": 690,
+      "height": 441,
+      "bytes": 298083,
+      "sha256": "10f96c2cf654e4a4358700fc75917347224fedb5fad7639c33495725fef85329",
       "group": "map"
     },
     {
       "id": "buildings_0",
       "path": "atlases/buildings_0.png",
       "runtimeFile": "buildings/buildings_0.png",
-      "width": 928,
-      "height": 768,
-      "bytes": 826102,
-      "sha256": "a037be87fff9c27a0ee8a13503e617d3a096f376893ab6af2ac09f4869fd35a3",
+      "width": 896,
+      "height": 896,
+      "bytes": 964767,
+      "sha256": "8fd98b71bfe083f795425232222df3661746cb35553440ad7647b86447695004",
       "group": "buildings"
     },
     {
@@ -285,21 +285,21 @@
     }
   ],
   "packing": {
-    "sourceCanvasPixels": 16296251,
-    "atlasContentPixels": 8978332,
-    "savedContentPixels": 7317919,
-    "savedContentPercent": 44.91,
-    "trimmedAssetCount": 588,
+    "sourceCanvasPixels": 16437284,
+    "atlasContentPixels": 9087428,
+    "savedContentPixels": 7349856,
+    "savedContentPercent": 44.71,
+    "trimmedAssetCount": 602,
     "alphaThreshold": 0,
     "nineSlicePreserved": true,
     "paddingPerSide": 2
   },
   "selectedRuntime": {
     "mode": "atlas_plus_audio",
-    "atlasImageBytes": 10975639,
-    "metadataBytes": 190337,
+    "atlasImageBytes": 11116208,
+    "metadataBytes": 189613,
     "audioBytes": 186043,
-    "totalBytes": 11352019,
+    "totalBytes": 11491864,
     "files": [
       "bundles/map/frames.bin",
       "bundles/characters/animations.bin",
@@ -358,7 +358,7 @@
   },
   "sourceBytes": 49652112,
   "budgetComparison": {
-    "villageAtlasImageBytes": 7373336,
+    "villageAtlasImageBytes": 7513905,
     "nightAtlasImageBytes": 3602303
   },
   "limitations": [

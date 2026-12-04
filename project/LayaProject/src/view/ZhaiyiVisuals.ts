@@ -1,7 +1,7 @@
 import { battleActorScale, projectBattlePoint, battleScreenX, drawBattleRange } from "./BattleProjection";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
-import type { GameLayout } from "./GameLayout";
+import { villageActorScale, type GameLayout } from "./GameLayout";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
 import { WalkAnimation } from "./WalkAnimation";
@@ -71,7 +71,7 @@ export class ZhaiyiVisuals {
         const root = ZHAIYI.spritePrefix + "_" + (mirror ? "right" : direction.toLowerCase());
         const position = contact?.at ?? active?.position;
         const at = position ? projectBattlePoint(layout, position) : this.stroll.position(layout);
-        const scale = position ? battleActorScale(layout, position.y) : 1;
+        const scale = position ? battleActorScale(layout, position.y) : villageActorScale(layout, at.y);
         const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
         const walkFrame = this.walk.frameAt(ZHAIYI.actorId, { ...at, direction, walking }, root + "_walk", width, layout, time);
         const attack = active && (contact || active.motion === "attack");

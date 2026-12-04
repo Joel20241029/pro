@@ -22,6 +22,12 @@ export interface MenuBounds {
     width: number;
     height: number;
 }
+/** 城门到村内底边的默认表现倍率，适用于白天英雄和停放载具。 */
+const VILLAGE_ACTOR_DEPTH: Readonly<{ far: number; near: number }> = { far: .96, near: 1.04 };
+export function villageActorScale(layout: GameLayout, y: number, range = VILLAGE_ACTOR_DEPTH): number {
+    const depth = Math.max(0, Math.min(1, (y - layout.gateY) / (layout.footerTop - layout.gateY)));
+    return range.far + (range.near - range.far) * depth;
+}
 /** 固定720宽、动态高度的纯表现布局，不修改PATH/PADS、射程或战斗推进速度。
  * 地图北端140给高级塔顶部留白，城墙足底830、底边1038来自原VillageScene；只映射位置，图片不拉伸。
  */

@@ -26,8 +26,9 @@ export const HUD = {
     settings: { right: 10, size: 94, gap: 10, icon: 46, iconTop: 8, captionTop: 57, font: 23 },
     // 共用一块纯色底，两个单元各自居中，容纳缩写余额和三位数人口。
     resource: { width: 269, height: 57, radius: 16, cellInset: 7, font: 28 },
-    // 白天将血条放在矮门顶端；连发时将整组读数放到门脚下方，为炮身转向留出空间。
+    // 直道村庄的山石门按人物通行高度绘制，血条在拱顶留出间隙。连发时读数仍在门脚下方。
     gate: { x: 304, width: 112, font: 22, height: 28, stroke: 1.5, barTop: -76, rapidBarBottom: 70,
+        stoneArchBarTop: -140,
         // 路面中席留给英雄，城门读数放在门内侧正下方。
         fieldBarBottom: 58,
         // 短屏仍为旋转双人的头顶和起手预留净空，单位为逻辑像素。

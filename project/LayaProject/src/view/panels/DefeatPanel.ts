@@ -1,4 +1,5 @@
 import type { GameState } from "../../game/GameState";
+import { GATE_CLOSED_FRAME } from "../BuildingLayout";
 import { C, UI } from "../UiTheme";
 import type { PanelContext } from "./PanelContext";
 import { residentCardText } from "./ResidentCards";
@@ -23,7 +24,7 @@ export function drawGameOver(ctx: PanelContext, state: GameState) {
     };
     const text = residentCardText.bind(null, ctx);
     const score = card("DefeatScore", 118, 174);
-    cardArt(ctx, score, "motion_gate_body", 18, 12, 231, 149, C.paper);
+    cardArt(ctx, score, GATE_CLOSED_FRAME, 18, 12, 231, 149, C.paper);
     text(score, "城门失守", 270, 30, 237, 50, 34, C.red, true);
     text(score, "本局守住", 270, 89, 138, 42, 27, C.muted);
     text(score, String(state.completed), 399, 70, 113, 80, 64, C.green, true).align = "right";

@@ -1,7 +1,7 @@
 import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
-import type { GameLayout } from "./GameLayout";
+import { villageActorScale, type GameLayout } from "./GameLayout";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
 import { WalkAnimation } from "./WalkAnimation";
@@ -61,7 +61,7 @@ export class ErnanVisuals {
         const root = ERNAN.spritePrefix + "_" + (mirror ? "right" : direction.toLowerCase());
         const position = contact?.at ?? active?.position;
         const at = position ? projectBattlePoint(layout, position) : this.stroll.position(layout);
-        const scale = position ? battleActorScale(layout, position.y) : 1;
+        const scale = position ? battleActorScale(layout, position.y) : villageActorScale(layout, at.y);
         const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
         const walkFrame = this.walk.frameAt(ERNAN.actorId, { ...at, direction, walking }, root + "_walk", width, layout, time);
         const attack = active && (contact || active.motion === "attack");

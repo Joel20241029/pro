@@ -3680,115 +3680,115 @@
     ]
   },
   "motion_gate_body": {
-    "sha256": "c9ee3e4e4d945aa0aa96e33480371a23a7410cbcbfc59c2047820f35aa368a96",
+    "sha256": "e37fb5e812065ad075e182c48ef0bc32e340225b6b5390f54a84f1f90090d9bd",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-frame.png",
     "size": [
-      160,
-      78
+      200,
+      153
     ]
   },
   "motion_gate_doors_0": {
-    "sha256": "9517eed83226ec6985d967c8ec51b84322d652b5aa97554b45c877641fcfe740",
+    "sha256": "ff02b84fd2f6c671b3ebeb3ced9aed2434a9c1d4caf78ae919bc72325a064e33",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
-      99,
-      46
+      111,
+      105
     ]
   },
   "motion_gate_doors_1": {
-    "sha256": "736b623a6bde2f1008cc0686b86a997691041725f6b713c3ed897d1c9a51b707",
+    "sha256": "90bf29beed87b12c7066a2193c714d7c965a6f8bce577ee835f4f0838b8d4284",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
-      99,
-      46
+      111,
+      105
     ]
   },
   "motion_gate_doors_2": {
-    "sha256": "d576484acbe3c2d88c0b0c0fe5f5355f28c67b423e64f2f26dc4fdeda6fe3c30",
+    "sha256": "c62818eca9c7db42a17e19754ea1df1db1b93f8f6dbe5afea140e3f964f648a0",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
-      99,
-      46
+      111,
+      105
     ]
   },
   "motion_gate_doors_3": {
-    "sha256": "709f104d118bb7eb17db0414bbc7960da581598e6e548afedbbb2ab8e874207a",
+    "sha256": "82b7040fc24a5a8ef32e521cc5d4e8bcc05c3a6b0327fa1a19e722cc1100d69e",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
-      99,
-      46
+      111,
+      105
     ]
   },
   "motion_gate_doors_4": {
-    "sha256": "0d2b7e344da7544505b532453d3d2e72ec19daff81719d10298fb129ddf552c2",
+    "sha256": "a9146ef81525acc41bd251732a9c35e695c1ff1f65ab0cfd13e08c394e83784f",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
-      99,
-      46
+      111,
+      105
     ]
   },
   "motion_gate_doors_5": {
-    "sha256": "a1c735a1aa467b2118b9fa3642a8a5b3e3113ca06b3d1a1d7ba3f0dd6787877f",
+    "sha256": "a1c27d413b89c52558958d0f3b44c28e76257b812e0294980d83b7defbc91f33",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
-      99,
-      46
+      111,
+      105
     ]
   },
   "motion_gate_doors_6": {
-    "sha256": "a927151bba285f6f4c6573f8c8ab14fcf901b644a3c38365b7c560c3b64707a3",
+    "sha256": "3dc7e2f60ced5f1bc39bd510bdb922c3b28ab3d6007b2d68aa690adb54b98cb8",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
-      99,
-      46
+      111,
+      105
     ]
   },
   "motion_gate_doors_7": {
-    "sha256": "a927151bba285f6f4c6573f8c8ab14fcf901b644a3c38365b7c560c3b64707a3",
+    "sha256": "3dc7e2f60ced5f1bc39bd510bdb922c3b28ab3d6007b2d68aa690adb54b98cb8",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
-      99,
-      46
+      111,
+      105
     ]
   },
   "motion_gate_doors_8": {
-    "sha256": "255bbf2a3b2c132680a391150de66266753d51b40fb5891a5bd602724dd2d15e",
+    "sha256": "639e7f8aa2f8eebe9bd7285b6bdd7079250bc7a15f52dec4a52566fa6a470c8a",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
-      99,
-      46
+      111,
+      105
     ]
   },
   "motion_gate_doors_9": {
-    "sha256": "af1e701a1cffa0293a5831879113d884bdf41a4e9910c28eb0d4edf750b82451",
+    "sha256": "bc146e2e73976293e780847beda2972d1d06f168db25da6dbca17a031da46409",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
-      99,
-      46
+      111,
+      105
     ]
   },
   "motion_gate_doors_10": {
-    "sha256": "b8360ffc45815836939ef9d542afc8547bdc25beca22ae0002f522f82951ebe9",
+    "sha256": "7982d33f075fcca9b74b27214e2d650a33e48e592041d455a9d6e46687825b08",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
-      99,
-      46
+      111,
+      105
     ]
   },
   "motion_gate_doors_11": {
-    "sha256": "2952df93d5ab995bfbbbaa7584c9e6367d0420f8c73b55c718a97dd01d855277",
+    "sha256": "90bf29beed87b12c7066a2193c714d7c965a6f8bce577ee835f4f0838b8d4284",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
-      99,
-      46
+      111,
+      105
     ]
   },
   "motion_gate_doors_12": {
-    "sha256": "9517eed83226ec6985d967c8ec51b84322d652b5aa97554b45c877641fcfe740",
+    "sha256": "ff02b84fd2f6c671b3ebeb3ced9aed2434a9c1d4caf78ae919bc72325a064e33",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
-      99,
-      46
+      111,
+      105
     ]
   },
   "motion_house_body": {
@@ -4461,6 +4461,30 @@
     "size": [
       106,
       106
+    ]
+  },
+  "building_palisade_west": {
+    "sha256": "0ca7d76e43d3cc7015379d3839eaab6b09de1fbe7105af93c630d4992be6bdd1",
+    "master": "source/rendered2d/production/cartoon-v1/masters/palisade-stone-span.png",
+    "size": [
+      654,
+      96
+    ]
+  },
+  "building_palisade_east": {
+    "sha256": "22d4180b960d2a7cbaac3da2eaf0d445879fd1e22c5401b6525cf2310b05aae7",
+    "master": "source/rendered2d/production/cartoon-v1/masters/palisade-stone-span.png",
+    "size": [
+      654,
+      96
+    ]
+  },
+  "gate_stone_closed": {
+    "sha256": "b25838651bd9ec9604d73a14bf200a4e4eedac0e55e79742308324930be21a03",
+    "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-closed.png",
+    "size": [
+      200,
+      153
     ]
   }
 }

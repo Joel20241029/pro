@@ -1,6 +1,6 @@
 import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
-import type { GameLayout } from "./GameLayout";
+import { villageActorScale, type GameLayout } from "./GameLayout";
 import type { SpriteFrames } from "./SpriteFrames";
 import type { WorldItem } from "./WorldInteraction";
 import { HeroStroll } from "./HeroStroll";
@@ -113,7 +113,7 @@ export class HeroVisuals {
             const attackTime = contact ? HERO.attackSeconds * HERO.strikeFrames[0] / HERO.attackFrames
                 : nightPose?.motionSeconds;
             let frame: string;
-            const scale = combatPosition ? battleActorScale(layout, combatPosition.y) : 1;
+            const scale = combatPosition ? battleActorScale(layout, combatPosition.y) : villageActorScale(layout, at.y);
             let frameWidth = width * scale;
             if (spinning) {
                 const { frameIds, canvas } = this.art.animation(this.model.spritePrefix + "_spin_loop");

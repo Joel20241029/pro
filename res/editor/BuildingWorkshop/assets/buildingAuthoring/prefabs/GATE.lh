@@ -25,26 +25,13 @@
           "anchorY": 0.9375,
           "_$child": [
             {
-              "_$id": "771b12b1",
-              "_$type": "Sprite",
-              "name": "Structure",
-              "x": 0,
-              "y": 58,
-              "width": 128,
-              "height": 62,
-              "texture": {
-                "_$uuid": "515128f0-62ab-b730-c5a0-0602502b2f71",
-                "_$type": "Texture"
-              }
-            },
-            {
               "_$id": "0fe6fb39",
               "_$type": "Sprite",
               "name": "GateDoors",
-              "x": 25,
-              "y": 79,
-              "width": 79,
-              "height": 37,
+              "x": 19.56,
+              "y": 36.37,
+              "width": 88.88,
+              "height": 83.63,
               "texture": {
                 "_$uuid": "808db883-f173-948a-4f0d-b7b047ec2782",
                 "_$type": "Texture"
@@ -58,6 +45,19 @@
                   "autoPlay": false
                 }
               ]
+            },
+            {
+              "_$id": "771b12b1",
+              "_$type": "Sprite",
+              "name": "Structure",
+              "x": -16,
+              "y": -2,
+              "width": 160,
+              "height": 122,
+              "texture": {
+                "_$uuid": "515128f0-62ab-b730-c5a0-0602502b2f71",
+                "_$type": "Texture"
+              }
             }
           ]
         },
@@ -65,10 +65,10 @@
           "_$id": "ecfba2b4",
           "_$type": "Sprite",
           "name": "VisualBounds",
-          "x": 0,
-          "y": 58,
-          "width": 128,
-          "height": 62,
+          "x": -16,
+          "y": -2,
+          "width": 160,
+          "height": 122,
           "visible": false
         },
         {

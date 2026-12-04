@@ -2762,86 +2762,86 @@
   "motion_gate_body": [
     0,
     0,
-    160,
-    78
+    200,
+    153
   ],
   "motion_gate_doors_0": [
     0,
     0,
-    99,
-    46
+    111,
+    105
   ],
   "motion_gate_doors_1": [
     0,
     0,
-    99,
-    46
+    111,
+    105
   ],
   "motion_gate_doors_2": [
     0,
     0,
-    99,
-    46
+    111,
+    105
   ],
   "motion_gate_doors_3": [
     0,
     0,
-    99,
-    46
+    111,
+    105
   ],
   "motion_gate_doors_4": [
     0,
     0,
-    99,
-    46
+    111,
+    105
   ],
   "motion_gate_doors_5": [
     0,
     0,
-    99,
-    46
+    111,
+    105
   ],
   "motion_gate_doors_6": [
     0,
     0,
-    99,
-    46
+    111,
+    105
   ],
   "motion_gate_doors_7": [
     0,
     0,
-    99,
-    46
+    111,
+    105
   ],
   "motion_gate_doors_8": [
     0,
     0,
-    99,
-    46
+    111,
+    105
   ],
   "motion_gate_doors_9": [
     0,
     0,
-    99,
-    46
+    111,
+    105
   ],
   "motion_gate_doors_10": [
     0,
     0,
-    99,
-    46
+    111,
+    105
   ],
   "motion_gate_doors_11": [
     0,
     0,
-    99,
-    46
+    111,
+    105
   ],
   "motion_gate_doors_12": [
     0,
     0,
-    99,
-    46
+    111,
+    105
   ],
   "motion_house_body": [
     0,
@@ -3346,5 +3346,23 @@
     0,
     118,
     118
+  ],
+  "building_palisade_west": [
+    0,
+    0,
+    654,
+    96
+  ],
+  "building_palisade_east": [
+    0,
+    0,
+    654,
+    96
+  ],
+  "gate_stone_closed": [
+    0,
+    0,
+    200,
+    153
   ]
 }

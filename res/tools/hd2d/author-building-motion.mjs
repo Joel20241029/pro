@@ -95,6 +95,8 @@ for (const [id, art] of Object.entries(approved)) {
     } else {
         bodyKids.push(...art.clips.filter(c => c.id !== 'motion_farm_wheel').map(clipNode));
     }
+    // 石拱的内缘盖住活动门扇的抗锯齿边，门扇保留原开合节点和升级动画。
+    if (id === 'gate') bodyKids.push(bodyKids.shift());
     if (art.wheel) {
         const x=104, y=93, p=art.wheel, clip=art.clips.find(c => c.id === 'motion_farm_wheel');
         asset(p.id);

@@ -673,8 +673,8 @@
       "restFrame": "motion_gate_doors_0",
       "category": "building-parts",
       "canvas": {
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "pivot": {
         "x": 0,

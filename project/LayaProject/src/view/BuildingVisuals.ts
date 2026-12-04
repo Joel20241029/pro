@@ -106,7 +106,7 @@ export class BuildingVisuals {
             this.aboveSort = { x: upper.x, y: upper.y };
         }
         if (damaged) {
-            // 低血量时门板暗淡，裂纹固定在左门柱上，开门时仍贴在木头上。
+            // 低血量时门板暗淡，裂纹固定在左石柱上，随门架保留原位置。
             const door = this.body.getChildByName("GateDoors") as Laya.Sprite;
             const post = this.body.getChildByName("Structure") as Laya.Sprite;
             door.alpha = .68;

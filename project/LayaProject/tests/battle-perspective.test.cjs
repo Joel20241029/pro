@@ -2,14 +2,16 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const { test } = require("node:test");
 const build = process.env.DAIDAI_TEST_BUILD;
-const { GameLayout } = require(path.join(build, "view/GameLayout"));
+const { GameLayout, villageActorScale } = require(path.join(build, "view/GameLayout"));
 const { battleActorScale, battleRangePoints, projectBattlePoint, unprojectBattlePoint } =
     require(path.join(build, "view/BattleProjection"));
-const { layoutVillage } = require(path.join(build, "view/VillageScene"));
+const { layoutVillage, VillageNavigation } = require(path.join(build, "view/VillageScene"));
 const { ProjectileMotion, PROJECTILE_STYLE } = require(path.join(build, "view/ProjectileMotion"));
 const { rapidProjection, RAPID_ROOF_LIFT } = require(path.join(build, "view/PatrolThrowCue"));
 const { centeredSixTowerRoad, sixTowerRoad } = require(path.join(build, "game/BattleRoad"));
 const { PATROL } = require(path.join(build, "config/PatrolConfig"));
+const { COMMITTEE_FLAG, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, RESIDENT_ART_DEPTH, VILLAGE_BUILDING_HEIGHTS, VILLAGE_HOUSE_SCALE } =
+    require(path.join(build, "view/config/VillageSceneConfig"));
 
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-8, `${actual} != ${expected}`);
 function layout(width, height, perspective = true) {
@@ -59,6 +61,40 @@ test("six tower rows and actors read far to near while earlier layouts keep thei
     assert.deepEqual(current.pads.map(point => point.y), flat.pads.map(point => point.y));
     assert.deepEqual([198, 790, 900].map(y => battleActorScale(screen, y)), [.82, 1.10, 1]);
     assert.equal(battleActorScale(layout(390, 844, false), 198), 1);
+});
+
+test("village actors keep their perspective while the four buildings step forward and grow", () => {
+    for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932]]) {
+        const screen = layout(width, height);
+        near(villageActorScale(screen, screen.gateY - 10), .96);
+        near(villageActorScale(screen, (screen.gateY + screen.footerTop) / 2), 1);
+        near(villageActorScale(screen, screen.footerTop + 10), 1.04);
+        const residentFar = villageActorScale(screen, screen.worldY(858), RESIDENT_ART_DEPTH);
+        const residentNear = villageActorScale(screen, screen.worldY(1018), RESIDENT_ART_DEPTH);
+        assert.ok(residentNear / residentFar >= 1.26 && residentNear / residentFar <= 1.28);
+        const { props, stops, landscape, bounds } = layoutVillage(screen, centeredSixTowerRoad);
+        const houses = [PATROL_PROP, HERO_COMMITTEE_PROP, HOUSE_PROP, FACTORY_PROP].map(id => props.find(prop => prop.id === id));
+        const gate = props.find(prop => prop.id === 'building:gate');
+        for (let index = 0; index < houses.length; index++) {
+            const house = houses[index], prior = houses[index - 1], above = houses[index - 2];
+            assert.equal(house.x < gate.x, index % 2 === 0);
+            if (prior) {
+                assert.ok(house.y - prior.y >= 20);
+                assert.ok(house.displayScale > prior.displayScale);
+            }
+            near(house.displayScale, house.visualScale);
+            const extent = VILLAGE_BUILDING_HEIGHTS[house.id] - (house.id === HERO_COMMITTEE_PROP ? COMMITTEE_FLAG.y : 0);
+            const gap = above ? VILLAGE_HOUSE_SCALE.rowGap : VILLAGE_HOUSE_SCALE.gateGap;
+            assert.ok(house.y - extent * house.displayScale - (above ?? gate).y >= gap - 1e-8);
+        }
+        const factory = houses.at(-1);
+        near(stops.factoryDoor[0].x, factory.displayX + FACTORY_YARD.doorOffsetX * factory.displayScale);
+        const nav = new VillageNavigation(props, landscape, bounds);
+        for (const points of Object.values(stops)) for (const at of points) {
+            assert.ok(nav.walkable(at));
+            assert.deepEqual(nav.route(stops.rest[0], at).at(-1), at);
+        }
+    }
 });
 
 test("a flying arrow launches from the visible tower and contacts the projected enemy at its body height", () => {

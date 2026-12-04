@@ -11,6 +11,8 @@ export interface BuildingDefinition extends BuildingNode {
 }
 /** 各等级共用同一个主体。原有住宅扩建仍用于升级提示和玩法容量。 */
 export const PATROL_BOOTH_FRAME = "motion_patrol_icon";
+/** 建设、修缮与战败界面使用闭合的山石门整图。 */
+export const GATE_CLOSED_FRAME = "gate_stone_closed";
 export function buildingLayoutId(kind: BuildingLook) {
     return `${kind}_1_1`;
 }

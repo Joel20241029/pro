@@ -6,7 +6,7 @@ import json
 import math
 import re
 
-from PIL import Image, ImageColor, ImageDraw, ImageFilter, ImageFont, ImageOps
+from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 from simple_actors import SimpleActors
 from patrol_cannon import profile_barrel, battle_layers, LAYER_FRAMES, BATTLE_MASTER
@@ -19,6 +19,7 @@ RECIPE = ROOT / 'source/asset_recipe.json'
 ARTS = {}
 PATROL_CANNON_FRAMES = ('patrol_rapid_gun', *LAYER_FRAMES)
 QUALITY_RING_FRAMES = ( 'fx_quality_elite', 'fx_quality_hero', 'fx_quality_legendary')
+STONE_GATE_DECORATIONS = ('gate_stone_closed', 'building_palisade_west', 'building_palisade_east')
 INK = '#39271e'
 SCALE = Image.Resampling.LANCZOS
 
@@ -539,13 +540,18 @@ def building(asset,registration):
     if pref == 'motion_gate_doors':
         master = MASTERS / 'palisade-gate-doors.png'
         pair = Image.open(master).convert('RGBA')
-        mid = round(pair.width * .503)  # Center seam of the approved double doors.
+        mid = pair.width // 2  # Center seam of the approved double doors.
         opening = (0,.09,.2,.36,.59,.77,.83,.83,.69,.45,.24,.08,0)[i]
+        closed = pair.resize(size, SCALE)
+        if opening == 0:
+            return closed, master
         out = blank(size)
         for left, right, target in [(0, mid, w//2), (mid, pair.width, w-w//2)]:
             width = max(1, round(target * (1-opening*.85)))
             leaf = pair.crop((left, 0, right, pair.height)).resize((width, h), SCALE)
             out.alpha_composite(leaf, (0 if left == 0 else w-width, 0))
+        # The stone arch stays fixed while the leaves fold toward their outer hinges.
+        out.putalpha(ImageChops.multiply(out.getchannel('A'), closed.getchannel('A')))
         return out, master
     if pref in keyed:
         key=keyed[pref]
@@ -600,6 +606,25 @@ def building(asset,registration):
 
 def decoration(asset,registration):
     name=asset['id'];w,h=asset['width'],asset['height']
+    if name == 'gate_stone_closed':
+        master = MASTERS / 'palisade-gate-closed.png'
+        return Image.open(master).convert('RGBA').resize((w, h), SCALE), master
+    if name in ('building_palisade_west', 'building_palisade_east'):
+        master = MASTERS / 'palisade-stone-span.png'
+        # Three rail sections share the overlapping pillar. The inner edge tucks behind the arch.
+        span_width, span_height, shared_pillar = 255, 76, 46
+        stride = span_width - shared_pillar
+        span = Image.open(master).convert('RGBA').resize((span_width, span_height), SCALE)
+        out = blank((w, h))
+        start = (w - span_width - stride * 2) // 2
+        for section in range(3):
+            out.alpha_composite(span, (start + section * stride, h - span_height))
+        ImageDraw.Draw(out).rectangle((w-10, 0, w-1, h-1), fill=(0,0,0,0))
+        if name == 'building_palisade_east':
+            return ImageOps.mirror(out), master
+        plaque = Image.open(MASTERS / 'palisade-village-plaque.png').convert('RGBA')
+        out.alpha_composite(plaque, ((w - plaque.width)//2, h - span_height + 22))
+        return out, master
     sources={'deco_pear_pair':'pears','deco_blossom_ivory':'blossom','deco_tree_oak':'oak','deco_tree_pine':'pine',
              'deco_village_sign':'sign','deco_apple_pair':'apples','deco_log_pile':'logs',
              'building_palisade':'palisade','building_tower_pad':'empty-pad'}
@@ -714,7 +739,7 @@ def main():
     args.add_argument('--actors-only',action='store_true',help='Rebuild character drawings, their UI icons and effects')
     args.add_argument('--tower-impacts-only',action='store_true',help='Rebuild only the three tower hit sequences')
     args.add_argument('--tower-art-only',action='store_true',help='Rebuild only tower projectiles and their three hit sequences')
-    args.add_argument('--gate-only',action='store_true',help='Rebuild the palisade frame and hinged leaves')
+    args.add_argument('--gate-only',action='store_true',help='Rebuild the stone arch, doors, portrait and fence wings')
     args.add_argument('--ui-surfaces-only',action='store_true',help='Rebuild only the common interface surfaces')
     args.add_argument('--patrol-cannon-only',action='store_true',help='Rebuild only the vermilion patrol cannon')
     args.add_argument('--quality-rings-only',action='store_true',help='Rebuild only the rotating quality rings')
@@ -738,7 +763,8 @@ def main():
                 {a['animation'] for a in active if a['animation']} != set(TOWER_IMPACT_CLIPS):
             raise ValueError('tower artwork is missing projectiles or hit sequences')
     elif options.gate_only:
-        active = [a for a in active if a['id'] == 'motion_gate_body' or a['animation'] == 'motion_gate_doors']
+        active = [a for a in active if a['id'] == 'motion_gate_body' or a['animation'] == 'motion_gate_doors'
+                  or a['id'] in STONE_GATE_DECORATIONS]
         if not {a['id'] for a in active} <= registration.keys():
             raise ValueError('gate recipe and geometry registration must match')
     elif options.patrol_cannon_only:

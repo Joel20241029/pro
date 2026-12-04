@@ -27,7 +27,7 @@ import { deliveryEnemySlow } from "../game/DeliverySortie";
 import { gateCapacity } from "../game/Growth";
 import { SpriteFrames } from "./SpriteFrames";
 import { compareDepth, layoutVillage, MOTION, TOWER_VIEW, VillageNavigation, WEDDING } from "./VillageScene";
-import { GameLayout } from "./GameLayout";
+import { GameLayout, villageActorScale } from "./GameLayout";
 import { BATTLE_PERSPECTIVE, battleActorScale, battleScreenX, drawBattleGround, projectBattlePoint } from "./BattleProjection";
 import { RESIDENT_DISPLAY } from "./VisibleResidents";
 import { VillagerMotion } from "./VillagerMotion";
@@ -51,7 +51,7 @@ import { WorldInteraction, WorldItem } from "./WorldInteraction";
 import { ProjectileVisuals } from "./ProjectileVisuals";
 import { SummonChargeVisuals } from "./SummonChargeVisuals";
 import { PATROL_ACTOR_HEIGHT, PatrolVisuals } from "./PatrolVisuals";
-import { COMMITTEE_FLAG, COMMITTEE_FLAGPOLE, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, RESIDENT_ART_SCALE } from "./config/VillageSceneConfig";
+import { COMMITTEE_FLAG, COMMITTEE_FLAGPOLE, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, RESIDENT_ART_DEPTH, RESIDENT_ART_SCALE } from "./config/VillageSceneConfig";
 import { PATROL, PATROL_CARD_ART } from "../config/PatrolConfig";
 import { TimedBlastVisuals } from "./TimedBlastVisuals";
 import { HeroVisuals } from "./HeroVisuals";
@@ -170,7 +170,7 @@ export class VillageWorld {
             node.mouseEnabled = false;
             node.stackingRoot = true;
             this.art.applyFrame(node, p.frame, p.size);
-            node.pos(p.x, p.y).scale(p.visualScale, p.visualScale);
+            node.pos(p.displayX, p.y).scale(p.displayScale, p.displayScale);
             this.world.addChild(node);
             const upgradeable = p.id !== FACTORY_PROP && p.id !== HERO_COMMITTEE_PROP && (p.id.startsWith("tower:") || p.id.startsWith("building:"));
             this.props.push({ id: p.id, y: p.ground ? -1 : p.y, node, ground: p.ground, visual: upgradeable ? new BuildingVisuals(node, art) : undefined });
@@ -265,8 +265,9 @@ export class VillageWorld {
     /** 返回血条下边沿，复用原2D城门上方布局，不依赖上一帧建筑是否已绘制。 */
     gateAnchor() {
         const battle = this.game.battle;
+        const barTop = this.scene.straight ? HUD.gate.stoneArchBarTop : HUD.gate.barTop;
         let barBottom = battle?.patrol?.rapid ? HUD.gate.rapidBarBottom :
-            battle?.scheduler?.stable ? HUD.gate.fieldBarBottom : HUD.gate.barTop + HUD.gate.barHeight;
+            battle?.scheduler?.stable ? HUD.gate.fieldBarBottom : barTop + HUD.gate.barHeight;
         const spin = battle?.patrol?.spin;
         if (spin?.countdownEntry) {
             const actorTop = this.layout.worldY(spin.center.y) - PATROL_ACTOR_HEIGHT * battleActorScale(this.layout, spin.center.y);
@@ -348,8 +349,8 @@ export class VillageWorld {
             }
             if (p.id.startsWith("tower:")) p.node.visible = true;
             p.y = at.ground ? -1 : at.y;
-            p.node.pos(at.x, at.y);
-            p.node.scaleX = p.node.scaleY = at.visualScale;
+            p.node.pos(at.displayX, at.y);
+            p.node.scaleX = p.node.scaleY = at.displayScale;
             if (p.id === HERO_COMMITTEE_PROP && this.committeeFlag)
                 this.committeeFlag.pos(scene.straight ? p.node.width : 0, 0).scale(scene.straight ? -1 : 1, 1);
         });
@@ -404,15 +405,17 @@ export class VillageWorld {
             const ground = prop.id.startsWith("tower:") ? WORLD_ART.buildingGround.tower
                 : DAY_ONLY_PROPS.has(prop.id) ? WORLD_ART.buildingGround.house : null;
             const footprint = prop.footprint;
+            const buildingDepth = prop.displayScale / prop.visualScale;
             if (ground && footprint) {
-                graphics.drawTexture(this.art.get(ground.frame), footprint.left - ground.side, footprint.top - ground.back,
-                    footprint.right - footprint.left + ground.side * 2,
-                    footprint.bottom - footprint.top + ground.back + ground.front, null, 1, tint);
+                graphics.drawTexture(this.art.get(ground.frame), prop.displayX + (footprint.left - prop.x - ground.side) * buildingDepth,
+                    prop.y + (footprint.top - prop.y - ground.back) * buildingDepth,
+                    (footprint.right - footprint.left + ground.side * 2) * buildingDepth,
+                    (footprint.bottom - footprint.top + ground.back + ground.front) * buildingDepth, null, 1, tint);
             }
             const depth = this.scene.perspective && prop.id.startsWith("tower:")
                 ? BATTLE_PERSPECTIVE.towerFactors[Math.floor(Number(prop.id.split(":")[1]) / 2)] : 1;
-            const width = prop.size * shadow.buildingWidth * depth;
-            const image = this.ui.image(this.scenery, "shadow_actor", prop.x - width * shadow.centerX + shadow.x, prop.y - width * shadow.centerY + shadow.y, width, width, false);
+            const width = prop.size * shadow.buildingWidth * depth * buildingDepth;
+            const image = this.ui.image(this.scenery, "shadow_actor", prop.displayX - width * shadow.centerX + shadow.x, prop.y - width * shadow.centerY + shadow.y, width, width, false);
             image.alpha = shadow.alpha;
         }
     }
@@ -425,8 +428,8 @@ export class VillageWorld {
         const visualTime = Math.min(RULE.frameCap, Math.max(0, delta)) * presentationRate * (this.game.patrolAiming ? PATROL.spin.aimSpeedRatio : 1);
         if (advancing) {
             if (s?.phase === "DAY" || s?.phase === "NIGHT") this.villageMotionSeconds += visualTime;
-            const gateTraffic = daylight ? this.motion.crossingGate(this.layout.gateY)
-                : this.game.battle?.heroesAtGate === true;
+            const gateTraffic = !!s && (this.motion.crossingGate(this.layout.gateY) ||
+                (!daylight && this.game.battle?.heroesAtGate === true));
             this.props.forEach(p => p.visual?.advance(visualTime, s?.phase === "NIGHT",
                 p.id === "building:gate" && gateTraffic));
             if (daylight) this.villageBuildingAmbient.advance(visualTime, false, false,
@@ -639,21 +642,26 @@ export class VillageWorld {
         this.freshBuildingVillage = false;
         this.walkAnimation.retain(new Set(this.motion.visiblePeople.map(p => p.id)));
         const gate = this.props.find(p => p.id === "building:gate")!;
-        if (!night && this.art.ready("village")) this.motion.visiblePeople.forEach((p, i) => {
+        const nightOperators = s.phase === "NIGHT" ? battle?.operators : undefined;
+        if ((!night || nightOperators) && this.art.ready("village")) this.motion.visiblePeople.forEach((p, i) => {
             const n = this.people[i], pose = this.motion.get(p.id);
+            // 守夜展示赴塔的村民和穿门回来的行人。到岗或回到居民区后交回原有守夜表现。
+            if (night && (!pose.walking || (!nightOperators!.includes(p.id) && pose.y > this.layout.gateY + MOTION.gateApproachDepth))) return;
             n.visible = !pose.insideTower && !pose.insideFactory;
+            n.mouseEnabled = !night;
             n.name = `person:${p.id}`;
             const model = villagerModel(p), walkingClip = pose.clip.endsWith("_walk");
             const facing = walkingClip ? this.art.walk(model, pose.direction) : { clip: pose.clip, mirror: false };
-            const scale = this.layout.personScale * RESIDENT_ART_SCALE;
+            const baseScale = this.layout.personScale * RESIDENT_ART_SCALE;
+            const scale = baseScale * villageActorScale(this.layout, pose.y, RESIDENT_ART_DEPTH);
             const baseSize = (p.adult ? 56 : 42) * WORLD_ART.villageActor.displayScale;
             const size = p.adult && walkingClip
                 ? this.art.widthForVisibleHeight(this.art.animation(this.art.walk(model, "DOWN").clip).restFrame,
-                    WORLD_ART.villageActor.standingHeight) / scale
+                    WORLD_ART.villageActor.standingHeight) / baseScale
                 : baseSize;
             const travel = { distance: pose.walkDistance,
                 cycleDistance: MOTION.adultSpeed * WORLD_ART.villageActor.walkCycleSeconds };
-            const frame = walkingClip ? this.walkAnimation.frameAt(p.id, { ...pose, travel }, facing.clip, size * scale, this.layout, this.sceneSeconds)
+            const frame = walkingClip ? this.walkAnimation.frameAt(p.id, { ...pose, travel }, facing.clip, size * baseScale, this.layout, this.sceneSeconds)
                 : this.art.frameId(facing.clip, pose.elapsed, pose.animated);
             this.art.applyFrame(n, frame, size);
             const bounds = n.getGraphicBounds(false, n.hitArea as Laya.Rectangle);
@@ -666,7 +674,7 @@ export class VillageWorld {
                 badge.pos(bounds.x + (bounds.width - size * (facing.mirror ? -1 : 1)) / 2, bounds.y - size - FACTORY_YARD.wrenchGap);
                 badge.scaleX = facing.mirror ? -1 : 1;
             }
-            if (p.quality !== "COMMON" && n.visible) {
+            if (!night && p.quality !== "COMMON" && n.visible) {
                 const { plane, disc } = this.qualityRings[i], ring = WORLD_ART.qualityRing, width = ring.width * scale;
                 const ringFrame = ring.frames[p.quality];
                 if (disc.name !== ringFrame) {
@@ -689,7 +697,7 @@ export class VillageWorld {
                 heart.pos(n.pivotX, n.pivotY - WEDDING.headOffset - WEDDING.rise * elapsed / WEDDING.heartSeconds);
                 heart.scale((facing.mirror ? -1 : 1) * pulse, pulse);
             }
-            if (n.visible) depth.push({ id: n.name, y: pose.y, node: n, personId: p.id });
+            if (n.visible) depth.push({ id: n.name, y: pose.y, node: n, ground: night, personId: night ? undefined : p.id });
         });
         const essence = this.essence;
         this.essenceTip.alpha = this.residentCuesBlocked ? 0 : 1;

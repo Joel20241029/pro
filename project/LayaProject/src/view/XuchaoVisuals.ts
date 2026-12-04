@@ -6,7 +6,7 @@ import type { BattleSimulation, CombatFeedback, Enemy } from "../game/BattleSimu
 import type { RoadPoint } from "../game/BattleRoad";
 import type { XuchaoSortie } from "../game/XuchaoSortie";
 import { EnemyVisuals } from "./EnemyVisuals";
-import type { GameLayout } from "./GameLayout";
+import { villageActorScale, type GameLayout } from "./GameLayout";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
@@ -187,7 +187,7 @@ export class XuchaoVisuals {
         const mirror = direction === "LEFT";
         const root = prefix + "_" + (mirror ? "right" : direction.toLowerCase());
         const at = pose ? projectBattlePoint(layout, pose.position) : this.stroll.position(layout);
-        const scale = pose ? battleActorScale(layout, pose.position.y) : 1;
+        const scale = pose ? battleActorScale(layout, pose.position.y) : villageActorScale(layout, at.y);
         const attacking = pose?.motion === "attack";
         const attack = attacking ? this.art.animation(root + "_attack") : null;
         // 召唤物从挥拳切回走路时，步态时钟从相邻的过脚相位继续。

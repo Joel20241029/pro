@@ -13557,12 +13557,12 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宽直道路肩、城外树石及右岸木牌。墙内草地留给居民活动",
+      "usage": "昼夜共用直道，城墙两侧是草地，村内蜿蜒踏石由远及近放大",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders-with-sign.png",
-        "sourceHash": "92e9ca6c4f775f024ec5cd689d06f5519e7709b648dba1b3356c887209690457",
-        "outputHash": "7283320180dfaa269003d5430515bdf95db812cec583433bbd543224f17cea34",
+        "sourceHash": "061a17349d8dda0f2dfe7ef009b981f60bd2efe0e6d21494d6c22ac36b7f9d82",
+        "outputHash": "fd16de4801c90bb2972ea814c36aca757244ef23f914439d0c3ea11c55784eb7",
         "renderer": "tools/hd2d/bake-straight-road.mjs",
         "base": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders.png",
         "integratedSign": "source/rendered2d/production/terrain/spring-village/friendship-road-sign-master.png"
@@ -15209,8 +15209,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_body.png",
-      "width": 160,
-      "height": 78,
+      "width": 200,
+      "height": 153,
       "pivot": {
         "x": 0,
         "y": 0
@@ -15219,14 +15219,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 160,
-        "h": 78
+        "w": 200,
+        "h": 153
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 160,
-        "h": 78
+        "w": 200,
+        "h": 153
       },
       "nineSlice": null,
       "mapping": "",
@@ -15235,12 +15235,12 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门石拱和左右石柱",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-frame.png",
-        "sourceHash": "7cb84d369fe3d03c7a5e62afb27db3bc85768221979501dc02423f8e24824ff4",
-        "outputHash": "c9ee3e4e4d945aa0aa96e33480371a23a7410cbcbfc59c2047820f35aa368a96",
+        "sourceHash": "e935dc13e1e33cb6fee1ad2390d2d1c458d4efefdae2951506c0e0655c5a033f",
+        "outputHash": "e37fb5e812065ad075e182c48ef0bc32e340225b6b5390f54a84f1f90090d9bd",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15250,8 +15250,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_0.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -15260,14 +15260,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -15276,12 +15276,12 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "9517eed83226ec6985d967c8ec51b84322d652b5aa97554b45c877641fcfe740",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "ff02b84fd2f6c671b3ebeb3ced9aed2434a9c1d4caf78ae919bc72325a064e33",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15291,8 +15291,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_1.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -15301,14 +15301,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -15317,12 +15317,12 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "736b623a6bde2f1008cc0686b86a997691041725f6b713c3ed897d1c9a51b707",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "90bf29beed87b12c7066a2193c714d7c965a6f8bce577ee835f4f0838b8d4284",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15332,8 +15332,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_2.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -15342,14 +15342,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -15358,12 +15358,12 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "d576484acbe3c2d88c0b0c0fe5f5355f28c67b423e64f2f26dc4fdeda6fe3c30",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "c62818eca9c7db42a17e19754ea1df1db1b93f8f6dbe5afea140e3f964f648a0",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15373,8 +15373,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_3.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -15383,14 +15383,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -15399,12 +15399,12 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "709f104d118bb7eb17db0414bbc7960da581598e6e548afedbbb2ab8e874207a",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "82b7040fc24a5a8ef32e521cc5d4e8bcc05c3a6b0327fa1a19e722cc1100d69e",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15414,8 +15414,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_4.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -15424,14 +15424,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -15440,12 +15440,12 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "0d2b7e344da7544505b532453d3d2e72ec19daff81719d10298fb129ddf552c2",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "a9146ef81525acc41bd251732a9c35e695c1ff1f65ab0cfd13e08c394e83784f",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15455,8 +15455,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_5.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -15465,14 +15465,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -15481,12 +15481,12 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "a1c735a1aa467b2118b9fa3642a8a5b3e3113ca06b3d1a1d7ba3f0dd6787877f",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "a1c27d413b89c52558958d0f3b44c28e76257b812e0294980d83b7defbc91f33",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15496,8 +15496,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_6.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -15506,14 +15506,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -15522,12 +15522,12 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "a927151bba285f6f4c6573f8c8ab14fcf901b644a3c38365b7c560c3b64707a3",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "3dc7e2f60ced5f1bc39bd510bdb922c3b28ab3d6007b2d68aa690adb54b98cb8",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15537,8 +15537,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_7.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -15547,14 +15547,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -15563,12 +15563,12 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "a927151bba285f6f4c6573f8c8ab14fcf901b644a3c38365b7c560c3b64707a3",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "3dc7e2f60ced5f1bc39bd510bdb922c3b28ab3d6007b2d68aa690adb54b98cb8",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15578,8 +15578,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_8.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -15588,14 +15588,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -15604,12 +15604,12 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "255bbf2a3b2c132680a391150de66266753d51b40fb5891a5bd602724dd2d15e",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "639e7f8aa2f8eebe9bd7285b6bdd7079250bc7a15f52dec4a52566fa6a470c8a",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15619,8 +15619,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_9.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -15629,14 +15629,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -15645,12 +15645,12 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "af1e701a1cffa0293a5831879113d884bdf41a4e9910c28eb0d4edf750b82451",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "bc146e2e73976293e780847beda2972d1d06f168db25da6dbca17a031da46409",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15660,8 +15660,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_10.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -15670,14 +15670,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -15686,12 +15686,12 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "b8360ffc45815836939ef9d542afc8547bdc25beca22ae0002f522f82951ebe9",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "7982d33f075fcca9b74b27214e2d650a33e48e592041d455a9d6e46687825b08",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15701,8 +15701,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_11.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -15711,14 +15711,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -15727,12 +15727,12 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "2952df93d5ab995bfbbbaa7584c9e6367d0420f8c73b55c718a97dd01d855277",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "90bf29beed87b12c7066a2193c714d7c965a6f8bce577ee835f4f0838b8d4284",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15742,8 +15742,8 @@
       "category": "building-parts",
       "categoryLabel": "建筑动效",
       "path": "runtime/building-parts/motion_gate_doors_12.png",
-      "width": 99,
-      "height": 46,
+      "width": 111,
+      "height": 105,
       "pivot": {
         "x": 0,
         "y": 0
@@ -15752,14 +15752,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 99,
-        "h": 46
+        "w": 111,
+        "h": 105
       },
       "nineSlice": null,
       "mapping": "",
@@ -15768,12 +15768,12 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "固定建筑主体或局部动画拆件",
+      "usage": "山石门青蓝门扇与开合序列",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "dee9d9fc6328c4863cbb9891a70e822472d529c3a5841b153141cc55c19ca355",
-        "outputHash": "9517eed83226ec6985d967c8ec51b84322d652b5aa97554b45c877641fcfe740",
+        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
+        "outputHash": "ff02b84fd2f6c671b3ebeb3ced9aed2434a9c1d4caf78ae919bc72325a064e33",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -29682,12 +29682,17 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "春日村口分段木栅，左段含固定村名牌",
+      "usage": "山石门西侧石基栏杆与文明里村牌匾",
       "bundle": "buildings",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/frames/building_palisade_west.png",
-        "sourceHash": "b7648d893bb6bf9a1f18c08312f3ad85e712dd887e4ae3566f50064f8716d5a6",
-        "outputHash": "b7648d893bb6bf9a1f18c08312f3ad85e712dd887e4ae3566f50064f8716d5a6"
+        "source": "source/rendered2d/production/cartoon-v1/masters/palisade-stone-span.png",
+        "sourceHash": "eb1ba8cd2c2347ba21d643797346ff9e22277f2ab7497360b6db9cf3075882fb",
+        "outputHash": "0ca7d76e43d3cc7015379d3839eaab6b09de1fbe7105af93c630d4992be6bdd1",
+        "plaque": {
+          "source": "source/rendered2d/production/cartoon-v1/masters/palisade-village-plaque.png",
+          "sourceHash": "e692af9527d4e2da02f2edd75e1de1483878810b801f4e455f92d8042a162a30"
+        },
+        "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
     {
@@ -29722,12 +29727,54 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "春日村口分段木栅，左段含固定村名牌",
+      "usage": "山石门东侧石基栏杆",
       "bundle": "buildings",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/frames/building_palisade_east.png",
-        "sourceHash": "ba434524999c7bcd24e62d49ba484cf7df56aa41730296e8cab3289cbc593b11",
-        "outputHash": "ba434524999c7bcd24e62d49ba484cf7df56aa41730296e8cab3289cbc593b11"
+        "source": "source/rendered2d/production/cartoon-v1/masters/palisade-stone-span.png",
+        "sourceHash": "eb1ba8cd2c2347ba21d643797346ff9e22277f2ab7497360b6db9cf3075882fb",
+        "outputHash": "22d4180b960d2a7cbaac3da2eaf0d445879fd1e22c5401b6525cf2310b05aae7",
+        "renderer": "tools/hd2d/render-cartoon.py"
+      }
+    },
+    {
+      "id": "gate_stone_closed",
+      "label": "gate_stone_closed",
+      "category": "decorations",
+      "categoryLabel": "装饰",
+      "path": "runtime/decorations/gate_stone_closed.png",
+      "width": 200,
+      "height": 153,
+      "pivot": {
+        "x": 100,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/gate_stone_closed.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 153
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 153
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "建设、修复、升级与战败界面的闭合山石门",
+      "bundle": "buildings",
+      "provenance": {
+        "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-closed.png",
+        "sourceHash": "ef82a00b53cc566db3b149ed81ef9e52321b174a6b81ebdf772e381049d6662d",
+        "outputHash": "b25838651bd9ec9604d73a14bf200a4e4eedac0e55e79742308324930be21a03",
+        "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
     {
@@ -29772,7 +29819,7 @@
           350,
           110
         ],
-        "sourceHash": "92e9ca6c4f775f024ec5cd689d06f5519e7709b648dba1b3356c887209690457",
+        "sourceHash": "061a17349d8dda0f2dfe7ef009b981f60bd2efe0e6d21494d6c22ac36b7f9d82",
         "outputHash": "ead4d66d78a312b67500d9131d40fa4fdaca6f4a936b092c98f80ca786341aea",
         "renderer": "tools/hd2d/paint-building-ground.mjs"
       }
@@ -29819,7 +29866,7 @@
           350,
           110
         ],
-        "sourceHash": "92e9ca6c4f775f024ec5cd689d06f5519e7709b648dba1b3356c887209690457",
+        "sourceHash": "061a17349d8dda0f2dfe7ef009b981f60bd2efe0e6d21494d6c22ac36b7f9d82",
         "outputHash": "8c67e928a9bbf091195ff203ff568f0c25a3b2917a6694efe7245bd614921d50",
         "renderer": "tools/hd2d/paint-building-ground.mjs"
       }
@@ -35784,8 +35831,8 @@
         "restFrame": "motion_gate_doors_0",
         "category": "building-parts",
         "canvas": {
-          "w": 99,
-          "h": 46
+          "w": 111,
+          "h": 105
         },
         "pivot": {
           "x": 0,

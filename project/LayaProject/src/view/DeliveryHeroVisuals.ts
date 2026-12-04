@@ -3,7 +3,7 @@ import { DELIVERY_HERO as C } from "../config/DeliveryHeroConfig";
 import { RULE } from "../config/RuleConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import type { DeliverySortie } from "../game/DeliverySortie";
-import type { GameLayout } from "./GameLayout";
+import { villageActorScale, type GameLayout } from "./GameLayout";
 import type { SpriteFrames } from "./SpriteFrames";
 import { HeroStroll } from "./HeroStroll";
 import type { WorldItem } from "./WorldInteraction";
@@ -98,11 +98,11 @@ export class DeliveryHeroVisuals {
         if (this.body.visible) {
             const phase = active?.phase, riding = phase === "ridingOut" || phase === "ridingBack";
             const bodyWidth = riding ? width * RIDE_HEAD_SCALE[phase] : width;
-            const scale = active ? battleActorScale(layout, active.position.y) : 1;
             const direction = active?.direction ?? this.stroll.direction;
             const left = direction === "LEFT";
             const root = `${C.spritePrefix}_${left ? "right" : direction.toLowerCase()}`;
             const at = active ? projectBattlePoint(layout, { x: active.position.x + seatGap, y: active.position.y }) : this.stroll.position(layout);
+            const scale = active ? battleActorScale(layout, active.position.y) : villageActorScale(layout, at.y);
             const walking = active ? (active.phase === "fighting" || active.phase === "walkingBack") && active.walking
                 : this.stroll.walking;
             const walkFrame = this.walk.frameAt(C.actorId, { ...at, direction, walking }, root + "_walk", bodyWidth, layout, clock);
@@ -122,7 +122,8 @@ export class DeliveryHeroVisuals {
         this.scooter.visible = strolling || !!parkedSpot;
         if (this.scooter.visible) {
             const spot = parkedSpot ?? C.garage, at = projectBattlePoint(layout, spot);
-            this.art.applyFrame(this.scooter, "delivery_bike", width * battleActorScale(layout, spot.y));
+            const scale = parkedSpot ? battleActorScale(layout, spot.y) : villageActorScale(layout, at.y);
+            this.art.applyFrame(this.scooter, "delivery_bike", width * scale);
             this.scooter.pos(at.x, at.y);
             // 同一地面线先画停车层，再盖住靠近车的英雄边缘。
             depth.push({ id: this.scooter.name, node: this.scooter, y: this.scooter.y - .01 });

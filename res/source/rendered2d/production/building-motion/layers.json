@@ -129,18 +129,18 @@
   "gate": {
     "body": {
       "id": "motion_gate_body",
-      "x": 0,
-      "y": 58,
-      "w": 128,
-      "h": 62
+      "x": -16,
+      "y": -2,
+      "w": 160,
+      "h": 122
     },
     "clips": [
       {
         "id": "motion_gate_doors",
-        "x": 25,
-        "y": 79,
-        "w": 79,
-        "h": 37,
+        "x": 19.56,
+        "y": 36.37,
+        "w": 88.88,
+        "h": 83.63,
         "frames": [
           "motion_gate_doors_0",
           "motion_gate_doors_1",

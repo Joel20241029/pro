@@ -11,7 +11,7 @@ import { GameState, ownsTowerAmmo } from "../../game/GameState";
 import { RULE, TowerKind } from "../../game/GameConfig";
 import { gateCapacity, gateRepairQuote, repairCost, residentialCost, residentialUpgradeReason, upgradeCost, upgradeUnavailableReason } from "../../game/Growth";
 import { C, UI } from "../UiTheme";
-import { PATROL_BOOTH_FRAME } from "../BuildingLayout";
+import { GATE_CLOSED_FRAME, PATROL_BOOTH_FRAME } from "../BuildingLayout";
 import { FACTORY_FRAME, HERO_COMMITTEE_FRAME } from "../config/VillageSceneConfig";
 import { HUD } from "../config/HudConfig";
 import { ScrollList } from "../ScrollList";
@@ -81,9 +81,9 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
             { id: "FACTORY", icon: FACTORY_FRAME, title: `${FACTORY_NAME} · ${amount(s.factory.level)} 级`,
                 effect: "守夜追加 · 安排进厂", cost: null, reason: null, verb: "去查看",
                 action: () => ctx.open({ type: "factory", back: p }) },
-            { id: "GATE", icon: "motion_gate_body", title: `城门加固 · ${amount(s.gateLevel)} 级`,
+            { id: "GATE", icon: GATE_CLOSED_FRAME, title: `城门加固 · ${amount(s.gateLevel)} 级`,
                 effect: gateEffect, cost: gateCost, reason: upgradeUnavailableReason(s, gateCost), verb: "升级",
-                action: () => ctx.confirmSpend({ title: "升级城门", actionText: "确认升级", image: "motion_gate_body",
+                action: () => ctx.confirmSpend({ title: "升级城门", actionText: "确认升级", image: GATE_CLOSED_FRAME,
                     detail: gateEffect, coins: gateCost.coins, showBadge: true }, () => ctx.send({ type: "BUILD", kind: "GATE" })) }
         ];
         const level = s.patrol.level, mode = selectedPatrolMode(s);
@@ -102,7 +102,7 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
             const restored = full ? repair.maximum : Math.min(repair.maximum, s.gate + repair.perRepair);
             ctx.confirmSpend({
                 title: full ? "修满城门" : "修复城门", actionText: full ? "确认修满" : "确认修复",
-                image: "motion_gate_body", detail: `耐久 ${growthPreview(s.gate, restored)}`,
+                image: GATE_CLOSED_FRAME, detail: `耐久 ${growthPreview(s.gate, restored)}`,
                 coins: full ? repair.fullCost : repairCost(s), showBadge: true
             }, () => ctx.send({ type: "REPAIR", full }));
         };
@@ -111,7 +111,7 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
                 effect: expansion.detail, cost: houseCost,
                 reason: residentialUpgradeReason(s), verb: "增建",
                 action: () => ctx.confirmSpend(expansion, () => ctx.send({ type: "BUILD", kind: "HOUSE" })) },
-            { id: "REPAIR", icon: "motion_gate_body", title: "修复城门", effect: `当前耐久 ${amount(s.gate)}/${amount(gateCapacity(s))}`, cost: s.gate >= gateCapacity(s) ? null : { coins: repairCost(s) },
+            { id: "REPAIR", icon: GATE_CLOSED_FRAME, title: "修复城门", effect: `当前耐久 ${amount(s.gate)}/${amount(gateCapacity(s))}`, cost: s.gate >= gateCapacity(s) ? null : { coins: repairCost(s) },
                 reason: !day ? "请在白天修门" : s.gate >= gateCapacity(s) ? "城门完好，无需修复" : s.coins < repairCost(s) ? "尔币不足" : null, verb: "修复", action: () => confirmRepair(false) }
         );
         const priority = (id: string) => id === "REPAIR" && hints.REPAIR && s.gate / gateCapacity(s) < HUD.gate.dangerRatio ? 3

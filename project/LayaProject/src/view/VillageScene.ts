@@ -3,7 +3,7 @@ import { STRAIGHT_ROAD } from "../config/StraightRoadConfig";
 import { PADS, TowerKind } from "../game/GameConfig";
 import { GameLayout } from "./GameLayout";
 import { BATTLE_PERSPECTIVE } from "./BattleProjection";
-import { COMMITTEE_FLAG, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, STRAIGHT_VILLAGE_BUILDINGS, VILLAGE_BUILDING_HEIGHTS, VILLAGE_GATE, VILLAGE_HOUSE_SCALE } from "./config/VillageSceneConfig";
+import { COMMITTEE_FLAG, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, STAGGERED_VILLAGE_BUILDINGS, STRAIGHT_VILLAGE_BUILDINGS, VILLAGE_BUILDING_HEIGHTS, VILLAGE_GATE, VILLAGE_HOUSE_SCALE } from "./config/VillageSceneConfig";
 import { GroundPoint, Footprint, TOWER_VIEW, TOWER_SCREEN_LAYOUTS, VILLAGE_PROPS, STRAIGHT_TOWER_PROPS, LANDSCAPE_FOOTPRINTS, BAKED_TREE_FOOTPRINTS, MOTION, CAMP_STOPS, VILLAGE_STOPS, STRAIGHT_VILLAGE_STOPS } from "./config/VillageSceneConfig";
 export { GroundPoint, Footprint, VillageProp, TOWER_VIEW, VILLAGE_PROPS, LANDSCAPE_FOOTPRINTS, MOTION, CAMP_STOPS, WEDDING, VILLAGE_STOPS } from "./config/VillageSceneConfig";
 export function towerLaunch(index: number, _kind: TowerKind, pads: readonly GroundPoint[] = PADS): GroundPoint {
@@ -99,7 +99,20 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
     const bounds = { ...MOTION.bounds, top: layout.worldY(MOTION.bounds.top), bottom: layout.footerTop - 14 };
     const rowAbove: Record<string, string> = { [HOUSE_PROP]: PATROL_PROP, [FACTORY_PROP]: HERO_COMMITTEE_PROP };
     const edgeBuildings = new Map<string, GroundPoint & { visualScale: number }>();
-    if (straight) {
+    const staggered = road === centeredSixTowerRoad;
+    if (staggered) {
+        const { maxScale, sites } = STAGGERED_VILLAGE_BUILDINGS;
+        const available = bounds.bottom - STRAIGHT_VILLAGE_BUILDINGS.frontGap[FACTORY_PROP] - gateFoot;
+        const scale = Math.min(maxScale, ...sites.map(({ id, depth, scale }) => {
+            const upper = sites.find(site => site.id === rowAbove[id]);
+            const gap = upper ? VILLAGE_HOUSE_SCALE.rowGap : VILLAGE_HOUSE_SCALE.gateGap;
+            const height = VILLAGE_BUILDING_HEIGHTS[id] - (id === HERO_COMMITTEE_PROP ? COMMITTEE_FLAG.y : 0);
+            return ((depth - (upper?.depth ?? 0)) * available - gap) / (height * scale);
+        }));
+        for (const site of sites) {
+            edgeBuildings.set(site.id, { x: site.x, y: gateFoot + site.depth * available, visualScale: scale * site.scale });
+        }
+    } else if (straight) {
         const edge = STRAIGHT_VILLAGE_BUILDINGS, { rowGap, gateGap, normal } = VILLAGE_HOUSE_SCALE;
         for (const [back, front] of [[PATROL_PROP, HOUSE_PROP], [HERO_COMMITTEE_PROP, FACTORY_PROP]] as const) {
             const backHeight = VILLAGE_BUILDING_HEIGHTS[back], frontHeight = VILLAGE_BUILDING_HEIGHTS[front];
@@ -139,7 +152,14 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
         const visualScale = edge?.visualScale ?? (buildingHeight ? Math.min(VILLAGE_HOUSE_SCALE.normal, opening / buildingHeight) : 1);
         // 只扩大墙基和门阶占地。屋檐仍可遮住背后的行人。
         const foundationScale = edge ? visualScale : Math.max(1, visualScale);
-        return { ...p, ...at, visualScale,
+        const { depth, compactGap } = STRAIGHT_VILLAGE_BUILDINGS;
+        // 新点位已同时计入远近倍率与屋檐净空，墙基占地和显示共用缩放。
+        const displayScale = !edge || staggered ? visualScale : upper
+            ? Math.min(visualScale * depth.near, (at.y - edgeBuildings.get(upper)!.y - compactGap) / buildingHeight)
+            : visualScale * depth.far;
+        // 厂门偏离图心。按门口固定横向缩放锚点，工人仍从原来的门槛进出。
+        const displayX = edge && p.id === FACTORY_PROP ? at.x + FACTORY_YARD.doorOffsetX * (visualScale - displayScale) : at.x;
+        return { ...p, ...at, visualScale, displayScale, displayX,
             footprint: p.footprint ? {
                 left: at.x + (p.footprint.left - p.x) * foundationScale,
                 right: at.x + (p.footprint.right - p.x) * foundationScale,
@@ -151,7 +171,8 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
     const campCenter = { x: 360, y: 964 };
     const campOrder = CAMP_STOPS.map((_, i) => i).sort((a, b) => distance(CAMP_STOPS[a], campCenter) - distance(CAMP_STOPS[b], campCenter));
     const camp = campOrder.map(i => point(CAMP_STOPS[i]));
-    const nightCamp = campOrder.map(i => point(VILLAGE_STOPS.nightRest[i]));
+    const nightRest = staggered ? STRAIGHT_VILLAGE_STOPS.nightRest : VILLAGE_STOPS.nightRest;
+    const nightCamp = campOrder.map(i => point(nightRest[i]));
     const factory = props.find(p => p.id === FACTORY_PROP)!;
     const factoryDoor = [{
         x: straight ? factory.x + FACTORY_YARD.doorOffsetX * factory.visualScale : FACTORY_YARD.doorX,

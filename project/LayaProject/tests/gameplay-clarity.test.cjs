@@ -1453,7 +1453,9 @@ test('Zhizhuo tips cover the first five waves, remember progress and allow skipp
 
 test('guide shade leaves a live target window and disappears with the guide',()=>{
     const { StarterGuide }=require(path.join(compiled,'view/StarterGuide.js'));
-    const view=panelView(session().game),root=new Sprite().size(720,1200),layout={footerTop:960,safeTop:40};
+    const view=panelView(session().game),root=new Sprite().size(720,1200),layout={footerTop:960,safeTop:40,safeBottom:1160};
+    const label=view.ui.label;
+    view.ui.label=(...args)=>Object.assign(label(...args),{textHeight:71});
     const guide=new StarterGuide({read:()=>null,write(){}},view.art,view.ui),rects=[];
     root.addChild(guide.spotlight);root.addChild(guide.node);
     guide.spotlight.graphics.drawRect=(...args)=>rects.push(args);
@@ -1461,10 +1463,15 @@ test('guide shade leaves a live target window and disappears with the guide',()=
     target.visible=true;target.localToGlobal=point=>point.setTo(target.x+point.x,target.y+point.y);
     guide.tick(1,layout,0,target);
     assert(guide.spotlight.visible && !guide.spotlight.mouseEnabled);
+    assert.equal(guide.node.height,498);
+    assert.equal(guide.node.getChildByName('ZhizhuoGuideBody').fontSize,36);
     assert.deepEqual(rects.at(-1).slice(0,5),[292,1012,136,126,null]);
     target.y=650;
     guide.tick(1,layout,0,target);
     assert(guide.node.y+guide.node.height<target.y-8);
+    target.y=400;
+    guide.tick(1,layout,0,target);
+    assert(guide.node.y>target.y+target.height+8 && guide.node.y+guide.node.height<=layout.safeBottom);
     target.visible=false;guide.tick(1,layout,0,target);
     assert(guide.node.visible && !guide.spotlight.visible);
     target.visible=true;guide.tick(1,layout,0,target);

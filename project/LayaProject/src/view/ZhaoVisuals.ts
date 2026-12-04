@@ -3,7 +3,7 @@ import { ZHAO } from "../config/ZhaoHeroConfig";
 import { RULE } from "../config/RuleConfig";
 import type { BattleSimulation, CombatFeedback, Enemy } from "../game/BattleSimulation";
 import { enemyPoint } from "../game/BattleRoad";
-import type { GameLayout } from "./GameLayout";
+import { villageActorScale, type GameLayout } from "./GameLayout";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
 import type { WorldItem } from "./WorldInteraction";
@@ -88,7 +88,7 @@ export class ZhaoVisuals {
         if (this.body.visible) {
             const pos = active ? active.position : null;
             const at = pos ? projectBattlePoint(layout, pos) : this.stroll.position(layout);
-            const scale = pos ? battleActorScale(layout, pos.y) : 1;
+            const scale = pos ? battleActorScale(layout, pos.y) : villageActorScale(layout, at.y);
             const direction = (active?.direction ?? this.stroll.direction).toLowerCase();
             const side = direction === "left" || direction === "right";
             const moving = active ? active.phase === "ridingOut" || active.phase === "ridingBack" || active.walking
