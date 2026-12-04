@@ -33,6 +33,8 @@ export const TOWER_VIEW = {
     sixTowerScale: 1.12,
     // 在六塔当前实显上再放大两成。仅推移画面锚点，末排两行说明与城门之间保留该净空。
     sixTowerDisplayBoost: 1.20, sixTowerGateCaptionGap: 14,
+    // 当前六塔直道按远中近逐排增加上移量。轻收塔身显示上限，压紧两段排距，同时保留两行标签和炮口净空。
+    centeredRows: { lift: [36, 55, 74], scale: .91 },
     // 放大后的武器最高轮廓与顶栏之间预留空间。
     hudClearance: 176, hudEdgePadding: 8,
     // 塔脚离逻辑路边的余量含美术加宽的土路外沿及底座可见宽度。

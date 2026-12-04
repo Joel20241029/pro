@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-04T08:48:51.469Z",
-  "runtimeAssetCount": 635,
+  "generatedAt": "2026-12-04T09:24:15.861Z",
+  "runtimeAssetCount": 636,
   "reserveAssetCount": 66,
   "animationCount": 80,
   "animationFrames": 480,
@@ -54,14 +54,14 @@
       "reserve": 1
     },
     "decorations": {
-      "count": 14,
-      "bytes": 410633,
-      "runtime": 8,
+      "count": 15,
+      "bytes": 519266,
+      "runtime": 9,
       "reserve": 6
     },
     "terrain": {
       "count": 4,
-      "bytes": 2449482,
+      "bytes": 2442143,
       "runtime": 1,
       "reserve": 3
     },
@@ -99,18 +99,18 @@
       "runtimeFile": "map/terrain_straight_0.jpg",
       "width": 1076,
       "height": 2005,
-      "bytes": 508873,
-      "sha256": "9356cf58da47486b33b33c0535fbf9644ec9c8d14475d29ebd4a6caea015852c",
+      "bytes": 502852,
+      "sha256": "0b770a5af8ecec5bc0b6abd9365e5e3a2e55252af0f3898da4d87671f1b5613e",
       "group": "terrain_straight"
     },
     {
       "id": "map_0",
       "path": "atlases/map_0.png",
       "runtimeFile": "map/map_0.png",
-      "width": 690,
-      "height": 441,
-      "bytes": 298083,
-      "sha256": "10f96c2cf654e4a4358700fc75917347224fedb5fad7639c33495725fef85329",
+      "width": 716,
+      "height": 590,
+      "bytes": 408413,
+      "sha256": "298f95d77d50bed543ffd8ef8face6cf434d41deb63506a0d5123d4e7c959abd",
       "group": "map"
     },
     {
@@ -285,21 +285,21 @@
     }
   ],
   "packing": {
-    "sourceCanvasPixels": 16437284,
-    "atlasContentPixels": 9087428,
-    "savedContentPixels": 7349856,
-    "savedContentPercent": 44.71,
-    "trimmedAssetCount": 602,
+    "sourceCanvasPixels": 16516520,
+    "atlasContentPixels": 9171344,
+    "savedContentPixels": 7345176,
+    "savedContentPercent": 44.47,
+    "trimmedAssetCount": 603,
     "alphaThreshold": 0,
     "nineSlicePreserved": true,
     "paddingPerSide": 2
   },
   "selectedRuntime": {
     "mode": "atlas_plus_audio",
-    "atlasImageBytes": 11116208,
-    "metadataBytes": 189613,
+    "atlasImageBytes": 11220517,
+    "metadataBytes": 189804,
     "audioBytes": 186043,
-    "totalBytes": 11491864,
+    "totalBytes": 11596364,
     "files": [
       "bundles/map/frames.bin",
       "bundles/characters/animations.bin",
@@ -358,7 +358,7 @@
   },
   "sourceBytes": 49652112,
   "budgetComparison": {
-    "villageAtlasImageBytes": 7513905,
+    "villageAtlasImageBytes": 7618214,
     "nightAtlasImageBytes": 3602303
   },
   "limitations": [

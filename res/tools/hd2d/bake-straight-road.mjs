@@ -8,13 +8,8 @@ const magick = process.env.VILLAGE_MAGICK || '/opt/homebrew/bin/magick';
 const width = 1072, height = 1467, north = 208, south = 326;
 const run = (args, input) => execFileSync(magick, args, { input, maxBuffer: 24 * 1024 * 1024 });
 
-// 木牌和落影置于同一图层组，给四号塔的旗布和两行标签留空。
-const pixels = run([source('straight-road-shoulders'),
-    '(', '-size', '124x26', 'canvas:none', '-fill', 'rgba(70,91,24,0.40)',
-    '-draw', 'ellipse 63,13 38,7 0,360', '-channel', 'A', '-blur', '0x2', '+channel', ')',
-    '-geometry', '+918+478', '-compose', 'over', '-composite',
-    '(', source('friendship-road-sign-master'), '-filter', 'Lanczos', '-resize', '112x98', ')',
-    '-geometry', '+921+402', '-compose', 'over', '-composite', '-alpha', 'off', '-depth', '8', 'rgb:-']);
+// 友谊路牌作为正立场景装饰绘制，地表延展只采无牌的原画。
+const pixels = run([source('straight-road-shoulders'), '-alpha', 'off', '-depth', '8', 'rgb:-']);
 const rowBytes = width * 3;
 if (pixels.length !== rowBytes * height) throw new Error('直道路肩母图尺寸不符');
 
@@ -32,4 +27,4 @@ function margin(row, rows, startsAtSeam) {
 const surface = Buffer.concat([margin(pixels.subarray(0, rowBytes), north, false), pixels,
     margin(pixels.subarray(-rowBytes), south, true)]);
 run(['-size', `${width}x${north + height + south}`, '-depth', '8', 'rgb:-', '-strip',
-    'PNG24:' + source('straight-road-shoulders-with-sign')], surface);
+    'PNG24:' + source('straight-road-shoulders-extended')], surface);

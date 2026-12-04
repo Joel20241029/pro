@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const magick = process.env.VILLAGE_MAGICK || '/opt/homebrew/bin/magick';
-const source = 'source/rendered2d/production/terrain/spring-village/straight-road-shoulders-with-sign.png';
+const source = 'source/rendered2d/production/terrain/spring-village/straight-road-shoulders-extended.png';
 const destination = 'source/rendered2d/production/terrain/building-ground';
 const crop = [360, 402, 350, 110];
 const renderer = 'tools/hd2d/paint-building-ground.mjs';

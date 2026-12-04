@@ -3,6 +3,7 @@ import { STRAIGHT_ROAD } from "../config/StraightRoadConfig";
 import { PADS, TowerKind } from "../game/GameConfig";
 import { GameLayout } from "./GameLayout";
 import { BATTLE_PERSPECTIVE } from "./BattleProjection";
+import { WORLD_ART } from "./config/WorldArtConfig";
 import { COMMITTEE_FLAG, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, STAGGERED_VILLAGE_BUILDINGS, STRAIGHT_VILLAGE_BUILDINGS, VILLAGE_BUILDING_HEIGHTS, VILLAGE_GATE, VILLAGE_HOUSE_SCALE } from "./config/VillageSceneConfig";
 import { GroundPoint, Footprint, TOWER_VIEW, TOWER_SCREEN_LAYOUTS, VILLAGE_PROPS, STRAIGHT_TOWER_PROPS, LANDSCAPE_FOOTPRINTS, BAKED_TREE_FOOTPRINTS, MOTION, CAMP_STOPS, VILLAGE_STOPS, STRAIGHT_VILLAGE_STOPS } from "./config/VillageSceneConfig";
 export { GroundPoint, Footprint, VillageProp, TOWER_VIEW, VILLAGE_PROPS, LANDSCAPE_FOOTPRINTS, MOTION, CAMP_STOPS, WEDDING, VILLAGE_STOPS } from "./config/VillageSceneConfig";
@@ -42,21 +43,29 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
     const footShift = TOWER_VIEW.top + TOWER_VIEW.size * 15 / 16;
     let sixTowerRows: readonly number[] | undefined;
     if (sixTowers) {
-        const preferred = towerScale * TOWER_VIEW.sixTowerDisplayBoost;
-        const fixedSpace = TOWER_VIEW.hudEdgePadding + labels.normalHeight + straightLabelTopGap + TOWER_VIEW.sixTowerGateCaptionGap;
+        const centered = road === centeredSixTowerRoad;
+        const preferred = towerScale * TOWER_VIEW.sixTowerDisplayBoost * (centered ? TOWER_VIEW.centeredRows.scale : 1);
+        const sign = WORLD_ART.friendshipSign;
+        const lowerClearance = centered ? sign.height + sign.fenceGap + sign.captionGap : TOWER_VIEW.sixTowerGateCaptionGap;
+        const rowFactors = centered ? BATTLE_PERSPECTIVE.towerFactors : [1, 1, 1];
+        const headroom = rowFactors[0] * TOWER_VIEW.hudClearance;
+        const middleRise = rowFactors[1] * towerRise, lastRise = rowFactors[2] * towerRise;
+        const fixedSpace = TOWER_VIEW.hudEdgePadding + labels.normalHeight + straightLabelTopGap + lowerClearance;
         const scaleFor = (labelHeight: number) => (battleHeight - fixedSpace - 2 * (labelHeight + straightLabelTopGap + rowGap)) /
-            (TOWER_VIEW.hudClearance + footShift + 2 * towerRise);
-        if (preferred > scaleFor(straightLabelHeight)) {
+            (headroom + footShift + middleRise + lastRise);
+        if (!centered && preferred > scaleFor(straightLabelHeight)) {
             compactTowerLabels = true;
             straightLabelHeight = labels.compactHeight;
         }
         towerScale = Math.min(preferred, scaleFor(straightLabelHeight));
-        const minY = layout.mapTop + TOWER_VIEW.hudEdgePadding + towerScale * TOWER_VIEW.hudClearance;
+        const minY = layout.mapTop + TOWER_VIEW.hudEdgePadding + towerScale * headroom;
         const maxY = layout.gateY - fixedSpace + TOWER_VIEW.hudEdgePadding - towerScale * footShift;
-        const gap = towerRise * towerScale + straightLabelHeight + straightLabelTopGap + rowGap;
-        const first = Math.max(minY, Math.min(point(road.pads[0]).y, maxY - 2 * gap));
-        const middle = Math.max(first + gap, Math.min(point(road.pads[2]).y, maxY - gap));
-        const last = Math.max(middle + gap, Math.min(point(road.pads[4]).y, maxY));
+        const captionSpace = straightLabelHeight + straightLabelTopGap + rowGap;
+        const middleGap = middleRise * towerScale + captionSpace, lastGap = lastRise * towerScale + captionSpace;
+        const lift = centered ? TOWER_VIEW.centeredRows.lift : [0, 0, 0];
+        const first = Math.max(minY, Math.min(point(road.pads[0]).y - lift[0], maxY - middleGap - lastGap));
+        const middle = Math.max(first + middleGap, Math.min(point(road.pads[2]).y - lift[1], maxY - lastGap));
+        const last = Math.max(middle + lastGap, Math.min(point(road.pads[4]).y - lift[2], maxY));
         sixTowerRows = [first, middle, last];
     }
     const towerFootOffset = footShift * towerScale;

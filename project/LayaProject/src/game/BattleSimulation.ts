@@ -237,7 +237,7 @@ export class BattleSimulation {
                 night.erbaiAudience === ERBAI.audience.rule) : null;
         if (hasHero(XUCHAO.actorId) && (!isXuchaoRules(night.xuchao?.rules) ||
             !night.heroAttack?.[XUCHAO.actorId] || !continuousHeroField(night.heroFieldRules)))
-            throw new Error("缺少点徐超的开夜快照");
+            throw new Error(`缺少${XUCHAO.givenName}的开夜快照`);
         this.xuchao = hasHero(XUCHAO.actorId)
             ? new XuchaoSortie(night.heroAttack![XUCHAO.actorId]!, night.xuchao!, this.road, state.rng.world, state.day,
                 heroMovement, skillClock, this.normalPace, night.combatRules === PERCENT_COMBAT_RULES_V1)

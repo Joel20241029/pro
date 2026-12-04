@@ -398,6 +398,12 @@ export class VillageWorld {
         const span = (bottomV - wallV) * Math.min(1, (height - footerTop) / (footerTop - gateY));
         const southV = Math.min(uv[5], bottomV + span);
         drawBattleGround(graphics, this.layout, texture, footerTop, height, bottomV, southV, tint);
+        if (this.scene.labelsBelowLastRow) {
+            const sign = WORLD_ART.friendshipSign;
+            const x = LAYOUT.width - this.layout.rightInset - sign.right - sign.width;
+            const y = gateY - sign.fenceGap - sign.height;
+            graphics.drawTexture(this.art.get(sign.frame), x, y, sign.width, sign.height, null, 1, tint);
+        }
         const shadow = WORLD_ART.shadow;
         for (const prop of this.scene.props) {
             if (night && DAY_ONLY_PROPS.has(prop.id)) continue;

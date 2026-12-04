@@ -33,18 +33,18 @@
       "runtimeFile": "map/terrain_straight_0.jpg",
       "width": 1076,
       "height": 2005,
-      "bytes": 508873,
-      "sha256": "9356cf58da47486b33b33c0535fbf9644ec9c8d14475d29ebd4a6caea015852c",
+      "bytes": 502852,
+      "sha256": "0b770a5af8ecec5bc0b6abd9365e5e3a2e55252af0f3898da4d87671f1b5613e",
       "group": "terrain_straight"
     },
     {
       "id": "map_0",
       "path": "atlases/map_0.png",
       "runtimeFile": "map/map_0.png",
-      "width": 690,
-      "height": 441,
-      "bytes": 298083,
-      "sha256": "10f96c2cf654e4a4358700fc75917347224fedb5fad7639c33495725fef85329",
+      "width": 716,
+      "height": 590,
+      "bytes": 408413,
+      "sha256": "298f95d77d50bed543ffd8ef8face6cf434d41deb63506a0d5123d4e7c959abd",
       "group": "map"
     },
     {
@@ -1552,11 +1552,33 @@
       },
       "nineSlice": null
     },
-    "building_palisade_east": {
+    "building_palisade_west": {
       "page": "map_0",
       "rect": {
         "x": 2,
         "y": 2,
+        "w": 644,
+        "h": 167
+      },
+      "sourceSize": {
+        "w": 654,
+        "h": 174
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 7
+      },
+      "pivot": {
+        "x": 327,
+        "y": 174
+      },
+      "nineSlice": null
+    },
+    "building_palisade_east": {
+      "page": "map_0",
+      "rect": {
+        "x": 2,
+        "y": 173,
         "w": 644,
         "h": 76
       },
@@ -1574,33 +1596,11 @@
       },
       "nineSlice": null
     },
-    "building_palisade_west": {
-      "page": "map_0",
-      "rect": {
-        "x": 2,
-        "y": 82,
-        "w": 644,
-        "h": 76
-      },
-      "sourceSize": {
-        "w": 654,
-        "h": 96
-      },
-      "trimOffset": {
-        "x": 0,
-        "y": 20
-      },
-      "pivot": {
-        "x": 327,
-        "y": 96
-      },
-      "nineSlice": null
-    },
     "building_tower_pad": {
       "page": "map_0",
       "rect": {
         "x": 2,
-        "y": 162,
+        "y": 253,
         "w": 240,
         "h": 173
       },
@@ -1622,7 +1622,7 @@
       "page": "map_0",
       "rect": {
         "x": 246,
-        "y": 162,
+        "y": 253,
         "w": 238,
         "h": 97
       },
@@ -1640,11 +1640,33 @@
       },
       "nineSlice": null
     },
-    "gate_stone_closed": {
+    "deco_friendship_road_sign": {
       "page": "map_0",
       "rect": {
         "x": 488,
-        "y": 162,
+        "y": 253,
+        "w": 226,
+        "h": 112
+      },
+      "sourceSize": {
+        "w": 252,
+        "h": 112
+      },
+      "trimOffset": {
+        "x": 13,
+        "y": 0
+      },
+      "pivot": {
+        "x": 126,
+        "y": 112
+      },
+      "nineSlice": null
+    },
+    "gate_stone_closed": {
+      "page": "map_0",
+      "rect": {
+        "x": 246,
+        "y": 354,
         "w": 200,
         "h": 146
       },
@@ -1665,8 +1687,8 @@
     "motion_factory_body": {
       "page": "map_0",
       "rect": {
-        "x": 246,
-        "y": 263,
+        "x": 2,
+        "y": 430,
         "w": 188,
         "h": 158
       },
@@ -1687,8 +1709,8 @@
     "ground_tower_soil": {
       "page": "map_0",
       "rect": {
-        "x": 2,
-        "y": 339,
+        "x": 450,
+        "y": 369,
         "w": 183,
         "h": 100
       },
@@ -1709,8 +1731,8 @@
     "shadow_actor": {
       "page": "map_0",
       "rect": {
-        "x": 438,
-        "y": 312,
+        "x": 450,
+        "y": 473,
         "w": 170,
         "h": 80
       },

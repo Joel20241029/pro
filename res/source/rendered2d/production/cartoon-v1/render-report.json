@@ -4464,11 +4464,11 @@
     ]
   },
   "building_palisade_west": {
-    "sha256": "0ca7d76e43d3cc7015379d3839eaab6b09de1fbe7105af93c630d4992be6bdd1",
+    "sha256": "462753d1a0eb1a61f8c91d01df2fb3bc7c5b091df3aadbcf54f4b47f917abcae",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-stone-span.png",
     "size": [
       654,
-      96
+      174
     ]
   },
   "building_palisade_east": {
@@ -4485,6 +4485,14 @@
     "size": [
       200,
       153
+    ]
+  },
+  "deco_friendship_road_sign": {
+    "sha256": "f32dd6f6c45a7c4cbd62600aab4ad807fb413366eb2667fbc5044bdb1d19caac",
+    "master": "source/rendered2d/production/terrain/spring-village/friendship-road-sign-master.png",
+    "size": [
+      252,
+      112
     ]
   }
 }

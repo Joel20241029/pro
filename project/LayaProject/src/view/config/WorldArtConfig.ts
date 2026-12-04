@@ -8,6 +8,8 @@ export const WORLD_ART = {
     // 直道主图上下单独烘入的地表延展行数。与 bake-straight-road.mjs 的成品配准对应。
     straightEdgeRows: { north: 208, south: 326 },
     dayTint: "#ffffff", nightTint: "#9ca9bd",
+    // 友谊路牌位于末排右塔和篱笆之间，固定等比显示。留出整块牌面以及上下净空，避免短屏把字压扁。
+    friendshipSign: { frame: "deco_friendship_road_sign", width: 135, height: 60, right: 14, fenceGap: 34, captionGap: 8 },
     // 土面沿用场景的建筑占地。留出草土过渡和门阶前的裸土空间，单位为地图逻辑像素。
     buildingGround: {
         tower: { frame: "ground_tower_soil", side: 20, back: 12, front: 20 },

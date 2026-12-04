@@ -96,8 +96,8 @@
     "bundles/music/hero_draw_pop.mp3",
     "bundles/music/hero_draw_reveal.mp3"
   ],
-  "assetCount": 701,
-  "runtimeAssetCount": 635,
+  "assetCount": 702,
+  "runtimeAssetCount": 636,
   "reserveAssetCount": 66,
   "assets": [
     {
@@ -17767,7 +17767,7 @@
       "atlasPage": "map_0",
       "atlasRect": {
         "x": 2,
-        "y": 162,
+        "y": 253,
         "w": 240,
         "h": 173
       },
@@ -18474,8 +18474,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "map_0",
       "atlasRect": {
-        "x": 438,
-        "y": 312,
+        "x": 450,
+        "y": 473,
         "w": 170,
         "h": 80
       },
@@ -20083,7 +20083,7 @@
         "x": 536,
         "y": 1157
       },
-      "sourceSheet": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders-with-sign.png",
+      "sourceSheet": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders-extended.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -20103,19 +20103,18 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "昼夜共用直道，城墙两侧是草地，村内蜿蜒踏石由远及近放大",
+      "usage": "昼夜共用直道、草地与蜿蜒踏石。路牌作为正立装饰独立绘制",
       "bundle": "buildings",
       "provenance": {
-        "source": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders-with-sign.png",
-        "sourceHash": "061a17349d8dda0f2dfe7ef009b981f60bd2efe0e6d21494d6c22ac36b7f9d82",
-        "outputHash": "fd16de4801c90bb2972ea814c36aca757244ef23f914439d0c3ea11c55784eb7",
+        "source": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders-extended.png",
+        "sourceHash": "55ee51a5f54ef17117bb5b5bf709566d693e211d6c2b92d69ce34c9d77ddf24f",
+        "outputHash": "d1afe43f429caa9a66fd4ca622568aff24445ee7351e97be1a5b34145b3f1427",
         "renderer": "tools/hd2d/bake-straight-road.mjs",
-        "base": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders.png",
-        "integratedSign": "source/rendered2d/production/terrain/spring-village/friendship-road-sign-master.png"
+        "base": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders.png"
       },
       "atlasGroup": "terrain_straight",
-      "bytes": 1985145,
-      "sha256": "fd16de4801c90bb2972ea814c36aca757244ef23f914439d0c3ea11c55784eb7",
+      "bytes": 1977806,
+      "sha256": "d1afe43f429caa9a66fd4ca622568aff24445ee7351e97be1a5b34145b3f1427",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 1072,
@@ -31662,8 +31661,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "map_0",
       "atlasRect": {
-        "x": 246,
-        "y": 263,
+        "x": 2,
+        "y": 430,
         "w": 188,
         "h": 158
       },
@@ -46505,23 +46504,23 @@
       "categoryLabel": "decorations",
       "path": "runtime/decorations/building_palisade_west.png",
       "width": 654,
-      "height": 96,
+      "height": 174,
       "pivot": {
         "x": 327,
-        "y": 96
+        "y": 174
       },
       "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/building_palisade_west.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
         "w": 654,
-        "h": 96
+        "h": 174
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
         "w": 654,
-        "h": 96
+        "h": 174
       },
       "nineSlice": null,
       "mapping": "",
@@ -46535,29 +46534,29 @@
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-stone-span.png",
         "sourceHash": "eb1ba8cd2c2347ba21d643797346ff9e22277f2ab7497360b6db9cf3075882fb",
-        "outputHash": "0ca7d76e43d3cc7015379d3839eaab6b09de1fbe7105af93c630d4992be6bdd1",
+        "outputHash": "462753d1a0eb1a61f8c91d01df2fb3bc7c5b091df3aadbcf54f4b47f917abcae",
         "plaque": {
           "source": "source/rendered2d/production/cartoon-v1/masters/palisade-village-plaque.png",
-          "sourceHash": "e692af9527d4e2da02f2edd75e1de1483878810b801f4e455f92d8042a162a30"
+          "sourceHash": "f76005072f95ed2162826352e36421b3004db49b56ec63b304d4fe428e75b88b"
         },
         "renderer": "tools/hd2d/render-cartoon.py"
       },
       "atlasGroup": "map",
-      "bytes": 45061,
-      "sha256": "dfbfe8aac58b494969c635488235c27857e43ad9dbfb038a22691cd8b4614b98",
+      "bytes": 109326,
+      "sha256": "3b4144f8b6c914775dfaf23a7e46d31420a92b1904f8816bc387c894ab80fa9e",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 654,
-        "h": 96
+        "h": 174
       },
       "trimOffset": {
         "x": 0,
-        "y": 20
+        "y": 7
       },
       "atlasTrim": true,
       "displaySize": {
         "w": 654,
-        "h": 96
+        "h": 174
       },
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
@@ -46565,9 +46564,9 @@
       "atlasPage": "map_0",
       "atlasRect": {
         "x": 2,
-        "y": 82,
+        "y": 2,
         "w": 644,
-        "h": 76
+        "h": 167
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/map/map_0.png",
       "importedFrameId": "building_palisade_west"
@@ -46635,12 +46634,82 @@
       "atlasPage": "map_0",
       "atlasRect": {
         "x": 2,
-        "y": 2,
+        "y": 173,
         "w": 644,
         "h": 76
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/map/map_0.png",
       "importedFrameId": "building_palisade_east"
+    },
+    {
+      "id": "deco_friendship_road_sign",
+      "label": "deco_friendship_road_sign",
+      "category": "decorations",
+      "categoryLabel": "decorations",
+      "path": "runtime/decorations/deco_friendship_road_sign.png",
+      "width": 252,
+      "height": 112,
+      "pivot": {
+        "x": 126,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/deco_friendship_road_sign.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 252,
+        "h": 112
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 252,
+        "h": 112
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "守夜路肩正立石牌，友谊路文字不随地形变形",
+      "bundle": "buildings",
+      "provenance": {
+        "source": "source/rendered2d/production/terrain/spring-village/friendship-road-sign-master.png",
+        "sourceHash": "ecd809d7010175493218772e98d7c8a9c0978456febd221901ec90be659e418a",
+        "renderer": "tools/hd2d/render-cartoon.py",
+        "outputHash": "f32dd6f6c45a7c4cbd62600aab4ad807fb413366eb2667fbc5044bdb1d19caac"
+      },
+      "atlasGroup": "map",
+      "bytes": 44368,
+      "sha256": "2af21f6cc0f6a6ddfeb2eb64a0f2476f93adf78c305d2df807818e8f8648c3e3",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 252,
+        "h": 112
+      },
+      "trimOffset": {
+        "x": 13,
+        "y": 0
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 252,
+        "h": 112
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "map_0",
+      "atlasRect": {
+        "x": 488,
+        "y": 253,
+        "w": 226,
+        "h": 112
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/map/map_0.png",
+      "importedFrameId": "deco_friendship_road_sign"
     },
     {
       "id": "gate_stone_closed",
@@ -46704,8 +46773,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "map_0",
       "atlasRect": {
-        "x": 488,
-        "y": 162,
+        "x": 246,
+        "y": 354,
         "w": 200,
         "h": 146
       },
@@ -46747,14 +46816,14 @@
       "usage": "空塔位与已建塔共用的裸土",
       "bundle": "buildings",
       "provenance": {
-        "source": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders-with-sign.png",
+        "source": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders-extended.png",
         "crop": [
           360,
           402,
           350,
           110
         ],
-        "sourceHash": "061a17349d8dda0f2dfe7ef009b981f60bd2efe0e6d21494d6c22ac36b7f9d82",
+        "sourceHash": "55ee51a5f54ef17117bb5b5bf709566d693e211d6c2b92d69ce34c9d77ddf24f",
         "outputHash": "ead4d66d78a312b67500d9131d40fa4fdaca6f4a936b092c98f80ca786341aea",
         "renderer": "tools/hd2d/paint-building-ground.mjs"
       },
@@ -46780,8 +46849,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "map_0",
       "atlasRect": {
-        "x": 2,
-        "y": 339,
+        "x": 450,
+        "y": 369,
         "w": 183,
         "h": 100
       },
@@ -46823,14 +46892,14 @@
       "usage": "村内房屋门前与墙脚的裸土",
       "bundle": "buildings",
       "provenance": {
-        "source": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders-with-sign.png",
+        "source": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders-extended.png",
         "crop": [
           360,
           402,
           350,
           110
         ],
-        "sourceHash": "061a17349d8dda0f2dfe7ef009b981f60bd2efe0e6d21494d6c22ac36b7f9d82",
+        "sourceHash": "55ee51a5f54ef17117bb5b5bf709566d693e211d6c2b92d69ce34c9d77ddf24f",
         "outputHash": "8c67e928a9bbf091195ff203ff568f0c25a3b2917a6694efe7245bd614921d50",
         "renderer": "tools/hd2d/paint-building-ground.mjs"
       },
@@ -46857,7 +46926,7 @@
       "atlasPage": "map_0",
       "atlasRect": {
         "x": 246,
-        "y": 162,
+        "y": 253,
         "w": 238,
         "h": 97
       },

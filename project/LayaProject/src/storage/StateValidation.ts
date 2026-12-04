@@ -295,7 +295,7 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
             ? !!summon && isXuchaoRules(summon.rules) && int(summon.summonDamage, 1) &&
                 (summon.arrival === undefined || summon.arrival === XUCHAO_FIELD_SUMMON && summon.rules === XUCHAO_RULES && s.night.paceRules === NIGHT_PACE.rules) &&
                 int(s.night.heroAttack?.[XUCHAO.actorId], 1) && continuousHeroField(s.night.heroFieldRules)
-            : summon === undefined, "本夜点徐超召唤规则快照无效");
+            : summon === undefined, `本夜${XUCHAO.givenName}召唤规则快照无效`);
         const trained = heroes.filter(id => id !== undefined && heroLevelForNight(s, id) !== undefined);
         if (s.night.heroAttack !== undefined || trained.length) {
             const attack = s.night.heroAttack;

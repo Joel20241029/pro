@@ -19,7 +19,7 @@ RECIPE = ROOT / 'source/asset_recipe.json'
 ARTS = {}
 PATROL_CANNON_FRAMES = ('patrol_rapid_gun', *LAYER_FRAMES)
 QUALITY_RING_FRAMES = ( 'fx_quality_elite', 'fx_quality_hero', 'fx_quality_legendary')
-STONE_GATE_DECORATIONS = ('gate_stone_closed', 'building_palisade_west', 'building_palisade_east')
+STONE_GATE_DECORATIONS = ('gate_stone_closed', 'building_palisade_west', 'building_palisade_east', 'deco_friendship_road_sign')
 INK = '#39271e'
 SCALE = Image.Resampling.LANCZOS
 
@@ -609,6 +609,12 @@ def decoration(asset,registration):
     if name == 'gate_stone_closed':
         master = MASTERS / 'palisade-gate-closed.png'
         return Image.open(master).convert('RGBA').resize((w, h), SCALE), master
+    if name == 'deco_friendship_road_sign':
+        master = ROOT / 'source/rendered2d/production/terrain/spring-village/friendship-road-sign-master.png'
+        sign = ImageOps.contain(Image.open(master).convert('RGBA'), (w, h), SCALE)
+        out = blank((w, h))
+        out.alpha_composite(sign, ((w - sign.width) // 2, h - sign.height))
+        return out, master
     if name in ('building_palisade_west', 'building_palisade_east'):
         master = MASTERS / 'palisade-stone-span.png'
         # Three rail sections share the overlapping pillar. The inner edge tucks behind the arch.
@@ -622,8 +628,11 @@ def decoration(asset,registration):
         ImageDraw.Draw(out).rectangle((w-10, 0, w-1, h-1), fill=(0,0,0,0))
         if name == 'building_palisade_east':
             return ImageOps.mirror(out), master
-        plaque = Image.open(MASTERS / 'palisade-village-plaque.png').convert('RGBA')
-        out.alpha_composite(plaque, ((w - plaque.width)//2, h - span_height + 22))
+        plaque_master = MASTERS / 'palisade-village-plaque.png'
+        plaque = ImageOps.contain(Image.open(plaque_master).convert('RGBA'), (360, h - span_height // 2), SCALE)
+        # Fence feet remain on the old baseline. The wide nameplate rises from the rail.
+        out.alpha_composite(plaque, ((w - plaque.width) // 2, h - span_height // 2 - plaque.height))
+        asset['provenance']['plaque'] = {'source': plaque_master.relative_to(ROOT).as_posix(), 'sourceHash': digest(plaque_master)}
         return out, master
     sources={'deco_pear_pair':'pears','deco_blossom_ivory':'blossom','deco_tree_oak':'oak','deco_tree_pine':'pine',
              'deco_village_sign':'sign','deco_apple_pair':'apples','deco_log_pile':'logs',

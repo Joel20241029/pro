@@ -22,13 +22,13 @@ export function isXuchaoRules(rules: unknown): rules is XuchaoNight["rules"] {
 /** 24 波卡池的单席召唤师。以下时长使用战斗秒，数值随新夜规则冻结。 */
 export const XUCHAO = {
     actorId: "Hero:xuchao",
-    name: "召唤师·点徐超",
-    givenName: "点徐超",
+    name: "召唤师·徐超",
+    givenName: "徐超",
     spritePrefix: "hero_xuchao",
     portrait: "hero_xuchao_down_idle",
     attackName: "能量波",
     recruitment: { waves: 24 },
-    lore: "点徐超曾是文明里村第一召唤师。相传他一声令下，便有无数黑暗生物为他而战。后来他沉迷酒色，昔日的召唤物纷纷解契离去。如今，只剩「他」还与徐超生死相随。",
+    lore: "徐超曾是文明里村第一召唤师。相传他一声令下，便有无数黑暗生物为他而战。后来他沉迷酒色，昔日的召唤物纷纷解契离去。如今，只剩「他」还与徐超生死相随。",
     damage: 6,
     walkSpeed: 112,
     // 远程站位比贴身英雄宽。一次推掌只对目标结算一个能量波。

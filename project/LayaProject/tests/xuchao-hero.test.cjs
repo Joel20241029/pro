@@ -21,7 +21,7 @@ const fresh = () => {
     return state;
 };
 
-test('点徐超复用招募与队伍席位，只有出战新夜保存同伴伤害', () => {
+test('徐超复用招募与队伍席位，只有出战新夜保存同伴伤害', () => {
     assert(!heroCardPool(C.recruitment.waves - 1).some(card => card.actorId === C.actorId));
     assert(heroCardPool(C.recruitment.waves).some(card => card.actorId === C.actorId));
     const state = fresh();
@@ -44,14 +44,14 @@ test('点徐超复用招募与队伍席位，只有出战新夜保存同伴伤�
     }
     const unknownNight = structuredClone(state);
     unknownNight.night.xuchao.rules = 'XUCHAO_UNKNOWN';
-    assert.throws(() => validateState(unknownNight), /点徐超/);
-    assert.throws(() => new BattleSimulation(unknownNight), /点徐超/);
+    assert.throws(() => validateState(unknownNight), /徐超/);
+    assert.throws(() => new BattleSimulation(unknownNight), /徐超/);
     const unknownArrival = structuredClone(state);
     unknownArrival.night.xuchao.arrival = 'FIELD_SUMMON_UNKNOWN';
-    assert.throws(() => validateState(unknownArrival), /点徐超/);
+    assert.throws(() => validateState(unknownArrival), /徐超/);
     const invalid = structuredClone(state);
     delete invalid.night.xuchao;
-    assert.throws(() => validateState(invalid), /点徐超/);
+    assert.throws(() => validateState(invalid), /徐超/);
     const old = fresh();
     applyCommand(old, { type: 'SET_HERO_TEAM', ids: [] });
     applyCommand(old, { type: 'NIGHT' });

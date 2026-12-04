@@ -27156,7 +27156,7 @@
         "x": 536,
         "y": 1157
       },
-      "sourceSheet": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders-with-sign.png",
+      "sourceSheet": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders-extended.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -27176,15 +27176,14 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "宽直道路肩、城外树石及右岸木牌。墙内草地留给居民活动",
+      "usage": "昼夜共用直道、草地与蜿蜒踏石。路牌作为正立装饰独立绘制",
       "bundle": "buildings",
       "provenance": {
-        "source": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders-with-sign.png",
-        "sourceHash": "92e9ca6c4f775f024ec5cd689d06f5519e7709b648dba1b3356c887209690457",
-        "outputHash": "7283320180dfaa269003d5430515bdf95db812cec583433bbd543224f17cea34",
+        "source": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders-extended.png",
+        "sourceHash": "55ee51a5f54ef17117bb5b5bf709566d693e211d6c2b92d69ce34c9d77ddf24f",
+        "outputHash": "d1afe43f429caa9a66fd4ca622568aff24445ee7351e97be1a5b34145b3f1427",
         "renderer": "tools/hd2d/bake-straight-road.mjs",
-        "base": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders.png",
-        "integratedSign": "source/rendered2d/production/terrain/spring-village/friendship-road-sign-master.png"
+        "base": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders.png"
       }
     }
   ],

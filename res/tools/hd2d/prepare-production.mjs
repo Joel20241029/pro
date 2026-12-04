@@ -239,7 +239,7 @@ importImage({ id: 'map_road', source: 'design/hd2d/parts/road_sprite.png', categ
 // 城门脚横路只保留母图中的窄带；清除极低alpha背景噪点，保留道路及草边的渐隐过渡。
 importImage({ id: 'map_gate_lane', source: 'source/rendered2d/generated/environment/gate_lane.png', crop: [16, 464, 1504, 128], category: 'terrain', width: 512, height: 48, alphaCutoff: 16, fullCanvas: true });
 importImage({ id: 'map_scene_straight_road_v1',
-    source: 'source/rendered2d/production/terrain/spring-village/straight-road-shoulders-with-sign.png',
+    source: 'source/rendered2d/production/terrain/spring-village/straight-road-shoulders-extended.png',
     category: 'terrain', width: 1072, height: 2001, pivot: { x: 536, y: 1157 }, alphaCutoff: 0, fullCanvas: true });
 const fireIds = [1, 2, 3, 4].map(i => importImage({ id: i === 1 ? 'building_hearth_lit' : `hearth_burn_${i}`,
     source: `source/rendered2d/environment/campfire/campfire_${i}.png`, category: 'decorations', width: 192,
