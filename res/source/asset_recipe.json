@@ -12423,70 +12423,6 @@
       }
     },
     {
-      "id": "deco_torch",
-      "label": "deco_torch",
-      "category": "decorations",
-      "categoryLabel": "decorations",
-      "path": "runtime/decorations/deco_torch.png",
-      "width": 96,
-      "height": 96,
-      "pivot": {
-        "x": 48,
-        "y": 90
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/deco_torch.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "buildings",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/scenery.png",
-        "crop": [
-          0,
-          722,
-          362,
-          364
-        ],
-        "objectBox": [
-          151,
-          25,
-          84,
-          287
-        ],
-        "alphaCutoff": 240,
-        "fullCanvas": false,
-        "sourceHash": "b20ae445003ffcacbfd2ca02b834ac7cae68ae2d1f8e148966e1561602290e50",
-        "outputHash": "2227d2cc5056528a37fe1aff669043613876a3d65d3975801e0b3e81db458ae2",
-        "normalizedCanvas": {
-          "width": 192,
-          "height": 192,
-          "pivot": {
-            "x": 96,
-            "y": 180
-          }
-        },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
       "id": "shadow_actor",
       "label": "shadow_actor",
       "category": "decorations",
@@ -12593,106 +12529,6 @@
         "fullCanvas": false,
         "sourceHash": "bb94be3e59c1958a2333542c7e114a30cdcbf84372856ef6b43927ff7a771ea9",
         "outputHash": "5caf618866f80c3db8e7fb673ee31dbd0ec0b74eaf5c9fb9349131a34c9491c8",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "fx_hit",
-      "label": "fx_hit",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_hit.png",
-      "width": 128,
-      "height": 128,
-      "pivot": {
-        "x": 64,
-        "y": 64
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/fx_hit.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "crop": [
-          0,
-          640,
-          768,
-          384
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": false,
-        "sourceHash": "0efe6dcf297f1664d5f5b07b4f96c6f1873ee905fe3466ac85e56d6858f3c4c3",
-        "outputHash": "f167477bd8e8682a768a7befc9cbfe03c96a73397b172db94f6d3b705a3861aa",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "fx_slow_ring",
-      "label": "fx_slow_ring",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_slow_ring.png",
-      "width": 128,
-      "height": 128,
-      "pivot": {
-        "x": 64,
-        "y": 128
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/fx_slow_ring.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "crop": [
-          768,
-          640,
-          768,
-          384
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": false,
-        "sourceHash": "0efe6dcf297f1664d5f5b07b4f96c6f1873ee905fe3466ac85e56d6858f3c4c3",
-        "outputHash": "2890eaf4c9625c63d5aaf05789175b742bce8eb7bbadc413a3c2d3bcc3183679",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -13442,56 +13278,6 @@
       }
     },
     {
-      "id": "tag_recommended",
-      "label": "tag_recommended",
-      "category": "ui/icons",
-      "categoryLabel": "ui/icons",
-      "path": "runtime/ui/icons/tag_recommended.png",
-      "width": 152,
-      "height": 50,
-      "pivot": {
-        "x": 76,
-        "y": 46.875
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/tag_recommended.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 152,
-        "h": 50
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 152,
-        "h": 50
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "base",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "crop": [
-          0,
-          0,
-          152,
-          50
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "94fae554911a8ed0fbdbd12389b9673b3e36fe6629a959096072c2699eef6c32",
-        "outputHash": "d7e750307a7a2425cb35e0dd88dfa5f5118705ed9045fe89506179a49a41c2a2",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
       "id": "tag_favorite",
       "label": "tag_favorite",
       "category": "ui/icons",
@@ -13737,112 +13523,6 @@
         "fullCanvas": true,
         "sourceHash": "412d218ba0a99b9a06c700acffc2546161a9dcda635154cb060e7d039f7b4086",
         "outputHash": "bed34d104dbb527ae85441a02d0378deb916f5827dc3b9dec71d121ecbb55bef"
-      }
-    },
-    {
-      "id": "map_scene",
-      "label": "map_scene",
-      "category": "terrain",
-      "categoryLabel": "terrain",
-      "path": "runtime/terrain/map_scene.png",
-      "width": 1122,
-      "height": 1402,
-      "pivot": {
-        "x": 561,
-        "y": 914
-      },
-      "sourceSheet": "source/rendered2d/production/terrain/spring-village/aligned-with-village-trees-and-sign.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 1122,
-        "h": 1402
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 1122,
-        "h": 1402
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "整张村庄底图，含居民区五棵树、花果和阴影",
-      "bundle": "buildings",
-      "provenance": {
-        "source": "source/rendered2d/production/terrain/spring-village/master.png",
-        "crop": [
-          0,
-          0,
-          1122,
-          1402
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "c1d6f0375f49b2ba1f27ffbf7981d54ed2f8ceb15a8b2419a78497c87fd789f3",
-        "outputHash": "deb9551e98187be4778043f03e8cb01325b471ac545ff4d8628fd04bd787674f",
-        "registration": {
-          "roadRows": 593,
-          "minRoadMargin": 4.12,
-          "referenceWidth": 720,
-          "referenceTop": 140,
-          "referenceGate": 830,
-          "corridorSha256": "60d66ba8ed9f20c8300842985c9b7ce90281ee6f426f55069fdae66a4a198b91"
-        },
-        "renderer": "tools/hd2d/fit-village-map.mjs",
-        "treeComposite": "source/rendered2d/production/terrain/spring-village/aligned-with-village-trees.png",
-        "treeCompositeHash": "deb9551e98187be4778043f03e8cb01325b471ac545ff4d8628fd04bd787674f",
-        "integratedSign": "source/rendered2d/production/terrain/spring-village/friendship-road-sign-master.png",
-        "integratedSignHash": "958e13cdd7f8018d38ba96e71a120dc33720ef0ee0662af5fdb9cde6413c3fbe"
-      }
-    },
-    {
-      "id": "map_scene_spring_road_v2",
-      "label": "map_scene_spring_road_v2",
-      "category": "terrain",
-      "categoryLabel": "terrain",
-      "path": "runtime/terrain/map_scene_spring_road_v2.png",
-      "width": 1122,
-      "height": 1402,
-      "pivot": {
-        "x": 561,
-        "y": 914
-      },
-      "sourceSheet": "source/rendered2d/production/terrain/spring-village/spring-road-v2-with-sign.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 1122,
-        "h": 1402
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 1122,
-        "h": 1402
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "春日改路线版本，旧夜仍用原地图",
-      "bundle": "buildings",
-      "provenance": {
-        "source": "source/rendered2d/production/terrain/spring-village/spring-road-v2-with-sign.png",
-        "sourceHash": "b349520a52912abaee565045c1fd01eb34a14a3abf2fc5d21971659f88c3972e",
-        "outputHash": "b349520a52912abaee565045c1fd01eb34a14a3abf2fc5d21971659f88c3972e",
-        "renderer": "春日底图道路配准",
-        "base": "source/rendered2d/production/terrain/spring-village/aligned-with-village-trees.png",
-        "integratedSign": "source/rendered2d/production/terrain/spring-village/friendship-road-sign-master.png",
-        "integratedSignHash": "958e13cdd7f8018d38ba96e71a120dc33720ef0ee0662af5fdb9cde6413c3fbe"
       }
     },
     {
@@ -14318,159 +13998,6 @@
         "sourceHash": "2e1eb777a4b92286eb963993042041f79436bc1fe9b0a611f81c39ad2a4b920d",
         "outputHash": "56f7464b4494588b1446d5fee53a28ebaf11cacb4c2e44a2b81039e4a624f38d",
         "derivedFrom": "hd_part_banner"
-      }
-    },
-    {
-      "id": "torch_burn_1",
-      "label": "torch_burn_1",
-      "category": "decorations",
-      "categoryLabel": "decorations",
-      "path": "runtime/decorations/torch_burn_1.png",
-      "width": 96,
-      "height": 96,
-      "pivot": {
-        "x": 48,
-        "y": 90
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/torch_burn_1.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "buildings",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/scenery.png",
-        "crop": [
-          0,
-          0,
-          96,
-          96
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "b20ae445003ffcacbfd2ca02b834ac7cae68ae2d1f8e148966e1561602290e50",
-        "outputHash": "a3db0b58dc2e87f5de9fca15a30dcad9f5c01ad1153d8d8017fdaa2df94ae775",
-        "derivedFrom": "deco_torch",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "torch_burn_2",
-      "label": "torch_burn_2",
-      "category": "decorations",
-      "categoryLabel": "decorations",
-      "path": "runtime/decorations/torch_burn_2.png",
-      "width": 96,
-      "height": 96,
-      "pivot": {
-        "x": 48,
-        "y": 90
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/torch_burn_2.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "buildings",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/scenery.png",
-        "crop": [
-          0,
-          0,
-          96,
-          96
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "b20ae445003ffcacbfd2ca02b834ac7cae68ae2d1f8e148966e1561602290e50",
-        "outputHash": "6b11a4472d660c5350765415620f9e073224eca7e67260c2a69999858be9e9c4",
-        "derivedFrom": "deco_torch",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "hd_village_window_glow",
-      "label": "hd_village_window_glow",
-      "category": "building-parts",
-      "categoryLabel": "building-parts",
-      "path": "runtime/building-parts/hd_village_window_glow.png",
-      "width": 28,
-      "height": 20,
-      "pivot": {
-        "x": 14,
-        "y": 20
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/hd_village_window_glow.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 28,
-        "h": 20
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 28,
-        "h": 20
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "buildings",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "crop": [
-          0,
-          0,
-          28,
-          20
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "94fae554911a8ed0fbdbd12389b9673b3e36fe6629a959096072c2699eef6c32",
-        "outputHash": "b77a516b0309015e69166220380f09a3cc0249a22714e8c45b149f96ecd8eec6",
-        "derivedFrom": "hd_house_body_0",
-        "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
     {
@@ -20763,61 +20290,8 @@
         "outputHash": "ce1be52f92012f40cd6c1e4c2f123dacac70ee0be83ea62a84be77f85492e371"
       },
       "groundContact": {
-        "x": 91.0,
+        "x": 91,
         "y": 201
-      }
-    },
-    {
-      "id": "hero_songlei_down_attack_0",
-      "label": "hero_songlei_down_attack_0",
-      "category": "characters",
-      "categoryLabel": "大夫宋磊",
-      "path": "runtime/characters/hero_songlei_down_attack_0.png",
-      "width": 216,
-      "height": 216,
-      "pivot": {
-        "x": 108,
-        "y": 201
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/songlei-down-attack.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "nineSlice": null,
-      "mapping": "songlei",
-      "animation": "hero_songlei_down_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
-      "bundle": "base",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 144,
-          "height": 144,
-          "pivot": {
-            "x": 72,
-            "y": 134
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/songlei-down-attack.png",
-        "sourceHash": "ed809585febb3584e8ad3f848afc7c4c084d101264cc6306889becd49cf3539b",
-        "sourceCellRgbaHash": "ad7d9a71e6550cb204622aeb347eac34a65f2065f5ae1e4cdd7a7d6d87d1b80a",
-        "outputHash": "763ed4802734aef501e273de46033076ad97f6dcf27894912e8e09ae8661dee2"
       }
     },
     {
@@ -20878,59 +20352,6 @@
       }
     },
     {
-      "id": "hero_songlei_down_attack_1",
-      "label": "hero_songlei_down_attack_1",
-      "category": "characters",
-      "categoryLabel": "大夫宋磊",
-      "path": "runtime/characters/hero_songlei_down_attack_1.png",
-      "width": 216,
-      "height": 216,
-      "pivot": {
-        "x": 108,
-        "y": 201
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-attack.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "nineSlice": null,
-      "mapping": "songlei",
-      "animation": "hero_songlei_down_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
-      "bundle": "base",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 144,
-          "height": 144,
-          "pivot": {
-            "x": 72,
-            "y": 134
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-attack.png",
-        "sourceHash": "f8ef5b8e5db93673b13c07ab5ae0ca640dec1d71b586f9dce28f3b7e4898132c",
-        "sourceCellRgbaHash": "c5f8e1bb335ae50af3a70ef36f0334487086f5d8fa9524b6b86f591e20c50eb6",
-        "outputHash": "68740c55e79802528f0812b9098d14b21fa8e669728d5e795180e29fc60c4bb5"
-      }
-    },
-    {
       "id": "hero_songlei_up_idle",
       "label": "hero_songlei_up_idle",
       "category": "characters",
@@ -20983,7 +20404,7 @@
         "outputHash": "2e66ff855708c0d416cd2b94a35baa85857ac7280f4861cf5457da9618993d32"
       },
       "groundContact": {
-        "x": 105.0,
+        "x": 105,
         "y": 201
       }
     },
@@ -21040,61 +20461,8 @@
         "outputHash": "2b03d754dfd99eccfc80721d736e70c3edcae7cc43c5b8641efc378fb73c4740"
       },
       "groundContact": {
-        "x": 126.0,
+        "x": 126,
         "y": 201
-      }
-    },
-    {
-      "id": "hero_songlei_up_attack_0",
-      "label": "hero_songlei_up_attack_0",
-      "category": "characters",
-      "categoryLabel": "大夫宋磊",
-      "path": "runtime/characters/hero_songlei_up_attack_0.png",
-      "width": 216,
-      "height": 216,
-      "pivot": {
-        "x": 108,
-        "y": 201
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-attack.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "nineSlice": null,
-      "mapping": "songlei",
-      "animation": "hero_songlei_up_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
-      "bundle": "base",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 144,
-          "height": 144,
-          "pivot": {
-            "x": 72,
-            "y": 134
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-attack.png",
-        "sourceHash": "bb60d0c15f1572ce9259f4ba4564369700a33939abd2127cdc830bdd2ea94079",
-        "sourceCellRgbaHash": "128638444ef074c1edbd8fa0924bda926d5d403a6ef4eac3ff66403668359cf5",
-        "outputHash": "54b10f5f768d557dba77d48199d38648920b0c082dee738050930aea0b32cf78"
       }
     },
     {
@@ -21150,61 +20518,8 @@
         "outputHash": "246e2f044fcb1cb6b083bdb695eb7b23e3fc42033c194badc3485d0c1eaf1a8b"
       },
       "groundContact": {
-        "x": 126.0,
+        "x": 126,
         "y": 201
-      }
-    },
-    {
-      "id": "hero_songlei_up_attack_1",
-      "label": "hero_songlei_up_attack_1",
-      "category": "characters",
-      "categoryLabel": "大夫宋磊",
-      "path": "runtime/characters/hero_songlei_up_attack_1.png",
-      "width": 216,
-      "height": 216,
-      "pivot": {
-        "x": 108,
-        "y": 201
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-attack.png",
-      "sourceRect": {
-        "x": 432,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "nineSlice": null,
-      "mapping": "songlei",
-      "animation": "hero_songlei_up_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
-      "bundle": "base",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 144,
-          "height": 144,
-          "pivot": {
-            "x": 72,
-            "y": 134
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-attack.png",
-        "sourceHash": "bb60d0c15f1572ce9259f4ba4564369700a33939abd2127cdc830bdd2ea94079",
-        "sourceCellRgbaHash": "ce51247336bcf75687d7821bc046958fa1d1eb5fca957a435d897fb566e1257b",
-        "outputHash": "cc4a7d5ff310b34e399cdd7ae810ce88b36e3bd1ea82376d0b344b09d3485038"
       }
     },
     {
@@ -21313,61 +20628,8 @@
         "outputHash": "835dc1f6665c31c50d5438b7a5ee17ce0ef3339c7e0f68bd17bb1b5026ce8da4"
       },
       "groundContact": {
-        "x": 119.0,
+        "x": 119,
         "y": 201
-      }
-    },
-    {
-      "id": "hero_songlei_right_attack_0",
-      "label": "hero_songlei_right_attack_0",
-      "category": "characters",
-      "categoryLabel": "大夫宋磊",
-      "path": "runtime/characters/hero_songlei_right_attack_0.png",
-      "width": 216,
-      "height": 216,
-      "pivot": {
-        "x": 108,
-        "y": 201
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-attack.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "nineSlice": null,
-      "mapping": "songlei",
-      "animation": "hero_songlei_right_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
-      "bundle": "base",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 144,
-          "height": 144,
-          "pivot": {
-            "x": 72,
-            "y": 134
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-attack.png",
-        "sourceHash": "f8ac5d209c52eeca089ba124a46f551da4b91529b850213c06765b1691ca1816",
-        "sourceCellRgbaHash": "7fb7f277dd6d288c7ea2ce22622c88835812865247b02d65b8e0ccb6ba16d980",
-        "outputHash": "c8778a4b0ed196b6c10b29a5e662a2cc07cde4781e99d87e5dff26047631db2e"
       }
     },
     {
@@ -21425,59 +20687,6 @@
       "groundContact": {
         "x": 115.5,
         "y": 201
-      }
-    },
-    {
-      "id": "hero_songlei_right_attack_1",
-      "label": "hero_songlei_right_attack_1",
-      "category": "characters",
-      "categoryLabel": "大夫宋磊",
-      "path": "runtime/characters/hero_songlei_right_attack_1.png",
-      "width": 216,
-      "height": 216,
-      "pivot": {
-        "x": 108,
-        "y": 201
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-attack.png",
-      "sourceRect": {
-        "x": 432,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "nineSlice": null,
-      "mapping": "songlei",
-      "animation": "hero_songlei_right_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
-      "bundle": "base",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 144,
-          "height": 144,
-          "pivot": {
-            "x": 72,
-            "y": 134
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-attack.png",
-        "sourceHash": "f8ac5d209c52eeca089ba124a46f551da4b91529b850213c06765b1691ca1816",
-        "sourceCellRgbaHash": "37b70b23acadf67509d0f67bfeb435d8013485170da636c3a812a505672453e9",
-        "outputHash": "eec39b4a2faf8ef88135793049ed1e84c7eb6e9a47e39bfe47b2e772079cb2ef"
       }
     },
     {
@@ -24699,7 +23908,7 @@
         "outputHash": "df117854636f1b56949bcc453a58d7c8eb27f2976ccb3e942f3878f5ec002bdf"
       },
       "groundContact": {
-        "x": 118.0,
+        "x": 118,
         "y": 201
       }
     },
@@ -24756,7 +23965,7 @@
         "outputHash": "3b870b7391c971d241ed9efac714e17b91d135efe3144d2a690c14c7e4d11647"
       },
       "groundContact": {
-        "x": 125.0,
+        "x": 125,
         "y": 201
       }
     },
@@ -24813,7 +24022,7 @@
         "outputHash": "e801357eb9795b2b8718673026d73ac442d4d93ce6c4f350b05fb1c4aca2c216"
       },
       "groundContact": {
-        "x": 91.0,
+        "x": 91,
         "y": 201
       }
     },
@@ -24938,59 +24147,6 @@
       }
     },
     {
-      "id": "hero_songlei_down_attack_2",
-      "label": "hero_songlei_down_attack_2",
-      "category": "characters",
-      "categoryLabel": "大夫宋磊",
-      "path": "runtime/characters/hero_songlei_down_attack_2.png",
-      "width": 216,
-      "height": 216,
-      "pivot": {
-        "x": 108,
-        "y": 201
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-attack.png",
-      "sourceRect": {
-        "x": 432,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "nineSlice": null,
-      "mapping": "songlei",
-      "animation": "hero_songlei_down_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
-      "bundle": "base",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 144,
-          "height": 144,
-          "pivot": {
-            "x": 72,
-            "y": 134
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-attack.png",
-        "sourceHash": "f8ef5b8e5db93673b13c07ab5ae0ca640dec1d71b586f9dce28f3b7e4898132c",
-        "sourceCellRgbaHash": "0aef806d834507f8472aeab581d4a702b7beec84f0dc7f0aa1be9f4ad1bde7da",
-        "outputHash": "35400d41d16fd61d4ae91365f421b241d71c26d570f39df73341c7a3ff39b37f"
-      }
-    },
-    {
       "id": "hero_songlei_down_walk_4",
       "label": "hero_songlei_down_walk_4",
       "category": "characters",
@@ -25043,7 +24199,7 @@
         "outputHash": "c8c6d4c142877d108aa6a9197348b0c8a7500bf3edd185cc2f9df16cc7769a38"
       },
       "groundContact": {
-        "x": 125.0,
+        "x": 125,
         "y": 201
       }
     },
@@ -25100,61 +24256,8 @@
         "outputHash": "13a2b013415b2d960fa64b96afda22f3b6a14d749f4576476bbf24a7405f4801"
       },
       "groundContact": {
-        "x": 125.0,
+        "x": 125,
         "y": 201
-      }
-    },
-    {
-      "id": "hero_songlei_right_attack_2",
-      "label": "hero_songlei_right_attack_2",
-      "category": "characters",
-      "categoryLabel": "大夫宋磊",
-      "path": "runtime/characters/hero_songlei_right_attack_2.png",
-      "width": 216,
-      "height": 216,
-      "pivot": {
-        "x": 108,
-        "y": 201
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-attack.png",
-      "sourceRect": {
-        "x": 864,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "nineSlice": null,
-      "mapping": "songlei",
-      "animation": "hero_songlei_right_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
-      "bundle": "base",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 144,
-          "height": 144,
-          "pivot": {
-            "x": 72,
-            "y": 134
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-attack.png",
-        "sourceHash": "f8ac5d209c52eeca089ba124a46f551da4b91529b850213c06765b1691ca1816",
-        "sourceCellRgbaHash": "bde58f5e0bee2b028ee95b1d7ddab019694656d42d00a38911eff086b6dcd32f",
-        "outputHash": "7235e4d32381793d434c63abef01347eb6f6a5324474501eca2002c895966ee5"
       }
     },
     {
@@ -25267,61 +24370,8 @@
         "outputHash": "735a1c1ef943b3127aada3cefe44e6f5973358d59531b918a4328ff5331b04b2"
       },
       "groundContact": {
-        "x": 127.0,
+        "x": 127,
         "y": 201
-      }
-    },
-    {
-      "id": "hero_songlei_up_attack_2",
-      "label": "hero_songlei_up_attack_2",
-      "category": "characters",
-      "categoryLabel": "大夫宋磊",
-      "path": "runtime/characters/hero_songlei_up_attack_2.png",
-      "width": 216,
-      "height": 216,
-      "pivot": {
-        "x": 108,
-        "y": 201
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-attack.png",
-      "sourceRect": {
-        "x": 864,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "nineSlice": null,
-      "mapping": "songlei",
-      "animation": "hero_songlei_up_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
-      "bundle": "base",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 144,
-          "height": 144,
-          "pivot": {
-            "x": 72,
-            "y": 134
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-attack.png",
-        "sourceHash": "bb60d0c15f1572ce9259f4ba4564369700a33939abd2127cdc830bdd2ea94079",
-        "sourceCellRgbaHash": "f6ec7ba2eca848760f95df645358a4f672427ce096d976d46cb2a6bfe1aef7cf",
-        "outputHash": "098b743f66d0b827832f3b7e9622bb2347da1eb9b69f62930c87436baabdb93f"
       }
     },
     {
@@ -25377,7 +24427,7 @@
         "outputHash": "b27a23dcf524d9fcd2055986f867f4f87b5afb96ec2e8588108fd2dcc3e27b96"
       },
       "groundContact": {
-        "x": 91.0,
+        "x": 91,
         "y": 201
       }
     },
@@ -26213,483 +25263,6 @@
           2052,
           480
         ]
-      }
-    },
-    {
-      "id": "hero_songlei_down_attack_4",
-      "label": "hero_songlei_down_attack_4",
-      "category": "characters",
-      "categoryLabel": "大夫宋磊",
-      "path": "runtime/characters/hero_songlei_down_attack_4.png",
-      "width": 216,
-      "height": 216,
-      "pivot": {
-        "x": 108,
-        "y": 201
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-attack.png",
-      "sourceRect": {
-        "x": 1296,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "nineSlice": null,
-      "mapping": "songlei",
-      "animation": "hero_songlei_down_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
-      "bundle": "base",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 144,
-          "height": 144,
-          "pivot": {
-            "x": 72,
-            "y": 134
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-attack.png",
-        "sourceHash": "f8ef5b8e5db93673b13c07ab5ae0ca640dec1d71b586f9dce28f3b7e4898132c",
-        "sourceCellRgbaHash": "0d3caf1c18256df1e15295d17a5a1a418f5af26d2fd88f85f4fc6b117d3240dd",
-        "outputHash": "198e93f5949c451295e65f293eccdfa0ab64c3eb00738b84cb666129a7a3a14d"
-      }
-    },
-    {
-      "id": "hero_songlei_down_attack_5",
-      "label": "hero_songlei_down_attack_5",
-      "category": "characters",
-      "categoryLabel": "大夫宋磊",
-      "path": "runtime/characters/hero_songlei_down_attack_5.png",
-      "width": 216,
-      "height": 216,
-      "pivot": {
-        "x": 108,
-        "y": 201
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-attack.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 432,
-        "w": 432,
-        "h": 432
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "nineSlice": null,
-      "mapping": "songlei",
-      "animation": "hero_songlei_down_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
-      "bundle": "base",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 144,
-          "height": 144,
-          "pivot": {
-            "x": 72,
-            "y": 134
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-attack.png",
-        "sourceHash": "f8ef5b8e5db93673b13c07ab5ae0ca640dec1d71b586f9dce28f3b7e4898132c",
-        "sourceCellRgbaHash": "ea84171c5ddfdf5ee833a25517808c479d9795185770dc09fc8b857e34a6f7b0",
-        "outputHash": "17f6027f6e865a609d6b6c518531c5b9782ba933a7437b4d69cf10ec96a4f918"
-      }
-    },
-    {
-      "id": "hero_songlei_down_attack_6",
-      "label": "hero_songlei_down_attack_6",
-      "category": "characters",
-      "categoryLabel": "大夫宋磊",
-      "path": "runtime/characters/hero_songlei_down_attack_6.png",
-      "width": 216,
-      "height": 216,
-      "pivot": {
-        "x": 108,
-        "y": 201
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-attack.png",
-      "sourceRect": {
-        "x": 432,
-        "y": 432,
-        "w": 432,
-        "h": 432
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "nineSlice": null,
-      "mapping": "songlei",
-      "animation": "hero_songlei_down_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
-      "bundle": "base",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 144,
-          "height": 144,
-          "pivot": {
-            "x": 72,
-            "y": 134
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-attack.png",
-        "sourceHash": "f8ef5b8e5db93673b13c07ab5ae0ca640dec1d71b586f9dce28f3b7e4898132c",
-        "sourceCellRgbaHash": "ccdc19c63307729a0f8387d4164c3f76d50a9381e1f4f8cf765f74f486fff4ea",
-        "outputHash": "613fbc4debf6c44840301a9aea22b128093646e5e9dce24a27532942b2bee8f0"
-      }
-    },
-    {
-      "id": "hero_songlei_up_attack_4",
-      "label": "hero_songlei_up_attack_4",
-      "category": "characters",
-      "categoryLabel": "大夫宋磊",
-      "path": "runtime/characters/hero_songlei_up_attack_4.png",
-      "width": 216,
-      "height": 216,
-      "pivot": {
-        "x": 108,
-        "y": 201
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-attack.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 432,
-        "w": 432,
-        "h": 432
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "nineSlice": null,
-      "mapping": "songlei",
-      "animation": "hero_songlei_up_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
-      "bundle": "base",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 144,
-          "height": 144,
-          "pivot": {
-            "x": 72,
-            "y": 134
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-attack.png",
-        "sourceHash": "bb60d0c15f1572ce9259f4ba4564369700a33939abd2127cdc830bdd2ea94079",
-        "sourceCellRgbaHash": "802ab4acc21dc9a20bf298edba1837b279e2a8e9a8cdb546808427fe7e676806",
-        "outputHash": "38f25dbb132b16e003c2ea4126ca93b20f9c0974ddabc7d7e87a3a98b8f07abe"
-      }
-    },
-    {
-      "id": "hero_songlei_up_attack_5",
-      "label": "hero_songlei_up_attack_5",
-      "category": "characters",
-      "categoryLabel": "大夫宋磊",
-      "path": "runtime/characters/hero_songlei_up_attack_5.png",
-      "width": 216,
-      "height": 216,
-      "pivot": {
-        "x": 108,
-        "y": 201
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-attack.png",
-      "sourceRect": {
-        "x": 432,
-        "y": 432,
-        "w": 432,
-        "h": 432
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "nineSlice": null,
-      "mapping": "songlei",
-      "animation": "hero_songlei_up_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
-      "bundle": "base",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 144,
-          "height": 144,
-          "pivot": {
-            "x": 72,
-            "y": 134
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-attack.png",
-        "sourceHash": "bb60d0c15f1572ce9259f4ba4564369700a33939abd2127cdc830bdd2ea94079",
-        "sourceCellRgbaHash": "f210a372fcba95990a7e878a32b82dd6450f2769da1e27f2413babe1677c45e9",
-        "outputHash": "a4ea9e0f5df9aaa1fe1da8d3c929f5d3e4074d63ce298ebcc080c3273d28d404"
-      }
-    },
-    {
-      "id": "hero_songlei_up_attack_6",
-      "label": "hero_songlei_up_attack_6",
-      "category": "characters",
-      "categoryLabel": "大夫宋磊",
-      "path": "runtime/characters/hero_songlei_up_attack_6.png",
-      "width": 216,
-      "height": 216,
-      "pivot": {
-        "x": 108,
-        "y": 201
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-attack.png",
-      "sourceRect": {
-        "x": 864,
-        "y": 432,
-        "w": 432,
-        "h": 432
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "nineSlice": null,
-      "mapping": "songlei",
-      "animation": "hero_songlei_up_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
-      "bundle": "base",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 144,
-          "height": 144,
-          "pivot": {
-            "x": 72,
-            "y": 134
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-attack.png",
-        "sourceHash": "bb60d0c15f1572ce9259f4ba4564369700a33939abd2127cdc830bdd2ea94079",
-        "sourceCellRgbaHash": "be5c0330000535a9d658acdd9b0bd32ddbf58e4255e0d80ae385773fb3e2247b",
-        "outputHash": "3e66838fd9e31019284e11eeb5e4f7ec21170b8aac9518bbf783797e428d65f7"
-      }
-    },
-    {
-      "id": "hero_songlei_right_attack_4",
-      "label": "hero_songlei_right_attack_4",
-      "category": "characters",
-      "categoryLabel": "大夫宋磊",
-      "path": "runtime/characters/hero_songlei_right_attack_4.png",
-      "width": 216,
-      "height": 216,
-      "pivot": {
-        "x": 108,
-        "y": 201
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-attack.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 432,
-        "w": 432,
-        "h": 432
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "nineSlice": null,
-      "mapping": "songlei",
-      "animation": "hero_songlei_right_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
-      "bundle": "base",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 144,
-          "height": 144,
-          "pivot": {
-            "x": 72,
-            "y": 134
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-attack.png",
-        "sourceHash": "f8ac5d209c52eeca089ba124a46f551da4b91529b850213c06765b1691ca1816",
-        "sourceCellRgbaHash": "1557f25274d5ae7c4b21433c3d4995cb73c09cafd1894df431326c4d54632788",
-        "outputHash": "c473a7ba159c908a5290b75950eff7e3874dc1731797e5851e30a330b5f3af50"
-      }
-    },
-    {
-      "id": "hero_songlei_right_attack_5",
-      "label": "hero_songlei_right_attack_5",
-      "category": "characters",
-      "categoryLabel": "大夫宋磊",
-      "path": "runtime/characters/hero_songlei_right_attack_5.png",
-      "width": 216,
-      "height": 216,
-      "pivot": {
-        "x": 108,
-        "y": 201
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-attack.png",
-      "sourceRect": {
-        "x": 432,
-        "y": 432,
-        "w": 432,
-        "h": 432
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "nineSlice": null,
-      "mapping": "songlei",
-      "animation": "hero_songlei_right_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
-      "bundle": "base",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 144,
-          "height": 144,
-          "pivot": {
-            "x": 72,
-            "y": 134
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-attack.png",
-        "sourceHash": "f8ac5d209c52eeca089ba124a46f551da4b91529b850213c06765b1691ca1816",
-        "sourceCellRgbaHash": "552bcd749ee3eb8727befcd0e2bb0b5ad57eeec37771f02f39764655621a8b1c",
-        "outputHash": "90515b2c2f52a429b5c92b85e086fceeafa3a90686d8c34a06009c4df17c3f5a"
-      }
-    },
-    {
-      "id": "hero_songlei_right_attack_6",
-      "label": "hero_songlei_right_attack_6",
-      "category": "characters",
-      "categoryLabel": "大夫宋磊",
-      "path": "runtime/characters/hero_songlei_right_attack_6.png",
-      "width": 216,
-      "height": 216,
-      "pivot": {
-        "x": 108,
-        "y": 201
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-attack.png",
-      "sourceRect": {
-        "x": 864,
-        "y": 432,
-        "w": 432,
-        "h": 432
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "nineSlice": null,
-      "mapping": "songlei",
-      "animation": "hero_songlei_right_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
-      "bundle": "base",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 144,
-          "height": 144,
-          "pivot": {
-            "x": 72,
-            "y": 134
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-attack.png",
-        "sourceHash": "f8ac5d209c52eeca089ba124a46f551da4b91529b850213c06765b1691ca1816",
-        "sourceCellRgbaHash": "4b181ad3a5b88194ceb3cba7327c0e15215ce59778b31282d601342478c13532",
-        "outputHash": "2788d091e7d2a6e077279989da9144e75c30d8fc079ccfdbfce8b47b92117e05"
       }
     },
     {
@@ -27869,165 +26442,6 @@
         "sourceHash": "e72c418866aeccba6f66ef6e8ef212bb36b5871b63d4ea4b1c10f2e30b3e129c",
         "sourceCellRgbaHash": "a0d73779cd73ff9058a0fb1b02fd7c1c9dc12811015b2a0de3e6e3bef110a90e",
         "outputHash": "ddb18d0c874520d9edfebcedaa7c96f8903f065bda441b66a38b238e9e76f3bf"
-      }
-    },
-    {
-      "id": "hero_songlei_right_attack_3",
-      "label": "hero_songlei_right_attack_3",
-      "category": "characters",
-      "categoryLabel": "大夫宋磊",
-      "path": "runtime/characters/hero_songlei_right_attack_3.png",
-      "width": 216,
-      "height": 216,
-      "pivot": {
-        "x": 108,
-        "y": 201
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-attack.png",
-      "sourceRect": {
-        "x": 1296,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "nineSlice": null,
-      "mapping": "songlei",
-      "animation": "hero_songlei_right_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
-      "bundle": "base",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 144,
-          "height": 144,
-          "pivot": {
-            "x": 72,
-            "y": 134
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-right-attack.png",
-        "sourceHash": "f8ac5d209c52eeca089ba124a46f551da4b91529b850213c06765b1691ca1816",
-        "sourceCellRgbaHash": "f84d342ea4423c5231533b994fe2bb1a0d63e08c3d1199b958507bb2b617075c",
-        "outputHash": "a2f4d37e37558abef5245dfcb3bf088bfff080cc63339fb1a3f96e6bff3d6d1b"
-      }
-    },
-    {
-      "id": "hero_songlei_down_attack_3",
-      "label": "hero_songlei_down_attack_3",
-      "category": "characters",
-      "categoryLabel": "大夫宋磊",
-      "path": "runtime/characters/hero_songlei_down_attack_3.png",
-      "width": 216,
-      "height": 216,
-      "pivot": {
-        "x": 108,
-        "y": 201
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-attack.png",
-      "sourceRect": {
-        "x": 864,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "nineSlice": null,
-      "mapping": "songlei",
-      "animation": "hero_songlei_down_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
-      "bundle": "base",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 144,
-          "height": 144,
-          "pivot": {
-            "x": 72,
-            "y": 134
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-down-attack.png",
-        "sourceHash": "f8ef5b8e5db93673b13c07ab5ae0ca640dec1d71b586f9dce28f3b7e4898132c",
-        "sourceCellRgbaHash": "8586c405e1b02db2292b47f515ecab8f4ac9a1219682375665243bea5189d1e6",
-        "outputHash": "16a736fccfa2872a54d699f95779380c9fb07bfc521470e8374bf9d676dadf21"
-      }
-    },
-    {
-      "id": "hero_songlei_up_attack_3",
-      "label": "hero_songlei_up_attack_3",
-      "category": "characters",
-      "categoryLabel": "大夫宋磊",
-      "path": "runtime/characters/hero_songlei_up_attack_3.png",
-      "width": 216,
-      "height": 216,
-      "pivot": {
-        "x": 108,
-        "y": 201
-      },
-      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-attack.png",
-      "sourceRect": {
-        "x": 1296,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 432,
-        "h": 432
-      },
-      "nineSlice": null,
-      "mapping": "songlei",
-      "animation": "hero_songlei_up_attack",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "宋磊四向站姿、走路与双棍命中",
-      "bundle": "base",
-      "provenance": {
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 144,
-          "height": 144,
-          "pivot": {
-            "x": 72,
-            "y": 134
-          }
-        },
-        "runtimeScale": 1.5,
-        "method": "paintedCel",
-        "source": "source/rendered2d/production/expressive-cast/cels/continuity/songlei-up-attack.png",
-        "sourceHash": "bb60d0c15f1572ce9259f4ba4564369700a33939abd2127cdc830bdd2ea94079",
-        "sourceCellRgbaHash": "bbba5622331e39db6994e935bccb978fe7a60225ee51611ec1dc3ce88681ff64",
-        "outputHash": "4339387cc6fd7fc8dcfbf5c5aecba1d6c57e6d57bebc8045bc198ff619bec57c"
       }
     },
     {
@@ -36120,7 +34534,7 @@
         "outputHash": "c8069a0f767614da497d750b58b9652a7d3303250137566aed84263b67abc35c"
       },
       "groundContact": {
-        "x": 106.0,
+        "x": 106,
         "y": 201
       }
     },
@@ -36177,7 +34591,7 @@
         "outputHash": "6156659aa35030ad803f2773d0a76fa85358dd4181bbf2e33597feda558ca751"
       },
       "groundContact": {
-        "x": 113.0,
+        "x": 113,
         "y": 201
       }
     },
@@ -36576,7 +34990,7 @@
         "outputHash": "39cc468a637f3c676e58025a823a76396fd9f1914cbd5fcc3b76d6f4a67836ba"
       },
       "groundContact": {
-        "x": 107.0,
+        "x": 107,
         "y": 201
       }
     },
@@ -37290,30 +35704,6 @@
         "trimPolicy": "atlas_trim_restore_source_canvas"
       },
       {
-        "id": "torch_burn",
-        "frameIds": [
-          "deco_torch",
-          "torch_burn_1",
-          "torch_burn_2"
-        ],
-        "frameCount": 3,
-        "fps": 6,
-        "loop": true,
-        "restFrame": "deco_torch",
-        "category": "decorations",
-        "mapping": "detached gate torch flame",
-        "canvas": {
-          "w": 96,
-          "h": 96
-        },
-        "pivot": {
-          "x": 48,
-          "y": 90
-        },
-        "clock": "scene_visual_or_battle",
-        "trimPolicy": "atlas_trim_restore_source_canvas"
-      },
-      {
         "id": "fx_tower_stone_impact",
         "frameIds": [
           "fx_tower_stone_impact_1",
@@ -37735,34 +36125,6 @@
         "stridePixels": 87.529
       },
       {
-        "id": "hero_songlei_down_attack",
-        "frameIds": [
-          "hero_songlei_down_attack_0",
-          "hero_songlei_down_attack_1",
-          "hero_songlei_down_attack_2",
-          "hero_songlei_down_attack_3",
-          "hero_songlei_down_attack_4",
-          "hero_songlei_down_attack_5",
-          "hero_songlei_down_attack_6",
-          "hero_songlei_down_attack_0"
-        ],
-        "frameCount": 8,
-        "fps": 8,
-        "loop": false,
-        "restFrame": "hero_songlei_down_idle",
-        "category": "characters",
-        "mapping": "songlei",
-        "canvas": {
-          "w": 216,
-          "h": 216
-        },
-        "pivot": {
-          "x": 108,
-          "y": 201
-        },
-        "trimPolicy": "atlas_trim_restore_source_canvas"
-      },
-      {
         "id": "hero_songlei_up_walk",
         "frameIds": [
           "hero_songlei_up_walk_2",
@@ -37790,34 +36152,6 @@
         "stridePixels": 87.529
       },
       {
-        "id": "hero_songlei_up_attack",
-        "frameIds": [
-          "hero_songlei_up_attack_0",
-          "hero_songlei_up_attack_1",
-          "hero_songlei_up_attack_2",
-          "hero_songlei_up_attack_3",
-          "hero_songlei_up_attack_4",
-          "hero_songlei_up_attack_5",
-          "hero_songlei_up_attack_6",
-          "hero_songlei_up_attack_0"
-        ],
-        "frameCount": 8,
-        "fps": 8,
-        "loop": false,
-        "restFrame": "hero_songlei_up_idle",
-        "category": "characters",
-        "mapping": "songlei",
-        "canvas": {
-          "w": 216,
-          "h": 216
-        },
-        "pivot": {
-          "x": 108,
-          "y": 201
-        },
-        "trimPolicy": "atlas_trim_restore_source_canvas"
-      },
-      {
         "id": "hero_songlei_right_walk",
         "frameIds": [
           "hero_songlei_right_walk_0",
@@ -37843,34 +36177,6 @@
         },
         "trimPolicy": "atlas_trim_restore_source_canvas",
         "stridePixels": 20.756
-      },
-      {
-        "id": "hero_songlei_right_attack",
-        "frameIds": [
-          "hero_songlei_right_attack_0",
-          "hero_songlei_right_attack_1",
-          "hero_songlei_right_attack_2",
-          "hero_songlei_right_attack_3",
-          "hero_songlei_right_attack_4",
-          "hero_songlei_right_attack_5",
-          "hero_songlei_right_attack_6",
-          "hero_songlei_right_attack_0"
-        ],
-        "frameCount": 8,
-        "fps": 8,
-        "loop": false,
-        "restFrame": "hero_songlei_right_idle",
-        "category": "characters",
-        "mapping": "songlei",
-        "canvas": {
-          "w": 216,
-          "h": 216
-        },
-        "pivot": {
-          "x": 108,
-          "y": 201
-        },
-        "trimPolicy": "atlas_trim_restore_source_canvas"
       },
       {
         "id": "motion_house_smoke",

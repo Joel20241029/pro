@@ -5,9 +5,6 @@ export const atlasGroups = {
     ui: { category: 'ui', stage: 'village' },
     // 单张整图保持原采样尺寸；散件页按实际占位输出。
     // 不透明整图使用已选的 94 品质及全色度采样；保留草纹和路边颜色。
-    terrain: { category: 'map', stage: 'village', standalone: true, jpegQuality: 94 },
-    // 各版地图独立单页，正在进行的旧夜需要加载原地图。
-    terrain_spring: { category: 'map', stage: 'village', standalone: true, jpegQuality: 94 },
     terrain_straight: { category: 'map', stage: 'village', standalone: true, jpegQuality: 94 },
     map: { category: 'map', stage: 'village' },
     buildings: { category: 'buildings', stage: 'village' },
@@ -36,8 +33,7 @@ export function atlasGroup(asset) {
     const category = asset.category.split('/')[0];
     switch (category) {
         case 'ui': return 'ui';
-        case 'terrain': return asset.id === 'map_scene_straight_road_v1' ? 'terrain_straight'
-            : asset.id === 'map_scene_spring_road_v2' ? 'terrain_spring' : 'terrain';
+        case 'terrain': return 'terrain_straight';
         case 'decorations': return 'map';
         case 'building-parts': return 'buildings';
         case 'characters':

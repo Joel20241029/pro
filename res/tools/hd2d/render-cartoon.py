@@ -4,7 +4,6 @@ import argparse
 import hashlib
 import json
 import math
-import random
 import re
 
 from PIL import Image, ImageColor, ImageDraw, ImageFilter, ImageFont, ImageOps
@@ -19,7 +18,7 @@ RASTER = SOURCE / 'frames'
 RECIPE = ROOT / 'source/asset_recipe.json'
 ARTS = {}
 PATROL_CANNON_FRAMES = ('patrol_rapid_gun', *LAYER_FRAMES)
-VILLAGE_MAP_FRAMES = ('map_scene', 'fx_quality_elite', 'fx_quality_hero', 'fx_quality_legendary')
+QUALITY_RING_FRAMES = ( 'fx_quality_elite', 'fx_quality_hero', 'fx_quality_legendary')
 INK = '#39271e'
 SCALE = Image.Resampling.LANCZOS
 
@@ -490,15 +489,15 @@ def effect(name,size):
     elif name=='fx_rage_up':
         d.polygon(points([(.5,.08),(.85,.44),(.65,.45),(.65,.85),(.35,.85),(.35,.45),(.15,.44)]),fill='#ee512a',outline=INK,width=max(1,r//27))
         d.polygon(points([(.5,.17),(.70,.37),(.57,.38),(.57,.72),(.45,.74),(.44,.36),(.31,.37)]),fill='#ff9853')
-    elif name in ('fx_rage_orbit','fx_quality_elite','fx_quality_hero','fx_quality_legendary','fx_shield_ring','fx_slow_ring','fx_shield_dome'):
-        color={'fx_rage_orbit':'#f75024','fx_quality_elite':'#5ae7ff','fx_quality_hero':'#dc86ff','fx_quality_legendary':'#ffcb45','fx_shield_ring':'#5ae0cd','fx_slow_ring':'#71dcff','fx_shield_dome':'#8cf2e8'}[name]
+    elif name in ('fx_rage_orbit','fx_quality_elite','fx_quality_hero','fx_quality_legendary','fx_shield_ring','fx_shield_dome'):
+        color={'fx_rage_orbit':'#f75024','fx_quality_elite':'#5ae7ff','fx_quality_hero':'#dc86ff','fx_quality_legendary':'#ffcb45','fx_shield_ring':'#5ae0cd','fx_shield_dome':'#8cf2e8'}[name]
         if name.startswith('fx_quality_'):
             # The runtime parent applies perspective after the circular texture rotates.
             return orbit((w * 3, h * 3), color, ratio=1).resize(size, SCALE)
         return orbit(size,color,fill=(86,202,215,77) if name=='fx_shield_dome' else None,ratio=.86 if name=='fx_shield_dome' else .69)
     elif name=='fx_rage_glow':
         return translucent_glow(size,(x,y),r*.46,(255,90,47),210)
-    elif name in ('fx_rage_hit','fx_hit','fx_shield_hit'):
+    elif name in ('fx_rage_hit','fx_shield_hit'):
         return impact(size,1,5,frost=name=='fx_shield_hit')
     else:
         pref,i=name.rsplit('_',1)
@@ -517,8 +516,6 @@ def building(asset,registration):
     if name == 'motion_gate_body':
         master = MASTERS / 'palisade-gate-frame.png'
         return Image.open(master).convert('RGBA').resize(size, SCALE), master
-    if name=='hd_village_window_glow':
-        return translucent_glow(size,(size[0]*.5,size[1]*.5),min(size)*.41,(255,194,77),198),artwork_hash_input()
     if name=='motion_patrol_icon':
         key='patrol-body'
         out=draw_on(asset,art(key),registration,foot=True)
@@ -605,7 +602,7 @@ def decoration(asset,registration):
     name=asset['id'];w,h=asset['width'],asset['height']
     sources={'deco_pear_pair':'pears','deco_blossom_ivory':'blossom','deco_tree_oak':'oak','deco_tree_pine':'pine',
              'deco_village_sign':'sign','deco_apple_pair':'apples','deco_log_pile':'logs',
-             'building_palisade':'palisade','building_tower_pad':'empty-pad','deco_torch':'torch'}
+             'building_palisade':'palisade','building_tower_pad':'empty-pad'}
     if name in sources:
         key=sources[name]
         out=draw_on(asset,art(key),registration,foot=True)
@@ -624,167 +621,7 @@ def decoration(asset,registration):
             extent=.53+.061*n
             ellipse(d,cx,cy,(x1-x0)*.5*extent,(y1-y0)*.5*extent,fill=(55,57,27,round(103-n*9)))
         return out,artwork_hash_input()
-    if name in ('torch_burn_1','torch_burn_2'):
-        out=draw_on(asset,art('torch'),registration,foot=True)
-        x0,y0,x1,y1=frame_box(asset,registration)
-        radius=max(3,round((x1-x0)*.24))
-        fire=flame((radius*2,radius*2),int(name[-1])+2)
-        out.alpha_composite(fire,(round((x0+x1)/2)-radius,max(0,y0-radius)))
-        return out,source('torch')
     raise ValueError(name)
-
-
-def blossom_tree(size, lilac, seed):
-    """Original clustered blossom silhouettes for the map edge, with trunk and canopy aligned to the same foot."""
-    w, h = size
-    out = blank(size)
-    d = ImageDraw.Draw(out)
-    rng = random.Random(seed)
-    ink = '#523346' if lilac else '#623841'
-    tones = ('#ad77b0', '#d99ad6', '#f0c0e9') if lilac else ('#be6983', '#e48fa6', '#ffc0c7')
-    for line in [
-        [(w*.53,h*.89),(w*.47,h*.62),(w*.40,h*.46),(w*.31,h*.36)],
-        [(w*.48,h*.70),(w*.62,h*.56),(w*.71,h*.43)],
-        [(w*.48,h*.64),(w*.53,h*.35)],
-    ]:
-        d.line(line, fill=ink, width=max(2,round(w*.086)), joint='curve')
-        d.line(line, fill='#9b6152', width=max(1,round(w*.047)), joint='curve')
-    for x,y,r in [( .27,.47,.20),(.68,.45,.22),(.48,.55,.22),(.16,.34,.14),
-                  (.38,.28,.22),(.57,.29,.24),(.76,.29,.18),(.50,.17,.18)]:
-        cx,cy=x*w,y*h
-        for j in range(7):
-            angle=j*math.tau/7
-            px=cx+math.cos(angle)*r*w*.62
-            py=cy+math.sin(angle)*r*h*.44
-            ellipse(d,px,py,r*w*.54,r*h*.4,fill=ink)
-        for j in range(7):
-            angle=j*math.tau/7
-            px=cx+math.cos(angle)*r*w*.60
-            py=cy+math.sin(angle)*r*h*.40
-            ellipse(d,px,py,r*w*.43,r*h*.30,fill=tones[0 if j in (1,2,3) else 1])
-        ellipse(d,cx,cy,r*w*.61,r*h*.39,fill=tones[1])
-        for _ in range(8):
-            px=cx+r*w*rng.uniform(-.60,.58)
-            py=cy+r*h*rng.uniform(-.36,.27)
-            f=rng.uniform(.018,.034)*w
-            for ox,oy in [(0,-.57),(.57,0),(0,.57),(-.57,0)]:
-                ellipse(d,px+ox*f,py+oy*f,f*.62,f*.53,fill=tones[2])
-            ellipse(d,px,py,f*.22,f*.22,fill='#fff3ce')
-    return out
-
-
-def valley_rocks(draw, x, y, scale):
-    for dx,dy,w,h in [(0,0,66,34),(35,11,48,22),(-26,13,34,17)]:
-        rock=[(-.52,.40),(-.42,-.02),(-.23,-.49),(.08,-.70),(.41,-.25),(.56,.40),(.09,.57)]
-        def points(shape):
-            return [(x+(dx+a*w)*scale,y+(dy+b*h)*scale) for a,b in shape]
-        draw.polygon(points(rock),fill='#766a8a',outline='#4e475d',width=max(1,round(scale*2)))
-        draw.polygon(points([(-.40,.01),(-.20,-.47),(.07,-.58),(.02,-.09),(-.20,.29)]),fill='#a898b0')
-        draw.polygon(points([(.03,-.07),(.39,-.22),(.49,.34),(.06,.49)]),fill='#635975')
-
-
-def terrain(size):
-    w,h=size
-    out=Image.new('RGBA',size,'#a1ac78')
-    r=random.Random(2189)
-    d=ImageDraw.Draw(out)
-    for y in range(h):
-        y1=y/h
-        c=(round(160-9*y1+8*math.sin(y1*5)),round(170+8*math.sin(y1*3)),round(113-8*y1))
-        d.line((0,y,w,y),fill=c)
-    field=['#a0ad77','#a8b27e','#adb77f','#98a66e','#a4b27a','#96a16d']
-    for _ in range(85):
-        x,y=r.randrange(w),r.randrange(h)
-        ellipse(d,x,y,r.randrange(28,130),r.randrange(7,26),fill=r.choice(field))
-    road=ROOT.parent/'project/LayaProject/src/config/RoadGeometry.ts'
-    match=re.search(r'ROAD_PROFILE = (\[[\s\S]*?\]) as const',road.read_text())
-    profile=json.loads(re.sub(r',\s*\]',']',match[1]))
-    top,gate,wall=140,830,914
-    first,last=profile[0][0],profile[-1][0]
-    step=profile[1][0]-first
-    ratio=w/720
-    def limits(ref):
-        offset=max(0,min((ref-first)/step,len(profile)-1))
-        row=min(math.floor(offset),len(profile)-2)
-        blend=offset-row
-        a,b=[profile[row][i]*(1-blend)+profile[row+1][i]*blend for i in [1,2]]
-        ease=max(0,min(1,(ref-last)/(gate-last)))
-        ease=ease*ease*(3-2*ease)
-        center=(a+b)/2
-        center=center*(1-ease)+360*ease
-        half=(b-a)/2+7
-        return ((center-half)*ratio,(center+half)*ratio)
-    left,right=[],[]
-    for y in range(wall+1):
-        a,b=limits(top+(gate-top)*y/wall)
-        left.append((a,y));right.append((b,y))
-    for y in range(wall+1,wall+94):
-        t=(y-wall)/94
-        a,b=limits(gate)
-        spread=(b-a)*.5*math.sqrt(max(0,1-t*t))
-        left.append((round(w/2-spread),y));right.append((round(w/2+spread),y))
-    # Clearings and rocks stay outside the path; the route check below samples every original road row.
-    for x,y,rx,ry in [(w-108,486,92,38),(116,702,104,37),(w*.48,1162,132,42),(w*.81,1280,120,42)]:
-        ellipse(d,x,y,rx,ry,fill='#bdad75')
-        ellipse(d,x-5,y-3,rx*.88,ry*.8,fill='#c8ba83')
-    def paint_road(points, color, feather):
-        # Feather only the dirt mask to preserve the nearby props and original traversable profile.
-        samples = 4
-        mask = Image.new('L', (w * samples, h * samples), 0)
-        ImageDraw.Draw(mask).polygon([(round(x * samples), round(y * samples)) for x, y in points], fill=255)
-        out.paste(color, (0, 0, w, h), mask.resize(size, SCALE).filter(ImageFilter.GaussianBlur(feather)))
-    paint_road(left + right[::-1], '#edb45a', 8)
-    lim = 860
-    paint_road([(x+7,y) for x,y in left[:lim]]+[(x-7,y) for x,y in reversed(right[:lim])], '#ffd37b', 4)
-    d.rectangle((0,wall-12,w,wall+26),fill='#ffcc73')
-    d.line((0,wall+26,w,wall+26),fill='#e4ab54',width=3)
-    for _ in range(380):
-        x,y=r.randrange(8,w-8),r.randrange(12,h-10)
-        on_road=y<len(left) and left[y][0]-3<=x<=right[y][0]+3
-        if on_road and y<850:
-            ellipse(d,x,y,r.randint(3,9),r.randint(1,3),fill=r.choice(['#efb65e','#f6c56f','#e9af57']))
-        elif not any(left[row][0]-10 <= x <= right[row][0]+10
-                     for row in range(max(0,y-10),min(len(left),y+11))) and (y<wall-18 or y>wall+32):
-            if r.random()<.13:
-                for ox,oy in [(0,-3),(3,0),(0,3),(-3,0)]:
-                    ellipse(d,x+ox,y+oy,2.4,2.4,fill='#fff6d2')
-                ellipse(d,x,y,1.8,1.8,fill='#e9ae4e')
-            else:
-                d.line([(x-5,y-5),(x,y),(x+3,y-8)],fill=r.choice(['#7a8d5b','#879662','#8d995f']),width=2)
-    for x,y,k in [(63,180,1.28),(110,444,.68),(38,670,1.19),(w-115,159,1.4),
-                  (w-78,534,.94),(w-45,808,1.50),(29,1290,.90),(w-22,1155,.90)]:
-        valley_rocks(d,x,y,k)
-    forest = [
-        (-1, -18, -24, 163, 'lilac'), (-1, 54, 133, 173, 'pink'), (-1, 19, 294, 127, 'oak'),
-        (-1, 8, 505, 169, 'lilac'), (-1, 89, 568, 112, 'pink'), (-1, 18, 761, 126, 'oak'),
-        (1, 28, -52, 147, 'oak'), (1, 16, 170, 166, 'lilac'), (1, 86, 234, 130, 'oak'),
-        (1, 31, 388, 184, 'pink'), (1, 23, 600, 151, 'pink'), (1, 125, 654, 118, 'lilac'),
-        (-1, -9, 1131, 117, 'pink'), (1, -12, 1283, 123, 'lilac')
-    ]
-    for i,(side,edge,top_y,s,key) in enumerate(forest):
-        cx=edge if side<0 else w-edge
-        ellipse(d,cx,top_y+s*.87,s*.33,s*.092,fill='#87965c')
-        tree=blossom_tree((s,s),key=='lilac',i+421) if key in ('pink','lilac') else art(key)
-        centered(out,tree,(cx-s//2,top_y,cx+s//2,top_y+s),base=True)
-    rgb=out.convert('RGB')
-    pixels=rgb.load()
-    minimum=100.0
-    for j in range(first,last+1):
-        y=round((j-top)*(wall/(gate-top)))
-        row=min((j-first)//step,len(profile)-2); t=(j-profile[row][0])/step
-        a,b=[profile[row][i]*(1-t)+profile[row+1][i]*t for i in (1,2)]
-        start,end=round(a*ratio),round(b*ratio)
-        def soil(x):
-            red,green,blue=pixels[x,y]
-            return red>125 and red-green>=13 and green-blue>=13
-        if not all(soil(x) for x in range(start,end+1)):
-            raise ValueError(f'road pixel breaks original corridor at reference y={j}: {[(x,pixels[x,y]) for x in range(start,end+1) if not soil(x)][:10]}')
-        while start>0 and soil(start-1): start-=1
-        while end<w-1 and soil(end+1): end+=1
-        minimum=min(minimum,a-start/ratio,end/ratio-b)
-    if minimum<1: raise ValueError(f'insufficient drawing margin: {minimum}')
-    return rgb, {'roadRows':last-first+1,'minRoadMargin':round(minimum,2),'referenceWidth':720,
-                 'referenceTop':top,'referenceGate':gate,'corridorSha256':digest(road)}
 
 
 def render(asset,registration,actors):
@@ -820,10 +657,6 @@ def render(asset,registration,actors):
             centered(out,art('heart'),(5,16,size[0]-5,size[1]-5),base=True)
             return out,source('heart')
         return effect(name,size),artwork_hash_input()
-    if cat=='terrain':
-        img,proof=terrain(size)
-        asset['provenance']['registration']=proof
-        return img,None
     raise ValueError(name)
 
 
@@ -882,23 +715,22 @@ def main():
     args.add_argument('--tower-impacts-only',action='store_true',help='Rebuild only the three tower hit sequences')
     args.add_argument('--tower-art-only',action='store_true',help='Rebuild only tower projectiles and their three hit sequences')
     args.add_argument('--gate-only',action='store_true',help='Rebuild the palisade frame and hinged leaves')
-    args.add_argument('--flower-valley-only',action='store_true',help='Rebuild the flower-valley map and interface surfaces')
     args.add_argument('--ui-surfaces-only',action='store_true',help='Rebuild only the common interface surfaces')
     args.add_argument('--patrol-cannon-only',action='store_true',help='Rebuild only the vermilion patrol cannon')
-    args.add_argument('--village-map-only',action='store_true',help='Rebuild only the village terrain and rotating quality rings')
+    args.add_argument('--quality-rings-only',action='store_true',help='Rebuild only the rotating quality rings')
     options=args.parse_args()
-    surface_only=options.flower_valley_only or options.ui_surfaces_only
-    limited=options.actors_only or options.tower_impacts_only or options.tower_art_only or surface_only or options.gate_only or options.patrol_cannon_only or options.village_map_only
+    surface_only=options.ui_surfaces_only
+    limited=options.actors_only or options.tower_impacts_only or options.tower_art_only or surface_only or options.gate_only or options.patrol_cannon_only or options.quality_rings_only
     if options.patrol_cannon_only:
         register_patrol_cannon()
     elif not options.tower_impacts_only and not options.tower_art_only and not options.ui_surfaces_only and not options.gate_only:
         register_boards()
     recipe=json.loads(RECIPE.read_text())
-    if not options.patrol_cannon_only and not options.village_map_only and not options.ui_surfaces_only and not options.tower_art_only:
+    if not options.patrol_cannon_only and not options.quality_rings_only and not options.ui_surfaces_only and not options.tower_art_only:
         apply_motion_quality(recipe)
     registration=json.loads((SOURCE/'registration.json').read_text())
     # The approved hit lettering is a standalone authored image, outside the cartoon contact sheets.
-    active=[a for a in recipe['assets'] if a['runtime'] and a['id'] not in ('fx_patrol_bang', 'fx_patrol_uh')
+    active=[a for a in recipe['assets'] if a['runtime'] and a['category'] != 'terrain' and a['id'] not in ('fx_patrol_bang', 'fx_patrol_uh')
             and a.get('provenance', {}).get('renderer') != 'tools/hd2d/import-hero.py']
     if options.tower_art_only:
         active = [a for a in active if a['id'] in TOWER_PROJECTILES or a['animation'] in TOWER_IMPACT_CLIPS]
@@ -913,10 +745,10 @@ def main():
         active=[a for a in active if a['id'] in PATROL_CANNON_FRAMES]
         if {a['id'] for a in active} != set(PATROL_CANNON_FRAMES) or not set(PATROL_CANNON_FRAMES) <= registration.keys():
             raise ValueError('patrol cannon recipe and geometry registration must match')
-    elif options.village_map_only:
-        active=[a for a in active if a['id'] in VILLAGE_MAP_FRAMES]
-        if {a['id'] for a in active} != set(VILLAGE_MAP_FRAMES) or not set(VILLAGE_MAP_FRAMES) <= registration.keys():
-            raise ValueError('village map recipe and geometry registration must match')
+    elif options.quality_rings_only:
+        active=[a for a in active if a['id'] in QUALITY_RING_FRAMES]
+        if {a['id'] for a in active} != set(QUALITY_RING_FRAMES) or not set(QUALITY_RING_FRAMES) <= registration.keys():
+            raise ValueError('quality ring recipe and geometry registration must match')
     elif options.ui_surfaces_only:
         active = [a for a in active if a['category'] in ('ui/panels', 'ui/buttons')]
         if {a['id'] for a in active} != UI_SURFACES.keys() | {'panel_anchored_tip_tail'}:
@@ -924,12 +756,12 @@ def main():
     elif set(registration)!=set(a['id'] for a in active):
         raise ValueError('active recipe and geometry registration must match')
     RASTER.mkdir(exist_ok=True)
-    actors=None if options.tower_impacts_only or options.tower_art_only or surface_only or options.gate_only or options.patrol_cannon_only or options.village_map_only else SimpleActors(ROOT,MASTERS,chroma,registration)
+    actors=None if options.tower_impacts_only or options.tower_art_only or surface_only or options.gate_only or options.patrol_cannon_only or options.quality_rings_only else SimpleActors(ROOT,MASTERS,chroma,registration)
     report=SOURCE/'render-report.json'
     proofs=json.loads(report.read_text()) if limited else {}
     count=0
     for a in active:
-        if surface_only and a['category'] not in ('ui/panels','ui/buttons') and not (options.flower_valley_only and a['category']=='terrain'):
+        if surface_only and a['category'] not in ('ui/panels','ui/buttons'):
             continue
         if options.tower_impacts_only and a['animation'] not in ('fx_impact_arrow', 'fx_tower_stone_impact', 'fx_tower_frost_impact'):
             continue

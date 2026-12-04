@@ -51,10 +51,9 @@ function setup() {
                 else if (url.endsWith('.mc')) { assert(fs.statSync(file).size > 0); value = { binary: file }; }
                 else {
                     const bytes = fs.readFileSync(file);
-                    if (['map/terrain_0.jpg', 'map/terrain_spring_0.jpg', 'map/terrain_straight_0.jpg'].some(file => url === root + file)) {
+                    if (url === root + 'map/terrain_straight_0.jpg') {
                         assert.equal(bytes.readUInt16BE(0), 0xffd8);
-                        const straight = url === root + 'map/terrain_straight_0.jpg';
-                        value = { width: straight ? 1076 : 1126, height: straight ? 2005 : 1406, bitmap: {} };
+                        value = { width: 1076, height: 2005, bitmap: {} };
                     } else {
                         assert(url.endsWith('.png'), url);
                         value = { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20), bitmap: {} };

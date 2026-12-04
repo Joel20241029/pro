@@ -6,7 +6,6 @@ import { fileURLToPath } from 'node:url';
 import { enemySources, buildingSheets, componentCells, iconCells, detailCells, panelCells, environmentSources } from '../../source/rendered2d/production-sources.mjs';
 import { enemyMotionProfiles } from '../../source/rendered2d/enemy-layouts.mjs';
 import { runtimeTextureSizes } from '../../source/rendered2d/runtime-texture-sizes.mjs';
-import { fitVillageMap } from './fit-village-map.mjs';
 import { importVillagers } from './import-villagers.mjs';
 import { prepareVillageMotion } from './prepare-village-motion.mjs';
 
@@ -210,15 +209,14 @@ for (const [index, id] of ['deco_bush', null, 'deco_log_pile', 'building_palisad
 }
 for (let index = 0; index < 12; index++) {
     const source = generated('buildings/finishing_parts');
-    const id = index < 4 ? `hd_house_wing_${index}` : index < 8 ? `hd_gate_doors_${index - 4}` : ['deco_torch', 'shadow_actor', 'shadow_tree', 'panel_anchored_tip_tail'][index - 8];
+    const id = index < 4 ? `hd_house_wing_${index}` : index < 8 ? `hd_gate_doors_${index - 4}` : [null, 'shadow_actor', 'shadow_tree', 'panel_anchored_tip_tail'][index - 8];
+    if (!id) continue;
     const row = Math.floor(index / 4), edges = [0, 420, 722, 1086];
     // 阴影轮廓跨过等分格界；用实际对象外框，不带进相邻树影的一角。
     const crop = index === 9 ? [348, 824, 342, 160] : index === 10 ? [690, 775, 425, 260] : [index % 4 * 362, edges[row], 362, edges[row + 1] - edges[row]];
     importImage({ id, source, crop, category: index < 8 ? 'building-parts' : index === 11 ? 'ui/panels' : 'decorations',
         width: index === 11 ? 64 : 192, alphaCutoff: [9, 10].includes(index) ? 0 : 240, isolate: index >= 8 });
 }
-for (const [index, id] of ['fx_hit', 'fx_slow_ring'].entries()) importImage({ id, source: generated('enemies/boar_front_impacts'),
-    crop: [index * 768, 640, 768, 384], category: 'effects', bundle: 'battle', width: 128, fitWidth: 124, fitHeight: 124, pivot: { x: 64, y: 128 }, alphaCutoff: 0 });
 // 三套命中关键帧同画布同中心；裁边由图集处理，保持每帧的实际接触点。
 for (const kind of ['arrow', 'stone', 'slow']) {
     const animation = `fx_impact_${kind}`;
@@ -230,7 +228,7 @@ for (const kind of ['arrow', 'stone', 'slow']) {
     clip(animation, ids, 24, 'effects', kind);
     animations.at(-1).loop = false;
 }
-for (const id of ['tag_recommended', 'tag_favorite']) importImage({ id, source: `source/rendered2d/feedback134/${id}.png`,
+for (const id of ['tag_favorite']) importImage({ id, source: `source/rendered2d/feedback134/${id}.png`,
     category: 'ui/icons', width: 152, height: 50, alphaCutoff: 0, fullCanvas: true });
 importImage({ id: 'icon_baby_cry', source: 'source/rendered2d/feedback134/icon_baby_cry.png',
     category: 'effects', bundle: 'characters', width: 78, height: 68, alphaCutoff: 0, fullCanvas: true });
@@ -240,13 +238,9 @@ importImage({ id: 'tile_ground_grass', source: 'source/rendered2d/generated/envi
 importImage({ id: 'map_road', source: 'design/hd2d/parts/road_sprite.png', category: 'terrain', width: 512, height: 768, alphaCutoff: 0, fullCanvas: true });
 // 城门脚横路只保留母图中的窄带；清除极低alpha背景噪点，保留道路及草边的渐隐过渡。
 importImage({ id: 'map_gate_lane', source: 'source/rendered2d/generated/environment/gate_lane.png', crop: [16, 464, 1504, 128], category: 'terrain', width: 512, height: 48, alphaCutoff: 16, fullCanvas: true });
-const mapSource = 'source/rendered2d/production/terrain/spring-village/master.png';
-const fittedMap = path.join(work, 'village-map-aligned.png');
-const { width: mapWidth, height: mapHeight, wallRow, sourceSha256, registration } =
-    fitVillageMap(root, path.join(root, mapSource), fittedMap, magick);
-importImage({ id: 'map_scene', source: path.relative(root, fittedMap), category: 'terrain', width: mapWidth, height: mapHeight,
-    pivot: { x: mapWidth / 2, y: wallRow }, alphaCutoff: 0, fullCanvas: true });
-Object.assign(assets.at(-1).provenance, { source: mapSource, sourceHash: sourceSha256, registration });
+importImage({ id: 'map_scene_straight_road_v1',
+    source: 'source/rendered2d/production/terrain/spring-village/straight-road-shoulders-with-sign.png',
+    category: 'terrain', width: 1072, height: 2001, pivot: { x: 536, y: 1157 }, alphaCutoff: 0, fullCanvas: true });
 const fireIds = [1, 2, 3, 4].map(i => importImage({ id: i === 1 ? 'building_hearth_lit' : `hearth_burn_${i}`,
     source: `source/rendered2d/environment/campfire/campfire_${i}.png`, category: 'decorations', width: 192,
     pivot: { x: 96, y: 180 }, alphaCutoff: 0, fullCanvas: true, animation: 'hearth_burn' }));

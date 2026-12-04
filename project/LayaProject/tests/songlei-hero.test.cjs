@@ -151,8 +151,10 @@ test('Song Lei uses three baked directions and keeps his prep portrait in the vi
     const { village } = RESOURCE_CONTRACT;
     for (const direction of ['down', 'up', 'right']) {
         const root = `hero_songlei_${direction}`;
-        for (const suffix of ['idle', 'walk_0', 'walk_1', 'attack_0', 'attack_1']) assert(village.frames.includes(`${root}_${suffix}`));
-        for (const action of ['walk', 'attack']) assert(village.clips.includes(`${root}_${action}`));
+        for (const suffix of ['idle', 'walk_0', 'walk_1', 'single_attack_0', 'single_attack_1']) assert(village.frames.includes(`${root}_${suffix}`));
+        for (const action of ['walk', 'single_attack']) assert(village.clips.includes(`${root}_${action}`));
+        assert(!village.frames.some(frame => frame.startsWith(`${root}_attack_`)));
+        assert(!village.clips.includes(`${root}_attack`));
     }
     assert(![...village.frames, ...village.clips].some(id => id.startsWith('hero_songlei_left_')));
     assert(village.frames.includes(SONGLEI.portrait));

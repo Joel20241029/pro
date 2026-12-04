@@ -2591,14 +2591,6 @@
       256
     ]
   },
-  "deco_torch": {
-    "sha256": "2227d2cc5056528a37fe1aff669043613876a3d65d3975801e0b3e81db458ae2",
-    "master": "source/rendered2d/production/cartoon-v1/masters/scenery.png",
-    "size": [
-      96,
-      96
-    ]
-  },
   "shadow_actor": {
     "sha256": "61bb4951ebf42a0384e149efd93d52bb20871adaad1a7d932739ee126815fca7",
     "master": "tools/hd2d/render-cartoon.py",
@@ -2621,22 +2613,6 @@
     "size": [
       64,
       64
-    ]
-  },
-  "fx_hit": {
-    "sha256": "f167477bd8e8682a768a7befc9cbfe03c96a73397b172db94f6d3b705a3861aa",
-    "master": "tools/hd2d/render-cartoon.py",
-    "size": [
-      128,
-      128
-    ]
-  },
-  "fx_slow_ring": {
-    "sha256": "2890eaf4c9625c63d5aaf05789175b742bce8eb7bbadc413a3c2d3bcc3183679",
-    "master": "tools/hd2d/render-cartoon.py",
-    "size": [
-      128,
-      128
     ]
   },
   "fx_impact_arrow_1": {
@@ -2719,14 +2695,6 @@
       144
     ]
   },
-  "tag_recommended": {
-    "sha256": "d7e750307a7a2425cb35e0dd88dfa5f5118705ed9045fe89506179a49a41c2a2",
-    "master": "tools/hd2d/render-cartoon.py",
-    "size": [
-      152,
-      50
-    ]
-  },
   "tag_favorite": {
     "sha256": "4e189392678049542f7125e449e49e6d38022529a4d56ed1a2c7eb1bc7d870db",
     "master": "tools/hd2d/render-cartoon.py",
@@ -2741,38 +2709,6 @@
     "size": [
       78,
       68
-    ]
-  },
-  "map_scene": {
-    "sha256": "d8cf5171b2e155ce50f58d70b1b140660c3a41bca640377953fabd17306e48bc",
-    "master": "source/rendered2d/production/cartoon-v1/frames/map_scene.png",
-    "size": [
-      1122,
-      1402
-    ]
-  },
-  "torch_burn_1": {
-    "sha256": "a3db0b58dc2e87f5de9fca15a30dcad9f5c01ad1153d8d8017fdaa2df94ae775",
-    "master": "source/rendered2d/production/cartoon-v1/masters/scenery.png",
-    "size": [
-      96,
-      96
-    ]
-  },
-  "torch_burn_2": {
-    "sha256": "6b11a4472d660c5350765415620f9e073224eca7e67260c2a69999858be9e9c4",
-    "master": "source/rendered2d/production/cartoon-v1/masters/scenery.png",
-    "size": [
-      96,
-      96
-    ]
-  },
-  "hd_village_window_glow": {
-    "sha256": "b77a516b0309015e69166220380f09a3cc0249a22714e8c45b149f96ecd8eec6",
-    "master": "tools/hd2d/render-cartoon.py",
-    "size": [
-      28,
-      20
     ]
   },
   "patrol_walk_0": {

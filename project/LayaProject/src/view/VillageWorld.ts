@@ -375,19 +375,19 @@ export class VillageWorld {
         this.scenery.graphics.clear();
         const { mapTop, gateY, footerTop, height } = this.layout;
         const tint = night ? WORLD_ART.nightTint : WORLD_ART.dayTint;
-        const frame = this.scene.straight ? WORLD_ART.straightTerrain : this.scene.revised ? WORLD_ART.springTerrain : WORLD_ART.terrain;
+        const frame = WORLD_ART.terrain;
         const texture = this.art.get(frame), terrain = this.art.contentBounds(frame);
         const uv = texture.uv, uvPerRow = (uv[5] - uv[1]) / terrain.sourceSize.h;
         const wallV = uv[1] + uvPerRow * terrain.pivot.y;
-        const edge = this.scene.straight ? WORLD_ART.straightEdgeRows : null;
-        const topV = edge ? uv[1] + uvPerRow * edge.north : uv[1];
-        const bottomV = edge ? uv[5] - uvPerRow * edge.south : uv[5];
+        const edge = WORLD_ART.straightEdgeRows;
+        const topV = uv[1] + uvPerRow * edge.north;
+        const bottomV = uv[5] - uvPerRow * edge.south;
         const graphics = this.scenery.graphics;
         graphics.drawRect(0, 0, LAYOUT.width, height, C.grass);
-        // 直道采独立地表延展，两端与主图共用接缝行。旧地图仍用原有采样。
+        // 地表南北两端与主图共用接缝行。
         if (mapTop > 0) {
             const span = (wallV - topV) * mapTop / (gateY - mapTop);
-            const northV = edge ? Math.max(uv[1], topV - span) : topV + span;
+            const northV = Math.max(uv[1], topV - span);
             drawBattleGround(graphics, this.layout, texture, 0, mapTop, northV, topV, tint);
         }
         // 同一不旋转图集帧的两段共享墙脚像素和屏幕坐标，保持土路与动态对象在所有比例下对齐。
@@ -395,7 +395,7 @@ export class VillageWorld {
         drawBattleGround(graphics, this.layout, texture, gateY, footerTop, wallV, bottomV, tint);
         // 南端沿末行续铺地表。最多只采居民区，短屏的安全区也不会映出城墙或截到图集邻图。
         const span = (bottomV - wallV) * Math.min(1, (height - footerTop) / (footerTop - gateY));
-        const southV = edge ? Math.min(uv[5], bottomV + span) : bottomV - span;
+        const southV = Math.min(uv[5], bottomV + span);
         drawBattleGround(graphics, this.layout, texture, footerTop, height, bottomV, southV, tint);
         const shadow = WORLD_ART.shadow;
         for (const prop of this.scene.props) {

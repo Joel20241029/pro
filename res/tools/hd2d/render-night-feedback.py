@@ -134,7 +134,6 @@ def main():
     canvas = Canvas(78, 68)
     crying(canvas)
     canvas.save(args.output / "icon_baby_cry.png")
-    seal("推荐", ("#914817", "#a96223", "#f6bf50", "#ffd981", "#603415"), args.font, args.output / "tag_recommended.png")
     seal("已珍藏", ("#2c4d31", "#52804a", "#67964c", "#7ea458", "#fff3cf"), args.font, args.output / "tag_favorite.png")
 
 

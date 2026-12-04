@@ -567,9 +567,6 @@ def define_frames(recipe,old):
             continue
         for j in range(1,WALK_FRAMES):
             actors[key[:-1]+str(j)]=(role,direction,'walk',j)
-    for direction in DIRECTIONS:
-        for i in (2,3):
-            actors[f'hero_songlei_{direction}_attack_{i}']=('songlei',direction,'attack',i)
     for i in (1,2,5,6):
         actors[f'hd_elder_chair_rock_{i}']=('elder','down','rock',i)
     for direction in ('down','up'):

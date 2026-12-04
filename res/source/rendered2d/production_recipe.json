@@ -19634,69 +19634,6 @@
       }
     },
     {
-      "id": "deco_torch",
-      "label": "deco_torch",
-      "category": "decorations",
-      "categoryLabel": "decorations",
-      "path": "runtime/decorations/deco_torch.png",
-      "width": 96,
-      "height": 96,
-      "pivot": {
-        "x": 48,
-        "y": 90
-      },
-      "sourceSheet": "source/rendered2d/production/decorations/deco_torch.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "buildings",
-      "provenance": {
-        "source": "source/rendered2d/generated/buildings/finishing_parts.png",
-        "crop": [
-          0,
-          722,
-          362,
-          364
-        ],
-        "objectBox": [
-          151,
-          25,
-          84,
-          287
-        ],
-        "alphaCutoff": 240,
-        "fullCanvas": false,
-        "sourceHash": "d49be066e113b123ee852555d898a1a6535979a84b96d4e549878c9f28feb3c1",
-        "outputHash": "446a9196ad11d5c2a8aab4ded7877f51467c73205ebb38f5ede3335079b8b3b2",
-        "normalizedCanvas": {
-          "width": 192,
-          "height": 192,
-          "pivot": {
-            "x": 96,
-            "y": 180
-          }
-        },
-        "runtimeScale": 0.5
-      }
-    },
-    {
       "id": "shadow_actor",
       "label": "shadow_actor",
       "category": "decorations",
@@ -19856,104 +19793,6 @@
         "fullCanvas": false,
         "sourceHash": "d49be066e113b123ee852555d898a1a6535979a84b96d4e549878c9f28feb3c1",
         "outputHash": "596384efbd6831ba61671813dd01f66188340c87d395a76e130552f0d585b089"
-      }
-    },
-    {
-      "id": "fx_hit",
-      "label": "fx_hit",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_hit.png",
-      "width": 128,
-      "height": 128,
-      "pivot": {
-        "x": 64,
-        "y": 128
-      },
-      "sourceSheet": "source/rendered2d/production/effects/fx_hit.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/generated/enemies/boar_front_impacts.png",
-        "crop": [
-          0,
-          640,
-          768,
-          384
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": false,
-        "sourceHash": "0a618e239cb8e0b64b12fb7cc5615644c0c350acd1cad0a194bdb745baa57d83",
-        "outputHash": "65f3123550d4908c717feaef179c886ae0f67110890033cb0d4ec97f197672ba"
-      }
-    },
-    {
-      "id": "fx_slow_ring",
-      "label": "fx_slow_ring",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_slow_ring.png",
-      "width": 128,
-      "height": 128,
-      "pivot": {
-        "x": 64,
-        "y": 128
-      },
-      "sourceSheet": "source/rendered2d/production/effects/fx_slow_ring.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/generated/enemies/boar_front_impacts.png",
-        "crop": [
-          768,
-          640,
-          768,
-          384
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": false,
-        "sourceHash": "0a618e239cb8e0b64b12fb7cc5615644c0c350acd1cad0a194bdb745baa57d83",
-        "outputHash": "da9ae20d7261e3d9c1e13e9a094d330d66a86d32dd1f89c60a46df1b3c5e26b2"
       }
     },
     {
@@ -20692,55 +20531,6 @@
       }
     },
     {
-      "id": "tag_recommended",
-      "label": "tag_recommended",
-      "category": "ui/icons",
-      "categoryLabel": "ui/icons",
-      "path": "runtime/ui/icons/tag_recommended.png",
-      "width": 152,
-      "height": 50,
-      "pivot": {
-        "x": 76,
-        "y": 46.875
-      },
-      "sourceSheet": "source/rendered2d/production/ui/icons/tag_recommended.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 152,
-        "h": 50
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 152,
-        "h": 50
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "base",
-      "provenance": {
-        "source": "source/rendered2d/feedback134/tag_recommended.png",
-        "crop": [
-          0,
-          0,
-          152,
-          50
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "0220da0a6052f483e3e4fe79cd9bcbc9d18b055e0b36c6e729d149e8064fb028",
-        "outputHash": "67742fc0f391a13851851b7628d3b534ff4d6a991b81ccf9fcb842e2806fb42b"
-      }
-    },
-    {
       "id": "tag_favorite",
       "label": "tag_favorite",
       "category": "ui/icons",
@@ -20984,63 +20774,6 @@
         "fullCanvas": true,
         "sourceHash": "412d218ba0a99b9a06c700acffc2546161a9dcda635154cb060e7d039f7b4086",
         "outputHash": "bed34d104dbb527ae85441a02d0378deb916f5827dc3b9dec71d121ecbb55bef"
-      }
-    },
-    {
-      "id": "map_scene",
-      "label": "map_scene",
-      "category": "terrain",
-      "categoryLabel": "terrain",
-      "path": "runtime/terrain/map_scene.png",
-      "width": 1122,
-      "height": 1402,
-      "pivot": {
-        "x": 561,
-        "y": 914
-      },
-      "sourceSheet": "source/rendered2d/production/terrain/map_scene.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 1122,
-        "h": 1402
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 1122,
-        "h": 1402
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "buildings",
-      "provenance": {
-        "source": "source/rendered2d/generated/environment/village_map.png",
-        "crop": [
-          0,
-          0,
-          1122,
-          1402
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "d0f637a4b040bb45d3639d58c7d27b94d3de0a357d07b2eec2c76906cca6a23a",
-        "outputHash": "0d0a0e56f2b3d63f7f076f759f75bfe0aacd7408bd2bbc8bf15681c377b96e09",
-        "registration": {
-          "roadRows": 593,
-          "minRoadMargin": 1.6,
-          "referenceWidth": 720,
-          "referenceTop": 140,
-          "referenceGate": 830,
-          "corridorSha256": "e987c66bdb085031198f516fa6a22cbeec929065f5b3e151673ba088c023212b"
-        }
       }
     },
     {
@@ -25060,156 +24793,6 @@
       }
     },
     {
-      "id": "torch_burn_1",
-      "label": "torch_burn_1",
-      "category": "decorations",
-      "categoryLabel": "decorations",
-      "path": "runtime/decorations/torch_burn_1.png",
-      "width": 96,
-      "height": 96,
-      "pivot": {
-        "x": 48,
-        "y": 90
-      },
-      "sourceSheet": "source/rendered2d/production/decorations/torch_burn_1.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "buildings",
-      "provenance": {
-        "source": "source/rendered2d/generated/buildings/finishing_parts.png",
-        "crop": [
-          0,
-          0,
-          96,
-          96
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "d49be066e113b123ee852555d898a1a6535979a84b96d4e549878c9f28feb3c1",
-        "outputHash": "878ebec807229c44b14674437eebc86abf0c366a3555849362a0bfee775dcc36",
-        "derivedFrom": "deco_torch"
-      }
-    },
-    {
-      "id": "torch_burn_2",
-      "label": "torch_burn_2",
-      "category": "decorations",
-      "categoryLabel": "decorations",
-      "path": "runtime/decorations/torch_burn_2.png",
-      "width": 96,
-      "height": 96,
-      "pivot": {
-        "x": 48,
-        "y": 90
-      },
-      "sourceSheet": "source/rendered2d/production/decorations/torch_burn_2.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "buildings",
-      "provenance": {
-        "source": "source/rendered2d/generated/buildings/finishing_parts.png",
-        "crop": [
-          0,
-          0,
-          96,
-          96
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "d49be066e113b123ee852555d898a1a6535979a84b96d4e549878c9f28feb3c1",
-        "outputHash": "c8f11c6f4642f2b245edefff1713d2ab8b15f6bd872e0b6cc53176a3a4169fbc",
-        "derivedFrom": "deco_torch"
-      }
-    },
-    {
-      "id": "hd_village_window_glow",
-      "label": "hd_village_window_glow",
-      "category": "building-parts",
-      "categoryLabel": "building-parts",
-      "path": "runtime/building-parts/hd_village_window_glow.png",
-      "width": 28,
-      "height": 20,
-      "pivot": {
-        "x": 14,
-        "y": 20
-      },
-      "sourceSheet": "source/rendered2d/production/building-parts/hd_village_window_glow.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 28,
-        "h": 20
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 28,
-        "h": 20
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "buildings",
-      "provenance": {
-        "source": "source/rendered2d/generated/buildings/houses.png",
-        "crop": [
-          0,
-          0,
-          28,
-          20
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "6f1e3d0e8c2d3ba0e3987b7a5067102bb162214b11eb24c7e0383d335380ba85",
-        "outputHash": "2f36a4dca9b003fddea8741db5251f455822ce2948acf891cb4a69d6a6aee238",
-        "derivedFrom": "hd_house_body_0"
-      }
-    },
-    {
       "id": "hd_blue_work_right_1",
       "label": "hd_blue_work_right_1",
       "category": "characters",
@@ -27560,6 +27143,49 @@
         "sourceHash": "16ae371e6abded2e622b8c5d7325368cdd8e6bfd0af2eeeffef127d77a945027",
         "outputHash": "ccae38ddf60b2eda284cc9ea0442f8030766132ace3cafb6a816e2c54b562c52"
       }
+    },
+    {
+      "id": "map_scene_straight_road_v1",
+      "label": "map_scene_straight_road_v1",
+      "category": "terrain",
+      "categoryLabel": "terrain",
+      "path": "runtime/terrain/map_scene_straight_road_v1.png",
+      "width": 1072,
+      "height": 2001,
+      "pivot": {
+        "x": 536,
+        "y": 1157
+      },
+      "sourceSheet": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders-with-sign.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 1072,
+        "h": 2001
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 1072,
+        "h": 2001
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "宽直道路肩、城外树石及右岸木牌。墙内草地留给居民活动",
+      "bundle": "buildings",
+      "provenance": {
+        "source": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders-with-sign.png",
+        "sourceHash": "92e9ca6c4f775f024ec5cd689d06f5519e7709b648dba1b3356c887209690457",
+        "outputHash": "7283320180dfaa269003d5430515bdf95db812cec583433bbd543224f17cea34",
+        "renderer": "tools/hd2d/bake-straight-road.mjs",
+        "base": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders.png",
+        "integratedSign": "source/rendered2d/production/terrain/spring-village/friendship-road-sign-master.png"
+      }
     }
   ],
   "animations": {
@@ -29149,30 +28775,6 @@
         "pivot": {
           "x": 17,
           "y": 25
-        },
-        "clock": "scene_visual_or_battle",
-        "trimPolicy": "atlas_trim_restore_source_canvas"
-      },
-      {
-        "id": "torch_burn",
-        "frameIds": [
-          "deco_torch",
-          "torch_burn_1",
-          "torch_burn_2"
-        ],
-        "frameCount": 3,
-        "fps": 6,
-        "loop": true,
-        "restFrame": "deco_torch",
-        "category": "decorations",
-        "mapping": "detached gate torch flame",
-        "canvas": {
-          "w": 96,
-          "h": 96
-        },
-        "pivot": {
-          "x": 48,
-          "y": 90
         },
         "clock": "scene_visual_or_battle",
         "trimPolicy": "atlas_trim_restore_source_canvas"

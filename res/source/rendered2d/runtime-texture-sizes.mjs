@@ -30,6 +30,6 @@ export const runtimeTextureSizes = {
         hd_part_grain: 48, hd_part_brace: 80,
         hd_house_wing_0: 72, hd_house_wing_1: 72, hd_house_wing_2: 72, hd_house_wing_3: 72,
         hd_gate_doors_0: 80, hd_gate_doors_1: 80, hd_gate_doors_2: 80, hd_gate_doors_3: 80,
-        deco_torch: 96, building_hearth_lit: 96, hearth_burn_2: 96, hearth_burn_3: 96, hearth_burn_4: 96
+        building_hearth_lit: 96, hearth_burn_2: 96, hearth_burn_3: 96, hearth_burn_4: 96
     }
 };

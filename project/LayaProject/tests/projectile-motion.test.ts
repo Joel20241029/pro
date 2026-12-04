@@ -19,7 +19,7 @@ test("Arrow starts at the launcher, faces its target and becomes a short impact"
         const p = m.poses[0]; equal(p.frame, "fx_arrow"); near(p.x, start.x); near(p.y, start.y); near(p.rotation, angle);
         b.tick = 3; m.update(b); near(p.x, start.x + dx * .1 / PROJECTILE_STYLE.ARROW.flight);
         b.tick = 6; m.update(b); equal(p.frame, "fx_arrow"); ok(p.contact); near(p.x, s.x); near(p.y, s.y - 20); near(p.alpha, 1);
-        b.tick = 7; m.update(b); equal(p.frame, "fx_hit"); ok(p.alpha > 0 && p.alpha < 1);
+        b.tick = 7; m.update(b); ok(!p.contact); ok(p.impactFrame?.startsWith("fx_impact_arrow_"));
         b.tick = 10; m.update(b); equal(p.impactFrame, "fx_impact_arrow_5");
         b.tick = 11; m.update(b); equal(m.poses.length, 0);
     }

@@ -14,9 +14,9 @@ import { FEEDBACK, TOWER_IMPACT } from "./config/FeedbackConfig";
  * flight/impact 为战斗秒，size/arc 为逻辑像素，spin 为每秒角度；只影响视觉，不参与命中、伤害或存档。
  */
 export const PROJECTILE_STYLE = {
-    ARROW: { frame: "fx_arrow", size: 69.6, flight: .30, arc: 0, spin: 0, hit: "fx_hit", hitSize: 42, impact: .15 },
-    STONE: { frame: "fx_stone", size: 64.8, flight: .50, arc: 48, spin: 360, hit: "fx_hit", hitSize: 66, impact: .2 },
-    SLOW: { frame: "fx_ice", size: 54, flight: .38, arc: 8, spin: 0, hit: "fx_slow_ring", hitSize: 72, impact: .2 }
+    ARROW: { frame: "fx_arrow", size: 69.6, flight: .30, arc: 0, spin: 0, impact: .15 },
+    STONE: { frame: "fx_stone", size: 64.8, flight: .50, arc: 48, spin: 360, impact: .2 },
+    SLOW: { frame: "fx_ice", size: 54, flight: .38, arc: 8, spin: 0, impact: .2 }
 } as const;
 
 /** 单独播放的弹道预览没有敌人模型时，沿用原来的 20 px 身体偏移。 */
@@ -119,10 +119,10 @@ export class ProjectileMotion {
                     // 首次落点必须实际显示弹体；按时间保持，抵御同帧refresh与update的两次render。
                     p.frame = style.frame; p.size = style.size * scale; p.alpha = 1;
                     p.rotation = shot.kind === "ARROW" ? Math.atan2(dy, dx) * 180 / Math.PI : style.flight * style.spin;
-                } else {
-                    const t = Math.min(1, (tick - p.impactTick!) * RULE.step / (shot.empowered ? RAGE_VISUAL.hitSeconds : style.impact));
-                    p.frame = shot.empowered ? "fx_rage_hit" : style.hit; p.rotation = 0;
-                    p.size = (shot.empowered ? RAGE_VISUAL.hitSize[shot.kind] : style.hitSize) * (.7 + .3 * t) * FEEDBACK.impactScale * p.depthScale;
+                } else if (shot.empowered) {
+                    const t = Math.min(1, (tick - p.impactTick!) * RULE.step / RAGE_VISUAL.hitSeconds);
+                    p.frame = "fx_rage_hit"; p.rotation = 0;
+                    p.size = RAGE_VISUAL.hitSize[shot.kind] * (.7 + .3 * t) * FEEDBACK.impactScale * p.depthScale;
                     p.alpha = 1 - t;
                 }
             }

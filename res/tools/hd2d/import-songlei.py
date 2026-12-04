@@ -50,12 +50,11 @@ def actor(frame):
 def main():
     FRAMES.mkdir(exist_ok=True)
     recipe = json.loads(RECIPE.read_text())
-    assets = [row for row in recipe["assets"] if row.get("mapping") != "songlei"]
-    clips = [row for row in recipe["animations"]["animations"] if row.get("mapping") != "songlei"]
+    assets = [row for row in recipe["assets"] if row.get("mapping") != "songlei" or "_single_attack_" in row["id"]]
+    clips = [row for row in recipe["animations"]["animations"] if row.get("mapping") != "songlei" or row["id"].endswith("_single_attack")]
     idle = list(cells("idle", 2, 2))
     walk = list(cells("walk", 2, 4))
     side = list(cells("right-walk", 1, 2))
-    attack = list(cells("attack", 2, 4))
 
     def register(ident, frame, master, category, pivot, animation=None):
         target = FRAMES / f"{ident}.png"
@@ -68,7 +67,7 @@ def main():
             "path": f"runtime/{category}/{ident}.png", "width": w, "height": h, "pivot": pivot,
             "sourceSheet": target.relative_to(ROOT).as_posix(), "sourceRect": bounds, "sourceCropWithinCell": bounds,
             "nineSlice": None, "mapping": "songlei", "animation": animation, "fitPadding": 0, "resizeMode": "stretch",
-            "sampling": "Lanczos", "runtime": True, "usage": "宋磊四向站姿、走路与双棍命中", "bundle": "base",
+            "sampling": "Lanczos", "runtime": True, "usage": "宋磊四向站姿与走路", "bundle": "base",
             "provenance": {"source": original.relative_to(ROOT).as_posix(), "sourceHash": sha256(original.read_bytes()).hexdigest(),
                            "fullCanvas": False, "outputHash": sha256(target.read_bytes()).hexdigest(),
                            "renderer": Path(__file__).resolve().relative_to(ROOT).as_posix()}
@@ -79,25 +78,15 @@ def main():
         standing = actor(idle[index])
         register(f"{root}_idle", standing, "idle", "characters", FOOT)
         for step in range(2):
-            for motion, art, master in (
-                ("walk", side[step] if direction == "right" else walk[index + step * 4], "right-walk" if direction == "right" else "walk"),
-                ("attack", attack[index + step * 4], "attack")
-            ):
-                aligned = align_hero_pose(art, actor(art), standing)
-                if motion == "walk":
-                    aligned = stabilize_walk_head(aligned, standing, "songlei", direction, step)
-                register(f"{root}_{motion}_{step}", aligned, master, "characters", FOOT, f"{root}_{motion}")
-        for motion, fps, indexes, loop in (
-            ("walk", 8, ("walk_0", "idle", "walk_1", "idle"), True),
-            ("attack", 4, ("idle", "attack_0", "attack_1", "idle"), False)
-        ):
-            clip = {"id": f"{root}_{motion}", "frameIds": [f"{root}_{key}" for key in indexes],
-                    "frameCount": len(indexes), "fps": fps, "loop": loop, "restFrame": f"{root}_idle",
-                    "category": "characters", "mapping": "songlei", "canvas": CANVAS, "pivot": FOOT,
-                    "trimPolicy": "atlas_trim_restore_source_canvas"}
-            if motion == "walk":
-                clip["stridePixels"] = 48
-            clips.append(clip)
+            art = side[step] if direction == "right" else walk[index + step * 4]
+            aligned = align_hero_pose(art, actor(art), standing)
+            aligned = stabilize_walk_head(aligned, standing, "songlei", direction, step)
+            register(f"{root}_walk_{step}", aligned, "right-walk" if direction == "right" else "walk", "characters", FOOT, f"{root}_walk")
+        indexes = ("walk_0", "idle", "walk_1", "idle")
+        clips.append({"id": f"{root}_walk", "frameIds": [f"{root}_{key}" for key in indexes],
+                      "frameCount": len(indexes), "fps": 8, "loop": True, "restFrame": f"{root}_idle",
+                      "category": "characters", "mapping": "songlei", "canvas": CANVAS, "pivot": FOOT,
+                      "trimPolicy": "atlas_trim_restore_source_canvas", "stridePixels": 48})
     portrait = idle[0].crop((0, 0, idle[0].width, round(idle[0].height * .84)))
     portrait.thumbnail((180, 180), LANCZOS)
     register("songlei_portrait", portrait, "idle", "ui/icons", {"x": 0, "y": 0})

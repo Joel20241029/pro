@@ -94,5 +94,6 @@ test('boosted impact remains visible across a full 3x catch-up, freezes on pause
 test('ordinary shot in flight does not acquire rage after casting', () => {
     const b = battle(), motion = new ProjectileMotion(); b.step(); const shot = b.shots[0]; motion.update(b); b.bell();
     b.tick += 6; motion.update(b); assert.equal(shot.empowered, false); assert.equal(motion.poses[0].frame, 'fx_arrow');
-    b.tick++; motion.update(b); assert.equal(motion.poses[0].frame, 'fx_hit');
+    b.tick++; motion.update(b); assert.equal(motion.poses[0].contact, false);
+    assert.match(motion.poses[0].impactFrame, /^fx_impact_arrow_/);
 });

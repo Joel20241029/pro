@@ -3214,102 +3214,6 @@
       },
       "rotated": true
     },
-    "hero_songlei_up_attack_1": {
-      "sourceSize": {
-        "w": 144,
-        "h": 144
-      },
-      "pivot": {
-        "x": 72,
-        "y": 134
-      },
-      "rect": {
-        "x": 2,
-        "y": 2,
-        "w": 87,
-        "h": 108
-      }
-    },
-    "hero_songlei_left_attack_0": {
-      "sourceSize": {
-        "w": 144,
-        "h": 144
-      },
-      "pivot": {
-        "x": 72,
-        "y": 134
-      },
-      "rect": {
-        "x": 2,
-        "y": 114,
-        "w": 84,
-        "h": 108
-      }
-    },
-    "hero_songlei_left_attack_1": {
-      "sourceSize": {
-        "w": 144,
-        "h": 144
-      },
-      "pivot": {
-        "x": 72,
-        "y": 134
-      },
-      "rect": {
-        "x": 2,
-        "y": 226,
-        "w": 82,
-        "h": 108
-      }
-    },
-    "hero_songlei_right_attack_0": {
-      "sourceSize": {
-        "w": 144,
-        "h": 144
-      },
-      "pivot": {
-        "x": 72,
-        "y": 134
-      },
-      "rect": {
-        "x": 2,
-        "y": 338,
-        "w": 82,
-        "h": 108
-      }
-    },
-    "hero_songlei_right_attack_1": {
-      "sourceSize": {
-        "w": 144,
-        "h": 144
-      },
-      "pivot": {
-        "x": 72,
-        "y": 134
-      },
-      "rect": {
-        "x": 2,
-        "y": 450,
-        "w": 82,
-        "h": 108
-      }
-    },
-    "hero_songlei_up_attack_0": {
-      "sourceSize": {
-        "w": 144,
-        "h": 144
-      },
-      "pivot": {
-        "x": 72,
-        "y": 134
-      },
-      "rect": {
-        "x": 2,
-        "y": 562,
-        "w": 77,
-        "h": 108
-      }
-    },
     "hero_songlei_down_idle": {
       "sourceSize": {
         "w": 144,
@@ -3326,22 +3230,6 @@
         "h": 108
       }
     },
-    "hero_songlei_down_attack_1": {
-      "sourceSize": {
-        "w": 144,
-        "h": 144
-      },
-      "pivot": {
-        "x": 72,
-        "y": 134
-      },
-      "rect": {
-        "x": 88,
-        "y": 226,
-        "w": 71,
-        "h": 108
-      }
-    },
     "hero_songlei_up_idle": {
       "sourceSize": {
         "w": 144,
@@ -3355,22 +3243,6 @@
         "x": 90,
         "y": 114,
         "w": 71,
-        "h": 108
-      }
-    },
-    "hero_songlei_down_attack_0": {
-      "sourceSize": {
-        "w": 144,
-        "h": 144
-      },
-      "pivot": {
-        "x": 72,
-        "y": 134
-      },
-      "rect": {
-        "x": 93,
-        "y": 2,
-        "w": 68,
         "h": 108
       }
     },

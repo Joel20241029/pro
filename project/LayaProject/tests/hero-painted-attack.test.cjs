@@ -138,19 +138,17 @@ test('four directional painted melee clips show their contact poses on simulated
         const enemy = { seq: 1, kind: 'enemy_raider', hp: 200, progress: 100, appearanceSeed: 17 };
         const target = { enemy, at: { x: hero.position.x + dx * 10, y: hero.position.y + dy * 10 } };
         const mirror = direction === 'left';
-        const id = model.spritePrefix + '_' + (mirror ? 'right' : direction) + '_attack', clip = art.animation(id);
+        const id = model.spritePrefix + '_' + (mirror ? 'right' : direction) + (model === HERO ? '_attack' : '_single_attack');
+        const clip = art.animation(id);
         const view = new HeroVisuals(world, art, model);
-        assert.equal(clip.frameIds.length, model === HERO ? 4 : 8);
-        if (model === SONGLEI) assert.notEqual(clip.frameIds[2], clip.frameIds[3], id + ' must retract between strikes');
+        assert.equal(clip.frameIds.length, 4);
         const landed = new Set();
         for (let tick = 0; tick < Math.round(HERO.extendedSortieSeconds / RULE.step) && landed.size < 2; tick++) {
             const hit = hero.advance(tick, [target]);
             if (!hit) continue;
-            const index = model === HERO ? 1 : hit.strike === 0 ? 2 : 4;
             assert.equal(hero.direction, direction.toUpperCase());
-            if (model !== HERO || hit.strike === 0) assert.equal(art.frameId(id, hero.motionSeconds), clip.frameIds[index]);
             view.update({ hero, tick, outcome: null, heroReady: () => true, meleeHero: () => hero }, layout, [{ ...hit, type: 'heroHit' }], tick * RULE.step);
-            assert.equal(view.body.frame, clip.frameIds[index]);
+            assert.equal(view.body.frame, clip.frameIds[1]);
             assert.equal(view.body.scaleX, mirror ? -1 : 1);
             landed.add(hit.strike);
         }
@@ -443,8 +441,8 @@ test('batched simulation ticks still show the doctor contacting the enemy on the
         hero.advance(tick + 1, [target]);
         assert.equal(hero.motion, 'idle');
         battle.tick = tick + 2;
-        const clip = art.animation('hero_songlei_right_attack');
-        const contact = clip.frameIds[hit.strike === 0 ? 2 : 4];
+        const clip = art.animation('hero_songlei_right_single_attack');
+        const contact = clip.frameIds[clip.contactFrame];
         view.update(battle, layout, [event]);
         assert.equal(view.body.frame, contact);
         view.update(battle, layout, []);
@@ -478,9 +476,9 @@ test('a winning melee contact shows the real final pose, then clears on the pres
         view.update(battle, layout, [], 0);
         assert.equal(view.body.visible, false);
         view.update(battle, layout, [hit], 1);
-        const clip = art.animation(model.spritePrefix + '_right_attack');
+        const clip = art.animation(model.spritePrefix + (model === HERO ? '_right_attack' : '_right_single_attack'));
         assert.equal(view.body.visible, true);
-        assert.equal(view.body.frame, clip.frameIds[model === HERO ? 1 : 4]);
+        assert.equal(view.body.frame, clip.frameIds[1]);
         assert.equal(view.body.scaleX, -1);
         assert.deepEqual([view.body.x, view.body.y], [at.x, at.y]);
         view.update(battle, layout, [], 1.05);

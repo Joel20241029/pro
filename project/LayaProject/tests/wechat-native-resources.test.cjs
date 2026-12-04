@@ -40,12 +40,12 @@ test('subpackage forwards monotonic native percentages and only caches successfu
 
 test('each stage resolves to its own KTX or existing logical metadata and movie filename', async () => {
     const { resources, loads, reads } = environment(true, async () => true);
-    await resources.load('village', 'map/terrain_0.jpg', { type: 'image', ignoreCache: true });
+    await resources.load('village', 'map/terrain_straight_0.jpg', { type: 'image', ignoreCache: true });
     await resources.load('night', 'effects/night_effects_0.png', { type: 'image' });
     await resources.load('night', 'enemies/frames.bin', { type: 'json' });
     await resources.load('village', 'buildings/building_upgrade.mc', {});
     assert.deepEqual(loads.map(x => x.url), [
-        'resources/gameplay/village/map/terrain_0.ktx',
+        'resources/gameplay/village/map/terrain_straight_0.ktx',
         'resources/gameplay/night/effects/night_effects_0.ktx',
         'resources/gameplay/night/enemies/frames.bin',
         'resources/gameplay/village/buildings/building_upgrade.mc'

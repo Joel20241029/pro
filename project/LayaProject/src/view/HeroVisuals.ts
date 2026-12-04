@@ -110,7 +110,7 @@ export class HeroVisuals {
             const combatPosition = contact?.at ?? nightPose?.position;
             const at = combatPosition ? projectBattlePoint(layout, combatPosition)
                 : this.stroll.position(layout);
-            const attackTime = contact ? HERO.attackSeconds * HERO.strikeFrames[this.model === HERO ? 0 : contact.strike] / HERO.attackFrames
+            const attackTime = contact ? HERO.attackSeconds * HERO.strikeFrames[0] / HERO.attackFrames
                 : nightPose?.motionSeconds;
             let frame: string;
             const scale = combatPosition ? battleActorScale(layout, combatPosition.y) : 1;
@@ -130,7 +130,7 @@ export class HeroVisuals {
             } else {
                 const walkFrame = this.walk.frameAt(this.model.actorId, { ...at, direction, walking: motion === "walk" },
                     root + "_walk", width, layout, time);
-                const attackClip = nightPose?.singleStrike ? "_single_attack" : "_attack";
+                const attackClip = this.model === HERO ? "_attack" : "_single_attack";
                 frame = motion === "attack" ? this.art.frameId(root + attackClip, attackTime!) : walkFrame;
             }
             this.art.applyFrame(this.body, frame, frameWidth);

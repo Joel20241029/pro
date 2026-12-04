@@ -4,9 +4,7 @@ const ACTOR_DISPLAY_SCALE = .9;
 /** 高清预渲染地图表现参数，单位为720逻辑画布。 */
 export const WORLD_ART = {
     // 进村阶段的整图，将图集 pivot.y 当作墙脚线，随 GameLayout 映射战场和居民区。
-    terrain: "map_scene",
-    springTerrain: "map_scene_spring_road_v2",
-    straightTerrain: "map_scene_straight_road_v1",
+    terrain: "map_scene_straight_road_v1",
     // 直道主图上下单独烘入的地表延展行数。与 bake-straight-road.mjs 的成品配准对应。
     straightEdgeRows: { north: 208, south: 326 },
     dayTint: "#ffffff", nightTint: "#9ca9bd",

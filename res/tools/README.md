@@ -10,7 +10,7 @@
 | `hd2d/prepare-production.mjs` | 显式裁切、统一母画布/足点、保留UI抗锯齿和皮肤专用九宫格 |
 | `hd2d/prepare-native-prefabs.mjs` | 仅同步制作贴图和种子；保留现有.meta，原生prefab由Laya菜单保存 |
 | `hd2d/extract-road-corridor.mjs` | 从历史独立路图提取通行走廊，生成 RoadGeometry.ts |
-| `hd2d/fit-village-map.mjs` | 由 `prepare-production.mjs` 调用，配准整图到现有通行走廊和城门，并逐行检查土路覆盖 |
+| `hd2d/bake-straight-road.mjs` | 由当前直道底图和木牌原稿烘焙进入生产配方的地表 |
 | `build-building-layouts.mjs`、`build-enemy-layouts.mjs` | 从实际原生prefab生成运行布局与时间轴引用 |
 | `build-resources.mjs` | 原图与裁边一致性校验、图集外扩、阶段白名单和正式工程同步 |
 | `resource-bundles.mjs` | 七类资源与两个阶段的分配 |

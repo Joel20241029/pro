@@ -129,7 +129,7 @@ export class UiWidgets {
         this.image(cell, "icon_action_dot", cell.width - right - size, top, size).name = name;
     }
     /** 图片含字，统一挂在按钮右上角；名单条目同时给文本预留标签宽度。 */
-    personRibbon(button: Laya.Sprite, frame: "tag_recommended" | "tag_favorite", listRow = false, keepCellCorner = false) {
+    personRibbon(button: Laya.Sprite, frame: "tag_favorite", listRow = false, keepCellCorner = false) {
         const face = button.getChildByName("buttonFace") as Laya.Sprite, width = listRow ? 110 : 94;
         const inset = keepCellCorner ? UI.cellActionDot.clearRight : 10;
         const ribbon = this.image(face, frame, button.width - width - inset, listRow ? 7 : -10, width, 34);

@@ -59,18 +59,4 @@ export function prepareVillageMotion({root, work, assets, run, importImage, clip
             clip(name,frames,3,'building-parts','detached crop detail');
         }
     }
-    const torch=find('deco_torch'), source=raw(torch), flameRows=25, flameRect=[0,0,torch.width,flameRows];
-    const fireFrames=['deco_torch'];
-    for (const [index,amount] of [3,-3].entries()) {
-        const data=Buffer.from(source), wave=ripple(source,torch.width,flameRect,amount,false);
-        wave.copy(data);
-        const id='torch_burn_'+(index+1), input=path.join(work,id+'.rgba');
-        fs.writeFileSync(input,data);
-        derive(id,run(['-size',torch.width+'x'+torch.height,'-depth','8','rgba:'+input,'png:-']),torch.width,torch.height,torch,
-            {category:'decorations',pivot:torch.pivot});
-        fireFrames.push(id);
-    }
-    clip('torch_burn',fireFrames,6,'decorations','detached gate torch flame');
-    const house=find('hd_house_body_0');
-    derive('hd_village_window_glow',run(['-size','28x20','radial-gradient:rgba(255,197,66,0.85)-rgba(255,174,40,0)','png:-']),28,20,house);
 }

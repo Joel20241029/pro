@@ -144,40 +144,26 @@ test('AnySize pages end at the last padded slot and rotation preserves the logic
   }
  }
 });
-test('the full-size terrain uses one village atlas page and keeps its gate alignment',()=>{
- const {LAYOUT}=require(path.join(process.env.DAIDAI_TEST_BUILD,'view/config/HudConfig'));
+test('village publishes a single current terrain page',()=>{
  const {WORLD_ART}=require(path.join(process.env.DAIDAI_TEST_BUILD,'view/config/WorldArtConfig'));
- const table=JSON.parse(fs.readFileSync(path.join(source,'bundles/map/frames.bin'), 'utf8'));
+ const table=JSON.parse(fs.readFileSync(path.join(source,'bundles/map/frames.bin'),'utf8'));
  const asset=recipe.assets.find(a=>a.id===WORLD_ART.terrain), frame=table.frames[asset.id];
- const fit=asset.provenance.registration;
- assert.equal(fit.referenceWidth,LAYOUT.width);
- assert.equal(fit.referenceTop,LAYOUT.referenceTop);
- assert.equal(fit.referenceGate,LAYOUT.referenceGate);
- assert.equal(fit.roadRows,593);
- assert(fit.minRoadMargin>=1);
  const sha=file=>require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex');
- assert.equal(fit.corridorSha256,sha(path.join(__dirname,'../src/config/RoadGeometry.ts')));
- assert.equal(asset.provenance.sourceHash,sha(path.join(source,asset.provenance.source)));
- assert.deepEqual(frame.sourceSize,{w:1122,h:1402});
- assert.deepEqual(frame.trimOffset,{x:0,y:0});
- assert.deepEqual(frame.pivot,asset.pivot);
+ assert.equal(asset.provenance.sourceHash,sha(path.join(source,asset.sourceSheet)));
  assert.equal(Object.values(table.frames).filter(f=>f.page===frame.page).length,1);
- assert.equal(table.pages.find(p=>p.id===frame.page).runtimeFile,'map/terrain_0.jpg');
- const jpg=fs.readFileSync(path.join(source,'bundles/map/terrain_0.jpg'));
+ assert.deepEqual(table.pages.filter(p=>p.id.startsWith('terrain')).map(p=>p.runtimeFile),['map/terrain_straight_0.jpg']);
+ const jpg=fs.readFileSync(path.join(source,'bundles/map/terrain_straight_0.jpg'));
  assert.equal(jpg.readUInt16BE(0),0xffd8);
- assert.equal(asset.provenance.treeCompositeHash,sha(path.join(source,asset.sourceSheet)));
- const retiredTrees=['deco_tree_oak','deco_tree_pine','shadow_tree','deco_apple_pair','deco_pear_pair',
-  'deco_blossom_ivory','deco_blossom_pink','deco_bush','deco_rocks'];
- for (const id of retiredTrees) assert(!table.frames[id] && !recipe.assets.some(entry=>entry.id===id),id);
- const reserves=['hd_part_brace','map_gate_lane','map_road','tile_ground_grass'];
- const retained = recipe.assets.filter(a=>!a.runtime).map(a=>a.id);
- for(const id of reserves)assert(retained.includes(id),id);
- for(const id of retained)assert(!table.frames[id],id);
+ for(const id of ['map_scene','map_scene_spring_road_v2','tag_recommended','hd_village_window_glow','deco_torch',
+  'deco_tree_oak','deco_tree_pine','shadow_tree','deco_apple_pair','deco_pear_pair',
+  'deco_blossom_ivory','deco_blossom_pink','deco_bush','deco_rocks'])
+     assert(!table.frames[id] && !recipe.assets.some(entry=>entry.id===id),id);
+ for(const entry of recipe.assets.filter(a=>!a.runtime))assert(!table.frames[entry.id],entry.id);
 });
 test('straight terrain keeps its wall alignment after adding ground-only display margins',()=>{
  const {WORLD_ART}=require(path.join(process.env.DAIDAI_TEST_BUILD,'view/config/WorldArtConfig'));
  const table=JSON.parse(fs.readFileSync(path.join(source,'bundles/map/frames.bin'),'utf8'));
- const frame=table.frames[WORLD_ART.straightTerrain];
+ const frame=table.frames[WORLD_ART.terrain];
  const {north,south}=WORLD_ART.straightEdgeRows;
  assert.equal(frame.sourceSize.w,1072);
  assert.equal(frame.sourceSize.h-north-south,1467);
