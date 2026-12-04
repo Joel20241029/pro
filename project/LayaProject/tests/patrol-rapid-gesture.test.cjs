@@ -18,7 +18,7 @@ test("the editable roof muzzle and the battle projectile launch at the same pixe
     }
 });
 
-test("rear drag crosses threshold before firing, can sweep outside the gate, and ends on release, cancellation, or empty clip", () => {
+test("the lower area accepts a tap or drag while the tactic button, cancellation, and reload block fire", () => {
     const old = global.Laya;
     class Point { setTo(x, y) { this.x = x; this.y = y; return this; } }
     class Rect { setTo(x, y, w, h) { Object.assign(this, { x, y, w, h }); } contains(x,y) { return this.x<=x && x<=this.x+this.w && this.y<=y && y<=this.y+this.h; } }
@@ -29,27 +29,37 @@ test("rear drag crosses threshold before firing, can sweep outside the gate, and
         pos(x,y) { this.x=x; this.y=y; }
         size(width, height) { this.width=width; this.height=height; }
         addChild(node) { node.parent = this; return node; }
+        addChildAt(node) { return this.addChild(node); }
+        getChildIndex() { return 0; }
         removeSelf() { this.parent = null; }
         globalToLocal(point) { return point; }
     }
     global.Laya = { Sprite, Point, Rectangle: Rect, Event: {}, InputManager: { cancelClick() {} } };
     try {
-        const roots = new Sprite(), world = roots.addChild(new Sprite()), aims = [];
+        const roots = new Sprite(), world = roots.addChild(new Sprite()), aims = [], taps = [];
         let stops = 0, slow = false;
         const game = { patrolRapidReady: true, aimPatrolRapid(...args) { aims.push(args); return true; },
+            firePatrolRapid(...args) { taps.push(args); return true; },
             stopPatrolRapid() { stops++; }, setPatrolAiming(active) { slow = active; }, get patrolAiming() { return slow; } };
         const art = { ready: () => true, applyFrame(node,id,size) { assert.equal(id,"fx_patrol_uh"); node.size(size,size); } };
-        const cue = new PatrolThrowCue(world, game, art), battle = { patrol: { rapid: {} } };
+        const cue = new PatrolThrowCue(world, game, art), battle = { patrol: { rapid: { direction: {x: 0, y: -1} } }, tactics: [{}] };
         const layout = new GameLayout({ windowWidth: 390, windowHeight: 844, statusBarHeight: 22 }, { width: 0, height: 0 });
         const cy = layout.gateY - RAPID_ROOF_LIFT;
         const ev = (x, y, id=1) => ({ stageX:x, stageY:y, touchId:id, stopPropagation(){} });
         cue.update(layout, battle, [], 0, false);
-        cue.down(ev(100, cy));
+        cue.down(ev(100, cy-1));
         assert.equal(cue.press, null);
         cue.down(ev(530, cy-40));
         assert.equal(cue.press, null, "the wider region is behind the gun");
-        cue.down(ev(530, layout.footerTop+1));
-        assert.equal(cue.press, null, "the footer stays available");
+        cue.down(ev(360, layout.footerTop+80));
+        assert.equal(cue.press, null, "even a disabled tactic button is excluded");
+        cue.down(ev(20, layout.footerTop+125));
+        cue.up(ev(20, layout.footerTop+125));
+        assert.equal(taps.length, 1);
+        assert.deepEqual(taps[0][0], {x: 0, y: -1});
+        cue.down(ev(290, layout.footerTop+80));
+        cue.up(ev(299, layout.footerTop+80));
+        assert.equal(taps.length, 1, "release over a protected button cannot fire");
         cue.down(ev(530, cy+165));
         assert.equal(slow,true);
         cue.move(ev(530, cy+169));
@@ -64,6 +74,7 @@ test("rear drag crosses threshold before firing, can sweep outside the gate, and
         cue.move(ev(680, layout.height-5));
         assert(aims[1][0].x<0 && aims[1][0].y<0);
         cue.up(ev(680, layout.height-5));
+        assert.equal(taps.length, 1, "releasing a real drag is not a second trigger");
         assert.equal(stops, 1);
         assert.equal(slow,false);
         assert.equal(cue.press, null);

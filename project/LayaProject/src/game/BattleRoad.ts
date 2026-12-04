@@ -1,5 +1,5 @@
 import { SPRING_PADS, SPRING_PATH, SPRING_PROFILE, SPRING_ROAD_V2 } from "../config/SpringRoadConfig";
-import { EXPANDED_PADS, SHOULDER_PADS, SPREAD_STRAIGHT_ENTRY_Y, SPREAD_STRAIGHT_PADS, STRAIGHT_PADS, STRAIGHT_ROAD, STRAIGHT_ROAD_V1, STRAIGHT_ROAD_V2, STRAIGHT_ROAD_V3, STRAIGHT_ROAD_V4, STRAIGHT_ROAD_V5 } from "../config/StraightRoadConfig";
+import { CENTERED_SIX_TOWER_PADS, EXPANDED_PADS, SHOULDER_PADS, SIX_TOWER_PADS, SPREAD_STRAIGHT_ENTRY_Y, SPREAD_STRAIGHT_PADS, STRAIGHT_PADS, STRAIGHT_ROAD, STRAIGHT_ROAD_V1, STRAIGHT_ROAD_V2, STRAIGHT_ROAD_V3, STRAIGHT_ROAD_V4, STRAIGHT_ROAD_V5, STRAIGHT_ROAD_V6, STRAIGHT_ROAD_V7 } from "../config/StraightRoadConfig";
 import { PATH, PADS, isStraightNight } from '../config/DefenseConfig';
 import type { GameState } from './GameState';
 import { ENEMIES, EnemyKind } from '../config/EnemyConfig';
@@ -64,7 +64,7 @@ function buildRoad(path: readonly RoadPoint[], profile: RoadRows, pads: readonly
 // 旧夜保留旧的进度轴、脚点、索敌塔位和道具目标。
 export const legacyRoad = buildRoad(PATH, ROAD_PROFILE, PADS);
 export const springRoad = buildRoad(SPRING_PATH, SPRING_PROFILE, SPRING_PADS);
-export type RoadVersion = typeof SPRING_ROAD_V2 | typeof STRAIGHT_ROAD_V1 | typeof STRAIGHT_ROAD_V2 | typeof STRAIGHT_ROAD_V3 | typeof STRAIGHT_ROAD_V4 | typeof STRAIGHT_ROAD_V5;
+export type RoadVersion = typeof SPRING_ROAD_V2 | typeof STRAIGHT_ROAD_V1 | typeof STRAIGHT_ROAD_V2 | typeof STRAIGHT_ROAD_V3 | typeof STRAIGHT_ROAD_V4 | typeof STRAIGHT_ROAD_V5 | typeof STRAIGHT_ROAD_V6 | typeof STRAIGHT_ROAD_V7;
 const straight = STRAIGHT_ROAD;
 function buildStraightRoad(entryY: number, pads: readonly RoadPoint[]) {
     return buildRoad([{ x: straight.center, y: entryY }, { x: straight.center, y: straight.wallY }],
@@ -75,9 +75,13 @@ export const straightRoad = buildStraightRoad(straight.entryY, STRAIGHT_PADS);
 export const expandedRoad = { ...straightRoad, pads: EXPANDED_PADS };
 export const shoulderRoad = { ...expandedRoad, pads: SHOULDER_PADS };
 export const spreadStraightRoad = buildStraightRoad(SPREAD_STRAIGHT_ENTRY_Y, SPREAD_STRAIGHT_PADS);
+export const sixTowerRoad = { ...spreadStraightRoad, pads: SIX_TOWER_PADS };
+export const centeredSixTowerRoad = { ...spreadStraightRoad, pads: CENTERED_SIX_TOWER_PADS };
 export type BattleRoad = ReturnType<typeof buildRoad>;
 export const { length: PATH_LENGTH, pointAt, onBattleRoad, roadFootprintBounds } = legacyRoad;
 export function roadFor(version?: RoadVersion): BattleRoad {
+    if (version === STRAIGHT_ROAD_V7) return centeredSixTowerRoad;
+    if (version === STRAIGHT_ROAD_V6) return sixTowerRoad;
     if (version === STRAIGHT_ROAD_V5) return spreadStraightRoad;
     if (version === STRAIGHT_ROAD_V4) return shoulderRoad;
     if (version === STRAIGHT_ROAD_V3) return expandedRoad;
@@ -85,7 +89,8 @@ export function roadFor(version?: RoadVersion): BattleRoad {
     return version === SPRING_ROAD_V2 ? springRoad : legacyRoad;
 }
 
-export function isExpandedRoad(road: BattleRoad) { return road === expandedRoad || road === shoulderRoad || road === spreadStraightRoad; }
+export function isSixTowerRoad(road: BattleRoad) { return road === sixTowerRoad || road === centeredSixTowerRoad; }
+export function isExpandedRoad(road: BattleRoad) { return road === expandedRoad || road === shoulderRoad || road === spreadStraightRoad || isSixTowerRoad(road); }
 export function isStraightRoad(road: BattleRoad) { return road === straightRoad || isExpandedRoad(road); }
 
 /** 白天预览下一场开战。已开夜始终使用本夜快照。 */

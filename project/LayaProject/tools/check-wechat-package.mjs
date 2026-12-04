@@ -3,6 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { nativeResourcePlan, stages, verifyAstcPage } from '../../../res/tools/prepare-native-subpackages.mjs';
+import { checkHeroSideAssets } from '../../../res/tools/resource-bundles.mjs';
 // 首屏在微信主包，其余运行素材由微信按阶段下载。
 // 此处保守用目录原始字节校验，微信工具上传压缩量另记，不能混作同一数据。
 const BUDGET = { main: 4 * 1024 * 1024, total: 30 * 1024 * 1024 };
@@ -88,6 +89,8 @@ for (const [stage, dir] of Object.entries(roots)) {
     const category = stage === 'village' ? 'map' : 'enemies';
     const table = read(dir + '/' + category + '/frames.bin');
     const animations = read(dir + '/' + (stage === 'village' ? 'characters' : 'enemies') + '/animations.bin');
+    try { checkHeroSideAssets(Object.keys(table.frames), animations.animations); }
+    catch (error) { errors.push(error.message); }
     const stagePages = new Set(expected.filter(item => item.page).map(item => item.source));
     if (table.stage !== stage || table.pages.length !== stagePages.size || !table.pages.every(page => stagePages.delete(page.runtimeFile)))
         errors.push('原生图集页阶段归属不一致：' + stage);

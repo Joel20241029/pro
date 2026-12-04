@@ -162,7 +162,7 @@ export class StarterGuide {
     }
 }
 
-/** 新村准备阶段的单目标遮罩。绘制与拦截分别使用相同的四个矩形。 */
+/** 强引导默认只代理当前按钮，选人时把一个名单视口交给原生触摸。 */
 export class OpeningGuide extends Laya.Sprite {
     private shade = new Laya.Sprite();
     private tap = new Laya.Sprite();
@@ -287,12 +287,15 @@ export class OpeningGuide extends Laya.Sprite {
         if (this.text.text !== copy) this.text.text = copy;
         const lastRow = layout.safeBottom - this.note.height;
         const aboveTarget = top - this.note.height - CARD.gap;
-        const result = target?.name === "CardDrawDone" ? target.parent as Laya.Sprite : undefined;
-        const belowResult = result ? root.globalToLocal(result.localToGlobal(new Laya.Point(0, result.height))).y + CARD.gap : layout.safeBottom;
-        const aboveResult = result ? root.globalToLocal(result.localToGlobal(new Laya.Point())).y - this.note.height - CARD.gap : -Infinity;
-        // 优先放在结算框外，为三张首抽奖励留出阅读空间。
-        const y = belowResult <= lastRow ? belowResult : aboveResult >= layout.safeTop ? aboveResult
-            : !open ? lastRow : aboveTarget >= layout.safeTop ? aboveTarget : Math.min(lastRow, bottom + CARD.gap);
+        const familyAction = target?.name === "button:迎接孩子" || target?.name === "button:安排成家";
+        const heroCombine = target?.name === "HeroCombineAction";
+        const details = familyAction || heroCombine || target?.name === "CardDrawDone" ? target.parent as Laya.Sprite : undefined;
+        const belowDetails = details ? root.globalToLocal(details.localToGlobal(new Laya.Point(0, details.height))).y + CARD.gap : layout.safeBottom;
+        const aboveDetails = details ? root.globalToLocal(details.localToGlobal(new Laya.Point())).y - this.note.height - CARD.gap : -Infinity;
+        // 说明优先放在卡片之外，保留人选、头像、材料和费用的可见空间。
+        const y = belowDetails <= lastRow ? belowDetails : aboveDetails >= layout.safeTop ? aboveDetails
+            : familyAction || heroCombine ? layout.safeTop : !open ? lastRow
+                : aboveTarget >= layout.safeTop ? aboveTarget : Math.min(lastRow, bottom + CARD.gap);
         this.note.pos((root.width - this.note.width) / 2, y);
     }
 }

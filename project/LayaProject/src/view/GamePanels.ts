@@ -225,7 +225,7 @@ export class GamePanels implements PanelContext {
             drawTacticPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "person" || p.type === "ancestor")
             drawPersonDetailPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
-        else if (["people", "history", "partners"].includes(p.type))
+        else if (p.type === "people" || p.type === "history")
             drawPeoplePanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "dailyTasks")
             drawDailyTaskPanel(this, s, (task, date, icon) => this.onDailyClaim?.(task.kind, date, icon), this.layout.safeBottom - this.layout.safeTop);

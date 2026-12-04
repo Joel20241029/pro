@@ -27,6 +27,40 @@ function enemy(seq, progress, seed, hp = 100) {
         born: 0, slow: 0, slowTicks: 0, summoned: 0, walkDistance: 0 };
 }
 
+test('new Zhao return protects against aimed and splash attacks until the landing step', () => {
+    const { createGame } = read('game/VillageRules');
+    const { enemyPoint } = read('game/BattleRoad');
+    const s = createGame(31);
+    applyCommand(s, { type: 'NIGHT' });
+    s.wave.entries = [];
+    const battle = new BattleSimulation(s);
+    const at = battle.road.pads[0].y - battle.road.pointAt(0).y;
+    const spawn = (seq, progress) => Object.assign(enemy(seq, progress, seq, 250), { speed: 0, maxHp: 250,
+        roadVersion: s.night.roadVersion, roadLane: 0 });
+    const returning = spawn(1, at + 1), ground = spawn(2, at);
+    ground.hp = 100;
+    returning.zhaoLift = { start: 0, until: 2, damage: 9, route: { from: at + 1, to: at } };
+    battle.enemies = [returning, ground];
+    battle.poison = { targets: new Map([[1, { nextTick: 0, lastTick: 500 }]]), extraSeconds: 0 };
+    battle.step();
+    assert(battle.feedback.some(event => event.type === 'shot' && event.target === ground.seq));
+    assert(battle.feedback.filter(event => event.type === 'shot').every(event => event.hurt.every(e => e.seq !== returning.seq)));
+    assert.equal(returning.hp, 250);
+    assert(battle.poison.targets.get(1).nextTick > 0);
+    battle.detonate(enemyPoint(returning));
+    assert.equal(ground.hp, 0);
+    assert.equal(returning.hp, 250);
+    battle.step();
+    assert.equal(battle.outcome, null);
+    battle.step();
+    assert.equal(battle.zhaoReturnProtected(returning), false);
+    const landing = battle.feedback.find(event => event.type === 'zhaoFall');
+    assert.equal(landing.hurt[0].hp, 241);
+    const before = returning.hp;
+    battle.detonate(enemyPoint(returning));
+    assert.equal(returning.hp, Math.max(0, before - Math.floor(returning.maxHp * 55 / 100)));
+});
+
 test("Zhao recruits once, saves the selected hero, and leaves old night damage intact", () => {
     const s = village(ZHAO.recruitment.waves + 1);
     assert.throws(() => applyCommand(s, { type: "SELECT_HERO", id: ZHAO.actorId }), /尚未加入/);

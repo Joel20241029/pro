@@ -15,6 +15,7 @@ export type SpendDetails = {
     title: string;
     actionText: string;
     image: string;
+    avatarOnly?: boolean;
     detail?: string;
     coins?: number;
     quantity?: string;
@@ -27,6 +28,8 @@ export type Panel = {
     scroll?: number;
     /** 村委会中浏览的人选和今晚出战人选分开。回到名单仍显示原卡片和滚动位置。 */
     heroPreview?: HeroChoice;
+    /** 卡片的合成链接只滚动到对应的名册行，继续由玩家点原有合成按钮。 */
+    heroFocus?: HeroChoice;
     /** 立绘浮层只存在于当前英雄名册或资料页，关闭后保留本页的滚动与页签。 */
     heroPortrait?: HeroChoice;
     /** 播放游标只在本次打开期间存在，窗口重绘时也不会重放已发出的音效。 */
@@ -54,8 +57,6 @@ export type Panel = {
     tab?: number;
     /** 标签换页后为新的选中按钮延续松手动效，在本次渲染消费。 */
     tabFeedback?: boolean;
-    /** 家庭的成家、养育列表各自保留本次打开的滚动位置。 */
-    familyScroll?: [number?, number?];
     /** 商城打开期间分别保存消耗品与弹药列表的位置。 */
     shopScroll?: [number?, number?, number?];
     /** 玩法说明每一页保留各自的阅读位置。 */
@@ -67,7 +68,6 @@ export type Panel = {
     rosterFocus?: string;
     /** 电子厂满员时，在同一列表为此人选一位现任工人换下。 */
     rosterIncoming?: string;
-    a?: string;
 };
 /** 绘制模块只访问这些明确服务；current 由 GamePanels 唯一持有，滚动回调沿用同一个 Panel 对象。 */
 export interface PanelContext {

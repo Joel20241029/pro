@@ -44,7 +44,7 @@ export class PatrolSpin {
     private releaseAngle = 0;
 
     constructor(private stats: { damage: number; ticks: number }, wideImpact?: true, rhythm?: WaveRhythm,
-        readonly countdownEntry = false, readonly solo = false) {
+        readonly countdownEntry = false, readonly solo = false, readonly fastFlight = false) {
         const balance = rhythm === WAVE_RHYTHM.cardTuned ? CARD_BATTLE_BALANCE.patrol.spin : rhythm === WAVE_RHYTHM.rebalanced ? BATTLE_BALANCE.patrol.spin : null;
         const radius = balance?.radius ?? SPIN.radius;
         this.radius = wideImpact ? radius * (balance?.wideImpact ?? LIANG_INDULGENCE.radiusMultiplier) : radius;
@@ -104,7 +104,11 @@ export class PatrolSpin {
         this.target = { ...at };
         this.start = tick;
         const distance = Math.hypot(at.x - this.aimOrigin.x, at.y - this.aimOrigin.y);
-        this.flightTicks = Math.round((SPIN.flight + SPIN.flightByDistance * clamp(distance / 720)) / RULE.step);
+        const distanceShare = clamp(distance / SPIN.map.width);
+        const flight = this.fastFlight
+            ? SPIN.fastFlight.base + SPIN.fastFlight.byDistance * distanceShare
+            : SPIN.flight + SPIN.flightByDistance * distanceShare;
+        this.flightTicks = Math.round(flight / RULE.step);
         return true;
     }
 

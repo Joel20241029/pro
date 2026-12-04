@@ -1,7 +1,6 @@
 import { HERO_CARD_ROSTER } from "../../config/HeroCardConfig";
 import { sewingSlots } from "../../game/Growth";
 import { PATROL } from "../../config/PatrolConfig";
-import { person, canMarry } from "../../game/VillageRules";
 import { GameState, isElder, isAvailableAdult, isExploring, Person } from "../../game/GameState";
 import { expeditionNightsLeft } from "../../game/Expedition";
 import { RULE, TRAITS } from "../../game/GameConfig";
@@ -24,9 +23,8 @@ export function drawPeoplePanel(ctx: PanelContext, s: GameState, p: Panel, safeH
     const staffing = ctx.game.battle?.base ?? s, towers = staffing.towers;
     const canStaff = day || s.phase === "NIGHT" && !!ctx.game.battle;
     const roster = p.type === "people";
-    if (roster || p.type === "history" || p.type === "partners") {
+    if (roster || p.type === "history") {
         let list: Person[] = s.people;
-        const selecting = p.type === "partners" && !!p.a;
         const rosterTab = p.tab ?? 0;
         const targetTower = p.rosterTarget === "tower" ? p.index : undefined;
         const factoryWorkers = roster && day ? list.filter(q => q.job === "SEWING") : [];
@@ -45,11 +43,6 @@ export function drawPeoplePanel(ctx: PanelContext, s: GameState, p: Panel, safeH
             else list = list.slice(0, RULE.historyCap);
             title = "村落家谱";
             sub = `累计诞生 ${s.legacy.births} 人，荣休 ${s.legacy.retirees} 人。珍藏 ${s.favorites.length}/${RULE.favoriteCap}。`;
-        }
-        if (p.type === "partners") {
-            list = s.people.filter(q => p.a ? canMarry(s, person(s, p.a), q) : s.people.some(other => canMarry(s, q, other)));
-            title = p.a ? "选择另一半" : "选择成家村民";
-            sub = "只列出可成家的成年单身男女，双方须未退休。\n直系亲属、兄弟姐妹不能成家。";
         }
         const rosterTop = 166;
         const listTop = roster && incoming ? rosterTop + 56 : rosterTop;
@@ -100,7 +93,7 @@ export function drawPeoplePanel(ctx: PanelContext, s: GameState, p: Panel, safeH
         }
         if (!list.length) {
             const message = p.type === "history" ? rosterTab === 1 ? "暂无珍藏的先辈" : "村民寿终后会记入家谱"
-                : p.type === "partners" ? "暂无符合条件的单身男女" : "暂时没有在册村民";
+                : "暂时没有在册村民";
             const empty = ctx.ui.label(box, message, UI.inset, box.height / 2 - 72, UI.contentWidth, 32, C.muted, false, 144);
             empty.name = "emptyState";
             empty.align = "center";
@@ -108,9 +101,7 @@ export function drawPeoplePanel(ctx: PanelContext, s: GameState, p: Panel, safeH
             return;
         }
         const { height: rowHeight, gap, actionY, actionH } = PEOPLE_ROW, rowStep = rowHeight + gap;
-        const context = selecting ? `为 ${person(s, p.a!).name} 选择另一半` : undefined;
-        if (context) ctx.ui.label(box, context, UI.inset, 109, UI.contentWidth, 26, C.ink, true, 43);
-        const top = roster ? listTop : p.type === "history" ? 183 : context ? 158 : 130;
+        const top = roster ? listTop : 183;
         const expanded = roster && canStaff && !incoming ? list.findIndex(q => q.id === p.preview && isAvailableAdult(s, q)) : -1;
         const rowCount = list.length + (expanded >= 0 ? 1 : 0);
         const rows = new ScrollList(UI.contentWidth, box.height - UI.inset - top, rowCount * rowStep - gap, p.scroll, offset => p.scroll = offset);
@@ -192,14 +183,9 @@ export function drawPeoplePanel(ctx: PanelContext, s: GameState, p: Panel, safeH
             const entry = residentListItem(ctx, row, desc, portrait, () => {
                 if (p.type === "history")
                     ctx.open({ type: "ancestor", id: q.id, back: p });
-                else if (selecting) {
-                    if (p.preview !== q.id) { p.preview = q.id; ctx.refresh(); }
-                }
-                else if (p.type === "partners") ctx.open({ type: "partners", a: q.id, back: p });
                 else
                     ctx.open({ type: "person", id: q.id, back: p });
             }, roster ? q.job : undefined);
-            if (selecting) ctx.ui.choiceState(entry, p.preview === q.id);
             if (p.type === "history") {
                 const favorite = s.favorites.includes(q.id);
                 if (favorite) ctx.ui.personRibbon(entry, "tag_favorite", true);
@@ -242,23 +228,6 @@ export function drawPeoplePanel(ctx: PanelContext, s: GameState, p: Panel, safeH
                     ctx.ui.cellActionBadge(entry, "JobPersonActionHint");
                 return;
             }
-            if (p.type === "partners" && !p.a) {
-                const ready = !blocked && day && Number.isSafeInteger(s.nextFamily + 1);
-                ctx.ui.button(row, "选为第一位", buttonRight - 169, actionY, 169,
-                    () => ctx.open({ type: "partners", a: q.id, back: p }), C.gold, actionH, ready);
-                if (ready) ctx.ui.cellActionBadge(entry, "MarriagePartnerHint");
-                return;
-            }
-            if (!selecting) return;
-            const ready = !blocked && Number.isSafeInteger(s.nextFamily + 1);
-            ctx.ui.button(row, "确认成家", buttonRight - 178, actionY, 178, () => {
-                if (!ready || ctx.current !== p || p.pendingChoice || actionHintsBlocked(ctx.game)) return;
-                const a = p.a!, b = q.id;
-                p.pendingChoice = { accepted: next => next.families.some(f => f.partners.includes(a) && f.partners.includes(b)),
-                    back: previous?.back ?? { type: "families", tab: 0 } };
-                ctx.send({ type: "FAMILY", a, b });
-            }, C.gold, actionH, ready);
-            if (ready) ctx.ui.cellActionBadge(entry, "MarriageActionHint");
         });
         return;
     }

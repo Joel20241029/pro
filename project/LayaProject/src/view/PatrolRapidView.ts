@@ -1,7 +1,7 @@
 import { PATROL, PATROL_ACTOR_FRAMES } from "../config/PatrolConfig";
 import type { BattleSimulation } from "../game/BattleSimulation";
 import type { RoadPoint } from "../game/BattleRoad";
-import { RAPID_ROOF_LIFT } from "./PatrolThrowCue";
+import { drawPatrolAimArrow, RAPID_ROOF_LIFT } from "./PatrolThrowCue";
 import { AnchoredTip } from "./AnchoredTip";
 import type { GameLayout } from "./GameLayout";
 import type { SpriteFrames } from "./SpriteFrames";
@@ -13,7 +13,9 @@ type Gun = NonNullable<NonNullable<BattleSimulation["patrol"]>["rapid"]>;
 // The flash, return stroke and smoke all finish within one normal firing interval.
 const CANNON = {
     canvasWidth: 228, boreX: 88, boreY: -80,
-    recoilDistance: 9, recoilSeconds: .16, flashSeconds: .075, smokeSeconds: .22
+    recoilDistance: 9, recoilSeconds: .16, flashSeconds: .075, smokeSeconds: .22,
+    // 箭头从枪口外开始，缩短旋甩的箭身以免遮住城门和首批怪物。
+    aimArrowScale: .7,
 };
 const PROFILE_ANGLE = Math.atan2(CANNON.boreY, CANNON.boreX);
 
@@ -95,17 +97,7 @@ export class PatrolRapidView {
         const g = this.fx.graphics; g.clear();
         const foot = this.root.graphics; foot.clear();
         foot.drawEllipse(x, y + this.stand.height - this.stand.pivotY - 4, 43, 8, "rgba(62,34,41,.25)", null, 0);
-        if (aim) {
-            // 空心箭尖沿弹道指向前方，两翼从枪口闪光之外开始。
-            const wing = 14, gap = 24, tip = 48;
-            const chevron = [
-                ux * gap - uy * wing, uy * gap + ux * wing,
-                ux * tip, uy * tip,
-                ux * gap + uy * wing, uy * gap - ux * wing
-            ];
-            g.drawLines(mx, my, chevron, "#673c49", 9);
-            g.drawLines(mx, my, chevron, "#ffc453", 5);
-        }
+        if (aim) drawPatrolAimArrow(g, mx, my, ux, uy, 0, CANNON.aimArrowScale);
         const smoke = this.shotAge / CANNON.smokeSeconds;
         if (smoke < 1) {
             const distance = PATROL.rapid.muzzleDistance - CANNON.recoilDistance + 25 * smoke;
@@ -148,7 +140,7 @@ export class PatrolRapidView {
         this.ammo.text = rapid.reloadRemaining > 0 ? `补弹 ${Math.ceil(rapid.reloadRemaining)} 秒` : `余弹 ${rapid.ammo} / ${rapid.capacity}`;
         if (showHint) {
             this.hintBounds.setTo(x, y - PATROL.rapid.muzzleDistance - 8, 0, 0);
-            if (!this.hint.visible) this.hint.show("按住枪架或后方，后拉瞄准", () => ({ node: this.root, bounds: this.hintBounds }));
+            if (!this.hint.visible) this.hint.show("点下方开炮，后拉连射", () => ({ node: this.root, bounds: this.hintBounds }));
             this.hint.advance(dt);
         } else if (this.hint.visible) this.hint.hide();
     }

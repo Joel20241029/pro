@@ -1,7 +1,7 @@
 import { TOWER_AMMO, TOWER_BUILD_COINS } from "../config/DefenseConfig";
 import { SHOP_PRODUCTS } from "../config/ShopConfig";
 import { GameSession, Pause } from "../game/GameSession";
-import { GameState, isAvailableAdult, ownsTowerAmmo, Person } from "../game/GameState";
+import { GameState, isAvailableAdult, ownsTowerAmmo, type Family, type Person } from "../game/GameState";
 import { birthUnavailableReason, canMarry } from "../game/VillageQueries";
 import { gateCapacity, sewingSlots, repairCost, residentialUpgradeReason, upgradeCost, upgradeUnavailableReason } from "../game/Growth";
 import { replacementOperators } from "../game/VillageJobs";
@@ -23,11 +23,12 @@ export function jobVacancyHints(s: GameState, blocked: boolean) {
     const ready = !blocked && s.phase === "DAY" && s.people.some(q => q.job === "WAITING" && isAvailableAdult(s, q));
     return { SEWING: ready && s.people.filter(q => q.job === "SEWING").length < sewingSlots(s.factory.level) };
 }
-/** 家庭入口与两个标签共用可执行条件；红点由当前可办事项决定。 */
-export function familyActionHints(s: GameState, blocked: boolean, identifyOnlyPair = false) {
-    const hints = { marriage: false, nurture: false, onlyPair: null as [Person, Person] | null };
+/** 家庭入口、预览和操作共用首个符合条件的人选。遍历沿用村民和家庭的存档顺序。 */
+export function familyActionHints(s: GameState, blocked: boolean) {
+    const hints = { marriage: false, nurture: false, pair: null as [Person, Person] | null, birthFamily: undefined as Family | undefined };
     if (blocked || s.phase !== "DAY") return hints;
-    hints.nurture = Number.isSafeInteger(s.nextPerson + 1) && s.families.some(f => birthUnavailableReason(s, f.id) === null);
+    if (Number.isSafeInteger(s.nextPerson + 1)) hints.birthFamily = s.families.find(f => birthUnavailableReason(s, f.id) === null);
+    hints.nurture = !!hints.birthFamily;
     if (!Number.isSafeInteger(s.nextFamily + 1)) return hints;
     const partnered = new Set<string>();
     for (const family of s.families) for (const id of family.partners) partnered.add(id);
@@ -35,10 +36,9 @@ export function familyActionHints(s: GameState, blocked: boolean, identifyOnlyPa
     for (let i = 0; i < singles.length; i++) {
         for (let j = i + 1; j < singles.length; j++) {
             if (!canMarry(s, singles[i], singles[j])) continue;
-            if (hints.marriage) { hints.onlyPair = null; return hints; }
             hints.marriage = true;
-            if (!identifyOnlyPair) return hints;
-            hints.onlyPair = [singles[i], singles[j]];
+            hints.pair = [singles[i], singles[j]];
+            return hints;
         }
     }
     return hints;

@@ -1,6 +1,6 @@
 import { ENEMIES } from "../config/EnemyConfig";
 import { RULE } from "../config/RuleConfig";
-import { SUMMON_CHARGE, tacticEffects } from "../config/TacticConfig";
+import { PERCENT_TACTIC_DAMAGE, SUMMON_CHARGE, tacticEffects } from "../config/TacticConfig";
 import { legacyRoad, type BattleRoad } from "./BattleRoad";
 import type { Enemy } from "./BattleSimulation";
 
@@ -41,9 +41,10 @@ export function contactTime(unit: RoadStep, target: EnemyRoadStep, size: Readonl
 /** 临时冲锋队列。位移、命中和可见足点共用同一坐标，不进村民名册或存档。 */
 export class SummonCharge {
     private age = 0;
-    private readonly bossDamagePercent = new Map<number, number>();
+    private readonly hitPercent = new Map<number, number>();
     readonly villagers: SummonedVillager[];
-    constructor(private readonly road: BattleRoad = legacyRoad, private readonly spec: ReturnType<typeof tacticEffects>["summon"] = SUMMON_CHARGE) {
+    constructor(private readonly road: BattleRoad = legacyRoad, private readonly spec: ReturnType<typeof tacticEffects>["summon"] = SUMMON_CHARGE,
+        private readonly percentCombat = false) {
         const C = this.spec;
         this.villagers = Array.from({ length: C.count }, (_, index) => {
             // 用与阵列人数互质的步长遍历横向与速度分位；错开顺序，重播不消耗村庄随机数。
@@ -90,12 +91,14 @@ export class SummonCharge {
         for (const { time, unit, step, target } of contacts) {
             const enemy = target.enemy;
             if (unit.retired || enemy.hp <= 0) continue;
-            if (ENEMIES[enemy.kind].boss) {
-                const prior = this.bossDamagePercent.get(enemy.seq) ?? 0;
-                if (prior >= C.bossMaxPercent) continue;
-                const next = prior + C.bossHitPercent;
+            const boss = ENEMIES[enemy.kind].boss;
+            if (boss || this.percentCombat) {
+                const prior = this.hitPercent.get(enemy.seq) ?? 0;
+                const limit = boss ? C.bossMaxPercent : PERCENT_TACTIC_DAMAGE.summonOrdinary;
+                if (prior >= limit) continue;
+                const next = boss ? prior + C.bossHitPercent : limit;
                 enemy.hp -= Math.floor(enemy.maxHp * next / 100) - Math.floor(enemy.maxHp * prior / 100);
-                this.bossDamagePercent.set(enemy.seq, next);
+                this.hitPercent.set(enemy.seq, next);
             } else enemy.hp = 0;
             unit.retired = true;
             const dx = step.to.x - step.from.x, dy = step.to.y - step.from.y, t = time / (step.end || 1);

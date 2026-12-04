@@ -37,6 +37,7 @@ export interface FieldActor {
     rules?: { range: number; radius: number; splashTargets: number };
     auraRadius?: number;
     audience?: { targets: number; multiplier: number };
+    singleParalysis?: boolean;
 }
 type Phase = "waiting" | "entering" | "active" | "retreating" | "resting";
 type Member = { id: HeroChoice; actor: FieldActor; slot: number; phase: Phase; until: number;
@@ -64,7 +65,7 @@ function profile(id: HeroChoice, actor: FieldActor, action: NonNullable<ReturnTy
     const interval = id === SONGLEI.actorId ? SONGLEI.interval * action.electricInterval : HERO.duel.interval * heroEffects.bottleInterval;
     return { windup: melee.windupRange * action.meleeReach, hit: melee.hitRange * action.meleeReach,
         delay: Math.ceil(ticks(interval) * HERO.strikeFrames[0] / HERO.attackFrames) * RULE.step,
-        radius: 0, count: action.meleeSideTargets, sweep: HERO.sweepCos };
+        radius: 0, count: actor.singleParalysis ? 0 : action.meleeSideTargets, sweep: HERO.sweepCos };
 }
 
 export function fieldTour(id: HeroChoice, team: boolean, scale: number) {
@@ -244,7 +245,7 @@ export class HeroScheduler {
                 }
                 const boss = ENEMIES[enemy.kind].boss;
                 const damage = actor.damage * (id === HERO.actorId && boss ? HERO.duel.bossMultiplier * heroEffects.bottleBossBoost : 1);
-                const control = id === ZHAO.actorId || id === SONGLEI.actorId;
+                const control = id === ZHAO.actorId || id === SONGLEI.actorId && (!actor.singleParalysis || enemy.paralyzedUntil === undefined);
                 const w = HERO_FIELD.priority;
                 const handoff = this.members.some(other => other !== m && other.phase === "active" &&
                     other.until <= tick + ticks(HERO_FIELD.handoffWindow) && other.target === enemy.seq);

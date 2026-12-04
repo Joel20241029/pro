@@ -39,7 +39,7 @@ export function drawPatrolPanel(ctx: PanelContext, s: GameState, panel: Panel, a
         title: "旋甩", body: `每次 ${amount(spinStats.damage)} 伤害，每 ${secondsAtBattlePace(spinStats.seconds, nightPace(s.night))} 秒就绪。松手后投出一人。落点圈内所有敌人受到相同伤害。`
     });
     if (rapidRank) details.push({
-        title: "连发", body: `每发 ${amount(patrolRapidDamage(rapidStats.damage, s.wave?.rhythm))} 伤害，${amount(patrolRapidCapacity(level, s.wave?.rhythm))} 发/仓，每秒 ${patrolRapidNumbers(s.wave?.rhythm).shotsPerSecond} 发。松手保留余弹，打空后 ${patrolReloadSeconds(current, s.wave?.rhythm)} 秒补满。`
+        title: "连发", body: `点下方空白处开一炮，后拉瞄准连射。每发 ${amount(patrolRapidDamage(rapidStats.damage, s.wave?.rhythm))} 伤害，${amount(patrolRapidCapacity(level, s.wave?.rhythm))} 发/仓，每秒 ${patrolRapidNumbers(s.wave?.rhythm).shotsPerSecond} 发。松手保留余弹，打空后 ${patrolReloadSeconds(current, s.wave?.rhythm)} 秒补满。`
     });
     if (!details.length) details.push({ title: "出战条件", body: "抽到技能并选用后即可出征。" });
     if (panel.type === "patrolSkillInfo" && (panel.id === PATROL_MODE.spin || panel.id === PATROL_MODE.rapid)) {

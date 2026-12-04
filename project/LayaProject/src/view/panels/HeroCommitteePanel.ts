@@ -8,18 +8,18 @@ import { usesExpandedDefense } from "../../game/BattleRoad";
 import { zhaiyiDamage } from "../../game/ZhaiyiSortie";
 import { HERO_TEAM } from "../../config/HeroTeamConfig";
 import { HERO_CARD_ROSTER, HERO_CARDS } from "../../config/HeroCardConfig";
-import { heroCardSpendReady, heroDiscovered, heroIsElder, heroStarCardCost } from "../../game/HeroCollection";
+import { heroCardSpendReady, heroDiscovered, heroInfoUnlocked, heroIsElder, heroStarCardCost } from "../../game/HeroCollection";
 import { heroAttackAt, selectedHeroes } from "../../game/HeroTeam";
 import { ERNAN } from "../../config/ErnanHeroConfig";
 import { ernanDamage } from "../../game/ErnanSortie";
 import { ZHAO } from "../../config/ZhaoHeroConfig";
 import { DELIVERY_HERO as DELIVERY } from "../../config/DeliveryHeroConfig";
 import { HERO, SONGLEI, ZHIZHUO_WHIRL } from "../../config/HeroConfig";
-import { HERO_SKILL_RULES, HERO_SKILLS as SKILL } from "../../config/HeroSkillConfig";
+import { HERO_SKILLS as SKILL, isHeroSkillRules, songleiChainChance } from "../../config/HeroSkillConfig";
 import type { GameState, HeroChoice } from "../../game/GameState";
 import { deliveryDamage, zhaoDamage } from "../../game/DeliverySortie";
 import { heroStrikeDamage } from "../../game/HeroSortie";
-import { RULE, nightPace, secondsAtBattlePace } from "../../config/RuleConfig";
+import { PERCENT_COMBAT_RULES_V1, RULE, nightPace, secondsAtBattlePace, usesPercentCombat } from "../../config/RuleConfig";
 import { ScrollList } from "../ScrollList";
 import { openCardShop } from "./CardDrawNavigation";
 import { C, UI } from "../UiTheme";
@@ -36,21 +36,23 @@ type RosterEntry = {
 const pressureActions = (s: GameState) => heroPressureAction(heroCombatMode(s.wave?.rhythm));
 const effects = (s: GameState) => straightHeroEffects(heroCombatMode(s.wave?.rhythm));
 const seconds = (s: GameState, duration: number) => secondsAtBattlePace(duration, nightPace(s.night));
-const usesNewSkills = (s: GameState) => !s.night || s.night.heroSkills === HERO_SKILL_RULES;
+const usesNewSkills = (s: GameState) => !s.night || isHeroSkillRules(s.night.heroSkills);
 const ROSTER: readonly RosterEntry[] = [
     { id: HERO.actorId, name: HERO.name, spritePrefix: HERO.spritePrefix,
         skill: ZHIZHUO_WHIRL.name,
         describe: (s, attack) => {
             const damage = attack ?? heroStrikeDamage(s.day, s.wave?.rhythm);
             const newSwing = !s.night || s.night.zhizhuoWhirl !== undefined;
+            const cappedWhirl = !s.night || s.night.zhizhuoWhirl === ZHIZHUO_WHIRL.rules;
             const sweepTargets = s.night?.zhizhuoWhirl === ZHIZHUO_WHIRL.legacyRules
                 ? `最多 ${ZHIZHUO_WHIRL.legacyTargets} 只圈内地面怪物` : "圈内所有地面怪物";
             const hits = newSwing ? ZHIZHUO_WHIRL.formerHitsPerSwing : 1;
             const bossDamage = Math.floor(damage * HERO.duel.bossMultiplier * (effects(s)?.bottleBossBoost ?? 1));
             if (usesNewSkills(s)) return [
                 `挥瓶命中并收招后有 ${SKILL.zhizhuo.chance}% 概率发动旋风，原地转 ${SKILL.zhizhuo.duration} 秒`,
-                `每秒扫 ${SKILL.zhizhuo.sweepsPerSecond} 次，击中圈内所有地面怪物，单次伤害 ${amount(Math.floor(damage * ZHIZHUO_WHIRL.damageMultiplier))}`,
-                `收招后冷却 ${SKILL.zhizhuo.cooldown} 秒，首领也能被扫中`
+                `每秒扫 ${SKILL.zhizhuo.sweepsPerSecond} 次，单次伤害 ${amount(Math.floor(damage * ZHIZHUO_WHIRL.damageMultiplier))}`,
+                cappedWhirl ? `一次旋风最多命中 ${ZHIZHUO_WHIRL.castTargets} 只圈内怪物，含首领` : "击中圈内所有地面怪物",
+                `收招后冷却 ${SKILL.zhizhuo.cooldown} 秒`
             ].join("\n");
             return [
                 `每 ${seconds(s, Math.round(HERO.duel.interval * (effects(s)?.bottleInterval ?? 1) / RULE.step) * RULE.step)} 秒${newSwing ? HERO.attackName : HERO.legacyAttackName}${pressureActions(s) ? "，可同时扫到附近怪物" : "，瞄准同一敌人"}`,
@@ -77,8 +79,12 @@ const ROSTER: readonly RosterEntry[] = [
         lore: DELIVERY.lore },
     { id: SONGLEI.actorId, name: SONGLEI.name, spritePrefix: SONGLEI.spritePrefix,
         skill: SONGLEI.attackName,
-        describe: (s, attack) => (usesNewSkills(s) ? [
-            `单棍伤害 ${amount(attack ?? heroStrikeDamage(s.day, s.wave?.rhythm, true, true))}，有 ${SKILL.songlei.chance}% 概率触发连锁`,
+        describe: (s, attack) => (usesPercentCombat(s.night) ? [
+            `每次只击中一只怪物，单棍伤害 ${amount(attack ?? heroStrikeDamage(s.day, s.wave?.rhythm, true, true))}`,
+            `命中有 ${SKILL.songlei.chance}% 概率麻痹，普通怪 ${SKILL.songlei.duration} 秒，首领 ${SKILL.songlei.bossDuration} 秒`,
+            "每只怪物最多被麻痹一次"
+        ] : usesNewSkills(s) ? [
+            `单棍伤害 ${amount(attack ?? heroStrikeDamage(s.day, s.wave?.rhythm, true, true))}，有 ${songleiChainChance(s.night?.heroSkills)}% 概率触发连锁`,
             `主目标麻痹 ${SKILL.songlei.duration} 秒，附近最多 ${SKILL.songlei.chainTargets} 只普通怪各麻痹 ${SKILL.songlei.chainDuration} 秒`,
             `首领麻痹 ${SKILL.songlei.bossDuration} 秒，恢复后有 ${SKILL.bossControlRecovery} 秒硬控间隔`
         ] : [
@@ -141,10 +147,12 @@ const ROSTER: readonly RosterEntry[] = [
     { id: XUCHAO.actorId, name: XUCHAO.name, spritePrefix: XUCHAO.spritePrefix, skill: XUCHAO.attackName,
         describe: (s, attack) => {
             const devour = XUCHAO_DEVOUR[s.night?.xuchao?.rules ?? XUCHAO_RULES];
+            const effect = s.night?.combatRules === PERCENT_COMBAT_RULES_V1
+                ? `吞噬并扣除 ${SKILL.xuchao.devourHpPercent}% 最大生命` : "直接吞噬";
             if (usesNewSkills(s)) return [
                 `能量波伤害 ${amount(attack ?? XUCHAO.damage)}。抵达战场后召出${XUCHAO.summon.name}，随后一同作战。`,
                 `发射时有 ${SKILL.xuchao.buffChance}% 概率让同伴攻速和伤害提高 ${SKILL.xuchao.buffBonus}%，持续 ${SKILL.xuchao.buffDuration} 秒`,
-                `双拳命中普通怪有 ${SKILL.xuchao.devourChance}% 概率吞噬，成功后冷却 ${SKILL.xuchao.devourCooldown} 秒。首领免疫。`
+                `双拳命中普通怪有 ${SKILL.xuchao.devourChance}% 概率${effect}。冷却 ${SKILL.xuchao.devourCooldown} 秒，首领免疫。`
             ].join("\n");
             return [
                 `单体能量波伤害 ${amount(attack ?? XUCHAO.damage)}。入夜后${XUCHAO.summon.name}随他出战。`,
@@ -167,26 +175,27 @@ const PORTRAIT = { width: 488, height: 572, artHeight: 332, inset: 25,
 
 export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, available: number) {
     const equipped = selectedHeroes(s);
-    const detail = ROSTER.find(hero => hero.id === (p.heroPreview ?? p.id) && heroDiscovered(s, hero.id));
+    const detail = ROSTER.find(hero => hero.id === (p.heroPreview ?? p.id) && heroInfoUnlocked(s, hero.id));
+    if (p.heroPortrait && !heroInfoUnlocked(s, p.heroPortrait)) delete p.heroPortrait;
     const section = p.tab ?? 0;
     const listHeight = Math.min(LAYOUT.viewport, Math.floor(available * LAYOUT.screenRatio),
         available - LAYOUT.listTop - LAYOUT.footer - LAYOUT.bottom);
     const box = ctx.modal("英雄名册", "", true,
         { width: LAYOUT.width, height: LAYOUT.listTop + listHeight + LAYOUT.footer });
     const canAct = () => ctx.current === p && !actionHintsBlocked(ctx.game);
-    const canPreview = () => canAct() && !p.heroPortrait && (!s.openingGuide || s.openingGuide.complete);
+    const canPreview = (id: HeroChoice) => canAct() && ctx.game.state === s && heroInfoUnlocked(s, id) &&
+        !p.heroPortrait && (!s.openingGuide || s.openingGuide.complete);
     const portraitButton = (hero: RosterEntry, parent: Laya.Sprite, x: number, y: number, width: number, height: number) => {
         const portrait = cardArt(ctx, parent, fullPortrait(hero), x, y, width, height);
-        if (canPreview()) {
+        if (canPreview(hero.id)) {
             portrait.name = `HeroPortrait:${hero.id}`;
             ctx.ui.bindClick(portrait, event => {
-                if (!canPreview()) return;
+                if (!canPreview(hero.id)) return;
                 event.stopPropagation();
                 p.heroPortrait = hero.id;
                 ctx.refresh();
             });
         }
-        return portrait;
     };
     const back = () => {
         if (detail) { p.heroPreview = undefined; p.id = undefined; p.tab = 0; ctx.refresh(); }
@@ -223,7 +232,7 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
         const life = collection?.living[hero.id];
         const count = collection?.cards[hero.id] ?? 0;
         const generation = collection?.generations[hero.id] ?? 0;
-        const opensAfter = HERO_CARD_ROSTER.find(entry => entry.actorId === hero.id)!.opensAfter;
+        const avatar = HERO_CARD_ROSTER.find(entry => entry.actorId === hero.id)!.portrait;
         const cost = life ? heroStarCardCost(life.stars) : HERO_CARDS.recruitCards;
         const attack = life ? heroAttackAt(hero.id, life.stars, s.wave?.rhythm) : undefined;
         const aging = !!life && heroIsElder(life);
@@ -245,9 +254,10 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
             }
             continue;
         }
-        const portrait = detail ? portraitButton(hero, card, 19, 15, 84, 82)
-            : portraitButton(hero, card, 24, 26, 140, 184);
-        if (aging) portrait.filters = [new Laya.ColorFilter().gray()];
+        const unlocked = heroInfoUnlocked(s, hero.id);
+        if (detail) portraitButton(hero, card, 19, 15, 84, 82);
+        else if (unlocked) portraitButton(hero, card, 24, 26, 140, 184);
+        else cardArt(ctx, card, avatar, 24, 26, 140, 184, C.petal, true);
         const textX = detail ? 112 : 182;
         const textWidth = rowWidth - textX - 24;
         const line = (text: string, y: number, color: string, size = 24, height = 31) => {
@@ -256,39 +266,47 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
             return label;
         };
         const lifeColor = life && life.years <= HERO_CARDS.warningYears ? C.red : C.muted;
-        line(hero.name, detail ? 15 : 22, C.ink, detail ? 30 : 36, 44);
-        const stats = line(life ? lifeText : s.completed < opensAfter
-            ? `守住第 ${opensAfter} 波后进入卡池` : "尚未合成", detail ? 62 : 68, lifeColor);
+        line(unlocked ? hero.name : "尚未合成", detail ? 15 : 22, C.ink, detail ? 30 : 36, 44);
+        const stats = line(life ? lifeText : unlocked ? "等待合成下一代" : "合成后解锁资料与立绘", detail ? 62 : 68, lifeColor);
         stats.name = "HeroLifeStats";
         if (!detail) {
             const nextAttack = life ? heroAttackAt(hero.id, life.stars + 1, s.wave?.rhythm) : undefined;
             const skill = hero.id === HERO.actorId && s.night && !s.night.zhizhuoWhirl ? HERO.legacyAttackName : hero.skill;
-            line(attack === undefined ? skill : `基础攻击 ${amount(attack)} · ${skill}`, 104, C.ink);
-            const progress = line(`同名卡 ${amount(count)} / ${amount(cost)}`, 139, count >= cost ? C.green : C.muted);
+            if (unlocked) line(attack === undefined ? skill : `基础攻击 ${amount(attack)} · ${skill}`, 104, C.ink);
+            const progress = line(`同名卡 ${amount(count)} / ${amount(cost)}`, unlocked ? 139 : 119, count >= cost ? C.green : C.muted);
             progress.name = "HeroCardProgress";
             const gap = 10, y = 174, width = (textWidth - gap * 2) / 3;
-            ctx.ui.button(card, "资料", textX, y, width, () => {
+            if (unlocked) ctx.ui.button(card, "资料", textX, y, width, () => {
+                if (!canAct() || ctx.game.state !== s) return;
                 p.heroPreview = hero.id; p.tab = 0; ctx.refresh();
             }, C.muted, 50);
             const action = life ? "升星" : "合成";
             const available = heroCardSpendReady(s, hero.id);
-            const cardAction = ctx.ui.button(card, action, textX + width + gap, y, width, () => {
-                if (!canAct() || !available) return;
-                ctx.confirmSpend({ title: `${action} · ${hero.name}`, actionText: `确认${action}`, image: `${hero.spritePrefix}_down_idle`,
+            const actionWidth = unlocked ? width : Math.min(186, textWidth);
+            const cardAction = ctx.ui.button(card, action, unlocked ? textX + width + gap : textX + (textWidth - actionWidth) / 2, y, actionWidth, () => {
+                if (!canAct() || ctx.game.state !== s || !available) return;
+                ctx.confirmSpend({ title: unlocked ? `${action} · ${hero.name}` : "合成英雄",
+                    actionText: `确认${action}`, image: unlocked ? `${hero.spritePrefix}_down_idle` : avatar, avatarOnly: !unlocked,
                     detail: life ? `${life.stars} 星 → ${life.stars + 1} 星 · 基础攻击 ${growthPreview(attack!, nextAttack!)}`
-                        : `第 ${generation + 1} 代加入村庄，初始寿命 ${HERO_CARDS.startingYears} 夜。`,
-                    quantity: `${hero.name}卡 ×${amount(cost)}`, showBadge: true },
+                        : unlocked ? `第 ${generation + 1} 代加入村庄，初始寿命 ${HERO_CARDS.startingYears} 夜。` : "合成后解锁英雄资料和高清立绘。",
+                    quantity: `${unlocked ? hero.name + "卡" : "同名英雄卡"} ×${amount(cost)}`, showBadge: true },
                 () => ctx.send({ type: "SPEND_HERO_CARDS", id: hero.id, stars: life?.stars ?? 0, generation }));
             }, C.gold, 50, canAct() && available);
             cardAction.name = life ? "HeroStarAction" : "HeroCombineAction";
             const armed = !!life && (selected || equipped.length < HERO_TEAM.limit);
-            const arm = ctx.ui.button(card, selected ? "移出" : "上阵", textX + (width + gap) * 2, y, width, () => {
-                if (!canAct() || !armed) return;
-                const ids = selected ? equipped.filter(id => id !== hero.id) : [...equipped, hero.id];
-                ctx.send({ type: "SET_HERO_TEAM", ids });
-            }, selected ? C.muted : C.green, 50, canAct() && armed);
-            arm.name = "HeroLineupAction";
+            if (unlocked) {
+                const arm = ctx.ui.button(card, selected ? "移出" : "上阵", textX + (width + gap) * 2, y, width, () => {
+                    if (!canAct() || !armed) return;
+                    const ids = selected ? equipped.filter(id => id !== hero.id) : [...equipped, hero.id];
+                    ctx.send({ type: "SET_HERO_TEAM", ids });
+                }, selected ? C.muted : C.green, 50, canAct() && armed);
+                arm.name = "HeroLineupAction";
+            }
             if (guiding && hero.id === HERO.actorId) list.revealRow(card.y + y, 50);
+            if (p.heroFocus === hero.id) {
+                list.revealRow(card.y, height);
+                delete p.heroFocus;
+            }
             if (available && canAct()) ctx.ui.cellActionBadge(card, "HeroCardActionHint");
         } else {
             card.graphics.drawLine(24, 108, rowWidth - 24, 108, C.trim, 2);
@@ -315,7 +333,7 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
         LAYOUT.listTop + listHeight + 18, buttonWidth, back, C.green, 52);
     done.name = "HeroRosterDone";
 
-    const preview = ROSTER.find(hero => hero.id === p.heroPortrait && heroDiscovered(s, hero.id));
+    const preview = ROSTER.find(hero => hero.id === p.heroPortrait && heroInfoUnlocked(s, hero.id));
     if (preview) {
         // 浮层挂在原名册上。遮罩接收点击，底下的列表、页签和关闭按钮保留原位置。
         const mask = new Laya.Sprite().size(box.width, box.height);
@@ -350,7 +368,5 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
         const art = ctx.ui.image(viewer, fullPortrait(preview), inset * 2,
             artTop + (windowHeight - figureHeight) / 2, width - inset * 4, figureHeight);
         art.name = "HeroPortraitFull";
-        const life = s.heroCards?.living[preview.id];
-        if (life && heroIsElder(life)) art.filters = [new Laya.ColorFilter().gray()];
     }
 }

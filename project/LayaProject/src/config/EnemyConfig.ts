@@ -33,9 +33,43 @@ export const FIXED_ENEMY_MOTION = {
     enemy_tuskking: { speed: 27.13, gate: 46 },
     enemy_shaman: { speed: 34.88, gate: 32 }
 } as const satisfies Record<EnemyKind, Pick<EnemyDefinition, "speed" | "gate">>;
+/** 固定移速按上版的 120% 取值，单位是每实际秒的地图位移。所有入场怪和首领援军共用。 */
+export const QUICK_ENEMY_SPEED = {
+    enemy_raider: 83.7, enemy_runner: 162.756, enemy_armored: 51.156, enemy_boar: 65.1, enemy_disruptor: 65.1,
+    enemy_chief: 41.856, enemy_commander: 39.528, enemy_wolfking: 79.056, enemy_tuskking: 32.556, enemy_shaman: 41.856
+} as const satisfies Record<EnemyKind, number>;
 /** 铁鬃、野猪和巫医沿用重型小怪的逐波生命成长。此分类仅作用于初始血量。 */
 export const HEAVY_ORDINARY: ReadonlySet<EnemyKind> = new Set<EnemyKind>(["enemy_armored", "enemy_boar", "enemy_disruptor"]);
 /** 延续原每 12 波一场的首领节奏；调整只影响之后生成的波次。 */
 export const BOSS_INTERVAL_NIGHTS = 12;
 /** 前 5 场依次展示全部首领，之后循环底型，外观单独组合。 */
 export const BOSS_ROTATION: readonly EnemyKind[] = ["enemy_chief", "enemy_commander", "enemy_wolfking", "enemy_tuskking", "enemy_shaman"];
+
+/** 新开的卡牌守夜按连续波数成长。中性首出血量取自 1.0.243，同种怪在登场后套用分段倍率。
+ * 后半段降低单波增幅以匹配升级成本。120 波后按幂次延续，增幅随波数递减。
+ * 如需再调此曲线，给后续新夜使用新规则标记，以便已开守夜按原参数续接。
+ */
+export const ENDLESS_ENEMY_HEALTH = {
+    rule: "STAGED_GROWTH_V1",
+    bands: [[12, 1.08], [24, 1.07], [60, 1.06], [120, 1.03]],
+    endlessPower: 1.5,
+    debutHp: {
+        enemy_raider: 136, enemy_runner: 48, enemy_armored: 243, enemy_boar: 171, enemy_disruptor: 171,
+        enemy_chief: 1610, enemy_commander: 2157, enemy_wolfking: 2300, enemy_tuskking: 6357, enemy_shaman: 5409
+    } satisfies Record<EnemyKind, number>
+} as const;
+
+function endlessHealthMultiplier(wave: number) {
+    let multiplier = 1, from = 1;
+    for (const [to, growth] of ENDLESS_ENEMY_HEALTH.bands) {
+        multiplier *= growth ** Math.max(0, Math.min(wave, to) - from);
+        from = to;
+    }
+    return multiplier * Math.max(1, wave / from) ** ENDLESS_ENEMY_HEALTH.endlessPower;
+}
+
+export function endlessEnemyMaxHp(kind: EnemyKind, wave: number, affixHealth: number) {
+    const debut = ENEMIES[kind].boss ? (BOSS_ROTATION.indexOf(kind) + 1) * BOSS_INTERVAL_NIGHTS : ENEMIES[kind].unlock;
+    const growth = endlessHealthMultiplier(wave) / endlessHealthMultiplier(debut);
+    return Math.round(ENDLESS_ENEMY_HEALTH.debutHp[kind] * growth * affixHealth);
+}

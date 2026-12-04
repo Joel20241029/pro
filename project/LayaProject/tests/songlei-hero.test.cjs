@@ -3,6 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const read = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
 const { HERO, SONGLEI, SLOWER_HERO_SORTIE } = read('config/HeroConfig');
+const { HERO_SKILLS } = read('config/HeroSkillConfig');
 const { RULE } = read('config/RuleConfig');
 const { RESOURCE_CONTRACT } = read('config/ResourceManifest');
 const { BattleSimulation, PATH_LENGTH, pointAt } = read('game/BattleSimulation');
@@ -92,9 +93,6 @@ test('electrical hit tries the furthest-progress living target and switches on p
 test('an enemy paralyzed on the crossing step waits at the gate while its neighbor moves', () => {
     assert.equal(SONGLEI.paralysis.seconds / RULE.battleSpeed, 2.4);
     assert.equal(SONGLEI.paralysis.bossSeconds / RULE.battleSpeed, 1);
-    // Find a published deterministic roll that triggers on the first contact.
-    let seed = 1;
-    while (appearanceSeed(0x50415241, seed, 8, hitTick, 0) % 100 >= SONGLEI.paralysis.chancePercent) seed++;
     const s = eligible();
     applyCommand(s, recruit); applyCommand(s, select); applyCommand(s, { type: 'NIGHT' }); delete s.night.roadVersion; delete s.night.heroFieldRules;
     s.wave.entries = [];
@@ -102,12 +100,15 @@ test('an enemy paralyzed on the crossing step waits at the gate while its neighb
     s.towers.forEach(tower => tower.operator = null);
     const battle = new BattleSimulation(s);
     Object.assign(battle.hero.position, pointAt(PATH_LENGTH - 20));
+    const crossingTick = battle.hero.strikeTicks[0];
+    let seed = 1;
+    while (appearanceSeed(0x50415241, seed, 8, crossingTick, 0) % 100 >= HERO_SKILLS.songlei.chance) seed++;
     const speed = 20;
-    const atGate = { ...monster(8, PATH_LENGTH - (hitTick + 1) * speed * RULE.step + .01, seed), speed };
+    const atGate = { ...monster(8, PATH_LENGTH - (crossingTick + 1) * speed * RULE.step + .01, seed), speed };
     const second = { ...monster(9, PATH_LENGTH - 180, 89), speed: 13 };
     battle.enemies = [atGate, second];
     const before = battle.gate;
-    while (battle.tick <= hitTick) battle.step();
+    while (battle.tick <= crossingTick) battle.step();
     assert(paralyzed(atGate, battle.tick));
     assert.equal(battle.gate, before);
     const progress = atGate.progress, neighbor = second.progress, until = atGate.paralyzedUntil;
@@ -118,7 +119,9 @@ test('an enemy paralyzed on the crossing step waits at the gate while its neighb
     assert(battle.gate < before);
     assert(!battle.enemies.includes(atGate));
 
-    const boss = monster(8, PATH_LENGTH - 40, seed, 'enemy_chief');
+    let legacySeed = 1;
+    while (appearanceSeed(0x50415241, legacySeed, 8, hitTick, 0) % 100 >= SONGLEI.paralysis.chancePercent) legacySeed++;
+    const boss = monster(8, PATH_LENGTH - 40, legacySeed, 'enemy_chief');
     const hero = new HeroSortie(9, true, SLOWER_HERO_SORTIE, true, SONGLEI.actorId);
     const point = pointAt(boss.progress);
     Object.assign(hero.position, point);
@@ -144,12 +147,13 @@ test('only electric contact is retained for the lightning lifespan without monst
     assert.equal(feedback.heroImpact(first.seq, 1.1), undefined);
 });
 
-test('all twenty Song Lei poses, eight clips and the prep portrait are in the native village contract', () => {
+test('Song Lei uses three baked directions and keeps his prep portrait in the village contract', () => {
     const { village } = RESOURCE_CONTRACT;
-    for (const direction of ['down', 'up', 'left', 'right']) {
+    for (const direction of ['down', 'up', 'right']) {
         const root = `hero_songlei_${direction}`;
         for (const suffix of ['idle', 'walk_0', 'walk_1', 'attack_0', 'attack_1']) assert(village.frames.includes(`${root}_${suffix}`));
         for (const action of ['walk', 'attack']) assert(village.clips.includes(`${root}_${action}`));
     }
+    assert(![...village.frames, ...village.clips].some(id => id.startsWith('hero_songlei_left_')));
     assert(village.frames.includes(SONGLEI.portrait));
 });

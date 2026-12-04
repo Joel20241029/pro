@@ -1,12 +1,16 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const load = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
-const { HERO_SKILLS: S } = load('config/HeroSkillConfig');
+const { HERO_SKILLS: S, HERO_SKILL_RULES, HERO_SKILL_RULES_V1 } = load('config/HeroSkillConfig');
 const { HERO, SONGLEI } = load('config/HeroConfig');
-const { RULE, NIGHT_PACE } = load('config/RuleConfig');
+const { RULE, NIGHT_PACE, PERCENT_COMBAT_RULES_V1 } = load('config/RuleConfig');
 const { appearanceSeed } = load('game/EnemySeed');
 const { roadFor } = load('game/BattleRoad');
 const { HeroSortie } = load('game/HeroSortie');
+const { BattleSimulation } = load('game/BattleSimulation');
+const { createGame, applyCommand } = load('game/VillageRules');
+const { generateWave } = load('game/WaveGenerator');
+const { validateState } = load('storage/StateValidation');
 const { DeliverySortie, deliveryEnemySlow } = load('game/DeliverySortie');
 const { ZhaiyiSortie, effectiveEnemyMaxHp } = load('game/ZhaiyiSortie');
 const { ErnanSortie } = load('game/ErnanSortie');
@@ -60,6 +64,42 @@ test('new launch controls share a real four-second boss recovery, and normal lig
     assert.equal(boss.enemy.hardControlReadyAt, boss.enemy.zhaoLift.until + clock(S.bossControlRecovery));
 });
 
+test('saved Songlei skill versions keep their own chance in solo and team battles', () => {
+    const tick = 96;
+    for (const ids of [[SONGLEI.actorId], [HERO.actorId, SONGLEI.actorId]]) {
+        const state = createGame(43);
+        state.day = 24;
+        state.legacy.bestNight = state.completed = state.day - 1;
+        state.wave = generateWave(state);
+        for (const id of ids) {
+            state.heroCards.living[id] = { generation: 1, stars: 1, years: 30, lived: 0 };
+            state.heroCards.generations[id] = 1;
+        }
+        applyCommand(state, { type: 'SET_HERO_TEAM', ids });
+        applyCommand(state, { type: 'NIGHT' });
+        assert.equal(state.night.heroSkills, HERO_SKILL_RULES);
+        delete state.night.combatRules;
+        for (const [rules, cutoff] of [[HERO_SKILL_RULES, 35], [HERO_SKILL_RULES_V1, 70]]) {
+            state.night.heroSkills = rules;
+            validateState(state);
+            const battle = new BattleSimulation(state);
+            assert(battle.strengthenedHeroSkills);
+            const song = battle.meleeHero(SONGLEI.actorId);
+            Object.assign(song.position, origin);
+            song.attackAt = tick - 1;
+            song.lockedTarget = 1;
+            for (const roll of [34, 35, 69, 70]) {
+                const [main, neighbor] = [foe(1), foe(2, 22)];
+                rollAt(main.enemy, 0x50415241, tick, roll, 0);
+                const contact = song.strike(tick, [main, neighbor], 0);
+                assert.equal(contact.electricChain?.length ?? 0, roll < cutoff ? 2 : 0);
+                assert.equal(main.enemy.paralyzedUntil, roll < cutoff ? tick + clock(S.songlei.duration) : undefined);
+                assert.equal(neighbor.enemy.paralyzedUntil, roll < cutoff ? tick + clock(S.songlei.chainDuration) : undefined);
+            }
+        }
+    }
+});
+
 test('the new ground procs roll once and apply integer-second statuses to the intended targets', () => {
     const delivery = new DeliverySortie(10, true, true, false, undefined, undefined, road, mode, 1, false, 1, clock);
     const tick = clock(2);
@@ -97,6 +137,31 @@ test('the new ground procs roll once and apply integer-second statuses to the in
     assert.equal(effectiveEnemyMaxHp(sour.enemy, tick + clock(S.zhaiyi.weaknessDuration)), 1000);
 });
 
+test('Songlei in current nights hurts only the locked target and cannot paralyze it twice', () => {
+    const s = createGame(19), id = SONGLEI.actorId;
+    s.heroCards.living[id] = { generation: 1, stars: 1, years: 30, lived: 0 };
+    s.heroCards.generations[id] = 1;
+    applyCommand(s, { type: 'SET_HERO_TEAM', ids: [id] });
+    applyCommand(s, { type: 'NIGHT' });
+    const song = new BattleSimulation(s).meleeHero(id), tick = 96;
+    Object.assign(song.position, origin);
+    const primary = foe(70), nearby = foe(71, 5);
+    song.lockedTarget = primary.enemy.seq;
+    rollAt(primary.enemy, 0x50415241, tick, S.songlei.chance - 1, 0);
+    const first = song.strike(tick, [nearby, primary], 0);
+    assert.deepEqual(first.hurt.map(e => e.seq), [primary.enemy.seq]);
+    assert.deepEqual(first.electricChain, [primary.at]);
+    assert.equal(nearby.enemy.hp, 1000);
+    assert.equal(nearby.enemy.paralyzedUntil, undefined);
+    const until = primary.enemy.paralyzedUntil;
+    const before = primary.enemy.hp;
+    rollAt(primary.enemy, 0x50415241, until + 1, 0, 0);
+    const second = song.strike(until + 1, [nearby, primary], 0);
+    assert.equal(second.electricChain, undefined);
+    assert.equal(primary.enemy.paralyzedUntil, until);
+    assert.equal(primary.enemy.hp, before - song.damage);
+});
+
 test('heavy blows honor their damage and target floor, devour honors probability and excludes bosses', () => {
     const tick = clock(5);
     const erbai = new ErbaiSortie(100, [], road, undefined, 1, 1, 1, true, 1, clock);
@@ -126,4 +191,51 @@ test('heavy blows honor their damage and target floor, devour honors probability
     assert.equal(blow(boss, tick + 1), false);
     assert.equal(blow(meal, tick + 1), true);
     assert.equal(caster.devourReadyAt, tick + 1 + clock(S.xuchao.devourCooldown));
+});
+
+test('the 1.0.247 devour deals percentage damage and leaves the kill cue off even for low health', () => {
+    const caster = new XuchaoSortie(6, { rules: XUCHAO_RULES, summonDamage: 30 }, road, 7, 36, 1, clock, NIGHT_PACE.normal, true);
+    Object.assign(caster.summon.position, origin);
+    caster.devourRandom.range = () => 0;
+    const impact = (target, tick) => {
+        caster.summonAttack = { start: tick - 4, hit: tick, finish: tick + 7, seq: target.enemy.seq, aim: target.at };
+        return caster.advanceSummon(tick, [target], { at: origin });
+    };
+    const ordinary = foe(52), boss = foe(53, 0, -18, 'enemy_chief');
+    assert.equal(impact(ordinary, 1).swallowed, false);
+    assert.equal(ordinary.enemy.hp, 500);
+    const ready = 1 + clock(S.xuchao.devourCooldown);
+    assert.equal(impact(boss, ready).swallowed, false);
+    assert.equal(boss.enemy.hp, 970);
+    assert.equal(impact(ordinary, ready).swallowed, false);
+    assert.equal(ordinary.enemy.hp, 0);
+});
+
+test('devour resumes its kill cue on new nights and old snapshots keep their own damage', () => {
+    const { XUCHAO } = load('config/XuchaoHeroConfig'), state = createGame(43), id = XUCHAO.actorId;
+    state.heroCards.living[id] = { generation: 1, stars: 1, years: 30, lived: 0 };
+    state.heroCards.generations[id] = 1;
+    applyCommand(state, { type: 'SET_HERO_TEAM', ids: [id] });
+    applyCommand(state, { type: 'NIGHT' });
+    const prior = structuredClone(state);
+    prior.night.combatRules = PERCENT_COMBAT_RULES_V1;
+    const { STRAIGHT_ROAD_V6 } = load('config/StraightRoadConfig');
+    prior.night.roadVersion = STRAIGHT_ROAD_V6;
+    for (const [snapshot, remaining] of [[state, 0], [prior, 500]]) {
+        validateState(snapshot);
+        const x = new BattleSimulation(snapshot).xuchao;
+        Object.assign(x.summon.position, origin);
+        x.devourRandom.range = () => 0;
+        const hit = (target, tick) => {
+            x.summonAttack = { start: tick - 4, hit: tick, finish: tick + 7, seq: target.enemy.seq, aim: target.at };
+            return x.advanceSummon(tick, [target], { at: origin });
+        };
+        const monster = foe(91), boss = foe(92, 0, -18, 'enemy_chief');
+        assert.equal(hit(boss, 1).swallowed, false);
+        assert(boss.enemy.hp > 0);
+        const result = hit(monster, 2);
+        assert.equal(monster.enemy.hp, remaining);
+        assert.equal(result.swallowed, remaining === 0);
+        assert.equal(x.devourReadyAt, 2 + clock(S.xuchao.devourCooldown));
+    }
 });

@@ -57,9 +57,10 @@ export class CombatPresentation {
                     this.patrolHits.set(event.enemy.seq, { started: this.clock, recoil });
                     if (recoil && event.enemy.hp <= 0) {
                         const death = FEEDBACK.patrolDeath;
+                        const air = battle.patrol?.spin?.fastFlight ? death.fastAir : death;
                         this.deathPositions.set(event.enemy.seq, event.at);
                         this.deaths.set(event.enemy.seq, { enemy: event.enemy, fatal: null, started: null,
-                            hop: { ...vector, at: this.clock, seconds: boss ? death.bossAirSeconds : death.airSeconds,
+                            hop: { ...vector, at: this.clock, seconds: boss ? air.bossAirSeconds : air.airSeconds,
                                 distance: boss ? death.bossDistance : death.distance, lift: boss ? death.bossLift : death.lift } });
                         this.flashes.delete(event.enemy.seq);
                         continue;
@@ -93,9 +94,10 @@ export class CombatPresentation {
             } else if (event.type === "blast" || event.type === "poison") {
                 event.hurt.forEach(enemy => this.immediateHit(enemy));
             } else if (event.type === 'zhouLove') {
+                const damaging = event.cleared || event.damaged === true;
                 for (const enemy of event.targets) {
-                    this.loveTargets.set(enemy.seq, { cleared: event.cleared, started: this.clock });
-                    if (event.cleared) this.immediateHit(enemy);
+                    this.loveTargets.set(enemy.seq, { cleared: damaging, started: this.clock });
+                    if (damaging) this.immediateHit(enemy);
                 }
             } else if (event.type === 'shot') {
                 this.shots.set(event.shot, event);
@@ -214,6 +216,8 @@ export class CombatPresentation {
         const event = this.shots.get(shot);
         if (!event) return { x: shot.x, y: shot.y }; // 现有Shot单独预览仍使用其原始落点。
         const alive = this.battle?.enemies.find(e => e.seq === event.target);
+        // 已结算的弹道仍飞到原位置，不能在回送期间跟住离地目标。
+        if (alive && this.battle?.zhaoReturnProtected?.(alive)) return shot;
         return alive ? enemyPoint(alive) : this.deathPositions.get(event.target) || { x: shot.x, y: shot.y };
     }
     /** 视觉落点使用活体或致死前的姿态快照，旁支飞来的子弹不会瞄准被压扁的残影。 */
@@ -231,7 +235,8 @@ export class CombatPresentation {
             if (this.retired.has(enemy.seq)) continue;
             const death = this.deaths.get(enemy.seq);
             if (death && death.started !== null) continue;
-            if (this.battle?.enemies.some(e => e.seq === enemy.seq) || this.deaths.has(enemy.seq)) this.flashes.set(enemy.seq, this.clock + FEEDBACK.flashSeconds);
+            const alive = this.battle?.enemies.find(e => e.seq === enemy.seq);
+            if ((alive && !this.battle?.zhaoReturnProtected?.(alive)) || this.deaths.has(enemy.seq)) this.flashes.set(enemy.seq, this.clock + FEEDBACK.flashSeconds);
             if (death?.fatal === shot) this.startDefeat(death);
         }
     }

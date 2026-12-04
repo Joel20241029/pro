@@ -9,7 +9,7 @@ const { HERO_CARD_ROSTER } = require(path.join(compiled, 'config/HeroCardConfig.
 const { heroDiscovered } = require(path.join(compiled, 'game/HeroCollection.js'));
 const { generateWave } = require(path.join(compiled, 'game/WaveGenerator.js'));
 const { BattleSimulation } = require(path.join(compiled, 'game/BattleSimulation.js'));
-const { FIXED_ENEMY_MOTION } = require(path.join(compiled, 'config/EnemyConfig.js'));
+const { FIXED_ENEMY_MOTION, QUICK_ENEMY_SPEED } = require(path.join(compiled, 'config/EnemyConfig.js'));
 const { validateState } = require(path.join(compiled, 'storage/StateValidation.js'));
 const { expeditionUnavailableReason, startExpedition } = require(path.join(compiled, 'game/Expedition.js'));
 
@@ -264,6 +264,7 @@ test('new-night clock slows the run without reintroducing per-wave or affix move
 
     const old = structuredClone(battle.base);
     delete old.night.paceRules;
+    delete old.night.combatRules;
     delete old.night.heroSkills;
     delete old.night.xuchao?.arrival;
     assert.equal(new BattleSimulation(old).normalPace, 3);
@@ -272,8 +273,9 @@ test('new-night clock slows the run without reintroducing per-wave or affix move
     invalid.night.paceRules = 'UNKNOWN';
     assert.throws(() => validateState(invalid), /节拍无效/);
 
-    const run = (day, affix, kind, legacy = false) => {
+    const run = (day, affix, kind, legacy = false, previous = false) => {
         const saved = structuredClone(legacy ? old : battle.base);
+        if (previous) delete saved.night.combatRules;
         saved.day = day;
         saved.wave.affix = affix;
         const b = new BattleSimulation(saved);
@@ -287,7 +289,9 @@ test('new-night clock slows the run without reintroducing per-wave or affix move
     };
     for (const [kind, stats] of Object.entries(FIXED_ENEMY_MOTION)) {
         const first = run(30, 'NONE', kind), late = run(100, 'STURDY', kind);
-        assert(Math.abs(first.speed - stats.speed) < 1e-9);
+        assert(Math.abs(first.speed - QUICK_ENEMY_SPEED[kind]) < 1e-9);
+        assert(Math.abs(first.speed - stats.speed * 1.2) < 1e-9);
+        assert(Math.abs(run(30, 'NONE', kind, false, true).speed - stats.speed) < 1e-9);
         assert.deepEqual([first.speed, first.gate], [late.speed, stats.gate]);
         assert.equal(late.gate, stats.gate);
         assert(late.hp > first.hp);

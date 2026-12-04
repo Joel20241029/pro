@@ -96,7 +96,7 @@ export class PatrolVisuals {
             ? PATROL_WAITING_SPREAD * Math.max(0, 1 - Math.abs(angle ?? 0) / SPREAD_BLEND_ANGLE) : 0;
         const actors = [...(pair ?? patrol?.units ?? []), ...landing];
         const ready = !!spin?.canGather && !blocked && this.game.patrolDragReady;
-        const sameAppearance = spin?.solo || battle.base.night?.patrolSpinEntry === PATROL_SPIN_TWIN;
+        const sameAppearance = spin?.solo || spin?.fastFlight || battle.base.night?.patrolSpinEntry === PATROL_SPIN_TWIN;
         actors.forEach((unit, i) => {
             const { root, body, focus } = this.nodes[i];
             root.visible = true;

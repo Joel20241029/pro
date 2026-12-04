@@ -4,7 +4,7 @@ import { EnemyLayout } from "./config/EnemyVisualConfig";
 import { Clip, validateSpriteStage } from "./SpriteResourceValidation";
 import { GAMEPLAY_ROOT, ResourceStage, STAGE_METADATA } from "../config/ResourceConfig";
 import { Person } from "../game/GameState";
-interface Frame { page: string; rect: { x: number; y: number; w: number; h: number }; sourceSize: { w: number; h: number }; trimOffset: { x: number; y: number }; pivot: { x: number; y: number }; groundContact?: { x: number; y: number }; nineSlice: { top: number; right: number; bottom: number; left: number; repeat: number; scale: number } | null; }
+interface Frame { page: string; rect: { x: number; y: number; w: number; h: number }; sourceSize: { w: number; h: number }; trimOffset: { x: number; y: number }; pivot: { x: number; y: number }; groundContact?: { x: number; y: number }; standingWidthRatio?: number; nineSlice: { top: number; right: number; bottom: number; left: number; repeat: number; scale: number } | null; }
 type PackedFrame = Frame & { rotated?: boolean };
 /** 高清预渲染二维合同：恢复源画布、共同足底与真实方向，九宫格保留原图的固定角和描边。 */
 export class SpriteFrames {
@@ -63,6 +63,7 @@ export class SpriteFrames {
                 const f = frames[id], r = f.rect, page = pages[f.page];
                 if (this.textures.has(id) || !page || !r || r.w <= 0 || r.h <= 0 || r.x < 0 || r.y < 0 || r.x + r.w > page.width || r.y + r.h > page.height || !f.sourceSize || !f.trimOffset || !f.pivot) throw new Error("图集帧不完整：" + id);
                 if ((f.rotated !== undefined && typeof f.rotated !== "boolean") || (f.rotated && f.nineSlice)) throw new Error("图集旋转标记不合法：" + id);
+                if (f.standingWidthRatio !== undefined && (!Number.isFinite(f.standingWidthRatio) || f.standingWidthRatio <= 0)) throw new Error("站姿画布比例不合法：" + id);
                 created.set(id, Laya.Texture.create(page, r.x, r.y, r.w, r.h, f.trimOffset.x, f.trimOffset.y, f.sourceSize.w, f.sourceSize.h, f.rotated === true));
                 logicalFrames.set(id, f.rotated ? { ...f, rect: { ...r, w: r.h, h: r.w } } : f);
             }
@@ -105,10 +106,10 @@ export class SpriteFrames {
         const height = size * f.sourceSize.h / f.sourceSize.w;
         sprite.size(size, height).pivot(f.pivot.x / f.sourceSize.w * size, f.pivot.y / f.sourceSize.h * height);
     }
-    /** 用固定参考图的可见高度换算母画布宽度，供同一角色所有朝向和步态共用。 */
+    /** 用固定站姿的原采样可见高度换算母画布宽度，供同一角色所有动作共用。 */
     widthForVisibleHeight(reference: string, height: number) {
         const f = this.contentBounds(reference);
-        return height * f.sourceSize.w / f.rect.h;
+        return f.standingWidthRatio === undefined ? height * f.sourceSize.w / f.rect.h : height * f.standingWidthRatio;
     }
     walk(character: string, direction: WalkDirection) { const pose = this.directions[character]?.[direction]; if (!pose) throw new Error(`未声明的方向：${character}/${direction}`); return pose; }
     enemyMirror(kind: string, dx: number) { return dx > 0 && this.enemyFacing[kind] === "LEFT"; }

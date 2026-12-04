@@ -1,11 +1,12 @@
 import { CARD_DRAW } from "../../config/CardDrawConfig";
 import type { HeroDrawCue } from "../../config/AudioConfig";
 import type { GameState } from "../../game/GameState";
-import { heroCardId } from "../../game/HeroCollection";
+import { heroCardId, heroCardSpendReady, heroInfoUnlocked } from "../../game/HeroCollection";
+import { actionHintsBlocked } from "../ActionHints";
 import { ScrollList } from "../ScrollList";
 import { C, UI } from "../UiTheme";
 import { amount, coinReason } from "../ViewText";
-import { cardDrawArt } from "./CardDrawCards";
+import { cardDrawArt, drawCardImage } from "./CardDrawCards";
 import type { Panel, PanelContext } from "./PanelContext";
 
 const MACHINE = "hero_egg_machine";
@@ -62,7 +63,7 @@ class EggStage extends Laya.Sprite {
     private eggs: { node: Laya.Sprite; card: Laya.Sprite; shell: Laya.Sprite; color: string; x: number; y: number; delay: number }[] = [];
     private readonly end: number;
 
-    constructor(ctx: PanelContext, width: number, height: number, portraits: readonly string[], started: number,
+    constructor(ctx: PanelContext, width: number, height: number, portraits: readonly ReturnType<typeof cardDrawArt>[], started: number,
         active: (elapsed: number) => boolean, done: () => void) {
         super();
         this.name = "HeroEggStage";
@@ -114,7 +115,7 @@ class EggStage extends Laya.Sprite {
             display.pos(cx, cy);
             display.graphics.drawRoundRect(-102, -119, 204, 238, 27, 27, 27, 27, "#fff1c9", "#eab450", 5);
             display.graphics.drawRoundRect(-91, -108, 182, 216, 20, 20, 20, 20, "#edd59f", "#b98958", 2);
-            ctx.ui.image(display, portrait, -88, -98, 176, 196);
+            drawCardImage(ctx, display, portrait.portrait, -88, -98, 176, 196, portrait.headOnly);
             this.portrait = display;
         }
         if (portraits.length > 1) {
@@ -122,7 +123,7 @@ class EggStage extends Laya.Sprite {
             const columns = Math.min(EGG_WAVE.columns, portraits.length);
             const spacing = Math.min(109, width * .83 / columns);
             const size = Math.min(67, spacing * .79, height * .15);
-            portraits.forEach((frame, index) => {
+            portraits.forEach((art, index) => {
                 const lane = index % EGG_WAVE.columns, row = Math.floor(index / EGG_WAVE.columns);
                 const x = cx + (lane - (columns - 1) / 2) * spacing;
                 const y = height * (.185 + row * .245);
@@ -136,7 +137,7 @@ class EggStage extends Laya.Sprite {
                 const card = this.batch.addChild(new Laya.Sprite());
                 card.name = `EggReveal:${index + 1}`;
                 card.graphics.drawRoundRect(-size / 2, -size * .58, size, size * 1.16, 9, 9, 9, 9, "#fff0c2", color, 4);
-                ctx.ui.image(card, frame, -size * .42, -size * .45, size * .84, size * .9);
+                drawCardImage(ctx, card, art.portrait, -size * .42, -size * .45, size * .84, size * .9, art.headOnly);
                 this.eggs.push({ node, card, shell, x, y, color, delay });
             });
         }
@@ -321,9 +322,9 @@ export function drawHeroDraw(ctx: PanelContext, s: GameState, p: Panel, availabl
             ctx.refresh();
         };
         center(ctx, box, CARD_DRAW.name + " · " + (last.starter ? "开局首抽" : CARD_DRAW.labels[last.size]), 104, 27, C.ink, 44, true);
-        const portraits: string[] = [];
+        const portraits: ReturnType<typeof cardDrawArt>[] = [];
         for (const entry of last.entries) {
-            const portrait = cardDrawArt(entry.id).portrait;
+            const portrait = cardDrawArt(s, entry.id);
             for (let i = 0, count = last.starter ? 1 : entry.count; i < count; i++) portraits.push(portrait);
         }
         box.addChild(new EggStage(ctx, width - 60, height - 275, portraits, motion.started, elapsed => {
@@ -352,18 +353,28 @@ export function drawHeroDraw(ctx: PanelContext, s: GameState, p: Panel, availabl
             p.scroll, offset => p.scroll = offset);
         box.addChild(list).pos(UI.inset, resultsTop);
         list.setVirtualRows(last.entries.length, resultStep, (index, row) => {
-            const reward = last.entries[index], art = cardDrawArt(reward.id);
+            const reward = last.entries[index], art = cardDrawArt(s, reward.id);
+            const hero = reward.id;
+            const freeNavigation = !s.openingGuide || s.openingGuide.complete;
+            const synthesis = heroCardId(hero) && freeNavigation && s.phase === "DAY" && !s.heroCards?.living[hero] && heroCardSpendReady(s, hero);
+            const details = heroCardId(hero) && heroInfoUnlocked(s, hero) && freeNavigation;
             row.name = `CardReward:${reward.id}`;
             row.size(UI.contentWidth - UI.scrollGutter, resultStep - 10);
             ctx.art.panel(row, "panel_card", row.width, row.height);
-            ctx.ui.image(row, art.portrait, 14, 14, 126);
+            drawCardImage(ctx, row, art.portrait, 14, 14, 126, 126, art.headOnly);
             const textX = 158, countX = row.width - 111, textWidth = countX - textX - 14;
-            ctx.ui.label(row, art.category + "卡", textX, 16, textWidth, 25, C.timber, true, 34);
+            ctx.ui.label(row, synthesis ? "英雄卡 · 去合成 ›" : details ? "英雄卡 · 查看资料 ›" : art.category + "卡",
+                textX, 16, textWidth, 25, C.timber, true, 34);
             const name = ctx.ui.label(row, art.name, textX, 53, textWidth, 34, C.ink, true, 46);
             name.wordWrap = false; name.overflow = Laya.Text.SHRINK;
             if (reward.learned) ctx.ui.label(row, heroCardId(reward.id) ? "首次获得" : "已学会", textX, 105, textWidth, 24, C.green, true, 33);
             const count = ctx.ui.label(row, `×${amount(reward.count)}`, countX, 51, 92, 35, C.ink, true, 52);
             count.align = "center"; count.wordWrap = false; count.overflow = Laya.Text.SHRINK;
+            if ((synthesis || details) && !actionHintsBlocked(ctx.game)) ctx.ui.bindClick(row, () => {
+                if (ctx.current !== p || ctx.game.state !== s || actionHintsBlocked(ctx.game)) return;
+                ctx.open(synthesis ? { type: "heroCommittee", heroFocus: hero, back: p }
+                    : { type: "heroCommittee", id: hero, back: p }, true);
+            });
         });
     } else {
         const message = ctx.game.error || "抽卡尚未完成";

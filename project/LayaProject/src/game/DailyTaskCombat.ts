@@ -40,7 +40,7 @@ export class DailyTaskCombat {
                 case "poison": this.countKills(event.hurt); break;
                 case "patrol":
                 case "summon": this.countKills([event.enemy]); break;
-                case "zhouLove": if (event.cleared) this.countKills(event.targets); break;
+                case "zhouLove": if (event.cleared || event.damaged) this.countKills(event.targets); break;
             }
         }
     }

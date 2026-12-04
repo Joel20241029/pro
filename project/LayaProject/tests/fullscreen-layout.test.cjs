@@ -6,7 +6,8 @@ const { GameLayout } = require(path.join(compiled, 'view/GameLayout.js'));
 const { HUD, LAYOUT } = require(path.join(compiled, 'view/config/HudConfig.js'));
 const { layoutVillage, VillageNavigation, towerLaunch, TOWER_VIEW, MOTION, distance } = require(path.join(compiled, 'view/VillageScene.js'));
 const { VillagerMotion } = require(path.join(compiled, 'view/VillagerMotion.js'));
-const { ProjectileMotion } = require(path.join(compiled, 'view/ProjectileMotion.js'));
+const { ProjectileMotion, PROJECTILE_STYLE } = require(path.join(compiled, 'view/ProjectileMotion.js'));
+const { RULE } = require(path.join(compiled, 'config/RuleConfig.js'));
 const { createGame, applyCommand } = require(path.join(compiled, 'game/VillageRules.js'));
 const { BattleSimulation } = require(path.join(compiled, 'game/BattleSimulation.js'));
 const { shoulderRoad } = require(path.join(compiled, 'game/BattleRoad.js'));
@@ -253,7 +254,7 @@ test('projectiles use resized muzzle and enemy body, preserve age and leave exac
         const p=m.poses.find(p=>p.shot===shot),from=towerLaunch(tower,kind,scene.pads);
         near(p.x,from.x);near(p.y,from.y);
         if(kind==='ARROW')near(p.rotation,Math.atan2(l.worldY(shot.y)-20-from.y,shot.x-from.x)*180/Math.PI);
-        b.tick=9;m.update(b,l,scene.pads);
+        b.tick=1+Math.ceil(PROJECTILE_STYLE[kind].flight/RULE.step);m.update(b,l,scene.pads);
         if(kind==='STONE'){near(p.x,shot.x);near(p.y,l.worldY(shot.y)-20);}
     }
     const a=new BattleSimulation(s), c=new BattleSimulation(s), l=layout(profiles[9]), {scene}=sceneAt(l);

@@ -1,4 +1,6 @@
-import { Person } from "../game/GameState";
+import { HERO_CARD_ROSTER } from "../config/HeroCardConfig";
+import { heroInfoUnlocked } from "../game/HeroCollection";
+import type { GameState, Person } from "../game/GameState";
 import { C } from "./UiTheme";
 /** 同一姓名格式用于名册、家庭、详情与驻塔；只给名字上色，说明文字保持自身层级。 */
 import { VILLAGER_QUALITY } from "../config/VillagerQuality";
@@ -32,7 +34,11 @@ export function reasonBesideCost(reason: string | null) {
     return reason?.startsWith("还缺 ") || reason === "尔币不足" ? null : reason;
 }
 
-/** 存档里的旧守夜简报以年写英雄寿命，显示时沿用其数值换成夜。 */
-export function displayVillageSummary(summary: string) {
-    return summary.replace(/还剩 (\d+) 年寿命/g, "还剩 $1 夜寿命");
+/** 新旧守夜简报一起控制奖卡身份，旧寿命单位统一显示为夜。 */
+export function displayVillageSummary(state: GameState) {
+    let text = state.summary.replace(/还剩 (\d+) 年寿命/g, "还剩 $1 夜寿命");
+    for (const hero of HERO_CARD_ROSTER) {
+        if (!heroInfoUnlocked(state, hero.actorId)) text = text.replace(`获得 ${hero.name}卡 ×1。`, "获得英雄卡 ×1。");
+    }
+    return text;
 }

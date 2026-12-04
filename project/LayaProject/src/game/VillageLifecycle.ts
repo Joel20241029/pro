@@ -8,6 +8,7 @@ import { autoAssignJobs, autoAssignNightDuties } from "./VillageJobs";
 import { requireRule, newId, pruneHistory, earnCoins } from "./VillageStateOps";
 import { migrateHeroCollection, resolveHeroVictory } from "./HeroCollection";
 import { advanceExpedition } from "./Expedition";
+import { migrateTowerLayout } from "./TowerLayout";
 /** 客满的定期来访已按原规则抽人并记入间隔，只把无法接纳的待办换成清晨消息。 */
 export function summarizeFullHouseVisit(s: GameState) {
     if (s.choices[0]?.kind !== "TRAVELER" || s.people.length < capacity(s)) return;
@@ -71,6 +72,7 @@ export function finishNight(s: GameState, gate: number, operators: (string | nul
     s.families = s.families.filter(f => !f.partners.some(id => departedIds.includes(id)));
     // 回村发生在本夜年龄结算之后、自动补位之前，返村这一夜仍不扣探索者寿命。
     advanceExpedition(s);
+    migrateTowerLayout(s);
     autoAssignJobs(s);
     autoAssignNightDuties(s);
     s.stats.retirees += retired.length;

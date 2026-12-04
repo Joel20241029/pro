@@ -5,6 +5,7 @@ import { clone, GameState, ownsTowerAmmo } from "./GameState";
 import { RULE } from "./GameConfig";
 import { nightPace } from "../config/RuleConfig";
 import { applyCommand, Command, createGame, finishNight } from "./VillageRules";
+import { migrateTowerLayout } from "./TowerLayout";
 import { LoadResult, SaveMode, SaveStore, type StoragePort } from "../storage/SaveStore";
 import { validateState } from "../storage/StateValidation";
 import { DeviceSettings } from "../storage/DeviceSettings";
@@ -473,6 +474,10 @@ export class GameSession {
         if (night.rewardDie !== undefined) next.rewardDie = night.rewardDie;
         next.night = null;
         next.phase = "DAY";
+        if (!next.towerLayout) {
+            migrateTowerLayout(next);
+            autoAssignNightDuties(next);
+        }
         migrateHeroCollection(next);
         refreshPlannedWave(next);
         // SaveStore publishes the state only after the same candidate has committed, including retries.
@@ -522,6 +527,9 @@ export class GameSession {
     }
     aimPatrolRapid(direction: RoadPoint, origin: RoadPoint = PATROL.rapid.origin, muzzleDistance: number = PATROL.rapid.muzzleDistance) {
         return this.patrolRapidReady && this.battle!.patrol!.rapid!.aim(direction, origin, muzzleDistance);
+    }
+    firePatrolRapid(direction: RoadPoint, origin: RoadPoint, muzzleDistance: number) {
+        return this.patrolRapidReady && this.battle!.patrol!.rapid!.fireOnce(direction, origin, muzzleDistance);
     }
     stopPatrolRapid() {
         if (this.battle?.patrol?.rapid) {

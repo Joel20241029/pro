@@ -1,17 +1,50 @@
 import { HERO_CARD_ROSTER } from "../../config/HeroCardConfig";
-import { HERO } from "../../config/HeroConfig";
+import { HERO, SONGLEI } from "../../config/HeroConfig";
+import { XUCHAO } from "../../config/XuchaoHeroConfig";
+import { DELIVERY_HERO } from "../../config/DeliveryHeroConfig";
+import { ZHAO } from "../../config/ZhaoHeroConfig";
+import { ERNAN } from "../../config/ErnanHeroConfig";
+import { ZHAIYI } from "../../config/ZhaiyiHeroConfig";
+import { ERBAI } from "../../config/ErbaiHeroConfig";
 import { PATROL_CARD_ART, PATROL_MODE } from "../../config/PatrolConfig";
 import { tacticDefinition } from "../../config/TacticConfig";
 import type { CardId } from "../../game/CardDraw";
+import { heroInfoUnlocked } from "../../game/HeroCollection";
+import type { GameState } from "../../game/GameState";
+import type { PanelContext } from "./PanelContext";
 
-export function cardDrawArt(id: CardId) {
+/** 按现有卡图实际不透明边界标注头部高度。只用于合成前的头像，高清立绘仍使用原帧。 */
+const CARD_HEAD_HEIGHT: Readonly<Record<string, number>> = {
+    [HERO.portrait]: 120 / 144, [DELIVERY_HERO.portrait]: 94 / 169, [SONGLEI.portrait]: 94 / 170,
+    [ZHAO.portrait]: 94 / 180, [ERNAN.portrait]: 102 / 180, [ZHAIYI.portrait]: 98 / 180,
+    [ERBAI.portrait]: 92 / 180, [XUCHAO.portrait]: 60 / 98
+};
+
+export function cardDrawArt(s: GameState, id: CardId) {
     if (id === PATROL_MODE.spin || id === PATROL_MODE.rapid)
         return { name: PATROL_CARD_ART[id].name, portrait: PATROL_CARD_ART[id].icon, category: "淡紫儿技能" as const };
     const hero = HERO_CARD_ROSTER.find(entry => entry.actorId === id);
-    if (hero) return {
-        ...hero, portrait: hero.actorId === HERO.actorId ? `portrait_${hero.spritePrefix}_full` : hero.portrait,
-        category: "英雄" as const
-    };
+    if (hero) {
+        const unlocked = heroInfoUnlocked(s, hero.actorId);
+        const full = unlocked && (hero.actorId === HERO.actorId || hero.actorId === XUCHAO.actorId);
+        return { name: unlocked ? hero.name : "未合成英雄", portrait: full ? `portrait_${hero.spritePrefix}_full` : hero.portrait,
+            headOnly: !unlocked,
+            category: "英雄" as const };
+    }
     const tactic = tacticDefinition(id);
     return { name: tactic.name, portrait: tactic.icon, category: "战技" as const };
+}
+
+export function drawCardImage(ctx: PanelContext, parent: Laya.Sprite, id: string, x: number, y: number, width: number, height = width, headOnly = false) {
+    if (!headOnly) return ctx.ui.image(parent, id, x, y, width, height);
+    const { rect } = ctx.art.contentBounds(id);
+    const headHeight = rect.h * CARD_HEAD_HEIGHT[id];
+    const scale = Math.min(width / rect.w, height / headHeight);
+    const visible = headHeight * scale;
+    const head = parent.addChild(new Laya.Sprite()).pos(x, y + (height - visible) / 2).size(width, visible);
+    head.name = "HeroCardHead";
+    head.mouseEnabled = false;
+    head.scrollRect = new Laya.Rectangle(0, 0, width, visible);
+    ctx.ui.image(head, id, 0, 0, width, rect.h * scale);
+    return head;
 }

@@ -37,6 +37,21 @@ const enemy = (seq, kind, progress, hp, speed = 0) => ({ seq, kind, progress, hp
     appearanceSeed: 42, born: 0, summoned: 0, slow: 0, slowTicks: 0, walkDistance: 0 });
 const castPoint = enemyPoint(enemy(0, 'enemy_raider', 120, 1));
 
+test('new blasts hurt healthy monsters by type and defeat only those whose remaining HP is exhausted', () => {
+    const s = createGame(52);
+    applyCommand(s, { type: 'NIGHT' });
+    const old = structuredClone(s);
+    delete old.night.combatRules;
+    for (const [snapshot, expected] of [[s, [45, 75, 0]], [old, [0, 0, 0]]]) {
+        const battle = new BattleSimulation(snapshot);
+        battle.enemies = ['enemy_raider', 'enemy_chief', 'enemy_armored'].map((kind, i) =>
+            Object.assign(enemy(i + 1, kind, 120, 100), { roadVersion: s.night.roadVersion, roadLane: 0 }));
+        battle.enemies[2].hp = 18;
+        battle.detonate(enemyPoint(battle.enemies[0]));
+        assert.deepEqual(battle.feedback[0].hurt.map(e => e.hp), expected);
+    }
+});
+
 test('blast purchase uses twenty current wins and reordered learned skills remain visible on old saves', () => {
     const s = state(19), t = tacticDefinition(BLAST_TACTIC);
     assert.deepEqual([t.name, t.unlockWaves, t.coins, t.usesPerNight, t.ticks], ['脚下有惊喜', 20, 92, 2, 60]);

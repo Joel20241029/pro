@@ -6,6 +6,7 @@ const { GameSession } = require(path.join(compiled, 'game/GameSession.js'));
 const { createGame, applyCommand } = require(path.join(compiled, 'game/VillageRules.js'));
 const { CONFIG_VERSION } = require(path.join(compiled, 'game/GameConfig.js'));
 const { LEGACY_TOWER_SLOT_COUNT, WAVE_RHYTHM } = require(path.join(compiled, 'config/DefenseConfig.js'));
+const { STRAIGHT_ROAD_V6 } = require(path.join(compiled, 'config/StraightRoadConfig.js'));
 const { waveDifficulty } = require(path.join(compiled, 'game/WaveDifficulty.js'));
 global.Laya = { Sprite: class {}, OpenDataContextView: class {}, Texture2D: class {} };
 const { drawBoot } = require(path.join(compiled, 'view/panels/SessionPanels.js'));
@@ -47,9 +48,10 @@ function assertNewVillage(game, storage) {
     assert.deepEqual(reopened.state, game.state); assert.equal(storage.writes.length, writes);
 }
 
-test('five-slot day and in-progress night saves grow to eight pads without changing the stored envelope or the active night', () => {
+test('five-slot day saves use six pads but an old active night keeps its original numbering', () => {
     for (const phase of ['DAY', 'NIGHT']) {
         const payload = createGame(7);
+        delete payload.towerLayout;
         const { generateWave } = require(path.join(process.env.DAIDAI_TEST_BUILD, 'game/WaveGenerator'));
         payload.wave = generateWave(payload, WAVE_RHYTHM.fixed);
         payload.towers[0].level = 4;
@@ -67,7 +69,10 @@ test('five-slot day and in-progress night saves grow to eight pads without chang
             assert.equal(wave.rhythm, WAVE_RHYTHM.cardTuned);
             assert.deepEqual(signature(wave.entries), signature(payload.wave.entries));
         } else assert.deepEqual(wave, payload.wave);
-        assert.deepEqual(loaded.state, { ...payload, wave, towers: [...payload.towers, ...Array.from({length:3}, () => ({ kind: null, level: 0, operator: null }))] });
+        const empty = { kind: null, level: 0, operator: null };
+        const towers = phase === 'DAY' ? [...payload.towers.slice(0, 4), empty, payload.towers[4]]
+            : [...payload.towers, empty, empty, empty];
+        assert.deepEqual(loaded.state, { ...payload, wave, towers, ...(phase === 'DAY' ? { towerLayout: STRAIGHT_ROAD_V6 } : {}) });
         assert.equal(store.villageId, 'existing-village');
         assert.equal(storage.writes.length, 0);
         assert.equal(storage.read(keys[0]), raw);
@@ -76,6 +81,55 @@ test('five-slot day and in-progress night saves grow to eight pads without chang
         assert.deepEqual(JSON.parse(storage.read(keys[1])).payload, loaded.state);
         assert.deepEqual(new SaveStore(storage).inspect(), loaded);
     }
+});
+
+test('eight-tower save keeps the side and staff, fills a same-side vacancy, and refunds only overflow once', () => {
+    const { TOWER_BUILD_COINS } = require(path.join(compiled, 'config/DefenseConfig'));
+    const { upgradeCost } = require(path.join(compiled, 'game/Growth'));
+    const payload = createGame(42);
+    delete payload.towerLayout;
+    const vacant = { kind: null, level: 0, operator: null };
+    payload.towers = payload.towers.map((t, i) => i === 2 ? vacant : t.kind ? t : { kind: 'ARROW', level: i, operator: null });
+    const moved = { kind: 'STONE', level: 3, operator: payload.people[4].id };
+    const surplus = { kind: 'ARROW', level: 5, operator: null };
+    payload.towers.push(moved, surplus);
+    const body = { ...JSON.parse(envelope(CONFIG_VERSION)), payload };
+    delete body.checksum;
+    const raw = canonical({ ...body, checksum: crc32(canonical(body)) });
+    const storage = new MemoryStore([raw, null]), store = new SaveStore(storage);
+    const loaded = store.inspect();
+    assert.equal(loaded.kind, 'ready');
+    const expectedRefund = TOWER_BUILD_COINS + [1, 2, 3, 4].reduce((sum, level) => sum + upgradeCost('TOWER', level).coins, 0);
+    assert.equal(loaded.state.coins, payload.coins + expectedRefund);
+    assert.deepEqual(loaded.state.towers, [payload.towers[0], payload.towers[1], moved, payload.towers[3], payload.towers[5], payload.towers[4]]);
+    assert.equal(loaded.state.towerLayout, STRAIGHT_ROAD_V6);
+    store.prepare(loaded.state); store.commit();
+    assert.deepEqual(new SaveStore(storage).inspect().state, loaded.state);
+    assert.equal(storage.read(keys[0]), raw);
+});
+
+test('a resumed eight-tower night waits for victory or retreat before migrating the village', () => {
+    const { finishNight } = require(path.join(compiled, 'game/VillageRules'));
+    const payload = createGame(43);
+    delete payload.towerLayout;
+    payload.towers.push({ kind: 'ARROW', level: 3, operator: payload.people[4].id }, { kind: null, level: 0, operator: null });
+    applyCommand(payload, { type: 'NIGHT' });
+    const body = { ...JSON.parse(envelope(CONFIG_VERSION)), payload };
+    delete body.checksum;
+    const raw = canonical({ ...body, checksum: crc32(canonical(body)) });
+    const storage = new MemoryStore([raw, null]), game = session(storage);
+    assert.equal(game.battle.road.pads.length, 8);
+    assert.equal(game.state.towerLayout, undefined);
+    const won = structuredClone(game.state);
+    finishNight(won, game.battle.gate, game.battle.operators, game.battle.base.towers);
+    assert.equal(won.phase, 'DAWN');
+    assert.equal(won.towerLayout, STRAIGHT_ROAD_V6);
+    assert.equal(won.towers[2].level, 3);
+    game.pause('CHOICE');
+    game.abandonNight();
+    assert.equal(game.state.phase, 'DAY');
+    assert.equal(game.state.towerLayout, STRAIGHT_ROAD_V6);
+    assert.equal(session(storage).state.towers[2].level, 3);
 });
 
 test('a prior annual-challenge save remains untouched until the player chooses to restart', () => {

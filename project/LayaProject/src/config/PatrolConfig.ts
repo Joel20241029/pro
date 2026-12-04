@@ -13,12 +13,16 @@ export const PATROL_CARD_ART = {
 export const PATROL_SPIN_COUNTDOWN = "AT_COUNTDOWN_END" as const;
 /** 体验版的单人规则仅供已开守夜续接。 */
 export const PATROL_SPIN_SOLO = "SOLO_COUNTDOWN" as const;
-/** 新夜两名同造型村民在倒计时后直接就位。一人留地，一人飞出，仍结算一次落点。 */
+/** 旧双人快照沿用原抛飞和怪物落地时序。一人留地，一人飞出，结算一次落点。 */
 export const PATROL_SPIN_TWIN = "TWIN_COUNTDOWN" as const;
-export type PatrolSpinEntry = typeof PATROL_SPIN_COUNTDOWN | typeof PATROL_SPIN_SOLO | typeof PATROL_SPIN_TWIN;
+/** 1.0.243 起双人出场沿用旧站位，松手至命中及击杀落地更快。开战时冻结此规则。 */
+export const PATROL_SPIN_FAST_TWIN = "FAST_TWIN_COUNTDOWN" as const;
+export type PatrolSpinEntry = typeof PATROL_SPIN_COUNTDOWN | typeof PATROL_SPIN_SOLO |
+    typeof PATROL_SPIN_TWIN | typeof PATROL_SPIN_FAST_TWIN;
 
 export function isPatrolSpinEntry(rule: unknown): rule is PatrolSpinEntry {
-    return rule === PATROL_SPIN_COUNTDOWN || rule === PATROL_SPIN_SOLO || rule === PATROL_SPIN_TWIN;
+    return rule === PATROL_SPIN_COUNTDOWN || rule === PATROL_SPIN_SOLO ||
+        rule === PATROL_SPIN_TWIN || rule === PATROL_SPIN_FAST_TWIN;
 }
 
 /** 复用村民的静止帧，供出征、速射和面板共用。调整顺序改变表现选人，不影响驻人或战斗。 */
@@ -68,6 +72,8 @@ export const PATROL = {
         house: { x: 190, y: 926 }, houseExit: { x: 224, y: 931 }, center: { x: 360, y: 910 },
         exitOffset: 9, shoulder: 43, orbitDepth: 19, walkSpeeds: [72, 78, 82, 87],
         flight: 1.7, flightByDistance: .55,
+        // 新双人夜的飞行时长按距离增长，常速约 500–670 毫秒。只改变落点结算所需步数。
+        fastFlight: { base: 1.2, byDistance: .4 },
         // 地图参考坐标横跨战场与村内。拖拽用 GameLayout 投影，伤害始终在参考坐标计算。
         map: { width: 720, top: 140, bottom: 1038 },
         // 新玩法启用的夜战从第 13 波加 3% 普通来敌生命，到第 30 波过渡为 5%。

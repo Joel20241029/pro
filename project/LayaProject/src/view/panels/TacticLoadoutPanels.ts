@@ -1,5 +1,5 @@
 import { DEFAULT_TACTIC, TACTICS, TACTIC_SLOTS, tacticDefinition } from "../../config/TacticConfig";
-import { nightPace } from "../../config/RuleConfig";
+import { nightPace, usesPercentCombat } from "../../config/RuleConfig";
 import { GameState } from "../../game/GameState";
 import { equippedTactics, nextTacticSlotReady, tacticRevealed, tacticUnavailableReason } from "../../game/Tactics";
 import { actionHintsBlocked } from "../ActionHints";
@@ -42,18 +42,19 @@ function roundMedallion(ctx: PanelContext, face: Laya.Sprite, icon: string, x: n
 
 export function drawTacticOverview(ctx: PanelContext, s: GameState, panel: Panel, available: number) {
     const equipped = equippedTactics(s), spec = LAYOUT.slot, day = s.phase === "DAY", blocked = actionHintsBlocked(ctx.game);
+    const pace = nightPace(s.night), percentCombat = usesPercentCombat(s.night);
     const slot = Math.min(panel.index ?? 0, equipped.length - 1), slotReady = !blocked && nextTacticSlotReady(s);
     const vacantSlot = !blocked && hasTacticForVacantSlot(s, equipped) ? equipped.indexOf(null) : -1;
     const height = Math.min(LAYOUT.height, available - LAYOUT.margin);
     const listTop = spec.top + spec.height + 57, rowHeight = 147, step = rowHeight + 12;
     const actionX = 416, actionY = 47, actionWidth = 153, actionHeight = 60;
     const box = ctx.modal("守村战技", "", true, { width: UI.panelWidth, height },
-        "点圆槽选要调整的位置，再从下方装配。点战技图案或名称可展开资料。");
+        "点圆槽选要调整的位置，再从下方装配。点「资料」查看战技效果。");
     if (panel.back) ctx.ui.backButton(box, () => ctx.open(panel.back!, true));
     compactLabel(ctx, box, "出战槽位", UI.inset, 110, 220, 34, 28, C.ink, true);
 
     for (let i = 0; i <= TACTIC_SLOTS.length; i++) {
-        const id = equipped[i], skill = id ? tacticDefinition(id, s.wave?.rhythm, nightPace(s.night)) : null, opened = i < equipped.length, active = i === slot;
+        const id = equipped[i], skill = id ? tacticDefinition(id, s.wave?.rhythm, pace, percentCombat) : null, opened = i < equipped.length, active = i === slot;
         const x = UI.inset + i * (spec.width + spec.gap);
         const card = ctx.ui.button(box, "", x, spec.top, spec.width, () => {
             if (ctx.current !== panel) return;
@@ -78,7 +79,7 @@ export function drawTacticOverview(ctx: PanelContext, s: GameState, panel: Panel
     const expandedId = panel.preview, detail = new Laya.Sprite();
     let detailHeight = 0;
     if (expandedId) {
-        const skill = tacticDefinition(expandedId, s.wave?.rhythm, nightPace(s.night)), known = tacticRevealed(s, expandedId);
+        const skill = tacticDefinition(expandedId, s.wave?.rhythm, pace, percentCombat), known = tacticRevealed(s, expandedId);
         detail.name = "TacticDetails";
         const section = panel.tab ?? 0;
         let y = 15;
@@ -118,7 +119,7 @@ export function drawTacticOverview(ctx: PanelContext, s: GameState, panel: Panel
 
     let y = 0;
     for (const [index, { id }] of TACTICS.entries()) {
-        const skill = tacticDefinition(id, s.wave?.rhythm, nightPace(s.night)), revealed = tacticRevealed(s, id);
+        const skill = tacticDefinition(id, s.wave?.rhythm, pace, percentCombat), revealed = tacticRevealed(s, id);
         const equippedAt = equipped.indexOf(id), expanded = expandedId === id;
         const removable = equippedAt === slot && slot > 0;
         const hasAction = revealed && day && (equippedAt < 0 || removable);
@@ -164,9 +165,9 @@ export function drawTacticOverview(ctx: PanelContext, s: GameState, panel: Panel
             arrow.graphics.drawLines(0, 0, [-10, -4, 0, 5, 10, -4], C.timber, 3);
             face.addChild(arrow);
         }
-        const summary = revealed ? skill.summary : "抽到后揭晓";
-        const copy = ctx.ui.label(face, summary, 137, 58, titleWidth, 25, C.muted, false, equippedAt >= 0 ? 44 : 66);
-        copy.valign = "middle"; copy.overflow = Laya.Text.SHRINK;
+        const copy = compactLabel(ctx, face, revealed ? expanded ? "收起资料" : "资料" : "抽到后揭晓",
+            137, 59, titleWidth, 38, 25, C.muted);
+        copy.valign = "middle";
         if (equippedAt >= 0) compactLabel(ctx, face, `✓ 已装第 ${equippedAt + 1} 槽`, 137, 106, titleWidth, 28, 24, C.green, true);
         const actionHint = hasAction && !blocked && !reason && !removable &&
             (!equipped[slot] || unread);

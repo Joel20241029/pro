@@ -119,9 +119,6 @@ export class XuchaoVisuals {
             if (battle!.strengthenedHeroSkills) {
                 const chest = buddy.y - height / 3;
                 g.drawEllipse(buddy.x, chest, height * .43 * pulse, height * .37, "rgba(245,178,38,.12)", "#efbe58", 3);
-                g.drawLines(at.x, at.y - height * LOOK.waveHeight,
-                    [0, 0, (buddy.x - at.x) / 2, (chest - at.y + height * LOOK.waveHeight) / 2 - 12,
-                        buddy.x - at.x, chest - at.y + height * LOOK.waveHeight], "#ffd875", 3);
             }
         }
         this.effects.visible = !!wave || tick < hero!.buffUntil;

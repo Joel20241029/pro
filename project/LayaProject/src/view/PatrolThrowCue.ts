@@ -5,6 +5,7 @@ import type { GameSession } from "../game/GameSession";
 import { patrolArc } from "../game/PatrolSpin";
 import type { GameLayout } from "./GameLayout";
 import type { SpriteFrames } from "./SpriteFrames";
+import { HUD } from "./config/HudConfig";
 
 // 矮寨门横梁距门脚约 53 逻辑像素，炮身转轴、射击起点和起手区均以这里为准。
 export const RAPID_ROOF_LIFT = 53;
@@ -21,8 +22,8 @@ export function rapidProjection(layout: GameLayout, ux: number, uy: number) {
 const LOOK = { dragThreshold: 12, arrowGap: 43, arrowMin: 66, arrowGrowth: 130,
     // 旋甩角色放大后，起手区仍覆盖头顶和两侧留白；松手后此矩形不再拦截屏幕。
     hitPaddingX: 76, hitAbove: 108, hitBelow: 35,
-    // 保留门楼前方的起手区。门后放宽到村内中段，避免盖住两侧塔的起手区和底栏。
-    rapidHalfWidth: 124, rapidAbove: 124, rapidRearHalfWidth: 240, rapidRearDepth: 258,
+    // 门楼前保留炮架热区，炮架往下使用整幅画面，下方操作控件优先。
+    rapidHalfWidth: 124, rapidAbove: 124,
     // 落地沿用 .72 表现秒；空砸沿用十颗小尘粒。群怪共用一团命中尘土。
     dustCount: 10, cueSeconds: .72, wordWidth: 173, hitWordScale: .66 } as const;
 // 单团尘云的手绘轮廓，按命中半径记录横向位置、地面纵深、扬起高度和两轴半径。
@@ -48,6 +49,18 @@ const DUST_FRONT = [
     { x: 1.11, depth: .08, rise: .24, rx: .28, ry: .21 }
 ] as const;
 const bound = (value: number) => Math.max(0, Math.min(1, value));
+
+/** 两种打法共用实心黄箭头。旋甩变化力度，机关枪使用固定箭身。 */
+export function drawPatrolAimArrow(g: Laya.Graphics, x: number, y: number, ux: number, uy: number, power: number, scale = 1) {
+    const gap = LOOK.arrowGap, tip = gap + LOOK.arrowMin + power * LOOK.arrowGrowth;
+    const neck = tip - (32 + 20 * power), head = 28 + 18 * power, shaft = 9 + 6 * power;
+    const points = [[gap, -3], [neck, -shaft], [neck - 4, -head], [tip, 0],
+        [neck - 4, head], [neck, shaft], [gap, 3]];
+    const vertices: number[] = [];
+    for (const [along, across] of points) vertices.push(scale * (along * ux - across * uy), scale * (along * uy + across * ux));
+    g.drawPoly(x, y, vertices, "#ffbc35", "#5c2d44", 10 * scale);
+    g.drawPoly(x, y, vertices, "#ffbc35", "#fff4cf", 5 * scale);
+}
 
 /** 每侧让出 25 逻辑像素，供最宽的两名待命村民留出净空。仅影响画面足点和起手热区。 */
 export const PATROL_WAITING_SPREAD = 25;
@@ -85,14 +98,15 @@ export function patrolPull(press: RoadPoint, touch: RoadPoint, center: RoadPoint
     return { power, ux, uy, x: center.x + ux * reach, y: center.y + uy * reach };
 }
 
-/** 手势只在待命的淡紫儿身上开始。箭头、轨迹点和尘粒共用绘图层。 */
+/** 旋甩从待命村民起手，机关枪从炮架及屏幕下方空白区起手。 */
 export class PatrolThrowCue {
     private aim = new Laya.Sprite();
     private dust = new Laya.Sprite();
     private touchRegion = new Laya.Rectangle();
     private rapidRearRegion = new Laya.Rectangle();
     private readonly hitArea: Laya.IHitArea = {
-        contains: (x, y) => this.touchRegion.contains(x, y) || (!!this.battle?.patrol?.rapid && this.rapidRearRegion.contains(x, y))
+        contains: (x, y) => this.touchRegion.contains(x, y) || (!!this.battle?.patrol?.rapid &&
+            this.rapidRearRegion.contains(x, y) && !this.overTacticButton(x, y))
     };
     private capture = new Laya.Sprite();
     private word?: Laya.Sprite;
@@ -102,7 +116,7 @@ export class PatrolThrowCue {
     private layout: GameLayout | null = null;
     private booth?: RoadPoint;
     private battle: BattleSimulation | null = null;
-    private press: { id: number; x: number; y: number } | null = null;
+    private press: { id: number; x: number; y: number; dragged: boolean } | null = null;
     private preview: ReturnType<typeof patrolPull> = null;
     private touchSurface: EventTarget | null = null;
     private readonly onTouchCancel = (event: Event) => {
@@ -133,7 +147,7 @@ export class PatrolThrowCue {
         // Laya 会沿按下时的目标派发拖拽，即使触点已经移动到 HUD 上。
         this.aim.on(Laya.Event.MOUSE_DRAG, this, this.move);
         this.aim.on(Laya.Event.MOUSE_UP, this, this.up);
-        this.aim.on(Laya.Event.MOUSE_DRAG_END, this, this.up);
+        this.aim.on(Laya.Event.MOUSE_DRAG_END, this, this.dragEnd);
         this.capture.name = "PatrolDragCapture";
         this.capture.mouseEnabled = true;
         this.capture.zIndex = 100;
@@ -153,11 +167,14 @@ export class PatrolThrowCue {
         if (rapid) this.placeRapidHitRegion(layout);
         else if (spin) this.placeHitRegion(layout, spin.actors, spin.countdownEntry && !spin.solo ? PATROL_WAITING_SPREAD : 0);
         if (!this.hitArea.contains(point.x, point.y, this.aim) || (!rapid && !spin?.gather())) return;
-        this.press = { id: event.touchId, x: point.x, y: point.y };
+        this.press = { id: event.touchId, x: point.x, y: point.y, dragged: false };
         this.game.setPatrolAiming(true);
         const root = this.world.parent as Laya.Sprite;
         this.capture.size(root.width, root.height);
-        root.addChild(this.capture);
+        // 连射时拦住空白区的第二个触点，战技和暂停仍在触摸层之上。
+        this.capture.zIndex = rapid ? this.aim.zIndex : 100;
+        if (rapid) root.addChildAt(this.capture, root.getChildIndex(this.aim) + 1);
+        else root.addChild(this.capture);
         // 系统取消未移动的触点时，Laya 不会向起手节点派发拖拽结束。
         this.touchSurface = event.nativeEvent?.type === "touchstart" ? event.nativeEvent.target : null;
         this.touchSurface?.addEventListener("touchcancel", this.onTouchCancel);
@@ -174,6 +191,7 @@ export class PatrolThrowCue {
             const dx = this.press.x - point.x, dy = this.press.y - point.y, distance = Math.hypot(dx, dy);
             // 扫过起点时没有稳定的方向，保留上一发朝向直到手指移出中心。
             if (distance >= LOOK.dragThreshold) {
+                this.press.dragged = true;
                 this.rapidAim = { x: dx / distance, y: dy / distance };
                 const ray = rapidProjection(layout, this.rapidAim.x, this.rapidAim.y);
                 this.game.aimPatrolRapid(ray.direction, ray.origin, ray.muzzleDistance);
@@ -191,8 +209,19 @@ export class PatrolThrowCue {
     }
     private up(event: Laya.Event) {
         if (!this.press || event.touchId !== this.press.id) return;
-        if (this.battle?.patrol?.rapid) {
+        const rapid = this.battle?.patrol?.rapid;
+        if (rapid) {
+            const layout = this.layout!, press = this.press;
+            const point = this.world.globalToLocal(this.p.setTo(event.stageX, event.stageY));
+            const tap = !press.dragged && Math.hypot(point.x - press.x, point.y - press.y) < LOOK.dragThreshold &&
+                this.hitArea.contains(point.x, point.y, this.aim) && event.nativeEvent?.type !== "touchcancel";
             this.cancel();
+            if (tap) {
+                const roof = layout.gateY - RAPID_ROOF_LIFT, ref = layout.referenceY(roof);
+                const dx = rapid.direction.x, dy = layout.worldY(ref + rapid.direction.y) - roof;
+                const length = Math.hypot(dx, dy), ray = rapidProjection(layout, dx / length, dy / length);
+                this.game.firePatrolRapid(ray.direction, ray.origin, ray.muzzleDistance);
+            }
             event.stopPropagation();
             return;
         }
@@ -200,6 +229,11 @@ export class PatrolThrowCue {
         const at = this.landingTarget(), angle = this.angle;
         this.cancel();
         if (at) this.game.throwPatrol(at, angle);
+    }
+    private dragEnd(event: Laya.Event) {
+        if (event.touchId !== this.press?.id) return;
+        if (this.battle?.patrol?.rapid) this.cancel();
+        else this.up(event);
     }
     private landingTarget(): RoadPoint | null {
         if (!this.preview) return null;
@@ -228,10 +262,15 @@ export class PatrolThrowCue {
         const origin = PATROL.rapid.origin;
         const roofY = layout.gateY - RAPID_ROOF_LIFT, frontTop = Math.max(layout.mapTop, roofY - LOOK.rapidAbove);
         this.touchRegion.setTo(origin.x - LOOK.rapidHalfWidth, frontTop, LOOK.rapidHalfWidth * 2, roofY - frontTop);
-        const left = Math.max(0, origin.x - LOOK.rapidRearHalfWidth);
-        const right = Math.min(PATROL.spin.map.width, origin.x + LOOK.rapidRearHalfWidth);
-        const bottom = Math.min(layout.footerTop, roofY + LOOK.rapidRearDepth);
-        this.rapidRearRegion.setTo(left, roofY, right - left, bottom - roofY);
+        this.rapidRearRegion.setTo(0, roofY, PATROL.spin.map.width, layout.safeBottom - roofY);
+    }
+
+    private overTacticButton(x: number, y: number) {
+        // 冷却中的战技也要预留。共用底栏实际排列，避免禁用按钮透给后方的机关枪。
+        const row = HUD.night.rows[(this.battle?.tactics.length ?? 0) - 1];
+        if (!row) return false;
+        const top = this.layout!.footerTop + row.y;
+        return y >= top && y <= top + row.size && row.centers.some(center => Math.abs(x - center) <= row.size / 2);
     }
 
     private placeHitRegion(layout: GameLayout, actors: readonly { at: RoadPoint }[], waitingSpread: number) {
@@ -248,7 +287,11 @@ export class PatrolThrowCue {
         this.layout = layout;
         this.booth = booth;
         const root = this.world.parent as Laya.Sprite | null;
-        if (root && this.aim.parent === this.world) root.addChild(this.aim);
+        // 引擎按子节点顺序选触摸目标，zIndex 只改变绘制。机关枪层放在地图与 HUD 之间。
+        if (root && (this.aim.parent === this.world || this.battle !== battle)) {
+            if (battle?.patrol?.rapid) root.addChildAt(this.aim, root.getChildIndex(this.world) + 1);
+            else root.addChild(this.aim);
+        }
         if (battle !== this.battle) {
             this.battle = battle; this.impact = null; this.cancel();
             for (const word of this.rapidWords) word.node.visible = false;
@@ -274,6 +317,7 @@ export class PatrolThrowCue {
             this.impact = { at: event.at, actor: event.actor, radius: event.radius, started: time, hit };
         }
         const spin = battle?.patrol?.spin, rapid = battle?.patrol?.rapid;
+        this.aim.zIndex = rapid ? 2 : 4;
         const enabled = !blocked && (rapid ? this.game.patrolRapidReady : this.game.patrolDragReady);
         if (rapid && enabled) this.placeRapidHitRegion(layout);
         if (!enabled || (this.press && !this.game.patrolAiming)) this.cancel();
@@ -308,14 +352,7 @@ export class PatrolThrowCue {
                 g.restore();
                 this.angle -= (battle!.tick - this.orbitStarted) * (.23 + power * .24);
                 this.orbitStarted = battle!.tick;
-                const gap = LOOK.arrowGap, tip = gap + LOOK.arrowMin + power * LOOK.arrowGrowth;
-                const neck = tip - (32 + 20 * power), head = 28 + 18 * power, shaft = 9 + 6 * power;
-                const points = [[gap, -3], [neck, -shaft], [neck - 4, -head], [tip, 0],
-                    [neck - 4, head], [neck, shaft], [gap, 3]];
-                const vertices: number[] = [];
-                for (const [along, across] of points) vertices.push(along * ux - across * uy, along * uy + across * ux);
-                g.drawPoly(center.x, y - 14, vertices, "#ffbc35", "#5c2d44", 10);
-                g.drawPoly(center.x, y - 14, vertices, "#ffbc35", "#fff4cf", 5);
+                drawPatrolAimArrow(g, center.x, y - 14, ux, uy, power);
                 g.drawEllipse(center.x, y + 2, radius + 4, 17, null, "rgba(255,229,178,.73)", 3);
             } else if (spin.ready) {
                 g.drawEllipse(center.x, y + 3, radius + 20, 15, "rgba(255,196,112,.12)", "#ffd593", 2.5);

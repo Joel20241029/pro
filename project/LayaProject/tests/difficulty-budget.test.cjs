@@ -183,11 +183,14 @@ test('heavy ordinary health scaling survives removal of enemy armor', () => {
 });
 
 test('the annual summoner and its actual reinforcements use the same current health multiplier',()=>{
+ const { STRAIGHT_PADS, STRAIGHT_ROAD_V2 } = require(path.join(root,'config/StraightRoadConfig'));
  for(const [day,percent] of [[12,141],[71,200],[300,200]]){
   const s=createGame(71);s.day=day;s.completed=s.legacy.bestNight=day-1;s.wave=generateWave(s,WAVE_RHYTHM.straight);
+  delete s.towerLayout;
+  while(s.towers.length<STRAIGHT_PADS.length)s.towers.push({kind:null,level:0,operator:null});
   s.wave.affix='STURDY';
   applyCommand(s,{type:'NIGHT'});
-  s.night.roadVersion = require(path.join(root,'config/StraightRoadConfig')).STRAIGHT_ROAD_V2;
+  s.night.roadVersion = STRAIGHT_ROAD_V2;
   const reinforced=new BattleSimulation(s);
   delete s.night.reinforcedEnemies;
   validateState(s);

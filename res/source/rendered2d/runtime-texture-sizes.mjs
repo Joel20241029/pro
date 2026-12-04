@@ -7,6 +7,10 @@ export const runtimeTextureSizes = {
     // 按390逻辑宽/3倍屏对照，村民动画从母版以旧宽高的一半重采样。
     // 劳作仍按动作取景倍率扩画布，头像仍用384像素供详情面板展示。
     characters: { adult: 120, child: 104, elder: 120, baby: 96, portrait: 384 },
+    // 世界英雄以二百的 96 像素正面有效高度为采样参照。每套动作按同一比例缩整张原画布。
+    // 二百、二楠已达到目标，沿用原图。独立立绘、特效与载具不经过此表。
+    heroCels: { zhizhuo: 17 / 24, delivery: 17 / 24, songlei: 7 / 12, zhaoliang: 3 / 4,
+        zhaiyi: 19 / 20, xuchao: 3 / 4, telang: 3 / 4 },
     // 十种怪物和独立配饰按1.0.49发布宽高各减半，96单位挂点和帧序沿用已校准布局。
     enemies: { raider: 100, runner: 100, armored: 100, boar: 92, disruptor: 100,
         chief: 160, commander: 164, wolfking: 160, tuskking: 168, shaman: 164 },

@@ -1,4 +1,5 @@
 import type { RoadVersion } from "./BattleRoad";
+import type { STRAIGHT_ROAD_V6 } from "../config/StraightRoadConfig";
 import type { XUCHAO, XuchaoNight } from "../config/XuchaoHeroConfig";
 import type { ERBAI } from "../config/ErbaiHeroConfig";
 import type { ZHAIYI } from "../config/ZhaiyiHeroConfig";
@@ -7,8 +8,9 @@ import type { ZHAO, HERO_BALANCE, ZhaoReturnMode } from "../config/ZhaoHeroConfi
 import { EnemyKind, TowerKind, Trait } from "./GameConfig";
 import type { PatrolSpinEntry, PatrolMode } from "../config/PatrolConfig";
 import type { TowerFlag, WaveRhythm } from "../config/DefenseConfig";
+import type { ENDLESS_ENEMY_HEALTH } from "../config/EnemyConfig";
 import type { ExtendedHeroSortie, HERO, SONGLEI, ZhizhuoWhirlRules } from "../config/HeroConfig";
-import type { HERO_SKILL_RULES } from "../config/HeroSkillConfig";
+import type { HeroSkillRules } from "../config/HeroSkillConfig";
 import type { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
 import type { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import type { VillagerQuality } from "../config/VillagerQuality";
@@ -17,7 +19,7 @@ import type { Expedition } from "./Expedition";
 import type { HeroCollection } from "./HeroCollection";
 import type { PatrolCollection } from "./PatrolSkills";
 import type { CardBatch } from "./CardDraw";
-import type { NIGHT_PACE } from "../config/RuleConfig";
+import type { NIGHT_PACE, PercentCombatRules } from "../config/RuleConfig";
 
 export type Job = "WAITING" | "SEWING";
 export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId | typeof ERNAN.actorId | typeof ZHAIYI.actorId | typeof ERBAI.actorId | typeof XUCHAO.actorId;
@@ -69,6 +71,8 @@ export interface GameState {
     /** 上次提供旅人时的成功守夜数；谢绝也记时，新村null，不迁移旧配置。 */
     lastTraveler: number | null;
     people: Person[]; families: Family[]; towers: Tower[];
+    /** 区分当前六塔与历史六塔数组。旧夜仍使用自己的地图，回到村庄后才迁移。 */
+    towerLayout?: typeof STRAIGHT_ROAD_V6;
     /** 冰弹一次买断，与扣款同笔写入村庄；开局赠送的两种弹药无需存储。 */
     iceAmmoUnlocked?: true;
     /** 外卖大王的招募和尔币扣款随本村一起提交。 */
@@ -108,6 +112,10 @@ export interface GameState {
     wave: Wave | null; night: {
         adults: string[]; elders: string[]; hungry?: true; reward?: NightReward; tactic: string | null; extraSlots?: (string | null)[];
         paceRules?: typeof NIGHT_PACE.rules;
+        /** 固化本夜统一移速、战技伤害以及宋磊和特浪·普的技能行为。 */
+        combatRules?: PercentCombatRules;
+        /** 本夜冻结的敌人生命成长规则。旧夜缺席时按旧公式重演。 */
+        enemyHealthGrowth?: typeof ENDLESS_ENEMY_HEALTH.rule;
         /** 历史夜与单人阵容按原规则复演。 */
         activeHero?: HeroChoice;
         /** 多人阵容固定在开战快照中，重演保留招募名单与顺序。 */
@@ -116,7 +124,7 @@ export interface GameState {
         /** 已升级参战英雄的基础攻击，按开战时的整数值重演。 */
         heroAttack?: Partial<Record<HeroChoice, number>>;
         zhizhuoWhirl?: ZhizhuoWhirlRules;
-        heroSkills?: typeof HERO_SKILL_RULES;
+        heroSkills?: HeroSkillRules;
         xuchao?: XuchaoNight;
         heroFieldRules?: typeof HERO_FIELD.rules | typeof HERO_FIELD.stableRules | typeof HERO_FIELD.continuousRules;
         /** 当前夜采用四英平衡，旧夜无标记维持之前参数。 */

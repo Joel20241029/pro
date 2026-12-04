@@ -19,6 +19,22 @@ const run = (rapid, seconds) => {
     for (let tick = 0; tick < Math.round(seconds / dt); tick++) rapid.advance(dt, []);
 };
 
+test('single shots share the fire interval, cannot stack and are cancelled on stop', () => {
+    const rapid = new PatrolRapid(16, 1, spec.reloadSeconds);
+    const tap = () => rapid.fireOnce(up, spec.origin, spec.muzzleDistance);
+    assert(tap()); assert(!tap());
+    rapid.advance(dt, []);
+    assert.equal(rapid.shotsFired, 1);
+    assert(tap());
+    run(rapid, .1);
+    assert.equal(rapid.shotsFired, 1);
+    run(rapid, .2);
+    assert.equal(rapid.shotsFired, 2);
+    assert.equal(rapid.ammo, rapid.capacity - 2);
+    assert(tap()); rapid.stop(); run(rapid, .5);
+    assert.equal(rapid.shotsFired, 2);
+});
+
 test('partial pulls retain rounds and cadence; empty clip reloads once and requires a fresh pull', () => {
     const rapid = new PatrolRapid(16, 1, PATROL.rapid.reloadSeconds);
     assert(pull(rapid)); run(rapid, spec.firstShotDelaySeconds + .55);

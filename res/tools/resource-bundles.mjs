@@ -24,6 +24,14 @@ export const atlasGroups = {
 /** 村内常驻特效及已加载的战技红环，三种品质小图共用此图页。 */
 const villageEffects = new Set(['fx_hearts', 'icon_baby_cry', 'fx_rage_orbit', 'fx_rage_up', 'fx_quality_elite', 'fx_quality_hero', 'fx_quality_legendary', 'delivery_bike']);
 
+/** 英雄和召唤物只发布右侧画帧。四向映射可引用右向动画，不能登记单独的左动画。 */
+export function checkHeroSideAssets(frameIds, clips) {
+    const independentLeft = /^hero_[a-z0-9_]+_left(?:_|$)/;
+    const leftFrame = frameIds.find(id => independentLeft.test(id));
+    const leftClip = clips.find(clip => [clip.id, clip.restFrame, ...clip.frameIds].some(id => independentLeft.test(id)));
+    if (leftFrame || leftClip) throw new Error('英雄侧向只保留右侧原画：' + (leftFrame ?? leftClip.id));
+}
+
 export function atlasGroup(asset) {
     const category = asset.category.split('/')[0];
     switch (category) {

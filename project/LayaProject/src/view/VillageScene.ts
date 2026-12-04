@@ -1,4 +1,5 @@
-import { isExpandedRoad, isStraightRoad, legacyRoad, spreadStraightRoad, springRoad, type BattleRoad } from "../game/BattleRoad";
+import { centeredSixTowerRoad, isExpandedRoad, isSixTowerRoad, isStraightRoad, legacyRoad, spreadStraightRoad, springRoad, type BattleRoad } from "../game/BattleRoad";
+import { STRAIGHT_ROAD } from "../config/StraightRoadConfig";
 import { PADS, TowerKind } from "../game/GameConfig";
 import { GameLayout } from "./GameLayout";
 import { COMMITTEE_FLAG, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, STRAIGHT_VILLAGE_BUILDINGS, VILLAGE_BUILDING_HEIGHTS, VILLAGE_GATE, VILLAGE_HOUSE_SCALE } from "./config/VillageSceneConfig";
@@ -6,7 +7,8 @@ import { GroundPoint, Footprint, TOWER_VIEW, TOWER_SCREEN_LAYOUTS, VILLAGE_PROPS
 export { GroundPoint, Footprint, VillageProp, TOWER_VIEW, VILLAGE_PROPS, LANDSCAPE_FOOTPRINTS, MOTION, CAMP_STOPS, WEDDING, VILLAGE_STOPS } from "./config/VillageSceneConfig";
 export function towerLaunch(index: number, _kind: TowerKind, pads: readonly GroundPoint[] = PADS): GroundPoint {
     const pad = pads[index], at = TOWER_VIEW.muzzle, scale = TOWER_VIEW.size / TOWER_VIEW.canvas;
-    return { x: pad.x + (at.x - TOWER_VIEW.canvas / 2) * scale * TOWER_VIEW.facing[index], y: pad.y + TOWER_VIEW.top + at.y * scale };
+    const facing = pad.x < STRAIGHT_ROAD.center ? 1 : -1;
+    return { x: pad.x + (at.x - TOWER_VIEW.canvas / 2) * scale * facing, y: pad.y + TOWER_VIEW.top + at.y * scale };
 }
 /** 建筑底座保持图片的真实尺寸；制衣工位跟随厂房足点，不能把动作点单独拉到图外。 */
 export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad) {
@@ -14,17 +16,28 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
     const battleHeight = layout.gateY - layout.mapTop;
     const authored = TOWER_SCREEN_LAYOUTS.reduce((best, candidate) =>
         Math.abs(candidate.height - battleHeight) < Math.abs(best.height - battleHeight) ? candidate : best);
-    const revised = road === springRoad, straight = isStraightRoad(road), expanded = isExpandedRoad(road), spreadRows = road === spreadStraightRoad;
+    const sixTowers = isSixTowerRoad(road);
+    const revised = road === springRoad, straight = isStraightRoad(road), expanded = isExpandedRoad(road), spreadRows = road === spreadStraightRoad || sixTowers;
     const straightRowGap = straight ? layout.worldY(road.pads[2].y) - layout.worldY(road.pads[0].y) : 0;
     const labels = TOWER_VIEW.straightLabels, reserve = TOWER_VIEW.spreadLabelClearance;
     const straightLabelTopGap = spreadRows ? reserve.footGap : labels.topGap;
     const rowGap = spreadRows ? reserve.nextTowerGap : labels.rowGap;
     const towerRise = spreadRows ? reserve.maximumRise : TOWER_VIEW.size;
-    const compactTowerLabels = straight && (spreadRows
-        ? straightRowGap - straightLabelTopGap - rowGap - labels.normalHeight < towerRise * reserve.scaleForTwoLines
-        : straightRowGap < labels.compactRowGap);
+    const compactLabelsAt = (gap: number) => spreadRows
+        ? gap - straightLabelTopGap - rowGap - labels.normalHeight < towerRise * reserve.scaleForTwoLines
+        : gap < labels.compactRowGap;
+    const compactTowerLabels = straight && compactLabelsAt(straightRowGap);
     const straightLabelHeight = compactTowerLabels ? labels.compactHeight : labels.normalHeight;
-    const towerScale = straight ? Math.min(authored.scale, (straightRowGap - straightLabelHeight - straightLabelTopGap - rowGap) / towerRise) : authored.scale;
+    let towerScaleLimit = authored.scale;
+    if (sixTowers) {
+        const oldGap = point(spreadStraightRoad.pads[2]).y - point(spreadStraightRoad.pads[0]).y;
+        const oldLabelHeight = compactLabelsAt(oldGap) ? labels.compactHeight : labels.normalHeight;
+        const oldScale = Math.min(authored.scale, (oldGap - oldLabelHeight - straightLabelTopGap - rowGap) / towerRise);
+        towerScaleLimit = oldScale * TOWER_VIEW.sixTowerScale;
+    }
+    const rowScale = (straightRowGap - straightLabelHeight - straightLabelTopGap - rowGap) / towerRise;
+    const topScale = sixTowers ? (point(road.pads[0]).y - layout.mapTop - TOWER_VIEW.hudEdgePadding) / TOWER_VIEW.hudClearance : towerScaleLimit;
+    const towerScale = straight ? Math.min(towerScaleLimit, rowScale, topScale) : authored.scale;
     const towerFootOffset = (TOWER_VIEW.top + TOWER_VIEW.size * 15 / 16) * towerScale;
     const roadEdge = (y: number, onLeft: boolean) => {
         const foot = y + towerFootOffset;
@@ -83,7 +96,8 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
             edgeBuildings.set(front, { x: edge.x[front], y: frontFoot, visualScale: frontScale });
         }
     }
-    const props = (straight ? [...VILLAGE_PROPS, ...STRAIGHT_TOWER_PROPS] : VILLAGE_PROPS).map(p => {
+    const sourceProps = straight ? [...VILLAGE_PROPS, ...STRAIGHT_TOWER_PROPS] : VILLAGE_PROPS;
+    const props = sourceProps.filter(p => !p.id.startsWith("tower:") || pads[Number(p.id.split(":")[1])]).map(p => {
         const edge = edgeBuildings.get(p.id);
         const at = edge ?? point(p);
         if (p.id.startsWith("tower:")) {
@@ -133,8 +147,9 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
         const bottom = layout.worldY(r.bottom);
         landscape.push({ ...r, top: bottom - (r.bottom - r.top), bottom });
     }
-    return { props, pads, stops, landscape, bounds, towerScale, towerFootOffset, revised, straight, expanded, spreadRows,
-        compactTowerLabels, straightLabelHeight, straightLabelTopGap };
+    const towerFacing = pads.map((pad, i) => straight ? pad.x < STRAIGHT_ROAD.center ? 1 : -1 : TOWER_VIEW.facing[i]);
+    return { props, pads, stops, landscape, bounds, towerScale, towerFootOffset, towerFacing, revised, straight, expanded, spreadRows,
+        compactTowerLabels, straightLabelHeight, straightLabelTopGap, labelsBelowLastRow: road === centeredSixTowerRoad };
 }
 export interface DepthKey {
     id: string;

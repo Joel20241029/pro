@@ -95,8 +95,8 @@ export class DeliveryHeroVisuals {
         this.body.visible = this.shadow.visible = !!active || strolling;
         this.body.mouseEnabled = strolling && pickable;
         if (this.body.visible) {
-            const riding = active?.phase === "ridingOut" || active?.phase === "ridingBack";
-            const bodyWidth = riding ? width * RIDE_HEAD_SCALE[active.phase] : width;
+            const phase = active?.phase, riding = phase === "ridingOut" || phase === "ridingBack";
+            const bodyWidth = riding ? width * RIDE_HEAD_SCALE[phase] : width;
             const direction = active?.direction ?? this.stroll.direction;
             const left = direction === "LEFT";
             const root = `${C.spritePrefix}_${left ? "right" : direction.toLowerCase()}`;

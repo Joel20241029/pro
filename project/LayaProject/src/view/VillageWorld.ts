@@ -23,7 +23,7 @@ import { RULE } from "../game/GameConfig";
 import { NIGHT_PACE } from "../config/RuleConfig";
 import { HeroRestBadges } from "./HeroRestBadges";
 import { BattleSimulation } from "../game/BattleSimulation";
-import { enemyPoint, spreadStraightRoad, type BattleRoad } from "../game/BattleRoad";
+import { centeredSixTowerRoad, enemyPoint, spreadStraightRoad, type BattleRoad } from "../game/BattleRoad";
 import { deliveryEnemySlow } from "../game/DeliverySortie";
 import { gateCapacity } from "../game/Growth";
 import { SpriteFrames } from "./SpriteFrames";
@@ -319,7 +319,8 @@ export class VillageWorld {
         this.freshBuildingVillage = true;
     }
     syncRoad(presentingBattle: boolean) {
-        const road = (presentingBattle ? this.game.presentationBattle?.road : undefined) ?? spreadStraightRoad;
+        const state = this.game.state;
+        const road = (presentingBattle ? this.game.presentationBattle?.road : undefined) ?? (state && !state.towerLayout ? spreadStraightRoad : centeredSixTowerRoad);
         if (this.road !== road) {
             this.road = road;
             this.relayout(this.layout);
@@ -334,8 +335,8 @@ export class VillageWorld {
         this.layout = next;
         this.scene = scene;
         this.backgroundKey = "";
-        this.props.forEach((p, i) => {
-            const at = scene.props[i];
+        this.props.forEach(p => {
+            const at = scene.props.find(prop => prop.id === p.id);
             if (!at) {
                 p.node.visible = false;
                 const occluder = p.visual?.occluder();
@@ -582,11 +583,12 @@ export class VillageWorld {
             }
             else if (p.id.startsWith("tower:")) {
                 p.node.visible = !this.game.heroTrialActive;
-                const index = Number(p.id.split(":")[1]), t = (battle ? battle.base.towers : s.towers)[index];
+                const index = Number(p.id.split(":")[1]);
+                const t = (presentation?.road === this.road ? presentation.base.towers : s.towers)[index];
                 p.node.texture = t.kind ? null : this.art.get("building_tower_pad");
                 const scale = this.scene.towerScale * (t.kind ? 1 : TOWER_VIEW.emptyScale);
                 p.node.scale(scale, scale);
-                facing = TOWER_VIEW.facing[index];
+                facing = this.scene.towerFacing[index];
                 kind = t.kind ? "CANNON" : null;
                 level = t.level;
                 if (t.kind) flag = t.flag ?? towerFlag(s.run, index);

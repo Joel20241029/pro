@@ -1,4 +1,4 @@
-import { PATROL, PATROL_MODE, PATROL_SPIN_SOLO, isPatrolSpinEntry } from "../config/PatrolConfig";
+import { PATROL, PATROL_MODE, PATROL_SPIN_FAST_TWIN, PATROL_SPIN_SOLO, isPatrolSpinEntry } from "../config/PatrolConfig";
 import { RULE } from "../config/RuleConfig";
 import { ENEMIES } from "../config/EnemyConfig";
 import { SUMMON_CHARGE } from "../config/TacticConfig";
@@ -37,7 +37,8 @@ export class Patrol {
         this.rapid = rapid ? new PatrolRapid(this.stats.damage, state.patrol.level, patrolReloadSeconds(captain, rhythm), rhythm) : null;
         this.spin = state.night?.patrolSpin ? new PatrolSpin(this.stats, state.night.patrolWideImpact, rhythm,
             isPatrolSpinEntry(state.night.patrolSpinEntry),
-            state.night.patrolSpinEntry === PATROL_SPIN_SOLO) : null;
+            state.night.patrolSpinEntry === PATROL_SPIN_SOLO,
+            state.night.patrolSpinEntry === PATROL_SPIN_FAST_TWIN) : null;
     }
 
     secondsUntil(tick: number) { return this.rapid?.reloadRemaining ?? this.spin?.secondsUntil(tick) ?? Math.max(0, this.due - tick) * RULE.step; }

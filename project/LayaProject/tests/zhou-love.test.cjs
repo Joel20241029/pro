@@ -22,6 +22,24 @@ function village() {
 const enemy = (seq, kind, hp, maxHp) => ({ seq, kind, hp, maxHp, progress: 130, speed: 0,
     appearanceSeed: seq, walkDistance: 0, slow: .25, slowTicks: 5, born: 0, summoned: 0 });
 
+test('new favorable draw keeps survivors and weakens later enemies while crediting only real kills', () => {
+    const s = createGame(13);
+    applyCommand(s, { type: 'NIGHT' });
+    const { DailyTaskCombat } = read('game/DailyTaskCombat');
+    const tasks = new DailyTaskCombat(), b = new BattleSimulation(s, tasks);
+    b.base.people = b.base.people.map(p => ({ ...p, sex: 'FEMALE' }));
+    b.enemies = [enemy(20, 'enemy_chief', 100, 100), enemy(21, 'enemy_raider', 20, 100)];
+    b.resolveZhouLove();
+    assert.equal(b.feedback[0].cleared, false);
+    assert.equal(b.feedback[0].damaged, true);
+    assert.deepEqual(b.enemies.map(e => [e.seq, e.hp]), [[20, 65]]);
+    tasks.observe(b.feedback);
+    assert.equal(tasks.totalKills, 1);
+    b.spawn('enemy_raider', 0, 1);
+    const late = b.enemies.at(-1);
+    assert.equal(late.hp, Math.floor(late.maxHp * 73 / 100));
+});
+
 function prepare(b) {
     b.base.towers.forEach(t => t.operator = null);
     b.base.wave.entries = [{ tick: 12, kind: 'enemy_raider', appearanceSeed: 3 }];

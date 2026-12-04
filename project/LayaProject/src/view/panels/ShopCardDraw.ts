@@ -4,13 +4,13 @@ import { PATROL_MODE } from "../../config/PatrolConfig";
 import { TACTICS } from "../../config/TacticConfig";
 import { cardDrawQuote, cardDrawSerial, openingDrawPending } from "../../game/CardDraw";
 import type { GameState } from "../../game/GameState";
-import { heroCardId, heroDiscovered } from "../../game/HeroCollection";
+import { heroCardId, heroDiscovered, heroInfoUnlocked } from "../../game/HeroCollection";
 import { patrolSkillStars } from "../../game/PatrolSkills";
 import { actionHintsBlocked } from "../ActionHints";
 import { ScrollList } from "../ScrollList";
 import { C, UI } from "../UiTheme";
 import { amount } from "../ViewText";
-import { cardDrawArt } from "./CardDrawCards";
+import { cardDrawArt, drawCardImage } from "./CardDrawCards";
 import { SHOP_DRAW_TAB } from "./CardDrawNavigation";
 import { unknownCardArt } from "./PanelCards";
 import type { Panel, PanelContext } from "./PanelContext";
@@ -103,10 +103,15 @@ export function drawShopCardOffers(ctx: PanelContext, s: GameState, p: Panel, bo
             unknownCardArt(ctx, cell, 38, 19, cell.width - 76, cell.height - 38);
             return;
         }
-        const art = cardDrawArt(id);
-        ctx.ui.image(cell, art.portrait, (cellWidth - 71) / 2, 7, 71, 64);
+        const art = cardDrawArt(s, id);
+        const details = heroCardId(id) && heroInfoUnlocked(s, id);
+        drawCardImage(ctx, cell, art.portrait, (cellWidth - 71) / 2, 7, 71, 64, art.headOnly);
         const title = ctx.ui.label(cell, art.name, 7, 72, cellWidth - 14, 24, C.ink, true, 31);
         title.align = "center"; title.wordWrap = false; title.overflow = Laya.Text.SHRINK;
-        ctx.ui.label(cell, art.category, 7, 107, cellWidth - 14, 22, C.muted, false, 35).align = "center";
+        ctx.ui.label(cell, details ? "英雄资料 ›" : art.category, 7, 107, cellWidth - 14, 22, C.muted, false, 35).align = "center";
+        if (details && active) ctx.ui.bindClick(cell, () => {
+            if (ctx.current === p && ctx.game.state === s && !actionHintsBlocked(ctx.game))
+                ctx.open({ type: "heroCommittee", id, back: p }, true);
+        });
     });
 }

@@ -66,6 +66,19 @@ export const NIGHT_PACE = {
     presentationRate: .8
 } as const;
 
+/** 保留 1.0.247 已开夜的吞噬扣血规则。 */
+export const PERCENT_COMBAT_RULES_V1 = "PERCENT_COMBAT_V1" as const;
+/** 新夜保留提速、百分比战技和单体麻痹，同时恢复特浪·普的直接吞噬。 */
+export const PERCENT_COMBAT_RULES = "PERCENT_COMBAT_V2" as const;
+export type PercentCombatRules = typeof PERCENT_COMBAT_RULES_V1 | typeof PERCENT_COMBAT_RULES;
+export function isPercentCombatRules(rule: unknown): rule is PercentCombatRules {
+    return rule === PERCENT_COMBAT_RULES_V1 || rule === PERCENT_COMBAT_RULES;
+}
+/** 白天说明预览下一夜，守夜中以已保存的战斗规则为准。 */
+export function usesPercentCombat(night: { combatRules?: PercentCombatRules } | null) {
+    return !night || isPercentCombatRules(night.combatRules);
+}
+
 /** 白天展示将新开的守夜。已经开始的守夜按快照解析。 */
 export function nightPace(night: { paceRules?: typeof NIGHT_PACE.rules } | null) {
     return night && night.paceRules !== NIGHT_PACE.rules ? RULE.battleSpeed : NIGHT_PACE.normal;

@@ -306,14 +306,15 @@ test('legacy patrol pairs stop recruiting when ready and deal flat damage to eve
     assert.deepEqual(spin.landing.at, { x: 700, y: 150 });
 });
 
-test('new nights save the twin rule and older nights replay their own formation', () => {
-    const { PATROL_SPIN_COUNTDOWN, PATROL_SPIN_SOLO, PATROL_SPIN_TWIN } = load('config/PatrolConfig');
+test('new nights save faster twin throws and older nights replay their own flight and formation', () => {
+    const { PATROL_SPIN_COUNTDOWN, PATROL_SPIN_SOLO, PATROL_SPIN_TWIN, PATROL_SPIN_FAST_TWIN } = load('config/PatrolConfig');
     const s = unlocked();
     applyCommand(s, { type: 'NIGHT' });
-    assert.equal(s.night.patrolSpinEntry, PATROL_SPIN_TWIN);
+    assert.equal(s.night.patrolSpinEntry, PATROL_SPIN_FAST_TWIN);
     validateState(s);
     const patrol = new Patrol(s), spin = patrol.spin, first = patrol.stats.ticks;
     assert(!spin.solo);
+    assert(spin.fastFlight);
     const point = { x: 390, y: 340 };
     assert.equal(spin.secondsUntil(first - 1), RULE.step);
     spin.advance(first - 1, []);
@@ -336,6 +337,27 @@ test('new nights save the twin rule and older nights replay their own formation'
     spin.advance(now + first, []);
     assert.equal(spin.deployments, 4);
     assert(spin.ready);
+
+    for (const [entry, expected] of [[PATROL_SPIN_FAST_TWIN, [24, 28, 32]], [PATROL_SPIN_TWIN, [34, 40, 45]]]) {
+        s.night.patrolSpinEntry = entry;
+        validateState(s);
+        [0, 360, 720].forEach((distance, index) => {
+            const throwSkill = new Patrol(s).spin;
+            throwSkill.advance(first, []);
+            assert.equal(throwSkill.actors.length, 2);
+            const { x, y } = throwSkill.aimOrigin, at = { x, y: y - distance };
+            const victim = { seq: 10, kind: 'enemy_raider', hp: 1000 };
+            const targets = [{ enemy: victim, at }];
+            assert(throwSkill.throwAt(first, at));
+            const landing = first + expected[index];
+            for (let tick = first; tick < landing; tick++) assert.deepEqual(throwSkill.advance(tick, targets), []);
+            assert.equal(victim.hp, 1000);
+            assert.equal(throwSkill.advance(landing, targets).length, 1);
+            assert.equal(victim.hp, 1000 - patrol.stats.damage);
+            assert.deepEqual(throwSkill.landing.at, at);
+            assert.deepEqual(throwSkill.advance(landing + 1, targets), []);
+        });
+    }
 
     s.night.patrolSpinEntry = PATROL_SPIN_COUNTDOWN;
     validateState(s);

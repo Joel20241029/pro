@@ -43,7 +43,8 @@ export class XuchaoSortie {
     private readonly devourRandom: SeededRandom;
 
     constructor(readonly damage: number, private readonly rules: XuchaoNight, private readonly road: BattleRoad, seed: number, day: number,
-        private readonly movement = 1, private readonly skillClock?: HeroSkillClock, pace: number = NIGHT_PACE.normal) {
+        private readonly movement = 1, private readonly skillClock?: HeroSkillClock, pace: number = NIGHT_PACE.normal,
+        private readonly percentDevour = false) {
         this.buffRandom = new SeededRandom(appearanceSeed(C.buff.randomDomain, seed, day));
         this.devourRandom = new SeededRandom(appearanceSeed(C.summon.randomDomain, seed, day));
         this.arrivalTicks = ticks(C.summon.fieldArrival.seconds * pace);
@@ -138,16 +139,17 @@ export class XuchaoSortie {
             // 已死目标不会二次计数。Boss 只结算普通拳击。
             const devour = XUCHAO_DEVOUR[this.rules.rules];
             const chance = this.skillClock ? HERO_SKILLS.xuchao.devourChance : devour.chance;
-            const swallowed = !ENEMIES[enemy.kind].boss && tick >= this.devourReadyAt &&
+            const devoured = !ENEMIES[enemy.kind].boss && tick >= this.devourReadyAt &&
                 this.devourRandom.range(100) < chance;
-            if (swallowed) {
-                enemy.hp = 0;
+            if (devoured) {
+                enemy.hp = this.percentDevour
+                    ? Math.max(0, enemy.hp - Math.floor(enemy.maxHp * HERO_SKILLS.xuchao.devourHpPercent / 100)) : 0;
                 this.devourReadyAt = tick + (this.skillClock ? this.skillClock(HERO_SKILLS.xuchao.devourCooldown) : ticks(devour.cooldown));
             } else {
                 const buffDamage = this.skillClock ? 1 + HERO_SKILLS.xuchao.buffBonus / 100 : C.buff.damage;
                 enemy.hp -= Math.floor(this.rules.summonDamage * (tick < this.buffUntil ? buffDamage : 1));
             }
-            return this.feedback("summon", target, tick, swallowed);
+            return this.feedback("summon", target, tick, devoured && !this.percentDevour);
         }
 
         this.summonAttack = null;

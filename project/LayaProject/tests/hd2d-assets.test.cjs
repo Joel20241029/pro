@@ -49,10 +49,12 @@ test('HD replacement contains only selected source images; pixels and native pre
  assert(!recipe.assets.some(a=>/^sew_|^motion_factory_cloth_/.test(a.id)));
  assert.deepEqual(Object.keys(recipe.animations.walkDirections).sort(),['blue','elite_female','elite_male','hero_ernan','red']);
  assert.deepEqual(recipe.animations.laborDirections,{});
- for(const directions of Object.values(recipe.animations.walkDirections)){
+ for(const [actor,directions] of Object.entries(recipe.animations.walkDirections)){
   assert.deepEqual(Object.keys(directions).sort(),['DOWN','LEFT','RIGHT','UP']);
-  assert.equal(new Set(Object.values(directions).map(direction=>direction.clip)).size,4);
-  assert(Object.values(directions).every(direction=>direction.mirror===false));
+  const hero=actor.startsWith('hero_');
+  assert.equal(new Set(Object.values(directions).map(direction=>direction.clip)).size,hero?3:4);
+  for(const [direction,pose] of Object.entries(directions)) assert.equal(pose.mirror,hero && direction==='LEFT');
+  if(hero) assert.equal(directions.LEFT.clip,directions.RIGHT.clip);
  }
  assert(!recipe.animations.animations.some(clip=>/^villager_.*_work_/.test(clip.id)));
  assert(!recipe.assets.some(a=>a.category==='characters'&&/_(up|down)_(left|right)_/.test(a.id)));assert(!recipe.assets.some(a=>a.id.startsWith("emote_")));
@@ -248,10 +250,10 @@ test('enemy textures and attachments retain their sampling budget before the app
  }
 });
 
-test('upgraded actor frames keep the normalized pivots and animation cadence at 150% texture size',()=>{
+test('actor texture budgets preserve normalized pivots, animation cadence and standalone portraits',()=>{
  const packed=require('../../../res/atlases/frames.json').frames;
  const clips=new Map(require('../../../res/animations.json').animations.map(clip=>[clip.id,clip]));
- for(const [id,width] of [['hd_blue_down_0',144],['hd_elite_female_right_1',144],['hero_zhizhuo_down_idle',168],['hero_delivery_down_idle',168],['hero_songlei_down_idle',216],['hd_baby_idle_1',120],['hd_elder_chair',144],['portrait_hd_blue_down_idle',320]]){
+ for(const [id,width] of [['hd_blue_down_0',144],['hd_elite_female_right_1',144],['hd_baby_idle_1',120],['hd_elder_chair',144],['portrait_hd_blue_down_idle',320]]){
   const source=recipe.assets.find(asset=>asset.id===id),frame=packed[id];
   assert.equal(frame.sourceSize.w,width,id);
   if(id.startsWith('portrait_')) assert(width<source.width,id);
@@ -259,11 +261,28 @@ test('upgraded actor frames keep the normalized pivots and animation cadence at 
   assert(Math.abs(frame.pivot.x/width-source.pivot.x/source.width)<1e-12,id);
   assert(Math.abs(frame.pivot.y/frame.sourceSize.h-source.pivot.y/source.height)<1e-12,id);
  }
- for(const original of recipe.animations.animations.filter(clip=>clip.id.startsWith('villager_')||/^hero_(zhizhuo|delivery|songlei)_/.test(clip.id))){
+ const heroWidths={zhizhuo:119,delivery:119,songlei:126,zhaoliang:117,ernan:200,zhaiyi:190,erbai:220,xuchao:165,telang:165};
+ for(const source of recipe.assets){
+  const actor=/^hero_([a-z]+)_/.exec(source.id)?.[1];
+  if(!source.runtime||!heroWidths[actor])continue;
+  const frame=packed[source.id],width=source.id.startsWith('hero_zhizhuo_spin_')?153:heroWidths[actor];
+  assert.equal(frame.sourceSize.w,width,source.id);
+  assert.equal(frame.sourceSize.h*source.width,source.height*width,source.id);
+  for(const axis of ['x','y']){
+   const dimension=axis==='x'?'w':'h', original=axis==='x'?source.width:source.height;
+   assert(Math.abs(frame.pivot[axis]/frame.sourceSize[dimension]-source.pivot[axis]/original)<1e-12,source.id);
+  }
+  if(source.id.endsWith('_down_idle')){
+   const visibleHeight=frame.rect[frame.rotated?'w':'h'];
+   assert(visibleHeight>=96&&visibleHeight<=104,source.id);
+   assert.equal(frame.standingWidthRatio!==undefined,source.width!==width,source.id);
+  }
+ }
+ for(const original of recipe.animations.animations.filter(clip=>clip.id.startsWith('villager_')||clip.id.startsWith('hero_'))){
   const next=clips.get(original.id);
   assert.deepEqual(next.frameIds,original.frameIds);
   assert.equal(next.fps,original.fps);
-  if(next.id.includes('_walk')){
+  if(next.id.includes('_walk')&&!/^hero_(ernan|erbai|zhaiyi|xuchao|telang)_/.test(next.id)){
    const uniqueIds=new Set(next.frameIds);
    assert(uniqueIds.size>=4,next.id);
    const hashes=Array.from(uniqueIds,id=>recipe.assets.find(a=>a.id===id).provenance.outputHash);

@@ -73,23 +73,31 @@ test('spin impact pushes each rendered target radially and leaves its combat pos
  assert.equal(f.patrolRecoil(left.seq,1),undefined);
  const old=battle();f.sync(old,[hit(legacy,1,1)]);assert.equal(f.patrolRecoil(legacy.seq,1),undefined);
 });
-test('spin kills somersault to a displaced landing, with one defeat cue and no simulation movement',()=>{
- const f=new CombatPresentation(), b=battle(), victim=enemy(8,0);
- b.patrol={spin:{}};
- const at=enemyPoint(victim),spinDeath=FEEDBACK.patrolDeath;
- f.sync(b,[{type:'patrol',tick:0,enemy:victim,index:0,at,dx:-12,dy:0}]);
- assert.equal(f.deathPose(8),undefined);assert.equal(f.takeDefeatCue(),false);
- f.advance(spinDeath.airSeconds/2);
- assert.equal(f.patrolAir(8).degrees,-180);
- assert.equal(f.patrolAir(8).lift,spinDeath.lift);
- assert.equal(f.patrolRecoil(8,1).x,-spinDeath.distance/2);
- f.advance(spinDeath.airSeconds/2+.03);
- assert.equal(f.patrolAir(8),undefined);assert(f.deathPose(8).scaleY<1);
- assert.equal(f.patrolRecoil(8,1).x,-spinDeath.distance);
- assert.equal(f.takeDefeatCue(),true);assert.equal(f.takeDefeatCue(),false);
- assert.deepEqual(enemyPoint(victim),at);
- f.advance(spinDeath.squashSeconds+spinDeath.holdSeconds+spinDeath.fadeSeconds);
- assert(!f.hasPatrolImpact);assert(!f.deaths.has(8));assert.equal(f.patrolRecoil(8,1),undefined);
+test('spin kills somersault on their saved night timing with one defeat cue and no simulation movement',()=>{
+ for(const [fastFlight,kind,airSeconds,boss] of [
+  [false,'enemy_raider',.78,false],[false,'enemy_chief',.85,true],
+  [true,'enemy_raider',.44,false],[true,'enemy_chief',.50,true]
+ ]){
+  const f=new CombatPresentation(), b=battle(), victim={...enemy(8,0),kind};
+  b.patrol={spin:{fastFlight}};
+  const at=enemyPoint(victim),spinDeath=FEEDBACK.patrolDeath;
+  const distance=boss?spinDeath.bossDistance:spinDeath.distance, lift=boss?spinDeath.bossLift:spinDeath.lift;
+  f.sync(b,[{type:'patrol',tick:0,enemy:victim,index:0,at,dx:-12,dy:0}]);
+  assert.equal(f.deathPose(8),undefined);assert.equal(f.takeDefeatCue(),false);
+  f.advance(airSeconds/2);
+  assert.equal(f.patrolAir(8).degrees,-180);
+  assert.equal(f.patrolAir(8).lift,lift);
+  assert.equal(f.patrolRecoil(8,1).x,-distance/2);
+  f.advance(airSeconds/2-.001);
+  assert.equal(f.deathPose(8),undefined);
+  f.advance(.031);
+  assert.equal(f.patrolAir(8),undefined);assert(f.deathPose(8).scaleY<1);
+  assert.equal(f.patrolRecoil(8,1).x,-distance);
+  assert.equal(f.takeDefeatCue(),true);assert.equal(f.takeDefeatCue(),false);
+  assert.deepEqual(enemyPoint(victim),at);
+  f.advance(spinDeath.squashSeconds+spinDeath.holdSeconds+spinDeath.fadeSeconds);
+  assert(!f.hasPatrolImpact);assert(!f.deaths.has(8));assert.equal(f.patrolRecoil(8,1),undefined);
+ }
 });
 test('real stone hurt set contains splash victims; slow-only neighbors have no damage event',()=>{
  for(const kind of ['STONE','SLOW']){const b=battle(kind);const target=enemy(10);b.enemies=[target,nearbyEnemy(target,kind)];b.step();const e=b.feedback.find(e=>e.type==='shot');assert(e);assert.equal(e.hurt.length,kind==='STONE'?2:1);if(kind==='SLOW')assert.equal(b.enemies[0].slowTicks,38);}

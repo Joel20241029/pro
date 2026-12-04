@@ -1,14 +1,15 @@
 import type { GameState } from "../../game/GameState";
 import { actionHintsBlocked } from "../ActionHints";
 import { C, UI } from "../UiTheme";
+import { drawCardImage } from "./CardDrawCards";
 import { amount } from "../ViewText";
 import type { Panel, PanelContext } from "./PanelContext";
 
 /** 纯色卡片中的插画衬底，尺寸用逻辑像素。留足描边，不改变图片或交互热区。 */
-export function cardArt(ctx: PanelContext, parent: Laya.Sprite, image: string, x: number, y: number, width: number, height = width, tint = C.petal) {
+export function cardArt(ctx: PanelContext, parent: Laya.Sprite, image: string, x: number, y: number, width: number, height = width, tint = C.petal, headOnly = false) {
     const radius = Math.min(33, width * .24, height * .24);
     parent.graphics.drawRoundRect(x + 3, y + 3, width - 6, height - 6, radius, radius, radius, radius, tint, C.trim, 1.5);
-    return ctx.ui.image(parent, image, x + 5, y + 5, width - 10, height - 10);
+    return drawCardImage(ctx, parent, image, x + 5, y + 5, width - 10, height - 10, headOnly);
 }
 
 /** 首次获得卡片前的统一问号，卡册、名册和技能管理共用。 */
@@ -37,7 +38,7 @@ export function drawSpendConfirm(ctx: PanelContext, s: GameState, p: Panel) {
     const quantityY = materialY + materialHeight;
     const footer = quantityY + (spend.quantity ? 63 : 25);
     const box = ctx.modal(spend.title, "", false, { width, height: footer + UI.action.pairHeight + UI.action.bottom });
-    cardArt(ctx, box, spend.image, (width - artSize) / 2, artY, artSize);
+    cardArt(ctx, box, spend.image, (width - artSize) / 2, artY, artSize, artSize, C.petal, spend.avatarOnly);
     if (spend.detail) {
         const text = ctx.ui.label(box, spend.detail, 34, wordsY, width - 68, 28, C.ink, true, 67);
         text.align = "center"; text.valign = "middle";

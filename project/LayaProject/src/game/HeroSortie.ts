@@ -72,7 +72,8 @@ export class HeroSortie {
     private attackAt: number | null = null;
     private nextAttackAt = 0;
     private started: boolean;
-    private readonly whirl?: { duration: number; pulse: number; cooldown: number; rules: ZhizhuoWhirlRules; random: SeededRandom };
+    private readonly whirl?: { duration: number; pulse: number; cooldown: number; radius: number; rules: ZhizhuoWhirlRules;
+        random: SeededRandom; hitEnemies?: Set<number> };
     private whirlAt: number | null = null;
     private whirlReadyAt = 0;
     private hitThisSwing = false;
@@ -81,7 +82,8 @@ export class HeroSortie {
         readonly actorId: typeof HERO.actorId | typeof SONGLEI.actorId = HERO.actorId, private readonly team?: HeroTour,
         private readonly road: BattleRoad = legacyRoad, private readonly intense: HeroCombatMode = false, fightScale = 1, movement?: number,
         whirl?: { pace: number; seed: number; day: number; rules: ZhizhuoWhirlRules },
-        private readonly skillClock?: HeroSkillClock) {
+        private readonly skillClock?: HeroSkillClock, private readonly chainChance: number = HERO_SKILLS.songlei.chance,
+        readonly singleParalysis = false) {
         const pace = extended === SLOWER_HERO_SORTIE ? HERO.slowerPace : 1;
         const legacyMovement = (extended ? HERO.extendedMovementScale : reinforced ? HERO.movementScale : 1) * pace;
         const walk = movement === undefined ? HERO.walkSpeed * legacyMovement : HERO.steadyMovement.walk * movement;
@@ -106,6 +108,8 @@ export class HeroSortie {
             const interval = skillClock ? 1 / HERO_SKILLS.zhizhuo.sweepsPerSecond : ZHIZHUO_WHIRL.pulseInterval;
             this.whirl = { duration: toSteps(skill.duration), pulse: toSteps(interval),
                 cooldown: toSteps(skill.cooldown), rules: whirl.rules,
+                radius: whirl.rules === ZHIZHUO_WHIRL.rules ? ZHIZHUO_WHIRL.closeRadius : skill.radius,
+                hitEnemies: whirl.rules === ZHIZHUO_WHIRL.rules ? new Set() : undefined,
                 random: new SeededRandom(appearanceSeed(WHIRL_SEED, whirl.seed, whirl.day)) };
         }
     }
@@ -148,6 +152,7 @@ export class HeroSortie {
         const whirlChance = this.skillClock ? HERO_SKILLS.zhizhuo.chance : ZHIZHUO_WHIRL.chance;
         if (this.canRollWhirl(tick) && this.whirl!.random.range(100) < whirlChance) {
             this.attackAt = this.lockedTarget = null;
+            this.whirl!.hitEnemies?.clear();
             this.whirlAt = tick;
             this.motion = "whirl";
             this.motionSeconds = 0;
@@ -232,10 +237,17 @@ export class HeroSortie {
         if (elapsed % whirl.pulse !== 0) return null;
         const inRange = targets.filter(({ enemy }) => enemy.hp > 0 && !zhaoAirborne(enemy, tick))
             .map(({ enemy, at }) => ({ enemy, distance: Math.hypot(at.x - this.position.x, at.y - this.position.y) }))
-            .filter(({ distance }) => distance <= (this.skillClock ? HERO_SKILLS.zhizhuo.radius : ZHIZHUO_WHIRL.radius))
+            .filter(({ distance }) => distance <= whirl.radius)
             .sort((a, b) => a.distance - b.distance || a.enemy.seq - b.enemy.seq);
         if (whirl.rules === ZHIZHUO_WHIRL.legacyRules) inRange.length = Math.min(inRange.length, ZHIZHUO_WHIRL.legacyTargets);
-        const hurt = inRange.map(({ enemy }) => {
+        const hitEnemies = whirl.hitEnemies;
+        const chosen = hitEnemies ? inRange.filter(({ enemy }) => {
+            if (hitEnemies.has(enemy.seq)) return true;
+            if (hitEnemies.size >= ZHIZHUO_WHIRL.castTargets) return false;
+            hitEnemies.add(enemy.seq);
+            return true;
+        }) : inRange;
+        const hurt = chosen.map(({ enemy }) => {
             const boss = ENEMIES[enemy.kind].boss
                 ? HERO.duel.bossMultiplier * (straightHeroEffects(this.intense)?.bottleBossBoost ?? 1) : 1;
             enemy.hp -= Math.floor(this.damage * ZHIZHUO_WHIRL.damageMultiplier * boss);
@@ -276,8 +288,9 @@ export class HeroSortie {
     private strike(tick: number, targets: readonly HeroTarget[], strike: 0 | 1): HeroHit {
         const forward = DIRECTIONS[this.direction], near: { target: HeroTarget; distance: number }[] = [];
         const action = heroPressureAction(this.intense);
+        const lockTarget = this.singleParalysis || !action && (this.solo || this.electric);
         for (const target of targets) {
-            if (target.enemy.hp <= 0 || (!action && (this.solo || this.electric) && target.enemy.seq !== this.lockedTarget)) continue;
+            if (target.enemy.hp <= 0 || lockTarget && target.enemy.seq !== this.lockedTarget) continue;
             if (this.electric && paralyzed(target.enemy, tick)) continue;
             const dx = target.at.x - this.position.x, dy = target.at.y - this.position.y;
             const distance = Math.hypot(dx, dy);
@@ -286,7 +299,7 @@ export class HeroSortie {
         }
         near.sort((a, b) => a.distance - b.distance || a.target.enemy.seq - b.target.enemy.seq);
         const primary = near.find(hit => hit.target.enemy.seq === this.lockedTarget) ?? near[0];
-        const chosen = action && primary ? [primary, ...near.filter(hit => hit !== primary).slice(0, action.meleeSideTargets)]
+        const chosen = action && primary && !this.singleParalysis ? [primary, ...near.filter(hit => hit !== primary).slice(0, action.meleeSideTargets)]
             : near.slice(0, this.solo || this.electric ? 1 : HERO.targetsPerBottle);
         const tuned = straightHeroEffects(this.intense);
         const hurt = chosen.map(({ target: { enemy } }, index) => {
@@ -295,7 +308,9 @@ export class HeroSortie {
             const contactDamage = action && index > 0 ? Math.floor(damage * action.meleeSideDamage) : damage;
             enemy.hp -= contactDamage * (this.whirl ? ZHIZHUO_WHIRL.formerHitsPerSwing : 1);
             const chance = tuned?.paralysisChance ?? SONGLEI.paralysis.chancePercent;
-            if (!this.skillClock && this.electric && index === 0 && enemy.hp > 0 && appearanceSeed(PARALYSIS_SEED, enemy.appearanceSeed, enemy.seq, tick, strike) % 100 < chance) {
+            if (!this.skillClock && this.electric && index === 0 && enemy.hp > 0 &&
+                (!this.singleParalysis || enemy.paralyzedUntil === undefined) &&
+                appearanceSeed(PARALYSIS_SEED, enemy.appearanceSeed, enemy.seq, tick, strike) % 100 < chance) {
                 enemy.paralyzedUntil = tick + Math.round((boss ? SONGLEI.paralysis.bossSeconds : SONGLEI.paralysis.seconds) / RULE.step);
                 this.nextAttackAt = this.attackAt! + this.attackTicks;
                 this.attackAt = null;
@@ -315,10 +330,13 @@ export class HeroSortie {
     private chainParalysis(primary: HeroTarget, targets: readonly HeroTarget[], tick: number, strike: number, clock: HeroSkillClock) {
         const { enemy, at } = primary;
         const skill = HERO_SKILLS.songlei, boss = ENEMIES[enemy.kind].boss;
+        // 成功麻痹后的到期字段留在当前怪物身上，恢复移动后它仍可被普攻。
         if (enemy.hp <= 0 || zhaoAirborne(enemy, tick) || tick < (enemy.hardControlReadyAt ?? 0) ||
-            appearanceSeed(PARALYSIS_SEED, enemy.appearanceSeed, enemy.seq, tick, strike) % 100 >= skill.chance) return;
+            this.singleParalysis && enemy.paralyzedUntil !== undefined ||
+            appearanceSeed(PARALYSIS_SEED, enemy.appearanceSeed, enemy.seq, tick, strike) % 100 >= this.chainChance) return;
         enemy.paralyzedUntil = tick + clock(boss ? skill.bossDuration : skill.duration);
         if (boss) enemy.hardControlReadyAt = enemy.paralyzedUntil + clock(HERO_SKILLS.bossControlRecovery);
+        if (this.singleParalysis) return [at];
         const chain = targets.filter(target => target.enemy !== enemy && target.enemy.hp > 0 && !ENEMIES[target.enemy.kind].boss &&
             !paralyzed(target.enemy, tick) && !zhaoAirborne(target.enemy, tick))
             .map(target => ({ target, distance: Math.hypot(target.at.x - at.x, target.at.y - at.y) }))

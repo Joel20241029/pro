@@ -630,9 +630,11 @@ test('centered actions and paired confirmation buttons keep room above the lower
     const {game}=session(), view=panelView(game);
     view.ui.image=imageNode; view.art.portraitId=p=>p.id;
     view.open({type:'families'});
-    const marriage=view.box.getChildByName('button:安排村民成家');
-    assert.deepEqual([marriage.width,marriage.height,marriage.x*2+marriage.width],[320,92,view.box.width]);
-    assert(view.box.getChildByName('ScrollList').y>marriage.y+marriage.height);
+    const marriage=view.box.getChildByName('FamilyMarriageAction');
+    const birth=view.box.getChildByName('FamilyBirthAction');
+    assert(marriage.getChildByName('button:安排成家'));
+    assert(birth.getChildByName('button:迎接孩子'));
+    assert(view.box.getChildByName('ScrollList').y>birth.y+birth.height);
     for(const [type,secondary,primary] of [
         ['restart','取消','确认重新开村'],['mercyConfirm','暂缓','确认修门'],['tacticSlotUnlock','取消','确认解锁']
     ]){
@@ -701,7 +703,7 @@ test('night preparation keeps its actions while details and controls open separa
     assert(texts().includes('淡紫儿突突队'));
     assert(!texts().includes('守夜奖励合计'));
     nodes(view.box).find(node => node.name === 'button:?').event('click',{});
-    assert(texts().includes('按住城门枪架后拉，持续连发。'));
+    assert(texts().includes('轻点下方空白处开一炮，按住后拉可瞄准连射。'));
     view.box.getChildByName('PanelBack').event('click',{});
     assert.equal(view.current,panel); assert.equal(game.state.phase,'DAY');
     nodes(view.box).find(node => node.name === 'button:设置').event('click',{});
@@ -717,40 +719,58 @@ test('night preparation keeps its actions while details and controls open separa
     assert.equal(view.current, panel);
 });
 
-test('unknown heroes have no visible identity, details or wish button until their first card', () => {
+test('a hero card shows an avatar and keeps details locked until committed synthesis', () => {
     const { game } = session(), view = panelView(game); view.ui.image = imageNode;
-    game.changed = view.refresh;
     const hero = 'Hero:zhizhuo';
-    const descendants = node => [node, ...node.children.flatMap(descendants)];
-    const text = () => descendants(view.box).map(node => node.text).filter(Boolean);
-    const construction = { type: 'build' };
-    view.open(construction);
-    const row = view.box.getChildByName('ScrollList').content.children.find(card =>
-        descendants(card).some(node => node.text === '文明里村委会'));
-    assert(row && row.mouseEnabled);
-    row.event('click');
-    const roster = view.current;
-    assert.equal(roster.type, 'heroCommittee');
-    assert.equal(roster.back, construction);
-    assert(text().includes('尚未发现') && text().includes('？'));
-    assert(!text().some(label => /智卓|双瓶连挥|资料/.test(label)));
-    const before = game.state.coins;
-    descendants(view.box).find(node => node.name === 'HeroLockedShopLink').event('click');
-    assert.equal(view.current.back, roster);
+    game.changed = () => view.refresh();
+    const nodes = node => [node, ...node.children.flatMap(nodes)];
+    const collect = () => nodes(view.box);
+    const text = () => collect().map(node => node.text).filter(Boolean);
+    view.open({ type: 'heroCommittee', id: hero, heroPortrait: hero });
+    assert(text().includes('尚未发现') && collect().some(node => node.name === 'icon_question'));
+    assert(!collect().some(n => n.name === 'HeroPortraitMask' || n.name.startsWith('HeroDetailSection:')));
+
+    collect().find(node => node.name === 'HeroLockedShopLink').event('click');
     assert.equal(view.current.tab, 2);
-    assert.equal(game.state.coins, before);
-    assert.equal(descendants(view.box).filter(node => node.name.startsWith('CardCatalog:unknown:')).length, 9);
-    assert(!text().some(label => /智卓|飞速旋转|城门连发/.test(label)));
-    assert(!descendants(view.box).some(node => node.name.startsWith('HeroWish:')));
     game.command({ type: 'DRAW_CARDS', size: 1, starter: true, previousSerial: 0 });
-    assert(descendants(view.box).some(node => node.name === 'HeroWish:' + hero));
-    assert(text().some(label => /智卓/.test(label)));
-    assert(text().includes('飞速旋转') && !text().includes('城门连发'));
-    assert.equal(descendants(view.box).filter(node => node.name.startsWith('CardCatalog:unknown:')).length, 7);
-    view.open({ type: 'heroCommittee', id: hero });
-    assert(text().includes('技能') && text().some(label => /智卓/.test(label)));
-    game.command({ type: 'SPEND_HERO_CARDS', id: hero, stars: 0, generation: 0 });
+    assert(collect().some(n => n.name === 'CardCatalog:' + hero));
+    assert(collect().some(n => n.name === 'zhizhuo_portrait'));
+    assert(collect().some(n => n.name === 'HeroCardHead' && n.scrollRect));
+    assert(text().includes('未合成英雄') && !text().some(label => /智卓/.test(label)));
+    assert(collect().some(n => n.name === 'CardCatalog:spin') && !collect().some(n => n.name === 'CardCatalog:rapid'));
+    assert(!collect().find(n => n.name === 'CardCatalog:' + hero).mouseEnabled);
+
+    view.open({ type: 'heroDraw', heroRevealedSerial: game.state.lastCardDraw.serial });
+    assert(collect().some(n => n.name === 'zhizhuo_portrait'));
+    assert(!collect().some(n => n.name === 'portrait_hero_zhizhuo_full'));
+
+    view.open({ type: 'heroCommittee', id: hero, heroPortrait: hero });
+    assert(text().includes('尚未合成'));
+    assert(!text().some(label => /智卓|双瓶|传闻/.test(label)));
+    assert(!collect().some(n => n.name === 'HeroPortraitMask' || n.name.startsWith('HeroDetailSection:')));
+    collect().find(n => n.name === 'HeroCombineAction').event('click');
+    assert.equal(view.current.type, 'spendConfirm');
+    assert.equal(view.current.spend.title, '合成英雄');
+    assert.equal(view.current.spend.image,'zhizhuo_portrait');
+    assert(view.current.spend.avatarOnly);
+    view.box.getChildByName('button:取消').event('click');
+    assert(!game.state.heroCards.living[hero]);
+
+    const port = game.saves.port, write = port.write;
+    port.write = (key,value) => { if (key.startsWith('daidai_village.save.')) throw Error('write failed'); write(key,value); };
+    collect().find(n => n.name === 'HeroCombineAction').event('click');
+    try {
+        view.box.getChildByName('button:确认合成').event('click');
+        assert(game.saves.pending);
+        assert(!game.state.heroCards.living[hero]);
+        assert(!collect().some(n => n.name === 'HeroPortraitMask'));
+    } finally { port.write = write; }
+    game.retry();
     assert.equal(game.state.heroCards.cards[hero], 0);
+    assert(text().includes('技能') && text().some(label => /智卓/.test(label)));
+    const state = game.state;
+    delete state.heroCards.living[hero];
+    view.refresh();
     assert(text().includes('技能') && text().some(label => /智卓/.test(label)));
 });
 
@@ -768,19 +788,27 @@ test('hero roster and details reuse the full portrait and closing it preserves t
     view.open(page);
     assert(!card().getChildByName('HeroPortrait:' + hero));
     game.state.openingGuide.complete = true;
+    game.state.heroCards.cards[hero] = 4;
+    applyCommand(game.state, { type: 'SPEND_HERO_CARDS', id: hero, stars: 0, generation: 0 });
+    const life = game.state.heroCards.living[hero];
+    Object.assign(life, { years: 1, lived: 29 });
     view.refresh();
     const tapPortrait = () => {
         const button = card().getChildByName('HeroPortrait:' + hero);
         assert.equal(button.frame, frame);
+        assert(!button.filters?.length);
         button.event('click', { stopPropagation() {} });
         const viewer = view.box.getChildByName('HeroPortraitMask').getChildByName('panel:英雄立绘');
-        assert.equal(viewer.getChildByName('HeroPortraitFull').frame, frame);
+        const fullPortrait = viewer.getChildByName('HeroPortraitFull');
+        assert.equal(fullPortrait.frame, frame);
+        assert(!fullPortrait.filters?.length);
         viewer.getChildByName('HeroPortraitClose').event('click');
         assert.equal(view.current, page);
         assert(!view.box.getChildByName('HeroPortraitMask'));
         assert.equal(page.scroll, 355);
     };
     tapPortrait();
+    life.years = 14;
     page.heroPreview = hero;
     page.tab = 1;
     view.refresh();
@@ -845,145 +873,92 @@ test('construction orders available rows on entry but refreshes conditions in pl
     drawn=[];view.refresh();assert(drawn[3].title.startsWith('民居扩建'));assert(drawn[3].reason);assert.equal(view.current.scroll,90);
     view.close();view.open({type:'build'});assert.deepEqual(view.current.rowOrder,['HERO_COMMITTEE','PATROL','FACTORY','GATE','HOUSE','REPAIR']);
 });
-test('family readiness reorders on entry only; current card data and button state still refresh',()=>{
-    const {game}=session(),view=panelView(game);view.ui.image=imageNode;view.art.portraitId=q=>q.id;
+test('family birth chooses the first eligible household and retries one charge', () => {
+    const {game}=session(), view=panelView(game);
+    view.ui.image=imageNode; view.art.portraitId=q=>q.id;
+    game.changed=()=>view.refresh();
     applyCommand(game.state,{type:'FAMILY',a:game.state.people[4].id,b:game.state.people[5].id});
-    const [a,b]=game.state.families;a.lastBirth=game.state.completed;
-    view.open({type:'families',tab:1});assert.deepEqual(view.current.rowOrder,[b.id,a.id]);
-    const cards=()=>view.box.getChildByName('ScrollList').content.children.map(row=>row.children[0]);
-    assert.equal(cards()[0].name,'family:'+b.id);assert(cards()[0].getChildByName('button:迎接孩子'));
-    view.layout.safeBottom=view.layout.safeTop+864;view.refresh();
-    const list=view.box.getChildByName('ScrollList');
-    assert.equal(view.box.height,816);assert(list.content.children[1].y + cards()[1].height <= list.height);
-    const status = cards()[1].children.find(n=>n.text===birthUnavailableReason(game.state,a.id));
-    assert(status && status.y + status.height + 12 <= cards()[1].height);
-    game.state.coins=0;view.refresh();assert.equal(cards()[0].name,'family:'+b.id);
-    assert(!cards()[0].getChildByName('button:迎接孩子'));
-    assert(cards()[0].children.some(n=>n.name==='readout:icon_coin' && n.children.some(t=>t.text==='余额不足')));
-    view.close();view.open({type:'families',tab:1});assert.equal(cards()[0].name,'family:'+a.id);
-    game.state.coins=RULE.birthCost;view.refresh();
-    cards()[1].getChildByName('button:迎接孩子').event('click',{});view.refresh();
-    assert.equal(view.current.type,'spendConfirm');
-    assert.equal(game.state.coins,RULE.birthCost);
-    assert(!game.state.people.some(q=>!q.adult));
-    const origin=view.current.back;
-    view.box.getChildByName('button:取消').event('click');
-    assert.equal(view.current,origin);
-    cards()[1].getChildByName('button:迎接孩子').event('click',{});view.refresh();
-    view.box.getChildByName('button:确认迎接').event('click');view.refresh();
-    const child=game.state.people.find(q=>!q.adult);
-    assert(child.parents.includes(b.partners[0]));assert.equal(game.state.coins,0);
-    assert(cards()[1].children.some(n=>n.text?.includes(child.name) && n.text.includes('成长 0/'+RULE.growNights)));
-});
-test('family tabs isolate actionable dots and preserve their own scroll positions without writes', () => {
-    const { game, values } = session(), view = panelView(game), s = game.state;
-    view.ui.image = imageNode; view.art.portraitId = p => p.id;
-    const tab = caption => view.box.getChildByName('button:' + caption);
-    const dot = caption => !!tab(caption).getChildByName('buttonFace').getChildByName('FamilyTabActionHint');
-    const pick = caption => tab(caption).event('click');
-    s.coins = 0;
-    const panel = { type: 'families' }, save = canonical([...values]);
+    const [a,b]=game.state.families;
+    a.lastBirth=game.state.completed;
+    game.state.coins=RULE.birthCost;
+    const panel={type:'families'};
     view.open(panel);
-    assert.deepEqual([dot('成家'), dot('养育')], [false, false]);
-    assert(view.box.getChildByName('button:安排村民成家').getChildByName('buttonFace').getChildByName('MarriageActionHint'));
-    pick('养育');
-    assert.equal(view.current, panel);
-    assert.equal(view.box.getChildByName('button:安排村民成家'), undefined);
-    assert(view.box.getChildByName('ScrollList').content.children[0].children[0].name.startsWith('family:'));
-    s.coins = RULE.birthCost;
-    view.refresh();
-    assert.deepEqual([dot('成家'), dot('养育')], [true, false]);
-    pick('成家'); assert.deepEqual([dot('成家'), dot('养育')], [false, true]);
-
-    const adults = s.families[0].partners.map(id => s.people.find(p => p.id === id));
-    s.houses = 39;
-    s.people = []; s.families = [];
-    for (let i = 0; i < 20; i++) {
-        const parents = adults.map((p, j) => ({ ...p, id: `1:${2 * i + j + 1}`, nights: 1 }));
-        s.people.push(...parents);
-        s.families.push({ id: `1:f${i + 1}`, partners: parents.map(p => p.id), lastBirth: null });
-    }
-    view.open({ type: 'families' });
-    assert.equal(view.current.tab,1);
-    assert.deepEqual([dot('成家'), dot('养育')], [false, false]);
-    const firstFamily=view.box.getChildByName('ScrollList').content.children[0].children[0];
-    assertCellBadge(firstFamily, 'BirthActionHint');
-    pick('成家');
-    const rows = () => view.box.getChildByName('ScrollList');
-    rows().setOffset(710);
-    pick('养育');
-    assert.equal(rows().offset, 0);
-    rows().setOffset(1030);
-    assert(rows().content.children.length <= 6);
-    pick('成家'); assert.equal(rows().offset, 710);
-    pick('养育'); assert.equal(rows().offset, 1030);
-    s.nextPerson = Number.MAX_SAFE_INTEGER;
-    view.refresh();
-    assert.deepEqual([dot('成家'), dot('养育')], [false, false]);
-    assert.equal(rows().offset, 1030);
-    assert.equal(canonical([...values]), save);
+    const card=()=>view.box.getChildByName('FamilyBirthAction');
+    const babyButton=()=>card().getChildByName('button:迎接孩子');
+    assert(card().children.some(node=>node.text?.includes(game.state.people.find(q=>q.id===b.partners[0]).name)));
+    assert(card().getChildByName('readout:icon_coin').children.some(node=>node.text===String(RULE.birthCost)));
+    const port=game.saves.port, write=port.write, before=game.state.people.length;
+    port.write=(key,value)=>{if(key.startsWith('daidai_village.save.')) throw Error('write failed');write(key,value);};
+    const button=babyButton();
+    try {
+        button.event('click'); button.event('click');
+        assert(game.saves.pending);
+        assert.equal(game.state.people.length,before);
+        assert.equal(game.state.coins,RULE.birthCost);
+    } finally {port.write=write;}
+    game.retry();
+    assert.equal(view.current,panel);
+    assert.equal(game.state.coins,0);
+    assert.equal(game.state.people.length,before+1);
+    assert.deepEqual(game.state.people.at(-1).parents,b.partners);
+    assert.equal(game.guides.get('birthAction'),1);
+    button.event('click');
+    assert.equal(game.state.people.length,before+1);
+    assert(!babyButton().mouseEnabled);
 });
-test('family panels leave visible gaps between availability, actions, headings and scroll content', () => {
-    const { game } = session(), view = panelView(game), s = game.state;
-    view.ui.image = imageNode; view.art.portraitId = p => p.id;
-    const find = (root, predicate) => [root, ...root.children.flatMap(function descendants(node) {
-        return [node, ...node.children.flatMap(descendants)];
-    })].find(predicate);
-    const separate = (a, b) => assert(a.y + a.height + 8 <= b.y, `${a.name || a.text} overlaps ${b.name || b.text}`);
-    const heading = () => find(view.box, n => n.text === '已有家庭');
-    const list = () => view.box.getChildByName('ScrollList');
-    const arrange = () => view.box.getChildByName('button:安排村民成家');
 
-    for (const safeHeight of [864, 1190]) {
-        view.layout.safeBottom = view.layout.safeTop + safeHeight;
-        view.open({type:'families', tab:0});
-        const hint = find(view.box, n => n.text === '为成年、未退休的单身男女安排成家。');
-        separate(hint, arrange()); separate(arrange(), heading()); separate(heading(), list());
-
-        const free = s.people.filter(p => !s.families.some(f => f.partners.includes(p.id)));
-        s.families.push({id:'1:f2', partners:[free.find(p => p.sex === 'MALE').id, free.find(p => p.sex === 'FEMALE').id], lastBirth:null});
-        const second = [free.find(p => p.sex === 'MALE' && !s.families[1].partners.includes(p.id)),
-            free.find(p => p.sex === 'FEMALE' && !s.families[1].partners.includes(p.id))];
-        const savedNights = second[0].nights;
-        second[0].nights = 0;
-        view.open({type:'families', tab:0});
-        assert.equal(arrange(), undefined);
-        const unavailable = find(view.box, n => n.text === '暂无可成家的单身男女');
-        separate(unavailable.parent, heading()); separate(heading(), list());
-        assert(list().rowVisible(0, 402));
-
-        second[0].nights = savedNights;
-        view.refresh();
-        const onePair = find(view.box, n => n.name === 'button:确认成家').parent;
-        separate(onePair, heading()); separate(heading(), list());
-        assert(list().height > 0);
-
-        view.open({type:'families', tab:1});
-        const stock = view.box.children.find(n => n.getChildByName('readout:icon_house'));
-        separate(stock, list()); assert(list().rowVisible(0, 502));
-        s.families.pop();
+test('both family actions stay above the scrollable read-only family list', () => {
+    const {game,values}=session(), view=panelView(game), s=game.state;
+    view.ui.image=imageNode;view.art.portraitId=q=>q.id;
+    const money=canonical([...values]);
+    view.open({type:'families'});
+    const card=name=>view.box.getChildByName(name);
+    const marriage=()=>card('FamilyMarriageAction').getChildByName('button:安排成家');
+    const birth=()=>card('FamilyBirthAction').getChildByName('button:迎接孩子');
+    assert(marriage().mouseEnabled && birth().mouseEnabled);
+    s.coins=0;view.refresh();
+    assert(marriage().mouseEnabled && !birth().mouseEnabled);
+    assert(card('FamilyBirthAction').children.some(n=>n.name==='readout:icon_coin' && n.children.some(t=>t.text==='余额不足')));
+    for(const safeHeight of [864,1190]){
+        view.layout.safeBottom=view.layout.safeTop+safeHeight;view.refresh();
+        const list=card('ScrollList');
+        assert(list.y >= card('FamilyBirthAction').y + card('FamilyBirthAction').height + 8);
+        assert(list.rowVisible(0,108));
+        assert(!list.content.children[0].children[0].getChildByName('button:迎接孩子'));
     }
+    const parents=s.families[0].partners.map(id=>s.people.find(q=>q.id===id));
+    s.houses=39;s.people=[];s.families=[];
+    for(let i=0;i<20;i++){
+        const pair=parents.map((q,j)=>({...q,id:`1:${2*i+j+1}`}));
+        s.people.push(...pair);
+        s.families.push({id:`1:f${i+1}`,partners:pair.map(q=>q.id),lastBirth:null});
+    }
+    view.refresh();
+    card('ScrollList').setOffset(790);
+    view.refresh();
+    assert.equal(card('ScrollList').offset,790);
+    assert(card('ScrollList').content.children.length<12);
+    assert.equal(canonical([...values]),money);
 });
-test('family candidates stay in the family tab and only the second card action commits marriage', () => {
-    const { game, values } = session(), view = panelView(game), s = game.state;
-    const { canMarry } = require(path.join(compiled, 'game/VillageRules.js'));
-    view.ui.image = imageNode; view.art.portraitId = q => q.id;
-    game.changed = view.refresh;
-    const original = { type: 'families', tab: 0 };
-    const first = s.people.find(a => s.people.some(b => canMarry(s, a, b)));
-    const second = s.people.find(b => canMarry(s, first, b));
-    const count = s.families.length, saved = canonical([...values]);
-    const card = q => view.box.getChildByName('ScrollList').content.getChildByName(`FamilyCandidate:${q.id}`);
-    view.open(original);
-    view.box.getChildByName('button:安排村民成家').event('click');
-    card(first).getChildByName('button:选为第一位').event('click');
-    assert.equal(view.current, original);
-    assert.equal(canonical([...values]), saved);
-    card(second).getChildByName('button:确认成家').event('click');
-    assert.equal(game.state.families.length, count + 1);
-    assert(game.state.families.some(f => f.partners.includes(first.id) && f.partners.includes(second.id)));
-    assert.equal(view.current.type, 'families');
-    assert(!view.current.pairing);
+
+test('family automatically arranges the first legal pair and rejects a stale double click', () => {
+    const {game}=session(), view=panelView(game);
+    const { canMarry }=require(path.join(compiled,'game/VillageRules.js'));
+    view.ui.image=imageNode;view.art.portraitId=q=>q.id;
+    game.changed=()=>view.refresh();
+    const s=game.state, count=s.families.length;
+    const first=s.people.find(a=>s.people.some(b=>canMarry(s,a,b)));
+    const second=s.people.find(b=>canMarry(s,first,b));
+    const panel={type:'families'};
+    view.open(panel);
+    const card=view.box.getChildByName('FamilyMarriageAction');
+    assert(card.children.some(n=>n.text?.includes(first.name) && n.text?.includes(second.name)));
+    const button=card.getChildByName('button:安排成家');
+    button.event('click');button.event('click');
+    assert.equal(view.current,panel);
+    assert.equal(game.state.families.length,count+1);
+    assert.deepEqual(game.state.families.at(-1).partners,[first.id,second.id]);
+    assert.equal(game.guides.get('marriageAction'),1);
 });
 test('night operator selection reads live reassignment and excludes the current guard',()=>{
     const {game}=session(),view=panelView(game), tagged=[];
@@ -1131,14 +1106,14 @@ test('the roster uses one arrangement button for weekday jobs and night towers',
     for (const slot of s.towers) if (!slot.kind) Object.assign(slot, { kind: 'ARROW', level: 1 });
     view.refresh();
     const towerButtons = assignment().children.filter(node => /^button:.*\d塔$/.test(node.name));
-    assert.equal(towerButtons.length, 8);
+    assert.equal(towerButtons.length, 6);
     assert.equal(new Set(towerButtons.map(button => button.y)).size, 2);
     for (const button of towerButtons) {
         assert(button.x + button.width <= assignment().width);
         assert(button.y + button.height <= assignment().height);
     }
-    assignment().getChildByName('button:第8塔').event('click');
-    assert.deepEqual(commands.at(-1), { type: 'OPERATOR', id: target.id, index: 7 });
+    assignment().getChildByName('button:第6塔').event('click');
+    assert.deepEqual(commands.at(-1), { type: 'OPERATOR', id: target.id, index: 5 });
     first().getChildByName('button:收起').event('click');
     assert.equal(assignment(), undefined);
     assert.equal(view.current, panel);
@@ -1568,28 +1543,22 @@ test('ammo actions stay in their cards and preserve the last visible row across 
     }
 });
 
-test('the sole eligible couple can marry from the family tab with both portraits and talents visible', () => {
-    const {game} = session(), view = panelView(game);
-    view.ui.image = imageNode;
-    view.art.portraitId = p => p.id;
-    const [,,first,second,a,b] = game.state.people;
-    game.command({type:'FAMILY', a:first.id, b:second.id});
+test('an automatic marriage appears in the read-only family list with both portraits', () => {
+    const {game}=session(), view=panelView(game);
+    view.ui.image=imageNode;view.art.portraitId=q=>q.id;game.changed=()=>view.refresh();
+    const [,,first,second,a,b]=game.state.people;
+    game.command({type:'FAMILY',a:first.id,b:second.id});
     view.open({type:'families'});
-    const nodes = node => [node, ...node.children.flatMap(nodes)];
-    const button = nodes(view.box).find(n => n.name === 'button:确认成家');
-    assert(button);
-    const card = nodes(button.parent);
-    for (const p of [a,b]) {
-        assert(card.some(n => n.name === p.id));
-        assert(card.some(n => n.text?.includes(p.name)));
+    view.box.getChildByName('FamilyMarriageAction').getChildByName('button:安排成家').event('click');
+    const family=game.state.families.at(-1);
+    const nodes=node=>[node,...node.children.flatMap(nodes)];
+    const card=nodes(view.box).find(n=>n.name===`family:${family.id}`);
+    assert.deepEqual(family.partners,[a.id,b.id]);
+    assert(card);
+    for(const resident of [a,b]){
+        assert(nodes(card).some(n=>n.name===resident.id));
+        assert(nodes(card).some(n=>n.text?.includes(resident.name)));
     }
-    assert(card.some(n => n.text === '强健') && card.some(n => n.text === '灵巧'));
-    const count = game.state.families.length;
-    button.event('click');
-    assert.equal(game.state.families.length, count + 1);
-    assert.deepEqual(game.state.families.at(-1).partners, [a.id,b.id]);
-    button.event('click');
-    assert.equal(game.state.families.length, count + 1);
 });
 
 test('regular full-house visits preserve the arrival clock, random draws, IDs after calendar removal', () => {

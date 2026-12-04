@@ -29,6 +29,8 @@ export const TOWER_VIEW = {
     // 三种塔按反馈统一从108放大到124（约15%），top同步上移15以保留原地面足点；空石圈仍约78宽。
     // 最大占地84×34与放大后的底座一致，三种塔共用可行走边界，实际攻击范围由 DefenseConfig 定义。
     size: 124, top: -95, canvas: 128, emptyScale: .63, footprintWidth: 84, footprintDepth: 34, facing: [1, -1, 1, -1, -1, 1, 1, -1],
+    // 六塔以同屏八塔实显为基准放大 12%，短屏仍受实际排距和顶部留空限制。
+    sixTowerScale: 1.12,
     // 放大后的武器最高轮廓与顶栏之间预留空间。
     hudClearance: 176, hudEdgePadding: 8,
     // 塔脚离逻辑路边的余量含美术加宽的土路外沿及底座可见宽度。

@@ -1,7 +1,7 @@
 import { PAID_OPENING_DRAW } from "../config/CardDrawConfig";
 import { STARTER_AMMO } from "../config/DefenseConfig";
 import { FOUNDERS, RULE, Trait } from "./GameConfig";
-import { STRAIGHT_PADS } from "../config/StraightRoadConfig";
+import { SIX_TOWER_PADS, STRAIGHT_ROAD_V6 } from "../config/StraightRoadConfig";
 import { clone, GameState, Legacy, Person, Tower } from "./GameState";
 import { generateWave } from "./WaveGenerator";
 import { autoAssignJobs, autoAssignNightDuties } from "./VillageJobs";
@@ -20,7 +20,7 @@ export function createGame(seed: number, old?: Legacy, inherited?: Trait, histor
         run: legacy.nextRun++, nextPerson: 1, nextFamily: 2, day: 1, completed: 0,
         phase: "DAY", coins: RULE.initialCoins, gate: RULE.gateMax,
         houses: 1, gateLevel: 1, factory: { level: 1, batches: 0, earned: 0, elapsedMs: 0 }, tier: RULE.maxTier, lastTraveler: null,
-        people: [], families: [], towers: [], history: clone(history), favorites: favorites.slice(), choices: [], wave: null, night: null,
+        people: [], families: [], towers: [], towerLayout: STRAIGHT_ROAD_V6, history: clone(history), favorites: favorites.slice(), choices: [], wave: null, night: null,
         heroCards: newHeroCollection(seed, true), selectedHeroes: [], openingGuide: { firstDraw: PAID_OPENING_DRAW },
         ammoLevels: { ARROW: 1, STONE: 1, SLOW: 1 },
         patrol: { level: PATROL.startLevel, captain: null, skillCards: newPatrolCollection(true) },
@@ -31,7 +31,7 @@ export function createGame(seed: number, old?: Legacy, inherited?: Trait, histor
     };
     s.people = FOUNDERS.map((f, i): Person => ({ id: newId(s), name: f.name, sex: f.sex, origin: "FOUNDER", quality: "COMMON", appearance: f.appearance, traits: [i === 0 && inherited ? inherited : f.trait], generation: 1, parents: [], ancestors: [], adult: true, nights: f.nights, elderNights: 0, growth: 0, job: f.job }));
     s.families.push({ id: `${s.run}:f1`, partners: [s.people[0].id, s.people[1].id], lastBirth: null });
-    s.towers = STRAIGHT_PADS.map((_, i): Tower => i === 0 ? { kind: STARTER_AMMO[0], level: 1, operator: s.people[3].id } : i === 1 ? { kind: STARTER_AMMO[1], level: 1, operator: s.people[2].id } : { kind: null, level: 0, operator: null });
+    s.towers = SIX_TOWER_PADS.map((_, i): Tower => i === 0 ? { kind: STARTER_AMMO[0], level: 1, operator: s.people[3].id } : i === 1 ? { kind: STARTER_AMMO[1], level: 1, operator: s.people[2].id } : { kind: null, level: 0, operator: null });
     s.people.forEach(p => p.traits.forEach(trait => remember(s, trait)));
     autoAssignJobs(s);
     autoAssignNightDuties(s);

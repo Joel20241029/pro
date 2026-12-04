@@ -24,11 +24,9 @@ const art = {
 };
 const directions = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
-test('Zhizhuo cards use his full portrait, and saved nights keep their own whirlwind rules', () => {
+test('Zhizhuo cards unlock his full portrait after synthesis, and saved nights keep their whirlwind rules', () => {
     const { cardDrawArt } = read('view/panels/CardDrawCards');
     const fullPortrait = `portrait_${HERO.spritePrefix}_full`;
-    assert.equal(cardDrawArt(HERO.actorId).portrait, fullPortrait);
-    assert.equal(cardDrawArt(SONGLEI.actorId).portrait, SONGLEI.portrait);
     assert.equal(art.contentBounds(fullPortrait).sourceSize.h, 320);
 
     const { createGame, applyCommand } = read('game/VillageRules');
@@ -36,11 +34,16 @@ test('Zhizhuo cards use his full portrait, and saved nights keep their own whirl
     const { BattleSimulation } = read('game/BattleSimulation');
     const { validateState } = read('storage/StateValidation');
     const state = createGame(43);
+    assert.equal(cardDrawArt(state, HERO.actorId).portrait, HERO.portrait);
+    assert.equal(cardDrawArt(state, HERO.actorId).name, '未合成英雄');
+    assert.equal(cardDrawArt(state, SONGLEI.actorId).portrait, SONGLEI.portrait);
     state.day = 24;
     state.legacy.bestNight = state.completed = state.day - 1;
     state.wave = generateWave(state);
     state.heroCards.living[HERO.actorId] = { generation: 1, stars: 1, years: 30, lived: 0 };
     state.heroCards.generations[HERO.actorId] = 1;
+    assert.equal(cardDrawArt(state, HERO.actorId).portrait, fullPortrait);
+    assert.equal(cardDrawArt(state, HERO.actorId).name, HERO.name);
     applyCommand(state, { type: 'SET_HERO_TEAM', ids: [HERO.actorId] });
     applyCommand(state, { type: 'NIGHT' });
     validateState(state);
@@ -108,8 +111,8 @@ test('the complete painted throw hands the bag to one projectile on the release 
                 assert(Math.abs(bag.y - bag.width * 20.635/59 - hero.position.y - handY*view.body.width/127.5)<.25);
             }
             if (event?.type === 'deliveryHit') {
-                assert.equal(view.body.frame, 'hero_delivery_' + direction + '_idle');
-                assert.equal(view.body.scaleX, 1);
+                assert.equal(view.body.frame, root + '_idle');
+                assert.equal(view.body.scaleX, mirror ? -1 : 1);
                 break;
             }
         }
@@ -155,7 +158,23 @@ test('four directional painted melee clips show their contact poses on simulated
     }
 });
 
-for (const [rules, enhanced] of [[ZHIZHUO_WHIRL.legacyRules, false], [ZHIZHUO_WHIRL.rules, false], [ZHIZHUO_WHIRL.rules, true]])
+test('Zhizhuo V3 hits half a road and never adds a seventh unique target in the same whirl', () => {
+    const hero = new HeroSortie(13, true, undefined, true, HERO.actorId, undefined, undefined, false, 1, undefined,
+        { pace: 2.4, seed: 3, day: 1, rules: ZHIZHUO_WHIRL.rules }, seconds => Math.round(seconds * 2.4 / RULE.step));
+    const candidate = (seq, distance, kind = 'enemy_raider') => ({
+        at: { x: hero.position.x + distance, y: hero.position.y }, enemy: { seq, hp: 1000, kind },
+    });
+    const first = [candidate(1, 8, 'enemy_chief'), candidate(2, 11), candidate(3, 14), candidate(4, 22),
+        candidate(5, ZHIZHUO_WHIRL.closeRadius), candidate(6, ZHIZHUO_WHIRL.closeRadius + 1)];
+    hero.whirlAt = 0;
+    const pulse = hero.whirl.pulse;
+    assert.deepEqual(hero.advance(pulse, first).hurt.map(e => e.seq), [1, 2, 3, 4, 5]);
+    const newcomers = [candidate(7, 7), candidate(8, 8), candidate(9, 8)];
+    assert.deepEqual(hero.advance(2 * pulse, [...newcomers, first[3]]).hurt.map(e => e.seq), [7, 4]);
+    assert.deepEqual(hero.advance(3 * pulse, [...first, ...newcomers.slice(1)]).hurt.map(e => e.seq), [1, 2, 3, 4, 5]);
+});
+
+for (const [rules, enhanced] of [[ZHIZHUO_WHIRL.legacyRules, false], [ZHIZHUO_WHIRL.wideRules, false], [ZHIZHUO_WHIRL.wideRules, true]])
 test(`Zhizhuo ${enhanced ? HERO_SKILL_RULES : rules} sweeps the intended targets and rotates through four orthogonal poses`, () => {
     const { HeroVisuals } = read('view/HeroVisuals');
     class Sprite {
@@ -350,17 +369,20 @@ test('the continuous-night scooter stays at the first dismount through walking, 
 test('hero ground shadow follows painted contact under different scales and mirroring', () => {
     const { drawHeroGroundShadow } = read('view/HeroGroundShadow');
     const point = { pos(x, y) { this.x = x; this.y = y; } };
-    for (const [id, expectedOffset] of [
-        ['hero_songlei_up_walk_0', -16.5], ['hero_delivery_left_walk_0', 12.5],
-        ['hero_zhizhuo_right_idle', 3], ['hero_zhaoliang_right_roll_00', -1.5],
-        ['hero_ernan_down_idle', 0]
+    for (const [id, originalWidth, standingHeight, originalOffset] of [
+        ['hero_songlei_up_walk_0', 216, 165, -16.5], ['hero_delivery_right_walk_0', 168, 137, -5],
+        ['hero_zhizhuo_right_idle', 168, 140, 3], ['hero_zhaoliang_right_roll_00', 156, 133, -1.5],
+        ['hero_ernan_down_idle', 200, 96, 0]
     ]) {
         const { sourceSize, pivot, groundContact } = art.contentBounds(id);
-        assert.equal(groundContact.x - pivot.x, expectedOffset, id);
+        const idle = id.split('_').slice(0, 2).join('_') + '_down_idle';
+        const width = art.widthForVisibleHeight(idle, 96);
+        assert(Math.abs(width / originalWidth - 96 / standingHeight) < 1e-12, id);
+        assert(Math.abs((groundContact.x - pivot.x) / sourceSize.w - originalOffset / originalWidth) < 1e-12, id);
         for (const mirror of [true, false]) {
-            drawHeroGroundShadow(point, art, id, { x: 100, y: 160 }, sourceSize.w / 2, mirror);
-            assert.equal(point.x, 100 + expectedOffset * (mirror ? -.5 : .5), id);
-            assert.equal(point.y, 160 + (groundContact.y - pivot.y) / 2, id);
+            drawHeroGroundShadow(point, art, id, { x: 100, y: 160 }, width, mirror);
+            assert(Math.abs(point.x - (100 + originalOffset * 96 / standingHeight * (mirror ? -1 : 1))) < 1e-12, id);
+            assert(Math.abs(point.y - (160 + (groundContact.y - pivot.y) * width / sourceSize.w)) < 1e-12, id);
         }
     }
 });

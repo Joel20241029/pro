@@ -5,7 +5,7 @@ const read = name => require(path.join(process.env.DAIDAI_TEST_BUILD, name));
 const { createGame, applyCommand } = read('game/VillageRules');
 const { BattleSimulation } = read('game/BattleSimulation');
 const { enemyPoint, roadFootprintBounds, PATH_LENGTH } = read('game/BattleRoad');
-const { lanePoint } = read('game/SummonCharge');
+const { lanePoint, SummonCharge } = read('game/SummonCharge');
 const { generateWave } = read('game/WaveGenerator');
 const { GameSession } = read('game/GameSession');
 const { SaveStore } = read('storage/SaveStore');
@@ -49,6 +49,22 @@ function gathered(b) {
     b.bell();
     for (let i = 0; i < SUMMON_CHARGE.gatherTicks; i++) b.step();
 }
+
+test('new charge deducts 40 percent once when multiple villagers intersect the same ordinary enemy', () => {
+    const charge = new SummonCharge(undefined, SUMMON_CHARGE, true);
+    charge.age = SUMMON_CHARGE.gatherTicks;
+    const [first, second] = charge.villagers;
+    charge.villagers.slice(2).forEach(v => { v.retired = true; });
+    const at = { ...first.at };
+    Object.assign(first, { delay: 0 });
+    Object.assign(second, { delay: 0, lane: first.lane, progress: first.progress, at: { ...at } });
+    const victim = enemy(10, first.progress);
+    const targets = [{ enemy: victim, from: at, to: at, end: 1, startProgress: victim.progress }];
+    assert.equal(charge.advance(targets).length, 1);
+    assert.equal(victim.hp, 60000);
+    assert.equal(charge.advance(targets).length, 0);
+    assert.equal(victim.hp, 60000);
+});
 
 test('the summon depicts twenty ordinary villagers with distinct directional art and the common standing height', () => {
     const spec = tacticDefinition(SUMMON_TACTIC);

@@ -56,7 +56,7 @@ export const SPLIT_TACTIC = "SPLIT_SUPER";
 export const SUMMON_TACTIC = "ZHIZHUO_SUMMON";
 /** 全体罚站的稳定存档标识；显示名称可独立调整。 */
 export const MIND_LOCK_TACTIC = "SONGLEI_MIND_LOCK";
-/** 脚下有惊喜的唯一击杀半径为 140 地图逻辑像素，预览、波纹与判定共用。 */
+/** 脚下有惊喜的命中半径由规则版本决定，预览、波纹与判定共用。 */
 export const BLAST_TACTIC = "MENGZHAOYI_BLAST";
 export const TIMED_BLAST = {
     icon: "icon_tactic_blast", delaySeconds: 3, radius: 140
@@ -83,6 +83,8 @@ export const DRAGON_POISON = {
 /** 加钱修门的固定存档标识。费用按确认时的库存向上取整，冷却为基础波数加累计成功施放次数。 */
 export const KING_MERCY_TACTIC = "KING_MERCY";
 export const KING_MERCY = { offeringPercent: 50, minimumCoins: 20, baseCooldownWaves: 5 } as const;
+/** 代替直接清怪的新战技伤害，按敌人最大生命计算。冲锋每次对同一普通怪只扣一笔。 */
+export const PERCENT_TACTIC_DAMAGE = { blastOrdinary: 55, blastBoss: 25, summonOrdinary: 40, love: 35 } as const;
 /** 以战斗秒配置沿用固定逻辑步，卡片显示常速下玩家看到的秒数。 */
 const SHIELD_SECONDS = 12, SPLIT_SECONDS = 15, MIND_LOCK_SECONDS = 9;
 const ATTACK_BOOST_SECONDS = secondsAtBattlePace(RULE.bellTicks * RULE.step);
@@ -282,14 +284,24 @@ const CARD_TACTICS: readonly TacticDefinition[] = BALANCED_TACTICS.map((skill): 
     }
 });
 
-export function tacticDefinition(id: string, rhythm: WaveRhythm = CURRENT_WAVE_RHYTHM, pace: number = NIGHT_PACE.normal): TacticDefinition {
+export function tacticDefinition(id: string, rhythm: WaveRhythm = CURRENT_WAVE_RHYTHM, pace: number = NIGHT_PACE.normal,
+    percentCombat = rhythm === CURRENT_WAVE_RHYTHM): TacticDefinition {
     const found = TACTICS.find(t => t.id === id);
     if (!found) throw new Error("战技不存在");
-    const skill = rhythm === WAVE_RHYTHM.cardTuned ? CARD_TACTICS[found.order]
+    let skill = rhythm === WAVE_RHYTHM.cardTuned ? CARD_TACTICS[found.order]
         : rhythm === WAVE_RHYTHM.rebalanced ? BALANCED_TACTICS[found.order] : found;
+    const duration = skill.ticks * RULE.step;
+    if (percentCombat) {
+        const { blastOrdinary, blastBoss, summonOrdinary, love } = PERCENT_TACTIC_DAMAGE;
+        const spec = tacticEffects(rhythm);
+        switch (skill.effect) {
+            case "TIMED_BLAST": skill = { ...skill, summary: `埋弹 ${secondsAtBattlePace(duration)} 秒后引爆。圈内普通怪扣 ${blastOrdinary}%，首领扣 ${blastBoss}% 最大生命。` }; break;
+            case "SUMMON_CHARGE": skill = { ...skill, detail: `${spec.summon.count} 位村民集结冲锋。每次对同一普通怪最多扣 ${summonOrdinary}% 最大生命。首领每撞一次扣 ${spec.summon.bossHitPercent}%，单次冲锋最多扣 ${spec.summon.bossMaxPercent}%。` }; break;
+            case "ZHOU_LOVE": skill = { ...skill, summary: `女村民更多 · 在场怪物各扣 ${love}% 最大生命，之后来敌以 ${spec.love.spawnHealth}% 生命入场\n男多或持平 · 在场怪物各回复 ${spec.love.heal * 100}% 最大生命` }; break;
+        }
+    }
     if (pace === NIGHT_PACE.normal || !skill.summary.includes(" 秒")) return skill;
     // 带秒的摘要由同一份持续步数生成。续接旧夜时按它自己的常速呈现。
-    const duration = skill.ticks * RULE.step;
     return { ...skill, summary: skill.summary.replace(`${secondsAtBattlePace(duration)} 秒`, `${secondsAtBattlePace(duration, pace)} 秒`) };
 }
 validateTactics();

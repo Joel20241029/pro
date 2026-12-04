@@ -4,9 +4,10 @@ import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { buildEnemyLayouts } from './build-enemy-layouts.mjs';
-import { atlasGroup, atlasGroups, syncGameplayAssets, writeBundles } from './resource-bundles.mjs';
+import { atlasGroup, atlasGroups, checkHeroSideAssets, syncGameplayAssets, writeBundles } from './resource-bundles.mjs';
 import { villagerDirections, villagerWorkDirections } from './hd2d/import-villagers.mjs';
 import { buildBuildingLayouts } from './build-building-layouts.mjs';
+import { runtimeTextureSizes } from '../source/rendered2d/runtime-texture-sizes.mjs';
 
 // 原始图片与可编辑配方为唯一输入；临时裁片只能放 Downloads。无额外 npm 依赖。
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -43,23 +44,43 @@ function heroGroundContact(asset, pixels, bottom) {
     return { x: (left + right + 1) / 2, y: y + 1 };
 }
 const recipe = read('source/asset_recipe.json'), assets = [];
+checkHeroSideAssets(recipe.assets.map(asset => asset.id), recipe.animations.animations);
+function alphaBounds(asset, pixels) {
+    let left = asset.width, top = asset.height, right = -1, bottom = -1;
+    for (let y = 0; y < asset.height; y++) for (let x = 0; x < asset.width; x++) {
+        if (pixels[(y * asset.width + x) * 4 + 3] > recipe.atlas.trimAlphaThreshold) {
+            left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = Math.max(bottom, y);
+        }
+    }
+    if (right < 0) throw new Error('空图片：' + asset.id);
+    return { x: left, y: top, w: right - left + 1, h: bottom - top + 1 };
+}
 // 地图角色的实际显示小于母画布。下采样交付贴图，按同比例换算锚点和步幅，不修改可编辑原画。
 const compactVillagerWidths = { 96: 80, 104: 84, 120: 96, 144: 116, 168: 136 };
 const compactActorScales = new Map();
+const originalHeroCanvases = new Map();
 for (const asset of recipe.assets) {
     if (!asset.runtime) continue;
-    // 定稿序列按上版交付画布扩大 1.5 倍，配方已登记实际纹理尺寸与同比例锚点。
-    if (asset.provenance?.runtimeScale === 1.5 &&
+    const hero = /^hero_([a-z]+)_/.exec(asset.id)?.[1];
+    const heroScale = hero && runtimeTextureSizes.heroCels[hero];
+    // 村民等已定稿序列沿用配方登记的规范化尺寸。
+    if (!heroScale && asset.provenance?.runtimeScale === 1.5 &&
         (asset.provenance.method === 'paintedCel' || asset.provenance.renderer === 'tools/hd2d/render-expressive-cast.py')) continue;
     const width = asset.id.startsWith('portrait_hd_') ? 320
         : asset.category !== 'characters' ? undefined
-        : /^hero_(zhizhuo|delivery)_/.test(asset.id) ? 112
         : asset.id.startsWith('hd_') ? compactVillagerWidths[asset.width] : undefined;
-    if (!width || width >= asset.width) continue;
-    const scale = width / asset.width;
+    if (!heroScale && (!width || width >= asset.width)) continue;
+    const scale = heroScale || width / asset.width;
+    const scaledWidth = Math.round(asset.width * scale), scaledHeight = Math.round(asset.height * scale);
+    if (heroScale) {
+        if (asset.fitPadding || asset.nineSliceSourceSize || asset.alphaCutoff ||
+            scaledWidth * asset.height !== scaledHeight * asset.width)
+            throw new Error('英雄必须以整像素等比缩放完整画布：' + asset.id);
+        originalHeroCanvases.set(asset.id, { width: asset.width, height: asset.height });
+    }
     compactActorScales.set(asset.id, scale);
-    asset.width = width;
-    asset.height = Math.round(asset.height * scale);
+    asset.width = scaledWidth;
+    asset.height = scaledHeight;
     asset.pivot = { x: asset.pivot.x * scale, y: asset.pivot.y * scale };
     if (asset.groundContact)
         asset.groundContact = { x: asset.groundContact.x * scale, y: asset.groundContact.y * scale };
@@ -83,9 +104,26 @@ for (const a of recipe.assets) {
     const crop = a.sourceCropWithinCell;
     const base = a.nineSliceSourceSize || { w: a.width, h: a.height };
     const sourceOutput = a.nineSliceSourceSize ? path.join(work, a.id + '-authoring.png') : out;
-    run([path.join(root, a.sourceSheet), '-crop', geometry(a.sourceRect), '+repage', '-crop', geometry(crop), '+repage',
+    const source = [path.join(root, a.sourceSheet), '-crop', geometry(a.sourceRect), '+repage', '-crop', geometry(crop), '+repage'];
+    run([...source,
         '-filter', a.sampling, '-resize', `${base.w - a.fitPadding}x${base.h - a.fitPadding}${a.resizeMode === 'stretch' ? '!' : ''}`,
         '-background', 'none', '-gravity', 'center', '-extent', `${base.w}x${base.h}`, '-strip', sourceOutput]);
+    let standingWidthRatio;
+    const original = originalHeroCanvases.get(a.id);
+    if (original && (!a.groundContact || a.id.endsWith('_down_idle'))) {
+        // 低采样的抗锯齿和末七行轮廓可能变化。世界尺度与接地继续按同一原稿的原采样计算。
+        const originalSize = `${original.width}x${original.height}`;
+        const reference = run([...source, '-filter', a.sampling, '-resize', originalSize + (a.resizeMode === 'stretch' ? '!' : ''),
+            '-background', 'none', '-gravity', 'center', '-extent', originalSize, '-depth', '8', 'rgba:-']);
+        const originalAsset = { id: a.id, ...original };
+        const bounds = alphaBounds(originalAsset, reference);
+        if (a.id.endsWith('_down_idle')) standingWidthRatio = original.width / bounds.h;
+        if (!a.groundContact) {
+            const point = heroGroundContact(originalAsset, reference, bounds.y + bounds.h - 1);
+            const scale = compactActorScales.get(a.id);
+            a.groundContact = { x: point.x * scale, y: point.y * scale };
+        }
+    }
     if (a.nineSliceSourceSize) {
         const g = a.nineSlice;
         if (!g || a.width !== g.left + g.right + 2 || a.height !== g.top + g.bottom + 2) throw new Error('九宫格紧凑尺寸不符：' + a.id);
@@ -126,18 +164,11 @@ for (const a of recipe.assets) {
         fs.mkdirSync(editorTextures, { recursive: true }); fs.copyFileSync(out, path.join(editorTextures, a.id + '.png'));
     }
     if (pixels.length !== a.width * a.height * 4) throw new Error(`画布尺寸不符：${a.id}`);
-    let left = a.width, top = a.height, right = -1, bottom = -1;
-    for (let y = 0; y < a.height; y++) for (let x = 0; x < a.width; x++) {
-        if (pixels[(y * a.width + x) * 4 + 3] > recipe.atlas.trimAlphaThreshold) {
-            left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = Math.max(bottom, y);
-        }
-    }
-    if (right < 0) throw new Error(`空图片：${a.id}`);
+    const bounds = alphaBounds(a, pixels);
     const groundContact = /^hero_(zhizhuo|delivery|songlei|zhaoliang|ernan|zhaiyi|erbai|xuchao|telang)_/.test(a.id)
-        ? heroGroundContact(a, pixels, bottom) : undefined;
+        ? heroGroundContact(a, pixels, bounds.y + bounds.h - 1) : undefined;
     // 九宫格的固定边缘与中心区域保留原画布，普通图片只删除完全透明的外圈。
-    if (a.nineSlice) { left = top = 0; right = a.width - 1; bottom = a.height - 1; }
-    const trim = { x: left, y: top, w: right - left + 1, h: bottom - top + 1 };
+    const trim = a.nineSlice ? { x: 0, y: 0, w: a.width, h: a.height } : bounds;
     const isTrimmed = trim.w !== a.width || trim.h !== a.height;
     if (a.runtime) { originalArea += a.width * a.height; trimmedArea += trim.w * trim.h; if (isTrimmed) trimmedCount++; }
     const packedFile = path.join(work, a.id + '.png');
@@ -151,8 +182,8 @@ for (const a of recipe.assets) {
     }
     execFileSync(magick, ['-size', `${ew}x${eh}`, '-depth', '8', 'rgba:-', '-strip', packedFile], { input: extruded });
     assets.push({ ...a, atlasGroup: a.runtime ? atlasGroup(a) : null, bytes: fs.statSync(out).size, sha256: hash(out), alpha: 'rgba',
-        untrimmedSize: { w: a.width, h: a.height }, trimOffset: { x: left, y: top }, atlasTrim: isTrimmed,
-        groundContact,
+        untrimmedSize: { w: a.width, h: a.height }, trimOffset: { x: trim.x, y: trim.y }, atlasTrim: isTrimmed,
+        groundContact, standingWidthRatio,
         displaySize: { w: a.width, h: a.height }, pivotUnit: 'pixels in original source canvas, origin top-left',
         importStatus: a.runtime ? 'imported_via_atlas' : 'source_only_reserve', reviewStatus: 'visual_v11',
         _trim: trim, _pixels: pixels, _packedFile: packedFile });
@@ -265,7 +296,8 @@ for (const [group, { category, standalone, jpegQuality }] of Object.entries(atla
             a.atlasPage = id; a.atlasRect = rect; if (rotated) a.atlasRotated = true;
             a.importedLayaAtlasPath = `assets/resources/gameplay/${category}/${filename}`; a.importedFrameId = a.id;
             frames[a.id] = { page: id, rect, ...(rotated ? { rotated } : {}), sourceSize: { w: a.width, h: a.height },
-                trimOffset: a.trimOffset, pivot: a.pivot, groundContact: a.groundContact, nineSlice: a.nineSlice };
+                trimOffset: a.trimOffset, pivot: a.pivot, groundContact: a.groundContact,
+                standingWidthRatio: a.standingWidthRatio, nineSlice: a.nineSlice };
         }
         if (jpegQuality) {
             if (!standalone || run([lossless, '-format', '%[opaque]', 'info:']).toString() !== 'True')
@@ -295,12 +327,14 @@ for (const clip of recipe.animations.animations) {
 for (const [groups, headings] of [[recipe.animations.walkDirections, villagerDirections], [recipe.animations.laborDirections, villagerWorkDirections]]) {
     const directions = headings.map(name => name.toUpperCase());
     for (const [character, map] of Object.entries(groups)) {
-        const directionClips = directions.map(direction => !map[direction]?.mirror &&
+        const walking = groups === recipe.animations.walkDirections;
+        const heroWalk = walking && character.startsWith('hero_');
+        const directionClips = directions.map(direction => map[direction]?.mirror === (heroWalk && direction === 'LEFT') &&
             recipe.animations.animations.find(clip => clip.id === map[direction]?.clip));
         if (Object.keys(map).length !== directions.length || directionClips.some(clip => !clip) ||
-            new Set(directionClips).size !== directions.length) throw new Error('动作方向引用不完整：' + character);
+            heroWalk && map.LEFT.clip !== map.RIGHT.clip ||
+            new Set(directionClips).size !== directions.length - Number(heroWalk)) throw new Error('动作方向引用不完整：' + character);
         const first = directionClips[0];
-        const walking = groups === recipe.animations.walkDirections;
         if (directionClips.some(c => c.canvas.w !== first.canvas.w || c.canvas.h !== first.canvas.h || c.pivot.x !== first.pivot.x || c.pivot.y !== first.pivot.y ||
             (walking ? c.frameCount / c.fps !== first.frameCount / first.fps : c.frameCount !== first.frameCount || c.fps !== first.fps)))
             throw new Error('各方向画布、足底或动画节拍不一致：' + character);

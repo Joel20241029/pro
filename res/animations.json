@@ -976,16 +976,16 @@
       "category": "characters",
       "mapping": "zhizhuo",
       "canvas": {
-        "w": 168,
-        "h": 168
+        "w": 119,
+        "h": 119
       },
       "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
+        "x": 59.5,
+        "y": 110.73611111111113
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 57.098
+      "stridePixels": 40.44441666666667
     },
     {
       "id": "hero_zhizhuo_down_attack",
@@ -1002,12 +1002,12 @@
       "category": "characters",
       "mapping": "zhizhuo",
       "canvas": {
-        "w": 168,
-        "h": 168
+        "w": 119,
+        "h": 119
       },
       "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
+        "x": 59.5,
+        "y": 110.73611111111113
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
@@ -1030,16 +1030,16 @@
       "category": "characters",
       "mapping": "zhizhuo",
       "canvas": {
-        "w": 168,
-        "h": 168
+        "w": 119,
+        "h": 119
       },
       "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
+        "x": 59.5,
+        "y": 110.73611111111113
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 14.278
+      "stridePixels": 10.113583333333334
     },
     {
       "id": "hero_zhizhuo_right_attack",
@@ -1056,12 +1056,12 @@
       "category": "characters",
       "mapping": "zhizhuo",
       "canvas": {
-        "w": 168,
-        "h": 168
+        "w": 119,
+        "h": 119
       },
       "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
+        "x": 59.5,
+        "y": 110.73611111111113
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
@@ -1084,16 +1084,16 @@
       "category": "characters",
       "mapping": "zhizhuo",
       "canvas": {
-        "w": 168,
-        "h": 168
+        "w": 119,
+        "h": 119
       },
       "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
+        "x": 59.5,
+        "y": 110.73611111111113
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 57.098
+      "stridePixels": 40.44441666666667
     },
     {
       "id": "hero_zhizhuo_up_attack",
@@ -1110,12 +1110,12 @@
       "category": "characters",
       "mapping": "zhizhuo",
       "canvas": {
-        "w": 168,
-        "h": 168
+        "w": 119,
+        "h": 119
       },
       "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
+        "x": 59.5,
+        "y": 110.73611111111113
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
@@ -1140,12 +1140,12 @@
       "category": "characters",
       "mapping": "zhizhuo",
       "canvas": {
-        "w": 216,
-        "h": 168
+        "w": 153,
+        "h": 119
       },
       "pivot": {
-        "x": 108,
-        "y": 156.33333333333334
+        "x": 76.5,
+        "y": 110.73611111111113
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas"
@@ -1167,43 +1167,15 @@
       "category": "characters",
       "mapping": "delivery",
       "canvas": {
-        "w": 168,
-        "h": 168
+        "w": 119,
+        "h": 119
       },
       "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
+        "x": 59.5,
+        "y": 110.73611111111113
       },
       "clock": "distance",
-      "stridePixels": 60.392,
-      "trimPolicy": "atlas_trim_restore_source_canvas"
-    },
-    {
-      "id": "hero_delivery_left_walk",
-      "frameIds": [
-        "hero_delivery_left_walk_0",
-        "hero_delivery_left_walk_1",
-        "hero_delivery_left_walk_2",
-        "hero_delivery_left_walk_3",
-        "hero_delivery_left_walk_4",
-        "hero_delivery_left_walk_5"
-      ],
-      "frameCount": 6,
-      "fps": 6,
-      "loop": true,
-      "restFrame": "hero_delivery_left_idle",
-      "category": "characters",
-      "mapping": "delivery",
-      "canvas": {
-        "w": 168,
-        "h": 168
-      },
-      "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
-      },
-      "clock": "distance",
-      "stridePixels": 17.319,
+      "stridePixels": 42.77766666666667,
       "trimPolicy": "atlas_trim_restore_source_canvas"
     },
     {
@@ -1223,15 +1195,15 @@
       "category": "characters",
       "mapping": "delivery",
       "canvas": {
-        "w": 168,
-        "h": 168
+        "w": 119,
+        "h": 119
       },
       "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
+        "x": 59.5,
+        "y": 110.73611111111113
       },
       "clock": "distance",
-      "stridePixels": 17.319,
+      "stridePixels": 12.267625,
       "trimPolicy": "atlas_trim_restore_source_canvas"
     },
     {
@@ -1251,15 +1223,15 @@
       "category": "characters",
       "mapping": "delivery",
       "canvas": {
-        "w": 168,
-        "h": 168
+        "w": 119,
+        "h": 119
       },
       "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
+        "x": 59.5,
+        "y": 110.73611111111113
       },
       "clock": "distance",
-      "stridePixels": 60.392,
+      "stridePixels": 42.77766666666667,
       "trimPolicy": "atlas_trim_restore_source_canvas"
     },
     {
@@ -1279,15 +1251,15 @@
       "category": "characters",
       "mapping": "songlei",
       "canvas": {
-        "w": 216,
-        "h": 216
+        "w": 126,
+        "h": 126
       },
       "pivot": {
-        "x": 108,
-        "y": 201
+        "x": 63.00000000000001,
+        "y": 117.25000000000001
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 87.529
+      "stridePixels": 51.05858333333333
     },
     {
       "id": "hero_songlei_down_attack",
@@ -1308,12 +1280,12 @@
       "category": "characters",
       "mapping": "songlei",
       "canvas": {
-        "w": 216,
-        "h": 216
+        "w": 126,
+        "h": 126
       },
       "pivot": {
-        "x": 108,
-        "y": 201
+        "x": 63.00000000000001,
+        "y": 117.25000000000001
       },
       "trimPolicy": "atlas_trim_restore_source_canvas"
     },
@@ -1334,15 +1306,15 @@
       "category": "characters",
       "mapping": "songlei",
       "canvas": {
-        "w": 216,
-        "h": 216
+        "w": 126,
+        "h": 126
       },
       "pivot": {
-        "x": 108,
-        "y": 201
+        "x": 63.00000000000001,
+        "y": 117.25000000000001
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 87.529
+      "stridePixels": 51.05858333333333
     },
     {
       "id": "hero_songlei_up_attack",
@@ -1363,67 +1335,12 @@
       "category": "characters",
       "mapping": "songlei",
       "canvas": {
-        "w": 216,
-        "h": 216
+        "w": 126,
+        "h": 126
       },
       "pivot": {
-        "x": 108,
-        "y": 201
-      },
-      "trimPolicy": "atlas_trim_restore_source_canvas"
-    },
-    {
-      "id": "hero_songlei_left_walk",
-      "frameIds": [
-        "hero_songlei_left_walk_0",
-        "hero_songlei_left_walk_1",
-        "hero_songlei_left_walk_2",
-        "hero_songlei_left_walk_3",
-        "hero_songlei_left_walk_4",
-        "hero_songlei_left_walk_5"
-      ],
-      "frameCount": 6,
-      "fps": 6,
-      "loop": true,
-      "restFrame": "hero_songlei_left_idle",
-      "category": "characters",
-      "mapping": "songlei",
-      "canvas": {
-        "w": 216,
-        "h": 216
-      },
-      "pivot": {
-        "x": 108,
-        "y": 201
-      },
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 21.021
-    },
-    {
-      "id": "hero_songlei_left_attack",
-      "frameIds": [
-        "hero_songlei_left_attack_0",
-        "hero_songlei_left_attack_1",
-        "hero_songlei_left_attack_2",
-        "hero_songlei_left_attack_3",
-        "hero_songlei_left_attack_4",
-        "hero_songlei_left_attack_5",
-        "hero_songlei_left_attack_6",
-        "hero_songlei_left_attack_0"
-      ],
-      "frameCount": 8,
-      "fps": 8,
-      "loop": false,
-      "restFrame": "hero_songlei_left_idle",
-      "category": "characters",
-      "mapping": "songlei",
-      "canvas": {
-        "w": 216,
-        "h": 216
-      },
-      "pivot": {
-        "x": 108,
-        "y": 201
+        "x": 63.00000000000001,
+        "y": 117.25000000000001
       },
       "trimPolicy": "atlas_trim_restore_source_canvas"
     },
@@ -1444,15 +1361,15 @@
       "category": "characters",
       "mapping": "songlei",
       "canvas": {
-        "w": 216,
-        "h": 216
+        "w": 126,
+        "h": 126
       },
       "pivot": {
-        "x": 108,
-        "y": 201
+        "x": 63.00000000000001,
+        "y": 117.25000000000001
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 20.756
+      "stridePixels": 12.107666666666667
     },
     {
       "id": "hero_songlei_right_attack",
@@ -1473,12 +1390,12 @@
       "category": "characters",
       "mapping": "songlei",
       "canvas": {
-        "w": 216,
-        "h": 216
+        "w": 126,
+        "h": 126
       },
       "pivot": {
-        "x": 108,
-        "y": 201
+        "x": 63.00000000000001,
+        "y": 117.25000000000001
       },
       "trimPolicy": "atlas_trim_restore_source_canvas"
     },
@@ -1644,12 +1561,12 @@
       "category": "characters",
       "mapping": "delivery",
       "canvas": {
-        "w": 168,
-        "h": 168
+        "w": 119,
+        "h": 119
       },
       "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
+        "x": 59.5,
+        "y": 110.73611111111113
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas"
@@ -1669,12 +1586,12 @@
       "category": "characters",
       "mapping": "delivery",
       "canvas": {
-        "w": 168,
-        "h": 168
+        "w": 119,
+        "h": 119
       },
       "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
+        "x": 59.5,
+        "y": 110.73611111111113
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas"
@@ -1696,12 +1613,12 @@
       "category": "characters",
       "mapping": "delivery",
       "canvas": {
-        "w": 168,
-        "h": 168
+        "w": 119,
+        "h": 119
       },
       "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
+        "x": 59.5,
+        "y": 110.73611111111113
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
@@ -1724,46 +1641,16 @@
       "category": "characters",
       "mapping": "delivery",
       "canvas": {
-        "w": 168,
-        "h": 168
+        "w": 119,
+        "h": 119
       },
       "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
+        "x": 59.5,
+        "y": 110.73611111111113
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "contactFrame": 3
-    },
-    {
-      "id": "hero_delivery_left_attack",
-      "frameIds": [
-        "hero_delivery_left_windup",
-        "hero_delivery_left_attack_1",
-        "hero_delivery_left_attack_2",
-        "hero_delivery_left_attack_3",
-        "hero_delivery_left_throw",
-        "hero_delivery_left_attack_5",
-        "hero_delivery_left_attack_6",
-        "hero_delivery_left_recover"
-      ],
-      "frameCount": 8,
-      "fps": 8,
-      "loop": false,
-      "restFrame": "hero_delivery_left_windup",
-      "category": "characters",
-      "mapping": "delivery",
-      "canvas": {
-        "w": 168,
-        "h": 168
-      },
-      "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
-      },
-      "clock": "battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "contactFrame": 4
     },
     {
       "id": "hero_delivery_right_attack",
@@ -1784,12 +1671,12 @@
       "category": "characters",
       "mapping": "delivery",
       "canvas": {
-        "w": 168,
-        "h": 168
+        "w": 119,
+        "h": 119
       },
       "pivot": {
-        "x": 84,
-        "y": 156.33333333333334
+        "x": 59.5,
+        "y": 110.73611111111113
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
@@ -1898,57 +1785,6 @@
       "trimPolicy": "atlas_trim_restore_source_canvas"
     },
     {
-      "id": "hero_ernan_left_walk",
-      "frameIds": [
-        "hero_ernan_left_walk_0",
-        "hero_ernan_left_walk_1",
-        "hero_ernan_left_walk_2",
-        "hero_ernan_left_walk_3"
-      ],
-      "frameCount": 4,
-      "fps": 4,
-      "loop": true,
-      "restFrame": "hero_ernan_left_idle",
-      "category": "characters",
-      "mapping": "ernan",
-      "canvas": {
-        "w": 200,
-        "h": 125
-      },
-      "pivot": {
-        "x": 100,
-        "y": 112
-      },
-      "clock": "distance",
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 42
-    },
-    {
-      "id": "hero_ernan_left_attack",
-      "frameIds": [
-        "hero_ernan_left_attack_0",
-        "hero_ernan_left_attack_1",
-        "hero_ernan_left_attack_2",
-        "hero_ernan_left_attack_3"
-      ],
-      "frameCount": 4,
-      "fps": 5,
-      "loop": false,
-      "restFrame": "hero_ernan_left_attack_0",
-      "category": "characters",
-      "mapping": "ernan",
-      "canvas": {
-        "w": 200,
-        "h": 125
-      },
-      "pivot": {
-        "x": 100,
-        "y": 112
-      },
-      "clock": "battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas"
-    },
-    {
       "id": "hero_ernan_right_walk",
       "frameIds": [
         "hero_ernan_right_walk_0",
@@ -2014,16 +1850,16 @@
       "category": "characters",
       "mapping": "zhaiyi",
       "canvas": {
-        "w": 200,
-        "h": 160
+        "w": 190,
+        "h": 152
       },
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 95,
+        "y": 131.1
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "clock": "presentation",
-      "stridePixels": 42
+      "stridePixels": 39.9
     },
     {
       "id": "hero_zhaiyi_down_attack",
@@ -2040,12 +1876,12 @@
       "category": "characters",
       "mapping": "zhaiyi",
       "canvas": {
-        "w": 200,
-        "h": 160
+        "w": 190,
+        "h": 152
       },
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 95,
+        "y": 131.1
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "clock": "battle",
@@ -2066,16 +1902,16 @@
       "category": "characters",
       "mapping": "zhaiyi",
       "canvas": {
-        "w": 200,
-        "h": 160
+        "w": 190,
+        "h": 152
       },
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 95,
+        "y": 131.1
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "clock": "presentation",
-      "stridePixels": 42
+      "stridePixels": 39.9
     },
     {
       "id": "hero_zhaiyi_right_attack",
@@ -2092,12 +1928,12 @@
       "category": "characters",
       "mapping": "zhaiyi",
       "canvas": {
-        "w": 200,
-        "h": 160
+        "w": 190,
+        "h": 152
       },
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 95,
+        "y": 131.1
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "clock": "battle",
@@ -2118,16 +1954,16 @@
       "category": "characters",
       "mapping": "zhaiyi",
       "canvas": {
-        "w": 200,
-        "h": 160
+        "w": 190,
+        "h": 152
       },
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 95,
+        "y": 131.1
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "clock": "presentation",
-      "stridePixels": 42
+      "stridePixels": 39.9
     },
     {
       "id": "hero_zhaiyi_up_attack",
@@ -2144,12 +1980,12 @@
       "category": "characters",
       "mapping": "zhaiyi",
       "canvas": {
-        "w": 200,
-        "h": 160
+        "w": 190,
+        "h": 152
       },
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 95,
+        "y": 131.1
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "clock": "battle",
@@ -2193,58 +2029,6 @@
       "frameCount": 4,
       "loop": false,
       "restFrame": "hero_erbai_down_attack_0",
-      "category": "characters",
-      "mapping": "erbai",
-      "canvas": {
-        "w": 220,
-        "h": 160
-      },
-      "pivot": {
-        "x": 110,
-        "y": 138
-      },
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "clock": "battle",
-      "contactFrame": 1
-    },
-    {
-      "id": "hero_erbai_left_walk",
-      "frameIds": [
-        "hero_erbai_left_walk_0",
-        "hero_erbai_left_walk_1",
-        "hero_erbai_left_walk_2",
-        "hero_erbai_left_walk_3"
-      ],
-      "fps": 4,
-      "frameCount": 4,
-      "loop": true,
-      "restFrame": "hero_erbai_left_idle",
-      "category": "characters",
-      "mapping": "erbai",
-      "canvas": {
-        "w": 220,
-        "h": 160
-      },
-      "pivot": {
-        "x": 110,
-        "y": 138
-      },
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "clock": "presentation",
-      "stridePixels": 42
-    },
-    {
-      "id": "hero_erbai_left_attack",
-      "frameIds": [
-        "hero_erbai_left_attack_0",
-        "hero_erbai_left_attack_1",
-        "hero_erbai_left_attack_2",
-        "hero_erbai_left_attack_3"
-      ],
-      "fps": 5,
-      "frameCount": 4,
-      "loop": false,
-      "restFrame": "hero_erbai_left_attack_0",
       "category": "characters",
       "mapping": "erbai",
       "canvas": {
@@ -2378,16 +2162,16 @@
       "category": "characters",
       "mapping": "hero_xuchao_down",
       "canvas": {
-        "w": 220,
-        "h": 160
+        "w": 165,
+        "h": 120
       },
       "pivot": {
-        "x": 110,
-        "y": 138
+        "x": 82.5,
+        "y": 103.5
       },
       "clock": "scene",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 48
+      "stridePixels": 36
     },
     {
       "id": "hero_xuchao_down_attack",
@@ -2404,12 +2188,12 @@
       "category": "characters",
       "mapping": "hero_xuchao_down",
       "canvas": {
-        "w": 220,
-        "h": 160
+        "w": 165,
+        "h": 120
       },
       "pivot": {
-        "x": 110,
-        "y": 138
+        "x": 82.5,
+        "y": 103.5
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
@@ -2430,16 +2214,16 @@
       "category": "characters",
       "mapping": "hero_xuchao_right",
       "canvas": {
-        "w": 220,
-        "h": 160
+        "w": 165,
+        "h": 120
       },
       "pivot": {
-        "x": 110,
-        "y": 138
+        "x": 82.5,
+        "y": 103.5
       },
       "clock": "scene",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 48
+      "stridePixels": 36
     },
     {
       "id": "hero_xuchao_right_attack",
@@ -2456,12 +2240,12 @@
       "category": "characters",
       "mapping": "hero_xuchao_right",
       "canvas": {
-        "w": 220,
-        "h": 160
+        "w": 165,
+        "h": 120
       },
       "pivot": {
-        "x": 110,
-        "y": 138
+        "x": 82.5,
+        "y": 103.5
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
@@ -2482,16 +2266,16 @@
       "category": "characters",
       "mapping": "hero_xuchao_up",
       "canvas": {
-        "w": 220,
-        "h": 160
+        "w": 165,
+        "h": 120
       },
       "pivot": {
-        "x": 110,
-        "y": 138
+        "x": 82.5,
+        "y": 103.5
       },
       "clock": "scene",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 48
+      "stridePixels": 36
     },
     {
       "id": "hero_xuchao_up_attack",
@@ -2508,64 +2292,12 @@
       "category": "characters",
       "mapping": "hero_xuchao_up",
       "canvas": {
-        "w": 220,
-        "h": 160
+        "w": 165,
+        "h": 120
       },
       "pivot": {
-        "x": 110,
-        "y": 138
-      },
-      "clock": "battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "contactFrame": 2
-    },
-    {
-      "id": "hero_xuchao_left_walk",
-      "frameIds": [
-        "hero_xuchao_left_walk_0",
-        "hero_xuchao_left_walk_1",
-        "hero_xuchao_left_walk_2",
-        "hero_xuchao_left_walk_3"
-      ],
-      "frameCount": 4,
-      "fps": 4,
-      "loop": true,
-      "restFrame": "hero_xuchao_left_idle",
-      "category": "characters",
-      "mapping": "hero_xuchao_left",
-      "canvas": {
-        "w": 220,
-        "h": 160
-      },
-      "pivot": {
-        "x": 110,
-        "y": 138
-      },
-      "clock": "scene",
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 48
-    },
-    {
-      "id": "hero_xuchao_left_attack",
-      "frameIds": [
-        "hero_xuchao_left_attack_0",
-        "hero_xuchao_left_attack_1",
-        "hero_xuchao_left_attack_2",
-        "hero_xuchao_left_attack_3"
-      ],
-      "frameCount": 4,
-      "fps": 6,
-      "loop": false,
-      "restFrame": "hero_xuchao_left_attack_0",
-      "category": "characters",
-      "mapping": "hero_xuchao_left",
-      "canvas": {
-        "w": 220,
-        "h": 160
-      },
-      "pivot": {
-        "x": 110,
-        "y": 138
+        "x": 82.5,
+        "y": 103.5
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
@@ -2588,16 +2320,16 @@
       "category": "characters",
       "mapping": "hero_telang_down",
       "canvas": {
-        "w": 220,
-        "h": 160
+        "w": 165,
+        "h": 120
       },
       "pivot": {
-        "x": 110,
-        "y": 138
+        "x": 82.5,
+        "y": 103.5
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 62
+      "stridePixels": 46.5
     },
     {
       "id": "hero_telang_down_attack",
@@ -2614,12 +2346,12 @@
       "category": "characters",
       "mapping": "hero_telang_down",
       "canvas": {
-        "w": 220,
-        "h": 160
+        "w": 165,
+        "h": 120
       },
       "pivot": {
-        "x": 110,
-        "y": 138
+        "x": 82.5,
+        "y": 103.5
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
@@ -2642,16 +2374,16 @@
       "category": "characters",
       "mapping": "hero_telang_right",
       "canvas": {
-        "w": 220,
-        "h": 160
+        "w": 165,
+        "h": 120
       },
       "pivot": {
-        "x": 110,
-        "y": 138
+        "x": 82.5,
+        "y": 103.5
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 62
+      "stridePixels": 46.5
     },
     {
       "id": "hero_telang_right_attack",
@@ -2668,12 +2400,12 @@
       "category": "characters",
       "mapping": "hero_telang_right",
       "canvas": {
-        "w": 220,
-        "h": 160
+        "w": 165,
+        "h": 120
       },
       "pivot": {
-        "x": 110,
-        "y": 138
+        "x": 82.5,
+        "y": 103.5
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
@@ -2696,16 +2428,16 @@
       "category": "characters",
       "mapping": "hero_telang_up",
       "canvas": {
-        "w": 220,
-        "h": 160
+        "w": 165,
+        "h": 120
       },
       "pivot": {
-        "x": 110,
-        "y": 138
+        "x": 82.5,
+        "y": 103.5
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 62
+      "stridePixels": 46.5
     },
     {
       "id": "hero_telang_up_attack",
@@ -2722,66 +2454,12 @@
       "category": "characters",
       "mapping": "hero_telang_up",
       "canvas": {
-        "w": 220,
-        "h": 160
+        "w": 165,
+        "h": 120
       },
       "pivot": {
-        "x": 110,
-        "y": 138
-      },
-      "clock": "battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "contactFrame": 2
-    },
-    {
-      "id": "hero_telang_left_walk",
-      "frameIds": [
-        "hero_telang_left_walk_0",
-        "hero_telang_left_walk_1",
-        "hero_telang_left_walk_2",
-        "hero_telang_left_walk_3",
-        "hero_telang_left_walk_4",
-        "hero_telang_left_walk_5"
-      ],
-      "frameCount": 6,
-      "fps": 4.8,
-      "loop": true,
-      "restFrame": "hero_telang_left_idle",
-      "category": "characters",
-      "mapping": "hero_telang_left",
-      "canvas": {
-        "w": 220,
-        "h": 160
-      },
-      "pivot": {
-        "x": 110,
-        "y": 138
-      },
-      "clock": "battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 62
-    },
-    {
-      "id": "hero_telang_left_attack",
-      "frameIds": [
-        "hero_telang_left_attack_0",
-        "hero_telang_left_attack_1",
-        "hero_telang_left_attack_2",
-        "hero_telang_left_attack_3"
-      ],
-      "frameCount": 4,
-      "fps": 7,
-      "loop": false,
-      "restFrame": "hero_telang_left_attack_0",
-      "category": "characters",
-      "mapping": "hero_telang_left",
-      "canvas": {
-        "w": 220,
-        "h": 160
-      },
-      "pivot": {
-        "x": 110,
-        "y": 138
+        "x": 82.5,
+        "y": 103.5
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
@@ -2871,8 +2549,8 @@
         "mirror": false
       },
       "LEFT": {
-        "clip": "hero_ernan_left_walk",
-        "mirror": false
+        "clip": "hero_ernan_right_walk",
+        "mirror": true
       },
       "RIGHT": {
         "clip": "hero_ernan_right_walk",

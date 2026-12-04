@@ -45,6 +45,7 @@ export class PatrolRapid {
     readonly projectiles: RapidProjectile[] = [];
     readonly damage: number;
     private held = false;
+    private singleShot = false;
     private intervalLeft = 0;
     private muzzle: RoadPoint = spec.origin;
     private readonly numbers: ReturnType<typeof patrolRapidNumbers>;
@@ -62,14 +63,26 @@ export class PatrolRapid {
             !Number.isFinite(origin.y) || !Number.isFinite(muzzleDistance) || muzzleDistance < 0) return false;
         this.direction = { x: direction.x / length, y: direction.y / length };
         this.muzzle = { x: origin.x + muzzleDistance * this.direction.x, y: origin.y + muzzleDistance * this.direction.y };
-        if (!this.held) this.intervalLeft = this.numbers.firstShotDelaySeconds;
+        if (!this.held && !this.singleShot) this.intervalLeft = this.numbers.firstShotDelaySeconds;
+        this.singleShot = false;
         this.held = true;
         return true;
     }
 
-    stop() { this.held = false; this.intervalLeft = Math.max(0, this.intervalLeft); }
+    /** 轻点最多排一发，和连发共用剩余射击间隔、弹仓、碰撞和反馈。 */
+    fireOnce(direction: RoadPoint, origin: RoadPoint, muzzleDistance: number) {
+        if (this.held || this.singleShot) return false;
+        const remaining = this.intervalLeft;
+        if (!this.aim(direction, origin, muzzleDistance)) return false;
+        this.held = false;
+        this.singleShot = true;
+        this.intervalLeft = Math.max(0, remaining);
+        return true;
+    }
 
-    get needsTargets() { return this.held || this.projectiles.length > 0; }
+    stop() { this.held = this.singleShot = false; this.intervalLeft = Math.max(0, this.intervalLeft); }
+
+    get needsTargets() { return this.held || this.singleShot || this.projectiles.length > 0; }
 
     advance(realSeconds: number, traces: readonly EnemyRoadStep[]): SummonCollision[] {
         this.elapsedSeconds += realSeconds;
@@ -79,10 +92,12 @@ export class PatrolRapid {
         }
         this.intervalLeft -= realSeconds;
         let fired: RapidProjectile | undefined;
-        if (this.held && this.intervalLeft <= 1e-9) {
+        if ((this.held || this.singleShot) && this.intervalLeft <= 1e-9) {
             fired = { index: this.shotsFired++, at: this.muzzle, direction: this.direction };
             this.projectiles.push(fired);
             this.ammo--;
+            if (this.singleShot) this.intervalLeft = 0;
+            this.singleShot = false;
             this.intervalLeft += 1 / this.numbers.shotsPerSecond;
             if (!this.ammo) { this.stop(); this.reloadRemaining = this.reloadSeconds; }
         }

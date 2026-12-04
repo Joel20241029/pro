@@ -99,7 +99,7 @@ export class NightResultPresentation {
         const production = economy(battle.base);
         this.lastResult = battle;
         this.result = { night: battle.base.day, ...production,
-            rewardDie: battle.base.night?.rewardDie, patrol: battle.patrol ?? undefined, recap: displayVillageSummary(s.summary).replace(/^守夜成功！/, "") };
+            rewardDie: battle.base.night?.rewardDie, patrol: battle.patrol ?? undefined, recap: displayVillageSummary(s).replace(/^守夜成功！/, "") };
         this.featureUnlock = SIDE_FEATURES.findIndex(feature => {
             const threshold = FEATURE_WINS[feature.panel];
             if (feature.panel === "expedition") return battle.base.completed < threshold && threshold <= s.completed;

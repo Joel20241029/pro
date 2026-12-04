@@ -227,8 +227,9 @@ export class GameHud {
         const emptyPad = s.towers.findIndex(t => !t.kind);
         // 第四波从真实可点塔位中优先指向首个空位，建满时教玩家使用第一座塔。
         const guidePad = emptyPad < 0 ? 0 : emptyPad;
+        const towers = battle?.base.towers ?? (scene.pads.length > s.towers.length ? this.game.presentationBattle?.base.towers : undefined) ?? s.towers;
         for (let i = 0; i < scene.pads.length && !this.game.heroTrialActive; i++) {
-            const t = battle?.base.towers[i] || s.towers[i], pos = anchors.towerAnchor(i);
+            const t = towers[i], pos = anchors.towerAnchor(i);
             const b = new Laya.Sprite();
             const pad = scene.pads[i];
             // 靠近的塔按两座塔的中线划开。视觉位置与炮口位置不受点击区影响。
@@ -268,16 +269,21 @@ export class GameHud {
                 right > gateLeft && left < gateRight;
             const gateOnRight = pos.x < gateAnchor.x;
             const towerLabel = TOWER_VIEW.straightLabels;
-            const atWall = scene.expanded && pad.y === scene.pads[scene.pads.length - 1].y;
+            const lastRow = pad.y === scene.pads[scene.pads.length - 1].y;
+            const fullCaption = lastRow && scene.labelsBelowLastRow;
+            // 上移后的末排有足够纵向净空，短屏也把两行放回各自塔脚下。旧地图复演沿用侧贴条。
+            const atWall = scene.expanded && lastRow && !fullCaption;
             const labelWidth = atWall ? towerLabel.wallLabelWidth : HUD.tower.labelWidth;
             const labelX = atWall ? (gateOnRight ? towerLabel.wallInset : LAYOUT.width - labelWidth - towerLabel.wallInset) : sharesGateSpace
                 ? gateOnRight ? gateLeft - HUD.gate.barInset - HUD.tower.labelWidth : gateRight + HUD.gate.barInset
                 : left;
             const towerInfo = `${TOWER_AMMO[t.kind].name} ${amount(t.level)}阶`;
-            const caption = atWall || scene.compactTowerLabels ? t.operator ? op : towerInfo : `${towerInfo}\n${op}`;
+            const oneLine = atWall || scene.compactTowerLabels && !fullCaption;
+            const caption = oneLine ? t.operator ? op : towerInfo : `${towerInfo}\n${op}`;
             const labelY = atWall ? pad.y + towerLabel.wallLabelY : scene.straight ? pad.y + scene.towerFootOffset + scene.straightLabelTopGap : pos.y;
             const fontSize = scene.straight ? towerLabel.font : HUD.tower.font;
-            const labelHeight = atWall ? towerLabel.compactHeight : scene.straight ? scene.straightLabelHeight : HUD.tower.occupiedHeight;
+            const labelHeight = fullCaption ? towerLabel.normalHeight : atWall ? towerLabel.compactHeight
+                : scene.straight ? scene.straightLabelHeight : HUD.tower.occupiedHeight;
             const label = this.ui.label(this.node, caption, labelX, labelY, labelWidth, fontSize, t.operator ? C.cream : "#fff0b2", true, labelHeight);
             label.name = `TowerOperator:${i}`;
             label.fontSize = fontSize;
@@ -327,7 +333,7 @@ export class GameHud {
             const summary = this.node.addChild(new Laya.Sprite()).pos(spec.x, bottomY + spec.y).size(spec.width, spec.height);
             summary.mouseEnabled = false;
             summary.graphics.drawRoundRect(0, 0, spec.width, spec.height, r, r, r, r, C.cream, C.outline, 2);
-            const text = this.ui.label(summary, displayVillageSummary(s.summary), spec.inset, 0, spec.width - 2 * spec.inset, spec.font, C.ink, true, spec.height);
+            const text = this.ui.label(summary, displayVillageSummary(s), spec.inset, 0, spec.width - 2 * spec.inset, spec.font, C.ink, true, spec.height);
             text.overflow = Laya.Text.SHRINK;
         }
         if (s.phase !== "NIGHT") HUD.navigation.forEach(({ title, panel, icon }, i) => {

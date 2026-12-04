@@ -398,7 +398,7 @@ test('ice purchase unlocks both towers and a single shared upgrade survives reop
     const { upgradeCost } = read('game/Growth');
     const f = fixture(), game = f.reopen();
     game.newVillage();
-    assert.deepEqual(game.state.towers.map(t => t.kind), ['ARROW','STONE',null,null,null,null,null,null]);
+    assert.deepEqual(game.state.towers.map(t => t.kind), ['ARROW','STONE',null,null,null,null]);
     assert.equal(game.state.completed, 0);
     assert.equal(game.state.iceAmmoUnlocked, undefined);
     game.state.coins = ICE_AMMO_OFFER.coins - 1;

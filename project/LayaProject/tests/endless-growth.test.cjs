@@ -13,6 +13,51 @@ const { STRAIGHT_PADS }=read('config/StraightRoadConfig');
 const {BattleSimulation}=read('game/BattleSimulation');
 const {tacticRevealed}=read('game/Tactics');
 const {TACTICS}=read('config/TacticConfig');
+const {BOSS_INTERVAL_NIGHTS,BOSS_ROTATION,ENDLESS_ENEMY_HEALTH,endlessEnemyMaxHp}=read('config/EnemyConfig');
+
+test('new nights raise enemy health by stage while a saved night replays its original health',()=>{
+ const day=72,s=createGame(7);
+ s.day=day;s.completed=s.legacy.bestNight=day-1;s.wave=generateWave(s);
+ s.wave.affix='FAST';
+ applyCommand(s,{type:'NIGHT'});
+ assert.equal(s.night.enemyHealthGrowth,ENDLESS_ENEMY_HEALTH.rule);
+ const previous=structuredClone(s);delete previous.night.enemyHealthGrowth;
+ const values=new Map(),port={read:key=>values.get(key)??null,write:(key,v)=>values.set(key,v)};
+ const store=new SaveStore(port);store.inspect();store.prepare(previous);store.commit();
+ const restored=new SaveStore(port).inspect().state;
+ assert.equal(restored.night.enemyHealthGrowth,undefined);
+ for(const kind of ['enemy_raider','enemy_chief']){
+  const current=new BattleSimulation(s),old=new BattleSimulation(restored);
+  current.spawn(kind,0,0);old.spawn(kind,0,0);
+  assert.equal(current.enemies[0].maxHp,endlessEnemyMaxHp(kind,day,.88));
+  assert(current.enemies[0].maxHp>old.enemies[0].maxHp);
+  assert.equal(current.enemies[0].speed,old.enemies[0].speed);
+ }
+ const bad=structuredClone(s);bad.night.enemyHealthGrowth='UNKNOWN';
+ assert.throws(()=>validateState(bad),/本夜敌人生命成长规则无效/);
+ store.prepare(s);store.commit();
+ const resumed=new SaveStore(port).inspect().state;
+ assert.equal(resumed.night.enemyHealthGrowth,ENDLESS_ENEMY_HEALTH.rule);
+});
+
+test('debut health matches the previous night rules and growth continues past the last stage',()=>{
+ for(const [kind,spec] of Object.entries(ENEMIES)){
+  const day=spec.boss?(BOSS_ROTATION.indexOf(kind)+1)*BOSS_INTERVAL_NIGHTS:spec.unlock;
+  const s=createGame(7);s.day=day;s.completed=s.legacy.bestNight=day-1;s.wave=generateWave(s);s.wave.affix='NONE';
+  applyCommand(s,{type:'NIGHT'});delete s.night.enemyHealthGrowth;
+  const old=new BattleSimulation(s);old.spawn(kind,0,0);
+  assert.equal(endlessEnemyMaxHp(kind,day,1),old.enemies[0].maxHp);
+ }
+ const hp=day=>endlessEnemyMaxHp('enemy_raider',day,1);
+ let last=hp(1);
+ for(const day of [12,13,24,25,60,61,120,121,200,201,300,1000,10000,1000000]){
+  const next=hp(day);
+  assert(Number.isSafeInteger(next)&&next>last);
+  last=next;
+ }
+ const rate=day=>hp(day)/hp(day-1)-1;
+ assert(rate(60)>rate(61)&&rate(120)>rate(121)&&rate(121)>rate(300));
+});
 
 test('grouped waves stagger their three arrivals within the existing wave window',()=>{
  const {WAVE}=read('config/DefenseConfig');

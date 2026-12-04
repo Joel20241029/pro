@@ -89,7 +89,7 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
     const day = s.phase === "DAY", balance = economy(s), wave = s.wave!;
     const built = s.towers.filter(t => t.kind), staffed = built.filter(t => t.operator).length;
     const mode = selectedPatrolMode(s), rapid = mode === PATROL_MODE.rapid;
-    const controls = rapid ? "按住城门枪架后拉，持续连发。" : "两人就位后，按住任一人下拉，松手砸地。";
+    const controls = rapid ? "轻点下方空白处开一炮，按住后拉可瞄准连射。" : "两人就位后，按住任一人下拉，松手砸地。";
     if (p.type === "nightPatrolHelp") {
         if (!mode) {
             const box = ctx.modal("淡紫儿技能", "", true, { width: 540, height: 345 });

@@ -170,7 +170,7 @@ export class GameView {
         this.tip.pos(360, (next.safeTop + next.safeBottom) / 2);
         this.panels.relayout(next);
         const panel = this.panels.current?.type;
-        const familyOpen = panel === "families" || panel === "spendConfirm" && this.panels.current?.back?.type === "families";
+        const familyOpen = panel === "families";
         const travelerOpen = this.overlay.numChildren > 0 && this.overlay.getChildAt(0).name === `panel:${TRAVELER_TITLE}`;
         this.refresh(panel !== "person" && panel !== "ancestor" && !travelerOpen && !familyOpen);
     }
@@ -334,50 +334,24 @@ export class GameView {
         const s = this.game.state, panel = this.panels.current;
         if (s?.phase !== "DAY" || s.completed < 2 || this.game.heroTrialActive ||
             s.expedition?.reportPending || s.expedition?.remaining && !s.expedition.noticed) return false;
-        const confirmingBirth = panel?.type === "spendConfirm" && panel.back?.type === "families" && panel.spend?.actionText === "确认迎接";
-        if (panel ? panel.type !== "families" && !confirmingBirth : !!this.overlay.numChildren) return false;
+        if (panel ? panel.type !== "families" : !!this.overlay.numChildren) return false;
         const { marriage: marriageDone, birth: birthDone } = this.familyGuideDone;
         if (marriageDone && birthDone) return false;
-        const hints = familyActionHints(s, false);
-        const marriage = !marriageDone && hints.marriage, birth = !birthDone && hints.nurture;
-        const teachingBirth = birth && (confirmingBirth || panel?.tab === 1 || !marriage);
-        if (confirmingBirth ? !teachingBirth : !marriage && !birth) return false;
+        const { marriage, nurture } = familyActionHints(s, false);
+        const guideMarriage = !marriageDone && marriage;
+        if (!guideMarriage && (birthDone || !nurture)) return false;
 
         if (panel && (!this.overlay.numChildren || !(this.overlay.getChildAt(0) as Laya.Sprite).mouseEnabled)) {
             this.openingGuide.show(this.layout);
             return true;
         }
-        const button = (name: string) => guideButton(this.overlay, "button:" + name);
-        let sprite: Laya.Sprite | undefined, list: Laya.Sprite | undefined, copy: string;
-        if (!panel) {
-            sprite = this.hud.guideTargets.families;
-            copy = teachingBirth ? "有空床位，也备好了费用。点「家庭」迎接孩子。" : "有村民可以成家了。点「家庭」给他们安排。";
-        } else if (confirmingBirth) {
-            sprite = button("确认迎接");
-            copy = "核对费用，点「确认迎接」。孩子会加入村民名册。";
-        } else if (teachingBirth) {
-            if (panel.tab !== 1) {
-                sprite = button("养育");
-                copy = "点「养育」，查看哪些家庭可以迎接孩子。";
-            } else {
-                list = guideButton(this.overlay, "FamilyNurtureViewport");
-                copy = "滑动名单，在合适的家庭点「迎接孩子」。";
-            }
-        } else if (panel.tab === 1) {
-            sprite = button("成家");
-            copy = "点「成家」，给符合条件的村民安排成家。";
-        } else {
-            list = guideButton(this.overlay, "FamilyPairingViewport");
-            if (list) {
-                copy = guideButton(this.overlay, "button:重选", true) || guideButton(this.overlay, "button:确认成家", true)
-                    ? "可以滑动名单挑选另一位，再点「确认成家」。"
-                    : "可以滑动名单。找到想选的人，点「选为第一位」。";
-            } else {
-                sprite = button("确认成家") ?? button("安排村民成家");
-                copy = sprite?.name === "button:确认成家" ? "核对这对村民，点「确认成家」。" : "点「安排村民成家」，从名单里挑选两位。";
-            }
-        }
-        this.openingGuide.show(this.layout, copy, list ?? sprite, list ? { listViewport: true } : undefined);
+        const sprite = panel ? guideButton(this.overlay, guideMarriage ? "button:安排成家" : "button:迎接孩子")
+            : this.hud.guideTargets.families;
+        if (!sprite) return false;
+        const copy = panel
+            ? guideMarriage ? "点「安排成家」，让这两位村民成家。" : "看好费用，点「迎接孩子」。孩子会加入村民名册。"
+            : guideMarriage ? "有村民可以成家了。点「家庭」去安排。" : "有空床位，也备好了费用。点「家庭」迎接孩子。";
+        this.openingGuide.show(this.layout, copy, sprite);
         return true;
     }
 

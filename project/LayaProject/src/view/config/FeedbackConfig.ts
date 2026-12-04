@@ -15,7 +15,9 @@ export const FEEDBACK = {
     // 淡紫旋甩直接击杀才会翻转一周。按评审提高升空高度和弹开距离，并延长滞空给玩家看清落地。
     // 距离和高度为屏幕逻辑像素，秒数仅影响死亡演出和等待演出结束的结算。
     patrolDeath: { airSeconds: .78, bossAirSeconds: .85, distance: 88, bossDistance: 52, lift: 120,
-        bossLift: 83, turns: 1, squashSeconds: .09, holdSeconds: .18, fadeSeconds: .30, scaleY: .27 },
+        bossLift: 83, turns: 1, squashSeconds: .09, holdSeconds: .18, fadeSeconds: .30, scaleY: .27,
+        // 新快投夜在守夜常速下约 550／625 毫秒落地，普通怪／首领沿用原弹开距离、弧高和落地动作。
+        fastAir: { airSeconds: .44, bossAirSeconds: .50 } },
     // 用户指定压扁后完整停留0.5秒；两端各用短过渡。可暂停的实际表现秒，不随守夜倍速缩短，不参与结算。
     death: { squashSeconds: .12, scaleY: .22, holdSeconds: .5, fadeSeconds: .24 },
     // 让落点上的弹体至少停留一个30FPS画面；同帧refresh不会提前删掉接触姿态，不改变伤害时点。

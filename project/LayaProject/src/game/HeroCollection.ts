@@ -57,6 +57,12 @@ export function heroDiscovered(state: GameState, id: HeroChoice) {
     return !!collection && ((collection.cards[id] ?? 0) > 0 || !!collection.living[id] || (collection.generations[id] ?? 0) > 0);
 }
 
+/** 首次合成后的代数持续保留，英雄寿终也不会重新锁住已经解锁的资料。 */
+export function heroInfoUnlocked(state: GameState, id: HeroChoice) {
+    const collection = state.heroCards;
+    return !!collection && (!!collection.living[id] || (collection.generations[id] ?? 0) > 0);
+}
+
 export function heroCardPool(completed: number) {
     return HERO_CARD_ROSTER.filter(hero => completed >= hero.opensAfter);
 }
