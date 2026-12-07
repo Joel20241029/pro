@@ -116,6 +116,7 @@ test('patrol flight follows the live night, and each landing reaches native audi
     const { BattleSimulation } = actualRequire('./game/BattleSimulation');
     const { enemyPoint, PATH_LENGTH } = actualRequire('./game/BattleRoad');
     await boot(f);
+    f.main.session.claimDailyRation();
     f.main.platform.syncBestNight = () => {};
     const session = f.main.session, state = require('./helpers/patrol-skills.cjs').learnPatrol(createGame(245));
     applyCommand(state, {type: 'NIGHT'});
@@ -195,6 +196,7 @@ test('rapid fire plays on real shots, respects mute, and a lethal hit adds no im
     const { BattleSimulation } = actualRequire('./game/BattleSimulation');
     const { enemyPoint } = actualRequire('./game/BattleRoad');
     await boot(f);
+    f.main.session.claimDailyRation();
     f.main.platform.syncBestNight = () => {};
     const s = f.main.session, state = require('./helpers/patrol-skills.cjs').learnPatrol(createGame(245), true);
     applyCommand(state, {type: 'PATROL_MODE', mode: 'rapid'});
@@ -244,10 +246,13 @@ test('bundled launcher is ready before the village download and startup waits fo
     assert.equal(f.main.resources.states.village.progress, .55);
     f.downloads.get('village').resolve(); await flush();
     assert.equal(f.views, 0);
+    assert.equal(f.storage.get('daidai_village.save.a'), undefined);
     gate.resolve({ width: 1024, height: 1024, bitmap: {} });
     await start;
     assert.equal(f.views, 1);
     assert(f.main.frames.ready('village'));
+    assert.equal(f.main.session.state.day, 1);
+    assert.equal(JSON.parse(f.storage.get('daidai_village.save.a')).payload.phase, 'DAY');
     assert(f.main.frames.portraitId({ id: '1:1', sex: 'MALE', adult: true, appearance: 'male_a' }));
     assert.equal(f.main.resources.states.night.phase, 'IDLE');
     assert(!f.main.session.pauses.has('ASSETS'));

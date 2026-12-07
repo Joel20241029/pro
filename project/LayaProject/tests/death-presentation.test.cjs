@@ -108,20 +108,21 @@ test('the world keeps a steady 30 Hz render budget across alternating 16 and 17 
     }
     assert.equal(updates, Math.floor(elapsed * 30));
 });
-test('villagers finish returning through the gate while dawn choices stay open', () => {
+test('villagers are already back when dawn choices open and the gate stays closed', () => {
     const { g, b } = endingSession(POPULATION.firstTravelerDay - 1), motion = new VillagerMotion(), guard = b.base.towers[0].operator;
     motion.sync(g.state, b.base.towers);
-    for (let i = 0; i < 800; i++) motion.update(.05);
     assert(motion.get(guard).insideTower);
     g.update(.05);
     assert.equal(g.state.phase, 'DAWN');
     assert(g.state.choices.length > 0);
     motion.sync(g.state, g.state.towers);
     const gateY = VILLAGE_PROPS.find(prop => prop.id === 'wall:0').y;
-    let gateOpened = false, gateOpen = false;
+    assert(motion.get(guard).y > gateY);
+    assert(!motion.get(guard).insideTower && !motion.get(guard).walking);
+    let gateOpened = false;
     const world = Object.assign(Object.create(VillageWorld.prototype), {
         game: g, motion, props: [{ id: 'building:gate', visual: { advance(_time, _night, open) {
-            gateOpen = open; gateOpened ||= open;
+            gateOpened ||= open;
         } } }],
         layout: { gateY }, art: { ready: () => false }, feedbackFrame: Laya.timer.currFrame,
         villageBuildingAmbient: { advance() {} },
@@ -133,9 +134,8 @@ test('villagers finish returning through the gate while dawn choices stay open',
     assert.equal(motion.get(guard).walkDistance, start);
     g.resume('BACKGROUND');
     for (let i = 0; i < 800; i++) world.advance(.05, false);
-    assert(gateOpened && !gateOpen);
+    assert(!gateOpened);
     assert(motion.get(guard).y > gateY);
-    assert(motion.get(guard).walkDistance > start);
     assert.equal(g.state.phase, 'DAWN');
 });
 test('last-kill synchronous render cannot spend the old frame delta before contact reaches the screen', () => {

@@ -440,7 +440,6 @@ export class VillageWorld {
     advance(delta: number, frozen: boolean): boolean {
         const s = this.game.state;
         const advancing = !frozen && !this.game.pauses.size;
-        // 清晨结算期间，村民已切回白天路线，继续走完回村路径并触发过门动画。
         const daylight = s?.phase === "DAY" || s?.phase === "DAWN";
         const presentationRate = !daylight && this.game.presentationBattle?.fixedMovement ? NIGHT_PACE.presentationRate : 1;
         const visualTime = Math.min(RULE.frameCap, Math.max(0, delta)) * presentationRate * (this.game.patrolAiming ? PATROL.spin.aimSpeedRatio : 1);
@@ -664,13 +663,10 @@ export class VillageWorld {
         this.freshBuildingVillage = false;
         this.walkAnimation.retain(new Set(this.motion.visiblePeople.map(p => p.id)));
         const gate = this.props.find(p => p.id === "building:gate")!;
-        const nightOperators = s.phase === "NIGHT" ? battle?.operators : undefined;
-        if ((!night || nightOperators) && this.art.ready("village")) this.motion.visiblePeople.forEach((p, i) => {
+        if (!night && this.art.ready("village")) this.motion.visiblePeople.forEach((p, i) => {
             const n = this.people[i], pose = this.motion.get(p.id);
-            // 守夜展示赴塔的村民和穿门回来的行人。到岗或回到居民区后交回原有守夜表现。
-            if (night && (!pose.walking || (!nightOperators!.includes(p.id) && pose.y > this.layout.gateY + MOTION.gateApproachDepth))) return;
             n.visible = !pose.insideTower && !pose.insideFactory;
-            n.mouseEnabled = !night;
+            n.mouseEnabled = true;
             n.name = `person:${p.id}`;
             const model = villagerModel(p), walkingClip = pose.clip.endsWith("_walk");
             const facing = walkingClip ? this.art.walk(model, pose.direction) : { clip: pose.clip, mirror: false };

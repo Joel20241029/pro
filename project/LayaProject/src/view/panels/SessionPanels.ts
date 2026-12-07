@@ -43,25 +43,21 @@ export function drawBoot(ctx: PanelContext) {
     if (b?.kind === "blocked") {
         const retryY = STATUS.footer, resetY = retryY + UI.action.height + 16;
         const box = statusBox(ctx, "进度需要核对", b.reason, "icon_journal", 620, b.canReset ? resetY : retryY);
-        ctx.ui.centerButton(box, "重新读取", retryY, () => ctx.game.retry(), C.gold);
+        ctx.ui.centerButton(box, "重新读取", retryY, () => ctx.game.loadOrCreateVillage(), C.gold);
         if (b.canReset)
             ctx.ui.centerButton(box, "放弃进度并开村", resetY, () => ctx.game.newVillage(true), C.red);
         return;
     }
-    const buttonY = 547;
-    const box = ctx.modal("一处村落，代代相守", "", false, { width: UI.panelWidth, height: buttonY + 122 },
-        "可安排村民进电子厂、驻塔、成家与迎接孩子。孩子优先继承父母的天赋，成年后自动补岗。");
-    cardArt(ctx, box, "icon_house", 151, 122, 366, 350, C.paper);
-    ctx.ui.label(box, "白天经营，夜晚守村", 42, 475, 584, 35, C.ink, true, 58).align = "center";
-    ctx.ui.centerButton(box, "开始开村", buttonY, () => ctx.game.newVillage(), C.gold);
+    if (b?.kind === "new" && ctx.game.error)
+        drawPending(ctx, () => ctx.game.loadOrCreateVillage());
 }
-export function drawPending(ctx: PanelContext) {
+export function drawPending(ctx: PanelContext, retry = () => ctx.game.retry()) {
     const buttonY = STATUS.footer + 50, width = 620;
     const box = statusBox(ctx, "正在核对保存结果", "重试会核对同一笔操作。", "icon_journal", width, buttonY);
     const message = ctx.game.error || "正在保存…";
     if (coinReason(message)) ctx.ui.costReason(box, message, 40, 339, width - 80, 62, 26);
     else ctx.ui.label(box, message, 40, 339, width - 80, 26, C.red, false, 62).align = "center";
-    ctx.ui.centerButton(box, "重试保存", buttonY, () => ctx.game.retry(), C.gold);
+    ctx.ui.centerButton(box, "重试保存", buttonY, retry, C.gold);
 }
 export function drawNightExitConfirm(ctx: PanelContext, s: GameState) {
     const width = 560, y = STATUS.footer;

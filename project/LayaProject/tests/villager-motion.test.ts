@@ -135,7 +135,7 @@ test("The factory door staggers six workers and every worker makes repeated outd
     equal(JSON.stringify(state), stateBefore);
 });
 
-test("Moving poses match signed displacement across work, tower travel and return", () => {
+test("Moving poses match signed displacement before and after the night", () => {
     const s = createMotionVillage(17), motion = new VillagerMotion(navigation), directions = new Set<WalkDirection>(); motion.sync(s, s.towers);
     for (let i = 0; i < 4800; i++) {
         if (i === 2400) { applyCommand(s, { type: "NIGHT" }); motion.sync(s, s.towers); }
@@ -169,46 +169,56 @@ test("Changing jobs replans from current feet, without teleport or resetting oth
     equal([motion.get(p.id).x, motion.get(p.id).y], [before.x, before.y]); equal(motion.get(s.people[5].id).x, other.x);
     for (let i = 0; i < 500; i++) { const previous = { ...motion.get(p.id) }; motion.update(.1); ok(navigation.clear(previous, motion.get(p.id))); }
 });
-test("Night watch uses live reassignment while towers already attack during travel", () => {
+test("Tower staff are immediately ready on the first night frame and on live reassignment", () => {
     const s = createMotionVillage(7), motion = new VillagerMotion(navigation); motion.sync(s, s.towers);
     applyCommand(s, { type: "NIGHT" }); const battle = new BattleSimulation(s); motion.sync(s, battle.base.towers);
-    let attackedWhileWalking = false;
+    let attackedFromTower = false;
     for (let i = 0; i < 400 && !battle.outcome; i++) {
         battle.step(); motion.update(.05);
-        if (battle.shots.some(shot => { const id = battle.base.towers[shot.tower].operator; return id && motion.get(id).walking; })) attackedWhileWalking = true;
+        if (battle.shots.some(shot => { const id = battle.base.towers[shot.tower].operator; return id && motion.get(id).insideTower; })) attackedFromTower = true;
     }
-    ok(attackedWhileWalking, "visual arrival must not gate attacks");
-    const id = s.people[1].id, before = { ...motion.get(id) }; battle.reassign(0, id); motion.sync(s, battle.base.towers);
-    equal([motion.get(id).x, motion.get(id).y], [before.x, before.y]);
-    for (let i = 0; i < 600; i++) motion.update(.05);
-    equal([motion.get(id).x, motion.get(id).y], [VILLAGE_STOPS.towers[0].x, VILLAGE_STOPS.towers[0].y]);
+    ok(attackedFromTower);
+    const id = s.people.find(p => !battle.base.towers.some(t => t.operator === p.id))!.id;
+    battle.reassign(0, id); motion.sync(s, battle.base.towers);
+    const guard = motion.get(id);
+    ok(guard.insideTower && !guard.walking);
+    equal([guard.x, guard.y], [VILLAGE_STOPS.towers[0].x, VILLAGE_STOPS.towers[0].y]);
     ok(s.towers[0].operator !== id, "test must distinguish live and saved assignments");
 });
-test("Tower watch hides only after arrival and reappears on reassignment, replacement and dawn", () => {
+test("Loading a night, swapping and replacing guards, and returning at dawn need no travel", () => {
     const s = createMotionVillage(7), motion = new VillagerMotion(navigation); motion.sync(s, s.towers);
     applyCommand(s, { type: "NIGHT" }); const battle = new BattleSimulation(s); motion.sync(s, battle.base.towers);
     const id = battle.base.towers[0].operator!;
-    ok(motion.get(id).walking && !motion.get(id).insideTower);
-    for (let i = 0; i < 1000; i++) motion.update(.05);
     ok(!motion.get(id).walking && motion.get(id).insideTower);
+    const loaded = new VillagerMotion(navigation);
+    loaded.sync(s, battle.base.towers);
+    ok(!loaded.get(id).walking && loaded.get(id).insideTower);
     for (const p of s.people) if (!battle.base.towers.some(t => t.operator === p.id)) ok(!motion.get(p.id).insideTower);
-    const before = { ...motion.get(id) }; battle.reassign(1, id); motion.sync(s, battle.base.towers);
-    ok(motion.get(id).walking && !motion.get(id).insideTower); equal([motion.get(id).x, motion.get(id).y], [before.x, before.y]);
-    for (let i = 0; i < 1000; i++) motion.update(.05);
-    const replacement = s.people.find(p => p.id !== s.patrol.captain && !battle.base.towers.some(t => t.operator === p.id))!.id;
-    ok(motion.get(id).insideTower); battle.reassign(1, replacement); motion.sync(s, battle.base.towers);
-    ok(!motion.get(id).insideTower);
-    battle.reassign(1, id); motion.sync(s, battle.base.towers); for (let i = 0; i < 1000; i++) motion.update(.05);
-    ok(motion.get(id).insideTower); s.phase = "DAWN"; motion.sync(s, s.towers);
-    for (const p of s.people) ok(!motion.get(p.id).insideTower);
-    s.phase = "DAY"; motion.sync(s, s.towers);
-    let openedForReturn = false;
-    for (let i = 0; i < 1200; i++) {
-        motion.update(.05);
-        if (motion.crossingGate(830)) openedForReturn = true;
+    battle.reassign(1, id); motion.sync(s, battle.base.towers);
+    const to = VILLAGE_STOPS.towers[1];
+    ok(motion.get(id).insideTower && !motion.get(id).walking);
+    equal([motion.get(id).x, motion.get(id).y], [to.x, to.y]);
+    const replacement = s.people.find(p => !battle.base.towers.some(t => t.operator === p.id))!.id;
+    battle.reassign(1, replacement); motion.sync(s, battle.base.towers);
+    ok(!motion.get(id).insideTower && !motion.get(id).walking);
+    ok(motion.get(replacement).insideTower && !motion.get(replacement).walking);
+    s.people.find(p => p.id === replacement)!.job = "SEWING";
+    s.phase = "DAWN"; motion.sync(s, s.towers);
+    for (const p of s.people) {
+        const pose = motion.get(p.id);
+        ok(!pose.insideTower && !pose.insideFactory && !pose.walking);
+        ok(VILLAGE_STOPS.waiting.some(at => distance(at, pose) < .01) ||
+            VILLAGE_STOPS.rest.some(at => distance(at, pose) < .01));
     }
-    ok(openedForReturn, "returning tower guards should open the gate when approaching it");
-    ok(!motion.crossingGate(830), "the gate should close after the guards pass");
+    ok(!motion.crossingGate(830));
+    s.phase = "DAY"; motion.sync(s, s.towers);
+    let worked = false;
+    for (let i = 0; i < 800; i++) {
+        motion.update(.05);
+        worked ||= motion.get(replacement).insideFactory;
+        ok(!motion.crossingGate(830), "returning residents do not pass through the gate");
+    }
+    ok(worked, "the returned worker resumes the daytime factory routine");
 });
 test("Infants stay in the cradle through the first win, then walk from the same position as adults", () => {
     const s = createMotionVillage(3); applyCommand(s, { type: "BIRTH", family: s.families[0].id });
@@ -290,8 +300,7 @@ test("Night cancels both meeting and queued weddings, and dawn does not replay t
     for (let i = 0; i < 1200 && motion.get(s.people[4].id).heartElapsed === null; i++) motion.update(.05);
     ok(motion.get(s.people[4].id).heartElapsed !== null);
     applyCommand(s, { type: "NIGHT" }); motion.sync(s, s.towers);
-    ok(s.people.every(p => motion.get(p.id).heartElapsed === null));
-    for (let i = 0; i < 1200; i++) motion.update(.05);
+    ok(s.people.every(p => motion.get(p.id).heartElapsed === null && !motion.get(p.id).walking));
     ok(motion.get(s.towers[0].operator!).insideTower);
     s.phase = "DAY"; motion.sync(s, s.towers);
     for (let i = 0; i < 800; i++) { motion.update(.05); ok(s.people.every(p => motion.get(p.id).heartElapsed === null)); }

@@ -76,7 +76,7 @@ export class Main extends Laya.Script {
             // 读档可能自动补写双槽恢复。素材重试保留接受过的存档，等待期间始终暂停。
             if (!this.saveRead) {
                 this.saveRead = true;
-                session.load();
+                session.loadOrCreateVillage();
                 session.enter();
             }
             if (session.state?.phase === "NIGHT" && (!await this.resources.ensure("night") || this.disposed)) return;

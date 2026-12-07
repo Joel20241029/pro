@@ -139,6 +139,11 @@ export class GameSession {
         this.dailyRationDate = this.visitDate;
         this.command({ type: "DAILY_RATION", date: this.visitDate });
     }
+    loadOrCreateVillage() {
+        this.load();
+        // 两个存档槽均为空时才自动开村。恢复、异版和损坏存档仍由玩家处理。
+        if (!this.state && this.boot?.kind === "new") this.newVillage();
+    }
     load() {
         if (this.saves.pending) { this.retry(); return; }
         try {

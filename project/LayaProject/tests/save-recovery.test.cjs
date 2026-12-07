@@ -48,6 +48,48 @@ function assertNewVillage(game, storage) {
     assert.deepEqual(reopened.state, game.state); assert.equal(storage.writes.length, writes);
 }
 
+test('startup creates the first village once after both slots are confirmed empty', () => {
+    const storage = new MemoryStore([null, null]);
+    const game = new GameSession(new SaveStore(storage), () => '2026-12-07');
+    game.loadOrCreateVillage();
+    assert.equal(game.state.phase, 'DAY');
+    assert.equal(JSON.parse(storage.read(keys[0])).revision, 1);
+    assert.equal(storage.read(keys[1]), null);
+    const village = structuredClone(game.state);
+    game.loadOrCreateVillage();
+    assert.deepEqual(game.state, village);
+    assert.equal(storage.writes.length, 1);
+    game.enter();
+    assert.equal(game.dailyRationDate, '2026-12-07');
+});
+
+test('startup respects unreadable or recoverable slots and retries the exact first save', () => {
+    const saved = envelope(CONFIG_VERSION);
+    for (const [slots, kind] of [[[saved, 'broken'], 'recover'], [[null, 'broken'], 'blocked'],
+        [[envelope(CONFIG_VERSION + 1), null], 'incompatible']]) {
+        const storage = new MemoryStore(slots), game = new GameSession(new SaveStore(storage));
+        game.loadOrCreateVillage();
+        assert.equal(game.boot.kind, kind);
+        assert.equal(storage.writes.length, 0);
+    }
+    const storage = new MemoryStore([null, null]), game = new GameSession(new SaveStore(storage));
+    storage.readFailure = true;
+    game.loadOrCreateVillage();
+    assert.equal(game.boot.kind, 'blocked');
+    assert.equal(storage.attempts, 0);
+    storage.readFailure = false;
+    storage.fail = { attempt: 1, mode: 'after' };
+    game.loadOrCreateVillage();
+    assert.equal(game.state, null);
+    const candidate = game.saves.pending.raw;
+    assert.equal(storage.read(keys[0]), candidate);
+    game.retry();
+    assert.equal(game.state.day, 1);
+    assert.equal(game.saves.pending, null);
+    assert.equal(storage.read(keys[0]), candidate);
+    assert.equal(storage.writes.length, 1);
+});
+
 test('five-slot day saves use six pads but an old active night keeps its original numbering', () => {
     for (const phase of ['DAY', 'NIGHT']) {
         const payload = createGame(7);
