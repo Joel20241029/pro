@@ -189,8 +189,8 @@ const ROSTER: readonly RosterEntry[] = [
             const { shotPermille, burnPermille, attackAuraBonusPercent } = zhouboRules(s);
             const power = attack ?? ZHOUBO.damage;
             return [
-                ...(attackAuraBonusPercent ? [`登场后至变身前，全图友方英雄、召唤同伴和防御塔攻击伤害 +${attackAuraBonusPercent}%。`] : []),
-                `守夜时面朝玩家说话，每秒有 ${ZHOUBO_DEMON.chancePercent}% 概率变身，持续到本场结束。`,
+                ...(attackAuraBonusPercent ? [`登场后至变身前，全图友方攻击伤害 +${attackAuraBonusPercent}%。`, "作用于英雄、召唤同伴和防御塔。"] : []),
+                `每秒有 ${ZHOUBO_DEMON.chancePercent}% 概率变身，持续到本场结束。`,
                 shotPermille ? `暗影球命中时，普通怪扣 ${zhouboShotPercent(shotPermille.common, power)}、首领扣 ${zhouboShotPercent(shotPermille.boss, power)} 最大生命。`
                     : `恶魔双手发射暗影球，落点周围的怪物均受 ${amount(power)} 点伤害。`,
                 `变身期间全场灼烧，每秒扣普通怪 ${burnPermille.common / 10}%、首领 ${burnPermille.boss / 10}% 最大生命。`
