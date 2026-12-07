@@ -1,3 +1,6 @@
+import { HERO } from "../../config/HeroConfig";
+import { NIGHT_PACE } from "../../config/RuleConfig";
+
 /** 用户确认村民与英雄在村庄、守夜均按原地图显示尺寸的九成绘制，头像与立绘独立布局。 */
 const ACTOR_DISPLAY_SCALE = .9;
 
@@ -13,7 +16,9 @@ export const WORLD_ART = {
     // 土面沿用场景的建筑占地。留出草土过渡和门阶前的裸土空间，单位为地图逻辑像素。
     buildingGround: {
         tower: { frame: "ground_tower_soil", side: 20, back: 12, front: 20 },
-        house: { frame: "ground_house_soil", side: 18, back: 9, front: 18 }
+        // 村内树木绘在底图上，收进两侧和后缘，在门阶前留少量草土过渡。
+        // 下排两栋贴近大树，外侧再按土面宽度收边，让短屏仍能看到门阶前的土色。
+        house: { frame: "ground_house_soil", side: -18, back: -4, front: 10, residenceLeftInset: .52, factoryRightInset: .28 }
     },
     // 正面待机可见高度是城内外共同基准。一秒一轮、每轮两步是英雄共用的视觉节奏。
     villageActor: { standingHeight: 96 * ACTOR_DISPLAY_SCALE, displayScale: ACTOR_DISPLAY_SCALE, walkCycleSeconds: 1 },
@@ -31,3 +36,7 @@ export const WORLD_ART = {
     // 原箭矢素材朝右上45度；显示时补偿这一角度，不改变飞行轨迹或逻辑命中。
     arrowAngleOffset: Math.atan2(81 - 20, 85 - 10) * 180 / Math.PI
 } as const;
+
+/** 距离选帧也对齐智卓守夜步态。常速位移除以每秒轮数，得到一轮的逻辑路程。 */
+export const HERO_NIGHT_WALK_CYCLE_DISTANCE = HERO.steadyMovement.walk * NIGHT_PACE.movementBasis *
+    WORLD_ART.villageActor.walkCycleSeconds / NIGHT_PACE.presentationRate;

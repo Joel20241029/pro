@@ -153,7 +153,7 @@ export class HeroVisuals {
                 const { x, y: foot } = projectBattlePoint(layout, position);
                 const width = poseScale * ART.size * battleActorScale(layout, position.y);
                 const center = foot - width * WHIRL_ART.lift;
-                const radius = width * WHIRL_ART.reach, height = radius * WHIRL_ART.ellipse;
+                const radius = width * WHIRL_ART.reach * nightPose!.whirlRangeScale, height = radius * WHIRL_ART.ellipse;
                 const sweep = turns * Math.PI * 2;
                 const flash = this.whirlContactSince !== null && time - this.whirlContactSince < WHIRL_ART.flashTime;
                 const energy = flash ? "#fff0b1" : "#ff8877";

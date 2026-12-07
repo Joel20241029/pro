@@ -8,8 +8,30 @@ const magick = process.env.VILLAGE_MAGICK || '/opt/homebrew/bin/magick';
 const width = 1072, height = 1467, north = 208, south = 326;
 const run = (args, input) => execFileSync(magick, args, { input, maxBuffer: 24 * 1024 * 1024 });
 
-// 友谊路牌作为正立场景装饰绘制，地表延展只采无牌的原画。
-const pixels = run([source('straight-road-shoulders'), '-alpha', 'off', '-depth', '8', 'rgb:-']);
+// 城墙内四棵树的修图从母画布第 940 行起，只用蒙版覆盖贴近房屋的左右边缘。
+const villageTop = 940, villageHeight = height - villageTop;
+const base = source('straight-road-shoulders');
+const villageGround = run([base, '(', base, '-crop', `${width}x${villageHeight}+0+${villageTop}`, '+repage',
+    '(', source('village-edges-no-trees-master'), '-filter', 'Lanczos', '-resize', `${width}x${villageHeight}!`, ')',
+    source('village-house-tree-mask'), '-compose', 'Over', '-composite', ')', '-geometry', `+0+${villageTop}`,
+    '-compose', 'Over', '-composite', '-strip', 'PNG24:-']);
+
+// 在共用母画布内给碎石安排由远到近的尺寸、间距与对比。只在墙外落笔，延展带和村内踏石沿用原画。
+const pebbleCells = ['286x86+222+339', '320x120+917+309', '336x115+1625+323'];
+// 每项为裁片、左上坐标、成图宽度及透明度。坐标相对 1072×1467 无延展母图。
+const roadDetails = [
+    [0, 457, 70, 17, .55], [0, 613, 112, 20, .59], [0, 403, 165, 22, .62],
+    [0, 618, 318, 23, .65], [1, 402, 379, 28, .68], [1, 625, 447, 31, .71],
+    [1, 479, 515, 28, .69], [1, 396, 589, 33, .74],
+    [2, 628, 684, 41, .79], [2, 405, 784, 46, .85], [2, 570, 888, 55, .92],
+];
+const overlays = roadDetails.flatMap(([cel, x, y, size, opacity]) => [
+    '(', source('road-depth-pebbles'), '-crop', pebbleCells[cel], '+repage', '-filter', 'Lanczos', '-resize', `${size}x`,
+    '-channel', 'A', '-evaluate', 'multiply', String(opacity), '+channel', ')',
+    '-geometry', `+${x}+${y}`, '-composite',
+]);
+// 友谊路牌作为正立装饰绘制，路面按同一张无文字、无路牌的底图延展。
+const pixels = run(['png:-', ...overlays, '-alpha', 'off', '-depth', '8', 'rgb:-'], villageGround);
 const rowBytes = width * 3;
 if (pixels.length !== rowBytes * height) throw new Error('直道路肩母图尺寸不符');
 

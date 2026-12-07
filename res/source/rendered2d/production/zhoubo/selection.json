@@ -1,0 +1,957 @@
+{
+  "hero_zhoubo_down_idle": {
+    "reference": "daidai-zhoubo-gif-v3/frames/human_down_walk/02.png",
+    "referenceSha256": "60528ab6856a3bdc9ea3b51e017938073179be90477a0687a52763d77dfce580",
+    "master": "human-down.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -1,
+      "verticalFit": {
+        "sourceY": 107,
+        "targetY": 113,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_down_walk_0": {
+    "reference": "daidai-zhoubo-gif-v4/frames/human-down/08.png",
+    "referenceSha256": "bf13fb1da763f5e19edb3e5ce016bb4d99107fc1125f177dd51a999d62fec6c0",
+    "master": "human-down.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -2,
+      "verticalFit": {
+        "sourceY": 107,
+        "targetY": 113,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_down_walk_1": {
+    "reference": "daidai-zhoubo-gif-v4/frames/human-down/10.png",
+    "referenceSha256": "f034a4346f047af61f9c860fffe1feab9da2da29cb082a034010121ef58a33bd",
+    "master": "human-down.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -1,
+      "verticalFit": {
+        "sourceY": 107,
+        "targetY": 113,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_down_walk_2": {
+    "reference": "daidai-zhoubo-gif-v4/frames/human-down/13.png",
+    "referenceSha256": "3dcedfacc4252425411f2b8abe071d14f6766546459b7a41ae4ab7e7329f8c47",
+    "master": "human-down.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -1,
+      "verticalFit": {
+        "sourceY": 107,
+        "targetY": 113,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_down_walk_3": {
+    "reference": "daidai-zhoubo-gif-v4/frames/human-down/21.png",
+    "referenceSha256": "c7879a9da9204eb3dc881dab3a3eb3d00f527fcd092aafe823d6ed4836fec06d",
+    "master": "human-down.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -1,
+      "verticalFit": {
+        "sourceY": 107,
+        "targetY": 113,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_down_walk_4": {
+    "reference": "daidai-zhoubo-gif-v4/frames/human-down/23.png",
+    "referenceSha256": "5d186be7e6426aa7bcfb4026d835e6ced1ab94daeb9082ba2671479c20501b16",
+    "master": "human-down.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "verticalFit": {
+        "sourceY": 107,
+        "targetY": 113,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_down_walk_5": {
+    "reference": "daidai-zhoubo-gif-v4/frames/human-down/25.png",
+    "referenceSha256": "f4b5f3d3009b9fdf02ecc5fbff0192e4808023585ad26b164b91d0f2f7c0d5ce",
+    "master": "human-down.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -1,
+      "verticalFit": {
+        "sourceY": 107,
+        "targetY": 113,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_right_idle": {
+    "reference": "source/rendered2d/production/zhoubo/masters/right-idles-calibrated.png",
+    "referenceSha256": "ecd02102691548b401ab6583308e96ccbed8df0a7a1dfee7ae6119b6a86fa840",
+    "master": "right-idles-calibrated.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "x": 35,
+      "y": 27,
+      "width": 167,
+      "height": 159,
+      "verticalFit": {
+        "sourceY": 107,
+        "targetY": 113,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_right_walk_0": {
+    "reference": "daidai-zhoubo-gif-v4/frames/human-right/01.png",
+    "referenceSha256": "542af13e5c49d840cce4ecf7b56d6c7b437101740ef7edee7d9059c6c598c0be",
+    "master": "human-right.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -1,
+      "verticalFit": {
+        "sourceY": 107,
+        "targetY": 113,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_right_walk_1": {
+    "reference": "daidai-zhoubo-gif-v4/frames/human-right/04.png",
+    "referenceSha256": "86031a4f36778901025b8501a0dba482b48ccd9aeef8936c3754bbb00dd8b7f9",
+    "master": "human-right.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -2,
+      "verticalFit": {
+        "sourceY": 107,
+        "targetY": 113,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_right_walk_2": {
+    "reference": "daidai-zhoubo-gif-v4/frames/human-right/07.png",
+    "referenceSha256": "c6d08d091742de8c4e67475e1529ee473c8fa2e755f0492939a44affecbf7f39",
+    "master": "human-right.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -1,
+      "verticalFit": {
+        "sourceY": 107,
+        "targetY": 113,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_right_walk_3": {
+    "reference": "daidai-zhoubo-gif-v4/frames/human-right/14.png",
+    "referenceSha256": "8bf32d2149e7c6edc50e10c05d9b30e7b96094781c16c14c9975f9de15f350bf",
+    "master": "human-right.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -2,
+      "verticalFit": {
+        "sourceY": 107,
+        "targetY": 113,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_right_walk_4": {
+    "reference": "daidai-zhoubo-gif-v4/frames/human-right/17.png",
+    "referenceSha256": "206fb713f9a58737498d5924b3e0154f2d1b424b0b1cb05417dc346b76804de5",
+    "master": "human-right.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -2,
+      "verticalFit": {
+        "sourceY": 107,
+        "targetY": 113,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_right_walk_5": {
+    "reference": "daidai-zhoubo-gif-v4/frames/human-right/21.png",
+    "referenceSha256": "eb26292bae499ae4175040ab0254f8e2e40730f582608fe3de7bb6a817790b21",
+    "master": "human-right.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -2,
+      "verticalFit": {
+        "sourceY": 107,
+        "targetY": 113,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_up_idle": {
+    "reference": "daidai-zhoubo-gif-v3/frames/human_up_walk/02.png",
+    "referenceSha256": "97068c739621fbf9bf6cd9ec2a8b21eb7b5859edc6144b6d4342612cc1f5109d",
+    "master": "human-up.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -1,
+      "verticalFit": {
+        "sourceY": 105,
+        "targetY": 112,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_up_walk_0": {
+    "reference": "daidai-zhoubo-gif-v4/frames/human-up/03.png",
+    "referenceSha256": "9ff3cf69c181e2644297880792aedbd1d38c268b3ad29b7955a42ff5bbef7495",
+    "master": "human-up.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -2,
+      "verticalFit": {
+        "sourceY": 105,
+        "targetY": 112,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_up_walk_1": {
+    "reference": "daidai-zhoubo-gif-v4/frames/human-up/06.png",
+    "referenceSha256": "5462282a2065da34927e7c7df16bff853e5965ef1c04e73e33f60897153a45f5",
+    "master": "human-up.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -2,
+      "verticalFit": {
+        "sourceY": 105,
+        "targetY": 112,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_up_walk_2": {
+    "reference": "daidai-zhoubo-gif-v4/frames/human-up/09.png",
+    "referenceSha256": "c70e02996d10ad2fb0b9e112338deb1ea894d8288c11521b8632d1f924f56d9d",
+    "master": "human-up.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -3,
+      "verticalFit": {
+        "sourceY": 105,
+        "targetY": 112,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_up_walk_3": {
+    "reference": "daidai-zhoubo-gif-v4/frames/human-up/16.png",
+    "referenceSha256": "144580b1ca57e07cbbae63a9684f9b224ba3faeb03c2b819e9d53ccad755e448",
+    "master": "human-up.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -1,
+      "verticalFit": {
+        "sourceY": 105,
+        "targetY": 112,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_up_walk_4": {
+    "reference": "daidai-zhoubo-gif-v4/frames/human-up/19.png",
+    "referenceSha256": "401235a905cec799545fae12b3293831cd95dde5f176d1b4e44f3162d8fb4e4a",
+    "master": "human-up.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -2,
+      "verticalFit": {
+        "sourceY": 105,
+        "targetY": 112,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_up_walk_5": {
+    "reference": "daidai-zhoubo-gif-v4/frames/human-up/22.png",
+    "referenceSha256": "59db34d40eba7f84ac4e8f24064058715680600e4d13172b576d9a683bfdf7ef",
+    "master": "human-up.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -3,
+      "verticalFit": {
+        "sourceY": 105,
+        "targetY": 112,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_down_idle": {
+    "reference": "daidai-zhoubo-gif-v3/frames/demon_down_walk/02.png",
+    "referenceSha256": "9fafbe65cdbdd37e42439fd8e57a4fd1f3edb96500e0f69c87913f13de7e29a8",
+    "master": "demon-down.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": 1,
+      "verticalFit": {
+        "sourceY": 82,
+        "targetY": 93,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_down_walk_0": {
+    "reference": "daidai-zhoubo-gif-v4/frames/demon-down/01.png",
+    "referenceSha256": "b70df159e2ee8ad21cf1114e6d80b4dbc0d9fdc2b35bc5301af064667ed5ae77",
+    "master": "demon-down.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "verticalFit": {
+        "sourceY": 82,
+        "targetY": 93,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_down_walk_1": {
+    "reference": "daidai-zhoubo-gif-v4/frames/demon-down/05.png",
+    "referenceSha256": "2dd9a8295fbc6eb6591336e12973d83c9fb557dee5a564607794828138617a1a",
+    "master": "demon-down.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -3,
+      "verticalFit": {
+        "sourceY": 82,
+        "targetY": 93,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_down_walk_2": {
+    "reference": "daidai-zhoubo-gif-v4/frames/demon-down/11.png",
+    "referenceSha256": "b20ec322d66081dfa9ebccd9f95e88381bd756d01d33499914cb70add465f510",
+    "master": "demon-down.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -1,
+      "verticalFit": {
+        "sourceY": 82,
+        "targetY": 93,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_down_walk_3": {
+    "reference": "daidai-zhoubo-gif-v4/frames/demon-down/17.png",
+    "referenceSha256": "d7250849d9cf614a16df21f78f97b071e495b4763a949b674ef8f15bf62e84fb",
+    "master": "demon-down.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -1,
+      "verticalFit": {
+        "sourceY": 82,
+        "targetY": 93,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_down_walk_4": {
+    "reference": "daidai-zhoubo-gif-v4/frames/demon-down/22.png",
+    "referenceSha256": "4fa32a778379c8f6833442b73026b2af7692f6b89a667ae2f0f9be0f64091c6f",
+    "master": "demon-down.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -3,
+      "verticalFit": {
+        "sourceY": 82,
+        "targetY": 93,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_down_walk_5": {
+    "reference": "daidai-zhoubo-gif-v4/frames/demon-down/28.png",
+    "referenceSha256": "72a5566c7d6480b5fbf61defdb6abf89b6682e22aec09b54369170a18ca87d2a",
+    "master": "demon-down.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -1,
+      "verticalFit": {
+        "sourceY": 82,
+        "targetY": 93,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_down_attack_0": {
+    "reference": "daidai-zhoubo-gif-v2/frames/demon_down_attack/01.png",
+    "referenceSha256": "22111a7a8312ad91258582c64b53199fdbf84a163dfd724379161a68da60181b",
+    "master": "demon-down.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "verticalFit": {
+        "sourceY": 82,
+        "targetY": 93,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_down_attack_1": {
+    "reference": "daidai-zhoubo-gif-v2/frames/demon_down_attack/03.png",
+    "referenceSha256": "92b068d480621df591c43d91407e144e4b505c8cc25ddfd9011b49f5604129a4",
+    "master": "demon-down.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "verticalFit": {
+        "sourceY": 82,
+        "targetY": 93,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_down_attack_2": {
+    "reference": "daidai-zhoubo-gif-v2/frames/demon_down_attack/04.png",
+    "referenceSha256": "18f59eec0ad9c2a438db9f7015ee9389ea01811d9e58188a8b0887990091de6e",
+    "master": "demon-down.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "verticalFit": {
+        "sourceY": 82,
+        "targetY": 93,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_down_attack_3": {
+    "reference": "daidai-zhoubo-gif-v2/frames/demon_down_attack/05.png",
+    "referenceSha256": "7c06aed29c66f5eebd3f4bc087b6575d0b5890e49835a05f3dc8243dade297d9",
+    "master": "demon-down.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "verticalFit": {
+        "sourceY": 82,
+        "targetY": 93,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_down_attack_4": {
+    "reference": "daidai-zhoubo-gif-v2/frames/demon_down_attack/06.png",
+    "referenceSha256": "b2232479e2cabdc7a7405039cb28b667dfd4cdd6adb48d130d35e1f0db81be30",
+    "master": "demon-down.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "verticalFit": {
+        "sourceY": 82,
+        "targetY": 93,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_right_idle": {
+    "reference": "source/rendered2d/production/zhoubo/masters/right-idles-calibrated.png",
+    "referenceSha256": "ecd02102691548b401ab6583308e96ccbed8df0a7a1dfee7ae6119b6a86fa840",
+    "master": "right-idles-calibrated.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "x": 35,
+      "y": -2,
+      "width": 168,
+      "height": 186,
+      "verticalFit": {
+        "sourceY": 85,
+        "targetY": 95,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_right_walk_0": {
+    "reference": "daidai-zhoubo-gif-v4/frames/demon-right/04.png",
+    "referenceSha256": "2e77ea7abdf23c46a7d76aaf8c2fad8b0dc51409ffecb76388a241d399b4bdd8",
+    "master": "demon-right.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "verticalFit": {
+        "sourceY": 85,
+        "targetY": 95,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_right_walk_1": {
+    "reference": "daidai-zhoubo-gif-v4/frames/demon-right/09.png",
+    "referenceSha256": "39400fc959c8f7c1a5cab59dad97f7336ab338d63b0a4b05aee6a4aea4f40964",
+    "master": "demon-right.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -1,
+      "verticalFit": {
+        "sourceY": 85,
+        "targetY": 95,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_right_walk_2": {
+    "reference": "daidai-zhoubo-gif-v4/frames/demon-right/15.png",
+    "referenceSha256": "0f204c29688880b373e2b5855e6f1401a878a5633821432212ea0df2aa4e5609",
+    "master": "demon-right.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -1,
+      "verticalFit": {
+        "sourceY": 85,
+        "targetY": 95,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_right_walk_3": {
+    "reference": "daidai-zhoubo-gif-v4/frames/demon-right/24.png",
+    "referenceSha256": "508214e8219623db47532285439d4e7c0de89615cf3ef96cf3d8277ecd4900ac",
+    "master": "demon-right.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -1,
+      "verticalFit": {
+        "sourceY": 85,
+        "targetY": 95,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_right_walk_4": {
+    "reference": "daidai-zhoubo-gif-v4/frames/demon-right/29.png",
+    "referenceSha256": "07b4991af9e7cc95d929cdd317ad750a295a1780aaa0177ffaee62dd95949cc3",
+    "master": "demon-right.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -1,
+      "verticalFit": {
+        "sourceY": 85,
+        "targetY": 95,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_right_walk_5": {
+    "reference": "daidai-zhoubo-gif-v4/frames/demon-right/35.png",
+    "referenceSha256": "346b4bd0714957f87933f9966adfd8eb2b5800303694eec8535fff299ffe5c5d",
+    "master": "demon-right.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -1,
+      "verticalFit": {
+        "sourceY": 85,
+        "targetY": 95,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_right_attack_0": {
+    "reference": "daidai-zhoubo-gif-v2/frames/demon_right_attack/01.png",
+    "referenceSha256": "30f0364e8325ac6e790599d1f57be2f9d8a6be6d58960c6077ce712884f388cf",
+    "master": "demon-right.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "verticalFit": {
+        "sourceY": 85,
+        "targetY": 95,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_right_attack_1": {
+    "reference": "daidai-zhoubo-gif-v2/frames/demon_right_attack/03.png",
+    "referenceSha256": "f292e008f7c782c638a46366b96aca7eb26f4a930e766479114452209cbcca4d",
+    "master": "demon-right.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "verticalFit": {
+        "sourceY": 85,
+        "targetY": 95,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_right_attack_2": {
+    "reference": "daidai-zhoubo-gif-v2/frames/demon_right_attack/04.png",
+    "referenceSha256": "d4f5aac5b99216dd30a920e8ecbe38b2cee100e04f03232674639a131ee66c31",
+    "master": "demon-right.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "verticalFit": {
+        "sourceY": 85,
+        "targetY": 95,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_right_attack_3": {
+    "reference": "daidai-zhoubo-gif-v2/frames/demon_right_attack/05.png",
+    "referenceSha256": "e8b8370449c71dcc2bc6d61da22568dd306a5cfd3fe42fcf150383a7af955985",
+    "master": "demon-right.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "verticalFit": {
+        "sourceY": 85,
+        "targetY": 95,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_right_attack_4": {
+    "reference": "daidai-zhoubo-gif-v2/frames/demon_right_attack/06.png",
+    "referenceSha256": "61629868c16e7b4acd67d6d3644fcf3192c746911dcecef36b49e18865389284",
+    "master": "demon-right.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "verticalFit": {
+        "sourceY": 85,
+        "targetY": 95,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_up_idle": {
+    "reference": "daidai-zhoubo-gif-v3/frames/demon_up_walk/02.png",
+    "referenceSha256": "2c999670e3060e0dcbdab27675ef05464e45c31a24cfcddc0ebdaf2b7fd5b064",
+    "master": "demon-up.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": 1,
+      "verticalFit": {
+        "sourceY": 83,
+        "targetY": 94,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_up_walk_0": {
+    "reference": "daidai-zhoubo-gif-v4/frames/demon-up/02.png",
+    "referenceSha256": "9c4709ff50da51dcf6f83a13cab8b26e0dd430c128f41f4d482597488f69a0a7",
+    "master": "demon-up.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -1,
+      "verticalFit": {
+        "sourceY": 83,
+        "targetY": 94,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_up_walk_1": {
+    "reference": "daidai-zhoubo-gif-v4/frames/demon-up/06.png",
+    "referenceSha256": "64d7e7f38fd0b9f9dcc5838fd694ca6cfa78da77c1099c4afadc4adda0c217e6",
+    "master": "demon-up.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": 1,
+      "verticalFit": {
+        "sourceY": 83,
+        "targetY": 94,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_up_walk_2": {
+    "reference": "daidai-zhoubo-gif-v4/frames/demon-up/10.png",
+    "referenceSha256": "c55e5f37246c3e053f83f8028c15ba7a1f6619d214b4d4721606cceff5abfe22",
+    "master": "demon-up.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "verticalFit": {
+        "sourceY": 83,
+        "targetY": 94,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_up_walk_3": {
+    "reference": "daidai-zhoubo-gif-v4/frames/demon-up/15.png",
+    "referenceSha256": "46ba6e93c61d0e8cbe676b974b49cd0ad851fbaea44184046a640b99fed239e3",
+    "master": "demon-up.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -1,
+      "verticalFit": {
+        "sourceY": 83,
+        "targetY": 94,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_up_walk_4": {
+    "reference": "daidai-zhoubo-gif-v4/frames/demon-up/19.png",
+    "referenceSha256": "7b97d306f4c1d28ffc6999c7c87972b070eedaa60e9e86cfe87de36cc9e79bfa",
+    "master": "demon-up.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "dy": -1,
+      "verticalFit": {
+        "sourceY": 83,
+        "targetY": 94,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_up_walk_5": {
+    "reference": "daidai-zhoubo-gif-v4/frames/demon-up/24.png",
+    "referenceSha256": "d0727339b2b86a7c09006ed98ebf90448bf9048bee7140ca47e0530988f5e20c",
+    "master": "demon-up.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "verticalFit": {
+        "sourceY": 83,
+        "targetY": 94,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_up_attack_0": {
+    "reference": "daidai-zhoubo-gif-v2/frames/demon_up_attack/01.png",
+    "referenceSha256": "792c1f3bb44c1704bebf8a4baf2632f040c11b408be9bbe2a307ee85be01a83a",
+    "master": "demon-up.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "verticalFit": {
+        "sourceY": 83,
+        "targetY": 94,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_up_attack_1": {
+    "reference": "daidai-zhoubo-gif-v2/frames/demon_up_attack/03.png",
+    "referenceSha256": "743308b0cf317d2ddb9f055e971b489ae4c8fc92eaef39d7d2f62595e68edd66",
+    "master": "demon-up.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "verticalFit": {
+        "sourceY": 83,
+        "targetY": 94,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_up_attack_2": {
+    "reference": "daidai-zhoubo-gif-v2/frames/demon_up_attack/04.png",
+    "referenceSha256": "6ed14351c783e7998a2c0cec257a1fd9bcd00811d2366c767ef8bf37f511474c",
+    "master": "demon-up.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "verticalFit": {
+        "sourceY": 83,
+        "targetY": 94,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_up_attack_3": {
+    "reference": "daidai-zhoubo-gif-v2/frames/demon_up_attack/05.png",
+    "referenceSha256": "40e9c397acaba673508ff7f69fda68f9721f9205584f76d2c81496c66d3e1f8a",
+    "master": "demon-up.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "verticalFit": {
+        "sourceY": 83,
+        "targetY": 94,
+        "fixedY": 153
+      }
+    }
+  },
+  "hero_zhoubo_demon_up_attack_4": {
+    "reference": "daidai-zhoubo-gif-v2/frames/demon_up_attack/06.png",
+    "referenceSha256": "f452ce67678667e1fa63e96a49f5ddf9195b9d40aae3153e322ce44875296c8b",
+    "master": "demon-up.png",
+    "pivot": {
+      "x": 120,
+      "y": 153
+    },
+    "registration": {
+      "verticalFit": {
+        "sourceY": 83,
+        "targetY": 94,
+        "fixedY": 153
+      }
+    }
+  }
+}

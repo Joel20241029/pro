@@ -12,7 +12,7 @@ import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
 import { WalkAnimation } from "./WalkAnimation";
 import type { WorldItem } from "./WorldInteraction";
-import { WORLD_ART } from "./config/WorldArtConfig";
+import { HERO_NIGHT_WALK_CYCLE_DISTANCE, WORLD_ART } from "./config/WorldArtConfig";
 
 /** 南侧巡村站点靠电子厂西边。中间一站保留跨屏的厂房占地净空。 */
 export const XUCHAO_STROLL = [{ x: 489, y: 966 }, { x: 490, y: 1017 }, { x: 462, y: 1020 }] as const;
@@ -20,7 +20,7 @@ export const XUCHAO_STROLL = [{ x: 489, y: 966 }, { x: 490, y: 1017 }, { x: 462,
 const LOOK = { intake: .28, textSeconds: .62, waveSize: 18, mouthHeight: .57, waveHeight: .52,
     textLift: 100, textFrame: "fx_telang_instant_kill", textWidth: 112, buffRing: 15, ghostLift: 26,
     intakeTextDelay: .23, fistFlash: .16 } as const;
-/** 特浪·普现有高速追击使用跨步跑姿。每 156 地图单位取一轮六帧，常速最高约 2.4 轮/秒。 */
+/** 旧夜高速追击按每 156 地图单位取一轮六帧。统一移速后由共用步态定标。 */
 const SUMMON_RUN_STRIDE = 156;
 type Capture = { start: number; from: RoadPoint; to: RoadPoint; enemy: Enemy };
 
@@ -105,7 +105,8 @@ export class XuchaoVisuals {
         if (!this.companion.visible) return depth;
         const fullWidth = this.art.widthForVisibleHeight(C.summon.spritePrefix + "_down_idle", height * C.summon.heightScale);
         const buddyScale = battleActorScale(layout, hero!.summon.position.y);
-        const buddy = this.draw(this.companion, this.companionShadow, this.summonWalk, C.summon.spritePrefix, fullWidth * grow, layout, time, hero!.summon, grow);
+        const stride = battle!.unifiedHeroMovement ? HERO_NIGHT_WALK_CYCLE_DISTANCE : SUMMON_RUN_STRIDE;
+        const buddy = this.draw(this.companion, this.companionShadow, this.summonWalk, C.summon.spritePrefix, fullWidth * grow, layout, time, hero!.summon, grow, stride);
         depth.push({ id: this.companionShadow.name, node: this.companionShadow, y: buddy.y - .01, ground: true },
             { id: this.companion.name, node: this.companion, y: buddy.y });
 
@@ -182,7 +183,7 @@ export class XuchaoVisuals {
     }
 
     private draw(node: Laya.Sprite, shadow: Laya.Sprite, walk: WalkAnimation, prefix: string,
-        width: number, layout: GameLayout, time: number, pose?: XuchaoSortie["owner"], growth = 1) {
+        width: number, layout: GameLayout, time: number, pose?: XuchaoSortie["owner"], growth = 1, summonStride?: number) {
         const direction = pose?.direction ?? this.stroll.direction;
         const mirror = direction === "LEFT";
         const root = prefix + "_" + (mirror ? "right" : direction.toLowerCase());
@@ -192,7 +193,7 @@ export class XuchaoVisuals {
         const attack = attacking ? this.art.animation(root + "_attack") : null;
         // 召唤物从挥拳切回走路时，步态时钟从相邻的过脚相位继续。
         const walking = pose ? pose.motion === "walk" : this.stroll.walking;
-        const summonTravel = pose && walk === this.summonWalk ? { distance: pose.walkDistance, cycleDistance: SUMMON_RUN_STRIDE } : undefined;
+        const summonTravel = pose && summonStride !== undefined ? { distance: pose.walkDistance, cycleDistance: summonStride } : undefined;
         const walkFrame = !attack || summonTravel
             ? walk.frameAt(node.name, { ...at, direction, walking, travel: summonTravel }, root + "_walk", width, layout, time)
             : undefined;

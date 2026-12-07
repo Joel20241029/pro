@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-04T09:24:15.861Z",
-  "runtimeAssetCount": 636,
+  "generatedAt": "2026-12-07T06:05:51.464Z",
+  "runtimeAssetCount": 743,
   "reserveAssetCount": 66,
-  "animationCount": 80,
-  "animationFrames": 480,
+  "animationCount": 96,
+  "animationFrames": 576,
   "categoryStats": {
     "enemies": {
       "count": 70,
@@ -18,9 +18,9 @@
       "reserve": 0
     },
     "characters": {
-      "count": 346,
-      "bytes": 6892922,
-      "runtime": 346,
+      "count": 453,
+      "bytes": 9634601,
+      "runtime": 453,
       "reserve": 0
     },
     "building-parts": {
@@ -61,7 +61,7 @@
     },
     "terrain": {
       "count": 4,
-      "bytes": 2442143,
+      "bytes": 2352055,
       "runtime": 1,
       "reserve": 3
     },
@@ -99,8 +99,8 @@
       "runtimeFile": "map/terrain_straight_0.jpg",
       "width": 1076,
       "height": 2005,
-      "bytes": 502852,
-      "sha256": "0b770a5af8ecec5bc0b6abd9365e5e3a2e55252af0f3898da4d87671f1b5613e",
+      "bytes": 455113,
+      "sha256": "f414f3fd7f7c3364a12e07a72a23e3665800f0ccb1be0ef53ef49c71be244130",
       "group": "terrain_straight"
     },
     {
@@ -167,30 +167,40 @@
       "id": "heroes_0",
       "path": "atlases/heroes_0.png",
       "runtimeFile": "characters/heroes_0.png",
-      "width": 768,
-      "height": 943,
-      "bytes": 1314669,
-      "sha256": "989045f222b3fd32468c908dfbb7f8fb76531c08604f2703713f8e9b836abb91",
+      "width": 959,
+      "height": 1023,
+      "bytes": 1749895,
+      "sha256": "7443c9fc4e72b7e32dff3858efda3aef001f8b8806275626b87a089c9c213a4f",
       "group": "heroes"
     },
     {
       "id": "heroes_1",
       "path": "atlases/heroes_1.png",
       "runtimeFile": "characters/heroes_1.png",
-      "width": 766,
-      "height": 601,
-      "bytes": 715547,
-      "sha256": "222e64c352e9534a6818758fa8d6cb72fc198560819449be5788a87c8bb78357",
+      "width": 959,
+      "height": 685,
+      "bytes": 1083731,
+      "sha256": "245b45a18eb66213d2530c84f88ae51e2012b473027d13cad8ab668103826b87",
       "group": "heroes"
     },
     {
       "id": "delivery_combat_0",
       "path": "atlases/delivery_combat_0.png",
       "runtimeFile": "characters/delivery_combat_0.png",
-      "width": 1024,
-      "height": 1024,
-      "bytes": 1802186,
-      "sha256": "013648a83ffc1775b9702b85f4918fa10bd24c9fe2769e93af6a54529d51ef99",
+      "width": 960,
+      "height": 1020,
+      "bytes": 1671139,
+      "sha256": "255aafffffbbb533e86b270d2c01a0d59950e79e0d8317808aa3bf991907956f",
+      "group": "delivery_combat"
+    },
+    {
+      "id": "delivery_combat_1",
+      "path": "atlases/delivery_combat_1.png",
+      "runtimeFile": "characters/delivery_combat_1.png",
+      "width": 956,
+      "height": 1019,
+      "bytes": 1623573,
+      "sha256": "24598a8da5a01d15687c1e1eecde72c60b8cb035e6120b92326365a930e76ee7",
       "group": "delivery_combat"
     },
     {
@@ -282,24 +292,44 @@
       "bytes": 108264,
       "sha256": "19f82f1d81846754ddd7eefbeeb18f77b600cb093420ce01ef2f685c4fff3588",
       "group": "portrait_hero_xuchao_full"
+    },
+    {
+      "id": "portrait_hero_longlong_full_0",
+      "path": "atlases/portrait_hero_longlong_full_0.png",
+      "runtimeFile": "characters/portrait_hero_longlong_full_0.png",
+      "width": 247,
+      "height": 324,
+      "bytes": 118878,
+      "sha256": "fba9a10356618bf205a9baeb75a51acce5e1aa46615b26c31c55108e4fb1ccb5",
+      "group": "portrait_hero_longlong_full"
+    },
+    {
+      "id": "portrait_hero_zhoubo_full_0",
+      "path": "atlases/portrait_hero_zhoubo_full_0.png",
+      "runtimeFile": "characters/portrait_hero_zhoubo_full_0.png",
+      "width": 253,
+      "height": 380,
+      "bytes": 142890,
+      "sha256": "e5c6d9e0ba7fc016594a523dfd49fb7d12e676d6a317d6a69eef7a369ebc4092",
+      "group": "portrait_hero_zhoubo_full"
     }
   ],
   "packing": {
-    "sourceCanvasPixels": 16516520,
-    "atlasContentPixels": 9171344,
-    "savedContentPixels": 7345176,
-    "savedContentPercent": 44.47,
-    "trimmedAssetCount": 603,
+    "sourceCanvasPixels": 20417128,
+    "atlasContentPixels": 10465849,
+    "savedContentPixels": 9951279,
+    "savedContentPercent": 48.74,
+    "trimmedAssetCount": 710,
     "alphaThreshold": 0,
     "nineSlicePreserved": true,
     "paddingPerSide": 2
   },
   "selectedRuntime": {
     "mode": "atlas_plus_audio",
-    "atlasImageBytes": 11220517,
-    "metadataBytes": 189804,
+    "atlasImageBytes": 13730482,
+    "metadataBytes": 225764,
     "audioBytes": 186043,
-    "totalBytes": 11596364,
+    "totalBytes": 14142289,
     "files": [
       "bundles/map/frames.bin",
       "bundles/characters/animations.bin",
@@ -320,6 +350,8 @@
       "bundles/characters/portrait_hero_zhaiyi_full_0.png",
       "bundles/characters/portrait_hero_erbai_full_0.png",
       "bundles/characters/portrait_hero_xuchao_full_0.png",
+      "bundles/characters/portrait_hero_longlong_full_0.png",
+      "bundles/characters/portrait_hero_zhoubo_full_0.png",
       "bundles/buildings/buildings.bin",
       "bundles/buildings/building_upgrade.mc",
       "bundles/buildings/building_attack.mc",
@@ -328,6 +360,7 @@
       "bundles/enemies/enemies_0.png",
       "bundles/enemies/enemies_1.png",
       "bundles/characters/delivery_combat_0.png",
+      "bundles/characters/delivery_combat_1.png",
       "bundles/effects/night_effects_0.png",
       "bundles/enemies/enemies.bin",
       "bundles/music/village_loop.mp3",
@@ -358,8 +391,8 @@
   },
   "sourceBytes": 49652112,
   "budgetComparison": {
-    "villageAtlasImageBytes": 7618214,
-    "nightAtlasImageBytes": 3602303
+    "villageAtlasImageBytes": 8635653,
+    "nightAtlasImageBytes": 5094829
   },
   "limitations": [
     "Atlas content-pixel savings are not identical to PNG byte savings",

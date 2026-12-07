@@ -1,3 +1,5 @@
+import { ZHOUBO, ZHOUBO_ATTACK_REFERENCE, ZHOUBO_DEMON, ZHOUBO_DEMON_RULES, type DemonRules } from "../../config/ZhouboHeroConfig";
+import { LONGLONG, LONGLONG_DANCE, LONGLONG_DANCE_RULES } from "../../config/LonglongHeroConfig";
 import { ZHAIYI } from "../../config/ZhaiyiHeroConfig";
 import { XUCHAO, XUCHAO_DEVOUR, XUCHAO_RULES } from "../../config/XuchaoHeroConfig";
 import { xuchaoSummonAttackAt } from "../../game/HeroTeam";
@@ -37,6 +39,9 @@ const pressureActions = (s: GameState) => heroPressureAction(heroCombatMode(s.wa
 const effects = (s: GameState) => straightHeroEffects(heroCombatMode(s.wave?.rhythm));
 const seconds = (s: GameState, duration: number) => secondsAtBattlePace(duration, nightPace(s.night));
 const usesNewSkills = (s: GameState) => !s.night || isHeroSkillRules(s.night.heroSkills);
+const zhouboRules = (s: GameState): DemonRules => ZHOUBO_DEMON_RULES[s.night?.zhouboDemon ?? ZHOUBO_DEMON.rule];
+const zhouboShotPercent = (permille: number, attack: number) =>
+    `${Math.round(permille * attack * 10 / ZHOUBO_ATTACK_REFERENCE) / 100}%`;
 const ROSTER: readonly RosterEntry[] = [
     { id: HERO.actorId, name: HERO.name, spritePrefix: HERO.spritePrefix,
         skill: ZHIZHUO_WHIRL.name,
@@ -170,6 +175,27 @@ const ROSTER: readonly RosterEntry[] = [
                 `发射能量波有 ${XUCHAO.buff.chance}% 概率让同伴攻速和伤害提高 ${Math.round((XUCHAO.buff.speed - 1) * 100)}%，持续 ${seconds(s, XUCHAO.buff.seconds)} 秒，可刷新。`
             ].join("\n");
         }, lore: XUCHAO.lore },
+    { id: LONGLONG.actorId, name: LONGLONG.name, spritePrefix: LONGLONG.spritePrefix, skill: LONGLONG_DANCE.name,
+        describe: (s, attack) => {
+            const dance = LONGLONG_DANCE_RULES[s.night?.longlongDance ?? LONGLONG_DANCE.rule];
+            return [
+                `投音符，单发伤害 ${amount(attack ?? LONGLONG.damage)}。命中有 ${dance.chance}% 概率触发「${dance.name}」，热舞 ${dance.seconds} 秒。`,
+                `全队普攻和技能范围 +${Math.round((dance.range - 1) * 100)}%，伤害 +${Math.round((dance.damage - 1) * 100)}%，攻速 +${Math.round((dance.attackSpeed - 1) * 100)}%。`,
+                `全场怪物减速 ${Math.round(dance.enemySlow * 100)}%。舞中停投，舞后下一击即可再触发。`
+            ].join("\n");
+        }, lore: LONGLONG.lore },
+    { id: ZHOUBO.actorId, name: ZHOUBO.name, spritePrefix: ZHOUBO.spritePrefix, skill: ZHOUBO_DEMON.name,
+        describe: (s, attack) => {
+            const { shotPermille, burnPermille, attackAuraBonusPercent } = zhouboRules(s);
+            const power = attack ?? ZHOUBO.damage;
+            return [
+                ...(attackAuraBonusPercent ? [`登场后至变身前，全图友方英雄、召唤同伴和防御塔攻击伤害 +${attackAuraBonusPercent}%。`] : []),
+                `守夜时面朝玩家说话，每秒有 ${ZHOUBO_DEMON.chancePercent}% 概率变身，持续到本场结束。`,
+                shotPermille ? `暗影球命中时，普通怪扣 ${zhouboShotPercent(shotPermille.common, power)}、首领扣 ${zhouboShotPercent(shotPermille.boss, power)} 最大生命。`
+                    : `恶魔双手发射暗影球，落点周围的怪物均受 ${amount(power)} 点伤害。`,
+                `变身期间全场灼烧，每秒扣普通怪 ${burnPermille.common / 10}%、首领 ${burnPermille.boss / 10}% 最大生命。`
+            ].join("\n");
+        }, lore: ZHOUBO.lore },
 ];
 
 // 只让卡片内容滚动。名单、详情和阵容顶部使用同一面板尺寸。
@@ -245,7 +271,10 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
         const cost = life ? heroStarCardCost(life.stars) : HERO_CARDS.recruitCards;
         const singleStrike = hero.id === SONGLEI.actorId && (!s.night || s.night.songleiStrike === SONGLEI.singleStrike.rule);
         const multiplier = singleStrike ? SONGLEI.singleStrike.damageMultiplier : 1;
-        const attack = life ? heroAttackAt(hero.id, life.stars, s.wave?.rhythm) * multiplier : undefined;
+        const isZhoubo = hero.id === ZHOUBO.actorId;
+        const attack = life ? (isZhoubo ? s.night?.heroAttack?.[ZHOUBO.actorId] : undefined) ??
+            heroAttackAt(hero.id, life.stars, s.wave?.rhythm) * multiplier : undefined;
+        const shadowRate = isZhoubo ? zhouboRules(s).shotPermille : undefined;
         const aging = !!life && heroIsElder(life);
         const lifeText = life ? `第 ${life.generation} 代 · ${life.stars} 星 · ${aging ? "衰老" : "健壮"} · 剩 ${life.years} 夜` : "";
         const card = new Laya.Sprite();
@@ -284,7 +313,9 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
             const nextAttack = life ? heroAttackAt(hero.id, life.stars + 1, s.wave?.rhythm) * multiplier : undefined;
             const skill = singleStrike ? SONGLEI.singleStrike.attackName
                 : hero.id === HERO.actorId && s.night && !s.night.zhizhuoWhirl ? HERO.legacyAttackName : hero.skill;
-            if (unlocked) line(attack === undefined ? skill : `基础攻击 ${amount(attack)} · ${skill}`, 104, C.ink);
+            if (unlocked) line(attack === undefined ? skill : shadowRate ?
+                `暗影球 ${zhouboShotPercent(shadowRate.common, attack)} / ${zhouboShotPercent(shadowRate.boss, attack)} · ${skill}` :
+                `基础攻击 ${amount(attack)} · ${skill}`, 104, C.ink);
             const progress = line(`同名卡 ${amount(count)} / ${amount(cost)}`, unlocked ? 139 : 119, count >= cost ? C.green : C.muted);
             progress.name = "HeroCardProgress";
             const gap = 10, y = 174, width = (textWidth - gap * 2) / 3;
@@ -299,7 +330,10 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
                 if (!canAct() || ctx.game.state !== s || !available) return;
                 ctx.confirmSpend({ title: unlocked ? `${action} · ${hero.name}` : "合成英雄",
                     actionText: `确认${action}`, image: unlocked ? `${hero.spritePrefix}_down_idle` : avatar, avatarOnly: !unlocked,
-                    detail: life ? `${life.stars} 星 → ${life.stars + 1} 星 · 基础攻击 ${growthPreview(attack!, nextAttack!)}`
+                    detail: life ? `${life.stars} 星 → ${life.stars + 1} 星 · ${shadowRate ?
+                        `暗影球 普通怪 ${zhouboShotPercent(shadowRate.common, attack!)} → ${zhouboShotPercent(shadowRate.common, nextAttack!)}，` +
+                        `首领 ${zhouboShotPercent(shadowRate.boss, attack!)} → ${zhouboShotPercent(shadowRate.boss, nextAttack!)}` :
+                        `基础攻击 ${growthPreview(attack!, nextAttack!)}`}`
                         : unlocked ? `第 ${generation + 1} 代加入村庄，初始寿命 ${HERO_CARDS.startingYears} 夜。` : "合成后解锁英雄资料和高清立绘。",
                     quantity: `${unlocked ? hero.name + "卡" : "同名英雄卡"} ×${amount(cost)}`, showBadge: true },
                 () => ctx.send({ type: "SPEND_HERO_CARDS", id: hero.id, stars: life?.stars ?? 0, generation }));

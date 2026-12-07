@@ -1,0 +1,14 @@
+# IDE 试玩目录使用与 wxgame 相同的导出文件，正式候选包在 wxgame/ 下跟踪。
+/Scene.ls
+/fileconfig.json
+/game.js
+/game.json
+/js/
+/libs/
+/openDataContext/
+/project.config.json
+/project.private.config.json
+/resources/
+/share/
+/weapp-adapter.js
+/.DS_Store

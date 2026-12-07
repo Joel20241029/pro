@@ -1,3 +1,5 @@
+import { ZHOUBO } from "./ZhouboHeroConfig";
+import { LONGLONG } from "./LonglongHeroConfig";
 import { XUCHAO } from "./XuchaoHeroConfig";
 import { ZHAIYI } from "./ZhaiyiHeroConfig";
 import { ERBAI } from "./ErbaiHeroConfig";
@@ -19,6 +21,8 @@ export const HERO_BASE_DAMAGE = {
     [ZHAIYI.actorId]: 38,
     [ERBAI.actorId]: 150,
     [XUCHAO.actorId]: XUCHAO.damage,
+    [LONGLONG.actorId]: LONGLONG.damage,
+    [ZHOUBO.actorId]: ZHOUBO.damage,
 } as const;
 
 /** 新英雄和无等级旧档从 1 级起，每级增加 1 级基础攻击的 15%，调整影响之后计算的攻击。 */
@@ -27,12 +31,14 @@ export const HERO_TRAINING = { initialLevel: 1, attackPerLevelPercent: 15 } as c
 /** 新版一级单击和每级成长。提高免费英雄的开局贡献，控制高等级多人叠加。 */
 const REBALANCED_HERO_DAMAGE: Record<keyof typeof HERO_BASE_DAMAGE, number> = {
     [HERO.actorId]: 22, [DELIVERY_HERO.actorId]: 58, [SONGLEI.actorId]: 53, [ZHAO.actorId]: 180,
-    [ERNAN.actorId]: 57, [ZHAIYI.actorId]: 40, [ERBAI.actorId]: 156, [XUCHAO.actorId]: XUCHAO.damage
+    [ERNAN.actorId]: 57, [ZHAIYI.actorId]: 40, [ERBAI.actorId]: 156, [XUCHAO.actorId]: XUCHAO.damage,
+    [LONGLONG.actorId]: LONGLONG.damage, [ZHOUBO.actorId]: ZHOUBO.damage
 };
 /** V13 同星级的英雄按补位、控制和群伤实测调整。数值用于新夜与同版本详情。 */
 const CARD_HERO_DAMAGE: typeof REBALANCED_HERO_DAMAGE = {
     [HERO.actorId]: 24, [DELIVERY_HERO.actorId]: 51, [SONGLEI.actorId]: 43, [ZHAO.actorId]: 150,
-    [ERNAN.actorId]: 61, [ZHAIYI.actorId]: 57, [ERBAI.actorId]: 198, [XUCHAO.actorId]: XUCHAO.damage
+    [ERNAN.actorId]: 61, [ZHAIYI.actorId]: 57, [ERBAI.actorId]: 198, [XUCHAO.actorId]: XUCHAO.damage,
+    [LONGLONG.actorId]: LONGLONG.damage, [ZHOUBO.actorId]: ZHOUBO.damage
 };
 export const REBALANCED_HERO_PERCENT = 11;
 export const REBALANCED_ERBAI_INTERVAL = .93;
@@ -60,6 +66,7 @@ export const HERO_TEAM = {
         [ZHAIYI.actorId]: ZHAIYI.tour,
         [ERBAI.actorId]: ERBAI.tour,
         [XUCHAO.actorId]: XUCHAO.tour,
+        [LONGLONG.actorId]: LONGLONG.tour,
     }
 } as const;
 
@@ -71,6 +78,8 @@ export const HERO_FIELD = {
     continuousRules: "FIELD_SCHEDULER_V3",
     // 新开夜使用队伍协同与独立召唤物。V1–V3 快照沿用各自的调度，不能改写旧夜重演。
     tacticalRules: "FIELD_SCHEDULER_V4",
+    // 技能选位和按时预约只用于此后开始的夜战，旧快照继续走 V4 调度。
+    skillTacticsRules: "FIELD_SCHEDULER_V5",
     ernanFight: 54, ernanRest: 6,
     rearOffsets: [-105, 105, -275], rearDepth: 26,
     // 三席落在撞门线后方的实际土路。移动承诺 0.6 战斗秒，短时突发威胁可提前打断。
@@ -97,6 +106,23 @@ export const HERO_TACTICS = {
     scores: { spacing: 3, flank: 1.8, band: .8, towerArea: .55, controlOpportunity: 1.2, reverse: 2, lethalRescue: 4 },
 } as const;
 
+/** V5 附加候选与收益权重。保留临门候选，限制普通群攻查找量；调整只影响 AI 策略。 */
+export const HERO_SKILL_TACTICS = {
+    sideCandidates: 2, // 每侧额外候选，防止同侧近门怪占满普通追击列表。
+    crowdCandidates: 4, // 独立保留群中心候选，增加会扩大密集波规划成本。
+    crowdBin: ZHAIYI.aura.radius, // 用光环基础尺度划分群中心，保持单位为逻辑地图坐标。
+    pulseSamples: 3, // 估算持续技能近期收益的固定窗口，真实伤害仍逐步结算。
+    usefulCoverage: 1.1, // 附带伤害、有效停留、减速和控制相对于直击的收益权重。
+    rescueCoverage: .45, // 临门优先确定救援，附带收益仅用于可行方案之间比较。
+    earlyLethal: 1.5, // 可按时清掉临近怪的方案优先，即使晚到的群攻还会扫到它。
+    earlyShotSlack: 1, // 就地出手损失低于约一个有效额外目标时，省下最后一小段移动。
+    usefulTowerHits: 3, // 贪心估算加辣时最多计入的近期塔击，防止塔区吸走全部走位。
+} as const;
+
 export function continuousHeroField(rule: unknown) {
-    return rule === HERO_FIELD.continuousRules || rule === HERO_FIELD.tacticalRules;
+    return rule === HERO_FIELD.continuousRules || tacticalHeroField(rule);
+}
+
+export function tacticalHeroField(rule: unknown) {
+    return rule === HERO_FIELD.tacticalRules || rule === HERO_FIELD.skillTacticsRules;
 }

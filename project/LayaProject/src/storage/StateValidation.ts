@@ -1,17 +1,19 @@
+import { ZHOUBO, ZHOUBO_DEMON_RULES } from "../config/ZhouboHeroConfig";
+import { LONGLONG, LONGLONG_DANCE_RULES } from "../config/LonglongHeroConfig";
 import { SPRING_ROAD_V2 } from "../config/SpringRoadConfig";
 import { SIX_TOWER_PADS, STRAIGHT_PADS, STRAIGHT_ROAD_V6 } from "../config/StraightRoadConfig";
 import { isSixTowerRoad, isStraightRoad, roadFor } from "../game/BattleRoad";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { XUCHAO, XUCHAO_FIELD_SUMMON, XUCHAO_RULES, isXuchaoRules } from "../config/XuchaoHeroConfig";
-import { NIGHT_PACE, isPercentCombatRules } from "../config/RuleConfig";
-import { ENDLESS_ENEMY_HEALTH } from "../config/EnemyConfig";
+import { NIGHT_PACE, PERCENT_COMBAT_RULES, isPercentCombatRules } from "../config/RuleConfig";
+import { ENDLESS_ENEMY_HEALTH, REDUCED_ENEMY_MOVEMENT } from "../config/EnemyConfig";
 import { ERBAI } from "../config/ErbaiHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { HERO_BALANCE, ZHAO, ZHAO_RETURN, ZHAO_SLOW_RETURN, ZHAO_OUTLET_RETURN } from "../config/ZhaoHeroConfig";
 import { PATROL, PATROL_MODE, isPatrolSpinEntry } from "../config/PatrolConfig";
 import { LIANG_ESSENCE, YUEXIU_DICE } from "../config/ShopConfig";
 import { SLOWER_HERO_SORTIE, SONGLEI } from "../config/HeroConfig";
-import { HERO_FIELD, HERO_TEAM, HERO_TRAINING, continuousHeroField } from "../config/HeroTeamConfig";
+import { HERO_FIELD, HERO_TEAM, HERO_TRAINING, continuousHeroField, tacticalHeroField } from "../config/HeroTeamConfig";
 import { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import { patrolDamageSafe, patrolSpinStats, patrolStats } from "../game/PatrolRules";
 import { validDailyTaskDay } from "../game/DailyTaskState";
@@ -20,7 +22,7 @@ import { SEWING } from "../config/RuleConfig";
 import { ADULT_APPEARANCE, ENEMIES, RULE, TOWERS, TRAITS } from "../game/GameConfig";
 import { GameState, isElder, isWorkingAdult, isAvailableAdult, Person } from "../game/GameState";
 import { HERO_CARDS } from "../config/HeroCardConfig";
-import { HERO, ZHIZHUO_WHIRL } from "../config/HeroConfig";
+import { HERO, HERO_UNIFIED_WALK, ZHIZHUO_WHIRL } from "../config/HeroConfig";
 import { HERO_SKILL_RULES, isHeroSkillRules } from "../config/HeroSkillConfig";
 import { CARD_DRAW, PAID_OPENING_DRAW, PATROL_SKILL_CARDS } from "../config/CardDrawConfig";
 import { isTacticCard, type CardBatch } from "../game/CardDraw";
@@ -257,6 +259,8 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
             s.night.paceRules === NIGHT_PACE.rules && s.wave!.rhythm === WAVE_RHYTHM.cardTuned, "本夜战斗规则无效");
         check(s.night.enemyHealthGrowth === undefined ||
             (s.wave!.rhythm === WAVE_RHYTHM.cardTuned && s.night.enemyHealthGrowth === ENDLESS_ENEMY_HEALTH.rule), "本夜敌人生命成长规则无效");
+        check(s.night.enemyMovementRules === undefined || s.night.enemyMovementRules === REDUCED_ENEMY_MOVEMENT.rule &&
+            s.night.combatRules === PERCENT_COMBAT_RULES, "本夜敌人移速快照无效");
         if (s.night.activeHero !== undefined)
             check(heroAvailable(s, s.night.activeHero) && s.night.heroSortie === undefined && s.night.deliveryHero === undefined, "本夜出战英雄快照无效");
         if (s.night.activeHeroes !== undefined || s.night.heroTeamRules !== undefined) {
@@ -272,6 +276,8 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
              s.night.heroFieldRules === HERO_FIELD.stableRules &&
                 (s.wave!.rhythm === WAVE_RHYTHM.slowSiege || s.wave!.rhythm === WAVE_RHYTHM.sustainedCombat) ||
              continuousHeroField(s.night.heroFieldRules) && usesSustainedCombat(s.wave!.rhythm)), "本夜场上调度快照无效");
+        check(s.night.heroMovementRules === undefined || s.night.heroMovementRules === HERO_UNIFIED_WALK &&
+            s.night.heroFieldRules === HERO_FIELD.skillTacticsRules && s.night.paceRules === NIGHT_PACE.rules, "本夜英雄移速快照无效");
         const road = roadFor(s.night.roadVersion), straight = isStraightRoad(road);
         check(s.night.roadVersion === undefined || s.night.roadVersion === SPRING_ROAD_V2 || straight, "本夜道路快照无效");
         check(straight === isStraightNight(s.wave!.rhythm), "本夜道路与节奏版本不一致");
@@ -290,6 +296,14 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
             heroes.includes(SONGLEI.actorId) && s.night.heroSkills === HERO_SKILL_RULES, "本夜宋磊出招快照无效");
         check(s.night.erbaiAudience === undefined || s.night.erbaiAudience === ERBAI.audience.rule &&
             heroes.includes(ERBAI.actorId) && isHeroSkillRules(s.night.heroSkills), "本夜二百助威规则无效");
+        check(heroes.includes(LONGLONG.actorId)
+            ? own(s.night.longlongDance, LONGLONG_DANCE_RULES) && tacticalHeroField(s.night.heroFieldRules) &&
+                s.night.paceRules === NIGHT_PACE.rules && int(s.night.heroAttack?.[LONGLONG.actorId], 1)
+            : s.night.longlongDance === undefined, "本夜龙龙热舞快照无效");
+        check(heroes.includes(ZHOUBO.actorId)
+            ? own(s.night.zhouboDemon, ZHOUBO_DEMON_RULES) && s.night.heroFieldRules === HERO_FIELD.skillTacticsRules &&
+                s.night.paceRules === NIGHT_PACE.rules && int(s.night.heroAttack?.[ZHOUBO.actorId], 1)
+            : s.night.zhouboDemon === undefined, "本夜周博变身快照无效");
         const summon = s.night.xuchao;
         check(heroes.includes(XUCHAO.actorId)
             ? !!summon && isXuchaoRules(summon.rules) && int(summon.summonDamage, 1) &&

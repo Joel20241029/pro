@@ -44,8 +44,9 @@ function fieldBattle(ids, rules = HERO_FIELD.stableRules) {
     state.wave = generateWave(state);
     applyCommand(state, {type:'SET_HERO_TEAM', ids:ids.map(id=>'Hero:'+id)});
     applyCommand(state, {type:'NIGHT'});
-    assert.equal(state.night.heroFieldRules, HERO_FIELD.tacticalRules);
+    assert.equal(state.night.heroFieldRules, HERO_FIELD.skillTacticsRules);
     state.night.heroFieldRules = rules;
+    delete state.night.heroMovementRules;
     const battle = new BattleSimulation(state);
     battle.enemies = [20,55,100,125,160,190,210].map((back, i) => enemy(i+100, back, (i % 3 - 1) * .18));
     battle.base.wave.entries = [];

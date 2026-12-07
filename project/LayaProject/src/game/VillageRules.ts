@@ -1,7 +1,9 @@
+import { ZHOUBO, ZHOUBO_DEMON } from "../config/ZhouboHeroConfig";
+import { LONGLONG, LONGLONG_DANCE } from "../config/LonglongHeroConfig";
 import { SPRING_ROAD_V2 } from "../config/SpringRoadConfig";
 import { STRAIGHT_ROAD_V5, STRAIGHT_ROAD_V7 } from "../config/StraightRoadConfig";
 import { isStraightNight, usesSlowSiege, usesSustainedCombat, WAVE_RHYTHM } from "../config/DefenseConfig";
-import { ENDLESS_ENEMY_HEALTH } from "../config/EnemyConfig";
+import { ENDLESS_ENEMY_HEALTH, REDUCED_ENEMY_MOVEMENT } from "../config/EnemyConfig";
 import { NIGHT_PACE, PERCENT_COMBAT_RULES } from "../config/RuleConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { XUCHAO, XUCHAO_FIELD_SUMMON, XUCHAO_RULES } from "../config/XuchaoHeroConfig";
@@ -18,7 +20,7 @@ import { PATROL_MODE, PATROL_SPIN_FAST_TWIN, PatrolMode } from "../config/Patrol
 import type { DrawCount } from "../config/CardDrawConfig";
 import { STARTER_AMMO, TOWER_BUILD_COINS } from "../config/DefenseConfig";
 import { towerFlag } from "./EnemySeed";
-import { HERO, SLOWER_HERO_SORTIE, SONGLEI, ZHIZHUO_WHIRL } from "../config/HeroConfig";
+import { HERO, HERO_UNIFIED_WALK, SLOWER_HERO_SORTIE, SONGLEI, ZHIZHUO_WHIRL } from "../config/HeroConfig";
 import { HERO_SKILL_RULES } from "../config/HeroSkillConfig";
 import { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
 import { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
@@ -436,13 +438,15 @@ export function applyCommand(s: GameState, c: Command) {
             s.night = { adults: s.people.filter(p => isAvailableAdult(s, p)).map(p => p.id), elders: s.people.filter(isElder).map(p => p.id),
                 reward, tactic: s.tactics.equipped, paceRules: NIGHT_PACE.rules, patrolUnstaffed: true, ...lineup, extendedHeroSortie: SLOWER_HERO_SORTIE,
                 roadVersion: isStraightNight(s.wave.rhythm) ? straightRoadVersion : SPRING_ROAD_V2,
-                ...(!heroes.length ? {} : usesSustainedCombat(s.wave.rhythm) ? { heroFieldRules: HERO_FIELD.tacticalRules } :
+                ...(!heroes.length ? {} : usesSustainedCombat(s.wave.rhythm) ? {
+                    heroFieldRules: HERO_FIELD.skillTacticsRules, heroMovementRules: HERO_UNIFIED_WALK } :
                     usesSlowSiege(s.wave.rhythm) ? { heroFieldRules: HERO_FIELD.stableRules } :
                     s.wave.rhythm === WAVE_RHYTHM.wallApproach ? { heroFieldRules: HERO_FIELD.rules } : {}),
                 reinforcedEnemies: true, spreadEnemyFormation: true, heroBalance: HERO_BALANCE, returnPoint: nightReturnPoint(s) };
             if (s.wave.rhythm === WAVE_RHYTHM.cardTuned) {
                 s.night.enemyHealthGrowth = ENDLESS_ENEMY_HEALTH.rule;
                 s.night.combatRules = PERCENT_COMBAT_RULES;
+                s.night.enemyMovementRules = REDUCED_ENEMY_MOVEMENT.rule;
             }
             if (heroes.includes(HERO.actorId)) s.night.zhizhuoWhirl = ZHIZHUO_WHIRL.rules;
             if (heroes.includes(SONGLEI.actorId)) s.night.songleiStrike = SONGLEI.singleStrike.rule;
@@ -452,6 +456,8 @@ export function applyCommand(s: GameState, c: Command) {
                 const level = heroLevelForNight(s, id);
                 if (level !== undefined) {
                     (s.night.heroAttack ??= {})[id] = heroAttackAt(id, level, s.wave.rhythm);
+                    if (id === LONGLONG.actorId) s.night.longlongDance = LONGLONG_DANCE.rule;
+                    if (id === ZHOUBO.actorId) s.night.zhouboDemon = ZHOUBO_DEMON.rule;
                     if (id === XUCHAO.actorId) s.night.xuchao = {
                         rules: XUCHAO_RULES, summonDamage: xuchaoSummonAttackAt(level, s.wave.rhythm), arrival: XUCHAO_FIELD_SUMMON
                     };

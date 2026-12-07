@@ -2,6 +2,9 @@
 export const SLOWER_HERO_SORTIE = "SLOWER" as const;
 export type ExtendedHeroSortie = true | typeof SLOWER_HERO_SORTIE;
 
+/** 新开常驻守夜统一到智卓的走路速度。旧夜重演继续使用原角色速度。 */
+export const HERO_UNIFIED_WALK = "HERO_UNIFIED_WALK_V1" as const;
+
 /** 村委会、智卓引导与召唤战技共用这套公开称呼和已交付的四向角色素材。 */
 const ZHIZHUO = "智卓";
 

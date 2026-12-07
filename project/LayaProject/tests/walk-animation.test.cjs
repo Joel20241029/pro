@@ -7,17 +7,20 @@ const {villagerModel}=require(path.join(process.env.DAIDAI_TEST_BUILD,'view/Vill
 const {SaveStore}=require(path.join(process.env.DAIDAI_TEST_BUILD,'storage/SaveStore.js'));
 const {PATROL_ACTOR_FRAMES}=require(path.join(process.env.DAIDAI_TEST_BUILD,'config/PatrolConfig.js'));
 const {RESOURCE_CONTRACT}=require(path.join(process.env.DAIDAI_TEST_BUILD,'config/ResourceManifest.js'));
+const {NIGHT_PACE}=require(path.join(process.env.DAIDAI_TEST_BUILD,'config/RuleConfig.js'));
+const {HERO_NIGHT_WALK_CYCLE_DISTANCE,WORLD_ART}=require(path.join(process.env.DAIDAI_TEST_BUILD,'view/config/WorldArtConfig.js'));
 const recipe=require('../../../res/source/asset_recipe.json');
 const clips=new Map(recipe.animations.animations.map(c=>[c.id,c]));
 const art={animation:id=>clips.get(id)};
 test('every village and hero walk supplies distinct full frames plus a separate rest pose',()=>{
  const walks=recipe.animations.animations.filter(c=>c.category==='characters'&&c.id.includes('_walk'));
- assert.equal(walks.length,32);
+ assert.equal(walks.length,41);
  assert(walks.some(c=>c.id==='hero_zhaiyi_right_walk'));
  for (const stage of Object.values(RESOURCE_CONTRACT)) {
   assert(![...stage.frames,...stage.clips].some(id=>/^hero_.+_left(?:_|$)/.test(id)));
  }
  assert.deepEqual(recipe.animations.walkDirections.hero_ernan.LEFT, { clip:'hero_ernan_right_walk', mirror:true });
+  assert.deepEqual(recipe.animations.walkDirections.hero_longlong.LEFT, { clip:'hero_longlong_right_walk', mirror:true });
  for(const c of walks){
   assert.equal(c.frameCount,/^hero_(ernan|zhaiyi|erbai|xuchao)_/.test(c.id) ? 4 : 6,c.id);
   assert.equal(c.frameIds.length/c.fps,c.id.startsWith("hero_telang_") ? 1.25 : 1);assert(!c.frameIds.includes(c.restFrame));assert(c.stridePixels>0);
@@ -90,6 +93,22 @@ test('a stroll completes its final partial step and relocates on screen resize',
  assert.equal(walker.walking,false);
  walker.relayout(base,shifted,navigation);
  assert.deepEqual(walker.position(shifted),{x:113,y:300});
+});
+test('distance-driven night walkers follow the same cadence as Zhizhuo across two cycles and a pause',()=>{
+ const period=WORLD_ART.villageActor.walkCycleSeconds;
+ for(const prefix of ['longlong','telang']) for(const dir of ['down','up','right','left']){
+  const clip=clips.get('hero_'+prefix+'_'+(dir==='left'?'right':dir)+'_walk');
+  const clockWalk=new WalkAnimation(art,period),distanceWalk=new WalkAnimation(art),space={};
+  for(let i=0;i<=96;i++){
+   const elapsed=(i+Number(i>0)*.01)/48*period/NIGHT_PACE.presentationRate;
+   const distance=elapsed*NIGHT_PACE.presentationRate/period*HERO_NIGHT_WALK_CYCLE_DISTANCE;
+   const pose={x:0,y:0,direction:dir.toUpperCase(),walking:true};
+   const render=()=>distanceWalk.frameAt(prefix,{...pose,travel:{distance,cycleDistance:HERO_NIGHT_WALK_CYCLE_DISTANCE}},clip.id,84,space,elapsed*NIGHT_PACE.presentationRate);
+   const expected=clockWalk.frameAt('clock',pose,clip.id,84,space,elapsed*NIGHT_PACE.presentationRate);
+   assert.equal(render(),expected,clip.id);
+   assert.equal(render(),expected,clip.id+' pause');
+  }
+ }
 });
 test('an old one-win baby still uses the cradle and becomes an adult in place after the second win',()=>{
  const initial=createGame(3);

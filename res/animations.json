@@ -2207,6 +2207,453 @@
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "contactFrame": 1
+    },
+    {
+      "id": "hero_longlong_down_walk",
+      "frameIds": [
+        "hero_longlong_down_walk_0",
+        "hero_longlong_down_walk_1",
+        "hero_longlong_down_walk_2",
+        "hero_longlong_down_walk_3",
+        "hero_longlong_down_walk_4",
+        "hero_longlong_down_walk_5"
+      ],
+      "fps": 6,
+      "frameCount": 6,
+      "loop": true,
+      "restFrame": "hero_longlong_down_idle",
+      "category": "characters",
+      "mapping": "longlong",
+      "canvas": {
+        "w": 168,
+        "h": 152
+      },
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_longlong_down_attack",
+      "frameIds": [
+        "hero_longlong_down_attack_0",
+        "hero_longlong_down_attack_1",
+        "hero_longlong_down_attack_2",
+        "hero_longlong_down_attack_3",
+        "hero_longlong_down_attack_4"
+      ],
+      "fps": 6.666666666666667,
+      "frameCount": 5,
+      "loop": false,
+      "restFrame": "hero_longlong_down_attack_0",
+      "category": "characters",
+      "mapping": "longlong",
+      "canvas": {
+        "w": 168,
+        "h": 152
+      },
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 2
+    },
+    {
+      "id": "hero_longlong_right_walk",
+      "frameIds": [
+        "hero_longlong_right_walk_0",
+        "hero_longlong_right_walk_1",
+        "hero_longlong_right_walk_2",
+        "hero_longlong_right_walk_3",
+        "hero_longlong_right_walk_4",
+        "hero_longlong_right_walk_5"
+      ],
+      "fps": 6,
+      "frameCount": 6,
+      "loop": true,
+      "restFrame": "hero_longlong_right_idle",
+      "category": "characters",
+      "mapping": "longlong",
+      "canvas": {
+        "w": 168,
+        "h": 152
+      },
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_longlong_right_attack",
+      "frameIds": [
+        "hero_longlong_right_attack_0",
+        "hero_longlong_right_attack_1",
+        "hero_longlong_right_attack_2",
+        "hero_longlong_right_attack_3",
+        "hero_longlong_right_attack_4"
+      ],
+      "fps": 6.666666666666667,
+      "frameCount": 5,
+      "loop": false,
+      "restFrame": "hero_longlong_right_attack_0",
+      "category": "characters",
+      "mapping": "longlong",
+      "canvas": {
+        "w": 168,
+        "h": 152
+      },
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 2
+    },
+    {
+      "id": "hero_longlong_up_walk",
+      "frameIds": [
+        "hero_longlong_up_walk_0",
+        "hero_longlong_up_walk_1",
+        "hero_longlong_up_walk_2",
+        "hero_longlong_up_walk_3",
+        "hero_longlong_up_walk_4",
+        "hero_longlong_up_walk_5"
+      ],
+      "fps": 6,
+      "frameCount": 6,
+      "loop": true,
+      "restFrame": "hero_longlong_up_idle",
+      "category": "characters",
+      "mapping": "longlong",
+      "canvas": {
+        "w": 168,
+        "h": 152
+      },
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_longlong_up_attack",
+      "frameIds": [
+        "hero_longlong_up_attack_0",
+        "hero_longlong_up_attack_1",
+        "hero_longlong_up_attack_2",
+        "hero_longlong_up_attack_3",
+        "hero_longlong_up_attack_4"
+      ],
+      "fps": 6.666666666666667,
+      "frameCount": 5,
+      "loop": false,
+      "restFrame": "hero_longlong_up_attack_0",
+      "category": "characters",
+      "mapping": "longlong",
+      "canvas": {
+        "w": 168,
+        "h": 152
+      },
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 2
+    },
+    {
+      "id": "hero_longlong_dance",
+      "frameIds": [
+        "hero_longlong_dance_00",
+        "hero_longlong_dance_04",
+        "hero_longlong_dance_07",
+        "hero_longlong_dance_11",
+        "hero_longlong_dance_14",
+        "hero_longlong_dance_17",
+        "hero_longlong_dance_19",
+        "hero_longlong_dance_23",
+        "hero_longlong_dance_26",
+        "hero_longlong_dance_30",
+        "hero_longlong_dance_35",
+        "hero_longlong_dance_38"
+      ],
+      "fps": 2.4,
+      "frameCount": 12,
+      "loop": false,
+      "restFrame": "hero_longlong_dance_00",
+      "category": "characters",
+      "mapping": "longlong",
+      "canvas": {
+        "w": 168,
+        "h": 152
+      },
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle"
+    },
+    {
+      "id": "hero_zhoubo_down_walk",
+      "frameIds": [
+        "hero_zhoubo_down_walk_0",
+        "hero_zhoubo_down_walk_1",
+        "hero_zhoubo_down_walk_2",
+        "hero_zhoubo_down_walk_3",
+        "hero_zhoubo_down_walk_4",
+        "hero_zhoubo_down_walk_5"
+      ],
+      "fps": 6,
+      "frameCount": 6,
+      "loop": true,
+      "restFrame": "hero_zhoubo_down_idle",
+      "mapping": "zhoubo",
+      "category": "characters",
+      "canvas": {
+        "w": 240,
+        "h": 180
+      },
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_zhoubo_right_walk",
+      "frameIds": [
+        "hero_zhoubo_right_walk_0",
+        "hero_zhoubo_right_walk_1",
+        "hero_zhoubo_right_walk_2",
+        "hero_zhoubo_right_walk_3",
+        "hero_zhoubo_right_walk_4",
+        "hero_zhoubo_right_walk_5"
+      ],
+      "fps": 6,
+      "frameCount": 6,
+      "loop": true,
+      "restFrame": "hero_zhoubo_right_idle",
+      "mapping": "zhoubo",
+      "category": "characters",
+      "canvas": {
+        "w": 240,
+        "h": 180
+      },
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_zhoubo_up_walk",
+      "frameIds": [
+        "hero_zhoubo_up_walk_0",
+        "hero_zhoubo_up_walk_1",
+        "hero_zhoubo_up_walk_2",
+        "hero_zhoubo_up_walk_3",
+        "hero_zhoubo_up_walk_4",
+        "hero_zhoubo_up_walk_5"
+      ],
+      "fps": 6,
+      "frameCount": 6,
+      "loop": true,
+      "restFrame": "hero_zhoubo_up_idle",
+      "mapping": "zhoubo",
+      "category": "characters",
+      "canvas": {
+        "w": 240,
+        "h": 180
+      },
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_zhoubo_demon_down_walk",
+      "frameIds": [
+        "hero_zhoubo_demon_down_walk_0",
+        "hero_zhoubo_demon_down_walk_1",
+        "hero_zhoubo_demon_down_walk_2",
+        "hero_zhoubo_demon_down_walk_3",
+        "hero_zhoubo_demon_down_walk_4",
+        "hero_zhoubo_demon_down_walk_5"
+      ],
+      "fps": 6,
+      "frameCount": 6,
+      "loop": true,
+      "restFrame": "hero_zhoubo_demon_down_idle",
+      "mapping": "zhoubo",
+      "category": "characters",
+      "canvas": {
+        "w": 240,
+        "h": 180
+      },
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_zhoubo_demon_down_attack",
+      "frameIds": [
+        "hero_zhoubo_demon_down_attack_0",
+        "hero_zhoubo_demon_down_attack_1",
+        "hero_zhoubo_demon_down_attack_2",
+        "hero_zhoubo_demon_down_attack_3",
+        "hero_zhoubo_demon_down_attack_4"
+      ],
+      "fps": 6.666666666666667,
+      "frameCount": 5,
+      "loop": false,
+      "restFrame": "hero_zhoubo_demon_down_idle",
+      "mapping": "zhoubo",
+      "category": "characters",
+      "canvas": {
+        "w": 240,
+        "h": 180
+      },
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 2
+    },
+    {
+      "id": "hero_zhoubo_demon_right_walk",
+      "frameIds": [
+        "hero_zhoubo_demon_right_walk_0",
+        "hero_zhoubo_demon_right_walk_1",
+        "hero_zhoubo_demon_right_walk_2",
+        "hero_zhoubo_demon_right_walk_3",
+        "hero_zhoubo_demon_right_walk_4",
+        "hero_zhoubo_demon_right_walk_5"
+      ],
+      "fps": 6,
+      "frameCount": 6,
+      "loop": true,
+      "restFrame": "hero_zhoubo_demon_right_idle",
+      "mapping": "zhoubo",
+      "category": "characters",
+      "canvas": {
+        "w": 240,
+        "h": 180
+      },
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_zhoubo_demon_right_attack",
+      "frameIds": [
+        "hero_zhoubo_demon_right_attack_0",
+        "hero_zhoubo_demon_right_attack_1",
+        "hero_zhoubo_demon_right_attack_2",
+        "hero_zhoubo_demon_right_attack_3",
+        "hero_zhoubo_demon_right_attack_4"
+      ],
+      "fps": 6.666666666666667,
+      "frameCount": 5,
+      "loop": false,
+      "restFrame": "hero_zhoubo_demon_right_idle",
+      "mapping": "zhoubo",
+      "category": "characters",
+      "canvas": {
+        "w": 240,
+        "h": 180
+      },
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 2
+    },
+    {
+      "id": "hero_zhoubo_demon_up_walk",
+      "frameIds": [
+        "hero_zhoubo_demon_up_walk_0",
+        "hero_zhoubo_demon_up_walk_1",
+        "hero_zhoubo_demon_up_walk_2",
+        "hero_zhoubo_demon_up_walk_3",
+        "hero_zhoubo_demon_up_walk_4",
+        "hero_zhoubo_demon_up_walk_5"
+      ],
+      "fps": 6,
+      "frameCount": 6,
+      "loop": true,
+      "restFrame": "hero_zhoubo_demon_up_idle",
+      "mapping": "zhoubo",
+      "category": "characters",
+      "canvas": {
+        "w": 240,
+        "h": 180
+      },
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_zhoubo_demon_up_attack",
+      "frameIds": [
+        "hero_zhoubo_demon_up_attack_0",
+        "hero_zhoubo_demon_up_attack_1",
+        "hero_zhoubo_demon_up_attack_2",
+        "hero_zhoubo_demon_up_attack_3",
+        "hero_zhoubo_demon_up_attack_4"
+      ],
+      "fps": 6.666666666666667,
+      "frameCount": 5,
+      "loop": false,
+      "restFrame": "hero_zhoubo_demon_up_idle",
+      "mapping": "zhoubo",
+      "category": "characters",
+      "canvas": {
+        "w": 240,
+        "h": 180
+      },
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 2
     }
   ],
   "walkDirections": {
@@ -2261,6 +2708,24 @@
       },
       "RIGHT": {
         "clip": "hero_ernan_right_walk",
+        "mirror": false
+      }
+    },
+    "hero_longlong": {
+      "UP": {
+        "clip": "hero_longlong_up_walk",
+        "mirror": false
+      },
+      "DOWN": {
+        "clip": "hero_longlong_down_walk",
+        "mirror": false
+      },
+      "LEFT": {
+        "clip": "hero_longlong_right_walk",
+        "mirror": true
+      },
+      "RIGHT": {
+        "clip": "hero_longlong_right_walk",
         "mirror": false
       }
     }

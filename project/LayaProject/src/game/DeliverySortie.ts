@@ -1,3 +1,4 @@
+import { boostedHeroDamage, BASE_HERO_COMBAT, type HeroAttackBoost, type HeroAttackBoostSource } from "./HeroDance";
 import { walkDirection } from "../view/VillagerAppearance";
 import type { FieldContact, FieldOrder } from "./HeroScheduler";
 import { HERO_TUNING, ZHAO, ZHAO_SLOW_RETURN, ZHAO_OUTLET_RETURN, type ZhaoReturnMode } from "../config/ZhaoHeroConfig";
@@ -20,7 +21,7 @@ import type { HeroTour } from "./HeroTeam";
 type Direction = "UP" | "DOWN" | "LEFT" | "RIGHT";
 type Phase = "ridingOut" | "fighting" | "walkingBack" | "ridingBack" | "resting";
 type Side = -1 | 1;
-export type DeliveryFlight = { at: RoadPoint; from: RoadPoint; seq: number; start: number; landing: number; direction: Direction };
+export type DeliveryFlight = { at: RoadPoint; from: RoadPoint; seq: number; start: number; landing: number; direction: Direction; boost?: HeroAttackBoost };
 export type DeliveryEvent =
     { type: "deliveryThrow"; flight: DeliveryFlight } |
     { type: "deliveryHit"; at: RoadPoint; hurt: Enemy[]; direction: Direction; radius: number; rush?: true };
@@ -102,6 +103,8 @@ export function deliveryRecruitmentReason(state: GameState) {
 }
 
 export class DeliverySortie {
+    teamBoost?: HeroAttackBoostSource;
+    private attackBoost: HeroAttackBoost = BASE_HERO_COMBAT;
     readonly position: RoadPoint;
     private parkedAt: RoadPoint;
     private parkedForNight = false;
@@ -136,7 +139,8 @@ export class DeliverySortie {
     constructor(readonly damage: number, solo = true, patrol?: boolean | typeof DELIVERY_PATROL_HUNT,
         readonly gravity = false, private readonly returnMode?: ZhaoReturnMode, private readonly team?: HeroTour,
         private readonly road: BattleRoad = legacyRoad, private readonly intense: HeroCombatMode = false, fightScale = 1,
-        private readonly parkOnce = false, private readonly movement = 1, private readonly skillClock?: HeroSkillClock) {
+        private readonly parkOnce = false, private readonly movement = 1, private readonly skillClock?: HeroSkillClock,
+        private readonly uniformWalkSpeed?: number) {
         this.mouth = road.pointAt(road.length);
         this.roadHead = road.pointAt(0);
         const stop = road.pointAt(road.length - C.parkingLead);
@@ -181,13 +185,32 @@ export class DeliverySortie {
         }
     }
 
-    get fieldSpeed() { return (this.gravity ? P.rideSpeed : P.walkSpeed) * this.movement; }
+    get fieldSpeed() { return this.uniformWalkSpeed ?? (this.gravity ? P.rideSpeed : P.walkSpeed) * this.movement; }
     get fieldReadyAt() { return this.nextAttack; }
+    get fieldSkillReadyAt() { return this.rushReadyAt; }
+    get fieldReleaseDelay() { return ticks(this.gravity ? ZHAO.windupSeconds : C.windupSeconds); }
     fieldImpactDelay() { return (ticks(this.gravity ? ZHAO.windupSeconds : C.windupSeconds) + ticks(this.flightTime)) * RULE.step; }
     fieldBusy(_tick: number) { return this.attackAt !== null || this.flight !== null; }
     fieldContact(tick: number): FieldContact | undefined {
         const f = this.flight;
-        if (f && f.landing >= tick) return { seq: f.seq, tick: f.landing, point: this.gravity ? undefined : f.at };
+        if (f && f.landing >= tick) return { seq: f.seq, tick: f.landing, point: this.gravity ? undefined : f.at,
+            range: C.directTolerance * (f.boost?.range ?? 1), damage: boostedHeroDamage(this.damage, f.boost ?? BASE_HERO_COMBAT) };
+    }
+
+    fieldTacticalContact(tick: number): FieldContact | undefined {
+        const released = this.fieldContact(tick);
+        if (released) return released;
+        if (this.attackAt === null || this.aimedEnemy === null) return;
+        const release = this.attackAt + this.fieldReleaseDelay;
+        if (tick <= release) return { seq: this.aimedEnemy, release, tick: release + ticks(this.flightTime), origin: this.position,
+            range: C.directTolerance * this.attackBoost.range, damage: boostedHeroDamage(this.damage, this.attackBoost), boost: this.attackBoost };
+    }
+
+    fieldAim(enemy: HeroTarget["enemy"], at: RoadPoint, slow: number): RoadPoint {
+        const aheadProgress = Math.min(this.road.length, enemy.progress + enemy.speed * this.flightTime * C.lead * (1 - slow));
+        if (this.roaming) return enemyPoint({ ...enemy, progress: aheadProgress });
+        const ahead = this.road.pointAt(aheadProgress), now = this.road.pointAt(enemy.progress);
+        return { x: at.x + ahead.x - now.x, y: at.y + ahead.y - now.y };
     }
 
     advance(tick: number, candidates: readonly HeroTarget[], order?: FieldOrder): DeliveryEvent | ZhaoEvent | null {
@@ -210,7 +233,7 @@ export class DeliverySortie {
                     return null;
                 }
                 if (order.retreat && !this.parkedForNight) this.parkedAt = { ...this.position };
-                if (!order.target || tick < this.nextAttack || !this.inReach(order.target)) return null;
+                if (!order.target || tick < this.nextAttack || !this.inReach(order.target, this.teamBoost?.at(tick).range ?? 1)) return null;
                 if (!this.parkedForNight) this.parkedAt = { ...this.position };
             }
         }
@@ -271,6 +294,7 @@ export class DeliverySortie {
                             this.face(target.at.x - this.position.x, target.at.y - this.position.y);
                             this.aimedEnemy = target.enemy.seq;
                             this.attackAt = tick;
+                            this.attackBoost = this.teamBoost?.at(tick) ?? BASE_HERO_COMBAT;
                             break;
                         }
                     }
@@ -280,23 +304,18 @@ export class DeliverySortie {
                         this.footGoal = this.position.y;
                     } else if (this.roaming) this.reposition(tick, targets);
                 } else if (tick >= this.attackAt + ticks(windup)) {
-                    const target = order ? targets.find(t => t.enemy.seq === this.aimedEnemy && this.inReach(t)) : this.hunting
+                    const target = order ? targets.find(t => t.enemy.seq === this.aimedEnemy && this.inReach(t, this.attackBoost.range)) : this.hunting
                         ? targets.find(t => t.enemy.seq === this.aimedEnemy && this.inReach(t)) ?? this.huntTarget(targets, tick)
                         : this.target(targets);
-                    this.nextAttack = this.attackAt + ticks(this.rules.intervalSeconds);
+                    this.nextAttack = this.attackAt + ticks(this.rules.intervalSeconds / this.attackBoost.attackSpeed);
                     if (!target) { this.attackAt = null; break; }
                     // 目标继续按落点实时计算，持袋到松手沿用起手时的朝向。
                     this.lastThrowDirection = this.facing(target.at.x - this.position.x, target.at.y - this.position.y);
-                    const lead = 1 - Math.max(target.enemy.slowTicks > 0 ? target.enemy.slow : 0, deliveryEnemySlow(target.enemy, tick));
-                    const aheadProgress = Math.min(this.road.length, target.enemy.progress + target.enemy.speed * flightTime * C.lead * lead);
-                    let at: RoadPoint;
-                    if (this.roaming) at = enemyPoint({ ...target.enemy, progress: aheadProgress });
-                    else {
-                        const ahead = this.road.pointAt(aheadProgress), now = this.road.pointAt(target.enemy.progress);
-                        at = { x: target.at.x + ahead.x - now.x, y: target.at.y + ahead.y - now.y };
-                    }
+                    const slow = Math.max(target.enemy.slowTicks > 0 ? target.enemy.slow : 0, deliveryEnemySlow(target.enemy, tick), this.teamBoost?.at(tick).enemySlow ?? 0);
+                    const at = this.fieldAim(target.enemy, target.at, slow);
                     this.flight = { at, from: { ...this.position }, seq: target.enemy.seq, start: tick,
-                        landing: tick + ticks(flightTime), direction: this.direction };
+                        landing: tick + ticks(flightTime), direction: this.direction,
+                        ...(this.attackBoost === BASE_HERO_COMBAT ? {} : { boost: this.attackBoost }) };
                     return { type: this.gravity ? "zhaoLaunch" : "deliveryThrow", flight: this.flight };
                 }
                 break;
@@ -337,9 +356,9 @@ export class DeliverySortie {
         return nearest;
     }
 
-    private inReach(t: HeroTarget) {
+    private inReach(t: HeroTarget, range = 1) {
         return t.enemy.hp > 0 && t.enemy.progress < this.road.length &&
-            Math.hypot(t.at.x - this.position.x, t.at.y - this.position.y) <= this.rules.range;
+            Math.hypot(t.at.x - this.position.x, t.at.y - this.position.y) <= this.rules.range * range;
     }
 
     private huntTarget(targets: readonly HeroTarget[], tick: number): HeroTarget | undefined {
@@ -370,6 +389,8 @@ export class DeliverySortie {
     }
 
     private land(flight: DeliveryFlight, targets: readonly HeroTarget[], tick: number): DeliveryEvent | ZhaoEvent {
+        const boost = flight.boost ?? BASE_HERO_COMBAT;
+        const damage = boostedHeroDamage(this.damage, boost);
         this.attackAt = null;
         if (this.hunting) {
             const ahead = this.position.y - HUNT.stepAfterThrow;
@@ -379,7 +400,7 @@ export class DeliverySortie {
             const direct = targets.find(({ enemy }) => enemy.seq === flight.seq && enemy.hp > 0 && enemy.progress < this.road.length);
             if (!direct) return { type: "zhaoHit", at: flight.at, hurt: [], tick };
             const { enemy, at } = direct;
-            enemy.hp -= this.damage;
+            enemy.hp -= damage;
             const tuned = straightHeroEffects(this.intense), action = heroPressureAction(this.intense);
             const skill = HERO_SKILLS.zhao;
             const boss = ENEMIES[enemy.kind].boss;
@@ -388,18 +409,18 @@ export class DeliverySortie {
             const lift = enemy.hp > 0 && (!(action || this.skillClock) || !zhaoAirborne(enemy, tick)) &&
                 (!this.skillClock || !boss || tick >= (enemy.hardControlReadyAt ?? 0)) &&
                 appearanceSeed(ZHAO_LIFT_SEED, enemy.appearanceSeed, enemy.seq, tick) % 100 < chance;
-            if (lift) this.liftEnemy(enemy, tick, fallRatio);
+            if (lift) this.liftEnemy(enemy, tick, fallRatio, damage);
             const hurt = [{ ...enemy }];
             if (action) {
                 const { zhaoSplashRadius, zhaoSplashTargets, zhaoSplashDamage } = action;
                 const nearby = targets.filter(t => t.enemy !== enemy && t.enemy.hp > 0 && t.enemy.progress < this.road.length)
                     .map(t => ({ enemy: t.enemy, distance: Math.hypot(t.at.x - at.x, t.at.y - at.y) }))
-                    .filter(t => t.distance <= zhaoSplashRadius).sort((a, b) => a.distance - b.distance || a.enemy.seq - b.enemy.seq);
+                    .filter(t => t.distance <= zhaoSplashRadius * boost.range).sort((a, b) => a.distance - b.distance || a.enemy.seq - b.enemy.seq);
                 let group = lift && !boss && this.skillClock ? skill.extraLiftTargets : 0;
                 for (const { enemy: secondary } of nearby.slice(0, zhaoSplashTargets)) {
-                    secondary.hp -= Math.floor(this.damage * zhaoSplashDamage);
+                    secondary.hp -= Math.floor(damage * zhaoSplashDamage);
                     if (group && secondary.hp > 0 && !ENEMIES[secondary.kind].boss && !zhaoAirborne(secondary, tick)) {
-                        this.liftEnemy(secondary, tick, fallRatio);
+                        this.liftEnemy(secondary, tick, fallRatio, damage);
                         group--;
                     }
                     hurt.push({ ...secondary });
@@ -412,16 +433,17 @@ export class DeliverySortie {
         }));
         const skill = HERO_SKILLS.delivery;
         const liveContact = this.skillClock && tick >= this.rushReadyAt
-            ? near.find(entry => entry.distance <= this.rules.radius)?.target.enemy : undefined;
+            ? near.find(entry => entry.distance <= this.rules.radius * boost.range)?.target.enemy : undefined;
         const rush = liveContact && appearanceSeed(DELIVERY_RUSH_SEED, liveContact.appearanceSeed, liveContact.seq, tick) % 100 < skill.chance;
         if (rush) this.rushReadyAt = tick + this.skillClock!(skill.cooldown);
-        const radius = rush ? this.rules.radius * (100 + skill.radiusBonus) / 100 : this.rules.radius;
+        const baseRadius = this.rules.radius * boost.range;
+        const radius = rush ? baseRadius * (100 + skill.radiusBonus) / 100 : baseRadius;
         const inside = near.filter(t => t.distance <= radius).sort((a, b) => a.distance - b.distance || a.target.enemy.seq - b.target.enemy.seq);
-        const direct = inside.find(t => t.target.enemy.seq === flight.seq && t.distance <= C.directTolerance);
+        const direct = inside.find(t => t.target.enemy.seq === flight.seq && t.distance <= C.directTolerance * boost.range);
         const hit = [...(direct ? [direct] : []), ...inside.filter(t => t !== direct).slice(0, this.rules.splashTargets)];
         const hurt = hit.map(t => {
             const enemy = t.target.enemy;
-            enemy.hp -= t === direct ? this.damage : Math.max(1, Math.floor(this.damage * this.rules.splashRatio));
+            enemy.hp -= t === direct ? damage : Math.max(1, Math.floor(damage * this.rules.splashRatio));
             // 落地在当步移动之后，因此从下一步起计足完整时长。
             if (this.roaming && enemy.hp > 0) enemy.deliverySlowUntil = flight.landing + 1 + ticks(P.slowSeconds);
             if (rush && enemy.hp > 0 && !ENEMIES[enemy.kind].boss)
@@ -431,7 +453,7 @@ export class DeliverySortie {
         return { type: "deliveryHit", at: flight.at, hurt, direction: flight.direction, radius, ...(rush ? { rush: true } : {}) };
     }
 
-    private liftEnemy(enemy: Enemy, tick: number, fallRatio: number) {
+    private liftEnemy(enemy: Enemy, tick: number, fallRatio: number, damage: number) {
         const outlet = this.returnMode === ZHAO_OUTLET_RETURN;
         const timing = outlet || this.returnMode === ZHAO_SLOW_RETURN ? ZHAO.slowReturn : ZHAO.lift;
         const boss = ENEMIES[enemy.kind].boss;
@@ -439,7 +461,7 @@ export class DeliverySortie {
             ? this.skillClock(boss ? HERO_SKILLS.zhao.bossDuration : HERO_SKILLS.zhao.duration)
             : ticks(boss ? timing.bossSeconds : timing.seconds);
         const until = tick + 1 + liftTicks;
-        enemy.zhaoLift = { start: tick, until, damage: Math.max(1, Math.floor(this.damage * fallRatio)) };
+        enemy.zhaoLift = { start: tick, until, damage: Math.max(1, Math.floor(damage * fallRatio)) };
         if (outlet) {
             const stages = boss ? ZHAO.outletStages.boss : ZHAO.outletStages.ordinary;
             enemy.zhaoLift.route = { from: enemy.progress, to: 0,
@@ -509,7 +531,7 @@ export class DeliverySortie {
 
     private move(goal: RoadPoint, speed: number, steady = false) {
         const dx = goal.x - this.position.x, dy = goal.y - this.position.y, distance = Math.hypot(dx, dy);
-        const step = speed * this.movement * RULE.step;
+        const step = (this.uniformWalkSpeed ?? speed * this.movement) * RULE.step;
         if (steady) this.direction = walkDirection(dx, dy, this.direction);
         else this.face(dx, dy);
         if (distance <= step) {

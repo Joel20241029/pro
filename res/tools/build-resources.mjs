@@ -165,7 +165,7 @@ for (const a of recipe.assets) {
     }
     if (pixels.length !== a.width * a.height * 4) throw new Error(`画布尺寸不符：${a.id}`);
     const bounds = alphaBounds(a, pixels);
-    const groundContact = /^hero_(zhizhuo|delivery|songlei|zhaoliang|ernan|zhaiyi|erbai|xuchao|telang)_/.test(a.id)
+    const groundContact = /^hero_(zhizhuo|delivery|songlei|zhaoliang|ernan|zhaiyi|erbai|xuchao|telang|longlong|zhoubo)_/.test(a.id)
         ? heroGroundContact(a, pixels, bounds.y + bounds.h - 1) : undefined;
     // 九宫格的固定边缘与中心区域保留原画布，普通图片只删除完全透明的外圈。
     const trim = a.nineSlice ? { x: 0, y: 0, w: a.width, h: a.height } : bounds;
@@ -317,7 +317,7 @@ for (const clip of recipe.animations.animations) {
     const oneShot = clip.category === 'effects' && clip.loop === false;
     const badFrames = enemy ? ![6, 8].includes(list.length) || !(clip.stridePixels > 0) :
         list.length < 2 || (walking && (!(clip.stridePixels > 0) || !(clip.fps > 0))) || (oneShot && list.length > 8) ||
-        (/^hero_delivery_.*_attack$/.test(clip.id) && (!Number.isInteger(clip.contactFrame) || clip.contactFrame < 1 || clip.contactFrame >= list.length)) ||
+        (/^hero_(delivery|longlong|zhoubo_demon)_.*_attack$/.test(clip.id) && (!Number.isInteger(clip.contactFrame) || clip.contactFrame < 1 || clip.contactFrame >= list.length)) ||
         (clip.id.includes('_work_') && (!Number.isInteger(clip.contactFrame) || clip.contactFrame < 0 || clip.contactFrame >= list.length));
     if (clip.frameCount !== list.length || badFrames || list.some(a => !a || !a.runtime || !frames[a.id] || a.width !== clip.canvas.w || a.height !== clip.canvas.h || a.pivot.x !== clip.pivot.x || a.pivot.y !== clip.pivot.y)) throw new Error('动画运行引用、帧数、画布或 pivot 不一致：' + clip.id);
     const rest = assets.find(a => a.id === clip.restFrame);

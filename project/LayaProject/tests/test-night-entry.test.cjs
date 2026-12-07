@@ -9,7 +9,8 @@ const { HERO_CARD_ROSTER } = require(path.join(compiled, 'config/HeroCardConfig.
 const { heroDiscovered } = require(path.join(compiled, 'game/HeroCollection.js'));
 const { generateWave } = require(path.join(compiled, 'game/WaveGenerator.js'));
 const { BattleSimulation } = require(path.join(compiled, 'game/BattleSimulation.js'));
-const { FIXED_ENEMY_MOTION, QUICK_ENEMY_SPEED } = require(path.join(compiled, 'config/EnemyConfig.js'));
+const { FIXED_ENEMY_MOTION, QUICK_ENEMY_SPEED, REDUCED_ENEMY_MOVEMENT } = require(path.join(compiled, 'config/EnemyConfig.js'));
+const { RULE } = require(path.join(compiled, 'config/RuleConfig.js'));
 const { validateState } = require(path.join(compiled, 'storage/StateValidation.js'));
 const { expeditionUnavailableReason, startExpedition } = require(path.join(compiled, 'game/Expedition.js'));
 
@@ -245,7 +246,7 @@ test('new-night clock slows the run without reintroducing per-wave or affix move
     game.load();
     game.newVillage();
     game.runTestAction({ type: 'wave', wave: 30 });
-    game.runTestAction({ type: 'hero', hero: HERO_CARD_ROSTER.at(-1).actorId });
+    game.runTestAction({ type: 'hero', hero: HERO_CARD_ROSTER.find(entry => entry.actorId === 'Hero:xuchao').actorId });
     game.command({ type: 'NIGHT' });
     const battle = game.battle;
     assert.equal(battle.normalPace, 2.4);
@@ -264,7 +265,9 @@ test('new-night clock slows the run without reintroducing per-wave or affix move
 
     const old = structuredClone(battle.base);
     delete old.night.paceRules;
+    delete old.night.heroMovementRules;
     delete old.night.combatRules;
+    delete old.night.enemyMovementRules;
     delete old.night.heroSkills;
     delete old.night.xuchao?.arrival;
     assert.equal(new BattleSimulation(old).normalPace, 3);
@@ -273,9 +276,10 @@ test('new-night clock slows the run without reintroducing per-wave or affix move
     invalid.night.paceRules = 'UNKNOWN';
     assert.throws(() => validateState(invalid), /节拍无效/);
 
-    const run = (day, affix, kind, legacy = false, previous = false) => {
-        const saved = structuredClone(legacy ? old : battle.base);
-        if (previous) delete saved.night.combatRules;
+    const run = (day, affix, kind, version = 'current') => {
+        const saved = structuredClone(version === 'legacy' ? old : battle.base);
+        if (version !== 'current') delete saved.night.enemyMovementRules;
+        if (version === 'fixed') delete saved.night.combatRules;
         saved.day = day;
         saved.wave.affix = affix;
         const b = new BattleSimulation(saved);
@@ -287,14 +291,28 @@ test('new-night clock slows the run without reintroducing per-wave or affix move
         assert(b.feedback.some(event => event.type === 'gate'));
         return { hp: enemy.maxHp, speed: enemy.speed * b.normalPace, gate: before - b.gate };
     };
+    assert.equal(battle.base.night.enemyMovementRules, REDUCED_ENEMY_MOVEMENT.rule);
     for (const [kind, stats] of Object.entries(FIXED_ENEMY_MOTION)) {
         const first = run(30, 'NONE', kind), late = run(100, 'STURDY', kind);
-        assert(Math.abs(first.speed - QUICK_ENEMY_SPEED[kind]) < 1e-9);
-        assert(Math.abs(first.speed - stats.speed * 1.2) < 1e-9);
-        assert(Math.abs(run(30, 'NONE', kind, false, true).speed - stats.speed) < 1e-9);
+        const previous = run(30, 'NONE', kind, 'quick');
+        assert(Math.abs(previous.speed - QUICK_ENEMY_SPEED[kind]) < 1e-9);
+        assert(Math.abs(first.speed - previous.speed * .8) < 1e-9);
+        assert(Math.abs(run(30, 'NONE', kind, 'fixed').speed - stats.speed) < 1e-9);
         assert.deepEqual([first.speed, first.gate], [late.speed, stats.gate]);
+        assert.equal(first.hp, previous.hp);
         assert.equal(late.gate, stats.gate);
         assert(late.hp > first.hp);
-        assert.notEqual(run(30, 'NONE', kind, true).speed, run(100, 'STURDY', kind, true).speed);
+        assert.notEqual(run(30, 'NONE', kind, 'legacy').speed, run(100, 'STURDY', kind, 'legacy').speed);
     }
+
+    const reinforcements = new BattleSimulation(battle.base);
+    reinforcements.cursor = reinforcements.base.wave.entries.length;
+    const progress = 24;
+    reinforcements.spawn('enemy_chief', progress, 73);
+    reinforcements.tick = RULE.summonTicks[0];
+    reinforcements.step();
+    const summoned = reinforcements.enemies.filter(e => e.kind === 'enemy_raider');
+    const expected = QUICK_ENEMY_SPEED.enemy_raider * .8 * RULE.step / reinforcements.normalPace;
+    assert.equal(summoned.length, 2);
+    for (const enemy of summoned) assert(Math.abs(enemy.progress - progress - expected) < 1e-9);
 });

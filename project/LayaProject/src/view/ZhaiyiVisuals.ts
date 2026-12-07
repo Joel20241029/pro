@@ -11,6 +11,8 @@ import { WORLD_ART } from "./config/WorldArtConfig";
 
 /** 白天沿村南空地行走，与二楠灶房路线分开。夜间足点由模拟给出。 */
 const STROLL = [{ x: 336, y: 986 }, { x: 281, y: 960 }, { x: 315, y: 923 }] as const;
+/** 原定稿的 200 像素母画布与 102 像素站姿定标，共用于翟毅所有世界动作。待机重绘的透明边不参与定标。 */
+const WORLD_CANVAS_WIDTH = WORLD_ART.villageActor.standingHeight * (200 / 102);
 const CONTACT_VISIBLE_SECONDS = .13;
 const LIVE_CONTACT_SECONDS = .05;
 /** 强化的外扩只用于提示状态切换，判定半径当步已由战斗模型生效。 */
@@ -64,7 +66,7 @@ export class ZhaiyiVisuals {
             this.walk.reset();
             return depth;
         }
-        const width = this.art.widthForVisibleHeight(ZHAIYI.spritePrefix + "_down_idle", WORLD_ART.villageActor.standingHeight);
+        const width = WORLD_CANVAS_WIDTH;
         const contact = active && this.contact && (battle?.outcome || time - this.contact.at < LIVE_CONTACT_SECONDS) ? this.contact.event : undefined;
         const direction = contact?.direction ?? active?.direction ?? this.stroll.direction;
         const mirror = direction === "LEFT";

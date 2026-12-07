@@ -1,3 +1,4 @@
+import { boostedHeroDamage, BASE_HERO_COMBAT, type HeroAttackBoost, type HeroAttackBoostSource } from "./HeroDance";
 import type { FieldContact, FieldOrder } from "./HeroScheduler";
 import { ERBAI as C } from "../config/ErbaiHeroConfig";
 import { HERO_SKILLS, type HeroSkillClock } from "../config/HeroSkillConfig";
@@ -54,6 +55,8 @@ export function erbaiRecruitmentReason(state: GameState) {
 }
 
 export class ErbaiSortie {
+    teamBoost?: HeroAttackBoostSource;
+    private attackBoost: HeroAttackBoost = BASE_HERO_COMBAT;
     private heavyReadyAt = 0;
     readonly position: RoadPoint = { ...HERO.restPoint };
     readonly audience: ReturnType<typeof erbaiAudience>;
@@ -97,11 +100,13 @@ export class ErbaiSortie {
 
     get fieldSpeed() { return C.walkSpeed * this.movement; }
     get fieldReadyAt() { return this.nextAttackAt; }
-    fieldBusy(tick: number) { return this.attackAt !== null && tick < this.attackAt + C.poseSeconds / (RULE.step * this.poseSpeed); }
+    get fieldSkillReadyAt() { return this.heavyReadyAt; }
+    fieldImpactDelay(tick: number) { return C.contactSeconds / (this.poseSpeed * (this.teamBoost?.at(tick).attackSpeed ?? 1)); }
+    fieldBusy(tick: number) { return this.attackAt !== null && tick < this.attackAt + C.poseSeconds / (RULE.step * this.poseSpeed * this.attackBoost.attackSpeed); }
     fieldContact(tick: number): FieldContact | undefined {
         if (this.attackAt === null) return;
-        const at = Math.ceil(this.attackAt + C.contactSeconds / (RULE.step * this.poseSpeed) - EPSILON);
-        if (at >= tick) return { seq: this.targetSeq, tick: at, origin: this.position, range: C.hitRange * this.reach, facing: this.facing, sweep: C.sweepCos };
+        const at = Math.ceil(this.attackAt + C.contactSeconds / (RULE.step * this.poseSpeed * this.attackBoost.attackSpeed) - EPSILON);
+        if (at >= tick) return { seq: this.targetSeq, tick: at, origin: this.position, range: C.hitRange * this.reach * this.attackBoost.range, damage: boostedHeroDamage(this.damage, this.attackBoost), facing: this.facing, sweep: C.sweepCos };
     }
 
     advance(tick: number, targets: readonly HeroTarget[], order?: FieldOrder): ErbaiHit | null {
@@ -141,7 +146,7 @@ export class ErbaiSortie {
         }
 
         const nearest = this.nearby(order ? order.target ? [order.target] : [] : targets)[0];
-        if (nearest && nearest.distance > C.windupRange * this.reach) { this.move(nearest.target.at); return hit; }
+        if (nearest && nearest.distance > C.windupRange * this.reach * (this.teamBoost?.at(tick).range ?? 1)) { this.move(nearest.target.at); return hit; }
         this.motion = "idle";
         if (!nearest || tick + EPSILON < this.nextAttackAt) return hit;
 
@@ -154,19 +159,20 @@ export class ErbaiSortie {
         this.targetSeq = target.enemy.seq;
         // 目标持续可打时沿用小数节拍。错过整步则从本步起手，不补打丢失的攻击。
         this.attackAt = this.nextAttackAt > tick - 1 ? this.nextAttackAt : tick;
-        this.nextAttackAt = this.attackAt + this.intervalTicks;
+        this.attackBoost = this.teamBoost?.at(tick) ?? BASE_HERO_COMBAT;
+        this.nextAttackAt = this.attackAt + this.intervalTicks / this.attackBoost.attackSpeed;
         this.contactPending = true;
         this.motion = "attack";
         return this.updateSwing(tick, targets) ?? hit;
     }
 
     private updateSwing(tick: number, targets: readonly HeroTarget[]): ErbaiHit | null {
-        this.motionSeconds = Math.max(0, (tick - this.attackAt!) * RULE.step * this.poseSpeed);
+        this.motionSeconds = Math.max(0, (tick - this.attackAt!) * RULE.step * this.poseSpeed * this.attackBoost.attackSpeed);
         if (!this.contactPending || this.motionSeconds + EPSILON < C.contactSeconds) return null;
         this.contactPending = false;
         const { x, y } = this.position;
         const inReach = this.nearby(targets).filter(({ target, distance }) =>
-            distance <= C.hitRange * this.reach && (target.at.x - x) * this.facing.x + (target.at.y - y) * this.facing.y >= distance * C.sweepCos);
+            distance <= C.hitRange * this.reach * this.attackBoost.range && (target.at.x - x) * this.facing.x + (target.at.y - y) * this.facing.y >= distance * C.sweepCos);
         const primary = inReach.find(entry => entry.target.enemy.seq === this.targetSeq) ?? inReach[0];
         if (!primary) return null;
         const skill = HERO_SKILLS.erbai;
@@ -178,7 +184,7 @@ export class ErbaiSortie {
         const damage = heavy ? this.damage * (100 + skill.damageBonus) / 100 : this.damage;
         const chosen = [primary, ...inReach.filter(entry => entry !== primary).slice(0, capacity - 1)];
         const hurt = chosen.map(({ target: { enemy } }) => {
-            enemy.hp -= damage;
+            enemy.hp -= boostedHeroDamage(damage, this.attackBoost);
             return { ...enemy };
         });
         return { type: "erbaiHit", at: { x, y }, hurt, tick, direction: this.direction, ...(heavy ? { heavy: true } : {}) };

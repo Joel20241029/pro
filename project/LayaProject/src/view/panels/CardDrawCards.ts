@@ -1,3 +1,4 @@
+import { LONGLONG } from "../../config/LonglongHeroConfig";
 import { HERO_CARD_ROSTER, heroFullPortrait } from "../../config/HeroCardConfig";
 import { HERO, SONGLEI } from "../../config/HeroConfig";
 import { XUCHAO } from "../../config/XuchaoHeroConfig";
@@ -17,7 +18,7 @@ import type { PanelContext } from "./PanelContext";
 const CARD_HEAD_HEIGHT: Readonly<Record<string, number>> = {
     [HERO.portrait]: 120 / 144, [DELIVERY_HERO.portrait]: 94 / 169, [SONGLEI.portrait]: 94 / 170,
     [ZHAO.portrait]: 94 / 180, [ERNAN.portrait]: 102 / 180, [ZHAIYI.portrait]: 98 / 180,
-    [ERBAI.portrait]: 92 / 180, [XUCHAO.portrait]: 60 / 98
+    [ERBAI.portrait]: 92 / 180, [XUCHAO.portrait]: 60 / 98, [LONGLONG.portrait]: 60 / 98
 };
 
 export function cardDrawArt(s: GameState, id: CardId) {

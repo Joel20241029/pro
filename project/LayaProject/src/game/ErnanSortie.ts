@@ -1,3 +1,4 @@
+import { boostedHeroDamage, BASE_HERO_COMBAT, type HeroAttackBoost, type HeroAttackBoostSource } from "./HeroDance";
 import { walkDirection } from "../view/VillagerAppearance";
 import type { FieldContact, FieldOrder } from "./HeroScheduler";
 import { ERNAN as C } from "../config/ErnanHeroConfig";
@@ -41,6 +42,8 @@ export function spiced(enemy: Enemy, tick: number) {
 
 /** 二楠只有进路、索敌和出手，没有回门或休息阶段。 */
 export class ErnanSortie {
+    teamBoost?: HeroAttackBoostSource;
+    private attackBoost: HeroAttackBoost = BASE_HERO_COMBAT;
     readonly position: RoadPoint = { ...HERO.restPoint };
     direction: Direction = "UP";
     motion: "idle" | "walk" | "attack" = "idle";
@@ -68,7 +71,7 @@ export class ErnanSortie {
     fieldContact(tick: number): FieldContact | undefined {
         if (this.attackAt === null) return;
         const at = this.attackAt + ticks(C.contactSeconds);
-        if (at >= tick) return { seq: this.primary, tick: at, origin: this.position, range: C.hitRange * (this.action?.noodleReach ?? 1), facing: this.facing, sweep: C.sweepCos };
+        if (at >= tick) return { seq: this.primary, tick: at, origin: this.position, range: C.hitRange * (this.action?.noodleReach ?? 1) * this.attackBoost.range, damage: boostedHeroDamage(this.damage, this.attackBoost), facing: this.facing, sweep: C.sweepCos };
     }
 
     advance(tick: number, targets: readonly HeroTarget[], order?: FieldOrder): ErnanHit | null {
@@ -94,7 +97,7 @@ export class ErnanSortie {
             return null;
         }
         const nearest = this.nearby(order ? order.target ? [order.target] : [] : targets)[0];
-        if (nearest && nearest.distance > C.windupRange * (this.action?.noodleReach ?? 1)) {
+        if (nearest && nearest.distance > C.windupRange * (this.action?.noodleReach ?? 1) * (this.teamBoost?.at(tick).range ?? 1)) {
             this.move(nearest.target.at);
             return null;
         }
@@ -107,7 +110,8 @@ export class ErnanSortie {
             if (distance > 0) this.facing = { x: dx / distance, y: dy / distance };
             this.primary = nearest.target.enemy.seq;
             this.attackAt = tick;
-            this.nextAttackAt = tick + ticks(C.intervalSeconds * (this.action?.noodleInterval ?? 1));
+            this.attackBoost = this.teamBoost?.at(tick) ?? BASE_HERO_COMBAT;
+            this.nextAttackAt = tick + ticks(C.intervalSeconds * (this.action?.noodleInterval ?? 1) / this.attackBoost.attackSpeed);
             this.motion = "attack";
             this.motionSeconds = 0;
         }
@@ -122,7 +126,7 @@ export class ErnanSortie {
 
     private strike(tick: number, targets: readonly HeroTarget[]): ErnanHit {
         const near = this.nearby(targets).filter(({ target, distance }) =>
-            distance <= C.hitRange * (this.action?.noodleReach ?? 1) && this.facing.x * (target.at.x - this.position.x)
+            distance <= C.hitRange * (this.action?.noodleReach ?? 1) * this.attackBoost.range && this.facing.x * (target.at.x - this.position.x)
                 + this.facing.y * (target.at.y - this.position.y) >= distance * C.sweepCos);
         const primary = near.find(({ target }) => target.enemy.seq === this.primary) ?? near[0];
         if (!primary) return { type: "ernanHit", at: { ...this.position }, hurt: [], tick, direction: this.direction };
@@ -132,7 +136,7 @@ export class ErnanSortie {
         const spiceMultiplier = this.skillClock ? 1 + skill.damageBonus / 100 : tuned?.spiceMultiplier ?? C.spice.multiplier;
         const spiceChance = this.skillClock ? skill.chance : tuned?.spiceChance ?? C.spice.chancePercent;
         const hurt = hits.map(({ target: { enemy } }, index) => {
-            enemy.hp -= Math.max(1, Math.floor(this.damage * (index ? (this.action?.noodleSplashRatio ?? C.splashRatio) : 1)
+            enemy.hp -= Math.max(1, Math.floor(boostedHeroDamage(this.damage, this.attackBoost) * (index ? (this.action?.noodleSplashRatio ?? C.splashRatio) : 1)
                 * (spiced(enemy, tick) ? spiceMultiplier : 1)));
             return enemy;
         });

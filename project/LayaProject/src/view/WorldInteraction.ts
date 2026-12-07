@@ -1,3 +1,5 @@
+import { ZHOUBO } from "../config/ZhouboHeroConfig";
+import { LONGLONG } from "../config/LonglongHeroConfig";
 import { XUCHAO } from "../config/XuchaoHeroConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { ERBAI } from "../config/ErbaiHeroConfig";
@@ -43,7 +45,7 @@ export class WorldInteraction {
                 else if (target.id === PATROL_PROP) patrolClicked?.();
                 else if (target.id === HERO_COMMITTEE_PROP) committeeClicked?.();
                 else if (target.id === HERO_ACTOR_ID || target.id === DELIVERY_HERO.actorId || target.id === SONGLEI.actorId ||
-                    target.id === ZHAO.actorId || target.id === ERNAN.actorId || target.id === ZHAIYI.actorId || target.id === ERBAI.actorId || target.id === XUCHAO.actorId)
+                    target.id === ZHAO.actorId || target.id === ERNAN.actorId || target.id === ZHAIYI.actorId || target.id === ERBAI.actorId || target.id === XUCHAO.actorId || target.id === LONGLONG.actorId || target.id === ZHOUBO.actorId)
                     committeeClicked?.(target.id);
                 else houseClicked(HOUSE_TIP_NAMES[target.id], target.visual!);
             });
@@ -73,7 +75,7 @@ export class WorldInteraction {
             node.globalToLocal(this.pickPoint.setTo(stageX, stageY));
             // 人物只取自身贴图，红心不扩大点击范围；建筑/树木包含自己的可见部件。
             const hero = state.phase === "DAY" && (item.id === HERO_ACTOR_ID || item.id === DELIVERY_HERO.actorId || item.id === SONGLEI.actorId ||
-                item.id === ZHAO.actorId || item.id === ERNAN.actorId || item.id === ZHAIYI.actorId || item.id === ERBAI.actorId || item.id === XUCHAO.actorId);
+                item.id === ZHAO.actorId || item.id === ERNAN.actorId || item.id === ZHAIYI.actorId || item.id === ERBAI.actorId || item.id === XUCHAO.actorId || item.id === LONGLONG.actorId || item.id === ZHOUBO.actorId);
             const singleImage = item.personId || hero || item.id === FACTORY_PROP || item.id === HERO_COMMITTEE_PROP;
             const bounds = singleImage ? node.getGraphicBounds(false, this.pickBounds) : node.getSelfBounds(this.pickBounds, true);
             if (bounds.contains(this.pickPoint.x, this.pickPoint.y))

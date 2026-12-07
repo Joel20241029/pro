@@ -1,3 +1,5 @@
+import { ZHOUBO } from "../config/ZhouboHeroConfig";
+import { LONGLONG } from "../config/LonglongHeroConfig";
 import { HERO_TEAM, HERO_FIELD } from "../config/HeroTeamConfig";
 import { WAVE_RHYTHM, heroCombatMode, heroPressureAction, straightHeroEffects, type WaveRhythm } from "../config/DefenseConfig";
 import { HERO, SONGLEI } from "../config/HeroConfig";
@@ -9,6 +11,8 @@ import { XUCHAO } from "../config/XuchaoHeroConfig";
 import { ERBAI } from "../config/ErbaiHeroConfig";
 import { ENEMIES, RULE } from "./GameConfig";
 import { enemyPoint, type BattleRoad, type RoadPoint } from "./BattleRoad";
+import type { HeroAttackBoost, HeroAttackBoostSource, HeroDance } from "./HeroDance";
+import type { Enemy } from "./BattleSimulation";
 import type { HeroChoice } from "./GameState";
 import type { HeroTarget } from "./HeroSortie";
 import { deliveryEnemySlow, zhaoAirborne } from "./DeliverySortie";
@@ -25,22 +29,35 @@ export interface FieldOrder {
 
 export interface FieldContact {
     seq: number; tick: number; point?: RoadPoint; origin?: RoadPoint; range?: number;
-    facing?: RoadPoint; sweep?: number;
+    facing?: RoadPoint; sweep?: number; damage?: number; boost?: HeroAttackBoost; release?: number;
 }
 export interface FieldActor {
     position: RoadPoint;
     damage: number;
     fieldSpeed: number;
     fieldReadyAt: number;
+    dance?: HeroDance;
+    teamBoost?: HeroAttackBoostSource;
+    /** 常驻支援技能在调度前推进，状态有变化时立即重排攻击。 */
+    advanceSupport?(tick: number): boolean;
     fieldContact(tick: number): FieldContact | undefined;
     fieldBusy(tick: number): boolean;
     /** 首次可能接触的实际战斗秒。旧调度仍使用原来的估算。 */
     fieldImpactDelay?(tick: number): number;
-    rules?: { range: number; radius: number; splashTargets: number };
+    rules?: { range: number; radius: number; splashTargets: number; splashRatio?: number; delay?: number };
     auraRadius?: number;
+    auraRangeAt?(tick: number): number;
     audience?: { targets: number };
     poseSpeed?: number;
     singleParalysis?: boolean;
+    // 只读战斗数据供 V5 使用。旧调度继续使用 fieldContact 和原有评分。
+    fieldSkillReadyAt?: number;
+    fieldReleaseDelay?: number;
+    fieldTacticalDamage?(enemy: Enemy, tick: number, boost: HeroAttackBoost, ratio?: number): number;
+    fieldTacticalContact?(tick: number): FieldContact | undefined;
+    fieldAim?(enemy: Enemy, at: RoadPoint, slow: number): RoadPoint;
+    fieldWhirl?: { starts: number | null; pulse: number; duration: number; radius: number; hitEnemies?: ReadonlySet<number> };
+    fieldAuraState?: { period: number; elapsed(seq: number): number; damage(enemy: Enemy, pulses: number, tick: number): number };
 }
 type Phase = "waiting" | "entering" | "active" | "retreating" | "resting";
 type Member = { id: HeroChoice; actor: FieldActor; slot: number; phase: Phase; until: number;
@@ -55,6 +72,10 @@ export function fieldProfile(id: HeroChoice, actor: FieldActor, action: NonNulla
         delay: DELIVERY.windupSeconds + DELIVERY.flightSeconds, radius: actor.rules!.radius, count: actor.rules!.splashTargets, sweep: -1 };
     if (id === ZHAO.actorId) return { windup: actor.rules!.range, hit: actor.rules!.range,
         delay: ZHAO.windupSeconds + ZHAO.flightSeconds, radius: action.zhaoSplashRadius, count: action.zhaoSplashTargets, sweep: -1 };
+    if (id === ZHOUBO.actorId) return { windup: actor.rules!.range, hit: actor.rules!.range,
+        delay: actor.rules!.delay!, radius: actor.rules!.radius, count: actor.rules!.splashTargets, sweep: -1 };
+    if (id === LONGLONG.actorId) return { windup: LONGLONG.note.range, hit: LONGLONG.note.range,
+        delay: LONGLONG.note.windup + LONGLONG.note.flight, radius: 0, count: 0, sweep: -1 };
     if (id === XUCHAO.actorId) return { windup: XUCHAO.wave.range, hit: XUCHAO.wave.range,
         delay: XUCHAO.wave.windup + XUCHAO.wave.flight, radius: 0, count: 0, sweep: -1 };
     if (id === ERNAN.actorId) return { windup: ERNAN.windupRange * action.noodleReach, hit: ERNAN.hitRange * action.noodleReach,
@@ -72,9 +93,11 @@ export function fieldProfile(id: HeroChoice, actor: FieldActor, action: NonNulla
 }
 
 export function fieldTour(id: HeroChoice, team: boolean, scale: number) {
+    // 周博属于常驻调度，进场后守到本夜结束。
+    if (id === ZHOUBO.actorId) return { fightSeconds: Infinity, restSeconds: 0 };
     if (id === ERNAN.actorId) return { fightSeconds: HERO_FIELD.ernanFight, restSeconds: HERO_FIELD.ernanRest };
     const solo = id === DELIVERY.actorId ? DELIVERY.solo : id === ZHAO.actorId ? ZHAO :
-        id === ZHAIYI.actorId ? ZHAIYI.tour : id === ERBAI.actorId ? ERBAI.tour : id === XUCHAO.actorId ? XUCHAO.tour :
+        id === ZHAIYI.actorId ? ZHAIYI.tour : id === ERBAI.actorId ? ERBAI.tour : id === XUCHAO.actorId ? XUCHAO.tour : id === LONGLONG.actorId ? LONGLONG.tour :
         { fightSeconds: HERO.extendedSortieSeconds, restSeconds: HERO.restSeconds };
     const base = team ? HERO_TEAM.profiles[id] : solo;
     return { fightSeconds: base.fightSeconds * scale, restSeconds: base.restSeconds };

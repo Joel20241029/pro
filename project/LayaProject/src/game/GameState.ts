@@ -1,5 +1,7 @@
+import type { ZHOUBO, ZhouboDemonRule } from "../config/ZhouboHeroConfig";
 import type { RoadVersion } from "./BattleRoad";
 import type { STRAIGHT_ROAD_V6 } from "../config/StraightRoadConfig";
+import type { LONGLONG, LonglongDanceRule } from "../config/LonglongHeroConfig";
 import type { XUCHAO, XuchaoNight } from "../config/XuchaoHeroConfig";
 import type { ERBAI } from "../config/ErbaiHeroConfig";
 import type { ZHAIYI } from "../config/ZhaiyiHeroConfig";
@@ -8,8 +10,8 @@ import type { ZHAO, HERO_BALANCE, ZhaoReturnMode } from "../config/ZhaoHeroConfi
 import { EnemyKind, TowerKind, Trait } from "./GameConfig";
 import type { PatrolSpinEntry, PatrolMode } from "../config/PatrolConfig";
 import type { TowerFlag, WaveRhythm } from "../config/DefenseConfig";
-import type { ENDLESS_ENEMY_HEALTH } from "../config/EnemyConfig";
-import type { ExtendedHeroSortie, HERO, SONGLEI, ZhizhuoWhirlRules } from "../config/HeroConfig";
+import type { ENDLESS_ENEMY_HEALTH, REDUCED_ENEMY_MOVEMENT } from "../config/EnemyConfig";
+import type { ExtendedHeroSortie, HERO, HERO_UNIFIED_WALK, SONGLEI, ZhizhuoWhirlRules } from "../config/HeroConfig";
 import type { HeroSkillRules } from "../config/HeroSkillConfig";
 import type { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
 import type { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
@@ -22,7 +24,7 @@ import type { CardBatch } from "./CardDraw";
 import type { NIGHT_PACE, PercentCombatRules } from "../config/RuleConfig";
 
 export type Job = "WAITING" | "SEWING";
-export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId | typeof ERNAN.actorId | typeof ZHAIYI.actorId | typeof ERBAI.actorId | typeof XUCHAO.actorId;
+export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId | typeof ERNAN.actorId | typeof ZHAIYI.actorId | typeof ERBAI.actorId | typeof XUCHAO.actorId | typeof LONGLONG.actorId | typeof ZHOUBO.actorId;
 export interface Person {
     id: string; name: string; sex: "MALE" | "FEMALE"; origin: "FOUNDER" | "TRAVELER" | "BORN";
     appearance: string; traits: Trait[]; generation: number;
@@ -116,19 +118,25 @@ export interface GameState {
         combatRules?: PercentCombatRules;
         /** 本夜冻结的敌人生命成长规则。旧夜缺席时按旧公式重演。 */
         enemyHealthGrowth?: typeof ENDLESS_ENEMY_HEALTH.rule;
+        /** 本夜的敌人基础移速版本，所有入场和增援共用。 */
+        enemyMovementRules?: typeof REDUCED_ENEMY_MOVEMENT.rule;
         /** 历史夜与单人阵容按原规则复演。 */
         activeHero?: HeroChoice;
         /** 多人阵容固定在开战快照中，重演保留招募名单与顺序。 */
         activeHeroes?: HeroChoice[];
         heroTeamRules?: typeof HERO_TEAM.rules;
-        /** 已升级参战英雄的基础攻击，按开战时的整数值重演。 */
+        /** 开战冻结的整数攻击。周博 V4 用它换算暗影球的成长倍率。 */
         heroAttack?: Partial<Record<HeroChoice, number>>;
         zhizhuoWhirl?: ZhizhuoWhirlRules;
         songleiStrike?: typeof SONGLEI.singleStrike.rule;
         erbaiAudience?: typeof ERBAI.audience.rule;
         heroSkills?: HeroSkillRules;
         xuchao?: XuchaoNight;
-        heroFieldRules?: typeof HERO_FIELD.rules | typeof HERO_FIELD.stableRules | typeof HERO_FIELD.continuousRules | typeof HERO_FIELD.tacticalRules;
+        longlongDance?: LonglongDanceRule;
+        zhouboDemon?: ZhouboDemonRule;
+        heroFieldRules?: typeof HERO_FIELD.rules | typeof HERO_FIELD.stableRules | typeof HERO_FIELD.continuousRules |
+            typeof HERO_FIELD.tacticalRules | typeof HERO_FIELD.skillTacticsRules;
+        heroMovementRules?: typeof HERO_UNIFIED_WALK;
         /** 当前夜采用四英平衡，旧夜无标记维持之前参数。 */
         heroBalance?: typeof HERO_BALANCE;
         /** 战前地图标记，旧夜无此字段。 */

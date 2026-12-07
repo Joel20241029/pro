@@ -13557,14 +13557,28 @@
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
-      "usage": "昼夜共用直道、草地与蜿蜒踏石。路牌作为正立装饰独立绘制",
+      "usage": "昼夜共用直道、分层碎石、草地与蜿蜒踏石。路牌作为正立装饰独立绘制",
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders-extended.png",
-        "sourceHash": "55ee51a5f54ef17117bb5b5bf709566d693e211d6c2b92d69ce34c9d77ddf24f",
-        "outputHash": "d1afe43f429caa9a66fd4ca622568aff24445ee7351e97be1a5b34145b3f1427",
+        "sourceHash": "73abc0f512dafae8742cc91974e5b15f34799e1b14244bb6894945bb038bbe47",
+        "outputHash": "cc56178fc663b930d9b1c77650b762b85a2885d606c67b7862571c84eb40f005",
         "renderer": "tools/hd2d/bake-straight-road.mjs",
-        "base": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders.png"
+        "base": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders.png",
+        "groundDetails": {
+          "master": "source/rendered2d/production/terrain/spring-village/road-depth-pebbles.png",
+          "masterHash": "d8a7aaf3fb97f745a0e5762822377ba50896e35804151ace9a224e82ce3bf7d5",
+          "tool": "OpenAI ImageGen",
+          "use": "三组透明贴地碎石，各自经裁切、缩放和透明度混合写入地表"
+        },
+        "villageTreeCleanup": {
+          "master": "source/rendered2d/production/terrain/spring-village/village-edges-no-trees-master.png",
+          "masterHash": "2319802ace7428242441749ffaced7e3823e58ff1c48f283796232bb6abb955a",
+          "mask": "source/rendered2d/production/terrain/spring-village/village-house-tree-mask.png",
+          "maskHash": "f6400353b61fc5064c3db580617067c82fd875c6f3e7e04c1c3313e4c1debf75",
+          "tool": "OpenAI ImageGen",
+          "use": "仅在城墙内房屋两侧以蒙版恢复草地，保留原踏石与城墙外植被"
+        }
       }
     },
     {
@@ -28496,11 +28510,23 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "abee1abf4ed4a56f291b9209bd94c272bc750bce2a1a7318df20f4f7d775af00",
-        "outputHash": "abee1abf4ed4a56f291b9209bd94c272bc750bce2a1a7318df20f4f7d775af00",
+        "sourceHash": "852543bd38d656bafeb55172a088730dcba9a8c4022905c25f5e65a1bc110071",
+        "outputHash": "852543bd38d656bafeb55172a088730dcba9a8c4022905c25f5e65a1bc110071",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/down-short-cloth.png",
-        "masterHash": "2cea401f5a707ff6a6ee87fc079b8f28fc0c1a7f15f6b43ccbcf78c0551d0b06"
+        "master": "source/rendered2d/production/zhaiyi/masters/vertical-standing.png",
+        "masterHash": "8e7d59caee1b5ab410a2267d4a6075646405027479f408f06b6f11e4e9c24113",
+        "masterRect": {
+          "x": 397,
+          "y": 110,
+          "w": 289,
+          "h": 480
+        },
+        "registration": {
+          "x": 69,
+          "y": 40,
+          "height": 102
+        },
+        "tool": "OpenAI ImageGen"
       }
     },
     {
@@ -28580,11 +28606,23 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "cb6ab0e0bbf3e310b45cf35d94759babcc7b44b3887c7b429a94770b1bc1de65",
-        "outputHash": "cb6ab0e0bbf3e310b45cf35d94759babcc7b44b3887c7b429a94770b1bc1de65",
+        "sourceHash": "6bcca9970d8d7c26caf18951f8ed2637698f81e8632018e57e8f055502f94301",
+        "outputHash": "6bcca9970d8d7c26caf18951f8ed2637698f81e8632018e57e8f055502f94301",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/down-short-cloth.png",
-        "masterHash": "2cea401f5a707ff6a6ee87fc079b8f28fc0c1a7f15f6b43ccbcf78c0551d0b06"
+        "master": "source/rendered2d/production/zhaiyi/masters/vertical-passing.png",
+        "masterHash": "0bfc496e11e40eed74681d4f6267cc5da7c34e7aa76d167083fef3d0c49bb73b",
+        "masterRect": {
+          "x": 205,
+          "y": 94,
+          "w": 234,
+          "h": 397
+        },
+        "registration": {
+          "x": 69,
+          "y": 41,
+          "height": 98
+        },
+        "tool": "OpenAI ImageGen"
       }
     },
     {
@@ -28664,11 +28702,23 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "7782f36b4c879a8bf8707dba505902b01666f23ee2ff3d36a9d98fdac1a0328e",
-        "outputHash": "7782f36b4c879a8bf8707dba505902b01666f23ee2ff3d36a9d98fdac1a0328e",
+        "sourceHash": "02c4a06b2d83698450d43d948772bfc48f578c74bc31ddf0475fc9e6e42cc0e2",
+        "outputHash": "02c4a06b2d83698450d43d948772bfc48f578c74bc31ddf0475fc9e6e42cc0e2",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/down-short-cloth.png",
-        "masterHash": "2cea401f5a707ff6a6ee87fc079b8f28fc0c1a7f15f6b43ccbcf78c0551d0b06"
+        "master": "source/rendered2d/production/zhaiyi/masters/vertical-passing.png",
+        "masterHash": "0bfc496e11e40eed74681d4f6267cc5da7c34e7aa76d167083fef3d0c49bb73b",
+        "masterRect": {
+          "x": 811,
+          "y": 94,
+          "w": 236,
+          "h": 397
+        },
+        "registration": {
+          "x": 69,
+          "y": 41,
+          "height": 98
+        },
+        "tool": "OpenAI ImageGen"
       }
     },
     {
@@ -29260,11 +29310,23 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "3d7cfdcd0d137ca81561677ace3c3e22313816e82fe1aca2b94e1ce81faef76c",
-        "outputHash": "3d7cfdcd0d137ca81561677ace3c3e22313816e82fe1aca2b94e1ce81faef76c",
+        "sourceHash": "a4a0533c1a7f0471fef26bf922f4b4eb77422fcd8adcec72753c55d892741707",
+        "outputHash": "a4a0533c1a7f0471fef26bf922f4b4eb77422fcd8adcec72753c55d892741707",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/up-short-cloth.png",
-        "masterHash": "3cf57ab3a7635310ef330820e57ce10a80778a8ea0fbe40f65f39953323d1a96"
+        "master": "source/rendered2d/production/zhaiyi/masters/vertical-standing.png",
+        "masterHash": "8e7d59caee1b5ab410a2267d4a6075646405027479f408f06b6f11e4e9c24113",
+        "masterRect": {
+          "x": 1477,
+          "y": 109,
+          "w": 295,
+          "h": 480
+        },
+        "registration": {
+          "x": 69,
+          "y": 40,
+          "height": 102
+        },
+        "tool": "OpenAI ImageGen"
       }
     },
     {
@@ -29344,11 +29406,23 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "9e86240e56af5610b8808dad7f453ed4dbb72c5c4a2c84f7f50f4f7068d52f9c",
-        "outputHash": "9e86240e56af5610b8808dad7f453ed4dbb72c5c4a2c84f7f50f4f7068d52f9c",
+        "sourceHash": "401aaec8423804ea1d8dbe0f2fb2b37edc89a358f4a6819d1876ee8141601988",
+        "outputHash": "401aaec8423804ea1d8dbe0f2fb2b37edc89a358f4a6819d1876ee8141601988",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/up-short-cloth.png",
-        "masterHash": "3cf57ab3a7635310ef330820e57ce10a80778a8ea0fbe40f65f39953323d1a96"
+        "master": "source/rendered2d/production/zhaiyi/masters/vertical-passing.png",
+        "masterHash": "0bfc496e11e40eed74681d4f6267cc5da7c34e7aa76d167083fef3d0c49bb73b",
+        "masterRect": {
+          "x": 214,
+          "y": 710,
+          "w": 243,
+          "h": 406
+        },
+        "registration": {
+          "x": 73,
+          "y": 40,
+          "height": 99
+        },
+        "tool": "OpenAI ImageGen"
       }
     },
     {
@@ -29428,11 +29502,23 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "17bab11d6b0e756223466fd988ba64aa7f39de185226db4045ccbc72d4eb7046",
-        "outputHash": "17bab11d6b0e756223466fd988ba64aa7f39de185226db4045ccbc72d4eb7046",
+        "sourceHash": "10cbdea857e5cb2c2c22734e24cb468e19562f088e3808e25c06013b12b27705",
+        "outputHash": "10cbdea857e5cb2c2c22734e24cb468e19562f088e3808e25c06013b12b27705",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/up-short-cloth.png",
-        "masterHash": "3cf57ab3a7635310ef330820e57ce10a80778a8ea0fbe40f65f39953323d1a96"
+        "master": "source/rendered2d/production/zhaiyi/masters/vertical-passing.png",
+        "masterHash": "0bfc496e11e40eed74681d4f6267cc5da7c34e7aa76d167083fef3d0c49bb73b",
+        "masterRect": {
+          "x": 821,
+          "y": 710,
+          "w": 242,
+          "h": 405
+        },
+        "registration": {
+          "x": 73,
+          "y": 40,
+          "height": 99
+        },
+        "tool": "OpenAI ImageGen"
       }
     },
     {
@@ -29859,7 +29945,7 @@
           350,
           110
         ],
-        "sourceHash": "55ee51a5f54ef17117bb5b5bf709566d693e211d6c2b92d69ce34c9d77ddf24f",
+        "sourceHash": "73abc0f512dafae8742cc91974e5b15f34799e1b14244bb6894945bb038bbe47",
         "outputHash": "ead4d66d78a312b67500d9131d40fa4fdaca6f4a936b092c98f80ca786341aea",
         "renderer": "tools/hd2d/paint-building-ground.mjs"
       }
@@ -29906,7 +29992,7 @@
           350,
           110
         ],
-        "sourceHash": "55ee51a5f54ef17117bb5b5bf709566d693e211d6c2b92d69ce34c9d77ddf24f",
+        "sourceHash": "73abc0f512dafae8742cc91974e5b15f34799e1b14244bb6894945bb038bbe47",
         "outputHash": "8c67e928a9bbf091195ff203ff568f0c25a3b2917a6694efe7245bd614921d50",
         "renderer": "tools/hd2d/paint-building-ground.mjs"
       }
@@ -35194,6 +35280,5328 @@
         "x": 114.5,
         "y": 201
       }
+    },
+    {
+      "id": "hero_longlong_down_idle",
+      "label": "hero_longlong_down_idle",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_down_idle.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_down_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "1aa8ed6a87eb540ecf81743d6e82b0e7ad7bdd21b4afc415757d3ccdf6aa0f5b",
+        "outputHash": "1aa8ed6a87eb540ecf81743d6e82b0e7ad7bdd21b4afc415757d3ccdf6aa0f5b",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/front-right.png",
+        "masterHash": "eac9360b58702f9754efbdbf4ed1bd964a1818a46e30f8c07b06861604eb8aad"
+      }
+    },
+    {
+      "id": "hero_longlong_down_walk_0",
+      "label": "hero_longlong_down_walk_0",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_down_walk_0.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_down_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "487658ff19eccf37f3df5990015a7c308e783175965211ded9c78cca4aeb8b1c",
+        "outputHash": "487658ff19eccf37f3df5990015a7c308e783175965211ded9c78cca4aeb8b1c",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/down-motion-approved.mp4",
+        "masterHash": "8aef0a9e024b8ab71b2533030e2c91be577f583b4db53dd5692ad502c4f860e0",
+        "masterFrame": 16
+      }
+    },
+    {
+      "id": "hero_longlong_down_walk_1",
+      "label": "hero_longlong_down_walk_1",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_down_walk_1.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_down_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "3af612c2785fd483d1c2cf41ca4092b8421f6c24c8191959393e24082f872050",
+        "outputHash": "3af612c2785fd483d1c2cf41ca4092b8421f6c24c8191959393e24082f872050",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/down-motion-approved.mp4",
+        "masterHash": "8aef0a9e024b8ab71b2533030e2c91be577f583b4db53dd5692ad502c4f860e0",
+        "masterFrame": 18
+      }
+    },
+    {
+      "id": "hero_longlong_down_walk_2",
+      "label": "hero_longlong_down_walk_2",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_down_walk_2.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_down_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "1f521a8cd5acef139a9bb71563363d8b614ffe6ff8da615c111e8202a3b5d467",
+        "outputHash": "1f521a8cd5acef139a9bb71563363d8b614ffe6ff8da615c111e8202a3b5d467",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/down-motion-approved.mp4",
+        "masterHash": "8aef0a9e024b8ab71b2533030e2c91be577f583b4db53dd5692ad502c4f860e0",
+        "masterFrame": 19
+      }
+    },
+    {
+      "id": "hero_longlong_down_walk_3",
+      "label": "hero_longlong_down_walk_3",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_down_walk_3.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_down_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "cf2625bea8cd3f105332f982112f6d44a455503c20ba6bc0e1c2579616678e8d",
+        "outputHash": "cf2625bea8cd3f105332f982112f6d44a455503c20ba6bc0e1c2579616678e8d",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/down-motion-approved.mp4",
+        "masterHash": "8aef0a9e024b8ab71b2533030e2c91be577f583b4db53dd5692ad502c4f860e0",
+        "masterFrame": 24
+      }
+    },
+    {
+      "id": "hero_longlong_down_walk_4",
+      "label": "hero_longlong_down_walk_4",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_down_walk_4.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_down_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "ae9842e2cdca4ff78ee6e2e8b5649886f737f1976f807b01f05142b5ef17feb8",
+        "outputHash": "ae9842e2cdca4ff78ee6e2e8b5649886f737f1976f807b01f05142b5ef17feb8",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/down-motion-approved.mp4",
+        "masterHash": "8aef0a9e024b8ab71b2533030e2c91be577f583b4db53dd5692ad502c4f860e0",
+        "masterFrame": 26
+      }
+    },
+    {
+      "id": "hero_longlong_down_walk_5",
+      "label": "hero_longlong_down_walk_5",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_down_walk_5.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_down_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "447285000088714885186f393c5378e6c1b5bb74909c2533349f80736638f7e0",
+        "outputHash": "447285000088714885186f393c5378e6c1b5bb74909c2533349f80736638f7e0",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/down-motion-approved.mp4",
+        "masterHash": "8aef0a9e024b8ab71b2533030e2c91be577f583b4db53dd5692ad502c4f860e0",
+        "masterFrame": 27
+      }
+    },
+    {
+      "id": "hero_longlong_down_attack_0",
+      "label": "hero_longlong_down_attack_0",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_down_attack_0.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_down_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "ee64d9a31ed67ef975487b6c486e2e34e8d2bc72c22fa80aa1181445f9288d46",
+        "outputHash": "ee64d9a31ed67ef975487b6c486e2e34e8d2bc72c22fa80aa1181445f9288d46",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/down-motion-approved.mp4",
+        "masterHash": "8aef0a9e024b8ab71b2533030e2c91be577f583b4db53dd5692ad502c4f860e0",
+        "masterFrame": 72
+      }
+    },
+    {
+      "id": "hero_longlong_down_attack_1",
+      "label": "hero_longlong_down_attack_1",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_down_attack_1.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_down_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "0d67400ba92a79fda861d37dd39a618a886a2df456842ff51f7f8cf7504dca7e",
+        "outputHash": "0d67400ba92a79fda861d37dd39a618a886a2df456842ff51f7f8cf7504dca7e",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/down-motion-approved.mp4",
+        "masterHash": "8aef0a9e024b8ab71b2533030e2c91be577f583b4db53dd5692ad502c4f860e0",
+        "masterFrame": 83
+      }
+    },
+    {
+      "id": "hero_longlong_down_attack_2",
+      "label": "hero_longlong_down_attack_2",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_down_attack_2.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_down_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "dd550ce53d3e9ae1667b037a0c861bb7a819542ddc26c3bfd82ad11411c2941a",
+        "outputHash": "dd550ce53d3e9ae1667b037a0c861bb7a819542ddc26c3bfd82ad11411c2941a",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/down-motion-approved.mp4",
+        "masterHash": "8aef0a9e024b8ab71b2533030e2c91be577f583b4db53dd5692ad502c4f860e0",
+        "masterFrame": 85
+      }
+    },
+    {
+      "id": "hero_longlong_down_attack_3",
+      "label": "hero_longlong_down_attack_3",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_down_attack_3.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_down_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "9398c21f32eaa15a6927e56bfcb0b475572bae9a4cc78cc1c05687fc5c4c89fb",
+        "outputHash": "9398c21f32eaa15a6927e56bfcb0b475572bae9a4cc78cc1c05687fc5c4c89fb",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/down-motion-approved.mp4",
+        "masterHash": "8aef0a9e024b8ab71b2533030e2c91be577f583b4db53dd5692ad502c4f860e0",
+        "masterFrame": 94
+      }
+    },
+    {
+      "id": "hero_longlong_down_attack_4",
+      "label": "hero_longlong_down_attack_4",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_down_attack_4.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_down_attack_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "7ad1942e754e7928a278e401a775ab0c95b8ca9e71d9d71bacce4837a014aeb1",
+        "outputHash": "7ad1942e754e7928a278e401a775ab0c95b8ca9e71d9d71bacce4837a014aeb1",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/down-motion-approved.mp4",
+        "masterHash": "8aef0a9e024b8ab71b2533030e2c91be577f583b4db53dd5692ad502c4f860e0",
+        "masterFrame": 98
+      }
+    },
+    {
+      "id": "hero_longlong_right_idle",
+      "label": "hero_longlong_right_idle",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_right_idle.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_right_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "3ed166e724d22712f283fcbf51d7b0423177af8956781bcf6271aa5371162337",
+        "outputHash": "3ed166e724d22712f283fcbf51d7b0423177af8956781bcf6271aa5371162337",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/front-right.png",
+        "masterHash": "eac9360b58702f9754efbdbf4ed1bd964a1818a46e30f8c07b06861604eb8aad"
+      }
+    },
+    {
+      "id": "hero_longlong_right_walk_0",
+      "label": "hero_longlong_right_walk_0",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_right_walk_0.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_right_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "701377b9afcd0ab208ced9e50c57f0c5af8e68e573a7f4ad64ba57afc53c4cd3",
+        "outputHash": "701377b9afcd0ab208ced9e50c57f0c5af8e68e573a7f4ad64ba57afc53c4cd3",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/right-walk-motion-approved.mp4",
+        "masterHash": "417609c399ef733b7c62aa5776c4b22fc56a06f53e212cda66f972927b895515",
+        "masterFrame": 62
+      }
+    },
+    {
+      "id": "hero_longlong_right_walk_1",
+      "label": "hero_longlong_right_walk_1",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_right_walk_1.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_right_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "324a7b30d6fce8c0267838ccb5bb82c4271e608e3b16a97e93655b2ab7319812",
+        "outputHash": "324a7b30d6fce8c0267838ccb5bb82c4271e608e3b16a97e93655b2ab7319812",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/right-walk-motion-approved.mp4",
+        "masterHash": "417609c399ef733b7c62aa5776c4b22fc56a06f53e212cda66f972927b895515",
+        "masterFrame": 64
+      }
+    },
+    {
+      "id": "hero_longlong_right_walk_2",
+      "label": "hero_longlong_right_walk_2",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_right_walk_2.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_right_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "2e1487026448725700202af6621bef8723c140ccdce993ce19215bd57a0ca5ea",
+        "outputHash": "2e1487026448725700202af6621bef8723c140ccdce993ce19215bd57a0ca5ea",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/right-walk-motion-approved.mp4",
+        "masterHash": "417609c399ef733b7c62aa5776c4b22fc56a06f53e212cda66f972927b895515",
+        "masterFrame": 68
+      }
+    },
+    {
+      "id": "hero_longlong_right_walk_3",
+      "label": "hero_longlong_right_walk_3",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_right_walk_3.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_right_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "c9d46c9fde4afac8dbb3eee94960b894d4d635e53142bae4c2ffc16cd11d9a71",
+        "outputHash": "c9d46c9fde4afac8dbb3eee94960b894d4d635e53142bae4c2ffc16cd11d9a71",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/right-walk-motion-approved.mp4",
+        "masterHash": "417609c399ef733b7c62aa5776c4b22fc56a06f53e212cda66f972927b895515",
+        "masterFrame": 76
+      }
+    },
+    {
+      "id": "hero_longlong_right_walk_4",
+      "label": "hero_longlong_right_walk_4",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_right_walk_4.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_right_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "37ddddca74e8f3fd77574586a5688794551a2acabbe7eeb464a5e569c1869b7b",
+        "outputHash": "37ddddca74e8f3fd77574586a5688794551a2acabbe7eeb464a5e569c1869b7b",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/right-walk-motion-approved.mp4",
+        "masterHash": "417609c399ef733b7c62aa5776c4b22fc56a06f53e212cda66f972927b895515",
+        "masterFrame": 78
+      }
+    },
+    {
+      "id": "hero_longlong_right_walk_5",
+      "label": "hero_longlong_right_walk_5",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_right_walk_5.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_right_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "cda8f293a457c6989b2d5959969df70fc5706f950e3e29fb8497cf18ef55c978",
+        "outputHash": "cda8f293a457c6989b2d5959969df70fc5706f950e3e29fb8497cf18ef55c978",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/right-walk-motion-approved.mp4",
+        "masterHash": "417609c399ef733b7c62aa5776c4b22fc56a06f53e212cda66f972927b895515",
+        "masterFrame": 82
+      }
+    },
+    {
+      "id": "hero_longlong_right_attack_0",
+      "label": "hero_longlong_right_attack_0",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_right_attack_0.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_right_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "6d67b0aaee8259502225bc69b77cdbf0e7823cfd26be07ed5e2031a9559e446f",
+        "outputHash": "6d67b0aaee8259502225bc69b77cdbf0e7823cfd26be07ed5e2031a9559e446f",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/right-motion-approved.mp4",
+        "masterHash": "8226803096b2acb536d8a642f7d6b425f6b8de2ca021353da8220e2b51e4f898",
+        "masterFrame": 68
+      }
+    },
+    {
+      "id": "hero_longlong_right_attack_1",
+      "label": "hero_longlong_right_attack_1",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_right_attack_1.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_right_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "b219b86ddad3ad7804959350d53c08cdd119cf2230dc54e238c2d45401799953",
+        "outputHash": "b219b86ddad3ad7804959350d53c08cdd119cf2230dc54e238c2d45401799953",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/right-motion-approved.mp4",
+        "masterHash": "8226803096b2acb536d8a642f7d6b425f6b8de2ca021353da8220e2b51e4f898",
+        "masterFrame": 86
+      }
+    },
+    {
+      "id": "hero_longlong_right_attack_2",
+      "label": "hero_longlong_right_attack_2",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_right_attack_2.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_right_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "e60c4b579842dd077a4abde0ef09e5c599c134e8e43ed8c160aab2116f678e21",
+        "outputHash": "e60c4b579842dd077a4abde0ef09e5c599c134e8e43ed8c160aab2116f678e21",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/right-motion-approved.mp4",
+        "masterHash": "8226803096b2acb536d8a642f7d6b425f6b8de2ca021353da8220e2b51e4f898",
+        "masterFrame": 88
+      }
+    },
+    {
+      "id": "hero_longlong_right_attack_3",
+      "label": "hero_longlong_right_attack_3",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_right_attack_3.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_right_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "09a3bee1c819ec92d1a8ec15aab150e276b89bddde55334732179d902c0c2e44",
+        "outputHash": "09a3bee1c819ec92d1a8ec15aab150e276b89bddde55334732179d902c0c2e44",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/right-motion-approved.mp4",
+        "masterHash": "8226803096b2acb536d8a642f7d6b425f6b8de2ca021353da8220e2b51e4f898",
+        "masterFrame": 104
+      }
+    },
+    {
+      "id": "hero_longlong_right_attack_4",
+      "label": "hero_longlong_right_attack_4",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_right_attack_4.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_right_attack_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "54ec04a7bac510995c41fd0e2d27d20077cd033607a9a2934a9733e98c9ca46d",
+        "outputHash": "54ec04a7bac510995c41fd0e2d27d20077cd033607a9a2934a9733e98c9ca46d",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/right-motion-approved.mp4",
+        "masterHash": "8226803096b2acb536d8a642f7d6b425f6b8de2ca021353da8220e2b51e4f898",
+        "masterFrame": 111
+      }
+    },
+    {
+      "id": "hero_longlong_up_idle",
+      "label": "hero_longlong_up_idle",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_up_idle.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_up_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "57caef2b3535ef6d402d70129a4f27fcdc37173ecf6f0369d129336009128a5b",
+        "outputHash": "57caef2b3535ef6d402d70129a4f27fcdc37173ecf6f0369d129336009128a5b",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/attack.png",
+        "masterHash": "04b76094ad7789764a8139dd56704dcfe56ece828c3eca39235888128d316164"
+      }
+    },
+    {
+      "id": "hero_longlong_up_walk_0",
+      "label": "hero_longlong_up_walk_0",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_up_walk_0.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_up_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "c50acf95b6dc5efde68d2aa26934cd4db161810365f40f2bcc6b59db6cbad5ce",
+        "outputHash": "c50acf95b6dc5efde68d2aa26934cd4db161810365f40f2bcc6b59db6cbad5ce",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/up-motion-approved.mp4",
+        "masterHash": "deb7efbb2e04d28e186333949f0d4fbe9a57c42a8ae6f68f9a20bb8782930518",
+        "masterFrame": 25
+      }
+    },
+    {
+      "id": "hero_longlong_up_walk_1",
+      "label": "hero_longlong_up_walk_1",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_up_walk_1.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_up_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "bacbc8a0102d054f86ed2a6d7416b56bb2343557a85b1b03808b0b42eef17eff",
+        "outputHash": "bacbc8a0102d054f86ed2a6d7416b56bb2343557a85b1b03808b0b42eef17eff",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/up-motion-approved.mp4",
+        "masterHash": "deb7efbb2e04d28e186333949f0d4fbe9a57c42a8ae6f68f9a20bb8782930518",
+        "masterFrame": 27
+      }
+    },
+    {
+      "id": "hero_longlong_up_walk_2",
+      "label": "hero_longlong_up_walk_2",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_up_walk_2.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_up_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "3e0070ba85199871393a044aeef997b2aa51b8980f208b368dfa68086d51f658",
+        "outputHash": "3e0070ba85199871393a044aeef997b2aa51b8980f208b368dfa68086d51f658",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/up-motion-approved.mp4",
+        "masterHash": "deb7efbb2e04d28e186333949f0d4fbe9a57c42a8ae6f68f9a20bb8782930518",
+        "masterFrame": 30
+      }
+    },
+    {
+      "id": "hero_longlong_up_walk_3",
+      "label": "hero_longlong_up_walk_3",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_up_walk_3.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_up_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "9cc0942525e6eab67f52579e5d9d8fe8eab35c4febe69eb8bb783c4610ed0d86",
+        "outputHash": "9cc0942525e6eab67f52579e5d9d8fe8eab35c4febe69eb8bb783c4610ed0d86",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/up-motion-approved.mp4",
+        "masterHash": "deb7efbb2e04d28e186333949f0d4fbe9a57c42a8ae6f68f9a20bb8782930518",
+        "masterFrame": 33
+      }
+    },
+    {
+      "id": "hero_longlong_up_walk_4",
+      "label": "hero_longlong_up_walk_4",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_up_walk_4.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_up_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "a9e12a1c8147cd0871186732849948b6769a949b4384018d89d110d6b718a47a",
+        "outputHash": "a9e12a1c8147cd0871186732849948b6769a949b4384018d89d110d6b718a47a",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/up-motion-approved.mp4",
+        "masterHash": "deb7efbb2e04d28e186333949f0d4fbe9a57c42a8ae6f68f9a20bb8782930518",
+        "masterFrame": 35
+      }
+    },
+    {
+      "id": "hero_longlong_up_walk_5",
+      "label": "hero_longlong_up_walk_5",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_up_walk_5.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_up_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "5776ed0cd0f79cc69f8c9846e2d37fac7eabbd2eac270c45682d8d0aae0c3c17",
+        "outputHash": "5776ed0cd0f79cc69f8c9846e2d37fac7eabbd2eac270c45682d8d0aae0c3c17",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/up-motion-approved.mp4",
+        "masterHash": "deb7efbb2e04d28e186333949f0d4fbe9a57c42a8ae6f68f9a20bb8782930518",
+        "masterFrame": 38
+      }
+    },
+    {
+      "id": "hero_longlong_up_attack_0",
+      "label": "hero_longlong_up_attack_0",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_up_attack_0.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_up_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "75460151c8ec2c7f058818ccb0a6e2bfa6a956be0cff7bff6df4a47e668dd202",
+        "outputHash": "75460151c8ec2c7f058818ccb0a6e2bfa6a956be0cff7bff6df4a47e668dd202",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/up-throw-motion-approved.mp4",
+        "masterHash": "9954b7e004c34537938a9035aae6ee01312aebbabb251e55879f801b65d455d1",
+        "masterFrame": 24,
+        "mirrorSource": true
+      }
+    },
+    {
+      "id": "hero_longlong_up_attack_1",
+      "label": "hero_longlong_up_attack_1",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_up_attack_1.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_up_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "c529cf534b6e561ad561d537ab983daf04bfb95906f349d1d37f6329c975c827",
+        "outputHash": "c529cf534b6e561ad561d537ab983daf04bfb95906f349d1d37f6329c975c827",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/up-throw-motion-approved.mp4",
+        "masterHash": "9954b7e004c34537938a9035aae6ee01312aebbabb251e55879f801b65d455d1",
+        "masterFrame": 31,
+        "mirrorSource": true
+      }
+    },
+    {
+      "id": "hero_longlong_up_attack_2",
+      "label": "hero_longlong_up_attack_2",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_up_attack_2.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_up_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "6ae4e0f4e380bf345fbf917b81ac201b6ffebdc258f5dd44cc424cda238e837f",
+        "outputHash": "6ae4e0f4e380bf345fbf917b81ac201b6ffebdc258f5dd44cc424cda238e837f",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/up-throw-motion-approved.mp4",
+        "masterHash": "9954b7e004c34537938a9035aae6ee01312aebbabb251e55879f801b65d455d1",
+        "masterFrame": 35,
+        "mirrorSource": true
+      }
+    },
+    {
+      "id": "hero_longlong_up_attack_3",
+      "label": "hero_longlong_up_attack_3",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_up_attack_3.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_up_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "2deffacd891a8a5ad3f05a1c2a907cf9c0153e02ae9d373aaa57a69c0de73fac",
+        "outputHash": "2deffacd891a8a5ad3f05a1c2a907cf9c0153e02ae9d373aaa57a69c0de73fac",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/up-throw-motion-approved.mp4",
+        "masterHash": "9954b7e004c34537938a9035aae6ee01312aebbabb251e55879f801b65d455d1",
+        "masterFrame": 42,
+        "mirrorSource": true
+      }
+    },
+    {
+      "id": "hero_longlong_up_attack_4",
+      "label": "hero_longlong_up_attack_4",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_up_attack_4.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_up_attack_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "e3001ec14685c569ade61e16da8985c4423022344b0da77b066f1539667d53d2",
+        "outputHash": "e3001ec14685c569ade61e16da8985c4423022344b0da77b066f1539667d53d2",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/up-throw-motion-approved.mp4",
+        "masterHash": "9954b7e004c34537938a9035aae6ee01312aebbabb251e55879f801b65d455d1",
+        "masterFrame": 85,
+        "mirrorSource": true
+      }
+    },
+    {
+      "id": "hero_longlong_dance_00",
+      "label": "hero_longlong_dance_00",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_dance_00.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_dance_00.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "f5d45520e50f9b9dcb4c676277602ac379f3d1e25a4ea5ea795252950841d8f9",
+        "outputHash": "f5d45520e50f9b9dcb4c676277602ac379f3d1e25a4ea5ea795252950841d8f9",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/dance.mp4",
+        "masterHash": "85709cf1ed31a4a63897e5c57928201f45192d229c9c968d6d458372ba9c151b"
+      }
+    },
+    {
+      "id": "hero_longlong_dance_04",
+      "label": "hero_longlong_dance_04",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_dance_04.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_dance_04.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "a750d8a3a0992d95c3ab2f179f65990317b8099d05119f9564cfc76f98db5a4e",
+        "outputHash": "a750d8a3a0992d95c3ab2f179f65990317b8099d05119f9564cfc76f98db5a4e",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/dance.mp4",
+        "masterHash": "85709cf1ed31a4a63897e5c57928201f45192d229c9c968d6d458372ba9c151b"
+      }
+    },
+    {
+      "id": "hero_longlong_dance_07",
+      "label": "hero_longlong_dance_07",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_dance_07.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_dance_07.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "52388f7d89c1fcf7079ceec42dada7c2fc641105ea39e7a52e317208149cdfd7",
+        "outputHash": "52388f7d89c1fcf7079ceec42dada7c2fc641105ea39e7a52e317208149cdfd7",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/dance.mp4",
+        "masterHash": "85709cf1ed31a4a63897e5c57928201f45192d229c9c968d6d458372ba9c151b"
+      }
+    },
+    {
+      "id": "hero_longlong_dance_11",
+      "label": "hero_longlong_dance_11",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_dance_11.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_dance_11.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "d68b047ba8d6121fe565f3f707f6f7491fd8d31c66495c3bd2b6b28970a5ca58",
+        "outputHash": "d68b047ba8d6121fe565f3f707f6f7491fd8d31c66495c3bd2b6b28970a5ca58",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/dance.mp4",
+        "masterHash": "85709cf1ed31a4a63897e5c57928201f45192d229c9c968d6d458372ba9c151b"
+      }
+    },
+    {
+      "id": "hero_longlong_dance_14",
+      "label": "hero_longlong_dance_14",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_dance_14.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_dance_14.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "b60f3dafff368fe76af4b88ae8ab5f48ba68e16f4a47e636f6744cfde1b296e3",
+        "outputHash": "b60f3dafff368fe76af4b88ae8ab5f48ba68e16f4a47e636f6744cfde1b296e3",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/dance.mp4",
+        "masterHash": "85709cf1ed31a4a63897e5c57928201f45192d229c9c968d6d458372ba9c151b"
+      }
+    },
+    {
+      "id": "hero_longlong_dance_17",
+      "label": "hero_longlong_dance_17",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_dance_17.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_dance_17.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "3e205c39388603de2be361b196d0ccb28e6c41f253ba8e7cd53db20760e55da8",
+        "outputHash": "3e205c39388603de2be361b196d0ccb28e6c41f253ba8e7cd53db20760e55da8",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/dance.mp4",
+        "masterHash": "85709cf1ed31a4a63897e5c57928201f45192d229c9c968d6d458372ba9c151b"
+      }
+    },
+    {
+      "id": "hero_longlong_dance_19",
+      "label": "hero_longlong_dance_19",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_dance_19.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_dance_19.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "4c498d3b5214a65e3de52789f5b6411d4e307d67999cda5d49eb656f3827262b",
+        "outputHash": "4c498d3b5214a65e3de52789f5b6411d4e307d67999cda5d49eb656f3827262b",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/dance.mp4",
+        "masterHash": "85709cf1ed31a4a63897e5c57928201f45192d229c9c968d6d458372ba9c151b"
+      }
+    },
+    {
+      "id": "hero_longlong_dance_23",
+      "label": "hero_longlong_dance_23",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_dance_23.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_dance_23.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "1b4b83668370ab19e841cf05432723b00dc3aacd4ed9e3b1b431d28b2828bff6",
+        "outputHash": "1b4b83668370ab19e841cf05432723b00dc3aacd4ed9e3b1b431d28b2828bff6",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/dance.mp4",
+        "masterHash": "85709cf1ed31a4a63897e5c57928201f45192d229c9c968d6d458372ba9c151b"
+      }
+    },
+    {
+      "id": "hero_longlong_dance_26",
+      "label": "hero_longlong_dance_26",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_dance_26.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_dance_26.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "62ab915cd6d574b799ccfd5c99adf9039211eafedd5c02721874356af42588bb",
+        "outputHash": "62ab915cd6d574b799ccfd5c99adf9039211eafedd5c02721874356af42588bb",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/dance.mp4",
+        "masterHash": "85709cf1ed31a4a63897e5c57928201f45192d229c9c968d6d458372ba9c151b"
+      }
+    },
+    {
+      "id": "hero_longlong_dance_30",
+      "label": "hero_longlong_dance_30",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_dance_30.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_dance_30.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "d0ba7c00b23b440a6f94a6d2861083f153fec88e28028a1e3d385ed4ea762705",
+        "outputHash": "d0ba7c00b23b440a6f94a6d2861083f153fec88e28028a1e3d385ed4ea762705",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/dance.mp4",
+        "masterHash": "85709cf1ed31a4a63897e5c57928201f45192d229c9c968d6d458372ba9c151b"
+      }
+    },
+    {
+      "id": "hero_longlong_dance_35",
+      "label": "hero_longlong_dance_35",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_dance_35.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_dance_35.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "3cfb577fc353f853f925fcbbc23e6346671bef0d8462bb25eb68d31cd4379170",
+        "outputHash": "3cfb577fc353f853f925fcbbc23e6346671bef0d8462bb25eb68d31cd4379170",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/dance.mp4",
+        "masterHash": "85709cf1ed31a4a63897e5c57928201f45192d229c9c968d6d458372ba9c151b"
+      }
+    },
+    {
+      "id": "hero_longlong_dance_38",
+      "label": "hero_longlong_dance_38",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/hero_longlong_dance_38.png",
+      "width": 168,
+      "height": 152,
+      "pivot": {
+        "x": 84,
+        "y": 137
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/hero_longlong_dance_38.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 168,
+        "h": 152
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "c700939f8351111aa434045c23e48e159b691d09a4baaf942b85d366ef786a48",
+        "outputHash": "c700939f8351111aa434045c23e48e159b691d09a4baaf942b85d366ef786a48",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/dance.mp4",
+        "masterHash": "85709cf1ed31a4a63897e5c57928201f45192d229c9c968d6d458372ba9c151b"
+      }
+    },
+    {
+      "id": "portrait_hero_longlong_full",
+      "label": "portrait_hero_longlong_full",
+      "category": "characters",
+      "categoryLabel": "舞男点龙龙",
+      "path": "runtime/characters/portrait_hero_longlong_full.png",
+      "width": 244,
+      "height": 320,
+      "pivot": {
+        "x": 0,
+        "y": 0
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/cels/portrait_hero_longlong_full.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 244,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 244,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "longlong",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "舞男点龙龙全身整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "5310686f3104e77f063c0e7d57ccdec33a3ff8b124142e9be11c808ebefcb14e",
+        "outputHash": "5310686f3104e77f063c0e7d57ccdec33a3ff8b124142e9be11c808ebefcb14e",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/longlong/masters/front-right.png",
+        "masterHash": "eac9360b58702f9754efbdbf4ed1bd964a1818a46e30f8c07b06861604eb8aad"
+      }
+    },
+    {
+      "id": "hero_zhoubo_down_idle",
+      "label": "hero_zhoubo_down_idle",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_down_idle.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_down_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "ffaa5e67cad8466f635e832a96671eb11020fc153c72a709768c3e0085a59f13",
+        "outputHash": "ffaa5e67cad8466f635e832a96671eb11020fc153c72a709768c3e0085a59f13",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/human-down.png",
+        "masterHash": "a36b8eab133f7ec24113107886925415d44fff7fbf15c98a868b2394ec724a4d",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -1,
+          "verticalFit": {
+            "sourceY": 107,
+            "targetY": 113,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_down_walk_0",
+      "label": "hero_zhoubo_down_walk_0",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_down_walk_0.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_down_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "60ffbb5238ddef58b491b66344dbc30d08b033c940c6fd5340aad910839f656d",
+        "outputHash": "60ffbb5238ddef58b491b66344dbc30d08b033c940c6fd5340aad910839f656d",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/human-down.png",
+        "masterHash": "a36b8eab133f7ec24113107886925415d44fff7fbf15c98a868b2394ec724a4d",
+        "masterRect": {
+          "x": 320,
+          "y": 0,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -2,
+          "verticalFit": {
+            "sourceY": 107,
+            "targetY": 113,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_down_walk_1",
+      "label": "hero_zhoubo_down_walk_1",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_down_walk_1.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_down_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "9cb574dbc18230e9e7f28ec65253bcf3197302ad6b6a18a81cd2efe6d196af95",
+        "outputHash": "9cb574dbc18230e9e7f28ec65253bcf3197302ad6b6a18a81cd2efe6d196af95",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/human-down.png",
+        "masterHash": "a36b8eab133f7ec24113107886925415d44fff7fbf15c98a868b2394ec724a4d",
+        "masterRect": {
+          "x": 640,
+          "y": 0,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -1,
+          "verticalFit": {
+            "sourceY": 107,
+            "targetY": 113,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_down_walk_2",
+      "label": "hero_zhoubo_down_walk_2",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_down_walk_2.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_down_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "3f6c680d0f45041f7f38868e0387be3d0358a219ff71c65471f7a31be537f670",
+        "outputHash": "3f6c680d0f45041f7f38868e0387be3d0358a219ff71c65471f7a31be537f670",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/human-down.png",
+        "masterHash": "a36b8eab133f7ec24113107886925415d44fff7fbf15c98a868b2394ec724a4d",
+        "masterRect": {
+          "x": 960,
+          "y": 0,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -1,
+          "verticalFit": {
+            "sourceY": 107,
+            "targetY": 113,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_down_walk_3",
+      "label": "hero_zhoubo_down_walk_3",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_down_walk_3.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_down_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "c4e308ee2b13d96d2a8f7da97e52d9c3a43b89474e4524c00ce4fbd964680510",
+        "outputHash": "c4e308ee2b13d96d2a8f7da97e52d9c3a43b89474e4524c00ce4fbd964680510",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/human-down.png",
+        "masterHash": "a36b8eab133f7ec24113107886925415d44fff7fbf15c98a868b2394ec724a4d",
+        "masterRect": {
+          "x": 0,
+          "y": 225,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -1,
+          "verticalFit": {
+            "sourceY": 107,
+            "targetY": 113,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_down_walk_4",
+      "label": "hero_zhoubo_down_walk_4",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_down_walk_4.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_down_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "cac78a42895d271f52166c5963af58b22c723ceb77c98a6a311b05df94e10460",
+        "outputHash": "cac78a42895d271f52166c5963af58b22c723ceb77c98a6a311b05df94e10460",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/human-down.png",
+        "masterHash": "a36b8eab133f7ec24113107886925415d44fff7fbf15c98a868b2394ec724a4d",
+        "masterRect": {
+          "x": 320,
+          "y": 225,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "verticalFit": {
+            "sourceY": 107,
+            "targetY": 113,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_down_walk_5",
+      "label": "hero_zhoubo_down_walk_5",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_down_walk_5.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_down_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "9adc4066b04dac255be90f3fb0faa644d7d3784c6b399d761f6b5f47b508fafd",
+        "outputHash": "9adc4066b04dac255be90f3fb0faa644d7d3784c6b399d761f6b5f47b508fafd",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/human-down.png",
+        "masterHash": "a36b8eab133f7ec24113107886925415d44fff7fbf15c98a868b2394ec724a4d",
+        "masterRect": {
+          "x": 640,
+          "y": 225,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -1,
+          "verticalFit": {
+            "sourceY": 107,
+            "targetY": 113,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_right_idle",
+      "label": "hero_zhoubo_right_idle",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_right_idle.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_right_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "d8450487b4c00879f589495bb4afab7722dbb782d2c750d4d1607eead1d52ec4",
+        "outputHash": "d8450487b4c00879f589495bb4afab7722dbb782d2c750d4d1607eead1d52ec4",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/right-idles-calibrated.png",
+        "masterHash": "ecd02102691548b401ab6583308e96ccbed8df0a7a1dfee7ae6119b6a86fa840",
+        "masterRect": {
+          "x": 88,
+          "y": 118,
+          "w": 783,
+          "h": 749
+        },
+        "registration": {
+          "x": 35,
+          "y": 27,
+          "width": 167,
+          "height": 159,
+          "verticalFit": {
+            "sourceY": 107,
+            "targetY": 113,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_right_walk_0",
+      "label": "hero_zhoubo_right_walk_0",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_right_walk_0.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_right_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "180db06383f688f6961dd5eb9f8aa23f2434153b03a455192297368b81e5d81b",
+        "outputHash": "180db06383f688f6961dd5eb9f8aa23f2434153b03a455192297368b81e5d81b",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/human-right.png",
+        "masterHash": "aebd88c40c0ac6b5b834b359a7e1a500850513f11ee41942ee1554aaca1e7790",
+        "masterRect": {
+          "x": 320,
+          "y": 0,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -1,
+          "verticalFit": {
+            "sourceY": 107,
+            "targetY": 113,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_right_walk_1",
+      "label": "hero_zhoubo_right_walk_1",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_right_walk_1.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_right_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "6d0a6b69c06200a6a1aae114000e5e0d7347591c5b1ade44d7017b4f0f356d2a",
+        "outputHash": "6d0a6b69c06200a6a1aae114000e5e0d7347591c5b1ade44d7017b4f0f356d2a",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/human-right.png",
+        "masterHash": "aebd88c40c0ac6b5b834b359a7e1a500850513f11ee41942ee1554aaca1e7790",
+        "masterRect": {
+          "x": 640,
+          "y": 0,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -2,
+          "verticalFit": {
+            "sourceY": 107,
+            "targetY": 113,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_right_walk_2",
+      "label": "hero_zhoubo_right_walk_2",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_right_walk_2.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_right_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "92f5e065aec86cec77b6653a00eb1f0b783b46492a4aa5661a96a33189e87172",
+        "outputHash": "92f5e065aec86cec77b6653a00eb1f0b783b46492a4aa5661a96a33189e87172",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/human-right.png",
+        "masterHash": "aebd88c40c0ac6b5b834b359a7e1a500850513f11ee41942ee1554aaca1e7790",
+        "masterRect": {
+          "x": 960,
+          "y": 0,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -1,
+          "verticalFit": {
+            "sourceY": 107,
+            "targetY": 113,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_right_walk_3",
+      "label": "hero_zhoubo_right_walk_3",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_right_walk_3.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_right_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "353494b9d1353754fea9d3c2c4c2a1712ff8b29363e2c64861c11e303a5836b6",
+        "outputHash": "353494b9d1353754fea9d3c2c4c2a1712ff8b29363e2c64861c11e303a5836b6",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/human-right.png",
+        "masterHash": "aebd88c40c0ac6b5b834b359a7e1a500850513f11ee41942ee1554aaca1e7790",
+        "masterRect": {
+          "x": 0,
+          "y": 225,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -2,
+          "verticalFit": {
+            "sourceY": 107,
+            "targetY": 113,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_right_walk_4",
+      "label": "hero_zhoubo_right_walk_4",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_right_walk_4.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_right_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "5567a2998b8e69d4c4dcb004db45834d36921039a6486aedc900d4c627fc4643",
+        "outputHash": "5567a2998b8e69d4c4dcb004db45834d36921039a6486aedc900d4c627fc4643",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/human-right.png",
+        "masterHash": "aebd88c40c0ac6b5b834b359a7e1a500850513f11ee41942ee1554aaca1e7790",
+        "masterRect": {
+          "x": 320,
+          "y": 225,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -2,
+          "verticalFit": {
+            "sourceY": 107,
+            "targetY": 113,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_right_walk_5",
+      "label": "hero_zhoubo_right_walk_5",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_right_walk_5.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_right_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "fd83d1e6234459312c5a470e6d7df0d4438978c56ec89daf640ea8c929c957bc",
+        "outputHash": "fd83d1e6234459312c5a470e6d7df0d4438978c56ec89daf640ea8c929c957bc",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/human-right.png",
+        "masterHash": "aebd88c40c0ac6b5b834b359a7e1a500850513f11ee41942ee1554aaca1e7790",
+        "masterRect": {
+          "x": 640,
+          "y": 225,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -2,
+          "verticalFit": {
+            "sourceY": 107,
+            "targetY": 113,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_up_idle",
+      "label": "hero_zhoubo_up_idle",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_up_idle.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_up_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "28937df8340ab14ccf9a12947be2bb5e4a50d32a575d2c8e5a3969e5641635e6",
+        "outputHash": "28937df8340ab14ccf9a12947be2bb5e4a50d32a575d2c8e5a3969e5641635e6",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/human-up.png",
+        "masterHash": "0c856517a94b99adc30315f8d84acc760fd55aa7eba2b6ca26128422203d3279",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -1,
+          "verticalFit": {
+            "sourceY": 105,
+            "targetY": 112,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_up_walk_0",
+      "label": "hero_zhoubo_up_walk_0",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_up_walk_0.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_up_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "8806b4b1e146b3560cd3145561fdbb819098009ddfd9287450cc7fa6a848e114",
+        "outputHash": "8806b4b1e146b3560cd3145561fdbb819098009ddfd9287450cc7fa6a848e114",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/human-up.png",
+        "masterHash": "0c856517a94b99adc30315f8d84acc760fd55aa7eba2b6ca26128422203d3279",
+        "masterRect": {
+          "x": 320,
+          "y": 0,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -2,
+          "verticalFit": {
+            "sourceY": 105,
+            "targetY": 112,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_up_walk_1",
+      "label": "hero_zhoubo_up_walk_1",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_up_walk_1.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_up_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "b8ad193465dad75fefb0b1c9be806161f92d2f19922b7690f142f693a58f99ed",
+        "outputHash": "b8ad193465dad75fefb0b1c9be806161f92d2f19922b7690f142f693a58f99ed",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/human-up.png",
+        "masterHash": "0c856517a94b99adc30315f8d84acc760fd55aa7eba2b6ca26128422203d3279",
+        "masterRect": {
+          "x": 640,
+          "y": 0,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -2,
+          "verticalFit": {
+            "sourceY": 105,
+            "targetY": 112,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_up_walk_2",
+      "label": "hero_zhoubo_up_walk_2",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_up_walk_2.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_up_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "911e61323878da5b8da04772d2970a44bcf4223cb196a40154dd6a7b016584df",
+        "outputHash": "911e61323878da5b8da04772d2970a44bcf4223cb196a40154dd6a7b016584df",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/human-up.png",
+        "masterHash": "0c856517a94b99adc30315f8d84acc760fd55aa7eba2b6ca26128422203d3279",
+        "masterRect": {
+          "x": 960,
+          "y": 0,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -3,
+          "verticalFit": {
+            "sourceY": 105,
+            "targetY": 112,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_up_walk_3",
+      "label": "hero_zhoubo_up_walk_3",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_up_walk_3.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_up_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "d26b34a10442ce2b1696cb01856d1f688f904609584d467d92563d5d09091a0c",
+        "outputHash": "d26b34a10442ce2b1696cb01856d1f688f904609584d467d92563d5d09091a0c",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/human-up.png",
+        "masterHash": "0c856517a94b99adc30315f8d84acc760fd55aa7eba2b6ca26128422203d3279",
+        "masterRect": {
+          "x": 0,
+          "y": 225,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -1,
+          "verticalFit": {
+            "sourceY": 105,
+            "targetY": 112,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_up_walk_4",
+      "label": "hero_zhoubo_up_walk_4",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_up_walk_4.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_up_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "990d056933cc6bd92641d692a4a138bfb3885707981b3b7d2a83c6afdc13fc4a",
+        "outputHash": "990d056933cc6bd92641d692a4a138bfb3885707981b3b7d2a83c6afdc13fc4a",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/human-up.png",
+        "masterHash": "0c856517a94b99adc30315f8d84acc760fd55aa7eba2b6ca26128422203d3279",
+        "masterRect": {
+          "x": 320,
+          "y": 225,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -2,
+          "verticalFit": {
+            "sourceY": 105,
+            "targetY": 112,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_up_walk_5",
+      "label": "hero_zhoubo_up_walk_5",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_up_walk_5.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_up_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "badc5c08dc5b89cfb99464efb4b63ce5e067b5d171a62ca20aa18b0081afa0db",
+        "outputHash": "badc5c08dc5b89cfb99464efb4b63ce5e067b5d171a62ca20aa18b0081afa0db",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/human-up.png",
+        "masterHash": "0c856517a94b99adc30315f8d84acc760fd55aa7eba2b6ca26128422203d3279",
+        "masterRect": {
+          "x": 640,
+          "y": 225,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -3,
+          "verticalFit": {
+            "sourceY": 105,
+            "targetY": 112,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_down_idle",
+      "label": "hero_zhoubo_demon_down_idle",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_down_idle.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_down_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "610f957bda697d4e80477de91af6a5a0a43878ebfb5f1352d0c9344c0e12e0ed",
+        "outputHash": "610f957bda697d4e80477de91af6a5a0a43878ebfb5f1352d0c9344c0e12e0ed",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-down.png",
+        "masterHash": "bad490c4f746b7de2891022422c6ddb0821cea7ea6fd6426eb6e461221dfe388",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": 1,
+          "verticalFit": {
+            "sourceY": 82,
+            "targetY": 93,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_down_walk_0",
+      "label": "hero_zhoubo_demon_down_walk_0",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_down_walk_0.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_down_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "8795d634246ef4ecaf11ca40cdccb9a6be2df5ce3c0af74efc328fb2735afe7e",
+        "outputHash": "8795d634246ef4ecaf11ca40cdccb9a6be2df5ce3c0af74efc328fb2735afe7e",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-down.png",
+        "masterHash": "bad490c4f746b7de2891022422c6ddb0821cea7ea6fd6426eb6e461221dfe388",
+        "masterRect": {
+          "x": 320,
+          "y": 0,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "verticalFit": {
+            "sourceY": 82,
+            "targetY": 93,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_down_walk_1",
+      "label": "hero_zhoubo_demon_down_walk_1",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_down_walk_1.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_down_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "17c98edee5645ff02da1f0c26d7367e8192dad9960bb3be5c9e964d36a34aa28",
+        "outputHash": "17c98edee5645ff02da1f0c26d7367e8192dad9960bb3be5c9e964d36a34aa28",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-down.png",
+        "masterHash": "bad490c4f746b7de2891022422c6ddb0821cea7ea6fd6426eb6e461221dfe388",
+        "masterRect": {
+          "x": 640,
+          "y": 0,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -3,
+          "verticalFit": {
+            "sourceY": 82,
+            "targetY": 93,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_down_walk_2",
+      "label": "hero_zhoubo_demon_down_walk_2",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_down_walk_2.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_down_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "632dbad168402b3e3d14c7a143ba8cca72261e3915bc172a9eea0c2ed730db64",
+        "outputHash": "632dbad168402b3e3d14c7a143ba8cca72261e3915bc172a9eea0c2ed730db64",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-down.png",
+        "masterHash": "bad490c4f746b7de2891022422c6ddb0821cea7ea6fd6426eb6e461221dfe388",
+        "masterRect": {
+          "x": 960,
+          "y": 0,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -1,
+          "verticalFit": {
+            "sourceY": 82,
+            "targetY": 93,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_down_walk_3",
+      "label": "hero_zhoubo_demon_down_walk_3",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_down_walk_3.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_down_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "4bc4883664af997ca147d2951a734e4dfdb8a03ae240c33d6d86af10e8387f53",
+        "outputHash": "4bc4883664af997ca147d2951a734e4dfdb8a03ae240c33d6d86af10e8387f53",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-down.png",
+        "masterHash": "bad490c4f746b7de2891022422c6ddb0821cea7ea6fd6426eb6e461221dfe388",
+        "masterRect": {
+          "x": 0,
+          "y": 225,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -1,
+          "verticalFit": {
+            "sourceY": 82,
+            "targetY": 93,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_down_walk_4",
+      "label": "hero_zhoubo_demon_down_walk_4",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_down_walk_4.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_down_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "d628b0f6bde79709154dd17dc8fcc05aefc6f924f559630c6500253fbb8420fd",
+        "outputHash": "d628b0f6bde79709154dd17dc8fcc05aefc6f924f559630c6500253fbb8420fd",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-down.png",
+        "masterHash": "bad490c4f746b7de2891022422c6ddb0821cea7ea6fd6426eb6e461221dfe388",
+        "masterRect": {
+          "x": 320,
+          "y": 225,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -3,
+          "verticalFit": {
+            "sourceY": 82,
+            "targetY": 93,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_down_walk_5",
+      "label": "hero_zhoubo_demon_down_walk_5",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_down_walk_5.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_down_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "29af28c342c932e5a2a37c88f608ad4ec36d61e13fbbb25f2f1b90002e21cc3b",
+        "outputHash": "29af28c342c932e5a2a37c88f608ad4ec36d61e13fbbb25f2f1b90002e21cc3b",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-down.png",
+        "masterHash": "bad490c4f746b7de2891022422c6ddb0821cea7ea6fd6426eb6e461221dfe388",
+        "masterRect": {
+          "x": 640,
+          "y": 225,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -1,
+          "verticalFit": {
+            "sourceY": 82,
+            "targetY": 93,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_down_attack_0",
+      "label": "hero_zhoubo_demon_down_attack_0",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_down_attack_0.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_down_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "3e7a33f778cc3f6bfbbec7d925a919619575b594076800c1b058d6eea9c8fb5a",
+        "outputHash": "3e7a33f778cc3f6bfbbec7d925a919619575b594076800c1b058d6eea9c8fb5a",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-down.png",
+        "masterHash": "bad490c4f746b7de2891022422c6ddb0821cea7ea6fd6426eb6e461221dfe388",
+        "masterRect": {
+          "x": 960,
+          "y": 225,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "verticalFit": {
+            "sourceY": 82,
+            "targetY": 93,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_down_attack_1",
+      "label": "hero_zhoubo_demon_down_attack_1",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_down_attack_1.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_down_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "b27d4fa61069e180e6329c5fa785aec8f47aa9dae0fbfcd5d58992bf8de92618",
+        "outputHash": "b27d4fa61069e180e6329c5fa785aec8f47aa9dae0fbfcd5d58992bf8de92618",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-down.png",
+        "masterHash": "bad490c4f746b7de2891022422c6ddb0821cea7ea6fd6426eb6e461221dfe388",
+        "masterRect": {
+          "x": 0,
+          "y": 450,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "verticalFit": {
+            "sourceY": 82,
+            "targetY": 93,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_down_attack_2",
+      "label": "hero_zhoubo_demon_down_attack_2",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_down_attack_2.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_down_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "3590c7717eec3989b06b31c98671d2cf65910db12692bcd399ae5f5c8252ae7a",
+        "outputHash": "3590c7717eec3989b06b31c98671d2cf65910db12692bcd399ae5f5c8252ae7a",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-down.png",
+        "masterHash": "bad490c4f746b7de2891022422c6ddb0821cea7ea6fd6426eb6e461221dfe388",
+        "masterRect": {
+          "x": 320,
+          "y": 450,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "verticalFit": {
+            "sourceY": 82,
+            "targetY": 93,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_down_attack_3",
+      "label": "hero_zhoubo_demon_down_attack_3",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_down_attack_3.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_down_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "0e90d8d9dfc28f2f0d3144ed29d0d5d7878be1c6ad1e201882c1fb674148c613",
+        "outputHash": "0e90d8d9dfc28f2f0d3144ed29d0d5d7878be1c6ad1e201882c1fb674148c613",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-down.png",
+        "masterHash": "bad490c4f746b7de2891022422c6ddb0821cea7ea6fd6426eb6e461221dfe388",
+        "masterRect": {
+          "x": 640,
+          "y": 450,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "verticalFit": {
+            "sourceY": 82,
+            "targetY": 93,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_down_attack_4",
+      "label": "hero_zhoubo_demon_down_attack_4",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_down_attack_4.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_down_attack_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "0361a953bb84160dfa81aca37489f30e820f6ad76132f4fa51e7235e53dee7fa",
+        "outputHash": "0361a953bb84160dfa81aca37489f30e820f6ad76132f4fa51e7235e53dee7fa",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-down.png",
+        "masterHash": "bad490c4f746b7de2891022422c6ddb0821cea7ea6fd6426eb6e461221dfe388",
+        "masterRect": {
+          "x": 960,
+          "y": 450,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "verticalFit": {
+            "sourceY": 82,
+            "targetY": 93,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_right_idle",
+      "label": "hero_zhoubo_demon_right_idle",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_right_idle.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_right_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "34890fa6a033b143a4dc604b7d3f589172763fa32a8e1d96286e49f54f1ae3d8",
+        "outputHash": "34890fa6a033b143a4dc604b7d3f589172763fa32a8e1d96286e49f54f1ae3d8",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/right-idles-calibrated.png",
+        "masterHash": "ecd02102691548b401ab6583308e96ccbed8df0a7a1dfee7ae6119b6a86fa840",
+        "masterRect": {
+          "x": 888,
+          "y": 3,
+          "w": 832,
+          "h": 853
+        },
+        "registration": {
+          "x": 35,
+          "y": -2,
+          "width": 168,
+          "height": 186,
+          "verticalFit": {
+            "sourceY": 85,
+            "targetY": 95,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_right_walk_0",
+      "label": "hero_zhoubo_demon_right_walk_0",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_right_walk_0.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_right_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "7eeed9e78e5c98262493d756a0c46c372ac08a18b11c8910c13b478f7c56db13",
+        "outputHash": "7eeed9e78e5c98262493d756a0c46c372ac08a18b11c8910c13b478f7c56db13",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-right.png",
+        "masterHash": "74d10284244cddf7188e129a06a26d976fadb9fb8216be19b88b05fdd76bd9df",
+        "masterRect": {
+          "x": 320,
+          "y": 0,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "verticalFit": {
+            "sourceY": 85,
+            "targetY": 95,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_right_walk_1",
+      "label": "hero_zhoubo_demon_right_walk_1",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_right_walk_1.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_right_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "a2e3c3c5070e359303902892d0d3b8e33d03e78d27b42bba947b488d40eeb0ef",
+        "outputHash": "a2e3c3c5070e359303902892d0d3b8e33d03e78d27b42bba947b488d40eeb0ef",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-right.png",
+        "masterHash": "74d10284244cddf7188e129a06a26d976fadb9fb8216be19b88b05fdd76bd9df",
+        "masterRect": {
+          "x": 640,
+          "y": 0,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -1,
+          "verticalFit": {
+            "sourceY": 85,
+            "targetY": 95,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_right_walk_2",
+      "label": "hero_zhoubo_demon_right_walk_2",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_right_walk_2.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_right_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "f88d5b4b259974e3812dd79fbce9abe8e3971ef36f90a14985c43701ece2df32",
+        "outputHash": "f88d5b4b259974e3812dd79fbce9abe8e3971ef36f90a14985c43701ece2df32",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-right.png",
+        "masterHash": "74d10284244cddf7188e129a06a26d976fadb9fb8216be19b88b05fdd76bd9df",
+        "masterRect": {
+          "x": 960,
+          "y": 0,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -1,
+          "verticalFit": {
+            "sourceY": 85,
+            "targetY": 95,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_right_walk_3",
+      "label": "hero_zhoubo_demon_right_walk_3",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_right_walk_3.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_right_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "0994f70963a0617efd7c90528153154fa23221d671359b7efbd8b0b7630d2bc4",
+        "outputHash": "0994f70963a0617efd7c90528153154fa23221d671359b7efbd8b0b7630d2bc4",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-right.png",
+        "masterHash": "74d10284244cddf7188e129a06a26d976fadb9fb8216be19b88b05fdd76bd9df",
+        "masterRect": {
+          "x": 0,
+          "y": 225,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -1,
+          "verticalFit": {
+            "sourceY": 85,
+            "targetY": 95,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_right_walk_4",
+      "label": "hero_zhoubo_demon_right_walk_4",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_right_walk_4.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_right_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "d60a45be68cc0f9b9ec7e0efd80a8011ddbd2eb172bfe8bd00d8b5bf90113b62",
+        "outputHash": "d60a45be68cc0f9b9ec7e0efd80a8011ddbd2eb172bfe8bd00d8b5bf90113b62",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-right.png",
+        "masterHash": "74d10284244cddf7188e129a06a26d976fadb9fb8216be19b88b05fdd76bd9df",
+        "masterRect": {
+          "x": 320,
+          "y": 225,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -1,
+          "verticalFit": {
+            "sourceY": 85,
+            "targetY": 95,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_right_walk_5",
+      "label": "hero_zhoubo_demon_right_walk_5",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_right_walk_5.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_right_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "071e2f72f45690b016dcaa06168b0abbc482a72c815fb27018e8baa3f3d967a0",
+        "outputHash": "071e2f72f45690b016dcaa06168b0abbc482a72c815fb27018e8baa3f3d967a0",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-right.png",
+        "masterHash": "74d10284244cddf7188e129a06a26d976fadb9fb8216be19b88b05fdd76bd9df",
+        "masterRect": {
+          "x": 640,
+          "y": 225,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -1,
+          "verticalFit": {
+            "sourceY": 85,
+            "targetY": 95,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_right_attack_0",
+      "label": "hero_zhoubo_demon_right_attack_0",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_right_attack_0.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_right_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "e153f96e993d4d0a0610bd2710621dd12a5da40d6197fe9523c5d500bfdfbdb8",
+        "outputHash": "e153f96e993d4d0a0610bd2710621dd12a5da40d6197fe9523c5d500bfdfbdb8",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-right.png",
+        "masterHash": "74d10284244cddf7188e129a06a26d976fadb9fb8216be19b88b05fdd76bd9df",
+        "masterRect": {
+          "x": 960,
+          "y": 225,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "verticalFit": {
+            "sourceY": 85,
+            "targetY": 95,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_right_attack_1",
+      "label": "hero_zhoubo_demon_right_attack_1",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_right_attack_1.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_right_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "62a9ae82ef194205c75033b90f4e33ceeacba9e699d4a9172c4bf6aa5676b0d2",
+        "outputHash": "62a9ae82ef194205c75033b90f4e33ceeacba9e699d4a9172c4bf6aa5676b0d2",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-right.png",
+        "masterHash": "74d10284244cddf7188e129a06a26d976fadb9fb8216be19b88b05fdd76bd9df",
+        "masterRect": {
+          "x": 0,
+          "y": 450,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "verticalFit": {
+            "sourceY": 85,
+            "targetY": 95,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_right_attack_2",
+      "label": "hero_zhoubo_demon_right_attack_2",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_right_attack_2.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_right_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "92f4b4716994bce646d4d37fa171d4e74229ddfe503b5d05e0775d698d20ab14",
+        "outputHash": "92f4b4716994bce646d4d37fa171d4e74229ddfe503b5d05e0775d698d20ab14",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-right.png",
+        "masterHash": "74d10284244cddf7188e129a06a26d976fadb9fb8216be19b88b05fdd76bd9df",
+        "masterRect": {
+          "x": 320,
+          "y": 450,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "verticalFit": {
+            "sourceY": 85,
+            "targetY": 95,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_right_attack_3",
+      "label": "hero_zhoubo_demon_right_attack_3",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_right_attack_3.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_right_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "4f57f7e9175be027158da04e5fac601ba073b02fffe68ef11388c994e170e94e",
+        "outputHash": "4f57f7e9175be027158da04e5fac601ba073b02fffe68ef11388c994e170e94e",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-right.png",
+        "masterHash": "74d10284244cddf7188e129a06a26d976fadb9fb8216be19b88b05fdd76bd9df",
+        "masterRect": {
+          "x": 640,
+          "y": 450,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "verticalFit": {
+            "sourceY": 85,
+            "targetY": 95,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_right_attack_4",
+      "label": "hero_zhoubo_demon_right_attack_4",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_right_attack_4.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_right_attack_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "b5be4e9186869a1882aa0242e18e0d745aafea79e5e8e7ce6e8f56132a5be482",
+        "outputHash": "b5be4e9186869a1882aa0242e18e0d745aafea79e5e8e7ce6e8f56132a5be482",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-right.png",
+        "masterHash": "74d10284244cddf7188e129a06a26d976fadb9fb8216be19b88b05fdd76bd9df",
+        "masterRect": {
+          "x": 960,
+          "y": 450,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "verticalFit": {
+            "sourceY": 85,
+            "targetY": 95,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_up_idle",
+      "label": "hero_zhoubo_demon_up_idle",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_up_idle.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_up_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "31fd54783cb6079b50ace7421f98bfa9d9473ce6aba11386472b760e40f058d9",
+        "outputHash": "31fd54783cb6079b50ace7421f98bfa9d9473ce6aba11386472b760e40f058d9",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-up.png",
+        "masterHash": "d50ead7eecb3f69dbd60589104ed0ca52a2d79966a318495484d56383dd5c2d0",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": 1,
+          "verticalFit": {
+            "sourceY": 83,
+            "targetY": 94,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_up_walk_0",
+      "label": "hero_zhoubo_demon_up_walk_0",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_up_walk_0.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_up_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "62c24c8a72d452b1ce8bbee5e4ad8ac59817aecdd73b67e79aadd867f55f2410",
+        "outputHash": "62c24c8a72d452b1ce8bbee5e4ad8ac59817aecdd73b67e79aadd867f55f2410",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-up.png",
+        "masterHash": "d50ead7eecb3f69dbd60589104ed0ca52a2d79966a318495484d56383dd5c2d0",
+        "masterRect": {
+          "x": 320,
+          "y": 0,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -1,
+          "verticalFit": {
+            "sourceY": 83,
+            "targetY": 94,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_up_walk_1",
+      "label": "hero_zhoubo_demon_up_walk_1",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_up_walk_1.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_up_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "8311bb6b064ff00db3d526013ad92bf007f90fb714ea78903e062a70feb87630",
+        "outputHash": "8311bb6b064ff00db3d526013ad92bf007f90fb714ea78903e062a70feb87630",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-up.png",
+        "masterHash": "d50ead7eecb3f69dbd60589104ed0ca52a2d79966a318495484d56383dd5c2d0",
+        "masterRect": {
+          "x": 640,
+          "y": 0,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": 1,
+          "verticalFit": {
+            "sourceY": 83,
+            "targetY": 94,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_up_walk_2",
+      "label": "hero_zhoubo_demon_up_walk_2",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_up_walk_2.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_up_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "8940d947292a22f6fd81cd745e90364f5a0ff07498a66b44b0b54d6f2d717abf",
+        "outputHash": "8940d947292a22f6fd81cd745e90364f5a0ff07498a66b44b0b54d6f2d717abf",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-up.png",
+        "masterHash": "d50ead7eecb3f69dbd60589104ed0ca52a2d79966a318495484d56383dd5c2d0",
+        "masterRect": {
+          "x": 960,
+          "y": 0,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "verticalFit": {
+            "sourceY": 83,
+            "targetY": 94,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_up_walk_3",
+      "label": "hero_zhoubo_demon_up_walk_3",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_up_walk_3.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_up_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "36cb4cf5e85d7661a2b17d123914f0933c2298b45fc2e31f12942e2f3eab27ab",
+        "outputHash": "36cb4cf5e85d7661a2b17d123914f0933c2298b45fc2e31f12942e2f3eab27ab",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-up.png",
+        "masterHash": "d50ead7eecb3f69dbd60589104ed0ca52a2d79966a318495484d56383dd5c2d0",
+        "masterRect": {
+          "x": 0,
+          "y": 225,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -1,
+          "verticalFit": {
+            "sourceY": 83,
+            "targetY": 94,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_up_walk_4",
+      "label": "hero_zhoubo_demon_up_walk_4",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_up_walk_4.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_up_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "7766b6da23cb9ee546a70136327b9d2afaf3e12f860ce641c5dee86d9793bd94",
+        "outputHash": "7766b6da23cb9ee546a70136327b9d2afaf3e12f860ce641c5dee86d9793bd94",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-up.png",
+        "masterHash": "d50ead7eecb3f69dbd60589104ed0ca52a2d79966a318495484d56383dd5c2d0",
+        "masterRect": {
+          "x": 320,
+          "y": 225,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "dy": -1,
+          "verticalFit": {
+            "sourceY": 83,
+            "targetY": 94,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_up_walk_5",
+      "label": "hero_zhoubo_demon_up_walk_5",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_up_walk_5.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_up_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "ba2455537d3eb4b0e5c43b06507cde9365bb866f085f10e808c93c04ed246002",
+        "outputHash": "ba2455537d3eb4b0e5c43b06507cde9365bb866f085f10e808c93c04ed246002",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-up.png",
+        "masterHash": "d50ead7eecb3f69dbd60589104ed0ca52a2d79966a318495484d56383dd5c2d0",
+        "masterRect": {
+          "x": 640,
+          "y": 225,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "verticalFit": {
+            "sourceY": 83,
+            "targetY": 94,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_up_attack_0",
+      "label": "hero_zhoubo_demon_up_attack_0",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_up_attack_0.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_up_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "17ca1d666d6631e2bfb6bf40682909f90dd935ad09481d1179a52570d4e3899e",
+        "outputHash": "17ca1d666d6631e2bfb6bf40682909f90dd935ad09481d1179a52570d4e3899e",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-up.png",
+        "masterHash": "d50ead7eecb3f69dbd60589104ed0ca52a2d79966a318495484d56383dd5c2d0",
+        "masterRect": {
+          "x": 960,
+          "y": 225,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "verticalFit": {
+            "sourceY": 83,
+            "targetY": 94,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_up_attack_1",
+      "label": "hero_zhoubo_demon_up_attack_1",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_up_attack_1.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_up_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "bf7fd097cd1004774423b7fd1421eac9db085497cc521383413a058c72f43843",
+        "outputHash": "bf7fd097cd1004774423b7fd1421eac9db085497cc521383413a058c72f43843",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-up.png",
+        "masterHash": "d50ead7eecb3f69dbd60589104ed0ca52a2d79966a318495484d56383dd5c2d0",
+        "masterRect": {
+          "x": 0,
+          "y": 450,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "verticalFit": {
+            "sourceY": 83,
+            "targetY": 94,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_up_attack_2",
+      "label": "hero_zhoubo_demon_up_attack_2",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_up_attack_2.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_up_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "fefc405804edc9f89d9c47ca2d13f2bc9e3f40c4050817f0536dc865968aea05",
+        "outputHash": "fefc405804edc9f89d9c47ca2d13f2bc9e3f40c4050817f0536dc865968aea05",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-up.png",
+        "masterHash": "d50ead7eecb3f69dbd60589104ed0ca52a2d79966a318495484d56383dd5c2d0",
+        "masterRect": {
+          "x": 320,
+          "y": 450,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "verticalFit": {
+            "sourceY": 83,
+            "targetY": 94,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_up_attack_3",
+      "label": "hero_zhoubo_demon_up_attack_3",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_up_attack_3.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_up_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "7fa346cc7bb5142acc0ccda9de98ead60d1165b43467c93df197ab1e27abaedf",
+        "outputHash": "7fa346cc7bb5142acc0ccda9de98ead60d1165b43467c93df197ab1e27abaedf",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-up.png",
+        "masterHash": "d50ead7eecb3f69dbd60589104ed0ca52a2d79966a318495484d56383dd5c2d0",
+        "masterRect": {
+          "x": 640,
+          "y": 450,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "verticalFit": {
+            "sourceY": 83,
+            "targetY": 94,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "hero_zhoubo_demon_up_attack_4",
+      "label": "hero_zhoubo_demon_up_attack_4",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/hero_zhoubo_demon_up_attack_4.png",
+      "width": 240,
+      "height": 180,
+      "pivot": {
+        "x": 120,
+        "y": 153
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/hero_zhoubo_demon_up_attack_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "762c2dfd9e142c651628fb2eb5f34da5ca4c0907049dad5eff222d31c8441f4b",
+        "outputHash": "762c2dfd9e142c651628fb2eb5f34da5ca4c0907049dad5eff222d31c8441f4b",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/demon-up.png",
+        "masterHash": "d50ead7eecb3f69dbd60589104ed0ca52a2d79966a318495484d56383dd5c2d0",
+        "masterRect": {
+          "x": 960,
+          "y": 450,
+          "w": 320,
+          "h": 225
+        },
+        "registration": {
+          "verticalFit": {
+            "sourceY": 83,
+            "targetY": 94,
+            "fixedY": 153
+          }
+        }
+      }
+    },
+    {
+      "id": "portrait_hero_zhoubo_full",
+      "label": "portrait_hero_zhoubo_full",
+      "category": "characters",
+      "categoryLabel": "尿皇点周博",
+      "path": "runtime/characters/portrait_hero_zhoubo_full.png",
+      "width": 336,
+      "height": 400,
+      "pivot": {
+        "x": 0,
+        "y": 0
+      },
+      "sourceSheet": "source/rendered2d/production/zhoubo/frames/portrait_hero_zhoubo_full.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 400
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 400
+      },
+      "nineSlice": null,
+      "mapping": "zhoubo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "周博普通和恶魔整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "6cbb5434e799d23671adb6d49552c4062823ec91d423be826e14d8c80a324322",
+        "outputHash": "6cbb5434e799d23671adb6d49552c4062823ec91d423be826e14d8c80a324322",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhoubo/masters/human-portrait.png",
+        "masterHash": "46642e2fe5f23f03e419333796505935a25e5521025661b5cfe9e9e3b2af0d2a",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 768,
+          "h": 1024
+        }
+      }
     }
   ],
   "animations": {
@@ -37405,6 +42813,453 @@
         },
         "trimPolicy": "atlas_trim_restore_source_canvas",
         "contactFrame": 1
+      },
+      {
+        "id": "hero_longlong_down_walk",
+        "frameIds": [
+          "hero_longlong_down_walk_0",
+          "hero_longlong_down_walk_1",
+          "hero_longlong_down_walk_2",
+          "hero_longlong_down_walk_3",
+          "hero_longlong_down_walk_4",
+          "hero_longlong_down_walk_5"
+        ],
+        "fps": 6,
+        "frameCount": 6,
+        "loop": true,
+        "restFrame": "hero_longlong_down_idle",
+        "category": "characters",
+        "mapping": "longlong",
+        "canvas": {
+          "w": 168,
+          "h": 152
+        },
+        "pivot": {
+          "x": 84,
+          "y": 137
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "travel",
+        "stridePixels": 42
+      },
+      {
+        "id": "hero_longlong_down_attack",
+        "frameIds": [
+          "hero_longlong_down_attack_0",
+          "hero_longlong_down_attack_1",
+          "hero_longlong_down_attack_2",
+          "hero_longlong_down_attack_3",
+          "hero_longlong_down_attack_4"
+        ],
+        "fps": 6.666666666666667,
+        "frameCount": 5,
+        "loop": false,
+        "restFrame": "hero_longlong_down_attack_0",
+        "category": "characters",
+        "mapping": "longlong",
+        "canvas": {
+          "w": 168,
+          "h": 152
+        },
+        "pivot": {
+          "x": 84,
+          "y": 137
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "battle",
+        "contactFrame": 2
+      },
+      {
+        "id": "hero_longlong_right_walk",
+        "frameIds": [
+          "hero_longlong_right_walk_0",
+          "hero_longlong_right_walk_1",
+          "hero_longlong_right_walk_2",
+          "hero_longlong_right_walk_3",
+          "hero_longlong_right_walk_4",
+          "hero_longlong_right_walk_5"
+        ],
+        "fps": 6,
+        "frameCount": 6,
+        "loop": true,
+        "restFrame": "hero_longlong_right_idle",
+        "category": "characters",
+        "mapping": "longlong",
+        "canvas": {
+          "w": 168,
+          "h": 152
+        },
+        "pivot": {
+          "x": 84,
+          "y": 137
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "travel",
+        "stridePixels": 42
+      },
+      {
+        "id": "hero_longlong_right_attack",
+        "frameIds": [
+          "hero_longlong_right_attack_0",
+          "hero_longlong_right_attack_1",
+          "hero_longlong_right_attack_2",
+          "hero_longlong_right_attack_3",
+          "hero_longlong_right_attack_4"
+        ],
+        "fps": 6.666666666666667,
+        "frameCount": 5,
+        "loop": false,
+        "restFrame": "hero_longlong_right_attack_0",
+        "category": "characters",
+        "mapping": "longlong",
+        "canvas": {
+          "w": 168,
+          "h": 152
+        },
+        "pivot": {
+          "x": 84,
+          "y": 137
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "battle",
+        "contactFrame": 2
+      },
+      {
+        "id": "hero_longlong_up_walk",
+        "frameIds": [
+          "hero_longlong_up_walk_0",
+          "hero_longlong_up_walk_1",
+          "hero_longlong_up_walk_2",
+          "hero_longlong_up_walk_3",
+          "hero_longlong_up_walk_4",
+          "hero_longlong_up_walk_5"
+        ],
+        "fps": 6,
+        "frameCount": 6,
+        "loop": true,
+        "restFrame": "hero_longlong_up_idle",
+        "category": "characters",
+        "mapping": "longlong",
+        "canvas": {
+          "w": 168,
+          "h": 152
+        },
+        "pivot": {
+          "x": 84,
+          "y": 137
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "travel",
+        "stridePixels": 42
+      },
+      {
+        "id": "hero_longlong_up_attack",
+        "frameIds": [
+          "hero_longlong_up_attack_0",
+          "hero_longlong_up_attack_1",
+          "hero_longlong_up_attack_2",
+          "hero_longlong_up_attack_3",
+          "hero_longlong_up_attack_4"
+        ],
+        "fps": 6.666666666666667,
+        "frameCount": 5,
+        "loop": false,
+        "restFrame": "hero_longlong_up_attack_0",
+        "category": "characters",
+        "mapping": "longlong",
+        "canvas": {
+          "w": 168,
+          "h": 152
+        },
+        "pivot": {
+          "x": 84,
+          "y": 137
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "battle",
+        "contactFrame": 2
+      },
+      {
+        "id": "hero_longlong_dance",
+        "frameIds": [
+          "hero_longlong_dance_00",
+          "hero_longlong_dance_04",
+          "hero_longlong_dance_07",
+          "hero_longlong_dance_11",
+          "hero_longlong_dance_14",
+          "hero_longlong_dance_17",
+          "hero_longlong_dance_19",
+          "hero_longlong_dance_23",
+          "hero_longlong_dance_26",
+          "hero_longlong_dance_30",
+          "hero_longlong_dance_35",
+          "hero_longlong_dance_38"
+        ],
+        "fps": 2.4,
+        "frameCount": 12,
+        "loop": false,
+        "restFrame": "hero_longlong_dance_00",
+        "category": "characters",
+        "mapping": "longlong",
+        "canvas": {
+          "w": 168,
+          "h": 152
+        },
+        "pivot": {
+          "x": 84,
+          "y": 137
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "battle"
+      },
+      {
+        "id": "hero_zhoubo_down_walk",
+        "frameIds": [
+          "hero_zhoubo_down_walk_0",
+          "hero_zhoubo_down_walk_1",
+          "hero_zhoubo_down_walk_2",
+          "hero_zhoubo_down_walk_3",
+          "hero_zhoubo_down_walk_4",
+          "hero_zhoubo_down_walk_5"
+        ],
+        "fps": 6,
+        "frameCount": 6,
+        "loop": true,
+        "restFrame": "hero_zhoubo_down_idle",
+        "mapping": "zhoubo",
+        "category": "characters",
+        "canvas": {
+          "w": 240,
+          "h": 180
+        },
+        "pivot": {
+          "x": 120,
+          "y": 153
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "travel",
+        "stridePixels": 42
+      },
+      {
+        "id": "hero_zhoubo_right_walk",
+        "frameIds": [
+          "hero_zhoubo_right_walk_0",
+          "hero_zhoubo_right_walk_1",
+          "hero_zhoubo_right_walk_2",
+          "hero_zhoubo_right_walk_3",
+          "hero_zhoubo_right_walk_4",
+          "hero_zhoubo_right_walk_5"
+        ],
+        "fps": 6,
+        "frameCount": 6,
+        "loop": true,
+        "restFrame": "hero_zhoubo_right_idle",
+        "mapping": "zhoubo",
+        "category": "characters",
+        "canvas": {
+          "w": 240,
+          "h": 180
+        },
+        "pivot": {
+          "x": 120,
+          "y": 153
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "travel",
+        "stridePixels": 42
+      },
+      {
+        "id": "hero_zhoubo_up_walk",
+        "frameIds": [
+          "hero_zhoubo_up_walk_0",
+          "hero_zhoubo_up_walk_1",
+          "hero_zhoubo_up_walk_2",
+          "hero_zhoubo_up_walk_3",
+          "hero_zhoubo_up_walk_4",
+          "hero_zhoubo_up_walk_5"
+        ],
+        "fps": 6,
+        "frameCount": 6,
+        "loop": true,
+        "restFrame": "hero_zhoubo_up_idle",
+        "mapping": "zhoubo",
+        "category": "characters",
+        "canvas": {
+          "w": 240,
+          "h": 180
+        },
+        "pivot": {
+          "x": 120,
+          "y": 153
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "travel",
+        "stridePixels": 42
+      },
+      {
+        "id": "hero_zhoubo_demon_down_walk",
+        "frameIds": [
+          "hero_zhoubo_demon_down_walk_0",
+          "hero_zhoubo_demon_down_walk_1",
+          "hero_zhoubo_demon_down_walk_2",
+          "hero_zhoubo_demon_down_walk_3",
+          "hero_zhoubo_demon_down_walk_4",
+          "hero_zhoubo_demon_down_walk_5"
+        ],
+        "fps": 6,
+        "frameCount": 6,
+        "loop": true,
+        "restFrame": "hero_zhoubo_demon_down_idle",
+        "mapping": "zhoubo",
+        "category": "characters",
+        "canvas": {
+          "w": 240,
+          "h": 180
+        },
+        "pivot": {
+          "x": 120,
+          "y": 153
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "travel",
+        "stridePixels": 42
+      },
+      {
+        "id": "hero_zhoubo_demon_down_attack",
+        "frameIds": [
+          "hero_zhoubo_demon_down_attack_0",
+          "hero_zhoubo_demon_down_attack_1",
+          "hero_zhoubo_demon_down_attack_2",
+          "hero_zhoubo_demon_down_attack_3",
+          "hero_zhoubo_demon_down_attack_4"
+        ],
+        "fps": 6.666666666666667,
+        "frameCount": 5,
+        "loop": false,
+        "restFrame": "hero_zhoubo_demon_down_idle",
+        "mapping": "zhoubo",
+        "category": "characters",
+        "canvas": {
+          "w": 240,
+          "h": 180
+        },
+        "pivot": {
+          "x": 120,
+          "y": 153
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "battle",
+        "contactFrame": 2
+      },
+      {
+        "id": "hero_zhoubo_demon_right_walk",
+        "frameIds": [
+          "hero_zhoubo_demon_right_walk_0",
+          "hero_zhoubo_demon_right_walk_1",
+          "hero_zhoubo_demon_right_walk_2",
+          "hero_zhoubo_demon_right_walk_3",
+          "hero_zhoubo_demon_right_walk_4",
+          "hero_zhoubo_demon_right_walk_5"
+        ],
+        "fps": 6,
+        "frameCount": 6,
+        "loop": true,
+        "restFrame": "hero_zhoubo_demon_right_idle",
+        "mapping": "zhoubo",
+        "category": "characters",
+        "canvas": {
+          "w": 240,
+          "h": 180
+        },
+        "pivot": {
+          "x": 120,
+          "y": 153
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "travel",
+        "stridePixels": 42
+      },
+      {
+        "id": "hero_zhoubo_demon_right_attack",
+        "frameIds": [
+          "hero_zhoubo_demon_right_attack_0",
+          "hero_zhoubo_demon_right_attack_1",
+          "hero_zhoubo_demon_right_attack_2",
+          "hero_zhoubo_demon_right_attack_3",
+          "hero_zhoubo_demon_right_attack_4"
+        ],
+        "fps": 6.666666666666667,
+        "frameCount": 5,
+        "loop": false,
+        "restFrame": "hero_zhoubo_demon_right_idle",
+        "mapping": "zhoubo",
+        "category": "characters",
+        "canvas": {
+          "w": 240,
+          "h": 180
+        },
+        "pivot": {
+          "x": 120,
+          "y": 153
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "battle",
+        "contactFrame": 2
+      },
+      {
+        "id": "hero_zhoubo_demon_up_walk",
+        "frameIds": [
+          "hero_zhoubo_demon_up_walk_0",
+          "hero_zhoubo_demon_up_walk_1",
+          "hero_zhoubo_demon_up_walk_2",
+          "hero_zhoubo_demon_up_walk_3",
+          "hero_zhoubo_demon_up_walk_4",
+          "hero_zhoubo_demon_up_walk_5"
+        ],
+        "fps": 6,
+        "frameCount": 6,
+        "loop": true,
+        "restFrame": "hero_zhoubo_demon_up_idle",
+        "mapping": "zhoubo",
+        "category": "characters",
+        "canvas": {
+          "w": 240,
+          "h": 180
+        },
+        "pivot": {
+          "x": 120,
+          "y": 153
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "travel",
+        "stridePixels": 42
+      },
+      {
+        "id": "hero_zhoubo_demon_up_attack",
+        "frameIds": [
+          "hero_zhoubo_demon_up_attack_0",
+          "hero_zhoubo_demon_up_attack_1",
+          "hero_zhoubo_demon_up_attack_2",
+          "hero_zhoubo_demon_up_attack_3",
+          "hero_zhoubo_demon_up_attack_4"
+        ],
+        "fps": 6.666666666666667,
+        "frameCount": 5,
+        "loop": false,
+        "restFrame": "hero_zhoubo_demon_up_idle",
+        "mapping": "zhoubo",
+        "category": "characters",
+        "canvas": {
+          "w": 240,
+          "h": 180
+        },
+        "pivot": {
+          "x": 120,
+          "y": 153
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "battle",
+        "contactFrame": 2
       }
     ],
     "walkDirections": {
@@ -37459,6 +43314,24 @@
         },
         "RIGHT": {
           "clip": "hero_ernan_right_walk",
+          "mirror": false
+        }
+      },
+      "hero_longlong": {
+        "UP": {
+          "clip": "hero_longlong_up_walk",
+          "mirror": false
+        },
+        "DOWN": {
+          "clip": "hero_longlong_down_walk",
+          "mirror": false
+        },
+        "LEFT": {
+          "clip": "hero_longlong_right_walk",
+          "mirror": true
+        },
+        "RIGHT": {
+          "clip": "hero_longlong_right_walk",
           "mirror": false
         }
       }

@@ -1,12 +1,15 @@
+import { ZHOUBO } from "../config/ZhouboHeroConfig";
+import { LONGLONG } from "../config/LonglongHeroConfig";
 import { WAVE_RHYTHM, heroCombatMode, heroPressureAction, straightHeroEffects, type WaveRhythm } from "../config/DefenseConfig";
 import { HERO, SONGLEI } from "../config/HeroConfig";
-import { HERO_FIELD, HERO_TACTICS, HERO_TEAM } from "../config/HeroTeamConfig";
+import { HERO_FIELD, HERO_SKILL_TACTICS, HERO_TACTICS, HERO_TEAM } from "../config/HeroTeamConfig";
 import { DELIVERY_HERO as DELIVERY } from "../config/DeliveryHeroConfig";
 import { ZHAO } from "../config/ZhaoHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { ERBAI } from "../config/ErbaiHeroConfig";
 import { XUCHAO } from "../config/XuchaoHeroConfig";
+import { type HeroDance } from "./HeroDance";
 import { ENEMIES, RULE } from "./GameConfig";
 import { fieldProfile, type FieldActor, type FieldOrder } from "./HeroScheduler";
 import { fieldThreat, type FieldThreat } from "./FieldThreat";
@@ -15,20 +18,24 @@ import { spiced } from "./ErnanSortie";
 import type { BattleRoad, RoadPoint } from "./BattleRoad";
 import type { HeroTarget } from "./HeroSortie";
 import type { HeroChoice } from "./GameState";
+import { HeroFieldTactics, type FieldImpact } from "./HeroFieldTactics";
 
 type UnitId = HeroChoice | typeof XUCHAO.summon.actorId;
 type Member = { id: UnitId; actor: FieldActor; slot: number; phase: "waiting" | "entering" | "active";
     lastTaskAt?: number; previousFoot?: RoadPoint; travel?: RoadPoint };
-type Intent = { seq: number; at: RoadPoint; hitTick: number; damage: number; score: number; until: number; rescue: boolean };
+type Intent = { seq: number; at: RoadPoint; hitTick: number; damage: number; score: number; until: number; rescue: boolean;
+    impacts?: FieldImpact[]; bonus?: number; hold?: boolean };
 type Frame = { tick: number; targets: readonly HeroTarget[]; thawAt: number; protectedThrough: number; gate: number;
-    gateDamage(target: HeroTarget): number; towerCoverage(target: HeroTarget): number };
+    gateDamage(target: HeroTarget): number; towerCoverage(target: HeroTarget): number;
+    towerHits?(threat: FieldThreat, from: number, through: number): number;
+    playerImpacts?(threats: Iterable<FieldThreat>): readonly FieldImpact[]; playerChanged?: boolean; tacticStamp?: string };
 
 /** 优先选择器。生命周期和已出手动作优先，救援可抢占走位，最后回到各自的守望点。 */
 const FIELD_TREE = ["arrival", "committedAction", "rescue", "pursuit", "role", "watch"] as const;
 const ticks = (seconds: number) => Math.ceil(seconds / RULE.step - 1e-9);
 const distance = (a: RoadPoint, b: RoadPoint) => Math.hypot(a.x - b.x, a.y - b.y);
 const footprint = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
-const isRear = (id: UnitId) => id === DELIVERY.actorId || id === ZHAO.actorId || id === XUCHAO.actorId;
+const isRear = (id: UnitId) => id === DELIVERY.actorId || id === ZHAO.actorId || id === XUCHAO.actorId || id === LONGLONG.actorId || id === ZHOUBO.actorId;
 const isPair = (id: UnitId) => id === XUCHAO.actorId || id === XUCHAO.summon.actorId;
 
 export class HeroFieldDirector {
@@ -44,14 +51,23 @@ export class HeroFieldDirector {
     private urgency = "";
     private availability = "";
     private companionSide = 1;
+    private dancing = false;
+    private tactics?: HeroFieldTactics;
+    private thawAt = 0;
+    private protectedThrough = -Infinity;
+    private tacticStamp?: string;
 
-    constructor(private readonly road: BattleRoad, roster: readonly [HeroChoice, FieldActor][], pace: number, rhythm?: WaveRhythm) {
+    constructor(private readonly road: BattleRoad, roster: readonly [HeroChoice, FieldActor][], private readonly pace: number,
+        rhythm?: WaveRhythm, private readonly dance?: HeroDance, readonly skillTactics = false) {
         const mode = heroCombatMode(rhythm ?? WAVE_RHYTHM.heroPressure);
         this.action = heroPressureAction(mode)!;
         this.effects = straightHeroEffects(mode)!;
         this.warningTicks = ticks(HERO_TACTICS.gateWarningSeconds * pace);
         this.mouth = road.pointAt(road.length);
         this.members = roster.map(([id, actor], slot) => ({ id, actor, slot, phase: "waiting" }));
+        for (const member of this.members) {
+            if (member.id === ZHOUBO.actorId) Object.assign(member.actor.position, this.watch(member));
+        }
     }
 
     visible(id: UnitId) { return this.members.some(m => m.id === id && (m.slot === 0 || m.phase !== "waiting")); }
@@ -70,9 +86,12 @@ export class HeroFieldDirector {
 
     prepare(frame: Frame) {
         const { tick } = frame;
+        let supportChanged = false;
         for (const m of this.members) {
-            if (m.phase === "waiting" && tick >= ticks(m.slot * HERO_TEAM.entrySeconds)) m.phase = "entering";
+            if (m.phase === "waiting" && tick >= ticks(m.slot * HERO_TEAM.entrySeconds))
+                m.phase = m.id === ZHOUBO.actorId ? "active" : "entering";
             if (m.phase === "entering" && distance(m.actor.position, this.mouth) <= .01) m.phase = "active";
+            if (m.phase === "active" && m.actor.advanceSupport?.(tick)) supportChanged = true;
             const here = m.actor.position;
             if (m.previousFoot && distance(here, m.previousFoot) > .01)
                 m.travel = { x: here.x - m.previousFoot.x, y: here.y - m.previousFoot.y };
@@ -82,8 +101,8 @@ export class HeroFieldDirector {
         const urgent: FieldThreat[] = [];
         for (const target of frame.targets) {
             const { enemy } = target;
-            if (enemy.hp <= 0 || enemy.progress >= this.road.length || zhaoAirborne(enemy, tick)) continue;
-            const threat = fieldThreat(this.road, target, tick, frame.thawAt, frame.gateDamage(target));
+            if (enemy.hp <= 0 || !this.skillTactics && enemy.progress >= this.road.length || zhaoAirborne(enemy, tick)) continue;
+            const threat = fieldThreat(this.road, target, tick, frame.thawAt, frame.gateDamage(target), this.dance);
             this.threats.set(enemy.seq, threat);
             if (threat.gateTick <= tick + this.warningTicks && threat.gateTick > frame.protectedThrough) urgent.push(threat);
         }
@@ -94,14 +113,28 @@ export class HeroFieldDirector {
         const urgency = urgent.slice(0, HERO_FIELD.candidates).map(t => `${t.target.enemy.seq}/${Number(t.gateDamage >= frame.gate)}`).join(",");
         const active = this.members.filter(m => m.phase === "active" && !m.actor.fieldBusy(tick));
         const availability = active.map(m => m.id).join(",");
-        if (tick < this.nextPlan && this.urgency === urgency && this.availability === availability &&
-            [...this.intents.values()].every(intent => this.threats.has(intent.seq))) return;
+        const dancing = this.dance?.active(tick) === true;
+        const changed = this.skillTactics && (supportChanged || frame.playerChanged || this.tactics?.damage.elapsed(tick) || frame.tacticStamp !== this.tacticStamp || this.protectedThrough !== frame.protectedThrough ||
+            Math.max(tick, this.thawAt) !== frame.thawAt);
+        if (!changed && dancing === this.dancing && tick < this.nextPlan && this.urgency === urgency && this.availability === availability &&
+            [...this.intents.values()].every(intent => this.threats.has(intent.seq))) {
+            this.tactics?.refresh(tick, this.threats);
+            return;
+        }
 
+        this.dancing = dancing;
         this.nextPlan = tick + ticks(HERO_TACTICS.planSeconds);
         this.urgency = urgency;
         this.availability = availability;
         const previous = new Map(this.intents);
         this.intents.clear();
+        if (this.skillTactics) {
+            this.thawAt = frame.thawAt;
+            this.protectedThrough = frame.protectedThrough;
+            this.tacticStamp = frame.tacticStamp;
+            this.planBySkill(frame, active, urgent, [...this.threats.values()].sort(dangerOrder).slice(0, HERO_FIELD.candidates), previous);
+            return;
+        }
         const booked = this.bookedDamage(tick);
         const candidates = [...this.threats.values()].sort(dangerOrder).slice(0, HERO_FIELD.candidates);
         const urgentCandidates = urgent.slice(0, HERO_FIELD.candidates);
@@ -160,6 +193,79 @@ export class HeroFieldDirector {
         }
     }
 
+    private planBySkill(frame: Frame, active: readonly Member[], urgent: readonly FieldThreat[], nearGate: readonly FieldThreat[],
+        previous: ReadonlyMap<UnitId, Intent>) {
+        const { tick } = frame;
+        const tactics = this.tactics = new HeroFieldTactics(tick, this.threats, this.pace, this.action, frame.towerHits);
+        if (frame.playerImpacts) tactics.damage.reserve("player", frame.playerImpacts(this.threats.values()));
+        for (const member of this.members) {
+            if (member.phase !== "active") continue;
+            const { actor, id } = member;
+            const hit = actor.fieldTacticalContact ? actor.fieldTacticalContact(tick) : actor.fieldContact(tick);
+            const threat = hit && this.threats.get(hit.seq);
+            if (hit && hit.tick >= tick) tactics.reserveContact(id, actor, threat, hit);
+            tactics.reserveSustained(id, actor);
+        }
+        const urgentCandidates = urgent.slice(0, HERO_FIELD.candidates);
+        const deferred = new Set(urgentCandidates.map(threat => threat.target.enemy.seq));
+        const sortedByGate = [...urgentCandidates].sort((a, b) => a.gateTick - b.gateTick || a.target.enemy.seq - b.target.enemy.seq);
+        for (let count = 0; count < HERO_TACTICS.rescueLimit; count++) {
+            let best: { member: Member; intent: Intent; score: number } | undefined;
+            const preventDefeat = new Set<number>();
+            let gateHealth = frame.gate;
+            for (const threat of sortedByGate) {
+                if (!tactics.damage.remaining(threat, threat.gateTick)) continue;
+                preventDefeat.add(threat.target.enemy.seq);
+                gateHealth -= threat.gateDamage;
+                if (gateHealth <= 0) break;
+            }
+            for (const threat of urgentCandidates) {
+                const remaining = tactics.damage.remaining(threat, threat.gateTick);
+                if (!remaining) continue;
+                for (const member of active) {
+                    if (this.intents.has(member.id)) continue;
+                    const prior = previous.get(member.id);
+                    const intent = this.place(member, threat, frame, remaining, true, prior);
+                    if (!intent) continue;
+                    let benefit = 0;
+                    for (const impact of intent.impacts ?? []) {
+                        if (!deferred.has(impact.seq)) continue;
+                        const other = this.threats.get(impact.seq)!;
+                        const hp = tactics.damage.remaining(other, other.gateTick);
+                        if (!hp) continue;
+                        const importance = gateHealth <= 0 && preventDefeat.has(impact.seq) ? 2 : 1;
+                        benefit += importance * Math.min(1, impact.damage / hp) * HERO_TACTICS.scores.lethalRescue;
+                    }
+                    const score = intent.score + benefit + 1 - (threat.gateTick - tick) / this.warningTicks;
+                    if (!best || score > best.score) best = { member, intent, score };
+                }
+            }
+            if (!best) break;
+            this.assign(best.member, best.intent, tick);
+            tactics.damage.reserve(best.member.id, best.intent.impacts ?? []);
+        }
+
+        const candidates = tactics.ordinaryCandidates(nearGate, this.mouth.x, this.road.endY - this.road.length * HERO_FIELD.engagementDepth);
+        for (const member of active) {
+            if (this.intents.has(member.id)) continue;
+            let best: Intent | undefined;
+            const prior = previous.get(member.id);
+            if (prior && !prior.rescue && tick < prior.until && !deferred.has(prior.seq) &&
+                distance(member.actor.position, prior.at) > HERO_FIELD.nearWaypoint) {
+                const threat = this.threats.get(prior.seq);
+                if (threat) best = this.place(member, threat, frame, threat.target.enemy.hp, false, prior, prior.at);
+            }
+            if (!best) for (const threat of candidates) {
+                const option = this.place(member, threat, frame, threat.target.enemy.hp, false, prior,
+                    deferred.has(threat.target.enemy.seq) ? member.actor.position : undefined);
+                if (option && (!best || option.score > best.score)) best = option;
+            }
+            if (!best) continue;
+            this.assign(member, best, tick);
+            tactics.damage.reserve(member.id, best.impacts ?? []);
+        }
+    }
+
     order(id: UnitId, tick: number): FieldOrder | undefined {
         const m = this.members.find(unit => unit.id === id);
         if (!m) return;
@@ -199,7 +305,9 @@ export class HeroFieldDirector {
         const profile = m.id === XUCHAO.summon.actorId
             ? { windup: XUCHAO.summon.reach, hit: XUCHAO.summon.reach, delay: XUCHAO.summon.windup, radius: 0, count: 0, sweep: -1 }
             : fieldProfile(m.id, m.actor, this.action, this.effects);
-        return { ...profile, delay: ticks(m.actor.fieldImpactDelay?.(tick) ?? profile.delay) };
+        const range = (m.actor.teamBoost ?? m.actor.dance)?.at(tick).range ?? 1;
+        return { ...profile, windup: profile.windup * range, hit: profile.hit * range, radius: m.actor.auraRangeAt?.(tick) ?? profile.radius * range,
+            delay: ticks(m.actor.fieldImpactDelay?.(tick) ?? profile.delay) };
     }
 
     private follow(m: Member, intent: Intent, tick: number): FieldOrder {
@@ -209,6 +317,18 @@ export class HeroFieldDirector {
         const moving = distance(here, at) > .01;
         const p = this.attack(m, tick), hit = tick + p.delay;
         const aim = threat.at(hit);
+        if (this.tactics) {
+            if (intent.hold || tick < m.actor.fieldReadyAt || !this.tactics.viable(threat, hit, m.id) ||
+                distance(here, threat.target.at) > p.windup)
+                return { at, steady: true };
+            const decideStep = moving && !intent.rescue && (intent.bonus ?? 0) > HERO_SKILL_TACTICS.earlyShotSlack &&
+                tick < intent.until && intent.hitTick > hit;
+            const assessment = this.tactics.assess(m.id, m.actor, threat, here, tick, p, true, decideStep);
+            if (decideStep && assessment && (intent.bonus ?? 0) >
+                assessment.bonus + this.sideDamageValue(m.id, seq, assessment.hits) + HERO_SKILL_TACTICS.earlyShotSlack)
+                return { at, steady: true };
+            return assessment ? { at: here, target: threat.target, aim: assessment.aim, steady: true } : { at, steady: true };
+        }
         if (tick < m.actor.fieldReadyAt || hit >= threat.gateTick || distance(here, threat.target.at) > p.windup ||
             !isRear(m.id) && distance(here, aim) > p.hit || !this.canAttack(m.id, threat, tick))
             return { at, steady: true };
@@ -233,8 +353,8 @@ export class HeroFieldDirector {
             const at = threat.at(hit.tick);
             if (hit.origin && (distance(at, hit.origin) > hit.range! || hit.facing &&
                 (at.x - hit.origin.x) * hit.facing.x + (at.y - hit.origin.y) * hit.facing.y < distance(at, hit.origin) * hit.sweep!)) continue;
-            if (hit.point && distance(at, hit.point) > (m.id === XUCHAO.actorId ? XUCHAO.wave.contactRadius : DELIVERY.directTolerance)) continue;
-            booked.set(hit.seq, (booked.get(hit.seq) ?? 0) + m.actor.damage);
+            if (hit.point && distance(at, hit.point) > (hit.range ?? (m.id === XUCHAO.actorId ? XUCHAO.wave.contactRadius : DELIVERY.directTolerance))) continue;
+            booked.set(hit.seq, (booked.get(hit.seq) ?? 0) + (hit.damage ?? m.actor.damage));
         }
         return booked;
     }
@@ -263,7 +383,12 @@ export class HeroFieldDirector {
             const at = point === here ? here : this.fit(point.x, point.y);
             const moveTicks = ticks(distance(here, at) / actor.fieldSpeed);
             const start = Math.max(tick + moveTicks, Math.ceil(actor.fieldReadyAt));
-            const contact = start + (id === XUCHAO.summon.actorId ? this.attack(m, start).delay : p.delay);
+            const contact = start + (this.skillTactics || id === XUCHAO.summon.actorId ? this.attack(m, start).delay : p.delay);
+            if (this.tactics) {
+                const intent = this.skillOption(m, threat, at, start, contact, frame, rescue, previous);
+                if (intent && (!best || intent.score > best.score)) best = intent;
+                continue;
+            }
             if (contact >= threat.gateTick || !this.canAttack(id, threat, start) ||
                 distance(at, threat.at(start)) > p.windup) continue;
             const aim = threat.at(contact);
@@ -271,7 +396,7 @@ export class HeroFieldDirector {
             // 徐超的能量波和外卖有实际落点，发射顺序与攻击执行器保持一致。
             if (id === DELIVERY.actorId && distance(aim, threat.at(start + Math.round(p.delay * DELIVERY.lead))) > p.radius) continue;
             const coverage = this.coverage(m, threat, at, aim, contact, p);
-            const damage = actor.damage;
+            const damage = actor.damage * ((actor.teamBoost ?? actor.dance)?.at(start).damage ?? 1);
             const time = (contact - tick) * RULE.step;
             const control = (id === SONGLEI.actorId || id === ZHAO.actorId) && remaining > damage &&
                 (!boss || contact >= (target.enemy.hardControlReadyAt ?? 0));
@@ -294,6 +419,40 @@ export class HeroFieldDirector {
                     ? previous.until : tick + ticks(HERO_FIELD.moveCommitSeconds), rescue };
         }
         return best;
+    }
+
+    private skillOption(m: Member, threat: FieldThreat, at: RoadPoint, start: number, contact: number, frame: Frame, rescue: boolean, previous?: Intent): Intent | undefined {
+        const { actor, id, travel } = m, { tick } = frame, here = actor.position, tactics = this.tactics!;
+        const near = distance(here, at) <= HERO_FIELD.nearWaypoint;
+        const result = tactics.assess(id, actor, threat, at, start, this.attack(m, start), near);
+        const hold = !result && !rescue && id === ZHAIYI.actorId;
+        const aura = hold ? tactics.auraValue(id, actor, at, start, near) : 0;
+        if (!result && aura <= 0) return;
+        const seq = threat.target.enemy.seq, damage = result?.hits.find(impact => impact.seq === seq)?.damage ?? 0;
+        const remaining = tactics.damage.remaining(threat, contact, id);
+        const w = HERO_FIELD.priority, role = HERO_TACTICS.scores, skill = HERO_SKILL_TACTICS;
+        const reversing = travel && !near && (at.x - here.x) * travel.x + (at.y - here.y) * travel.y < 0;
+        const time = (contact - tick) * RULE.step;
+        const coverage = result ? this.sideDamageValue(id, seq, result.hits) : 0;
+        const bonus = (result?.bonus ?? aura) + coverage;
+        const score = (rescue ? Number(damage >= remaining && remaining > 0) * skill.earlyLethal :
+            w.urgency / (1 + Math.max(0, (threat.gateTick - tick) * RULE.step)) + tactics.specialThreat(threat, contact) * role.controlOpportunity) - time * w.travel +
+            Math.min(1, damage / Math.max(1, remaining)) * w.damage + bonus * (rescue ? skill.rescueCoverage : skill.usefulCoverage) +
+            (previous?.seq === seq ? w.stick : 0) - this.spacing(m, here, at) * (rescue ? role.spacing / 3 : role.spacing) -
+            (reversing ? role.reverse * (rescue ? .3 : 1) : 0) -
+            Number(isPair(id) && (at.x - threat.target.at.x) * this.preferredSide(m) < 0) * role.flank -
+            Number(isRear(id) && !near && at.y < threat.target.at.y) * role.band;
+        return { seq, at: { ...at }, hitTick: contact, damage, score, impacts: result?.hits, bonus, hold,
+            until: previous?.seq === seq && distance(previous.at, at) <= .01 && previous.until > tick
+                ? previous.until : tick + ticks(HERO_FIELD.moveCommitSeconds), rescue };
+    }
+
+    private sideDamageValue(id: UnitId, primary: number, hits: readonly FieldImpact[]) {
+        return hits.reduce((sum, hit) => {
+            if (hit.seq === primary) return sum;
+            const other = this.threats.get(hit.seq)!;
+            return sum + Math.min(1, hit.damage / Math.max(1, this.tactics!.damage.remaining(other, hit.tick, id)));
+        }, 0);
     }
 
     private coverage(m: Member, chosen: FieldThreat, at: RoadPoint, aim: RoadPoint, time: number, p: ReturnType<HeroFieldDirector["attack"]>) {

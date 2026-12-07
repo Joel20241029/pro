@@ -38,6 +38,8 @@ export const QUICK_ENEMY_SPEED = {
     enemy_raider: 83.7, enemy_runner: 162.756, enemy_armored: 51.156, enemy_boar: 65.1, enemy_disruptor: 65.1,
     enemy_chief: 41.856, enemy_commander: 39.528, enemy_wolfking: 79.056, enemy_tuskking: 32.556, enemy_shaman: 41.856
 } as const satisfies Record<EnemyKind, number>;
+/** 用户指定的新夜移速为上版的 80%。只缩放入场速度，旧快照的速度表和单次撞门伤害共用原值。 */
+export const REDUCED_ENEMY_MOVEMENT = { rule: "REDUCED_ENEMY_MOVEMENT_V1", speedScale: .8 } as const;
 /** 铁鬃、野猪和巫医沿用重型小怪的逐波生命成长。此分类仅作用于初始血量。 */
 export const HEAVY_ORDINARY: ReadonlySet<EnemyKind> = new Set<EnemyKind>(["enemy_armored", "enemy_boar", "enemy_disruptor"]);
 /** 延续原每 12 波一场的首领节奏；调整只影响之后生成的波次。 */

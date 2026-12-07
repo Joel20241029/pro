@@ -1,3 +1,4 @@
+import { ZHOUBO } from "../config/ZhouboHeroConfig";
 import { heroCardId, migrateHeroCollection } from "./HeroCollection";
 import { summarizeFullHouseVisit } from "./VillageLifecycle";
 import { BattleSimulation, CombatFeedback } from "./BattleSimulation";
@@ -72,7 +73,7 @@ export class GameSession {
     /** 只在进入/返回/重开时更新；不会在常驻跨午夜时自动打断游戏。 */
     private visitDate: string | null = null;
     dailyRationDate: string | null = null;
-    private temporaryTest: { saves: SaveStore; settings: DeviceSettings; heroTrial: boolean } | null = null;
+    private temporaryTest: { saves: SaveStore; settings: DeviceSettings; heroTrial: boolean; zhouboTransform: boolean } | null = null;
     private mainDeviceSettings = new DeviceSettings(this.mainSaves.port);
     private get deviceSettings() { return this.temporaryTest?.settings ?? this.mainDeviceSettings; }
     get saves() { return this.temporaryTest?.saves ?? this.mainSaves; }
@@ -199,7 +200,8 @@ export class GameSession {
             if (newVillage || abandonedNight || s.phase === "NIGHT") { this.finishedBattle = null; this.combatFeedback = []; }
             this.taskCombat = s.phase === "NIGHT" && s.dailyTasks?.tasks.length ? new DailyTaskCombat() : null;
             this.battle = s.phase === "NIGHT" ? new BattleSimulation(s, this.taskCombat ?? undefined,
-                this.testEntryEnabled && this.testGateInvulnerable) : null; this.accumulator = 0;
+                this.testEntryEnabled && this.testGateInvulnerable,
+                this.testEntryEnabled && this.temporaryTest?.zhouboTransform === true) : null; this.accumulator = 0;
         } else if (mercyAccepted && this.battle) {
             const before = this.battle.feedback.length;
             this.battle.applyPaidMercy();
@@ -379,6 +381,8 @@ export class GameSession {
         }
         if (state.phase !== "DAY") return;
         const next = clone(state);
+        const zhouboTransform = action.type === "zhouboTransform";
+        const heroTrial = action.type === "hero" || zhouboTransform;
         try {
             let temporary = false;
             switch (action.type) {
@@ -402,15 +406,18 @@ export class GameSession {
                     grantTestSystems(next);
                     break;
                 case "prepare": prepareTestOpening(next); break;
-                case "hero":
-                    requireRule(heroCardId(action.hero), "测试英雄不存在");
-                    grantTestHero(next, action.hero);
-                    prepareTestOpening(next, action.hero);
-                    applyCommand(next, { type: "SET_HERO_TEAM", ids: [action.hero] });
+                case "zhouboTransform":
+                case "hero": {
+                    const hero = action.type === "hero" ? action.hero : ZHOUBO.actorId;
+                    requireRule(heroCardId(hero), "测试英雄不存在");
+                    grantTestHero(next, hero);
+                    prepareTestOpening(next, hero);
+                    applyCommand(next, { type: "SET_HERO_TEAM", ids: [hero] });
                     // 保留阵位数组形状，让寻路、驻塔校验、备战和战斗共用同一份无塔村庄副本。
                     next.towers = next.towers.map<GameState["towers"][number]>(() => ({ kind: null, level: 0, operator: null }));
                     temporary = !this.temporaryTest;
                     break;
+                }
                 case "repair": next.gate = gateCapacity(next); break;
                 default: return;
             }
@@ -424,10 +431,13 @@ export class GameSession {
                 saves.inspect();
                 const settings = new DeviceSettings(port);
                 settings.write(next.settings);
-                this.temporaryTest = { saves, settings, heroTrial: action.type === "hero" };
+                this.temporaryTest = { saves, settings, heroTrial, zhouboTransform };
                 this.submit(next, false, "CLEAN_START");
             } else {
-                if (action.type === "hero" && this.temporaryTest) this.temporaryTest.heroTrial = true;
+                if (heroTrial && this.temporaryTest) {
+                    this.temporaryTest.heroTrial = true;
+                    this.temporaryTest.zhouboTransform = zhouboTransform;
+                }
                 this.submit(next);
             }
         } catch (error) { this.error = error instanceof Error ? error.message : String(error); this.changed(); }
@@ -619,7 +629,7 @@ export class GameSession {
         // 每批人只产生一个落地事件，包括空砸；在本步结算换场前交付音效，表现信箱仍保留完整事件。
         if (this.onPatrolLanding && battle.feedback.some(event => event.type === "patrolLanding")) this.onPatrolLanding();
         if (this.onHeroHit && battle.feedback.some(event => (event.type === "heroHit" || event.type === "zhizhuoWhirl" ||
-            event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "erbaiHit" || event.type === "xuchaoHit") &&
+            event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "erbaiHit" || event.type === "xuchaoHit" || event.type === "longlongHit" || event.type === "zhouboHit") &&
             event.hurt.length)) this.onHeroHit();
         if (this.onDeliveryHit && battle.feedback.some(event => event.type === "deliveryHit")) this.onDeliveryHit();
         if (!battle.outcome) return false;

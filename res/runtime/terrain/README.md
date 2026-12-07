@@ -8,4 +8,4 @@
 
 两版配准图各有带「友谊路」木牌的合成稿。草肩木牌与落影都属于地表图页，左段木栅的村名牌属于栅栏素材。
 
-宽直道用 `straight-road-shoulders.png` 作为无文字母图。调整路沿或右侧木牌后，先运行 `node res/tools/hd2d/bake-straight-road.mjs`，再用资源构建同步 `map_scene_straight_road_v1`。主画布为 1072×1467，墙脚在主图第 949 行。生成后上、下分别加 208 和 326 行无立体物件的延展地表，墙脚在整张贴图第 1157 行。
+宽直道用 `straight-road-shoulders.png` 作为无文字母图，`road-depth-pebbles.png` 提供三组透明碎石。碎石的位置、大小和透明度在 `res/tools/hd2d/bake-straight-road.mjs` 中编辑，仅合成在城墙外侧。修改后先运行该脚本，再用资源构建同步 `map_scene_straight_road_v1`。主画布为 1072×1467，墙脚在主图第 949 行。上下分别加 208 和 326 行延展地表，墙脚在整张贴图第 1157 行。友谊路牌由场景单独绘制。

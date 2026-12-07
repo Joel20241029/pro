@@ -117,7 +117,8 @@ export class GameView {
         this.root.addChild(this.village.speechTip);
         this.village.heroTip.name = "HeroThought";
         this.village.deliveryTip.name = "DeliveryThought";
-        for (const node of [this.village.heroTip, this.village.deliveryTip, this.village.essenceArrow, this.village.essenceTip]) {
+        this.village.zhouboTip.name = "ZhouboThought";
+        for (const node of [this.village.heroTip, this.village.deliveryTip, this.village.zhouboTip, this.village.essenceArrow, this.village.essenceTip]) {
             node.mouseEnabled = false; node.visible = false; node.zIndex = 3;
             this.root.addChild(node);
         }

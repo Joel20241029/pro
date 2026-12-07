@@ -2,11 +2,16 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const read = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
 const { HeroFieldDirector } = read('game/HeroFieldDirector');
+const { FieldDamageSchedule, HeroFieldTactics } = read('game/HeroFieldTactics');
 const { fieldThreat } = read('game/FieldThreat');
 const { centeredSixTowerRoad: road, enemyPoint } = read('game/BattleRoad');
-const { HERO_FIELD } = read('config/HeroTeamConfig');
+const { HERO_BASE_DAMAGE, HERO_FIELD } = read('config/HeroTeamConfig');
+const { HERO, HERO_UNIFIED_WALK } = read('config/HeroConfig');
+const { ZHOUBO, ZHOUBO_DEMON } = read("config/ZhouboHeroConfig");
+const { appearanceSeed } = read("game/EnemySeed");
+const { SeededRandom } = read("game/SeededRandom");
 const { XUCHAO } = read('config/XuchaoHeroConfig');
-const { WAVE_RHYTHM } = read('config/DefenseConfig');
+const { WAVE_RHYTHM, heroPressureAction } = read('config/DefenseConfig');
 const { RULE } = read('game/GameConfig');
 const { BattleSimulation } = read('game/BattleSimulation');
 const { applyCommand, createGame } = read('game/VillageRules');
@@ -28,8 +33,8 @@ function actor(position, damage = 60, contact = undefined, delay = .3) {
         fieldBusy: () => !!contact, fieldContact: () => contact, fieldImpactDelay: () => delay,
         rules: { range: 250, radius: 62, splashTargets: 4 }, audience: { targets: 2 }, poseSpeed: 1, auraRadius: 120 };
 }
-function setup(roster) {
-    const field = new HeroFieldDirector(road, roster, pace, WAVE_RHYTHM.cardTuned);
+function setup(roster, skillTactics = false) {
+    const field = new HeroFieldDirector(road, roster, pace, WAVE_RHYTHM.cardTuned, undefined, skillTactics);
     const positions = roster.map(([, unit]) => ({ ...unit.position }));
     for (const [, unit] of roster) Object.assign(unit.position, road.pointAt(road.length));
     prepare(field, [], { tick: 119 });
@@ -49,6 +54,75 @@ test('gate forecast counts freezes, paralysis and expiring slows on the correct 
     assert(predicted.at(tick + 3).y > enemy.at.y);
     const crossing = target(2, 0);
     assert.equal(fieldThreat(road, crossing, tick, tick + 9, 9).gateTick, tick);
+});
+
+test('V5 checks a damage reservation at the requested step and in engine order', () => {
+    const enemy = target(10, 25, 0, 60);
+    const threat = fieldThreat(road, enemy, tick, tick, 10);
+    const schedule = new FieldDamageSchedule();
+    schedule.reserve('Hero:longlong', [{ seq: 10, tick: tick + 2, damage: 40 }]);
+    schedule.reserve('player', [{ seq: 10, tick: tick + 2, damage: 20 }]);
+    assert.equal(schedule.remaining(threat, tick + 1), 60);
+    assert.equal(schedule.remaining(threat, tick + 2, 'Hero:songlei'), 60);
+    assert.equal(schedule.remaining(threat, tick + 2), 0);
+});
+
+test('V5 can use a previously thrown paper bag on side targets even when the main target misses the direct radius', () => {
+    const fragile = target(10, 25, .2, 18), beside = target(11, 25, -.2, 18);
+    const targets = [fragile, beside].map(t => fieldThreat(road, t, tick, tick, 10));
+    const space = new HeroFieldTactics(tick, new Map(targets.map(t => [t.target.enemy.seq, t])), pace, heroPressureAction(WAVE_RHYTHM.cardTuned));
+    const unit = actor(yard(360), 40);
+    unit.rules.splashRatio = .5;
+    unit.rules.radius = 15;
+    space.reserveContact('Hero:delivery', unit, targets[0], { seq: 10, tick: tick + 1, point: targets[1].at(tick + 1), range: 28, damage: 40 });
+    assert.equal(space.damage.remaining(targets[0], tick + 2), 18);
+    assert.equal(space.damage.remaining(targets[1], tick + 2), 0);
+    const afterDeath = new HeroFieldTactics(tick, new Map([[11, targets[1]]]), pace, heroPressureAction(WAVE_RHYTHM.cardTuned));
+    afterDeath.reserveContact('Hero:delivery', unit, undefined, { seq: 10, tick: tick + 1, point: targets[1].at(tick + 1), range: 28, damage: 40 });
+    assert.equal(afterDeath.damage.remaining(targets[1], tick + 2), 0);
+});
+
+test('V5 computes bottle splash using each target’s damage multiplier', () => {
+    const targets = [target(10, 38, 0, 500, 0, { kind: 'enemy_chief' }), target(11, 32, 0, 76, 0)]
+        .map(t => fieldThreat(road, t, tick, tick, 10));
+    const action = heroPressureAction(WAVE_RHYTHM.cardTuned);
+    const space = new HeroFieldTactics(tick, new Map(targets.map(t => [t.target.enemy.seq, t])), pace, action);
+    const unit = actor(yard(360, 80), 100);
+    unit.fieldTacticalDamage = (enemy, _tick, _boost, ratio = 1) => Math.floor((enemy.kind === 'enemy_chief' ? 160 : 100) * ratio);
+    const result = space.assess('Hero:zhizhuo', unit, targets[0], unit.position, tick,
+        { windup: 80, hit: 100, delay: 5, radius: 0, count: 2, sweep: .42 }, true);
+    assert.deepEqual(result.hits.map(hit => hit.damage), [160, Math.floor(100 * action.meleeSideDamage)]);
+});
+
+test('V5 keeps Zhao’s windup reservation at legal cast distance outside the splash radius', () => {
+    const targetPoint = target(16, 40, 0, 140, 0);
+    const threat = fieldThreat(road, targetPoint, tick, tick, 10);
+    const action = heroPressureAction(WAVE_RHYTHM.cardTuned);
+    const space = new HeroFieldTactics(tick, new Map([[16, threat]]), pace, action);
+    const unit = actor({ x: targetPoint.at.x, y: targetPoint.at.y - action.zhaoSplashRadius - 20 }, 160);
+    const { DELIVERY_HERO } = read('config/DeliveryHeroConfig');
+    space.reserveContact('Hero:zhaoliang', unit, threat, { seq: 16, tick: tick + 8, release: tick + 3,
+        origin: unit.position, range: DELIVERY_HERO.directTolerance, damage: 160 });
+    assert.equal(space.damage.remaining(threat, tick + 8), 0);
+});
+
+test('V5 uses actor-specific contact rules on the crossing step and preserves two-sided rescue', () => {
+    const near = target(12, 10, 0, 20, 100);
+    const threat = fieldThreat(road, near, tick, tick, 10);
+    const space = new HeroFieldTactics(tick, new Map([[12, threat]]), pace, heroPressureAction(WAVE_RHYTHM.cardTuned));
+    assert.equal(space.viable(threat, threat.gateTick, 'Hero:delivery'), false);
+    assert.equal(space.viable(threat, threat.gateTick, 'Hero:zhaoliang'), false);
+    assert.equal(space.viable(threat, threat.gateTick, 'Hero:longlong'), true);
+    assert.equal(space.viable(threat, threat.gateTick, XUCHAO.actorId), true);
+
+    const left = target(21, 65, -.35), right = target(22, 75, .35);
+    const leftActor = actor(yard(left.at.x), 60, undefined, .15);
+    const rightActor = actor(yard(right.at.x), 60, undefined, .15);
+    leftActor.rules.range = rightActor.rules.range = 85;
+    const field = setup([['Hero:delivery', leftActor], ['Hero:zhaoliang', rightActor]], true);
+    prepare(field, [left, right]);
+    assert.deepEqual([...field.intents].filter(([, i]) => i.rescue).map(([id, i]) => [id, i.seq]),
+        [['Hero:delivery', 21], ['Hero:zhaoliang', 22]]);
 });
 
 test('a lethal direct hit assigns only one rescuer, while two lanes can ask for different heroes', () => {
@@ -108,7 +182,7 @@ test('new nights replay actor positions, target reservations and feedback determ
     applyCommand(state, { type: 'SET_HERO_TEAM', ids: [XUCHAO.actorId, 'Hero:ernan', 'Hero:erbai'] });
     applyCommand(state, { type: 'NIGHT' });
     validateState(state);
-    assert.equal(state.night.heroFieldRules, HERO_FIELD.tacticalRules);
+    assert.equal(state.night.heroFieldRules, HERO_FIELD.skillTacticsRules);
     const a = new BattleSimulation(state), b = new BattleSimulation(JSON.parse(JSON.stringify(state)));
     assert(a.scheduler instanceof HeroFieldDirector);
     for (let n = 0; n < 1300 && !a.outcome; n++) {
@@ -120,6 +194,51 @@ test('new nights replay actor positions, target reservations and feedback determ
     }
     const previous = structuredClone(state);
     previous.night.heroFieldRules = HERO_FIELD.continuousRules;
+    delete previous.night.heroMovementRules;
     validateState(previous);
     assert(!(new BattleSimulation(previous).scheduler instanceof HeroFieldDirector));
+});
+
+test('new nights move every hero and the independent summon at Zhizhuo’s actual speed', () => {
+    const heroes = Object.keys(HERO_BASE_DAMAGE);
+    const exact = (value, want) => Math.abs(value - want) < 1e-8;
+    const sampled = new Set();
+    for (let index = 0; index < heroes.length; index += 3) {
+        const ids = heroes.slice(index, index + 3);
+        const state = createGame(43);
+        setTestWave(state, 36);
+        grantTestHeroes(state);
+        prepareTestOpening(state, ids[0]);
+        applyCommand(state, { type: 'SET_HERO_TEAM', ids });
+        applyCommand(state, { type: 'NIGHT' });
+        assert.equal(state.night.heroMovementRules, HERO_UNIFIED_WALK);
+        validateState(state);
+        if (ids.includes(ZHOUBO.actorId)) {
+            let world = 0;
+            while (new SeededRandom(appearanceSeed(ZHOUBO_DEMON.randomDomain, world, state.day)).range(100) >= ZHOUBO_DEMON.chancePercent)
+                world++;
+            state.rng.world = world;
+        }
+        const b = new BattleSimulation(state, undefined, true);
+        const maxStep = HERO.steadyMovement.walk * RULE.step;
+        for (let n = 0; n < 1600 && !b.outcome; n++) {
+            const before = new Map(b.scheduler.members.map(m => [m.id, { ...m.actor.position }]));
+            b.step();
+            for (const { id, actor } of b.scheduler.members) {
+                assert(exact(actor.fieldSpeed, HERO.steadyMovement.walk), id);
+                if (!before.has(id)) continue;
+                const moved = gap(before.get(id), actor.position);
+                assert(moved - maxStep < 1e-8, `${id}: ${moved} exceeds ${maxStep}`);
+                if (exact(moved, maxStep)) sampled.add(id);
+            }
+        }
+        if (ids.includes(XUCHAO.actorId)) {
+            delete state.night.heroMovementRules;
+            validateState(state);
+            const legacy = new BattleSimulation(state);
+            assert.equal(legacy.xuchao.fieldSpeed, XUCHAO.walkSpeed);
+            assert.equal(legacy.xuchao.summonFieldActor.fieldSpeed, XUCHAO.summon.walkSpeed);
+        }
+    }
+    assert.deepEqual(sampled, new Set([...heroes, XUCHAO.summon.actorId]));
 });

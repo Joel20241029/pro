@@ -42,6 +42,7 @@ test('new blasts hurt healthy monsters by type and defeat only those whose remai
     applyCommand(s, { type: 'NIGHT' });
     const old = structuredClone(s);
     delete old.night.combatRules;
+    delete old.night.enemyMovementRules;
     for (const [snapshot, expected] of [[s, [45, 75, 0]], [old, [0, 0, 0]]]) {
         const battle = new BattleSimulation(snapshot);
         battle.enemies = ['enemy_raider', 'enemy_chief', 'enemy_armored'].map((kind, i) =>

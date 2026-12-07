@@ -1,3 +1,4 @@
+import { boostedHeroDamage, BASE_HERO_COMBAT, type HeroAttackBoost, type HeroAttackBoostSource } from "./HeroDance";
 import { walkDirection } from "../view/VillagerAppearance";
 import type { FieldContact, FieldOrder } from "./HeroScheduler";
 import { HERO_TUNING } from "../config/ZhaoHeroConfig";
@@ -54,6 +55,8 @@ export function songLeiRecruitmentReason(state: GameState) {
 
 /** Per-battle outing. Progress after the opening snapshot stays inside simulation, like the patrol. */
 export class HeroSortie {
+    teamBoost?: HeroAttackBoostSource;
+    private attackBoost: HeroAttackBoost = BASE_HERO_COMBAT;
     readonly position: RoadPoint = { ...HERO.restPoint };
     direction: Direction = "UP";
     phase: Phase = "sortie";
@@ -83,12 +86,12 @@ export class HeroSortie {
         private readonly road: BattleRoad = legacyRoad, private readonly intense: HeroCombatMode = false, fightScale = 1, movement?: number,
         whirl?: { pace: number; seed: number; day: number; rules: ZhizhuoWhirlRules },
         private readonly skillClock?: HeroSkillClock, private readonly chainChance: number = HERO_SKILLS.songlei.chance,
-        readonly singleParalysis = false, readonly singleStrike = false) {
+        readonly singleParalysis = false, readonly singleStrike = false, uniformWalkSpeed?: number) {
         const pace = extended === SLOWER_HERO_SORTIE ? HERO.slowerPace : 1;
         const legacyMovement = (extended ? HERO.extendedMovementScale : reinforced ? HERO.movementScale : 1) * pace;
         const walk = movement === undefined ? HERO.walkSpeed * legacyMovement : HERO.steadyMovement.walk * movement;
-        this.fieldSpeed = this.electric ? SONGLEI.walkSpeed * (movement ?? 1) : walk;
-        this.returnSpeed = movement === undefined ? HERO.returnSpeed * legacyMovement : HERO.steadyMovement.return * movement;
+        this.fieldSpeed = uniformWalkSpeed ?? (this.electric ? SONGLEI.walkSpeed * (movement ?? 1) : walk);
+        this.returnSpeed = uniformWalkSpeed ?? (movement === undefined ? HERO.returnSpeed * legacyMovement : HERO.steadyMovement.return * movement);
         this.sortieTicks = Math.round((team?.fightSeconds ?? (extended ? HERO.extendedSortieSeconds : HERO.sortieSeconds)) * fightScale / RULE.step);
         this.restTicks = Math.round((team?.restSeconds ?? HERO.restSeconds) / RULE.step);
         this.phaseEndsAt = this.sortieTicks;
@@ -126,14 +129,36 @@ export class HeroSortie {
     }
 
     get fieldReadyAt() { return this.nextAttackAt; }
-    fieldImpactDelay() { return this.strikeTicks[0] * RULE.step; }
+    get fieldSkillReadyAt() { return this.whirl ? this.whirlReadyAt : Infinity; }
+    get fieldWhirl() {
+        const whirl = this.whirl;
+        if (whirl) return { starts: this.whirlAt, pulse: whirl.pulse, duration: whirl.duration, radius: whirl.radius, hitEnemies: whirl.hitEnemies };
+    }
+    fieldTacticalDamage(enemy: Enemy, _tick: number, boost: HeroAttackBoost, ratio = 1) {
+        const tuned = straightHeroEffects(this.intense);
+        const damage = !this.electric && this.solo && ENEMIES[enemy.kind].boss
+            ? Math.floor(this.damage * HERO.duel.bossMultiplier * (tuned?.bottleBossBoost ?? 1)) : this.damage;
+        return boostedHeroDamage(ratio === 1 ? damage : Math.floor(damage * ratio), boost) * (this.whirl ? ZHIZHUO_WHIRL.formerHitsPerSwing : 1);
+    }
+    get whirlRangeScale() { return this.teamBoost?.at(this.whirlTick).range ?? 1; }
+    private whirlTick = 0;
+    private get swingTicks() { return Math.round(this.attackTicks / this.attackBoost.attackSpeed); }
+    private scaledStrikeTick(offset: number, speed: number) {
+        return Math.ceil(offset / speed);
+    }
+    fieldImpactDelay(tick = 0) { return this.scaledStrikeTick(this.strikeTicks[0], this.teamBoost?.at(tick).attackSpeed ?? 1) * RULE.step; }
     fieldBusy(tick: number) {
-        return this.whirlAt !== null || this.canRollWhirl(tick) || this.attackAt !== null && tick < this.attackAt + this.attackTicks;
+        return this.whirlAt !== null || this.canRollWhirl(tick) || this.attackAt !== null && tick < this.attackAt + this.swingTicks;
     }
     fieldContact(tick: number): FieldContact | undefined {
         if (this.attackAt === null) return;
-        const at = this.attackAt + (this.strikeTicks.find(offset => this.attackAt! + offset >= tick) ?? -1);
-        if (at >= tick) return { seq: this.lockedTarget!, tick: at, origin: this.position, range: (this.electric ? SONGLEI.hitRange : HERO.hitRange) * this.reach, facing: DIRECTIONS[this.direction], sweep: HERO.sweepCos };
+        const at = this.attackAt + (this.strikeTicks.map(offset => this.scaledStrikeTick(offset, this.attackBoost.attackSpeed)).find(offset => this.attackAt! + offset >= tick) ?? -1);
+        if (at >= tick) return { seq: this.lockedTarget!, tick: at, origin: this.position, range: (this.electric ? SONGLEI.hitRange : HERO.hitRange) * this.reach * this.attackBoost.range, damage: boostedHeroDamage(this.damage, this.attackBoost), facing: DIRECTIONS[this.direction], sweep: HERO.sweepCos };
+    }
+
+    fieldTacticalContact(tick: number): FieldContact | undefined {
+        const contact = this.fieldContact(tick);
+        if (contact) return { ...contact, boost: this.attackBoost };
     }
 
     advance(tick: number, targets: readonly HeroTarget[], order?: FieldOrder): HeroHit | ZhizhuoWhirlEvent | null {
@@ -154,13 +179,13 @@ export class HeroSortie {
         if (this.canRollWhirl(tick) && this.whirl!.random.range(100) < whirlChance) {
             this.attackAt = this.lockedTarget = null;
             this.whirl!.hitEnemies?.clear();
-            this.whirlAt = tick;
+            this.whirlAt = this.whirlTick = tick;
             this.motion = "whirl";
             this.motionSeconds = 0;
             return { type: "zhizhuoWhirl", phase: "start", at: { ...this.position }, hurt: [], tick };
         }
         const returnDue = !order && this.phase === "sortie" && tick >= this.phaseEndsAt;
-        const finishSwing = this.attackAt === null || tick >= this.attackAt + this.attackTicks;
+        const finishSwing = this.attackAt === null || tick >= this.attackAt + this.swingTicks;
         if (returnDue && (!this.team || finishSwing && this.team.rotation.allow("return", tick))) {
             this.phase = "returning";
             this.attackAt = null;
@@ -184,9 +209,9 @@ export class HeroSortie {
         }
         if (this.attackAt !== null) {
             const elapsed = tick - this.attackAt;
-            if (elapsed < this.attackTicks) {
-                this.motionSeconds = elapsed * HERO.attackSeconds / this.attackTicks;
-                const strike = this.strikeTicks.indexOf(elapsed);
+            if (elapsed < this.swingTicks) {
+                this.motionSeconds = elapsed * HERO.attackSeconds / this.swingTicks;
+                const strike = this.strikeTicks.findIndex(offset => this.scaledStrikeTick(offset, this.attackBoost.attackSpeed) === elapsed);
                 if (strike !== 0 && strike !== 1) return null;
                 const hit = this.strike(tick, targets, strike);
                 if (this.whirl && hit.hurt.length) this.hitThisSwing = true;
@@ -203,7 +228,7 @@ export class HeroSortie {
         if (!target) {
             this.motion = "idle";
             this.motionSeconds = 0;
-        } else if (Math.hypot(target.at.x - this.position.x, target.at.y - this.position.y) <= (this.electric ? SONGLEI.windupRange : HERO.windupRange) * this.reach) {
+        } else if (Math.hypot(target.at.x - this.position.x, target.at.y - this.position.y) <= (this.electric ? SONGLEI.windupRange : HERO.windupRange) * this.reach * (this.teamBoost?.at(tick).range ?? 1)) {
             const aim = order?.aim ?? target.at;
             this.face(aim.x - this.position.x, aim.y - this.position.y);
             if (tick < this.nextAttackAt) {
@@ -211,6 +236,7 @@ export class HeroSortie {
                 this.motionSeconds = 0;
                 return null;
             }
+            this.attackBoost = this.teamBoost?.at(tick) ?? BASE_HERO_COMBAT;
             this.attackAt = tick;
             this.hitThisSwing = false;
             this.lockedTarget = this.solo || this.electric ? target.enemy.seq : null;
@@ -224,11 +250,13 @@ export class HeroSortie {
 
     private canRollWhirl(tick: number) {
         return !!this.whirl && this.hitThisSwing && this.attackAt !== null &&
-            tick === this.attackAt + this.attackTicks && tick >= this.whirlReadyAt;
+            tick === this.attackAt + this.swingTicks && tick >= this.whirlReadyAt;
     }
 
     private advanceWhirl(tick: number, targets: readonly HeroTarget[]): ZhizhuoWhirlEvent | null {
         const whirl = this.whirl!, elapsed = tick - this.whirlAt!;
+        this.whirlTick = tick;
+        const boost = this.teamBoost?.at(tick) ?? BASE_HERO_COMBAT;
         this.motionSeconds = elapsed * RULE.step;
         // 终点先结算最后一圈命中，下一个模拟步才恢复追击或回村。
         if (elapsed >= whirl.duration) {
@@ -238,7 +266,7 @@ export class HeroSortie {
         if (elapsed % whirl.pulse !== 0) return null;
         const inRange = targets.filter(({ enemy }) => enemy.hp > 0 && !zhaoAirborne(enemy, tick))
             .map(({ enemy, at }) => ({ enemy, distance: Math.hypot(at.x - this.position.x, at.y - this.position.y) }))
-            .filter(({ distance }) => distance <= whirl.radius)
+            .filter(({ distance }) => distance <= whirl.radius * boost.range)
             .sort((a, b) => a.distance - b.distance || a.enemy.seq - b.enemy.seq);
         if (whirl.rules === ZHIZHUO_WHIRL.legacyRules) inRange.length = Math.min(inRange.length, ZHIZHUO_WHIRL.legacyTargets);
         const hitEnemies = whirl.hitEnemies;
@@ -251,7 +279,7 @@ export class HeroSortie {
         const hurt = chosen.map(({ enemy }) => {
             const boss = ENEMIES[enemy.kind].boss
                 ? HERO.duel.bossMultiplier * (straightHeroEffects(this.intense)?.bottleBossBoost ?? 1) : 1;
-            enemy.hp -= Math.floor(this.damage * ZHIZHUO_WHIRL.damageMultiplier * boss);
+            enemy.hp -= Math.floor(boostedHeroDamage(this.damage, boost) * ZHIZHUO_WHIRL.damageMultiplier * boss);
             return { ...enemy };
         });
         return { type: "zhizhuoWhirl", phase: "pulse", at: { ...this.position }, hurt, tick };
@@ -295,7 +323,7 @@ export class HeroSortie {
             if (this.electric && paralyzed(target.enemy, tick)) continue;
             const dx = target.at.x - this.position.x, dy = target.at.y - this.position.y;
             const distance = Math.hypot(dx, dy);
-            if (distance <= (this.electric ? SONGLEI.hitRange : HERO.hitRange) * this.reach && dx * forward.x + dy * forward.y >= distance * HERO.sweepCos)
+            if (distance <= (this.electric ? SONGLEI.hitRange : HERO.hitRange) * this.reach * this.attackBoost.range && dx * forward.x + dy * forward.y >= distance * HERO.sweepCos)
                 near.push({ target, distance });
         }
         near.sort((a, b) => a.distance - b.distance || a.target.enemy.seq - b.target.enemy.seq);
@@ -305,15 +333,13 @@ export class HeroSortie {
         const tuned = straightHeroEffects(this.intense);
         const hurt = chosen.map(({ target: { enemy } }, index) => {
             const boss = (this.solo || this.electric) && ENEMIES[enemy.kind].boss;
-            const damage = !this.electric && this.solo && boss ? Math.floor(this.damage * HERO.duel.bossMultiplier * (tuned?.bottleBossBoost ?? 1)) : this.damage;
-            const contactDamage = action && index > 0 ? Math.floor(damage * action.meleeSideDamage) : damage;
-            enemy.hp -= contactDamage * (this.whirl ? ZHIZHUO_WHIRL.formerHitsPerSwing : 1);
+            enemy.hp -= this.fieldTacticalDamage(enemy, tick, this.attackBoost, action && index > 0 ? action.meleeSideDamage : 1);
             const chance = tuned?.paralysisChance ?? SONGLEI.paralysis.chancePercent;
             if (!this.skillClock && this.electric && index === 0 && enemy.hp > 0 &&
                 (!this.singleParalysis || enemy.paralyzedUntil === undefined) &&
                 appearanceSeed(PARALYSIS_SEED, enemy.appearanceSeed, enemy.seq, tick, strike) % 100 < chance) {
                 enemy.paralyzedUntil = tick + Math.round((boss ? SONGLEI.paralysis.bossSeconds : SONGLEI.paralysis.seconds) / RULE.step);
-                this.nextAttackAt = this.attackAt! + this.attackTicks;
+                this.nextAttackAt = this.attackAt! + this.swingTicks;
                 this.attackAt = null;
             }
             return { ...enemy };
@@ -341,7 +367,7 @@ export class HeroSortie {
         const chain = targets.filter(target => target.enemy !== enemy && target.enemy.hp > 0 && !ENEMIES[target.enemy.kind].boss &&
             !paralyzed(target.enemy, tick) && !zhaoAirborne(target.enemy, tick))
             .map(target => ({ target, distance: Math.hypot(target.at.x - at.x, target.at.y - at.y) }))
-            .filter(target => target.distance <= skill.chainRadius)
+            .filter(target => target.distance <= skill.chainRadius * this.attackBoost.range)
             .sort((a, b) => a.distance - b.distance || a.target.enemy.seq - b.target.enemy.seq)
             .slice(0, skill.chainTargets);
         return [at, ...chain.map(({ target }) => {

@@ -1,3 +1,4 @@
+import { boostedHeroDamage, BASE_HERO_COMBAT, type HeroAttackBoost, type HeroAttackBoostSource } from "./HeroDance";
 import { XUCHAO as C, XUCHAO_DEVOUR, XUCHAO_FIELD_SUMMON, type XuchaoNight } from "../config/XuchaoHeroConfig";
 import { HERO } from "../config/HeroConfig";
 import { HERO_FIELD } from "../config/HeroTeamConfig";
@@ -14,8 +15,8 @@ import { zhaoAirborne } from "./DeliverySortie";
 import { walkDirection, type WalkDirection } from "../view/VillagerAppearance";
 
 type Body = { position: RoadPoint; direction: WalkDirection; motion: "idle" | "walk" | "attack"; motionSeconds: number; walkDistance: number };
-type Windup = { start: number; hit: number; finish: number; seq: number; aim: RoadPoint };
-export type RoundWave = { origin: RoadPoint; aim: RoadPoint; seq: number; start: number; contact: number };
+type Windup = { start: number; hit: number; finish: number; seq: number; aim: RoadPoint; boost?: HeroAttackBoost };
+export type RoundWave = { origin: RoadPoint; aim: RoadPoint; seq: number; start: number; contact: number; boost?: HeroAttackBoost };
 export type XuchaoHit = { type: "xuchaoHit"; source: "wave" | "summon"; swallowed: boolean; at: RoadPoint;
     hurt: Enemy[]; tick: number; direction: WalkDirection };
 
@@ -27,6 +28,7 @@ const bodyAt = (position: RoadPoint): Body => ({ position, direction: "UP", moti
 
 /** 两个身体共用召唤和强化生命周期，分别持有移动、动作、接触时刻和攻击冷却。 */
 export class XuchaoSortie {
+    teamBoost?: HeroAttackBoostSource;
     readonly owner = bodyAt({ ...HERO.restPoint });
     readonly summon = bodyAt({ x: HERO.restPoint.x + C.summon.offset, y: HERO.restPoint.y });
     readonly summonFieldActor: FieldActor;
@@ -45,19 +47,26 @@ export class XuchaoSortie {
 
     constructor(readonly damage: number, private readonly rules: XuchaoNight, private readonly road: BattleRoad, seed: number, day: number,
         private readonly movement = 1, private readonly skillClock?: HeroSkillClock, pace: number = NIGHT_PACE.normal,
-        private readonly percentDevour = false) {
+        private readonly percentDevour = false, private readonly uniformWalkSpeed?: number) {
         this.buffRandom = new SeededRandom(appearanceSeed(C.buff.randomDomain, seed, day));
         this.devourRandom = new SeededRandom(appearanceSeed(C.summon.randomDomain, seed, day));
         const sortie = this;
         this.summonFieldActor = {
-            position: this.summon.position, damage: rules.summonDamage, fieldSpeed: C.summon.walkSpeed * movement,
+            position: this.summon.position, damage: rules.summonDamage, fieldSpeed: uniformWalkSpeed ?? C.summon.walkSpeed * movement,
             get fieldReadyAt() { return sortie.summonReadyAt; },
+            get fieldSkillReadyAt() { return sortie.devourReadyAt; },
             fieldBusy(tick) { return sortie.summonAttack !== null && tick < sortie.summonAttack.finish; },
             fieldImpactDelay(tick) { return ticks(C.summon.windup / sortie.summonAttackSpeed(tick)) * RULE.step; },
             fieldContact(tick) {
                 const attack = sortie.summonAttack;
                 if (attack && attack.hit >= tick) return { seq: attack.seq, tick: attack.hit,
-                    origin: sortie.summon.position, range: C.summon.reach };
+                    origin: sortie.summon.position, range: C.summon.reach * (attack.boost?.range ?? 1), damage: boostedHeroDamage(rules.summonDamage, attack.boost ?? BASE_HERO_COMBAT) };
+            },
+            fieldTacticalDamage: (_enemy, tick, boost) => this.summonPunchDamage(tick, boost),
+            fieldTacticalContact(tick) {
+                const contact = this.fieldContact(tick);
+                if (contact) contact.damage = sortie.summonPunchDamage(contact.tick, sortie.summonAttack?.boost ?? BASE_HERO_COMBAT);
+                return contact;
             },
         };
         this.arrivalTicks = ticks(C.summon.fieldArrival.seconds * pace);
@@ -69,7 +78,8 @@ export class XuchaoSortie {
     }
 
     get position() { return this.owner.position; }
-    get fieldSpeed() { return C.walkSpeed * this.movement; }
+    get fieldSpeed() { return this.uniformWalkSpeed ?? C.walkSpeed * this.movement; }
+    get fieldReleaseDelay() { return ticks(C.wave.windup); }
     fieldImpactDelay() { return (ticks(C.wave.windup) + ticks(C.wave.flight)) * RULE.step; }
 
     get usesFieldSummon() { return !!this.rally; }
@@ -83,7 +93,18 @@ export class XuchaoSortie {
     }
     fieldContact(tick: number): FieldContact | undefined {
         const wave = this.projectile;
-        if (wave && wave.contact >= tick) return { seq: wave.seq, tick: wave.contact, point: wave.aim };
+        if (wave && wave.contact >= tick) return { seq: wave.seq, tick: wave.contact, point: wave.aim, range: C.wave.contactRadius * (wave.boost?.range ?? 1),
+            damage: boostedHeroDamage(this.damage, wave.boost ?? BASE_HERO_COMBAT) };
+    }
+
+    fieldTacticalContact(tick: number): FieldContact | undefined {
+        const released = this.fieldContact(tick);
+        if (released) return released;
+        const action = this.attack;
+        if (!action || tick > action.hit) return;
+        const boost = action.boost ?? BASE_HERO_COMBAT;
+        return { seq: action.seq, release: action.hit, tick: action.hit + ticks(C.wave.flight), point: action.aim,
+            range: C.wave.contactRadius * boost.range, damage: boostedHeroDamage(this.damage, boost) };
     }
 
     advance(tick: number, targets: readonly HeroTarget[], order: FieldOrder, summonOrder?: FieldOrder): XuchaoHit[] {
@@ -108,9 +129,9 @@ export class XuchaoSortie {
         const wave = this.projectile;
         if (wave && tick >= wave.contact) {
             this.projectile = null;
-            const hit = targets.find(t => t.enemy.seq === wave.seq && live(t, tick) && distance(t.at, wave.aim) <= C.wave.contactRadius);
+            const hit = targets.find(t => t.enemy.seq === wave.seq && live(t, tick) && distance(t.at, wave.aim) <= C.wave.contactRadius * (wave.boost?.range ?? 1));
             if (hit) {
-                hit.enemy.hp -= this.damage;
+                hit.enemy.hp -= boostedHeroDamage(this.damage, wave.boost ?? BASE_HERO_COMBAT);
                 hits.push(this.feedback("wave", hit, tick));
             }
         }
@@ -120,7 +141,7 @@ export class XuchaoSortie {
             this.owner.motionSeconds = (tick - action.start) * RULE.step;
             if (tick === action.hit) {
                 this.projectile = { origin: { ...this.position }, aim: action.aim, seq: action.seq,
-                    start: tick, contact: tick + ticks(C.wave.flight) };
+                    start: tick, contact: tick + ticks(C.wave.flight), ...(action.boost ? { boost: action.boost } : {}) };
                 const launchTarget = !this.skillClock || targets.some(target => target.enemy.seq === action.seq && live(target, tick));
                 const chance = this.skillClock ? HERO_SKILLS.xuchao.buffChance : C.buff.chance;
                 if (launchTarget && this.buffRandom.range(100) < chance)
@@ -130,9 +151,10 @@ export class XuchaoSortie {
             this.attack = null;
             this.move(this.owner, order.at, this.fieldSpeed);
             const target = order.target;
-            if (target && live(target, tick) && tick >= this.fieldReadyAt && distance(this.position, target.at) <= C.wave.range) {
-                this.attack = this.start(this.owner, target, tick, C.wave.windup, C.wave.pose, order.aim ?? target.at);
-                this.fieldReadyAt = tick + ticks(C.wave.interval);
+            const boost = this.teamBoost?.at(tick) ?? BASE_HERO_COMBAT;
+            if (target && live(target, tick) && tick >= this.fieldReadyAt && distance(this.position, target.at) <= C.wave.range * boost.range) {
+                this.attack = this.start(this.owner, target, tick, C.wave.windup, C.wave.pose, order.aim ?? target.at, boost);
+                this.fieldReadyAt = tick + ticks(C.wave.interval / boost.attackSpeed);
             }
         }
 
@@ -146,8 +168,9 @@ export class XuchaoSortie {
         if (attack && tick < attack.finish) {
             this.summon.motionSeconds = (tick - attack.start) / (attack.finish - attack.start) * C.summon.pose;
             if (tick !== attack.hit) return null;
+            const boost = attack.boost ?? BASE_HERO_COMBAT;
             const target = targets.find(t => t.enemy.seq === attack.seq && live(t, tick) &&
-                distance(this.summon.position, t.at) <= C.summon.reach);
+                distance(this.summon.position, t.at) <= C.summon.reach * boost.range);
             if (!target) return null;
             const { enemy } = target;
             // 已死目标不会二次计数。Boss 只结算普通拳击。
@@ -160,17 +183,17 @@ export class XuchaoSortie {
                     ? Math.max(0, enemy.hp - Math.floor(enemy.maxHp * HERO_SKILLS.xuchao.devourHpPercent / 100)) : 0;
                 this.devourReadyAt = tick + (this.skillClock ? this.skillClock(HERO_SKILLS.xuchao.devourCooldown) : ticks(devour.cooldown));
             } else {
-                const buffDamage = this.skillClock ? 1 + HERO_SKILLS.xuchao.buffBonus / 100 : C.buff.damage;
-                enemy.hp -= Math.floor(this.rules.summonDamage * (tick < this.buffUntil ? buffDamage : 1));
+                enemy.hp -= this.summonPunchDamage(tick, boost);
             }
             return this.feedback("summon", target, tick, devoured && !this.percentDevour);
         }
 
         this.summonAttack = null;
+        const reachScale = this.teamBoost?.at(tick).range ?? 1;
         if (directed) {
             this.move(this.summon, directed.at, this.summonFieldActor.fieldSpeed);
             const target = directed.target;
-            if (target && live(target, tick) && distance(this.summon.position, target.at) <= C.summon.reach)
+            if (target && live(target, tick) && distance(this.summon.position, target.at) <= C.summon.reach * reachScale)
                 this.startSummonStrike(tick, target);
             return null;
         }
@@ -178,12 +201,12 @@ export class XuchaoSortie {
         let nearest: HeroTarget | undefined;
         let reach = Infinity;
         if (!order.travel && !order.retreat && this.position.y <= this.road.endY) for (const target of targets) {
-            if (!live(target, tick) || distance(this.position, target.at) > C.summon.leash) continue;
+            if (!live(target, tick) || distance(this.position, target.at) > C.summon.leash * reachScale) continue;
             const gap = distance(this.summon.position, target.at);
             if (gap < reach || gap === reach && target.enemy.seq < nearest!.enemy.seq) { nearest = target; reach = gap; }
         }
-        if (!nearest || reach > C.summon.reach) {
-            this.move(this.summon, nearest?.at ?? follow, C.summon.walkSpeed * this.movement);
+        if (!nearest || reach > C.summon.reach * reachScale) {
+            this.move(this.summon, nearest?.at ?? follow, this.summonFieldActor.fieldSpeed);
             return null;
         }
 
@@ -193,22 +216,27 @@ export class XuchaoSortie {
     }
 
     private summonAttackSpeed(tick: number) {
-        if (tick >= this.buffUntil) return 1;
-        return this.skillClock ? 1 + HERO_SKILLS.xuchao.buffBonus / 100 : C.buff.speed;
+        const ownSpeed = tick >= this.buffUntil ? 1 : this.skillClock ? 1 + HERO_SKILLS.xuchao.buffBonus / 100 : C.buff.speed;
+        return ownSpeed * (this.teamBoost?.at(tick).attackSpeed ?? 1);
+    }
+
+    private summonPunchDamage(tick: number, boost: HeroAttackBoost) {
+        const buffDamage = this.skillClock ? 1 + HERO_SKILLS.xuchao.buffBonus / 100 : C.buff.damage;
+        return Math.floor(boostedHeroDamage(this.rules.summonDamage, boost) * (tick < this.buffUntil ? buffDamage : 1));
     }
 
     private startSummonStrike(tick: number, target: HeroTarget) {
         if (tick < this.summonReadyAt) return;
         const speed = this.summonAttackSpeed(tick);
-        this.summonAttack = this.start(this.summon, target, tick, C.summon.windup / speed, C.summon.pose / speed, target.at);
+        this.summonAttack = this.start(this.summon, target, tick, C.summon.windup / speed, C.summon.pose / speed, target.at, this.teamBoost?.at(tick) ?? BASE_HERO_COMBAT);
         this.summonReadyAt = tick + ticks(C.summon.interval / speed);
     }
 
-    private start(body: Body, enemy: HeroTarget, tick: number, windup: number, pose: number, aim: RoadPoint): Windup {
+    private start(body: Body, enemy: HeroTarget, tick: number, windup: number, pose: number, aim: RoadPoint, boost: HeroAttackBoost): Windup {
         body.direction = walkDirection(aim.x - body.position.x, aim.y - body.position.y, body.direction);
         body.motion = "attack";
         body.motionSeconds = 0;
-        return { start: tick, hit: tick + ticks(windup), finish: tick + ticks(pose), seq: enemy.enemy.seq, aim: { ...aim } };
+        return { start: tick, hit: tick + ticks(windup), finish: tick + ticks(pose), seq: enemy.enemy.seq, aim: { ...aim }, ...(boost === BASE_HERO_COMBAT ? {} : { boost }) };
     }
 
     private move(body: Body, goal: RoadPoint, speed: number) {

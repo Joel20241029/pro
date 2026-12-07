@@ -66,7 +66,9 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
         const first = Math.max(minY, Math.min(point(road.pads[0]).y - lift[0], maxY - middleGap - lastGap));
         const middle = Math.max(first + middleGap, Math.min(point(road.pads[2]).y - lift[1], maxY - lastGap));
         const last = Math.max(middle + lastGap, Math.min(point(road.pads[4]).y - lift[2], maxY));
-        sixTowerRows = [first, middle, last];
+        const ratio = TOWER_VIEW.centeredRows.farGapRatio;
+        const depthMiddle = first + (last - first) * ratio / (1 + ratio);
+        sixTowerRows = [first, centered ? Math.max(first + middleGap, Math.min(depthMiddle, last - lastGap)) : middle, last];
     }
     const towerFootOffset = footShift * towerScale;
     const roadEdge = (y: number, onLeft: boolean) => {

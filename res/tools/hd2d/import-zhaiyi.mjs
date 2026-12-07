@@ -15,6 +15,17 @@ const canvas = { w: 200, h: 160 }, pivot = { x: 100, y: 138 };
 // 原画在 4 倍画布上完成脚底配准。九格依次为待机、四格步行、四格下砸。
 const masterScale = 4;
 const masterCell = { w: canvas.w * masterScale, h: canvas.h * masterScale };
+// 正背水平方向用头部中线配准。起停帧保留同侧承重脚，待机以修正后的走路头身轮廓定稿。
+const passingMaster = path.join(source, 'masters/vertical-passing.png');
+const standingMaster = path.join(source, 'masters/vertical-standing.png');
+const revisedCels = {
+    hero_zhaiyi_down_walk_1: { master: passingMaster, crop: [205, 94, 234, 397], height: 98, offset: [69, 41] },
+    hero_zhaiyi_down_walk_3: { master: passingMaster, crop: [811, 94, 236, 397], height: 98, offset: [69, 41] },
+    hero_zhaiyi_up_walk_1: { master: passingMaster, crop: [214, 710, 243, 406], height: 99, offset: [73, 40] },
+    hero_zhaiyi_up_walk_3: { master: passingMaster, crop: [821, 710, 242, 405], height: 99, offset: [73, 40] },
+    hero_zhaiyi_down_idle: { master: standingMaster, crop: [397, 110, 289, 480], height: 102, offset: [69, 40] },
+    hero_zhaiyi_up_idle: { master: standingMaster, crop: [1477, 109, 295, 480], height: 102, offset: [69, 40] },
+};
 const hash = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 const recipeFile = path.join(res, 'source/asset_recipe.json');
 const recipe = JSON.parse(fs.readFileSync(recipeFile, 'utf8'));
@@ -43,10 +54,23 @@ function exportSheet(master, cells) {
     for (const [index, id] of cells) {
         const left = (index % 3) * w, top = Math.floor(index / 3) * h;
         const out = path.join(source, 'frames', id + '.png');
-        run(master, '-crop', `${w}x${h}+${left}+${top}`, '+repage', '-filter', 'Lanczos',
-            '-resize', `${canvas.w}x${canvas.h}!`, '-strip', out);
-        measurements.push({ id, cell: index + 1, masterRect: { x: left, y: top, w, h }, pivot });
-        register(id, out, master, canvas.w, canvas.h, pivot);
+        const revised = revisedCels[id];
+        if (revised) {
+            const [x, y, cw, ch] = revised.crop, [dx, dy] = revised.offset;
+            const masterRect = { x, y, w: cw, h: ch };
+            run('-size', `${canvas.w}x${canvas.h}`, 'canvas:none',
+                '(', revised.master, '-crop', `${cw}x${ch}+${x}+${y}`, '+repage', '-filter', 'Lanczos',
+                '-resize', `x${revised.height}`, ')', '-geometry', `+${dx}+${dy}`, '-composite', '-strip', out);
+            register(id, out, revised.master, canvas.w, canvas.h, pivot);
+            Object.assign(assets.at(-1).provenance, { masterRect, registration: { x: dx, y: dy, height: revised.height },
+                tool: 'OpenAI ImageGen' });
+            measurements.push({ id, masterRect, pivot });
+        } else {
+            run(master, '-crop', `${w}x${h}+${left}+${top}`, '+repage', '-filter', 'Lanczos',
+                '-resize', `${canvas.w}x${canvas.h}!`, '-strip', out);
+            measurements.push({ id, cell: index + 1, masterRect: { x: left, y: top, w, h }, pivot });
+            register(id, out, master, canvas.w, canvas.h, pivot);
+        }
     }
 }
 

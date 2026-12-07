@@ -1,3 +1,5 @@
+import { ZHOUBO } from "./ZhouboHeroConfig";
+import { LONGLONG } from "./LonglongHeroConfig";
 import { DELIVERY_HERO } from "./DeliveryHeroConfig";
 import { ERBAI } from "./ErbaiHeroConfig";
 import { ERNAN } from "./ErnanHeroConfig";
@@ -11,7 +13,9 @@ export const HERO_CARD_ROSTER = [
     { ...HERO, opensAfter: 0 }, { ...DELIVERY_HERO, opensAfter: 0 }, { ...SONGLEI, opensAfter: 0 },
     { ...ZHAO, opensAfter: ZHAO.recruitment.waves }, { ...ERNAN, opensAfter: ERNAN.recruitment.waves },
     { ...ZHAIYI, opensAfter: ZHAIYI.recruitment.waves }, { ...ERBAI, opensAfter: ERBAI.recruitment.waves },
-    { ...XUCHAO, opensAfter: XUCHAO.recruitment.waves }
+    { ...XUCHAO, opensAfter: XUCHAO.recruitment.waves },
+    { ...LONGLONG, opensAfter: LONGLONG.recruitment.waves },
+    { ...ZHOUBO, opensAfter: ZHOUBO.recruitment.waves }
 ] as const;
 
 /** 已解锁的英雄在需要完整形象的界面共用独立全身立绘。 */

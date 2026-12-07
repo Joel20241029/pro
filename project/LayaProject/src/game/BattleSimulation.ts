@@ -1,3 +1,8 @@
+import { ZHOUBO, ZHOUBO_DEMON, ZHOUBO_DEMON_RULES, ZHOUBO_TRANSFORM_TRIAL_CHANCE } from "../config/ZhouboHeroConfig";
+import { ZhouboSortie, type ZhouboHit, type ZhouboBurn } from "./ZhouboSortie";
+import { LONGLONG, LONGLONG_DANCE_RULES } from "../config/LonglongHeroConfig";
+import { BASE_HERO_COMBAT, HeroDance, type HeroAttackBoostSource } from "./HeroDance";
+import { LonglongSortie, type LonglongHit } from "./LonglongSortie";
 import { XUCHAO, isXuchaoRules } from "../config/XuchaoHeroConfig";
 import { XuchaoSortie, type XuchaoHit } from "./XuchaoSortie";
 import { STRAIGHT_ROAD, STRAIGHT_ROAD_V1, STRAIGHT_ROAD_V2 } from "../config/StraightRoadConfig";
@@ -11,12 +16,12 @@ import { ErnanSortie, ernanDamage, spiced, type ErnanHit } from "./ErnanSortie";
 import { HERO_BALANCE, ZHAO } from "../config/ZhaoHeroConfig";
 import { appearanceSeed, APPEARANCE_DOMAIN } from "./EnemySeed";
 import { COMBAT, EXPANDED_DEFENSE, expandedOrdinaryHealth, FIXED_NIGHT, isDenseWave, REINFORCED_NIGHT, HERO_PRESSURE, heroCombatMode, heroPressureAction, heroPressureScales, straightHeroEffects, type HeroCombatMode, usesFixedNightStats, usesHeroPressure, usesSlowSiege, usesSustainedCombat, usesWallApproach, slowSiegeHealth, sustainedCombatHealth, wallApproachHealth, WAVE, WAVE_RHYTHM, HIGH_HEALTH_NIGHT_SCALE, DOUBLE_HEALTH_NIGHT_SCALE, INCREASED_HEALTH_NIGHT_SCALE } from "../config/DefenseConfig";
-import { ENDLESS_ENEMY_HEALTH, endlessEnemyMaxHp, FIXED_ENEMY_MOTION, HEAVY_ORDINARY, QUICK_ENEMY_SPEED } from "../config/EnemyConfig";
+import { ENDLESS_ENEMY_HEALTH, endlessEnemyMaxHp, FIXED_ENEMY_MOTION, HEAVY_ORDINARY, QUICK_ENEMY_SPEED, REDUCED_ENEMY_MOVEMENT } from "../config/EnemyConfig";
 import { NIGHT_PACE, PERCENT_COMBAT_RULES_V1, nightPace, usesPercentCombat } from "../config/RuleConfig";
 import { PATROL } from "../config/PatrolConfig";
-import { HERO, SONGLEI } from "../config/HeroConfig";
+import { HERO, HERO_UNIFIED_WALK, SONGLEI } from "../config/HeroConfig";
 import { HERO_SKILLS, isHeroSkillRules, songleiChainChance, type HeroSkillClock } from "../config/HeroSkillConfig";
-import { CARD_ERBAI_INTERVAL, HERO_FIELD, HERO_TEAM, REBALANCED_ERBAI_INTERVAL, continuousHeroField } from "../config/HeroTeamConfig";
+import { CARD_ERBAI_INTERVAL, HERO_FIELD, HERO_SKILL_TACTICS, HERO_TEAM, REBALANCED_ERBAI_INTERVAL, continuousHeroField, tacticalHeroField } from "../config/HeroTeamConfig";
 import { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import { towerStats } from "./TowerStats";
 import { CARD_BATTLE_BALANCE, BATTLE_BALANCE, balanceAtNight } from "../config/BattleBalanceConfig";
@@ -27,6 +32,8 @@ import { clone, GameState, type HeroChoice } from "./GameState";
 import { HeroRotation } from "./HeroTeam";
 import { HeroScheduler, type FieldActor, type FieldOrder } from "./HeroScheduler";
 import { HeroFieldDirector } from "./HeroFieldDirector";
+import type { FieldImpact } from "./HeroFieldTactics";
+import type { FieldThreat } from "./FieldThreat";
 import { assignOperator, person } from "./VillageRules";
 import { waveDifficulty } from "./WaveDifficulty";
 import { enemyPower, gateCapacity, levelPower } from "./Growth";
@@ -88,7 +95,7 @@ export type CombatFeedback = { type: "shot"; shot: Shot; target: number; hurt: E
     { type: "zhouLove"; cleared: boolean; damaged?: true; targets: Enemy[] } |
     { type: "patrolLanding"; at: RoadPoint; actor: number; tick: number; radius: number } |
     ({ type: "heroHit"; tick: number; actorId?: HeroChoice } & HeroHit) | ZhizhuoWhirlEvent |
-    DeliveryEvent | ZhaoEvent | ErnanHit | ZhaiyiHit | ZhaiyiAura | ErbaiHit | XuchaoHit |
+    DeliveryEvent | ZhaoEvent | ErnanHit | ZhaiyiHit | ZhaiyiAura | ErbaiHit | XuchaoHit | LonglongHit | ZhouboHit | ZhouboBurn |
     ({ type: "summon"; tick: number } & SummonCollision) |
     ({ type: "patrol"; tick: number } & SummonCollision);
 export class BattleSimulation {
@@ -117,6 +124,9 @@ export class BattleSimulation {
     readonly zhaiyi: ZhaiyiSortie | null;
     readonly erbai: ErbaiSortie | null;
     readonly xuchao: XuchaoSortie | null;
+    readonly longlong: LonglongSortie | null;
+    readonly zhoubo: ZhouboSortie | null;
+    readonly dance: HeroDance | null;
     summonCharge: SummonCharge | null = null;
     blastAt: Readonly<RoadPoint> | null = null;
     private tapWindow: { remaining: number; taps: number } | null = null;
@@ -150,10 +160,11 @@ export class BattleSimulation {
     readonly road: BattleRoad;
     readonly normalPace: number;
     readonly fixedMovement: boolean;
+    readonly unifiedHeroMovement: boolean;
     readonly strengthenedHeroSkills: boolean;
     private readonly protectZhaoReturn: boolean;
     private readonly percentCombat: boolean;
-    constructor(state: GameState, private readonly tasks?: DailyTaskCombat, public testGateInvulnerable = false) {
+    constructor(state: GameState, private readonly tasks?: DailyTaskCombat, public testGateInvulnerable = false, zhouboTransformTrial = false) {
         if (state.phase !== "NIGHT" || !state.wave || !state.night)
             throw new Error("缺少已保存的战前状态");
         this.base = clone(state);
@@ -163,6 +174,7 @@ export class BattleSimulation {
         const skillClock: HeroSkillClock | undefined = this.strengthenedHeroSkills
             ? seconds => Math.round(seconds * this.normalPace / RULE.step) : undefined;
         this.fixedMovement = state.night.paceRules === NIGHT_PACE.rules;
+        this.unifiedHeroMovement = state.night.heroMovementRules === HERO_UNIFIED_WALK;
         this.rebalanced = state.wave.rhythm === WAVE_RHYTHM.rebalanced || state.wave.rhythm === WAVE_RHYTHM.cardTuned;
         this.road = roadFor(state.night.roadVersion);
         this.protectZhaoReturn = isSixTowerRoad(this.road);
@@ -188,6 +200,8 @@ export class BattleSimulation {
         this.patrol = (state.night.patrolUnstaffed || this.base.patrol.captain) && state.night.patrolSkillStars !== 0 ? new Patrol(this.base, this.road) : null;
         const night = state.night, team = night.heroTeamRules === HERO_TEAM.rules ? night.activeHeroes : undefined;
         const heroMovement = this.fixedMovement ? NIGHT_PACE.movementBasis / this.normalPace : undefined;
+        const uniformWalkSpeed = this.unifiedHeroMovement ? HERO.steadyMovement.walk * heroMovement! : undefined;
+        const movementFor = (originalSpeed: number) => uniformWalkSpeed === undefined ? heroMovement : uniformWalkSpeed / originalSpeed;
         const intense = this.heroCombat;
         const modern = night.activeHero !== undefined || !!team, balanced = night.heroBalance === HERO_BALANCE;
         // 旧双人测试快照由智卓出战。更早尚未启用英雄的夜战维持原样。
@@ -210,7 +224,7 @@ export class BattleSimulation {
                 night.reinforcedEnemies === true, night.extendedHeroSortie, modern, id, tour(id), this.road, intense, fightScale, heroMovement,
                 id === HERO.actorId && night.zhizhuoWhirl !== undefined
                     ? { pace: this.normalPace, seed: state.rng.world, day: state.day, rules: night.zhizhuoWhirl } : undefined,
-                skillClock, songleiChainChance(night.heroSkills), electric && (singleStrike || this.percentCombat), singleStrike);
+                skillClock, songleiChainChance(night.heroSkills), electric && (singleStrike || this.percentCombat), singleStrike, uniformWalkSpeed);
         };
         // 保持旧夜读取单个近战实例的接口。组队时宋磊有独立的出战状态。
         this.hero = hasHero(HERO.actorId) ? melee(HERO.actorId) : !team && hasHero(SONGLEI.actorId) ? melee(SONGLEI.actorId) : null;
@@ -218,38 +232,71 @@ export class BattleSimulation {
         this.delivery = hasHero(DELIVERY_HERO.actorId)
             ? new DeliverySortie(night.heroAttack?.[DELIVERY_HERO.actorId] ?? deliveryDamage(state.day, state.wave.rhythm, modern, balanced), modern,
                 night.deliveryPatrol, false, undefined, tour(DELIVERY_HERO.actorId), this.road, intense, fightScale,
-                continuousHeroField(night.heroFieldRules), heroMovement, skillClock) : null;
+                continuousHeroField(night.heroFieldRules), heroMovement, skillClock, uniformWalkSpeed) : null;
         this.zhao = hasHero(ZHAO.actorId)
             ? new DeliverySortie(night.heroAttack?.[ZHAO.actorId] ?? zhaoDamage(state.day, state.wave.rhythm),
                 true, DELIVERY_PATROL_HUNT, true, night.zhaoReturn, tour(ZHAO.actorId), this.road, intense, fightScale, false, heroMovement,
-                skillClock) : null;
+                skillClock, uniformWalkSpeed) : null;
         this.ernan = hasHero(ERNAN.actorId)
             ? new ErnanSortie(night.heroAttack?.[ERNAN.actorId] ?? ernanDamage(state.day, state.wave.rhythm),
-                departure(ERNAN.actorId), this.road, intense, heroMovement, skillClock) : null;
+                departure(ERNAN.actorId), this.road, intense, movementFor(ERNAN.walkSpeed), skillClock) : null;
         this.zhaiyi = hasHero(ZHAIYI.actorId)
             ? new ZhaiyiSortie(night.heroAttack?.[ZHAIYI.actorId] ?? zhaiyiDamage(state.day, state.wave.rhythm),
-                tour(ZHAIYI.actorId), this.road, intense, fightScale, heroMovement, skillClock) : null;
+                tour(ZHAIYI.actorId), this.road, intense, fightScale, movementFor(ZHAIYI.walkSpeed), skillClock) : null;
         this.erbai = hasHero(ERBAI.actorId)
             ? new ErbaiSortie(night.heroAttack?.[ERBAI.actorId] ?? erbaiDamage(state.day, state.wave.rhythm),
                 this.base.people, this.road, tour(ERBAI.actorId), fightScale, heroPressureAction(intense)?.erbaiReach,
                 state.wave.rhythm === WAVE_RHYTHM.cardTuned ? CARD_ERBAI_INTERVAL : this.rebalanced ? REBALANCED_ERBAI_INTERVAL : 1,
-                state.wave.rhythm === WAVE_RHYTHM.cardTuned, heroMovement, skillClock,
+                state.wave.rhythm === WAVE_RHYTHM.cardTuned, movementFor(ERBAI.walkSpeed), skillClock,
                 night.erbaiAudience === ERBAI.audience.rule) : null;
         if (hasHero(XUCHAO.actorId) && (!isXuchaoRules(night.xuchao?.rules) ||
             !night.heroAttack?.[XUCHAO.actorId] || !continuousHeroField(night.heroFieldRules)))
             throw new Error(`缺少${XUCHAO.givenName}的开夜快照`);
         this.xuchao = hasHero(XUCHAO.actorId)
             ? new XuchaoSortie(night.heroAttack![XUCHAO.actorId]!, night.xuchao!, this.road, state.rng.world, state.day,
-                heroMovement, skillClock, this.normalPace, night.combatRules === PERCENT_COMBAT_RULES_V1)
+                heroMovement, skillClock, this.normalPace, night.combatRules === PERCENT_COMBAT_RULES_V1, uniformWalkSpeed)
             : null;
+        const danceRule = night.longlongDance;
+        if (hasHero(LONGLONG.actorId) && (!danceRule || !Object.prototype.hasOwnProperty.call(LONGLONG_DANCE_RULES, danceRule) ||
+            !night.heroAttack?.[LONGLONG.actorId] || !tacticalHeroField(night.heroFieldRules)))
+            throw new Error("缺少龙龙的开夜快照");
+        this.dance = hasHero(LONGLONG.actorId)
+            ? new HeroDance(Math.round(LONGLONG_DANCE_RULES[danceRule!].seconds * this.normalPace / RULE.step), danceRule) : null;
+        this.longlong = this.dance
+            ? new LonglongSortie(night.heroAttack![LONGLONG.actorId]!, this.road, this.dance, state.rng.world, state.day, movementFor(this.dance.rules.walkSpeed) ?? 1)
+            : null;
+        const zhouboRule = night.zhouboDemon;
+        if (hasHero(ZHOUBO.actorId) && (!zhouboRule || !Object.prototype.hasOwnProperty.call(ZHOUBO_DEMON_RULES, zhouboRule) ||
+            night.heroFieldRules !== HERO_FIELD.skillTacticsRules || night.paceRules !== NIGHT_PACE.rules ||
+            !night.heroAttack?.[ZHOUBO.actorId])) throw new Error("缺少周博的开夜快照");
+        this.zhoubo = hasHero(ZHOUBO.actorId)
+            ? new ZhouboSortie(night.heroAttack![ZHOUBO.actorId]!, this.road, state.rng.world, state.day,
+                this.normalPace, uniformWalkSpeed ?? HERO.steadyMovement.walk * NIGHT_PACE.movementBasis / this.normalPace,
+                ZHOUBO_DEMON_RULES[zhouboRule!], this.dance ?? undefined,
+                zhouboTransformTrial ? ZHOUBO_TRANSFORM_TRIAL_CHANCE : ZHOUBO_DEMON.chancePercent) : null;
+        const zhoubo = this.zhoubo;
+        const teamBoost: HeroAttackBoostSource | undefined = zhoubo?.advanceSupport ? { at: tick => {
+            const base = this.dance?.at(tick) ?? BASE_HERO_COMBAT;
+            const attackAuraBonusPercent = zhoubo.attackAuraBonusAt(tick);
+            return attackAuraBonusPercent ? { ...base, attackAuraBonusPercent } : base;
+        } } : this.dance ?? undefined;
+        if (teamBoost) {
+            for (const actor of [this.hero, this.songLei, this.ernan, this.erbai, this.zhaiyi, this.delivery, this.zhao, this.xuchao]) {
+                if (actor) actor.teamBoost = teamBoost;
+            }
+            if (this.xuchao) this.xuchao.summonFieldActor.teamBoost = teamBoost;
+            if (this.longlong && zhoubo?.advanceSupport) this.longlong.teamBoost = teamBoost;
+        }
         if (night.heroFieldRules !== undefined) {
             const roster = (team ?? [selected!]).map(id => {
                 const actor = id === DELIVERY_HERO.actorId ? this.delivery : id === ZHAO.actorId ? this.zhao :
-                    id === ERNAN.actorId ? this.ernan : id === ZHAIYI.actorId ? this.zhaiyi : id === ERBAI.actorId ? this.erbai : id === XUCHAO.actorId ? this.xuchao : this.meleeHero(id);
+                    id === ERNAN.actorId ? this.ernan : id === ZHAIYI.actorId ? this.zhaiyi : id === ERBAI.actorId ? this.erbai : id === XUCHAO.actorId ? this.xuchao :
+                    id === LONGLONG.actorId ? this.longlong : id === ZHOUBO.actorId ? this.zhoubo : this.meleeHero(id);
                 return [id, actor!] as [HeroChoice, FieldActor];
             });
-            this.scheduler = night.heroFieldRules === HERO_FIELD.tacticalRules
-                ? new HeroFieldDirector(this.road, roster, this.normalPace, state.wave.rhythm)
+            this.scheduler = tacticalHeroField(night.heroFieldRules)
+                ? new HeroFieldDirector(this.road, roster, this.normalPace, state.wave.rhythm, this.dance ?? undefined,
+                    night.heroFieldRules === HERO_FIELD.skillTacticsRules)
                 : new HeroScheduler(this.road, roster, fightScale, night.heroFieldRules !== HERO_FIELD.rules,
                     continuousHeroField(night.heroFieldRules), state.wave.rhythm);
         } else this.scheduler = null;
@@ -455,6 +502,62 @@ export class BattleSimulation {
         this.feedback.push({ type: "blast", at, hurt, tick: this.tick });
         this.blastAt = null;
     }
+
+    private scheduledTacticDamage(threats: Iterable<FieldThreat>) {
+        const impacts: FieldImpact[] = [], blastTick = this.tick + this.bellTicks - 1;
+        for (const threat of threats) {
+            const enemy = threat.target.enemy, boss = ENEMIES[enemy.kind].boss;
+            if (this.blastAt && blastTick <= threat.gateTick) {
+                const foot = threat.at(blastTick);
+                if (Math.hypot(foot.x - this.blastAt.x, foot.y - this.blastAt.y) <= this.tacticNumbers.blast.radius) {
+                    const percent = boss ? PERCENT_TACTIC_DAMAGE.blastBoss : PERCENT_TACTIC_DAMAGE.blastOrdinary;
+                    impacts.push({ seq: enemy.seq, tick: blastTick, damage: this.percentCombat ? Math.floor(enemy.maxHp * percent / 100) : enemy.hp });
+                }
+            }
+            const zhoubo = this.zhoubo;
+            if (zhoubo && zhoubo.burnAt !== null && zhoubo.burnAt <= threat.gateTick)
+                impacts.push({ seq: enemy.seq, tick: zhoubo.burnAt, damage: zhoubo.burnDamage(enemy) });
+            const poison = this.poison?.targets.get(enemy.seq);
+            if (poison && poison.nextTick <= poison.lastTick && poison.nextTick <= threat.gateTick) {
+                const spec = this.tacticNumbers.poison, permille = boss ? spec.bossPermille : spec.smallPermille;
+                impacts.push({ seq: enemy.seq, tick: poison.nextTick, damage: Math.floor(enemy.maxHp * permille / 1000) });
+            }
+        }
+        return impacts;
+    }
+
+    private towerChargeSpeed(at: RoadPoint, speed: number, tick: number) {
+        if (tick < this.tick + this.bellTicks && this.tactic?.effect === "ATTACK_SPEED") speed *= this.tactic.multiplier;
+        if (this.base.night!.hungry) speed *= RULE.hungerSpeed;
+        if (this.enemies.some(e => {
+            if (e.hp <= 0 || !ENEMIES[e.kind].disrupt) return false;
+            const pos = enemyPoint(e);
+            return Math.hypot(pos.x - at.x, pos.y - at.y) <= COMBAT.disruptRange;
+        })) speed *= this.rebalanced ? BATTLE_BALANCE.wave.disruptRate : RULE.disruptSpeed;
+        return speed;
+    }
+
+    private towerOpportunities(threat: FieldThreat, from: number, through: number) {
+        through = Math.min(through, threat.gateTick - 1);
+        if (through < from) return 0;
+        let hits = 0;
+        for (const [index, at] of this.road.pads.entries()) {
+            const tower = this.base.towers[index];
+            if (!tower.kind || !tower.operator) continue;
+            const stats = towerStats(this.base, tower.kind, tower.level, person(this.base, tower.operator));
+            // 再等一发时用当前塔的状态。过战技结束点按无攻速战技估算。
+            const gain = RULE.step * this.towerChargeSpeed(at, stats.speed, through) / stats.interval;
+            const first = this.tick + Math.max(0, Math.ceil((1 - this.charge[index]) / gain) - 1);
+            const cadence = Math.max(1, Math.ceil(1 / gain));
+            const arrival = first + Math.max(0, Math.ceil((from - first) / cadence)) * cadence;
+            for (let step = arrival; step <= through && step < arrival + cadence * HERO_SKILL_TACTICS.usefulTowerHits; step += cadence) {
+                const point = threat.at(step);
+                if (Math.hypot(point.x - at.x, point.y - at.y) <= stats.range) hits++;
+                if (hits >= HERO_SKILL_TACTICS.usefulTowerHits) return hits;
+            }
+        }
+        return hits;
+    }
     reassign(index: number, id: string | null) { assignOperator(this.base, index, id); }
     private spawn(kind: EnemyKind, progress: number, seed: number) {
         const data = ENEMIES[kind], { affix, ordinaryHealthPercent, rhythm } = this.base.wave!;
@@ -498,8 +601,9 @@ export class BattleSimulation {
             affix === "STURDY" ? balance?.sturdySpeed ?? COMBAT.sturdySpeed : 1;
         const speed = this.fixedMovement ? (this.percentCombat ? QUICK_ENEMY_SPEED[kind] : FIXED_ENEMY_MOTION[kind].speed) / this.normalPace
             : baseSpeed * speedScale * affixSpeed;
+        const spawnSpeed = this.base.night!.enemyMovementRules === REDUCED_ENEMY_MOVEMENT.rule ? speed * REDUCED_ENEMY_MOVEMENT.speedScale : speed;
         this.enemies.push({ seq, kind, appearanceSeed: seed, progress, roadLane, roadVersion: this.base.night!.roadVersion,
-            walkDistance: 0, hp, maxHp, speed, slow: 0, slowTicks: 0, born: this.tick, summoned: 0 });
+            walkDistance: 0, hp, maxHp, speed: spawnSpeed, slow: 0, slowTicks: 0, born: this.tick, summoned: 0 });
         if (this.zhao?.returnToSpawn) this.enemies[this.enemies.length - 1].spawnProgress = progress;
         if (this.poison) this.infect(seq);
     }
@@ -535,6 +639,7 @@ export class BattleSimulation {
         const heroTargets: HeroTarget[] = [];
         const needsHeroTargets = this.scheduler || this.hero?.phase === "sortie" || this.songLei?.phase === "sortie" ||
             this.delivery?.needsTargets || this.zhao?.needsTargets || this.ernan || this.zhaiyi || this.erbai;
+        const danceSlow = this.dance?.at(this.tick).enemySlow ?? 0;
         for (const e of this.enemies) {
             let returned = false;
             if (e.zhaoLift && !zhaoAirborne(e, this.tick)) {
@@ -552,7 +657,7 @@ export class BattleSimulation {
             const startProgress = e.progress;
             const before = enemyPoint(e);
             if (!returned && !frozen && !paralyzed(e, this.tick) && !zhaoAirborne(e, this.tick))
-                e.progress += e.speed * RULE.step * (1 - Math.max(e.slowTicks > 0 ? e.slow : 0, deliveryEnemySlow(e, this.tick)));
+                e.progress += e.speed * RULE.step * (1 - Math.max(e.slowTicks > 0 ? e.slow : 0, deliveryEnemySlow(e, this.tick), danceSlow));
             const after = enemyPoint(e);
             e.walkDistance += Math.hypot(after.x - before.x, after.y - before.y);
             if (!this.canHitEnemy(e)) continue;
@@ -585,7 +690,13 @@ export class BattleSimulation {
             director.prepare({ tick: this.tick, targets: heroTargets, gate: this.gate,
                 thawAt: frozen ? this.tick + this.bellTicks : this.tick,
                 protectedThrough: this.testGateInvulnerable ? Infinity : this.gateProtected ? this.tick + this.bellTicks - 1 : -Infinity,
-                gateDamage: ({ enemy }) => this.gateImpact(enemy), towerCoverage: coverage });
+                gateDamage: ({ enemy }) => this.gateImpact(enemy), towerCoverage: coverage,
+                ...(director.skillTactics ? {
+                    towerHits: (threat: FieldThreat, from: number, through: number) => this.towerOpportunities(threat, from, through),
+                    playerImpacts: (threats: Iterable<FieldThreat>) => this.scheduledTacticDamage(threats),
+                    playerChanged: this.feedback.some(event => event.type === "patrol" || event.type === "summon" || event.type === "zhaoFall"),
+                    tacticStamp: `${this.bellTicks > 0 ? this.tactic?.id : ""}/${this.operators.join(",")}`,
+                } : {}) });
         }
         const orderFor = (id: HeroChoice) => scheduler instanceof HeroScheduler
             ? scheduler.order(id, this.tick, heroTargets, coverage, frozen) : scheduler?.order(id, this.tick);
@@ -620,6 +731,18 @@ export class BattleSimulation {
             const order = orderFor(XUCHAO.actorId);
             if (order) this.feedback.push(...this.xuchao.advance(this.tick, heroTargets, order, director?.order(XUCHAO.summon.actorId, this.tick)));
         }
+        if (this.longlong) {
+            const order = orderFor(LONGLONG.actorId);
+            const hit = order && this.longlong.advance(this.tick, heroTargets, order);
+            if (hit) this.feedback.push(hit);
+        }
+        if (this.zhoubo) {
+            const order = orderFor(ZHOUBO.actorId);
+            const hit = order && this.zhoubo.advance(this.tick, heroTargets, order);
+            if (hit) this.feedback.push(hit);
+            const burn = this.zhoubo.burn(this.tick, this.enemies, enemy => this.canHitEnemy(enemy));
+            if (burn) this.feedback.push(burn);
+        }
         // 读引爆这一战斗步的真实足点；同一步内先结算爆炸，再处理仍活着的触门敌人。
         if (this.blastAt && this.bellTicks === 1) this.detonate(this.blastAt);
         let poisonedKills = this.tickPoison();
@@ -639,6 +762,7 @@ export class BattleSimulation {
             this.outcome = "LOSE";
             return;
         }
+        const towerAuraBonus = this.zhoubo?.attackAuraBonusAt(this.tick) ?? 0;
         for (let i = 0; i < this.road.pads.length; i++) {
             const tower = this.base.towers[i];
             if (!tower.kind || !tower.operator)
@@ -646,13 +770,7 @@ export class BattleSimulation {
             const p = person(this.base, tower.operator), at = this.road.pads[i];
             const distance = (e: Enemy) => { const pos = enemyPoint(e); return Math.hypot(pos.x - at.x, pos.y - at.y); };
             const stats = towerStats(this.base, tower.kind, tower.level, p);
-            let speed = stats.speed;
-            if (this.bellTicks > 0 && this.tactic?.effect === "ATTACK_SPEED")
-                speed *= this.tactic.multiplier;
-            if (this.base.night!.hungry)
-                speed *= RULE.hungerSpeed;
-            if (this.enemies.some(e => e.hp > 0 && ENEMIES[e.kind].disrupt && distance(e) <= COMBAT.disruptRange))
-                speed *= this.rebalanced ? BATTLE_BALANCE.wave.disruptRate : RULE.disruptSpeed;
+            const speed = this.towerChargeSpeed(at, stats.speed, this.tick);
             this.charge[i] += RULE.step * speed / stats.interval;
             const range = stats.range;
             const candidates = this.enemies.filter(e => this.canHitEnemy(e) && distance(e) <= range).sort((a, b) => b.progress - a.progress || a.seq - b.seq);
@@ -687,7 +805,8 @@ export class BattleSimulation {
                 for (const e of hurt) {
                     const spiceMultiplier = this.strengthenedHeroSkills ? 1 + HERO_SKILLS.ernan.damageBonus / 100
                         : straightHeroEffects(this.heroCombat)?.spiceMultiplier ?? ERNAN.spice.multiplier;
-                    e.hp -= Math.max(1, Math.floor(stats.damage * tacticDamage * (spiced(e, this.tick) ? spiceMultiplier : 1)));
+                    const damage = stats.damage * tacticDamage * (spiced(e, this.tick) ? spiceMultiplier : 1);
+                    e.hp -= Math.max(1, Math.floor(towerAuraBonus ? damage * (100 + towerAuraBonus) / 100 : damage));
                 }
                 const slowed: number[] | undefined = tower.kind === "SLOW" ? [] : undefined;
                 if (slowed) {
@@ -715,7 +834,7 @@ export class BattleSimulation {
         }
         this.enemies = this.enemies.filter(e => e.hp > 0);
         this.shots = this.shots.filter(s => this.tick - s.tick < COMBAT.shotLifetimeTicks).slice(-RULE.effectCap);
-        if (!this.enemies.length && this.pendingCount === 0 && !this.patrol?.spin?.flying && !this.delivery?.flight && !this.zhao?.flight)
+        if (!this.enemies.length && this.pendingCount === 0 && !this.patrol?.spin?.flying && !this.delivery?.flight && !this.zhao?.flight && !this.zhoubo?.ball)
             this.outcome = "WIN";
         for (const e of this.enemies)
             if (existingSlow.has(e.seq) && !refreshed.has(e.seq) && e.slowTicks > 0)

@@ -119,6 +119,7 @@ test('historic day or returned night keeps planned monsters and upgrades its wav
         const night = clone(day);
         applyCommand(night, { type: 'NIGHT' });
         if (prior === WAVE_RHYTHM.sustainedCombat) night.night.heroFieldRules = HERO_FIELD.stableRules;
+        delete night.night.heroMovementRules;
         const { game, open } = session(night);
         assert.deepEqual(game.state.wave, night.wave);
         assert.equal(game.state.night.heroFieldRules, night.night.heroFieldRules);
@@ -128,7 +129,7 @@ test('historic day or returned night keeps planned monsters and upgrades its wav
         assert.deepEqual(open().state, game.state);
         game.command({ type: 'NIGHT' });
         assert.equal(game.battle.base.wave.rhythm, WAVE_RHYTHM.rebalanced);
-        assert.equal(game.state.night.heroFieldRules, HERO_FIELD.tacticalRules);
+        assert.equal(game.state.night.heroFieldRules, HERO_FIELD.skillTacticsRules);
     }
 });
 

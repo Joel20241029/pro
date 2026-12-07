@@ -37,6 +37,12 @@ test('new villages center six tower pads and leave two lines beneath the last ro
         layout.battlePerspective = true;
         const scene = layoutVillage(layout, centeredSixTowerRoad), old = layoutVillage(layout, spreadStraightRoad);
         const previousScene = layoutVillage(layout, sixTowerRoad);
+        const [far, middle, near] = [0, 2, 4].map(index => scene.pads[index].y);
+        const gapRatio = (middle - far) / (near - middle);
+        assert(gapRatio >= TOWER_VIEW.centeredRows.farGapRatio - 1e-6 && gapRatio < .90);
+        if (width / height <= 375 / 667) assert(Math.abs(gapRatio - TOWER_VIEW.centeredRows.farGapRatio) < 1e-6);
+        const farTowerTop = far - TOWER_VIEW.hudClearance * scene.towerScale * BATTLE_PERSPECTIVE.towerFactors[0];
+        assert(farTowerTop >= layout.mapTop + TOWER_VIEW.hudEdgePadding - 1e-6);
         assert(scene.labelsBelowLastRow);
         assert(!previousScene.labelsBelowLastRow);
         const labelBottom = scene.pads[5].y + scene.towerFootOffset + scene.straightLabelTopGap + TOWER_VIEW.straightLabels.normalHeight;
@@ -279,6 +285,7 @@ test('slow siege retimes an identical queue, slows every enemy, and only adds or
 
 test('fixed hero damage stays constant across nights while ordinary health follows the new curve', () => {
     const { HERO_BASE_DAMAGE } = read('config/HeroTeamConfig');
+    const { HERO_UNIFIED_WALK } = read('config/HeroConfig');
     const { heroStrikeDamage } = read('game/HeroSortie');
     const { deliveryDamage, zhaoDamage } = read('game/DeliverySortie');
     const { ernanDamage } = read('game/ErnanSortie');
@@ -311,8 +318,9 @@ test('fixed hero damage stays constant across nights while ordinary health follo
         });
         assert.deepEqual(after.base.wave.entries, before.base.wave.entries);
         const { heroFieldRules: oldRules, ...oldSnapshot } = before.base.night;
-        const { heroFieldRules: newRules, ...newSnapshot } = after.base.night;
+        const { heroFieldRules: newRules, heroMovementRules, ...newSnapshot } = after.base.night;
         assert.notEqual(oldRules, newRules);
+        assert.equal(heroMovementRules, HERO_UNIFIED_WALK);
         assert.deepEqual(newSnapshot, oldSnapshot);
         assert.deepEqual(towerStats(after.base, 'ARROW', 1), towerStats(before.base, 'ARROW', 1));
         for (const [kind, spec] of Object.entries(ENEMIES)) {

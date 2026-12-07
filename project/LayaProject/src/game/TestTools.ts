@@ -21,6 +21,7 @@ export type TestAction =
     | { type: "coins"; amount: typeof TEST_COIN_AMOUNTS[number] }
     | { type: "wave"; wave: typeof TEST_WAVES[number] }
     | { type: "hero"; hero: HeroChoice }
+    | { type: "zhouboTransform" }
     | { type: "skills" | "heroes" | "systems" | "prepare" | "repair" | "gate" | "return" };
 
 export function grantTestHero(s: GameState, actorId: HeroChoice) {

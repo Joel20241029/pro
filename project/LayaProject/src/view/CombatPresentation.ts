@@ -78,7 +78,7 @@ export class CombatPresentation {
                     this.immediateHit(enemy);
                 }
             } else if (event.type === "heroHit" || event.type === "zhizhuoWhirl" || event.type === "deliveryHit" || event.type === "zhaoHit" || event.type === "zhaoFall" ||
-                event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "zhaiyiAura" || event.type === "erbaiHit" || event.type === "xuchaoHit") {
+                event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "zhaiyiAura" || event.type === "erbaiHit" || event.type === "xuchaoHit" || event.type === "longlongHit" || event.type === "zhouboHit") {
                 for (const enemy of event.hurt) {
                     if (this.retired.has(enemy.seq)) continue;
                     if (event.type === "xuchaoHit" && event.swallowed) {
@@ -96,7 +96,7 @@ export class CombatPresentation {
                         electric: event.type === "heroHit" && event.electric === true });
                     this.immediateHit(enemy);
                 }
-            } else if (event.type === "blast" || event.type === "poison") {
+            } else if (event.type === "blast" || event.type === "poison" || event.type === "zhouboBurn") {
                 event.hurt.forEach(enemy => this.immediateHit(enemy));
             } else if (event.type === 'zhouLove') {
                 const damaging = event.cleared || event.damaged === true;
