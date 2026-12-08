@@ -9,8 +9,17 @@ import { ScrollList } from "../ScrollList";
 import { C, UI } from "../UiTheme";
 import { PanelContext } from "./PanelContext";
 
-/** 三张任务卡的奖励图固定在左侧，条件和操作分栏。 */
-const TASK_PANEL = { top: 119, cardHeight: 172, gap: 14, cardWidth: UI.contentWidth, footer: 76, emptyHeight: 120 };
+/** 任务名、条件和进度共用卡片中线，奖品和领取操作分列两侧。 */
+const TASK_PANEL = { top: 119, cardHeight: 188, gap: 14, cardWidth: UI.contentWidth, footer: 76, emptyHeight: 120 };
+const CARD = {
+    title: { inset: 28, y: 14, height: 44 },
+    condition: { inset: 28, y: 59, height: 34 },
+    reward: { center: 82, iconY: 70, iconSize: 64, labelY: 149, labelWidth: 128, labelHeight: 33 },
+    bar: { width: 284, y: 107, height: 40, coinSize: 24, coinGap: 13 },
+    claim: { x: 456, width: 126, height: 64 },
+    // 进度数字同时压在米色槽和绿填充上，这一深色在两种底色上都保有对比度。
+    progressInk: "#39291f"
+} as const;
 const ORDER = { ready: 0, active: 1, claimed: 2 } as const;
 
 function taskCopy(task: DailyTask): [title: string, condition?: string] {
@@ -64,35 +73,50 @@ export function drawDailyTaskPanel(ctx: PanelContext, s: GameState, claim: (task
         ctx.art.panel(card, status === "claimed" ? "panel_card_disabled" : "panel_card", spec.cardWidth, spec.cardHeight);
         (list?.content ?? box).addChild(card);
         const [name, requirement] = taskCopy(task);
-        card.graphics.drawCircle(74, 70, 49, C.petalCenter);
-        const reward = ITEMS[task.reward], icon = ctx.ui.image(card, reward.icon, 31, 27, 86);
-        const rewardName = ctx.ui.label(card, reward.name, UI.frameText.compactX, 116, 124, 23, C.timber, true, 37);
+        const rewardLayout = CARD.reward;
+        card.graphics.drawCircle(rewardLayout.center, rewardLayout.iconY + rewardLayout.iconSize / 2, 37, C.petalCenter);
+        const reward = ITEMS[task.reward], icon = ctx.ui.image(card, reward.icon,
+            rewardLayout.center - rewardLayout.iconSize / 2, rewardLayout.iconY, rewardLayout.iconSize);
+        icon.name = "TaskRewardIcon";
+        const rewardName = ctx.ui.label(card, reward.name, rewardLayout.center - rewardLayout.labelWidth / 2,
+            rewardLayout.labelY, rewardLayout.labelWidth, 24, C.timber, true, rewardLayout.labelHeight);
+        rewardName.name = "TaskRewardName";
         rewardName.align = "center"; rewardName.wordWrap = false; rewardName.overflow = Laya.Text.SHRINK;
-        const title = ctx.ui.label(card, name, 140, 18, 288, 30, C.ink, true, 43);
-        title.wordWrap = false; title.overflow = Laya.Text.SHRINK;
+        const title = ctx.ui.label(card, name, CARD.title.inset, CARD.title.y, spec.cardWidth - 2 * CARD.title.inset,
+            32, C.ink, true, CARD.title.height);
+        title.name = "TaskTitle";
+        title.align = "center"; title.wordWrap = false; title.overflow = Laya.Text.SHRINK;
         if (requirement) {
-            const condition = ctx.ui.label(card, requirement, 140, 59, 288, 24, C.muted, false, 35);
-            condition.wordWrap = false; condition.overflow = Laya.Text.SHRINK;
+            const condition = ctx.ui.label(card, requirement, CARD.condition.inset, CARD.condition.y,
+                spec.cardWidth - 2 * CARD.condition.inset, 25, C.muted, false, CARD.condition.height);
+            condition.name = "TaskCondition";
+            condition.align = "center"; condition.wordWrap = false; condition.overflow = Laya.Text.SHRINK;
         }
-        const bar = { x: 140, y: 109, width: 266, height: 12 } as const;
+        const bar = CARD.bar, x = (spec.cardWidth - bar.width) / 2, corner = bar.height / 2;
+        card.graphics.drawRoundRect(x, bar.y, bar.width, bar.height, corner, corner, corner, corner, C.paper, C.trim, 1.5);
+        if (task.progress > 0) {
+            const fill = (bar.width - 4) * task.progress / task.goal;
+            const radius = Math.min(corner - 2, fill / 2);
+            card.graphics.drawRoundRect(x + 2, bar.y + 2, fill, bar.height - 4, radius, radius, radius, radius, C.fern);
+        }
         const oneNight = task.kind === "gateHits" || task.kind === "gateHealth";
         const fraction = oneNight ? `${Number(task.progress === task.goal)}/1` : `${task.progress}/${task.goal}`;
-        if (task.kind === "sewCoins")
-            ctx.ui.iconValue(card, "icon_coin", fraction, bar.x, bar.y + 15, bar.width, 32, C.green, 25, "left");
-        else ctx.ui.label(card, fraction, bar.x, bar.y + 15, bar.width, 25, C.green, true, 32).name = "TaskProgress";
-        card.graphics.drawRoundRect(bar.x, bar.y, bar.width, bar.height, 6, 6, 6, 6, C.paper);
-        if (task.progress > 0) {
-            const fill = bar.width * task.progress / task.goal;
-            const radius = Math.min(6, fill / 2);
-            card.graphics.drawRoundRect(bar.x, bar.y, fill, bar.height, radius, radius, radius, radius, C.fern);
+        const progress = ctx.ui.label(card, fraction, x, bar.y, bar.width, 27, CARD.progressInk, true, bar.height);
+        progress.name = "TaskProgress";
+        progress.align = "center"; progress.valign = "middle"; progress.wordWrap = false;
+        if (task.kind === "sewCoins") {
+            const coin = ctx.ui.image(card, "icon_coin", (spec.cardWidth - progress.textWidth) / 2 - bar.coinGap - bar.coinSize,
+                bar.y + (bar.height - bar.coinSize) / 2, bar.coinSize);
+            coin.name = "TaskProgressCoin";
         }
+        const action = CARD.claim, actionY = bar.y + (bar.height - action.height) / 2;
         const claimable = canClaim && status === "ready";
         if (claimable) {
-            ctx.ui.button(card, "领取", 432, 56, 146,
-                () => claim(task, day!.date, icon), C.gold, 64);
+            ctx.ui.button(card, "领取", action.x, actionY, action.width,
+                () => claim(task, day!.date, icon), C.gold, action.height);
             ctx.ui.cellActionBadge(card, "ClaimRewardHint");
         } else if (status === "claimed")
-            ctx.ui.label(card, "已领取", 420, 64, 160, 25, C.muted, false, 46).align = "center";
+            ctx.ui.label(card, "已领取", action.x, bar.y, action.width, 25, C.muted, false, bar.height).align = "center";
     }
     ctx.ui.label(box, "每天 00:00 刷新", UI.inset, height - spec.footer + 19, spec.cardWidth, 24, C.cream, false, 38).align = "center";
 }

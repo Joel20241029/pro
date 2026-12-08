@@ -2654,6 +2654,429 @@
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "clock": "battle",
       "contactFrame": 2
+    },
+    {
+      "id": "hero_mingbo_down_walk",
+      "frameIds": [
+        "hero_mingbo_down_walk_0",
+        "hero_mingbo_down_walk_1",
+        "hero_mingbo_down_walk_2",
+        "hero_mingbo_down_walk_3",
+        "hero_mingbo_down_walk_4",
+        "hero_mingbo_down_walk_5",
+        "hero_mingbo_down_walk_6",
+        "hero_mingbo_down_walk_7"
+      ],
+      "frameCount": 8,
+      "fps": 8,
+      "loop": true,
+      "restFrame": "hero_mingbo_down_idle",
+      "mapping": "mingbo",
+      "category": "characters",
+      "canvas": {
+        "w": 160,
+        "h": 160
+      },
+      "pivot": {
+        "x": 80,
+        "y": 127.5
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 46.875
+    },
+    {
+      "id": "hero_mingbo_down_attack",
+      "frameIds": [
+        "hero_mingbo_down_attack_0",
+        "hero_mingbo_down_attack_1",
+        "hero_mingbo_down_attack_2",
+        "hero_mingbo_down_attack_3",
+        "hero_mingbo_down_attack_4",
+        "hero_mingbo_down_attack_5"
+      ],
+      "frameCount": 6,
+      "fps": 5,
+      "loop": false,
+      "restFrame": "hero_mingbo_down_attack_0",
+      "mapping": "mingbo",
+      "category": "characters",
+      "canvas": {
+        "w": 160,
+        "h": 160
+      },
+      "pivot": {
+        "x": 80,
+        "y": 127.5
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 3
+    },
+    {
+      "id": "hero_mingbo_right_walk",
+      "frameIds": [
+        "hero_mingbo_right_walk_0",
+        "hero_mingbo_right_walk_1",
+        "hero_mingbo_right_walk_2",
+        "hero_mingbo_right_walk_3",
+        "hero_mingbo_right_walk_4",
+        "hero_mingbo_right_walk_5",
+        "hero_mingbo_right_walk_6",
+        "hero_mingbo_right_walk_7"
+      ],
+      "frameCount": 8,
+      "fps": 8,
+      "loop": true,
+      "restFrame": "hero_mingbo_right_idle",
+      "mapping": "mingbo",
+      "category": "characters",
+      "canvas": {
+        "w": 160,
+        "h": 160
+      },
+      "pivot": {
+        "x": 80,
+        "y": 127.5
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 51.25
+    },
+    {
+      "id": "hero_mingbo_right_attack",
+      "frameIds": [
+        "hero_mingbo_right_attack_0",
+        "hero_mingbo_right_attack_1",
+        "hero_mingbo_right_attack_2",
+        "hero_mingbo_right_attack_3",
+        "hero_mingbo_right_attack_4",
+        "hero_mingbo_right_attack_5"
+      ],
+      "frameCount": 6,
+      "fps": 5,
+      "loop": false,
+      "restFrame": "hero_mingbo_right_attack_0",
+      "mapping": "mingbo",
+      "category": "characters",
+      "canvas": {
+        "w": 160,
+        "h": 160
+      },
+      "pivot": {
+        "x": 80,
+        "y": 127.5
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 3
+    },
+    {
+      "id": "hero_mingbo_up_walk",
+      "frameIds": [
+        "hero_mingbo_up_walk_0",
+        "hero_mingbo_up_walk_1",
+        "hero_mingbo_up_walk_2",
+        "hero_mingbo_up_walk_3",
+        "hero_mingbo_up_walk_4",
+        "hero_mingbo_up_walk_5",
+        "hero_mingbo_up_walk_6",
+        "hero_mingbo_up_walk_7"
+      ],
+      "frameCount": 8,
+      "fps": 8,
+      "loop": true,
+      "restFrame": "hero_mingbo_up_idle",
+      "mapping": "mingbo",
+      "category": "characters",
+      "canvas": {
+        "w": 160,
+        "h": 160
+      },
+      "pivot": {
+        "x": 80,
+        "y": 127.5
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 46.875
+    },
+    {
+      "id": "hero_mingbo_up_attack",
+      "frameIds": [
+        "hero_mingbo_up_attack_0",
+        "hero_mingbo_up_attack_1",
+        "hero_mingbo_up_attack_2",
+        "hero_mingbo_up_attack_3",
+        "hero_mingbo_up_attack_4",
+        "hero_mingbo_up_attack_5"
+      ],
+      "frameCount": 6,
+      "fps": 5,
+      "loop": false,
+      "restFrame": "hero_mingbo_up_attack_0",
+      "mapping": "mingbo",
+      "category": "characters",
+      "canvas": {
+        "w": 160,
+        "h": 160
+      },
+      "pivot": {
+        "x": 80,
+        "y": 127.5
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 3
+    },
+    {
+      "id": "hero_mengzhaoyi_down_walk",
+      "frameIds": [
+        "hero_mengzhaoyi_down_walk_0",
+        "hero_mengzhaoyi_down_walk_1",
+        "hero_mengzhaoyi_down_walk_2",
+        "hero_mengzhaoyi_down_walk_3",
+        "hero_mengzhaoyi_down_walk_4",
+        "hero_mengzhaoyi_down_walk_5"
+      ],
+      "fps": 6,
+      "frameCount": 6,
+      "loop": true,
+      "restFrame": "hero_mengzhaoyi_down_idle",
+      "category": "characters",
+      "mapping": "mengzhaoyi",
+      "canvas": {
+        "w": 160,
+        "h": 150
+      },
+      "pivot": {
+        "x": 80,
+        "y": 127.5
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 26.25
+    },
+    {
+      "id": "hero_mengzhaoyi_down_attack",
+      "frameIds": [
+        "hero_mengzhaoyi_down_attack_0",
+        "hero_mengzhaoyi_down_attack_1",
+        "hero_mengzhaoyi_down_attack_2",
+        "hero_mengzhaoyi_down_attack_3"
+      ],
+      "fps": 6.0606060606060606,
+      "frameCount": 4,
+      "loop": false,
+      "restFrame": "hero_mengzhaoyi_down_attack_0",
+      "category": "characters",
+      "mapping": "mengzhaoyi",
+      "canvas": {
+        "w": 160,
+        "h": 150
+      },
+      "pivot": {
+        "x": 80,
+        "y": 127.5
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 2
+    },
+    {
+      "id": "hero_mengzhaoyi_right_walk",
+      "frameIds": [
+        "hero_mengzhaoyi_right_walk_0",
+        "hero_mengzhaoyi_right_walk_1",
+        "hero_mengzhaoyi_right_walk_2",
+        "hero_mengzhaoyi_right_walk_3",
+        "hero_mengzhaoyi_right_walk_4",
+        "hero_mengzhaoyi_right_walk_5"
+      ],
+      "fps": 6,
+      "frameCount": 6,
+      "loop": true,
+      "restFrame": "hero_mengzhaoyi_right_idle",
+      "category": "characters",
+      "mapping": "mengzhaoyi",
+      "canvas": {
+        "w": 160,
+        "h": 150
+      },
+      "pivot": {
+        "x": 80,
+        "y": 127.5
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 26.25
+    },
+    {
+      "id": "hero_mengzhaoyi_right_attack",
+      "frameIds": [
+        "hero_mengzhaoyi_right_attack_0",
+        "hero_mengzhaoyi_right_attack_1",
+        "hero_mengzhaoyi_right_attack_2",
+        "hero_mengzhaoyi_right_attack_3"
+      ],
+      "fps": 6.0606060606060606,
+      "frameCount": 4,
+      "loop": false,
+      "restFrame": "hero_mengzhaoyi_right_attack_0",
+      "category": "characters",
+      "mapping": "mengzhaoyi",
+      "canvas": {
+        "w": 160,
+        "h": 150
+      },
+      "pivot": {
+        "x": 80,
+        "y": 127.5
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 2
+    },
+    {
+      "id": "hero_mengzhaoyi_up_walk",
+      "frameIds": [
+        "hero_mengzhaoyi_up_walk_0",
+        "hero_mengzhaoyi_up_walk_1",
+        "hero_mengzhaoyi_up_walk_2",
+        "hero_mengzhaoyi_up_walk_3",
+        "hero_mengzhaoyi_up_walk_4",
+        "hero_mengzhaoyi_up_walk_5"
+      ],
+      "fps": 6,
+      "frameCount": 6,
+      "loop": true,
+      "restFrame": "hero_mengzhaoyi_up_idle",
+      "category": "characters",
+      "mapping": "mengzhaoyi",
+      "canvas": {
+        "w": 160,
+        "h": 150
+      },
+      "pivot": {
+        "x": 80,
+        "y": 127.5
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 26.25
+    },
+    {
+      "id": "hero_mengzhaoyi_up_attack",
+      "frameIds": [
+        "hero_mengzhaoyi_up_attack_0",
+        "hero_mengzhaoyi_up_attack_1",
+        "hero_mengzhaoyi_up_attack_2",
+        "hero_mengzhaoyi_up_attack_3"
+      ],
+      "fps": 6.0606060606060606,
+      "frameCount": 4,
+      "loop": false,
+      "restFrame": "hero_mengzhaoyi_up_attack_0",
+      "category": "characters",
+      "mapping": "mengzhaoyi",
+      "canvas": {
+        "w": 160,
+        "h": 150
+      },
+      "pivot": {
+        "x": 80,
+        "y": 127.5
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 2
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_buff",
+      "frameIds": [
+        "fx_mengzhaoyi_totem_buff_0",
+        "fx_mengzhaoyi_totem_buff_1",
+        "fx_mengzhaoyi_totem_buff_2",
+        "fx_mengzhaoyi_totem_buff_3",
+        "fx_mengzhaoyi_totem_buff_4",
+        "fx_mengzhaoyi_totem_buff_5",
+        "fx_mengzhaoyi_totem_buff_6",
+        "fx_mengzhaoyi_totem_buff_7"
+      ],
+      "fps": 5.714285714285714,
+      "frameCount": 8,
+      "loop": true,
+      "restFrame": "fx_mengzhaoyi_totem_buff_0",
+      "category": "effects",
+      "mapping": "mengzhaoyi",
+      "canvas": {
+        "w": 144,
+        "h": 144
+      },
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle"
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_wave",
+      "frameIds": [
+        "fx_mengzhaoyi_totem_wave_0",
+        "fx_mengzhaoyi_totem_wave_1",
+        "fx_mengzhaoyi_totem_wave_2",
+        "fx_mengzhaoyi_totem_wave_3",
+        "fx_mengzhaoyi_totem_wave_4",
+        "fx_mengzhaoyi_totem_wave_5",
+        "fx_mengzhaoyi_totem_wave_6",
+        "fx_mengzhaoyi_totem_wave_7"
+      ],
+      "fps": 5.714285714285714,
+      "frameCount": 8,
+      "loop": true,
+      "restFrame": "fx_mengzhaoyi_totem_wave_0",
+      "category": "effects",
+      "mapping": "mengzhaoyi",
+      "canvas": {
+        "w": 144,
+        "h": 144
+      },
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle"
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_slow",
+      "frameIds": [
+        "fx_mengzhaoyi_totem_slow_0",
+        "fx_mengzhaoyi_totem_slow_1",
+        "fx_mengzhaoyi_totem_slow_2",
+        "fx_mengzhaoyi_totem_slow_3",
+        "fx_mengzhaoyi_totem_slow_4",
+        "fx_mengzhaoyi_totem_slow_5",
+        "fx_mengzhaoyi_totem_slow_6",
+        "fx_mengzhaoyi_totem_slow_7"
+      ],
+      "fps": 5.714285714285714,
+      "frameCount": 8,
+      "loop": true,
+      "restFrame": "fx_mengzhaoyi_totem_slow_0",
+      "category": "effects",
+      "mapping": "mengzhaoyi",
+      "canvas": {
+        "w": 144,
+        "h": 144
+      },
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle"
     }
   ],
   "walkDirections": {
@@ -2727,6 +3150,42 @@
       "RIGHT": {
         "clip": "hero_longlong_right_walk",
         "mirror": false
+      }
+    },
+    "hero_mingbo": {
+      "DOWN": {
+        "clip": "hero_mingbo_down_walk",
+        "mirror": false
+      },
+      "RIGHT": {
+        "clip": "hero_mingbo_right_walk",
+        "mirror": false
+      },
+      "UP": {
+        "clip": "hero_mingbo_up_walk",
+        "mirror": false
+      },
+      "LEFT": {
+        "clip": "hero_mingbo_right_walk",
+        "mirror": true
+      }
+    },
+    "hero_mengzhaoyi": {
+      "DOWN": {
+        "clip": "hero_mengzhaoyi_down_walk",
+        "mirror": false
+      },
+      "RIGHT": {
+        "clip": "hero_mengzhaoyi_right_walk",
+        "mirror": false
+      },
+      "UP": {
+        "clip": "hero_mengzhaoyi_up_walk",
+        "mirror": false
+      },
+      "LEFT": {
+        "clip": "hero_mengzhaoyi_right_walk",
+        "mirror": true
       }
     }
   },

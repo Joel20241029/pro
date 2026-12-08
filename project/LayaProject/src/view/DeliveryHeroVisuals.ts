@@ -1,8 +1,9 @@
-import { battleActorScale, drawBattleRange, projectBattlePoint } from "./BattleProjection";
+import { battleActorScale, battleRangePoints, drawBattleRange, projectBattlePoint } from "./BattleProjection";
 import { DELIVERY_HERO as C } from "../config/DeliveryHeroConfig";
 import { RULE } from "../config/RuleConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import type { DeliverySortie } from "../game/DeliverySortie";
+import { enemyPoint } from "../game/BattleRoad";
 import { villageActorScale, type GameLayout } from "./GameLayout";
 import type { SpriteFrames } from "./SpriteFrames";
 import { HeroStroll } from "./HeroStroll";
@@ -14,11 +15,16 @@ import { drawHeroGroundShadow } from "./HeroGroundShadow";
 /** 路线沿村内右侧空地，与智卓的南侧停留点错开。显示尺寸仅影响地图表现。 */
 const WALK = [{ x: 501, y: 860 }, { x: 548, y: 875 }, { x: 516, y: 949 }, { x: 498, y: 977 }] as const;
 const LOOK = {
-    // 纸袋松手后逐渐放大，飞行主体约为英雄站姿高度量级。松手帧继续读取 RELEASE 的手持比例。
-    width: 127.5, bag: 106, word: 138, arc: 145, seconds: .76,
-    // 尾迹采样同一段抛线，颜色和间距只影响纸袋可见性。
-    trail: { points: 7, span: .42, width: 8, fade: .82 }
+    width: 127.5, word: 138, seconds: .76,
+    // 峰值按实战画幅较上一版收小约三分之一；末段收至峰值一半，保持小、大、小的节奏。
+    // 这些值只影响飞行袋身宽高；离手帧的尺寸、直线路径和命中时点沿用原战斗与动作数据。
+    bag: { peakWidth: 115, peakAt: .25, shrinkFrom: .46, shrinkTo: .80, landingScale: .50 }
 } as const;
+/** 定稿预演的加急纸袋放大系数，只用于飞行尺寸，不作用于手持帧。 */
+const EXPRESS_BAG_SCALE = 1.36;
+/** 地面爆开和字效使用战斗表现时钟，绘制仅使用程序轮廓。 */
+const EXPRESS_LOOK = { seconds: .54, edgeSeconds: .31, splashRise: .11,
+    stampSeconds: .22, flashSeconds: .085, wordDelay: .065, points: 48, scraps: 10 } as const;
 /** 沿用原画中车胎 x=84 到人物着地鞋 x=110 的间隔。按 168 像素画布换算，避免停车时遮住人物。 */
 /** 正、背面的骑姿比站姿头小，取同向站姿和骑姿的头宽比。仅用于电动车骑姿。 */
 const RIDE_HEAD_SCALE = { ridingOut: 82 / 75, ridingBack: 91 / 78 } as const;
@@ -36,15 +42,15 @@ export class DeliveryHeroVisuals {
     readonly stroll = new HeroStroll(WALK);
     private scooter: Laya.Sprite;
     private shadow: Laya.Sprite;
-    private bag: Laya.Sprite;
-    private bagTrail: Laya.Sprite;
     private splash: Laya.Sprite;
     private word: Laya.Sprite;
+    private expressAir: Laya.Sprite;
+    private expressWord = new Laya.Text();
     private battle: BattleSimulation | null = null;
     private landing: Landing | null = null;
     private readonly walk: WalkAnimation;
 
-    constructor(world: Laya.Sprite, private art: SpriteFrames) {
+    constructor(world: Laya.Sprite, private readonly bag: Laya.Sprite, private art: SpriteFrames) {
         this.walk = new WalkAnimation(art, WORLD_ART.villageActor.walkCycleSeconds);
         const create = (name: string) => {
             const node = new Laya.Sprite();
@@ -59,10 +65,20 @@ export class DeliveryHeroVisuals {
         this.shadow = create("DeliveryShadow");
         this.shadow.graphics.drawEllipse(0, 1, 18, 5,
             "rgba(48,29,31,.38)", null, 0);
-        this.bagTrail = create("DeliveryBagTrail");
-        this.bag = create("DeliveryBag");
+        this.bag.name = "DeliveryBagFlight";
+        this.bag.visible = this.bag.mouseEnabled = false;
         this.splash = create("DeliveryFoodSplash");
         this.word = create("DeliveryArrived");
+        this.expressAir = create("DeliveryExpressAir");
+        this.expressWord.name = "DeliveryExpressWord";
+        this.expressWord.text = "加急！";
+        this.expressWord.fontSize = 38;
+        this.expressWord.bold = true;
+        this.expressWord.color = "#ffdd82";
+        this.expressWord.stroke = 5;
+        this.expressWord.strokeColor = "#622d28";
+        this.expressWord.visible = this.expressWord.mouseEnabled = false;
+        world.addChild(this.expressWord);
     }
 
     get hasImpact() { return this.landing !== null; }
@@ -79,7 +95,7 @@ export class DeliveryHeroVisuals {
         this.battle = battle;
         const delivery = this.art.ready("night") && battle?.heroReady(C.actorId) ? battle.delivery : null;
         for (const hit of events) if (delivery && hit.type === "deliveryHit") this.landing = { hit, time: clock };
-        if (this.landing && clock - this.landing.time >= LOOK.seconds) this.landing = null;
+        if (this.landing && clock - this.landing.time >= (this.landing.hit.express ? EXPRESS_LOOK.seconds : LOOK.seconds)) this.landing = null;
         const active = delivery && !battle?.outcome && delivery.phase !== "resting" ? delivery : null;
         const parkedSpot = active?.fixedParking ??
             (active?.phase === "fighting" || active?.phase === "walkingBack" ? active.parked : undefined);
@@ -129,7 +145,7 @@ export class DeliveryHeroVisuals {
             depth.push({ id: this.scooter.name, node: this.scooter, y: this.scooter.y - .01 });
         }
         const flight = battle?.outcome ? null : delivery?.flight;
-        this.bag.visible = this.bagTrail.visible = !!flight;
+        this.bag.visible = !!flight;
         if (flight && delivery) {
             const p = Math.max(0, Math.min(1, (tick - flight.start) / (flight.landing - flight.start)));
             const facing = flight.direction === "LEFT" ? -1 : 1;
@@ -139,31 +155,27 @@ export class DeliveryHeroVisuals {
             const start = { x: startGround.x + release.x * poseScale * startScale * facing,
                 y: startGround.y + release.y * poseScale * startScale };
             const end = projectBattlePoint(layout, flight.at);
-            const depthY = end.y;
-            end.y -= 12 * endScale;
-            const { trail } = LOOK, g = this.bagTrail.graphics;
-            g.clear();
-            let x = start.x, y = start.y;
-            for (let i = 0; i <= trail.points; i++) {
-                const t = Math.max(0, p - trail.span * (1 - i / trail.points));
-                const px = start.x + (end.x - start.x) * t;
-                const py = start.y + (end.y - start.y) * t - LOOK.arc * 4 * t * (1 - t);
-                if (i > 0 && t > 0)
-                    g.drawLine(x, y, px, py, `rgba(255,224,152,${trail.fade * i / trail.points})`, trail.width * (.3 + .7 * i / trail.points));
-                x = px;
-                y = py;
-            }
-            const heldWidth = release.width * poseScale;
-            const width = LOOK.bag * endScale + (heldWidth * startScale - LOOK.bag * endScale) * (1 - p) ** 3;
-            this.art.applyFrame(this.bag, "delivery_bag", width);
-            this.bag.scaleX = facing;
-            this.bag.pos(x, y);
-            this.bag.rotation = (end.x < start.x ? -1 : 1) * -285 * p;
-            depth.push({ id: this.bagTrail.name, node: this.bagTrail, y: depthY + 2 },
-                { id: this.bag.name, node: this.bag, y: depthY + 3 });
+            this.bag.pos(start.x + (end.x - start.x) * p, start.y + (end.y - start.y) * p);
+            const bag = LOOK.bag, growing = p <= bag.peakAt;
+            const peakWidth = bag.peakWidth * endScale * (delivery.deliveryExpress ? EXPRESS_BAG_SCALE : 1);
+            const phase = growing ? p / bag.peakAt : Math.max(0, Math.min(1, (p - bag.shrinkFrom) / (bag.shrinkTo - bag.shrinkFrom)));
+            const eased = phase * phase * (3 - 2 * phase);
+            const fromWidth = growing ? release.width * poseScale * startScale : peakWidth;
+            const toWidth = growing ? peakWidth : peakWidth * bag.landingScale;
+            const width = fromWidth + (toWidth - fromWidth) * eased;
+            // 微信原生纹理会沿用同一贴图首次绘制的顶点。保持尺寸和枢轴固定，用节点变换缩放袋身。
+            this.art.applyFrame(this.bag, "delivery_bag", bag.peakWidth);
+            const scale = width / bag.peakWidth;
+            this.bag.scale(facing * scale, scale);
         }
-        this.word.visible = this.splash.visible = !!this.landing;
-        if (this.landing) {
+        const express = this.landing?.hit.express === true;
+        this.word.visible = !!this.landing && !express;
+        this.splash.visible = !!this.landing;
+        this.expressAir.visible = express;
+        this.expressWord.visible = false;
+        if (express && this.landing) {
+            this.drawExpress(layout, this.landing.hit, Math.max(0, clock - this.landing.time), depth);
+        } else if (this.landing) {
             const { at, radius, rush } = this.landing.hit;
             const age = Math.max(0, clock - this.landing.time);
             const t = age / LOOK.seconds, { x, y } = projectBattlePoint(layout, at), expand = 1 - (1 - t) ** 3;
@@ -211,6 +223,70 @@ export class DeliveryHeroVisuals {
             depth.push({ id: this.splash.name, node: this.splash, y: y + 1 }, { id: this.word.name, node: this.word, y: y + 124 });
         }
         return depth;
+    }
+
+    private drawExpress(layout: GameLayout, hit: Landing["hit"], age: number, depth: WorldItem[]) {
+        const { at, radius } = hit, { x, y } = projectBattlePoint(layout, at);
+        const scale = battleActorScale(layout, at.y);
+        const look = EXPRESS_LOOK, ground = this.splash.graphics, air = this.expressAir.graphics;
+        const rgba = (rgb: string, a: number) => `rgba(${rgb},${Math.max(0, Math.min(1, a))})`;
+        ground.clear();
+        air.clear();
+        const edge = Math.max(0, 1 - age / look.edgeSeconds);
+        if (edge > 0) {
+            // 亮边卡在本包结算边界。动画从边界内扩散，深浅路段使用同一套地面变换。
+            drawBattleRange(ground, layout, at, radius, rgba("244,119,43", .12 * edge), rgba("122,52,31", .90 * edge), 5 * scale);
+            ground.drawLines(0, 0, battleRangePoints(layout, at, radius, look.points), rgba("255,207,114", .94 * edge), 2 * scale);
+            for (let i = 0; i < 6; i++)
+                ground.drawLines(0, 0, battleRangePoints(layout, at, radius, 6, i * Math.PI / 3 + .17, .26),
+                    rgba("255,240,177", edge), 3 * scale);
+        }
+        const rise = Math.min(1, age / look.splashRise), spread = radius * (.43 + .57 * (1 - (1 - rise) ** 2));
+        const fade = (1 - age / look.seconds) ** 1.4;
+        const rim: number[] = [], inner: number[] = [];
+        for (let i = 0; i < look.points; i++) {
+            const a = i * Math.PI * 2 / look.points;
+            const r = spread * (.84 + .11 * Math.sin(4 * a + .2) ** 2 + .05 * Math.sin(9 * a + .7) ** 2);
+            const dx = Math.cos(a) * r, dy = Math.sin(a) * r;
+            const p = projectBattlePoint(layout, { x: at.x + dx, y: at.y + dy });
+            const q = projectBattlePoint(layout, { x: at.x + dx * .89, y: at.y + dy * .89 });
+            rim.push(p.x, p.y);
+            inner.push(q.x, q.y);
+        }
+        ground.drawPoly(0, 0, rim, rgba("229,103,31", .64 * fade), rgba("137,57,28", .9 * fade), 4 * scale);
+        ground.drawLines(0, 0, [...inner, inner[0], inner[1]], rgba("255,171,78", .9 * fade), 3 * scale);
+        const flash = 1 - age / look.flashSeconds;
+        if (flash > 0)
+            air.drawEllipse(x, y - 6 * scale, 24 * scale, 10 * scale, rgba("255,242,183", flash), null, 0);
+        const stamp = 1 - age / look.stampSeconds;
+        if (stamp > 0) for (const enemy of hit.hurt) {
+            const foot = enemyPoint(enemy), p = projectBattlePoint(layout, foot), size = battleActorScale(layout, foot.y);
+            ground.drawEllipse(p.x, p.y, (16 - 5 * stamp) * size, (6 - 2 * stamp) * size,
+                rgba("181,63,31", .46 * stamp), rgba("255,215,129", .91 * stamp), 2 * size);
+            for (const sign of [-1, 1])
+                air.drawPoly(p.x + sign * (10 + 9 * (1 - stamp)) * size, p.y - (5 + 16 * (1 - stamp)) * size,
+                    [-2 * size, 0, size, -5 * size, 4 * size, -size, size, 3 * size], rgba("255,237,157", stamp));
+        }
+        for (let i = 0; i < look.scraps; i++) {
+            const p = age / (.29 + .04 * (i % 3));
+            if (p >= 1) continue;
+            const a = i * Math.PI * 2 / look.scraps, distance = radius * (.12 + (.25 + .08 * (i % 4)) * p);
+            const spot = projectBattlePoint(layout, { x: at.x + Math.cos(a) * distance, y: at.y + Math.sin(a) * distance });
+            const rise = (8 + (25 + 5 * (i % 4)) * Math.sin(Math.PI * p)) * scale;
+            const s = (1 - p) * scale;
+            air.drawPoly(spot.x, spot.y - rise, [-6 * s, s, -s, -4 * s, 5 * s, -2 * s, 3 * s, 3 * s],
+                rgba(i % 3 ? "255,223,153" : "255,134,58", 1 - p), rgba("143,64,32", .85 * (1 - p)), s);
+        }
+        depth.push({ id: this.splash.name, node: this.splash, y, ground: true },
+            { id: this.expressAir.name, node: this.expressAir, y: y + 124 });
+        if (age >= look.wordDelay) {
+            const width = this.expressWord.textWidth;
+            this.expressWord.visible = true;
+            this.expressWord.alpha = Math.min(1, (age - look.wordDelay) / .06, (look.seconds - age) / .13);
+            this.expressWord.pos(Math.max(0, Math.min(720 - width, x + 29 * scale - width / 2)),
+                Math.max(layout.mapTop + 4, y - (119 + 24 * age / look.seconds) * scale));
+            depth.push({ id: this.expressWord.name, node: this.expressWord, y: Infinity });
+        }
     }
 
     private battleFrame(delivery: DeliverySortie, root: string, tick: number, clock: number) {

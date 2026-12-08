@@ -6,7 +6,7 @@ import type { BattleRoad, RoadPoint } from "./BattleRoad";
 import { zhaoAirborne } from "./DeliverySortie";
 import { appearanceSeed } from "./EnemySeed";
 import { RULE } from "./GameConfig";
-import { BASE_HERO_COMBAT, boostedHeroDamage, type HeroAttackBoostSource, type HeroDance } from "./HeroDance";
+import { BASE_HERO_COMBAT, boostedHeroDamage, type HeroAttackBoost, type HeroAttackBoostSource, type HeroDance } from "./HeroDance";
 import type { FieldActor, FieldContact, FieldOrder } from "./HeroScheduler";
 import type { HeroTarget } from "./HeroSortie";
 import { SeededRandom } from "./SeededRandom";
@@ -22,7 +22,9 @@ const live = (target: HeroTarget, tick: number) => target.enemy.hp > 0 && !zhaoA
 
 export class LonglongSortie implements FieldActor {
     readonly position = { ...HERO.restPoint };
-    readonly fieldSpeed: number;
+    private readonly baseFieldSpeed: number;
+    fieldMoveScale = 1;
+    get fieldSpeed() { return this.baseFieldSpeed * this.fieldMoveScale; }
     teamBoost?: HeroAttackBoostSource;
     fieldReadyAt = 0;
     direction: WalkDirection = "UP";
@@ -34,7 +36,7 @@ export class LonglongSortie implements FieldActor {
 
     constructor(readonly damage: number, private readonly road: BattleRoad, readonly dance: HeroDance,
         seed: number, day: number, movement: number) {
-        this.fieldSpeed = this.dance.rules.walkSpeed * movement;
+        this.baseFieldSpeed = this.dance.rules.walkSpeed * movement;
         this.random = new SeededRandom(appearanceSeed(this.dance.rules.randomDomain, seed, day));
     }
 
@@ -102,10 +104,11 @@ export class LonglongSortie implements FieldActor {
             const aim = { ...(order.aim ?? target.at) };
             this.direction = walkDirection(aim.x - this.position.x, aim.y - this.position.y, this.direction);
             this.motion = "attack";
-            const damage = Math.floor(boostedHeroDamage(this.damage, this.teamBoost?.at(tick) ?? BASE_HERO_COMBAT));
+            const boost: HeroAttackBoost = this.teamBoost?.at(tick) ?? BASE_HERO_COMBAT;
+            const damage = Math.floor(boostedHeroDamage(this.damage, boost));
             this.attack = { start: tick, release: tick + ticks(C.note.windup), finish: tick + ticks(C.note.pose), seq: target.enemy.seq, aim,
                 ...(damage === this.damage ? {} : { damage }) };
-            this.fieldReadyAt = tick + ticks(C.note.interval);
+            this.fieldReadyAt = tick + ticks(C.note.interval / (boost.totemAttackSpeed ?? 1));
         }
         return event;
     }

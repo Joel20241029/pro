@@ -84,12 +84,12 @@ test('defeat preserves the gate death snapshot but does not keep living monsters
 });
 
 class Sprite {
-    constructor() { this.children = []; this.graphics = { clear() {}, drawTexture() {}, drawImage() {}, drawCircle() {}, drawCurves() {}, drawLines() {} }; }
+    constructor() { this.children = []; this.graphics = { clear() {}, drawTexture() {}, drawImage() {}, drawCircle() {}, drawEllipse() {}, drawCurves() {}, drawLines() {} }; }
     addChild(n) { this.children.push(n); return n; } size(w, h) { this.width = w; this.height = h; return this; }
     pivot(x, y) { this.pivotX = x; this.pivotY = y; return this; } scale(x, y) { this.scaleX = x; this.scaleY = y; return this; }
     pos(x, y) { this.x = x; this.y = y; return this; }
 }
-global.Laya = { Sprite, Script: class {}, regClass: () => c => c, timer: { currFrame: 0 } };
+global.Laya = { Sprite, Rectangle: class {}, Script: class {}, regClass: () => c => c, timer: { currFrame: 0 } };
 const { EnemyVisuals } = read('view/EnemyVisuals'), { ProjectileVisuals } = read('view/ProjectileVisuals'), { VillageWorld } = read('view/VillageWorld');
 const { VillagerMotion } = read('view/VillagerMotion');
 const { VILLAGE_PROPS } = read('view/config/VillageSceneConfig');
@@ -143,7 +143,7 @@ test('last-kill synchronous render cannot spend the old frame delta before conta
         const b = battle(), f = new CombatPresentation(), p = new ProjectileMotion(), event = fatal(b);
         const world = Object.create(VillageWorld.prototype);
         Object.assign(world, { feedback: f, feedbackFrame: -1, props: [{ id: 'building:patrol', node: new Sprite() }], people: [], enemies: [], actorShadows: [], qualityRings: [], hearts: [],
-            factoryLight: new Sprite(), bellAura: new Sprite(), cryIcon: new Sprite(), essenceArrow: new Sprite(), patrolCountdown: new Sprite(), workBadges: [], buildingBadges: new Map(), patrolBuffSign: new Sprite(), crying: { dismiss() {} }, hideSpeech() {}, heroTip: { hide() {} }, deliveryTip: { hide() {} }, projectileVisuals: { clear() {} }, rage: { update() {} }, patrolVisuals: { update() { return []; } }, heroVisuals: { update() { return []; } }, deliveryVisuals: { update() { return []; } }, songLeiVisuals: { update() { return []; } }, zhaoVisuals: { update() { return []; } }, ernanVisuals: { update() { return []; } }, zhaiyiVisuals: { update() { return []; } }, erbaiVisuals: { update() { return []; } }, xuchaoVisuals: { update() { return []; } }, longlongVisuals: { update() { return []; } }, zhouboVisuals: { update() { return []; } }, shield: { reset() {} },
+            factoryLight: new Sprite(), bellAura: new Sprite(), cryIcon: new Sprite(), essenceArrow: new Sprite(), patrolCountdown: new Sprite(), workBadges: [], buildingBadges: new Map(), patrolBuffSign: new Sprite(), crying: { dismiss() {} }, hideSpeech() {}, heroTip: { hide() {} }, deliveryTip: { hide() {} }, projectileVisuals: { clear() {} }, rage: { update() {} }, patrolVisuals: { update() { return []; } }, heroVisuals: { update() { return []; } }, deliveryVisuals: { update() { return []; } }, songLeiVisuals: { update() { return []; } }, zhaoVisuals: { update() { return []; } }, ernanVisuals: { update() { return []; } }, zhaiyiVisuals: { update() { return []; } }, erbaiVisuals: { update() { return []; } }, xuchaoVisuals: { update() { return []; } }, longlongVisuals: { update() { return []; } }, zhouboVisuals: { update() { return []; } }, mingboVisuals: { update() { return []; } }, mengzhaoyiVisuals: { update() { return []; } }, shield: { reset() {} },
             interaction: { clearDepth() {} }, restBadges: { update() {} }, heroSkills: { update() { return []; } },
             blast: { update() {} }, handSpeed: { update() {} }, renderDelta: 0, lastBattle: null, lastBattleTick: 0,
             game: { state: null, battle: null, presentationBattle: b, pauses: new Set(), takeCombatFeedback: () => [event] } });
@@ -168,24 +168,64 @@ test('all ten monsters retain the same foot pivot and restore full scale/alpha w
         v.draw(kind, 0, 0, true); near(n.scaleY, normal.y); near(n.alpha, 1);
     }
 });
-test('Zhaiyi stench and weakness remain separate and clear on a reused enemy slot', () => {
+test('Zhaiyi stench reuses one foot puff without moving the weakness head mark', () => {
     const table = JSON.parse(fs.readFileSync(path.join(project, 'assets/resources/gameplay/enemies/frames.bin'))).frames;
-    const n = new Sprite(), v = new EnemyVisuals(n, { enemyLayouts: layouts, get: id => id, contentBounds: id => table[id] });
+    const textures = [];
+    const n = new Sprite(), v = new EnemyVisuals(n, { enemyLayouts: layouts, get: id => (textures.push(id), id), contentBounds: id => table[id] });
     const draw = (status, mirror = false, death) => v.draw('enemy_raider', 0, 0, mirror,
         false, death, 0, undefined, undefined, false, undefined, false, undefined, undefined, undefined, undefined, false, status);
     const byName = id => n.children.find(item => item.name === id);
-    draw({ stench: true, weakened: true });
-    const gas = byName('ZhaiyiStenchMark'), weakness = byName('ZhaiyiWeaknessMark');
+    draw({ stenchTime: 0, weakened: true });
+    const gas = byName('ZhaiyiStenchPuff'), weakness = byName('ZhaiyiWeaknessMark');
     assert(gas.visible && weakness.visible);
-    assert(gas.x < weakness.x);
-    draw({ stench: true, weakened: true }, true);
-    assert(gas.x > weakness.x);
-    draw({ stench: false, weakened: true });
+    const foot = layouts.enemy_raider.foot, head = [weakness.x, weakness.y];
+    assert.equal(gas.x, foot.x);
+    assert(gas.y > weakness.y);
+    const firstY = gas.y;
+    draw({ stenchTime: .5, weakened: true }, true);
+    assert(gas.scaleX < 0 && gas.y < firstY);
+    assert.deepEqual([weakness.x, weakness.y], head);
+    draw({ weakened: true });
     assert(!gas.visible && weakness.visible);
-    draw({ stench: true, weakened: true }, false, { scaleY: .5, alpha: .2 });
+    assert.deepEqual([weakness.x, weakness.y], head);
+    draw({ stenchTime: .9, weakened: true }, false, { scaleY: .5, alpha: .2 });
     assert(!gas.visible && !weakness.visible);
     draw(undefined);
     assert(!gas.visible && !weakness.visible);
+    assert.equal(textures.filter(id => id === 'fx_zhaiyi_stench').length, 1);
+});
+test('Zhaiyi places one shared ground texture on the battle clock and clears it after the battle', () => {
+    const { ZhaiyiVisuals } = read('view/ZhaiyiVisuals');
+    const world = new Sprite(), art = {
+        ready: () => true, get: id => id, applyFrame() {},
+        animation: () => ({ stridePixels: 78, canvas: { w: 200 }, frameIds: ['walk'], restFrame: 'idle' }),
+        contentBounds: () => ({ pivot: { x: 100, y: 160 }, sourceSize: { w: 200 }, groundContact: { x: 100, y: 160 } }),
+    };
+    const visual = new ZhaiyiVisuals(world, art), aura = world.children.find(n => n.name === 'ZhaiyiStenchAura');
+    const pictures = [], curves = [];
+    aura.graphics = { clear() { pictures.length = 0; curves.length = 0; },
+        drawTexture(...args) { pictures.push(args); }, drawCurves(...args) { curves.push(args); } };
+    const hero = { phase: 'field', direction: 'DOWN', motion: 'idle', position: { x: 360, y: 420 }, auraRadius: 104, auraActive: true };
+    const battle = { heroReady: () => true, zhaiyi: hero };
+    for (const vertical of [.72, 1.08]) {
+        const layout = { battlePerspective: true, worldY: y => y * vertical };
+        hero.auraBoosted = false;
+        const layer = visual.update(battle, layout, [], 2).find(item => item.node === aura);
+        assert(layer.ground && layer.y < layout.worldY(hero.position.y));
+        assert.equal(pictures.length, 6); assert.equal(curves.length, 2);
+        assert(pictures.every(([id, x, y, width, height, _, alpha]) => id === 'fx_zhaiyi_stench' &&
+            [x, y, width, height].every(Number.isFinite) && alpha >= 0 && alpha <= 1));
+        hero.auraBoosted = true;
+        visual.update(battle, layout, [{ type: 'zhaiyiAura', boosted: true }], 3);
+        visual.update(battle, layout, [], 3.38);
+        assert.equal(pictures.length, 10);
+        const snapshot = JSON.stringify(pictures);
+        visual.update(battle, layout, [], 3.38); assert.equal(JSON.stringify(pictures), snapshot);
+        visual.update(battle, layout, [], 4.3); assert.equal(pictures.length, 6);
+        battle.outcome = {};
+        visual.update(battle, layout, [], 5); assert(!aura.visible);
+        battle.outcome = undefined;
+    }
 });
 test('a burst exceeding eighty visible bodies expands reusable slots instead of truncating deaths', () => {
     const world = Object.create(VillageWorld.prototype); Object.assign(world, { world: new Sprite(), enemies: [], enemyVisuals: [], art: { enemyLayouts: layouts, get: id => id } });

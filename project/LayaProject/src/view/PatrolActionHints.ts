@@ -10,7 +10,7 @@ export function patrolActionHints(state: GameState, blocked: boolean) {
     const ready = !blocked && state.phase === "DAY";
     return {
         upgrade: ready && patrolUpgradeReason(state) === null,
-        freeDraw: ready && !!state.patrol.skillCards?.starter && cardDrawQuote(state, CARD_DRAW.single, true).ready,
+        openingDraw: ready && !!state.patrol.skillCards?.starter && cardDrawQuote(state, CARD_DRAW.single, true).ready,
         skillUpgrade: ready && Object.values(PATROL_MODE).some(mode => patrolSkillUpgradeReason(state, mode) === null),
         activateBuff: ready && state.patrol.mode === PATROL_MODE.rapid &&
             patrolSkillStars(state, PATROL_MODE.spin) > 0 && !!(state.patrol.rationReady || state.patrol.radiusReady)

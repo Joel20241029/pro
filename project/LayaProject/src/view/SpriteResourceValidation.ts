@@ -35,9 +35,9 @@ export function validateSpriteStage(content: {
         if (!actual || actual.clip !== pose.clip || actual.mirror !== pose.mirror) throw new Error("人物方向映射缺失：" + identity + "/" + direction);
     }
     for (const clip of clips) {
-        const directContact = clip.id.includes("_work_") || /^hero_erbai_\w+_attack$/.test(clip.id);
+        const directContact = clip.id.includes("_work_") || /^hero_(erbai|mingbo)_\w+_attack$/.test(clip.id);
         // 旭勇的攻击片段须同时包含持袋与空手姿势；contactFrame 是独立飞行外卖接替的第一帧。
-        const throwContact = /^hero_(delivery|longlong|zhoubo_demon)_\w+_attack$/.test(clip.id);
+        const throwContact = /^hero_(delivery|longlong|zhoubo_demon|mengzhaoyi)_\w+_attack$/.test(clip.id);
         if (loaded.clips.has(clip.id) || !Number.isFinite(clip.fps) || clip.fps <= 0 || clip.frameIds.length < 2 ||
             !clip.frameIds.every(id => created.has(id)) || !created.has(clip.restFrame) || !clip.canvas ||
             (clip.displayScale !== undefined && (!Number.isFinite(clip.displayScale) || clip.displayScale <= 0)) ||

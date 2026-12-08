@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const load = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
-const { XUCHAO: C, XUCHAO_DEVOUR, XUCHAO_FIELD_SUMMON, XUCHAO_RULES, XUCHAO_LEGACY_RULES, XUCHAO_SHORT_COOLDOWN_RULES } = load('config/XuchaoHeroConfig');
+const { XUCHAO: C, XUCHAO_DEVOUR, XUCHAO_FIELD_SUMMON, XUCHAO_RULES, XUCHAO_PREVIOUS_RULES, XUCHAO_LEGACY_RULES, XUCHAO_SHORT_COOLDOWN_RULES } = load('config/XuchaoHeroConfig');
 const { HERO } = load('config/HeroConfig');
 const { ENEMIES, RULE } = load('game/GameConfig');
 const { createGame, applyCommand } = load('game/VillageRules');
@@ -12,6 +12,8 @@ const { validateState } = load('storage/StateValidation');
 const { XuchaoSortie } = load('game/XuchaoSortie');
 const { DailyTaskCombat } = load('game/DailyTaskCombat');
 const { roadFor } = load('game/BattleRoad');
+const { prepareTestOpening } = load('game/TestTools');
+const { NIGHT_PACE } = load('config/RuleConfig');
 
 const fresh = () => {
     const state = createGame(43);
@@ -144,7 +146,7 @@ test('吞噬按新旧守夜快照读取概率和冷却，命中阈值和冷却�
     const road = roadFor();
     const at = road.pointAt(road.length - 75);
     const start = Math.round(C.summon.spawnSeconds / RULE.step);
-    for (const [rules, chance, seconds] of [[XUCHAO_RULES, 30, 5], [XUCHAO_SHORT_COOLDOWN_RULES, 3, 5], [XUCHAO_LEGACY_RULES, 3, 30]]) {
+    for (const [rules, chance, seconds] of [[XUCHAO_RULES, 30, 5], [XUCHAO_PREVIOUS_RULES, 30, 5], [XUCHAO_SHORT_COOLDOWN_RULES, 3, 5], [XUCHAO_LEGACY_RULES, 3, 30]]) {
         const caster = new XuchaoSortie(C.damage, { rules, summonDamage: C.summon.damage }, road, 1, 25);
         let rolls = 0;
         let roll = chance;
@@ -165,5 +167,52 @@ test('吞噬按新旧守夜快照读取概率和冷却，命中阈值和冷却�
         assert.equal(rolls, 2);
         assert.equal(contact(ready).swallowed, true);
         assert.equal(rolls, 3);
+    }
+});
+
+test('徐超新夜保存18点攻击，V3战场召唤存档保留旧伤害和强化节奏', () => {
+    const state = fresh();
+    prepareTestOpening(state, C.actorId);
+    applyCommand(state, { type: 'NIGHT' });
+    validateState(state);
+    assert.equal(state.night.heroAttack[C.actorId], 18);
+    assert.equal(state.night.xuchao.rules, XUCHAO_RULES);
+    assert.equal(state.night.xuchao.summonDamage, 48);
+    assert.equal(new BattleSimulation(state).xuchao.damage, 18);
+
+    const prior = structuredClone(state);
+    prior.night.heroAttack[C.actorId] = 6;
+    prior.night.xuchao.rules = XUCHAO_PREVIOUS_RULES;
+    validateState(prior);
+    assert.equal(new BattleSimulation(prior).xuchao.damage, 6);
+    const forbidden = structuredClone(prior);
+    forbidden.night.xuchao.rules = XUCHAO_SHORT_COOLDOWN_RULES;
+    assert.throws(() => validateState(forbidden), /召唤规则/);
+
+    const road = roadFor(), at = road.pointAt(road.length - 75);
+    const clock = seconds => Math.round(seconds * NIGHT_PACE.normal / RULE.step);
+    const kind = Object.keys(ENEMIES).find(id => ENEMIES[id].boss);
+    for (const [wave, rule, useClock, damage, gap] of [[6, XUCHAO_PREVIOUS_RULES, clock, 72, 32],
+        [18, XUCHAO_RULES, clock, 96, 24], [6, XUCHAO_PREVIOUS_RULES, undefined, 60, 38]]) {
+        const caster = new XuchaoSortie(wave, { rules: rule, summonDamage: 48 }, road, 1, 25, 1, useClock);
+        Object.assign(caster.owner.position, at);
+        Object.assign(caster.summon.position, at);
+        caster.buffRandom.range = () => 0;
+        const enemy = { seq: 1, kind, hp: 1000 };
+        const target = { at, enemy }, order = { at, target };
+        const punches = [];
+        for (let tick = 24; tick < 24 + 96; tick++) {
+            let hp = enemy.hp;
+            for (const hit of caster.advance(tick, [target], order)) {
+                if (hit.source === 'wave') assert.equal(hp - hit.hurt[0].hp, wave);
+                else if (tick < caster.buffUntil) {
+                    assert.equal(hp - hit.hurt[0].hp, damage);
+                    punches.push(tick);
+                }
+                hp = hit.hurt[0].hp;
+            }
+        }
+        assert(punches.length >= 2);
+        assert(punches.slice(1).every((tick, i) => tick - punches[i] === gap));
     }
 });

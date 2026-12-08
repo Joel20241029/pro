@@ -22,12 +22,13 @@ function swingSimulation(female, male, steps, count = 5) {
     const targets = Array.from({length:count}, (_, i) => ({
         enemy:{seq:i,hp:targetHealth,kind:'enemy_raider'}, at:{x:354+i*3,y:571-i}
     }));
-    const attacks = [];
+    const attacks = [], swings = [];
     for (let tick=1; tick<=steps; tick++) {
         const hit = hero.advance(tick, targets);
         if (hit) attacks.push(hit);
+        swings.push(...hero.swingCues);
     }
-    return {hero,targets,attacks};
+    return {hero,targets,attacks,swings};
 }
 
 test('counts the complete roster, keeps parity neutral, and reports the direction even for a net difference of one', () => {
@@ -52,11 +53,28 @@ test('swings hit only living targets in reach, multiply each target damage and p
 });
 
 test('highest feasible imbalance preserves sub-step cadence without dropping contact events', () => {
-    const {hero,attacks}=swingSimulation(RULE.populationCap,0,650);
+    const {hero,attacks,swings}=swingSimulation(RULE.populationCap,0,650);
     assert(hero.intervalTicks > 1 && hero.intervalTicks < 2);
     assert.equal(new Set(attacks.map(hit=>hit.tick)).size,attacks.length);
     assert(Math.abs(attacks.length - 650/hero.intervalTicks)<2);
     assert.equal(attacks[0].hurt[0].hp,targetHealth-18*RULE.populationCap);
+    assert.deepEqual(swings.map(swing=>swing.tick), attacks.map(hit=>hit.tick));
+    assert(swings.every((swing,i)=>swing.sequence===i+1));
+});
+
+test('an empty Erbai swing emits one presentation cue on its contact step', () => {
+    const hero=new ErbaiSortie(18,people(4,4),shoulderRoad,undefined,100);
+    Object.assign(hero.position,{x:360,y:600});
+    const target={enemy:{seq:1,hp:100,kind:'enemy_raider'},at:{x:360,y:580}};
+    assert.equal(hero.advance(1,[target]),null);
+    assert.equal(hero.motion,'attack');
+    const swings=[];
+    for(let tick=2;tick<=12;tick++) {
+        assert.equal(hero.advance(tick,[]),null);
+        swings.push(...hero.swingCues);
+    }
+    assert.deepEqual(swings,[{type:'erbaiSwing',at:{x:360,y:600},tick:5,sequence:1}]);
+    assert.equal(target.enemy.hp,100);
 });
 
 test('recruitment, team selection and replay share persisted roster and normal kill accounting', () => {

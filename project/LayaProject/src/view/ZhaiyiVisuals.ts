@@ -1,4 +1,4 @@
-import { battleActorScale, projectBattlePoint, battleScreenX, drawBattleRange } from "./BattleProjection";
+import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import { villageActorScale, type GameLayout } from "./GameLayout";
@@ -15,8 +15,11 @@ const STROLL = [{ x: 336, y: 986 }, { x: 281, y: 960 }, { x: 315, y: 923 }] as c
 const WORLD_CANVAS_WIDTH = WORLD_ART.villageActor.standingHeight * (200 / 102);
 const CONTACT_VISIBLE_SECONDS = .13;
 const LIVE_CONTACT_SECONDS = .05;
-/** 强化的外扩只用于提示状态切换，判定半径当步已由战斗模型生效。 */
-const AURA_EXPAND_SECONDS = .34;
+const STENCH_ART = WORLD_ART.zhaiyiStench;
+/** 对应审定小样的六团常驻雾和四团强化雾。前两项是半径内方向，末项是相位或出场延时。 */
+const DRIFT_PUFFS = [[-.85, -.12, 0], [-.52, .49, .16], [-.29, -.62, .37],
+    [.18, .73, .54], [.43, -.37, .68], [.86, .20, .80]] as const;
+const SPREAD_PUFFS = [[-1, -.17, 0], [.87, -.31, .10], [.64, .46, .19], [-.59, .56, .27]] as const;
 
 export class ZhaiyiVisuals {
     readonly body = new Laya.Sprite();
@@ -87,26 +90,44 @@ export class ZhaiyiVisuals {
         if (active?.auraActive && !battle?.outcome) {
             const radius = active.auraRadius;
             const { x, y } = active.position;
-            const near = layout.worldY(y - radius), far = layout.worldY(y + radius);
+            const anchor = projectBattlePoint(layout, active.position);
+            const depthScale = battleActorScale(layout, y);
+            const boost = active.auraBoosted;
+            const texture = this.art.get(STENCH_ART.frame);
+            const graphics = this.aura.graphics;
             this.aura.visible = true;
-            this.aura.graphics.clear();
-            drawBattleRange(this.aura.graphics, layout, active.position, radius,
-                active.auraBoosted ? "rgba(168,192,66,.13)" : "rgba(170,180,75,.08)",
-                active.auraBoosted ? "rgba(224,218,103,.72)" : "rgba(143,151,52,.55)", active.auraBoosted ? 2.6 : 1.6);
-            const bloom = (time - this.boostAt) / AURA_EXPAND_SECONDS;
-            if (active.auraBoosted && bloom < 1) {
-                const spread = 1 - .42 * (1 - bloom) ** 2;
-                drawBattleRange(this.aura.graphics, layout, active.position, radius * spread,
-                    null, `rgba(222,238,111,${(1 - bloom) * .85})`, 2.3);
+            graphics.clear();
+            for (const [dx, dy, phase] of DRIFT_PUFFS) {
+                const age = (time / STENCH_ART.driftSeconds + phase) % 1;
+                const reach = .43 + .57 * age;
+                const foot = projectBattlePoint(layout, { x: x + dx * radius * reach, y: y + dy * radius * reach });
+                const width = (67 + 35 * age) * depthScale;
+                const height = (48 + 18 * age) * depthScale;
+                const alpha = (boost ? .76 : .64) * Math.min(1, age / .23, (1 - age) / .33);
+                graphics.drawTexture(texture, foot.x - width / 2, foot.y - height / 2 - (6 + 19 * age) * depthScale,
+                    width, height, undefined, alpha);
             }
-            // 圈边短气纹只做淡淡的滚动，判定仍以战斗地图上的半径为准。
-            for (const offset of [-.75, .64, .35]) {
-                const base = layout.worldY(y) + offset * (far - near) / 4;
-                const lean = Math.sin(time * 5 + offset * 6) * 4;
-                this.aura.graphics.drawLines(battleScreenX(layout, x + radius * offset, layout.referenceY(base)), base, [0, 0, -3, -6, 2 + lean, -12, lean, -19],
-                    "rgba(134,146,56,.48)", 2);
+            if (boost) for (const [dx, dy, delay] of SPREAD_PUFFS) {
+                const age = (time - this.boostAt - delay) / STENCH_ART.spreadSeconds;
+                if (age <= 0 || age >= 1) continue;
+                const reach = 1 - (1 - age) ** 2;
+                const foot = projectBattlePoint(layout, { x: x + dx * radius * (.23 + .77 * reach),
+                    y: y + dy * radius * (.22 + .32 * reach) });
+                const width = (92 + 44 * age) * depthScale;
+                const height = (54 + 19 * age) * depthScale;
+                const alpha = .86 * Math.min(1, age / .21, (1 - age) / .64);
+                graphics.drawTexture(texture, foot.x - width / 2, foot.y - height / 2 - (8 + 15 * age) * depthScale,
+                    width, height, undefined, alpha);
             }
-            depth.push({ id: this.aura.name, node: this.aura, y: layout.worldY(y) - .03, ground: true });
+            for (const side of [-1, 1]) {
+                const age = (time / STENCH_ART.contactSeconds + (side === 1 ? .47 : 0)) % 1;
+                const size = depthScale * (boost ? 1.18 : 1);
+                const alpha = (boost ? .55 : .39) * Math.min(1, age / .19, (1 - age) / .37);
+                graphics.drawCurves(anchor.x + side * 33 * size, anchor.y - (11 + 12 * age) * size,
+                    [0, 0, -5 * size, -4 * size, 0, -9 * size, 5 * size, -13 * size, 0, -19 * size],
+                    `rgba(171,196,115,${alpha})`, 1.6 * size);
+            }
+            depth.push({ id: this.aura.name, node: this.aura, y: anchor.y - .03, ground: true });
         }
         depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
             { id: this.body.name, node: this.body, y: at.y });

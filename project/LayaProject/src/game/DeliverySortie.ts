@@ -4,7 +4,7 @@ import type { FieldContact, FieldOrder } from "./HeroScheduler";
 import { HERO_TUNING, ZHAO, ZHAO_SLOW_RETURN, ZHAO_OUTLET_RETURN, type ZhaoReturnMode } from "../config/ZhaoHeroConfig";
 import { heroBaseDamage } from "../config/HeroTeamConfig";
 import { ENEMIES } from "../config/EnemyConfig";
-import { DELIVERY_HERO as C, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
+import { DELIVERY_EXPRESS, DELIVERY_HERO as C, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import { RULE } from "../config/RuleConfig";
 import { WAVE_RHYTHM, heroPressureAction, straightHeroDamage, straightHeroEffects, usesSustainedCombat, type HeroCombatMode, type WaveRhythm } from "../config/DefenseConfig";
 import type { Enemy } from "./BattleSimulation";
@@ -24,7 +24,7 @@ type Side = -1 | 1;
 export type DeliveryFlight = { at: RoadPoint; from: RoadPoint; seq: number; start: number; landing: number; direction: Direction; boost?: HeroAttackBoost };
 export type DeliveryEvent =
     { type: "deliveryThrow"; flight: DeliveryFlight } |
-    { type: "deliveryHit"; at: RoadPoint; hurt: Enemy[]; direction: Direction; radius: number; rush?: true };
+    { type: "deliveryHit"; at: RoadPoint; hurt: Enemy[]; direction: Direction; radius: number; rush?: true; express?: true };
 
 export type ZhaoEvent =
     { type: "zhaoLaunch"; flight: DeliveryFlight } |
@@ -104,6 +104,7 @@ export function deliveryRecruitmentReason(state: GameState) {
 
 export class DeliverySortie {
     teamBoost?: HeroAttackBoostSource;
+    fieldMoveScale = 1;
     private attackBoost: HeroAttackBoost = BASE_HERO_COMBAT;
     readonly position: RoadPoint;
     private parkedAt: RoadPoint;
@@ -140,7 +141,7 @@ export class DeliverySortie {
         readonly gravity = false, private readonly returnMode?: ZhaoReturnMode, private readonly team?: HeroTour,
         private readonly road: BattleRoad = legacyRoad, private readonly intense: HeroCombatMode = false, fightScale = 1,
         private readonly parkOnce = false, private readonly movement = 1, private readonly skillClock?: HeroSkillClock,
-        private readonly uniformWalkSpeed?: number) {
+        private readonly uniformWalkSpeed?: number, readonly deliveryExpress = false) {
         this.mouth = road.pointAt(road.length);
         this.roadHead = road.pointAt(0);
         const stop = road.pointAt(road.length - C.parkingLead);
@@ -151,7 +152,8 @@ export class DeliverySortie {
         const rules = tuned && !gravity ? { ...base, splashTargets: base.splashTargets + tuned.deliveryExtraTargets,
             splashRatio: tuned.deliverySplashRatio } : base;
         this.rules = { ...rules, intervalSeconds: rules.intervalSeconds * (action ? gravity ? action.zhaoInterval : action.deliveryInterval : 1),
-            radius: rules.radius * (!gravity && action ? action.deliveryRadius : 1), fightSeconds: (team?.fightSeconds ?? rules.fightSeconds) * fightScale,
+            radius: rules.radius * (!gravity && action ? action.deliveryRadius : 1) * (deliveryExpress ? DELIVERY_EXPRESS.radiusScale : 1),
+            fightSeconds: (team?.fightSeconds ?? rules.fightSeconds) * fightScale,
             restSeconds: team?.restSeconds ?? rules.restSeconds };
         this.start = gravity ? { x: turn.x, y: home.y } : home;
         this.position = { ...this.start };
@@ -185,7 +187,7 @@ export class DeliverySortie {
         }
     }
 
-    get fieldSpeed() { return this.uniformWalkSpeed ?? (this.gravity ? P.rideSpeed : P.walkSpeed) * this.movement; }
+    get fieldSpeed() { return (this.uniformWalkSpeed ?? (this.gravity ? P.rideSpeed : P.walkSpeed) * this.movement) * this.fieldMoveScale; }
     get fieldReadyAt() { return this.nextAttack; }
     get fieldSkillReadyAt() { return this.rushReadyAt; }
     get fieldReleaseDelay() { return ticks(this.gravity ? ZHAO.windupSeconds : C.windupSeconds); }
@@ -432,12 +434,13 @@ export class DeliverySortie {
             target, distance: Math.hypot(target.at.x - flight.at.x, target.at.y - flight.at.y)
         }));
         const skill = HERO_SKILLS.delivery;
-        const liveContact = this.skillClock && tick >= this.rushReadyAt
+        const liveContact = !this.deliveryExpress && this.skillClock && tick >= this.rushReadyAt
             ? near.find(entry => entry.distance <= this.rules.radius * boost.range)?.target.enemy : undefined;
-        const rush = liveContact && appearanceSeed(DELIVERY_RUSH_SEED, liveContact.appearanceSeed, liveContact.seq, tick) % 100 < skill.chance;
-        if (rush) this.rushReadyAt = tick + this.skillClock!(skill.cooldown);
+        const legacyRush = liveContact && appearanceSeed(DELIVERY_RUSH_SEED, liveContact.appearanceSeed, liveContact.seq, tick) % 100 < skill.chance;
+        const rush = this.deliveryExpress || legacyRush;
+        if (legacyRush) this.rushReadyAt = tick + this.skillClock!(skill.cooldown);
         const baseRadius = this.rules.radius * boost.range;
-        const radius = rush ? baseRadius * (100 + skill.radiusBonus) / 100 : baseRadius;
+        const radius = legacyRush ? baseRadius * (100 + skill.radiusBonus) / 100 : baseRadius;
         const inside = near.filter(t => t.distance <= radius).sort((a, b) => a.distance - b.distance || a.target.enemy.seq - b.target.enemy.seq);
         const direct = inside.find(t => t.target.enemy.seq === flight.seq && t.distance <= C.directTolerance * boost.range);
         const hit = [...(direct ? [direct] : []), ...inside.filter(t => t !== direct).slice(0, this.rules.splashTargets)];
@@ -450,7 +453,8 @@ export class DeliverySortie {
                 enemy.deliveryRushSlowUntil = tick + 1 + this.skillClock!(skill.duration);
             return { ...enemy };
         });
-        return { type: "deliveryHit", at: flight.at, hurt, direction: flight.direction, radius, ...(rush ? { rush: true } : {}) };
+        return { type: "deliveryHit", at: flight.at, hurt, direction: flight.direction, radius,
+            ...(rush ? { rush: true } : {}), ...(this.deliveryExpress ? { express: true } : {}) };
     }
 
     private liftEnemy(enemy: Enemy, tick: number, fallRatio: number, damage: number) {
@@ -531,7 +535,7 @@ export class DeliverySortie {
 
     private move(goal: RoadPoint, speed: number, steady = false) {
         const dx = goal.x - this.position.x, dy = goal.y - this.position.y, distance = Math.hypot(dx, dy);
-        const step = (this.uniformWalkSpeed ?? speed * this.movement) * RULE.step;
+        const step = (this.uniformWalkSpeed ?? speed * this.movement) * RULE.step * this.fieldMoveScale;
         if (steady) this.direction = walkDirection(dx, dy, this.direction);
         else this.face(dx, dy);
         if (distance <= step) {

@@ -87,7 +87,8 @@ export class NightResultPresentation {
         }
         const battle = game.presentationBattle;
         if (!s || game.battle || game.saves.pending || !battle?.outcome || battle === this.lastResult || battle.base.run !== s.run) return;
-        const patrolImpact = patrolImpactPlaying || battle.feedback.some(event => event.type === "patrol" || event.type === "deliveryHit" || event.type === "zhaoFall" || event.type === "zhaoHit" || event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "erbaiHit");
+        const patrolImpact = patrolImpactPlaying || battle.feedback.some(event => event.type === "patrol" || event.type === "deliveryHit" || event.type === "zhaoFall" || event.type === "zhaoHit" || event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "erbaiHit" || event.type === "mingboHit" ||
+            event.type === "mengzhaoyiHit" || (event.type === "xuchaoHit" && event.source === "summon"));
         if (battle.outcome === "LOSE") {
             if (s.phase !== "GAME_OVER" || !patrolImpact) return;
             this.lastResult = battle;

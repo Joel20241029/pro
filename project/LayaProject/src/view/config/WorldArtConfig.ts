@@ -26,6 +26,8 @@ export const WORLD_ART = {
     enemyPoolReserve: 80,
     // 阴影贴图中心位于192画布约(96,142)，软边保留alpha。地面投影向右下偏移，照明来自左上。
     shadow: { centerX: .5, centerY: .74, actorWidth: .72, buildingWidth: .94, alpha: .36, x: 4, y: 3 },
+    // 单张臭雾贴图同时用于翟毅脚下和接触目标。这里只定表现节拍与目标脚边尺寸，伤害与范围读战斗状态。
+    zhaiyiStench: { frame: "fx_zhaiyi_stench", driftSeconds: 2.85, spreadSeconds: .92, contactSeconds: 1.9, contactWidth: 53 },
     // 真圆贴图旋转后由父节点投影成固定椭圆，由人物自然遮挡后缘。
     qualityRing: {
         frames: { ELITE: "fx_quality_elite", HERO: "fx_quality_hero", LEGENDARY: "fx_quality_legendary" },

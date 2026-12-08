@@ -24,6 +24,7 @@ const footprint = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
 export class ZhouboSortie implements FieldActor {
     readonly position = { ...HERO.restPoint };
     readonly transformTicks: number;
+    teamBoost?: FieldActor["teamBoost"];
     readonly rules: { range: number; radius: number; splashTargets: number; delay: number };
     readonly fieldTacticalDamage?: FieldActor["fieldTacticalDamage"];
     readonly advanceSupport?: FieldActor["advanceSupport"];
@@ -37,13 +38,15 @@ export class ZhouboSortie implements FieldActor {
     transformedAt: number | null = null;
     burnAt: number | null = null;
     fieldReadyAt = 0;
+    fieldMoveScale = 1;
+    get fieldSpeed() { return this.baseFieldSpeed * this.fieldMoveScale; }
     direction: WalkDirection = "DOWN";
     motion: "idle" | "walk" | "attack" = "idle";
     motionTicks = 0;
     ball: ShadowBall | null = null;
 
     constructor(readonly damage: number, private readonly road: BattleRoad, seed: number, day: number,
-        pace: number, readonly fieldSpeed: number, private readonly demonRules: DemonRules, readonly dance?: HeroDance,
+        pace: number, private readonly baseFieldSpeed: number, private readonly demonRules: DemonRules, readonly dance?: HeroDance,
         private readonly chancePercent: number = DEMON.chancePercent) {
         this.flightTicks = ticks(demonRules.flight);
         this.rules = { range: C.shot.range, radius: demonRules.radius, splashTargets: Infinity,
@@ -149,7 +152,7 @@ export class ZhouboSortie implements FieldActor {
             this.motion = "walk";
         }
         const target = order.target;
-        const boost = this.dance?.at(tick) ?? BASE_HERO_COMBAT;
+        const boost = (this.teamBoost ?? this.dance)?.at(tick) ?? BASE_HERO_COMBAT;
         if (target && !this.ball && tick >= this.fieldReadyAt && target.enemy.hp > 0 &&
             !zhaoAirborne(target.enemy, tick) && distance(this.position, target.at) <= this.rules.range * boost.range) {
             const aim = { ...(order.aim ?? target.at) };

@@ -1,3 +1,5 @@
+import { MENGZHAOYI } from "../config/MengzhaoyiHeroConfig";
+import { MINGBO, MINGBO_CONTACT_SECONDS } from "../config/MingboHeroConfig";
 import { ZHOUBO } from "../config/ZhouboHeroConfig";
 import { LONGLONG } from "../config/LonglongHeroConfig";
 import { HERO_TEAM, HERO_FIELD } from "../config/HeroTeamConfig";
@@ -35,6 +37,7 @@ export interface FieldActor {
     position: RoadPoint;
     damage: number;
     fieldSpeed: number;
+    fieldMoveScale?: number;
     fieldReadyAt: number;
     dance?: HeroDance;
     teamBoost?: HeroAttackBoostSource;
@@ -50,6 +53,8 @@ export interface FieldActor {
     audience?: { targets: number };
     poseSpeed?: number;
     singleParalysis?: boolean;
+    /** 加急纸袋的落点必定溅射，离手后不再依赖直击目标。 */
+    deliveryExpress?: boolean;
     // 只读战斗数据供 V5 使用。旧调度继续使用 fieldContact 和原有评分。
     fieldSkillReadyAt?: number;
     fieldReleaseDelay?: number;
@@ -76,6 +81,8 @@ export function fieldProfile(id: HeroChoice, actor: FieldActor, action: NonNulla
         delay: actor.rules!.delay!, radius: actor.rules!.radius, count: actor.rules!.splashTargets, sweep: -1 };
     if (id === LONGLONG.actorId) return { windup: LONGLONG.note.range, hit: LONGLONG.note.range,
         delay: LONGLONG.note.windup + LONGLONG.note.flight, radius: 0, count: 0, sweep: -1 };
+    if (id === MENGZHAOYI.actorId) return { windup: MENGZHAOYI.shot.range, hit: MENGZHAOYI.shot.range,
+        delay: actor.fieldImpactDelay!(0), radius: 0, count: 0, sweep: -1 };
     if (id === XUCHAO.actorId) return { windup: XUCHAO.wave.range, hit: XUCHAO.wave.range,
         delay: XUCHAO.wave.windup + XUCHAO.wave.flight, radius: 0, count: 0, sweep: -1 };
     if (id === ERNAN.actorId) return { windup: ERNAN.windupRange * action.noodleReach, hit: ERNAN.hitRange * action.noodleReach,
@@ -85,6 +92,8 @@ export function fieldProfile(id: HeroChoice, actor: FieldActor, action: NonNulla
     if (id === ERBAI.actorId) return { windup: ERBAI.windupRange * action.erbaiReach, hit: ERBAI.hitRange * action.erbaiReach,
         delay: ERBAI.contactSeconds / actor.poseSpeed!,
         radius: 0, count: actor.audience!.targets - 1, sweep: ERBAI.sweepCos };
+    if (id === MINGBO.actorId) return { windup: MINGBO.strike.windupRange, hit: MINGBO.strike.hitRange,
+        delay: MINGBO_CONTACT_SECONDS, radius: 0, count: 0, sweep: MINGBO.strike.sweep };
     const melee = id === SONGLEI.actorId ? SONGLEI : HERO;
     const interval = id === SONGLEI.actorId ? SONGLEI.interval * action.electricInterval : HERO.duel.interval * heroEffects.bottleInterval;
     return { windup: melee.windupRange * action.meleeReach, hit: melee.hitRange * action.meleeReach,
@@ -94,7 +103,7 @@ export function fieldProfile(id: HeroChoice, actor: FieldActor, action: NonNulla
 
 export function fieldTour(id: HeroChoice, team: boolean, scale: number) {
     // 周博属于常驻调度，进场后守到本夜结束。
-    if (id === ZHOUBO.actorId) return { fightSeconds: Infinity, restSeconds: 0 };
+    if (id === ZHOUBO.actorId || id === MINGBO.actorId || id === MENGZHAOYI.actorId) return { fightSeconds: Infinity, restSeconds: 0 };
     if (id === ERNAN.actorId) return { fightSeconds: HERO_FIELD.ernanFight, restSeconds: HERO_FIELD.ernanRest };
     const solo = id === DELIVERY.actorId ? DELIVERY.solo : id === ZHAO.actorId ? ZHAO :
         id === ZHAIYI.actorId ? ZHAIYI.tour : id === ERBAI.actorId ? ERBAI.tour : id === XUCHAO.actorId ? XUCHAO.tour : id === LONGLONG.actorId ? LONGLONG.tour :
@@ -125,6 +134,7 @@ export class HeroScheduler {
         });
     }
     visible(id: HeroChoice) { return this.members.some(m => m.id === id && (m.phase !== "waiting" || m.slot === 0)); }
+    entered(id: HeroChoice) { return this.members.some(m => m.id === id && m.phase !== "waiting" && m.phase !== "entering"); }
     resting(id: HeroChoice) { return this.members.some(m => m.id === id && m.phase === "resting"); }
     get atGate() { return this.members.some(m => m.phase === "entering" && Math.abs(m.actor.position.y - HERO.gateY) <= HERO.gateTriggerDistance); }
 

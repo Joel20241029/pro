@@ -3,7 +3,7 @@ import { walkDirection } from "../view/VillagerAppearance";
 import type { FieldContact, FieldOrder } from "./HeroScheduler";
 import { HERO_TUNING } from "../config/ZhaoHeroConfig";
 import { heroBaseDamage } from "../config/HeroTeamConfig";
-import { ExtendedHeroSortie, HERO, SLOWER_HERO_SORTIE, SONGLEI, ZHIZHUO_WHIRL, ZhizhuoWhirlRules } from "../config/HeroConfig";
+import { cappedZhizhuoWhirl, ExtendedHeroSortie, HERO, SLOWER_HERO_SORTIE, SONGLEI, ZHIZHUO_WHIRL, ZhizhuoWhirlRules } from "../config/HeroConfig";
 import { HERO_SKILLS, type HeroSkillClock } from "../config/HeroSkillConfig";
 import { heroPressureAction, straightHeroDamage, straightHeroEffects, usesSustainedCombat, type HeroCombatMode, type WaveRhythm } from "../config/DefenseConfig";
 import { ENEMIES } from "../config/EnemyConfig";
@@ -65,7 +65,9 @@ export class HeroSortie {
     private phaseEndsAt: number;
     private readonly sortieTicks: number;
     private readonly restTicks: number;
-    readonly fieldSpeed: number;
+    private readonly baseFieldSpeed: number;
+    fieldMoveScale = 1;
+    get fieldSpeed() { return this.baseFieldSpeed * this.fieldMoveScale; }
     private readonly returnSpeed: number;
     private readonly walkTempo: number;
     private readonly attackTicks: number;
@@ -90,7 +92,7 @@ export class HeroSortie {
         const pace = extended === SLOWER_HERO_SORTIE ? HERO.slowerPace : 1;
         const legacyMovement = (extended ? HERO.extendedMovementScale : reinforced ? HERO.movementScale : 1) * pace;
         const walk = movement === undefined ? HERO.walkSpeed * legacyMovement : HERO.steadyMovement.walk * movement;
-        this.fieldSpeed = uniformWalkSpeed ?? (this.electric ? SONGLEI.walkSpeed * (movement ?? 1) : walk);
+        this.baseFieldSpeed = uniformWalkSpeed ?? (this.electric ? SONGLEI.walkSpeed * (movement ?? 1) : walk);
         this.returnSpeed = uniformWalkSpeed ?? (movement === undefined ? HERO.returnSpeed * legacyMovement : HERO.steadyMovement.return * movement);
         this.sortieTicks = Math.round((team?.fightSeconds ?? (extended ? HERO.extendedSortieSeconds : HERO.sortieSeconds)) * fightScale / RULE.step);
         this.restTicks = Math.round((team?.restSeconds ?? HERO.restSeconds) / RULE.step);
@@ -111,8 +113,9 @@ export class HeroSortie {
             const interval = skillClock ? 1 / HERO_SKILLS.zhizhuo.sweepsPerSecond : ZHIZHUO_WHIRL.pulseInterval;
             this.whirl = { duration: toSteps(skill.duration), pulse: toSteps(interval),
                 cooldown: toSteps(skill.cooldown), rules: whirl.rules,
-                radius: whirl.rules === ZHIZHUO_WHIRL.rules ? ZHIZHUO_WHIRL.closeRadius : skill.radius,
-                hitEnemies: whirl.rules === ZHIZHUO_WHIRL.rules ? new Set() : undefined,
+                radius: whirl.rules === ZHIZHUO_WHIRL.rules ? ZHIZHUO_WHIRL.hitRadius :
+                    whirl.rules === ZHIZHUO_WHIRL.closeRules ? ZHIZHUO_WHIRL.closeRadius : skill.radius,
+                hitEnemies: cappedZhizhuoWhirl(whirl.rules) ? new Set() : undefined,
                 random: new SeededRandom(appearanceSeed(WHIRL_SEED, whirl.seed, whirl.day)) };
         }
     }

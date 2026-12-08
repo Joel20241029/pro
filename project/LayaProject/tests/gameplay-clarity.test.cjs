@@ -8,6 +8,7 @@ const { TACTIC_SLOTS, tacticCooldownTicks, tacticDefinition } = require(path.joi
 const { createGame, applyCommand, birthUnavailableReason } = require(path.join(compiled, 'game/VillageRules.js'));
 const { BattleSimulation, pointAt, PATH_LENGTH } = require(path.join(compiled, 'game/BattleSimulation.js'));
 const { GameSession } = require(path.join(compiled, 'game/GameSession.js'));
+const { revealHeroEffects } = require(path.join(compiled, 'game/HeroCollection.js'));
 const { SaveStore, canonical } = require(path.join(compiled, 'storage/SaveStore.js'));
 const { upgradeCost, upgradeUnavailableReason } = require(path.join(compiled, 'game/Growth.js'));
 const { learnPatrol } = require('./helpers/patrol-skills.cjs');
@@ -719,7 +720,7 @@ test('night preparation keeps its actions while details and controls open separa
     assert.equal(view.current, panel);
 });
 
-test('a hero card shows an avatar and keeps details locked until committed synthesis', () => {
+test('synthesis reveals hero identity and the first trial reveals skills and stats', () => {
     const { game } = session(), view = panelView(game); view.ui.image = imageNode;
     const hero = 'Hero:zhizhuo';
     game.changed = () => view.refresh();
@@ -767,8 +768,12 @@ test('a hero card shows an avatar and keeps details locked until committed synth
     } finally { port.write = write; }
     game.retry();
     assert.equal(game.state.heroCards.cards[hero], 0);
-    assert(text().includes('技能') && text().some(label => /智卓/.test(label)));
+    assert(text().includes('上阵打完一场守夜后解锁技能详情') && text().some(label => /智卓/.test(label)));
+    assert(!text().some(label => /挥瓶|双瓶|基础攻击|^技能$|^传闻$/.test(label)));
     const state = game.state;
+    revealHeroEffects(state, [hero]);
+    view.refresh();
+    assert(text().includes('技能') && text().some(label => /挥瓶/.test(label)));
     delete state.heroCards.living[hero];
     view.refresh();
     assert(text().includes('技能') && text().some(label => /智卓/.test(label)));
@@ -1665,7 +1670,7 @@ test('backpack grid keeps inventory and confirmation tied to the selected item',
 test('ice ammo stays out of tower inventory until the shop purchase, then equips for free', () => {
     const {game} = session(), view = panelView(game), s = game.state;
     const { itemActionHints } = require(path.join(compiled, 'view/panels/ItemPanels.js'));
-    const { ICE_AMMO_OFFER } = require(path.join(compiled, 'config/ShopConfig.js'));
+    const { ICE_AMMO_OFFER, ITEMS, YUEXIU_DICE } = require(path.join(compiled, 'config/ShopConfig.js'));
     assert.equal(s.completed, 0); s.coins = ICE_AMMO_OFFER.coins;
     view.ui.image = imageNode;
     const openAmmo = () => view.open({type:'towerAmmo', id:'ARROW', index:0, back:{type:'tower', index:0}});
@@ -1681,6 +1686,13 @@ test('ice ammo stays out of tower inventory until the shop purchase, then equips
     const tab = title => view.box.getChildByName('button:' + title);
     const tabBadge = title => tab(title).getChildByName('buttonFace').getChildByName('ShopTabActionHint');
     assert.deepEqual(rows().content.children.map(row => row.name), ['ShopProduct:liang_essence','ShopProduct:patrol_ration','ShopProduct:liang_indulgence','ShopProduct:yuexiu_dice']);
+    for (const row of rows().content.children) {
+        const id = row.name.split(':')[1];
+        const description = row.getChildByName('ShopProductEffect');
+        assert(description.text.startsWith(ITEMS[id].description));
+        if (id === YUEXIU_DICE.id) assert(description.text.includes(`最多 ${YUEXIU_DICE.stakeCap} 尔币参与`));
+        assert(description.y + description.height <= row.getChildByName('button:购买').y);
+    }
     assert(tabBadge('弹药') && !tabBadge('消耗品'));
     const safeBottom = view.layout.safeBottom;
     view.layout.safeBottom = 620;
@@ -1699,12 +1711,16 @@ test('ice ammo stays out of tower inventory until the shop purchase, then equips
     const offer = view.box.getChildByName('ScrollList').content.getChildByName('ShopProduct:ice_ammo');
     const purchase = offer.getChildByName('button:购买');
     assertCellBadge(offer, 'ShopOfferHint');
-    assert(!hasText(offer, effect));
+    assert(hasText(offer, effect));
     purchase.event('click');
     assert.equal(view.current.type, 'itemOffer');
     assert.equal(game.state.coins, ICE_AMMO_OFFER.coins);
     assert(!game.state.iceAmmoUnlocked);
     assert(hasText(view.box, effect));
+    const cost = view.box.getChildByName('ShopOfferPrice');
+    const readout = cost.getChildByName('readout:icon_coin');
+    const coin = readout.getChildByName('readoutIcon'), amount = readout.getChildByName('readoutText');
+    assert.equal((coin.x + amount.x + amount.width) / 2 + readout.x, cost.width / 2);
     view.box.getChildByName('PanelBack').event('click');
     assert.equal(view.current, shop);
     assert.equal(rows().content.children[0].name, 'ShopProduct:ice_ammo');
@@ -1766,7 +1782,8 @@ test('daily tasks show victory conditions and mark only a usable item claim', ()
     s.legacy.bestNight = 13;
     s.dailyTasks = {date:game.taskDate, tasks:[
         {kind:'win', goal:2, progress:2, reward:'gate_kit', claimed:false},
-        {kind:'gateHealth', goal:70, progress:0, reward:'patrol_ration', claimed:false}
+        {kind:'gateHealth', goal:70, progress:0, reward:'patrol_ration', claimed:false},
+        {kind:'sewCoins', goal:8, progress:5, reward:'liang_indulgence', claimed:false}
     ]};
     view.open({type:'dailyTasks'});
     const win = () => view.box.getChildByName('DailyTask:win');
@@ -1774,6 +1791,22 @@ test('daily tasks show victory conditions and mark only a usable item claim', ()
     assert(view.box.getChildByName('DailyTask:gateHealth').children.some(n=>n.text==='守胜 · 耐久 ≥ 70%'));
     assert(win().getChildByName('button:领取'));
     assert(!view.box.getChildByName('DailyTask:gateHealth').getChildByName('button:领取'));
+    for (const [kind, expected] of [['win', '2/2'], ['gateHealth', '0/1'], ['sewCoins', '5/8']]) {
+        const card = view.box.getChildByName('DailyTask:' + kind);
+        const progress = card.getChildByName('TaskProgress');
+        assert.equal(progress.text, expected);
+        assert.equal(progress.align, 'center');
+        assert.equal(progress.valign, 'middle');
+        assert(progress.height >= 36);
+        for (const key of ['TaskTitle', 'TaskCondition', 'TaskProgress']) {
+            const node = card.getChildByName(key);
+            if (!node) continue;
+            assert.equal(node.align, 'center');
+            assert.equal(node.x + node.width / 2, card.width / 2);
+        }
+        const icon = card.getChildByName('TaskRewardIcon'), reward = card.getChildByName('TaskRewardName');
+        assert(reward.y - icon.y - icon.height >= 12);
+    }
     view.layout.safeBottom = 540;
     view.refresh();
     const list = view.box.getChildByName('ScrollList');

@@ -60,22 +60,28 @@ export const HERO = {
 
 /** 单瓶命中后的原地群攻。前三个时长按守夜常速的实际秒配置，并换成固定模拟步。 */
 export const ZHIZHUO_WHIRL = {
-    // 历史 V1 每次扫四个，V2 不限目标。V3 按整次旋风累计不同目标。
+    // 历史 V1 每次扫四个，V2 不限目标。V3 起按整次旋风累计不同目标。
     legacyRules: "ZHIZHUO_WHIRL_V1",
     wideRules: "ZHIZHUO_WHIRL_V2",
-    rules: "ZHIZHUO_WHIRL_V3",
+    closeRules: "ZHIZHUO_WHIRL_V3",
+    rules: "ZHIZHUO_WHIRL_V4",
     name: "双瓶旋风",
     // 新夜只有一次普攻接触，合并旧版每轮两次接触的伤害。旋风仍按原单瓶基础计算。
     strikesPerSwing: 1, formerHitsPerSwing: 2,
     chance: 20,
     duration: 1.75, pulseInterval: .25, cooldown: 4,
-    // 旧夜保留伤害半径。新夜的直径为 112，约为当前 226 单位宽道路的一半，红风表现不随之缩放。
+    // V1/V2 的基础半径和 V3 的半径保留给已保存的守夜。
     radius: 96, legacyTargets: 4, damageMultiplier: 1.5,
     closeRadius: 56, castTargets: 6,
+    // V4 使用确认后的 72 地图单位作为新夜基础命中半径。红风带继续使用独立的原版绘制参数。
+    hitRadius: 72,
     // 表现每实际秒四圈。转速只决定取帧和风带角度，伤害用独立的扫击间隔。
     turnSeconds: .25
 } as const;
-export type ZhizhuoWhirlRules = typeof ZHIZHUO_WHIRL["legacyRules" | "wideRules" | "rules"];
+export type ZhizhuoWhirlRules = typeof ZHIZHUO_WHIRL["legacyRules" | "wideRules" | "closeRules" | "rules"];
+export function cappedZhizhuoWhirl(rule?: ZhizhuoWhirlRules) {
+    return rule === ZHIZHUO_WHIRL.closeRules || rule === ZHIZHUO_WHIRL.rules;
+}
 
 /** 第三名英雄在首领波后招募。用较低单击伤害换单体控制，随同波怪物生命倍率成长。
  * 时长均为战斗秒，受暂停及瞄准减速影响。首领按较短麻痹时长计算。

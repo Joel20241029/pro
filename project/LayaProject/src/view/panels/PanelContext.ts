@@ -1,5 +1,6 @@
 import { ResourcePreparation } from "../../platform/ResourcePreparation";
 import type { GameState, HeroChoice } from "../../game/GameState";
+import type { BattleSimulation } from "../../game/BattleSimulation";
 import { GameSession } from "../../game/GameSession";
 import { Command } from "../../game/VillageRules";
 import type { GuideTrack } from "../../storage/VillageGuides";
@@ -23,6 +24,8 @@ export type SpendDetails = {
 };
 export type Panel = {
     type: string;
+    /** 退出选项只对打开面板时的那一局生效，同一夜重来后关闭旧面板。 */
+    nightExitBattle?: BattleSimulation;
     id?: string;
     index?: number;
     scroll?: number;

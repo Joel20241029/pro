@@ -59,6 +59,7 @@ test('construction alerts for every affordable improvement and only marks damage
     assert(!Object.values(constructionHints(s, true)).some(Boolean));
 });
 test('only the four village buildings aggregate actionable red dots', () => {
+    const { CARD_DRAW } = require(path.join(compiled, 'config/CardDrawConfig.js'));
     const s = createGame(3);
     const flags = () => villageBuildingActionHints(s, false);
     assert.deepEqual(flags(), { house: true, factory: true, patrol: true, committee: true });
@@ -67,9 +68,11 @@ test('only the four village buildings aggregate actionable red dots', () => {
     const id = 'Hero:zhizhuo';
     assert.deepEqual(flags(), { house: false, factory: false, patrol: false, committee: false });
     delete s.openingGuide.firstDraw;
-    assert.deepEqual(flags(), { house: false, factory: false, patrol: true, committee: true });
+    assert.deepEqual(flags(), { house: false, factory: false, patrol: false, committee: false });
+    s.coins = CARD_DRAW.price;
+    assert(flags().patrol && flags().committee, 'the opening purchase is now affordable');
     applyCommand(s, { type: 'DRAW_CARDS', size: 1, starter: true, previousSerial: 0 });
-    assert(!flags().patrol, 'claiming the old entitlement clears the skill badge');
+    assert(!flags().patrol, 'paying for the opening draw clears the skill badge');
     assert(flags().committee, 'the unused first draw is ready to combine');
     applyCommand(s, { type: 'SPEND_HERO_CARDS', id, stars: 0, generation: 0 });
     assert(!flags().committee);

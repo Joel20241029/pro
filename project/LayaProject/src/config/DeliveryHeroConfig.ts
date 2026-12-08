@@ -5,6 +5,9 @@ const XUYONG = "旭勇";
 /** 本夜采用沿路索敌。已开打的旧夜以原巡路快照重演。 */
 export const DELIVERY_PATROL_HUNT = "ROUTE_HUNT";
 
+/** 新开卡牌守夜的每袋加急规则。旧快照沿用原攻击和随机爆包，扩大系数只作用于落地的伤害圈。 */
+export const DELIVERY_EXPRESS = { rule: "DELIVERY_EXPRESS_V1", damage: 56, radiusScale: 1.45 } as const;
+
 /** 第二名英雄在村委会一次招募。尔币费用与门槛让首五夜仍由智卓和原防线承担。 */
 export const DELIVERY_HERO = {
     actorId: "Hero:delivery",

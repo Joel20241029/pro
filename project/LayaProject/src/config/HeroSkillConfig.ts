@@ -1,3 +1,5 @@
+import { XUCHAO_RULES, type XuchaoNight } from "./XuchaoHeroConfig";
+
 /** 1.0.238–1.0.242 的强化技能规则，给已开的守夜续接。 */
 export const HERO_SKILL_RULES_V1 = "HERO_SKILLS_V1" as const;
 /** 1.0.243 新夜的强化技能规则，开战时冻结宋磊的连锁触发率。无标记夜沿用原始技能。 */
@@ -19,12 +21,17 @@ export const HERO_SKILLS = {
     zhaiyi: { auraChance: 70, auraRollInterval: 1, auraDuration: 4, auraCooldown: 2, auraRadius: 150,
         auraDamagePercent: 3, auraDamageBonus: 30, weaknessChance: 85, weaknessPercent: 15, weaknessDuration: 5 },
     erbai: { chance: 55, cooldown: 3, targets: 3, damageBonus: 80 },
-    xuchao: { buffChance: 60, buffDuration: 4, buffBonus: 50, devourChance: 45, devourCooldown: 3,
+    // 强化同时用于同伴攻速和拳伤。V4 采用用户确认的 +100%，旧英雄技能快照保留 +50%。
+    xuchao: { buffChance: 60, buffDuration: 4, buffBonus: 100, previousBuffBonus: 50, devourChance: 45, devourCooldown: 3,
         // 1.0.247 的战斗快照扣普通怪最大生命的比例，首领免疫。
         devourHpPercent: 50 },
     // 首领能够继续行动后才起算恢复窗口。吞噬字效和瞬发技能余波使用同一阅读时长。
     bossControlRecovery: 4, impactDuration: 2,
 } as const;
+
+export function xuchaoBuffBonus(rules: XuchaoNight["rules"]) {
+    return rules === XUCHAO_RULES ? HERO_SKILLS.xuchao.buffBonus : HERO_SKILLS.xuchao.previousBuffBonus;
+}
 
 /** 战斗与名册共用开战版本。白天预览当前概率，V1 夜重演原有 70% 的连锁判定。 */
 export function songleiChainChance(rules?: HeroSkillRules) {

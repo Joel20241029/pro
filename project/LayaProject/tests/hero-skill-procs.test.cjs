@@ -12,6 +12,7 @@ const { createGame, applyCommand } = load('game/VillageRules');
 const { generateWave } = load('game/WaveGenerator');
 const { validateState } = load('storage/StateValidation');
 const { DeliverySortie, deliveryEnemySlow } = load('game/DeliverySortie');
+const { DELIVERY_EXPRESS, DELIVERY_HERO } = load('config/DeliveryHeroConfig');
 const { ZhaiyiSortie, effectiveEnemyMaxHp } = load('game/ZhaiyiSortie');
 const { ErnanSortie } = load('game/ErnanSortie');
 const { ErbaiSortie, erbaiAudience } = load('game/ErbaiSortie');
@@ -34,6 +35,61 @@ function rollAt(enemy, domain, tick, value, ...extra) {
     enemy.appearanceSeed = seed;
 }
 const eye = target => ({ at: target.at, from: origin, seq: target.enemy.seq, start: 0, landing: 0, direction: 'UP' });
+
+test('new express deliveries freeze their attack and every landing uses the full shared hit radius', () => {
+    const id = DELIVERY_HERO.actorId;
+    const state = createGame(43);
+    state.day = 24;
+    state.legacy.bestNight = state.completed = state.day - 1;
+    state.wave = generateWave(state);
+    state.heroCards.living[id] = { generation: 1, stars: 1, years: 30, lived: 0 };
+    state.heroCards.generations[id] = 1;
+    applyCommand(state, { type: 'SET_HERO_TEAM', ids: [id] });
+    applyCommand(state, { type: 'NIGHT' });
+    validateState(state);
+    assert.equal(state.night.deliveryExpress, DELIVERY_EXPRESS.rule);
+    assert.equal(state.night.heroAttack[id], 56);
+    assert.throws(() => validateState({ ...state, night: { ...state.night, deliveryExpress: 'UNKNOWN' } }), /加急规则/);
+
+    const battle = new BattleSimulation(state);
+    const courier = battle.delivery, tick = 100;
+    const at = eye(foe(1, 0, 0));
+    const radius = 137.75;
+    assert.equal(courier.rules.radius, radius);
+    const [direct, boss, edge, outside] = [foe(1, 0, 0), foe(2, 44, 0, 'enemy_chief'),
+        foe(3, radius, 0), foe(4, radius + .01, 0)];
+    let hit = courier.land({ ...at, landing: tick }, [outside, edge, boss, direct], tick);
+    assert.equal(hit.express, true);
+    assert.equal(hit.radius, radius);
+    assert.deepEqual(hit.hurt.map(e => e.seq), [1, 2, 3]);
+    assert.deepEqual([direct.enemy.hp, boss.enemy.hp, edge.enemy.hp, outside.enemy.hp], [944, 962, 962, 1000]);
+    assert.equal(deliveryEnemySlow(edge.enemy, tick + clock(3)), .35);
+    assert.equal(deliveryEnemySlow(edge.enemy, tick + clock(3) + 1), 0);
+    assert.equal(boss.enemy.deliveryRushSlowUntil, undefined);
+    assert.equal(deliveryEnemySlow(boss.enemy, tick + 1), DELIVERY_HERO.patrol.slow);
+
+    // 空场和外圈单怪都能爆开，且不会设置独立冷却。
+    assert.deepEqual(courier.land({ ...at, landing: tick + 1 }, [], tick + 1).hurt, []);
+    hit = courier.land({ ...at, landing: tick + 2 }, [edge], tick + 2);
+    assert.equal(hit.rush, true);
+    assert.equal(hit.hurt[0].hp, 924);
+    const boost = { range: 1.4, damage: 1.55, attackSpeed: 1.38, enemySlow: .35 };
+    const ring = foe(5, radius * boost.range - .01, 0);
+    hit = courier.land({ ...at, landing: tick + 3, boost }, [ring], tick + 3);
+    assert.equal(hit.radius, radius * boost.range);
+    assert.equal(hit.hurt.length, 1);
+    const group = Array.from({ length: 10 }, (_, i) => foe(10 + i, i + 1, 0));
+    hit = courier.land({ ...at, landing: tick + 4 }, [direct, ...group], tick + 4);
+    assert.deepEqual(hit.hurt.map(e => e.seq), [1, 10, 11, 12, 13, 14, 15, 16, 17]);
+
+    delete state.night.deliveryExpress;
+    state.night.heroAttack[id] = 51;
+    validateState(state);
+    const legacy = new BattleSimulation(state).delivery;
+    assert.equal(legacy.damage, 51);
+    assert.equal(legacy.rules.radius, 95);
+    assert.equal(legacy.land({ ...at, landing: tick }, [foe(6, 100, 0)], tick).rush, undefined);
+});
 
 test('new launch controls share a real four-second boss recovery, and normal lightning chains to two live enemies', () => {
     const tick = 96;

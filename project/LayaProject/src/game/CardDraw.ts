@@ -1,4 +1,4 @@
-import { CARD_DRAW, PAID_OPENING_DRAW, PATROL_SKILL_CARDS, type DrawCount } from "../config/CardDrawConfig";
+import { CARD_DRAW, PATROL_SKILL_CARDS, type DrawCount } from "../config/CardDrawConfig";
 import { DEFAULT_TACTIC, TACTICS } from "../config/TacticConfig";
 import { HERO_CARDS } from "../config/HeroCardConfig";
 import { HERO } from "../config/HeroConfig";
@@ -36,17 +36,17 @@ export function openingDrawPending(state: GameState) {
 
 export function cardDrawQuote(state: GameState, size: DrawCount, starter: boolean) {
     const tickets = starter ? 0 : Math.min(size, state.heroCards?.tickets ?? 0);
-    const paidOpening = size === CARD_DRAW.single && state.openingGuide?.firstDraw === PAID_OPENING_DRAW;
-    const coins = starter ? paidOpening ? CARD_DRAW.price : 0 : (size - tickets) * CARD_DRAW.price;
-    const free = openingDrawPending(state);
-    const ready = state.phase === "DAY" && !!state.heroCards && (!starter || size === CARD_DRAW.single && free) &&
+    const coins = (size - tickets) * CARD_DRAW.price;
+    const opening = openingDrawPending(state);
+    const ready = state.phase === "DAY" && !!state.heroCards && (!starter || size === CARD_DRAW.single && opening) &&
         state.coins >= coins && Number.isSafeInteger(cardDrawSerial(state) + 1);
-    return { tickets, coins, free, ready };
+    return { tickets, coins, ready };
 }
 
 export function drawCardBatch(state: GameState, size: DrawCount, starter: boolean, previousSerial: number) {
     requireRule(CARD_DRAW.sizes.includes(size) && typeof starter === "boolean", "抽卡档位无效");
     requireRule(cardDrawSerial(state) === previousSerial, "彩蛋券状态已更新");
+    requireRule(!starter || size === CARD_DRAW.single, "当前无法抽卡");
     const quote = cardDrawQuote(state, size, starter);
     requireRule(quote.ready, state.coins < quote.coins ? "尔币不足" : "当前无法抽卡");
     const heroes = { ...state.heroCards!, cards: { ...state.heroCards!.cards } };

@@ -1,10 +1,12 @@
+import { MENGZHAOYI, MENGZHAOYI_TOTEM } from "../config/MengzhaoyiHeroConfig";
+import { MINGBO } from "../config/MingboHeroConfig";
 import { ZHOUBO, ZHOUBO_DEMON_RULES } from "../config/ZhouboHeroConfig";
 import { LONGLONG, LONGLONG_DANCE_RULES } from "../config/LonglongHeroConfig";
 import { SPRING_ROAD_V2 } from "../config/SpringRoadConfig";
 import { SIX_TOWER_PADS, STRAIGHT_PADS, STRAIGHT_ROAD_V6 } from "../config/StraightRoadConfig";
 import { isSixTowerRoad, isStraightRoad, roadFor } from "../game/BattleRoad";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
-import { XUCHAO, XUCHAO_FIELD_SUMMON, XUCHAO_RULES, isXuchaoRules } from "../config/XuchaoHeroConfig";
+import { XUCHAO, XUCHAO_FIELD_SUMMON, XUCHAO_PREVIOUS_RULES, XUCHAO_RULES, isXuchaoRules } from "../config/XuchaoHeroConfig";
 import { NIGHT_PACE, PERCENT_COMBAT_RULES, isPercentCombatRules } from "../config/RuleConfig";
 import { ENDLESS_ENEMY_HEALTH, REDUCED_ENEMY_MOVEMENT } from "../config/EnemyConfig";
 import { ERBAI } from "../config/ErbaiHeroConfig";
@@ -14,7 +16,7 @@ import { PATROL, PATROL_MODE, isPatrolSpinEntry } from "../config/PatrolConfig";
 import { LIANG_ESSENCE, YUEXIU_DICE } from "../config/ShopConfig";
 import { SLOWER_HERO_SORTIE, SONGLEI } from "../config/HeroConfig";
 import { HERO_FIELD, HERO_TEAM, HERO_TRAINING, continuousHeroField, tacticalHeroField } from "../config/HeroTeamConfig";
-import { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
+import { DELIVERY_EXPRESS, DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import { patrolDamageSafe, patrolSpinStats, patrolStats } from "../game/PatrolRules";
 import { validDailyTaskDay } from "../game/DailyTaskState";
 import { VILLAGER_QUALITY } from "../config/VillagerQuality";
@@ -22,7 +24,7 @@ import { SEWING } from "../config/RuleConfig";
 import { ADULT_APPEARANCE, ENEMIES, RULE, TOWERS, TRAITS } from "../game/GameConfig";
 import { GameState, isElder, isWorkingAdult, isAvailableAdult, Person } from "../game/GameState";
 import { HERO_CARDS } from "../config/HeroCardConfig";
-import { HERO, HERO_UNIFIED_WALK, ZHIZHUO_WHIRL } from "../config/HeroConfig";
+import { cappedZhizhuoWhirl, HERO, HERO_UNIFIED_WALK, ZHIZHUO_WHIRL } from "../config/HeroConfig";
 import { HERO_SKILL_RULES, isHeroSkillRules } from "../config/HeroSkillConfig";
 import { CARD_DRAW, PAID_OPENING_DRAW, PATROL_SKILL_CARDS } from "../config/CardDrawConfig";
 import { isTacticCard, type CardBatch } from "../game/CardDraw";
@@ -82,13 +84,16 @@ function validateHeroCollection(s: GameState) {
     const record = (v: unknown) => v && typeof v === "object" && !Array.isArray(v);
     const message = "英雄卡与寿命存档无效";
     check(box && typeof box.starter === "boolean" && int(box.tickets) && int(box.rng, 0, 0xffffffff) &&
-        int(box.misses, 0, HERO_CARDS.victoryPity - 1) && int(box.wishMisses, 0, HERO_CARDS.wishPity - 1) &&
+        int(box.misses, 0, HERO_CARDS.legacyVictoryMissLimit) && int(box.wishMisses, 0, HERO_CARDS.wishPity - 1) &&
         (box.wish === undefined ? box.wishMisses === 0 : heroCardPool(s.completed).some(h => h.actorId === box.wish)) &&
         record(box.cards) && record(box.living) && record(box.generations) && Array.isArray(box.history) &&
         box.history.length <= HERO_CARDS.historyLimit && s.selectedHero === undefined && s.heroLevels === undefined &&
         validHeroTeam(s, s.selectedHeroes), message);
     check(Object.entries(box.cards).every(([id, count]) => heroCardId(id) && int(count)), message);
     check(Object.entries(box.generations).every(([id, generation]) => heroCardId(id) && int(generation, 1)), message);
+    const untried = box.untried;
+    check(untried === undefined || Array.isArray(untried) && new Set(untried).size === untried.length &&
+        untried.every(id => heroCardId(id) && int(box.generations[id], 1)), message);
     check(Object.entries(box.living).every(([id, life]) => heroCardId(id) && life &&
         life.generation === box.generations[id] && int(life.generation, 1) && int(life.stars, 1) &&
         int(heroAttackAt(id, life.stars), 1) && int(life.years, 1) && int(life.lived, 0, s.completed)), message);
@@ -286,10 +291,10 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
         check(s.night.heroSkills === undefined || isHeroSkillRules(s.night.heroSkills) &&
             heroes.some(id => id !== undefined) && s.night.paceRules === NIGHT_PACE.rules &&
             (!heroes.includes(HERO.actorId) || s.night.zhizhuoWhirl === ZHIZHUO_WHIRL.wideRules ||
-                s.night.zhizhuoWhirl === ZHIZHUO_WHIRL.rules), "本夜英雄技能快照无效");
+                cappedZhizhuoWhirl(s.night.zhizhuoWhirl)), "本夜英雄技能快照无效");
         check(s.night.zhizhuoWhirl === undefined ||
             (s.night.zhizhuoWhirl === ZHIZHUO_WHIRL.legacyRules || s.night.zhizhuoWhirl === ZHIZHUO_WHIRL.wideRules ||
-                s.night.zhizhuoWhirl === ZHIZHUO_WHIRL.rules) &&
+                cappedZhizhuoWhirl(s.night.zhizhuoWhirl)) &&
             heroes.includes(HERO.actorId) && s.night.paceRules === NIGHT_PACE.rules,
             "本夜智卓旋风快照无效");
         check(s.night.songleiStrike === undefined || s.night.songleiStrike === SONGLEI.singleStrike.rule &&
@@ -304,10 +309,21 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
             ? own(s.night.zhouboDemon, ZHOUBO_DEMON_RULES) && s.night.heroFieldRules === HERO_FIELD.skillTacticsRules &&
                 s.night.paceRules === NIGHT_PACE.rules && int(s.night.heroAttack?.[ZHOUBO.actorId], 1)
             : s.night.zhouboDemon === undefined, "本夜周博变身快照无效");
+        check(heroes.includes(MINGBO.actorId)
+            ? s.night.mingboCoins === MINGBO.coins.rule && s.night.heroFieldRules === HERO_FIELD.skillTacticsRules &&
+                s.night.paceRules === NIGHT_PACE.rules && s.night.heroMovementRules === HERO_UNIFIED_WALK &&
+                int(s.night.heroAttack?.[MINGBO.actorId], 1)
+            : s.night.mingboCoins === undefined, "本夜明波尔币快照无效");
+        check(heroes.includes(MENGZHAOYI.actorId)
+            ? s.night.mengzhaoyiTotem === MENGZHAOYI_TOTEM.rule && s.night.heroFieldRules === HERO_FIELD.skillTacticsRules &&
+                s.night.paceRules === NIGHT_PACE.rules && s.night.heroMovementRules === HERO_UNIFIED_WALK &&
+                int(s.night.heroAttack?.[MENGZHAOYI.actorId], 1)
+            : s.night.mengzhaoyiTotem === undefined, "本夜孟昭易图腾快照无效");
         const summon = s.night.xuchao;
         check(heroes.includes(XUCHAO.actorId)
             ? !!summon && isXuchaoRules(summon.rules) && int(summon.summonDamage, 1) &&
-                (summon.arrival === undefined || summon.arrival === XUCHAO_FIELD_SUMMON && summon.rules === XUCHAO_RULES && s.night.paceRules === NIGHT_PACE.rules) &&
+                (summon.arrival === undefined || summon.arrival === XUCHAO_FIELD_SUMMON &&
+                    (summon.rules === XUCHAO_RULES || summon.rules === XUCHAO_PREVIOUS_RULES) && s.night.paceRules === NIGHT_PACE.rules) &&
                 int(s.night.heroAttack?.[XUCHAO.actorId], 1) && continuousHeroField(s.night.heroFieldRules)
             : summon === undefined, `本夜${XUCHAO.givenName}召唤规则快照无效`);
         const trained = heroes.filter(id => id !== undefined && heroLevelForNight(s, id) !== undefined);
@@ -323,6 +339,9 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
         if (s.night.deliveryPatrol !== undefined)
             check((s.night.deliveryPatrol === true || s.night.deliveryPatrol === DELIVERY_PATROL_HUNT) &&
                 heroes.includes(DELIVERY_HERO.actorId), "本夜大王巡路快照无效");
+        check(s.night.deliveryExpress === undefined || s.night.deliveryExpress === DELIVERY_EXPRESS.rule &&
+            heroes.includes(DELIVERY_HERO.actorId) && s.night.deliveryPatrol === DELIVERY_PATROL_HUNT &&
+            s.night.combatRules === PERCENT_COMBAT_RULES && s.night.heroSkills === HERO_SKILL_RULES, "本夜旭勇加急规则快照无效");
         if (s.night.heroSortie !== undefined) check(s.night.heroSortie === true, "本夜英雄快照无效");
         if (s.night.deliveryHero !== undefined) check(s.night.deliveryHero === true && s.deliveryUnlocked === true, "本夜外卖大王快照无效");
         if (s.night.extendedHeroSortie !== undefined)

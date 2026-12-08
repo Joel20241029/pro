@@ -6,7 +6,7 @@ export const CARD_DRAW = {
     name: "彩蛋券",
     labels: { 1: "单抽", 5: "五连", 10: "十连" }
 } as const;
-/** 新村从单抽扣费。未携带标记的旧村保留已存的首抽权益。 */
+/** 已有存档的引导标记。首抽统一按商城单抽价格扣费。 */
 export const PAID_OPENING_DRAW = "PAID_SINGLE" as const;
 export type DrawCount = typeof CARD_DRAW.sizes[number];
 

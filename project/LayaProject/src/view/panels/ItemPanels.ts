@@ -18,7 +18,7 @@ import { Panel, PanelContext } from "./PanelContext";
 const LAYOUT = { top: 121, gutter: 24, insetBottom: UI.action.bottom, shopHeight: 720, cardShopHeight: 1040, backpackHeight: 728,
     // 审稿图的商城标签和列表位置。缩短安全区时只压缩列表视口，可继续滚动。
     shopTabs: { top: 115, height: 60, gap: 14, icon: 38 }, shopListTop: 202,
-    shopRow: 154, itemIcon: 122, bagTile: 176, bagIcon: 88, detail: 132, target: 112, rowGap: 12, emptyIcon: 112 } as const;
+    shopRow: 216, itemIcon: 100, bagTile: 176, bagIcon: 88, detail: 132, target: 112, rowGap: 12, emptyIcon: 112 } as const;
 
 /** 按商城现有 ammo 字段分组。新打开的商城默认展示第一项消耗品。 */
 const SHOP_TABS: ReadonlyArray<{ title: string; icon: string; ammo?: boolean }> = [
@@ -129,13 +129,18 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
             row.name = `ShopProduct:${id}`;
             row.size(width, spec.shopRow);
             ctx.art.panel(row, "panel_card", width, spec.shopRow);
-            ctx.ui.image(row, item.icon, 15, (spec.shopRow - spec.itemIcon) / 2, spec.itemIcon);
-            const textX = 152, actionWidth = 116, actionX = width - actionWidth - 17, textWidth = actionX - textX - 14;
-            const title = ctx.ui.label(row, item.name, textX, 26, textWidth, 33, C.ink, true, 47);
+            ctx.ui.image(row, item.icon, 18, (spec.shopRow - spec.itemIcon) / 2, spec.itemIcon);
+            const textX = 138, actionWidth = 116, actionX = width - actionWidth - 17, textWidth = width - textX - 21;
+            const title = ctx.ui.label(row, item.name, textX, 14, textWidth - UI.cellActionDot.clearRight, 33, C.ink, true, 43);
             title.wordWrap = false; title.overflow = Laya.Text.SHRINK;
-            if (!owned) ctx.ui.coinCost(row, state, product, textX, 81, textWidth, 39);
-            else ctx.ui.label(row, "✓ 已拥有", textX, 81, textWidth, 24, C.green, true, 39);
-            ctx.ui.button(row, owned ? "详情" : "购买", actionX, 49, actionWidth,
+            const effect = id === YUEXIU_DICE.id ? `${item.description}\n最多 ${YUEXIU_DICE.stakeCap} 尔币参与。` : item.description;
+            const description = ctx.ui.label(row, effect, textX, 62, textWidth, 25, C.muted, false, 84);
+            description.name = "ShopProductEffect";
+            description.valign = "top"; description.leading = 3; description.overflow = Laya.Text.SHRINK;
+            const priceWidth = actionX - textX - 14;
+            if (!owned) ctx.ui.coinCost(row, state, product, textX, 157, priceWidth, 39);
+            else ctx.ui.label(row, "✓ 已拥有", textX, 157, priceWidth, 24, C.green, true, 39);
+            ctx.ui.button(row, owned ? "详情" : "购买", actionX, 148, actionWidth,
                 () => ctx.open({ type: "itemOffer", id, back: panel }), owned ? C.muted : C.gold, 62);
             if (purchasable(product)) ctx.ui.cellActionBadge(row, "ShopOfferHint");
         });
@@ -275,18 +280,20 @@ function drawItemAction(ctx: PanelContext, state: GameState, panel: Panel) {
         ctx.art.panel(display, "panel_card", UI.contentWidth, 267);
         display.graphics.drawEllipse(UI.contentWidth / 2, 133, 119, 109, "#ffe3ce", null, 0);
         ctx.ui.image(display, item.icon, (UI.contentWidth - 220) / 2, 23, 220);
-        const description = hiddenSkill ? "留到下次出战使用对应技能时生效。"
-            : patrol ? `${item.description}\n其他打法出战时保留，等对应技能出战时生效。` : item.description;
+        const description = patrol
+            ? `${item.description}\n${hiddenSkill ? "学会并使用对应技能出战时生效。" : "其他打法出战时保留，等对应技能出战时生效。"}`
+            : item.description;
         const dice = offer.id === YUEXIU_DICE.id;
         const copy = ctx.ui.label(box, description, UI.inset, 385, UI.contentWidth, 26, C.ink, true, dice ? 36 : 71);
         copy.align = "center"; copy.valign = "middle"; copy.overflow = Laya.Text.SHRINK;
         if (dice) ctx.ui.iconValue(box, "icon_coin", `最多 ${YUEXIU_DICE.stakeCap} 参与`, UI.inset, 422, UI.contentWidth, 34, C.timber, 23);
         const cost = box.addChild(new Laya.Sprite()), footer = 536;
+        cost.name = "ShopOfferPrice";
         cost.size(350, 56).pos((box.width - 350) / 2, footer - 74);
         ctx.art.panel(cost, "panel_card", cost.width, cost.height);
-        ctx.ui.coinCost(cost, state, offer, 46, 8, 280, 40);
         const owned = offer.id === ICE_AMMO_OFFER.id && ownsTowerAmmo(state, "SLOW");
         const affordable = state.coins >= offer.coins;
+        ctx.ui.iconValue(cost, "icon_coin", String(offer.coins), 0, 8, cost.width, 40, affordable ? C.timber : C.red, 25);
         let canBuy = false;
         if (canOperate && featureUnlocked(state.legacy.bestNight, "shop") && affordable && !owned) {
             try {

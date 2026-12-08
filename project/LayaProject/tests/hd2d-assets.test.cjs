@@ -47,7 +47,7 @@ test('HD replacement contains only selected source images; pixels and native pre
  assert.equal(factorySources.length,factoryAssets.size);
  for(const model of sewingModels) assert(recipe.animations.animations.some(c=>c.id===`villager_${model}_walk_down`));
  assert(!recipe.assets.some(a=>/^sew_|^motion_factory_cloth_/.test(a.id)));
- assert.deepEqual(Object.keys(recipe.animations.walkDirections).sort(),['blue','hero_ernan','hero_longlong','red']);
+ assert.deepEqual(Object.keys(recipe.animations.walkDirections).sort(),['blue','hero_ernan','hero_longlong','hero_mengzhaoyi','hero_mingbo','red']);
  assert.deepEqual(recipe.assets.filter(a=>/^(?:portrait_)?hd_elite_/.test(a.id)).map(a=>a.id),['hd_elite_male_up_idle']);
  assert.deepEqual(recipe.animations.laborDirections,{});
  for(const [actor,directions] of Object.entries(recipe.animations.walkDirections)){
@@ -218,7 +218,7 @@ test('resizing preserves normalized feet and stride; panel portraits retain thei
  for(const a of portraits){assert.equal(a.width,384);assert(!a.provenance.runtimeScale);assert(a.id==='portrait_hd_elder_down_idle'||byId.has(a.id.slice('portrait_'.length)));}
  const {frames}=require('../../../res/atlases/frames.json');
  const heroPortraits=recipe.assets.filter(a=>a.mapping==='hero_full_portraits');
- assert.equal(heroPortraits.length,8);
+ assert.equal(heroPortraits.length,9);
  assert.equal(new Set(heroPortraits.map(a=>frames[a.id].page)).size,heroPortraits.length);
  for(const a of heroPortraits){
   const {master,masterHash,masterRect}=a.provenance;
@@ -249,7 +249,7 @@ test('actor texture budgets preserve normalized pivots, animation cadence and st
   assert(Math.abs(frame.pivot.x/width-source.pivot.x/source.width)<1e-12,id);
   assert(Math.abs(frame.pivot.y/frame.sourceSize.h-source.pivot.y/source.height)<1e-12,id);
  }
- const heroWidths={zhizhuo:119,delivery:119,songlei:126,zhaoliang:117,ernan:200,zhaiyi:190,erbai:220,xuchao:165,telang:165};
+ const heroWidths={zhizhuo:119,delivery:119,songlei:126,zhaoliang:117,ernan:200,zhaiyi:190,erbai:220,xuchao:165,telang:165,mingbo:160};
  for(const source of recipe.assets){
   const actor=/^hero_([a-z]+)_/.exec(source.id)?.[1];
   if(!source.runtime||!heroWidths[actor])continue;

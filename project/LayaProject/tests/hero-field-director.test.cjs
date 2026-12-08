@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const read = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
+const { MENGZHAOYI_TOTEM } = read('config/MengzhaoyiHeroConfig');
 const { HeroFieldDirector } = read('game/HeroFieldDirector');
 const { FieldDamageSchedule, HeroFieldTactics } = read('game/HeroFieldTactics');
 const { fieldThreat } = read('game/FieldThreat');
@@ -223,12 +224,15 @@ test('new nights move every hero and the independent summon at Zhizhuo’s actua
         const maxStep = HERO.steadyMovement.walk * RULE.step;
         for (let n = 0; n < 1600 && !b.outcome; n++) {
             const before = new Map(b.scheduler.members.map(m => [m.id, { ...m.actor.position }]));
+            const startTick = b.tick;
             b.step();
             for (const { id, actor } of b.scheduler.members) {
-                assert(exact(actor.fieldSpeed, HERO.steadyMovement.walk), id);
+                const buffed = before.has(id) && b.mengzhaoyi?.inTotem('buff', before.get(id), startTick);
+                const speed = HERO.steadyMovement.walk * (buffed ? MENGZHAOYI_TOTEM.buff.movement : 1);
+                assert(exact(actor.fieldSpeed, speed), id);
                 if (!before.has(id)) continue;
                 const moved = gap(before.get(id), actor.position);
-                assert(moved - maxStep < 1e-8, `${id}: ${moved} exceeds ${maxStep}`);
+                assert(moved - speed * RULE.step < 1e-8, `${id}: ${moved} exceeds ${speed * RULE.step}`);
                 if (exact(moved, maxStep)) sampled.add(id);
             }
         }

@@ -59,7 +59,11 @@ export class GamePanels implements PanelContext {
         if (!this.resources.ready("village") || this.game.pauses.has("ASSETS")) return;
         if (panel.type === "testTools" && !this.game.canUseTestTools) return;
         if (panel.type === "mercyConfirm" && !this.game.canCast(KING_MERCY_TACTIC)) return;
-        if (panel.type === "nightExit" && (this.game.state?.phase !== "NIGHT" || !this.game.battle || this.game.battle.outcome || this.game.saves.pending)) return;
+        if (panel.type === "nightExit") {
+            const battle = this.game.battle;
+            if (this.game.state?.phase !== "NIGHT" || !battle || battle.outcome || this.game.saves.pending) return;
+            panel.nightExitBattle = battle;
+        }
         if ((panel.type.startsWith("hero") || panel.type.startsWith("factory")) && this.game.state?.phase !== "DAY") return;
         if (panel.type === "expedition" && (this.game.state?.phase !== "DAY" || !featureUnlocked(this.game.state.completed, "expedition"))) return;
         const bestNight = this.game.state?.legacy.bestNight ?? 0;
@@ -92,7 +96,11 @@ export class GamePanels implements PanelContext {
     }
     redraw(draw: () => void) {
         if (this.current?.type === "mercyConfirm" && this.game.state?.night?.mercySpent) this.current = null;
-        if (this.current?.type === "nightExit" && this.game.state?.phase !== "NIGHT") this.current = null;
+        if (this.current?.type === "nightExit" && (this.game.state?.phase !== "NIGHT" || this.game.battle?.outcome ||
+            this.current.nightExitBattle !== this.game.battle)) {
+            this.current = null;
+            this.game.resume("CHOICE");
+        }
         const change = this.current?.towerChange;
         if (change?.submitted && !this.game.saves.pending) {
             const tower = this.game.state?.towers[this.current!.index!];

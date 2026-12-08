@@ -165,7 +165,7 @@ for (const a of recipe.assets) {
     }
     if (pixels.length !== a.width * a.height * 4) throw new Error(`画布尺寸不符：${a.id}`);
     const bounds = alphaBounds(a, pixels);
-    const groundContact = /^hero_(zhizhuo|delivery|songlei|zhaoliang|ernan|zhaiyi|erbai|xuchao|telang|longlong|zhoubo)_/.test(a.id)
+    const groundContact = /^hero_(zhizhuo|delivery|songlei|zhaoliang|ernan|zhaiyi|erbai|xuchao|telang|longlong|zhoubo|mingbo|mengzhaoyi)_/.test(a.id)
         ? heroGroundContact(a, pixels, bounds.y + bounds.h - 1) : undefined;
     // 九宫格的固定边缘与中心区域保留原画布，普通图片只删除完全透明的外圈。
     const trim = a.nineSlice ? { x: 0, y: 0, w: a.width, h: a.height } : bounds;

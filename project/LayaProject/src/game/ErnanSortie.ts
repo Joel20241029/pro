@@ -43,6 +43,7 @@ export function spiced(enemy: Enemy, tick: number) {
 /** 二楠只有进路、索敌和出手，没有回门或休息阶段。 */
 export class ErnanSortie {
     teamBoost?: HeroAttackBoostSource;
+    fieldMoveScale = 1;
     private attackBoost: HeroAttackBoost = BASE_HERO_COMBAT;
     readonly position: RoadPoint = { ...HERO.restPoint };
     direction: Direction = "UP";
@@ -65,7 +66,7 @@ export class ErnanSortie {
     get ready() { return this.started; }
     get atGate() { return this.ready && Math.abs(this.position.y - HERO.gateY) <= HERO.gateTriggerDistance; }
 
-    get fieldSpeed() { return C.walkSpeed * this.movement; }
+    get fieldSpeed() { return C.walkSpeed * this.movement * this.fieldMoveScale; }
     get fieldReadyAt() { return this.nextAttackAt; }
     fieldBusy(tick: number) { return this.attackAt !== null && tick < this.attackAt + ticks(C.poseSeconds); }
     fieldContact(tick: number): FieldContact | undefined {

@@ -1,5 +1,6 @@
 import { deliveryEnemySlow } from "./DeliverySortie";
-import { enemyPoint, type BattleRoad, type RoadPoint } from "./BattleRoad";
+import { enemyPoint, isStraightRoad, type BattleRoad, type RoadPoint } from "./BattleRoad";
+import type { Enemy } from "./BattleSimulation";
 import { RULE } from "./GameConfig";
 import type { HeroDance } from "./HeroDance";
 import type { HeroTarget } from "./HeroSortie";
@@ -11,24 +12,47 @@ export type FieldThreat = {
     at(tick: number): RoadPoint;
     progressAt(tick: number): number;
 };
+export type FieldSlowZone = {
+    at: RoadPoint; radius: number; start: number; end: number;
+    strength(enemy: Enemy): number;
+};
 
 /** 当前战斗步已经移动过。按状态到期切段，预测之后每一步的位移和第一次触门。 */
-export function fieldThreat(road: BattleRoad, target: HeroTarget, tick: number, thawAt: number, gateDamage: number, dance?: HeroDance): FieldThreat {
+export function fieldThreat(road: BattleRoad, target: HeroTarget, tick: number, thawAt: number, gateDamage: number,
+    dance?: HeroDance, slowZone?: FieldSlowZone): FieldThreat {
     const { enemy } = target;
     const stoppedUntil = Math.max(thawAt, enemy.paralyzedUntil ?? tick);
+    // 新夜直道的横位固定，求圆和这条兵线的交段。按进入、出圈两步重算，不把减速推到全程。
+    const dx = slowZone ? slowZone.at.x - target.at.x : Infinity;
+    const zone = slowZone && isStraightRoad(road) && Math.abs(dx) <= slowZone.radius ? slowZone : undefined;
+    const half = zone ? Math.sqrt(zone.radius * zone.radius - dx * dx) : 0;
+    const middle = zone ? enemy.progress + zone.at.y - target.at.y : 0;
+    const enter = middle - half, exit = middle + half;
     const boundaries = [...new Set([tick + 1, stoppedUntil, tick + enemy.slowTicks,
-        enemy.deliverySlowUntil ?? tick, enemy.deliveryRushSlowUntil ?? tick, dance?.startsAt ?? tick, dance?.endsAt ?? tick])].filter(t => t > tick).sort((a, b) => a - b);
+        enemy.deliverySlowUntil ?? tick, enemy.deliveryRushSlowUntil ?? tick, dance?.startsAt ?? tick, dance?.endsAt ?? tick,
+        zone?.start ?? tick, zone?.end ?? tick])].filter(t => t > tick).sort((a, b) => a - b);
     const segments: { from: number; until: number; progress: number; step: number }[] = [];
     let progress = enemy.progress, gateTick = progress >= road.length ? Math.max(tick, enemy.paralyzedUntil ?? tick) : Infinity;
-    for (const [index, from] of boundaries.entries()) {
-        const until = boundaries[index + 1] ?? Infinity;
-        const step = from < stoppedUntil ? 0 : enemy.speed * RULE.step *
-            (1 - Math.max(from < tick + enemy.slowTicks ? enemy.slow : 0, deliveryEnemySlow(enemy, from), dance?.at(from).enemySlow ?? 0));
-        segments.push({ from, until, progress, step });
-        if (step > 0) {
-            const travel = Math.max(1, Math.ceil((road.length - progress) / step - 1e-9));
-            if (travel <= until - from) gateTick = Math.min(gateTick, from + travel - 1);
-            progress += (until - from) * step;
+    for (const [index, first] of boundaries.entries()) {
+        const boundary = boundaries[index + 1] ?? Infinity;
+        for (let from = first; from < boundary;) {
+            const active = zone && from >= zone.start && from < zone.end;
+            const inCircle = active && progress >= enter - 1e-9 && progress <= exit + 1e-9;
+            const step = from < stoppedUntil ? 0 : enemy.speed * RULE.step *
+                (1 - Math.max(from < tick + enemy.slowTicks ? enemy.slow : 0, deliveryEnemySlow(enemy, from),
+                    dance?.at(from).enemySlow ?? 0, inCircle ? zone.strength(enemy) : 0));
+            let until = boundary;
+            if (active && step > 0) {
+                if (progress < enter - 1e-9) until = Math.min(until, from + Math.max(1, Math.ceil((enter - progress) / step - 1e-9)));
+                else if (inCircle) until = Math.min(until, from + Math.max(1, Math.floor((exit - progress) / step + 1e-9) + 1));
+            }
+            segments.push({ from, until, progress, step });
+            if (step > 0) {
+                const travel = Math.max(1, Math.ceil((road.length - progress) / step - 1e-9));
+                if (travel <= until - from) gateTick = Math.min(gateTick, from + travel - 1);
+                progress += (until - from) * step;
+            }
+            from = until;
         }
     }
     const progressAt = (atTick: number) => {

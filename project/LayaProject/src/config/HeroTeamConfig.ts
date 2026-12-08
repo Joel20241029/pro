@@ -1,3 +1,5 @@
+import { MENGZHAOYI } from "./MengzhaoyiHeroConfig";
+import { MINGBO } from "./MingboHeroConfig";
 import { ZHOUBO } from "./ZhouboHeroConfig";
 import { LONGLONG } from "./LonglongHeroConfig";
 import { XUCHAO } from "./XuchaoHeroConfig";
@@ -23,6 +25,7 @@ export const HERO_BASE_DAMAGE = {
     [XUCHAO.actorId]: XUCHAO.damage,
     [LONGLONG.actorId]: LONGLONG.damage,
     [ZHOUBO.actorId]: ZHOUBO.damage,
+    [MINGBO.actorId]: MINGBO.damage, [MENGZHAOYI.actorId]: MENGZHAOYI.damage,
 } as const;
 
 /** 新英雄和无等级旧档从 1 级起，每级增加 1 级基础攻击的 15%，调整影响之后计算的攻击。 */
@@ -32,13 +35,13 @@ export const HERO_TRAINING = { initialLevel: 1, attackPerLevelPercent: 15 } as c
 const REBALANCED_HERO_DAMAGE: Record<keyof typeof HERO_BASE_DAMAGE, number> = {
     [HERO.actorId]: 22, [DELIVERY_HERO.actorId]: 58, [SONGLEI.actorId]: 53, [ZHAO.actorId]: 180,
     [ERNAN.actorId]: 57, [ZHAIYI.actorId]: 40, [ERBAI.actorId]: 156, [XUCHAO.actorId]: XUCHAO.damage,
-    [LONGLONG.actorId]: LONGLONG.damage, [ZHOUBO.actorId]: ZHOUBO.damage
+    [LONGLONG.actorId]: LONGLONG.damage, [ZHOUBO.actorId]: ZHOUBO.damage, [MINGBO.actorId]: MINGBO.damage, [MENGZHAOYI.actorId]: MENGZHAOYI.damage
 };
 /** V13 同星级的英雄按补位、控制和群伤实测调整。数值用于新夜与同版本详情。 */
 const CARD_HERO_DAMAGE: typeof REBALANCED_HERO_DAMAGE = {
     [HERO.actorId]: 24, [DELIVERY_HERO.actorId]: 51, [SONGLEI.actorId]: 43, [ZHAO.actorId]: 150,
     [ERNAN.actorId]: 61, [ZHAIYI.actorId]: 57, [ERBAI.actorId]: 198, [XUCHAO.actorId]: XUCHAO.damage,
-    [LONGLONG.actorId]: LONGLONG.damage, [ZHOUBO.actorId]: ZHOUBO.damage
+    [LONGLONG.actorId]: LONGLONG.damage, [ZHOUBO.actorId]: ZHOUBO.damage, [MINGBO.actorId]: MINGBO.damage, [MENGZHAOYI.actorId]: MENGZHAOYI.damage
 };
 export const REBALANCED_HERO_PERCENT = 11;
 export const REBALANCED_ERBAI_INTERVAL = .93;
@@ -67,6 +70,7 @@ export const HERO_TEAM = {
         [ERBAI.actorId]: ERBAI.tour,
         [XUCHAO.actorId]: XUCHAO.tour,
         [LONGLONG.actorId]: LONGLONG.tour,
+        [MINGBO.actorId]: { fightSeconds: Infinity, restSeconds: 0 },
     }
 } as const;
 

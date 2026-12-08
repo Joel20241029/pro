@@ -7,7 +7,7 @@ import { ENEMIES, RULE } from "./GameConfig";
 import type { Enemy } from "./BattleSimulation";
 import type { BattleRoad, RoadPoint } from "./BattleRoad";
 import type { FieldActor, FieldContact, FieldOrder } from "./HeroScheduler";
-import { HERO_SKILLS, type HeroSkillClock } from "../config/HeroSkillConfig";
+import { HERO_SKILLS, xuchaoBuffBonus, type HeroSkillClock } from "../config/HeroSkillConfig";
 import type { HeroTarget } from "./HeroSortie";
 import { appearanceSeed } from "./EnemySeed";
 import { SeededRandom } from "./SeededRandom";
@@ -29,6 +29,7 @@ const bodyAt = (position: RoadPoint): Body => ({ position, direction: "UP", moti
 /** 两个身体共用召唤和强化生命周期，分别持有移动、动作、接触时刻和攻击冷却。 */
 export class XuchaoSortie {
     teamBoost?: HeroAttackBoostSource;
+    fieldMoveScale = 1;
     readonly owner = bodyAt({ ...HERO.restPoint });
     readonly summon = bodyAt({ x: HERO.restPoint.x + C.summon.offset, y: HERO.restPoint.y });
     readonly summonFieldActor: FieldActor;
@@ -78,11 +79,13 @@ export class XuchaoSortie {
     }
 
     get position() { return this.owner.position; }
-    get fieldSpeed() { return this.uniformWalkSpeed ?? C.walkSpeed * this.movement; }
+    get fieldSpeed() { return (this.uniformWalkSpeed ?? C.walkSpeed * this.movement) * this.fieldMoveScale; }
     get fieldReleaseDelay() { return ticks(C.wave.windup); }
     fieldImpactDelay() { return (ticks(C.wave.windup) + ticks(C.wave.flight)) * RULE.step; }
 
     get usesFieldSummon() { return !!this.rally; }
+    /** 表现按此时刻校正当前一拳的接触格，避免快速出拳时用到下一击。 */
+    get summonContactTick() { return this.summonAttack?.hit; }
     spawnProgress(tick: number) {
         const start = this.rally ? this.summonAt : 0;
         const duration = this.rally ? this.arrivalTicks : ticks(C.summon.spawnSeconds);
@@ -216,12 +219,12 @@ export class XuchaoSortie {
     }
 
     private summonAttackSpeed(tick: number) {
-        const ownSpeed = tick >= this.buffUntil ? 1 : this.skillClock ? 1 + HERO_SKILLS.xuchao.buffBonus / 100 : C.buff.speed;
+        const ownSpeed = tick >= this.buffUntil ? 1 : this.skillClock ? 1 + xuchaoBuffBonus(this.rules.rules) / 100 : C.buff.speed;
         return ownSpeed * (this.teamBoost?.at(tick).attackSpeed ?? 1);
     }
 
     private summonPunchDamage(tick: number, boost: HeroAttackBoost) {
-        const buffDamage = this.skillClock ? 1 + HERO_SKILLS.xuchao.buffBonus / 100 : C.buff.damage;
+        const buffDamage = this.skillClock ? 1 + xuchaoBuffBonus(this.rules.rules) / 100 : C.buff.damage;
         return Math.floor(boostedHeroDamage(this.rules.summonDamage, boost) * (tick < this.buffUntil ? buffDamage : 1));
     }
 

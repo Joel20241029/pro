@@ -1,3 +1,7 @@
+import { MENGZHAOYI } from "../config/MengzhaoyiHeroConfig";
+import { MengzhaoyiVisuals } from "./MengzhaoyiVisuals";
+import { MINGBO } from "../config/MingboHeroConfig";
+import { MingboVisuals } from "./MingboVisuals";
 import { ZHOUBO } from "../config/ZhouboHeroConfig";
 import { ZhouboVisuals } from "./ZhouboVisuals";
 import { LONGLONG } from "../config/LonglongHeroConfig";
@@ -84,6 +88,7 @@ export class VillageWorld {
     readonly scenery = new Laya.Sprite();
     readonly world = new Laya.Sprite();
     readonly shots = new Laya.Sprite();
+    readonly deliveryParcel = new Laya.Sprite();
     readonly bellAura = new Laya.Sprite();
     readonly speechTip = new AnchoredTip(this.art, SPEECH.width, SPEECH.height, SPEECH.font, true);
     readonly heroTip = new AnchoredTip(this.art, SPEECH.width, SPEECH.height, SPEECH.font, true, SPEECH.seconds);
@@ -115,7 +120,7 @@ export class VillageWorld {
     private patrolVisuals = new PatrolVisuals(this.world, this.art, this.game);
     private heroVisuals = new HeroVisuals(this.world, this.art);
     private songLeiVisuals = new HeroVisuals(this.world, this.art, SONGLEI);
-    private deliveryVisuals = new DeliveryHeroVisuals(this.world, this.art);
+    private deliveryVisuals = new DeliveryHeroVisuals(this.world, this.deliveryParcel, this.art);
     private readonly restBadges = new HeroRestBadges(this.world);
     private ernanVisuals = new ErnanVisuals(this.world, this.art);
     private zhaiyiVisuals = new ZhaiyiVisuals(this.world, this.art);
@@ -123,6 +128,8 @@ export class VillageWorld {
     private xuchaoVisuals = new XuchaoVisuals(this.world, this.art);
     private longlongVisuals = new LonglongVisuals(this.world, this.art);
     private zhouboVisuals = new ZhouboVisuals(this.world, this.art, this.zhouboTip);
+    private mingboVisuals = new MingboVisuals(this.world, this.art);
+    private mengzhaoyiVisuals = new MengzhaoyiVisuals(this.world, this.art);
     private zhaoVisuals = new ZhaoVisuals(this.world, this.art);
     private heroSkills = new HeroSkillEffects(this.world);
     private patrolCountdown: Laya.Sprite;
@@ -161,7 +168,7 @@ export class VillageWorld {
     private hitBottom = new Laya.Point();
     get hasPatrolImpact() { return this.feedback.hasPatrolImpact || !!this.patrolVisuals?.hasLanding || this.heroVisuals.hasWhirlImpact ||
         this.deliveryVisuals.hasImpact || this.zhaoVisuals.hasImpact || this.ernanVisuals.hasImpact || this.zhaiyiVisuals.hasImpact ||
-        this.erbaiVisuals.hasImpact || this.xuchaoVisuals.hasImpact; }
+        this.erbaiVisuals.hasImpact || this.xuchaoVisuals.hasImpact || this.mingboVisuals.hasImpact; }
     get hasEnemyDeaths() { return this.feedback.deaths.size > 0; }
     constructor(private game: GameSession, private art: SpriteFrames, private ui: UiWidgets, private layout: GameLayout,
         houseClicked: (name: string, visual: BuildingVisuals) => void, personClicked: (id: string) => void, private playDefeat?: () => void,
@@ -170,7 +177,7 @@ export class VillageWorld {
         this.rage = new TowerRageEffects(this.world, art);
         this.shield = new GateShieldEffects(this.world, art);
         this.summon = new SummonChargeVisuals(this.world, art);
-        const clickNodes: Laya.Sprite[] = [this.heroVisuals.body, this.deliveryVisuals.body, this.songLeiVisuals.body, this.zhaoVisuals.body, this.ernanVisuals.body, this.zhaiyiVisuals.body, this.erbaiVisuals.body, this.xuchaoVisuals.body, this.longlongVisuals.body, this.zhouboVisuals.body];
+        const clickNodes: Laya.Sprite[] = [this.heroVisuals.body, this.deliveryVisuals.body, this.songLeiVisuals.body, this.zhaoVisuals.body, this.ernanVisuals.body, this.zhaiyiVisuals.body, this.erbaiVisuals.body, this.xuchaoVisuals.body, this.longlongVisuals.body, this.zhouboVisuals.body, this.mingboVisuals.body, this.mengzhaoyiVisuals.body];
         for (const p of this.scene.props) {
             const node = new Laya.Sprite();
             node.name = p.id;
@@ -310,6 +317,8 @@ export class VillageWorld {
         this.xuchaoVisuals.stroll.reset();
         this.longlongVisuals.stroll.reset();
         this.zhouboVisuals.stroll.reset();
+        this.mingboVisuals.stroll.reset();
+        this.mengzhaoyiVisuals.stroll.reset();
         this.heroTip.hide();
         this.deliveryTip.hide();
         this.nextHeroSpeech = HERO_SPEECH.first;
@@ -343,7 +352,7 @@ export class VillageWorld {
         const scene = layoutVillage(next, this.road);
         this.walkNavigation = this.navigation(scene);
         this.motion.relayout(this.walkNavigation, scene.stops, p => ({ x: p.x, y: next.worldY(previous.referenceY(p.y)) }));
-        for (const visual of [this.heroVisuals, this.deliveryVisuals, this.songLeiVisuals, this.zhaoVisuals, this.ernanVisuals, this.zhaiyiVisuals, this.erbaiVisuals, this.xuchaoVisuals, this.longlongVisuals, this.zhouboVisuals])
+        for (const visual of [this.heroVisuals, this.deliveryVisuals, this.songLeiVisuals, this.zhaoVisuals, this.ernanVisuals, this.zhaiyiVisuals, this.erbaiVisuals, this.xuchaoVisuals, this.longlongVisuals, this.zhouboVisuals, this.mingboVisuals, this.mengzhaoyiVisuals])
             visual.stroll.relayout(previous, next, this.walkNavigation);
         this.layout = next;
         this.scene = scene;
@@ -478,6 +487,8 @@ export class VillageWorld {
                 if (heroAvailable(s, ERBAI.actorId)) this.erbaiVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
                 if (heroAvailable(s, XUCHAO.actorId)) this.xuchaoVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
                 if (heroAvailable(s, LONGLONG.actorId)) this.longlongVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
+                if (heroAvailable(s, MINGBO.actorId)) this.mingboVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
+                if (heroAvailable(s, MENGZHAOYI.actorId)) this.mengzhaoyiVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
                 if (heroAvailable(s, ZHOUBO.actorId)) this.zhouboVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
                 if (heroAvailable(s, ERNAN.actorId)) this.ernanVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
                 if (heroAvailable(s, ZHAO.actorId)) this.zhaoVisuals.stroll.advance(visualDelta, this.layout, this.walkNavigation);
@@ -583,6 +594,8 @@ export class VillageWorld {
             this.xuchaoVisuals.update(null, this.layout, [], 0);
             this.longlongVisuals.update(null, this.layout, [], 0);
             this.zhouboVisuals.update(null, this.layout, []);
+            this.mingboVisuals.update(null, this.layout, []);
+            this.mengzhaoyiVisuals.update(null, this.layout, []);
             this.heroSkills.update(null, this.layout, [], 0);
             this.zhaoVisuals.update(null, this.layout, [], 0, false, false);
             this.rage.update(null, []);
@@ -783,7 +796,7 @@ export class VillageWorld {
                 const heroImpact = this.feedback.heroImpact(e.seq, verticalScale);
                 const electric = { paralyzed: e.hp > 0 && paralyzed(e, presentation.tick), age: heroImpact?.electric ? heroImpact.age : undefined };
                 const zhaiyi = !presentation.outcome && e.hp > 0 && (presentation.zhaiyi || e.zhaiyiWeakness) ? {
-                    stench: presentation.zhaiyi?.isAuraContact(e.seq) === true,
+                    stenchTime: presentation.zhaiyi?.isAuraContact(e.seq) ? this.feedback.time : undefined,
                     weakened: (e.zhaiyiWeakness?.until ?? 0) > presentation.tick
                 } : undefined;
                 n.visible = true;
@@ -843,15 +856,19 @@ export class VillageWorld {
             dayHero && heroAvailable(s, LONGLONG.actorId), !this.residentCuesBlocked);
         const zhouboDepth = this.zhouboVisuals.update(presentation, this.layout, events, this.feedback.time,
             dayHero && heroAvailable(s, ZHOUBO.actorId), !this.residentCuesBlocked, !panelOpen);
+        const mingboDepth = this.mingboVisuals.update(presentation, this.layout, events, this.feedback.time,
+            dayHero && heroAvailable(s, MINGBO.actorId), !this.residentCuesBlocked);
+        const mengzhaoyiDepth = this.mengzhaoyiVisuals.update(presentation, this.layout, events, this.feedback.time,
+            dayHero && heroAvailable(s, MENGZHAOYI.actorId), !this.residentCuesBlocked);
         const skillDepth = this.heroSkills.update(presentation, this.layout, events, this.feedback.time);
         if (battle?.scheduler && !battle.outcome) {
             this.restBadges.update(battle.scheduler, [this.heroVisuals.body, this.songLeiVisuals.body,
                 this.deliveryVisuals.body, this.zhaoVisuals.body, this.ernanVisuals.body,
                 this.zhaiyiVisuals.body, this.erbaiVisuals.body, this.xuchaoVisuals.body, this.longlongVisuals.body]);
         }
-        [...depth, ...zhaoDepth, ...rageDepth, ...shieldDepth, ...summonDepth, ...patrolDepth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth, ...xuchaoDepth, ...longlongDepth, ...zhouboDepth, ...skillDepth]
+        [...depth, ...zhaoDepth, ...rageDepth, ...shieldDepth, ...summonDepth, ...patrolDepth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth, ...xuchaoDepth, ...longlongDepth, ...zhouboDepth, ...mingboDepth, ...mengzhaoyiDepth, ...skillDepth]
             .sort(compareDepth).forEach((p, i) => p.node.zIndex = i);
-        this.interaction.update((dayHero ? [...depth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...zhaoDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth, ...xuchaoDepth, ...longlongDepth, ...zhouboDepth] : depth).sort(compareDepth));
+        this.interaction.update((dayHero ? [...depth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...zhaoDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth, ...xuchaoDepth, ...longlongDepth, ...zhouboDepth, ...mingboDepth, ...mengzhaoyiDepth] : depth).sort(compareDepth));
         return events.some(event => event.type === "mercy");
     }
 }

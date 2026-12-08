@@ -1,0 +1,101 @@
+import { MINGBO } from "../config/MingboHeroConfig";
+import { NIGHT_PACE, RULE } from "../config/RuleConfig";
+import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
+import { battleActorScale, projectBattlePoint } from "./BattleProjection";
+import { villageActorScale, type GameLayout } from "./GameLayout";
+import { drawHeroGroundShadow } from "./HeroGroundShadow";
+import { HeroStroll } from "./HeroStroll";
+import type { SpriteFrames } from "./SpriteFrames";
+import { WalkAnimation } from "./WalkAnimation";
+import type { WorldItem } from "./WorldInteraction";
+import { WORLD_ART } from "./config/WorldArtConfig";
+
+// 白天沿村委会以南巡走，沿用村庄避障和其他英雄的步频。
+const STROLL = [{ x: 326, y: 1002 }, { x: 282, y: 1035 }, { x: 313, y: 1070 }] as const;
+// 提示显示暂记金额，实际扣款以结算时余额为准。时长按未暂停的画面时钟换算。
+const NOTICE_SECONDS = .85 * NIGHT_PACE.presentationRate;
+const strike = MINGBO.strike;
+const frameSeconds = strike.stepsPerFrame * RULE.step;
+
+export class MingboVisuals {
+    readonly body = new Laya.Sprite();
+    readonly stroll = new HeroStroll(STROLL);
+    private readonly shadow = new Laya.Sprite();
+    private readonly notice = new Laya.Text();
+    private readonly walk: WalkAnimation;
+    private battle: BattleSimulation | null = null;
+    private impact: { event: Extract<CombatFeedback, { type: "mingboHit" }>; time: number } | null = null;
+
+    constructor(world: Laya.Sprite, private readonly art: SpriteFrames) {
+        // 取实际投影足点的路程，守夜加速时不沿用白天固定周期而拖着承重鞋滑行。
+        this.walk = new WalkAnimation(art);
+        this.body.name = MINGBO.actorId;
+        this.body.hitArea = new Laya.Rectangle();
+        this.shadow.name = "HeroShadow:mingbo";
+        this.shadow.graphics.drawEllipse(0, 1, 16, 5, "rgba(48,29,31,.38)", null, 0);
+        this.notice.name = "MingboCoinNotice";
+        this.notice.fontSize = 22;
+        this.notice.bold = true;
+        this.notice.stroke = 4;
+        this.notice.strokeColor = "#43282a";
+        for (const node of [this.shadow, this.body, this.notice]) {
+            node.mouseEnabled = node.visible = false;
+            world.addChild(node);
+        }
+    }
+
+    get hasImpact() { return this.impact !== null; }
+
+    update(battle: BattleSimulation | null, layout: GameLayout, events: readonly CombatFeedback[],
+        time = 0, day = false, pickable = false): WorldItem[] {
+        if (this.battle !== battle) {
+            this.battle = battle;
+            this.walk.reset();
+            this.impact = null;
+        }
+        if (this.impact && time - this.impact.time >= NOTICE_SECONDS) this.impact = null;
+        for (const event of events) if (event.type === "mingboHit") this.impact = { event, time };
+        const hero = battle?.heroReady(MINGBO.actorId) ? battle.mingbo : null;
+        const frozenFrame = battle?.outcome && this.impact?.event.tick === battle.tick
+            ? strike.contactFrame + Math.floor((time - this.impact.time) * battle.normalPace / (frameSeconds * NIGHT_PACE.presentationRate)) : strike.frames;
+        const contact = frozenFrame < strike.frames ? this.impact!.event : null;
+        const active = hero && this.art.ready("night") && (!battle?.outcome || !!contact) ? hero : null;
+        this.body.visible = this.shadow.visible = (day || !!active) && this.art.ready("village");
+        this.body.mouseEnabled = this.body.visible && day && pickable;
+        this.notice.visible = false;
+        const depth: WorldItem[] = [];
+        if (this.body.visible) {
+            const direction = contact?.direction ?? active?.direction ?? this.stroll.direction;
+            const mirror = direction === "LEFT";
+            const root = `${MINGBO.spritePrefix}_${mirror ? "right" : direction.toLowerCase()}`;
+            const position = contact?.at ?? active?.position;
+            const at = position ? projectBattlePoint(layout, position) : this.stroll.position(layout);
+            const scale = position ? battleActorScale(layout, position.y) : villageActorScale(layout, at.y);
+            const width = this.art.widthForVisibleHeight(`${MINGBO.spritePrefix}_down_idle`, WORLD_ART.villageActor.standingHeight) * scale;
+            const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
+            const walkFrame = this.walk.frameAt(MINGBO.actorId, { ...at, direction, walking }, root + "_walk", width, layout, time);
+            const frame = active && (contact || active.motion === "attack") ? this.art.animation(root + "_attack").frameIds[
+                contact ? frozenFrame : Math.floor(active.motionStep / strike.stepsPerFrame)] : walkFrame;
+            this.art.applyFrame(this.body, frame, width);
+            this.body.scaleX = mirror ? -1 : 1;
+            this.body.pos(at.x, at.y);
+            this.shadow.scale(scale, scale);
+            drawHeroGroundShadow(this.shadow, this.art, frame, at, width, mirror);
+            if (day) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
+            depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
+                { id: this.body.name, node: this.body, y: at.y });
+        } else this.walk.reset();
+        const coins = this.impact?.event.coins;
+        if (this.impact && coins !== undefined) {
+            const { x, y } = projectBattlePoint(layout, this.impact.event.at);
+            const t = (time - this.impact.time) / NOTICE_SECONDS;
+            this.notice.text = coins > 0 ? `待结算 ＋${coins} 尔币` : `待结算 最多扣 ${-coins} 尔币`;
+            this.notice.color = coins > 0 ? "#ffdd7e" : "#ffb2a1";
+            this.notice.pos(x - this.notice.textWidth / 2, y - 96 - 24 * t);
+            this.notice.alpha = Math.min(1, (1 - t) * 3);
+            this.notice.visible = true;
+            depth.push({ id: this.notice.name, node: this.notice, y: Infinity });
+        }
+        return depth;
+    }
+}

@@ -1,3 +1,5 @@
+import { MENGZHAOYI } from "../config/MengzhaoyiHeroConfig";
+import { MINGBO } from "../config/MingboHeroConfig";
 import { ZHOUBO } from "../config/ZhouboHeroConfig";
 import { DELIVERY_HERO as DELIVERY } from "../config/DeliveryHeroConfig";
 import { ERBAI } from "../config/ErbaiHeroConfig";
@@ -27,7 +29,7 @@ type TimedImpact = FieldImpact & { source: number };
 
 // 顺序与 BattleSimulation 同一步的英雄、战技、撞门一致。
 const actors = [HERO.actorId, SONGLEI.actorId, ERNAN.actorId, ERBAI.actorId, ZHAIYI.actorId,
-    DELIVERY.actorId, ZHAO.actorId, XUCHAO.actorId, XUCHAO.summon.actorId, LONGLONG.actorId, ZHOUBO.actorId] as const;
+    DELIVERY.actorId, ZHAO.actorId, XUCHAO.actorId, XUCHAO.summon.actorId, LONGLONG.actorId, ZHOUBO.actorId, MINGBO.actorId, MENGZHAOYI.actorId] as const;
 const playerSkill = actors.length;
 const gate = playerSkill + 1;
 const skillTactics = HERO_SKILL_TACTICS;
@@ -118,7 +120,7 @@ export class HeroFieldTactics {
     assess(id: FieldUnit, actor: FieldActor, threat: FieldThreat, at: RoadPoint,
         start: number, attack: FieldAttack, keepFoot: boolean, evaluateRole = true): AttackAssessment | undefined {
         const contact = start + attack.delay, enemy = threat.target.enemy;
-        if (!this.viable(threat, contact, id) || distance(this.at(threat, start), at) > attack.windup) return;
+        if ((!actor.deliveryExpress && !this.viable(threat, contact, id)) || distance(this.at(threat, start), at) > attack.windup) return;
         const boost = (actor.teamBoost ?? actor.dance)?.at(start) ?? BASE_HERO_COMBAT;
         const aim = this.at(threat, contact);
         let center = aim;
@@ -225,7 +227,7 @@ export class HeroFieldTactics {
     private shape(id: FieldUnit, from: RoadPoint, aim: RoadPoint, attack: FieldAttack): AttackShape {
         if (id === DELIVERY.actorId || id === ZHAO.actorId || id === ZHOUBO.actorId)
             return { radius: attack.radius, count: attack.count, range: 0 };
-        if (id === XUCHAO.actorId || id === LONGLONG.actorId) return { radius: 0, count: 0, range: 0 };
+        if (id === XUCHAO.actorId || id === LONGLONG.actorId || id === MENGZHAOYI.actorId) return { radius: 0, count: 0, range: 0 };
         const dx = aim.x - from.x, dy = aim.y - from.y, length = distance(aim, from);
         if (!length || id === ZHAIYI.actorId || id === XUCHAO.summon.actorId)
             return { radius: 0, count: 0, range: attack.hit };
@@ -241,7 +243,7 @@ export class HeroFieldTactics {
         const alive = primary && this.viable(primary, tick, id) && this.damage.remaining(primary, tick, id) > 0;
         const shadowBall = id === ZHOUBO.actorId;
         if (!delivery && !shadowBall && !alive) return [];
-        const direct = alive && (shadowBall ? distance(this.at(primary, tick), center) <= shape.radius :
+        const direct = alive && (id === MINGBO.actorId ? this.inShape(origin, this.at(primary, tick), shape) : shadowBall ? distance(this.at(primary, tick), center) <= shape.radius :
             !delivery || distance(this.at(primary, tick), center) <= Math.min(shape.radius, DELIVERY.directTolerance * scale));
         const splashRatio = delivery ? actor.rules?.splashRatio ?? DELIVERY.solo.splashRatio : id === ZHAO.actorId ? this.action.zhaoSplashDamage :
             id === ERNAN.actorId ? this.action.noodleSplashRatio : id === HERO.actorId ? this.action.meleeSideDamage : 1;
@@ -280,10 +282,12 @@ export class HeroFieldTactics {
             case DELIVERY.actorId: {
                 const confirmedSlow = hits.reduce((sum, hit) => {
                     const target = this.enemiesBySeq.get(hit.seq)?.target.enemy;
-                    return sum + (target ? Math.max(0, DELIVERY.patrol.slow - Math.max(deliveryEnemySlow(target, tick),
-                        tick < this.tick + target.slowTicks ? target.slow : 0, (actor.teamBoost ?? actor.dance)?.at(tick).enemySlow ?? 0)) : 0);
+                    if (!target) return sum;
+                    const slow = actor.deliveryExpress && !ENEMIES[target.kind].boss ? skills.delivery.slowPercent / 100 : DELIVERY.patrol.slow;
+                    return sum + Math.max(0, slow - Math.max(deliveryEnemySlow(target, tick),
+                        tick < this.tick + target.slowTicks ? target.slow : 0, (actor.teamBoost ?? actor.dance)?.at(tick).enemySlow ?? 0));
                 }, 0);
-                if (tick < (actor.fieldSkillReadyAt ?? Infinity)) return confirmedSlow;
+                if (actor.deliveryExpress || tick < (actor.fieldSkillReadyAt ?? Infinity)) return confirmedSlow;
                 const expanded = { ...shape, radius: shape.radius * (1 + skills.delivery.radiusBonus / 100) };
                 const extra = Math.min(shape.count, this.nearby(id, center, expanded, tick).length) - Math.min(shape.count, hits.length);
                 return confirmedSlow + skills.delivery.chance / 100 * (extra + Math.min(shape.count, hits.length) * skills.delivery.slowPercent / 100);
@@ -326,6 +330,7 @@ export class HeroFieldTactics {
             case LONGLONG.actorId:
                 return (actor.dance?.rules.chance ?? 0) / 100;
             case ZHOUBO.actorId:
+            case MINGBO.actorId:
                 return 0;
         }
     }

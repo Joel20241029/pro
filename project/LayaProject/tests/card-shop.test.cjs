@@ -70,14 +70,22 @@ test('one opening draw grants all three starter rewards and an invalid size or r
     validateState(s);
 });
 
-test('an existing unclaimed opening entitlement remains free, while a new village needs the single price', () => {
+test('new and legacy villages pay the same price for the opening draw, and a poor village can earn it in a night', () => {
     const s = createGame(223);
     s.coins = 0;
     assert.throws(() => order(s, 1, true), /尔币不足/);
     assert(s.heroCards.starter && s.patrol.skillCards.starter);
     delete s.openingGuide.firstDraw;
+    const before = structuredClone(s);
+    assert.throws(() => order(s, 1, true), /尔币不足/);
+    assert.deepEqual(s, before);
+    applyCommand(s, { type: 'NIGHT' });
+    read('game/VillageRules').finishNight(s, s.gate, s.towers.map(tower => tower.operator));
+    applyCommand(s, { type: 'FINALIZE' });
+    const earned = s.coins;
+    assert(earned >= CARD_DRAW.price);
     order(s, 1, true);
-    assert.equal(s.coins, 0);
+    assert.equal(s.coins, earned - CARD_DRAW.price);
     assert.equal(count(s.lastCardDraw), HERO_CARDS.recruitCards + 2);
     validateState(s);
 });

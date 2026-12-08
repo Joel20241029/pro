@@ -1,11 +1,11 @@
 import { XUCHAO } from "../config/XuchaoHeroConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { ERBAI } from "../config/ErbaiHeroConfig";
-import { DELIVERY_HERO } from "../config/DeliveryHeroConfig";
+import { DELIVERY_EXPRESS, DELIVERY_HERO } from "../config/DeliveryHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { HERO, SONGLEI } from "../config/HeroConfig";
 import { HERO_TEAM, HERO_TRAINING, REBALANCED_HERO_PERCENT, heroBaseDamage } from "../config/HeroTeamConfig";
-import { CURRENT_WAVE_RHYTHM, usesBalancedCombat, type WaveRhythm } from "../config/DefenseConfig";
+import { CURRENT_WAVE_RHYTHM, WAVE_RHYTHM, usesBalancedCombat, type WaveRhythm } from "../config/DefenseConfig";
 import { RULE } from "../config/RuleConfig";
 import { ZHAO } from "../config/ZhaoHeroConfig";
 import type { GameState, HeroChoice } from "./GameState";
@@ -22,7 +22,8 @@ export function heroAvailable(state: GameState, id: unknown): id is HeroChoice {
 }
 
 export function heroAttackAt(id: HeroChoice, level: number, rhythm: WaveRhythm = CURRENT_WAVE_RHYTHM) {
-    return attackAtLevel(heroBaseDamage(id, rhythm), level, rhythm);
+    const base = id === DELIVERY_HERO.actorId && rhythm === WAVE_RHYTHM.cardTuned ? DELIVERY_EXPRESS.damage : heroBaseDamage(id, rhythm);
+    return attackAtLevel(base, level, rhythm);
 }
 
 /** 同伴随同一席位的等级成长，使用自己的基数和英雄的整数舍入。 */

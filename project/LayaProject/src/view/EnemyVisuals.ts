@@ -6,12 +6,13 @@ import { ENEMY_LOOKS, ENEMY_PALETTES, ENEMY_SCALES } from "./config/EnemyVisualC
 import { SPICED_TOWER_FLASH, type ZhouLoveCue } from "./CombatPresentation";
 import { DRAGON_POISON } from "../config/TacticConfig";
 import { drawUiGlyph } from "./UiGlyphs";
+import { WORLD_ART } from "./config/WorldArtConfig";
 /** 留诊只摆动身体，脚底阴影、受击点与头顶的状态符号保留同一地图锚点。 */
 const MIND_VISUAL = { sway: 2.5, cycle: .55, markSize: 24, violet: "#6739a2", light: "#f3dcff" } as const;
 /** 主闪电从怪物头侧劈向躯干。电弧和主脉在同一逻辑画布内绘制。 */
 const ELECTRIC_VISUAL = { markSize: 24, fill: "#4c3274", outline: "#c0a9ff", core: "#fff8d9" } as const;
-/** 恶臭气纹和压血向下箭头沿用怪物状态栏尺寸。底色区分持续光环与下砸减益。 */
-const ZHAIYI_STATUS = { radius: 11, stench: "#46552f", gas: "#e0ef9c", weakness: "#633c32", arrow: "#ffd1a0" } as const;
+/** 下砸压血的头标沿用原怪物状态栏尺寸。臭雾改在足点表现。 */
+const ZHAIYI_STATUS = { radius: 11, weakness: "#633c32", arrow: "#ffd1a0" } as const;
 const ELECTRIC_BOLT = [-14, -38, 12, -22, -4, -13, 10, -2, -11, 23] as const;
 const ELECTRIC_BRANCHES = [
     [12, -22, 25, -17, 17, -10, 28, -1],
@@ -48,7 +49,7 @@ export class EnemyVisuals {
     private deliveryTracks?: Laya.Sprite;
     private spiceFlash?: Laya.Sprite;
     private paralysisMark?: Laya.Sprite;
-    private stenchMark?: Laya.Sprite;
+    private stenchPuff?: Laya.Sprite;
     private weaknessMark?: Laya.Sprite;
     private statusHead?: Laya.Point;
     private electricImpact?: Laya.Sprite;
@@ -57,7 +58,7 @@ export class EnemyVisuals {
         node.addChild(this.body);
     }
     draw(kind: EnemyKind, seed: number, walkDistance: number, mirror: boolean, flashing = false, death?: { scaleY: number; alpha: number }, shake = 0, mindTime?: number, love?: ZhouLoveCue, poisoned = false, burstAge?: number, frosted = false, patrolImpactAge?: number, patrolAir?: { lift: number; degrees: number; ceiling?: { nominal: number; space: number } }, heroImpactAge?: number, electric?: { paralyzed: boolean; age?: number }, spiced = false,
-        zhaiyi?: { stench: boolean; weakened: boolean }, deliverySlow = false, spiceFlashAge?: number, depthScale = 1) {
+        zhaiyi?: { stenchTime?: number; weakened: boolean }, deliverySlow = false, spiceFlashAge?: number, depthScale = 1) {
         const definition = this.art.enemyLayouts[kind], look = ENEMY_LOOKS[kind];
         if (!definition) throw new Error("未声明的怪物布局：" + kind);
         let value = seed >>> 0;
@@ -72,8 +73,8 @@ export class EnemyVisuals {
         const phase = mindTime === undefined ? 0 : mindTime / MIND_VISUAL.cycle * Math.PI * 2 + seed % 7;
         const bodyShift = (shake + (mindTime === undefined ? 0 : MIND_VISUAL.sway * Math.sin(phase))) / (mirror ? -scale : scale);
         const frame = definition.frames[index], canvas = definition.canvas;
-        const stench = !death && zhaiyi?.stench === true, weakened = !death && zhaiyi?.weakened === true;
-        const zhaiyiCount = Number(stench) + Number(weakened);
+        const stenchTime = death ? undefined : zhaiyi?.stenchTime, weakened = !death && zhaiyi?.weakened === true;
+        const zhaiyiCount = Number(weakened);
         const statusCount = Number(mindTime !== undefined) + Number(frosted) + Number(poisoned) + Number(electric?.paralyzed === true) + Number(spiced) + zhaiyiCount;
         const statusStep = FEEDBACK.enemyStatus.spacing / (mirror ? -scale : scale);
         const bounds = statusCount || love || burstAge !== undefined || patrolImpactAge !== undefined || patrolAir ||
@@ -207,20 +208,22 @@ export class EnemyVisuals {
             this.spiceFlash.alpha = 1 - t;
             this.spiceFlash.visible = true;
         } else if (this.spiceFlash) this.spiceFlash.visible = false;
-        if (stench) {
-            if (!this.stenchMark) {
-                const mark = this.stenchMark = new Laya.Sprite();
-                mark.name = "ZhaiyiStenchMark";
-                mark.mouseEnabled = false;
-                mark.graphics.drawCircle(0, 0, ZHAIYI_STATUS.radius, ZHAIYI_STATUS.stench, ZHAIYI_STATUS.gas, 1.5);
-                for (const x of [-5, 0, 5])
-                    mark.graphics.drawCurves(x, 0, [0, 6, -3, 3, 0, 0, 3, -3, 0, -6], ZHAIYI_STATUS.gas, 1.8);
-                this.node.addChild(mark);
+        if (stenchTime !== undefined) {
+            if (!this.stenchPuff) {
+                const puff = this.stenchPuff = new Laya.Sprite();
+                puff.name = "ZhaiyiStenchPuff";
+                puff.mouseEnabled = false;
+                const size = WORLD_ART.zhaiyiStench.contactWidth;
+                puff.graphics.drawTexture(this.art.get(WORLD_ART.zhaiyiStench.frame), -size / 2, -size * .50, size, size * .84);
+                this.node.addChild(puff);
             }
-            this.stenchMark.visible = true;
-            this.stenchMark.pos(statusX + (statusCount - 1 - Number(weakened)) * statusStep, statusY);
-            this.stenchMark.scale((mirror ? -1 : 1) / scale, 1 / scale);
-        } else if (this.stenchMark) this.stenchMark.visible = false;
+            const age = (stenchTime / WORLD_ART.zhaiyiStench.contactSeconds + (seed >>> 0) % 7 / 7) % 1;
+            const size = (.82 + .34 * age) / scale;
+            this.stenchPuff.visible = true;
+            this.stenchPuff.pos(definition.foot.x, definition.foot.y - (3 + 16 * age) / scale);
+            this.stenchPuff.scale(mirror ? -size : size, size);
+            this.stenchPuff.alpha = .27 + .53 * Math.min(1, age / .17, (1 - age) / .43);
+        } else if (this.stenchPuff) this.stenchPuff.visible = false;
         if (weakened) {
             if (!this.weaknessMark) {
                 const mark = this.weaknessMark = new Laya.Sprite();

@@ -153,7 +153,10 @@ test("whole-field slow applies on the first active step to a boss and newly spaw
 });
 
 test("delivery rush and Zhao's chance lift reach targets in the added band and keep buffed damage after landing", () => {
-    const battle = new BattleSimulation(night([C.actorId, DELIVERY_HERO.actorId, ZHAO.actorId]));
+    const saved = night([C.actorId, DELIVERY_HERO.actorId, ZHAO.actorId]);
+    delete saved.night.deliveryExpress;
+    saved.night.heroAttack[DELIVERY_HERO.actorId] = 51;
+    const battle = new BattleSimulation(saved);
     const { delivery, zhao, dance } = battle, tick = 30;
     dance.startAfterHit(0);
     const boost = dance.at(1);
@@ -187,7 +190,7 @@ test("whirl and the aura use current dance radius per pulse and shrink at expiry
     Object.assign(zhaiyi.position, origin);
     zhaiyi.started = true;
     dance.startAfterHit(0);
-    const edge = near(2, between(ZHIZHUO_WHIRL.closeRadius, D.range));
+    const edge = near(2, between(ZHIZHUO_WHIRL.hitRadius, D.range));
     hero.whirlAt = 1;
     assert.equal(hero.advanceWhirl(1, [edge]).hurt.length, 1);
     const end = dance.endsAt;

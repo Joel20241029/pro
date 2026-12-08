@@ -112,6 +112,10 @@ export class GameView {
         this.village.blast.node.stackingRoot = true;
         this.village.blast.node.zIndex = 2;
         this.root.addChild(this.village.blast.node);
+        // 飞行外卖覆盖战场中的人物、建筑和地面特效，界面层仍在战场上方。
+        this.village.deliveryParcel.stackingRoot = true;
+        this.village.deliveryParcel.zIndex = this.village.shots.zIndex;
+        this.root.addChild(this.village.deliveryParcel);
         this.village.speechTip.name = "VillagerThought";
         this.village.speechTip.zIndex = 3;
         this.root.addChild(this.village.speechTip);
@@ -279,6 +283,10 @@ export class GameView {
         const s = this.game.state, panel = this.panels.current;
         if (!free || panel?.type === "testTools" || s?.phase !== "DAY" || !s.openingGuide || s.openingGuide.complete) {
             if (free && this.updateFamilyGuide()) return true;
+            this.openingGuide.hide();
+            return false;
+        }
+        if (openingDrawPending(s) && s.coins < CARD_DRAW.price) {
             this.openingGuide.hide();
             return false;
         }

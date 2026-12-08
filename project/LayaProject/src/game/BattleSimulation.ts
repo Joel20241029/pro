@@ -1,3 +1,7 @@
+import { MENGZHAOYI, MENGZHAOYI_TOTEM } from "../config/MengzhaoyiHeroConfig";
+import { MengzhaoyiSortie, type MengzhaoyiHit } from "./MengzhaoyiSortie";
+import { MINGBO } from "../config/MingboHeroConfig";
+import { MingboSortie, type MingboHit } from "./MingboSortie";
 import { ZHOUBO, ZHOUBO_DEMON, ZHOUBO_DEMON_RULES, ZHOUBO_TRANSFORM_TRIAL_CHANCE } from "../config/ZhouboHeroConfig";
 import { ZhouboSortie, type ZhouboHit, type ZhouboBurn } from "./ZhouboSortie";
 import { LONGLONG, LONGLONG_DANCE_RULES } from "../config/LonglongHeroConfig";
@@ -9,7 +13,7 @@ import { STRAIGHT_ROAD, STRAIGHT_ROAD_V1, STRAIGHT_ROAD_V2 } from "../config/Str
 import { SeededRandom } from "./SeededRandom";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { ERBAI } from "../config/ErbaiHeroConfig";
-import { ErbaiSortie, erbaiDamage, type ErbaiHit } from "./ErbaiSortie";
+import { ErbaiSortie, erbaiDamage, type ErbaiHit, type ErbaiSwing } from "./ErbaiSortie";
 import { ZhaiyiSortie, effectiveEnemyMaxHp, zhaiyiDamage, type ZhaiyiHit, type ZhaiyiAura } from "./ZhaiyiSortie";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { ErnanSortie, ernanDamage, spiced, type ErnanHit } from "./ErnanSortie";
@@ -22,7 +26,7 @@ import { PATROL } from "../config/PatrolConfig";
 import { HERO, HERO_UNIFIED_WALK, SONGLEI } from "../config/HeroConfig";
 import { HERO_SKILLS, isHeroSkillRules, songleiChainChance, type HeroSkillClock } from "../config/HeroSkillConfig";
 import { CARD_ERBAI_INTERVAL, HERO_FIELD, HERO_SKILL_TACTICS, HERO_TEAM, REBALANCED_ERBAI_INTERVAL, continuousHeroField, tacticalHeroField } from "../config/HeroTeamConfig";
-import { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
+import { DELIVERY_EXPRESS, DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import { towerStats } from "./TowerStats";
 import { CARD_BATTLE_BALANCE, BATTLE_BALANCE, balanceAtNight } from "../config/BattleBalanceConfig";
 import { ENEMIES, EnemyKind, RULE, TowerKind } from "./GameConfig";
@@ -95,7 +99,7 @@ export type CombatFeedback = { type: "shot"; shot: Shot; target: number; hurt: E
     { type: "zhouLove"; cleared: boolean; damaged?: true; targets: Enemy[] } |
     { type: "patrolLanding"; at: RoadPoint; actor: number; tick: number; radius: number } |
     ({ type: "heroHit"; tick: number; actorId?: HeroChoice } & HeroHit) | ZhizhuoWhirlEvent |
-    DeliveryEvent | ZhaoEvent | ErnanHit | ZhaiyiHit | ZhaiyiAura | ErbaiHit | XuchaoHit | LonglongHit | ZhouboHit | ZhouboBurn |
+    DeliveryEvent | ZhaoEvent | ErnanHit | ZhaiyiHit | ZhaiyiAura | ErbaiHit | ErbaiSwing | XuchaoHit | LonglongHit | ZhouboHit | ZhouboBurn | MingboHit | MengzhaoyiHit |
     ({ type: "summon"; tick: number } & SummonCollision) |
     ({ type: "patrol"; tick: number } & SummonCollision);
 export class BattleSimulation {
@@ -126,6 +130,9 @@ export class BattleSimulation {
     readonly xuchao: XuchaoSortie | null;
     readonly longlong: LonglongSortie | null;
     readonly zhoubo: ZhouboSortie | null;
+    readonly mingbo: MingboSortie | null;
+    readonly mengzhaoyi: MengzhaoyiSortie | null;
+    private readonly totemAllies: Pick<FieldActor, "position" | "fieldMoveScale">[] = [];
     readonly dance: HeroDance | null;
     summonCharge: SummonCharge | null = null;
     blastAt: Readonly<RoadPoint> | null = null;
@@ -229,10 +236,12 @@ export class BattleSimulation {
         // 保持旧夜读取单个近战实例的接口。组队时宋磊有独立的出战状态。
         this.hero = hasHero(HERO.actorId) ? melee(HERO.actorId) : !team && hasHero(SONGLEI.actorId) ? melee(SONGLEI.actorId) : null;
         this.songLei = team && hasHero(SONGLEI.actorId) ? melee(SONGLEI.actorId) : null;
+        const deliveryExpress = night.deliveryExpress === DELIVERY_EXPRESS.rule;
         this.delivery = hasHero(DELIVERY_HERO.actorId)
-            ? new DeliverySortie(night.heroAttack?.[DELIVERY_HERO.actorId] ?? deliveryDamage(state.day, state.wave.rhythm, modern, balanced), modern,
+            ? new DeliverySortie(night.heroAttack?.[DELIVERY_HERO.actorId] ??
+                (deliveryExpress ? DELIVERY_EXPRESS.damage : deliveryDamage(state.day, state.wave.rhythm, modern, balanced)), modern,
                 night.deliveryPatrol, false, undefined, tour(DELIVERY_HERO.actorId), this.road, intense, fightScale,
-                continuousHeroField(night.heroFieldRules), heroMovement, skillClock, uniformWalkSpeed) : null;
+                continuousHeroField(night.heroFieldRules), heroMovement, skillClock, uniformWalkSpeed, deliveryExpress) : null;
         this.zhao = hasHero(ZHAO.actorId)
             ? new DeliverySortie(night.heroAttack?.[ZHAO.actorId] ?? zhaoDamage(state.day, state.wave.rhythm),
                 true, DELIVERY_PATROL_HUNT, true, night.zhaoReturn, tour(ZHAO.actorId), this.road, intense, fightScale, false, heroMovement,
@@ -274,6 +283,16 @@ export class BattleSimulation {
                 this.normalPace, uniformWalkSpeed ?? HERO.steadyMovement.walk * NIGHT_PACE.movementBasis / this.normalPace,
                 ZHOUBO_DEMON_RULES[zhouboRule!], this.dance ?? undefined,
                 zhouboTransformTrial ? ZHOUBO_TRANSFORM_TRIAL_CHANCE : ZHOUBO_DEMON.chancePercent) : null;
+        if (hasHero(MINGBO.actorId) && (night.mingboCoins !== MINGBO.coins.rule ||
+            night.heroFieldRules !== HERO_FIELD.skillTacticsRules || night.paceRules !== NIGHT_PACE.rules ||
+            !night.heroAttack?.[MINGBO.actorId] || uniformWalkSpeed === undefined)) throw new Error("缺少明波的开夜快照");
+        this.mingbo = hasHero(MINGBO.actorId)
+            ? new MingboSortie(night.heroAttack![MINGBO.actorId]!, this.road, state.rng.world, state.day, uniformWalkSpeed!) : null;
+        if (hasHero(MENGZHAOYI.actorId) && (night.mengzhaoyiTotem !== MENGZHAOYI_TOTEM.rule ||
+            night.heroFieldRules !== HERO_FIELD.skillTacticsRules || night.paceRules !== NIGHT_PACE.rules ||
+            !night.heroAttack?.[MENGZHAOYI.actorId] || uniformWalkSpeed === undefined)) throw new Error("缺少孟昭易图腾的开夜快照");
+        this.mengzhaoyi = hasHero(MENGZHAOYI.actorId) ? new MengzhaoyiSortie(night.heroAttack![MENGZHAOYI.actorId]!,
+            this.road, state.rng.world, state.day, this.normalPace, uniformWalkSpeed!) : null;
         const zhoubo = this.zhoubo;
         const teamBoost: HeroAttackBoostSource | undefined = zhoubo?.advanceSupport ? { at: tick => {
             const base = this.dance?.at(tick) ?? BASE_HERO_COMBAT;
@@ -281,17 +300,34 @@ export class BattleSimulation {
             return attackAuraBonusPercent ? { ...base, attackAuraBonusPercent } : base;
         } } : this.dance ?? undefined;
         if (teamBoost) {
-            for (const actor of [this.hero, this.songLei, this.ernan, this.erbai, this.zhaiyi, this.delivery, this.zhao, this.xuchao]) {
+            for (const actor of [this.hero, this.songLei, this.ernan, this.erbai, this.zhaiyi, this.delivery, this.zhao, this.xuchao, this.mingbo]) {
                 if (actor) actor.teamBoost = teamBoost;
             }
             if (this.xuchao) this.xuchao.summonFieldActor.teamBoost = teamBoost;
             if (this.longlong && zhoubo?.advanceSupport) this.longlong.teamBoost = teamBoost;
         }
+        if (this.mengzhaoyi) {
+            this.mengzhaoyi.teamBoost = teamBoost;
+            const buff = MENGZHAOYI_TOTEM.buff;
+            for (const actor of [this.hero, this.songLei, this.ernan, this.erbai, this.zhaiyi, this.delivery, this.zhao,
+                this.xuchao, this.longlong, this.zhoubo, this.mingbo, this.mengzhaoyi]) {
+                if (!actor) continue;
+                this.totemAllies.push(actor);
+                const previous = actor === zhoubo ? this.dance : actor.teamBoost;
+                actor.teamBoost = { at: tick => {
+                    const base = previous?.at(tick) ?? BASE_HERO_COMBAT;
+                    return this.mengzhaoyi!.inTotem("buff", actor.position, tick) ? { ...base,
+                        attackSpeed: base.attackSpeed * buff.attackSpeed, totemAttackSpeed: buff.attackSpeed,
+                        totemDamageScale: buff.damage } : base;
+                } };
+            }
+        }
         if (night.heroFieldRules !== undefined) {
             const roster = (team ?? [selected!]).map(id => {
                 const actor = id === DELIVERY_HERO.actorId ? this.delivery : id === ZHAO.actorId ? this.zhao :
                     id === ERNAN.actorId ? this.ernan : id === ZHAIYI.actorId ? this.zhaiyi : id === ERBAI.actorId ? this.erbai : id === XUCHAO.actorId ? this.xuchao :
-                    id === LONGLONG.actorId ? this.longlong : id === ZHOUBO.actorId ? this.zhoubo : this.meleeHero(id);
+                    id === LONGLONG.actorId ? this.longlong : id === ZHOUBO.actorId ? this.zhoubo :
+                    id === MINGBO.actorId ? this.mingbo : id === MENGZHAOYI.actorId ? this.mengzhaoyi : this.meleeHero(id);
                 return [id, actor!] as [HeroChoice, FieldActor];
             });
             this.scheduler = tacticalHeroField(night.heroFieldRules)
@@ -312,6 +348,11 @@ export class BattleSimulation {
     }
     meleeHero(id: HeroChoice) {
         return this.hero?.actorId === id ? this.hero : this.songLei?.actorId === id ? this.songLei : null;
+    }
+    get deployedHeroes() {
+        // 首次合成的试用记录只产生于使用上阵调度的新夜；旧夜沿用已公开的英雄资料。
+        const night = this.base.night!;
+        return (night.activeHeroes ?? (night.activeHero ? [night.activeHero] : [])).filter(id => this.scheduler?.entered(id));
     }
     heroReady(id: HeroChoice): boolean {
         if (this.scheduler) return this.scheduler.visible(id);
@@ -657,7 +698,8 @@ export class BattleSimulation {
             const startProgress = e.progress;
             const before = enemyPoint(e);
             if (!returned && !frozen && !paralyzed(e, this.tick) && !zhaoAirborne(e, this.tick))
-                e.progress += e.speed * RULE.step * (1 - Math.max(e.slowTicks > 0 ? e.slow : 0, deliveryEnemySlow(e, this.tick), danceSlow));
+                e.progress += e.speed * RULE.step * (1 - Math.max(e.slowTicks > 0 ? e.slow : 0,
+                    deliveryEnemySlow(e, this.tick), danceSlow, this.mengzhaoyi?.slowAt(e, before, this.tick) ?? 0));
             const after = enemyPoint(e);
             e.walkDistance += Math.hypot(after.x - before.x, after.y - before.y);
             if (!this.canHitEnemy(e)) continue;
@@ -685,16 +727,25 @@ export class BattleSimulation {
         }, 0);
         const scheduler = this.scheduler;
         const director = scheduler instanceof HeroFieldDirector ? scheduler : null;
+        if (this.mengzhaoyi) {
+            const wave = this.mengzhaoyi.advanceTotem(this.tick, heroTargets);
+            if (wave) this.feedback.push(wave);
+            for (const actor of this.totemAllies)
+                actor.fieldMoveScale = this.mengzhaoyi.inTotem("buff", actor.position, this.tick) ? MENGZHAOYI_TOTEM.buff.movement : 1;
+        }
         if (director) {
             if (this.xuchao && this.xuchao.spawnProgress(this.tick) >= 1) director.joinCompanion(this.xuchao.summonFieldActor);
+            const frost = this.mengzhaoyi?.totem;
             director.prepare({ tick: this.tick, targets: heroTargets, gate: this.gate,
+                coldZone: frost?.kind === "slow" ? { ...frost, radius: MENGZHAOYI_TOTEM.radius,
+                    strength: enemy => ENEMIES[enemy.kind].boss ? MENGZHAOYI_TOTEM.slow.boss : MENGZHAOYI_TOTEM.slow.ordinary } : undefined,
                 thawAt: frozen ? this.tick + this.bellTicks : this.tick,
                 protectedThrough: this.testGateInvulnerable ? Infinity : this.gateProtected ? this.tick + this.bellTicks - 1 : -Infinity,
                 gateDamage: ({ enemy }) => this.gateImpact(enemy), towerCoverage: coverage,
                 ...(director.skillTactics ? {
                     towerHits: (threat: FieldThreat, from: number, through: number) => this.towerOpportunities(threat, from, through),
                     playerImpacts: (threats: Iterable<FieldThreat>) => this.scheduledTacticDamage(threats),
-                    playerChanged: this.feedback.some(event => event.type === "patrol" || event.type === "summon" || event.type === "zhaoFall"),
+                    playerChanged: this.feedback.some(event => event.type === "patrol" || event.type === "summon" || event.type === "zhaoFall" || event.type === "mengzhaoyiHit"),
                     tacticStamp: `${this.bellTicks > 0 ? this.tactic?.id : ""}/${this.operators.join(",")}`,
                 } : {}) });
         }
@@ -717,6 +768,8 @@ export class BattleSimulation {
         if (ernanHit) this.feedback.push(ernanHit);
         const erbaiHit = advance(ERBAI.actorId, this.erbai);
         if (erbaiHit) this.feedback.push(erbaiHit);
+        if (this.erbai) for (const cue of this.erbai.swingCues)
+            if (cue.tick === this.tick) this.feedback.push(cue);
         if (this.zhaiyi) {
             const hit = advance(ZHAIYI.actorId, this.zhaiyi);
             if (hit) this.feedback.push(hit);
@@ -743,6 +796,13 @@ export class BattleSimulation {
             const burn = this.zhoubo.burn(this.tick, this.enemies, enemy => this.canHitEnemy(enemy));
             if (burn) this.feedback.push(burn);
         }
+        if (this.mingbo) {
+            const order = orderFor(MINGBO.actorId);
+            const hit = order && this.mingbo.advance(this.tick, heroTargets, order);
+            if (hit) this.feedback.push(hit);
+        }
+        const eggHit = this.mengzhaoyi?.advance(this.tick, heroTargets, orderFor(MENGZHAOYI.actorId));
+        if (eggHit) this.feedback.push(eggHit);
         // 读引爆这一战斗步的真实足点；同一步内先结算爆炸，再处理仍活着的触门敌人。
         if (this.blastAt && this.bellTicks === 1) this.detonate(this.blastAt);
         let poisonedKills = this.tickPoison();

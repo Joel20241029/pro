@@ -32,6 +32,8 @@ export class DailyTaskCombat {
                 case "ernanHit":
                 case "erbaiHit":
                 case "longlongHit":
+                case "mingboHit":
+                case "mengzhaoyiHit":
                 case "zhouboHit":
                 case "zhouboBurn":
                 case "xuchaoHit":

@@ -51,9 +51,13 @@ test('Zhizhuo cards unlock his full portrait after synthesis, and saved nights k
     assert.equal(state.night.heroSkills, HERO_SKILL_RULES);
     assert(new BattleSimulation(state).strengthenedHeroSkills);
     assert.equal(new BattleSimulation(state).hero.whirl.rules, ZHIZHUO_WHIRL.rules);
+    assert.equal(new BattleSimulation(state).hero.whirl.radius, 72);
     const invalid = structuredClone(state);
     invalid.night.heroSkills = 'UNKNOWN_SKILL_RULES';
     assert.throws(() => validateState(invalid), /英雄技能快照/);
+    state.night.zhizhuoWhirl = ZHIZHUO_WHIRL.closeRules;
+    validateState(state);
+    assert.equal(new BattleSimulation(state).hero.whirl.radius, 56);
     delete state.night.heroSkills;
     state.night.zhizhuoWhirl = ZHIZHUO_WHIRL.legacyRules;
     validateState(state);
@@ -66,16 +70,20 @@ test('Zhizhuo cards unlock his full portrait after synthesis, and saved nights k
     assert.throws(() => validateState(state), /智卓旋风快照/);
 });
 
-test('the complete painted throw hands the bag to one projectile on the release tick in all four directions', () => {
+test('the painted throw hands the bag to one upright projectile that moves straight to the hit point in all four directions', () => {
     class Sprite {
-        graphics = { drawEllipse() {}, clear() {}, drawLine() {} };
+        rotation = 0;
+        graphics = { drawEllipse() {} };
         pos(x, y) { this.x = x; this.y = y; }
+        scale(x, y) { this.scaleX = x; this.scaleY = y; }
     }
-    global.Laya = { Sprite, Rectangle: class {} };
+    global.Laya = { Sprite, Text: class extends Sprite {}, Rectangle: class {} };
     const layout = { worldY: y => y };
     for (const [direction, [dx, dy]] of Object.entries(directions)) {
         const nodes = new Map();
-        const view = new DeliveryHeroVisuals({ addChild: child => nodes.set(child.name, child) }, art);
+        const bag = new Sprite();
+        const view = new DeliveryHeroVisuals({ addChild: child => nodes.set(child.name, child) }, bag, art);
+        assert(!nodes.has(bag.name), 'the projectile is owned by the battle foreground');
         const hero = new DeliverySortie(1);
         hero.phase = 'fighting';
         const target = { enemy: { seq: 1, kind: 'enemy_raider', hp: 10, progress: 100, speed: 0 },
@@ -90,25 +98,38 @@ test('the complete painted throw hands the bag to one projectile on the release 
         assert.equal(clip.frameIds[clip.contactFrame], root + '_throw');
         assert.equal(clip.frameIds[count - 1], root + '_recover');
         const battle = { delivery: hero, outcome: null, heroReady: () => true };
-        const seen = [];
+        const seen = [], flightWidths = [];
+        let releasePoint, baseWidth;
         for (let tick = 0; tick < 40; tick++) {
             const event = hero.advance(tick, [target]);
-            view.update(battle, layout, [], 0, tick + 1, false, false);
-            const bag = nodes.get('DeliveryBag');
+            const layers = view.update(battle, layout, [], 0, tick + 1, false, false);
             assert.equal(bag.visible, Boolean(hero.flight));
             if (hero.attackAt !== null && seen.at(-1) !== view.body.frame) seen.push(view.body.frame);
             if (event?.type === 'deliveryThrow') {
+                releasePoint = { x: bag.x, y: bag.y };
+                baseWidth = bag.width;
                 assert.equal(view.body.frame, clip.frameIds[clip.contactFrame]);
                 assert.equal(view.body.scaleX, mirror ? -1 : 1);
-                assert.equal(bag.scaleX, view.body.scaleX);
+                assert.equal(Math.sign(bag.scaleX), view.body.scaleX);
                 assert.equal(hero.flight.direction, direction.toUpperCase());
                 // Independent measurements from the release-pose hand and the transparent projectile's handle.
                 const hands = { up: [-27.56, -62.04], down: [24.72, -39.18],
                     left: [-36.6, -29.78], right: [36.6, -29.78] };
                 const [handX, handY] = hands[direction];
-                assert(Math.abs(bag.rotation)===0);
                 assert(Math.abs(bag.x - bag.scaleX * bag.width * 10.875/59 - view.body.x - handX*view.body.width/127.5)<.25);
-                assert(Math.abs(bag.y - bag.width * 20.635/59 - hero.position.y - handY*view.body.width/127.5)<.25);
+                assert(Math.abs(bag.y - bag.width * bag.scaleY * 20.635/59 - hero.position.y - handY*view.body.width/127.5)<.25);
+            }
+            if (hero.flight) {
+                const { start, landing, at } = hero.flight;
+                const p = (tick - start) / (landing - start);
+                assert(Math.abs(bag.x - (releasePoint.x + (at.x - releasePoint.x) * p)) < 1e-8, `${direction}: linear flight x`);
+                assert(Math.abs(bag.y - (releasePoint.y + (at.y - releasePoint.y) * p)) < 1e-8, `${direction}: linear flight y`);
+                assert.equal(bag.rotation, 0, `${direction}: the parcel holds its starting angle`);
+                assert.equal(Math.sign(bag.scaleX), mirror ? -1 : 1);
+                assert.equal(Math.abs(bag.scaleX), bag.scaleY, `${direction}: the node scales uniformly`);
+                assert.equal(bag.width, baseWidth, `${direction}: the texture geometry stays fixed`);
+                assert(!layers.some(layer => layer.node === bag), 'the projectile bypasses actor depth sorting');
+                flightWidths.push(bag.width * bag.scaleY);
             }
             if (event?.type === 'deliveryHit') {
                 assert.equal(view.body.frame, root + '_idle');
@@ -117,6 +138,13 @@ test('the complete painted throw hands the bag to one projectile on the release 
             }
         }
         assert.deepEqual(seen, clip.frameIds, direction);
+        const peak = Math.max(...flightWidths), peakStep = flightWidths.indexOf(peak);
+        assert(peakStep > 0 && peakStep <= flightWidths.length * .4, 'paper bag reaches full size early in flight');
+        assert(flightWidths.filter(width => width === peak).length >= 2, 'paper bag holds full size before shrinking');
+        const afterPeak = flightWidths.slice(peakStep + 1);
+        assert(afterPeak.every((width, index) => width <= (index ? afterPeak[index - 1] : peak)), 'paper bag does not grow again before landing');
+        assert.equal(flightWidths.at(-1), peak * .5, 'last visible paper bag is half its peak width');
+        assert.equal(flightWidths.at(-2), flightWidths.at(-1), 'paper bag stays small for the final visible steps');
     }
 });
 
@@ -190,20 +218,76 @@ test('Songlei uses the one-strike contact cel in each direction and mirrors the 
     }
 });
 
-test('Zhizhuo V3 hits half a road and never adds a seventh unique target in the same whirl', () => {
+for (const [rules, radius] of [[ZHIZHUO_WHIRL.closeRules, 56], [ZHIZHUO_WHIRL.rules, 72]])
+test(`Zhizhuo ${rules} hits its exact edge and never adds a seventh unique target in the same whirl`, () => {
     const hero = new HeroSortie(13, true, undefined, true, HERO.actorId, undefined, undefined, false, 1, undefined,
-        { pace: 2.4, seed: 3, day: 1, rules: ZHIZHUO_WHIRL.rules }, seconds => Math.round(seconds * 2.4 / RULE.step));
+        { pace: 2.4, seed: 3, day: 1, rules }, seconds => Math.round(seconds * 2.4 / RULE.step));
     const candidate = (seq, distance, kind = 'enemy_raider') => ({
         at: { x: hero.position.x + distance, y: hero.position.y }, enemy: { seq, hp: 1000, kind },
     });
     const first = [candidate(1, 8, 'enemy_chief'), candidate(2, 11), candidate(3, 14), candidate(4, 22),
-        candidate(5, ZHIZHUO_WHIRL.closeRadius), candidate(6, ZHIZHUO_WHIRL.closeRadius + 1)];
+        candidate(5, radius), candidate(6, radius + 1)];
     hero.whirlAt = 0;
     const pulse = hero.whirl.pulse;
     assert.deepEqual(hero.advance(pulse, first).hurt.map(e => e.seq), [1, 2, 3, 4, 5]);
     const newcomers = [candidate(7, 7), candidate(8, 8), candidate(9, 8)];
     assert.deepEqual(hero.advance(2 * pulse, [...newcomers, first[3]]).hurt.map(e => e.seq), [7, 4]);
     assert.deepEqual(hero.advance(3 * pulse, [...first, ...newcomers.slice(1)]).hurt.map(e => e.seq), [1, 2, 3, 4, 5]);
+});
+
+test('V4 changes the whirlwind hit radius while drawing the original V3 effect at each depth', () => {
+    const { HeroVisuals } = read('view/HeroVisuals');
+    const { GameLayout } = read('view/GameLayout');
+    const { HeroDance } = read('game/HeroDance');
+    class Sprite {
+        marks = [];
+        graphics = {
+            drawEllipse() {}, clear: () => { this.marks.length = 0; },
+            drawPoly: (...args) => this.marks.push(args), drawLines: (...args) => this.marks.push(args),
+            drawTexture: (...args) => this.marks.push(args)
+        };
+        pos(x, y) { this.x = x; this.y = y; }
+    }
+    global.Laya = { Sprite, Rectangle: class {}, Matrix: class {} };
+    const normalPace = 2.4;
+    const clock = seconds => Math.round(seconds * normalPace / RULE.step);
+    for (const [width, height] of [[375, 667], [390, 844]]) {
+        const layout = new GameLayout({ windowWidth: width, windowHeight: height, statusBarHeight: 30 }, { width: 0, height: 0 });
+        layout.battlePerspective = true;
+        for (const [x, y] of [[360, 280], [298, 500], [433, 740]]) {
+            const hero = new HeroSortie(13, true, undefined, true, HERO.actorId, undefined, undefined, false, 1, undefined,
+                { pace: normalPace, seed: 3, day: 1, rules: ZHIZHUO_WHIRL.rules }, clock);
+            Object.assign(hero.position, { x, y });
+            hero.motion = "whirl";
+            const dance = hero.teamBoost = new HeroDance(clock(4));
+            dance.startAfterHit(clock(1));
+            const nodes = new Map();
+            const view = new HeroVisuals({ addChild(node) { nodes.set(node.name, node); } }, art);
+            const battle = { hero, tick: 0, normalPace, outcome: null, heroReady: () => true, meleeHero: () => hero };
+            for (const tick of [0, dance.startsAt, dance.endsAt]) {
+                const radius = 72 * dance.at(tick).range;
+                // 每个方向单独判定，避免不同目标的六个名额影响范围边界。
+                for (const [dx, dy] of [...Object.values(directions), [.6, .8], [-.6, -.8]]) {
+                    const target = (seq, distance) => ({ enemy: { seq, kind: 'enemy_raider', hp: 1000 },
+                        at: { x: x + dx * distance, y: y + dy * distance } });
+                    hero.whirlAt = tick;
+                    const inside = target(1, radius - .5), outside = target(2, radius + .5);
+                    assert.deepEqual(hero.advanceWhirl(tick, [inside, outside]).hurt.map(enemy => enemy.seq), [1]);
+                    assert.equal(outside.enemy.hp, 1000);
+                }
+                view.update(battle, layout, [], tick * RULE.step, false);
+                const wind = () => [view.effects.marks, nodes.get('ZhizhuoWhirlBehind').marks];
+                const original = wind().map(marks => [...marks]);
+                assert(original.every(marks => marks.length > 0));
+                hero.whirl.rules = ZHIZHUO_WHIRL.closeRules;
+                hero.whirl.radius = ZHIZHUO_WHIRL.closeRadius;
+                view.update(battle, layout, [], tick * RULE.step, false);
+                assert.deepEqual(wind(), original);
+                hero.whirl.rules = ZHIZHUO_WHIRL.rules;
+                hero.whirl.radius = ZHIZHUO_WHIRL.hitRadius;
+            }
+        }
+    }
 });
 
 for (const [rules, enhanced] of [[ZHIZHUO_WHIRL.legacyRules, false], [ZHIZHUO_WHIRL.wideRules, false], [ZHIZHUO_WHIRL.wideRules, true]])
@@ -313,13 +397,14 @@ test('the courier keeps the windup side when a target crosses the release diagon
 test('seat changes switch directly between riding and standing by the same bike', () => {
     class Sprite {
         graphics = { drawEllipse() {} };
+        addChild() {}
         pos(x, y) { this.x = x; this.y = y; }
     }
-    global.Laya = { Sprite, Rectangle: class {} };
+    global.Laya = { Sprite, Text: class extends Sprite {}, Rectangle: class {} };
     const hero = new DeliverySortie(1);
     Object.assign(hero.position, hero.parked);
     const nodes = new Map(), layout = { worldY: y => y };
-    const view = new DeliveryHeroVisuals({ addChild: p => nodes.set(p.name, p) }, art);
+    const view = new DeliveryHeroVisuals({ addChild: p => nodes.set(p.name, p) }, new Sprite(), art);
     const battle = { delivery: hero, outcome: null, heroReady: () => true };
     const bike = nodes.get('DeliveryParkedScooter');
     const draw = (phase, tick, clock = 0) => {
@@ -356,17 +441,19 @@ test('seat changes switch directly between riding and standing by the same bike'
 test('the continuous-night scooter stays at the first dismount through walking, throwing and later travel', () => {
     class Sprite {
         graphics = { drawEllipse() {}, clear() {}, drawLine() {} };
+        addChild() {}
         pos(x, y) { this.x = x; this.y = y; }
+        scale(x, y) { this.scaleX = x; this.scaleY = y; }
         getGraphicBounds() {}
     }
-    global.Laya = { Sprite, Rectangle: class {} };
+    global.Laya = { Sprite, Text: class extends Sprite {}, Rectangle: class {} };
     const { legacyRoad } = read('game/BattleRoad');
     const { DELIVERY_HERO } = read('config/DeliveryHeroConfig');
     const hero = new DeliverySortie(1, true, undefined, false, undefined, undefined, legacyRoad, false, 1, true);
     const spot = legacyRoad.pointAt(legacyRoad.length);
     Object.assign(hero.position, spot);
     const nodes = new Map(), layout = { worldY: y => y };
-    const view = new DeliveryHeroVisuals({ addChild: p => nodes.set(p.name, p) }, art);
+    const view = new DeliveryHeroVisuals({ addChild: p => nodes.set(p.name, p) }, new Sprite(), art);
     const battle = { delivery: hero, outcome: null, heroReady: () => true };
     const bike = nodes.get('DeliveryParkedScooter');
     const draw = tick => view.update(battle, layout, [], tick * RULE.step, tick + 1, false, false);
@@ -486,4 +573,115 @@ test('a winning melee contact shows the real final pose, then clears on the pres
         view.update(battle, layout, [], 1.25);
         assert.equal(view.body.visible, false);
     }
+});
+
+test('Telang grounds the crack on the real target and keeps the third pose across fast attacks', () => {
+    const { XuchaoVisuals } = read('view/XuchaoVisuals');
+    const { projectBattlePoint } = read('view/BattleProjection');
+    const { XUCHAO } = read('config/XuchaoHeroConfig');
+    class Sprite {
+        polygons = [];
+        lines = [];
+        graphics = { drawEllipse() {}, drawCircle() {}, clear: () => { this.polygons = []; this.lines = []; },
+            drawPoly: (...args) => this.polygons.push(args), drawLines: (...args) => this.lines.push(args) };
+        addChild() {}
+        pos(x, y) { this.x = x; this.y = y; }
+        scale(x, y) { this.scaleX = x; this.scaleY = y; }
+    }
+    global.Laya = { Sprite, Rectangle: class {} };
+    for (const vertical of [.72, 1.08]) for (const [direction, [dx, dy]] of Object.entries(directions)) {
+        const nodes = new Map();
+        const view = new XuchaoVisuals({ addChild: n => nodes.set(n.name, n) }, art);
+        const layout = { battlePerspective: true, worldY: y => y * vertical };
+        const hero = { owner: { position: { x: 325, y: 550 }, direction: 'RIGHT', motion: 'idle', walkDistance: 0 },
+            summon: { position: { x: 395, y: 490 }, direction: direction.toUpperCase(), motion: 'idle', walkDistance: 0 },
+            usesFieldSummon: true, spawnProgress: () => .03, projectile: null, buffUntil: 113 };
+        const battle = { xuchao: hero, scheduler: { visible: () => true }, unifiedHeroMovement: true, tick: 91 };
+        const ground = nodes.get('TelangGroundCrack'), buddy = nodes.get(XUCHAO.summon.name);
+        view.update(battle, layout, [], .1);
+        const spawnWidth = buddy.width;
+        hero.spawnProgress = () => 1;
+        view.update(battle, layout, [], .2);
+        assert.equal(buddy.width, spawnWidth);
+        assert(!ground.visible && !nodes.get('XuchaoEffects').visible);
+        const at = { x: 395 + dx * 42, y: 490 + dy * 42 };
+        const hit = { type: 'xuchaoHit', source: 'summon', swallowed: false, at,
+            hurt: [{ seq: 51, hp: 0 }], tick: 95, direction: direction.toUpperCase() };
+        view.update(battle, layout, [{ ...hit, source: 'wave' }], .4);
+        assert(!view.hasImpact);
+        hero.summonContactTick = hit.tick;
+        Object.assign(hero.summon, { motion: 'attack', motionSeconds: .28 });
+        const layer = view.update(battle, layout, [hit], .5).find(n => n.node === ground);
+        const clip = clips.get(`hero_telang_${direction === 'left' ? 'right' : direction}_attack`);
+        assert.equal(buddy.frame, clip.frameIds[clip.contactFrame]);
+        assert.equal(buddy.scaleX, direction === 'left' ? -1 : 1);
+        assert(layer.ground && layer.y < buddy.y);
+        const projected = projectBattlePoint(layout, at);
+        assert.deepEqual(ground.polygons[0].slice(0, 2), [projected.x, projected.y]);
+        const first = JSON.stringify(ground.lines);
+        view.update(battle, layout, [], .5);
+        assert.equal(first, JSON.stringify(ground.lines));
+        view.update(battle, layout, [], .7);
+        assert.notEqual(first, JSON.stringify(ground.lines));
+        const count = ground.lines.length;
+        battle.outcome = 'WIN';
+        hero.summonContactTick = undefined;
+        hero.summon.motion = 'idle';
+        view.update(battle, layout, [{ ...hit, tick: 111 }], .85);
+        assert(ground.visible && view.hasImpact);
+        assert.equal(ground.lines.length, count, 'same target refreshes the crack');
+        assert.equal(buddy.frame, clip.frameIds[clip.contactFrame], 'batched final hit still draws the contact pose');
+        view.update(battle, layout, [], 1.65);
+        assert(!ground.visible && !view.hasImpact);
+    }
+});
+
+test('Erbai shows one non-mirrored quip per successful swing roll and keeps the pause clock', () => {
+    const { ErbaiVisuals } = read('view/ErbaiVisuals');
+    const { appearanceSeed } = read('game/EnemySeed');
+    class Sprite {
+        children = [];
+        graphics = { drawEllipse() {}, drawPoly() {}, drawLine() {}, clear() {} };
+        addChild(child) { this.children.push(child); }
+        pos(x,y) { this.x=x; this.y=y; }
+        scale(x,y) { this.scaleX=x; this.scaleY=y; }
+    }
+    class Text extends Sprite {
+        get textWidth() { return this.text.length * this.fontSize; }
+        get textHeight() { return this.fontSize; }
+    }
+    global.Laya={Sprite,Text,Rectangle:class {}};
+    const words=['卡哇伊！','伊古伊古！','呀咩爹！','咕噜噶冷！'];
+    const nodes=new Map();
+    const view=new ErbaiVisuals({addChild:n=>nodes.set(n.name,n)},art);
+    const hero={position:{x:10,y:430},direction:'LEFT',phase:'sortie',motion:'idle',audience:{difference:2}};
+    const battle={base:{day:25,rng:{world:42}},heroReady:()=>true,erbai:hero};
+    const layout={worldY:y=>y,mapTop:0};
+    const word=nodes.get('ErbaiAttackQuip');
+    let tick=100, seq=0, time=0;
+    for(const phrase of words) {
+        seq++;
+        do {tick++;} while ((appearanceSeed(0x51455242,42,25,tick,seq)%40)>=12 ||
+            words[appearanceSeed(0x51455242,42,25,tick,seq)%4]!==phrase);
+        const cue={type:'erbaiSwing',tick,sequence:seq,at:hero.position};
+        view.update(battle,layout,[cue],time);
+        const layers=view.update(battle,layout,[],time+.10);
+        assert.equal(layers.filter(x=>x.id===word.name).length,1);
+        assert.equal(word.children[1].text,phrase);
+        assert.equal(view.body.scaleX,-1);
+        assert(word.scaleX>0 && word.x>=word.children[1].textWidth*word.scaleX/2);
+        assert(word.y < view.body.y);
+        const pose=[word.x,word.y,word.alpha,word.scaleX];
+        view.update(battle,layout,[cue],time+.10);
+        assert.deepEqual([word.x,word.y,word.alpha,word.scaleX],pose);
+        view.update(battle,layout,[],time+.70);
+        assert(!word.visible);
+        time++;
+    }
+    seq++;
+    do {tick++;} while (appearanceSeed(0x51455242,42,25,tick,seq)%40<12);
+    view.update(battle,layout,[{type:'erbaiSwing',tick,sequence:seq,at:hero.position}],time);
+    assert(!word.visible);
+    view.update(null,layout,[],time+.21);
+    assert(!word.visible);
 });

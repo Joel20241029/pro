@@ -1,3 +1,5 @@
+import type { MENGZHAOYI, MENGZHAOYI_TOTEM } from "../config/MengzhaoyiHeroConfig";
+import type { MINGBO } from "../config/MingboHeroConfig";
 import type { ZHOUBO, ZhouboDemonRule } from "../config/ZhouboHeroConfig";
 import type { RoadVersion } from "./BattleRoad";
 import type { STRAIGHT_ROAD_V6 } from "../config/StraightRoadConfig";
@@ -14,7 +16,7 @@ import type { ENDLESS_ENEMY_HEALTH, REDUCED_ENEMY_MOVEMENT } from "../config/Ene
 import type { ExtendedHeroSortie, HERO, HERO_UNIFIED_WALK, SONGLEI, ZhizhuoWhirlRules } from "../config/HeroConfig";
 import type { HeroSkillRules } from "../config/HeroSkillConfig";
 import type { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
-import type { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
+import type { DELIVERY_EXPRESS, DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import type { VillagerQuality } from "../config/VillagerQuality";
 import type { DailyTaskDay } from "./DailyTaskState";
 import type { Expedition } from "./Expedition";
@@ -24,7 +26,7 @@ import type { CardBatch } from "./CardDraw";
 import type { NIGHT_PACE, PercentCombatRules } from "../config/RuleConfig";
 
 export type Job = "WAITING" | "SEWING";
-export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId | typeof ERNAN.actorId | typeof ZHAIYI.actorId | typeof ERBAI.actorId | typeof XUCHAO.actorId | typeof LONGLONG.actorId | typeof ZHOUBO.actorId;
+export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId | typeof ERNAN.actorId | typeof ZHAIYI.actorId | typeof ERBAI.actorId | typeof XUCHAO.actorId | typeof LONGLONG.actorId | typeof ZHOUBO.actorId | typeof MINGBO.actorId | typeof MENGZHAOYI.actorId;
 export interface Person {
     id: string; name: string; sex: "MALE" | "FEMALE"; origin: "FOUNDER" | "TRAVELER" | "BORN";
     appearance: string; traits: Trait[]; generation: number;
@@ -134,6 +136,8 @@ export interface GameState {
         xuchao?: XuchaoNight;
         longlongDance?: LonglongDanceRule;
         zhouboDemon?: ZhouboDemonRule;
+        mingboCoins?: typeof MINGBO.coins.rule;
+        mengzhaoyiTotem?: typeof MENGZHAOYI_TOTEM.rule;
         heroFieldRules?: typeof HERO_FIELD.rules | typeof HERO_FIELD.stableRules | typeof HERO_FIELD.continuousRules |
             typeof HERO_FIELD.tacticalRules | typeof HERO_FIELD.skillTacticsRules;
         heroMovementRules?: typeof HERO_UNIFIED_WALK;
@@ -144,6 +148,8 @@ export interface GameState {
         zhaoReturn?: ZhaoReturnMode;
         /** true 是路肩停车，ROUTE_HUNT 是沿路索敌。已开始的夜战保留其战前规则。 */
         deliveryPatrol?: true | typeof DELIVERY_PATROL_HUNT;
+        /** 本夜纸袋每次落地都走加急结算。缺席的旧夜仍按原概率爆包。 */
+        deliveryExpress?: typeof DELIVERY_EXPRESS.rule;
         /** 单英雄规则以前的战前快照。 */
         heroSortie?: true;
         deliveryHero?: true;

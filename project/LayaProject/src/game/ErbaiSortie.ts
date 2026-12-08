@@ -18,6 +18,7 @@ import { walkDirection, type WalkDirection } from "../view/VillagerAppearance";
 
 type Phase = "sortie" | "returning" | "resting";
 export type ErbaiHit = { type: "erbaiHit"; at: RoadPoint; hurt: Enemy[]; tick: number; direction: WalkDirection; heavy?: true };
+export type ErbaiSwing = { type: "erbaiSwing"; at: RoadPoint; tick: number; sequence: number };
 const FOOTPRINT = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
 const EPSILON = 1e-7;
 /** 重棒在命中步独立抽取，使用本地战斗随机域。 */
@@ -56,6 +57,7 @@ export function erbaiRecruitmentReason(state: GameState) {
 
 export class ErbaiSortie {
     teamBoost?: HeroAttackBoostSource;
+    fieldMoveScale = 1;
     private attackBoost: HeroAttackBoost = BASE_HERO_COMBAT;
     private heavyReadyAt = 0;
     readonly position: RoadPoint = { ...HERO.restPoint };
@@ -65,6 +67,9 @@ export class ErbaiSortie {
     direction: WalkDirection = "UP";
     motion: "idle" | "walk" | "attack" = "idle";
     motionSeconds = 0;
+    /** 接触步的纯表现提示。目标离开范围时也记录该次挥棒，每次推进可交付多条。 */
+    readonly swingCues: ErbaiSwing[] = [];
+    private swingSequence = 0;
     phase: Phase = "sortie";
     private readonly fightTicks: number;
     private readonly restTicks: number;
@@ -98,7 +103,7 @@ export class ErbaiSortie {
         return this.ready && this.phase !== "resting" && Math.abs(this.position.y - HERO.gateY) <= HERO.gateTriggerDistance;
     }
 
-    get fieldSpeed() { return C.walkSpeed * this.movement; }
+    get fieldSpeed() { return C.walkSpeed * this.movement * this.fieldMoveScale; }
     get fieldReadyAt() { return this.nextAttackAt; }
     get fieldSkillReadyAt() { return this.heavyReadyAt; }
     fieldImpactDelay(tick: number) { return C.contactSeconds / (this.poseSpeed * (this.teamBoost?.at(tick).attackSpeed ?? 1)); }
@@ -110,6 +115,7 @@ export class ErbaiSortie {
     }
 
     advance(tick: number, targets: readonly HeroTarget[], order?: FieldOrder): ErbaiHit | null {
+        this.swingCues.length = 0;
         if (order) this.started = true;
         if (!this.started || this.phase === "resting") {
             if (tick < (!this.started ? this.team!.firstTick : this.phaseEndsAt) ||
@@ -171,6 +177,7 @@ export class ErbaiSortie {
         if (!this.contactPending || this.motionSeconds + EPSILON < C.contactSeconds) return null;
         this.contactPending = false;
         const { x, y } = this.position;
+        this.swingCues.push({ type: "erbaiSwing", at: { x, y }, tick, sequence: ++this.swingSequence });
         const inReach = this.nearby(targets).filter(({ target, distance }) =>
             distance <= C.hitRange * this.reach * this.attackBoost.range && (target.at.x - x) * this.facing.x + (target.at.y - y) * this.facing.y >= distance * C.sweepCos);
         const primary = inReach.find(entry => entry.target.enemy.seq === this.targetSeq) ?? inReach[0];

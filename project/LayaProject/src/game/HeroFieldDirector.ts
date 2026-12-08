@@ -1,3 +1,4 @@
+import { MENGZHAOYI } from "../config/MengzhaoyiHeroConfig";
 import { ZHOUBO } from "../config/ZhouboHeroConfig";
 import { LONGLONG } from "../config/LonglongHeroConfig";
 import { WAVE_RHYTHM, heroCombatMode, heroPressureAction, straightHeroEffects, type WaveRhythm } from "../config/DefenseConfig";
@@ -12,7 +13,7 @@ import { XUCHAO } from "../config/XuchaoHeroConfig";
 import { type HeroDance } from "./HeroDance";
 import { ENEMIES, RULE } from "./GameConfig";
 import { fieldProfile, type FieldActor, type FieldOrder } from "./HeroScheduler";
-import { fieldThreat, type FieldThreat } from "./FieldThreat";
+import { fieldThreat, type FieldSlowZone, type FieldThreat } from "./FieldThreat";
 import { zhaoAirborne } from "./DeliverySortie";
 import { spiced } from "./ErnanSortie";
 import type { BattleRoad, RoadPoint } from "./BattleRoad";
@@ -26,6 +27,7 @@ type Member = { id: UnitId; actor: FieldActor; slot: number; phase: "waiting" | 
 type Intent = { seq: number; at: RoadPoint; hitTick: number; damage: number; score: number; until: number; rescue: boolean;
     impacts?: FieldImpact[]; bonus?: number; hold?: boolean };
 type Frame = { tick: number; targets: readonly HeroTarget[]; thawAt: number; protectedThrough: number; gate: number;
+    coldZone?: FieldSlowZone;
     gateDamage(target: HeroTarget): number; towerCoverage(target: HeroTarget): number;
     towerHits?(threat: FieldThreat, from: number, through: number): number;
     playerImpacts?(threats: Iterable<FieldThreat>): readonly FieldImpact[]; playerChanged?: boolean; tacticStamp?: string };
@@ -35,7 +37,7 @@ const FIELD_TREE = ["arrival", "committedAction", "rescue", "pursuit", "role", "
 const ticks = (seconds: number) => Math.ceil(seconds / RULE.step - 1e-9);
 const distance = (a: RoadPoint, b: RoadPoint) => Math.hypot(a.x - b.x, a.y - b.y);
 const footprint = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
-const isRear = (id: UnitId) => id === DELIVERY.actorId || id === ZHAO.actorId || id === XUCHAO.actorId || id === LONGLONG.actorId || id === ZHOUBO.actorId;
+const isRear = (id: UnitId) => id === DELIVERY.actorId || id === ZHAO.actorId || id === XUCHAO.actorId || id === LONGLONG.actorId || id === ZHOUBO.actorId || id === MENGZHAOYI.actorId;
 const isPair = (id: UnitId) => id === XUCHAO.actorId || id === XUCHAO.summon.actorId;
 
 export class HeroFieldDirector {
@@ -71,6 +73,7 @@ export class HeroFieldDirector {
     }
 
     visible(id: UnitId) { return this.members.some(m => m.id === id && (m.slot === 0 || m.phase !== "waiting")); }
+    entered(id: HeroChoice) { return this.members.some(m => m.id === id && m.phase === "active"); }
     /** V4 新夜常驻场上，轮休只由旧调度处理。 */
     resting(_id: HeroChoice) { return false; }
     get atGate() { return this.members.some(m => m.phase === "entering" && Math.abs(m.actor.position.y - HERO.gateY) <= HERO.gateTriggerDistance); }
@@ -102,7 +105,7 @@ export class HeroFieldDirector {
         for (const target of frame.targets) {
             const { enemy } = target;
             if (enemy.hp <= 0 || !this.skillTactics && enemy.progress >= this.road.length || zhaoAirborne(enemy, tick)) continue;
-            const threat = fieldThreat(this.road, target, tick, frame.thawAt, frame.gateDamage(target), this.dance);
+            const threat = fieldThreat(this.road, target, tick, frame.thawAt, frame.gateDamage(target), this.dance, frame.coldZone);
             this.threats.set(enemy.seq, threat);
             if (threat.gateTick <= tick + this.warningTicks && threat.gateTick > frame.protectedThrough) urgent.push(threat);
         }
@@ -318,7 +321,7 @@ export class HeroFieldDirector {
         const p = this.attack(m, tick), hit = tick + p.delay;
         const aim = threat.at(hit);
         if (this.tactics) {
-            if (intent.hold || tick < m.actor.fieldReadyAt || !this.tactics.viable(threat, hit, m.id) ||
+            if (intent.hold || tick < m.actor.fieldReadyAt || (!m.actor.deliveryExpress && !this.tactics.viable(threat, hit, m.id)) ||
                 distance(here, threat.target.at) > p.windup)
                 return { at, steady: true };
             const decideStep = moving && !intent.rescue && (intent.bonus ?? 0) > HERO_SKILL_TACTICS.earlyShotSlack &&

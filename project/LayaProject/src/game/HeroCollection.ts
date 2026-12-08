@@ -3,7 +3,6 @@ import { HERO_TRAINING } from "../config/HeroTeamConfig";
 import type { CardBatch } from "./CardDraw";
 import type { GameState, HeroChoice } from "./GameState";
 import { heroAttackAt, heroAvailable, selectedHeroes } from "./HeroTeam";
-import { SeededRandom } from "./SeededRandom";
 import { requireRule } from "./VillageStateOps";
 
 export interface HeroLife { generation: number; stars: number; years: number; lived: number }
@@ -15,8 +14,11 @@ export interface HeroCollection {
     cards: Partial<Record<HeroChoice, number>>;
     living: Partial<Record<HeroChoice, HeroLife>>;
     generations: Partial<Record<HeroChoice, number>>;
+    /** 首次合成时登记，首次实际入场并结算后移除。旧档里已经合成的英雄沿用已公开的资料。 */
+    untried?: HeroChoice[];
     history: HeroAncestor[];
     rng: number;
+    /** 旧档的胜波未掉卡计数，读档时保留，守夜结算已不更新。 */
     misses: number;
     wish?: HeroChoice;
     wishMisses: number;
@@ -63,6 +65,19 @@ export function heroInfoUnlocked(state: GameState, id: HeroChoice) {
     return !!collection && (!!collection.living[id] || (collection.generations[id] ?? 0) > 0);
 }
 
+export function heroEffectsUnlocked(state: GameState, id: HeroChoice) {
+    return heroInfoUnlocked(state, id) && !state.heroCards?.untried?.includes(id);
+}
+
+export function revealHeroEffects(state: GameState, deployed: readonly HeroChoice[]): string {
+    const box = state.heroCards;
+    if (!box?.untried?.length) return "";
+    const revealed = box.untried.filter(id => deployed.includes(id));
+    if (!revealed.length) return "";
+    box.untried = box.untried.filter(id => !revealed.includes(id));
+    return HERO_CARD_ROSTER.filter(hero => revealed.includes(hero.actorId)).map(hero => `\n${hero.name}的技能详情已解锁。`).join("");
+}
+
 export function heroCardPool(completed: number) {
     return HERO_CARD_ROSTER.filter(hero => completed >= hero.opensAfter);
 }
@@ -91,6 +106,7 @@ export function spendHeroCards(state: GameState, id: HeroChoice, stars: number, 
     } else {
         const next = generation + 1;
         requireRule(Number.isSafeInteger(next), "英雄代数已达安全范围");
+        if (generation === 0) (box.untried ??= []).push(id);
         box.generations[id] = next;
         box.living[id] = { generation: next, stars: HERO_TRAINING.initialLevel, years: HERO_CARDS.startingYears, lived: 0 };
     }
@@ -114,17 +130,5 @@ export function resolveHeroVictory(state: GameState): string {
         } else if (life.years === HERO_CARDS.warningYears) messages.push(`${name}还剩 ${life.years} 夜寿命。`);
     }
     box.history = box.history.slice(-HERO_CARDS.historyLimit);
-    const random = new SeededRandom(box.rng);
-    if (random.range(100) < HERO_CARDS.victoryPercent || box.misses + 1 >= HERO_CARDS.victoryPity) {
-        const pool = heroCardPool(state.completed);
-        const available = pool.filter(hero => (box.cards[hero.actorId] ?? 0) < Number.MAX_SAFE_INTEGER);
-        if (available.length) {
-            const hero = available[random.range(available.length)];
-            box.cards[hero.actorId] = (box.cards[hero.actorId] ?? 0) + 1;
-            box.misses = 0;
-            messages.unshift(`获得 ${hero.name}卡 ×1。`);
-        }
-    } else box.misses++;
-    box.rng = random.state;
     return messages.length ? "\n" + messages.join("\n") : "";
 }

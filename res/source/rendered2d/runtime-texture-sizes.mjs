@@ -10,7 +10,9 @@ export const runtimeTextureSizes = {
     // 世界英雄以二百的 96 像素正面有效高度为采样参照。每套动作按同一比例缩整张原画布。
     // 二百、二楠已达到目标，沿用原图。独立立绘、特效与载具不经过此表。
     heroCels: { zhizhuo: 17 / 24, delivery: 17 / 24, songlei: 7 / 12, zhaoliang: 3 / 4,
-        zhaiyi: 19 / 20, xuchao: 3 / 4, telang: 3 / 4 },
+        // 明波整幅 256 像素缩为 160，约 154 像素的身体缩为约 96，三种动作共用。
+        // 孟昭易共用 256×240 的脚点画布，五分之八采样后有效身高约 93 像素。
+        zhaiyi: 19 / 20, xuchao: 3 / 4, telang: 3 / 4, mingbo: 5 / 8, mengzhaoyi: 5 / 8 },
     // 十种怪物和独立配饰按1.0.49发布宽高各减半，96单位挂点和帧序沿用已校准布局。
     enemies: { raider: 100, runner: 100, armored: 100, boar: 92, disruptor: 100,
         chief: 160, commander: 164, wolfking: 160, tuskking: 168, shaman: 164 },

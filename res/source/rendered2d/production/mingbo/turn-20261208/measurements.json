@@ -1,0 +1,656 @@
+{
+  "hero_mingbo_right_walk_0": {
+    "old": {
+      "pinkW": 80,
+      "pinkH": 87,
+      "pinkArea": 2693,
+      "crownY": 51,
+      "soleY": 205,
+      "headCenterX": 124.0
+    },
+    "new": {
+      "pinkW": 74,
+      "pinkH": 64,
+      "pinkArea": 2052,
+      "crownY": 54,
+      "soleY": 203,
+      "headCenterX": 125.0
+    }
+  },
+  "hero_mingbo_right_walk_1": {
+    "old": {
+      "pinkW": 81,
+      "pinkH": 85,
+      "pinkArea": 2592,
+      "crownY": 50,
+      "soleY": 204,
+      "headCenterX": 124.5
+    },
+    "new": {
+      "pinkW": 77,
+      "pinkH": 61,
+      "pinkArea": 1997,
+      "crownY": 54,
+      "soleY": 204,
+      "headCenterX": 125.5
+    }
+  },
+  "hero_mingbo_right_walk_2": {
+    "old": {
+      "pinkW": 81,
+      "pinkH": 88,
+      "pinkArea": 2618,
+      "crownY": 50,
+      "soleY": 204,
+      "headCenterX": 124.5
+    },
+    "new": {
+      "pinkW": 75,
+      "pinkH": 64,
+      "pinkArea": 2047,
+      "crownY": 53,
+      "soleY": 203,
+      "headCenterX": 125.5
+    }
+  },
+  "hero_mingbo_right_walk_3": {
+    "old": {
+      "pinkW": 80,
+      "pinkH": 87,
+      "pinkArea": 2740,
+      "crownY": 52,
+      "soleY": 204,
+      "headCenterX": 124.0
+    },
+    "new": {
+      "pinkW": 75,
+      "pinkH": 63,
+      "pinkArea": 2157,
+      "crownY": 55,
+      "soleY": 204,
+      "headCenterX": 125.5
+    }
+  },
+  "hero_mingbo_right_walk_4": {
+    "old": {
+      "pinkW": 82,
+      "pinkH": 81,
+      "pinkArea": 2799,
+      "crownY": 52,
+      "soleY": 205,
+      "headCenterX": 125.0
+    },
+    "new": {
+      "pinkW": 76,
+      "pinkH": 64,
+      "pinkArea": 2113,
+      "crownY": 57,
+      "soleY": 204,
+      "headCenterX": 125.0
+    }
+  },
+  "hero_mingbo_right_walk_5": {
+    "old": {
+      "pinkW": 80,
+      "pinkH": 86,
+      "pinkArea": 2640,
+      "crownY": 52,
+      "soleY": 205,
+      "headCenterX": 124.0
+    },
+    "new": {
+      "pinkW": 76,
+      "pinkH": 75,
+      "pinkArea": 2091,
+      "crownY": 56,
+      "soleY": 203,
+      "headCenterX": 126.0
+    }
+  },
+  "hero_mingbo_right_walk_6": {
+    "old": {
+      "pinkW": 80,
+      "pinkH": 88,
+      "pinkArea": 2738,
+      "crownY": 52,
+      "soleY": 205,
+      "headCenterX": 124.0
+    },
+    "new": {
+      "pinkW": 75,
+      "pinkH": 65,
+      "pinkArea": 2151,
+      "crownY": 56,
+      "soleY": 204,
+      "headCenterX": 124.5
+    }
+  },
+  "hero_mingbo_right_walk_7": {
+    "old": {
+      "pinkW": 81,
+      "pinkH": 91,
+      "pinkArea": 2875,
+      "crownY": 53,
+      "soleY": 205,
+      "headCenterX": 124.5
+    },
+    "new": {
+      "pinkW": 76,
+      "pinkH": 67,
+      "pinkArea": 2170,
+      "crownY": 58,
+      "soleY": 204,
+      "headCenterX": 125.0
+    }
+  },
+  "hero_mingbo_up_walk_0": {
+    "old": {
+      "pinkW": 86,
+      "pinkH": 87,
+      "pinkArea": 5495,
+      "crownY": 52,
+      "soleY": 205,
+      "headCenterX": 129.0
+    },
+    "new": {
+      "pinkW": 77,
+      "pinkH": 78,
+      "pinkArea": 4489,
+      "crownY": 58,
+      "soleY": 206,
+      "headCenterX": 126.5
+    }
+  },
+  "hero_mingbo_up_walk_1": {
+    "old": {
+      "pinkW": 87,
+      "pinkH": 87,
+      "pinkArea": 5519,
+      "crownY": 51,
+      "soleY": 205,
+      "headCenterX": 127.5
+    },
+    "new": {
+      "pinkW": 77,
+      "pinkH": 78,
+      "pinkArea": 4427,
+      "crownY": 58,
+      "soleY": 206,
+      "headCenterX": 126.5
+    }
+  },
+  "hero_mingbo_up_walk_2": {
+    "old": {
+      "pinkW": 86,
+      "pinkH": 87,
+      "pinkArea": 5435,
+      "crownY": 51,
+      "soleY": 205,
+      "headCenterX": 128.0
+    },
+    "new": {
+      "pinkW": 75,
+      "pinkH": 78,
+      "pinkArea": 4368,
+      "crownY": 58,
+      "soleY": 206,
+      "headCenterX": 126.5
+    }
+  },
+  "hero_mingbo_up_walk_3": {
+    "old": {
+      "pinkW": 87,
+      "pinkH": 87,
+      "pinkArea": 5490,
+      "crownY": 52,
+      "soleY": 204,
+      "headCenterX": 127.5
+    },
+    "new": {
+      "pinkW": 76,
+      "pinkH": 78,
+      "pinkArea": 4405,
+      "crownY": 58,
+      "soleY": 205,
+      "headCenterX": 127.0
+    }
+  },
+  "hero_mingbo_up_walk_4": {
+    "old": {
+      "pinkW": 86,
+      "pinkH": 88,
+      "pinkArea": 5486,
+      "crownY": 51,
+      "soleY": 205,
+      "headCenterX": 128.0
+    },
+    "new": {
+      "pinkW": 76,
+      "pinkH": 79,
+      "pinkArea": 4473,
+      "crownY": 57,
+      "soleY": 205,
+      "headCenterX": 127.0
+    }
+  },
+  "hero_mingbo_up_walk_5": {
+    "old": {
+      "pinkW": 87,
+      "pinkH": 87,
+      "pinkArea": 5524,
+      "crownY": 52,
+      "soleY": 203,
+      "headCenterX": 128.5
+    },
+    "new": {
+      "pinkW": 77,
+      "pinkH": 78,
+      "pinkArea": 4425,
+      "crownY": 58,
+      "soleY": 203,
+      "headCenterX": 126.5
+    }
+  },
+  "hero_mingbo_up_walk_6": {
+    "old": {
+      "pinkW": 86,
+      "pinkH": 87,
+      "pinkArea": 5434,
+      "crownY": 52,
+      "soleY": 204,
+      "headCenterX": 128.0
+    },
+    "new": {
+      "pinkW": 75,
+      "pinkH": 79,
+      "pinkArea": 4378,
+      "crownY": 58,
+      "soleY": 204,
+      "headCenterX": 126.5
+    }
+  },
+  "hero_mingbo_up_walk_7": {
+    "old": {
+      "pinkW": 87,
+      "pinkH": 88,
+      "pinkArea": 5486,
+      "crownY": 52,
+      "soleY": 204,
+      "headCenterX": 127.5
+    },
+    "new": {
+      "pinkW": 76,
+      "pinkH": 79,
+      "pinkArea": 4438,
+      "crownY": 58,
+      "soleY": 203,
+      "headCenterX": 127.0
+    }
+  },
+  "hero_mingbo_right_attack_0": {
+    "old": {
+      "pinkW": 84,
+      "pinkH": 92,
+      "pinkArea": 3891,
+      "crownY": 53,
+      "soleY": 205,
+      "headCenterX": 115.0
+    },
+    "new": {
+      "pinkW": 75,
+      "pinkH": 87,
+      "pinkArea": 3315,
+      "crownY": 58,
+      "soleY": 204,
+      "headCenterX": 115.5
+    }
+  },
+  "hero_mingbo_right_attack_1": {
+    "old": {
+      "pinkW": 84,
+      "pinkH": 92,
+      "pinkArea": 3837,
+      "crownY": 53,
+      "soleY": 205,
+      "headCenterX": 113.0
+    },
+    "new": {
+      "pinkW": 76,
+      "pinkH": 85,
+      "pinkArea": 3259,
+      "crownY": 60,
+      "soleY": 205,
+      "headCenterX": 115.0
+    }
+  },
+  "hero_mingbo_right_attack_2": {
+    "old": {
+      "pinkW": 86,
+      "pinkH": 90,
+      "pinkArea": 2787,
+      "crownY": 54,
+      "soleY": 203,
+      "headCenterX": 130.0
+    },
+    "new": {
+      "pinkW": 79,
+      "pinkH": 83,
+      "pinkArea": 2263,
+      "crownY": 61,
+      "soleY": 204,
+      "headCenterX": 131.5
+    }
+  },
+  "hero_mingbo_right_attack_3": {
+    "old": {
+      "pinkW": 85,
+      "pinkH": 94,
+      "pinkArea": 3910,
+      "crownY": 46,
+      "soleY": 205,
+      "headCenterX": 132.5
+    },
+    "new": {
+      "pinkW": 76,
+      "pinkH": 86,
+      "pinkArea": 3340,
+      "crownY": 54,
+      "soleY": 205,
+      "headCenterX": 133.0
+    }
+  },
+  "hero_mingbo_right_attack_4": {
+    "old": {
+      "pinkW": 84,
+      "pinkH": 93,
+      "pinkArea": 3886,
+      "crownY": 47,
+      "soleY": 205,
+      "headCenterX": 135.0
+    },
+    "new": {
+      "pinkW": 76,
+      "pinkH": 86,
+      "pinkArea": 3316,
+      "crownY": 54,
+      "soleY": 205,
+      "headCenterX": 136.0
+    }
+  },
+  "hero_mingbo_right_attack_5": {
+    "old": {
+      "pinkW": 86,
+      "pinkH": 94,
+      "pinkArea": 3949,
+      "crownY": 46,
+      "soleY": 204,
+      "headCenterX": 121.0
+    },
+    "new": {
+      "pinkW": 77,
+      "pinkH": 87,
+      "pinkArea": 3366,
+      "crownY": 54,
+      "soleY": 205,
+      "headCenterX": 122.5
+    }
+  },
+  "hero_mingbo_up_attack_0": {
+    "old": {
+      "pinkW": 94,
+      "pinkH": 92,
+      "pinkArea": 6232,
+      "crownY": 53,
+      "soleY": 205,
+      "headCenterX": 128.0
+    },
+    "new": {
+      "pinkW": 82,
+      "pinkH": 83,
+      "pinkArea": 5042,
+      "crownY": 59,
+      "soleY": 204,
+      "headCenterX": 126.0
+    }
+  },
+  "hero_mingbo_up_attack_1": {
+    "old": {
+      "pinkW": 94,
+      "pinkH": 92,
+      "pinkArea": 6244,
+      "crownY": 53,
+      "soleY": 205,
+      "headCenterX": 124.0
+    },
+    "new": {
+      "pinkW": 81,
+      "pinkH": 83,
+      "pinkArea": 5020,
+      "crownY": 59,
+      "soleY": 204,
+      "headCenterX": 125.5
+    }
+  },
+  "hero_mingbo_up_attack_2": {
+    "old": {
+      "pinkW": 94,
+      "pinkH": 94,
+      "pinkArea": 6254,
+      "crownY": 50,
+      "soleY": 205,
+      "headCenterX": 120.0
+    },
+    "new": {
+      "pinkW": 81,
+      "pinkH": 84,
+      "pinkArea": 5027,
+      "crownY": 57,
+      "soleY": 204,
+      "headCenterX": 121.5
+    }
+  },
+  "hero_mingbo_up_attack_3": {
+    "old": {
+      "pinkW": 94,
+      "pinkH": 92,
+      "pinkArea": 6218,
+      "crownY": 53,
+      "soleY": 205,
+      "headCenterX": 129.0
+    },
+    "new": {
+      "pinkW": 81,
+      "pinkH": 83,
+      "pinkArea": 4984,
+      "crownY": 60,
+      "soleY": 205,
+      "headCenterX": 128.5
+    }
+  },
+  "hero_mingbo_up_attack_4": {
+    "old": {
+      "pinkW": 93,
+      "pinkH": 87,
+      "pinkArea": 5927,
+      "crownY": 58,
+      "soleY": 205,
+      "headCenterX": 127.5
+    },
+    "new": {
+      "pinkW": 83,
+      "pinkH": 82,
+      "pinkArea": 4946,
+      "crownY": 63,
+      "soleY": 205,
+      "headCenterX": 126.5
+    }
+  },
+  "hero_mingbo_up_attack_5": {
+    "old": {
+      "pinkW": 95,
+      "pinkH": 93,
+      "pinkArea": 6246,
+      "crownY": 52,
+      "soleY": 205,
+      "headCenterX": 123.5
+    },
+    "new": {
+      "pinkW": 83,
+      "pinkH": 83,
+      "pinkArea": 5084,
+      "crownY": 59,
+      "soleY": 204,
+      "headCenterX": 124.5
+    }
+  },
+  "hero_mingbo_down_idle": {
+    "old": {
+      "pinkW": 82,
+      "pinkH": 54,
+      "pinkArea": 1837,
+      "crownY": 52,
+      "soleY": 205,
+      "headCenterX": 130.0
+    }
+  },
+  "hero_mingbo_down_walk_6": {
+    "old": {
+      "pinkW": 79,
+      "pinkH": 50,
+      "pinkArea": 1655,
+      "crownY": 52,
+      "soleY": 203,
+      "headCenterX": 128.5
+    }
+  },
+  "hero_mingbo_down_walk_7": {
+    "old": {
+      "pinkW": 79,
+      "pinkH": 50,
+      "pinkArea": 1651,
+      "crownY": 52,
+      "soleY": 203,
+      "headCenterX": 128.5
+    }
+  },
+  "hero_mingbo_down_walk_5": {
+    "old": {
+      "pinkW": 79,
+      "pinkH": 50,
+      "pinkArea": 1637,
+      "crownY": 52,
+      "soleY": 203,
+      "headCenterX": 128.5
+    }
+  },
+  "hero_mingbo_down_walk_4": {
+    "old": {
+      "pinkW": 79,
+      "pinkH": 51,
+      "pinkArea": 1666,
+      "crownY": 52,
+      "soleY": 204,
+      "headCenterX": 128.5
+    }
+  },
+  "hero_mingbo_down_walk_0": {
+    "old": {
+      "pinkW": 79,
+      "pinkH": 51,
+      "pinkArea": 1679,
+      "crownY": 52,
+      "soleY": 206,
+      "headCenterX": 128.5
+    }
+  },
+  "hero_mingbo_down_walk_1": {
+    "old": {
+      "pinkW": 79,
+      "pinkH": 51,
+      "pinkArea": 1649,
+      "crownY": 52,
+      "soleY": 205,
+      "headCenterX": 128.5
+    }
+  },
+  "hero_mingbo_down_walk_3": {
+    "old": {
+      "pinkW": 79,
+      "pinkH": 52,
+      "pinkArea": 1709,
+      "crownY": 52,
+      "soleY": 203,
+      "headCenterX": 128.5
+    }
+  },
+  "hero_mingbo_down_walk_2": {
+    "old": {
+      "pinkW": 78,
+      "pinkH": 51,
+      "pinkArea": 1646,
+      "crownY": 52,
+      "soleY": 205,
+      "headCenterX": 128.0
+    }
+  },
+  "hero_mingbo_down_attack_1": {
+    "old": {
+      "pinkW": 84,
+      "pinkH": 55,
+      "pinkArea": 1756,
+      "crownY": 52,
+      "soleY": 204,
+      "headCenterX": 131.0
+    }
+  },
+  "hero_mingbo_down_attack_0": {
+    "old": {
+      "pinkW": 82,
+      "pinkH": 54,
+      "pinkArea": 1837,
+      "crownY": 52,
+      "soleY": 205,
+      "headCenterX": 130.0
+    }
+  },
+  "hero_mingbo_down_attack_2": {
+    "old": {
+      "pinkW": 88,
+      "pinkH": 55,
+      "pinkArea": 1608,
+      "crownY": 52,
+      "soleY": 204,
+      "headCenterX": 133.0
+    }
+  },
+  "hero_mingbo_down_attack_3": {
+    "old": {
+      "pinkW": 83,
+      "pinkH": 55,
+      "pinkArea": 1897,
+      "crownY": 49,
+      "soleY": 204,
+      "headCenterX": 130.5
+    }
+  },
+  "hero_mingbo_down_attack_4": {
+    "old": {
+      "pinkW": 84,
+      "pinkH": 55,
+      "pinkArea": 1883,
+      "crownY": 49,
+      "soleY": 208,
+      "headCenterX": 131.0
+    }
+  },
+  "hero_mingbo_down_attack_5": {
+    "old": {
+      "pinkW": 84,
+      "pinkH": 55,
+      "pinkArea": 1882,
+      "crownY": 49,
+      "soleY": 204,
+      "headCenterX": 131.0
+    }
+  }
+}

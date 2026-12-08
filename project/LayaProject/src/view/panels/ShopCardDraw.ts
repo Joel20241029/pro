@@ -21,7 +21,8 @@ const CATALOG = { columns: 3, gap: 12, cellHeight: 148, headerHeight: 56 } as co
 const CARDS = [...HERO_CARD_ROSTER.map(card => card.actorId), PATROL_MODE.spin, PATROL_MODE.rapid, ...TACTICS.map(tactic => tactic.id)];
 
 export function shopDrawReady(s: GameState) {
-    return cardDrawQuote(s, CARD_DRAW.single, true).ready || cardDrawQuote(s, CARD_DRAW.single, false).ready;
+    const opening = openingDrawPending(s);
+    return CARD_DRAW.sizes.some(size => cardDrawQuote(s, size, opening && size === CARD_DRAW.single).ready);
 }
 
 export function drawShopCardOffers(ctx: PanelContext, s: GameState, p: Panel, box: Laya.Sprite, top: number, bottom: number) {
@@ -82,7 +83,7 @@ export function drawShopCardOffers(ctx: PanelContext, s: GameState, p: Panel, bo
             const price = quote.tickets ? `${quote.coins} + ${quote.tickets} 张券` : amount(quote.coins);
             ctx.ui.iconValue(face, "icon_coin", price, OFFER.inset, OFFER.priceY, innerWidth, OFFER.priceHeight, priceColor, 22);
         } else {
-            const price = quote.tickets ? `${quote.tickets} 张券` : "免费";
+            const price = `${quote.tickets} 张券`;
             ctx.ui.label(face, price, OFFER.inset, OFFER.priceY, innerWidth, 22, priceColor, true, OFFER.priceHeight).align = "center";
         }
     });

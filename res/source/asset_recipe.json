@@ -14843,6 +14843,46 @@
       }
     },
     {
+      "id": "fx_zhaiyi_stench",
+      "label": "翟毅恶臭烟团",
+      "category": "effects",
+      "categoryLabel": "effects",
+      "path": "runtime/effects/fx_zhaiyi_stench.png",
+      "width": 64,
+      "height": 64,
+      "pivot": {
+        "x": 32,
+        "y": 32
+      },
+      "sourceSheet": "source/rendered2d/production/zhaiyi/effects/stench.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "英雄脚下常驻雾、强化外扩和接触目标脚边共用",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/zhaiyi/effects/stench.png",
+        "sourceHash": "10027cc1f6d134ed60ad568dc37894f70932ff2591e58a5d02f8d42873e06fb9",
+        "outputHash": "79d850069a1c23acea8a44bf8a73aa1b37214bd98d9c1458492bdcca78620d46"
+      }
+    },
+    {
       "id": "fx_tower_frost_impact_1",
       "label": "fx_tower_frost_impact_1",
       "category": "effects",
@@ -40602,6 +40642,4974 @@
           "h": 1024
         }
       }
+    },
+    {
+      "id": "hero_mingbo_down_walk_0",
+      "label": "hero_mingbo_down_walk_0",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_down_walk_0.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_down_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "3317735d429d52180204d303692449146a7d7778b61e7b56e4b85ff0a5e2bc20",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-front.png",
+        "masterHash": "29d13bdca632110511b1fc125c39c4d430ffedbe548beb0d65188666d90d79e4",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "58bf8b106e46f90cf9bd57f943e384ad38cbd01afaba53db5a24c4145947f09c"
+      }
+    },
+    {
+      "id": "hero_mingbo_down_walk_1",
+      "label": "hero_mingbo_down_walk_1",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_down_walk_1.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_down_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "0d4c90644e1b7db1dffec3baaea05a83eae2bde9da6edced3db492da2ca74b3a",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-front.png",
+        "masterHash": "29d13bdca632110511b1fc125c39c4d430ffedbe548beb0d65188666d90d79e4",
+        "masterRect": {
+          "x": 384,
+          "y": 0,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "8f15ef94b91fb519c0d51ced1096e800fe7eb350263955c21cdec08dbb398da4"
+      }
+    },
+    {
+      "id": "hero_mingbo_down_walk_2",
+      "label": "hero_mingbo_down_walk_2",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_down_walk_2.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_down_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "e42008930840615d37ad38d7e081b5440a2ce68e6dbf2af90eacfb279234cae9",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-front.png",
+        "masterHash": "29d13bdca632110511b1fc125c39c4d430ffedbe548beb0d65188666d90d79e4",
+        "masterRect": {
+          "x": 768,
+          "y": 0,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "39ad4fcb16f4b4e6faa87f055ae1b94fca66d7086140cd3be880fe08b0497d27"
+      }
+    },
+    {
+      "id": "hero_mingbo_down_walk_3",
+      "label": "hero_mingbo_down_walk_3",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_down_walk_3.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_down_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "6498e84f42a669c286a0abbb7305f5105a53627748dc9c8f188885e653fc77b6",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-front.png",
+        "masterHash": "29d13bdca632110511b1fc125c39c4d430ffedbe548beb0d65188666d90d79e4",
+        "masterRect": {
+          "x": 1152,
+          "y": 0,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "1d18f79f529188ce5f667a3d0c924b3d491df97a4049799c15bbaa8b540e95ba"
+      }
+    },
+    {
+      "id": "hero_mingbo_down_walk_4",
+      "label": "hero_mingbo_down_walk_4",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_down_walk_4.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_down_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "5c161912f40ff9768024fe2e6edea97922d58053d7a44672a6b41909a89d37c1",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-front.png",
+        "masterHash": "29d13bdca632110511b1fc125c39c4d430ffedbe548beb0d65188666d90d79e4",
+        "masterRect": {
+          "x": 0,
+          "y": 512,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "e6fcb89354a9d5a095ea5bd51bfcfe612529b869d54118bac9162a75d41641d8"
+      }
+    },
+    {
+      "id": "hero_mingbo_down_walk_5",
+      "label": "hero_mingbo_down_walk_5",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_down_walk_5.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_down_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "cbd2bdb5977e4a1e91fbaa2ea5229b4bbab809c2762d541403878431ebfcf0f0",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-front.png",
+        "masterHash": "29d13bdca632110511b1fc125c39c4d430ffedbe548beb0d65188666d90d79e4",
+        "masterRect": {
+          "x": 384,
+          "y": 512,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "ca6eaff3eaa12ed6c91f677a5672e65176ccc2f9738731f88be9b372361f94d1"
+      }
+    },
+    {
+      "id": "hero_mingbo_down_walk_6",
+      "label": "hero_mingbo_down_walk_6",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_down_walk_6.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_down_walk_6.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "01494111b69aeb1a7a77c7a2a10b4b8db769ed9a2f782b3c1428a9b464dc4e0c",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-front.png",
+        "masterHash": "29d13bdca632110511b1fc125c39c4d430ffedbe548beb0d65188666d90d79e4",
+        "masterRect": {
+          "x": 768,
+          "y": 512,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "e9afca95c87e6170e3a8b94f7e1ee325029b86d6bd2b50eb255190d6b90262c0"
+      }
+    },
+    {
+      "id": "hero_mingbo_down_walk_7",
+      "label": "hero_mingbo_down_walk_7",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_down_walk_7.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_down_walk_7.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "345008bbfcd8dbbb0641637a3224ac196c3281ca64a06f93b7e7270d61cad708",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-front.png",
+        "masterHash": "29d13bdca632110511b1fc125c39c4d430ffedbe548beb0d65188666d90d79e4",
+        "masterRect": {
+          "x": 1152,
+          "y": 512,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "d68cf6f7d7823db4f108ddd1d1fb800553b662050d59b94f2c5c784aef680cdd"
+      }
+    },
+    {
+      "id": "hero_mingbo_down_attack_0",
+      "label": "hero_mingbo_down_attack_0",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_down_attack_0.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_down_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "c138fb70ef374c808c8f3dc31b781183d1c711d12ea56480e74c3dd553c3be7e",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/attack-front.png",
+        "masterHash": "78caa81665144e9f1307ae84c25fd6e49b36b37c93bf06815c9b9848be971a10",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 512,
+          "h": 512
+        },
+        "outputHash": "45f3f67063c4583a1d829bb757fd494d5213c22c44be6ae3c1d318a3dd145822"
+      }
+    },
+    {
+      "id": "hero_mingbo_down_attack_1",
+      "label": "hero_mingbo_down_attack_1",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_down_attack_1.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_down_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "f144c1454f858fa742d33aab7137dfc27ed5060314e5324318671dacc2baffb6",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/attack-front.png",
+        "masterHash": "78caa81665144e9f1307ae84c25fd6e49b36b37c93bf06815c9b9848be971a10",
+        "masterRect": {
+          "x": 512,
+          "y": 0,
+          "w": 512,
+          "h": 512
+        },
+        "outputHash": "3682ad8eab90f0f7399c562e93a68bd7471e308952fba6ec502bba74b3897766"
+      }
+    },
+    {
+      "id": "hero_mingbo_down_attack_2",
+      "label": "hero_mingbo_down_attack_2",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_down_attack_2.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_down_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "1292635b6a27d4e1f1226c796c0c9cb9d945c5ba187c0bbe4b8ba4f1ac5372b4",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/attack-front.png",
+        "masterHash": "78caa81665144e9f1307ae84c25fd6e49b36b37c93bf06815c9b9848be971a10",
+        "masterRect": {
+          "x": 1024,
+          "y": 0,
+          "w": 512,
+          "h": 512
+        },
+        "outputHash": "6493ba1c60c27d527a2677cd67c6f27ae9b5b016372a12fbaa0474f7571c9c22"
+      }
+    },
+    {
+      "id": "hero_mingbo_down_attack_3",
+      "label": "hero_mingbo_down_attack_3",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_down_attack_3.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_down_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "973c2bb8e9532cead64cbc0bc4595016e1eda6249eac330f06a493e7520ee84c",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/attack-front.png",
+        "masterHash": "78caa81665144e9f1307ae84c25fd6e49b36b37c93bf06815c9b9848be971a10",
+        "masterRect": {
+          "x": 0,
+          "y": 512,
+          "w": 512,
+          "h": 512
+        },
+        "outputHash": "b422bec485689f31ca43d1a03145aa77b483d7dfab8344f8e283d22bdab8ff3c"
+      }
+    },
+    {
+      "id": "hero_mingbo_down_attack_4",
+      "label": "hero_mingbo_down_attack_4",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_down_attack_4.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_down_attack_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "56e58adb0dab43d08b1ae9c6d50b22b371a44d3cb698e2242397cce605cbf3d2",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/attack-front.png",
+        "masterHash": "78caa81665144e9f1307ae84c25fd6e49b36b37c93bf06815c9b9848be971a10",
+        "masterRect": {
+          "x": 512,
+          "y": 512,
+          "w": 512,
+          "h": 512
+        },
+        "outputHash": "8a60f18c5bbaeb8de4250bbd3046654c9380aafacd4b5f395d920df3c33c5c92"
+      }
+    },
+    {
+      "id": "hero_mingbo_down_attack_5",
+      "label": "hero_mingbo_down_attack_5",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_down_attack_5.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_down_attack_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "a64f150cc9405a6d7b9df993b50cbb5ad1ba6402488aa54be87bee7206985e20",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/attack-front.png",
+        "masterHash": "78caa81665144e9f1307ae84c25fd6e49b36b37c93bf06815c9b9848be971a10",
+        "masterRect": {
+          "x": 1024,
+          "y": 512,
+          "w": 512,
+          "h": 512
+        },
+        "outputHash": "97a44f5efd3c7391e588ca3ee1559685baabec8dfaac5d3ee4b01e406bc2c8c6"
+      }
+    },
+    {
+      "id": "hero_mingbo_down_idle",
+      "label": "hero_mingbo_down_idle",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_down_idle.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_down_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "c138fb70ef374c808c8f3dc31b781183d1c711d12ea56480e74c3dd553c3be7e",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/attack-front.png",
+        "masterHash": "78caa81665144e9f1307ae84c25fd6e49b36b37c93bf06815c9b9848be971a10",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 512,
+          "h": 512
+        },
+        "outputHash": "45f3f67063c4583a1d829bb757fd494d5213c22c44be6ae3c1d318a3dd145822"
+      }
+    },
+    {
+      "id": "hero_mingbo_right_walk_0",
+      "label": "hero_mingbo_right_walk_0",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_right_walk_0.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_right_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "3911b15b60915540d5c9498730255dca6f4e93961ce2f0361b66d6594d1f4c0d",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-right.png",
+        "masterHash": "766eb2cbee91d8d2a6e2fad87c4df0306befc088b615d0dad7b21b5057e78d39",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "254ec87b27ebcd5541bcd4418bedd4b7eadd35b71ebf64cf43f6a73fbebe8593"
+      }
+    },
+    {
+      "id": "hero_mingbo_right_walk_1",
+      "label": "hero_mingbo_right_walk_1",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_right_walk_1.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_right_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "1390d1a4e1b3f09fbddb6411b167e4ec9901caf82f9dd9bff96523619b174a69",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-right.png",
+        "masterHash": "766eb2cbee91d8d2a6e2fad87c4df0306befc088b615d0dad7b21b5057e78d39",
+        "masterRect": {
+          "x": 384,
+          "y": 0,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "e3896d8b1a4d48c8f8d47e72ce4504b5982a0c998c62898960a8c321804b7c88"
+      }
+    },
+    {
+      "id": "hero_mingbo_right_walk_2",
+      "label": "hero_mingbo_right_walk_2",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_right_walk_2.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_right_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "69c87860c25e9aeed1f470d620dfb07876c3943099654e6a4a408a9f133ab518",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-right.png",
+        "masterHash": "766eb2cbee91d8d2a6e2fad87c4df0306befc088b615d0dad7b21b5057e78d39",
+        "masterRect": {
+          "x": 768,
+          "y": 0,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "894c76f1485ee191d07c47b557882a0d6ba6ea21a55b59410cd25bc67bea6290"
+      }
+    },
+    {
+      "id": "hero_mingbo_right_walk_3",
+      "label": "hero_mingbo_right_walk_3",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_right_walk_3.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_right_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "d60527dd1f59f7935ffbf21010e493ca89bb839ede4f864425fa409dba040417",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-right.png",
+        "masterHash": "766eb2cbee91d8d2a6e2fad87c4df0306befc088b615d0dad7b21b5057e78d39",
+        "masterRect": {
+          "x": 1152,
+          "y": 0,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "b81ba5f4346e11c94819c4fdc5132e52606e4d396bdd5f3302f0bcd2d2e8f7ba"
+      }
+    },
+    {
+      "id": "hero_mingbo_right_walk_4",
+      "label": "hero_mingbo_right_walk_4",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_right_walk_4.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_right_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "686824f2d8270e5ba913e0d4ccd2f73dfd2f645b9259992c028f18e6f3994362",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-right.png",
+        "masterHash": "766eb2cbee91d8d2a6e2fad87c4df0306befc088b615d0dad7b21b5057e78d39",
+        "masterRect": {
+          "x": 0,
+          "y": 512,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "0a6a5ef0ad582329f4309def4c1f70bd7f0601326c8371a28f52b462e5ab3aae"
+      }
+    },
+    {
+      "id": "hero_mingbo_right_walk_5",
+      "label": "hero_mingbo_right_walk_5",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_right_walk_5.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_right_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "2997914a202346a9232a4abc802fe11bae27ee494ea315c39b0a27a7d7c81e71",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-right.png",
+        "masterHash": "766eb2cbee91d8d2a6e2fad87c4df0306befc088b615d0dad7b21b5057e78d39",
+        "masterRect": {
+          "x": 384,
+          "y": 512,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "05c016c421341705369deb970167d0ad064abea24672c6d1c2bc5360f06c0f7b"
+      }
+    },
+    {
+      "id": "hero_mingbo_right_walk_6",
+      "label": "hero_mingbo_right_walk_6",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_right_walk_6.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_right_walk_6.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "cf50932a2ef22c916d2aab23c64a51c0d1e3637ea99f95de0097eb0d606632a2",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-right.png",
+        "masterHash": "766eb2cbee91d8d2a6e2fad87c4df0306befc088b615d0dad7b21b5057e78d39",
+        "masterRect": {
+          "x": 768,
+          "y": 512,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "8573c19f53e2cf134c965771c7e7c473db40b19b656e1317b75eae4b53a1450c"
+      }
+    },
+    {
+      "id": "hero_mingbo_right_walk_7",
+      "label": "hero_mingbo_right_walk_7",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_right_walk_7.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_right_walk_7.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "fa092516d935a5230e98fc19a00289356d1619e72e800547bd9071e9ca669c24",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-right.png",
+        "masterHash": "766eb2cbee91d8d2a6e2fad87c4df0306befc088b615d0dad7b21b5057e78d39",
+        "masterRect": {
+          "x": 1152,
+          "y": 512,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "846b9e6eec09a70754528362180e71dc08ccadd0d5dcbb7a2f9f5072a5e5a9b0"
+      }
+    },
+    {
+      "id": "hero_mingbo_right_attack_0",
+      "label": "hero_mingbo_right_attack_0",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_right_attack_0.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_right_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "2445a9a25cb9c0a557519932b3f4235f1ff5ec0b3f0d61bc1f89d867f1f4fe34",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/attack-right.png",
+        "masterHash": "66b0260f3f34b8a1184d75e2bc967fdecd0c9dbb3458c50d6b9d6e3c22d5c7fe",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 512,
+          "h": 512
+        },
+        "outputHash": "a211973040895906cb885694b400b6fa8d2fbbf0ba46754d715887466c08a6ba"
+      }
+    },
+    {
+      "id": "hero_mingbo_right_attack_1",
+      "label": "hero_mingbo_right_attack_1",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_right_attack_1.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_right_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "0170969c815b57217fc7fd3f340a3558fb95a30262d9eeb681f9e4ccb63e97e8",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/attack-right.png",
+        "masterHash": "66b0260f3f34b8a1184d75e2bc967fdecd0c9dbb3458c50d6b9d6e3c22d5c7fe",
+        "masterRect": {
+          "x": 512,
+          "y": 0,
+          "w": 512,
+          "h": 512
+        },
+        "outputHash": "519fd2f9ef2fda6dcbb23539db4c3d9c68f2ab008c9158654407fbc7afdc9901"
+      }
+    },
+    {
+      "id": "hero_mingbo_right_attack_2",
+      "label": "hero_mingbo_right_attack_2",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_right_attack_2.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_right_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "e212fddff1ae55a2ba06217c4e2bc030fac41ad68e3c7f7aecf9dbd0f76081db",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/attack-right.png",
+        "masterHash": "66b0260f3f34b8a1184d75e2bc967fdecd0c9dbb3458c50d6b9d6e3c22d5c7fe",
+        "masterRect": {
+          "x": 1024,
+          "y": 0,
+          "w": 512,
+          "h": 512
+        },
+        "outputHash": "3bb7af72c3daf51be638c3e50accc1526fa239790d6966c0a28afadfa942f6b8"
+      }
+    },
+    {
+      "id": "hero_mingbo_right_attack_3",
+      "label": "hero_mingbo_right_attack_3",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_right_attack_3.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_right_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "4a120cfd87db55562c0db30515367197a7ddefeef4c76aeac9f15276eb106d2b",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/attack-right.png",
+        "masterHash": "66b0260f3f34b8a1184d75e2bc967fdecd0c9dbb3458c50d6b9d6e3c22d5c7fe",
+        "masterRect": {
+          "x": 0,
+          "y": 512,
+          "w": 512,
+          "h": 512
+        },
+        "outputHash": "1b318f92af0cbcf9443973a2de4a0ee30ba59560890b466753c9b15b2d74c9f1"
+      }
+    },
+    {
+      "id": "hero_mingbo_right_attack_4",
+      "label": "hero_mingbo_right_attack_4",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_right_attack_4.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_right_attack_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "887635d6570fef6254d285be44c387bcd1f4e84411c0b0d901e390357ef9146a",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/attack-right.png",
+        "masterHash": "66b0260f3f34b8a1184d75e2bc967fdecd0c9dbb3458c50d6b9d6e3c22d5c7fe",
+        "masterRect": {
+          "x": 512,
+          "y": 512,
+          "w": 512,
+          "h": 512
+        },
+        "outputHash": "3837bc81ce38f8e96ea99c8936afd78a64b646a382b60afdf337393e3a9740bf"
+      }
+    },
+    {
+      "id": "hero_mingbo_right_attack_5",
+      "label": "hero_mingbo_right_attack_5",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_right_attack_5.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_right_attack_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "dde0f375fa2e2b9afdb0e0e17b9ec3d60e02d05f795507ce845bb1f0c4dcf988",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/attack-right.png",
+        "masterHash": "66b0260f3f34b8a1184d75e2bc967fdecd0c9dbb3458c50d6b9d6e3c22d5c7fe",
+        "masterRect": {
+          "x": 1024,
+          "y": 512,
+          "w": 512,
+          "h": 512
+        },
+        "outputHash": "52de5f2d713e08b365968a4ba057c5f90745c19b128ee498d411e0f2c7c3fff1"
+      }
+    },
+    {
+      "id": "hero_mingbo_right_idle",
+      "label": "hero_mingbo_right_idle",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_right_idle.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_right_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "2445a9a25cb9c0a557519932b3f4235f1ff5ec0b3f0d61bc1f89d867f1f4fe34",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/attack-right.png",
+        "masterHash": "66b0260f3f34b8a1184d75e2bc967fdecd0c9dbb3458c50d6b9d6e3c22d5c7fe",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 512,
+          "h": 512
+        },
+        "outputHash": "a211973040895906cb885694b400b6fa8d2fbbf0ba46754d715887466c08a6ba"
+      }
+    },
+    {
+      "id": "hero_mingbo_up_walk_0",
+      "label": "hero_mingbo_up_walk_0",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_up_walk_0.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_up_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "788f9425bd9d09d6e949003045cd88b38f1fc3d05f8e5fa7e2f2fd725cf63f24",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-back.png",
+        "masterHash": "2434854b6cdf0175112aba8d3ad10b891b28adf04f3a1570b568989ef813fb42",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "5b2ebff4373f0f65e5c841a4f6331bb3276dd0dfd81e7ad8e1aec8e8579734a8"
+      }
+    },
+    {
+      "id": "hero_mingbo_up_walk_1",
+      "label": "hero_mingbo_up_walk_1",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_up_walk_1.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_up_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "c9fb83bd7c460f0024ea3c83c3769d117225608b9cd55d5fcecf08e9662ea474",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-back.png",
+        "masterHash": "2434854b6cdf0175112aba8d3ad10b891b28adf04f3a1570b568989ef813fb42",
+        "masterRect": {
+          "x": 384,
+          "y": 0,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "b245e45bf0f019c802431a32eca0c1d8591509392c620b1adc55a9d937c2b518"
+      }
+    },
+    {
+      "id": "hero_mingbo_up_walk_2",
+      "label": "hero_mingbo_up_walk_2",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_up_walk_2.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_up_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "e64e1786224c683b660fbcec0792639bfd5a79a43ca232d14a23223c605cca86",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-back.png",
+        "masterHash": "2434854b6cdf0175112aba8d3ad10b891b28adf04f3a1570b568989ef813fb42",
+        "masterRect": {
+          "x": 768,
+          "y": 0,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "091366a40739bcd41f8f9387fcddbdeb470527d9405738965838c815ddab3361"
+      }
+    },
+    {
+      "id": "hero_mingbo_up_walk_3",
+      "label": "hero_mingbo_up_walk_3",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_up_walk_3.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_up_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "f7178d8e86694743383aa4367af76498a01541fa881d8bd60bbb528c27c4663a",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-back.png",
+        "masterHash": "2434854b6cdf0175112aba8d3ad10b891b28adf04f3a1570b568989ef813fb42",
+        "masterRect": {
+          "x": 1152,
+          "y": 0,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "883ca78f92771ffa9733b266754384144e6def7697d95d41b7c9623d4c7f2c3f"
+      }
+    },
+    {
+      "id": "hero_mingbo_up_walk_4",
+      "label": "hero_mingbo_up_walk_4",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_up_walk_4.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_up_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "815a94650ad21a5c54b0b0a94261884886110b918ea447417aabe48a843173a1",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-back.png",
+        "masterHash": "2434854b6cdf0175112aba8d3ad10b891b28adf04f3a1570b568989ef813fb42",
+        "masterRect": {
+          "x": 0,
+          "y": 512,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "0474aae026a614c727443b38e9b25df7114f0bf040afaea351d4a2cb4fc2a2e5"
+      }
+    },
+    {
+      "id": "hero_mingbo_up_walk_5",
+      "label": "hero_mingbo_up_walk_5",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_up_walk_5.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_up_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "d62bdb4d665280a66f30a2571bc5a36f404ae9180885031f58971646ddeec49c",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-back.png",
+        "masterHash": "2434854b6cdf0175112aba8d3ad10b891b28adf04f3a1570b568989ef813fb42",
+        "masterRect": {
+          "x": 384,
+          "y": 512,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "775d62dddeb9406396fbdce3222f5e85b48fc7a64a300a134ec5d3cab01469f9"
+      }
+    },
+    {
+      "id": "hero_mingbo_up_walk_6",
+      "label": "hero_mingbo_up_walk_6",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_up_walk_6.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_up_walk_6.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "154cd6d93304075f0b6f2ab3d722af73c839abd26819982f1829b8ecd08e86e2",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-back.png",
+        "masterHash": "2434854b6cdf0175112aba8d3ad10b891b28adf04f3a1570b568989ef813fb42",
+        "masterRect": {
+          "x": 768,
+          "y": 512,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "ab1ad5c782736b52f793ac41f45f6c58d742e2430e8db47c51fced6e8851dbda"
+      }
+    },
+    {
+      "id": "hero_mingbo_up_walk_7",
+      "label": "hero_mingbo_up_walk_7",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_up_walk_7.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_up_walk_7.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "823c9b280c1e64b89fe221cdfbf6f79abd16a1f7a630441071612ab451d1442c",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/walk-back.png",
+        "masterHash": "2434854b6cdf0175112aba8d3ad10b891b28adf04f3a1570b568989ef813fb42",
+        "masterRect": {
+          "x": 1152,
+          "y": 512,
+          "w": 384,
+          "h": 512
+        },
+        "outputHash": "6a7164d4d4012062228262444ce555b65ee6c5e4a30bc90b851ec1fa3f8c61bc"
+      }
+    },
+    {
+      "id": "hero_mingbo_up_attack_0",
+      "label": "hero_mingbo_up_attack_0",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_up_attack_0.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_up_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "4e02b716afa98371fa19b1c7eb0872a26d37dde85e5c9bce4ce1ee4deb5ad67c",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/attack-back.png",
+        "masterHash": "152205f40dbcaa852c28629b2e3a17ac7e04d8c2c7bc70d77ad718babac3149e",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 512,
+          "h": 512
+        },
+        "outputHash": "abdbeef49b346f545135ab2780052c26f8dae2afa244fbc04d493692a90b2ed4"
+      }
+    },
+    {
+      "id": "hero_mingbo_up_attack_1",
+      "label": "hero_mingbo_up_attack_1",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_up_attack_1.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_up_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "8a9a1a719604539a963cf39a1a4a7c89ef7fbff140a3fdc63147c6fccd8d0e3f",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/attack-back.png",
+        "masterHash": "152205f40dbcaa852c28629b2e3a17ac7e04d8c2c7bc70d77ad718babac3149e",
+        "masterRect": {
+          "x": 512,
+          "y": 0,
+          "w": 512,
+          "h": 512
+        },
+        "outputHash": "d4ea7833687a1f7174f332264d3b0cba4481bddb16abc072ed01644b7216478a"
+      }
+    },
+    {
+      "id": "hero_mingbo_up_attack_2",
+      "label": "hero_mingbo_up_attack_2",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_up_attack_2.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_up_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "44ac9ea90e6a8678b8704839411e21d71ba9a3286da13b911c014170acac47af",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/attack-back.png",
+        "masterHash": "152205f40dbcaa852c28629b2e3a17ac7e04d8c2c7bc70d77ad718babac3149e",
+        "masterRect": {
+          "x": 1024,
+          "y": 0,
+          "w": 512,
+          "h": 512
+        },
+        "outputHash": "7c220f5d2483848a272658bf6bd475ade4c9b672b3b7733ffc738172caba5fc8"
+      }
+    },
+    {
+      "id": "hero_mingbo_up_attack_3",
+      "label": "hero_mingbo_up_attack_3",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_up_attack_3.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_up_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "52579488c5eac41e53125c918364a9027ca5947bbb46183ba30b74d836c7ce0b",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/attack-back.png",
+        "masterHash": "152205f40dbcaa852c28629b2e3a17ac7e04d8c2c7bc70d77ad718babac3149e",
+        "masterRect": {
+          "x": 0,
+          "y": 512,
+          "w": 512,
+          "h": 512
+        },
+        "outputHash": "1e684804990e1e7261c77e49b05240f08ae1352a04c244748f18a5ae9fb4e816"
+      }
+    },
+    {
+      "id": "hero_mingbo_up_attack_4",
+      "label": "hero_mingbo_up_attack_4",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_up_attack_4.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_up_attack_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "69c11d2b7356572b5e6832cd7eca5378adea106576a90dbbf047343876aa73aa",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/attack-back.png",
+        "masterHash": "152205f40dbcaa852c28629b2e3a17ac7e04d8c2c7bc70d77ad718babac3149e",
+        "masterRect": {
+          "x": 512,
+          "y": 512,
+          "w": 512,
+          "h": 512
+        },
+        "outputHash": "3732271c720dcc085ceb9886a710ff5022cbd7fef2e251afc5978ed654143f08"
+      }
+    },
+    {
+      "id": "hero_mingbo_up_attack_5",
+      "label": "hero_mingbo_up_attack_5",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_up_attack_5.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_up_attack_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "a5d8d6b5cbbcbeaefebc90e6d9439b30bfcb1a1249461cd1ff0dc0483d2869f5",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/attack-back.png",
+        "masterHash": "152205f40dbcaa852c28629b2e3a17ac7e04d8c2c7bc70d77ad718babac3149e",
+        "masterRect": {
+          "x": 1024,
+          "y": 512,
+          "w": 512,
+          "h": 512
+        },
+        "outputHash": "53b95d375f105bd39bcb4dc040e7c3e1ada0dac0f2d48507077026a25430e4f6"
+      }
+    },
+    {
+      "id": "hero_mingbo_up_idle",
+      "label": "hero_mingbo_up_idle",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/hero_mingbo_up_idle.png",
+      "width": 256,
+      "height": 256,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/continuity-20261208/frames/hero_mingbo_up_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "同画布同脚点整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 128,
+        "y": 204
+      },
+      "provenance": {
+        "sourceHash": "4e02b716afa98371fa19b1c7eb0872a26d37dde85e5c9bce4ce1ee4deb5ad67c",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/continuity-20261208/masters/attack-back.png",
+        "masterHash": "152205f40dbcaa852c28629b2e3a17ac7e04d8c2c7bc70d77ad718babac3149e",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 512,
+          "h": 512
+        },
+        "outputHash": "abdbeef49b346f545135ab2780052c26f8dae2afa244fbc04d493692a90b2ed4"
+      }
+    },
+    {
+      "id": "portrait_hero_mingbo_full",
+      "label": "portrait_hero_mingbo_full",
+      "category": "characters",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/characters/portrait_hero_mingbo_full.png",
+      "width": 183,
+      "height": 320,
+      "pivot": {
+        "x": 91,
+        "y": 320
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/frames/portrait_hero_mingbo_full.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 183,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 183,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "hero_full_portraits",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "名册与技能详情",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "c01552e17cc4b3eb0e4c544d06c96c5a4fc3c0c33b6fdd00dfa47a7965680367",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/masters/attack-front.png",
+        "masterHash": "d738084200c8f5c24a2ea5af88dff7c80679f8353360ff804a419dba5249d55f",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 512,
+          "h": 512
+        },
+        "outputHash": "0e2aaa27367b9a6283121b4d33affe817d0ddbae0f3856cf88f41b9e968d065a"
+      }
+    },
+    {
+      "id": "mingbo_portrait",
+      "label": "mingbo_portrait",
+      "category": "ui",
+      "categoryLabel": "当铺老板·明波",
+      "path": "runtime/ui/icons/mingbo_portrait.png",
+      "width": 103,
+      "height": 180,
+      "pivot": {
+        "x": 51,
+        "y": 0
+      },
+      "sourceSheet": "source/rendered2d/production/mingbo/frames/mingbo_portrait.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 103,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 103,
+        "h": 180
+      },
+      "nineSlice": null,
+      "mapping": "mingbo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "名册与技能详情",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "ffb669508f112c437079bc6abd43c3cd11df7baafbbbd22b677d8fb485dba64e",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/mingbo/masters/attack-front.png",
+        "masterHash": "d738084200c8f5c24a2ea5af88dff7c80679f8353360ff804a419dba5249d55f",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 512,
+          "h": 512
+        },
+        "outputHash": "42aa77c706281c0ab131c220aeeaa588d4fe614b221f81985c1bae8813e85648"
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_down_idle",
+      "label": "hero_mengzhaoyi_down_idle",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_down_idle.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_down_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "村庄待机与名册缩略图",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "2f4ea5e60a91191f252b8d173dea7f1b4a6c2d3a37cbab513801b13869486af4",
+        "fullCanvas": true,
+        "outputHash": "2f4ea5e60a91191f252b8d173dea7f1b4a6c2d3a37cbab513801b13869486af4",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/turnaround.png",
+        "masterHash": "b7f29bfb7a525a5a5d805315c69ea7ba2505ccf807108d0d3ec873b80217825f"
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_down_walk_0",
+      "label": "hero_mengzhaoyi_down_walk_0",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_down_walk_0.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_down_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_down_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "村内及守夜步行",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "d82767daf6b79a313fb2f00ade2e5e0bdf14843437048be4200834ed6e6e01fb",
+        "fullCanvas": true,
+        "outputHash": "d82767daf6b79a313fb2f00ade2e5e0bdf14843437048be4200834ed6e6e01fb",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/down-walk.png",
+        "masterHash": "b4c61d2d86053d3ebdb1b0e35a78bbef120606513f6ca413be187f1f4294dc2d",
+        "masterFrame": 0
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_down_walk_1",
+      "label": "hero_mengzhaoyi_down_walk_1",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_down_walk_1.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_down_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_down_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "村内及守夜步行",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "6a983182e2051c0dbcaed678faba51d651dbee55f5f64bcf7361c29f267b4533",
+        "fullCanvas": true,
+        "outputHash": "6a983182e2051c0dbcaed678faba51d651dbee55f5f64bcf7361c29f267b4533",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/down-walk.png",
+        "masterHash": "b4c61d2d86053d3ebdb1b0e35a78bbef120606513f6ca413be187f1f4294dc2d",
+        "masterFrame": 1
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_down_walk_2",
+      "label": "hero_mengzhaoyi_down_walk_2",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_down_walk_2.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_down_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_down_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "村内及守夜步行",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "fcd97a13880ed3d9fda5b654034053abeaea5d3260b9a638fcf6477c9b7a5a57",
+        "fullCanvas": true,
+        "outputHash": "fcd97a13880ed3d9fda5b654034053abeaea5d3260b9a638fcf6477c9b7a5a57",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/down-walk.png",
+        "masterHash": "b4c61d2d86053d3ebdb1b0e35a78bbef120606513f6ca413be187f1f4294dc2d",
+        "masterFrame": 2
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_down_walk_3",
+      "label": "hero_mengzhaoyi_down_walk_3",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_down_walk_3.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_down_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_down_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "村内及守夜步行",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "d361aec8e7bd5e5607c4c1bb35086e20748f5851deb9309ea9e89d7b4cafe096",
+        "fullCanvas": true,
+        "outputHash": "d361aec8e7bd5e5607c4c1bb35086e20748f5851deb9309ea9e89d7b4cafe096",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/down-walk.png",
+        "masterHash": "b4c61d2d86053d3ebdb1b0e35a78bbef120606513f6ca413be187f1f4294dc2d",
+        "masterFrame": 3
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_down_walk_4",
+      "label": "hero_mengzhaoyi_down_walk_4",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_down_walk_4.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_down_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_down_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "村内及守夜步行",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "e9088a5c2a5fff5844e2fb49bdd0826f3c96950df453e5bffd94373dce649eab",
+        "fullCanvas": true,
+        "outputHash": "e9088a5c2a5fff5844e2fb49bdd0826f3c96950df453e5bffd94373dce649eab",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/down-walk.png",
+        "masterHash": "b4c61d2d86053d3ebdb1b0e35a78bbef120606513f6ca413be187f1f4294dc2d",
+        "masterFrame": 4
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_down_walk_5",
+      "label": "hero_mengzhaoyi_down_walk_5",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_down_walk_5.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_down_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_down_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "村内及守夜步行",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "b1b0a523cee66db24bdc8f8fa5d33554519588bc7de6d4c4966326540a99e09b",
+        "fullCanvas": true,
+        "outputHash": "b1b0a523cee66db24bdc8f8fa5d33554519588bc7de6d4c4966326540a99e09b",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/down-walk.png",
+        "masterHash": "b4c61d2d86053d3ebdb1b0e35a78bbef120606513f6ca413be187f1f4294dc2d",
+        "masterFrame": 5
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_down_attack_0",
+      "label": "hero_mengzhaoyi_down_attack_0",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_down_attack_0.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_down_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_down_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "独立鸡蛋的四格投掷动作",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "d377b8cd0ed326d8ca42104da7a92285e4f473c151307bbfc8af3ef2bb9db8ec",
+        "fullCanvas": true,
+        "outputHash": "d377b8cd0ed326d8ca42104da7a92285e4f473c151307bbfc8af3ef2bb9db8ec",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/down-attack.png",
+        "masterHash": "2b2fd24a8d005866dec1b297608dc5332909db8ccf985f1e710b692341d47274",
+        "masterFrame": 0
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_down_attack_1",
+      "label": "hero_mengzhaoyi_down_attack_1",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_down_attack_1.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_down_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_down_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "独立鸡蛋的四格投掷动作",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "55acb4cc211ded6cf00c13d3d9f03b07e61fba7991c1922db867d82efd7aedbf",
+        "fullCanvas": true,
+        "outputHash": "55acb4cc211ded6cf00c13d3d9f03b07e61fba7991c1922db867d82efd7aedbf",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/down-attack.png",
+        "masterHash": "2b2fd24a8d005866dec1b297608dc5332909db8ccf985f1e710b692341d47274",
+        "masterFrame": 1
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_down_attack_2",
+      "label": "hero_mengzhaoyi_down_attack_2",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_down_attack_2.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_down_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_down_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "独立鸡蛋的四格投掷动作",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "2df89b777b5fcdc30f0e53ebd443d3476ced11e64a2bf37c60c87f3fd56a9800",
+        "fullCanvas": true,
+        "outputHash": "2df89b777b5fcdc30f0e53ebd443d3476ced11e64a2bf37c60c87f3fd56a9800",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/down-attack.png",
+        "masterHash": "2b2fd24a8d005866dec1b297608dc5332909db8ccf985f1e710b692341d47274",
+        "masterFrame": 2
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_down_attack_3",
+      "label": "hero_mengzhaoyi_down_attack_3",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_down_attack_3.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_down_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_down_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "独立鸡蛋的四格投掷动作",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "705b2ad7f96b7a6cd9345085f4e27c5612424c03d2a562a00739668569b2c768",
+        "fullCanvas": true,
+        "outputHash": "705b2ad7f96b7a6cd9345085f4e27c5612424c03d2a562a00739668569b2c768",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/down-attack.png",
+        "masterHash": "2b2fd24a8d005866dec1b297608dc5332909db8ccf985f1e710b692341d47274",
+        "masterFrame": 3
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_right_idle",
+      "label": "hero_mengzhaoyi_right_idle",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_right_idle.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_right_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "村庄待机与名册缩略图",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "a76ce4814b6c480f3ef2e7f0b5208c1b79844a258afcf058573e0278dc0eabe6",
+        "fullCanvas": true,
+        "outputHash": "a76ce4814b6c480f3ef2e7f0b5208c1b79844a258afcf058573e0278dc0eabe6",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/turnaround.png",
+        "masterHash": "b7f29bfb7a525a5a5d805315c69ea7ba2505ccf807108d0d3ec873b80217825f"
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_right_walk_0",
+      "label": "hero_mengzhaoyi_right_walk_0",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_right_walk_0.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_right_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_right_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "村内及守夜步行",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "192f03d63feb35ab45168e75e8b2583632ca5f090bbb6c3451b70fb712854ef1",
+        "fullCanvas": true,
+        "outputHash": "192f03d63feb35ab45168e75e8b2583632ca5f090bbb6c3451b70fb712854ef1",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/right-walk.png",
+        "masterHash": "d4d3d65c96853d89bbb1806351394da315706deae89845f0ffe1b771438d60f9",
+        "masterFrame": 0
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_right_walk_1",
+      "label": "hero_mengzhaoyi_right_walk_1",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_right_walk_1.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_right_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_right_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "村内及守夜步行",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "104534c72988693d3b2e14c386134d41076fbe9fe992718b83abfba8d188fd96",
+        "fullCanvas": true,
+        "outputHash": "104534c72988693d3b2e14c386134d41076fbe9fe992718b83abfba8d188fd96",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/right-walk.png",
+        "masterHash": "d4d3d65c96853d89bbb1806351394da315706deae89845f0ffe1b771438d60f9",
+        "masterFrame": 1
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_right_walk_2",
+      "label": "hero_mengzhaoyi_right_walk_2",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_right_walk_2.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_right_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_right_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "村内及守夜步行",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "4ebd54d462f3e4c37d35a85c94249e0fde0ab4b2d626a3eb69033116c6d83278",
+        "fullCanvas": true,
+        "outputHash": "4ebd54d462f3e4c37d35a85c94249e0fde0ab4b2d626a3eb69033116c6d83278",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/right-walk.png",
+        "masterHash": "d4d3d65c96853d89bbb1806351394da315706deae89845f0ffe1b771438d60f9",
+        "masterFrame": 2
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_right_walk_3",
+      "label": "hero_mengzhaoyi_right_walk_3",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_right_walk_3.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_right_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_right_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "村内及守夜步行",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "8849462f90e288d24f709cb9bfb4ad511ff16019e1a25491c048713e97cf0a88",
+        "fullCanvas": true,
+        "outputHash": "8849462f90e288d24f709cb9bfb4ad511ff16019e1a25491c048713e97cf0a88",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/right-walk.png",
+        "masterHash": "d4d3d65c96853d89bbb1806351394da315706deae89845f0ffe1b771438d60f9",
+        "masterFrame": 3
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_right_walk_4",
+      "label": "hero_mengzhaoyi_right_walk_4",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_right_walk_4.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_right_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_right_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "村内及守夜步行",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "ab7de348728cd70e9c518d1b88399e2939c14bd89cb3935b3283a428088fe0d5",
+        "fullCanvas": true,
+        "outputHash": "ab7de348728cd70e9c518d1b88399e2939c14bd89cb3935b3283a428088fe0d5",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/right-walk.png",
+        "masterHash": "d4d3d65c96853d89bbb1806351394da315706deae89845f0ffe1b771438d60f9",
+        "masterFrame": 4
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_right_walk_5",
+      "label": "hero_mengzhaoyi_right_walk_5",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_right_walk_5.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_right_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_right_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "村内及守夜步行",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "1ebcf00faac50a88f458e970df7908dfac9513ddee2d5146879e69987e65f216",
+        "fullCanvas": true,
+        "outputHash": "1ebcf00faac50a88f458e970df7908dfac9513ddee2d5146879e69987e65f216",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/right-walk.png",
+        "masterHash": "d4d3d65c96853d89bbb1806351394da315706deae89845f0ffe1b771438d60f9",
+        "masterFrame": 5
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_right_attack_0",
+      "label": "hero_mengzhaoyi_right_attack_0",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_right_attack_0.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_right_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_right_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "独立鸡蛋的四格投掷动作",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "839b2948e70eaff11255eabe4985d9e6c5d24c1f1e8d979b0564a7e8a107f370",
+        "fullCanvas": true,
+        "outputHash": "839b2948e70eaff11255eabe4985d9e6c5d24c1f1e8d979b0564a7e8a107f370",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/right-attack.png",
+        "masterHash": "7d4f23d83fc76c5485e4d3efcc07b9ba902c28464d60d868b14ddc7e28f4a458",
+        "masterFrame": 0
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_right_attack_1",
+      "label": "hero_mengzhaoyi_right_attack_1",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_right_attack_1.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_right_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_right_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "独立鸡蛋的四格投掷动作",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "fd513e8acaf41e6a0253a296ffd3031c73496b39955c9d8519bf86ac0f48fa52",
+        "fullCanvas": true,
+        "outputHash": "fd513e8acaf41e6a0253a296ffd3031c73496b39955c9d8519bf86ac0f48fa52",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/right-attack.png",
+        "masterHash": "7d4f23d83fc76c5485e4d3efcc07b9ba902c28464d60d868b14ddc7e28f4a458",
+        "masterFrame": 1
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_right_attack_2",
+      "label": "hero_mengzhaoyi_right_attack_2",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_right_attack_2.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_right_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_right_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "独立鸡蛋的四格投掷动作",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "aa9688159101f66c3051a6e4e982acec7f62539463889f2b9b45895ea0784f17",
+        "fullCanvas": true,
+        "outputHash": "aa9688159101f66c3051a6e4e982acec7f62539463889f2b9b45895ea0784f17",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/right-attack.png",
+        "masterHash": "7d4f23d83fc76c5485e4d3efcc07b9ba902c28464d60d868b14ddc7e28f4a458",
+        "masterFrame": 2
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_right_attack_3",
+      "label": "hero_mengzhaoyi_right_attack_3",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_right_attack_3.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_right_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_right_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "独立鸡蛋的四格投掷动作",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "f39ff5937c6567bf7463c133ec3d078f62a7acae176bd08d4410f5418cf18961",
+        "fullCanvas": true,
+        "outputHash": "f39ff5937c6567bf7463c133ec3d078f62a7acae176bd08d4410f5418cf18961",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/right-attack.png",
+        "masterHash": "7d4f23d83fc76c5485e4d3efcc07b9ba902c28464d60d868b14ddc7e28f4a458",
+        "masterFrame": 3
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_up_idle",
+      "label": "hero_mengzhaoyi_up_idle",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_up_idle.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_up_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "村庄待机与名册缩略图",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "1a822780e38edb3231969050c6187b2424a84b1e061689b5697cfbcc52f8f978",
+        "fullCanvas": true,
+        "outputHash": "1a822780e38edb3231969050c6187b2424a84b1e061689b5697cfbcc52f8f978",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/turnaround.png",
+        "masterHash": "b7f29bfb7a525a5a5d805315c69ea7ba2505ccf807108d0d3ec873b80217825f"
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_up_walk_0",
+      "label": "hero_mengzhaoyi_up_walk_0",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_up_walk_0.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_up_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_up_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "村内及守夜步行",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "3bcb3865a95dc0030069f2fc75f2288e3cdaf2c9a07f08675794e474e2e5500a",
+        "fullCanvas": true,
+        "outputHash": "3bcb3865a95dc0030069f2fc75f2288e3cdaf2c9a07f08675794e474e2e5500a",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/up-walk.png",
+        "masterHash": "9f3488b17f8dcd0f518292b1b6ad303b3e11cfacfd16782f13e7771f5eb76e11",
+        "masterFrame": 0
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_up_walk_1",
+      "label": "hero_mengzhaoyi_up_walk_1",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_up_walk_1.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_up_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_up_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "村内及守夜步行",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "2eed09feea4f0b700b71cf541a7e0dd1093df7c7e03e5a024aa59c34b1d9b3d7",
+        "fullCanvas": true,
+        "outputHash": "2eed09feea4f0b700b71cf541a7e0dd1093df7c7e03e5a024aa59c34b1d9b3d7",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/up-walk.png",
+        "masterHash": "9f3488b17f8dcd0f518292b1b6ad303b3e11cfacfd16782f13e7771f5eb76e11",
+        "masterFrame": 1
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_up_walk_2",
+      "label": "hero_mengzhaoyi_up_walk_2",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_up_walk_2.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_up_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_up_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "村内及守夜步行",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "41cacedf6b068aea296a7e80fc05fa9bdde7664de7560e9bcc50dcd4ec6138c5",
+        "fullCanvas": true,
+        "outputHash": "41cacedf6b068aea296a7e80fc05fa9bdde7664de7560e9bcc50dcd4ec6138c5",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/up-walk.png",
+        "masterHash": "9f3488b17f8dcd0f518292b1b6ad303b3e11cfacfd16782f13e7771f5eb76e11",
+        "masterFrame": 2
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_up_walk_3",
+      "label": "hero_mengzhaoyi_up_walk_3",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_up_walk_3.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_up_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_up_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "村内及守夜步行",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "f186f197660613366277f38025e201c6ed9d01a68e11871f580cdad9e07663cb",
+        "fullCanvas": true,
+        "outputHash": "f186f197660613366277f38025e201c6ed9d01a68e11871f580cdad9e07663cb",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/up-walk.png",
+        "masterHash": "9f3488b17f8dcd0f518292b1b6ad303b3e11cfacfd16782f13e7771f5eb76e11",
+        "masterFrame": 3
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_up_walk_4",
+      "label": "hero_mengzhaoyi_up_walk_4",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_up_walk_4.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_up_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_up_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "村内及守夜步行",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "1b4248182f128b035b4e9af7f453f7f759234d4fbbea33e59560777f9e30d00a",
+        "fullCanvas": true,
+        "outputHash": "1b4248182f128b035b4e9af7f453f7f759234d4fbbea33e59560777f9e30d00a",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/up-walk.png",
+        "masterHash": "9f3488b17f8dcd0f518292b1b6ad303b3e11cfacfd16782f13e7771f5eb76e11",
+        "masterFrame": 4
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_up_walk_5",
+      "label": "hero_mengzhaoyi_up_walk_5",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_up_walk_5.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_up_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_up_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "村内及守夜步行",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "939c91021d5720c096eeb5f81aa3e3506469dfef5368706d52031c5c491c44d8",
+        "fullCanvas": true,
+        "outputHash": "939c91021d5720c096eeb5f81aa3e3506469dfef5368706d52031c5c491c44d8",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/up-walk.png",
+        "masterHash": "9f3488b17f8dcd0f518292b1b6ad303b3e11cfacfd16782f13e7771f5eb76e11",
+        "masterFrame": 5
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_up_attack_0",
+      "label": "hero_mengzhaoyi_up_attack_0",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_up_attack_0.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_up_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_up_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "独立鸡蛋的四格投掷动作",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "5a4f0ce50ea6cd43d5d85e7d49e4fe9c293931e535a572f46229880e1dc040dc",
+        "fullCanvas": true,
+        "outputHash": "5a4f0ce50ea6cd43d5d85e7d49e4fe9c293931e535a572f46229880e1dc040dc",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/up-attack.png",
+        "masterHash": "eee03060e95adf51d553878f432523b9ad82c6619f5d34483c2046401c9e0af3",
+        "masterFrame": 0
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_up_attack_1",
+      "label": "hero_mengzhaoyi_up_attack_1",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_up_attack_1.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_up_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_up_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "独立鸡蛋的四格投掷动作",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "2dcdb5c898ceb39608b42b70daf92209d35ae71c9ba31c1678dcf301b71be2b4",
+        "fullCanvas": true,
+        "outputHash": "2dcdb5c898ceb39608b42b70daf92209d35ae71c9ba31c1678dcf301b71be2b4",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/up-attack.png",
+        "masterHash": "eee03060e95adf51d553878f432523b9ad82c6619f5d34483c2046401c9e0af3",
+        "masterFrame": 1
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_up_attack_2",
+      "label": "hero_mengzhaoyi_up_attack_2",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_up_attack_2.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_up_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_up_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "独立鸡蛋的四格投掷动作",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "68761c8945049e8c34f05f484669e4113c81acdbf04e0e0955d069cd6c7d6a6c",
+        "fullCanvas": true,
+        "outputHash": "68761c8945049e8c34f05f484669e4113c81acdbf04e0e0955d069cd6c7d6a6c",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/up-attack.png",
+        "masterHash": "eee03060e95adf51d553878f432523b9ad82c6619f5d34483c2046401c9e0af3",
+        "masterFrame": 2
+      }
+    },
+    {
+      "id": "hero_mengzhaoyi_up_attack_3",
+      "label": "hero_mengzhaoyi_up_attack_3",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/hero_mengzhaoyi_up_attack_3.png",
+      "width": 256,
+      "height": 240,
+      "pivot": {
+        "x": 128,
+        "y": 204
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/hero_mengzhaoyi_up_attack_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 240
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "hero_mengzhaoyi_up_attack",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "独立鸡蛋的四格投掷动作",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "bdf36141299e0608a27f2d018c2ebc940c8552ad3304570b4beef368cfe01b76",
+        "fullCanvas": true,
+        "outputHash": "bdf36141299e0608a27f2d018c2ebc940c8552ad3304570b4beef368cfe01b76",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/up-attack.png",
+        "masterHash": "eee03060e95adf51d553878f432523b9ad82c6619f5d34483c2046401c9e0af3",
+        "masterFrame": 3
+      }
+    },
+    {
+      "id": "portrait_hero_mengzhaoyi_full",
+      "label": "portrait_hero_mengzhaoyi_full",
+      "category": "characters",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/characters/portrait_hero_mengzhaoyi_full.png",
+      "width": 220,
+      "height": 320,
+      "pivot": {
+        "x": 0,
+        "y": 0
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/portrait_hero_mengzhaoyi_full.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "商城与村委会全身立绘",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "f948ec75be3330f619b5ad10aa6958a5f7b5fecd927f972222ff58aa6c61fc90",
+        "fullCanvas": true,
+        "outputHash": "f948ec75be3330f619b5ad10aa6958a5f7b5fecd927f972222ff58aa6c61fc90",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/turnaround.png",
+        "masterHash": "b7f29bfb7a525a5a5d805315c69ea7ba2505ccf807108d0d3ec873b80217825f"
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_egg",
+      "label": "fx_mengzhaoyi_egg",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_egg.png",
+      "width": 36,
+      "height": 44,
+      "pivot": {
+        "x": 18,
+        "y": 22
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_egg.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 44
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 44
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "离手后独立投掷弹体",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "d9b168a90997b3a2764248fa621e472934edc0e47bd292df64cef31d27b5c334",
+        "fullCanvas": true,
+        "outputHash": "d9b168a90997b3a2764248fa621e472934edc0e47bd292df64cef31d27b5c334",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/egg.png",
+        "masterHash": "d9b168a90997b3a2764248fa621e472934edc0e47bd292df64cef31d27b5c334"
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_buff_0",
+      "label": "fx_mengzhaoyi_totem_buff_0",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_buff_0.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_buff_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_buff",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "85895585beef680dae675d435619c0b9e8b4dbd6bad00255b16d9de242bae65f",
+        "fullCanvas": true,
+        "outputHash": "85895585beef680dae675d435619c0b9e8b4dbd6bad00255b16d9de242bae65f",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 0
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_buff_1",
+      "label": "fx_mengzhaoyi_totem_buff_1",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_buff_1.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_buff_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_buff",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "8bccf27b0f318e863abe47ce66529accfc4648e0e84b4bfb2f7433682083d8d3",
+        "fullCanvas": true,
+        "outputHash": "8bccf27b0f318e863abe47ce66529accfc4648e0e84b4bfb2f7433682083d8d3",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 1
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_buff_2",
+      "label": "fx_mengzhaoyi_totem_buff_2",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_buff_2.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_buff_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_buff",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "5f2236b6786a24509a359c9c3fb9803c2aac6b5359804ddb86adbdb37256a794",
+        "fullCanvas": true,
+        "outputHash": "5f2236b6786a24509a359c9c3fb9803c2aac6b5359804ddb86adbdb37256a794",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 2
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_buff_3",
+      "label": "fx_mengzhaoyi_totem_buff_3",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_buff_3.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_buff_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_buff",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "01e5f1a7fc8b1a70c0f5af3410568b0dd71411ba732de9cb96fbf841abebe7f4",
+        "fullCanvas": true,
+        "outputHash": "01e5f1a7fc8b1a70c0f5af3410568b0dd71411ba732de9cb96fbf841abebe7f4",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 3
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_buff_4",
+      "label": "fx_mengzhaoyi_totem_buff_4",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_buff_4.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_buff_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_buff",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "cb77ffbd4a31adac54000a4b0ec33e833af03e9a13633df8eb07ea768486cda7",
+        "fullCanvas": true,
+        "outputHash": "cb77ffbd4a31adac54000a4b0ec33e833af03e9a13633df8eb07ea768486cda7",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 4
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_buff_5",
+      "label": "fx_mengzhaoyi_totem_buff_5",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_buff_5.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_buff_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_buff",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "c22ba5e0971db10638a34e71e58804716c8df22ff6bd2a67bbcbd252a822b2ea",
+        "fullCanvas": true,
+        "outputHash": "c22ba5e0971db10638a34e71e58804716c8df22ff6bd2a67bbcbd252a822b2ea",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 5
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_buff_6",
+      "label": "fx_mengzhaoyi_totem_buff_6",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_buff_6.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_buff_6.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_buff",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "5cca94a128e715c4d1ab6f2274e207c234efa676a70bbc8d07ded0ca1d6bf408",
+        "fullCanvas": true,
+        "outputHash": "5cca94a128e715c4d1ab6f2274e207c234efa676a70bbc8d07ded0ca1d6bf408",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 6
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_buff_7",
+      "label": "fx_mengzhaoyi_totem_buff_7",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_buff_7.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_buff_7.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_buff",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "f1664dbf022ecb527e67509ee5360823a8848c33666f905b668c5e0d97fd86f2",
+        "fullCanvas": true,
+        "outputHash": "f1664dbf022ecb527e67509ee5360823a8848c33666f905b668c5e0d97fd86f2",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 7
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_wave_0",
+      "label": "fx_mengzhaoyi_totem_wave_0",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_wave_0.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_wave_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_wave",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "607d9636eadaa96c548faab3f538b30ad48b91d3aadda44b12a029d99a8327d6",
+        "fullCanvas": true,
+        "outputHash": "607d9636eadaa96c548faab3f538b30ad48b91d3aadda44b12a029d99a8327d6",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 0
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_wave_1",
+      "label": "fx_mengzhaoyi_totem_wave_1",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_wave_1.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_wave_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_wave",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "aeac6b01745cb0ebd8850eb7171731d91d06afcdfec5d86bc0aed19793923887",
+        "fullCanvas": true,
+        "outputHash": "aeac6b01745cb0ebd8850eb7171731d91d06afcdfec5d86bc0aed19793923887",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 1
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_wave_2",
+      "label": "fx_mengzhaoyi_totem_wave_2",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_wave_2.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_wave_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_wave",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "84b44d915cdedc1e2a63b8cf70033bda13e1ae711b399b7f6528340e43572dd4",
+        "fullCanvas": true,
+        "outputHash": "84b44d915cdedc1e2a63b8cf70033bda13e1ae711b399b7f6528340e43572dd4",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 2
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_wave_3",
+      "label": "fx_mengzhaoyi_totem_wave_3",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_wave_3.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_wave_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_wave",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "75f611002b71e04cef71576b6a0a18c0e29308a11f8eeaa2438b6be0e8f4b423",
+        "fullCanvas": true,
+        "outputHash": "75f611002b71e04cef71576b6a0a18c0e29308a11f8eeaa2438b6be0e8f4b423",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 3
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_wave_4",
+      "label": "fx_mengzhaoyi_totem_wave_4",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_wave_4.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_wave_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_wave",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "e01a7b0cb6336ae5b27a42e83ba605afcffed2317b59b4dab12080ec516565ce",
+        "fullCanvas": true,
+        "outputHash": "e01a7b0cb6336ae5b27a42e83ba605afcffed2317b59b4dab12080ec516565ce",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 4
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_wave_5",
+      "label": "fx_mengzhaoyi_totem_wave_5",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_wave_5.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_wave_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_wave",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "b25ed8b6565a3fe935d5dad3ee925250d1b76aea0b6a65fe8528dc4c9b98984c",
+        "fullCanvas": true,
+        "outputHash": "b25ed8b6565a3fe935d5dad3ee925250d1b76aea0b6a65fe8528dc4c9b98984c",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 5
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_wave_6",
+      "label": "fx_mengzhaoyi_totem_wave_6",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_wave_6.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_wave_6.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_wave",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "62c133767194d483329739365fd37dea56191f5082afd347035f3756e0076004",
+        "fullCanvas": true,
+        "outputHash": "62c133767194d483329739365fd37dea56191f5082afd347035f3756e0076004",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 6
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_wave_7",
+      "label": "fx_mengzhaoyi_totem_wave_7",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_wave_7.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_wave_7.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_wave",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "7e147a11dae66b0defd864cc9496b68766f0ef330a727cd1cb1a871113b3f08b",
+        "fullCanvas": true,
+        "outputHash": "7e147a11dae66b0defd864cc9496b68766f0ef330a727cd1cb1a871113b3f08b",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 7
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_slow_0",
+      "label": "fx_mengzhaoyi_totem_slow_0",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_slow_0.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_slow_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_slow",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "2d6b22c8eef4aaf7160b02a258d10d9e1794b2eda442f961644c9f5a3eb6aa82",
+        "fullCanvas": true,
+        "outputHash": "2d6b22c8eef4aaf7160b02a258d10d9e1794b2eda442f961644c9f5a3eb6aa82",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 0
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_slow_1",
+      "label": "fx_mengzhaoyi_totem_slow_1",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_slow_1.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_slow_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_slow",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "ef4d650efd05d2715a9d32a87112db2332602a8963b9c6232b6afdadc8258edd",
+        "fullCanvas": true,
+        "outputHash": "ef4d650efd05d2715a9d32a87112db2332602a8963b9c6232b6afdadc8258edd",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 1
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_slow_2",
+      "label": "fx_mengzhaoyi_totem_slow_2",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_slow_2.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_slow_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_slow",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "28596c84f39851519be4d006e6d0aca6173c855c40cbfa0f787e59674daa0f20",
+        "fullCanvas": true,
+        "outputHash": "28596c84f39851519be4d006e6d0aca6173c855c40cbfa0f787e59674daa0f20",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 2
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_slow_3",
+      "label": "fx_mengzhaoyi_totem_slow_3",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_slow_3.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_slow_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_slow",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "e5227310c260be072717f50cfaae8b1f45491274f74a786832dd3e0db3c663d6",
+        "fullCanvas": true,
+        "outputHash": "e5227310c260be072717f50cfaae8b1f45491274f74a786832dd3e0db3c663d6",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 3
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_slow_4",
+      "label": "fx_mengzhaoyi_totem_slow_4",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_slow_4.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_slow_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_slow",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "0b8f497df27ad1c2c62b81e2d4805dc43eb1b1a20226a00da903a583a86984d6",
+        "fullCanvas": true,
+        "outputHash": "0b8f497df27ad1c2c62b81e2d4805dc43eb1b1a20226a00da903a583a86984d6",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 4
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_slow_5",
+      "label": "fx_mengzhaoyi_totem_slow_5",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_slow_5.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_slow_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_slow",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "dcdbdd29381ce4baff77da5f03dcb6feb82983bf2896b1c432d7a011c2acd78c",
+        "fullCanvas": true,
+        "outputHash": "dcdbdd29381ce4baff77da5f03dcb6feb82983bf2896b1c432d7a011c2acd78c",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 5
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_slow_6",
+      "label": "fx_mengzhaoyi_totem_slow_6",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_slow_6.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_slow_6.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_slow",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "a3d21f85c20e54dbbb26aa0d63358f98bee1c5de6bac4317e023ba85a2e935c1",
+        "fullCanvas": true,
+        "outputHash": "a3d21f85c20e54dbbb26aa0d63358f98bee1c5de6bac4317e023ba85a2e935c1",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 6
+      }
+    },
+    {
+      "id": "fx_mengzhaoyi_totem_slow_7",
+      "label": "fx_mengzhaoyi_totem_slow_7",
+      "category": "effects",
+      "categoryLabel": "鸡头·孟昭易",
+      "path": "runtime/effects/fx_mengzhaoyi_totem_slow_7.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "sourceSheet": "source/rendered2d/production/mengzhaoyi/cels/fx_mengzhaoyi_totem_slow_7.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "mengzhaoyi",
+      "animation": "fx_mengzhaoyi_totem_slow",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "定稿图腾本体，独立绘制实战范围和鸡头光波",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "b6a34fc7730400fd06819c0984dbe7d1f1c76e0f512f4130542fd702d528c248",
+        "fullCanvas": true,
+        "outputHash": "b6a34fc7730400fd06819c0984dbe7d1f1c76e0f512f4130542fd702d528c248",
+        "master": "source/rendered2d/production/mengzhaoyi/masters/totems.png",
+        "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
+        "masterFrame": 7
+      }
     }
   ],
   "animations": {
@@ -43260,6 +48268,429 @@
         "trimPolicy": "atlas_trim_restore_source_canvas",
         "clock": "battle",
         "contactFrame": 2
+      },
+      {
+        "id": "hero_mingbo_down_walk",
+        "frameIds": [
+          "hero_mingbo_down_walk_0",
+          "hero_mingbo_down_walk_1",
+          "hero_mingbo_down_walk_2",
+          "hero_mingbo_down_walk_3",
+          "hero_mingbo_down_walk_4",
+          "hero_mingbo_down_walk_5",
+          "hero_mingbo_down_walk_6",
+          "hero_mingbo_down_walk_7"
+        ],
+        "frameCount": 8,
+        "fps": 8,
+        "loop": true,
+        "restFrame": "hero_mingbo_down_idle",
+        "mapping": "mingbo",
+        "category": "characters",
+        "canvas": {
+          "w": 256,
+          "h": 256
+        },
+        "pivot": {
+          "x": 128,
+          "y": 204
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "travel",
+        "stridePixels": 75
+      },
+      {
+        "id": "hero_mingbo_down_attack",
+        "frameIds": [
+          "hero_mingbo_down_attack_0",
+          "hero_mingbo_down_attack_1",
+          "hero_mingbo_down_attack_2",
+          "hero_mingbo_down_attack_3",
+          "hero_mingbo_down_attack_4",
+          "hero_mingbo_down_attack_5"
+        ],
+        "frameCount": 6,
+        "fps": 5,
+        "loop": false,
+        "restFrame": "hero_mingbo_down_attack_0",
+        "mapping": "mingbo",
+        "category": "characters",
+        "canvas": {
+          "w": 256,
+          "h": 256
+        },
+        "pivot": {
+          "x": 128,
+          "y": 204
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "battle",
+        "contactFrame": 3
+      },
+      {
+        "id": "hero_mingbo_right_walk",
+        "frameIds": [
+          "hero_mingbo_right_walk_0",
+          "hero_mingbo_right_walk_1",
+          "hero_mingbo_right_walk_2",
+          "hero_mingbo_right_walk_3",
+          "hero_mingbo_right_walk_4",
+          "hero_mingbo_right_walk_5",
+          "hero_mingbo_right_walk_6",
+          "hero_mingbo_right_walk_7"
+        ],
+        "frameCount": 8,
+        "fps": 8,
+        "loop": true,
+        "restFrame": "hero_mingbo_right_idle",
+        "mapping": "mingbo",
+        "category": "characters",
+        "canvas": {
+          "w": 256,
+          "h": 256
+        },
+        "pivot": {
+          "x": 128,
+          "y": 204
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "travel",
+        "stridePixels": 82
+      },
+      {
+        "id": "hero_mingbo_right_attack",
+        "frameIds": [
+          "hero_mingbo_right_attack_0",
+          "hero_mingbo_right_attack_1",
+          "hero_mingbo_right_attack_2",
+          "hero_mingbo_right_attack_3",
+          "hero_mingbo_right_attack_4",
+          "hero_mingbo_right_attack_5"
+        ],
+        "frameCount": 6,
+        "fps": 5,
+        "loop": false,
+        "restFrame": "hero_mingbo_right_attack_0",
+        "mapping": "mingbo",
+        "category": "characters",
+        "canvas": {
+          "w": 256,
+          "h": 256
+        },
+        "pivot": {
+          "x": 128,
+          "y": 204
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "battle",
+        "contactFrame": 3
+      },
+      {
+        "id": "hero_mingbo_up_walk",
+        "frameIds": [
+          "hero_mingbo_up_walk_0",
+          "hero_mingbo_up_walk_1",
+          "hero_mingbo_up_walk_2",
+          "hero_mingbo_up_walk_3",
+          "hero_mingbo_up_walk_4",
+          "hero_mingbo_up_walk_5",
+          "hero_mingbo_up_walk_6",
+          "hero_mingbo_up_walk_7"
+        ],
+        "frameCount": 8,
+        "fps": 8,
+        "loop": true,
+        "restFrame": "hero_mingbo_up_idle",
+        "mapping": "mingbo",
+        "category": "characters",
+        "canvas": {
+          "w": 256,
+          "h": 256
+        },
+        "pivot": {
+          "x": 128,
+          "y": 204
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "travel",
+        "stridePixels": 75
+      },
+      {
+        "id": "hero_mingbo_up_attack",
+        "frameIds": [
+          "hero_mingbo_up_attack_0",
+          "hero_mingbo_up_attack_1",
+          "hero_mingbo_up_attack_2",
+          "hero_mingbo_up_attack_3",
+          "hero_mingbo_up_attack_4",
+          "hero_mingbo_up_attack_5"
+        ],
+        "frameCount": 6,
+        "fps": 5,
+        "loop": false,
+        "restFrame": "hero_mingbo_up_attack_0",
+        "mapping": "mingbo",
+        "category": "characters",
+        "canvas": {
+          "w": 256,
+          "h": 256
+        },
+        "pivot": {
+          "x": 128,
+          "y": 204
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "battle",
+        "contactFrame": 3
+      },
+      {
+        "id": "hero_mengzhaoyi_down_walk",
+        "frameIds": [
+          "hero_mengzhaoyi_down_walk_0",
+          "hero_mengzhaoyi_down_walk_1",
+          "hero_mengzhaoyi_down_walk_2",
+          "hero_mengzhaoyi_down_walk_3",
+          "hero_mengzhaoyi_down_walk_4",
+          "hero_mengzhaoyi_down_walk_5"
+        ],
+        "fps": 6,
+        "frameCount": 6,
+        "loop": true,
+        "restFrame": "hero_mengzhaoyi_down_idle",
+        "category": "characters",
+        "mapping": "mengzhaoyi",
+        "canvas": {
+          "w": 256,
+          "h": 240
+        },
+        "pivot": {
+          "x": 128,
+          "y": 204
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "travel",
+        "stridePixels": 42
+      },
+      {
+        "id": "hero_mengzhaoyi_down_attack",
+        "frameIds": [
+          "hero_mengzhaoyi_down_attack_0",
+          "hero_mengzhaoyi_down_attack_1",
+          "hero_mengzhaoyi_down_attack_2",
+          "hero_mengzhaoyi_down_attack_3"
+        ],
+        "fps": 6.0606060606060606,
+        "frameCount": 4,
+        "loop": false,
+        "restFrame": "hero_mengzhaoyi_down_attack_0",
+        "category": "characters",
+        "mapping": "mengzhaoyi",
+        "canvas": {
+          "w": 256,
+          "h": 240
+        },
+        "pivot": {
+          "x": 128,
+          "y": 204
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "battle",
+        "contactFrame": 2
+      },
+      {
+        "id": "hero_mengzhaoyi_right_walk",
+        "frameIds": [
+          "hero_mengzhaoyi_right_walk_0",
+          "hero_mengzhaoyi_right_walk_1",
+          "hero_mengzhaoyi_right_walk_2",
+          "hero_mengzhaoyi_right_walk_3",
+          "hero_mengzhaoyi_right_walk_4",
+          "hero_mengzhaoyi_right_walk_5"
+        ],
+        "fps": 6,
+        "frameCount": 6,
+        "loop": true,
+        "restFrame": "hero_mengzhaoyi_right_idle",
+        "category": "characters",
+        "mapping": "mengzhaoyi",
+        "canvas": {
+          "w": 256,
+          "h": 240
+        },
+        "pivot": {
+          "x": 128,
+          "y": 204
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "travel",
+        "stridePixels": 42
+      },
+      {
+        "id": "hero_mengzhaoyi_right_attack",
+        "frameIds": [
+          "hero_mengzhaoyi_right_attack_0",
+          "hero_mengzhaoyi_right_attack_1",
+          "hero_mengzhaoyi_right_attack_2",
+          "hero_mengzhaoyi_right_attack_3"
+        ],
+        "fps": 6.0606060606060606,
+        "frameCount": 4,
+        "loop": false,
+        "restFrame": "hero_mengzhaoyi_right_attack_0",
+        "category": "characters",
+        "mapping": "mengzhaoyi",
+        "canvas": {
+          "w": 256,
+          "h": 240
+        },
+        "pivot": {
+          "x": 128,
+          "y": 204
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "battle",
+        "contactFrame": 2
+      },
+      {
+        "id": "hero_mengzhaoyi_up_walk",
+        "frameIds": [
+          "hero_mengzhaoyi_up_walk_0",
+          "hero_mengzhaoyi_up_walk_1",
+          "hero_mengzhaoyi_up_walk_2",
+          "hero_mengzhaoyi_up_walk_3",
+          "hero_mengzhaoyi_up_walk_4",
+          "hero_mengzhaoyi_up_walk_5"
+        ],
+        "fps": 6,
+        "frameCount": 6,
+        "loop": true,
+        "restFrame": "hero_mengzhaoyi_up_idle",
+        "category": "characters",
+        "mapping": "mengzhaoyi",
+        "canvas": {
+          "w": 256,
+          "h": 240
+        },
+        "pivot": {
+          "x": 128,
+          "y": 204
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "travel",
+        "stridePixels": 42
+      },
+      {
+        "id": "hero_mengzhaoyi_up_attack",
+        "frameIds": [
+          "hero_mengzhaoyi_up_attack_0",
+          "hero_mengzhaoyi_up_attack_1",
+          "hero_mengzhaoyi_up_attack_2",
+          "hero_mengzhaoyi_up_attack_3"
+        ],
+        "fps": 6.0606060606060606,
+        "frameCount": 4,
+        "loop": false,
+        "restFrame": "hero_mengzhaoyi_up_attack_0",
+        "category": "characters",
+        "mapping": "mengzhaoyi",
+        "canvas": {
+          "w": 256,
+          "h": 240
+        },
+        "pivot": {
+          "x": 128,
+          "y": 204
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "battle",
+        "contactFrame": 2
+      },
+      {
+        "id": "fx_mengzhaoyi_totem_buff",
+        "frameIds": [
+          "fx_mengzhaoyi_totem_buff_0",
+          "fx_mengzhaoyi_totem_buff_1",
+          "fx_mengzhaoyi_totem_buff_2",
+          "fx_mengzhaoyi_totem_buff_3",
+          "fx_mengzhaoyi_totem_buff_4",
+          "fx_mengzhaoyi_totem_buff_5",
+          "fx_mengzhaoyi_totem_buff_6",
+          "fx_mengzhaoyi_totem_buff_7"
+        ],
+        "fps": 5.714285714285714,
+        "frameCount": 8,
+        "loop": true,
+        "restFrame": "fx_mengzhaoyi_totem_buff_0",
+        "category": "effects",
+        "mapping": "mengzhaoyi",
+        "canvas": {
+          "w": 144,
+          "h": 144
+        },
+        "pivot": {
+          "x": 72,
+          "y": 140
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "battle"
+      },
+      {
+        "id": "fx_mengzhaoyi_totem_wave",
+        "frameIds": [
+          "fx_mengzhaoyi_totem_wave_0",
+          "fx_mengzhaoyi_totem_wave_1",
+          "fx_mengzhaoyi_totem_wave_2",
+          "fx_mengzhaoyi_totem_wave_3",
+          "fx_mengzhaoyi_totem_wave_4",
+          "fx_mengzhaoyi_totem_wave_5",
+          "fx_mengzhaoyi_totem_wave_6",
+          "fx_mengzhaoyi_totem_wave_7"
+        ],
+        "fps": 5.714285714285714,
+        "frameCount": 8,
+        "loop": true,
+        "restFrame": "fx_mengzhaoyi_totem_wave_0",
+        "category": "effects",
+        "mapping": "mengzhaoyi",
+        "canvas": {
+          "w": 144,
+          "h": 144
+        },
+        "pivot": {
+          "x": 72,
+          "y": 140
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "battle"
+      },
+      {
+        "id": "fx_mengzhaoyi_totem_slow",
+        "frameIds": [
+          "fx_mengzhaoyi_totem_slow_0",
+          "fx_mengzhaoyi_totem_slow_1",
+          "fx_mengzhaoyi_totem_slow_2",
+          "fx_mengzhaoyi_totem_slow_3",
+          "fx_mengzhaoyi_totem_slow_4",
+          "fx_mengzhaoyi_totem_slow_5",
+          "fx_mengzhaoyi_totem_slow_6",
+          "fx_mengzhaoyi_totem_slow_7"
+        ],
+        "fps": 5.714285714285714,
+        "frameCount": 8,
+        "loop": true,
+        "restFrame": "fx_mengzhaoyi_totem_slow_0",
+        "category": "effects",
+        "mapping": "mengzhaoyi",
+        "canvas": {
+          "w": 144,
+          "h": 144
+        },
+        "pivot": {
+          "x": 72,
+          "y": 140
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "battle"
       }
     ],
     "walkDirections": {
@@ -43333,6 +48764,42 @@
         "RIGHT": {
           "clip": "hero_longlong_right_walk",
           "mirror": false
+        }
+      },
+      "hero_mingbo": {
+        "DOWN": {
+          "clip": "hero_mingbo_down_walk",
+          "mirror": false
+        },
+        "RIGHT": {
+          "clip": "hero_mingbo_right_walk",
+          "mirror": false
+        },
+        "UP": {
+          "clip": "hero_mingbo_up_walk",
+          "mirror": false
+        },
+        "LEFT": {
+          "clip": "hero_mingbo_right_walk",
+          "mirror": true
+        }
+      },
+      "hero_mengzhaoyi": {
+        "DOWN": {
+          "clip": "hero_mengzhaoyi_down_walk",
+          "mirror": false
+        },
+        "RIGHT": {
+          "clip": "hero_mengzhaoyi_right_walk",
+          "mirror": false
+        },
+        "UP": {
+          "clip": "hero_mengzhaoyi_up_walk",
+          "mirror": false
+        },
+        "LEFT": {
+          "clip": "hero_mengzhaoyi_right_walk",
+          "mirror": true
         }
       }
     },

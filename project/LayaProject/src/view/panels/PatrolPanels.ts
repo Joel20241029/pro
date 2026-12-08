@@ -182,7 +182,7 @@ export function drawPatrolPanel(ctx: PanelContext, s: GameState, panel: Panel, a
         const link = ctx.ui.button(active, label, 365, 121, 207, () => openCardShop(ctx, panel), C.green, 60, canManage);
         link.name = "PatrolHomeShopLink";
     }
-    if (hints.activateBuff || hints.freeDraw || hints.skillUpgrade) ctx.ui.cellActionBadge(active, "PatrolBuffActionHint");
+    if (hints.activateBuff || hints.openingDraw || hints.skillUpgrade) ctx.ui.cellActionBadge(active, "PatrolBuffActionHint");
     if (buff) {
         const effect = ration && wide ? "伤害、范围提升" : ration ? "伤害提升" : "范围提升";
         const applied = s.night?.patrolRation || s.night?.patrolWideImpact;

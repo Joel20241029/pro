@@ -3,8 +3,9 @@ const { test } = require('node:test');
 const read = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
 const { HERO_CARDS } = read('config/HeroCardConfig');
 const { HERO, SONGLEI } = read('config/HeroConfig');
+const { ZHOUBO } = read('config/ZhouboHeroConfig');
+const { heroEffectsUnlocked, heroInfoUnlocked } = read('game/HeroCollection');
 const { DELIVERY_HERO } = read('config/DeliveryHeroConfig');
-const { ZHAO } = read('config/ZhaoHeroConfig');
 const { LIANG_ESSENCE } = read('config/ShopConfig');
 const { CARD_DRAW } = read('config/CardDrawConfig');
 const { createGame, applyCommand, finishNight } = read('game/VillageRules');
@@ -43,6 +44,66 @@ function win(state) {
     if (state.choices.length) applyCommand(state, { type: 'CHOOSE', value: 'decline' });
     applyCommand(state, { type: 'FINALIZE' });
 }
+
+test('first combat discovery requires actual entry and a committed result, and survives later generations', () => {
+    const s = createGame(42), first = ZHOUBO.actorId;
+    applyCommand(s, starter);
+    applyCommand(s, combine);
+    s.heroCards.cards[first] = HERO_CARDS.recruitCards;
+    applyCommand(s, { ...combine, id: first });
+    assert(heroInfoUnlocked(s, first) && !heroEffectsUnlocked(s, first));
+    applyCommand(s, { type: 'SET_HERO_TEAM', ids: [first, id] });
+    const { game, open, block } = fixture(s);
+    game.command({ type: 'NIGHT' });
+    game.update(.1);
+    assert.deepEqual(game.battle.deployedHeroes, [first]);
+    assert.equal(game.battle.zhoubo.transformedAt, null);
+    game.pause('CHOICE');
+    game.abandonNight('RESTART');
+    assert.deepEqual(game.battle.deployedHeroes, []);
+    assert(!heroEffectsUnlocked(open().state, first));
+    game.update(.1);
+    game.pause('CHOICE');
+    game.abandonNight();
+    assert(!heroEffectsUnlocked(open().state, first));
+
+    game.command({ type: 'NIGHT' });
+    const battle = game.battle;
+    battle.cursor = game.state.wave.entries.length;
+    block(true);
+    game.update(.1);
+    assert.equal(battle.outcome, 'WIN');
+    assert(game.saves.pending);
+    assert(!heroEffectsUnlocked(game.state, first));
+    assert(!heroEffectsUnlocked(open().state, first));
+    block(false);
+    game.retry();
+    const settled = open().state;
+    assert(heroEffectsUnlocked(settled, first));
+    assert(!heroEffectsUnlocked(settled, id));
+    assert.match(settled.summary, /技能详情已解锁/);
+    delete settled.heroCards.living[first];
+    settled.selectedHeroes = [id];
+    settled.heroCards.cards[first] = HERO_CARDS.recruitCards;
+    applyCommand(settled, { ...combine, id: first, generation: 1 });
+    assert(heroEffectsUnlocked(settled, first));
+});
+
+test('old synthesized heroes keep their effects while future first syntheses are hidden', () => {
+    const s = createGame(42);
+    applyCommand(s, starter);
+    applyCommand(s, combine);
+    delete s.heroCards.untried;
+    assert(heroEffectsUnlocked(s, id));
+    const fresh = SONGLEI.actorId;
+    s.heroCards.cards[fresh] = HERO_CARDS.recruitCards;
+    applyCommand(s, { ...combine, id: fresh });
+    assert(heroEffectsUnlocked(s, id));
+    assert(!heroEffectsUnlocked(s, fresh));
+    validateState(s);
+    s.heroCards.untried.push(fresh);
+    assert.throws(() => validateState(s), /英雄卡与寿命存档无效/);
+});
 
 test('a new village starts hero-free, and the opening draw, combine, and optional lineup are different actions', () => {
     const s = createGame(36), world = structuredClone(s.rng);
@@ -123,27 +184,22 @@ test('a five-draw purchase uses old tickets first and retries the same charges a
     assert.deepEqual(open().state.patrol, pending.patrol);
 });
 
-test('the wish and victory guarantees are independent and spending regular tickets leaves the opening reward available', () => {
-    const s = createGame(8), wished = DELIVERY_HERO.actorId;
-    let box = s.heroCards;
-    assert.throws(() => applyCommand(s, { type: 'WISH_HERO', id: ZHAO.actorId }), /未进入卡池/);
-    assert.throws(() => applyCommand(s, { type: 'WISH_HERO', id: wished }), /获得这位英雄的卡/);
-    box.cards[wished] = 1;
-    applyCommand(s, { type: 'WISH_HERO', id: wished });
-    box.wishMisses = HERO_CARDS.wishPity - 1;
-    box.misses = HERO_CARDS.victoryPity - 1;
-    box.tickets = 1;
-    applyCommand(s, { type: 'DRAW_CARDS', size: 1, starter: false, previousSerial: 0 });
-    box = s.heroCards;
-    assert.deepEqual(s.lastCardDraw.entries, [{ id: wished, count: 1 }]);
-    assert.equal(box.wishMisses, 0);
-    assert.equal(box.misses, HERO_CARDS.victoryPity - 1);
-    assert(box.starter);
-    win(s);
-    assert.equal(box.misses, 0);
-    assert.equal(Object.values(box.cards).reduce((sum, cards) => sum + cards, 0), 3);
-    assert.match(s.summary, /获得 .+卡 ×1/);
-    assert.equal(box.wishMisses, 0);
+test('winning or losing cannot award cards or advance the shop roll, even with old victory pity', () => {
+    const s = createGame(8);
+    s.heroCards.cards[DELIVERY_HERO.actorId] = 1;
+    s.heroCards.misses = HERO_CARDS.legacyVictoryMissLimit;
+    s.heroCards.tickets = 1;
+    const before = structuredClone(s.heroCards);
+    for (let night = 0; night < 3; night++) {
+        win(s);
+        assert.deepEqual(s.heroCards, before);
+        assert.doesNotMatch(s.summary, /获得 .+卡 ×1/);
+    }
+    applyCommand(s, { type: 'NIGHT' });
+    finishNight(s, 0, s.towers.map(tower => tower.operator));
+    assert.equal(s.phase, 'GAME_OVER');
+    assert.deepEqual(s.heroCards, before);
+    validateState(s);
 });
 
 test('victories age both active and benched heroes, expiry records the generation, and leftover cards can recruit again', () => {

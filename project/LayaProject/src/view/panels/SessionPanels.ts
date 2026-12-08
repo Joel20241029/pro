@@ -60,18 +60,21 @@ export function drawPending(ctx: PanelContext, retry = () => ctx.game.retry()) {
     ctx.ui.centerButton(box, "重试保存", buttonY, retry, C.gold);
 }
 export function drawNightExitConfirm(ctx: PanelContext, s: GameState) {
-    const width = 560, y = STATUS.footer;
+    const width = 620, y = STATUS.footer, gap = 12;
+    const battle = ctx.game.battle;
     const available = !!s.night?.returnPoint;
-    const text = available ? "回到开战前。\n本夜不结算，也不会进入下一夜。" : "这场旧夜战缺少战前记录。\n下一次守夜即可使用退出。";
-    const box = statusBox(ctx, available ? "放弃本次守夜？" : "本夜暂不可退出", text, "icon_night_shield", width, y, UI.action.pairHeight);
+    const text = available ? "重来会从本夜开战时重新开始。\n退出会回到开战前的村庄。" : "这场旧夜战缺少战前记录。\n下一次守夜即可使用退出。";
+    const box = statusBox(ctx, available ? "离开本次守夜？" : "本夜暂不可退出", text, "icon_night_shield", width, y, UI.action.pairHeight);
     if (!available) {
         ctx.ui.centerButton(box, "继续守夜", y, () => ctx.close(), C.muted, true, 240, UI.action.pairHeight);
         return;
     }
-    const buttonWidth = 224;
+    const buttonWidth = (width - 2 * UI.inset - 2 * gap) / 3;
     ctx.ui.button(box, "继续守夜", UI.inset, y, buttonWidth, () => ctx.close(), C.muted, UI.action.pairHeight);
-    ctx.ui.button(box, "确认退出", width - UI.inset - buttonWidth, y, buttonWidth,
-        () => ctx.game.abandonNight(), C.red, UI.action.pairHeight);
+    ctx.ui.button(box, "重来本关", UI.inset + buttonWidth + gap, y, buttonWidth,
+        () => ctx.game.abandonNight("RESTART", battle), C.gold, UI.action.pairHeight);
+    ctx.ui.button(box, "退出到村庄", width - UI.inset - buttonWidth, y, buttonWidth,
+        () => ctx.game.abandonNight("VILLAGE", battle), C.red, UI.action.pairHeight);
 }
 /** 保存、每日礼和回前台先处理，随后是结算，再接失败、清晨或普通界面。 */
 export function drawSessionPanel(ctx: PanelContext, s: GameState, safeHeight: number, drawResult?: () => boolean) {

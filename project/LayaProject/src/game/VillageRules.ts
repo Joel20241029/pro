@@ -1,3 +1,5 @@
+import { MENGZHAOYI, MENGZHAOYI_TOTEM } from "../config/MengzhaoyiHeroConfig";
+import { MINGBO } from "../config/MingboHeroConfig";
 import { ZHOUBO, ZHOUBO_DEMON } from "../config/ZhouboHeroConfig";
 import { LONGLONG, LONGLONG_DANCE } from "../config/LonglongHeroConfig";
 import { SPRING_ROAD_V2 } from "../config/SpringRoadConfig";
@@ -23,7 +25,7 @@ import { towerFlag } from "./EnemySeed";
 import { HERO, HERO_UNIFIED_WALK, SLOWER_HERO_SORTIE, SONGLEI, ZHIZHUO_WHIRL } from "../config/HeroConfig";
 import { HERO_SKILL_RULES } from "../config/HeroSkillConfig";
 import { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
-import { DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
+import { DELIVERY_EXPRESS, DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import { deliveryRecruitmentReason } from "./DeliverySortie";
 import { songLeiRecruitmentReason } from "./HeroSortie";
 import { GameState, HeroChoice, ownsTowerAmmo, isElder, isAvailableAdult, Job, nightReturnPoint, Person } from "./GameState";
@@ -458,6 +460,8 @@ export function applyCommand(s: GameState, c: Command) {
                     (s.night.heroAttack ??= {})[id] = heroAttackAt(id, level, s.wave.rhythm);
                     if (id === LONGLONG.actorId) s.night.longlongDance = LONGLONG_DANCE.rule;
                     if (id === ZHOUBO.actorId) s.night.zhouboDemon = ZHOUBO_DEMON.rule;
+                    if (id === MINGBO.actorId) s.night.mingboCoins = MINGBO.coins.rule;
+                    if (id === MENGZHAOYI.actorId) s.night.mengzhaoyiTotem = MENGZHAOYI_TOTEM.rule;
                     if (id === XUCHAO.actorId) s.night.xuchao = {
                         rules: XUCHAO_RULES, summonDamage: xuchaoSummonAttackAt(level, s.wave.rhythm), arrival: XUCHAO_FIELD_SUMMON
                     };
@@ -467,7 +471,10 @@ export function applyCommand(s: GameState, c: Command) {
                 s.night.rewardDie = s.rewardDie;
                 delete s.rewardDie;
             }
-            if (heroes.includes(DELIVERY_HERO.actorId)) s.night.deliveryPatrol = DELIVERY_PATROL_HUNT;
+            if (heroes.includes(DELIVERY_HERO.actorId)) {
+                s.night.deliveryPatrol = DELIVERY_PATROL_HUNT;
+                if (s.wave.rhythm === WAVE_RHYTHM.cardTuned) s.night.deliveryExpress = DELIVERY_EXPRESS.rule;
+            }
             if (heroes.includes(ZHAO.actorId)) s.night.zhaoReturn = ZHAO_OUTLET_RETURN;
             if (s.tactics.extraSlots) s.night.extraSlots = s.tactics.extraSlots.slice();
             const patrolMode = selectedPatrolMode(s);

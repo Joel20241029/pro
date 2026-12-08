@@ -49,6 +49,7 @@ export function effectiveEnemyMaxHp(enemy: Enemy, tick: number) {
 
 export class ZhaiyiSortie {
     teamBoost?: HeroAttackBoostSource;
+    fieldMoveScale = 1;
     private attackBoost: HeroAttackBoost = BASE_HERO_COMBAT;
     readonly position: RoadPoint = { ...HERO.restPoint };
     direction: WalkDirection = "UP";
@@ -105,7 +106,7 @@ export class ZhaiyiSortie {
     }
     isAuraContact(seq: number) { return this.auraActive && this.auraContacts.has(seq); }
 
-    get fieldSpeed() { return C.walkSpeed * this.movement; }
+    get fieldSpeed() { return C.walkSpeed * this.movement * this.fieldMoveScale; }
     get fieldReadyAt() { return this.nextAttackAt; }
     fieldBusy(tick: number) { return this.attackAt !== null && tick < this.attackAt + ticks(C.poseSeconds); }
     fieldContact(tick: number): FieldContact | undefined {

@@ -1,3 +1,5 @@
+import { MENGZHAOYI, MENGZHAOYI_TOTEM } from "../../config/MengzhaoyiHeroConfig";
+import { MINGBO } from "../../config/MingboHeroConfig";
 import { ZHOUBO, ZHOUBO_ATTACK_REFERENCE, ZHOUBO_DEMON, ZHOUBO_DEMON_RULES, type DemonRules } from "../../config/ZhouboHeroConfig";
 import { LONGLONG, LONGLONG_DANCE, LONGLONG_DANCE_RULES } from "../../config/LonglongHeroConfig";
 import { ZHAIYI } from "../../config/ZhaiyiHeroConfig";
@@ -10,14 +12,14 @@ import { usesExpandedDefense } from "../../game/BattleRoad";
 import { zhaiyiDamage } from "../../game/ZhaiyiSortie";
 import { HERO_TEAM } from "../../config/HeroTeamConfig";
 import { HERO_CARD_ROSTER, HERO_CARDS, heroFullPortrait } from "../../config/HeroCardConfig";
-import { heroCardSpendReady, heroDiscovered, heroInfoUnlocked, heroIsElder, heroStarCardCost } from "../../game/HeroCollection";
+import { heroCardSpendReady, heroDiscovered, heroEffectsUnlocked, heroInfoUnlocked, heroIsElder, heroStarCardCost } from "../../game/HeroCollection";
 import { heroAttackAt, selectedHeroes } from "../../game/HeroTeam";
 import { ERNAN } from "../../config/ErnanHeroConfig";
 import { ernanDamage } from "../../game/ErnanSortie";
 import { ZHAO } from "../../config/ZhaoHeroConfig";
-import { DELIVERY_HERO as DELIVERY } from "../../config/DeliveryHeroConfig";
-import { HERO, SONGLEI, ZHIZHUO_WHIRL } from "../../config/HeroConfig";
-import { HERO_SKILLS as SKILL, isHeroSkillRules, songleiChainChance } from "../../config/HeroSkillConfig";
+import { DELIVERY_EXPRESS, DELIVERY_HERO as DELIVERY } from "../../config/DeliveryHeroConfig";
+import { cappedZhizhuoWhirl, HERO, SONGLEI, ZHIZHUO_WHIRL } from "../../config/HeroConfig";
+import { HERO_SKILLS as SKILL, isHeroSkillRules, songleiChainChance, xuchaoBuffBonus } from "../../config/HeroSkillConfig";
 import type { GameState, HeroChoice } from "../../game/GameState";
 import { deliveryDamage, zhaoDamage } from "../../game/DeliverySortie";
 import { heroStrikeDamage } from "../../game/HeroSortie";
@@ -35,10 +37,15 @@ type RosterEntry = {
     skill: string; describe: (state: GameState, attack?: number) => string; lore: string;
 };
 
+/** 名册与资料页共用首次实战的解锁条件。 */
+const HERO_TRIAL_HINT = "上阵打完一场守夜后解锁技能详情";
+
 const pressureActions = (s: GameState) => heroPressureAction(heroCombatMode(s.wave?.rhythm));
 const effects = (s: GameState) => straightHeroEffects(heroCombatMode(s.wave?.rhythm));
 const seconds = (s: GameState, duration: number) => secondsAtBattlePace(duration, nightPace(s.night));
 const usesNewSkills = (s: GameState) => !s.night || isHeroSkillRules(s.night.heroSkills);
+const expressDelivery = (s: GameState) => s.night ? s.night.deliveryExpress === DELIVERY_EXPRESS.rule :
+    !s.wave || s.wave.rhythm === WAVE_RHYTHM.cardTuned;
 const zhouboRules = (s: GameState): DemonRules => ZHOUBO_DEMON_RULES[s.night?.zhouboDemon ?? ZHOUBO_DEMON.rule];
 const zhouboShotPercent = (permille: number, attack: number) =>
     `${Math.round(permille * attack * 10 / ZHOUBO_ATTACK_REFERENCE) / 100}%`;
@@ -48,7 +55,7 @@ const ROSTER: readonly RosterEntry[] = [
         describe: (s, attack) => {
             const damage = attack ?? heroStrikeDamage(s.day, s.wave?.rhythm);
             const newSwing = !s.night || s.night.zhizhuoWhirl !== undefined;
-            const cappedWhirl = !s.night || s.night.zhizhuoWhirl === ZHIZHUO_WHIRL.rules;
+            const cappedWhirl = !s.night || cappedZhizhuoWhirl(s.night.zhizhuoWhirl);
             const sweepTargets = s.night?.zhizhuoWhirl === ZHIZHUO_WHIRL.legacyRules
                 ? `最多 ${ZHIZHUO_WHIRL.legacyTargets} 只圈内地面怪物` : "圈内所有地面怪物";
             const hits = newSwing ? ZHIZHUO_WHIRL.formerHitsPerSwing : 1;
@@ -72,15 +79,26 @@ const ROSTER: readonly RosterEntry[] = [
         lore: HERO.lore },
     { id: DELIVERY.actorId, name: DELIVERY.name, spritePrefix: DELIVERY.spritePrefix,
         skill: DELIVERY.attackName,
-        describe: (s, attack) => (usesNewSkills(s) ? [
-            `纸袋直击伤害 ${amount(attack ?? deliveryDamage(s.day, s.wave?.rhythm))}，落地可溅射减速`,
-            `命中有 ${SKILL.delivery.chance}% 概率加急爆包，爆炸范围增大 ${SKILL.delivery.radiusBonus}%`,
-            `普通怪减速 ${SKILL.delivery.slowPercent}%，持续 ${SKILL.delivery.duration} 秒，爆包冷却 ${SKILL.delivery.cooldown} 秒`
-        ] : [
-            `每 ${seconds(s, DELIVERY.solo.intervalSeconds * (pressureActions(s)?.deliveryInterval ?? 1))} 秒一投，直击 ${amount(attack ?? deliveryDamage(s.day, s.wave?.rhythm))}`,
-            `最多溅射 ${DELIVERY.solo.splashTargets + (effects(s)?.deliveryExtraTargets ?? 0)} 只，各受 ${Math.round((effects(s)?.deliverySplashRatio ?? DELIVERY.solo.splashRatio) * 100)}% 伤害`,
-            `命中减速 ${Math.round(DELIVERY.patrol.slow * 100)}%，持续 ${seconds(s, DELIVERY.patrol.slowSeconds)} 秒`
-        ]).join("\n"),
+        describe: (s, attack) => {
+            if (expressDelivery(s)) {
+                const tuned = straightHeroEffects(WAVE_RHYTHM.cardTuned)!;
+                const direct = attack ?? DELIVERY_EXPRESS.damage;
+                return [
+                    `每袋落地必定爆包，直击伤害 ${amount(direct)}`,
+                    `最多溅射 ${DELIVERY.solo.splashTargets + tuned.deliveryExtraTargets} 只，各受 ${amount(Math.floor(direct * tuned.deliverySplashRatio))} 伤害`,
+                    `命中的普通怪减速 ${SKILL.delivery.slowPercent}%，持续 ${SKILL.delivery.duration} 秒`
+                ].join("\n");
+            }
+            return (usesNewSkills(s) ? [
+                `纸袋直击伤害 ${amount(attack ?? deliveryDamage(s.day, s.wave?.rhythm))}，落地可溅射减速`,
+                `命中有 ${SKILL.delivery.chance}% 概率加急爆包，爆炸范围增大 ${SKILL.delivery.radiusBonus}%`,
+                `普通怪减速 ${SKILL.delivery.slowPercent}%，持续 ${SKILL.delivery.duration} 秒，爆包冷却 ${SKILL.delivery.cooldown} 秒`
+            ] : [
+                `每 ${seconds(s, DELIVERY.solo.intervalSeconds * (pressureActions(s)?.deliveryInterval ?? 1))} 秒一投，直击 ${amount(attack ?? deliveryDamage(s.day, s.wave?.rhythm))}`,
+                `最多溅射 ${DELIVERY.solo.splashTargets + (effects(s)?.deliveryExtraTargets ?? 0)} 只，各受 ${Math.round((effects(s)?.deliverySplashRatio ?? DELIVERY.solo.splashRatio) * 100)}% 伤害`,
+                `命中减速 ${Math.round(DELIVERY.patrol.slow * 100)}%，持续 ${seconds(s, DELIVERY.patrol.slowSeconds)} 秒`
+            ]).join("\n");
+        },
         lore: DELIVERY.lore },
     { id: SONGLEI.actorId, name: SONGLEI.name, spritePrefix: SONGLEI.spritePrefix,
         skill: SONGLEI.attackName,
@@ -161,17 +179,18 @@ const ROSTER: readonly RosterEntry[] = [
         lore: ERBAI.lore },
     { id: XUCHAO.actorId, name: XUCHAO.name, spritePrefix: XUCHAO.spritePrefix, skill: XUCHAO.attackName,
         describe: (s, attack) => {
-            const devour = XUCHAO_DEVOUR[s.night?.xuchao?.rules ?? XUCHAO_RULES];
+            const rules = s.night?.xuchao?.rules ?? XUCHAO_RULES;
+            const devour = XUCHAO_DEVOUR[rules];
             const effect = s.night?.combatRules === PERCENT_COMBAT_RULES_V1
                 ? `吞噬并扣除 ${SKILL.xuchao.devourHpPercent}% 最大生命` : "直接吞噬";
             if (usesNewSkills(s)) return [
                 `能量波伤害 ${amount(attack ?? XUCHAO.damage)}。抵达战场后召出${XUCHAO.summon.name}，随后一同作战。`,
-                `发射时有 ${SKILL.xuchao.buffChance}% 概率让同伴攻速和伤害提高 ${SKILL.xuchao.buffBonus}%，持续 ${SKILL.xuchao.buffDuration} 秒`,
+                `发射时有 ${SKILL.xuchao.buffChance}% 概率让同伴攻速和伤害提高 ${xuchaoBuffBonus(rules)}%，持续 ${SKILL.xuchao.buffDuration} 秒`,
                 `双拳命中普通怪有 ${SKILL.xuchao.devourChance}% 概率${effect}。冷却 ${SKILL.xuchao.devourCooldown} 秒，首领免疫。`
             ].join("\n");
             return [
                 `单体能量波伤害 ${amount(attack ?? XUCHAO.damage)}。入夜后${XUCHAO.summon.name}随他出战。`,
-                `双拳伤害 ${amount(xuchaoSummonAttackAt(s.heroCards?.living[XUCHAO.actorId]?.stars ?? 1))}。命中普通怪有 ${devour.chance}% 概率吞噬，成功后冷却 ${seconds(s, devour.cooldown)} 秒。首领免疫。`,
+                `双拳伤害 ${amount(s.night?.xuchao?.summonDamage ?? xuchaoSummonAttackAt(s.heroCards?.living[XUCHAO.actorId]?.stars ?? 1))}。命中普通怪有 ${devour.chance}% 概率吞噬，成功后冷却 ${seconds(s, devour.cooldown)} 秒。首领免疫。`,
                 `发射能量波有 ${XUCHAO.buff.chance}% 概率让同伴攻速和伤害提高 ${Math.round((XUCHAO.buff.speed - 1) * 100)}%，持续 ${seconds(s, XUCHAO.buff.seconds)} 秒，可刷新。`
             ].join("\n");
         }, lore: XUCHAO.lore },
@@ -196,6 +215,26 @@ const ROSTER: readonly RosterEntry[] = [
                 `变身期间全场灼烧，每秒扣普通怪 ${burnPermille.common / 10}%、首领 ${burnPermille.boss / 10}% 最大生命。`
             ].join("\n");
         }, lore: ZHOUBO.lore },
+    { id: MINGBO.actorId, name: MINGBO.name, spritePrefix: MINGBO.spritePrefix, skill: MINGBO.attackName,
+        describe: (_s, attack) => {
+            const { gainChance, lossChance, gain, loss } = MINGBO.coins;
+            return [
+                `挥斧攻击一只怪物，伤害 ${amount(attack ?? MINGBO.damage)}。`,
+                `亲手击杀后，${gainChance}% 获得 ${gain.join("–")} 尔币，${lossChance}% 扣除 ${loss.join("–")} 尔币。`,
+                `胜败时统一结算，余额最低为 0。主动退出或重来会撤销本场奖惩。`
+            ].join("\n");
+        }, lore: MINGBO.lore },
+    { id: MENGZHAOYI.actorId, name: MENGZHAOYI.name, spritePrefix: MENGZHAOYI.spritePrefix, skill: MENGZHAOYI_TOTEM.name,
+        describe: (_s, attack) => {
+            const { chance, seconds, buff, wave, slow } = MENGZHAOYI_TOTEM;
+            const percent = (factor: number) => Math.round(factor * 100);
+            return [
+                `远程投蛋，单发伤害 ${amount(attack ?? MENGZHAOYI.damage)}。命中有 ${chance}% 概率立起一种图腾，持续 ${seconds} 秒，场上限一个。`,
+                `助阵：附近友军移速 +${percent(buff.movement - 1)}%、攻速 +${percent(buff.attackSpeed - 1)}%、伤害 +${percent(buff.damage - 1)}%。`,
+                `鸡鸣：每 ${wave.interval} 秒发光波，最多打中 ${wave.targets} 只怪，每只受到 ${percent(wave.damage)}% 基础普攻伤害。`,
+                `寒羽：附近普通怪减速 ${percent(slow.ordinary)}%，首领减速 ${percent(slow.boss)}%。`
+            ].join("\n");
+        }, lore: MENGZHAOYI.lore },
 ];
 
 // 只让卡片内容滚动。名单、详情和阵容顶部使用同一面板尺寸。
@@ -272,7 +311,7 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
         const singleStrike = hero.id === SONGLEI.actorId && (!s.night || s.night.songleiStrike === SONGLEI.singleStrike.rule);
         const multiplier = singleStrike ? SONGLEI.singleStrike.damageMultiplier : 1;
         const isZhoubo = hero.id === ZHOUBO.actorId;
-        const attack = life ? (isZhoubo ? s.night?.heroAttack?.[ZHOUBO.actorId] : undefined) ??
+        const attack = life ? (isZhoubo || hero.id === DELIVERY.actorId || hero.id === XUCHAO.actorId ? s.night?.heroAttack?.[hero.id] : undefined) ??
             heroAttackAt(hero.id, life.stars, s.wave?.rhythm) * multiplier : undefined;
         const shadowRate = isZhoubo ? zhouboRules(s).shotPermille : undefined;
         const aging = !!life && heroIsElder(life);
@@ -295,6 +334,7 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
             continue;
         }
         const unlocked = heroInfoUnlocked(s, hero.id);
+        const effectsUnlocked = heroEffectsUnlocked(s, hero.id);
         if (detail) portraitButton(hero, card, 19, 15, 84, 82);
         else if (unlocked) portraitButton(hero, card, 24, 26, 140, 184);
         else cardArt(ctx, card, avatar, 24, 26, 140, 184, C.petal, true);
@@ -307,15 +347,16 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
         };
         const lifeColor = life && life.years <= HERO_CARDS.warningYears ? C.red : C.muted;
         line(unlocked ? hero.name : "尚未合成", detail ? 15 : 22, C.ink, detail ? 30 : 36, 44);
-        const stats = line(life ? lifeText : unlocked ? "等待合成下一代" : "合成后解锁资料与立绘", detail ? 62 : 68, lifeColor);
+        const stats = line(life ? lifeText : unlocked ? "等待合成下一代" : "合成后可上阵", detail ? 62 : 68, lifeColor);
         stats.name = "HeroLifeStats";
         if (!detail) {
             const nextAttack = life ? heroAttackAt(hero.id, life.stars + 1, s.wave?.rhythm) * multiplier : undefined;
             const skill = singleStrike ? SONGLEI.singleStrike.attackName
                 : hero.id === HERO.actorId && s.night && !s.night.zhizhuoWhirl ? HERO.legacyAttackName : hero.skill;
-            if (unlocked) line(attack === undefined ? skill : shadowRate ?
+            if (effectsUnlocked) line(attack === undefined ? skill : shadowRate ?
                 `暗影球 ${zhouboShotPercent(shadowRate.common, attack)} / ${zhouboShotPercent(shadowRate.boss, attack)} · ${skill}` :
                 `基础攻击 ${amount(attack)} · ${skill}`, 104, C.ink);
+            else if (unlocked) line(HERO_TRIAL_HINT, 104, C.muted);
             const progress = line(`同名卡 ${amount(count)} / ${amount(cost)}`, unlocked ? 139 : 119, count >= cost ? C.green : C.muted);
             progress.name = "HeroCardProgress";
             const gap = 10, y = 174, width = (textWidth - gap * 2) / 3;
@@ -330,11 +371,11 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
                 if (!canAct() || ctx.game.state !== s || !available) return;
                 ctx.confirmSpend({ title: unlocked ? `${action} · ${hero.name}` : "合成英雄",
                     actionText: `确认${action}`, image: unlocked ? `${hero.spritePrefix}_down_idle` : avatar, avatarOnly: !unlocked,
-                    detail: life ? `${life.stars} 星 → ${life.stars + 1} 星 · ${shadowRate ?
-                        `暗影球 普通怪 ${zhouboShotPercent(shadowRate.common, attack!)} → ${zhouboShotPercent(shadowRate.common, nextAttack!)}，` +
+                    detail: life ? `${life.stars} 星 → ${life.stars + 1} 星${!effectsUnlocked ? "" : shadowRate ?
+                        ` · 暗影球 普通怪 ${zhouboShotPercent(shadowRate.common, attack!)} → ${zhouboShotPercent(shadowRate.common, nextAttack!)}，` +
                         `首领 ${zhouboShotPercent(shadowRate.boss, attack!)} → ${zhouboShotPercent(shadowRate.boss, nextAttack!)}` :
-                        `基础攻击 ${growthPreview(attack!, nextAttack!)}`}`
-                        : unlocked ? `第 ${generation + 1} 代加入村庄，初始寿命 ${HERO_CARDS.startingYears} 夜。` : "合成后解锁英雄资料和高清立绘。",
+                        ` · 基础攻击 ${growthPreview(attack!, nextAttack!)}`}`
+                        : unlocked ? `第 ${generation + 1} 代加入村庄，初始寿命 ${HERO_CARDS.startingYears} 夜。` : "合成后可上阵。" + HERO_TRIAL_HINT + "。",
                     quantity: `${unlocked ? hero.name + "卡" : "同名英雄卡"} ×${amount(cost)}`, showBadge: true },
                 () => ctx.send({ type: "SPEND_HERO_CARDS", id: hero.id, stars: life?.stars ?? 0, generation }));
             }, C.gold, 50, canAct() && available);
@@ -356,10 +397,10 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
             if (available && canAct()) ctx.ui.cellActionBadge(card, "HeroCardActionHint");
         } else {
             card.graphics.drawLine(24, 108, rowWidth - 24, 108, C.trim, 2);
-            detailTabs(ctx, card, ["技能", "传闻"], section, 24, 120, rowWidth - 48, next => {
+            if (effectsUnlocked) detailTabs(ctx, card, ["技能", "传闻"], section, 24, 120, rowWidth - 48, next => {
                 p.tab = next; ctx.refresh();
             });
-            const copy = section === 1 ? hero.lore : hero.describe(s, attack);
+            const copy = !effectsUnlocked ? HERO_TRIAL_HINT : section === 1 ? hero.lore : hero.describe(s, attack);
             const body = ctx.ui.label(card, copy, 24, 189, rowWidth - 48, 25, C.ink, false, LAYOUT.detailHeight - 207);
             body.name = `HeroDetailSection:${section}`;
             body.align = "center"; body.leading = 6; body.wordWrap = true; body.overflow = Laya.Text.SHRINK;

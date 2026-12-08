@@ -1,4 +1,3 @@
-import { HERO_CARDS } from "../config/HeroCardConfig";
 import { LIANG_ESSENCE } from "../config/ShopConfig";
 import { CARD_DRAW } from "../config/CardDrawConfig";
 import { BOSS_INTERVAL_NIGHTS } from "../config/EnemyConfig";
@@ -56,7 +55,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<{ title: string; sections: readonly G
         { title: "升级电子厂", body: "升级增加工厂岗位。每两级提高每个在岗村民的贡献，守夜成功后一起结算。" },
         { title: PATROL.building, body: `开村自带 ${PATROL.startLevel} 级。技能卡可从商城的彩蛋券中获得。白天选用已学会的技能即可出征，同名技能卡升星会提升该技能伤害。` },
         { title: "文明里村委会", body: `点村委会直接打开英雄名册，也可在名册跳转到商城抽卡。拿到英雄卡后可以查看头像和合成进度。首次合成会解锁英雄资料和高清立绘；合成后的英雄可以上阵和升星。每夜最多上阵 ${HERO_TEAM.limit} 位英雄。` },
-        { title: "彩蛋券和掉卡", body: `在商城「抽卡」可完成第一次单抽，获得英雄卡、淡紫儿技能和战技。五连和十连按抽数计费，旧券自动抵扣。三类卡共用一张彩蛋券。守住一波另有 ${HERO_CARDS.victoryPercent}% 概率掉英雄卡。`, coinDetails: [`单抽 ${CARD_DRAW.price}`] },
+        { title: "商城抽卡", body: "英雄卡、淡紫儿技能卡和战技卡统一在商城购买。首抽一次获得三类开局卡片，普通抽卡支持单抽、五连和十连，已有彩蛋券可抵扣普通抽卡。", coinDetails: [`单抽 ${CARD_DRAW.price}`] },
         { title: "英雄寿命与传承", body: `每次守夜获胜，在世英雄各减少一夜寿命。英雄寿终后记入家谱，同名英雄可再次合成。背包里的靓哥的精华可给在世英雄随机延寿 ${LIANG_ESSENCE.minNights}–${LIANG_ESSENCE.maxNights} 夜，英雄可反复使用，成年村民每代每人最多用 ${LIANG_ESSENCE.maxUses} 次。` },
         { title: "城门加固与修复", body: `加固提高城门耐久上限，并补上本次增加的耐久，原有损伤仍保留。修复针对受损城门，每次基础恢复上限的 ${Math.round(GROWTH.repairFraction * 100)}%，最多恢复到满。城门完好时无需修复。背包中的修门工具也能补一格城门耐久。` },
         { title: "建塔、装弹与升级", body: "开局的两座石炮塔分别装有弓箭和石弹。新塔默认装弓箭，白天可免费换弹。商城可买断冰弹，驻塔村民的强健和灵巧适用于所有弹药。升级塔身强化本塔，升级弹药强化全村同种弹药。" },
