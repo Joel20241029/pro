@@ -14,6 +14,9 @@ const { prepareTestOpening, grantTestHero } = read('game/TestTools');
 const { generateWave } = read('game/WaveGenerator');
 const { validateState } = read('storage/StateValidation');
 const { HERO_CARD_ROSTER } = read('config/HeroCardConfig');
+const { GameLayout } = read('view/GameLayout');
+const { layoutVillage, VillageNavigation } = read('view/VillageScene');
+const { MENGZHAOYI_STROLL } = read('view/MengzhaoyiVisuals');
 const pace = 2.4;
 const realTicks = seconds => Math.round(seconds * pace / RULE.step);
 
@@ -147,5 +150,27 @@ test('cold field distinguishes bosses, stops at the exact edge, and predicts the
     for (let tick = 1; tick < 230 && sample.progress < spreadStraightRoad.length; tick++) {
         sample.progress += sample.speed * RULE.step * (1 - hero.slowAt(sample, enemyPoint(sample), tick));
         assert(Math.abs(threat.progressAt(tick) - Math.min(sample.progress, spreadStraightRoad.length)) < 1e-8);
+    }
+});
+
+test('Mengzhaoyi patrols all four directions on unobstructed ground across village layouts', () => {
+    const roads = read('game/BattleRoad');
+    const maps = [roads.legacyRoad, roads.springRoad, roads.straightRoad, roads.spreadStraightRoad, roads.centeredSixTowerRoad];
+    for (const [w, h] of [[320,568],[340,660],[390,844],[390,700],[442,960],[375,667],[375,812],[430,932],[768,1024]]) {
+        const layout = new GameLayout({ windowWidth: w, windowHeight: h, statusBarHeight: 36,
+            safeArea: { top: 36, bottom: h - 20, left: 0, right: w } },
+        { width: 87, height: 30, left: w - 92, right: w - 5, top: 44, bottom: 74 });
+        for (const road of maps) {
+            const scene = layoutVillage(layout, road);
+            const nav = new VillageNavigation(scene.props, scene.landscape, scene.bounds);
+            const points = MENGZHAOYI_STROLL.map(p => ({ x: p.x, y: layout.worldY(p.y) }));
+            const headings = [];
+            for (const [i, from] of points.entries()) {
+                const to = points[(i + 1) % points.length], dx = to.x - from.x, dy = to.y - from.y;
+                assert(nav.clear(from, to), `${w}x${h} ${i}`);
+                headings.push(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'RIGHT' : 'LEFT') : (dy > 0 ? 'DOWN' : 'UP'));
+            }
+            assert.deepEqual(headings, ['RIGHT', 'DOWN', 'LEFT', 'UP']);
+        }
     }
 });

@@ -9,7 +9,7 @@ export interface EnemyDefinition {
  * summon/disrupt 复用原有能力，无新战斗机制。改动数值须跑300夜模拟并升级配置版本。
  */
 export const ENEMIES: Record<EnemyKind, EnemyDefinition> = {
-    enemy_raider: { name: "灰牙劫掠者", brief: "基础来敌", hp: 36, speed: 36, gate: 8, cost: 1, weight: 6, unlock: 1, boss: false, summon: false, disrupt: false },
+    enemy_raider: { name: "田埂史莱姆", brief: "基础来敌", hp: 36, speed: 36, gate: 8, cost: 1, weight: 6, unlock: 1, boss: false, summon: false, disrupt: false },
     enemy_runner: { name: "赤帽疾行者", brief: "快速突进", hp: 24, speed: 70, gate: 6, cost: 2, weight: 3, unlock: 2, boss: false, summon: false, disrupt: false },
     enemy_armored: { name: "铁鬃卫士", brief: "厚血慢行", hp: 160, speed: 22, gate: 18, cost: 5, weight: 2, unlock: 4, boss: false, summon: false, disrupt: false },
     enemy_boar: { name: "石背野猪", brief: "厚血撞门", hp: 100, speed: 28, gate: 14, cost: 3, weight: 2, unlock: 6, boss: false, summon: false, disrupt: false },

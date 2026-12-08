@@ -68,14 +68,9 @@ export function validateSpriteStage(content: {
                 ![shadow.x, shadow.y, shadow.width, shadow.height, shadow.alpha].every(Number.isFinite) || shadow.width <= 0 || shadow.height <= 0 || shadow.alpha <= 0 || shadow.alpha > 1)
                 throw new Error("怪物接地影不完整：" + kind);
             const clip = clips.find(c => c.id === kind + "_walk");
-            const look = ENEMY_LOOKS[kind as keyof typeof ENEMY_LOOKS], parts = [...look.head, ...look.back].filter((id): id is string => id !== null);
             if (!clip || layout.canvas !== 96 || layout.foot?.x !== 48 || !Number.isFinite(layout.foot?.y) || layout.foot.y < 72 || layout.foot.y > 94 || !(layout.stride > 0) || !Number.isFinite(layout.stride) || !(clip.stridePixels > 0) || Math.abs(layout.stride / layout.canvas - clip.stridePixels / clip.canvas.w) > 1e-9 || layout.fps !== clip.fps || !Array.isArray(layout.frames) || layout.frames.length !== clip.frameIds.length || layout.frames.length !== (ENEMIES[kind as keyof typeof ENEMIES].boss ? 8 : 6)) throw new Error("怪物帧与挂点不完整");
             for (const [i, frame] of layout.frames.entries()) {
-                if (!created.has(frame.body) || frame.body !== clip.frameIds[i] || !Number.isFinite(frame.x) || !Number.isFinite(frame.y) || !frame.parts || Object.keys(frame.parts).length !== parts.length) throw new Error("怪物主体或配饰缺失");
-                for (const id of parts) {
-                    const p = frame.parts[id];
-                    if (!created.has(id) || !p || ![p.x, p.y, p.width, p.height].every(Number.isFinite) || p.width <= 0 || p.height <= 0 || typeof p.behind !== "boolean") throw new Error("怪物配饰挂点非法：" + kind + "/" + id);
-                }
+                if (!created.has(frame.body) || frame.body !== clip.frameIds[i] || !Number.isFinite(frame.x) || !Number.isFinite(frame.y) || !frame.parts || Object.keys(frame.parts).length !== 0) throw new Error("怪物主体缺失或含旧配饰：" + kind);
             }
         }
     }

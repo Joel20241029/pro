@@ -12,7 +12,7 @@ import { WalkAnimation } from "./WalkAnimation";
 import type { WorldItem } from "./WorldInteraction";
 
 // 明亮草地短巡路，位置和露鞋比例按最终正、右、背整帧取样。出手偏移按 256×240 源画幅标记。
-const STROLL = [{ x: 545, y: 892 }, { x: 526, y: 930 }, { x: 586, y: 959 }, { x: 598, y: 909 }] as const;
+export const MENGZHAOYI_STROLL = [{ x: 450, y: 930 }, { x: 494, y: 934 }, { x: 492, y: 974 }, { x: 448, y: 972 }] as const;
 const RELEASE = { DOWN: { x: -46, y: -60 }, RIGHT: { x: 53, y: -59 }, UP: { x: 25, y: -68 } } as const;
 const ART = { sourceWidth: 256, villageStride: 42, eggSize: 24, totemSize: 68, cycle: 1.4,
     eggHeight: .36, lift: .16, headWaveSize: 24, impactSize: 8 } as const;
@@ -23,7 +23,7 @@ const progress = (tick: number, start: number, end: number) => Math.min(1, Math.
 
 export class MengzhaoyiVisuals {
     readonly body = new Laya.Sprite();
-    readonly stroll = new HeroStroll(STROLL);
+    readonly stroll = new HeroStroll(MENGZHAOYI_STROLL);
     private readonly shadow = new Laya.Sprite();
     private readonly egg = new Laya.Sprite();
     private readonly totem = new Laya.Sprite();

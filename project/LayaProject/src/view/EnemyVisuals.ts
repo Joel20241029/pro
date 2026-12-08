@@ -2,7 +2,7 @@ import { FEEDBACK, TOWER_IMPACT, TOWER_IMPACT_SCALE } from "./config/FeedbackCon
 import { Enemy } from "../game/BattleSimulation";
 import { EnemyKind } from "../config/EnemyConfig";
 import { SpriteFrames } from "./SpriteFrames";
-import { ENEMY_LOOKS, ENEMY_PALETTES, ENEMY_SCALES } from "./config/EnemyVisualConfig";
+import { ENEMY_LOOKS } from "./config/EnemyVisualConfig";
 import { SPICED_TOWER_FLASH, type ZhouLoveCue } from "./CombatPresentation";
 import { DRAGON_POISON } from "../config/TacticConfig";
 import { drawUiGlyph } from "./UiGlyphs";
@@ -23,8 +23,7 @@ const ELECTRIC_BRANCHES = [
 const BODY_CONTACT_RATIO = .56;
 export function enemyImpactLift(art: SpriteFrames, enemy: Enemy): number {
     const definition = art.enemyLayouts[enemy.kind];
-    const sizeChoice = Math.floor((enemy.appearanceSeed >>> 0) / ENEMY_PALETTES.length) % ENEMY_SCALES.length;
-    const scale = ENEMY_LOOKS[enemy.kind].size * ENEMY_SCALES[sizeChoice] / definition.canvas;
+    const scale = ENEMY_LOOKS[enemy.kind].size / definition.canvas;
     const index = Math.floor(enemy.walkDistance / (definition.stride * scale) * definition.frames.length) % definition.frames.length;
     const frame = definition.frames[index], bounds = art.contentBounds(frame.body);
     const bodyY = frame.y + (bounds.trimOffset.y + bounds.rect.h * BODY_CONTACT_RATIO) * definition.canvas / bounds.sourceSize.h;
@@ -32,7 +31,7 @@ export function enemyImpactLift(art: SpriteFrames, enemy: Enemy): number {
 }
 const ROTATED_QUAD = new Uint16Array([0, 1, 2, 0, 2, 3]);
 const rotatedMeshes = new WeakMap<Laya.Texture, Map<string, { vertices: Float32Array; uv: Float32Array }>>();
-/** 一个敌人一个复用容器；阴影、帧序列和挂件共用源画布、脚底与父变换。
+/** 一个敌人一个复用容器；阴影和帧序列共用源画布、脚底与父变换。
  * 每个池位只在换帧/换身份时重绘，绝不逐步创建纹理或滤镜。
  */
 export class EnemyVisuals {
@@ -61,12 +60,9 @@ export class EnemyVisuals {
         zhaiyi?: { stenchTime?: number; weakened: boolean }, deliverySlow = false, spiceFlashAge?: number, depthScale = 1) {
         const definition = this.art.enemyLayouts[kind], look = ENEMY_LOOKS[kind];
         if (!definition) throw new Error("未声明的怪物布局：" + kind);
-        let value = seed >>> 0;
-        const pick = <T>(values: readonly T[]): T => { const choice = values[value % values.length]; value = Math.floor(value / values.length); return choice; };
-        const color = pick(ENEMY_PALETTES), size = look.size * pick(ENEMY_SCALES), head = pick(look.head), back = pick(look.back);
-        const baseScale = size / definition.canvas, scale = baseScale * depthScale;
+        const baseScale = look.size / definition.canvas, scale = baseScale * depthScale;
         const index = Math.floor(walkDistance / (definition.stride * baseScale) * definition.frames.length) % definition.frames.length;
-        const key = `${kind}:${seed}:${index}:${flashing}`;
+        const key = `${kind}:${index}:${flashing}`;
         // 复用节点必须在缓存提前返回前恢复透明度/高度，尸体不能污染下一个活怪。
         this.node.scale(mirror ? -scale : scale, scale * (death ? death.scaleY : 1));
         this.node.alpha = death ? death.alpha : 1;
@@ -87,7 +83,7 @@ export class EnemyVisuals {
         const headHeight = (definition.foot.y - headY) * scale;
         const factor = cap ? Math.max(0, Math.min(1, (cap.space - headHeight) / cap.nominal)) : 1;
         const lift = (patrolAir?.lift ?? 0) * factor / scale;
-        // 只转身体与配饰，根节点的阴影和地面深度不离开脚点轨迹。
+        // 只转身体，根节点的阴影和地面深度不离开脚点轨迹。
         if (cap) {
             // 回抛不转身体，直接沿原脚点抬升，换帧时也没有旋转轴偏移。
             this.body.pivot(0, 0);
@@ -335,17 +331,10 @@ export class EnemyVisuals {
         this.node.graphics.clear();
         this.body.size(canvas, canvas);
         this.body.graphics.clear();
-        // 原生动画的固定底层阴影与身体同根；drawTexture自动恢复裁边，alpha不参与受击红闪或变体染色。
+        // 固定底层阴影与身体同根，drawTexture 恢复裁边，阴影不参与受击红闪。
         const shadow = definition.shadow;
         this.node.graphics.drawTexture(this.art.get(shadow.frame), shadow.x, shadow.y, shadow.width, shadow.height, null, shadow.alpha);
-        // 先背部再头部，保留组合选择顺序；实际遮挡由每帧原生prefab明确声明。
-        for (const behind of [true, false]) {
-            if (!behind) this.drawPart(frame.body, frame.x, frame.y, canvas, canvas, flashing ? FEEDBACK.flashColor : color);
-            for (const id of [back, head]) if (id) {
-                const part = frame.parts[id];
-                if (part.behind === behind) this.drawPart(id, part.x, part.y, part.width, part.height, flashing ? FEEDBACK.flashColor : "#ffffff");
-            }
-        }
+        this.drawPart(frame.body, frame.x, frame.y, canvas, canvas, flashing ? FEEDBACK.flashColor : "#ffffff");
     }
     /** 只对旋转帧显式提交 UV，保持未旋转帧原有的批处理方式。 */
     private drawPart(id: string, x: number, y: number, width: number, height: number, tint: string) {
