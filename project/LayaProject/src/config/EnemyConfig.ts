@@ -63,9 +63,20 @@ export const FLOATFACE_BOSS = {
     shiftDistance: 76, actorClearance: 26
 } as const;
 
+/** 第 48 波突突老田沿用熔牙巨兽位置的血量、撞门和预算。秒数按常速实秒配置。
+ * 油门的减伤、震门概率及暂扣额度按审核方案，百分比只影响本夜实际塔伤与有效城门耐久。 */
+export const TRACTOR_BOSS = {
+    kind: "enemy_tuskking", art: "enemy_tractor", rule: "TRACTOR_RUMBLE_V1",
+    name: "突突老田", brief: "踩油门降低防塔伤害，有概率暂扣城门耐久",
+    walkSpeed: 14, firstCast: 2.4, interval: 8, windup: .75, recovery: .32, duration: 4,
+    towerReduction: 25, gateChance: 30, gateWithhold: 10, randomDomain: 0x54524143
+} as const;
+
 /** 白天敌情使用当前角色。已开打的夜晚根据快照选择角色和说明。 */
-export function enemyPreview(kind: EnemyKind, floatface: boolean) {
-    return kind === FLOATFACE_BOSS.kind && floatface ? FLOATFACE_BOSS : { ...ENEMIES[kind], art: kind };
+export function enemyPreview(kind: EnemyKind, floatface: boolean, tractor = floatface) {
+    if (kind === FLOATFACE_BOSS.kind && floatface) return FLOATFACE_BOSS;
+    if (kind === TRACTOR_BOSS.kind && tractor) return TRACTOR_BOSS;
+    return { ...ENEMIES[kind], art: kind };
 }
 /** 新夜怪物的正常移速和单次撞门伤害。移速以地图单位/实际秒记录，按 1.0.230 首夜无词缀基础节奏减两成；撞门取各敌种开放波的既有伤害。用于全部新夜和首领召唤，旧夜仍按存档曲线。 */
 export const FIXED_ENEMY_MOTION = {

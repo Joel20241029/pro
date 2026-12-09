@@ -30,7 +30,7 @@ export function lizardActionPose(art: SpriteFrames, enemy: Enemy, tick: number, 
     if (tick < charge.dash) return { dash: false, body: "enemy_taro_windup_00" };
     return { dash: true, body: art.frameId("enemy_taro_dash", (tick - charge.dash) * RULE.step / normalPace) };
 }
-export type EnemyActionPose = { body: string; dash?: boolean; art?: EnemyArtKind };
+export type EnemyActionPose = { body?: string; dash?: boolean; art?: EnemyArtKind; bodyShift?: number };
 /** 少量贴地砂尘只跟随冲锋动作，坐标为现行96单位怪物画布。 */
 const LIZARD_DUST = { fill: "rgba(248,206,136,.66)", shadow: "rgba(192,129,56,.36)", gap: 34, lift: 8, trailLift: 53 } as const;
 export function enemyImpactLift(art: SpriteFrames, enemy: Enemy, action?: EnemyActionPose): number {
@@ -78,13 +78,14 @@ export class EnemyVisuals {
         const baseScale = look.size / definition.canvas, scale = baseScale * depthScale;
         const index = Math.floor(walkDistance / (definition.stride * baseScale) * definition.frames.length) % definition.frames.length;
         const walking = definition.frames[index];
-        const frame = action ? { ...walking, body: action.body } : walking;
+        const frame = action?.body ? { ...walking, body: action.body } : walking;
         const key = `${artKind}:${frame.body}:${flashing}`;
         // 复用节点必须在缓存提前返回前恢复透明度/高度，尸体不能污染下一个活怪。
         this.node.scale(mirror ? -scale : scale, scale * (death ? death.scaleY : 1));
         this.node.alpha = death ? death.alpha : 1;
         const phase = mindTime === undefined ? 0 : mindTime / MIND_VISUAL.cycle * Math.PI * 2 + seed % 7;
-        const bodyShift = (shake + (mindTime === undefined ? 0 : MIND_VISUAL.sway * Math.sin(phase))) / (mirror ? -scale : scale);
+        const bodyShift = (shake + (mindTime === undefined ? 0 : MIND_VISUAL.sway * Math.sin(phase))) / (mirror ? -scale : scale) +
+            (action?.bodyShift ?? 0);
         const canvas = definition.canvas;
         if (kind === LIZARD_CHARGE.kind && action && !death && !patrolAir) {
             if (!this.lizardDust) {

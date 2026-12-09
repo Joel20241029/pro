@@ -14,7 +14,7 @@ import { unknownCardArt } from "./PanelCards";
 import { featureUnlocked } from "../../config/DailyTaskConfig";
 import { tacticDefinition } from "../../config/TacticConfig";
 import { ENEMIES } from "../../game/GameConfig";
-import { enemyPreview, FLOATFACE_BOSS, type EnemyKind } from "../../config/EnemyConfig";
+import { enemyPreview, FLOATFACE_BOSS, TRACTOR_BOSS, type EnemyKind } from "../../config/EnemyConfig";
 import { WAVE_RHYTHM } from "../../config/DefenseConfig";
 import { NIGHT_PACE } from "../../config/RuleConfig";
 import { GameState } from "../../game/GameState";
@@ -63,8 +63,9 @@ function drawNightDetails(ctx: PanelContext, s: GameState, p: Panel, available: 
     rows.pos(UI.inset, listTop); box.addChild(rows);
     rows.setVirtualRows(enemies.length, rowHeight, (i, row) => {
         const [kind, enemy] = enemies[i], width = UI.contentWidth - UI.scrollGutter;
-        const view = enemyPreview(kind as EnemyKind, s.phase === "DAY" ? wave.rhythm === WAVE_RHYTHM.cardTuned
-            : s.night?.floatfaceBossRules === FLOATFACE_BOSS.rule);
+        const currentWave = s.phase === "DAY" && wave.rhythm === WAVE_RHYTHM.cardTuned;
+        const view = enemyPreview(kind as EnemyKind, currentWave || s.night?.floatfaceBossRules === FLOATFACE_BOSS.rule,
+            currentWave || s.night?.tractorBossRules === TRACTOR_BOSS.rule);
         ctx.art.panel(row, "panel_card", width, rowHeight - 9);
         if (ctx.resources.ready("night")) cardArt(ctx, row, ctx.art.frameId(`${view.art}_walk`, 0, false), 12, 7, 126, 126, enemy.boss ? C.petal : C.paper);
         const label = ctx.ui.label(row, view.name, 154, 40, 393, 31, C.ink, true, 46);

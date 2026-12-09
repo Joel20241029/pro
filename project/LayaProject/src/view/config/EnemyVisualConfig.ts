@@ -1,5 +1,5 @@
-import { BUTTON_RABBIT_KIND, CATTAIL_KIND, EnemyKind, FLOATFACE_BOSS, NANLOU_BOSS, PRINCESS_BOSS, STUMP_BOSS } from "../../config/EnemyConfig";
-export type EnemyArtKind = EnemyKind | typeof FLOATFACE_BOSS.art;
+import { BUTTON_RABBIT_KIND, CATTAIL_KIND, EnemyKind, FLOATFACE_BOSS, NANLOU_BOSS, PRINCESS_BOSS, STUMP_BOSS, TRACTOR_BOSS } from "../../config/EnemyConfig";
+export type EnemyArtKind = EnemyKind | typeof FLOATFACE_BOSS.art | typeof TRACTOR_BOSS.art;
 export interface EnemyLayout {
     canvas: number; fps: number; stride: number; foot: { x: number; y: number };
     /** 来自原生ContactShadow节点；与身体共用96画布根变换，纹理复用已加载的建筑包。 */
@@ -13,7 +13,8 @@ export interface EnemyLayout {
 export const ENEMY_DISPLAY_GROWTH = 1.25;
 /** 稻田小怪逐个压缩到五张以内。这里只记录距离驱动的正面位移帧，原有怪物沿用自己的帧数。 */
 export const COMPACT_ENEMY_WALK: Partial<Record<EnemyArtKind, number>> = { enemy_runner: 5, enemy_armored: 4, enemy_boar: 4, [CATTAIL_KIND]: 4,
-    [NANLOU_BOSS.kind]: 6, [PRINCESS_BOSS.kind]: 6, [STUMP_BOSS.kind]: 6, [BUTTON_RABBIT_KIND]: 4, [FLOATFACE_BOSS.art]: 6 };
+    [NANLOU_BOSS.kind]: 6, [PRINCESS_BOSS.kind]: 6, [STUMP_BOSS.kind]: 6, [BUTTON_RABBIT_KIND]: 4,
+    [FLOATFACE_BOSS.art]: 6, [TRACTOR_BOSS.art]: 6 };
 const ENEMY_SIZE_SCALE = {
     boss: 1.25 * 1.08 * 1.10 * 1.05 * ENEMY_DISPLAY_GROWTH
 } as const;
@@ -36,4 +37,6 @@ export const ENEMY_LOOKS: Record<EnemyArtKind, { size: number }> = {
     enemy_shaman: { size: 99 * ENEMY_SIZE_SCALE.boss },
     // 对齐已确认的演示比例，悬浮身体约为同景深普通怪物高度的 1.6 倍。
     [FLOATFACE_BOSS.art]: { size: 158 },
+    // 驾驶员和车身沿用已确认的正面比例，帽檐和四只车轮保留在同一显示范围内。
+    [TRACTOR_BOSS.art]: { size: 175 },
 };

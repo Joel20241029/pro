@@ -38,7 +38,7 @@ test('all enemy walking poses render their original colors and size for every ap
    assert.deepEqual(def.frames[frame].parts,{});
   }
  }
- assert.equal(samples,67*5);
+ assert.equal(samples,73*5);
 });
 test('tower fluff uses the inclusive battle radius, the roof transform, and one node per affected tower',()=>{
  const {TowerDisruptEffects}=require(path.join(built,'view/TowerDisruptEffects.js'));
@@ -161,7 +161,7 @@ test('ground shadow and feet share the same transform across movement, scale and
   }
   assert.equal(f.calls.filter(c=>c[0]==='shadow_actor').length,1);samples++;
  }
- assert.equal(samples,67*2);
+ assert.equal(samples,73*2);
 });
 
 test('rotated slime frames use cached explicit UVs and retain hit flash', () => {

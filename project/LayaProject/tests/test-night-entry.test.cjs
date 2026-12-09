@@ -108,8 +108,7 @@ const bossTrials = [
     ['滨湖大耍', 'enemy_commander', 24, battle =>
         battle.deployedHeroes.some(hero => battle.princessCharm.mark(hero, battle.tick - 1))],
     ['泥根桩', 'enemy_wolfking', 36, battle => !!battle.stumpMud.at(battle.tick - 1)],
-    ['熔牙巨兽', 'enemy_tuskking', 48, battle => battle.feedback.some(event =>
-        event.type === 'gate' && !event.blocked && event.enemy.kind === 'enemy_tuskking')],
+    ['突突老田', 'enemy_tuskking', 48, battle => !!battle.tractorRumble.at(battle.tick - 1)],
     ['歪门脸', 'enemy_shaman', 60, battle => !!battle.floatfaceShift.effect]
 ];
 
@@ -136,13 +135,11 @@ for (const [name, kind, wave, observe] of bossTrials) {
         game.command({ type: 'NIGHT' });
         const battle = game.battle;
         assert(battle);
-        const gate = battle.gate;
         battle.step();
         assert.deepEqual(battle.enemies.map(enemy => enemy.kind), [kind]);
         const [boss] = battle.enemies;
         while (!observe(battle, boss) && !battle.outcome && battle.tick < 12000) battle.step();
         assert(observe(battle, boss), `${name} mechanic was not observed`);
-        if (kind === 'enemy_tuskking') assert(battle.gate < gate);
         game.runTestAction({ type: 'return' });
         assert.equal(game.bossTrialActive, false);
         assert.equal(game.state.day, 1);

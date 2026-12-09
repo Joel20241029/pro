@@ -12,7 +12,7 @@ import type { ZHAO, HERO_BALANCE, ZhaoReturnMode } from "../config/ZhaoHeroConfi
 import { EnemyKind, TowerKind, Trait } from "./GameConfig";
 import type { PatrolSpinEntry, PatrolMode } from "../config/PatrolConfig";
 import type { TowerFlag, WaveRhythm } from "../config/DefenseConfig";
-import type { ENDLESS_ENEMY_HEALTH, FLOATFACE_BOSS, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, STUMP_BOSS } from "../config/EnemyConfig";
+import type { ENDLESS_ENEMY_HEALTH, FLOATFACE_BOSS, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, STUMP_BOSS, TRACTOR_BOSS } from "../config/EnemyConfig";
 import type { ExtendedHeroSortie, HERO, HERO_UNIFIED_WALK, SONGLEI, ZhizhuoWhirlRules } from "../config/HeroConfig";
 import type { HeroSkillRules } from "../config/HeroSkillConfig";
 import type { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
@@ -134,6 +134,8 @@ export interface GameState {
         stumpBossRules?: typeof STUMP_BOSS.rule;
         /** 只在新开第 60 波轮换首领战启用。旧夜保留古木祭司。 */
         floatfaceBossRules?: typeof FLOATFACE_BOSS.rule;
+        /** 只在启用突突老田的新守夜生效，旧夜保留熔牙巨兽。 */
+        tractorBossRules?: typeof TRACTOR_BOSS.rule;
         /** 历史夜与单人阵容按原规则复演。 */
         activeHero?: HeroChoice;
         /** 多人阵容固定在开战快照中，重演保留招募名单与顺序。 */

@@ -34,6 +34,7 @@ import { nanlouActionPose, NanlouVisuals } from "./NanlouVisuals";
 import { princessActionPose, PrincessVisuals } from "./PrincessVisuals";
 import { stumpActionPose } from "./StumpMudVisuals";
 import { floatfaceActionPose, FloatfaceVisuals } from "./FloatfaceVisuals";
+import { tractorActionPose, TractorVisuals } from "./TractorVisuals";
 import { centeredSixTowerRoad, enemyPoint, spreadStraightRoad, type BattleRoad } from "../game/BattleRoad";
 import { deliveryEnemySlow } from "../game/DeliverySortie";
 import { gateCapacity } from "../game/Growth";
@@ -167,6 +168,7 @@ export class VillageWorld {
     private readonly nanlouVisuals = new NanlouVisuals(this.world, this.art);
     private readonly princessVisuals = new PrincessVisuals(this.world, this.art);
     private readonly floatfaceVisuals = new FloatfaceVisuals(this.world, this.art);
+    private readonly tractorVisuals = new TractorVisuals(this.world);
     private shield: GateShieldEffects;
     private summon: SummonChargeVisuals;
     private lastBattle: BattleSimulation | null = null;
@@ -581,6 +583,7 @@ export class VillageWorld {
             (toss && nanlouActionPose(enemy, presentation, toss) || charm && princessActionPose(enemy, charm) ||
                 mud && stumpActionPose(enemy, mud) ||
                 face && floatfaceActionPose(this.art, enemy, presentation.tick - 1, presentation, face) ||
+                tractorActionPose(enemy) ||
                 lizardActionPose(this.art, enemy, presentation.tick - 1, presentation.normalPace));
         const events = this.game.takeCombatFeedback();
         this.feedback.sync(presentation, events);
@@ -678,7 +681,7 @@ export class VillageWorld {
                 level = s.patrol.level;
             }
             if (p.id === "building:gate") {
-                damaged = (battle ? battle.gate : s.gate) / gateCapacity(s) < .35;
+                damaged = (battle ? battle.effectiveGate : s.gate) / gateCapacity(s) < .35;
                 kind = "GATE";
                 level = s.gateLevel;
             }
@@ -866,7 +869,7 @@ export class VillageWorld {
                 n.visible = true;
                 n.name = `enemy:${e.seq}`;
                 this.enemyVisuals[i].draw(e.kind, e.appearanceSeed, e.walkDistance,
-                    !e.floatface && this.art.enemyMirror(e.kind, battleScreenX(this.layout, ahead.x, ahead.y) - screen.x),
+                    !e.floatface && !e.tractor && this.art.enemyMirror(e.kind, battleScreenX(this.layout, ahead.x, ahead.y) - screen.x),
                     this.feedback.flashing(e.seq), this.feedback.deathPose(e.seq), this.feedback.hitShake(e.seq), mindTime,
                     this.feedback.zhouLoveCue(e.seq), e.hp > 0 && presentation.isPoisoned(e.seq), this.feedback.burstAge(e.seq),
                     e.hp > 0 && e.slowTicks > 0 && this.feedback.frosted(e.seq),
@@ -899,6 +902,7 @@ export class VillageWorld {
         const towerVisuals = this.props.filter(p => p.id.startsWith("tower:")).map(p => ({ node: p.node, visual: p.visual! }));
         const rageDepth = this.rage.update(battle, towerVisuals);
         const disruptDepth = this.towerDisrupt.update(this.art.ready("night") ? battle : null, towerVisuals);
+        const tractorDepth = this.tractorVisuals.update(battle, this.layout, towerVisuals, { node: gate.node, visual: gate.visual! });
         const shieldDepth = this.shield.update(battle, { node: gate.node, visual: gate.visual! }, this.layout, events);
         const summonDepth = this.summon.update(presentation, this.layout, events, this.feedback.time);
         const presentedSpin = presentation?.patrol?.spin;
@@ -946,7 +950,7 @@ export class VillageWorld {
                 this.deliveryVisuals.body, this.zhaoVisuals.body, this.ernanVisuals.body,
                 this.zhaiyiVisuals.body, this.erbaiVisuals.body, this.xuchaoVisuals.body, this.longlongVisuals.body]);
         }
-        [...depth, ...zhaoDepth, ...rageDepth, ...disruptDepth, ...shieldDepth, ...summonDepth, ...patrolDepth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth, ...xuchaoDepth, ...longlongDepth, ...zhouboDepth, ...mingboDepth, ...mengzhaoyiDepth, ...skillDepth]
+        [...depth, ...zhaoDepth, ...rageDepth, ...disruptDepth, ...tractorDepth, ...shieldDepth, ...summonDepth, ...patrolDepth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth, ...xuchaoDepth, ...longlongDepth, ...zhouboDepth, ...mingboDepth, ...mengzhaoyiDepth, ...skillDepth]
             .sort(compareDepth).forEach((p, i) => p.node.zIndex = i);
         this.interaction.update((dayHero ? [...depth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...zhaoDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth, ...xuchaoDepth, ...longlongDepth, ...zhouboDepth, ...mingboDepth, ...mengzhaoyiDepth] : depth).sort(compareDepth));
         return events.some(event => event.type === "mercy");

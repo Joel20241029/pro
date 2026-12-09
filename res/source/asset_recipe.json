@@ -47370,6 +47370,324 @@
         "runtimeScale": 1,
         "renderer": "source/rendered2d/production/floatface/build_art.py"
       }
+    },
+    {
+      "id": "enemy_tractor_drive_00",
+      "label": "enemy_tractor_drive_00",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_tractor_drive_00.png",
+      "width": 384,
+      "height": 384,
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "sourceSheet": "source/rendered2d/production/tractor/frames/enemy_tractor_drive_00.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_tractor_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/tractor/source/front-master.png",
+        "sourceHash": "b7eeb53671b693e7357ebabb3470d31c49a9ad37af6460c4c34a692751e1ae84",
+        "approvedMaster": "source/rendered2d/production/tractor/source/approved-concept.png",
+        "approvedMasterHash": "a65de0826f48e5d0380e8aaf6e9528ea4ae8f3485e19372a09da32c01bece0b2",
+        "outputHash": "682ed393d0b47477595e7aca59403915303137fb045497fcbf097466a6f51774",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 384,
+          "height": 384,
+          "pivot": {
+            "x": 192,
+            "y": 344
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/tractor/build-sprites.py"
+      }
+    },
+    {
+      "id": "enemy_tractor_drive_01",
+      "label": "enemy_tractor_drive_01",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_tractor_drive_01.png",
+      "width": 384,
+      "height": 384,
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "sourceSheet": "source/rendered2d/production/tractor/frames/enemy_tractor_drive_01.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_tractor_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/tractor/source/front-master.png",
+        "sourceHash": "b7eeb53671b693e7357ebabb3470d31c49a9ad37af6460c4c34a692751e1ae84",
+        "approvedMaster": "source/rendered2d/production/tractor/source/approved-concept.png",
+        "approvedMasterHash": "a65de0826f48e5d0380e8aaf6e9528ea4ae8f3485e19372a09da32c01bece0b2",
+        "outputHash": "5823a438a8422d855ab0c62095d1f1b886347d39ed9b2548f1a1a184fc4e946b",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 384,
+          "height": 384,
+          "pivot": {
+            "x": 192,
+            "y": 344
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/tractor/build-sprites.py"
+      }
+    },
+    {
+      "id": "enemy_tractor_drive_02",
+      "label": "enemy_tractor_drive_02",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_tractor_drive_02.png",
+      "width": 384,
+      "height": 384,
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "sourceSheet": "source/rendered2d/production/tractor/frames/enemy_tractor_drive_02.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_tractor_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/tractor/source/front-master.png",
+        "sourceHash": "b7eeb53671b693e7357ebabb3470d31c49a9ad37af6460c4c34a692751e1ae84",
+        "approvedMaster": "source/rendered2d/production/tractor/source/approved-concept.png",
+        "approvedMasterHash": "a65de0826f48e5d0380e8aaf6e9528ea4ae8f3485e19372a09da32c01bece0b2",
+        "outputHash": "ba00e6874bbf9d837bf0f61411b617d40914dc956fdef39d140fea104f2023b1",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 384,
+          "height": 384,
+          "pivot": {
+            "x": 192,
+            "y": 344
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/tractor/build-sprites.py"
+      }
+    },
+    {
+      "id": "enemy_tractor_drive_03",
+      "label": "enemy_tractor_drive_03",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_tractor_drive_03.png",
+      "width": 384,
+      "height": 384,
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "sourceSheet": "source/rendered2d/production/tractor/frames/enemy_tractor_drive_03.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_tractor_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/tractor/source/front-master.png",
+        "sourceHash": "b7eeb53671b693e7357ebabb3470d31c49a9ad37af6460c4c34a692751e1ae84",
+        "approvedMaster": "source/rendered2d/production/tractor/source/approved-concept.png",
+        "approvedMasterHash": "a65de0826f48e5d0380e8aaf6e9528ea4ae8f3485e19372a09da32c01bece0b2",
+        "outputHash": "22af3a84db865839f14ff41efb8e50f9741ffebdc90ae6254bc2e1f35beabb97",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 384,
+          "height": 384,
+          "pivot": {
+            "x": 192,
+            "y": 344
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/tractor/build-sprites.py"
+      }
+    },
+    {
+      "id": "enemy_tractor_drive_04",
+      "label": "enemy_tractor_drive_04",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_tractor_drive_04.png",
+      "width": 384,
+      "height": 384,
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "sourceSheet": "source/rendered2d/production/tractor/frames/enemy_tractor_drive_04.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_tractor_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/tractor/source/front-master.png",
+        "sourceHash": "b7eeb53671b693e7357ebabb3470d31c49a9ad37af6460c4c34a692751e1ae84",
+        "approvedMaster": "source/rendered2d/production/tractor/source/approved-concept.png",
+        "approvedMasterHash": "a65de0826f48e5d0380e8aaf6e9528ea4ae8f3485e19372a09da32c01bece0b2",
+        "outputHash": "d4233e1bf31be2a99ace100b38ef3e4d4c650987003043c9799b87cc915b3a0b",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 384,
+          "height": 384,
+          "pivot": {
+            "x": 192,
+            "y": 344
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/tractor/build-sprites.py"
+      }
+    },
+    {
+      "id": "enemy_tractor_drive_05",
+      "label": "enemy_tractor_drive_05",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_tractor_drive_05.png",
+      "width": 384,
+      "height": 384,
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "sourceSheet": "source/rendered2d/production/tractor/frames/enemy_tractor_drive_05.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_tractor_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/tractor/source/front-master.png",
+        "sourceHash": "b7eeb53671b693e7357ebabb3470d31c49a9ad37af6460c4c34a692751e1ae84",
+        "approvedMaster": "source/rendered2d/production/tractor/source/approved-concept.png",
+        "approvedMasterHash": "a65de0826f48e5d0380e8aaf6e9528ea4ae8f3485e19372a09da32c01bece0b2",
+        "outputHash": "e2597d0054b8c0c85b477bdfe61637f514f45df6fb4484b1e68cdee6f05325c4",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 384,
+          "height": 384,
+          "pivot": {
+            "x": 192,
+            "y": 344
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/tractor/build-sprites.py"
+      }
     }
   ],
   "animations": {
@@ -50674,6 +50992,34 @@
         },
         "clock": "battle",
         "trimPolicy": "atlas_trim_restore_source_canvas"
+      },
+      {
+        "id": "enemy_tractor_walk",
+        "frameIds": [
+          "enemy_tractor_drive_00",
+          "enemy_tractor_drive_01",
+          "enemy_tractor_drive_02",
+          "enemy_tractor_drive_03",
+          "enemy_tractor_drive_04",
+          "enemy_tractor_drive_05"
+        ],
+        "frameCount": 6,
+        "fps": 6,
+        "loop": true,
+        "restFrame": "enemy_tractor_drive_00",
+        "category": "enemies",
+        "mapping": "enemy_tractor",
+        "canvas": {
+          "w": 384,
+          "h": 384
+        },
+        "pivot": {
+          "x": 192,
+          "y": 344
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "stridePixels": 36
       }
     ],
     "walkDirections": {
@@ -50799,7 +51145,8 @@
       "enemy_tuskking": "DOWN",
       "enemy_shaman": "DOWN",
       "enemy_button_rabbit": "DOWN",
-      "enemy_floatface": "DOWN"
+      "enemy_floatface": "DOWN",
+      "enemy_tractor": "DOWN"
     }
   },
   "externalAssets": []

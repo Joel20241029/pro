@@ -41,6 +41,8 @@ export type Panel = {
     heroRevealedSerial?: number;
     /** 鼠标反馈和滚轮位移只跟随当前面板与已提交的那次结果。 */
     laohuMotion?: { before: LaohuRound | undefined; from: LaohuReels; started?: number };
+    /** 已停轮的气泡展示秒数，面板或资源栏重绘时续播，仅属于这次打开的面板。 */
+    laohuTipElapsed?: number;
     /** 本次点击请求的回执。结算提交并揭晓后消费一次，重新打开面板不补播。 */
     laohuPayout?: { before: LaohuRound | undefined };
     /** 候选高亮只保存在打开的面板，战斗或存档以实际提交结果为准。 */

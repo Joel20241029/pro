@@ -1,9 +1,11 @@
 import { LAOHU521, type LaohuSymbol } from "../../config/Laohu521Config";
+import { RULE } from "../../config/RuleConfig";
 import type { GameState } from "../../game/GameState";
 import { isPaidLaohu, laohuReceiptCoins, newLaohuReceipt, type LaohuReels } from "../../game/Laohu521";
 import { actionHintsBlocked } from "../ActionHints";
 import { bindButtonClick } from "../ButtonFeedback";
 import type { PanelHelpText } from "../PanelHelp";
+import { Tip } from "../Tip";
 import { C } from "../UiTheme";
 import type { Panel, PanelContext } from "./PanelContext";
 
@@ -143,12 +145,6 @@ export function drawLaohu521Panel(ctx: PanelContext, state: GameState, panel: Pa
     const indicator = display.addChild(new Laya.Sprite());
     indicator.name = "LaohuWinLights";
     indicator.mouseEnabled = false;
-    const ribbon = new Laya.Sprite().pos(62, 56).size(228, 41);
-    ribbon.name = "LaohuJackpotRibbon";
-    ribbon.visible = ribbon.mouseEnabled = false;
-    ribbon.graphics.drawRoundRect(0, 0, 228, 41, 14, 14, 14, 14, "#65351d", "#ffd48b", 2);
-    center(ctx, ribbon, "二百三连 · 大奖", 7, 0, 214, 41, 26, "#ffedaa");
-    display.addChild(ribbon);
 
     // 外壳位于玻璃和滚轮前方，窗口在机身蒙版中留空。滚轮和光效共用圆角玻璃限制。
     const casing = root.addChild(new MaskedLayer().pos(machine.x, machine.y).size(machine.w, machine.h));
@@ -191,7 +187,12 @@ export function drawLaohu521Panel(ctx: PanelContext, state: GameState, panel: Pa
         startReady ? "#e9fff2" : "#fff2cf", startReady ? "#64bdaf" : "#d1aa69", 2);
     const mouseStatus = center(ctx, mouseFace, rolling ? "转动中" : waiting || collecting ? "待结算" : affordable ? "点击开转" : "余额不足",
         0, 94, mouse.w, 32, 22);
+    const tip = rolling || panel.laohuTipElapsed !== undefined
+        ? box.addChild(new Tip(ctx.art, ctx.ui).pos(box.width / 2, box.height / 2)) : undefined;
+    if (tip) tip.name = "LaohuResultTip";
     if (startReady) bindButtonClick(mouseHit, () => {
+        delete panel.laohuTipElapsed;
+        if (tip) tip.visible = false;
         panel.laohuMotion = { before: receipt, from: current };
         panel.laohuPayout = { before: receipt };
         ctx.game.useLaohu521({ type: "start" });
@@ -211,8 +212,9 @@ export function drawLaohu521Panel(ctx: PanelContext, state: GameState, panel: Pa
         if (received && reward === 0) {
             center(ctx, root, "本局未中奖", 48, footer, 526, 47);
         } else {
-            const title = received ? (jackpot ? "二百三连 · 已到账" : "本局已到账") : "三张二百 · 大奖";
-            ctx.ui.image(root, ART.erbai, 48, footer + 1, 49, 45);
+            const triple = current[0] === current[1] && current[1] === current[2];
+            const title = received ? (jackpot ? "二百三连 · 已到账" : triple ? "普通三连 · 已到账" : "本局已到账") : "三张二百 · 大奖";
+            ctx.ui.image(root, ART[received && triple ? current[1] : "erbai"], 48, footer + 1, 49, 45);
             center(ctx, root, title, 99, footer, 284, 47);
             coin = ctx.ui.iconValue(root, "icon_coin", received ? `+${reward}` : String(LAOHU521.reward.jackpot),
                 363, footer, 207, 46, C.ink, 26);
@@ -236,17 +238,34 @@ export function drawLaohu521Panel(ctx: PanelContext, state: GameState, panel: Pa
 
     if (!rolling) {
         reels.forEach((reel, i) => reel.roll(LAOHU521.symbols.indexOf(current[i]), matched[i]));
-        return;
+        if (!tip) return;
     }
     const last = Math.max(...MOTION.stop);
     const frame = () => {
+        if (tip && panel.laohuTipElapsed !== undefined && !ctx.game.pauses.has("BACKGROUND") && !ctx.game.pauses.has("DISABLED")) {
+            if (!tip.visible) {
+                tip.show(jackpot ? "二百三连！中大奖" : reward > 0 ? "普通三连！" : "本局未中奖");
+                tip.advance(panel.laohuTipElapsed);
+            }
+            const seconds = Math.min(RULE.frameCap, Math.max(0, Laya.timer.unscaledDelta / 1000));
+            tip.advance(seconds);
+            panel.laohuTipElapsed += seconds;
+            if (!tip.visible) delete panel.laohuTipElapsed;
+        }
+        if (!rolling) {
+            if (panel.laohuTipElapsed === undefined) Laya.timer.clear(root, frame);
+            return;
+        }
         const t = Date.now() - motion.started!;
         const press = 1 - Math.min(1, t / MOTION.click);
         mouseFace.scale(1 + press * .044, 1 - press * .085);
         const spinTime = t - MOTION.click;
         const time = spinTime - last;
         const final = time >= 0;
-        if (final && mouseStatus.text === "转动中") mouseStatus.text = "已停轮";
+        if (final && mouseStatus.text === "转动中") {
+            mouseStatus.text = "已停轮";
+            panel.laohuTipElapsed ??= 0;
+        }
         const encore = jackpot ? MOTION.jackpot : MOTION.encore;
         // 大奖两拍暖光，每拍自然亮起再退下，局限在机器和玻璃上。
         const progress = Math.max(0, Math.min(1, time / encore));
@@ -265,8 +284,6 @@ export function drawLaohu521Panel(ctx: PanelContext, state: GameState, panel: Pa
             indicator.alpha = .22 + .66 * pulse;
             const arc = r - 3;
             ray.drawRoundRect(3, 3, screen.w - 6, screen.h - 6, arc, arc, arc, arc, null, "#ffd388", 3 + 3 * pulse);
-            ribbon.visible = true;
-            ribbon.alpha = Math.min(1, time / 110, (1 - progress) * 6);
             const sparks = 12, height = screen.h / 2;
             for (let i = 0; i < sparks; i++) {
                 const angle = i * 2.39996, size = (2 + 3 * (i % 2)) * (1 - .45 * progress);
@@ -288,6 +305,9 @@ export function drawLaohu521Panel(ctx: PanelContext, state: GameState, panel: Pa
             ctx.refresh();
         }
     };
-    root.once(Laya.Event.UNDISPLAY, root, () => Laya.timer.clear(root, frame));
+    root.once(Laya.Event.UNDISPLAY, root, () => {
+        Laya.timer.clear(root, frame);
+        if (tip) tip.visible = false;
+    });
     Laya.timer.frameLoop(1, root, frame);
 }

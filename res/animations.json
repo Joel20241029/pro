@@ -3300,6 +3300,34 @@
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas"
+    },
+    {
+      "id": "enemy_tractor_walk",
+      "frameIds": [
+        "enemy_tractor_drive_00",
+        "enemy_tractor_drive_01",
+        "enemy_tractor_drive_02",
+        "enemy_tractor_drive_03",
+        "enemy_tractor_drive_04",
+        "enemy_tractor_drive_05"
+      ],
+      "frameCount": 6,
+      "fps": 6,
+      "loop": true,
+      "restFrame": "enemy_tractor_drive_00",
+      "category": "enemies",
+      "mapping": "enemy_tractor",
+      "canvas": {
+        "w": 384,
+        "h": 384
+      },
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "clock": "battle",
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "stridePixels": 36
     }
   ],
   "walkDirections": {
@@ -3425,6 +3453,7 @@
     "enemy_tuskking": "DOWN",
     "enemy_shaman": "DOWN",
     "enemy_button_rabbit": "DOWN",
-    "enemy_floatface": "DOWN"
+    "enemy_floatface": "DOWN",
+    "enemy_tractor": "DOWN"
   }
 }

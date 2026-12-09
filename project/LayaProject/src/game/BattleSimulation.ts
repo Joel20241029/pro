@@ -20,11 +20,12 @@ import { ErnanSortie, ernanDamage, spiced, type ErnanHit } from "./ErnanSortie";
 import { HERO_BALANCE, ZHAO } from "../config/ZhaoHeroConfig";
 import { appearanceSeed, APPEARANCE_DOMAIN } from "./EnemySeed";
 import { COMBAT, EXPANDED_DEFENSE, expandedOrdinaryHealth, FIXED_NIGHT, isDenseWave, REINFORCED_NIGHT, HERO_PRESSURE, heroCombatMode, heroPressureAction, heroPressureScales, straightHeroEffects, type HeroCombatMode, usesFixedNightStats, usesHeroPressure, usesSlowSiege, usesSustainedCombat, usesWallApproach, slowSiegeHealth, sustainedCombatHealth, wallApproachHealth, WAVE, WAVE_RHYTHM, HIGH_HEALTH_NIGHT_SCALE, DOUBLE_HEALTH_NIGHT_SCALE, INCREASED_HEALTH_NIGHT_SCALE } from "../config/DefenseConfig";
-import { BUTTON_RABBIT_KIND, ENDLESS_ENEMY_HEALTH, endlessEnemyMaxHp, FIXED_ENEMY_MOTION, FLOATFACE_BOSS, HEAVY_ORDINARY, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, QUICK_ENEMY_SPEED, REDUCED_ENEMY_MOVEMENT, STUMP_BOSS } from "../config/EnemyConfig";
+import { BUTTON_RABBIT_KIND, ENDLESS_ENEMY_HEALTH, endlessEnemyMaxHp, FIXED_ENEMY_MOTION, FLOATFACE_BOSS, HEAVY_ORDINARY, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, QUICK_ENEMY_SPEED, REDUCED_ENEMY_MOVEMENT, STUMP_BOSS, TRACTOR_BOSS } from "../config/EnemyConfig";
 import { NanlouToss, type NanlouBossState } from "./NanlouToss";
 import { PrincessCharm, type PrincessCast } from "./PrincessCharm";
 import { StumpMud, type StumpCast } from "./StumpMud";
 import { FloatfaceShift, type FloatfaceCast } from "./FloatfaceShift";
+import { TractorRumble, type TractorCast } from "./TractorRumble";
 import { NIGHT_PACE, PERCENT_COMBAT_RULES_V1, nightPace, usesPercentCombat } from "../config/RuleConfig";
 import { PATROL } from "../config/PatrolConfig";
 import { HERO, HERO_UNIFIED_WALK, SONGLEI } from "../config/HeroConfig";
@@ -67,6 +68,7 @@ export interface Enemy {
     princess?: PrincessCast;
     stump?: StumpCast;
     floatface?: FloatfaceCast;
+    tractor?: TractorCast;
     rabbitLandingThrough?: number;
     hp: number;
     maxHp: number;
@@ -193,6 +195,7 @@ export class BattleSimulation {
     readonly princessCharm?: PrincessCharm;
     readonly stumpMud?: StumpMud;
     readonly floatfaceShift?: FloatfaceShift;
+    readonly tractorRumble?: TractorRumble;
     constructor(state: GameState, private readonly tasks?: DailyTaskCombat, public testGateInvulnerable = false, zhouboTransformTrial = false) {
         if (state.phase !== "NIGHT" || !state.wave || !state.night)
             throw new Error("缺少已保存的战前状态");
@@ -214,6 +217,7 @@ export class BattleSimulation {
         if (state.night.princessBossRules === PRINCESS_BOSS.rule) this.princessCharm = new PrincessCharm(this.normalPace, state.rng.world);
         if (state.night.stumpBossRules === STUMP_BOSS.rule) this.stumpMud = new StumpMud(this.normalPace);
         if (state.night.floatfaceBossRules === FLOATFACE_BOSS.rule) this.floatfaceShift = new FloatfaceShift(this.normalPace, state.rng.world, this.road);
+        if (state.night.tractorBossRules === TRACTOR_BOSS.rule) this.tractorRumble = new TractorRumble(this.normalPace, state.rng.world);
         this.protectZhaoReturn = isSixTowerRoad(this.road);
         const expanded = usesExpandedDefense(state);
         if (expanded || state.night.roadVersion === STRAIGHT_ROAD_V2)
@@ -418,6 +422,11 @@ export class BattleSimulation {
     }
     /** 与扣血判定共用：最后一个有效步保护该步全部触门者，步末才减时。 */
     get gateProtected() { return !this.outcome && this.bellTicks > 0 && this.tactic?.effect === "GATE_INVULNERABLE"; }
+    /** 画面读取上个已处理的战斗步。胜利结算和修门仍使用真实耐久。 */
+    get effectiveGate() { return Math.max(0, this.gateAt(this.tick - 1)); }
+    private gateAt(tick: number) {
+        return this.gate - (!this.outcome ? this.tractorRumble?.at(tick)?.withheld ?? 0 : 0);
+    }
     bell(id = this.tactics[0]?.id, at?: RoadPoint) {
         if (!id || id === KING_MERCY_TACTIC || !this.canCast(id)) return false;
         const tactic = this.tactics.find(t => t.id === id)!;
@@ -635,6 +644,7 @@ export class BattleSimulation {
         const princess = kind === PRINCESS_BOSS.kind ? this.princessCharm : undefined;
         const stump = kind === STUMP_BOSS.kind ? this.stumpMud : undefined;
         const face = kind === FLOATFACE_BOSS.kind ? this.floatfaceShift : undefined;
+        const tractor = kind === TRACTOR_BOSS.kind ? this.tractorRumble : undefined;
         const data = ENEMIES[kind], { affix, ordinaryHealthPercent, rhythm } = this.base.wave!;
         const healthScale = data.boss ? 1 : ordinaryHealthPercent / 100;
         const difficulty = this.waveDifficulty;
@@ -679,6 +689,7 @@ export class BattleSimulation {
             : baseSpeed * speedScale * affixSpeed;
         const spawnSpeed = nanlou ? NANLOU_BOSS.walkSpeed / this.normalPace : princess ? PRINCESS_BOSS.walkSpeed / this.normalPace :
             stump ? STUMP_BOSS.walkSpeed / this.normalPace : face ? FLOATFACE_BOSS.walkSpeed / this.normalPace :
+            tractor ? TRACTOR_BOSS.walkSpeed / this.normalPace :
             this.base.night!.enemyMovementRules === REDUCED_ENEMY_MOVEMENT.rule ? speed * REDUCED_ENEMY_MOVEMENT.speedScale : speed;
         this.enemies.push({ seq, kind, appearanceSeed: seed, progress, roadLane, roadVersion: this.base.night!.roadVersion,
             walkDistance: 0, hp, maxHp, speed: spawnSpeed, slow: 0, slowTicks: 0, born: this.tick, summoned: 0 });
@@ -686,6 +697,7 @@ export class BattleSimulation {
         if (princess) this.enemies[this.enemies.length - 1].princess = princess.bossAt(this.tick);
         if (stump) this.enemies[this.enemies.length - 1].stump = stump.bossAt(this.tick);
         if (face) this.enemies[this.enemies.length - 1].floatface = face.bossAt(this.tick);
+        if (tractor) this.enemies[this.enemies.length - 1].tractor = tractor.bossAt(this.tick);
         if (rabbit) this.enemies[this.enemies.length - 1].rabbitLandingThrough = this.tick + this.nanlouToss!.settle;
         if (this.zhao?.returnToSpawn) this.enemies[this.enemies.length - 1].spawnProgress = progress;
         if (this.poison) this.infect(seq);
@@ -774,7 +786,9 @@ export class BattleSimulation {
             const kissing = e.princess && e.hp > 0 && charm!.step(e, this.tick, stopped, active);
             const muddying = e.stump && e.hp > 0 && this.stumpMud!.step(e, this.tick, stopped);
             const shifting = e.floatface && e.hp > 0 && face!.step(e, this.tick, stopped, director, active, this.mengzhaoyi?.totem?.at);
-            if (!stopped && !throwing && !kissing && !muddying && !shifting && this.tick >= (e.rabbitLandingThrough ?? this.tick))
+            const rumbling = e.tractor && e.hp > 0 && this.tractorRumble!.step(e, this.tick, stopped, this.gate,
+                this.gateProtected || this.testGateInvulnerable);
+            if (!stopped && !throwing && !kissing && !muddying && !shifting && !rumbling && this.tick >= (e.rabbitLandingThrough ?? this.tick))
                 e.progress += e.speed * chargeSpeed * RULE.step * (1 - Math.max(e.slowTicks > 0 ? e.slow : 0,
                     deliveryEnemySlow(e, this.tick), danceSlow, this.mengzhaoyi?.slowAt(e, before, this.tick) ?? 0));
             const after = enemyPoint(e);
@@ -811,7 +825,7 @@ export class BattleSimulation {
         if (director) {
             if (this.xuchao && this.xuchao.spawnProgress(this.tick) >= 1) director.joinCompanion(this.xuchao.summonFieldActor);
             const frost = this.mengzhaoyi?.totem;
-            director.prepare({ tick: this.tick, targets: heroTargets, gate: this.gate, ...(charm || face ? { charmed: held } : {}),
+            director.prepare({ tick: this.tick, targets: heroTargets, gate: this.gateAt(this.tick), ...(charm || face ? { charmed: held } : {}),
                 totemFoot: this.mengzhaoyi?.searchesTotemSite ? frost?.at : undefined,
                 coldZone: frost?.kind === "slow" ? { ...frost, radius: MENGZHAOYI_TOTEM.radius,
                     strength: enemy => ENEMIES[enemy.kind].boss ? MENGZHAOYI_TOTEM.slow.boss : MENGZHAOYI_TOTEM.slow.ordinary } : undefined,
@@ -893,12 +907,13 @@ export class BattleSimulation {
             }
         }
         this.enemies = this.enemies.filter(e => e.hp > 0);
-        if (this.gate <= 0) {
+        if (this.gateAt(this.tick) <= 0) {
             this.gate = 0;
             this.outcome = "LOSE";
             return;
         }
         const towerAuraBonus = this.zhoubo?.attackAuraBonusAt(this.tick) ?? 0;
+        const towerDamageScale = this.tractorRumble?.at(this.tick) ? (100 - TRACTOR_BOSS.towerReduction) / 100 : 1;
         for (let i = 0; i < this.road.pads.length; i++) {
             const tower = this.base.towers[i];
             if (!tower.kind || !tower.operator)
@@ -941,7 +956,7 @@ export class BattleSimulation {
                 for (const e of hurt) {
                     const spiceMultiplier = this.strengthenedHeroSkills ? 1 + HERO_SKILLS.ernan.damageBonus / 100
                         : straightHeroEffects(this.heroCombat)?.spiceMultiplier ?? ERNAN.spice.multiplier;
-                    const damage = stats.damage * tacticDamage * (spiced(e, this.tick) ? spiceMultiplier : 1);
+                    const damage = stats.damage * tacticDamage * (spiced(e, this.tick) ? spiceMultiplier : 1) * towerDamageScale;
                     e.hp -= Math.max(1, Math.floor(towerAuraBonus ? damage * (100 + towerAuraBonus) / 100 : damage));
                 }
                 const slowed: number[] | undefined = tower.kind === "SLOW" ? [] : undefined;

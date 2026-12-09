@@ -214,7 +214,7 @@ export class GameHud {
                     this.sideMenuBadge = this.ui.actionBadge(menu, "SideMenuActionHint", dot);
             });
         }
-        const gate = battle?.gate ?? s.gate, gateAnchor = anchors.gateAnchor();
+        const gate = battle ? battle.effectiveGate : s.gate, gateAnchor = anchors.gateAnchor();
         this.gateAnchorY = gateAnchor.y;
         this.shieldCompact = layout.gateY - layout.mapTop < SHIELD_VISUAL.compactBattleHeight;
         // 血量与血条对齐二维城门上沿，窗口重排时使用同一布局挂点。
@@ -392,10 +392,10 @@ export class GameHud {
                     `${tactic.name} · ${effect}${duration}` : `守夜中 · 已守 ${amount(s.completed)} 波`;
             }
             if (this.hp)
-                this.hp.text = `${amount(battle.gate, true)}/${amount(gateCapacity(s), true)}`.replace(/\.\d(?=[kmbtq])/g, "");
+                this.hp.text = `${amount(battle.effectiveGate, true)}/${amount(gateCapacity(s), true)}`.replace(/\.\d(?=[kmbtq])/g, "");
         }
         if (this.gateGauge) {
-            const ratio = (battle ? battle.gate : s.gate) / gateCapacity(s);
+            const ratio = (battle ? battle.effectiveGate : s.gate) / gateCapacity(s);
             const protectedGate = !!(battle?.gateProtected || battle?.testGateInvulnerable), shield = SHIELD_VISUAL.hud;
             const y = this.gateAnchorY - (protectedGate && !this.shieldCompact ? shield.raise : 0);
             this.hp.fontSize = protectedGate && this.shieldCompact ? shield.compactFont : HUD.gate.font;
