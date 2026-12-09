@@ -9683,7 +9683,7 @@
           "children": [
             {
               "name": "Body",
-              "frame": "enemy_disruptor_walk_00",
+              "frame": "enemy_cattail_walk_00",
               "x": 0,
               "y": 0,
               "width": 96,
@@ -9692,14 +9692,14 @@
             {
               "name": "HeadSocket",
               "x": 48,
-              "y": 29,
+              "y": 20,
               "width": 0,
               "height": 0
             },
             {
               "name": "BackSocket",
               "x": 48,
-              "y": 50,
+              "y": 45,
               "width": 0,
               "height": 0
             }
@@ -9713,7 +9713,7 @@
           "children": [
             {
               "name": "Body",
-              "frame": "enemy_disruptor_walk_01",
+              "frame": "enemy_cattail_walk_01",
               "x": 0,
               "y": 0,
               "width": 96,
@@ -9722,14 +9722,14 @@
             {
               "name": "HeadSocket",
               "x": 48,
-              "y": 29,
+              "y": 24,
               "width": 0,
               "height": 0
             },
             {
               "name": "BackSocket",
               "x": 48,
-              "y": 50,
+              "y": 48,
               "width": 0,
               "height": 0
             }
@@ -9743,7 +9743,7 @@
           "children": [
             {
               "name": "Body",
-              "frame": "enemy_disruptor_walk_02",
+              "frame": "enemy_cattail_walk_02",
               "x": 0,
               "y": 0,
               "width": 96,
@@ -9752,14 +9752,14 @@
             {
               "name": "HeadSocket",
               "x": 48,
-              "y": 28,
+              "y": 20,
               "width": 0,
               "height": 0
             },
             {
               "name": "BackSocket",
               "x": 48,
-              "y": 49,
+              "y": 45,
               "width": 0,
               "height": 0
             }
@@ -9773,7 +9773,7 @@
           "children": [
             {
               "name": "Body",
-              "frame": "enemy_disruptor_walk_03",
+              "frame": "enemy_cattail_walk_03",
               "x": 0,
               "y": 0,
               "width": 96,
@@ -9782,74 +9782,14 @@
             {
               "name": "HeadSocket",
               "x": 48,
-              "y": 29,
+              "y": 22,
               "width": 0,
               "height": 0
             },
             {
               "name": "BackSocket",
               "x": 48,
-              "y": 50,
-              "width": 0,
-              "height": 0
-            }
-          ]
-        },
-        {
-          "name": "Frame4",
-          "width": 96,
-          "height": 96,
-          "visible": false,
-          "children": [
-            {
-              "name": "Body",
-              "frame": "enemy_disruptor_walk_04",
-              "x": 0,
-              "y": 0,
-              "width": 96,
-              "height": 96
-            },
-            {
-              "name": "HeadSocket",
-              "x": 48,
-              "y": 29,
-              "width": 0,
-              "height": 0
-            },
-            {
-              "name": "BackSocket",
-              "x": 48,
-              "y": 50,
-              "width": 0,
-              "height": 0
-            }
-          ]
-        },
-        {
-          "name": "Frame5",
-          "width": 96,
-          "height": 96,
-          "visible": false,
-          "children": [
-            {
-              "name": "Body",
-              "frame": "enemy_disruptor_walk_05",
-              "x": 0,
-              "y": 0,
-              "width": 96,
-              "height": 96
-            },
-            {
-              "name": "HeadSocket",
-              "x": 48,
-              "y": 29,
-              "width": 0,
-              "height": 0
-            },
-            {
-              "name": "BackSocket",
-              "x": 48,
-              "y": 50,
+              "y": 47,
               "width": 0,
               "height": 0
             }
@@ -9881,10 +9821,10 @@
         {
           "name": "ContactShadow",
           "frame": "shadow_actor",
-          "x": 18,
-          "y": 60,
-          "width": 58,
-          "height": 35,
+          "x": 25,
+          "y": 66,
+          "width": 45,
+          "height": 27,
           "alpha": 0.5
         },
         {
@@ -9895,7 +9835,7 @@
           "children": [
             {
               "name": "Body",
-              "frame": "enemy_chief_walk_00",
+              "frame": "enemy_nanlou_walk_00",
               "x": 0,
               "y": 0,
               "width": 96,
@@ -9904,14 +9844,14 @@
             {
               "name": "HeadSocket",
               "x": 48,
-              "y": 22,
+              "y": 15,
               "width": 0,
               "height": 0
             },
             {
               "name": "BackSocket",
               "x": 48,
-              "y": 48,
+              "y": 46,
               "width": 0,
               "height": 0
             }
@@ -9925,7 +9865,7 @@
           "children": [
             {
               "name": "Body",
-              "frame": "enemy_chief_walk_01",
+              "frame": "enemy_nanlou_walk_01",
               "x": 0,
               "y": 0,
               "width": 96,
@@ -9934,14 +9874,14 @@
             {
               "name": "HeadSocket",
               "x": 48,
-              "y": 22,
+              "y": 15,
               "width": 0,
               "height": 0
             },
             {
               "name": "BackSocket",
               "x": 48,
-              "y": 48,
+              "y": 46,
               "width": 0,
               "height": 0
             }
@@ -9955,7 +9895,7 @@
           "children": [
             {
               "name": "Body",
-              "frame": "enemy_chief_walk_02",
+              "frame": "enemy_nanlou_walk_02",
               "x": 0,
               "y": 0,
               "width": 96,
@@ -9964,14 +9904,14 @@
             {
               "name": "HeadSocket",
               "x": 48,
-              "y": 21,
+              "y": 15,
               "width": 0,
               "height": 0
             },
             {
               "name": "BackSocket",
               "x": 48,
-              "y": 47,
+              "y": 46,
               "width": 0,
               "height": 0
             }
@@ -9985,7 +9925,7 @@
           "children": [
             {
               "name": "Body",
-              "frame": "enemy_chief_walk_03",
+              "frame": "enemy_nanlou_walk_03",
               "x": 0,
               "y": 0,
               "width": 96,
@@ -9994,14 +9934,14 @@
             {
               "name": "HeadSocket",
               "x": 48,
-              "y": 22,
+              "y": 15,
               "width": 0,
               "height": 0
             },
             {
               "name": "BackSocket",
               "x": 48,
-              "y": 48,
+              "y": 46,
               "width": 0,
               "height": 0
             }
@@ -10015,7 +9955,7 @@
           "children": [
             {
               "name": "Body",
-              "frame": "enemy_chief_walk_04",
+              "frame": "enemy_nanlou_walk_04",
               "x": 0,
               "y": 0,
               "width": 96,
@@ -10024,14 +9964,14 @@
             {
               "name": "HeadSocket",
               "x": 48,
-              "y": 22,
+              "y": 15,
               "width": 0,
               "height": 0
             },
             {
               "name": "BackSocket",
               "x": 48,
-              "y": 48,
+              "y": 46,
               "width": 0,
               "height": 0
             }
@@ -10045,7 +9985,7 @@
           "children": [
             {
               "name": "Body",
-              "frame": "enemy_chief_walk_05",
+              "frame": "enemy_nanlou_walk_05",
               "x": 0,
               "y": 0,
               "width": 96,
@@ -10054,74 +9994,14 @@
             {
               "name": "HeadSocket",
               "x": 48,
-              "y": 22,
+              "y": 15,
               "width": 0,
               "height": 0
             },
             {
               "name": "BackSocket",
               "x": 48,
-              "y": 48,
-              "width": 0,
-              "height": 0
-            }
-          ]
-        },
-        {
-          "name": "Frame6",
-          "width": 96,
-          "height": 96,
-          "visible": false,
-          "children": [
-            {
-              "name": "Body",
-              "frame": "enemy_chief_walk_06",
-              "x": 0,
-              "y": 0,
-              "width": 96,
-              "height": 96
-            },
-            {
-              "name": "HeadSocket",
-              "x": 48,
-              "y": 21,
-              "width": 0,
-              "height": 0
-            },
-            {
-              "name": "BackSocket",
-              "x": 48,
-              "y": 47,
-              "width": 0,
-              "height": 0
-            }
-          ]
-        },
-        {
-          "name": "Frame7",
-          "width": 96,
-          "height": 96,
-          "visible": false,
-          "children": [
-            {
-              "name": "Body",
-              "frame": "enemy_chief_walk_07",
-              "x": 0,
-              "y": 0,
-              "width": 96,
-              "height": 96
-            },
-            {
-              "name": "HeadSocket",
-              "x": 48,
-              "y": 22,
-              "width": 0,
-              "height": 0
-            },
-            {
-              "name": "BackSocket",
-              "x": 48,
-              "y": 48,
+              "y": 46,
               "width": 0,
               "height": 0
             }
@@ -10131,6 +10011,158 @@
           "name": "SortOrigin",
           "x": 48,
           "y": 86,
+          "width": 0,
+          "height": 0,
+          "visible": false
+        },
+        {
+          "name": "VisualBounds",
+          "x": 0,
+          "y": 0,
+          "width": 96,
+          "height": 96,
+          "visible": false
+        }
+      ]
+    },
+    {
+      "name": "enemy_button_rabbit",
+      "width": 96,
+      "height": 96,
+      "children": [
+        {
+          "name": "ContactShadow",
+          "frame": "shadow_actor",
+          "x": 23,
+          "y": 63,
+          "width": 48,
+          "height": 29,
+          "alpha": 0.5
+        },
+        {
+          "name": "Frame0",
+          "width": 96,
+          "height": 96,
+          "visible": true,
+          "children": [
+            {
+              "name": "Body",
+              "frame": "enemy_rabbit_run_00",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96
+            },
+            {
+              "name": "HeadSocket",
+              "x": 48,
+              "y": 20,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "name": "BackSocket",
+              "x": 48,
+              "y": 46,
+              "width": 0,
+              "height": 0
+            }
+          ]
+        },
+        {
+          "name": "Frame1",
+          "width": 96,
+          "height": 96,
+          "visible": false,
+          "children": [
+            {
+              "name": "Body",
+              "frame": "enemy_rabbit_run_01",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96
+            },
+            {
+              "name": "HeadSocket",
+              "x": 48,
+              "y": 20,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "name": "BackSocket",
+              "x": 48,
+              "y": 46,
+              "width": 0,
+              "height": 0
+            }
+          ]
+        },
+        {
+          "name": "Frame2",
+          "width": 96,
+          "height": 96,
+          "visible": false,
+          "children": [
+            {
+              "name": "Body",
+              "frame": "enemy_rabbit_run_02",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96
+            },
+            {
+              "name": "HeadSocket",
+              "x": 48,
+              "y": 20,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "name": "BackSocket",
+              "x": 48,
+              "y": 46,
+              "width": 0,
+              "height": 0
+            }
+          ]
+        },
+        {
+          "name": "Frame3",
+          "width": 96,
+          "height": 96,
+          "visible": false,
+          "children": [
+            {
+              "name": "Body",
+              "frame": "enemy_rabbit_run_03",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96
+            },
+            {
+              "name": "HeadSocket",
+              "x": 48,
+              "y": 20,
+              "width": 0,
+              "height": 0
+            },
+            {
+              "name": "BackSocket",
+              "x": 48,
+              "y": 46,
+              "width": 0,
+              "height": 0
+            }
+          ]
+        },
+        {
+          "name": "SortOrigin",
+          "x": 48,
+          "y": 84,
           "width": 0,
           "height": 0,
           "visible": false

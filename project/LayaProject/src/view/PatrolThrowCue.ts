@@ -330,7 +330,9 @@ export class PatrolThrowCue {
             this.impact = { at: event.at, actor: event.actor, radius: event.radius, started: time, hit };
         }
         const spin = battle?.patrol?.spin, rapid = battle?.patrol?.rapid;
-        this.aim.zIndex = rapid ? 2 : 4;
+        const obscured = battle && !battle.outcome && battle.stumpMud?.at(battle.tick - 1);
+        // 只换绘制深度；起手热区和持续拖拽仍由原节点捕获。
+        this.aim.zIndex = rapid || obscured ? 2 : 4;
         const enabled = !blocked && (rapid ? this.game.patrolRapidReady : this.game.patrolDragReady);
         if (rapid && enabled) this.placeRapidHitRegion(layout);
         if (!enabled || (this.press && !this.game.patrolAiming)) this.cancel();

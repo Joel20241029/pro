@@ -22,7 +22,8 @@ export type FieldSlowZone = {
 export function fieldThreat(road: BattleRoad, target: HeroTarget, tick: number, thawAt: number, gateDamage: number,
     dance?: HeroDance, slowZone?: FieldSlowZone): FieldThreat {
     const { enemy } = target;
-    const stoppedUntil = Math.max(thawAt, enemy.paralyzedUntil ?? tick);
+    const stoppedUntil = Math.max(thawAt, enemy.paralyzedUntil ?? tick, enemy.nanlou?.stoppedThrough ?? tick,
+        enemy.princess?.stoppedThrough ?? tick, enemy.stump?.stoppedThrough ?? tick, enemy.rabbitLandingThrough ?? tick);
     const activeCharge = enemy.lizardCharge;
     const charge = activeCharge && activeCharge !== "spent" && !(tick < activeCharge.dash && stoppedUntil > tick + 1)
         ? activeCharge : undefined;

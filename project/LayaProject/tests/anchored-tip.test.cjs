@@ -87,7 +87,7 @@ test('view clock ignores battle speed and stops advancing tips while backgrounde
 
 test('any actual modal hides a bubble, including automatic panels without a current panel type', () => {
     const { tip, target } = setup(), view = Object.create(GameView.prototype);
-    Object.assign(view, { village: { render() {} }, hud: { update() {} }, panels: { current: null }, overlay: { numChildren: 0 }, anchoredTip: tip, reminder: { hide() {} } });
+    Object.assign(view, { game: { battle: null }, stumpMud: { update() {} }, village: { render() {} }, hud: { update() {} }, panels: { current: null }, overlay: { numChildren: 0 }, anchoredTip: tip, reminder: { hide() {} } });
     tip.show('南楼', () => target); view.updateActors(); assert(tip.visible);
     view.overlay.numChildren = 1; view.updateActors(); assert.equal(tip.visible, false);
     view.overlay.numChildren = 0; view.updateActors(); assert.equal(tip.visible, false);

@@ -1,0 +1,164 @@
+{
+  "princess_cast_idle.png": {
+    "visible": [
+      52,
+      13,
+      145,
+      171
+    ],
+    "sourceAnchor": [
+      276.5,
+      491
+    ],
+    "sourceFrame": 1
+  },
+  "princess_cast_windup.png": {
+    "visible": [
+      50,
+      13,
+      144,
+      171
+    ],
+    "sourceAnchor": [
+      245.0,
+      491
+    ],
+    "sourceFrame": 2
+  },
+  "princess_cast_pucker.png": {
+    "visible": [
+      50,
+      13,
+      144,
+      171
+    ],
+    "sourceAnchor": [
+      213.0,
+      491
+    ],
+    "sourceFrame": 3
+  },
+  "princess_cast_release.png": {
+    "visible": [
+      45,
+      14,
+      145,
+      172
+    ],
+    "sourceAnchor": [
+      276.5,
+      491
+    ],
+    "sourceFrame": 4
+  },
+  "princess_cast_follow.png": {
+    "visible": [
+      50,
+      14,
+      144,
+      172
+    ],
+    "sourceAnchor": [
+      245.0,
+      491
+    ],
+    "sourceFrame": 5
+  },
+  "princess_cast_recover.png": {
+    "visible": [
+      50,
+      14,
+      144,
+      172
+    ],
+    "sourceAnchor": [
+      213.0,
+      491
+    ],
+    "sourceFrame": 6
+  },
+  "princess_walk_00.png": {
+    "visible": [
+      45,
+      13,
+      141,
+      172
+    ],
+    "sourceAnchor": [
+      273.76,
+      492
+    ],
+    "sourceSheet": "walk-sheet-final.png",
+    "sourceFrame": 1
+  },
+  "princess_walk_01.png": {
+    "visible": [
+      50,
+      13,
+      144,
+      171
+    ],
+    "sourceAnchor": [
+      250.25,
+      491
+    ],
+    "sourceSheet": "walk-sheet-final.png",
+    "sourceFrame": 2
+  },
+  "princess_walk_02.png": {
+    "visible": [
+      45,
+      13,
+      139,
+      172
+    ],
+    "sourceAnchor": [
+      216.65,
+      492
+    ],
+    "sourceSheet": "walk-sheet-final.png",
+    "sourceFrame": 3
+  },
+  "princess_walk_03.png": {
+    "visible": [
+      51,
+      18,
+      147,
+      171
+    ],
+    "sourceAnchor": [
+      206.59,
+      480
+    ],
+    "sourceSheet": "walk-sheet-final.png",
+    "sourceFrame": 6
+  },
+  "princess_walk_04.png": {
+    "visible": [
+      48,
+      13,
+      145,
+      172
+    ],
+    "sourceAnchor": [
+      254.8,
+      493
+    ],
+    "sourceSheet": "walk-sheet-final.png",
+    "sourceFrame": 5
+  },
+  "princess_walk_05.png": {
+    "visible": [
+      41,
+      15,
+      137,
+      172
+    ],
+    "sourceAnchor": [
+      250.5,
+      484
+    ],
+    "sourceSheet": "walk-passing-options.png",
+    "sourceFrame": 3
+  }
+}

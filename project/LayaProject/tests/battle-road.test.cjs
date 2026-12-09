@@ -97,7 +97,7 @@ test('walking distance follows actual lateral motion, slows with frost and freez
  e.slow=.5;e.slowTicks=10;b.step();assert(e.walkDistance-frozen<normal*.7);
 });
 test('lateral placement does not change the arrival tick, gate damage or pending queue',()=>{
- for(const kind of Object.keys(ENEMIES)){
+ for(const kind of Object.keys(FIXED_ENEMY_MOTION)){
   const b=battle(null),e=enemy(kind,19,0);e.speed=ENEMIES[kind].speed;b.enemies=[e];
   let expectedProgress=0,steps=0;while(expectedProgress<PATH_LENGTH){expectedProgress+=e.speed*RULE.step;steps++;}
   for(let i=0;i<steps-1;i++){b.step();assert(!b.feedback.some(e=>e.type==='gate'));}

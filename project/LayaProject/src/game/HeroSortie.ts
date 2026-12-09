@@ -165,6 +165,16 @@ export class HeroSortie {
     }
 
     advance(tick: number, targets: readonly HeroTarget[], order?: FieldOrder): HeroHit | ZhizhuoWhirlEvent | null {
+        if (order?.charmed) {
+            this.attackAt = this.lockedTarget = null;
+            if (this.whirlAt !== null) {
+                this.whirlAt = null;
+                this.whirlReadyAt = tick + this.whirl!.cooldown;
+            }
+            this.motion = "idle";
+            this.motionSeconds = 0;
+            return null;
+        }
         if (order) this.started = true;
         if (!this.started) {
             if (tick < this.team!.firstTick || !this.team!.rotation.allow("depart", tick)) return null;

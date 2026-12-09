@@ -29,7 +29,10 @@ import { GameState, isWorkingAdult } from "../game/GameState";
 import { RULE } from "../game/GameConfig";
 import { NIGHT_PACE } from "../config/RuleConfig";
 import { HeroRestBadges } from "./HeroRestBadges";
-import { BattleSimulation } from "../game/BattleSimulation";
+import { BattleSimulation, type Enemy } from "../game/BattleSimulation";
+import { nanlouActionPose, NanlouVisuals } from "./NanlouVisuals";
+import { princessActionPose, PrincessVisuals } from "./PrincessVisuals";
+import { stumpActionPose } from "./StumpMudVisuals";
 import { centeredSixTowerRoad, enemyPoint, spreadStraightRoad, type BattleRoad } from "../game/BattleRoad";
 import { deliveryEnemySlow } from "../game/DeliverySortie";
 import { gateCapacity } from "../game/Growth";
@@ -54,6 +57,7 @@ import { DELIVERY_SCOOTER_TIP, HOUSE_TIP_NAMES } from "./config/AnchoredTipConfi
 import { HUD, LAYOUT } from "./config/HudConfig";
 import { WORLD_ART } from "./config/WorldArtConfig";
 import { TowerRageEffects } from "./TowerRageEffects";
+import { TowerDisruptEffects } from "./TowerDisruptEffects";
 import { GateShieldEffects } from "./GateShieldEffects";
 import { WorldInteraction, WorldItem } from "./WorldInteraction";
 import { ProjectileVisuals } from "./ProjectileVisuals";
@@ -158,6 +162,9 @@ export class VillageWorld {
     private projectiles = new ProjectileMotion();
     private projectileVisuals: ProjectileVisuals;
     private rage: TowerRageEffects;
+    private readonly towerDisrupt = new TowerDisruptEffects(this.world);
+    private readonly nanlouVisuals = new NanlouVisuals(this.world, this.art);
+    private readonly princessVisuals = new PrincessVisuals(this.world, this.art);
     private shield: GateShieldEffects;
     private summon: SummonChargeVisuals;
     private lastBattle: BattleSimulation | null = null;
@@ -564,6 +571,13 @@ export class VillageWorld {
         const s = this.game.state, battle = this.game.battle;
         const night = this.backgroundKey === "night";
         const presentation = this.game.presentationBattle;
+        const toss = presentation?.nanlouToss;
+        const charm = presentation?.princessCharm;
+        const mud = presentation?.stumpMud;
+        const enemyAction = (enemy: Enemy) => presentation &&
+            (toss && nanlouActionPose(enemy, presentation, toss) || charm && princessActionPose(enemy, charm) ||
+                mud && stumpActionPose(enemy, mud) ||
+                lizardActionPose(this.art, enemy, presentation.tick - 1, presentation.normalPace));
         const events = this.game.takeCombatFeedback();
         this.feedback.sync(presentation, events);
         this.blast.update(this.layout, presentation, events, this.feedback.time, panelOpen);
@@ -574,6 +588,8 @@ export class VillageWorld {
         this.workBadges.forEach(n => n.visible = false);
         this.buildingBadges.forEach(n => n.visible = false);
         this.enemies.forEach(n => n.visible = false);
+        this.nanlouVisuals.clear();
+        this.princessVisuals.clear();
         this.actorShadows.forEach(n => n.visible = false);
         this.qualityRings.forEach(({ plane }) => plane.visible = false);
         this.projectileVisuals.clear();
@@ -640,6 +656,7 @@ export class VillageWorld {
             this.heroSkills.update(null, this.layout, [], 0);
             this.zhaoVisuals.update(null, this.layout, [], 0, false, false);
             this.rage.update(null, []);
+            this.towerDisrupt.update(null, []);
             this.shield.reset();
             depth.sort(compareDepth).forEach((p, i) => p.node.zIndex = i);
             this.interaction.clearDepth();
@@ -712,7 +729,7 @@ export class VillageWorld {
                 p.visual!.updateAttack(presentation, Number(p.id.split(":")[1]), this.feedback.shots.keys(), this.feedback.presentationTick * RULE.step,
                     y => this.layout.worldY(y), (x, y) => battleScreenX(this.layout, x, y));
         this.projectiles.update(presentation, this.layout, this.scene.pads, index => this.props.find(p => p.id === `tower:${index}`)!.visual!.launchPoint(), this.feedback,
-            enemy => enemyImpactLift(this.art, enemy, presentation && lizardActionPose(this.art, enemy, presentation.tick - 1, presentation.normalPace)),
+            enemy => enemyImpactLift(this.art, enemy, enemyAction(enemy)),
             this.scene.perspective ? this.scene.towerScales : undefined);
         if (this.feedback.takeDefeatCue() && !this.game.pauses.size) this.playDefeat?.();
         this.freshBuildingVillage = false;
@@ -853,11 +870,14 @@ export class VillageWorld {
                     heroImpact?.delivery || heroImpact?.electric ? undefined : heroImpact?.age,
                     electric.paralyzed || electric.age !== undefined ? electric : undefined, e.hp > 0 && spiced(e, presentation.tick), zhaiyi,
                     e.hp > 0 && deliveryEnemySlow(e, presentation.tick) > (e.slowTicks > 0 ? e.slow : 0),
-                    this.feedback.spiceFlashAge(e.seq), battleActorScale(this.layout, at.y), lizardActionPose(this.art, e, presentation.tick - 1, presentation.normalPace));
+                    this.feedback.spiceFlashAge(e.seq), battleActorScale(this.layout, at.y), enemyAction(e));
                 const recoil = this.feedback.patrolRecoil(e.seq, verticalScale);
                 n.pos(screen.x + (recoil?.x ?? 0) + (heroImpact?.x ?? 0), y + (recoil?.y ?? 0) + (heroImpact?.y ?? 0));
                 depth.push({ id: n.name, y: n.y, node: n });
+                const held = toss && !presentation.outcome && this.nanlouVisuals.hold(e, toss, n);
+                if (held) depth.push(held);
             });
+            if (toss && !presentation.outcome) depth.push(...this.nanlouVisuals.flights(toss, presentation.tick - 1, this.layout));
             this.projectileVisuals.draw(this.projectiles.poses);
         }
         let shadowIndex = 0;
@@ -871,7 +891,9 @@ export class VillageWorld {
             depth.push({ id: shadow.name, y: actor.y - .01, node: shadow, ground: true });
         } });
         // Laya 3.4 的 zIndex 决定渲染顺序；world 为 stackingRoot，不让深度排序覆盖 HUD/弹窗。
-        const rageDepth = this.rage.update(battle, this.props.filter(p => p.id.startsWith("tower:")).map(p => ({ node: p.node, visual: p.visual! })));
+        const towerVisuals = this.props.filter(p => p.id.startsWith("tower:")).map(p => ({ node: p.node, visual: p.visual! }));
+        const rageDepth = this.rage.update(battle, towerVisuals);
+        const disruptDepth = this.towerDisrupt.update(this.art.ready("night") ? battle : null, towerVisuals);
         const shieldDepth = this.shield.update(battle, { node: gate.node, visual: gate.visual! }, this.layout, events);
         const summonDepth = this.summon.update(presentation, this.layout, events, this.feedback.time);
         const presentedSpin = presentation?.patrol?.spin;
@@ -903,12 +925,18 @@ export class VillageWorld {
         const mengzhaoyiDepth = this.mengzhaoyiVisuals.update(presentation, this.layout, events, this.feedback.time,
             dayHero && heroAvailable(s, MENGZHAOYI.actorId), !this.residentCuesBlocked);
         const skillDepth = this.heroSkills.update(presentation, this.layout, events, this.feedback.time);
+        if (charm && presentation && !presentation.outcome && this.art.ready("night")) {
+            depth.push(...this.princessVisuals.update(presentation, charm, this.layout, [
+                this.heroVisuals.body, this.songLeiVisuals.body, this.deliveryVisuals.body, this.zhaoVisuals.body,
+                this.ernanVisuals.body, this.zhaiyiVisuals.body, this.erbaiVisuals.body, this.xuchaoVisuals.body,
+                this.longlongVisuals.body, this.zhouboVisuals.body, this.mingboVisuals.body, this.mengzhaoyiVisuals.body]));
+        }
         if (battle?.scheduler && !battle.outcome) {
             this.restBadges.update(battle.scheduler, [this.heroVisuals.body, this.songLeiVisuals.body,
                 this.deliveryVisuals.body, this.zhaoVisuals.body, this.ernanVisuals.body,
                 this.zhaiyiVisuals.body, this.erbaiVisuals.body, this.xuchaoVisuals.body, this.longlongVisuals.body]);
         }
-        [...depth, ...zhaoDepth, ...rageDepth, ...shieldDepth, ...summonDepth, ...patrolDepth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth, ...xuchaoDepth, ...longlongDepth, ...zhouboDepth, ...mingboDepth, ...mengzhaoyiDepth, ...skillDepth]
+        [...depth, ...zhaoDepth, ...rageDepth, ...disruptDepth, ...shieldDepth, ...summonDepth, ...patrolDepth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth, ...xuchaoDepth, ...longlongDepth, ...zhouboDepth, ...mingboDepth, ...mengzhaoyiDepth, ...skillDepth]
             .sort(compareDepth).forEach((p, i) => p.node.zIndex = i);
         this.interaction.update((dayHero ? [...depth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...zhaoDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth, ...xuchaoDepth, ...longlongDepth, ...zhouboDepth, ...mingboDepth, ...mengzhaoyiDepth] : depth).sort(compareDepth));
         return events.some(event => event.type === "mercy");

@@ -48,6 +48,12 @@ export class MingboSortie implements FieldActor {
     }
 
     advance(tick: number, targets: readonly HeroTarget[], order: FieldOrder): MingboHit | null {
+        if (order.charmed) {
+            this.attack = null;
+            this.motionStep = 0;
+            this.motion = "idle";
+            return null;
+        }
         const attack = this.attack;
         if (attack && this.fieldBusy(tick)) {
             this.motionStep = tick - attack.start;

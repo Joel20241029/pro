@@ -1,0 +1,50 @@
+{
+  "canvas": 192,
+  "foot": [
+    96,
+    172
+  ],
+  "mapSize": 180,
+  "walk": [
+    "enemy_stump_walk_00",
+    "enemy_stump_walk_01",
+    "enemy_stump_walk_02",
+    "enemy_stump_walk_03",
+    "enemy_stump_walk_04",
+    "enemy_stump_walk_05"
+  ],
+  "cast": [
+    "enemy_stump_cast_idle",
+    "enemy_stump_cast_brace",
+    "enemy_stump_cast_dig",
+    "enemy_stump_cast_release",
+    "enemy_stump_cast_sweep",
+    "enemy_stump_cast_settle"
+  ],
+  "effects": {
+    "fx_stump_mud_left": {
+      "width": 328,
+      "height": 296,
+      "pivot": {
+        "x": 164.0,
+        "y": 148.0
+      }
+    },
+    "fx_stump_mud_center": {
+      "width": 248,
+      "height": 173,
+      "pivot": {
+        "x": 124.0,
+        "y": 86.5
+      }
+    },
+    "fx_stump_mud_right": {
+      "width": 328,
+      "height": 277,
+      "pivot": {
+        "x": 164.0,
+        "y": 138.5
+      }
+    }
+  }
+}

@@ -115,6 +115,12 @@ export class ErbaiSortie {
     }
 
     advance(tick: number, targets: readonly HeroTarget[], order?: FieldOrder): ErbaiHit | null {
+        if (order?.charmed) {
+            this.attackAt = null;
+            this.motionSeconds = 0;
+            this.motion = "idle";
+            return null;
+        }
         this.swingCues.length = 0;
         if (order) this.started = true;
         if (!this.started || this.phase === "resting") {

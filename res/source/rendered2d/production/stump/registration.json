@@ -1,0 +1,146 @@
+{
+  "enemy_stump_walk_00": {
+    "source": "walk-sheet.png",
+    "slot": 1,
+    "bounds": [
+      14,
+      37,
+      172,
+      180
+    ],
+    "center": 253.09,
+    "foot": 454
+  },
+  "enemy_stump_walk_01": {
+    "source": "walk-sheet.png",
+    "slot": 2,
+    "bounds": [
+      16,
+      42,
+      175,
+      173
+    ],
+    "center": 252.23,
+    "foot": 447
+  },
+  "enemy_stump_walk_02": {
+    "source": "walk-sheet.png",
+    "slot": 3,
+    "bounds": [
+      15,
+      45,
+      178,
+      172
+    ],
+    "center": 253.82,
+    "foot": 438
+  },
+  "enemy_stump_walk_03": {
+    "source": "walk-sheet.png",
+    "slot": 4,
+    "bounds": [
+      20,
+      41,
+      179,
+      173
+    ],
+    "center": 255.22,
+    "foot": 446
+  },
+  "enemy_stump_walk_04": {
+    "source": "walk-sheet.png",
+    "slot": 5,
+    "bounds": [
+      17,
+      41,
+      178,
+      172
+    ],
+    "center": 254.42,
+    "foot": 447
+  },
+  "enemy_stump_walk_05": {
+    "source": "walk-sheet.png",
+    "slot": 6,
+    "bounds": [
+      14,
+      37,
+      178,
+      172
+    ],
+    "center": 255.44,
+    "foot": 456
+  },
+  "enemy_stump_cast_idle": {
+    "source": "cast-sheet.png",
+    "slot": 1,
+    "bounds": [
+      14,
+      48,
+      178,
+      173
+    ],
+    "center": 257.36,
+    "foot": 440
+  },
+  "enemy_stump_cast_brace": {
+    "source": "cast-sheet.png",
+    "slot": 2,
+    "bounds": [
+      15,
+      54,
+      180,
+      172
+    ],
+    "center": 251.54,
+    "foot": 442
+  },
+  "enemy_stump_cast_dig": {
+    "source": "cast-sheet.png",
+    "slot": 3,
+    "bounds": [
+      24,
+      61,
+      173,
+      171
+    ],
+    "center": 244.78,
+    "foot": 443
+  },
+  "enemy_stump_cast_release": {
+    "source": "cast-sheet.png",
+    "slot": 4,
+    "bounds": [
+      13,
+      42,
+      178,
+      173
+    ],
+    "center": 257.63,
+    "foot": 417
+  },
+  "enemy_stump_cast_sweep": {
+    "source": "cast-sheet.png",
+    "slot": 5,
+    "bounds": [
+      16,
+      51,
+      178,
+      173
+    ],
+    "center": 253.3,
+    "foot": 417
+  },
+  "enemy_stump_cast_settle": {
+    "source": "cast-sheet.png",
+    "slot": 6,
+    "bounds": [
+      13,
+      47,
+      178,
+      172
+    ],
+    "center": 256.72,
+    "foot": 435
+  }
+}

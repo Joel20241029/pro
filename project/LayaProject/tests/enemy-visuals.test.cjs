@@ -38,7 +38,48 @@ test('all enemy walking poses render their original colors and size for every ap
    assert.deepEqual(def.frames[frame].parts,{});
   }
  }
- assert.equal(samples,65*5);
+ assert.equal(samples,61*5);
+});
+test('tower fluff uses the inclusive battle radius, the roof transform, and one node per affected tower',()=>{
+ const {TowerDisruptEffects}=require(path.join(built,'view/TowerDisruptEffects.js'));
+ const {enemyDisruptsTower}=require(path.join(built,'game/BattleSimulation.js'));
+ const {enemyPoint}=require(path.join(built,'game/BattleRoad.js'));
+ const {COMBAT}=require(path.join(built,'config/DefenseConfig.js'));
+ const {CATTAIL_KIND}=require(path.join(built,'config/EnemyConfig.js'));
+ const oldLaya=global.Laya;
+ global.Laya={Sprite:class extends Sprite {
+  constructor(){super();this.graphics.drawEllipse=()=>{};this.graphics.drawLine=()=>{};}
+ },Point:class {setTo(x,y){this.x=x;this.y=y;return this;}}};
+ try {
+  const world=new Sprite(),effects=new TowerDisruptEffects(world);
+  const cattail={kind:CATTAIL_KIND,seq:1,hp:10,progress:100,roadLane:0},a=enemyPoint(cattail);
+  const boundary={x:a.x+COMBAT.disruptRange,y:a.y},outside={x:boundary.x+.01,y:a.y};
+  const shaman={...cattail,kind:'enemy_shaman',seq:2},other={...cattail,seq:3};
+  assert(enemyDisruptsTower(cattail,boundary));
+  assert(!enemyDisruptsTower(cattail,outside));
+  assert(enemyDisruptsTower(shaman,boundary));
+  const tower={kind:'ARROW',operator:1};
+  const battle={tick:10,outcome:null,road:{pads:[boundary,outside,boundary,boundary]},
+   base:{towers:[tower,tower,{...tower,operator:null},tower]},enemies:[cattail,shaman,other]};
+  const host={node:{y:200,visible:true},visual:{bodyRegion:()=>({
+   node:{localToGlobal:p=>p.setTo(210-p.x*2,130+p.y*2)},bounds:{x:0,y:-10,width:30}
+  })}};
+  const towers=[host,host,host,{...host,node:{...host.node,visible:false}}];
+  const draw=()=>effects.update(battle,towers);
+  assert.deepEqual(draw().map(item=>item.id),['TowerDisrupt:0']);
+  const cloud=world.children[0];
+  assert.equal(cloud.x,180);
+  assert(cloud.y<110&&cloud.scaleX>0);
+  assert.equal(cloud.mouseEnabled,false);
+  const pose=()=>cloud.children.map(seed=>[seed.x,seed.y,seed.alpha]);
+  const paused=pose();draw();assert.deepEqual(pose(),paused);
+  battle.tick++;draw();assert.notDeepEqual(pose(),paused);
+  cattail.hp=0;assert.equal(draw().length,1);
+  other.progress=1e5;assert.equal(draw().length,0);
+  assert(!cloud.visible);
+  other.progress=100;draw();assert(cloud.visible);
+  battle.outcome='WIN';assert.equal(draw().length,0);assert(!cloud.visible);
+ } finally {global.Laya=oldLaya;}
 });
 test('frost and the other head statuses share a centered row across mirror, expiry and sprite reuse',()=>{
  const {node,visual}=fixture(),kind='enemy_tuskking',step=FEEDBACK.enemyStatus.spacing;
@@ -120,7 +161,7 @@ test('ground shadow and feet share the same transform across movement, scale and
   }
   assert.equal(f.calls.filter(c=>c[0]==='shadow_actor').length,1);samples++;
  }
- assert.equal(samples,65*2);
+ assert.equal(samples,61*2);
 });
 
 test('rotated slime frames use cached explicit UVs and retain hit flash', () => {

@@ -29,6 +29,7 @@ type Member = { id: UnitId; actor: FieldActor; slot: number; phase: "waiting" | 
 type Intent = { seq: number; at: RoadPoint; hitTick: number; damage: number; score: number; until: number; rescue: boolean;
     impacts?: FieldImpact[]; bonus?: number; hold?: boolean; shift?: true };
 type Frame = { tick: number; targets: readonly HeroTarget[]; thawAt: number; protectedThrough: number; gate: number;
+    charmed?(id: HeroChoice): boolean;
     coldZone?: FieldSlowZone; totemFoot?: RoadPoint;
     gateDamage(target: HeroTarget): number; towerCoverage(target: HeroTarget): number;
     towerHits?(threat: FieldThreat, from: number, through: number): number;
@@ -61,6 +62,7 @@ export class HeroFieldDirector {
     private protectedThrough = -Infinity;
     private tacticStamp?: string;
     private totemFoot?: RoadPoint;
+    private isCharmed?: Frame["charmed"];
 
     constructor(private readonly road: BattleRoad, roster: readonly [HeroChoice, FieldActor][], private readonly pace: number,
         rhythm?: WaveRhythm, private readonly dance?: HeroDance, readonly skillTactics = false,
@@ -101,6 +103,7 @@ export class HeroFieldDirector {
 
     prepare(frame: Frame) {
         const { tick } = frame;
+        this.isCharmed = frame.charmed;
         const totemChanged = frame.totemFoot !== this.totemFoot;
         this.totemFoot = frame.totemFoot;
         let supportChanged = false;
@@ -112,7 +115,7 @@ export class HeroFieldDirector {
                 if (arrival && !m.passedGate && distance(m.actor.position, this.mouth) <= .01) m.passedGate = true;
                 if (distance(m.actor.position, m.passedGate && arrival ? arrival : this.mouth) <= .01) m.phase = "active";
             }
-            if (m.phase === "active" && m.actor.advanceSupport?.(tick)) supportChanged = true;
+            if (m.phase === "active" && m.actor.advanceSupport?.(tick, this.charmed(m.id))) supportChanged = true;
             const here = m.actor.position;
             if (this.reposition && m.phase === "active" && isRear(m.id) &&
                 (!m.anchor || distance(m.anchor.at, here) >= HERO_REPOSITION.anchorDistance))
@@ -135,7 +138,7 @@ export class HeroFieldDirector {
             b.gateDamage - a.gateDamage || a.target.enemy.seq - b.target.enemy.seq;
         urgent.sort(dangerOrder);
         const urgency = urgent.slice(0, HERO_FIELD.candidates).map(t => `${t.target.enemy.seq}/${Number(t.gateDamage >= frame.gate)}`).join(",");
-        const active = this.members.filter(m => m.phase === "active" && !m.actor.fieldBusy(tick));
+        const active = this.members.filter(m => m.phase === "active" && !this.charmed(m.id) && !m.actor.fieldBusy(tick));
         const availability = active.map(m => m.id).join(",");
         const dancing = this.dance?.active(tick) === true;
         const changed = this.skillTactics && (totemChanged || supportChanged || frame.playerChanged || this.tactics?.damage.elapsed(tick) || frame.tacticStamp !== this.tacticStamp || this.protectedThrough !== frame.protectedThrough ||
@@ -223,7 +226,7 @@ export class HeroFieldDirector {
         const tactics = this.tactics = new HeroFieldTactics(tick, this.threats, this.pace, this.action, frame.towerHits);
         if (frame.playerImpacts) tactics.damage.reserve("player", frame.playerImpacts(this.threats.values()));
         for (const member of this.members) {
-            if (member.phase !== "active") continue;
+            if (member.phase !== "active" || this.charmed(member.id)) continue;
             const { actor, id } = member;
             const hit = actor.fieldTacticalContact ? actor.fieldTacticalContact(tick) : actor.fieldContact(tick);
             const threat = hit && this.threats.get(hit.seq);
@@ -308,10 +311,15 @@ export class HeroFieldDirector {
     order(id: UnitId, tick: number): FieldOrder | undefined {
         const m = this.members.find(unit => unit.id === id);
         if (!m) return;
+        if (this.charmed(id)) return { at: m.actor.position, charmed: true, steady: true };
         const order = this.nextOrder(m, tick);
         if (!order || m.actor.fieldBusy(tick) || !this.totemFoot || distance(order.at, m.actor.position) <= .01) return order;
         const waypoint = nextTotemWaypoint(this.road, m.actor.position, order.at, this.totemFoot);
         return waypoint === order.at ? order : { ...order, at: waypoint, target: undefined };
+    }
+
+    private charmed(id: UnitId) {
+        return id !== XUCHAO.summon.actorId && this.isCharmed?.(id) === true;
     }
 
     private nextOrder(m: Member, tick: number): FieldOrder | undefined {

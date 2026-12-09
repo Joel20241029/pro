@@ -1,6 +1,6 @@
 import { PATROL_SKILL_CARDS } from "../config/CardDrawConfig";
 import { FEATURE_WINS } from "../config/DailyTaskConfig";
-import { BOSS_INTERVAL_NIGHTS } from "../config/EnemyConfig";
+import { BOSS_INTERVAL_NIGHTS, PRINCESS_BOSS, STUMP_BOSS } from "../config/EnemyConfig";
 import { HERO_CARD_ROSTER, HERO_CARDS } from "../config/HeroCardConfig";
 import { HERO_TRAINING } from "../config/HeroTeamConfig";
 import { PATROL_MODE } from "../config/PatrolConfig";
@@ -12,7 +12,7 @@ import { requireRule } from "./VillageStateOps";
 import { generateWave } from "./WaveGenerator";
 
 /** 只供测试面板。首领预设从实际出场周期取值，系统预设覆盖所有左侧入口门槛。 */
-export const TEST_WAVES = [10, 20, 30, 50, 100, BOSS_INTERVAL_NIGHTS] as const;
+export const TEST_WAVES = [10, 20, 30, 50, 100, BOSS_INTERVAL_NIGHTS, PRINCESS_BOSS.debutWave, STUMP_BOSS.debutWave] as const;
 export const TEST_SYSTEM_WAVE = Math.max(...Object.values(FEATURE_WINS)) + 1;
 /** 沿用原测试的 500 资源规模，并提供一档足够连续升级的余额增量。 */
 export const TEST_COIN_AMOUNTS = [500, 5000] as const;

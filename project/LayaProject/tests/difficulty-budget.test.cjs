@@ -22,7 +22,7 @@ test('fixed highest challenge at yearly boundaries can save, load, replay and en
   let cursor=0;
   while(!a.outcome&&a.tick<12000){const tick=a.tick;a.step();b.step();
    while(cursor<a.base.wave.entries.length&&a.base.wave.entries[cursor].tick<=tick)cursor++;
-   assert.equal(a.pendingCount,a.base.wave.entries.length-cursor);
+   assert.equal(a.pendingCount,a.base.wave.entries.length-cursor+(a.nanlouToss?.flights.length??0));
   }
   assert(a.outcome);assert.deepEqual([a.outcome,a.gate,a.tick],[b.outcome,b.gate,b.tick]);
  }

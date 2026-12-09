@@ -219,6 +219,14 @@ export class DeliverySortie {
     }
 
     advance(tick: number, candidates: readonly HeroTarget[], order?: FieldOrder): DeliveryEvent | ZhaoEvent | null {
+        if (order?.charmed) {
+            this.walking = false;
+            this.attackAt = null;
+            if (!this.flight || tick < this.flight.landing) return null;
+            const flight = this.flight;
+            this.flight = null;
+            return this.land(flight, this.gravity ? candidates.filter(({ enemy }) => !zhaoAirborne(enemy, tick)) : candidates, tick);
+        }
         if (order) {
             this.started = true;
             if (!this.fieldBusy(tick)) {

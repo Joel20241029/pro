@@ -76,6 +76,12 @@ export class ErnanSortie {
     }
 
     advance(tick: number, targets: readonly HeroTarget[], order?: FieldOrder): ErnanHit | null {
+        if (order?.charmed) {
+            this.attackAt = null;
+            this.motionSeconds = 0;
+            this.motion = "idle";
+            return null;
+        }
         if (order) this.started = true;
         if (!this.started) {
             if (tick < this.team!.firstTick || !this.team!.rotation.allow("depart", tick)) return null;

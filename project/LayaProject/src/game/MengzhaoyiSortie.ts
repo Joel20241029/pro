@@ -128,10 +128,10 @@ export class MengzhaoyiSortie implements FieldActor {
             if (target) {
                 target.enemy.hp -= egg.damage;
                 result = { type: "mengzhaoyiHit", at: target.at, hurt: [{ ...target.enemy }], tick, source: "egg" };
-                if (!this.totem && !this.pendingTotem && this.random.range(100) < T.chance) this.plant(tick);
+                if (!order?.charmed && !this.totem && !this.pendingTotem && this.random.range(100) < T.chance) this.plant(tick);
             }
         }
-        if (this.attack && tick < this.attack.finish) {
+        if (!order?.charmed && this.attack && tick < this.attack.finish) {
             this.motionTicks = tick - this.attack.start;
             if (tick === this.attack.release)
                 this.egg = { origin: { ...this.position }, aim: this.attack.aim, direction: this.direction, seq: this.attack.seq,
@@ -141,7 +141,7 @@ export class MengzhaoyiSortie implements FieldActor {
         this.attack = null;
         this.motion = "idle";
         this.motionTicks = 0;
-        if (!order) return result;
+        if (!order || order.charmed) return result;
         const gap = distance(this.position, order.at);
         if (gap > .01) {
             const fraction = Math.min(1, this.fieldSpeed * RULE.step / gap);

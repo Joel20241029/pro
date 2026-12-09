@@ -43,7 +43,7 @@
           "_$type": "Sprite",
           "name": "HeadSocket",
           "x": 48,
-          "y": 56,
+          "y": 34,
           "width": 0,
           "height": 0
         },
@@ -52,7 +52,7 @@
           "_$type": "Sprite",
           "name": "BackSocket",
           "x": 48,
-          "y": 28,
+          "y": 53,
           "width": 0,
           "height": 0
         }
@@ -82,7 +82,7 @@
           "_$type": "Sprite",
           "name": "HeadSocket",
           "x": 48,
-          "y": 56,
+          "y": 34,
           "width": 0,
           "height": 0
         },
@@ -91,7 +91,7 @@
           "_$type": "Sprite",
           "name": "BackSocket",
           "x": 48,
-          "y": 28,
+          "y": 53,
           "width": 0,
           "height": 0
         }
@@ -121,7 +121,7 @@
           "_$type": "Sprite",
           "name": "HeadSocket",
           "x": 48,
-          "y": 55,
+          "y": 34,
           "width": 0,
           "height": 0
         },
@@ -130,7 +130,7 @@
           "_$type": "Sprite",
           "name": "BackSocket",
           "x": 48,
-          "y": 27,
+          "y": 53,
           "width": 0,
           "height": 0
         }
@@ -160,7 +160,7 @@
           "_$type": "Sprite",
           "name": "HeadSocket",
           "x": 48,
-          "y": 56,
+          "y": 34,
           "width": 0,
           "height": 0
         },
@@ -169,7 +169,7 @@
           "_$type": "Sprite",
           "name": "BackSocket",
           "x": 48,
-          "y": 28,
+          "y": 53,
           "width": 0,
           "height": 0
         }
@@ -199,7 +199,7 @@
           "_$type": "Sprite",
           "name": "HeadSocket",
           "x": 48,
-          "y": 56,
+          "y": 34,
           "width": 0,
           "height": 0
         },
@@ -208,7 +208,7 @@
           "_$type": "Sprite",
           "name": "BackSocket",
           "x": 48,
-          "y": 28,
+          "y": 53,
           "width": 0,
           "height": 0
         }
@@ -238,7 +238,7 @@
           "_$type": "Sprite",
           "name": "HeadSocket",
           "x": 48,
-          "y": 56,
+          "y": 34,
           "width": 0,
           "height": 0
         },
@@ -247,85 +247,7 @@
           "_$type": "Sprite",
           "name": "BackSocket",
           "x": 48,
-          "y": 28,
-          "width": 0,
-          "height": 0
-        }
-      ]
-    },
-    {
-      "_$id": "doadv71m",
-      "_$type": "Sprite",
-      "name": "Frame6",
-      "width": 96,
-      "height": 96,
-      "visible": false,
-      "_$child": [
-        {
-          "_$id": "yhwq84x5",
-          "_$type": "Sprite",
-          "name": "Body",
-          "width": 96,
-          "height": 96,
-          "texture": {
-            "_$uuid": "e4fd313e-53e6-4312-8926-ce28cc2838cc",
-            "_$type": "Texture"
-          }
-        },
-        {
-          "_$id": "wglnlaa3",
-          "_$type": "Sprite",
-          "name": "HeadSocket",
-          "x": 48,
-          "y": 55,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "_$id": "5snvvhqi",
-          "_$type": "Sprite",
-          "name": "BackSocket",
-          "x": 48,
-          "y": 27,
-          "width": 0,
-          "height": 0
-        }
-      ]
-    },
-    {
-      "_$id": "wuykvbqb",
-      "_$type": "Sprite",
-      "name": "Frame7",
-      "width": 96,
-      "height": 96,
-      "visible": false,
-      "_$child": [
-        {
-          "_$id": "alyjkp10",
-          "_$type": "Sprite",
-          "name": "Body",
-          "width": 96,
-          "height": 96,
-          "texture": {
-            "_$uuid": "b8632b9d-51f6-4083-907b-f08e27fe71d9",
-            "_$type": "Texture"
-          }
-        },
-        {
-          "_$id": "bmt1vrg4",
-          "_$type": "Sprite",
-          "name": "HeadSocket",
-          "x": 48,
-          "y": 56,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "_$id": "ebb3zjr2",
-          "_$type": "Sprite",
-          "name": "BackSocket",
-          "x": 48,
-          "y": 28,
+          "y": 53,
           "width": 0,
           "height": 0
         }

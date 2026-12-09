@@ -22,6 +22,8 @@ import { spiced } from "./ErnanSortie";
 
 export interface FieldOrder {
     at: RoadPoint;
+    /** 飞吻命中后站定，取消未出手动作；已离手的攻击仍由原演员结算。 */
+    charmed?: true;
     target?: HeroTarget;
     aim?: RoadPoint;
     travel?: boolean;
@@ -42,7 +44,7 @@ export interface FieldActor {
     dance?: HeroDance;
     teamBoost?: HeroAttackBoostSource;
     /** 常驻支援技能在调度前推进，状态有变化时立即重排攻击。 */
-    advanceSupport?(tick: number): boolean;
+    advanceSupport?(tick: number, charmed?: boolean): boolean;
     fieldContact(tick: number): FieldContact | undefined;
     fieldBusy(tick: number): boolean;
     /** 首次可能接触的实际战斗秒。旧调度仍使用原来的估算。 */

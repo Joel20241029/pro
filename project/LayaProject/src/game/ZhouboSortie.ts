@@ -60,8 +60,8 @@ export class ZhouboSortie implements FieldActor {
         this.rollTicks = ticks(DEMON.rollSeconds * pace);
         this.burnTicks = ticks(DEMON.burnSeconds * pace);
         this.transformTicks = ticks(DEMON.transformSeconds * pace);
-        if (demonRules.attackAuraBonusPercent !== undefined) this.advanceSupport = tick => {
-            this.advanceTransformation(tick);
+        if (demonRules.attackAuraBonusPercent !== undefined) this.advanceSupport = (tick, charmed) => {
+            this.advanceTransformation(tick, charmed);
             return tick === this.enteredAt || tick === this.transformedAt;
         };
     }
@@ -90,14 +90,14 @@ export class ZhouboSortie implements FieldActor {
             ? this.demonRules.attackAuraBonusPercent ?? 0 : 0;
     }
 
-    private advanceTransformation(tick: number) {
+    private advanceTransformation(tick: number, charmed = false) {
         if (this.enteredAt === null) {
             this.enteredAt = tick;
             this.nextRoll = tick + this.rollTicks;
         }
         if (this.transformedAt === null && tick === this.nextRoll) {
             this.nextRoll += this.rollTicks;
-            if (this.random.range(100) < this.chancePercent) {
+            if (!charmed && this.random.range(100) < this.chancePercent) {
                 this.transformedAt = tick;
                 this.burnAt = tick + this.burnTicks;
             }
@@ -106,7 +106,7 @@ export class ZhouboSortie implements FieldActor {
 
     advance(tick: number, targets: readonly HeroTarget[], order: FieldOrder): ZhouboHit | null {
         if (this.transformedAt === null) {
-            this.advanceTransformation(tick);
+            this.advanceTransformation(tick, order.charmed);
             return null;
         }
         let hit: ZhouboHit | null = null;
@@ -123,7 +123,7 @@ export class ZhouboSortie implements FieldActor {
             }
             hit = { type: "zhouboHit", at: ball.aim, hurt, tick, radius: ball.radius };
         }
-        if (this.fieldBusy(tick)) {
+        if (!order.charmed && this.fieldBusy(tick)) {
             const shot = this.windup;
             if (shot) {
                 this.motionTicks = tick - shot.start;
@@ -138,6 +138,7 @@ export class ZhouboSortie implements FieldActor {
         this.windup = null;
         this.motion = "idle";
         this.motionTicks = 0;
+        if (order.charmed) return hit;
         const gap = distance(this.position, order.at);
         if (gap > .01) {
             const fraction = Math.min(1, this.fieldSpeed * RULE.step / gap);
@@ -166,9 +167,10 @@ export class ZhouboSortie implements FieldActor {
         return hit;
     }
 
-    burn(tick: number, enemies: readonly Enemy[], canHit: (enemy: Enemy) => boolean): ZhouboBurn | null {
+    burn(tick: number, enemies: readonly Enemy[], canHit: (enemy: Enemy) => boolean, charmed = false): ZhouboBurn | null {
         if (tick !== this.burnAt) return null;
         this.burnAt += this.burnTicks;
+        if (charmed) return null;
         const hurt: Enemy[] = [];
         for (const enemy of enemies) {
             if (!canHit(enemy)) continue;

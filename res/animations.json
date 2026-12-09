@@ -134,17 +134,15 @@
     {
       "id": "enemy_disruptor_walk",
       "frameIds": [
-        "enemy_disruptor_walk_00",
-        "enemy_disruptor_walk_01",
-        "enemy_disruptor_walk_02",
-        "enemy_disruptor_walk_03",
-        "enemy_disruptor_walk_04",
-        "enemy_disruptor_walk_05"
+        "enemy_cattail_walk_00",
+        "enemy_cattail_walk_01",
+        "enemy_cattail_walk_02",
+        "enemy_cattail_walk_03"
       ],
-      "frameCount": 6,
-      "fps": 9,
+      "frameCount": 4,
+      "fps": 6,
       "loop": true,
-      "restFrame": "enemy_disruptor_walk_00",
+      "restFrame": "enemy_cattail_walk_00",
       "category": "enemies",
       "mapping": "enemy_disruptor",
       "canvas": {
@@ -157,97 +155,249 @@
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 35
+      "stridePixels": 44.65125000000001
     },
     {
       "id": "enemy_chief_walk",
       "frameIds": [
-        "enemy_chief_walk_00",
-        "enemy_chief_walk_01",
-        "enemy_chief_walk_02",
-        "enemy_chief_walk_03",
-        "enemy_chief_walk_04",
-        "enemy_chief_walk_05",
-        "enemy_chief_walk_06",
-        "enemy_chief_walk_07"
+        "enemy_nanlou_walk_00",
+        "enemy_nanlou_walk_01",
+        "enemy_nanlou_walk_02",
+        "enemy_nanlou_walk_03",
+        "enemy_nanlou_walk_04",
+        "enemy_nanlou_walk_05"
       ],
-      "frameCount": 8,
-      "fps": 12,
+      "frameCount": 6,
+      "fps": 4,
       "loop": true,
-      "restFrame": "enemy_chief_walk_00",
+      "restFrame": "enemy_nanlou_walk_00",
       "category": "enemies",
       "mapping": "enemy_chief",
       "canvas": {
-        "w": 160,
-        "h": 160
+        "w": 192,
+        "h": 192
       },
       "pivot": {
-        "x": 80,
-        "y": 143.33333333333334
+        "x": 96,
+        "y": 172
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 54.400000000000006
+      "stridePixels": 29.53846153846154
+    },
+    {
+      "id": "enemy_button_rabbit_walk",
+      "frameIds": [
+        "enemy_rabbit_run_00",
+        "enemy_rabbit_run_01",
+        "enemy_rabbit_run_02",
+        "enemy_rabbit_run_03"
+      ],
+      "frameCount": 4,
+      "fps": 9,
+      "loop": true,
+      "restFrame": "enemy_rabbit_run_00",
+      "category": "enemies",
+      "mapping": "enemy_button_rabbit",
+      "canvas": {
+        "w": 128,
+        "h": 128
+      },
+      "pivot": {
+        "x": 64,
+        "y": 112
+      },
+      "clock": "battle",
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "stridePixels": 114.21538461538462
+    },
+    {
+      "id": "enemy_chief_throw",
+      "frameIds": [
+        "enemy_nanlou_idle",
+        "enemy_nanlou_open",
+        "enemy_nanlou_grab",
+        "enemy_nanlou_windup",
+        "enemy_nanlou_release",
+        "enemy_nanlou_recover"
+      ],
+      "frameCount": 6,
+      "fps": 4,
+      "loop": false,
+      "restFrame": "enemy_nanlou_idle",
+      "category": "enemy-actions",
+      "mapping": "enemy_chief",
+      "canvas": {
+        "w": 192,
+        "h": 192
+      },
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "clock": "battle",
+      "trimPolicy": "atlas_trim_restore_source_canvas"
+    },
+    {
+      "id": "enemy_button_rabbit_air",
+      "frameIds": [
+        "enemy_rabbit_hold",
+        "enemy_rabbit_flight",
+        "enemy_rabbit_land",
+        "enemy_rabbit_bounce"
+      ],
+      "frameCount": 4,
+      "fps": 9,
+      "loop": false,
+      "restFrame": "enemy_rabbit_hold",
+      "category": "enemy-actions",
+      "mapping": "enemy_button_rabbit",
+      "canvas": {
+        "w": 128,
+        "h": 128
+      },
+      "pivot": {
+        "x": 64,
+        "y": 112
+      },
+      "clock": "battle",
+      "trimPolicy": "atlas_trim_restore_source_canvas"
     },
     {
       "id": "enemy_commander_walk",
       "frameIds": [
-        "enemy_commander_walk_00",
-        "enemy_commander_walk_01",
-        "enemy_commander_walk_02",
-        "enemy_commander_walk_03",
-        "enemy_commander_walk_04",
-        "enemy_commander_walk_05",
-        "enemy_commander_walk_06",
-        "enemy_commander_walk_07"
+        "enemy_princess_walk_00",
+        "enemy_princess_walk_01",
+        "enemy_princess_walk_02",
+        "enemy_princess_walk_03",
+        "enemy_princess_walk_04",
+        "enemy_princess_walk_05"
       ],
-      "frameCount": 8,
-      "fps": 12,
+      "frameCount": 6,
+      "fps": 6,
       "loop": true,
-      "restFrame": "enemy_commander_walk_00",
+      "restFrame": "enemy_princess_walk_00",
       "category": "enemies",
       "mapping": "enemy_commander",
       "canvas": {
-        "w": 164,
-        "h": 164
+        "w": 192,
+        "h": 192
       },
       "pivot": {
-        "x": 82,
-        "y": 146.91666666666666
+        "x": 96,
+        "y": 172
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 55.760000000000005
+      "stridePixels": 21.6
+    },
+    {
+      "id": "enemy_princess_cast",
+      "frameIds": [
+        "enemy_princess_cast_idle",
+        "enemy_princess_cast_windup",
+        "enemy_princess_cast_pucker",
+        "enemy_princess_cast_release",
+        "enemy_princess_cast_follow",
+        "enemy_princess_cast_recover"
+      ],
+      "frameCount": 6,
+      "fps": 6,
+      "loop": false,
+      "restFrame": "enemy_princess_cast_idle",
+      "category": "enemy-actions",
+      "mapping": "enemy_commander",
+      "canvas": {
+        "w": 192,
+        "h": 192
+      },
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "clock": "battle",
+      "trimPolicy": "atlas_trim_restore_source_canvas"
+    },
+    {
+      "id": "fx_princess_hit",
+      "frameIds": [
+        "fx_princess_hit_00",
+        "fx_princess_hit_01",
+        "fx_princess_hit_02",
+        "fx_princess_hit_03",
+        "fx_princess_hit_04"
+      ],
+      "frameCount": 5,
+      "fps": 20,
+      "loop": false,
+      "restFrame": "fx_princess_hit_00",
+      "category": "effects",
+      "mapping": "enemy_commander",
+      "canvas": {
+        "w": 96,
+        "h": 96
+      },
+      "pivot": {
+        "x": 48,
+        "y": 48
+      },
+      "clock": "battle",
+      "trimPolicy": "atlas_trim_restore_source_canvas"
     },
     {
       "id": "enemy_wolfking_walk",
       "frameIds": [
-        "enemy_wolfking_walk_00",
-        "enemy_wolfking_walk_01",
-        "enemy_wolfking_walk_02",
-        "enemy_wolfking_walk_03",
-        "enemy_wolfking_walk_04",
-        "enemy_wolfking_walk_05",
-        "enemy_wolfking_walk_06",
-        "enemy_wolfking_walk_07"
+        "enemy_stump_walk_00",
+        "enemy_stump_walk_01",
+        "enemy_stump_walk_02",
+        "enemy_stump_walk_03",
+        "enemy_stump_walk_04",
+        "enemy_stump_walk_05"
       ],
-      "frameCount": 8,
-      "fps": 12,
+      "frameCount": 6,
+      "fps": 4,
       "loop": true,
-      "restFrame": "enemy_wolfking_walk_00",
+      "restFrame": "enemy_stump_walk_00",
       "category": "enemies",
       "mapping": "enemy_wolfking",
       "canvas": {
-        "w": 160,
-        "h": 160
+        "w": 192,
+        "h": 192
       },
       "pivot": {
-        "x": 80,
-        "y": 143.33333333333334
+        "x": 96,
+        "y": 172
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 62.400000000000006
+      "stridePixels": 19.2
+    },
+    {
+      "id": "enemy_stump_cast",
+      "frameIds": [
+        "enemy_stump_cast_idle",
+        "enemy_stump_cast_brace",
+        "enemy_stump_cast_dig",
+        "enemy_stump_cast_release",
+        "enemy_stump_cast_sweep",
+        "enemy_stump_cast_settle"
+      ],
+      "frameCount": 6,
+      "fps": 4,
+      "loop": false,
+      "restFrame": "enemy_stump_cast_idle",
+      "category": "enemy-actions",
+      "mapping": "enemy_wolfking",
+      "canvas": {
+        "w": 192,
+        "h": 192
+      },
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "clock": "battle",
+      "trimPolicy": "atlas_trim_restore_source_canvas"
     },
     {
       "id": "enemy_tuskking_walk",
@@ -3218,6 +3368,7 @@
     "enemy_commander": "DOWN",
     "enemy_wolfking": "DOWN",
     "enemy_tuskking": "DOWN",
-    "enemy_shaman": "DOWN"
+    "enemy_shaman": "DOWN",
+    "enemy_button_rabbit": "DOWN"
   }
 }

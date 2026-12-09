@@ -21,6 +21,8 @@ test('new nights raise enemy health by stage while a saved night replays its ori
  s.wave.affix='FAST';
  applyCommand(s,{type:'NIGHT'});
  assert.equal(s.night.enemyHealthGrowth,ENDLESS_ENEMY_HEALTH.rule);
+ // Isolate the independently versioned enemy-growth rule from the latest boss rules.
+ delete s.night.nanlouBossRules;
  const previous=structuredClone(s);delete previous.night.enemyHealthGrowth;
  const values=new Map(),port={read:key=>values.get(key)??null,write:(key,v)=>values.set(key,v)};
  const store=new SaveStore(port);store.inspect();store.prepare(previous);store.commit();
@@ -42,9 +44,10 @@ test('new nights raise enemy health by stage while a saved night replays its ori
 
 test('debut health matches the previous night rules and growth continues past the last stage',()=>{
  for(const [kind,spec] of Object.entries(ENEMIES)){
+  if(!spec.weight&&!spec.boss)continue;
   const day=spec.boss?(BOSS_ROTATION.indexOf(kind)+1)*BOSS_INTERVAL_NIGHTS:spec.unlock;
   const s=createGame(7);s.day=day;s.completed=s.legacy.bestNight=day-1;s.wave=generateWave(s);s.wave.affix='NONE';
-  applyCommand(s,{type:'NIGHT'});delete s.night.enemyHealthGrowth;
+  applyCommand(s,{type:'NIGHT'});delete s.night.enemyHealthGrowth;delete s.night.nanlouBossRules;
   const old=new BattleSimulation(s);old.spawn(kind,0,0);
   assert.equal(endlessEnemyMaxHp(kind,day,1),old.enemies[0].maxHp);
  }

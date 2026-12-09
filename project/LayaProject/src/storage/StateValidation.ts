@@ -8,7 +8,7 @@ import { isSixTowerRoad, isStraightRoad, roadFor } from "../game/BattleRoad";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { XUCHAO, XUCHAO_FIELD_SUMMON, XUCHAO_PREVIOUS_RULES, XUCHAO_RULES, isXuchaoRules } from "../config/XuchaoHeroConfig";
 import { NIGHT_PACE, PERCENT_COMBAT_RULES, isPercentCombatRules } from "../config/RuleConfig";
-import { ENDLESS_ENEMY_HEALTH, LIZARD_CHARGE, REDUCED_ENEMY_MOVEMENT } from "../config/EnemyConfig";
+import { BUTTON_RABBIT_KIND, ENDLESS_ENEMY_HEALTH, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, STUMP_BOSS } from "../config/EnemyConfig";
 import { ERBAI } from "../config/ErbaiHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { HERO_BALANCE, ZHAO, ZHAO_RETURN, ZHAO_SLOW_RETURN, ZHAO_OUTLET_RETURN } from "../config/ZhaoHeroConfig";
@@ -262,7 +262,7 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
         check(plan ? w.ordinaryHealthPercent === WAVE_PROGRESSION.ordinaryHealthPercent :
             w.ordinaryHealthPercent === WAVE.ordinaryHealth[healthBand] || w.ordinaryHealthPercent === WAVE.legacyOrdinaryHealth[healthBand], "波次生命倍率不合法");
         let last = 0, budget = 0;
-        for (const e of w.entries) { check(own(e.kind, ENEMIES) && int(e.tick, last, plan?.spawnTicks ?? WAVE.spawnWindowTicks.maximum) && int(e.appearanceSeed, 0, 0xffffffff) && ENEMIES[e.kind].unlock <= s.day); last = e.tick; budget += ENEMIES[e.kind].cost; }
+        for (const e of w.entries) { check(e.kind !== BUTTON_RABBIT_KIND && own(e.kind, ENEMIES) && int(e.tick, last, plan?.spawnTicks ?? WAVE.spawnWindowTicks.maximum) && int(e.appearanceSeed, 0, 0xffffffff) && ENEMIES[e.kind].unlock <= s.day); last = e.tick; budget += ENEMIES[e.kind].cost; }
         check(budget === w.budget);
     } else check(s.wave === null);
     if (s.phase === "NIGHT") {
@@ -276,6 +276,15 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
             s.night.combatRules === PERCENT_COMBAT_RULES, "本夜敌人移速快照无效");
         check(s.night.lizardChargeRules === undefined || s.night.lizardChargeRules === LIZARD_CHARGE.rule &&
             s.night.enemyMovementRules === REDUCED_ENEMY_MOVEMENT.rule, "本夜撞头芋冲锋快照无效");
+        check(s.night.nanlouBossRules === undefined || s.night.nanlouBossRules === NANLOU_BOSS.rule &&
+            s.night.enemyMovementRules === REDUCED_ENEMY_MOVEMENT.rule && s.wave!.entries.some(enemy => enemy.kind === NANLOU_BOSS.kind), "本夜南楼大叔快照无效");
+        check(s.night.princessBossRules === undefined || s.night.princessBossRules === PRINCESS_BOSS.rule &&
+            s.wave!.rhythm === WAVE_RHYTHM.cardTuned && s.night.enemyMovementRules === REDUCED_ENEMY_MOVEMENT.rule &&
+            (!s.night.activeHero && !s.night.activeHeroes?.length || s.night.heroFieldRules === HERO_FIELD.skillTacticsRules) &&
+            s.wave!.entries.some(enemy => enemy.kind === PRINCESS_BOSS.kind), "本夜滨湖大耍快照无效");
+        check(s.night.stumpBossRules === undefined || s.night.stumpBossRules === STUMP_BOSS.rule &&
+            s.wave!.rhythm === WAVE_RHYTHM.cardTuned && s.night.enemyMovementRules === REDUCED_ENEMY_MOVEMENT.rule &&
+            s.wave!.entries.some(enemy => enemy.kind === STUMP_BOSS.kind), "本夜泥根桩快照无效");
         if (s.night.activeHero !== undefined)
             check(heroAvailable(s, s.night.activeHero) && s.night.heroSortie === undefined && s.night.deliveryHero === undefined, "本夜出战英雄快照无效");
         if (s.night.activeHeroes !== undefined || s.night.heroTeamRules !== undefined) {

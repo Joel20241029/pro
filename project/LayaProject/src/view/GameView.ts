@@ -41,10 +41,13 @@ import { tacticActionReady } from "./panels/TacticLoadoutPanels";
 import { drawBoot, drawSessionPanel } from "./panels/SessionPanels";
 import { TRAVELER_TITLE } from "./panels/TravelerPanel";
 import { SHOP_DRAW_TAB } from "./panels/CardDrawNavigation";
+import { StumpMudVisuals } from "./StumpMudVisuals";
+
 /** 会话到表现的唯一刷新入口；各表现模块不自行订阅 changed，避免同步命令导致重复刷新。 */
 export class GameView {
     readonly root = new Laya.Sprite();
     private overlay = new Laya.Sprite();
+    private stumpMud = new StumpMudVisuals(this.art);
     private layout = new GameLayout(this.platform.window, this.platform.menu);
     private ui = new UiWidgets(this.art, this.playClick);
     private handSpeed = new HandSpeedVisuals(this.game, this.ui);
@@ -115,6 +118,9 @@ export class GameView {
         this.village.deliveryParcel.stackingRoot = true;
         this.village.deliveryParcel.zIndex = this.village.shots.zIndex;
         this.root.addChild(this.village.deliveryParcel);
+        // 泥浆盖在战场和泥下瞄准效果上方，HUD 与菜单仍保持可读。
+        this.stumpMud.node.zIndex = (this.village.shots.zIndex + this.hud.node.zIndex) / 2;
+        this.root.addChild(this.stumpMud.node);
         this.village.speechTip.name = "VillagerThought";
         this.village.speechTip.zIndex = 3;
         this.root.addChild(this.village.speechTip);
@@ -485,6 +491,7 @@ export class GameView {
     private updateActors() {
         if (this.village.render(this.overlay.numChildren > 0, this.anchoredTip.visible)) this.tip.show("加钱修门完成，城门已修满！");
         this.hud.update();
+        this.stumpMud.update(this.game.battle, this.layout);
         // 每日礼/欢迎回来等自动面板也通过overlay显示，不仅检查主动打开的panels.current。
         if (this.overlay.numChildren) { this.anchoredTip.hide(); this.reminder.hide(); }
         else this.anchoredTip.advance(0);

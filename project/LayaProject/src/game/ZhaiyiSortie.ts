@@ -69,6 +69,7 @@ export class ZhaiyiSortie {
     private nextAuraRollAt = 0;
     private auraBoostedUntil = 0;
     private auraTick = 0;
+    private auraSuppressed = false;
 
     constructor(readonly damage: number, private readonly team?: HeroTour, private readonly road: BattleRoad = legacyRoad,
         private readonly intense: HeroCombatMode = false, fightScale = 1, private readonly movement = 1,
@@ -85,7 +86,7 @@ export class ZhaiyiSortie {
         return this.ready && this.phase !== "resting" && Math.abs(this.position.y - HERO.gateY) <= HERO.gateTriggerDistance;
     }
     private fieldAura = true;
-    get auraActive() { return this.fieldAura && this.ready && this.phase !== "resting" && this.position.y <= this.road.endY; }
+    get auraActive() { return !this.auraSuppressed && this.fieldAura && this.ready && this.phase !== "resting" && this.position.y <= this.road.endY; }
     get auraBoosted() { return this.auraTick < this.auraBoostedUntil; }
     auraRangeAt(tick: number) {
         return (tick < this.auraBoostedUntil ? HERO_SKILLS.zhaiyi.auraRadius : this.baseAuraRadius) *
@@ -116,6 +117,12 @@ export class ZhaiyiSortie {
     }
 
     advance(tick: number, targets: readonly HeroTarget[], order?: FieldOrder): ZhaiyiHit | null {
+        if (order?.charmed) {
+            this.attackAt = null;
+            this.motionSeconds = 0;
+            this.motion = "idle";
+            return null;
+        }
         if (order) { this.started = true; this.fieldAura = !order.retreat && !order.travel; }
         if (!this.started || this.phase === "resting") {
             if (tick < (!this.started ? this.team!.firstTick : this.phaseEndsAt) ||
@@ -171,8 +178,9 @@ export class ZhaiyiSortie {
         return null;
     }
 
-    pulseAura(targets: readonly HeroTarget[], tick = 0): ZhaiyiAura | null {
+    pulseAura(targets: readonly HeroTarget[], tick = 0, charmed = false): ZhaiyiAura | null {
         this.auraTick = tick;
+        this.auraSuppressed = charmed;
         if (!this.auraActive) { this.auraContacts.clear(); return null; }
         const inside = new Set<number>(), hurt: Enemy[] = [];
         const skill = HERO_SKILLS.zhaiyi, clock = this.skillClock;

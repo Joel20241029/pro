@@ -123,6 +123,11 @@ export class XuchaoSortie {
 
     advance(tick: number, targets: readonly HeroTarget[], order: FieldOrder, summonOrder?: FieldOrder): XuchaoHit[] {
         if (this.spawnProgress(tick) < 1) {
+            if (order.charmed) {
+                this.owner.motion = "idle";
+                this.owner.motionSeconds = 0;
+                return [];
+            }
             if (this.rally && this.summonAt === undefined) {
                 // 调度仍负责穿门。越过门口后走到既有的门外接战纵深，再站定开始演出。
                 this.move(this.owner, order.travel ? order.at : this.rally, this.fieldSpeed);
@@ -149,7 +154,11 @@ export class XuchaoSortie {
         }
 
         const action = this.attack;
-        if (action && tick < action.finish) {
+        if (order.charmed) {
+            this.attack = null;
+            this.owner.motion = "idle";
+            this.owner.motionSeconds = 0;
+        } else if (action && tick < action.finish) {
             this.owner.motionSeconds = (tick - action.start) * RULE.step;
             if (tick === action.hit) {
                 this.projectile = { origin: { ...this.position }, aim: action.aim, seq: action.seq,

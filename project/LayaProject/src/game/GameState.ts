@@ -12,7 +12,7 @@ import type { ZHAO, HERO_BALANCE, ZhaoReturnMode } from "../config/ZhaoHeroConfi
 import { EnemyKind, TowerKind, Trait } from "./GameConfig";
 import type { PatrolSpinEntry, PatrolMode } from "../config/PatrolConfig";
 import type { TowerFlag, WaveRhythm } from "../config/DefenseConfig";
-import type { ENDLESS_ENEMY_HEALTH, LIZARD_CHARGE, REDUCED_ENEMY_MOVEMENT } from "../config/EnemyConfig";
+import type { ENDLESS_ENEMY_HEALTH, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, STUMP_BOSS } from "../config/EnemyConfig";
 import type { ExtendedHeroSortie, HERO, HERO_UNIFIED_WALK, SONGLEI, ZhizhuoWhirlRules } from "../config/HeroConfig";
 import type { HeroSkillRules } from "../config/HeroSkillConfig";
 import type { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
@@ -126,6 +126,12 @@ export interface GameState {
         enemyMovementRules?: typeof REDUCED_ENEMY_MOVEMENT.rule;
         /** 冲锋规则随战前状态冻结；已开战的旧夜沿用原移动。 */
         lizardChargeRules?: typeof LIZARD_CHARGE.rule;
+        /** 新开守夜才启用南楼大叔的投掷与布偶，已有守夜依原快照重演。 */
+        nanlouBossRules?: typeof NANLOU_BOSS.rule;
+        /** 滨湖大耍的飞吻和移速按开战时冻结；此前的守夜续接原机制。 */
+        princessBossRules?: typeof PRINCESS_BOSS.rule;
+        /** 新开第三位首领的守夜启用扬泥；旧夜保留霜脊狼王的战斗规则。 */
+        stumpBossRules?: typeof STUMP_BOSS.rule;
         /** 历史夜与单人阵容按原规则复演。 */
         activeHero?: HeroChoice;
         /** 多人阵容固定在开战快照中，重演保留招募名单与顺序。 */

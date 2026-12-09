@@ -1057,18 +1057,18 @@
       }
     },
     {
-      "id": "enemy_disruptor_walk_00",
-      "label": "enemy_disruptor_walk_00",
+      "id": "enemy_cattail_walk_00",
+      "label": "enemy_cattail_walk_00",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_disruptor_walk_00.png",
+      "path": "runtime/enemies/enemy_cattail_walk_00.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 87.5
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_disruptor_walk_00.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_cattail_walk_00.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -1091,43 +1091,37 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          0,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/rice-paddy/cattail-strip.png",
+        "sourceHash": "0a1168c3403cd0432cad9f07bcf0f26fa74499dc36abe88326dcfcda57d02b00",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/cattail-master.png",
+        "approvedMasterHash": "119f4863fa4e2098eb777c8061c2ba0d91a4dd3ca8979b4511a3ba40d2b0baa0",
+        "outputHash": "987463d9f35366e60a858fc3938e58de55de280c0c059db1a88113f110f0fa48",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "085cc9a8a84c7686572944012b4c2b5c079c06e73add8408a64fc26afce96e39",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 224
+            "x": 50,
+            "y": 87.5
           }
         },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       }
     },
     {
-      "id": "enemy_disruptor_walk_01",
-      "label": "enemy_disruptor_walk_01",
+      "id": "enemy_cattail_walk_01",
+      "label": "enemy_cattail_walk_01",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_disruptor_walk_01.png",
+      "path": "runtime/enemies/enemy_cattail_walk_01.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 87.5
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_disruptor_walk_01.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_cattail_walk_01.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -1150,43 +1144,37 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          512,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/rice-paddy/cattail-strip.png",
+        "sourceHash": "0a1168c3403cd0432cad9f07bcf0f26fa74499dc36abe88326dcfcda57d02b00",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/cattail-master.png",
+        "approvedMasterHash": "119f4863fa4e2098eb777c8061c2ba0d91a4dd3ca8979b4511a3ba40d2b0baa0",
+        "outputHash": "49015f8afca1272154bcd7e02c643551e8bd2b53695430081cf4dd8cdc633195",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "3daa872d738d8bcbe63811c6a76f1ab9acfd5dd6b0614ab903a6be39913384d3",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 224
+            "x": 50,
+            "y": 87.5
           }
         },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       }
     },
     {
-      "id": "enemy_disruptor_walk_02",
-      "label": "enemy_disruptor_walk_02",
+      "id": "enemy_cattail_walk_02",
+      "label": "enemy_cattail_walk_02",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_disruptor_walk_02.png",
+      "path": "runtime/enemies/enemy_cattail_walk_02.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 87.5
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_disruptor_walk_02.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_cattail_walk_02.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -1209,43 +1197,37 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          1024,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/rice-paddy/cattail-strip.png",
+        "sourceHash": "0a1168c3403cd0432cad9f07bcf0f26fa74499dc36abe88326dcfcda57d02b00",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/cattail-master.png",
+        "approvedMasterHash": "119f4863fa4e2098eb777c8061c2ba0d91a4dd3ca8979b4511a3ba40d2b0baa0",
+        "outputHash": "0f9034a0b49595d51fe3753597b63cd72c7eaedf130caeb8b70cb0899ce00b0f",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "55803c90885cd9bef80cc829d12e83fb930d5ee11b9f65a2ffe469c0bbbef89b",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 224
+            "x": 50,
+            "y": 87.5
           }
         },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       }
     },
     {
-      "id": "enemy_disruptor_walk_03",
-      "label": "enemy_disruptor_walk_03",
+      "id": "enemy_cattail_walk_03",
+      "label": "enemy_cattail_walk_03",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_disruptor_walk_03.png",
+      "path": "runtime/enemies/enemy_cattail_walk_03.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 87.5
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_disruptor_walk_03.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_cattail_walk_03.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -1268,172 +1250,48 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          0,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/rice-paddy/cattail-strip.png",
+        "sourceHash": "0a1168c3403cd0432cad9f07bcf0f26fa74499dc36abe88326dcfcda57d02b00",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/cattail-master.png",
+        "approvedMasterHash": "119f4863fa4e2098eb777c8061c2ba0d91a4dd3ca8979b4511a3ba40d2b0baa0",
+        "outputHash": "d4f53e26080251ab81dff736297bacbd2191fb16a1b5a03ed4298b4d60888b84",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "558298227df25f7bc927ade8b0c25b159cac92dc7f10180e6192cc6c13a79f5f",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 224
+            "x": 50,
+            "y": 87.5
           }
         },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       }
     },
     {
-      "id": "enemy_disruptor_walk_04",
-      "label": "enemy_disruptor_walk_04",
+      "id": "enemy_nanlou_walk_00",
+      "label": "enemy_nanlou_walk_00",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_disruptor_walk_04.png",
-      "width": 100,
-      "height": 100,
+      "path": "runtime/enemies/enemy_nanlou_walk_00.png",
+      "width": 192,
+      "height": 192,
       "pivot": {
-        "x": 50,
-        "y": 87.5
+        "x": 96,
+        "y": 172
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_disruptor_walk_04.png",
+      "sourceSheet": "source/rendered2d/production/nanlou/enemy_nanlou_walk_00.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 100,
-        "h": 100
+        "w": 192,
+        "h": 192
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 100,
-        "h": 100
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_disruptor_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          512,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "c530238cff61a26d7d5a10151fa05de5a62ec1aa37c7b6548e5b52e0b7e6cacc",
-        "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
-          "pivot": {
-            "x": 128,
-            "y": 224
-          }
-        },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
-      }
-    },
-    {
-      "id": "enemy_disruptor_walk_05",
-      "label": "enemy_disruptor_walk_05",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_disruptor_walk_05.png",
-      "width": 100,
-      "height": 100,
-      "pivot": {
-        "x": 50,
-        "y": 87.5
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_disruptor_walk_05.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 100,
-        "h": 100
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 100,
-        "h": 100
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_disruptor_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          1024,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "9785bd4071c3dda38e1bdcd7e7b321dcc0904932b1e5bd75aed33aa8277284bc",
-        "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
-          "pivot": {
-            "x": 128,
-            "y": 224
-          }
-        },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
-      }
-    },
-    {
-      "id": "enemy_chief_walk_00",
-      "label": "enemy_chief_walk_00",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_chief_walk_00.png",
-      "width": 160,
-      "height": 160,
-      "pivot": {
-        "x": 80,
-        "y": 143.33333333333334
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_chief_walk_00.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 160,
-        "h": 160
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 160,
-        "h": 160
+        "w": 192,
+        "h": 192
       },
       "nineSlice": null,
       "mapping": "",
@@ -1445,54 +1303,48 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          0,
-          0,
-          444,
-          444
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/nanlou/walk-strip.png",
+        "sourceHash": "9f0b9fabb6b6996b9bea1cdf6f8e9fcc77859125d729d89816b9ded5ad0b1baf",
+        "approvedMaster": "source/rendered2d/production/nanlou/master.png",
+        "approvedMasterHash": "a45d914592589216fb9b581d6207587fa0dc0bc470c2aa56770ca487e8503264",
+        "outputHash": "dcc1c578f75f79ae9533f9eab389bf6b4f36ec5ac237f8db3effe6c3aa418227",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "91ba3584394d0987c22bec57f6e99492ea2c4a350bd11715a0f904a630c1db1b",
         "normalizedCanvas": {
-          "width": 320,
-          "height": 320,
+          "width": 192,
+          "height": 192,
           "pivot": {
-            "x": 160,
-            "y": 286.6666666666667
+            "x": 96,
+            "y": 172
           }
         },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/nanlou/render-nanlou.mjs"
       }
     },
     {
-      "id": "enemy_chief_walk_01",
-      "label": "enemy_chief_walk_01",
+      "id": "enemy_nanlou_walk_01",
+      "label": "enemy_nanlou_walk_01",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_chief_walk_01.png",
-      "width": 160,
-      "height": 160,
+      "path": "runtime/enemies/enemy_nanlou_walk_01.png",
+      "width": 192,
+      "height": 192,
       "pivot": {
-        "x": 80,
-        "y": 143.33333333333334
+        "x": 96,
+        "y": 172
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_chief_walk_01.png",
+      "sourceSheet": "source/rendered2d/production/nanlou/enemy_nanlou_walk_01.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 160,
-        "h": 160
+        "w": 192,
+        "h": 192
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 160,
-        "h": 160
+        "w": 192,
+        "h": 192
       },
       "nineSlice": null,
       "mapping": "",
@@ -1504,54 +1356,48 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          444,
-          0,
-          443,
-          444
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/nanlou/walk-strip.png",
+        "sourceHash": "9f0b9fabb6b6996b9bea1cdf6f8e9fcc77859125d729d89816b9ded5ad0b1baf",
+        "approvedMaster": "source/rendered2d/production/nanlou/master.png",
+        "approvedMasterHash": "a45d914592589216fb9b581d6207587fa0dc0bc470c2aa56770ca487e8503264",
+        "outputHash": "7af8b5b1457c28984519d55593ab42a2dab44221fd672befe007b398f99a9954",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "3c7bb5260becdbcabc916607f40d01ee15b81df0229b134507d17cc136ef0716",
         "normalizedCanvas": {
-          "width": 320,
-          "height": 320,
+          "width": 192,
+          "height": 192,
           "pivot": {
-            "x": 160,
-            "y": 286.6666666666667
+            "x": 96,
+            "y": 172
           }
         },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/nanlou/render-nanlou.mjs"
       }
     },
     {
-      "id": "enemy_chief_walk_02",
-      "label": "enemy_chief_walk_02",
+      "id": "enemy_nanlou_walk_02",
+      "label": "enemy_nanlou_walk_02",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_chief_walk_02.png",
-      "width": 160,
-      "height": 160,
+      "path": "runtime/enemies/enemy_nanlou_walk_02.png",
+      "width": 192,
+      "height": 192,
       "pivot": {
-        "x": 80,
-        "y": 143.33333333333334
+        "x": 96,
+        "y": 172
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_chief_walk_02.png",
+      "sourceSheet": "source/rendered2d/production/nanlou/enemy_nanlou_walk_02.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 160,
-        "h": 160
+        "w": 192,
+        "h": 192
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 160,
-        "h": 160
+        "w": 192,
+        "h": 192
       },
       "nineSlice": null,
       "mapping": "",
@@ -1563,54 +1409,48 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          887,
-          0,
-          444,
-          444
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/nanlou/walk-strip.png",
+        "sourceHash": "9f0b9fabb6b6996b9bea1cdf6f8e9fcc77859125d729d89816b9ded5ad0b1baf",
+        "approvedMaster": "source/rendered2d/production/nanlou/master.png",
+        "approvedMasterHash": "a45d914592589216fb9b581d6207587fa0dc0bc470c2aa56770ca487e8503264",
+        "outputHash": "785ddd0aee53ae1f3b95ae081b24a1f6dc0ea3afa2b773cbaabbb7d4597af0c2",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "f4ffe5aba9c6c124e5cd09a7108e26a98ff0048805b4c35e9624e637e0bd9da2",
         "normalizedCanvas": {
-          "width": 320,
-          "height": 320,
+          "width": 192,
+          "height": 192,
           "pivot": {
-            "x": 160,
-            "y": 286.6666666666667
+            "x": 96,
+            "y": 172
           }
         },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/nanlou/render-nanlou.mjs"
       }
     },
     {
-      "id": "enemy_chief_walk_03",
-      "label": "enemy_chief_walk_03",
+      "id": "enemy_nanlou_walk_03",
+      "label": "enemy_nanlou_walk_03",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_chief_walk_03.png",
-      "width": 160,
-      "height": 160,
+      "path": "runtime/enemies/enemy_nanlou_walk_03.png",
+      "width": 192,
+      "height": 192,
       "pivot": {
-        "x": 80,
-        "y": 143.33333333333334
+        "x": 96,
+        "y": 172
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_chief_walk_03.png",
+      "sourceSheet": "source/rendered2d/production/nanlou/enemy_nanlou_walk_03.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 160,
-        "h": 160
+        "w": 192,
+        "h": 192
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 160,
-        "h": 160
+        "w": 192,
+        "h": 192
       },
       "nineSlice": null,
       "mapping": "",
@@ -1622,54 +1462,48 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          1331,
-          0,
-          443,
-          444
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/nanlou/walk-strip.png",
+        "sourceHash": "9f0b9fabb6b6996b9bea1cdf6f8e9fcc77859125d729d89816b9ded5ad0b1baf",
+        "approvedMaster": "source/rendered2d/production/nanlou/master.png",
+        "approvedMasterHash": "a45d914592589216fb9b581d6207587fa0dc0bc470c2aa56770ca487e8503264",
+        "outputHash": "f618f5a24d9915bcb3b9711bc1872f95fcb3d1ae5ebeec0ff538df6152d692a9",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "706d42d8c51ec3e3b3f810422d13b95e9dc305886201974e0435bd65325af82a",
         "normalizedCanvas": {
-          "width": 320,
-          "height": 320,
+          "width": 192,
+          "height": 192,
           "pivot": {
-            "x": 160,
-            "y": 286.6666666666667
+            "x": 96,
+            "y": 172
           }
         },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/nanlou/render-nanlou.mjs"
       }
     },
     {
-      "id": "enemy_chief_walk_04",
-      "label": "enemy_chief_walk_04",
+      "id": "enemy_nanlou_walk_04",
+      "label": "enemy_nanlou_walk_04",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_chief_walk_04.png",
-      "width": 160,
-      "height": 160,
+      "path": "runtime/enemies/enemy_nanlou_walk_04.png",
+      "width": 192,
+      "height": 192,
       "pivot": {
-        "x": 80,
-        "y": 143.33333333333334
+        "x": 96,
+        "y": 172
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_chief_walk_04.png",
+      "sourceSheet": "source/rendered2d/production/nanlou/enemy_nanlou_walk_04.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 160,
-        "h": 160
+        "w": 192,
+        "h": 192
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 160,
-        "h": 160
+        "w": 192,
+        "h": 192
       },
       "nineSlice": null,
       "mapping": "",
@@ -1681,54 +1515,48 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          0,
-          444,
-          444,
-          443
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/nanlou/walk-strip.png",
+        "sourceHash": "9f0b9fabb6b6996b9bea1cdf6f8e9fcc77859125d729d89816b9ded5ad0b1baf",
+        "approvedMaster": "source/rendered2d/production/nanlou/master.png",
+        "approvedMasterHash": "a45d914592589216fb9b581d6207587fa0dc0bc470c2aa56770ca487e8503264",
+        "outputHash": "76613d630cdce31322fcfabfc0d1462cf3c859f40f610342c1adee4957100e7d",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "0972f300ae084e6e21a41c3f16eb3559935e093b4424e73178eaf5ed7080599c",
         "normalizedCanvas": {
-          "width": 320,
-          "height": 320,
+          "width": 192,
+          "height": 192,
           "pivot": {
-            "x": 160,
-            "y": 286.6666666666667
+            "x": 96,
+            "y": 172
           }
         },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/nanlou/render-nanlou.mjs"
       }
     },
     {
-      "id": "enemy_chief_walk_05",
-      "label": "enemy_chief_walk_05",
+      "id": "enemy_nanlou_walk_05",
+      "label": "enemy_nanlou_walk_05",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_chief_walk_05.png",
-      "width": 160,
-      "height": 160,
+      "path": "runtime/enemies/enemy_nanlou_walk_05.png",
+      "width": 192,
+      "height": 192,
       "pivot": {
-        "x": 80,
-        "y": 143.33333333333334
+        "x": 96,
+        "y": 172
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_chief_walk_05.png",
+      "sourceSheet": "source/rendered2d/production/nanlou/enemy_nanlou_walk_05.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 160,
-        "h": 160
+        "w": 192,
+        "h": 192
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 160,
-        "h": 160
+        "w": 192,
+        "h": 192
       },
       "nineSlice": null,
       "mapping": "",
@@ -1740,58 +1568,52 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          444,
-          444,
-          443,
-          443
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/nanlou/walk-strip.png",
+        "sourceHash": "9f0b9fabb6b6996b9bea1cdf6f8e9fcc77859125d729d89816b9ded5ad0b1baf",
+        "approvedMaster": "source/rendered2d/production/nanlou/master.png",
+        "approvedMasterHash": "a45d914592589216fb9b581d6207587fa0dc0bc470c2aa56770ca487e8503264",
+        "outputHash": "586a06ed9d1d48d7e07e67621c67ba6ac2b7533ba8523f649f7d2757b15dd2f8",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "e80e63e7b9e667db0f5e5ffff28ce81874387895ab6420345e1fe7d3de732664",
         "normalizedCanvas": {
-          "width": 320,
-          "height": 320,
+          "width": 192,
+          "height": 192,
           "pivot": {
-            "x": 160,
-            "y": 286.6666666666667
+            "x": 96,
+            "y": 172
           }
         },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/nanlou/render-nanlou.mjs"
       }
     },
     {
-      "id": "enemy_chief_walk_06",
-      "label": "enemy_chief_walk_06",
+      "id": "enemy_rabbit_run_00",
+      "label": "enemy_rabbit_run_00",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_chief_walk_06.png",
-      "width": 160,
-      "height": 160,
+      "path": "runtime/enemies/enemy_rabbit_run_00.png",
+      "width": 128,
+      "height": 128,
       "pivot": {
-        "x": 80,
-        "y": 143.33333333333334
+        "x": 64,
+        "y": 112
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_chief_walk_06.png",
+      "sourceSheet": "source/rendered2d/production/nanlou/enemy_rabbit_run_00.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 160,
-        "h": 160
+        "w": 128,
+        "h": 128
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 160,
-        "h": 160
+        "w": 128,
+        "h": 128
       },
       "nineSlice": null,
       "mapping": "",
-      "animation": "enemy_chief_walk",
+      "animation": "enemy_button_rabbit_walk",
       "fitPadding": 0,
       "resizeMode": "stretch",
       "sampling": "Lanczos",
@@ -1799,58 +1621,52 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          887,
-          444,
-          444,
-          443
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/nanlou/rabbit-sheet.png",
+        "sourceHash": "92711ca0fa1e344ec1c530395f7088f7ec5e9103e6158faf71b613e14e689389",
+        "approvedMaster": "source/rendered2d/production/nanlou/master.png",
+        "approvedMasterHash": "a45d914592589216fb9b581d6207587fa0dc0bc470c2aa56770ca487e8503264",
+        "outputHash": "b58936d43c443c5f9722a38c742b62203bf64fbdd4ffdb82aa57bbe033853996",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "edde5e6262dd97d0e287337b34eb62c10974f91c80a9c0ee93b5c8081f7e0bb0",
         "normalizedCanvas": {
-          "width": 320,
-          "height": 320,
+          "width": 128,
+          "height": 128,
           "pivot": {
-            "x": 160,
-            "y": 286.6666666666667
+            "x": 64,
+            "y": 112
           }
         },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/nanlou/render-nanlou.mjs"
       }
     },
     {
-      "id": "enemy_chief_walk_07",
-      "label": "enemy_chief_walk_07",
+      "id": "enemy_rabbit_run_01",
+      "label": "enemy_rabbit_run_01",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_chief_walk_07.png",
-      "width": 160,
-      "height": 160,
+      "path": "runtime/enemies/enemy_rabbit_run_01.png",
+      "width": 128,
+      "height": 128,
       "pivot": {
-        "x": 80,
-        "y": 143.33333333333334
+        "x": 64,
+        "y": 112
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_chief_walk_07.png",
+      "sourceSheet": "source/rendered2d/production/nanlou/enemy_rabbit_run_01.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 160,
-        "h": 160
+        "w": 128,
+        "h": 128
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 160,
-        "h": 160
+        "w": 128,
+        "h": 128
       },
       "nineSlice": null,
       "mapping": "",
-      "animation": "enemy_chief_walk",
+      "animation": "enemy_button_rabbit_walk",
       "fitPadding": 0,
       "resizeMode": "stretch",
       "sampling": "Lanczos",
@@ -1858,54 +1674,684 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          1331,
-          444,
-          443,
-          443
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/nanlou/rabbit-sheet.png",
+        "sourceHash": "92711ca0fa1e344ec1c530395f7088f7ec5e9103e6158faf71b613e14e689389",
+        "approvedMaster": "source/rendered2d/production/nanlou/master.png",
+        "approvedMasterHash": "a45d914592589216fb9b581d6207587fa0dc0bc470c2aa56770ca487e8503264",
+        "outputHash": "d7862c4c83063e1cd35e90da924675f530c97c826a57642f99e0b18a945f099e",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "4458844d0541b27a04da9f45d480af88eed597975c8206586f73a674ab35f088",
         "normalizedCanvas": {
-          "width": 320,
-          "height": 320,
+          "width": 128,
+          "height": 128,
           "pivot": {
-            "x": 160,
-            "y": 286.6666666666667
+            "x": 64,
+            "y": 112
           }
         },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/nanlou/render-nanlou.mjs"
       }
     },
     {
-      "id": "enemy_commander_walk_00",
-      "label": "enemy_commander_walk_00",
+      "id": "enemy_rabbit_run_02",
+      "label": "enemy_rabbit_run_02",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_commander_walk_00.png",
-      "width": 164,
-      "height": 164,
+      "path": "runtime/enemies/enemy_rabbit_run_02.png",
+      "width": 128,
+      "height": 128,
       "pivot": {
-        "x": 82,
-        "y": 146.91666666666666
+        "x": 64,
+        "y": 112
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_commander_walk_00.png",
+      "sourceSheet": "source/rendered2d/production/nanlou/enemy_rabbit_run_02.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 164,
-        "h": 164
+        "w": 128,
+        "h": 128
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 164,
-        "h": 164
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_button_rabbit_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/nanlou/rabbit-sheet.png",
+        "sourceHash": "92711ca0fa1e344ec1c530395f7088f7ec5e9103e6158faf71b613e14e689389",
+        "approvedMaster": "source/rendered2d/production/nanlou/master.png",
+        "approvedMasterHash": "a45d914592589216fb9b581d6207587fa0dc0bc470c2aa56770ca487e8503264",
+        "outputHash": "2fb0e1d7feec4b8b74ab0a10928532ff48b21eab89f0ea9cf2593a9459eff14d",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 128,
+          "height": 128,
+          "pivot": {
+            "x": 64,
+            "y": 112
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/nanlou/render-nanlou.mjs"
+      }
+    },
+    {
+      "id": "enemy_rabbit_run_03",
+      "label": "enemy_rabbit_run_03",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_rabbit_run_03.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/nanlou/enemy_rabbit_run_03.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_button_rabbit_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/nanlou/rabbit-sheet.png",
+        "sourceHash": "92711ca0fa1e344ec1c530395f7088f7ec5e9103e6158faf71b613e14e689389",
+        "approvedMaster": "source/rendered2d/production/nanlou/master.png",
+        "approvedMasterHash": "a45d914592589216fb9b581d6207587fa0dc0bc470c2aa56770ca487e8503264",
+        "outputHash": "0680212c5f401600c1f83c20bfc3244e8757ed2a2e5fe4097caaaafddad278c2",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 128,
+          "height": 128,
+          "pivot": {
+            "x": 64,
+            "y": 112
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/nanlou/render-nanlou.mjs"
+      }
+    },
+    {
+      "id": "enemy_nanlou_idle",
+      "label": "enemy_nanlou_idle",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_nanlou_idle.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/nanlou/enemy_nanlou_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_chief_throw",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/nanlou/boss-throw-sheet.png",
+        "sourceHash": "6a1376dba486900ea6d6cac885c8e38f962b30c41f1eeadf6eab4bbf2ea7c7e2",
+        "approvedMaster": "source/rendered2d/production/nanlou/master.png",
+        "approvedMasterHash": "a45d914592589216fb9b581d6207587fa0dc0bc470c2aa56770ca487e8503264",
+        "outputHash": "08a4378182b1862822ff76306f1521ff2331a5d11687d31c40d38ee9a511c438",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/nanlou/render-nanlou.mjs"
+      }
+    },
+    {
+      "id": "enemy_nanlou_open",
+      "label": "enemy_nanlou_open",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_nanlou_open.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/nanlou/enemy_nanlou_open.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_chief_throw",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/nanlou/boss-throw-sheet.png",
+        "sourceHash": "6a1376dba486900ea6d6cac885c8e38f962b30c41f1eeadf6eab4bbf2ea7c7e2",
+        "approvedMaster": "source/rendered2d/production/nanlou/master.png",
+        "approvedMasterHash": "a45d914592589216fb9b581d6207587fa0dc0bc470c2aa56770ca487e8503264",
+        "outputHash": "eee8408b9f49afcf55cde58c3100cbbef554ac7d68a5cf9a4f247d78d1723d92",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/nanlou/render-nanlou.mjs"
+      }
+    },
+    {
+      "id": "enemy_nanlou_grab",
+      "label": "enemy_nanlou_grab",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_nanlou_grab.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/nanlou/enemy_nanlou_grab.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_chief_throw",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/nanlou/boss-throw-sheet.png",
+        "sourceHash": "6a1376dba486900ea6d6cac885c8e38f962b30c41f1eeadf6eab4bbf2ea7c7e2",
+        "approvedMaster": "source/rendered2d/production/nanlou/master.png",
+        "approvedMasterHash": "a45d914592589216fb9b581d6207587fa0dc0bc470c2aa56770ca487e8503264",
+        "outputHash": "7232ef7f440eb2170932028333307c0a2c4da0fe67eaa07179f3cf6fee4771fd",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/nanlou/render-nanlou.mjs"
+      }
+    },
+    {
+      "id": "enemy_nanlou_windup",
+      "label": "enemy_nanlou_windup",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_nanlou_windup.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/nanlou/enemy_nanlou_windup.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_chief_throw",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/nanlou/boss-throw-sheet.png",
+        "sourceHash": "6a1376dba486900ea6d6cac885c8e38f962b30c41f1eeadf6eab4bbf2ea7c7e2",
+        "approvedMaster": "source/rendered2d/production/nanlou/master.png",
+        "approvedMasterHash": "a45d914592589216fb9b581d6207587fa0dc0bc470c2aa56770ca487e8503264",
+        "outputHash": "296d80e871916618bac42a150e21d529825123ea347b6e1239281c0af5ac444b",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/nanlou/render-nanlou.mjs"
+      }
+    },
+    {
+      "id": "enemy_nanlou_release",
+      "label": "enemy_nanlou_release",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_nanlou_release.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/nanlou/enemy_nanlou_release.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_chief_throw",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/nanlou/boss-throw-sheet.png",
+        "sourceHash": "6a1376dba486900ea6d6cac885c8e38f962b30c41f1eeadf6eab4bbf2ea7c7e2",
+        "approvedMaster": "source/rendered2d/production/nanlou/master.png",
+        "approvedMasterHash": "a45d914592589216fb9b581d6207587fa0dc0bc470c2aa56770ca487e8503264",
+        "outputHash": "450804066bb35b51aca0ee23c3bddd1d62cb769fa4e13fab16e33d94b62ef981",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/nanlou/render-nanlou.mjs"
+      }
+    },
+    {
+      "id": "enemy_nanlou_recover",
+      "label": "enemy_nanlou_recover",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_nanlou_recover.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/nanlou/enemy_nanlou_recover.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_chief_throw",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/nanlou/boss-throw-sheet.png",
+        "sourceHash": "6a1376dba486900ea6d6cac885c8e38f962b30c41f1eeadf6eab4bbf2ea7c7e2",
+        "approvedMaster": "source/rendered2d/production/nanlou/master.png",
+        "approvedMasterHash": "a45d914592589216fb9b581d6207587fa0dc0bc470c2aa56770ca487e8503264",
+        "outputHash": "ecaa6a4d3ea909ce23f89be42cb18bf85597f4bdc0f2373ab80e28216b08514c",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/nanlou/render-nanlou.mjs"
+      }
+    },
+    {
+      "id": "enemy_rabbit_hold",
+      "label": "enemy_rabbit_hold",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_rabbit_hold.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/nanlou/enemy_rabbit_hold.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_button_rabbit_air",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/nanlou/rabbit-sheet.png",
+        "sourceHash": "92711ca0fa1e344ec1c530395f7088f7ec5e9103e6158faf71b613e14e689389",
+        "approvedMaster": "source/rendered2d/production/nanlou/master.png",
+        "approvedMasterHash": "a45d914592589216fb9b581d6207587fa0dc0bc470c2aa56770ca487e8503264",
+        "outputHash": "22067c7ada271534c98b6538f92130ae11f5f029363ff64082a2353bb1385900",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 128,
+          "height": 128,
+          "pivot": {
+            "x": 64,
+            "y": 112
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/nanlou/render-nanlou.mjs"
+      }
+    },
+    {
+      "id": "enemy_rabbit_flight",
+      "label": "enemy_rabbit_flight",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_rabbit_flight.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/nanlou/enemy_rabbit_flight.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_button_rabbit_air",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/nanlou/rabbit-sheet.png",
+        "sourceHash": "92711ca0fa1e344ec1c530395f7088f7ec5e9103e6158faf71b613e14e689389",
+        "approvedMaster": "source/rendered2d/production/nanlou/master.png",
+        "approvedMasterHash": "a45d914592589216fb9b581d6207587fa0dc0bc470c2aa56770ca487e8503264",
+        "outputHash": "19684021db4c04e9081e75b257b6cfc50536fac36c690530c8f3a2e7050f1760",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 128,
+          "height": 128,
+          "pivot": {
+            "x": 64,
+            "y": 112
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/nanlou/render-nanlou.mjs"
+      }
+    },
+    {
+      "id": "enemy_rabbit_land",
+      "label": "enemy_rabbit_land",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_rabbit_land.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/nanlou/enemy_rabbit_land.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_button_rabbit_air",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/nanlou/rabbit-sheet.png",
+        "sourceHash": "92711ca0fa1e344ec1c530395f7088f7ec5e9103e6158faf71b613e14e689389",
+        "approvedMaster": "source/rendered2d/production/nanlou/master.png",
+        "approvedMasterHash": "a45d914592589216fb9b581d6207587fa0dc0bc470c2aa56770ca487e8503264",
+        "outputHash": "187df421e0e0f5c8254620588c16963cc3de05f8c2f188f098e9f28b99c11a36",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 128,
+          "height": 128,
+          "pivot": {
+            "x": 64,
+            "y": 112
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/nanlou/render-nanlou.mjs"
+      }
+    },
+    {
+      "id": "enemy_rabbit_bounce",
+      "label": "enemy_rabbit_bounce",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_rabbit_bounce.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 112
+      },
+      "sourceSheet": "source/rendered2d/production/nanlou/enemy_rabbit_bounce.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_button_rabbit_air",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/nanlou/rabbit-sheet.png",
+        "sourceHash": "92711ca0fa1e344ec1c530395f7088f7ec5e9103e6158faf71b613e14e689389",
+        "approvedMaster": "source/rendered2d/production/nanlou/master.png",
+        "approvedMasterHash": "a45d914592589216fb9b581d6207587fa0dc0bc470c2aa56770ca487e8503264",
+        "outputHash": "9d0ba68b6c6cb24b7b39dfbc7038a466792f1234e0e328ff8eb634c041022ebe",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 128,
+          "height": 128,
+          "pivot": {
+            "x": 64,
+            "y": 112
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/nanlou/render-nanlou.mjs"
+      }
+    },
+    {
+      "id": "enemy_princess_walk_00",
+      "label": "enemy_princess_walk_00",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_princess_walk_00.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/night-princess/sprites/princess_walk_00.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
       },
       "nineSlice": null,
       "mapping": "",
@@ -1917,54 +2363,48 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          0,
-          0,
-          444,
-          444
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/night-princess/source/walk-sheet-final.png",
+        "sourceHash": "d7f7e8813a909381d10c924786b9437b57944a68b9043cfd06fdb17e1e4f10c3",
+        "approvedMaster": "source/rendered2d/production/night-princess/source/approved-concept.png",
+        "approvedMasterHash": "c45c24b70564a5107cff82dcb11b9fc82cb7e35711736e3af5a60c058bb8a68b",
+        "outputHash": "c0628ef99f37cc22e99425edd4f7e966a016a06b1087772eeaf310ef0ea30b2a",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "e85ba5670b130378959fd02e070cad239e35a30f1146e25fd40766950a9eb6c3",
         "normalizedCanvas": {
-          "width": 328,
-          "height": 328,
+          "width": 192,
+          "height": 192,
           "pivot": {
-            "x": 164,
-            "y": 293.8333333333333
+            "x": 96,
+            "y": 172
           }
         },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/night-princess/build-sprites.py"
       }
     },
     {
-      "id": "enemy_commander_walk_01",
-      "label": "enemy_commander_walk_01",
+      "id": "enemy_princess_walk_01",
+      "label": "enemy_princess_walk_01",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_commander_walk_01.png",
-      "width": 164,
-      "height": 164,
+      "path": "runtime/enemies/enemy_princess_walk_01.png",
+      "width": 192,
+      "height": 192,
       "pivot": {
-        "x": 82,
-        "y": 146.91666666666666
+        "x": 96,
+        "y": 172
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_commander_walk_01.png",
+      "sourceSheet": "source/rendered2d/production/night-princess/sprites/princess_walk_01.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 164,
-        "h": 164
+        "w": 192,
+        "h": 192
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 164,
-        "h": 164
+        "w": 192,
+        "h": 192
       },
       "nineSlice": null,
       "mapping": "",
@@ -1976,54 +2416,48 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          444,
-          0,
-          443,
-          444
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/night-princess/source/walk-sheet-final.png",
+        "sourceHash": "d7f7e8813a909381d10c924786b9437b57944a68b9043cfd06fdb17e1e4f10c3",
+        "approvedMaster": "source/rendered2d/production/night-princess/source/approved-concept.png",
+        "approvedMasterHash": "c45c24b70564a5107cff82dcb11b9fc82cb7e35711736e3af5a60c058bb8a68b",
+        "outputHash": "6362da1519fe570e76a50d5ee068b53bcca4a63aef199e68607e14c2ab43408e",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "c15ae94598fb3a2c5896f705f04398f9189e1dc23fd7e779549a16bc30f86a01",
         "normalizedCanvas": {
-          "width": 328,
-          "height": 328,
+          "width": 192,
+          "height": 192,
           "pivot": {
-            "x": 164,
-            "y": 293.8333333333333
+            "x": 96,
+            "y": 172
           }
         },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/night-princess/build-sprites.py"
       }
     },
     {
-      "id": "enemy_commander_walk_02",
-      "label": "enemy_commander_walk_02",
+      "id": "enemy_princess_walk_02",
+      "label": "enemy_princess_walk_02",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_commander_walk_02.png",
-      "width": 164,
-      "height": 164,
+      "path": "runtime/enemies/enemy_princess_walk_02.png",
+      "width": 192,
+      "height": 192,
       "pivot": {
-        "x": 82,
-        "y": 146.91666666666666
+        "x": 96,
+        "y": 172
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_commander_walk_02.png",
+      "sourceSheet": "source/rendered2d/production/night-princess/sprites/princess_walk_02.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 164,
-        "h": 164
+        "w": 192,
+        "h": 192
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 164,
-        "h": 164
+        "w": 192,
+        "h": 192
       },
       "nineSlice": null,
       "mapping": "",
@@ -2035,54 +2469,48 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          887,
-          0,
-          444,
-          444
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/night-princess/source/walk-sheet-final.png",
+        "sourceHash": "d7f7e8813a909381d10c924786b9437b57944a68b9043cfd06fdb17e1e4f10c3",
+        "approvedMaster": "source/rendered2d/production/night-princess/source/approved-concept.png",
+        "approvedMasterHash": "c45c24b70564a5107cff82dcb11b9fc82cb7e35711736e3af5a60c058bb8a68b",
+        "outputHash": "7672d180325a8962b53e4bf37e147d902720b363b65b548ebb1e951b201000b7",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "46e4dbe7714f3106862ec45eae8d16051dea98d8a1aa9d6981d89ebbeb13915a",
         "normalizedCanvas": {
-          "width": 328,
-          "height": 328,
+          "width": 192,
+          "height": 192,
           "pivot": {
-            "x": 164,
-            "y": 293.8333333333333
+            "x": 96,
+            "y": 172
           }
         },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/night-princess/build-sprites.py"
       }
     },
     {
-      "id": "enemy_commander_walk_03",
-      "label": "enemy_commander_walk_03",
+      "id": "enemy_princess_walk_03",
+      "label": "enemy_princess_walk_03",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_commander_walk_03.png",
-      "width": 164,
-      "height": 164,
+      "path": "runtime/enemies/enemy_princess_walk_03.png",
+      "width": 192,
+      "height": 192,
       "pivot": {
-        "x": 82,
-        "y": 146.91666666666666
+        "x": 96,
+        "y": 172
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_commander_walk_03.png",
+      "sourceSheet": "source/rendered2d/production/night-princess/sprites/princess_walk_03.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 164,
-        "h": 164
+        "w": 192,
+        "h": 192
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 164,
-        "h": 164
+        "w": 192,
+        "h": 192
       },
       "nineSlice": null,
       "mapping": "",
@@ -2094,54 +2522,48 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          1331,
-          0,
-          443,
-          444
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/night-princess/source/walk-sheet-final.png",
+        "sourceHash": "d7f7e8813a909381d10c924786b9437b57944a68b9043cfd06fdb17e1e4f10c3",
+        "approvedMaster": "source/rendered2d/production/night-princess/source/approved-concept.png",
+        "approvedMasterHash": "c45c24b70564a5107cff82dcb11b9fc82cb7e35711736e3af5a60c058bb8a68b",
+        "outputHash": "cd8773e59d17e30114e8182c77a1aa500dcb4a0ac9775c5a9bcc996ead5d9f6f",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "a819b4b74bce17d409e97c60753670dcf290e8534481faa7afb8229791234b15",
         "normalizedCanvas": {
-          "width": 328,
-          "height": 328,
+          "width": 192,
+          "height": 192,
           "pivot": {
-            "x": 164,
-            "y": 293.8333333333333
+            "x": 96,
+            "y": 172
           }
         },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/night-princess/build-sprites.py"
       }
     },
     {
-      "id": "enemy_commander_walk_04",
-      "label": "enemy_commander_walk_04",
+      "id": "enemy_princess_walk_04",
+      "label": "enemy_princess_walk_04",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_commander_walk_04.png",
-      "width": 164,
-      "height": 164,
+      "path": "runtime/enemies/enemy_princess_walk_04.png",
+      "width": 192,
+      "height": 192,
       "pivot": {
-        "x": 82,
-        "y": 146.91666666666666
+        "x": 96,
+        "y": 172
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_commander_walk_04.png",
+      "sourceSheet": "source/rendered2d/production/night-princess/sprites/princess_walk_04.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 164,
-        "h": 164
+        "w": 192,
+        "h": 192
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 164,
-        "h": 164
+        "w": 192,
+        "h": 192
       },
       "nineSlice": null,
       "mapping": "",
@@ -2153,54 +2575,48 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          0,
-          444,
-          444,
-          443
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/night-princess/source/walk-sheet-final.png",
+        "sourceHash": "d7f7e8813a909381d10c924786b9437b57944a68b9043cfd06fdb17e1e4f10c3",
+        "approvedMaster": "source/rendered2d/production/night-princess/source/approved-concept.png",
+        "approvedMasterHash": "c45c24b70564a5107cff82dcb11b9fc82cb7e35711736e3af5a60c058bb8a68b",
+        "outputHash": "05d16c0ff4060524cea51bd309d3276f9c9e31295bd329382a7de79687062d77",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "c32b1eb8c2274bcf4d79b7758eb85bc0994db93b0a607f40597b0944015784c3",
         "normalizedCanvas": {
-          "width": 328,
-          "height": 328,
+          "width": 192,
+          "height": 192,
           "pivot": {
-            "x": 164,
-            "y": 293.8333333333333
+            "x": 96,
+            "y": 172
           }
         },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/night-princess/build-sprites.py"
       }
     },
     {
-      "id": "enemy_commander_walk_05",
-      "label": "enemy_commander_walk_05",
+      "id": "enemy_princess_walk_05",
+      "label": "enemy_princess_walk_05",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_commander_walk_05.png",
-      "width": 164,
-      "height": 164,
+      "path": "runtime/enemies/enemy_princess_walk_05.png",
+      "width": 192,
+      "height": 192,
       "pivot": {
-        "x": 82,
-        "y": 146.91666666666666
+        "x": 96,
+        "y": 172
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_commander_walk_05.png",
+      "sourceSheet": "source/rendered2d/production/night-princess/sprites/princess_walk_05.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 164,
-        "h": 164
+        "w": 192,
+        "h": 192
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 164,
-        "h": 164
+        "w": 192,
+        "h": 192
       },
       "nineSlice": null,
       "mapping": "",
@@ -2212,58 +2628,1430 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          444,
-          444,
-          443,
-          443
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/night-princess/source/walk-passing-options.png",
+        "sourceHash": "ded7f69dd4724d2e5e7f045541571d3bfb34c08079b3d66c0c2cbe6a44b6036e",
+        "approvedMaster": "source/rendered2d/production/night-princess/source/approved-concept.png",
+        "approvedMasterHash": "c45c24b70564a5107cff82dcb11b9fc82cb7e35711736e3af5a60c058bb8a68b",
+        "outputHash": "27b786cc30a7c13c60d5a423e22e701138b2930ae3e2c406e15bcab3d8187339",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "af9f625edfd3c8baf1976eb0fd67b484d680ee1a0e6f95a14dc98f455ec2886f",
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/night-princess/build-sprites.py"
+      }
+    },
+    {
+      "id": "enemy_princess_cast_idle",
+      "label": "enemy_princess_cast_idle",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_princess_cast_idle.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/night-princess/sprites/princess_cast_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_princess_cast",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/night-princess/source/cast-sheet.png",
+        "sourceHash": "d3d414a7d88b78804bee0592f047245ec7b8f1ae167c872a0b0d465750aa174f",
+        "approvedMaster": "source/rendered2d/production/night-princess/source/approved-concept.png",
+        "approvedMasterHash": "c45c24b70564a5107cff82dcb11b9fc82cb7e35711736e3af5a60c058bb8a68b",
+        "outputHash": "899b85eef76236307c0798dd12aa35332564b50bb0c9be2ffd5a368cceb05fd2",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/night-princess/build-sprites.py"
+      }
+    },
+    {
+      "id": "enemy_princess_cast_windup",
+      "label": "enemy_princess_cast_windup",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_princess_cast_windup.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/night-princess/sprites/princess_cast_windup.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_princess_cast",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/night-princess/source/cast-sheet.png",
+        "sourceHash": "d3d414a7d88b78804bee0592f047245ec7b8f1ae167c872a0b0d465750aa174f",
+        "approvedMaster": "source/rendered2d/production/night-princess/source/approved-concept.png",
+        "approvedMasterHash": "c45c24b70564a5107cff82dcb11b9fc82cb7e35711736e3af5a60c058bb8a68b",
+        "outputHash": "6c9ec1e02a8d88d95a4c3fa259ed96ece5c17e81a0b0682a6818345a6d5a0298",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/night-princess/build-sprites.py"
+      }
+    },
+    {
+      "id": "enemy_princess_cast_pucker",
+      "label": "enemy_princess_cast_pucker",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_princess_cast_pucker.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/night-princess/sprites/princess_cast_pucker.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_princess_cast",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/night-princess/source/cast-sheet.png",
+        "sourceHash": "d3d414a7d88b78804bee0592f047245ec7b8f1ae167c872a0b0d465750aa174f",
+        "approvedMaster": "source/rendered2d/production/night-princess/source/approved-concept.png",
+        "approvedMasterHash": "c45c24b70564a5107cff82dcb11b9fc82cb7e35711736e3af5a60c058bb8a68b",
+        "outputHash": "f2a07bbcaa4eb437194762d8abb5b04e4d8ee49a9c61f6625f6c9798e84e499a",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/night-princess/build-sprites.py"
+      }
+    },
+    {
+      "id": "enemy_princess_cast_release",
+      "label": "enemy_princess_cast_release",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_princess_cast_release.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/night-princess/sprites/princess_cast_release.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_princess_cast",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/night-princess/source/cast-sheet.png",
+        "sourceHash": "d3d414a7d88b78804bee0592f047245ec7b8f1ae167c872a0b0d465750aa174f",
+        "approvedMaster": "source/rendered2d/production/night-princess/source/approved-concept.png",
+        "approvedMasterHash": "c45c24b70564a5107cff82dcb11b9fc82cb7e35711736e3af5a60c058bb8a68b",
+        "outputHash": "b5a74cc12347e320055ff516e0261b1abf2881095c156795942d94a4ba71926c",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/night-princess/build-sprites.py"
+      }
+    },
+    {
+      "id": "enemy_princess_cast_follow",
+      "label": "enemy_princess_cast_follow",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_princess_cast_follow.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/night-princess/sprites/princess_cast_follow.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_princess_cast",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/night-princess/source/cast-sheet.png",
+        "sourceHash": "d3d414a7d88b78804bee0592f047245ec7b8f1ae167c872a0b0d465750aa174f",
+        "approvedMaster": "source/rendered2d/production/night-princess/source/approved-concept.png",
+        "approvedMasterHash": "c45c24b70564a5107cff82dcb11b9fc82cb7e35711736e3af5a60c058bb8a68b",
+        "outputHash": "57bf84f6557775b3c30d13edfba9f94e9ac1ad854655ad231356be393b4b6e41",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/night-princess/build-sprites.py"
+      }
+    },
+    {
+      "id": "enemy_princess_cast_recover",
+      "label": "enemy_princess_cast_recover",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_princess_cast_recover.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/night-princess/sprites/princess_cast_recover.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_princess_cast",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/night-princess/source/cast-sheet.png",
+        "sourceHash": "d3d414a7d88b78804bee0592f047245ec7b8f1ae167c872a0b0d465750aa174f",
+        "approvedMaster": "source/rendered2d/production/night-princess/source/approved-concept.png",
+        "approvedMasterHash": "c45c24b70564a5107cff82dcb11b9fc82cb7e35711736e3af5a60c058bb8a68b",
+        "outputHash": "30a01c64d55e1bb1d3340eea0904522ab14421dcdee6155df306fd3d96e9dd48",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/night-princess/build-sprites.py"
+      }
+    },
+    {
+      "id": "fx_princess_kiss",
+      "label": "fx_princess_kiss",
+      "category": "effects",
+      "categoryLabel": "effects",
+      "path": "runtime/effects/fx_princess_kiss.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 48
+      },
+      "sourceSheet": "source/rendered2d/production/night-princess/effects/kiss_projectile.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/night-princess/source/kiss-reference.png",
+        "sourceHash": "29f671e13e9e4e807d0c2e83e6bef47af353884939594ad0c29dd42d8802d034",
+        "approvedMaster": "source/rendered2d/production/night-princess/source/approved-concept.png",
+        "approvedMasterHash": "c45c24b70564a5107cff82dcb11b9fc82cb7e35711736e3af5a60c058bb8a68b",
+        "outputHash": "61e5c7b468209c850c0e2cf5f0dad1956acf66024edfdfa8869f38fd48d8be85",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 96,
+          "height": 96,
+          "pivot": {
+            "x": 48,
+            "y": 48
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/night-princess/build-sprites.py"
+      }
+    },
+    {
+      "id": "fx_princess_charm",
+      "label": "fx_princess_charm",
+      "category": "effects",
+      "categoryLabel": "effects",
+      "path": "runtime/effects/fx_princess_charm.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 48
+      },
+      "sourceSheet": "source/rendered2d/production/night-princess/effects/charm_status.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/night-princess/source/kiss-reference.png",
+        "sourceHash": "29f671e13e9e4e807d0c2e83e6bef47af353884939594ad0c29dd42d8802d034",
+        "approvedMaster": "source/rendered2d/production/night-princess/source/approved-concept.png",
+        "approvedMasterHash": "c45c24b70564a5107cff82dcb11b9fc82cb7e35711736e3af5a60c058bb8a68b",
+        "outputHash": "13b850a24b2922c3a81c5642ac6624bcd0d2b2f8380c436e18055b19d36f588e",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 96,
+          "height": 96,
+          "pivot": {
+            "x": 48,
+            "y": 48
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/night-princess/build-sprites.py"
+      }
+    },
+    {
+      "id": "fx_princess_hit_00",
+      "label": "fx_princess_hit_00",
+      "category": "effects",
+      "categoryLabel": "effects",
+      "path": "runtime/effects/fx_princess_hit_00.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 48
+      },
+      "sourceSheet": "source/rendered2d/production/night-princess/effects/charm_hit_00.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "fx_princess_hit",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/night-princess/source/kiss-reference.png",
+        "sourceHash": "29f671e13e9e4e807d0c2e83e6bef47af353884939594ad0c29dd42d8802d034",
+        "approvedMaster": "source/rendered2d/production/night-princess/source/approved-concept.png",
+        "approvedMasterHash": "c45c24b70564a5107cff82dcb11b9fc82cb7e35711736e3af5a60c058bb8a68b",
+        "outputHash": "245acbf91c2e4f9af945503889fca262eff21dc1378d1ddcca02655faee6d1fc",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 96,
+          "height": 96,
+          "pivot": {
+            "x": 48,
+            "y": 48
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/night-princess/build-sprites.py"
+      }
+    },
+    {
+      "id": "fx_princess_hit_01",
+      "label": "fx_princess_hit_01",
+      "category": "effects",
+      "categoryLabel": "effects",
+      "path": "runtime/effects/fx_princess_hit_01.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 48
+      },
+      "sourceSheet": "source/rendered2d/production/night-princess/effects/charm_hit_01.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "fx_princess_hit",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/night-princess/source/kiss-reference.png",
+        "sourceHash": "29f671e13e9e4e807d0c2e83e6bef47af353884939594ad0c29dd42d8802d034",
+        "approvedMaster": "source/rendered2d/production/night-princess/source/approved-concept.png",
+        "approvedMasterHash": "c45c24b70564a5107cff82dcb11b9fc82cb7e35711736e3af5a60c058bb8a68b",
+        "outputHash": "2e4fed1dd0e5b0be74603188dc60720f0f1f21e00b2835ff5226658c6c7112ef",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 96,
+          "height": 96,
+          "pivot": {
+            "x": 48,
+            "y": 48
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/night-princess/build-sprites.py"
+      }
+    },
+    {
+      "id": "fx_princess_hit_02",
+      "label": "fx_princess_hit_02",
+      "category": "effects",
+      "categoryLabel": "effects",
+      "path": "runtime/effects/fx_princess_hit_02.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 48
+      },
+      "sourceSheet": "source/rendered2d/production/night-princess/effects/charm_hit_02.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "fx_princess_hit",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/night-princess/source/kiss-reference.png",
+        "sourceHash": "29f671e13e9e4e807d0c2e83e6bef47af353884939594ad0c29dd42d8802d034",
+        "approvedMaster": "source/rendered2d/production/night-princess/source/approved-concept.png",
+        "approvedMasterHash": "c45c24b70564a5107cff82dcb11b9fc82cb7e35711736e3af5a60c058bb8a68b",
+        "outputHash": "6f0d78e79b8060932773f33237d06f9ca79e7aa906d04af5b9b83ef5b2c08bcc",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 96,
+          "height": 96,
+          "pivot": {
+            "x": 48,
+            "y": 48
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/night-princess/build-sprites.py"
+      }
+    },
+    {
+      "id": "fx_princess_hit_03",
+      "label": "fx_princess_hit_03",
+      "category": "effects",
+      "categoryLabel": "effects",
+      "path": "runtime/effects/fx_princess_hit_03.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 48
+      },
+      "sourceSheet": "source/rendered2d/production/night-princess/effects/charm_hit_03.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "fx_princess_hit",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/night-princess/source/kiss-reference.png",
+        "sourceHash": "29f671e13e9e4e807d0c2e83e6bef47af353884939594ad0c29dd42d8802d034",
+        "approvedMaster": "source/rendered2d/production/night-princess/source/approved-concept.png",
+        "approvedMasterHash": "c45c24b70564a5107cff82dcb11b9fc82cb7e35711736e3af5a60c058bb8a68b",
+        "outputHash": "868c4f0869c673b41171106e81716ae485636b87fc690d4eabf2963b7a949bc3",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 96,
+          "height": 96,
+          "pivot": {
+            "x": 48,
+            "y": 48
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/night-princess/build-sprites.py"
+      }
+    },
+    {
+      "id": "fx_princess_hit_04",
+      "label": "fx_princess_hit_04",
+      "category": "effects",
+      "categoryLabel": "effects",
+      "path": "runtime/effects/fx_princess_hit_04.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 48
+      },
+      "sourceSheet": "source/rendered2d/production/night-princess/effects/charm_hit_04.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "fx_princess_hit",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/night-princess/source/kiss-reference.png",
+        "sourceHash": "29f671e13e9e4e807d0c2e83e6bef47af353884939594ad0c29dd42d8802d034",
+        "approvedMaster": "source/rendered2d/production/night-princess/source/approved-concept.png",
+        "approvedMasterHash": "c45c24b70564a5107cff82dcb11b9fc82cb7e35711736e3af5a60c058bb8a68b",
+        "outputHash": "c1a34f0078bc8993559508b44b45e5015e3a30ffe22c473824d86a2c51c4f374",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 96,
+          "height": 96,
+          "pivot": {
+            "x": 48,
+            "y": 48
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/night-princess/build-sprites.py"
+      }
+    },
+    {
+      "id": "enemy_stump_walk_00",
+      "label": "enemy_stump_walk_00",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_stump_walk_00.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/stump/sprites/enemy_stump_walk_00.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_wolfking_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/stump/source/walk-sheet.png",
+        "sourceHash": "15bfcb45e17d5e11e93f70b4717ef5ed92dc768f516404ce1e0fc48571521e35",
+        "approvedMaster": "source/rendered2d/production/stump/source/approved-concept.png",
+        "approvedMasterHash": "76ec31a341f69c4e9b59cffc5dd9b1a75439db34725f38c9c03fb807450c1d43",
+        "outputHash": "7307817ecf0389c90e48ccaa21114b6af3ead717be3869199203cdf967c8e13e",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/stump/build-sprites.py"
+      }
+    },
+    {
+      "id": "enemy_stump_walk_01",
+      "label": "enemy_stump_walk_01",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_stump_walk_01.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/stump/sprites/enemy_stump_walk_01.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_wolfking_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/stump/source/walk-sheet.png",
+        "sourceHash": "15bfcb45e17d5e11e93f70b4717ef5ed92dc768f516404ce1e0fc48571521e35",
+        "approvedMaster": "source/rendered2d/production/stump/source/approved-concept.png",
+        "approvedMasterHash": "76ec31a341f69c4e9b59cffc5dd9b1a75439db34725f38c9c03fb807450c1d43",
+        "outputHash": "492db24043c8d5b92d6e05a2f6c4d7bc62341f83a82732e207277b1246b9cb16",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/stump/build-sprites.py"
+      }
+    },
+    {
+      "id": "enemy_stump_walk_02",
+      "label": "enemy_stump_walk_02",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_stump_walk_02.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/stump/sprites/enemy_stump_walk_02.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_wolfking_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/stump/source/walk-sheet.png",
+        "sourceHash": "15bfcb45e17d5e11e93f70b4717ef5ed92dc768f516404ce1e0fc48571521e35",
+        "approvedMaster": "source/rendered2d/production/stump/source/approved-concept.png",
+        "approvedMasterHash": "76ec31a341f69c4e9b59cffc5dd9b1a75439db34725f38c9c03fb807450c1d43",
+        "outputHash": "883d3666475774976f6f6dd3028e7fcda523cfee85c3db79b50cbb3b16cdbc13",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/stump/build-sprites.py"
+      }
+    },
+    {
+      "id": "enemy_stump_walk_03",
+      "label": "enemy_stump_walk_03",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_stump_walk_03.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/stump/sprites/enemy_stump_walk_03.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_wolfking_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/stump/source/walk-sheet.png",
+        "sourceHash": "15bfcb45e17d5e11e93f70b4717ef5ed92dc768f516404ce1e0fc48571521e35",
+        "approvedMaster": "source/rendered2d/production/stump/source/approved-concept.png",
+        "approvedMasterHash": "76ec31a341f69c4e9b59cffc5dd9b1a75439db34725f38c9c03fb807450c1d43",
+        "outputHash": "6e28efee86aef330f5bfdb5d8b8f52490e293e478b1b5f58884665c08d508ca2",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/stump/build-sprites.py"
+      }
+    },
+    {
+      "id": "enemy_stump_walk_04",
+      "label": "enemy_stump_walk_04",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_stump_walk_04.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/stump/sprites/enemy_stump_walk_04.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_wolfking_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/stump/source/walk-sheet.png",
+        "sourceHash": "15bfcb45e17d5e11e93f70b4717ef5ed92dc768f516404ce1e0fc48571521e35",
+        "approvedMaster": "source/rendered2d/production/stump/source/approved-concept.png",
+        "approvedMasterHash": "76ec31a341f69c4e9b59cffc5dd9b1a75439db34725f38c9c03fb807450c1d43",
+        "outputHash": "38e8c07e0d840ad553bf0cb77ca504740626b6234763fc9a1c4b49f9f1be70da",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/stump/build-sprites.py"
+      }
+    },
+    {
+      "id": "enemy_stump_walk_05",
+      "label": "enemy_stump_walk_05",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_stump_walk_05.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/stump/sprites/enemy_stump_walk_05.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_wolfking_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/stump/source/walk-sheet.png",
+        "sourceHash": "15bfcb45e17d5e11e93f70b4717ef5ed92dc768f516404ce1e0fc48571521e35",
+        "approvedMaster": "source/rendered2d/production/stump/source/approved-concept.png",
+        "approvedMasterHash": "76ec31a341f69c4e9b59cffc5dd9b1a75439db34725f38c9c03fb807450c1d43",
+        "outputHash": "9e767699abff0bd585dd02130b1c22ef0a114af3da9a23840eba0086e5b5115d",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/stump/build-sprites.py"
+      }
+    },
+    {
+      "id": "enemy_stump_cast_idle",
+      "label": "enemy_stump_cast_idle",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_stump_cast_idle.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/stump/sprites/enemy_stump_cast_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_stump_cast",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/stump/source/cast-sheet.png",
+        "sourceHash": "be24ac7f61903076043702ce5da26ea317f9ff87ca54db463a52650cf7b6e408",
+        "approvedMaster": "source/rendered2d/production/stump/source/approved-concept.png",
+        "approvedMasterHash": "76ec31a341f69c4e9b59cffc5dd9b1a75439db34725f38c9c03fb807450c1d43",
+        "outputHash": "a87f14436cf8e188aaea4e9f94639be65311fffbfac02fa545684eae6800b47e",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/stump/build-sprites.py"
+      }
+    },
+    {
+      "id": "enemy_stump_cast_brace",
+      "label": "enemy_stump_cast_brace",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_stump_cast_brace.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/stump/sprites/enemy_stump_cast_brace.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_stump_cast",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/stump/source/cast-sheet.png",
+        "sourceHash": "be24ac7f61903076043702ce5da26ea317f9ff87ca54db463a52650cf7b6e408",
+        "approvedMaster": "source/rendered2d/production/stump/source/approved-concept.png",
+        "approvedMasterHash": "76ec31a341f69c4e9b59cffc5dd9b1a75439db34725f38c9c03fb807450c1d43",
+        "outputHash": "24c5a629e6dc2b6bf1272ca5df21e9b7b24b26de54b3b2684f00e01456dee4fe",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/stump/build-sprites.py"
+      }
+    },
+    {
+      "id": "enemy_stump_cast_dig",
+      "label": "enemy_stump_cast_dig",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_stump_cast_dig.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/stump/sprites/enemy_stump_cast_dig.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_stump_cast",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/stump/source/cast-sheet.png",
+        "sourceHash": "be24ac7f61903076043702ce5da26ea317f9ff87ca54db463a52650cf7b6e408",
+        "approvedMaster": "source/rendered2d/production/stump/source/approved-concept.png",
+        "approvedMasterHash": "76ec31a341f69c4e9b59cffc5dd9b1a75439db34725f38c9c03fb807450c1d43",
+        "outputHash": "5ac87d28d54ecf8050151c28433c7e32529b4e6e60e8915ca085d0a69d380867",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/stump/build-sprites.py"
+      }
+    },
+    {
+      "id": "enemy_stump_cast_release",
+      "label": "enemy_stump_cast_release",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_stump_cast_release.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/stump/sprites/enemy_stump_cast_release.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_stump_cast",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/stump/source/cast-sheet.png",
+        "sourceHash": "be24ac7f61903076043702ce5da26ea317f9ff87ca54db463a52650cf7b6e408",
+        "approvedMaster": "source/rendered2d/production/stump/source/approved-concept.png",
+        "approvedMasterHash": "76ec31a341f69c4e9b59cffc5dd9b1a75439db34725f38c9c03fb807450c1d43",
+        "outputHash": "d07d75e4cfb026a68f393077b875f59f1dc53481f0b07d1e314ad1b3f9e06207",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/stump/build-sprites.py"
+      }
+    },
+    {
+      "id": "enemy_stump_cast_sweep",
+      "label": "enemy_stump_cast_sweep",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_stump_cast_sweep.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/stump/sprites/enemy_stump_cast_sweep.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_stump_cast",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/stump/source/cast-sheet.png",
+        "sourceHash": "be24ac7f61903076043702ce5da26ea317f9ff87ca54db463a52650cf7b6e408",
+        "approvedMaster": "source/rendered2d/production/stump/source/approved-concept.png",
+        "approvedMasterHash": "76ec31a341f69c4e9b59cffc5dd9b1a75439db34725f38c9c03fb807450c1d43",
+        "outputHash": "7bcf0fde16181657ca43ec392efc3fcf0d68b30e8284652a8ecb23ce3830588b",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/stump/build-sprites.py"
+      }
+    },
+    {
+      "id": "enemy_stump_cast_settle",
+      "label": "enemy_stump_cast_settle",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_stump_cast_settle.png",
+      "width": 192,
+      "height": 192,
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "sourceSheet": "source/rendered2d/production/stump/sprites/enemy_stump_cast_settle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 192,
+        "h": 192
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_stump_cast",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/stump/source/cast-sheet.png",
+        "sourceHash": "be24ac7f61903076043702ce5da26ea317f9ff87ca54db463a52650cf7b6e408",
+        "approvedMaster": "source/rendered2d/production/stump/source/approved-concept.png",
+        "approvedMasterHash": "76ec31a341f69c4e9b59cffc5dd9b1a75439db34725f38c9c03fb807450c1d43",
+        "outputHash": "8dd46183ae32c80833afbc171b31cad59064b316486be1d62d9df91b9e650eaa",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 192,
+          "height": 192,
+          "pivot": {
+            "x": 96,
+            "y": 172
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/stump/build-sprites.py"
+      }
+    },
+    {
+      "id": "fx_stump_mud_left",
+      "label": "fx_stump_mud_left",
+      "category": "effects",
+      "categoryLabel": "effects",
+      "path": "runtime/effects/fx_stump_mud_left.png",
+      "width": 328,
+      "height": 296,
+      "pivot": {
+        "x": 164,
+        "y": 148
+      },
+      "sourceSheet": "source/rendered2d/production/stump/effects/fx_stump_mud_left.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 328,
+        "h": 296
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 328,
+        "h": 296
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/stump/source/approved-mud.png",
+        "sourceHash": "4f13edcf6fea7a4ae12379934749149e4b4986f836917c4b71a0b5108269770f",
+        "approvedMaster": "source/rendered2d/production/stump/source/approved-concept.png",
+        "approvedMasterHash": "76ec31a341f69c4e9b59cffc5dd9b1a75439db34725f38c9c03fb807450c1d43",
+        "outputHash": "bf7dc229cc25b4a1c90401ced611d359358c540f2f6fda2b46dd28124ef00f78",
+        "fullCanvas": true,
         "normalizedCanvas": {
           "width": 328,
-          "height": 328,
+          "height": 296,
           "pivot": {
             "x": 164,
-            "y": 293.8333333333333
+            "y": 148
           }
         },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/stump/build-sprites.py"
       }
     },
     {
-      "id": "enemy_commander_walk_06",
-      "label": "enemy_commander_walk_06",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_commander_walk_06.png",
-      "width": 164,
-      "height": 164,
+      "id": "fx_stump_mud_center",
+      "label": "fx_stump_mud_center",
+      "category": "effects",
+      "categoryLabel": "effects",
+      "path": "runtime/effects/fx_stump_mud_center.png",
+      "width": 248,
+      "height": 173,
       "pivot": {
-        "x": 82,
-        "y": 146.91666666666666
+        "x": 124,
+        "y": 86.5
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_commander_walk_06.png",
+      "sourceSheet": "source/rendered2d/production/stump/effects/fx_stump_mud_center.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 164,
-        "h": 164
+        "w": 248,
+        "h": 173
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 164,
-        "h": 164
+        "w": 248,
+        "h": 173
       },
       "nineSlice": null,
       "mapping": "",
-      "animation": "enemy_commander_walk",
+      "animation": null,
       "fitPadding": 0,
       "resizeMode": "stretch",
       "sampling": "Lanczos",
@@ -2271,559 +4059,75 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          887,
-          444,
-          444,
-          443
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/stump/source/approved-mud.png",
+        "sourceHash": "4f13edcf6fea7a4ae12379934749149e4b4986f836917c4b71a0b5108269770f",
+        "approvedMaster": "source/rendered2d/production/stump/source/approved-concept.png",
+        "approvedMasterHash": "76ec31a341f69c4e9b59cffc5dd9b1a75439db34725f38c9c03fb807450c1d43",
+        "outputHash": "784f7fb0954f79841e9c3961df964ddd54475b0e854b30a873d4a3c5c335ec05",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "bb395a85c51b16bc148e287aa8f02e2b0d479836ba7b6d3e372abda813992aa1",
+        "normalizedCanvas": {
+          "width": 248,
+          "height": 173,
+          "pivot": {
+            "x": 124,
+            "y": 86.5
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/stump/build-sprites.py"
+      }
+    },
+    {
+      "id": "fx_stump_mud_right",
+      "label": "fx_stump_mud_right",
+      "category": "effects",
+      "categoryLabel": "effects",
+      "path": "runtime/effects/fx_stump_mud_right.png",
+      "width": 328,
+      "height": 277,
+      "pivot": {
+        "x": 164,
+        "y": 138.5
+      },
+      "sourceSheet": "source/rendered2d/production/stump/effects/fx_stump_mud_right.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 328,
+        "h": 277
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 328,
+        "h": 277
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/stump/source/approved-mud.png",
+        "sourceHash": "4f13edcf6fea7a4ae12379934749149e4b4986f836917c4b71a0b5108269770f",
+        "approvedMaster": "source/rendered2d/production/stump/source/approved-concept.png",
+        "approvedMasterHash": "76ec31a341f69c4e9b59cffc5dd9b1a75439db34725f38c9c03fb807450c1d43",
+        "outputHash": "ed4fb9877f7d1b84f2ebfb022ad2fe5c6b5d832c01fbc22a1aee97f12940442d",
+        "fullCanvas": true,
         "normalizedCanvas": {
           "width": 328,
-          "height": 328,
+          "height": 277,
           "pivot": {
             "x": 164,
-            "y": 293.8333333333333
+            "y": 138.5
           }
         },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
-      }
-    },
-    {
-      "id": "enemy_commander_walk_07",
-      "label": "enemy_commander_walk_07",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_commander_walk_07.png",
-      "width": 164,
-      "height": 164,
-      "pivot": {
-        "x": 82,
-        "y": 146.91666666666666
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_commander_walk_07.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 164,
-        "h": 164
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 164,
-        "h": 164
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_commander_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          1331,
-          444,
-          443,
-          443
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "0ff0ef776d6ea356c32d4d4e94c15ef2148284eb646dc9095e571db0cef81267",
-        "normalizedCanvas": {
-          "width": 328,
-          "height": 328,
-          "pivot": {
-            "x": 164,
-            "y": 293.8333333333333
-          }
-        },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
-      }
-    },
-    {
-      "id": "enemy_wolfking_walk_00",
-      "label": "enemy_wolfking_walk_00",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_wolfking_walk_00.png",
-      "width": 160,
-      "height": 160,
-      "pivot": {
-        "x": 80,
-        "y": 143.33333333333334
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_wolfking_walk_00.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 160,
-        "h": 160
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 160,
-        "h": 160
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_wolfking_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          0,
-          0,
-          444,
-          444
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "52566aecaf96e25ea03257d13449eab9e84013b3701bd53e5a0e47204ea93a63",
-        "normalizedCanvas": {
-          "width": 320,
-          "height": 320,
-          "pivot": {
-            "x": 160,
-            "y": 286.6666666666667
-          }
-        },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
-      }
-    },
-    {
-      "id": "enemy_wolfking_walk_01",
-      "label": "enemy_wolfking_walk_01",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_wolfking_walk_01.png",
-      "width": 160,
-      "height": 160,
-      "pivot": {
-        "x": 80,
-        "y": 143.33333333333334
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_wolfking_walk_01.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 160,
-        "h": 160
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 160,
-        "h": 160
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_wolfking_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          444,
-          0,
-          443,
-          444
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "379bc21b167fcd119f145cea25af7c48feb13511474f1680f3a50df01c51ace7",
-        "normalizedCanvas": {
-          "width": 320,
-          "height": 320,
-          "pivot": {
-            "x": 160,
-            "y": 286.6666666666667
-          }
-        },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
-      }
-    },
-    {
-      "id": "enemy_wolfking_walk_02",
-      "label": "enemy_wolfking_walk_02",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_wolfking_walk_02.png",
-      "width": 160,
-      "height": 160,
-      "pivot": {
-        "x": 80,
-        "y": 143.33333333333334
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_wolfking_walk_02.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 160,
-        "h": 160
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 160,
-        "h": 160
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_wolfking_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          887,
-          0,
-          444,
-          444
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "29a1c1939536fa8bbbee24a5028c29692939010a5adb517c928612377cc865b3",
-        "normalizedCanvas": {
-          "width": 320,
-          "height": 320,
-          "pivot": {
-            "x": 160,
-            "y": 286.6666666666667
-          }
-        },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
-      }
-    },
-    {
-      "id": "enemy_wolfking_walk_03",
-      "label": "enemy_wolfking_walk_03",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_wolfking_walk_03.png",
-      "width": 160,
-      "height": 160,
-      "pivot": {
-        "x": 80,
-        "y": 143.33333333333334
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_wolfking_walk_03.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 160,
-        "h": 160
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 160,
-        "h": 160
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_wolfking_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          1331,
-          0,
-          443,
-          444
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "cd46f0e5fd75e0fb545bbed5d3b7cdda731f82c91077375d8853e20408ab60e4",
-        "normalizedCanvas": {
-          "width": 320,
-          "height": 320,
-          "pivot": {
-            "x": 160,
-            "y": 286.6666666666667
-          }
-        },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
-      }
-    },
-    {
-      "id": "enemy_wolfking_walk_04",
-      "label": "enemy_wolfking_walk_04",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_wolfking_walk_04.png",
-      "width": 160,
-      "height": 160,
-      "pivot": {
-        "x": 80,
-        "y": 143.33333333333334
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_wolfking_walk_04.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 160,
-        "h": 160
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 160,
-        "h": 160
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_wolfking_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          0,
-          444,
-          444,
-          443
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "955e11014f23c1cce2b09339112f5a1c9e4a681dd4bdcba84329f536cea7619b",
-        "normalizedCanvas": {
-          "width": 320,
-          "height": 320,
-          "pivot": {
-            "x": 160,
-            "y": 286.6666666666667
-          }
-        },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
-      }
-    },
-    {
-      "id": "enemy_wolfking_walk_05",
-      "label": "enemy_wolfking_walk_05",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_wolfking_walk_05.png",
-      "width": 160,
-      "height": 160,
-      "pivot": {
-        "x": 80,
-        "y": 143.33333333333334
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_wolfking_walk_05.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 160,
-        "h": 160
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 160,
-        "h": 160
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_wolfking_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          444,
-          444,
-          443,
-          443
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "f55550865e49cb1f83e988e7702d78d885beb97261f5d43af2ee4d79cd9a3cf6",
-        "normalizedCanvas": {
-          "width": 320,
-          "height": 320,
-          "pivot": {
-            "x": 160,
-            "y": 286.6666666666667
-          }
-        },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
-      }
-    },
-    {
-      "id": "enemy_wolfking_walk_06",
-      "label": "enemy_wolfking_walk_06",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_wolfking_walk_06.png",
-      "width": 160,
-      "height": 160,
-      "pivot": {
-        "x": 80,
-        "y": 143.33333333333334
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_wolfking_walk_06.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 160,
-        "h": 160
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 160,
-        "h": 160
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_wolfking_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          887,
-          444,
-          444,
-          443
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "87052bf35806808d1d89ba14c8567e7d96a24726255bd7c86a096bcb181a8fdf",
-        "normalizedCanvas": {
-          "width": 320,
-          "height": 320,
-          "pivot": {
-            "x": 160,
-            "y": 286.6666666666667
-          }
-        },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
-      }
-    },
-    {
-      "id": "enemy_wolfking_walk_07",
-      "label": "enemy_wolfking_walk_07",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_wolfking_walk_07.png",
-      "width": 160,
-      "height": 160,
-      "pivot": {
-        "x": 80,
-        "y": 143.33333333333334
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_wolfking_walk_07.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 160,
-        "h": 160
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 160,
-        "h": 160
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_wolfking_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          1331,
-          444,
-          443,
-          443
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "18a78236d57ea8a0d8bd4f29d11ef7267e5678c73752a5e26163c63f078622a3",
-        "normalizedCanvas": {
-          "width": 320,
-          "height": 320,
-          "pivot": {
-            "x": 160,
-            "y": 286.6666666666667
-          }
-        },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/stump/build-sprites.py"
       }
     },
     {
@@ -44924,7 +46228,7 @@
       "height": 142,
       "pivot": {
         "x": 222.5,
-        "y": 71.0
+        "y": 71
       },
       "sourceSheet": "source/rendered2d/production/laohu521/sign-521.png",
       "sourceRect": {
@@ -45091,17 +46395,15 @@
       {
         "id": "enemy_disruptor_walk",
         "frameIds": [
-          "enemy_disruptor_walk_00",
-          "enemy_disruptor_walk_01",
-          "enemy_disruptor_walk_02",
-          "enemy_disruptor_walk_03",
-          "enemy_disruptor_walk_04",
-          "enemy_disruptor_walk_05"
+          "enemy_cattail_walk_00",
+          "enemy_cattail_walk_01",
+          "enemy_cattail_walk_02",
+          "enemy_cattail_walk_03"
         ],
-        "frameCount": 6,
-        "fps": 9,
+        "frameCount": 4,
+        "fps": 6,
         "loop": true,
-        "restFrame": "enemy_disruptor_walk_00",
+        "restFrame": "enemy_cattail_walk_00",
         "category": "enemies",
         "mapping": "enemy_disruptor",
         "canvas": {
@@ -45114,97 +46416,249 @@
         },
         "clock": "battle",
         "trimPolicy": "atlas_trim_restore_source_canvas",
-        "stridePixels": 35
+        "stridePixels": 44.65125000000001
       },
       {
         "id": "enemy_chief_walk",
         "frameIds": [
-          "enemy_chief_walk_00",
-          "enemy_chief_walk_01",
-          "enemy_chief_walk_02",
-          "enemy_chief_walk_03",
-          "enemy_chief_walk_04",
-          "enemy_chief_walk_05",
-          "enemy_chief_walk_06",
-          "enemy_chief_walk_07"
+          "enemy_nanlou_walk_00",
+          "enemy_nanlou_walk_01",
+          "enemy_nanlou_walk_02",
+          "enemy_nanlou_walk_03",
+          "enemy_nanlou_walk_04",
+          "enemy_nanlou_walk_05"
         ],
-        "frameCount": 8,
-        "fps": 12,
+        "frameCount": 6,
+        "fps": 4,
         "loop": true,
-        "restFrame": "enemy_chief_walk_00",
+        "restFrame": "enemy_nanlou_walk_00",
         "category": "enemies",
         "mapping": "enemy_chief",
         "canvas": {
-          "w": 160,
-          "h": 160
+          "w": 192,
+          "h": 192
         },
         "pivot": {
-          "x": 80,
-          "y": 143.33333333333334
+          "x": 96,
+          "y": 172
         },
         "clock": "battle",
         "trimPolicy": "atlas_trim_restore_source_canvas",
-        "stridePixels": 54.400000000000006
+        "stridePixels": 29.53846153846154
+      },
+      {
+        "id": "enemy_button_rabbit_walk",
+        "frameIds": [
+          "enemy_rabbit_run_00",
+          "enemy_rabbit_run_01",
+          "enemy_rabbit_run_02",
+          "enemy_rabbit_run_03"
+        ],
+        "frameCount": 4,
+        "fps": 9,
+        "loop": true,
+        "restFrame": "enemy_rabbit_run_00",
+        "category": "enemies",
+        "mapping": "enemy_button_rabbit",
+        "canvas": {
+          "w": 128,
+          "h": 128
+        },
+        "pivot": {
+          "x": 64,
+          "y": 112
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "stridePixels": 114.21538461538462
+      },
+      {
+        "id": "enemy_chief_throw",
+        "frameIds": [
+          "enemy_nanlou_idle",
+          "enemy_nanlou_open",
+          "enemy_nanlou_grab",
+          "enemy_nanlou_windup",
+          "enemy_nanlou_release",
+          "enemy_nanlou_recover"
+        ],
+        "frameCount": 6,
+        "fps": 4,
+        "loop": false,
+        "restFrame": "enemy_nanlou_idle",
+        "category": "enemy-actions",
+        "mapping": "enemy_chief",
+        "canvas": {
+          "w": 192,
+          "h": 192
+        },
+        "pivot": {
+          "x": 96,
+          "y": 172
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas"
+      },
+      {
+        "id": "enemy_button_rabbit_air",
+        "frameIds": [
+          "enemy_rabbit_hold",
+          "enemy_rabbit_flight",
+          "enemy_rabbit_land",
+          "enemy_rabbit_bounce"
+        ],
+        "frameCount": 4,
+        "fps": 9,
+        "loop": false,
+        "restFrame": "enemy_rabbit_hold",
+        "category": "enemy-actions",
+        "mapping": "enemy_button_rabbit",
+        "canvas": {
+          "w": 128,
+          "h": 128
+        },
+        "pivot": {
+          "x": 64,
+          "y": 112
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas"
       },
       {
         "id": "enemy_commander_walk",
         "frameIds": [
-          "enemy_commander_walk_00",
-          "enemy_commander_walk_01",
-          "enemy_commander_walk_02",
-          "enemy_commander_walk_03",
-          "enemy_commander_walk_04",
-          "enemy_commander_walk_05",
-          "enemy_commander_walk_06",
-          "enemy_commander_walk_07"
+          "enemy_princess_walk_00",
+          "enemy_princess_walk_01",
+          "enemy_princess_walk_02",
+          "enemy_princess_walk_03",
+          "enemy_princess_walk_04",
+          "enemy_princess_walk_05"
         ],
-        "frameCount": 8,
-        "fps": 12,
+        "frameCount": 6,
+        "fps": 6,
         "loop": true,
-        "restFrame": "enemy_commander_walk_00",
+        "restFrame": "enemy_princess_walk_00",
         "category": "enemies",
         "mapping": "enemy_commander",
         "canvas": {
-          "w": 164,
-          "h": 164
+          "w": 192,
+          "h": 192
         },
         "pivot": {
-          "x": 82,
-          "y": 146.91666666666666
+          "x": 96,
+          "y": 172
         },
         "clock": "battle",
         "trimPolicy": "atlas_trim_restore_source_canvas",
-        "stridePixels": 55.760000000000005
+        "stridePixels": 21.6
+      },
+      {
+        "id": "enemy_princess_cast",
+        "frameIds": [
+          "enemy_princess_cast_idle",
+          "enemy_princess_cast_windup",
+          "enemy_princess_cast_pucker",
+          "enemy_princess_cast_release",
+          "enemy_princess_cast_follow",
+          "enemy_princess_cast_recover"
+        ],
+        "frameCount": 6,
+        "fps": 6,
+        "loop": false,
+        "restFrame": "enemy_princess_cast_idle",
+        "category": "enemy-actions",
+        "mapping": "enemy_commander",
+        "canvas": {
+          "w": 192,
+          "h": 192
+        },
+        "pivot": {
+          "x": 96,
+          "y": 172
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas"
+      },
+      {
+        "id": "fx_princess_hit",
+        "frameIds": [
+          "fx_princess_hit_00",
+          "fx_princess_hit_01",
+          "fx_princess_hit_02",
+          "fx_princess_hit_03",
+          "fx_princess_hit_04"
+        ],
+        "frameCount": 5,
+        "fps": 20,
+        "loop": false,
+        "restFrame": "fx_princess_hit_00",
+        "category": "effects",
+        "mapping": "enemy_commander",
+        "canvas": {
+          "w": 96,
+          "h": 96
+        },
+        "pivot": {
+          "x": 48,
+          "y": 48
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas"
       },
       {
         "id": "enemy_wolfking_walk",
         "frameIds": [
-          "enemy_wolfking_walk_00",
-          "enemy_wolfking_walk_01",
-          "enemy_wolfking_walk_02",
-          "enemy_wolfking_walk_03",
-          "enemy_wolfking_walk_04",
-          "enemy_wolfking_walk_05",
-          "enemy_wolfking_walk_06",
-          "enemy_wolfking_walk_07"
+          "enemy_stump_walk_00",
+          "enemy_stump_walk_01",
+          "enemy_stump_walk_02",
+          "enemy_stump_walk_03",
+          "enemy_stump_walk_04",
+          "enemy_stump_walk_05"
         ],
-        "frameCount": 8,
-        "fps": 12,
+        "frameCount": 6,
+        "fps": 4,
         "loop": true,
-        "restFrame": "enemy_wolfking_walk_00",
+        "restFrame": "enemy_stump_walk_00",
         "category": "enemies",
         "mapping": "enemy_wolfking",
         "canvas": {
-          "w": 160,
-          "h": 160
+          "w": 192,
+          "h": 192
         },
         "pivot": {
-          "x": 80,
-          "y": 143.33333333333334
+          "x": 96,
+          "y": 172
         },
         "clock": "battle",
         "trimPolicy": "atlas_trim_restore_source_canvas",
-        "stridePixels": 62.400000000000006
+        "stridePixels": 19.2
+      },
+      {
+        "id": "enemy_stump_cast",
+        "frameIds": [
+          "enemy_stump_cast_idle",
+          "enemy_stump_cast_brace",
+          "enemy_stump_cast_dig",
+          "enemy_stump_cast_release",
+          "enemy_stump_cast_sweep",
+          "enemy_stump_cast_settle"
+        ],
+        "frameCount": 6,
+        "fps": 4,
+        "loop": false,
+        "restFrame": "enemy_stump_cast_idle",
+        "category": "enemy-actions",
+        "mapping": "enemy_wolfking",
+        "canvas": {
+          "w": 192,
+          "h": 192
+        },
+        "pivot": {
+          "x": 96,
+          "y": 172
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas"
       },
       {
         "id": "enemy_tuskking_walk",
@@ -48175,7 +49629,8 @@
       "enemy_commander": "DOWN",
       "enemy_wolfking": "DOWN",
       "enemy_tuskking": "DOWN",
-      "enemy_shaman": "DOWN"
+      "enemy_shaman": "DOWN",
+      "enemy_button_rabbit": "DOWN"
     }
   },
   "externalAssets": []

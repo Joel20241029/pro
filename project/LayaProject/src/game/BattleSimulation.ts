@@ -20,7 +20,10 @@ import { ErnanSortie, ernanDamage, spiced, type ErnanHit } from "./ErnanSortie";
 import { HERO_BALANCE, ZHAO } from "../config/ZhaoHeroConfig";
 import { appearanceSeed, APPEARANCE_DOMAIN } from "./EnemySeed";
 import { COMBAT, EXPANDED_DEFENSE, expandedOrdinaryHealth, FIXED_NIGHT, isDenseWave, REINFORCED_NIGHT, HERO_PRESSURE, heroCombatMode, heroPressureAction, heroPressureScales, straightHeroEffects, type HeroCombatMode, usesFixedNightStats, usesHeroPressure, usesSlowSiege, usesSustainedCombat, usesWallApproach, slowSiegeHealth, sustainedCombatHealth, wallApproachHealth, WAVE, WAVE_RHYTHM, HIGH_HEALTH_NIGHT_SCALE, DOUBLE_HEALTH_NIGHT_SCALE, INCREASED_HEALTH_NIGHT_SCALE } from "../config/DefenseConfig";
-import { ENDLESS_ENEMY_HEALTH, endlessEnemyMaxHp, FIXED_ENEMY_MOTION, HEAVY_ORDINARY, LIZARD_CHARGE, QUICK_ENEMY_SPEED, REDUCED_ENEMY_MOVEMENT } from "../config/EnemyConfig";
+import { BUTTON_RABBIT_KIND, ENDLESS_ENEMY_HEALTH, endlessEnemyMaxHp, FIXED_ENEMY_MOTION, HEAVY_ORDINARY, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, QUICK_ENEMY_SPEED, REDUCED_ENEMY_MOVEMENT, STUMP_BOSS } from "../config/EnemyConfig";
+import { NanlouToss, type NanlouBossState } from "./NanlouToss";
+import { PrincessCharm, type PrincessCast } from "./PrincessCharm";
+import { StumpMud, type StumpCast } from "./StumpMud";
 import { NIGHT_PACE, PERCENT_COMBAT_RULES_V1, nightPace, usesPercentCombat } from "../config/RuleConfig";
 import { PATROL } from "../config/PatrolConfig";
 import { HERO, HERO_UNIFIED_WALK, SONGLEI } from "../config/HeroConfig";
@@ -59,6 +62,10 @@ export interface Enemy {
     walkDistance: number;
     /** 冲锋只在本次出场尝试一次，时间点由战斗重演生成。 */
     lizardCharge?: { start: number; dash: number; end: number } | "spent";
+    nanlou?: NanlouBossState;
+    princess?: PrincessCast;
+    stump?: StumpCast;
+    rabbitLandingThrough?: number;
     hp: number;
     maxHp: number;
     speed: number;
@@ -81,6 +88,12 @@ export interface Enemy {
     zhaiyiWeakness?: { until: number; percent?: number };
     born: number;
     summoned: number;
+}
+/** 守夜攻速和塔顶受扰表现使用同一逻辑足点及范围。 */
+export function enemyDisruptsTower(enemy: Enemy, tower: RoadPoint): boolean {
+    if (enemy.hp <= 0 || !ENEMIES[enemy.kind].disrupt) return false;
+    const foot = enemyPoint(enemy);
+    return Math.hypot(foot.x - tower.x, foot.y - tower.y) <= COMBAT.disruptRange;
 }
 export interface Shot {
     tower: number;
@@ -174,6 +187,9 @@ export class BattleSimulation {
     private readonly protectZhaoReturn: boolean;
     private readonly percentCombat: boolean;
     private readonly lizardChargeTicks?: { windup: number; dash: number };
+    readonly nanlouToss?: NanlouToss;
+    readonly princessCharm?: PrincessCharm;
+    readonly stumpMud?: StumpMud;
     constructor(state: GameState, private readonly tasks?: DailyTaskCombat, public testGateInvulnerable = false, zhouboTransformTrial = false) {
         if (state.phase !== "NIGHT" || !state.wave || !state.night)
             throw new Error("缺少已保存的战前状态");
@@ -191,6 +207,9 @@ export class BattleSimulation {
         this.unifiedHeroMovement = state.night.heroMovementRules === HERO_UNIFIED_WALK;
         this.rebalanced = state.wave.rhythm === WAVE_RHYTHM.rebalanced || state.wave.rhythm === WAVE_RHYTHM.cardTuned;
         this.road = roadFor(state.night.roadVersion);
+        if (state.night.nanlouBossRules === NANLOU_BOSS.rule) this.nanlouToss = new NanlouToss(this.normalPace, this.road);
+        if (state.night.princessBossRules === PRINCESS_BOSS.rule) this.princessCharm = new PrincessCharm(this.normalPace, state.rng.world);
+        if (state.night.stumpBossRules === STUMP_BOSS.rule) this.stumpMud = new StumpMud(this.normalPace);
         this.protectZhaoReturn = isSixTowerRoad(this.road);
         const expanded = usesExpandedDefense(state);
         if (expanded || state.night.roadVersion === STRAIGHT_ROAD_V2)
@@ -377,7 +396,7 @@ export class BattleSimulation {
             this.zhao?.atGate === true || this.ernan?.atGate === true || this.zhaiyi?.atGate === true || this.erbai?.atGate === true;
     }
     get operators() { return this.base.towers.map(t => t.operator); }
-    get pendingCount() { return this.base.wave!.entries.length - this.cursor + this.queued.length; }
+    get pendingCount() { return this.base.wave!.entries.length - this.cursor + this.queued.length + (this.nanlouToss?.flights.length ?? 0); }
     get tacticCooldownTicks() { return this.tactics.length ? this.cooldownFor(this.tactics[0].id) : 0; }
     get canCastTactic() { return this.tactics.length > 0 && this.canCast(this.tactics[0].id); }
     get mindLocked() { return !this.outcome && this.bellTicks > 0 && this.tactic?.effect === "MIND_LOCK"; }
@@ -578,11 +597,8 @@ export class BattleSimulation {
     private towerChargeSpeed(at: RoadPoint, speed: number, tick: number) {
         if (tick < this.tick + this.bellTicks && this.tactic?.effect === "ATTACK_SPEED") speed *= this.tactic.multiplier;
         if (this.base.night!.hungry) speed *= RULE.hungerSpeed;
-        if (this.enemies.some(e => {
-            if (e.hp <= 0 || !ENEMIES[e.kind].disrupt) return false;
-            const pos = enemyPoint(e);
-            return Math.hypot(pos.x - at.x, pos.y - at.y) <= COMBAT.disruptRange;
-        })) speed *= this.rebalanced ? BATTLE_BALANCE.wave.disruptRate : RULE.disruptSpeed;
+        if (this.enemies.some(enemy => enemyDisruptsTower(enemy, at)))
+            speed *= this.rebalanced ? BATTLE_BALANCE.wave.disruptRate : RULE.disruptSpeed;
         return speed;
     }
 
@@ -608,7 +624,12 @@ export class BattleSimulation {
         return hits;
     }
     reassign(index: number, id: string | null) { assignOperator(this.base, index, id); }
-    private spawn(kind: EnemyKind, progress: number, seed: number) {
+    private spawn(kind: EnemyKind, progress: number, seed: number, fixedLane?: number) {
+        const rabbit = kind === BUTTON_RABBIT_KIND;
+        const statKind = rabbit ? NANLOU_BOSS.fastestOrdinary : kind;
+        const nanlou = kind === NANLOU_BOSS.kind ? this.nanlouToss : undefined;
+        const princess = kind === PRINCESS_BOSS.kind ? this.princessCharm : undefined;
+        const stump = kind === STUMP_BOSS.kind ? this.stumpMud : undefined;
         const data = ENEMIES[kind], { affix, ordinaryHealthPercent, rhythm } = this.base.wave!;
         const healthScale = data.boss ? 1 : ordinaryHealthPercent / 100;
         const difficulty = this.waveDifficulty;
@@ -639,20 +660,27 @@ export class BattleSimulation {
             ? Math.round(sustainedHp * HIGH_HEALTH_NIGHT_SCALE) : sustainedHp;
         const doubleHp = doubled ? highHp * DOUBLE_HEALTH_NIGHT_SCALE : highHp;
         const stagedHealth = current && this.base.night!.enemyHealthGrowth === ENDLESS_ENEMY_HEALTH.rule;
-        const maxHp = stagedHealth ? endlessEnemyMaxHp(kind, day, affixHealth) : balance ? Math.max(1, Math.round(sustainedHp * balanceAtNight(day,
+        const scaledHp = stagedHealth ? endlessEnemyMaxHp(statKind, day, affixHealth, nanlou ? NANLOU_BOSS.debutHp : undefined) : balance ? Math.max(1, Math.round(sustainedHp * balanceAtNight(day,
             data.boss ? balance.bossHealth : balance.ordinaryHealth))) : increased ? doubleHp * INCREASED_HEALTH_NIGHT_SCALE : doubleHp;
+        const maxHp = rabbit ? Math.max(1, Math.round(scaledHp * NANLOU_BOSS.rabbitHealthRatio)) : scaledHp;
         const hp = this.zhouLoveWeakensSpawns ? Math.max(1, Math.floor(maxHp * this.tacticNumbers.love.spawnHealth / 100)) : maxHp;
         const seq = this.seq++;
-        const roadLane = this.entranceRandom ? this.entranceRandom.next() / STRAIGHT_ROAD.seedSpan - .5
+        const roadLane = fixedLane ?? (this.entranceRandom ? this.entranceRandom.next() / STRAIGHT_ROAD.seedSpan - .5
             : this.base.night!.roadVersion === STRAIGHT_ROAD_V1 ? straightRoadLane(this.base.rng.world, day, seq)
-            : this.base.night!.spreadEnemyFormation ? spreadRoadLane(seq) : undefined;
+            : this.base.night!.spreadEnemyFormation ? spreadRoadLane(seq) : undefined);
         const affixSpeed = affix === "FAST" ? balance?.fastSpeed ?? COMBAT.fastSpeed :
             affix === "STURDY" ? balance?.sturdySpeed ?? COMBAT.sturdySpeed : 1;
-        const speed = this.fixedMovement ? (this.percentCombat ? QUICK_ENEMY_SPEED[kind] : FIXED_ENEMY_MOTION[kind].speed) / this.normalPace
+        const speed = this.fixedMovement ? (this.percentCombat ? QUICK_ENEMY_SPEED[statKind] : FIXED_ENEMY_MOTION[statKind].speed) / this.normalPace
             : baseSpeed * speedScale * affixSpeed;
-        const spawnSpeed = this.base.night!.enemyMovementRules === REDUCED_ENEMY_MOVEMENT.rule ? speed * REDUCED_ENEMY_MOVEMENT.speedScale : speed;
+        const spawnSpeed = nanlou ? NANLOU_BOSS.walkSpeed / this.normalPace : princess ? PRINCESS_BOSS.walkSpeed / this.normalPace :
+            stump ? STUMP_BOSS.walkSpeed / this.normalPace :
+            this.base.night!.enemyMovementRules === REDUCED_ENEMY_MOVEMENT.rule ? speed * REDUCED_ENEMY_MOVEMENT.speedScale : speed;
         this.enemies.push({ seq, kind, appearanceSeed: seed, progress, roadLane, roadVersion: this.base.night!.roadVersion,
             walkDistance: 0, hp, maxHp, speed: spawnSpeed, slow: 0, slowTicks: 0, born: this.tick, summoned: 0 });
+        if (nanlou) this.enemies[this.enemies.length - 1].nanlou = nanlou.bossAt(this.tick);
+        if (princess) this.enemies[this.enemies.length - 1].princess = princess.bossAt(this.tick);
+        if (stump) this.enemies[this.enemies.length - 1].stump = stump.bossAt(this.tick);
+        if (rabbit) this.enemies[this.enemies.length - 1].rabbitLandingThrough = this.tick + this.nanlouToss!.settle;
         if (this.zhao?.returnToSpawn) this.enemies[this.enemies.length - 1].spawnProgress = progress;
         if (this.poison) this.infect(seq);
     }
@@ -668,7 +696,11 @@ export class BattleSimulation {
         }
         const scheduler = this.scheduler;
         const director = scheduler instanceof HeroFieldDirector ? scheduler : null;
-        if (this.mengzhaoyi?.awaitingTotemSite && director) {
+        const charm = this.princessCharm;
+        const active = charm ? this.deployedHeroes : [];
+        charm?.land(this.tick, active);
+        const charmed = (id: HeroChoice) => !!charm?.mark(id, this.tick);
+        if (this.mengzhaoyi?.awaitingTotemSite && director && !charmed(MENGZHAOYI.actorId)) {
             const companion = this.mengzhaoyi.reservesSummonSite ? this.xuchao?.summonSite :
                 this.xuchao && this.xuchao.spawnProgress(this.tick) >= 1 ? this.xuchao.summonFieldActor.position : undefined;
             const occupied = director.totemOccupants(this.zhoubo?.transformedAt != null, companion);
@@ -680,7 +712,7 @@ export class BattleSimulation {
         while (this.cursor < entries.length && entries[this.cursor].tick <= this.tick)
             this.queued.push({ ...entries[this.cursor++], progress: 0 });
         for (const e of this.enemies)
-            if (ENEMIES[e.kind].summon && e.summoned < RULE.summonTicks.length && this.tick - e.born >= RULE.summonTicks[e.summoned]) {
+            if (!e.nanlou && ENEMIES[e.kind].summon && e.summoned < RULE.summonTicks.length && this.tick - e.born >= RULE.summonTicks[e.summoned]) {
                 e.summoned++;
                 for (let child = 0; child < 2; child++) this.queued.push({ kind: "enemy_raider", progress: e.progress, appearanceSeed: appearanceSeed(APPEARANCE_DOMAIN.summon, e.appearanceSeed, e.summoned, child) });
             }
@@ -688,6 +720,7 @@ export class BattleSimulation {
             const q = this.queued.shift()!;
             this.spawn(q.kind, q.progress, q.appearanceSeed);
         }
+        this.nanlouToss?.land(this.tick, flight => this.spawn(BUTTON_RABBIT_KIND, flight.progress, flight.seed, flight.lane));
         const existingSlow = new Set(this.enemies.filter(e => e.slowTicks > 0).map(e => e.seq));
         const refreshed = new Set<number>();
         const rush = this.summonCharge?.active ? this.summonCharge : null;
@@ -728,7 +761,10 @@ export class BattleSimulation {
                     else chargeSpeed = this.tick < charge.dash ? 0 : LIZARD_CHARGE.dashSpeedScale;
                 }
             }
-            if (!stopped)
+            const throwing = e.nanlou && e.hp > 0 && this.nanlouToss!.step(e, this.tick, stopped, this.enemies);
+            const kissing = e.princess && e.hp > 0 && charm!.step(e, this.tick, stopped, active);
+            const muddying = e.stump && e.hp > 0 && this.stumpMud!.step(e, this.tick, stopped);
+            if (!stopped && !throwing && !kissing && !muddying && this.tick >= (e.rabbitLandingThrough ?? this.tick))
                 e.progress += e.speed * chargeSpeed * RULE.step * (1 - Math.max(e.slowTicks > 0 ? e.slow : 0,
                     deliveryEnemySlow(e, this.tick), danceSlow, this.mengzhaoyi?.slowAt(e, before, this.tick) ?? 0));
             const after = enemyPoint(e);
@@ -765,7 +801,7 @@ export class BattleSimulation {
         if (director) {
             if (this.xuchao && this.xuchao.spawnProgress(this.tick) >= 1) director.joinCompanion(this.xuchao.summonFieldActor);
             const frost = this.mengzhaoyi?.totem;
-            director.prepare({ tick: this.tick, targets: heroTargets, gate: this.gate,
+            director.prepare({ tick: this.tick, targets: heroTargets, gate: this.gate, ...(charm ? { charmed } : {}),
                 totemFoot: this.mengzhaoyi?.searchesTotemSite ? frost?.at : undefined,
                 coldZone: frost?.kind === "slow" ? { ...frost, radius: MENGZHAOYI_TOTEM.radius,
                     strength: enemy => ENEMIES[enemy.kind].boss ? MENGZHAOYI_TOTEM.slow.boss : MENGZHAOYI_TOTEM.slow.ordinary } : undefined,
@@ -776,7 +812,7 @@ export class BattleSimulation {
                     towerHits: (threat: FieldThreat, from: number, through: number) => this.towerOpportunities(threat, from, through),
                     playerImpacts: (threats: Iterable<FieldThreat>) => this.scheduledTacticDamage(threats),
                     playerChanged: this.feedback.some(event => event.type === "patrol" || event.type === "summon" || event.type === "zhaoFall" || event.type === "mengzhaoyiHit"),
-                    tacticStamp: `${this.bellTicks > 0 ? this.tactic?.id : ""}/${this.operators.join(",")}`,
+                    tacticStamp: `${this.bellTicks > 0 ? this.tactic?.id : ""}/${this.operators.join(",")}${charm ? "/" + active.filter(charmed).join(",") : ""}`,
                 } : {}) });
         }
         const orderFor = (id: HeroChoice) => scheduler instanceof HeroScheduler
@@ -803,7 +839,7 @@ export class BattleSimulation {
         if (this.zhaiyi) {
             const hit = advance(ZHAIYI.actorId, this.zhaiyi);
             if (hit) this.feedback.push(hit);
-            const aura = this.zhaiyi.pulseAura(heroTargets, this.tick);
+            const aura = this.zhaiyi.pulseAura(heroTargets, this.tick, charmed(ZHAIYI.actorId));
             if (aura) this.feedback.push(aura);
         }
         for (const ranged of [this.delivery, this.zhao]) {
@@ -823,7 +859,7 @@ export class BattleSimulation {
             const order = orderFor(ZHOUBO.actorId);
             const hit = order && this.zhoubo.advance(this.tick, heroTargets, order);
             if (hit) this.feedback.push(hit);
-            const burn = this.zhoubo.burn(this.tick, this.enemies, enemy => this.canHitEnemy(enemy));
+            const burn = this.zhoubo.burn(this.tick, this.enemies, enemy => this.canHitEnemy(enemy), charmed(ZHOUBO.actorId));
             if (burn) this.feedback.push(burn);
         }
         if (this.mingbo) {
@@ -937,6 +973,8 @@ export class BattleSimulation {
 
     /** 调度预警和真实撞门共用扣血口径。 */
     private gateImpact(e: Enemy) {
+        if (e.nanlou) return NANLOU_BOSS.gate;
+        if (e.kind === BUTTON_RABBIT_KIND) return FIXED_ENEMY_MOTION[NANLOU_BOSS.fastestOrdinary].gate;
         const enemy = ENEMIES[e.kind];
         const impact = this.denseWave && !enemy.boss ? WAVE.ordinaryGateScale * (this.fixedPace ? FIXED_NIGHT.ordinaryGateDamage : 1) : 1;
         return this.fixedMovement ? FIXED_ENEMY_MOTION[e.kind].gate

@@ -108,7 +108,7 @@ function clip(id, frameIds, fps, category, mapping) {
 // 已逐帧定稿的小怪沿用正式配方中的透明母片和原怪物映射。
 const approved = JSON.parse(fs.readFileSync(path.join(root, 'source/asset_recipe.json')));
 const approvedEnemyFrameIds = new Set();
-for (const kind of ['enemy_raider', 'enemy_runner', 'enemy_armored', 'enemy_boar']) {
+for (const kind of ['enemy_raider', 'enemy_runner', 'enemy_armored', 'enemy_boar', 'enemy_disruptor', 'enemy_chief', 'enemy_button_rabbit']) {
     const authoredClips = approved.animations.animations.filter(a => a.mapping === kind);
     for (const authoredClip of authoredClips) for (const id of authoredClip.frameIds) approvedEnemyFrameIds.add(id);
     animations.push(...authoredClips);

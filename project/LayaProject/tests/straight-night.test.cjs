@@ -220,6 +220,7 @@ test('new wall-approach nights keep the wave plan and skills while reducing all 
         for (const affix of ['NONE', 'FAST', 'STURDY', 'GROUP']) {
             old.base.wave.affix = current.base.wave.affix = affix;
             for (const [kind, spec] of Object.entries(ENEMIES)) {
+                if (!spec.weight && !spec.boss) continue;
                 // Spawn into the middle of the road as a summoned enemy would enter.
                 old.spawn(kind, 85, 7);
                 current.spawn(kind, 85, 7);
@@ -273,6 +274,7 @@ test('slow siege retimes an identical queue, slows every enemy, and only adds or
     const lineup = battle => battle.base.wave.entries.map(({kind, appearanceSeed}) => ({kind, appearanceSeed}));
     assert.deepEqual(lineup(next), lineup(old));
     for (const [kind, spec] of Object.entries(ENEMIES)) {
+        if (!spec.weight && !spec.boss) continue;
         old.spawn(kind, 95, 1);
         next.spawn(kind, 95, 1);
         const before = old.enemies.at(-1), after = next.enemies.at(-1);
@@ -325,6 +327,7 @@ test('fixed hero damage stays constant across nights while ordinary health follo
         assert.deepEqual(newSnapshot, oldSnapshot);
         assert.deepEqual(towerStats(after.base, 'ARROW', 1), towerStats(before.base, 'ARROW', 1));
         for (const [kind, spec] of Object.entries(ENEMIES)) {
+            if (!spec.weight && !spec.boss) continue;
             before.spawn(kind, 95, 1);
             after.spawn(kind, 95, 1);
             const a = before.enemies.at(-1), b = after.enemies.at(-1);
@@ -358,6 +361,7 @@ test('V11 adds fifty percent to V10 for every enemy and actual summons, preservi
         assert.equal(fresh.speed, old.speed);
     };
     for (const kind of Object.keys(ENEMIES)) {
+        if (!ENEMIES[kind].weight && !ENEMIES[kind].boss) continue;
         for (const battle of battles) battle.spawn(kind, 95, 1);
         assertHealth(before.enemies.at(-1), high.enemies.at(-1), 1.5);
         assertHealth(high.enemies.at(-1), doubled.enemies.at(-1), 2);

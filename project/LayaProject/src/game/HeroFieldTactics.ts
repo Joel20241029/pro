@@ -111,8 +111,9 @@ export class HeroFieldTactics {
 
     specialThreat(threat: FieldThreat, tick: number) {
         const enemy = threat.target.enemy, kind = ENEMIES[enemy.kind];
-        const reinforcement = kind.summon ? RULE.summonTicks[enemy.summoned] : undefined;
-        const soon = reinforcement !== undefined && enemy.born + reinforcement <= tick + this.skillTicks(HERO_SKILLS.songlei.duration);
+        const originalReinforcement = kind.summon && !enemy.nanlou ? RULE.summonTicks[enemy.summoned] : undefined;
+        const reinforcement = enemy.nanlou?.nextRelease ?? (originalReinforcement === undefined ? undefined : enemy.born + originalReinforcement);
+        const soon = reinforcement !== undefined && reinforcement <= tick + this.skillTicks(HERO_SKILLS.songlei.duration);
         const nearTower = kind.disrupt && (this.towerHits?.(threat, tick, tick + this.skillTicks(HERO_SKILLS.ernan.duration)) ?? 0) > 0;
         return Number(soon) + Number(nearTower);
     }

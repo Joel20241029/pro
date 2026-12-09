@@ -54,7 +54,9 @@ export function buildEnemyLayouts(root) {
         definitions[kind] = { canvas: 96, foot, shadow, fps: clip.fps, stride: clip.stridePixels * 96 / clip.canvas.w, frames: poses };
         hashes[kind] = crypto.createHash('sha256').update(raw).digest('hex');
     }
-    if (kinds.length !== 10 || Object.keys(definitions).length !== 10) throw new Error('必须5小怪+5首领独立预制体');
+    const configured = Object.keys(enemyMotionProfiles);
+    if (Object.keys(definitions).length !== configured.length || configured.some(kind => !definitions[kind]))
+        throw new Error('普通怪、首领和专属召唤物必须有独立的原生布局');
     // v4将独立接地影纳入原生动画根，运行端不再从另一份表现配置推算其位置。
     const file = 'native/enemies.json'; fs.writeFileSync(path.join(root, file), JSON.stringify({ version: 4, sources: hashes, definitions }));
     return file;

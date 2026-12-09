@@ -30,10 +30,10 @@ export function lizardActionPose(art: SpriteFrames, enemy: Enemy, tick: number, 
     if (tick < charge.dash) return { dash: false, body: "enemy_taro_windup_00" };
     return { dash: true, body: art.frameId("enemy_taro_dash", (tick - charge.dash) * RULE.step / normalPace) };
 }
-type LizardActionPose = ReturnType<typeof lizardActionPose>;
+export type EnemyActionPose = { body: string; dash?: boolean };
 /** 少量贴地砂尘只跟随冲锋动作，坐标为现行96单位怪物画布。 */
 const LIZARD_DUST = { fill: "rgba(248,206,136,.66)", shadow: "rgba(192,129,56,.36)", gap: 34, lift: 8, trailLift: 53 } as const;
-export function enemyImpactLift(art: SpriteFrames, enemy: Enemy, action?: LizardActionPose): number {
+export function enemyImpactLift(art: SpriteFrames, enemy: Enemy, action?: EnemyActionPose): number {
     const definition = art.enemyLayouts[enemy.kind];
     const scale = ENEMY_LOOKS[enemy.kind].size / definition.canvas;
     const index = Math.floor(enemy.walkDistance / (definition.stride * scale) * definition.frames.length) % definition.frames.length;
@@ -70,7 +70,7 @@ export class EnemyVisuals {
         node.addChild(this.body);
     }
     draw(kind: EnemyKind, seed: number, walkDistance: number, mirror: boolean, flashing = false, death?: { scaleY: number; alpha: number }, shake = 0, mindTime?: number, love?: ZhouLoveCue, poisoned = false, burstAge?: number, frosted = false, patrolImpactAge?: number, patrolAir?: { lift: number; degrees: number; ceiling?: { nominal: number; space: number } }, heroImpactAge?: number, electric?: { paralyzed: boolean; age?: number }, spiced = false,
-        zhaiyi?: { stenchTime?: number; weakened: boolean }, deliverySlow = false, spiceFlashAge?: number, depthScale = 1, action?: LizardActionPose) {
+        zhaiyi?: { stenchTime?: number; weakened: boolean }, deliverySlow = false, spiceFlashAge?: number, depthScale = 1, action?: EnemyActionPose) {
         const definition = this.art.enemyLayouts[kind], look = ENEMY_LOOKS[kind];
         if (!definition) throw new Error("未声明的怪物布局：" + kind);
         const baseScale = look.size / definition.canvas, scale = baseScale * depthScale;

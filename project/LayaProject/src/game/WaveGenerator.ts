@@ -11,7 +11,7 @@ export function generateWave(s: GameState, rhythm: WaveRhythm = CURRENT_WAVE_RHY
     const difficulty = waveDifficulty(s.day, rhythm);
     const affix: Wave["affix"] = s.day < WAVE.affixStartDay ? "NONE" : WAVE.affixes[rng.range(WAVE.affixes.length)];
     const kinds: EnemyKind[] = [];
-    const candidates = (Object.keys(ENEMIES) as EnemyKind[]).filter(k => !ENEMIES[k].boss && ENEMIES[k].unlock <= s.day);
+    const candidates = (Object.keys(ENEMIES) as EnemyKind[]).filter(k => !ENEMIES[k].boss && ENEMIES[k].weight > 0 && ENEMIES[k].unlock <= s.day);
     const weights = candidates.map(k => {
         const weightPercent = k === "enemy_raider" ? 100 : Math.min(100 + WAVE_PROGRESSION.eliteWeightBonusMax,
             WAVE_PROGRESSION.eliteFirstWeightPercent + difficulty.band * WAVE_PROGRESSION.eliteWeightPerBand);

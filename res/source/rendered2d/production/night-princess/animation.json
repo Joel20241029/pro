@@ -1,0 +1,67 @@
+{
+  "canvas": [
+    192,
+    192
+  ],
+  "footPivot": [
+    96,
+    172
+  ],
+  "designDisplaySize": 160,
+  "facing": "down",
+  "shadow": "Use the game ground shadow under the foot pivot.",
+  "walk": {
+    "frames": [
+      "princess_walk_00.png",
+      "princess_walk_01.png",
+      "princess_walk_02.png",
+      "princess_walk_03.png",
+      "princess_walk_04.png",
+      "princess_walk_05.png"
+    ],
+    "frameMs": [
+      150,
+      185,
+      165,
+      150,
+      185,
+      165
+    ],
+    "loop": true
+  },
+  "cast": {
+    "frames": [
+      "princess_cast_idle.png",
+      "princess_cast_windup.png",
+      "princess_cast_pucker.png",
+      "princess_cast_release.png",
+      "princess_cast_follow.png",
+      "princess_cast_recover.png"
+    ],
+    "frameMs": [
+      170,
+      165,
+      220,
+      110,
+      150,
+      230
+    ],
+    "releaseFrame": 3,
+    "releaseOrigin": [
+      92,
+      60
+    ],
+    "loop": false
+  },
+  "effects": {
+    "projectile": "kiss_projectile.png",
+    "status": "charm_status.png",
+    "hitFrames": [
+      "charm_hit_00.png",
+      "charm_hit_01.png",
+      "charm_hit_02.png",
+      "charm_hit_03.png",
+      "charm_hit_04.png"
+    ]
+  }
+}

@@ -49,7 +49,8 @@ export class Hd2dEnemyRefinementScene {
                 evidence.push({ kind: data.name, index, image: name }); scene.destroy(true);
             }
         }
-        const scene = new Laya.Scene(); scene.name = '怪物逐帧与接地阴影'; scene.size(960, 600);
+        const scene = new Laya.Scene(); scene.name = '怪物逐帧与接地阴影';
+        scene.size(960, Math.max(600, (Math.ceil(seeds.length / 5) - 1) * 270 + 220));
         scene.graphics.drawRect(0, 0, 960, 600, '#a7be7b');
         seeds.forEach((data, i) => { const node = create(data); node.pos(i % 5 * 192 + 32, Math.floor(i / 5) * 270 + 32).scale(1.4, 1.4); scene.addChild(node); });
         await IEditorEnv.CreateAssetUtil.createScene(scene, 'Hd2dProductionEnemies.ls'); scene.destroy(true);

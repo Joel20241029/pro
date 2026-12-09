@@ -11,7 +11,9 @@ const canvas = 100;
 const sets = {
     frog: { kind: 'enemy_runner', columns: 3, rows: 2, width: 77, indexes: [0, 1, 2, 3, 5], rise: [0, 0, 5, 11, 0] },
     snail: { kind: 'enemy_armored', columns: 2, rows: 2, width: 72, indexes: [0, 1, 2, 3], rise: [0, 0, 0, 0] },
-    taro: { kind: 'enemy_boar', columns: 4, rows: 2, width: 80, indexes: [0, 1, 2, 3, 5], rise: [0, 0, 0, 0, 0], windup: 4 }
+    taro: { kind: 'enemy_boar', columns: 4, rows: 2, width: 80, indexes: [0, 1, 2, 3, 5], rise: [0, 0, 0, 0, 0], windup: 4 },
+    // 蒲棒高度约占画布八成，叶尖以同一足点归一；两片叶交替落地，保持母稿的比例。
+    cattail: { kind: 'enemy_disruptor', columns: 2, rows: 2, width: 69, indexes: [0, 1, 2, 3], rise: [0, 0, 0, 0] }
 };
 function getBox(alpha, width, height, set, index) {
     const col = index % set.columns, row = Math.floor(index / set.columns);
@@ -26,7 +28,10 @@ function getBox(alpha, width, height, set, index) {
     if (right < left || bottom < top) throw new Error(`空动作帧：${index}`);
     return { left, right, top, bottom };
 }
-for (const [name, set] of Object.entries(sets)) {
+const selected = process.argv.slice(2);
+for (const name of selected.length ? selected : Object.keys(sets)) {
+    const set = sets[name];
+    if (!set) throw new Error(`未知稻田小怪：${name}`);
     const source = file(`${name}-strip.png`);
     const [width, height] = run(['identify', '-format', '%w %h', source]).toString().split(' ').map(Number);
     const alpha = run([source, '-alpha', 'extract', '-depth', '8', 'gray:-']);

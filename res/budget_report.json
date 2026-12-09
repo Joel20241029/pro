@@ -1,14 +1,20 @@
 {
-  "generatedAt": "2026-12-09T07:40:02.644Z",
-  "runtimeAssetCount": 856,
+  "generatedAt": "2026-12-09T10:34:35.458Z",
+  "runtimeAssetCount": 884,
   "reserveAssetCount": 53,
-  "animationCount": 112,
-  "animationFrames": 669,
+  "animationCount": 118,
+  "animationFrames": 692,
   "categoryStats": {
     "enemies": {
-      "count": 66,
-      "bytes": 1819483,
-      "runtime": 66,
+      "count": 84,
+      "bytes": 2351797,
+      "runtime": 84,
+      "reserve": 0
+    },
+    "effects": {
+      "count": 84,
+      "bytes": 1300730,
+      "runtime": 84,
       "reserve": 0
     },
     "characters": {
@@ -27,12 +33,6 @@
       "count": 39,
       "bytes": 1241089,
       "runtime": 39,
-      "reserve": 0
-    },
-    "effects": {
-      "count": 74,
-      "bytes": 1060500,
-      "runtime": 74,
       "reserve": 0
     },
     "ui/panels": {
@@ -141,10 +141,20 @@
       "id": "enemies_0",
       "path": "atlases/enemies_0.png",
       "runtimeFile": "enemies/enemies_0.png",
-      "width": 1021,
+      "width": 896,
       "height": 1024,
-      "bytes": 1166900,
-      "sha256": "01146605e4ebb4876bc8a7f3d0174339e156af00749a9fa092753561e807692b",
+      "bytes": 1613014,
+      "sha256": "3c722c6dd33eb71909a1c120feef4ed849062d35827759e22874ba66363f5633",
+      "group": "enemies"
+    },
+    {
+      "id": "enemies_1",
+      "path": "atlases/enemies_1.png",
+      "runtimeFile": "enemies/enemies_1.png",
+      "width": 896,
+      "height": 467,
+      "bytes": 487060,
+      "sha256": "f0a1df879cc5371094326472261da68075c4b8cf399cfa3847cdf59b0cc2b374",
       "group": "enemies"
     },
     {
@@ -201,20 +211,20 @@
       "id": "night_effects_0",
       "path": "atlases/night_effects_0.png",
       "runtimeFile": "effects/night_effects_0.png",
-      "width": 1023,
-      "height": 958,
-      "bytes": 919416,
-      "sha256": "b5f2d3b92994298342327f9f771defd9774bbc5e08bbc3b177f426779fc71cb1",
+      "width": 768,
+      "height": 1024,
+      "bytes": 577102,
+      "sha256": "0c3bfcc0ca89d37a58fdedb4f961fe1e5df479e5c449c664bb3d9e4c5378d3b6",
       "group": "night_effects"
     },
     {
       "id": "night_effects_1",
       "path": "atlases/night_effects_1.png",
       "runtimeFile": "effects/night_effects_1.png",
-      "width": 103,
-      "height": 714,
-      "bytes": 62440,
-      "sha256": "42432a207db8250e21ffab961c0b08a09cdee98545c86dc867416540cf6d8844",
+      "width": 766,
+      "height": 659,
+      "bytes": 657403,
+      "sha256": "7a8ca965ac10e06e30189ae2352d5ef94ac0e23b6c7ae01697d67f2061c7db47",
       "group": "night_effects"
     },
     {
@@ -339,21 +349,21 @@
     }
   ],
   "packing": {
-    "sourceCanvasPixels": 23467622,
-    "atlasContentPixels": 11812922,
-    "savedContentPixels": 11654700,
-    "savedContentPercent": 49.66,
-    "trimmedAssetCount": 804,
+    "sourceCanvasPixels": 24576390,
+    "atlasContentPixels": 12311226,
+    "savedContentPixels": 12265164,
+    "savedContentPercent": 49.91,
+    "trimmedAssetCount": 832,
     "alphaThreshold": 0,
     "nineSlicePreserved": true,
     "paddingPerSide": 2
   },
   "selectedRuntime": {
     "mode": "atlas_plus_audio",
-    "atlasImageBytes": 16456367,
-    "metadataBytes": 251636,
+    "atlasImageBytes": 17642190,
+    "metadataBytes": 260160,
     "audioBytes": 186043,
-    "totalBytes": 16894046,
+    "totalBytes": 18088393,
     "files": [
       "bundles/map/frames.bin",
       "bundles/characters/animations.bin",
@@ -384,6 +394,7 @@
       "bundles/enemies/frames.bin",
       "bundles/enemies/animations.bin",
       "bundles/enemies/enemies_0.png",
+      "bundles/enemies/enemies_1.png",
       "bundles/characters/delivery_combat_0.png",
       "bundles/characters/delivery_combat_1.png",
       "bundles/characters/delivery_combat_2.png",
@@ -419,7 +430,7 @@
   "sourceBytes": 49652112,
   "budgetComparison": {
     "villageAtlasImageBytes": 10591734,
-    "nightAtlasImageBytes": 5864633
+    "nightAtlasImageBytes": 7050456
   },
   "limitations": [
     "Atlas content-pixel savings are not identical to PNG byte savings",
