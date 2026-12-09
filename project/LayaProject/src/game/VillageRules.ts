@@ -25,16 +25,14 @@ import { towerFlag } from "./EnemySeed";
 import { HERO, HERO_UNIFIED_WALK, SLOWER_HERO_SORTIE, SONGLEI, ZHIZHUO_WHIRL } from "../config/HeroConfig";
 import { HERO_SKILL_RULES } from "../config/HeroSkillConfig";
 import { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
-import { DELIVERY_EXPRESS, DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
+import { DELIVERY_EXPRESS, DELIVERY_HERO, DELIVERY_PATROL_HUNT, DELIVERY_ROADSIDE_PARKING } from "../config/DeliveryHeroConfig";
 import { deliveryRecruitmentReason } from "./DeliverySortie";
 import { songLeiRecruitmentReason } from "./HeroSortie";
-import { GameState, HeroChoice, ownsTowerAmmo, isElder, isAvailableAdult, Job, nightReturnPoint, Person } from "./GameState";
+import { GameState, HeroChoice, ownsTowerAmmo, isElder, isWorkingAdult, Job, nightReturnPoint, Person } from "./GameState";
 import { spendHeroCards } from "./HeroCollection";
 import { drawCardBatch } from "./CardDraw";
 import { patrolSkillStars, patrolStarCardCost, selectedPatrolMode } from "./PatrolSkills";
 import { heroAttackAt, heroAvailable, heroLevelForNight, heroUpgradeQuote, selectedHeroes, validHeroTeam, xuchaoSummonAttackAt } from "./HeroTeam";
-import type { ExpeditionRoute } from "../config/ExpeditionConfig";
-import { settleExpedition, startExpedition } from "./Expedition";
 import { SeededRandom } from "./SeededRandom";
 import { generateWave } from "./WaveGenerator";
 import { gateCapacity, gateRepairQuote, sewingSlots, repairCost, residentialCost, residentialUpgradeReason, upgradeCost, upgradeUnavailableReason } from "./Growth";
@@ -72,17 +70,6 @@ export type Command = {
 } | {
     type: "BIRTH";
     family: string;
-} | {
-    type: "START_EXPEDITION";
-    id: string;
-    route: ExpeditionRoute;
-} | {
-    type: "CLAIM_EXPEDITION" | "DISMISS_EXPEDITION";
-} | {
-    type: "ACK_EXPEDITION_REPORT";
-    run: number;
-    departedAfter: number;
-    reportCount: number;
 } | {
     type: "BUILD";
     kind: "HOUSE" | "FACTORY" | "GATE";
@@ -150,18 +137,6 @@ export type Command = {
     enabled: boolean;
 };
 export function applyCommand(s: GameState, c: Command) {
-    if (c.type === "ACK_EXPEDITION_REPORT") {
-        const trip = s.expedition;
-        requireRule((s.phase === "DAY" || s.phase === "DAWN") && !!trip?.reportPending && s.run === c.run &&
-            trip.departedAfter === c.departedAfter && trip.reports.length === c.reportCount, "这份探索战报已处理");
-        if (trip!.rewardConverted) delete s.expedition;
-        else delete trip!.reportPending;
-        return;
-    }
-    if (c.type === "CLAIM_EXPEDITION" || c.type === "DISMISS_EXPEDITION") {
-        settleExpedition(s, c.type === "CLAIM_EXPEDITION");
-        return;
-    }
     if (c.type === "DAILY_RATION") {
         requireRule(dailyGiftAvailable(s, c.date), "今天的村礼已领取，或当前需先完成村务");
         s.legacy.lastRationDate = c.date;
@@ -206,9 +181,6 @@ export function applyCommand(s: GameState, c: Command) {
             break;
         case "SPEND_HERO_CARDS":
             spendHeroCards(s, c.id, c.stars, c.generation);
-            break;
-        case "START_EXPEDITION":
-            startExpedition(s, c.id, c.route);
             break;
         case "RECRUIT_DELIVERY": {
             const reason = deliveryRecruitmentReason(s);
@@ -290,7 +262,7 @@ export function applyCommand(s: GameState, c: Command) {
             break;
         case "JOB": {
             const p = person(s, c.id);
-            requireRule(isAvailableAdult(s, p), "只有在村且未荣休的成年村民可以调整岗位");
+            requireRule(isWorkingAdult(p), "只有在村且未荣休的成年村民可以调整岗位");
             if (c.job === "WAITING") {
                 requireRule(p.job === "SEWING" && !c.replace, "请选择当前在岗的电子厂村民");
                 p.job = "WAITING";
@@ -437,11 +409,12 @@ export function applyCommand(s: GameState, c: Command) {
             const reward = economy(s), heroes = selectedHeroes(s);
             const lineup = heroes.length > 1 ? { activeHeroes: [...heroes], heroTeamRules: HERO_TEAM.rules } : heroes.length ? { activeHero: heroes[0] } : {};
             const straightRoadVersion = s.towerLayout ? STRAIGHT_ROAD_V7 : STRAIGHT_ROAD_V5;
-            s.night = { adults: s.people.filter(p => isAvailableAdult(s, p)).map(p => p.id), elders: s.people.filter(isElder).map(p => p.id),
+            s.night = { adults: s.people.filter(isWorkingAdult).map(p => p.id), elders: s.people.filter(isElder).map(p => p.id),
                 reward, tactic: s.tactics.equipped, paceRules: NIGHT_PACE.rules, patrolUnstaffed: true, ...lineup, extendedHeroSortie: SLOWER_HERO_SORTIE,
                 roadVersion: isStraightNight(s.wave.rhythm) ? straightRoadVersion : SPRING_ROAD_V2,
                 ...(!heroes.length ? {} : usesSustainedCombat(s.wave.rhythm) ? {
-                    heroFieldRules: HERO_FIELD.skillTacticsRules, heroMovementRules: HERO_UNIFIED_WALK } :
+                    heroFieldRules: HERO_FIELD.skillTacticsRules, heroMovementRules: HERO_UNIFIED_WALK,
+                    heroRepositionRules: HERO_FIELD.repositionRules } :
                     usesSlowSiege(s.wave.rhythm) ? { heroFieldRules: HERO_FIELD.stableRules } :
                     s.wave.rhythm === WAVE_RHYTHM.wallApproach ? { heroFieldRules: HERO_FIELD.rules } : {}),
                 reinforcedEnemies: true, spreadEnemyFormation: true, heroBalance: HERO_BALANCE, returnPoint: nightReturnPoint(s) };
@@ -461,7 +434,7 @@ export function applyCommand(s: GameState, c: Command) {
                     if (id === LONGLONG.actorId) s.night.longlongDance = LONGLONG_DANCE.rule;
                     if (id === ZHOUBO.actorId) s.night.zhouboDemon = ZHOUBO_DEMON.rule;
                     if (id === MINGBO.actorId) s.night.mingboCoins = MINGBO.coins.rule;
-                    if (id === MENGZHAOYI.actorId) s.night.mengzhaoyiTotem = MENGZHAOYI_TOTEM.rule;
+                    if (id === MENGZHAOYI.actorId) s.night.mengzhaoyiTotem = MENGZHAOYI_TOTEM.placementRule;
                     if (id === XUCHAO.actorId) s.night.xuchao = {
                         rules: XUCHAO_RULES, summonDamage: xuchaoSummonAttackAt(level, s.wave.rhythm), arrival: XUCHAO_FIELD_SUMMON
                     };
@@ -473,7 +446,10 @@ export function applyCommand(s: GameState, c: Command) {
             }
             if (heroes.includes(DELIVERY_HERO.actorId)) {
                 s.night.deliveryPatrol = DELIVERY_PATROL_HUNT;
-                if (s.wave.rhythm === WAVE_RHYTHM.cardTuned) s.night.deliveryExpress = DELIVERY_EXPRESS.rule;
+                if (s.wave.rhythm === WAVE_RHYTHM.cardTuned) {
+                    s.night.deliveryExpress = DELIVERY_EXPRESS.rule;
+                    s.night.deliveryRoadside = DELIVERY_ROADSIDE_PARKING;
+                }
             }
             if (heroes.includes(ZHAO.actorId)) s.night.zhaoReturn = ZHAO_OUTLET_RETURN;
             if (s.tactics.extraSlots) s.night.extraSlots = s.tactics.extraSlots.slice();

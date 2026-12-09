@@ -84,6 +84,17 @@ export class XuchaoSortie {
     fieldImpactDelay() { return (ticks(C.wave.windup) + ticks(C.wave.flight)) * RULE.step; }
 
     get usesFieldSummon() { return !!this.rally; }
+    /** 图腾选点需避开将要出现的召唤物，演出开始后改读实际脚点。 */
+    get summonSite() {
+        return this.rally && this.summonAt === undefined ? this.summonArrivalPoint(this.rally) : this.summon.position;
+    }
+
+    private summonArrivalPoint(at: RoadPoint) {
+        const { right } = this.road.roadFootprintBounds(at.y, footprint);
+        const direction = right - at.x >= C.summon.fieldArrival.sideGap ? 1 : -1;
+        return { x: at.x + direction * C.summon.fieldArrival.sideGap, y: at.y };
+    }
+
     /** 表现按此时刻校正当前一拳的接触格，避免快速出拳时用到下一击。 */
     get summonContactTick() { return this.summonAttack?.hit; }
     spawnProgress(tick: number) {
@@ -116,12 +127,10 @@ export class XuchaoSortie {
                 // 调度仍负责穿门。越过门口后走到既有的门外接战纵深，再站定开始演出。
                 this.move(this.owner, order.travel ? order.at : this.rally, this.fieldSpeed);
                 if (this.owner.motion === "idle" && distance(this.position, this.rally) < .01) {
-                    const { right } = this.road.roadFootprintBounds(this.position.y, footprint);
-                    const side = right - this.position.x >= C.summon.fieldArrival.sideGap ? 1 : -1;
-                    this.owner.direction = side === 1 ? "RIGHT" : "LEFT";
+                    const at = this.summonArrivalPoint(this.position);
+                    this.owner.direction = at.x > this.position.x ? "RIGHT" : "LEFT";
                     this.summon.direction = "DOWN";
-                    this.summon.position.x = this.position.x + side * C.summon.fieldArrival.sideGap;
-                    this.summon.position.y = this.position.y;
+                    Object.assign(this.summon.position, at);
                     // 步进结束后先渲染零比例，两人等演出整段播完才恢复索敌。
                     this.summonAt = tick + 1;
                 }

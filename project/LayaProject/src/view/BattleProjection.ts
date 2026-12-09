@@ -51,31 +51,22 @@ export function battleActorScale(layout: GameLayout, y: number) {
     return blend(blend(BATTLE_PERSPECTIVE.farActor, BATTLE_PERSPECTIVE.nearActor, depth(y)), 1, villageBlend(y));
 }
 
-/** 将逻辑判定圆映射到地表，包含跨道路边缘、墙面分段和倒计时弧线的情况。 */
-export function battleRangePoints(layout: GameLayout, at: RoadPoint, radius: number, segments: number,
-    start = 0, sweep = Math.PI * 2) {
+/** 半径保留结算值，只把中心投影到屏幕；断边与倒数弧不能再跟随道路或城墙拉伸。 */
+export function battleCircleArc(layout: GameLayout, at: RoadPoint, radius: number, segments: number, start: number, sweep: number) {
+    const center = projectBattlePoint(layout, at);
     const points: number[] = [];
     for (let i = 0; i <= segments; i++) {
         const angle = start + sweep * i / segments;
-        const point = projectBattlePoint(layout, { x: at.x + radius * Math.cos(angle), y: at.y + radius * Math.sin(angle) });
-        points.push(point.x, point.y);
+        points.push(center.x + radius * Math.cos(angle), center.y + radius * Math.sin(angle));
     }
     return points;
 }
 
-/** 范围圈用 48 段描边；旧地图保留原椭圆。 */
-const RANGE_SEGMENTS = 48;
-export function drawBattleRange(graphics: Laya.Graphics, layout: GameLayout, at: RoadPoint, radius: number,
-    fill: string | null, line: string, width: number, legacyCenter = false) {
-    if (!layout.battlePerspective) {
-        const top = layout.worldY(at.y - radius), bottom = layout.worldY(at.y + radius);
-        graphics.drawEllipse(at.x, legacyCenter ? layout.worldY(at.y) : (top + bottom) / 2,
-            radius, (bottom - top) / 2, fill, line, width);
-        return;
-    }
-    const points = battleRangePoints(layout, at, radius, RANGE_SEGMENTS);
-    if (fill) graphics.drawPoly(0, 0, points.slice(0, -2), fill, line, width);
-    else graphics.drawLines(0, 0, points, line, width);
+/** 整圈与分段弧采用相同的中心和等比半径，角色的远近倍率不参与。 */
+export function drawBattleCircle(graphics: Laya.Graphics, layout: GameLayout, at: RoadPoint, radius: number,
+    fill: string | null, line: string, width: number) {
+    const { x, y } = projectBattlePoint(layout, at);
+    graphics.drawCircle(x, y, radius, fill, line, width);
 }
 
 /** 原地表按同一横向映射投影。先在道路边缘切开，再沿纵向分段以贴合墙后过渡。 */

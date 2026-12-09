@@ -48,6 +48,7 @@ export class BuildingVisuals {
             if (data[property] !== undefined) (node as any)[property] = data[property];
         parent.addChild(node);
         this.ambient.bind(node);
+        if (data.frame === "motion_house_body") this.ambient.bindWindow(node, "house");
         if (data.name === "Muzzle") this.muzzle = node;
         for (const child of data.children || []) this.create(child, node);
         if (data.clip) {

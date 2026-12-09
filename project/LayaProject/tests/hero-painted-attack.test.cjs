@@ -3,7 +3,10 @@ const assert = require('node:assert/strict');
 const read = path => require(`${process.env.DAIDAI_TEST_BUILD}/${path}.js`);
 const { DeliveryHeroVisuals } = read('view/DeliveryHeroVisuals');
 const { SpriteFrames } = read('view/SpriteFrames');
+const { WORLD_ART } = read('view/config/WorldArtConfig');
 const { DeliverySortie } = read('game/DeliverySortie');
+const { projectBattlePoint } = read('view/BattleProjection');
+const { GameLayout } = read('view/GameLayout');
 const { HeroSortie } = read('game/HeroSortie');
 const { HERO, SONGLEI, ZHIZHUO_WHIRL } = read('config/HeroConfig');
 const { HERO_SKILL_RULES, HERO_SKILLS } = read('config/HeroSkillConfig');
@@ -394,6 +397,56 @@ test('the courier keeps the windup side when a target crosses the release diagon
     assert.fail('the aimed target stayed in range but the throw never released');
 });
 
+test('express landing opens a wider paper bag while its ground marks use the hit radius', () => {
+    class Sprite {
+        lines = [];
+        polygons = [];
+        circles = [];
+        graphics = {
+            clear: () => { this.lines.length = this.polygons.length = this.circles.length = 0; },
+            drawEllipse() {},
+            drawCircle: (x, y, radius) => this.circles.push([x, y, radius]),
+            drawLines: (_x, _y, points) => this.lines.push(points),
+            drawPoly: (x, y, points) => this.polygons.push([x, y, points])
+        };
+        pos(x, y) { this.x = x; this.y = y; }
+        scale(x, y) { this.scaleX = x; this.scaleY = y; }
+    }
+    global.Laya = { Sprite, Text: class extends Sprite { textWidth = 80; }, Rectangle: class {} };
+    const nodes = new Map();
+    const view = new DeliveryHeroVisuals({ addChild: node => nodes.set(node.name, node) }, new Sprite(), art);
+    const delivery = new DeliverySortie(56);
+    delivery.phase = 'fighting';
+    const battle = { delivery, outcome: null, heroReady: () => true };
+    const layout = new GameLayout({ windowWidth: 390, windowHeight: 844, statusBarHeight: 30 }, { width: 0, height: 0 });
+    layout.battlePerspective = true;
+    const landing = { type: 'deliveryHit', express: true, at: { x: 359, y: 785 }, radius: 137.75, hurt: [] };
+    const impactBag = nodes.get('DeliveryImpactBag'), ground = nodes.get('DeliveryFoodSplash'), air = nodes.get('DeliveryExpressAir');
+    view.update(battle, layout, [landing], 0, 1, false, false);
+    const impactWidth = impactBag.width * impactBag.scaleX;
+    assert(impactBag.visible);
+    assert.deepEqual(ground.polygons, []);
+    assert.equal(ground.lines.length, 16);
+    const center = projectBattlePoint(layout, landing.at);
+    for (const path of ground.lines) for (let i = 0; i < path.length; i += 2)
+        assert(Math.abs(Math.hypot(path[i] - center.x, path[i + 1] - center.y) - landing.radius) < 1e-8);
+    view.update(battle, layout, [], .16, 2, false, false);
+    assert(!impactBag.visible);
+    assert(air.polygons.length >= 2);
+    const [left, right] = air.polygons.slice(0, 2);
+    assert(right[0] + Math.max(...right[2].filter((_, i) => i % 2 === 0)) -
+        left[0] - Math.min(...left[2].filter((_, i) => i % 2 === 0)) > impactWidth);
+    view.update(battle, layout, [], 1, 3, false, false);
+    assert(!ground.visible && !air.visible && !impactBag.visible);
+    view.update(battle, layout, [{ ...landing, express: undefined, rush: true }], 1.2, 4, false, false);
+    const [[x, y, r]] = ground.circles;
+    assert.deepEqual({ x, y }, center);
+    assert(Math.abs(r - landing.radius * .2) < 1e-8);
+    assert.equal(ground.lines.length, 12);
+    for (const arc of ground.lines) for (let i = 0; i < arc.length; i += 2)
+        assert(Math.abs(Math.hypot(arc[i] - center.x, arc[i + 1] - center.y) - landing.radius) < 1e-8);
+});
+
 test('seat changes switch directly between riding and standing by the same bike', () => {
     class Sprite {
         graphics = { drawEllipse() {} };
@@ -419,7 +472,8 @@ test('seat changes switch directly between riding and standing by the same bike'
     draw('fighting', 1);
     assert.equal(view.body.frame, 'hero_delivery_up_idle');
     assert.equal(bike.visible, true);
-    assert.equal(bike.width, view.body.width);
+    const heroScale = WORLD_ART.heroStandingHeight / WORLD_ART.villageActor.standingHeight;
+    assert(Math.abs(bike.width * heroScale - view.body.width) < 1e-9);
     assert.deepEqual([bike.x, bike.y], [hero.parked.x, hero.parked.y]);
     const stoodBeside = view.body.x;
     assert(stoodBeside > bike.x);

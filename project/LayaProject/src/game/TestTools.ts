@@ -5,7 +5,6 @@ import { HERO_CARD_ROSTER, HERO_CARDS } from "../config/HeroCardConfig";
 import { HERO_TRAINING } from "../config/HeroTeamConfig";
 import { PATROL_MODE } from "../config/PatrolConfig";
 import { DEFAULT_TACTIC, TACTICS, TACTIC_SLOTS } from "../config/TacticConfig";
-import { validExpedition } from "./Expedition";
 import type { GameState, HeroChoice } from "./GameState";
 import { heroCardPool } from "./HeroCollection";
 import { newPatrolCollection } from "./PatrolSkills";
@@ -84,7 +83,6 @@ export function setTestWave(s: GameState, day: number) {
     if (s.lastTraveler !== null) s.lastTraveler = Math.min(completed, Math.max(1, s.lastTraveler + offset)) || null;
     for (const f of s.families)
         if (f.lastBirth !== null) f.lastBirth = Math.max(0, f.lastBirth + offset);
-    if (s.expedition) s.expedition.departedAfter += offset;
     s.wave = generateWave(s);
 }
 
@@ -96,7 +94,6 @@ export function adaptTemporaryTestWave(s: GameState) {
     if (heroes.wish !== undefined && !heroCardPool(s.completed).some(hero => hero.actorId === heroes.wish)) {
         delete heroes.wish; heroes.wishMisses = 0;
     }
-    if (!validExpedition(s)) delete s.expedition;
     delete s.deliveryUnlocked; delete s.songLeiUnlocked; delete s.zhaoUnlocked;
     delete s.ernanUnlocked; delete s.zhaiyiUnlocked; delete s.erbaiUnlocked;
     s.summary = "";

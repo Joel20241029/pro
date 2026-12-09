@@ -77,7 +77,7 @@ export class ZhouboVisuals {
         if (this.body.visible) {
             const demon = !!hero && hero.transformedAt !== null;
             const base = demon ? C.demonPrefix : C.spritePrefix;
-            const height = WORLD_ART.villageActor.standingHeight * (demon ? ART.demonScale : 1);
+            const height = WORLD_ART.heroStandingHeight * (demon ? ART.demonScale : 1);
             const width = this.art.widthForVisibleHeight(base + "_down_idle", height);
             const at = hero ? projectBattlePoint(layout, hero.position) : this.stroll.position(layout);
             const scale = hero ? battleActorScale(layout, hero.position.y) : villageActorScale(layout, at.y);

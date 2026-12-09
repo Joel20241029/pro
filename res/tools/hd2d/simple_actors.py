@@ -15,7 +15,7 @@ DIRECTIONS = ("down", "left", "right", "up")
 REGULAR = ("blue", "straw", "red", "jade")
 SPECIAL = ("elite_male", "elite_female", "child")
 PATROLS = ("patrol", "patrol-shuffle", "patrol-waddle")
-ENEMIES = ("raider", "runner", "armored", "boar", "disruptor", "chief", "commander", "wolfking", "tuskking", "shaman")
+ENEMIES = (None, None, None, "boar", "disruptor", "chief", "commander", "wolfking", "tuskking", "shaman")
 # Transparent space protects outlined art and its ASTC edge blocks. Runtime canvas and pivots stay unchanged.
 GUTTER = 3
 
@@ -48,7 +48,7 @@ class SimpleActors:
             keys = [f"{name}-{direction}" for direction in DIRECTIONS for name in names]
             self.load(f"{board}-idle", len(names), 4, [f"{key}/idle" for key in keys])
         self.load("patrol-idle", 3, 2, ("elder-chair", "baby", "elder-portrait", *[f"{key}/idle" for key in PATROLS]))
-        self.load("enemies-front", 4, 3, (*[f"{key}/idle" for key in ENEMIES], "feathers", "banner"))
+        self.load("enemies-front", 4, 3, (*[f"{key}/idle" if key else None for key in ENEMIES], None, None))
 
     def load(self, board, columns, rows, names):
         path = self.masters / f"{board}.png"
@@ -60,13 +60,15 @@ class SimpleActors:
         for row, (top, bottom) in enumerate(zip(yy, yy[1:])):
             xx = grid_edges(alpha.crop((0, top, w, bottom)).getprojection()[0], columns, f"{board}, row {row + 1}")
             for col, (left, right) in enumerate(zip(xx, xx[1:])):
+                key = names[row * columns + col]
+                if key is None:
+                    continue
                 bounds = (left, top, right, bottom)
                 cut = image.crop(bounds)
                 bbox = alpha.crop(bounds).getbbox()
                 if not bbox or bbox[0] < 2 or bbox[1] < 2 or bbox[2] > cut.width - 2 or bbox[3] > cut.height - 2:
                     raise ValueError(f"Incomplete drawing at {board} {row + 1}:{col + 1}, {bbox}")
                 cut.putalpha(cut.getchannel("A").point(lambda value: 0 if value < 72 else value))
-                key = names[row * columns + col]
                 self.poses[key] = (cut.crop(bbox), path)
                 self.origins[key] = (left + bbox[0], top + bbox[1])
 
@@ -139,9 +141,7 @@ class SimpleActors:
 
     def render(self, asset):
         name = asset["id"]
-        if asset["category"] in ("enemies", "enemy-parts"):
-            if name.startswith("enemy_acc_"):
-                return self.place(asset, name.removeprefix("enemy_acc_"), grounded=False)
+        if asset["category"] == "enemies":
             enemy, frame = re.fullmatch(r"enemy_(\w+)_walk_(\d+)", name).groups()
             count = len(self.enemy_layouts[f"enemy_{enemy}"]["frames"])
             return self.cycle(asset, enemy, int(frame), count, enemy=True)

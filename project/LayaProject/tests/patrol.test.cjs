@@ -504,7 +504,7 @@ test('one dust plume rises behind the actual hit group, disperses, and stays cli
             constructor() {
                 this.calls = [];
                 this.graphics = { clear: () => { this.calls.length = 0; } };
-                for (const name of ['save', 'clipRect', 'alpha', 'drawPoly', 'drawLines', 'drawCurves', 'drawEllipse', 'restore'])
+                for (const name of ['save', 'clipRect', 'alpha', 'drawPoly', 'drawLines', 'drawCurves', 'drawCircle', 'drawEllipse', 'restore'])
                     this.graphics[name] = (...args) => this.calls.push([name, ...args]);
             }
             addChild(child) { child.parent = this; return child; }
@@ -555,7 +555,9 @@ test('one dust plume rises behind the actual hit group, disperses, and stays cli
     assert(Math.min(...front.map(c => c[2] - c[4])) > peak.top + PATROL.spin.radius * .25);
     const [miss] = draw([{ ...hit, tick: 23 }, { ...hit, index: 6 }]);
     assert.equal(miss.ground.length, 0);
-    assert(miss.overlay.some(c => c[0] === 'drawLines') && miss.overlay.some(c => c[0] === 'drawEllipse'));
+    assert.deepEqual(miss.overlay.find(c => c[0] === 'drawCircle').slice(1, 4),
+        [at.x, layout.worldY(at.y), PATROL.spin.radius * .12]);
+    assert(miss.overlay.some(c => c[0] === 'drawEllipse'));
 });
 
 test('held patrol aim runs at half the normal HUD rate, restores the fixed clock for either legacy save and resets on pause', () => {

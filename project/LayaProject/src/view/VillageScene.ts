@@ -4,7 +4,7 @@ import { PADS, TowerKind } from "../game/GameConfig";
 import { GameLayout } from "./GameLayout";
 import { BATTLE_PERSPECTIVE } from "./BattleProjection";
 import { WORLD_ART } from "./config/WorldArtConfig";
-import { COMMITTEE_FLAG, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, STAGGERED_VILLAGE_BUILDINGS, STRAIGHT_VILLAGE_BUILDINGS, VILLAGE_BUILDING_HEIGHTS, VILLAGE_GATE, VILLAGE_HOUSE_SCALE } from "./config/VillageSceneConfig";
+import { COMMITTEE_FLAG, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, STAGGERED_VILLAGE_BUILDINGS, STRAIGHT_VILLAGE_BUILDINGS, VILLAGE_BUILDING_HEIGHTS, VILLAGE_GATE, VILLAGE_HOUSE_SCALE, VILLAGE_YARD_DECOR } from "./config/VillageSceneConfig";
 import { GroundPoint, Footprint, TOWER_VIEW, TOWER_SCREEN_LAYOUTS, VILLAGE_PROPS, STRAIGHT_TOWER_PROPS, LANDSCAPE_FOOTPRINTS, BAKED_TREE_FOOTPRINTS, MOTION, CAMP_STOPS, VILLAGE_STOPS, STRAIGHT_VILLAGE_STOPS } from "./config/VillageSceneConfig";
 export { GroundPoint, Footprint, VillageProp, TOWER_VIEW, VILLAGE_PROPS, LANDSCAPE_FOOTPRINTS, MOTION, CAMP_STOPS, WEDDING, VILLAGE_STOPS } from "./config/VillageSceneConfig";
 export function towerLaunch(index: number, _kind: TowerKind, pads: readonly GroundPoint[] = PADS): GroundPoint {
@@ -50,7 +50,8 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
         const rowFactors = centered ? BATTLE_PERSPECTIVE.towerFactors : [1, 1, 1];
         const headroom = rowFactors[0] * TOWER_VIEW.hudClearance;
         const middleRise = rowFactors[1] * towerRise, lastRise = rowFactors[2] * towerRise;
-        const fixedSpace = TOWER_VIEW.hudEdgePadding + labels.normalHeight + straightLabelTopGap + lowerClearance;
+        const hudGap = TOWER_VIEW.hudEdgePadding + (centered ? TOWER_VIEW.centeredRows.topHudGap : 0);
+        const fixedSpace = hudGap + labels.normalHeight + straightLabelTopGap + lowerClearance;
         const scaleFor = (labelHeight: number) => (battleHeight - fixedSpace - 2 * (labelHeight + straightLabelTopGap + rowGap)) /
             (headroom + footShift + middleRise + lastRise);
         if (!centered && preferred > scaleFor(straightLabelHeight)) {
@@ -58,8 +59,8 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
             straightLabelHeight = labels.compactHeight;
         }
         towerScale = Math.min(preferred, scaleFor(straightLabelHeight));
-        const minY = layout.mapTop + TOWER_VIEW.hudEdgePadding + towerScale * headroom;
-        const maxY = layout.gateY - fixedSpace + TOWER_VIEW.hudEdgePadding - towerScale * footShift;
+        const minY = layout.mapTop + hudGap + towerScale * headroom;
+        const maxY = layout.gateY - fixedSpace + hudGap - towerScale * footShift;
         const captionSpace = straightLabelHeight + straightLabelTopGap + rowGap;
         const middleGap = middleRise * towerScale + captionSpace, lastGap = lastRise * towerScale + captionSpace;
         const lift = centered ? TOWER_VIEW.centeredRows.lift : [0, 0, 0];
@@ -178,6 +179,12 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
                 bottom: at.y + p.footprint.bottom - p.y
             } : null };
     });
+    // 点缀使用画面屋脚和比例，与导航使用的建筑占地分别计算。
+    const yardDecor = VILLAGE_YARD_DECOR.map(({ frame, house, x, y, width }) => {
+        const { displayX, y: foot, displayScale } = props.find(prop => prop.id === house)!;
+        return { id: `yard:${house}:${frame}`, frame, width, displayScale,
+            x: displayX + x * displayScale, y: foot + y * displayScale };
+    });
     // 小村庄优先占用靠近村中央的位置；基准排序固定，换屏时不交换席位。
     const campCenter = { x: 360, y: 964 };
     const campOrder = CAMP_STOPS.map((_, i) => i).sort((a, b) => distance(CAMP_STOPS[a], campCenter) - distance(CAMP_STOPS[b], campCenter));
@@ -208,7 +215,7 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
     }
     const towerFacing = pads.map((pad, i) => straight ? pad.x < STRAIGHT_ROAD.center ? 1 : -1 : TOWER_VIEW.facing[i]);
     const towerScales = pads.map((_, i) => towerScale * (perspective ? BATTLE_PERSPECTIVE.towerFactors[Math.floor(i / 2)] : 1));
-    return { props, pads, stops, landscape, bounds, towerScale, towerScales, towerFootOffset, towerFacing, revised, straight, expanded, spreadRows, perspective,
+    return { props, yardDecor, pads, stops, landscape, bounds, towerScale, towerScales, towerFootOffset, towerFacing, revised, straight, expanded, spreadRows, perspective,
         compactTowerLabels, straightLabelHeight, straightLabelTopGap, labelsBelowLastRow: road === centeredSixTowerRoad };
 }
 export interface DepthKey {

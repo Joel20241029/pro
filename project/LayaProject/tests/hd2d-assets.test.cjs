@@ -34,7 +34,7 @@ test('HD replacement contains only selected source images; pixels and native pre
   assert(a.sourceSheet.startsWith(a.id.startsWith('cannon_') ? 'source/buildings/stone-cannon/' : 'source/rendered2d/production/'));
   assert(fs.existsSync(path.join(source,a.sourceSheet)));assert.equal(a.sampling,'Lanczos');
   if(factoryAssets.has(a.id)){
-   const original=a.id==='icon_coin' ? a.sourceSheet : a.provenance.contactFade.source;
+   const original=a.id==='icon_coin' ? a.sourceSheet : a.provenance.source;
    assert.equal(original,a.id==='icon_coin' ? factoryFolder+'parts/icon_coin.png'
     : 'source/rendered2d/production/electronics-factory/factory-body.png');
    assert(a.runtime);
@@ -89,6 +89,13 @@ test('HD replacement contains only selected source images; pixels and native pre
 });
 test('five minions have six frames and five bosses have eight; native ground points and the full source canvas agree',()=>{
  const {ENEMIES}=require(path.join(process.env.DAIDAI_TEST_BUILD,'config/EnemyConfig'));
+ assert.equal(ENEMIES.enemy_raider.name,'田埂史莱姆');
+ assert.deepEqual(defs.enemy_raider.frames.map(f=>f.body),Array.from({length:6},(_,i)=>'enemy_slime_walk_0'+i));
+ assert.equal(ENEMIES.enemy_runner.name,'紫钳田蟹');
+ assert.deepEqual(defs.enemy_runner.frames.map(f=>f.body),Array.from({length:6},(_,i)=>'enemy_crab_walk_0'+i));
+ assert.equal(ENEMIES.enemy_armored.name,'铸钟兽');
+ assert.deepEqual(defs.enemy_armored.frames.map(f=>f.body),Array.from({length:6},(_,i)=>'enemy_bell_walk_0'+i));
+ assert(!recipe.assets.some(a=>/^(enemy_raider_walk_|enemy_runner_walk_|enemy_armored_walk_|enemy_acc_)/.test(a.id)));
  assert.equal(Object.keys(defs).length,10);for(const [kind,d]of Object.entries(defs)){assert.equal(recipe.animations.enemyNativeFacing[kind],'DOWN');assert.equal(d.frames.length,ENEMIES[kind].boss?8:6);assert.equal(d.frames.length/d.fps,2/3);assert(d.stride>0);
  const images=d.frames.map(f=>recipe.assets.find(a=>a.id===f.body));assert(images.every(Boolean));
  assert.equal(new Set(images.map(a=>a.provenance.sourceHash)).size,1);
@@ -210,7 +217,7 @@ test('resizing preserves normalized feet and stride; panel portraits retain thei
    assert(Math.abs(clip.pivot.y/clip.canvas.h-134/144)<1e-12);
   }
   if(clip.stridePixels===undefined)continue;
-  if(a.category==='enemies') { const d=defs[a.id.replace(/_walk_\d+$/,'')];assert(Math.abs(clip.stridePixels/clip.canvas.w-d.stride/d.canvas)<1e-12);continue; }
+  if(a.category==='enemies') { const d=defs[clip.mapping];assert(Math.abs(clip.stridePixels/clip.canvas.w-d.stride/d.canvas)<1e-12);continue; }
   assert.equal(clip.frameCount,clip.frameIds.length,clip.id);
   assert(clip.stridePixels>0&&clip.stridePixels<clip.canvas.w,clip.id);
  }
@@ -229,12 +236,12 @@ test('resizing preserves normalized feet and stride; panel portraits retain thei
  assert(byId.has('hd_elder_chair'));
  assert(!recipe.assets.some(a=>/^hd_elder_(down|up|left|right)_/.test(a.id)));
 });
-test('enemy textures and attachments retain their sampling budget before the approved display scale',()=>{
- const {ENEMY_LOOKS,ENEMY_SCALES,ENEMY_DISPLAY_GROWTH}=require(path.join(process.env.DAIDAI_TEST_BUILD,'view/config/EnemyVisualConfig'));
- const assets=new Map(recipe.assets.map(a=>[a.id,a])),sampling=Math.max(...ENEMY_SCALES)/ENEMY_DISPLAY_GROWTH;
+test('enemy textures retain their sampling budget and ship without accessories',()=>{
+ const {ENEMY_LOOKS,ENEMY_DISPLAY_GROWTH}=require(path.join(process.env.DAIDAI_TEST_BUILD,'view/config/EnemyVisualConfig'));
+ const assets=new Map(recipe.assets.map(a=>[a.id,a])),sampling=1/ENEMY_DISPLAY_GROWTH;
  for(const [kind,look]of Object.entries(ENEMY_LOOKS))for(const frame of defs[kind].frames){
   assert(assets.get(frame.body).width>=look.size*sampling,frame.body);
-  for(const [id,part]of Object.entries(frame.parts))assert(assets.get(id).width>=part.width/96*look.size*sampling,kind+'/'+id);
+  assert.deepEqual(frame.parts,{});
  }
 });
 

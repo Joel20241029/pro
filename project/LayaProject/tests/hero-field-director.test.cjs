@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const read = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
 const { MENGZHAOYI_TOTEM } = read('config/MengzhaoyiHeroConfig');
+const { DELIVERY_HERO, DELIVERY_ROADSIDE_PARKING } = read('config/DeliveryHeroConfig');
 const { HeroFieldDirector } = read('game/HeroFieldDirector');
 const { FieldDamageSchedule, HeroFieldTactics } = read('game/HeroFieldTactics');
 const { fieldThreat } = read('game/FieldThreat');
@@ -34,8 +35,8 @@ function actor(position, damage = 60, contact = undefined, delay = .3) {
         fieldBusy: () => !!contact, fieldContact: () => contact, fieldImpactDelay: () => delay,
         rules: { range: 250, radius: 62, splashTargets: 4 }, audience: { targets: 2 }, poseSpeed: 1, auraRadius: 120 };
 }
-function setup(roster, skillTactics = false) {
-    const field = new HeroFieldDirector(road, roster, pace, WAVE_RHYTHM.cardTuned, undefined, skillTactics);
+function setup(roster, skillTactics = false, reposition = false) {
+    const field = new HeroFieldDirector(road, roster, pace, WAVE_RHYTHM.cardTuned, undefined, skillTactics, reposition);
     const positions = roster.map(([, unit]) => ({ ...unit.position }));
     for (const [, unit] of roster) Object.assign(unit.position, road.pointAt(road.length));
     prepare(field, [], { tick: 119 });
@@ -196,8 +197,88 @@ test('new nights replay actor positions, target reservations and feedback determ
     const previous = structuredClone(state);
     previous.night.heroFieldRules = HERO_FIELD.continuousRules;
     delete previous.night.heroMovementRules;
+    delete previous.night.heroRepositionRules;
     validateState(previous);
     assert(!(new BattleSimulation(previous).scheduler instanceof HeroFieldDirector));
+});
+
+test('the courier rides through the gate before parking on the shoulder in new nights', () => {
+    const state = createGame(42);
+    const id = DELIVERY_HERO.actorId;
+    setTestWave(state, 30);
+    grantTestHeroes(state);
+    prepareTestOpening(state, id);
+    applyCommand(state, { type: 'SET_HERO_TEAM', ids: [id, 'Hero:mengzhaoyi'] });
+    applyCommand(state, { type: 'NIGHT' });
+    validateState(state);
+    assert.equal(state.night.deliveryRoadside, DELIVERY_ROADSIDE_PARKING);
+    assert.throws(() => validateState({ ...state, night: { ...state.night, deliveryRoadside: 'UNKNOWN' } }));
+
+    const saved = structuredClone(state);
+    delete saved.night.deliveryRoadside;
+    validateState(saved);
+    const legacy = new BattleSimulation(saved, undefined, true);
+    const battle = new BattleSimulation(state, undefined, true);
+    const gate = battle.road.pointAt(battle.road.length);
+    const { y } = battle.road.pointAt(battle.road.length - DELIVERY_HERO.parkingLead);
+    const { left } = battle.road.roadFootprintBounds(y, { halfWidth: 0, back: 0, front: 0 });
+    const shoulder = { x: left - DELIVERY_HERO.roadShoulder, y };
+    let passedGate = false, landedAfterParking = false;
+    for (let n = 0; n < 1800 && !battle.outcome && !landedAfterParking; n++) {
+        legacy.step(); battle.step();
+        if (gap(battle.delivery.position, gate) < .01) {
+            passedGate = true;
+            assert.equal(battle.delivery.fixedParking, undefined);
+            assert.equal(battle.delivery.phase, 'ridingOut');
+        }
+        if (battle.delivery.fixedParking) {
+            assert(passedGate);
+            assert(gap(battle.delivery.fixedParking, shoulder) < .01);
+        }
+        landedAfterParking = !!battle.delivery.fixedParking && battle.feedback.some(event => event.type === 'deliveryHit');
+    }
+    assert(passedGate && landedAfterParking);
+    assert(gap(legacy.delivery.fixedParking, gate) < .01);
+});
+
+test('all six ranged heroes move on a real reposition order and resume fighting', () => {
+    for (const id of ['Hero:delivery', 'Hero:zhaoliang', 'Hero:xuchao', 'Hero:longlong', 'Hero:zhoubo', 'Hero:mengzhaoyi']) {
+        const state = createGame(42);
+        setTestWave(state, 30);
+        grantTestHeroes(state);
+        prepareTestOpening(state, id);
+        applyCommand(state, { type: 'SET_HERO_TEAM', ids: [id] });
+        applyCommand(state, { type: 'NIGHT' });
+        assert.equal(state.night.heroRepositionRules, HERO_FIELD.repositionRules);
+        const battle = new BattleSimulation(state, undefined, true);
+        const { actor } = battle.scheduler.members[0];
+        let shiftedFrom, readyAfterShift;
+        for (let i = 0; i < 3200 && !battle.outcome; i++) {
+            const before = { ...actor.position };
+            battle.step();
+            if (!shiftedFrom && battle.scheduler.intents.get(id)?.shift && gap(before, actor.position) > 0) {
+                shiftedFrom = before;
+                readyAfterShift = actor.fieldReadyAt;
+            }
+            if (shiftedFrom && gap(shiftedFrom, actor.position) >= 14 && actor.fieldReadyAt > readyAfterShift) break;
+        }
+        assert(shiftedFrom && gap(shiftedFrom, actor.position) >= 14 && actor.fieldReadyAt > readyAfterShift, id);
+    }
+});
+
+test('an uncovered gate threat replaces a ranged reposition with an immediate rescue', () => {
+    const id = 'Hero:zhaoliang';
+    const unit = actor(yard(360, 170), 60, undefined, .15);
+    const field = setup([[id, unit]], true, true);
+    prepare(field, [], { tick: 121 });
+    const normal = target(25, 220, 0, 500, 0);
+    prepare(field, [normal], { tick: 330, thawAt: 330 });
+    assert(field.intents.get(id)?.shift);
+    const leak = target(26, 30, 0, 20, 80);
+    prepare(field, [normal, leak], { tick: 331, thawAt: 331, gate: 10 });
+    assert.equal(field.intents.get(id)?.shift, undefined);
+    assert.equal(field.intents.get(id)?.seq, 26);
+    assert.equal(field.intents.get(id)?.rescue, true);
 });
 
 test('new nights move every hero and the independent summon at Zhizhuo’s actual speed', () => {
@@ -238,6 +319,7 @@ test('new nights move every hero and the independent summon at Zhizhuo’s actua
         }
         if (ids.includes(XUCHAO.actorId)) {
             delete state.night.heroMovementRules;
+            delete state.night.heroRepositionRules;
             validateState(state);
             const legacy = new BattleSimulation(state);
             assert.equal(legacy.xuchao.fieldSpeed, XUCHAO.walkSpeed);

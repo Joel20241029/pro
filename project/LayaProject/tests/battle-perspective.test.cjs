@@ -3,7 +3,7 @@ const path = require("node:path");
 const { test } = require("node:test");
 const build = process.env.DAIDAI_TEST_BUILD;
 const { GameLayout, villageActorScale } = require(path.join(build, "view/GameLayout"));
-const { battleActorScale, battleRangePoints, projectBattlePoint, unprojectBattlePoint } =
+const { battleActorScale, battleCircleArc, drawBattleCircle, projectBattlePoint, unprojectBattlePoint } =
     require(path.join(build, "view/BattleProjection"));
 const { layoutVillage, VillageNavigation } = require(path.join(build, "view/VillageScene"));
 const { ProjectileMotion, PROJECTILE_STYLE } = require(path.join(build, "view/ProjectileMotion"));
@@ -21,7 +21,7 @@ function layout(width, height, perspective = true) {
     return screen;
 }
 
-test("perspective aligns the road edges, range contour and inverse on tall and compact screens", () => {
+test("road perspective remains invertible while range circles keep the same screen radius", () => {
     for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932]]) {
         const screen = layout(width, height);
         const edgeWidths = centeredSixTowerRoad.profile.slice(0, 2).map(([y, left, right]) =>
@@ -34,11 +34,20 @@ test("perspective aligns the road edges, range contour and inverse on tall and c
                 near(point.y, y);
             }
         }
-        const target = { x: 310, y: 750 }, radius = 75;
-        const ring = battleRangePoints(screen, target, radius, 48);
-        for (let i = 0; i < ring.length; i += 2) {
-            const point = unprojectBattlePoint(screen, { x: ring[i], y: ring[i + 1] });
-            near(Math.hypot(point.x - target.x, point.y - target.y), radius);
+        const radius = 137.75;
+        for (const activeLayout of [screen, layout(width, height, false)]) {
+            for (const target of [{ x: 310, y: 375 }, { x: 484, y: 760 }, { x: 360, y: 830 }, { x: 230, y: 865 }]) {
+                const center = projectBattlePoint(activeLayout, target);
+                const graphics = { drawCircle: (x, y, r) => assert.deepEqual([x, y, r], [center.x, center.y, radius]) };
+                drawBattleCircle(graphics, activeLayout, target, radius, null, "#fff", 3);
+                for (const sweep of [2 * Math.PI, Math.PI * .76]) {
+                    const ring = battleCircleArc(activeLayout, target, radius, 48, -Math.PI / 2, sweep);
+                    near(ring[0], center.x);
+                    near(ring[1], center.y - radius);
+                    for (let i = 0; i < ring.length; i += 2)
+                        near(Math.hypot(ring[i] - center.x, ring[i + 1] - center.y), radius);
+                }
+            }
         }
         for (const [ux, uy] of [[0, -1], [-.8, -.6], [1, 0], [.6, .8]]) {
             const ray = rapidProjection(screen, ux, uy);

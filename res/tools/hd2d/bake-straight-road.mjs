@@ -1,52 +1,78 @@
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const map = fileURLToPath(new URL('../../source/rendered2d/production/terrain/spring-village/', import.meta.url));
-const source = name => path.join(map, name + '.png');
-const magick = process.env.VILLAGE_MAGICK || '/opt/homebrew/bin/magick';
-const width = 1072, height = 1467, north = 208, south = 326;
-const run = (args, input) => execFileSync(magick, args, { input, maxBuffer: 24 * 1024 * 1024 });
-
-// 城墙内四棵树的修图从母画布第 940 行起，只用蒙版覆盖贴近房屋的左右边缘。
-const villageTop = 940, villageHeight = height - villageTop;
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const folder = 'source/rendered2d/production/terrain/spring-village/';
+const source = name => folder + name + '.png';
+const master = source('spring-terraces-master');
 const base = source('straight-road-shoulders');
-const villageGround = run([base, '(', base, '-crop', `${width}x${villageHeight}+0+${villageTop}`, '+repage',
-    '(', source('village-edges-no-trees-master'), '-filter', 'Lanczos', '-resize', `${width}x${villageHeight}!`, ')',
-    source('village-house-tree-mask'), '-compose', 'Over', '-composite', ')', '-geometry', `+0+${villageTop}`,
-    '-compose', 'Over', '-composite', '-strip', 'PNG24:-']);
+const surface = source('straight-road-shoulders-extended');
+const yardCleanup = source('yard-grass-cleanup');
+const magick = process.env.VILLAGE_MAGICK || '/opt/homebrew/bin/magick';
+const run = (args, input) => execFileSync(magick, args, { cwd: root, input, maxBuffer: 24 * 1024 * 1024 });
 
-// 在共用母画布内给碎石安排由远到近的尺寸、间距与对比。只在墙外落笔，延展带和村内踏石沿用原画。
-const pebbleCells = ['286x86+222+339', '320x120+917+309', '336x115+1625+323'];
-// 每项为裁片、左上坐标、成图宽度及透明度。坐标相对 1072×1467 无延展母图。
-const roadDetails = [
-    [0, 457, 70, 17, .55], [0, 613, 112, 20, .59], [0, 403, 165, 22, .62],
-    [0, 618, 318, 23, .65], [1, 402, 379, 28, .68], [1, 625, 447, 31, .71],
-    [1, 479, 515, 28, .69], [1, 396, 589, 33, .74],
-    [2, 628, 684, 41, .79], [2, 405, 784, 46, .85], [2, 570, 888, 55, .92],
+// 城墙脚线与两段主图的长度来自已发布画布。延展区直接采原稿的上下草木与地表。
+const width = 1072, height = 2001, north = 208, wall = 1157, south = 1675;
+const inputWidth = 918, inputHeight = 1714;
+if (run([master, '-format', '%wx%h', 'info:']).toString() !== `${inputWidth}x${inputHeight}`)
+    throw new Error('春日地表原稿尺寸与配准不符');
+const mappedRows = [[0, 0], [north, 137], [wall, 1006], [south, 1497], [height - 1, inputHeight - 1]];
+// 原稿土路在上段有透视。先配准到逻辑路缘，由昼夜共用的运行投影再统一做近大远小。
+const roadLeft = width * 247 / 720, roadRight = width * 473 / 720;
+const controls = [
+    [0, 378, 525], [90, 364, 516], [137, 365, 532], [170, 370, 547], [250, 338, 547],
+    [335, 343, 554], [420, 345, 570], [500, 324, 579], [585, 303, 580], [665, 313, 595],
+    [750, 288, 593], [830, 276, 615], [905, 279, 611], [950, 294, 600], [975, 310, 600],
+    [1015, inputWidth * 247 / 720, inputWidth * 473 / 720],
 ];
-const overlays = roadDetails.flatMap(([cel, x, y, size, opacity]) => [
-    '(', source('road-depth-pebbles'), '-crop', pebbleCells[cel], '+repage', '-filter', 'Lanczos', '-resize', `${size}x`,
-    '-channel', 'A', '-evaluate', 'multiply', String(opacity), '+channel', ')',
-    '-geometry', `+${x}+${y}`, '-composite',
-]);
-// 友谊路牌作为正立装饰绘制，路面按同一张无文字、无路牌的底图延展。
-const pixels = run(['png:-', ...overlays, '-alpha', 'off', '-depth', '8', 'rgb:-'], villageGround);
-const rowBytes = width * 3;
-if (pixels.length !== rowBytes * height) throw new Error('直道路肩母图尺寸不符');
 
-// 延展带由地表边缘的颜色过渡生成。交界行保持逐像素一致，向屏幕边缘淡去草叶等轮廓。
-function margin(row, rows, startsAtSeam) {
-    const soft = run(['-size', `${width}x1`, '-depth', '8', 'rgb:-', '-blur', '0x24', '-depth', '8', 'rgb:-'], row);
-    const cap = Buffer.alloc(rows * rowBytes);
-    for (let y = 0; y < rows; y++) {
-        const distance = startsAtSeam ? y : rows - y - 1;
-        const detail = Math.max(0, 1 - distance / 24) ** 2;
-        for (let i = 0; i < rowBytes; i++) cap[y * rowBytes + i] = Math.round(soft[i] + (row[i] - soft[i]) * detail);
-    }
-    return cap;
+const mix = (a, b, t) => a + (b - a) * t;
+function sample(rows, value, column) {
+    const next = rows.findIndex(([coordinate]) => coordinate > value);
+    if (next < 0) return rows.at(-1)[column];
+    const from = rows[next - 1], to = rows[next];
+    return mix(from[column], to[column], (value - from[0]) / (to[0] - from[0]));
 }
-const surface = Buffer.concat([margin(pixels.subarray(0, rowBytes), north, false), pixels,
-    margin(pixels.subarray(-rowBytes), south, true)]);
-run(['-size', `${width}x${north + height + south}`, '-depth', '8', 'rgb:-', '-strip',
-    'PNG24:' + source('straight-road-shoulders-extended')], surface);
+const input = run([master, '-alpha', 'off', '-depth', '8', 'rgb:-']);
+const pixels = Buffer.alloc(width * height * 3);
+for (let y = 0; y < height; y++) {
+    const v = sample(mappedRows, y, 1), y0 = Math.floor(v), y1 = Math.min(inputHeight - 1, y0 + 1);
+    const westernEdge = sample(controls, v, 1), easternEdge = sample(controls, v, 2);
+    for (let x = 0; x < width; x++) {
+        const u = x < roadLeft ? mix(0, westernEdge, x / roadLeft) :
+            x < roadRight ? mix(westernEdge, easternEdge, (x - roadLeft) / (roadRight - roadLeft)) :
+                mix(easternEdge, inputWidth - 1, (x - roadRight) / (width - 1 - roadRight));
+        const x0 = Math.floor(u), x1 = Math.min(inputWidth - 1, x0 + 1), out = (y * width + x) * 3;
+        for (let channel = 0; channel < 3; channel++) {
+            const top = mix(input[(y0 * inputWidth + x0) * 3 + channel], input[(y0 * inputWidth + x1) * 3 + channel], u - x0);
+            const bottom = mix(input[(y1 * inputWidth + x0) * 3 + channel], input[(y1 * inputWidth + x1) * 3 + channel], u - x0);
+            pixels[out + channel] = Math.round(mix(top, bottom, v - y0));
+        }
+    }
+}
+const save = (name, rows, data) => run(['-size', `${width}x${rows}`, '-depth', '8', 'rgb:-', '-strip', 'PNG24:' + name], data);
+// 按配准画布修补屋脚草地和厂房右侧的花枝原位。补片延伸到右侧枝叶末端，左侧边景、踏石和城墙以北仍取原稿。
+const yardTop = 1260, yardHeight = 488;
+const yard = run([yardCleanup, '-depth', '8', 'rgba:-']);
+if (yard.length !== width * yardHeight * 4) throw new Error('屋脚草地修补层尺寸与底图不符');
+for (let i = 0; i < yard.length; i += 4) {
+    if (!yard[i + 3]) continue;
+    const pixel = (yardTop * width + i / 4) * 3, opacity = yard[i + 3] / 255;
+    for (let c = 0; c < 3; c++) pixels[pixel + c] = Math.round(mix(pixels[pixel + c], yard[i + c], opacity));
+}
+save(base, south - north, pixels.subarray(north * width * 3, south * width * 3));
+save(surface, height, pixels);
+
+const recipeFile = path.join(root, 'source/asset_recipe.json');
+const recipe = JSON.parse(fs.readFileSync(recipeFile, 'utf8'));
+const terrain = recipe.assets.find(asset => asset.id === 'map_scene_straight_road_v1');
+const hash = name => createHash('sha256').update(fs.readFileSync(path.join(root, name))).digest('hex');
+const sourceHash = hash(surface);
+terrain.provenance = { source: surface, sourceHash, outputHash: sourceHash,
+    renderer: 'tools/hd2d/bake-straight-road.mjs', base, master, masterHash: hash(master), tool: 'OpenAI ImageGen',
+    yardCleanup, yardCleanupHash: hash(yardCleanup), yardTop,
+    usage: '春日地表按路缘和墙脚配准，屋脚花草拆为独立散件并补回草地' };
+fs.writeFileSync(recipeFile, JSON.stringify(recipe, null, 2) + '\n');

@@ -41,8 +41,8 @@
               "_$id": "a2c1575e",
               "_$type": "Sprite",
               "name": "Loop:motion_house_smoke",
-              "x": 83.511,
-              "y": -35.786,
+              "x": 37.2,
+              "y": -25.7,
               "width": 59.2,
               "height": 56.0,
               "texture": {
@@ -66,9 +66,9 @@
           "_$type": "Sprite",
           "name": "VisualBounds",
           "x": 10.0,
-          "y": -35.786,
-          "width": 132.711,
-          "height": 155.786,
+          "y": -25.7,
+          "width": 108,
+          "height": 145.7,
           "visible": false
         },
         {

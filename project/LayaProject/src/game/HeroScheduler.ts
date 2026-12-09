@@ -55,6 +55,8 @@ export interface FieldActor {
     singleParalysis?: boolean;
     /** 加急纸袋的落点必定溅射，离手后不再依赖直击目标。 */
     deliveryExpress?: boolean;
+    /** 可选的穿门后抵达点，例如旭勇须骑到路肩才能下车。 */
+    fieldArrivalAt?: RoadPoint;
     // 只读战斗数据供 V5 使用。旧调度继续使用 fieldContact 和原有评分。
     fieldSkillReadyAt?: number;
     fieldReleaseDelay?: number;

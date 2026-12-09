@@ -13,11 +13,9 @@ export const runtimeTextureSizes = {
         // 明波整幅 256 像素缩为 160，约 154 像素的身体缩为约 96，三种动作共用。
         // 孟昭易共用 256×240 的脚点画布，五分之八采样后有效身高约 93 像素。
         zhaiyi: 19 / 20, xuchao: 3 / 4, telang: 3 / 4, mingbo: 5 / 8, mengzhaoyi: 5 / 8 },
-    // 十种怪物和独立配饰按1.0.49发布宽高各减半，96单位挂点和帧序沿用已校准布局。
-    enemies: { raider: 100, runner: 100, armored: 100, boar: 92, disruptor: 100,
+    // 原画使用已校准的 96 单位布局。定稿史莱姆和田蟹使用各自的 100 像素母片。
+    enemies: { armored: 100, boar: 92, disruptor: 100,
         chief: 160, commander: 164, wolfking: 160, tuskking: 168, shaman: 164 },
-    enemyParts: { enemy_acc_band: 72, enemy_acc_antlers: 80, enemy_acc_feathers: 48,
-        enemy_acc_mask: 40, enemy_acc_banner: 72, enemy_acc_leaves: 136 },
     // 箭塔主体和双向弩机按1.0.49发布宽高各减半，显示尺寸仍取原生预制体。
     buildingParts: {
         hd_arrow_body_0: 120, hd_arrow_body_1: 128, hd_arrow_body_2: 128, hd_arrow_body_3: 128,

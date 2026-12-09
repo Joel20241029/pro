@@ -52,7 +52,7 @@ export function drawJournalPanel(ctx: PanelContext, s: GameState, p: Panel, avai
     if (p.type === "restart") {
         const footerY = 384, footerHeight = 78;
         const box = ctx.modal("确认重新开村", "", false, { width: 620, height: footerY + footerHeight + UI.action.bottom });
-        cardArt(ctx, box, "icon_house", 230, 118, 160);
+        cardArt(ctx, box, "motion_house_body", 230, 118, 160);
         ctx.ui.label(box, "当前村庄的全部进度将清空", 38, 280, 544, 31, C.red, true, 42).align = "center";
         ctx.ui.label(box, "微信好友榜成绩保留", 38, 328, 544, 26, C.muted, false, 36).align = "center";
         ctx.ui.button(box, "取消", 70, footerY, 180, () => p.back ? ctx.open(p.back, true) : ctx.close(), C.muted, footerHeight);
@@ -94,8 +94,8 @@ export function drawJournalPanel(ctx: PanelContext, s: GameState, p: Panel, avai
         });
         const sections = chapter.sections.map((section, index) => ({ section, index }))
             .filter(({ section }) => !section.tactic || tacticRevealed(s, section.tactic));
-        const icons = active === 0 ? ["icon_night_shield", "icon_house", "icon_coin", "icon_backpack", "icon_coin", "icon_build", "icon_house"] : [];
-        const chapterIcons = ["icon_house", "icon_population", "icon_family", "icon_build", "icon_night_shield"];
+        const icons = active === 0 ? ["icon_night_shield", "motion_house_body", "icon_coin", "icon_backpack", "icon_coin", "icon_build", "motion_house_body"] : [];
+        const chapterIcons = ["motion_house_body", "icon_population", "icon_family", "icon_build", "icon_night_shield"];
         const detail = sections.find(row => row.index === p.index);
         const body = detail ? new Laya.Sprite().size(rowWidth, 0) : null;
         if (body && detail) {
@@ -135,7 +135,7 @@ export function drawJournalPanel(ctx: PanelContext, s: GameState, p: Panel, avai
             action: () => ctx.send({ type: "MUSIC", enabled: !s.settings.music }), color: s.settings.music ? C.gold : C.muted },
         { icon: "icon_view", title: "玩法说明", button: "玩法说明",
             action: () => ctx.open({ type: "guide", tab: 0, back: p }), color: C.muted },
-        { icon: "icon_house", title: "从第一天开始", button: "重新开村…",
+        { icon: "motion_house_body", title: "从第一天开始", button: "重新开村…",
             action: () => ctx.open({ type: "restart", back: p }), color: C.red }
     ];
     if (showTest) settings.push({ icon: "icon_settings", title: "测试工具", button: "打开测试",

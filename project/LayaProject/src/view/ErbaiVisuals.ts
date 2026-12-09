@@ -15,7 +15,7 @@ import { LAYOUT } from "./config/HudConfig";
 
 /** 白天沿中央南侧空地巡村。箭头用头顶基线定位，避开挥棒时变化的外接框。 */
 const STROLL = [{ x: 399, y: 974 }, { x: 371, y: 949 }, { x: 423, y: 905 }] as const;
-const MARK_HEIGHT = WORLD_ART.villageActor.standingHeight + 21;
+const MARK_HEIGHT = WORLD_ART.heroStandingHeight + 21;
 // 接触格只在画面上短暂锁定，下一棒仍按模拟的真实节拍运行。
 const CONTACT = { live: .05, settle: .14 };
 /** 已确认的纯表现抽签。40 桶中 12 桶触发，轮分给四句各 3 桶，独立于重棒抽签。 */
@@ -122,7 +122,7 @@ export class ErbaiVisuals {
             this.walk.reset();
             return this.placeQuip(layout, time);
         }
-        const width = this.art.widthForVisibleHeight(ERBAI.spritePrefix + "_down_idle", WORLD_ART.villageActor.standingHeight);
+        const width = this.art.widthForVisibleHeight(ERBAI.spritePrefix + "_down_idle", WORLD_ART.heroStandingHeight);
         const contact = active && this.contact && (battle?.outcome || time - this.contact.at < CONTACT.live) ? this.contact.event : undefined;
         const direction = contact?.direction ?? active?.direction ?? this.stroll.direction;
         const mirror = direction === "LEFT";

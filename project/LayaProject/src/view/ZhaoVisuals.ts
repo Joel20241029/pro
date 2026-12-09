@@ -83,7 +83,7 @@ export class ZhaoVisuals {
         g.clear();
         const tick = Math.max(0, (battle?.tick ?? 0) - 1);
         const width = this.art.ready("village") ?
-            this.art.widthForVisibleHeight(ZHAO.spritePrefix + "_down_idle", WORLD_ART.villageActor.standingHeight) : 0;
+            this.art.widthForVisibleHeight(ZHAO.spritePrefix + "_down_idle", WORLD_ART.heroStandingHeight) : 0;
         const hubHeight = ZHAO.launchHeight * width / FX.legacyCanvasWidth;
         if (this.body.visible) {
             const pos = active ? active.position : null;

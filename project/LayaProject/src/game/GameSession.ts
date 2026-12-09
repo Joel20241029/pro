@@ -19,8 +19,6 @@ import { BLAST_TACTIC, KING_MERCY, KING_MERCY_TACTIC } from "../config/TacticCon
 import { gateCapacity, gateRepairQuote } from "./Growth";
 import { generateWave, refreshPlannedWave } from "./WaveGenerator";
 import { earnCoins, spend, requireRule } from "./VillageStateOps";
-import { expeditionClaimQuote } from "./Expedition";
-import { EXPEDITION } from "../config/ExpeditionConfig";
 import { mercyOffering } from "./Tactics";
 
 import { DAILY_TASKS, TaskKind } from "../config/DailyTaskConfig";
@@ -146,18 +144,23 @@ export class GameSession {
         // 两个存档槽均为空时才自动开村。恢复、异版和损坏存档仍由玩家处理。
         if (!this.state && this.boot?.kind === "new") this.newVillage();
     }
-    load() {
+    load(allowRecovery = false) {
         if (this.saves.pending) { this.retry(); return; }
         try {
-            this.boot = this.saves.inspect(); this.error = "";
+            this.boot = this.saves.inspect(allowRecovery); this.error = "";
             if (this.boot.kind === "ready") { this.finishedBattle = null; this.combatFeedback = []; this.accept(this.boot.state); this.refreshDailyTasks(); }
-            else if (this.boot.kind === "complete-clean-start" || this.boot.kind === "complete-backpack-change") {
+            else if (this.boot.kind === "complete-clean-start" || this.boot.kind === "complete-backpack-change" ||
+                this.boot.kind === "complete-save-migration") {
                 this.pendingNewVillage = this.boot.kind === "complete-clean-start"; this.pauses.add("SAVE_PENDING"); this.retry();
             } else this.changed();
         }
         catch (e) { this.error = String(e); this.boot = { kind: "blocked", reason: "微信存档暂时读取失败。请重试，未新建或覆盖进度。", canReset: false }; this.changed(); }
     }
-    recover() { if (this.boot?.kind === "recover") { this.finishedBattle = null; this.combatFeedback = []; this.accept(this.boot.state); this.refreshDailyTasks(); } }
+    recover() {
+        if (this.boot?.kind !== "recover") return;
+        if (this.boot.migrateOnRecovery) { this.load(true); return; }
+        this.finishedBattle = null; this.combatFeedback = []; this.accept(this.boot.state); this.refreshDailyTasks();
+    }
     newVillage(reset = false) {
         if (this.saves.pending) return;
         if (reset) {
@@ -237,6 +240,8 @@ export class GameSession {
     retry() {
         if (!this.saves.pending) { this.load(); return; }
         try {
+            const { reloadAfterCommit } = this.saves.pending;
+            const migrated = this.boot?.kind === "complete-save-migration";
             const purchase = this.saves.pending.backpack?.change.delta === 1 && !!this.state && this.state.coins > this.saves.pending.state.coins;
             const state = this.saves.commit(), newVillage = this.pendingNewVillage;
             this.essenceFeedback = this.pendingEssence; this.pendingEssence = undefined;
@@ -244,7 +249,10 @@ export class GameSession {
             if (newVillage) this.recordedGuides.clear();
             if (this.pendingGuide) this.recordGuide(this.pendingGuide);
             this.pendingGuide = undefined;
-            this.pendingNewVillage = false; this.accept(state, newVillage);
+            this.pendingNewVillage = false;
+            if (reloadAfterCommit) { this.load(); return; }
+            this.accept(state, newVillage);
+            if (migrated) this.refreshDailyTasks();
         } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
     }
     buyItem(id: ItemId) {
@@ -350,7 +358,6 @@ export class GameSession {
             if (next.lastTraveler !== null) next.lastTraveler = Math.max(1, next.lastTraveler + offset);
             for (const family of next.families)
                 if (family.lastBirth !== null) family.lastBirth = Math.max(0, family.lastBirth + offset);
-            if (next.expedition) next.expedition.departedAfter = Math.max(EXPEDITION.wins, next.expedition.departedAfter + offset);
             next.wave = generateWave(next);
         }
         prepareDailyTasks(next, this.taskDate);
@@ -454,11 +461,9 @@ export class GameSession {
         try {
             if (c.type === "TOWER" && this.heroTrialActive) throw new Error("英雄试战中无法建塔");
             if (c.type === "SET_HERO_TEAM" && this.heroTrialActive) throw new Error("请从测试工具选择试战英雄");
-            if (c.type === "NIGHT" && this.state.expedition?.reportPending) throw new Error("请先查看探索战报");
             const before = this.state, next = clone(before), date = this.taskDate;
             if (c.type !== "MUSIC") prepareDailyTasks(next, date);
-            const gift = c.type === "DAILY_RATION" ? DAILY_GIFT_ITEM :
-                c.type === "CLAIM_EXPEDITION" ? expeditionClaimQuote(before) : null;
+            const gift = c.type === "DAILY_RATION" ? DAILY_GIFT_ITEM : null;
             applyCommand(next, c);
             if (before.phase !== "DAY" && next.phase === "DAY") prepareDailyTasks(next, date);
             creditTaskCommand(before, next, c, date);

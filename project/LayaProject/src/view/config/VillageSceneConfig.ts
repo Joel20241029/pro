@@ -33,8 +33,9 @@ export const TOWER_VIEW = {
     sixTowerScale: 1.12,
     // 在六塔当前实显上再放大两成。仅推移画面锚点，末排两行说明与城门之间保留该净空。
     sixTowerDisplayBoost: 1.20, sixTowerGateCaptionGap: 14,
-    // 当前六塔直道保留首尾塔排和两行标签净空。远段视觉排距取近段的 85%，由中排位置实现。
-    centeredRows: { lift: [36, 55, 74], scale: .91, farGapRatio: .85 },
+    // 当前六塔直道使用完整的六塔目标比例；常见竖屏约比 .91 档大 6%，短屏仍由三排武器和双行标签净空限制。
+    // 中排优先按远段是近段 85% 排布，净空不足时以武器及文字边缘为准。数值仅影响画面塔位和尺寸。
+    centeredRows: { lift: [36, 55, 74], scale: 1, farGapRatio: .85, topHudGap: 4 },
     // 放大后的武器最高轮廓与顶栏之间预留空间。
     hudClearance: 176, hudEdgePadding: 8,
     // 塔脚离逻辑路边的余量含美术加宽的土路外沿及底座可见宽度。
@@ -126,6 +127,18 @@ export const STAGGERED_VILLAGE_BUILDINGS = {
         { id: FACTORY_PROP, x: 602, depth: 1, scale: 1.15 }
     ]
 } as const;
+/** 春日底图拆出的屋脚点缀。坐标和宽度按所属屋身的原画显示比例换算，正 y 在屋前。
+ * 前景点缀贴墙放置，叶冠搭过墙基。横向留出门阶、制衣工人出门线和中央踏石。
+ */
+export const VILLAGE_YARD_DECOR = [
+    { frame: "yard_stones", house: PATROL_PROP, x: -48, y: 4, width: 32 },
+    { frame: "yard_gold_blooms", house: HOUSE_PROP, x: 38, y: 3, width: 48 },
+    { frame: "yard_gold_blooms", house: HERO_COMMITTEE_PROP, x: 16, y: 3, width: 38 },
+    { frame: "yard_daisies", house: FACTORY_PROP, x: -5, y: 5, width: 36 },
+    // 把右侧粉花从与墙身相交的底图移到墙脚前。宽度以长屏右边不裁花瓣为准。
+    { frame: "yard_factory_pink", house: FACTORY_PROP, x: 56, y: 4, width: 24 },
+    { frame: "yard_sprig", house: FACTORY_PROP, x: -64, y: -5, width: 22 }
+] as const;
 /** 村民大小为纯表现倍率，与同一布局中复用 personScale 的淡紫儿和战技独立。 */
 export const RESIDENT_ART_SCALE = 1.2;
 /** 村民从城门到村内底边的表现倍率。常用站位的可见高度差约 27%，脚点、步幅和年龄体型基准沿用原规则。 */

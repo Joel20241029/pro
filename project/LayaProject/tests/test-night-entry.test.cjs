@@ -12,7 +12,6 @@ const { BattleSimulation } = require(path.join(compiled, 'game/BattleSimulation.
 const { FIXED_ENEMY_MOTION, QUICK_ENEMY_SPEED, REDUCED_ENEMY_MOVEMENT } = require(path.join(compiled, 'config/EnemyConfig.js'));
 const { RULE } = require(path.join(compiled, 'config/RuleConfig.js'));
 const { validateState } = require(path.join(compiled, 'storage/StateValidation.js'));
-const { expeditionUnavailableReason, startExpedition } = require(path.join(compiled, 'game/Expedition.js'));
 
 test('trial jumps to wave 30 in its own save and keeps the cloud leaderboard read-only', () => {
     const values = new Map();
@@ -88,16 +87,11 @@ test('trial jumps to wave 30 in its own save and keeps the cloud leaderboard rea
     const late = structuredClone(state);
     late.day = 42; late.completed = late.legacy.bestNight = 41;
     late.wave = generateWave(late);
-    const explorer = late.people.find(person => expeditionUnavailableReason(late, person.id) === null);
-    assert(explorer);
-    startExpedition(late, explorer.id, 'lobby');
     trial.game.saves.prepare(late);
     trial.game.saves.commit();
     const reloaded = open().game;
     reloaded.jumpToTestNight();
     assert.equal(reloaded.error, '');
-    assert.equal(reloaded.state.expedition.departedAfter, 29);
-    assert.equal(reloaded.state.expedition.personId, explorer.id);
     const wave = reloaded.state.wave;
     const heroes = structuredClone(reloaded.state.heroCards.living);
     reloaded.jumpToTestNight();
@@ -266,6 +260,7 @@ test('new-night clock slows the run without reintroducing per-wave or affix move
     const old = structuredClone(battle.base);
     delete old.night.paceRules;
     delete old.night.heroMovementRules;
+    delete old.night.heroRepositionRules;
     delete old.night.combatRules;
     delete old.night.enemyMovementRules;
     delete old.night.heroSkills;

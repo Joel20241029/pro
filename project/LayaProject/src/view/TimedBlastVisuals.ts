@@ -1,4 +1,4 @@
-import { battleActorScale, battleRangePoints, projectBattlePoint, unprojectBattlePoint } from "./BattleProjection";
+import { battleActorScale, battleCircleArc, drawBattleCircle, projectBattlePoint, unprojectBattlePoint } from "./BattleProjection";
 import { RULE } from "../config/RuleConfig";
 import { TIMED_BLAST } from "../config/TacticConfig";
 import { type RoadPoint } from "../game/BattleRoad";
@@ -44,11 +44,11 @@ export class TimedBlastVisuals {
         this.preview = this.game.battle?.road.onBattleRoad(at) ? at : null;
     }
 
-    // 圆周跨城墙时地图纵轴比例会变；逐点变换使预告与命中范围共用同一几何。
+    // 瞄准、倒数和落地共用圆心与屏幕半径；点击仍反投影到地图以提交真实落点。
     private circle(at: RoadPoint, radius: number, line: string, fill: string | null, fraction = 1) {
-        const points = battleRangePoints(this.layout, at, radius, V.segments, -Math.PI / 2, fraction * Math.PI * 2);
-        if (fill) this.node.graphics.drawPoly(0, 0, points, fill, line, 2);
-        else this.node.graphics.drawLines(0, 0, points, line, 3);
+        const graphics = this.node.graphics;
+        if (fill) drawBattleCircle(graphics, this.layout, at, radius, fill, line, 2);
+        else graphics.drawLines(0, 0, battleCircleArc(this.layout, at, radius, V.segments, -Math.PI / 2, fraction * Math.PI * 2), line, 3);
     }
 
     update(layout: GameLayout, battle: BattleSimulation | null, events: CombatFeedback[], time: number, panelOpen: boolean) {

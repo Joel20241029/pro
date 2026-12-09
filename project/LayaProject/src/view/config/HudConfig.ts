@@ -23,7 +23,21 @@ export const HUD = {
     top: { inset: 14, menuGap: 8, moreGamesWidth: 170, sideGap: 13,
         // 夜间读数与状态共用左侧窄列，给中央入场的怪物留出可见宽度。
         statusGap: 8, statusHeight: 36, statusWidth: 239, nightStatusWidth: 156 },
-    settings: { right: 10, size: 94, gap: 10, icon: 46, iconTop: 8, captionTop: 57, font: 23 },
+    // 720 宽布局下，右列图文按圆形正面的中心排布，设置与活动入口共用。
+    settings: { right: 10, size: 108, gap: 10, icon: 38, iconY: 22, textY: 58, font: 23 },
+    // 主面板左右圆钮按功能分类着色。规格以 720 宽画布为准，只影响底色、图文和红点的画面占用。
+    sideButton: {
+        skins: {
+            regular: { fill: "#F4D6A0", rim: "#BC884C" },
+            system: { fill: "#A7D1F0", rim: "#648FAD" },
+            activity: { fill: "#D3B9EF", rim: "#9979BA" }
+        },
+        outline: "#674832", highlight: "#FFF5DA", textInset: 10, textHeight: 28,
+        // 长文案抬高到圆内更宽的一段，两端避开底边弧线。
+        longCaption: { minLength: 4, font: 19, inset: 14, rise: 4 },
+        decoration: { outlineWidth: 3, rimDrop: 4, highlightRadius: 3.5 },
+        dot: { size: 34, inset: 16 }
+    },
     // 共用一块纯色底，两个单元各自居中，容纳缩写余额和三位数人口。
     resource: { width: 269, height: 57, radius: 16, cellInset: 7, font: 28 },
     // 直道村庄的山石门按人物通行高度绘制，血条在拱顶留出间隙。连发时读数仍在门脚下方。

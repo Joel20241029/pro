@@ -22,6 +22,7 @@ class Sprite {
 }
 global.Laya = { Sprite, Text: class extends Sprite { static SHRINK = 'shrink'; }, Point: class { constructor(x, y) { this.x = x; this.y = y; } }, Rectangle: class { constructor(x,y,width,height) { Object.assign(this,{x,y,width,height}); } }, AnimatorClip2D: class {} };
 const { BuildingVisuals } = require(path.join(build, 'view/BuildingVisuals.js'));
+const { BuildingAmbient } = require(path.join(build, 'view/BuildingAmbient.js'));
 const clips = new Map(recipe.animations.animations.map(clip => [clip.id, clip]));
 const art = { get: id => { assert(frames.has(id), id); return id; }, animation: id => clips.get(id), frameId: (id, time, animated = true) => {
  const clip = clips.get(id); assert(clip, id); return animated ? clip.frameIds[Math.floor(time * clip.fps) % clip.frameIds.length] : clip.restFrame;
@@ -78,6 +79,35 @@ test('the approved animations only replace local components with small registere
   }
  }
  assert.equal(clips.has('hearth_burn'), false);
+});
+
+test('house, patrol, committee and factory add local light cycles alongside their original actions', () => {
+ for (const [kind, name] of [['HOUSE','WindowGlow'],['PATROL','PatrolLanternGlow']]) {
+  const { visual, owner } = create();
+  visual.sync(kind,1,true);
+  const existing = descendants(owner).find(node=>node.name.startsWith('Loop:'));
+  const lamp=descendants(owner).find(node=>node.name===name);
+  const before={alpha:lamp.alpha,texture:existing.texture};
+  visual.advance(.8);
+  assert(lamp.alpha>before.alpha);
+  assert.notEqual(existing.texture,before.texture);
+  assert.equal(lamp.mouseEnabled,false);
+  visual.sync(kind,1,true);
+  assert.equal(lamp.alpha,before.alpha);
+ }
+
+ const scene = new BuildingAmbient(art), committee = new Sprite().size(156,141), factory = new Sprite().size(188,158);
+ scene.bindWindow(committee,'committee');
+ scene.bindFactory(factory);
+ const window = committee.getChildByName('WindowGlow');
+ const status = descendants(factory).find(node=>node.name==='FactoryStandbyLamp');
+ const rotor = descendants(factory).find(node=>node.name==='FactoryFanRotor');
+ scene.advance(.8,false,false);
+ assert(window.alpha>.18 && status.alpha>.18);
+ assert.equal(rotor.rotation,0);
+ scene.advance(.8,false,false,true);
+ assert(rotor.rotation>0);
+ assert(descendants(factory).some(node=>node.name?.startsWith('FactoryTrace:') && node.alpha>0));
 });
 
 test('expanding without more visible rooms and consecutive upgrades each play a cue', () => {

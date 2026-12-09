@@ -40,8 +40,8 @@
               "_$id": "738f75ca",
               "_$type": "Sprite",
               "name": "Loop:motion_patrol_lantern",
-              "x": 101.698,
-              "y": 63.234,
+              "x": 96.7,
+              "y": 74.5,
               "width": 29.6,
               "height": 32.8,
               "texture": {
@@ -67,7 +67,7 @@
           "visible": false,
           "x": 16.0,
           "y": 28.266999999999996,
-          "width": 115.298,
+          "width": 110.3,
           "height": 91.733
         },
         {

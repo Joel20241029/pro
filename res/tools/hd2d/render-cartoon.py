@@ -92,7 +92,7 @@ def register_boards():
     face.rectangle((0,0,sw,round(sh*.22)),fill=(0,0,0,0))
     face.polygon([(sw*.45,sh*.22),(sw*.53,sh*.22),(sw*.54,sh*.34),(sw*.44,sh*.34)],fill='#49372a')
     partition('scenery',4,3,'oak pine sign palisade empty-pad pears apples blossom logs torch rock wheat'.split())
-    partition('icons',5,5,'food wood population build house logging family heart arrow stone slow shield baby_icon view trophy close night_shield crowned_heart tactic_scroll tactic_rage tactic_shield backpack shop liang_essence genealogy'.split(), column_edges=(0,256,513,769,997,1283))
+    partition('icons',5,5,[*'food wood population build'.split(),None,*'logging family heart arrow stone slow shield baby_icon view trophy close night_shield crowned_heart tactic_scroll tactic_rage tactic_shield backpack shop liang_essence genealogy'.split()], column_edges=(0,256,513,769,997,1283))
     # Fit standalone transparent illustrations to their registered cells.
     for key, filename in [('liang_briefs', 'liang-briefs.png'), ('liang_bra', 'liang-bra.png')]:
         illustration = Image.open(MASTERS / filename).convert('RGBA')
@@ -145,14 +145,12 @@ UI_SURFACES = {
     'panel_card_fern': ('#88a15f', '#edf2d5', '#dce6b7', 22, 2.5, 4),
     'panel_card_blue': ('#9eafc9', '#e9edf2', '#d5e0ed', 22, 2.5, 4),
     'panel_anchored_tip': ('#96704d', '#fff7dd', '#e6bd73', 19, 3, 4),
-    'panel_tip': ('#96704d', '#fff7dd', '#e6bd73', 19, 3, 4),
     'panel_portrait_frame': ('#c4a26e', '#f7dda0', '#e9c881', 18, 2.5, 4),
     'panel_button_green': ('#a98b5f', '#f3deb3', '#c5a579', 16, 2.5, 4),
     'panel_button_fern': ('#577747', '#a4cb76', '#678c50', 16, 3, 5),
     'panel_button_gold': ('#94613a', '#ffc65d', '#d28a42', 19, 3, 6),
     'panel_button_red': ('#a36359', '#f8bd9e', '#ce8a77', 22, 3, 4),
     'panel_button_disabled': ('#a99e85', '#ddd3bc', '#c5b79b', 16, 2.5, 4),
-    'button_night_round': ('#805230', '#ffc65d', '#cc8843', 0, 10, 16),
     'button_heart_round': ('#805230', '#ffc65d', '#cc8843', 0, 10, 16),
 }
 
@@ -660,7 +658,7 @@ def decoration(asset,registration):
 
 def render(asset,registration,actors):
     name=asset['id']; cat=asset['category']; size=(asset['width'],asset['height'])
-    if cat in ('characters','enemies','enemy-parts'):
+    if cat in ('characters','enemies'):
         return actors.render(asset)
     if cat=='building-parts':
         return building(asset,registration)
@@ -760,12 +758,13 @@ def main():
     elif not options.tower_impacts_only and not options.tower_art_only and not options.ui_surfaces_only and not options.gate_only:
         register_boards()
     recipe=json.loads(RECIPE.read_text())
-    if not options.patrol_cannon_only and not options.quality_rings_only and not options.ui_surfaces_only and not options.tower_art_only:
+    if not (options.gate_only or options.patrol_cannon_only or options.quality_rings_only or options.ui_surfaces_only or options.tower_art_only):
         apply_motion_quality(recipe)
     registration=json.loads((SOURCE/'registration.json').read_text())
     # The approved hit lettering is a standalone authored image, outside the cartoon contact sheets.
     active=[a for a in recipe['assets'] if a['runtime'] and a['category'] != 'terrain' and a['id'] not in ('fx_patrol_bang', 'fx_patrol_uh')
-            and a.get('provenance', {}).get('renderer') != 'tools/hd2d/import-hero.py']
+            and a.get('provenance', {}).get('renderer') != 'tools/hd2d/import-hero.py'
+            and not a['id'].startswith(('enemy_slime_walk_', 'enemy_crab_walk_'))]
     if options.tower_art_only:
         active = [a for a in active if a['id'] in TOWER_PROJECTILES or a['animation'] in TOWER_IMPACT_CLIPS]
         if {a['id'] for a in active if a['animation'] is None} != set(TOWER_PROJECTILES) or \
@@ -800,7 +799,7 @@ def main():
             continue
         if options.tower_impacts_only and a['animation'] not in ('fx_impact_arrow', 'fx_tower_stone_impact', 'fx_tower_frost_impact'):
             continue
-        if options.actors_only and a['category'] not in ('characters','enemies','enemy-parts','effects') and a['id'] not in ('icon_population','icon_baby'):
+        if options.actors_only and a['category'] not in ('characters','enemies','effects') and a['id'] not in ('icon_population','icon_baby'):
             continue
         image,master=render(a,registration,actors)
         assert image.size==(a['width'],a['height']) and image.getbbox(),a['id']
@@ -813,7 +812,7 @@ def main():
         if 'alphaCutoff' in a:
             del a['alphaCutoff']
         renderer = Path(__file__).with_name('patrol_cannon.py') if a['id'] in LAYER_FRAMES else Path(__file__).with_name('cartoon_labor.py') if '_work_' in a['id'] else (
-            Path(__file__).with_name('simple_actors.py') if a['category'] in ('characters','enemies','enemy-parts') else artwork_hash_input())
+            Path(__file__).with_name('simple_actors.py') if a['category'] in ('characters','enemies') else artwork_hash_input())
         a['provenance'].update(source=master.relative_to(ROOT).as_posix(),sourceHash=digest(master),outputHash=digest(f),renderer=renderer.relative_to(ROOT).as_posix())
         proofs[a['id']]={'sha256':digest(f),'master':a['provenance']['source'],'size':image.size}
         count+=1

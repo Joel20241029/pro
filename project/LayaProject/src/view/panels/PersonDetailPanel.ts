@@ -1,8 +1,7 @@
 import { PATROL } from "../../config/PatrolConfig";
 import { VILLAGER_QUALITY } from "../../config/VillagerQuality";
 import { RULE } from "../../game/GameConfig";
-import { GameState, isElder, isExploring, isWorkingAdult } from "../../game/GameState";
-import { expeditionNightsLeft } from "../../game/Expedition";
+import { GameState, isElder, isWorkingAdult } from "../../game/GameState";
 import { actionHintsBlocked, jobVacancyHints } from "../ActionHints";
 import { JOB_NAMES, person } from "../../game/VillageRules";
 import { ScrollList } from "../ScrollList";
@@ -19,8 +18,8 @@ export function drawPersonDetailPanel(ctx: PanelContext, s: GameState, p: Panel,
     const ancestor = p.type === "ancestor";
     const q = ancestor ? s.history.find(person => person.id === p.id)! : person(s, p.id!);
     const quality = VILLAGER_QUALITY[q.quality], special = q.quality !== "COMMON";
-    const elder = isElder(q), worker = isWorkingAdult(q), away = isExploring(s, q.id);
-    const canAssign = worker && !away && !ancestor && (s.phase === "DAY" || s.phase === "NIGHT" && !!ctx.game.battle);
+    const elder = isElder(q), worker = isWorkingAdult(q);
+    const canAssign = worker && !ancestor && (s.phase === "DAY" || s.phase === "NIGHT" && !!ctx.game.battle);
     const favorite = s.favorites.includes(q.id), favoriteFull = s.favorites.length >= RULE.favoriteCap;
     const statusHeight = ancestor ? DETAIL.archive : worker ? canAssign ? DETAIL.work : DETAIL.closedWork : DETAIL.status;
     const talentHeight = DETAIL.talent + (q.traits.length - 2) * 44;
@@ -91,11 +90,6 @@ export function drawPersonDetailPanel(ctx: PanelContext, s: GameState, p: Panel,
     heading(status, "岗位");
     status.graphics.drawRoundRect(395, 17, 180, 40, 14, 14, 14, 14, C.fernArt);
     text(status, `距退休 ${q.nights} 夜`, 405, 22, 160, 30, 24, C.green, true).align = "center";
-    if (away) {
-        text(status, `探索中 · 还剩 ${expeditionNightsLeft(s.expedition!)} 夜`, 28, 63, 544, 32, 27, C.ink, true);
-        text(status, "离村期间寿命暂停", 28, 101, 544, 32, 25, C.muted);
-        return;
-    }
     const staffing = ctx.game.battle?.base ?? s, stationed = staffing.towers.findIndex(t => t.operator === q.id);
     const duty = q.id === staffing.patrol.captain ? PATROL.role : stationed < 0 ? "空闲" : `第 ${stationed + 1} 塔`;
     text(status, JOB_NAMES[q.job], 28, 66, 155, 44, 33, C.ink, true);

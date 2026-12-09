@@ -1,6 +1,5 @@
 import { CARD_DRAW } from "../config/CardDrawConfig";
 import { openingDrawPending } from "../game/CardDraw";
-import type { BattleSimulation } from "../game/BattleSimulation";
 import { ResourcePreparation } from "../platform/ResourcePreparation";
 import type { HeroDrawCue } from "../config/AudioConfig";
 import { drawNightResourcePanel } from "./panels/ResourcePanel";
@@ -17,7 +16,7 @@ import { HERO_CARD_ROSTER } from "../config/HeroCardConfig";
 import { ICE_AMMO_OFFER, LIANG_ESSENCE } from "../config/ShopConfig";
 import { DAILY_GIFT_ITEM } from "../game/DailyRation";
 import { gateKitUnavailable, heroEssenceTargets } from "../game/ShopRules";
-import { isAvailableAdult } from "../game/GameState";
+import { isWorkingAdult } from "../game/GameState";
 import { backpackInventory } from "./panels/ItemPanels";
 import { RULE } from "../game/GameConfig";
 import { SpriteFrames } from "./SpriteFrames";
@@ -53,8 +52,6 @@ export class GameView {
     private openingGuide = new OpeningGuide(this.art, this.ui);
     private familyGuideDone = { marriage: false, birth: false };
     private guideInventory: ReturnType<typeof backpackInventory>;
-    private dismissedCastGuideIn: BattleSimulation | null = null;
-    private dismissCastGuide = () => { this.dismissedCastGuideIn = this.game.battle; };
     private weakGuides = {
         start: new StarterGuide(this.game.guides.track("nightAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.firstNight }]),
         cast: new StarterGuide(this.game.guides.track("castAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.cast }]),
@@ -90,7 +87,7 @@ export class GameView {
     });
     private panels = new GamePanels(this.game, this.art, this.platform, this.ui, this.overlay, this.layout, () => this.refresh(), this.resources,
         this.tacticNotices, (kind, date, icon) => this.results.claimDaily(this.game, kind, date, icon),
-        (icon) => this.results.claimExpedition(this.game, icon), this.heroDrawSound);
+        this.heroDrawSound);
     private hud = new GameHud(this.game, this.art, this.ui, this.panels, () => this.refresh());
     private results = new NightResultPresentation(this.ui, this.hud, () => this.refresh());
     private tip: Tip;
@@ -352,8 +349,7 @@ export class GameView {
 
     private updateFamilyGuide() {
         const s = this.game.state, panel = this.panels.current;
-        if (s?.phase !== "DAY" || s.completed < 2 || this.game.heroTrialActive ||
-            s.expedition?.reportPending || s.expedition?.remaining && !s.expedition.noticed) return false;
+        if (s?.phase !== "DAY" || s.completed < 2 || this.game.heroTrialActive) return false;
         if (panel ? panel.type !== "families" : !!this.overlay.numChildren) return false;
         const { marriage: marriageDone, birth: birthDone } = this.familyGuideDone;
         if (marriageDone && birthDone) return false;
@@ -377,7 +373,6 @@ export class GameView {
 
     private updateGuides(active: boolean, delta: number) {
         const s = this.game.state, panel = this.panels.current, battle = this.game.battle;
-        if (this.dismissedCastGuideIn !== battle) this.dismissedCastGuideIn = null;
         const free = active && !!s && !this.results.active && !actionHintsBlocked(this.game);
         const opening = this.updateOpeningGuide(free);
         const target = (name: string | RegExp) => guideButton(this.overlay, name);
@@ -393,7 +388,7 @@ export class GameView {
                 step("start", VILLAGE_TIPS.firstNight, this.hud.startButton);
             const equipped = battle?.tactics[0];
             if (!this.overlay.numChildren && s.completed === 0 && equipped?.id === DEFAULT_TACTIC &&
-                battle !== this.dismissedCastGuideIn && battle.towerHasFired && this.game.canCast(equipped.id))
+                battle.towerHasFired && this.game.canCast(equipped.id))
                 step("cast", VILLAGE_TIPS.cast, guideButton(this.hud.node, `button:${equipped.name}`));
 
             const buildIndex = s.towers.findIndex((_, i) => towerActionHints(s, i, false).build);
@@ -407,7 +402,7 @@ export class GameView {
                 const confirm = target(/^button:确认(建造|升级)$/);
                 if (confirm) step("build", "核对费用，点下方确认完成这一步。", confirm);
             }
-            if (day && s.completed >= 3 && s.people.some(p => p.job === "WAITING" && isAvailableAdult(s, p)))
+            if (day && s.completed >= 3 && s.people.some(p => p.job === "WAITING" && isWorkingAdult(p)))
                 step("people", VILLAGE_TIPS.people, this.hud.guideTargets.people);
             else if (type === "people" && s.phase === "DAY") {
                 const finish = target(/^button:(安排进厂|接替当前工人|换下|换到电子厂|第\d+塔)$/);
@@ -460,7 +455,7 @@ export class GameView {
         for (const key of ["start", "cast", "build", "people", "items", "essence", "star", "slot"] as const) {
             const option = !prompting ? steps[key] : undefined;
             const guide = this.weakGuides[key];
-            guide.follow(option?.copy, this.layout, option?.node, key === "cast" ? this.dismissCastGuide : undefined);
+            guide.follow(option?.copy, this.layout, option?.node);
             prompting ||= guide.node.visible;
         }
         const life = this.weakGuides.life;

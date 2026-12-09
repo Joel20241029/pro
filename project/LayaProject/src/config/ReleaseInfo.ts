@@ -1,2 +1,2 @@
 /** 客户端诊断标识，构建指纹覆盖实际配送方式、代码和资源。 */
-export const RELEASE = { version: "1.0.306", build: "1.0.306-356ce1e7648b" } as const;
+export const RELEASE = { version: "1.1.0013", build: "1.1.0013-b92cd4199e75" } as const;

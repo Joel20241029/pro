@@ -16,6 +16,7 @@ import { HOUSE_TIP_NAMES } from "./config/AnchoredTipConfig";
 import { HERO_ACTOR_ID } from "./HeroVisuals";
 import { DELIVERY_HERO } from "../config/DeliveryHeroConfig";
 import { SONGLEI } from "../config/HeroConfig";
+import { DELIVERY_SCOOTER_ID } from "./DeliveryHeroVisuals";
 
 /** 同一份绘制深度同时用于地图点选；人物身份随当前帧写入，不能绑定到精灵池下标。 */
 export interface WorldItem {
@@ -30,7 +31,8 @@ export class WorldInteraction {
     private pickBounds = new Laya.Rectangle();
     constructor(private state: () => GameState | null, private motion: () => VillagerMotion) { }
     bind(clickNodes: Laya.Sprite[], ui: UiWidgets, houseClicked: (name: string, visual: BuildingVisuals) => void, personClicked: (id: string) => void,
-        patrolClicked?: () => void, committeeClicked?: (heroId?: string) => void, factoryClicked?: () => void) {
+        patrolClicked?: () => void, committeeClicked?: (heroId?: string) => void, factoryClicked?: () => void,
+        scooterClicked?: (node: Laya.Sprite) => void) {
         for (const node of clickNodes) {
             node.on(Laya.Event.MOUSE_DOWN, this, (event: Laya.Event) => {
                 const target = this.pickAt(event.stageX, event.stageY);
@@ -46,6 +48,7 @@ export class WorldInteraction {
                 else if (target.id === FACTORY_PROP) factoryClicked?.();
                 else if (target.id === PATROL_PROP) patrolClicked?.();
                 else if (target.id === HERO_COMMITTEE_PROP) committeeClicked?.();
+                else if (target.id === DELIVERY_SCOOTER_ID) scooterClicked?.(target.node);
                 else if (target.id === HERO_ACTOR_ID || target.id === DELIVERY_HERO.actorId || target.id === SONGLEI.actorId ||
                     target.id === ZHAO.actorId || target.id === ERNAN.actorId || target.id === ZHAIYI.actorId || target.id === ERBAI.actorId || target.id === XUCHAO.actorId || target.id === LONGLONG.actorId || target.id === ZHOUBO.actorId || target.id === MINGBO.actorId || target.id === MENGZHAOYI.actorId)
                     committeeClicked?.(target.id);
@@ -78,10 +81,11 @@ export class WorldInteraction {
             // 人物只取自身贴图，红心不扩大点击范围；建筑/树木包含自己的可见部件。
             const hero = state.phase === "DAY" && (item.id === HERO_ACTOR_ID || item.id === DELIVERY_HERO.actorId || item.id === SONGLEI.actorId ||
                 item.id === ZHAO.actorId || item.id === ERNAN.actorId || item.id === ZHAIYI.actorId || item.id === ERBAI.actorId || item.id === XUCHAO.actorId || item.id === LONGLONG.actorId || item.id === ZHOUBO.actorId || item.id === MINGBO.actorId || item.id === MENGZHAOYI.actorId);
-            const singleImage = item.personId || hero || item.id === FACTORY_PROP || item.id === HERO_COMMITTEE_PROP;
+            const scooter = item.id === DELIVERY_SCOOTER_ID && state.phase === "DAY" && node.mouseEnabled;
+            const singleImage = item.personId || hero || scooter || item.id === FACTORY_PROP || item.id === HERO_COMMITTEE_PROP;
             const bounds = singleImage ? node.getGraphicBounds(false, this.pickBounds) : node.getSelfBounds(this.pickBounds, true);
             if (bounds.contains(this.pickPoint.x, this.pickPoint.y))
-                return item.personId || hero || HOUSE_TIP_NAMES[item.id] || item.id === FACTORY_PROP || item.id === HERO_COMMITTEE_PROP || item.id === PATROL_PROP && state.phase === "DAY" ? item : null;
+                return item.personId || hero || scooter || HOUSE_TIP_NAMES[item.id] || item.id === FACTORY_PROP || item.id === HERO_COMMITTEE_PROP || item.id === PATROL_PROP && state.phase === "DAY" ? item : null;
         }
         return null;
     }

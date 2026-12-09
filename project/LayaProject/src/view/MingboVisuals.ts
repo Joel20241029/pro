@@ -71,7 +71,7 @@ export class MingboVisuals {
             const position = contact?.at ?? active?.position;
             const at = position ? projectBattlePoint(layout, position) : this.stroll.position(layout);
             const scale = position ? battleActorScale(layout, position.y) : villageActorScale(layout, at.y);
-            const width = this.art.widthForVisibleHeight(`${MINGBO.spritePrefix}_down_idle`, WORLD_ART.villageActor.standingHeight) * scale;
+            const width = this.art.widthForVisibleHeight(`${MINGBO.spritePrefix}_down_idle`, WORLD_ART.heroStandingHeight) * scale;
             const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
             const walkFrame = this.walk.frameAt(MINGBO.actorId, { ...at, direction, walking }, root + "_walk", width, layout, time);
             const frame = active && (contact || active.motion === "attack") ? this.art.animation(root + "_attack").frameIds[

@@ -9,18 +9,18 @@
   },
   "assets": [
     {
-      "id": "enemy_raider_walk_00",
-      "label": "enemy_raider_walk_00",
+      "id": "enemy_slime_walk_00",
+      "label": "enemy_slime_walk_00",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_raider_walk_00.png",
+      "path": "runtime/enemies/enemy_slime_walk_00.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 87.5
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_raider_walk_00.png",
+      "sourceSheet": "source/rendered2d/production/slime/enemy_slime_walk_00.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -43,43 +43,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          0,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/slime/master.png",
+        "sourceHash": "0f696cd53e318dcae72ed6f0d0e09d59ae4ee538f567d0ad64a592d40a935ad2",
+        "outputHash": "4302451cf9a743045ab5c517fdac36de96c04dbffbcdbe3c95839eaba4afea97",
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
-        "outputHash": "479f7084c17f9f59af3c34e1ce98afe0f8b6455199cc37c5dd45a9e2cda76ef7",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 224
+            "x": 50,
+            "y": 87.5
           }
         },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/slime/render-crawl.mjs"
       }
     },
     {
-      "id": "enemy_raider_walk_01",
-      "label": "enemy_raider_walk_01",
+      "id": "enemy_slime_walk_01",
+      "label": "enemy_slime_walk_01",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_raider_walk_01.png",
+      "path": "runtime/enemies/enemy_slime_walk_01.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 87.5
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_raider_walk_01.png",
+      "sourceSheet": "source/rendered2d/production/slime/enemy_slime_walk_01.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -102,43 +94,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          512,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/slime/master.png",
+        "sourceHash": "0f696cd53e318dcae72ed6f0d0e09d59ae4ee538f567d0ad64a592d40a935ad2",
+        "outputHash": "84c464edd3c0cfd9f5d101da8dc203542082d39121cec78a23172aca8e69f7a5",
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
-        "outputHash": "b4daba03e2db987e575456c564b76847a7cdc283098985f0853e6e7307492e38",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 224
+            "x": 50,
+            "y": 87.5
           }
         },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/slime/render-crawl.mjs"
       }
     },
     {
-      "id": "enemy_raider_walk_02",
-      "label": "enemy_raider_walk_02",
+      "id": "enemy_slime_walk_02",
+      "label": "enemy_slime_walk_02",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_raider_walk_02.png",
+      "path": "runtime/enemies/enemy_slime_walk_02.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 87.5
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_raider_walk_02.png",
+      "sourceSheet": "source/rendered2d/production/slime/enemy_slime_walk_02.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -161,43 +145,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          1024,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/slime/master.png",
+        "sourceHash": "0f696cd53e318dcae72ed6f0d0e09d59ae4ee538f567d0ad64a592d40a935ad2",
+        "outputHash": "2c9f0bcd151ce2361c225bb39e9594080aa10459a6ec420196af3854489478e1",
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
-        "outputHash": "44afb37f1fc8bf7fb2e3d3db6306353b134697ceae952b639aacffd75d701e04",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 224
+            "x": 50,
+            "y": 87.5
           }
         },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/slime/render-crawl.mjs"
       }
     },
     {
-      "id": "enemy_raider_walk_03",
-      "label": "enemy_raider_walk_03",
+      "id": "enemy_slime_walk_03",
+      "label": "enemy_slime_walk_03",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_raider_walk_03.png",
+      "path": "runtime/enemies/enemy_slime_walk_03.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 87.5
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_raider_walk_03.png",
+      "sourceSheet": "source/rendered2d/production/slime/enemy_slime_walk_03.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -220,43 +196,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          0,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/slime/master.png",
+        "sourceHash": "0f696cd53e318dcae72ed6f0d0e09d59ae4ee538f567d0ad64a592d40a935ad2",
+        "outputHash": "9e476c371c3cac3eb457883f2eb11818305943d6299fc55162626305c7b5b0ab",
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
-        "outputHash": "8545d984135c2a158d46131291d9df8f20103c5602d0818ea855ba44d504d5da",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 224
+            "x": 50,
+            "y": 87.5
           }
         },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/slime/render-crawl.mjs"
       }
     },
     {
-      "id": "enemy_raider_walk_04",
-      "label": "enemy_raider_walk_04",
+      "id": "enemy_slime_walk_04",
+      "label": "enemy_slime_walk_04",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_raider_walk_04.png",
+      "path": "runtime/enemies/enemy_slime_walk_04.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 87.5
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_raider_walk_04.png",
+      "sourceSheet": "source/rendered2d/production/slime/enemy_slime_walk_04.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -279,43 +247,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          512,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/slime/master.png",
+        "sourceHash": "0f696cd53e318dcae72ed6f0d0e09d59ae4ee538f567d0ad64a592d40a935ad2",
+        "outputHash": "3506532b088fdea25a82e20e3c7b0ce4aa151e2ceca97af547b87670678bb679",
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
-        "outputHash": "0169f73ebcf2f5d33a18ec22499bec80569a55bae9fe329ce0344b6874aed1c8",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 224
+            "x": 50,
+            "y": 87.5
           }
         },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/slime/render-crawl.mjs"
       }
     },
     {
-      "id": "enemy_raider_walk_05",
-      "label": "enemy_raider_walk_05",
+      "id": "enemy_slime_walk_05",
+      "label": "enemy_slime_walk_05",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_raider_walk_05.png",
+      "path": "runtime/enemies/enemy_slime_walk_05.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 87.5
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_raider_walk_05.png",
+      "sourceSheet": "source/rendered2d/production/slime/enemy_slime_walk_05.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -338,43 +298,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          1024,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/slime/master.png",
+        "sourceHash": "0f696cd53e318dcae72ed6f0d0e09d59ae4ee538f567d0ad64a592d40a935ad2",
+        "outputHash": "d7247f2c5543e2bc2967de89da0179fa91c21d8223bf7582aa4d8bcfcf76b9dc",
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
-        "outputHash": "c4ad15e27bd0fa5b863f61e0654c4991399ddd7057249777ed7cea2c6e8cadbd",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 224
+            "x": 50,
+            "y": 87.5
           }
         },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/slime/render-crawl.mjs"
       }
     },
     {
-      "id": "enemy_runner_walk_00",
-      "label": "enemy_runner_walk_00",
+      "id": "enemy_crab_walk_00",
+      "label": "enemy_crab_walk_00",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_runner_walk_00.png",
+      "path": "runtime/enemies/enemy_crab_walk_00.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_runner_walk_00.png",
+      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_00.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -397,43 +349,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          0,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/crab/master.png",
+        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
+        "outputHash": "ceb321ecc12784cafb36aaee62c38f37d768c906646733939a58fe0d2da02069",
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
-        "outputHash": "45413831383e823ebf5b2fa1afc17c06205c66e7ad524da6ba3abc2310efb643",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/crab/render-run.mjs"
       }
     },
     {
-      "id": "enemy_runner_walk_01",
-      "label": "enemy_runner_walk_01",
+      "id": "enemy_crab_walk_01",
+      "label": "enemy_crab_walk_01",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_runner_walk_01.png",
+      "path": "runtime/enemies/enemy_crab_walk_01.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_runner_walk_01.png",
+      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_01.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -456,43 +400,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          512,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/crab/master.png",
+        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
+        "outputHash": "6b722d93dcdec3f307de3db29e9e483cece46e7637042e120d32ea7ec87c2992",
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
-        "outputHash": "7d5157b7330a9c8c6454791a42a6cdc97e508e724a172459af6c4e306667839c",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/crab/render-run.mjs"
       }
     },
     {
-      "id": "enemy_runner_walk_02",
-      "label": "enemy_runner_walk_02",
+      "id": "enemy_crab_walk_02",
+      "label": "enemy_crab_walk_02",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_runner_walk_02.png",
+      "path": "runtime/enemies/enemy_crab_walk_02.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_runner_walk_02.png",
+      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_02.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -515,43 +451,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          1024,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/crab/master.png",
+        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
+        "outputHash": "5c9470b4e5096cbb9ccbe7654fc203b434f1ecd5214bfe0a966d84cb44b7f18a",
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
-        "outputHash": "590e9cd2e5834b60bcf3e985e68d327fd315a89838315c2dc8be8361a45561cd",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/crab/render-run.mjs"
       }
     },
     {
-      "id": "enemy_runner_walk_03",
-      "label": "enemy_runner_walk_03",
+      "id": "enemy_crab_walk_03",
+      "label": "enemy_crab_walk_03",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_runner_walk_03.png",
+      "path": "runtime/enemies/enemy_crab_walk_03.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_runner_walk_03.png",
+      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_03.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -574,43 +502,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          0,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/crab/master.png",
+        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
+        "outputHash": "2fa3b418d93642294ffd1912331ec5c7e77fe14b877c25a42f81193846bccafe",
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
-        "outputHash": "fdcf42d53290f42eaa3d9611f08c5762e9f5ccce61c94019fb85d60e8d174ca1",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/crab/render-run.mjs"
       }
     },
     {
-      "id": "enemy_runner_walk_04",
-      "label": "enemy_runner_walk_04",
+      "id": "enemy_crab_walk_04",
+      "label": "enemy_crab_walk_04",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_runner_walk_04.png",
+      "path": "runtime/enemies/enemy_crab_walk_04.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_runner_walk_04.png",
+      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_04.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -633,43 +553,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          512,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/crab/master.png",
+        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
+        "outputHash": "f1bf8e0f89aee8f5b367836a1254f59cfea806cf87685d487eaab24919a7e94a",
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
-        "outputHash": "9a7ea98dfcd91e7f407859914ad6b9eec649d8b5d466ca67f238dd72810fc068",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/crab/render-run.mjs"
       }
     },
     {
-      "id": "enemy_runner_walk_05",
-      "label": "enemy_runner_walk_05",
+      "id": "enemy_crab_walk_05",
+      "label": "enemy_crab_walk_05",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_runner_walk_05.png",
+      "path": "runtime/enemies/enemy_crab_walk_05.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_runner_walk_05.png",
+      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_05.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -692,43 +604,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          1024,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/crab/master.png",
+        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
+        "outputHash": "7aaa49d7ac7ffebcd13e095ed9fd93abf7188d71964386f43a76623e3bb7eb06",
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
-        "outputHash": "cd7a4b9aa7396ba1af246884294893178a8554d17907c741d1d6f20ec90cb819",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/crab/render-run.mjs"
       }
     },
     {
-      "id": "enemy_armored_walk_00",
-      "label": "enemy_armored_walk_00",
+      "id": "enemy_bell_walk_00",
+      "label": "enemy_bell_walk_00",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_armored_walk_00.png",
+      "path": "runtime/enemies/enemy_bell_walk_00.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_armored_walk_00.png",
+      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_00.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -751,43 +655,37 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          0,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/bell/walk-strip.png",
+        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
+        "approvedMaster": "source/rendered2d/production/bell/master.png",
+        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
+        "outputHash": "5423e95150c354d63cbae691cb0be7c1052d3393a5c54f34d9569b8c20b8751c",
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
-        "outputHash": "74c4898b547a40b7f555a69f934d5e9746d0bfa95a9d04c3a56604f8c97c4f5e",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
       }
     },
     {
-      "id": "enemy_armored_walk_01",
-      "label": "enemy_armored_walk_01",
+      "id": "enemy_bell_walk_01",
+      "label": "enemy_bell_walk_01",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_armored_walk_01.png",
+      "path": "runtime/enemies/enemy_bell_walk_01.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_armored_walk_01.png",
+      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_01.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -810,43 +708,37 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          512,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/bell/walk-strip.png",
+        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
+        "approvedMaster": "source/rendered2d/production/bell/master.png",
+        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
+        "outputHash": "2ea3346a80158c3ff9cfca6d778fce9aac210c274718fd59e8f13992037a0ac1",
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
-        "outputHash": "10af243a849196068579c540b969bd02b4d98c351af14da513ced5aa38b8131b",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
       }
     },
     {
-      "id": "enemy_armored_walk_02",
-      "label": "enemy_armored_walk_02",
+      "id": "enemy_bell_walk_02",
+      "label": "enemy_bell_walk_02",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_armored_walk_02.png",
+      "path": "runtime/enemies/enemy_bell_walk_02.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_armored_walk_02.png",
+      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_02.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -869,43 +761,37 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          1024,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/bell/walk-strip.png",
+        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
+        "approvedMaster": "source/rendered2d/production/bell/master.png",
+        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
+        "outputHash": "127ee18d06e9685bb36eb282629c6ebeed0cfd89851c2b9a10a6b50d4f6e16f8",
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
-        "outputHash": "e8f50172ee90f414eba75234cfd3cf56f271f175d355ee9378ccbeebbf310b9d",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
       }
     },
     {
-      "id": "enemy_armored_walk_03",
-      "label": "enemy_armored_walk_03",
+      "id": "enemy_bell_walk_03",
+      "label": "enemy_bell_walk_03",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_armored_walk_03.png",
+      "path": "runtime/enemies/enemy_bell_walk_03.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_armored_walk_03.png",
+      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_03.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -928,43 +814,37 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          0,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/bell/walk-strip.png",
+        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
+        "approvedMaster": "source/rendered2d/production/bell/master.png",
+        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
+        "outputHash": "e7d8c292b58866458408695ecc54b3ad4ea4d8038b40b23bd92775cd7a1139a9",
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
-        "outputHash": "c4d9f1dff96b656ea6b08473a5b6d5dac29d3b2443e52e44f76fbe3178783e42",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
       }
     },
     {
-      "id": "enemy_armored_walk_04",
-      "label": "enemy_armored_walk_04",
+      "id": "enemy_bell_walk_04",
+      "label": "enemy_bell_walk_04",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_armored_walk_04.png",
+      "path": "runtime/enemies/enemy_bell_walk_04.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_armored_walk_04.png",
+      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_04.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -987,43 +867,37 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          512,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/bell/walk-strip.png",
+        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
+        "approvedMaster": "source/rendered2d/production/bell/master.png",
+        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
+        "outputHash": "6a8e68ef72374e3cc6ca481e0bdb83dbe72e18ab86e74177ad12c1301a244ede",
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
-        "outputHash": "d4aa21d37d845bd594b34dd18539a7cddfe421b7062f586c83dbde14e92d5ec6",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
       }
     },
     {
-      "id": "enemy_armored_walk_05",
-      "label": "enemy_armored_walk_05",
+      "id": "enemy_bell_walk_05",
+      "label": "enemy_bell_walk_05",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_armored_walk_05.png",
+      "path": "runtime/enemies/enemy_bell_walk_05.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_armored_walk_05.png",
+      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_05.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -1046,28 +920,22 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          1024,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/bell/walk-strip.png",
+        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
+        "approvedMaster": "source/rendered2d/production/bell/master.png",
+        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
+        "outputHash": "e6bfca8616a78da446762d9c73fd161f39eebe6e87cec8d37e9fc944c912b42e",
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
-        "outputHash": "3b159c577585d951f39b321283d57b6cc5d85cdca82a0c05befacecaa2698cdf",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
       }
     },
     {
@@ -1115,7 +983,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "e2d90cd0d33e88d54e7f9d15caeaeadb549e3a5e276af66905b679f1336b7206",
         "normalizedCanvas": {
           "width": 256,
@@ -1174,7 +1042,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "5a7e119b6eda94c29acc550afc81c970f53f762b7d446ab8ccad3e9acb50fb2a",
         "normalizedCanvas": {
           "width": 256,
@@ -1233,7 +1101,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "94d7dc49d8d0152442c3f5802123f7d4823c676b53ce4c1372caa8b973be25ae",
         "normalizedCanvas": {
           "width": 256,
@@ -1292,7 +1160,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "60fc3e811d9977d5a60a501b72f9c5a38717822fe5ba94d4727f1585d2c80fda",
         "normalizedCanvas": {
           "width": 256,
@@ -1351,7 +1219,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "217b9c762e3ad478e4c57895808cd31b65a7f54ddbffd79facdf52dcc7312ab3",
         "normalizedCanvas": {
           "width": 256,
@@ -1410,7 +1278,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "2da63b75a65fcb4c6cd1ab252006ddad7c135eb8d456432dae47e94bcaa34aed",
         "normalizedCanvas": {
           "width": 256,
@@ -1469,7 +1337,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "085cc9a8a84c7686572944012b4c2b5c079c06e73add8408a64fc26afce96e39",
         "normalizedCanvas": {
           "width": 256,
@@ -1528,7 +1396,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "3daa872d738d8bcbe63811c6a76f1ab9acfd5dd6b0614ab903a6be39913384d3",
         "normalizedCanvas": {
           "width": 256,
@@ -1587,7 +1455,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "55803c90885cd9bef80cc829d12e83fb930d5ee11b9f65a2ffe469c0bbbef89b",
         "normalizedCanvas": {
           "width": 256,
@@ -1646,7 +1514,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "558298227df25f7bc927ade8b0c25b159cac92dc7f10180e6192cc6c13a79f5f",
         "normalizedCanvas": {
           "width": 256,
@@ -1705,7 +1573,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "c530238cff61a26d7d5a10151fa05de5a62ec1aa37c7b6548e5b52e0b7e6cacc",
         "normalizedCanvas": {
           "width": 256,
@@ -1764,7 +1632,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "9785bd4071c3dda38e1bdcd7e7b321dcc0904932b1e5bd75aed33aa8277284bc",
         "normalizedCanvas": {
           "width": 256,
@@ -1823,7 +1691,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "91ba3584394d0987c22bec57f6e99492ea2c4a350bd11715a0f904a630c1db1b",
         "normalizedCanvas": {
           "width": 320,
@@ -1882,7 +1750,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "3c7bb5260becdbcabc916607f40d01ee15b81df0229b134507d17cc136ef0716",
         "normalizedCanvas": {
           "width": 320,
@@ -1941,7 +1809,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "f4ffe5aba9c6c124e5cd09a7108e26a98ff0048805b4c35e9624e637e0bd9da2",
         "normalizedCanvas": {
           "width": 320,
@@ -2000,7 +1868,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "706d42d8c51ec3e3b3f810422d13b95e9dc305886201974e0435bd65325af82a",
         "normalizedCanvas": {
           "width": 320,
@@ -2059,7 +1927,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "0972f300ae084e6e21a41c3f16eb3559935e093b4424e73178eaf5ed7080599c",
         "normalizedCanvas": {
           "width": 320,
@@ -2118,7 +1986,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "e80e63e7b9e667db0f5e5ffff28ce81874387895ab6420345e1fe7d3de732664",
         "normalizedCanvas": {
           "width": 320,
@@ -2177,7 +2045,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "edde5e6262dd97d0e287337b34eb62c10974f91c80a9c0ee93b5c8081f7e0bb0",
         "normalizedCanvas": {
           "width": 320,
@@ -2236,7 +2104,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "4458844d0541b27a04da9f45d480af88eed597975c8206586f73a674ab35f088",
         "normalizedCanvas": {
           "width": 320,
@@ -2295,7 +2163,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "e85ba5670b130378959fd02e070cad239e35a30f1146e25fd40766950a9eb6c3",
         "normalizedCanvas": {
           "width": 328,
@@ -2354,7 +2222,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "c15ae94598fb3a2c5896f705f04398f9189e1dc23fd7e779549a16bc30f86a01",
         "normalizedCanvas": {
           "width": 328,
@@ -2413,7 +2281,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "46e4dbe7714f3106862ec45eae8d16051dea98d8a1aa9d6981d89ebbeb13915a",
         "normalizedCanvas": {
           "width": 328,
@@ -2472,7 +2340,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "a819b4b74bce17d409e97c60753670dcf290e8534481faa7afb8229791234b15",
         "normalizedCanvas": {
           "width": 328,
@@ -2531,7 +2399,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "c32b1eb8c2274bcf4d79b7758eb85bc0994db93b0a607f40597b0944015784c3",
         "normalizedCanvas": {
           "width": 328,
@@ -2590,7 +2458,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "af9f625edfd3c8baf1976eb0fd67b484d680ee1a0e6f95a14dc98f455ec2886f",
         "normalizedCanvas": {
           "width": 328,
@@ -2649,7 +2517,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "bb395a85c51b16bc148e287aa8f02e2b0d479836ba7b6d3e372abda813992aa1",
         "normalizedCanvas": {
           "width": 328,
@@ -2708,7 +2576,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "0ff0ef776d6ea356c32d4d4e94c15ef2148284eb646dc9095e571db0cef81267",
         "normalizedCanvas": {
           "width": 328,
@@ -2767,7 +2635,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "52566aecaf96e25ea03257d13449eab9e84013b3701bd53e5a0e47204ea93a63",
         "normalizedCanvas": {
           "width": 320,
@@ -2826,7 +2694,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "379bc21b167fcd119f145cea25af7c48feb13511474f1680f3a50df01c51ace7",
         "normalizedCanvas": {
           "width": 320,
@@ -2885,7 +2753,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "29a1c1939536fa8bbbee24a5028c29692939010a5adb517c928612377cc865b3",
         "normalizedCanvas": {
           "width": 320,
@@ -2944,7 +2812,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "cd46f0e5fd75e0fb545bbed5d3b7cdda731f82c91077375d8853e20408ab60e4",
         "normalizedCanvas": {
           "width": 320,
@@ -3003,7 +2871,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "955e11014f23c1cce2b09339112f5a1c9e4a681dd4bdcba84329f536cea7619b",
         "normalizedCanvas": {
           "width": 320,
@@ -3062,7 +2930,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "f55550865e49cb1f83e988e7702d78d885beb97261f5d43af2ee4d79cd9a3cf6",
         "normalizedCanvas": {
           "width": 320,
@@ -3121,7 +2989,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "87052bf35806808d1d89ba14c8567e7d96a24726255bd7c86a096bcb181a8fdf",
         "normalizedCanvas": {
           "width": 320,
@@ -3180,7 +3048,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "18a78236d57ea8a0d8bd4f29d11ef7267e5678c73752a5e26163c63f078622a3",
         "normalizedCanvas": {
           "width": 320,
@@ -3239,7 +3107,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "59ae9c49fc1d6bac15787f793e93027bc44e150cabfa58db371c8766020921c0",
         "normalizedCanvas": {
           "width": 336,
@@ -3298,7 +3166,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "3c938d9b6830da7284d3cc6387ca3f3aed9f07389647a4060802e788b2b98e61",
         "normalizedCanvas": {
           "width": 336,
@@ -3357,7 +3225,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "bc8062579a48c274cc3c45086576df845e2e27ba47dfc469e79dd961151e34f6",
         "normalizedCanvas": {
           "width": 336,
@@ -3416,7 +3284,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "2ac66edb206a6aa8537943f1e8cf3eb8dc1af2c709aae80a29f4b4b57a6ceb06",
         "normalizedCanvas": {
           "width": 336,
@@ -3475,7 +3343,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "21621dc66e3fdb69147fa26e2231780dd463d9a5490e2f2ff6dfa933d90cbd20",
         "normalizedCanvas": {
           "width": 336,
@@ -3534,7 +3402,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "e070422d8ce9c21b4ee85e340a991271194178ff5c1ebc31ebb09492d10922ed",
         "normalizedCanvas": {
           "width": 336,
@@ -3593,7 +3461,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "1e040b13f96a2cfbc442bac66ce582422d017e3816920b90ee1f8b6499a3e442",
         "normalizedCanvas": {
           "width": 336,
@@ -3652,7 +3520,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "9c1628b8a21440a50211d7b5f82725768794a4f9de0e077b3e693ba28bd6e8d8",
         "normalizedCanvas": {
           "width": 336,
@@ -3711,7 +3579,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "b27f31f19f5f68593362ec30366e0935cf0afcbe6b0709aa41a462d9d4c3f2f2",
         "normalizedCanvas": {
           "width": 328,
@@ -3770,7 +3638,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "cc53eb0e3e92ecdc3a18f1d9df3febaf7d7079cecc03b9d8c1d5ee5b3d71adf8",
         "normalizedCanvas": {
           "width": 328,
@@ -3829,7 +3697,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "ad6c8cf569963d8ca08a9ba66803627371b4859d32893aafdba926482e46439c",
         "normalizedCanvas": {
           "width": 328,
@@ -3888,7 +3756,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "ad4d1500e63afb059206cc8940eaf8380310ce1be6bdcfefe46a1e08d2f64892",
         "normalizedCanvas": {
           "width": 328,
@@ -3947,7 +3815,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "c555227faea927634e3572b76f1dbd9100ca1cbc5263ce9726e0767d9e108a09",
         "normalizedCanvas": {
           "width": 328,
@@ -4006,7 +3874,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "780e942c28437c9e069815e76392ef5429b01a2848a34da19a9bba79ff79a6bd",
         "normalizedCanvas": {
           "width": 328,
@@ -4065,7 +3933,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "eb7a01f9b469837fea5da6fd4becd79668eee96bf2b33afbbe53fe48d629da4e",
         "normalizedCanvas": {
           "width": 328,
@@ -4124,7 +3992,7 @@
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
+        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
         "outputHash": "7a76f784256ff8ce5e78e09361e6bca918b843980a90d39e48e8f73de8f95ff2",
         "normalizedCanvas": {
           "width": 328,
@@ -4132,124 +4000,6 @@
           "pivot": {
             "x": 164,
             "y": 293.8333333333333
-          }
-        },
-        "runtimeScale": 0.5,
-        "renderer": "tools/hd2d/simple_actors.py"
-      }
-    },
-    {
-      "id": "enemy_acc_feathers",
-      "label": "enemy_acc_feathers",
-      "category": "enemy-parts",
-      "categoryLabel": "enemy-parts",
-      "path": "runtime/enemy-parts/enemy_acc_feathers.png",
-      "width": 48,
-      "height": 48,
-      "pivot": {
-        "x": 24,
-        "y": 45
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_acc_feathers.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 48,
-        "h": 48
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 48,
-        "h": 48
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          1024,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 240,
-        "fullCanvas": false,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
-        "outputHash": "3c1018b103b55ba30bc2febf4c2b5b0f8e712d528efefd418bd3f49be1734808",
-        "normalizedCanvas": {
-          "width": 128,
-          "height": 128,
-          "pivot": {
-            "x": 64,
-            "y": 120
-          }
-        },
-        "runtimeScale": 0.375,
-        "renderer": "tools/hd2d/simple_actors.py"
-      }
-    },
-    {
-      "id": "enemy_acc_banner",
-      "label": "enemy_acc_banner",
-      "category": "enemy-parts",
-      "categoryLabel": "enemy-parts",
-      "path": "runtime/enemy-parts/enemy_acc_banner.png",
-      "width": 72,
-      "height": 72,
-      "pivot": {
-        "x": 36,
-        "y": 67.5
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_acc_banner.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 72,
-        "h": 72
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 72,
-        "h": 72
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          0,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 240,
-        "fullCanvas": false,
-        "sourceHash": "7546e230a7426e234c84a3d55114a4b03013f90a77e54c43c559064f171c6be7",
-        "outputHash": "73a2d41f286b5fbf40ea6725cdf68fc99f73f141801aebdaa577ffd28bc8d28a",
-        "normalizedCanvas": {
-          "width": 144,
-          "height": 144,
-          "pivot": {
-            "x": 72,
-            "y": 135
           }
         },
         "runtimeScale": 0.5,
@@ -9485,58 +9235,8 @@
         "objectBox": null,
         "alphaCutoff": 240,
         "fullCanvas": false,
-        "sourceHash": "57bbdd1e90ec9745e11edf3e00cc1e217aa1afbf4426c5b92a5a41d60732b396",
+        "sourceHash": "b535733f4406e5754beac85f39d11589aae8d7cd7a8a7624153e2dff18db0c93",
         "outputHash": "1154270223166035e8203ebe4eb60f6cf2c3435e2798e80cece85f7a6f419e13",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "icon_house",
-      "label": "icon_house",
-      "category": "ui/icons",
-      "categoryLabel": "ui/icons",
-      "path": "runtime/ui/icons/icon_house.png",
-      "width": 96,
-      "height": 96,
-      "pivot": {
-        "x": 48,
-        "y": 96
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/icon_house.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "base",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/icons.png",
-        "crop": [
-          0,
-          312,
-          315,
-          312
-        ],
-        "objectBox": null,
-        "alphaCutoff": 240,
-        "fullCanvas": false,
-        "sourceHash": "57bbdd1e90ec9745e11edf3e00cc1e217aa1afbf4426c5b92a5a41d60732b396",
-        "outputHash": "a8eb7e9da54ce0e0f8fcfa0a9e82bf0f455a20e28e7c335001780c9d1ac23699",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -9585,7 +9285,7 @@
         "objectBox": null,
         "alphaCutoff": 240,
         "fullCanvas": false,
-        "sourceHash": "57bbdd1e90ec9745e11edf3e00cc1e217aa1afbf4426c5b92a5a41d60732b396",
+        "sourceHash": "b535733f4406e5754beac85f39d11589aae8d7cd7a8a7624153e2dff18db0c93",
         "outputHash": "3655a368ceb1279cbd5c0843fe9219a9a6820ebef550c26039228663a649fbad",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
@@ -9635,7 +9335,7 @@
         "objectBox": null,
         "alphaCutoff": 240,
         "fullCanvas": false,
-        "sourceHash": "57bbdd1e90ec9745e11edf3e00cc1e217aa1afbf4426c5b92a5a41d60732b396",
+        "sourceHash": "b535733f4406e5754beac85f39d11589aae8d7cd7a8a7624153e2dff18db0c93",
         "outputHash": "feb6def93a9ab1dbea6cecc84fc84fdc891751e3b6cfb3d03c524208bd3da743",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
@@ -9685,7 +9385,7 @@
         "objectBox": null,
         "alphaCutoff": 240,
         "fullCanvas": false,
-        "sourceHash": "57bbdd1e90ec9745e11edf3e00cc1e217aa1afbf4426c5b92a5a41d60732b396",
+        "sourceHash": "b535733f4406e5754beac85f39d11589aae8d7cd7a8a7624153e2dff18db0c93",
         "outputHash": "f40f8862056dd9a85e9c142c7c9e3c8f474b13f9e5f03c598d974c440e09eb68",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
@@ -9735,7 +9435,7 @@
         "objectBox": null,
         "alphaCutoff": 240,
         "fullCanvas": false,
-        "sourceHash": "57bbdd1e90ec9745e11edf3e00cc1e217aa1afbf4426c5b92a5a41d60732b396",
+        "sourceHash": "b535733f4406e5754beac85f39d11589aae8d7cd7a8a7624153e2dff18db0c93",
         "outputHash": "117c49d6cc534e2f9fa57b8d8cb325fbf40894e332a49c37cb7a683170750b77",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
@@ -9785,58 +9485,8 @@
         "objectBox": null,
         "alphaCutoff": 240,
         "fullCanvas": false,
-        "sourceHash": "57bbdd1e90ec9745e11edf3e00cc1e217aa1afbf4426c5b92a5a41d60732b396",
+        "sourceHash": "b535733f4406e5754beac85f39d11589aae8d7cd7a8a7624153e2dff18db0c93",
         "outputHash": "72b510321bf6baa76b1e33c78225499538eeed9624afd8a35632220e63112804",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "icon_shield",
-      "label": "icon_shield",
-      "category": "ui/icons",
-      "categoryLabel": "ui/icons",
-      "path": "runtime/ui/icons/icon_shield.png",
-      "width": 96,
-      "height": 96,
-      "pivot": {
-        "x": 48,
-        "y": 96
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/icon_shield.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": false,
-      "usage": "HD production",
-      "bundle": "base",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/icons.png",
-        "crop": [
-          946,
-          624,
-          315,
-          311
-        ],
-        "objectBox": null,
-        "alphaCutoff": 240,
-        "fullCanvas": false,
-        "sourceHash": "57bbdd1e90ec9745e11edf3e00cc1e217aa1afbf4426c5b92a5a41d60732b396",
-        "outputHash": "31617a735689a60ddcaffbfbde11421b513a693902a903ade7be4464d7ae6f68",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -9935,7 +9585,7 @@
         "objectBox": null,
         "alphaCutoff": 240,
         "fullCanvas": false,
-        "sourceHash": "57bbdd1e90ec9745e11edf3e00cc1e217aa1afbf4426c5b92a5a41d60732b396",
+        "sourceHash": "b535733f4406e5754beac85f39d11589aae8d7cd7a8a7624153e2dff18db0c93",
         "outputHash": "6ee02ed17ed1a52ddd12533d45fbaaf5519586d888a4178c116789ef53df31a7",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
@@ -9985,58 +9635,8 @@
         "objectBox": null,
         "alphaCutoff": 240,
         "fullCanvas": false,
-        "sourceHash": "57bbdd1e90ec9745e11edf3e00cc1e217aa1afbf4426c5b92a5a41d60732b396",
+        "sourceHash": "b535733f4406e5754beac85f39d11589aae8d7cd7a8a7624153e2dff18db0c93",
         "outputHash": "914eb7da21af9330380128a875bae77dff24a8e582e4d948401646242fed7b8e",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "icon_close",
-      "label": "icon_close",
-      "category": "ui/icons",
-      "categoryLabel": "ui/icons",
-      "path": "runtime/ui/icons/icon_close.png",
-      "width": 96,
-      "height": 96,
-      "pivot": {
-        "x": 48,
-        "y": 96
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/icon_close.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": false,
-      "usage": "HD production",
-      "bundle": "base",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/icons.png",
-        "crop": [
-          946,
-          935,
-          315,
-          312
-        ],
-        "objectBox": null,
-        "alphaCutoff": 240,
-        "fullCanvas": false,
-        "sourceHash": "57bbdd1e90ec9745e11edf3e00cc1e217aa1afbf4426c5b92a5a41d60732b396",
-        "outputHash": "34c2aa0c09580599c1f2f2191fb35788642c213a747895729a4771421cf32fd4",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -10235,7 +9835,7 @@
         "objectBox": null,
         "alphaCutoff": 240,
         "fullCanvas": false,
-        "sourceHash": "57bbdd1e90ec9745e11edf3e00cc1e217aa1afbf4426c5b92a5a41d60732b396",
+        "sourceHash": "b535733f4406e5754beac85f39d11589aae8d7cd7a8a7624153e2dff18db0c93",
         "outputHash": "03e1aa03646ea71d32bf6c839edb062e8d9f176abc443c6132eee28d12eb9de3",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
@@ -10697,63 +10297,6 @@
       }
     },
     {
-      "id": "panel_tip",
-      "label": "panel_tip",
-      "category": "ui/panels",
-      "categoryLabel": "ui/panels",
-      "path": "runtime/ui/panels/panel_tip.png",
-      "width": 98,
-      "height": 98,
-      "pivot": {
-        "x": 49,
-        "y": 98
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/panel_tip.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 98,
-        "h": 98
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 98,
-        "h": 98
-      },
-      "nineSlice": {
-        "top": 48,
-        "right": 48,
-        "bottom": 48,
-        "left": 48,
-        "repeat": 0,
-        "scale": 0.5
-      },
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": false,
-      "usage": "HD production",
-      "bundle": "base",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "crop": [
-          861,
-          964,
-          362,
-          148
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": false,
-        "sourceHash": "bb94be3e59c1958a2333542c7e114a30cdcbf84372856ef6b43927ff7a771ea9",
-        "outputHash": "2096377ade9d0f0bfb76c1748d549b32fca2922b40f352fee97f19f34e04436d",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
       "id": "panel_anchored_tip",
       "label": "panel_anchored_tip",
       "category": "ui/panels",
@@ -10868,56 +10411,6 @@
       }
     },
     {
-      "id": "button_night_round",
-      "label": "button_night_round",
-      "category": "ui/buttons",
-      "categoryLabel": "ui/buttons",
-      "path": "runtime/ui/buttons/button_night_round.png",
-      "width": 384,
-      "height": 384,
-      "pivot": {
-        "x": 192,
-        "y": 384
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/button_night_round.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 384,
-        "h": 384
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 384,
-        "h": 384
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": false,
-      "usage": "HD production",
-      "bundle": "base",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "crop": [
-          90,
-          90,
-          700,
-          707
-        ],
-        "objectBox": null,
-        "alphaCutoff": 16,
-        "fullCanvas": false,
-        "sourceHash": "bb94be3e59c1958a2333542c7e114a30cdcbf84372856ef6b43927ff7a771ea9",
-        "outputHash": "2b14161505f1291db52200b508e67e3766a449aaab78c8b0cf5bcc25a6436131",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
       "id": "icon_night_shield",
       "label": "icon_night_shield",
       "category": "ui/icons",
@@ -10962,7 +10455,7 @@
         "objectBox": null,
         "alphaCutoff": 16,
         "fullCanvas": false,
-        "sourceHash": "57bbdd1e90ec9745e11edf3e00cc1e217aa1afbf4426c5b92a5a41d60732b396",
+        "sourceHash": "b535733f4406e5754beac85f39d11589aae8d7cd7a8a7624153e2dff18db0c93",
         "outputHash": "1d1b5fc4a6e3af30b94fd1bef59e5356d05c46c291a36b62fb3b1c9d6d9444cf",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
@@ -11018,56 +10511,6 @@
       }
     },
     {
-      "id": "icon_crowned_heart",
-      "label": "icon_crowned_heart",
-      "category": "ui/icons",
-      "categoryLabel": "ui/icons",
-      "path": "runtime/ui/icons/icon_crowned_heart.png",
-      "width": 128,
-      "height": 128,
-      "pivot": {
-        "x": 64,
-        "y": 128
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/icon_crowned_heart.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": false,
-      "usage": "HD production",
-      "bundle": "base",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/icons.png",
-        "crop": [
-          1064,
-          140,
-          527,
-          623
-        ],
-        "objectBox": null,
-        "alphaCutoff": 16,
-        "fullCanvas": false,
-        "sourceHash": "57bbdd1e90ec9745e11edf3e00cc1e217aa1afbf4426c5b92a5a41d60732b396",
-        "outputHash": "4f164d661799cc3bb07eb514d8761a9c02e16c5cb8619b80215750b7fe4a22de",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
       "id": "icon_tactic_scroll",
       "label": "icon_tactic_scroll",
       "category": "ui/icons",
@@ -11112,7 +10555,7 @@
         "objectBox": null,
         "alphaCutoff": 16,
         "fullCanvas": false,
-        "sourceHash": "57bbdd1e90ec9745e11edf3e00cc1e217aa1afbf4426c5b92a5a41d60732b396",
+        "sourceHash": "b535733f4406e5754beac85f39d11589aae8d7cd7a8a7624153e2dff18db0c93",
         "outputHash": "dc124196fce06c04caed8448408a5b58df2db94eff4c6ca1982cf32898bc3e34",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
@@ -11162,7 +10605,7 @@
         "objectBox": null,
         "alphaCutoff": 16,
         "fullCanvas": false,
-        "sourceHash": "57bbdd1e90ec9745e11edf3e00cc1e217aa1afbf4426c5b92a5a41d60732b396",
+        "sourceHash": "b535733f4406e5754beac85f39d11589aae8d7cd7a8a7624153e2dff18db0c93",
         "outputHash": "4a54b5559613b4dcb07e47abc52d2606b47c91cac362eefb5b9739f9041abbf0",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
@@ -11644,7 +11087,7 @@
         "objectBox": null,
         "alphaCutoff": 32,
         "fullCanvas": false,
-        "sourceHash": "57bbdd1e90ec9745e11edf3e00cc1e217aa1afbf4426c5b92a5a41d60732b396",
+        "sourceHash": "b535733f4406e5754beac85f39d11589aae8d7cd7a8a7624153e2dff18db0c93",
         "outputHash": "1a673f9dcef86fe9cf9150eaeaf90e867a67c70d737cc136aba5024805767cbc",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
@@ -13033,251 +12476,6 @@
       }
     },
     {
-      "id": "fx_impact_slow_1",
-      "label": "fx_impact_slow_1",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_impact_slow_1.png",
-      "width": 80,
-      "height": 80,
-      "pivot": {
-        "x": 40,
-        "y": 40
-      },
-      "sourceSheet": "source/rendered2d/production/effects/fx_impact_slow_1.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_impact_slow",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": false,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/feedback134/fx_impact_slow_1.png",
-        "crop": [
-          0,
-          0,
-          80,
-          80
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "50a668482a138fd42ea083dcdcbbb126ff4cdb2a54ace1d2ee71c6f44e4ec6c4",
-        "outputHash": "23895dd98927ef5cdc30810846743b9d2a60e9a2099ed7d7c86e7033d3d5f5e2"
-      }
-    },
-    {
-      "id": "fx_impact_slow_2",
-      "label": "fx_impact_slow_2",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_impact_slow_2.png",
-      "width": 80,
-      "height": 80,
-      "pivot": {
-        "x": 40,
-        "y": 40
-      },
-      "sourceSheet": "source/rendered2d/production/effects/fx_impact_slow_2.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_impact_slow",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": false,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/feedback134/fx_impact_slow_2.png",
-        "crop": [
-          0,
-          0,
-          80,
-          80
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "2c07aa9baf823b2df8740143d491e9a81a7ea1d04ac7816b388a23a6a6390551",
-        "outputHash": "1aacbe5723940ee4e9882c8423fe9538f97ce9a89f2fcbfe9f8294b59e39c165"
-      }
-    },
-    {
-      "id": "fx_impact_slow_3",
-      "label": "fx_impact_slow_3",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_impact_slow_3.png",
-      "width": 80,
-      "height": 80,
-      "pivot": {
-        "x": 40,
-        "y": 40
-      },
-      "sourceSheet": "source/rendered2d/production/effects/fx_impact_slow_3.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_impact_slow",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": false,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/feedback134/fx_impact_slow_3.png",
-        "crop": [
-          0,
-          0,
-          80,
-          80
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "bd9181155a0e64ac6a267361bf45c40839b0723adf2f893ef20973eec1a3bf35",
-        "outputHash": "8d6a57bc72860f333bcef4484e3ef67e88fcdad76757f9e53b78c6170f0764b6"
-      }
-    },
-    {
-      "id": "fx_impact_slow_4",
-      "label": "fx_impact_slow_4",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_impact_slow_4.png",
-      "width": 80,
-      "height": 80,
-      "pivot": {
-        "x": 40,
-        "y": 40
-      },
-      "sourceSheet": "source/rendered2d/production/effects/fx_impact_slow_4.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_impact_slow",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": false,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/feedback134/fx_impact_slow_4.png",
-        "crop": [
-          0,
-          0,
-          80,
-          80
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "9ee3613232ffaa86b6045e2234e4e8497093e99fc21a6e8c507dbd7d67509291",
-        "outputHash": "dcea2963aad28b4c1df170b9c999ee11251c48ed48053796dc758567af5363dc"
-      }
-    },
-    {
-      "id": "fx_impact_slow_5",
-      "label": "fx_impact_slow_5",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_impact_slow_5.png",
-      "width": 80,
-      "height": 80,
-      "pivot": {
-        "x": 40,
-        "y": 40
-      },
-      "sourceSheet": "source/rendered2d/production/effects/fx_impact_slow_5.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_impact_slow",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": false,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/feedback134/fx_impact_slow_5.png",
-        "crop": [
-          0,
-          0,
-          80,
-          80
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "6c1809626a90ce599fa0a93cb16e9c5d7ac51f19ea080a2a13a78e5966b454fc",
-        "outputHash": "a383ba13f0a266484628cbb046a22448f0a08609e0f675d4efdb5a1059ad206f"
-      }
-    },
-    {
       "id": "tag_favorite",
       "label": "tag_favorite",
       "category": "ui/icons",
@@ -13561,24 +12759,222 @@
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders-extended.png",
-        "sourceHash": "73abc0f512dafae8742cc91974e5b15f34799e1b14244bb6894945bb038bbe47",
-        "outputHash": "cc56178fc663b930d9b1c77650b762b85a2885d606c67b7862571c84eb40f005",
+        "sourceHash": "5d625af043bc81f70d835230ec0014f9a28e9496c3d9897ca3e1644632a89365",
+        "outputHash": "5d625af043bc81f70d835230ec0014f9a28e9496c3d9897ca3e1644632a89365",
         "renderer": "tools/hd2d/bake-straight-road.mjs",
         "base": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders.png",
-        "groundDetails": {
-          "master": "source/rendered2d/production/terrain/spring-village/road-depth-pebbles.png",
-          "masterHash": "d8a7aaf3fb97f745a0e5762822377ba50896e35804151ace9a224e82ce3bf7d5",
-          "tool": "OpenAI ImageGen",
-          "use": "三组透明贴地碎石，各自经裁切、缩放和透明度混合写入地表"
-        },
-        "villageTreeCleanup": {
-          "master": "source/rendered2d/production/terrain/spring-village/village-edges-no-trees-master.png",
-          "masterHash": "2319802ace7428242441749ffaced7e3823e58ff1c48f283796232bb6abb955a",
-          "mask": "source/rendered2d/production/terrain/spring-village/village-house-tree-mask.png",
-          "maskHash": "f6400353b61fc5064c3db580617067c82fd875c6f3e7e04c1c3313e4c1debf75",
-          "tool": "OpenAI ImageGen",
-          "use": "仅在城墙内房屋两侧以蒙版恢复草地，保留原踏石与城墙外植被"
-        }
+        "master": "source/rendered2d/production/terrain/spring-village/spring-terraces-master.png",
+        "masterHash": "c81307592678cc8b17361402fee1a2d41ca533c99478ba0b9bf7509314b3eff5",
+        "tool": "OpenAI ImageGen",
+        "yardCleanup": "source/rendered2d/production/terrain/spring-village/yard-grass-cleanup.png",
+        "yardCleanupHash": "b8d146906ecc5618327de3c74722134080a0c9dc3f8174a0feaeb72095619e02",
+        "yardTop": 1260,
+        "usage": "春日地表按路缘和墙脚配准，屋脚花草拆为独立散件并补回草地"
+      }
+    },
+    {
+      "id": "yard_daisies",
+      "label": "yard_daisies",
+      "category": "decorations",
+      "categoryLabel": "decorations",
+      "path": "runtime/decorations/yard_daisies.png",
+      "width": 81,
+      "height": 46,
+      "pivot": {
+        "x": 41,
+        "y": 40
+      },
+      "sourceSheet": "source/rendered2d/production/terrain/spring-village/yard-daisies.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 81,
+        "h": 46
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 81,
+        "h": 46
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "巡防屋外侧白花，来自春日底图左上花丛",
+      "bundle": "buildings",
+      "provenance": {
+        "method": "paintedCutout",
+        "outputHash": "cdc8375092d8e073327970bfd8cfc0f7fbe424da6f060e8fd0521c99d6b564e7",
+        "source": "source/rendered2d/production/terrain/spring-village/spring-terraces-master.png",
+        "sourceHash": "c81307592678cc8b17361402fee1a2d41ca533c99478ba0b9bf7509314b3eff5"
+      }
+    },
+    {
+      "id": "yard_gold_blooms",
+      "label": "yard_gold_blooms",
+      "category": "decorations",
+      "categoryLabel": "decorations",
+      "path": "runtime/decorations/yard_gold_blooms.png",
+      "width": 69,
+      "height": 55,
+      "pivot": {
+        "x": 28,
+        "y": 44
+      },
+      "sourceSheet": "source/rendered2d/production/terrain/spring-village/yard-gold-blooms.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 69,
+        "h": 55
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 69,
+        "h": 55
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "民居脚边金白花，来自春日底图右下花丛",
+      "bundle": "buildings",
+      "provenance": {
+        "method": "paintedCutout",
+        "outputHash": "ddad06f23fe200f5faff703aa0e1f49aca53fac7be63a29c443984f065635d04",
+        "source": "source/rendered2d/production/terrain/spring-village/spring-terraces-master.png",
+        "sourceHash": "c81307592678cc8b17361402fee1a2d41ca533c99478ba0b9bf7509314b3eff5"
+      }
+    },
+    {
+      "id": "yard_sprig",
+      "label": "yard_sprig",
+      "category": "decorations",
+      "categoryLabel": "decorations",
+      "path": "runtime/decorations/yard_sprig.png",
+      "width": 40,
+      "height": 30,
+      "pivot": {
+        "x": 20,
+        "y": 24
+      },
+      "sourceSheet": "source/rendered2d/production/terrain/spring-village/yard-sprig.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 40,
+        "h": 30
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 40,
+        "h": 30
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "村委会和厂房墙角嫩芽，来自春日底图左上草叶",
+      "bundle": "buildings",
+      "provenance": {
+        "method": "paintedCutout",
+        "outputHash": "02a90b83a1dd6ebde8282d588a472da61d27666845efe6a0dd56872778968359",
+        "source": "source/rendered2d/production/terrain/spring-village/spring-terraces-master.png",
+        "sourceHash": "c81307592678cc8b17361402fee1a2d41ca533c99478ba0b9bf7509314b3eff5"
+      }
+    },
+    {
+      "id": "yard_stones",
+      "label": "yard_stones",
+      "category": "decorations",
+      "categoryLabel": "decorations",
+      "path": "runtime/decorations/yard_stones.png",
+      "width": 66,
+      "height": 62,
+      "pivot": {
+        "x": 35,
+        "y": 61
+      },
+      "sourceSheet": "source/rendered2d/production/terrain/spring-village/yard-stones.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 66,
+        "h": 62
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 66,
+        "h": 62
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "电子厂外墙小石组，来自原有透明石块素材",
+      "bundle": "buildings",
+      "provenance": {
+        "method": "paintedCutout",
+        "outputHash": "c9509a77e92c04abb5b9fdecc95830dfd90da062a434699bae29c0b3b26109e9",
+        "source": "source/rendered2d/production/decorations/deco_rocks.png",
+        "sourceHash": "4e5a570b34f0965dd9d00c3475f48b309a8ad60646eac8472190e39fb31425ed"
+      }
+    },
+    {
+      "id": "yard_factory_pink",
+      "label": "yard_factory_pink",
+      "category": "decorations",
+      "categoryLabel": "decorations",
+      "path": "runtime/decorations/yard_factory_pink.png",
+      "width": 100,
+      "height": 103,
+      "pivot": {
+        "x": 57,
+        "y": 98
+      },
+      "sourceSheet": "source/rendered2d/production/terrain/spring-village/yard-factory-pink.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 103
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 103
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "从春日地表右缘裁出完整粉花，并配齐叶基，显示在电子厂右墙脚前",
+      "bundle": "buildings",
+      "provenance": {
+        "method": "paintedCutout",
+        "source": "source/rendered2d/production/terrain/spring-village/spring-terraces-master.png",
+        "sourceHash": "c81307592678cc8b17361402fee1a2d41ca533c99478ba0b9bf7509314b3eff5",
+        "outputHash": "ed1a311b659e081f8108ff0245fdd4c9b93e4773ac7575ddd2da5ab1c49fae2b"
       }
     },
     {
@@ -14014,129 +13410,6 @@
       }
     },
     {
-      "id": "patrol_booth_0",
-      "label": "patrol_booth_0",
-      "category": "building-parts",
-      "categoryLabel": "building-parts",
-      "path": "runtime/building-parts/patrol_booth_0.png",
-      "width": 128,
-      "height": 128,
-      "pivot": {
-        "x": 64,
-        "y": 123
-      },
-      "sourceSheet": "source/rendered2d/production/patrol/pink-memories.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 724,
-        "h": 724
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 724,
-        "h": 724
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": false,
-      "usage": "粉红色的回忆",
-      "bundle": "buildings",
-      "provenance": {
-        "source": "source/rendered2d/production/patrol/pink-memories.png",
-        "sourceHash": "385230ea1a542c1c54fd6f86913455dc16135b6b05c2c4fab6622e52306ab8a7",
-        "outputHash": "2296f001e5c6a9833111239be9b0b4ba128dc4b87fb6d9c081913630ac8709c3",
-        "fullCanvas": false
-      }
-    },
-    {
-      "id": "patrol_booth_1",
-      "label": "patrol_booth_1",
-      "category": "building-parts",
-      "categoryLabel": "building-parts",
-      "path": "runtime/building-parts/patrol_booth_1.png",
-      "width": 128,
-      "height": 128,
-      "pivot": {
-        "x": 64,
-        "y": 123
-      },
-      "sourceSheet": "source/rendered2d/production/patrol/pink-memories.png",
-      "sourceRect": {
-        "x": 724,
-        "y": 0,
-        "w": 724,
-        "h": 724
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 724,
-        "h": 724
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": false,
-      "usage": "粉红色的回忆",
-      "bundle": "buildings",
-      "provenance": {
-        "source": "source/rendered2d/production/patrol/pink-memories.png",
-        "sourceHash": "385230ea1a542c1c54fd6f86913455dc16135b6b05c2c4fab6622e52306ab8a7",
-        "outputHash": "919489cd2b30135db444909fdee153b2c58d3f60cd74ee247dd393bb987ad70b",
-        "fullCanvas": false
-      }
-    },
-    {
-      "id": "patrol_booth_2",
-      "label": "patrol_booth_2",
-      "category": "building-parts",
-      "categoryLabel": "building-parts",
-      "path": "runtime/building-parts/patrol_booth_2.png",
-      "width": 128,
-      "height": 128,
-      "pivot": {
-        "x": 64,
-        "y": 123
-      },
-      "sourceSheet": "source/rendered2d/production/patrol/pink-memories.png",
-      "sourceRect": {
-        "x": 1448,
-        "y": 0,
-        "w": 724,
-        "h": 724
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 724,
-        "h": 724
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": false,
-      "usage": "粉红色的回忆",
-      "bundle": "buildings",
-      "provenance": {
-        "source": "source/rendered2d/production/patrol/pink-memories.png",
-        "sourceHash": "385230ea1a542c1c54fd6f86913455dc16135b6b05c2c4fab6622e52306ab8a7",
-        "outputHash": "39af2c901745fe4db888e87f83392ed776274b547b7515149602ee7748accc0c",
-        "fullCanvas": false
-      }
-    },
-    {
       "id": "icon_backpack",
       "label": "icon_backpack",
       "category": "ui/icons",
@@ -14172,7 +13445,7 @@
       "bundle": "base",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/icons.png",
-        "sourceHash": "57bbdd1e90ec9745e11edf3e00cc1e217aa1afbf4426c5b92a5a41d60732b396",
+        "sourceHash": "b535733f4406e5754beac85f39d11589aae8d7cd7a8a7624153e2dff18db0c93",
         "outputHash": "7cc21d3802f759c909f34d24c60b7ac671ccea721fc9223c0cb277e4658b527f",
         "fullCanvas": false,
         "renderer": "tools/hd2d/render-cartoon.py"
@@ -14214,7 +13487,7 @@
       "bundle": "base",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/icons.png",
-        "sourceHash": "57bbdd1e90ec9745e11edf3e00cc1e217aa1afbf4426c5b92a5a41d60732b396",
+        "sourceHash": "b535733f4406e5754beac85f39d11589aae8d7cd7a8a7624153e2dff18db0c93",
         "outputHash": "b39da64ca01338a96ee915fbe70e4d5fff7bd7b2e7257409f7859ed02760166b",
         "fullCanvas": false,
         "renderer": "tools/hd2d/render-cartoon.py"
@@ -14256,7 +13529,7 @@
       "bundle": "base",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/icons.png",
-        "sourceHash": "57bbdd1e90ec9745e11edf3e00cc1e217aa1afbf4426c5b92a5a41d60732b396",
+        "sourceHash": "b535733f4406e5754beac85f39d11589aae8d7cd7a8a7624153e2dff18db0c93",
         "fullCanvas": false,
         "outputHash": "e81a360109704bc1bffa1e101ba024d2ddf9ab110d52e53da12f2e15c5a71b66",
         "renderer": "tools/hd2d/render-cartoon.py"
@@ -15226,14 +14499,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 410,
-        "h": 344
+        "w": 450,
+        "h": 389
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 410,
-        "h": 344
+        "w": 450,
+        "h": 389
       },
       "nineSlice": null,
       "mapping": "",
@@ -15245,15 +14518,11 @@
       "usage": "固定建筑主体或局部动画拆件",
       "bundle": "buildings",
       "provenance": {
-        "source": "source/rendered2d/production/village-houses/patrol.png",
-        "sourceHash": "eb3c53f0bd638a70c5036b025e1ae6c8971d498895028538269872bbd48be9f8",
-        "outputHash": "997f1040c4d003132976db347b3775819011b8af30bdb0baae8984d034cc7847",
-        "contactFade": {
-          "source": "source/rendered2d/production/village-houses/patrol-icon.png",
-          "sourceHash": "48ad1e20b6ed81e0187934d2c60419dd1843773f74c450c2257d808c140fd374",
-          "start": 95,
-          "depth": 8
-        }
+        "source": "source/rendered2d/production/village-houses/patrol-icon.png",
+        "sourceHash": "2bfab379414371033b6832b9fa2a275606d85f198dcd83d00b38a619d03f91f8",
+        "outputHash": "2bfab379414371033b6832b9fa2a275606d85f198dcd83d00b38a619d03f91f8",
+        "tool": "OpenAI ImageGen",
+        "note": "定稿巡防屋与现有灯笼休息帧合成"
       }
     },
     {
@@ -15292,8 +14561,8 @@
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-frame.png",
-        "sourceHash": "e935dc13e1e33cb6fee1ad2390d2d1c458d4efefdae2951506c0e0655c5a033f",
-        "outputHash": "e37fb5e812065ad075e182c48ef0bc32e340225b6b5390f54a84f1f90090d9bd",
+        "sourceHash": "e71c6090f763fc9ec658b6f23e181e1f63382426642ebd80ca2e81d369c9e4bf",
+        "outputHash": "1d611a823e33d84bfeefb209ef357f2a88eaf10346b5773c492d5bbef8e92905",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15333,8 +14602,8 @@
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
-        "outputHash": "ff02b84fd2f6c671b3ebeb3ced9aed2434a9c1d4caf78ae919bc72325a064e33",
+        "sourceHash": "7cd6e84eb51996c8dfe6f8adbc5d79ca06971a3b7ac7facda29bc8b0b068d0e0",
+        "outputHash": "ed94c6205d60064d08dea3e9fb891cdf97e971c50498e0f9f6b20b54f2eb5a05",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15374,8 +14643,8 @@
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
-        "outputHash": "90bf29beed87b12c7066a2193c714d7c965a6f8bce577ee835f4f0838b8d4284",
+        "sourceHash": "7cd6e84eb51996c8dfe6f8adbc5d79ca06971a3b7ac7facda29bc8b0b068d0e0",
+        "outputHash": "2f53da3c3d9fccc85452592112f7435db7f61a624fef4ec018e4720858e4a6a1",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15415,8 +14684,8 @@
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
-        "outputHash": "c62818eca9c7db42a17e19754ea1df1db1b93f8f6dbe5afea140e3f964f648a0",
+        "sourceHash": "7cd6e84eb51996c8dfe6f8adbc5d79ca06971a3b7ac7facda29bc8b0b068d0e0",
+        "outputHash": "d2ef0866fbd4eaea6c5debdb0183349d8621c190400b910666f0aeaedf7c3889",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15456,8 +14725,8 @@
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
-        "outputHash": "82b7040fc24a5a8ef32e521cc5d4e8bcc05c3a6b0327fa1a19e722cc1100d69e",
+        "sourceHash": "7cd6e84eb51996c8dfe6f8adbc5d79ca06971a3b7ac7facda29bc8b0b068d0e0",
+        "outputHash": "a6d8929714f491320f489a6dbfee455fb96c586289ead043691912c6ce07ba62",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15497,8 +14766,8 @@
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
-        "outputHash": "a9146ef81525acc41bd251732a9c35e695c1ff1f65ab0cfd13e08c394e83784f",
+        "sourceHash": "7cd6e84eb51996c8dfe6f8adbc5d79ca06971a3b7ac7facda29bc8b0b068d0e0",
+        "outputHash": "caf2899d286881020d1ec99c8f7bf468ade4d871e325cc9f280b4e9848e53a5b",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15538,8 +14807,8 @@
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
-        "outputHash": "a1c27d413b89c52558958d0f3b44c28e76257b812e0294980d83b7defbc91f33",
+        "sourceHash": "7cd6e84eb51996c8dfe6f8adbc5d79ca06971a3b7ac7facda29bc8b0b068d0e0",
+        "outputHash": "4fb8f2c23b6e5054cc6d4d56fd137cd6939f5a3269a5659e497fa3c29ba8bb96",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15579,8 +14848,8 @@
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
-        "outputHash": "3dc7e2f60ced5f1bc39bd510bdb922c3b28ab3d6007b2d68aa690adb54b98cb8",
+        "sourceHash": "7cd6e84eb51996c8dfe6f8adbc5d79ca06971a3b7ac7facda29bc8b0b068d0e0",
+        "outputHash": "22456c361d9e7a5e5c363a104fb0042be5a3486a6601b58e77db6a8946653901",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15620,8 +14889,8 @@
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
-        "outputHash": "3dc7e2f60ced5f1bc39bd510bdb922c3b28ab3d6007b2d68aa690adb54b98cb8",
+        "sourceHash": "7cd6e84eb51996c8dfe6f8adbc5d79ca06971a3b7ac7facda29bc8b0b068d0e0",
+        "outputHash": "22456c361d9e7a5e5c363a104fb0042be5a3486a6601b58e77db6a8946653901",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15661,8 +14930,8 @@
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
-        "outputHash": "639e7f8aa2f8eebe9bd7285b6bdd7079250bc7a15f52dec4a52566fa6a470c8a",
+        "sourceHash": "7cd6e84eb51996c8dfe6f8adbc5d79ca06971a3b7ac7facda29bc8b0b068d0e0",
+        "outputHash": "aa0952321e633aa6823e8cb242b2abba87a24dea340a5ba2eb78a20244a92f39",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15702,8 +14971,8 @@
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
-        "outputHash": "bc146e2e73976293e780847beda2972d1d06f168db25da6dbca17a031da46409",
+        "sourceHash": "7cd6e84eb51996c8dfe6f8adbc5d79ca06971a3b7ac7facda29bc8b0b068d0e0",
+        "outputHash": "e9d57d5f8b32099c5575f35aa3f99db6a3f0e9e1776fa96237f1c569d7dda699",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15743,8 +15012,8 @@
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
-        "outputHash": "7982d33f075fcca9b74b27214e2d650a33e48e592041d455a9d6e46687825b08",
+        "sourceHash": "7cd6e84eb51996c8dfe6f8adbc5d79ca06971a3b7ac7facda29bc8b0b068d0e0",
+        "outputHash": "5bd45304d5c2d6aea60508a3686647f13f621e9a1b4653fc4bc6ef45ce5fd7dc",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15784,8 +15053,8 @@
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
-        "outputHash": "90bf29beed87b12c7066a2193c714d7c965a6f8bce577ee835f4f0838b8d4284",
+        "sourceHash": "7cd6e84eb51996c8dfe6f8adbc5d79ca06971a3b7ac7facda29bc8b0b068d0e0",
+        "outputHash": "2f53da3c3d9fccc85452592112f7435db7f61a624fef4ec018e4720858e4a6a1",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15825,8 +15094,8 @@
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
-        "sourceHash": "e0efd2bad4997fe59b7e2330c5568f700774412e48b62715eb6db4a92a76330f",
-        "outputHash": "ff02b84fd2f6c671b3ebeb3ced9aed2434a9c1d4caf78ae919bc72325a064e33",
+        "sourceHash": "7cd6e84eb51996c8dfe6f8adbc5d79ca06971a3b7ac7facda29bc8b0b068d0e0",
+        "outputHash": "ed94c6205d60064d08dea3e9fb891cdf97e971c50498e0f9f6b20b54f2eb5a05",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -15866,14 +15135,10 @@
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/village-houses/house.png",
-        "sourceHash": "b5362ddc364fe6b5bd960e1dcaa04e21314a81e56cf0c23facba862372c832e7",
-        "outputHash": "7cf1beac2f1bfcdc2115d1387fdd6eb7af721ffdc385ec80a49bcc85bc50086c",
-        "contactFade": {
-          "source": "source/rendered2d/production/village-houses/house.png",
-          "sourceHash": "b5362ddc364fe6b5bd960e1dcaa04e21314a81e56cf0c23facba862372c832e7",
-          "start": 94,
-          "depth": 8
-        }
+        "sourceHash": "f2ff1858464084b34ab5310c2e45b760129e097534fdc57c0b04e21fc43e449b",
+        "outputHash": "f2ff1858464084b34ab5310c2e45b760129e097534fdc57c0b04e21fc43e449b",
+        "tool": "OpenAI ImageGen",
+        "note": "定稿独立透明建筑主体"
       }
     },
     {
@@ -15892,14 +15157,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 699,
-        "h": 667
+        "w": 508,
+        "h": 485
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 699,
-        "h": 667
+        "w": 508,
+        "h": 485
       },
       "nineSlice": null,
       "mapping": "",
@@ -15912,8 +15177,10 @@
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/village-houses/patrol.png",
-        "sourceHash": "eb3c53f0bd638a70c5036b025e1ae6c8971d498895028538269872bbd48be9f8",
-        "outputHash": "eb3c53f0bd638a70c5036b025e1ae6c8971d498895028538269872bbd48be9f8"
+        "sourceHash": "b761c10c87f28d05befb0863f9a2cac1f22c317bdd24a94b7d13e80102048a24",
+        "outputHash": "b761c10c87f28d05befb0863f9a2cac1f22c317bdd24a94b7d13e80102048a24",
+        "tool": "OpenAI ImageGen",
+        "note": "定稿独立透明建筑主体"
       }
     },
     {
@@ -18975,14 +18242,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 824,
-        "h": 745
+        "w": 528,
+        "h": 483
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 824,
-        "h": 745
+        "w": 528,
+        "h": 483
       },
       "nineSlice": null,
       "mapping": "zhizhuo",
@@ -18995,14 +18262,10 @@
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/village-houses/committee.png",
-        "sourceHash": "c245a92fc651bf28712a53c3571cadcf0fc370ad028d320b4253121753742cb4",
-        "outputHash": "55267ab9407ae1f1e45391da3bf43d4d76755faa6d9be8201c9e04f0d35b8860",
-        "contactFade": {
-          "source": "source/rendered2d/production/village-houses/committee.png",
-          "sourceHash": "c245a92fc651bf28712a53c3571cadcf0fc370ad028d320b4253121753742cb4",
-          "start": 105,
-          "depth": 10
-        }
+        "sourceHash": "349d44f4411e2d921fb34e8c6da9797a804eb200b9393751c8d19ba2fd148112",
+        "outputHash": "349d44f4411e2d921fb34e8c6da9797a804eb200b9393751c8d19ba2fd148112",
+        "tool": "OpenAI ImageGen",
+        "note": "定稿独立透明建筑主体"
       }
     },
     {
@@ -20842,14 +20105,14 @@
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 1368,
-        "h": 1149
+        "w": 586,
+        "h": 499
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 1368,
-        "h": 1149
+        "w": 586,
+        "h": 499
       },
       "nineSlice": null,
       "mapping": "",
@@ -20862,14 +20125,10 @@
       "bundle": "village",
       "provenance": {
         "source": "source/rendered2d/production/electronics-factory/factory-body.png",
-        "sourceHash": "cad1a5f5295b9cc122b11becedcb0d8f46215c46f9241a323d197e8c88e3dd6b",
-        "outputHash": "f75c7341f1c6112fd134f80816b6a84c03b8d40caa9e91fd14793490f3ff2d0a",
-        "contactFade": {
-          "source": "source/rendered2d/production/electronics-factory/factory-body.png",
-          "sourceHash": "cad1a5f5295b9cc122b11becedcb0d8f46215c46f9241a323d197e8c88e3dd6b",
-          "start": 115,
-          "depth": 10
-        }
+        "sourceHash": "0e9e913fe6c9f3c76e43d129a34a63c35deba35ef6ac2bbd5b490f088185eead",
+        "outputHash": "0e9e913fe6c9f3c76e43d129a34a63c35deba35ef6ac2bbd5b490f088185eead",
+        "tool": "OpenAI ImageGen",
+        "note": "定稿独立透明建筑主体"
       }
     },
     {
@@ -29811,11 +29070,11 @@
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-stone-span.png",
-        "sourceHash": "eb1ba8cd2c2347ba21d643797346ff9e22277f2ab7497360b6db9cf3075882fb",
-        "outputHash": "462753d1a0eb1a61f8c91d01df2fb3bc7c5b091df3aadbcf54f4b47f917abcae",
+        "sourceHash": "e736e95b05649fc3f6cc844d2d59fcae618d7589db242e020c96f3a93d7dc5b3",
+        "outputHash": "08291210df3b327a3a0693042f4ca62bccd1ad6e0a19c77557fec2dd7a9ba745",
         "plaque": {
           "source": "source/rendered2d/production/cartoon-v1/masters/palisade-village-plaque.png",
-          "sourceHash": "f76005072f95ed2162826352e36421b3004db49b56ec63b304d4fe428e75b88b"
+          "sourceHash": "bf1e2400caa0eb5bd0e400525ddb16210c05510256d48e43fa958b8c65c1505d"
         },
         "renderer": "tools/hd2d/render-cartoon.py"
       }
@@ -29856,8 +29115,8 @@
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-stone-span.png",
-        "sourceHash": "eb1ba8cd2c2347ba21d643797346ff9e22277f2ab7497360b6db9cf3075882fb",
-        "outputHash": "22d4180b960d2a7cbaac3da2eaf0d445879fd1e22c5401b6525cf2310b05aae7",
+        "sourceHash": "e736e95b05649fc3f6cc844d2d59fcae618d7589db242e020c96f3a93d7dc5b3",
+        "outputHash": "3e85061bb6910bf5b78b9724d9a526dad2b94c5648d3ca6903b41d4d477d2714",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -29897,9 +29156,9 @@
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/terrain/spring-village/friendship-road-sign-master.png",
-        "sourceHash": "ecd809d7010175493218772e98d7c8a9c0978456febd221901ec90be659e418a",
+        "sourceHash": "f32c4554ac5a6e464d728d00c5d6b64b94eb44c92e1b28fb5bac068f95ea64ae",
         "renderer": "tools/hd2d/render-cartoon.py",
-        "outputHash": "f32dd6f6c45a7c4cbd62600aab4ad807fb413366eb2667fbc5044bdb1d19caac"
+        "outputHash": "3707827f09712c7a58e053c59740c31135c2ed6e8086fd7d5864021f578bbf0f"
       }
     },
     {
@@ -29938,8 +29197,8 @@
       "bundle": "buildings",
       "provenance": {
         "source": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-closed.png",
-        "sourceHash": "ef82a00b53cc566db3b149ed81ef9e52321b174a6b81ebdf772e381049d6662d",
-        "outputHash": "b25838651bd9ec9604d73a14bf200a4e4eedac0e55e79742308324930be21a03",
+        "sourceHash": "b029408fdd7fb4d9248d86e78fc654b52a405cc1d55e1fe7e3c157584d3fc42d",
+        "outputHash": "a8667dd25e29cb26942a2abacb67cdbe76f1bb904a5bd9d8be9e960f39d5d9ed",
         "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
@@ -29985,8 +29244,8 @@
           350,
           110
         ],
-        "sourceHash": "73abc0f512dafae8742cc91974e5b15f34799e1b14244bb6894945bb038bbe47",
-        "outputHash": "ead4d66d78a312b67500d9131d40fa4fdaca6f4a936b092c98f80ca786341aea",
+        "sourceHash": "5d625af043bc81f70d835230ec0014f9a28e9496c3d9897ca3e1644632a89365",
+        "outputHash": "0eee6fc1581f1231d02308b1b7ef81e3524ed67e49eea2c43ee1f92f56092470",
         "renderer": "tools/hd2d/paint-building-ground.mjs"
       }
     },
@@ -30032,8 +29291,8 @@
           350,
           110
         ],
-        "sourceHash": "73abc0f512dafae8742cc91974e5b15f34799e1b14244bb6894945bb038bbe47",
-        "outputHash": "8c67e928a9bbf091195ff203ff568f0c25a3b2917a6694efe7245bd614921d50",
+        "sourceHash": "5d625af043bc81f70d835230ec0014f9a28e9496c3d9897ca3e1644632a89365",
+        "outputHash": "2f300fd8c0a065590ece50dcbcabb46db40818ba99b4429fdaed102ca25558ac",
         "renderer": "tools/hd2d/paint-building-ground.mjs"
       }
     },
@@ -45618,17 +44877,17 @@
       {
         "id": "enemy_raider_walk",
         "frameIds": [
-          "enemy_raider_walk_00",
-          "enemy_raider_walk_01",
-          "enemy_raider_walk_02",
-          "enemy_raider_walk_03",
-          "enemy_raider_walk_04",
-          "enemy_raider_walk_05"
+          "enemy_slime_walk_00",
+          "enemy_slime_walk_01",
+          "enemy_slime_walk_02",
+          "enemy_slime_walk_03",
+          "enemy_slime_walk_04",
+          "enemy_slime_walk_05"
         ],
         "frameCount": 6,
         "fps": 9,
         "loop": true,
-        "restFrame": "enemy_raider_walk_00",
+        "restFrame": "enemy_slime_walk_00",
         "category": "enemies",
         "mapping": "enemy_raider",
         "canvas": {
@@ -45641,22 +44900,22 @@
         },
         "clock": "battle",
         "trimPolicy": "atlas_trim_restore_source_canvas",
-        "stridePixels": 37
+        "stridePixels": 47.202750000000016
       },
       {
         "id": "enemy_runner_walk",
         "frameIds": [
-          "enemy_runner_walk_00",
-          "enemy_runner_walk_01",
-          "enemy_runner_walk_02",
-          "enemy_runner_walk_03",
-          "enemy_runner_walk_04",
-          "enemy_runner_walk_05"
+          "enemy_crab_walk_00",
+          "enemy_crab_walk_01",
+          "enemy_crab_walk_02",
+          "enemy_crab_walk_03",
+          "enemy_crab_walk_04",
+          "enemy_crab_walk_05"
         ],
         "frameCount": 6,
         "fps": 9,
         "loop": true,
-        "restFrame": "enemy_runner_walk_00",
+        "restFrame": "enemy_crab_walk_00",
         "category": "enemies",
         "mapping": "enemy_runner",
         "canvas": {
@@ -45669,22 +44928,22 @@
         },
         "clock": "battle",
         "trimPolicy": "atlas_trim_restore_source_canvas",
-        "stridePixels": 42
+        "stridePixels": 48.3284117647059
       },
       {
         "id": "enemy_armored_walk",
         "frameIds": [
-          "enemy_armored_walk_00",
-          "enemy_armored_walk_01",
-          "enemy_armored_walk_02",
-          "enemy_armored_walk_03",
-          "enemy_armored_walk_04",
-          "enemy_armored_walk_05"
+          "enemy_bell_walk_00",
+          "enemy_bell_walk_01",
+          "enemy_bell_walk_02",
+          "enemy_bell_walk_03",
+          "enemy_bell_walk_04",
+          "enemy_bell_walk_05"
         ],
         "frameCount": 6,
         "fps": 9,
         "loop": true,
-        "restFrame": "enemy_armored_walk_00",
+        "restFrame": "enemy_bell_walk_00",
         "category": "enemies",
         "mapping": "enemy_armored",
         "canvas": {
@@ -45697,7 +44956,7 @@
         },
         "clock": "battle",
         "trimPolicy": "atlas_trim_restore_source_canvas",
-        "stridePixels": 33
+        "stridePixels": 39.5222142857143
       },
       {
         "id": "enemy_boar_walk",

@@ -4,17 +4,17 @@
     {
       "id": "enemy_raider_walk",
       "frameIds": [
-        "enemy_raider_walk_00",
-        "enemy_raider_walk_01",
-        "enemy_raider_walk_02",
-        "enemy_raider_walk_03",
-        "enemy_raider_walk_04",
-        "enemy_raider_walk_05"
+        "enemy_slime_walk_00",
+        "enemy_slime_walk_01",
+        "enemy_slime_walk_02",
+        "enemy_slime_walk_03",
+        "enemy_slime_walk_04",
+        "enemy_slime_walk_05"
       ],
       "frameCount": 6,
       "fps": 9,
       "loop": true,
-      "restFrame": "enemy_raider_walk_00",
+      "restFrame": "enemy_slime_walk_00",
       "category": "enemies",
       "mapping": "enemy_raider",
       "canvas": {
@@ -27,22 +27,22 @@
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 37
+      "stridePixels": 47.202750000000016
     },
     {
       "id": "enemy_runner_walk",
       "frameIds": [
-        "enemy_runner_walk_00",
-        "enemy_runner_walk_01",
-        "enemy_runner_walk_02",
-        "enemy_runner_walk_03",
-        "enemy_runner_walk_04",
-        "enemy_runner_walk_05"
+        "enemy_crab_walk_00",
+        "enemy_crab_walk_01",
+        "enemy_crab_walk_02",
+        "enemy_crab_walk_03",
+        "enemy_crab_walk_04",
+        "enemy_crab_walk_05"
       ],
       "frameCount": 6,
       "fps": 9,
       "loop": true,
-      "restFrame": "enemy_runner_walk_00",
+      "restFrame": "enemy_crab_walk_00",
       "category": "enemies",
       "mapping": "enemy_runner",
       "canvas": {
@@ -55,22 +55,22 @@
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 42
+      "stridePixels": 48.3284117647059
     },
     {
       "id": "enemy_armored_walk",
       "frameIds": [
-        "enemy_armored_walk_00",
-        "enemy_armored_walk_01",
-        "enemy_armored_walk_02",
-        "enemy_armored_walk_03",
-        "enemy_armored_walk_04",
-        "enemy_armored_walk_05"
+        "enemy_bell_walk_00",
+        "enemy_bell_walk_01",
+        "enemy_bell_walk_02",
+        "enemy_bell_walk_03",
+        "enemy_bell_walk_04",
+        "enemy_bell_walk_05"
       ],
       "frameCount": 6,
       "fps": 9,
       "loop": true,
-      "restFrame": "enemy_armored_walk_00",
+      "restFrame": "enemy_bell_walk_00",
       "category": "enemies",
       "mapping": "enemy_armored",
       "canvas": {
@@ -83,7 +83,7 @@
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 33
+      "stridePixels": 39.5222142857143
     },
     {
       "id": "enemy_boar_walk",

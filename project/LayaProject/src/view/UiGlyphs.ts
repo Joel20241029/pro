@@ -16,6 +16,13 @@ function journal(s: Laya.Sprite) {
 }
 const PAINTERS: Record<string, Painter> = {
     icon_settings: journal, icon_journal: journal,
+    icon_feature_menu: s => {
+        // 64 逻辑像素图标中的四格菜单；主体和其他边栏图标使用同一棕色轮廓。
+        for (const y of [9, 35]) for (const x of [9, 35])
+            s.graphics.drawRoundRect(x, y, 20, 20, 4, 4, 4, 4, G.cream, G.dark, 3);
+    },
+    // 收起箭头的画内留白比方形图标多，抬高可见笔画来平衡下方文字。
+    icon_feature_collapse: s => line(s.graphics, [12, 32, 32, 12, 52, 32], G.dark, 7),
     icon_factory_wrench: s => {
         const g = s.graphics;
         g.drawCircle(32, 32, 29, "#fbefd0", "#815a3c", 3);
@@ -42,17 +49,6 @@ const PAINTERS: Record<string, Painter> = {
         g.drawCircle(48, 23, 3.5, G.dark);
         g.drawCircle(32, 44, 3.5, G.dark);
         g.drawCircle(32, 54.5, 4, G.dark);
-    },
-    icon_expedition_521: s => {
-        const g = s.graphics;
-        g.drawRoundRect(6, 6, 52, 35, 7, 7, 7, 7, "#ad5068", "#623742", 3);
-        // 三位数字刻在招牌上，和下方键盘共用 64 像素矢量画布。
-        line(g, [22, 16, 13, 16, 13, 23, 22, 23, 22, 30, 13, 30], G.cream, 2.6);
-        line(g, [27, 16, 36, 16, 36, 23, 27, 23, 27, 30, 36, 30], G.cream, 2.6);
-        line(g, [42, 19, 48, 16, 48, 30], G.cream, 2.6);
-        poly(g, [12, 43, 52, 43, 58, 56, 6, 56], "#e7b778", "#754655", 2.5);
-        line(g, [14, 48, 50, 48], "#754655", 2);
-        line(g, [21, 53, 43, 53], "#754655", 2.6);
     },
     icon_daily_tasks: s => {
         const g = s.graphics;

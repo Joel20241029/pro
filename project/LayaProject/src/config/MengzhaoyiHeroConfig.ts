@@ -18,6 +18,9 @@ export const MENGZHAOYI = {
 /** 图腾实秒按守夜常速换算。每步读取场内唯一图腾，后续调参须保留本规则的旧夜重演。 */
 export const MENGZHAOYI_TOTEM = {
     rule: "MENGZHAOYI_TOTEM_V1",
+    sidePlacementRule: "MENGZHAOYI_TOTEM_V2",
+    // 新夜还为同阵容徐超的召唤演出预留站点。V2 按其原有落点预测重演。
+    placementRule: "MENGZHAOYI_TOTEM_V3",
     name: "公鸡图腾",
     chance: 25,
     seconds: 10,
@@ -29,3 +32,18 @@ export const MENGZHAOYI_TOTEM = {
     randomDomain: 0x4d5a5954,
 } as const;
 export type MengzhaoyiTotemKind = typeof MENGZHAOYI_TOTEM.kinds[number];
+export type MengzhaoyiTotemRule = typeof MENGZHAOYI_TOTEM.rule | typeof MENGZHAOYI_TOTEM.sidePlacementRule |
+    typeof MENGZHAOYI_TOTEM.placementRule;
+export function validMengzhaoyiTotemRule(rule: unknown): rule is MengzhaoyiTotemRule {
+    return rule === MENGZHAOYI_TOTEM.rule || rule === MENGZHAOYI_TOTEM.sidePlacementRule || rule === MENGZHAOYI_TOTEM.placementRule;
+}
+
+/** 固定场景尺度的占地，兼顾短屏透视。候选均在施法者的图腾作用距离内。 */
+export const MENGZHAOYI_SITE = {
+    side: 82, wideSide: 104, edgeSide: 120, slantX: 66, slantY: 78,
+    sideRise: 28, front: 116, back: 126,
+    // 逻辑地图脚点之间的出生净距。较大剪影单独用更宽的横向余量。
+    clearance: { lateral: 80, largeLateral: 108, ahead: 124, behind: 104, largeAhead: 156 },
+    ground: { halfWidth: 61, halfDepth: 45, orbit: 1.16, sides: 8 },
+    margin: 24,
+} as const;

@@ -558,7 +558,7 @@ test('leaving a pressed button, ranking entry or tower cancels the engine click 
     assert.deepEqual(cancelled, [0, 1, 2]);
 });
 
-test('the daily tasks and expedition are below settings and remain available when the left menu is closed', () => {
+test('daily tasks remain below settings when the left menu is closed', () => {
     const { game } = session(), view = panelView(game), opened = [];
     const { SIDE_FEATURES, TACTIC_UI } = require(path.join(compiled, 'view/config/TacticUiConfig.js'));
     game.state.legacy.bestNight = game.state.completed = 20;
@@ -572,20 +572,20 @@ test('the daily tasks and expedition are below settings and remain available whe
     const right = () => layer().getChildByName('RightFeatureColumn');
     redraw();
     assert.equal(column().visible, false);
-    assert.deepEqual(right().children.map(node => node.name), ['DailyTasksButton', 'ExpeditionButton']);
+    assert.deepEqual(right().children.map(node => node.name), ['DailyTasksButton']);
     assert.equal(right().x, hud.settings.x);
     assert(right().y > hud.settings.y + hud.settings.height);
-    const expedition = hud.featureTarget('ExpeditionButton', true);
-    assert.equal(expedition.parent, right());
-    expedition.event('click', { touchId: 1 });
-    assert.deepEqual(opened, [{ type: 'expedition' }]);
+    const dailyTasks = hud.featureTarget('DailyTasksButton', true);
+    assert.equal(dailyTasks.parent, right());
+    dailyTasks.event('click', { touchId: 1 });
+    assert.deepEqual(opened, [{ type: 'dailyTasks' }]);
     assert.equal(column().visible, false);
     assert.equal(hud.featureTarget('TacticsButton', true), undefined); // The first request expands and redraws.
     const { size, gap } = TACTIC_UI.side;
     assert.equal(column().visible, true);
     assert.equal(column().scrollRect, undefined);
     assert.deepEqual(column().children.map(node => [node.name, node.y, node.width, node.height]),
-        SIDE_FEATURES.filter(({ panel }) => panel !== 'dailyTasks' && panel !== 'expedition')
+        SIDE_FEATURES.filter(({ panel }) => panel !== 'dailyTasks')
             .map(({ name }, i) => [name, i * (size + gap), size, size]));
     assert.equal(hud.featureTarget('TacticsButton', true), column().getChildByName('TacticsButton'));
     layer().getChildByName('SideMenuToggle').event('click', { touchId: 2 });
@@ -676,6 +676,9 @@ test('night preparation keeps its actions while details and controls open separa
     const {game} = session(), view = panelView(game); view.ui.image = imageNode;
     learnPatrol(game.state, true);
     view.art.portraitId = () => 'portrait';
+    const { SpriteFrames } = require(path.join(compiled, 'view/SpriteFrames.js'));
+    const clips = require('../../../res/animations.json').animations;
+    view.art.frameId = SpriteFrames.prototype.frameId.bind({animation: id => clips.find(clip => clip.id === id)});
     view.resources = { ready:()=>true, states:{night:{phase:'READY'}}, ensure:()=>{} };
     const nodes = node => [node,...node.children.flatMap(nodes)];
     const texts = () => nodes(view.box).map(node => node.text).filter(Boolean);
@@ -692,11 +695,16 @@ test('night preparation keeps its actions while details and controls open separa
     assert(prepareList.y + prepareList.height < start.y);
     assert(start.y + start.height + 48 === view.box.height);
     game.state.patrol.mode='rapid'; game.state.towers[0].operator=null;
+    game.state.wave.entries.push({ ...game.state.wave.entries.at(-1), kind: 'enemy_runner' });
+    game.state.wave.entries.push({ ...game.state.wave.entries.at(-1), kind: 'enemy_armored' });
     view.box.getChildByName('button:敌情与收支').event('click',{});
     assert.equal(view.current.type,'nightDetails');
     assert.equal(view.current.back,panel);
     assert(texts().includes('守夜奖励合计'));
-    assert(nodes(view.box).some(node => node.name === `${game.state.wave.entries[0].kind}_walk_00`));
+    assert(nodes(view.box).some(node => node.name === 'enemy_slime_walk_00'));
+    assert(nodes(view.box).some(node => node.name === 'enemy_crab_walk_00'));
+    assert(nodes(view.box).some(node => node.name === 'enemy_bell_walk_00'));
+    assert(texts().some(line => line.includes('铸钟兽')));
     assert(!view.box.getChildByName('button:开始守夜'));
     view.box.getChildByName('PanelBack').event('click',{});
     assert.equal(view.current,panel);
@@ -1416,7 +1424,7 @@ test('tactic reminders continue from an actionable slot to the candidate and cle
 
 test('catch-up picks earlier eligible lessons and keeps the active step until it closes', () => {
     const { StarterGuide }=require(path.join(compiled,'view/StarterGuide.js'));
-    const { game }=session(), view=panelView(game), layout={footerTop:920};
+    const { game }=session(), view=panelView(game), layout={footerTop:920,safeTop:40,safeBottom:1160};
     const root=new Sprite().size(720,1200); view.ui.image=imageNode;
     const guide=new StarterGuide(game.guides.track('starter'),view.art,view.ui);root.addChild(guide.node);
     assert.equal(guide.nextEligible(10),1);
@@ -1427,17 +1435,17 @@ test('catch-up picks earlier eligible lessons and keeps the active step until it
     assert.equal(game.guides.get('starter'),1);
 });
 
-test('Zhizhuo tips cover the first five waves, remember progress and allow skipping the rest',()=>{
+test('Zhizhuo tips follow the current lessons and remember acknowledged steps',()=>{
     const { StarterGuide }=require(path.join(compiled,'view/StarterGuide.js'));
     const { STARTER_LESSONS }=require(path.join(compiled,'view/config/StarterGuideConfig.js'));
-    const {game}=session(),view=panelView(game),records=new Map(),layout={footerTop:920};
+    const {game}=session(),view=panelView(game),records=new Map(),layout={footerTop:920,safeTop:40,safeBottom:1160};
     view.ui.image=imageNode;
     const root=new Sprite().size(720,1200),port={read:key=>records.get(key)??null,write:(key,value)=>records.set(key,value)};
     const attach=()=>{const guide=new StarterGuide(port,view.art,view.ui);root.addChild(guide.node);return guide;};
     const guide=attach();
     guide.tick(null,layout,0);assert(!guide.node.visible);assert.equal(records.size,0);
     guide.tick(6,layout,0);assert(!guide.node.visible);assert.equal(records.size,0);
-    for(let wave=1;wave<=5;wave++){
+    for(let wave=1;wave<=STARTER_LESSONS.length;wave++){
         guide.tick(wave,layout,0);
         assert(guide.node.visible && guide.node.mouseThrough);
         assert(guide.node.children.some(node=>node.text===STARTER_LESSONS[wave-1].text));
@@ -1451,8 +1459,8 @@ test('Zhizhuo tips cover the first five waves, remember progress and allow skipp
     records.clear();const migrated=attach();migrated.tick(3,layout,0);
     assert(migrated.node.children.some(node=>node.text===STARTER_LESSONS[2].text));
     migrated.tick(null,layout,0);assert(!migrated.node.visible);
-    migrated.tick(4,layout,0);migrated.node.getChildByName('button:跳过引导').event('click');
-    const skipped=attach();skipped.tick(5,layout,0);assert(!skipped.node.visible);
+    migrated.tick(4,layout,0);migrated.node.getChildByName('button:知道了').event('click');
+    const acknowledged=attach();acknowledged.tick(4,layout,0);assert(!acknowledged.node.visible);
     assert(STARTER_LESSONS.every(lesson=>GUIDE_CHAPTERS[0].sections[0].body.includes(lesson.text)));
 });
 
@@ -1468,8 +1476,16 @@ test('guide shade leaves a live target window and disappears with the guide',()=
     target.visible=true;target.localToGlobal=point=>point.setTo(target.x+point.x,target.y+point.y);
     guide.tick(1,layout,0,target);
     assert(guide.spotlight.visible && !guide.spotlight.mouseEnabled);
-    assert.equal(guide.node.height,498);
-    assert.equal(guide.node.getChildByName('ZhizhuoGuideBody').fontSize,36);
+    const title=guide.node.getChildByName('GuideTitle'), body=guide.node.getChildByName('ZhizhuoGuideBody');
+    const portrait=guide.node.getChildByName('GuidePortrait'), button=guide.node.getChildByName('button:知道了');
+    assert.equal(body.fontSize,36);
+    assert.equal(body.align,'center');
+    assert.equal((title.y+body.y+body.height)/2,portrait.y+portrait.height/2);
+    assert.equal(button.x+button.width/2,guide.node.width/2);
+    assert.equal(button.height,82);
+    assert(body.y+body.height<button.y);
+    assert.equal(title.y,guide.node.height-button.y-button.height);
+    assert(guide.node.height<300);
     assert.deepEqual(rects.at(-1).slice(0,5),[292,1012,136,126,null]);
     target.y=650;
     guide.tick(1,layout,0,target);
@@ -1482,6 +1498,38 @@ test('guide shade leaves a live target window and disappears with the guide',()=
     target.visible=true;guide.tick(1,layout,0,target);
     guide.tick(null,layout,0,target);
     assert(!guide.node.visible && !guide.spotlight.visible);
+});
+
+
+test('acknowledging a weak prompt remembers only its feature across reopening and village reload', () => {
+    const { StarterGuide } = require(path.join(compiled, 'view/StarterGuide.js'));
+    const { VillageGuides } = require(path.join(compiled, 'storage/VillageGuides.js'));
+    const { game, values } = session(), view = panelView(game), root = new Sprite().size(720, 1200);
+    const layout = { footerTop: 960, safeTop: 40, safeBottom: 1160 };
+    view.ui.image = imageNode;
+    const attach = (guides, name) => {
+        const guide = new StarterGuide(guides.track(name), view.art, view.ui, [{ text: '去看看可操作的入口。' }]);
+        root.addChild(guide.node);
+        return guide;
+    };
+    const before = canonical(game.state), build = attach(game.guides, 'buildAction');
+    build.follow('先点空塔位。', layout);
+    assert(build.node.visible);
+    assert(!build.node.getChildByName('button:跳过引导'));
+    build.node.getChildByName('button:知道了').event('click');
+    assert(!build.node.visible);
+    assert.equal(game.guides.get('buildAction'), 1);
+    assert.equal(game.guides.get('castAction'), 0);
+    build.follow('核对费用，再确认建造。', layout);
+    assert(!build.node.visible);
+    const loaded = new VillageGuides({ read: key => values.get(key) ?? null, write: (key, value) => values.set(key, value) },
+        () => game.saves.villageId);
+    const resumed = attach(loaded, 'buildAction'), cast = attach(loaded, 'castAction');
+    resumed.follow('先点空塔位。', layout);
+    cast.follow('怪物已进塔的射程。', layout);
+    assert(!resumed.node.visible);
+    assert(cast.node.visible);
+    assert.equal(canonical(game.state), before);
 });
 
 test('tower upgrade hints follow the initiating button and exact confirmation and disappear when unaffordable', () => {
@@ -1813,84 +1861,4 @@ test('daily tasks show victory conditions and mark only a usable item claim', ()
     assert(list.content.getChildByName('DailyTask:gateHealth'));
     assert(view.box.height <= view.layout.safeBottom - view.layout.safeTop);
     assert(view.box.children.some(node=>node.text==='每天 00:00 刷新'));
-});
-
-test('521 keeps route and dispatch controls fixed while candidates scroll', () => {
-    const {game} = session(), view = panelView(game), s = game.state;
-    s.completed = s.legacy.bestNight = 8;
-    view.ui.image = imageNode;
-    view.art.portraitId = p => p.id;
-    view.layout.safeBottom = view.layout.safeTop + 640;
-    const panel = {type:'expedition'};
-    const list = () => view.box.getChildByName('ScrollList');
-    const cards = () => list().content.children.flatMap(row=>row.children);
-    const footer = () => view.box.getChildByName('ExpeditionDispatchFooter');
-    const dispatch = () => footer().getChildByName('button:派出探索');
-    view.open(panel);
-    const routes = view.box.children.filter(card=>card.name.startsWith('ExpeditionRoute:'));
-    assert.equal(routes.length,2);
-    assert.equal(routes[0].y,routes[1].y);
-    assert(routes[0].x + routes[0].width < routes[1].x);
-    assert(routes[0].y + routes[0].height < list().y);
-    assert(list().y + list().height < footer().y);
-    assert(footer().y + footer().height < view.box.height && view.box.height <= 640);
-    assert(!dispatch().handlers.click);
-    assert(!cards().some(card=>card.name.startsWith('ExpeditionRoute:')));
-    routes.find(card=>card.name==='ExpeditionRoute:overnight').event('click');
-    assert.equal(panel.expeditionRoute,'overnight');
-    list().setOffset(190);
-    const candidate = cards().find(card=>card.name.startsWith('ExpeditionPerson:') && card.handlers.click);
-    assert(candidate);
-    const id = candidate.name.slice('ExpeditionPerson:'.length);
-    candidate.event('click');
-    assert.equal(panel.preview, id);
-    assert.equal(list().offset,190);
-    const commands = [];
-    view.send = command => commands.push(command);
-    dispatch().event('click');
-    assert.deepEqual(commands, []);
-    assert.equal(view.current.type, 'spendConfirm');
-    assert.match(view.current.spend.detail, /通宵区.*夜/);
-    view.box.getChildByName('button:取消').event('click');
-    assert.equal(view.current, panel);
-    assert.equal(panel.expeditionRoute, 'overnight');
-    assert.equal(panel.preview, id);
-    assert.equal(list().offset, 190);
-    dispatch().event('click');
-    view.box.getChildByName('button:确认派出').event('click');
-    assert.deepEqual(commands,[{type:'START_EXPEDITION',id,route:'overnight'}]);
-});
-
-test('521 preserves the report acknowledgement and both reward actions after the layout change', () => {
-    const {game} = session(), view = panelView(game), s = game.state;
-    const { drawExpeditionReportPopup, drawExpeditionReturn } = require(path.join(compiled, 'view/panels/ExpeditionPanel.js'));
-    view.ui.image = imageNode;
-    view.art.portraitId = p => p.id;
-    view.layout.safeBottom = view.layout.safeTop + 640;
-    s.completed = s.legacy.bestNight = 11;
-    const [member] = s.people;
-    const trip = s.expedition = { route:'lobby', personId:member.id, name:member.name, departedAfter:8, reports:[{event:'keyboard'}] };
-    view.open({type:'expedition'});
-    const progress = view.box.getChildByName('ExpeditionProgress'), list = view.box.getChildByName('ScrollList');
-    assert(progress.children.some(node=>node.text==='探索进度 1 / 3 夜'));
-    assert(progress.y + progress.height < list.y);
-    assert(list.y + list.height < view.box.height);
-    let command, claim;
-    view.send = next => { command=next; };
-    view.claimExpedition = icon => { claim=icon; };
-    trip.reports.push({event:'reconnect'}, {event:'snacks'}); trip.remaining=true;
-    drawExpeditionReportPopup(view,s,trip);
-    assert(view.box.getChildByName('ExpeditionReport').children.some(node=>node.text==='第 3 夜'));
-    view.box.getChildByName('button:查看收获').event('click');
-    assert.deepEqual(command,{type:'ACK_EXPEDITION_REPORT',run:s.run,departedAfter:8,reportCount:3});
-    drawExpeditionReturn(view,s,true);
-    assert(view.box.getChildByName('ExpeditionReward').children.some(node=>node.text==='修门工具 ×1'));
-    view.box.getChildByName('button:稍后领取').event('click');
-    assert.deepEqual(command,{type:'DISMISS_EXPEDITION'});
-    view.box.getChildByName('button:收下').event('click');
-    assert.equal(claim.name,'icon_build');
-    trip.rewardConverted=true;
-    drawExpeditionReportPopup(view,s,trip);
-    assert(view.box.children.some(n=>n.name==='readout:icon_coin' && n.children.some(t=>t.text==='旧奖励已折入余额')));
-    assert(view.box.getChildByName('button:继续'));
 });

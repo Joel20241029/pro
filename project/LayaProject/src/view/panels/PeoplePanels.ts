@@ -1,8 +1,7 @@
 import { HERO_CARD_ROSTER, heroFullPortrait } from "../../config/HeroCardConfig";
 import { sewingSlots } from "../../game/Growth";
 import { PATROL } from "../../config/PatrolConfig";
-import { GameState, isElder, isAvailableAdult, isExploring, Person } from "../../game/GameState";
-import { expeditionNightsLeft } from "../../game/Expedition";
+import { GameState, isElder, isWorkingAdult, Person } from "../../game/GameState";
 import { RULE, TRAITS } from "../../game/GameConfig";
 import { C, UI } from "../UiTheme";
 import { ScrollList } from "../ScrollList";
@@ -30,7 +29,7 @@ export function drawPeoplePanel(ctx: PanelContext, s: GameState, p: Panel, safeH
         const factoryWorkers = roster && day ? list.filter(q => q.job === "SEWING") : [];
         const factoryFull = factoryWorkers.length >= sewingSlots(s.factory.level);
         const incumbent = p.rosterTarget === "factory" ? factoryWorkers.find(q => q.id === p.id) : undefined;
-        const incoming = factoryFull ? list.find(q => q.id === p.rosterIncoming && q.job !== "SEWING" && isAvailableAdult(s, q)) : undefined;
+        const incoming = factoryFull ? list.find(q => q.id === p.rosterIncoming && q.job !== "SEWING" && isWorkingAdult(q)) : undefined;
         if (!incoming) delete p.rosterIncoming;
         let title = "村民名册";
         let sub = incoming ? `为 ${incoming.name} 选择一位电子厂在岗村民换岗。`
@@ -102,7 +101,7 @@ export function drawPeoplePanel(ctx: PanelContext, s: GameState, p: Panel, safeH
         }
         const { height: rowHeight, gap, actionY, actionH } = PEOPLE_ROW, rowStep = rowHeight + gap;
         const top = roster ? listTop : 183;
-        const expanded = roster && canStaff && !incoming ? list.findIndex(q => q.id === p.preview && isAvailableAdult(s, q)) : -1;
+        const expanded = roster && canStaff && !incoming ? list.findIndex(q => q.id === p.preview && isWorkingAdult(q)) : -1;
         const rowCount = list.length + (expanded >= 0 ? 1 : 0);
         const rows = new ScrollList(UI.contentWidth, box.height - UI.inset - top, rowCount * rowStep - gap, p.scroll, offset => p.scroll = offset);
         rows.pos(UI.inset, top);
@@ -173,11 +172,10 @@ export function drawPeoplePanel(ctx: PanelContext, s: GameState, p: Panel, safeH
             const trait = q.traits.length ? TRAITS[q.traits[0]][0] : "";
             const duty = stationed >= 0 ? `驻守第 ${stationed + 1} 塔` : q.id === staffing.patrol.captain ? PATROL.role : "空闲";
             const activity = p.type === "history" ? `第 ${q.generation} 代先辈`
-                : isExploring(s, q.id) ? `探索中 · 还剩 ${expeditionNightsLeft(s.expedition!)} 夜`
-                    : isElder(q) ? `养老还剩 ${q.elderNights} 夜`
-                        : !q.adult ? `成长 ${q.growth}/${RULE.growNights} 夜`
-                            : roster ? `白天 · ${q.job === "SEWING" ? "电子厂上班" : "空闲"}\n夜间 · ${duty}`
-                                : [trait, `剩 ${q.nights} 夜`].filter(Boolean).join(" · ");
+                : isElder(q) ? `养老还剩 ${q.elderNights} 夜`
+                    : !q.adult ? `成长 ${q.growth}/${RULE.growNights} 夜`
+                        : roster ? `白天 · ${q.job === "SEWING" ? "电子厂上班" : "空闲"}\n夜间 · ${duty}`
+                            : [trait, `剩 ${q.nights} 夜`].filter(Boolean).join(" · ");
             const desc = `${coloredName(q)}\n${activity}`;
             const portrait = ctx.art.portraitId(q, p.type === "history");
             const entry = residentListItem(ctx, row, desc, portrait, () => {
@@ -196,7 +194,7 @@ export function drawPeoplePanel(ctx: PanelContext, s: GameState, p: Panel, safeH
             }
             if (roster) {
                 row.name = `RosterPerson:${q.id}`;
-                const canArrange = canStaff && isAvailableAdult(s, q);
+                const canArrange = canStaff && isWorkingAdult(q);
                 const copy = entry?.getChildByName("buttonFace")?.getChildByName("buttonText") as Laya.Text | undefined;
                 if (copy) {
                     copy.y = canArrange ? 26 : 37;

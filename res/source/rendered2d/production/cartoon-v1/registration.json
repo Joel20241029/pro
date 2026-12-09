@@ -1,112 +1,4 @@
 {
-  "enemy_raider_walk_00": [
-    4,
-    3,
-    96,
-    95
-  ],
-  "enemy_raider_walk_01": [
-    0,
-    3,
-    100,
-    93
-  ],
-  "enemy_raider_walk_02": [
-    0,
-    0,
-    97,
-    96
-  ],
-  "enemy_raider_walk_03": [
-    2,
-    0,
-    98,
-    96
-  ],
-  "enemy_raider_walk_04": [
-    0,
-    1,
-    100,
-    95
-  ],
-  "enemy_raider_walk_05": [
-    0,
-    0,
-    97,
-    97
-  ],
-  "enemy_runner_walk_00": [
-    0,
-    0,
-    100,
-    100
-  ],
-  "enemy_runner_walk_01": [
-    0,
-    0,
-    100,
-    100
-  ],
-  "enemy_runner_walk_02": [
-    0,
-    1,
-    96,
-    99
-  ],
-  "enemy_runner_walk_03": [
-    0,
-    0,
-    100,
-    95
-  ],
-  "enemy_runner_walk_04": [
-    0,
-    0,
-    100,
-    97
-  ],
-  "enemy_runner_walk_05": [
-    0,
-    0,
-    100,
-    95
-  ],
-  "enemy_armored_walk_00": [
-    0,
-    0,
-    100,
-    100
-  ],
-  "enemy_armored_walk_01": [
-    0,
-    0,
-    100,
-    100
-  ],
-  "enemy_armored_walk_02": [
-    0,
-    0,
-    100,
-    100
-  ],
-  "enemy_armored_walk_03": [
-    5,
-    0,
-    95,
-    96
-  ],
-  "enemy_armored_walk_04": [
-    0,
-    0,
-    99,
-    100
-  ],
-  "enemy_armored_walk_05": [
-    1,
-    0,
-    99,
-    95
-  ],
   "enemy_boar_walk_00": [
     4,
     3,
@@ -418,18 +310,6 @@
     0,
     163,
     164
-  ],
-  "enemy_acc_feathers": [
-    2,
-    0,
-    44,
-    48
-  ],
-  "enemy_acc_banner": [
-    4,
-    0,
-    64,
-    70
   ],
   "hd_blue_down_0": [
     25,
@@ -1624,12 +1504,6 @@
     0,
     86,
     96
-  ],
-  "icon_house": [
-    0,
-    10,
-    96,
-    86
   ],
   "icon_logging": [
     0,

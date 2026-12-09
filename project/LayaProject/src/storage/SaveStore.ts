@@ -4,7 +4,9 @@ import { STRAIGHT_PADS } from "../config/StraightRoadConfig";
 import { GameState, nightReturnPoint } from "../game/GameState";
 import { migrateTowerLayout } from "../game/TowerLayout";
 import { refreshPlannedWave } from "../game/WaveGenerator";
+import { earnCoins } from "../game/VillageStateOps";
 import { LEGACY_COIN_CONFIG_VERSION, migrateLegacyCoinSave, restoreLegacyNight } from "./LegacyCoinSave";
+import { LegacyExpeditionState, RetiredExpedition, retireExpeditionSave } from "./RetiredExpeditionSave";
 import { validateState } from "./StateValidation";
 import { BackpackChange, clearVillageItemSaves, validBackpackChange, VillageItemStorage } from "./VillageItemStorage";
 import { clearVillageGuides } from "./VillageGuides";
@@ -31,7 +33,7 @@ export function crc32(value: string): string {
     for (let i = 0; i < utf8.length; i++) { crc ^= utf8.charCodeAt(i); for (let b = 0; b < 8; b++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0); }
     return ((crc ^ 0xffffffff) >>> 0).toString(16).padStart(8, "0");
 }
-type ValidSlot = { kind: "valid"; data: Envelope; state: GameState };
+type ValidSlot = { kind: "valid"; data: Envelope; state: GameState; retirement?: RetiredExpedition };
 type Slot = { kind: "missing" } | ValidSlot | { kind: "corrupt" | "version" };
 function decode(raw: string | null): Slot {
     if (raw === null) return { kind: "missing" };
@@ -46,24 +48,27 @@ function decode(raw: string | null): Slot {
         if (typeof checksum !== "string" || crc32(canonical(body)) !== checksum || !Number.isSafeInteger(e.revision) || e.revision < 1 || typeof e.commitId !== "string" || !e.commitId.length) return { kind: "corrupt" };
         // 原封套参与槽位比较和道具事务补写。校验通过后，只转换运行态，不改本夜的快照或原始记录。
         const legacy = e.configVersion === LEGACY_COIN_CONFIG_VERSION;
-        const stored = legacy ? migrateLegacyCoinSave(e.payload) : e.payload as GameState;
+        const { state: stored, retirement } = retireExpeditionSave(
+            legacy ? migrateLegacyCoinSave(e.payload) : e.payload as LegacyExpeditionState, legacy);
         const state: GameState = stored?.towerLayout === undefined && Array.isArray(stored?.towers) && [LEGACY_TOWER_SLOT_COUNT, PADS.length].includes(stored.towers.length)
             ? { ...stored, towers: [...stored.towers, ...STRAIGHT_PADS.slice(stored.towers.length).map((): GameState["towers"][number] => ({ kind: null, level: 0, operator: null }))] }
             : stored;
         validateState(state, legacy);
-        return { kind: "valid", data: e, state };
+        return { kind: "valid", data: e, state, retirement };
     } catch { return { kind: "corrupt" }; }
 }
 /** 补写结果对应已重建的 pending，双槽核对成功前不发布其状态。 */
-export type LoadResult = { kind: "new" | "complete-clean-start" | "complete-backpack-change" } | { kind: "ready" | "recover"; state: GameState } | { kind: "incompatible"; reason: string } | { kind: "blocked"; reason: string; canReset: boolean };
-interface Pending { raw: string; state: GameState; revision: number; target: number; baseline: (string | null)[]; mode: SaveMode; villageId: string | null; opening: boolean; backpack?: { change: BackpackChange; operation: string }; }
+export type LoadResult = { kind: "new" | "complete-clean-start" | "complete-backpack-change" | "complete-save-migration" } |
+    { kind: "ready"; state: GameState } | { kind: "recover"; state: GameState; migrateOnRecovery?: true } |
+    { kind: "incompatible"; reason: string } | { kind: "blocked"; reason: string; canReset: boolean };
+interface Pending { raw: string; state: GameState; revision: number; target: number; baseline: (string | null)[]; mode: SaveMode; villageId: string | null; opening: boolean; backpack?: { change: BackpackChange; operation: string }; reloadAfterCommit?: boolean; }
 export class SaveStore {
     private baseline: (string | null)[] = []; private revision = 0; private active = -1;
     private owner: string | null = null;
     get villageId() { return this.owner; }
     pending: Pending | null = null;
     constructor(readonly port: StoragePort) {}
-    inspect(): LoadResult {
+    inspect(allowRecovery = false): LoadResult {
         this.baseline = KEYS.map(k => this.port.read(k));
         const slots = this.baseline.map(decode);
         if (slots.some(s => s.kind === "version")) return { kind: "incompatible", reason: "旧进度来自其他版本，当前版本无法读取。\n确认前保留旧进度，重开后替换旧进度。" };
@@ -74,7 +79,7 @@ export class SaveStore {
         }
         valid.sort((a, b) => b.s.data.revision - a.s.data.revision);
         if (valid.length === 2 && valid[0].s.data.revision === valid[1].s.data.revision && this.baseline[0] !== this.baseline[1]) return { kind: "blocked", reason: "两个存档版本冲突，未覆盖任何进度。", canReset: false };
-        const { i, s: { data, state } } = valid[0]; this.revision = data.revision; this.active = i;
+        const { i, s: { data, state, retirement } } = valid[0]; this.revision = data.revision; this.active = i;
         this.owner = data.villageId ?? null;
         const previous = valid[1]?.s;
         // 旧夜只有另一槽明确是同村、同一天的上一笔白天进度时，才能补齐精确的回退点。
@@ -93,18 +98,34 @@ export class SaveStore {
             refreshPlannedWave(restored);
             validateState(restored);
         }
-        if (data.backpackChange && !new VillageItemStorage(this.port, () => this.owner).applied(data.commitId)) {
+        const items = new VillageItemStorage(this.port, () => this.owner);
+        if (data.backpackChange && !items.applied(data.commitId)) {
             this.pending = { raw: this.baseline[i]!, state: restored, revision: data.revision, target: i, baseline: this.baseline.slice(),
-                mode: "NORMAL", villageId: this.owner, opening: false, backpack: { change: data.backpackChange, operation: data.commitId } };
+                mode: "NORMAL", villageId: this.owner, opening: false, reloadAfterCommit: !!retirement,
+                backpack: { change: data.backpackChange, operation: data.commitId } };
             return { kind: "complete-backpack-change" };
         }
         if (data.commitType === "CLEAN_START" && this.baseline[0] !== this.baseline[1]) {
             // 异版与同 revision 冲突已拒绝。保留原始候选字节，只补低 revision、空槽或坏槽。
             this.pending = { raw: this.baseline[i]!, state: restored, revision: data.revision, target: i, baseline: this.baseline.slice(),
-                mode: "CLEAN_START", villageId: this.owner, opening: this.owner !== null };
+                mode: "CLEAN_START", villageId: this.owner, opening: this.owner !== null, reloadAfterCommit: !!retirement };
             return { kind: "complete-clean-start" };
         }
-        return { kind: slots.some(s => s.kind === "corrupt") ? "recover" : "ready", state: restored };
+        const recovering = slots.some(s => s.kind === "corrupt");
+        if (retirement && (!recovering || allowRecovery)) {
+            const { reward } = retirement;
+            const item = typeof reward === "string" ? { id: reward, delta: 1 as const, before: items.backpack().items[reward] ?? 0 } : undefined;
+            if (reward && typeof reward !== "string") {
+                earnCoins(restored, reward.coins);
+                // 已确认的旧收获随当前余额和战前回退点一同入账，退夜不会撤回这笔钱。
+                const returnPoint = restored.night?.returnPoint;
+                if (returnPoint) earnCoins(returnPoint, reward.coins);
+            }
+            this.prepare(restored, "NORMAL", false, item);
+            return { kind: "complete-save-migration" };
+        }
+        if (recovering) return { kind: "recover", state: restored, ...(retirement ? { migrateOnRecovery: true } : {}) };
+        return { kind: "ready", state: restored };
     }
     /** RESET 仅由玩家确认放弃异版或损坏进度后传入；同一候选替换双槽，不做旧档迁移。 */
     prepare(state: GameState, mode: SaveMode = "NORMAL", opening = mode !== "NORMAL", backpackChange?: BackpackChange) {

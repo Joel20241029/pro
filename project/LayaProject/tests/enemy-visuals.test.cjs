@@ -2,7 +2,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),path=requ
 const built=process.env.DAIDAI_TEST_BUILD;
 assert(built,'DAIDAI_TEST_BUILD must point to compiled src');
 const {EnemyVisuals}=require(path.join(built,'view/EnemyVisuals.js'));
-const {ENEMY_LOOKS,ENEMY_PALETTES,ENEMY_SCALES}=require(path.join(built,'view/config/EnemyVisualConfig.js'));
+const {ENEMY_LOOKS}=require(path.join(built,'view/config/EnemyVisualConfig.js'));
 const {FEEDBACK,TOWER_IMPACT}=require(path.join(built,'view/config/FeedbackConfig.js'));
 const definitions=require('../../../res/native/enemies.json').definitions;
 const frames=require('../../../res/atlases/frames.json').frames;
@@ -23,25 +23,22 @@ function fixture(get=id=>id){
   applyFrame:(sprite,id,size)=>{sprite.texture=id;sprite.size(size,size);}});
  return {node,visual,get calls(){return [...node.calls,...node.children[0].calls];}};
 }
-test('every published accessory combination draws exactly once with valid native placement, stable feet and the original seed choices',()=>{
+test('all seventy enemy poses render their original colors and size for every appearance seed',()=>{
  const f=fixture();let samples=0;
- for(const [kind,look]of Object.entries(ENEMY_LOOKS)){
+ for(const [kind,look] of Object.entries(ENEMY_LOOKS)){
   const def=definitions[kind];
-  for(let b=0;b<look.back.length;b++)for(let h=0;h<look.head.length;h++)for(let s=0;s<ENEMY_SCALES.length;s++)for(let c=0;c<ENEMY_PALETTES.length;c++){
-   const seed=c+8*(s+3*(h+look.head.length*b));
-   for(let frame=0;frame<def.frames.length;frame++){
-    const distance=(frame+.01)/def.frames.length*def.stride*look.size*ENEMY_SCALES[s]/def.canvas;
-    f.visual.draw(kind,seed,distance,false);samples++;
-    const expected=[def.shadow.frame,look.back[b],def.frames[frame].body,look.head[h]].filter(Boolean);
-    assert.deepEqual(f.calls.map(call=>call[0]),expected);
-    assert(f.calls.every(call=>call.slice(1,5).every(Number.isFinite)));
-    assert.equal(f.node.pivotX,48);assert.equal(f.node.pivotY,def.foot.y);
-    assert.deepEqual(f.calls[0],[def.shadow.frame,def.shadow.x,def.shadow.y,def.shadow.width,def.shadow.height,null,def.shadow.alpha]);
-    assert.equal(f.calls.find(call=>call[0]===def.frames[frame].body)[5],ENEMY_PALETTES[c]);
-   }
+  for(const seed of [0,1,8,24,0xffffffff])for(let frame=0;frame<def.frames.length;frame++){
+   const distance=(frame+.01)/def.frames.length*def.stride*look.size/def.canvas;
+   f.visual.draw(kind,seed,distance,false);samples++;
+   assert.deepEqual(f.calls.map(call=>call[0]),[def.shadow.frame,def.frames[frame].body]);
+   assert.equal(f.node.scaleX,look.size/def.canvas);
+   assert.equal(f.node.pivotX,48);assert.equal(f.node.pivotY,def.foot.y);
+   assert.deepEqual(f.calls[0],[def.shadow.frame,def.shadow.x,def.shadow.y,def.shadow.width,def.shadow.height,null,def.shadow.alpha]);
+   assert.equal(f.calls[1][5],'#ffffff');
+   assert.deepEqual(def.frames[frame].parts,{});
   }
  }
- assert.equal(samples,2304);
+ assert.equal(samples,350);
 });
 test('frost and the other head statuses share a centered row across mirror, expiry and sprite reuse',()=>{
  const {node,visual}=fixture(),kind='enemy_tuskking',step=FEEDBACK.enemyStatus.spacing;
@@ -96,9 +93,9 @@ test('patrol uses arrow impact frames and keeps their size as the target moves, 
  visual.draw(kind,0,0,true);
  assert(!impact.visible);assert.equal(node.children.filter(child=>child.name==='PatrolImpact').length,1);
 });
-test('boar body registration keeps ground position stable; mirror and hit feedback do not leave stale attachments in a reused node',()=>{
+test('boar body registration keeps ground position stable when a mirrored node is reused for a slime',()=>{
  const f=fixture(),kind='enemy_boar',def=definitions[kind],seed=8;
- const step=def.stride*ENEMY_LOOKS[kind].size*ENEMY_SCALES[1]/def.canvas/def.frames.length;
+ const step=def.stride*ENEMY_LOOKS[kind].size/def.canvas/def.frames.length;
  f.visual.draw(kind,seed,0,false);const shadow=f.calls[0].slice();
  assert.equal(f.calls.find(c=>c[0]===def.frames[0].body)[1],0);
  f.visual.draw(kind,seed,step+.001,false);
@@ -108,14 +105,14 @@ test('boar body registration keeps ground position stable; mirror and hit feedba
  assert(f.node.scaleX<0);assert(f.calls.slice(1).every(c=>c[5]===FEEDBACK.flashColor));assert.deepEqual(f.calls[0],shadow);
  assert(Math.abs(f.node.children[0].x*f.node.scaleX-FEEDBACK.hitShake.pixels)<1e-9);
  f.visual.draw('enemy_raider',8,0,false);
- assert.deepEqual(f.calls.map(c=>c[0]),['shadow_actor','enemy_raider_walk_00']);assert(f.node.scaleX>0);
+ assert.deepEqual(f.calls.map(c=>c[0]),['shadow_actor','enemy_slime_walk_00']);assert(f.node.scaleX>0);
  assert.equal(f.node.children[0].x,0);
 });
 test('ground shadow and feet share the same transform across movement, scale, mirror and all seventy poses',()=>{
  const f=fixture();let samples=0;
- for(const [kind,def]of Object.entries(definitions))for(let size=0;size<ENEMY_SCALES.length;size++)for(const mirror of [false,true])for(let i=0;i<def.frames.length;i++){
-  const step=def.stride*ENEMY_LOOKS[kind].size*ENEMY_SCALES[size]/def.canvas;
-  f.visual.draw(kind,size*8,(i+.01)*step/def.frames.length,mirror);
+ for(const [kind,def]of Object.entries(definitions))for(const mirror of [false,true])for(let i=0;i<def.frames.length;i++){
+  const step=def.stride*ENEMY_LOOKS[kind].size/def.canvas;
+  f.visual.draw(kind,8,(i+.01)*step/def.frames.length,mirror);
   const c=f.calls[0],center={x:c[1]+c[3]*98.56/192,y:c[2]+c[4]*140.46/192};
   for(const [x,y]of [[310,280],[360,480],[420,760]]){
    assert(Math.abs((center.x-f.node.pivotX)*f.node.scaleX+x-x)<=.5*Math.abs(f.node.scaleX));
@@ -123,28 +120,26 @@ test('ground shadow and feet share the same transform across movement, scale, mi
   }
   assert.equal(f.calls.filter(c=>c[0]==='shadow_actor').length,1);samples++;
  }
- assert.equal(samples,420);
+ assert.equal(samples,140);
 });
 
-test('rotated monster bodies and accessories use cached explicit UVs with their original placement and tint', () => {
+test('rotated slime frames use cached explicit UVs and retain hit flash', () => {
  const kind='enemy_raider', def=definitions[kind], frame=def.frames[4];
  const rotated={rotate:true,sourceWidth:100,sourceHeight:100,width:70,height:84,offsetX:12,offsetY:9,
   uv:new Float32Array([.8,.2,.8,.7,.4,.7,.4,.2])};
- const banner={...rotated,sourceWidth:80,sourceHeight:80};
- const f=fixture(id=>id===frame.body?rotated:id==='enemy_acc_banner'?banner:id);
- const seed=24, scale=ENEMY_LOOKS[kind].size*ENEMY_SCALES[0]/def.canvas;
+ const f=fixture(id=>id===frame.body?rotated:id);
+ const seed=24, scale=ENEMY_LOOKS[kind].size/def.canvas;
  const distance=(4.1/def.frames.length)*def.stride*scale;
  f.visual.draw(kind,seed,distance,false);
- const calls=f.calls.filter(args=>args[0]===rotated||args[0]===banner);
- assert.equal(calls.length,2);
- const body=calls.find(args=>args[0]===rotated), back=calls.find(args=>args[0]===banner);
+ const calls=f.calls.filter(args=>args[0]===rotated);
+ assert.equal(calls.length,1);
+ const [body]=calls;
  assert.deepEqual(body.slice(1,3),[frame.x,frame.y]);
- assert.deepEqual(back.slice(1,3),[frame.parts.enemy_acc_banner.x,frame.parts.enemy_acc_banner.y]);
  const unit=def.canvas/rotated.sourceWidth;
  assert.deepEqual(body[3],new Float32Array([12*unit,9*unit,82*unit,9*unit,82*unit,93*unit,12*unit,93*unit]));
  assert.deepEqual(body[4],rotated.uv);
  assert.deepEqual(Array.from(body[5]),[0,1,2,0,2,3]);
- assert.equal(body[8],ENEMY_PALETTES[0]);
+ assert.equal(body[8],'#ffffff');
  f.visual.draw(kind,seed,distance,true,true);
  const flashed=f.calls.find(args=>args[0]===rotated);
  assert.equal(flashed[3],body[3]);

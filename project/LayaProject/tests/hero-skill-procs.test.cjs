@@ -83,6 +83,7 @@ test('new express deliveries freeze their attack and every landing uses the full
     assert.deepEqual(hit.hurt.map(e => e.seq), [1, 10, 11, 12, 13, 14, 15, 16, 17]);
 
     delete state.night.deliveryExpress;
+    delete state.night.deliveryRoadside;
     state.night.heroAttack[id] = 51;
     validateState(state);
     const legacy = new BattleSimulation(state).delivery;

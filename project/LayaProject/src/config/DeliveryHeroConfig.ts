@@ -7,11 +7,13 @@ export const DELIVERY_PATROL_HUNT = "ROUTE_HUNT";
 
 /** 新开卡牌守夜的每袋加急规则。旧快照沿用原攻击和随机爆包，扩大系数只作用于落地的伤害圈。 */
 export const DELIVERY_EXPRESS = { rule: "DELIVERY_EXPRESS_V1", damage: 56, radiusScale: 1.45 } as const;
+/** 新开守夜把骑行延长到既有左路肩车位。已开打的守夜依快照采用原下车点。 */
+export const DELIVERY_ROADSIDE_PARKING = "DELIVERY_ROADSIDE_PARKING_V1";
 
 /** 第二名英雄在村委会一次招募。尔币费用与门槛让首五夜仍由智卓和原防线承担。 */
 export const DELIVERY_HERO = {
     actorId: "Hero:delivery",
-    name: `大王·${XUYONG}`,
+    name: `外卖大王·${XUYONG}`,
     givenName: XUYONG,
     portrait: "delivery_portrait",
     spritePrefix: "hero_delivery",

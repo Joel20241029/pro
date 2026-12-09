@@ -10,8 +10,8 @@ export interface EnemyDefinition {
  */
 export const ENEMIES: Record<EnemyKind, EnemyDefinition> = {
     enemy_raider: { name: "田埂史莱姆", brief: "基础来敌", hp: 36, speed: 36, gate: 8, cost: 1, weight: 6, unlock: 1, boss: false, summon: false, disrupt: false },
-    enemy_runner: { name: "赤帽疾行者", brief: "快速突进", hp: 24, speed: 70, gate: 6, cost: 2, weight: 3, unlock: 2, boss: false, summon: false, disrupt: false },
-    enemy_armored: { name: "铁鬃卫士", brief: "厚血慢行", hp: 160, speed: 22, gate: 18, cost: 5, weight: 2, unlock: 4, boss: false, summon: false, disrupt: false },
+    enemy_runner: { name: "紫钳田蟹", brief: "快速突进", hp: 24, speed: 70, gate: 6, cost: 2, weight: 3, unlock: 2, boss: false, summon: false, disrupt: false },
+    enemy_armored: { name: "铸钟兽", brief: "厚血慢行", hp: 160, speed: 22, gate: 18, cost: 5, weight: 2, unlock: 4, boss: false, summon: false, disrupt: false },
     enemy_boar: { name: "石背野猪", brief: "厚血撞门", hp: 100, speed: 28, gate: 14, cost: 3, weight: 2, unlock: 6, boss: false, summon: false, disrupt: false },
     enemy_disruptor: { name: "苔角巫医", brief: "扰乱攻速", hp: 96, speed: 28, gate: 12, cost: 4, weight: 1, unlock: 7, boss: false, summon: false, disrupt: true },
     enemy_chief: { name: "裂岩食人魔", brief: "召唤援兵", hp: 480, speed: 18, gate: 40, cost: 12, weight: 0, unlock: 12, boss: true, summon: true, disrupt: false },

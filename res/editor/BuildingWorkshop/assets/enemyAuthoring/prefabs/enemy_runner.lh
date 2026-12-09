@@ -1,13 +1,13 @@
 {
   "_$ver": 1,
-  "_$id": "9jucv77l",
+  "_$id": "l3uaiyma",
   "_$type": "Sprite",
   "name": "enemy_runner",
   "width": 96,
   "height": 96,
   "_$child": [
     {
-      "_$id": "7g5i6u81",
+      "_$id": "6lxhgvaj",
       "_$type": "Sprite",
       "name": "ContactShadow",
       "x": 28,
@@ -21,39 +21,25 @@
       }
     },
     {
-      "_$id": "1cc8yg8k",
+      "_$id": "n7tsr22x",
       "_$type": "Sprite",
       "name": "Frame0",
       "width": 96,
       "height": 96,
       "_$child": [
         {
-          "_$id": "wmaris9n",
-          "_$type": "Sprite",
-          "name": "Accessory_feathers",
-          "x": 18,
-          "y": 15,
-          "width": 16,
-          "height": 16,
-          "visible": false,
-          "texture": {
-            "_$uuid": "073087da-1946-48c1-9679-4d69124b42fb",
-            "_$type": "Texture"
-          }
-        },
-        {
-          "_$id": "cd9h8j4e",
+          "_$id": "aivpuo2n",
           "_$type": "Sprite",
           "name": "Body",
           "width": 96,
           "height": 96,
           "texture": {
-            "_$uuid": "9de2dd6e-7cfd-4630-b353-55e0cdc9e94b",
+            "_$uuid": "68a63282-41d1-4536-a548-2f6804bb4fca",
             "_$type": "Texture"
           }
         },
         {
-          "_$id": "b9oqct4x",
+          "_$id": "kge4zz2f",
           "_$type": "Sprite",
           "name": "HeadSocket",
           "x": 48,
@@ -62,7 +48,7 @@
           "height": 0
         },
         {
-          "_$id": "9kn7mami",
+          "_$id": "d0csb87p",
           "_$type": "Sprite",
           "name": "BackSocket",
           "x": 48,
@@ -73,7 +59,7 @@
       ]
     },
     {
-      "_$id": "9tg55jsu",
+      "_$id": "gotaummf",
       "_$type": "Sprite",
       "name": "Frame1",
       "width": 96,
@@ -81,32 +67,18 @@
       "visible": false,
       "_$child": [
         {
-          "_$id": "e84ukt9s",
-          "_$type": "Sprite",
-          "name": "Accessory_feathers",
-          "x": 18,
-          "y": 15,
-          "width": 16,
-          "height": 16,
-          "visible": false,
-          "texture": {
-            "_$uuid": "073087da-1946-48c1-9679-4d69124b42fb",
-            "_$type": "Texture"
-          }
-        },
-        {
-          "_$id": "egn6l6u0",
+          "_$id": "ohestt48",
           "_$type": "Sprite",
           "name": "Body",
           "width": 96,
           "height": 96,
           "texture": {
-            "_$uuid": "c86cda28-8e35-4935-b527-599e18ebbb30",
+            "_$uuid": "f58d96ad-95c4-4336-8d3c-3991c6fd1225",
             "_$type": "Texture"
           }
         },
         {
-          "_$id": "qw0jic4z",
+          "_$id": "pahf3l1t",
           "_$type": "Sprite",
           "name": "HeadSocket",
           "x": 48,
@@ -115,7 +87,7 @@
           "height": 0
         },
         {
-          "_$id": "6ov36tgr",
+          "_$id": "4bsl07ur",
           "_$type": "Sprite",
           "name": "BackSocket",
           "x": 48,
@@ -126,7 +98,7 @@
       ]
     },
     {
-      "_$id": "2kge5b5u",
+      "_$id": "483wxxat",
       "_$type": "Sprite",
       "name": "Frame2",
       "width": 96,
@@ -134,32 +106,18 @@
       "visible": false,
       "_$child": [
         {
-          "_$id": "0ybvlmjx",
-          "_$type": "Sprite",
-          "name": "Accessory_feathers",
-          "x": 18,
-          "y": 14,
-          "width": 16,
-          "height": 16,
-          "visible": false,
-          "texture": {
-            "_$uuid": "073087da-1946-48c1-9679-4d69124b42fb",
-            "_$type": "Texture"
-          }
-        },
-        {
-          "_$id": "8q8itkfp",
+          "_$id": "r880zqkg",
           "_$type": "Sprite",
           "name": "Body",
           "width": 96,
           "height": 96,
           "texture": {
-            "_$uuid": "da018d28-a0a4-4033-8ede-d58242b038b5",
+            "_$uuid": "c66da261-9bd2-4695-bfe1-141316e4e7dc",
             "_$type": "Texture"
           }
         },
         {
-          "_$id": "n69xw9w9",
+          "_$id": "irfhxui8",
           "_$type": "Sprite",
           "name": "HeadSocket",
           "x": 48,
@@ -168,7 +126,7 @@
           "height": 0
         },
         {
-          "_$id": "3wa3drta",
+          "_$id": "hc1nrc6l",
           "_$type": "Sprite",
           "name": "BackSocket",
           "x": 48,
@@ -179,7 +137,7 @@
       ]
     },
     {
-      "_$id": "stentzjr",
+      "_$id": "a18s8ts1",
       "_$type": "Sprite",
       "name": "Frame3",
       "width": 96,
@@ -187,32 +145,18 @@
       "visible": false,
       "_$child": [
         {
-          "_$id": "sfhnphwh",
-          "_$type": "Sprite",
-          "name": "Accessory_feathers",
-          "x": 18,
-          "y": 15,
-          "width": 16,
-          "height": 16,
-          "visible": false,
-          "texture": {
-            "_$uuid": "073087da-1946-48c1-9679-4d69124b42fb",
-            "_$type": "Texture"
-          }
-        },
-        {
-          "_$id": "h9epdjf4",
+          "_$id": "ppmmj7xd",
           "_$type": "Sprite",
           "name": "Body",
           "width": 96,
           "height": 96,
           "texture": {
-            "_$uuid": "b40ab5b9-dac2-494c-93fd-4b5e89535743",
+            "_$uuid": "686e3f13-b069-4adf-a210-39e79a309cdc",
             "_$type": "Texture"
           }
         },
         {
-          "_$id": "r2hfw1hw",
+          "_$id": "wdd5f8by",
           "_$type": "Sprite",
           "name": "HeadSocket",
           "x": 48,
@@ -221,7 +165,7 @@
           "height": 0
         },
         {
-          "_$id": "ynk6n26x",
+          "_$id": "bt98cm4q",
           "_$type": "Sprite",
           "name": "BackSocket",
           "x": 48,
@@ -232,7 +176,7 @@
       ]
     },
     {
-      "_$id": "etqz758h",
+      "_$id": "plls58wr",
       "_$type": "Sprite",
       "name": "Frame4",
       "width": 96,
@@ -240,32 +184,18 @@
       "visible": false,
       "_$child": [
         {
-          "_$id": "tkvs9wcw",
-          "_$type": "Sprite",
-          "name": "Accessory_feathers",
-          "x": 18,
-          "y": 15,
-          "width": 16,
-          "height": 16,
-          "visible": false,
-          "texture": {
-            "_$uuid": "073087da-1946-48c1-9679-4d69124b42fb",
-            "_$type": "Texture"
-          }
-        },
-        {
-          "_$id": "ystzzb5n",
+          "_$id": "qp7vramk",
           "_$type": "Sprite",
           "name": "Body",
           "width": 96,
           "height": 96,
           "texture": {
-            "_$uuid": "2e618c72-3a50-48e0-be7a-ec50c8b67b3b",
+            "_$uuid": "c9935af7-4044-40bc-9c06-2322329cfb86",
             "_$type": "Texture"
           }
         },
         {
-          "_$id": "e4p06idf",
+          "_$id": "k2xxe29k",
           "_$type": "Sprite",
           "name": "HeadSocket",
           "x": 48,
@@ -274,7 +204,7 @@
           "height": 0
         },
         {
-          "_$id": "8jf6hfu1",
+          "_$id": "3z3sjhzu",
           "_$type": "Sprite",
           "name": "BackSocket",
           "x": 48,
@@ -285,7 +215,7 @@
       ]
     },
     {
-      "_$id": "jj2iqhtc",
+      "_$id": "ela2hty6",
       "_$type": "Sprite",
       "name": "Frame5",
       "width": 96,
@@ -293,32 +223,18 @@
       "visible": false,
       "_$child": [
         {
-          "_$id": "5iujrikf",
-          "_$type": "Sprite",
-          "name": "Accessory_feathers",
-          "x": 18,
-          "y": 15,
-          "width": 16,
-          "height": 16,
-          "visible": false,
-          "texture": {
-            "_$uuid": "073087da-1946-48c1-9679-4d69124b42fb",
-            "_$type": "Texture"
-          }
-        },
-        {
-          "_$id": "irq56uhn",
+          "_$id": "6x5h2g61",
           "_$type": "Sprite",
           "name": "Body",
           "width": 96,
           "height": 96,
           "texture": {
-            "_$uuid": "d15ceb30-9ee1-484a-977a-952d753777c7",
+            "_$uuid": "a332f2b1-9616-4b1d-997e-b3b0af8ce022",
             "_$type": "Texture"
           }
         },
         {
-          "_$id": "p1gczbir",
+          "_$id": "f8nesstj",
           "_$type": "Sprite",
           "name": "HeadSocket",
           "x": 48,
@@ -327,7 +243,7 @@
           "height": 0
         },
         {
-          "_$id": "czfiat2r",
+          "_$id": "u62vpbno",
           "_$type": "Sprite",
           "name": "BackSocket",
           "x": 48,
@@ -338,7 +254,7 @@
       ]
     },
     {
-      "_$id": "50k6dcbs",
+      "_$id": "aoytxk40",
       "_$type": "Sprite",
       "name": "SortOrigin",
       "x": 48,
@@ -348,7 +264,7 @@
       "visible": false
     },
     {
-      "_$id": "taj7xhzw",
+      "_$id": "le01jsr2",
       "_$type": "Sprite",
       "name": "VisualBounds",
       "width": 96,

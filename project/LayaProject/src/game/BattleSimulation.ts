@@ -1,4 +1,4 @@
-import { MENGZHAOYI, MENGZHAOYI_TOTEM } from "../config/MengzhaoyiHeroConfig";
+import { MENGZHAOYI, MENGZHAOYI_TOTEM, validMengzhaoyiTotemRule } from "../config/MengzhaoyiHeroConfig";
 import { MengzhaoyiSortie, type MengzhaoyiHit } from "./MengzhaoyiSortie";
 import { MINGBO } from "../config/MingboHeroConfig";
 import { MingboSortie, type MingboHit } from "./MingboSortie";
@@ -26,7 +26,7 @@ import { PATROL } from "../config/PatrolConfig";
 import { HERO, HERO_UNIFIED_WALK, SONGLEI } from "../config/HeroConfig";
 import { HERO_SKILLS, isHeroSkillRules, songleiChainChance, type HeroSkillClock } from "../config/HeroSkillConfig";
 import { CARD_ERBAI_INTERVAL, HERO_FIELD, HERO_SKILL_TACTICS, HERO_TEAM, REBALANCED_ERBAI_INTERVAL, continuousHeroField, tacticalHeroField } from "../config/HeroTeamConfig";
-import { DELIVERY_EXPRESS, DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
+import { DELIVERY_EXPRESS, DELIVERY_HERO, DELIVERY_PATROL_HUNT, DELIVERY_ROADSIDE_PARKING } from "../config/DeliveryHeroConfig";
 import { towerStats } from "./TowerStats";
 import { CARD_BATTLE_BALANCE, BATTLE_BALANCE, balanceAtNight } from "../config/BattleBalanceConfig";
 import { ENEMIES, EnemyKind, RULE, TowerKind } from "./GameConfig";
@@ -241,7 +241,8 @@ export class BattleSimulation {
             ? new DeliverySortie(night.heroAttack?.[DELIVERY_HERO.actorId] ??
                 (deliveryExpress ? DELIVERY_EXPRESS.damage : deliveryDamage(state.day, state.wave.rhythm, modern, balanced)), modern,
                 night.deliveryPatrol, false, undefined, tour(DELIVERY_HERO.actorId), this.road, intense, fightScale,
-                continuousHeroField(night.heroFieldRules), heroMovement, skillClock, uniformWalkSpeed, deliveryExpress) : null;
+                continuousHeroField(night.heroFieldRules), heroMovement, skillClock, uniformWalkSpeed, deliveryExpress,
+                night.deliveryRoadside === DELIVERY_ROADSIDE_PARKING) : null;
         this.zhao = hasHero(ZHAO.actorId)
             ? new DeliverySortie(night.heroAttack?.[ZHAO.actorId] ?? zhaoDamage(state.day, state.wave.rhythm),
                 true, DELIVERY_PATROL_HUNT, true, night.zhaoReturn, tour(ZHAO.actorId), this.road, intense, fightScale, false, heroMovement,
@@ -288,11 +289,11 @@ export class BattleSimulation {
             !night.heroAttack?.[MINGBO.actorId] || uniformWalkSpeed === undefined)) throw new Error("缺少明波的开夜快照");
         this.mingbo = hasHero(MINGBO.actorId)
             ? new MingboSortie(night.heroAttack![MINGBO.actorId]!, this.road, state.rng.world, state.day, uniformWalkSpeed!) : null;
-        if (hasHero(MENGZHAOYI.actorId) && (night.mengzhaoyiTotem !== MENGZHAOYI_TOTEM.rule ||
+        if (hasHero(MENGZHAOYI.actorId) && (!validMengzhaoyiTotemRule(night.mengzhaoyiTotem) ||
             night.heroFieldRules !== HERO_FIELD.skillTacticsRules || night.paceRules !== NIGHT_PACE.rules ||
             !night.heroAttack?.[MENGZHAOYI.actorId] || uniformWalkSpeed === undefined)) throw new Error("缺少孟昭易图腾的开夜快照");
         this.mengzhaoyi = hasHero(MENGZHAOYI.actorId) ? new MengzhaoyiSortie(night.heroAttack![MENGZHAOYI.actorId]!,
-            this.road, state.rng.world, state.day, this.normalPace, uniformWalkSpeed!) : null;
+            this.road, state.rng.world, state.day, this.normalPace, uniformWalkSpeed!, night.mengzhaoyiTotem) : null;
         const zhoubo = this.zhoubo;
         const teamBoost: HeroAttackBoostSource | undefined = zhoubo?.advanceSupport ? { at: tick => {
             const base = this.dance?.at(tick) ?? BASE_HERO_COMBAT;
@@ -332,7 +333,7 @@ export class BattleSimulation {
             });
             this.scheduler = tacticalHeroField(night.heroFieldRules)
                 ? new HeroFieldDirector(this.road, roster, this.normalPace, state.wave.rhythm, this.dance ?? undefined,
-                    night.heroFieldRules === HERO_FIELD.skillTacticsRules)
+                    night.heroFieldRules === HERO_FIELD.skillTacticsRules, night.heroRepositionRules === HERO_FIELD.repositionRules)
                 : new HeroScheduler(this.road, roster, fightScale, night.heroFieldRules !== HERO_FIELD.rules,
                     continuousHeroField(night.heroFieldRules), state.wave.rhythm);
         } else this.scheduler = null;
@@ -658,6 +659,16 @@ export class BattleSimulation {
             if (this.tapWindow.remaining <= 1e-9) this.resolveHandSpeed(this.tapWindow.taps);
             return;
         }
+        const scheduler = this.scheduler;
+        const director = scheduler instanceof HeroFieldDirector ? scheduler : null;
+        if (this.mengzhaoyi?.awaitingTotemSite && director) {
+            const companion = this.mengzhaoyi.reservesSummonSite ? this.xuchao?.summonSite :
+                this.xuchao && this.xuchao.spawnProgress(this.tick) >= 1 ? this.xuchao.summonFieldActor.position : undefined;
+            const occupied = director.totemOccupants(this.zhoubo?.transformedAt != null, companion);
+            const parking = this.delivery?.fieldArrivalAt;
+            if (parking) occupied.push({ at: parking, large: false });
+            this.mengzhaoyi.placePendingTotem(this.tick, occupied);
+        }
         const entries = this.base.wave!.entries;
         while (this.cursor < entries.length && entries[this.cursor].tick <= this.tick)
             this.queued.push({ ...entries[this.cursor++], progress: 0 });
@@ -725,8 +736,6 @@ export class BattleSimulation {
             if (!tower.kind || !tower.operator) return count;
             return count + Number(Math.hypot(pad.x - target.at.x, pad.y - target.at.y) <= towerStats(this.base, tower.kind, tower.level).range);
         }, 0);
-        const scheduler = this.scheduler;
-        const director = scheduler instanceof HeroFieldDirector ? scheduler : null;
         if (this.mengzhaoyi) {
             const wave = this.mengzhaoyi.advanceTotem(this.tick, heroTargets);
             if (wave) this.feedback.push(wave);
@@ -737,6 +746,7 @@ export class BattleSimulation {
             if (this.xuchao && this.xuchao.spawnProgress(this.tick) >= 1) director.joinCompanion(this.xuchao.summonFieldActor);
             const frost = this.mengzhaoyi?.totem;
             director.prepare({ tick: this.tick, targets: heroTargets, gate: this.gate,
+                totemFoot: this.mengzhaoyi?.searchesTotemSite ? frost?.at : undefined,
                 coldZone: frost?.kind === "slow" ? { ...frost, radius: MENGZHAOYI_TOTEM.radius,
                     strength: enemy => ENEMIES[enemy.kind].boss ? MENGZHAOYI_TOTEM.slow.boss : MENGZHAOYI_TOTEM.slow.ordinary } : undefined,
                 thawAt: frozen ? this.tick + this.bellTicks : this.tick,

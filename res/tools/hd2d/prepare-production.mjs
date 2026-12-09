@@ -105,6 +105,16 @@ function clip(id, frameIds, fps, category, mapping) {
         category, mapping, canvas: { w: first.width, h: first.height }, pivot: first.pivot,
         clock: category === 'enemies' ? 'battle' : 'scene_visual_or_battle', trimPolicy: 'atlas_trim_restore_source_canvas' });
 }
+// 已逐帧定稿的三只小怪沿用正式配方中的透明母片和原怪物映射。
+const approved = JSON.parse(fs.readFileSync(path.join(root, 'source/asset_recipe.json')));
+const approvedEnemyFrameIds = new Set();
+for (const kind of ['enemy_raider', 'enemy_runner', 'enemy_armored']) {
+    const authoredClip = approved.animations.animations.find(a => a.mapping === kind);
+    assets.push(...authoredClip.frameIds.map(id => approved.assets.find(a => a.id === id)));
+    for (const id of authoredClip.frameIds) approvedEnemyFrameIds.add(id);
+    animations.push(authoredClip);
+    enemyNativeFacing[kind] = approved.animations.enemyNativeFacing[kind];
+}
 for (const [kind, poses] of Object.entries(enemySources)) {
     const profile = enemyMotionProfiles['enemy_'+kind];
     // 归一化阶段沿用1.0.49的原画布，发布阶段再整体缩小，保留首领原始取景和足底比例。
@@ -120,12 +130,6 @@ for (const [kind, poses] of Object.entries(enemySources)) {
     animations[animations.length-1].stridePixels = profile.stride * canvas / 96;
     enemyNativeFacing[`enemy_${kind}`] = 'DOWN';
 }
-for (const [index, name] of ['band', 'antlers', 'feathers', 'banner', 'leaves', 'mask'].entries()) {
-    if (!['feathers', 'banner'].includes(name)) continue;
-    const source = generated('enemies/accessories_candidate');
-    const canvas = Math.max(128, runtimeTextureSizes.enemyParts['enemy_acc_' + name] * 2);
-    importImage({ id: 'enemy_acc_' + name, source, crop: cell(source, 3, 2, index), category: 'enemy-parts', bundle: 'battle', width: canvas, fitHeight: 116 / 128 * canvas, fitWidth: 112 / 128 * canvas });
-}
 importVillagers(root, importImage, clip, animations, walkDirections, laborDirections);
 for (const [kind, sheet] of Object.entries(buildingSheets)) for (let index = 0; index < 4; index++) {
     const source = generated('buildings/' + sheet);
@@ -136,6 +140,7 @@ for (const [index, name] of componentCells.entries()) {
     importImage({ id: 'hd_part_' + name, source, crop: cell(source, 4, 3, index), category: 'building-parts', width: 192, pivot: { x: 96, y: 192 }, fitHeight: 188, fitWidth: 188 });
 }
 for (const [index, name] of iconCells.entries()) {
+    if (!name) continue;
     const source = generated('ui/icons');
     // 木材成图第 93～95 列有孤点。只裁这三列，保留原 96×96 画布与锚点。
     importImage({ id: 'icon_' + name, source, crop: cell(source, 4, 4, index), category: 'ui/icons', width: 96,
@@ -151,18 +156,12 @@ for (const spec of panelCells) {
     importImage({ ...spec, source: generated('ui/bright_skins'), category: 'ui/panels', width: 256,
         pivot: { x: 128, y: spec.height }, alphaCutoff: 0 });
 }
-// 圆形底栏确认稿：只新增圆钮底图和月亮盾牌，文字/红点及四个村务图标复用原实现。
-// 按母图实际可见框裁切；16/255仅清掉远离主体的极低alpha噪点，边缘仍保留抗锯齿。
-// 384px圆钮覆盖172逻辑px在1440屏宽下的344物理px；盾牌128px覆盖62逻辑px的124物理px。
-importImage({ id: 'button_night_round', source: 'source/ui/circular-footer/round-button-and-shield.png', crop: [90, 90, 700, 707],
-    category: 'ui/buttons', width: 384, height: 384, pivot: { x: 192, y: 384 }, fitWidth: 384, fitHeight: 384, alphaCutoff: 16 });
+// 保留当前月亮盾牌的原画裁片和抗锯齿边缘。
 importImage({ id: 'icon_night_shield', source: 'source/ui/circular-footer/round-button-and-shield.png', crop: [1087, 180, 485, 521],
     category: 'ui/icons', width: 128, height: 128, pivot: { x: 64, y: 128 }, fitWidth: 128, fitHeight: 128, alphaCutoff: 16 });
 // 守夜三按钮：完整圆钮与冠心分离，沿用白天384/128的高清采样；灰态和倒计时由Laya绘制。
 importImage({ id: 'button_heart_round', source: 'source/ui/night-controls/gold-button-and-heart.png', crop: [77, 83, 714, 718],
     category: 'ui/buttons', width: 384, height: 384, pivot: { x: 192, y: 384 }, fitWidth: 384, fitHeight: 384, alphaCutoff: 16 });
-importImage({ id: 'icon_crowned_heart', source: 'source/ui/night-controls/gold-button-and-heart.png', crop: [1064, 140, 527, 623],
-    category: 'ui/icons', width: 128, height: 128, pivot: { x: 64, y: 128 }, fitWidth: 128, fitHeight: 128, alphaCutoff: 16 });
 // 战技入口原图独立保存；96px覆盖46逻辑px在两倍采样下的92px，裁边保留抗锯齿。
 importImage({ id: 'icon_tactic_scroll', source: 'source/ui/tactics/scroll.png', category: 'ui/icons',
     width: 96, height: 96, pivot: { x: 48, y: 96 }, fitWidth: 96, fitHeight: 96, alphaCutoff: 16 });
@@ -217,8 +216,8 @@ for (let index = 0; index < 12; index++) {
     importImage({ id, source, crop, category: index < 8 ? 'building-parts' : index === 11 ? 'ui/panels' : 'decorations',
         width: index === 11 ? 64 : 192, alphaCutoff: [9, 10].includes(index) ? 0 : 240, isolate: index >= 8 });
 }
-// 三套命中关键帧同画布同中心；裁边由图集处理，保持每帧的实际接触点。
-for (const kind of ['arrow', 'stone', 'slow']) {
+// 生产保留箭与石的旧基准；冰塔使用现行的独立冰爆帧。
+for (const kind of ['arrow', 'stone']) {
     const animation = `fx_impact_${kind}`;
     const ids = [1, 2, 3, 4, 5].map(frame => {
         const id = `${animation}_${frame}`;
@@ -252,11 +251,8 @@ for (const asset of assets) {
     if (asset.id === 'hd_part_brace') asset.runtime = false;
     let width = asset.width;
     if (asset.category === 'enemies') {
-        width = runtimeTextureSizes.enemies[asset.id.split('_')[1]];
+        width = approvedEnemyFrameIds.has(asset.id) ? asset.width : runtimeTextureSizes.enemies[asset.id.split('_')[1]];
         if (!width) throw new Error('未声明怪物发布尺寸：' + asset.id);
-    } else if (asset.category === 'enemy-parts') {
-        width = runtimeTextureSizes.enemyParts[asset.id];
-        if (!width) throw new Error('未声明配件发布尺寸：' + asset.id);
     } else if (Object.hasOwn(runtimeTextureSizes.buildingParts, asset.id)) width = runtimeTextureSizes.buildingParts[asset.id];
     if (width === asset.width) continue;
     if (width > asset.width || asset.nineSlice) throw new Error('发布尺寸不能放大或修改九宫格：' + asset.id);

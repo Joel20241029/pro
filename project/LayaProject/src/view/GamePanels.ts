@@ -1,6 +1,5 @@
 import { featureUnlocked, TaskKind } from "../config/DailyTaskConfig";
 import { drawDailyTaskPanel } from "./panels/DailyTaskPanel";
-import { drawExpeditionPanel } from "./panels/ExpeditionPanel";
 import { ResourcePreparation } from "../platform/ResourcePreparation";
 import { GameSession } from "../game/GameSession";
 import { Command } from "../game/VillageRules";
@@ -53,7 +52,6 @@ export class GamePanels implements PanelContext {
     private seenGuides = new Set<GuideTrack>();
     constructor(readonly game: GameSession, readonly art: SpriteFrames, readonly platform: WechatPlatform, readonly ui: UiWidgets, readonly overlay: Laya.Sprite, public layout: GameLayout, readonly refresh: () => void, readonly resources: ResourcePreparation, private tacticsNotices?: TacticNotices,
         private onDailyClaim?: (kind: TaskKind, date: string, icon: Laya.Sprite) => void,
-        private onExpeditionClaim?: (icon: Laya.Sprite) => void,
         readonly heroDrawSound?: (cue: HeroDrawCue | null) => void) { }
     open(panel: Panel, preserve = false) {
         if (!this.resources.ready("village") || this.game.pauses.has("ASSETS")) return;
@@ -65,7 +63,6 @@ export class GamePanels implements PanelContext {
             panel.nightExitBattle = battle;
         }
         if ((panel.type.startsWith("hero") || panel.type.startsWith("factory")) && this.game.state?.phase !== "DAY") return;
-        if (panel.type === "expedition" && (this.game.state?.phase !== "DAY" || !featureUnlocked(this.game.state.completed, "expedition"))) return;
         const bestNight = this.game.state?.legacy.bestNight ?? 0;
         if (panel.type === "dailyTasks" && (!featureUnlocked(bestNight, "dailyTasks") || this.game.state?.phase !== "DAY")) return;
         const itemFeature = panel.type === "shop" || panel.type === "itemOffer" ? "shop" :
@@ -125,9 +122,6 @@ export class GamePanels implements PanelContext {
     }
     advance(seconds: number) {
         return this.motion.advance(seconds, this.layout);
-    }
-    claimExpedition(coin: Laya.Sprite) {
-        this.onExpeditionClaim?.(coin);
     }
     confirmSpend(details: SpendDetails, commit: () => void) {
         const origin = this.current;
@@ -245,8 +239,6 @@ export class GamePanels implements PanelContext {
             drawPeoplePanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "dailyTasks")
             drawDailyTaskPanel(this, s, (task, date, icon) => this.onDailyClaim?.(task.kind, date, icon), this.layout.safeBottom - this.layout.safeTop);
-        else if (p.type === "expedition")
-            drawExpeditionPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (["backpack", "shop", "itemOffer", "essenceConfirm", "rewardDice"].includes(p.type))
             drawItemPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "factory")

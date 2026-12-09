@@ -1,7 +1,7 @@
 import { PATROL } from "../config/PatrolConfig";
 import { VILLAGER_QUALITY } from "../config/VillagerQuality";
 import { migrateLegacyDailyTaskDay } from "../game/DailyTaskState";
-import { migrateLegacyExpedition } from "../game/Expedition";
+import { convertLegacyExpedition, LegacyExpeditionState } from "./RetiredExpeditionSave";
 import { TRAIT_POOL, Trait } from "../game/GameConfig";
 import { GameState, Person } from "../game/GameState";
 import { sewingSlots } from "../game/Growth";
@@ -30,7 +30,7 @@ type LegacyNight = Omit<Night, "hungry" | "returnPoint" | "reward"> & {
     hungry: boolean;
     returnPoint?: Omit<NonNullable<Night["returnPoint"]>, "coins" | "dailyTasks"> & LegacyWallet & { dailyTasks?: unknown };
 };
-type LegacyState = Omit<GameState, "coins" | "factory" | "people" | "history" | "choices" | "night" | "legacy" | "dailyTasks" | "expedition"> & LegacyWallet & {
+type LegacyState = Omit<GameState, "coins" | "factory" | "people" | "history" | "choices" | "night" | "legacy" | "dailyTasks"> & LegacyWallet & {
     farm: number;
     logging: number;
     people: LegacyPerson[];
@@ -82,7 +82,7 @@ function migratePerson(person: LegacyPerson, sewing: boolean): Person {
 }
 
 /** 只处理通过封套校验的 v22 快照。原始字节、存档身份和事务编号由 SaveStore 持有。 */
-export function migrateLegacyCoinSave(payload: unknown): GameState {
+export function migrateLegacyCoinSave(payload: unknown): LegacyExpeditionState {
     const old = payload as LegacyState;
     requireLegacy(old && legacyInt(old.houses, 1) && legacyInt(old.farm, 1) && legacyInt(old.logging, 1) &&
         Array.isArray(old.people) && Array.isArray(old.history) && Array.isArray(old.choices) && old.legacy && Array.isArray(old.legacy.traits));
@@ -95,7 +95,7 @@ export function migrateLegacyCoinSave(payload: unknown): GameState {
     const level = Math.max(farm, logging);
     const workers = sewingSlots(level);
     const taskMigration = migrateLegacyDailyTaskDay(dailyTasks);
-    const expeditionMigration = migrateLegacyExpedition(expedition, old.completed);
+    const expeditionMigration = convertLegacyExpedition(expedition, old.completed);
     const coins = walletCoins({ food, wood }, pastCap) + taskMigration.coins + expeditionMigration.coins;
     requireLegacy(people.filter(p => p?.job === "FARM").length <= legacySlots("FARM", farm) &&
         people.filter(p => p?.job === "LOGGING").length <= legacySlots("LOGGING", logging));
@@ -125,7 +125,7 @@ export function migrateLegacyCoinSave(payload: unknown): GameState {
         people.every(p => p.traits.every(trait => legacy.traits.includes(trait))));
     const traits = new Set(legacy.traits.map(migrateTrait));
     for (const migrant of migrants) for (const trait of migrant.traits) traits.add(trait);
-    const state: GameState = { ...retained, coins, factory: { level, batches: 0, earned: 0, elapsedMs: 0 }, people: migrants,
+    const state: LegacyExpeditionState = { ...retained, coins, factory: { level, batches: 0, earned: 0, elapsedMs: 0 }, people: migrants,
         history: descendants, choices: pending, legacy: { ...legacy, traits: Array.from(traits) }, night: null };
     if (taskMigration.day) state.dailyTasks = taskMigration.day;
     if (expeditionMigration.trip) state.expedition = expeditionMigration.trip;

@@ -4,7 +4,7 @@ import { BattleSimulation } from "./BattleSimulation";
 import { DailyTaskCombat } from "./DailyTaskCombat";
 import { activeDailyTasks, DailyTask } from "./DailyTaskState";
 import { ENEMIES, RULE } from "./GameConfig";
-import { clone, GameState, isAvailableAdult } from "./GameState";
+import { clone, GameState, isWorkingAdult } from "./GameState";
 import { gateCapacity, repairCost, residentialCost, residentialUpgradeReason, upgradeCost, upgradeUnavailableReason, UpgradeCost } from "./Growth";
 import { SeededRandom } from "./SeededRandom";
 import { birthUnavailableReason, canMarry, economy } from "./VillageQueries";
@@ -91,7 +91,7 @@ export function prepareDailyTasks(s: GameState, date: string) {
         }
     }
 
-    const adults = s.people.filter(p => isAvailableAdult(s, p));
+    const adults = s.people.filter(isWorkingAdult);
     if (s.towers.some(t => !t.kind)) affordable(3, "towerBuild", { coins: TOWER_BUILD_COINS });
     const towerLevels = s.towers.filter(t => t.kind).map(t => t.level);
     if (towerLevels.length) affordable(3, "towerUpgrade", upgradeCost("TOWER", Math.min(...towerLevels)));

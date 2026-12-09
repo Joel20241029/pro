@@ -141,12 +141,13 @@ export class DeliverySortie {
         readonly gravity = false, private readonly returnMode?: ZhaoReturnMode, private readonly team?: HeroTour,
         private readonly road: BattleRoad = legacyRoad, private readonly intense: HeroCombatMode = false, fightScale = 1,
         private readonly parkOnce = false, private readonly movement = 1, private readonly skillClock?: HeroSkillClock,
-        private readonly uniformWalkSpeed?: number, readonly deliveryExpress = false) {
+        private readonly uniformWalkSpeed?: number, readonly deliveryExpress = false, roadsideParking = false) {
         this.mouth = road.pointAt(road.length);
         this.roadHead = road.pointAt(0);
         const stop = road.pointAt(road.length - C.parkingLead);
         const edge = road.roadFootprintBounds(stop.y, { halfWidth: 0, back: 0, front: 0 });
         this.parkedAt = { x: edge.left - C.roadShoulder, y: stop.y };
+        if (roadsideParking) this.fieldArrivalAt = this.parkedAt;
         const base = gravity ? { ...C.solo, ...ZHAO } : solo ? C.solo : C;
         const tuned = straightHeroEffects(intense), action = heroPressureAction(intense);
         const rules = tuned && !gravity ? { ...base, splashTargets: base.splashTargets + tuned.deliveryExtraTargets,
@@ -167,6 +168,8 @@ export class DeliverySortie {
     get ready() { return this.started; }
 
     get parked(): Readonly<RoadPoint> { return this.parkedAt; }
+    /** 车位贯穿整夜，供骑行调度和图腾选点共用。 */
+    readonly fieldArrivalAt?: RoadPoint;
     get fixedParking(): Readonly<RoadPoint> | undefined { return this.parkedForNight ? this.parkedAt : undefined; }
     get needsTargets() {
         return this.phase === "fighting" || this.roaming && this.phase === "ridingOut" && !this.chosen;

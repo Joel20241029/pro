@@ -1,4 +1,4 @@
-import { GameState, isExploring, Person, Tower } from "../game/GameState";
+import { GameState, Person, Tower } from "../game/GameState";
 
 
 /** 二十个地图演员共用既有池；进厂工作的村民继续占用原演员位置。 */
@@ -12,7 +12,7 @@ export class VisibleResidents {
     select(state: GameState, towers: Tower[], celebrating: readonly string[], focus?: string): Person[] {
         const fresh = this.run !== state.run;
         if (fresh) { this.selected = []; this.families.clear(); this.run = state.run; }
-        const people = state.people.filter(p => !isExploring(state, p.id));
+        const people = state.people;
         const groups = new Map<string, Set<string>>();
         for (const p of people) groups.set(p.id, new Set([p.id]));
         const join = (ids: readonly string[]) => {

@@ -6,7 +6,6 @@ import { ITEMS } from "../../config/ShopConfig";
 import { PanelContext } from "./PanelContext";
 import { drawTravelerPanel } from "./TravelerPanel";
 import { drawGameOver } from "./DefeatPanel";
-import { drawExpeditionReportPopup, drawExpeditionReturn } from "./ExpeditionPanel";
 import { cardArt } from "./PanelCards";
 
 /** 启动、恢复和离开守夜都使用插图与独立操作区。 */
@@ -91,15 +90,10 @@ export function drawSessionPanel(ctx: PanelContext, s: GameState, safeHeight: nu
     }
     else if (ctx.game.pauses.has("WAIT_RESUME")) {
         const buttonY = STATUS.footer, buttonHeight = 82;
-        const box = statusBox(ctx, "欢迎回来", "村庄已暂停。点继续回到离开前的进度。", "icon_house", 540, buttonY, buttonHeight);
+        const box = statusBox(ctx, "欢迎回来", "村庄已暂停。点继续回到离开前的进度。", "icon_population", 540, buttonY, buttonHeight);
         ctx.ui.centerButton(box, "继续游戏", buttonY, () => { ctx.game.resume("WAIT_RESUME"); ctx.refresh(); }, C.gold, true, 286, buttonHeight);
     }
     else if (!ctx.game.pauses.has("BACKGROUND") && drawResult?.()) return;
-    else if (!ctx.game.pauses.has("BACKGROUND") && s.expedition?.reportPending)
-        drawExpeditionReportPopup(ctx, s, s.expedition);
-    else if (!ctx.game.pauses.has("BACKGROUND") && (s.phase === "DAWN" || s.phase === "DAY") &&
-        s.expedition?.remaining && !s.expedition.noticed)
-        drawExpeditionReturn(ctx, s, true);
     else if (s.phase === "GAME_OVER")
         drawGameOver(ctx, s);
     else if (s.phase === "DAWN") {

@@ -1,148 +1,4 @@
 {
-  "enemy_raider_walk_00": {
-    "sha256": "479f7084c17f9f59af3c34e1ce98afe0f8b6455199cc37c5dd45a9e2cda76ef7",
-    "master": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-    "size": [
-      100,
-      100
-    ]
-  },
-  "enemy_raider_walk_01": {
-    "sha256": "b4daba03e2db987e575456c564b76847a7cdc283098985f0853e6e7307492e38",
-    "master": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-    "size": [
-      100,
-      100
-    ]
-  },
-  "enemy_raider_walk_02": {
-    "sha256": "44afb37f1fc8bf7fb2e3d3db6306353b134697ceae952b639aacffd75d701e04",
-    "master": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-    "size": [
-      100,
-      100
-    ]
-  },
-  "enemy_raider_walk_03": {
-    "sha256": "8545d984135c2a158d46131291d9df8f20103c5602d0818ea855ba44d504d5da",
-    "master": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-    "size": [
-      100,
-      100
-    ]
-  },
-  "enemy_raider_walk_04": {
-    "sha256": "0169f73ebcf2f5d33a18ec22499bec80569a55bae9fe329ce0344b6874aed1c8",
-    "master": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-    "size": [
-      100,
-      100
-    ]
-  },
-  "enemy_raider_walk_05": {
-    "sha256": "c4ad15e27bd0fa5b863f61e0654c4991399ddd7057249777ed7cea2c6e8cadbd",
-    "master": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-    "size": [
-      100,
-      100
-    ]
-  },
-  "enemy_runner_walk_00": {
-    "sha256": "45413831383e823ebf5b2fa1afc17c06205c66e7ad524da6ba3abc2310efb643",
-    "master": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-    "size": [
-      100,
-      100
-    ]
-  },
-  "enemy_runner_walk_01": {
-    "sha256": "7d5157b7330a9c8c6454791a42a6cdc97e508e724a172459af6c4e306667839c",
-    "master": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-    "size": [
-      100,
-      100
-    ]
-  },
-  "enemy_runner_walk_02": {
-    "sha256": "590e9cd2e5834b60bcf3e985e68d327fd315a89838315c2dc8be8361a45561cd",
-    "master": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-    "size": [
-      100,
-      100
-    ]
-  },
-  "enemy_runner_walk_03": {
-    "sha256": "fdcf42d53290f42eaa3d9611f08c5762e9f5ccce61c94019fb85d60e8d174ca1",
-    "master": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-    "size": [
-      100,
-      100
-    ]
-  },
-  "enemy_runner_walk_04": {
-    "sha256": "9a7ea98dfcd91e7f407859914ad6b9eec649d8b5d466ca67f238dd72810fc068",
-    "master": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-    "size": [
-      100,
-      100
-    ]
-  },
-  "enemy_runner_walk_05": {
-    "sha256": "cd7a4b9aa7396ba1af246884294893178a8554d17907c741d1d6f20ec90cb819",
-    "master": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-    "size": [
-      100,
-      100
-    ]
-  },
-  "enemy_armored_walk_00": {
-    "sha256": "74c4898b547a40b7f555a69f934d5e9746d0bfa95a9d04c3a56604f8c97c4f5e",
-    "master": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-    "size": [
-      100,
-      100
-    ]
-  },
-  "enemy_armored_walk_01": {
-    "sha256": "10af243a849196068579c540b969bd02b4d98c351af14da513ced5aa38b8131b",
-    "master": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-    "size": [
-      100,
-      100
-    ]
-  },
-  "enemy_armored_walk_02": {
-    "sha256": "e8f50172ee90f414eba75234cfd3cf56f271f175d355ee9378ccbeebbf310b9d",
-    "master": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-    "size": [
-      100,
-      100
-    ]
-  },
-  "enemy_armored_walk_03": {
-    "sha256": "c4d9f1dff96b656ea6b08473a5b6d5dac29d3b2443e52e44f76fbe3178783e42",
-    "master": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-    "size": [
-      100,
-      100
-    ]
-  },
-  "enemy_armored_walk_04": {
-    "sha256": "d4aa21d37d845bd594b34dd18539a7cddfe421b7062f586c83dbde14e92d5ec6",
-    "master": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-    "size": [
-      100,
-      100
-    ]
-  },
-  "enemy_armored_walk_05": {
-    "sha256": "3b159c577585d951f39b321283d57b6cc5d85cdca82a0c05befacecaa2698cdf",
-    "master": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-    "size": [
-      100,
-      100
-    ]
-  },
   "enemy_boar_walk_00": {
     "sha256": "e2d90cd0d33e88d54e7f9d15caeaeadb549e3a5e276af66905b679f1336b7206",
     "master": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
@@ -557,22 +413,6 @@
     "size": [
       164,
       164
-    ]
-  },
-  "enemy_acc_feathers": {
-    "sha256": "3c1018b103b55ba30bc2febf4c2b5b0f8e712d528efefd418bd3f49be1734808",
-    "master": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-    "size": [
-      48,
-      48
-    ]
-  },
-  "enemy_acc_banner": {
-    "sha256": "73a2d41f286b5fbf40ea6725cdf68fc99f73f141801aebdaa577ffd28bc8d28a",
-    "master": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-    "size": [
-      72,
-      72
     ]
   },
   "hd_blue_down_0": {
@@ -2167,14 +2007,6 @@
       96
     ]
   },
-  "icon_house": {
-    "sha256": "a8eb7e9da54ce0e0f8fcfa0a9e82bf0f455a20e28e7c335001780c9d1ac23699",
-    "master": "source/rendered2d/production/cartoon-v1/masters/icons.png",
-    "size": [
-      96,
-      96
-    ]
-  },
   "icon_logging": {
     "sha256": "285ce0201ae9c663d66731069c0fe47dcb89ae03d9a0250e6282aae243b3ea37",
     "master": "source/rendered2d/production/cartoon-v1/masters/icons.png",
@@ -3680,7 +3512,7 @@
     ]
   },
   "motion_gate_body": {
-    "sha256": "e37fb5e812065ad075e182c48ef0bc32e340225b6b5390f54a84f1f90090d9bd",
+    "sha256": "1d611a823e33d84bfeefb209ef357f2a88eaf10346b5773c492d5bbef8e92905",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-frame.png",
     "size": [
       200,
@@ -3688,7 +3520,7 @@
     ]
   },
   "motion_gate_doors_0": {
-    "sha256": "ff02b84fd2f6c671b3ebeb3ced9aed2434a9c1d4caf78ae919bc72325a064e33",
+    "sha256": "ed94c6205d60064d08dea3e9fb891cdf97e971c50498e0f9f6b20b54f2eb5a05",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
       111,
@@ -3696,7 +3528,7 @@
     ]
   },
   "motion_gate_doors_1": {
-    "sha256": "90bf29beed87b12c7066a2193c714d7c965a6f8bce577ee835f4f0838b8d4284",
+    "sha256": "2f53da3c3d9fccc85452592112f7435db7f61a624fef4ec018e4720858e4a6a1",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
       111,
@@ -3704,7 +3536,7 @@
     ]
   },
   "motion_gate_doors_2": {
-    "sha256": "c62818eca9c7db42a17e19754ea1df1db1b93f8f6dbe5afea140e3f964f648a0",
+    "sha256": "d2ef0866fbd4eaea6c5debdb0183349d8621c190400b910666f0aeaedf7c3889",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
       111,
@@ -3712,7 +3544,7 @@
     ]
   },
   "motion_gate_doors_3": {
-    "sha256": "82b7040fc24a5a8ef32e521cc5d4e8bcc05c3a6b0327fa1a19e722cc1100d69e",
+    "sha256": "a6d8929714f491320f489a6dbfee455fb96c586289ead043691912c6ce07ba62",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
       111,
@@ -3720,7 +3552,7 @@
     ]
   },
   "motion_gate_doors_4": {
-    "sha256": "a9146ef81525acc41bd251732a9c35e695c1ff1f65ab0cfd13e08c394e83784f",
+    "sha256": "caf2899d286881020d1ec99c8f7bf468ade4d871e325cc9f280b4e9848e53a5b",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
       111,
@@ -3728,7 +3560,7 @@
     ]
   },
   "motion_gate_doors_5": {
-    "sha256": "a1c27d413b89c52558958d0f3b44c28e76257b812e0294980d83b7defbc91f33",
+    "sha256": "4fb8f2c23b6e5054cc6d4d56fd137cd6939f5a3269a5659e497fa3c29ba8bb96",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
       111,
@@ -3736,7 +3568,7 @@
     ]
   },
   "motion_gate_doors_6": {
-    "sha256": "3dc7e2f60ced5f1bc39bd510bdb922c3b28ab3d6007b2d68aa690adb54b98cb8",
+    "sha256": "22456c361d9e7a5e5c363a104fb0042be5a3486a6601b58e77db6a8946653901",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
       111,
@@ -3744,7 +3576,7 @@
     ]
   },
   "motion_gate_doors_7": {
-    "sha256": "3dc7e2f60ced5f1bc39bd510bdb922c3b28ab3d6007b2d68aa690adb54b98cb8",
+    "sha256": "22456c361d9e7a5e5c363a104fb0042be5a3486a6601b58e77db6a8946653901",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
       111,
@@ -3752,7 +3584,7 @@
     ]
   },
   "motion_gate_doors_8": {
-    "sha256": "639e7f8aa2f8eebe9bd7285b6bdd7079250bc7a15f52dec4a52566fa6a470c8a",
+    "sha256": "aa0952321e633aa6823e8cb242b2abba87a24dea340a5ba2eb78a20244a92f39",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
       111,
@@ -3760,7 +3592,7 @@
     ]
   },
   "motion_gate_doors_9": {
-    "sha256": "bc146e2e73976293e780847beda2972d1d06f168db25da6dbca17a031da46409",
+    "sha256": "e9d57d5f8b32099c5575f35aa3f99db6a3f0e9e1776fa96237f1c569d7dda699",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
       111,
@@ -3768,7 +3600,7 @@
     ]
   },
   "motion_gate_doors_10": {
-    "sha256": "7982d33f075fcca9b74b27214e2d650a33e48e592041d455a9d6e46687825b08",
+    "sha256": "5bd45304d5c2d6aea60508a3686647f13f621e9a1b4653fc4bc6ef45ce5fd7dc",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
       111,
@@ -3776,7 +3608,7 @@
     ]
   },
   "motion_gate_doors_11": {
-    "sha256": "90bf29beed87b12c7066a2193c714d7c965a6f8bce577ee835f4f0838b8d4284",
+    "sha256": "2f53da3c3d9fccc85452592112f7435db7f61a624fef4ec018e4720858e4a6a1",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
       111,
@@ -3784,7 +3616,7 @@
     ]
   },
   "motion_gate_doors_12": {
-    "sha256": "ff02b84fd2f6c671b3ebeb3ced9aed2434a9c1d4caf78ae919bc72325a064e33",
+    "sha256": "ed94c6205d60064d08dea3e9fb891cdf97e971c50498e0f9f6b20b54f2eb5a05",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-doors.png",
     "size": [
       111,
@@ -4464,7 +4296,7 @@
     ]
   },
   "building_palisade_west": {
-    "sha256": "462753d1a0eb1a61f8c91d01df2fb3bc7c5b091df3aadbcf54f4b47f917abcae",
+    "sha256": "08291210df3b327a3a0693042f4ca62bccd1ad6e0a19c77557fec2dd7a9ba745",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-stone-span.png",
     "size": [
       654,
@@ -4472,7 +4304,7 @@
     ]
   },
   "building_palisade_east": {
-    "sha256": "22d4180b960d2a7cbaac3da2eaf0d445879fd1e22c5401b6525cf2310b05aae7",
+    "sha256": "3e85061bb6910bf5b78b9724d9a526dad2b94c5648d3ca6903b41d4d477d2714",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-stone-span.png",
     "size": [
       654,
@@ -4480,7 +4312,7 @@
     ]
   },
   "gate_stone_closed": {
-    "sha256": "b25838651bd9ec9604d73a14bf200a4e4eedac0e55e79742308324930be21a03",
+    "sha256": "a8667dd25e29cb26942a2abacb67cdbe76f1bb904a5bd9d8be9e960f39d5d9ed",
     "master": "source/rendered2d/production/cartoon-v1/masters/palisade-gate-closed.png",
     "size": [
       200,
@@ -4488,7 +4320,7 @@
     ]
   },
   "deco_friendship_road_sign": {
-    "sha256": "f32dd6f6c45a7c4cbd62600aab4ad807fb413366eb2667fbc5044bdb1d19caac",
+    "sha256": "3707827f09712c7a58e053c59740c31135c2ed6e8086fd7d5864021f578bbf0f",
     "master": "source/rendered2d/production/terrain/spring-village/friendship-road-sign-master.png",
     "size": [
       252,

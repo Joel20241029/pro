@@ -1,16 +1,19 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const read = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
-const { MENGZHAOYI: C, MENGZHAOYI_TOTEM: T } = read('config/MengzhaoyiHeroConfig');
+const { MENGZHAOYI: C, MENGZHAOYI_TOTEM: T, MENGZHAOYI_SITE } = read('config/MengzhaoyiHeroConfig');
+const { XUCHAO } = read('config/XuchaoHeroConfig');
+const { ZHOUBO } = read('config/ZhouboHeroConfig');
 const { HERO, SONGLEI } = read('config/HeroConfig');
 const { STRAIGHT_ROAD_V5 } = read('config/StraightRoadConfig');
 const { ENEMIES, RULE } = read('game/GameConfig');
 const { MengzhaoyiSortie } = read('game/MengzhaoyiSortie');
 const { BattleSimulation } = read('game/BattleSimulation');
 const { spreadStraightRoad, enemyPoint } = read('game/BattleRoad');
+const { crossesTotem, nextTotemWaypoint } = read('game/BattleTotemPlacement');
 const { fieldThreat } = read('game/FieldThreat');
 const { createGame, applyCommand } = read('game/VillageRules');
-const { prepareTestOpening, grantTestHero } = read('game/TestTools');
+const { prepareTestOpening, grantTestHero, grantTestHeroes, setTestWave } = read('game/TestTools');
 const { generateWave } = read('game/WaveGenerator');
 const { validateState } = read('storage/StateValidation');
 const { HERO_CARD_ROSTER } = read('config/HeroCardConfig');
@@ -72,6 +75,76 @@ test('egg release is frame-aligned and a landed hit rolls once only when no tote
     assert.deepEqual(calls, [100, 3, 100, 3]);
 });
 
+test('a crowded totem site preserves the roll and the full effect duration after teammates leave', () => {
+    const hero = new MengzhaoyiSortie(C.damage, spreadStraightRoad, 11, 25, pace, 42, T.placementRule);
+    Object.assign(hero.position, spreadStraightRoad.pointAt(spreadStraightRoad.length - 260));
+    const calls = [], rolls = [0, 2];
+    hero.random.range = max => { calls.push(max); return rolls.shift(); };
+    const { x, y } = hero.position;
+    const crowd = [-100, 0, 100].flatMap(dx => [-100, 0, 100].map(dy =>
+        ({ at: { x: x + dx, y: y + dy }, large: dx === 100 })));
+    const first = attempt(hero, 10, target(1, x, y - 35));
+    assert(first.hit);
+    hero.placePendingTotem(first.contact + 1, crowd);
+    assert.equal(hero.totem, null);
+    const second = attempt(hero, 200, target(2, x, y - 35));
+    assert(second.hit);
+    hero.placePendingTotem(second.contact + 1, crowd);
+    assert.equal(hero.totem, null);
+    assert.deepEqual(calls, [100, 3]);
+
+    const start = second.contact + 10;
+    hero.placePendingTotem(start, [{ at: { x: x - 82, y }, large: true }]);
+    assert.equal(hero.totem.kind, 'slow');
+    assert.equal(hero.totem.start, start);
+    assert.equal(hero.totem.end - start, realTicks(T.seconds));
+    assert(hero.totem.at.x > x && !crossesTotem(hero.position, hero.position, hero.totem.at));
+    assert.deepEqual(calls, [100, 3]);
+});
+
+test('movement reaches the far side without crossing the active totem footprint', () => {
+    const road = spreadStraightRoad, site = road.pointAt(road.length - 260);
+    const from = { x: site.x - 80, y: site.y }, to = { x: site.x + 80, y: site.y };
+    assert(crossesTotem(from, to, site));
+    let at = from, walked = 0;
+    while (at !== to && walked++ < 100) {
+        const waypoint = nextTotemWaypoint(road, at, to, site);
+        const dx = waypoint.x - at.x, dy = waypoint.y - at.y;
+        const distance = Math.hypot(dx, dy);
+        assert(distance > 0);
+        const next = distance < 4 ? waypoint : { x: at.x + 4 * dx / distance, y: at.y + 4 * dy / distance };
+        assert(road.onBattleRoad(next));
+        assert(!crossesTotem(at, next, site));
+        at = next;
+    }
+    assert.deepEqual(at, to);
+});
+
+test('a totem leaves space for the summoning animation and for the companion still awaiting entry', () => {
+    const { clearance } = MENGZHAOYI_SITE;
+    for (const team of [[C.actorId, XUCHAO.actorId, ZHOUBO.actorId], [C.actorId, ZHOUBO.actorId, XUCHAO.actorId]]) {
+        const state = createGame(42);
+        setTestWave(state, 30);
+        grantTestHeroes(state);
+        prepareTestOpening(state, C.actorId);
+        applyCommand(state, { type: 'SET_HERO_TEAM', ids: team });
+        applyCommand(state, { type: 'NIGHT' });
+        const battle = new BattleSimulation(state, undefined, true);
+        const reserved = battle.xuchao.summonSite;
+        for (let i = 0; i < 250 && !battle.mengzhaoyi.totem; i++) battle.step();
+        const { at } = battle.mengzhaoyi.totem;
+        const progress = battle.xuchao.spawnProgress(battle.tick);
+        assert(progress < 1);
+        if (team[1] === XUCHAO.actorId) assert(progress > 0);
+        else assert.equal(progress, 0);
+        assert(Math.abs(at.x - reserved.x) >= clearance.largeLateral || at.y - reserved.y >= clearance.behind ||
+            reserved.y - at.y >= clearance.largeAhead);
+        while (battle.xuchao.spawnProgress(battle.tick) === 0 && battle.tick < 400) battle.step();
+        assert(battle.xuchao.spawnProgress(battle.tick) > 0);
+        assert.deepEqual(battle.xuchao.summonSite, reserved);
+    }
+});
+
 test('chicken wave fires at the approved cadence and only hits two enemies in its actual route', () => {
     const hero = new MengzhaoyiSortie(80, spreadStraightRoad, 11, 25, pace, 42);
     const rolls = [0, 1];
@@ -99,7 +172,17 @@ test('new night roster persists its support snapshot, applies spatial buffs, and
     applyCommand(state, { type: 'NIGHT' });
     assert.equal(state.phase, 'NIGHT');
     validateState(state);
-    assert.equal(state.night.mengzhaoyiTotem, T.rule);
+    assert.equal(state.night.mengzhaoyiTotem, T.placementRule);
+    const previous = structuredClone(state);
+    delete previous.night.heroRepositionRules;
+    previous.night.mengzhaoyiTotem = T.rule;
+    validateState(previous);
+    assert.equal(new BattleSimulation(previous).mengzhaoyi.searchesTotemSite, false);
+    previous.night.mengzhaoyiTotem = T.sidePlacementRule;
+    validateState(previous);
+    const v2 = new BattleSimulation(previous).mengzhaoyi;
+    assert.equal(v2.searchesTotemSite, true);
+    assert.equal(v2.reservesSummonSite, false);
     const broken = structuredClone(state);
     delete broken.night.mengzhaoyiTotem;
     assert.throws(() => validateState(broken), /孟昭易/);

@@ -2,7 +2,7 @@ import { BOSS_INTERVAL_NIGHTS } from "../config/EnemyConfig";
 import { RESIDENTIAL, WIN_REWARD } from "../config/RuleConfig";
 import { nightRewardWithDice } from "../config/ShopConfig";
 import { RULE } from "./GameConfig";
-import { GameState, isWorkingAdult, isAvailableAdult, isExploring, NightReward, Person } from "./GameState";
+import { GameState, isWorkingAdult, NightReward, Person } from "./GameState";
 import { factoryContribution } from "./Growth";
 /** 村务只读查询与预检；不修改状态、不消耗随机数。 */
 export function person(s: GameState, id: string): Person {
@@ -13,7 +13,7 @@ export function person(s: GameState, id: string): Person {
 }
 export function capacity(s: GameState) { return Math.min(RULE.populationCap, RESIDENTIAL.initialCapacity + (s.houses - 1) * RESIDENTIAL.capacityPerLevel); }
 export function canMarry(s: GameState, a: Person, b: Person): boolean {
-    return a.id !== b.id && isAvailableAdult(s, a) && isAvailableAdult(s, b) && a.sex !== b.sex &&
+    return a.id !== b.id && isWorkingAdult(a) && isWorkingAdult(b) && a.sex !== b.sex &&
         !s.families.some(f => f.partners.includes(a.id) || f.partners.includes(b.id)) &&
         !a.ancestors.includes(b.id) && !b.ancestors.includes(a.id) && !a.parents.some(id => b.parents.includes(id));
 }
@@ -26,7 +26,6 @@ export function birthUnavailableReason(s: GameState, familyId: string): string |
     if (!family)
         return "家庭不存在";
     const parents = family.partners.map(id => person(s, id));
-    if (parents.some(p => isExploring(s, p.id))) return "有家人正在探索";
     const unavailableParent = parents.find(p => !isWorkingAdult(p));
     if (unavailableParent)
         return `${unavailableParent.name}${unavailableParent.adult ? "已退休" : "未成年"}，不能迎接孩子`;
@@ -43,7 +42,7 @@ export function economy(s: GameState): NightReward {
     if (s.night?.reward) return s.night.reward;
     if (s.phase === "NIGHT") return { base: 0, sewing: 0, boss: 0, total: 0 };
     const basePay = WIN_REWARD.base + WIN_REWARD.perWave * s.completed;
-    const sewingPay = s.people.reduce((sum, p) => sum + (p.job === "SEWING" && isAvailableAdult(s, p) ?
+    const sewingPay = s.people.reduce((sum, p) => sum + (p.job === "SEWING" && isWorkingAdult(p) ?
         factoryContribution(s, p) : 0), 0);
     const sewing = Math.min(sewingPay, Math.floor(basePay * WIN_REWARD.sewingLimit));
     const boss = s.day % BOSS_INTERVAL_NIGHTS === 0 ? Math.floor((basePay + sewing) * WIN_REWARD.bossBonus) : 0;

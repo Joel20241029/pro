@@ -86,6 +86,31 @@ export class GameHud {
         }
         return this.sideExpanded && entry?.visible ? entry : openForGuide ? undefined : this.sideMenu ?? undefined;
     }
+    /** 主面板侧栏独立换肤。沿用按钮的点击、果冻按压及固定热区。 */
+    private sideButton(parent: Laya.Sprite, title: string, x: number, y: number,
+        spec: { size: number; icon: number; iconY: number; textY: number; font: number }, icon: string,
+        category: keyof typeof HUD.sideButton.skins, action: () => void, enabled = true) {
+        const { size } = spec, style = HUD.sideButton;
+        const button = this.ui.button(parent, title, x, y, size, action, C.muted, size, enabled);
+        const face = button.getChildByName("buttonFace") as Laya.Sprite;
+        const { fill, rim } = style.skins[category];
+        const { outlineWidth, rimDrop, highlightRadius } = style.decoration;
+        const center = size / 2, radius = center - outlineWidth - rimDrop / 2;
+        face.graphics.clear();
+        face.graphics.drawCircle(center, center + rimDrop / 2, radius, rim, style.outline, outlineWidth);
+        face.graphics.drawCircle(center, center - rimDrop / 2, radius, fill, style.outline, outlineWidth);
+        face.graphics.drawCircle(center - radius / 1.55, center - radius / 1.55, highlightRadius, style.highlight);
+        this.ui.image(face, icon, (size - spec.icon) / 2, spec.iconY, spec.icon).name = "buttonIcon";
+        const text = face.getChildByName("buttonText") as Laya.Text;
+        const caption = style.longCaption;
+        const long = title.length >= caption.minLength;
+        const inset = long ? caption.inset : style.textInset;
+        text.pos(inset, spec.textY - (long ? caption.rise : 0));
+        text.size(size - inset * 2, style.textHeight);
+        text.fontSize = long ? caption.font : spec.font;
+        if (!enabled) face.alpha = .55;
+        return button;
+    }
     draw(s: GameState, layout: GameLayout, scene: ReturnType<typeof layoutVillage>, anchors: WorldHudAnchors, shownFeatures: number = SIDE_FEATURES.length, tacticUnread = false, revealingFeature?: string) {
         const battle = this.game.battle, bottomY = layout.footerTop;
         const blocked = actionHintsBlocked(this.game);
@@ -121,12 +146,8 @@ export class GameHud {
         this.nightStatus.overflow = Laya.Text.SHRINK;
         if (s.phase === "DAY" || s.phase === "NIGHT") {
             const spec = HUD.settings;
-            this.settings = this.ui.button(this.node, "设置", LAYOUT.width - spec.right - spec.size - layout.rightInset, layout.rightControlsY,
-                spec.size, () => this.panels.open({ type: "settings" }), C.muted, spec.size);
-            const face = this.settings.getChildByName("buttonFace") as Laya.Sprite;
-            this.ui.image(face, "icon_settings", (spec.size - spec.icon) / 2, spec.iconTop, spec.icon).name = "buttonIcon";
-            const text = face.getChildByName("buttonText") as Laya.Text;
-            text.pos(8, spec.captionTop); text.size(spec.size - 16, 30); text.fontSize = spec.font;
+            this.settings = this.sideButton(this.node, "设置", LAYOUT.width - spec.right - spec.size - layout.rightInset, layout.rightControlsY,
+                spec, "icon_settings", "system", () => this.panels.open({ type: "settings" }));
         }
         if (battle) {
             const effects = this.nightEffects = this.node.addChild(new Laya.Sprite());
@@ -140,8 +161,8 @@ export class GameHud {
             const itemHints = itemActionHints(this.game, s, blocked);
             const side = TACTIC_UI.side;
             const right = HUD.settings;
-            const unlocked = SIDE_FEATURES.filter(entry => featureUnlocked(entry.panel === "expedition" ? s.completed : s.legacy.bestNight, entry.panel));
-            const rightEntries = unlocked.filter(entry => entry.panel === "dailyTasks" || entry.panel === "expedition");
+            const unlocked = SIDE_FEATURES.filter(entry => featureUnlocked(s.legacy.bestNight, entry.panel));
+            const rightEntries = unlocked.filter(entry => entry.panel === "dailyTasks");
             const showTest = this.game.testEntryEnabled && s.phase === "DAY";
             const testSlots = Number(showTest);
             const railY = layout.leftControlsY + side.size + side.gap;
@@ -151,14 +172,12 @@ export class GameHud {
             layer.zOrder = 1;
             layer.mouseEnabled = true;
             if (revealingFeature && !rightEntries.some(entry => entry.name === revealingFeature)) this.sideExpanded = true;
-            const menu = this.sideMenu = this.ui.button(layer, this.sideExpanded ? "收起" : "功能", sideX, layout.leftControlsY, side.size,
-                () => {
+            const menu = this.sideMenu = this.sideButton(layer, this.sideExpanded ? "收起" : "功能", sideX, layout.leftControlsY,
+                side, this.sideExpanded ? "icon_feature_collapse" : "icon_feature_menu", "regular", () => {
                     this.sideExpanded = !this.sideExpanded;
                     this.refresh();
-                }, C.muted, side.size);
+                });
             menu.name = "SideMenuToggle";
-            const menuText = (menu.getChildByName("buttonFace") as Laya.Sprite).getChildByName("buttonText") as Laya.Text;
-            menuText.fontSize = side.font;
             // 保持按钮原尺寸和固定行距，短屏的末项可以越过城墙位置。
             const column = layer.addChild(new Laya.Sprite()).pos(sideX, railY);
             column.name = "SideMenuColumn";
@@ -167,38 +186,32 @@ export class GameHud {
                 layout.rightControlsY + right.size + right.gap);
             rightColumn.name = RIGHT_FEATURE_COLUMN;
             if (showTest) {
-                const test = this.ui.button(column, "测试", 0, 0, side.size, () => this.panels.open({ type: "testTools" }), C.gold, side.size, !blocked);
+                const test = this.sideButton(column, "测试", 0, 0, side, "icon_factory_wrench", "system", () => this.panels.open({ type: "testTools" }), !blocked);
                 test.name = "TestJumpButton";
             }
             let leftSlot = testSlots, rightSlot = 0;
             unlocked.forEach(entry => {
                 const onRight = rightEntries.some(rightEntry => rightEntry === entry);
-                const { size, gap, icon, font } = onRight ? right : side;
+                const spec = onRight ? right : side;
                 const slot = onRight ? rightSlot++ : leftSlot++;
-                const b = this.ui.button(onRight ? rightColumn : column, entry.title, 0, slot * (size + gap), size,
-                    () => this.panels.open({ type: entry.panel }), C.muted, size);
+                const b = this.sideButton(onRight ? rightColumn : column, entry.title, 0, slot * (spec.size + spec.gap),
+                    spec, entry.icon, entry.category, () => this.panels.open({ type: entry.panel }));
                 b.name = entry.name;
                 b.visible = FEATURE_WINS[entry.panel] === 0 || SIDE_FEATURES.indexOf(entry) < shownFeatures;
                 b.mouseEnabled = b.visible;
                 this.featureButtons.push(b);
 
-                const face = b.getChildByName("buttonFace") as Laya.Sprite;
-                this.ui.image(face, entry.icon, (size - icon) / 2, onRight ? right.iconTop : side.iconY, icon).name = "buttonIcon";
-                const text = face.getChildByName("buttonText") as Laya.Text;
-                const textInset = onRight ? 8 : 12;
-                text.pos(textInset, onRight ? right.captionTop : side.textY); text.size(size - 2 * textInset, 28); text.fontSize = font;
+                const dot = HUD.sideButton.dot;
                 if (entry.panel === "tactics" && !blocked && s.phase === "DAY" && (tacticUnread || tacticActionReady(s)))
-                    this.tacticBadge = this.ui.actionBadge(b, "TacticActionHint");
+                    this.tacticBadge = this.ui.actionBadge(b, "TacticActionHint", dot);
                 if (entry.panel === "dailyTasks" && !blocked && dailyTasksClaimable(s, this.game.taskDate))
-                    this.ui.actionBadge(b, "DailyTasksActionHint");
-                if (entry.panel === "expedition" && !blocked && s.phase === "DAY" && s.expedition?.remaining)
-                    this.ui.actionBadge(b, "ExpeditionActionHint");
+                    this.ui.actionBadge(b, "DailyTasksActionHint", dot);
                 if ((entry.panel === "shop" || entry.panel === "backpack") && itemHints[entry.panel])
-                    this.ui.actionBadge(b, `ActionHint:${entry.panel}`);
+                    this.ui.actionBadge(b, `ActionHint:${entry.panel}`, dot);
                 if (!onRight && !this.sideExpanded && b.visible && !this.sideMenuBadge &&
                     (entry.panel === "tactics" && this.tacticBadge ||
                         (entry.panel === "shop" || entry.panel === "backpack") && itemHints[entry.panel]))
-                    this.sideMenuBadge = this.ui.actionBadge(menu, "SideMenuActionHint");
+                    this.sideMenuBadge = this.ui.actionBadge(menu, "SideMenuActionHint", dot);
             });
         }
         const gate = battle?.gate ?? s.gate, gateAnchor = anchors.gateAnchor();

@@ -49,7 +49,7 @@ export function drawFamilyPanel(ctx: PanelContext, s: GameState, p: Panel, safeH
     const status = household ?? reasonBesideCost(reason);
     if (status) residentCardText(ctx, nurture, status, textX, 24, textWidth, 44, 28, C.ink, true);
     else ctx.ui.costReason(nurture, "尔币不足", textX, 25, textWidth, 43, 25);
-    ctx.ui.iconValue(nurture, "icon_house", `空床 ${freeBeds}`, textX, 78, 134, 36, C.muted, 22, "left");
+    ctx.ui.iconValue(nurture, "motion_house_body", `空床 ${freeBeds}`, textX, 78, 134, 36, C.muted, 22, "left");
     ctx.ui.coinCost(nurture, s, { coins: RULE.birthCost }, textX + 141, 78, textWidth - 141, 36);
     const birth = ctx.ui.button(nurture, "迎接孩子", buttonX, (actionHeight - buttonHeight) / 2, buttonWidth, () => {
         if (birthFamily && canSubmit()) ctx.send({ type: "BIRTH", family: birthFamily.id });

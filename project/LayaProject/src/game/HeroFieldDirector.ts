@@ -3,7 +3,7 @@ import { ZHOUBO } from "../config/ZhouboHeroConfig";
 import { LONGLONG } from "../config/LonglongHeroConfig";
 import { WAVE_RHYTHM, heroCombatMode, heroPressureAction, straightHeroEffects, type WaveRhythm } from "../config/DefenseConfig";
 import { HERO, SONGLEI } from "../config/HeroConfig";
-import { HERO_FIELD, HERO_SKILL_TACTICS, HERO_TACTICS, HERO_TEAM } from "../config/HeroTeamConfig";
+import { HERO_FIELD, HERO_REPOSITION, HERO_SKILL_TACTICS, HERO_TACTICS, HERO_TEAM } from "../config/HeroTeamConfig";
 import { DELIVERY_HERO as DELIVERY } from "../config/DeliveryHeroConfig";
 import { ZHAO } from "../config/ZhaoHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
@@ -17,17 +17,19 @@ import { fieldThreat, type FieldSlowZone, type FieldThreat } from "./FieldThreat
 import { zhaoAirborne } from "./DeliverySortie";
 import { spiced } from "./ErnanSortie";
 import type { BattleRoad, RoadPoint } from "./BattleRoad";
+import { crossesTotem, nextTotemWaypoint, type TotemOccupant } from "./BattleTotemPlacement";
 import type { HeroTarget } from "./HeroSortie";
 import type { HeroChoice } from "./GameState";
 import { HeroFieldTactics, type FieldImpact } from "./HeroFieldTactics";
 
 type UnitId = HeroChoice | typeof XUCHAO.summon.actorId;
 type Member = { id: UnitId; actor: FieldActor; slot: number; phase: "waiting" | "entering" | "active";
-    lastTaskAt?: number; previousFoot?: RoadPoint; travel?: RoadPoint };
+    lastTaskAt?: number; previousFoot?: RoadPoint; travel?: RoadPoint; passedGate?: boolean;
+    anchor?: { at: RoadPoint; since: number }; lastShiftFrom?: RoadPoint };
 type Intent = { seq: number; at: RoadPoint; hitTick: number; damage: number; score: number; until: number; rescue: boolean;
-    impacts?: FieldImpact[]; bonus?: number; hold?: boolean };
+    impacts?: FieldImpact[]; bonus?: number; hold?: boolean; shift?: true };
 type Frame = { tick: number; targets: readonly HeroTarget[]; thawAt: number; protectedThrough: number; gate: number;
-    coldZone?: FieldSlowZone;
+    coldZone?: FieldSlowZone; totemFoot?: RoadPoint;
     gateDamage(target: HeroTarget): number; towerCoverage(target: HeroTarget): number;
     towerHits?(threat: FieldThreat, from: number, through: number): number;
     playerImpacts?(threats: Iterable<FieldThreat>): readonly FieldImpact[]; playerChanged?: boolean; tacticStamp?: string };
@@ -58,9 +60,11 @@ export class HeroFieldDirector {
     private thawAt = 0;
     private protectedThrough = -Infinity;
     private tacticStamp?: string;
+    private totemFoot?: RoadPoint;
 
     constructor(private readonly road: BattleRoad, roster: readonly [HeroChoice, FieldActor][], private readonly pace: number,
-        rhythm?: WaveRhythm, private readonly dance?: HeroDance, readonly skillTactics = false) {
+        rhythm?: WaveRhythm, private readonly dance?: HeroDance, readonly skillTactics = false,
+        private readonly reposition = false) {
         const mode = heroCombatMode(rhythm ?? WAVE_RHYTHM.heroPressure);
         this.action = heroPressureAction(mode)!;
         this.effects = straightHeroEffects(mode)!;
@@ -78,6 +82,14 @@ export class HeroFieldDirector {
     resting(_id: HeroChoice) { return false; }
     get atGate() { return this.members.some(m => m.phase === "entering" && Math.abs(m.actor.position.y - HERO.gateY) <= HERO.gateTriggerDistance); }
 
+    totemOccupants(demon: boolean, companion?: RoadPoint): TotemOccupant[] {
+        const visible = this.members.filter(m => m.phase !== "waiting" || m.slot === 0).map(m =>
+            ({ at: m.actor.position, large: m.id === XUCHAO.summon.actorId || demon && m.id === ZHOUBO.actorId }));
+        if (companion && !this.members.some(m => m.id === XUCHAO.summon.actorId))
+            visible.push({ at: companion, large: true });
+        return visible;
+    }
+
     /** 召唤结束后加入场上队伍。用出生侧作为固定侧，走位途中不反复交换。 */
     joinCompanion(actor: FieldActor) {
         if (this.members.some(m => m.id === XUCHAO.summon.actorId)) return;
@@ -89,13 +101,22 @@ export class HeroFieldDirector {
 
     prepare(frame: Frame) {
         const { tick } = frame;
+        const totemChanged = frame.totemFoot !== this.totemFoot;
+        this.totemFoot = frame.totemFoot;
         let supportChanged = false;
         for (const m of this.members) {
             if (m.phase === "waiting" && tick >= ticks(m.slot * HERO_TEAM.entrySeconds))
                 m.phase = m.id === ZHOUBO.actorId ? "active" : "entering";
-            if (m.phase === "entering" && distance(m.actor.position, this.mouth) <= .01) m.phase = "active";
+            if (m.phase === "entering") {
+                const arrival = m.actor.fieldArrivalAt;
+                if (arrival && !m.passedGate && distance(m.actor.position, this.mouth) <= .01) m.passedGate = true;
+                if (distance(m.actor.position, m.passedGate && arrival ? arrival : this.mouth) <= .01) m.phase = "active";
+            }
             if (m.phase === "active" && m.actor.advanceSupport?.(tick)) supportChanged = true;
             const here = m.actor.position;
+            if (this.reposition && m.phase === "active" && isRear(m.id) &&
+                (!m.anchor || distance(m.anchor.at, here) >= HERO_REPOSITION.anchorDistance))
+                m.anchor = { at: { ...here }, since: tick };
             if (m.previousFoot && distance(here, m.previousFoot) > .01)
                 m.travel = { x: here.x - m.previousFoot.x, y: here.y - m.previousFoot.y };
             m.previousFoot = { ...here };
@@ -117,7 +138,7 @@ export class HeroFieldDirector {
         const active = this.members.filter(m => m.phase === "active" && !m.actor.fieldBusy(tick));
         const availability = active.map(m => m.id).join(",");
         const dancing = this.dance?.active(tick) === true;
-        const changed = this.skillTactics && (supportChanged || frame.playerChanged || this.tactics?.damage.elapsed(tick) || frame.tacticStamp !== this.tacticStamp || this.protectedThrough !== frame.protectedThrough ||
+        const changed = this.skillTactics && (totemChanged || supportChanged || frame.playerChanged || this.tactics?.damage.elapsed(tick) || frame.tacticStamp !== this.tacticStamp || this.protectedThrough !== frame.protectedThrough ||
             Math.max(tick, this.thawAt) !== frame.thawAt);
         if (!changed && dancing === this.dancing && tick < this.nextPlan && this.urgency === urgency && this.availability === availability &&
             [...this.intents.values()].every(intent => this.threats.has(intent.seq))) {
@@ -253,7 +274,13 @@ export class HeroFieldDirector {
             if (this.intents.has(member.id)) continue;
             let best: Intent | undefined;
             const prior = previous.get(member.id);
-            if (prior && !prior.rescue && tick < prior.until && !deferred.has(prior.seq) &&
+            const canShift = this.reposition && isRear(member.id) &&
+                !urgent.some(threat => tactics.damage.remaining(threat, threat.gateTick) > 0);
+            if (canShift && prior?.shift && tick < prior.until && distance(member.actor.position, prior.at) > HERO_FIELD.nearWaypoint) {
+                const threat = this.threats.get(prior.seq);
+                if (threat) best = this.shiftOption(member, threat, prior.at, frame, prior.until);
+            }
+            if (!best && prior && !prior.shift && !prior.rescue && tick < prior.until && !deferred.has(prior.seq) &&
                 distance(member.actor.position, prior.at) > HERO_FIELD.nearWaypoint) {
                 const threat = this.threats.get(prior.seq);
                 if (threat) best = this.place(member, threat, frame, threat.target.enemy.hp, false, prior, prior.at);
@@ -264,6 +291,15 @@ export class HeroFieldDirector {
                 if (option && (!best || option.score > best.score)) best = option;
             }
             if (!best) continue;
+            if (canShift && !best.shift && member.anchor &&
+                tick - member.anchor.since >= ticks(HERO_REPOSITION.stationarySeconds * this.pace)) {
+                const threat = this.threats.get(best.seq)!;
+                const shift = this.repositionNear(member, threat, frame, best);
+                if (shift) {
+                    member.lastShiftFrom = { ...member.actor.position };
+                    best = shift;
+                }
+            }
             this.assign(member, best, tick);
             tactics.damage.reserve(member.id, best.impacts ?? []);
         }
@@ -272,11 +308,20 @@ export class HeroFieldDirector {
     order(id: UnitId, tick: number): FieldOrder | undefined {
         const m = this.members.find(unit => unit.id === id);
         if (!m) return;
-        const here = m.actor.position, intent = this.intents.get(id);
+        const order = this.nextOrder(m, tick);
+        if (!order || m.actor.fieldBusy(tick) || !this.totemFoot || distance(order.at, m.actor.position) <= .01) return order;
+        const waypoint = nextTotemWaypoint(this.road, m.actor.position, order.at, this.totemFoot);
+        return waypoint === order.at ? order : { ...order, at: waypoint, target: undefined };
+    }
+
+    private nextOrder(m: Member, tick: number): FieldOrder | undefined {
+        const here = m.actor.position, intent = this.intents.get(m.id);
         for (const node of FIELD_TREE) {
             switch (node) {
                 case "arrival":
                     if (m.phase === "waiting") return;
+                    if (m.phase === "entering" && m.passedGate && m.actor.fieldArrivalAt)
+                        return { at: m.actor.fieldArrivalAt, travel: true, steady: true };
                     if (m.phase === "entering") return { at: here.y > HERO.gateY && Math.abs(here.x - this.mouth.x) > .01
                         ? { x: this.mouth.x, y: here.y } : this.mouth, travel: true, steady: true };
                     break;
@@ -321,6 +366,7 @@ export class HeroFieldDirector {
         const p = this.attack(m, tick), hit = tick + p.delay;
         const aim = threat.at(hit);
         if (this.tactics) {
+            if (intent.shift && moving) return { at, steady: true };
             if (intent.hold || tick < m.actor.fieldReadyAt || (!m.actor.deliveryExpress && !this.tactics.viable(threat, hit, m.id)) ||
                 distance(here, threat.target.at) > p.windup)
                 return { at, steady: true };
@@ -384,6 +430,7 @@ export class HeroFieldDirector {
         for (const point of fixed ? [fixed] : points) {
             if (point === here && here.y > this.road.endY) continue;
             const at = point === here ? here : this.fit(point.x, point.y);
+            if (this.totemFoot && crossesTotem(at, at, this.totemFoot)) continue;
             const moveTicks = ticks(distance(here, at) / actor.fieldSpeed);
             const start = Math.max(tick + moveTicks, Math.ceil(actor.fieldReadyAt));
             const contact = start + (this.skillTactics || id === XUCHAO.summon.actorId ? this.attack(m, start).delay : p.delay);
@@ -422,6 +469,37 @@ export class HeroFieldDirector {
                     ? previous.until : tick + ticks(HERO_FIELD.moveCommitSeconds), rescue };
         }
         return best;
+    }
+
+    private repositionNear(m: Member, threat: FieldThreat, frame: Frame, normal: Intent) {
+        const here = m.actor.position, budget = ticks(HERO_REPOSITION.extraShotSeconds * this.pace);
+        const { sideStep, diagonalDepth, allyGap } = HERO_REPOSITION;
+        let best: Intent | undefined, score = -Infinity;
+        for (const side of [this.preferredSide(m), -this.preferredSide(m)]) for (const offsetY of [0, diagonalDepth, -diagonalDepth]) {
+            const y = Math.max(this.road.pointAt(0).y, Math.min(this.road.endY, here.y + offsetY));
+            const at = this.fit(here.x + sideStep * side, y);
+            if (distance(here, at) < HERO_REPOSITION.anchorDistance ||
+                this.members.some(other => other !== m && other.phase === "active" &&
+                    distance(at, this.intents.get(other.id)?.at ?? other.actor.position) < allyGap)) continue;
+            const option = this.shiftOption(m, threat, at, frame);
+            if (!option || option.hitTick > normal.hitTick + budget) continue;
+            const returnPenalty = m.lastShiftFrom && distance(at, m.lastShiftFrom) < allyGap ? HERO_TACTICS.scores.reverse : 0;
+            if (option.score - returnPenalty > score) {
+                score = option.score - returnPenalty;
+                best = option;
+            }
+        }
+        return best;
+    }
+
+    private shiftOption(m: Member, threat: FieldThreat, at: RoadPoint, frame: Frame, until?: number) {
+        if (this.totemFoot && crossesTotem(m.actor.position, at, this.totemFoot)) return;
+        const travel = ticks(distance(m.actor.position, at) / m.actor.fieldSpeed);
+        const start = Math.max(frame.tick + travel, Math.ceil(m.actor.fieldReadyAt));
+        const contact = start + this.attack(m, start).delay;
+        const option = this.skillOption(m, threat, at, start, contact, frame, false);
+        if (option && !option.hold) return { ...option, shift: true as const,
+            until: until ?? frame.tick + travel + ticks(HERO_REPOSITION.arrivalSlackSeconds * this.pace) };
     }
 
     private skillOption(m: Member, threat: FieldThreat, at: RoadPoint, start: number, contact: number, frame: Frame, rescue: boolean, previous?: Intent): Intent | undefined {

@@ -72,6 +72,7 @@ test("recruitment opens at 24 wins and current nights freeze the Longlong rule w
         validateState(restored);
         assert.equal(new BattleSimulation(restored).longlong.damage, live.longlong.damage);
         delete restored.night.heroMovementRules;
+        delete restored.night.heroRepositionRules;
         assert.equal(new BattleSimulation(restored).longlong.fieldSpeed * live.normalPace, D.walkSpeed * NIGHT_PACE.movementBasis);
         for (const rule of ["LONGLONG_DANCE_V1", "LONGLONG_DANCE_V2"]) {
             restored.night.longlongDance = rule;
@@ -155,6 +156,7 @@ test("whole-field slow applies on the first active step to a boss and newly spaw
 test("delivery rush and Zhao's chance lift reach targets in the added band and keep buffed damage after landing", () => {
     const saved = night([C.actorId, DELIVERY_HERO.actorId, ZHAO.actorId]);
     delete saved.night.deliveryExpress;
+    delete saved.night.deliveryRoadside;
     saved.night.heroAttack[DELIVERY_HERO.actorId] = 51;
     const battle = new BattleSimulation(saved);
     const { delivery, zhao, dance } = battle, tick = 30;

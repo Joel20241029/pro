@@ -12,6 +12,7 @@ import { patrolGroundPosition, PATROL_WAITING_SPREAD, PatrolThrowCue } from "./P
 import type { WorldItem } from "./WorldInteraction";
 import type { GroundPoint } from "./VillageScene";
 import { WORLD_ART } from "./config/WorldArtConfig";
+import { C } from "./UiTheme";
 
 /** 淡紫儿双人与英雄共用站姿可见高度。城门读数按同一高度预留净空。 */
 export const PATROL_ACTOR_HEIGHT = WORLD_ART.villageActor.standingHeight;
@@ -35,6 +36,7 @@ export class PatrolVisuals {
         this.cue = new PatrolThrowCue(world, game, art);
     }
     get hasLanding() { return this.cue.impact !== null || this.cue.hasRapidWords; }
+    get hasLaunchPreview() { return this.cue.orbitAngle !== null; }
     destroy() {
         this.cue.dispose();
         this.rapidView?.root.destroy(true);
@@ -79,7 +81,14 @@ export class PatrolVisuals {
             shadow.graphics.drawEllipse(0, 1, 13, 5, "rgba(56,34,33,0.30)", null, 0);
             focus.name = "PatrolReadyHalo";
             focus.mouseEnabled = false;
-            focus.graphics.drawEllipse(0, 2, 24, 8, "rgba(255,182,80,.33)", "#ffe7a2", 2.5);
+            // 暖米色短边随两只鞋落在地面，保留中央缺口让石板和接地影透出。
+            const track = [-30, 2, -20, -6, 20, -6, 30, 2, 20, 11, -20, 11];
+            focus.graphics.drawPoly(0, 0, track, "rgba(246,229,187,.30)");
+            for (const side of [-1, 1]) {
+                const corner = [side * 16, -6, side * 23, -6, side * 32, 2, side * 22, 11, side * 7, 11];
+                focus.graphics.drawLines(0, 1, corner, C.timber, 5);
+                focus.graphics.drawLines(0, 0, corner, C.cream, 3);
+            }
             root.addChild(shadow);
             root.addChild(focus);
             root.addChild(body);
@@ -96,7 +105,7 @@ export class PatrolVisuals {
         const waitingSpread = spin?.countdownEntry && !spin.solo && spin.canGather
             ? PATROL_WAITING_SPREAD * Math.max(0, 1 - Math.abs(angle ?? 0) / SPREAD_BLEND_ANGLE) : 0;
         const actors = [...(pair ?? patrol?.units ?? []), ...landing];
-        const ready = !!spin?.canGather && !blocked && this.game.patrolDragReady;
+        const ready = !!spin?.canGather && !blocked && this.game.patrolDragReady && (!spin.countdownEntry || !this.hasLaunchPreview);
         const sameAppearance = spin?.solo || spin?.fastFlight || battle.base.night?.patrolSpinEntry === PATROL_SPIN_TWIN;
         actors.forEach((unit, i) => {
             const { root, body, focus } = this.nodes[i];

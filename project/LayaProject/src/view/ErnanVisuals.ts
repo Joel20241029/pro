@@ -54,7 +54,7 @@ export class ErnanVisuals {
             this.walk.reset();
             return [];
         }
-        const width = this.art.widthForVisibleHeight(ERNAN.spritePrefix + "_down_idle", WORLD_ART.villageActor.standingHeight);
+        const width = this.art.widthForVisibleHeight(ERNAN.spritePrefix + "_down_idle", WORLD_ART.heroStandingHeight);
         const contact = active && this.contact && (battle?.outcome || time - this.contact.at < LIVE_CONTACT_SECONDS) ? this.contact.event : undefined;
         const direction = contact?.direction ?? active?.direction ?? this.stroll.direction;
         const mirror = direction === "LEFT";

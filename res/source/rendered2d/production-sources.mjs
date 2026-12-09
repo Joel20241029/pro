@@ -6,7 +6,7 @@
  * 六帧小怪/八帧首领，裁格边界采用四舍五入，支持1774×887的偶数行母图。
  */
 export const enemySources = Object.fromEntries([
-    ['raider',6], ['runner',6], ['armored',6], ['boar',6], ['disruptor',6],
+    ['boar',6], ['disruptor',6],
     ['chief',8], ['commander',8], ['wolfking',8], ['tuskking',8], ['shaman',8]
 ].map(([kind,count]) => [kind, Array.from({length:count}, (_,cell) => ({sheet:'rework/'+kind, columns:count/2, rows:2, cell}))]));
 /** 四个结构档对应既有1/4/8/12级；中间等级在同一主体上增添结构件。 */
@@ -21,8 +21,8 @@ export const componentCells = [
     'wheel', 'lantern', 'grain', 'brace'
 ];
 export const iconCells = [
-    'food', 'wood', 'population', 'build', 'house', 'logging', 'family', 'heart',
-    'arrow', 'stone', 'slow', 'shield', 'baby', 'view', 'trophy', 'close'
+    'food', 'wood', 'population', 'build', null, 'logging', 'family', 'heart',
+    'arrow', 'stone', 'slow', null, 'baby', 'view', 'trophy', null
 ];
 export const detailCells = [
     'fx_arrow', 'fx_stone', 'fx_ice', 'fx_hearts',
@@ -41,7 +41,6 @@ export const panelCells = [
     ['panel_card_disabled', [861,493,364,269],192,32,.5],
     ['panel_parchment', [35,866,352,349],256,48,.75],
     ['panel_header', [446,964,362,148],128,40,.5],
-    ['panel_tip', [861,964,362,148],128,40,.5],
     ['panel_anchored_tip', [861,964,362,148],128,40,.5],
     ['panel_portrait_frame', [445,493,365,268],128,24,.5]
 ].map(([id,crop,height,edge,scale]) => ({id,crop,height,nineSlice:{top:edge,right:edge,bottom:edge,left:edge,repeat:0,scale}}));

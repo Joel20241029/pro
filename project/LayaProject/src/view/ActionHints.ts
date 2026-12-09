@@ -1,7 +1,7 @@
 import { TOWER_AMMO, TOWER_BUILD_COINS } from "../config/DefenseConfig";
 import { SHOP_PRODUCTS } from "../config/ShopConfig";
 import { GameSession, Pause } from "../game/GameSession";
-import { GameState, isAvailableAdult, ownsTowerAmmo, type Family, type Person } from "../game/GameState";
+import { GameState, isWorkingAdult, ownsTowerAmmo, type Family, type Person } from "../game/GameState";
 import { birthUnavailableReason, canMarry } from "../game/VillageQueries";
 import { gateCapacity, sewingSlots, repairCost, residentialUpgradeReason, upgradeCost, upgradeUnavailableReason } from "../game/Growth";
 import { replacementOperators } from "../game/VillageJobs";
@@ -20,7 +20,7 @@ export function actionHintsBlocked(game: GameSession): boolean {
 
 /** 只标记有待安排成年人可以实际填补的白天空岗。 */
 export function jobVacancyHints(s: GameState, blocked: boolean) {
-    const ready = !blocked && s.phase === "DAY" && s.people.some(q => q.job === "WAITING" && isAvailableAdult(s, q));
+    const ready = !blocked && s.phase === "DAY" && s.people.some(q => q.job === "WAITING" && isWorkingAdult(q));
     return { SEWING: ready && s.people.filter(q => q.job === "SEWING").length < sewingSlots(s.factory.level) };
 }
 /** 家庭入口、预览和操作共用首个符合条件的人选。遍历沿用村民和家庭的存档顺序。 */
@@ -32,7 +32,7 @@ export function familyActionHints(s: GameState, blocked: boolean) {
     if (!Number.isSafeInteger(s.nextFamily + 1)) return hints;
     const partnered = new Set<string>();
     for (const family of s.families) for (const id of family.partners) partnered.add(id);
-    const singles = s.people.filter(p => isAvailableAdult(s, p) && !partnered.has(p.id));
+    const singles = s.people.filter(p => isWorkingAdult(p) && !partnered.has(p.id));
     for (let i = 0; i < singles.length; i++) {
         for (let j = i + 1; j < singles.length; j++) {
             if (!canMarry(s, singles[i], singles[j])) continue;

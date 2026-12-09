@@ -25,7 +25,7 @@ import { EnemyVisuals, enemyImpactLift } from "./EnemyVisuals";
 import { actionHintsBlocked, villageBuildingActionHints } from "./ActionHints";
 import { EssenceFeedback, GameSession } from "../game/GameSession";
 import { LIANG_ESSENCE } from "../config/ShopConfig";
-import { GameState, isAvailableAdult } from "../game/GameState";
+import { GameState, isWorkingAdult } from "../game/GameState";
 import { RULE } from "../game/GameConfig";
 import { NIGHT_PACE } from "../config/RuleConfig";
 import { HeroRestBadges } from "./HeroRestBadges";
@@ -50,7 +50,7 @@ import { SPEECH } from "./config/VillagerSpeechConfig";
 import { BuildingLook, BuildingVisuals } from "./BuildingVisuals";
 import { BuildingAmbient } from "./BuildingAmbient";
 import { UiWidgets } from "./UiWidgets";
-import { HOUSE_TIP_NAMES } from "./config/AnchoredTipConfig";
+import { DELIVERY_SCOOTER_TIP, HOUSE_TIP_NAMES } from "./config/AnchoredTipConfig";
 import { HUD, LAYOUT } from "./config/HudConfig";
 import { WORLD_ART } from "./config/WorldArtConfig";
 import { TowerRageEffects } from "./TowerRageEffects";
@@ -60,7 +60,7 @@ import { ProjectileVisuals } from "./ProjectileVisuals";
 import { SummonChargeVisuals } from "./SummonChargeVisuals";
 import { PATROL_ACTOR_HEIGHT, PatrolVisuals } from "./PatrolVisuals";
 import { COMMITTEE_FLAG, COMMITTEE_FLAGPOLE, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, RESIDENT_ART_DEPTH, RESIDENT_ART_SCALE } from "./config/VillageSceneConfig";
-import { PATROL, PATROL_CARD_ART } from "../config/PatrolConfig";
+import { PATROL } from "../config/PatrolConfig";
 import { TimedBlastVisuals } from "./TimedBlastVisuals";
 import { HeroVisuals } from "./HeroVisuals";
 import { HERO, SONGLEI } from "../config/HeroConfig";
@@ -82,6 +82,8 @@ const DELIVERY_SPEECH = {
 } as const;
 // 守夜及最后击飞期间收起日间生产设施，给淡紫儿留出操作空间；建筑状态和占地仍由原系统维护。
 const DAY_ONLY_PROPS = new Set([HOUSE_PROP, FACTORY_PROP, HERO_COMMITTEE_PROP, PATROL_PROP]);
+/** 旋甩操作区的逻辑像素。牌面下方为手势或进度留位，避开角色热区与底栏。 */
+const PATROL_CONTROL = { width: 288, height: 76, face: 50, footGap: 26, footerGap: 16, meter: 144 } as const;
 /** 地图、人物、建筑与战斗表现的唯一所有者。视觉时钟不推进 GameSession/业务随机数。 */
 export class VillageWorld {
     private readonly villageBuildingAmbient = new BuildingAmbient(this.art);
@@ -92,7 +94,7 @@ export class VillageWorld {
     readonly bellAura = new Laya.Sprite();
     readonly speechTip = new AnchoredTip(this.art, SPEECH.width, SPEECH.height, SPEECH.font, true);
     readonly heroTip = new AnchoredTip(this.art, SPEECH.width, SPEECH.height, SPEECH.font, true, SPEECH.seconds);
-    readonly deliveryTip = new AnchoredTip(this.art, SPEECH.width, SPEECH.height, SPEECH.font, true, SPEECH.seconds);
+    readonly deliveryTip = new AnchoredTip(this.art, DELIVERY_SCOOTER_TIP.width, SPEECH.height, SPEECH.font, true, SPEECH.seconds);
     readonly zhouboTip = new AnchoredTip(this.art, SPEECH.width, SPEECH.height, SPEECH.font, true, SPEECH.seconds);
     private buildingHints?: ReturnType<typeof villageBuildingActionHints>;
     private readonly buildingBadges = new Map<string, Laya.Sprite>();
@@ -113,6 +115,7 @@ export class VillageWorld {
     private enemyVisuals: EnemyVisuals[] = [];
     private hearts: Laya.Sprite[] = [];
     private props: WorldItem[] = [];
+    private readonly yardDecor: WorldItem[];
     private interaction = new WorldInteraction(() => this.game.state, () => this.motion);
     private freshBuildingVillage = true;
     private road: BattleRoad = spreadStraightRoad;
@@ -177,7 +180,17 @@ export class VillageWorld {
         this.rage = new TowerRageEffects(this.world, art);
         this.shield = new GateShieldEffects(this.world, art);
         this.summon = new SummonChargeVisuals(this.world, art);
+        this.yardDecor = this.scene.yardDecor.map(({ id, frame, width, displayScale, x, y }) => {
+            const node = this.world.addChild(new Laya.Sprite());
+            node.name = id;
+            node.mouseEnabled = node.visible = false;
+            this.art.applyFrame(node, frame, width);
+            node.pos(x, y).scale(displayScale, displayScale);
+            // 使用独立接地点参加世界排序，ground 让点按透到房屋和行人。
+            return { id, y, node, ground: true };
+        });
         const clickNodes: Laya.Sprite[] = [this.heroVisuals.body, this.deliveryVisuals.body, this.songLeiVisuals.body, this.zhaoVisuals.body, this.ernanVisuals.body, this.zhaiyiVisuals.body, this.erbaiVisuals.body, this.xuchaoVisuals.body, this.longlongVisuals.body, this.zhouboVisuals.body, this.mingboVisuals.body, this.mengzhaoyiVisuals.body];
+        clickNodes.push(this.deliveryVisuals.scooter);
         for (const p of this.scene.props) {
             const node = new Laya.Sprite();
             node.name = p.id;
@@ -193,6 +206,7 @@ export class VillageWorld {
                 node.hitArea = new Laya.Rectangle(0, 0, node.width, node.height);
                 clickNodes.push(node);
                 if (p.id === HERO_COMMITTEE_PROP) {
+                    this.villageBuildingAmbient.bindWindow(node, "committee");
                     const assembly = this.committeeFlag = node.addChild(new Laya.Sprite());
                     assembly.name = "CommitteeFlagAssembly";
                     assembly.mouseEnabled = false;
@@ -257,19 +271,26 @@ export class VillageWorld {
             plane.mouseEnabled = disc.mouseEnabled = false;
             plane.addChild(disc); this.world.addChild(plane); this.qualityRings.push({ plane, disc });
         }
-        const plate = this.patrolCountdown = this.world.addChild(new Laya.Sprite()).size(264, 94);
+        const { width, height, face } = PATROL_CONTROL;
+        const plate = this.patrolCountdown = this.world.addChild(new Laya.Sprite()).size(width, height);
         plate.name = "PatrolSpinCountdown";
-        this.art.panel(plate, "panel_card_fern", plate.width, plate.height);
-        this.ui.image(plate, PATROL_CARD_ART.spin.icon, 14, 25, 43);
-        const title = this.ui.label(plate, PATROL.spin.name, 66, 8, 185, 24, C.ink, true, 30);
-        title.align = "center";
-        title.wordWrap = false; title.overflow = Laya.Text.SHRINK;
-        this.patrolStatus = this.ui.label(plate, "", 66, 41, 185, 24, C.ink, true, 30);
+        const rim = [17, 0, width - 17, 0, width, face / 2, width - 17, face, 17, face, 0, face / 2];
+        plate.graphics.drawPoly(0, 4, rim, "rgba(83,55,43,.25)");
+        plate.graphics.drawPoly(0, 0, rim, C.cream, C.trim, 2.5);
+        plate.graphics.drawLines(0, 0, [9, 29, 20, 44, width - 20, 44, width - 9, 29], C.paper, 3);
+        this.patrolStatus = this.ui.label(plate, "", 15, 0, width - 30, 27, C.ink, true, face);
+        this.patrolStatus.name = "PatrolSpinStatus";
         this.patrolStatus.align = "center";
         this.patrolStatus.wordWrap = false; this.patrolStatus.overflow = Laya.Text.SHRINK;
-        this.patrolCharge = plate.addChild(new Laya.Sprite()).pos(83.5, 78);
+        this.patrolCharge = plate.addChild(new Laya.Sprite()).pos(width / 2, face);
+        this.patrolCharge.name = "PatrolSpinGesture";
+        this.patrolCharge.mouseEnabled = false;
         plate.visible = plate.mouseEnabled = false;
-        this.interaction.bind(clickNodes, this.ui, houseClicked, personClicked, patrolClicked, committeeClicked, factoryClicked);
+        this.interaction.bind(clickNodes, this.ui, houseClicked, personClicked, patrolClicked, committeeClicked, factoryClicked, node => {
+            this.hideSpeech();
+            this.heroTip.hide();
+            this.deliveryTip.show(DELIVERY_SCOOTER_TIP.text, () => ({ node, bounds: node.hitArea as Laya.Rectangle }));
+        });
     }
     /** 高清 HUD 沿用像素塔足底下方的标签位置，与塔的左右镜像无关。 */
     towerAnchor(index: number) {
@@ -357,6 +378,11 @@ export class VillageWorld {
         this.layout = next;
         this.scene = scene;
         this.backgroundKey = "";
+        this.yardDecor.forEach((item, index) => {
+            const { x, y, displayScale } = scene.yardDecor[index];
+            item.y = y;
+            item.node.pos(x, y).scale(displayScale, displayScale);
+        });
         this.props.forEach(p => {
             const at = scene.props.find(prop => prop.id === p.id);
             if (!at) {
@@ -459,7 +485,7 @@ export class VillageWorld {
             this.props.forEach(p => p.visual?.advance(visualTime, s?.phase === "NIGHT",
                 p.id === "building:gate" && gateTraffic));
             if (daylight) this.villageBuildingAmbient.advance(visualTime, false, false,
-                s.phase === "DAY" && s.people.some(p => p.job === "SEWING" && isAvailableAdult(s, p)));
+                s.phase === "DAY" && s.people.some(p => p.job === "SEWING" && isWorkingAdult(p)));
         }
         const battle = this.game.battle;
         if (battle !== this.lastBattle) {
@@ -558,28 +584,43 @@ export class VillageWorld {
         if (this.residentCuesBlocked) { this.hideSpeech(); this.heroTip.hide(); this.deliveryTip.hide(); this.crying.dismiss(); }
         if (s?.phase !== "DAY" && this.essence) { this.essence = null; this.essenceTip.hide(); }
         const depth = this.props.slice();
+        for (const item of this.yardDecor) {
+            item.node.visible = !!s && !night;
+            if (item.node.visible) depth.push(item);
+        }
         const booth = this.props.find(item => item.id === PATROL_PROP)!;
         booth.node.visible = !!s && !night;
         booth.node.mouseEnabled = booth.node.visible && s?.phase === "DAY" && !panelOpen;
         const spin = battle?.patrol?.spin, countdown = this.patrolCountdown;
-        countdown.visible = !!spin?.countdownEntry && !battle?.outcome;
+        countdown.visible = !!spin?.countdownEntry && !battle?.outcome && !panelOpen && !this.game.pauses.size &&
+            (!spin.canGather || this.game.patrolDragReady);
         if (countdown.visible && spin && battle) {
+            const control = PATROL_CONTROL;
             const wait = spin.secondsUntil(battle.tick);
             const seconds = Math.max(1, Math.ceil(wait / this.game.battleSpeed));
-            const readyHint = spin.solo ? "按住村民下拉" : "按住任一人下拉";
-            const caption = spin.flying ? "飞行中" : this.game.patrolAiming ? "松手发射" : spin.canGather ? readyHint : `准备中 · ${seconds}秒`;
+            const aiming = this.game.patrolAiming && this.patrolVisuals.hasLaunchPreview;
+            const ready = spin.canGather && !aiming, charging = !spin.canGather && !spin.flying;
+            const readyHint = spin.solo ? "按住村民，向下拉" : "按住任一人，向下拉";
+            const caption = spin.flying ? "飞行中" : aiming ? "松手发射" : ready ? readyHint : `准备中 · ${seconds} 秒`;
             if (this.patrolStatus.text !== caption) this.patrolStatus.text = caption;
-            const fill = spin.canGather || spin.flying ? 1 : Math.max(0, 1 - wait / battle.patrol!.stats.seconds);
-            const notch = Math.round(fill * 150), key = `${notch}:${spin.canGather}`;
+            const progress = Math.max(0, 1 - wait / battle.patrol!.stats.seconds);
+            const notch = charging ? Math.round(progress * control.meter) : 0;
+            const key = `${ready}:${charging}:${notch}`;
             if (this.patrolChargeKey !== key) {
                 this.patrolChargeKey = key;
                 const g = this.patrolCharge.graphics;
-                g.clear(); g.drawRect(0, 0, 150, 5, C.lockedRim);
-                if (notch > 0) g.drawRect(0, 0, notch, 5, spin.canGather ? C.green : C.gold);
+                g.clear();
+                if (ready) {
+                    g.drawLines(0, 0, [-11, 9, 0, 19, 11, 9], C.outline, 7);
+                    g.drawLines(0, 0, [-11, 8, 0, 18, 11, 8], C.cream, 4);
+                } else if (charging) {
+                    g.drawRoundRect(-control.meter / 2, -5, control.meter, 5, 2, 2, 2, 2, C.trim);
+                    if (notch > 0) g.drawRect(-control.meter / 2, -5, notch, 5, C.fern);
+                }
             }
             // 地面操作牌放在双人脚点下，避开城门耐久条和演员头部。
-            const belowActors = 47, footerGap = 26;
-            const statusY = Math.min(this.layout.footerTop - countdown.height - footerGap, this.layout.worldY(spin.center.y) + belowActors);
+            const statusY = Math.min(this.layout.footerTop - countdown.height - control.footerGap,
+                this.layout.worldY(spin.center.y) + control.footGap);
             countdown.pos(battleScreenX(this.layout, spin.center.x, spin.center.y) - countdown.width / 2, statusY);
             depth.push({ id: countdown.name, y: Infinity, node: countdown, ground: true });
         }
@@ -699,7 +740,7 @@ export class VillageWorld {
             n.pos(pose.x, pose.y);
             n.scale((facing.mirror ? -1 : 1) * scale, scale);
             const badge = this.workBadges[i];
-            badge.visible = n.visible && s.phase === "DAY" && isAvailableAdult(s, p) && pose.walkingToWork;
+            badge.visible = n.visible && s.phase === "DAY" && isWorkingAdult(p) && pose.walkingToWork;
             if (badge.visible) {
                 const size = FACTORY_YARD.wrenchSize;
                 badge.pos(bounds.x + (bounds.width - size * (facing.mirror ? -1 : 1)) / 2, bounds.y - size - FACTORY_YARD.wrenchGap);

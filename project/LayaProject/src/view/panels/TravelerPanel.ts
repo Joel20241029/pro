@@ -58,7 +58,7 @@ export function drawTravelerPanel(ctx: TravelerView, state: GameState, traveler:
         card.name = "Traveler:quality";
         drawResidentQuality(ctx, card, quality, true);
     }
-    ctx.ui.iconValue(box, "icon_house", `住房 ${count}/${slots}`, 77, footerTop + 5, 236, 49, C.ink, 29, "left");
+    ctx.ui.iconValue(box, "motion_house_body", `住房 ${count}/${slots}`, 77, footerTop + 5, 236, 49, C.ink, 29, "left");
     ctx.ui.button(box, details ? "收起详情" : "能力详情", 384, footerTop + 3, 186, () => {
         if (details) delete ctx.travelerDetails;
         else ctx.travelerDetails = { key, tab: 1, scroll: 0 };

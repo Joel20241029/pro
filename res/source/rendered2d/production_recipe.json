@@ -9,18 +9,18 @@
   },
   "assets": [
     {
-      "id": "enemy_raider_walk_00",
-      "label": "enemy_raider_walk_00",
+      "id": "enemy_slime_walk_00",
+      "label": "enemy_slime_walk_00",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_raider_walk_00.png",
+      "path": "runtime/enemies/enemy_slime_walk_00.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 87.5
       },
-      "sourceSheet": "source/rendered2d/production/enemies/enemy_raider_walk_00.png",
+      "sourceSheet": "source/rendered2d/production/slime/enemy_slime_walk_00.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -43,42 +43,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/generated/enemies/rework/raider.png",
-        "crop": [
-          0,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/slime/master.png",
+        "sourceHash": "0f696cd53e318dcae72ed6f0d0e09d59ae4ee538f567d0ad64a592d40a935ad2",
+        "outputHash": "4302451cf9a743045ab5c517fdac36de96c04dbffbcdbe3c95839eaba4afea97",
         "fullCanvas": true,
-        "sourceHash": "8297caba9b336533312284b2f6afa90dd432a37d6257e456db37fabd13525a84",
-        "outputHash": "257fe2aba66e8908b99c96d9b00b34aa13674983432beff08e19cdbab2b4981d",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 224
+            "x": 50,
+            "y": 87.5
           }
         },
-        "runtimeScale": 0.390625
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/slime/render-crawl.mjs"
       }
     },
     {
-      "id": "enemy_raider_walk_01",
-      "label": "enemy_raider_walk_01",
+      "id": "enemy_slime_walk_01",
+      "label": "enemy_slime_walk_01",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_raider_walk_01.png",
+      "path": "runtime/enemies/enemy_slime_walk_01.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 87.5
       },
-      "sourceSheet": "source/rendered2d/production/enemies/enemy_raider_walk_01.png",
+      "sourceSheet": "source/rendered2d/production/slime/enemy_slime_walk_01.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -101,42 +94,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/generated/enemies/rework/raider.png",
-        "crop": [
-          512,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/slime/master.png",
+        "sourceHash": "0f696cd53e318dcae72ed6f0d0e09d59ae4ee538f567d0ad64a592d40a935ad2",
+        "outputHash": "84c464edd3c0cfd9f5d101da8dc203542082d39121cec78a23172aca8e69f7a5",
         "fullCanvas": true,
-        "sourceHash": "8297caba9b336533312284b2f6afa90dd432a37d6257e456db37fabd13525a84",
-        "outputHash": "f9f8f9f3e4456c41a428fc4add2232e93994de21ba780eb18e833f0397f0d1a5",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 224
+            "x": 50,
+            "y": 87.5
           }
         },
-        "runtimeScale": 0.390625
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/slime/render-crawl.mjs"
       }
     },
     {
-      "id": "enemy_raider_walk_02",
-      "label": "enemy_raider_walk_02",
+      "id": "enemy_slime_walk_02",
+      "label": "enemy_slime_walk_02",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_raider_walk_02.png",
+      "path": "runtime/enemies/enemy_slime_walk_02.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 87.5
       },
-      "sourceSheet": "source/rendered2d/production/enemies/enemy_raider_walk_02.png",
+      "sourceSheet": "source/rendered2d/production/slime/enemy_slime_walk_02.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -159,42 +145,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/generated/enemies/rework/raider.png",
-        "crop": [
-          1024,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/slime/master.png",
+        "sourceHash": "0f696cd53e318dcae72ed6f0d0e09d59ae4ee538f567d0ad64a592d40a935ad2",
+        "outputHash": "2c9f0bcd151ce2361c225bb39e9594080aa10459a6ec420196af3854489478e1",
         "fullCanvas": true,
-        "sourceHash": "8297caba9b336533312284b2f6afa90dd432a37d6257e456db37fabd13525a84",
-        "outputHash": "7becbd943b1f7c0121192fe3b8f793730527edc50d03310b83007c77ecf48a10",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 224
+            "x": 50,
+            "y": 87.5
           }
         },
-        "runtimeScale": 0.390625
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/slime/render-crawl.mjs"
       }
     },
     {
-      "id": "enemy_raider_walk_03",
-      "label": "enemy_raider_walk_03",
+      "id": "enemy_slime_walk_03",
+      "label": "enemy_slime_walk_03",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_raider_walk_03.png",
+      "path": "runtime/enemies/enemy_slime_walk_03.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 87.5
       },
-      "sourceSheet": "source/rendered2d/production/enemies/enemy_raider_walk_03.png",
+      "sourceSheet": "source/rendered2d/production/slime/enemy_slime_walk_03.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -217,42 +196,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/generated/enemies/rework/raider.png",
-        "crop": [
-          0,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/slime/master.png",
+        "sourceHash": "0f696cd53e318dcae72ed6f0d0e09d59ae4ee538f567d0ad64a592d40a935ad2",
+        "outputHash": "9e476c371c3cac3eb457883f2eb11818305943d6299fc55162626305c7b5b0ab",
         "fullCanvas": true,
-        "sourceHash": "8297caba9b336533312284b2f6afa90dd432a37d6257e456db37fabd13525a84",
-        "outputHash": "8a4e6f844214e89b75f15b149b925ae1cad69ff07aabe308e10dc0cd301138de",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 224
+            "x": 50,
+            "y": 87.5
           }
         },
-        "runtimeScale": 0.390625
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/slime/render-crawl.mjs"
       }
     },
     {
-      "id": "enemy_raider_walk_04",
-      "label": "enemy_raider_walk_04",
+      "id": "enemy_slime_walk_04",
+      "label": "enemy_slime_walk_04",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_raider_walk_04.png",
+      "path": "runtime/enemies/enemy_slime_walk_04.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 87.5
       },
-      "sourceSheet": "source/rendered2d/production/enemies/enemy_raider_walk_04.png",
+      "sourceSheet": "source/rendered2d/production/slime/enemy_slime_walk_04.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -275,42 +247,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/generated/enemies/rework/raider.png",
-        "crop": [
-          512,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/slime/master.png",
+        "sourceHash": "0f696cd53e318dcae72ed6f0d0e09d59ae4ee538f567d0ad64a592d40a935ad2",
+        "outputHash": "3506532b088fdea25a82e20e3c7b0ce4aa151e2ceca97af547b87670678bb679",
         "fullCanvas": true,
-        "sourceHash": "8297caba9b336533312284b2f6afa90dd432a37d6257e456db37fabd13525a84",
-        "outputHash": "33d20ea204e9eaa2675924bd4c7d768ff1e70f0f0ce28eb71a7e16bfd7c5a3fc",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 224
+            "x": 50,
+            "y": 87.5
           }
         },
-        "runtimeScale": 0.390625
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/slime/render-crawl.mjs"
       }
     },
     {
-      "id": "enemy_raider_walk_05",
-      "label": "enemy_raider_walk_05",
+      "id": "enemy_slime_walk_05",
+      "label": "enemy_slime_walk_05",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_raider_walk_05.png",
+      "path": "runtime/enemies/enemy_slime_walk_05.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 87.5
       },
-      "sourceSheet": "source/rendered2d/production/enemies/enemy_raider_walk_05.png",
+      "sourceSheet": "source/rendered2d/production/slime/enemy_slime_walk_05.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -333,42 +298,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/generated/enemies/rework/raider.png",
-        "crop": [
-          1024,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/slime/master.png",
+        "sourceHash": "0f696cd53e318dcae72ed6f0d0e09d59ae4ee538f567d0ad64a592d40a935ad2",
+        "outputHash": "d7247f2c5543e2bc2967de89da0179fa91c21d8223bf7582aa4d8bcfcf76b9dc",
         "fullCanvas": true,
-        "sourceHash": "8297caba9b336533312284b2f6afa90dd432a37d6257e456db37fabd13525a84",
-        "outputHash": "79dfa831d7ba621133e2cdcecee82999cf0403dbf306b5eabcb43131f91bee74",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 224
+            "x": 50,
+            "y": 87.5
           }
         },
-        "runtimeScale": 0.390625
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/slime/render-crawl.mjs"
       }
     },
     {
-      "id": "enemy_runner_walk_00",
-      "label": "enemy_runner_walk_00",
+      "id": "enemy_crab_walk_00",
+      "label": "enemy_crab_walk_00",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_runner_walk_00.png",
+      "path": "runtime/enemies/enemy_crab_walk_00.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/enemies/enemy_runner_walk_00.png",
+      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_00.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -391,42 +349,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/generated/enemies/rework/runner.png",
-        "crop": [
-          0,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/crab/master.png",
+        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
+        "outputHash": "ceb321ecc12784cafb36aaee62c38f37d768c906646733939a58fe0d2da02069",
         "fullCanvas": true,
-        "sourceHash": "fa9b03da50e3ff05ec511b1cb30e265b82f9566b33a7c1f500e5f1c9c44784f6",
-        "outputHash": "08f0c39193a06be43f44f6bedb419ff99ba7b085378e5aae59ed05cc989e9985",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/crab/render-run.mjs"
       }
     },
     {
-      "id": "enemy_runner_walk_01",
-      "label": "enemy_runner_walk_01",
+      "id": "enemy_crab_walk_01",
+      "label": "enemy_crab_walk_01",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_runner_walk_01.png",
+      "path": "runtime/enemies/enemy_crab_walk_01.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/enemies/enemy_runner_walk_01.png",
+      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_01.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -449,42 +400,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/generated/enemies/rework/runner.png",
-        "crop": [
-          512,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/crab/master.png",
+        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
+        "outputHash": "6b722d93dcdec3f307de3db29e9e483cece46e7637042e120d32ea7ec87c2992",
         "fullCanvas": true,
-        "sourceHash": "fa9b03da50e3ff05ec511b1cb30e265b82f9566b33a7c1f500e5f1c9c44784f6",
-        "outputHash": "6879fe0cd73001496ff50cbeca448adc95703db8828e53b0ec98b3493b1ebcd5",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/crab/render-run.mjs"
       }
     },
     {
-      "id": "enemy_runner_walk_02",
-      "label": "enemy_runner_walk_02",
+      "id": "enemy_crab_walk_02",
+      "label": "enemy_crab_walk_02",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_runner_walk_02.png",
+      "path": "runtime/enemies/enemy_crab_walk_02.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/enemies/enemy_runner_walk_02.png",
+      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_02.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -507,42 +451,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/generated/enemies/rework/runner.png",
-        "crop": [
-          1024,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/crab/master.png",
+        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
+        "outputHash": "5c9470b4e5096cbb9ccbe7654fc203b434f1ecd5214bfe0a966d84cb44b7f18a",
         "fullCanvas": true,
-        "sourceHash": "fa9b03da50e3ff05ec511b1cb30e265b82f9566b33a7c1f500e5f1c9c44784f6",
-        "outputHash": "54968c70e74b980ddac4ab78557256c0e220940a5b3d19d8e1ab915c85303465",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/crab/render-run.mjs"
       }
     },
     {
-      "id": "enemy_runner_walk_03",
-      "label": "enemy_runner_walk_03",
+      "id": "enemy_crab_walk_03",
+      "label": "enemy_crab_walk_03",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_runner_walk_03.png",
+      "path": "runtime/enemies/enemy_crab_walk_03.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/enemies/enemy_runner_walk_03.png",
+      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_03.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -565,42 +502,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/generated/enemies/rework/runner.png",
-        "crop": [
-          0,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/crab/master.png",
+        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
+        "outputHash": "2fa3b418d93642294ffd1912331ec5c7e77fe14b877c25a42f81193846bccafe",
         "fullCanvas": true,
-        "sourceHash": "fa9b03da50e3ff05ec511b1cb30e265b82f9566b33a7c1f500e5f1c9c44784f6",
-        "outputHash": "3040ec88bd85bf8ce73adfee5c25b0d41a25902ab4b9047492dc8a88910290fe",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/crab/render-run.mjs"
       }
     },
     {
-      "id": "enemy_runner_walk_04",
-      "label": "enemy_runner_walk_04",
+      "id": "enemy_crab_walk_04",
+      "label": "enemy_crab_walk_04",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_runner_walk_04.png",
+      "path": "runtime/enemies/enemy_crab_walk_04.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/enemies/enemy_runner_walk_04.png",
+      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_04.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -623,42 +553,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/generated/enemies/rework/runner.png",
-        "crop": [
-          512,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/crab/master.png",
+        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
+        "outputHash": "f1bf8e0f89aee8f5b367836a1254f59cfea806cf87685d487eaab24919a7e94a",
         "fullCanvas": true,
-        "sourceHash": "fa9b03da50e3ff05ec511b1cb30e265b82f9566b33a7c1f500e5f1c9c44784f6",
-        "outputHash": "52e097136147872bad20d8c99f346fc1dc874e7a3acb917236ca64640cfe0d31",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/crab/render-run.mjs"
       }
     },
     {
-      "id": "enemy_runner_walk_05",
-      "label": "enemy_runner_walk_05",
+      "id": "enemy_crab_walk_05",
+      "label": "enemy_crab_walk_05",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_runner_walk_05.png",
+      "path": "runtime/enemies/enemy_crab_walk_05.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/enemies/enemy_runner_walk_05.png",
+      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_05.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -681,42 +604,35 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/generated/enemies/rework/runner.png",
-        "crop": [
-          1024,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/crab/master.png",
+        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
+        "outputHash": "7aaa49d7ac7ffebcd13e095ed9fd93abf7188d71964386f43a76623e3bb7eb06",
         "fullCanvas": true,
-        "sourceHash": "fa9b03da50e3ff05ec511b1cb30e265b82f9566b33a7c1f500e5f1c9c44784f6",
-        "outputHash": "633ba44eb0649397288baad8674cdc0cddcb1350e8c0dff44147c8cc6be5989a",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/crab/render-run.mjs"
       }
     },
     {
-      "id": "enemy_armored_walk_00",
-      "label": "enemy_armored_walk_00",
+      "id": "enemy_bell_walk_00",
+      "label": "enemy_bell_walk_00",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_armored_walk_00.png",
+      "path": "runtime/enemies/enemy_bell_walk_00.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/enemies/enemy_armored_walk_00.png",
+      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_00.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -739,42 +655,37 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/generated/enemies/rework/armored.png",
-        "crop": [
-          0,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/bell/walk-strip.png",
+        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
+        "approvedMaster": "source/rendered2d/production/bell/master.png",
+        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
+        "outputHash": "5423e95150c354d63cbae691cb0be7c1052d3393a5c54f34d9569b8c20b8751c",
         "fullCanvas": true,
-        "sourceHash": "b3197a088605e5edcfca10eaa4604e1e86055cb382e08147f9af600915f37220",
-        "outputHash": "3df9ce7eaea5bb838297ca14ac5a798e4578bd9f96131f6c6ba5352b606b99f4",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
       }
     },
     {
-      "id": "enemy_armored_walk_01",
-      "label": "enemy_armored_walk_01",
+      "id": "enemy_bell_walk_01",
+      "label": "enemy_bell_walk_01",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_armored_walk_01.png",
+      "path": "runtime/enemies/enemy_bell_walk_01.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/enemies/enemy_armored_walk_01.png",
+      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_01.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -797,42 +708,37 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/generated/enemies/rework/armored.png",
-        "crop": [
-          512,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/bell/walk-strip.png",
+        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
+        "approvedMaster": "source/rendered2d/production/bell/master.png",
+        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
+        "outputHash": "2ea3346a80158c3ff9cfca6d778fce9aac210c274718fd59e8f13992037a0ac1",
         "fullCanvas": true,
-        "sourceHash": "b3197a088605e5edcfca10eaa4604e1e86055cb382e08147f9af600915f37220",
-        "outputHash": "d6a5402776ef011e40cb67c7c3773b32300369845c65996587336e36b639bda6",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
       }
     },
     {
-      "id": "enemy_armored_walk_02",
-      "label": "enemy_armored_walk_02",
+      "id": "enemy_bell_walk_02",
+      "label": "enemy_bell_walk_02",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_armored_walk_02.png",
+      "path": "runtime/enemies/enemy_bell_walk_02.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/enemies/enemy_armored_walk_02.png",
+      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_02.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -855,42 +761,37 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/generated/enemies/rework/armored.png",
-        "crop": [
-          1024,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/bell/walk-strip.png",
+        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
+        "approvedMaster": "source/rendered2d/production/bell/master.png",
+        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
+        "outputHash": "127ee18d06e9685bb36eb282629c6ebeed0cfd89851c2b9a10a6b50d4f6e16f8",
         "fullCanvas": true,
-        "sourceHash": "b3197a088605e5edcfca10eaa4604e1e86055cb382e08147f9af600915f37220",
-        "outputHash": "f726b3da43b1ce919dfacd453042619329650172cc9c3b901029124cb6b64bb1",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
       }
     },
     {
-      "id": "enemy_armored_walk_03",
-      "label": "enemy_armored_walk_03",
+      "id": "enemy_bell_walk_03",
+      "label": "enemy_bell_walk_03",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_armored_walk_03.png",
+      "path": "runtime/enemies/enemy_bell_walk_03.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/enemies/enemy_armored_walk_03.png",
+      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_03.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -913,42 +814,37 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/generated/enemies/rework/armored.png",
-        "crop": [
-          0,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/bell/walk-strip.png",
+        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
+        "approvedMaster": "source/rendered2d/production/bell/master.png",
+        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
+        "outputHash": "e7d8c292b58866458408695ecc54b3ad4ea4d8038b40b23bd92775cd7a1139a9",
         "fullCanvas": true,
-        "sourceHash": "b3197a088605e5edcfca10eaa4604e1e86055cb382e08147f9af600915f37220",
-        "outputHash": "02e4c8996823f27738b3c9ec320d1378601658abdd515adc97bd48852f00339d",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
       }
     },
     {
-      "id": "enemy_armored_walk_04",
-      "label": "enemy_armored_walk_04",
+      "id": "enemy_bell_walk_04",
+      "label": "enemy_bell_walk_04",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_armored_walk_04.png",
+      "path": "runtime/enemies/enemy_bell_walk_04.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/enemies/enemy_armored_walk_04.png",
+      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_04.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -971,42 +867,37 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/generated/enemies/rework/armored.png",
-        "crop": [
-          512,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/bell/walk-strip.png",
+        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
+        "approvedMaster": "source/rendered2d/production/bell/master.png",
+        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
+        "outputHash": "6a8e68ef72374e3cc6ca481e0bdb83dbe72e18ab86e74177ad12c1301a244ede",
         "fullCanvas": true,
-        "sourceHash": "b3197a088605e5edcfca10eaa4604e1e86055cb382e08147f9af600915f37220",
-        "outputHash": "ab58d0e0c67476c3462ab7079d6ac8b76a502e13e6f2ca953120850a32f6ba9d",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
       }
     },
     {
-      "id": "enemy_armored_walk_05",
-      "label": "enemy_armored_walk_05",
+      "id": "enemy_bell_walk_05",
+      "label": "enemy_bell_walk_05",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_armored_walk_05.png",
+      "path": "runtime/enemies/enemy_bell_walk_05.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
         "y": 85.41666666666666
       },
-      "sourceSheet": "source/rendered2d/production/enemies/enemy_armored_walk_05.png",
+      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_05.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -1029,27 +920,22 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/generated/enemies/rework/armored.png",
-        "crop": [
-          1024,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/bell/walk-strip.png",
+        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
+        "approvedMaster": "source/rendered2d/production/bell/master.png",
+        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
+        "outputHash": "e6bfca8616a78da446762d9c73fd161f39eebe6e87cec8d37e9fc944c912b42e",
         "fullCanvas": true,
-        "sourceHash": "b3197a088605e5edcfca10eaa4604e1e86055cb382e08147f9af600915f37220",
-        "outputHash": "a96d3887aed4365d8c46b9f778dac5c97f8ba2acc5c470c03f57f564dc4affcb",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 218.66666666666666
+            "x": 50,
+            "y": 85.41666666666666
           }
         },
-        "runtimeScale": 0.390625
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
       }
     },
     {
@@ -4063,122 +3949,6 @@
           "pivot": {
             "x": 164,
             "y": 293.8333333333333
-          }
-        },
-        "runtimeScale": 0.5
-      }
-    },
-    {
-      "id": "enemy_acc_feathers",
-      "label": "enemy_acc_feathers",
-      "category": "enemy-parts",
-      "categoryLabel": "enemy-parts",
-      "path": "runtime/enemy-parts/enemy_acc_feathers.png",
-      "width": 48,
-      "height": 48,
-      "pivot": {
-        "x": 24,
-        "y": 45
-      },
-      "sourceSheet": "source/rendered2d/production/enemy-parts/enemy_acc_feathers.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 48,
-        "h": 48
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 48,
-        "h": 48
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/generated/enemies/accessories_candidate.png",
-        "crop": [
-          1024,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 240,
-        "fullCanvas": false,
-        "sourceHash": "80977223bfe09340701a723924901462e9c5323656ab5cf6e432d686d6056459",
-        "outputHash": "1e007c2a1e9190680d013eedc0c8bad6bff184293a0476db2d11f8bd5d906676",
-        "normalizedCanvas": {
-          "width": 128,
-          "height": 128,
-          "pivot": {
-            "x": 64,
-            "y": 120
-          }
-        },
-        "runtimeScale": 0.375
-      }
-    },
-    {
-      "id": "enemy_acc_banner",
-      "label": "enemy_acc_banner",
-      "category": "enemy-parts",
-      "categoryLabel": "enemy-parts",
-      "path": "runtime/enemy-parts/enemy_acc_banner.png",
-      "width": 72,
-      "height": 72,
-      "pivot": {
-        "x": 36,
-        "y": 67.5
-      },
-      "sourceSheet": "source/rendered2d/production/enemy-parts/enemy_acc_banner.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 72,
-        "h": 72
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 72,
-        "h": 72
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/generated/enemies/accessories_candidate.png",
-        "crop": [
-          0,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 240,
-        "fullCanvas": false,
-        "sourceHash": "80977223bfe09340701a723924901462e9c5323656ab5cf6e432d686d6056459",
-        "outputHash": "73d04830d5105f553175dbfb2b7632770f2b4a57bfc9492b1426f9eef1c569dd",
-        "normalizedCanvas": {
-          "width": 144,
-          "height": 144,
-          "pivot": {
-            "x": 72,
-            "y": 135
           }
         },
         "runtimeScale": 0.5
@@ -16190,7 +15960,7 @@
         "objectBox": null,
         "alphaCutoff": 240,
         "fullCanvas": false,
-        "sourceHash": "aa7024b298438f25bf3058c424085e05f5c6314f94597c03332a13ae3a78c80c",
+        "sourceHash": "cc45f63f6d3215fe154869a9a7ebf4be456b764409479bb3c4a1f4aeee5ca275",
         "outputHash": "d6db40615e8be7c261db50f94a419df79872092e78a5b17d51a4ce25141609e2"
       }
     },
@@ -16240,7 +16010,7 @@
         "alphaCutoff": 240,
         "fullCanvas": false,
         "cropRight": 3,
-        "sourceHash": "aa7024b298438f25bf3058c424085e05f5c6314f94597c03332a13ae3a78c80c",
+        "sourceHash": "cc45f63f6d3215fe154869a9a7ebf4be456b764409479bb3c4a1f4aeee5ca275",
         "outputHash": "bb3003f1b69ccf1d5780c244ee906c5efc174e78f5506909ea4d56176a0f1ac6"
       }
     },
@@ -16289,7 +16059,7 @@
         "objectBox": null,
         "alphaCutoff": 240,
         "fullCanvas": false,
-        "sourceHash": "aa7024b298438f25bf3058c424085e05f5c6314f94597c03332a13ae3a78c80c",
+        "sourceHash": "cc45f63f6d3215fe154869a9a7ebf4be456b764409479bb3c4a1f4aeee5ca275",
         "outputHash": "41159da34ea9de186ad963f5fc2868c04771a07e884551965897793e86c11068"
       }
     },
@@ -16338,57 +16108,8 @@
         "objectBox": null,
         "alphaCutoff": 240,
         "fullCanvas": false,
-        "sourceHash": "aa7024b298438f25bf3058c424085e05f5c6314f94597c03332a13ae3a78c80c",
+        "sourceHash": "cc45f63f6d3215fe154869a9a7ebf4be456b764409479bb3c4a1f4aeee5ca275",
         "outputHash": "2f624e4871a072e6323281901474be6abf55eb24e66cda22e52be4b56abac4b6"
-      }
-    },
-    {
-      "id": "icon_house",
-      "label": "icon_house",
-      "category": "ui/icons",
-      "categoryLabel": "ui/icons",
-      "path": "runtime/ui/icons/icon_house.png",
-      "width": 96,
-      "height": 96,
-      "pivot": {
-        "x": 48,
-        "y": 96
-      },
-      "sourceSheet": "source/rendered2d/production/ui/icons/icon_house.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "base",
-      "provenance": {
-        "source": "source/rendered2d/generated/ui/icons.png",
-        "crop": [
-          0,
-          312,
-          315,
-          312
-        ],
-        "objectBox": null,
-        "alphaCutoff": 240,
-        "fullCanvas": false,
-        "sourceHash": "aa7024b298438f25bf3058c424085e05f5c6314f94597c03332a13ae3a78c80c",
-        "outputHash": "433f08e71b7372bab858a39bfd92ae5739f88684f78c3a647dee5bc23b107eb6"
       }
     },
     {
@@ -16436,7 +16157,7 @@
         "objectBox": null,
         "alphaCutoff": 240,
         "fullCanvas": false,
-        "sourceHash": "aa7024b298438f25bf3058c424085e05f5c6314f94597c03332a13ae3a78c80c",
+        "sourceHash": "cc45f63f6d3215fe154869a9a7ebf4be456b764409479bb3c4a1f4aeee5ca275",
         "outputHash": "38e7fb6a50d367ae9b9d7735fb805b44ba68fa69b3a0bba408d4ebd093a9f1d1"
       }
     },
@@ -16485,7 +16206,7 @@
         "objectBox": null,
         "alphaCutoff": 240,
         "fullCanvas": false,
-        "sourceHash": "aa7024b298438f25bf3058c424085e05f5c6314f94597c03332a13ae3a78c80c",
+        "sourceHash": "cc45f63f6d3215fe154869a9a7ebf4be456b764409479bb3c4a1f4aeee5ca275",
         "outputHash": "2a83385c50542f6c4d69f17682970fcbe3e6be001ef0b413cd15b99a83b33dd4"
       }
     },
@@ -16534,7 +16255,7 @@
         "objectBox": null,
         "alphaCutoff": 240,
         "fullCanvas": false,
-        "sourceHash": "aa7024b298438f25bf3058c424085e05f5c6314f94597c03332a13ae3a78c80c",
+        "sourceHash": "cc45f63f6d3215fe154869a9a7ebf4be456b764409479bb3c4a1f4aeee5ca275",
         "outputHash": "8196397ac03ecd00899ec460b24f0e7c33f3542b0bf59d8d7a80e8432c6980ac"
       }
     },
@@ -16583,7 +16304,7 @@
         "objectBox": null,
         "alphaCutoff": 240,
         "fullCanvas": false,
-        "sourceHash": "aa7024b298438f25bf3058c424085e05f5c6314f94597c03332a13ae3a78c80c",
+        "sourceHash": "cc45f63f6d3215fe154869a9a7ebf4be456b764409479bb3c4a1f4aeee5ca275",
         "outputHash": "8cc13142ad171676c6668877925ad61e74e9b618a10d89e430655f56506bedbb"
       }
     },
@@ -16632,7 +16353,7 @@
         "objectBox": null,
         "alphaCutoff": 240,
         "fullCanvas": false,
-        "sourceHash": "aa7024b298438f25bf3058c424085e05f5c6314f94597c03332a13ae3a78c80c",
+        "sourceHash": "cc45f63f6d3215fe154869a9a7ebf4be456b764409479bb3c4a1f4aeee5ca275",
         "outputHash": "c854b399a7e18ace52ca1dbe428c38b162252586c219b6b19614b1273db7bc80"
       }
     },
@@ -16681,57 +16402,8 @@
         "objectBox": null,
         "alphaCutoff": 240,
         "fullCanvas": false,
-        "sourceHash": "aa7024b298438f25bf3058c424085e05f5c6314f94597c03332a13ae3a78c80c",
+        "sourceHash": "cc45f63f6d3215fe154869a9a7ebf4be456b764409479bb3c4a1f4aeee5ca275",
         "outputHash": "273815541217d548622dd0e3ce1405e2d8c7a400a1243a641c209c2e04695fd9"
-      }
-    },
-    {
-      "id": "icon_shield",
-      "label": "icon_shield",
-      "category": "ui/icons",
-      "categoryLabel": "ui/icons",
-      "path": "runtime/ui/icons/icon_shield.png",
-      "width": 96,
-      "height": 96,
-      "pivot": {
-        "x": 48,
-        "y": 96
-      },
-      "sourceSheet": "source/rendered2d/production/ui/icons/icon_shield.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "base",
-      "provenance": {
-        "source": "source/rendered2d/generated/ui/icons.png",
-        "crop": [
-          946,
-          624,
-          315,
-          311
-        ],
-        "objectBox": null,
-        "alphaCutoff": 240,
-        "fullCanvas": false,
-        "sourceHash": "aa7024b298438f25bf3058c424085e05f5c6314f94597c03332a13ae3a78c80c",
-        "outputHash": "b458bd31d2330d2fc38f073424fe648c199abe30c67c6ad5eff2b4eb45b10dac"
       }
     },
     {
@@ -16779,7 +16451,7 @@
         "objectBox": null,
         "alphaCutoff": 240,
         "fullCanvas": false,
-        "sourceHash": "aa7024b298438f25bf3058c424085e05f5c6314f94597c03332a13ae3a78c80c",
+        "sourceHash": "cc45f63f6d3215fe154869a9a7ebf4be456b764409479bb3c4a1f4aeee5ca275",
         "outputHash": "f6c2178796717451063b01572c039d8011a1530946ac5a104b51643c8d82baa0"
       }
     },
@@ -16828,7 +16500,7 @@
         "objectBox": null,
         "alphaCutoff": 240,
         "fullCanvas": false,
-        "sourceHash": "aa7024b298438f25bf3058c424085e05f5c6314f94597c03332a13ae3a78c80c",
+        "sourceHash": "cc45f63f6d3215fe154869a9a7ebf4be456b764409479bb3c4a1f4aeee5ca275",
         "outputHash": "ae86ec6ecb1048853be19cd74553e7b218e24c8f2be493f328da5275b377c3ab"
       }
     },
@@ -16877,57 +16549,8 @@
         "objectBox": null,
         "alphaCutoff": 240,
         "fullCanvas": false,
-        "sourceHash": "aa7024b298438f25bf3058c424085e05f5c6314f94597c03332a13ae3a78c80c",
+        "sourceHash": "cc45f63f6d3215fe154869a9a7ebf4be456b764409479bb3c4a1f4aeee5ca275",
         "outputHash": "0a7c70f729224bedaa301a155948321c76500b621a965ef4448cb8f5f63b2b5a"
-      }
-    },
-    {
-      "id": "icon_close",
-      "label": "icon_close",
-      "category": "ui/icons",
-      "categoryLabel": "ui/icons",
-      "path": "runtime/ui/icons/icon_close.png",
-      "width": 96,
-      "height": 96,
-      "pivot": {
-        "x": 48,
-        "y": 96
-      },
-      "sourceSheet": "source/rendered2d/production/ui/icons/icon_close.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "base",
-      "provenance": {
-        "source": "source/rendered2d/generated/ui/icons.png",
-        "crop": [
-          946,
-          935,
-          315,
-          312
-        ],
-        "objectBox": null,
-        "alphaCutoff": 240,
-        "fullCanvas": false,
-        "sourceHash": "aa7024b298438f25bf3058c424085e05f5c6314f94597c03332a13ae3a78c80c",
-        "outputHash": "2f1cdd9b77359f7884ed9de287b55a8e79d0fa39823967bc72d5b78d5d2aa591"
       }
     },
     {
@@ -17673,62 +17296,6 @@
       }
     },
     {
-      "id": "panel_tip",
-      "label": "panel_tip",
-      "category": "ui/panels",
-      "categoryLabel": "ui/panels",
-      "path": "runtime/ui/panels/panel_tip.png",
-      "width": 256,
-      "height": 128,
-      "pivot": {
-        "x": 128,
-        "y": 128
-      },
-      "sourceSheet": "source/rendered2d/production/ui/panels/panel_tip.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 256,
-        "h": 128
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 256,
-        "h": 128
-      },
-      "nineSlice": {
-        "top": 40,
-        "right": 40,
-        "bottom": 40,
-        "left": 40,
-        "repeat": 0,
-        "scale": 0.5
-      },
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "base",
-      "provenance": {
-        "source": "source/rendered2d/generated/ui/bright_skins.png",
-        "crop": [
-          861,
-          964,
-          362,
-          148
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": false,
-        "sourceHash": "38c6a50bd539162a88fb1ade6b61416ed095152a8c3b78c48e25fb75a7255ed2",
-        "outputHash": "dfb7bb8a51d1d6679126c5954d750821a082bd6d3dc19723f498b4cd878ebf36"
-      }
-    },
-    {
       "id": "panel_anchored_tip",
       "label": "panel_anchored_tip",
       "category": "ui/panels",
@@ -17841,55 +17408,6 @@
       }
     },
     {
-      "id": "button_night_round",
-      "label": "button_night_round",
-      "category": "ui/buttons",
-      "categoryLabel": "ui/buttons",
-      "path": "runtime/ui/buttons/button_night_round.png",
-      "width": 384,
-      "height": 384,
-      "pivot": {
-        "x": 192,
-        "y": 384
-      },
-      "sourceSheet": "source/rendered2d/production/ui/buttons/button_night_round.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 384,
-        "h": 384
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 384,
-        "h": 384
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "base",
-      "provenance": {
-        "source": "source/ui/circular-footer/round-button-and-shield.png",
-        "crop": [
-          90,
-          90,
-          700,
-          707
-        ],
-        "objectBox": null,
-        "alphaCutoff": 16,
-        "fullCanvas": false,
-        "sourceHash": "cb2bf0ef9b20e66472d720856f46e839915dd2b959c4070daf2f5874dcba3185",
-        "outputHash": "7278888532e2b218c3685e8c60cd22f4defd5393ad07a2ac5b29401a1a82dab1"
-      }
-    },
-    {
       "id": "icon_night_shield",
       "label": "icon_night_shield",
       "category": "ui/icons",
@@ -17985,55 +17503,6 @@
         "fullCanvas": false,
         "sourceHash": "676be3d0def931b92a35aad8d89bb396de5480cd54165f139179f568fa840b0b",
         "outputHash": "ea6145aab33d6598edf26ee1b6e94edb2e20f5418d927444e21ee7984179b3bc"
-      }
-    },
-    {
-      "id": "icon_crowned_heart",
-      "label": "icon_crowned_heart",
-      "category": "ui/icons",
-      "categoryLabel": "ui/icons",
-      "path": "runtime/ui/icons/icon_crowned_heart.png",
-      "width": 128,
-      "height": 128,
-      "pivot": {
-        "x": 64,
-        "y": 128
-      },
-      "sourceSheet": "source/rendered2d/production/ui/icons/icon_crowned_heart.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "base",
-      "provenance": {
-        "source": "source/ui/night-controls/gold-button-and-heart.png",
-        "crop": [
-          1064,
-          140,
-          527,
-          623
-        ],
-        "objectBox": null,
-        "alphaCutoff": 16,
-        "fullCanvas": false,
-        "sourceHash": "676be3d0def931b92a35aad8d89bb396de5480cd54165f139179f568fa840b0b",
-        "outputHash": "f0e004e02286aee8916bbe79d296cffb682b545b5b1417a8d67a98813ffa3cec"
       }
     },
     {
@@ -20283,251 +19752,6 @@
         "fullCanvas": true,
         "sourceHash": "5eb4af8689b60a7453cf38e8f6f69f1806f4e7b676a61f6ff1125901d58956fc",
         "outputHash": "b784b13fa51bf32d04cf7000904a2e0ff6d0daf9cba914e47dea23dad5e7329d"
-      }
-    },
-    {
-      "id": "fx_impact_slow_1",
-      "label": "fx_impact_slow_1",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_impact_slow_1.png",
-      "width": 80,
-      "height": 80,
-      "pivot": {
-        "x": 40,
-        "y": 40
-      },
-      "sourceSheet": "source/rendered2d/production/effects/fx_impact_slow_1.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_impact_slow",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/feedback134/fx_impact_slow_1.png",
-        "crop": [
-          0,
-          0,
-          80,
-          80
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "50a668482a138fd42ea083dcdcbbb126ff4cdb2a54ace1d2ee71c6f44e4ec6c4",
-        "outputHash": "23895dd98927ef5cdc30810846743b9d2a60e9a2099ed7d7c86e7033d3d5f5e2"
-      }
-    },
-    {
-      "id": "fx_impact_slow_2",
-      "label": "fx_impact_slow_2",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_impact_slow_2.png",
-      "width": 80,
-      "height": 80,
-      "pivot": {
-        "x": 40,
-        "y": 40
-      },
-      "sourceSheet": "source/rendered2d/production/effects/fx_impact_slow_2.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_impact_slow",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/feedback134/fx_impact_slow_2.png",
-        "crop": [
-          0,
-          0,
-          80,
-          80
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "2c07aa9baf823b2df8740143d491e9a81a7ea1d04ac7816b388a23a6a6390551",
-        "outputHash": "1aacbe5723940ee4e9882c8423fe9538f97ce9a89f2fcbfe9f8294b59e39c165"
-      }
-    },
-    {
-      "id": "fx_impact_slow_3",
-      "label": "fx_impact_slow_3",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_impact_slow_3.png",
-      "width": 80,
-      "height": 80,
-      "pivot": {
-        "x": 40,
-        "y": 40
-      },
-      "sourceSheet": "source/rendered2d/production/effects/fx_impact_slow_3.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_impact_slow",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/feedback134/fx_impact_slow_3.png",
-        "crop": [
-          0,
-          0,
-          80,
-          80
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "bd9181155a0e64ac6a267361bf45c40839b0723adf2f893ef20973eec1a3bf35",
-        "outputHash": "8d6a57bc72860f333bcef4484e3ef67e88fcdad76757f9e53b78c6170f0764b6"
-      }
-    },
-    {
-      "id": "fx_impact_slow_4",
-      "label": "fx_impact_slow_4",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_impact_slow_4.png",
-      "width": 80,
-      "height": 80,
-      "pivot": {
-        "x": 40,
-        "y": 40
-      },
-      "sourceSheet": "source/rendered2d/production/effects/fx_impact_slow_4.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_impact_slow",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/feedback134/fx_impact_slow_4.png",
-        "crop": [
-          0,
-          0,
-          80,
-          80
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "9ee3613232ffaa86b6045e2234e4e8497093e99fc21a6e8c507dbd7d67509291",
-        "outputHash": "dcea2963aad28b4c1df170b9c999ee11251c48ed48053796dc758567af5363dc"
-      }
-    },
-    {
-      "id": "fx_impact_slow_5",
-      "label": "fx_impact_slow_5",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_impact_slow_5.png",
-      "width": 80,
-      "height": 80,
-      "pivot": {
-        "x": 40,
-        "y": 40
-      },
-      "sourceSheet": "source/rendered2d/production/effects/fx_impact_slow_5.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_impact_slow",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/feedback134/fx_impact_slow_5.png",
-        "crop": [
-          0,
-          0,
-          80,
-          80
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "6c1809626a90ce599fa0a93cb16e9c5d7ac51f19ea080a2a13a78e5966b454fc",
-        "outputHash": "a383ba13f0a266484628cbb046a22448f0a08609e0f675d4efdb5a1059ad206f"
       }
     },
     {
@@ -27193,17 +26417,17 @@
       {
         "id": "enemy_raider_walk",
         "frameIds": [
-          "enemy_raider_walk_00",
-          "enemy_raider_walk_01",
-          "enemy_raider_walk_02",
-          "enemy_raider_walk_03",
-          "enemy_raider_walk_04",
-          "enemy_raider_walk_05"
+          "enemy_slime_walk_00",
+          "enemy_slime_walk_01",
+          "enemy_slime_walk_02",
+          "enemy_slime_walk_03",
+          "enemy_slime_walk_04",
+          "enemy_slime_walk_05"
         ],
         "frameCount": 6,
         "fps": 9,
         "loop": true,
-        "restFrame": "enemy_raider_walk_00",
+        "restFrame": "enemy_slime_walk_00",
         "category": "enemies",
         "mapping": "enemy_raider",
         "canvas": {
@@ -27216,22 +26440,22 @@
         },
         "clock": "battle",
         "trimPolicy": "atlas_trim_restore_source_canvas",
-        "stridePixels": 31.25
+        "stridePixels": 47.202750000000016
       },
       {
         "id": "enemy_runner_walk",
         "frameIds": [
-          "enemy_runner_walk_00",
-          "enemy_runner_walk_01",
-          "enemy_runner_walk_02",
-          "enemy_runner_walk_03",
-          "enemy_runner_walk_04",
-          "enemy_runner_walk_05"
+          "enemy_crab_walk_00",
+          "enemy_crab_walk_01",
+          "enemy_crab_walk_02",
+          "enemy_crab_walk_03",
+          "enemy_crab_walk_04",
+          "enemy_crab_walk_05"
         ],
         "frameCount": 6,
         "fps": 9,
         "loop": true,
-        "restFrame": "enemy_runner_walk_00",
+        "restFrame": "enemy_crab_walk_00",
         "category": "enemies",
         "mapping": "enemy_runner",
         "canvas": {
@@ -27244,22 +26468,22 @@
         },
         "clock": "battle",
         "trimPolicy": "atlas_trim_restore_source_canvas",
-        "stridePixels": 35.41666666666667
+        "stridePixels": 48.3284117647059
       },
       {
         "id": "enemy_armored_walk",
         "frameIds": [
-          "enemy_armored_walk_00",
-          "enemy_armored_walk_01",
-          "enemy_armored_walk_02",
-          "enemy_armored_walk_03",
-          "enemy_armored_walk_04",
-          "enemy_armored_walk_05"
+          "enemy_bell_walk_00",
+          "enemy_bell_walk_01",
+          "enemy_bell_walk_02",
+          "enemy_bell_walk_03",
+          "enemy_bell_walk_04",
+          "enemy_bell_walk_05"
         ],
         "frameCount": 6,
         "fps": 9,
         "loop": true,
-        "restFrame": "enemy_armored_walk_00",
+        "restFrame": "enemy_bell_walk_00",
         "category": "enemies",
         "mapping": "enemy_armored",
         "canvas": {
@@ -27272,7 +26496,7 @@
         },
         "clock": "battle",
         "trimPolicy": "atlas_trim_restore_source_canvas",
-        "stridePixels": 25
+        "stridePixels": 39.5222142857143
       },
       {
         "id": "enemy_boar_walk",
@@ -28316,32 +27540,6 @@
         "restFrame": "fx_impact_stone_1",
         "category": "effects",
         "mapping": "stone",
-        "canvas": {
-          "w": 80,
-          "h": 80
-        },
-        "pivot": {
-          "x": 40,
-          "y": 40
-        },
-        "clock": "scene_visual_or_battle",
-        "trimPolicy": "atlas_trim_restore_source_canvas"
-      },
-      {
-        "id": "fx_impact_slow",
-        "frameIds": [
-          "fx_impact_slow_1",
-          "fx_impact_slow_2",
-          "fx_impact_slow_3",
-          "fx_impact_slow_4",
-          "fx_impact_slow_5"
-        ],
-        "frameCount": 5,
-        "fps": 24,
-        "loop": false,
-        "restFrame": "fx_impact_slow_1",
-        "category": "effects",
-        "mapping": "slow",
         "canvas": {
           "w": 80,
           "h": 80

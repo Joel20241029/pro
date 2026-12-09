@@ -39,7 +39,6 @@ icon_build
 icon_family
 icon_food
 icon_heart
-icon_house
 icon_logging
 icon_population
 icon_shield

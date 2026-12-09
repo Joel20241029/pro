@@ -9,7 +9,7 @@ export const STARTER_LESSONS = [
 export type StarterTarget = "start" | "families" | "factory" | "tower" | "tactics" | "build" | "people";
 
 export const VILLAGE_TIPS = {
-    firstNight: "三项能力都准备好了。点「开始守夜」看今晚来敌，准备好再出战。",
+    firstNight: "三项能力都准备好了。\n点「开始守夜」看今晚来敌，\n准备好再出战。",
     cast: "怪物已进塔的射程。点战技可以让防塔在这一段打得更快。",
     build: "守夜奖励能用来建塔或升级。先选一个空塔位，再看花费。",
     family: "家庭里可以迎接孩子。孩子成年后，村里才有新的劳动力。",

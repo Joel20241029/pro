@@ -8,7 +8,6 @@ import { WechatPlatform } from "../../platform/WechatPlatform";
 import { SpriteFrames } from "../SpriteFrames";
 import { UiWidgets } from "../UiWidgets";
 import type { TowerKind } from "../../config/DefenseConfig";
-import type { ExpeditionRoute } from "../../config/ExpeditionConfig";
 import type { PanelHelpText } from "../PanelHelp";
 import type { HeroDrawCue } from "../../config/AudioConfig";
 /** 二次确认只保存本次操作的展示报价。实际扣费仍由原命令校验和提交。 */
@@ -41,7 +40,6 @@ export type Panel = {
     heroRevealedSerial?: number;
     /** 候选高亮只保存在打开的面板，战斗或存档以实际提交结果为准。 */
     preview?: string;
-    expeditionRoute?: ExpeditionRoute;
     pendingChoice?: { accepted: (state: GameState) => boolean; back: Panel };
     spend?: SpendDetails & { commit: () => void };
     /** 仅本次面板进入的条目身份顺序，不进入存档。 */
@@ -90,7 +88,6 @@ export interface PanelContext {
     close(): void;
     send(command: Command, keep?: boolean): void;
     confirmSpend(details: SpendDetails, commit: () => void): void;
-    claimExpedition(coin: Laya.Sprite): void;
     modal(title: string, subtitle: string, close?: boolean, size?: {
         width: number;
         height: number;

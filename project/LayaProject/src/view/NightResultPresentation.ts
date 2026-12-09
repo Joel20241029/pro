@@ -7,7 +7,6 @@ import { GameState } from "../game/GameState";
 import { tacticRevealed } from "../game/Tactics";
 import { economy } from "../game/VillageQueries";
 import { JOB_NAMES } from "../game/VillageJobs";
-import { expeditionClaimQuote } from "../game/Expedition";
 import { itemDefinition } from "../config/ShopConfig";
 import { C } from "./UiTheme";
 import { GameHud } from "./GameHud";
@@ -31,7 +30,6 @@ const RAISED_FLIGHT_SECONDS = MOTION.grow + MOTION.hold + MOTION.flight;
 type FlightPoint = { x: number; y: number; size: number };
 type RewardFlight = { icon: string; source: FlightPoint; raised: FlightPoint; elapsed: number | null };
 type DailyFlight = RewardFlight & { kind: TaskKind; date: string };
-type ExpeditionFlight = RewardFlight & { run: number; departedAfter: number; coins: boolean };
 type Stage = "impact" | "summary" | "collect" | "unlock" | "tactic";
 
 /** 结算、解锁与领取飞行只展示已提交的结果。 */
@@ -42,7 +40,6 @@ export class NightResultPresentation {
     private result: NightResult | null = null;
     private featureUnlock = -1;
     private dailyFlight: DailyFlight | null = null;
-    private expeditionFlight: ExpeditionFlight | null = null;
     private newTactic: TacticDefinition | null = null;
     private phase: Stage | null = null;
     private elapsed = 0;
@@ -64,7 +61,6 @@ export class NightResultPresentation {
 
     reset() {
         this.dailyFlight = null;
-        this.expeditionFlight = null;
         this.featureUnlock = -1;
         this.lastResult = null; this.result = null; this.phase = null; this.box = null; this.sources = []; this.newTactic = null;
         this.hideFlights();
@@ -77,13 +73,6 @@ export class NightResultPresentation {
         if (flight && flight.elapsed === null && !game.saves.pending) {
             if (s && activeDailyTasks(s, flight.date)?.tasks.some(task => task.kind === flight.kind && task.claimed)) flight.elapsed = 0;
             else this.dailyFlight = null;
-        }
-        const expedition = this.expeditionFlight;
-        if (expedition && expedition.elapsed === null && !game.saves.pending) {
-            const trip = s?.expedition;
-            if (s?.run === expedition.run && !game.error && (!trip || (trip.departedAfter === expedition.departedAfter && !trip.remaining)))
-                expedition.elapsed = 0;
-            else this.expeditionFlight = null;
         }
         const battle = game.presentationBattle;
         if (!s || game.battle || game.saves.pending || !battle?.outcome || battle === this.lastResult || battle.base.run !== s.run) return;
@@ -114,7 +103,6 @@ export class NightResultPresentation {
             rewardDie: battle.base.night?.rewardDie, patrol: battle.patrol ?? undefined, recap };
         this.featureUnlock = SIDE_FEATURES.findIndex(feature => {
             const threshold = FEATURE_WINS[feature.panel];
-            if (feature.panel === "expedition") return battle.base.completed < threshold && threshold <= s.completed;
             return battle.base.legacy.bestNight < threshold && threshold <= s.legacy.bestNight;
         });
         this.newTactic = TACTICS.find(t => !tacticRevealed(battle.base, t.id) && tacticRevealed(s, t.id)) ?? null;
@@ -132,19 +120,6 @@ export class NightResultPresentation {
         this.dailyFlight = { kind, date, icon: itemDefinition(task.reward)!.icon, source: this.center(icon), raised: this.center(box), elapsed: null };
         game.claimTask(kind, date);
         if (this.dailyFlight?.elapsed === null && !game.saves.pending) this.dailyFlight = null;
-    }
-
-    claimExpedition(game: GameSession, icon: Laya.Sprite) {
-        const s = game.state, trip = s?.expedition;
-        if (this.expeditionFlight || !s || !trip?.remaining || game.saves.pending) return;
-        const reward = expeditionClaimQuote(s);
-        if (!reward) return;
-        const source = this.center(icon), plaque = icon.parent?.parent as Laya.Sprite | undefined;
-        this.expeditionFlight = { run: s.run, departedAfter: trip.departedAfter, coins: typeof reward !== "string",
-            icon: typeof reward === "string" ? itemDefinition(reward)!.icon : "icon_coin",
-            source, raised: plaque?.width && plaque.height ? this.center(plaque) : source, elapsed: null };
-        game.command({ type: "CLAIM_EXPEDITION" });
-        if (this.expeditionFlight?.elapsed === null && !game.saves.pending) this.expeditionFlight = null;
     }
 
     draw(ctx: PanelContext, safeHeight: number): boolean {
@@ -166,16 +141,13 @@ export class NightResultPresentation {
 
     advance(seconds: number, patrolImpactPlaying = false, enemyDeathsPlaying = false) {
         this.hideFlights();
-        const flight = this.dailyFlight;
-        const expedition = this.expeditionFlight;
-        const reward = expedition && expedition.elapsed !== null ? expedition : flight;
+        const reward = this.dailyFlight;
         if (reward && reward.elapsed !== null) {
-            const target = reward === expedition && expedition.coins ? this.hud.coinIcon : this.hud.featureTarget("BackpackButton");
+            const target = this.hud.featureTarget("BackpackButton");
             if (target && reward.elapsed < RAISED_FLIGHT_SECONDS) {
                 this.raisedFlight(0, reward.icon, reward.source, target, reward.raised, MOTION.gainPeak, reward.elapsed);
                 reward.elapsed += seconds;
-            } else if (reward === expedition) this.expeditionFlight = null;
-            else this.dailyFlight = null;
+            } else this.dailyFlight = null;
         }
         if (this.phase === "impact") {
             if (this.result) {

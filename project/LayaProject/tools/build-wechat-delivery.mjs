@@ -6,8 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { prepareNativeSubpackages } from '../../../res/tools/prepare-native-subpackages.mjs';
 
 const [version, workPath, laya, extra] = process.argv.slice(2);
-if (!/^1\.0\.\d+$/.test(version ?? '') || !workPath || !laya || extra !== undefined)
-    throw new Error('用法：node tools/build-wechat-delivery.mjs <版本> <Downloads任务目录> <Laya CLI>');
+// 新体验版用四位序号，显式历史版本仍可回放导出。
+if (!/^1\.(?:0\.\d+|1\.\d{4})$/.test(version ?? '') || !workPath || !laya || extra !== undefined)
+    throw new Error('用法：node tools/build-wechat-delivery.mjs <1.1.xxxx> <Downloads任务目录> <Laya CLI>');
 const work = path.resolve(workPath);
 if (!work.startsWith('/Users/happyelements/Downloads/')) throw new Error('构建中间文件放在 Downloads');
 const source = fileURLToPath(new URL('..', import.meta.url)), repository = path.resolve(source, '../..');

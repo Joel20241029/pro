@@ -1,5 +1,5 @@
 import { FACTORY_NAME, SEWING } from "../../config/RuleConfig";
-import { GameState, isAvailableAdult } from "../../game/GameState";
+import { GameState, isWorkingAdult } from "../../game/GameState";
 import { sewingSlots, upgradeCost, upgradeUnavailableReason } from "../../game/Growth";
 import { economy } from "../../game/VillageQueries";
 import { actionHintsBlocked, jobVacancyHints } from "../ActionHints";
@@ -15,7 +15,7 @@ const FACTORY_VIEW = { top: 117, profile: 177, gap: 14, status: 114, workers: 83
 
 export function drawFactoryPanel(ctx: PanelContext, state: GameState, page: Panel, available: number) {
     const { level } = state.factory;
-    const workers = state.people.filter(p => p.job === "SEWING" && isAvailableAdult(state, p));
+    const workers = state.people.filter(p => p.job === "SEWING" && isWorkingAdult(p));
     const v = FACTORY_VIEW, slots = sewingSlots(level);
     const cost = upgradeCost("FACTORY", level), reason = upgradeUnavailableReason(state, cost), blocked = actionHintsBlocked(ctx.game);
     const content = v.profile + v.status + v.workers + 2 * v.gap;

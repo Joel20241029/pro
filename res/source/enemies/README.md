@@ -9,6 +9,4 @@
 | prepared/ | 同行统一缩放、单元格中心对齐、脚底配准后的 96×96 制作输入；不是手绘母版 |
 | production-brief.md | 可继续生成与调整的制作要求；来源哈希见上层 generation_records.json |
 
-运行配方在 `../asset_recipe.json`，原生预制体在 `../../editor/BuildingWorkshop/assets/enemyAuthoring/prefabs/`。不得直接覆盖图集后丢弃母版。
-
-重建顺序：执行 `node res/tools/prepare-enemy-sources.mjs`，必要时在 Laya 中编辑并保存对应 .lh，再执行 `build-resources.mjs --work <Downloads内目录> --sync`。母版采用显式 alpha≥240 导入以剔除半透明光晕；运行图集只裁掉完全透明外圈，两个步骤不同。
+本目录记录历史两层怪物方案。现行怪物从高清二维制作源、运行配方和原生预制体构建，入口见[资源总说明](../../README.md)。

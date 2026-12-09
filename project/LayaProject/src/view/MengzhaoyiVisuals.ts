@@ -2,7 +2,7 @@ import { MENGZHAOYI as C, MENGZHAOYI_TOTEM as T } from "../config/MengzhaoyiHero
 import { RULE } from "../config/RuleConfig";
 import { enemyPoint } from "../game/BattleRoad";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
-import { battleActorScale, drawBattleRange, projectBattlePoint } from "./BattleProjection";
+import { battleActorScale, drawBattleCircle, projectBattlePoint } from "./BattleProjection";
 import { HERO_NIGHT_WALK_CYCLE_DISTANCE, WORLD_ART } from "./config/WorldArtConfig";
 import { villageActorScale, type GameLayout } from "./GameLayout";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
@@ -68,7 +68,7 @@ export class MengzhaoyiVisuals {
             this.ground = undefined;
             return [];
         }
-        const height = WORLD_ART.villageActor.standingHeight;
+        const height = WORLD_ART.heroStandingHeight;
         const width = this.art.widthForVisibleHeight(C.portrait, height);
         const at = actor ? projectBattlePoint(layout, actor.position) : this.stroll.position(layout);
         const scale = actor ? battleActorScale(layout, actor.position.y) : villageActorScale(layout, at.y);
@@ -130,8 +130,8 @@ export class MengzhaoyiVisuals {
             if (totem.kind !== "wave") {
                 const buff = totem.kind === "buff", color = buff ? "#92e273" : "#80ddfb";
                 this.range.graphics.clear();
-                drawBattleRange(this.range.graphics, layout, totem.at, T.radius, buff ? "rgba(116,212,82,.14)" : "rgba(97,196,251,.17)", color, 1.6);
-                drawBattleRange(this.range.graphics, layout, totem.at, T.radius * (.35 + .64 * phase), null, color, 1.2);
+                drawBattleCircle(this.range.graphics, layout, totem.at, T.radius, buff ? "rgba(116,212,82,.14)" : "rgba(97,196,251,.17)", color, 1.6);
+                drawBattleCircle(this.range.graphics, layout, totem.at, T.radius * (.35 + .64 * phase), null, color, 1.2);
                 this.range.visible = true;
                 depth.push({ id: this.range.name, node: this.range, y: foot.y, ground: true });
             }

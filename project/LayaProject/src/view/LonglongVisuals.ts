@@ -63,7 +63,7 @@ export class LonglongVisuals {
             return [];
         }
 
-        const height = WORLD_ART.villageActor.standingHeight;
+        const height = WORLD_ART.heroStandingHeight;
         const width = this.art.widthForVisibleHeight(C.portrait, height);
         const at = hero ? projectBattlePoint(layout, hero.position) : this.stroll.position(layout);
         const scale = hero ? battleActorScale(layout, hero.position.y) : villageActorScale(layout, at.y);

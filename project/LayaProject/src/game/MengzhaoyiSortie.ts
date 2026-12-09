@@ -1,8 +1,9 @@
 import { HERO } from "../config/HeroConfig";
-import { MENGZHAOYI, MENGZHAOYI_TOTEM as T, type MengzhaoyiTotemKind } from "../config/MengzhaoyiHeroConfig";
+import { MENGZHAOYI, MENGZHAOYI_TOTEM as T, type MengzhaoyiTotemKind, type MengzhaoyiTotemRule } from "../config/MengzhaoyiHeroConfig";
 import { walkDirection, type WalkDirection } from "../view/VillagerAppearance";
 import type { Enemy } from "./BattleSimulation";
 import type { BattleRoad, RoadPoint } from "./BattleRoad";
+import { findTotemSite, type TotemOccupant } from "./BattleTotemPlacement";
 import { zhaoAirborne } from "./DeliverySortie";
 import { appearanceSeed } from "./EnemySeed";
 import { ENEMIES, RULE } from "./GameConfig";
@@ -37,17 +38,21 @@ export class MengzhaoyiSortie implements FieldActor {
     readonly fieldReleaseDelay: number;
     readonly poseTicks: number;
     private attack: Throw | null = null;
+    private pendingTotem: MengzhaoyiTotemKind | null = null;
     private nextPulse = 0;
     private readonly random: SeededRandom;
 
     constructor(readonly damage: number, private readonly road: BattleRoad, seed: number, day: number,
-        private readonly pace: number, private readonly baseFieldSpeed: number) {
+        private readonly pace: number, private readonly baseFieldSpeed: number, private readonly totemRule: MengzhaoyiTotemRule = T.rule) {
         this.fieldReleaseDelay = this.realTicks(MENGZHAOYI.shot.windup);
         this.poseTicks = this.realTicks(MENGZHAOYI.shot.pose);
         this.random = new SeededRandom(appearanceSeed(T.randomDomain, seed, day));
     }
 
     get fieldSpeed() { return this.baseFieldSpeed * this.fieldMoveScale; }
+    get searchesTotemSite() { return this.totemRule !== T.rule; }
+    get awaitingTotemSite() { return this.pendingTotem !== null; }
+    get reservesSummonSite() { return this.totemRule === T.placementRule; }
     fieldBusy(tick: number) { return this.attack !== null && tick < this.attack.finish; }
     fieldImpactDelay() { return (this.fieldReleaseDelay + ticks(MENGZHAOYI.shot.flight)) * RULE.step; }
     fieldContact(tick: number): FieldContact | undefined {
@@ -64,6 +69,17 @@ export class MengzhaoyiSortie implements FieldActor {
 
     slowAt(enemy: Enemy, at: RoadPoint, tick: number) {
         return this.inTotem("slow", at, tick) ? (ENEMIES[enemy.kind].boss ? T.slow.boss : T.slow.ordinary) : 0;
+    }
+
+    placePendingTotem(tick: number, occupants: readonly TotemOccupant[]) {
+        if (this.pendingTotem) {
+            const at = findTotemSite(this.road, this.position, this.direction === "LEFT" ? 1 : -1,
+                [{ at: this.position, large: false }, ...occupants], this.reservesSummonSite);
+            if (at) {
+                this.placeTotem(this.pendingTotem, at, tick);
+                this.pendingTotem = null;
+            }
+        }
     }
 
     advanceTotem(tick: number, targets: readonly HeroTarget[]): MengzhaoyiHit | null {
@@ -112,7 +128,7 @@ export class MengzhaoyiSortie implements FieldActor {
             if (target) {
                 target.enemy.hp -= egg.damage;
                 result = { type: "mengzhaoyiHit", at: target.at, hurt: [{ ...target.enemy }], tick, source: "egg" };
-                if (!this.totem && this.random.range(100) < T.chance) this.plant(tick);
+                if (!this.totem && !this.pendingTotem && this.random.range(100) < T.chance) this.plant(tick);
             }
         }
         if (this.attack && tick < this.attack.finish) {
@@ -154,10 +170,19 @@ export class MengzhaoyiSortie implements FieldActor {
     }
 
     private plant(tick: number) {
-        const kind = T.kinds[this.random.range(T.kinds.length)], start = tick + 1;
-        // 固定在施法时脚边，离开范围只失去当前增益。半个路边净宽留给图腾，避免遮住投手。
+        const kind = T.kinds[this.random.range(T.kinds.length)];
+        if (this.searchesTotemSite) {
+            // 保留这次命中的抽选，下一步能落地后才开始计算有效时间。
+            this.pendingTotem = kind;
+            return;
+        }
+        // V1 已开夜保留原脚边位置，确保历史结算和行动能重演。
         const x = this.position.x + (this.direction === "LEFT" ? 1 : -1) * footprint.halfWidth;
-        this.totem = { at: { x, y: this.position.y }, kind, start, end: start + this.realTicks(T.seconds) };
+        this.placeTotem(kind, { x, y: this.position.y }, tick + 1);
+    }
+
+    private placeTotem(kind: MengzhaoyiTotemKind, at: RoadPoint, start: number) {
+        this.totem = { at, kind, start, end: start + this.realTicks(T.seconds) };
         this.nextPulse = start + this.realTicks(T.wave.firstPulse);
     }
 

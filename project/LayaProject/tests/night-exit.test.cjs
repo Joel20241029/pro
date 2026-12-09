@@ -121,6 +121,7 @@ test('historic day or returned night keeps planned monsters and upgrades its wav
         applyCommand(night, { type: 'NIGHT' });
         if (prior === WAVE_RHYTHM.sustainedCombat) night.night.heroFieldRules = HERO_FIELD.stableRules;
         delete night.night.heroMovementRules;
+        delete night.night.heroRepositionRules;
         const { game, open } = session(night);
         assert.deepEqual(game.state.wave, night.wave);
         assert.equal(game.state.night.heroFieldRules, night.night.heroFieldRules);

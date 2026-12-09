@@ -10,7 +10,7 @@ export function spend(s: GameState, coins: number) {
     requireRule(s.coins >= coins, `还缺 ${coins - s.coins} 尔币`);
     s.coins -= coins;
 }
-export function earnCoins(s: GameState, coins: number) {
+export function earnCoins(s: Pick<GameState, "coins">, coins: number) {
     requireRule(Number.isSafeInteger(s.coins + coins) && coins >= 0, "尔币已达安全范围");
     s.coins += coins;
 }

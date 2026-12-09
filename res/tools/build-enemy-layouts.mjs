@@ -45,16 +45,9 @@ export function buildEnemyLayouts(root) {
             const bodyId = textures.get(body.texture?._$uuid), offset = point(body);
             if (!bodyId || !frames.has(bodyId) || body.width !== 96 || body.height !== 96 || body.visible === false || Math.abs(offset.x) > 24 || Math.abs(offset.y) > 24) throw new Error('怪物主体布局非法:' + kind);
             if (bodyId !== clip.frameIds[i]) throw new Error('编辑器帧序与动画清单不一致:' + kind);
-            const parts = {}, bodyIndex = frame._$child.indexOf(body);
-            for (const [index, layer] of frame._$child.entries()) {
-                if (['Body', 'HeadSocket', 'BackSocket'].includes(layer.name)) continue;
-                const id = textures.get(layer.texture?._$uuid), at = point(layer);
-                if (!id?.startsWith('enemy_acc_') || !frames.has(id) || layer.name !== 'Accessory_' + id.slice('enemy_acc_'.length) || parts[id] || layer.visible !== false || !Number.isFinite(layer.width) || layer.width <= 0 || layer.width > 192 || layer.height !== layer.width || Math.abs(at.x) > 192 || Math.abs(at.y) > 192) throw new Error('怪物配饰布局非法:' + kind + '/' + layer.name);
-                parts[id] = { ...at, width: layer.width, height: layer.height, behind: index < bodyIndex };
-            }
             point(child(frame, 'HeadSocket')); point(child(frame, 'BackSocket'));
-            if (frame._$child.length !== Object.keys(parts).length + 3) throw new Error('怪物配饰或挂点重复/缺失:' + kind);
-            poses.push({ body: bodyId, ...offset, parts });
+            if (frame._$child.length !== 3) throw new Error('怪物帧含旧配饰或重复节点:' + kind);
+            poses.push({ body: bodyId, ...offset, parts: {} });
         }
         definitions[kind] = { canvas: 96, foot, shadow, fps: clip.fps, stride: clip.stridePixels * 96 / clip.canvas.w, frames: poses };
         hashes[kind] = crypto.createHash('sha256').update(raw).digest('hex');

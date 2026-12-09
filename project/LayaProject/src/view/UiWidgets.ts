@@ -116,9 +116,9 @@ export class UiWidgets {
         text.wordWrap = false; text.overflow = Laya.Text.SHRINK;
     }
     /** 操作提醒放在图文层上，按压时跟随按钮，尺寸由 HUD 和面板共用。 */
-    actionBadge(button: Laya.Sprite, name: string) {
+    actionBadge(button: Laya.Sprite, name: string, { size, inset }: { size: number; inset: number } = HUD.actionDot) {
         // 地图热点直接承载提醒，常规按钮仍随面层一起按压。
-        const face = (button.getChildByName("buttonFace") || button) as Laya.Sprite, { size, inset } = HUD.actionDot;
+        const face = (button.getChildByName("buttonFace") || button) as Laya.Sprite;
         const badge = this.image(face, "icon_action_dot", button.width - inset - size / 2, inset - size / 2, size);
         badge.name = name;
         return badge;

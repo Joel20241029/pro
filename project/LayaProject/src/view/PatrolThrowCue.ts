@@ -1,4 +1,4 @@
-import { battleActorScale, battleRangePoints, battleScreenX, projectBattlePoint, unprojectBattlePoint } from "./BattleProjection";
+import { battleActorScale, battleScreenX, drawBattleCircle, projectBattlePoint, unprojectBattlePoint } from "./BattleProjection";
 import { PATROL } from "../config/PatrolConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import type { RoadPoint } from "../game/BattleRoad";
@@ -7,6 +7,7 @@ import { patrolArc } from "../game/PatrolSpin";
 import type { GameLayout } from "./GameLayout";
 import type { SpriteFrames } from "./SpriteFrames";
 import { HUD } from "./config/HudConfig";
+import { C } from "./UiTheme";
 
 // 矮寨门横梁距门脚约 53 逻辑像素，炮身转轴、射击起点和起手区均以这里为准。
 export const RAPID_ROOF_LIFT = 53;
@@ -292,6 +293,7 @@ export class PatrolThrowCue {
         const top = Math.min(a.y, b.y), bottom = Math.max(a.y, b.y);
         this.touchRegion.setTo(left - LOOK.hitPaddingX, top - LOOK.hitAbove,
             right - left + 2 * LOOK.hitPaddingX, bottom - top + LOOK.hitAbove + LOOK.hitBelow);
+        return { left, right, bottom };
     }
 
     update(layout: GameLayout, battle: BattleSimulation | null, events: CombatFeedback[], time: number, blocked: boolean, booth?: RoadPoint) {
@@ -353,21 +355,29 @@ export class PatrolThrowCue {
         }
         if ((enabled || this.press) && spin) {
             const center = projectBattlePoint(layout, spin.center), { y } = center, radius = PATROL.spin.shoulder;
-            this.placeHitRegion(layout, spin.actors, spin.countdownEntry && !spin.solo ? PATROL_WAITING_SPREAD : 0);
+            const { left, right, bottom } = this.placeHitRegion(layout, spin.actors,
+                spin.countdownEntry && !spin.solo ? PATROL_WAITING_SPREAD : 0);
             if (this.preview) {
                 const { power, ux, uy } = this.preview;
-                const target = projectBattlePoint(layout, this.landingTarget()!);
                 g.save();
                 g.clipRect(0, layout.mapTop, PATROL.spin.map.width, layout.footerTop - layout.mapTop);
                 // 准星固定为屏幕正圆，圆心随实际落点投影。
-                g.drawCircle(target.x, target.y, spin.radius, "rgba(255,175,100,.21)", "#ffedb0", 4);
+                drawBattleCircle(g, layout, this.landingTarget()!, spin.radius, "rgba(255,175,100,.21)", "#ffedb0", 4);
                 g.restore();
                 this.angle -= (battle!.tick - this.orbitStarted) * (.23 + power * .24);
                 this.orbitStarted = battle!.tick;
                 drawPatrolAimArrow(g, center.x, y - 14, ux, uy, power);
                 g.drawEllipse(center.x, y + 2, radius + 4, 17, null, "rgba(255,229,178,.73)", 3);
-            } else if (spin.ready) {
+            } else if (spin.ready && !spin.countdownEntry) {
                 g.drawEllipse(center.x, y + 3, radius + 20, 15, "rgba(255,196,112,.12)", "#ffd593", 2.5);
+            } else if (spin.ready && !spin.solo) {
+                // 两段短弧给旋转留出方向感，两端都与脚标分开，中央踏石仍可见。
+                const half = (right - left) / 2, middle = (left + right) / 2;
+                for (const side of [-1, 1]) {
+                    const stroke = [side * half * .40, 7, side * half * .28, 9, side * half * .14, 10];
+                    g.drawLines(middle, bottom + 1, stroke, C.timber, 4);
+                    g.drawLines(middle, bottom, stroke, C.paper, 2);
+                }
             }
         }
         const selected = spin?.destination;
@@ -394,7 +404,7 @@ export class PatrolThrowCue {
             g.save();
             g.clipRect(0, layout.mapTop, PATROL.spin.map.width, layout.footerTop - layout.mapTop);
             g.alpha(1 - t);
-            g.drawLines(0, 0, battleRangePoints(layout, at, radius * (.12 + .56 * wave), 36), "#eabfa4", 3);
+            drawBattleCircle(g, layout, at, radius * (.12 + .56 * wave), null, "#eabfa4", 3);
             for (let i = 0; i < LOOK.dustCount; i++) {
                 const a = (i + .5) * Math.PI * 2 / LOOK.dustCount;
                 const d = radius * (.14 + .40 * wave);

@@ -363,10 +363,9 @@ for (const [label, alter] of [
     ['missing boss', data => { delete data.definitions.enemy_shaman; }],
     ['missing shadow', data => { delete data.definitions.enemy_raider.shadow; }],
     ['bad shadow alpha', data => { data.definitions.enemy_raider.shadow.alpha = 2; }],
-    ['bad shadow texture', data => { data.definitions.enemy_raider.shadow.frame = 'enemy_raider_walk_00'; }],
+    ['bad shadow texture', data => { data.definitions.enemy_raider.shadow.frame = 'enemy_slime_walk_00'; }],
     ['invalid body', data => { data.definitions.enemy_raider.frames[0].x = NaN; }],
-    ['missing accessory', data => { delete data.definitions.enemy_raider.frames[0].parts.enemy_acc_banner; }],
-    ['invalid accessory', data => { data.definitions.enemy_raider.frames[0].parts.enemy_acc_banner.behind = 'front'; }]
+    ['legacy accessory', data => { data.definitions.enemy_raider.frames[0].parts.enemy_acc_banner = {}; }]
 ]) test(label + ' keeps the night stage gated until retry', async () => {
     const f = setup(); await boot(f);
     const data = read(enemyLayouts); alter(data); f.cache.set(enemyLayouts, { data });

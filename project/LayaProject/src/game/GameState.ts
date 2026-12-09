@@ -1,4 +1,4 @@
-import type { MENGZHAOYI, MENGZHAOYI_TOTEM } from "../config/MengzhaoyiHeroConfig";
+import type { MENGZHAOYI, MengzhaoyiTotemRule } from "../config/MengzhaoyiHeroConfig";
 import type { MINGBO } from "../config/MingboHeroConfig";
 import type { ZHOUBO, ZhouboDemonRule } from "../config/ZhouboHeroConfig";
 import type { RoadVersion } from "./BattleRoad";
@@ -16,10 +16,9 @@ import type { ENDLESS_ENEMY_HEALTH, REDUCED_ENEMY_MOVEMENT } from "../config/Ene
 import type { ExtendedHeroSortie, HERO, HERO_UNIFIED_WALK, SONGLEI, ZhizhuoWhirlRules } from "../config/HeroConfig";
 import type { HeroSkillRules } from "../config/HeroSkillConfig";
 import type { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
-import type { DELIVERY_EXPRESS, DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
+import type { DELIVERY_EXPRESS, DELIVERY_HERO, DELIVERY_PATROL_HUNT, DELIVERY_ROADSIDE_PARKING } from "../config/DeliveryHeroConfig";
 import type { VillagerQuality } from "../config/VillagerQuality";
 import type { DailyTaskDay } from "./DailyTaskState";
-import type { Expedition } from "./Expedition";
 import type { HeroCollection } from "./HeroCollection";
 import type { PatrolCollection } from "./PatrolSkills";
 import type { CardBatch } from "./CardDraw";
@@ -115,6 +114,8 @@ export interface GameState {
     history: Person[]; favorites: string[]; choices: Choice[];
     wave: Wave | null; night: {
         adults: string[]; elders: string[]; hungry?: true; reward?: NightReward; tactic: string | null; extraSlots?: (string | null)[];
+        /** 已开打的旧夜中缺席的单名村民。仅由退役存档迁移写入，守夜结束后随夜战快照清除。 */
+        legacyAbsentAdult?: string;
         paceRules?: typeof NIGHT_PACE.rules;
         /** 固化本夜统一移速、战技伤害以及宋磊和特浪·普的技能行为。 */
         combatRules?: PercentCombatRules;
@@ -137,10 +138,11 @@ export interface GameState {
         longlongDance?: LonglongDanceRule;
         zhouboDemon?: ZhouboDemonRule;
         mingboCoins?: typeof MINGBO.coins.rule;
-        mengzhaoyiTotem?: typeof MENGZHAOYI_TOTEM.rule;
+        mengzhaoyiTotem?: MengzhaoyiTotemRule;
         heroFieldRules?: typeof HERO_FIELD.rules | typeof HERO_FIELD.stableRules | typeof HERO_FIELD.continuousRules |
             typeof HERO_FIELD.tacticalRules | typeof HERO_FIELD.skillTacticsRules;
         heroMovementRules?: typeof HERO_UNIFIED_WALK;
+        heroRepositionRules?: typeof HERO_FIELD.repositionRules;
         /** 当前夜采用四英平衡，旧夜无标记维持之前参数。 */
         heroBalance?: typeof HERO_BALANCE;
         /** 战前地图标记，旧夜无此字段。 */
@@ -150,6 +152,7 @@ export interface GameState {
         deliveryPatrol?: true | typeof DELIVERY_PATROL_HUNT;
         /** 本夜纸袋每次落地都走加急结算。缺席的旧夜仍按原概率爆包。 */
         deliveryExpress?: typeof DELIVERY_EXPRESS.rule;
+        deliveryRoadside?: typeof DELIVERY_ROADSIDE_PARKING;
         /** 单英雄规则以前的战前快照。 */
         heroSortie?: true;
         deliveryHero?: true;
@@ -182,8 +185,6 @@ export interface GameState {
     stats: { births: number; retirees: number; generation: number }; legacy: Legacy;
     /** Optional in existing saves. Stored with inventory so claiming is a single save transaction. */
     dailyTasks?: DailyTaskDay;
-    /** 探索者、战报与待领资源随村庄事务共同提交。旧档空缺表示无探索。 */
-    expedition?: Expedition;
     /** speed 保留原存档字段以兼容旧档；读入会话和新开村均使用固定常速。 */
     settings: { speed: 2 | 3; music: boolean }; summary: string;
 }
@@ -202,12 +203,5 @@ export function ownsTowerAmmo(s: GameState, kind: TowerKind): boolean {
 export function clone<T>(v: T): T { return JSON.parse(JSON.stringify(v)); }
 /** 工作、驻塔与成家共用资格；已成年并不代表仍在劳作期。 */
 export function isWorkingAdult(p: Person): boolean { return p.adult && p.nights > 0; }
-/** 离村不改变人口、亲缘或年龄，只影响当前可参与的村务。 */
-export function isExploring(s: GameState, id: string): boolean {
-    return s.expedition?.personId === id && !s.expedition.remaining;
-}
-export function isAvailableAdult(s: GameState, p: Person): boolean {
-    return isWorkingAdult(p) && !isExploring(s, p.id);
-}
 /** 在村老人的阶段判断；家谱成员的晚年计时归零，显示由家谱上下文决定。 */
 export function isElder(p: Person): boolean { return p.adult && p.nights === 0 && p.elderNights > 0; }

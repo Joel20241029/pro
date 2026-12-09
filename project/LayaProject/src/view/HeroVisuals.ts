@@ -98,7 +98,7 @@ export class HeroVisuals {
         this.effects.visible = show && (this.strikes.length > 0 || spinning);
         this.whirlBehind.visible = !!spinning;
         const depth: WorldItem[] = [];
-        const width = ready ? this.art.widthForVisibleHeight(this.model.spritePrefix + "_down_idle", WORLD_ART.villageActor.standingHeight) : 0;
+        const width = ready ? this.art.widthForVisibleHeight(this.model.spritePrefix + "_down_idle", WORLD_ART.heroStandingHeight) : 0;
         const poseScale = width / ART.size;
         if (this.body.visible) {
             const contact = !spinning && nightPose && this.contact?.hit;

@@ -14,11 +14,12 @@ const ENEMY_SIZE_SCALE = {
     ordinary: 1.15 * 1.08 * 1.05 * ENEMY_DISPLAY_GROWTH,
     boss: 1.25 * 1.08 * 1.10 * 1.05 * ENEMY_DISPLAY_GROWTH
 } as const;
-/** 各类怪物使用原显示尺寸的中档值，用于身体、阴影、动画步幅和受击位置。 */
+/** 地图画布显示尺寸，同时缩放身体、阴影与受击位置。重制的前三种按英雄可见高度校准，
+ * 并在资源配方中补偿步幅，使尺寸变化不改变一轮动画的行进距离。 */
 export const ENEMY_LOOKS: Record<EnemyKind, { size: number }> = {
-    enemy_raider: { size: 72 * ENEMY_SIZE_SCALE.ordinary },
-    enemy_runner: { size: 72 * ENEMY_SIZE_SCALE.ordinary },
-    enemy_armored: { size: 72 * ENEMY_SIZE_SCALE.ordinary },
+    enemy_raider: { size: 92 },
+    enemy_runner: { size: 102 },
+    enemy_armored: { size: 98 },
     enemy_boar: { size: 67.5 * ENEMY_SIZE_SCALE.ordinary },
     enemy_disruptor: { size: 72 * ENEMY_SIZE_SCALE.ordinary },
     enemy_chief: { size: 96.75 * ENEMY_SIZE_SCALE.boss },

@@ -290,7 +290,7 @@ export class EnemyVisuals {
                 this.node.addChild(this.burstImpact);
             }
             const impact = this.burstImpact, squash = death?.scaleY ?? 1;
-            this.art.applyFrame(impact, this.art.frameId("fx_impact_stone", burstAge), size * FEEDBACK.tacticBurst.bodySizeScale * FEEDBACK.impactScale);
+            this.art.applyFrame(impact, this.art.frameId("fx_impact_stone", burstAge), look.size * FEEDBACK.tacticBurst.bodySizeScale * FEEDBACK.impactScale);
             // 与周博受击共用身体中部位置；爆裂不随死亡的压扁动画收缩。
             impact.pos(definition.foot.x + bodyShift, definition.foot.y + (impactY - definition.foot.y) / squash);
             impact.scale((mirror ? -1 : 1) / scale, 1 / (scale * squash));

@@ -115,7 +115,7 @@ export class XuchaoVisuals {
         this.ghost.visible = this.text.visible = this.effects.visible = this.ground.visible = false;
         if (!this.body.visible) return [];
 
-        const height = WORLD_ART.villageActor.standingHeight;
+        const height = WORLD_ART.heroStandingHeight;
         const width = this.art.widthForVisibleHeight(C.spritePrefix + "_down_idle", height);
         const at = night ? this.draw(this.body, this.shadow, this.walk, C.spritePrefix, width, layout, time, hero!.owner)
             : this.draw(this.body, this.shadow, this.walk, C.spritePrefix, width, layout, time);
@@ -129,7 +129,7 @@ export class XuchaoVisuals {
         const tick = battle!.tick;
         this.companion.visible = this.companionShadow.visible = hero!.spawnProgress(tick) > 0;
         if (!this.companion.visible) return depth;
-        const companionHeight = height * C.summon.heightScale;
+        const companionHeight = WORLD_ART.villageActor.standingHeight * C.summon.heightScale;
         const fullWidth = this.art.widthForVisibleHeight(C.summon.spritePrefix + "_down_idle", companionHeight);
         const stride = battle!.unifiedHeroMovement ? HERO_NIGHT_WALK_CYCLE_DISTANCE : SUMMON_RUN_STRIDE;
         const cue = this.fistCue, strikeTick = hero!.summonContactTick;

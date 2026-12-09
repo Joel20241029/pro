@@ -62,7 +62,7 @@ function drawNightDetails(ctx: PanelContext, s: GameState, p: Panel, available: 
     rows.setVirtualRows(enemies.length, rowHeight, (i, row) => {
         const [kind, enemy] = enemies[i], width = UI.contentWidth - UI.scrollGutter;
         ctx.art.panel(row, "panel_card", width, rowHeight - 9);
-        if (ctx.resources.ready("night")) cardArt(ctx, row, `${kind}_walk_00`, 12, 7, 126, 126, enemy.boss ? C.petal : C.paper);
+        if (ctx.resources.ready("night")) cardArt(ctx, row, ctx.art.frameId(`${kind}_walk`, 0, false), 12, 7, 126, 126, enemy.boss ? C.petal : C.paper);
         const label = ctx.ui.label(row, enemy.name, 154, 40, 393, 31, C.ink, true, 46);
         label.wordWrap = false; label.overflow = Laya.Text.SHRINK;
         const brief = ctx.ui.label(row, enemy.brief, 154, 87, 385, 25, C.muted, false, 38);

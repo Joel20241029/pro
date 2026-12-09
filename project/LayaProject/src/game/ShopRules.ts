@@ -2,7 +2,7 @@ import { featureUnlocked } from "../config/DailyTaskConfig";
 import { ItemId, LIANG_ESSENCE, LIANG_INDULGENCE, PatrolItemId, SHOP_PRODUCTS } from "../config/ShopConfig";
 import { PATROL_MODE } from "../config/PatrolConfig";
 import { HERO_CARD_ROSTER } from "../config/HeroCardConfig";
-import { GameState, isAvailableAdult } from "./GameState";
+import { GameState, isWorkingAdult } from "./GameState";
 import { gateCapacity } from "./Growth";
 import { patrolSpinStats } from "./PatrolRules";
 import { patrolSkillStars } from "./PatrolSkills";
@@ -21,7 +21,7 @@ export function gateKitUnavailable(state: GameState) {
 
 export function essenceTargets(state: GameState) {
     if (state.phase !== "DAY" || !featureUnlocked(state.legacy.bestNight, "backpack")) return [];
-    return state.people.filter(p => isAvailableAdult(state, p) && (p.retirementDelayUses ?? 0) < LIANG_ESSENCE.maxUses);
+    return state.people.filter(p => isWorkingAdult(p) && (p.retirementDelayUses ?? 0) < LIANG_ESSENCE.maxUses);
 }
 
 export function heroEssenceTargets(state: GameState) {

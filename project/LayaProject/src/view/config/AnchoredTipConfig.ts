@@ -15,3 +15,6 @@ export const ANCHORED_TIP = {
 export const HOUSE_TIP_NAMES: Readonly<Record<string, string>> = {
     "building:house-a": "佟楼"
 };
+
+/** 电动车用和旭勇说话相同的地图气泡。保持现有字号时需容纳完整的一行提示。 */
+export const DELIVERY_SCOOTER_TIP = { text: "外卖大王勇哥的电动车！", width: 276 } as const;

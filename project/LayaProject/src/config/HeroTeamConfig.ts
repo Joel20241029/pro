@@ -84,6 +84,8 @@ export const HERO_FIELD = {
     tacticalRules: "FIELD_SCHEDULER_V4",
     // 技能选位和按时预约只用于此后开始的夜战，旧快照继续走 V4 调度。
     skillTacticsRules: "FIELD_SCHEDULER_V5",
+    // 新夜还需冻结远程移动规则。既有 V5 夜战继续使用起战时的站位选择。
+    repositionRules: "FIELD_REPOSITION_V1",
     ernanFight: 54, ernanRest: 6,
     rearOffsets: [-105, 105, -275], rearDepth: 26,
     // 三席落在撞门线后方的实际土路。移动承诺 0.6 战斗秒，短时突发威胁可提前打断。
@@ -94,6 +96,17 @@ export const HERO_FIELD = {
     meleeLead: .46, rangedLead: .40, sideLead: .38,
     // 权重分别表示撞墙风险、有效直伤、覆盖收益、行动用时、换目标及职业适配。
     priority: { urgency: 12, damage: 2, cover: .56, travel: 1.35, claim: 2.8, stick: .9, boss: .75, control: 2, spice: .42 },
+} as const;
+
+/** 远程连续站位换位。时长为守夜常速实秒，距离为逻辑地图单位。 */
+export const HERO_REPOSITION = {
+    stationarySeconds: 4,
+    anchorDistance: 14,
+    sideStep: 32,
+    diagonalDepth: 16,
+    extraShotSeconds: .36,
+    arrivalSlackSeconds: .25,
+    allyGap: 34,
 } as const;
 
 /** V4 战术调度。救援预警按常速实秒定义，选位、承诺和动画沿用战斗步。 */
