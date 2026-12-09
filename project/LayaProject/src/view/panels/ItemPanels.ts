@@ -133,10 +133,12 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
             const textX = 138, actionWidth = 116, actionX = width - actionWidth - 17, textWidth = width - textX - 21;
             const title = ctx.ui.label(row, item.name, textX, 14, textWidth - UI.cellActionDot.clearRight, 33, C.ink, true, 43);
             title.wordWrap = false; title.overflow = Laya.Text.SHRINK;
-            const effect = id === YUEXIU_DICE.id ? `${item.description}\n最多 ${YUEXIU_DICE.stakeCap} 尔币参与。` : item.description;
-            const description = ctx.ui.label(row, effect, textX, 62, textWidth, 25, C.muted, false, 84);
+            const dice = id === YUEXIU_DICE.id;
+            const description = ctx.ui.label(row, item.description, textX, 62, textWidth, 25, C.muted, false, dice ? 48 : 84);
             description.name = "ShopProductEffect";
             description.valign = "top"; description.leading = 3; description.overflow = Laya.Text.SHRINK;
+            if (dice) ctx.ui.iconValue(row, "icon_coin", `最多 ${YUEXIU_DICE.stakeCap} 参与`, textX, 111, textWidth, 34,
+                C.timber, 24, "left");
             const priceWidth = actionX - textX - 14;
             if (!owned) ctx.ui.coinCost(row, state, product, textX, 157, priceWidth, 39);
             else ctx.ui.label(row, "✓ 已拥有", textX, 157, priceWidth, 24, C.green, true, 39);

@@ -9,6 +9,7 @@ const { HERO_CARD_ROSTER } = require(path.join(compiled, 'config/HeroCardConfig.
 const { heroDiscovered } = require(path.join(compiled, 'game/HeroCollection.js'));
 const { generateWave } = require(path.join(compiled, 'game/WaveGenerator.js'));
 const { BattleSimulation } = require(path.join(compiled, 'game/BattleSimulation.js'));
+const { TEST_SYSTEM_WAVE } = require(path.join(compiled, 'game/TestTools.js'));
 const { FIXED_ENEMY_MOTION, QUICK_ENEMY_SPEED, REDUCED_ENEMY_MOVEMENT } = require(path.join(compiled, 'config/EnemyConfig.js'));
 const { RULE } = require(path.join(compiled, 'config/RuleConfig.js'));
 const { validateState } = require(path.join(compiled, 'storage/StateValidation.js'));
@@ -116,7 +117,7 @@ test('test tools use the test save and keep exact backward jumps available witho
     assert.equal(game.state.coins, initialCoins + 500);
     game.resume('BACKGROUND');
     game.runTestAction({ type: 'systems' });
-    assert.equal(game.state.day, 9);
+    assert.equal(game.state.day, TEST_SYSTEM_WAVE);
     assert.deepEqual(game.state.tactics.extraSlots, [null, null]);
     assert.equal(game.state.iceAmmoUnlocked, true);
 
@@ -263,6 +264,7 @@ test('new-night clock slows the run without reintroducing per-wave or affix move
     delete old.night.heroRepositionRules;
     delete old.night.combatRules;
     delete old.night.enemyMovementRules;
+    delete old.night.lizardChargeRules;
     delete old.night.heroSkills;
     delete old.night.xuchao?.arrival;
     assert.equal(new BattleSimulation(old).normalPace, 3);
@@ -273,7 +275,10 @@ test('new-night clock slows the run without reintroducing per-wave or affix move
 
     const run = (day, affix, kind, version = 'current') => {
         const saved = structuredClone(version === 'legacy' ? old : battle.base);
-        if (version !== 'current') delete saved.night.enemyMovementRules;
+        if (version !== 'current') {
+            delete saved.night.enemyMovementRules;
+            delete saved.night.lizardChargeRules;
+        }
         if (version === 'fixed') delete saved.night.combatRules;
         saved.day = day;
         saved.wave.affix = affix;

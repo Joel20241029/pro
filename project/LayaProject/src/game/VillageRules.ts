@@ -5,7 +5,7 @@ import { LONGLONG, LONGLONG_DANCE } from "../config/LonglongHeroConfig";
 import { SPRING_ROAD_V2 } from "../config/SpringRoadConfig";
 import { STRAIGHT_ROAD_V5, STRAIGHT_ROAD_V7 } from "../config/StraightRoadConfig";
 import { isStraightNight, usesSlowSiege, usesSustainedCombat, WAVE_RHYTHM } from "../config/DefenseConfig";
-import { ENDLESS_ENEMY_HEALTH, REDUCED_ENEMY_MOVEMENT } from "../config/EnemyConfig";
+import { ENDLESS_ENEMY_HEALTH, LIZARD_CHARGE, REDUCED_ENEMY_MOVEMENT } from "../config/EnemyConfig";
 import { NIGHT_PACE, PERCENT_COMBAT_RULES } from "../config/RuleConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { XUCHAO, XUCHAO_FIELD_SUMMON, XUCHAO_RULES } from "../config/XuchaoHeroConfig";
@@ -422,6 +422,7 @@ export function applyCommand(s: GameState, c: Command) {
                 s.night.enemyHealthGrowth = ENDLESS_ENEMY_HEALTH.rule;
                 s.night.combatRules = PERCENT_COMBAT_RULES;
                 s.night.enemyMovementRules = REDUCED_ENEMY_MOVEMENT.rule;
+                s.night.lizardChargeRules = LIZARD_CHARGE.rule;
             }
             if (heroes.includes(HERO.actorId)) s.night.zhizhuoWhirl = ZHIZHUO_WHIRL.rules;
             if (heroes.includes(SONGLEI.actorId)) s.night.songleiStrike = SONGLEI.singleStrike.rule;

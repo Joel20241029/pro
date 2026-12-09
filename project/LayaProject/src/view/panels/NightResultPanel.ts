@@ -2,7 +2,7 @@ import { FEATURE_WINS } from "../../config/DailyTaskConfig";
 import { nightRewardMultiplier } from "../../config/ShopConfig";
 import { ScrollList } from "../ScrollList";
 import { C, UI } from "../UiTheme";
-import { amount } from "../ViewText";
+import { amount, splitCoinRecap } from "../ViewText";
 import { SIDE_FEATURES } from "../config/TacticUiConfig";
 import { PanelContext } from "./PanelContext";
 import { TacticDefinition } from "../../config/TacticConfig";
@@ -31,9 +31,12 @@ export function drawNightResult(ctx: PanelContext, result: NightResult, flying: 
     const update = result.recap ? new Laya.Sprite() : null;
     if (update) {
         ctx.ui.label(update, "村中变化", 24, 12, width - 48, 29, C.ink, true, 42);
-        const text = ctx.ui.label(update, result.recap, 24, 56, width - 48, 27, C.ink, false);
+        const recap = splitCoinRecap(result.recap);
+        const text = ctx.ui.label(update, recap.text, 24, 56, width - 48, 27, C.ink, false);
         text.height = Math.ceil(text.textHeight) + 4; text.valign = "top";
-        update.size(width, 56 + text.height + 16);
+        const coinRow = 40, contentBottom = 56 + text.height;
+        if (recap.amounts) ctx.ui.coinPair(update, recap.amounts, 24, contentBottom, width - 48, coinRow, 26);
+        update.size(width, contentBottom + (recap.amounts ? coinRow : 0) + 16);
         ctx.art.panel(update, "panel_card_blue", update.width, update.height);
     }
     const recapY = cardY + cardH + 18, patrolY = recapY + (update ? update.height + 16 : 0);

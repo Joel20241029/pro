@@ -1,7 +1,7 @@
 import { PATROL } from "../../config/PatrolConfig";
 import { VILLAGER_QUALITY } from "../../config/VillagerQuality";
 import { RULE } from "../../game/GameConfig";
-import { GameState, isElder, isWorkingAdult } from "../../game/GameState";
+import { GameState, isElder, isOnDutyAdult, isWorkingAdult } from "../../game/GameState";
 import { actionHintsBlocked, jobVacancyHints } from "../ActionHints";
 import { JOB_NAMES, person } from "../../game/VillageRules";
 import { ScrollList } from "../ScrollList";
@@ -19,7 +19,7 @@ export function drawPersonDetailPanel(ctx: PanelContext, s: GameState, p: Panel,
     const q = ancestor ? s.history.find(person => person.id === p.id)! : person(s, p.id!);
     const quality = VILLAGER_QUALITY[q.quality], special = q.quality !== "COMMON";
     const elder = isElder(q), worker = isWorkingAdult(q);
-    const canAssign = worker && !ancestor && (s.phase === "DAY" || s.phase === "NIGHT" && !!ctx.game.battle);
+    const canAssign = !ancestor && isOnDutyAdult(s, q) && (s.phase === "DAY" || s.phase === "NIGHT" && !!ctx.game.battle);
     const favorite = s.favorites.includes(q.id), favoriteFull = s.favorites.length >= RULE.favoriteCap;
     const statusHeight = ancestor ? DETAIL.archive : worker ? canAssign ? DETAIL.work : DETAIL.closedWork : DETAIL.status;
     const talentHeight = DETAIL.talent + (q.traits.length - 2) * 44;

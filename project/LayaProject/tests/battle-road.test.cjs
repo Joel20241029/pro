@@ -10,7 +10,7 @@ const {FIXED_ENEMY_MOTION}=require(path.join(build,'config/EnemyConfig'));
 const {ROAD_MOVEMENT}=require(path.join(build,'config/RoadMovementConfig'));
 const enemy=(kind,seq,progress)=>({kind,seq,progress,appearanceSeed:91,hp:1e6,speed:0,slow:0,slowTicks:0, walkDistance: 0,born:0,summoned:RULE.summonTicks.length});
 function battle(tower,index=0){
- const state=createGame(41);applyCommand(state,{type:'NIGHT'});delete state.night.roadVersion;const b=new BattleSimulation(state);
+ const state=createGame(41);applyCommand(state,{type:'NIGHT'});delete state.night.roadVersion;delete state.night.lizardChargeRules;const b=new BattleSimulation(state);
  b.cursor=b.base.wave.entries.length;b.base.towers.forEach((t,i)=>{t.kind=i===index?tower:null;t.operator=i===index?state.people[0].id:null;});
  b.gate=1e9;return b;
 }

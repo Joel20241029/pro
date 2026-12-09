@@ -1,7 +1,7 @@
 import { HERO_CARD_ROSTER, heroFullPortrait } from "../../config/HeroCardConfig";
 import { sewingSlots } from "../../game/Growth";
 import { PATROL } from "../../config/PatrolConfig";
-import { GameState, isElder, isWorkingAdult, Person } from "../../game/GameState";
+import { GameState, isElder, isOnDutyAdult, isWorkingAdult, Person } from "../../game/GameState";
 import { RULE, TRAITS } from "../../game/GameConfig";
 import { C, UI } from "../UiTheme";
 import { ScrollList } from "../ScrollList";
@@ -101,7 +101,7 @@ export function drawPeoplePanel(ctx: PanelContext, s: GameState, p: Panel, safeH
         }
         const { height: rowHeight, gap, actionY, actionH } = PEOPLE_ROW, rowStep = rowHeight + gap;
         const top = roster ? listTop : 183;
-        const expanded = roster && canStaff && !incoming ? list.findIndex(q => q.id === p.preview && isWorkingAdult(q)) : -1;
+        const expanded = roster && canStaff && !incoming ? list.findIndex(q => q.id === p.preview && isOnDutyAdult(staffing, q)) : -1;
         const rowCount = list.length + (expanded >= 0 ? 1 : 0);
         const rows = new ScrollList(UI.contentWidth, box.height - UI.inset - top, rowCount * rowStep - gap, p.scroll, offset => p.scroll = offset);
         rows.pos(UI.inset, top);
@@ -194,7 +194,7 @@ export function drawPeoplePanel(ctx: PanelContext, s: GameState, p: Panel, safeH
             }
             if (roster) {
                 row.name = `RosterPerson:${q.id}`;
-                const canArrange = canStaff && isWorkingAdult(q);
+                const canArrange = canStaff && isOnDutyAdult(staffing, q);
                 const copy = entry?.getChildByName("buttonFace")?.getChildByName("buttonText") as Laya.Text | undefined;
                 if (copy) {
                     copy.y = canArrange ? 26 : 37;

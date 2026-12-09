@@ -10,6 +10,7 @@ import { UiWidgets } from "../UiWidgets";
 import type { TowerKind } from "../../config/DefenseConfig";
 import type { PanelHelpText } from "../PanelHelp";
 import type { HeroDrawCue } from "../../config/AudioConfig";
+import type { LaohuRound, LaohuReels } from "../../game/Laohu521";
 /** 二次确认只保存本次操作的展示报价。实际扣费仍由原命令校验和提交。 */
 export type SpendDetails = {
     title: string;
@@ -38,6 +39,10 @@ export type Panel = {
     heroDrawMotion?: { after: number; started?: number; cue?: HeroDrawCue };
     /** 仅在本次打开中展示已揭晓的序号。存档回执仍由抽卡事务保留。 */
     heroRevealedSerial?: number;
+    /** 鼠标反馈和滚轮位移只跟随当前面板与已提交的那次结果。 */
+    laohuMotion?: { before: LaohuRound | undefined; from: LaohuReels; started?: number };
+    /** 本次点击请求的回执。结算提交并揭晓后消费一次，重新打开面板不补播。 */
+    laohuPayout?: { before: LaohuRound | undefined };
     /** 候选高亮只保存在打开的面板，战斗或存档以实际提交结果为准。 */
     preview?: string;
     pendingChoice?: { accepted: (state: GameState) => boolean; back: Panel };
@@ -91,6 +96,7 @@ export interface PanelContext {
     modal(title: string, subtitle: string, close?: boolean, size?: {
         width: number;
         height: number;
+        hideHeading?: boolean;
     }, help?: PanelHelpText): Laya.Sprite;
     draw(state: GameState, panel: Panel): void;
 }

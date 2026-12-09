@@ -7,6 +7,8 @@ import { SPICED_TOWER_FLASH, type ZhouLoveCue } from "./CombatPresentation";
 import { DRAGON_POISON } from "../config/TacticConfig";
 import { drawUiGlyph } from "./UiGlyphs";
 import { WORLD_ART } from "./config/WorldArtConfig";
+import { LIZARD_CHARGE } from "../config/EnemyConfig";
+import { RULE } from "../config/RuleConfig";
 /** 留诊只摆动身体，脚底阴影、受击点与头顶的状态符号保留同一地图锚点。 */
 const MIND_VISUAL = { sway: 2.5, cycle: .55, markSize: 24, violet: "#6739a2", light: "#f3dcff" } as const;
 /** 主闪电从怪物头侧劈向躯干。电弧和主脉在同一逻辑画布内绘制。 */
@@ -21,11 +23,21 @@ const ELECTRIC_BRANCHES = [
 /** Laya 的批量图片路径会忽略旋转帧的顶点顺序。地图怪物使用同一组双三角形索引还原这类帧。 */
 /** 躯干落点取在有效高度中线略下的位置，与巡防命中共用。 */
 const BODY_CONTACT_RATIO = .56;
-export function enemyImpactLift(art: SpriteFrames, enemy: Enemy): number {
+/** 撞头芋的蓄力和冲锋共用地面锚点。冲锋复用两张蹬地帧，按战斗时钟播放。 */
+export function lizardActionPose(art: SpriteFrames, enemy: Enemy, tick: number, normalPace: number) {
+    const charge = enemy.lizardCharge;
+    if (!charge || charge === "spent" || tick < charge.start || tick >= charge.end || enemy.hp <= 0) return undefined;
+    if (tick < charge.dash) return { dash: false, body: "enemy_taro_windup_00" };
+    return { dash: true, body: art.frameId("enemy_taro_dash", (tick - charge.dash) * RULE.step / normalPace) };
+}
+type LizardActionPose = ReturnType<typeof lizardActionPose>;
+/** 少量贴地砂尘只跟随冲锋动作，坐标为现行96单位怪物画布。 */
+const LIZARD_DUST = { fill: "rgba(248,206,136,.66)", shadow: "rgba(192,129,56,.36)", gap: 34, lift: 8, trailLift: 53 } as const;
+export function enemyImpactLift(art: SpriteFrames, enemy: Enemy, action?: LizardActionPose): number {
     const definition = art.enemyLayouts[enemy.kind];
     const scale = ENEMY_LOOKS[enemy.kind].size / definition.canvas;
     const index = Math.floor(enemy.walkDistance / (definition.stride * scale) * definition.frames.length) % definition.frames.length;
-    const frame = definition.frames[index], bounds = art.contentBounds(frame.body);
+    const frame = definition.frames[index], bounds = art.contentBounds(action?.body ?? frame.body);
     const bodyY = frame.y + (bounds.trimOffset.y + bounds.rect.h * BODY_CONTACT_RATIO) * definition.canvas / bounds.sourceSize.h;
     return (definition.foot.y - bodyY) * scale;
 }
@@ -52,23 +64,45 @@ export class EnemyVisuals {
     private weaknessMark?: Laya.Sprite;
     private statusHead?: Laya.Point;
     private electricImpact?: Laya.Sprite;
+    private lizardDust?: Laya.Sprite;
     constructor(readonly node: Laya.Sprite, private art: SpriteFrames) {
         this.body.name = "EnemyBody"; this.body.mouseEnabled = false;
         node.addChild(this.body);
     }
     draw(kind: EnemyKind, seed: number, walkDistance: number, mirror: boolean, flashing = false, death?: { scaleY: number; alpha: number }, shake = 0, mindTime?: number, love?: ZhouLoveCue, poisoned = false, burstAge?: number, frosted = false, patrolImpactAge?: number, patrolAir?: { lift: number; degrees: number; ceiling?: { nominal: number; space: number } }, heroImpactAge?: number, electric?: { paralyzed: boolean; age?: number }, spiced = false,
-        zhaiyi?: { stenchTime?: number; weakened: boolean }, deliverySlow = false, spiceFlashAge?: number, depthScale = 1) {
+        zhaiyi?: { stenchTime?: number; weakened: boolean }, deliverySlow = false, spiceFlashAge?: number, depthScale = 1, action?: LizardActionPose) {
         const definition = this.art.enemyLayouts[kind], look = ENEMY_LOOKS[kind];
         if (!definition) throw new Error("未声明的怪物布局：" + kind);
         const baseScale = look.size / definition.canvas, scale = baseScale * depthScale;
         const index = Math.floor(walkDistance / (definition.stride * baseScale) * definition.frames.length) % definition.frames.length;
-        const key = `${kind}:${index}:${flashing}`;
+        const walking = definition.frames[index];
+        const frame = action ? { ...walking, body: action.body } : walking;
+        const key = `${kind}:${frame.body}:${flashing}`;
         // 复用节点必须在缓存提前返回前恢复透明度/高度，尸体不能污染下一个活怪。
         this.node.scale(mirror ? -scale : scale, scale * (death ? death.scaleY : 1));
         this.node.alpha = death ? death.alpha : 1;
         const phase = mindTime === undefined ? 0 : mindTime / MIND_VISUAL.cycle * Math.PI * 2 + seed % 7;
         const bodyShift = (shake + (mindTime === undefined ? 0 : MIND_VISUAL.sway * Math.sin(phase))) / (mirror ? -scale : scale);
-        const frame = definition.frames[index], canvas = definition.canvas;
+        const canvas = definition.canvas;
+        if (kind === LIZARD_CHARGE.kind && action && !death && !patrolAir) {
+            if (!this.lizardDust) {
+                this.lizardDust = new Laya.Sprite();
+                this.lizardDust.name = "LizardChargeDust";
+                this.lizardDust.mouseEnabled = false;
+                this.node.addChildAt(this.lizardDust, 0);
+            }
+            const dust = this.lizardDust, look = LIZARD_DUST;
+            dust.visible = true;
+            dust.pos(definition.foot.x, definition.foot.y);
+            dust.graphics.clear();
+            if (action.dash) {
+                dust.graphics.drawEllipse(0, -look.trailLift, 9, 6, look.shadow, null, 0);
+                dust.graphics.drawEllipse(-5, -look.trailLift + 5, 7, 4, look.fill, null, 0);
+            } else {
+                dust.graphics.drawEllipse(-look.gap, -look.lift, 6, 3, look.fill, null, 0);
+                dust.graphics.drawEllipse(look.gap, -look.lift, 6, 3, look.fill, null, 0);
+            }
+        } else if (this.lizardDust) this.lizardDust.visible = false;
         const stenchTime = death ? undefined : zhaiyi?.stenchTime, weakened = !death && zhaiyi?.weakened === true;
         const zhaiyiCount = Number(weakened);
         const statusCount = Number(mindTime !== undefined) + Number(frosted) + Number(poisoned) + Number(electric?.paralyzed === true) + Number(spiced) + zhaiyiCount;

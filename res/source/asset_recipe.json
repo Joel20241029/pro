@@ -315,18 +315,18 @@
       }
     },
     {
-      "id": "enemy_crab_walk_00",
-      "label": "enemy_crab_walk_00",
+      "id": "enemy_frog_walk_00",
+      "label": "enemy_frog_walk_00",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_crab_walk_00.png",
+      "path": "runtime/enemies/enemy_frog_walk_00.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
-        "y": 85.41666666666666
+        "y": 85.41666666666667
       },
-      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_00.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_frog_walk_00.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -349,35 +349,37 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/crab/master.png",
-        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
-        "outputHash": "ceb321ecc12784cafb36aaee62c38f37d768c906646733939a58fe0d2da02069",
+        "source": "source/rendered2d/production/rice-paddy/frog-strip.png",
+        "sourceHash": "8bd27ac903e7bdac290ed234bd358042d73354774b05ffbe164f09c76bb1255a",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "b2959163b8fcbc6796300c10a7ed382b4a8030bee20cb8badfe32f0e68c3bd25",
         "fullCanvas": true,
         "normalizedCanvas": {
           "width": 100,
           "height": 100,
           "pivot": {
             "x": 50,
-            "y": 85.41666666666666
+            "y": 85.41666666666667
           }
         },
         "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/crab/render-run.mjs"
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       }
     },
     {
-      "id": "enemy_crab_walk_01",
-      "label": "enemy_crab_walk_01",
+      "id": "enemy_frog_walk_01",
+      "label": "enemy_frog_walk_01",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_crab_walk_01.png",
+      "path": "runtime/enemies/enemy_frog_walk_01.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
-        "y": 85.41666666666666
+        "y": 85.41666666666667
       },
-      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_01.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_frog_walk_01.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -400,35 +402,37 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/crab/master.png",
-        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
-        "outputHash": "6b722d93dcdec3f307de3db29e9e483cece46e7637042e120d32ea7ec87c2992",
+        "source": "source/rendered2d/production/rice-paddy/frog-strip.png",
+        "sourceHash": "8bd27ac903e7bdac290ed234bd358042d73354774b05ffbe164f09c76bb1255a",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "001807e2b856d917fad5bda754aee0b820baf82d96b3048d3f1bb2ea0d59e7c4",
         "fullCanvas": true,
         "normalizedCanvas": {
           "width": 100,
           "height": 100,
           "pivot": {
             "x": 50,
-            "y": 85.41666666666666
+            "y": 85.41666666666667
           }
         },
         "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/crab/render-run.mjs"
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       }
     },
     {
-      "id": "enemy_crab_walk_02",
-      "label": "enemy_crab_walk_02",
+      "id": "enemy_frog_walk_02",
+      "label": "enemy_frog_walk_02",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_crab_walk_02.png",
+      "path": "runtime/enemies/enemy_frog_walk_02.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
-        "y": 85.41666666666666
+        "y": 85.41666666666667
       },
-      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_02.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_frog_walk_02.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -451,35 +455,37 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/crab/master.png",
-        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
-        "outputHash": "5c9470b4e5096cbb9ccbe7654fc203b434f1ecd5214bfe0a966d84cb44b7f18a",
+        "source": "source/rendered2d/production/rice-paddy/frog-strip.png",
+        "sourceHash": "8bd27ac903e7bdac290ed234bd358042d73354774b05ffbe164f09c76bb1255a",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "52a9d56588fdeca687cbfd199e25ca36feadf2b9a10fc010f82eda17ef89e6c2",
         "fullCanvas": true,
         "normalizedCanvas": {
           "width": 100,
           "height": 100,
           "pivot": {
             "x": 50,
-            "y": 85.41666666666666
+            "y": 85.41666666666667
           }
         },
         "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/crab/render-run.mjs"
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       }
     },
     {
-      "id": "enemy_crab_walk_03",
-      "label": "enemy_crab_walk_03",
+      "id": "enemy_frog_walk_03",
+      "label": "enemy_frog_walk_03",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_crab_walk_03.png",
+      "path": "runtime/enemies/enemy_frog_walk_03.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
-        "y": 85.41666666666666
+        "y": 85.41666666666667
       },
-      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_03.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_frog_walk_03.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -502,35 +508,37 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/crab/master.png",
-        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
-        "outputHash": "2fa3b418d93642294ffd1912331ec5c7e77fe14b877c25a42f81193846bccafe",
+        "source": "source/rendered2d/production/rice-paddy/frog-strip.png",
+        "sourceHash": "8bd27ac903e7bdac290ed234bd358042d73354774b05ffbe164f09c76bb1255a",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "e30baefb0cc6b5560617a1276fd195705b11b6af5963f5e68353c5d0048eec0c",
         "fullCanvas": true,
         "normalizedCanvas": {
           "width": 100,
           "height": 100,
           "pivot": {
             "x": 50,
-            "y": 85.41666666666666
+            "y": 85.41666666666667
           }
         },
         "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/crab/render-run.mjs"
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       }
     },
     {
-      "id": "enemy_crab_walk_04",
-      "label": "enemy_crab_walk_04",
+      "id": "enemy_frog_walk_04",
+      "label": "enemy_frog_walk_04",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_crab_walk_04.png",
+      "path": "runtime/enemies/enemy_frog_walk_04.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
-        "y": 85.41666666666666
+        "y": 85.41666666666667
       },
-      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_04.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_frog_walk_04.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -553,86 +561,37 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/crab/master.png",
-        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
-        "outputHash": "f1bf8e0f89aee8f5b367836a1254f59cfea806cf87685d487eaab24919a7e94a",
+        "source": "source/rendered2d/production/rice-paddy/frog-strip.png",
+        "sourceHash": "8bd27ac903e7bdac290ed234bd358042d73354774b05ffbe164f09c76bb1255a",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "67dc4a1ae86ba5e2d59ba9f234f5234b40ac7ce6a7913ded08676111edfabd5d",
         "fullCanvas": true,
         "normalizedCanvas": {
           "width": 100,
           "height": 100,
           "pivot": {
             "x": 50,
-            "y": 85.41666666666666
+            "y": 85.41666666666667
           }
         },
         "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/crab/render-run.mjs"
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       }
     },
     {
-      "id": "enemy_crab_walk_05",
-      "label": "enemy_crab_walk_05",
+      "id": "enemy_snail_walk_00",
+      "label": "enemy_snail_walk_00",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_crab_walk_05.png",
+      "path": "runtime/enemies/enemy_snail_walk_00.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
-        "y": 85.41666666666666
+        "y": 85.41666666666667
       },
-      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_05.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 100,
-        "h": 100
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 100,
-        "h": 100
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_runner_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/crab/master.png",
-        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
-        "outputHash": "7aaa49d7ac7ffebcd13e095ed9fd93abf7188d71964386f43a76623e3bb7eb06",
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 100,
-          "height": 100,
-          "pivot": {
-            "x": 50,
-            "y": 85.41666666666666
-          }
-        },
-        "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/crab/render-run.mjs"
-      }
-    },
-    {
-      "id": "enemy_bell_walk_00",
-      "label": "enemy_bell_walk_00",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_bell_walk_00.png",
-      "width": 100,
-      "height": 100,
-      "pivot": {
-        "x": 50,
-        "y": 85.41666666666666
-      },
-      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_00.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_snail_walk_00.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -655,37 +614,37 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/bell/walk-strip.png",
-        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
-        "approvedMaster": "source/rendered2d/production/bell/master.png",
-        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
-        "outputHash": "5423e95150c354d63cbae691cb0be7c1052d3393a5c54f34d9569b8c20b8751c",
+        "source": "source/rendered2d/production/rice-paddy/snail-strip.png",
+        "sourceHash": "4bccc833e96dca9f1d24dcde1aff8c51e11947bf757190f4b253d3454fd65209",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "f8488a3eea1b08e74335b272a31d5825d48c215bc2493821763a2ce643990ad9",
         "fullCanvas": true,
         "normalizedCanvas": {
           "width": 100,
           "height": 100,
           "pivot": {
             "x": 50,
-            "y": 85.41666666666666
+            "y": 85.41666666666667
           }
         },
         "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       }
     },
     {
-      "id": "enemy_bell_walk_01",
-      "label": "enemy_bell_walk_01",
+      "id": "enemy_snail_walk_01",
+      "label": "enemy_snail_walk_01",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_bell_walk_01.png",
+      "path": "runtime/enemies/enemy_snail_walk_01.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
-        "y": 85.41666666666666
+        "y": 85.41666666666667
       },
-      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_01.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_snail_walk_01.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -708,37 +667,37 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/bell/walk-strip.png",
-        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
-        "approvedMaster": "source/rendered2d/production/bell/master.png",
-        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
-        "outputHash": "2ea3346a80158c3ff9cfca6d778fce9aac210c274718fd59e8f13992037a0ac1",
+        "source": "source/rendered2d/production/rice-paddy/snail-strip.png",
+        "sourceHash": "4bccc833e96dca9f1d24dcde1aff8c51e11947bf757190f4b253d3454fd65209",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "972d1590c88cd2dbc96d61963a2940accff59e4c22aafac60edb07d4d932a246",
         "fullCanvas": true,
         "normalizedCanvas": {
           "width": 100,
           "height": 100,
           "pivot": {
             "x": 50,
-            "y": 85.41666666666666
+            "y": 85.41666666666667
           }
         },
         "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       }
     },
     {
-      "id": "enemy_bell_walk_02",
-      "label": "enemy_bell_walk_02",
+      "id": "enemy_snail_walk_02",
+      "label": "enemy_snail_walk_02",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_bell_walk_02.png",
+      "path": "runtime/enemies/enemy_snail_walk_02.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
-        "y": 85.41666666666666
+        "y": 85.41666666666667
       },
-      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_02.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_snail_walk_02.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -761,37 +720,37 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/bell/walk-strip.png",
-        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
-        "approvedMaster": "source/rendered2d/production/bell/master.png",
-        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
-        "outputHash": "127ee18d06e9685bb36eb282629c6ebeed0cfd89851c2b9a10a6b50d4f6e16f8",
+        "source": "source/rendered2d/production/rice-paddy/snail-strip.png",
+        "sourceHash": "4bccc833e96dca9f1d24dcde1aff8c51e11947bf757190f4b253d3454fd65209",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "75328e4df3ea4d72c1d632aa401b43d9b880c455ae8d3aff786907880dfd8c7e",
         "fullCanvas": true,
         "normalizedCanvas": {
           "width": 100,
           "height": 100,
           "pivot": {
             "x": 50,
-            "y": 85.41666666666666
+            "y": 85.41666666666667
           }
         },
         "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       }
     },
     {
-      "id": "enemy_bell_walk_03",
-      "label": "enemy_bell_walk_03",
+      "id": "enemy_snail_walk_03",
+      "label": "enemy_snail_walk_03",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_bell_walk_03.png",
+      "path": "runtime/enemies/enemy_snail_walk_03.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
-        "y": 85.41666666666666
+        "y": 85.41666666666667
       },
-      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_03.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_snail_walk_03.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -814,37 +773,37 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/bell/walk-strip.png",
-        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
-        "approvedMaster": "source/rendered2d/production/bell/master.png",
-        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
-        "outputHash": "e7d8c292b58866458408695ecc54b3ad4ea4d8038b40b23bd92775cd7a1139a9",
+        "source": "source/rendered2d/production/rice-paddy/snail-strip.png",
+        "sourceHash": "4bccc833e96dca9f1d24dcde1aff8c51e11947bf757190f4b253d3454fd65209",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "968fced8043e0bdce24891d9211230c9c73bae0ff4f967f214e63ca224776aee",
         "fullCanvas": true,
         "normalizedCanvas": {
           "width": 100,
           "height": 100,
           "pivot": {
             "x": 50,
-            "y": 85.41666666666666
+            "y": 85.41666666666667
           }
         },
         "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       }
     },
     {
-      "id": "enemy_bell_walk_04",
-      "label": "enemy_bell_walk_04",
+      "id": "enemy_taro_walk_00",
+      "label": "enemy_taro_walk_00",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_bell_walk_04.png",
+      "path": "runtime/enemies/enemy_taro_walk_00.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
-        "y": 85.41666666666666
+        "y": 89.58333333333333
       },
-      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_04.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_taro_walk_00.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -859,7 +818,7 @@
       },
       "nineSlice": null,
       "mapping": "",
-      "animation": "enemy_armored_walk",
+      "animation": "enemy_boar_walk",
       "fitPadding": 0,
       "resizeMode": "stretch",
       "sampling": "Lanczos",
@@ -867,37 +826,37 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/bell/walk-strip.png",
-        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
-        "approvedMaster": "source/rendered2d/production/bell/master.png",
-        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
-        "outputHash": "6a8e68ef72374e3cc6ca481e0bdb83dbe72e18ab86e74177ad12c1301a244ede",
+        "source": "source/rendered2d/production/rice-paddy/taro-strip.png",
+        "sourceHash": "84fdbea520b2e2d2b61e855cc015e48cca3825a3e06da61be02662620e44fa69",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "06614742635a2aa6a779d90de40b320b3ae46bf8a95791e3854485a150acb6ca",
         "fullCanvas": true,
         "normalizedCanvas": {
           "width": 100,
           "height": 100,
           "pivot": {
             "x": 50,
-            "y": 85.41666666666666
+            "y": 89.58333333333333
           }
         },
         "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       }
     },
     {
-      "id": "enemy_bell_walk_05",
-      "label": "enemy_bell_walk_05",
+      "id": "enemy_taro_walk_01",
+      "label": "enemy_taro_walk_01",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_bell_walk_05.png",
+      "path": "runtime/enemies/enemy_taro_walk_01.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
-        "y": 85.41666666666666
+        "y": 89.58333333333333
       },
-      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_05.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_taro_walk_01.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -912,7 +871,7 @@
       },
       "nineSlice": null,
       "mapping": "",
-      "animation": "enemy_armored_walk",
+      "animation": "enemy_boar_walk",
       "fitPadding": 0,
       "resizeMode": "stretch",
       "sampling": "Lanczos",
@@ -920,48 +879,48 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/bell/walk-strip.png",
-        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
-        "approvedMaster": "source/rendered2d/production/bell/master.png",
-        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
-        "outputHash": "e6bfca8616a78da446762d9c73fd161f39eebe6e87cec8d37e9fc944c912b42e",
+        "source": "source/rendered2d/production/rice-paddy/taro-strip.png",
+        "sourceHash": "84fdbea520b2e2d2b61e855cc015e48cca3825a3e06da61be02662620e44fa69",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "2e59f317c84167bf6f58c2d8c0b5ea30c0355457256697dccd407469a99b9055",
         "fullCanvas": true,
         "normalizedCanvas": {
           "width": 100,
           "height": 100,
           "pivot": {
             "x": 50,
-            "y": 85.41666666666666
+            "y": 89.58333333333333
           }
         },
         "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       }
     },
     {
-      "id": "enemy_boar_walk_00",
-      "label": "enemy_boar_walk_00",
+      "id": "enemy_taro_walk_02",
+      "label": "enemy_taro_walk_02",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_boar_walk_00.png",
-      "width": 92,
-      "height": 92,
+      "path": "runtime/enemies/enemy_taro_walk_02.png",
+      "width": 100,
+      "height": 100,
       "pivot": {
-        "x": 46,
-        "y": 82.41666666666667
+        "x": 50,
+        "y": 89.58333333333333
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_boar_walk_00.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_taro_walk_02.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 92,
-        "h": 92
+        "w": 100,
+        "h": 100
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 92,
-        "h": 92
+        "w": 100,
+        "h": 100
       },
       "nineSlice": null,
       "mapping": "",
@@ -973,54 +932,48 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          0,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/rice-paddy/taro-strip.png",
+        "sourceHash": "84fdbea520b2e2d2b61e855cc015e48cca3825a3e06da61be02662620e44fa69",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "21118dfc8d6fae943d8c7fa188009141aaea5d05ea6db3d7319646feb67cb031",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "e2d90cd0d33e88d54e7f9d15caeaeadb549e3a5e276af66905b679f1336b7206",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 229.33333333333334
+            "x": 50,
+            "y": 89.58333333333333
           }
         },
-        "runtimeScale": 0.359375,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       }
     },
     {
-      "id": "enemy_boar_walk_01",
-      "label": "enemy_boar_walk_01",
+      "id": "enemy_taro_walk_03",
+      "label": "enemy_taro_walk_03",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_boar_walk_01.png",
-      "width": 92,
-      "height": 92,
+      "path": "runtime/enemies/enemy_taro_walk_03.png",
+      "width": 100,
+      "height": 100,
       "pivot": {
-        "x": 46,
-        "y": 82.41666666666667
+        "x": 50,
+        "y": 89.58333333333333
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_boar_walk_01.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_taro_walk_03.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 92,
-        "h": 92
+        "w": 100,
+        "h": 100
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 92,
-        "h": 92
+        "w": 100,
+        "h": 100
       },
       "nineSlice": null,
       "mapping": "",
@@ -1032,58 +985,52 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          512,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/rice-paddy/taro-strip.png",
+        "sourceHash": "84fdbea520b2e2d2b61e855cc015e48cca3825a3e06da61be02662620e44fa69",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "11b5fdb859f7e2fd5b2894e30a07afbf1426d8bc10a0952f909de438b51cdd26",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "5a7e119b6eda94c29acc550afc81c970f53f762b7d446ab8ccad3e9acb50fb2a",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 229.33333333333334
+            "x": 50,
+            "y": 89.58333333333333
           }
         },
-        "runtimeScale": 0.359375,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       }
     },
     {
-      "id": "enemy_boar_walk_02",
-      "label": "enemy_boar_walk_02",
+      "id": "enemy_taro_windup_00",
+      "label": "enemy_taro_windup_00",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_boar_walk_02.png",
-      "width": 92,
-      "height": 92,
+      "path": "runtime/enemies/enemy_taro_windup_00.png",
+      "width": 100,
+      "height": 100,
       "pivot": {
-        "x": 46,
-        "y": 82.41666666666667
+        "x": 50,
+        "y": 89.58333333333333
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_boar_walk_02.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_taro_windup_00.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 92,
-        "h": 92
+        "w": 100,
+        "h": 100
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 92,
-        "h": 92
+        "w": 100,
+        "h": 100
       },
       "nineSlice": null,
       "mapping": "",
-      "animation": "enemy_boar_walk",
+      "animation": null,
       "fitPadding": 0,
       "resizeMode": "stretch",
       "sampling": "Lanczos",
@@ -1091,205 +1038,22 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          1024,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/rice-paddy/taro-strip.png",
+        "sourceHash": "84fdbea520b2e2d2b61e855cc015e48cca3825a3e06da61be02662620e44fa69",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "54245ce214294a7486dc7aaffbeaf3c8f24a1effa62425e90d76c1182a9f8362",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "94d7dc49d8d0152442c3f5802123f7d4823c676b53ce4c1372caa8b973be25ae",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 229.33333333333334
+            "x": 50,
+            "y": 89.58333333333333
           }
         },
-        "runtimeScale": 0.359375,
-        "renderer": "tools/hd2d/simple_actors.py"
-      }
-    },
-    {
-      "id": "enemy_boar_walk_03",
-      "label": "enemy_boar_walk_03",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_boar_walk_03.png",
-      "width": 92,
-      "height": 92,
-      "pivot": {
-        "x": 46,
-        "y": 82.41666666666667
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_boar_walk_03.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 92,
-        "h": 92
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 92,
-        "h": 92
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_boar_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          0,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "60fc3e811d9977d5a60a501b72f9c5a38717822fe5ba94d4727f1585d2c80fda",
-        "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
-          "pivot": {
-            "x": 128,
-            "y": 229.33333333333334
-          }
-        },
-        "runtimeScale": 0.359375,
-        "renderer": "tools/hd2d/simple_actors.py"
-      }
-    },
-    {
-      "id": "enemy_boar_walk_04",
-      "label": "enemy_boar_walk_04",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_boar_walk_04.png",
-      "width": 92,
-      "height": 92,
-      "pivot": {
-        "x": 46,
-        "y": 82.41666666666667
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_boar_walk_04.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 92,
-        "h": 92
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 92,
-        "h": 92
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_boar_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          512,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "217b9c762e3ad478e4c57895808cd31b65a7f54ddbffd79facdf52dcc7312ab3",
-        "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
-          "pivot": {
-            "x": 128,
-            "y": 229.33333333333334
-          }
-        },
-        "runtimeScale": 0.359375,
-        "renderer": "tools/hd2d/simple_actors.py"
-      }
-    },
-    {
-      "id": "enemy_boar_walk_05",
-      "label": "enemy_boar_walk_05",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_boar_walk_05.png",
-      "width": 92,
-      "height": 92,
-      "pivot": {
-        "x": 46,
-        "y": 82.41666666666667
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_boar_walk_05.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 92,
-        "h": 92
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 92,
-        "h": 92
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_boar_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          1024,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "2da63b75a65fcb4c6cd1ab252006ddad7c135eb8d456432dae47e94bcaa34aed",
-        "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
-          "pivot": {
-            "x": 128,
-            "y": 229.33333333333334
-          }
-        },
-        "runtimeScale": 0.359375,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       }
     },
     {
@@ -44869,6 +44633,326 @@
         "masterHash": "b2a51a57e6c2d6328f339a78a45a5e33eac953613df07e135164a2221070d948",
         "masterFrame": 7
       }
+    },
+    {
+      "id": "laohu521_machine",
+      "label": "laohu521_machine",
+      "category": "ui/icons",
+      "categoryLabel": "521",
+      "path": "runtime/ui/icons/laohu521_machine.png",
+      "width": 588,
+      "height": 590,
+      "pivot": {
+        "x": 294,
+        "y": 295
+      },
+      "sourceSheet": "source/rendered2d/production/laohu521/cabinet.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 1122,
+        "h": 1126
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 1122,
+        "h": 1126
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "521网吧机位机身和空屏",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/laohu521/cabinet.png",
+        "sourceHash": "73aa00d71bd5cc14f2a383b7e5946e7965095cd47d0caae145da573b1e4a1695",
+        "outputHash": "6958c435f18c56bcff1df44d8c2375f711d9ce45c2ee4364b84dd5892b733cd5"
+      }
+    },
+    {
+      "id": "laohu521_bra",
+      "label": "laohu521_bra",
+      "category": "ui/icons",
+      "categoryLabel": "521",
+      "path": "runtime/ui/icons/laohu521_bra.png",
+      "width": 112,
+      "height": 86,
+      "pivot": {
+        "x": 56,
+        "y": 43
+      },
+      "sourceSheet": "source/rendered2d/production/laohu521/props.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "sourceCropWithinCell": {
+        "x": 64,
+        "y": 132,
+        "w": 399,
+        "h": 307
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "三只滚轮共用图案",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/laohu521/props.png",
+        "sourceHash": "4e9d6feebe9c416a8ff29b65357dc377cffe9a22381d197b29e3644315b9acd4",
+        "outputHash": "cb64de4ce683a32521ac078b6bbefe134a29b5f74f16b3ea231fe7fc86cad80f"
+      }
+    },
+    {
+      "id": "laohu521_socks",
+      "label": "laohu521_socks",
+      "category": "ui/icons",
+      "categoryLabel": "521",
+      "path": "runtime/ui/icons/laohu521_socks.png",
+      "width": 112,
+      "height": 94,
+      "pivot": {
+        "x": 56,
+        "y": 47
+      },
+      "sourceSheet": "source/rendered2d/production/laohu521/props.png",
+      "sourceRect": {
+        "x": 512,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "sourceCropWithinCell": {
+        "x": 42,
+        "y": 119,
+        "w": 396,
+        "h": 334
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "三只滚轮共用图案",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/laohu521/props.png",
+        "sourceHash": "4e9d6feebe9c416a8ff29b65357dc377cffe9a22381d197b29e3644315b9acd4",
+        "outputHash": "0b94b3624821140f849035e393e517df4e60db3d1842053bf406b68b983d1769"
+      }
+    },
+    {
+      "id": "laohu521_shorts",
+      "label": "laohu521_shorts",
+      "category": "ui/icons",
+      "categoryLabel": "521",
+      "path": "runtime/ui/icons/laohu521_shorts.png",
+      "width": 112,
+      "height": 80,
+      "pivot": {
+        "x": 56,
+        "y": 40
+      },
+      "sourceSheet": "source/rendered2d/production/laohu521/props.png",
+      "sourceRect": {
+        "x": 1024,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "sourceCropWithinCell": {
+        "x": 30,
+        "y": 147,
+        "w": 419,
+        "h": 298
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "三只滚轮共用图案",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/laohu521/props.png",
+        "sourceHash": "4e9d6feebe9c416a8ff29b65357dc377cffe9a22381d197b29e3644315b9acd4",
+        "outputHash": "2d72d38e689bba7c3200f7715d40b5e5f51b2a7205606882c937bce74a925e03"
+      }
+    },
+    {
+      "id": "laohu521_slippers",
+      "label": "laohu521_slippers",
+      "category": "ui/icons",
+      "categoryLabel": "521",
+      "path": "runtime/ui/icons/laohu521_slippers.png",
+      "width": 112,
+      "height": 91,
+      "pivot": {
+        "x": 56,
+        "y": 45.5
+      },
+      "sourceSheet": "source/rendered2d/production/laohu521/props.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "sourceCropWithinCell": {
+        "x": 64,
+        "y": 84,
+        "w": 404,
+        "h": 329
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "三只滚轮共用图案",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/laohu521/props.png",
+        "sourceHash": "4e9d6feebe9c416a8ff29b65357dc377cffe9a22381d197b29e3644315b9acd4",
+        "outputHash": "c63cdf30e3c07c88e9403ac447b03f245708337474ac00aac3ffafe9e08bca3c"
+      }
+    },
+    {
+      "id": "laohu521_mouse",
+      "label": "laohu521_mouse",
+      "category": "ui/icons",
+      "categoryLabel": "521",
+      "path": "runtime/ui/icons/laohu521_mouse.png",
+      "width": 175,
+      "height": 101,
+      "pivot": {
+        "x": 87.5,
+        "y": 50.5
+      },
+      "sourceSheet": "source/rendered2d/production/laohu521/props.png",
+      "sourceRect": {
+        "x": 512,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "sourceCropWithinCell": {
+        "x": 29,
+        "y": 126,
+        "w": 445,
+        "h": 257
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "开转交互鼠标",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/laohu521/props.png",
+        "sourceHash": "4e9d6feebe9c416a8ff29b65357dc377cffe9a22381d197b29e3644315b9acd4",
+        "outputHash": "d2d66cc1aff280e6fef739976a7fa00cd7de25f5d98014dbd3ddd12e918485c5"
+      }
+    },
+    {
+      "id": "laohu521_erbai",
+      "label": "laohu521_erbai",
+      "category": "ui/icons",
+      "categoryLabel": "521",
+      "path": "runtime/ui/icons/laohu521_erbai.png",
+      "width": 128,
+      "height": 101,
+      "pivot": {
+        "x": 64,
+        "y": 50.5
+      },
+      "sourceSheet": "source/rendered2d/production/erbai/portrait.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 8,
+        "y": 0,
+        "w": 128,
+        "h": 101
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二百大奖图案，复用原始英雄头像",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/erbai/portrait.png",
+        "sourceHash": "838c1640f04ebc5d1629c88fe5cb87665e0169f9d491e0b831f3bb9377069503",
+        "outputHash": "5a50bfd52932fce557c36d1a0dacd63a83f5d3d54bd085ba26176176f7866a76"
+      }
+    },
+    {
+      "id": "game521_sign",
+      "label": "game521_sign",
+      "category": "ui/icons",
+      "categoryLabel": "521",
+      "path": "runtime/ui/icons/game521_sign.png",
+      "width": 445,
+      "height": 142,
+      "pivot": {
+        "x": 222.5,
+        "y": 71.0
+      },
+      "sourceSheet": "source/rendered2d/production/laohu521/sign-521.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 2206,
+        "h": 713
+      },
+      "sourceCropWithinCell": {
+        "x": 57,
+        "y": 16,
+        "w": 2092,
+        "h": 669
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "521机顶招牌",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/laohu521/sign-521.png",
+        "sourceHash": "bc3eda65ce4631e1ee46e1130f344acef17740f6752df8e21e3024530d512f24",
+        "outputHash": "f7331d30ea50ec985cadfa440b7d5f22246b5af5a39c09ba7a79fdddab5116d1"
+      }
     }
   ],
   "animations": {
@@ -44905,17 +44989,16 @@
       {
         "id": "enemy_runner_walk",
         "frameIds": [
-          "enemy_crab_walk_00",
-          "enemy_crab_walk_01",
-          "enemy_crab_walk_02",
-          "enemy_crab_walk_03",
-          "enemy_crab_walk_04",
-          "enemy_crab_walk_05"
+          "enemy_frog_walk_00",
+          "enemy_frog_walk_01",
+          "enemy_frog_walk_02",
+          "enemy_frog_walk_03",
+          "enemy_frog_walk_04"
         ],
-        "frameCount": 6,
-        "fps": 9,
+        "frameCount": 5,
+        "fps": 7.5,
         "loop": true,
-        "restFrame": "enemy_crab_walk_00",
+        "restFrame": "enemy_frog_walk_00",
         "category": "enemies",
         "mapping": "enemy_runner",
         "canvas": {
@@ -44924,7 +45007,7 @@
         },
         "pivot": {
           "x": 50,
-          "y": 85.41666666666666
+          "y": 85.41666666666667
         },
         "clock": "battle",
         "trimPolicy": "atlas_trim_restore_source_canvas",
@@ -44933,17 +45016,15 @@
       {
         "id": "enemy_armored_walk",
         "frameIds": [
-          "enemy_bell_walk_00",
-          "enemy_bell_walk_01",
-          "enemy_bell_walk_02",
-          "enemy_bell_walk_03",
-          "enemy_bell_walk_04",
-          "enemy_bell_walk_05"
+          "enemy_snail_walk_00",
+          "enemy_snail_walk_01",
+          "enemy_snail_walk_02",
+          "enemy_snail_walk_03"
         ],
-        "frameCount": 6,
-        "fps": 9,
+        "frameCount": 4,
+        "fps": 6,
         "loop": true,
-        "restFrame": "enemy_bell_walk_00",
+        "restFrame": "enemy_snail_walk_00",
         "category": "enemies",
         "mapping": "enemy_armored",
         "canvas": {
@@ -44952,7 +45033,7 @@
         },
         "pivot": {
           "x": 50,
-          "y": 85.41666666666666
+          "y": 85.41666666666667
         },
         "clock": "battle",
         "trimPolicy": "atlas_trim_restore_source_canvas",
@@ -44961,30 +45042,51 @@
       {
         "id": "enemy_boar_walk",
         "frameIds": [
-          "enemy_boar_walk_00",
-          "enemy_boar_walk_01",
-          "enemy_boar_walk_02",
-          "enemy_boar_walk_03",
-          "enemy_boar_walk_04",
-          "enemy_boar_walk_05"
+          "enemy_taro_walk_00",
+          "enemy_taro_walk_01",
+          "enemy_taro_walk_02",
+          "enemy_taro_walk_03"
         ],
-        "frameCount": 6,
-        "fps": 9,
+        "frameCount": 4,
+        "fps": 6,
         "loop": true,
-        "restFrame": "enemy_boar_walk_00",
+        "restFrame": "enemy_taro_walk_00",
         "category": "enemies",
         "mapping": "enemy_boar",
         "canvas": {
-          "w": 92,
-          "h": 92
+          "w": 100,
+          "h": 100
         },
         "pivot": {
-          "x": 46,
-          "y": 82.41666666666667
+          "x": 50,
+          "y": 89.58333333333333
         },
         "clock": "battle",
         "trimPolicy": "atlas_trim_restore_source_canvas",
-        "stridePixels": 31.28
+        "stridePixels": 38.174866071428575
+      },
+      {
+        "id": "enemy_taro_dash",
+        "frameIds": [
+          "enemy_taro_walk_00",
+          "enemy_taro_walk_02"
+        ],
+        "frameCount": 2,
+        "fps": 8,
+        "loop": true,
+        "restFrame": "enemy_taro_walk_00",
+        "category": "enemy-actions",
+        "mapping": "enemy_boar",
+        "canvas": {
+          "w": 100,
+          "h": 100
+        },
+        "pivot": {
+          "x": 50,
+          "y": 89.58333333333333
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas"
       },
       {
         "id": "enemy_disruptor_walk",

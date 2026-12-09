@@ -54,34 +54,43 @@ export class UiWidgets {
         }
         s.pos(x, y); s.size(w, h); s.mouseEnabled = false; parent.addChild(s); return s;
     }
-    /** 有效图形用图集 alpha 裁框，文字取当前字体的实际字形上下沿。旧 Canvas 没提供字形边界时采用其排版行中心。 */
+    /** 先完成排版，再从实际绘制命令取字号和行位置。无字形边界的 Canvas 沿用该行中心。 */
     private glyphInk(text: Laya.Text) {
+        text.typeset?.();
+        const draw = Laya.FillTextCmd && text.graphics.cmds?.find((command): command is Laya.FillTextCmd => command instanceof Laya.FillTextCmd);
+        const fontSize = draw?.fontSize ?? text.fontSize;
+        const center = draw ? draw.y + fontSize / 2 : text.height / 2;
         const ctx = Laya.Browser?.context;
-        if (!ctx) return { offset: 0, height: text.fontSize };
+        if (!ctx) return { center, height: fontSize };
         ctx.save();
-        ctx.font = `${text.bold ? "bold " : ""}${text.fontSize}px ${text.font}`;
+        ctx.font = `${(draw?.bold ?? text.bold) ? "bold " : ""}${fontSize}px ${draw?.fontFamily ?? text.font}`;
         ctx.textBaseline = "middle";
-        const ink = ctx.measureText(text.text.replace(/<[^>]+>/g, "")), line = ctx.measureText("g有");
+        const ink = ctx.measureText(draw?.text ?? text.text.replace(/<[^>]+>/g, ""));
         ctx.restore();
-        if (!(ink.actualBoundingBoxAscent + ink.actualBoundingBoxDescent > 0))
-            return { offset: 0, height: text.fontSize };
-        const offset = (ink.actualBoundingBoxDescent - ink.actualBoundingBoxAscent - line.actualBoundingBoxDescent + line.actualBoundingBoxAscent) / 2;
-        return { offset, height: ink.actualBoundingBoxAscent + ink.actualBoundingBoxDescent };
+        const height = ink.actualBoundingBoxAscent + ink.actualBoundingBoxDescent;
+        return height > 0 ? { center: center + (ink.actualBoundingBoxDescent - ink.actualBoundingBoxAscent) / 2, height }
+            : { center, height: fontSize };
     }
     iconValue(parent: Laya.Sprite, id: string, value: string, x: number, y: number, width: number, height: number, color = C.ink, font = 28, align: "left" | "center" = "center") {
         const group = new Laya.Sprite(); group.name = `readout:${id}`; group.pos(x, y).size(width, height); parent.addChild(group);
         const text = this.label(group, value, 0, 0, width, font, color, true, height);
         text.name = "readoutText"; text.wordWrap = false; text.valign = "middle"; text.overflow = Laya.Text.SHRINK;
         text.fontSize = font;
-        const gap = 8, ink = this.glyphInk(text), size = Math.max(24, Math.min(height - 6, ink.height + 4));
+        const gap = 8, size = Math.min(height - 4, Math.max(24, this.glyphInk(text).height + 4));
         const frame = this.art.contentBounds(id).rect;
         const iconWidth = Math.min(size * 1.35, size * frame.w / frame.h);
         const textWidth = Math.min(width - iconWidth - gap, Math.ceil(text.textWidth) + 4);
         const left = align === "left" ? 0 : (width - iconWidth - gap - textWidth) / 2;
-        const icon = this.image(group, id, left, (height - size) / 2 + ink.offset, iconWidth, size);
-        icon.name = "readoutIcon";
         text.x = left + iconWidth + gap; text.width = textWidth;
+        const icon = this.image(group, id, left, this.glyphInk(text).center - size / 2, iconWidth, size);
+        icon.name = "readoutIcon";
         return icon;
+    }
+    /** 获得和扣除是两个独立图文项，各自保持币图与金额同一行。 */
+    coinPair(parent: Laya.Sprite, values: readonly [string, string], x: number, y: number, width: number, height: number, font: number) {
+        const half = width / 2;
+        this.iconValue(parent, "icon_coin", values[0], x, y, half, height, C.green, font);
+        this.iconValue(parent, "icon_coin", values[1], x + half, y, half, height, C.red, font);
     }
     coinCost(parent: Laya.Sprite, owned: CoinCost, cost: CoinCost, x: number, y: number, width: number, height: number) {
         return this.iconValue(parent, "icon_coin", String(cost.coins), x, y, width, height,
@@ -108,12 +117,12 @@ export class UiWidgets {
         const icon = face.getChildByName("buttonIcon") as Laya.Sprite;
         if (!text || !icon) return;
         const width = (face.parent as Laya.Sprite).width, gap = 7;
+        text.wordWrap = false; text.overflow = Laya.Text.SHRINK;
         const textWidth = Math.min(Math.ceil(text.textWidth) + 4, width - icon.width - gap - 2 * UI.frameText.compactX);
         const left = (width - icon.width - gap - textWidth) / 2;
         icon.x = left;
-        icon.y = text.y + (text.height - icon.height) / 2 + this.glyphInk(text).offset;
         text.x = left + icon.width + gap; text.width = textWidth;
-        text.wordWrap = false; text.overflow = Laya.Text.SHRINK;
+        icon.y = text.y + this.glyphInk(text).center - icon.height / 2;
     }
     /** 操作提醒放在图文层上，按压时跟随按钮，尺寸由 HUD 和面板共用。 */
     actionBadge(button: Laya.Sprite, name: string, { size, inset }: { size: number; inset: number } = HUD.actionDot) {

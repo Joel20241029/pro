@@ -12,13 +12,14 @@ import type { ZHAO, HERO_BALANCE, ZhaoReturnMode } from "../config/ZhaoHeroConfi
 import { EnemyKind, TowerKind, Trait } from "./GameConfig";
 import type { PatrolSpinEntry, PatrolMode } from "../config/PatrolConfig";
 import type { TowerFlag, WaveRhythm } from "../config/DefenseConfig";
-import type { ENDLESS_ENEMY_HEALTH, REDUCED_ENEMY_MOVEMENT } from "../config/EnemyConfig";
+import type { ENDLESS_ENEMY_HEALTH, LIZARD_CHARGE, REDUCED_ENEMY_MOVEMENT } from "../config/EnemyConfig";
 import type { ExtendedHeroSortie, HERO, HERO_UNIFIED_WALK, SONGLEI, ZhizhuoWhirlRules } from "../config/HeroConfig";
 import type { HeroSkillRules } from "../config/HeroSkillConfig";
 import type { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
 import type { DELIVERY_EXPRESS, DELIVERY_HERO, DELIVERY_PATROL_HUNT, DELIVERY_ROADSIDE_PARKING } from "../config/DeliveryHeroConfig";
 import type { VillagerQuality } from "../config/VillagerQuality";
 import type { DailyTaskDay } from "./DailyTaskState";
+import type { LaohuRound } from "./Laohu521";
 import type { HeroCollection } from "./HeroCollection";
 import type { PatrolCollection } from "./PatrolSkills";
 import type { CardBatch } from "./CardDraw";
@@ -123,6 +124,8 @@ export interface GameState {
         enemyHealthGrowth?: typeof ENDLESS_ENEMY_HEALTH.rule;
         /** 本夜的敌人基础移速版本，所有入场和增援共用。 */
         enemyMovementRules?: typeof REDUCED_ENEMY_MOVEMENT.rule;
+        /** 冲锋规则随战前状态冻结；已开战的旧夜沿用原移动。 */
+        lizardChargeRules?: typeof LIZARD_CHARGE.rule;
         /** 历史夜与单人阵容按原规则复演。 */
         activeHero?: HeroChoice;
         /** 多人阵容固定在开战快照中，重演保留招募名单与顺序。 */
@@ -185,6 +188,8 @@ export interface GameState {
     stats: { births: number; retirees: number; generation: number }; legacy: Legacy;
     /** Optional in existing saves. Stored with inventory so claiming is a single save transaction. */
     dailyTasks?: DailyTaskDay;
+    /** 521开机费、结果和奖励同笔保存。旧版免费局回执继续读取。 */
+    laohu521?: LaohuRound;
     /** speed 保留原存档字段以兼容旧档；读入会话和新开村均使用固定常速。 */
     settings: { speed: 2 | 3; music: boolean }; summary: string;
 }
@@ -203,5 +208,9 @@ export function ownsTowerAmmo(s: GameState, kind: TowerKind): boolean {
 export function clone<T>(v: T): T { return JSON.parse(JSON.stringify(v)); }
 /** 工作、驻塔与成家共用资格；已成年并不代表仍在劳作期。 */
 export function isWorkingAdult(p: Person): boolean { return p.adult && p.nights > 0; }
+/** 已开打的旧夜沿用出勤快照，返村村民从该夜结束后参与驻塔。 */
+export function isOnDutyAdult(s: GameState, p: Person): boolean {
+    return isWorkingAdult(p) && s.night?.legacyAbsentAdult !== p.id;
+}
 /** 在村老人的阶段判断；家谱成员的晚年计时归零，显示由家谱上下文决定。 */
 export function isElder(p: Person): boolean { return p.adult && p.nights === 0 && p.elderNights > 0; }

@@ -29,7 +29,9 @@ export function buildEnemyLayouts(root) {
         if (prefab.name !== kind || prefab.width !== 96 || prefab.height !== 96 || prefab.x || prefab.y) throw new Error('怪物根必须为96画布单位变换:' + kind);
         const foot = point(child(prefab, 'SortOrigin')), bounds = child(prefab, 'VisualBounds');
         const clip = clips.find(c => c.mapping === kind);
-        if (foot.x !== 48 || foot.y !== enemyMotionProfiles[kind].foot || bounds.width !== 96 || bounds.height !== 96 || bounds.x || bounds.y || prefab._$child.length !== clip.frameCount + 3 || ![6,8].includes(clip.frameCount) || !(clip.stridePixels > 0)) throw new Error('怪物范围/共同足底被改变:' + kind);
+        const profile = enemyMotionProfiles[kind];
+        const allowedFrames = profile.walkFrames ? [profile.walkFrames] : [6, 8];
+        if (foot.x !== 48 || foot.y !== profile.foot || bounds.width !== 96 || bounds.height !== 96 || bounds.x || bounds.y || prefab._$child.length !== clip.frameCount + 3 || !allowedFrames.includes(clip.frameCount) || !(clip.stridePixels > 0)) throw new Error('怪物范围/共同足底被改变:' + kind);
         const shadowNode = child(prefab, 'ContactShadow'), shadowFrame = textures.get(shadowNode.texture?._$uuid);
         if (prefab._$child[0] !== shadowNode || shadowFrame !== enemyContactShadow.frame || shadowNode.visible === false ||
             ![shadowNode.width, shadowNode.height, shadowNode.alpha].every(Number.isFinite) || shadowNode.width <= 0 || shadowNode.height <= 0 || shadowNode.alpha <= 0 || shadowNode.alpha > 1)

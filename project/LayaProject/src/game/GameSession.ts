@@ -25,6 +25,7 @@ import { DAILY_TASKS, TaskKind } from "../config/DailyTaskConfig";
 import { DailyTaskCombat } from "./DailyTaskCombat";
 import { claimDailyTask } from "./DailyTaskState";
 import { creditTaskCommand, creditTaskVictory, dailyTasksNeedRefresh, prepareDailyTasks } from "./DailyTasks";
+import { playLaohu, type LaohuAction } from "./Laohu521";
 import type { RoadPoint } from "./BattleRoad";
 import { PATROL } from "../config/PatrolConfig";
 import { autoAssignNightDuties } from "./VillageJobs";
@@ -323,6 +324,15 @@ export class GameSession {
             if (id === LIANG_INDULGENCE.id) next.patrol.radiusReady = true;
             else next.patrol.rationReady = true;
             this.submit(next, false, undefined, { id, delta: -1, before: count }, undefined, "backpackAction");
+        } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
+    }
+    useLaohu521(action: LaohuAction) {
+        const state = this.state;
+        if (!state || this.saves.pending || [...this.pauses].some(reason => reason !== "CHOICE")) return;
+        try {
+            const next = clone(state);
+            playLaohu(next, action);
+            this.submit(next, false, undefined, undefined, undefined, action.type === "start" ? "game521Start" : undefined);
         } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
     }
     rollRewardDice() {

@@ -69,6 +69,8 @@ export function finishNight(s: GameState, gate: number, operators: (string | nul
     for (const p of s.people)
         p.ancestors = p.ancestors.filter(id => !departedIds.includes(id));
     s.families = s.families.filter(f => !f.partners.some(id => departedIds.includes(id)));
+    // 当前夜的寿命已经按快照结算，补位从此使用完整的在村名单。
+    delete s.night.legacyAbsentAdult;
     migrateTowerLayout(s);
     autoAssignJobs(s);
     autoAssignNightDuties(s);

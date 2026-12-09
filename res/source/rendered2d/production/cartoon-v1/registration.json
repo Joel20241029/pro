@@ -1,40 +1,4 @@
 {
-  "enemy_boar_walk_00": [
-    4,
-    3,
-    88,
-    89
-  ],
-  "enemy_boar_walk_01": [
-    0,
-    2,
-    92,
-    90
-  ],
-  "enemy_boar_walk_02": [
-    0,
-    1,
-    90,
-    91
-  ],
-  "enemy_boar_walk_03": [
-    6,
-    0,
-    86,
-    87
-  ],
-  "enemy_boar_walk_04": [
-    0,
-    0,
-    87,
-    85
-  ],
-  "enemy_boar_walk_05": [
-    8,
-    0,
-    84,
-    87
-  ],
   "enemy_disruptor_walk_00": [
     0,
     0,

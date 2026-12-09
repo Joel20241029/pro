@@ -15,7 +15,7 @@ import { GameLayout } from "./GameLayout";
 import { C, UI } from "./UiTheme";
 import { UiWidgets } from "./UiWidgets";
 import { GamePanels } from "./GamePanels";
-import { amount, coloredName, displayVillageSummary } from "./ViewText";
+import { amount, coloredName, displayVillageSummary, splitCoinRecap } from "./ViewText";
 import { actionHints, actionHintsBlocked } from "./ActionHints";
 import { itemActionHints } from "./panels/ItemPanels";
 import { tacticActionReady } from "./panels/TacticLoadoutPanels";
@@ -111,7 +111,7 @@ export class GameHud {
         if (!enabled) face.alpha = .55;
         return button;
     }
-    draw(s: GameState, layout: GameLayout, scene: ReturnType<typeof layoutVillage>, anchors: WorldHudAnchors, shownFeatures: number = SIDE_FEATURES.length, tacticUnread = false, revealingFeature?: string) {
+    draw(s: GameState, layout: GameLayout, scene: ReturnType<typeof layoutVillage>, anchors: WorldHudAnchors, shownFeatures: number = SIDE_FEATURES.length, tacticUnread = false, revealingFeature?: string, displayedCoins = s.coins) {
         const battle = this.game.battle, bottomY = layout.footerTop;
         const blocked = actionHintsBlocked(this.game);
         const hints = actionHints(s, blocked);
@@ -127,7 +127,7 @@ export class GameHud {
         readouts.graphics.drawRoundRect(0, 0, resourceWidth, resource.height, radius, radius, radius, radius, C.cream, C.trim, 2);
         if (night) readouts.graphics.drawLine(12, cellHeight, resourceWidth - 12, cellHeight, C.trim, 1);
         else readouts.graphics.drawLine(half, 12, half, resource.height - 12, C.trim, 2);
-        this.coinIcon = this.ui.iconValue(readouts, "icon_coin", amount(s.coins, true), resource.cellInset, 0,
+        this.coinIcon = this.ui.iconValue(readouts, "icon_coin", amount(displayedCoins, true), resource.cellInset, 0,
             cell, cellHeight, C.ink, resourceFont);
         this.ui.iconValue(readouts, "icon_population", `${s.people.length}/${capacity(s)}`, (night ? 0 : half) + resource.cellInset, night ? cellHeight : 0,
             cell, cellHeight, C.ink, resourceFont);
@@ -347,8 +347,12 @@ export class GameHud {
             const summary = this.node.addChild(new Laya.Sprite()).pos(spec.x, bottomY + spec.y).size(spec.width, spec.height);
             summary.mouseEnabled = false;
             summary.graphics.drawRoundRect(0, 0, spec.width, spec.height, r, r, r, r, C.cream, C.outline, 2);
-            const text = this.ui.label(summary, displayVillageSummary(s), spec.inset, 0, spec.width - 2 * spec.inset, spec.font, C.ink, true, spec.height);
+            const recap = splitCoinRecap(displayVillageSummary(s));
+            const width = spec.width - 2 * spec.inset, coinRow = 34;
+            const textHeight = spec.height - (recap.amounts ? coinRow : 0);
+            const text = this.ui.label(summary, recap.text, spec.inset, 0, width, spec.font, C.ink, true, textHeight);
             text.overflow = Laya.Text.SHRINK;
+            if (recap.amounts) this.ui.coinPair(summary, recap.amounts, spec.inset, textHeight, width, coinRow, spec.font);
         }
         if (s.phase !== "NIGHT") HUD.navigation.forEach(({ title, panel, icon }, i) => {
             const nav = footer.navigation, daytime = s.phase === "DAY";

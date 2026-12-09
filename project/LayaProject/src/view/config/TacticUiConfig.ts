@@ -1,4 +1,6 @@
 
+import { LAOHU521 } from "../../config/Laohu521Config";
+
 /** 已确认的战技设计稿在720逻辑宽度下的排版参数。
  * 侧边徽章共享按压容器，卡片图标/文字/按钮分区；只影响表现，不参与学习资格或扣费。
  */
@@ -22,4 +24,5 @@ export const SIDE_FEATURES = [
     { title: "任务", name: "DailyTasksButton", panel: "dailyTasks", icon: "icon_daily_tasks", unlock: "每日任务", category: "regular" },
     { title: "背包", name: "BackpackButton", panel: "backpack", icon: "icon_backpack", unlock: "背包", category: "regular" },
     { title: "商城", name: "ShopButton", panel: "shop", icon: "icon_shop", unlock: "商城", category: "regular" },
+    { title: LAOHU521.title, name: "Laohu521Button", panel: "laohu521", icon: "laohu521_mouse", unlock: LAOHU521.title, category: "activity" },
 ] as const;

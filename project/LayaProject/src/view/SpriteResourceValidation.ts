@@ -1,7 +1,7 @@
 import { ResourceStage } from "../config/ResourceConfig";
 import { RESOURCE_CONTRACT, REQUIRED_WALK_DIRECTIONS, REQUIRED_BUILDING_LAYOUTS, REQUIRED_ENEMY_LAYOUT_VERSION } from "../config/ResourceManifest";
 import { BuildingDefinition, BuildingNode } from "./BuildingLayout";
-import { ENEMY_LOOKS, EnemyLayout } from "./config/EnemyVisualConfig";
+import { COMPACT_ENEMY_WALK, ENEMY_LOOKS, EnemyLayout } from "./config/EnemyVisualConfig";
 import { ENEMIES } from "../config/EnemyConfig";
 
 export interface Clip { id: string; frameIds: string[]; fps: number; restFrame: string; canvas: { w: number; h: number }; stridePixels?: number; contactFrame?: number; displayScale?: number; }
@@ -68,7 +68,7 @@ export function validateSpriteStage(content: {
                 ![shadow.x, shadow.y, shadow.width, shadow.height, shadow.alpha].every(Number.isFinite) || shadow.width <= 0 || shadow.height <= 0 || shadow.alpha <= 0 || shadow.alpha > 1)
                 throw new Error("怪物接地影不完整：" + kind);
             const clip = clips.find(c => c.id === kind + "_walk");
-            if (!clip || layout.canvas !== 96 || layout.foot?.x !== 48 || !Number.isFinite(layout.foot?.y) || layout.foot.y < 72 || layout.foot.y > 94 || !(layout.stride > 0) || !Number.isFinite(layout.stride) || !(clip.stridePixels > 0) || Math.abs(layout.stride / layout.canvas - clip.stridePixels / clip.canvas.w) > 1e-9 || layout.fps !== clip.fps || !Array.isArray(layout.frames) || layout.frames.length !== clip.frameIds.length || layout.frames.length !== (ENEMIES[kind as keyof typeof ENEMIES].boss ? 8 : 6)) throw new Error("怪物帧与挂点不完整");
+            if (!clip || layout.canvas !== 96 || layout.foot?.x !== 48 || !Number.isFinite(layout.foot?.y) || layout.foot.y < 72 || layout.foot.y > 94 || !(layout.stride > 0) || !Number.isFinite(layout.stride) || !(clip.stridePixels > 0) || Math.abs(layout.stride / layout.canvas - clip.stridePixels / clip.canvas.w) > 1e-9 || layout.fps !== clip.fps || !Array.isArray(layout.frames) || layout.frames.length !== clip.frameIds.length || layout.frames.length !== (COMPACT_ENEMY_WALK[kind as keyof typeof ENEMIES] ?? (ENEMIES[kind as keyof typeof ENEMIES].boss ? 8 : 6))) throw new Error("怪物帧与挂点不完整");
             for (const [i, frame] of layout.frames.entries()) {
                 if (!created.has(frame.body) || frame.body !== clip.frameIds[i] || !Number.isFinite(frame.x) || !Number.isFinite(frame.y) || !frame.parts || Object.keys(frame.parts).length !== 0) throw new Error("怪物主体缺失或含旧配饰：" + kind);
             }

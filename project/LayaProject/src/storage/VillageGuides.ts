@@ -10,7 +10,7 @@ export type GuideTrack = keyof typeof LEGACY | "backpack" | "shop" | "tacticChan
     | "firstNight" | "firstCast" | "firstBuild" | "familyVisit" | "workerVisit" | "itemUse"
     | "skillStar" | "extraTactic" | "heroLifespan"
     | "nightAction" | "castAction" | "buildAction" | "marriageAction" | "birthAction"
-    | "workerAction" | "backpackAction" | "starAction" | "extraSlotAction" | "essenceAction";
+    | "workerAction" | "backpackAction" | "starAction" | "extraSlotAction" | "essenceAction" | "game521Start";
 interface GuideSave { version: number; villageId: string | null; progress: Partial<Record<GuideTrack, number>>; }
 
 export function clearVillageGuides(port: StoragePort) {

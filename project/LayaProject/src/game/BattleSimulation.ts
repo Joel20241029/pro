@@ -20,7 +20,7 @@ import { ErnanSortie, ernanDamage, spiced, type ErnanHit } from "./ErnanSortie";
 import { HERO_BALANCE, ZHAO } from "../config/ZhaoHeroConfig";
 import { appearanceSeed, APPEARANCE_DOMAIN } from "./EnemySeed";
 import { COMBAT, EXPANDED_DEFENSE, expandedOrdinaryHealth, FIXED_NIGHT, isDenseWave, REINFORCED_NIGHT, HERO_PRESSURE, heroCombatMode, heroPressureAction, heroPressureScales, straightHeroEffects, type HeroCombatMode, usesFixedNightStats, usesHeroPressure, usesSlowSiege, usesSustainedCombat, usesWallApproach, slowSiegeHealth, sustainedCombatHealth, wallApproachHealth, WAVE, WAVE_RHYTHM, HIGH_HEALTH_NIGHT_SCALE, DOUBLE_HEALTH_NIGHT_SCALE, INCREASED_HEALTH_NIGHT_SCALE } from "../config/DefenseConfig";
-import { ENDLESS_ENEMY_HEALTH, endlessEnemyMaxHp, FIXED_ENEMY_MOTION, HEAVY_ORDINARY, QUICK_ENEMY_SPEED, REDUCED_ENEMY_MOVEMENT } from "../config/EnemyConfig";
+import { ENDLESS_ENEMY_HEALTH, endlessEnemyMaxHp, FIXED_ENEMY_MOTION, HEAVY_ORDINARY, LIZARD_CHARGE, QUICK_ENEMY_SPEED, REDUCED_ENEMY_MOVEMENT } from "../config/EnemyConfig";
 import { NIGHT_PACE, PERCENT_COMBAT_RULES_V1, nightPace, usesPercentCombat } from "../config/RuleConfig";
 import { PATROL } from "../config/PatrolConfig";
 import { HERO, HERO_UNIFIED_WALK, SONGLEI } from "../config/HeroConfig";
@@ -57,6 +57,8 @@ export interface Enemy {
     roadVersion?: RoadVersion;
     /** 累计实际二维路程；出生横向偏移不计，减速会同步放慢步态，不进入业务存档。 */
     walkDistance: number;
+    /** 冲锋只在本次出场尝试一次，时间点由战斗重演生成。 */
+    lizardCharge?: { start: number; dash: number; end: number } | "spent";
     hp: number;
     maxHp: number;
     speed: number;
@@ -171,11 +173,16 @@ export class BattleSimulation {
     readonly strengthenedHeroSkills: boolean;
     private readonly protectZhaoReturn: boolean;
     private readonly percentCombat: boolean;
+    private readonly lizardChargeTicks?: { windup: number; dash: number };
     constructor(state: GameState, private readonly tasks?: DailyTaskCombat, public testGateInvulnerable = false, zhouboTransformTrial = false) {
         if (state.phase !== "NIGHT" || !state.wave || !state.night)
             throw new Error("缺少已保存的战前状态");
         this.base = clone(state);
         this.normalPace = nightPace(state.night);
+        if (state.night.lizardChargeRules === LIZARD_CHARGE.rule) this.lizardChargeTicks = {
+            windup: Math.round(LIZARD_CHARGE.windupSeconds * this.normalPace / RULE.step),
+            dash: Math.round(LIZARD_CHARGE.dashSeconds * this.normalPace / RULE.step)
+        };
         this.percentCombat = usesPercentCombat(state.night);
         this.strengthenedHeroSkills = isHeroSkillRules(state.night.heroSkills);
         const skillClock: HeroSkillClock | undefined = this.strengthenedHeroSkills
@@ -708,8 +715,21 @@ export class BattleSimulation {
             if (carried) e.progress = zhaoReturnProgress(e.zhaoLift, this.tick);
             const startProgress = e.progress;
             const before = enemyPoint(e);
-            if (!returned && !frozen && !paralyzed(e, this.tick) && !zhaoAirborne(e, this.tick))
-                e.progress += e.speed * RULE.step * (1 - Math.max(e.slowTicks > 0 ? e.slow : 0,
+            const stopped = returned || frozen || paralyzed(e, this.tick) || zhaoAirborne(e, this.tick);
+            let chargeSpeed = 1;
+            if (this.lizardChargeTicks && e.kind === LIZARD_CHARGE.kind && e.hp > 0) {
+                if (!e.lizardCharge && !stopped && e.progress >= this.road.length * LIZARD_CHARGE.startFraction) {
+                    const dash = this.tick + this.lizardChargeTicks.windup;
+                    e.lizardCharge = { start: this.tick, dash, end: dash + this.lizardChargeTicks.dash };
+                }
+                const charge = e.lizardCharge;
+                if (charge && charge !== "spent") {
+                    if (this.tick >= charge.end || (stopped && this.tick <= charge.dash)) e.lizardCharge = "spent";
+                    else chargeSpeed = this.tick < charge.dash ? 0 : LIZARD_CHARGE.dashSpeedScale;
+                }
+            }
+            if (!stopped)
+                e.progress += e.speed * chargeSpeed * RULE.step * (1 - Math.max(e.slowTicks > 0 ? e.slow : 0,
                     deliveryEnemySlow(e, this.tick), danceSlow, this.mengzhaoyi?.slowAt(e, before, this.tick) ?? 0));
             const after = enemyPoint(e);
             e.walkDistance += Math.hypot(after.x - before.x, after.y - before.y);

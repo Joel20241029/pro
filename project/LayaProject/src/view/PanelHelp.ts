@@ -4,13 +4,20 @@ import { UiWidgets } from "./UiWidgets";
 import { ScrollList } from "./ScrollList";
 
 /** 问号只解释当前面板。遮罩留在面板内，关闭后保留原滚动和操作状态。 */
-export type PanelHelpText = string | readonly { title: string; body: string }[];
-export function attachPanelHelp(box: Laya.Sprite, heading: Laya.Text, body: PanelHelpText, art: SpriteFrames, ui: UiWidgets) {
-    const size = 48;
-    const x = Math.min(box.width - 134, box.width / 2 + Math.min(heading.width, heading.textWidth) / 2 + 10);
-    const toggle = ui.button(box, "?", x, 34, size, () => {
+export type PanelHelpText = string | readonly {
+    title: string;
+    body: string;
+    coinAmounts?: readonly [string] | readonly [string, string];
+    rewards?: readonly [string, string];
+}[];
+export function attachPanelHelp(box: Laya.Sprite, heading: Laya.Text | null, body: PanelHelpText, art: SpriteFrames, ui: UiWidgets) {
+    const size = heading ? 48 : 52;
+    const x = heading ? Math.min(box.width - 134, box.width / 2 + Math.min(heading.width, heading.textWidth) / 2 + 10) :
+        box.width - 134;
+    const toggle = ui.button(box, "?", x, heading ? 34 : 14, size, () => {
         const shield = new Laya.Sprite();
         shield.name = "PanelHelp";
+        if (!heading) shield.zOrder = 2;
         shield.size(box.width, box.height);
         shield.mouseEnabled = true; shield.mouseThrough = false;
         shield.graphics.drawRect(18, 17, box.width - 36, box.height - 34, "rgba(28,36,25,.66)");
@@ -22,14 +29,29 @@ export function attachPanelHelp(box: Laya.Sprite, heading: Laya.Text, body: Pane
         const sections = typeof body === "string" ? [{ title: "", body }] : body;
         let contentHeight = 0;
         for (const [i, section] of sections.entries()) {
-            if (i) contentHeight += 17;
+            if (i && (section.title || section.body)) contentHeight += 17;
             if (section.title) {
                 ui.label(content, section.title, 0, contentHeight, contentWidth - UI.scrollGutter, 25, C.green, true, 34);
                 contentHeight += 38;
             }
-            const text = ui.label(content, section.body, 0, contentHeight, contentWidth - UI.scrollGutter, 28, C.ink, false, maxHeight);
-            text.height = Math.ceil(text.textHeight) + 4;
-            contentHeight += text.height;
+            if (section.body) {
+                const text = ui.label(content, section.body, 0, contentHeight, contentWidth - UI.scrollGutter, 28, C.ink, false, maxHeight);
+                text.height = Math.ceil(text.textHeight) + 4;
+                contentHeight += text.height;
+            }
+            const amounts = section.rewards ?? section.coinAmounts;
+            if (amounts) {
+                const coinRow = 42;
+                const width = contentWidth - UI.scrollGutter;
+                if (section.rewards) {
+                    const half = width / 2;
+                    section.rewards.forEach((reward, column) =>
+                        ui.iconValue(content, "icon_coin", reward, column * half, contentHeight, half, coinRow, C.green, 26));
+                } else if (amounts.length === 2)
+                    ui.coinPair(content, amounts, 0, contentHeight, width, coinRow, 26);
+                else ui.iconValue(content, "icon_coin", amounts[0], 0, contentHeight, width, coinRow, C.ink, 26, "left");
+                contentHeight += coinRow;
+            }
         }
         const height = Math.min(maxHeight, Math.max(188, top + contentHeight + bottom));
         art.panel(card, "panel_card", width, height);
@@ -44,4 +66,5 @@ export function attachPanelHelp(box: Laya.Sprite, heading: Laya.Text, body: Pane
         ui.button(card, "×", width - 70, 18, size, () => shield.destroy(true), C.red, size);
     }, C.gold, size);
     toggle.name = "PanelHelpButton";
+    if (!heading) toggle.zOrder = 1;
 }

@@ -105,16 +105,17 @@ function clip(id, frameIds, fps, category, mapping) {
         category, mapping, canvas: { w: first.width, h: first.height }, pivot: first.pivot,
         clock: category === 'enemies' ? 'battle' : 'scene_visual_or_battle', trimPolicy: 'atlas_trim_restore_source_canvas' });
 }
-// 已逐帧定稿的三只小怪沿用正式配方中的透明母片和原怪物映射。
+// 已逐帧定稿的小怪沿用正式配方中的透明母片和原怪物映射。
 const approved = JSON.parse(fs.readFileSync(path.join(root, 'source/asset_recipe.json')));
 const approvedEnemyFrameIds = new Set();
-for (const kind of ['enemy_raider', 'enemy_runner', 'enemy_armored']) {
-    const authoredClip = approved.animations.animations.find(a => a.mapping === kind);
-    assets.push(...authoredClip.frameIds.map(id => approved.assets.find(a => a.id === id)));
-    for (const id of authoredClip.frameIds) approvedEnemyFrameIds.add(id);
-    animations.push(authoredClip);
+for (const kind of ['enemy_raider', 'enemy_runner', 'enemy_armored', 'enemy_boar']) {
+    const authoredClips = approved.animations.animations.filter(a => a.mapping === kind);
+    for (const authoredClip of authoredClips) for (const id of authoredClip.frameIds) approvedEnemyFrameIds.add(id);
+    animations.push(...authoredClips);
     enemyNativeFacing[kind] = approved.animations.enemyNativeFacing[kind];
 }
+approvedEnemyFrameIds.add('enemy_taro_windup_00');
+assets.push(...approved.assets.filter(asset => approvedEnemyFrameIds.has(asset.id)));
 for (const [kind, poses] of Object.entries(enemySources)) {
     const profile = enemyMotionProfiles['enemy_'+kind];
     // 归一化阶段沿用1.0.49的原画布，发布阶段再整体缩小，保留首领原始取景和足底比例。

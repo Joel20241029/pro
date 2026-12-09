@@ -32,17 +32,16 @@
     {
       "id": "enemy_runner_walk",
       "frameIds": [
-        "enemy_crab_walk_00",
-        "enemy_crab_walk_01",
-        "enemy_crab_walk_02",
-        "enemy_crab_walk_03",
-        "enemy_crab_walk_04",
-        "enemy_crab_walk_05"
+        "enemy_frog_walk_00",
+        "enemy_frog_walk_01",
+        "enemy_frog_walk_02",
+        "enemy_frog_walk_03",
+        "enemy_frog_walk_04"
       ],
-      "frameCount": 6,
-      "fps": 9,
+      "frameCount": 5,
+      "fps": 7.5,
       "loop": true,
-      "restFrame": "enemy_crab_walk_00",
+      "restFrame": "enemy_frog_walk_00",
       "category": "enemies",
       "mapping": "enemy_runner",
       "canvas": {
@@ -51,7 +50,7 @@
       },
       "pivot": {
         "x": 50,
-        "y": 85.41666666666666
+        "y": 85.41666666666667
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
@@ -60,17 +59,15 @@
     {
       "id": "enemy_armored_walk",
       "frameIds": [
-        "enemy_bell_walk_00",
-        "enemy_bell_walk_01",
-        "enemy_bell_walk_02",
-        "enemy_bell_walk_03",
-        "enemy_bell_walk_04",
-        "enemy_bell_walk_05"
+        "enemy_snail_walk_00",
+        "enemy_snail_walk_01",
+        "enemy_snail_walk_02",
+        "enemy_snail_walk_03"
       ],
-      "frameCount": 6,
-      "fps": 9,
+      "frameCount": 4,
+      "fps": 6,
       "loop": true,
-      "restFrame": "enemy_bell_walk_00",
+      "restFrame": "enemy_snail_walk_00",
       "category": "enemies",
       "mapping": "enemy_armored",
       "canvas": {
@@ -79,7 +76,7 @@
       },
       "pivot": {
         "x": 50,
-        "y": 85.41666666666666
+        "y": 85.41666666666667
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
@@ -88,30 +85,51 @@
     {
       "id": "enemy_boar_walk",
       "frameIds": [
-        "enemy_boar_walk_00",
-        "enemy_boar_walk_01",
-        "enemy_boar_walk_02",
-        "enemy_boar_walk_03",
-        "enemy_boar_walk_04",
-        "enemy_boar_walk_05"
+        "enemy_taro_walk_00",
+        "enemy_taro_walk_01",
+        "enemy_taro_walk_02",
+        "enemy_taro_walk_03"
       ],
-      "frameCount": 6,
-      "fps": 9,
+      "frameCount": 4,
+      "fps": 6,
       "loop": true,
-      "restFrame": "enemy_boar_walk_00",
+      "restFrame": "enemy_taro_walk_00",
       "category": "enemies",
       "mapping": "enemy_boar",
       "canvas": {
-        "w": 92,
-        "h": 92
+        "w": 100,
+        "h": 100
       },
       "pivot": {
-        "x": 46,
-        "y": 82.41666666666667
+        "x": 50,
+        "y": 89.58333333333333
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 31.28
+      "stridePixels": 38.174866071428575
+    },
+    {
+      "id": "enemy_taro_dash",
+      "frameIds": [
+        "enemy_taro_walk_00",
+        "enemy_taro_walk_02"
+      ],
+      "frameCount": 2,
+      "fps": 8,
+      "loop": true,
+      "restFrame": "enemy_taro_walk_00",
+      "category": "enemy-actions",
+      "mapping": "enemy_boar",
+      "canvas": {
+        "w": 100,
+        "h": 100
+      },
+      "pivot": {
+        "x": 50,
+        "y": 89.58333333333333
+      },
+      "clock": "battle",
+      "trimPolicy": "atlas_trim_restore_source_canvas"
     },
     {
       "id": "enemy_disruptor_walk",

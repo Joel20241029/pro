@@ -4,8 +4,8 @@
  * 输出须经Laya RefineHdEnemyAttachments原生保存独立.lh，再发布。
  */
 export const enemyMotionProfiles = {
-    enemy_raider: {foot:84,stride:30}, enemy_runner: {foot:82,stride:34},
-    enemy_armored: {foot:82,stride:24}, enemy_boar: {foot:86,stride:24},
+    enemy_raider: {foot:84,stride:30}, enemy_runner: {foot:82,stride:34,walkFrames:5},
+    enemy_armored: {foot:82,stride:24,walkFrames:4}, enemy_boar: {foot:86,stride:24,walkFrames:4},
     enemy_disruptor: {foot:84,stride:28}, enemy_chief: {foot:86,stride:24},
     enemy_commander: {foot:86,stride:24}, enemy_wolfking: {foot:86,stride:30},
     enemy_tuskking: {foot:86,stride:20}, enemy_shaman: {foot:86,stride:24}
@@ -26,9 +26,9 @@ export function productionEnemyShadow(kind) {
 }
 const profiles = {
     enemy_raider: {"poses":[[0,0,48,23,48,49],[0,0,48,23,48,49],[0,0,48,22,48,48],[0,0,48,23,48,49],[0,0,48,23,48,49],[0,0,48,23,48,49]]},
-    enemy_runner: {"poses":[[0,0,48,28,48,52],[0,0,48,28,48,52],[0,0,48,27,48,51],[0,0,48,28,48,52],[0,0,48,28,48,52],[0,0,48,28,48,52]]},
-    enemy_armored: {"poses":[[0,0,48,26,48,52],[0,0,48,26,48,52],[0,0,48,25,48,51],[0,0,48,26,48,52],[0,0,48,26,48,52],[0,0,48,26,48,52]]},
-    enemy_boar: {"poses":[[0,0,48,55,48,36],[0,0,48,55,48,36],[0,0,48,54,48,35],[0,0,48,55,48,36],[0,0,48,55,48,36],[0,0,48,55,48,36]]},
+    enemy_runner: {"poses":[[0,0,48,30,48,52],[0,0,48,36,48,55],[0,0,48,24,48,45],[0,0,48,17,48,41],[0,0,48,35,48,54]]},
+    enemy_armored: {"poses":[[0,0,48,23,48,46],[0,0,48,23,48,46],[0,0,48,26,48,48],[0,0,48,22,48,46]]},
+    enemy_boar: {"poses":[[0,0,48,30,48,40],[0,0,48,30,48,40],[0,0,48,30,48,40],[0,0,48,30,48,40]]},
     enemy_disruptor: {"poses":[[0,0,48,29,48,50],[0,0,48,29,48,50],[0,0,48,28,48,49],[0,0,48,29,48,50],[0,0,48,29,48,50],[0,0,48,29,48,50]]},
     enemy_chief: {"poses":[[0,0,48,22,48,48],[0,0,48,22,48,48],[0,0,48,21,48,47],[0,0,48,22,48,48],[0,0,48,22,48,48],[0,0,48,22,48,48],[0,0,48,21,48,47],[0,0,48,22,48,48]]},
     enemy_commander: {"poses":[[0,0,48,26,48,48],[0,0,48,26,48,48],[0,0,48,25,48,47],[0,0,48,26,48,48],[0,0,48,26,48,48],[0,0,48,26,48,48],[0,0,48,25,48,47],[0,0,48,26,48,48]]},

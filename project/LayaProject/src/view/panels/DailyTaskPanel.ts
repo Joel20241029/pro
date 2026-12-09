@@ -15,7 +15,7 @@ const CARD = {
     title: { inset: 28, y: 14, height: 44 },
     condition: { inset: 28, y: 59, height: 34 },
     reward: { center: 82, iconY: 70, iconSize: 64, labelY: 149, labelWidth: 128, labelHeight: 33 },
-    bar: { width: 284, y: 107, height: 40, coinSize: 24, coinGap: 13 },
+    bar: { width: 284, y: 107, height: 40 },
     claim: { x: 456, width: 126, height: 64 },
     // 进度数字同时压在米色槽和绿填充上，这一深色在两种底色上都保有对比度。
     progressInk: "#39291f"
@@ -101,13 +101,14 @@ export function drawDailyTaskPanel(ctx: PanelContext, s: GameState, claim: (task
         }
         const oneNight = task.kind === "gateHits" || task.kind === "gateHealth";
         const fraction = oneNight ? `${Number(task.progress === task.goal)}/1` : `${task.progress}/${task.goal}`;
-        const progress = ctx.ui.label(card, fraction, x, bar.y, bar.width, 27, CARD.progressInk, true, bar.height);
-        progress.name = "TaskProgress";
-        progress.align = "center"; progress.valign = "middle"; progress.wordWrap = false;
         if (task.kind === "sewCoins") {
-            const coin = ctx.ui.image(card, "icon_coin", (spec.cardWidth - progress.textWidth) / 2 - bar.coinGap - bar.coinSize,
-                bar.y + (bar.height - bar.coinSize) / 2, bar.coinSize);
+            const coin = ctx.ui.iconValue(card, "icon_coin", fraction, x, bar.y, bar.width, bar.height, CARD.progressInk, 27);
             coin.name = "TaskProgressCoin";
+            (coin.parent as Laya.Sprite).name = "TaskProgress";
+        } else {
+            const progress = ctx.ui.label(card, fraction, x, bar.y, bar.width, 27, CARD.progressInk, true, bar.height);
+            progress.name = "TaskProgress";
+            progress.align = "center"; progress.valign = "middle"; progress.wordWrap = false;
         }
         const action = CARD.claim, actionY = bar.y + (bar.height - action.height) / 2;
         const claimable = canClaim && status === "ready";

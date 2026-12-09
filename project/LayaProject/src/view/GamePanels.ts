@@ -30,6 +30,7 @@ import { attachPanelHelp, type PanelHelpText } from "./PanelHelp";
 import { drawItemPanel } from "./panels/ItemPanels";
 import { drawNightExitConfirm } from "./panels/SessionPanels";
 import { drawTestToolsPanel } from "./panels/TestToolsPanel";
+import { drawLaohu521Panel } from "./panels/Laohu521Panel";
 import type { GuideTrack } from "../storage/VillageGuides";
 import type { TacticNotices } from "./TacticNotices";
 import type { HeroDrawCue } from "../config/AudioConfig";
@@ -52,7 +53,8 @@ export class GamePanels implements PanelContext {
     private seenGuides = new Set<GuideTrack>();
     constructor(readonly game: GameSession, readonly art: SpriteFrames, readonly platform: WechatPlatform, readonly ui: UiWidgets, readonly overlay: Laya.Sprite, public layout: GameLayout, readonly refresh: () => void, readonly resources: ResourcePreparation, private tacticsNotices?: TacticNotices,
         private onDailyClaim?: (kind: TaskKind, date: string, icon: Laya.Sprite) => void,
-        readonly heroDrawSound?: (cue: HeroDrawCue | null) => void) { }
+        readonly heroDrawSound?: (cue: HeroDrawCue | null) => void,
+        private onLaohuCollect?: (icon: Laya.Sprite, coins: number, jackpot: boolean) => void) { }
     open(panel: Panel, preserve = false) {
         if (!this.resources.ready("village") || this.game.pauses.has("ASSETS")) return;
         if (panel.type === "testTools" && !this.game.canUseTestTools) return;
@@ -65,6 +67,8 @@ export class GamePanels implements PanelContext {
         if ((panel.type.startsWith("hero") || panel.type.startsWith("factory")) && this.game.state?.phase !== "DAY") return;
         const bestNight = this.game.state?.legacy.bestNight ?? 0;
         if (panel.type === "dailyTasks" && (!featureUnlocked(bestNight, "dailyTasks") || this.game.state?.phase !== "DAY")) return;
+        if (panel.type === "laohu521" && (!featureUnlocked(bestNight, "laohu521") || this.game.state?.phase !== "DAY" ||
+            this.game.state.openingGuide && !this.game.state.openingGuide.complete)) return;
         const itemFeature = panel.type === "shop" || panel.type === "itemOffer" ? "shop" :
             ["backpack", "essenceConfirm", "rewardDice"].includes(panel.type) ? "backpack" : null;
         if (itemFeature && (this.game.state?.phase !== "DAY" || !featureUnlocked(bestNight, itemFeature))) return;
@@ -149,6 +153,7 @@ export class GamePanels implements PanelContext {
     modal(title: string, subtitle: string, close = true, size?: {
         width: number;
         height: number;
+        hideHeading?: boolean;
     }, help?: PanelHelpText) {
         const width = size ? size.width : UI.panelWidth, height = size ? size.height : UI.panelHeight;
         const box = new Laya.Sprite();
@@ -157,6 +162,13 @@ export class GamePanels implements PanelContext {
         box.size(width, height);
         box.mouseEnabled = true;
         this.art.panel(box, "panel_parchment", width, height);
+        this.overlay.addChild(box);
+        // 521的机顶招牌是面板标题，仍使用公共底板、遮罩及关闭按钮。
+        if (size?.hideHeading) {
+            if (close) this.ui.button(box, "×", width - 70, 14, 52, () => this.close(), C.red, 52).zOrder = 1;
+            if (help) attachPanelHelp(box, null, help, this.art, this.ui);
+            return box;
+        }
         const header = new Laya.Sprite(); header.pos(18, 17); header.mouseEnabled = false;
         const page = this.current?.type;
         const battleHeader = page === "start" || page === "nightDetails" || page === "nightPatrolHelp" ||
@@ -167,7 +179,6 @@ export class GamePanels implements PanelContext {
             page === "spendConfirm" && this.current?.back?.type === "build";
         const headerSkin = battleHeader ? "panel_header_night" : villageHeader ? "panel_header_fern" : "panel_header";
         this.art.panel(header, headerSkin, width - 36, 82); box.addChild(header);
-        this.overlay.addChild(box);
         const headingInset = help ? 154 : 86;
         const heading = this.ui.label(box, title, headingInset, 32, width - headingInset * 2, title.replace(/<[^>]*>/g, "").length > 12 ? 32 : UI.title, villageHeader && !battleHeader ? C.outline : C.lightEdge, true, 52);
         heading.align = "center"; heading.wordWrap = false; heading.overflow = Laya.Text.SHRINK;
@@ -239,6 +250,8 @@ export class GamePanels implements PanelContext {
             drawPeoplePanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "dailyTasks")
             drawDailyTaskPanel(this, s, (task, date, icon) => this.onDailyClaim?.(task.kind, date, icon), this.layout.safeBottom - this.layout.safeTop);
+        else if (p.type === "laohu521")
+            drawLaohu521Panel(this, s, p, this.layout.safeBottom - this.layout.safeTop, this.onLaohuCollect);
         else if (["backpack", "shop", "itemOffer", "essenceConfirm", "rewardDice"].includes(p.type))
             drawItemPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "factory")

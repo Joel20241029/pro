@@ -736,7 +736,7 @@ def apply_motion_quality(recipe):
             role=name.removeprefix('villager_').split('_walk_')[0]
             ratio=quality['childStride'] if role=='child' else quality['villagerStride']
             clip['stridePixels']=ratio*clip['canvas']['w']
-        if clip['category']=='enemies':
+        if clip['category']=='enemies' and not clip['frameIds'][0].startswith(('enemy_slime_', 'enemy_frog_', 'enemy_snail_', 'enemy_taro_')):
             kind=clip['frameIds'][0].split('_walk_')[0].removeprefix('enemy_')
             clip['stridePixels']=quality['enemyStrides'][kind]*clip['canvas']['w']
 
@@ -764,7 +764,7 @@ def main():
     # The approved hit lettering is a standalone authored image, outside the cartoon contact sheets.
     active=[a for a in recipe['assets'] if a['runtime'] and a['category'] != 'terrain' and a['id'] not in ('fx_patrol_bang', 'fx_patrol_uh')
             and a.get('provenance', {}).get('renderer') != 'tools/hd2d/import-hero.py'
-            and not a['id'].startswith(('enemy_slime_walk_', 'enemy_crab_walk_'))]
+            and not a['id'].startswith(('enemy_slime_', 'enemy_frog_', 'enemy_snail_', 'enemy_taro_'))]
     if options.tower_art_only:
         active = [a for a in active if a['id'] in TOWER_PROJECTILES or a['animation'] in TOWER_IMPACT_CLIPS]
         if {a['id'] for a in active if a['animation'] is None} != set(TOWER_PROJECTILES) or \

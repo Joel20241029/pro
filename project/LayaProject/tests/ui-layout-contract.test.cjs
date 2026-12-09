@@ -58,3 +58,31 @@ test('short action labels and icon groups keep their text bounds inside the rend
  assert(icon.x >= 12 && button.width - label.x - label.width >= 12);
  assert(label.x - icon.x - icon.width >= 7);
 });
+
+test('currency aligns to the ink of the final shrunk line and keeps the flight anchor on the icon', () => {
+ class FillTextCmd {
+  constructor(fontSize, y, text) { Object.assign(this, { fontSize, y, text, fontFamily: 'sans-serif', bold: true }); }
+ }
+ const context = { save(){}, restore(){}, measureText(){
+  const px = Number(/(\d+)px/.exec(this.font)[1]);
+  return { actualBoundingBoxAscent: px * .4, actualBoundingBoxDescent: px * .2 };
+ } };
+ global.Laya.FillTextCmd = FillTextCmd;
+ global.Laya.Browser = { context };
+ Text.prototype.typeset = function () {
+  const size = Math.min(this.fontSize, Math.floor(this.width / this.text.length));
+  this.graphics.cmds = [new FillTextCmd(size, Math.round((this.height - size) / 2), this.text)];
+ };
+ try {
+  const ui = new UiWidgets(art, () => {}), parent = new Sprite();
+  const icon = ui.iconValue(parent, 'icon_coin', '+12345678', 0, 0, 100, 42);
+  const caption = icon.parent.getChildByName('readoutText'), draw = caption.graphics.cmds[0];
+  assert(draw.fontSize < caption.fontSize);
+  assert(icon.x + icon.width < caption.x);
+  near(icon.y + icon.height / 2, draw.y + draw.fontSize * .4);
+ } finally {
+  delete Text.prototype.typeset;
+  delete global.Laya.FillTextCmd;
+  delete global.Laya.Browser;
+ }
+});

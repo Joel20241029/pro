@@ -34,7 +34,8 @@ export function detailTabs(ctx: PanelContext, parent: Laya.Sprite, labels: reado
 export function drawSpendConfirm(ctx: PanelContext, s: GameState, p: Panel) {
     const spend = p.spend!, width = 586, coins = spend.coins ?? 0;
     const artY = 118, artSize = 150, wordsY = 278, materialY = spend.detail ? 357 : wordsY;
-    const materialHeight = coins > 0 ? 112 : 0;
+    // 费用用一个横排，行高包含币图和底板内边距。
+    const tileHeight = 66, materialHeight = coins > 0 ? tileHeight + 8 : 0;
     const quantityY = materialY + materialHeight;
     const footer = quantityY + (spend.quantity ? 63 : 25);
     const box = ctx.modal(spend.title, "", false, { width, height: footer + UI.action.pairHeight + UI.action.bottom });
@@ -45,11 +46,10 @@ export function drawSpendConfirm(ctx: PanelContext, s: GameState, p: Panel) {
     }
     if (coins > 0) {
         const tileWidth = 320;
-        const tile = box.addChild(new Laya.Sprite()).pos((width - tileWidth) / 2, materialY).size(tileWidth, 106);
-        ctx.art.panel(tile, "panel_card", tileWidth, 106);
-        ctx.ui.image(tile, "icon_coin", (tileWidth - 43) / 2, 10, 43);
-        const value = ctx.ui.label(tile, amount(coins, true), 18, 54, tileWidth - 36, 35, s.coins < coins ? C.red : C.ink, true, 38);
-        value.align = "center"; value.wordWrap = false; value.overflow = Laya.Text.SHRINK;
+        const tile = box.addChild(new Laya.Sprite()).pos((width - tileWidth) / 2, materialY).size(tileWidth, tileHeight);
+        ctx.art.panel(tile, "panel_card", tileWidth, tileHeight);
+        ctx.ui.iconValue(tile, "icon_coin", amount(coins, true), 18, 8, tileWidth - 36, tileHeight - 16,
+            s.coins < coins ? C.red : C.ink, 35);
     }
     if (spend.quantity)
         ctx.ui.label(box, spend.quantity, 34, quantityY + 3, width - 68, 26, C.muted, true, 44).align = "center";

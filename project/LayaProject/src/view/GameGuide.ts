@@ -12,6 +12,7 @@ import { BLAST_TACTIC, DEFAULT_TACTIC, DRAGON_POISON_TACTIC, HAND_SPEED_TACTIC, 
     CARD_TACTIC_EFFECTS, MIND_LOCK_TACTIC, PERCENT_TACTIC_DAMAGE, RAGE_TACTIC, SHIELD_TACTIC, SPLIT_TACTIC, SUMMON_TACTIC,
     TACTIC_SLOTS, tacticDefinition, ZHOU_LOVE_TACTIC } from "../config/TacticConfig";
 import { STARTER_LESSONS } from "./config/StarterGuideConfig";
+import { LAOHU521 } from "../config/Laohu521Config";
 
 /** 游戏内只读手册：依据当前 VillageRules/Growth/BattleSimulation，数值引用同一配置。
  * 章节仅用于表现，不写存档、不提交命令；改玩法时同步说明，避免单独维护另一份数值表。
@@ -29,6 +30,9 @@ export const GUIDE_CHAPTERS: ReadonlyArray<{ title: string; sections: readonly G
         { title: "余额和人口怎么看", body: "圆币图标旁是当前余额，用来建设、购买物品和抽取卡片。双人图标旁的 6/8 表示在村 6 人、住房可容纳 8 人，孩子和老人也占名额。" },
         { title: "每日礼怎么领", body: "每天到村可手动领取一件修门工具，领取后存入背包。当天按设备本地日期计算。" },
         { title: "守夜奖励什么时候到账", body: "成功守夜后统一发放基础奖励、工厂追加和首领奖励。白天进电子厂工作只影响守夜追加。" },
+        { title: LAOHU521.title, body: "守住首夜后，白天从「功能」打开。点击桌面鼠标开机，三只滚轮一起启动，停稳后按中间一排自动结算。只要余额足够即可继续玩。旧版留下的待领奖励可以收一次。",
+            coinDetails: [`开机 · ${LAOHU521.price}`, `三图各异 · ${LAOHU521.reward.distinct}`, `两图相同 · ${LAOHU521.reward.pair}`,
+                `三图相同 · ${LAOHU521.reward.triple}`, `二百三连 · ${LAOHU521.reward.jackpot}`] },
         { title: "灰色按钮为什么点不了", body: "费用标红表示余额不足，其他条件会写在按钮旁。迎接孩子和接纳旅人都需要住房空位。" },
         { title: "怎么保存和继续", body: "操作成功后自动保存。退出期间不会生产、成长或战斗，回来后点继续。夜战中退出再重进，会从已保存的本夜开头重打；本夜临时换人和战技使用也按战前状态重置。读取失败按提示核对，异版进度需明确确认才能放弃重开。" },
         { title: "好友榜与重新开村", body: "守住一波后，左侧出现排行榜。打开时按微信提示完成授权，以单局最高成功防守波数排行。背包和商城开村当天即可使用。战技开村即可打开，排行榜和任务随守夜进度开放。守夜时收起左侧入口。重新开村会清空村庄进度、背包、商城和本村引导，已同步的好友榜最高成绩会保留。" }
@@ -64,7 +68,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<{ title: string; sections: readonly G
     { title: "守夜", sections: [
         { title: "守住城门就是胜利", body: "有人驻守的塔会自动攻击射程内敌人。敌人到达城门会造成伤害并离场；清完本夜全部敌人且城门仍有耐久，就算守住一波。城门耐久归零则失败，这一夜不计入纪录，也不推进年龄。" },
         { title: "三种弹药各有所长", body: `${TOWER_AMMO.ARROW.name}：单体快攻，适合快速点杀。${TOWER_AMMO.STONE.name}：命中时溅射周围敌人，适合清理成群来敌。${TOWER_AMMO.SLOW.name}：伤害较低，对目标附近敌人减速，让其他塔多攻击几次。强健提高驻塔伤害，灵巧提高射速，可自行换人搭配。` },
-        { title: "五类小怪，各有特点", body: "田埂史莱姆贴地蠕行，是基础来敌；紫钳田蟹迎面快跑；铸钟兽血厚、走得慢；石背野猪厚血、撞门较重；苔角巫医会降低附近防塔攻速。战前列表显示本夜的种类、数量和特点，向上滑动可看全。" },
+        { title: "五类小怪，各有特点", body: "田埂史莱姆贴地蠕行，是基础来敌；跃露蛙短跳突进；泥壳田螺血厚、慢慢爬行；撞头芋会停步低头，蓄力后沿路冲锋一次，冰弹能拖慢冲锋；苔角巫医会降低附近防塔攻速。战前列表显示本夜的种类、数量和特点，向上滑动可看全。" },
         { title: `每 ${BOSS_INTERVAL_NIGHTS} 夜一场首领战`, body: `每 ${BOSS_INTERVAL_NIGHTS} 夜出现一位首领：裂岩食人魔会召唤援兵；黑铁督军缓慢推进，撞门伤害高；霜脊狼王速度快；熔牙巨兽血量厚、撞门重；古木祭司会扰乱塔的攻速。前五场依次登场，之后循环。后续波次的首领血量会提高。` },
         { title: "先准备资源，再确认守夜", body: "启动图上的进度条会显示准备情况，地图、建筑和村民齐备后进入村庄。点击开始守夜时准备战斗素材，完成后再确认出战。准备期间不扣资源、不推进时间。失败可点重试，已经下载的文件会留在缓存中。" },
         { title: "战技：白天装配，守夜施放", body: "从商城抽到战技即学会。点圆槽后选一张已学会的战技装配。白天可免费更换，一个战技只能占一槽。各战技独立计算冷却或当夜次数。", coinDetails: TACTIC_SLOTS.map((s, i) => `第 ${i + 2} 槽费用 ${s.coins} · 守住 ${s.unlockWaves} 波`) },

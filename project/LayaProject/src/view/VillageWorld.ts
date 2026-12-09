@@ -21,7 +21,7 @@ import { spiced } from "../game/ErnanSortie";
 import { ZhaoVisuals, zhaoLiftPose } from "./ZhaoVisuals";
 import { HeroSkillEffects } from "./HeroSkillEffects";
 import { CombatPresentation } from "./CombatPresentation";
-import { EnemyVisuals, enemyImpactLift } from "./EnemyVisuals";
+import { EnemyVisuals, enemyImpactLift, lizardActionPose } from "./EnemyVisuals";
 import { actionHintsBlocked, villageBuildingActionHints } from "./ActionHints";
 import { EssenceFeedback, GameSession } from "../game/GameSession";
 import { LIANG_ESSENCE } from "../config/ShopConfig";
@@ -131,7 +131,7 @@ export class VillageWorld {
     private xuchaoVisuals = new XuchaoVisuals(this.world, this.art);
     private longlongVisuals = new LonglongVisuals(this.world, this.art);
     private zhouboVisuals = new ZhouboVisuals(this.world, this.art, this.zhouboTip);
-    private mingboVisuals = new MingboVisuals(this.world, this.art);
+    private mingboVisuals = new MingboVisuals(this.world, this.art, this.ui);
     private mengzhaoyiVisuals = new MengzhaoyiVisuals(this.world, this.art);
     private zhaoVisuals = new ZhaoVisuals(this.world, this.art);
     private heroSkills = new HeroSkillEffects(this.world);
@@ -712,7 +712,8 @@ export class VillageWorld {
                 p.visual!.updateAttack(presentation, Number(p.id.split(":")[1]), this.feedback.shots.keys(), this.feedback.presentationTick * RULE.step,
                     y => this.layout.worldY(y), (x, y) => battleScreenX(this.layout, x, y));
         this.projectiles.update(presentation, this.layout, this.scene.pads, index => this.props.find(p => p.id === `tower:${index}`)!.visual!.launchPoint(), this.feedback,
-            enemy => enemyImpactLift(this.art, enemy), this.scene.perspective ? this.scene.towerScales : undefined);
+            enemy => enemyImpactLift(this.art, enemy, presentation && lizardActionPose(this.art, enemy, presentation.tick - 1, presentation.normalPace)),
+            this.scene.perspective ? this.scene.towerScales : undefined);
         if (this.feedback.takeDefeatCue() && !this.game.pauses.size) this.playDefeat?.();
         this.freshBuildingVillage = false;
         this.walkAnimation.retain(new Set(this.motion.visiblePeople.map(p => p.id)));
@@ -852,7 +853,7 @@ export class VillageWorld {
                     heroImpact?.delivery || heroImpact?.electric ? undefined : heroImpact?.age,
                     electric.paralyzed || electric.age !== undefined ? electric : undefined, e.hp > 0 && spiced(e, presentation.tick), zhaiyi,
                     e.hp > 0 && deliveryEnemySlow(e, presentation.tick) > (e.slowTicks > 0 ? e.slow : 0),
-                    this.feedback.spiceFlashAge(e.seq), battleActorScale(this.layout, at.y));
+                    this.feedback.spiceFlashAge(e.seq), battleActorScale(this.layout, at.y), lizardActionPose(this.art, e, presentation.tick - 1, presentation.normalPace));
                 const recoil = this.feedback.patrolRecoil(e.seq, verticalScale);
                 n.pos(screen.x + (recoil?.x ?? 0) + (heroImpact?.x ?? 0), y + (recoil?.y ?? 0) + (heroImpact?.y ?? 0));
                 depth.push({ id: n.name, y: n.y, node: n });

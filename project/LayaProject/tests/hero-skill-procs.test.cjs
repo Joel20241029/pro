@@ -138,6 +138,7 @@ test('saved Songlei skill versions keep their own chance in solo and team battle
         assert.equal(state.night.heroSkills, HERO_SKILL_RULES);
         delete state.night.combatRules;
         delete state.night.enemyMovementRules;
+        delete state.night.lizardChargeRules;
         delete state.night.songleiStrike;
         for (const [rules, cutoff] of [[HERO_SKILL_RULES, 35], [HERO_SKILL_RULES_V1, 70]]) {
             state.night.heroSkills = rules;
@@ -329,6 +330,7 @@ test('devour resumes its kill cue on new nights and old snapshots keep their own
     const prior = structuredClone(state);
     prior.night.combatRules = PERCENT_COMBAT_RULES_V1;
     delete prior.night.enemyMovementRules;
+    delete prior.night.lizardChargeRules;
     const { STRAIGHT_ROAD_V6 } = load('config/StraightRoadConfig');
     prior.night.roadVersion = STRAIGHT_ROAD_V6;
     for (const [snapshot, remaining] of [[state, 0], [prior, 500]]) {

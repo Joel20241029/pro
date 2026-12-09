@@ -23,7 +23,7 @@ function fixture(get=id=>id){
   applyFrame:(sprite,id,size)=>{sprite.texture=id;sprite.size(size,size);}});
  return {node,visual,get calls(){return [...node.calls,...node.children[0].calls];}};
 }
-test('all seventy enemy poses render their original colors and size for every appearance seed',()=>{
+test('all enemy walking poses render their original colors and size for every appearance seed',()=>{
  const f=fixture();let samples=0;
  for(const [kind,look] of Object.entries(ENEMY_LOOKS)){
   const def=definitions[kind];
@@ -38,7 +38,7 @@ test('all seventy enemy poses render their original colors and size for every ap
    assert.deepEqual(def.frames[frame].parts,{});
   }
  }
- assert.equal(samples,350);
+ assert.equal(samples,65*5);
 });
 test('frost and the other head statuses share a centered row across mirror, expiry and sprite reuse',()=>{
  const {node,visual}=fixture(),kind='enemy_tuskking',step=FEEDBACK.enemyStatus.spacing;
@@ -108,7 +108,7 @@ test('boar body registration keeps ground position stable when a mirrored node i
  assert.deepEqual(f.calls.map(c=>c[0]),['shadow_actor','enemy_slime_walk_00']);assert(f.node.scaleX>0);
  assert.equal(f.node.children[0].x,0);
 });
-test('ground shadow and feet share the same transform across movement, scale, mirror and all seventy poses',()=>{
+test('ground shadow and feet share the same transform across movement, scale and mirror',()=>{
  const f=fixture();let samples=0;
  for(const [kind,def]of Object.entries(definitions))for(const mirror of [false,true])for(let i=0;i<def.frames.length;i++){
   const step=def.stride*ENEMY_LOOKS[kind].size/def.canvas;
@@ -120,7 +120,7 @@ test('ground shadow and feet share the same transform across movement, scale, mi
   }
   assert.equal(f.calls.filter(c=>c[0]==='shadow_actor').length,1);samples++;
  }
- assert.equal(samples,140);
+ assert.equal(samples,65*2);
 });
 
 test('rotated slime frames use cached explicit UVs and retain hit flash', () => {

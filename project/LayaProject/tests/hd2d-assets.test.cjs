@@ -87,26 +87,38 @@ test('HD replacement contains only selected source images; pixels and native pre
  assert(!recipe.assets.some(a=>/^fx_rage_ring_/.test(a.id)));
  assert(!recipe.assets.some(a=>a.tintLayer));assert(!recipe.assets.some(a=>/particle/.test(a.id)));
 });
-test('five minions have six frames and five bosses have eight; native ground points and the full source canvas agree',()=>{
+test('enemy walking frame counts, native ground points and the full source canvas agree',()=>{
  const {ENEMIES}=require(path.join(process.env.DAIDAI_TEST_BUILD,'config/EnemyConfig'));
+ const {COMPACT_ENEMY_WALK, ENEMY_LOOKS}=require(path.join(process.env.DAIDAI_TEST_BUILD,'view/config/EnemyVisualConfig'));
  assert.equal(ENEMIES.enemy_raider.name,'田埂史莱姆');
  assert.deepEqual(defs.enemy_raider.frames.map(f=>f.body),Array.from({length:6},(_,i)=>'enemy_slime_walk_0'+i));
- assert.equal(ENEMIES.enemy_runner.name,'紫钳田蟹');
- assert.deepEqual(defs.enemy_runner.frames.map(f=>f.body),Array.from({length:6},(_,i)=>'enemy_crab_walk_0'+i));
- assert.equal(ENEMIES.enemy_armored.name,'铸钟兽');
- assert.deepEqual(defs.enemy_armored.frames.map(f=>f.body),Array.from({length:6},(_,i)=>'enemy_bell_walk_0'+i));
- assert(!recipe.assets.some(a=>/^(enemy_raider_walk_|enemy_runner_walk_|enemy_armored_walk_|enemy_acc_)/.test(a.id)));
- assert.equal(Object.keys(defs).length,10);for(const [kind,d]of Object.entries(defs)){assert.equal(recipe.animations.enemyNativeFacing[kind],'DOWN');assert.equal(d.frames.length,ENEMIES[kind].boss?8:6);assert.equal(d.frames.length/d.fps,2/3);assert(d.stride>0);
+ for(const [kind, prefix, name, frames, resources] of [['enemy_runner','enemy_frog','跃露蛙',5,5], ['enemy_armored','enemy_snail','泥壳田螺',4,4], ['enemy_boar','enemy_taro','撞头芋',4,5]]){
+  assert.equal(ENEMIES[kind].name,name);
+  assert.deepEqual(defs[kind].frames.map(f=>f.body),Array.from({length:frames},(_,i)=>`${prefix}_walk_0${i}`));
+  assert.equal(recipe.assets.filter(a=>a.id.startsWith(prefix+'_')).length,resources);
+ }
+ const dash=recipe.animations.animations.find(a=>a.id==='enemy_taro_dash');
+ assert.deepEqual(dash.frameIds,['enemy_taro_walk_00','enemy_taro_walk_02']);
+ assert(!recipe.assets.some(a=>/^enemy_(?:raider_walk_|runner_walk_|armored_walk_|boar_walk_|acc_|crab_|bell_|lizard_)/.test(a.id)));
+ const packed=require('../../../res/atlases/frames.json').frames;
+ const visibleHeight=(kind,id=defs[kind].frames[0].body)=>{
+  const f=packed[id];return (f.rotated?f.rect.w:f.rect.h)*ENEMY_LOOKS[kind].size/f.sourceSize.h;
+ };
+ const slime=visibleHeight('enemy_raider'), frog=visibleHeight('enemy_runner'), snail=visibleHeight('enemy_armored'), taro=visibleHeight('enemy_boar');
+ assert(Math.abs(frog-slime)<9 && snail>frog && taro>snail && taro<88);
+ assert(visibleHeight('enemy_boar','enemy_taro_windup_00')<taro);
+ assert.equal(Object.keys(defs).length,10);for(const [kind,d]of Object.entries(defs)){assert.equal(recipe.animations.enemyNativeFacing[kind],'DOWN');assert.equal(d.frames.length,COMPACT_ENEMY_WALK[kind]??(ENEMIES[kind].boss?8:6));assert.equal(d.frames.length/d.fps,2/3);assert(d.stride>0);
  const images=d.frames.map(f=>recipe.assets.find(a=>a.id===f.body));assert(images.every(Boolean));
  assert.equal(new Set(images.map(a=>a.provenance.sourceHash)).size,1);
  assert.equal(new Set(images.map(a=>a.provenance.outputHash)).size,images.length);
- const packed=require('../../../res/atlases/frames.json').frames;
  for(const a of images){
   assert(a.provenance.fullCanvas);assert.equal(a.pivot.x/a.width,.5);assert(Math.abs(a.pivot.y/a.height-d.foot.y/d.canvas)<1e-12);
   const f=packed[a.id], w=f.rotated?f.rect.h:f.rect.w, h=f.rotated?f.rect.w:f.rect.h;
   // The atlas counts faint resampling pixels as content, including the soft fringe around the sole.
   assert(Math.min(f.trimOffset.x,f.trimOffset.y,a.width-f.trimOffset.x-w,a.height-f.trimOffset.y-h)>=1);
-  assert(Math.abs(f.trimOffset.y+h-a.pivot.y)<5);
+  const lift=a.pivot.y-f.trimOffset.y-h;
+  if (/^enemy_frog_walk_0[23]$/.test(a.id)) assert(lift>1 && lift<14);
+  else assert(Math.abs(lift)<5);
  }}
 });
 test('remote stages cover six categories and game audio is available only in the main package',()=>{

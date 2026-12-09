@@ -32,7 +32,6 @@
     "bundles/enemies/frames.bin",
     "bundles/enemies/animations.bin",
     "bundles/enemies/enemies_0.png",
-    "bundles/enemies/enemies_1.png",
     "bundles/characters/delivery_combat_0.png",
     "bundles/characters/delivery_combat_1.png",
     "bundles/characters/delivery_combat_2.png",
@@ -86,7 +85,6 @@
       "bundles/enemies/frames.bin",
       "bundles/enemies/animations.bin",
       "bundles/enemies/enemies_0.png",
-      "bundles/enemies/enemies_1.png",
       "bundles/characters/delivery_combat_0.png",
       "bundles/characters/delivery_combat_1.png",
       "bundles/characters/delivery_combat_2.png",
@@ -110,8 +108,8 @@
     "bundles/music/hero_draw_pop.mp3",
     "bundles/music/hero_draw_reveal.mp3"
   ],
-  "assetCount": 905,
-  "runtimeAssetCount": 852,
+  "assetCount": 909,
+  "runtimeAssetCount": 856,
   "reserveAssetCount": 53,
   "assets": [
     {
@@ -186,12 +184,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 885,
-        "y": 426,
-        "w": 62,
-        "h": 76
+        "x": 643,
+        "y": 712,
+        "w": 76,
+        "h": 62
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_slime_walk_00"
     },
@@ -267,8 +264,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 863,
-        "y": 567,
+        "x": 141,
+        "y": 723,
         "w": 90,
         "h": 54
       },
@@ -347,12 +344,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 890,
-        "y": 2,
-        "w": 59,
-        "h": 87
+        "x": 233,
+        "y": 781,
+        "w": 87,
+        "h": 59
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_slime_walk_02"
     },
@@ -428,12 +424,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 887,
-        "y": 266,
-        "w": 70,
-        "h": 76
+        "x": 772,
+        "y": 712,
+        "w": 76,
+        "h": 70
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_slime_walk_03"
     },
@@ -509,8 +504,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 863,
-        "y": 625,
+        "x": 141,
+        "y": 781,
         "w": 88,
         "h": 59
       },
@@ -589,28 +584,27 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 885,
-        "y": 346,
-        "w": 65,
-        "h": 76
+        "x": 772,
+        "y": 786,
+        "w": 76,
+        "h": 65
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_slime_walk_05"
     },
     {
-      "id": "enemy_crab_walk_00",
-      "label": "enemy_crab_walk_00",
+      "id": "enemy_frog_walk_00",
+      "label": "enemy_frog_walk_00",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_crab_walk_00.png",
+      "path": "runtime/enemies/enemy_frog_walk_00.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
-        "y": 85.41666666666666
+        "y": 85.41666666666667
       },
-      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_00.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_frog_walk_00.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -633,510 +627,26 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/crab/master.png",
-        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
-        "outputHash": "ceb321ecc12784cafb36aaee62c38f37d768c906646733939a58fe0d2da02069",
+        "source": "source/rendered2d/production/rice-paddy/frog-strip.png",
+        "sourceHash": "8bd27ac903e7bdac290ed234bd358042d73354774b05ffbe164f09c76bb1255a",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "b2959163b8fcbc6796300c10a7ed382b4a8030bee20cb8badfe32f0e68c3bd25",
         "fullCanvas": true,
         "normalizedCanvas": {
           "width": 100,
           "height": 100,
           "pivot": {
             "x": 50,
-            "y": 85.41666666666666
+            "y": 85.41666666666667
           }
         },
         "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/crab/render-run.mjs"
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       },
       "atlasGroup": "enemies",
-      "bytes": 7667,
-      "sha256": "37b63beb213f56b6914fb0b9e6f07db064dd707f41f41a794f39bc0d343fd3ce",
-      "alpha": "rgba",
-      "untrimmedSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 9,
-        "y": 44
-      },
-      "atlasTrim": true,
-      "displaySize": {
-        "w": 100,
-        "h": 100
-      },
-      "pivotUnit": "pixels in original source canvas, origin top-left",
-      "importStatus": "imported_via_atlas",
-      "reviewStatus": "visual_v11",
-      "atlasPage": "enemies_0",
-      "atlasRect": {
-        "x": 894,
-        "y": 688,
-        "w": 43,
-        "h": 83
-      },
-      "atlasRotated": true,
-      "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
-      "importedFrameId": "enemy_crab_walk_00"
-    },
-    {
-      "id": "enemy_crab_walk_01",
-      "label": "enemy_crab_walk_01",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_crab_walk_01.png",
-      "width": 100,
-      "height": 100,
-      "pivot": {
-        "x": 50,
-        "y": 85.41666666666666
-      },
-      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_01.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 100,
-        "h": 100
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 100,
-        "h": 100
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_runner_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/crab/master.png",
-        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
-        "outputHash": "6b722d93dcdec3f307de3db29e9e483cece46e7637042e120d32ea7ec87c2992",
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 100,
-          "height": 100,
-          "pivot": {
-            "x": 50,
-            "y": 85.41666666666666
-          }
-        },
-        "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/crab/render-run.mjs"
-      },
-      "atlasGroup": "enemies",
-      "bytes": 7512,
-      "sha256": "46e68cb13526cf0f4cae2bf2c3581fbe08d9863b3014d0c126277335ba2c9834",
-      "alpha": "rgba",
-      "untrimmedSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 9,
-        "y": 44
-      },
-      "atlasTrim": true,
-      "displaySize": {
-        "w": 100,
-        "h": 100
-      },
-      "pivotUnit": "pixels in original source canvas, origin top-left",
-      "importStatus": "imported_via_atlas",
-      "reviewStatus": "visual_v11",
-      "atlasPage": "enemies_0",
-      "atlasRect": {
-        "x": 597,
-        "y": 980,
-        "w": 82,
-        "h": 42
-      },
-      "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
-      "importedFrameId": "enemy_crab_walk_01"
-    },
-    {
-      "id": "enemy_crab_walk_02",
-      "label": "enemy_crab_walk_02",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_crab_walk_02.png",
-      "width": 100,
-      "height": 100,
-      "pivot": {
-        "x": 50,
-        "y": 85.41666666666666
-      },
-      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_02.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 100,
-        "h": 100
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 100,
-        "h": 100
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_runner_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/crab/master.png",
-        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
-        "outputHash": "5c9470b4e5096cbb9ccbe7654fc203b434f1ecd5214bfe0a966d84cb44b7f18a",
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 100,
-          "height": 100,
-          "pivot": {
-            "x": 50,
-            "y": 85.41666666666666
-          }
-        },
-        "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/crab/render-run.mjs"
-      },
-      "atlasGroup": "enemies",
-      "bytes": 7527,
-      "sha256": "1dde330b68d6dd20794e268f0b7b65cf1ac507fed4779d99d649999c922ac3b2",
-      "alpha": "rgba",
-      "untrimmedSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 8,
-        "y": 44
-      },
-      "atlasTrim": true,
-      "displaySize": {
-        "w": 100,
-        "h": 100
-      },
-      "pivotUnit": "pixels in original source canvas, origin top-left",
-      "importStatus": "imported_via_atlas",
-      "reviewStatus": "visual_v11",
-      "atlasPage": "enemies_0",
-      "atlasRect": {
-        "x": 892,
-        "y": 775,
-        "w": 43,
-        "h": 83
-      },
-      "atlasRotated": true,
-      "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
-      "importedFrameId": "enemy_crab_walk_02"
-    },
-    {
-      "id": "enemy_crab_walk_03",
-      "label": "enemy_crab_walk_03",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_crab_walk_03.png",
-      "width": 100,
-      "height": 100,
-      "pivot": {
-        "x": 50,
-        "y": 85.41666666666666
-      },
-      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_03.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 100,
-        "h": 100
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 100,
-        "h": 100
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_runner_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/crab/master.png",
-        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
-        "outputHash": "2fa3b418d93642294ffd1912331ec5c7e77fe14b877c25a42f81193846bccafe",
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 100,
-          "height": 100,
-          "pivot": {
-            "x": 50,
-            "y": 85.41666666666666
-          }
-        },
-        "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/crab/render-run.mjs"
-      },
-      "atlasGroup": "enemies",
-      "bytes": 7672,
-      "sha256": "7087cf3b6054b65dd03eac6b5f2ac004f3f55f90a5476172981c3a8a35c61db3",
-      "alpha": "rgba",
-      "untrimmedSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 8,
-        "y": 44
-      },
-      "atlasTrim": true,
-      "displaySize": {
-        "w": 100,
-        "h": 100
-      },
-      "pivotUnit": "pixels in original source canvas, origin top-left",
-      "importStatus": "imported_via_atlas",
-      "reviewStatus": "visual_v11",
-      "atlasPage": "enemies_0",
-      "atlasRect": {
-        "x": 890,
-        "y": 93,
-        "w": 43,
-        "h": 83
-      },
-      "atlasRotated": true,
-      "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
-      "importedFrameId": "enemy_crab_walk_03"
-    },
-    {
-      "id": "enemy_crab_walk_04",
-      "label": "enemy_crab_walk_04",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_crab_walk_04.png",
-      "width": 100,
-      "height": 100,
-      "pivot": {
-        "x": 50,
-        "y": 85.41666666666666
-      },
-      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_04.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 100,
-        "h": 100
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 100,
-        "h": 100
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_runner_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/crab/master.png",
-        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
-        "outputHash": "f1bf8e0f89aee8f5b367836a1254f59cfea806cf87685d487eaab24919a7e94a",
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 100,
-          "height": 100,
-          "pivot": {
-            "x": 50,
-            "y": 85.41666666666666
-          }
-        },
-        "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/crab/render-run.mjs"
-      },
-      "atlasGroup": "enemies",
-      "bytes": 7501,
-      "sha256": "9526b1ec58de3ed6ff409032ed5967efe3cdae10554c7974806761725bd8484d",
-      "alpha": "rgba",
-      "untrimmedSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 9,
-        "y": 44
-      },
-      "atlasTrim": true,
-      "displaySize": {
-        "w": 100,
-        "h": 100
-      },
-      "pivotUnit": "pixels in original source canvas, origin top-left",
-      "importStatus": "imported_via_atlas",
-      "reviewStatus": "visual_v11",
-      "atlasPage": "enemies_0",
-      "atlasRect": {
-        "x": 887,
-        "y": 180,
-        "w": 42,
-        "h": 82
-      },
-      "atlasRotated": true,
-      "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
-      "importedFrameId": "enemy_crab_walk_04"
-    },
-    {
-      "id": "enemy_crab_walk_05",
-      "label": "enemy_crab_walk_05",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_crab_walk_05.png",
-      "width": 100,
-      "height": 100,
-      "pivot": {
-        "x": 50,
-        "y": 85.41666666666666
-      },
-      "sourceSheet": "source/rendered2d/production/crab/enemy_crab_walk_05.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 100,
-        "h": 100
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 100,
-        "h": 100
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_runner_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/crab/master.png",
-        "sourceHash": "36ff13d8dbfe01a22f3be5ebd358df0b0d755c1352cb2c11a7b7e3abffc6f0ba",
-        "outputHash": "7aaa49d7ac7ffebcd13e095ed9fd93abf7188d71964386f43a76623e3bb7eb06",
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 100,
-          "height": 100,
-          "pivot": {
-            "x": 50,
-            "y": 85.41666666666666
-          }
-        },
-        "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/crab/render-run.mjs"
-      },
-      "atlasGroup": "enemies",
-      "bytes": 7558,
-      "sha256": "6c9e182b0d6c3e3b11f839b0ae52a82dde0e1b180cc75738cdf0a692f09fbea0",
-      "alpha": "rgba",
-      "untrimmedSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 9,
-        "y": 44
-      },
-      "atlasTrim": true,
-      "displaySize": {
-        "w": 100,
-        "h": 100
-      },
-      "pivotUnit": "pixels in original source canvas, origin top-left",
-      "importStatus": "imported_via_atlas",
-      "reviewStatus": "visual_v11",
-      "atlasPage": "enemies_0",
-      "atlasRect": {
-        "x": 510,
-        "y": 980,
-        "w": 83,
-        "h": 42
-      },
-      "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
-      "importedFrameId": "enemy_crab_walk_05"
-    },
-    {
-      "id": "enemy_bell_walk_00",
-      "label": "enemy_bell_walk_00",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_bell_walk_00.png",
-      "width": 100,
-      "height": 100,
-      "pivot": {
-        "x": 50,
-        "y": 85.41666666666666
-      },
-      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_00.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 100,
-        "h": 100
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 100,
-        "h": 100
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_armored_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/bell/walk-strip.png",
-        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
-        "approvedMaster": "source/rendered2d/production/bell/master.png",
-        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
-        "outputHash": "5423e95150c354d63cbae691cb0be7c1052d3393a5c54f34d9569b8c20b8751c",
-        "fullCanvas": true,
-        "normalizedCanvas": {
-          "width": 100,
-          "height": 100,
-          "pivot": {
-            "x": 50,
-            "y": 85.41666666666666
-          }
-        },
-        "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
-      },
-      "atlasGroup": "enemies",
-      "bytes": 13350,
-      "sha256": "c4528d8620deff39bcef052361f6782fd5bb859e551b099b49a1b0b9bef12798",
+      "bytes": 11169,
+      "sha256": "762637357614ed070a0bd874fc3f82ec2fa5b135118f755f3a487fe73c392cd9",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 100,
@@ -1144,7 +654,7 @@
       },
       "trimOffset": {
         "x": 11,
-        "y": 9
+        "y": 30
       },
       "atlasTrim": true,
       "displaySize": {
@@ -1156,27 +666,27 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 703,
-        "y": 862,
-        "w": 79,
-        "h": 80
+        "x": 690,
+        "y": 851,
+        "w": 78,
+        "h": 56
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
-      "importedFrameId": "enemy_bell_walk_00"
+      "importedFrameId": "enemy_frog_walk_00"
     },
     {
-      "id": "enemy_bell_walk_01",
-      "label": "enemy_bell_walk_01",
+      "id": "enemy_frog_walk_01",
+      "label": "enemy_frog_walk_01",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_bell_walk_01.png",
+      "path": "runtime/enemies/enemy_frog_walk_01.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
-        "y": 85.41666666666666
+        "y": 85.41666666666667
       },
-      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_01.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_frog_walk_01.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -1191,7 +701,7 @@
       },
       "nineSlice": null,
       "mapping": "",
-      "animation": "enemy_armored_walk",
+      "animation": "enemy_runner_walk",
       "fitPadding": 0,
       "resizeMode": "stretch",
       "sampling": "Lanczos",
@@ -1199,34 +709,34 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/bell/walk-strip.png",
-        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
-        "approvedMaster": "source/rendered2d/production/bell/master.png",
-        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
-        "outputHash": "2ea3346a80158c3ff9cfca6d778fce9aac210c274718fd59e8f13992037a0ac1",
+        "source": "source/rendered2d/production/rice-paddy/frog-strip.png",
+        "sourceHash": "8bd27ac903e7bdac290ed234bd358042d73354774b05ffbe164f09c76bb1255a",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "001807e2b856d917fad5bda754aee0b820baf82d96b3048d3f1bb2ea0d59e7c4",
         "fullCanvas": true,
         "normalizedCanvas": {
           "width": 100,
           "height": 100,
           "pivot": {
             "x": 50,
-            "y": 85.41666666666666
+            "y": 85.41666666666667
           }
         },
         "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       },
       "atlasGroup": "enemies",
-      "bytes": 13045,
-      "sha256": "86d48d2c2d482d61e8c3568b307d4dcfe3c3756f74fbff295ba5fbb010a4ef8d",
+      "bytes": 10224,
+      "sha256": "412934a73c06fd2216d6c0c59f66592d849dede7e41e279b57284e9583aec9cf",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 100,
         "h": 100
       },
       "trimOffset": {
-        "x": 11,
-        "y": 9
+        "x": 9,
+        "y": 38
       },
       "atlasTrim": true,
       "displaySize": {
@@ -1238,28 +748,273 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 870,
-        "y": 862,
+        "x": 235,
+        "y": 723,
+        "w": 81,
+        "h": 48
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
+      "importedFrameId": "enemy_frog_walk_01"
+    },
+    {
+      "id": "enemy_frog_walk_02",
+      "label": "enemy_frog_walk_02",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_frog_walk_02.png",
+      "width": 100,
+      "height": 100,
+      "pivot": {
+        "x": 50,
+        "y": 85.41666666666667
+      },
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_frog_walk_02.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 100
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 100
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_runner_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/rice-paddy/frog-strip.png",
+        "sourceHash": "8bd27ac903e7bdac290ed234bd358042d73354774b05ffbe164f09c76bb1255a",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "52a9d56588fdeca687cbfd199e25ca36feadf2b9a10fc010f82eda17ef89e6c2",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 100,
+          "height": 100,
+          "pivot": {
+            "x": 50,
+            "y": 85.41666666666667
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
+      },
+      "atlasGroup": "enemies",
+      "bytes": 11120,
+      "sha256": "92244391e5a7c5fcef62b5856910023a004ff9dd364bf5a9846a2c5bd034b552",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 14,
+        "y": 20
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 100,
+        "h": 100
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "enemies_0",
+      "atlasRect": {
+        "x": 929,
+        "y": 851,
+        "w": 73,
+        "h": 61
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
+      "importedFrameId": "enemy_frog_walk_02"
+    },
+    {
+      "id": "enemy_frog_walk_03",
+      "label": "enemy_frog_walk_03",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_frog_walk_03.png",
+      "width": 100,
+      "height": 100,
+      "pivot": {
+        "x": 50,
+        "y": 85.41666666666667
+      },
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_frog_walk_03.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 100
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 100
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_runner_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/rice-paddy/frog-strip.png",
+        "sourceHash": "8bd27ac903e7bdac290ed234bd358042d73354774b05ffbe164f09c76bb1255a",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "e30baefb0cc6b5560617a1276fd195705b11b6af5963f5e68353c5d0048eec0c",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 100,
+          "height": 100,
+          "pivot": {
+            "x": 50,
+            "y": 85.41666666666667
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
+      },
+      "atlasGroup": "enemies",
+      "bytes": 10646,
+      "sha256": "4adffc8cb2541684bf642003f4315a270f6a669c9aac311e0c0921686b0d61c9",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 16,
+        "y": 16
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 100,
+        "h": 100
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "enemies_0",
+      "atlasRect": {
+        "x": 791,
+        "y": 925,
+        "w": 68,
+        "h": 59
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
+      "importedFrameId": "enemy_frog_walk_03"
+    },
+    {
+      "id": "enemy_frog_walk_04",
+      "label": "enemy_frog_walk_04",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_frog_walk_04.png",
+      "width": 100,
+      "height": 100,
+      "pivot": {
+        "x": 50,
+        "y": 85.41666666666667
+      },
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_frog_walk_04.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 100
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 100
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_runner_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/rice-paddy/frog-strip.png",
+        "sourceHash": "8bd27ac903e7bdac290ed234bd358042d73354774b05ffbe164f09c76bb1255a",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "67dc4a1ae86ba5e2d59ba9f234f5234b40ac7ce6a7913ded08676111edfabd5d",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 100,
+          "height": 100,
+          "pivot": {
+            "x": 50,
+            "y": 85.41666666666667
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
+      },
+      "atlasGroup": "enemies",
+      "bytes": 10771,
+      "sha256": "23b9212e8e67bfdebfde97053b28f9103549ec5fd09a40a249bbc59386b54bae",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 10,
+        "y": 34
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 100,
+        "h": 100
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "enemies_0",
+      "atlasRect": {
+        "x": 630,
+        "y": 939,
         "w": 80,
-        "h": 78
+        "h": 52
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
-      "importedFrameId": "enemy_bell_walk_01"
+      "importedFrameId": "enemy_frog_walk_04"
     },
     {
-      "id": "enemy_bell_walk_02",
-      "label": "enemy_bell_walk_02",
+      "id": "enemy_snail_walk_00",
+      "label": "enemy_snail_walk_00",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_bell_walk_02.png",
+      "path": "runtime/enemies/enemy_snail_walk_00.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
-        "y": 85.41666666666666
+        "y": 85.41666666666667
       },
-      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_02.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_snail_walk_00.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -1282,34 +1037,34 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/bell/walk-strip.png",
-        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
-        "approvedMaster": "source/rendered2d/production/bell/master.png",
-        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
-        "outputHash": "127ee18d06e9685bb36eb282629c6ebeed0cfd89851c2b9a10a6b50d4f6e16f8",
+        "source": "source/rendered2d/production/rice-paddy/snail-strip.png",
+        "sourceHash": "4bccc833e96dca9f1d24dcde1aff8c51e11947bf757190f4b253d3454fd65209",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "f8488a3eea1b08e74335b272a31d5825d48c215bc2493821763a2ce643990ad9",
         "fullCanvas": true,
         "normalizedCanvas": {
           "width": 100,
           "height": 100,
           "pivot": {
             "x": 50,
-            "y": 85.41666666666666
+            "y": 85.41666666666667
           }
         },
         "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       },
       "atlasGroup": "enemies",
-      "bytes": 13215,
-      "sha256": "10afa21e0b02804ef8edc5261014bf487d23d3d9a83cf354bddcb6edd9e27bf1",
+      "bytes": 11835,
+      "sha256": "e47b9a4c3f54edd243ec7feb27326fc46a8e511564c264a05d70bd4680dd6153",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 100,
         "h": 100
       },
       "trimOffset": {
-        "x": 12,
-        "y": 9
+        "x": 14,
+        "y": 15
       },
       "atlasTrim": true,
       "displaySize": {
@@ -1321,28 +1076,27 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 870,
-        "y": 944,
-        "w": 80,
-        "h": 77
+        "x": 929,
+        "y": 916,
+        "w": 72,
+        "h": 70
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
-      "importedFrameId": "enemy_bell_walk_02"
+      "importedFrameId": "enemy_snail_walk_00"
     },
     {
-      "id": "enemy_bell_walk_03",
-      "label": "enemy_bell_walk_03",
+      "id": "enemy_snail_walk_01",
+      "label": "enemy_snail_walk_01",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_bell_walk_03.png",
+      "path": "runtime/enemies/enemy_snail_walk_01.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
-        "y": 85.41666666666666
+        "y": 85.41666666666667
       },
-      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_03.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_snail_walk_01.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -1365,34 +1119,34 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/bell/walk-strip.png",
-        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
-        "approvedMaster": "source/rendered2d/production/bell/master.png",
-        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
-        "outputHash": "e7d8c292b58866458408695ecc54b3ad4ea4d8038b40b23bd92775cd7a1139a9",
+        "source": "source/rendered2d/production/rice-paddy/snail-strip.png",
+        "sourceHash": "4bccc833e96dca9f1d24dcde1aff8c51e11947bf757190f4b253d3454fd65209",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "972d1590c88cd2dbc96d61963a2940accff59e4c22aafac60edb07d4d932a246",
         "fullCanvas": true,
         "normalizedCanvas": {
           "width": 100,
           "height": 100,
           "pivot": {
             "x": 50,
-            "y": 85.41666666666666
+            "y": 85.41666666666667
           }
         },
         "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       },
       "atlasGroup": "enemies",
-      "bytes": 13228,
-      "sha256": "7386040af1c43b7fbc3621bab3f08bb82e9e34edbde0cb808a6853c30fb7f247",
+      "bytes": 11919,
+      "sha256": "efccd9f30a7e394cd20a37424f881d1fdf177a5dc1989aeaaf4ca7ce57c36446",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 100,
         "h": 100
       },
       "trimOffset": {
-        "x": 11,
-        "y": 9
+        "x": 14,
+        "y": 15
       },
       "atlasTrim": true,
       "displaySize": {
@@ -1404,28 +1158,27 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 786,
-        "y": 844,
-        "w": 80,
-        "h": 79
+        "x": 852,
+        "y": 851,
+        "w": 73,
+        "h": 70
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
-      "importedFrameId": "enemy_bell_walk_03"
+      "importedFrameId": "enemy_snail_walk_01"
     },
     {
-      "id": "enemy_bell_walk_04",
-      "label": "enemy_bell_walk_04",
+      "id": "enemy_snail_walk_02",
+      "label": "enemy_snail_walk_02",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_bell_walk_04.png",
+      "path": "runtime/enemies/enemy_snail_walk_02.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
-        "y": 85.41666666666666
+        "y": 85.41666666666667
       },
-      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_04.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_snail_walk_02.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -1448,34 +1201,34 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/bell/walk-strip.png",
-        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
-        "approvedMaster": "source/rendered2d/production/bell/master.png",
-        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
-        "outputHash": "6a8e68ef72374e3cc6ca481e0bdb83dbe72e18ab86e74177ad12c1301a244ede",
+        "source": "source/rendered2d/production/rice-paddy/snail-strip.png",
+        "sourceHash": "4bccc833e96dca9f1d24dcde1aff8c51e11947bf757190f4b253d3454fd65209",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "75328e4df3ea4d72c1d632aa401b43d9b880c455ae8d3aff786907880dfd8c7e",
         "fullCanvas": true,
         "normalizedCanvas": {
           "width": 100,
           "height": 100,
           "pivot": {
             "x": 50,
-            "y": 85.41666666666666
+            "y": 85.41666666666667
           }
         },
         "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       },
       "atlasGroup": "enemies",
-      "bytes": 13114,
-      "sha256": "797ce0c5d673c769ecce49cabfbf74beef7f228e85a7a323e48b245358ae78a0",
+      "bytes": 11206,
+      "sha256": "aad4172ae50d2c65eaad56dd28b2c68fce6585c0229c5f73f5ef3128178259aa",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 100,
         "h": 100
       },
       "trimOffset": {
-        "x": 11,
-        "y": 9
+        "x": 14,
+        "y": 20
       },
       "atlasTrim": true,
       "displaySize": {
@@ -1487,28 +1240,27 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 786,
-        "y": 927,
-        "w": 80,
-        "h": 78
+        "x": 643,
+        "y": 778,
+        "w": 73,
+        "h": 66
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
-      "importedFrameId": "enemy_bell_walk_04"
+      "importedFrameId": "enemy_snail_walk_02"
     },
     {
-      "id": "enemy_bell_walk_05",
-      "label": "enemy_bell_walk_05",
+      "id": "enemy_snail_walk_03",
+      "label": "enemy_snail_walk_03",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_bell_walk_05.png",
+      "path": "runtime/enemies/enemy_snail_walk_03.png",
       "width": 100,
       "height": 100,
       "pivot": {
         "x": 50,
-        "y": 85.41666666666666
+        "y": 85.41666666666667
       },
-      "sourceSheet": "source/rendered2d/production/bell/enemy_bell_walk_05.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_snail_walk_03.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
@@ -1531,34 +1283,34 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/bell/walk-strip.png",
-        "sourceHash": "a90534be6535b6c4b2bcfb2edabc0b947bf74d0d72e463f02be10410c6b4ec19",
-        "approvedMaster": "source/rendered2d/production/bell/master.png",
-        "approvedMasterHash": "75b28de3ba352b3f0b04be2e496b8fa4703a7ef8ca99d96e8e5ac0dc93b7c9e2",
-        "outputHash": "e6bfca8616a78da446762d9c73fd161f39eebe6e87cec8d37e9fc944c912b42e",
+        "source": "source/rendered2d/production/rice-paddy/snail-strip.png",
+        "sourceHash": "4bccc833e96dca9f1d24dcde1aff8c51e11947bf757190f4b253d3454fd65209",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "968fced8043e0bdce24891d9211230c9c73bae0ff4f967f214e63ca224776aee",
         "fullCanvas": true,
         "normalizedCanvas": {
           "width": 100,
           "height": 100,
           "pivot": {
             "x": 50,
-            "y": 85.41666666666666
+            "y": 85.41666666666667
           }
         },
         "runtimeScale": 1,
-        "renderer": "source/rendered2d/production/bell/render-walk.mjs"
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       },
       "atlasGroup": "enemies",
-      "bytes": 13249,
-      "sha256": "3a362c7c11d095b900a579165fff751a5a195f9e1d6e242c7141e47bcf73f6c5",
+      "bytes": 12100,
+      "sha256": "94b90a7f3185c5681f354a6f38f646e739d074c9f499d41773725149b66b12a2",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 100,
         "h": 100
       },
       "trimOffset": {
-        "x": 12,
-        "y": 9
+        "x": 13,
+        "y": 14
       },
       "atlasTrim": true,
       "displaySize": {
@@ -1568,40 +1320,40 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "enemies_1",
+      "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 2,
-        "y": 2,
-        "w": 77,
-        "h": 80
+        "x": 714,
+        "y": 911,
+        "w": 73,
+        "h": 72
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_1.png",
-      "importedFrameId": "enemy_bell_walk_05"
+      "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
+      "importedFrameId": "enemy_snail_walk_03"
     },
     {
-      "id": "enemy_boar_walk_00",
-      "label": "enemy_boar_walk_00",
+      "id": "enemy_taro_walk_00",
+      "label": "enemy_taro_walk_00",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_boar_walk_00.png",
-      "width": 92,
-      "height": 92,
+      "path": "runtime/enemies/enemy_taro_walk_00.png",
+      "width": 100,
+      "height": 100,
       "pivot": {
-        "x": 46,
-        "y": 82.41666666666667
+        "x": 50,
+        "y": 89.58333333333333
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_boar_walk_00.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_taro_walk_00.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 92,
-        "h": 92
+        "w": 100,
+        "h": 100
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 92,
-        "h": 92
+        "w": 100,
+        "h": 100
       },
       "nineSlice": null,
       "mapping": "",
@@ -1613,87 +1365,327 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          0,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/rice-paddy/taro-strip.png",
+        "sourceHash": "84fdbea520b2e2d2b61e855cc015e48cca3825a3e06da61be02662620e44fa69",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "06614742635a2aa6a779d90de40b320b3ae46bf8a95791e3854485a150acb6ca",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "e2d90cd0d33e88d54e7f9d15caeaeadb549e3a5e276af66905b679f1336b7206",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 229.33333333333334
+            "x": 50,
+            "y": 89.58333333333333
           }
         },
-        "runtimeScale": 0.359375,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       },
       "atlasGroup": "enemies",
-      "bytes": 13669,
-      "sha256": "5eefff09300d35950aaa28b8bbaa65786239f572c6c547ea6ab816bc57d8a00c",
+      "bytes": 16321,
+      "sha256": "9c8087a5539331e60f7dfbd22457e94e559a9d39123456a3062067d438c98502",
       "alpha": "rgba",
       "untrimmedSize": {
-        "w": 92,
-        "h": 92
+        "w": 100,
+        "h": 100
       },
       "trimOffset": {
         "x": 9,
-        "y": 5
+        "y": 6
       },
       "atlasTrim": true,
       "displaySize": {
-        "w": 92,
-        "h": 92
+        "w": 100,
+        "h": 100
       },
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 625,
-        "y": 862,
-        "w": 74,
+        "x": 558,
+        "y": 712,
+        "w": 81,
+        "h": 84
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
+      "importedFrameId": "enemy_taro_walk_00"
+    },
+    {
+      "id": "enemy_taro_walk_01",
+      "label": "enemy_taro_walk_01",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_taro_walk_01.png",
+      "width": 100,
+      "height": 100,
+      "pivot": {
+        "x": 50,
+        "y": 89.58333333333333
+      },
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_taro_walk_01.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 100
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 100
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_boar_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/rice-paddy/taro-strip.png",
+        "sourceHash": "84fdbea520b2e2d2b61e855cc015e48cca3825a3e06da61be02662620e44fa69",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "2e59f317c84167bf6f58c2d8c0b5ea30c0355457256697dccd407469a99b9055",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 100,
+          "height": 100,
+          "pivot": {
+            "x": 50,
+            "y": 89.58333333333333
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
+      },
+      "atlasGroup": "enemies",
+      "bytes": 15907,
+      "sha256": "33b99b70e1e6c5713336b8727d3a9a24d0b639b2cf966da477c9691671437781",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 9,
+        "y": 9
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 100,
+        "h": 100
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "enemies_0",
+      "atlasRect": {
+        "x": 460,
+        "y": 940,
+        "w": 81,
+        "h": 82
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
+      "importedFrameId": "enemy_taro_walk_01"
+    },
+    {
+      "id": "enemy_taro_walk_02",
+      "label": "enemy_taro_walk_02",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_taro_walk_02.png",
+      "width": 100,
+      "height": 100,
+      "pivot": {
+        "x": 50,
+        "y": 89.58333333333333
+      },
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_taro_walk_02.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 100
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 100
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_boar_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/rice-paddy/taro-strip.png",
+        "sourceHash": "84fdbea520b2e2d2b61e855cc015e48cca3825a3e06da61be02662620e44fa69",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "21118dfc8d6fae943d8c7fa188009141aaea5d05ea6db3d7319646feb67cb031",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 100,
+          "height": 100,
+          "pivot": {
+            "x": 50,
+            "y": 89.58333333333333
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
+      },
+      "atlasGroup": "enemies",
+      "bytes": 16280,
+      "sha256": "a71a909534a2a6905640e1ff5b6edbd51e5c487484540c67f58e284df08023f1",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 9,
+        "y": 6
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 100,
+        "h": 100
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "enemies_0",
+      "atlasRect": {
+        "x": 605,
+        "y": 851,
+        "w": 81,
+        "h": 84
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
+      "importedFrameId": "enemy_taro_walk_02"
+    },
+    {
+      "id": "enemy_taro_walk_03",
+      "label": "enemy_taro_walk_03",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/enemy_taro_walk_03.png",
+      "width": 100,
+      "height": 100,
+      "pivot": {
+        "x": 50,
+        "y": 89.58333333333333
+      },
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_taro_walk_03.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 100
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 100
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_boar_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/rice-paddy/taro-strip.png",
+        "sourceHash": "84fdbea520b2e2d2b61e855cc015e48cca3825a3e06da61be02662620e44fa69",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "11b5fdb859f7e2fd5b2894e30a07afbf1426d8bc10a0952f909de438b51cdd26",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 100,
+          "height": 100,
+          "pivot": {
+            "x": 50,
+            "y": 89.58333333333333
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
+      },
+      "atlasGroup": "enemies",
+      "bytes": 15650,
+      "sha256": "72d52688dd81aa7f008bab8014c11cafd339e479d7a1cfb51a9b6c4dee449cd9",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 9,
+        "y": 9
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 100,
+        "h": 100
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "enemies_0",
+      "atlasRect": {
+        "x": 545,
+        "y": 940,
+        "w": 81,
         "h": 81
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
-      "importedFrameId": "enemy_boar_walk_00"
+      "importedFrameId": "enemy_taro_walk_03"
     },
     {
-      "id": "enemy_boar_walk_01",
-      "label": "enemy_boar_walk_01",
+      "id": "enemy_taro_windup_00",
+      "label": "enemy_taro_windup_00",
       "category": "enemies",
       "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_boar_walk_01.png",
-      "width": 92,
-      "height": 92,
+      "path": "runtime/enemies/enemy_taro_windup_00.png",
+      "width": 100,
+      "height": 100,
       "pivot": {
-        "x": 46,
-        "y": 82.41666666666667
+        "x": 50,
+        "y": 89.58333333333333
       },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_boar_walk_01.png",
+      "sourceSheet": "source/rendered2d/production/rice-paddy/enemy_taro_windup_00.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 92,
-        "h": 92
+        "w": 100,
+        "h": 100
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 92,
-        "h": 92
+        "w": 100,
+        "h": 100
       },
       "nineSlice": null,
       "mapping": "",
-      "animation": "enemy_boar_walk",
+      "animation": null,
       "fitPadding": 0,
       "resizeMode": "stretch",
       "sampling": "Lanczos",
@@ -1701,415 +1693,52 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          512,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
+        "source": "source/rendered2d/production/rice-paddy/taro-strip.png",
+        "sourceHash": "84fdbea520b2e2d2b61e855cc015e48cca3825a3e06da61be02662620e44fa69",
+        "approvedMaster": "source/rendered2d/production/rice-paddy/master.png",
+        "approvedMasterHash": "063dfce8e4c656d6ae1df36ae945f5279cae8591212be34b5c4dc275eca9a40a",
+        "outputHash": "54245ce214294a7486dc7aaffbeaf3c8f24a1effa62425e90d76c1182a9f8362",
         "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "5a7e119b6eda94c29acc550afc81c970f53f762b7d446ab8ccad3e9acb50fb2a",
         "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
+          "width": 100,
+          "height": 100,
           "pivot": {
-            "x": 128,
-            "y": 229.33333333333334
+            "x": 50,
+            "y": 89.58333333333333
           }
         },
-        "runtimeScale": 0.359375,
-        "renderer": "tools/hd2d/simple_actors.py"
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/rice-paddy/render-motion.mjs"
       },
       "atlasGroup": "enemies",
-      "bytes": 13572,
-      "sha256": "1f9307993bd11ec3fcea4b725ef77f56cda5a6fefdf1cf79726ee65cd777c274",
+      "bytes": 14064,
+      "sha256": "9451aa722f692e78f33a74d413810e1cc865a231665d16160135da4a72303b05",
       "alpha": "rgba",
       "untrimmedSize": {
-        "w": 92,
-        "h": 92
+        "w": 100,
+        "h": 100
       },
       "trimOffset": {
-        "x": 9,
-        "y": 5
+        "x": 8,
+        "y": 23
       },
       "atlasTrim": true,
       "displaySize": {
-        "w": 92,
-        "h": 92
-      },
-      "pivotUnit": "pixels in original source canvas, origin top-left",
-      "importStatus": "imported_via_atlas",
-      "reviewStatus": "visual_v11",
-      "atlasPage": "enemies_1",
-      "atlasRect": {
-        "x": 83,
-        "y": 2,
-        "w": 80,
-        "h": 74
-      },
-      "atlasRotated": true,
-      "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_1.png",
-      "importedFrameId": "enemy_boar_walk_01"
-    },
-    {
-      "id": "enemy_boar_walk_02",
-      "label": "enemy_boar_walk_02",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_boar_walk_02.png",
-      "width": 92,
-      "height": 92,
-      "pivot": {
-        "x": 46,
-        "y": 82.41666666666667
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_boar_walk_02.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 92,
-        "h": 92
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 92,
-        "h": 92
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_boar_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          1024,
-          0,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "94d7dc49d8d0152442c3f5802123f7d4823c676b53ce4c1372caa8b973be25ae",
-        "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
-          "pivot": {
-            "x": 128,
-            "y": 229.33333333333334
-          }
-        },
-        "runtimeScale": 0.359375,
-        "renderer": "tools/hd2d/simple_actors.py"
-      },
-      "atlasGroup": "enemies",
-      "bytes": 13431,
-      "sha256": "ff4418d36d08228a39daa12b984e01d3bddec6d3ce2be2210ed34f1b0c2c7000",
-      "alpha": "rgba",
-      "untrimmedSize": {
-        "w": 92,
-        "h": 92
-      },
-      "trimOffset": {
-        "x": 9,
-        "y": 5
-      },
-      "atlasTrim": true,
-      "displaySize": {
-        "w": 92,
-        "h": 92
-      },
-      "pivotUnit": "pixels in original source canvas, origin top-left",
-      "importStatus": "imported_via_atlas",
-      "reviewStatus": "visual_v11",
-      "atlasPage": "enemies_1",
-      "atlasRect": {
-        "x": 167,
-        "y": 2,
-        "w": 80,
-        "h": 74
-      },
-      "atlasRotated": true,
-      "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_1.png",
-      "importedFrameId": "enemy_boar_walk_02"
-    },
-    {
-      "id": "enemy_boar_walk_03",
-      "label": "enemy_boar_walk_03",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_boar_walk_03.png",
-      "width": 92,
-      "height": 92,
-      "pivot": {
-        "x": 46,
-        "y": 82.41666666666667
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_boar_walk_03.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 92,
-        "h": 92
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 92,
-        "h": 92
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_boar_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          0,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "60fc3e811d9977d5a60a501b72f9c5a38717822fe5ba94d4727f1585d2c80fda",
-        "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
-          "pivot": {
-            "x": 128,
-            "y": 229.33333333333334
-          }
-        },
-        "runtimeScale": 0.359375,
-        "renderer": "tools/hd2d/simple_actors.py"
-      },
-      "atlasGroup": "enemies",
-      "bytes": 13616,
-      "sha256": "553ed7a827d9a5adbb657fcc9e0284f42114d9a99f1983e9a066b37e557a8ebc",
-      "alpha": "rgba",
-      "untrimmedSize": {
-        "w": 92,
-        "h": 92
-      },
-      "trimOffset": {
-        "x": 9,
-        "y": 5
-      },
-      "atlasTrim": true,
-      "displaySize": {
-        "w": 92,
-        "h": 92
+        "w": 100,
+        "h": 100
       },
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 683,
-        "y": 947,
-        "w": 81,
-        "h": 74
+        "x": 371,
+        "y": 941,
+        "w": 85,
+        "h": 68
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
-      "importedFrameId": "enemy_boar_walk_03"
-    },
-    {
-      "id": "enemy_boar_walk_04",
-      "label": "enemy_boar_walk_04",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_boar_walk_04.png",
-      "width": 92,
-      "height": 92,
-      "pivot": {
-        "x": 46,
-        "y": 82.41666666666667
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_boar_walk_04.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 92,
-        "h": 92
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 92,
-        "h": 92
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_boar_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          512,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "217b9c762e3ad478e4c57895808cd31b65a7f54ddbffd79facdf52dcc7312ab3",
-        "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
-          "pivot": {
-            "x": 128,
-            "y": 229.33333333333334
-          }
-        },
-        "runtimeScale": 0.359375,
-        "renderer": "tools/hd2d/simple_actors.py"
-      },
-      "atlasGroup": "enemies",
-      "bytes": 13559,
-      "sha256": "7dca001ed356e395d1d84aa237b8c8dee0cd33b2f2f5ca45a0b2a8a199b6e354",
-      "alpha": "rgba",
-      "untrimmedSize": {
-        "w": 92,
-        "h": 92
-      },
-      "trimOffset": {
-        "x": 9,
-        "y": 5
-      },
-      "atlasTrim": true,
-      "displaySize": {
-        "w": 92,
-        "h": 92
-      },
-      "pivotUnit": "pixels in original source canvas, origin top-left",
-      "importStatus": "imported_via_atlas",
-      "reviewStatus": "visual_v11",
-      "atlasPage": "enemies_1",
-      "atlasRect": {
-        "x": 251,
-        "y": 2,
-        "w": 80,
-        "h": 74
-      },
-      "atlasRotated": true,
-      "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_1.png",
-      "importedFrameId": "enemy_boar_walk_04"
-    },
-    {
-      "id": "enemy_boar_walk_05",
-      "label": "enemy_boar_walk_05",
-      "category": "enemies",
-      "categoryLabel": "enemies",
-      "path": "runtime/enemies/enemy_boar_walk_05.png",
-      "width": 92,
-      "height": 92,
-      "pivot": {
-        "x": 46,
-        "y": 82.41666666666667
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/enemy_boar_walk_05.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 92,
-        "h": 92
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 92,
-        "h": 92
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "enemy_boar_walk",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/simple/enemies-front.png",
-        "crop": [
-          1024,
-          512,
-          512,
-          512
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "fda8b96e7c0ffb68ad31d44649e589f1a019307f77406e670cf2ed770497b4cf",
-        "outputHash": "2da63b75a65fcb4c6cd1ab252006ddad7c135eb8d456432dae47e94bcaa34aed",
-        "normalizedCanvas": {
-          "width": 256,
-          "height": 256,
-          "pivot": {
-            "x": 128,
-            "y": 229.33333333333334
-          }
-        },
-        "runtimeScale": 0.359375,
-        "renderer": "tools/hd2d/simple_actors.py"
-      },
-      "atlasGroup": "enemies",
-      "bytes": 13457,
-      "sha256": "e1bf527c5daf76796a123c64d8602f88c8f613e69a48194d888668fc907bc8e8",
-      "alpha": "rgba",
-      "untrimmedSize": {
-        "w": 92,
-        "h": 92
-      },
-      "trimOffset": {
-        "x": 9,
-        "y": 5
-      },
-      "atlasTrim": true,
-      "displaySize": {
-        "w": 92,
-        "h": 92
-      },
-      "pivotUnit": "pixels in original source canvas, origin top-left",
-      "importStatus": "imported_via_atlas",
-      "reviewStatus": "visual_v11",
-      "atlasPage": "enemies_1",
-      "atlasRect": {
-        "x": 335,
-        "y": 2,
-        "w": 80,
-        "h": 74
-      },
-      "atlasRotated": true,
-      "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_1.png",
-      "importedFrameId": "enemy_boar_walk_05"
+      "importedFrameId": "enemy_taro_windup_00"
     },
     {
       "id": "enemy_disruptor_walk_00",
@@ -2191,12 +1820,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 625,
-        "y": 682,
-        "w": 86,
-        "h": 74
+        "x": 324,
+        "y": 716,
+        "w": 74,
+        "h": 86
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_disruptor_walk_00"
     },
@@ -2280,12 +1908,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 805,
-        "y": 688,
-        "w": 85,
-        "h": 74
+        "x": 402,
+        "y": 715,
+        "w": 74,
+        "h": 85
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_disruptor_walk_01"
     },
@@ -2369,12 +1996,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 625,
-        "y": 760,
-        "w": 85,
-        "h": 74
+        "x": 449,
+        "y": 851,
+        "w": 74,
+        "h": 85
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_disruptor_walk_02"
     },
@@ -2458,12 +2084,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 715,
-        "y": 682,
-        "w": 86,
-        "h": 74
+        "x": 371,
+        "y": 851,
+        "w": 74,
+        "h": 86
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_disruptor_walk_03"
     },
@@ -2547,12 +2172,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 714,
-        "y": 760,
-        "w": 85,
-        "h": 74
+        "x": 480,
+        "y": 715,
+        "w": 74,
+        "h": 85
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_disruptor_walk_04"
     },
@@ -2636,12 +2260,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 803,
-        "y": 766,
-        "w": 85,
-        "h": 74
+        "x": 527,
+        "y": 851,
+        "w": 74,
+        "h": 85
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_disruptor_walk_05"
     },
@@ -3429,8 +3052,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 739,
-        "y": 281,
+        "x": 731,
+        "y": 142,
         "w": 142,
         "h": 139
       },
@@ -3517,8 +3140,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 739,
-        "y": 424,
+        "x": 877,
+        "y": 142,
         "w": 142,
         "h": 139
       },
@@ -3605,8 +3228,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 148,
-        "y": 282,
+        "x": 585,
+        "y": 286,
         "w": 142,
         "h": 138
       },
@@ -3693,8 +3316,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 294,
-        "y": 282,
+        "x": 877,
+        "y": 285,
         "w": 142,
         "h": 138
       },
@@ -3781,8 +3404,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 593,
-        "y": 281,
+        "x": 585,
+        "y": 142,
         "w": 142,
         "h": 140
       },
@@ -3869,8 +3492,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 2,
-        "y": 282,
+        "x": 731,
+        "y": 285,
         "w": 142,
         "h": 139
       },
@@ -3957,8 +3580,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 440,
-        "y": 420,
+        "x": 877,
+        "y": 427,
         "w": 142,
         "h": 138
       },
@@ -4045,8 +3668,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 586,
-        "y": 425,
+        "x": 428,
+        "y": 289,
         "w": 142,
         "h": 138
       },
@@ -4133,8 +3756,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 280,
-        "y": 702,
+        "x": 558,
+        "y": 571,
         "w": 111,
         "h": 137
       },
@@ -4221,8 +3844,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 395,
-        "y": 843,
+        "x": 890,
+        "y": 2,
         "w": 111,
         "h": 136
       },
@@ -4309,8 +3932,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 510,
-        "y": 701,
+        "x": 141,
+        "y": 583,
         "w": 111,
         "h": 136
       },
@@ -4397,8 +4020,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 510,
-        "y": 841,
+        "x": 141,
+        "y": 851,
         "w": 111,
         "h": 135
       },
@@ -4485,8 +4108,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 280,
-        "y": 843,
+        "x": 419,
+        "y": 574,
         "w": 111,
         "h": 137
       },
@@ -4573,8 +4196,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 395,
-        "y": 702,
+        "x": 280,
+        "y": 575,
         "w": 111,
         "h": 137
       },
@@ -4661,12 +4284,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 584,
-        "y": 567,
-        "w": 136,
-        "h": 111
+        "x": 852,
+        "y": 711,
+        "w": 111,
+        "h": 136
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_wolfking_walk_06"
     },
@@ -4750,12 +4372,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 724,
-        "y": 567,
-        "w": 135,
-        "h": 111
+        "x": 256,
+        "y": 851,
+        "w": 111,
+        "h": 135
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_wolfking_walk_07"
     },
@@ -4839,12 +4460,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 446,
-        "y": 142,
-        "w": 143,
-        "h": 135
+        "x": 2,
+        "y": 282,
+        "w": 135,
+        "h": 143
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_tuskking_walk_00"
     },
@@ -4928,12 +4548,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 593,
+        "x": 446,
         "y": 142,
-        "w": 143,
-        "h": 135
+        "w": 135,
+        "h": 143
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_tuskking_walk_01"
     },
@@ -5017,12 +4636,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 148,
-        "y": 424,
-        "w": 142,
-        "h": 135
+        "x": 2,
+        "y": 429,
+        "w": 135,
+        "h": 142
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_tuskking_walk_02"
     },
@@ -5106,12 +4724,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 2,
-        "y": 425,
-        "w": 141,
-        "h": 135
+        "x": 141,
+        "y": 438,
+        "w": 135,
+        "h": 141
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_tuskking_walk_03"
     },
@@ -5197,10 +4814,9 @@
       "atlasRect": {
         "x": 150,
         "y": 143,
-        "w": 144,
-        "h": 135
+        "w": 135,
+        "h": 144
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_tuskking_walk_04"
     },
@@ -5284,12 +4900,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 740,
-        "y": 142,
-        "w": 143,
-        "h": 135
+        "x": 289,
+        "y": 282,
+        "w": 135,
+        "h": 143
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_tuskking_walk_05"
     },
@@ -5373,12 +4988,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 446,
-        "y": 281,
-        "w": 143,
-        "h": 135
+        "x": 141,
+        "y": 291,
+        "w": 135,
+        "h": 143
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_tuskking_walk_06"
     },
@@ -5462,12 +5076,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 294,
-        "y": 424,
-        "w": 142,
-        "h": 135
+        "x": 280,
+        "y": 429,
+        "w": 135,
+        "h": 142
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_tuskking_walk_07"
     },
@@ -5551,12 +5164,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 440,
-        "y": 562,
-        "w": 140,
-        "h": 135
+        "x": 2,
+        "y": 575,
+        "w": 135,
+        "h": 140
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_shaman_walk_00"
     },
@@ -5641,11 +5253,10 @@
       "atlasPage": "enemies_0",
       "atlasRect": {
         "x": 2,
-        "y": 564,
-        "w": 139,
-        "h": 135
+        "y": 863,
+        "w": 135,
+        "h": 139
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_shaman_walk_01"
     },
@@ -5729,12 +5340,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 291,
-        "y": 563,
-        "w": 139,
-        "h": 135
+        "x": 574,
+        "y": 428,
+        "w": 135,
+        "h": 139
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_shaman_walk_02"
     },
@@ -5818,8 +5428,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 2,
-        "y": 846,
+        "x": 713,
+        "y": 428,
         "w": 135,
         "h": 138
       },
@@ -5906,12 +5516,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 147,
-        "y": 563,
-        "w": 140,
-        "h": 135
+        "x": 2,
+        "y": 719,
+        "w": 135,
+        "h": 140
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/enemies/enemies_0.png",
       "importedFrameId": "enemy_shaman_walk_04"
     },
@@ -5995,8 +5604,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 2,
-        "y": 703,
+        "x": 419,
+        "y": 431,
         "w": 135,
         "h": 139
       },
@@ -6083,8 +5692,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 141,
-        "y": 703,
+        "x": 852,
+        "y": 569,
         "w": 135,
         "h": 138
       },
@@ -6171,8 +5780,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "enemies_0",
       "atlasRect": {
-        "x": 141,
-        "y": 845,
+        "x": 713,
+        "y": 570,
         "w": 135,
         "h": 138
       },
@@ -13595,14 +13204,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 436,
-        "y": 190,
+        "x": 897,
+        "y": 610,
         "w": 90,
         "h": 84
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_population"
     },
     {
@@ -13674,14 +13283,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 343,
-        "y": 298,
+        "x": 807,
+        "y": 148,
         "w": 86,
         "h": 91
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_build"
     },
     {
@@ -13753,14 +13362,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 475,
-        "y": 572,
+        "x": 716,
+        "y": 328,
         "w": 84,
         "h": 73
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_family"
     },
     {
@@ -13832,14 +13441,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 339,
-        "y": 211,
+        "x": 897,
+        "y": 244,
         "w": 93,
         "h": 83
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_heart"
     },
     {
@@ -13911,14 +13520,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 451,
-        "y": 2,
+        "x": 897,
+        "y": 423,
         "w": 91,
         "h": 89
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_arrow"
     },
     {
@@ -13990,14 +13599,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 568,
-        "y": 656,
+        "x": 606,
+        "y": 148,
         "w": 82,
         "h": 76
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_stone"
     },
     {
@@ -14069,14 +13678,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 546,
-        "y": 2,
+        "x": 806,
+        "y": 335,
         "w": 87,
         "h": 87
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_slow"
     },
     {
@@ -14148,14 +13757,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 526,
-        "y": 95,
+        "x": 807,
+        "y": 243,
         "w": 75,
         "h": 88
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_baby"
     },
     {
@@ -14227,14 +13836,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 468,
-        "y": 668,
+        "x": 705,
+        "y": 582,
         "w": 96,
         "h": 66
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_view"
     },
     {
@@ -14306,14 +13915,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 271,
-        "y": 682,
+        "x": 605,
+        "y": 582,
         "w": 96,
         "h": 83
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_trophy"
     },
     {
@@ -14708,14 +14317,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 523,
-        "y": 392,
+        "x": 716,
+        "y": 238,
         "w": 86,
         "h": 86
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "panel_button_green"
     },
     {
@@ -14794,14 +14403,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 241,
-        "y": 221,
+        "x": 709,
+        "y": 652,
         "w": 94,
         "h": 94
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "panel_button_gold"
     },
     {
@@ -14880,14 +14489,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 271,
-        "y": 576,
+        "x": 600,
+        "y": 476,
         "w": 102,
         "h": 102
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "panel_button_red"
     },
     {
@@ -14966,14 +14575,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 433,
-        "y": 392,
+        "x": 807,
+        "y": 631,
         "w": 86,
         "h": 86
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "panel_button_disabled"
     },
     {
@@ -15052,14 +14661,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 149,
-        "y": 659,
+        "x": 584,
+        "y": 769,
         "w": 106,
         "h": 106
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "panel_card"
     },
     {
@@ -15140,8 +14749,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 369,
-        "y": 659,
+        "x": 489,
+        "y": 785,
         "w": 106,
         "h": 106
       },
@@ -15224,14 +14833,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 732,
-        "y": 636,
+        "x": 699,
+        "y": 740,
         "w": 130,
         "h": 130
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "panel_parchment"
     },
     {
@@ -15312,8 +14921,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 119,
-        "y": 222,
+        "x": 844,
+        "y": 592,
         "w": 118,
         "h": 118
       },
@@ -15396,14 +15005,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 331,
-        "y": 466,
+        "x": 599,
+        "y": 785,
         "w": 98,
         "h": 98
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "panel_anchored_tip"
     },
     {
@@ -15482,14 +15091,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 433,
-        "y": 298,
+        "x": 897,
+        "y": 516,
         "w": 90,
         "h": 90
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "panel_portrait_frame"
     },
     {
@@ -15561,14 +15170,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 866,
-        "y": 636,
+        "x": 833,
+        "y": 740,
         "w": 115,
         "h": 128
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_night_shield"
     },
     {
@@ -15640,14 +15249,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 484,
+        "x": 594,
         "y": 216,
         "w": 372,
         "h": 372
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "button_heart_round"
     },
     {
@@ -15719,14 +15328,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 232,
-        "y": 124,
+        "x": 706,
+        "y": 476,
         "w": 96,
         "h": 93
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_tactic_scroll"
     },
     {
@@ -15798,14 +15407,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 354,
-        "y": 2,
+        "x": 897,
+        "y": 148,
         "w": 93,
         "h": 92
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_tactic_rage"
     },
     {
@@ -16570,14 +16179,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 377,
-        "y": 668,
+        "x": 933,
+        "y": 2,
         "w": 87,
         "h": 96
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_tactic_shield"
     },
     {
@@ -17829,8 +17438,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 343,
-        "y": 393,
+        "x": 970,
+        "y": 216,
         "w": 51,
         "h": 53
       },
@@ -18698,8 +18307,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 860,
-        "y": 588,
+        "x": 232,
+        "y": 847,
         "w": 148,
         "h": 44
       },
@@ -20074,14 +19683,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 430,
-        "y": 98,
+        "x": 897,
+        "y": 331,
         "w": 92,
         "h": 88
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_backpack"
     },
     {
@@ -20145,14 +19754,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 332,
-        "y": 124,
+        "x": 799,
+        "y": 750,
         "w": 94,
         "h": 83
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_shop"
     },
     {
@@ -20218,8 +19827,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 565,
-        "y": 482,
+        "x": 952,
+        "y": 714,
         "w": 68,
         "h": 83
       },
@@ -20287,14 +19896,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 119,
-        "y": 344,
+        "x": 799,
+        "y": 837,
         "w": 88,
         "h": 54
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_liang_briefs"
     },
     {
@@ -20358,14 +19967,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 147,
-        "y": 709,
+        "x": 805,
+        "y": 573,
         "w": 88,
         "h": 54
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_liang_bra"
     },
     {
@@ -20431,8 +20040,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 147,
-        "y": 590,
+        "x": 460,
+        "y": 770,
         "w": 120,
         "h": 115
       },
@@ -20500,14 +20109,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
         "x": 2,
-        "y": 2,
+        "y": 659,
         "w": 226,
         "h": 216
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "patrol_rapid_barrel"
     },
     {
@@ -20573,8 +20182,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 860,
-        "y": 216,
+        "x": 232,
+        "y": 659,
         "w": 112,
         "h": 184
       },
@@ -20642,14 +20251,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 2,
-        "y": 659,
+        "x": 181,
+        "y": 780,
         "w": 143,
         "h": 98
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "patrol_rapid_mount"
     },
     {
@@ -24697,14 +24306,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 527,
-        "y": 278,
+        "x": 606,
+        "y": 228,
         "w": 82,
         "h": 71
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "cannon_ammo_stone"
     },
     {
@@ -24766,14 +24375,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 563,
-        "y": 572,
+        "x": 806,
+        "y": 426,
         "w": 83,
         "h": 80
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "cannon_ammo_arrow"
     },
     {
@@ -24852,14 +24461,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 221,
-        "y": 344,
+        "x": 484,
+        "y": 270,
         "w": 118,
         "h": 118
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "panel_header_night"
     },
     {
@@ -24938,14 +24547,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 232,
-        "y": 2,
+        "x": 484,
+        "y": 148,
         "w": 118,
         "h": 118
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "panel_header_fern"
     },
     {
@@ -25024,14 +24633,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 475,
-        "y": 482,
+        "x": 716,
+        "y": 148,
         "w": 86,
         "h": 86
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "panel_button_fern"
     },
     {
@@ -25110,14 +24719,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 221,
-        "y": 466,
+        "x": 599,
+        "y": 675,
         "w": 106,
         "h": 106
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "panel_card_fern"
     },
     {
@@ -25198,8 +24807,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 259,
-        "y": 659,
+        "x": 489,
+        "y": 675,
         "w": 106,
         "h": 106
       },
@@ -25373,8 +24982,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 2,
-        "y": 590,
+        "x": 699,
+        "y": 592,
         "w": 141,
         "h": 144
       },
@@ -29507,14 +29116,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 610,
-        "y": 592,
+        "x": 577,
+        "y": 596,
         "w": 118,
         "h": 169
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "delivery_portrait"
     },
     {
@@ -30653,14 +30262,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 484,
-        "y": 592,
+        "x": 451,
+        "y": 596,
         "w": 122,
         "h": 170
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "songlei_portrait"
     },
     {
@@ -30717,14 +30326,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 377,
-        "y": 568,
+        "x": 701,
+        "y": 785,
         "w": 94,
         "h": 96
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_coin"
     },
     {
@@ -41444,8 +41053,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 2,
-        "y": 406,
+        "x": 232,
+        "y": 596,
         "w": 108,
         "h": 180
       },
@@ -42168,14 +41777,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 912,
-        "y": 2,
+        "x": 119,
+        "y": 596,
         "w": 109,
         "h": 180
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "ernan_portrait"
     },
     {
@@ -45656,7 +45265,7 @@
       "atlasPage": "ui_1",
       "atlasRect": {
         "x": 2,
-        "y": 222,
+        "y": 596,
         "w": 113,
         "h": 180
       },
@@ -46227,14 +45836,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 484,
+        "x": 594,
         "y": 2,
         "w": 424,
         "h": 210
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "hero_egg_toilet_lid"
     },
     {
@@ -48297,8 +47906,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 860,
-        "y": 404,
+        "x": 348,
+        "y": 659,
         "w": 137,
         "h": 180
       },
@@ -67756,8 +67365,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 114,
-        "y": 406,
+        "x": 344,
+        "y": 596,
         "w": 103,
         "h": 180
       },
@@ -72141,6 +71750,558 @@
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/effects/night_effects_0.png",
       "importedFrameId": "fx_mengzhaoyi_totem_slow_7"
+    },
+    {
+      "id": "laohu521_machine",
+      "label": "laohu521_machine",
+      "category": "ui/icons",
+      "categoryLabel": "521",
+      "path": "runtime/ui/icons/laohu521_machine.png",
+      "width": 588,
+      "height": 590,
+      "pivot": {
+        "x": 294,
+        "y": 295
+      },
+      "sourceSheet": "source/rendered2d/production/laohu521/cabinet.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 1122,
+        "h": 1126
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 1122,
+        "h": 1126
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "521网吧机位机身和空屏",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/laohu521/cabinet.png",
+        "sourceHash": "73aa00d71bd5cc14f2a383b7e5946e7965095cd47d0caae145da573b1e4a1695",
+        "outputHash": "6958c435f18c56bcff1df44d8c2375f711d9ce45c2ee4364b84dd5892b733cd5"
+      },
+      "atlasGroup": "ui",
+      "bytes": 423005,
+      "sha256": "6958c435f18c56bcff1df44d8c2375f711d9ce45c2ee4364b84dd5892b733cd5",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 588,
+        "h": 590
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "atlasTrim": false,
+      "displaySize": {
+        "w": 588,
+        "h": 590
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "ui_1",
+      "atlasRect": {
+        "x": 2,
+        "y": 2,
+        "w": 588,
+        "h": 590
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedFrameId": "laohu521_machine"
+    },
+    {
+      "id": "laohu521_bra",
+      "label": "laohu521_bra",
+      "category": "ui/icons",
+      "categoryLabel": "521",
+      "path": "runtime/ui/icons/laohu521_bra.png",
+      "width": 112,
+      "height": 86,
+      "pivot": {
+        "x": 56,
+        "y": 43
+      },
+      "sourceSheet": "source/rendered2d/production/laohu521/props.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "sourceCropWithinCell": {
+        "x": 64,
+        "y": 132,
+        "w": 399,
+        "h": 307
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "三只滚轮共用图案",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/laohu521/props.png",
+        "sourceHash": "4e9d6feebe9c416a8ff29b65357dc377cffe9a22381d197b29e3644315b9acd4",
+        "outputHash": "cb64de4ce683a32521ac078b6bbefe134a29b5f74f16b3ea231fe7fc86cad80f"
+      },
+      "atlasGroup": "ui",
+      "bytes": 20361,
+      "sha256": "cb64de4ce683a32521ac078b6bbefe134a29b5f74f16b3ea231fe7fc86cad80f",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 112,
+        "h": 86
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "atlasTrim": false,
+      "displaySize": {
+        "w": 112,
+        "h": 86
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "ui_0",
+      "atlasRect": {
+        "x": 489,
+        "y": 585,
+        "w": 112,
+        "h": 86
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedFrameId": "laohu521_bra"
+    },
+    {
+      "id": "laohu521_socks",
+      "label": "laohu521_socks",
+      "category": "ui/icons",
+      "categoryLabel": "521",
+      "path": "runtime/ui/icons/laohu521_socks.png",
+      "width": 112,
+      "height": 94,
+      "pivot": {
+        "x": 56,
+        "y": 47
+      },
+      "sourceSheet": "source/rendered2d/production/laohu521/props.png",
+      "sourceRect": {
+        "x": 512,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "sourceCropWithinCell": {
+        "x": 42,
+        "y": 119,
+        "w": 396,
+        "h": 334
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "三只滚轮共用图案",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/laohu521/props.png",
+        "sourceHash": "4e9d6feebe9c416a8ff29b65357dc377cffe9a22381d197b29e3644315b9acd4",
+        "outputHash": "0b94b3624821140f849035e393e517df4e60db3d1842053bf406b68b983d1769"
+      },
+      "atlasGroup": "ui",
+      "bytes": 22637,
+      "sha256": "0b94b3624821140f849035e393e517df4e60db3d1842053bf406b68b983d1769",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 112,
+        "h": 94
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "atlasTrim": false,
+      "displaySize": {
+        "w": 112,
+        "h": 94
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "ui_0",
+      "atlasRect": {
+        "x": 484,
+        "y": 392,
+        "w": 112,
+        "h": 94
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedFrameId": "laohu521_socks"
+    },
+    {
+      "id": "laohu521_shorts",
+      "label": "laohu521_shorts",
+      "category": "ui/icons",
+      "categoryLabel": "521",
+      "path": "runtime/ui/icons/laohu521_shorts.png",
+      "width": 112,
+      "height": 80,
+      "pivot": {
+        "x": 56,
+        "y": 40
+      },
+      "sourceSheet": "source/rendered2d/production/laohu521/props.png",
+      "sourceRect": {
+        "x": 1024,
+        "y": 0,
+        "w": 512,
+        "h": 512
+      },
+      "sourceCropWithinCell": {
+        "x": 30,
+        "y": 147,
+        "w": 419,
+        "h": 298
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "三只滚轮共用图案",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/laohu521/props.png",
+        "sourceHash": "4e9d6feebe9c416a8ff29b65357dc377cffe9a22381d197b29e3644315b9acd4",
+        "outputHash": "2d72d38e689bba7c3200f7715d40b5e5f51b2a7205606882c937bce74a925e03"
+      },
+      "atlasGroup": "ui",
+      "bytes": 19305,
+      "sha256": "2d72d38e689bba7c3200f7715d40b5e5f51b2a7205606882c937bce74a925e03",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 112,
+        "h": 80
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "atlasTrim": false,
+      "displaySize": {
+        "w": 112,
+        "h": 80
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "ui_0",
+      "atlasRect": {
+        "x": 600,
+        "y": 392,
+        "w": 112,
+        "h": 80
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedFrameId": "laohu521_shorts"
+    },
+    {
+      "id": "laohu521_slippers",
+      "label": "laohu521_slippers",
+      "category": "ui/icons",
+      "categoryLabel": "521",
+      "path": "runtime/ui/icons/laohu521_slippers.png",
+      "width": 112,
+      "height": 91,
+      "pivot": {
+        "x": 56,
+        "y": 45.5
+      },
+      "sourceSheet": "source/rendered2d/production/laohu521/props.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "sourceCropWithinCell": {
+        "x": 64,
+        "y": 84,
+        "w": 404,
+        "h": 329
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "三只滚轮共用图案",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/laohu521/props.png",
+        "sourceHash": "4e9d6feebe9c416a8ff29b65357dc377cffe9a22381d197b29e3644315b9acd4",
+        "outputHash": "c63cdf30e3c07c88e9403ac447b03f245708337474ac00aac3ffafe9e08bca3c"
+      },
+      "atlasGroup": "ui",
+      "bytes": 21157,
+      "sha256": "c63cdf30e3c07c88e9403ac447b03f245708337474ac00aac3ffafe9e08bca3c",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 112,
+        "h": 91
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "atlasTrim": false,
+      "displaySize": {
+        "w": 112,
+        "h": 91
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "ui_0",
+      "atlasRect": {
+        "x": 484,
+        "y": 490,
+        "w": 112,
+        "h": 91
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedFrameId": "laohu521_slippers"
+    },
+    {
+      "id": "laohu521_mouse",
+      "label": "laohu521_mouse",
+      "category": "ui/icons",
+      "categoryLabel": "521",
+      "path": "runtime/ui/icons/laohu521_mouse.png",
+      "width": 175,
+      "height": 101,
+      "pivot": {
+        "x": 87.5,
+        "y": 50.5
+      },
+      "sourceSheet": "source/rendered2d/production/laohu521/props.png",
+      "sourceRect": {
+        "x": 512,
+        "y": 512,
+        "w": 512,
+        "h": 512
+      },
+      "sourceCropWithinCell": {
+        "x": 29,
+        "y": 126,
+        "w": 445,
+        "h": 257
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "开转交互鼠标",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/laohu521/props.png",
+        "sourceHash": "4e9d6feebe9c416a8ff29b65357dc377cffe9a22381d197b29e3644315b9acd4",
+        "outputHash": "d2d66cc1aff280e6fef739976a7fa00cd7de25f5d98014dbd3ddd12e918485c5"
+      },
+      "atlasGroup": "ui",
+      "bytes": 33724,
+      "sha256": "d2d66cc1aff280e6fef739976a7fa00cd7de25f5d98014dbd3ddd12e918485c5",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 175,
+        "h": 101
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "atlasTrim": false,
+      "displaySize": {
+        "w": 175,
+        "h": 101
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "ui_1",
+      "atlasRect": {
+        "x": 2,
+        "y": 780,
+        "w": 175,
+        "h": 101
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedFrameId": "laohu521_mouse"
+    },
+    {
+      "id": "laohu521_erbai",
+      "label": "laohu521_erbai",
+      "category": "ui/icons",
+      "categoryLabel": "521",
+      "path": "runtime/ui/icons/laohu521_erbai.png",
+      "width": 128,
+      "height": 101,
+      "pivot": {
+        "x": 64,
+        "y": 50.5
+      },
+      "sourceSheet": "source/rendered2d/production/erbai/portrait.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 180
+      },
+      "sourceCropWithinCell": {
+        "x": 8,
+        "y": 0,
+        "w": 128,
+        "h": 101
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "二百大奖图案，复用原始英雄头像",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/erbai/portrait.png",
+        "sourceHash": "838c1640f04ebc5d1629c88fe5cb87665e0169f9d491e0b831f3bb9377069503",
+        "outputHash": "5a50bfd52932fce557c36d1a0dacd63a83f5d3d54bd085ba26176176f7866a76"
+      },
+      "atlasGroup": "ui",
+      "bytes": 22276,
+      "sha256": "5a50bfd52932fce557c36d1a0dacd63a83f5d3d54bd085ba26176176f7866a76",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 128,
+        "h": 101
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "atlasTrim": false,
+      "displaySize": {
+        "w": 128,
+        "h": 101
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "ui_1",
+      "atlasRect": {
+        "x": 328,
+        "y": 780,
+        "w": 128,
+        "h": 101
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedFrameId": "laohu521_erbai"
+    },
+    {
+      "id": "game521_sign",
+      "label": "game521_sign",
+      "category": "ui/icons",
+      "categoryLabel": "521",
+      "path": "runtime/ui/icons/game521_sign.png",
+      "width": 445,
+      "height": 142,
+      "pivot": {
+        "x": 222.5,
+        "y": 71
+      },
+      "sourceSheet": "source/rendered2d/production/laohu521/sign-521.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 2206,
+        "h": 713
+      },
+      "sourceCropWithinCell": {
+        "x": 57,
+        "y": 16,
+        "w": 2092,
+        "h": 669
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "521机顶招牌",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/laohu521/sign-521.png",
+        "sourceHash": "bc3eda65ce4631e1ee46e1130f344acef17740f6752df8e21e3024530d512f24",
+        "outputHash": "f7331d30ea50ec985cadfa440b7d5f22246b5af5a39c09ba7a79fdddab5116d1"
+      },
+      "atlasGroup": "ui",
+      "bytes": 96833,
+      "sha256": "f7331d30ea50ec985cadfa440b7d5f22246b5af5a39c09ba7a79fdddab5116d1",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 445,
+        "h": 142
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "atlasTrim": false,
+      "displaySize": {
+        "w": 445,
+        "h": 142
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "ui_0",
+      "atlasRect": {
+        "x": 484,
+        "y": 2,
+        "w": 445,
+        "h": 142
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedFrameId": "game521_sign"
     }
   ],
   "audio": {

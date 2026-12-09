@@ -6,6 +6,7 @@ import { villageActorScale, type GameLayout } from "./GameLayout";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
+import type { UiWidgets } from "./UiWidgets";
 import { WalkAnimation } from "./WalkAnimation";
 import type { WorldItem } from "./WorldInteraction";
 import { WORLD_ART } from "./config/WorldArtConfig";
@@ -14,6 +15,8 @@ import { WORLD_ART } from "./config/WorldArtConfig";
 const STROLL = [{ x: 326, y: 1002 }, { x: 282, y: 1035 }, { x: 313, y: 1070 }] as const;
 // 提示显示暂记金额，实际扣款以结算时余额为准。时长按未暂停的画面时钟换算。
 const NOTICE_SECONDS = .85 * NIGHT_PACE.presentationRate;
+/** 浮字的逻辑像素尺寸只影响表现，中心跟随命中坐标。 */
+const NOTICE = { width: 270, height: 38, font: 22 } as const;
 const strike = MINGBO.strike;
 const frameSeconds = strike.stepsPerFrame * RULE.step;
 
@@ -21,12 +24,13 @@ export class MingboVisuals {
     readonly body = new Laya.Sprite();
     readonly stroll = new HeroStroll(STROLL);
     private readonly shadow = new Laya.Sprite();
-    private readonly notice = new Laya.Text();
+    private readonly notice = new Laya.Sprite();
+    private noticeCoins: number | undefined;
     private readonly walk: WalkAnimation;
     private battle: BattleSimulation | null = null;
     private impact: { event: Extract<CombatFeedback, { type: "mingboHit" }>; time: number } | null = null;
 
-    constructor(world: Laya.Sprite, private readonly art: SpriteFrames) {
+    constructor(world: Laya.Sprite, private readonly art: SpriteFrames, private readonly ui: UiWidgets) {
         // 取实际投影足点的路程，守夜加速时不沿用白天固定周期而拖着承重鞋滑行。
         this.walk = new WalkAnimation(art);
         this.body.name = MINGBO.actorId;
@@ -34,10 +38,7 @@ export class MingboVisuals {
         this.shadow.name = "HeroShadow:mingbo";
         this.shadow.graphics.drawEllipse(0, 1, 16, 5, "rgba(48,29,31,.38)", null, 0);
         this.notice.name = "MingboCoinNotice";
-        this.notice.fontSize = 22;
-        this.notice.bold = true;
-        this.notice.stroke = 4;
-        this.notice.strokeColor = "#43282a";
+        this.notice.size(NOTICE.width, NOTICE.height);
         for (const node of [this.shadow, this.body, this.notice]) {
             node.mouseEnabled = node.visible = false;
             world.addChild(node);
@@ -89,9 +90,17 @@ export class MingboVisuals {
         if (this.impact && coins !== undefined) {
             const { x, y } = projectBattlePoint(layout, this.impact.event.at);
             const t = (time - this.impact.time) / NOTICE_SECONDS;
-            this.notice.text = coins > 0 ? `待结算 ＋${coins} 尔币` : `待结算 最多扣 ${-coins} 尔币`;
-            this.notice.color = coins > 0 ? "#ffdd7e" : "#ffb2a1";
-            this.notice.pos(x - this.notice.textWidth / 2, y - 96 - 24 * t);
+            if (this.noticeCoins !== coins) {
+                this.noticeCoins = coins;
+                this.notice.destroyChildren();
+                const copy = coins > 0 ? `待结算 ＋${coins}` : `待结算 最多扣 ${-coins}`;
+                const icon = this.ui.iconValue(this.notice, "icon_coin", copy, 0, 0, NOTICE.width, NOTICE.height,
+                    coins > 0 ? "#ffdd7e" : "#ffb2a1", NOTICE.font);
+                const text = icon.parent.getChildByName("readoutText") as Laya.Text;
+                text.stroke = 4;
+                text.strokeColor = "#43282a";
+            }
+            this.notice.pos(x - NOTICE.width / 2, y - 96 - 24 * t);
             this.notice.alpha = Math.min(1, (1 - t) * 3);
             this.notice.visible = true;
             depth.push({ id: this.notice.name, node: this.notice, y: Infinity });

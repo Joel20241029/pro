@@ -2,6 +2,7 @@ import { deliveryEnemySlow } from "./DeliverySortie";
 import { enemyPoint, isStraightRoad, type BattleRoad, type RoadPoint } from "./BattleRoad";
 import type { Enemy } from "./BattleSimulation";
 import { RULE } from "./GameConfig";
+import { LIZARD_CHARGE } from "../config/EnemyConfig";
 import type { HeroDance } from "./HeroDance";
 import type { HeroTarget } from "./HeroSortie";
 
@@ -22,6 +23,9 @@ export function fieldThreat(road: BattleRoad, target: HeroTarget, tick: number, 
     dance?: HeroDance, slowZone?: FieldSlowZone): FieldThreat {
     const { enemy } = target;
     const stoppedUntil = Math.max(thawAt, enemy.paralyzedUntil ?? tick);
+    const activeCharge = enemy.lizardCharge;
+    const charge = activeCharge && activeCharge !== "spent" && !(tick < activeCharge.dash && stoppedUntil > tick + 1)
+        ? activeCharge : undefined;
     // 新夜直道的横位固定，求圆和这条兵线的交段。按进入、出圈两步重算，不把减速推到全程。
     const dx = slowZone ? slowZone.at.x - target.at.x : Infinity;
     const zone = slowZone && isStraightRoad(road) && Math.abs(dx) <= slowZone.radius ? slowZone : undefined;
@@ -30,7 +34,7 @@ export function fieldThreat(road: BattleRoad, target: HeroTarget, tick: number, 
     const enter = middle - half, exit = middle + half;
     const boundaries = [...new Set([tick + 1, stoppedUntil, tick + enemy.slowTicks,
         enemy.deliverySlowUntil ?? tick, enemy.deliveryRushSlowUntil ?? tick, dance?.startsAt ?? tick, dance?.endsAt ?? tick,
-        zone?.start ?? tick, zone?.end ?? tick])].filter(t => t > tick).sort((a, b) => a - b);
+        zone?.start ?? tick, zone?.end ?? tick, charge?.dash ?? tick, charge?.end ?? tick])].filter(t => t > tick).sort((a, b) => a - b);
     const segments: { from: number; until: number; progress: number; step: number }[] = [];
     let progress = enemy.progress, gateTick = progress >= road.length ? Math.max(tick, enemy.paralyzedUntil ?? tick) : Infinity;
     for (const [index, first] of boundaries.entries()) {
@@ -38,7 +42,8 @@ export function fieldThreat(road: BattleRoad, target: HeroTarget, tick: number, 
         for (let from = first; from < boundary;) {
             const active = zone && from >= zone.start && from < zone.end;
             const inCircle = active && progress >= enter - 1e-9 && progress <= exit + 1e-9;
-            const step = from < stoppedUntil ? 0 : enemy.speed * RULE.step *
+            const chargeSpeed = !charge || from >= charge.end ? 1 : from < charge.dash ? 0 : LIZARD_CHARGE.dashSpeedScale;
+            const step = from < stoppedUntil ? 0 : enemy.speed * chargeSpeed * RULE.step *
                 (1 - Math.max(from < tick + enemy.slowTicks ? enemy.slow : 0, deliveryEnemySlow(enemy, from),
                     dance?.at(from).enemySlow ?? 0, inCircle ? zone.strength(enemy) : 0));
             let until = boundary;

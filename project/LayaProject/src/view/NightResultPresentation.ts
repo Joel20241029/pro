@@ -27,6 +27,9 @@ const MOTION = {
     featureSize: 84
 } as const;
 const RAISED_FLIGHT_SECONDS = MOTION.grow + MOTION.hold + MOTION.flight;
+/** 本地飞币表现。普通结算用四枚，二百三连用八枚；两档共用同一钱包落点。 */
+const LAOHU_FLIGHT = { firstSlot: SIDE_FEATURES.length, normal: 4, jackpot: 8, size: 68, stagger: .065, travel: .58, tail: .45 } as const;
+const laohuCoinArrival = (count: number) => LAOHU_FLIGHT.travel + (count - 1) * LAOHU_FLIGHT.stagger;
 type FlightPoint = { x: number; y: number; size: number };
 type RewardFlight = { icon: string; source: FlightPoint; raised: FlightPoint; elapsed: number | null };
 type DailyFlight = RewardFlight & { kind: TaskKind; date: string };
@@ -40,6 +43,9 @@ export class NightResultPresentation {
     private result: NightResult | null = null;
     private featureUnlock = -1;
     private dailyFlight: DailyFlight | null = null;
+    private laohuFlight: { source: FlightPoint; coins: number; count: number; elapsed: number } | null = null;
+    private laohuLanding = new Laya.Sprite();
+    private laohuAmount?: Laya.Sprite;
     private newTactic: TacticDefinition | null = null;
     private phase: Stage | null = null;
     private elapsed = 0;
@@ -54,13 +60,21 @@ export class NightResultPresentation {
     }
     get revealingTactic() { return this.newTactic !== null; }
     get playingFinalImpact() { return this.phase === "impact"; }
+    get laohuFlyingCoins() {
+        const flight = this.laohuFlight;
+        return flight && flight.elapsed < laohuCoinArrival(flight.count) ? flight.coins : 0;
+    }
 
     constructor(private ui: UiWidgets, private hud: GameHud, private refresh: () => void) {
         this.layer.name = "NightFlights"; this.layer.mouseEnabled = false;
+        this.laohuLanding.name = "LaohuCoinLanding";
+        this.laohuLanding.mouseEnabled = this.laohuLanding.visible = false;
+        this.layer.addChild(this.laohuLanding);
     }
 
     reset() {
         this.dailyFlight = null;
+        this.laohuFlight = null;
         this.featureUnlock = -1;
         this.lastResult = null; this.result = null; this.phase = null; this.box = null; this.sources = []; this.newTactic = null;
         this.hideFlights();
@@ -122,6 +136,11 @@ export class NightResultPresentation {
         if (this.dailyFlight?.elapsed === null && !game.saves.pending) this.dailyFlight = null;
     }
 
+    collectLaohuCoins(icon: Laya.Sprite, coins: number, jackpot: boolean) {
+        if (!this.hud.coinIcon) return;
+        this.laohuFlight = { source: this.center(icon), coins, count: jackpot ? LAOHU_FLIGHT.jackpot : LAOHU_FLIGHT.normal, elapsed: 0 };
+    }
+
     draw(ctx: PanelContext, safeHeight: number): boolean {
         if (this.phase === "impact") return true;
         if (!this.phase || !this.result) return false;
@@ -141,6 +160,7 @@ export class NightResultPresentation {
 
     advance(seconds: number, patrolImpactPlaying = false, enemyDeathsPlaying = false) {
         this.hideFlights();
+        this.advanceLaohuCoins(seconds);
         const reward = this.dailyFlight;
         if (reward && reward.elapsed !== null) {
             const target = this.hud.featureTarget("BackpackButton");
@@ -255,8 +275,54 @@ export class NightResultPresentation {
         tile.scale(scale, scale);
     }
 
+    private advanceLaohuCoins(seconds: number) {
+        const flight = this.laohuFlight;
+        if (!flight || !this.hud.coinIcon) return;
+        const end = laohuCoinArrival(flight.count), before = flight.elapsed;
+        flight.elapsed += seconds;
+        if (before < end && flight.elapsed >= end) this.refresh();
+        const target = this.center(this.hud.coinIcon);
+        for (let i = 0; i < flight.count; i++) {
+            const age = flight.elapsed - i * LAOHU_FLIGHT.stagger;
+            if (age < 0 || age >= LAOHU_FLIGHT.travel) continue;
+            const t = age / LAOHU_FLIGHT.travel, travel = t * t * (3 - 2 * t);
+            const tile = this.tile(LAOHU_FLIGHT.firstSlot + i, "icon_coin", LAOHU_FLIGHT.size);
+            this.curve(tile, flight.source, target, travel, (i % 4 - 1.5) * .54);
+            const swell = Math.sin(Math.PI * t);
+            const endpointSize = flight.source.size + (target.size - flight.source.size) * t;
+            const size = (endpointSize + (LAOHU_FLIGHT.size - endpointSize) * swell) / LAOHU_FLIGHT.size;
+            tile.scale(size, size);
+            tile.rotation = (i % 2 ? 1 : -1) * 21 * Math.sin(Math.PI * t);
+        }
+        const tail = flight.elapsed - end;
+        if (flight.elapsed >= LAOHU_FLIGHT.travel && tail < LAOHU_FLIGHT.tail) {
+            const progress = Math.max(0, tail) / LAOHU_FLIGHT.tail;
+            const ring = this.laohuLanding;
+            ring.pos(target.x, target.y); ring.visible = this.layer.visible = true;
+            ring.alpha = 1 - progress;
+            ring.graphics.clear();
+            ring.graphics.drawCircle(0, 0, target.size * (.62 + .62 * progress), null, "#ffc357", 3);
+            if (tail >= 0) {
+                const readout = this.hud.coinIcon.parent.parent as Laya.Sprite;
+                const edge = readout.localToGlobal(this.point.setTo(readout.width, readout.height / 2), false, this.layer.parent as Laya.Sprite);
+                const x = edge.x - target.x + 9, y = edge.y - target.y - 19 - 12 * progress;
+                ring.graphics.drawRoundRect(x, y, 99, 38, 15, 15, 15, 15, "#fff0bb", "#c58c42", 2);
+                const amount = `+${flight.coins}`;
+                if (this.laohuAmount?.name !== amount) {
+                    this.laohuAmount?.destroy(true);
+                    this.laohuAmount = this.ui.iconValue(ring, "icon_coin", amount, 0, 0, 99, 38, "#714321", 23).parent as Laya.Sprite;
+                    this.laohuAmount.name = amount;
+                }
+                this.laohuAmount.pos(x, y);
+                this.laohuAmount.visible = true;
+            } else if (this.laohuAmount) this.laohuAmount.visible = false;
+        }
+        if (tail >= LAOHU_FLIGHT.tail) this.laohuFlight = null;
+    }
+
     hideFlights() {
         this.layer.visible = false;
+        this.laohuLanding.visible = false;
         this.tiles.forEach(tile => tile.visible = false);
     }
 }

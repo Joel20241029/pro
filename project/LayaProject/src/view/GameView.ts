@@ -31,6 +31,7 @@ import { GameHud } from "./GameHud";
 import { HandSpeedVisuals } from "./HandSpeedVisuals";
 import { GamePanels } from "./GamePanels";
 import { NightResultPresentation } from "./NightResultPresentation";
+import { laohuCoins, newLaohuReceipt } from "../game/Laohu521";
 import { StartNightReminder } from "./StartNightReminder";
 import { guideButton, OpeningGuide, StarterGuide } from "./StarterGuide";
 import { HERO_COMMITTEE_PROP } from "./config/VillageSceneConfig";
@@ -53,6 +54,7 @@ export class GameView {
     private familyGuideDone = { marriage: false, birth: false };
     private guideInventory: ReturnType<typeof backpackInventory>;
     private weakGuides = {
+        game521: new StarterGuide(this.game.guides.track("game521Start"), this.art, this.ui, [{ text: VILLAGE_TIPS.game521 }]),
         start: new StarterGuide(this.game.guides.track("nightAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.firstNight }]),
         cast: new StarterGuide(this.game.guides.track("castAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.cast }]),
         build: new StarterGuide(this.game.guides.track("buildAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.build }]),
@@ -87,7 +89,7 @@ export class GameView {
     });
     private panels = new GamePanels(this.game, this.art, this.platform, this.ui, this.overlay, this.layout, () => this.refresh(), this.resources,
         this.tacticNotices, (kind, date, icon) => this.results.claimDaily(this.game, kind, date, icon),
-        this.heroDrawSound);
+        this.heroDrawSound, (icon, coins, jackpot) => this.results.collectLaohuCoins(icon, coins, jackpot));
     private hud = new GameHud(this.game, this.art, this.ui, this.panels, () => this.refresh());
     private results = new NightResultPresentation(this.ui, this.hud, () => this.refresh());
     private tip: Tip;
@@ -240,7 +242,12 @@ export class GameView {
         const restoringNight = s?.phase === "NIGHT" && !this.resources.ready("night");
         if (s) {
             this.village.sync(s, preserveOverlay);
-            this.hud.draw(s, this.layout, this.village.scene, this.village, this.results.shownFeatures, this.tacticNotices.unread, this.results.revealingSideFeature);
+            // 钱已入账。资源栏只把视觉上的加数延后到最后一枚金币飞到。
+            const pending = this.panels.current?.laohuPayout, receipt = s.laohu521;
+            const flying = this.panels.current?.type === "laohu521" ? this.results.laohuFlyingCoins : 0;
+            const held = pending && newLaohuReceipt(pending.before, receipt) ? laohuCoins(receipt!.reels) : flying;
+            this.hud.draw(s, this.layout, this.village.scene, this.village, this.results.shownFeatures, this.tacticNotices.unread,
+                this.results.revealingSideFeature, s.coins - held);
             if (this.hud.tacticBadge && this.results.revealingTactic && !tacticActionReady(s)) this.hud.tacticBadge.visible = false;
         }
         if (!preserveOverlay) this.panels.redraw(() => {
@@ -384,6 +391,11 @@ export class GameView {
         const step = (guide: Guide, copy: string, node?: Laya.Sprite) => { steps[guide] = { copy, node }; };
         if (canPrompt && s) {
             const type = panel?.type, back = panel?.back?.type;
+            if (type === "laohu521" && this.overlay.numChildren > 0 &&
+                (this.overlay.getChildAt(0) as Laya.Sprite).mouseEnabled && !guideButton(this.overlay, "PanelHelp", false)) {
+                const mouse = target("LaohuMouse");
+                if (mouse) step("game521", VILLAGE_TIPS.game521, mouse);
+            }
             if (day && s.completed === 0 && s.openingGuide?.complete)
                 step("start", VILLAGE_TIPS.firstNight, this.hud.startButton);
             const equipped = battle?.tactics[0];
@@ -452,7 +464,7 @@ export class GameView {
             }
         }
         let prompting = false;
-        for (const key of ["start", "cast", "build", "people", "items", "essence", "star", "slot"] as const) {
+        for (const key of ["game521", "start", "cast", "build", "people", "items", "essence", "star", "slot"] as const) {
             const option = !prompting ? steps[key] : undefined;
             const guide = this.weakGuides[key];
             guide.follow(option?.copy, this.layout, option?.node);

@@ -6,7 +6,7 @@
  * 六帧小怪/八帧首领，裁格边界采用四舍五入，支持1774×887的偶数行母图。
  */
 export const enemySources = Object.fromEntries([
-    ['boar',6], ['disruptor',6],
+    ['disruptor',6],
     ['chief',8], ['commander',8], ['wolfking',8], ['tuskking',8], ['shaman',8]
 ].map(([kind,count]) => [kind, Array.from({length:count}, (_,cell) => ({sheet:'rework/'+kind, columns:count/2, rows:2, cell}))]));
 /** 四个结构档对应既有1/4/8/12级；中间等级在同一主体上增添结构件。 */

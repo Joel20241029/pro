@@ -8,6 +8,7 @@ import { atlasGroup, atlasGroups, checkHeroSideAssets, syncGameplayAssets, write
 import { villagerDirections, villagerWorkDirections } from './hd2d/import-villagers.mjs';
 import { buildBuildingLayouts } from './build-building-layouts.mjs';
 import { runtimeTextureSizes } from '../source/rendered2d/runtime-texture-sizes.mjs';
+import { enemyMotionProfiles } from '../source/rendered2d/enemy-layouts.mjs';
 
 // 原始图片与可编辑配方为唯一输入；临时裁片只能放 Downloads。无额外 npm 依赖。
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -312,10 +313,11 @@ for (const a of assets) { if (seen.has(a.id)) throw new Error('重复资源 ID�
 for (const clip of recipe.animations.animations) {
     const list = clip.frameIds.map(id => assets.find(a => a.id === id));
     const walking = clip.category === 'characters' && clip.id.includes('_walk');
-    // 怪物仍使用已验证的 6/8 帧；村民由动作报告选择帧数，步态必须带实测完整步幅。
+    // 怪物沿用已验证的帧数，单独定稿的步态按制作范围校验。
     const enemy = clip.category === 'enemies';
     const oneShot = clip.category === 'effects' && clip.loop === false;
-    const badFrames = enemy ? ![6, 8].includes(list.length) || !(clip.stridePixels > 0) :
+    const walkFrames = enemyMotionProfiles[clip.mapping]?.walkFrames;
+    const badFrames = enemy ? !(walkFrames ? [walkFrames] : [6, 8]).includes(list.length) || !(clip.stridePixels > 0) :
         list.length < 2 || (walking && (!(clip.stridePixels > 0) || !(clip.fps > 0))) || (oneShot && list.length > 8) ||
         (/^hero_(delivery|longlong|zhoubo_demon)_.*_attack$/.test(clip.id) && (!Number.isInteger(clip.contactFrame) || clip.contactFrame < 1 || clip.contactFrame >= list.length)) ||
         (clip.id.includes('_work_') && (!Number.isInteger(clip.contactFrame) || clip.contactFrame < 0 || clip.contactFrame >= list.length));

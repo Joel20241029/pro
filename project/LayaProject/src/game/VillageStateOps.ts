@@ -5,7 +5,7 @@ export function requireRule(ok: unknown, message: string): asserts ok {
     if (!ok)
         throw new Error(message);
 }
-export function spend(s: GameState, coins: number) {
+export function spend(s: Pick<GameState, "coins">, coins: number) {
     requireRule(Number.isSafeInteger(coins) && coins >= 0, "费用已达安全范围");
     requireRule(s.coins >= coins, `还缺 ${coins - s.coins} 尔币`);
     s.coins -= coins;

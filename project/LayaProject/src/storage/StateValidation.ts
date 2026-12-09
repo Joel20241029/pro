@@ -8,7 +8,7 @@ import { isSixTowerRoad, isStraightRoad, roadFor } from "../game/BattleRoad";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { XUCHAO, XUCHAO_FIELD_SUMMON, XUCHAO_PREVIOUS_RULES, XUCHAO_RULES, isXuchaoRules } from "../config/XuchaoHeroConfig";
 import { NIGHT_PACE, PERCENT_COMBAT_RULES, isPercentCombatRules } from "../config/RuleConfig";
-import { ENDLESS_ENEMY_HEALTH, REDUCED_ENEMY_MOVEMENT } from "../config/EnemyConfig";
+import { ENDLESS_ENEMY_HEALTH, LIZARD_CHARGE, REDUCED_ENEMY_MOVEMENT } from "../config/EnemyConfig";
 import { ERBAI } from "../config/ErbaiHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { HERO_BALANCE, ZHAO, ZHAO_RETURN, ZHAO_SLOW_RETURN, ZHAO_OUTLET_RETURN } from "../config/ZhaoHeroConfig";
@@ -33,6 +33,7 @@ import { heroCardId, heroCardPool } from "../game/HeroCollection";
 import { heroAttackAt, heroAvailable, heroLevelForNight, validHeroTeam } from "../game/HeroTeam";
 import { gateCapacity, levelPower, sewingDayCap, sewingSlots, upgradeCost } from "../game/Growth";
 import { validGiftDate } from "../game/DailyRation";
+import { LAOHU521 } from "../config/Laohu521Config";
 import { capacity } from "../game/VillageQueries";
 import { TOWER_FLAGS, WAVE_PROGRESSION, WAVE, WAVE_RHYTHM, usesBalancedCombat, isStraightNight, usesSustainedCombat } from "../config/DefenseConfig";
 import { waveDifficulty } from "../game/WaveDifficulty";
@@ -119,6 +120,15 @@ function validateHeroCollection(s: GameState) {
 export function validateState(s: GameState, migratingLegacyNight = false) {
     check(s && int(s.run, 1) && int(s.nextPerson, 1) && int(s.nextFamily, 1) && int(s.day, 1) && int(s.completed) && s.day === s.completed + 1);
     check(s.rewardDie === undefined || s.phase === "DAY" && int(s.rewardDie, 1, YUEXIU_DICE.faces), "下场守夜骰子点数无效");
+    const laohu = s.laohu521;
+    if (laohu !== undefined) {
+        check(laohu && Array.isArray(laohu.reels) && laohu.reels.length === 3 &&
+            [...laohu.reels].every(symbol => LAOHU521.symbols.includes(symbol)), "521存档无效");
+        // 1.1.0017–1.1.0019 每个设备自然日记录至多两次免费开机。
+        check("kind" in laohu ? laohu.kind === "paid" && int(laohu.serial, 1) :
+            validGiftDate(laohu.date) && int(laohu.plays, 1, 2) &&
+            typeof laohu.settled === "boolean", "521存档无效");
+    }
     check(s.deliveryUnlocked === undefined || (s.deliveryUnlocked === true && s.completed >= DELIVERY_HERO.recruitment.waves), "外卖大王招募状态无效");
     check(s.songLeiUnlocked === undefined || (s.songLeiUnlocked === true && s.completed >= SONGLEI.recruitment.waves), "宋磊招募状态无效");
     check(s.zhaoUnlocked === undefined || (s.zhaoUnlocked === true && s.completed >= ZHAO.recruitment.waves), "赵靓招募状态无效");
@@ -264,6 +274,8 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
             (s.wave!.rhythm === WAVE_RHYTHM.cardTuned && s.night.enemyHealthGrowth === ENDLESS_ENEMY_HEALTH.rule), "本夜敌人生命成长规则无效");
         check(s.night.enemyMovementRules === undefined || s.night.enemyMovementRules === REDUCED_ENEMY_MOVEMENT.rule &&
             s.night.combatRules === PERCENT_COMBAT_RULES, "本夜敌人移速快照无效");
+        check(s.night.lizardChargeRules === undefined || s.night.lizardChargeRules === LIZARD_CHARGE.rule &&
+            s.night.enemyMovementRules === REDUCED_ENEMY_MOVEMENT.rule, "本夜撞头芋冲锋快照无效");
         if (s.night.activeHero !== undefined)
             check(heroAvailable(s, s.night.activeHero) && s.night.heroSortie === undefined && s.night.deliveryHero === undefined, "本夜出战英雄快照无效");
         if (s.night.activeHeroes !== undefined || s.night.heroTeamRules !== undefined) {

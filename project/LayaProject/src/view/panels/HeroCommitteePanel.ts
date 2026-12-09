@@ -216,14 +216,10 @@ const ROSTER: readonly RosterEntry[] = [
             ].join("\n");
         }, lore: ZHOUBO.lore },
     { id: MINGBO.actorId, name: MINGBO.name, spritePrefix: MINGBO.spritePrefix, skill: MINGBO.attackName,
-        describe: (_s, attack) => {
-            const { gainChance, lossChance, gain, loss } = MINGBO.coins;
-            return [
+        describe: (_s, attack) => [
                 `挥斧攻击一只怪物，伤害 ${amount(attack ?? MINGBO.damage)}。`,
-                `亲手击杀后，${gainChance}% 获得 ${gain.join("–")} 尔币，${lossChance}% 扣除 ${loss.join("–")} 尔币。`,
-                `胜败时统一结算，余额最低为 0。主动退出或重来会撤销本场奖惩。`
-            ].join("\n");
-        }, lore: MINGBO.lore },
+                "亲手击杀后触发奖惩，胜败时统一结算，余额最低为 0。主动退出或重来会撤销本场奖惩。"
+            ].join("\n"), lore: MINGBO.lore },
     { id: MENGZHAOYI.actorId, name: MENGZHAOYI.name, spritePrefix: MENGZHAOYI.spritePrefix, skill: MENGZHAOYI_TOTEM.name,
         describe: (_s, attack) => {
             const { chance, seconds, buff, wave, slow } = MENGZHAOYI_TOTEM;
@@ -401,9 +397,16 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
                 p.tab = next; ctx.refresh();
             });
             const copy = !effectsUnlocked ? HERO_TRIAL_HINT : section === 1 ? hero.lore : hero.describe(s, attack);
-            const body = ctx.ui.label(card, copy, 24, 189, rowWidth - 48, 25, C.ink, false, LAYOUT.detailHeight - 207);
+            const pawnshop = effectsUnlocked && section === 0 && hero.id === MINGBO.actorId;
+            const coinRow = 40, bodyWidth = rowWidth - 48;
+            const body = ctx.ui.label(card, copy, 24, 189, bodyWidth, 25, C.ink, false, LAYOUT.detailHeight - 207 - (pawnshop ? coinRow : 0));
             body.name = `HeroDetailSection:${section}`;
             body.align = "center"; body.leading = 6; body.wordWrap = true; body.overflow = Laya.Text.SHRINK;
+            if (pawnshop) {
+                const { gainChance, lossChance, gain, loss } = MINGBO.coins;
+                const amounts = [`${gainChance}% 获得 ${gain.join("–")}`, `${lossChance}% 扣除 ${loss.join("–")}`] as const;
+                ctx.ui.coinPair(card, amounts, 24, body.y + body.height, bodyWidth, coinRow, 24);
+            }
         }
     }
     const buttonWidth = 150;

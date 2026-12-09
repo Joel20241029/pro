@@ -43,7 +43,7 @@
           "_$type": "Sprite",
           "name": "HeadSocket",
           "x": 48,
-          "y": 28,
+          "y": 30,
           "width": 0,
           "height": 0
         },
@@ -82,7 +82,7 @@
           "_$type": "Sprite",
           "name": "HeadSocket",
           "x": 48,
-          "y": 28,
+          "y": 36,
           "width": 0,
           "height": 0
         },
@@ -91,7 +91,7 @@
           "_$type": "Sprite",
           "name": "BackSocket",
           "x": 48,
-          "y": 52,
+          "y": 55,
           "width": 0,
           "height": 0
         }
@@ -121,7 +121,7 @@
           "_$type": "Sprite",
           "name": "HeadSocket",
           "x": 48,
-          "y": 27,
+          "y": 24,
           "width": 0,
           "height": 0
         },
@@ -130,7 +130,7 @@
           "_$type": "Sprite",
           "name": "BackSocket",
           "x": 48,
-          "y": 51,
+          "y": 45,
           "width": 0,
           "height": 0
         }
@@ -160,7 +160,7 @@
           "_$type": "Sprite",
           "name": "HeadSocket",
           "x": 48,
-          "y": 28,
+          "y": 17,
           "width": 0,
           "height": 0
         },
@@ -169,7 +169,7 @@
           "_$type": "Sprite",
           "name": "BackSocket",
           "x": 48,
-          "y": 52,
+          "y": 41,
           "width": 0,
           "height": 0
         }
@@ -199,7 +199,7 @@
           "_$type": "Sprite",
           "name": "HeadSocket",
           "x": 48,
-          "y": 28,
+          "y": 35,
           "width": 0,
           "height": 0
         },
@@ -208,46 +208,7 @@
           "_$type": "Sprite",
           "name": "BackSocket",
           "x": 48,
-          "y": 52,
-          "width": 0,
-          "height": 0
-        }
-      ]
-    },
-    {
-      "_$id": "ela2hty6",
-      "_$type": "Sprite",
-      "name": "Frame5",
-      "width": 96,
-      "height": 96,
-      "visible": false,
-      "_$child": [
-        {
-          "_$id": "6x5h2g61",
-          "_$type": "Sprite",
-          "name": "Body",
-          "width": 96,
-          "height": 96,
-          "texture": {
-            "_$uuid": "a332f2b1-9616-4b1d-997e-b3b0af8ce022",
-            "_$type": "Texture"
-          }
-        },
-        {
-          "_$id": "f8nesstj",
-          "_$type": "Sprite",
-          "name": "HeadSocket",
-          "x": 48,
-          "y": 28,
-          "width": 0,
-          "height": 0
-        },
-        {
-          "_$id": "u62vpbno",
-          "_$type": "Sprite",
-          "name": "BackSocket",
-          "x": 48,
-          "y": 52,
+          "y": 54,
           "width": 0,
           "height": 0
         }

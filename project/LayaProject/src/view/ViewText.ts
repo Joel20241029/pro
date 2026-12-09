@@ -27,7 +27,8 @@ export function coinReason(reason: string) {
     if (reason === "尔币不足") return "余额不足";
     if (reason === "尔币已达安全范围") return "余额已达上限";
     const match = /^(还缺|需要至少|修门至少需要) (\d+) 尔币(.*)$/.exec(reason);
-    return match ? `${match[1]} ${match[2]}${match[3]}` : null;
+    if (match) return `${match[1]} ${match[2]}${match[3]}`;
+    return reason.includes("尔币") ? reason.replace(/尔币/g, "") : null;
 }
 /** 费用行用红字标出尔币不足。保留其余资格和时段限制。 */
 export function reasonBesideCost(reason: string | null) {
@@ -41,4 +42,11 @@ export function displayVillageSummary(state: GameState) {
         if (!heroInfoUnlocked(state, hero.actorId)) text = text.replace(`获得 ${hero.name}卡 ×1。`, "获得英雄卡 ×1。");
     }
     return text;
+}
+
+/** 明波的旧简报仍按原格式入档，显示时把两笔金额提到同一行的两个币读数。 */
+export function splitCoinRecap(summary: string): { text: string; amounts?: readonly [string, string] } {
+    const ledger = /明波当铺结算，获得 (\d+) 尔币，扣除 (\d+) 尔币。/.exec(summary);
+    return ledger ? { text: summary.replace(ledger[0], "明波当铺结算。"), amounts: [`获得 ${ledger[1]}`, `扣除 ${ledger[2]}`] }
+        : { text: summary };
 }

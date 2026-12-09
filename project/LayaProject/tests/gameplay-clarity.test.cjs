@@ -697,14 +697,20 @@ test('night preparation keeps its actions while details and controls open separa
     game.state.patrol.mode='rapid'; game.state.towers[0].operator=null;
     game.state.wave.entries.push({ ...game.state.wave.entries.at(-1), kind: 'enemy_runner' });
     game.state.wave.entries.push({ ...game.state.wave.entries.at(-1), kind: 'enemy_armored' });
+    game.state.wave.entries.push({ ...game.state.wave.entries.at(-1), kind: 'enemy_boar' });
     view.box.getChildByName('button:敌情与收支').event('click',{});
     assert.equal(view.current.type,'nightDetails');
     assert.equal(view.current.back,panel);
     assert(texts().includes('守夜奖励合计'));
     assert(nodes(view.box).some(node => node.name === 'enemy_slime_walk_00'));
-    assert(nodes(view.box).some(node => node.name === 'enemy_crab_walk_00'));
-    assert(nodes(view.box).some(node => node.name === 'enemy_bell_walk_00'));
-    assert(texts().some(line => line.includes('铸钟兽')));
+    for (const [id, name] of [['enemy_frog_walk_00','跃露蛙'], ['enemy_snail_walk_00','泥壳田螺']]) {
+        assert(nodes(view.box).some(node => node.name === id));
+        assert(texts().some(line => line.includes(name)));
+    }
+    const enemyDetails = view.box.getChildByName('ScrollList');
+    enemyDetails.setOffset(enemyDetails.maximum);
+    assert(nodes(view.box).some(node => node.name === 'enemy_taro_walk_00'));
+    assert(texts().some(line => line.includes('撞头芋')));
     assert(!view.box.getChildByName('button:开始守夜'));
     view.box.getChildByName('PanelBack').event('click',{});
     assert.equal(view.current,panel);
@@ -1738,7 +1744,8 @@ test('ice ammo stays out of tower inventory until the shop purchase, then equips
         const id = row.name.split(':')[1];
         const description = row.getChildByName('ShopProductEffect');
         assert(description.text.startsWith(ITEMS[id].description));
-        if (id === YUEXIU_DICE.id) assert(description.text.includes(`最多 ${YUEXIU_DICE.stakeCap} 尔币参与`));
+        if (id === YUEXIU_DICE.id)
+            assert.equal(row.getChildByName('readout:icon_coin').getChildByName('readoutText').text, `最多 ${YUEXIU_DICE.stakeCap} 参与`);
         assert(description.y + description.height <= row.getChildByName('button:购买').y);
     }
     assert(tabBadge('弹药') && !tabBadge('消耗品'));
@@ -1841,12 +1848,17 @@ test('daily tasks show victory conditions and mark only a usable item claim', ()
     assert(!view.box.getChildByName('DailyTask:gateHealth').getChildByName('button:领取'));
     for (const [kind, expected] of [['win', '2/2'], ['gateHealth', '0/1'], ['sewCoins', '5/8']]) {
         const card = view.box.getChildByName('DailyTask:' + kind);
-        const progress = card.getChildByName('TaskProgress');
+        const area = card.getChildByName('TaskProgress');
+        const progress = kind === 'sewCoins' ? area.getChildByName('readoutText') : area;
         assert.equal(progress.text, expected);
-        assert.equal(progress.align, 'center');
         assert.equal(progress.valign, 'middle');
+        if (kind === 'sewCoins') {
+            const coin = area.getChildByName('TaskProgressCoin');
+            assert(coin.x + coin.width < progress.x);
+            assert.equal(coin.y + coin.height / 2, progress.y + progress.height / 2);
+        } else assert.equal(progress.align, 'center');
         assert(progress.height >= 36);
-        for (const key of ['TaskTitle', 'TaskCondition', 'TaskProgress']) {
+        for (const key of ['TaskTitle', 'TaskCondition', ...(kind === 'sewCoins' ? [] : ['TaskProgress'])]) {
             const node = card.getChildByName(key);
             if (!node) continue;
             assert.equal(node.align, 'center');
