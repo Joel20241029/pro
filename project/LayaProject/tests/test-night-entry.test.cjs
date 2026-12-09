@@ -9,8 +9,9 @@ const { HERO_CARD_ROSTER } = require(path.join(compiled, 'config/HeroCardConfig.
 const { heroDiscovered } = require(path.join(compiled, 'game/HeroCollection.js'));
 const { generateWave } = require(path.join(compiled, 'game/WaveGenerator.js'));
 const { BattleSimulation } = require(path.join(compiled, 'game/BattleSimulation.js'));
+const { createGame } = require(path.join(compiled, 'game/VillageRules.js'));
 const { TEST_SYSTEM_WAVE } = require(path.join(compiled, 'game/TestTools.js'));
-const { FIXED_ENEMY_MOTION, QUICK_ENEMY_SPEED, REDUCED_ENEMY_MOVEMENT } = require(path.join(compiled, 'config/EnemyConfig.js'));
+const { BUTTON_RABBIT_KIND, ENEMIES, FIXED_ENEMY_MOTION, QUICK_ENEMY_SPEED, REDUCED_ENEMY_MOVEMENT } = require(path.join(compiled, 'config/EnemyConfig.js'));
 const { RULE } = require(path.join(compiled, 'config/RuleConfig.js'));
 const { validateState } = require(path.join(compiled, 'storage/StateValidation.js'));
 
@@ -43,6 +44,7 @@ test('trial jumps to wave 30 in its own save and keeps the cloud leaderboard rea
     release.game.runTestAction({ type: "wave", wave: 50 });
     release.game.runTestAction({ type: "gate" });
     release.game.runTestAction({ type: "hero", hero: HERO_CARD_ROSTER[0].actorId });
+    release.game.runTestAction({ type: "boss", kind: "enemy_chief" });
     assert.equal(release.game.state.day, 1);
     assert.equal(release.game.testGateInvulnerable, false);
     assert.deepEqual(values, normal);
@@ -99,6 +101,91 @@ test('trial jumps to wave 30 in its own save and keeps the cloud leaderboard rea
     assert.deepEqual(reloaded.state.wave, wave);
     assert.deepEqual(reloaded.state.heroCards.living, heroes);
     for (const [key, value] of normal) assert.equal(values.get(key), value);
+});
+
+const bossTrials = [
+    ['南楼大叔', 'enemy_chief', 12, battle => battle.enemies.some(enemy => enemy.kind === BUTTON_RABBIT_KIND)],
+    ['滨湖大耍', 'enemy_commander', 24, battle =>
+        battle.deployedHeroes.some(hero => battle.princessCharm.mark(hero, battle.tick - 1))],
+    ['泥根桩', 'enemy_wolfking', 36, battle => !!battle.stumpMud.at(battle.tick - 1)],
+    ['熔牙巨兽', 'enemy_tuskking', 48, battle => battle.feedback.some(event =>
+        event.type === 'gate' && !event.blocked && event.enemy.kind === 'enemy_tuskking')],
+    ['歪门脸', 'enemy_shaman', 60, battle => !!battle.floatfaceShift.effect]
+];
+
+for (const [name, kind, wave, observe] of bossTrials) {
+    test(`${name} solo trial spawns at the start, runs its mechanic and returns without saving`, () => {
+        const values = new Map();
+        const port = { read: key => values.get(key) ?? null, write: (key, value) => values.set(key, value), remove: key => values.delete(key) };
+        const saves = new SaveStore(port);
+        saves.inspect();
+        saves.prepare(createGame(304));
+        saves.commit();
+        const game = new GameSession(saves, () => '2026-12-09', true);
+        game.load();
+        game.pause('CHOICE');
+        const original = new Map(values);
+        const opening = structuredClone(game.state.openingGuide);
+        game.runTestAction({ type: 'boss', kind });
+        assert.equal(game.error, '');
+        assert(game.bossTrialActive && game.temporaryTestActive);
+        assert.equal(game.state.day, wave);
+        assert.deepEqual(game.state.wave.entries.map(({ kind, tick }) => [kind, tick]), [[kind, 0]]);
+        assert.equal(game.state.openingGuide.complete, true);
+        assert(game.state.selectedHeroes.length > 0);
+        game.command({ type: 'NIGHT' });
+        const battle = game.battle;
+        assert(battle);
+        const gate = battle.gate;
+        battle.step();
+        assert.deepEqual(battle.enemies.map(enemy => enemy.kind), [kind]);
+        const [boss] = battle.enemies;
+        while (!observe(battle, boss) && !battle.outcome && battle.tick < 12000) battle.step();
+        assert(observe(battle, boss), `${name} mechanic was not observed`);
+        if (kind === 'enemy_tuskking') assert(battle.gate < gate);
+        game.runTestAction({ type: 'return' });
+        assert.equal(game.bossTrialActive, false);
+        assert.equal(game.state.day, 1);
+        assert.deepEqual(game.state.openingGuide, opening);
+        assert.deepEqual(values, original);
+    });
+}
+
+test('boss trials refresh same-wave plans and keep test options isolated from the original village', () => {
+    const values = new Map();
+    const port = { read: key => values.get(key) ?? null, write: (key, value) => values.set(key, value), remove: key => values.delete(key) };
+    const game = new GameSession(new SaveStore(port), () => '2026-12-09', true);
+    game.load();
+    game.newVillage();
+    game.runTestAction({ type: 'boss', kind: 'enemy_raider' });
+    assert.match(game.error, /测试首领不存在/);
+    assert.equal(game.temporaryTestActive, false);
+    game.runTestAction({ type: 'wave', wave: 36 });
+    const noBoss = structuredClone(game.state);
+    noBoss.wave.entries = noBoss.wave.entries.filter(enemy => enemy.kind !== 'enemy_wolfking');
+    noBoss.wave.budget -= ENEMIES.enemy_wolfking.cost;
+    game.saves.prepare(noBoss);
+    game.saves.commit();
+    game.load();
+    const original = new Map(values);
+    const originalWave = structuredClone(game.state.wave);
+    game.runTestAction({ type: 'gate' });
+    game.runTestAction({ type: 'boss', kind: 'enemy_wolfking' });
+    assert(game.bossTrialActive);
+    assert.equal(game.testGateInvulnerable, false);
+    assert.equal(game.state.wave.entries.length, 1);
+    const solo = game.state;
+    game.runTestAction({ type: 'boss', kind: 'enemy_chief' });
+    game.runTestAction({ type: 'wave', wave: 12 });
+    game.runTestAction({ type: 'hero', hero: HERO_CARD_ROSTER[0].actorId });
+    assert.equal(game.state, solo);
+    game.runTestAction({ type: 'gate' });
+    assert(game.testGateInvulnerable);
+    game.runTestAction({ type: 'gate' });
+    game.runTestAction({ type: 'return' });
+    assert(game.testGateInvulnerable);
+    assert.deepEqual(game.state.wave, originalWave);
+    assert.deepEqual(values, original);
 });
 
 test('test tools use the test save and keep exact backward jumps available without rewriting incompatible progress', () => {

@@ -1,4 +1,5 @@
-import { BUTTON_RABBIT_KIND, CATTAIL_KIND, EnemyKind, NANLOU_BOSS, PRINCESS_BOSS, STUMP_BOSS } from "../../config/EnemyConfig";
+import { BUTTON_RABBIT_KIND, CATTAIL_KIND, EnemyKind, FLOATFACE_BOSS, NANLOU_BOSS, PRINCESS_BOSS, STUMP_BOSS } from "../../config/EnemyConfig";
+export type EnemyArtKind = EnemyKind | typeof FLOATFACE_BOSS.art;
 export interface EnemyLayout {
     canvas: number; fps: number; stride: number; foot: { x: number; y: number };
     /** 来自原生ContactShadow节点；与身体共用96画布根变换，纹理复用已加载的建筑包。 */
@@ -11,14 +12,14 @@ export interface EnemyLayout {
 /** 普通怪与首领等比放大，身体和地影共用足点。 */
 export const ENEMY_DISPLAY_GROWTH = 1.25;
 /** 稻田小怪逐个压缩到五张以内。这里只记录距离驱动的正面位移帧，原有怪物沿用自己的帧数。 */
-export const COMPACT_ENEMY_WALK: Partial<Record<EnemyKind, number>> = { enemy_runner: 5, enemy_armored: 4, enemy_boar: 4, [CATTAIL_KIND]: 4,
-    [NANLOU_BOSS.kind]: 6, [PRINCESS_BOSS.kind]: 6, [STUMP_BOSS.kind]: 6, [BUTTON_RABBIT_KIND]: 4 };
+export const COMPACT_ENEMY_WALK: Partial<Record<EnemyArtKind, number>> = { enemy_runner: 5, enemy_armored: 4, enemy_boar: 4, [CATTAIL_KIND]: 4,
+    [NANLOU_BOSS.kind]: 6, [PRINCESS_BOSS.kind]: 6, [STUMP_BOSS.kind]: 6, [BUTTON_RABBIT_KIND]: 4, [FLOATFACE_BOSS.art]: 6 };
 const ENEMY_SIZE_SCALE = {
     boss: 1.25 * 1.08 * 1.10 * 1.05 * ENEMY_DISPLAY_GROWTH
 } as const;
 /** 地图画布显示尺寸，同时缩放身体、阴影与受击位置。同景深下蛙和史莱姆接近同高，
  * 田螺的高壳与撞头芋的宽身略大；迷絮蒲按同组高度缩放，配方反向补偿步幅。 */
-export const ENEMY_LOOKS: Record<EnemyKind, { size: number }> = {
+export const ENEMY_LOOKS: Record<EnemyArtKind, { size: number }> = {
     enemy_raider: { size: 92 },
     enemy_runner: { size: 102 },
     enemy_armored: { size: 98 },
@@ -33,4 +34,6 @@ export const ENEMY_LOOKS: Record<EnemyKind, { size: number }> = {
     [STUMP_BOSS.kind]: { size: 180 },
     enemy_tuskking: { size: 103.5 * ENEMY_SIZE_SCALE.boss },
     enemy_shaman: { size: 99 * ENEMY_SIZE_SCALE.boss },
+    // 对齐已确认的演示比例，悬浮身体约为同景深普通怪物高度的 1.6 倍。
+    [FLOATFACE_BOSS.art]: { size: 158 },
 };

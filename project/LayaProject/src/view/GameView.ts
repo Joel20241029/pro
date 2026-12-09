@@ -31,7 +31,7 @@ import { GameHud } from "./GameHud";
 import { HandSpeedVisuals } from "./HandSpeedVisuals";
 import { GamePanels } from "./GamePanels";
 import { NightResultPresentation } from "./NightResultPresentation";
-import { laohuCoins, newLaohuReceipt } from "../game/Laohu521";
+import { laohuReceiptCoins, newLaohuReceipt } from "../game/Laohu521";
 import { StartNightReminder } from "./StartNightReminder";
 import { guideButton, OpeningGuide, StarterGuide } from "./StarterGuide";
 import { HERO_COMMITTEE_PROP } from "./config/VillageSceneConfig";
@@ -251,7 +251,7 @@ export class GameView {
             // 钱已入账。资源栏只把视觉上的加数延后到最后一枚金币飞到。
             const pending = this.panels.current?.laohuPayout, receipt = s.laohu521;
             const flying = this.panels.current?.type === "laohu521" ? this.results.laohuFlyingCoins : 0;
-            const held = pending && newLaohuReceipt(pending.before, receipt) ? laohuCoins(receipt!.reels) : flying;
+            const held = pending && newLaohuReceipt(pending.before, receipt) ? laohuReceiptCoins(receipt!) : flying;
             this.hud.draw(s, this.layout, this.village.scene, this.village, this.results.shownFeatures, this.tacticNotices.unread,
                 this.results.revealingSideFeature, s.coins - held);
             if (this.hud.tacticBadge && this.results.revealingTactic && !tacticActionReady(s)) this.hud.tacticBadge.visible = false;

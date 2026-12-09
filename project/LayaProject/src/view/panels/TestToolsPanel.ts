@@ -1,8 +1,8 @@
 import { HERO_CARD_ROSTER } from "../../config/HeroCardConfig";
 import { ZHOUBO_TRANSFORM_TRIAL_CHANCE } from "../../config/ZhouboHeroConfig";
-import { BOSS_INTERVAL_NIGHTS } from "../../config/EnemyConfig";
+import { BOSS_INTERVAL_NIGHTS, enemyPreview } from "../../config/EnemyConfig";
 import type { GameState } from "../../game/GameState";
-import { TEST_COIN_AMOUNTS, TEST_SYSTEM_WAVE, TEST_WAVES, type TestAction } from "../../game/TestTools";
+import { TEST_BOSS_TRIALS, TEST_COIN_AMOUNTS, TEST_SYSTEM_WAVE, TEST_WAVES, type TestAction } from "../../game/TestTools";
 import { ScrollList } from "../ScrollList";
 import { C, UI } from "../UiTheme";
 import { amount } from "../ViewText";
@@ -24,13 +24,20 @@ export function drawTestToolsPanel(ctx: PanelContext, s: GameState, p: Panel, av
             { title: "修满城门", action: { type: "repair" }, id: "TestGateRepair" }
         ]
     }];
-    if (daytime) sections.push({
+    if (daytime && !game.temporaryTestActive) sections.push({
+        title: "首领试战",
+        items: TEST_BOSS_TRIALS.map(({ kind, wave }) => ({
+            title: `${enemyPreview(kind, true).name} · ${wave} 波`, action: { type: "boss", kind }, id: `TestBoss:${kind}`
+        }))
+    });
+    if (daytime && !game.bossTrialActive) sections.push({
         title: "波次",
         items: TEST_WAVES.map(wave => ({
             title: wave === BOSS_INTERVAL_NIGHTS ? `第 ${wave} 波首领` : `跳到第 ${wave} 波`,
             action: { type: "wave", wave }, id: `TestWave:${wave}`
         }))
-    }, {
+    });
+    if (daytime) sections.push({
         title: "资源与解锁",
         items: [
             ...TEST_COIN_AMOUNTS.map(value => ({
@@ -43,7 +50,8 @@ export function drawTestToolsPanel(ctx: PanelContext, s: GameState, p: Panel, av
                 action: { type: "systems" }, id: "TestUnlockSystems" },
             { title: "完成开局准备", action: { type: "prepare" }, id: "TestPrepareOpening" }
         ]
-    }, {
+    });
+    if (daytime && !game.bossTrialActive) sections.push({
         title: "单英雄试战",
         items: [
             ...HERO_CARD_ROSTER.map(hero => ({
@@ -52,16 +60,21 @@ export function drawTestToolsPanel(ctx: PanelContext, s: GameState, p: Panel, av
             { title: `周博变身测试 · ${ZHOUBO_TRANSFORM_TRIAL_CHANCE}%`, action: { type: "zhouboTransform" }, id: "TestZhouboTransform" }
         ]
     });
-    if (game.temporaryTestActive) sections.push({
-        title: "临时测试场景",
-        items: [{ title: "返回原测试村庄", action: { type: "return" }, id: "TestReturnVillage" }]
-    });
+    if (game.temporaryTestActive) {
+        const exit: typeof sections[number] = {
+            title: "临时测试场景",
+            items: [{ title: "返回原测试村庄", action: { type: "return" }, id: "TestReturnVillage" }]
+        };
+        if (game.bossTrialActive) sections.unshift(exit);
+        else sections.push(exit);
+    }
     const { width, top, row, gap, heading, bottom } = LAYOUT;
     const bodyWidth = width - 2 * UI.inset;
     const contentWidth = bodyWidth - UI.scrollGutter;
     const contentHeight = sections.reduce((sum, section) => sum + heading + Math.ceil(section.items.length / 2) * (row + gap), 0);
     const height = Math.min(available - 28, top + contentHeight + bottom, UI.panelHeight);
-    const scene = game.heroTrialActive ? "英雄试战" : game.temporaryTestActive ? "临时场景" : "测试村庄";
+    const scene = game.bossTrialActive ? "首领试战" : game.heroTrialActive ? "英雄试战" :
+        game.temporaryTestActive ? "临时场景" : "测试村庄";
     const box = ctx.modal("测试工具", `第 ${s.day} 波 · ${scene}`, true, { width, height });
     if (p.back) ui.backButton(box, () => ctx.open(p.back!, true));
     const rows = new ScrollList(bodyWidth, height - top - bottom, contentHeight, p.scroll, offset => p.scroll = offset);
@@ -78,7 +91,7 @@ export function drawTestToolsPanel(ctx: PanelContext, s: GameState, p: Panel, av
                     if (ctx.current !== p) return;
                     const before = game.state, wasTemporary = game.temporaryTestActive;
                     game.runTestAction(action);
-                    if ((action.type === "hero" || action.type === "zhouboTransform") && game.state !== before &&
+                    if ((action.type === "boss" || action.type === "hero" || action.type === "zhouboTransform") && game.state !== before &&
                         !game.error && !game.saves.pending) ctx.open({ type: "start" });
                     if (action.type === "wave" && !wasTemporary && game.temporaryTestActive)
                         ctx.open({ type: "testTools", scroll: p.scroll });

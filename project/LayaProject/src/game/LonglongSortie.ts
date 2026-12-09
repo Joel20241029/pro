@@ -66,7 +66,7 @@ export class LonglongSortie implements FieldActor {
             if (target) {
                 target.enemy.hp -= note.damage ?? this.damage;
                 event = { type: "longlongHit", at: target.at, hurt: [{ ...target.enemy }], tick };
-                if (!order.charmed && !this.dance.active(tick) && this.random.range(100) < this.dance.rules.chance)
+                if (!order.charmed && !order.returningFromTeleport && !this.dance.active(tick) && this.random.range(100) < this.dance.rules.chance)
                     this.dance.startAfterHit(tick);
             }
         }
@@ -76,7 +76,7 @@ export class LonglongSortie implements FieldActor {
             this.motionSeconds = 0;
             return event;
         }
-        if (this.dance.active(tick)) {
+        if (!order.returningFromTeleport && this.dance.active(tick)) {
             this.attack = null;
             this.motion = "dance";
             this.motionSeconds = (tick - this.dance.startsAt) * RULE.step;

@@ -50,6 +50,23 @@ export const STUMP_BOSS = {
     firstRelease: 2.4, interval: 8, flight: .35, fade: 3,
     poseSeconds: [.16, .27, .38, .12, .19, .25], releaseFrame: 3
 } as const;
+/** 第 60 波新增歪门脸规则。保留古木祭司位置的生命、预算与撞门伤害，新夜改用传送和慢速悬浮。
+ * 首次点名、重复间隔、返家概率来自已确认的玩法。位置和距离使用地图单位，时长使用常速实秒。 */
+export const FLOATFACE_BOSS = {
+    kind: "enemy_shaman", art: "enemy_floatface", rule: "FLOATFACE_SHIFT_V1",
+    name: "歪门脸", brief: "点名传送一名英雄，可能将他送回村内", walkSpeed: 14,
+    firstMark: 2.4, interval: 8, homeChance: 25, randomDomain: 0x46414345,
+    poseSeconds: [.16, .46, .18, .10, .11, .14], releaseFrame: 3,
+    vanishFrames: [.10, .125, .120, .075], arriveFrames: [.09, .11, .195, .175],
+    // 村内沿中线退到石板路，再按正常步速穿门。路上取四个纵深、左右各一处和路心，避开脚点与图腾。
+    homeDepth: 70, fieldDepth: [.28, .43, .59, .78], fieldLanes: [.21, .50, .79],
+    shiftDistance: 76, actorClearance: 26
+} as const;
+
+/** 白天敌情使用当前角色。已开打的夜晚根据快照选择角色和说明。 */
+export function enemyPreview(kind: EnemyKind, floatface: boolean) {
+    return kind === FLOATFACE_BOSS.kind && floatface ? FLOATFACE_BOSS : { ...ENEMIES[kind], art: kind };
+}
 /** 新夜怪物的正常移速和单次撞门伤害。移速以地图单位/实际秒记录，按 1.0.230 首夜无词缀基础节奏减两成；撞门取各敌种开放波的既有伤害。用于全部新夜和首领召唤，旧夜仍按存档曲线。 */
 export const FIXED_ENEMY_MOTION = {
     enemy_raider: { speed: 69.75, gate: 4 },

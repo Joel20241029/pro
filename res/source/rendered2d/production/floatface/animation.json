@@ -1,0 +1,319 @@
+{
+  "name": "歪门脸",
+  "facing": "front",
+  "animations": {
+    "hover": {
+      "frames": [
+        "floatface_hover_00",
+        "floatface_hover_01",
+        "floatface_hover_02",
+        "floatface_hover_03",
+        "floatface_hover_04",
+        "floatface_hover_05"
+      ],
+      "frameMs": [
+        150,
+        150,
+        150,
+        150,
+        150,
+        150
+      ],
+      "loop": true
+    },
+    "cast": {
+      "frames": [
+        "floatface_cast_rest",
+        "floatface_cast_target",
+        "floatface_cast_windup",
+        "floatface_cast_release",
+        "floatface_cast_recoil",
+        "floatface_cast_settle"
+      ],
+      "frameMs": [
+        100,
+        330,
+        160,
+        100,
+        110,
+        140
+      ],
+      "loop": false,
+      "releaseFrame": 3
+    },
+    "vanish": {
+      "frames": [
+        "floatface_vanish_00",
+        "floatface_vanish_01",
+        "floatface_vanish_02",
+        "floatface_vanish_03"
+      ],
+      "frameMs": [
+        100,
+        125,
+        120,
+        75
+      ],
+      "loop": false
+    },
+    "arrive": {
+      "frames": [
+        "floatface_arrive_00",
+        "floatface_arrive_01",
+        "floatface_arrive_02",
+        "floatface_arrive_03"
+      ],
+      "frameMs": [
+        90,
+        110,
+        195,
+        175
+      ],
+      "loop": false
+    }
+  },
+  "sprites": {
+    "floatface_cast_rest": {
+      "file": "frames/floatface_cast_rest.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchorPx": [
+        192,
+        350
+      ]
+    },
+    "floatface_cast_target": {
+      "file": "frames/floatface_cast_target.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchorPx": [
+        192,
+        350
+      ]
+    },
+    "floatface_cast_windup": {
+      "file": "frames/floatface_cast_windup.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchorPx": [
+        192,
+        350
+      ]
+    },
+    "floatface_cast_release": {
+      "file": "frames/floatface_cast_release.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchorPx": [
+        192,
+        350
+      ]
+    },
+    "floatface_cast_recoil": {
+      "file": "frames/floatface_cast_recoil.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchorPx": [
+        192,
+        350
+      ]
+    },
+    "floatface_cast_settle": {
+      "file": "frames/floatface_cast_settle.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchorPx": [
+        192,
+        350
+      ]
+    },
+    "floatface_hover_00": {
+      "file": "frames/floatface_hover_00.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchorPx": [
+        192,
+        350
+      ]
+    },
+    "floatface_hover_01": {
+      "file": "frames/floatface_hover_01.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchorPx": [
+        192,
+        350
+      ]
+    },
+    "floatface_hover_02": {
+      "file": "frames/floatface_hover_02.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchorPx": [
+        192,
+        350
+      ]
+    },
+    "floatface_hover_03": {
+      "file": "frames/floatface_hover_03.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchorPx": [
+        192,
+        350
+      ]
+    },
+    "floatface_hover_04": {
+      "file": "frames/floatface_hover_04.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchorPx": [
+        192,
+        350
+      ]
+    },
+    "floatface_hover_05": {
+      "file": "frames/floatface_hover_05.png",
+      "size": [
+        384,
+        384
+      ],
+      "anchorPx": [
+        192,
+        350
+      ]
+    },
+    "floatface_vanish_00": {
+      "file": "frames/floatface_vanish_00.png",
+      "size": [
+        352,
+        306
+      ],
+      "anchorPx": [
+        176,
+        245
+      ]
+    },
+    "floatface_vanish_01": {
+      "file": "frames/floatface_vanish_01.png",
+      "size": [
+        352,
+        306
+      ],
+      "anchorPx": [
+        176,
+        245
+      ]
+    },
+    "floatface_vanish_02": {
+      "file": "frames/floatface_vanish_02.png",
+      "size": [
+        352,
+        306
+      ],
+      "anchorPx": [
+        176,
+        245
+      ]
+    },
+    "floatface_vanish_03": {
+      "file": "frames/floatface_vanish_03.png",
+      "size": [
+        352,
+        306
+      ],
+      "anchorPx": [
+        176,
+        245
+      ]
+    },
+    "floatface_arrive_00": {
+      "file": "frames/floatface_arrive_00.png",
+      "size": [
+        352,
+        306
+      ],
+      "anchorPx": [
+        176,
+        245
+      ]
+    },
+    "floatface_arrive_01": {
+      "file": "frames/floatface_arrive_01.png",
+      "size": [
+        352,
+        306
+      ],
+      "anchorPx": [
+        176,
+        245
+      ]
+    },
+    "floatface_arrive_02": {
+      "file": "frames/floatface_arrive_02.png",
+      "size": [
+        352,
+        306
+      ],
+      "anchorPx": [
+        176,
+        245
+      ]
+    },
+    "floatface_arrive_03": {
+      "file": "frames/floatface_arrive_03.png",
+      "size": [
+        352,
+        306
+      ],
+      "anchorPx": [
+        176,
+        245
+      ]
+    },
+    "floatface_target_mark": {
+      "file": "frames/floatface_target_mark.png",
+      "size": [
+        136,
+        136
+      ],
+      "anchorPx": [
+        68,
+        105
+      ]
+    },
+    "floatface_shadow": {
+      "file": "frames/floatface_shadow.png",
+      "size": [
+        176,
+        80
+      ],
+      "anchorPx": [
+        88,
+        40
+      ]
+    }
+  }
+}

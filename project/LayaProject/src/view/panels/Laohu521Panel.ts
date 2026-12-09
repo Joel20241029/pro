@@ -1,6 +1,6 @@
 import { LAOHU521, type LaohuSymbol } from "../../config/Laohu521Config";
 import type { GameState } from "../../game/GameState";
-import { isPaidLaohu, laohuCoins, newLaohuReceipt, type LaohuReels } from "../../game/Laohu521";
+import { isPaidLaohu, laohuReceiptCoins, newLaohuReceipt, type LaohuReels } from "../../game/Laohu521";
 import { actionHintsBlocked } from "../ActionHints";
 import { bindButtonClick } from "../ButtonFeedback";
 import type { PanelHelpText } from "../PanelHelp";
@@ -24,9 +24,8 @@ const IDLE: LaohuReels = ["bra", "socks", "slippers"];
 const HELP: PanelHelpText = [
     { title: "点桌面的鼠标开机", body: "三轮一起转，余额够可继续。",
         coinAmounts: [`每局 ${LAOHU521.price}`] },
-    { title: "停稳后看中间一排", body: "按三个图案自动结算，奖励到账。",
-        rewards: [`三图各异 ${LAOHU521.reward.distinct}`, `两图相同 ${LAOHU521.reward.pair}`] },
-    { title: "", body: "", rewards: [`普通三连 ${LAOHU521.reward.triple}`, `二百三连 ${LAOHU521.reward.jackpot}`] }
+    { title: "停稳后看中间一排", body: "三个图案相同才中奖，自动到账。",
+        rewards: [`普通三连 ${LAOHU521.reward.triple}`, `二百三连 ${LAOHU521.reward.jackpot}`] }
 ];
 
 function center(ctx: PanelContext, parent: Laya.Sprite, value: string, x: number, y: number, w: number, h: number,
@@ -114,11 +113,13 @@ export function drawLaohu521Panel(ctx: PanelContext, state: GameState, panel: Pa
     const rolling = !!motion && motion.started !== undefined;
     const blocked = actionHintsBlocked(ctx.game) || state.phase !== "DAY";
     const payout = panel.laohuPayout;
-    const confirmed = !!payout && newLaohuReceipt(payout.before, receipt);
     const current = receipt?.reels ?? IDLE;
-    const reward = receipt && laohuCoins(receipt.reels);
+    const reward = receipt ? laohuReceiptCoins(receipt) : 0;
+    const confirmed = !!payout && newLaohuReceipt(payout.before, receipt);
+    const collecting = confirmed && reward > 0;
+    if (confirmed && !rolling && reward === 0) delete panel.laohuPayout;
     const jackpot = reward === LAOHU521.reward.jackpot;
-    const matched = current.map((symbol, i) => !!receipt && current.some((other, j) => i !== j && symbol === other));
+    const matched = current.map((symbol, i) => reward > 0 && current.some((other, j) => i !== j && symbol === other));
     const scale = Math.min(1, (availableHeight - 18) / L.height);
     const box = ctx.modal(LAOHU521.title, "", true, { width: L.width * scale, height: L.height * scale, hideHeading: true }, HELP);
     const root = new Laya.Sprite().size(L.width, L.height).scale(scale, scale);
@@ -183,12 +184,12 @@ export function drawLaohu521Panel(ctx: PanelContext, state: GameState, panel: Pa
     const mouseHit = root.addChild(new Laya.Sprite().pos(mouse.x, mouse.y).size(mouse.w, mouse.h));
     mouseHit.name = "LaohuMouse";
     const mouseFace = mouseHit.addChild(new Laya.Sprite().size(mouse.w, mouse.h));
-    const startReady = !waiting && !rolling && !confirmed && !blocked && affordable;
+    const startReady = !waiting && !rolling && !collecting && !blocked && affordable;
     mouseFace.graphics.drawEllipse(mouse.w / 2, 69, 64, 23, startReady ? "#77e8d4" : "#c8a473", null, 0);
     ctx.ui.image(mouseFace, "laohu521_mouse", 0, 2, mouse.w, 97);
     mouseFace.graphics.drawRoundRect(10, 95, mouse.w - 20, 31, 15, 15, 15, 15,
         startReady ? "#e9fff2" : "#fff2cf", startReady ? "#64bdaf" : "#d1aa69", 2);
-    const mouseStatus = center(ctx, mouseFace, rolling ? "转动中" : waiting || confirmed ? "待结算" : affordable ? "点击开转" : "余额不足",
+    const mouseStatus = center(ctx, mouseFace, rolling ? "转动中" : waiting || collecting ? "待结算" : affordable ? "点击开转" : "余额不足",
         0, 94, mouse.w, 32, 22);
     if (startReady) bindButtonClick(mouseHit, () => {
         panel.laohuMotion = { before: receipt, from: current };
@@ -205,13 +206,18 @@ export function drawLaohu521Panel(ctx: PanelContext, state: GameState, panel: Pa
         }, C.gold, 54, !blocked);
     } else {
         const received = !rolling && !!receipt;
-        const title = received ? (jackpot ? "二百三连 · 已到账" : "本局已到账") : "三张二百 · 大奖";
         root.graphics.drawRoundRect(30, footer - 4, 562, 55, 18, 18, 18, 18, "#f5e8bf", "#c5a670", 2);
-        ctx.ui.image(root, ART.erbai, 48, footer + 1, 49, 45);
-        center(ctx, root, title, 99, footer, 284, 47);
-        const coin = ctx.ui.iconValue(root, "icon_coin", received ? `+${reward}` : String(LAOHU521.reward.jackpot),
-            363, footer, 207, 46, C.ink, 26);
-        if (received && confirmed && onCollect) {
+        let coin: Laya.Sprite | undefined;
+        if (received && reward === 0) {
+            center(ctx, root, "本局未中奖", 48, footer, 526, 47);
+        } else {
+            const title = received ? (jackpot ? "二百三连 · 已到账" : "本局已到账") : "三张二百 · 大奖";
+            ctx.ui.image(root, ART.erbai, 48, footer + 1, 49, 45);
+            center(ctx, root, title, 99, footer, 284, 47);
+            coin = ctx.ui.iconValue(root, "icon_coin", received ? `+${reward}` : String(LAOHU521.reward.jackpot),
+                363, footer, 207, 46, C.ink, 26);
+        }
+        if (received && collecting && coin && onCollect) {
             const launch = () => {
                 if (!coin.displayedInStage || ctx.current !== panel || panel.laohuPayout !== payout) {
                     Laya.timer.clear(coin, launch);
@@ -221,7 +227,7 @@ export function drawLaohu521Panel(ctx: PanelContext, state: GameState, panel: Pa
                 if (!box.mouseEnabled || ctx.game.saves.pending) return;
                 Laya.timer.clear(coin, launch);
                 delete panel.laohuPayout;
-                onCollect(coin, reward!, jackpot);
+                onCollect(coin, reward, jackpot);
             };
             Laya.timer.frameLoop(1, coin, launch);
             root.once(Laya.Event.UNDISPLAY, root, () => Laya.timer.clear(coin, launch));

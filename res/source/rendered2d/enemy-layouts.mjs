@@ -9,7 +9,9 @@ export const enemyMotionProfiles = {
     enemy_disruptor: {foot:84,stride:28,walkFrames:4}, enemy_chief: {foot:86,stride:24,walkFrames:6},
     enemy_commander: {foot:86,stride:12,walkFrames:6}, enemy_wolfking: {foot:86,stride:10,walkFrames:6},
     enemy_tuskking: {foot:86,stride:20}, enemy_shaman: {foot:86,stride:24},
-    enemy_button_rabbit: {foot:84,stride:42,walkFrames:4}
+    enemy_button_rabbit: {foot:84,stride:42,walkFrames:4},
+    // 悬浮身体在原生帧上抬高，按固定战斗步换帧，接地影留在统一的投影脚点。
+    enemy_floatface: {foot:86,stride:9,walkFrames:6}
 };
 /** 独立接地影在96单位动画根画布内，始终位于所有Frame之前。
  * 复用shadow_actor母画布实测Alpha中心(98.56,140.46)/192；保持1.0.24宽度、压扁比例和透明度。
@@ -17,7 +19,8 @@ export const enemyMotionProfiles = {
  */
 export const enemyContactShadow = { frame: 'shadow_actor', centerX: 98.56 / 192, centerY: 140.46 / 192, heightRatio: .6, alpha: .5 };
 const shadowWidths = { enemy_raider: .48, enemy_runner: .4, enemy_armored: .48, enemy_boar: .62, enemy_disruptor: .44,
-    enemy_chief: .47, enemy_commander: .56, enemy_wolfking: .62, enemy_tuskking: .66, enemy_shaman: .56, enemy_button_rabbit: .50 };
+    enemy_chief: .47, enemy_commander: .56, enemy_wolfking: .62, enemy_tuskking: .66, enemy_shaman: .56,
+    enemy_button_rabbit: .50, enemy_floatface: .54 };
 /** 原生制作种子使用的固定底层节点；导出读取编辑器保存的节点，运行不重复计算这份布局。 */
 export function productionEnemyShadow(kind) {
     // Laya原生序列化将Sprite矩形取整；先固定整数尺寸，再将Alpha中心贴足底，误差最多半个画布单位。
@@ -35,6 +38,7 @@ const profiles = {
     enemy_button_rabbit: {"poses":Array.from({length:4},()=>[0,0,48,20,48,46])},
     enemy_commander: {"poses":Array.from({length:6},()=>[0,0,48,17,48,46])},
     enemy_wolfking: {"poses":Array.from({length:6},()=>[0,0,48,34,48,53])},
+    enemy_floatface: {"poses":Array.from({length:6},()=>[0,-10,48,18,48,35])},
     enemy_tuskking: {"poses":[[0,0,48,50,48,24],[0,0,48,50,48,24],[0,0,48,49,48,23],[0,0,48,50,48,24],[0,0,48,50,48,24],[0,0,48,50,48,24],[0,0,48,49,48,23],[0,0,48,50,48,24]]},
     enemy_shaman: {"poses":[[0,0,48,30,48,50],[0,0,48,30,48,50],[0,0,48,29,48,49],[0,0,48,30,48,50],[0,0,48,30,48,50],[0,0,48,30,48,50],[0,0,48,29,48,49],[0,0,48,30,48,50]]},
 };

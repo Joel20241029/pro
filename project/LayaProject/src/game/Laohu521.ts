@@ -4,6 +4,8 @@ import { earnCoins, requireRule, spend } from "./VillageStateOps";
 
 export type LaohuReels = readonly [LaohuSymbol, LaohuSymbol, LaohuSymbol];
 export type LaohuAction = { type: "start" } | { type: "claimLegacy" };
+/** 521早期免费局和三连规则上线前的付费局都使用这一档，供旧回执和旧待领奖读取。 */
+const LEGACY_REWARD = { distinct: 5, pair: 15, triple: 30, jackpot: 60 } as const;
 interface LegacyLaohuRound {
     date: string;
     plays: number;
@@ -14,6 +16,7 @@ interface PaidLaohuRound {
     kind: "paid";
     serial: number;
     reels: LaohuReels;
+    rewardRule?: typeof LAOHU521.rewardRule;
 }
 export type LaohuRound = LegacyLaohuRound | PaidLaohuRound;
 
@@ -28,10 +31,15 @@ export function newLaohuReceipt(before: LaohuRound | undefined, after: LaohuRoun
         after.date === before.date && after.plays === before.plays;
 }
 
-export function laohuCoins([left, middle, right]: LaohuReels) {
-    const reward = LAOHU521.reward;
+export function laohuCoins([left, middle, right]: LaohuReels,
+    reward: Record<keyof typeof LAOHU521.reward, number> = LAOHU521.reward) {
     if (left === middle && middle === right) return left === "erbai" ? reward.jackpot : reward.triple;
     return left === middle || middle === right || left === right ? reward.pair : reward.distinct;
+}
+
+export function laohuReceiptCoins(receipt: LaohuRound) {
+    const current = isPaidLaohu(receipt) && receipt.rewardRule === LAOHU521.rewardRule;
+    return laohuCoins(receipt.reels, current ? LAOHU521.reward : LEGACY_REWARD);
 }
 
 export function playLaohu(state: GameState, action: LaohuAction, random = Math.random) {
@@ -40,7 +48,7 @@ export function playLaohu(state: GameState, action: LaohuAction, random = Math.r
     const receipt = state.laohu521;
     if (action.type === "claimLegacy") {
         requireRule(receipt && !isPaidLaohu(receipt) && !receipt.settled, "上一局已经结算");
-        earnCoins(state, laohuCoins(receipt.reels));
+        earnCoins(state, laohuReceiptCoins(receipt));
         state.laohu521 = { ...receipt, settled: true };
         return;
     }
@@ -53,5 +61,5 @@ export function playLaohu(state: GameState, action: LaohuAction, random = Math.r
     const reels: LaohuReels = [draw(), draw(), draw()];
     earnCoins(wallet, laohuCoins(reels));
     state.coins = wallet.coins;
-    state.laohu521 = { kind: "paid", serial, reels };
+    state.laohu521 = { kind: "paid", serial, reels, rewardRule: LAOHU521.rewardRule };
 }

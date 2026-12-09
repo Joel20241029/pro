@@ -2,7 +2,7 @@ import { FEEDBACK, TOWER_IMPACT, TOWER_IMPACT_SCALE } from "./config/FeedbackCon
 import { Enemy } from "../game/BattleSimulation";
 import { EnemyKind } from "../config/EnemyConfig";
 import { SpriteFrames } from "./SpriteFrames";
-import { ENEMY_LOOKS } from "./config/EnemyVisualConfig";
+import { ENEMY_LOOKS, type EnemyArtKind } from "./config/EnemyVisualConfig";
 import { SPICED_TOWER_FLASH, type ZhouLoveCue } from "./CombatPresentation";
 import { DRAGON_POISON } from "../config/TacticConfig";
 import { drawUiGlyph } from "./UiGlyphs";
@@ -30,12 +30,13 @@ export function lizardActionPose(art: SpriteFrames, enemy: Enemy, tick: number, 
     if (tick < charge.dash) return { dash: false, body: "enemy_taro_windup_00" };
     return { dash: true, body: art.frameId("enemy_taro_dash", (tick - charge.dash) * RULE.step / normalPace) };
 }
-export type EnemyActionPose = { body: string; dash?: boolean };
+export type EnemyActionPose = { body: string; dash?: boolean; art?: EnemyArtKind };
 /** 少量贴地砂尘只跟随冲锋动作，坐标为现行96单位怪物画布。 */
 const LIZARD_DUST = { fill: "rgba(248,206,136,.66)", shadow: "rgba(192,129,56,.36)", gap: 34, lift: 8, trailLift: 53 } as const;
 export function enemyImpactLift(art: SpriteFrames, enemy: Enemy, action?: EnemyActionPose): number {
-    const definition = art.enemyLayouts[enemy.kind];
-    const scale = ENEMY_LOOKS[enemy.kind].size / definition.canvas;
+    const kind = action?.art ?? enemy.kind;
+    const definition = art.enemyLayouts[kind];
+    const scale = ENEMY_LOOKS[kind].size / definition.canvas;
     const index = Math.floor(enemy.walkDistance / (definition.stride * scale) * definition.frames.length) % definition.frames.length;
     const frame = definition.frames[index], bounds = art.contentBounds(action?.body ?? frame.body);
     const bodyY = frame.y + (bounds.trimOffset.y + bounds.rect.h * BODY_CONTACT_RATIO) * definition.canvas / bounds.sourceSize.h;
@@ -71,13 +72,14 @@ export class EnemyVisuals {
     }
     draw(kind: EnemyKind, seed: number, walkDistance: number, mirror: boolean, flashing = false, death?: { scaleY: number; alpha: number }, shake = 0, mindTime?: number, love?: ZhouLoveCue, poisoned = false, burstAge?: number, frosted = false, patrolImpactAge?: number, patrolAir?: { lift: number; degrees: number; ceiling?: { nominal: number; space: number } }, heroImpactAge?: number, electric?: { paralyzed: boolean; age?: number }, spiced = false,
         zhaiyi?: { stenchTime?: number; weakened: boolean }, deliverySlow = false, spiceFlashAge?: number, depthScale = 1, action?: EnemyActionPose) {
-        const definition = this.art.enemyLayouts[kind], look = ENEMY_LOOKS[kind];
+        const artKind = action?.art ?? kind;
+        const definition = this.art.enemyLayouts[artKind], look = ENEMY_LOOKS[artKind];
         if (!definition) throw new Error("未声明的怪物布局：" + kind);
         const baseScale = look.size / definition.canvas, scale = baseScale * depthScale;
         const index = Math.floor(walkDistance / (definition.stride * baseScale) * definition.frames.length) % definition.frames.length;
         const walking = definition.frames[index];
         const frame = action ? { ...walking, body: action.body } : walking;
-        const key = `${kind}:${frame.body}:${flashing}`;
+        const key = `${artKind}:${frame.body}:${flashing}`;
         // 复用节点必须在缓存提前返回前恢复透明度/高度，尸体不能污染下一个活怪。
         this.node.scale(mirror ? -scale : scale, scale * (death ? death.scaleY : 1));
         this.node.alpha = death ? death.alpha : 1;

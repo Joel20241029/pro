@@ -33,6 +33,7 @@ import { BattleSimulation, type Enemy } from "../game/BattleSimulation";
 import { nanlouActionPose, NanlouVisuals } from "./NanlouVisuals";
 import { princessActionPose, PrincessVisuals } from "./PrincessVisuals";
 import { stumpActionPose } from "./StumpMudVisuals";
+import { floatfaceActionPose, FloatfaceVisuals } from "./FloatfaceVisuals";
 import { centeredSixTowerRoad, enemyPoint, spreadStraightRoad, type BattleRoad } from "../game/BattleRoad";
 import { deliveryEnemySlow } from "../game/DeliverySortie";
 import { gateCapacity } from "../game/Growth";
@@ -165,6 +166,7 @@ export class VillageWorld {
     private readonly towerDisrupt = new TowerDisruptEffects(this.world);
     private readonly nanlouVisuals = new NanlouVisuals(this.world, this.art);
     private readonly princessVisuals = new PrincessVisuals(this.world, this.art);
+    private readonly floatfaceVisuals = new FloatfaceVisuals(this.world, this.art);
     private shield: GateShieldEffects;
     private summon: SummonChargeVisuals;
     private lastBattle: BattleSimulation | null = null;
@@ -574,9 +576,11 @@ export class VillageWorld {
         const toss = presentation?.nanlouToss;
         const charm = presentation?.princessCharm;
         const mud = presentation?.stumpMud;
+        const face = presentation?.floatfaceShift;
         const enemyAction = (enemy: Enemy) => presentation &&
             (toss && nanlouActionPose(enemy, presentation, toss) || charm && princessActionPose(enemy, charm) ||
                 mud && stumpActionPose(enemy, mud) ||
+                face && floatfaceActionPose(this.art, enemy, presentation.tick - 1, presentation, face) ||
                 lizardActionPose(this.art, enemy, presentation.tick - 1, presentation.normalPace));
         const events = this.game.takeCombatFeedback();
         this.feedback.sync(presentation, events);
@@ -590,6 +594,7 @@ export class VillageWorld {
         this.enemies.forEach(n => n.visible = false);
         this.nanlouVisuals.clear();
         this.princessVisuals.clear();
+        this.floatfaceVisuals.clear();
         this.actorShadows.forEach(n => n.visible = false);
         this.qualityRings.forEach(({ plane }) => plane.visible = false);
         this.projectileVisuals.clear();
@@ -861,7 +866,7 @@ export class VillageWorld {
                 n.visible = true;
                 n.name = `enemy:${e.seq}`;
                 this.enemyVisuals[i].draw(e.kind, e.appearanceSeed, e.walkDistance,
-                    this.art.enemyMirror(e.kind, battleScreenX(this.layout, ahead.x, ahead.y) - screen.x),
+                    !e.floatface && this.art.enemyMirror(e.kind, battleScreenX(this.layout, ahead.x, ahead.y) - screen.x),
                     this.feedback.flashing(e.seq), this.feedback.deathPose(e.seq), this.feedback.hitShake(e.seq), mindTime,
                     this.feedback.zhouLoveCue(e.seq), e.hp > 0 && presentation.isPoisoned(e.seq), this.feedback.burstAge(e.seq),
                     e.hp > 0 && e.slowTicks > 0 && this.feedback.frosted(e.seq),
@@ -930,6 +935,11 @@ export class VillageWorld {
                 this.heroVisuals.body, this.songLeiVisuals.body, this.deliveryVisuals.body, this.zhaoVisuals.body,
                 this.ernanVisuals.body, this.zhaiyiVisuals.body, this.erbaiVisuals.body, this.xuchaoVisuals.body,
                 this.longlongVisuals.body, this.zhouboVisuals.body, this.mingboVisuals.body, this.mengzhaoyiVisuals.body]));
+        }
+        if (face && presentation && !presentation.outcome && this.art.ready("night")) {
+            depth.push(...this.floatfaceVisuals.update(presentation, face, this.layout, [
+                heroDepth, songLeiDepth, deliveryDepth, zhaoDepth, ernanDepth, zhaiyiDepth, erbaiDepth,
+                xuchaoDepth, longlongDepth, zhouboDepth, mingboDepth, mengzhaoyiDepth]));
         }
         if (battle?.scheduler && !battle.outcome) {
             this.restBadges.update(battle.scheduler, [this.heroVisuals.body, this.songLeiVisuals.body,

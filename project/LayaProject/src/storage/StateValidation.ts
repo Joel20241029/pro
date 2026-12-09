@@ -8,7 +8,7 @@ import { isSixTowerRoad, isStraightRoad, roadFor } from "../game/BattleRoad";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { XUCHAO, XUCHAO_FIELD_SUMMON, XUCHAO_PREVIOUS_RULES, XUCHAO_RULES, isXuchaoRules } from "../config/XuchaoHeroConfig";
 import { NIGHT_PACE, PERCENT_COMBAT_RULES, isPercentCombatRules } from "../config/RuleConfig";
-import { BUTTON_RABBIT_KIND, ENDLESS_ENEMY_HEALTH, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, STUMP_BOSS } from "../config/EnemyConfig";
+import { BUTTON_RABBIT_KIND, ENDLESS_ENEMY_HEALTH, FLOATFACE_BOSS, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, STUMP_BOSS } from "../config/EnemyConfig";
 import { ERBAI } from "../config/ErbaiHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { HERO_BALANCE, ZHAO, ZHAO_RETURN, ZHAO_SLOW_RETURN, ZHAO_OUTLET_RETURN } from "../config/ZhaoHeroConfig";
@@ -125,7 +125,8 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
         check(laohu && Array.isArray(laohu.reels) && laohu.reels.length === 3 &&
             [...laohu.reels].every(symbol => LAOHU521.symbols.includes(symbol)), "521存档无效");
         // 1.1.0017–1.1.0019 每个设备自然日记录至多两次免费开机。
-        check("kind" in laohu ? laohu.kind === "paid" && int(laohu.serial, 1) :
+        check("kind" in laohu ? laohu.kind === "paid" && int(laohu.serial, 1) &&
+            (laohu.rewardRule === undefined || laohu.rewardRule === LAOHU521.rewardRule) :
             validGiftDate(laohu.date) && int(laohu.plays, 1, 2) &&
             typeof laohu.settled === "boolean", "521存档无效");
     }
@@ -285,6 +286,10 @@ export function validateState(s: GameState, migratingLegacyNight = false) {
         check(s.night.stumpBossRules === undefined || s.night.stumpBossRules === STUMP_BOSS.rule &&
             s.wave!.rhythm === WAVE_RHYTHM.cardTuned && s.night.enemyMovementRules === REDUCED_ENEMY_MOVEMENT.rule &&
             s.wave!.entries.some(enemy => enemy.kind === STUMP_BOSS.kind), "本夜泥根桩快照无效");
+        check(s.night.floatfaceBossRules === undefined || s.night.floatfaceBossRules === FLOATFACE_BOSS.rule &&
+            s.wave!.rhythm === WAVE_RHYTHM.cardTuned && s.night.enemyMovementRules === REDUCED_ENEMY_MOVEMENT.rule &&
+            (!s.night.activeHero && !s.night.activeHeroes?.length || s.night.heroFieldRules === HERO_FIELD.skillTacticsRules) &&
+            s.wave!.entries.some(enemy => enemy.kind === FLOATFACE_BOSS.kind), "本夜歪门脸快照无效");
         if (s.night.activeHero !== undefined)
             check(heroAvailable(s, s.night.activeHero) && s.night.heroSortie === undefined && s.night.deliveryHero === undefined, "本夜出战英雄快照无效");
         if (s.night.activeHeroes !== undefined || s.night.heroTeamRules !== undefined) {

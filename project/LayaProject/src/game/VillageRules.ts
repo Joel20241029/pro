@@ -5,7 +5,7 @@ import { LONGLONG, LONGLONG_DANCE } from "../config/LonglongHeroConfig";
 import { SPRING_ROAD_V2 } from "../config/SpringRoadConfig";
 import { STRAIGHT_ROAD_V5, STRAIGHT_ROAD_V7 } from "../config/StraightRoadConfig";
 import { isStraightNight, usesSlowSiege, usesSustainedCombat, WAVE_RHYTHM } from "../config/DefenseConfig";
-import { ENDLESS_ENEMY_HEALTH, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, STUMP_BOSS } from "../config/EnemyConfig";
+import { ENDLESS_ENEMY_HEALTH, FLOATFACE_BOSS, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, STUMP_BOSS } from "../config/EnemyConfig";
 import { NIGHT_PACE, PERCENT_COMBAT_RULES } from "../config/RuleConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { XUCHAO, XUCHAO_FIELD_SUMMON, XUCHAO_RULES } from "../config/XuchaoHeroConfig";
@@ -426,6 +426,7 @@ export function applyCommand(s: GameState, c: Command) {
                 if (s.wave.entries.some(enemy => enemy.kind === NANLOU_BOSS.kind)) s.night.nanlouBossRules = NANLOU_BOSS.rule;
                 if (s.wave.entries.some(enemy => enemy.kind === PRINCESS_BOSS.kind)) s.night.princessBossRules = PRINCESS_BOSS.rule;
                 if (s.wave.entries.some(enemy => enemy.kind === STUMP_BOSS.kind)) s.night.stumpBossRules = STUMP_BOSS.rule;
+                if (s.wave.entries.some(enemy => enemy.kind === FLOATFACE_BOSS.kind)) s.night.floatfaceBossRules = FLOATFACE_BOSS.rule;
             }
             if (heroes.includes(HERO.actorId)) s.night.zhizhuoWhirl = ZHIZHUO_WHIRL.rules;
             if (heroes.includes(SONGLEI.actorId)) s.night.songleiStrike = SONGLEI.singleStrike.rule;

@@ -128,7 +128,8 @@ export class MengzhaoyiSortie implements FieldActor {
             if (target) {
                 target.enemy.hp -= egg.damage;
                 result = { type: "mengzhaoyiHit", at: target.at, hurt: [{ ...target.enemy }], tick, source: "egg" };
-                if (!order?.charmed && !this.totem && !this.pendingTotem && this.random.range(100) < T.chance) this.plant(tick);
+                if (!order?.charmed && !order?.returningFromTeleport && !this.totem && !this.pendingTotem &&
+                    this.random.range(100) < T.chance) this.plant(tick);
             }
         }
         if (!order?.charmed && this.attack && tick < this.attack.finish) {

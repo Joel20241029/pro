@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-12-09T10:34:35.458Z",
-  "runtimeAssetCount": 884,
+  "generatedAt": "2026-12-09T11:26:59.789Z",
+  "runtimeAssetCount": 905,
   "reserveAssetCount": 53,
-  "animationCount": 118,
-  "animationFrames": 692,
+  "animationCount": 120,
+  "animationFrames": 704,
   "categoryStats": {
     "enemies": {
-      "count": 84,
-      "bytes": 2351797,
-      "runtime": 84,
+      "count": 96,
+      "bytes": 4045127,
+      "runtime": 96,
       "reserve": 0
     },
     "effects": {
-      "count": 84,
-      "bytes": 1300730,
-      "runtime": 84,
+      "count": 93,
+      "bytes": 1713502,
+      "runtime": 93,
       "reserve": 0
     },
     "characters": {
@@ -141,20 +141,30 @@
       "id": "enemies_0",
       "path": "atlases/enemies_0.png",
       "runtimeFile": "enemies/enemies_0.png",
-      "width": 896,
-      "height": 1024,
-      "bytes": 1613014,
-      "sha256": "3c722c6dd33eb71909a1c120feef4ed849062d35827759e22874ba66363f5633",
+      "width": 1024,
+      "height": 896,
+      "bytes": 1327312,
+      "sha256": "f266f913febed4e21177eb42bd14a552380ebc308efd7d301378105b94d75f6e",
       "group": "enemies"
     },
     {
       "id": "enemies_1",
       "path": "atlases/enemies_1.png",
       "runtimeFile": "enemies/enemies_1.png",
-      "width": 896,
-      "height": 467,
-      "bytes": 487060,
-      "sha256": "f0a1df879cc5371094326472261da68075c4b8cf399cfa3847cdf59b0cc2b374",
+      "width": 1024,
+      "height": 896,
+      "bytes": 1385512,
+      "sha256": "6e0e53f5917e7a58136570579a16558a04eb7cc65ca6e9c1ab8ac1279543a43e",
+      "group": "enemies"
+    },
+    {
+      "id": "enemies_2",
+      "path": "atlases/enemies_2.png",
+      "runtimeFile": "enemies/enemies_2.png",
+      "width": 815,
+      "height": 895,
+      "bytes": 1082806,
+      "sha256": "01c73cbaf23945d31bf5548e3a73229317b3cdeae5ef53f10f244dd398b0a4d7",
       "group": "enemies"
     },
     {
@@ -211,20 +221,20 @@
       "id": "night_effects_0",
       "path": "atlases/night_effects_0.png",
       "runtimeFile": "effects/night_effects_0.png",
-      "width": 768,
-      "height": 1024,
-      "bytes": 577102,
-      "sha256": "0c3bfcc0ca89d37a58fdedb4f961fe1e5df479e5c449c664bb3d9e4c5378d3b6",
+      "width": 1024,
+      "height": 895,
+      "bytes": 801474,
+      "sha256": "9da1cbebc3fc26055e9e895b1aa92185eb9272b4647853e71eedffa391f73d3b",
       "group": "night_effects"
     },
     {
       "id": "night_effects_1",
       "path": "atlases/night_effects_1.png",
       "runtimeFile": "effects/night_effects_1.png",
-      "width": 766,
-      "height": 659,
-      "bytes": 657403,
-      "sha256": "7a8ca965ac10e06e30189ae2352d5ef94ac0e23b6c7ae01697d67f2061c7db47",
+      "width": 824,
+      "height": 896,
+      "bytes": 854223,
+      "sha256": "99d242f7739a554eee648ae5d372b75c96c0fc937e40918f8e7382435ff3e0f5",
       "group": "night_effects"
     },
     {
@@ -349,21 +359,21 @@
     }
   ],
   "packing": {
-    "sourceCanvasPixels": 24576390,
-    "atlasContentPixels": 12311226,
-    "savedContentPixels": 12265164,
-    "savedContentPercent": 49.91,
-    "trimmedAssetCount": 832,
+    "sourceCanvasPixels": 27226054,
+    "atlasContentPixels": 13699729,
+    "savedContentPixels": 13526325,
+    "savedContentPercent": 49.68,
+    "trimmedAssetCount": 853,
     "alphaThreshold": 0,
     "nineSlicePreserved": true,
     "paddingPerSide": 2
   },
   "selectedRuntime": {
     "mode": "atlas_plus_audio",
-    "atlasImageBytes": 17642190,
-    "metadataBytes": 260160,
+    "atlasImageBytes": 19758938,
+    "metadataBytes": 264654,
     "audioBytes": 186043,
-    "totalBytes": 18088393,
+    "totalBytes": 20209635,
     "files": [
       "bundles/map/frames.bin",
       "bundles/characters/animations.bin",
@@ -395,6 +405,7 @@
       "bundles/enemies/animations.bin",
       "bundles/enemies/enemies_0.png",
       "bundles/enemies/enemies_1.png",
+      "bundles/enemies/enemies_2.png",
       "bundles/characters/delivery_combat_0.png",
       "bundles/characters/delivery_combat_1.png",
       "bundles/characters/delivery_combat_2.png",
@@ -430,7 +441,7 @@
   "sourceBytes": 49652112,
   "budgetComparison": {
     "villageAtlasImageBytes": 10591734,
-    "nightAtlasImageBytes": 7050456
+    "nightAtlasImageBytes": 9167204
   },
   "limitations": [
     "Atlas content-pixel savings are not identical to PNG byte savings",

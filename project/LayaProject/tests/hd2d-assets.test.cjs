@@ -109,7 +109,7 @@ test('enemy walking frame counts, native ground points and the full source canva
  assert(visibleHeight('enemy_boar','enemy_taro_windup_00')<taro);
  const princess=visibleHeight('enemy_commander');
  assert(princess>taro*1.6 && princess<visibleHeight('enemy_chief'));
- assert.equal(Object.keys(defs).length,Object.keys(ENEMIES).length);for(const [kind,d]of Object.entries(defs)){assert.equal(recipe.animations.enemyNativeFacing[kind],'DOWN');assert.equal(d.frames.length,COMPACT_ENEMY_WALK[kind]??(ENEMIES[kind].boss?8:6));assert.equal(d.frames.length/d.fps,kind==='enemy_chief'||kind==='enemy_wolfking'?1.5:kind==='enemy_commander'?1:kind==='enemy_button_rabbit'?4/9:2/3);assert(d.stride>0);
+ assert.equal(Object.keys(defs).length,Object.keys(ENEMY_LOOKS).length);for(const [kind,d]of Object.entries(defs)){assert.equal(recipe.animations.enemyNativeFacing[kind],'DOWN');assert.equal(d.frames.length,COMPACT_ENEMY_WALK[kind]??(ENEMIES[kind].boss?8:6));assert.equal(d.frames.length/d.fps,kind==='enemy_chief'||kind==='enemy_wolfking'?1.5:kind==='enemy_commander'||kind==='enemy_floatface'?1:kind==='enemy_button_rabbit'?4/9:2/3);assert(d.stride>0);
  const images=d.frames.map(f=>recipe.assets.find(a=>a.id===f.body));assert(images.every(Boolean));
  assert.equal(new Set(images.map(a=>a.provenance.sourceHash)).size,kind==='enemy_commander'?2:1);
  assert.equal(new Set(images.map(a=>a.provenance.outputHash)).size,images.length);
@@ -121,6 +121,7 @@ test('enemy walking frame counts, native ground points and the full source canva
   const lift=a.pivot.y-f.trimOffset.y-h;
   if (/^enemy_frog_walk_0[23]$/.test(a.id)) assert(lift>1 && lift<14);
   else if (a.id==='enemy_stump_walk_00') assert(lift< -5 && lift> -14);
+  else if (kind==='enemy_floatface') assert(lift-d.frames.find(pose=>pose.body===a.id).y*a.height/d.canvas>28);
   else assert(Math.abs(lift)<5);
  }}
 });

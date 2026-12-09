@@ -236,7 +236,7 @@ export class DeliverySortie {
                     this.parkedAt = before;
                     this.parkedForNight = true;
                 }
-                const riding = order.travel && !this.parkedForNight;
+                const riding = order.travel && !order.returningFromTeleport && !this.parkedForNight;
                 this.phase = riding ? order.retreat ? "ridingBack" : "ridingOut" : "fighting";
                 this.walking = false;
                 if (this.position.x !== order.at.x || this.position.y !== order.at.y) {

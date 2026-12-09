@@ -3,6 +3,7 @@ import { ZHOUBO } from "../config/ZhouboHeroConfig";
 import { LONGLONG } from "../config/LonglongHeroConfig";
 import { WAVE_RHYTHM, heroCombatMode, heroPressureAction, straightHeroEffects, type WaveRhythm } from "../config/DefenseConfig";
 import { HERO, SONGLEI } from "../config/HeroConfig";
+import { FLOATFACE_BOSS } from "../config/EnemyConfig";
 import { HERO_FIELD, HERO_REPOSITION, HERO_SKILL_TACTICS, HERO_TACTICS, HERO_TEAM } from "../config/HeroTeamConfig";
 import { DELIVERY_HERO as DELIVERY } from "../config/DeliveryHeroConfig";
 import { ZHAO } from "../config/ZhaoHeroConfig";
@@ -25,7 +26,7 @@ import { HeroFieldTactics, type FieldImpact } from "./HeroFieldTactics";
 type UnitId = HeroChoice | typeof XUCHAO.summon.actorId;
 type Member = { id: UnitId; actor: FieldActor; slot: number; phase: "waiting" | "entering" | "active";
     lastTaskAt?: number; previousFoot?: RoadPoint; travel?: RoadPoint; passedGate?: boolean;
-    anchor?: { at: RoadPoint; since: number }; lastShiftFrom?: RoadPoint };
+    anchor?: { at: RoadPoint; since: number }; lastShiftFrom?: RoadPoint; returningFromTeleport?: true };
 type Intent = { seq: number; at: RoadPoint; hitTick: number; damage: number; score: number; until: number; rescue: boolean;
     impacts?: FieldImpact[]; bonus?: number; hold?: boolean; shift?: true };
 type Frame = { tick: number; targets: readonly HeroTarget[]; thawAt: number; protectedThrough: number; gate: number;
@@ -84,6 +85,48 @@ export class HeroFieldDirector {
     resting(_id: HeroChoice) { return false; }
     get atGate() { return this.members.some(m => m.phase === "entering" && Math.abs(m.actor.position.y - HERO.gateY) <= HERO.gateTriggerDistance); }
 
+    returningFromTeleport(id: HeroChoice) { return this.members.some(m => m.id === id && m.returningFromTeleport); }
+
+    /** 只在已参战英雄身上提交传送。位移打断原索敌意图，英雄的技能对象和冷却继续由原执行器持有。 */
+    relocate(id: HeroChoice, at: RoadPoint, home: boolean) {
+        const member = this.members.find(m => m.id === id && m.phase === "active");
+        if (!member) return;
+        Object.assign(member.actor.position, at);
+        member.previousFoot = { ...at };
+        delete member.travel;
+        delete member.anchor;
+        delete member.lastShiftFrom;
+        delete member.lastTaskAt;
+        if (home) {
+            member.phase = "entering";
+            member.passedGate = false;
+            member.returningFromTeleport = true;
+        }
+        this.intents.delete(id);
+        this.nextPlan = 0;
+    }
+
+    /** 传送只选在出战道路上空出脚点的位置。取战场段内部，避免传到屏外入口。 */
+    relocationPoints(id: HeroChoice, origin: RoadPoint, totem?: RoadPoint) {
+        const result: RoadPoint[] = [];
+        for (const depth of FLOATFACE_BOSS.fieldDepth) {
+            const y = this.road.progressY(this.road.length * depth);
+            const { left, right } = this.road.roadFootprintBounds(y, footprint);
+            for (const lane of FLOATFACE_BOSS.fieldLanes) {
+                const at = { x: left + (right - left) * lane, y };
+                if (distance(origin, at) >= FLOATFACE_BOSS.shiftDistance && (!totem || !crossesTotem(at, at, totem)) &&
+                    !this.members.some(m => m.id !== id && m.phase !== "waiting" &&
+                        distance(m.actor.position, at) < FLOATFACE_BOSS.actorClearance)) result.push(at);
+            }
+        }
+        return result;
+    }
+
+    activeFoot(id: HeroChoice) {
+        const member = this.members.find(m => m.id === id && m.phase === "active");
+        return member && { ...member.actor.position };
+    }
+
     totemOccupants(demon: boolean, companion?: RoadPoint): TotemOccupant[] {
         const visible = this.members.filter(m => m.phase !== "waiting" || m.slot === 0).map(m =>
             ({ at: m.actor.position, large: m.id === XUCHAO.summon.actorId || demon && m.id === ZHOUBO.actorId }));
@@ -111,9 +154,12 @@ export class HeroFieldDirector {
             if (m.phase === "waiting" && tick >= ticks(m.slot * HERO_TEAM.entrySeconds))
                 m.phase = m.id === ZHOUBO.actorId ? "active" : "entering";
             if (m.phase === "entering") {
-                const arrival = m.actor.fieldArrivalAt;
+                const arrival = m.returningFromTeleport ? undefined : m.actor.fieldArrivalAt;
                 if (arrival && !m.passedGate && distance(m.actor.position, this.mouth) <= .01) m.passedGate = true;
-                if (distance(m.actor.position, m.passedGate && arrival ? arrival : this.mouth) <= .01) m.phase = "active";
+                if (distance(m.actor.position, m.passedGate && arrival ? arrival : this.mouth) <= .01) {
+                    m.phase = "active";
+                    delete m.returningFromTeleport;
+                }
             }
             if (m.phase === "active" && m.actor.advanceSupport?.(tick, this.charmed(m.id))) supportChanged = true;
             const here = m.actor.position;
@@ -331,7 +377,8 @@ export class HeroFieldDirector {
                     if (m.phase === "entering" && m.passedGate && m.actor.fieldArrivalAt)
                         return { at: m.actor.fieldArrivalAt, travel: true, steady: true };
                     if (m.phase === "entering") return { at: here.y > HERO.gateY && Math.abs(here.x - this.mouth.x) > .01
-                        ? { x: this.mouth.x, y: here.y } : this.mouth, travel: true, steady: true };
+                        ? { x: this.mouth.x, y: here.y } : this.mouth, travel: true, steady: true,
+                        ...(m.returningFromTeleport ? { returningFromTeleport: true } : {}) };
                     break;
                 case "committedAction":
                     if (m.actor.fieldBusy(tick)) return { at: here, steady: true };

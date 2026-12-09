@@ -81,20 +81,30 @@
       "id": "enemies_0",
       "path": "atlases/enemies_0.png",
       "runtimeFile": "enemies/enemies_0.png",
-      "width": 896,
-      "height": 1024,
-      "bytes": 1613014,
-      "sha256": "3c722c6dd33eb71909a1c120feef4ed849062d35827759e22874ba66363f5633",
+      "width": 1024,
+      "height": 896,
+      "bytes": 1327312,
+      "sha256": "f266f913febed4e21177eb42bd14a552380ebc308efd7d301378105b94d75f6e",
       "group": "enemies"
     },
     {
       "id": "enemies_1",
       "path": "atlases/enemies_1.png",
       "runtimeFile": "enemies/enemies_1.png",
-      "width": 896,
-      "height": 467,
-      "bytes": 487060,
-      "sha256": "f0a1df879cc5371094326472261da68075c4b8cf399cfa3847cdf59b0cc2b374",
+      "width": 1024,
+      "height": 896,
+      "bytes": 1385512,
+      "sha256": "6e0e53f5917e7a58136570579a16558a04eb7cc65ca6e9c1ab8ac1279543a43e",
+      "group": "enemies"
+    },
+    {
+      "id": "enemies_2",
+      "path": "atlases/enemies_2.png",
+      "runtimeFile": "enemies/enemies_2.png",
+      "width": 815,
+      "height": 895,
+      "bytes": 1082806,
+      "sha256": "01c73cbaf23945d31bf5548e3a73229317b3cdeae5ef53f10f244dd398b0a4d7",
       "group": "enemies"
     },
     {
@@ -151,20 +161,20 @@
       "id": "night_effects_0",
       "path": "atlases/night_effects_0.png",
       "runtimeFile": "effects/night_effects_0.png",
-      "width": 768,
-      "height": 1024,
-      "bytes": 577102,
-      "sha256": "0c3bfcc0ca89d37a58fdedb4f961fe1e5df479e5c449c664bb3d9e4c5378d3b6",
+      "width": 1024,
+      "height": 895,
+      "bytes": 801474,
+      "sha256": "9da1cbebc3fc26055e9e895b1aa92185eb9272b4647853e71eedffa391f73d3b",
       "group": "night_effects"
     },
     {
       "id": "night_effects_1",
       "path": "atlases/night_effects_1.png",
       "runtimeFile": "effects/night_effects_1.png",
-      "width": 766,
-      "height": 659,
-      "bytes": 657403,
-      "sha256": "7a8ca965ac10e06e30189ae2352d5ef94ac0e23b6c7ae01697d67f2061c7db47",
+      "width": 824,
+      "height": 896,
+      "bytes": 854223,
+      "sha256": "99d242f7739a554eee648ae5d372b75c96c0fc937e40918f8e7382435ff3e0f5",
       "group": "night_effects"
     },
     {
@@ -6126,14 +6136,149 @@
       },
       "nineSlice": null
     },
-    "enemy_stump_cast_release": {
+    "floatface_cast_release": {
       "page": "enemies_0",
       "rect": {
         "x": 2,
         "y": 2,
-        "w": 166,
-        "h": 131
+        "w": 313,
+        "h": 300
       },
+      "sourceSize": {
+        "w": 384,
+        "h": 384
+      },
+      "trimOffset": {
+        "x": 36,
+        "y": 50
+      },
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "nineSlice": null
+    },
+    "floatface_hover_04": {
+      "page": "enemies_0",
+      "rect": {
+        "x": 2,
+        "y": 306,
+        "w": 299,
+        "h": 312
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 384,
+        "h": 384
+      },
+      "trimOffset": {
+        "x": 36,
+        "y": 42
+      },
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "nineSlice": null
+    },
+    "floatface_hover_05": {
+      "page": "enemies_0",
+      "rect": {
+        "x": 305,
+        "y": 306,
+        "w": 299,
+        "h": 312
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 384,
+        "h": 384
+      },
+      "trimOffset": {
+        "x": 36,
+        "y": 51
+      },
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "nineSlice": null
+    },
+    "floatface_cast_recoil": {
+      "page": "enemies_0",
+      "rect": {
+        "x": 319,
+        "y": 2,
+        "w": 311,
+        "h": 299
+      },
+      "sourceSize": {
+        "w": 384,
+        "h": 384
+      },
+      "trimOffset": {
+        "x": 36,
+        "y": 51
+      },
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "nineSlice": null
+    },
+    "floatface_cast_rest": {
+      "page": "enemies_0",
+      "rect": {
+        "x": 634,
+        "y": 2,
+        "w": 311,
+        "h": 299
+      },
+      "sourceSize": {
+        "w": 384,
+        "h": 384
+      },
+      "trimOffset": {
+        "x": 36,
+        "y": 51
+      },
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "nineSlice": null
+    },
+    "floatface_cast_settle": {
+      "page": "enemies_0",
+      "rect": {
+        "x": 608,
+        "y": 305,
+        "w": 311,
+        "h": 299
+      },
+      "sourceSize": {
+        "w": 384,
+        "h": 384
+      },
+      "trimOffset": {
+        "x": 36,
+        "y": 51
+      },
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "nineSlice": null
+    },
+    "enemy_stump_cast_release": {
+      "page": "enemies_0",
+      "rect": {
+        "x": 2,
+        "y": 622,
+        "w": 131,
+        "h": 166
+      },
+      "rotated": true,
       "sourceSize": {
         "w": 192,
         "h": 192
@@ -6151,12 +6296,11 @@
     "enemy_nanlou_walk_03": {
       "page": "enemies_0",
       "rect": {
-        "x": 172,
-        "y": 2,
-        "w": 166,
-        "h": 111
+        "x": 137,
+        "y": 622,
+        "w": 111,
+        "h": 166
       },
-      "rotated": true,
       "sourceSize": {
         "w": 192,
         "h": 192
@@ -6174,11 +6318,12 @@
     "enemy_stump_cast_settle": {
       "page": "enemies_0",
       "rect": {
-        "x": 342,
-        "y": 2,
-        "w": 165,
-        "h": 125
+        "x": 252,
+        "y": 622,
+        "w": 125,
+        "h": 165
       },
+      "rotated": true,
       "sourceSize": {
         "w": 192,
         "h": 192
@@ -6196,11 +6341,12 @@
     "enemy_stump_cast_brace": {
       "page": "enemies_0",
       "rect": {
-        "x": 172,
-        "y": 117,
-        "w": 165,
-        "h": 118
+        "x": 381,
+        "y": 622,
+        "w": 118,
+        "h": 165
       },
+      "rotated": true,
       "sourceSize": {
         "w": 192,
         "h": 192
@@ -6218,12 +6364,11 @@
     "enemy_nanlou_walk_04": {
       "page": "enemies_0",
       "rect": {
-        "x": 2,
-        "y": 137,
-        "w": 165,
-        "h": 116
+        "x": 503,
+        "y": 622,
+        "w": 116,
+        "h": 165
       },
-      "rotated": true,
       "sourceSize": {
         "w": 192,
         "h": 192
@@ -6231,119 +6376,6 @@
       "trimOffset": {
         "x": 35,
         "y": 10
-      },
-      "pivot": {
-        "x": 96,
-        "y": 172
-      },
-      "nineSlice": null
-    },
-    "enemy_nanlou_walk_05": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 511,
-        "y": 2,
-        "w": 165,
-        "h": 114
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 192,
-        "h": 192
-      },
-      "trimOffset": {
-        "x": 35,
-        "y": 10
-      },
-      "pivot": {
-        "x": 96,
-        "y": 172
-      },
-      "nineSlice": null
-    },
-    "enemy_stump_walk_05": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 680,
-        "y": 2,
-        "w": 164,
-        "h": 136
-      },
-      "sourceSize": {
-        "w": 192,
-        "h": 192
-      },
-      "trimOffset": {
-        "x": 14,
-        "y": 37
-      },
-      "pivot": {
-        "x": 96,
-        "y": 172
-      },
-      "nineSlice": null
-    },
-    "enemy_stump_cast_idle": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 511,
-        "y": 120,
-        "w": 164,
-        "h": 125
-      },
-      "sourceSize": {
-        "w": 192,
-        "h": 192
-      },
-      "trimOffset": {
-        "x": 14,
-        "y": 48
-      },
-      "pivot": {
-        "x": 96,
-        "y": 172
-      },
-      "nineSlice": null
-    },
-    "enemy_nanlou_walk_00": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 341,
-        "y": 131,
-        "w": 164,
-        "h": 112
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 192,
-        "h": 192
-      },
-      "trimOffset": {
-        "x": 35,
-        "y": 11
-      },
-      "pivot": {
-        "x": 96,
-        "y": 172
-      },
-      "nineSlice": null
-    },
-    "enemy_nanlou_idle": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 171,
-        "y": 239,
-        "w": 164,
-        "h": 106
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 192,
-        "h": 192
-      },
-      "trimOffset": {
-        "x": 37,
-        "y": 11
       },
       "pivot": {
         "x": 96,
@@ -6354,12 +6386,11 @@
     "enemy_nanlou_grab": {
       "page": "enemies_0",
       "rect": {
-        "x": 2,
-        "y": 257,
-        "w": 164,
-        "h": 94
+        "x": 923,
+        "y": 305,
+        "w": 94,
+        "h": 164
       },
-      "rotated": true,
       "sourceSize": {
         "w": 192,
         "h": 192
@@ -6377,12 +6408,11 @@
     "enemy_nanlou_open": {
       "page": "enemies_0",
       "rect": {
-        "x": 339,
-        "y": 247,
-        "w": 164,
-        "h": 94
+        "x": 923,
+        "y": 473,
+        "w": 94,
+        "h": 164
       },
-      "rotated": true,
       "sourceSize": {
         "w": 192,
         "h": 192
@@ -6400,11 +6430,12 @@
     "enemy_stump_walk_02": {
       "page": "enemies_0",
       "rect": {
-        "x": 679,
-        "y": 142,
-        "w": 163,
-        "h": 128
+        "x": 623,
+        "y": 641,
+        "w": 128,
+        "h": 163
       },
+      "rotated": true,
       "sourceSize": {
         "w": 192,
         "h": 192
@@ -6422,8 +6453,8 @@
     "enemy_stump_cast_sweep": {
       "page": "enemies_0",
       "rect": {
-        "x": 507,
-        "y": 249,
+        "x": 755,
+        "y": 608,
         "w": 163,
         "h": 122
       },
@@ -6444,12 +6475,11 @@
     "enemy_nanlou_release": {
       "page": "enemies_0",
       "rect": {
-        "x": 339,
-        "y": 345,
-        "w": 163,
-        "h": 99
+        "x": 922,
+        "y": 641,
+        "w": 99,
+        "h": 163
       },
-      "rotated": true,
       "sourceSize": {
         "w": 192,
         "h": 192
@@ -6467,8 +6497,8 @@
     "enemy_nanlou_recover": {
       "page": "enemies_0",
       "rect": {
-        "x": 170,
-        "y": 349,
+        "x": 755,
+        "y": 734,
         "w": 163,
         "h": 95
       },
@@ -6491,7 +6521,7 @@
       "page": "enemies_0",
       "rect": {
         "x": 2,
-        "y": 355,
+        "y": 792,
         "w": 163,
         "h": 95
       },
@@ -6510,15 +6540,529 @@
       },
       "nineSlice": null
     },
-    "enemy_nanlou_walk_02": {
+    "enemy_princess_walk_02": {
       "page": "enemies_0",
       "rect": {
-        "x": 674,
-        "y": 274,
-        "w": 162,
-        "h": 111
+        "x": 169,
+        "y": 792,
+        "w": 160,
+        "h": 96
       },
       "rotated": true,
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "trimOffset": {
+        "x": 44,
+        "y": 13
+      },
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "nineSlice": null
+    },
+    "enemy_princess_cast_release": {
+      "page": "enemies_0",
+      "rect": {
+        "x": 333,
+        "y": 791,
+        "w": 159,
+        "h": 100
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "trimOffset": {
+        "x": 45,
+        "y": 14
+      },
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "nineSlice": null
+    },
+    "enemy_rabbit_land": {
+      "page": "enemies_0",
+      "rect": {
+        "x": 496,
+        "y": 791,
+        "w": 80,
+        "h": 103
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "trimOffset": {
+        "x": 13,
+        "y": 36
+      },
+      "pivot": {
+        "x": 64,
+        "y": 112
+      },
+      "nineSlice": null
+    },
+    "enemy_slime_walk_04": {
+      "page": "enemies_0",
+      "rect": {
+        "x": 580,
+        "y": 833,
+        "w": 88,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 8,
+        "y": 30
+      },
+      "pivot": {
+        "x": 50,
+        "y": 87.5
+      },
+      "nineSlice": null
+    },
+    "enemy_slime_walk_02": {
+      "page": "enemies_0",
+      "rect": {
+        "x": 672,
+        "y": 833,
+        "w": 87,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 6,
+        "y": 30
+      },
+      "pivot": {
+        "x": 50,
+        "y": 87.5
+      },
+      "nineSlice": null
+    },
+    "enemy_taro_windup_00": {
+      "page": "enemies_0",
+      "rect": {
+        "x": 922,
+        "y": 808,
+        "w": 68,
+        "h": 85
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 8,
+        "y": 23
+      },
+      "pivot": {
+        "x": 50,
+        "y": 89.58333333333333
+      },
+      "nineSlice": null
+    },
+    "enemy_cattail_walk_02": {
+      "page": "enemies_0",
+      "rect": {
+        "x": 949,
+        "y": 2,
+        "w": 69,
+        "h": 81
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 15,
+        "y": 7
+      },
+      "pivot": {
+        "x": 50,
+        "y": 87.5
+      },
+      "nineSlice": null
+    },
+    "enemy_frog_walk_04": {
+      "page": "enemies_0",
+      "rect": {
+        "x": 763,
+        "y": 833,
+        "w": 80,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 10,
+        "y": 34
+      },
+      "pivot": {
+        "x": 50,
+        "y": 85.41666666666667
+      },
+      "nineSlice": null
+    },
+    "enemy_snail_walk_03": {
+      "page": "enemies_0",
+      "rect": {
+        "x": 949,
+        "y": 87,
+        "w": 73,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 13,
+        "y": 14
+      },
+      "pivot": {
+        "x": 50,
+        "y": 85.41666666666667
+      },
+      "nineSlice": null
+    },
+    "enemy_snail_walk_01": {
+      "page": "enemies_0",
+      "rect": {
+        "x": 949,
+        "y": 163,
+        "w": 73,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 14,
+        "y": 15
+      },
+      "pivot": {
+        "x": 50,
+        "y": 85.41666666666667
+      },
+      "nineSlice": null
+    },
+    "enemy_frog_walk_02": {
+      "page": "enemies_0",
+      "rect": {
+        "x": 949,
+        "y": 237,
+        "w": 73,
+        "h": 61
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 14,
+        "y": 20
+      },
+      "pivot": {
+        "x": 50,
+        "y": 85.41666666666667
+      },
+      "nineSlice": null
+    },
+    "enemy_frog_walk_03": {
+      "page": "enemies_0",
+      "rect": {
+        "x": 847,
+        "y": 833,
+        "w": 68,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 16,
+        "y": 16
+      },
+      "pivot": {
+        "x": 50,
+        "y": 85.41666666666667
+      },
+      "nineSlice": null
+    },
+    "floatface_cast_target": {
+      "page": "enemies_1",
+      "rect": {
+        "x": 2,
+        "y": 2,
+        "w": 311,
+        "h": 299
+      },
+      "sourceSize": {
+        "w": 384,
+        "h": 384
+      },
+      "trimOffset": {
+        "x": 36,
+        "y": 51
+      },
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "nineSlice": null
+    },
+    "floatface_cast_windup": {
+      "page": "enemies_1",
+      "rect": {
+        "x": 2,
+        "y": 305,
+        "w": 299,
+        "h": 311
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 384,
+        "h": 384
+      },
+      "trimOffset": {
+        "x": 36,
+        "y": 51
+      },
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "nineSlice": null
+    },
+    "floatface_hover_00": {
+      "page": "enemies_1",
+      "rect": {
+        "x": 305,
+        "y": 305,
+        "w": 299,
+        "h": 311
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 384,
+        "h": 384
+      },
+      "trimOffset": {
+        "x": 36,
+        "y": 51
+      },
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "nineSlice": null
+    },
+    "floatface_hover_03": {
+      "page": "enemies_1",
+      "rect": {
+        "x": 317,
+        "y": 2,
+        "w": 311,
+        "h": 299
+      },
+      "sourceSize": {
+        "w": 384,
+        "h": 384
+      },
+      "trimOffset": {
+        "x": 36,
+        "y": 36
+      },
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "nineSlice": null
+    },
+    "floatface_hover_01": {
+      "page": "enemies_1",
+      "rect": {
+        "x": 632,
+        "y": 2,
+        "w": 310,
+        "h": 297
+      },
+      "sourceSize": {
+        "w": 384,
+        "h": 384
+      },
+      "trimOffset": {
+        "x": 37,
+        "y": 44
+      },
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "nineSlice": null
+    },
+    "floatface_hover_02": {
+      "page": "enemies_1",
+      "rect": {
+        "x": 632,
+        "y": 303,
+        "w": 309,
+        "h": 297
+      },
+      "sourceSize": {
+        "w": 384,
+        "h": 384
+      },
+      "trimOffset": {
+        "x": 37,
+        "y": 38
+      },
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "nineSlice": null
+    },
+    "enemy_nanlou_walk_05": {
+      "page": "enemies_1",
+      "rect": {
+        "x": 2,
+        "y": 620,
+        "w": 114,
+        "h": 165
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "trimOffset": {
+        "x": 35,
+        "y": 10
+      },
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "nineSlice": null
+    },
+    "enemy_stump_walk_05": {
+      "page": "enemies_1",
+      "rect": {
+        "x": 120,
+        "y": 620,
+        "w": 136,
+        "h": 164
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "trimOffset": {
+        "x": 14,
+        "y": 37
+      },
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "nineSlice": null
+    },
+    "enemy_stump_cast_idle": {
+      "page": "enemies_1",
+      "rect": {
+        "x": 260,
+        "y": 620,
+        "w": 125,
+        "h": 164
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "trimOffset": {
+        "x": 14,
+        "y": 48
+      },
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "nineSlice": null
+    },
+    "enemy_nanlou_walk_00": {
+      "page": "enemies_1",
+      "rect": {
+        "x": 389,
+        "y": 620,
+        "w": 112,
+        "h": 164
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "trimOffset": {
+        "x": 35,
+        "y": 11
+      },
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "nineSlice": null
+    },
+    "enemy_nanlou_idle": {
+      "page": "enemies_1",
+      "rect": {
+        "x": 120,
+        "y": 788,
+        "w": 164,
+        "h": 106
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "trimOffset": {
+        "x": 37,
+        "y": 11
+      },
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "nineSlice": null
+    },
+    "enemy_nanlou_walk_02": {
+      "page": "enemies_1",
+      "rect": {
+        "x": 505,
+        "y": 620,
+        "w": 111,
+        "h": 162
+      },
       "sourceSize": {
         "w": 192,
         "h": 192
@@ -6534,13 +7078,14 @@
       "nineSlice": null
     },
     "enemy_stump_walk_04": {
-      "page": "enemies_0",
+      "page": "enemies_1",
       "rect": {
-        "x": 506,
-        "y": 375,
-        "w": 161,
-        "h": 131
+        "x": 620,
+        "y": 604,
+        "w": 131,
+        "h": 161
       },
+      "rotated": true,
       "sourceSize": {
         "w": 192,
         "h": 192
@@ -6556,10 +7101,10 @@
       "nineSlice": null
     },
     "enemy_nanlou_walk_01": {
-      "page": "enemies_0",
+      "page": "enemies_1",
       "rect": {
-        "x": 671,
-        "y": 389,
+        "x": 620,
+        "y": 769,
         "w": 161,
         "h": 113
       },
@@ -6579,14 +7124,13 @@
       "nineSlice": null
     },
     "enemy_princess_walk_00": {
-      "page": "enemies_0",
+      "page": "enemies_1",
       "rect": {
-        "x": 671,
-        "y": 506,
-        "w": 160,
-        "h": 96
+        "x": 755,
+        "y": 604,
+        "w": 96,
+        "h": 160
       },
-      "rotated": true,
       "sourceSize": {
         "w": 192,
         "h": 192
@@ -6601,34 +7145,11 @@
       },
       "nineSlice": null
     },
-    "enemy_princess_walk_02": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 169,
-        "y": 448,
-        "w": 160,
-        "h": 96
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 192,
-        "h": 192
-      },
-      "trimOffset": {
-        "x": 44,
-        "y": 13
-      },
-      "pivot": {
-        "x": 96,
-        "y": 172
-      },
-      "nineSlice": null
-    },
     "enemy_stump_walk_03": {
-      "page": "enemies_0",
+      "page": "enemies_1",
       "rect": {
-        "x": 2,
-        "y": 454,
+        "x": 855,
+        "y": 604,
         "w": 159,
         "h": 132
       },
@@ -6647,10 +7168,10 @@
       "nineSlice": null
     },
     "enemy_stump_walk_01": {
-      "page": "enemies_0",
+      "page": "enemies_1",
       "rect": {
-        "x": 333,
-        "y": 448,
+        "x": 855,
+        "y": 740,
         "w": 159,
         "h": 131
       },
@@ -6668,34 +7189,11 @@
       },
       "nineSlice": null
     },
-    "enemy_princess_cast_release": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 165,
-        "y": 548,
-        "w": 159,
-        "h": 100
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 192,
-        "h": 192
-      },
-      "trimOffset": {
-        "x": 45,
-        "y": 14
-      },
-      "pivot": {
-        "x": 96,
-        "y": 172
-      },
-      "nineSlice": null
-    },
     "enemy_princess_walk_04": {
-      "page": "enemies_0",
+      "page": "enemies_1",
       "rect": {
-        "x": 2,
-        "y": 590,
+        "x": 288,
+        "y": 788,
         "w": 159,
         "h": 97
       },
@@ -6715,10 +7213,10 @@
       "nineSlice": null
     },
     "enemy_princess_walk_01": {
-      "page": "enemies_0",
+      "page": "enemies_1",
       "rect": {
-        "x": 496,
-        "y": 510,
+        "x": 451,
+        "y": 788,
         "w": 159,
         "h": 96
       },
@@ -6737,353 +7235,15 @@
       },
       "nineSlice": null
     },
-    "enemy_princess_cast_follow": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 328,
-        "y": 583,
-        "w": 159,
-        "h": 94
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 192,
-        "h": 192
-      },
-      "trimOffset": {
-        "x": 50,
-        "y": 14
-      },
-      "pivot": {
-        "x": 96,
-        "y": 172
-      },
-      "nineSlice": null
-    },
-    "enemy_princess_cast_idle": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 165,
-        "y": 652,
-        "w": 159,
-        "h": 94
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 192,
-        "h": 192
-      },
-      "trimOffset": {
-        "x": 51,
-        "y": 13
-      },
-      "pivot": {
-        "x": 96,
-        "y": 172
-      },
-      "nineSlice": null
-    },
-    "enemy_princess_cast_pucker": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 2,
-        "y": 691,
-        "w": 159,
-        "h": 94
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 192,
-        "h": 192
-      },
-      "trimOffset": {
-        "x": 50,
-        "y": 13
-      },
-      "pivot": {
-        "x": 96,
-        "y": 172
-      },
-      "nineSlice": null
-    },
-    "enemy_princess_cast_recover": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 2,
-        "y": 789,
-        "w": 94,
-        "h": 159
-      },
-      "sourceSize": {
-        "w": 192,
-        "h": 192
-      },
-      "trimOffset": {
-        "x": 50,
-        "y": 14
-      },
-      "pivot": {
-        "x": 96,
-        "y": 172
-      },
-      "nineSlice": null
-    },
-    "enemy_princess_cast_windup": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 100,
-        "y": 789,
-        "w": 94,
-        "h": 159
-      },
-      "sourceSize": {
-        "w": 192,
-        "h": 192
-      },
-      "trimOffset": {
-        "x": 50,
-        "y": 13
-      },
-      "pivot": {
-        "x": 96,
-        "y": 172
-      },
-      "nineSlice": null
-    },
-    "enemy_stump_walk_00": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 659,
-        "y": 606,
-        "w": 158,
-        "h": 143
-      },
-      "sourceSize": {
-        "w": 192,
-        "h": 192
-      },
-      "trimOffset": {
-        "x": 14,
-        "y": 37
-      },
-      "pivot": {
-        "x": 96,
-        "y": 172
-      },
-      "nineSlice": null
-    },
-    "enemy_princess_walk_05": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 491,
-        "y": 610,
-        "w": 157,
-        "h": 97
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 192,
-        "h": 192
-      },
-      "trimOffset": {
-        "x": 41,
-        "y": 15
-      },
-      "pivot": {
-        "x": 96,
-        "y": 172
-      },
-      "nineSlice": null
-    },
-    "enemy_princess_walk_03": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 328,
-        "y": 681,
-        "w": 155,
-        "h": 97
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 192,
-        "h": 192
-      },
-      "trimOffset": {
-        "x": 50,
-        "y": 17
-      },
-      "pivot": {
-        "x": 96,
-        "y": 172
-      },
-      "nineSlice": null
-    },
-    "enemy_stump_cast_dig": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 198,
-        "y": 750,
-        "w": 111,
-        "h": 149
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 192,
-        "h": 192
-      },
-      "trimOffset": {
-        "x": 24,
-        "y": 61
-      },
-      "pivot": {
-        "x": 96,
-        "y": 172
-      },
-      "nineSlice": null
-    },
-    "enemy_tuskking_walk_04": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 487,
-        "y": 711,
-        "w": 144,
-        "h": 135
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 168,
-        "h": 168
-      },
-      "trimOffset": {
-        "x": 17,
-        "y": 11
-      },
-      "pivot": {
-        "x": 84,
-        "y": 150.5
-      },
-      "nineSlice": null
-    },
-    "enemy_tuskking_walk_00": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 313,
-        "y": 782,
-        "w": 143,
-        "h": 135
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 168,
-        "h": 168
-      },
-      "trimOffset": {
-        "x": 17,
-        "y": 11
-      },
-      "pivot": {
-        "x": 84,
-        "y": 150.5
-      },
-      "nineSlice": null
-    },
-    "enemy_tuskking_walk_01": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 460,
-        "y": 850,
-        "w": 135,
-        "h": 143
-      },
-      "sourceSize": {
-        "w": 168,
-        "h": 168
-      },
-      "trimOffset": {
-        "x": 17,
-        "y": 11
-      },
-      "pivot": {
-        "x": 84,
-        "y": 150.5
-      },
-      "nineSlice": null
-    },
-    "enemy_tuskking_walk_05": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 599,
-        "y": 850,
-        "w": 135,
-        "h": 143
-      },
-      "sourceSize": {
-        "w": 168,
-        "h": 168
-      },
-      "trimOffset": {
-        "x": 17,
-        "y": 11
-      },
-      "pivot": {
-        "x": 84,
-        "y": 150.5
-      },
-      "nineSlice": null
-    },
-    "enemy_tuskking_walk_06": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 738,
-        "y": 753,
-        "w": 143,
-        "h": 135
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 168,
-        "h": 168
-      },
-      "trimOffset": {
-        "x": 17,
-        "y": 11
-      },
-      "pivot": {
-        "x": 84,
-        "y": 150.5
-      },
-      "nineSlice": null
-    },
-    "enemy_rabbit_land": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 198,
-        "y": 903,
-        "w": 103,
-        "h": 80
-      },
-      "sourceSize": {
-        "w": 128,
-        "h": 128
-      },
-      "trimOffset": {
-        "x": 13,
-        "y": 36
-      },
-      "pivot": {
-        "x": 64,
-        "y": 112
-      },
-      "nineSlice": null
-    },
     "enemy_rabbit_flight": {
-      "page": "enemies_0",
+      "page": "enemies_1",
       "rect": {
-        "x": 635,
-        "y": 753,
-        "w": 96,
-        "h": 93
+        "x": 2,
+        "y": 789,
+        "w": 93,
+        "h": 96
       },
+      "rotated": true,
       "sourceSize": {
         "w": 128,
         "h": 128
@@ -7098,216 +7258,11 @@
       },
       "nineSlice": null
     },
-    "enemy_rabbit_hold": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 305,
-        "y": 921,
-        "w": 91,
-        "h": 96
-      },
-      "sourceSize": {
-        "w": 128,
-        "h": 128
-      },
-      "trimOffset": {
-        "x": 18,
-        "y": 19
-      },
-      "pivot": {
-        "x": 64,
-        "y": 112
-      },
-      "nineSlice": null
-    },
-    "enemy_rabbit_run_02": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 738,
-        "y": 892,
-        "w": 89,
-        "h": 96
-      },
-      "sourceSize": {
-        "w": 128,
-        "h": 128
-      },
-      "trimOffset": {
-        "x": 19,
-        "y": 19
-      },
-      "pivot": {
-        "x": 64,
-        "y": 112
-      },
-      "nineSlice": null
-    },
-    "enemy_slime_walk_01": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 840,
-        "y": 274,
-        "w": 54,
-        "h": 90
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 4,
-        "y": 35
-      },
-      "pivot": {
-        "x": 50,
-        "y": 87.5
-      },
-      "nineSlice": null
-    },
-    "enemy_slime_walk_04": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 835,
-        "y": 506,
-        "w": 59,
-        "h": 88
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 8,
-        "y": 30
-      },
-      "pivot": {
-        "x": 50,
-        "y": 87.5
-      },
-      "nineSlice": null
-    },
-    "enemy_slime_walk_02": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 835,
-        "y": 598,
-        "w": 59,
-        "h": 87
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 6,
-        "y": 30
-      },
-      "pivot": {
-        "x": 50,
-        "y": 87.5
-      },
-      "nineSlice": null
-    },
-    "enemy_cattail_walk_00": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 2,
-        "y": 952,
-        "w": 82,
-        "h": 70
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 15,
-        "y": 6
-      },
-      "pivot": {
-        "x": 50,
-        "y": 87.5
-      },
-      "nineSlice": null
-    },
-    "enemy_cattail_walk_03": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 88,
-        "y": 952,
-        "w": 81,
-        "h": 70
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 15,
-        "y": 7
-      },
-      "pivot": {
-        "x": 50,
-        "y": 87.5
-      },
-      "nineSlice": null
-    },
-    "enemy_frog_walk_01": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 846,
-        "y": 142,
-        "w": 48,
-        "h": 81
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 9,
-        "y": 38
-      },
-      "pivot": {
-        "x": 50,
-        "y": 85.41666666666667
-      },
-      "nineSlice": null
-    },
-    "enemy_frog_walk_04": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 840,
-        "y": 368,
-        "w": 52,
-        "h": 80
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 10,
-        "y": 34
-      },
-      "pivot": {
-        "x": 50,
-        "y": 85.41666666666667
-      },
-      "nineSlice": null
-    },
     "enemy_frog_walk_00": {
-      "page": "enemies_0",
+      "page": "enemies_1",
       "rect": {
-        "x": 400,
-        "y": 921,
+        "x": 785,
+        "y": 768,
         "w": 56,
         "h": 78
       },
@@ -7326,535 +7281,11 @@
       },
       "nineSlice": null
     },
-    "enemy_slime_walk_00": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 831,
-        "y": 892,
-        "w": 62,
-        "h": 76
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 12,
-        "y": 27
-      },
-      "pivot": {
-        "x": 50,
-        "y": 87.5
-      },
-      "nineSlice": null
-    },
-    "enemy_frog_walk_03": {
-      "page": "enemies_0",
-      "rect": {
-        "x": 821,
-        "y": 689,
-        "w": 68,
-        "h": 59
-      },
-      "sourceSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 16,
-        "y": 16
-      },
-      "pivot": {
-        "x": 50,
-        "y": 85.41666666666667
-      },
-      "nineSlice": null
-    },
-    "enemy_tuskking_walk_02": {
-      "page": "enemies_1",
-      "rect": {
-        "x": 2,
-        "y": 2,
-        "w": 135,
-        "h": 142
-      },
-      "sourceSize": {
-        "w": 168,
-        "h": 168
-      },
-      "trimOffset": {
-        "x": 17,
-        "y": 11
-      },
-      "pivot": {
-        "x": 84,
-        "y": 150.5
-      },
-      "nineSlice": null
-    },
-    "enemy_tuskking_walk_07": {
-      "page": "enemies_1",
-      "rect": {
-        "x": 141,
-        "y": 2,
-        "w": 142,
-        "h": 135
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 168,
-        "h": 168
-      },
-      "trimOffset": {
-        "x": 17,
-        "y": 11
-      },
-      "pivot": {
-        "x": 84,
-        "y": 150.5
-      },
-      "nineSlice": null
-    },
-    "enemy_tuskking_walk_03": {
-      "page": "enemies_1",
-      "rect": {
-        "x": 287,
-        "y": 2,
-        "w": 141,
-        "h": 135
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 168,
-        "h": 168
-      },
-      "trimOffset": {
-        "x": 17,
-        "y": 11
-      },
-      "pivot": {
-        "x": 84,
-        "y": 150.5
-      },
-      "nineSlice": null
-    },
-    "enemy_shaman_walk_00": {
-      "page": "enemies_1",
-      "rect": {
-        "x": 432,
-        "y": 2,
-        "w": 140,
-        "h": 135
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 164,
-        "h": 164
-      },
-      "trimOffset": {
-        "x": 15,
-        "y": 11
-      },
-      "pivot": {
-        "x": 82,
-        "y": 146.91666666666666
-      },
-      "nineSlice": null
-    },
-    "enemy_shaman_walk_04": {
-      "page": "enemies_1",
-      "rect": {
-        "x": 576,
-        "y": 2,
-        "w": 140,
-        "h": 135
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 164,
-        "h": 164
-      },
-      "trimOffset": {
-        "x": 15,
-        "y": 11
-      },
-      "pivot": {
-        "x": 82,
-        "y": 146.91666666666666
-      },
-      "nineSlice": null
-    },
-    "enemy_shaman_walk_01": {
-      "page": "enemies_1",
-      "rect": {
-        "x": 720,
-        "y": 2,
-        "w": 139,
-        "h": 135
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 164,
-        "h": 164
-      },
-      "trimOffset": {
-        "x": 15,
-        "y": 11
-      },
-      "pivot": {
-        "x": 82,
-        "y": 146.91666666666666
-      },
-      "nineSlice": null
-    },
-    "enemy_shaman_walk_02": {
-      "page": "enemies_1",
-      "rect": {
-        "x": 141,
-        "y": 141,
-        "w": 139,
-        "h": 135
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 164,
-        "h": 164
-      },
-      "trimOffset": {
-        "x": 15,
-        "y": 11
-      },
-      "pivot": {
-        "x": 82,
-        "y": 146.91666666666666
-      },
-      "nineSlice": null
-    },
-    "enemy_shaman_walk_05": {
-      "page": "enemies_1",
-      "rect": {
-        "x": 2,
-        "y": 148,
-        "w": 135,
-        "h": 139
-      },
-      "sourceSize": {
-        "w": 164,
-        "h": 164
-      },
-      "trimOffset": {
-        "x": 15,
-        "y": 11
-      },
-      "pivot": {
-        "x": 82,
-        "y": 146.91666666666666
-      },
-      "nineSlice": null
-    },
-    "enemy_shaman_walk_03": {
-      "page": "enemies_1",
-      "rect": {
-        "x": 284,
-        "y": 141,
-        "w": 138,
-        "h": 135
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 164,
-        "h": 164
-      },
-      "trimOffset": {
-        "x": 15,
-        "y": 11
-      },
-      "pivot": {
-        "x": 82,
-        "y": 146.91666666666666
-      },
-      "nineSlice": null
-    },
-    "enemy_shaman_walk_06": {
-      "page": "enemies_1",
-      "rect": {
-        "x": 426,
-        "y": 141,
-        "w": 138,
-        "h": 135
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 164,
-        "h": 164
-      },
-      "trimOffset": {
-        "x": 15,
-        "y": 11
-      },
-      "pivot": {
-        "x": 82,
-        "y": 146.91666666666666
-      },
-      "nineSlice": null
-    },
-    "enemy_shaman_walk_07": {
-      "page": "enemies_1",
-      "rect": {
-        "x": 568,
-        "y": 141,
-        "w": 138,
-        "h": 135
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 164,
-        "h": 164
-      },
-      "trimOffset": {
-        "x": 15,
-        "y": 11
-      },
-      "pivot": {
-        "x": 82,
-        "y": 146.91666666666666
-      },
-      "nineSlice": null
-    },
-    "enemy_rabbit_run_01": {
-      "page": "enemies_1",
-      "rect": {
-        "x": 710,
-        "y": 141,
-        "w": 96,
-        "h": 87
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 128,
-        "h": 128
-      },
-      "trimOffset": {
-        "x": 21,
-        "y": 19
-      },
-      "pivot": {
-        "x": 64,
-        "y": 112
-      },
-      "nineSlice": null
-    },
-    "enemy_rabbit_bounce": {
-      "page": "enemies_1",
-      "rect": {
-        "x": 710,
-        "y": 232,
-        "w": 95,
-        "h": 92
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 128,
-        "h": 128
-      },
-      "trimOffset": {
-        "x": 19,
-        "y": 20
-      },
-      "pivot": {
-        "x": 64,
-        "y": 112
-      },
-      "nineSlice": null
-    },
-    "enemy_rabbit_run_00": {
-      "page": "enemies_1",
-      "rect": {
-        "x": 141,
-        "y": 280,
-        "w": 95,
-        "h": 90
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 128,
-        "h": 128
-      },
-      "trimOffset": {
-        "x": 19,
-        "y": 20
-      },
-      "pivot": {
-        "x": 64,
-        "y": 112
-      },
-      "nineSlice": null
-    },
-    "enemy_rabbit_run_03": {
-      "page": "enemies_1",
-      "rect": {
-        "x": 2,
-        "y": 291,
-        "w": 95,
-        "h": 88
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 128,
-        "h": 128
-      },
-      "trimOffset": {
-        "x": 21,
-        "y": 20
-      },
-      "pivot": {
-        "x": 64,
-        "y": 112
-      },
-      "nineSlice": null
-    },
-    "enemy_taro_windup_00": {
-      "page": "enemies_1",
-      "rect": {
-        "x": 809,
-        "y": 232,
-        "w": 85,
-        "h": 68
-      },
-      "sourceSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 8,
-        "y": 23
-      },
-      "pivot": {
-        "x": 50,
-        "y": 89.58333333333333
-      },
-      "nineSlice": null
-    },
-    "enemy_taro_walk_00": {
-      "page": "enemies_1",
-      "rect": {
-        "x": 810,
-        "y": 141,
-        "w": 84,
-        "h": 81
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 9,
-        "y": 6
-      },
-      "pivot": {
-        "x": 50,
-        "y": 89.58333333333333
-      },
-      "nineSlice": null
-    },
-    "enemy_taro_walk_02": {
-      "page": "enemies_1",
-      "rect": {
-        "x": 809,
-        "y": 304,
-        "w": 84,
-        "h": 81
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 9,
-        "y": 6
-      },
-      "pivot": {
-        "x": 50,
-        "y": 89.58333333333333
-      },
-      "nineSlice": null
-    },
-    "enemy_taro_walk_01": {
-      "page": "enemies_1",
-      "rect": {
-        "x": 240,
-        "y": 280,
-        "w": 82,
-        "h": 81
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 9,
-        "y": 9
-      },
-      "pivot": {
-        "x": 50,
-        "y": 89.58333333333333
-      },
-      "nineSlice": null
-    },
-    "enemy_taro_walk_03": {
-      "page": "enemies_1",
-      "rect": {
-        "x": 326,
-        "y": 280,
-        "w": 81,
-        "h": 81
-      },
-      "sourceSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 9,
-        "y": 9
-      },
-      "pivot": {
-        "x": 50,
-        "y": 89.58333333333333
-      },
-      "nineSlice": null
-    },
-    "enemy_cattail_walk_02": {
-      "page": "enemies_1",
-      "rect": {
-        "x": 411,
-        "y": 280,
-        "w": 81,
-        "h": 69
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 15,
-        "y": 7
-      },
-      "pivot": {
-        "x": 50,
-        "y": 87.5
-      },
-      "nineSlice": null
-    },
     "enemy_cattail_walk_01": {
       "page": "enemies_1",
       "rect": {
-        "x": 496,
-        "y": 280,
+        "x": 945,
+        "y": 303,
         "w": 77,
         "h": 70
       },
@@ -7876,8 +7307,8 @@
     "enemy_slime_walk_03": {
       "page": "enemies_1",
       "rect": {
-        "x": 411,
-        "y": 353,
+        "x": 946,
+        "y": 2,
         "w": 76,
         "h": 70
       },
@@ -7898,8 +7329,8 @@
     "enemy_slime_walk_05": {
       "page": "enemies_1",
       "rect": {
-        "x": 577,
-        "y": 280,
+        "x": 946,
+        "y": 76,
         "w": 76,
         "h": 65
       },
@@ -7917,80 +7348,35 @@
       },
       "nineSlice": null
     },
-    "enemy_snail_walk_03": {
+    "enemy_slime_walk_00": {
       "page": "enemies_1",
       "rect": {
-        "x": 657,
-        "y": 328,
-        "w": 73,
-        "h": 72
+        "x": 946,
+        "y": 145,
+        "w": 76,
+        "h": 62
       },
       "sourceSize": {
         "w": 100,
         "h": 100
       },
       "trimOffset": {
-        "x": 13,
-        "y": 14
+        "x": 12,
+        "y": 27
       },
       "pivot": {
         "x": 50,
-        "y": 85.41666666666667
-      },
-      "nineSlice": null
-    },
-    "enemy_snail_walk_01": {
-      "page": "enemies_1",
-      "rect": {
-        "x": 734,
-        "y": 328,
-        "w": 70,
-        "h": 73
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 14,
-        "y": 15
-      },
-      "pivot": {
-        "x": 50,
-        "y": 85.41666666666667
+        "y": 87.5
       },
       "nineSlice": null
     },
     "enemy_snail_walk_02": {
       "page": "enemies_1",
       "rect": {
-        "x": 577,
-        "y": 349,
+        "x": 946,
+        "y": 211,
         "w": 73,
         "h": 66
-      },
-      "sourceSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 14,
-        "y": 20
-      },
-      "pivot": {
-        "x": 50,
-        "y": 85.41666666666667
-      },
-      "nineSlice": null
-    },
-    "enemy_frog_walk_02": {
-      "page": "enemies_1",
-      "rect": {
-        "x": 654,
-        "y": 404,
-        "w": 73,
-        "h": 61
       },
       "sourceSize": {
         "w": 100,
@@ -8009,8 +7395,8 @@
     "enemy_snail_walk_00": {
       "page": "enemies_1",
       "rect": {
-        "x": 491,
-        "y": 354,
+        "x": 945,
+        "y": 377,
         "w": 72,
         "h": 70
       },
@@ -8021,6 +7407,868 @@
       "trimOffset": {
         "x": 14,
         "y": 15
+      },
+      "pivot": {
+        "x": 50,
+        "y": 85.41666666666667
+      },
+      "nineSlice": null
+    },
+    "enemy_princess_cast_follow": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 2,
+        "y": 2,
+        "w": 94,
+        "h": 159
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "trimOffset": {
+        "x": 50,
+        "y": 14
+      },
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "nineSlice": null
+    },
+    "enemy_princess_cast_idle": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 2,
+        "y": 165,
+        "w": 94,
+        "h": 159
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "trimOffset": {
+        "x": 51,
+        "y": 13
+      },
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "nineSlice": null
+    },
+    "enemy_princess_cast_pucker": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 2,
+        "y": 328,
+        "w": 94,
+        "h": 159
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "trimOffset": {
+        "x": 50,
+        "y": 13
+      },
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "nineSlice": null
+    },
+    "enemy_princess_cast_recover": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 2,
+        "y": 491,
+        "w": 94,
+        "h": 159
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "trimOffset": {
+        "x": 50,
+        "y": 14
+      },
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "nineSlice": null
+    },
+    "enemy_princess_cast_windup": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 2,
+        "y": 654,
+        "w": 94,
+        "h": 159
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "trimOffset": {
+        "x": 50,
+        "y": 13
+      },
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "nineSlice": null
+    },
+    "enemy_stump_walk_00": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 100,
+        "y": 2,
+        "w": 143,
+        "h": 158
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "trimOffset": {
+        "x": 14,
+        "y": 37
+      },
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "nineSlice": null
+    },
+    "enemy_princess_walk_05": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 100,
+        "y": 164,
+        "w": 97,
+        "h": 157
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "trimOffset": {
+        "x": 41,
+        "y": 15
+      },
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "nineSlice": null
+    },
+    "enemy_princess_walk_03": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 100,
+        "y": 325,
+        "w": 97,
+        "h": 155
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "trimOffset": {
+        "x": 50,
+        "y": 17
+      },
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "nineSlice": null
+    },
+    "enemy_stump_cast_dig": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 100,
+        "y": 484,
+        "w": 111,
+        "h": 149
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "trimOffset": {
+        "x": 24,
+        "y": 61
+      },
+      "pivot": {
+        "x": 96,
+        "y": 172
+      },
+      "nineSlice": null
+    },
+    "enemy_tuskking_walk_04": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 100,
+        "y": 637,
+        "w": 135,
+        "h": 144
+      },
+      "sourceSize": {
+        "w": 168,
+        "h": 168
+      },
+      "trimOffset": {
+        "x": 17,
+        "y": 11
+      },
+      "pivot": {
+        "x": 84,
+        "y": 150.5
+      },
+      "nineSlice": null
+    },
+    "enemy_tuskking_walk_00": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 201,
+        "y": 164,
+        "w": 135,
+        "h": 143
+      },
+      "sourceSize": {
+        "w": 168,
+        "h": 168
+      },
+      "trimOffset": {
+        "x": 17,
+        "y": 11
+      },
+      "pivot": {
+        "x": 84,
+        "y": 150.5
+      },
+      "nineSlice": null
+    },
+    "enemy_tuskking_walk_01": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 247,
+        "y": 2,
+        "w": 135,
+        "h": 143
+      },
+      "sourceSize": {
+        "w": 168,
+        "h": 168
+      },
+      "trimOffset": {
+        "x": 17,
+        "y": 11
+      },
+      "pivot": {
+        "x": 84,
+        "y": 150.5
+      },
+      "nineSlice": null
+    },
+    "enemy_tuskking_walk_05": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 201,
+        "y": 311,
+        "w": 135,
+        "h": 143
+      },
+      "sourceSize": {
+        "w": 168,
+        "h": 168
+      },
+      "trimOffset": {
+        "x": 17,
+        "y": 11
+      },
+      "pivot": {
+        "x": 84,
+        "y": 150.5
+      },
+      "nineSlice": null
+    },
+    "enemy_tuskking_walk_06": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 215,
+        "y": 458,
+        "w": 135,
+        "h": 143
+      },
+      "sourceSize": {
+        "w": 168,
+        "h": 168
+      },
+      "trimOffset": {
+        "x": 17,
+        "y": 11
+      },
+      "pivot": {
+        "x": 84,
+        "y": 150.5
+      },
+      "nineSlice": null
+    },
+    "enemy_tuskking_walk_02": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 239,
+        "y": 605,
+        "w": 135,
+        "h": 142
+      },
+      "sourceSize": {
+        "w": 168,
+        "h": 168
+      },
+      "trimOffset": {
+        "x": 17,
+        "y": 11
+      },
+      "pivot": {
+        "x": 84,
+        "y": 150.5
+      },
+      "nineSlice": null
+    },
+    "enemy_tuskking_walk_07": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 239,
+        "y": 751,
+        "w": 135,
+        "h": 142
+      },
+      "sourceSize": {
+        "w": 168,
+        "h": 168
+      },
+      "trimOffset": {
+        "x": 17,
+        "y": 11
+      },
+      "pivot": {
+        "x": 84,
+        "y": 150.5
+      },
+      "nineSlice": null
+    },
+    "enemy_tuskking_walk_03": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 340,
+        "y": 149,
+        "w": 135,
+        "h": 141
+      },
+      "sourceSize": {
+        "w": 168,
+        "h": 168
+      },
+      "trimOffset": {
+        "x": 17,
+        "y": 11
+      },
+      "pivot": {
+        "x": 84,
+        "y": 150.5
+      },
+      "nineSlice": null
+    },
+    "enemy_shaman_walk_00": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 386,
+        "y": 2,
+        "w": 135,
+        "h": 140
+      },
+      "sourceSize": {
+        "w": 164,
+        "h": 164
+      },
+      "trimOffset": {
+        "x": 15,
+        "y": 11
+      },
+      "pivot": {
+        "x": 82,
+        "y": 146.91666666666666
+      },
+      "nineSlice": null
+    },
+    "enemy_shaman_walk_04": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 340,
+        "y": 294,
+        "w": 135,
+        "h": 140
+      },
+      "sourceSize": {
+        "w": 164,
+        "h": 164
+      },
+      "trimOffset": {
+        "x": 15,
+        "y": 11
+      },
+      "pivot": {
+        "x": 82,
+        "y": 146.91666666666666
+      },
+      "nineSlice": null
+    },
+    "enemy_shaman_walk_01": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 354,
+        "y": 438,
+        "w": 135,
+        "h": 139
+      },
+      "sourceSize": {
+        "w": 164,
+        "h": 164
+      },
+      "trimOffset": {
+        "x": 15,
+        "y": 11
+      },
+      "pivot": {
+        "x": 82,
+        "y": 146.91666666666666
+      },
+      "nineSlice": null
+    },
+    "enemy_shaman_walk_02": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 479,
+        "y": 146,
+        "w": 135,
+        "h": 139
+      },
+      "sourceSize": {
+        "w": 164,
+        "h": 164
+      },
+      "trimOffset": {
+        "x": 15,
+        "y": 11
+      },
+      "pivot": {
+        "x": 82,
+        "y": 146.91666666666666
+      },
+      "nineSlice": null
+    },
+    "enemy_shaman_walk_05": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 525,
+        "y": 2,
+        "w": 135,
+        "h": 139
+      },
+      "sourceSize": {
+        "w": 164,
+        "h": 164
+      },
+      "trimOffset": {
+        "x": 15,
+        "y": 11
+      },
+      "pivot": {
+        "x": 82,
+        "y": 146.91666666666666
+      },
+      "nineSlice": null
+    },
+    "enemy_shaman_walk_03": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 479,
+        "y": 289,
+        "w": 135,
+        "h": 138
+      },
+      "sourceSize": {
+        "w": 164,
+        "h": 164
+      },
+      "trimOffset": {
+        "x": 15,
+        "y": 11
+      },
+      "pivot": {
+        "x": 82,
+        "y": 146.91666666666666
+      },
+      "nineSlice": null
+    },
+    "enemy_shaman_walk_06": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 378,
+        "y": 581,
+        "w": 135,
+        "h": 138
+      },
+      "sourceSize": {
+        "w": 164,
+        "h": 164
+      },
+      "trimOffset": {
+        "x": 15,
+        "y": 11
+      },
+      "pivot": {
+        "x": 82,
+        "y": 146.91666666666666
+      },
+      "nineSlice": null
+    },
+    "enemy_shaman_walk_07": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 493,
+        "y": 431,
+        "w": 135,
+        "h": 138
+      },
+      "sourceSize": {
+        "w": 164,
+        "h": 164
+      },
+      "trimOffset": {
+        "x": 15,
+        "y": 11
+      },
+      "pivot": {
+        "x": 82,
+        "y": 146.91666666666666
+      },
+      "nineSlice": null
+    },
+    "enemy_rabbit_hold": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 100,
+        "y": 785,
+        "w": 91,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "trimOffset": {
+        "x": 18,
+        "y": 19
+      },
+      "pivot": {
+        "x": 64,
+        "y": 112
+      },
+      "nineSlice": null
+    },
+    "enemy_rabbit_run_02": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 378,
+        "y": 723,
+        "w": 89,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "trimOffset": {
+        "x": 19,
+        "y": 19
+      },
+      "pivot": {
+        "x": 64,
+        "y": 112
+      },
+      "nineSlice": null
+    },
+    "enemy_rabbit_run_01": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 471,
+        "y": 723,
+        "w": 87,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "trimOffset": {
+        "x": 21,
+        "y": 19
+      },
+      "pivot": {
+        "x": 64,
+        "y": 112
+      },
+      "nineSlice": null
+    },
+    "enemy_rabbit_bounce": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 517,
+        "y": 573,
+        "w": 92,
+        "h": 95
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "trimOffset": {
+        "x": 19,
+        "y": 20
+      },
+      "pivot": {
+        "x": 64,
+        "y": 112
+      },
+      "nineSlice": null
+    },
+    "enemy_rabbit_run_00": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 562,
+        "y": 672,
+        "w": 90,
+        "h": 95
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "trimOffset": {
+        "x": 19,
+        "y": 20
+      },
+      "pivot": {
+        "x": 64,
+        "y": 112
+      },
+      "nineSlice": null
+    },
+    "enemy_rabbit_run_03": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 613,
+        "y": 573,
+        "w": 88,
+        "h": 95
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "trimOffset": {
+        "x": 21,
+        "y": 20
+      },
+      "pivot": {
+        "x": 64,
+        "y": 112
+      },
+      "nineSlice": null
+    },
+    "enemy_slime_walk_01": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 2,
+        "y": 817,
+        "w": 90,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 4,
+        "y": 35
+      },
+      "pivot": {
+        "x": 50,
+        "y": 87.5
+      },
+      "nineSlice": null
+    },
+    "enemy_taro_walk_00": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 562,
+        "y": 771,
+        "w": 81,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 9,
+        "y": 6
+      },
+      "pivot": {
+        "x": 50,
+        "y": 89.58333333333333
+      },
+      "nineSlice": null
+    },
+    "enemy_taro_walk_02": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 647,
+        "y": 771,
+        "w": 81,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 9,
+        "y": 6
+      },
+      "pivot": {
+        "x": 50,
+        "y": 89.58333333333333
+      },
+      "nineSlice": null
+    },
+    "enemy_taro_walk_01": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 656,
+        "y": 672,
+        "w": 81,
+        "h": 82
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 9,
+        "y": 9
+      },
+      "pivot": {
+        "x": 50,
+        "y": 89.58333333333333
+      },
+      "nineSlice": null
+    },
+    "enemy_cattail_walk_00": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 378,
+        "y": 823,
+        "w": 82,
+        "h": 70
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 15,
+        "y": 6
+      },
+      "pivot": {
+        "x": 50,
+        "y": 87.5
+      },
+      "nineSlice": null
+    },
+    "enemy_taro_walk_03": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 732,
+        "y": 758,
+        "w": 81,
+        "h": 81
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 9,
+        "y": 9
+      },
+      "pivot": {
+        "x": 50,
+        "y": 89.58333333333333
+      },
+      "nineSlice": null
+    },
+    "enemy_cattail_walk_03": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 464,
+        "y": 823,
+        "w": 81,
+        "h": 70
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 15,
+        "y": 7
+      },
+      "pivot": {
+        "x": 50,
+        "y": 87.5
+      },
+      "nineSlice": null
+    },
+    "enemy_frog_walk_01": {
+      "page": "enemies_2",
+      "rect": {
+        "x": 732,
+        "y": 843,
+        "w": 81,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 9,
+        "y": 38
       },
       "pivot": {
         "x": 50,
@@ -19834,8 +20082,8 @@
     "fx_stump_mud_right": {
       "page": "night_effects_0",
       "rect": {
-        "x": 326,
-        "y": 2,
+        "x": 2,
+        "y": 294,
         "w": 320,
         "h": 269
       },
@@ -19853,11 +20101,77 @@
       },
       "nineSlice": null
     },
+    "floatface_arrive_02": {
+      "page": "night_effects_0",
+      "rect": {
+        "x": 2,
+        "y": 567,
+        "w": 279,
+        "h": 222
+      },
+      "sourceSize": {
+        "w": 352,
+        "h": 306
+      },
+      "trimOffset": {
+        "x": 30,
+        "y": 58
+      },
+      "pivot": {
+        "x": 176,
+        "y": 245
+      },
+      "nineSlice": null
+    },
+    "floatface_vanish_01": {
+      "page": "night_effects_0",
+      "rect": {
+        "x": 285,
+        "y": 567,
+        "w": 256,
+        "h": 209
+      },
+      "sourceSize": {
+        "w": 352,
+        "h": 306
+      },
+      "trimOffset": {
+        "x": 45,
+        "y": 74
+      },
+      "pivot": {
+        "x": 176,
+        "y": 245
+      },
+      "nineSlice": null
+    },
+    "floatface_arrive_03": {
+      "page": "night_effects_0",
+      "rect": {
+        "x": 545,
+        "y": 2,
+        "w": 248,
+        "h": 117
+      },
+      "sourceSize": {
+        "w": 352,
+        "h": 306
+      },
+      "trimOffset": {
+        "x": 51,
+        "y": 153
+      },
+      "pivot": {
+        "x": 176,
+        "y": 245
+      },
+      "nineSlice": null
+    },
     "fx_stump_mud_center": {
       "page": "night_effects_0",
       "rect": {
-        "x": 326,
-        "y": 275,
+        "x": 545,
+        "y": 123,
         "w": 240,
         "h": 165
       },
@@ -19875,15 +20189,58 @@
       },
       "nineSlice": null
     },
+    "floatface_vanish_00": {
+      "page": "night_effects_0",
+      "rect": {
+        "x": 2,
+        "y": 793,
+        "w": 240,
+        "h": 90
+      },
+      "sourceSize": {
+        "w": 352,
+        "h": 306
+      },
+      "trimOffset": {
+        "x": 56,
+        "y": 183
+      },
+      "pivot": {
+        "x": 176,
+        "y": 245
+      },
+      "nineSlice": null
+    },
+    "floatface_arrive_01": {
+      "page": "night_effects_0",
+      "rect": {
+        "x": 326,
+        "y": 292,
+        "w": 237,
+        "h": 183
+      },
+      "sourceSize": {
+        "w": 352,
+        "h": 306
+      },
+      "trimOffset": {
+        "x": 53,
+        "y": 84
+      },
+      "pivot": {
+        "x": 176,
+        "y": 245
+      },
+      "nineSlice": null
+    },
     "fx_tower_stone_impact_8": {
       "page": "night_effects_0",
       "rect": {
-        "x": 650,
-        "y": 2,
-        "w": 77,
-        "h": 234
+        "x": 326,
+        "y": 479,
+        "w": 234,
+        "h": 77
       },
-      "rotated": true,
       "sourceSize": {
         "w": 320,
         "h": 320
@@ -19901,12 +20258,11 @@
     "fx_tower_stone_impact_7": {
       "page": "night_effects_0",
       "rect": {
-        "x": 650,
-        "y": 240,
-        "w": 85,
-        "h": 231
+        "x": 789,
+        "y": 123,
+        "w": 231,
+        "h": 85
       },
-      "rotated": true,
       "sourceSize": {
         "w": 320,
         "h": 320
@@ -19924,8 +20280,8 @@
     "fx_impact_arrow_5": {
       "page": "night_effects_0",
       "rect": {
-        "x": 2,
-        "y": 294,
+        "x": 789,
+        "y": 212,
         "w": 225,
         "h": 150
       },
@@ -19946,8 +20302,8 @@
     "fx_impact_arrow_4": {
       "page": "night_effects_0",
       "rect": {
-        "x": 231,
-        "y": 444,
+        "x": 545,
+        "y": 560,
         "w": 222,
         "h": 151
       },
@@ -19968,8 +20324,8 @@
     "fx_tower_stone_impact_6": {
       "page": "night_effects_0",
       "rect": {
-        "x": 2,
-        "y": 448,
+        "x": 797,
+        "y": 2,
         "w": 221,
         "h": 108
       },
@@ -19990,8 +20346,8 @@
     "fx_telang_instant_kill": {
       "page": "night_effects_0",
       "rect": {
-        "x": 2,
-        "y": 560,
+        "x": 567,
+        "y": 292,
         "w": 216,
         "h": 95
       },
@@ -20012,12 +20368,11 @@
     "fx_tower_frost_impact_7": {
       "page": "night_effects_0",
       "rect": {
-        "x": 457,
-        "y": 444,
-        "w": 170,
-        "h": 207
+        "x": 326,
+        "y": 2,
+        "w": 207,
+        "h": 170
       },
-      "rotated": true,
       "sourceSize": {
         "w": 320,
         "h": 320
@@ -20035,12 +20390,11 @@
     "fx_tower_stone_impact_5": {
       "page": "night_effects_0",
       "rect": {
-        "x": 631,
-        "y": 475,
-        "w": 119,
-        "h": 205
+        "x": 787,
+        "y": 366,
+        "w": 205,
+        "h": 119
       },
-      "rotated": true,
       "sourceSize": {
         "w": 320,
         "h": 320
@@ -20058,8 +20412,8 @@
     "fx_tower_frost_impact_6": {
       "page": "night_effects_0",
       "rect": {
-        "x": 222,
-        "y": 599,
+        "x": 545,
+        "y": 715,
         "w": 204,
         "h": 169
       },
@@ -20080,8 +20434,8 @@
     "fx_tower_frost_impact_8": {
       "page": "night_effects_0",
       "rect": {
-        "x": 2,
-        "y": 659,
+        "x": 567,
+        "y": 391,
         "w": 202,
         "h": 163
       },
@@ -20102,8 +20456,8 @@
     "fx_impact_arrow_3": {
       "page": "night_effects_0",
       "rect": {
-        "x": 430,
-        "y": 655,
+        "x": 753,
+        "y": 715,
         "w": 197,
         "h": 136
       },
@@ -20124,12 +20478,11 @@
     "fx_tower_frost_impact_5": {
       "page": "night_effects_0",
       "rect": {
-        "x": 2,
-        "y": 826,
-        "w": 162,
-        "h": 194
+        "x": 773,
+        "y": 489,
+        "w": 194,
+        "h": 162
       },
-      "rotated": true,
       "sourceSize": {
         "w": 320,
         "h": 320
@@ -20144,61 +20497,14 @@
       },
       "nineSlice": null
     },
-    "fx_tower_stone_impact_4": {
-      "page": "night_effects_0",
-      "rect": {
-        "x": 168,
-        "y": 826,
-        "w": 116,
-        "h": 182
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 320,
-        "h": 320
-      },
-      "trimOffset": {
-        "x": 69,
-        "y": 78
-      },
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "nineSlice": null
-    },
-    "fx_tower_frost_impact_4": {
-      "page": "night_effects_0",
-      "rect": {
-        "x": 288,
-        "y": 795,
-        "w": 149,
-        "h": 177
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 320,
-        "h": 320
-      },
-      "trimOffset": {
-        "x": 75,
-        "y": 79
-      },
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "nineSlice": null
-    },
     "fx_delivery_arrived": {
       "page": "night_effects_0",
       "rect": {
-        "x": 631,
-        "y": 684,
-        "w": 83,
-        "h": 172
+        "x": 246,
+        "y": 793,
+        "w": 172,
+        "h": 83
       },
-      "rotated": true,
       "sourceSize": {
         "w": 172,
         "h": 83
@@ -20213,38 +20519,14 @@
       },
       "nineSlice": null
     },
-    "fx_shield_dome": {
-      "page": "night_effects_0",
-      "rect": {
-        "x": 441,
-        "y": 860,
-        "w": 140,
-        "h": 162
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 256,
-        "h": 192
-      },
-      "trimOffset": {
-        "x": 47,
-        "y": 26
-      },
-      "pivot": {
-        "x": 128,
-        "y": 96
-      },
-      "nineSlice": null
-    },
     "fx_patrol_bang": {
       "page": "night_effects_0",
       "rect": {
-        "x": 585,
-        "y": 860,
-        "w": 88,
-        "h": 160
+        "x": 326,
+        "y": 176,
+        "w": 160,
+        "h": 88
       },
-      "rotated": true,
       "sourceSize": {
         "w": 160,
         "h": 88
@@ -20259,78 +20541,33 @@
       },
       "nineSlice": null
     },
-    "fx_patrol_uh": {
+    "fx_impact_arrow_1": {
       "page": "night_effects_0",
       "rect": {
-        "x": 677,
-        "y": 860,
-        "w": 88,
-        "h": 160
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 160,
-        "h": 88
-      },
-      "trimOffset": {
-        "x": 0,
-        "y": 0
-      },
-      "pivot": {
-        "x": 80,
-        "y": 44
-      },
-      "nineSlice": null
-    },
-    "fx_mengzhaoyi_totem_wave_2": {
-      "page": "night_effects_0",
-      "rect": {
-        "x": 231,
-        "y": 294,
-        "w": 82,
-        "h": 135
+        "x": 422,
+        "y": 780,
+        "w": 119,
+        "h": 67
       },
       "sourceSize": {
-        "w": 144,
-        "h": 144
+        "w": 320,
+        "h": 320
       },
       "trimOffset": {
-        "x": 31,
-        "y": 5
+        "x": 104,
+        "y": 123
       },
       "pivot": {
-        "x": 72,
-        "y": 140
-      },
-      "nineSlice": null
-    },
-    "fx_mengzhaoyi_totem_buff_2": {
-      "page": "night_effects_0",
-      "rect": {
-        "x": 570,
-        "y": 275,
-        "w": 75,
-        "h": 133
-      },
-      "sourceSize": {
-        "w": 144,
-        "h": 144
-      },
-      "trimOffset": {
-        "x": 35,
-        "y": 7
-      },
-      "pivot": {
-        "x": 72,
-        "y": 140
+        "x": 160,
+        "y": 160
       },
       "nineSlice": null
     },
     "fx_zhizhuo_bottle_trail": {
       "page": "night_effects_0",
       "rect": {
-        "x": 288,
-        "y": 976,
+        "x": 771,
+        "y": 655,
         "w": 117,
         "h": 44
       },
@@ -20351,12 +20588,11 @@
     "fx_princess_kiss": {
       "page": "night_effects_0",
       "rect": {
-        "x": 718,
-        "y": 684,
-        "w": 48,
-        "h": 84
+        "x": 892,
+        "y": 655,
+        "w": 84,
+        "h": 48
       },
-      "rotated": true,
       "sourceSize": {
         "w": 96,
         "h": 96
@@ -20371,59 +20607,14 @@
       },
       "nineSlice": null
     },
-    "fx_tower_stone_impact_1": {
-      "page": "night_effects_0",
-      "rect": {
-        "x": 208,
-        "y": 772,
-        "w": 75,
-        "h": 36
-      },
-      "sourceSize": {
-        "w": 320,
-        "h": 320
-      },
-      "trimOffset": {
-        "x": 123,
-        "y": 142
-      },
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "nineSlice": null
-    },
-    "fx_princess_hit_03": {
-      "page": "night_effects_0",
-      "rect": {
-        "x": 441,
-        "y": 795,
-        "w": 74,
-        "h": 59
-      },
-      "sourceSize": {
-        "w": 96,
-        "h": 96
-      },
-      "trimOffset": {
-        "x": 11,
-        "y": 17
-      },
-      "pivot": {
-        "x": 48,
-        "y": 48
-      },
-      "nineSlice": null
-    },
     "fx_shield_ring": {
       "page": "night_effects_0",
       "rect": {
-        "x": 718,
-        "y": 772,
-        "w": 48,
-        "h": 68
+        "x": 954,
+        "y": 707,
+        "w": 68,
+        "h": 48
       },
-      "rotated": true,
       "sourceSize": {
         "w": 256,
         "h": 80
@@ -20441,12 +20632,11 @@
     "delivery_bag": {
       "page": "night_effects_0",
       "rect": {
-        "x": 519,
-        "y": 795,
-        "w": 64,
-        "h": 59
+        "x": 954,
+        "y": 759,
+        "w": 59,
+        "h": 64
       },
-      "rotated": true,
       "sourceSize": {
         "w": 59,
         "h": 64
@@ -20461,15 +20651,36 @@
       },
       "nineSlice": null
     },
+    "fx_princess_hit_01": {
+      "page": "night_effects_0",
+      "rect": {
+        "x": 422,
+        "y": 851,
+        "w": 47,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 24,
+        "y": 27
+      },
+      "pivot": {
+        "x": 48,
+        "y": 48
+      },
+      "nineSlice": null
+    },
     "fx_mengzhaoyi_egg": {
       "page": "night_effects_0",
       "rect": {
-        "x": 570,
-        "y": 412,
-        "w": 42,
-        "h": 28
+        "x": 473,
+        "y": 851,
+        "w": 28,
+        "h": 42
       },
-      "rotated": true,
       "sourceSize": {
         "w": 36,
         "h": 44
@@ -20484,11 +20695,121 @@
       },
       "nineSlice": null
     },
-    "fx_tower_stone_impact_3": {
+    "floatface_vanish_02": {
       "page": "night_effects_1",
       "rect": {
         "x": 2,
         "y": 2,
+        "w": 161,
+        "h": 182
+      },
+      "sourceSize": {
+        "w": 352,
+        "h": 306
+      },
+      "trimOffset": {
+        "x": 98,
+        "y": 87
+      },
+      "pivot": {
+        "x": 176,
+        "y": 245
+      },
+      "nineSlice": null
+    },
+    "fx_tower_stone_impact_4": {
+      "page": "night_effects_1",
+      "rect": {
+        "x": 2,
+        "y": 188,
+        "w": 182,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 320,
+        "h": 320
+      },
+      "trimOffset": {
+        "x": 69,
+        "y": 78
+      },
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "nineSlice": null
+    },
+    "fx_tower_frost_impact_4": {
+      "page": "night_effects_1",
+      "rect": {
+        "x": 167,
+        "y": 2,
+        "w": 177,
+        "h": 149
+      },
+      "sourceSize": {
+        "w": 320,
+        "h": 320
+      },
+      "trimOffset": {
+        "x": 75,
+        "y": 79
+      },
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "nineSlice": null
+    },
+    "fx_shield_dome": {
+      "page": "night_effects_1",
+      "rect": {
+        "x": 2,
+        "y": 308,
+        "w": 162,
+        "h": 140
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 192
+      },
+      "trimOffset": {
+        "x": 47,
+        "y": 26
+      },
+      "pivot": {
+        "x": 128,
+        "y": 96
+      },
+      "nineSlice": null
+    },
+    "fx_patrol_uh": {
+      "page": "night_effects_1",
+      "rect": {
+        "x": 2,
+        "y": 452,
+        "w": 160,
+        "h": 88
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 88
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "pivot": {
+        "x": 80,
+        "y": 44
+      },
+      "nineSlice": null
+    },
+    "fx_tower_stone_impact_3": {
+      "page": "night_effects_1",
+      "rect": {
+        "x": 2,
+        "y": 544,
         "w": 153,
         "h": 99
       },
@@ -20509,8 +20830,8 @@
     "fx_tower_frost_impact_3": {
       "page": "night_effects_1",
       "rect": {
-        "x": 159,
-        "y": 2,
+        "x": 2,
+        "y": 647,
         "w": 152,
         "h": 129
       },
@@ -20532,7 +20853,7 @@
       "page": "night_effects_1",
       "rect": {
         "x": 2,
-        "y": 105,
+        "y": 780,
         "w": 151,
         "h": 106
       },
@@ -20550,15 +20871,36 @@
       },
       "nineSlice": null
     },
+    "fx_mengzhaoyi_totem_wave_2": {
+      "page": "night_effects_1",
+      "rect": {
+        "x": 158,
+        "y": 647,
+        "w": 82,
+        "h": 135
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 144
+      },
+      "trimOffset": {
+        "x": 31,
+        "y": 5
+      },
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "nineSlice": null
+    },
     "fx_mengzhaoyi_totem_slow_2": {
       "page": "night_effects_1",
       "rect": {
-        "x": 315,
-        "y": 2,
-        "w": 133,
-        "h": 77
+        "x": 166,
+        "y": 452,
+        "w": 77,
+        "h": 133
       },
-      "rotated": true,
       "sourceSize": {
         "w": 144,
         "h": 144
@@ -20573,15 +20915,58 @@
       },
       "nineSlice": null
     },
+    "fx_mengzhaoyi_totem_buff_2": {
+      "page": "night_effects_1",
+      "rect": {
+        "x": 168,
+        "y": 308,
+        "w": 75,
+        "h": 133
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 144
+      },
+      "trimOffset": {
+        "x": 35,
+        "y": 7
+      },
+      "pivot": {
+        "x": 72,
+        "y": 140
+      },
+      "nineSlice": null
+    },
+    "floatface_vanish_03": {
+      "page": "night_effects_1",
+      "rect": {
+        "x": 188,
+        "y": 155,
+        "w": 101,
+        "h": 132
+      },
+      "sourceSize": {
+        "w": 352,
+        "h": 306
+      },
+      "trimOffset": {
+        "x": 121,
+        "y": 128
+      },
+      "pivot": {
+        "x": 176,
+        "y": 245
+      },
+      "nineSlice": null
+    },
     "fx_mengzhaoyi_totem_wave_3": {
       "page": "night_effects_1",
       "rect": {
-        "x": 452,
-        "y": 2,
-        "w": 132,
-        "h": 87
+        "x": 244,
+        "y": 589,
+        "w": 87,
+        "h": 132
       },
-      "rotated": true,
       "sourceSize": {
         "w": 144,
         "h": 144
@@ -20599,12 +20984,11 @@
     "fx_mengzhaoyi_totem_wave_1": {
       "page": "night_effects_1",
       "rect": {
-        "x": 315,
-        "y": 83,
-        "w": 132,
-        "h": 84
+        "x": 244,
+        "y": 725,
+        "w": 84,
+        "h": 132
       },
-      "rotated": true,
       "sourceSize": {
         "w": 144,
         "h": 144
@@ -20622,12 +21006,11 @@
     "fx_mengzhaoyi_totem_slow_1": {
       "page": "night_effects_1",
       "rect": {
-        "x": 157,
-        "y": 135,
-        "w": 131,
-        "h": 79
+        "x": 332,
+        "y": 725,
+        "w": 79,
+        "h": 131
       },
-      "rotated": true,
       "sourceSize": {
         "w": 144,
         "h": 144
@@ -20645,12 +21028,11 @@
     "fx_mengzhaoyi_totem_slow_3": {
       "page": "night_effects_1",
       "rect": {
-        "x": 2,
-        "y": 215,
-        "w": 131,
-        "h": 79
+        "x": 247,
+        "y": 291,
+        "w": 79,
+        "h": 131
       },
-      "rotated": true,
       "sourceSize": {
         "w": 144,
         "h": 144
@@ -20668,12 +21050,11 @@
     "fx_mengzhaoyi_totem_buff_1": {
       "page": "night_effects_1",
       "rect": {
-        "x": 588,
-        "y": 2,
-        "w": 131,
-        "h": 77
+        "x": 293,
+        "y": 155,
+        "w": 77,
+        "h": 131
       },
-      "rotated": true,
       "sourceSize": {
         "w": 144,
         "h": 144
@@ -20691,12 +21072,11 @@
     "fx_mengzhaoyi_totem_buff_3": {
       "page": "night_effects_1",
       "rect": {
-        "x": 588,
-        "y": 83,
-        "w": 131,
-        "h": 77
+        "x": 348,
+        "y": 2,
+        "w": 77,
+        "h": 131
       },
-      "rotated": true,
       "sourceSize": {
         "w": 144,
         "h": 144
@@ -20714,12 +21094,11 @@
     "fx_mengzhaoyi_totem_wave_4": {
       "page": "night_effects_1",
       "rect": {
-        "x": 451,
-        "y": 93,
-        "w": 126,
-        "h": 91
+        "x": 247,
+        "y": 426,
+        "w": 91,
+        "h": 126
       },
-      "rotated": true,
       "sourceSize": {
         "w": 144,
         "h": 144
@@ -20737,12 +21116,11 @@
     "fx_mengzhaoyi_totem_wave_0": {
       "page": "night_effects_1",
       "rect": {
-        "x": 292,
-        "y": 171,
-        "w": 126,
-        "h": 88
+        "x": 330,
+        "y": 290,
+        "w": 88,
+        "h": 126
       },
-      "rotated": true,
       "sourceSize": {
         "w": 144,
         "h": 144
@@ -20760,12 +21138,11 @@
     "fx_mengzhaoyi_totem_slow_0": {
       "page": "night_effects_1",
       "rect": {
-        "x": 137,
-        "y": 218,
-        "w": 126,
-        "h": 83
+        "x": 374,
+        "y": 137,
+        "w": 83,
+        "h": 126
       },
-      "rotated": true,
       "sourceSize": {
         "w": 144,
         "h": 144
@@ -20783,12 +21160,11 @@
     "fx_mengzhaoyi_totem_buff_0": {
       "page": "night_effects_1",
       "rect": {
-        "x": 2,
-        "y": 298,
-        "w": 126,
-        "h": 81
+        "x": 429,
+        "y": 2,
+        "w": 81,
+        "h": 126
       },
-      "rotated": true,
       "sourceSize": {
         "w": 144,
         "h": 144
@@ -20806,12 +21182,11 @@
     "fx_mengzhaoyi_totem_buff_4": {
       "page": "night_effects_1",
       "rect": {
-        "x": 581,
-        "y": 164,
-        "w": 126,
-        "h": 81
+        "x": 335,
+        "y": 556,
+        "w": 81,
+        "h": 126
       },
-      "rotated": true,
       "sourceSize": {
         "w": 144,
         "h": 144
@@ -20829,12 +21204,11 @@
     "fx_mengzhaoyi_totem_slow_4": {
       "page": "night_effects_1",
       "rect": {
-        "x": 422,
-        "y": 188,
-        "w": 126,
-        "h": 81
+        "x": 342,
+        "y": 420,
+        "w": 81,
+        "h": 126
       },
-      "rotated": true,
       "sourceSize": {
         "w": 144,
         "h": 144
@@ -20849,15 +21223,36 @@
       },
       "nineSlice": null
     },
+    "floatface_target_mark": {
+      "page": "night_effects_1",
+      "rect": {
+        "x": 422,
+        "y": 267,
+        "w": 105,
+        "h": 124
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 136
+      },
+      "trimOffset": {
+        "x": 16,
+        "y": 8
+      },
+      "pivot": {
+        "x": 68,
+        "y": 105
+      },
+      "nineSlice": null
+    },
     "fx_mengzhaoyi_totem_slow_5": {
       "page": "night_effects_1",
       "rect": {
-        "x": 267,
-        "y": 263,
-        "w": 121,
-        "h": 85
+        "x": 461,
+        "y": 132,
+        "w": 85,
+        "h": 121
       },
-      "rotated": true,
       "sourceSize": {
         "w": 144,
         "h": 144
@@ -20875,12 +21270,11 @@
     "fx_mengzhaoyi_totem_slow_7": {
       "page": "night_effects_1",
       "rect": {
-        "x": 132,
-        "y": 305,
-        "w": 121,
-        "h": 85
+        "x": 514,
+        "y": 2,
+        "w": 85,
+        "h": 121
       },
-      "rotated": true,
       "sourceSize": {
         "w": 144,
         "h": 144
@@ -20898,12 +21292,11 @@
     "fx_mengzhaoyi_totem_buff_5": {
       "page": "night_effects_1",
       "rect": {
-        "x": 2,
-        "y": 383,
-        "w": 121,
-        "h": 84
+        "x": 415,
+        "y": 686,
+        "w": 84,
+        "h": 121
       },
-      "rotated": true,
       "sourceSize": {
         "w": 144,
         "h": 144
@@ -20921,12 +21314,11 @@
     "fx_mengzhaoyi_totem_buff_7": {
       "page": "night_effects_1",
       "rect": {
-        "x": 552,
-        "y": 249,
-        "w": 121,
-        "h": 84
+        "x": 420,
+        "y": 550,
+        "w": 84,
+        "h": 121
       },
-      "rotated": true,
       "sourceSize": {
         "w": 144,
         "h": 144
@@ -20944,8 +21336,8 @@
     "fx_impact_stone_5": {
       "page": "night_effects_1",
       "rect": {
-        "x": 392,
-        "y": 273,
+        "x": 427,
+        "y": 395,
         "w": 120,
         "h": 97
       },
@@ -20966,12 +21358,11 @@
     "fx_mengzhaoyi_totem_wave_5": {
       "page": "night_effects_1",
       "rect": {
-        "x": 257,
-        "y": 352,
-        "w": 120,
-        "h": 95
+        "x": 531,
+        "y": 257,
+        "w": 95,
+        "h": 120
       },
-      "rotated": true,
       "sourceSize": {
         "w": 144,
         "h": 144
@@ -20989,12 +21380,11 @@
     "fx_mengzhaoyi_totem_wave_7": {
       "page": "night_effects_1",
       "rect": {
-        "x": 127,
-        "y": 394,
-        "w": 120,
-        "h": 92
+        "x": 550,
+        "y": 127,
+        "w": 92,
+        "h": 120
       },
-      "rotated": true,
       "sourceSize": {
         "w": 144,
         "h": 144
@@ -21012,12 +21402,11 @@
     "fx_mengzhaoyi_totem_slow_6": {
       "page": "night_effects_1",
       "rect": {
-        "x": 2,
-        "y": 471,
-        "w": 119,
-        "h": 85
+        "x": 603,
+        "y": 2,
+        "w": 85,
+        "h": 119
       },
-      "rotated": true,
       "sourceSize": {
         "w": 144,
         "h": 144
@@ -21035,8 +21424,8 @@
     "fx_mengzhaoyi_totem_buff_6": {
       "page": "night_effects_1",
       "rect": {
-        "x": 677,
-        "y": 249,
+        "x": 503,
+        "y": 675,
         "w": 83,
         "h": 119
       },
@@ -21054,33 +21443,11 @@
       },
       "nineSlice": null
     },
-    "fx_impact_arrow_1": {
-      "page": "night_effects_1",
-      "rect": {
-        "x": 516,
-        "y": 337,
-        "w": 119,
-        "h": 67
-      },
-      "sourceSize": {
-        "w": 320,
-        "h": 320
-      },
-      "trimOffset": {
-        "x": 104,
-        "y": 123
-      },
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "nineSlice": null
-    },
     "fx_arrow": {
       "page": "night_effects_1",
       "rect": {
-        "x": 639,
-        "y": 372,
+        "x": 508,
+        "y": 496,
         "w": 118,
         "h": 104
       },
@@ -21101,8 +21468,8 @@
     "fx_tower_frost_impact_2": {
       "page": "night_effects_1",
       "rect": {
-        "x": 381,
-        "y": 374,
+        "x": 551,
+        "y": 381,
         "w": 117,
         "h": 103
       },
@@ -21123,12 +21490,11 @@
     "fx_mengzhaoyi_totem_wave_6": {
       "page": "night_effects_1",
       "rect": {
-        "x": 251,
-        "y": 451,
-        "w": 117,
-        "h": 94
+        "x": 630,
+        "y": 251,
+        "w": 94,
+        "h": 117
       },
-      "rotated": true,
       "sourceSize": {
         "w": 144,
         "h": 144
@@ -21146,8 +21512,8 @@
     "fx_tower_stone_impact_2": {
       "page": "night_effects_1",
       "rect": {
-        "x": 125,
-        "y": 490,
+        "x": 415,
+        "y": 811,
         "w": 117,
         "h": 72
       },
@@ -21168,8 +21534,8 @@
     "fx_impact_stone_4": {
       "page": "night_effects_1",
       "rect": {
-        "x": 2,
-        "y": 560,
+        "x": 536,
+        "y": 798,
         "w": 106,
         "h": 91
       },
@@ -21190,8 +21556,8 @@
     "fx_ice": {
       "page": "night_effects_1",
       "rect": {
-        "x": 502,
-        "y": 408,
+        "x": 646,
+        "y": 125,
         "w": 99,
         "h": 94
       },
@@ -21212,8 +21578,8 @@
     "fx_stone": {
       "page": "night_effects_1",
       "rect": {
-        "x": 372,
-        "y": 481,
+        "x": 692,
+        "y": 2,
         "w": 99,
         "h": 94
       },
@@ -21234,8 +21600,8 @@
     "fx_impact_stone_3": {
       "page": "night_effects_1",
       "rect": {
-        "x": 246,
-        "y": 549,
+        "x": 590,
+        "y": 604,
         "w": 98,
         "h": 83
       },
@@ -21253,11 +21619,33 @@
       },
       "nineSlice": null
     },
+    "floatface_arrive_00": {
+      "page": "night_effects_1",
+      "rect": {
+        "x": 590,
+        "y": 691,
+        "w": 94,
+        "h": 87
+      },
+      "sourceSize": {
+        "w": 352,
+        "h": 306
+      },
+      "trimOffset": {
+        "x": 130,
+        "y": 172
+      },
+      "pivot": {
+        "x": 176,
+        "y": 245
+      },
+      "nineSlice": null
+    },
     "fx_princess_charm": {
       "page": "night_effects_1",
       "rect": {
-        "x": 112,
-        "y": 566,
+        "x": 646,
+        "y": 782,
         "w": 92,
         "h": 68
       },
@@ -21278,8 +21666,8 @@
     "fx_rage_glow": {
       "page": "night_effects_1",
       "rect": {
-        "x": 605,
-        "y": 480,
+        "x": 688,
+        "y": 691,
         "w": 90,
         "h": 74
       },
@@ -21300,8 +21688,8 @@
     "fx_princess_hit_04": {
       "page": "night_effects_1",
       "rect": {
-        "x": 475,
-        "y": 506,
+        "x": 630,
+        "y": 488,
         "w": 87,
         "h": 69
       },
@@ -21322,8 +21710,8 @@
     "fx_impact_stone_2": {
       "page": "night_effects_1",
       "rect": {
-        "x": 566,
-        "y": 558,
+        "x": 672,
+        "y": 372,
         "w": 86,
         "h": 74
       },
@@ -21344,8 +21732,8 @@
     "fx_rage_hit": {
       "page": "night_effects_1",
       "rect": {
-        "x": 656,
-        "y": 558,
+        "x": 157,
+        "y": 786,
         "w": 80,
         "h": 78
       },
@@ -21366,8 +21754,8 @@
     "fx_shield_hit": {
       "page": "night_effects_1",
       "rect": {
-        "x": 348,
-        "y": 579,
+        "x": 742,
+        "y": 769,
         "w": 80,
         "h": 78
       },
@@ -21388,8 +21776,8 @@
     "fx_tower_frost_impact_1": {
       "page": "night_effects_1",
       "rect": {
-        "x": 432,
-        "y": 579,
+        "x": 692,
+        "y": 561,
         "w": 76,
         "h": 70
       },
@@ -21407,15 +21795,36 @@
       },
       "nineSlice": null
     },
+    "fx_tower_stone_impact_1": {
+      "page": "night_effects_1",
+      "rect": {
+        "x": 427,
+        "y": 496,
+        "w": 75,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 320,
+        "h": 320
+      },
+      "trimOffset": {
+        "x": 123,
+        "y": 142
+      },
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "nineSlice": null
+    },
     "fx_impact_stone_1": {
       "page": "night_effects_1",
       "rect": {
-        "x": 699,
-        "y": 480,
-        "w": 65,
-        "h": 74
+        "x": 508,
+        "y": 604,
+        "w": 74,
+        "h": 65
       },
-      "rotated": true,
       "sourceSize": {
         "w": 144,
         "h": 144
@@ -21430,15 +21839,36 @@
       },
       "nineSlice": null
     },
+    "fx_princess_hit_03": {
+      "page": "night_effects_1",
+      "rect": {
+        "x": 721,
+        "y": 450,
+        "w": 74,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 11,
+        "y": 17
+      },
+      "pivot": {
+        "x": 48,
+        "y": 48
+      },
+      "nineSlice": null
+    },
     "fx_princess_hit_02": {
       "page": "night_effects_1",
       "rect": {
-        "x": 711,
-        "y": 164,
-        "w": 52,
-        "h": 62
+        "x": 692,
+        "y": 635,
+        "w": 62,
+        "h": 52
       },
-      "rotated": true,
       "sourceSize": {
         "w": 96,
         "h": 96
@@ -21453,38 +21883,14 @@
       },
       "nineSlice": null
     },
-    "fx_princess_hit_01": {
-      "page": "night_effects_1",
-      "rect": {
-        "x": 723,
-        "y": 2,
-        "w": 41,
-        "h": 47
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 96,
-        "h": 96
-      },
-      "trimOffset": {
-        "x": 24,
-        "y": 27
-      },
-      "pivot": {
-        "x": 48,
-        "y": 48
-      },
-      "nineSlice": null
-    },
     "fx_zhaiyi_stench": {
       "page": "night_effects_1",
       "rect": {
-        "x": 566,
-        "y": 506,
-        "w": 33,
-        "h": 47
+        "x": 241,
+        "y": 861,
+        "w": 47,
+        "h": 33
       },
-      "rotated": true,
       "sourceSize": {
         "w": 64,
         "h": 64
@@ -21502,12 +21908,11 @@
     "fx_princess_hit_00": {
       "page": "night_effects_1",
       "rect": {
-        "x": 639,
-        "y": 337,
-        "w": 29,
-        "h": 31
+        "x": 247,
+        "y": 556,
+        "w": 31,
+        "h": 29
       },
-      "rotated": true,
       "sourceSize": {
         "w": 96,
         "h": 96

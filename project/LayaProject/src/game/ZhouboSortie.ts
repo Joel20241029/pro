@@ -106,7 +106,9 @@ export class ZhouboSortie implements FieldActor {
 
     advance(tick: number, targets: readonly HeroTarget[], order: FieldOrder): ZhouboHit | null {
         if (this.transformedAt === null) {
-            this.advanceTransformation(tick, order.charmed);
+            this.advanceTransformation(tick, order.charmed || order.returningFromTeleport);
+            if (order.returningFromTeleport) this.walkField(order.at);
+            else if (this.motion === "walk") this.motion = "idle";
             return null;
         }
         let hit: ZhouboHit | null = null;
@@ -139,19 +141,7 @@ export class ZhouboSortie implements FieldActor {
         this.motion = "idle";
         this.motionTicks = 0;
         if (order.charmed) return hit;
-        const gap = distance(this.position, order.at);
-        if (gap > .01) {
-            const fraction = Math.min(1, this.fieldSpeed * RULE.step / gap);
-            const y = this.position.y + (order.at.y - this.position.y) * fraction;
-            let x = this.position.x + (order.at.x - this.position.x) * fraction;
-            if (y <= this.road.endY) {
-                const { left, right } = this.road.roadFootprintBounds(y, footprint);
-                x = Math.max(left, Math.min(right, x));
-            }
-            this.direction = walkDirection(x - this.position.x, y - this.position.y, this.direction);
-            Object.assign(this.position, { x, y });
-            this.motion = "walk";
-        }
+        this.walkField(order.at);
         const target = order.target;
         const boost = (this.teamBoost ?? this.dance)?.at(tick) ?? BASE_HERO_COMBAT;
         if (target && !this.ball && tick >= this.fieldReadyAt && target.enemy.hp > 0 &&
@@ -165,6 +155,21 @@ export class ZhouboSortie implements FieldActor {
             this.fieldReadyAt = tick + ticks(C.shot.interval / boost.attackSpeed);
         }
         return hit;
+    }
+
+    private walkField(at: RoadPoint) {
+        const gap = distance(this.position, at);
+        if (gap <= .01) return;
+        const fraction = Math.min(1, this.fieldSpeed * RULE.step / gap);
+        const y = this.position.y + (at.y - this.position.y) * fraction;
+        let x = this.position.x + (at.x - this.position.x) * fraction;
+        if (y <= this.road.endY) {
+            const { left, right } = this.road.roadFootprintBounds(y, footprint);
+            x = Math.max(left, Math.min(right, x));
+        }
+        this.direction = walkDirection(x - this.position.x, y - this.position.y, this.direction);
+        Object.assign(this.position, { x, y });
+        this.motion = "walk";
     }
 
     burn(tick: number, enemies: readonly Enemy[], canHit: (enemy: Enemy) => boolean, charmed = false): ZhouboBurn | null {

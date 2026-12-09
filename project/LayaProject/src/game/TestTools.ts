@@ -1,6 +1,6 @@
 import { PATROL_SKILL_CARDS } from "../config/CardDrawConfig";
 import { FEATURE_WINS } from "../config/DailyTaskConfig";
-import { BOSS_INTERVAL_NIGHTS, PRINCESS_BOSS, STUMP_BOSS } from "../config/EnemyConfig";
+import { BOSS_INTERVAL_NIGHTS, BOSS_ROTATION, ENEMIES, PRINCESS_BOSS, STUMP_BOSS, type EnemyKind } from "../config/EnemyConfig";
 import { HERO_CARD_ROSTER, HERO_CARDS } from "../config/HeroCardConfig";
 import { HERO_TRAINING } from "../config/HeroTeamConfig";
 import { PATROL_MODE } from "../config/PatrolConfig";
@@ -13,12 +13,17 @@ import { generateWave } from "./WaveGenerator";
 
 /** 只供测试面板。首领预设从实际出场周期取值，系统预设覆盖所有左侧入口门槛。 */
 export const TEST_WAVES = [10, 20, 30, 50, 100, BOSS_INTERVAL_NIGHTS, PRINCESS_BOSS.debutWave, STUMP_BOSS.debutWave] as const;
+/** 单首领试战取每个首领的初登场波次。轮换或名称调整后，测试入口同步显示实际配置。 */
+export const TEST_BOSS_TRIALS = BOSS_ROTATION.map((kind, index) => ({
+    kind, wave: (index + 1) * BOSS_INTERVAL_NIGHTS
+}));
 export const TEST_SYSTEM_WAVE = Math.max(...Object.values(FEATURE_WINS)) + 1;
 /** 沿用原测试的 500 资源规模，并提供一档足够连续升级的余额增量。 */
 export const TEST_COIN_AMOUNTS = [500, 5000] as const;
 export type TestAction =
     | { type: "coins"; amount: typeof TEST_COIN_AMOUNTS[number] }
     | { type: "wave"; wave: typeof TEST_WAVES[number] }
+    | { type: "boss"; kind: EnemyKind }
     | { type: "hero"; hero: HeroChoice }
     | { type: "zhouboTransform" }
     | { type: "skills" | "heroes" | "systems" | "prepare" | "repair" | "gate" | "return" };
@@ -84,6 +89,19 @@ export function setTestWave(s: GameState, day: number) {
     for (const f of s.families)
         if (f.lastBirth !== null) f.lastBirth = Math.max(0, f.lastBirth + offset);
     s.wave = generateWave(s);
+}
+
+/** 仅用于临时村庄，保留首登场波次的数值、词缀和外观种子，将首领移到开场。 */
+export function prepareBossTrial(s: GameState, kind: EnemyKind) {
+    const trial = TEST_BOSS_TRIALS.find(entry => entry.kind === kind);
+    requireRule(trial, "测试首领不存在");
+    const sameWave = s.day === trial.wave;
+    setTestWave(s, trial.wave);
+    const wave = sameWave ? generateWave(s) : s.wave!;
+    const boss = wave.entries.find(entry => entry.kind === kind);
+    requireRule(boss, "测试波次缺少首领");
+    s.wave = { ...wave, budget: ENEMIES[kind].cost, entries: [{ ...boss, tick: 0 }] };
+    prepareTestOpening(s);
 }
 
 /** 只作用于内存场景的副本，保留出战配置，去掉目标波次尚无法容纳的历史引用。 */

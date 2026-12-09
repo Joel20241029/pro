@@ -29,7 +29,7 @@ import { playLaohu, type LaohuAction } from "./Laohu521";
 import type { RoadPoint } from "./BattleRoad";
 import { PATROL } from "../config/PatrolConfig";
 import { autoAssignNightDuties } from "./VillageJobs";
-import { adaptTemporaryTestWave, grantTestHero, grantTestHeroes, grantTestSkills, grantTestSystems, prepareTestOpening, setTestWave,
+import { adaptTemporaryTestWave, grantTestHero, grantTestHeroes, grantTestSkills, grantTestSystems, prepareBossTrial, prepareTestOpening, setTestWave,
     TEST_COIN_AMOUNTS, TEST_SYSTEM_WAVE, TEST_WAVES, type TestAction } from "./TestTools";
 export type Pause = "USER" | "BACKGROUND" | "WAIT_RESUME" | "CHOICE" | "SAVE_PENDING" | "DISABLED" | "DAILY_RATION" | "ASSETS";
 /** 体验版一键验收用目标关卡和资源。只写测试村庄的双槽。 */
@@ -74,7 +74,10 @@ export class GameSession {
     /** 只在进入/返回/重开时更新；不会在常驻跨午夜时自动打断游戏。 */
     private visitDate: string | null = null;
     dailyRationDate: string | null = null;
-    private temporaryTest: { saves: SaveStore; settings: DeviceSettings; heroTrial: boolean; zhouboTransform: boolean } | null = null;
+    private temporaryTest: {
+        saves: SaveStore; settings: DeviceSettings; heroTrial: boolean; zhouboTransform: boolean;
+        bossTrial?: { gateInvulnerable: boolean };
+    } | null = null;
     private mainDeviceSettings = new DeviceSettings(this.mainSaves.port);
     private get deviceSettings() { return this.temporaryTest?.settings ?? this.mainDeviceSettings; }
     get saves() { return this.temporaryTest?.saves ?? this.mainSaves; }
@@ -88,8 +91,11 @@ export class GameSession {
     readonly guides = new VillageGuides(this.villagePort, () => this.saves.villageId);
     get temporaryTestActive() { return this.temporaryTest !== null; }
     get heroTrialActive() { return this.temporaryTest?.heroTrial === true; }
+    get bossTrialActive() { return this.temporaryTest?.bossTrial !== undefined; }
     private manualTestGateInvulnerable = false;
-    get testGateInvulnerable() { return this.heroTrialActive || this.manualTestGateInvulnerable; }
+    get testGateInvulnerable() {
+        return this.heroTrialActive || (this.temporaryTest?.bossTrial?.gateInvulnerable ?? this.manualTestGateInvulnerable);
+    }
     private pendingGuide?: GuideTrack;
     private recordedGuides = new Set<GuideTrack>();
     private pendingEssence: EssenceFeedback | undefined;
@@ -381,7 +387,7 @@ export class GameSession {
         const state = this.state;
         if (!state || !this.canUseTestTools) return;
         if (action.type === "return" && this.temporaryTest) {
-            if (!this.heroTrialActive) this.manualTestGateInvulnerable = false;
+            if (!this.heroTrialActive && !this.bossTrialActive) this.manualTestGateInvulnerable = false;
             this.temporaryTest = null;
             this.pauses.delete("USER");
             this.currentVillageRevision++;
@@ -393,7 +399,9 @@ export class GameSession {
         }
         if (action.type === "gate" && (state.phase === "DAY" || state.phase === "NIGHT")) {
             if (this.heroTrialActive) return;
-            this.manualTestGateInvulnerable = !this.manualTestGateInvulnerable;
+            const bossTrial = this.temporaryTest?.bossTrial;
+            if (bossTrial) bossTrial.gateInvulnerable = !bossTrial.gateInvulnerable;
+            else this.manualTestGateInvulnerable = !this.manualTestGateInvulnerable;
             if (this.battle) this.battle.testGateInvulnerable = this.testGateInvulnerable;
             this.changed();
             return;
@@ -404,9 +412,11 @@ export class GameSession {
             return;
         }
         if (state.phase !== "DAY") return;
-        const next = clone(state);
         const zhouboTransform = action.type === "zhouboTransform";
         const heroTrial = action.type === "hero" || zhouboTransform;
+        if ((action.type === "boss" && this.temporaryTestActive) ||
+            (this.bossTrialActive && (action.type === "wave" || heroTrial))) return;
+        const next = clone(state);
         try {
             let temporary = false;
             switch (action.type) {
@@ -422,6 +432,14 @@ export class GameSession {
                         try { validateState(next); }
                         catch { adaptTemporaryTestWave(next); validateState(next); temporary = !this.temporaryTest; }
                     }
+                    break;
+                case "boss":
+                    prepareBossTrial(next, action.kind);
+                    if (next.day < state.day) {
+                        try { validateState(next); }
+                        catch { adaptTemporaryTestWave(next); validateState(next); }
+                    }
+                    temporary = true;
                     break;
                 case "skills": grantTestSkills(next); break;
                 case "heroes": grantTestHeroes(next); break;
@@ -456,6 +474,7 @@ export class GameSession {
                 const settings = new DeviceSettings(port);
                 settings.write(next.settings);
                 this.temporaryTest = { saves, settings, heroTrial, zhouboTransform };
+                if (action.type === "boss") this.temporaryTest.bossTrial = { gateInvulnerable: false };
                 this.submit(next, false, "CLEAN_START");
             } else {
                 if (heroTrial && this.temporaryTest) {

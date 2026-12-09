@@ -3245,6 +3245,61 @@
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "clock": "battle"
+    },
+    {
+      "id": "enemy_floatface_walk",
+      "frameIds": [
+        "floatface_hover_00",
+        "floatface_hover_01",
+        "floatface_hover_02",
+        "floatface_hover_03",
+        "floatface_hover_04",
+        "floatface_hover_05"
+      ],
+      "frameCount": 6,
+      "fps": 6,
+      "loop": true,
+      "restFrame": "floatface_hover_00",
+      "category": "enemies",
+      "mapping": "enemy_floatface",
+      "canvas": {
+        "w": 384,
+        "h": 384
+      },
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "clock": "battle",
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "stridePixels": 36
+    },
+    {
+      "id": "enemy_floatface_cast",
+      "frameIds": [
+        "floatface_cast_rest",
+        "floatface_cast_target",
+        "floatface_cast_windup",
+        "floatface_cast_release",
+        "floatface_cast_recoil",
+        "floatface_cast_settle"
+      ],
+      "frameCount": 6,
+      "fps": 6,
+      "loop": false,
+      "restFrame": "floatface_cast_rest",
+      "category": "enemy-actions",
+      "mapping": "enemy_floatface",
+      "canvas": {
+        "w": 384,
+        "h": 384
+      },
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "clock": "battle",
+      "trimPolicy": "atlas_trim_restore_source_canvas"
     }
   ],
   "walkDirections": {
@@ -3369,6 +3424,7 @@
     "enemy_wolfking": "DOWN",
     "enemy_tuskking": "DOWN",
     "enemy_shaman": "DOWN",
-    "enemy_button_rabbit": "DOWN"
+    "enemy_button_rabbit": "DOWN",
+    "enemy_floatface": "DOWN"
   }
 }

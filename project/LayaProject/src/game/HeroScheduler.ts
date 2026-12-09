@@ -27,6 +27,8 @@ export interface FieldOrder {
     target?: HeroTarget;
     aim?: RoadPoint;
     travel?: boolean;
+    /** 从村内步行重新入场。保持投射物结算，暂缓触发该英雄的新技能。 */
+    returningFromTeleport?: true;
     retreat?: boolean;
     steady?: boolean;
 }

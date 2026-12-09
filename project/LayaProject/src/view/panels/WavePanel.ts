@@ -14,6 +14,8 @@ import { unknownCardArt } from "./PanelCards";
 import { featureUnlocked } from "../../config/DailyTaskConfig";
 import { tacticDefinition } from "../../config/TacticConfig";
 import { ENEMIES } from "../../game/GameConfig";
+import { enemyPreview, FLOATFACE_BOSS, type EnemyKind } from "../../config/EnemyConfig";
+import { WAVE_RHYTHM } from "../../config/DefenseConfig";
 import { NIGHT_PACE } from "../../config/RuleConfig";
 import { GameState } from "../../game/GameState";
 import { gateCapacity } from "../../game/Growth";
@@ -61,11 +63,13 @@ function drawNightDetails(ctx: PanelContext, s: GameState, p: Panel, available: 
     rows.pos(UI.inset, listTop); box.addChild(rows);
     rows.setVirtualRows(enemies.length, rowHeight, (i, row) => {
         const [kind, enemy] = enemies[i], width = UI.contentWidth - UI.scrollGutter;
+        const view = enemyPreview(kind as EnemyKind, s.phase === "DAY" ? wave.rhythm === WAVE_RHYTHM.cardTuned
+            : s.night?.floatfaceBossRules === FLOATFACE_BOSS.rule);
         ctx.art.panel(row, "panel_card", width, rowHeight - 9);
-        if (ctx.resources.ready("night")) cardArt(ctx, row, ctx.art.frameId(`${kind}_walk`, 0, false), 12, 7, 126, 126, enemy.boss ? C.petal : C.paper);
-        const label = ctx.ui.label(row, enemy.name, 154, 40, 393, 31, C.ink, true, 46);
+        if (ctx.resources.ready("night")) cardArt(ctx, row, ctx.art.frameId(`${view.art}_walk`, 0, false), 12, 7, 126, 126, enemy.boss ? C.petal : C.paper);
+        const label = ctx.ui.label(row, view.name, 154, 40, 393, 31, C.ink, true, 46);
         label.wordWrap = false; label.overflow = Laya.Text.SHRINK;
-        const brief = ctx.ui.label(row, enemy.brief, 154, 87, 385, 25, C.muted, false, 38);
+        const brief = ctx.ui.label(row, view.brief, 154, 87, 385, 25, C.muted, false, 38);
         brief.wordWrap = false; brief.overflow = Laya.Text.SHRINK;
         ctx.ui.label(row, `${enemy.boss ? "首领 " : ""}×${amount(counts.get(kind)!, true)}`, 154, 10, 385, 24, enemy.boss ? C.red : C.green, true, 31);
     });
@@ -114,7 +118,7 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
     const controlsHeight = UI.action.bottom + UI.action.pairHeight + 20 + (preparing ? v.progress : 0);
     const bodyHeight = Math.min(fullHeight, available - UI.action.bottom - controlsHeight - v.top);
     const height = v.top + bodyHeight + controlsHeight;
-    const box = ctx.modal("守夜准备", "", true, { width: UI.panelWidth, height });
+    const box = ctx.modal(ctx.game.bossTrialActive ? "首领试战" : "守夜准备", "", true, { width: UI.panelWidth, height });
     const body = new ScrollList(UI.contentWidth, bodyHeight, fullHeight, p.scroll, offset => p.scroll = offset);
     const cardWidth = UI.contentWidth - UI.scrollGutter;
     body.pos(UI.inset, v.top); box.addChild(body);

@@ -27513,6 +27513,1119 @@
         "renderer": "tools/hd2d/bake-straight-road.mjs",
         "base": "source/rendered2d/production/terrain/spring-village/straight-road-shoulders.png"
       }
+    },
+    {
+      "id": "floatface_cast_rest",
+      "label": "floatface_cast_rest",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/floatface_cast_rest.png",
+      "width": 384,
+      "height": 384,
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "sourceSheet": "source/rendered2d/production/floatface/frames/floatface_cast_rest.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_floatface_cast",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "sourceHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "approvedMaster": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "approvedMasterHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "outputHash": "43ea5c8e5a44666b6cc31dc59c0dd4ae1dd070211456668105affcc2ba926d6e",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 384,
+          "height": 384,
+          "pivot": {
+            "x": 192,
+            "y": 344
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/floatface/build_art.py"
+      }
+    },
+    {
+      "id": "floatface_cast_target",
+      "label": "floatface_cast_target",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/floatface_cast_target.png",
+      "width": 384,
+      "height": 384,
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "sourceSheet": "source/rendered2d/production/floatface/frames/floatface_cast_target.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_floatface_cast",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "sourceHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "approvedMaster": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "approvedMasterHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "outputHash": "ababb8d501b1174af3e8c7429b4f6f29763ab912a9fa652487c205521a2e7b4a",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 384,
+          "height": 384,
+          "pivot": {
+            "x": 192,
+            "y": 344
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/floatface/build_art.py"
+      }
+    },
+    {
+      "id": "floatface_cast_windup",
+      "label": "floatface_cast_windup",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/floatface_cast_windup.png",
+      "width": 384,
+      "height": 384,
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "sourceSheet": "source/rendered2d/production/floatface/frames/floatface_cast_windup.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_floatface_cast",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "sourceHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "approvedMaster": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "approvedMasterHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "outputHash": "0b5385fef778b64001ee8784fcbe025792fbf8106adb3579cfa074c9e4d8b876",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 384,
+          "height": 384,
+          "pivot": {
+            "x": 192,
+            "y": 344
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/floatface/build_art.py"
+      }
+    },
+    {
+      "id": "floatface_cast_release",
+      "label": "floatface_cast_release",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/floatface_cast_release.png",
+      "width": 384,
+      "height": 384,
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "sourceSheet": "source/rendered2d/production/floatface/frames/floatface_cast_release.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_floatface_cast",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "sourceHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "approvedMaster": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "approvedMasterHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "outputHash": "b792a1edd4363c82bcf0b19a7f57168b651b0e4ebe345392b3967a8f21dc8ed8",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 384,
+          "height": 384,
+          "pivot": {
+            "x": 192,
+            "y": 344
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/floatface/build_art.py"
+      }
+    },
+    {
+      "id": "floatface_cast_recoil",
+      "label": "floatface_cast_recoil",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/floatface_cast_recoil.png",
+      "width": 384,
+      "height": 384,
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "sourceSheet": "source/rendered2d/production/floatface/frames/floatface_cast_recoil.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_floatface_cast",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "sourceHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "approvedMaster": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "approvedMasterHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "outputHash": "dc6267ccc5e0ec9d59857ccfd22b2b30faf2e69b9fd96f6cc6df81f227d11d1d",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 384,
+          "height": 384,
+          "pivot": {
+            "x": 192,
+            "y": 344
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/floatface/build_art.py"
+      }
+    },
+    {
+      "id": "floatface_cast_settle",
+      "label": "floatface_cast_settle",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/floatface_cast_settle.png",
+      "width": 384,
+      "height": 384,
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "sourceSheet": "source/rendered2d/production/floatface/frames/floatface_cast_settle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_floatface_cast",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "sourceHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "approvedMaster": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "approvedMasterHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "outputHash": "1a9d370624fde1776ecccbb5be02971e73c0202dcf8b89348434630ed991dfb4",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 384,
+          "height": 384,
+          "pivot": {
+            "x": 192,
+            "y": 344
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/floatface/build_art.py"
+      }
+    },
+    {
+      "id": "floatface_hover_00",
+      "label": "floatface_hover_00",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/floatface_hover_00.png",
+      "width": 384,
+      "height": 384,
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "sourceSheet": "source/rendered2d/production/floatface/frames/floatface_hover_00.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_floatface_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "sourceHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "approvedMaster": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "approvedMasterHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "outputHash": "43ea5c8e5a44666b6cc31dc59c0dd4ae1dd070211456668105affcc2ba926d6e",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 384,
+          "height": 384,
+          "pivot": {
+            "x": 192,
+            "y": 344
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/floatface/build_art.py"
+      }
+    },
+    {
+      "id": "floatface_hover_01",
+      "label": "floatface_hover_01",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/floatface_hover_01.png",
+      "width": 384,
+      "height": 384,
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "sourceSheet": "source/rendered2d/production/floatface/frames/floatface_hover_01.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_floatface_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "sourceHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "approvedMaster": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "approvedMasterHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "outputHash": "b80f0b0f996e697fec08f8f0ce3e26682c94fc4104366976eb18652fe5250d02",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 384,
+          "height": 384,
+          "pivot": {
+            "x": 192,
+            "y": 344
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/floatface/build_art.py"
+      }
+    },
+    {
+      "id": "floatface_hover_02",
+      "label": "floatface_hover_02",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/floatface_hover_02.png",
+      "width": 384,
+      "height": 384,
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "sourceSheet": "source/rendered2d/production/floatface/frames/floatface_hover_02.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_floatface_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "sourceHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "approvedMaster": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "approvedMasterHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "outputHash": "83ac102d9409253f51823b1372dc376e7bdef06ad13e6c4194cb83585aad3cf8",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 384,
+          "height": 384,
+          "pivot": {
+            "x": 192,
+            "y": 344
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/floatface/build_art.py"
+      }
+    },
+    {
+      "id": "floatface_hover_03",
+      "label": "floatface_hover_03",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/floatface_hover_03.png",
+      "width": 384,
+      "height": 384,
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "sourceSheet": "source/rendered2d/production/floatface/frames/floatface_hover_03.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_floatface_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "sourceHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "approvedMaster": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "approvedMasterHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "outputHash": "c6138202c8325fc9051d8ee49aacc7c1f4ad4343f6cebf89b45e7435d4602590",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 384,
+          "height": 384,
+          "pivot": {
+            "x": 192,
+            "y": 344
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/floatface/build_art.py"
+      }
+    },
+    {
+      "id": "floatface_hover_04",
+      "label": "floatface_hover_04",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/floatface_hover_04.png",
+      "width": 384,
+      "height": 384,
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "sourceSheet": "source/rendered2d/production/floatface/frames/floatface_hover_04.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_floatface_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "sourceHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "approvedMaster": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "approvedMasterHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "outputHash": "e33b92fff1ddc8da2865783bd26335cd5a60cef3d94e961cc7df7e7752b3234f",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 384,
+          "height": 384,
+          "pivot": {
+            "x": 192,
+            "y": 344
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/floatface/build_art.py"
+      }
+    },
+    {
+      "id": "floatface_hover_05",
+      "label": "floatface_hover_05",
+      "category": "enemies",
+      "categoryLabel": "enemies",
+      "path": "runtime/enemies/floatface_hover_05.png",
+      "width": 384,
+      "height": 384,
+      "pivot": {
+        "x": 192,
+        "y": 344
+      },
+      "sourceSheet": "source/rendered2d/production/floatface/frames/floatface_hover_05.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 384
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": "enemy_floatface_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "sourceHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "approvedMaster": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "approvedMasterHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "outputHash": "2398db9d572755430112b6d3890fa0e0db3a10cd5f2a0391196e25dce73afc85",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 384,
+          "height": 384,
+          "pivot": {
+            "x": 192,
+            "y": 344
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/floatface/build_art.py"
+      }
+    },
+    {
+      "id": "floatface_vanish_00",
+      "label": "floatface_vanish_00",
+      "category": "effects",
+      "categoryLabel": "effects",
+      "path": "runtime/effects/floatface_vanish_00.png",
+      "width": 352,
+      "height": 306,
+      "pivot": {
+        "x": 176,
+        "y": 245
+      },
+      "sourceSheet": "source/rendered2d/production/floatface/frames/floatface_vanish_00.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 352,
+        "h": 306
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 352,
+        "h": 306
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/floatface/source/teleport-grid.png",
+        "sourceHash": "1203825f59b7da77f1efa2e65ebe2774cefdb65dd94030eda19424cfe34676d5",
+        "approvedMaster": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "approvedMasterHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "outputHash": "3ea25b5f759af58b28a973e106f2e590883c2aa00bfcb51f11a1aab94e6ded62",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 352,
+          "height": 306,
+          "pivot": {
+            "x": 176,
+            "y": 245
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/floatface/build_art.py"
+      }
+    },
+    {
+      "id": "floatface_vanish_01",
+      "label": "floatface_vanish_01",
+      "category": "effects",
+      "categoryLabel": "effects",
+      "path": "runtime/effects/floatface_vanish_01.png",
+      "width": 352,
+      "height": 306,
+      "pivot": {
+        "x": 176,
+        "y": 245
+      },
+      "sourceSheet": "source/rendered2d/production/floatface/frames/floatface_vanish_01.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 352,
+        "h": 306
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 352,
+        "h": 306
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/floatface/source/teleport-grid.png",
+        "sourceHash": "1203825f59b7da77f1efa2e65ebe2774cefdb65dd94030eda19424cfe34676d5",
+        "approvedMaster": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "approvedMasterHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "outputHash": "230f7287664dd2b81a7747c5da42a58e9a18b2d31bdb84683d4d39d690746d2b",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 352,
+          "height": 306,
+          "pivot": {
+            "x": 176,
+            "y": 245
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/floatface/build_art.py"
+      }
+    },
+    {
+      "id": "floatface_vanish_02",
+      "label": "floatface_vanish_02",
+      "category": "effects",
+      "categoryLabel": "effects",
+      "path": "runtime/effects/floatface_vanish_02.png",
+      "width": 352,
+      "height": 306,
+      "pivot": {
+        "x": 176,
+        "y": 245
+      },
+      "sourceSheet": "source/rendered2d/production/floatface/frames/floatface_vanish_02.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 352,
+        "h": 306
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 352,
+        "h": 306
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/floatface/source/teleport-grid.png",
+        "sourceHash": "1203825f59b7da77f1efa2e65ebe2774cefdb65dd94030eda19424cfe34676d5",
+        "approvedMaster": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "approvedMasterHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "outputHash": "5e5d2bd8789a59149e36457d9f96a8be6ab81d05cf7217fe52cfb233544c37b3",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 352,
+          "height": 306,
+          "pivot": {
+            "x": 176,
+            "y": 245
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/floatface/build_art.py"
+      }
+    },
+    {
+      "id": "floatface_vanish_03",
+      "label": "floatface_vanish_03",
+      "category": "effects",
+      "categoryLabel": "effects",
+      "path": "runtime/effects/floatface_vanish_03.png",
+      "width": 352,
+      "height": 306,
+      "pivot": {
+        "x": 176,
+        "y": 245
+      },
+      "sourceSheet": "source/rendered2d/production/floatface/frames/floatface_vanish_03.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 352,
+        "h": 306
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 352,
+        "h": 306
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/floatface/source/teleport-grid.png",
+        "sourceHash": "1203825f59b7da77f1efa2e65ebe2774cefdb65dd94030eda19424cfe34676d5",
+        "approvedMaster": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "approvedMasterHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "outputHash": "2130c8cea2d1f59b1067552c28f597ec2b2e786acc1efeef529f2b3ef83fdc21",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 352,
+          "height": 306,
+          "pivot": {
+            "x": 176,
+            "y": 245
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/floatface/build_art.py"
+      }
+    },
+    {
+      "id": "floatface_arrive_00",
+      "label": "floatface_arrive_00",
+      "category": "effects",
+      "categoryLabel": "effects",
+      "path": "runtime/effects/floatface_arrive_00.png",
+      "width": 352,
+      "height": 306,
+      "pivot": {
+        "x": 176,
+        "y": 245
+      },
+      "sourceSheet": "source/rendered2d/production/floatface/frames/floatface_arrive_00.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 352,
+        "h": 306
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 352,
+        "h": 306
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/floatface/source/teleport-grid.png",
+        "sourceHash": "1203825f59b7da77f1efa2e65ebe2774cefdb65dd94030eda19424cfe34676d5",
+        "approvedMaster": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "approvedMasterHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "outputHash": "d7ae4deb0e581a0770dd82c902c7c8efe3793f49400b710718f96861d98b4fd9",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 352,
+          "height": 306,
+          "pivot": {
+            "x": 176,
+            "y": 245
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/floatface/build_art.py"
+      }
+    },
+    {
+      "id": "floatface_arrive_01",
+      "label": "floatface_arrive_01",
+      "category": "effects",
+      "categoryLabel": "effects",
+      "path": "runtime/effects/floatface_arrive_01.png",
+      "width": 352,
+      "height": 306,
+      "pivot": {
+        "x": 176,
+        "y": 245
+      },
+      "sourceSheet": "source/rendered2d/production/floatface/frames/floatface_arrive_01.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 352,
+        "h": 306
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 352,
+        "h": 306
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/floatface/source/teleport-grid.png",
+        "sourceHash": "1203825f59b7da77f1efa2e65ebe2774cefdb65dd94030eda19424cfe34676d5",
+        "approvedMaster": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "approvedMasterHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "outputHash": "1f29b32222cf3ae6b442a6bf96358b4b119423f6c9780125d9529c8b0ed03f3e",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 352,
+          "height": 306,
+          "pivot": {
+            "x": 176,
+            "y": 245
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/floatface/build_art.py"
+      }
+    },
+    {
+      "id": "floatface_arrive_02",
+      "label": "floatface_arrive_02",
+      "category": "effects",
+      "categoryLabel": "effects",
+      "path": "runtime/effects/floatface_arrive_02.png",
+      "width": 352,
+      "height": 306,
+      "pivot": {
+        "x": 176,
+        "y": 245
+      },
+      "sourceSheet": "source/rendered2d/production/floatface/frames/floatface_arrive_02.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 352,
+        "h": 306
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 352,
+        "h": 306
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/floatface/source/teleport-grid.png",
+        "sourceHash": "1203825f59b7da77f1efa2e65ebe2774cefdb65dd94030eda19424cfe34676d5",
+        "approvedMaster": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "approvedMasterHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "outputHash": "535fb625f35ae647937e28910c11f46b121131ed635200c44380177fd53edd08",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 352,
+          "height": 306,
+          "pivot": {
+            "x": 176,
+            "y": 245
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/floatface/build_art.py"
+      }
+    },
+    {
+      "id": "floatface_arrive_03",
+      "label": "floatface_arrive_03",
+      "category": "effects",
+      "categoryLabel": "effects",
+      "path": "runtime/effects/floatface_arrive_03.png",
+      "width": 352,
+      "height": 306,
+      "pivot": {
+        "x": 176,
+        "y": 245
+      },
+      "sourceSheet": "source/rendered2d/production/floatface/frames/floatface_arrive_03.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 352,
+        "h": 306
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 352,
+        "h": 306
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/floatface/source/teleport-grid.png",
+        "sourceHash": "1203825f59b7da77f1efa2e65ebe2774cefdb65dd94030eda19424cfe34676d5",
+        "approvedMaster": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "approvedMasterHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "outputHash": "e02f1a7e9632bb7a796bc2a8601e5ab0532ca1a00d25532dd21f231a2119b043",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 352,
+          "height": 306,
+          "pivot": {
+            "x": 176,
+            "y": 245
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/floatface/build_art.py"
+      }
+    },
+    {
+      "id": "floatface_target_mark",
+      "label": "floatface_target_mark",
+      "category": "effects",
+      "categoryLabel": "effects",
+      "path": "runtime/effects/floatface_target_mark.png",
+      "width": 136,
+      "height": 136,
+      "pivot": {
+        "x": 68,
+        "y": 105
+      },
+      "sourceSheet": "source/rendered2d/production/floatface/frames/floatface_target_mark.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 136
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 136
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/floatface/source/teleport-grid.png",
+        "sourceHash": "1203825f59b7da77f1efa2e65ebe2774cefdb65dd94030eda19424cfe34676d5",
+        "approvedMaster": "source/rendered2d/production/floatface/source/boss-front-grid.png",
+        "approvedMasterHash": "cbe4822ea6fb6c59ffecd3bd3b8f3d0bdbabec97ac0c8189ece8bad40e56961f",
+        "outputHash": "993a94021f6449a11e0184c8eb20122d8bc3e6a739d5c765807272e610c26709",
+        "fullCanvas": true,
+        "normalizedCanvas": {
+          "width": 136,
+          "height": 136,
+          "pivot": {
+            "x": 68,
+            "y": 105
+          }
+        },
+        "runtimeScale": 1,
+        "renderer": "source/rendered2d/production/floatface/build_art.py"
+      }
     }
   ],
   "animations": {
@@ -29571,6 +30684,61 @@
         "trimPolicy": "atlas_trim_restore_source_canvas",
         "displayScale": 1.1538461538461537,
         "contactFrame": 2
+      },
+      {
+        "id": "enemy_floatface_walk",
+        "frameIds": [
+          "floatface_hover_00",
+          "floatface_hover_01",
+          "floatface_hover_02",
+          "floatface_hover_03",
+          "floatface_hover_04",
+          "floatface_hover_05"
+        ],
+        "frameCount": 6,
+        "fps": 6,
+        "loop": true,
+        "restFrame": "floatface_hover_00",
+        "category": "enemies",
+        "mapping": "enemy_floatface",
+        "canvas": {
+          "w": 384,
+          "h": 384
+        },
+        "pivot": {
+          "x": 192,
+          "y": 344
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "stridePixels": 36
+      },
+      {
+        "id": "enemy_floatface_cast",
+        "frameIds": [
+          "floatface_cast_rest",
+          "floatface_cast_target",
+          "floatface_cast_windup",
+          "floatface_cast_release",
+          "floatface_cast_recoil",
+          "floatface_cast_settle"
+        ],
+        "frameCount": 6,
+        "fps": 6,
+        "loop": false,
+        "restFrame": "floatface_cast_rest",
+        "category": "enemy-actions",
+        "mapping": "enemy_floatface",
+        "canvas": {
+          "w": 384,
+          "h": 384
+        },
+        "pivot": {
+          "x": 192,
+          "y": 344
+        },
+        "clock": "battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas"
       }
     ],
     "walkDirections": {
@@ -29774,7 +30942,8 @@
       "enemy_wolfking": "DOWN",
       "enemy_tuskking": "DOWN",
       "enemy_shaman": "DOWN",
-      "enemy_button_rabbit": "DOWN"
+      "enemy_button_rabbit": "DOWN",
+      "enemy_floatface": "DOWN"
     }
   },
   "externalAssets": []
