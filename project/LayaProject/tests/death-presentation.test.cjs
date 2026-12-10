@@ -110,6 +110,10 @@ test('the world keeps a steady 30 Hz render budget across alternating 16 and 17 
 });
 test('villagers are already back when dawn choices open and the gate stays closed', () => {
     const { g, b } = endingSession(POPULATION.firstTravelerDay - 1), motion = new VillagerMotion(), guard = b.base.towers[0].operator;
+    // The factory return is covered separately. Keep this guard waiting through dawn.
+    g.state.people.find(p => p.id === guard).job = 'WAITING';
+    b.base.people.find(p => p.id === guard).job = 'WAITING';
+    g.state.factory.heldVacancies = b.base.factory.heldVacancies = 1;
     motion.sync(g.state, b.base.towers);
     assert(motion.get(guard).insideTower);
     g.update(.05);
@@ -144,10 +148,10 @@ test('last-kill synchronous render cannot spend the old frame delta before conta
         const world = Object.create(VillageWorld.prototype);
         Object.assign(world, { feedback: f, feedbackFrame: -1, props: [{ id: 'building:patrol', node: new Sprite() }], yardDecor: [], people: [], enemies: [], actorShadows: [], qualityRings: [], hearts: [],
             factoryLight: new Sprite(), bellAura: new Sprite(), cryIcon: new Sprite(), essenceArrow: new Sprite(), patrolCountdown: new Sprite(), workBadges: [], buildingBadges: new Map(), patrolBuffSign: new Sprite(), crying: { dismiss() {} }, hideSpeech() {}, heroTip: { hide() {} }, deliveryTip: { hide() {} }, projectileVisuals: { clear() {} }, rage: { update() {} }, patrolVisuals: { update() { return []; } }, heroVisuals: { update() { return []; } }, deliveryVisuals: { update() { return []; } }, songLeiVisuals: { update() { return []; } }, zhaoVisuals: { update() { return []; } }, ernanVisuals: { update() { return []; } }, zhaiyiVisuals: { update() { return []; } }, erbaiVisuals: { update() { return []; } }, xuchaoVisuals: { update() { return []; } }, longlongVisuals: { update() { return []; } }, zhouboVisuals: { update() { return []; } }, mingboVisuals: { update() { return []; } }, mengzhaoyiVisuals: { update() { return []; } }, shield: { reset() {} },
-            interaction: { clearDepth() {} }, restBadges: { update() {} }, heroSkills: { update() { return []; } }, towerDisrupt: { update() { return []; } }, nanlouVisuals: { clear() {} }, princessVisuals: { clear() {} },
+            interaction: { clearDepth() {} }, restBadges: { update() {} }, heroSkills: { update() { return []; } }, overtime: { update() { return []; } }, towerDisrupt: { update() { return []; } }, nanlouVisuals: { clear() {} }, princessVisuals: { clear() {} },
             floatfaceVisuals: { clear() {} },
             tractorVisuals: { update() { return []; } },
-            blast: { update() {} }, handSpeed: { update() {} }, renderDelta: 0, lastBattle: null, lastBattleTick: 0,
+            blast: { update() {} }, renderDelta: 0, lastBattle: null, lastBattleTick: 0,
             game: { state: null, battle: null, presentationBattle: b, pauses: new Set(), takeCombatFeedback: () => [event] } });
         b.tick = 20; b.outcome = 'WIN'; Laya.timer.currFrame = 100;
         world.render(false); p.update(b, undefined, undefined, undefined, f);
@@ -175,7 +179,7 @@ test('Zhaiyi stench reuses one foot puff without moving the weakness head mark',
     const textures = [];
     const n = new Sprite(), v = new EnemyVisuals(n, { enemyLayouts: layouts, get: id => (textures.push(id), id), contentBounds: id => table[id] });
     const draw = (status, mirror = false, death) => v.draw('enemy_raider', 0, 0, mirror,
-        false, death, 0, undefined, undefined, false, undefined, false, undefined, undefined, undefined, undefined, false, status);
+        false, death, 0, undefined, false, false, undefined, undefined, undefined, undefined, false, status);
     const byName = id => n.children.find(item => item.name === id);
     draw({ stenchTime: 0, weakened: true });
     const gas = byName('ZhaiyiStenchPuff'), weakness = byName('ZhaiyiWeaknessMark');

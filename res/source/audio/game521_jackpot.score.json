@@ -1,0 +1,20 @@
+{
+  "title": "521 · 二百三连庆祝",
+  "sampleRate": 22050,
+  "durationSeconds": 0.82,
+  "mp3Bitrate": "32k",
+  "synthesis": {
+    "seed": 5212,
+    "peak": 0.78,
+    "notes": [
+      {"voice": "bell", "at": 0.00, "length": 0.17, "fromHz": 523, "toHz": 523, "gain": 0.56, "decay": 1.6},
+      {"voice": "bell", "at": 0.09, "length": 0.16, "fromHz": 659, "toHz": 659, "gain": 0.63, "decay": 1.7},
+      {"voice": "bell", "at": 0.18, "length": 0.22, "fromHz": 784, "toHz": 784, "gain": 0.67, "decay": 1.8},
+      {"voice": "bell", "at": 0.30, "length": 0.50, "fromHz": 1047, "toHz": 1047, "gain": 0.78, "decay": 2.2},
+      {"voice": "bell", "at": 0.30, "length": 0.42, "fromHz": 659, "toHz": 659, "gain": 0.28, "decay": 2.0},
+      {"voice": "bell", "at": 0.32, "length": 0.39, "fromHz": 784, "toHz": 784, "gain": 0.28, "decay": 2.4},
+      {"voice": "snap", "at": 0.30, "length": 0.05, "fromHz": 930, "toHz": 550, "gain": 0.12, "decay": 2.8}
+    ]
+  },
+  "bundle": "base"
+}

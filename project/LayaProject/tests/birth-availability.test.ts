@@ -49,7 +49,7 @@ test("A retired partner is blocked even while still living in the village", () =
 });
 test("An existing child does not block another birth after the family cooldown", () => {
     const s = createGame(5); applyCommand(s, { type: "BIRTH", family: s.families[0].id });
-    blocked(s, `再守住 ${RULE.birthCooldown} 夜`);
+    blocked(s, `再守住 ${RULE.birthCooldown} 波`);
     s.completed = RULE.birthCooldown; applyCommand(s, { type: "BIRTH", family: s.families[0].id });
     equal(s.people.filter(p => !p.adult).length, 2);
 });
@@ -57,7 +57,7 @@ test("Cooldown reports remaining successful nights and unlocks at four", () => {
     const s = createGame(6); s.families[0].lastBirth = 7;
     for (const elapsed of [0, 1, 3]) {
         s.completed = 7 + elapsed;
-        blocked(s, `再守住 ${RULE.birthCooldown - elapsed} 夜`);
+        blocked(s, `再守住 ${RULE.birthCooldown - elapsed} 波`);
     }
     s.completed = 7 + RULE.birthCooldown; equal(birthUnavailableReason(s, s.families[0].id), null);
     s.completed = 0; s.families[0].lastBirth = null; equal(birthUnavailableReason(s, s.families[0].id), null);
@@ -66,8 +66,8 @@ test("Unknown family cannot spend resources", () => {
     blocked(createGame(8), "家庭不存在", "missing");
 });
 test("Night and dawn restrictions match command rejection and preserve all state", () => {
-    const s = createGame(9); applyCommand(s, { type: "NIGHT" }); blocked(s, "请在白天安排村务");
-    s.phase = "DAWN"; blocked(s, "请在白天安排村务");
+    const s = createGame(9); applyCommand(s, { type: "NIGHT" }); blocked(s, "请在备战时安排村务");
+    s.phase = "DAWN"; blocked(s, "请在备战时安排村务");
 });
 test("Final command rechecks food after a previously available preview", () => {
     const s = createGame(10); equal(birthUnavailableReason(s, s.families[0].id), null);

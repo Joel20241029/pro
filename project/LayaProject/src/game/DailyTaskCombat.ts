@@ -1,6 +1,32 @@
 import type { CombatFeedback, Enemy } from "./BattleSimulation";
 import { ENEMIES, EnemyKind } from "./GameConfig";
 
+/** 胜利任务和掉落共用真正的击杀来源，撞门消失的敌人不计入。 */
+export function defeatedEnemies(event: CombatFeedback): readonly Enemy[] {
+    switch (event.type) {
+        case "patrol": return event.enemy.hp <= 0 ? [event.enemy] : [];
+        case "shot":
+        case "blast":
+        case "zhaiyiHit":
+        case "zhaiyiAura":
+        case "ernanHit":
+        case "erbaiHit":
+        case "longlongHit":
+        case "mingboHit":
+        case "mengzhaoyiHit":
+        case "zhouboHit":
+        case "zhouboBurn":
+        case "xuchaoHit":
+        case "heroHit":
+        case "zhizhuoWhirl":
+        case "deliveryHit":
+        case "zhaoHit":
+        case "zhaoFall":
+        case "poison": return event.hurt.filter(enemy => enemy.hp <= 0);
+        default: return [];
+    }
+}
+
 /** Captures rule outcomes, independent of presentation timing and frame speed. Only winning nights credit these counters. */
 export class DailyTaskCombat {
     readonly kills = new Map<EnemyKind, number>();
@@ -22,37 +48,10 @@ export class DailyTaskCombat {
                     if (event.shot.kind === "ARROW") this.arrows.add(event.target);
                     if (event.shot.kind === "STONE") this.splash = Math.max(this.splash, event.hurt.length);
                     if (event.slowed) for (const seq of event.slowed) this.frost.add(seq);
-                    this.countKills(event.hurt);
                     break;
-                case "blast":
-                case "handSpeed":
-                case "mercy":
-                case "zhaiyiHit":
-                case "zhaiyiAura":
-                case "ernanHit":
-                case "erbaiHit":
-                case "longlongHit":
-                case "mingboHit":
-                case "mengzhaoyiHit":
-                case "zhouboHit":
-                case "zhouboBurn":
-                case "xuchaoHit":
-                case "heroHit":
-                case "zhizhuoWhirl":
-                case "deliveryHit":
-                case "zhaoHit":
-                case "zhaoFall":
-                case "poison": this.countKills(event.hurt); break;
-                case "patrol":
-                case "summon": this.countKills([event.enemy]); break;
-                case "zhouLove": if (event.cleared || event.damaged) this.countKills(event.targets); break;
             }
+            for (const { kind } of defeatedEnemies(event)) this.kills.set(kind, (this.kills.get(kind) ?? 0) + 1);
         }
-    }
-
-    private countKills(enemies: readonly Enemy[]) {
-        for (const { kind, hp } of enemies)
-            if (hp <= 0) this.kills.set(kind, (this.kills.get(kind) ?? 0) + 1);
     }
 
     get totalKills() { return [...this.kills.values()].reduce((sum, count) => sum + count, 0); }

@@ -47,7 +47,7 @@ test('recruitment is once per village and only equips the new night snapshot', (
     assert.equal(state.selectedHero, C.actorId);
     applyCommand(state, { type: 'NIGHT' });
     validateState(state);
-    assert.throws(() => applyCommand(state, { type: 'SELECT_HERO', id: HERO.actorId }), /白天/);
+    assert.throws(() => applyCommand(state, { type: 'SELECT_HERO', id: HERO.actorId }), /备战/);
     const nextNight = new BattleSimulation(state);
     assert(nextNight.delivery && !nextNight.hero);
     assert.equal(nextNight.delivery.roaming, true);
@@ -65,7 +65,7 @@ test('recruitment is once per village and only equips the new night snapshot', (
     for (const battle of [chief, nextNight]) battle.spawn('enemy_raider', 0, 1);
     assert.equal(chief.enemies[0].maxHp, nextNight.enemies[0].maxHp);
     state.night.heroSortie = true;
-    assert.throws(() => validateState(state), /本夜出战英雄快照/);
+    assert.throws(() => validateState(state), /本场出战英雄快照/);
     delete state.night.heroFieldRules;
     delete state.night.activeHero;
     delete state.night.deliveryPatrol;

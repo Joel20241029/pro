@@ -20,7 +20,14 @@ export const MUSIC = { file: "village_loop.mp3", battleFile: "battle_loop.mp3", 
         flush: { file: "hero_draw_flush.mp3", volume: .37, intervalMs: 0 },
         pop: { file: "hero_draw_pop.mp3", volume: .46, intervalMs: 0 },
         reveal: { file: "hero_draw_reveal.mp3", volume: .41, intervalMs: 0 }
+    },
+    // 521 机械转轴低于按钮声，停稳后的大奖与空奖各播一次。音量只影响当地混音。
+    laohu: {
+        spin: { file: "game521_spin.mp3", volume: .24, intervalMs: 0 },
+        jackpot: { file: "game521_jackpot.mp3", volume: .42, intervalMs: 0 },
+        miss: { file: "game521_miss.mp3", volume: .29, intervalMs: 0 }
     }
 } as const;
 
 export type HeroDrawCue = keyof typeof MUSIC.heroDraw;
+export type LaohuCue = keyof typeof MUSIC.laohu;

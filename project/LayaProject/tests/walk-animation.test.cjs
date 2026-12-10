@@ -189,15 +189,17 @@ test('hero gait takes one visual second at any speed or heading and holds throug
  }
 });
 test('motion distance counts each route segment, stays frozen when paused, and never changes game data',()=>{
- const s=createGame(17),before=JSON.stringify(s),motion=new VillagerMotion();motion.sync(s,s.towers);
+ const s=createGame(17),motion=new VillagerMotion();
+ s.people.slice(0,4).forEach(p=>p.job='WAITING'); motion.sync(s,s.towers);
+ const before=JSON.stringify(s), people=motion.visiblePeople;
  let moving=0,stopped=0;
  for(let i=0;i<1000;i++){
-  const old=s.people.map(p=>({...motion.get(p.id)}));motion.update(.05);
-  s.people.forEach((p,j)=>{const a=old[j],b=motion.get(p.id),delta=b.walkDistance-a.walkDistance;
+  const old=people.map(p=>({...motion.get(p.id)}));motion.update(.05);
+  people.forEach((p,j)=>{const a=old[j],b=motion.get(p.id),delta=b.walkDistance-a.walkDistance;
    assert(delta>=0);assert(delta+1e-7>=Math.hypot(a.x-b.x,a.y-b.y));
    if(delta>0)moving++;else stopped++;
   });
  }
- const saved=s.people.map(p=>motion.get(p.id).walkDistance);motion.update(0);motion.sync(s,s.towers);
- assert.deepEqual(s.people.map(p=>motion.get(p.id).walkDistance),saved);assert(moving&&stopped);assert.equal(JSON.stringify(s),before);
+ const saved=people.map(p=>motion.get(p.id).walkDistance);motion.update(0);motion.sync(s,s.towers);
+ assert.deepEqual(motion.visiblePeople.map(p=>motion.get(p.id).walkDistance),saved);assert(moving&&stopped);assert.equal(JSON.stringify(s),before);
 });

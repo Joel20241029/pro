@@ -1,7 +1,7 @@
 import { CARD_DRAW } from "../config/CardDrawConfig";
 import { openingDrawPending } from "../game/CardDraw";
 import { ResourcePreparation } from "../platform/ResourcePreparation";
-import type { HeroDrawCue } from "../config/AudioConfig";
+import type { HeroDrawCue, LaohuCue } from "../config/AudioConfig";
 import { drawNightResourcePanel } from "./panels/ResourcePanel";
 import { familyActionHints, towerActionHints, actionHintsBlocked, constructionHints } from "./ActionHints";
 import { houseExpansionSpend } from "./panels/BuildingPanels";
@@ -15,6 +15,7 @@ import { selectedHeroes } from "../game/HeroTeam";
 import { HERO_CARD_ROSTER } from "../config/HeroCardConfig";
 import { ICE_AMMO_OFFER, LIANG_ESSENCE } from "../config/ShopConfig";
 import { DAILY_GIFT_ITEM } from "../game/DailyRation";
+import { BATTLE_LIGHTING } from "../game/EnemySeed";
 import { gateKitUnavailable, heroEssenceTargets } from "../game/ShopRules";
 import { isWorkingAdult } from "../game/GameState";
 import { backpackInventory } from "./panels/ItemPanels";
@@ -28,13 +29,12 @@ import { UiWidgets } from "./UiWidgets";
 import { C } from "./UiTheme";
 import { VillageWorld } from "./VillageWorld";
 import { GameHud } from "./GameHud";
-import { HandSpeedVisuals } from "./HandSpeedVisuals";
 import { GamePanels } from "./GamePanels";
 import { NightResultPresentation } from "./NightResultPresentation";
-import { laohuReceiptCoins, newLaohuReceipt } from "../game/Laohu521";
+import { BattleLootPresentation } from "./BattleLootPresentation";
+import { laohuCoins, newLaohuReceipt } from "../game/Laohu521";
 import { StartNightReminder } from "./StartNightReminder";
 import { guideButton, OpeningGuide, StarterGuide } from "./StarterGuide";
-import { HERO_COMMITTEE_PROP } from "./config/VillageSceneConfig";
 import { VILLAGE_TIPS } from "./config/StarterGuideConfig";
 import { TacticNotices } from "./TacticNotices";
 import { tacticActionReady } from "./panels/TacticLoadoutPanels";
@@ -47,10 +47,10 @@ import { StumpMudVisuals } from "./StumpMudVisuals";
 export class GameView {
     readonly root = new Laya.Sprite();
     private overlay = new Laya.Sprite();
+    private finalImpactInput = new Laya.Sprite();
     private stumpMud = new StumpMudVisuals(this.art);
     private layout = new GameLayout(this.platform.window, this.platform.menu);
     private ui = new UiWidgets(this.art, this.playClick);
-    private handSpeed = new HandSpeedVisuals(this.game, this.ui);
     private anchoredTip = new AnchoredTip(this.art);
     private reminder = new StartNightReminder(this.art);
     private openingGuide = new OpeningGuide(this.art, this.ui);
@@ -64,6 +64,7 @@ export class GameView {
         essence: new StarterGuide(this.game.guides.track("essenceAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.life }]),
         people: new StarterGuide(this.game.guides.track("workerAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.people }]),
         items: new StarterGuide(this.game.guides.track("backpackAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.backpack }]),
+        loot: new StarterGuide(this.game.guides.track("lootSale"), this.art, this.ui, [{ text: "战斗捡到的东西在「杂物」页，可以出售换尔币。" }]),
         star: new StarterGuide(this.game.guides.track("starAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.star }]),
         slot: new StarterGuide(this.game.guides.track("extraSlotAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.extraSlot }]),
         life: new StarterGuide(this.game.guides.track("heroLifespan"), this.art, this.ui, [{ text: VILLAGE_TIPS.life }])
@@ -92,20 +93,28 @@ export class GameView {
     });
     private panels = new GamePanels(this.game, this.art, this.platform, this.ui, this.overlay, this.layout, () => this.refresh(), this.resources,
         this.tacticNotices, (kind, date, icon) => this.results.claimDaily(this.game, kind, date, icon),
-        this.heroDrawSound, (icon, coins, jackpot) => this.results.collectLaohuCoins(icon, coins, jackpot));
+        this.heroDrawSound, (icon, coins, jackpot) => this.results.collectLaohuCoins(icon, coins, jackpot), this.laohuSound);
     private hud = new GameHud(this.game, this.art, this.ui, this.panels, () => this.refresh());
     private results = new NightResultPresentation(this.ui, this.hud, () => this.refresh());
+    private battleLoot = new BattleLootPresentation(this.ui);
     private tip: Tip;
     private shownErrorRevision = 0;
     private observedVillageRevision = 0;
     showMusicProblem() { this.tip.show("声音暂时无法播放，可在设置中重新开启"); }
     constructor(private game: GameSession, private art: SpriteFrames, private platform: WechatPlatform, private playClick: () => void,
         private resources: ResourcePreparation, private playDefeat?: () => void,
-        private heroDrawSound?: (cue: HeroDrawCue | null) => void) {
+        private heroDrawSound?: (cue: HeroDrawCue | null) => void, private laohuSound?: (cue: LaohuCue | null) => void) {
         this.root.name = "VillageGame";
         this.root.size(720, this.layout.height);
         this.root.stackingRoot = true;
         [this.village.scenery, this.village.world, this.village.shots, this.hud.node, this.anchoredTip, this.overlay].forEach((layer, i) => { layer.stackingRoot = true; layer.zIndex = i; this.root.addChild(layer); });
+        this.finalImpactInput.name = "FinalImpactInput";
+        this.finalImpactInput.stackingRoot = true;
+        this.finalImpactInput.zIndex = this.overlay.zIndex - .5;
+        this.finalImpactInput.hitArea = new Laya.Rectangle(0, 0, this.root.width, this.root.height);
+        this.finalImpactInput.mouseEnabled = true;
+        this.finalImpactInput.visible = false;
+        this.root.addChild(this.finalImpactInput);
         this.village.bellAura.name = "BellAura";
         this.village.bellAura.zIndex = 2;
         this.village.bellAura.mouseEnabled = false;
@@ -157,10 +166,10 @@ export class GameView {
         this.results.layer.stackingRoot = true;
         this.results.layer.zIndex = 7;
         this.root.addChild(this.results.layer);
-        this.handSpeed.node.stackingRoot = true;
-        this.handSpeed.node.zIndex = this.results.layer.zIndex + 1;
-        this.root.addChild(this.handSpeed.node);
-        this.openingGuide.zIndex = this.handSpeed.node.zIndex + 1;
+        this.battleLoot.layer.stackingRoot = true;
+        this.battleLoot.layer.zIndex = this.hud.node.zIndex + .5;
+        this.root.addChild(this.battleLoot.layer);
+        this.openingGuide.zIndex = this.results.layer.zIndex + 2;
         this.root.addChild(this.openingGuide);
         this.overlay.size(720, this.layout.height);
         this.overlay.mouseEnabled = true;
@@ -181,12 +190,13 @@ export class GameView {
         this.village.relayout(next);
         this.layout = next;
         this.root.size(720, next.height);
+        (this.finalImpactInput.hitArea as Laya.Rectangle).height = next.height;
         this.tip.pos(360, (next.safeTop + next.safeBottom) / 2);
         this.panels.relayout(next);
         const panel = this.panels.current?.type;
         const familyOpen = panel === "families";
         const travelerOpen = this.overlay.numChildren > 0 && this.overlay.getChildAt(0).name === `panel:${TRAVELER_TITLE}`;
-        this.refresh(panel !== "person" && panel !== "ancestor" && !travelerOpen && !familyOpen);
+        this.refresh(panel !== "person" && !travelerOpen && !familyOpen);
     }
     refresh(preserveOverlay = false) {
         const s = this.game.state;
@@ -222,7 +232,7 @@ export class GameView {
             this.game.resume("CHOICE");
             this.anchoredTip.hide();
             const hero = HERO_CARD_ROSTER.find(entry => entry.actorId === essence.person);
-            if (hero) this.tip.show(`${hero.name}寿命增加 ${essence.nights} 夜`);
+            if (hero) this.tip.show(`${hero.name}寿命增加 ${essence.nights} 天`);
             else this.village.showEssence(essence);
         }
         if (this.shownErrorRevision !== this.game.errorRevision) {
@@ -231,6 +241,8 @@ export class GameView {
                 this.tip.show(this.game.error);
         }
         this.results.observe(this.game, s, this.village.hasPatrolImpact);
+        // 最后一击仍展示战场。阻断下方村务入口，直到结算面板真正可操作。
+        this.finalImpactInput.visible = this.results.playingFinalImpact;
         const temporaryTest = Boolean(this.game.temporaryTestActive);
         const testScopeChanged = this.game.testEntryEnabled && this.observedTemporaryTest !== temporaryTest;
         if (testScopeChanged) {
@@ -244,14 +256,16 @@ export class GameView {
         this.hud.clear();
         const showingBattle = s?.phase === "NIGHT" || this.results.playingFinalImpact;
         this.village.syncRoad(showingBattle);
-        this.village.drawScenery(showingBattle);
+        const darkTint = showingBattle && this.game.presentationBattle?.base.night?.mapLighting !== BATTLE_LIGHTING.day;
+        this.village.drawScenery(showingBattle, darkTint);
         const restoringNight = s?.phase === "NIGHT" && !this.resources.ready("night");
         if (s) {
             this.village.sync(s, preserveOverlay);
             // 钱已入账。资源栏只把视觉上的加数延后到最后一枚金币飞到。
             const pending = this.panels.current?.laohuPayout, receipt = s.laohu521;
-            const flying = this.panels.current?.type === "laohu521" ? this.results.laohuFlyingCoins : 0;
-            const held = pending && newLaohuReceipt(pending.before, receipt) ? laohuReceiptCoins(receipt!) : flying;
+            const chest = this.panels.current?.chickenChest;
+            const held = pending && newLaohuReceipt(pending.before, receipt) ? laohuCoins(receipt!.reels) :
+                chest && !s.chickenStreak && !chest.flying ? chest.coins : this.results.laohuFlyingCoins;
             this.hud.draw(s, this.layout, this.village.scene, this.village, this.results.shownFeatures, this.tacticNotices.unread,
                 this.results.revealingSideFeature, s.coins - held);
             if (this.hud.tacticBadge && this.results.revealingTactic && !tacticActionReady(s)) this.hud.tacticBadge.visible = false;
@@ -261,37 +275,47 @@ export class GameView {
             else if (!s) drawBoot(this.panels);
             else {
                 const safeHeight = this.layout.safeBottom - this.layout.safeTop;
-                drawSessionPanel(this.panels, s, safeHeight, () => this.results.draw(this.panels, safeHeight));
+                drawSessionPanel(this.panels, s, safeHeight, () => {
+                    if (this.results.draw(this.panels, safeHeight)) return true;
+                    const streak = s.chickenStreak;
+                    if (!streak || actionHintsBlocked(this.game) || !this.resources.ready("village")) return false;
+                    const show = s.phase === "GAME_OVER" && streak.failed ||
+                        s.phase === "DAY" && (streak.failed || streak.shown < streak.wins);
+                    if (!show || this.panels.current && this.panels.current.type !== "chickenStreak") return false;
+                    this.panels.current ??= { type: "chickenStreak" };
+                    this.game.pause("CHOICE");
+                    this.panels.draw(s, this.panels.current);
+                    return true;
+                });
             }
         });
         if (s && this.hud.tacticBadge && !this.tacticNotices.unread && !tacticActionReady(s)) this.hud.tacticBadge.visible = false;
         this.updateActors();
-        this.handSpeed.update(this.layout, 0, this.overlay.numChildren > 0, this.results.playingFinalImpact);
         this.updateOpeningGuide(!this.game.pauses.has("BACKGROUND") && !this.game.pauses.has("DISABLED") && !this.results.active && !actionHintsBlocked(this.game));
     }
     update(delta: number) {
         const active = !this.game.pauses.has("BACKGROUND") && !this.game.pauses.has("DISABLED");
         const visualDelta = Math.min(RULE.frameCap, Math.max(0, delta));
-        const counting = !!this.game.battle?.handSpeed;
-        const wasCounting = this.handSpeed.counting;
-        const worldFrozen = counting || wasCounting;
         const panelClosed = active && this.panels.advance(visualDelta);
         const deathsAtFrameStart = this.village.hasEnemyDeaths;
-        if (active && !worldFrozen) this.tip.advance(visualDelta);
-        this.hud.advance(this.game.pauses.size || worldFrozen ? 0 : visualDelta);
-        if (this.village.advance(delta, worldFrozen) || panelClosed || counting !== wasCounting)
+        if (active) this.tip.advance(visualDelta);
+        this.hud.advance(this.game.pauses.size ? 0 : visualDelta);
+        if (this.village.advance(delta) || panelClosed)
             this.updateActors();
+        const fieldLoot = this.battleLoot.advance(this.layout, this.game.presentationBattle,
+            !!this.game.battle || this.results.playingFinalImpact, active && !this.game.pauses.size ? visualDelta : 0);
         if (active && !this.game.pauses.has("WAIT_RESUME") && !this.game.pauses.has("DAILY_RATION") && !this.game.pauses.has("ASSETS") && !this.game.pauses.has("SAVE_PENDING"))
-            this.results.advance(visualDelta, this.village.hasPatrolImpact, deathsAtFrameStart || this.village.hasEnemyDeaths);
+            this.results.advance(visualDelta, this.village.hasPatrolImpact, deathsAtFrameStart || this.village.hasEnemyDeaths, fieldLoot);
         else this.results.hideFlights();
-        this.handSpeed.update(this.layout, visualDelta, this.overlay.numChildren > 0, this.results.playingFinalImpact);
-        if (active && !worldFrozen) this.anchoredTip.advance(visualDelta);
+        if (active) this.anchoredTip.advance(visualDelta);
         this.updateGuides(active, visualDelta);
+        if (active && this.game.state?.phase === "DAY" && !this.results.active && !this.panels.current && !this.overlay.numChildren &&
+            this.resources.ready("village") && this.game.takeDaily521Exposure()) this.panels.open({ type: "laohu521" });
     }
 
     private updateOpeningGuide(free: boolean) {
         const s = this.game.state, panel = this.panels.current;
-        if (!free || panel?.type === "testTools" || s?.phase !== "DAY" || !s.openingGuide || s.openingGuide.complete) {
+        if (!free || panel?.type === "testTools" || panel?.laohuJackpotTest || s?.phase !== "DAY" || !s.openingGuide || s.openingGuide.complete) {
             if (free && this.updateFamilyGuide()) return true;
             this.openingGuide.hide();
             return false;
@@ -336,10 +360,10 @@ export class GameView {
             } else if (panel?.type === "heroCommittee") {
                 const recruited = !!s.heroCards?.living[HERO.actorId];
                 sprite = target(recruited ? "HeroLineupAction" : "HeroCombineAction");
-                copy = recruited ? "点「上阵」，让英雄参与今晚的守夜。" : "同名卡已集齐。合成你的第一位英雄。";
+                copy = recruited ? "点「上阵」，让英雄参加下一场防守。" : "同名卡已集齐。合成你的第一位英雄。";
             } else {
-                sprite = guideButton(this.village.world, HERO_COMMITTEE_PROP);
-                copy = "打开文明里村委会，合成英雄。";
+                sprite = guideButton(this.hud.node, "button:英雄");
+                copy = "点右下角「英雄」，合成第一位英雄。";
             }
         } else if (panel?.type === "heroCommittee") {
             sprite = target("HeroRosterDone");
@@ -351,11 +375,6 @@ export class GameView {
             sprite = this.hud.featureTarget("TacticsButton");
             copy = sprite?.name === "TacticsButton" ? "打开战技，装配首抽获得的能力。" : "打开「功能」，找到战技。";
         }
-        // 村委会入口和行人可能重叠。此步骤指定建筑本身，避免点中恰好走过的村民。
-        if (sprite?.name === HERO_COMMITTEE_PROP) activate = () => {
-            this.playClick();
-            this.panels.open({ type: "heroCommittee" });
-        };
         this.openingGuide.show(this.layout, copy, sprite, activate ? { activate } : undefined);
         return true;
     }
@@ -390,7 +409,7 @@ export class GameView {
         const opening = this.updateOpeningGuide(free);
         const target = (name: string | RegExp) => guideButton(this.overlay, name);
 
-        const canPrompt = free && !opening && panel?.type !== "testTools" && !this.anchoredTip.visible;
+        const canPrompt = free && !opening && panel?.type !== "testTools" && !panel?.laohuJackpotTest && !this.anchoredTip.visible;
         const day = canPrompt && s?.phase === "DAY" && !this.overlay.numChildren;
         type Guide = Exclude<keyof typeof this.weakGuides, "life">;
         const steps: Partial<Record<Guide, { copy: string; node?: Laya.Sprite }>> = {};
@@ -432,7 +451,15 @@ export class GameView {
             const essenceReady = !!this.guideInventory?.[LIANG_ESSENCE.id] && heroEssenceTargets(s).length > 0;
             if (day && repairReady) step("items", "城门受损了。去背包找到修门工具。", this.hud.featureTarget("BackpackButton"));
             if (day && essenceReady) step("essence", "背包里有靓哥的精华。选一位在世英雄就能延寿。", this.hud.featureTarget("BackpackButton"));
-            if (type === "backpack") {
+            if (type === "backpack" && s.battleLoot && Object.keys(s.battleLoot).length) {
+                if (panel!.backpackPage === "loot") {
+                    if (!this.weakGuides.loot.completed) this.weakGuides.loot.finish();
+                } else {
+                    const tab = target("BackpackLootTab");
+                    if (tab) step("loot", "战斗捡到的东西在「杂物」页，可以出售换尔币。", tab);
+                }
+            }
+            if (type === "backpack" && panel!.backpackPage !== "loot") {
                 const kit = target(`BackpackItem:${DAILY_GIFT_ITEM}`), essence = target(`BackpackItem:${LIANG_ESSENCE.id}`);
                 if (repairReady && panel!.id !== LIANG_ESSENCE.id)
                     step("items", panel!.id === DAILY_GIFT_ITEM ? "点「使用」，核对能恢复的城门耐久。" : "点修门工具图案，再点「使用」。",
@@ -470,7 +497,7 @@ export class GameView {
             }
         }
         let prompting = false;
-        for (const key of ["game521", "start", "cast", "build", "people", "items", "essence", "star", "slot"] as const) {
+        for (const key of ["game521", "start", "cast", "build", "people", "loot", "items", "essence", "star", "slot"] as const) {
             const option = !prompting ? steps[key] : undefined;
             const guide = this.weakGuides[key];
             guide.follow(option?.copy, this.layout, option?.node);
@@ -489,7 +516,7 @@ export class GameView {
         this.reminder.tick(s?.day ?? 0, day && !prompting ? this.hud.startButton : null, delta);
     }
     private updateActors() {
-        if (this.village.render(this.overlay.numChildren > 0, this.anchoredTip.visible)) this.tip.show("加钱修门完成，城门已修满！");
+        this.village.render(this.overlay.numChildren > 0, this.anchoredTip.visible);
         this.hud.update();
         this.stumpMud.update(this.game.battle, this.layout);
         // 每日礼/欢迎回来等自动面板也通过overlay显示，不仅检查主动打开的panels.current。

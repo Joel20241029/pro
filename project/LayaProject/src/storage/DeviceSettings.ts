@@ -2,7 +2,7 @@ import { RULE } from "../config/RuleConfig";
 import type { GameState } from "../game/GameState";
 import type { StoragePort } from "./SaveStore";
 
-/** 本机声音独立保存，新开村时保留。沿用旧版记录格式以读取已有声音设置。 */
+/** 本机声音独立保存，新开村时保留。 */
 const KEY = "daidai_village.device_settings";
 /** 完成过一次发射的操作记录属于设备，新开村不重新教。 */
 const PATROL_LAUNCHED_KEY = "daidai_village.patrol_launched";
@@ -47,10 +47,9 @@ export class DeviceSettings {
                 const raw = this.storage.read(KEY);
                 if (raw !== null) {
                     const saved: Settings = JSON.parse(raw);
-                    if (!saved || typeof saved.music !== "boolean" ||
-                        (saved.speed !== RULE.legacySlowSpeed && saved.speed !== RULE.battleSpeed))
+                    if (!saved || typeof saved.music !== "boolean" || saved.speed !== RULE.battleSpeed)
                         throw new Error("设备设置数据无效");
-                    this.current = { speed: RULE.battleSpeed, music: saved.music };
+                    this.current = { speed: saved.speed, music: saved.music };
                 }
             } catch (error) { console.warn("[设备设置] 使用存档中的有效设置", error); }
         }

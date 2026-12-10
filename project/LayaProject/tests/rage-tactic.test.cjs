@@ -97,3 +97,23 @@ test('ordinary shot in flight does not acquire rage after casting', () => {
     b.tick++; motion.update(b); assert.equal(motion.poses[0].contact, false);
     assert.match(motion.poses[0].impactFrame, /^fx_impact_arrow_/);
 });
+
+test('rage keeps the same larger projectile body through first contact', () => {
+    const { PROJECTILE_STYLE } = read('view/ProjectileMotion');
+    for (const kind of ['ARROW', 'STONE', 'SLOW']) {
+        const base = { tower: 0, x: 360, y: 260, kind, tick: 0 };
+        const b = { tick: 1, shots: [{ ...base, empowered: false }, { ...base, empowered: true }] };
+        const motion = new ProjectileMotion();
+        motion.update(b);
+        const [plain, hot] = motion.poses;
+        assert.equal(plain.size, PROJECTILE_STYLE[kind].size);
+        assert(hot.size > plain.size);
+        const size = hot.size;
+        assert.equal(hot.frame, plain.frame);
+        b.tick += Math.ceil(PROJECTILE_STYLE[kind].flight / RULE.step);
+        motion.update(b);
+        assert(hot.contact);
+        assert.equal(hot.size, size);
+        assert.deepEqual([hot.x, hot.y], [plain.x, plain.y]);
+    }
+});

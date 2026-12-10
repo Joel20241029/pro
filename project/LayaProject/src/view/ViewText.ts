@@ -35,9 +35,12 @@ export function reasonBesideCost(reason: string | null) {
     return reason?.startsWith("还缺 ") || reason === "尔币不足" ? null : reason;
 }
 
-/** 新旧守夜简报一起控制奖卡身份，旧寿命单位统一显示为夜。 */
+/** 旧存档简报沿用已保存的文字，仅展示时统一防守用语、寿命单位和未解锁奖卡名称。 */
 export function displayVillageSummary(state: GameState) {
-    let text = state.summary.replace(/还剩 (\d+) 年寿命/g, "还剩 $1 夜寿命");
+    let text = state.summary
+        .replace(/^守夜成功！/, "守村成功！")
+        .replace(/^守住 (\d+) 夜，/, "守住 $1 波，")
+        .replace(/还剩 (\d+) [年夜]寿命/g, "还剩 $1 天寿命");
     for (const hero of HERO_CARD_ROSTER) {
         if (!heroInfoUnlocked(state, hero.actorId)) text = text.replace(`获得 ${hero.name}卡 ×1。`, "获得英雄卡 ×1。");
     }

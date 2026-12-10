@@ -224,7 +224,8 @@ test('iPhone 12 window without screenTop keeps layout, village stops and control
 });
 test('resizing during a ceremony preserves its timer, partner positions, live battle and save data', () => {
     let current=layout(profiles[4]), data=sceneAt(current);
-    const s=createGame(17), m=new VillagerMotion(data.nav,data.scene.stops); m.sync(s,s.towers);
+    const s=createGame(17), m=new VillagerMotion(data.nav,data.scene.stops);
+    s.people.slice(4,6).forEach(p=>p.job='WAITING'); m.sync(s,s.towers);
     applyCommand(s,{type:'FAMILY',a:s.people[4].id,b:s.people[5].id}); m.sync(s,s.towers);
     for(let i=0;i<3000 && m.get(s.people[4].id).heartElapsed===null;i++) m.update(.05);
     assert.notEqual(m.get(s.people[4].id).heartElapsed,null); m.update(.1);
@@ -233,7 +234,7 @@ test('resizing during a ceremony preserves its timer, partner positions, live ba
         const next=layout(profile), fresh=sceneAt(next);
         m.relayout(fresh.nav,fresh.scene.stops,p=>({x:p.x,y:next.worldY(current.referenceY(p.y))}));
         near(m.get(s.people[4].id).heartElapsed,heart);
-        for(const p of s.people) assert(fresh.nav.walkable(m.get(p.id)));
+        for(const p of m.visiblePeople) assert(fresh.nav.walkable(m.get(p.id)));
         near(distance(m.get(s.people[4].id),fresh.scene.stops.wedding[0]),0);
         current=next; data=fresh;
     }
@@ -281,7 +282,7 @@ test('crowded villages keep babies stationary across layout changes', () => {
         const next=layout(profile),fresh=sceneAt(next);
         m.relayout(fresh.nav,fresh.scene.stops,p=>({x:p.x,y:next.worldY(current.referenceY(p.y))}));
         const babies=s.people.filter(p=>!p.adult).map(p=>({...m.get(p.id)}));
-        for(let i=0;i<1500;i++){m.update(.05);for(const p of s.people)assert(fresh.nav.walkable(m.get(p.id)));}
+        for(let i=0;i<1500;i++){m.update(.05);for(const p of m.visiblePeople)assert(fresh.nav.walkable(m.get(p.id)));}
         babies.forEach(p=>near(distance(p,m.get(p.id)),0));
         current=next;
     }
@@ -296,6 +297,7 @@ test('layout resize without screenTop preserves the visible popup and updates th
     const box={width:668,height:860,y:0,pos(x,y){this.x=x;this.y=y;},scale(){},getChildByName(name){assert.equal(name,'FriendRankingCanvas');return ranking;}};
     const overlay={numChildren:1,graphics:{clear(){clears++;},drawRect(){}},size(){},getChildAt(){return box;}};
     const view=Object.create(GameView.prototype), w={windowWidth:360,windowHeight:880,statusBarHeight:28,safeArea:{top:28,bottom:856,left:0,right:360}}, menu={width:88,height:32,top:32,bottom:64,left:262,right:350};
+    view.finalImpactInput = { hitArea: {} };
     const village=Object.create(VillageWorld.prototype); Object.assign(village,{layout:old,scene:data.scene,motion,yardDecor:[],heroVisuals:{stroll:{relayout(){}}},deliveryVisuals:{stroll:{relayout(){}}},songLeiVisuals:{stroll:{relayout(){}}}, zhaoVisuals:{stroll:{relayout(){}}}, ernanVisuals:{stroll:{relayout(){}}}, zhaiyiVisuals:{stroll:{relayout(){}}}, erbaiVisuals:{stroll:{relayout(){}}}, xuchaoVisuals:{stroll:{relayout(){}}}, longlongVisuals:{stroll:{relayout(){}}}, zhouboVisuals:{stroll:{relayout(){}}}, mingboVisuals:{stroll:{relayout(){}}}, mengzhaoyiVisuals:{stroll:{relayout(){}}},props:data.scene.props.map(p=>({...p,node:{pos(){},getChildByName(){return null;}}}))});
     const panels=new GamePanels(game,{}, {}, {},overlay,old,()=>{},{});
     Object.assign(view,{layout:old,village,panels,platform:{window:w,menu},root:{size(){}},overlay,tip:{pos(){}},refresh(preserve){assert.equal(preserve,true);refreshes++;}});

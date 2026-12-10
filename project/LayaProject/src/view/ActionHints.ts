@@ -91,7 +91,7 @@ export function towerActionHints(s: GameState, index: number, blocked: boolean) 
 }
 
 export function actionHints(s: GameState, blocked: boolean) {
-    const hints = { people: false, families: false, build: false, history: false };
+    const hints = { people: false, families: false, build: false };
     if (blocked || s.phase !== "DAY") return hints;
     const jobs = jobVacancyHints(s, blocked);
     hints.people = jobs.SEWING;

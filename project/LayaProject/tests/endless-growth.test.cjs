@@ -36,7 +36,7 @@ test('new nights raise enemy health by stage while a saved night replays its ori
   assert.equal(current.enemies[0].speed,old.enemies[0].speed);
  }
  const bad=structuredClone(s);bad.night.enemyHealthGrowth='UNKNOWN';
- assert.throws(()=>validateState(bad),/本夜敌人生命成长规则无效/);
+ assert.throws(()=>validateState(bad),/本场敌人生命成长规则无效/);
  store.prepare(s);store.commit();
  const resumed=new SaveStore(port).inspect().state;
  assert.equal(resumed.night.enemyHealthGrowth,ENDLESS_ENEMY_HEALTH.rule);
@@ -112,21 +112,41 @@ test('display selection remains bounded and stable through population and day/ni
  for(let i=0;i<20;i++){s.phase=i%2?'DAY':'NIGHT';motion.sync(s,s.towers);motion.update(.1);assert(motion.count<=20);assert.equal(s.people.length,107);}
  s.phase='DAY';assert.equal(JSON.stringify(s),before);
  const worker=s.people[100];
- const selector=new VisibleResidents(),selected=selector.select(s,s.towers,[worker.id]);
- assert(selected.includes(worker));assert(selected.length<=20);
+ const selector=new VisibleResidents();
+ assert(!selector.select(s,s.towers,[],worker.id).includes(worker));
+ assert(selector.select(s,s.towers,[worker.id]).includes(worker));
 });
-test('three consecutive weddings retain six appearances while workers return to their stations',()=>{
+test('children and elders use separate village slots and a newly grown adult waits for a vacancy',()=>{
+ const s=population(12),motion=new VillagerMotion();
+ s.people.forEach(p=>p.job='WAITING');
+ const child=s.people[0],elder=s.people[1];
+ Object.assign(child,{adult:false,growth:1}); Object.assign(elder,{nights:0,elderNights:4});
+ const shownAdults=()=>motion.visiblePeople.filter(p=>p.adult&&p.nights>0);
+ motion.sync(s,s.towers);
+ const adults=shownAdults();
+ assert.equal(adults.length,5);assert(motion.visiblePeople.includes(child));assert(motion.visiblePeople.includes(elder));
+ child.adult=true;motion.sync(s,s.towers);
+ assert.deepEqual(shownAdults(),adults);assert(!motion.visiblePeople.includes(child));
+ s.people.splice(s.people.indexOf(adults[0]),1);motion.sync(s,s.towers);
+ assert.equal(shownAdults().length,5);assert(motion.visiblePeople.includes(child));
+ assert(motion.visiblePeople.includes(elder));
+});
+test('weddings remain recorded when factory employees and off-map residents do not attend the animation',()=>{
  const s=createGame(7);s.families=[];
+ s.people.forEach((p,i)=>p.job=i===3?'SEWING':'WAITING');
+ s.people.splice(4,0,{...structuredClone(s.people[0]),id:`${s.run}:20`});
+ const pairs=[[s.people[0],s.people[1]],[s.people[2],s.people[3]],[s.people[5],s.people[6]]];
  const motion=new VillagerMotion();motion.sync(s,s.towers);
- for(let i=0;i<3;i++)applyCommand(s,{type:'FAMILY',a:s.people[i*2].id,b:s.people[i*2+1].id});
+ for(const [a,b] of pairs)applyCommand(s,{type:'FAMILY',a:a.id,b:b.id});
  motion.sync(s,s.towers);
  const celebrated=new Set();
  for(let i=0;i<2400;i++){
   if(motion.update(.1))motion.sync(s,s.towers);
-  assert(motion.visiblePeople.filter(p=>motion.get(p.id).clip==='sewing').length<=3);
+  assert.equal(motion.visiblePeople.length,5);
+  assert(!motion.visiblePeople.includes(s.people[3]));
   for(const p of motion.visiblePeople)if(motion.get(p.id).heartElapsed!==null)celebrated.add(p.id);
  }
- assert.equal(celebrated.size,6);assert.equal(s.families.length,3);
+ assert.deepEqual(celebrated,new Set(pairs[0].map(p=>p.id)));assert.equal(s.families.length,3);
 });
 test('eight pads start with two towers and the last can be staffed without taking the patrol captain',()=>{
  const s=createGame(7);assert.equal(STRAIGHT_PADS.length,8);assert.equal(s.towers.length,STRAIGHT_PADS.length);assert.equal(s.towers.filter(t=>t.kind).length,2);

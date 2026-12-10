@@ -49,7 +49,7 @@ export class ProjectileVisuals {
                     glow.texture = this.art.get("fx_rage_glow"); glow.size(width, height).pivot(width / 2, height / 2);
                     glow.name = `projectileGlow:${i}`;
                     glow.pos(p.x + dx * Math.cos(angle) - dy * Math.sin(angle), p.y + dx * Math.sin(angle) + dy * Math.cos(angle));
-                    glow.rotation = n.rotation; glow.alpha = RAGE_VISUAL.projectileAlpha; glow.visible = true;
+                    glow.rotation = n.rotation; glow.alpha = RAGE_VISUAL.projectileAlpha[p.shot.kind]; glow.visible = true;
                 }
             }
             if (p.impactFrame) {

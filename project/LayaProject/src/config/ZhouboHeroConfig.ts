@@ -10,12 +10,12 @@ export const ZHOUBO = {
     demonPrefix: "hero_zhoubo_demon",
     portrait: "hero_zhoubo_down_idle",
     attackName: "暗影球",
-    lore: "周博守夜时总有话说。谁也不知道他什么时候会收起那副老实相，变成振翅的大恶魔。",
+    lore: "周博守村时总有话说。谁也不知道他什么时候会收起那副老实相，变成振翅的大恶魔。",
     recruitment: { waves: 24 },
     // 星级成长沿用原攻击公式，V4 仅用该数值计算暗影球的比例成长。
     damage: ZHOUBO_ATTACK_REFERENCE,
     shot: { range: 205, interval: 2.4, windup: .35, pose: .75 },
-    speech: ["今晚看着挺太平。", "我站这儿就行。", "门口怎么又热闹了？", "我刚才说到哪儿了？"],
+    speech: ["现在看着挺太平。", "我站这儿就行。", "门口怎么又热闹了？", "我刚才说到哪儿了？"],
 } as const;
 
 /** 变身的共用规则。抽签、灼烧按常速实秒换算为固定战斗步，变身延续到当夜结束。 */

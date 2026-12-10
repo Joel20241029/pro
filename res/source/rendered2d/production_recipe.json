@@ -18806,55 +18806,6 @@
       }
     },
     {
-      "id": "fx_rage_orbit",
-      "label": "fx_rage_orbit",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_rage_orbit.png",
-      "width": 256,
-      "height": 256,
-      "pivot": {
-        "x": 128,
-        "y": 128
-      },
-      "sourceSheet": "source/rendered2d/production/effects/fx_rage_orbit.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 256,
-        "h": 256
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 256,
-        "h": 256
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "characters",
-      "provenance": {
-        "source": "source/effects/tactic-rage/orbit-b-sheet.png",
-        "crop": [
-          0,
-          128,
-          768,
-          768
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "97721e5826b2f43d1f22a8fa38ef84d062f53e976e12a7758d553daf93671e2d",
-        "outputHash": "cf33e2489b274d283e42c94b2262dd10d70968832a00d34225e1d15a420250cf"
-      }
-    },
-    {
       "id": "fx_rage_up",
       "label": "fx_rage_up",
       "category": "effects",
@@ -18889,17 +18840,17 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/effects/tactic-rage/orbit-b-sheet.png",
+        "source": "source/effects/tactic-rage/essence-arrow-master.png",
         "crop": [
-          896,
-          256,
+          0,
+          0,
           512,
           512
         ],
         "objectBox": null,
         "alphaCutoff": 0,
         "fullCanvas": true,
-        "sourceHash": "97721e5826b2f43d1f22a8fa38ef84d062f53e976e12a7758d553daf93671e2d",
+        "sourceHash": "6bb1fbf4052cf6cb2ecd5c0920d6ce68e948cb351f9896189dbb4a04a77cab47",
         "outputHash": "20f1695b8fccb15ac583a44f69fd3b89ff7036b0f014086bd6c99b05336a0962"
       }
     },
@@ -19088,168 +19039,18 @@
       "usage": "HD production",
       "bundle": "base",
       "provenance": {
-        "source": "source/effects/tactic-shield/shield-sheet.png",
+        "source": "source/effects/tactic-shield/shield-icon-master.png",
         "crop": [
-          208,
-          64,
+          0,
+          0,
           370,
           400
         ],
         "objectBox": null,
         "alphaCutoff": 32,
         "fullCanvas": false,
-        "sourceHash": "1a735eee8f4e09919e36f536bcd147505b7d370b4b40e02a8fdced0555d5444d",
+        "sourceHash": "6bf925dc6c34d763eb283a4796f633c8af0c797c50905c35559c66229ac43056",
         "outputHash": "ab76ea1823f274762e6a9fd780cf590583e577b3b47bff2634ad1b46e5b55b82"
-      }
-    },
-    {
-      "id": "fx_shield_dome",
-      "label": "fx_shield_dome",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_shield_dome.png",
-      "width": 256,
-      "height": 192,
-      "pivot": {
-        "x": 128,
-        "y": 96
-      },
-      "sourceSheet": "source/rendered2d/production/effects/fx_shield_dome.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 256,
-        "h": 192
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 256,
-        "h": 192
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/effects/tactic-shield/shield-sheet.png",
-        "crop": [
-          820,
-          24,
-          660,
-          460
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "alphaFloor": 24,
-        "fullCanvas": true,
-        "sourceHash": "1a735eee8f4e09919e36f536bcd147505b7d370b4b40e02a8fdced0555d5444d",
-        "outputHash": "287daca597d038e869aaa9af4e5908d56f8311c8f981078767ede2256f2fbd40"
-      }
-    },
-    {
-      "id": "fx_shield_ring",
-      "label": "fx_shield_ring",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_shield_ring.png",
-      "width": 256,
-      "height": 80,
-      "pivot": {
-        "x": 128,
-        "y": 40
-      },
-      "sourceSheet": "source/rendered2d/production/effects/fx_shield_ring.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 256,
-        "h": 80
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 256,
-        "h": 80
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/effects/tactic-shield/shield-sheet.png",
-        "crop": [
-          64,
-          680,
-          640,
-          184
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "alphaFloor": 24,
-        "fullCanvas": true,
-        "sourceHash": "1a735eee8f4e09919e36f536bcd147505b7d370b4b40e02a8fdced0555d5444d",
-        "outputHash": "df83aa3044863017cc98fe01d5e719e01a73c0172ada8f9447b839e3205d29a2"
-      }
-    },
-    {
-      "id": "fx_shield_hit",
-      "label": "fx_shield_hit",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_shield_hit.png",
-      "width": 96,
-      "height": 96,
-      "pivot": {
-        "x": 48,
-        "y": 48
-      },
-      "sourceSheet": "source/rendered2d/production/effects/fx_shield_hit.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/effects/tactic-shield/shield-sheet.png",
-        "crop": [
-          960,
-          590,
-          380,
-          370
-        ],
-        "objectBox": null,
-        "alphaCutoff": 0,
-        "alphaFloor": 24,
-        "fullCanvas": true,
-        "sourceHash": "1a735eee8f4e09919e36f536bcd147505b7d370b4b40e02a8fdced0555d5444d",
-        "outputHash": "b7394e9f63e0520d3d4830cf930389ace43369cd5799da046cbd7cf6d30998f4"
       }
     },
     {
@@ -20614,33 +20415,33 @@
       }
     },
     {
-      "id": "fx_impact_stone_1",
-      "label": "fx_impact_stone_1",
+      "id": "fx_timed_blast_cloud_1",
+      "label": "fx_timed_blast_cloud_1",
       "category": "effects",
       "categoryLabel": "effects",
-      "path": "runtime/effects/fx_impact_stone_1.png",
-      "width": 80,
-      "height": 80,
+      "path": "runtime/effects/fx_timed_blast_cloud_1.png",
+      "width": 168,
+      "height": 142,
       "pivot": {
-        "x": 40,
-        "y": 40
+        "x": 84,
+        "y": 118.12931034482759
       },
-      "sourceSheet": "source/rendered2d/production/effects/fx_impact_stone_1.png",
+      "sourceSheet": "source/rendered2d/production/timed-blast/cloud-cels.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 80,
-        "h": 80
+        "w": 275,
+        "h": 232
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 80,
-        "h": 80
+        "w": 275,
+        "h": 232
       },
       "nineSlice": null,
       "mapping": "",
-      "animation": "fx_impact_stone",
+      "animation": "fx_timed_blast_cloud",
       "fitPadding": 0,
       "resizeMode": "stretch",
       "sampling": "Lanczos",
@@ -20648,48 +20449,49 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/feedback134/fx_impact_stone_1.png",
+        "source": "source/rendered2d/production/timed-blast/cloud-source.png",
+        "renderer": "source/rendered2d/production/timed-blast/normalize-cloud.mjs",
+        "sourceHash": "ccd2b4627648e4e525f363f0e8fda49f5271b6567d354fbfbcff8aa3e96fda09",
+        "outputHash": "508e3686f2a4395d9dfdff8e93ee24a6828fc2bd95343eab8d54ed80a484ac49",
         "crop": [
           0,
           0,
-          80,
-          80
+          275,
+          232
         ],
         "objectBox": null,
         "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "f164281cb4b659bc0aa7dee8cb681c7902dee4755391842ed22cf0b4157a3a72",
-        "outputHash": "682642378cc1c7c171d895baa552e82b3b188a0246be6a7f79b97c8e075efad7"
+        "fullCanvas": true
       }
     },
     {
-      "id": "fx_impact_stone_2",
-      "label": "fx_impact_stone_2",
+      "id": "fx_timed_blast_cloud_2",
+      "label": "fx_timed_blast_cloud_2",
       "category": "effects",
       "categoryLabel": "effects",
-      "path": "runtime/effects/fx_impact_stone_2.png",
-      "width": 80,
-      "height": 80,
+      "path": "runtime/effects/fx_timed_blast_cloud_2.png",
+      "width": 168,
+      "height": 142,
       "pivot": {
-        "x": 40,
-        "y": 40
+        "x": 84,
+        "y": 118.12931034482759
       },
-      "sourceSheet": "source/rendered2d/production/effects/fx_impact_stone_2.png",
+      "sourceSheet": "source/rendered2d/production/timed-blast/cloud-cels.png",
       "sourceRect": {
         "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
+        "y": 232,
+        "w": 275,
+        "h": 232
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 80,
-        "h": 80
+        "w": 275,
+        "h": 232
       },
       "nineSlice": null,
       "mapping": "",
-      "animation": "fx_impact_stone",
+      "animation": "fx_timed_blast_cloud",
       "fitPadding": 0,
       "resizeMode": "stretch",
       "sampling": "Lanczos",
@@ -20697,48 +20499,49 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/feedback134/fx_impact_stone_2.png",
+        "source": "source/rendered2d/production/timed-blast/cloud-source.png",
+        "renderer": "source/rendered2d/production/timed-blast/normalize-cloud.mjs",
+        "sourceHash": "ccd2b4627648e4e525f363f0e8fda49f5271b6567d354fbfbcff8aa3e96fda09",
+        "outputHash": "508e3686f2a4395d9dfdff8e93ee24a6828fc2bd95343eab8d54ed80a484ac49",
         "crop": [
           0,
-          0,
-          80,
-          80
+          232,
+          275,
+          232
         ],
         "objectBox": null,
         "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "1fb280b4dd5c1e88e7101e287997a667a2c792fbad71e938024d32c8190c1fdf",
-        "outputHash": "fd896c212b95e5c266b8c0533878076e3fa60bcae794b774adeacf78c0dd26bb"
+        "fullCanvas": true
       }
     },
     {
-      "id": "fx_impact_stone_3",
-      "label": "fx_impact_stone_3",
+      "id": "fx_timed_blast_cloud_3",
+      "label": "fx_timed_blast_cloud_3",
       "category": "effects",
       "categoryLabel": "effects",
-      "path": "runtime/effects/fx_impact_stone_3.png",
-      "width": 80,
-      "height": 80,
+      "path": "runtime/effects/fx_timed_blast_cloud_3.png",
+      "width": 168,
+      "height": 142,
       "pivot": {
-        "x": 40,
-        "y": 40
+        "x": 84,
+        "y": 118.12931034482759
       },
-      "sourceSheet": "source/rendered2d/production/effects/fx_impact_stone_3.png",
+      "sourceSheet": "source/rendered2d/production/timed-blast/cloud-cels.png",
       "sourceRect": {
         "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
+        "y": 464,
+        "w": 275,
+        "h": 232
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 80,
-        "h": 80
+        "w": 275,
+        "h": 232
       },
       "nineSlice": null,
       "mapping": "",
-      "animation": "fx_impact_stone",
+      "animation": "fx_timed_blast_cloud",
       "fitPadding": 0,
       "resizeMode": "stretch",
       "sampling": "Lanczos",
@@ -20746,48 +20549,49 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/feedback134/fx_impact_stone_3.png",
+        "source": "source/rendered2d/production/timed-blast/cloud-source.png",
+        "renderer": "source/rendered2d/production/timed-blast/normalize-cloud.mjs",
+        "sourceHash": "ccd2b4627648e4e525f363f0e8fda49f5271b6567d354fbfbcff8aa3e96fda09",
+        "outputHash": "508e3686f2a4395d9dfdff8e93ee24a6828fc2bd95343eab8d54ed80a484ac49",
         "crop": [
           0,
-          0,
-          80,
-          80
+          464,
+          275,
+          232
         ],
         "objectBox": null,
         "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "eb36c4b4901ba58521d836a45ba8a0b4f758fd6b548717011abffc7cf9277996",
-        "outputHash": "6e6ccd8fef4e750f57c58fc7facc65572599153ca1f5bd8e7273ea5523718da7"
+        "fullCanvas": true
       }
     },
     {
-      "id": "fx_impact_stone_4",
-      "label": "fx_impact_stone_4",
+      "id": "fx_timed_blast_cloud_4",
+      "label": "fx_timed_blast_cloud_4",
       "category": "effects",
       "categoryLabel": "effects",
-      "path": "runtime/effects/fx_impact_stone_4.png",
-      "width": 80,
-      "height": 80,
+      "path": "runtime/effects/fx_timed_blast_cloud_4.png",
+      "width": 168,
+      "height": 142,
       "pivot": {
-        "x": 40,
-        "y": 40
+        "x": 84,
+        "y": 118.12931034482759
       },
-      "sourceSheet": "source/rendered2d/production/effects/fx_impact_stone_4.png",
+      "sourceSheet": "source/rendered2d/production/timed-blast/cloud-cels.png",
       "sourceRect": {
         "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
+        "y": 696,
+        "w": 275,
+        "h": 232
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 80,
-        "h": 80
+        "w": 275,
+        "h": 232
       },
       "nineSlice": null,
       "mapping": "",
-      "animation": "fx_impact_stone",
+      "animation": "fx_timed_blast_cloud",
       "fitPadding": 0,
       "resizeMode": "stretch",
       "sampling": "Lanczos",
@@ -20795,48 +20599,49 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/feedback134/fx_impact_stone_4.png",
+        "source": "source/rendered2d/production/timed-blast/cloud-source.png",
+        "renderer": "source/rendered2d/production/timed-blast/normalize-cloud.mjs",
+        "sourceHash": "ccd2b4627648e4e525f363f0e8fda49f5271b6567d354fbfbcff8aa3e96fda09",
+        "outputHash": "508e3686f2a4395d9dfdff8e93ee24a6828fc2bd95343eab8d54ed80a484ac49",
         "crop": [
           0,
-          0,
-          80,
-          80
+          696,
+          275,
+          232
         ],
         "objectBox": null,
         "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "85f60d26cac981b41ae45445196054426b55f8543945878fe3fce5f12fb75a5b",
-        "outputHash": "bee35f9799cf5e6a0ce40ca836a88083d0e2065d7246b0298bf6bd8164331cb9"
+        "fullCanvas": true
       }
     },
     {
-      "id": "fx_impact_stone_5",
-      "label": "fx_impact_stone_5",
+      "id": "fx_timed_blast_cloud_5",
+      "label": "fx_timed_blast_cloud_5",
       "category": "effects",
       "categoryLabel": "effects",
-      "path": "runtime/effects/fx_impact_stone_5.png",
-      "width": 80,
-      "height": 80,
+      "path": "runtime/effects/fx_timed_blast_cloud_5.png",
+      "width": 168,
+      "height": 142,
       "pivot": {
-        "x": 40,
-        "y": 40
+        "x": 84,
+        "y": 118.12931034482759
       },
-      "sourceSheet": "source/rendered2d/production/effects/fx_impact_stone_5.png",
+      "sourceSheet": "source/rendered2d/production/timed-blast/cloud-cels.png",
       "sourceRect": {
         "x": 0,
-        "y": 0,
-        "w": 80,
-        "h": 80
+        "y": 928,
+        "w": 275,
+        "h": 232
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 80,
-        "h": 80
+        "w": 275,
+        "h": 232
       },
       "nineSlice": null,
       "mapping": "",
-      "animation": "fx_impact_stone",
+      "animation": "fx_timed_blast_cloud",
       "fitPadding": 0,
       "resizeMode": "stretch",
       "sampling": "Lanczos",
@@ -20844,67 +20649,69 @@
       "usage": "HD production",
       "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/feedback134/fx_impact_stone_5.png",
+        "source": "source/rendered2d/production/timed-blast/cloud-source.png",
+        "renderer": "source/rendered2d/production/timed-blast/normalize-cloud.mjs",
+        "sourceHash": "ccd2b4627648e4e525f363f0e8fda49f5271b6567d354fbfbcff8aa3e96fda09",
+        "outputHash": "508e3686f2a4395d9dfdff8e93ee24a6828fc2bd95343eab8d54ed80a484ac49",
         "crop": [
           0,
-          0,
-          80,
-          80
+          928,
+          275,
+          232
         ],
         "objectBox": null,
         "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "5eb4af8689b60a7453cf38e8f6f69f1806f4e7b676a61f6ff1125901d58956fc",
-        "outputHash": "b784b13fa51bf32d04cf7000904a2e0ff6d0daf9cba914e47dea23dad5e7329d"
+        "fullCanvas": true
       }
     },
     {
-      "id": "tag_favorite",
-      "label": "tag_favorite",
-      "category": "ui/icons",
-      "categoryLabel": "ui/icons",
-      "path": "runtime/ui/icons/tag_favorite.png",
-      "width": 152,
-      "height": 50,
+      "id": "fx_timed_blast_cloud_6",
+      "label": "fx_timed_blast_cloud_6",
+      "category": "effects",
+      "categoryLabel": "effects",
+      "path": "runtime/effects/fx_timed_blast_cloud_6.png",
+      "width": 168,
+      "height": 142,
       "pivot": {
-        "x": 76,
-        "y": 46.875
+        "x": 84,
+        "y": 118.12931034482759
       },
-      "sourceSheet": "source/rendered2d/production/ui/icons/tag_favorite.png",
+      "sourceSheet": "source/rendered2d/production/timed-blast/cloud-cels.png",
       "sourceRect": {
         "x": 0,
-        "y": 0,
-        "w": 152,
-        "h": 50
+        "y": 1160,
+        "w": 275,
+        "h": 232
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 152,
-        "h": 50
+        "w": 275,
+        "h": 232
       },
       "nineSlice": null,
       "mapping": "",
-      "animation": null,
+      "animation": "fx_timed_blast_cloud",
       "fitPadding": 0,
       "resizeMode": "stretch",
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "HD production",
-      "bundle": "base",
+      "bundle": "battle",
       "provenance": {
-        "source": "source/rendered2d/feedback134/tag_favorite.png",
+        "source": "source/rendered2d/production/timed-blast/cloud-source.png",
+        "renderer": "source/rendered2d/production/timed-blast/normalize-cloud.mjs",
+        "sourceHash": "ccd2b4627648e4e525f363f0e8fda49f5271b6567d354fbfbcff8aa3e96fda09",
+        "outputHash": "508e3686f2a4395d9dfdff8e93ee24a6828fc2bd95343eab8d54ed80a484ac49",
         "crop": [
           0,
-          0,
-          152,
-          50
+          1160,
+          275,
+          232
         ],
         "objectBox": null,
         "alphaCutoff": 0,
-        "fullCanvas": true,
-        "sourceHash": "5a6b453b7903d489db8b6e76dd46c6f1a02f533ad3bd32f99659a2978c04c03f",
-        "outputHash": "34f9ad2ae6f8cf16b746cbfb72d07eef2da5c60df11d00ca92a35b5987bf5643"
+        "fullCanvas": true
       }
     },
     {
@@ -28944,6 +28751,545 @@
         "runtimeScale": 1,
         "renderer": "source/rendered2d/production/tractor/build-sprites.py"
       }
+    },
+    {
+      "id": "loot_boxers",
+      "label": "loot_boxers",
+      "category": "ui/icons",
+      "categoryLabel": "ui/icons",
+      "path": "runtime/ui/icons/loot_boxers.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "sourceSheet": "source/rendered2d/production/ui/icons/loot_boxers.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/generated/ui/battle_loot.png",
+        "crop": [
+          0,
+          0,
+          314,
+          418
+        ],
+        "objectBox": null,
+        "alphaCutoff": 32,
+        "fullCanvas": false,
+        "sourceHash": "ca8357f9b4f142e36bd44d71610502bdf2d9ddbfd4bdbcc42b1d409a6c44a106",
+        "outputHash": "04314552b1202264ad4095e16060b77f28874b05fbd809691563386ad5bd5b6e"
+      }
+    },
+    {
+      "id": "loot_chili",
+      "label": "loot_chili",
+      "category": "ui/icons",
+      "categoryLabel": "ui/icons",
+      "path": "runtime/ui/icons/loot_chili.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "sourceSheet": "source/rendered2d/production/ui/icons/loot_chili.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/generated/ui/battle_loot.png",
+        "crop": [
+          314,
+          0,
+          313,
+          418
+        ],
+        "objectBox": null,
+        "alphaCutoff": 32,
+        "fullCanvas": false,
+        "sourceHash": "ca8357f9b4f142e36bd44d71610502bdf2d9ddbfd4bdbcc42b1d409a6c44a106",
+        "outputHash": "a5e803b5565adbcc8e16b2578005eed4c97b7197985c871a7f6e992df8786202"
+      }
+    },
+    {
+      "id": "loot_bra",
+      "label": "loot_bra",
+      "category": "ui/icons",
+      "categoryLabel": "ui/icons",
+      "path": "runtime/ui/icons/loot_bra.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "sourceSheet": "source/rendered2d/production/ui/icons/loot_bra.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/generated/ui/battle_loot.png",
+        "crop": [
+          627,
+          0,
+          314,
+          418
+        ],
+        "objectBox": null,
+        "alphaCutoff": 32,
+        "fullCanvas": false,
+        "sourceHash": "ca8357f9b4f142e36bd44d71610502bdf2d9ddbfd4bdbcc42b1d409a6c44a106",
+        "outputHash": "0735cd8e93fcba15eb011f8b1d429b7d8df2b0f94d750973611e9f1267814ca0"
+      }
+    },
+    {
+      "id": "loot_wig",
+      "label": "loot_wig",
+      "category": "ui/icons",
+      "categoryLabel": "ui/icons",
+      "path": "runtime/ui/icons/loot_wig.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "sourceSheet": "source/rendered2d/production/ui/icons/loot_wig.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/generated/ui/battle_loot.png",
+        "crop": [
+          941,
+          0,
+          313,
+          418
+        ],
+        "objectBox": null,
+        "alphaCutoff": 32,
+        "fullCanvas": false,
+        "sourceHash": "ca8357f9b4f142e36bd44d71610502bdf2d9ddbfd4bdbcc42b1d409a6c44a106",
+        "outputHash": "aefe3b23ebb82a0b14a481524b3f16195fc3112725b2f89e92c608ad6499a216"
+      }
+    },
+    {
+      "id": "loot_stockings",
+      "label": "loot_stockings",
+      "category": "ui/icons",
+      "categoryLabel": "ui/icons",
+      "path": "runtime/ui/icons/loot_stockings.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "sourceSheet": "source/rendered2d/production/ui/icons/loot_stockings.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/generated/ui/battle_loot.png",
+        "crop": [
+          0,
+          418,
+          314,
+          418
+        ],
+        "objectBox": null,
+        "alphaCutoff": 32,
+        "fullCanvas": false,
+        "sourceHash": "ca8357f9b4f142e36bd44d71610502bdf2d9ddbfd4bdbcc42b1d409a6c44a106",
+        "outputHash": "656d2e06582645d345f964e07f8a694b7cbd3b3d5bc166b781a30975397c4542"
+      }
+    },
+    {
+      "id": "loot_heels",
+      "label": "loot_heels",
+      "category": "ui/icons",
+      "categoryLabel": "ui/icons",
+      "path": "runtime/ui/icons/loot_heels.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "sourceSheet": "source/rendered2d/production/ui/icons/loot_heels.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/generated/ui/battle_loot.png",
+        "crop": [
+          314,
+          418,
+          313,
+          418
+        ],
+        "objectBox": null,
+        "alphaCutoff": 32,
+        "fullCanvas": false,
+        "sourceHash": "ca8357f9b4f142e36bd44d71610502bdf2d9ddbfd4bdbcc42b1d409a6c44a106",
+        "outputHash": "b9218d8f84817f53ecf8f6eb12807f39a4a166700478213ad85f04581b1d8db1"
+      }
+    },
+    {
+      "id": "loot_leather_pants",
+      "label": "loot_leather_pants",
+      "category": "ui/icons",
+      "categoryLabel": "ui/icons",
+      "path": "runtime/ui/icons/loot_leather_pants.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "sourceSheet": "source/rendered2d/production/ui/icons/loot_leather_pants.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/generated/ui/battle_loot.png",
+        "crop": [
+          627,
+          418,
+          314,
+          418
+        ],
+        "objectBox": null,
+        "alphaCutoff": 32,
+        "fullCanvas": false,
+        "sourceHash": "ca8357f9b4f142e36bd44d71610502bdf2d9ddbfd4bdbcc42b1d409a6c44a106",
+        "outputHash": "602c7ff250e9e65e3b7920c5daa700e882b9e3cf79f7f84c202345f86b743c11"
+      }
+    },
+    {
+      "id": "loot_eye_mask",
+      "label": "loot_eye_mask",
+      "category": "ui/icons",
+      "categoryLabel": "ui/icons",
+      "path": "runtime/ui/icons/loot_eye_mask.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "sourceSheet": "source/rendered2d/production/ui/icons/loot_eye_mask.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/generated/ui/battle_loot.png",
+        "crop": [
+          941,
+          418,
+          313,
+          418
+        ],
+        "objectBox": null,
+        "alphaCutoff": 32,
+        "fullCanvas": false,
+        "sourceHash": "ca8357f9b4f142e36bd44d71610502bdf2d9ddbfd4bdbcc42b1d409a6c44a106",
+        "outputHash": "2475f2dd89b8fbfe6cc2429a93adbb865f53636e1550ad39d2ba0e2191a6fc6f"
+      }
+    },
+    {
+      "id": "loot_chrysanthemum",
+      "label": "loot_chrysanthemum",
+      "category": "ui/icons",
+      "categoryLabel": "ui/icons",
+      "path": "runtime/ui/icons/loot_chrysanthemum.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "sourceSheet": "source/rendered2d/production/ui/icons/loot_chrysanthemum.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/generated/ui/battle_loot.png",
+        "crop": [
+          0,
+          836,
+          314,
+          418
+        ],
+        "objectBox": null,
+        "alphaCutoff": 32,
+        "fullCanvas": false,
+        "sourceHash": "ca8357f9b4f142e36bd44d71610502bdf2d9ddbfd4bdbcc42b1d409a6c44a106",
+        "outputHash": "3db33c4f8f348a92322f896c9a7fc168ea3bf942292ffe947a63322db5a77858"
+      }
+    },
+    {
+      "id": "loot_tissue",
+      "label": "loot_tissue",
+      "category": "ui/icons",
+      "categoryLabel": "ui/icons",
+      "path": "runtime/ui/icons/loot_tissue.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "sourceSheet": "source/rendered2d/production/ui/icons/loot_tissue.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/generated/ui/battle_loot.png",
+        "crop": [
+          314,
+          836,
+          313,
+          418
+        ],
+        "objectBox": null,
+        "alphaCutoff": 32,
+        "fullCanvas": false,
+        "sourceHash": "ca8357f9b4f142e36bd44d71610502bdf2d9ddbfd4bdbcc42b1d409a6c44a106",
+        "outputHash": "87168a066bc8cb4e04626e6e8fd23375008633b0d27cd56b8b7d93bea0b37d6f"
+      }
+    },
+    {
+      "id": "loot_quail_eggs",
+      "label": "loot_quail_eggs",
+      "category": "ui/icons",
+      "categoryLabel": "ui/icons",
+      "path": "runtime/ui/icons/loot_quail_eggs.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "sourceSheet": "source/rendered2d/production/ui/icons/loot_quail_eggs.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "HD production",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/generated/ui/battle_loot.png",
+        "crop": [
+          627,
+          836,
+          314,
+          418
+        ],
+        "objectBox": null,
+        "alphaCutoff": 32,
+        "fullCanvas": false,
+        "sourceHash": "ca8357f9b4f142e36bd44d71610502bdf2d9ddbfd4bdbcc42b1d409a6c44a106",
+        "outputHash": "025fd0959d1c8dd681d13d36548e65a6485716b6289716d9e1bc622d91cdb7f5"
+      }
     }
   ],
   "animations": {
@@ -30229,27 +30575,28 @@
         "trimPolicy": "atlas_trim_restore_source_canvas"
       },
       {
-        "id": "fx_impact_stone",
+        "id": "fx_timed_blast_cloud",
         "frameIds": [
-          "fx_impact_stone_1",
-          "fx_impact_stone_2",
-          "fx_impact_stone_3",
-          "fx_impact_stone_4",
-          "fx_impact_stone_5"
+          "fx_timed_blast_cloud_1",
+          "fx_timed_blast_cloud_2",
+          "fx_timed_blast_cloud_3",
+          "fx_timed_blast_cloud_4",
+          "fx_timed_blast_cloud_5",
+          "fx_timed_blast_cloud_6"
         ],
-        "frameCount": 5,
-        "fps": 24,
+        "frameCount": 6,
+        "fps": 7,
         "loop": false,
-        "restFrame": "fx_impact_stone_1",
+        "restFrame": "fx_timed_blast_cloud_1",
         "category": "effects",
-        "mapping": "stone",
+        "mapping": "timed_blast",
         "canvas": {
-          "w": 80,
-          "h": 80
+          "w": 168,
+          "h": 142
         },
         "pivot": {
-          "x": 40,
-          "y": 40
+          "x": 84,
+          "y": 118.12931034482759
         },
         "clock": "scene_visual_or_battle",
         "trimPolicy": "atlas_trim_restore_source_canvas"

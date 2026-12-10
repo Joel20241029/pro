@@ -1,11 +1,13 @@
 import { BattleSimulation, CombatFeedback, Enemy, Shot } from '../game/BattleSimulation';
-import { enemyPoint } from '../game/BattleRoad';
+import { enemyPoint, type RoadPoint } from '../game/BattleRoad';
 import { FEEDBACK, TOWER_IMPACT } from './config/FeedbackConfig';
 import { ENEMIES, RULE } from '../game/GameConfig';
 import { spiced } from '../game/ErnanSortie';
+import { projectBattlePoint } from './BattleProjection';
+import type { GameLayout } from './GameLayout';
 interface PatrolHop { at: number; seconds: number; dx: number; dy: number; distance: number; lift: number; }
 interface Defeat { enemy: Enemy; fatal: Shot | null; started: number | null; hop?: PatrolHop; }
-export interface ZhouLoveCue { cleared: boolean; age: number; }
+interface BlastScatter { started: number; center: RoadPoint; foot: RoadPoint; lethal: boolean; }
 const HERO_FACING = { RIGHT: { x: 1, y: 0 }, LEFT: { x: -1, y: 0 }, UP: { x: 0, y: -1 }, DOWN: { x: 0, y: 1 } } as const;
 /** 加辣火星的表现秒数。只在现有弹体第一次到达时记录一次。 */
 export const SPICED_TOWER_FLASH = .18;
@@ -25,18 +27,17 @@ export class CombatPresentation {
     private visibleFrost = new Set<number>();
     private spiceFlashes = new Map<number, number>();
     private retired = new Set<number>();
-    private loveTargets = new Map<number, { cleared: boolean; started: number }>();
-    private burstTargets = new Map<number, number>();
     private patrolHits = new Map<number, { started: number; recoil: { dx: number; dy: number; pixels: number } | null }>();
     private heroHits = new Map<number, { started: number; dx: number; dy: number; pixels: number; delivery: boolean; electric: boolean }>();
+    private blastScatters = new Map<number, BlastScatter>();
     sync(battle: BattleSimulation | null, events: CombatFeedback[]) {
         if (battle !== this.battle || !battle) {
             this.battle = battle; this.shots.clear(); this.deaths.clear(); this.deathPositions.clear(); this.flashes.clear(); this.retired.clear();
-            this.loveTargets.clear(); this.burstTargets.clear();
             this.visibleFrost.clear();
             this.spiceFlashes.clear();
             this.patrolHits.clear();
             this.heroHits.clear();
+            this.blastScatters.clear();
             this.tailSeconds = 0; this.defeatCue = false;
         }
         if (!battle) return;
@@ -50,7 +51,7 @@ export class CombatPresentation {
                 this.deathPositions.set(event.enemy.seq, enemyPoint(event.enemy));
                 this.flashes.delete(event.enemy.seq);
                 if (!this.retired.has(event.enemy.seq)) this.deaths.set(event.enemy.seq, { enemy: event.enemy, fatal: null, started: this.clock });
-            } else if (event.type === 'summon' || event.type === 'patrol') {
+            } else if (event.type === 'patrol') {
                 if (event.type === 'patrol') {
                     const spec = FEEDBACK.patrolHit;
                     const boss = ENEMIES[event.enemy.kind].boss;
@@ -72,11 +73,6 @@ export class CombatPresentation {
                     }
                 }
                 this.immediateHit(event.enemy);
-            } else if (event.type === 'handSpeed' || event.type === 'mercy') {
-                for (const enemy of event.hurt) {
-                    this.burstTargets.set(enemy.seq, this.clock);
-                    this.immediateHit(enemy);
-                }
             } else if (event.type === "heroHit" || event.type === "zhizhuoWhirl" || event.type === "deliveryHit" || event.type === "zhaoHit" || event.type === "zhaoFall" ||
                 event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "zhaiyiAura" || event.type === "erbaiHit" || event.type === "xuchaoHit" || event.type === "longlongHit" || event.type === "zhouboHit" || event.type === "mingboHit" || event.type === "mengzhaoyiHit") {
                 for (const enemy of event.hurt) {
@@ -96,14 +92,16 @@ export class CombatPresentation {
                         electric: event.type === "heroHit" && event.electric === true });
                     this.immediateHit(enemy);
                 }
-            } else if (event.type === "blast" || event.type === "poison" || event.type === "zhouboBurn") {
-                event.hurt.forEach(enemy => this.immediateHit(enemy));
-            } else if (event.type === 'zhouLove') {
-                const damaging = event.cleared || event.damaged === true;
-                for (const enemy of event.targets) {
-                    this.loveTargets.set(enemy.seq, { cleared: damaging, started: this.clock });
-                    if (damaging) this.immediateHit(enemy);
+            } else if (event.type === "blast") {
+                for (const enemy of event.hurt) {
+                    if (this.retired.has(enemy.seq)) continue;
+                    this.immediateHit(enemy);
+                    if (!ENEMIES[enemy.kind].boss) this.blastScatters.set(enemy.seq, {
+                        started: this.clock, center: event.at, foot: enemyPoint(enemy), lethal: enemy.hp <= 0
+                    });
                 }
+            } else if (event.type === "poison" || event.type === "zhouboBurn") {
+                event.hurt.forEach(enemy => this.immediateHit(enemy));
             } else if (event.type === 'shot') {
                 this.shots.set(event.shot, event);
                 for (const enemy of event.hurt) if (enemy.hp <= 0 && !this.retired.has(enemy.seq)) {
@@ -131,17 +129,19 @@ export class CombatPresentation {
         for (const [seq, end] of this.flashes) if (end <= this.clock) this.flashes.delete(seq);
         for (const [seq, start] of this.spiceFlashes)
             if (this.clock - start >= SPICED_TOWER_FLASH) this.spiceFlashes.delete(seq);
-        for (const [seq, started] of this.burstTargets)
-            if (this.clock - started >= FEEDBACK.impact.frameCount / FEEDBACK.impact.fps) this.burstTargets.delete(seq);
         for (const [seq, hit] of this.patrolHits) {
             const spec = FEEDBACK.patrolHit;
             if (this.clock - hit.started >= (hit.recoil ? Math.max(spec.seconds, spec.recoilSeconds) : spec.seconds)) this.patrolHits.delete(seq);
         }
         for (const [seq, hit] of this.heroHits)
             if (this.clock - hit.started >= Math.max(FEEDBACK.heroRecoil.seconds, hit.electric ? FEEDBACK.electricImpactSeconds : 0)) this.heroHits.delete(seq);
-        for (const [seq, cue] of this.loveTargets) {
-            const seconds = cue.cleared ? FEEDBACK.impact.frameCount / FEEDBACK.impact.fps : FEEDBACK.loveHeal.seconds;
-            if (this.clock - cue.started >= seconds) this.loveTargets.delete(seq);
+        const blast = FEEDBACK.blastScatter;
+        for (const [seq, hit] of this.blastScatters) {
+            if (this.clock - hit.started < blast.airSeconds + blast.settleSeconds) continue;
+            this.blastScatters.delete(seq);
+            if (hit.lethal) {
+                this.deaths.delete(seq); this.flashes.delete(seq); this.retired.add(seq);
+            }
         }
         for (const [seq, death] of this.deaths) {
             if (death.hop && death.started === null && this.clock >= death.hop.at + death.hop.seconds)
@@ -152,14 +152,6 @@ export class CombatPresentation {
                 this.deaths.delete(seq); this.flashes.delete(seq); this.retired.add(seq);
             }
         }
-    }
-    zhouLoveCue(seq: number): ZhouLoveCue | undefined {
-        const cue = this.loveTargets.get(seq);
-        if (cue) return { cleared: cue.cleared, age: this.clock - cue.started };
-    }
-    burstAge(seq: number) {
-        const started = this.burstTargets.get(seq);
-        return started === undefined ? undefined : this.clock - started;
     }
     get hasPatrolImpact() {
         if (this.patrolHits.size) return true;
@@ -210,10 +202,33 @@ export class CombatPresentation {
         return { lift: hop.lift * Math.sin(t * Math.PI),
             degrees: (hop.dx < 0 ? -1 : 1) * 360 * t * FEEDBACK.patrolDeath.turns };
     }
+    blastScatter(seq: number, layout: GameLayout) {
+        const hit = this.blastScatters.get(seq);
+        if (!hit) return undefined;
+        const spec = FEEDBACK.blastScatter, age = this.clock - hit.started;
+        const flight = Math.min(1, age / spec.airSeconds);
+        const settle = Math.max(0, (age - spec.airSeconds) / spec.settleSeconds);
+        const center = projectBattlePoint(layout, hit.center), foot = projectBattlePoint(layout, hit.foot);
+        let dx = foot.x - center.x, dy = foot.y - center.y, length = Math.hypot(dx, dy);
+        if (length < 1) {
+            const angle = (seq % 8) * Math.PI / 4;
+            dx = Math.cos(angle); dy = Math.sin(angle); length = 1;
+        }
+        const reach = spec.distance * (1 - (1 - flight) ** 2) * (hit.lethal ? 1 : 1 - settle ** 2 * (3 - 2 * settle));
+        return { x: dx / length * reach, y: dy / length * reach,
+            air: flight < 1 ? { lift: 4 * flight * (1 - flight) * spec.lift,
+                degrees: dx / length * Math.sin(flight * Math.PI) * spec.tilt } : undefined };
+    }
     /** 死亡帧固定于快照；只压缩脚底以上的高度并淡出，等待致死弹体时仍保持完整身形。 */
     deathPose(seq: number): { scaleY: number; alpha: number } | undefined {
         const death = this.deaths.get(seq);
         if (!death || death.started === null) return undefined;
+        const scatter = this.blastScatters.get(seq);
+        if (scatter?.lethal) {
+            const spec = FEEDBACK.blastScatter;
+            const fade = Math.max(0, (this.clock - scatter.started - spec.airSeconds) / spec.settleSeconds);
+            return { scaleY: 1 - .32 * fade, alpha: 1 - fade };
+        }
         const spec = death.hop ? FEEDBACK.patrolDeath : FEEDBACK.death, age = this.clock - death.started;
         const t = Math.min(1, age / spec.squashSeconds);
         return { scaleY: 1 - (1 - spec.scaleY) * (1 - (1 - t) * (1 - t)),

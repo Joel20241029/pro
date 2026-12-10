@@ -9,7 +9,7 @@ const kinds = ['HOUSE', 'GATE', 'CANNON', 'PATROL', 'HEARTH'];
 
 // Sprite matrix semantics are isolated here; actual .mc decoding/rendering is also checked in the editor.
 class Sprite {
- constructor() { Object.assign(this, { children: [], x: 0, y: 0, width: 0, height: 0, scaleX: 1, scaleY: 1, rotation: 0, alpha: 1, visible: true, anchorX: 0, anchorY: 0 }); this.graphics = { calls: [], drawLines() {}, drawLine() {}, drawPoly() {}, drawCircle() {}, save() {}, restore() {}, alpha() {}, clear() { this.calls=[]; }, drawImage(...args) { this.calls.push(args); } }; }
+ constructor() { Object.assign(this, { children: [], x: 0, y: 0, width: 0, height: 0, scaleX: 1, scaleY: 1, rotation: 0, alpha: 1, visible: true, anchorX: 0, anchorY: 0 }); this.graphics = { calls: [], drawLines() {}, drawLine() {}, drawPoly() {}, drawCircle() {}, drawEllipse() {}, save() {}, restore() {}, alpha() {}, clear() { this.calls=[]; }, drawImage(...args) { this.calls.push(args); } }; }
  get pivotX() { return this.anchorX * this.width; } get pivotY() { return this.anchorY * this.height; }
  addChild(n) { if (n.parent) n.parent.children.splice(n.parent.children.indexOf(n), 1); n.parent = this; this.children.push(n); return n; }
  destroyChildren() { this.children.slice().forEach(n => n.destroy(true)); }
@@ -290,31 +290,109 @@ test('both banks aim through nine authored poses, recoil and reset at dawn', () 
  }
 });
 
-test('rage blades rotate on a fixed projected plane, freeze with battle time and remain outside building picking', () => {
- const {TowerRageEffects}=require(path.join(build,'view/TowerRageEffects.js'));
- const {RAGE_VISUAL}=require(path.join(build,'view/config/RageVisualConfig.js'));
- const {RULE}=require(path.join(build,'game/GameConfig.js'));
- for(const kind of ['ARROW','STONE','SLOW'])for(const level of [1,4,8,12]){
-  const a=create();a.visual.sync('CANNON',level,true);const before=descendants(a.owner).slice();
-  const art={ready:()=>true,get:id=>id}, fx=new TowerRageEffects(a.world,art);
-  const battle={road:{pads:Array(4).fill({x:0,y:0})},tick:15,bellTicks:285,tactic:{effect:'ATTACK_DAMAGE',ticks:300},outcome:null,base:{towers:[{kind,operator:'p'},...Array(3).fill({kind:null,operator:null})]}};
-  const hosts=Array(4).fill({node:a.owner,visual:a.visual}), depth=fx.update(battle,hosts);
-  assert.equal(depth.length,2);assert.deepEqual(descendants(a.owner),before);
-  const anchor=a.visual.weaponAnchor();assert.equal(depth[0].node.x,anchor.x);assert.equal(depth[1].node.y,anchor.y-RAGE_VISUAL.centerTop[kind]*anchor.scale);
-  assert(depth[0].y<a.owner.y&&depth[1].y>a.owner.y);
-  // First observation after a 15-tick catch-up must still contain the casting flash.
-  assert(depth[1].node.graphics.calls.some(c=>c[0]==='fx_rage_hit'));
-  const snapshot=JSON.stringify(depth.map(d=>[d.node.x,d.node.y,d.node.alpha,d.node.graphics.calls]));
-  fx.update(battle,hosts);assert.equal(JSON.stringify(depth.map(d=>[d.node.x,d.node.y,d.node.alpha,d.node.graphics.calls])),snapshot);
-  const blades=descendants(a.world).filter(n=>n.texture==='fx_rage_orbit');assert.equal(blades.length,2);
-  assert.equal(blades[0].rotation,blades[1].rotation);const angle=blades[0].rotation;
-  fx.update(battle,hosts);assert.equal(blades[0].rotation,angle);
-  for(const blade of blades){assert.equal(blade.parent.scaleY,RAGE_VISUAL.ringHeightRatio);assert.deepEqual({...blade.parent.parent.scrollRect},{x:0,y:0,width:RAGE_VISUAL.orbitCanvas,height:RAGE_VISUAL.orbitCanvas*RAGE_VISUAL.ringHeightRatio/2});}
-  battle.tick+=Math.ceil(RAGE_VISUAL.castSeconds/RULE.step)+1;fx.update(battle,hosts);assert(!depth[1].node.graphics.calls.some(c=>c[0]==='fx_rage_hit'));
-  assert(blades[0].rotation>angle);assert.equal(blades[0].rotation,blades[1].rotation);
-  battle.bellTicks=0;fx.update(battle,hosts);battle.tick+=Math.ceil(RAGE_VISUAL.fadeSeconds/RULE.step)+1;
-  assert.equal(fx.update(battle,hosts).length,0);assert(!depth[0].node.visible&&!depth[1].node.visible);
-  battle.tactic.effect='ATTACK_SPEED';battle.bellTicks=300;assert.equal(fx.update(battle,hosts).length,0);
-  assert.equal(fx.update(null,[]).length,0);
+test('rage furnace flames follow staffed tower anchors, freeze on pause and cool after expiry', () => {
+ const { TowerRageEffects } = require(path.join(build, 'view/TowerRageEffects.js'));
+ const { RAGE_VISUAL } = require(path.join(build, 'view/config/RageVisualConfig.js'));
+ const { RULE } = require(path.join(build, 'game/GameConfig.js'));
+ const snapshot = roots => roots.flatMap(({node}) => descendants(node))
+  .map(n => [n.name, n.x, n.y, n.scaleX, n.scaleY, n.rotation, n.alpha, n.visible]);
+ for (const kind of ['ARROW','STONE','SLOW']) for (const level of [1,4,8,12]) {
+  const a = create();
+  a.visual.sync('CANNON', level, true, false, level % 2 ? 1 : -1);
+  const before = descendants(a.owner);
+  const fx = new TowerRageEffects(a.world, {ready: () => true});
+  const hosts = [{node:a.owner,visual:a.visual}];
+  const normalPace = 3;
+  const battle = {road:{pads:[{x:0,y:0}]}, tick:15, bellTicks:285, normalPace,
+   tactic:{effect:'ATTACK_DAMAGE',ticks:300}, outcome:null, base:{towers:[{kind,operator:'p'}]}};
+  const depth = fx.update(battle, hosts), [back,front] = depth;
+  assert.equal(depth.length, 2); assert.deepEqual(descendants(a.owner), before);
+  const anchor = a.visual.weaponAnchor();
+  for (const layer of depth) {
+   assert.equal(layer.node.x, anchor.x);
+   assert.equal(layer.node.y, anchor.y);
+   assert.equal(layer.node.scaleX, anchor.scale);
+   assert(Math.abs(layer.node.scaleY - anchor.scale) < 1e-10);
+   assert(descendants(layer.node).every(n => n.mouseEnabled === false));
+  }
+  assert(back.y < a.owner.y && front.y > a.owner.y);
+  const rearFlames = back.node.children.filter(n => n.name.startsWith('ForgeFlame:'));
+  const frontFlames = front.node.children.filter(n => n.name.startsWith('ForgeFlame:'));
+  const seams = front.node.children.filter(n => n.name.startsWith('ForgeSeam:'));
+  assert.equal(rearFlames.length, 2);
+  assert.equal(frontFlames.length, 2);
+  assert.equal(seams.length, 3);
+  assert(rearFlames.every(n => n.alpha > .7 && n.scaleY > 1), 'casting burst survives a 15-step catch-up');
+  assert(frontFlames.every(n => n.alpha > .7 && n.scaleY > .82));
+  const still = snapshot(depth);
+  assert.deepEqual(snapshot(fx.update(battle, hosts)), still);
+  battle.tick += 30; battle.bellTicks -= 30;
+  assert.notDeepEqual(snapshot(fx.update(battle, hosts)), still);
+  assert(seams.every(n => n.alpha > .55));
+  battle.base.towers[0].operator = null;
+  assert.equal(fx.update(battle, hosts).length, 0);
+  assert(!back.node.visible && !front.node.visible);
+  battle.base.towers[0].operator = 'p';
+  battle.tick += battle.bellTicks; battle.bellTicks = 0;
+  assert.equal(fx.update(battle, hosts).length, 2);
+  battle.tick += Math.ceil(RAGE_VISUAL.fadeSeconds / (RULE.step / normalPace)) + 1;
+  assert.equal(fx.update(battle, hosts).length, 0);
+  assert(!back.node.visible && !front.node.visible);
+  battle.tactic.effect = 'ATTACK_SPEED'; battle.bellTicks = 300;
+  assert.equal(fx.update(battle, hosts).length, 0);
+  assert.equal(fx.update(null, []).length, 0);
  }
+});
+
+test('overtime steam begins at staffed tower pivots, follows battle time and releases cleanly', () => {
+ const {TowerOvertimeEffects}=require(path.join(build,'view/TowerOvertimeEffects.js'));
+ const {RULE}=require(path.join(build,'config/RuleConfig.js'));
+ const a=create();
+ a.visual.sync('CANNON',3,true);
+ const effects=new TowerOvertimeEffects(a.world);
+ const host={node:a.owner,visual:a.visual}, invisible={...host,node:new Sprite()};
+ invisible.node.visible=false;
+ const towers=[
+  {kind:'ARROW',operator:'p1'}, {kind:'STONE',operator:'p2'}, {kind:'SLOW',operator:'p3'},
+  {kind:'STONE',operator:null}, {kind:'SLOW',operator:'hidden'}, {kind:'ARROW',operator:'outside'}
+ ];
+ const battle={tick:25,bellTicks:300,normalPace:2.4,tactic:{effect:'ATTACK_SPEED',ticks:300},outcome:null,
+  base:{towers},road:{pads:towers.slice(0,-1).map(()=>({x:0,y:0}))}};
+ const draw=(source=battle)=>effects.update(source,[host,host,host,host,invisible,host],[1,-1,1,-1,1,-1]);
+ const advance=seconds=>{
+  const ticks=Math.round(seconds*battle.normalPace/RULE.step);
+  battle.tick+=ticks;
+  battle.bellTicks=Math.max(0,battle.bellTicks-ticks);
+ };
+ const anchor=a.visual.weaponAnchor();
+ const nodes=draw().map(d=>d.node);
+ assert.deepEqual(nodes.map(node=>node.name),['TowerOvertime:0','TowerOvertime:1','TowerOvertime:2']);
+ assert(nodes.every(node=>node.x===anchor.x&&node.y===anchor.y&&!node.mouseEnabled));
+ assert(draw().every(d=>d.y>a.owner.y));
+ advance(.18);
+ const group=nodes[0], gear=group.getChildByName('CopperGear'), steam=group.getChildByName('Steam:0');
+ draw();
+ assert(gear.visible&&steam.visible&&steam.x<0);
+ assert(nodes[1].getChildByName('Steam:0').x>0);
+ const snapshot=()=>group.children.map(node=>[node.name,node.visible,node.x,node.y,node.alpha,node.rotation]);
+ const before=snapshot();
+ draw();
+ assert.deepEqual(snapshot(),before);
+ advance(1.03);
+ draw();
+ assert(steam.visible&&!gear.visible);
+ assert.notDeepEqual(snapshot(),before);
+ assert.equal(draw().find(d=>d.node===group).node,group);
+ battle.tick+=battle.bellTicks;
+ battle.bellTicks=0;
+ advance(.16);
+ assert.equal(draw().length,3);
+ assert(gear.visible&&steam.visible);
+ advance(.53);
+ assert.deepEqual(draw(),[]);
+ assert(nodes.every(node=>!node.visible));
+ assert.deepEqual(draw({...battle,bellTicks:0}),[]);
+ assert.deepEqual(draw({...battle,bellTicks:300,tactic:{effect:'MULTI_TARGET',ticks:300}}),[]);
+ assert.deepEqual(draw({...battle,bellTicks:300,outcome:'WIN'}),[]);
+ assert.deepEqual(draw(null),[]);
 });

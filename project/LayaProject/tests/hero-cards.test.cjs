@@ -184,10 +184,9 @@ test('a five-draw purchase uses old tickets first and retries the same charges a
     assert.deepEqual(open().state.patrol, pending.patrol);
 });
 
-test('winning or losing cannot award cards or advance the shop roll, even with old victory pity', () => {
+test('winning or losing cannot award cards or advance the shop roll', () => {
     const s = createGame(8);
     s.heroCards.cards[DELIVERY_HERO.actorId] = 1;
-    s.heroCards.misses = HERO_CARDS.legacyVictoryMissLimit;
     s.heroCards.tickets = 1;
     const before = structuredClone(s.heroCards);
     for (let night = 0; night < 3; night++) {
@@ -202,7 +201,7 @@ test('winning or losing cannot award cards or advance the shop roll, even with o
     validateState(s);
 });
 
-test('victories age both active and benched heroes, expiry records the generation, and leftover cards can recruit again', () => {
+test('victories age active and benched heroes and leftover cards can recruit the next generation', () => {
     const s = createGame(10), bench = SONGLEI.actorId;
     applyCommand(s, starter);
     applyCommand(s, combine);
@@ -214,11 +213,13 @@ test('victories age both active and benched heroes, expiry records the generatio
     s.heroCards.living[id].years = HERO_CARDS.warningYears + 1;
     s.heroCards.living[bench].years = 1;
     win(s);
-    assert.match(s.summary, /还剩 3 夜寿命/);
+    assert.match(s.summary, /还剩 3 天寿命/);
     assert.equal(s.heroCards.living[bench], undefined);
-    assert.equal(s.heroCards.history[0].id, bench);
+    assert.equal(s.heroCards.generations[bench], 1);
     for (let i = 0; i < HERO_CARDS.warningYears; i++) win(s);
-    assert.deepEqual(s.heroCards.history[1], { id, generation: 1, stars: 2, wave: 4 });
+    assert.equal(s.heroCards.living[id], undefined);
+    assert.equal(s.heroCards.generations[id], 1);
+    assert(!('history' in s.heroCards));
     assert.deepEqual(selectedHeroes(s), []);
     assert(s.heroCards.cards[id] >= HERO_CARDS.recruitCards);
     applyCommand(s, { ...combine, generation: 1 });

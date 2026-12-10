@@ -1,11 +1,12 @@
 import { MENGZHAOYI, MENGZHAOYI_TOTEM } from "../config/MengzhaoyiHeroConfig";
 import { MINGBO } from "../config/MingboHeroConfig";
+import { BATTLE_LOOT } from "../config/BattleLootConfig";
 import { ZHOUBO, ZHOUBO_DEMON } from "../config/ZhouboHeroConfig";
 import { LONGLONG, LONGLONG_DANCE } from "../config/LonglongHeroConfig";
 import { SPRING_ROAD_V2 } from "../config/SpringRoadConfig";
 import { STRAIGHT_ROAD_V5, STRAIGHT_ROAD_V7 } from "../config/StraightRoadConfig";
 import { isStraightNight, usesSlowSiege, usesSustainedCombat, WAVE_RHYTHM } from "../config/DefenseConfig";
-import { ENDLESS_ENEMY_HEALTH, FLOATFACE_BOSS, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, STUMP_BOSS, TRACTOR_BOSS } from "../config/EnemyConfig";
+import { ENDLESS_ENEMY_HEALTH, FLOATFACE_BOSS, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, SNAIL_TAUNT, STUMP_BOSS, TRACTOR_BOSS } from "../config/EnemyConfig";
 import { NIGHT_PACE, PERCENT_COMBAT_RULES } from "../config/RuleConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { XUCHAO, XUCHAO_FIELD_SUMMON, XUCHAO_RULES } from "../config/XuchaoHeroConfig";
@@ -21,7 +22,7 @@ import { ADULT_APPEARANCE, RULE, TRAIT_POOL, TOWERS, TowerKind, VILLAGER_NAMES }
 import { PATROL_MODE, PATROL_SPIN_FAST_TWIN, PatrolMode } from "../config/PatrolConfig";
 import type { DrawCount } from "../config/CardDrawConfig";
 import { STARTER_AMMO, TOWER_BUILD_COINS } from "../config/DefenseConfig";
-import { towerFlag } from "./EnemySeed";
+import { APPEARANCE_DOMAIN, appearanceSeed, BATTLE_LIGHTING, towerFlag } from "./EnemySeed";
 import { HERO, HERO_UNIFIED_WALK, SLOWER_HERO_SORTIE, SONGLEI, ZHIZHUO_WHIRL } from "../config/HeroConfig";
 import { HERO_SKILL_RULES } from "../config/HeroSkillConfig";
 import { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
@@ -40,7 +41,7 @@ import { nextSex } from "./Population";
 import { dailyGiftAvailable } from "./DailyRation";
 import { person, capacity, canMarry, birthUnavailableReason, economy } from "./VillageQueries";
 import { autoAssignJobs, autoAssignNightDuties, autoAssignOperators, assignOperator } from "./VillageJobs";
-import { requireRule, spend, newId, remember, pruneHistory } from "./VillageStateOps";
+import { requireRule, spend, newId, remember } from "./VillageStateOps";
 import { patrolUpgradeReason, patrolCost, patrolSkillUpgradeReason } from "./PatrolRules";
 import { applyTactic, unlockTacticSlot } from "./Tactics";
 /** 原村务 API 保持不变；内部模块只依赖具体实现，禁止反向引用此入口。 */
@@ -130,9 +131,6 @@ export type Command = {
 } | {
     type: "FINALIZE";
 } | {
-    type: "FAVORITE";
-    id: string;
-} | {
     type: "MUSIC";
     enabled: boolean;
 };
@@ -145,18 +143,6 @@ export function applyCommand(s: GameState, c: Command) {
     if (c.type === "MUSIC") {
         requireRule(typeof c.enabled === "boolean", "无效音乐设置");
         s.settings.music = c.enabled;
-        return;
-    }
-    if (c.type === "FAVORITE") {
-        requireRule(s.history.some(p => p.id === c.id), "此人不在家谱中");
-        const i = s.favorites.indexOf(c.id);
-        if (i >= 0)
-            s.favorites.splice(i, 1);
-        else {
-            requireRule(s.favorites.length < RULE.favoriteCap, "最多珍藏 20 位先辈");
-            s.favorites.push(c.id);
-        }
-        pruneHistory(s);
         return;
     }
     if (c.type === "CHOOSE") {
@@ -173,7 +159,7 @@ export function applyCommand(s: GameState, c: Command) {
         s.phase = "DAY";
         return;
     }
-    requireRule(s.phase === "DAY", "请在白天安排村务");
+    requireRule(s.phase === "DAY", "请在备战时安排村务");
     if (s.heroCards) requireRule(!c.type.startsWith("RECRUIT_") && c.type !== "UPGRADE_HERO", "请在村委会使用英雄卡");
     switch (c.type) {
         case "DRAW_CARDS":
@@ -197,7 +183,7 @@ export function applyCommand(s: GameState, c: Command) {
             break;
         }
         case "RECRUIT_ZHAO": {
-            requireRule(s.phase === "DAY", "只能在白天招募");
+            requireRule(s.phase === "DAY", "只能在备战时招募");
             const reason = zhaoRecruitmentReason(s);
             requireRule(!reason, reason ?? "");
             spend(s, ZHAO.recruitment.coins);
@@ -205,7 +191,7 @@ export function applyCommand(s: GameState, c: Command) {
             break;
         }
         case "RECRUIT_ERNAN": {
-            requireRule(s.phase === "DAY", "只能在白天招募");
+            requireRule(s.phase === "DAY", "只能在备战时招募");
             const reason = ernanRecruitmentReason(s);
             requireRule(reason === null, reason ?? "");
             spend(s, ERNAN.recruitment.coins);
@@ -213,7 +199,7 @@ export function applyCommand(s: GameState, c: Command) {
             break;
         }
         case "RECRUIT_ZHAIYI": {
-            requireRule(s.phase === "DAY", "只能在白天招募");
+            requireRule(s.phase === "DAY", "只能在备战时招募");
             const reason = zhaiyiRecruitmentReason(s);
             requireRule(reason === null, reason ?? "");
             spend(s, ZHAIYI.recruitment.coins);
@@ -221,7 +207,7 @@ export function applyCommand(s: GameState, c: Command) {
             break;
         }
         case "RECRUIT_ERBAI": {
-            requireRule(s.phase === "DAY", "只能在白天招募");
+            requireRule(s.phase === "DAY", "只能在备战时招募");
             const reason = erbaiRecruitmentReason(s);
             requireRule(reason === null, reason ?? "");
             spend(s, ERBAI.recruitment.coins);
@@ -409,7 +395,10 @@ export function applyCommand(s: GameState, c: Command) {
             const reward = economy(s), heroes = selectedHeroes(s);
             const lineup = heroes.length > 1 ? { activeHeroes: [...heroes], heroTeamRules: HERO_TEAM.rules } : heroes.length ? { activeHero: heroes[0] } : {};
             const straightRoadVersion = s.towerLayout ? STRAIGHT_ROAD_V7 : STRAIGHT_ROAD_V5;
+            const lightingRoll = appearanceSeed(APPEARANCE_DOMAIN.battleLighting, s.rng.world, s.run, s.day);
             s.night = { adults: s.people.filter(isWorkingAdult).map(p => p.id), elders: s.people.filter(isElder).map(p => p.id),
+                mapLighting: lightingRoll % 2 === 0 ? BATTLE_LIGHTING.day : BATTLE_LIGHTING.night,
+                lootRules: BATTLE_LOOT.rule, snailTauntRules: SNAIL_TAUNT.rule,
                 reward, tactic: s.tactics.equipped, paceRules: NIGHT_PACE.rules, patrolUnstaffed: true, ...lineup, extendedHeroSortie: SLOWER_HERO_SORTIE,
                 roadVersion: isStraightNight(s.wave.rhythm) ? straightRoadVersion : SPRING_ROAD_V2,
                 ...(!heroes.length ? {} : usesSustainedCombat(s.wave.rhythm) ? {

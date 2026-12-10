@@ -16,8 +16,8 @@ export function walkDirection(dx: number, dy: number, previous: WalkDirection): 
 }
 
 /** 地图与头像共用两套成年外观。成长进度只用于计算剩余守夜次数。 */
-export function villagerModel(person: Person, historical = false) {
-    if (historical || isElder(person)) return "elder";
+export function villagerModel(person: Person) {
+    if (isElder(person)) return "elder";
     if (!person.adult) return "baby";
     return person.sex === "MALE" ? "blue" : "red";
 }

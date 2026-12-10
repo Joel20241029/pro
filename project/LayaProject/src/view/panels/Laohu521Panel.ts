@@ -1,9 +1,9 @@
 import { LAOHU521, type LaohuSymbol } from "../../config/Laohu521Config";
 import { RULE } from "../../config/RuleConfig";
 import type { GameState } from "../../game/GameState";
-import { isPaidLaohu, laohuReceiptCoins, newLaohuReceipt, type LaohuReels } from "../../game/Laohu521";
+import type { GameSession } from "../../game/GameSession";
+import { laohuCoins, newLaohuReceipt, type LaohuReels } from "../../game/Laohu521";
 import { actionHintsBlocked } from "../ActionHints";
-import { bindButtonClick } from "../ButtonFeedback";
 import type { PanelHelpText } from "../PanelHelp";
 import { Tip } from "../Tip";
 import { C } from "../UiTheme";
@@ -18,6 +18,8 @@ const L = {
 } as const;
 /** 三滚轮匀加速进入巡转，再逐只制动。 */
 const MOTION = { click: 135, accelerate: 245, stop: [1790, 2180, 2640], brake: [670, 790, 1000], encore: 420, jackpot: 980 } as const;
+/** 允许普通帧抖动。切回前台或重绘丢了开始帧时，过期的音效随动画跳过。 */
+const CUE_TOLERANCE_MS = 160;
 const ART: Record<LaohuSymbol, string> = {
     bra: "laohu521_bra", socks: "laohu521_socks", shorts: "laohu521_shorts",
     slippers: "laohu521_slippers", erbai: "laohu521_erbai"
@@ -105,10 +107,18 @@ class MaskedLayer extends Laya.Sprite {
     }
 }
 
+/** 先挂起表现，等同一笔存档回执提交再起转和飞币。普通鼠标与测试工具共用。 */
+export function startLaohuRound(game: GameSession, panel: Panel, testJackpot = false) {
+    const before = game.state?.laohu521;
+    delete panel.laohuTipElapsed;
+    panel.laohuMotion = { before, from: before?.reels ?? IDLE };
+    panel.laohuPayout = { before };
+    game.useLaohu521(testJackpot);
+}
+
 export function drawLaohu521Panel(ctx: PanelContext, state: GameState, panel: Panel, availableHeight: number,
     onCollect?: (icon: Laya.Sprite, coins: number, jackpot: boolean) => void) {
     const receipt = state.laohu521;
-    const waiting = !!receipt && !isPaidLaohu(receipt) && !receipt.settled;
     const motion = panel.laohuMotion;
     if (motion && newLaohuReceipt(motion.before, receipt))
         motion.started ??= Date.now();
@@ -116,7 +126,7 @@ export function drawLaohu521Panel(ctx: PanelContext, state: GameState, panel: Pa
     const blocked = actionHintsBlocked(ctx.game) || state.phase !== "DAY";
     const payout = panel.laohuPayout;
     const current = receipt?.reels ?? IDLE;
-    const reward = receipt ? laohuReceiptCoins(receipt) : 0;
+    const reward = receipt ? laohuCoins(receipt.reels) : 0;
     const confirmed = !!payout && newLaohuReceipt(payout.before, receipt);
     const collecting = confirmed && reward > 0;
     if (confirmed && !rolling && reward === 0) delete panel.laohuPayout;
@@ -180,60 +190,49 @@ export function drawLaohu521Panel(ctx: PanelContext, state: GameState, panel: Pa
     const mouseHit = root.addChild(new Laya.Sprite().pos(mouse.x, mouse.y).size(mouse.w, mouse.h));
     mouseHit.name = "LaohuMouse";
     const mouseFace = mouseHit.addChild(new Laya.Sprite().size(mouse.w, mouse.h));
-    const startReady = !waiting && !rolling && !collecting && !blocked && affordable;
+    const startReady = !panel.laohuJackpotTest && !rolling && !collecting && !blocked && affordable;
     mouseFace.graphics.drawEllipse(mouse.w / 2, 69, 64, 23, startReady ? "#77e8d4" : "#c8a473", null, 0);
     ctx.ui.image(mouseFace, "laohu521_mouse", 0, 2, mouse.w, 97);
     mouseFace.graphics.drawRoundRect(10, 95, mouse.w - 20, 31, 15, 15, 15, 15,
         startReady ? "#e9fff2" : "#fff2cf", startReady ? "#64bdaf" : "#d1aa69", 2);
-    const mouseStatus = center(ctx, mouseFace, rolling ? "转动中" : waiting || collecting ? "待结算" : affordable ? "点击开转" : "余额不足",
+    const mouseStatus = center(ctx, mouseFace, rolling ? "转动中" : collecting ? "待结算" : !affordable ? "余额不足"
+        : panel.laohuJackpotTest ? "大奖测试" : "点击开转",
         0, 94, mouse.w, 32, 22);
     const tip = rolling || panel.laohuTipElapsed !== undefined
         ? box.addChild(new Tip(ctx.art, ctx.ui).pos(box.width / 2, box.height / 2)) : undefined;
     if (tip) tip.name = "LaohuResultTip";
-    if (startReady) bindButtonClick(mouseHit, () => {
-        delete panel.laohuTipElapsed;
+    if (startReady) ctx.ui.bindClick(mouseHit, () => {
         if (tip) tip.visible = false;
-        panel.laohuMotion = { before: receipt, from: current };
-        panel.laohuPayout = { before: receipt };
-        ctx.game.useLaohu521({ type: "start" });
+        startLaohuRound(ctx.game, panel);
     }, mouseFace);
 
     const footer = L.footer;
-    if (waiting && !rolling) {
-        ctx.ui.iconValue(root, "icon_coin", `+${reward}`, 58, footer - 3, 169, 56, C.ink, 27);
-        ctx.ui.button(root, "收下上一局", 257, footer - 2, 291, () => {
-            panel.laohuPayout = { before: receipt };
-            ctx.game.useLaohu521({ type: "claimLegacy" });
-        }, C.gold, 54, !blocked);
+    const received = !rolling && !!receipt;
+    root.graphics.drawRoundRect(30, footer - 4, 562, 55, 18, 18, 18, 18, "#f5e8bf", "#c5a670", 2);
+    let coin: Laya.Sprite | undefined;
+    if (received && reward === 0) {
+        center(ctx, root, "本局未中奖", 48, footer, 526, 47);
     } else {
-        const received = !rolling && !!receipt;
-        root.graphics.drawRoundRect(30, footer - 4, 562, 55, 18, 18, 18, 18, "#f5e8bf", "#c5a670", 2);
-        let coin: Laya.Sprite | undefined;
-        if (received && reward === 0) {
-            center(ctx, root, "本局未中奖", 48, footer, 526, 47);
-        } else {
-            const triple = current[0] === current[1] && current[1] === current[2];
-            const title = received ? (jackpot ? "二百三连 · 已到账" : triple ? "普通三连 · 已到账" : "本局已到账") : "三张二百 · 大奖";
-            ctx.ui.image(root, ART[received && triple ? current[1] : "erbai"], 48, footer + 1, 49, 45);
-            center(ctx, root, title, 99, footer, 284, 47);
-            coin = ctx.ui.iconValue(root, "icon_coin", received ? `+${reward}` : String(LAOHU521.reward.jackpot),
-                363, footer, 207, 46, C.ink, 26);
-        }
-        if (received && collecting && coin && onCollect) {
-            const launch = () => {
-                if (!coin.displayedInStage || ctx.current !== panel || panel.laohuPayout !== payout) {
-                    Laya.timer.clear(coin, launch);
-                    return;
-                }
-                // 保存重试关闭提示后会重新弹入面板，等回执图标移到终点再取起飞位置。
-                if (!box.mouseEnabled || ctx.game.saves.pending) return;
+        const title = received ? (jackpot ? "二百三连 · 已到账" : "普通三连 · 已到账") : "三张二百 · 大奖";
+        ctx.ui.image(root, ART[received ? current[1] : "erbai"], 48, footer + 1, 49, 45);
+        center(ctx, root, title, 99, footer, 284, 47);
+        coin = ctx.ui.iconValue(root, "icon_coin", received ? `+${reward}` : String(LAOHU521.reward.jackpot),
+            363, footer, 207, 46, C.ink, 26);
+    }
+    if (received && collecting && coin && onCollect) {
+        const launch = () => {
+            if (!coin.displayedInStage || ctx.current !== panel || panel.laohuPayout !== payout) {
                 Laya.timer.clear(coin, launch);
-                delete panel.laohuPayout;
-                onCollect(coin, reward, jackpot);
-            };
-            Laya.timer.frameLoop(1, coin, launch);
-            root.once(Laya.Event.UNDISPLAY, root, () => Laya.timer.clear(coin, launch));
-        }
+                return;
+            }
+            // 保存重试关闭提示后会重新弹入面板，等回执图标移到终点再取起飞位置。
+            if (!box.mouseEnabled || ctx.game.saves.pending) return;
+            Laya.timer.clear(coin, launch);
+            delete panel.laohuPayout;
+            onCollect(coin, reward, jackpot);
+        };
+        Laya.timer.frameLoop(1, coin, launch);
+        root.once(Laya.Event.UNDISPLAY, root, () => Laya.timer.clear(coin, launch));
     }
 
     if (!rolling) {
@@ -262,6 +261,20 @@ export function drawLaohu521Panel(ctx: PanelContext, state: GameState, panel: Pa
         const spinTime = t - MOTION.click;
         const time = spinTime - last;
         const final = time >= 0;
+        const audible = ctx.current === panel && !ctx.game.saves.pending && !ctx.game.pauses.has("BACKGROUND") &&
+            !ctx.game.pauses.has("DISABLED") && !ctx.game.pauses.has("WAIT_RESUME");
+        if (!motion.audioStage && spinTime >= 0 && !final) {
+            motion.audioStage = "spin";
+            if (audible && spinTime <= CUE_TOLERANCE_MS) ctx.laohuSound?.("spin");
+        }
+        if (final && motion.audioStage !== "settled") {
+            motion.audioStage = "settled";
+            ctx.laohuSound?.(null);
+            if (audible && time <= CUE_TOLERANCE_MS) {
+                if (jackpot) ctx.laohuSound?.("jackpot");
+                else if (reward === 0) ctx.laohuSound?.("miss");
+            }
+        }
         if (final && mouseStatus.text === "转动中") {
             mouseStatus.text = "已停轮";
             panel.laohuTipElapsed ??= 0;

@@ -127,7 +127,7 @@ test('native SDK gate compares numeric versions and never creates default-mode c
 
 function gameView(session, platform) {
     const view = Object.create(GameView.prototype), overlay = new Sprite(), art = { panel() {} };
-    view.handSpeed = { counting: false, update() {} };
+    view.finalImpactInput = { hitArea: {} };
     const itemGuide = { resetProgress() {}, tick() {}, node: { visible: false } };
     view.itemGuides = { backpack: itemGuide, shop: itemGuide };
     // This platform lifecycle fixture does not render glyphs; button/icon press coupling
@@ -197,7 +197,7 @@ test('first committed win retains the summary through collection and reveals onl
     view.results.advance(FEEDBACK.victoryClearSeconds / 2, false, false);
     assert.equal(view.overlay.numChildren, 0);
     view.results.advance(FEEDBACK.victoryClearSeconds / 2, false, false);
-    assert.equal(box().name, 'panel:守夜成功');
+    assert.equal(box().name, 'panel:守村成功');
     assert.equal(ranking().visible, false); assert.equal(tactics(), undefined);
     assert(itemButtons().every(button => button?.visible && button.mouseEnabled));
     main.onUpdate(); assert.deepEqual(s.messages, [{ bestNight: 1 }]);
@@ -205,7 +205,7 @@ test('first committed win retains the summary through collection and reveals onl
     view.panels.advance(.24);
     const claim = box().getChildByName('button:收下').action;
     claim(); claim(); view.results.advance(.04);
-    assert.equal(box().name, 'panel:守夜成功'); assert(view.results.layer.visible);
+    assert.equal(box().name, 'panel:守村成功'); assert(view.results.layer.visible);
     const coin = view.results.tiles[0];
     assert.equal(coin.name, 'icon_coin');
     assert(coin.scaleX < .61);
@@ -217,7 +217,7 @@ test('first committed win retains the summary through collection and reveals onl
     assert.deepEqual([coin.x, coin.y, coin.scaleX], hover);
     view.results.advance(.38);
     assert(coin.scaleX < 1);
-    assert.equal(box().name, 'panel:守夜成功');
+    assert.equal(box().name, 'panel:守村成功');
     view.results.advance(.15); view.panels.advance(.24);
     assert.equal(box().name, 'panel:功能解锁');
     view.results.advance(1.12);
@@ -252,9 +252,9 @@ test('a committed defeat opens restart directly without collection or an unlock'
     const box=()=>view.overlay.getChildAt(0);
     assert.equal(session.state.phase,'GAME_OVER');
     const stored=JSON.stringify([...env.storage]);
-    assert.equal(box().name,'panel:守夜失败');
+    assert.equal(box().name,'panel:守村失败');
     const labels = name => box().getChildByName(name).children.flatMap(n => typeof n.text === 'string' ? [n.text] : []);
-    assert.deepEqual(labels('DefeatScore'), ['城门失守', '本局守住', '0', '夜']);
+    assert.deepEqual(labels('DefeatScore'), ['城门失守', '本局守住', '0', '波']);
     assert.deepEqual(labels('DefeatVillage'), ['本局村庄', '传承', '1 代', '迎来孩子', '0 人', '荣休村民', '0 位']);
     assert(!box().getChildByName('DefeatRecords'));
     const cardBottom = box().getChildByName('DefeatVillage');

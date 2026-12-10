@@ -32,18 +32,18 @@ test("Retirement preserves home and family, frees work/tower/care, and starts th
     applyCommand(s, { type: "BIRTH", family: s.families[0].id }); p.nights = 1; assignOperator(s, 0, p.id);
     const child = s.people[6], count = s.people.length; win(s);
     ok(isElder(p) && !isWorkingAdult(p)); equal(p.elderNights, 3); equal(p.job, "WAITING");
-    equal(s.people.length, count); equal(s.history.length, 0); equal(s.families.length, 1); ok(s.towers[0].operator !== null && s.towers[0].operator !== p.id); ok(isWorkingAdult(s.people.find(q => q.id === s.towers[0].operator)!));
+    equal(s.people.length, count); equal(s.families.length, 1); ok(s.towers[0].operator !== null && s.towers[0].operator !== p.id); ok(isWorkingAdult(s.people.find(q => q.id === s.towers[0].operator)!));
     ok(child.ancestors.includes(p.id)); equal(child.growth, 1); equal(s.stats.retirees, 1);
     dawn(s); const state = canonical(s); autoAssignJobs(s); equal(canonical(s), state);
     ok(!canMarry(s, spouse, s.people[4]), "living spouse still owns the family bond");
-    for (const remaining of [2, 1]) { win(s); equal(p.elderNights, remaining); ok(s.people.includes(p)); equal(s.history.length, 0); ok(child.adult); dawn(s); }
-    win(s); equal(p.elderNights, 0); ok(!s.people.includes(p)); equal(s.history[0].id, p.id); equal(s.people.length, count - 1);
+    for (const remaining of [2, 1]) { win(s); equal(p.elderNights, remaining); ok(s.people.includes(p)); ok(child.adult); dawn(s); }
+    win(s); equal(p.elderNights, 0); ok(!s.people.includes(p)); equal(s.people.length, count - 1);
     equal(s.stats.retirees, 1); equal(s.legacy.retirees, 1); equal(s.families.length, 0); ok(!child.ancestors.includes(p.id)); ok(child.parents.includes(p.id));
     ok(s.summary.includes("安然辞世")); dawn(s); ok(canMarry(s, spouse, s.people.find(p => p.id === "1:5")!));
 });
 test("A new retiree is not aged with an existing elder, even when that elder departs tonight", () => {
     const s = separateCaptainVillage(1), old = s.people[0], next = s.people[1]; old.nights = 0; old.elderNights = 1; old.job = "WAITING"; next.nights = 1;
-    win(s); equal(s.history[0].id, old.id); ok(isElder(next)); equal(next.elderNights, 3); equal(s.people.length, 5); equal(s.stats.retirees, 1);
+    win(s); ok(!s.people.includes(old)); ok(isElder(next)); equal(next.elderNights, 3); equal(s.people.length, 5); equal(s.stats.retirees, 1);
 });
 test("Only active sewing staff contribute to victory pay, without upkeep", () => {
     const s = createGame(1); s.people.forEach(p => p.job = "WAITING");

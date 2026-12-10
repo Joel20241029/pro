@@ -48,7 +48,7 @@ export function drawResidentTalent(ctx: PanelContext, card: Laya.Sprite, person:
     };
     person.traits.forEach((id, i) => {
         const [title, description] = TRAITS[id], y = (compact ? 63 : 70) + i * 44;
-        if (id === "trait_crafty") effect(title, "守夜成功后的工厂追加", y, { icon: "icon_coin", value: `+${SEWING.craftyBonus}` });
+        if (id === "trait_crafty") effect(title, "守村成功后的工厂追加", y, { icon: "icon_coin", value: `+${SEWING.craftyBonus}` });
         else effect(title, description, y);
     });
 
@@ -59,5 +59,5 @@ export function drawResidentQuality(ctx: PanelContext, card: Laya.Sprite, qualit
     text(`${quality.label}加成`, 26, 14, 300, 43, 33, C.ink, true);
     text(`工厂 +${quality.sewingNight - VILLAGER_QUALITY.COMMON.sewingNight}`, 27, effectsY, 176, 40, 28, C.green, true);
     text(`塔伤 +${Math.round((quality.damage - 1) * 100)}%`, 221, effectsY, 178, 40, 28, C.green, true);
-    text(`劳作 ${quality.adultNights} 夜 · 养老 ${quality.elderNights} 夜`, 28, compact ? 101 : 110, 520, 32, 24, C.muted);
+    text(`劳作 ${quality.adultNights} 天 · 养老 ${quality.elderNights} 天`, 28, compact ? 101 : 110, 520, 32, 24, C.muted);
 }

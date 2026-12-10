@@ -53,7 +53,7 @@ test('Song Lei unlocks once, validates with old villages, and is the only hero i
     const battle = new BattleSimulation(restored);
     assert.equal(battle.hero.actorId, SONGLEI.actorId);
     assert.equal(battle.delivery, null);
-    assert.throws(() => applyCommand(restored, { type: 'SELECT_HERO', id: HERO.actorId }), /白天/);
+    assert.throws(() => applyCommand(restored, { type: 'SELECT_HERO', id: HERO.actorId }), /备战/);
     delete restored.songLeiUnlocked;
     assert.throws(() => validateState(restored), /出战英雄/);
 });

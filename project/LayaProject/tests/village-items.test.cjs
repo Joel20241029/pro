@@ -45,9 +45,9 @@ function assertReset(f, game) {
     assert.equal(f.values.get(unrelated), 'preserve');
 }
 
-test('an older envelope loads with empty independent feature data and stays byte-for-byte unchanged', () => {
-    const f = fixture(), legacy = new SaveStore(f.port);
-    legacy.inspect(); legacy.prepare(createGame(19)); legacy.commit();
+test('the current envelope loads without independent feature data and stays byte-for-byte unchanged', () => {
+    const f = fixture(), store = new SaveStore(f.port);
+    store.inspect(); store.prepare(createGame(19)); store.commit();
     const before = [...f.values], game = f.reopen();
     assert.deepEqual(game.villageItems.backpack().items, {});
     assert.equal(game.villageItems.shop().guideSeen, false);
@@ -61,6 +61,7 @@ test('inventory and separate tutorial records survive the same village and never
     populate(game);
     const shopRaw = f.values.get(keys.shop);
     game.guides.mark('backpack');
+    game.guides.mark('shop');
     assert.equal(f.values.get(keys.shop), shopRaw);
     assert.equal(f.values.get(mainA), original);
     assert(!Object.keys(JSON.parse(original).payload).includes('backpack'));
@@ -71,14 +72,14 @@ test('inventory and separate tutorial records survive the same village and never
     for (const name of ['backpack', 'shop']) assert.equal(reopened.guides.get(name), 1);
 });
 
-test('guide migration preserves old confirmations, writes independently and clears on a retried restart', () => {
+test('guides ignore historical keys, write independently and clear on a retried restart', () => {
     const f = fixture(), game = f.reopen(); game.newVillage(); populate(game);
     const starter = 'daidai_village.starter_guide', slot = 'daidai_village.tactic_slot_guide_dismissed';
     f.values.set(starter, '2'); f.values.set(slot, '1');
     const rawBag = f.values.get(keys.backpack), main = f.values.get(mainA);
-    assert.equal(game.guides.get('starter'), 2);
-    assert.equal(game.guides.get('slot'), 1);
-    assert.equal(game.guides.get('shop'), 1);
+    assert.equal(game.guides.get('shop'), 0);
+    assert.equal(game.guides.get('extraSlotAction'), 0);
+    assert.equal(f.values.has(GUIDE_SAVE_KEY), false);
     game.guides.mark('tacticAction');
     assert.equal(f.values.get(mainA), main); assert.equal(f.values.get(keys.backpack), rawBag);
     assert.equal(f.reopen().guides.get('tacticAction'), 1);
@@ -86,9 +87,8 @@ test('guide migration preserves old confirmations, writes independently and clea
     game.newVillage(); assert(game.saves.pending);
     delete f.fault.remove;
     const reopened = f.reopen();
-    assert.equal(reopened.guides.get('starter'), 0);
     assert.equal(reopened.guides.get('tacticAction'), 0);
-    for (const key of [GUIDE_SAVE_KEY, starter, slot]) assert(!f.values.has(key));
+    assert.equal(f.values.has(GUIDE_SAVE_KEY), false);
 });
 
 test('settings and game-over restart both delete just the two feature keys for the old village', () => {
@@ -228,7 +228,7 @@ test('wide impact and damage supplies persist independently through purchase, re
     assert.equal(night.state.night.patrolRation, true);
     assert.equal(night.battle.patrol.spin.radius, 122);
     night.usePatrolItem(id);
-    assert.match(night.error, /白天/);
+    assert.match(night.error, /备战/);
     assert.equal(night.villageItems.backpack().items[id], 1);
     const { applyCommand, finishNight } = read('game/VillageRules');
     const s = night.state;
@@ -262,7 +262,7 @@ test('house selection survives reopening and both prepared supplies wait through
     assert.equal(s.night.patrolSpin, undefined);
     assert.equal(s.night.patrolRation, undefined);
     assert.equal(s.night.patrolWideImpact, undefined);
-    assert.throws(() => applyCommand(s, {type: 'PATROL_MODE', mode: 'spin'}), /白天/);
+    assert.throws(() => applyCommand(s, {type: 'PATROL_MODE', mode: 'spin'}), /备战/);
     const corrupted = JSON.parse(JSON.stringify(s));
     corrupted.night.patrolMode = 'spin';
     assert.throws(() => validateState(corrupted), /打法/);

@@ -29,7 +29,7 @@ function forecast(s: GameState, useTactics: boolean) {
         : FORECAST_SECONDS / RULE.step;
     while (!battle.outcome && battle.tick < limit) {
         if (useTactics && battle.enemies.length) {
-            const tactic = battle.tactics.find(t => t.effect !== "KING_MERCY" && battle.canCast(t.id));
+            const tactic = battle.tactics.find(t => battle.canCast(t.id));
             if (tactic) {
                 const foremost = battle.enemies.reduce((a, b) => b.progress > a.progress ? b : a);
                 battle.bell(tactic.id, battle.road.pointAt(Math.min(battle.road.length, foremost.progress)));

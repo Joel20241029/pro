@@ -7,7 +7,7 @@ export const SPEECH = { seconds: UI.tipSeconds, initialWait: 12, idleMin: 22, id
 export const VILLAGER_LINES = {
     retire: ["该让后生接班了", "明天想多坐会儿"],
     farewell: ["村里的灯真暖", "听一会儿风声"],
-    special: ["今晚我也守着", "这点活难不倒我"],
+    special: ["这波我也守着", "这点活难不倒我"],
     SEWING: ["这颗螺丝拧紧了", "出门透口气"],
     WAITING: ["去村口透透气", "村里又热闹了"],
     elder: ["看看村里的树", "这儿晒太阳好"]

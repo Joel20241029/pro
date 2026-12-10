@@ -28,7 +28,7 @@ export function drawTravelerPanel(ctx: TravelerView, state: GameState, traveler:
     const bodyTop = LAYOUT.top + (details ? DETAIL_TABS.height + LAYOUT.gap : 0);
     const footerHeight = LAYOUT.home + (full ? LAYOUT.fullNote : 0) + UI.action.pairHeight + UI.action.bottom;
     const height = Math.min(bodyTop + Math.max(profileHeight, talentHeight) + LAYOUT.gap + footerHeight, Math.floor(safeHeight) - 2 * LAYOUT.screenMargin);
-    const help = "有空余住房就能接纳旅人。谢绝后可在白天扩建民居，等待下一位旅人。";
+    const help = "有空余住房就能接纳旅人。谢绝后可回村扩建民居，等待下一位旅人。";
     const recap = splitCoinRecap(displayVillageSummary(state));
     const sections = recap.amounts ? [{ title: "", body: recap.text, coinAmounts: recap.amounts }, { title: "", body: help }]
         : recap.text ? `${recap.text}\n\n${help}` : help;
@@ -67,7 +67,7 @@ export function drawTravelerPanel(ctx: TravelerView, state: GameState, traveler:
         else ctx.travelerDetails = { key, tab: 1, scroll: 0 };
         ctx.refresh();
     }, C.muted, 52);
-    if (full) residentCardText(ctx, box, count >= RULE.populationCap ? "村民已满" : "住房已满，白天可增建民居",
+    if (full) residentCardText(ctx, box, count >= RULE.populationCap ? "村民已满" : "住房已满，回村后可增建民居",
         UI.inset, footerTop + LAYOUT.home - 2, UI.contentWidth, LAYOUT.fullNote, 26, C.red, true).align = "center";
     const buttonY = footerTop + LAYOUT.home + (full ? LAYOUT.fullNote : 0);
     const choose = (value: "accept" | "decline") => {

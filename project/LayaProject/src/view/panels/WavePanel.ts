@@ -14,7 +14,7 @@ import { unknownCardArt } from "./PanelCards";
 import { featureUnlocked } from "../../config/DailyTaskConfig";
 import { tacticDefinition } from "../../config/TacticConfig";
 import { ENEMIES } from "../../game/GameConfig";
-import { enemyPreview, FLOATFACE_BOSS, TRACTOR_BOSS, type EnemyKind } from "../../config/EnemyConfig";
+import { enemyPreview, FLOATFACE_BOSS, SNAIL_TAUNT, TRACTOR_BOSS, type EnemyKind } from "../../config/EnemyConfig";
 import { WAVE_RHYTHM } from "../../config/DefenseConfig";
 import { NIGHT_PACE } from "../../config/RuleConfig";
 import { GameState } from "../../game/GameState";
@@ -31,7 +31,7 @@ import { tacticActionReady } from "./TacticLoadoutPanels";
 import { cardArt } from "./PanelCards";
 
 /** 词缀沿用战斗配置，在备战首页和敌情窗显示。 */
-const AFFIX_NAME = { NONE: "平常夜", FAST: "疾行来袭", STURDY: "坚韧来袭", GROUP: "结队来袭" } as const;
+const AFFIX_NAME = { NONE: "常规来敌", FAST: "疾行来袭", STURDY: "坚韧来袭", GROUP: "结队来袭" } as const;
 // 新夜 FAST 只减血，沿用原枚举保留种子、词缀分布与已保存的队列。
 const affixName = (s: GameState) => s.wave!.affix === "FAST" && (!s.night || s.night.paceRules === NIGHT_PACE.rules)
     ? "轻装来袭" : AFFIX_NAME[s.wave!.affix];
@@ -65,7 +65,8 @@ function drawNightDetails(ctx: PanelContext, s: GameState, p: Panel, available: 
         const [kind, enemy] = enemies[i], width = UI.contentWidth - UI.scrollGutter;
         const currentWave = s.phase === "DAY" && wave.rhythm === WAVE_RHYTHM.cardTuned;
         const view = enemyPreview(kind as EnemyKind, currentWave || s.night?.floatfaceBossRules === FLOATFACE_BOSS.rule,
-            currentWave || s.night?.tractorBossRules === TRACTOR_BOSS.rule);
+            currentWave || s.night?.tractorBossRules === TRACTOR_BOSS.rule,
+            s.phase === "DAY" || s.night?.snailTauntRules === SNAIL_TAUNT.rule);
         ctx.art.panel(row, "panel_card", width, rowHeight - 9);
         if (ctx.resources.ready("night")) cardArt(ctx, row, ctx.art.frameId(`${view.art}_walk`, 0, false), 12, 7, 126, 126, enemy.boss ? C.petal : C.paper);
         const label = ctx.ui.label(row, view.name, 154, 40, 393, 31, C.ink, true, 46);
@@ -78,10 +79,10 @@ function drawNightDetails(ctx: PanelContext, s: GameState, p: Panel, available: 
     balances.pos(UI.inset, balancesTop); box.addChild(balances);
     ctx.art.panel(balances, "panel_card", UI.contentWidth, balancesHeight);
     const expected: [string, number][] = [
-        ["守夜基础奖励", balance.base], ["工厂追加", balance.sewing]
+        ["守村基础奖励", balance.base], ["工厂追加", balance.sewing]
     ];
     if (balance.boss) expected.push(["首领奖励", balance.boss]);
-    expected.push(["守夜奖励合计", balance.total]);
+    expected.push(["守村奖励合计", balance.total]);
     expected.forEach(([name, coins], i) => {
         const y = 12 + i * 45;
         ctx.ui.label(balances, name, 22, y, 236, 25, C.ink, false, 40);
@@ -119,7 +120,7 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
     const controlsHeight = UI.action.bottom + UI.action.pairHeight + 20 + (preparing ? v.progress : 0);
     const bodyHeight = Math.min(fullHeight, available - UI.action.bottom - controlsHeight - v.top);
     const height = v.top + bodyHeight + controlsHeight;
-    const box = ctx.modal(ctx.game.bossTrialActive ? "首领试战" : "守夜准备", "", true, { width: UI.panelWidth, height });
+    const box = ctx.modal(ctx.game.bossTrialActive ? "首领试战" : "守村准备", "", true, { width: UI.panelWidth, height });
     const body = new ScrollList(UI.contentWidth, bodyHeight, fullHeight, p.scroll, offset => p.scroll = offset);
     const cardWidth = UI.contentWidth - UI.scrollGutter;
     body.pos(UI.inset, v.top); box.addChild(body);
@@ -127,7 +128,7 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
     const threat = new Laya.Sprite(); body.content.addChild(threat);
     ctx.art.panel(threat, "panel_card", cardWidth, overviewHeight);
     ctx.ui.image(threat, "icon_night_shield", 20, 17, 112);
-    ctx.ui.label(threat, `第 ${s.day} 夜 · ${affixName(s)}`, 151, 12, 405, 26, C.muted, false, 34);
+    ctx.ui.label(threat, `第 ${s.day} 波 · ${affixName(s)}`, 151, 12, 405, 26, C.muted, false, 34);
     ctx.ui.label(threat, `来敌 ${amount(wave.entries.length, true)} 名`, 151, 46, 410, 40, C.ink, true, 54);
     if (ctx.game.heroTrialActive)
         ctx.ui.iconValue(threat, "icon_tactic_shield", "英雄试战 · 无塔 · 城门无敌", 151, 103, 402, 36, C.ink, 26, "left");
@@ -210,11 +211,11 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
         progress.setWidth(cardWidth - 24);
         progress.pos(12, 0);
         progressCard.addChild(progress);
-        progress.watch("正在准备守夜", loading);
+        progress.watch("正在准备守村", loading);
     }
     ctx.ui.button(box, "敌情与收支", UI.inset + 20, buttonTop, 236,
         () => ctx.open({ type: "nightDetails", back: p }), C.muted, UI.action.pairHeight);
-    ctx.ui.button(box, preparing && failed ? "重试准备守夜" : "开始守夜", UI.inset + 288, buttonTop, 290, () => {
+    ctx.ui.button(box, preparing && failed ? "重试准备守村" : "开始守村", UI.inset + 288, buttonTop, 290, () => {
         if (preparing) void ctx.resources.ensure("night");
         else ctx.send({ type: "NIGHT" }, false);
     }, C.gold, UI.action.pairHeight, day && (!preparing || failed));

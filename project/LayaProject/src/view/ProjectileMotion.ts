@@ -73,6 +73,7 @@ export class ProjectileMotion {
         while (this.poses.length > RULE.effectCap) { const removed = this.poses.shift()!; feedback?.discard(removed.shot); }
         for (const p of this.poses) {
             const shot = p.shot, style = PROJECTILE_STYLE[shot.kind], pad = pads[shot.tower];
+            const bodySize = style.size * (shot.empowered ? RAGE_VISUAL.shotScale[shot.kind] : 1);
             // 固定发射瞬间相对塔位的偏移，后坐不拉动弹道，屏幕重排则跟随塔位整体移动。
             const towerScale = towerScales?.[shot.tower] ?? 1;
             const from = p.from = { x: pad.x + p.launchOffset.x * towerScale, y: pad.y + p.launchOffset.y * towerScale };
@@ -95,7 +96,7 @@ export class ProjectileMotion {
                     const launchY = battle.road.pads[shot.tower].y;
                     p.depthScale = battleActorScale(layout, launchY + (at.y - launchY) * Math.max(0, t));
                 }
-                p.frame = style.frame; p.size = style.size * p.depthScale; p.alpha = 1;
+                p.frame = style.frame; p.size = bodySize * p.depthScale; p.alpha = 1;
                 const arc = Math.min(style.arc, Math.hypot(dx, dy) * ARC_TO_DISTANCE);
                 p.x = from.x + dx * t; p.y = from.y + dy * t - 4 * arc * t * (1 - t);
                 p.rotation = shot.kind === "ARROW" ? Math.atan2(dy, dx) * 180 / Math.PI : age * style.spin;
@@ -117,7 +118,7 @@ export class ProjectileMotion {
                 p.x = target.x; p.y = target.y;
                 if (p.contact) {
                     // 首次落点必须实际显示弹体；按时间保持，抵御同帧refresh与update的两次render。
-                    p.frame = style.frame; p.size = style.size * scale; p.alpha = 1;
+                    p.frame = style.frame; p.size = bodySize * scale; p.alpha = 1;
                     p.rotation = shot.kind === "ARROW" ? Math.atan2(dy, dx) * 180 / Math.PI : style.flight * style.spin;
                 } else if (shot.empowered) {
                     const t = Math.min(1, (tick - p.impactTick!) * RULE.step / RAGE_VISUAL.hitSeconds);

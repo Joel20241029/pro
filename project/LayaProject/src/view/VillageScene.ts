@@ -4,7 +4,7 @@ import { PADS, TowerKind } from "../game/GameConfig";
 import { GameLayout } from "./GameLayout";
 import { BATTLE_PERSPECTIVE } from "./BattleProjection";
 import { WORLD_ART } from "./config/WorldArtConfig";
-import { COMMITTEE_FLAG, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, STAGGERED_VILLAGE_BUILDINGS, STRAIGHT_VILLAGE_BUILDINGS, VILLAGE_BUILDING_HEIGHTS, VILLAGE_GATE, VILLAGE_HOUSE_SCALE, VILLAGE_YARD_DECOR } from "./config/VillageSceneConfig";
+import { COMMITTEE_FLAG, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, RESIDENCE_DOOR, STAGGERED_VILLAGE_BUILDINGS, STRAIGHT_VILLAGE_BUILDINGS, VILLAGE_BUILDING_HEIGHTS, VILLAGE_GATE, VILLAGE_HOUSE_SCALE, VILLAGE_YARD_DECOR } from "./config/VillageSceneConfig";
 import { GroundPoint, Footprint, TOWER_VIEW, TOWER_SCREEN_LAYOUTS, VILLAGE_PROPS, STRAIGHT_TOWER_PROPS, LANDSCAPE_FOOTPRINTS, BAKED_TREE_FOOTPRINTS, MOTION, CAMP_STOPS, VILLAGE_STOPS, STRAIGHT_VILLAGE_STOPS } from "./config/VillageSceneConfig";
 export { GroundPoint, Footprint, VillageProp, TOWER_VIEW, VILLAGE_PROPS, LANDSCAPE_FOOTPRINTS, MOTION, CAMP_STOPS, WEDDING, VILLAGE_STOPS } from "./config/VillageSceneConfig";
 export function towerLaunch(index: number, _kind: TowerKind, pads: readonly GroundPoint[] = PADS): GroundPoint {
@@ -197,7 +197,10 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
         y: factory.y + FACTORY_YARD.doorClearance
     }];
     const residentStops = straight ? STRAIGHT_VILLAGE_STOPS : VILLAGE_STOPS;
+    const house = props.find(p => p.id === HOUSE_PROP)!;
     const stops = {
+        residenceDoor: [{ x: house.displayX + RESIDENCE_DOOR.offsetX * house.displayScale,
+            y: Math.min(bounds.bottom, house.y + RESIDENCE_DOOR.clearance) }],
         homes: residentStops.homes.map(point), factoryDoor,
         rest: camp, nightRest: nightCamp, waiting: residentStops.waiting.map(point),
         wedding: VILLAGE_STOPS.wedding.map(point), // 首塔在短屏靠近林带边缘，驻塔村民从通行区的一侧接近。

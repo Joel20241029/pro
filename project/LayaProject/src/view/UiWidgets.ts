@@ -137,18 +137,6 @@ export class UiWidgets {
         const { size, right, top } = UI.cellActionDot;
         this.image(cell, "icon_action_dot", cell.width - right - size, top, size).name = name;
     }
-    /** 图片含字，统一挂在按钮右上角；名单条目同时给文本预留标签宽度。 */
-    personRibbon(button: Laya.Sprite, frame: "tag_favorite", listRow = false, keepCellCorner = false) {
-        const face = button.getChildByName("buttonFace") as Laya.Sprite, width = listRow ? 110 : 94;
-        const inset = keepCellCorner ? UI.cellActionDot.clearRight : 10;
-        const ribbon = this.image(face, frame, button.width - width - inset, listRow ? 7 : -10, width, 34);
-        ribbon.name = frame;
-        if (listRow) {
-            const copy = face.getChildByName("buttonText") as Laya.Text;
-            copy.width = ribbon.x - copy.x - 6;
-            copy.wordWrap = false; copy.overflow = Laya.Text.SHRINK;
-        }
-    }
     /** 建设条目共用图标、效果和材料布局；整个条目可点，原因直接可见，不再靠点击后弹Tip解释。 */
     buildRow(parent: Laya.Sprite, y: number, icon: string, title: string, effect: string, owned: CoinCost, cost: CoinCost | null, reason: string | null, action: () => void, caption = "升级",
         fullRepair?: { coins: number; enabled: boolean; action: () => void }) {

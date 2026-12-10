@@ -1,4 +1,5 @@
 import { ICE_AMMO_OFFER, itemDefinition, ITEMS, LIANG_ESSENCE, LIANG_INDULGENCE, nightRewardMultiplier, PATROL_RATION, SHOP_PRODUCTS, YUEXIU_DICE } from "../../config/ShopConfig";
+import { BATTLE_LOOT, battleLootItem } from "../../config/BattleLootConfig";
 import { SHOP_DRAW_TAB } from "./CardDrawNavigation";
 import { drawShopCardOffers, shopDrawReady } from "./ShopCardDraw";
 import { PATROL_MODE } from "../../config/PatrolConfig";
@@ -15,10 +16,17 @@ import { coloredName } from "../ViewText";
 import { Panel, PanelContext } from "./PanelContext";
 
 /** 商城大图单列，背包三列。选择道具后在同一滚动区域显示操作。 */
-const LAYOUT = { top: 121, gutter: 24, insetBottom: UI.action.bottom, shopHeight: 720, cardShopHeight: 1040, backpackHeight: 728,
+const LAYOUT = { gutter: 24, insetBottom: UI.action.bottom, shopHeight: 720, cardShopHeight: 1040, backpackHeight: 728,
     // 审稿图的商城标签和列表位置。缩短安全区时只压缩列表视口，可继续滚动。
     shopTabs: { top: 115, height: 60, gap: 14, icon: 38 }, shopListTop: 202,
-    shopRow: 216, itemIcon: 100, bagTile: 176, bagIcon: 88, detail: 132, target: 112, rowGap: 12, emptyIcon: 112 } as const;
+    shopRow: 216, itemIcon: 100, bagListTop: 192, bagTile: 176, bagIcon: 88, detail: 132, target: 112, rowGap: 12, emptyIcon: 112,
+    // 杂物列表为单列，售卖汇总固定在面板底部，缩屏时保持可见。
+    loot: { row: 112, icon: 82, sellWidth: 128, sellHeight: 60, footer: 72, footerGap: 14 }
+} as const;
+const BACKPACK_TABS = [
+    { page: "items", title: "道具", node: "BackpackItemsTab" },
+    { page: "loot", title: "杂物", node: "BackpackLootTab" },
+] as const;
 
 /** 按商城现有 ammo 字段分组。新打开的商城默认展示第一项消耗品。 */
 const SHOP_TABS: ReadonlyArray<{ title: string; icon: string; ammo?: boolean }> = [
@@ -55,7 +63,8 @@ export function itemActionHints(game: GameSession, state: GameState, blocked: bo
     const shopOpen = featureUnlocked(state.legacy.bestNight, "shop");
     const inventory = bagOpen || shopOpen ? backpackInventory(game) : undefined;
     const hasTarget = !!inventory?.[LIANG_ESSENCE.id] && (essenceTargets(state).length > 0 || heroEssenceTargets(state).length > 0);
-    const backpack = bagOpen && !!inventory && Object.keys(inventory).some(id => backpackAction(state, id, hasTarget).enabled);
+    const sellable = state.battleLoot && Object.keys(state.battleLoot).length > 0;
+    const backpack = bagOpen && (sellable || !!inventory && Object.keys(inventory).some(id => backpackAction(state, id, hasTarget).enabled));
     let shop = shopOpen && shopDrawReady(state);
     if (shopOpen && SHOP_PRODUCTS.some(offer => purchaseReady(state, offer, inventory))) {
         try { game.villageItems.shop(); shop = true; }
@@ -64,10 +73,54 @@ export function itemActionHints(game: GameSession, state: GameState, blocked: bo
     return { backpack, shop };
 }
 
-function message(ctx: PanelContext, box: Laya.Sprite, icon: string, text: string, top: number = LAYOUT.top) {
+function message(ctx: PanelContext, box: Laya.Sprite, icon: string, text: string, top: number = LAYOUT.bagListTop) {
     const y = (top + box.height) / 2 - 94, size = LAYOUT.emptyIcon;
     ctx.ui.image(box, icon, (box.width - size) / 2, y, size);
     ctx.ui.label(box, text, UI.inset, y + size + 12, UI.contentWidth, 30, C.cream, true, 52).align = "center";
+}
+
+/** 背包里的杂物只有售卖操作，与可用道具及精华对象选择独立。 */
+function drawLootPage(ctx: PanelContext, state: GameState, panel: Panel, box: Laya.Sprite, canOperate: boolean) {
+    const entries = Object.entries(state.battleLoot ?? {}), spec = LAYOUT.loot;
+    if (!entries.length) {
+        message(ctx, box, "icon_backpack", "还没有可出售的杂物");
+        return;
+    }
+    const width = UI.contentWidth - UI.scrollGutter, step = spec.row + LAYOUT.rowGap;
+    const footerY = box.height - spec.footer - LAYOUT.insetBottom;
+    const list = new ScrollList(UI.contentWidth, footerY - LAYOUT.bagListTop - spec.footerGap,
+        entries.length * step - LAYOUT.rowGap, panel.lootScroll, y => panel.lootScroll = y);
+    list.name = "BackpackLootList";
+    list.pos(UI.inset, LAYOUT.bagListTop); box.addChild(list);
+    list.setVirtualRows(entries.length, step, (index, row) => {
+        const [id, count] = entries[index], item = battleLootItem(id)!;
+        row.name = `BackpackLoot:${id}`;
+        row.size(width, spec.row);
+        ctx.art.panel(row, "panel_card", width, spec.row);
+        ctx.ui.image(row, item.icon, 15, (spec.row - spec.icon) / 2, spec.icon);
+        const sellX = width - spec.sellWidth - 17, textX = 112;
+        const name = ctx.ui.label(row, item.name, textX, 13, sellX - textX - 15, 29, C.ink, true, 40);
+        name.wordWrap = false; name.overflow = Laya.Text.SHRINK;
+        const quantity = ctx.ui.label(row, `×${count}`, textX, 61, 108, 25, C.muted, true, 36);
+        quantity.wordWrap = false; quantity.overflow = Laya.Text.SHRINK;
+        ctx.ui.label(row, "单价", 228, 61, 54, 24, C.muted, false, 36);
+        ctx.ui.iconValue(row, "icon_coin", String(BATTLE_LOOT.saleCoins), 287, 61, sellX - 301, 36, C.timber, 25, "left");
+        const sell = ctx.ui.button(row, "出售", sellX, (spec.row - spec.sellHeight) / 2, spec.sellWidth, () => {
+            if (ctx.current === panel) ctx.game.sellBattleLoot(id);
+        }, C.gold, spec.sellHeight, canOperate);
+        sell.name = `SellBattleLoot:${id}`;
+    });
+
+    const footer = box.addChild(new Laya.Sprite()).pos(UI.inset, footerY).size(width, spec.footer);
+    footer.name = "BackpackLootTotal";
+    ctx.art.panel(footer, "panel_card", width, spec.footer);
+    const total = entries.reduce((sum, [, count]) => sum + count * BATTLE_LOOT.saleCoins, 0);
+    ctx.ui.label(footer, "出售总价", 18, 16, 122, 25, C.ink, true, 40);
+    const sellAllWidth = 178, sellAllX = width - sellAllWidth - 9;
+    ctx.ui.iconValue(footer, "icon_coin", String(total), 140, 16, sellAllX - 154, 40, C.timber, 26, "left");
+    const sellAll = ctx.ui.button(footer, "一键出售", sellAllX, (spec.footer - spec.sellHeight) / 2,
+        sellAllWidth, () => { if (ctx.current === panel) ctx.game.sellBattleLoot(); }, C.gold, spec.sellHeight, canOperate);
+    sellAll.name = "SellAllBattleLoot";
 }
 
 export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel, availableHeight: number) {
@@ -83,7 +136,8 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
     const spec = LAYOUT, targetHeight = shop ? panel.tab === SHOP_DRAW_TAB ? spec.cardShopHeight : spec.shopHeight : spec.backpackHeight;
     const height = Math.min(targetHeight, availableHeight - spec.gutter * 2);
     const box = ctx.modal(title, "", true, { width: UI.panelWidth, height }, shop
-        ? "选择抽取张数，确认费用后开奖。抽到的卡会点亮卡册。其他商品可查看详情和费用。" : "道具名称旁显示库存数量。精华需要选定英雄或村民并确认后使用。");
+        ? "选择抽取张数，确认费用后开奖。抽到的卡会点亮卡册。其他商品可查看详情和费用。"
+        : "道具名称旁显示库存数量。精华需要选定英雄或村民并确认后使用。守村获得的杂物可在「杂物」出售。");
     const canOperate = state.phase === "DAY" && !actionHintsBlocked(ctx.game);
     if (shop) {
         if (panel.back) ctx.ui.backButton(box, () => ctx.open(panel.back!, true));
@@ -149,6 +203,25 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
         return;
     }
 
+    const page = panel.backpackPage ?? "items", tabs = spec.shopTabs;
+    const tabWidth = (UI.contentWidth - tabs.gap) / BACKPACK_TABS.length;
+    BACKPACK_TABS.forEach(({ page: entry, title: label, node }, index) => {
+        const button = ctx.ui.tabButton(box, label, UI.inset + index * (tabWidth + tabs.gap), tabs.top, tabWidth, tabs.height, page === entry, () => {
+            if (ctx.current !== panel || page === entry) return;
+            panel.backpackPage = entry;
+            panel.tabFeedback = true;
+            ctx.refresh();
+        });
+        button.name = node;
+        if (entry === "loot" && page !== entry && canOperate && state.battleLoot && Object.keys(state.battleLoot).length)
+            ctx.ui.actionBadge(button, "BackpackLootHint");
+        if (page === entry && panel.tabFeedback) { replayButtonPress(button); delete panel.tabFeedback; }
+    });
+    if (page === "loot") {
+        drawLootPage(ctx, state, panel, box, canOperate);
+        return;
+    }
+
     let entries: [string, number][];
     try { entries = Object.entries(ctx.game.villageItems.backpack().items); }
     catch { message(ctx, box, "icon_backpack", "背包存档暂时无法读取"); return; }
@@ -161,10 +234,10 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
     const heroTab = (panel.tab ?? (heroes.length ? 0 : 1)) === 0;
     const recipients = !essenceSelected ? [] : heroTab ? heroes.map(hero => ({
         id: hero.actorId, portrait: hero.portrait, name: hero.name,
-        note: `剩 ${state.heroCards!.living[hero.actorId]!.years} 夜 · 不限使用次数`
+        note: `剩 ${state.heroCards!.living[hero.actorId]!.years} 天 · 不限使用次数`
     })) : targets.map(target => ({
         id: target.id, portrait: ctx.art.portraitId(target), name: coloredName(target),
-        note: `距退休 ${target.nights} 夜 · 还可用 ${LIANG_ESSENCE.maxUses - (target.retirementDelayUses ?? 0)} 次`
+        note: `距退休 ${target.nights} 天 · 还可用 ${LIANG_ESSENCE.maxUses - (target.retirementDelayUses ?? 0)} 次`
     }));
     const hasTarget = heroes.length + targets.length > 0;
     const gridStep = spec.bagTile + spec.rowGap, targetStep = spec.target + spec.rowGap;
@@ -172,9 +245,9 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
     const targetY = detailY + spec.detail + spec.rowGap + 64;
     const contentHeight = essenceSelected ? targetY + Math.max(1, recipients.length) * targetStep - spec.rowGap
         : selected ? detailY + spec.detail : detailY - spec.rowGap;
-    const viewport = height - spec.top - spec.insetBottom;
+    const viewport = height - spec.bagListTop - spec.insetBottom;
     const list = new ScrollList(UI.contentWidth, viewport, contentHeight, panel.scroll, y => panel.scroll = y);
-    list.pos(UI.inset, spec.top); box.addChild(list);
+    list.pos(UI.inset, spec.bagListTop); box.addChild(list);
     const tileText = (tile: Laya.Sprite, value: string, y: number, font: number, color = C.ink) => {
         const inset = UI.frameText.compactX;
         const label = ctx.ui.label(tile, value, inset, y, tile.width - 2 * inset, font, color, true, 33);
@@ -213,7 +286,7 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
     if (dice) {
         copy.height = 39;
         const roll = state.rewardDie;
-        if (roll !== undefined) copy.text = `已掷出 ${roll} 点 · 下场守夜生效`;
+        if (roll !== undefined) copy.text = `已掷出 ${roll} 点 · 下场防守生效`;
         ctx.ui.iconValue(detail, "icon_coin", roll === undefined ? `最多 ${YUEXIU_DICE.stakeCap} 参与` : `最多 ${YUEXIU_DICE.stakeCap} ×${nightRewardMultiplier(roll)}`,
             18, 92, copyWidth, 28, C.timber, 23, "left");
     } else if (reason) {
@@ -306,7 +379,7 @@ function drawItemAction(ctx: PanelContext, state: GameState, panel: Panel) {
         if (owned) centered(box, "✓ 已拥有", footer, 27, 60, true);
         else ctx.ui.choiceAction(box, "确认购买", footer + 30, () => {
             if (ctx.current === panel) ctx.game.buyItem(offer.id);
-        }, canBuy ? undefined : !affordable ? "尔币不足" : !canOperate ? "白天可购买" : "暂不可购买");
+        }, canBuy ? undefined : !affordable ? "尔币不足" : !canOperate ? "备战时可购买" : "暂不可购买");
         return;
     }
     const targets = essenceTargets(state);
@@ -317,12 +390,12 @@ function drawItemAction(ctx: PanelContext, state: GameState, panel: Panel) {
     if (hero) {
         ctx.ui.image(box, hero.portrait, (box.width - 104) / 2, 110, 104);
         centered(box, `给${hero.name}使用「靓哥的精华」？`, 222, 29, 45, true);
-        centered(box, `随机延长寿命 ${LIANG_ESSENCE.minNights}–${LIANG_ESSENCE.maxNights} 夜`, 268);
+        centered(box, `随机延长寿命 ${LIANG_ESSENCE.minNights}–${LIANG_ESSENCE.maxNights} 天`, 268);
         centered(box, "在世英雄不限使用次数", 310);
     } else if (target) {
         ctx.ui.image(box, ctx.art.portraitId(target), (box.width - 104) / 2, 110, 104);
         centered(box, `给${target.name}使用「靓哥的精华」？`, 222, 29, 45, true);
-        centered(box, `随机延后退休 ${LIANG_ESSENCE.minNights}–${LIANG_ESSENCE.maxNights} 夜`, 268);
+        centered(box, `随机延后退休 ${LIANG_ESSENCE.minNights}–${LIANG_ESSENCE.maxNights} 天`, 268);
         centered(box, `${target.name}还可使用 ${LIANG_ESSENCE.maxUses - (target.retirementDelayUses ?? 0)} 次`, 310);
     } else centered(box, "此人当前无法使用道具", 230);
     ctx.ui.button(box, "取消", 112, 365, 158, back, C.muted, 62);
@@ -389,7 +462,7 @@ function drawRewardDice(ctx: PanelContext, state: GameState, panel: Panel) {
         panel.rewardDiceAnimationDone = true;
         ctx.refresh();
     } : undefined));
-    const text = roll === undefined ? ITEMS[YUEXIU_DICE.id].description : animation ? "骰子滚动中…" : `掷出 ${roll} 点 · 下场守夜生效`;
+    const text = roll === undefined ? ITEMS[YUEXIU_DICE.id].description : animation ? "骰子滚动中…" : `掷出 ${roll} 点 · 下场防守生效`;
     const color = roll !== undefined && roll < YUEXIU_DICE.highFrom ? C.red : C.ink;
     const line = ctx.ui.label(box, text, 36, 271, width - 72, 27, color, true, animation ? 82 : 49);
     line.align = "center"; line.valign = "middle"; line.overflow = Laya.Text.SHRINK;

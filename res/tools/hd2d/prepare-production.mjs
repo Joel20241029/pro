@@ -3,7 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { enemySources, buildingSheets, componentCells, iconCells, detailCells, panelCells, environmentSources } from '../../source/rendered2d/production-sources.mjs';
+import { enemySources, buildingSheets, componentCells, iconCells, battleLootIconCells, detailCells, panelCells, environmentSources } from '../../source/rendered2d/production-sources.mjs';
 import { enemyMotionProfiles } from '../../source/rendered2d/enemy-layouts.mjs';
 import { runtimeTextureSizes } from '../../source/rendered2d/runtime-texture-sizes.mjs';
 import { importVillagers } from './import-villagers.mjs';
@@ -105,6 +105,15 @@ function clip(id, frameIds, fps, category, mapping) {
         category, mapping, canvas: { w: first.width, h: first.height }, pivot: first.pivot,
         clock: category === 'enemies' ? 'battle' : 'scene_visual_or_battle', trimPolicy: 'atlas_trim_restore_source_canvas' });
 }
+const lootSheet = generated('ui/battle_loot');
+for (const [index, name] of battleLootIconCells.entries()) {
+    importImage({ id: 'loot_' + name, source: lootSheet, crop: cell(lootSheet, 4, 3, index), category: 'ui/icons',
+        width: 96, pivot: { x: 48, y: 96 }, fitHeight: 88, fitWidth: 88, alphaCutoff: 32 });
+}
+if (args.includes('--battle-loot-icons-only')) {
+    fs.writeFileSync(path.join(work, 'battle-loot-recipe.json'), JSON.stringify(assets, null, 2) + '\n');
+    process.exit(0);
+}
 // 已逐帧定稿的小怪沿用正式配方中的透明母片和原怪物映射。
 const approved = JSON.parse(fs.readFileSync(path.join(root, 'source/asset_recipe.json')));
 const approvedEnemyFrameIds = new Set();
@@ -166,7 +175,7 @@ importImage({ id: 'button_heart_round', source: 'source/ui/night-controls/gold-b
 // 战技入口原图独立保存；96px覆盖46逻辑px在两倍采样下的92px，裁边保留抗锯齿。
 importImage({ id: 'icon_tactic_scroll', source: 'source/ui/tactics/scroll.png', category: 'ui/icons',
     width: 96, height: 96, pivot: { x: 48, y: 96 }, fitWidth: 96, fitHeight: 96, alphaCutoff: 16 });
-// 百毅靓之怒：图标/柔光/命中保留1.0.20原图，旧静止半环被B方案旋刃替代。
+// 塔塔发火沿用战技图标、弹体柔光与命中闪光。
 const rageSource = 'source/effects/tactic-rage/rage-sheet.png';
 importImage({ id: 'icon_tactic_rage', source: rageSource, crop: [0, 0, 627, 627], category: 'ui/icons',
     width: 96, height: 96, pivot: { x: 48, y: 96 }, fitWidth: 96, fitHeight: 96, alphaCutoff: 16 });
@@ -175,13 +184,9 @@ for (const [id, crop, width, height] of [
     ['fx_rage_hit', [627, 627, 627, 627], 64, 64]
 ]) importImage({ id, source: rageSource, crop, category: 'effects', bundle: 'battle', width, height,
     pivot: { x: width / 2, y: height / 2 }, fullCanvas: true, alphaCutoff: 0 });
-// 正俯视圆图在运行时先旋转再压扁，前后由scrollRect裁切；256px保留手机采样。
-// 战技红环随村内特效页就绪，战技箭头仍在战斗包。
-for (const [id, crop, width] of [
-    ['fx_rage_orbit', [0, 128, 768, 768], 256],
-    ['fx_rage_up', [896, 256, 512, 512], 64]
-]) importImage({ id, source: 'source/effects/tactic-rage/orbit-b-sheet.png', crop, category: 'effects', bundle: id === 'fx_rage_orbit' ? 'characters' : 'battle',
-    width, height: width, pivot: { x: width / 2, y: width / 2 }, fullCanvas: true, alphaCutoff: 0 });
+// 村民精华提示独立使用原合板中的箭头裁片。
+importImage({ id: 'fx_rage_up', source: 'source/effects/tactic-rage/essence-arrow-master.png', category: 'effects', bundle: 'battle',
+    width: 64, height: 64, pivot: { x: 32, y: 32 }, fullCanvas: true, alphaCutoff: 0 });
 // 三档足底光环保留俯视圆形，游戏里共用原足底投影。
 const qualitySource = 'source/effects/villager-quality/aura-sheet.png';
 for (const [index, quality] of ['elite', 'hero', 'legendary'].entries()) {
@@ -190,17 +195,10 @@ for (const [index, quality] of ['elite', 'hero', 'legendary'].entries()) {
     // 给 64px 运行画布留 5px 安全边，收去缩小后低 alpha 杂边。
     Object.assign(assets.at(-1), { fitPadding: 10, alphaCutoff: 48, usage: '村民足底品质光环' });
 }
-// 二楠之盾：原稿低alpha白雾不作为场景底色；光效用24/255连续归零，图标按32阈值清理。
-// 一张96px基础包图标；三张透明共享贴图随守夜battle包加载，不引入粒子与逐帧图。
-const shieldSource = 'source/effects/tactic-shield/shield-sheet.png';
-importImage({ id: 'icon_tactic_shield', source: shieldSource, crop: [208, 64, 370, 400], category: 'ui/icons',
+// 城门打烊的护盾图标供战技和血条共用，场景粒子由程序绘制。
+const shieldSource = 'source/effects/tactic-shield/shield-icon-master.png';
+importImage({ id: 'icon_tactic_shield', source: shieldSource, category: 'ui/icons',
     width: 96, pivot: { x: 48, y: 96 }, fitWidth: 96, fitHeight: 96, alphaCutoff: 32 });
-for (const [id, crop, width, height] of [
-    ['fx_shield_dome', [820, 24, 660, 460], 256, 192],
-    ['fx_shield_ring', [64, 680, 640, 184], 256, 80],
-    ['fx_shield_hit', [960, 590, 380, 370], 96, 96]
-]) importImage({ id, source: shieldSource, crop, category: 'effects', bundle: 'battle', width, height,
-    pivot: { x: width / 2, y: height / 2 }, fullCanvas: true, alphaCutoff: 0, alphaFloor: 24 });
 for (const spec of environmentSources) importImage({ ...spec, category: 'decorations' });
 for (const [index, id] of ['deco_bush', null, 'deco_log_pile', 'building_palisade', 'building_tower_pad'].entries()) {
     if (!id) continue; // 原候选为一对火把，正式单火把来自 finishing_parts。
@@ -217,19 +215,15 @@ for (let index = 0; index < 12; index++) {
     importImage({ id, source, crop, category: index < 8 ? 'building-parts' : index === 11 ? 'ui/panels' : 'decorations',
         width: index === 11 ? 64 : 192, alphaCutoff: [9, 10].includes(index) ? 0 : 240, isolate: index >= 8 });
 }
-// 生产保留箭与石的旧基准；冰塔使用现行的独立冰爆帧。
-for (const kind of ['arrow', 'stone']) {
-    const animation = `fx_impact_${kind}`;
-    const ids = [1, 2, 3, 4, 5].map(frame => {
-        const id = `${animation}_${frame}`;
-        return importImage({ id, source: `source/rendered2d/feedback134/${id}.png`, category: 'effects',
-            bundle: 'battle', width: 80, pivot: { x: 40, y: 40 }, alphaCutoff: 0, fullCanvas: true, animation });
-    });
-    clip(animation, ids, 24, 'effects', kind);
-    animations.at(-1).loop = false;
-}
-for (const id of ['tag_favorite']) importImage({ id, source: `source/rendered2d/feedback134/${id}.png`,
-    category: 'ui/icons', width: 152, height: 50, alphaCutoff: 0, fullCanvas: true });
+// 箭击沿用这组母帧，石塔和冰塔由各自的专用命中序列生成。
+const arrowImpact = 'fx_impact_arrow';
+const arrowImpactIds = [1, 2, 3, 4, 5].map(frame => {
+    const id = `${arrowImpact}_${frame}`;
+    return importImage({ id, source: `source/rendered2d/feedback134/${id}.png`, category: 'effects',
+        bundle: 'battle', width: 80, pivot: { x: 40, y: 40 }, alphaCutoff: 0, fullCanvas: true, animation: arrowImpact });
+});
+clip(arrowImpact, arrowImpactIds, 24, 'effects', 'arrow');
+animations.at(-1).loop = false;
 importImage({ id: 'icon_baby_cry', source: 'source/rendered2d/feedback134/icon_baby_cry.png',
     category: 'effects', bundle: 'characters', width: 78, height: 68, alphaCutoff: 0, fullCanvas: true });
 // 历史地形组件用于复现旧版，当前画面由整图提供。

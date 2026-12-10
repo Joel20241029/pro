@@ -37,7 +37,7 @@ export const RULE = {
     birthCost: 18, birthCooldown: 4, growNights: 2, adultNights: 12,
     elderNights: 3, retirementNoticeNights: 2,
     // 开局沿用固定最高档，敌人强度按连续守夜波数增长。
-    maxTier: 3, historyCap: 60, favoriteCap: 20,
+    maxTier: 3,
     // 旧夜在前台每秒推进 3 个逻辑秒。历史排怪、效果和设备记录仍以它为基准。
     battleSpeed: 3,
     // 旧界面 ×1 档曾将实际倍率 2 写入存档和设备设置。仅供读取校验。

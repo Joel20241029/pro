@@ -8,7 +8,7 @@ export const MENGZHAOYI = {
     portrait: "hero_mengzhaoyi_down_idle",
     spritePrefix: "hero_mengzhaoyi",
     attackName: "飞蛋投掷",
-    lore: "文明里村出了名的养鸡大户，常给村里送鸡蛋。守夜时，他拎着自家鸡蛋上阵，还会在路边插下会动的公鸡图腾。",
+    lore: "文明里村出了名的养鸡大户，常给村里送鸡蛋。守村时，他拎着自家鸡蛋上阵，还会在路边插下会动的公鸡图腾。",
     recruitment: LONGLONG.recruitment,
     damage: LONGLONG.damage,
     // 攻击间隔、飞行容差和飞行时长沿用同档远程辅助。离手由已确认的投掷原画定标。

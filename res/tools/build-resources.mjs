@@ -96,6 +96,7 @@ for (const clip of recipe.animations.animations) {
     if (clip.stridePixels !== undefined) clip.stridePixels *= scale;
 }
 const previousFiles = read('manifest.json').runtimeWhitelist;
+const previousClips = read('animations.json').animations;
 let nineSliceOriginalPixels = 0, nineSliceCompactPixels = 0;
 let originalArea = 0, trimmedArea = 0, trimmedCount = 0;
 
@@ -368,6 +369,12 @@ write('validation_report.json', { date: new Date().toISOString(), status: 'passe
 
 // 完整画布预览与方向切换页，不进入微信包。
 for (const dir of ['preview/animations', 'preview/strips']) fs.mkdirSync(path.join(root, dir), { recursive: true });
+const currentClipIds = new Set(recipe.animations.animations.map(clip => clip.id));
+for (const { id } of previousClips) {
+    if (currentClipIds.has(id) || !/^[a-z0-9_]+$/.test(id)) continue;
+    fs.rmSync(path.join(root, `preview/animations/${id}.gif`), { force: true });
+    fs.rmSync(path.join(root, `preview/strips/${id}.png`), { force: true });
+}
 const previewFrames = new Map();
 for (const clip of recipe.animations.animations) {
     const inputs = clip.frameIds.map(id => path.join(root, assets.find(a => a.id === id).path));

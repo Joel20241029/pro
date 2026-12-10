@@ -6,7 +6,6 @@ const { SaveStore } = read('storage/SaveStore');
 const { createGame, applyCommand } = read('game/VillageRules');
 const { clone } = read('game/GameState');
 const { generateWave } = read('game/WaveGenerator');
-const { KING_MERCY_TACTIC } = read('config/TacticConfig');
 const { WAVE_RHYTHM } = read('config/DefenseConfig');
 const { HERO } = read('config/HeroConfig');
 const { PATROL_MODE } = read('config/PatrolConfig');
@@ -135,11 +134,8 @@ test('historic day or returned night keeps planned monsters and upgrades its wav
     }
 });
 
-test('abandoning restores mercy and prepared items while retaining separately granted daily gifts', () => {
+test('abandoning restores prepared items while retaining separately granted daily gifts', () => {
     const s = village(50);
-    s.tactics.learned.push(KING_MERCY_TACTIC);
-    s.tactics.equipped = KING_MERCY_TACTIC;
-    s.tactics.mercyCooldown = { casts: 2, wavesLeft: 0 };
     s.patrol.rationReady = s.patrol.radiusReady = true;
     const { game } = session(s);
     game.command({ type: 'NIGHT' });
@@ -147,16 +143,11 @@ test('abandoning restores mercy and prepared items while retaining separately gr
     assert.equal(game.villageItems.backpack().items.gate_kit, 1);
     assert.equal(game.state.coins, s.coins);
     game.pause('CHOICE');
-    game.confirmMercy();
-    assert.equal(game.state.night.mercySpent, true);
-    assert.equal(game.state.tactics.mercyCooldown.casts, 3);
-    game.pause('CHOICE');
     game.abandonNight();
     assert.equal(game.state.coins, s.coins);
     assert.equal(game.villageItems.backpack().items.gate_kit, 1);
     assert.equal(game.state.gate, s.gate);
     assert.equal(game.state.legacy.lastRationDate, date);
-    assert.deepEqual(game.state.tactics.mercyCooldown, s.tactics.mercyCooldown);
     assert.equal(game.state.patrol.rationReady, true);
     assert.equal(game.state.patrol.radiusReady, true);
 });
@@ -194,13 +185,10 @@ test('a cold-replayed coin night requires and retains an exact withdrawal snapsh
     assert.equal(restored.state.coins, seed.coins);
 });
 
-test('restarting replays the same night from tick zero and rewinds repair, items and temporary tower changes', () => {
+test('restarting replays the same night from tick zero and restores items and temporary tower changes', () => {
     const s = village(50);
     applyCommand(s, { type: 'DRAW_CARDS', size: 1, starter: true, previousSerial: 0 });
     applyCommand(s, { type: 'PATROL_MODE', mode: PATROL_MODE.spin });
-    s.tactics.learned.push(KING_MERCY_TACTIC);
-    s.tactics.equipped = KING_MERCY_TACTIC;
-    s.tactics.mercyCooldown = { casts: 2, wavesLeft: 0 };
     s.rewardDie = 4;
     s.patrol.rationReady = s.patrol.radiusReady = true;
     const { game, open, failWrites } = session(s);
@@ -210,10 +198,6 @@ test('restarting replays the same night from tick zero and rewinds repair, items
     assert.equal(opening.night.rewardDie, 4);
     assert(opening.night.patrolRation && opening.night.patrolWideImpact);
     game.update(.25);
-    game.pause('CHOICE');
-    game.confirmMercy();
-    assert.equal(game.state.night.mercySpent, true);
-    assert(game.state.coins < opening.coins);
     game.pause('USER');
     game.pause('CHOICE');
     const tower = opening.towers.findIndex(t => t.operator);
@@ -223,7 +207,6 @@ test('restarting replays the same night from tick zero and rewinds repair, items
     game.abandonNight('RESTART', battle);
     const pending = game.saves.pending;
     assert(pending && game.pauses.has('CHOICE') && battle.tick > 0 && game.battle === battle);
-    assert.equal(open().state.night.mercySpent, true);
     game.abandonNight('RESTART', battle);
     assert.equal(game.saves.pending, pending);
     failWrites(false);

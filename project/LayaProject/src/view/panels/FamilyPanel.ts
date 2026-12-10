@@ -18,13 +18,13 @@ export function drawFamilyPanel(ctx: PanelContext, s: GameState, p: Panel, safeH
     const { pair, birthFamily } = familyActionHints(s, blocked);
     const freeBeds = capacity(s) - s.people.length;
     const height = Math.min(FAMILY_UI.panelHeight, safeHeight - 48);
-    const help = `村里按名单顺序安排符合条件的一对村民或一个家庭。成家免费。迎接孩子需要空床和费用，同一家须间隔 ${RULE.birthCooldown} 次守夜胜利。`;
+    const help = `村里按名单顺序安排符合条件的一对村民或一个家庭。成家免费。迎接孩子需要空床和费用，同一家须间隔 ${RULE.birthCooldown} 次守村胜利。`;
     const box = ctx.modal("家庭与养育", "", true, { width: UI.panelWidth, height }, help);
     const { top, gap, actionHeight, headingHeight, inset, iconSize, buttonWidth, buttonHeight, rowHeight } = FAMILY_UI;
     const width = UI.contentWidth, buttonX = width - inset - buttonWidth, textX = inset + iconSize + 14;
     const textWidth = buttonX - textX - 12;
     const canSubmit = () => ctx.current === p && ctx.game.state === s && !actionHintsBlocked(ctx.game);
-    const unavailable = s.phase !== "DAY" ? "白天可安排" : blocked ? "稍后可以安排" : undefined;
+    const unavailable = s.phase !== "DAY" ? "备战时可安排" : blocked ? "稍后可以安排" : undefined;
 
     const marriage = box.addChild(new Laya.Sprite()).pos(UI.inset, top).size(width, actionHeight);
     marriage.name = "FamilyMarriageAction";
@@ -85,7 +85,7 @@ export function drawFamilyPanel(ctx: PanelContext, s: GameState, p: Panel, safeH
         const child = s.people.find(q => !q.adult && family.partners.every(id => q.parents.includes(id)));
         if (child) {
             ctx.ui.image(card, ctx.art.portraitId(child), nameX, 83, childPortrait);
-            residentCardText(ctx, card, `${coloredName(child)} · 成长 ${child.growth}/${RULE.growNights} 夜`,
+            residentCardText(ctx, card, `${coloredName(child)} · 成长 ${child.growth}/${RULE.growNights} 天`,
                 nameX + childPortrait + 9, 83, nameWidth - childPortrait - 9, 43, 23, C.muted);
         } else {
             residentCardText(ctx, card, "暂无婴儿", nameX, 83, nameWidth, 43, 23, C.muted);

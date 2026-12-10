@@ -60,7 +60,7 @@ test('tower fluff uses the inclusive battle radius, the roof transform, and one 
   assert(enemyDisruptsTower(shaman,boundary));
   const tower={kind:'ARROW',operator:1};
   const battle={tick:10,outcome:null,road:{pads:[boundary,outside,boundary,boundary]},
-   base:{towers:[tower,tower,{...tower,operator:null},tower]},enemies:[cattail,shaman,other]};
+   base:{towers:[tower,tower,{...tower,operator:null},tower]},enemies:[cattail,shaman,other],snailTauntAt:()=>undefined};
   const host={node:{y:200,visible:true},visual:{bodyRegion:()=>({
    node:{localToGlobal:p=>p.setTo(210-p.x*2,130+p.y*2)},bounds:{x:0,y:-10,width:30}
   })}};
@@ -78,7 +78,12 @@ test('tower fluff uses the inclusive battle radius, the roof transform, and one 
   other.progress=1e5;assert.equal(draw().length,0);
   assert(!cloud.visible);
   other.progress=100;draw();assert(cloud.visible);
+  battle.snailTauntAt=index=>index===0?{startTick:battle.tick-1}:undefined;
+  assert.deepEqual(draw().map(item=>item.id),['TowerDisrupt:0','TowerTaunt:0']);
+  const mark=world.children[1];
+  assert(mark.visible && mark.x>cloud.x && !mark.mouseEnabled);
   battle.outcome='WIN';assert.equal(draw().length,0);assert(!cloud.visible);
+  assert(!mark.visible);
  } finally {global.Laya=oldLaya;}
 });
 test('frost and the other head statuses share a centered row across mirror, expiry and sprite reuse',()=>{
@@ -86,11 +91,11 @@ test('frost and the other head statuses share a centered row across mirror, expi
  const marks=()=>node.children.slice(1).filter(child=>child.visible);
  const center=child=>Math.round((child.x-node.pivotX)*node.scaleX)+0;
  for(const mirror of [false,true]){
-  visual.draw(kind,0,0,mirror,false,undefined,0,0,undefined,true,undefined,true);
+  visual.draw(kind,0,0,mirror,false,undefined,0,0,true,true);
   assert.deepEqual(Object.fromEntries(marks().map(child=>[child.name,center(child)])),{MindLockMark:-step,FrostMark:0,DragonPoisonMark:step});
-  visual.draw(kind,0,0,mirror,false,undefined,0,undefined,undefined,true,undefined,true);
+  visual.draw(kind,0,0,mirror,false,undefined,0,undefined,true,true);
   assert.deepEqual(Object.fromEntries(marks().map(child=>[child.name,center(child)])),{FrostMark:-step/2,DragonPoisonMark:step/2});
-  visual.draw(kind,0,0,mirror,false,undefined,0,undefined,undefined,true);
+  visual.draw(kind,0,0,mirror,false,undefined,0,undefined,true);
   assert.deepEqual(marks().map(child=>[child.name,center(child)]),[['DragonPoisonMark',0]]);
  }
  visual.draw('enemy_raider',0,0,false);
@@ -98,8 +103,8 @@ test('frost and the other head statuses share a centered row across mirror, expi
 });
 test('the vertical electrical strike fades independently of paralysis and other enemy indicators',()=>{
  const {node,visual}=fixture(),kind='enemy_raider';
- const draw=(age,mirror=false)=>visual.draw(kind,0,0,mirror,false,undefined,0,undefined,undefined,true,
-     undefined,true,undefined,undefined,undefined,{paralyzed:true,age});
+ const draw=(age,mirror=false)=>visual.draw(kind,0,0,mirror,false,undefined,0,undefined,true,
+     true,undefined,undefined,undefined,{paralyzed:true,age});
  draw(0);
  const bolt=node.children.find(child=>child.name==='ElectricBatonImpact');
  const centerline=bolt.calls.at(-1)[2];
@@ -121,14 +126,14 @@ test('the vertical electrical strike fades independently of paralysis and other 
 });
 test('patrol uses arrow impact frames and keeps their size as the target moves, mirrors and flattens',()=>{
  const {node,visual}=fixture(),kind='enemy_raider';
- visual.draw(kind,0,0,false,true,undefined,4,undefined,undefined,false,undefined,true,0);
+ visual.draw(kind,0,0,false,true,undefined,4,undefined,false,true,0);
  const impact=node.children.find(child=>child.name==='PatrolImpact'), body=node.children[0];
  assert(impact.visible&&node.children.find(child=>child.name==='FrostMark').visible);
  assert.equal(impact.texture,'fx_impact_arrow_1');
  const offset=()=>(impact.y-node.pivotY)*node.scaleY;
  const height=offset();
  assert(height<0);assert.equal(impact.x,node.pivotX+body.x);
- visual.draw(kind,0,0,true,false,{scaleY:.22,alpha:1},0,undefined,undefined,false,undefined,false,.11);
+ visual.draw(kind,0,0,true,false,{scaleY:.22,alpha:1},0,undefined,false,false,.11);
  assert(Math.abs(offset()-height*.22)<1e-9);assert.equal(impact.texture,'fx_impact_arrow_3');
  assert(Math.abs(node.scaleY*impact.scaleY*impact.width-TOWER_IMPACT.ARROW.size*1.48)<1e-9);
  visual.draw(kind,0,0,true);

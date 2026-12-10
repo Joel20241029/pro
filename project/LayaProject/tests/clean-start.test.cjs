@@ -2,7 +2,7 @@ const { test } = require('node:test'), assert = require('node:assert/strict'), p
 const compiled = process.env.DAIDAI_TEST_BUILD;
 if (!compiled) throw new Error('Set DAIDAI_TEST_BUILD to the compiled project under Downloads');
 const { RULE } = require(path.join(compiled, 'game/GameConfig.js'));
-const { KING_MERCY_TACTIC } = require(path.join(compiled, 'config/TacticConfig.js'));
+const { DRAGON_POISON_TACTIC } = require(path.join(compiled, 'config/TacticConfig.js'));
 const { createGame, applyCommand } = require(path.join(compiled, 'game/VillageRules.js'));
 const { GameSession } = require(path.join(compiled, 'game/GameSession.js'));
 const { SaveStore, canonical, crc32 } = require(path.join(compiled, 'storage/SaveStore.js'));
@@ -50,15 +50,32 @@ function assertMirrored(f, raw) {
     assert.equal(JSON.parse(raw).commitType, 'CLEAN_START');
 }
 
+test('a save containing a retired tactic requires confirmation to start a new village', () => {
+    for (const id of ['ZHIZHUO_SUMMON', 'ZHOU_BO_LOVE', 'KING_MERCY', 'MINGBO_HAND_SPEED']) {
+        const f = fixture(), current = f.values.get(keys[1]);
+        const old = JSON.parse(current).payload;
+        old.tactics.learned.push(id);
+        old.tactics.equipped = id;
+        f.values.set(keys[1], reencode(current, { payload: old }));
+        const before = Object.fromEntries(f.values), game = f.reopen();
+        assert.equal(game.boot.kind, 'incompatible');
+        assert.equal(game.state, null);
+        assert.deepEqual(Object.fromEntries(f.values), before);
+        game.newVillage(true);
+        assert.equal(game.state.completed, 0);
+        assertMirrored(f, f.values.get(keys[0]));
+        assert(!keys.some(key => f.values.get(key).includes(id)));
+    }
+});
+
 test('restart replaces all village progress with fresh defaults and preserves independent device settings', () => {
     const original = createGame(2), retired = { ...original.people[0], nights: 0, elderNights: 0, job: 'WAITING' };
     const inherited = 'trait_strong';
     Object.assign(original.legacy, { bestNight: 17, births: 8, retirees: 3, lastRationDate: date });
     const old = createGame(3, original.legacy, inherited, [retired], [retired.id]);
     Object.assign(old.legacy, { lastRationDate: date }); old.coins = 125; old.settings.speed = 3;
-    old.tactics.learned.push(KING_MERCY_TACTIC);
-    old.tactics.extraSlots = [KING_MERCY_TACTIC];
-    old.tactics.mercyCooldown = { casts: 2, wavesLeft: 5 };
+    old.tactics.learned.push(DRAGON_POISON_TACTIC);
+    old.tactics.extraSlots = [DRAGON_POISON_TACTIC];
     old.dailyTasks = { date, tasks: [{ kind: 'win', goal: 1, progress: 1, reward: 'gate_kit', claimed: true }] };
     applyCommand(old, { type: 'NIGHT' });
     const f = fixture(old), { game } = f, expected = createGame(seed);

@@ -6,13 +6,11 @@ import { GameSession } from "../game/GameSession";
 import { GameState } from "../game/GameState";
 import { tacticRevealed } from "../game/Tactics";
 import { economy } from "../game/VillageQueries";
-import { JOB_NAMES } from "../game/VillageJobs";
 import { itemDefinition } from "../config/ShopConfig";
 import { C } from "./UiTheme";
 import { GameHud } from "./GameHud";
 import { FEEDBACK } from "./config/FeedbackConfig";
 import { UiWidgets } from "./UiWidgets";
-import { displayVillageSummary } from "./ViewText";
 import { SIDE_FEATURES } from "./config/TacticUiConfig";
 import { drawFeatureUnlock, drawNightResult, drawTacticUnlock, NightResult } from "./panels/NightResultPanel";
 import { PanelContext } from "./panels/PanelContext";
@@ -102,21 +100,12 @@ export class NightResultPresentation {
         const committed = s.completed === battle.base.completed + 1 && (s.phase === "DAWN" || s.phase === "DAY");
         if (!committed) return;
         const production = economy(battle.base);
-        let recap = displayVillageSummary(s).replace(/^守夜成功！/, "");
-        const childrenBefore = new Set(battle.base.people.filter(person => !person.adult).map(person => person.id));
-        const grown = s.people.find(person => person.adult && childrenBefore.has(person.id));
-        if (grown) {
-            const tower = s.towers.findIndex(entry => entry.operator === grown.id);
-            const roles: string[] = [];
-            if (grown.job === "SEWING") roles.push(`白天在${JOB_NAMES.SEWING}工作`);
-            if (tower >= 0) roles.push(`夜里驻守第 ${tower + 1} 塔`);
-            recap = [recap, `${grown.name}成年了，${roles.length ? roles.join("，") : JOB_NAMES.WAITING}。`].filter(Boolean).join("\n");
-        }
         this.lastResult = battle;
         this.result = { night: battle.base.day, ...production,
-            rewardDie: battle.base.night?.rewardDie, patrol: battle.patrol ?? undefined, recap };
+            rewardDie: battle.base.night?.rewardDie, patrol: battle.patrol ?? undefined };
         this.featureUnlock = SIDE_FEATURES.findIndex(feature => {
             const threshold = FEATURE_WINS[feature.panel];
+            if (feature.panel === "chickenStreak") return battle.base.completed < threshold && threshold <= s.completed;
             return battle.base.legacy.bestNight < threshold && threshold <= s.legacy.bestNight;
         });
         this.newTactic = TACTICS.find(t => !tacticRevealed(battle.base, t.id) && tacticRevealed(s, t.id)) ?? null;
@@ -158,7 +147,7 @@ export class NightResultPresentation {
         return true;
     }
 
-    advance(seconds: number, patrolImpactPlaying = false, enemyDeathsPlaying = false) {
+    advance(seconds: number, patrolImpactPlaying = false, enemyDeathsPlaying = false, fieldLootPlaying = false) {
         this.hideFlights();
         this.advanceLaohuCoins(seconds);
         const reward = this.dailyFlight;
@@ -171,7 +160,7 @@ export class NightResultPresentation {
         }
         if (this.phase === "impact") {
             if (this.result) {
-                if (patrolImpactPlaying || enemyDeathsPlaying) this.elapsed = 0;
+                if (patrolImpactPlaying || enemyDeathsPlaying || fieldLootPlaying) this.elapsed = 0;
                 else if ((this.elapsed += seconds) >= FEEDBACK.victoryClearSeconds) this.next("summary");
             } else {
                 this.elapsed += seconds;

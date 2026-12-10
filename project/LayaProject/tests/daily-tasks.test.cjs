@@ -8,7 +8,7 @@ const { generateWave } = read('game/WaveGenerator');
 const { BattleSimulation } = read('game/BattleSimulation');
 const { DailyTaskCombat } = read('game/DailyTaskCombat');
 const { prepareDailyTasks, creditTaskCommand, creditTaskVictory } = read('game/DailyTasks');
-const { claimDailyTask, dailyTaskStatus, dailyTasksClaimable, validDailyTaskDay, migrateLegacyDailyTaskDay } = read('game/DailyTaskState');
+const { claimDailyTask, dailyTaskStatus, dailyTasksClaimable, validDailyTaskDay } = read('game/DailyTaskState');
 const { SaveStore } = read('storage/SaveStore');
 const { GameSession } = read('game/GameSession');
 const { gateCapacity } = read('game/Growth');
@@ -75,14 +75,6 @@ test('generated tasks remain unchanged on same date, carry one small reward each
         assert.equal(s.dailyTasks,dailyTasks);
     }
     assert(seen.size >= 12, [...seen].join(','));
-});
-test('v22 issued and completed rewards are converted once and unfinished valid goals stay visible', () => {
-    const { day, coins } = migrateLegacyDailyTaskDay({ date: today, tasks: [
-        { kind: 'worker', goal: 1, progress: 1, material: 'wood', reward: 8, claimed: false },
-        { kind: 'operator', goal: 1, progress: 0, material: 'food', reward: 8, claimed: false }
-    ] });
-    assert.equal(coins, 8);
-    assert.deepEqual(day, { date: today, tasks: [{ kind: 'operator', goal: 1, progress: 0, claimed: false, reward: 'patrol_ration' }] });
 });
 test('full repair charges once at the single-repair price including the last partial repair', () => {
     for (const durability of [1, 79, 80, 81, 159, 160, 199]) {

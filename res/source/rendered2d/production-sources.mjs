@@ -23,6 +23,10 @@ export const iconCells = [
     'food', 'wood', 'population', 'build', null, 'logging', 'family', 'heart',
     'arrow', 'stone', 'slow', null, 'baby', 'view', 'trophy', null
 ];
+/** 战斗杂物原稿为四列三行，按画面顺序切格；右下格留空。 */
+export const battleLootIconCells = [
+    'boxers', 'chili', 'bra', 'wig', 'stockings', 'heels', 'leather_pants', 'eye_mask', 'chrysanthemum', 'tissue', 'quail_eggs'
+];
 export const detailCells = [
     'fx_arrow', 'fx_stone', 'fx_ice', 'fx_hearts',
     'emote_happy', 'emote_proud', 'emote_sleepy', 'emote_peaceful',

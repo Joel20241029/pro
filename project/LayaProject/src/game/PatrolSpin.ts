@@ -4,8 +4,7 @@ import { RULE } from "../config/RuleConfig";
 import { CARD_BATTLE_BALANCE, BATTLE_BALANCE } from "../config/BattleBalanceConfig";
 import { WAVE_RHYTHM, type WaveRhythm } from "../config/DefenseConfig";
 import type { RoadPoint } from "./BattleRoad";
-import type { PatrolTarget } from "./Patrol";
-import type { SummonCollision } from "./SummonCharge";
+import type { PatrolCollision, PatrolTarget } from "./Patrol";
 
 const SPIN = PATROL.spin;
 export interface PatrolSpinActor { index: number; at: RoadPoint; distance: number; arrived?: boolean; lift?: number; rotation?: number; squash?: number; }
@@ -112,7 +111,7 @@ export class PatrolSpin {
         return true;
     }
 
-    advance(tick: number, targets: readonly PatrolTarget[]): SummonCollision[] {
+    advance(tick: number, targets: readonly PatrolTarget[]): PatrolCollision[] {
         this.landing = null;
         if (!this.target) {
             if (!this.pair.length && tick >= this.due - this.walkTicks) {

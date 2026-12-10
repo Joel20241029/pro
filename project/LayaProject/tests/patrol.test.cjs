@@ -11,9 +11,8 @@ const { createGame, applyCommand, finishNight } = load('game/VillageRules');
 const { patrolCost, patrolStats } = load('game/PatrolRules');
 const { BattleSimulation } = load('game/BattleSimulation');
 const { DailyTaskCombat } = load('game/DailyTaskCombat');
-const { PATH_LENGTH, onBattleRoad } = load('game/BattleRoad');
-const { lanePoint } = load('game/SummonCharge');
-const { Patrol } = load('game/Patrol');
+const { PATH_LENGTH, legacyRoad, onBattleRoad } = load('game/BattleRoad');
+const { Patrol, patrolLanePoint } = load('game/Patrol');
 const { generateWave } = load('game/WaveGenerator');
 const { validateState } = load('storage/StateValidation');
 const { SaveStore, canonical, crc32 } = load('storage/SaveStore');
@@ -133,7 +132,7 @@ test('each patrol unit hits one nearest overlapping live enemy regardless of lat
     const s = unlocked();
     s.patrol = { level: 1, captain: s.people[0].id };
     const patrol = new Patrol(s), firstTick = Math.round(PATROL.first / RULE.step);
-    const at = lanePoint(PATH_LENGTH - PATROL.legacy.speed * RULE.step, 0);
+    const at = patrolLanePoint(PATH_LENGTH - PATROL.legacy.speed * RULE.step, 0, legacyRoad);
     const enemy = (seq, x) => ({
         enemy: { seq, kind: 'enemy_runner', hp: 1 },
         at: { x: at.x + x, y: at.y }
@@ -143,7 +142,7 @@ test('each patrol unit hits one nearest overlapping live enemy regardless of lat
     assert.deepEqual(first.map(hit => hit.enemy.seq), [3]);
     assert.deepEqual([outside.enemy.hp, farther.enemy.hp, patrol.units.length], [1, 1, 0]);
 
-    const gate = lanePoint(PATH_LENGTH, 0);
+    const gate = patrolLanePoint(PATH_LENGTH, 0, legacyRoad);
     patrol.units = [4, 5].map(index => ({ index, progress: PATH_LENGTH, lane: 0, speed: PATROL.legacy.speed, at: gate, distance: 0 }));
     const newCloser = enemy(6, -8);
     const second = patrol.advance(firstTick + 1, [closer, farther, newCloser, outside]);
@@ -203,7 +202,7 @@ test('modern patrol damage follows the first Y crossing including an endpoint, a
     const state = unlocked();
     state.patrol = { level: 1, captain: state.people[0].id };
     const firstTick = Math.round(PATROL.first / RULE.step);
-    const gate = lanePoint(PATH_LENGTH, 0);
+    const gate = patrolLanePoint(PATH_LENGTH, 0, legacyRoad);
     const enemy = (seq, fromY, toY) => ({ enemy: { seq, kind: 'enemy_runner', hp: 1 }, fromY, at: { x: gate.x + 32, y: toY } });
     const alreadyPassed = enemy(1, gate.y + 1, gate.y + 2);
     const first = enemy(2, gate.y, gate.y), later = enemy(3, gate.y - 2, gate.y);

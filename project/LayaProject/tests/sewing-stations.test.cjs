@@ -8,7 +8,7 @@ const { createGame } = require(path.join(build, 'game/VillageRules.js'));
 function advance(motion, seconds) {
     for (let tick = 0; tick < Math.ceil(seconds / .05); tick++) motion.update(.05);
 }
-test('a factory worker assigned to night watch goes from tower to village without a gate walk', () => {
+test('a factory worker assigned to night watch returns indoors without appearing at dawn', () => {
     const state=createGame(8),motion=new VillagerMotion();
     motion.sync(state,state.towers); advance(motion,50);
     const guard=state.people.find(person => person.job === 'SEWING');
@@ -17,17 +17,11 @@ test('a factory worker assigned to night watch goes from tower to village withou
     assert(night.insideTower && !night.insideFactory && !night.walking);
     assert(!motion.crossingGate(830));
     state.phase='DAWN'; motion.sync(state,state.towers);
-    const start=motion.get(guard.id);
-    assert(start.y > 830 && !start.walking && !start.insideTower && !start.insideFactory);
-    assert.equal(start.walkDistance, night.walkDistance);
+    assert(!motion.visiblePeople.includes(guard));
     assert(!motion.crossingGate(830));
     state.phase='DAY'; motion.sync(state,state.towers);
-    let resumedWork = false;
-    for(let i=0;i<800;i++) {
-        motion.update(.05);
-        resumedWork ||= motion.get(guard.id).insideFactory;
-    }
-    assert(resumedWork);
+    advance(motion,40);
+    assert(!motion.visiblePeople.includes(guard));
 });
 test('retired machine, fabric and sewing parts stay out of the shipped atlas and animations', () => {
     const recipe = require('../../../res/source/asset_recipe.json');

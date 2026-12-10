@@ -21,8 +21,7 @@ import { drawHeroDraw } from "./panels/HeroDrawPanel";
 import { drawHeroCommittee } from "./panels/HeroCommitteePanel";
 import { drawWavePanel } from "./panels/WavePanel";
 import { drawJournalPanel } from "./panels/JournalPanels";
-import { drawMercyConfirm, drawTacticPanel } from "./panels/TacticPanels";
-import { KING_MERCY_TACTIC } from "../config/TacticConfig";
+import { drawTacticPanel } from "./panels/TacticPanels";
 import { equippedTactics } from "../game/Tactics";
 import { PanelMotion } from "./PanelMotion";
 import { drawPatrolPanel } from "./panels/PatrolPanels";
@@ -30,10 +29,11 @@ import { attachPanelHelp, type PanelHelpText } from "./PanelHelp";
 import { drawItemPanel } from "./panels/ItemPanels";
 import { drawNightExitConfirm } from "./panels/SessionPanels";
 import { drawTestToolsPanel } from "./panels/TestToolsPanel";
-import { drawLaohu521Panel } from "./panels/Laohu521Panel";
+import { drawLaohu521Panel, startLaohuRound } from "./panels/Laohu521Panel";
+import { drawChickenStreakPanel } from "./panels/ChickenStreakPanel";
 import type { GuideTrack } from "../storage/VillageGuides";
 import type { TacticNotices } from "./TacticNotices";
-import type { HeroDrawCue } from "../config/AudioConfig";
+import type { HeroDrawCue, LaohuCue } from "../config/AudioConfig";
 /** 面板状态与 CHOICE 暂停的唯一所有者。绘制模块不会各自缓存面板或注册刷新回调。 */
 export class GamePanels implements PanelContext {
     private panel: Panel | null = null;
@@ -47,6 +47,7 @@ export class GamePanels implements PanelContext {
             delete previous.heroRevealedSerial;
             this.heroDrawSound?.(null);
         }
+        if (previous?.type === "laohu521") this.laohuSound?.(null);
     }
     private motion = new PanelMotion(this.overlay);
     private deferRankingCanvas = false;
@@ -54,11 +55,11 @@ export class GamePanels implements PanelContext {
     constructor(readonly game: GameSession, readonly art: SpriteFrames, readonly platform: WechatPlatform, readonly ui: UiWidgets, readonly overlay: Laya.Sprite, public layout: GameLayout, readonly refresh: () => void, readonly resources: ResourcePreparation, private tacticsNotices?: TacticNotices,
         private onDailyClaim?: (kind: TaskKind, date: string, icon: Laya.Sprite) => void,
         readonly heroDrawSound?: (cue: HeroDrawCue | null) => void,
-        private onLaohuCollect?: (icon: Laya.Sprite, coins: number, jackpot: boolean) => void) { }
+        private onActivityCollect?: (icon: Laya.Sprite, coins: number, jackpot: boolean) => void,
+        readonly laohuSound?: (cue: LaohuCue | null) => void) { }
     open(panel: Panel, preserve = false) {
         if (!this.resources.ready("village") || this.game.pauses.has("ASSETS")) return;
         if (panel.type === "testTools" && !this.game.canUseTestTools) return;
-        if (panel.type === "mercyConfirm" && !this.game.canCast(KING_MERCY_TACTIC)) return;
         if (panel.type === "nightExit") {
             const battle = this.game.battle;
             if (this.game.state?.phase !== "NIGHT" || !battle || battle.outcome || this.game.saves.pending) return;
@@ -67,15 +68,26 @@ export class GamePanels implements PanelContext {
         if ((panel.type.startsWith("hero") || panel.type.startsWith("factory")) && this.game.state?.phase !== "DAY") return;
         const bestNight = this.game.state?.legacy.bestNight ?? 0;
         if (panel.type === "dailyTasks" && (!featureUnlocked(bestNight, "dailyTasks") || this.game.state?.phase !== "DAY")) return;
-        if (panel.type === "laohu521" && (!featureUnlocked(bestNight, "laohu521") || this.game.state?.phase !== "DAY" ||
-            this.game.state.openingGuide && !this.game.state.openingGuide.complete)) return;
+        if (panel.type === "chickenStreak") {
+            const s = this.game.state;
+            if (s?.phase !== "DAY" || !featureUnlocked(s.completed, "chickenStreak") ||
+                s.openingGuide && !s.openingGuide.complete || actionHintsBlocked(this.game)) return;
+        }
+        if (panel.type === "laohu521") {
+            if (this.game.state?.phase !== "DAY") return;
+            if (panel.laohuJackpotTest) {
+                if (this.current?.type !== "testTools" || !this.game.canUseTestTools || this.game.pauses.has("USER")) return;
+            } else if (!featureUnlocked(bestNight, "laohu521") || this.game.state.openingGuide && !this.game.state.openingGuide.complete) return;
+        }
         const itemFeature = panel.type === "shop" || panel.type === "itemOffer" ? "shop" :
             ["backpack", "essenceConfirm", "rewardDice"].includes(panel.type) ? "backpack" : null;
         if (itemFeature && (this.game.state?.phase !== "DAY" || !featureUnlocked(bestNight, itemFeature))) return;
         if (panel.type === "ranking" && !featureUnlocked(bestNight, "ranking")) return;
         if ((panel.type === "tactics" || panel.type === "tacticSlotUnlock") && !featureUnlocked(bestNight, "tactics")) return;
         if (!preserve) panel.rowOrder = undefined;
-        this.current = panel; this.game.pause("CHOICE"); this.refresh();
+        this.current = panel; this.game.pause("CHOICE");
+        if (panel.type === "laohu521" && panel.laohuJackpotTest) startLaohuRound(this.game, panel, true);
+        else this.refresh();
         if (panel.type === "start" || panel.type === "nightDetails") void this.resources.ensure("night");
     }
     close() { this.current = null; this.game.resume("CHOICE"); this.refresh(); }
@@ -96,7 +108,10 @@ export class GamePanels implements PanelContext {
         catch (error) { console.warn("[战技引导] 无法保存进度", error); }
     }
     redraw(draw: () => void) {
-        if (this.current?.type === "mercyConfirm" && this.game.state?.night?.mercySpent) this.current = null;
+        if (this.current?.type === "chickenStreak" && this.game.state?.phase === "GAME_OVER" && !this.game.state.chickenStreak?.failed) {
+            this.current = null;
+            this.game.resume("CHOICE");
+        }
         if (this.current?.type === "nightExit" && (this.game.state?.phase !== "NIGHT" || this.game.battle?.outcome ||
             this.current.nightExitBattle !== this.game.battle)) {
             this.current = null;
@@ -172,8 +187,8 @@ export class GamePanels implements PanelContext {
         const header = new Laya.Sprite(); header.pos(18, 17); header.mouseEnabled = false;
         const page = this.current?.type;
         const battleHeader = page === "start" || page === "nightDetails" || page === "nightPatrolHelp" ||
-            page === "nightExit" || page === "mercyConfirm" || page === "tactics" || page === "tacticSlotUnlock" ||
-            page === "ranking" || ["守夜成功", "守夜失败", "守夜资源", "恢复守夜", "新战技揭晓"].includes(title);
+            page === "nightExit" || page === "tactics" || page === "tacticSlotUnlock" ||
+            page === "ranking" || ["守村成功", "守村失败", "防守资源", "恢复防守", "新战技揭晓"].includes(title);
         const villageHeader = page === "build" || page === "tower" || page === "towerConfirm" || page === "towerAmmo" ||
             page === "ammoUpgrade" || page?.startsWith("hero") || page?.startsWith("patrol") ||
             page === "spendConfirm" && this.current?.back?.type === "build";
@@ -201,14 +216,10 @@ export class GamePanels implements PanelContext {
             delete p.pendingChoice;
             if (!this.game.error && choice.accepted(s)) this.current = p = choice.back;
         }
-        // 取消珍藏可能让旧记录立即离开家谱范围，详情随列表更新返回家谱。
-        if (p.type === "ancestor" && !s.history.some(person => person.id === p.id))
-            this.current = p = { type: "history" };
         if (p.pendingSlotUnlock !== undefined && !this.game.saves.pending) {
             const slot = p.pendingSlotUnlock, list = p.back;
             delete p.pendingSlotUnlock;
             if (!this.game.error && list && equippedTactics(s).length > slot) {
-                this.finishGuide("slot");
                 list.index = slot;
                 list.scroll = 0;
                 this.current = p = list;
@@ -238,20 +249,21 @@ export class GamePanels implements PanelContext {
         else if (p.type === "testTools" && this.game.testEntryEnabled)
             drawTestToolsPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type.startsWith("patrol")) drawPatrolPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
-        else if (p.type === "mercyConfirm") drawMercyConfirm(this, s);
         else if (p.type === "nightExit") drawNightExitConfirm(this, s);
         else if (p.type === "heroDraw") drawHeroDraw(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "heroCommittee") drawHeroCommittee(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "tactics" || p.type === "tacticSlotUnlock")
             drawTacticPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
-        else if (p.type === "person" || p.type === "ancestor")
+        else if (p.type === "person")
             drawPersonDetailPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
-        else if (p.type === "people" || p.type === "history")
+        else if (p.type === "people")
             drawPeoplePanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "dailyTasks")
             drawDailyTaskPanel(this, s, (task, date, icon) => this.onDailyClaim?.(task.kind, date, icon), this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "laohu521")
-            drawLaohu521Panel(this, s, p, this.layout.safeBottom - this.layout.safeTop, this.onLaohuCollect);
+            drawLaohu521Panel(this, s, p, this.layout.safeBottom - this.layout.safeTop, this.onActivityCollect);
+        else if (p.type === "chickenStreak")
+            drawChickenStreakPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop, this.onActivityCollect);
         else if (["backpack", "shop", "itemOffer", "essenceConfirm", "rewardDice"].includes(p.type))
             drawItemPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "factory")

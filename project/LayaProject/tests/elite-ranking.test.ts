@@ -53,7 +53,7 @@ test("Hero and legendary enter only at the approved thresholds and occupy indepe
         }
     }
 });
-test("Hero and legendary quality use the configured lifetime from adulthood through recorded history", () => {
+test("Hero and legendary quality use the configured lifetime from adulthood through retirement", () => {
     for (const quality of ["HERO", "LEGENDARY"] as const) {
         const s = createGame(7), child = birth(s), spec = VILLAGER_QUALITY[quality];
         child.quality = quality; child.traits = quality === "HERO" ? ["trait_nimble", "trait_crafty"] : ["trait_nimble", "trait_crafty", "trait_strong"];
@@ -62,7 +62,7 @@ test("Hero and legendary quality use the configured lifetime from adulthood thro
         child.nights = 1;
         win(s); dawn(s); eq(child.elderNights, spec.elderNights);
         child.elderNights = 1;
-        win(s); eq(s.history.find(p => p.id === child.id)!.quality, quality);
+        win(s); ok(!s.people.includes(child)); eq(child.quality, quality);
     }
 });
 test("Elite parents do not change the independent newborn draw", () => {
@@ -119,10 +119,10 @@ test("All three tower types gain damage with unchanged speed/range/slow and fina
         ok(a.progress === b.progress && a.slow === b.slow && a.slowTicks === b.slowTicks && normal.shots.length === elite.shots.length);
     }
 });
-test("Elite has eighteen work nights and five full elder nights, then keeps badge in history", () => {
+test("Elite has eighteen work nights and five full elder nights, then leaves the living roster", () => {
     const s = createGame(1), p = s.people[4]; p.quality = "ELITE"; p.traits.push("trait_crafty"); p.origin = "TRAVELER"; p.nights = 18;
     for (let i = 17; i >= 0; i--) { win(s); eq(p.nights, i); if (i) ok(!isElder(p)); else eq(p.elderNights, 5); dawn(s); }
-    for (let i = 4; i >= 0; i--) { win(s); eq(p.elderNights, i); if (i) ok(s.people.includes(p)); else { ok(!s.people.includes(p)); ok(s.history.find(h => h.id === p.id)!.quality === "ELITE"); } dawn(s); }
+    for (let i = 4; i >= 0; i--) { win(s); eq(p.elderNights, i); if (i) ok(s.people.includes(p)); else { ok(!s.people.includes(p)); ok(p.quality === "ELITE"); } dawn(s); }
     validateState(s);
 });
 test("Failed night ages neither elite workers nor elders and does not raise best wave", () => {

@@ -124,27 +124,105 @@ test('session settles final block without holding the night open for visual feed
 });
 
 class Sprite {
-    constructor(){Object.assign(this,{children:[],x:0,y:0,width:0,height:0,alpha:1,visible:true,scaleX:1,scaleY:1});this.graphics={calls:[],clear(){this.calls=[];},drawImage(...args){this.calls.push(args);}};}
-    addChild(n){this.children.push(n);n.parent=this;return n;} pos(x,y){this.x=x;this.y=y;return this;}
-    size(width,height){Object.assign(this,{width,height});return this;} pivot(x,y){this.pivotX=x;this.pivotY=y;return this;}
-    scale(x,y){this.scaleX=x;this.scaleY=y;return this;}
+    constructor() {
+        Object.assign(this, { children: [], x: 0, y: 0, alpha: 1, visible: true, scaleX: 1, scaleY: 1 });
+        this.graphics = { drawPoly() {} };
+    }
+    addChild(node) { this.children.push(node); node.parent = this; return node; }
+    pos(x, y) { this.x = x; this.y = y; return this; }
+    scale(scaleX, scaleY) { this.scaleX = scaleX; this.scaleY = scaleY; return this; }
 }
-global.Laya={Sprite,Point:class{constructor(x,y){this.x=x;this.y=y;}}};
-const { GateShieldEffects }=read('view/GateShieldEffects');
-test('shield visuals use fixed noninteractive world nodes, freeze with battle clock and clean on expiry/outcome/reset',()=>{
-    const world=new Sprite(), art={ready:()=>true,get:id=>id}, v=new GateShieldEffects(world,art), b=battle();
-    let offset=0;const gate={node:{y:500},visual:{bodyRegion:()=>({node:{localToGlobal:p=>({x:p.x+300,y:p.y+400+offset})},bounds:{x:0,y:0,width:100,height:90}})}};
-    const layout={worldY:y=>y+offset};b.bell();let depth=v.update(b,gate,layout,[]);
-    assert.equal(depth.length,2);assert.equal(world.children.length,2);assert(world.children.every(n=>!n.mouseEnabled));
-    assert(depth[0].y<gate.node.y&&depth[1].y>gate.node.y);const nodes=v.front.children.slice();
-    b.tick=7;v.update(b,gate,layout,[]);assert.equal(v.dome.scaleY,1);const alpha=v.dome.alpha;
-    assert.equal(v.dome.graphics.calls[0][3],v.dome.width);assert.equal(v.dome.graphics.calls[0][4],v.dome.height);
-    v.update(b,gate,layout,[]);assert.equal(v.dome.alpha,alpha);
-    const events=Array.from({length:20},(_,i)=>({type:'gate',blocked:true,tick:6,x:350,y:450,enemy:enemy(i)}));
-    v.update(b,gate,layout,events);assert.equal(v.hits.filter(h=>h.node.visible).length,3);assert.deepEqual(v.front.children,nodes);
-    const oldY=v.front.y;offset=80;v.update(b,gate,layout,[]);assert.equal(v.front.y,oldY+80);
-    b.bellTicks=0;v.update(b,gate,layout,[]);b.tick+=6;assert.equal(v.update(b,gate,layout,[]).length,0);
-    assert(!v.front.visible&&!v.back.visible);assert(v.hits.every(h=>!h.node.visible));
-    const next=battle();next.bell();v.update(next,gate,layout,[]);next.outcome='WIN';assert.equal(v.update(next,gate,layout,[]).length,0);
-    assert(!v.front.visible);v.update(battle(),gate,layout,[]);assert(!v.front.visible);v.reset();assert.equal(v.battle,null);
+global.Laya = { Sprite, Point: class {
+    setTo(x, y) { this.x = x; this.y = y; return this; }
+} };
+const { GateShieldEffects } = read('view/GateShieldEffects');
+const { SHIELD_VISUAL } = read('view/config/ShieldVisualConfig');
+const { prepareTestOpening, setTestWave } = read('game/TestTools');
+function particleFixture() {
+    const s = createGame(7);
+    prepareTestOpening(s);
+    setTestWave(s, 21);
+    s.tactics.learned.push(SHIELD_TACTIC);
+    s.tactics.extraSlots = [DEFAULT_TACTIC];
+    s.tactics.equipped = SHIELD_TACTIC;
+    applyCommand(s, { type: 'NIGHT' });
+    const battle = new BattleSimulation(s);
+    battle.cursor = s.wave.entries.length;
+    battle.enemies = [enemy(100, 'enemy_raider', 100, 0)];
+    const world = new Sprite(), visual = new GateShieldEffects(world);
+    let offset = 0;
+    const gate = { node: {y: 500}, visual: { bodyRegion: () => ({
+        node: { localToGlobal: p => ({ x: p.x + 300, y: p.y + 400 + offset }) },
+        bounds: { x: 0, y: 0, width: 100, height: 90 }
+    }) } };
+    const layout = { worldY: y => y + offset, gateY: 750, mapTop: 0, battlePerspective: true };
+    return { battle, world, visual, gate, layout, offset: value => { offset = value; } };
+}
+
+test('shield particles reuse world nodes, follow the gate and stay still between battle steps', () => {
+    const { battle, world, visual, gate, layout, offset } = particleFixture();
+    assert(battle.bell(SHIELD_TACTIC));
+    const depth = visual.update(battle, gate, layout, []);
+    assert.equal(world.children.length, 2);
+    assert(world.children.every(node => !node.mouseEnabled));
+    assert(depth[0].y < gate.node.y && depth[1].y > gate.node.y);
+    const nodes = world.children.flatMap(root => root.children);
+    assert.equal(nodes.length, SHIELD_VISUAL.streams * SHIELD_VISUAL.streamLength + SHIELD_VISUAL.wispsCount + SHIELD_VISUAL.hitPool * SHIELD_VISUAL.sparksPerHit);
+    const snapshot = () => nodes.map(({x, y, alpha, visible}) => [x, y, alpha, visible]);
+    const original = snapshot();
+    visual.update(battle, gate, layout, []);
+    assert.deepEqual(snapshot(), original);
+    battle.tick += 30;
+    visual.update(battle, gate, layout, []);
+    assert.notDeepEqual(snapshot(), original);
+    const [back, front] = world.children, before = front.y;
+    // A lead spark passes both sides of the gate over the course of a full orbit.
+    const lead = front.children[0], orbit = Math.ceil(SHIELD_VISUAL.orbitSeconds * battle.normalPace / RULE.step);
+    const samples = [];
+    for (let i = 0; i < 4; i++) {
+        battle.tick += Math.ceil(orbit / 4);
+        visual.update(battle, gate, layout, []);
+        samples.push(lead.x);
+    }
+    assert(Math.min(...samples) < -40 && Math.max(...samples) > 40);
+    offset(80);
+    visual.update(battle, gate, layout, []);
+    assert.equal(front.y, before + 80);
+    layout.gateY = 500;
+    const high = Math.min(...front.children.filter(node => node.visible).map(node => node.y));
+    visual.update(battle, gate, layout, []);
+    assert(Math.min(...front.children.filter(node => node.visible).map(node => node.y)) > high);
+    assert.equal(back.children.length + front.children.length, nodes.length);
+    battle.outcome = 'WIN';
+    assert.deepEqual(visual.update(battle, gate, layout, []), []);
+    assert(nodes.every(node => !node.visible));
+});
+
+test('particles use actual shield blocks including expiry tick, ignore test protection, and finish during the next tactic', () => {
+    const { battle, visual, gate, layout, world } = particleFixture();
+    const approach = seq => ({...enemy(seq, 'enemy_runner', battle.road.length, 0), roadVersion: battle.base.night.roadVersion, roadLane: 0});
+    const sparks = () => world.children[1].children.filter(n => n.name.startsWith('ShieldSpark:') && n.visible);
+    battle.testGateInvulnerable = true;
+    battle.enemies.push(approach(101));
+    battle.step();
+    const testHit = battle.feedback.find(event => event.type === 'gate');
+    assert(testHit.blocked && !testHit.shielded);
+    visual.update(battle, gate, layout, battle.feedback);
+    assert.equal(sparks().length, 0);
+
+    battle.testGateInvulnerable = false;
+    assert(battle.bell(SHIELD_TACTIC));
+    visual.update(battle, gate, layout, []);
+    battle.bellTicks = 1;
+    battle.enemies.push(...Array.from({length: 8}, (_, i) => approach(110 + i)));
+    battle.step();
+    const actual = battle.feedback.filter(event => event.type === 'gate');
+    assert.equal(actual.length, 8);
+    assert(actual.every(event => event.blocked && event.shielded));
+    assert(!battle.gateProtected && battle.bell(DEFAULT_TACTIC));
+    visual.update(battle, gate, layout, battle.feedback);
+    assert.equal(sparks().length, SHIELD_VISUAL.hitPool * SHIELD_VISUAL.sparksPerHit);
+    battle.tick += 90;
+    assert.deepEqual(visual.update(battle, gate, layout, []), []);
+    assert.equal(sparks().length, 0);
 });

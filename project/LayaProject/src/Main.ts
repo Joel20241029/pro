@@ -87,7 +87,7 @@ export class Main extends Laya.Script {
                 this.music?.interact(); this.music?.click();
             }, this.resources, () => {
                 if (session.state?.settings.music && this.resources.ready("night")) this.music?.enemyDefeat();
-            }, cue => this.music?.heroDrawSound(cue));
+            }, cue => this.music?.heroDrawSound(cue), cue => this.music?.laohuSound(cue));
             this.music = new WechatMusic(() => this.view?.showMusicProblem());
             Laya.stage.on(Laya.Event.CLICK, this, this.interact);
             Laya.stage.addChild(this.view.root);
@@ -101,7 +101,7 @@ export class Main extends Laya.Script {
     private updateLoadingStatus() {
         if (!this.loading) return;
         const restoring = this.resources.ready("village") && this.session?.state?.phase === "NIGHT";
-        this.loading.showPreparation(restoring ? "正在恢复守夜" : "正在准备村庄", this.resources.states[restoring ? "night" : "village"]);
+        this.loading.showPreparation(restoring ? "正在恢复防守" : "正在准备村庄", this.resources.states[restoring ? "night" : "village"]);
     }
     private syncResourcePause() {
         const session = this.session; if (!session) return;
@@ -131,7 +131,7 @@ export class Main extends Laya.Script {
             const night = this.session.state.phase === "NIGHT" && this.resources.ready("night");
             this.music?.setBattle(night);
             const live = this.session.battle;
-            this.music?.setPatrolFlight(night && !this.session.pauses.size && !live?.handSpeed && !live?.outcome && !!live?.patrol?.spin?.flying);
+            this.music?.setPatrolFlight(night && !this.session.pauses.size && !live?.outcome && !!live?.patrol?.spin?.flying);
         }
         if (this.session?.state && !this.session.saves.pending) this.platform?.syncBestNight(this.session.state.legacy.bestNight);
     }

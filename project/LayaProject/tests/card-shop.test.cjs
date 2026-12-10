@@ -19,13 +19,13 @@ function order(s, size, starter = false) {
 }
 const count = receipt => receipt.entries.reduce((sum, card) => sum + card.count, 0);
 
-test('mixed ten-pull matches ten singles while honoring legacy receipts, tickets, and excluding learned tactics', () => {
+test('mixed ten-pull matches ten singles while honoring current receipts, tickets, and excluding learned tactics', () => {
     const village = createGame(213);
     const id = HERO_CARD_ROSTER[1].actorId;
     village.coins = 600;
     village.heroCards.tickets = 2;
     village.heroCards.cards[id] = 1;
-    village.heroCards.lastDraw = { id, count: 1, serial: 7 };
+    village.lastCardDraw = { serial: 7, size: 1, starter: false, entries: [{ id, count: 1 }] };
     // Simulate a valid existing save whose historical wish data is inert.
     village.heroCards.wish = id;
     village.heroCards.wishMisses = HERO_CARDS.wishPity - 1;
@@ -39,7 +39,7 @@ test('mixed ten-pull matches ten singles while honoring legacy receipts, tickets
     assert.equal(village.heroCards.wishMisses, HERO_CARDS.wishPity - 1);
     assert(village.lastCardDraw.entries.some(card => card.id === 'rapid'));
     assert.equal(count(village.lastCardDraw), 10);
-    for (const key of ['cards', 'rng', 'misses', 'wishMisses', 'starter'])
+    for (const key of ['cards', 'rng', 'wishMisses', 'starter'])
         assert.deepEqual(village.heroCards[key], single.heroCards[key], key);
     assert.deepEqual(village.patrol, single.patrol);
     assert.deepEqual(village.tactics.learned, single.tactics.learned);
@@ -182,7 +182,7 @@ test('legacy patrol and a current village with partial gift eligibility keep ind
     delete partial.openingGuide;
     partial.tactics = { learned: [DEFAULT_TACTIC], equipped: DEFAULT_TACTIC };
     partial.heroCards.starter = false;
-    partial.heroCards.lastBatch = { serial: 4, size: 1, starter: true, entries: [{ id: HERO_CARD_ROSTER[0].actorId, count: 4 }] };
+    partial.lastCardDraw = { serial: 4, size: 1, starter: true, entries: [{ id: HERO_CARD_ROSTER[0].actorId, count: 4 }] };
     order(partial, 1, true);
     assert.equal(partial.lastCardDraw.serial, 5);
     assert.deepEqual(partial.lastCardDraw.entries, [{ id: 'spin', count: 1, learned: true }]);

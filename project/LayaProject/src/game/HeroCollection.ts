@@ -1,49 +1,26 @@
 import { HERO_CARD_ROSTER, HERO_CARDS } from "../config/HeroCardConfig";
 import { HERO_TRAINING } from "../config/HeroTeamConfig";
-import type { CardBatch } from "./CardDraw";
 import type { GameState, HeroChoice } from "./GameState";
-import { heroAttackAt, heroAvailable, selectedHeroes } from "./HeroTeam";
+import { heroAttackAt } from "./HeroTeam";
 import { requireRule } from "./VillageStateOps";
 
 export interface HeroLife { generation: number; stars: number; years: number; lived: number }
-export interface HeroAncestor { id: HeroChoice; generation: number; stars: number; wave: number }
-export interface HeroDrawReceipt { id: HeroChoice; count: number; serial: number }
 export interface HeroCollection {
     starter: boolean;
     tickets: number;
     cards: Partial<Record<HeroChoice, number>>;
     living: Partial<Record<HeroChoice, HeroLife>>;
     generations: Partial<Record<HeroChoice, number>>;
-    /** 首次合成时登记，首次实际入场并结算后移除。旧档里已经合成的英雄沿用已公开的资料。 */
+    /** 首次合成时登记，首次实际入场并结算后移除。 */
     untried?: HeroChoice[];
-    history: HeroAncestor[];
     rng: number;
-    /** 旧档的胜波未掉卡计数，读档时保留，守夜结算已不更新。 */
-    misses: number;
     wish?: HeroChoice;
     wishMisses: number;
-    lastDraw?: HeroDrawReceipt;
-    lastBatch?: CardBatch<HeroChoice>;
 }
 
 export function newHeroCollection(seed: number, starter: boolean): HeroCollection {
-    return { starter, tickets: 0, cards: {}, living: {}, generations: {}, history: [],
-        rng: (seed ^ HERO_CARDS.randomMask) >>> 0, misses: 0, wishMisses: 0 };
-}
-
-export function migrateHeroCollection(state: GameState) {
-    if (state.heroCards || (state.phase !== "DAY" && state.phase !== "DAWN")) return;
-    const collection = newHeroCollection(state.rng.world, false);
-    for (const hero of HERO_CARD_ROSTER) {
-        if (!heroAvailable(state, hero.actorId)) continue;
-        collection.generations[hero.actorId] = 1;
-        collection.living[hero.actorId] = { generation: 1,
-            stars: state.heroLevels?.[hero.actorId] ?? HERO_TRAINING.initialLevel, years: HERO_CARDS.startingYears, lived: 0 };
-    }
-    state.selectedHeroes = [...selectedHeroes(state)];
-    delete state.selectedHero;
-    delete state.heroLevels;
-    state.heroCards = collection;
+    return { starter, tickets: 0, cards: {}, living: {}, generations: {},
+        rng: (seed ^ HERO_CARDS.randomMask) >>> 0, wishMisses: 0 };
 }
 
 export function heroIsElder(life: HeroLife) {
@@ -123,12 +100,10 @@ export function resolveHeroVictory(state: GameState): string {
         life.years--;
         life.lived++;
         if (life.years === 0) {
-            box.history.push({ id, generation: life.generation, stars: life.stars, wave: state.completed });
             delete box.living[id];
             state.selectedHeroes = state.selectedHeroes?.filter(hero => hero !== id) ?? [];
-            messages.push(`${name}寿终，已记入家谱。`);
-        } else if (life.years === HERO_CARDS.warningYears) messages.push(`${name}还剩 ${life.years} 夜寿命。`);
+            messages.push(`${name}寿终，可以用同名卡合成下一代。`);
+        } else if (life.years === HERO_CARDS.warningYears) messages.push(`${name}还剩 ${life.years} 天寿命。`);
     }
-    box.history = box.history.slice(-HERO_CARDS.historyLimit);
     return messages.length ? "\n" + messages.join("\n") : "";
 }

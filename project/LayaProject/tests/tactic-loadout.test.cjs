@@ -57,7 +57,7 @@ test('slot thresholds, each exact cost, duplicate validation and compatibility w
     validateState(s);
     assert.notEqual(s.night.extraSlots, s.tactics.extraSlots);
     s.night.extraSlots[0] = null;
-    assert.throws(() => validateState(s), /本夜战技槽/);
+    assert.throws(() => validateState(s), /本场战技槽/);
     s.night.extraSlots[0] = RAGE_TACTIC;
     const values = new Map();
     const port = { read: key => values.get(key) ?? null, write: (key, value) => values.set(key, value) };

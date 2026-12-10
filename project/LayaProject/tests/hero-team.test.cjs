@@ -46,7 +46,7 @@ test('hero selection allows one to three distinct recruited members and snapshot
     assert.equal(saved.night.heroTeamRules, HERO_TEAM.rules);
     assert.equal(saved.night.activeHero, undefined);
     assert.notEqual(state.night.activeHeroes, state.selectedHeroes);
-    assert.throws(() => applyCommand(state, { type: 'SET_HERO_TEAM', ids: ids.slice(0, 2) }), /白天/);
+    assert.throws(() => applyCommand(state, { type: 'SET_HERO_TEAM', ids: ids.slice(0, 2) }), /备战/);
     assert.throws(() => validateState({ ...saved, selectedHero: ERNAN.actorId }), /出战名单/);
     for (const update of [{ activeHero: HERO.actorId }, { heroTeamRules: undefined }, { zhaoReturn: undefined }, { deliveryPatrol: undefined }])
         assert.throws(() => validateState({ ...saved, night: { ...saved.night, ...update } }), /快照无效/);
@@ -127,7 +127,7 @@ test('all seven trained heroes use their frozen starting attack with their exist
         applyCommand(state, { type: 'NIGHT' });
         assert.deepEqual(state.night.heroAttack, { [id]: attack });
         validateState(JSON.parse(JSON.stringify(state)));
-        assert.throws(() => applyCommand(state, { type: 'UPGRADE_HERO', id, level: 2 }), /白天/);
+        assert.throws(() => applyCommand(state, { type: 'UPGRADE_HERO', id, level: 2 }), /备战/);
         assert.throws(() => validateState({ ...state, night: { ...state.night, heroAttack: {} } }), /英雄攻击快照/);
         const unit = new BattleSimulation(state)[actor];
         assert.equal(unit.damage, attack * (actor === 'erbai' ? unit.audience.multiplier : 1));

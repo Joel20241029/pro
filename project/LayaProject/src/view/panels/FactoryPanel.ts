@@ -21,7 +21,7 @@ export function drawFactoryPanel(ctx: PanelContext, state: GameState, page: Pane
     const content = v.profile + v.status + v.workers + 2 * v.gap;
     const height = Math.min(available - 40, v.top + content + v.footer);
     const box = ctx.modal(FACTORY_NAME, "", true, { width: UI.panelWidth, height },
-        "村民白天进厂打螺丝，闲时出门走走。守夜成功后统一结算工厂追加，白天工作与夜间驻塔可以兼顾。");
+        "村民平时进厂打螺丝，闲时出门走走。守村成功后统一结算工厂追加，工厂工作与驻塔可以兼顾。");
     if (page.back) ctx.ui.backButton(box, () => ctx.open(page.back!, true));
     const viewport = height - v.top - v.footer;
     const rows = new ScrollList(UI.contentWidth, viewport, content, page.scroll, offset => page.scroll = offset);
@@ -38,10 +38,10 @@ export function drawFactoryPanel(ctx: PanelContext, state: GameState, page: Pane
     residentCardText(ctx, profile, `${amount(level)} 级电子厂`, 192, 21, width - 217, 51, 37, C.ink, true);
     residentCardText(ctx, profile, `工厂岗位  ${workers.length}/${slots}`, 192, 84, width - 217, 42, 29, C.muted, true);
     const operation = card(v.profile + v.gap, v.status, "panel_card_fern");
-    residentCardText(ctx, operation, "守夜追加", 22, 11, 235, 44, 27, C.ink, true);
+    residentCardText(ctx, operation, "守村追加", 22, 11, 235, 44, 27, C.ink, true);
     ctx.ui.iconValue(operation, "icon_coin", `+${amount(economy(state).sewing, true)}`,
         292, 11, width - 313, 44, C.green, 30);
-    residentCardText(ctx, operation, "守夜成功后结算", 22, 62, width - 44, 38, 25, C.muted);
+    residentCardText(ctx, operation, "守村成功后结算", 22, 62, width - 44, 38, 25, C.muted);
     const staffing = card(v.profile + v.status + 2 * v.gap, v.workers);
     const first = workers[0];
     const status = first ? `在岗 · ${first.name}${workers.length > 1 ? `等 ${workers.length} 人` : ""}` : "暂无在岗村民";
@@ -55,7 +55,7 @@ export function drawFactoryPanel(ctx: PanelContext, state: GameState, page: Pane
     ctx.ui.coinCost(box, state, cost, UI.inset + 41, footer + 3, 195, 55);
     const upgrade = ctx.ui.button(box, "升级电子厂", box.width - UI.inset - 272, footer, 272, () => {
         const nextSlots = sewingSlots(level + 1);
-        const contribution = level % SEWING.nightUpgradeLevels === 0 ? "每人守夜贡献 +1" : "每两级提高每人的守夜贡献";
+        const contribution = level % SEWING.nightUpgradeLevels === 0 ? "每人守村贡献 +1" : "每两级提高每人的守村贡献";
         const detail = nextSlots > slots ? `岗位 ${growthPreview(slots, nextSlots)} · ${contribution}` : contribution;
         ctx.confirmSpend({ title: "升级电子厂", actionText: "确认升级", image: FACTORY_FRAME, detail,
             coins: cost.coins, showBadge: true }, () => ctx.send({ type: "BUILD", kind: "FACTORY" }));

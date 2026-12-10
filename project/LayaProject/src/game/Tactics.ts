@@ -1,15 +1,9 @@
-import { KING_MERCY, TACTIC_SLOTS, tacticDefinition, tacticEffects } from "../config/TacticConfig";
+import { TACTIC_SLOTS, tacticDefinition } from "../config/TacticConfig";
 import { GameState } from "./GameState";
 import { requireRule, spend } from "./VillageStateOps";
 
 export function equippedTactics(s: GameState) { return [s.tactics.equipped, ...(s.tactics.extraSlots ?? [])]; }
 /** 读实时余额，确认面板与提交共用同一修门报价。 */
-export function mercyOffering(s: Pick<GameState, "coins" | "wave">) {
-    const spec = tacticEffects(s.wave?.rhythm).mercy;
-    const coins = Math.max(spec.minimumCoins, Math.ceil(s.coins * spec.offeringPercent / 100));
-    return { coins, reason: s.coins < coins ? `修门至少需要 ${KING_MERCY.minimumCoins} 尔币` : null };
-}
-/** 取得卡片才揭晓战技，列表与说明书共用。 */
 export function tacticRevealed(s: GameState, id: string): boolean {
     return s.tactics.learned.includes(id);
 }

@@ -15,7 +15,7 @@ export function shopOffer(state: GameState, id: ItemId) {
 }
 
 export function gateKitUnavailable(state: GameState) {
-    if (state.phase !== "DAY" || !featureUnlocked(state.legacy.bestNight, "backpack")) return "白天才可在背包使用";
+    if (state.phase !== "DAY" || !featureUnlocked(state.legacy.bestNight, "backpack")) return "备战时才可在背包使用";
     return state.gate >= gateCapacity(state) ? "城门已完好" : null;
 }
 
@@ -30,7 +30,7 @@ export function heroEssenceTargets(state: GameState) {
 }
 
 export function patrolItemUnavailable(state: GameState, id: PatrolItemId) {
-    if (state.phase !== "DAY" || !featureUnlocked(state.legacy.bestNight, "backpack")) return "白天才可在背包使用";
+    if (state.phase !== "DAY" || !featureUnlocked(state.legacy.bestNight, "backpack")) return "备战时才可在背包使用";
     if (!patrolSkillStars(state, PATROL_MODE.spin)) return "请先抽到淡紫儿飞速旋转";
     if (id === LIANG_INDULGENCE.id) return state.patrol.radiusReady ? "下次旋甩已扩大砸地范围" : null;
     if (state.patrol.rationReady) return "下次旋甩已获鼓舞";
@@ -40,6 +40,6 @@ export function patrolItemUnavailable(state: GameState, id: PatrolItemId) {
 }
 
 export function rewardDiceUnavailable(state: GameState) {
-    if (state.phase !== "DAY" || !featureUnlocked(state.legacy.bestNight, "backpack")) return "白天才可在背包使用";
-    return state.rewardDie === undefined ? null : "下场守夜的骰子点数已确定";
+    if (state.phase !== "DAY" || !featureUnlocked(state.legacy.bestNight, "backpack")) return "备战时才可在背包使用";
+    return state.rewardDie === undefined ? null : "下场防守的骰子点数已确定";
 }

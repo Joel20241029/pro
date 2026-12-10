@@ -5,7 +5,7 @@ export const ERNAN = {
     portrait: "ernan_portrait",
     spritePrefix: "hero_ernan",
     attackName: "甩板面",
-    lore: "二楠幼年逃荒来到文明里村，长大后在村里开了家板面馆。二楠做面，旭勇送面。守夜时他也不歇灶，见怪扎堆就喊一声：「这碗加辣！」",
+    lore: "二楠幼年逃荒来到文明里村，长大后在村里开了家板面馆。二楠做面，旭勇送面。守村时他也不歇灶，见怪扎堆就喊一声：「这碗加辣！」",
     recruitment: { waves: 20, coins: 166 },
     // 单次低伤害，靠整夜出勤与有限溅射补足。接触落在出手序列的第三格。
     damage: 9, walkSpeed: 48, windupRange: 100, hitRange: 116, sweepCos: .5,

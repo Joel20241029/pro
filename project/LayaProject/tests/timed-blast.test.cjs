@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const read = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
-const { BLAST_TACTIC, DEFAULT_TACTIC, SUMMON_TACTIC, TIMED_BLAST, tacticCooldownTicks, tacticDefinition } = read('config/TacticConfig');
+const { BLAST_TACTIC, DEFAULT_TACTIC, DRAGON_POISON_TACTIC, TIMED_BLAST, tacticCooldownTicks, tacticDefinition } = read('config/TacticConfig');
 const { BattleSimulation } = read('game/BattleSimulation');
 const { enemyPoint, onBattleRoad, PATH_LENGTH } = read('game/BattleRoad');
 const { createGame, applyCommand } = read('game/VillageRules');
@@ -10,6 +10,8 @@ const { tacticRevealed } = read('game/Tactics');
 const { GameSession } = read('game/GameSession');
 const { SaveStore } = read('storage/SaveStore');
 const { CombatPresentation } = read('view/CombatPresentation');
+const { GameLayout } = read('view/GameLayout');
+const { FEEDBACK } = read('view/config/FeedbackConfig');
 
 function state(waves = 50) {
     const s = createGame(52);
@@ -60,11 +62,11 @@ test('blast purchase uses twenty current wins and reordered learned skills remai
     s.completed = 20; s.day = 21;
     applyCommand(s, { type: 'TACTIC_LEARN', id: BLAST_TACTIC });
     assert.equal(s.coins, 108);
-    s.tactics.learned.push(SUMMON_TACTIC);
-    assert(tacticRevealed(s, SUMMON_TACTIC));
-    applyCommand(s, { type: 'TACTIC_EQUIP', id: SUMMON_TACTIC });
-    assert.equal(s.tactics.equipped, SUMMON_TACTIC);
-    assert(!tacticRevealed(state(20), SUMMON_TACTIC));
+    s.tactics.learned.push(DRAGON_POISON_TACTIC);
+    assert(tacticRevealed(s, DRAGON_POISON_TACTIC));
+    applyCommand(s, { type: 'TACTIC_EQUIP', id: DRAGON_POISON_TACTIC });
+    assert.equal(s.tactics.equipped, DRAGON_POISON_TACTIC);
+    assert(!tacticRevealed(state(20), DRAGON_POISON_TACTIC));
 });
 
 test('targeting can be cancelled and only a valid road click spends a cast', () => {
@@ -170,4 +172,35 @@ test('the last-step blast hits a moving enemy before gate damage and survives as
     const visuals = new CombatPresentation();
     visuals.sync(b, b.feedback);
     assert(visuals.deathPose(0)); assert(visuals.takeDefeatCue()); assert.equal(visuals.shots.size, 0);
+});
+
+test('blast throws only hit ordinary enemies outward and preserves the original combat feet', () => {
+    const s = createGame(52);
+    applyCommand(s, { type: 'NIGHT' });
+    const b = new BattleSimulation(s), visuals = new CombatPresentation();
+    const layout = new GameLayout({ windowWidth: 390, windowHeight: 844, statusBarHeight: 30 },
+        { top: 35, bottom: 66, left: 300, right: 380, width: 80, height: 31 });
+    layout.battlePerspective = true;
+    const live = enemy(0, 'enemy_raider', 270, 50), defeated = enemy(1, 'enemy_raider', 310, 0);
+    const outside = enemy(2, 'enemy_raider', 45, 50), boss = enemy(3, 'enemy_chief', 275, 50);
+    b.enemies = [live, outside, boss];
+    const at = { x: 360, y: enemyPoint(live).y - 20 }, original = enemyPoint(defeated);
+    visuals.sync(b, [{ type: 'blast', at, hurt: [live, defeated, boss], tick: 0 }]);
+    const spec = FEEDBACK.blastScatter;
+    visuals.advance(spec.airSeconds / 2);
+    assert(visuals.blastScatter(live.seq, layout).y > 0);
+    assert.equal(visuals.blastScatter(live.seq, layout).air.lift, spec.lift);
+    assert.equal(visuals.blastScatter(outside.seq, layout), undefined);
+    assert.equal(visuals.blastScatter(boss.seq, layout), undefined);
+    assert.deepEqual(visuals.deathPositions.get(defeated.seq), original);
+    assert.deepEqual(visuals.deathPose(defeated.seq), { scaleY: 1, alpha: 1 });
+    live.progress += 25;
+    visuals.advance(spec.airSeconds / 2 + spec.settleSeconds / 2);
+    assert.equal(visuals.blastScatter(live.seq, layout).air, undefined);
+    assert(visuals.deathPose(defeated.seq).alpha < 1);
+    visuals.advance(spec.settleSeconds);
+    assert.equal(visuals.blastScatter(live.seq, layout), undefined);
+    assert.equal(visuals.deathPose(defeated.seq), undefined);
+    assert.equal(live.progress, 295);
+    assert.deepEqual(visuals.deathPositions.get(defeated.seq), original);
 });

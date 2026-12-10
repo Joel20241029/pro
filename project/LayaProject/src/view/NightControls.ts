@@ -52,8 +52,7 @@ export class NightControls {
         this.buttons = tactics.map((tactic, i) => {
             const size = row.size, ratio = size / main.size;
             const x = row.centers[i] - size / 2;
-            const act = tactic.effect === "KING_MERCY" ? () => panels.open({ type: "mercyConfirm" }) : () => game.bell(tactic.id);
-            const heart = ui.button(this.node, "", x, row.y, size, act, C.gold, size);
+            const heart = ui.button(this.node, "", x, row.y, size, () => game.bell(tactic.id), C.gold, size);
             heart.name = `button:${tactic.name}`;
             const face = heart.getChildByName("buttonFace") as Laya.Sprite;
             face.graphics.clear();
@@ -79,20 +78,16 @@ export class NightControls {
     update() {
         const battle = this.game.battle;
         if (!battle) return;
-        const hand = battle.handSpeed;
-        const active = !battle.outcome && (battle.bellTicks > 0 || hand !== null);
+        const active = !battle.outcome && battle.bellTicks > 0;
         const stateText = this.game.pauses.size ? "已暂停 · " : this.game.patrolAiming ? "瞄准中 · " : "";
         this.status.text = `${stateText}场上 ${amount(battle.enemies.length, true)} · 待来 ${amount(battle.pendingCount, true)}`;
         for (const button of this.buttons) {
             const { tactic, heart, skin, icon, note, ring } = button;
             const ringing = active && battle.tactic?.id === tactic.id;
             const left = battle.usesLeftFor(tactic);
-            const mercy = tactic.effect === "KING_MERCY";
-            const waves = mercy ? this.game.state!.tactics.mercyCooldown?.wavesLeft ?? 0 : 0;
             const cooldown = battle.cooldownFor(tactic.id);
             const cooling = !ringing && left !== 0 && cooldown > 0;
-            const tapping = ringing ? hand : null;
-            const clock = ringing && !tapping ? "active" : cooling ? "cooldown" : null;
+            const clock = ringing ? "active" : cooling ? "cooldown" : null;
             const ticks = ringing ? battle.bellTicks : cooling ? cooldown : 0;
             const seconds = Math.ceil(ticks * RULE.step / this.game.battleSpeed);
             const enabled = this.game.canCast(tactic.id);
@@ -105,9 +100,9 @@ export class NightControls {
                 button.muted = muted;
             }
             const blast = tactic.effect === "TIMED_BLAST";
-            note.text = tapping ? "连点中" : blast && this.game.blastAiming ? "点路面" :
+            note.text = blast && this.game.blastAiming ? "点路面" :
                 ringing ? `${blast ? "引爆" : "生效"} ${seconds}秒` :
-                left === 0 ? "本夜已用完" : waves ? `再守 ${waves} 波` :
+                left === 0 ? "本场已用完" :
                 cooling ? (left === null ? `冷却 ${seconds}秒` : `余${left}次 · ${seconds}秒`) :
                 this.game.pauses.size ? "暂停中" : active ? "待机" : left === null ? "就绪" : `剩 ${left} 次`;
             if (button.shownTicks === ticks && button.shownClock === clock) continue;

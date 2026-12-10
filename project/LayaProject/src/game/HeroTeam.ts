@@ -43,7 +43,7 @@ export function heroUpgradeQuote(state: GameState, id: HeroChoice) {
     const rhythm = state.wave?.rhythm ?? CURRENT_WAVE_RHYTHM;
     const attack = heroAttackAt(id, level, rhythm), nextAttack = heroAttackAt(id, level + 1, rhythm), cost = upgradeCost("HERO", level);
     const canRepresentUpgrade = Number.isSafeInteger(level + 1) && Number.isSafeInteger(nextAttack) && Number.isSafeInteger(cost.coins);
-    const reason = state.phase !== "DAY" ? "请在白天升级" :
+    const reason = state.phase !== "DAY" ? "请在备战时升级" :
         !canRepresentUpgrade ? "升级数值已达安全范围" : upgradeUnavailableReason(state, cost);
     return { level, attack, nextAttack: canRepresentUpgrade ? nextAttack : undefined, cost, reason };
 }

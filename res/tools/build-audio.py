@@ -191,7 +191,7 @@ def delivery_splash_samples(score):
     return samples
 
 
-def hero_draw_samples(score):
+def short_cue_samples(score):
     rate, duration = score['sampleRate'], score['durationSeconds']
     recipe = score['synthesis']
     rng = random.Random(recipe['seed'])
@@ -217,7 +217,7 @@ def hero_draw_samples(score):
             elif voice == 'bubble':
                 signal = math.sin(phase) + .21 * math.sin(phase * 2) + .25 * filtered
             else:
-                raise ValueError(f'Unknown hero draw audio voice: {voice}')
+                raise ValueError(f'Unknown short cue voice: {voice}')
             envelope = min(1, i / (rate * .003)) * (1 - progress) ** note['decay']
             samples[start + i] += signal * envelope * note['gain']
     return samples
@@ -265,16 +265,22 @@ if tracks[0]['bytes'] > 120_000:
 if sum(track['bytes'] for track in tracks[1:]) > 80_000:
     raise ValueError('Battle and interface audio exceeded the approved 80 KB target')
 # Three short village draw cues have a separate 12 KB cap. The existing audio cap still guards the original tracks.
-hero_draw = [build(f'hero_draw_{cue}', hero_draw_samples) for cue in ('flush', 'pop', 'reveal')]
+hero_draw = [build(f'hero_draw_{cue}', short_cue_samples) for cue in ('flush', 'pop', 'reveal')]
 if sum(track['bytes'] for track in hero_draw) > 12_000:
     raise ValueError('Hero draw audio exceeded the 12 KB target')
 tracks.extend(hero_draw)
+# 521 的带刹车机械转动约 2.64 秒，另有两个短结果提示。单独控制新增首包体积。
+game521 = [build(f'game521_{cue}', short_cue_samples) for cue in ('spin', 'jackpot', 'miss')]
+if sum(track['bytes'] for track in game521) > 18_000:
+    raise ValueError('521 audio exceeded its 18 KB target')
+tracks.extend(game521)
 report = {'tracks': tracks, 'bytes': sum(track['bytes'] for track in tracks)}
 (root / 'audio/manifest.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
 if args.sync:
-    package = root.parent / 'project/LayaProject/assets/resources'
+    # 微信运行时从 resources/music 读取全部声音，bundle 只描述音效的使用场景。
+    package = root.parent / 'project/LayaProject/assets/resources/music'
     for track in tracks:
-        destination = package / track['bundle'] / track['packageFile']
+        destination = package / track['packageFile']
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root / track['runtimeFile'], destination)
 print(json.dumps(report, ensure_ascii=False))

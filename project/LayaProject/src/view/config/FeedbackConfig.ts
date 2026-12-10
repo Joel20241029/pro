@@ -6,6 +6,8 @@ export const FEEDBACK = {
     hitShake: { seconds: .10, pixels: 4.2, cycles: 1.5 },
     // 英雄命中沿出手方向后挫，普通怪与首领分别限幅。纯表现位移使用 720 逻辑像素。
     heroRecoil: { seconds: .30, peakSeconds: .065, commonPixels: 34, bossPixels: 19, auraShare: .62 },
+    // 脚下有惊喜的普通怪飞散。720 画布像素和可暂停表现秒，仅控制身体弧线和落地收尾。
+    blastScatter: { distance: 118, lift: 54, tilt: 55, airSeconds: .43, settleSeconds: .27 },
     // 电棍命中的躯干闪电使用表现秒，独立于怪物的麻痹时间和箭击帧长。
     electricImpactSeconds: .25,
     // 淡紫落地对实际命中的怪单独加重反馈，720 画布像素，不参与塔弹或伤害计算。
@@ -26,13 +28,10 @@ export const FEEDBACK = {
     impactScale: 2.5,
     // 共享命中帧 5 帧，保持箭塔、巡防和战技的原有时长。尺寸为 720 画布逻辑像素。
     impact: { fps: 24, frameCount: 5 },
-    // 连点与怜悯复用石弹帧。终场连点或巡防命中结束后留出渲染缓冲，再打开胜负面板。
-    tacticBurst: { bodySizeScale: 1.12 },
+    // 终场命中后留出渲染缓冲，再打开胜负面板。
     finalImpactSeconds: .28,
     // 最后一只怪物淡出后，胜利结算前保留的空场时间（真实表现秒）。
     victoryClearSeconds: .18,
-    // 周博回血的红十字挂在受影响怪物头顶，按表现时间向上浮起并淡出。
-    loveHeal: { seconds: .9, lift: 18, size: 28, stroke: 6, red: "#ff3943" },
     // 头顶状态并排占位，以逻辑画布像素计。间距按最宽的毒标留白，普通怪和首领共用同一显示尺寸。
     enemyStatus: { spacing: 34, lift: 24 },
     poisonMark: { size: 32 },

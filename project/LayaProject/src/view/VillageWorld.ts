@@ -59,11 +59,11 @@ import { DELIVERY_SCOOTER_TIP, HOUSE_TIP_NAMES } from "./config/AnchoredTipConfi
 import { HUD, LAYOUT } from "./config/HudConfig";
 import { WORLD_ART } from "./config/WorldArtConfig";
 import { TowerRageEffects } from "./TowerRageEffects";
+import { TowerOvertimeEffects } from "./TowerOvertimeEffects";
 import { TowerDisruptEffects } from "./TowerDisruptEffects";
 import { GateShieldEffects } from "./GateShieldEffects";
 import { WorldInteraction, WorldItem } from "./WorldInteraction";
 import { ProjectileVisuals } from "./ProjectileVisuals";
-import { SummonChargeVisuals } from "./SummonChargeVisuals";
 import { PATROL_ACTOR_HEIGHT, PatrolVisuals } from "./PatrolVisuals";
 import { COMMITTEE_FLAG, COMMITTEE_FLAGPOLE, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, RESIDENT_ART_DEPTH, RESIDENT_ART_SCALE } from "./config/VillageSceneConfig";
 import { PATROL } from "../config/PatrolConfig";
@@ -79,7 +79,7 @@ const ESSENCE_CUE = { riseSeconds: .72, arrowSize: 64, riseDistance: 55 } as con
 /** 英雄的白天台词独立于村民。触发间隔按前台表现秒，仅在村内南侧驻足说话，给城门血条留空。 */
 const HERO_SPEECH = {
     first: 1.8, interval: 12, variance: 7, clearOfGateY: 928,
-    lines: ["白天巡村，晚上守门。", "这对瓶子可不能拿去卖。", "城门挺牢靠，我再转一圈。", "绕完这一圈，就该等天黑了。"]
+    lines: ["平时巡村，来敌就守门。", "这对瓶子可不能拿去卖。", "城门挺牢靠，我再转一圈。", "绕完这一圈，就该等天黑了。"]
 } as const;
 /** 右侧巡村的外卖大王独立选词，跟其他气泡错开。 */
 const DELIVERY_SPEECH = {
@@ -164,23 +164,24 @@ export class VillageWorld {
     private projectiles = new ProjectileMotion();
     private projectileVisuals: ProjectileVisuals;
     private rage: TowerRageEffects;
+    private readonly overtime = new TowerOvertimeEffects(this.world);
     private readonly towerDisrupt = new TowerDisruptEffects(this.world);
     private readonly nanlouVisuals = new NanlouVisuals(this.world, this.art);
     private readonly princessVisuals = new PrincessVisuals(this.world, this.art);
     private readonly floatfaceVisuals = new FloatfaceVisuals(this.world, this.art);
     private readonly tractorVisuals = new TractorVisuals(this.world);
     private shield: GateShieldEffects;
-    private summon: SummonChargeVisuals;
     private lastBattle: BattleSimulation | null = null;
     private lastBattleTick = 0;
     /** 城门受击时的营火警戒动作，时间用场景时钟，不写入战斗或存档。 */
     private backgroundKey = "";
+    private battleScene = false;
     private renderDelta = 0;
     private sceneSeconds = 0;
     private villageMotionSeconds = 0;
     private hitTop = new Laya.Point();
     private hitBottom = new Laya.Point();
-    get hasPatrolImpact() { return this.feedback.hasPatrolImpact || !!this.patrolVisuals?.hasLanding || this.heroVisuals.hasWhirlImpact ||
+    get hasPatrolImpact() { return this.feedback.hasPatrolImpact || !!this.blast?.hasImpact || !!this.patrolVisuals?.hasLanding || this.heroVisuals.hasWhirlImpact ||
         this.deliveryVisuals.hasImpact || this.zhaoVisuals.hasImpact || this.ernanVisuals.hasImpact || this.zhaiyiVisuals.hasImpact ||
         this.erbaiVisuals.hasImpact || this.xuchaoVisuals.hasImpact || this.mingboVisuals.hasImpact; }
     get hasEnemyDeaths() { return this.feedback.deaths.size > 0; }
@@ -189,8 +190,7 @@ export class VillageWorld {
         patrolClicked?: () => void, committeeClicked?: (heroId?: string) => void, factoryClicked?: () => void) {
         this.world.name = "VillageWorld";
         this.rage = new TowerRageEffects(this.world, art);
-        this.shield = new GateShieldEffects(this.world, art);
-        this.summon = new SummonChargeVisuals(this.world, art);
+        this.shield = new GateShieldEffects(this.world);
         this.yardDecor = this.scene.yardDecor.map(({ id, frame, width, displayScale, x, y }) => {
             const node = this.world.addChild(new Laya.Sprite());
             node.name = id;
@@ -335,7 +335,6 @@ export class VillageWorld {
     reset() {
         this.essence = null; this.essenceArrow.visible = false; this.essenceTip.hide();
         this.shield.reset();
-        this.summon.reset();
         this.interaction.cancelPresses();
         this.interaction.clearDepth();
         this.motion = new VillagerMotion(this.walkNavigation, this.scene.stops);
@@ -422,15 +421,16 @@ export class VillageWorld {
         this.hideSpeech(); this.essenceTip.hide();
     }
     hideSpeech() { this.thoughts.current = this.shownThought = null; this.speechTip.hide(); }
-    drawScenery(night: boolean) {
-        const key = night ? "night" : "day";
+    drawScenery(battleScene: boolean, darkTint: boolean) {
+        this.battleScene = battleScene;
+        const key = battleScene ? (darkTint ? "battle-night" : "battle-day") : "village";
         if (this.backgroundKey === key)
             return;
         this.backgroundKey = key;
         this.scenery.destroyChildren();
         this.scenery.graphics.clear();
         const { mapTop, gateY, footerTop, height } = this.layout;
-        const tint = night ? WORLD_ART.nightTint : WORLD_ART.dayTint;
+        const tint = darkTint ? WORLD_ART.nightTint : WORLD_ART.dayTint;
         const frame = WORLD_ART.terrain;
         const texture = this.art.get(frame), terrain = this.art.contentBounds(frame);
         const uv = texture.uv, uvPerRow = (uv[5] - uv[1]) / terrain.sourceSize.h;
@@ -461,7 +461,7 @@ export class VillageWorld {
         }
         const shadow = WORLD_ART.shadow;
         for (const prop of this.scene.props) {
-            if (night && DAY_ONLY_PROPS.has(prop.id)) continue;
+            if (battleScene && DAY_ONLY_PROPS.has(prop.id)) continue;
             if (prop.ground || prop.id.startsWith("wall:") || prop.id.startsWith("deco:")) continue;
             const ground = prop.id.startsWith("tower:") ? WORLD_ART.buildingGround.tower
                 : DAY_ONLY_PROPS.has(prop.id) ? WORLD_ART.buildingGround.house : null;
@@ -483,9 +483,9 @@ export class VillageWorld {
             image.alpha = shadow.alpha;
         }
     }
-    advance(delta: number, frozen: boolean): boolean {
+    advance(delta: number): boolean {
         const s = this.game.state;
-        const advancing = !frozen && !this.game.pauses.size;
+        const advancing = !this.game.pauses.size;
         const daylight = s?.phase === "DAY" || s?.phase === "DAWN";
         const presentationRate = !daylight && this.game.presentationBattle?.fixedMovement ? NIGHT_PACE.presentationRate : 1;
         const visualTime = Math.min(RULE.frameCap, Math.max(0, delta)) * presentationRate * (this.game.patrolAiming ? PATROL.spin.aimSpeedRatio : 1);
@@ -573,7 +573,7 @@ export class VillageWorld {
     render(panelOpen: boolean, houseTipOpen = false) {
         this.feedbackFrame = Laya.timer.currFrame;
         const s = this.game.state, battle = this.game.battle;
-        const night = this.backgroundKey === "night";
+        const battleScene = this.battleScene;
         const presentation = this.game.presentationBattle;
         const toss = presentation?.nanlouToss;
         const charm = presentation?.princessCharm;
@@ -604,16 +604,16 @@ export class VillageWorld {
         this.hearts.forEach(n => { n.visible = false; n.alpha = 1; n.scale(1, 1); n.pos(0, 0); });
         this.cryIcon.visible = false;
         this.essenceArrow.visible = false;
-        this.residentCuesBlocked = night || panelOpen || houseTipOpen || this.game.pauses.size > 0 || s?.phase !== "DAY";
+        this.residentCuesBlocked = battleScene || panelOpen || houseTipOpen || this.game.pauses.size > 0 || s?.phase !== "DAY";
         if (this.residentCuesBlocked) { this.hideSpeech(); this.heroTip.hide(); this.deliveryTip.hide(); this.crying.dismiss(); }
         if (s?.phase !== "DAY" && this.essence) { this.essence = null; this.essenceTip.hide(); }
         const depth = this.props.slice();
         for (const item of this.yardDecor) {
-            item.node.visible = !!s && !night;
+            item.node.visible = !!s && !battleScene;
             if (item.node.visible) depth.push(item);
         }
         const booth = this.props.find(item => item.id === PATROL_PROP)!;
-        booth.node.visible = !!s && !night;
+        booth.node.visible = !!s && !battleScene;
         booth.node.mouseEnabled = booth.node.visible && s?.phase === "DAY" && !panelOpen;
         const spin = battle?.patrol?.spin, countdown = this.patrolCountdown;
         countdown.visible = !!spin?.countdownEntry && !battle?.outcome && !panelOpen && !this.game.pauses.size &&
@@ -664,15 +664,16 @@ export class VillageWorld {
             this.heroSkills.update(null, this.layout, [], 0);
             this.zhaoVisuals.update(null, this.layout, [], 0, false, false);
             this.rage.update(null, []);
+            this.overtime.update(null, [], []);
             this.towerDisrupt.update(null, []);
             this.shield.reset();
             depth.sort(compareDepth).forEach((p, i) => p.node.zIndex = i);
             this.interaction.clearDepth();
-            return false;
+            return;
         }
         for (const p of this.props) {
             if (p.id.startsWith("tower:") && !this.scene.pads[Number(p.id.split(":")[1])]) continue;
-            if (DAY_ONLY_PROPS.has(p.id)) p.node.visible = !night;
+            if (DAY_ONLY_PROPS.has(p.id)) p.node.visible = !battleScene;
             if (p.id === HERO_COMMITTEE_PROP || p.id === FACTORY_PROP) p.node.mouseEnabled = s.phase === "DAY" && !panelOpen;
             let kind: BuildingLook | null = null, level = 0, damaged = false, facing = 1;
             let flag: TowerFlag | undefined;
@@ -688,7 +689,8 @@ export class VillageWorld {
             else if (p.id.startsWith("tower:")) {
                 p.node.visible = !this.game.heroTrialActive;
                 const index = Number(p.id.split(":")[1]);
-                const t = (presentation?.road === this.road ? presentation.base.towers : s.towers)[index];
+                // 最后一击仍沿用战斗塔位，回村后显示当前已提交的塔。
+                const t = (battleScene && presentation?.road === this.road ? presentation.base.towers : s.towers)[index];
                 p.node.texture = t.kind ? null : this.art.get("building_tower_pad");
                 const scale = this.scene.towerScales[index] * (t.kind ? 1 : TOWER_VIEW.emptyScale);
                 p.node.scale(scale, scale);
@@ -743,9 +745,12 @@ export class VillageWorld {
         this.freshBuildingVillage = false;
         this.walkAnimation.retain(new Set(this.motion.visiblePeople.map(p => p.id)));
         const gate = this.props.find(p => p.id === "building:gate")!;
-        if (!night && this.art.ready("village")) this.motion.visiblePeople.forEach((p, i) => {
+        let outdoorAdults = 0;
+        if (!battleScene && this.art.ready("village")) this.motion.visiblePeople.forEach((p, i) => {
             const n = this.people[i], pose = this.motion.get(p.id);
-            n.visible = !pose.insideTower && !pose.insideFactory;
+            if (pose.insideTower || pose.insideFactory) return;
+            if (isWorkingAdult(p) && ++outdoorAdults > RESIDENT_DISPLAY.outdoorAdults) return;
+            n.visible = true;
             n.mouseEnabled = true;
             n.name = `person:${p.id}`;
             const model = villagerModel(p), walkingClip = pose.clip.endsWith("_walk");
@@ -772,7 +777,7 @@ export class VillageWorld {
                 badge.pos(bounds.x + (bounds.width - size * (facing.mirror ? -1 : 1)) / 2, bounds.y - size - FACTORY_YARD.wrenchGap);
                 badge.scaleX = facing.mirror ? -1 : 1;
             }
-            if (!night && p.quality !== "COMMON" && n.visible) {
+            if (!battleScene && p.quality !== "COMMON" && n.visible) {
                 const { plane, disc } = this.qualityRings[i], ring = WORLD_ART.qualityRing, width = ring.width * scale;
                 const ringFrame = ring.frames[p.quality];
                 if (disc.name !== ringFrame) {
@@ -795,7 +800,7 @@ export class VillageWorld {
                 heart.pos(n.pivotX, n.pivotY - WEDDING.headOffset - WEDDING.rise * elapsed / WEDDING.heartSeconds);
                 heart.scale((facing.mirror ? -1 : 1) * pulse, pulse);
             }
-            if (n.visible) depth.push({ id: n.name, y: pose.y, node: n, ground: night, personId: night ? undefined : p.id });
+            if (n.visible) depth.push({ id: n.name, y: pose.y, node: n, ground: battleScene, personId: battleScene ? undefined : p.id });
         });
         const essence = this.essence;
         this.essenceTip.alpha = this.residentCuesBlocked ? 0 : 1;
@@ -834,7 +839,7 @@ export class VillageWorld {
             this.cryIcon.visible = true;
         }
         if (battle && this.art.ready("night")) {
-            const ringing = !battle.outcome && battle.bellTicks > 0 && (battle.tactic?.effect === "ATTACK_SPEED" || battle.tactic?.effect === "MULTI_TARGET");
+            const ringing = !battle.outcome && battle.bellTicks > 0 && battle.tactic?.effect === "MULTI_TARGET";
             if (ringing) {
                 this.bellAura.visible = true;
                 // 相位只跟随战斗 tick，暂停和打开面板时冻结。光圈沿用所在塔排的表现倍率。
@@ -851,7 +856,8 @@ export class VillageWorld {
         }
         if (presentation && this.art.ready("night")) {
             const mindTime = presentation.mindLocked ? presentation.tick * RULE.step : undefined;
-            const living = presentation.outcome ? presentation.enemies.filter(enemy => this.feedback.patrolImpactAge(enemy.seq) !== undefined) : presentation.enemies;
+            const living = presentation.outcome ? presentation.enemies.filter(enemy =>
+                this.feedback.patrolImpactAge(enemy.seq) !== undefined || this.feedback.blastScatter(enemy.seq, this.layout)) : presentation.enemies;
             const visibleEnemies = [...living.map(enemy => ({ enemy, mindTime })),
                 ...Array.from(this.feedback.deaths.values(), ({ enemy }) => ({ enemy, mindTime: undefined as number | undefined }))];
             this.reserveEnemies(visibleEnemies.length);
@@ -860,6 +866,9 @@ export class VillageWorld {
                 const screen = projectBattlePoint(this.layout, at), y = screen.y;
                 const verticalScale = this.layout.worldY(at.y + 1) - y;
                 const ahead = enemyPoint({ ...e, progress: e.progress + 1 });
+                const mirror = !e.floatface && !e.tractor && this.art.enemyMirror(e.kind, battleScreenX(this.layout, ahead.x, ahead.y) - screen.x);
+                const scatter = this.feedback.blastScatter(e.seq, this.layout);
+                const scatterAir = scatter?.air;
                 const heroImpact = this.feedback.heroImpact(e.seq, verticalScale);
                 const electric = { paralyzed: e.hp > 0 && paralyzed(e, presentation.tick), age: heroImpact?.electric ? heroImpact.age : undefined };
                 const zhaiyi = !presentation.outcome && e.hp > 0 && (presentation.zhaiyi || e.zhaiyiWeakness) ? {
@@ -868,19 +877,20 @@ export class VillageWorld {
                 } : undefined;
                 n.visible = true;
                 n.name = `enemy:${e.seq}`;
-                this.enemyVisuals[i].draw(e.kind, e.appearanceSeed, e.walkDistance,
-                    !e.floatface && !e.tractor && this.art.enemyMirror(e.kind, battleScreenX(this.layout, ahead.x, ahead.y) - screen.x),
+                this.enemyVisuals[i].draw(e.kind, e.appearanceSeed, e.walkDistance, mirror,
                     this.feedback.flashing(e.seq), this.feedback.deathPose(e.seq), this.feedback.hitShake(e.seq), mindTime,
-                    this.feedback.zhouLoveCue(e.seq), e.hp > 0 && presentation.isPoisoned(e.seq), this.feedback.burstAge(e.seq),
+                    e.hp > 0 && presentation.isPoisoned(e.seq),
                     e.hp > 0 && e.slowTicks > 0 && this.feedback.frosted(e.seq),
                     this.feedback.patrolImpactAge(e.seq), e.hp > 0 && e.zhaoLift ?
-                        zhaoLiftPose(e, presentation.tick - 1, this.layout) : this.feedback.patrolAir(e.seq),
+                        zhaoLiftPose(e, presentation.tick - 1, this.layout) : scatterAir ?
+                            { ...scatterAir, degrees: mirror ? -scatterAir.degrees : scatterAir.degrees } : this.feedback.patrolAir(e.seq),
                     heroImpact?.delivery || heroImpact?.electric ? undefined : heroImpact?.age,
                     electric.paralyzed || electric.age !== undefined ? electric : undefined, e.hp > 0 && spiced(e, presentation.tick), zhaiyi,
                     e.hp > 0 && deliveryEnemySlow(e, presentation.tick) > (e.slowTicks > 0 ? e.slow : 0),
                     this.feedback.spiceFlashAge(e.seq), battleActorScale(this.layout, at.y), enemyAction(e));
                 const recoil = this.feedback.patrolRecoil(e.seq, verticalScale);
-                n.pos(screen.x + (recoil?.x ?? 0) + (heroImpact?.x ?? 0), y + (recoil?.y ?? 0) + (heroImpact?.y ?? 0));
+                n.pos(screen.x + (scatter?.x ?? ((recoil?.x ?? 0) + (heroImpact?.x ?? 0))),
+                    y + (scatter?.y ?? ((recoil?.y ?? 0) + (heroImpact?.y ?? 0))));
                 depth.push({ id: n.name, y: n.y, node: n });
                 const held = toss && !presentation.outcome && this.nanlouVisuals.hold(e, toss, n);
                 if (held) depth.push(held);
@@ -901,15 +911,15 @@ export class VillageWorld {
         // Laya 3.4 的 zIndex 决定渲染顺序；world 为 stackingRoot，不让深度排序覆盖 HUD/弹窗。
         const towerVisuals = this.props.filter(p => p.id.startsWith("tower:")).map(p => ({ node: p.node, visual: p.visual! }));
         const rageDepth = this.rage.update(battle, towerVisuals);
+        const overtimeDepth = this.overtime.update(this.art.ready("night") ? battle : null, towerVisuals, this.scene.towerFacing);
         const disruptDepth = this.towerDisrupt.update(this.art.ready("night") ? battle : null, towerVisuals);
         const tractorDepth = this.tractorVisuals.update(battle, this.layout, towerVisuals, { node: gate.node, visual: gate.visual! });
         const shieldDepth = this.shield.update(battle, { node: gate.node, visual: gate.visual! }, this.layout, events);
-        const summonDepth = this.summon.update(presentation, this.layout, events, this.feedback.time);
         const presentedSpin = presentation?.patrol?.spin;
         // 旧夜仍用原房门坐标投影行进路线，战斗画面上的房屋统一隐藏。
         const legacyBooth = presentedSpin && !presentedSpin.countdownEntry ? booth.node : undefined;
         const patrolDepth = this.patrolVisuals.update(presentation, this.layout, events, this.feedback.time, panelOpen, legacyBooth);
-        const dayHero = s.phase === "DAY" && !night;
+        const dayHero = s.phase === "DAY" && !battleScene;
         const heroDepth = this.heroVisuals.update(presentation, this.layout, events, this.feedback.time, dayHero && heroAvailable(s, HERO.actorId), !this.residentCuesBlocked);
         const deliveryDepth = this.deliveryVisuals.update(presentation, this.layout, events, this.feedback.time,
             this.feedback.presentationTick, dayHero && heroAvailable(s, DELIVERY_HERO.actorId), !this.residentCuesBlocked);
@@ -950,9 +960,8 @@ export class VillageWorld {
                 this.deliveryVisuals.body, this.zhaoVisuals.body, this.ernanVisuals.body,
                 this.zhaiyiVisuals.body, this.erbaiVisuals.body, this.xuchaoVisuals.body, this.longlongVisuals.body]);
         }
-        [...depth, ...zhaoDepth, ...rageDepth, ...disruptDepth, ...tractorDepth, ...shieldDepth, ...summonDepth, ...patrolDepth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth, ...xuchaoDepth, ...longlongDepth, ...zhouboDepth, ...mingboDepth, ...mengzhaoyiDepth, ...skillDepth]
+        [...depth, ...zhaoDepth, ...rageDepth, ...overtimeDepth, ...disruptDepth, ...tractorDepth, ...shieldDepth, ...patrolDepth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth, ...xuchaoDepth, ...longlongDepth, ...zhouboDepth, ...mingboDepth, ...mengzhaoyiDepth, ...skillDepth]
             .sort(compareDepth).forEach((p, i) => p.node.zIndex = i);
         this.interaction.update((dayHero ? [...depth, ...heroDepth, ...deliveryDepth, ...songLeiDepth, ...zhaoDepth, ...ernanDepth, ...zhaiyiDepth, ...erbaiDepth, ...xuchaoDepth, ...longlongDepth, ...zhouboDepth, ...mingboDepth, ...mengzhaoyiDepth] : depth).sort(compareDepth));
-        return events.some(event => event.type === "mercy");
     }
 }

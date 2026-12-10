@@ -95,13 +95,14 @@ export const VILLAGE_BUILDING_HEIGHTS: Record<string, number> = {
 export const COMMITTEE_FLAG = { clip: "motion_committee_flag", x: 134.164, y: -7.907, width: 52.8, height: 47.2 } as const;
 /** 固定旗杆和旗面共用村委会的排序，旗杆只占一张图。 */
 export const COMMITTEE_FLAGPOLE = { frame: "village_committee_flagpole", x: 124.034, y: 3.349, width: 16, height: 111.2 } as const;
-/** 参考地图的上班门口、纯表现时间以及在岗标记。所有时间用画面秒，不影响守夜奖金。 */
+/** 工厂入口、入场间隔与在岗标记，用于地图表现。 */
 export const FACTORY_YARD = {
     // 厂门中线在门面原画 x≈37/188，换算至 150 宽基础画面，距离房身中心约 45。
-    doorX: 500, doorOffsetX: -45, doorClearance: 13, firstDepartureGap: .74, doorwayGap: .8,
-    indoorMinimum: 9, indoorVariance: 7, outdoorMinimum: 4, outdoorVariance: 4,
+    doorX: 500, doorOffsetX: -45, doorClearance: 13, doorwayGap: .8,
     wrenchSize: 23, wrenchGap: 6
 } as const;
+/** 佟楼门槛在 124 宽画面中心偏右约 3 像素。补位行人的足点放在导航占地边缘之外。 */
+export const RESIDENCE_DOOR = { offsetX: 3, clearance: 8 } as const;
 /** 房屋放大以脚点为中心。紧凑屏优先为城墙及同侧下排留出净空。 */
 export const VILLAGE_HOUSE_SCALE = { normal: 1.2, rowGap: 8, gateGap: 12 } as const;
 /** 直道村庄把前后两排建筑沿外侧布置，常规屏在旧 1.2 倍画面基础上加大四分之一。 */
@@ -211,8 +212,10 @@ export const WEDDING = {
     heartSeconds: 2.4, heartSize: 52, headOffset: 48, rise: 3, fadeIn: .2, fadeOut: .5,
     pulse: .08, pulseSeconds: .8
 } as const;
-/** 站点均在占地之外。工作点对应现有最大岗位数，家门仅为表现站点，不新增住宅归属规则。 */
+/** 地图表现站点均在建筑占地之外。 */
+const residence = VILLAGE_PROPS.find(p => p.id === HOUSE_PROP)!;
 export const VILLAGE_STOPS = {
+    residenceDoor: [{ x: residence.x + RESIDENCE_DOOR.offsetX, y: residence.y + RESIDENCE_DOOR.clearance }],
     // 家门与中央休息点跨集合留出间距，避免一个回家、另一个休息时仍站在一起。
     homes: [
         // 左侧站位沿佟楼与巡防建筑前缘排布，右侧避开厂房底座。

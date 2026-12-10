@@ -8,6 +8,8 @@ export interface EnemyDefinition {
 }
 /** 第 7 波的迷絮蒲沿用旧敌种键，供出怪快照、原有扰阵和塔顶蒲絮表现共用。改键会使已有守夜无法读取。 */
 export const CATTAIL_KIND = "enemy_disruptor" satisfies EnemyKind;
+/** 泥壳田螺在新开防守中首次遇到可嘲讽的驻守塔时发动。每只最多选两座，名额用完或失效后不补选。 */
+export const SNAIL_TAUNT = { kind: "enemy_armored", rule: "SNAIL_TAUNT_V1", maxTowers: 2 } as const;
 /** 跃露蛙是自然来敌的移速基准。纽扣兔共用这一敌种的基础属性口径，战斗中再应用独立生命比例。 */
 const FAST_RUNNER = { name: "跃露蛙", brief: "短跳快速突进", hp: 24, speed: 70, gate: 6, cost: 2, weight: 3, unlock: 2, boss: false, summon: false, disrupt: false };
 /** doc/tech/28 已确认5小怪+5首领。旧单位数值保持；野猪为3预算厚血撞门单位。
@@ -18,7 +20,7 @@ const FAST_RUNNER = { name: "跃露蛙", brief: "短跳快速突进", hp: 24, sp
 export const ENEMIES: Record<EnemyKind, EnemyDefinition> = {
     enemy_raider: { name: "田埂史莱姆", brief: "基础来敌", hp: 36, speed: 36, gate: 8, cost: 1, weight: 6, unlock: 1, boss: false, summon: false, disrupt: false },
     enemy_runner: FAST_RUNNER,
-    enemy_armored: { name: "泥壳田螺", brief: "厚血贴地慢行", hp: 160, speed: 22, gate: 18, cost: 5, weight: 2, unlock: 4, boss: false, summon: false, disrupt: false },
+    [SNAIL_TAUNT.kind]: { name: "泥壳田螺", brief: "首次嘲讽最多两座防塔", hp: 160, speed: 22, gate: 18, cost: 5, weight: 2, unlock: 4, boss: false, summon: false, disrupt: false },
     enemy_boar: { name: "撞头芋", brief: "蓄力后沿路冲锋一次", hp: 100, speed: 28, gate: 14, cost: 3, weight: 2, unlock: 6, boss: false, summon: false, disrupt: false },
     [CATTAIL_KIND]: { name: "迷絮蒲", brief: "飘絮降低附近防塔攻速", hp: 96, speed: 28, gate: 12, cost: 4, weight: 1, unlock: 7, boss: false, summon: false, disrupt: true },
     enemy_chief: { name: "南楼大叔", brief: "停步从书包扔出分路的纽扣兔", hp: 480, speed: 18, gate: 40, cost: 12, weight: 0, unlock: 12, boss: true, summon: true, disrupt: false },
@@ -73,9 +75,10 @@ export const TRACTOR_BOSS = {
 } as const;
 
 /** 白天敌情使用当前角色。已开打的夜晚根据快照选择角色和说明。 */
-export function enemyPreview(kind: EnemyKind, floatface: boolean, tractor = floatface) {
+export function enemyPreview(kind: EnemyKind, floatface: boolean, tractor = floatface, snailTaunt = true) {
     if (kind === FLOATFACE_BOSS.kind && floatface) return FLOATFACE_BOSS;
     if (kind === TRACTOR_BOSS.kind && tractor) return TRACTOR_BOSS;
+    if (kind === SNAIL_TAUNT.kind && !snailTaunt) return { ...ENEMIES[kind], art: kind, brief: "厚血贴地慢行" };
     return { ...ENEMIES[kind], art: kind };
 }
 /** 新夜怪物的正常移速和单次撞门伤害。移速以地图单位/实际秒记录，按 1.0.230 首夜无词缀基础节奏减两成；撞门取各敌种开放波的既有伤害。用于全部新夜和首领召唤，旧夜仍按存档曲线。 */

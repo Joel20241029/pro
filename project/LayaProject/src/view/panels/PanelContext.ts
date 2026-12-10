@@ -9,7 +9,7 @@ import { SpriteFrames } from "../SpriteFrames";
 import { UiWidgets } from "../UiWidgets";
 import type { TowerKind } from "../../config/DefenseConfig";
 import type { PanelHelpText } from "../PanelHelp";
-import type { HeroDrawCue } from "../../config/AudioConfig";
+import type { HeroDrawCue, LaohuCue } from "../../config/AudioConfig";
 import type { LaohuRound, LaohuReels } from "../../game/Laohu521";
 /** 二次确认只保存本次操作的展示报价。实际扣费仍由原命令校验和提交。 */
 export type SpendDetails = {
@@ -39,12 +39,15 @@ export type Panel = {
     heroDrawMotion?: { after: number; started?: number; cue?: HeroDrawCue };
     /** 仅在本次打开中展示已揭晓的序号。存档回执仍由抽卡事务保留。 */
     heroRevealedSerial?: number;
+    /** 从测试工具进入的一次大奖演示。关闭后随面板销毁。 */
+    laohuJackpotTest?: true;
     /** 鼠标反馈和滚轮位移只跟随当前面板与已提交的那次结果。 */
-    laohuMotion?: { before: LaohuRound | undefined; from: LaohuReels; started?: number };
+    laohuMotion?: { before: LaohuRound | undefined; from: LaohuReels; started?: number; audioStage?: "spin" | "settled" };
     /** 已停轮的气泡展示秒数，面板或资源栏重绘时续播，仅属于这次打开的面板。 */
     laohuTipElapsed?: number;
     /** 本次点击请求的回执。结算提交并揭晓后消费一次，重新打开面板不补播。 */
     laohuPayout?: { before: LaohuRound | undefined };
+    chickenChest?: { coins: number; elapsed: number; flying: boolean };
     /** 候选高亮只保存在打开的面板，战斗或存档以实际提交结果为准。 */
     preview?: string;
     pendingChoice?: { accepted: (state: GameState) => boolean; back: Panel };
@@ -67,10 +70,11 @@ export type Panel = {
     tabFeedback?: boolean;
     /** 商城打开期间分别保存消耗品与弹药列表的位置。 */
     shopScroll?: [number?, number?, number?];
+    /** 背包页签和杂物列表位置独立于精华选择及普通道具列表。 */
+    backpackPage?: "items" | "loot";
+    lootScroll?: number;
     /** 玩法说明每一页保留各自的阅读位置。 */
     guideScroll?: (number | undefined)[];
-    /** 家谱页签各自保存本次阅读位置。 */
-    rosterViews?: (number | undefined)[];
     /** 岗位链接携带原岗位和当前人员，仍打开同一村民名册。 */
     rosterTarget?: "factory" | "tower";
     rosterFocus?: string;
@@ -87,6 +91,7 @@ export interface PanelContext {
     current: Panel | null;
     readonly refresh: () => void;
     readonly heroDrawSound?: (cue: HeroDrawCue | null) => void;
+    readonly laohuSound?: (cue: LaohuCue | null) => void;
     unreadTactic(id: string): boolean;
     markTacticRead(id: string): void;
     guideSeen(track: GuideTrack): boolean;

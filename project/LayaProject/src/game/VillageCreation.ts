@@ -10,7 +10,7 @@ import { PATROL } from "../config/PatrolConfig";
 import { newHeroCollection } from "./HeroCollection";
 import { newPatrolCollection } from "./PatrolSkills";
 
-export function createGame(seed: number, old?: Legacy, inherited?: Trait, history: Person[] = [], favorites: string[] = []): GameState {
+export function createGame(seed: number, old?: Legacy, inherited?: Trait): GameState {
     // 每日村礼按当前村庄领取；即使传承其他记录，新村也从未领取开始。
     const legacy: Legacy = old ? { ...clone(old), lastRationDate: null } : { births: 0, retirees: 0, bestNight: 0, traits: [], nextRun: 1, lastRationDate: null };
     requireRule(Number.isSafeInteger(legacy.nextRun + 1), "村落编号已达安全范围");
@@ -20,7 +20,7 @@ export function createGame(seed: number, old?: Legacy, inherited?: Trait, histor
         run: legacy.nextRun++, nextPerson: 1, nextFamily: 2, day: 1, completed: 0,
         phase: "DAY", coins: RULE.initialCoins, gate: RULE.gateMax,
         houses: 1, gateLevel: 1, factory: { level: 1, batches: 0, earned: 0, elapsedMs: 0 }, tier: RULE.maxTier, lastTraveler: null,
-        people: [], families: [], towers: [], towerLayout: STRAIGHT_ROAD_V6, history: clone(history), favorites: favorites.slice(), choices: [], wave: null, night: null,
+        people: [], families: [], towers: [], towerLayout: STRAIGHT_ROAD_V6, choices: [], wave: null, night: null,
         heroCards: newHeroCollection(seed, true), selectedHeroes: [], openingGuide: { firstDraw: PAID_OPENING_DRAW },
         ammoLevels: { ARROW: 1, STONE: 1, SLOW: 1 },
         patrol: { level: PATROL.startLevel, captain: null, skillCards: newPatrolCollection(true) },

@@ -2135,14 +2135,6 @@
       128
     ]
   },
-  "fx_rage_orbit": {
-    "sha256": "82d39cae6a63bbaad0c60ee247e4a476f4d57d6c9ae6542021cdd30cb880e8ca",
-    "master": "tools/hd2d/render-cartoon.py",
-    "size": [
-      256,
-      256
-    ]
-  },
   "fx_rage_up": {
     "sha256": "36a9572aeded9521fabb41a6b493f54f2e65292508dfc2b8c0110651b17afce6",
     "master": "tools/hd2d/render-cartoon.py",
@@ -2181,30 +2173,6 @@
     "size": [
       96,
       96
-    ]
-  },
-  "fx_shield_dome": {
-    "sha256": "17f062c7d8ec01d9ffd0b6802252bcb21e37f8b7cf4181425f93852b6ae0e619",
-    "master": "tools/hd2d/render-cartoon.py",
-    "size": [
-      256,
-      192
-    ]
-  },
-  "fx_shield_ring": {
-    "sha256": "5fd49d77f16c244f049c081cf586f0267a99dbc860950c1b73f534012b4b82dc",
-    "master": "tools/hd2d/render-cartoon.py",
-    "size": [
-      256,
-      80
-    ]
-  },
-  "fx_shield_hit": {
-    "sha256": "38e6cc3fdd4d565168564ebaa480d350db59135d1cc81d5ae3d0888adf8dc026",
-    "master": "tools/hd2d/render-cartoon.py",
-    "size": [
-      128,
-      128
     ]
   },
   "deco_tree_oak": {
@@ -2325,54 +2293,6 @@
     "size": [
       320,
       320
-    ]
-  },
-  "fx_impact_stone_1": {
-    "sha256": "5cd0a16a5b3103749e6a945f00f4cfacb61a04ad63d0029b043e99701bd3ad45",
-    "master": "tools/hd2d/render-cartoon.py",
-    "size": [
-      144,
-      144
-    ]
-  },
-  "fx_impact_stone_2": {
-    "sha256": "97b759286281cf7bfe8b4560ab809ff3e38826059315c115ea01d4679e23efed",
-    "master": "tools/hd2d/render-cartoon.py",
-    "size": [
-      144,
-      144
-    ]
-  },
-  "fx_impact_stone_3": {
-    "sha256": "ea3f87728aa0ea9f067fcdfdb2de2c0b17c54d78c13180b8a32e0eed431e5615",
-    "master": "tools/hd2d/render-cartoon.py",
-    "size": [
-      144,
-      144
-    ]
-  },
-  "fx_impact_stone_4": {
-    "sha256": "7dd8536ca982cb2e9671eae360a65b04283991d57da82810fb8546a30614519f",
-    "master": "tools/hd2d/render-cartoon.py",
-    "size": [
-      144,
-      144
-    ]
-  },
-  "fx_impact_stone_5": {
-    "sha256": "fc8b32e3b70be611b4484b0fe60b420446ac71091173845b9517c714aceef592",
-    "master": "tools/hd2d/render-cartoon.py",
-    "size": [
-      144,
-      144
-    ]
-  },
-  "tag_favorite": {
-    "sha256": "4e189392678049542f7125e449e49e6d38022529a4d56ed1a2c7eb1bc7d870db",
-    "master": "tools/hd2d/render-cartoon.py",
-    "size": [
-      152,
-      50
     ]
   },
   "icon_baby_cry": {

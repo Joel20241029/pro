@@ -24,7 +24,7 @@ const EPSILON = 1e-7;
 /** 重棒在命中步独立抽取，使用本地战斗随机域。 */
 const HEAVY_SWING_SEED = 0x45524248;
 
-/** 名册含孩子、老人和仍在册的探索者。取快照时的净差，不读取家谱。 */
+/** 名册含在村的孩子、成年人和老人。按战前快照取净差。 */
 export function erbaiAudience(people: readonly Person[], cardTuned = false, bounded = false) {
     const difference = people.reduce((net, person) => net + (person.sex === "FEMALE" ? 1 : -1), 0);
     if (bounded) {

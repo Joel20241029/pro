@@ -10,7 +10,7 @@ class Sprite {
     constructor() {
         this.x = this.y = this.pivotX = this.pivotY = this.width = this.height = 0;
         this.scaleX = this.scaleY = this.alpha = 1; this.visible = true; this.name = '';
-        this.children = []; this.events = {}; this.graphics = { clear() {}, drawCircle() {}, drawEllipse() {}, drawPoly() {}, drawLine() {}, drawLines() {} };
+        this.children = []; this.events = {}; this.graphics = { clear() {}, drawCircle() {}, drawEllipse() {}, drawPoly() {}, drawLine() {}, drawLines() {}, drawRoundRect() {} };
     }
     pos(x, y) { this.x = x; this.y = y; return this; }
     size(width, height) { this.width = width; this.height = height; return this; }

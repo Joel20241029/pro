@@ -206,7 +206,8 @@ test('test tools use the test save and keep exact backward jumps available witho
     assert.equal(game.state.iceAmmoUnlocked, true);
 
     game.runTestAction({ type: 'skills' });
-    assert.equal(game.state.tactics.learned.length, 11);
+    const { TACTICS } = require(path.join(compiled, 'config/TacticConfig.js'));
+    assert.deepEqual(game.state.tactics.learned, TACTICS.map(tactic => tactic.id));
     assert.deepEqual(Object.keys(game.state.patrol.skillCards.skills), ['spin', 'rapid']);
     assert.equal(game.state.heroCards.starter, true);
     const hero = HERO_CARD_ROSTER.at(-1).actorId;

@@ -2,7 +2,7 @@ const { test, after } = require('node:test'), assert = require('node:assert/stri
 const compiled = process.env.DAIDAI_TEST_BUILD;
 if (!compiled) throw new Error('Set DAIDAI_TEST_BUILD to the compiled project under Downloads');
 const read = name => require(path.join(compiled, name + '.js'));
-const { tacticCooldownTicks, TACTICS, DEFAULT_TACTIC, RAGE_TACTIC, SHIELD_TACTIC, SPLIT_TACTIC, SUMMON_TACTIC, MIND_LOCK_TACTIC, BLAST_TACTIC, ZHOU_LOVE_TACTIC, DRAGON_POISON_TACTIC, KING_MERCY_TACTIC, validateTactics, tacticDefinition } = read('config/TacticConfig');
+const { tacticCooldownTicks, TACTICS, DEFAULT_TACTIC, RAGE_TACTIC, SHIELD_TACTIC, SPLIT_TACTIC, MIND_LOCK_TACTIC, BLAST_TACTIC, DRAGON_POISON_TACTIC, validateTactics, tacticDefinition } = read('config/TacticConfig');
 const { RULE } = read('game/GameConfig');
 const { createGame, applyCommand } = read('game/VillageRules');
 const { clone } = read('game/GameState');
@@ -43,10 +43,9 @@ function fixture(s = state()) {
 }
 
 test('the production display names are separate from stable tactic IDs and the free tactic parameters', () => {
-    assert.deepEqual(production.map(t => t.id), [DEFAULT_TACTIC, SHIELD_TACTIC, RAGE_TACTIC, SPLIT_TACTIC, BLAST_TACTIC, MIND_LOCK_TACTIC, "MINGBO_HAND_SPEED", SUMMON_TACTIC, ZHOU_LOVE_TACTIC, DRAGON_POISON_TACTIC, KING_MERCY_TACTIC]);
+    assert.deepEqual(production.map(t => t.id), [DEFAULT_TACTIC, SHIELD_TACTIC, RAGE_TACTIC, SPLIT_TACTIC, BLAST_TACTIC, MIND_LOCK_TACTIC, DRAGON_POISON_TACTIC]);
     assert.deepEqual(production.map(t => t.name), [
-        '全塔加班', '城门打烊', '塔塔发火', '一炮管三家', '脚下有惊喜', '全体罚站',
-        '手指打卡', '临时工来了', '村口抽签', '过期卤汁', '加钱修门'
+        '全塔加班', '城门打烊', '塔塔发火', '一炮管三家', '脚下有惊喜', '全体罚站', '过期卤汁'
     ]);
     const t = production[0];
     assert.equal(t.coins + t.unlockWaves, 0);
@@ -148,7 +147,7 @@ test('heart still casts with no visible enemies, and pause or reassign keep its 
 });
 
 test('all five timed cooldown-only tactics can activate three times at their own exact boundaries', () => {
-    const timed = production.map(t => tacticDefinition(t.id)).filter(t => t.usesPerNight === undefined && t.effect !== 'HAND_SPEED');
+    const timed = production.map(t => tacticDefinition(t.id)).filter(t => t.usesPerNight === undefined);
     assert.equal(timed.length, 5);
     for (const tactic of timed) {
         const s = state(tactic.unlockWaves); s.tactics.learned = [...new Set([DEFAULT_TACTIC, tactic.id])];

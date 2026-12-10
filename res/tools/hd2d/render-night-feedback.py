@@ -3,7 +3,7 @@ import argparse
 from math import cos, pi, sin
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 SCALE = 3
 EXTENT = 80
@@ -59,40 +59,6 @@ def arrow(canvas, frame):
         canvas.ellipse(x, y, 2.5, 2.5, (255, 253, 218, power))
 
 
-def stone(canvas, frame):
-    x, y = CONTACT
-    haze = (62, 110, 126, 75, 32)[frame]
-    width = (11, 18, 25, 31, 35)[frame]
-    canvas.ellipse(x, y + 3, width, width * .5, (201, 146, 92, haze))
-    for side in [-1, 1]:
-        canvas.ellipse(x + side * width * .63, y + 5, width * .33, width * .25, (238, 192, 125, haze))
-    power = (216, 242, 208, 144, 63)[frame]
-    for angle, speed, size in ((.04, 1, 5), (-.42, .75, 4), (-1.19, .67, 4), (-2.35, 1, 5), (2.88, .82, 4), (.98, .7, 3)):
-        px = x + cos(angle) * width * speed
-        py = y + sin(angle) * width * speed
-        canvas.polygon([(px - size, py), (px - 1, py - size), (px + size, py - 1), (px + 2, py + size)], (130, 77, 55, power))
-        canvas.polygon([(px - size, py), (px - 1, py - size), (px + size, py - 1), (px, py + 1)], (230, 166, 99, power))
-    if frame < 2:
-        star(canvas, x, y, 10 + frame * 2, pi / 3, 4, (255, 224, 169, 227))
-
-
-def frost(canvas, frame):
-    x, y = CONTACT
-    power = (240, 255, 207, 146, 65)[frame]
-    extent = (10, 18, 23, 28, 32)[frame]
-    canvas.ellipse(x, y, extent, extent * .64, None, (151, 244, 247, power // 2), 1.4)
-    for angle, length in ((.38, .9), (1.58, .66), (2.43, .86), (3.7, 1), (4.61, .86), (5.64, .64)):
-        px = x + cos(angle) * extent * length
-        py = y + sin(angle) * extent * length
-        dx, dy = cos(angle) * 4.5, sin(angle) * 4.5
-        canvas.polygon([(px - dx, py - dy), (px + dy * .6, py - dx * .6), (px + dx, py + dy),
-                        (px - dy * .6, py + dx * .6)], (93, 195, 241, power))
-        canvas.line([(px - dx, py - dy), (px + dx, py + dy)], (212, 254, 255, power), 1.1)
-    if frame < 4:
-        star(canvas, x, y, (12, 15, 10, 5)[frame], .12, 6, (97, 219, 255, power))
-        star(canvas, x, y, (8, 11, 7, 3)[frame], .12, 6, (221, 254, 252, power))
-
-
 def crying(canvas):
     canvas.ellipse(39, 35, 24, 25, "#9f6639")
     canvas.ellipse(39, 33, 22, 23, "#f9c582", "#ffe2ad", 2)
@@ -109,32 +75,18 @@ def crying(canvas):
         canvas.ellipse(x - 1.3, y + 2, 1.6, 2.5, "#d3f6fa")
 
 
-def seal(text, colors, font_path, output):
-    canvas = Canvas(152, 50)
-    shadow, edge, filling, gloss, ink = colors
-    canvas.pill((4, 7, 148, 47), 12, shadow)
-    canvas.pill((4, 3, 148, 43), 12, filling, edge, 2)
-    canvas.pill((10, 6, 142, 21), 8, gloss)
-    font = ImageFont.truetype(str(font_path), 29 * SCALE, index=1)
-    canvas.ink.text(canvas.coords((76, 23)), text, font=font, fill=ink, anchor="mm")
-    canvas.save(output)
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path)
-    parser.add_argument("--font", type=Path, default=Path("/System/Library/Fonts/Hiragino Sans GB.ttc"))
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    for kind, painter in (("arrow", arrow), ("stone", stone), ("slow", frost)):
-        for frame in range(5):
-            canvas = Canvas(EXTENT, EXTENT)
-            painter(canvas, frame)
-            canvas.save(args.output / f"fx_impact_{kind}_{frame + 1}.png")
+    for frame in range(5):
+        canvas = Canvas(EXTENT, EXTENT)
+        arrow(canvas, frame)
+        canvas.save(args.output / f"fx_impact_arrow_{frame + 1}.png")
     canvas = Canvas(78, 68)
     crying(canvas)
     canvas.save(args.output / "icon_baby_cry.png")
-    seal("已珍藏", ("#2c4d31", "#52804a", "#67964c", "#7ea458", "#fff3cf"), args.font, args.output / "tag_favorite.png")
 
 
 if __name__ == "__main__":

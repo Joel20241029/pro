@@ -1,41 +1,51 @@
-import { GameState, Person, Tower } from "../game/GameState";
+import { GameState, isWorkingAdult, Person, Tower } from "../game/GameState";
 
 
-/** 二十个地图演员共用既有池；进厂工作的村民继续占用原演员位置。 */
-export const RESIDENT_DISPLAY = { limit: 20 } as const;
+export const RESIDENT_DISPLAY = {
+    // 保留共用演员池大小，孩子、退休老人和驻塔站位仍使用这个容量。
+    limit: 20,
+    // 村庄地图同时露面的未退休成年人上限。进厂途中也计入，儿童和老人另算。
+    outdoorAdults: 5
+} as const;
 
-/** 稳定选取地图演员，不复制或改写村民数据；正在庆祝的夫妻作为整体选择。 */
+/** 稳定选取地图演员，不复制或改写村民数据。 */
 export class VisibleResidents {
     private run: number | null = null;
-    private selected: string[] = [];
-    private families = new Set<string>();
-    select(state: GameState, towers: Tower[], celebrating: readonly string[], focus?: string): Person[] {
-        const fresh = this.run !== state.run;
-        if (fresh) { this.selected = []; this.families.clear(); this.run = state.run; }
-        const people = state.people;
-        const groups = new Map<string, Set<string>>();
-        for (const p of people) groups.set(p.id, new Set([p.id]));
-        const join = (ids: readonly string[]) => {
-            const united = new Set<string>();
-            for (const id of ids) for (const member of groups.get(id) || []) united.add(member);
-            for (const id of united) groups.set(id, united);
-        };
-        const newcomers = fresh ? [] : state.families.filter(f => !this.families.has(f.id)).reduce<string[]>((ids, f) => ids.concat(f.partners), []);
-        for (const f of state.families) if (f.partners.some(id => celebrating.includes(id) || newcomers.includes(id))) join(f.partners);
-        this.families = new Set(state.families.map(f => f.id));
-        const byId = new Map(people.map(p => [p.id, p]));
-        const priority = [...(focus ? [focus] : []), ...celebrating, ...newcomers, ...towers.reduce<string[]>((ids, t) => t.operator ? ids.concat(t.operator) : ids, []), ...this.selected, ...people.map(p => p.id)];
-        const chosen = new Set<string>(), visited = new Set<Set<string>>();
+    private village: string[] = [];
+    private villageAdults: string[] = [];
+    private battle: string[] = [];
+
+    select(state: GameState, towers: Tower[], entering: readonly string[], focus?: string): Person[] {
+        if (this.run !== state.run) { this.village = []; this.villageAdults = []; this.battle = []; this.run = state.run; }
+        const night = state.phase === "NIGHT", previous = night ? this.battle : this.village;
+        const byId = new Map(state.people.map(p => [p.id, p]));
+        const operators = new Set(night ? towers.map(t => t.operator) : []);
+        const target = byId.get(focus);
+        const focused = target && (night || !isWorkingAdult(target)) ? [target.id] : [];
+        // 清晨长大的孩子排在原本已在场的成年人之后，避免挤掉一名还在待工的村民。
+        const priority = [...entering, ...focused, ...operators, ...(night ? previous : this.villageAdults), ...byId.keys()];
+        const chosen = new Set<string>(), dependents = new Set<string>();
+        let adults = 0;
         for (const id of priority) {
-            const group = groups.get(id);
-            if (!group || visited.has(group)) continue;
-            visited.add(group);
-            const members = [...group].map(key => byId.get(key)!);
-            if (chosen.size + group.size > RESIDENT_DISPLAY.limit) continue;
-            members.forEach(p => chosen.add(p.id));
+            const person = byId.get(id);
+            if (!person || chosen.has(id)) continue;
+            if (!isWorkingAdult(person)) { dependents.add(id); continue; }
+            if (!night && person.job === "SEWING" && !entering.includes(id)) continue;
+            if (!operators.has(id)) {
+                if (adults >= RESIDENT_DISPLAY.outdoorAdults) continue;
+                adults++;
+            }
+            chosen.add(id);
+        }
+        if (!night) this.villageAdults = [...chosen];
+        for (const id of [...focused, ...previous, ...dependents]) {
+            if (chosen.size >= RESIDENT_DISPLAY.limit) break;
+            if (dependents.has(id)) chosen.add(id);
         }
         // 保留已有演员的池顺序，避免无关状态刷新导致人物交换节点、点击目标变化。
-        this.selected = [...this.selected.filter(id => chosen.delete(id)), ...chosen];
-        return this.selected.map(id => byId.get(id)!);
+        const selected = [...previous.filter(id => chosen.delete(id)), ...chosen];
+        if (night) this.battle = selected;
+        else this.village = selected;
+        return selected.map(id => byId.get(id)!);
     }
 }

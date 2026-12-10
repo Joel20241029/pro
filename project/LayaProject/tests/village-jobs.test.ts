@@ -51,7 +51,7 @@ test("New adults immediately take a free job; retired workers keep their home", 
     const s = createGame(3); applyCommand(s, { type: "BIRTH", family: s.families[0].id });
     const child = s.people[6]; child.growth = 1; s.people[0].nights = 1;
     applyCommand(s, { type: "NIGHT" }); finishNight(s, 200, s.towers.map(t => t.operator));
-    ok(child.adult); ok(child.traits.length > 0); equal(s.history.length, 0); ok(isElder(s.people[0])); equal(s.people.length, 7);
+    ok(child.adult); ok(child.traits.length > 0); ok(isElder(s.people[0])); equal(s.people.length, 7);
     equal(s.choices, []); equal(child.job, "SEWING"); validateState(s);
 });
 test("Accepted travelers may fill a vacancy; declined travelers never take a slot", () => {

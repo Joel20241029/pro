@@ -735,27 +735,28 @@
       "trimPolicy": "atlas_trim_restore_source_canvas"
     },
     {
-      "id": "fx_impact_stone",
+      "id": "fx_timed_blast_cloud",
       "frameIds": [
-        "fx_impact_stone_1",
-        "fx_impact_stone_2",
-        "fx_impact_stone_3",
-        "fx_impact_stone_4",
-        "fx_impact_stone_5"
+        "fx_timed_blast_cloud_1",
+        "fx_timed_blast_cloud_2",
+        "fx_timed_blast_cloud_3",
+        "fx_timed_blast_cloud_4",
+        "fx_timed_blast_cloud_5",
+        "fx_timed_blast_cloud_6"
       ],
-      "frameCount": 5,
-      "fps": 24,
+      "frameCount": 6,
+      "fps": 7,
       "loop": false,
-      "restFrame": "fx_impact_stone_1",
+      "restFrame": "fx_timed_blast_cloud_1",
       "category": "effects",
-      "mapping": "stone",
+      "mapping": "timed_blast",
       "canvas": {
-        "w": 144,
-        "h": 144
+        "w": 168,
+        "h": 142
       },
       "pivot": {
-        "x": 72,
-        "y": 72
+        "x": 84,
+        "y": 118.12931034482759
       },
       "clock": "scene_visual_or_battle",
       "trimPolicy": "atlas_trim_restore_source_canvas"

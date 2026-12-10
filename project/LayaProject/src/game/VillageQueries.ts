@@ -21,7 +21,7 @@ export function canMarry(s: GameState, a: Person, b: Person): boolean {
  */
 export function birthUnavailableReason(s: GameState, familyId: string): string | null {
     if (s.phase !== "DAY")
-        return "请在白天安排村务";
+        return "请在备战时安排村务";
     const family = s.families.find(f => f.id === familyId);
     if (!family)
         return "家庭不存在";
@@ -32,7 +32,7 @@ export function birthUnavailableReason(s: GameState, familyId: string): string |
     if (s.people.length >= capacity(s))
         return s.people.length >= RULE.populationCap ? `人口已满 ${RULE.populationCap} 人，需等空出名额` : `住房已满 ${s.people.length}/${capacity(s)} 人，请增建民居`;
     if (family.lastBirth !== null && s.completed - family.lastBirth < RULE.birthCooldown)
-        return `再守住 ${RULE.birthCooldown - (s.completed - family.lastBirth)} 夜`;
+        return `再守住 ${RULE.birthCooldown - (s.completed - family.lastBirth)} 波`;
     if (s.coins < RULE.birthCost)
         return `还缺 ${RULE.birthCost - s.coins} 尔币`;
     return null;

@@ -67,4 +67,5 @@ export function attachPanelHelp(box: Laya.Sprite, heading: Laya.Text | null, bod
     }, C.gold, size);
     toggle.name = "PanelHelpButton";
     if (!heading) toggle.zOrder = 1;
+    return toggle;
 }

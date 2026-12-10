@@ -1,5 +1,6 @@
 import { PATROL_SKILL_CARDS } from "../config/CardDrawConfig";
 import { FEATURE_WINS } from "../config/DailyTaskConfig";
+import { CHICKEN_STREAK } from "../config/ChickenStreakConfig";
 import { BOSS_INTERVAL_NIGHTS, BOSS_ROTATION, ENEMIES, PRINCESS_BOSS, STUMP_BOSS, type EnemyKind } from "../config/EnemyConfig";
 import { HERO_CARD_ROSTER, HERO_CARDS } from "../config/HeroCardConfig";
 import { HERO_TRAINING } from "../config/HeroTeamConfig";
@@ -11,7 +12,7 @@ import { newPatrolCollection } from "./PatrolSkills";
 import { requireRule } from "./VillageStateOps";
 import { generateWave } from "./WaveGenerator";
 
-/** 只供测试面板。首领预设从实际出场周期取值，系统预设覆盖所有左侧入口门槛。 */
+/** 只供测试面板。首领预设从实际出场周期取值，系统预设覆盖两侧入口门槛。 */
 export const TEST_WAVES = [10, 20, 30, 50, 100, BOSS_INTERVAL_NIGHTS, PRINCESS_BOSS.debutWave, STUMP_BOSS.debutWave] as const;
 /** 单首领试战取每个首领的初登场波次。轮换或名称调整后，测试入口同步显示实际配置。 */
 export const TEST_BOSS_TRIALS = BOSS_ROTATION.map((kind, index) => ({
@@ -107,12 +108,13 @@ export function prepareBossTrial(s: GameState, kind: EnemyKind) {
 /** 只作用于内存场景的副本，保留出战配置，去掉目标波次尚无法容纳的历史引用。 */
 export function adaptTemporaryTestWave(s: GameState) {
     const heroes = s.heroCards!;
-    heroes.history = heroes.history.filter(entry => entry.wave <= s.completed);
     for (const hero of Object.values(heroes.living)) hero.lived = Math.min(hero.lived, s.completed);
     if (heroes.wish !== undefined && !heroCardPool(s.completed).some(hero => hero.actorId === heroes.wish)) {
         delete heroes.wish; heroes.wishMisses = 0;
     }
     delete s.deliveryUnlocked; delete s.songLeiUnlocked; delete s.zhaoUnlocked;
     delete s.ernanUnlocked; delete s.zhaiyiUnlocked; delete s.erbaiUnlocked;
+    // 回跳只调整临时村庄。目标波次不足以承载已取得的连胜时，原活动留在实际村庄。
+    if (s.chickenStreak && s.completed < CHICKEN_STREAK.unlockWaves + s.chickenStreak.wins) delete s.chickenStreak;
     s.summary = "";
 }

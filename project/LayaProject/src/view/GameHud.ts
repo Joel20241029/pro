@@ -138,7 +138,7 @@ export class GameHud {
         status.graphics.drawRoundRect(0, 0, statusWidth, top.statusHeight, statusRadius, statusRadius, statusRadius, statusRadius,
             night ? C.nightRibbon : C.dayRibbon);
         const textInset = UI.frameText.compactX;
-        this.nightStatus = this.ui.label(status, night ? `守夜 · ${amount(s.completed)}波`
+        this.nightStatus = this.ui.label(status, night ? `守村 · ${amount(s.completed)}波`
             : `第 ${s.day} 天 · 已守 ${amount(s.completed)} 波`, textInset, 4,
             statusWidth - 2 * textInset, 22, C.lightEdge, true, top.statusHeight - 8);
         this.nightStatus.align = "center";
@@ -161,8 +161,8 @@ export class GameHud {
             const itemHints = itemActionHints(this.game, s, blocked);
             const side = TACTIC_UI.side;
             const right = HUD.settings;
-            const unlocked = SIDE_FEATURES.filter(entry => featureUnlocked(s.legacy.bestNight, entry.panel));
-            const rightEntries = unlocked.filter(entry => entry.panel === "dailyTasks");
+            const unlocked = SIDE_FEATURES.filter(entry => featureUnlocked(entry.panel === "chickenStreak" ? s.completed : s.legacy.bestNight, entry.panel));
+            const rightEntries = unlocked.filter(entry => entry.panel === "dailyTasks" || entry.panel === "laohu521" || entry.panel === "chickenStreak");
             const showTest = this.game.testEntryEnabled && s.phase === "DAY";
             const testSlots = Number(showTest);
             const railY = layout.leftControlsY + side.size + side.gap;
@@ -206,6 +206,8 @@ export class GameHud {
                     this.tacticBadge = this.ui.actionBadge(b, "TacticActionHint", dot);
                 if (entry.panel === "dailyTasks" && !blocked && dailyTasksClaimable(s, this.game.taskDate))
                     this.ui.actionBadge(b, "DailyTasksActionHint", dot);
+                if (entry.panel === "chickenStreak" && !blocked && s.phase === "DAY" && s.chickenStreak && s.chickenStreak.wins === s.chickenStreak.target)
+                    this.ui.actionBadge(b, "ChickenStreakChestHint", dot);
                 if ((entry.panel === "shop" || entry.panel === "backpack") && itemHints[entry.panel])
                     this.ui.actionBadge(b, `ActionHint:${entry.panel}`, dot);
                 if (!onRight && !this.sideExpanded && b.visible && !this.sideMenuBadge &&
@@ -317,10 +319,10 @@ export class GameHud {
             reward.mouseEnabled = false;
             const radius = info.radius;
             reward.graphics.drawRoundRect(0, 0, info.width, info.height, radius, radius, radius, radius, C.cream, C.outline, 2);
-            this.ui.iconValue(reward, "icon_coin", `守夜奖励 +${amount(e.total, true)}`, 0, 0, info.width, info.height, C.ink, info.font);
+            this.ui.iconValue(reward, "icon_coin", `守村奖励 +${amount(e.total, true)}`, 0, 0, info.width, info.height, C.ink, info.font);
             const preview = this.ui.button(this.node, `来敌 ${amount(incoming, true)} ›`, wave.x, bottomY + wave.y, wave.width,
                 () => this.panels.open({ type: "nightDetails", back: { type: "start" } }), C.muted, wave.height);
-            preview.name = "button:今夜来敌";
+            preview.name = "button:本波来敌";
             const previewFace = preview.getChildByName("buttonFace") as Laya.Sprite;
             const previewText = previewFace.getChildByName("buttonText") as Laya.Text;
             previewText.fontSize = wave.font; previewText.color = C.ink;
@@ -328,12 +330,12 @@ export class GameHud {
             const primary = this.ui.button(this.node, "", start.x, bottomY + start.y, start.size, () => this.panels.open({ type: "start" }), C.green, start.size);
             this.startButton = primary;
             this.guideTargets.start = primary;
-            primary.name = "button:开始守夜";
+            primary.name = "button:开始守村";
             const face = primary.getChildByName("buttonFace") as Laya.Sprite;
             face.graphics.clear();
             this.ui.image(face, HUD.roundButtonSkin, 0, 0, start.size, start.size, false).name = "buttonSkin";
             this.ui.image(face, "icon_night_shield", (start.size - start.icon) / 2, start.iconY, start.icon).name = "buttonIcon";
-            const caption = this.ui.label(face, "开始守夜", start.textX, start.textY, start.textWidth, start.font, C.ink, true, start.textHeight);
+            const caption = this.ui.label(face, "开始守村", start.textX, start.textY, start.textWidth, start.font, C.ink, true, start.textHeight);
             caption.name = "buttonText"; caption.align = "center"; caption.wordWrap = false; caption.overflow = Laya.Text.SHRINK;
             caption.stroke = 0; caption.strokeColor = C.outline;
         }
@@ -342,7 +344,7 @@ export class GameHud {
             this.nightControls.node.y = bottomY;
             this.node.addChild(this.nightControls.node);
         }
-        else if (s.summary) {
+        else if (s.phase === "GAME_OVER" && s.summary) {
             const spec = footer.summary, r = footer.info.radius;
             const summary = this.node.addChild(new Laya.Sprite()).pos(spec.x, bottomY + spec.y).size(spec.width, spec.height);
             summary.mouseEnabled = false;
@@ -366,7 +368,7 @@ export class GameHud {
                 text.pos(nav.textX, nav.textY); text.size(nav.width - nav.textX * 2, nav.textHeight);
                 text.wordWrap = false; text.overflow = Laya.Text.SHRINK;
             } else this.ui.buttonIcon(button, icon, 40);
-            if (hints[panel]) this.ui.actionBadge(button, `ActionHint:${panel}`);
+            if (panel !== "heroCommittee" && hints[panel]) this.ui.actionBadge(button, `ActionHint:${panel}`);
         });
     }
     update() {
@@ -381,15 +383,12 @@ export class GameHud {
                 const tactic = battle.tactic;
                 const effect = tactic?.effect === "GATE_INVULNERABLE" ? "城门无敌" :
                     tactic?.effect === "MULTI_TARGET" ? `同时攻击 ${tactic.targets} 目标` :
-                    tactic?.effect === "SUMMON_CHARGE" ? (battle.summonCharge?.gathered === 1 ? "村民冲锋中" : "村民集结中") :
                     tactic?.effect === "MIND_LOCK" ? "全场定身" : tactic?.effect === "TIMED_BLAST" ? "即将引爆" :
                         tactic?.effect === "DRAGON_POISON" ? "毒伤持续" : tactic && "multiplier" in tactic ?
                         `${tactic?.effect === "ATTACK_DAMAGE" ? "伤害" : "攻速"} +${Math.round((tactic.multiplier - 1) * 100)}%` : "";
-                const duration = tactic?.effect === "SUMMON_CHARGE" ? "" : ` · 还剩 ${seconds}秒`;
-                const hand = battle.handSpeed;
-                this.nightStatus.text = hand ? "战场已冻结" :
-                    this.game.blastAiming ? `点友谊路埋弹 · 再点「${tacticDefinition(BLAST_TACTIC).name}」取消` : ringing && tactic ?
-                    `${tactic.name} · ${effect}${duration}` : `守夜中 · 已守 ${amount(s.completed)} 波`;
+                const duration = ` · 还剩 ${seconds}秒`;
+                this.nightStatus.text = this.game.blastAiming ? `点友谊路埋弹 · 再点「${tacticDefinition(BLAST_TACTIC).name}」取消` : ringing && tactic ?
+                    `${tactic.name} · ${effect}${duration}` : `守村中 · 已守 ${amount(s.completed)} 波`;
             }
             if (this.hp)
                 this.hp.text = `${amount(battle.effectiveGate, true)}/${amount(gateCapacity(s), true)}`.replace(/\.\d(?=[kmbtq])/g, "");
@@ -412,7 +411,7 @@ export class GameHud {
         if (!box || !battle) return;
         const night = battle.base.night;
         if (!night) return;
-        const signature = `${night.rewardDie}|${night.patrolRation}|${night.patrolWideImpact}|${battle.wavePoisoned}|${battle.weakenedReinforcements}`;
+        const signature = `${night.rewardDie}|${night.patrolRation}|${night.patrolWideImpact}|${battle.wavePoisoned}`;
         if (signature === this.shownNightEffects) return;
         this.shownNightEffects = signature;
         const effects: { icon: string; name: string; value: string; penalty?: boolean }[] = [];
@@ -423,7 +422,6 @@ export class GameHud {
         if (night.patrolRation) effects.push({ icon: ITEMS.patrol_ration.icon, name: "旋转伤害", value: `+${Math.round((PATROL_RATION.damageMultiplier - 1) * 100)}%` });
         if (night.patrolWideImpact) effects.push({ icon: ITEMS.liang_indulgence.icon, name: "砸地半径", value: `+${Math.round((LIANG_INDULGENCE.radiusMultiplier - 1) * 100)}%` });
         if (battle.wavePoisoned) effects.push({ icon: DRAGON_POISON.icon, name: "整波来敌中毒", value: "中毒" });
-        if (battle.weakenedReinforcements) effects.push({ icon: "icon_heart", name: "后续来敌减血", value: "减血" });
         box.destroyChildren();
         box.graphics.clear();
         box.visible = effects.length > 0;
@@ -433,7 +431,7 @@ export class GameHud {
         if (!box.visible) return;
         box.size(width, height);
         box.graphics.drawRoundRect(0, 0, width, height, 15, 15, 15, 15, C.paper, C.lockedRim, 3);
-        this.ui.label(box, "本夜效果", 12, 2, width - 24, 21, C.ink, true, titleHeight - 4).align = "center";
+        this.ui.label(box, "本场效果", 12, 2, width - 24, 21, C.ink, true, titleHeight - 4).align = "center";
         effects.forEach((effect, i) => {
             const row = Math.floor(i / columns), count = Math.min(columns, effects.length - row * columns);
             const x = (width - count * cell) / 2 + (i % columns) * cell, y = titleHeight + row * rowHeight;

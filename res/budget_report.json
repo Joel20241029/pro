@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-09T11:53:17.820Z",
-  "runtimeAssetCount": 911,
+  "generatedAt": "2026-12-10T05:52:37.602Z",
+  "runtimeAssetCount": 922,
   "reserveAssetCount": 53,
   "animationCount": 121,
-  "animationFrames": 710,
+  "animationFrames": 711,
   "categoryStats": {
     "enemies": {
       "count": 102,
@@ -12,9 +12,9 @@
       "reserve": 0
     },
     "effects": {
-      "count": 93,
-      "bytes": 1713502,
-      "runtime": 93,
+      "count": 90,
+      "bytes": 1758955,
+      "runtime": 90,
       "reserve": 0
     },
     "characters": {
@@ -30,9 +30,9 @@
       "reserve": 44
     },
     "ui/icons": {
-      "count": 39,
-      "bytes": 1241089,
-      "runtime": 39,
+      "count": 52,
+      "bytes": 1559070,
+      "runtime": 52,
       "reserve": 0
     },
     "ui/panels": {
@@ -54,9 +54,9 @@
       "reserve": 6
     },
     "terrain": {
-      "count": 4,
-      "bytes": 3420001,
-      "runtime": 1,
+      "count": 5,
+      "bytes": 4992002,
+      "runtime": 2,
       "reserve": 3
     },
     "ui": {
@@ -71,20 +71,20 @@
       "id": "ui_0",
       "path": "atlases/ui_0.png",
       "runtimeFile": "ui/ui_0.png",
-      "width": 1022,
-      "height": 893,
-      "bytes": 991046,
-      "sha256": "dd44d6b1bc986c0262460c8da2942ab1c6b8b1652925241dee7b8b1a80d90c56",
+      "width": 1023,
+      "height": 1012,
+      "bytes": 1192583,
+      "sha256": "d1d938734f396b3488ebdabd08adefd4ce5ff64d50b22b9053f2513341e4ecf0",
       "group": "ui"
     },
     {
       "id": "ui_1",
       "path": "atlases/ui_1.png",
       "runtimeFile": "ui/ui_1.png",
-      "width": 1023,
-      "height": 887,
-      "bytes": 972503,
-      "sha256": "8b8d73ddff811c1806be081a0dbbdef04e5c8a2916c7c0d3dfff1407d4bfd035",
+      "width": 1022,
+      "height": 1023,
+      "bytes": 1087029,
+      "sha256": "3a63348fb959f4284d575ac5a85082b54d32a73b1d1966d2af58f5619a3e0bdb",
       "group": "ui"
     },
     {
@@ -96,6 +96,16 @@
       "bytes": 780246,
       "sha256": "1cceb4ab2b0edf1e448e39e4e7845c2001ccff6439ee330f905e7f18cadfed57",
       "group": "terrain_straight"
+    },
+    {
+      "id": "chicken_streak_map_0",
+      "path": "atlases/chicken_streak_map_0.jpg",
+      "runtimeFile": "map/chicken_streak_map_0.jpg",
+      "width": 868,
+      "height": 868,
+      "bytes": 325490,
+      "sha256": "1023411fd8f87f47303ce6b3e451c2db58400e4c9bb6418daa549822def9e078",
+      "group": "chicken_streak_map"
     },
     {
       "id": "map_0",
@@ -131,10 +141,10 @@
       "id": "village_effects_0",
       "path": "atlases/village_effects_0.png",
       "runtimeFile": "effects/village_effects_0.png",
-      "width": 220,
-      "height": 388,
-      "bytes": 44323,
-      "sha256": "59b7d1d473577f05e0ceb8e700b4399bfcfe5ef8c6957e5c7ead3252420cd045",
+      "width": 122,
+      "height": 440,
+      "bytes": 40683,
+      "sha256": "767dddb0d368b0f941d7ab803ea5b49f9ffd86cce1289cd31563d637962dc0da",
       "group": "village_effects"
     },
     {
@@ -222,19 +232,19 @@
       "path": "atlases/night_effects_0.png",
       "runtimeFile": "effects/night_effects_0.png",
       "width": 1024,
-      "height": 895,
-      "bytes": 801474,
-      "sha256": "9da1cbebc3fc26055e9e895b1aa92185eb9272b4647853e71eedffa391f73d3b",
+      "height": 768,
+      "bytes": 794654,
+      "sha256": "e875516f0ab18dda4304b12769e7ba5c792f9aaabee94712930aadc7e0eadb7f",
       "group": "night_effects"
     },
     {
       "id": "night_effects_1",
       "path": "atlases/night_effects_1.png",
       "runtimeFile": "effects/night_effects_1.png",
-      "width": 824,
-      "height": 896,
-      "bytes": 854223,
-      "sha256": "99d242f7739a554eee648ae5d372b75c96c0fc937e40918f8e7382435ff3e0f5",
+      "width": 1021,
+      "height": 766,
+      "bytes": 891482,
+      "sha256": "1da126ff9294885e7698fb61240fb0edd4c909133bc0ea6d8c1bf723dcb18e28",
       "group": "night_effects"
     },
     {
@@ -359,27 +369,28 @@
     }
   ],
   "packing": {
-    "sourceCanvasPixels": 28110790,
-    "atlasContentPixels": 14149081,
-    "savedContentPixels": 13961709,
-    "savedContentPercent": 49.67,
-    "trimmedAssetCount": 859,
+    "sourceCanvasPixels": 28957674,
+    "atlasContentPixels": 15013116,
+    "savedContentPixels": 13944558,
+    "savedContentPercent": 48.15,
+    "trimmedAssetCount": 868,
     "alphaThreshold": 0,
     "nineSlicePreserved": true,
     "paddingPerSide": 2
   },
   "selectedRuntime": {
     "mode": "atlas_plus_audio",
-    "atlasImageBytes": 20414269,
-    "metadataBytes": 267058,
-    "audioBytes": 186043,
-    "totalBytes": 20867370,
+    "atlasImageBytes": 21082621,
+    "metadataBytes": 269234,
+    "audioBytes": 202711,
+    "totalBytes": 21554566,
     "files": [
       "bundles/map/frames.bin",
       "bundles/characters/animations.bin",
       "bundles/ui/ui_0.png",
       "bundles/ui/ui_1.png",
       "bundles/map/terrain_straight_0.jpg",
+      "bundles/map/chicken_streak_map_0.jpg",
       "bundles/map/map_0.png",
       "bundles/buildings/buildings_0.png",
       "bundles/characters/characters_0.png",
@@ -424,7 +435,10 @@
       "bundles/music/delivery_splash.mp3",
       "bundles/music/hero_draw_flush.mp3",
       "bundles/music/hero_draw_pop.mp3",
-      "bundles/music/hero_draw_reveal.mp3"
+      "bundles/music/hero_draw_reveal.mp3",
+      "bundles/music/game521_spin.mp3",
+      "bundles/music/game521_jackpot.mp3",
+      "bundles/music/game521_miss.mp3"
     ]
   },
   "nineSliceCompaction": {
@@ -438,10 +452,10 @@
     "source": "doc/tech/32_高清预渲染二维美术重制.md",
     "note": "PNG大小不是微信上传压缩大小，最终检查包含代码和引擎"
   },
-  "sourceBytes": 49652112,
+  "sourceBytes": 48413171,
   "budgetComparison": {
-    "villageAtlasImageBytes": 10591734,
-    "nightAtlasImageBytes": 9822535
+    "villageAtlasImageBytes": 11229647,
+    "nightAtlasImageBytes": 9852974
   },
   "limitations": [
     "Atlas content-pixel savings are not identical to PNG byte savings",

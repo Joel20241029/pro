@@ -10,7 +10,7 @@ import type { Panel, PanelContext } from "./PanelContext";
 
 /** 720 逻辑宽度下双列排布，短屏沿用面板内滚动，不移动关闭按钮。 */
 const LAYOUT = { width: 620, top: 142, row: 68, gap: 12, heading: 42, bottom: 26 } as const;
-type Entry = { title: string; action: TestAction; id: string; icon?: string };
+type Entry = { title: string; action: TestAction | { type: "laohuJackpot" }; id: string; icon?: string };
 
 export function drawTestToolsPanel(ctx: PanelContext, s: GameState, p: Panel, available: number) {
     const { game, ui } = ctx;
@@ -24,6 +24,10 @@ export function drawTestToolsPanel(ctx: PanelContext, s: GameState, p: Panel, av
             { title: "修满城门", action: { type: "repair" }, id: "TestGateRepair" }
         ]
     }];
+    if (daytime) sections.push({
+        title: "小游戏",
+        items: [{ title: "521 大奖测试", action: { type: "laohuJackpot" }, id: "TestLaohuJackpot" }]
+    });
     if (daytime && !game.temporaryTestActive) sections.push({
         title: "首领试战",
         items: TEST_BOSS_TRIALS.map(({ kind, wave }) => ({
@@ -89,6 +93,7 @@ export function drawTestToolsPanel(ctx: PanelContext, s: GameState, p: Panel, av
             const button = ui.button(rows.content, title, i % 2 * (column + gap), y + Math.floor(i / 2) * (row + gap),
                 column, () => {
                     if (ctx.current !== p) return;
+                    if (action.type === "laohuJackpot") { ctx.open({ type: "laohu521", laohuJackpotTest: true }); return; }
                     const before = game.state, wasTemporary = game.temporaryTestActive;
                     game.runTestAction(action);
                     if ((action.type === "boss" || action.type === "hero" || action.type === "zhouboTransform") && game.state !== before &&
@@ -96,7 +101,8 @@ export function drawTestToolsPanel(ctx: PanelContext, s: GameState, p: Panel, av
                     if (action.type === "wave" && !wasTemporary && game.temporaryTestActive)
                         ctx.open({ type: "testTools", scroll: p.scroll });
                     if (action.type === "return" && !game.temporaryTestActive) ctx.close();
-                }, action.type === "gate" && game.testGateInvulnerable ? C.red : C.gold, row, canAct && !gateLocked);
+                }, action.type === "gate" && game.testGateInvulnerable ? C.red : C.gold, row,
+                canAct && !gateLocked && (action.type !== "laohuJackpot" || !game.pauses.has("USER")));
             button.name = id;
             if (icon) ui.buttonIcon(button, icon, 28);
         });

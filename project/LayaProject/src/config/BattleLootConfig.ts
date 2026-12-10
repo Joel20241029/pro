@@ -1,0 +1,40 @@
+import { HERO_CARD_ROSTER } from "./HeroCardConfig";
+
+/** 已开打的 V1 战斗按原击杀节点续接。新战斗使用 BATTLE_LOOT。 */
+export const BATTLE_LOOT_V1 = {
+    rule: "BATTLE_LOOT_V1",
+    earlyLastWave: 10,
+    earlyKills: [12, 28], lateKills: [16, 40],
+    bonusKill: 42, bonusPercent: 30
+} as const;
+
+export const BATTLE_LOOT = {
+    // 新规则只写入新开的战斗快照。变更概率会影响每波平均掉落和售卖收益。
+    rule: "BATTLE_LOOT_V2",
+    // 每只实际击杀的怪物独立抽取。前十波平均出场 78.8 只，全部击杀时预计 2.36 件。
+    killPercent: 3,
+    // 每件同价，掉落物的名称和图案只用于展示。
+    saleCoins: 4,
+    // 掉落抽签独立于出怪、英雄技能和村庄随机流；同一波重来可复现。
+    seedDomain: 0x4c4f4f54
+} as const;
+
+export type BattleLootRule = typeof BATTLE_LOOT_V1.rule | typeof BATTLE_LOOT.rule;
+
+export function isBattleLootRule(rule: unknown): rule is BattleLootRule {
+    return rule === BATTLE_LOOT.rule || rule === BATTLE_LOOT_V1.rule;
+}
+
+export const BATTLE_LOOT_ITEMS = {
+    boxers: "四角裤", chili: "小辣椒", bra: "胸罩", wig: "假发",
+    stockings: "丝袜", heels: "高跟鞋", leather_pants: "皮裤", eye_mask: "眼罩",
+    chrysanthemum: "菊花", tissue: "卫生纸", quail_eggs: "鹌鹑蛋"
+} as const;
+
+export function battleLootItem(id: string) {
+    const [heroId, item, extra] = id.split("/");
+    const hero = HERO_CARD_ROSTER.find(entry => entry.actorId === heroId);
+    if (!hero || extra !== undefined || !Object.prototype.hasOwnProperty.call(BATTLE_LOOT_ITEMS, item)) return undefined;
+    const name = "givenName" in hero ? hero.givenName : hero.name.split("·").pop()!;
+    return { name: `${name}的${BATTLE_LOOT_ITEMS[item as keyof typeof BATTLE_LOOT_ITEMS]}`, icon: `loot_${item}` };
+}

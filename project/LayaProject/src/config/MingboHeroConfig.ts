@@ -6,7 +6,7 @@ export const MINGBO = {
     portrait: "mingbo_portrait",
     spritePrefix: "hero_mingbo",
     attackName: "狗鸡当铺",
-    lore: "狗鸡当铺的老板，靠典当家禽发了财。心情好时大撒币，心情差时就涨价，连守夜也改不了这脾气。",
+    lore: "狗鸡当铺的老板，靠典当家禽发了财。心情好时大撒币，心情差时就涨价，连守村也改不了这脾气。",
     // 和龙龙、周博同档开放，初始伤害用同档单体英雄的量级。
     recruitment: { waves: 24 },
     damage: 70,

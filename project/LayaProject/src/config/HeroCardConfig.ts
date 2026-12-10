@@ -31,9 +31,7 @@ export function heroFullPortrait(hero: { spritePrefix: string }) {
 export const HERO_CARDS = {
     recruitCards: 4, starCardOffset: 1, startingYears: 30, elderYears: 6, warningYears: 3,
     // 旧规则第 3 胜必掉卡，存档中最多记录 2 次未掉。该上限只用于校验旧档。
-    legacyVictoryMissLimit: 2, wishPity: 6,
-    // 与村民家谱近似的容量，代数单独保存，裁剪记录不影响同名后代。
-    historyLimit: 60,
+    wishPity: 6,
     // 与家庭和世界独立的随机流，改卡池不影响原人口或敌人分布。
     randomMask: 0x95de246b
 } as const;

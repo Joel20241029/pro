@@ -1,14 +1,21 @@
 import { PATROL, PATROL_MODE, PATROL_SPIN_FAST_TWIN, PATROL_SPIN_SOLO, isPatrolSpinEntry } from "../config/PatrolConfig";
 import { RULE } from "../config/RuleConfig";
 import { ENEMIES } from "../config/EnemyConfig";
-import { SUMMON_CHARGE } from "../config/TacticConfig";
-import { roadFor, type BattleRoad, type RoadPoint } from "./BattleRoad";
+import { roadFor, type BattleRoad, type EnemyRoadStep, type RoadPoint } from "./BattleRoad";
 import { GameState } from "./GameState";
 import { patrolCaptain, patrolSpinStats, patrolStats } from "./PatrolRules";
-import { EnemyRoadStep, lanePoint, SummonCollision } from "./SummonCharge";
 import { PatrolRapid, patrolReloadSeconds } from "./PatrolRapid";
 import { PatrolSpin } from "./PatrolSpin";
 import type { Enemy } from "./BattleSimulation";
+
+export interface PatrolCollision { enemy: Enemy; index: number; at: RoadPoint; dx: number; dy: number; }
+
+/** 旧巡卫以脚底为准分道，与地图投影共用原有道路范围。 */
+export function patrolLanePoint(progress: number, lane: number, road: BattleRoad): RoadPoint {
+    const { y } = road.pointAt(progress);
+    const { left, right } = road.roadFootprintBounds(y, PATROL.roadFootprint);
+    return { x: (left + right) / 2 + (right - left) * lane, y };
+}
 
 export interface PatrolTarget { enemy: Enemy; fromY: number; at: RoadPoint; }
 
@@ -43,7 +50,7 @@ export class Patrol {
 
     secondsUntil(tick: number) { return this.rapid?.reloadRemaining ?? this.spin?.secondsUntil(tick) ?? Math.max(0, this.due - tick) * RULE.step; }
 
-    advance(tick: number, targets: readonly PatrolTarget[], traces: readonly EnemyRoadStep[] = [], realSeconds = RULE.step / RULE.battleSpeed): SummonCollision[] {
+    advance(tick: number, targets: readonly PatrolTarget[], traces: readonly EnemyRoadStep[] = [], realSeconds = RULE.step / RULE.battleSpeed): PatrolCollision[] {
         if (this.rapid) {
             const hits = this.rapid.advance(realSeconds, traces);
             this.deployments = this.rapid.shotsFired;
@@ -62,16 +69,16 @@ export class Patrol {
             const index = this.deployments++;
             const lanes = this.squad ? PATROL.squad.lanes : PATROL.legacy.lanes;
             const lane = lanes[index % lanes.length], speed = this.squad ? PATROL.squad.speeds[index % PATROL.squad.speeds.length] : PATROL.legacy.speed;
-            this.units.push({ index, progress: this.road.length, lane, speed, at: lanePoint(this.road.length, 0, this.road), distance: 0 });
+            this.units.push({ index, progress: this.road.length, lane, speed, at: patrolLanePoint(this.road.length, 0, this.road), distance: 0 });
             this.due = tick + this.stats.ticks;
         }
-        const hits: SummonCollision[] = [];
+        const hits: PatrolCollision[] = [];
         const active: PatrolUnit[] = [];
         for (const unit of this.units) {
             const from = unit.at;
             unit.progress = Math.max(0, unit.progress - unit.speed * RULE.step);
             // 出门统一从中间开始，走过一段后才分到不同的路面位置。
-            unit.at = lanePoint(unit.progress, unit.lane * Math.min(1, (this.road.length - unit.progress) / PATROL.spreadDistance), this.road);
+            unit.at = patrolLanePoint(unit.progress, unit.lane * Math.min(1, (this.road.length - unit.progress) / PATROL.spreadDistance), this.road);
             unit.distance += Math.hypot(unit.at.x - from.x, unit.at.y - from.y);
             let contact: PatrolTarget | null = null, first = Infinity;
             for (const target of targets) {
@@ -85,7 +92,7 @@ export class Patrol {
                     order = startGap === 0 ? 0 : startGap / (startGap - endGap);
                 } else {
                     // 未标记的旧夜战沿用脚底椭圆与距离排序。
-                    const radius = ENEMIES[enemy.kind].boss ? SUMMON_CHARGE.contact.boss : SUMMON_CHARGE.contact.ordinary;
+                    const radius = ENEMIES[enemy.kind].boss ? PATROL.legacyContact.boss : PATROL.legacyContact.ordinary;
                     const x = unit.at.x - target.at.x, y = unit.at.y - target.at.y;
                     if ((x / radius.x) ** 2 + (y / radius.y) ** 2 > 1) continue;
                     order = x * x + y * y;

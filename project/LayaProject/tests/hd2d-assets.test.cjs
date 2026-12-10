@@ -64,12 +64,15 @@ test('HD replacement contains only selected source images; pixels and native pre
   assert(width>g.left+g.right && height>g.top+g.bottom);
   assert(g.scale>0 && g.scale<=.5, `不足 2 个纹理像素／逻辑像素：${asset.id}`);
  }
- for (const kind of ['arrow','stone']){
-  const id='fx_impact_'+kind, size=motionQuality.impactSources[id];
-  const clip=recipe.animations.animations.find(a=>a.id===id);assert.equal(clip.frameCount,5);assert.equal(clip.loop,false);
-  for(const id of clip.frameIds){const a=recipe.assets.find(f=>f.id===id); assert.equal(a.bundle,'battle'); assert.deepEqual(a.pivot,{x:size/2,y:size/2});}
- }
  const packed=require('../../../res/atlases/frames.json').frames;
+ const blast=recipe.animations.animations.find(clip=>clip.id==='fx_timed_blast_cloud');
+ assert.equal(blast.frameCount,6);assert.equal(blast.loop,false);
+ assert.equal(blast.pivot.x,blast.canvas.w/2);
+ for(const id of blast.frameIds){
+  const asset=recipe.assets.find(frame=>frame.id===id);
+  assert.equal(asset.bundle,'battle');assert.deepEqual(asset.pivot,blast.pivot);
+  assert.deepEqual(packed[id].sourceSize,blast.canvas);
+ }
  assert.equal(TOWER_HIT_DRAW_WIDTH,224);
  for (const {clip:id,frameCount,fps,size:displaySize} of Object.values(TOWER_IMPACT)){
   const size=motionQuality.impactSources[id];
@@ -80,9 +83,13 @@ test('HD replacement contains only selected source images; pixels and native pre
   for(const frame of clip.frameIds){const a=recipe.assets.find(asset=>asset.id===frame);assert(a.runtime);assert.equal(a.bundle,'battle');assert.equal(a.width,size);assert.equal(a.height,size);assert.deepEqual(packed[frame].sourceSize,{w:size,h:size});}
  }
  assert.equal(recipe.assets.find(a=>a.id==='icon_tactic_shield').bundle,'base');
- for(const id of ['fx_shield_dome','fx_shield_ring','fx_shield_hit'])assert.equal(recipe.assets.find(a=>a.id===id).bundle,'battle');
+ for(const id of ['fx_shield_dome','fx_shield_ring','fx_shield_hit']){
+  assert(!recipe.assets.some(asset=>asset.id===id));assert(!(id in packed));
+ }
  assert.equal(recipe.assets.find(a=>a.id==='icon_tactic_rage').bundle,'base');
- assert.equal(recipe.assets.find(a=>a.id==='fx_rage_orbit').bundle,'characters');
+ for(const id of ['fx_rage_orbit','fx_impact_stone_1','fx_impact_slow_1']){
+  assert(!recipe.assets.some(a=>a.id===id));assert(!(id in packed));
+ }
  for(const id of ['fx_rage_up','fx_rage_glow','fx_rage_hit'])assert.equal(recipe.assets.find(a=>a.id===id).bundle,'battle');
  assert(!recipe.assets.some(a=>/^fx_rage_ring_/.test(a.id)));
  assert(!recipe.assets.some(a=>a.tintLayer));assert(!recipe.assets.some(a=>/particle/.test(a.id)));

@@ -26,8 +26,7 @@ export function cardDrawPool(completed: number, learned: readonly string[] = [])
 }
 
 export function cardDrawSerial(state: GameState) {
-    return state.lastCardDraw?.serial ?? Math.max(state.heroCards?.lastDraw?.serial ?? 0,
-        state.heroCards?.lastBatch?.serial ?? 0, state.patrol.skillCards?.lastDraw?.serial ?? 0);
+    return state.lastCardDraw?.serial ?? 0;
 }
 
 export function openingDrawPending(state: GameState) {

@@ -51,9 +51,10 @@ function setup() {
                 else if (url.endsWith('.mc')) { assert(fs.statSync(file).size > 0); value = { binary: file }; }
                 else {
                     const bytes = fs.readFileSync(file);
-                    if (url === root + 'map/terrain_straight_0.jpg') {
+                    if (url === root + 'map/terrain_straight_0.jpg' || url === root + 'map/chicken_streak_map_0.jpg') {
                         assert.equal(bytes.readUInt16BE(0), 0xffd8);
-                        value = { width: 1076, height: 2005, bitmap: {} };
+                        value = url.endsWith('chicken_streak_map_0.jpg') ?
+                            { width: 868, height: 868, bitmap: {} } : { width: 1076, height: 2005, bitmap: {} };
                     } else {
                         assert(url.endsWith('.png'), url);
                         value = { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20), bitmap: {} };
@@ -154,18 +155,15 @@ test('patrol flight follows the live night, and each landing reaches native audi
     session.pause('USER'); const tick = battle.tick; f.main.onUpdate(); f.main.onUpdate();
     assert.equal(battle.tick, tick); assert.equal(count('stop', 'flight'), 1);
     session.resume('USER'); f.main.onUpdate(); assert.equal(count('play', 'flight'), 2);
-    battle.tapWindow = {remaining: 4, taps: 0};
-    f.main.onUpdate(); f.main.onUpdate(); assert.equal(count('stop', 'flight'), 2);
-    battle.tapWindow = null;
     until(() => !spin.flying);
-    assert.equal(count('play', 'flight'), 3); assert.equal(count('play', 'landing'), 1);
+    assert.equal(count('play', 'flight'), 2); assert.equal(count('play', 'landing'), 1);
     assert.equal(session.takeCombatFeedback().filter(e => e.type === 'patrol').length, 0);
     launch(aim);
     until(() => !session.battle);
     const final = session.takeCombatFeedback();
     assert.equal(final.filter(e => e.type === 'patrol').length, 2);
     assert.equal(final.filter(e => e.type === 'patrolLanding').length, 1);
-    assert.equal(count('play', 'landing'), 2); assert.equal(count('stop', 'flight'), 4);
+    assert.equal(count('play', 'landing'), 2); assert.equal(count('stop', 'flight'), 3);
     f.main.onUpdate(); assert.equal(count('play', 'landing'), 2);
     // 仍在空中时城门被撞破，真实战斗没有落地事件，循环也须立即停下。
     session.pauses.clear(); session.state = state;
@@ -173,10 +171,10 @@ test('patrol flight follows the live night, and each landing reaches native audi
     next.cursor = next.base.wave.entries.length; next.enemies = [enemy(0)];
     next.base.towers.forEach(tower => tower.operator = null);
     until(() => inFlight.canGather); inFlight.gather(); assert(session.throwPatrol(miss, 0));
-    f.main.onUpdate(); assert.equal(count('play', 'flight'), 5);
+    f.main.onUpdate(); assert.equal(count('play', 'flight'), 4);
     next.gate = 1; next.enemies[0].progress = next.road.length;
     f.main.onUpdate();
-    assert.equal(next.outcome, 'LOSE'); assert.equal(count('stop', 'flight'), 5);
+    assert.equal(next.outcome, 'LOSE'); assert.equal(count('stop', 'flight'), 4);
     assert.equal(count('play', 'landing'), 2);
     const patrol = audioEvents.filter(event => event.includes('/patrol_'));
     for (const [index, event] of patrol.entries()) {
@@ -307,7 +305,7 @@ test('night save waits on launcher at tick zero and resource retry does not relo
     f.downloads.get('night').reject(Error('offline')); await start;
     const retry = f.main.startVillage(); await flush();
     assert.equal(session.battle, firstBattle);
-    assert.equal(f.main.loading.title, '正在恢复守夜');
+    assert.equal(f.main.loading.title, '正在恢复防守');
     f.downloads.get('night').resolve(); await retry;
     assert.equal(f.views, 1);
     assert.equal(session.battle.tick, 0);
@@ -380,7 +378,8 @@ for (const [label, alter] of [
 test('daytime scene includes real directions, full portraits and the shared effects', async () => {
     const f = setup(); await boot(f);
     const art = f.main.frames;
-    for (const name of ['shadow_actor', 'fx_rage_orbit', 'fx_hearts', 'icon_baby_cry', 'hd_elder_chair', 'motion_factory_body', 'icon_coin']) assert(art.get(name));
+    for (const name of ['shadow_actor', 'fx_rage_up', 'fx_hearts', 'icon_baby_cry', 'hd_elder_chair', 'motion_factory_body', 'icon_coin']) assert(art.get(name));
+    assert.throws(() => art.get('fx_rage_orbit'), /未声明的图片/);
     for (const identity of ['blue', 'red'])
         for (const direction of ['DOWN', 'RIGHT', 'UP', 'LEFT']) assert.equal(art.walk(identity, direction).mirror, false);
     for (const identity of ['blue', 'red', 'elite_male', 'elite_female']) {

@@ -3,7 +3,7 @@ import { Enemy } from "../game/BattleSimulation";
 import { EnemyKind } from "../config/EnemyConfig";
 import { SpriteFrames } from "./SpriteFrames";
 import { ENEMY_LOOKS, type EnemyArtKind } from "./config/EnemyVisualConfig";
-import { SPICED_TOWER_FLASH, type ZhouLoveCue } from "./CombatPresentation";
+import { SPICED_TOWER_FLASH } from "./CombatPresentation";
 import { DRAGON_POISON } from "../config/TacticConfig";
 import { drawUiGlyph } from "./UiGlyphs";
 import { WORLD_ART } from "./config/WorldArtConfig";
@@ -51,10 +51,8 @@ export class EnemyVisuals {
     private key = "";
     private body = new Laya.Sprite();
     private mark?: Laya.Sprite;
-    private loveCue?: Laya.Sprite;
     private poisonMark?: Laya.Sprite;
     private frostMark?: Laya.Sprite;
-    private burstImpact?: Laya.Sprite;
     private patrolImpact?: Laya.Sprite;
     private heroImpact?: Laya.Sprite;
     private spiceMark?: Laya.Sprite;
@@ -70,7 +68,7 @@ export class EnemyVisuals {
         this.body.name = "EnemyBody"; this.body.mouseEnabled = false;
         node.addChild(this.body);
     }
-    draw(kind: EnemyKind, seed: number, walkDistance: number, mirror: boolean, flashing = false, death?: { scaleY: number; alpha: number }, shake = 0, mindTime?: number, love?: ZhouLoveCue, poisoned = false, burstAge?: number, frosted = false, patrolImpactAge?: number, patrolAir?: { lift: number; degrees: number; ceiling?: { nominal: number; space: number } }, heroImpactAge?: number, electric?: { paralyzed: boolean; age?: number }, spiced = false,
+    draw(kind: EnemyKind, seed: number, walkDistance: number, mirror: boolean, flashing = false, death?: { scaleY: number; alpha: number }, shake = 0, mindTime?: number, poisoned = false, frosted = false, patrolImpactAge?: number, patrolAir?: { lift: number; degrees: number; ceiling?: { nominal: number; space: number } }, heroImpactAge?: number, electric?: { paralyzed: boolean; age?: number }, spiced = false,
         zhaiyi?: { stenchTime?: number; weakened: boolean }, deliverySlow = false, spiceFlashAge?: number, depthScale = 1, action?: EnemyActionPose) {
         const artKind = action?.art ?? kind;
         const definition = this.art.enemyLayouts[artKind], look = ENEMY_LOOKS[artKind];
@@ -110,7 +108,7 @@ export class EnemyVisuals {
         const zhaiyiCount = Number(weakened);
         const statusCount = Number(mindTime !== undefined) + Number(frosted) + Number(poisoned) + Number(electric?.paralyzed === true) + Number(spiced) + zhaiyiCount;
         const statusStep = FEEDBACK.enemyStatus.spacing / (mirror ? -scale : scale);
-        const bounds = statusCount || love || burstAge !== undefined || patrolImpactAge !== undefined || patrolAir ||
+        const bounds = statusCount || patrolImpactAge !== undefined || patrolAir ||
             heroImpactAge !== undefined || electric?.age !== undefined || spiceFlashAge !== undefined
             ? this.art.contentBounds(frame.body) : null;
         const spriteUnit = bounds ? canvas / bounds.sourceSize.h : 0;
@@ -293,46 +291,6 @@ export class EnemyVisuals {
             impact.rotation = Math.floor(age * 4) % 2 ? -8 : 6;
             impact.alpha = 1 - age * age;
         } else if (this.electricImpact) this.electricImpact.visible = false;
-        if (love && (love.cleared || !death)) {
-            if (!this.loveCue) {
-                this.loveCue = new Laya.Sprite();
-                this.loveCue.mouseEnabled = false;
-                this.node.addChild(this.loveCue);
-            }
-            const cue = this.loveCue, g = cue.graphics;
-            cue.visible = true;
-            cue.scale((mirror ? -1 : 1) / scale, 1 / (scale * (death?.scaleY ?? 1)));
-            if (love.cleared) {
-                cue.name = "ZhouLoveArrowImpact";
-                g.clear();
-                this.art.applyFrame(cue, this.art.frameId("fx_impact_arrow", love.age), TOWER_IMPACT.ARROW.size);
-                cue.pos(definition.foot.x + bodyShift, definition.foot.y + (impactY - definition.foot.y) / (death?.scaleY ?? 1));
-                cue.alpha = 1;
-            } else {
-                cue.name = "ZhouLoveHealMark";
-                cue.texture = null; cue.pivot(0, 0); g.clear();
-                const { seconds, lift, size, red, stroke } = FEEDBACK.loveHeal, t = love.age / seconds;
-                const arm = size * .36;
-                g.drawLine(-arm, 0, arm, 0, red, stroke);
-                g.drawLine(0, -arm, 0, arm, red, stroke);
-                cue.pos(definition.foot.x, headY - (size * .6 + t * lift) / scale);
-                cue.alpha = Math.min(1, (1 - t) * 4);
-            }
-        } else if (this.loveCue) this.loveCue.visible = false;
-        if (burstAge !== undefined) {
-            if (!this.burstImpact) {
-                this.burstImpact = new Laya.Sprite();
-                this.burstImpact.name = "TacticBurstImpact";
-                this.burstImpact.mouseEnabled = false;
-                this.node.addChild(this.burstImpact);
-            }
-            const impact = this.burstImpact, squash = death?.scaleY ?? 1;
-            this.art.applyFrame(impact, this.art.frameId("fx_impact_stone", burstAge), look.size * FEEDBACK.tacticBurst.bodySizeScale * FEEDBACK.impactScale);
-            // 与周博受击共用身体中部位置；爆裂不随死亡的压扁动画收缩。
-            impact.pos(definition.foot.x + bodyShift, definition.foot.y + (impactY - definition.foot.y) / squash);
-            impact.scale((mirror ? -1 : 1) / scale, 1 / (scale * squash));
-            impact.visible = true;
-        } else if (this.burstImpact) this.burstImpact.visible = false;
         if (patrolImpactAge !== undefined) {
             if (!this.patrolImpact) {
                 this.patrolImpact = new Laya.Sprite();

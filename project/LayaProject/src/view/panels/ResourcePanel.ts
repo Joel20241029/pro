@@ -7,12 +7,12 @@ import { cardArt } from "./PanelCards";
 export function drawNightResourcePanel(ctx: PanelContext) {
     const state = ctx.resources.states.night, failed = state.phase === "FAILED";
     const buttonY = 373, buttonHeight = 80;
-    const box = ctx.modal("恢复守夜", "", false, { width: 540, height: buttonY + buttonHeight + UI.action.bottom });
+    const box = ctx.modal("恢复防守", "", false, { width: 540, height: buttonY + buttonHeight + UI.action.bottom });
     cardArt(ctx, box, "icon_night_shield", 195, 119, 150);
     const progress = new ResourceProgress("panel");
     progress.setWidth(460);
     progress.pos(40, 287);
     box.addChild(progress);
-    progress.watch("正在恢复守夜", state);
+    progress.watch("正在恢复防守", state);
     ctx.ui.centerButton(box, failed ? "重新下载" : "正在准备…", buttonY, () => { void ctx.resources.ensure("night"); }, C.gold, failed, 292, buttonHeight);
 }

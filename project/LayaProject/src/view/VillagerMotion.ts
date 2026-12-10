@@ -17,8 +17,7 @@ export interface VillagerPose extends GroundPoint {
 
 }
 interface MovingPerson extends VillagerPose {
-    signature: string; plan: Visit[]; routine: Visit[]; wedding: boolean; visit: number; route: GroundPoint[]; remaining: number; person: Person;
-    departIn: number;
+    signature: string; destination: Visit; routine: Visit; wedding: boolean; route: GroundPoint[]; remaining: number; person: Person;
 }
 interface Wedding { family: string; partners: string[]; elapsed: number | null; }
 
@@ -46,17 +45,16 @@ export class VillagerMotion {
             this.stops[key].forEach((p, i) => positions.set(p, stops[key][i]));
         }
         const visits = new Set<Visit>();
-        for (const m of this.people.values()) for (const v of [...m.plan, ...m.routine]) visits.add(v);
+        for (const m of this.people.values()) { visits.add(m.destination); visits.add(m.routine); }
         for (const v of visits) {
             const at = positions.get(v.at) ?? project(v.at);
             v.at = navigation.walkable(at) ? at : navigation.relocate(at);
         }
         this.navigation = navigation; this.stops = stops;
         for (const m of this.people.values()) {
-            const traveling = m.walking || m.departIn > 0;
-            const goal = m.plan[m.visit].at, at = traveling ? navigation.relocate(project(m)) : goal;
+            const goal = m.destination.at, at = m.walking ? navigation.relocate(project(m)) : goal;
             m.x = at.x; m.y = at.y;
-            m.route = traveling ? navigation.route(m, goal) : [];
+            m.route = m.walking ? navigation.route(m, goal) : [];
         }
     }
     get count() { return this.people.size; }
@@ -66,7 +64,7 @@ export class VillagerMotion {
         for (const m of this.people.values()) {
             if (m.walking && Math.abs(m.x - VILLAGE_GATE.x) <= MOTION.gateApproachWidth &&
                 Math.abs(m.y - gateY) <= MOTION.gateApproachDepth &&
-                (m.y - gateY) * (m.plan[m.visit].at.y - gateY) <= 0) return true;
+                (m.y - gateY) * (m.destination.at.y - gateY) <= 0) return true;
         }
         return false;
     }
@@ -77,23 +75,29 @@ export class VillagerMotion {
             this.run = state.run; this.weddings = []; this.wedding = null; this.doorwayDelay = 0;
             this.strollRandom = new SeededRandom(state.rng.world);
         }
-        const families = new Set(state.families.map(f => f.id));
-        // 新婚先入队，再挑选演员。暂未进入20人窗口的家庭仍保留，轮到时才播放。
-        // 初次加载只记基线；夜间或家庭消失沿用原规则取消，不在读档后补放旧婚礼。
-        this.weddings = state.phase === "DAY" ? this.weddings.filter(w => families.has(w.family)) : [];
-        if (!newRun && state.phase === "DAY") for (const f of state.families) {
-            if (!this.knownFamilies.has(f.id)) this.weddings.push({ family: f.id, partners: f.partners.slice(), elapsed: null });
-        }
-        this.knownFamilies = families;
-        this.visiblePeople = this.selection.select(state, towers, [
-            ...(this.wedding ? this.wedding.partners : []), ...this.weddings.reduce<string[]>((ids, w) => ids.concat(w.partners), [])
-        ], focus);
-        const present = new Set(this.visiblePeople.map(p => p.id));
-        for (const id of this.people.keys()) if (!present.has(id)) this.people.delete(id);
         const returning = state.phase === "DAWN" || this.night && state.phase === "DAY";
         this.night = state.phase === "NIGHT";
         const arriveImmediately = this.night || returning;
         this.patrolNight = this.night && state.night?.patrolSpin === true;
+        // 只有白天原本已经露面的成人，才需要画出入厂过程。读档、清晨和名单外入职直接在厂内。
+        const entering = arriveImmediately ? [] : state.people.filter(p => {
+            const pose = this.people.get(p.id);
+            return p.job === "SEWING" && isWorkingAdult(p) && pose && !pose.insideFactory && !pose.insideTower &&
+                pose.clip !== "villager_baby_idle" && pose.clip !== "villager_elder_rock";
+        }).map(p => p.id);
+        this.visiblePeople = this.selection.select(state, towers, entering, focus);
+        const present = new Set(this.visiblePeople.map(p => p.id));
+        for (const id of this.people.keys()) if (!present.has(id)) this.people.delete(id);
+        // 成家由已提交的村庄进度决定。只有双方都在外面待工时才排队播放地图演出。
+        const families = new Set(state.families.map(f => f.id));
+        const outdoors = new Set(this.visiblePeople.filter(p => isWorkingAdult(p) && p.job === "WAITING").map(p => p.id));
+        const canCelebrate = (partners: readonly string[]) => state.phase === "DAY" && partners.every(id => outdoors.has(id));
+        this.weddings = this.weddings.filter(w => families.has(w.family) && canCelebrate(w.partners));
+        if (!newRun) for (const f of state.families) {
+            if (!this.knownFamilies.has(f.id) && canCelebrate(f.partners))
+                this.weddings.push({ family: f.id, partners: f.partners.slice(), elapsed: null });
+        }
+        this.knownFamilies = families;
         for (const id of this.campSlots.keys()) if (!present.has(id)) this.campSlots.delete(id);
         const sorted = this.visiblePeople.slice().sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
         for (const p of sorted) if (!this.campSlots.has(p.id)) {
@@ -104,38 +108,37 @@ export class VillagerMotion {
         const camp = this.patrolNight ? this.stops.nightRest : this.stops.rest;
         if (!this.night) this.placeWaitingResidents(sorted);
         for (const p of sorted) {
-            const sequence = this.campSlots.get(p.id)! + 1, tower = towers.findIndex(t => t.operator === p.id);
-            const coworkers = sorted.filter(q => q.adult && q.job === p.job), slot = coworkers.findIndex(q => q.id === p.id);
-            const factoryWorker = !this.night && isWorkingAdult(p) && p.job === "SEWING";
-            const signature = `${state.phase === "NIGHT" ? "NIGHT" : "DAY"}:${p.adult}:${isElder(p)}:${p.appearance}:${p.job}:${slot}:${tower}:${this.campSlots.get(p.id)}`;
+            const slot = this.campSlots.get(p.id)!, tower = this.night ? towers.findIndex(t => t.operator === p.id) : -1;
+            const signature = `${this.night}:${this.patrolNight}:${p.adult}:${isElder(p)}:${p.appearance}:${p.job}:${tower}:${slot}`;
             const waitingPoint = !this.night && isWorkingAdult(p) && p.job === "WAITING"
                 ? this.stops.waiting[this.waitingSlots.get(p.id)!] : undefined;
             let m = this.people.get(p.id);
-            if (!m) {
-                const home = !p.adult ? camp[this.campSlots.get(p.id)!] : this.stops.homes[(sequence - 1) % this.stops.homes.length];
-                m = { ...home, id: p.id, direction: "DOWN", walking: false, insideTower: false, insideFactory: false, clip: "", animated: false, elapsed: 0, heartElapsed: null, walkingToWork: false, walkDistance: 0, signature: "", plan: [], routine: [], wedding: false, visit: 0, route: [], remaining: 0, departIn: 0, person: p };
-                this.people.set(p.id, m);
-            }
-            m.person = p;
-            if (m.signature !== signature || (waitingPoint && m.routine[0]?.at !== waitingPoint)) {
-                m.signature = signature;
-                m.routine = this.itinerary(m, tower, slot);
-                if (!m.wedding) {
-                    const departIn = factoryWorker && !m.walking ? slot * FACTORY_YARD.firstDepartureGap : 0;
-                    const grewAtDawn = returning && p.adult && m.clip === "villager_baby_idle";
-                    // 清晨工人从厂外站点恢复日程，先在村里出现，再走去工作。
-                    this.setPlan(m, m.routine, returning && factoryWorker ? 1 : 0, departIn, arriveImmediately && !grewAtDawn);
+            const changed = !m || m.signature !== signature || (waitingPoint && m.routine.at !== waitingPoint);
+            if (changed) {
+                const routine = this.itinerary(p, tower);
+                if (!m) {
+                    const home = waitingPoint && !newRun && !returning ? this.navigation.relocate(this.stops.residenceDoor[0])
+                        : !p.adult ? camp[slot] : this.stops.homes[slot];
+                    m = { ...home, id: p.id, direction: "DOWN", walking: false, insideTower: false, insideFactory: false, clip: "", animated: false, elapsed: 0, heartElapsed: null, walkingToWork: false, walkDistance: 0, signature, destination: routine, routine, wedding: false, route: [], remaining: 0, person: p };
+                    this.people.set(p.id, m);
                 }
-            }
+                m.person = p;
+                m.signature = signature;
+                m.routine = routine;
+                if (!m.wedding) {
+                    const grewAtDawn = returning && p.adult && m.clip === "villager_baby_idle";
+                    this.setDestination(m, routine, arriveImmediately && !grewAtDawn);
+                }
+            } else m.person = p;
         }
-        const valid = (w: Wedding) => families.has(w.family) && w.partners.every(id => present.has(id));
-        if (this.wedding && (state.phase !== "DAY" || !valid(this.wedding))) this.endWedding(arriveImmediately);
+        if (this.wedding && (!families.has(this.wedding.family) || !canCelebrate(this.wedding.partners)))
+            this.endWedding(arriveImmediately);
         this.startWedding();
     }
     private placeWaitingResidents(people: readonly Person[]) {
         const waiting = people.filter(p => isWorkingAdult(p) && p.job === "WAITING");
         const claimed = new Set(waiting.map(p => p.id));
-        const reserved = [...this.stops.factoryDoor, ...this.stops.wedding];
+        const reserved = [...this.stops.residenceDoor, ...this.stops.factoryDoor, ...this.stops.wedding];
         for (const p of people) if (!claimed.has(p.id)) {
             const slot = this.campSlots.get(p.id)!;
             reserved.push(this.stops.rest[slot]);
@@ -158,17 +161,14 @@ export class VillagerMotion {
         this.waitingSlots = next;
     }
     /** 白天日常从当前足底寻路。昼夜切换和夜间换防直接进入目标站位。 */
-    private setPlan(m: MovingPerson, plan: Visit[], firstVisit = 0, departIn = 0, arriveImmediately = false) {
-        m.plan = plan; m.visit = firstVisit;
-        const { at, seconds } = plan[firstVisit];
+    private setDestination(m: MovingPerson, visit: Visit, arriveImmediately = false) {
+        m.destination = visit;
+        const { at, seconds } = visit;
         if (arriveImmediately || !m.person.adult || isElder(m.person)) { m.x = at.x; m.y = at.y; }
         const walking = distance(m, at) > .01;
         m.route = walking ? this.navigation.route(m, at) : [];
         m.remaining = walking ? 0 : seconds;
-        m.departIn = walking ? departIn : 0;
-        // 排队出发时留在原位，厂内的人仍藏在门后。
-        if (!m.departIn) this.chooseAction(m, walking);
-        else if (!m.clip) this.chooseAction(m, false, false);
+        this.chooseAction(m, walking);
     }
     private startWedding() {
         if (this.wedding || !this.weddings.length) return;
@@ -176,7 +176,7 @@ export class VillagerMotion {
         const w = this.weddings.shift()!; this.wedding = w;
         w.partners.forEach((id, i) => {
             const m = this.people.get(id)!; m.wedding = true; m.heartElapsed = null;
-            this.setPlan(m, [{ at: this.stops.wedding[i], seconds: Infinity, insideTower: false }]);
+            this.setDestination(m, { at: this.stops.wedding[i], seconds: Infinity, insideTower: false });
         });
     }
     private endWedding(arriveImmediately = false) {
@@ -184,22 +184,17 @@ export class VillagerMotion {
         for (const id of this.wedding.partners) {
             const m = this.people.get(id); if (!m) continue;
             m.wedding = false; m.heartElapsed = null;
-            this.setPlan(m, m.routine, 0, 0, arriveImmediately);
+            this.setDestination(m, m.routine, arriveImmediately);
         }
         this.wedding = null;
     }
-    private itinerary(m: MovingPerson, tower: number, slot: number): Visit[] {
-        const p = m.person;
+    private itinerary(p: Person, tower: number): Visit {
         const visit = (at: GroundPoint, seconds: number): Visit => ({ at, seconds, insideTower: false });
         const camp = (this.patrolNight ? this.stops.nightRest : this.stops.rest)[this.campSlots.get(p.id)!];
-        if (isElder(p) || !p.adult) return [visit(camp, Infinity)];
-        if (this.night) return [{ ...visit(tower >= 0 ? this.stops.towers[tower] : camp, Infinity), insideTower: tower >= 0 }];
-        if (p.job === "SEWING") {
-            const indoor = FACTORY_YARD.indoorMinimum + slot * 3 % FACTORY_YARD.indoorVariance;
-            const outside = FACTORY_YARD.outdoorMinimum + slot % FACTORY_YARD.outdoorVariance;
-            return [{ ...visit(this.stops.factoryDoor[0], indoor), insideFactory: true }, visit(camp, outside)];
-        }
-        return [visit(this.stops.waiting[this.waitingSlots.get(p.id)!], this.waitingRest())];
+        if (isElder(p) || !p.adult) return visit(camp, Infinity);
+        if (this.night) return { ...visit(tower >= 0 ? this.stops.towers[tower] : camp, Infinity), insideTower: tower >= 0 };
+        if (p.job === "SEWING") return { ...visit(this.stops.factoryDoor[0], Infinity), insideFactory: true };
+        return visit(this.stops.waiting[this.waitingSlots.get(p.id)!], this.waitingRest());
     }
     private waitingRest() {
         return MOTION.waitingRest.minimum + this.strollRandom.next() / 0x100000000 * MOTION.waitingRest.spread;
@@ -210,8 +205,8 @@ export class VillagerMotion {
         if (!available.length) { m.remaining = this.waitingRest(); return; }
         const slot = available[this.strollRandom.range(available.length)];
         this.waitingSlots.set(m.id, slot);
-        m.routine = [{ at: this.stops.waiting[slot], seconds: this.waitingRest(), insideTower: false }];
-        this.setPlan(m, m.routine);
+        m.routine = { at: this.stops.waiting[slot], seconds: this.waitingRest(), insideTower: false };
+        this.setDestination(m, m.routine);
     }
     private chooseAction(m: MovingPerson, walking: boolean, arrived = !walking) {
         const p = m.person;
@@ -220,43 +215,32 @@ export class VillagerMotion {
         const animated = walking || model === "baby" || model === "elder";
         if (m.clip !== clip || m.animated !== animated) m.elapsed = 0;
         m.clip = clip; m.animated = animated; m.walking = walking;
-        m.walkingToWork = walking && !m.wedding && m.plan[m.visit]?.insideFactory === true;
+        m.walkingToWork = walking && m.destination.insideFactory === true;
         if (!walking && !this.night && !m.wedding && isWorkingAdult(p) && p.job === "WAITING")
             m.direction = "DOWN";
         // 夜间驻塔到达后视为进入塔内；仍保留位置与日程，调任/天亮会自然重新显示。
-        m.insideTower = arrived && m.plan[m.visit].insideTower;
-        m.insideFactory = arrived && m.plan[m.visit].insideFactory === true;
+        m.insideTower = arrived && m.destination.insideTower;
+        m.insideFactory = arrived && m.destination.insideFactory === true;
     }
-    /** 调用者传实际视觉时间；暂停保持动作。婚礼结束返回true，要求重选下一组可见演员。 */
+    /** 暂停时保持动作。进厂时要求重选演员，让空位补上下一位待工村民。 */
     update(delta: number): boolean {
         const dt = Math.min(RULE.frameCap * RULE.battleSpeed, Math.max(0, delta));
         if (!dt) return false;
         this.doorwayDelay = Math.max(0, this.doorwayDelay - dt);
+        let enteredFactory = false;
         for (const m of this.people.values()) {
+            if (m.insideFactory) { enteredFactory = true; continue; }
             if (m.animated) m.elapsed += dt;
-            if (m.departIn > 0) {
-                m.departIn = Math.max(0, m.departIn - dt);
-                if (m.departIn > 0) continue;
-                this.chooseAction(m, true);
-            } else if (!m.walking) {
+            if (!m.walking) {
                 m.remaining -= dt;
-                if (m.remaining > 0) continue;
-                if (m.plan.length === 1) {
-                    if (!this.night && !m.wedding && isWorkingAdult(m.person) && m.person.job === "WAITING")
-                        this.continueStroll(m);
-                    continue;
-                }
-                if (m.insideFactory) {
-                    if (this.doorwayDelay > 0) continue;
-                    this.doorwayDelay = FACTORY_YARD.doorwayGap;
-                }
-                m.visit = (m.visit + 1) % m.plan.length;
-                m.route = this.navigation.route(m, m.plan[m.visit].at); this.chooseAction(m, true);
+                if (m.remaining <= 0 && !this.night && !m.wedding && isWorkingAdult(m.person) && m.person.job === "WAITING")
+                    this.continueStroll(m);
+                continue;
             }
             let travel = MOTION.adultSpeed * dt;
             while (m.route.length && travel > 0) {
                 const next = m.route[0], d = distance(m, next), dx = next.x - m.x, dy = next.y - m.y;
-                if (m.route.length === 1 && m.plan[m.visit].insideFactory && d <= travel) {
+                if (m.route.length === 1 && m.destination.insideFactory && d <= travel) {
                     if (this.doorwayDelay > 0) break;
                     this.doorwayDelay = FACTORY_YARD.doorwayGap;
                 }
@@ -265,7 +249,10 @@ export class VillagerMotion {
                 if (d <= travel) { m.x = next.x; m.y = next.y; travel -= d; m.route.shift(); }
                 else { m.x += dx / d * travel; m.y += (next.y - m.y) / d * travel; travel = 0; }
             }
-            if (!m.route.length) { m.remaining = m.plan[m.visit].seconds; this.chooseAction(m, false); }
+            if (!m.route.length) {
+                m.remaining = m.destination.seconds; this.chooseAction(m, false);
+                enteredFactory ||= m.insideFactory;
+            }
         }
         const w = this.wedding;
         if (w && w.partners.every(id => !this.people.get(id)!.walking)) {
@@ -275,6 +262,6 @@ export class VillagerMotion {
                 const m = this.people.get(id)!; m.heartElapsed = w.elapsed; m.direction = i === 0 ? "RIGHT" : "LEFT";
             });
         }
-        return false;
+        return enteredFactory;
     }
 }

@@ -6,7 +6,7 @@ export const LONGLONG = {
     spritePrefix: "hero_longlong",
     portrait: "hero_longlong_down_idle",
     attackName: "投音符",
-    lore: "龙龙平时在文明里村教村民跳舞。守夜时，他把音符扔向怪物，一踩中节拍就招呼大家一起跟拍。",
+    lore: "龙龙平时在文明里村教村民跳舞。守村时，他把音符扔向怪物，一踩中节拍就招呼大家一起跟拍。",
     recruitment: { waves: 24 },
     damage: 70,
     // 出手、飞行和收招均用战斗秒。接触半径供落点判定，音符只击中锁定目标。

@@ -1,0 +1,16 @@
+{
+  "title": "521 · 未中奖提示",
+  "sampleRate": 22050,
+  "durationSeconds": 0.32,
+  "mp3Bitrate": "32k",
+  "synthesis": {
+    "seed": 5213,
+    "peak": 0.69,
+    "notes": [
+      {"voice": "snap", "at": 0.00, "length": 0.042, "fromHz": 760, "toHz": 395, "gain": 0.16, "decay": 2.9},
+      {"voice": "bubble", "at": 0.01, "length": 0.11, "fromHz": 520, "toHz": 365, "gain": 0.54, "decay": 2.0},
+      {"voice": "bubble", "at": 0.105, "length": 0.19, "fromHz": 349, "toHz": 232, "gain": 0.63, "decay": 2.4}
+    ]
+  },
+  "bundle": "base"
+}

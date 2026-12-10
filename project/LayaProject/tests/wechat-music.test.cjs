@@ -67,6 +67,24 @@ test('hero draw sounds use the music setting and stop when the draw is skipped, 
  assert.deepEqual(cues.map(track=>track.played.length),[2,1,1]);
  music.destroy();assert.equal(calls.destroy,4);
 });
+test('521 spin and result cues are one-shots that stop on panel exit, mute and interruption', () => {
+ const {music,tracks,calls,events}=setup();
+ music.laohuSound('spin');
+ assert.equal(calls.created,0);
+ music.setEnabled(true);music.interact();
+ music.laohuSound('spin');music.laohuSound(null);music.laohuSound('jackpot');
+ music.laohuSound(null);music.laohuSound('spin');music.laohuSound(null);music.laohuSound('miss');
+ const [spin,jackpot,miss]=tracks.slice(1);
+ for (const [track,name,count] of [[spin,'spin',2],[jackpot,'jackpot',1],[miss,'miss',1]]) {
+  assert.equal(track.src,`resources/music/game521_${name}.mp3`);
+  assert.equal(track.loop,false);assert.equal(track.played.length,count);assert(track.stops>0||name==='miss');
+ }
+ events.begin.forEach(fn=>fn());events.end.forEach(fn=>fn());music.laohuSound('miss');
+ assert.equal(miss.stops,1);assert.equal(miss.played.length,1);
+ music.interact();music.laohuSound('miss');music.setEnabled(false);music.laohuSound('miss');
+ assert.equal(miss.stops,3);assert.equal(miss.played.length,2);
+ music.destroy();assert.equal(calls.destroy,4);
+});
 test('gesture starts one looping context without requiring unsupported global audio options',()=>{
  const {music,calls,tracks}=setup();music.setEnabled(true);assert.equal(calls.play,0);music.interact();music.interact();
  assert.equal(calls.created,1);assert.equal(calls.play,1);const audio=tracks[0];

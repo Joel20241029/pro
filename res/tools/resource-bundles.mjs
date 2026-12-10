@@ -6,6 +6,8 @@ export const atlasGroups = {
     // 单张整图保持原采样尺寸；散件页按实际占位输出。
     // 不透明整图使用已选的 94 品质及全色度采样；保留草纹和路边颜色。
     terrain_straight: { category: 'map', stage: 'village', standalone: true, jpegQuality: 94 },
+    // 鸡头连胜的农庄是一张不透明背景，JPG 减少源图页大小，微信包再编码为 ASTC。
+    chicken_streak_map: { category: 'map', stage: 'village', standalone: true, jpegQuality: 88 },
     map: { category: 'map', stage: 'village' },
     buildings: { category: 'buildings', stage: 'village' },
     characters: { category: 'characters', stage: 'village' },
@@ -19,7 +21,7 @@ export const atlasGroups = {
         .map(hero => [`portrait_hero_${hero}_full`, { category: 'characters', stage: 'village', standalone: true }]))
 };
 /** 村内常驻特效及已加载的战技红环，三种品质小图共用此图页。 */
-const villageEffects = new Set(['fx_hearts', 'icon_baby_cry', 'fx_rage_orbit', 'fx_rage_up', 'fx_quality_elite', 'fx_quality_hero', 'fx_quality_legendary', 'delivery_bike']);
+const villageEffects = new Set(['fx_hearts', 'icon_baby_cry', 'fx_rage_up', 'fx_quality_elite', 'fx_quality_hero', 'fx_quality_legendary', 'delivery_bike']);
 
 /** 英雄和召唤物只发布右侧画帧。四向映射可引用右向动画，不能登记单独的左动画。 */
 export function checkHeroSideAssets(frameIds, clips) {
@@ -33,7 +35,7 @@ export function atlasGroup(asset) {
     const category = asset.category.split('/')[0];
     switch (category) {
         case 'ui': return 'ui';
-        case 'terrain': return 'terrain_straight';
+        case 'terrain': return asset.id === 'chicken_streak_map' ? asset.id : 'terrain_straight';
         case 'decorations': return 'map';
         case 'building-parts': return 'buildings';
         case 'characters':

@@ -6,6 +6,8 @@ import { GAMEPLAY_ROOT, ResourceStage, STAGE_METADATA } from "../config/Resource
 import { Person } from "../game/GameState";
 interface Frame { page: string; rect: { x: number; y: number; w: number; h: number }; sourceSize: { w: number; h: number }; trimOffset: { x: number; y: number }; pivot: { x: number; y: number }; groundContact?: { x: number; y: number }; standingWidthRatio?: number; nineSlice: { top: number; right: number; bottom: number; left: number; repeat: number; scale: number } | null; }
 type PackedFrame = Frame & { rotated?: boolean };
+/** 村庄配方允许这两张不透明地图以 JPG 图页声明，微信交付用同一路径键读取 ASTC。 */
+const VILLAGE_JPEG_PAGES = new Set(["terrain_straight_0", "chicken_streak_map_0"]);
 /** 高清预渲染二维合同：恢复源画布、共同足底与真实方向，九宫格保留原图的固定角和描边。 */
 export class SpriteFrames {
     enemyLayouts: Record<string, EnemyLayout> = {};
@@ -50,7 +52,7 @@ export class SpriteFrames {
             const descriptors = table.pages as { id: string; runtimeFile: string }[];
             if (new Set(descriptors.map(p => p.id)).size !== descriptors.length || descriptors.some(p =>
                 !/^[a-z_]+\/[a-z0-9_]+\.png$/.test(p.runtimeFile) &&
-                !(p.id === "terrain_straight_0" && p.runtimeFile === "map/terrain_straight_0.jpg"))) throw new Error("图集页名不合法");
+                !(stage === "village" && VILLAGE_JPEG_PAGES.has(p.id) && p.runtimeFile === `map/${p.id}.jpg`))) throw new Error("图集页名不合法");
             const loaded = await this.readBatch(stage, descriptors.map(p => ({ url: p.runtimeFile, type: Laya.Loader.IMAGE })));
             if (this.disposed) throw new Error("资源容器已经销毁");
             const pages: Record<string, Laya.Texture> = {}; descriptors.forEach((p, i) => {
@@ -92,9 +94,9 @@ export class SpriteFrames {
     }
     /** 完整母画布与整轮步幅供距离驱动行走使用；不能用裁切后的纹理宽度替代。 */
     animation(clipId: string): Readonly<Clip> { const clip = this.clips.get(clipId); if (!clip) throw new Error(`未声明的动画：${clipId}`); return clip; }
-    /** 头像与地图共用角色身份；家谱使用老人静止姿势。 */
-    portraitId(person: Person, historical = false): string {
-        const model = villagerModel(person, historical);
+    /** 头像与地图共用角色身份。 */
+    portraitId(person: Person): string {
+        const model = villagerModel(person);
         if (model === "elder") return "portrait_hd_elder_down_idle";
         const clip = model === "baby" ? "villager_baby_idle" : this.walk(model, "DOWN").clip;
         return "portrait_" + this.frameId(clip, 0, false);

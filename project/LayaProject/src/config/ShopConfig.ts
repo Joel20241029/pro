@@ -19,11 +19,11 @@ export function nightRewardWithDice(baseCoins: number, roll: number | undefined)
 export const ITEMS = {
     ice_ammo: { name: TOWER_AMMO.SLOW.name, description: "永久解锁，可在石炮塔中装配", icon: TOWER_AMMO.SLOW.icon },
     gate_kit: { name: "修门工具", description: "使用后修复一次城门耐久", icon: "icon_build" },
-    patrol_ration: { name: "靓哥的底线", description: `下次使用「${PATROL.spin.name}」守夜，砸地伤害 +${Math.round((BATTLE_BALANCE.patrol.spin.ration - 1) * 100)}%`, icon: "icon_liang_briefs" },
-    liang_indulgence: { name: "靓哥的放纵", description: `下次使用「${PATROL.spin.name}」守夜，砸地半径 +${Math.round((BATTLE_BALANCE.patrol.spin.wideImpact - 1) * 100)}%`, icon: "icon_liang_bra" },
-    yuexiu_dice: { name: "越秀路六家", description: "下场守夜的部分基础奖励，掷出 1–3 点减半，4–6 点翻倍。", icon: "icon_yuexiu_cards" },
+    patrol_ration: { name: "靓哥的底线", description: `下次使用「${PATROL.spin.name}」出战时，砸地伤害 +${Math.round((BATTLE_BALANCE.patrol.spin.ration - 1) * 100)}%`, icon: "icon_liang_briefs" },
+    liang_indulgence: { name: "靓哥的放纵", description: `下次使用「${PATROL.spin.name}」出战时，砸地半径 +${Math.round((BATTLE_BALANCE.patrol.spin.wideImpact - 1) * 100)}%`, icon: "icon_liang_bra" },
+    yuexiu_dice: { name: "越秀路六家", description: "下场防守的部分基础奖励，掷出 1–3 点减半，4–6 点翻倍。", icon: "icon_yuexiu_cards" },
     hero_invitation: { name: CARD_DRAW.name, description: "可抵扣商城一次抽卡", icon: "hero_egg_machine" },
-    liang_essence: { name: "靓哥的精华", description: "英雄延寿 5–20 夜，成年村民延后退休 5–20 夜", icon: "icon_liang_essence" }
+    liang_essence: { name: "靓哥的精华", description: "英雄延寿 5–20 天，成年村民延后退休 5–20 天", icon: "icon_liang_essence" }
 } as const;
 export type ItemId = keyof typeof ITEMS;
 export function itemDefinition(id: string) {

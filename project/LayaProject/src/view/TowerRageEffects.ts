@@ -1,73 +1,141 @@
-import { BattleSimulation } from "../game/BattleSimulation";
-import { RULE } from "../game/GameConfig";
+import { RULE } from "../config/RuleConfig";
+import type { BattleSimulation } from "../game/BattleSimulation";
 import { STRAIGHT_PADS } from "../config/StraightRoadConfig";
-import { BuildingVisuals } from "./BuildingVisuals";
-import { SpriteFrames } from "./SpriteFrames";
+import type { BuildingVisuals } from "./BuildingVisuals";
+import type { SpriteFrames } from "./SpriteFrames";
+import type { WorldItem } from "./WorldInteraction";
 import { RAGE_VISUAL as V } from "./config/RageVisualConfig";
 
-/** 按最大塔位数复用节点，前后光分属 world 同级层。 */
+type TowerHost = { node: Laya.Sprite; visual: BuildingVisuals };
+type HeatLayers = {
+    back: Laya.Sprite; front: Laya.Sprite; glow: Laya.Sprite;
+    flames: Laya.Sprite[]; seams: Laya.Sprite[]; embers: Laya.Sprite[];
+};
+
+const clamp = (t: number) => Math.min(1, Math.max(0, t));
+
+function effectNode(parent: Laya.Sprite, name: string) {
+    const node = new Laya.Sprite();
+    node.name = name;
+    node.mouseEnabled = false;
+    return parent.addChild(node);
+}
+
+/** 火舌共用以底部为原点的弯曲轮廓，每帧缩放、摆动，避免重建绘图命令。 */
+const FLAME = [0, .04, -.34, 0, -.48, -.17, -.43, -.34, -.29, -.48, -.17, -.54,
+    -.17, -.70, -.07, -.87, .11, -.98, .28, -1, .19, -.84, .22, -.70,
+    .35, -.57, .38, -.45, .30, -.33, .48, -.37, .52, -.21, .43, -.07, .25, .02];
+
+/** 炮管背后和塔身前缘都有火舌，砖缝贴在前层。 */
 export class TowerRageEffects {
-    private pairs: { back: Laya.Sprite; front: Laya.Sprite; slices: { clip: Laya.Sprite; blade: Laya.Sprite }[] }[] = [];
+    private readonly pairs: HeatLayers[];
     private battle: BattleSimulation | null = null;
-    private active = false; private startedAt = -Infinity; private endedAt = -Infinity;
-    constructor(world: Laya.Sprite, private art: SpriteFrames) {
-        for (let i = 0; i < STRAIGHT_PADS.length; i++) {
-            const back = new Laya.Sprite(), front = new Laya.Sprite();
-            back.name = `RageBack:${i}`; front.name = `RageFront:${i}`;
+    private endsAt = -Infinity;
+
+    constructor(world: Laya.Sprite, private readonly art: SpriteFrames) {
+        this.pairs = STRAIGHT_PADS.map((_, index) => {
+            const back = effectNode(world, `RageBack:${index}`), front = effectNode(world, `RageFront:${index}`);
             for (const node of [back, front]) {
-                node.visible = false; node.mouseEnabled = false; node.stackingRoot = true; world.addChild(node);
+                node.visible = false;
+                node.stackingRoot = true;
             }
-            const slices = [back, front].map((host, half) => {
-                // 本版本Graphics.clipRect不执行裁切；原生scrollRect固定在屏幕水平面。
-                const clip = new Laya.Sprite(), plane = new Laya.Sprite(), blade = new Laya.Sprite();
-                host.addChild(clip); clip.addChild(plane); plane.addChild(blade);
-                clip.mouseEnabled = plane.mouseEnabled = blade.mouseEnabled = false;
-                clip.scrollRect = new Laya.Rectangle(0, 0, V.orbitCanvas, V.orbitCanvas * V.ringHeightRatio / 2);
-                plane.pos(V.orbitCanvas / 2, half === 0 ? V.orbitCanvas * V.ringHeightRatio / 2 : 0).scale(1, V.ringHeightRatio);
-                blade.size(V.orbitCanvas, V.orbitCanvas).pivot(V.orbitCanvas / 2, V.orbitCanvas / 2);
-                return { clip, blade };
+
+            const glow = effectNode(back, "ForgeGlow");
+            glow.graphics.drawEllipse(0, 60, 53, 15, "rgba(221,87,36,.17)", null, 0);
+            glow.graphics.drawEllipse(0, 62, 42, 10, "rgba(247,151,48,.25)", null, 0);
+            glow.graphics.drawEllipse(0, 60, 30, 7, "rgba(255,205,102,.18)", null, 0);
+
+            const flames = V.flames.map(({ behind, width, height }, i) => {
+                const node = effectNode(behind ? back : front, `ForgeFlame:${i}`);
+                for (const { width: w, height: h, color } of V.flameLayers) {
+                    node.graphics.drawPoly(0, 0, FLAME.map((value, axis) => value * (axis % 2 ? height * h : width * w)), color);
+                }
+                return node;
             });
-            this.pairs.push({ back, front, slices });
-        }
+
+            const seams = V.seams.map(({ y, edge, gap }, i) => {
+                const node = effectNode(front, `ForgeSeam:${i}`);
+                for (const side of [-1, 1]) {
+                    const line = [side * edge, y - 3, side * (edge - 6), y - 1, side * (gap + 5), y, side * gap, y + 1];
+                    node.graphics.drawLines(0, 0, line, "#963a28", 3.7);
+                    node.graphics.drawLines(0, 0, line, "#fa8037", 2.2);
+                    node.graphics.drawLine(side * (edge - 8), y - 1, side * (gap + 2), y + .4, "#ffe29a", .9);
+                }
+                return node;
+            });
+
+            const embers = Array.from({ length: V.embers }, (_, i) => {
+                const node = effectNode(front, `ForgeEmber:${i}`);
+                node.graphics.drawPoly(0, 0, [0, -2.8, 1.4, -.7, .6, 1.4, -.8, 2.2, -1.4, 0], "#ffad4e", "#703824", .5);
+                node.graphics.drawLine(0, -1.8, .2, .5, "#fff0bf", .7);
+                return node;
+            });
+            return { back, front, glow, flames, seams, embers };
+        });
     }
-    update(battle: BattleSimulation | null, towers: { node: Laya.Sprite; visual: BuildingVisuals }[]) {
-        const depth: { id: string; y: number; node: Laya.Sprite }[] = [];
-        this.pairs.forEach(p => { p.back.visible = p.front.visible = false; });
-        if (battle !== this.battle) { this.battle = battle; this.active = false; this.startedAt = this.endedAt = -Infinity; }
-        if (!battle || battle.outcome || battle.tactic?.effect !== "ATTACK_DAMAGE" || !this.art.ready("night")) return depth;
-        const now = battle.tick * RULE.step, active = battle.bellTicks > 0;
-        // 首次看见发动起算短闪，最高档（实际倍率3）追帧不能吞掉点击反馈；真实增伤时长仍读取bellTicks。
-        if (!this.active && active) this.startedAt = now;
-        if (this.active && !active) this.endedAt = now;
-        this.active = active;
-        const fade = active ? 1 : Math.max(0, 1 - (now - this.endedAt) / V.fadeSeconds);
-        if (!fade) return depth;
-        const pulse = Math.sin(now / V.pulseSeconds * Math.PI * 2);
-        const cast = active ? Math.max(0, 1 - (now - this.startedAt) / V.castSeconds) : 0;
-        const angle = (now - this.startedAt) / V.turnSeconds * 360;
-        battle.base.towers.forEach((tower, i) => {
-            if (!battle.road.pads[i] || !tower.kind || !tower.operator) return;
-            const pair = this.pairs[i], host = towers[i], at = host.visual.weaponAnchor();
-            const width = V.ringWidth[tower.kind] * at.scale * (1 + pulse * V.pulseScale + cast * V.castScale), height = width * V.ringHeightRatio;
-            for (const node of [pair.back, pair.front]) { node.visible = true; node.pos(at.x, at.y - V.centerTop[tower.kind] * at.scale); node.graphics.clear(); node.alpha = fade; }
-            pair.slices.forEach(({ clip, blade }, half) => {
-                clip.pos(-width / 2, half === 0 ? -height / 2 : 0).scale(width / V.orbitCanvas, width / V.orbitCanvas);
-                // 先旋转圆形双刃，再由plane压成椭圆；轨道本身不跟着倾斜。
-                blade.texture = this.art.get("fx_rage_orbit"); blade.rotation = angle;
-                blade.alpha = V.ringAlpha + pulse * V.pulseAlpha;
-            });
-            const glow = V.glowSize * at.scale * (1 + cast * .15);
-            pair.back.graphics.save();
-            pair.back.graphics.alpha(V.glowAlpha + cast * .35);
-            pair.back.graphics.drawImage(this.art.get("fx_rage_glow"), -glow / 2, -glow / 2 - V.glowTop * at.scale, glow, glow);
-            pair.back.graphics.restore();
-            const marker = V.markerSize * at.scale;
-            pair.front.graphics.drawImage(this.art.get("fx_rage_up"), -marker / 2,
-                -(V.markerTop[tower.kind] + V.markerRise * pulse) * at.scale - marker / 2, marker, marker);
-            if (cast > 0) pair.front.graphics.drawImage(this.art.get("fx_rage_hit"), -glow / 2, -glow / 2 - V.glowTop * at.scale, glow, glow);
-            // 相邻于同一塔排序，仍允许更靠前的树/人物遮住光；不改变塔和人物的实际顺序。
-            depth.push({ id: pair.back.name, y: host.node.y - .001, node: pair.back }, { id: pair.front.name, y: host.node.y + .001, node: pair.front });
+
+    update(battle: BattleSimulation | null, towers: readonly TowerHost[]): WorldItem[] {
+        for (const pair of this.pairs) pair.back.visible = pair.front.visible = false;
+        if (battle !== this.battle) { this.battle = battle; this.endsAt = -Infinity; }
+        if (!battle || battle.outcome || battle.tactic?.effect !== "ATTACK_DAMAGE" || !this.art.ready("night")) {
+            this.endsAt = -Infinity;
+            return [];
+        }
+
+        const secondsPerStep = RULE.step / battle.normalPace;
+        const active = battle.bellTicks > 0;
+        if (active) this.endsAt = battle.tick + battle.bellTicks;
+        const after = (battle.tick - this.endsAt) * secondsPerStep;
+        if (!active && (after < 0 || after >= V.fadeSeconds)) return [];
+
+        // 用实际剩余步反推开招时刻。暂停与重绘停在同一相位，追帧直接落到该阶段。
+        const age = (battle.tick - (this.endsAt - battle.tactic.ticks)) * secondsPerStep;
+        const warm = clamp(age / V.castSeconds);
+        const heat = active ? .19 + .81 * warm * (2 - warm) : (1 - after / V.fadeSeconds) ** 1.4;
+        const surge = active ? Math.sin(warm * Math.PI) : 0;
+        const depth: WorldItem[] = [];
+        battle.base.towers.forEach(({ kind, operator }, i) => {
+            const host = towers[i], pair = this.pairs[i];
+            if (!pair || !host?.node.visible || !battle.road.pads[i] || !kind || !operator) return;
+            const at = host.visual.weaponAnchor();
+            // 炮架到塔足是编辑器中的 68 px。缩放取实际世界坐标，兼容近大远小和升级形变。
+            const vertical = (host.node.y - at.y) / V.weaponToGround;
+            for (const node of [pair.back, pair.front]) {
+                node.pos(at.x, at.y).scale(at.scale, vertical);
+                node.visible = true;
+            }
+            this.animate(pair, i, age, heat, surge);
+            depth.push({ id: pair.back.name, y: host.node.y - V.depth, node: pair.back },
+                { id: pair.front.name, y: host.node.y + V.depth, node: pair.front });
         });
         return depth;
+    }
+
+    private animate(pair: HeatLayers, index: number, age: number, heat: number, surge: number) {
+        const pulse = age * V.flicker + index * 1.37;
+        pair.glow.alpha = heat * (.63 + .26 * surge + .11 * Math.sin(pulse));
+        pair.flames.forEach((node, i) => {
+            const { x, y, behind } = V.flames[i];
+            const phase = pulse + i * 1.63;
+            const flicker = .89 + .11 * Math.sin(phase) + .045 * Math.sin(phase * 2.13);
+            const tall = (.29 + .71 * heat + (behind ? .38 : .27) * surge) * flicker;
+            node.pos(x + Math.sin(phase * .67) * 1.5, y);
+            node.scale((.55 + .45 * heat) * (1 + .15 * surge), tall);
+            node.rotation = (x < 0 ? -1 : 1) * (9 + 8 * Math.sin(phase * .71));
+            node.alpha = heat;
+        });
+        pair.seams.forEach((node, i) => {
+            // 升温从下部砖缝往炮架走，到期按剩余热量一起淡出。
+            const ignition = clamp(heat * 1.7 - (pair.seams.length - 1 - i) * .27);
+            node.alpha = ignition * heat * (.81 + .19 * Math.sin(pulse + i * 1.12));
+        });
+        pair.embers.forEach((node, i) => {
+            const cycle = age * (.98 + i % 3 * .16) + i * .23 + index * .13;
+            const rise = cycle - Math.floor(cycle), side = i % 2 ? 1 : -1;
+            node.pos(side * (24 + i * 3 + rise * 12) + 5 * Math.sin(rise * 5 + i), 18 - rise * (55 + i * 4));
+            node.rotation = side * (14 + 24 * rise);
+            node.scale(.78 - .29 * rise, 1.14 - .36 * rise);
+            node.alpha = heat * Math.sin(Math.PI * rise) * (.65 + .25 * surge);
+        });
     }
 }

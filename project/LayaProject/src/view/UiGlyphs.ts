@@ -1,4 +1,4 @@
-import { DRAGON_POISON, HAND_SPEED, TIMED_BLAST } from "../config/TacticConfig";
+import { DRAGON_POISON, TIMED_BLAST } from "../config/TacticConfig";
 
 /** 通用符号和复用到战场的泻火弹保留矢量。 */
 // 奶油按钮上的暂停/播放沿用既有倍速图标的木棕色，原绿色按钮的浅色版本继续保留。
@@ -74,14 +74,6 @@ const PAINTERS: Record<string, Painter> = {
         g.drawRoundRect(13, 26, 38, 29, 5, 5, 5, 5, "#9eafc9", "#62718d", 2);
         g.drawCircle(32, 37, 4, "#495978");
         line(g, [32, 38, 32, 46], "#495978", 4);
-    },
-    [HAND_SPEED.icon]: s => {
-        const g = s.graphics;
-        line(g, [10, 22, 24, 22], "#fbb94e", 4);
-        line(g, [6, 33, 20, 33], "#fbb94e", 4);
-        line(g, [13, 43, 23, 43], "#fbb94e", 4);
-        poly(g, [37, 5, 25, 32, 36, 31, 27, 58, 55, 26, 43, 26, 54, 7], "#ffbd3e");
-        line(g, [40, 10, 33, 25, 39, 24], "#fff3a7", 3);
     },
     [TIMED_BLAST.icon]: s => {
         const g = s.graphics;

@@ -162,7 +162,7 @@ export function drawPatrolPanel(ctx: PanelContext, s: GameState, panel: Panel, a
 
     const buff = ration || wide;
     const box = ctx.modal(PATROL.building, "", true, { width: UI.panelWidth, height: buff ? 622 : 571 },
-        [{ title: "出战设置", body: "可在商城用彩蛋券抽卡。白天可以选用已学会的技能；同名卡可用于升星。" },
+        [{ title: "出战设置", body: "可在商城用彩蛋券抽卡。备战时可选用已学会的技能；同名卡可用于升星。" },
             ...details, ...(spinRank ? [{ title: "村中传闻", body: "他本想把衣服甩远，没想到衣服还在，自己先飞了。" }] : [])]);
     if (panel.back) ctx.ui.backButton(box, back, "PatrolDetailBack");
     ctx.ui.image(box, PATROL_BOOTH_FRAME, 82, 113, 213, 193);
@@ -174,7 +174,7 @@ export function drawPatrolPanel(ctx: PanelContext, s: GameState, panel: Panel, a
     ctx.art.panel(active, "panel_card", active.width, active.height);
     if (selectedMode) modePicture(ctx, active, rapid, 16, 32);
     else unknownCardArt(ctx, active, 60, 46, 99, 108);
-    ctx.ui.label(active, "守夜打法", 221, 15, 350, 25, C.muted, false, 40);
+    ctx.ui.label(active, "守村打法", 221, 15, 350, 25, C.muted, false, 40);
     ctx.ui.label(active, selectedMode ? rapid ? rapidName : spinName : "尚未学会技能", 221, 58, 354, 32, C.ink, true, 50);
     ctx.ui.button(active, "管理技能", 221, 121, selectedMode ? 226 : 132, () => ctx.open({ type: "patrolModes", back: panel }), C.gold, 60);
     if (!selectedMode && day) {
@@ -186,7 +186,7 @@ export function drawPatrolPanel(ctx: PanelContext, s: GameState, panel: Panel, a
     if (buff) {
         const effect = ration && wide ? "伤害、范围提升" : ration ? "伤害提升" : "范围提升";
         const applied = s.night?.patrolRation || s.night?.patrolWideImpact;
-        const when = !spinRank ? "待发现对应技能" : applied ? "本夜旋甩生效" : "下次旋甩生效";
+        const when = !spinRank ? "待发现对应技能" : applied ? "本场旋甩生效" : "下次旋甩生效";
         ctx.ui.label(active, `${effect} · ${when}`, 17, 194, 566, 25, C.timber, true, 40).align = "center";
     }
 }

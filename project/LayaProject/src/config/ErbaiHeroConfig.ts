@@ -5,7 +5,7 @@ export const ERBAI = {
     portrait: "erbai_portrait",
     spritePrefix: "hero_erbai",
     skill: "看人下棒",
-    lore: "二百原本专替乡亲调解邻里纠纷，自封妇女之友。村里一有人喊他撑场，他就拍拍粉毛衣，抄起那根比胳膊还粗的木棒。至于今晚抡得有多起劲，全看他开工前数到了多少人。",
+    lore: "二百原本专替乡亲调解邻里纠纷，自封妇女之友。村里一有人喊他撑场，他就拍拍粉毛衣，抄起那根比胳膊还粗的木棒。至于这回抡得有多起劲，全看他开工前数到了多少人。",
     recruitment: { waves: 24, coins: 200 },
     damage: 18, intervalSeconds: 5.4, walkSpeed: 48,
     // 起手给大棒留一步余量，接触帧读四格挥棒中的第二格。

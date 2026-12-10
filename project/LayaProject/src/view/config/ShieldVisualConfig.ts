@@ -1,17 +1,13 @@
-/** 二楠之盾按2026-11-15确认稿制作。比例相对城门当前Body实际范围，
- * 时长使用战斗秒；只影响护罩、涟漪和HUD，不改变建筑占地、点击或免伤规则。 */
+/** 城门打烊的环行粒子贴合城门实际贴图轮廓，避免占用门下血条。时长以常速战斗秒计，仅影响表现。 */
 export const SHIELD_VISUAL = {
-    widthScale: 1.65, heightScale: 1.35, footGap: 5,
-    // 战场低于600逻辑像素时，护罩略扁并保留原血条高度，避免向上挤入第三塔的名称区。
-    compactBattleHeight: 600, compactHeightScale: 1.2,
-    // 原稿底部亮弧中心位于画布92.5%处；按亮弧贴地，不能按透明画布底沿对齐。
-    domeFoot: .925,
-    castSeconds: .3, fadeSeconds: .25, pulseSeconds: 1.6, pulseAlpha: .06,
-    // 从门脚展开；极小的非零起始高度保证发动首帧可见，不影响业务计时。
-    initialHeight: .08, ringHeight: .18, sweepSeconds: 2.4, sweepAlpha: .24,
-    emblemScale: .25, emblemHeight: .6,
-    // 固定三节点池；同一帧大量到门时复用最早涟漪，不能随来敌数量增长节点。
-    hitPool: 3, hitSeconds: .3, hitWidth: .36, hitStartScale: .55,
-    // 保护时整体上提22逻辑像素，让扩大后的罩顶和数字/血条之间保留间距；到期原位恢复。
+    widthScale: 1.16, heightScale: 1.07, footGap: 3, compactBattleHeight: 600, compactHeightScale: .94,
+    // 五段金光各有一颗主粒子与三颗尾粒子，间隔留出门体图案。碎光用较疏的第二圈。
+    castSeconds: .36, fadeSeconds: .50, streams: 5, streamLength: 4, wispsCount: 14, orbitSeconds: 1.72,
+    // 受击粒子比绕行粒子更大，三组命中池限制群怪同时触门时的绘制量。
+    hitPool: 3, sparksPerHit: 15, hitSeconds: .52, hitSpread: 65, hitLift: 48,
+    jade: "#d3e5c7", amber: "#ecc58d", gold: "#ffdfa3", glint: "#fff0ce",
+    // 主光点边缘的暖金薄光预绘在粒子自身上，单颗变大时边缘仍柔和。
+    halo: "rgba(247,211,152,.26)",
+    // 血条上提和盾牌状态标记沿用战斗 HUD 的现有位置口径。
     hud: { iconSize: 24, iconGap: 5, raise: 22, compactFont: 18, fill: "#62eff2", outline: "#175c68" }
 } as const;

@@ -70,7 +70,7 @@ test('roof attachment is re-read after a building replacement, movement and scal
 test('view clock ignores battle speed and stops advancing tips while backgrounded or disabled', () => {
     const { tip, target } = setup(), pauses = new Set();
     const view = Object.create(GameView.prototype);
-    view.handSpeed = { counting: false, update() {} };
+    view.battleLoot = { advance: () => false };
     view.updateGuides = () => {};
     Object.assign(view, { hud: { advance() {} }, panels: { advance() { return false; } }, results: { advance() {}, hideFlights() {} }, game: { pauses, speed: 3 }, overlay: { numChildren: 0 }, reminder: { tick() {} }, anchoredTip: tip, tip: { advance() {} }, village: { advance() { return false; } } });
     view.hud.featureButtons = [];

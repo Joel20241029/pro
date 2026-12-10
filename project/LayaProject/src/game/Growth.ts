@@ -40,7 +40,7 @@ export function gateRepairQuote(s: GameState) {
     return { maximum, perRepair, count, fullCost: count * repairCost(s) };
 }
 export function upgradeUnavailableReason(s: GameState, cost: UpgradeCost): string | null {
-    if (s.phase !== "DAY") return "请在白天建设";
+    if (s.phase !== "DAY") return "请在备战时建设";
     if (!Number.isSafeInteger(cost.coins)) return "建设数值已达安全范围";
     if (s.coins < cost.coins) return `还缺 ${cost.coins - s.coins} 尔币`;
     return null;

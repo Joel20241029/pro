@@ -4,15 +4,15 @@ const read = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
 const { LAOHU521 } = read("config/Laohu521Config");
 const { createGame } = read("game/VillageRules");
 const { generateWave } = read("game/WaveGenerator");
-const { laohuCoins, laohuReceiptCoins, newLaohuReceipt, playLaohu } = read("game/Laohu521");
+const { laohuCoins, newLaohuReceipt, playLaohu } = read("game/Laohu521");
 const { SaveStore } = read("storage/SaveStore");
 const { GameSession } = read("game/GameSession");
 const { validateState } = read("storage/StateValidation");
 
 function village() {
     const state = createGame(31);
-    state.completed = state.legacy.bestNight = 1;
-    state.day = 2;
+    state.completed = state.legacy.bestNight = LAOHU521.unlockWaves;
+    state.day = LAOHU521.unlockWaves + 1;
     state.wave = generateWave(state);
     return state;
 }
@@ -42,7 +42,7 @@ test("every paid round draws three new values and charges exactly once, without 
     for (const [i, values] of choices.entries()) {
         const before = state.laohu521;
         let used = 0;
-        playLaohu(state, { type: "start" }, () => values[used++]);
+        playLaohu(state, () => values[used++]);
         assert.equal(used, 3);
         assert.deepEqual(state.laohu521, { kind: "paid", serial: i + 1, reels: expected[i], rewardRule: LAOHU521.rewardRule });
         assert(newLaohuReceipt(before, state.laohu521));
@@ -55,44 +55,27 @@ test("blocked phase and insufficient balance leave the round, wallet, and RNG un
     const state = village();
     let draws = 0;
     const rng = () => { draws++; return .1; };
-    assert.throws(() => playLaohu(createGame(2), { type: "start" }, rng), /首次守夜/);
-    assert.throws(() => playLaohu({ ...state, phase: "NIGHT" }, { type: "start" }, rng), /白天/);
+    const locked = village();
+    locked.legacy.bestNight = LAOHU521.unlockWaves - 1;
+    assert.throws(() => playLaohu(locked, rng), /第 5 波/);
+    assert.throws(() => playLaohu({ ...state, phase: "NIGHT" }, rng), /回村/);
     state.coins = LAOHU521.price - 1;
-    assert.throws(() => playLaohu(state, { type: "start" }, rng), /还缺 1/);
+    assert.throws(() => playLaohu(state, rng), /还缺 1/);
     assert.equal(draws, 0);
     assert.equal(state.laohu521, undefined);
     assert.equal(state.coins, LAOHU521.price - 1);
 });
 
-test("one pending legacy free round can be claimed, and settled old saves can start a paid round", () => {
-    const state = village(), initial = state.coins;
-    const legacy = { date: "2026-12-08", plays: 2, reels: ["socks", "socks", "erbai"], settled: false };
-    state.laohu521 = legacy;
-    validateState(state);
-    assert.throws(() => playLaohu(state, { type: "start" }), /上一局/);
-    playLaohu(state, { type: "claimLegacy" });
-    assert.equal(state.coins, initial + 15);
-    assert(newLaohuReceipt(legacy, state.laohu521));
-    assert.throws(() => playLaohu(state, { type: "claimLegacy" }), /已经结算/);
-    playLaohu(state, { type: "start" }, () => .22);
-    assert.equal(state.laohu521.serial, 1);
-    assert.equal(state.coins, initial + 15 - LAOHU521.price + 16);
-    validateState(state);
-});
-
-test("old paid receipts keep their original payout, new receipts use triples only", () => {
+test("a current receipt requires the three-match reward rule", () => {
     const state = village();
-    const old = { kind: "paid", serial: 15, reels: ["bra", "socks", "shorts"] };
-    state.laohu521 = old;
+    for (const receipt of [
+        { date: "2026-12-08", plays: 2, reels: ["socks", "socks", "erbai"], settled: false },
+        { kind: "paid", serial: 15, reels: ["bra", "socks", "shorts"] }
+    ]) assert.throws(() => validateState({ ...state, laohu521: receipt }), /521存档无效/);
+    playLaohu(state, () => .22);
+    assert.equal(state.laohu521.serial, 1);
+    assert.equal(state.laohu521.rewardRule, LAOHU521.rewardRule);
     validateState(state);
-    assert.equal(laohuReceiptCoins(old), 5);
-    assert.equal(laohuReceiptCoins({ ...old, reels: ["bra", "socks", "bra"] }), 15);
-    assert.equal(laohuReceiptCoins({ ...old, reels: ["bra", "bra", "bra"] }), 30);
-    const next = { ...old, rewardRule: LAOHU521.rewardRule };
-    assert.equal(laohuReceiptCoins(next), 0);
-    assert.equal(laohuReceiptCoins({ ...next, reels: ["bra", "socks", "bra"] }), 0);
-    assert.equal(laohuReceiptCoins({ ...next, reels: ["bra", "bra", "bra"] }), 16);
-    assert.throws(() => validateState({ ...state, laohu521: { ...old, rewardRule: "unknown" } }), /521存档无效/);
 });
 
 test("failed save retries the same paid receipt, without a second draw or debit", t => {
@@ -112,8 +95,8 @@ test("failed save retries the same paid receipt, without a second draw or debit"
     const game = open();
     const random = t.mock.method(Math, "random", () => .83);
     fail = true;
-    game.useLaohu521({ type: "start" });
-    game.useLaohu521({ type: "start" });
+    game.useLaohu521();
+    game.useLaohu521();
     assert.equal(random.mock.calls.length, 3);
     assert.equal(game.state.coins, balance);
     assert.equal(game.guides.get("game521Start"), 0);
@@ -125,4 +108,42 @@ test("failed save retries the same paid receipt, without a second draw or debit"
     assert.equal(reopened.state.coins, balance - LAOHU521.price + 60);
     assert.equal(reopened.guides.get("game521Start"), 1);
     assert.throws(() => validateState({ ...game.state, laohu521: { ...game.state.laohu521, serial: 0 } }), /521存档无效/);
+});
+
+test("the jackpot test opens before wave five only in test mode and retries the same transaction", t => {
+    let fail = false;
+    const slots = new Map(), port = {
+        read: key => slots.get(key) ?? null,
+        write(key, value) { if (fail) throw new Error("simulated storage failure"); slots.set(key, value); }
+    };
+    const store = new SaveStore(port), initial = createGame(31);
+    store.inspect(); store.prepare(initial); store.commit();
+    const open = enabled => { const game = new GameSession(new SaveStore(port), undefined, enabled); game.load(); return game; };
+    const release = open(false), original = [...slots];
+    release.useLaohu521(true);
+    assert.deepEqual([...slots], original);
+    assert.equal(release.state.laohu521, undefined);
+
+    const trial = open(true);
+    trial.pause("CHOICE");
+    trial.useLaohu521();
+    assert.match(trial.error, /第 5 波/);
+    const rng = t.mock.method(Math, "random", () => 0);
+    fail = true; trial.useLaohu521(true); trial.useLaohu521(true);
+    assert(trial.saves.pending);
+    assert.equal(trial.state.coins, initial.coins);
+    assert.deepEqual([...slots], original);
+    fail = false; trial.retry();
+    assert.equal(rng.mock.calls.length, 0);
+    assert.deepEqual(trial.state.laohu521.reels, ["erbai", "erbai", "erbai"]);
+    assert.equal(trial.state.laohu521.serial, 1);
+    assert.equal(trial.state.legacy.bestNight, 0);
+    assert.deepEqual(trial.state.openingGuide, initial.openingGuide);
+    assert.equal(trial.guides.get("game521Start"), 0);
+    assert.equal(open(true).state.coins, initial.coins - LAOHU521.price + LAOHU521.reward.jackpot);
+
+    trial.state.coins = 0;
+    trial.useLaohu521(true);
+    assert.match(trial.error, /还缺 1/);
+    assert.equal(trial.state.laohu521.serial, 1);
 });

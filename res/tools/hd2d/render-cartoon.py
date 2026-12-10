@@ -6,7 +6,7 @@ import json
 import math
 import re
 
-from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter, ImageFont, ImageOps
+from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter, ImageOps
 
 from simple_actors import SimpleActors
 from patrol_cannon import profile_barrel, battle_layers, LAYER_FRAMES, BATTLE_MASTER
@@ -184,16 +184,6 @@ def rounded_panel(name, size):
         layer(pad + edge * unit, 0, lip)
         layer(pad + edge * unit, depth * unit, face)
     return raster.resize(size, Image.Resampling.BOX)
-
-
-def tag(name,size):
-    out=blank(size); w,h=size
-    d=ImageDraw.Draw(out)
-    d.rounded_rectangle((2,3,w-3,h-4),radius=max(4,h//6),fill='#9448aa' if name=='tag_favorite' else '#e85a27',outline=INK,width=max(2,h//13))
-    font=ImageFont.truetype('/System/Library/Fonts/Hiragino Sans GB.ttc',round(.57*h))
-    label='已珍藏' if name=='tag_favorite' else '推荐'
-    d.text((w/2,h/2-1),label,anchor='mm',font=font,fill='#fff3cb')
-    return out
 
 
 def key_for_icon(name):
@@ -488,24 +478,20 @@ def effect(name,size):
     elif name=='fx_rage_up':
         d.polygon(points([(.5,.08),(.85,.44),(.65,.45),(.65,.85),(.35,.85),(.35,.45),(.15,.44)]),fill='#ee512a',outline=INK,width=max(1,r//27))
         d.polygon(points([(.5,.17),(.70,.37),(.57,.38),(.57,.72),(.45,.74),(.44,.36),(.31,.37)]),fill='#ff9853')
-    elif name in ('fx_rage_orbit','fx_quality_elite','fx_quality_hero','fx_quality_legendary','fx_shield_ring','fx_shield_dome'):
-        color={'fx_rage_orbit':'#f75024','fx_quality_elite':'#5ae7ff','fx_quality_hero':'#dc86ff','fx_quality_legendary':'#ffcb45','fx_shield_ring':'#5ae0cd','fx_shield_dome':'#8cf2e8'}[name]
-        if name.startswith('fx_quality_'):
-            # The runtime parent applies perspective after the circular texture rotates.
-            return orbit((w * 3, h * 3), color, ratio=1).resize(size, SCALE)
-        return orbit(size,color,fill=(86,202,215,77) if name=='fx_shield_dome' else None,ratio=.86 if name=='fx_shield_dome' else .69)
+    elif name in ('fx_quality_elite','fx_quality_hero','fx_quality_legendary'):
+        color={'fx_quality_elite':'#5ae7ff','fx_quality_hero':'#dc86ff','fx_quality_legendary':'#ffcb45'}[name]
+        # The runtime parent applies perspective after the circular texture rotates.
+        return orbit((w * 3, h * 3), color, ratio=1).resize(size, SCALE)
     elif name=='fx_rage_glow':
         return translucent_glow(size,(x,y),r*.46,(255,90,47),210)
-    elif name in ('fx_rage_hit','fx_shield_hit'):
-        return impact(size,1,5,frost=name=='fx_shield_hit')
+    elif name=='fx_rage_hit':
+        return impact(size,1,5)
     else:
         pref,i=name.rsplit('_',1)
-        if pref not in (*TOWER_IMPACT_CLIPS, 'fx_impact_stone'):
+        if pref not in TOWER_IMPACT_CLIPS:
             raise ValueError(name)
-        if pref != 'fx_impact_stone':
-            kind = TOWER_IMPACT_CLIPS.index(pref)
-            return tower_impact(size, kind, int(i), 5 if kind == 0 else 8)
-        return impact(size,int(i),5,brown=True)
+        kind = TOWER_IMPACT_CLIPS.index(pref)
+        return tower_impact(size, kind, int(i), 5 if kind == 0 else 8)
     return out
 
 
@@ -680,7 +666,6 @@ def render(asset,registration,actors):
                 centered(out,img,(3,5,round(w*.64),h-4),base=True)
                 centered(out,actors.poses['red-down/idle'][0],(round(w*.38),7,w-3,h-4),base=True)
             return out,master
-        if name.startswith('tag_'): return tag(name,size),artwork_hash_input()
         key=key_for_icon(name)
         return draw_on(asset,art(key),registration),source(key)
     if cat=='effects':
@@ -761,9 +746,10 @@ def main():
     if not (options.gate_only or options.patrol_cannon_only or options.quality_rings_only or options.ui_surfaces_only or options.tower_art_only):
         apply_motion_quality(recipe)
     registration=json.loads((SOURCE/'registration.json').read_text())
-    # The approved hit lettering is a standalone authored image, outside the cartoon contact sheets.
+    # The approved hit lettering and blast cloud have standalone source art outside these contact sheets.
     active=[a for a in recipe['assets'] if a['runtime'] and a['category'] != 'terrain' and a['id'] not in ('fx_patrol_bang', 'fx_patrol_uh')
             and a.get('provenance', {}).get('renderer') != 'tools/hd2d/import-hero.py'
+            and a.get('animation') != 'fx_timed_blast_cloud'
             and not a['id'].startswith(('enemy_slime_', 'enemy_frog_', 'enemy_snail_', 'enemy_taro_', 'enemy_cattail_', 'enemy_nanlou_', 'enemy_rabbit_'))]
     if options.tower_art_only:
         active = [a for a in active if a['id'] in TOWER_PROJECTILES or a['animation'] in TOWER_IMPACT_CLIPS]

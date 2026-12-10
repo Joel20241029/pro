@@ -83,10 +83,9 @@ export function drawTacticOverview(ctx: PanelContext, s: GameState, panel: Panel
         detail.name = "TacticDetails";
         const section = panel.tab ?? 0;
         let y = 15;
-        const paragraph = (copy: string, color: string, name: string, center = false) => {
+        const paragraph = (copy: string, color: string, name: string) => {
             const text = ctx.ui.label(detail, copy, 24, y, LAYOUT.width - 48, 27, color, false, UI.panelHeight);
             text.name = name;
-            if (center) text.align = "center";
             text.height = Math.ceil(text.textHeight) + 4;
             y += text.height + 13;
         };
@@ -95,15 +94,13 @@ export function drawTacticOverview(ctx: PanelContext, s: GameState, panel: Panel
                 panel.tab = next; ctx.refresh();
             });
             y += DETAIL_TABS.height + 13;
-            if (section === 0) paragraph(skill.detail ?? skill.summary, C.green, "TacticEffect");
+            if (section === 0) paragraph(skill.summary, C.green, "TacticEffect");
             if (section === 1) {
-                const waves = s.tactics.mercyCooldown?.wavesLeft ?? 0;
-                const timing = skill.effect === "KING_MERCY" ? (waves ? `冷却中 · 再守 ${waves} 波` : "每夜 1 次 · 按守住波数冷却")
-                    : skill.usesPerNight === undefined ? `冷却型 · ${skill.cooldownSeconds} 秒`
-                    : `每夜 ${skill.usesPerNight} 次${skill.usesPerNight > 1 ? ` · 冷却 ${skill.cooldownSeconds} 秒` : ""}`;
+                const timing = skill.usesPerNight === undefined ? `冷却型 · ${skill.cooldownSeconds} 秒`
+                    : `每场 ${skill.usesPerNight} 次${skill.usesPerNight > 1 ? ` · 冷却 ${skill.cooldownSeconds} 秒` : ""}`;
                 paragraph(timing, C.muted, "TacticTiming");
             }
-            if (section === 2) paragraph(skill.lore, C.ink, "TacticLore", skill.effect === "ZHOU_LOVE");
+            if (section === 2) paragraph(skill.lore, C.ink, "TacticLore");
         } else paragraph("在商城用通用彩蛋券抽到战技后，可在这里查看资料并装配。", C.muted, "TacticLockedHint");
         detailHeight = y + 5;
         detail.size(LAYOUT.width, detailHeight);

@@ -9,8 +9,11 @@ import { LAYOUT } from "./config/HudConfig";
 import { SpriteFrames } from "./SpriteFrames";
 import { UiWidgets } from "./UiWidgets";
 
-/** 波纹用实时时钟，倒数用可暂停的战斗时钟。304 是原版泻火在路面爆点的逻辑宽度基准。 */
-const V = { segments: 48, shell: 50, impactSize: 304, burstSeconds: .48, blinkSeconds: .6, blinkCount: 2 } as const;
+/** 720 画布的预警线宽和炸弹图标。蘑菇云按判定圈直径显示，动画使用可暂停的表现秒。 */
+const V = {
+    segments: 72, shell: 148, shellAnchorY: .55, outline: 9, rim: 5, countdownInset: 12,
+    clip: "fx_timed_blast_cloud", cloudRatio: .85, waveSeconds: .50, waveSweepSeconds: .25, blinkSeconds: .6, blinkCount: 2
+} as const;
 
 export class TimedBlastVisuals {
     readonly node = new Laya.Sprite();
@@ -21,6 +24,7 @@ export class TimedBlastVisuals {
     private currentBattle: BattleSimulation | null = null;
     private preview: RoadPoint | null | undefined;
     private burst: { at: RoadPoint; start: number } | null = null;
+    get hasImpact() { return this.burst !== null; }
 
     constructor(private game: GameSession, private art: SpriteFrames, private ui: UiWidgets, private layout: GameLayout) {
         this.node.name = "TimedBlastGround";
@@ -45,10 +49,9 @@ export class TimedBlastVisuals {
     }
 
     // 瞄准、倒数和落地共用圆心与屏幕半径；点击仍反投影到地图以提交真实落点。
-    private circle(at: RoadPoint, radius: number, line: string, fill: string | null, fraction = 1) {
-        const graphics = this.node.graphics;
-        if (fill) drawBattleCircle(graphics, this.layout, at, radius, fill, line, 2);
-        else graphics.drawLines(0, 0, battleCircleArc(this.layout, at, radius, V.segments, -Math.PI / 2, fraction * Math.PI * 2), line, 3);
+    private circle(at: RoadPoint, radius: number, fill: string, bright: boolean) {
+        drawBattleCircle(this.node.graphics, this.layout, at, radius, fill, "#803715", V.outline);
+        drawBattleCircle(this.node.graphics, this.layout, at, radius, null, bright ? "#ffe083" : "#ffb43a", V.rim);
     }
 
     update(layout: GameLayout, battle: BattleSimulation | null, events: CombatFeedback[], time: number, panelOpen: boolean) {
@@ -73,32 +76,39 @@ export class TimedBlastVisuals {
         if (at) {
             const remaining = planted ? battle!.bellTicks * RULE.step : spec.delaySeconds;
             const flash = remaining < V.blinkSeconds && Math.floor(remaining / V.blinkSeconds * V.blinkCount * 2) % 2 === 0;
-            this.circle(at, spec.radius, "#ffce78", flash ? "rgba(255,111,25,0.23)" : "rgba(255,174,58,0.11)");
+            this.circle(at, spec.radius, flash ? "rgba(255,106,26,0.23)" : "rgba(232,108,35,0.14)", flash);
             if (planted) {
-                this.circle(at, spec.radius, "#fff1ad", null, 1 - remaining / spec.delaySeconds);
+                const radius = spec.radius - V.countdownInset, fraction = Math.max(0, Math.min(1, 1 - remaining / spec.delaySeconds));
+                drawBattleCircle(this.node.graphics, layout, at, radius, null, "rgba(127,57,29,0.50)", 2);
+                if (fraction > 0) this.node.graphics.drawLines(0, 0,
+                    battleCircleArc(layout, at, radius, V.segments, -Math.PI / 2, fraction * Math.PI * 2), "#fff1b2", 4);
                 this.marker ??= this.ui.image(this.node, TIMED_BLAST.icon, 0, 0, V.shell);
                 this.marker.name = "TimedBlastShell";
                 const foot = projectBattlePoint(layout, at), scale = battleActorScale(layout, at.y);
-                this.marker.scale(scale, scale).pos(foot.x - V.shell * scale / 2, foot.y - V.shell * scale * .8);
-                this.marker.alpha = flash ? .6 : 1;
+                this.marker.scale(scale, scale).pos(foot.x - V.shell * scale / 2, foot.y - V.shell * scale * V.shellAnchorY);
+                this.marker.alpha = flash ? .84 : 1;
                 this.marker.visible = true;
             }
         }
-        if (!this.burst) return;
+        if (!this.burst || !this.art.ready("night")) return;
         const age = time - this.burst.start;
-        if (age >= V.burstSeconds) { this.burst = null; return; }
-        const progress = age / V.burstSeconds, hit = this.burst.at;
-        this.node.graphics.save();
-        this.node.graphics.alpha(1 - progress);
-        this.circle(hit, spec.radius * (.22 + .78 * (1 - (1 - progress) ** 2)), "#ff9b35", "rgba(255,123,30,0.18)");
-        this.node.graphics.restore();
-        if (!this.art.ready("night")) return;
+        const clip = this.art.animation(V.clip), seconds = clip.frameIds.length / clip.fps;
+        if (age >= seconds) { this.burst = null; return; }
+        const hit = this.burst.at;
+        if (age < V.waveSeconds) {
+            const wave = 1 - (1 - Math.min(1, age / V.waveSweepSeconds)) ** 2;
+            this.node.graphics.save();
+            this.node.graphics.alpha((1 - age / V.waveSeconds) ** 1.4);
+            this.circle(hit, spec.radius, "rgba(255,120,30,0.13)", true);
+            drawBattleCircle(this.node.graphics, layout, hit, spec.radius * (.12 + .88 * wave), null, "#ffd17a", 5 - 2 * wave);
+            this.node.graphics.restore();
+        }
         this.impact ??= new Laya.Sprite();
         if (!this.impact.parent) { this.impact.name = "TimedBlastImpact"; this.impact.mouseEnabled = false; this.node.addChild(this.impact); }
-        this.art.applyFrame(this.impact, this.art.frameId("fx_impact_stone", age), V.impactSize * (.65 + progress * .4) * battleActorScale(layout, hit.y));
+        this.art.applyFrame(this.impact, clip.frameIds[Math.floor(age * clip.fps)], spec.radius * 2 * V.cloudRatio);
         const foot = projectBattlePoint(layout, hit);
         this.impact.pos(foot.x, foot.y);
-        this.impact.alpha = 1 - progress ** 2;
+        this.impact.alpha = Math.min(1, (seconds - age) / (2 / clip.fps));
         this.impact.visible = true;
     }
 }

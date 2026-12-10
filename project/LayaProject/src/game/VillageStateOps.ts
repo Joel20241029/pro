@@ -1,4 +1,4 @@
-import { RULE, Trait } from "./GameConfig";
+import { Trait } from "./GameConfig";
 import { GameState } from "./GameState";
 /** 命令、建村与结算共用的原有校验和状态操作；保持原异常与变更顺序。 */
 export function requireRule(ok: unknown, message: string): asserts ok {
@@ -18,8 +18,4 @@ export function newId(s: GameState): string { requireRule(Number.isSafeInteger(s
 export function remember(s: GameState, trait: Trait) {
     if (!s.legacy.traits.includes(trait))
         s.legacy.traits.push(trait);
-}
-export function pruneHistory(s: GameState) {
-    const normal = s.history.filter(p => !s.favorites.includes(p.id)).slice(-RULE.historyCap);
-    s.history = s.history.filter(p => s.favorites.includes(p.id) || normal.includes(p));
 }

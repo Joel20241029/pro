@@ -13,9 +13,9 @@ const { SaveStore } = require(path.join(compiled, 'storage/SaveStore.js'));
 const hint = s => actionHints(s, false);
 function marriedOnly() { const s = createGame(1); s.people = s.people.filter(p => s.families[0].partners.includes(p.id)); s.families = [s.families[0]]; return s; }
 function noFunds() { const s = createGame(2); s.coins = 0; return s; }
-test('queries preserve every state field and RNG, with no archive red dot', () => {
+test('queries preserve every state field and RNG', () => {
     const s = createGame(1), before = JSON.stringify(s);
-    for (let i = 0; i < 20; i++) { assert(hint(s).families); assert(hint(s).build); assert.equal(hint(s).history, false); }
+    for (let i = 0; i < 20; i++) { assert(hint(s).families); assert(hint(s).build); }
     assert.equal(JSON.stringify(s), before);
 });
 test('family hint represents a legal marriage even without birth funds, not a same-sex or related pairing', () => {
@@ -92,7 +92,6 @@ test('towers alert only for build, upgrade, genuine vacancy filling, and actiona
     const s = createGame(1);
     const empty = s.towers.findIndex(t => !t.kind), tower = s.towers.findIndex(t => t.kind);
     const towerHints = index => towerActionHints(s, index, false);
-    assert.equal(hint(s).history, false);
     s.coins = TOWER_BUILD_COINS - 1;
     assert(!towerHints(empty).build);
     s.coins++; assert(towerHints(empty).build);
@@ -133,5 +132,5 @@ test('loading, foreground confirmation, rewards and save-pending suppress hints;
     game.pause('CHOICE');assert.equal(actionHintsBlocked(game),false);assert(hint(game.state).families);
     game.dailyRationDate='2026-11-13';assert(actionHintsBlocked(game));game.dailyRationDate=null;
     store.inspect();store.prepare(game.state);assert(actionHintsBlocked(game));store.commit();assert.equal(actionHintsBlocked(game),false);
-    for(const phase of ['NIGHT','DAWN','GAME_OVER']) {game.state.phase=phase;assert.deepEqual(Object.values(hint(game.state)),[false,false,false,false]);}
+    for(const phase of ['NIGHT','DAWN','GAME_OVER']) {game.state.phase=phase;assert(!Object.values(hint(game.state)).some(Boolean));}
 });

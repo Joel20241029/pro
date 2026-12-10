@@ -2,6 +2,7 @@ const { test } = require('node:test'), assert = require('node:assert/strict'), p
 const compiled = process.env.DAIDAI_TEST_BUILD;
 if (!compiled) throw new Error('Set DAIDAI_TEST_BUILD to the compiled project under Downloads');
 const { RULE } = require(path.join(compiled, 'game/GameConfig.js'));
+const { LAOHU521 } = require(path.join(compiled, 'config/Laohu521Config.js'));
 const { createGame, applyCommand, finishNight } = require(path.join(compiled, 'game/VillageRules.js'));
 const { DAILY_GIFT_ITEM, dailyGiftAvailable, localGiftDate, validGiftDate } = require(path.join(compiled, 'game/DailyRation.js'));
 const { GameSession } = require(path.join(compiled, 'game/GameSession.js'));
@@ -136,4 +137,56 @@ test('dawn choices and game over finish before reward; a new village can claim a
 test('new schema requires an explicit null or valid saved date, with no old-data default', () => {
     const s = createGame(1); delete s.legacy.lastRationDate; assert.throws(() => validateState(s));
     s.legacy.lastRationDate = '2026-02-30'; assert.throws(() => validateState(s));
+});
+
+test('521 waits for unlock and a committed village gift, then records one exposure per local date', () => {
+    const state = createGame(7);
+    const { prepareTestOpening } = require(path.join(compiled, 'game/TestTools.js'));
+    prepareTestOpening(state);
+    state.legacy.bestNight = LAOHU521.unlockWaves - 1;
+    const f = fixture(state), { game } = f;
+    game.enter();
+    assert.equal(game.takeDaily521Exposure(), false);
+    game.claimDailyRation();
+    assert.equal(game.takeDaily521Exposure(), false);
+    game.state.legacy.bestNight = LAOHU521.unlockWaves;
+    game.pause('CHOICE');
+    assert.equal(game.takeDaily521Exposure(), false);
+    game.resume('CHOICE');
+    assert.equal(game.takeDaily521Exposure(), true);
+    assert.equal(game.takeDaily521Exposure(), false);
+    assert.equal(game.state.coins, state.coins);
+    assert.equal(game.state.laohu521, undefined);
+
+    const again = new GameSession(new SaveStore(f.port), () => '2026-11-11');
+    again.load(); again.enter();
+    again.state.legacy.bestNight = LAOHU521.unlockWaves;
+    assert.equal(again.takeDaily521Exposure(), false);
+
+    f.day('2026-11-12'); game.show();
+    f.fail('before-write'); game.claimDailyRation();
+    assert.equal(game.takeDaily521Exposure(), false);
+    game.retry();
+    assert.equal(giftCount(game), 2);
+    assert.equal(game.takeDaily521Exposure(), true);
+    assert.equal(game.takeDaily521Exposure(), false);
+});
+
+test('521 defers a gift claimed during battle and keeps manual play available after exposure storage fails', () => {
+    const state = createGame(11);
+    const { prepareTestOpening } = require(path.join(compiled, 'game/TestTools.js'));
+    prepareTestOpening(state);
+    state.legacy.bestNight = LAOHU521.unlockWaves;
+    const f = fixture(state), { game } = f;
+    game.command({ type: 'NIGHT' }); game.enter(); game.claimDailyRation();
+    assert.equal(game.takeDaily521Exposure(), false);
+    game.pause('CHOICE'); game.abandonNight('VILLAGE');
+    assert.equal(game.state.phase, 'DAY');
+    f.fail('before-write');
+    assert.equal(game.takeDaily521Exposure(), false);
+    assert.equal(game.takeDaily521Exposure(), false);
+    const balance = game.state.coins;
+    game.useLaohu521();
+    assert.equal(game.state.laohu521.serial, 1);
+    assert.equal(game.state.coins, balance - LAOHU521.price + require(path.join(compiled, 'game/Laohu521.js')).laohuCoins(game.state.laohu521.reels));
 });

@@ -18,6 +18,19 @@ function session() {
     const game = new GameSession(store); game.load(); game.newVillage();
     return { game, values };
 }
+
+test('old defense recaps use current wording while leaving the saved summary intact', () => {
+    const { displayVillageSummary, splitCoinRecap } = require(path.join(compiled, 'view/ViewText.js'));
+    const state = createGame(7);
+    const saved = '守夜成功！智卓还剩 3 夜寿命。宋磊还剩 4 年寿命。明波当铺结算，获得 12 尔币，扣除 3 尔币。';
+    state.summary = saved;
+    assert.deepEqual(splitCoinRecap(displayVillageSummary(state)), {
+        text: '守村成功！智卓还剩 3 天寿命。宋磊还剩 4 天寿命。明波当铺结算。', amounts: ['获得 12', '扣除 3']
+    });
+    assert.equal(state.summary, saved);
+    state.summary = '守住 12 夜，传承至第 2 代。';
+    assert.equal(displayVillageSummary(state), '守住 12 波，传承至第 2 代。');
+});
 // Keep a real simulation alive past the duration without relying on a particular generated wave.
 function longBattle(s = createGame(7)) {
     applyCommand(s, { type: 'NIGHT' });
@@ -352,7 +365,7 @@ test('night controls retain independent pause reasons and combat actions on the 
     const button = name => controls().getChildByName('button:'+name);
     const heartFace = () => button('全塔加班').getChildByName('buttonFace');
     assert.deepEqual(controls().children.filter(n => n.name.startsWith('button:')).map(n => n.name), ['button:退出','button:暂停','button:全塔加班']);
-    for(const name of ['村民','家庭','建设','家谱']) assert.equal(hud.node.getChildByName('button:'+name),undefined);
+    for(const name of ['村民','家庭','建设','英雄']) assert.equal(hud.node.getChildByName('button:'+name),undefined);
     assert.equal(heartFace().getChildByName('HeartState').text, '就绪');
     button('全塔加班').event('click'); assert.equal(game.battle.usesLeftFor(game.battle.tactic), null);
     assert.equal(heartFace().getChildByName('HeartState').text,'生效 6秒');
@@ -374,7 +387,7 @@ test('night controls retain independent pause reasons and combat actions on the 
     while (game.battle.bellTicks) game.update(RULE.step);
     hud.update(); assert.equal(heartFace().getChildByName('HeartState').text, '冷却 10秒');
     game.newVillage(); assert.equal(hud.node.getChildByName('NightControls'),undefined);
-    for(const name of ['村民','家庭','建设','家谱']) assert(hud.node.getChildByName('button:'+name));
+    for(const name of ['村民','家庭','建设','英雄']) assert(hud.node.getChildByName('button:'+name));
 });
 
 test('night footer centers one to three equipped skills between separate exit and pause touch targets', () => {
@@ -444,6 +457,30 @@ test('empty tower plus keeps its phase, fixed hit bounds and disappears after co
     game.state.towers[id]={kind:'ARROW',level:1,operator:game.state.people[0].id};hud.clear();hud.draw(game.state,layout,{pads:PADS},anchors);hud.advance(.1);
     assert.equal(hud.node.getChildByName(`BuildTowerHint:${id}`),undefined);
 });
+test('the bottom recap is omitted after a win and still shown after a defeat', () => {
+    const { finishNight } = require(path.join(compiled, 'game/VillageRules.js'));
+    const layout = { mapTop: 280, footerTop: 980, gateY: 680, height: 1280, safeTop: 0, dateY: 42, resourcesY: 124 };
+    const anchors = { towerAnchor: i => PADS[i], gateAnchor: () => ({ x: 360, y: 680 }) };
+    for (const outcome of ['WIN', 'LOSE']) {
+        const { game } = session(), view = panelView(game);
+        view.ui.image = imageNode;
+        const hud = new GameHud(game, view.art, view.ui, view, () => {});
+        const state = game.state;
+        applyCommand(state, { type: 'NIGHT' });
+        finishNight(state, outcome === 'WIN' ? state.gate : 0, state.towers.map(tower => tower.operator));
+        if (outcome === 'WIN') state.summary += '\n本场捡到 3 件杂物，可到背包的「杂物」页出售。';
+        assert.equal(state.phase, outcome === 'WIN' ? 'DAWN' : 'GAME_OVER');
+        const lines = [];
+        const label = view.ui.label.bind(view.ui);
+        view.ui.label = (parent, text, ...args) => {
+            lines.push(text);
+            return label(parent, text, ...args);
+        };
+        hud.draw(state, layout, { pads: PADS }, anchors);
+        assert.equal(lines.includes(state.summary), outcome === 'LOSE');
+        assert(hud.node.getChildByName('button:家庭'));
+    }
+});
 test('action badges follow the pressed button face, sit on its upper-right corner and update after resources change',()=>{
     const {game}=session(),view=panelView(game),hud=new GameHud(game,view.art,view.ui,view,()=>{});
     learnPatrol(game.state);
@@ -466,7 +503,6 @@ test('action badges follow the pressed button face, sit on its upper-right corne
     hotspot(empty).event('click', {});
     assert.deepEqual([view.current.type, view.current.index], ['tower', empty]);
     assert(view.box.getChildByName('button:建造石炮塔').getChildByName('buttonFace').getChildByName('TowerBuildActionHint'));
-    assert.equal(hud.node.getChildByName('button:家谱').getChildByName('buttonFace').getChildByName('ActionHint:history'),undefined);
     applyCommand(game.state,{type:'PATROL_CAPTAIN',id:game.state.people[4].id});
     game.state.coins=0;hud.clear();hud.draw(game.state,layout,{pads:PADS},anchors);
     assert.equal(hud.node.getChildByName('button:建设').getChildByName('buttonFace').getChildByName('ActionHint:build'),undefined);
@@ -478,7 +514,7 @@ test('help topics preserve their directory, selected chapter and scroll position
     const nodes = node => [node, ...node.children.flatMap(nodes)];
     view.open({ type: 'settings' }); nodes(view.box).find(n => n.name === 'button:玩法说明').event('click');
     assert.equal(view.clickSounds, 1);
-    assert.deepEqual(GUIDE_CHAPTERS.map(c => c.title), ['起步', '村民', '家庭', '建设', '守夜']);
+    assert.deepEqual(GUIDE_CHAPTERS.map(c => c.title), ['起步', '村民', '家庭', '建设', '守村']);
     for (let i = 0; i < GUIDE_CHAPTERS.length; i++) {
         view.box.getChildByName(`button:${GUIDE_CHAPTERS[i].title}`).event('click');
         const panel = view.current, rows = view.box.getChildByName('ScrollList');
@@ -558,34 +594,55 @@ test('leaving a pressed button, ranking entry or tower cancels the engine click 
     assert.deepEqual(cancelled, [0, 1, 2]);
 });
 
-test('daily tasks remain below settings when the left menu is closed', () => {
+test('daily tasks, unlocked 521 and chicken streak remain on the right when the left menu is closed', () => {
     const { game } = session(), view = panelView(game), opened = [];
     const { SIDE_FEATURES, TACTIC_UI } = require(path.join(compiled, 'view/config/TacticUiConfig.js'));
-    game.state.legacy.bestNight = game.state.completed = 20;
+    const { LAOHU521 } = require(path.join(compiled, 'config/Laohu521Config.js'));
+    const { CHICKEN_STREAK } = require(path.join(compiled, 'config/ChickenStreakConfig.js'));
     const layout = { mapTop: 0, footerTop: 770, gateY: 670, height: 960, safeTop: 0, resourcesX: 14, resourcesY: 90, statusY: 150, leftControlsY: 200, rightControlsY: 150, rightInset: 0 };
     const anchors = { towerAnchor: i => PADS[i], gateAnchor: () => ({ x: 360, y: layout.gateY }) };
     view.ui.image = imageNode; view.open = panel => opened.push(panel);
-    const redraw = () => { hud.clear(); hud.draw(game.state, layout, { pads: PADS }, anchors); };
+    const redraw = revealing => { hud.clear(); hud.draw(game.state, layout, { pads: PADS }, anchors, undefined, false, revealing); };
     const hud = new GameHud(game, view.art, view.ui, view, redraw);
     const layer = () => hud.node.getChildByName('SideMenuLayer');
     const column = () => layer().getChildByName('SideMenuColumn');
     const right = () => layer().getChildByName('RightFeatureColumn');
+    game.state.legacy.bestNight = game.state.completed = LAOHU521.unlockWaves - 1;
+    redraw();
+    assert.equal(hud.featureTarget('Laohu521Button', true), undefined);
+    game.state.legacy.bestNight = game.state.completed = LAOHU521.unlockWaves;
+    redraw('Laohu521Button');
+    assert.deepEqual(right().children.map(node => node.name), ['Laohu521Button']);
+    assert.equal(column().visible, false);
+    game.state.legacy.bestNight = CHICKEN_STREAK.unlockWaves;
+    game.state.completed = CHICKEN_STREAK.unlockWaves - 1;
+    redraw();
+    assert.equal(hud.featureTarget('ChickenStreakButton', true), undefined);
+    game.state.completed = CHICKEN_STREAK.unlockWaves;
     redraw();
     assert.equal(column().visible, false);
-    assert.deepEqual(right().children.map(node => node.name), ['DailyTasksButton']);
+    assert.deepEqual(right().children.map(node => node.name), ['DailyTasksButton', 'Laohu521Button', 'ChickenStreakButton']);
     assert.equal(right().x, hud.settings.x);
     assert(right().y > hud.settings.y + hud.settings.height);
     const dailyTasks = hud.featureTarget('DailyTasksButton', true);
     assert.equal(dailyTasks.parent, right());
+    const game521 = hud.featureTarget('Laohu521Button', true);
+    assert.equal(game521.parent, right());
+    assert(game521.y > dailyTasks.y + dailyTasks.height);
+    const streak = hud.featureTarget('ChickenStreakButton', true);
+    assert.equal(streak.parent, right());
+    assert(streak.y > game521.y + game521.height);
     dailyTasks.event('click', { touchId: 1 });
-    assert.deepEqual(opened, [{ type: 'dailyTasks' }]);
+    game521.event('click', { touchId: 2 });
+    streak.event('click', { touchId: 3 });
+    assert.deepEqual(opened, [{ type: 'dailyTasks' }, { type: 'laohu521' }, { type: 'chickenStreak' }]);
     assert.equal(column().visible, false);
     assert.equal(hud.featureTarget('TacticsButton', true), undefined); // The first request expands and redraws.
     const { size, gap } = TACTIC_UI.side;
     assert.equal(column().visible, true);
     assert.equal(column().scrollRect, undefined);
     assert.deepEqual(column().children.map(node => [node.name, node.y, node.width, node.height]),
-        SIDE_FEATURES.filter(({ panel }) => panel !== 'dailyTasks')
+        SIDE_FEATURES.filter(({ panel }) => panel !== 'dailyTasks' && panel !== 'laohu521' && panel !== 'chickenStreak')
             .map(({ name }, i) => [name, i * (size + gap), size, size]));
     assert.equal(hud.featureTarget('TacticsButton', true), column().getChildByName('TacticsButton'));
     layer().getChildByName('SideMenuToggle').event('click', { touchId: 2 });
@@ -637,7 +694,7 @@ test('centered actions and paired confirmation buttons keep room above the lower
     assert(birth.getChildByName('button:迎接孩子'));
     assert(view.box.getChildByName('ScrollList').y>birth.y+birth.height);
     for(const [type,secondary,primary] of [
-        ['restart','取消','确认重新开村'],['mercyConfirm','暂缓','确认修门'],['tacticSlotUnlock','取消','确认解锁']
+        ['restart','取消','确认重新开村'],['tacticSlotUnlock','取消','确认解锁']
     ]){
         view.draw(game.state,{type,index:1,back:{type:'tactics'}});
         const cancel=view.box.getChildByName('button:'+secondary);
@@ -660,7 +717,7 @@ test('resizing an open guide preserves its panel, scroll list, offset and pause 
     const window = { windowWidth: 390, windowHeight: 844, statusBarHeight: 47, safeArea: { top: 47, bottom: 810 } };
     const menu = { width: 88, height: 32, top: 51, bottom: 83, left: 292, right: 380 };
     const view = Object.create(GameView.prototype);
-    view.handSpeed = { update() {} };
+    view.finalImpactInput = { hitArea: {} };
     Object.assign(view, { resources: { ready: () => true }, game, panels, overlay, layout: new GameLayout(window, menu), platform: { window: { ...window, windowHeight: 900, safeArea: { top: 47, bottom: 866 } }, menu },
         root: new Sprite(), tip: { pos() {} }, results:{observe(){}}, tacticNotices:{observe(){}}, observedVillageRevision: game.villageRevision,
         weakGuides: {}, openingGuide: { show() {}, hide() {} },
@@ -686,11 +743,11 @@ test('night preparation keeps its actions while details and controls open separa
     assert(texts().includes('2/2 已驻守'));
     assert(texts().includes('淡紫儿飞速旋转'));
     assert(texts().includes('城门耐久') && texts().includes('守住后可得'));
-    assert(!texts().includes('守夜奖励合计'));
+    assert(!texts().includes('守村奖励合计'));
     view.layout.safeBottom = view.layout.safeTop + 650;
     view.refresh();
     const prepareList = view.box.getChildByName('ScrollList');
-    const start = view.box.getChildByName('button:开始守夜');
+    const start = view.box.getChildByName('button:开始守村');
     assert(prepareList.maximum > 0);
     assert(prepareList.y + prepareList.height < start.y);
     assert(start.y + start.height + 48 === view.box.height);
@@ -701,7 +758,7 @@ test('night preparation keeps its actions while details and controls open separa
     view.box.getChildByName('button:敌情与收支').event('click',{});
     assert.equal(view.current.type,'nightDetails');
     assert.equal(view.current.back,panel);
-    assert(texts().includes('守夜奖励合计'));
+    assert(texts().includes('守村奖励合计'));
     assert(nodes(view.box).some(node => node.name === 'enemy_slime_walk_00'));
     for (const [id, name] of [['enemy_frog_walk_00','跃露蛙'], ['enemy_snail_walk_00','泥壳田螺']]) {
         assert(nodes(view.box).some(node => node.name === id));
@@ -711,12 +768,12 @@ test('night preparation keeps its actions while details and controls open separa
     enemyDetails.setOffset(enemyDetails.maximum);
     assert(nodes(view.box).some(node => node.name === 'enemy_taro_walk_00'));
     assert(texts().some(line => line.includes('撞头芋')));
-    assert(!view.box.getChildByName('button:开始守夜'));
+    assert(!view.box.getChildByName('button:开始守村'));
     view.box.getChildByName('PanelBack').event('click',{});
     assert.equal(view.current,panel);
     assert(texts().includes('还有 1 座塔无人驻守'));
     assert(texts().includes('淡紫儿突突队'));
-    assert(!texts().includes('守夜奖励合计'));
+    assert(!texts().includes('守村奖励合计'));
     nodes(view.box).find(node => node.name === 'button:?').event('click',{});
     assert(texts().includes('轻点下方空白处开一炮，按住后拉可瞄准连射。'));
     view.box.getChildByName('PanelBack').event('click',{});
@@ -782,7 +839,7 @@ test('synthesis reveals hero identity and the first trial reveals skills and sta
     } finally { port.write = write; }
     game.retry();
     assert.equal(game.state.heroCards.cards[hero], 0);
-    assert(text().includes('上阵打完一场守夜后解锁技能详情') && text().some(label => /智卓/.test(label)));
+    assert(text().includes('上阵完成一场防守后解锁技能详情') && text().some(label => /智卓/.test(label)));
     assert(!text().some(label => /挥瓶|双瓶|基础攻击|^技能$|^传闻$/.test(label)));
     const state = game.state;
     revealHeroEffects(state, [hero]);
@@ -834,6 +891,30 @@ test('hero roster and details reuse the full portrait and closing it preserves t
     tapPortrait();
     assert.equal(page.tab, 1);
     assert.equal(page.heroPreview, hero);
+});
+
+test('newly drawn Zhoubo and Mingbo have finite head crops on the result and roster', () => {
+    const { ZHOUBO } = require(path.join(compiled, 'config/ZhouboHeroConfig.js'));
+    const { MINGBO } = require(path.join(compiled, 'config/MingboHeroConfig.js'));
+    const { game } = session(), view = panelView(game);
+    view.ui.image = imageNode;
+    const portraits = [[ZHOUBO, 62, 96], [MINGBO, 103, 180]];
+    view.art.contentBounds = id => {
+        const [, w, h] = portraits.find(([hero]) => hero.portrait === id) ?? [null, 64, 64];
+        return { rect: { w, h }, sourceSize: { w, h }, trimOffset: { x: 0, y: 0 } };
+    };
+    const nodes = node => [node, ...node.children.flatMap(nodes)];
+    for (const [hero] of portraits) {
+        game.state.heroCards.cards[hero.actorId] = 1;
+        game.state.lastCardDraw = { serial: 1, size: 1, starter: false, entries: [{ id: hero.actorId, count: 1 }] };
+        for (const panel of [{ type: 'heroDraw', heroRevealedSerial: 1 }, { type: 'heroCommittee' }]) {
+            view.open(panel);
+            const head = nodes(view.box).find(n => n.name === 'HeroCardHead' && n.getChildByName(hero.portrait));
+            assert(head, `${panel.type}: ${hero.portrait}`);
+            assert(Number.isFinite(head.y) && Number.isFinite(head.height) && head.height > 0);
+            assert(Number.isFinite(head.getChildByName(hero.portrait).height));
+        }
+    }
 });
 
 test('the village house can open the existing expansion confirmation and return to the map', () => {
@@ -1051,7 +1132,7 @@ test('factory view quotes night rewards, keeps price confirmation and returns to
     const back = { type: 'build' }, factory = { type: 'factory', back };
     game.state.coins = 200;
     view.open(factory);
-    assert(nodes(view.box).some(node => node.text === '守夜成功后结算'));
+    assert(nodes(view.box).some(node => node.text === '守村成功后结算'));
     assert(!find('SewingProgress'));
     for (let i = 0; i < SEWING.batchMs / 250; i++) game.update(.25);
     view.advance(.25);
@@ -1072,18 +1153,17 @@ test('a short screen scrolls the full victory breakdown behind a fixed collect b
     const { drawNightResult } = require(path.join(compiled, 'view/panels/NightResultPanel'));
     const safeHeight = 680;
     let claimed = false;
-    const recap = '1 位村民荣休，1 位孩子已经成年。4 位长辈安然辞世，已记入家谱。';
     const { box, sources } = drawNightResult(view, { night: 12, base: 54, sewing: 25, boss: 15, total: 94,
-        recap, patrol: { deployments: 5, kills: 15 } }, false, () => claimed = true, safeHeight);
+        patrol: { deployments: 5, kills: 15 } }, false, () => claimed = true, safeHeight);
     assert(box.height < safeHeight);
     const body = box.getChildByName('ScrollList'), claim = box.getChildByName('button:收下');
     assert(body.maximum > 0);
     assert(body.y + body.height < claim.y);
     assert(box.height > claim.y + claim.height);
-    const recapCard = body.content.children.find(node => node.children.some(label => label.text === recap));
-    const recapText = recapCard.children.find(label => label.text === recap);
-    assert(recapText.x >= 24 && recapCard.width - recapText.x - recapText.width >= 24);
-    assert(recapText.height >= recapText.textHeight && recapCard.height - recapText.y - recapText.height >= 16);
+    const texts = node => [node.text, ...node.children.flatMap(texts)].filter(Boolean);
+    assert(!texts(box).includes('村中变化'));
+    assert(texts(body).includes('击败首领'));
+    assert(texts(body).includes('淡紫儿出征 5 人次 · 击败 15 名来敌'));
     assert.equal(sources.length, 1);
     claim.event('click');
     assert(claimed);
@@ -1149,21 +1229,31 @@ test('the roster uses one arrangement button for weekday jobs and night towers',
     assert.equal(view.current, panel);
     assert(assignment());
 });
-test('a history card can favorite in place and the saved favorite appears on its own tab', () => {
-    const { game } = session(), view = panelView(game), s = game.state;
-    view.ui.image = imageNode; view.art.portraitId = q => q.id;
-    const ancestor = { ...s.people[0], id: `${s.run}:${s.nextPerson++}`, job: 'WAITING', nights: 0, elderNights: 0 };
-    s.history.push(ancestor);
-    game.changed = view.refresh;
-    const card = () => view.box.getChildByName('ScrollList').content.children[0];
-    view.open({ type: 'history' });
-    card().getChildByName('button:珍藏').event('click');
-    assert.deepEqual(game.state.favorites, [ancestor.id]);
-    view.box.getChildByName('button:珍藏').event('click');
-    assert.equal(view.current.tab, 1);
-    card().getChildByName('button:取消珍藏').event('click');
-    assert.deepEqual(game.state.favorites, []);
-    assert.equal(view.box.getChildByName('emptyState').text, '暂无珍藏的先辈');
+test('the rightmost village footer uses the hero portrait and opens the hero roster', () => {
+    const { game } = session(), view = panelView(game);
+    const { HERO } = require(path.join(compiled, 'config/HeroConfig.js'));
+    const { GameView } = require(path.join(compiled, 'view/GameView.js'));
+    view.ui.image = (parent, id, ...bounds) => Object.assign(imageNode(parent, id, ...bounds), { assetId: id });
+    const hud = new GameHud(game, view.art, view.ui, view, () => {});
+    const layout = {mapTop:280,footerTop:980,gateY:680,height:1280,safeTop:0,dateY:42,resourcesY:124};
+    const anchors = {towerAnchor:i=>PADS[i],gateAnchor:()=>({x:360,y:680})};
+    hud.draw(game.state, layout, { pads: PADS }, anchors);
+    const button = hud.node.getChildByName('button:英雄');
+    hud.node.visible = button.visible = true;
+    button.localToGlobal = point => point;
+    assert(button.x > hud.node.getChildByName('button:建设').x);
+    assert.equal(button.getChildByName('buttonFace').getChildByName('buttonIcon').assetId, HERO.portrait);
+    assert.equal(hud.node.getChildByName('button:家谱'), undefined);
+    game.command({ type: 'DRAW_CARDS', size: 1, starter: true, previousSerial: 0 });
+    const guide = { game, hud, layout, panels: view, overlay: new Sprite(), openingGuide: {
+        show: (_layout, text, target) => {
+            assert.match(text, /右下角「英雄」/);
+            assert(target === button);
+        }
+    } };
+    assert(GameView.prototype.updateOpeningGuide.call(guide, true));
+    button.event('click', {});
+    assert.equal(view.current.type, 'heroCommittee');
 });
 test('essence targets show retirement and uses before confirmation, soonest first',()=>{
     const {game}=session(),view=panelView(game),s=game.state;
@@ -1179,7 +1269,7 @@ test('essence targets show retirement and uses before confirmation, soonest firs
     contents().getChildByName('BackpackItem:liang_essence').event('click');
     const rows=contents().children.filter(row=>row.name.startsWith('EssenceTarget:'));
     assert.deepEqual(rows.map(r=>r.name),[soon,later].map(p=>'EssenceTarget:'+p.id));
-    assert(rows[0].children.some(c=>c.text==='距退休 2 夜 · 还可用 1 次'));
+    assert(rows[0].children.some(c=>c.text==='距退休 2 天 · 还可用 1 次'));
     assert.equal(view.current,bag);
     rows[0].getChildByName('button:使用').event('click');
     assert.equal(view.current.type,'essenceConfirm');assert.equal(view.current.id,soon.id);
@@ -1256,7 +1346,7 @@ test('the single list opens anonymous lore and revealed details inline and confi
         assert(labels(card(t.id)).includes(t.summary));
         expanded().getChildByName('button:使用').event('click');
         const timing=expanded().getChildByName('TacticTiming').text;
-        if(t.effect!=='KING_MERCY') assert(timing.includes(t.usesPerNight===undefined?`冷却型 · ${t.cooldownSeconds} 秒`:t.usesPerNight===1?'每夜 1 次':`每夜 2 次 · 冷却 ${t.cooldownSeconds} 秒`));
+        assert(timing.includes(t.usesPerNight === undefined ? `冷却型 · ${t.cooldownSeconds} 秒` : `每场 ${t.usesPerNight} 次`));
         expanded().getChildByName('button:传闻').event('click');
         const lore=expanded().getChildByName('TacticLore');
         assert.equal(lore.text,t.lore);assert(lore.height>=lore.textHeight);

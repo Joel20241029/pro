@@ -1,3 +1,5 @@
+import { HERO } from "../../config/HeroConfig";
+
 /** GameLayout 的 720 逻辑像素布局参数。
  * 只决定屏幕映射、阅读尺寸和居民区高度，不修改 PATH/PADS、射程或生长速度。
  * 资源条避让微信胶囊，回收的顶部间距交给地图。
@@ -92,6 +94,6 @@ export const HUD = {
         { title: "村民", panel: "people", icon: "icon_population" },
         { title: "家庭", panel: "families", icon: "icon_family" },
         { title: "建设", panel: "build", icon: "icon_build" },
-        { title: "家谱", panel: "history", icon: "icon_view" }
+        { title: "英雄", panel: "heroCommittee", icon: HERO.portrait }
     ]
 } as const;

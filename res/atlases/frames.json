@@ -11,20 +11,20 @@
       "id": "ui_0",
       "path": "atlases/ui_0.png",
       "runtimeFile": "ui/ui_0.png",
-      "width": 1022,
-      "height": 893,
-      "bytes": 991046,
-      "sha256": "dd44d6b1bc986c0262460c8da2942ab1c6b8b1652925241dee7b8b1a80d90c56",
+      "width": 1023,
+      "height": 1012,
+      "bytes": 1192583,
+      "sha256": "d1d938734f396b3488ebdabd08adefd4ce5ff64d50b22b9053f2513341e4ecf0",
       "group": "ui"
     },
     {
       "id": "ui_1",
       "path": "atlases/ui_1.png",
       "runtimeFile": "ui/ui_1.png",
-      "width": 1023,
-      "height": 887,
-      "bytes": 972503,
-      "sha256": "8b8d73ddff811c1806be081a0dbbdef04e5c8a2916c7c0d3dfff1407d4bfd035",
+      "width": 1022,
+      "height": 1023,
+      "bytes": 1087029,
+      "sha256": "3a63348fb959f4284d575ac5a85082b54d32a73b1d1966d2af58f5619a3e0bdb",
       "group": "ui"
     },
     {
@@ -36,6 +36,16 @@
       "bytes": 780246,
       "sha256": "1cceb4ab2b0edf1e448e39e4e7845c2001ccff6439ee330f905e7f18cadfed57",
       "group": "terrain_straight"
+    },
+    {
+      "id": "chicken_streak_map_0",
+      "path": "atlases/chicken_streak_map_0.jpg",
+      "runtimeFile": "map/chicken_streak_map_0.jpg",
+      "width": 868,
+      "height": 868,
+      "bytes": 325490,
+      "sha256": "1023411fd8f87f47303ce6b3e451c2db58400e4c9bb6418daa549822def9e078",
+      "group": "chicken_streak_map"
     },
     {
       "id": "map_0",
@@ -71,10 +81,10 @@
       "id": "village_effects_0",
       "path": "atlases/village_effects_0.png",
       "runtimeFile": "effects/village_effects_0.png",
-      "width": 220,
-      "height": 388,
-      "bytes": 44323,
-      "sha256": "59b7d1d473577f05e0ceb8e700b4399bfcfe5ef8c6957e5c7ead3252420cd045",
+      "width": 122,
+      "height": 440,
+      "bytes": 40683,
+      "sha256": "767dddb0d368b0f941d7ab803ea5b49f9ffd86cce1289cd31563d637962dc0da",
       "group": "village_effects"
     },
     {
@@ -162,19 +172,19 @@
       "path": "atlases/night_effects_0.png",
       "runtimeFile": "effects/night_effects_0.png",
       "width": 1024,
-      "height": 895,
-      "bytes": 801474,
-      "sha256": "9da1cbebc3fc26055e9e895b1aa92185eb9272b4647853e71eedffa391f73d3b",
+      "height": 768,
+      "bytes": 794654,
+      "sha256": "e875516f0ab18dda4304b12769e7ba5c792f9aaabee94712930aadc7e0eadb7f",
       "group": "night_effects"
     },
     {
       "id": "night_effects_1",
       "path": "atlases/night_effects_1.png",
       "runtimeFile": "effects/night_effects_1.png",
-      "width": 824,
-      "height": 896,
-      "bytes": 854223,
-      "sha256": "99d242f7739a554eee648ae5d372b75c96c0fc937e40918f8e7382435ff3e0f5",
+      "width": 1021,
+      "height": 766,
+      "bytes": 891482,
+      "sha256": "1da126ff9294885e7698fb61240fb0edd4c909133bc0ea6d8c1bf723dcb18e28",
       "group": "night_effects"
     },
     {
@@ -365,281 +375,172 @@
       },
       "nineSlice": null
     },
-    "patrol_rapid_barrel_rear": {
+    "chicken_streak_chest_open": {
       "page": "ui_0",
       "rect": {
         "x": 232,
         "y": 659,
-        "w": 112,
-        "h": 184
+        "w": 214,
+        "h": 217
       },
       "sourceSize": {
-        "w": 228,
-        "h": 216
-      },
-      "trimOffset": {
-        "x": 35,
-        "y": 17
-      },
-      "pivot": {
-        "x": 100,
-        "y": 138
-      },
-      "nineSlice": null
-    },
-    "erbai_portrait": {
-      "page": "ui_0",
-      "rect": {
-        "x": 348,
-        "y": 659,
-        "w": 137,
-        "h": 180
-      },
-      "sourceSize": {
-        "w": 144,
-        "h": 180
+        "w": 220,
+        "h": 224
       },
       "trimOffset": {
         "x": 3,
-        "y": 0
+        "y": 4
       },
       "pivot": {
-        "x": 0,
-        "y": 0
+        "x": 110,
+        "y": 112
       },
       "nineSlice": null
     },
-    "tag_favorite": {
+    "chicken_streak_chest_closed": {
       "page": "ui_0",
       "rect": {
-        "x": 232,
-        "y": 847,
-        "w": 148,
-        "h": 44
+        "x": 450,
+        "y": 659,
+        "w": 209,
+        "h": 216
       },
       "sourceSize": {
-        "w": 152,
-        "h": 50
+        "w": 220,
+        "h": 224
       },
       "trimOffset": {
+        "x": 5,
+        "y": 4
+      },
+      "pivot": {
+        "x": 110,
+        "y": 112
+      },
+      "nineSlice": null
+    },
+    "laohu521_mouse": {
+      "page": "ui_0",
+      "rect": {
         "x": 2,
-        "y": 3
-      },
-      "pivot": {
-        "x": 76,
-        "y": 46.875
-      },
-      "nineSlice": null
-    },
-    "panel_header_fern": {
-      "page": "ui_0",
-      "rect": {
-        "x": 484,
-        "y": 148,
-        "w": 118,
-        "h": 118
+        "y": 880,
+        "w": 175,
+        "h": 101
       },
       "sourceSize": {
-        "w": 118,
-        "h": 118
+        "w": 175,
+        "h": 101
       },
       "trimOffset": {
         "x": 0,
         "y": 0
       },
       "pivot": {
-        "x": 59,
-        "y": 118
+        "x": 87.5,
+        "y": 50.5
+      },
+      "nineSlice": null
+    },
+    "panel_parchment": {
+      "page": "ui_0",
+      "rect": {
+        "x": 181,
+        "y": 880,
+        "w": 130,
+        "h": 130
+      },
+      "sourceSize": {
+        "w": 130,
+        "h": 130
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "pivot": {
+        "x": 65,
+        "y": 130
       },
       "nineSlice": {
-        "top": 58,
-        "right": 58,
-        "bottom": 58,
-        "left": 58,
+        "top": 64,
+        "right": 64,
+        "bottom": 64,
+        "left": 64,
         "repeat": 0,
         "scale": 0.5
       }
     },
-    "panel_header_night": {
+    "icon_night_shield": {
       "page": "ui_0",
       "rect": {
-        "x": 484,
-        "y": 270,
-        "w": 118,
-        "h": 118
+        "x": 315,
+        "y": 880,
+        "w": 115,
+        "h": 128
       },
       "sourceSize": {
-        "w": 118,
-        "h": 118
+        "w": 128,
+        "h": 128
       },
       "trimOffset": {
-        "x": 0,
+        "x": 6,
         "y": 0
       },
       "pivot": {
-        "x": 59,
-        "y": 118
-      },
-      "nineSlice": {
-        "top": 58,
-        "right": 58,
-        "bottom": 58,
-        "left": 58,
-        "repeat": 0,
-        "scale": 0.5
-      }
-    },
-    "laohu521_socks": {
-      "page": "ui_0",
-      "rect": {
-        "x": 484,
-        "y": 392,
-        "w": 112,
-        "h": 94
-      },
-      "sourceSize": {
-        "w": 112,
-        "h": 94
-      },
-      "trimOffset": {
-        "x": 0,
-        "y": 0
-      },
-      "pivot": {
-        "x": 56,
-        "y": 47
+        "x": 64,
+        "y": 128
       },
       "nineSlice": null
     },
-    "laohu521_slippers": {
+    "laohu521_erbai": {
       "page": "ui_0",
       "rect": {
-        "x": 484,
-        "y": 490,
-        "w": 112,
-        "h": 91
+        "x": 434,
+        "y": 880,
+        "w": 128,
+        "h": 101
       },
       "sourceSize": {
-        "w": 112,
-        "h": 91
+        "w": 128,
+        "h": 101
       },
       "trimOffset": {
         "x": 0,
         "y": 0
       },
       "pivot": {
-        "x": 56,
-        "y": 45.5
+        "x": 64,
+        "y": 50.5
       },
       "nineSlice": null
     },
-    "laohu521_bra": {
+    "patrol_rapid_gun": {
       "page": "ui_0",
       "rect": {
-        "x": 489,
-        "y": 585,
-        "w": 112,
-        "h": 86
+        "x": 566,
+        "y": 879,
+        "w": 120,
+        "h": 115
       },
       "sourceSize": {
-        "w": 112,
-        "h": 86
+        "w": 128,
+        "h": 160
       },
       "trimOffset": {
-        "x": 0,
-        "y": 0
+        "x": 4,
+        "y": 22
       },
       "pivot": {
-        "x": 56,
-        "y": 43
+        "x": 54,
+        "y": 130
       },
       "nineSlice": null
-    },
-    "laohu521_shorts": {
-      "page": "ui_0",
-      "rect": {
-        "x": 600,
-        "y": 392,
-        "w": 112,
-        "h": 80
-      },
-      "sourceSize": {
-        "w": 112,
-        "h": 80
-      },
-      "trimOffset": {
-        "x": 0,
-        "y": 0
-      },
-      "pivot": {
-        "x": 56,
-        "y": 40
-      },
-      "nineSlice": null
-    },
-    "panel_card_blue": {
-      "page": "ui_0",
-      "rect": {
-        "x": 489,
-        "y": 675,
-        "w": 106,
-        "h": 106
-      },
-      "sourceSize": {
-        "w": 106,
-        "h": 106
-      },
-      "trimOffset": {
-        "x": 0,
-        "y": 0
-      },
-      "pivot": {
-        "x": 53,
-        "y": 106
-      },
-      "nineSlice": {
-        "top": 52,
-        "right": 52,
-        "bottom": 52,
-        "left": 52,
-        "repeat": 0,
-        "scale": 0.5
-      }
-    },
-    "panel_card_disabled": {
-      "page": "ui_0",
-      "rect": {
-        "x": 489,
-        "y": 785,
-        "w": 106,
-        "h": 106
-      },
-      "sourceSize": {
-        "w": 106,
-        "h": 106
-      },
-      "trimOffset": {
-        "x": 0,
-        "y": 0
-      },
-      "pivot": {
-        "x": 53,
-        "y": 106
-      },
-      "nineSlice": {
-        "top": 52,
-        "right": 52,
-        "bottom": 52,
-        "left": 52,
-        "repeat": 0,
-        "scale": 0.5
-      }
     },
     "panel_card_fern": {
       "page": "ui_0",
       "rect": {
-        "x": 599,
-        "y": 675,
+        "x": 690,
+        "y": 148,
         "w": 106,
         "h": 106
       },
@@ -667,8 +568,8 @@
     "panel_button_red": {
       "page": "ui_0",
       "rect": {
-        "x": 600,
-        "y": 476,
+        "x": 484,
+        "y": 148,
         "w": 102,
         "h": 102
       },
@@ -696,8 +597,8 @@
     "panel_anchored_tip": {
       "page": "ui_0",
       "rect": {
-        "x": 599,
-        "y": 785,
+        "x": 484,
+        "y": 254,
         "w": 98,
         "h": 98
       },
@@ -725,8 +626,8 @@
     "icon_coin": {
       "page": "ui_0",
       "rect": {
-        "x": 701,
-        "y": 785,
+        "x": 590,
+        "y": 148,
         "w": 94,
         "h": 96
       },
@@ -747,8 +648,8 @@
     "icon_tactic_scroll": {
       "page": "ui_0",
       "rect": {
-        "x": 706,
-        "y": 476,
+        "x": 590,
+        "y": 248,
         "w": 96,
         "h": 93
       },
@@ -791,8 +692,8 @@
     "icon_trophy": {
       "page": "ui_0",
       "rect": {
-        "x": 605,
-        "y": 582,
+        "x": 800,
+        "y": 148,
         "w": 96,
         "h": 83
       },
@@ -810,33 +711,11 @@
       },
       "nineSlice": null
     },
-    "icon_view": {
-      "page": "ui_0",
-      "rect": {
-        "x": 705,
-        "y": 582,
-        "w": 96,
-        "h": 66
-      },
-      "sourceSize": {
-        "w": 96,
-        "h": 96
-      },
-      "trimOffset": {
-        "x": 0,
-        "y": 22
-      },
-      "pivot": {
-        "x": 48,
-        "y": 96
-      },
-      "nineSlice": null
-    },
     "panel_button_gold": {
       "page": "ui_0",
       "rect": {
-        "x": 709,
-        "y": 652,
+        "x": 900,
+        "y": 148,
         "w": 94,
         "h": 94
       },
@@ -864,8 +743,8 @@
     "icon_shop": {
       "page": "ui_0",
       "rect": {
-        "x": 799,
-        "y": 750,
+        "x": 800,
+        "y": 235,
         "w": 94,
         "h": 83
       },
@@ -886,8 +765,8 @@
     "icon_tactic_rage": {
       "page": "ui_0",
       "rect": {
-        "x": 897,
-        "y": 148,
+        "x": 690,
+        "y": 258,
         "w": 93,
         "h": 92
       },
@@ -908,8 +787,8 @@
     "icon_heart": {
       "page": "ui_0",
       "rect": {
-        "x": 897,
-        "y": 244,
+        "x": 586,
+        "y": 345,
         "w": 93,
         "h": 83
       },
@@ -930,8 +809,8 @@
     "icon_backpack": {
       "page": "ui_0",
       "rect": {
-        "x": 897,
-        "y": 331,
+        "x": 484,
+        "y": 356,
         "w": 92,
         "h": 88
       },
@@ -952,8 +831,8 @@
     "icon_arrow": {
       "page": "ui_0",
       "rect": {
-        "x": 897,
-        "y": 423,
+        "x": 898,
+        "y": 246,
         "w": 91,
         "h": 89
       },
@@ -974,8 +853,8 @@
     "icon_build": {
       "page": "ui_0",
       "rect": {
-        "x": 807,
-        "y": 148,
+        "x": 787,
+        "y": 322,
         "w": 86,
         "h": 91
       },
@@ -996,8 +875,8 @@
     "panel_portrait_frame": {
       "page": "ui_0",
       "rect": {
-        "x": 897,
-        "y": 516,
+        "x": 690,
+        "y": 354,
         "w": 90,
         "h": 90
       },
@@ -1025,8 +904,8 @@
     "icon_population": {
       "page": "ui_0",
       "rect": {
-        "x": 897,
-        "y": 610,
+        "x": 580,
+        "y": 432,
         "w": 90,
         "h": 84
       },
@@ -1044,12 +923,56 @@
       },
       "nineSlice": null
     },
-    "icon_baby": {
+    "loot_chili": {
       "page": "ui_0",
       "rect": {
-        "x": 807,
-        "y": 243,
-        "w": 75,
+        "x": 484,
+        "y": 448,
+        "w": 88,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 4,
+        "y": 11
+      },
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "nineSlice": null
+    },
+    "loot_heels": {
+      "page": "ui_0",
+      "rect": {
+        "x": 484,
+        "y": 537,
+        "w": 88,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 4,
+        "y": 12
+      },
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "nineSlice": null
+    },
+    "loot_leather_pants": {
+      "page": "ui_0",
+      "rect": {
+        "x": 576,
+        "y": 520,
+        "w": 84,
         "h": 88
       },
       "sourceSize": {
@@ -1057,8 +980,162 @@
         "h": 96
       },
       "trimOffset": {
-        "x": 10,
-        "y": 4
+        "x": 6,
+        "y": 8
+      },
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "nineSlice": null
+    },
+    "loot_quail_eggs": {
+      "page": "ui_0",
+      "rect": {
+        "x": 877,
+        "y": 339,
+        "w": 88,
+        "h": 78
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 4,
+        "y": 18
+      },
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "nineSlice": null
+    },
+    "loot_tissue": {
+      "page": "ui_0",
+      "rect": {
+        "x": 784,
+        "y": 417,
+        "w": 88,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 4,
+        "y": 24
+      },
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "nineSlice": null
+    },
+    "loot_chrysanthemum": {
+      "page": "ui_0",
+      "rect": {
+        "x": 690,
+        "y": 448,
+        "w": 88,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 4,
+        "y": 26
+      },
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "nineSlice": null
+    },
+    "loot_wig": {
+      "page": "ui_0",
+      "rect": {
+        "x": 876,
+        "y": 421,
+        "w": 88,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 4,
+        "y": 28
+      },
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "nineSlice": null
+    },
+    "loot_boxers": {
+      "page": "ui_0",
+      "rect": {
+        "x": 782,
+        "y": 493,
+        "w": 88,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 4,
+        "y": 33
+      },
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "nineSlice": null
+    },
+    "loot_bra": {
+      "page": "ui_0",
+      "rect": {
+        "x": 690,
+        "y": 522,
+        "w": 88,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 4,
+        "y": 33
+      },
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "nineSlice": null
+    },
+    "loot_stockings": {
+      "page": "ui_0",
+      "rect": {
+        "x": 874,
+        "y": 493,
+        "w": 55,
+        "h": 88
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 20,
+        "y": 8
       },
       "pivot": {
         "x": 48,
@@ -1069,8 +1146,8 @@
     "icon_liang_bra": {
       "page": "ui_0",
       "rect": {
-        "x": 805,
-        "y": 573,
+        "x": 782,
+        "y": 560,
         "w": 88,
         "h": 54
       },
@@ -1091,8 +1168,8 @@
     "icon_liang_briefs": {
       "page": "ui_0",
       "rect": {
-        "x": 799,
-        "y": 837,
+        "x": 690,
+        "y": 589,
         "w": 88,
         "h": 54
       },
@@ -1110,11 +1187,33 @@
       },
       "nineSlice": null
     },
+    "loot_eye_mask": {
+      "page": "ui_0",
+      "rect": {
+        "x": 933,
+        "y": 493,
+        "w": 88,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 4,
+        "y": 50
+      },
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "nineSlice": null
+    },
     "icon_slow": {
       "page": "ui_0",
       "rect": {
-        "x": 806,
-        "y": 335,
+        "x": 933,
+        "y": 543,
         "w": 87,
         "h": 87
       },
@@ -1135,8 +1234,8 @@
     "panel_button_disabled": {
       "page": "ui_0",
       "rect": {
-        "x": 807,
-        "y": 631,
+        "x": 782,
+        "y": 618,
         "w": 86,
         "h": 86
       },
@@ -1164,8 +1263,8 @@
     "panel_button_fern": {
       "page": "ui_0",
       "rect": {
-        "x": 716,
-        "y": 148,
+        "x": 690,
+        "y": 647,
         "w": 86,
         "h": 86
       },
@@ -1193,8 +1292,8 @@
     "panel_button_green": {
       "page": "ui_0",
       "rect": {
-        "x": 716,
-        "y": 238,
+        "x": 663,
+        "y": 737,
         "w": 86,
         "h": 86
       },
@@ -1222,8 +1321,8 @@
     "icon_family": {
       "page": "ui_0",
       "rect": {
-        "x": 716,
-        "y": 328,
+        "x": 872,
+        "y": 634,
         "w": 84,
         "h": 73
       },
@@ -1244,8 +1343,8 @@
     "cannon_ammo_arrow": {
       "page": "ui_0",
       "rect": {
-        "x": 806,
-        "y": 426,
+        "x": 780,
+        "y": 708,
         "w": 83,
         "h": 80
       },
@@ -1263,11 +1362,33 @@
       },
       "nineSlice": null
     },
+    "icon_liang_essence": {
+      "page": "ui_0",
+      "rect": {
+        "x": 867,
+        "y": 711,
+        "w": 68,
+        "h": 83
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 14,
+        "y": 6
+      },
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "nineSlice": null
+    },
     "icon_stone": {
       "page": "ui_0",
       "rect": {
-        "x": 606,
-        "y": 148,
+        "x": 939,
+        "y": 711,
         "w": 82,
         "h": 76
       },
@@ -1288,8 +1409,8 @@
     "cannon_ammo_stone": {
       "page": "ui_0",
       "rect": {
-        "x": 606,
-        "y": 228,
+        "x": 939,
+        "y": 791,
         "w": 82,
         "h": 71
       },
@@ -1354,8 +1475,8 @@
     "button_heart_round": {
       "page": "ui_1",
       "rect": {
-        "x": 594,
-        "y": 216,
+        "x": 2,
+        "y": 596,
         "w": 372,
         "h": 372
       },
@@ -1373,10 +1494,54 @@
       },
       "nineSlice": null
     },
+    "patrol_rapid_barrel_rear": {
+      "page": "ui_1",
+      "rect": {
+        "x": 378,
+        "y": 596,
+        "w": 112,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 228,
+        "h": 216
+      },
+      "trimOffset": {
+        "x": 35,
+        "y": 17
+      },
+      "pivot": {
+        "x": 100,
+        "y": 138
+      },
+      "nineSlice": null
+    },
+    "erbai_portrait": {
+      "page": "ui_1",
+      "rect": {
+        "x": 378,
+        "y": 784,
+        "w": 137,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 180
+      },
+      "trimOffset": {
+        "x": 3,
+        "y": 0
+      },
+      "pivot": {
+        "x": 0,
+        "y": 0
+      },
+      "nineSlice": null
+    },
     "zhaiyi_portrait": {
       "page": "ui_1",
       "rect": {
-        "x": 2,
+        "x": 494,
         "y": 596,
         "w": 113,
         "h": 180
@@ -1398,8 +1563,8 @@
     "ernan_portrait": {
       "page": "ui_1",
       "rect": {
-        "x": 119,
-        "y": 596,
+        "x": 519,
+        "y": 780,
         "w": 109,
         "h": 180
       },
@@ -1420,8 +1585,8 @@
     "zhaoliang_portrait": {
       "page": "ui_1",
       "rect": {
-        "x": 232,
-        "y": 596,
+        "x": 594,
+        "y": 216,
         "w": 108,
         "h": 180
       },
@@ -1442,8 +1607,8 @@
     "mingbo_portrait": {
       "page": "ui_1",
       "rect": {
-        "x": 344,
-        "y": 596,
+        "x": 594,
+        "y": 400,
         "w": 103,
         "h": 180
       },
@@ -1461,33 +1626,11 @@
       },
       "nineSlice": null
     },
-    "laohu521_mouse": {
-      "page": "ui_1",
-      "rect": {
-        "x": 2,
-        "y": 780,
-        "w": 175,
-        "h": 101
-      },
-      "sourceSize": {
-        "w": 175,
-        "h": 101
-      },
-      "trimOffset": {
-        "x": 0,
-        "y": 0
-      },
-      "pivot": {
-        "x": 87.5,
-        "y": 50.5
-      },
-      "nineSlice": null
-    },
     "songlei_portrait": {
       "page": "ui_1",
       "rect": {
-        "x": 451,
-        "y": 596,
+        "x": 611,
+        "y": 584,
         "w": 122,
         "h": 170
       },
@@ -1508,8 +1651,8 @@
     "delivery_portrait": {
       "page": "ui_1",
       "rect": {
-        "x": 577,
-        "y": 596,
+        "x": 701,
+        "y": 400,
         "w": 118,
         "h": 169
       },
@@ -1527,11 +1670,33 @@
       },
       "nineSlice": null
     },
+    "chicken_streak_head": {
+      "page": "ui_1",
+      "rect": {
+        "x": 706,
+        "y": 216,
+        "w": 138,
+        "h": 146
+      },
+      "sourceSize": {
+        "w": 138,
+        "h": 146
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "pivot": {
+        "x": 69,
+        "y": 73
+      },
+      "nineSlice": null
+    },
     "zhizhuo_portrait": {
       "page": "ui_1",
       "rect": {
-        "x": 699,
-        "y": 592,
+        "x": 848,
+        "y": 216,
         "w": 141,
         "h": 144
       },
@@ -1552,8 +1717,8 @@
     "patrol_rapid_mount": {
       "page": "ui_1",
       "rect": {
-        "x": 181,
-        "y": 780,
+        "x": 848,
+        "y": 364,
         "w": 143,
         "h": 98
       },
@@ -1571,106 +1736,11 @@
       },
       "nineSlice": null
     },
-    "panel_parchment": {
-      "page": "ui_1",
-      "rect": {
-        "x": 699,
-        "y": 740,
-        "w": 130,
-        "h": 130
-      },
-      "sourceSize": {
-        "w": 130,
-        "h": 130
-      },
-      "trimOffset": {
-        "x": 0,
-        "y": 0
-      },
-      "pivot": {
-        "x": 65,
-        "y": 130
-      },
-      "nineSlice": {
-        "top": 64,
-        "right": 64,
-        "bottom": 64,
-        "left": 64,
-        "repeat": 0,
-        "scale": 0.5
-      }
-    },
-    "icon_night_shield": {
-      "page": "ui_1",
-      "rect": {
-        "x": 833,
-        "y": 740,
-        "w": 115,
-        "h": 128
-      },
-      "sourceSize": {
-        "w": 128,
-        "h": 128
-      },
-      "trimOffset": {
-        "x": 6,
-        "y": 0
-      },
-      "pivot": {
-        "x": 64,
-        "y": 128
-      },
-      "nineSlice": null
-    },
-    "laohu521_erbai": {
-      "page": "ui_1",
-      "rect": {
-        "x": 328,
-        "y": 780,
-        "w": 128,
-        "h": 101
-      },
-      "sourceSize": {
-        "w": 128,
-        "h": 101
-      },
-      "trimOffset": {
-        "x": 0,
-        "y": 0
-      },
-      "pivot": {
-        "x": 64,
-        "y": 50.5
-      },
-      "nineSlice": null
-    },
-    "patrol_rapid_gun": {
-      "page": "ui_1",
-      "rect": {
-        "x": 460,
-        "y": 770,
-        "w": 120,
-        "h": 115
-      },
-      "sourceSize": {
-        "w": 128,
-        "h": 160
-      },
-      "trimOffset": {
-        "x": 4,
-        "y": 22
-      },
-      "pivot": {
-        "x": 54,
-        "y": 130
-      },
-      "nineSlice": null
-    },
     "panel_header": {
       "page": "ui_1",
       "rect": {
-        "x": 844,
-        "y": 592,
+        "x": 823,
+        "y": 466,
         "w": 118,
         "h": 118
       },
@@ -1695,11 +1765,157 @@
         "scale": 0.5
       }
     },
+    "panel_header_fern": {
+      "page": "ui_1",
+      "rect": {
+        "x": 632,
+        "y": 758,
+        "w": 118,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 118,
+        "h": 118
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "pivot": {
+        "x": 59,
+        "y": 118
+      },
+      "nineSlice": {
+        "top": 58,
+        "right": 58,
+        "bottom": 58,
+        "left": 58,
+        "repeat": 0,
+        "scale": 0.5
+      }
+    },
+    "panel_header_night": {
+      "page": "ui_1",
+      "rect": {
+        "x": 632,
+        "y": 880,
+        "w": 118,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 118,
+        "h": 118
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "pivot": {
+        "x": 59,
+        "y": 118
+      },
+      "nineSlice": {
+        "top": 58,
+        "right": 58,
+        "bottom": 58,
+        "left": 58,
+        "repeat": 0,
+        "scale": 0.5
+      }
+    },
+    "laohu521_socks": {
+      "page": "ui_1",
+      "rect": {
+        "x": 737,
+        "y": 588,
+        "w": 112,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 94
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "pivot": {
+        "x": 56,
+        "y": 47
+      },
+      "nineSlice": null
+    },
+    "laohu521_slippers": {
+      "page": "ui_1",
+      "rect": {
+        "x": 853,
+        "y": 588,
+        "w": 112,
+        "h": 91
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 91
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "pivot": {
+        "x": 56,
+        "y": 45.5
+      },
+      "nineSlice": null
+    },
+    "laohu521_bra": {
+      "page": "ui_1",
+      "rect": {
+        "x": 853,
+        "y": 683,
+        "w": 112,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 86
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "pivot": {
+        "x": 56,
+        "y": 43
+      },
+      "nineSlice": null
+    },
+    "laohu521_shorts": {
+      "page": "ui_1",
+      "rect": {
+        "x": 754,
+        "y": 773,
+        "w": 112,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 80
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "pivot": {
+        "x": 56,
+        "y": 40
+      },
+      "nineSlice": null
+    },
     "panel_card": {
       "page": "ui_1",
       "rect": {
-        "x": 584,
-        "y": 769,
+        "x": 870,
+        "y": 773,
         "w": 106,
         "h": 106
       },
@@ -1724,21 +1940,101 @@
         "scale": 0.5
       }
     },
-    "icon_liang_essence": {
+    "panel_card_blue": {
       "page": "ui_1",
       "rect": {
-        "x": 952,
-        "y": 714,
-        "w": 68,
-        "h": 83
+        "x": 754,
+        "y": 857,
+        "w": 106,
+        "h": 106
+      },
+      "sourceSize": {
+        "w": 106,
+        "h": 106
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "pivot": {
+        "x": 53,
+        "y": 106
+      },
+      "nineSlice": {
+        "top": 52,
+        "right": 52,
+        "bottom": 52,
+        "left": 52,
+        "repeat": 0,
+        "scale": 0.5
+      }
+    },
+    "panel_card_disabled": {
+      "page": "ui_1",
+      "rect": {
+        "x": 864,
+        "y": 883,
+        "w": 106,
+        "h": 106
+      },
+      "sourceSize": {
+        "w": 106,
+        "h": 106
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "pivot": {
+        "x": 53,
+        "y": 106
+      },
+      "nineSlice": {
+        "top": 52,
+        "right": 52,
+        "bottom": 52,
+        "left": 52,
+        "repeat": 0,
+        "scale": 0.5
+      }
+    },
+    "icon_view": {
+      "page": "ui_1",
+      "rect": {
+        "x": 737,
+        "y": 686,
+        "w": 96,
+        "h": 66
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "trimOffset": {
-        "x": 14,
-        "y": 6
+        "x": 0,
+        "y": 22
+      },
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "nineSlice": null
+    },
+    "icon_baby": {
+      "page": "ui_1",
+      "rect": {
+        "x": 945,
+        "y": 466,
+        "w": 75,
+        "h": 88
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 10,
+        "y": 4
       },
       "pivot": {
         "x": 48,
@@ -1749,8 +2045,8 @@
     "panel_anchored_tip_tail": {
       "page": "ui_1",
       "rect": {
-        "x": 970,
-        "y": 216,
+        "x": 378,
+        "y": 968,
         "w": 51,
         "h": 53
       },
@@ -1787,6 +2083,28 @@
       "pivot": {
         "x": 536,
         "y": 1157
+      },
+      "nineSlice": null
+    },
+    "chicken_streak_map": {
+      "page": "chicken_streak_map_0",
+      "rect": {
+        "x": 2,
+        "y": 2,
+        "w": 864,
+        "h": 864
+      },
+      "sourceSize": {
+        "w": 864,
+        "h": 864
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "pivot": {
+        "x": 432,
+        "y": 432
       },
       "nineSlice": null
     },
@@ -5960,33 +6278,11 @@
       },
       "nineSlice": null
     },
-    "fx_rage_orbit": {
-      "page": "village_effects_0",
-      "rect": {
-        "x": 2,
-        "y": 2,
-        "w": 216,
-        "h": 150
-      },
-      "sourceSize": {
-        "w": 256,
-        "h": 256
-      },
-      "trimOffset": {
-        "x": 20,
-        "y": 53
-      },
-      "pivot": {
-        "x": 128,
-        "y": 128
-      },
-      "nineSlice": null
-    },
     "fx_hearts": {
       "page": "village_effects_0",
       "rect": {
         "x": 2,
-        "y": 156,
+        "y": 2,
         "w": 118,
         "h": 106
       },
@@ -6007,11 +6303,12 @@
     "delivery_bike": {
       "page": "village_effects_0",
       "rect": {
-        "x": 124,
-        "y": 156,
-        "w": 74,
-        "h": 87
+        "x": 2,
+        "y": 112,
+        "w": 87,
+        "h": 74
       },
+      "rotated": true,
       "sourceSize": {
         "w": 168,
         "h": 168
@@ -6029,8 +6326,8 @@
     "fx_quality_elite": {
       "page": "village_effects_0",
       "rect": {
-        "x": 124,
-        "y": 247,
+        "x": 2,
+        "y": 190,
         "w": 60,
         "h": 60
       },
@@ -6052,7 +6349,7 @@
       "page": "village_effects_0",
       "rect": {
         "x": 2,
-        "y": 266,
+        "y": 254,
         "w": 60,
         "h": 60
       },
@@ -6073,8 +6370,8 @@
     "fx_quality_legendary": {
       "page": "village_effects_0",
       "rect": {
-        "x": 66,
-        "y": 311,
+        "x": 2,
+        "y": 318,
         "w": 60,
         "h": 60
       },
@@ -6096,7 +6393,7 @@
       "page": "village_effects_0",
       "rect": {
         "x": 2,
-        "y": 330,
+        "y": 382,
         "w": 60,
         "h": 56
       },
@@ -6117,11 +6414,12 @@
     "fx_rage_up": {
       "page": "village_effects_0",
       "rect": {
-        "x": 130,
-        "y": 311,
-        "w": 46,
-        "h": 50
+        "x": 66,
+        "y": 190,
+        "w": 50,
+        "h": 46
       },
+      "rotated": true,
       "sourceSize": {
         "w": 64,
         "h": 64
@@ -20250,8 +20548,8 @@
     "floatface_arrive_02": {
       "page": "night_effects_0",
       "rect": {
-        "x": 2,
-        "y": 567,
+        "x": 326,
+        "y": 2,
         "w": 279,
         "h": 222
       },
@@ -20272,8 +20570,8 @@
     "floatface_vanish_01": {
       "page": "night_effects_0",
       "rect": {
-        "x": 285,
-        "y": 567,
+        "x": 609,
+        "y": 2,
         "w": 256,
         "h": 209
       },
@@ -20294,8 +20592,8 @@
     "floatface_arrive_03": {
       "page": "night_effects_0",
       "rect": {
-        "x": 545,
-        "y": 2,
+        "x": 2,
+        "y": 567,
         "w": 248,
         "h": 117
       },
@@ -20316,8 +20614,8 @@
     "fx_stump_mud_center": {
       "page": "night_effects_0",
       "rect": {
-        "x": 545,
-        "y": 123,
+        "x": 254,
+        "y": 567,
         "w": 240,
         "h": 165
       },
@@ -20338,8 +20636,8 @@
     "floatface_vanish_00": {
       "page": "night_effects_0",
       "rect": {
-        "x": 2,
-        "y": 793,
+        "x": 609,
+        "y": 215,
         "w": 240,
         "h": 90
       },
@@ -20361,7 +20659,7 @@
       "page": "night_effects_0",
       "rect": {
         "x": 326,
-        "y": 292,
+        "y": 228,
         "w": 237,
         "h": 183
       },
@@ -20382,8 +20680,8 @@
     "fx_tower_stone_impact_8": {
       "page": "night_effects_0",
       "rect": {
-        "x": 326,
-        "y": 479,
+        "x": 2,
+        "y": 688,
         "w": 234,
         "h": 77
       },
@@ -20404,8 +20702,8 @@
     "fx_tower_stone_impact_7": {
       "page": "night_effects_0",
       "rect": {
-        "x": 789,
-        "y": 123,
+        "x": 326,
+        "y": 415,
         "w": 231,
         "h": 85
       },
@@ -20426,8 +20724,8 @@
     "fx_impact_arrow_5": {
       "page": "night_effects_0",
       "rect": {
-        "x": 789,
-        "y": 212,
+        "x": 498,
+        "y": 504,
         "w": 225,
         "h": 150
       },
@@ -20448,8 +20746,8 @@
     "fx_impact_arrow_4": {
       "page": "night_effects_0",
       "rect": {
-        "x": 545,
-        "y": 560,
+        "x": 567,
+        "y": 309,
         "w": 222,
         "h": 151
       },
@@ -20470,8 +20768,8 @@
     "fx_tower_stone_impact_6": {
       "page": "night_effects_0",
       "rect": {
-        "x": 797,
-        "y": 2,
+        "x": 498,
+        "y": 658,
         "w": 221,
         "h": 108
       },
@@ -20492,8 +20790,8 @@
     "fx_telang_instant_kill": {
       "page": "night_effects_0",
       "rect": {
-        "x": 567,
-        "y": 292,
+        "x": 793,
+        "y": 309,
         "w": 216,
         "h": 95
       },
@@ -20514,8 +20812,8 @@
     "fx_tower_frost_impact_7": {
       "page": "night_effects_0",
       "rect": {
-        "x": 326,
-        "y": 2,
+        "x": 793,
+        "y": 408,
         "w": 207,
         "h": 170
       },
@@ -20536,8 +20834,8 @@
     "fx_tower_stone_impact_5": {
       "page": "night_effects_0",
       "rect": {
-        "x": 787,
-        "y": 366,
+        "x": 727,
+        "y": 582,
         "w": 205,
         "h": 119
       },
@@ -20555,121 +20853,11 @@
       },
       "nineSlice": null
     },
-    "fx_tower_frost_impact_6": {
-      "page": "night_effects_0",
-      "rect": {
-        "x": 545,
-        "y": 715,
-        "w": 204,
-        "h": 169
-      },
-      "sourceSize": {
-        "w": 320,
-        "h": 320
-      },
-      "trimOffset": {
-        "x": 63,
-        "y": 69
-      },
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "nineSlice": null
-    },
-    "fx_tower_frost_impact_8": {
-      "page": "night_effects_0",
-      "rect": {
-        "x": 567,
-        "y": 391,
-        "w": 202,
-        "h": 163
-      },
-      "sourceSize": {
-        "w": 320,
-        "h": 320
-      },
-      "trimOffset": {
-        "x": 63,
-        "y": 73
-      },
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "nineSlice": null
-    },
-    "fx_impact_arrow_3": {
-      "page": "night_effects_0",
-      "rect": {
-        "x": 753,
-        "y": 715,
-        "w": 197,
-        "h": 136
-      },
-      "sourceSize": {
-        "w": 320,
-        "h": 320
-      },
-      "trimOffset": {
-        "x": 72,
-        "y": 87
-      },
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "nineSlice": null
-    },
-    "fx_tower_frost_impact_5": {
-      "page": "night_effects_0",
-      "rect": {
-        "x": 773,
-        "y": 489,
-        "w": 194,
-        "h": 162
-      },
-      "sourceSize": {
-        "w": 320,
-        "h": 320
-      },
-      "trimOffset": {
-        "x": 67,
-        "y": 72
-      },
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "nineSlice": null
-    },
-    "fx_delivery_arrived": {
-      "page": "night_effects_0",
-      "rect": {
-        "x": 246,
-        "y": 793,
-        "w": 172,
-        "h": 83
-      },
-      "sourceSize": {
-        "w": 172,
-        "h": 83
-      },
-      "trimOffset": {
-        "x": 0,
-        "y": 0
-      },
-      "pivot": {
-        "x": 86,
-        "y": 41.5
-      },
-      "nineSlice": null
-    },
     "fx_patrol_bang": {
       "page": "night_effects_0",
       "rect": {
-        "x": 326,
-        "y": 176,
+        "x": 853,
+        "y": 215,
         "w": 160,
         "h": 88
       },
@@ -20687,21 +20875,21 @@
       },
       "nineSlice": null
     },
-    "fx_impact_arrow_1": {
+    "fx_tower_stone_impact_3": {
       "page": "night_effects_0",
       "rect": {
-        "x": 422,
-        "y": 780,
-        "w": 119,
-        "h": 67
+        "x": 869,
+        "y": 2,
+        "w": 153,
+        "h": 99
       },
       "sourceSize": {
         "w": 320,
         "h": 320
       },
       "trimOffset": {
-        "x": 104,
-        "y": 123
+        "x": 83,
+        "y": 91
       },
       "pivot": {
         "x": 160,
@@ -20709,77 +20897,143 @@
       },
       "nineSlice": null
     },
-    "fx_zhizhuo_bottle_trail": {
+    "fx_impact_arrow_2": {
       "page": "night_effects_0",
       "rect": {
-        "x": 771,
-        "y": 655,
-        "w": 117,
-        "h": 44
+        "x": 869,
+        "y": 105,
+        "w": 151,
+        "h": 106
       },
       "sourceSize": {
-        "w": 120,
-        "h": 51
+        "w": 320,
+        "h": 320
       },
       "trimOffset": {
-        "x": 0,
-        "y": 3
+        "x": 93,
+        "y": 103
       },
       "pivot": {
-        "x": 0,
-        "y": 25.5
+        "x": 160,
+        "y": 160
       },
       "nineSlice": null
     },
-    "fx_princess_kiss": {
+    "fx_timed_blast_cloud_2": {
       "page": "night_effects_0",
       "rect": {
-        "x": 892,
-        "y": 655,
-        "w": 84,
-        "h": 48
+        "x": 326,
+        "y": 504,
+        "w": 142,
+        "h": 55
       },
       "sourceSize": {
-        "w": 96,
-        "h": 96
+        "w": 168,
+        "h": 142
       },
       "trimOffset": {
-        "x": 6,
-        "y": 24
+        "x": 12,
+        "y": 67
       },
       "pivot": {
-        "x": 48,
-        "y": 48
+        "x": 84,
+        "y": 118.12931034482759
       },
       "nineSlice": null
     },
-    "fx_shield_ring": {
+    "fx_mengzhaoyi_totem_wave_2": {
       "page": "night_effects_0",
       "rect": {
-        "x": 954,
-        "y": 707,
-        "w": 68,
-        "h": 48
+        "x": 936,
+        "y": 582,
+        "w": 82,
+        "h": 135
       },
       "sourceSize": {
-        "w": 256,
-        "h": 80
+        "w": 144,
+        "h": 144
       },
       "trimOffset": {
-        "x": 94,
-        "y": 16
+        "x": 31,
+        "y": 5
       },
       "pivot": {
-        "x": 128,
-        "y": 40
+        "x": 72,
+        "y": 140
+      },
+      "nineSlice": null
+    },
+    "fx_timed_blast_cloud_6": {
+      "page": "night_effects_0",
+      "rect": {
+        "x": 723,
+        "y": 705,
+        "w": 133,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 168,
+        "h": 142
+      },
+      "trimOffset": {
+        "x": 13,
+        "y": 72
+      },
+      "pivot": {
+        "x": 84,
+        "y": 118.12931034482759
+      },
+      "nineSlice": null
+    },
+    "fx_timed_blast_cloud_1": {
+      "page": "night_effects_0",
+      "rect": {
+        "x": 860,
+        "y": 721,
+        "w": 127,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 168,
+        "h": 142
+      },
+      "trimOffset": {
+        "x": 22,
+        "y": 84
+      },
+      "pivot": {
+        "x": 84,
+        "y": 118.12931034482759
+      },
+      "nineSlice": null
+    },
+    "fx_tower_stone_impact_1": {
+      "page": "night_effects_0",
+      "rect": {
+        "x": 561,
+        "y": 464,
+        "w": 75,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 320,
+        "h": 320
+      },
+      "trimOffset": {
+        "x": 123,
+        "y": 142
+      },
+      "pivot": {
+        "x": 160,
+        "y": 160
       },
       "nineSlice": null
     },
     "delivery_bag": {
       "page": "night_effects_0",
       "rect": {
-        "x": 954,
-        "y": 759,
+        "x": 727,
+        "y": 464,
         "w": 59,
         "h": 64
       },
@@ -20800,8 +21054,8 @@
     "fx_princess_hit_01": {
       "page": "night_effects_0",
       "rect": {
-        "x": 422,
-        "y": 851,
+        "x": 727,
+        "y": 532,
         "w": 47,
         "h": 41
       },
@@ -20819,33 +21073,143 @@
       },
       "nineSlice": null
     },
-    "fx_mengzhaoyi_egg": {
+    "fx_zhaiyi_stench": {
       "page": "night_effects_0",
       "rect": {
-        "x": 473,
-        "y": 851,
-        "w": 28,
-        "h": 42
+        "x": 640,
+        "y": 464,
+        "w": 47,
+        "h": 33
       },
       "sourceSize": {
-        "w": 36,
-        "h": 44
+        "w": 64,
+        "h": 64
       },
       "trimOffset": {
-        "x": 4,
-        "y": 1
+        "x": 8,
+        "y": 16
       },
       "pivot": {
-        "x": 18,
-        "y": 22
+        "x": 32,
+        "y": 32
+      },
+      "nineSlice": null
+    },
+    "fx_princess_hit_00": {
+      "page": "night_effects_0",
+      "rect": {
+        "x": 991,
+        "y": 721,
+        "w": 31,
+        "h": 29
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 32,
+        "y": 33
+      },
+      "pivot": {
+        "x": 48,
+        "y": 48
+      },
+      "nineSlice": null
+    },
+    "fx_tower_frost_impact_6": {
+      "page": "night_effects_1",
+      "rect": {
+        "x": 2,
+        "y": 2,
+        "w": 204,
+        "h": 169
+      },
+      "sourceSize": {
+        "w": 320,
+        "h": 320
+      },
+      "trimOffset": {
+        "x": 63,
+        "y": 69
+      },
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "nineSlice": null
+    },
+    "fx_tower_frost_impact_8": {
+      "page": "night_effects_1",
+      "rect": {
+        "x": 2,
+        "y": 175,
+        "w": 202,
+        "h": 163
+      },
+      "sourceSize": {
+        "w": 320,
+        "h": 320
+      },
+      "trimOffset": {
+        "x": 63,
+        "y": 73
+      },
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "nineSlice": null
+    },
+    "fx_impact_arrow_3": {
+      "page": "night_effects_1",
+      "rect": {
+        "x": 2,
+        "y": 342,
+        "w": 197,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 320,
+        "h": 320
+      },
+      "trimOffset": {
+        "x": 72,
+        "y": 87
+      },
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "nineSlice": null
+    },
+    "fx_tower_frost_impact_5": {
+      "page": "night_effects_1",
+      "rect": {
+        "x": 2,
+        "y": 482,
+        "w": 194,
+        "h": 162
+      },
+      "sourceSize": {
+        "w": 320,
+        "h": 320
+      },
+      "trimOffset": {
+        "x": 67,
+        "y": 72
+      },
+      "pivot": {
+        "x": 160,
+        "y": 160
       },
       "nineSlice": null
     },
     "floatface_vanish_02": {
       "page": "night_effects_1",
       "rect": {
-        "x": 2,
-        "y": 2,
+        "x": 200,
+        "y": 482,
         "w": 161,
         "h": 182
       },
@@ -20867,7 +21231,7 @@
       "page": "night_effects_1",
       "rect": {
         "x": 2,
-        "y": 188,
+        "y": 648,
         "w": 182,
         "h": 116
       },
@@ -20888,8 +21252,8 @@
     "fx_tower_frost_impact_4": {
       "page": "night_effects_1",
       "rect": {
-        "x": 167,
-        "y": 2,
+        "x": 208,
+        "y": 175,
         "w": 177,
         "h": 149
       },
@@ -20907,33 +21271,33 @@
       },
       "nineSlice": null
     },
-    "fx_shield_dome": {
+    "fx_delivery_arrived": {
       "page": "night_effects_1",
       "rect": {
-        "x": 2,
-        "y": 308,
-        "w": 162,
-        "h": 140
+        "x": 188,
+        "y": 668,
+        "w": 172,
+        "h": 83
       },
       "sourceSize": {
-        "w": 256,
-        "h": 192
+        "w": 172,
+        "h": 83
       },
       "trimOffset": {
-        "x": 47,
-        "y": 26
+        "x": 0,
+        "y": 0
       },
       "pivot": {
-        "x": 128,
-        "y": 96
+        "x": 86,
+        "y": 41.5
       },
       "nineSlice": null
     },
     "fx_patrol_uh": {
       "page": "night_effects_1",
       "rect": {
-        "x": 2,
-        "y": 452,
+        "x": 364,
+        "y": 668,
         "w": 160,
         "h": 88
       },
@@ -20951,33 +21315,55 @@
       },
       "nineSlice": null
     },
-    "fx_tower_stone_impact_3": {
+    "fx_timed_blast_cloud_4": {
       "page": "night_effects_1",
       "rect": {
-        "x": 2,
-        "y": 544,
-        "w": 153,
-        "h": 99
+        "x": 203,
+        "y": 342,
+        "w": 160,
+        "h": 69
       },
       "sourceSize": {
-        "w": 320,
-        "h": 320
+        "w": 168,
+        "h": 142
       },
       "trimOffset": {
-        "x": 83,
-        "y": 91
+        "x": 5,
+        "y": 53
       },
       "pivot": {
-        "x": 160,
-        "y": 160
+        "x": 84,
+        "y": 118.12931034482759
+      },
+      "nineSlice": null
+    },
+    "fx_timed_blast_cloud_5": {
+      "page": "night_effects_1",
+      "rect": {
+        "x": 210,
+        "y": 2,
+        "w": 154,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 168,
+        "h": 142
+      },
+      "trimOffset": {
+        "x": 7,
+        "y": 56
+      },
+      "pivot": {
+        "x": 84,
+        "y": 118.12931034482759
       },
       "nineSlice": null
     },
     "fx_tower_frost_impact_3": {
       "page": "night_effects_1",
       "rect": {
-        "x": 2,
-        "y": 647,
+        "x": 368,
+        "y": 2,
         "w": 152,
         "h": 129
       },
@@ -20995,55 +21381,33 @@
       },
       "nineSlice": null
     },
-    "fx_impact_arrow_2": {
+    "fx_timed_blast_cloud_3": {
       "page": "night_effects_1",
       "rect": {
-        "x": 2,
-        "y": 780,
-        "w": 151,
-        "h": 106
+        "x": 210,
+        "y": 72,
+        "w": 145,
+        "h": 65
       },
       "sourceSize": {
-        "w": 320,
-        "h": 320
+        "w": 168,
+        "h": 142
       },
       "trimOffset": {
-        "x": 93,
-        "y": 103
+        "x": 11,
+        "y": 56
       },
       "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "nineSlice": null
-    },
-    "fx_mengzhaoyi_totem_wave_2": {
-      "page": "night_effects_1",
-      "rect": {
-        "x": 158,
-        "y": 647,
-        "w": 82,
-        "h": 135
-      },
-      "sourceSize": {
-        "w": 144,
-        "h": 144
-      },
-      "trimOffset": {
-        "x": 31,
-        "y": 5
-      },
-      "pivot": {
-        "x": 72,
-        "y": 140
+        "x": 84,
+        "y": 118.12931034482759
       },
       "nineSlice": null
     },
     "fx_mengzhaoyi_totem_slow_2": {
       "page": "night_effects_1",
       "rect": {
-        "x": 166,
-        "y": 452,
+        "x": 365,
+        "y": 415,
         "w": 77,
         "h": 133
       },
@@ -21064,8 +21428,8 @@
     "fx_mengzhaoyi_totem_buff_2": {
       "page": "night_effects_1",
       "rect": {
-        "x": 168,
-        "y": 308,
+        "x": 389,
+        "y": 135,
         "w": 75,
         "h": 133
       },
@@ -21086,8 +21450,8 @@
     "floatface_vanish_03": {
       "page": "night_effects_1",
       "rect": {
-        "x": 188,
-        "y": 155,
+        "x": 389,
+        "y": 272,
         "w": 101,
         "h": 132
       },
@@ -21108,8 +21472,8 @@
     "fx_mengzhaoyi_totem_wave_3": {
       "page": "night_effects_1",
       "rect": {
-        "x": 244,
-        "y": 589,
+        "x": 468,
+        "y": 135,
         "w": 87,
         "h": 132
       },
@@ -21130,8 +21494,8 @@
     "fx_mengzhaoyi_totem_wave_1": {
       "page": "night_effects_1",
       "rect": {
-        "x": 244,
-        "y": 725,
+        "x": 446,
+        "y": 408,
         "w": 84,
         "h": 132
       },
@@ -21152,8 +21516,8 @@
     "fx_mengzhaoyi_totem_slow_1": {
       "page": "night_effects_1",
       "rect": {
-        "x": 332,
-        "y": 725,
+        "x": 494,
+        "y": 271,
         "w": 79,
         "h": 131
       },
@@ -21174,8 +21538,8 @@
     "fx_mengzhaoyi_totem_slow_3": {
       "page": "night_effects_1",
       "rect": {
-        "x": 247,
-        "y": 291,
+        "x": 528,
+        "y": 544,
         "w": 79,
         "h": 131
       },
@@ -21196,8 +21560,8 @@
     "fx_mengzhaoyi_totem_buff_1": {
       "page": "night_effects_1",
       "rect": {
-        "x": 293,
-        "y": 155,
+        "x": 534,
+        "y": 406,
         "w": 77,
         "h": 131
       },
@@ -21218,8 +21582,8 @@
     "fx_mengzhaoyi_totem_buff_3": {
       "page": "night_effects_1",
       "rect": {
-        "x": 348,
-        "y": 2,
+        "x": 611,
+        "y": 541,
         "w": 77,
         "h": 131
       },
@@ -21240,8 +21604,8 @@
     "fx_mengzhaoyi_totem_wave_4": {
       "page": "night_effects_1",
       "rect": {
-        "x": 247,
-        "y": 426,
+        "x": 524,
+        "y": 2,
         "w": 91,
         "h": 126
       },
@@ -21262,8 +21626,8 @@
     "fx_mengzhaoyi_totem_wave_0": {
       "page": "night_effects_1",
       "rect": {
-        "x": 330,
-        "y": 290,
+        "x": 559,
+        "y": 132,
         "w": 88,
         "h": 126
       },
@@ -21284,8 +21648,8 @@
     "fx_mengzhaoyi_totem_slow_0": {
       "page": "night_effects_1",
       "rect": {
-        "x": 374,
-        "y": 137,
+        "x": 619,
+        "y": 2,
         "w": 83,
         "h": 126
       },
@@ -21306,8 +21670,8 @@
     "fx_mengzhaoyi_totem_buff_0": {
       "page": "night_effects_1",
       "rect": {
-        "x": 429,
-        "y": 2,
+        "x": 577,
+        "y": 262,
         "w": 81,
         "h": 126
       },
@@ -21328,8 +21692,8 @@
     "fx_mengzhaoyi_totem_buff_4": {
       "page": "night_effects_1",
       "rect": {
-        "x": 335,
-        "y": 556,
+        "x": 651,
+        "y": 132,
         "w": 81,
         "h": 126
       },
@@ -21350,8 +21714,8 @@
     "fx_mengzhaoyi_totem_slow_4": {
       "page": "night_effects_1",
       "rect": {
-        "x": 342,
-        "y": 420,
+        "x": 706,
+        "y": 2,
         "w": 81,
         "h": 126
       },
@@ -21372,8 +21736,8 @@
     "floatface_target_mark": {
       "page": "night_effects_1",
       "rect": {
-        "x": 422,
-        "y": 267,
+        "x": 615,
+        "y": 392,
         "w": 105,
         "h": 124
       },
@@ -21394,8 +21758,8 @@
     "fx_mengzhaoyi_totem_slow_5": {
       "page": "night_effects_1",
       "rect": {
-        "x": 461,
-        "y": 132,
+        "x": 662,
+        "y": 262,
         "w": 85,
         "h": 121
       },
@@ -21416,8 +21780,8 @@
     "fx_mengzhaoyi_totem_slow_7": {
       "page": "night_effects_1",
       "rect": {
-        "x": 514,
-        "y": 2,
+        "x": 736,
+        "y": 132,
         "w": 85,
         "h": 121
       },
@@ -21438,8 +21802,8 @@
     "fx_mengzhaoyi_totem_buff_5": {
       "page": "night_effects_1",
       "rect": {
-        "x": 415,
-        "y": 686,
+        "x": 791,
+        "y": 2,
         "w": 84,
         "h": 121
       },
@@ -21460,8 +21824,8 @@
     "fx_mengzhaoyi_totem_buff_7": {
       "page": "night_effects_1",
       "rect": {
-        "x": 420,
-        "y": 550,
+        "x": 879,
+        "y": 2,
         "w": 84,
         "h": 121
       },
@@ -21479,33 +21843,11 @@
       },
       "nineSlice": null
     },
-    "fx_impact_stone_5": {
-      "page": "night_effects_1",
-      "rect": {
-        "x": 427,
-        "y": 395,
-        "w": 120,
-        "h": 97
-      },
-      "sourceSize": {
-        "w": 144,
-        "h": 144
-      },
-      "trimOffset": {
-        "x": 12,
-        "y": 25
-      },
-      "pivot": {
-        "x": 72,
-        "y": 72
-      },
-      "nineSlice": null
-    },
     "fx_mengzhaoyi_totem_wave_5": {
       "page": "night_effects_1",
       "rect": {
-        "x": 531,
-        "y": 257,
+        "x": 825,
+        "y": 127,
         "w": 95,
         "h": 120
       },
@@ -21526,7 +21868,7 @@
     "fx_mengzhaoyi_totem_wave_7": {
       "page": "night_effects_1",
       "rect": {
-        "x": 550,
+        "x": 924,
         "y": 127,
         "w": 92,
         "h": 120
@@ -21548,8 +21890,8 @@
     "fx_mengzhaoyi_totem_slow_6": {
       "page": "night_effects_1",
       "rect": {
-        "x": 603,
-        "y": 2,
+        "x": 825,
+        "y": 251,
         "w": 85,
         "h": 119
       },
@@ -21570,8 +21912,8 @@
     "fx_mengzhaoyi_totem_buff_6": {
       "page": "night_effects_1",
       "rect": {
-        "x": 503,
-        "y": 675,
+        "x": 914,
+        "y": 251,
         "w": 83,
         "h": 119
       },
@@ -21589,11 +21931,33 @@
       },
       "nineSlice": null
     },
+    "fx_impact_arrow_1": {
+      "page": "night_effects_1",
+      "rect": {
+        "x": 528,
+        "y": 679,
+        "w": 119,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 320,
+        "h": 320
+      },
+      "trimOffset": {
+        "x": 104,
+        "y": 123
+      },
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "nineSlice": null
+    },
     "fx_arrow": {
       "page": "night_effects_1",
       "rect": {
-        "x": 508,
-        "y": 496,
+        "x": 365,
+        "y": 552,
         "w": 118,
         "h": 104
       },
@@ -21614,8 +21978,8 @@
     "fx_tower_frost_impact_2": {
       "page": "night_effects_1",
       "rect": {
-        "x": 551,
-        "y": 381,
+        "x": 692,
+        "y": 520,
         "w": 117,
         "h": 103
       },
@@ -21636,8 +22000,8 @@
     "fx_mengzhaoyi_totem_wave_6": {
       "page": "night_effects_1",
       "rect": {
-        "x": 630,
-        "y": 251,
+        "x": 724,
+        "y": 387,
         "w": 94,
         "h": 117
       },
@@ -21658,8 +22022,8 @@
     "fx_tower_stone_impact_2": {
       "page": "night_effects_1",
       "rect": {
-        "x": 415,
-        "y": 811,
+        "x": 651,
+        "y": 676,
         "w": 117,
         "h": 72
       },
@@ -21677,33 +22041,33 @@
       },
       "nineSlice": null
     },
-    "fx_impact_stone_4": {
+    "fx_zhizhuo_bottle_trail": {
       "page": "night_effects_1",
       "rect": {
-        "x": 536,
-        "y": 798,
-        "w": 106,
-        "h": 91
+        "x": 692,
+        "y": 627,
+        "w": 117,
+        "h": 44
       },
       "sourceSize": {
-        "w": 144,
-        "h": 144
+        "w": 120,
+        "h": 51
       },
       "trimOffset": {
-        "x": 19,
-        "y": 28
+        "x": 0,
+        "y": 3
       },
       "pivot": {
-        "x": 72,
-        "y": 72
+        "x": 0,
+        "y": 25.5
       },
       "nineSlice": null
     },
     "fx_ice": {
       "page": "night_effects_1",
       "rect": {
-        "x": 646,
-        "y": 125,
+        "x": 822,
+        "y": 374,
         "w": 99,
         "h": 94
       },
@@ -21724,8 +22088,8 @@
     "fx_stone": {
       "page": "night_effects_1",
       "rect": {
-        "x": 692,
-        "y": 2,
+        "x": 822,
+        "y": 472,
         "w": 99,
         "h": 94
       },
@@ -21743,33 +22107,11 @@
       },
       "nineSlice": null
     },
-    "fx_impact_stone_3": {
-      "page": "night_effects_1",
-      "rect": {
-        "x": 590,
-        "y": 604,
-        "w": 98,
-        "h": 83
-      },
-      "sourceSize": {
-        "w": 144,
-        "h": 144
-      },
-      "trimOffset": {
-        "x": 23,
-        "y": 32
-      },
-      "pivot": {
-        "x": 72,
-        "y": 72
-      },
-      "nineSlice": null
-    },
     "floatface_arrive_00": {
       "page": "night_effects_1",
       "rect": {
-        "x": 590,
-        "y": 691,
+        "x": 925,
+        "y": 374,
         "w": 94,
         "h": 87
       },
@@ -21790,8 +22132,8 @@
     "fx_princess_charm": {
       "page": "night_effects_1",
       "rect": {
-        "x": 646,
-        "y": 782,
+        "x": 925,
+        "y": 465,
         "w": 92,
         "h": 68
       },
@@ -21812,8 +22154,8 @@
     "fx_rage_glow": {
       "page": "night_effects_1",
       "rect": {
-        "x": 688,
-        "y": 691,
+        "x": 925,
+        "y": 537,
         "w": 90,
         "h": 74
       },
@@ -21834,8 +22176,8 @@
     "fx_princess_hit_04": {
       "page": "night_effects_1",
       "rect": {
-        "x": 630,
-        "y": 488,
+        "x": 813,
+        "y": 570,
         "w": 87,
         "h": 69
       },
@@ -21853,55 +22195,33 @@
       },
       "nineSlice": null
     },
-    "fx_impact_stone_2": {
+    "fx_princess_kiss": {
       "page": "night_effects_1",
       "rect": {
-        "x": 672,
-        "y": 372,
-        "w": 86,
-        "h": 74
+        "x": 203,
+        "y": 415,
+        "w": 84,
+        "h": 48
       },
       "sourceSize": {
-        "w": 144,
-        "h": 144
+        "w": 96,
+        "h": 96
       },
       "trimOffset": {
-        "x": 29,
-        "y": 36
+        "x": 6,
+        "y": 24
       },
       "pivot": {
-        "x": 72,
-        "y": 72
+        "x": 48,
+        "y": 48
       },
       "nineSlice": null
     },
     "fx_rage_hit": {
       "page": "night_effects_1",
       "rect": {
-        "x": 157,
-        "y": 786,
-        "w": 80,
-        "h": 78
-      },
-      "sourceSize": {
-        "w": 128,
-        "h": 128
-      },
-      "trimOffset": {
-        "x": 25,
-        "y": 28
-      },
-      "pivot": {
-        "x": 64,
-        "y": 64
-      },
-      "nineSlice": null
-    },
-    "fx_shield_hit": {
-      "page": "night_effects_1",
-      "rect": {
-        "x": 742,
-        "y": 769,
+        "x": 772,
+        "y": 675,
         "w": 80,
         "h": 78
       },
@@ -21922,8 +22242,8 @@
     "fx_tower_frost_impact_1": {
       "page": "night_effects_1",
       "rect": {
-        "x": 692,
-        "y": 561,
+        "x": 904,
+        "y": 615,
         "w": 76,
         "h": 70
       },
@@ -21941,55 +22261,11 @@
       },
       "nineSlice": null
     },
-    "fx_tower_stone_impact_1": {
-      "page": "night_effects_1",
-      "rect": {
-        "x": 427,
-        "y": 496,
-        "w": 75,
-        "h": 36
-      },
-      "sourceSize": {
-        "w": 320,
-        "h": 320
-      },
-      "trimOffset": {
-        "x": 123,
-        "y": 142
-      },
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "nineSlice": null
-    },
-    "fx_impact_stone_1": {
-      "page": "night_effects_1",
-      "rect": {
-        "x": 508,
-        "y": 604,
-        "w": 74,
-        "h": 65
-      },
-      "sourceSize": {
-        "w": 144,
-        "h": 144
-      },
-      "trimOffset": {
-        "x": 35,
-        "y": 41
-      },
-      "pivot": {
-        "x": 72,
-        "y": 72
-      },
-      "nineSlice": null
-    },
     "fx_princess_hit_03": {
       "page": "night_effects_1",
       "rect": {
-        "x": 721,
-        "y": 450,
+        "x": 856,
+        "y": 689,
         "w": 74,
         "h": 59
       },
@@ -22010,8 +22286,8 @@
     "fx_princess_hit_02": {
       "page": "night_effects_1",
       "rect": {
-        "x": 692,
-        "y": 635,
+        "x": 751,
+        "y": 257,
         "w": 62,
         "h": 52
       },
@@ -22029,47 +22305,25 @@
       },
       "nineSlice": null
     },
-    "fx_zhaiyi_stench": {
+    "fx_mengzhaoyi_egg": {
       "page": "night_effects_1",
       "rect": {
-        "x": 241,
-        "y": 861,
-        "w": 47,
-        "h": 33
+        "x": 856,
+        "y": 643,
+        "w": 28,
+        "h": 42
       },
       "sourceSize": {
-        "w": 64,
-        "h": 64
+        "w": 36,
+        "h": 44
       },
       "trimOffset": {
-        "x": 8,
-        "y": 16
+        "x": 4,
+        "y": 1
       },
       "pivot": {
-        "x": 32,
-        "y": 32
-      },
-      "nineSlice": null
-    },
-    "fx_princess_hit_00": {
-      "page": "night_effects_1",
-      "rect": {
-        "x": 247,
-        "y": 556,
-        "w": 31,
-        "h": 29
-      },
-      "sourceSize": {
-        "w": 96,
-        "h": 96
-      },
-      "trimOffset": {
-        "x": 32,
-        "y": 33
-      },
-      "pivot": {
-        "x": 48,
-        "y": 48
+        "x": 18,
+        "y": 22
       },
       "nineSlice": null
     },

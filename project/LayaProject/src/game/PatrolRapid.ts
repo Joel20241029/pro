@@ -2,12 +2,23 @@ import { PATROL } from "../config/PatrolConfig";
 import { ENEMIES } from "../config/EnemyConfig";
 import { CARD_BATTLE_BALANCE, BATTLE_BALANCE } from "../config/BattleBalanceConfig";
 import { WAVE_RHYTHM, type WaveRhythm } from "../config/DefenseConfig";
-import type { RoadPoint } from "./BattleRoad";
-import { contactTime, EnemyRoadStep, SummonCollision } from "./SummonCharge";
+import type { EnemyRoadStep, RoadPoint, RoadStep } from "./BattleRoad";
+import type { PatrolCollision } from "./Patrol";
 
 import type { Person } from "./GameState";
 
 const spec = PATROL.rapid;
+
+function contactTime(unit: RoadStep, target: EnemyRoadStep, size: Readonly<RoadPoint>) {
+    // 相对位移与按脚部尺寸归一化的圆相交。除以 end，保留截断前的速度。
+    const x = (unit.from.x - target.from.x) / size.x, y = (unit.from.y - target.from.y) / size.y;
+    const dx = ((unit.to.x - unit.from.x) / (unit.end || 1) - (target.to.x - target.from.x) / (target.end || 1)) / size.x;
+    const dy = ((unit.to.y - unit.from.y) / (unit.end || 1) - (target.to.y - target.from.y) / (target.end || 1)) / size.y;
+    const c = x * x + y * y - 1;
+    if (c <= 0) return 0;
+    const a = dx * dx + dy * dy, b = x * dx + y * dy, d = b * b - a * c;
+    return a && b < 0 && d >= 0 ? c / (-b + Math.sqrt(d)) : Infinity;
+}
 
 export function patrolRapidNumbers(rhythm?: WaveRhythm) {
     return rhythm === WAVE_RHYTHM.cardTuned ? CARD_BATTLE_BALANCE.patrol.rapid : rhythm === WAVE_RHYTHM.rebalanced ? BATTLE_BALANCE.patrol.rapid : spec;
@@ -84,7 +95,7 @@ export class PatrolRapid {
 
     get needsTargets() { return this.held || this.singleShot || this.projectiles.length > 0; }
 
-    advance(realSeconds: number, traces: readonly EnemyRoadStep[]): SummonCollision[] {
+    advance(realSeconds: number, traces: readonly EnemyRoadStep[]): PatrolCollision[] {
         this.elapsedSeconds += realSeconds;
         if (!this.ammo) {
             this.reloadRemaining = Math.max(0, this.reloadRemaining - realSeconds);
@@ -103,7 +114,7 @@ export class PatrolRapid {
         }
         // 半速时两发之间是 7.5 个战斗步。连射保留不足一步的余量，停火不积攒弹数。
         if (!this.held) this.intervalLeft = Math.max(0, this.intervalLeft);
-        const hits: SummonCollision[] = [];
+        const hits: PatrolCollision[] = [];
         const distance = spec.speed * realSeconds;
         for (let i = 0; i < this.projectiles.length;) {
             const bullet = this.projectiles[i], from = bullet.at;

@@ -79,7 +79,7 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
             reason: string | null; verb: string; action: () => void;
         }> = [
             { id: "FACTORY", icon: FACTORY_FRAME, title: `${FACTORY_NAME} · ${amount(s.factory.level)} 级`,
-                effect: "守夜追加 · 安排进厂", cost: null, reason: null, verb: "去查看",
+                effect: "守村追加 · 安排进厂", cost: null, reason: null, verb: "去查看",
                 action: () => ctx.open({ type: "factory", back: p }) },
             { id: "GATE", icon: GATE_CLOSED_FRAME, title: `城门加固 · ${amount(s.gateLevel)} 级`,
                 effect: gateEffect, cost: gateCost, reason: upgradeUnavailableReason(s, gateCost), verb: "升级",
@@ -112,7 +112,7 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
                 reason: residentialUpgradeReason(s), verb: "增建",
                 action: () => ctx.confirmSpend(expansion, () => ctx.send({ type: "BUILD", kind: "HOUSE" })) },
             { id: "REPAIR", icon: GATE_CLOSED_FRAME, title: "修复城门", effect: `当前耐久 ${amount(s.gate)}/${amount(gateCapacity(s))}`, cost: s.gate >= gateCapacity(s) ? null : { coins: repairCost(s) },
-                reason: !day ? "请在白天修门" : s.gate >= gateCapacity(s) ? "城门完好，无需修复" : s.coins < repairCost(s) ? "尔币不足" : null, verb: "修复", action: () => confirmRepair(false) }
+                reason: !day ? "请在备战时修门" : s.gate >= gateCapacity(s) ? "城门完好，无需修复" : s.coins < repairCost(s) ? "尔币不足" : null, verb: "修复", action: () => confirmRepair(false) }
         );
         const priority = (id: string) => id === "REPAIR" && hints.REPAIR && s.gate / gateCapacity(s) < HUD.gate.dangerRatio ? 3
             : id === "HOUSE" && hints.HOUSE && s.people.length >= capacity(s) && capacity(s) < RULE.populationCap ? 2 : 0;
@@ -146,7 +146,7 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
     if (p.type === "tower") {
         const hints = towerActionHints(state, index, blocked);
         const box = ctx.modal(equipped ? "石炮塔" : "空塔位", "", true,
-            { width: UI.panelWidth, height: equipped ? 720 : 480 }, "建成后自动补上可用成年人。进村民名册可调整驻守，主动撤岗的塔会留空。白天可换装拥有的弹药。同种弹药等级全村共享。");
+            { width: UI.panelWidth, height: equipped ? 720 : 480 }, "建成后自动补上可用成年人。进村民名册可调整驻守，主动撤岗的塔会留空。备战时可换装拥有的弹药。同种弹药等级全村共享。");
         if (p.back) ctx.ui.backButton(box, () => ctx.open(p.back!, true));
         const profile = card(box, 115, equipped ? 157 : 250);
         ctx.ui.image(profile, "cannon_portrait", 18, 10, equipped ? 133 : 222);

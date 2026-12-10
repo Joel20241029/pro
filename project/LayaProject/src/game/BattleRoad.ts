@@ -2,6 +2,7 @@ import { SPRING_PADS, SPRING_PATH, SPRING_PROFILE, SPRING_ROAD_V2 } from "../con
 import { CENTERED_SIX_TOWER_PADS, EXPANDED_PADS, SHOULDER_PADS, SIX_TOWER_PADS, SPREAD_STRAIGHT_ENTRY_Y, SPREAD_STRAIGHT_PADS, STRAIGHT_PADS, STRAIGHT_ROAD, STRAIGHT_ROAD_V1, STRAIGHT_ROAD_V2, STRAIGHT_ROAD_V3, STRAIGHT_ROAD_V4, STRAIGHT_ROAD_V5, STRAIGHT_ROAD_V6, STRAIGHT_ROAD_V7 } from "../config/StraightRoadConfig";
 import { PATH, PADS, isStraightNight } from '../config/DefenseConfig';
 import type { GameState } from './GameState';
+import type { Enemy } from './BattleSimulation';
 import { ENEMIES, EnemyKind } from '../config/EnemyConfig';
 import { ROAD_PROFILE } from '../config/RoadGeometry';
 import { ROAD_MOVEMENT } from '../config/RoadMovementConfig';
@@ -9,6 +10,9 @@ import { appearanceSeed } from './EnemySeed';
 
 type RoadFootprint = { halfWidth: number; back: number; front: number };
 export interface RoadPoint { x: number; y: number; }
+/** end 是仍在道路上的步长比例，触门后的路段不参与巡防扫掠。 */
+export interface RoadStep { from: RoadPoint; to: RoadPoint; end: number; }
+export interface EnemyRoadStep extends RoadStep { enemy: Enemy; }
 type RoadRows = readonly (readonly [number, number, number])[];
 
 function buildRoad(path: readonly RoadPoint[], profile: RoadRows, pads: readonly RoadPoint[]) {

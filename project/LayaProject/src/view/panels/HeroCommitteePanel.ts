@@ -38,7 +38,7 @@ type RosterEntry = {
 };
 
 /** 名册与资料页共用首次实战的解锁条件。 */
-const HERO_TRIAL_HINT = "上阵打完一场守夜后解锁技能详情";
+const HERO_TRIAL_HINT = "上阵完成一场防守后解锁技能详情";
 
 const pressureActions = (s: GameState) => heroPressureAction(heroCombatMode(s.wave?.rhythm));
 const effects = (s: GameState) => straightHeroEffects(heroCombatMode(s.wave?.rhythm));
@@ -189,7 +189,7 @@ const ROSTER: readonly RosterEntry[] = [
                 `双拳命中普通怪有 ${SKILL.xuchao.devourChance}% 概率${effect}。冷却 ${SKILL.xuchao.devourCooldown} 秒，首领免疫。`
             ].join("\n");
             return [
-                `单体能量波伤害 ${amount(attack ?? XUCHAO.damage)}。入夜后${XUCHAO.summon.name}随他出战。`,
+                `单体能量波伤害 ${amount(attack ?? XUCHAO.damage)}。开战后${XUCHAO.summon.name}随他出战。`,
                 `双拳伤害 ${amount(s.night?.xuchao?.summonDamage ?? xuchaoSummonAttackAt(s.heroCards?.living[XUCHAO.actorId]?.stars ?? 1))}。命中普通怪有 ${devour.chance}% 概率吞噬，成功后冷却 ${seconds(s, devour.cooldown)} 秒。首领免疫。`,
                 `发射能量波有 ${XUCHAO.buff.chance}% 概率让同伴攻速和伤害提高 ${Math.round((XUCHAO.buff.speed - 1) * 100)}%，持续 ${seconds(s, XUCHAO.buff.seconds)} 秒，可刷新。`
             ].join("\n");
@@ -311,7 +311,7 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
             heroAttackAt(hero.id, life.stars, s.wave?.rhythm) * multiplier : undefined;
         const shadowRate = isZhoubo ? zhouboRules(s).shotPermille : undefined;
         const aging = !!life && heroIsElder(life);
-        const lifeText = life ? `第 ${life.generation} 代 · ${life.stars} 星 · ${aging ? "衰老" : "健壮"} · 剩 ${life.years} 夜` : "";
+        const lifeText = life ? `第 ${life.generation} 代 · ${life.stars} 星 · ${aging ? "衰老" : "健壮"} · 剩 ${life.years} 天` : "";
         const card = new Laya.Sprite();
         const discovered = heroDiscovered(s, hero.id);
         card.name = discovered ? `heroCommittee:${hero.id}` : `heroCommittee:unknown:${index}`;
@@ -371,7 +371,7 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
                         ` · 暗影球 普通怪 ${zhouboShotPercent(shadowRate.common, attack!)} → ${zhouboShotPercent(shadowRate.common, nextAttack!)}，` +
                         `首领 ${zhouboShotPercent(shadowRate.boss, attack!)} → ${zhouboShotPercent(shadowRate.boss, nextAttack!)}` :
                         ` · 基础攻击 ${growthPreview(attack!, nextAttack!)}`}`
-                        : unlocked ? `第 ${generation + 1} 代加入村庄，初始寿命 ${HERO_CARDS.startingYears} 夜。` : "合成后可上阵。" + HERO_TRIAL_HINT + "。",
+                        : unlocked ? `第 ${generation + 1} 代加入村庄，初始寿命 ${HERO_CARDS.startingYears} 天。` : "合成后可上阵。" + HERO_TRIAL_HINT + "。",
                     quantity: `${unlocked ? hero.name + "卡" : "同名英雄卡"} ×${amount(cost)}`, showBadge: true },
                 () => ctx.send({ type: "SPEND_HERO_CARDS", id: hero.id, stars: life?.stars ?? 0, generation }));
             }, C.gold, 50, canAct() && available);
@@ -412,7 +412,7 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
     const buttonWidth = 150;
     const full = equipped.length === HERO_TEAM.limit;
     const shopLink = !detail && s.phase === "DAY";
-    ctx.ui.label(box, full ? "阵容已满，可先移出一位" : `今晚已选 ${equipped.length} / ${HERO_TEAM.limit} 位`,
+    ctx.ui.label(box, full ? "阵容已满，可先移出一位" : `本场已选 ${equipped.length} / ${HERO_TEAM.limit} 位`,
         LAYOUT.inset + 6, LAYOUT.listTop + listHeight + 22, shopLink ? 242 : 406, 22, C.muted, false, 45);
     if (shopLink) {
         const button = ctx.ui.button(box, "去商城抽卡 ›", 294, LAYOUT.listTop + listHeight + 18, 165,

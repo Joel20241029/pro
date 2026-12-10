@@ -15,6 +15,32 @@ const { waveDifficulty } = read('game/WaveDifficulty');
 const { GameLayout } = read('view/GameLayout');
 const { layoutVillage, TOWER_VIEW, VillageNavigation } = read('view/VillageScene');
 
+test('new battles sample both light levels without advancing gameplay RNG and old snapshots still validate', () => {
+    const { createGame } = read('game/VillageRules');
+    const { BATTLE_LIGHTING } = read('game/EnemySeed');
+    const { validateState } = read('storage/StateValidation');
+    const counts = new Map();
+    for (let seed = 1; seed <= 256; seed++) {
+        const initial = createGame(seed), state = structuredClone(initial);
+        applyCommand(state, { type: 'NIGHT' });
+        const lighting = state.night.mapLighting;
+        counts.set(lighting, (counts.get(lighting) ?? 0) + 1);
+        assert.deepEqual(state.rng, initial.rng);
+        if (seed === 1) {
+            validateState(state);
+            assert.equal(new BattleSimulation(JSON.parse(JSON.stringify(state))).base.night.mapLighting, lighting);
+            applyCommand(initial, { type: 'NIGHT' });
+            assert.equal(initial.night.mapLighting, lighting);
+            delete state.night.mapLighting;
+            validateState(state);
+            state.night.mapLighting = 'DUSK';
+            assert.throws(() => validateState(state), /地图光照无效/);
+        }
+    }
+    assert.equal(counts.size, 2);
+    assert(counts.get(BATTLE_LIGHTING.day) > 90 && counts.get(BATTLE_LIGHTING.night) > 90);
+});
+
 test('new villages center six tower pads and leave two lines beneath the last row', () => {
     const { centeredSixTowerRoad, sixTowerRoad } = read('game/BattleRoad');
     const { createGame } = read('game/VillageRules');
