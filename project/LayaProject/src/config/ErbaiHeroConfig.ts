@@ -16,3 +16,14 @@ export const ERBAI = {
     // 每人差按方案增加或减少 5 个百分点，80%–125% 限制养成的影响，3 人差开启第二目标。
     audience: { rule: "ERBAI_AUDIENCE_V1", damagePerPerson: .05, minimum: .80, maximum: 1.25, secondTargetDifference: 3 },
 } as const;
+
+/** 新开的 V13 守夜采用 260 点一星基础攻击和约 2.81 战斗秒的挥棒间隔。
+ * 标记冻结到当夜，旧守夜继续用历史攻击、节奏和重棒。重棒冷却仍按常速实际秒换算。
+ */
+export const ERBAI_COMBAT = {
+    rule: "ERBAI_COMBAT_V2",
+    damage: 260,
+    intervalScale: .52,
+    heavy: { chance: 65, cooldown: 3, targets: 4, damageBonus: 100 },
+} as const;
+export type ErbaiCombatRule = typeof ERBAI_COMBAT.rule;

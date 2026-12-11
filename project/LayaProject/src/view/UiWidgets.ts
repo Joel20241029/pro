@@ -55,7 +55,7 @@ export class UiWidgets {
         s.pos(x, y); s.size(w, h); s.mouseEnabled = false; parent.addChild(s); return s;
     }
     /** 先完成排版，再从实际绘制命令取字号和行位置。无字形边界的 Canvas 沿用该行中心。 */
-    private glyphInk(text: Laya.Text) {
+    glyphInk(text: Laya.Text) {
         text.typeset?.();
         const draw = Laya.FillTextCmd && text.graphics.cmds?.find((command): command is Laya.FillTextCmd => command instanceof Laya.FillTextCmd);
         const fontSize = draw?.fontSize ?? text.fontSize;

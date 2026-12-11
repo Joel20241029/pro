@@ -20,6 +20,7 @@ import { actionHints, actionHintsBlocked } from "./ActionHints";
 import { itemActionHints } from "./panels/ItemPanels";
 import { tacticActionReady } from "./panels/TacticLoadoutPanels";
 import { NightControls } from "./NightControls";
+import { XUYONG_EXPRESS as FEATURE_EXPRESS } from "../config/XuyongExpressConfig";
 import { SIDE_FEATURES, TACTIC_UI } from "./config/TacticUiConfig";
 import { SHIELD_VISUAL } from "./config/ShieldVisualConfig";
 import type { StarterTarget } from "./config/StarterGuideConfig";
@@ -161,8 +162,8 @@ export class GameHud {
             const itemHints = itemActionHints(this.game, s, blocked);
             const side = TACTIC_UI.side;
             const right = HUD.settings;
-            const unlocked = SIDE_FEATURES.filter(entry => featureUnlocked(entry.panel === "chickenStreak" ? s.completed : s.legacy.bestNight, entry.panel));
-            const rightEntries = unlocked.filter(entry => entry.panel === "dailyTasks" || entry.panel === "laohu521" || entry.panel === "chickenStreak");
+            const unlocked = SIDE_FEATURES.filter(entry => featureUnlocked(entry.panel === "chickenStreak" || entry.panel === "xuyongExpress" ? s.completed : s.legacy.bestNight, entry.panel));
+            const rightEntries = unlocked.filter(entry => entry.panel === "dailyTasks" || entry.category === "activity");
             const showTest = this.game.testEntryEnabled && s.phase === "DAY";
             const testSlots = Number(showTest);
             const railY = layout.leftControlsY + side.size + side.gap;
@@ -208,6 +209,9 @@ export class GameHud {
                     this.ui.actionBadge(b, "DailyTasksActionHint", dot);
                 if (entry.panel === "chickenStreak" && !blocked && s.phase === "DAY" && s.chickenStreak && s.chickenStreak.wins === s.chickenStreak.target)
                     this.ui.actionBadge(b, "ChickenStreakChestHint", dot);
+                if (entry.panel === "xuyongExpress" && !blocked && s.phase === "DAY" && s.xuyongExpress &&
+                    (s.xuyongExpress.orders > 0 || s.xuyongExpress.delivered === FEATURE_EXPRESS.ordersPerBonus))
+                    this.ui.actionBadge(b, "XuyongExpressOrderHint", dot);
                 if ((entry.panel === "shop" || entry.panel === "backpack") && itemHints[entry.panel])
                     this.ui.actionBadge(b, `ActionHint:${entry.panel}`, dot);
                 if (!onRight && !this.sideExpanded && b.visible && !this.sideMenuBadge &&
@@ -325,7 +329,7 @@ export class GameHud {
             reward.mouseEnabled = false;
             const radius = info.radius;
             reward.graphics.drawRoundRect(0, 0, info.width, info.height, radius, radius, radius, radius, C.cream, C.outline, 2);
-            this.ui.iconValue(reward, "icon_coin", `守村奖励 +${amount(e.total, true)}`, 0, 0, info.width, info.height, C.ink, info.font);
+            this.ui.iconValue(reward, "icon_coin", `基础结算 +${amount(e.total, true)}`, 0, 0, info.width, info.height, C.ink, info.font);
             const preview = this.ui.button(this.node, `来敌 ${amount(incoming, true)} ›`, wave.x, bottomY + wave.y, wave.width,
                 () => this.panels.open({ type: "nightDetails", back: { type: "start" } }), C.muted, wave.height);
             preview.name = "button:本波来敌";

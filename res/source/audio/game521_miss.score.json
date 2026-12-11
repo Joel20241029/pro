@@ -12,5 +12,5 @@
       {"voice": "bubble", "at": 0.105, "length": 0.19, "fromHz": 349, "toHz": 232, "gain": 0.63, "decay": 2.4}
     ]
   },
-  "bundle": "base"
+  "bundle": "activity"
 }

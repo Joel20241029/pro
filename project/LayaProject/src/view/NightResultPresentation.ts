@@ -5,7 +5,7 @@ import { TACTICS, TacticDefinition } from "../config/TacticConfig";
 import { GameSession } from "../game/GameSession";
 import { GameState } from "../game/GameState";
 import { tacticRevealed } from "../game/Tactics";
-import { economy } from "../game/VillageQueries";
+import { nightVictoryReward } from "../game/VillageQueries";
 import { itemDefinition } from "../config/ShopConfig";
 import { C } from "./UiTheme";
 import { GameHud } from "./GameHud";
@@ -49,6 +49,7 @@ export class NightResultPresentation {
     private elapsed = 0;
     private box: Laya.Sprite | null = null;
     private sources: Laya.Sprite[] = [];
+    private summaryMotion: ((elapsed: number) => boolean) | null = null;
     private point = new Laya.Point();
     shownFeatures: number = SIDE_FEATURES.length;
     get active() { return this.phase !== null; }
@@ -75,6 +76,7 @@ export class NightResultPresentation {
         this.laohuFlight = null;
         this.featureUnlock = -1;
         this.shownResults = new WeakSet(); this.result = null; this.phase = null; this.box = null; this.sources = []; this.newTactic = null;
+        this.summaryMotion = null;
         this.hideFlights();
         this.shownFeatures = SIDE_FEATURES.length;
     }
@@ -99,14 +101,14 @@ export class NightResultPresentation {
         }
         const committed = s.completed === battle.base.completed + 1 && (s.phase === "DAWN" || s.phase === "DAY");
         if (!committed) return;
-        const production = economy(battle.base);
+        const reward = nightVictoryReward(battle.base, battle.gate);
         this.shownResults.add(battle);
         const patrol = battle.patrol;
-        this.result = { night: battle.base.day, ...production,
+        this.result = { night: battle.base.day, ...reward,
             rewardDie: battle.base.night?.rewardDie, patrol: patrol ? { deployments: patrol.deployments, kills: patrol.kills } : undefined };
         this.featureUnlock = SIDE_FEATURES.findIndex(feature => {
             const threshold = FEATURE_WINS[feature.panel];
-            if (feature.panel === "chickenStreak") return battle.base.completed < threshold && threshold <= s.completed;
+            if (feature.panel === "chickenStreak" || feature.panel === "xuyongExpress") return battle.base.completed < threshold && threshold <= s.completed;
             return battle.base.legacy.bestNight < threshold && threshold <= s.legacy.bestNight;
         });
         this.newTactic = TACTICS.find(t => !tacticRevealed(battle.base, t.id) && tacticRevealed(s, t.id)) ?? null;
@@ -140,10 +142,12 @@ export class NightResultPresentation {
         } else {
             const view = drawNightResult(ctx, this.result, this.phase === "collect", () => {
                 if (this.phase !== "summary") return;
-                this.phase = "collect"; this.elapsed = 0;
+                this.phase = "collect"; this.elapsed = 0; this.summaryMotion = null;
                 this.refresh();
             }, safeHeight);
             this.box = view.box; this.sources = view.sources;
+            if (view.animate(this.elapsed) && this.phase === "summary") this.summaryMotion = view.animate;
+            else this.summaryMotion = null;
         }
         return true;
     }
@@ -169,7 +173,11 @@ export class NightResultPresentation {
             }
             return;
         }
-        if (!this.phase || this.phase === "summary" || !this.box?.displayedInStage || !this.box.mouseEnabled) return;
+        if (!this.phase || !this.box?.displayedInStage || !this.box.mouseEnabled) return;
+        if (this.phase === "summary") {
+            if (this.summaryMotion && !this.summaryMotion(this.elapsed += seconds)) this.summaryMotion = null;
+            return;
+        }
         this.elapsed += seconds;
         if (this.phase === "collect") {
             const target = this.hud.coinIcon;
@@ -215,7 +223,7 @@ export class NightResultPresentation {
     private next(phase: Stage | null) {
         if (this.phase === "unlock") this.shownFeatures = SIDE_FEATURES.length;
         this.phase = phase; this.elapsed = 0;
-        this.hideFlights(); this.box = null; this.sources = [];
+        this.hideFlights(); this.box = null; this.sources = []; this.summaryMotion = null;
         if (phase === null) { this.result = null; this.newTactic = null; }
         this.refresh();
     }

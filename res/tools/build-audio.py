@@ -237,7 +237,7 @@ def build(name, render):
         wav.setframerate(rate)
         wav.writeframes(pcm.tobytes())
     package_file = f'{name}.mp3'
-    output = root / 'audio' / package_file
+    output = root / 'audio' / ('activity' if score['bundle'] == 'activity' else '') / package_file
     output.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-i', str(wav_path),
                     '-codec:a', 'libmp3lame', '-b:a', score['mp3Bitrate'], '-ac', '1', '-ar', str(rate),
@@ -274,13 +274,14 @@ game521 = [build(f'game521_{cue}', short_cue_samples) for cue in ('spin', 'jackp
 if sum(track['bytes'] for track in game521) > 18_000:
     raise ValueError('521 audio exceeded its 18 KB target')
 tracks.extend(game521)
+# 已确认的 4.615 秒原创快板母带。32 kbps 单声道走活动音频目录，保留可重建的无损源。
+tracks.append(build('express_kuaiban', master_samples))
 report = {'tracks': tracks, 'bytes': sum(track['bytes'] for track in tracks)}
 (root / 'audio/manifest.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
 if args.sync:
-    # 微信运行时从 resources/music 读取全部声音，bundle 只描述音效的使用场景。
-    package = root.parent / 'project/LayaProject/assets/resources/music'
+    package = root.parent / 'project/LayaProject/assets/resources'
     for track in tracks:
-        destination = package / track['packageFile']
+        destination = package / ('activity' if track['bundle'] == 'activity' else 'music') / track['packageFile']
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root / track['runtimeFile'], destination)
 print(json.dumps(report, ensure_ascii=False))

@@ -1,11 +1,11 @@
 import { boostedHeroDamage, BASE_HERO_COMBAT, type HeroAttackBoost, type HeroAttackBoostSource } from "./HeroDance";
 import type { FieldContact, FieldOrder } from "./HeroScheduler";
-import { ERBAI as C } from "../config/ErbaiHeroConfig";
-import { HERO_SKILLS, type HeroSkillClock } from "../config/HeroSkillConfig";
+import { ERBAI as C, ERBAI_COMBAT, type ErbaiCombatRule } from "../config/ErbaiHeroConfig";
+import { erbaiHeavySwing, type HeroSkillClock } from "../config/HeroSkillConfig";
 import { RULE } from "../config/RuleConfig";
 import { HERO } from "../config/HeroConfig";
 import { heroBaseDamage } from "../config/HeroTeamConfig";
-import { straightHeroDamage, usesSustainedCombat, type WaveRhythm } from "../config/DefenseConfig";
+import { WAVE_RHYTHM, straightHeroDamage, usesSustainedCombat, type WaveRhythm } from "../config/DefenseConfig";
 import { type BattleRoad, type RoadPoint } from "./BattleRoad";
 import type { Enemy } from "./BattleSimulation";
 import type { GameState, Person } from "./GameState";
@@ -49,6 +49,11 @@ export function erbaiDamage(day: number, rhythm?: WaveRhythm) {
         straightHeroDamage(day, rhythm));
 }
 
+/** 对已冻结的星级攻击应用当夜增益，保持旧档星级、快照和安全整数校验的口径。 */
+export function erbaiCombatDamage(attack: number, rules?: ErbaiCombatRule) {
+    return rules === ERBAI_COMBAT.rule ? Math.round(attack * ERBAI_COMBAT.damage / heroBaseDamage(C.actorId, WAVE_RHYTHM.cardTuned)) : attack;
+}
+
 export function erbaiRecruitmentReason(state: GameState) {
     if (state.erbaiUnlocked) return `${C.name}已加入`;
     if (state.completed < C.recruitment.waves) return `守住 ${C.recruitment.waves} 波后可招募`;
@@ -62,6 +67,7 @@ export class ErbaiSortie {
     private heavyReadyAt = 0;
     readonly position: RoadPoint = { ...HERO.restPoint };
     readonly audience: ReturnType<typeof erbaiAudience>;
+    readonly fieldErbaiHeavy: ReturnType<typeof erbaiHeavySwing>;
     readonly intervalTicks: number;
     readonly damage: number;
     direction: WalkDirection = "UP";
@@ -84,12 +90,15 @@ export class ErbaiSortie {
 
     constructor(baseDamage: number, people: readonly Person[], private readonly road: BattleRoad,
         private readonly team?: HeroTour, fightScale = 1, private readonly reach = 1, intervalScale = 1, cardTuned = false,
-        private readonly movement = 1, private readonly skillClock?: HeroSkillClock, boundedAudience = false) {
+        private readonly movement = 1, private readonly skillClock?: HeroSkillClock, boundedAudience = false,
+        combatRule?: ErbaiCombatRule) {
         this.audience = erbaiAudience(people, cardTuned, boundedAudience);
-        const damage = baseDamage * this.audience.multiplier;
+        this.fieldErbaiHeavy = erbaiHeavySwing(combatRule);
+        const damage = erbaiCombatDamage(baseDamage, combatRule) * this.audience.multiplier;
         this.damage = boundedAudience ? Math.round(damage) : damage;
         const attackSpeed = boundedAudience ? 1 : this.audience.multiplier;
-        this.intervalTicks = C.intervalSeconds * intervalScale / (RULE.step * attackSpeed);
+        const cadence = combatRule === ERBAI_COMBAT.rule ? ERBAI_COMBAT.intervalScale : intervalScale;
+        this.intervalTicks = C.intervalSeconds * cadence / (RULE.step * attackSpeed);
         // 男多时延长两下之间的等待。挥棒自身沿用自然的发力速度。
         this.poseSpeed = Math.max(1, attackSpeed);
         this.started = !team;
@@ -188,7 +197,7 @@ export class ErbaiSortie {
             distance <= C.hitRange * this.reach * this.attackBoost.range && (target.at.x - x) * this.facing.x + (target.at.y - y) * this.facing.y >= distance * C.sweepCos);
         const primary = inReach.find(entry => entry.target.enemy.seq === this.targetSeq) ?? inReach[0];
         if (!primary) return null;
-        const skill = HERO_SKILLS.erbai;
+        const skill = this.fieldErbaiHeavy;
         const enemy = primary.target.enemy;
         const heavy = this.skillClock && tick >= this.heavyReadyAt &&
             appearanceSeed(HEAVY_SWING_SEED, enemy.appearanceSeed, enemy.seq, tick) % 100 < skill.chance;

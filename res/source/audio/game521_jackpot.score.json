@@ -16,5 +16,5 @@
       {"voice": "snap", "at": 0.30, "length": 0.05, "fromHz": 930, "toHz": 550, "gain": 0.12, "decay": 2.8}
     ]
   },
-  "bundle": "base"
+  "bundle": "activity"
 }

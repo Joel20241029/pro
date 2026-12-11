@@ -322,9 +322,10 @@ export class HeroFieldTactics {
             }
             case ERBAI.actorId: {
                 if (tick < (actor.fieldSkillReadyAt ?? Infinity)) return 0;
-                const extra = Math.max(0, Math.min(skills.erbai.targets, this.nearby(id, origin, shape, tick).length) - hits.length);
+                const swing = actor.fieldErbaiHeavy ?? skills.erbai;
+                const extra = Math.max(0, Math.min(swing.targets, this.nearby(id, origin, shape, tick).length) - hits.length);
                 const damageRoom = Math.min(1, Math.max(0, remaining) / Math.max(1, damage));
-                return skills.erbai.chance / 100 * (extra + damageRoom * skills.erbai.damageBonus / 100);
+                return swing.chance / 100 * (extra + damageRoom * swing.damageBonus / 100);
             }
             case XUCHAO.summon.actorId:
                 return boss || tick < (actor.fieldSkillReadyAt ?? Infinity) ? 0 :

@@ -1,4 +1,4 @@
-import { MUSIC_ROOT } from "../config/ResourceConfig";
+import { ACTIVITY_AUDIO_ROOT, MUSIC_ROOT } from "../config/ResourceConfig";
 import { MUSIC } from "../game/GameConfig";
 import type { HeroDrawCue, LaohuCue } from "../config/AudioConfig";
 
@@ -15,7 +15,7 @@ declare const wx: {
 };
 
 interface SoundCue {
-    spec: { file: string; volume: number };
+    spec: { file: string; volume: number; root?: string };
     context: InnerAudio | null;
 }
 interface CombatAudio extends SoundCue {
@@ -49,6 +49,7 @@ export class WechatMusic {
     };
     private flightPlaying = false;
     private battle = false;
+    private express = false;
     private enabled = false;
     private active = false;
     private failed = false;
@@ -78,6 +79,14 @@ export class WechatMusic {
         if (this.battle === battle || this.disposed) return;
         this.battle = battle;
         if (!battle) this.setPatrolFlight(false);
+        this.switchMusic();
+    }
+    setExpress(playing: boolean) {
+        if (this.express === playing || this.disposed) return;
+        this.express = playing;
+        this.switchMusic();
+    }
+    private switchMusic() {
         const audio = this.audio;
         if (!audio || this.failed) return;
         try {
@@ -87,8 +96,13 @@ export class WechatMusic {
         } catch (error) { this.fail(error); }
     }
     private setMusicSource(audio: InnerAudio) {
-        audio.volume = this.battle ? MUSIC.battleVolume : MUSIC.volume;
-        audio.src = MUSIC_ROOT + "/" + (this.battle ? MUSIC.battleFile : MUSIC.file);
+        if (!this.battle && this.express) {
+            audio.volume = MUSIC.express.volume;
+            audio.src = ACTIVITY_AUDIO_ROOT + "/" + MUSIC.express.file;
+        } else {
+            audio.volume = this.battle ? MUSIC.battleVolume : MUSIC.volume;
+            audio.src = MUSIC_ROOT + "/" + (this.battle ? MUSIC.battleFile : MUSIC.file);
+        }
     }
     interact() {
         if (!this.enabled || this.active || this.failed || this.interrupted || this.disposed) return;
@@ -175,7 +189,7 @@ export class WechatMusic {
         const audio = cue.context = wx.createInnerAudioContext();
         audio.loop = loop; audio.autoplay = false; audio.volume = cue.spec.volume;
         audio.onError(error => { if (cue.context === audio) this.fail(error); });
-        audio.src = MUSIC_ROOT + "/" + cue.spec.file;
+        audio.src = (cue.spec.root ?? MUSIC_ROOT) + "/" + cue.spec.file;
         return audio;
     }
     private playCombatSound(cue: CombatAudio) {

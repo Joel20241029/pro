@@ -7,7 +7,9 @@ export const atlasGroups = {
     // 不透明整图使用已选的 94 品质及全色度采样；保留草纹和路边颜色。
     terrain_straight: { category: 'map', stage: 'village', standalone: true, jpegQuality: 94 },
     // 鸡头连胜的农庄是一张不透明背景，JPG 减少源图页大小，微信包再编码为 ASTC。
-    chicken_streak_map: { category: 'map', stage: 'village', standalone: true, jpegQuality: 88 },
+    chicken_streak_map: { category: 'activity', stage: 'village', standalone: true, jpegQuality: 88 },
+    express_road: { category: 'activity', stage: 'village', standalone: true, jpegQuality: 84 },
+    activity: { category: 'activity', stage: 'village' },
     map: { category: 'map', stage: 'village' },
     buildings: { category: 'buildings', stage: 'village' },
     characters: { category: 'characters', stage: 'village' },
@@ -34,8 +36,9 @@ export function checkHeroSideAssets(frameIds, clips) {
 export function atlasGroup(asset) {
     const category = asset.category.split('/')[0];
     switch (category) {
+        case 'activity': return atlasGroups[asset.id]?.standalone ? asset.id : 'activity';
         case 'ui': return 'ui';
-        case 'terrain': return asset.id === 'chicken_streak_map' ? asset.id : 'terrain_straight';
+        case 'terrain': return 'terrain_straight';
         case 'decorations': return 'map';
         case 'building-parts': return 'buildings';
         case 'characters':
@@ -98,7 +101,7 @@ export function writeBundles(root, pages, frames, animations, buildingFiles, aud
         }
         required[stage] = { frames: Object.keys(stageFrames).sort(), clips: clips.map(c => c.id).sort() };
     }
-    for (const track of audio.tracks) copy(mainAudio, track.runtimeFile, 'music/' + path.basename(track.runtimeFile));
+    for (const track of audio.tracks) copy(mainAudio, track.runtimeFile, (track.bundle === 'activity' ? 'activity/' : 'music/') + track.packageFile);
     const buildings = JSON.parse(fs.readFileSync(path.join(root, 'native/buildings.json'))).layouts;
     const enemies = JSON.parse(fs.readFileSync(path.join(root, enemyFile)));
     const villageFrames = new Set(required.village.frames), nightFrames = new Set(required.night.frames);
@@ -145,7 +148,7 @@ export function syncGameplayAssets(root, files, previousFiles, mainAudio) {
             fs.rmSync(stagedAsset, { force: true });
             fs.rmSync(stagedAsset + '.meta', { force: true });
         }
-        if (relative.startsWith('music/') && !audio.has(relative)) {
+        if (relative.endsWith('.mp3') && !audio.has(relative)) {
             const local = path.join(destination, relative);
             fs.rmSync(local, { force: true });
             fs.rmSync(local + '.meta', { force: true });

@@ -59,7 +59,10 @@ function drawNightDetails(ctx: PanelContext, s: GameState, p: Panel, available: 
     ctx.art.panel(headline, "panel_card", UI.contentWidth, 76);
     ctx.ui.image(headline, "icon_night_shield", 20, 8, 60);
     const heading = ctx.ui.label(headline, `${affixName(s)} · 来敌 ${amount(wave.entries.length, true)} 名`, 96, 8, 464, 31, C.ink, true, 60);
+    heading.name = "WaveBannerHeading";
+    heading.wordWrap = false;
     heading.overflow = Laya.Text.SHRINK;
+    heading.y += heading.height / 2 - ctx.ui.glyphInk(heading).center;
     const rows = new ScrollList(UI.contentWidth, listHeight, enemies.length * rowHeight, p.scroll, offset => p.scroll = offset);
     rows.pos(UI.inset, listTop); box.addChild(rows);
     rows.setVirtualRows(enemies.length, rowHeight, (i, row) => {
@@ -83,7 +86,7 @@ function drawNightDetails(ctx: PanelContext, s: GameState, p: Panel, available: 
         ["守村基础奖励", balance.base], ["工厂追加", balance.sewing]
     ];
     if (balance.boss) expected.push(["首领奖励", balance.boss]);
-    expected.push(["守村奖励合计", balance.total]);
+    expected.push(["基础结算合计", balance.total]);
     expected.forEach(([name, coins], i) => {
         const y = 12 + i * 45;
         ctx.ui.label(balances, name, 22, y, 236, 25, C.ink, false, 40);
@@ -145,7 +148,7 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
 
     const supplies = new Laya.Sprite(); supplies.y = overviewHeight + v.gap; body.content.addChild(supplies);
     ctx.art.panel(supplies, "panel_card", cardWidth, v.supplies);
-    const entries = ["守住后可得", s.rewardDie === undefined ? "其中工厂追加" : "骰子影响基础奖励", "城门耐久"];
+    const entries = ["胜利基础结算", s.rewardDie === undefined ? "其中工厂追加" : "骰子影响基础奖励", "城门耐久"];
     entries.forEach((name, i) => ctx.ui.label(supplies, name, 22, 10 + 44 * i, 205, 26, C.ink, true, 40));
     ctx.ui.iconValue(supplies, "icon_coin", `+${amount(balance.total, true)}`, 361, 10, 193, 40, C.green, 27);
     if (s.rewardDie === undefined) ctx.ui.iconValue(supplies, "icon_coin", `+${amount(balance.sewing, true)}`, 361, 54, 193, 40, C.green, 27);

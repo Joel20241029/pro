@@ -1,7 +1,7 @@
 import { CHICKEN_STREAK as EVENT } from "../../config/ChickenStreakConfig";
 import type { GameState } from "../../game/GameState";
 import { actionHintsBlocked } from "../ActionHints";
-import { attachPanelHelp, type PanelHelpText } from "../PanelHelp";
+import type { PanelHelpText } from "../PanelHelp";
 import { C } from "../UiTheme";
 import type { Panel, PanelContext } from "./PanelContext";
 
@@ -51,7 +51,8 @@ export function drawChickenStreakPanel(ctx: PanelContext, state: GameState, pane
     const ready = !!streak && streak.wins === streak.target && !moving;
     const busy = failed || moving || !!chest && chest.elapsed < MOTION.shower;
     const scale = Math.min(1, (availableHeight - 18) / SIZE.height);
-    const box = ctx.modal(EVENT.title, "", false, { width: SIZE.width * scale, height: SIZE.height * scale, hideHeading: true });
+    const box = ctx.modal(EVENT.title, "", !busy, { width: SIZE.width * scale, height: SIZE.height * scale, hideHeading: true,
+        headerControls: { centerY: 72 * scale, buttonSize: 52 * scale, right: 44 * scale } }, busy ? undefined : HELP);
     const root = box.addChild(new Laya.Sprite().size(SIZE.width, SIZE.height).scale(scale, scale));
     root.name = "ChickenStreakPanel";
     root.mouseEnabled = true;
@@ -67,8 +68,10 @@ export function drawChickenStreakPanel(ctx: PanelContext, state: GameState, pane
     g.drawLine(49, 109, 622, 109, "#80502e", 2);
     g.drawCircle(82, 73, 40, "#573722", "#edbd69", 3);
     ctx.ui.image(root, EVENT.head, 46, 32, 72, 76);
-    const title = center(root, EVENT.title, 139, 33, 395, 72, 52, "#fff4ce");
+    const title = center(root, EVENT.title, 139, 36, 396, 72, 52, "#fff4ce");
+    title.name = "ActivityHeaderTitle";
     title.stroke = 3; title.strokeColor = "#63371f";
+    title.y += title.height / 2 - ctx.ui.glyphInk(title).center;
 
     const mapLeft = (SIZE.width - SIZE.map) / 2;
     g.drawRoundRect(mapLeft - 7, SIZE.mapTop - 7, SIZE.map + 14, SIZE.map + 14, 14, 14, 14, 14, "#55633a", "#c59b56", 3);
@@ -136,13 +139,6 @@ export function drawChickenStreakPanel(ctx: PanelContext, state: GameState, pane
         ctx.ui.iconValue(footer, "icon_coin", (chest ? "+" : "") + reward, 18, 42, 314, 37, "#5b6538", 29);
     } else center(footer, line, 13, 6, 324, 74, 24, failed ? "#975244" : "#604328");
 
-    if (!busy) {
-        const buttonY = 47 * scale, buttonSize = 52;
-        attachPanelHelp(box, null, HELP, ctx.art, ctx.ui).pos(517 * scale, buttonY).scale(scale, scale);
-        const close = ctx.ui.button(box, "×", 578 * scale, buttonY, buttonSize, () => ctx.close(), C.red, buttonSize);
-        close.scale(scale, scale);
-        close.zOrder = 1;
-    }
     if (!busy && !streak && !chest) {
         ctx.ui.button(footer, "立即参与", 345, 9, 252, () => ctx.game.joinChickenStreak(), C.green, 68).name = "ChickenStreakJoin";
     } else if (!busy && streak && ready) {

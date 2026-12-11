@@ -7,6 +7,7 @@ const mainFile = path.join(compiled, 'Main.js'), actualRequire = createRequire(m
 const project = path.resolve(__dirname, '..'), root = 'resources/gameplay/';
 const villageFrames = root + 'map/frames.bin', villageAnimations = root + 'characters/animations.bin';
 const enemyLayouts = root + 'enemies/enemies.bin';
+const jpegPages = new Map(require('../../../res/atlases/frames.json').pages.filter(page => page.runtimeFile.endsWith('.jpg')).map(page => [root + page.runtimeFile, page]));
 const read = file => JSON.parse(fs.readFileSync(path.join(project, 'assets', file), 'utf8'));
 const flush = () => new Promise(setImmediate);
 function deferred() {
@@ -53,10 +54,10 @@ function setup() {
                 else if (url.endsWith('.mc')) { assert(fs.statSync(file).size > 0); value = { binary: file }; }
                 else {
                     const bytes = fs.readFileSync(file);
-                    if (url === root + 'map/terrain_straight_0.jpg' || url === root + 'map/chicken_streak_map_0.jpg') {
+                    if (jpegPages.has(url)) {
                         assert.equal(bytes.readUInt16BE(0), 0xffd8);
-                        value = url.endsWith('chicken_streak_map_0.jpg') ?
-                            { width: 868, height: 868, bitmap: {} } : { width: 1076, height: 2005, bitmap: {} };
+                        const { width, height } = jpegPages.get(url);
+                        value = { width, height, bitmap: {} };
                     } else {
                         assert(url.endsWith('.png'), url);
                         value = { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20), bitmap: {} };

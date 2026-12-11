@@ -1,6 +1,7 @@
 import { ZHOUBO } from "../config/ZhouboHeroConfig";
 import { BATTLE_LOOT, battleLootItem } from "../config/BattleLootConfig";
 import { CHICKEN_STREAK } from "../config/ChickenStreakConfig";
+import { XUYONG_EXPRESS as EXPRESS } from "../config/XuyongExpressConfig";
 import { awardHeroCards, heroCardId, revealHeroEffects } from "./HeroCollection";
 import { summarizeFullHouseVisit } from "./VillageLifecycle";
 import { BattleSimulation, CombatFeedback } from "./BattleSimulation";
@@ -50,6 +51,7 @@ export class GameSession {
     state: GameState | null = null; battle: BattleSimulation | null = null;
     /** 仅供最终弹道/死亡演出；结算与保存不等待它，新夜/新村/成功读档即清理，不写入存档。 */
     private finishedBattle: BattleSimulation | null = null;
+    private expressPickupWindow?: { battle: BattleSimulation; next: GameState; remaining: number };
     private taskCombat: DailyTaskCombat | null = null;
     private nextTaskClockCheck = 0;
     private dailyTaskRefresh?: { state: GameState; date: string; saves: SaveStore; work: ReturnType<typeof generateDailyTasks> };
@@ -440,6 +442,32 @@ export class GameSession {
             this.submit(next);
         } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
     }
+    sendExpressOrder() {
+        const state = this.state, progress = state?.xuyongExpress;
+        if (state?.phase !== "DAY" || !progress?.orders || progress.delivered >= EXPRESS.ordersPerBonus ||
+            this.saves.pending || [...this.pauses].some(reason => reason !== "CHOICE")) return false;
+        const next = clone(state);
+        next.xuyongExpress = { orders: progress.orders - 1, delivered: progress.delivered + 1 };
+        earnCoins(next, EXPRESS.tipCoins);
+        this.submit(next);
+        return true;
+    }
+    claimExpressBonus() {
+        const state = this.state, progress = state?.xuyongExpress;
+        if (state?.phase !== "DAY" || progress?.delivered !== EXPRESS.ordersPerBonus ||
+            this.saves.pending || [...this.pauses].some(reason => reason !== "CHOICE")) return false;
+        const next = clone(state);
+        next.xuyongExpress = { orders: progress.orders, delivered: 0 };
+        earnCoins(next, EXPRESS.bonusCoins);
+        if (Math.random() * 100 < EXPRESS.bonus.percent) awardHeroCards(next.heroCards!, EXPRESS.bonus.hero, EXPRESS.bonus.count);
+        this.submit(next);
+        return true;
+    }
+    pickExpressDrop(battle: BattleSimulation, seq: number) {
+        if (this.state?.phase !== "NIGHT" || this.battle !== battle || battle.outcome === "LOSE" ||
+            this.saves.pending || this.pauses.size) return false;
+        return battle.expressDrops?.pick(seq) === true;
+    }
     rollRewardDice() {
         const state = this.state;
         if (!state || this.saves.pending || this.pauses.has("BACKGROUND") || this.pauses.has("DISABLED")) return;
@@ -711,7 +739,20 @@ export class GameSession {
         }
         if (this.saves.pending || !this.state) return;
         const realDelta = Math.min(RULE.frameCap, Math.max(0, delta));
-        if (this.pauses.size || !this.battle || this.battle.outcome) return;
+        if (this.pauses.size || !this.battle) return;
+        const pickup = this.expressPickupWindow;
+        if (pickup && pickup.battle !== this.battle) this.expressPickupWindow = undefined;
+        if (this.battle.outcome) {
+            if (pickup?.battle === this.battle) {
+                pickup.remaining -= realDelta;
+                const express = this.battle.expressDrops!;
+                if (pickup.remaining <= 0 || express.picked === express.drops.size) {
+                    this.expressPickupWindow = undefined;
+                    this.finishBattle(pickup.battle, pickup.next);
+                }
+            }
+            return;
+        }
         // 累积现实秒。打空弹仓可以在同一帧恢复战场常速，机关枪始终按实际经过的时间推进。
         this.accumulator += realDelta;
         for (let steps = 0; steps < RULE.maxSteps; steps++) {
@@ -733,7 +774,10 @@ export class GameSession {
     /** 即时战技和普通战斗步共用入口。试战的击杀不进入正式杂物流程。 */
     private captureCombatFeedback(events: readonly CombatFeedback[]) {
         this.combatFeedback.push(...events);
-        if (!this.temporaryTest) this.battle?.loot?.observe(events);
+        if (!this.temporaryTest) {
+            this.battle?.loot?.observe(events);
+            this.battle?.expressDrops?.observe(events);
+        }
     }
     /** 普通战斗步、连点倒计时与达标引爆共用反馈、胜负与保存结果。 */
     private collectBattleStep(battle: BattleSimulation, state: GameState) {
@@ -761,6 +805,14 @@ export class GameSession {
             return true;
         }
         const next = ammoDebit ?? clone(state);
+        const express = battle.expressDrops;
+        if (battle.outcome === "WIN" && express && express.picked < express.drops.size)
+            this.expressPickupWindow = { battle, next, remaining: EXPRESS.winPickupSeconds };
+        else this.finishBattle(battle, next);
+        return true;
+    }
+    /** 唯一结算点。拾取窗口仅延后提交，末击消耗仍沿用同一份候选存档。 */
+    private finishBattle(battle: BattleSimulation, next: GameState) {
         this.finishedBattle = battle;
         if (this.taskCombat) creditTaskVictory(next, this.taskDate, battle, this.taskCombat);
         next.patrol.captain = battle.base.patrol.captain;
@@ -787,9 +839,14 @@ export class GameSession {
             for (const { id } of battle.loot.drops) inventory[id] = (inventory[id] ?? 0) + 1;
             next.summary += `\n本场捡到 ${battle.loot.drops.length} 件杂物，可到背包的「杂物」页出售。`;
         }
+        const orders = battle.expressDrops?.picked ?? 0;
+        if (battle.outcome === "WIN" && orders) {
+            const progress = next.xuyongExpress ??= { orders: 0, delivered: 0 };
+            progress.orders += orders;
+            next.summary += `\n拾取 ${orders} 份青绿外卖，可到「旭勇宅急送」派送。`;
+        }
         if (battle.mingbo?.coinChanges.length) next.summary += `明波当铺结算，获得 ${gained} 尔币，扣除 ${lost} 尔币。`;
         next.summary += discovery;
         this.submit(next);
-        return true;
     }
 }

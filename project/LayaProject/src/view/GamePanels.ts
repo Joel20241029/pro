@@ -31,6 +31,7 @@ import { drawNightExitConfirm } from "./panels/SessionPanels";
 import { drawTestToolsPanel } from "./panels/TestToolsPanel";
 import { drawLaohu521Panel, startLaohuRound } from "./panels/Laohu521Panel";
 import { drawChickenStreakPanel } from "./panels/ChickenStreakPanel";
+import { drawXuyongExpressPanel } from "./panels/XuyongExpressPanel";
 import type { GuideTrack } from "../storage/VillageGuides";
 import type { TacticNotices } from "./TacticNotices";
 import type { HeroDrawCue, LaohuCue } from "../config/AudioConfig";
@@ -48,6 +49,7 @@ export class GamePanels implements PanelContext {
             this.heroDrawSound?.(null);
         }
         if (previous?.type === "laohu521") this.laohuSound?.(null);
+        if (previous?.type === "xuyongExpress") this.expressSound?.(false);
     }
     private motion = new PanelMotion(this.overlay);
     private deferRankingCanvas = false;
@@ -56,7 +58,8 @@ export class GamePanels implements PanelContext {
         private onDailyClaim?: (kind: TaskKind, date: string, icon: Laya.Sprite) => void,
         readonly heroDrawSound?: (cue: HeroDrawCue | null) => void,
         private onActivityCollect?: (icon: Laya.Sprite, coins: number, jackpot: boolean) => void,
-        readonly laohuSound?: (cue: LaohuCue | null) => void) { }
+        readonly laohuSound?: (cue: LaohuCue | null) => void,
+        readonly expressSound?: (playing: boolean) => void) { }
     open(panel: Panel, preserve = false) {
         if (!this.resources.ready("village") || this.game.pauses.has("ASSETS")) return;
         if (panel.type === "testTools" && !this.game.canUseTestTools) return;
@@ -68,9 +71,9 @@ export class GamePanels implements PanelContext {
         if ((panel.type.startsWith("hero") || panel.type.startsWith("factory")) && this.game.state?.phase !== "DAY") return;
         const bestNight = this.game.state?.legacy.bestNight ?? 0;
         if (panel.type === "dailyTasks" && (!featureUnlocked(bestNight, "dailyTasks") || this.game.state?.phase !== "DAY")) return;
-        if (panel.type === "chickenStreak") {
+        if (panel.type === "chickenStreak" || panel.type === "xuyongExpress") {
             const s = this.game.state;
-            if (s?.phase !== "DAY" || !featureUnlocked(s.completed, "chickenStreak") ||
+            if (s?.phase !== "DAY" || !featureUnlocked(s.completed, panel.type) ||
                 s.openingGuide && !s.openingGuide.complete || actionHintsBlocked(this.game)) return;
         }
         if (panel.type === "laohu521") {
@@ -169,6 +172,8 @@ export class GamePanels implements PanelContext {
         width: number;
         height: number;
         hideHeading?: boolean;
+        /** 机台或手绘招牌基于自身画幅提供按钮中心，短屏沿已经缩放的位置放置。 */
+        headerControls?: { centerY: number; buttonSize: number; right: number };
     }, help?: PanelHelpText) {
         const width = size ? size.width : UI.panelWidth, height = size ? size.height : UI.panelHeight;
         const box = new Laya.Sprite();
@@ -178,12 +183,23 @@ export class GamePanels implements PanelContext {
         box.mouseEnabled = true;
         this.art.panel(box, "panel_parchment", width, height);
         this.overlay.addChild(box);
-        // 521的机顶招牌是面板标题，仍使用公共底板、遮罩及关闭按钮。
-        if (size?.hideHeading) {
-            if (close) this.ui.button(box, "×", width - 70, 14, 52, () => this.close(), C.red, 52).zOrder = 1;
-            if (help) attachPanelHelp(box, null, help, this.art, this.ui);
-            return box;
-        }
+        const custom = size?.hideHeading === true;
+        // 公共标题居于82高的栏内。自绘标题用各自的招牌中线，问号和关闭共用一个定位。
+        const { centerY, buttonSize, right } = size?.headerControls ?? { centerY: 58, buttonSize: 52, right: 28 };
+        const closeX = width - right - buttonSize;
+        const controls = () => {
+            if (help) {
+                const gap = buttonSize * .18;
+                attachPanelHelp(box, help, this.art, this.ui,
+                    close ? closeX - buttonSize - gap : closeX, centerY, buttonSize, custom);
+            }
+            if (close) {
+                const button = this.ui.button(box, "×", closeX, centerY - buttonSize / 2, buttonSize, () => this.close(), C.red, buttonSize);
+                button.name = "button:×";
+                if (custom) button.zOrder = 1;
+            }
+        };
+        if (custom) { controls(); return box; }
         const header = new Laya.Sprite(); header.pos(18, 17); header.mouseEnabled = false;
         const page = this.current?.type;
         const battleHeader = page === "start" || page === "ammoShortage" || page === "nightDetails" ||
@@ -195,8 +211,11 @@ export class GamePanels implements PanelContext {
         const headerSkin = battleHeader ? "panel_header_night" : villageHeader ? "panel_header_fern" : "panel_header";
         this.art.panel(header, headerSkin, width - 36, 82); box.addChild(header);
         const headingInset = help ? 154 : 86;
-        const heading = this.ui.label(box, title, headingInset, 32, width - headingInset * 2, title.replace(/<[^>]*>/g, "").length > 12 ? 32 : UI.title, villageHeader && !battleHeader ? C.outline : C.lightEdge, true, 52);
+        const heading = this.ui.label(box, title, headingInset, centerY - 26, width - headingInset * 2, title.replace(/<[^>]*>/g, "").length > 12 ? 32 : UI.title, villageHeader && !battleHeader ? C.outline : C.lightEdge, true, 52);
+        heading.name = "PanelHeaderTitle";
         heading.align = "center"; heading.wordWrap = false; heading.overflow = Laya.Text.SHRINK;
+        // 字形上下墨迹不对称，按实际可见中心与横幅和按钮中线对齐。
+        heading.y = centerY - this.ui.glyphInk(heading).center;
         if (subtitle) {
             // 流程说明可占两行，常驻状态栏只占一行，给紧接的筛选或操作区留白。
             const multiline = subtitle.includes("\n") || !close && subtitle.length > 27;
@@ -205,9 +224,7 @@ export class GamePanels implements PanelContext {
             detail.align = "center"; detail.valign = "middle";
             detail.wordWrap = multiline; detail.overflow = Laya.Text.SHRINK;
         }
-        if (help) attachPanelHelp(box, heading, help, this.art, this.ui);
-        if (close)
-            this.ui.button(box, "×", width - 82, 31, 54, () => this.close(), C.red, 54);
+        controls();
         return box;
     }
     draw(s: GameState, p: Panel) {
@@ -258,6 +275,8 @@ export class GamePanels implements PanelContext {
             drawLaohu521Panel(this, s, p, this.layout.safeBottom - this.layout.safeTop, this.onActivityCollect);
         else if (p.type === "chickenStreak")
             drawChickenStreakPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop, this.onActivityCollect);
+        else if (p.type === "xuyongExpress")
+            drawXuyongExpressPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop, this.onActivityCollect);
         else if (["backpack", "shop", "itemOffer", "essenceConfirm", "rewardDice"].includes(p.type))
             drawItemPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "factory")

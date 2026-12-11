@@ -1,3 +1,5 @@
+import { ACTIVITY_AUDIO_ROOT } from "./ResourceConfig";
+
 /** 原生音乐只用一条循环，音量低于前景反馈；不随战斗倍速，遵循系统静音。 */
 /** 原创单声道小音频；日间舒缓、夜间加快节奏，点击独立音轨。音量仅改变听感，不参与规则。 */
 export const MUSIC = { file: "village_loop.mp3", battleFile: "battle_loop.mp3", clickFile: "ui_click.mp3", volume: .3, battleVolume: .25, clickVolume: .35,
@@ -22,10 +24,12 @@ export const MUSIC = { file: "village_loop.mp3", battleFile: "battle_loop.mp3", 
         reveal: { file: "hero_draw_reveal.mp3", volume: .41, intervalMs: 0 }
     },
     // 521 机械转轴低于按钮声，停稳后的大奖与空奖各播一次。音量只影响当地混音。
+    // 4.615 秒快板是派送分镜背景。活动前后恢复当时的村庄背景音乐。
+    express: { file: "express_kuaiban.mp3", volume: .72 },
     laohu: {
-        spin: { file: "game521_spin.mp3", volume: .24, intervalMs: 0 },
-        jackpot: { file: "game521_jackpot.mp3", volume: .42, intervalMs: 0 },
-        miss: { file: "game521_miss.mp3", volume: .29, intervalMs: 0 }
+        spin: { file: "game521_spin.mp3", root: ACTIVITY_AUDIO_ROOT, volume: .24, intervalMs: 0 },
+        jackpot: { file: "game521_jackpot.mp3", root: ACTIVITY_AUDIO_ROOT, volume: .42, intervalMs: 0 },
+        miss: { file: "game521_miss.mp3", root: ACTIVITY_AUDIO_ROOT, volume: .29, intervalMs: 0 }
     }
 } as const;
 

@@ -11379,6 +11379,84 @@
       }
     },
     {
+      "id": "icon_victory_star",
+      "label": "icon_victory_star",
+      "category": "ui/icons",
+      "categoryLabel": "ui/icons",
+      "path": "runtime/ui/icons/icon_victory_star.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 128
+      },
+      "sourceSheet": "source/ui/night-victory/icon_victory_star.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "守村成功星级结算",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/ui/night-victory/icon_victory_star.png",
+        "sourceHash": "bfb201f0819af7a99ae3bf69b428887304c17ccd9a2b314116657e458bb228ee"
+      }
+    },
+    {
+      "id": "icon_victory_star_slot",
+      "label": "icon_victory_star_slot",
+      "category": "ui/icons",
+      "categoryLabel": "ui/icons",
+      "path": "runtime/ui/icons/icon_victory_star_slot.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 128
+      },
+      "sourceSheet": "source/ui/night-victory/icon_victory_star_slot.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "守村成功星级结算",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/ui/night-victory/icon_victory_star_slot.png",
+        "sourceHash": "ee8da4ec44d8b0ffc17debe5633eb5f0f7bbee45a7f1d4afa81a925f77a25c54"
+      }
+    },
+    {
       "id": "button_heart_round",
       "label": "button_heart_round",
       "category": "ui/buttons",
@@ -44852,9 +44930,9 @@
     {
       "id": "laohu521_machine",
       "label": "laohu521_machine",
-      "category": "ui/icons",
+      "category": "activity",
       "categoryLabel": "521",
-      "path": "runtime/ui/icons/laohu521_machine.png",
+      "path": "runtime/activity/laohu521_machine.png",
       "width": 588,
       "height": 590,
       "pivot": {
@@ -44882,19 +44960,19 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "521网吧机位机身和空屏",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/laohu521/cabinet.png",
-        "sourceHash": "73aa00d71bd5cc14f2a383b7e5946e7965095cd47d0caae145da573b1e4a1695",
-        "outputHash": "6958c435f18c56bcff1df44d8c2375f711d9ce45c2ee4364b84dd5892b733cd5"
+        "sourceHash": "c0d8cb38c27d6833351597326ff6c7dc7dc9bc0785db10990a989d9fad647038",
+        "outputHash": "36ff93a21507af9eef2f70eb8e9eefa024ae46a78ea7284f43128c815cf30c27"
       }
     },
     {
       "id": "laohu521_bra",
       "label": "laohu521_bra",
-      "category": "ui/icons",
+      "category": "activity",
       "categoryLabel": "521",
-      "path": "runtime/ui/icons/laohu521_bra.png",
+      "path": "runtime/activity/laohu521_bra.png",
       "width": 112,
       "height": 86,
       "pivot": {
@@ -44922,7 +45000,7 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "三只滚轮共用图案",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/laohu521/props.png",
         "sourceHash": "4e9d6feebe9c416a8ff29b65357dc377cffe9a22381d197b29e3644315b9acd4",
@@ -44932,9 +45010,9 @@
     {
       "id": "laohu521_socks",
       "label": "laohu521_socks",
-      "category": "ui/icons",
+      "category": "activity",
       "categoryLabel": "521",
-      "path": "runtime/ui/icons/laohu521_socks.png",
+      "path": "runtime/activity/laohu521_socks.png",
       "width": 112,
       "height": 94,
       "pivot": {
@@ -44962,7 +45040,7 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "三只滚轮共用图案",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/laohu521/props.png",
         "sourceHash": "4e9d6feebe9c416a8ff29b65357dc377cffe9a22381d197b29e3644315b9acd4",
@@ -44972,9 +45050,9 @@
     {
       "id": "laohu521_shorts",
       "label": "laohu521_shorts",
-      "category": "ui/icons",
+      "category": "activity",
       "categoryLabel": "521",
-      "path": "runtime/ui/icons/laohu521_shorts.png",
+      "path": "runtime/activity/laohu521_shorts.png",
       "width": 112,
       "height": 80,
       "pivot": {
@@ -45002,7 +45080,7 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "三只滚轮共用图案",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/laohu521/props.png",
         "sourceHash": "4e9d6feebe9c416a8ff29b65357dc377cffe9a22381d197b29e3644315b9acd4",
@@ -45012,9 +45090,9 @@
     {
       "id": "laohu521_slippers",
       "label": "laohu521_slippers",
-      "category": "ui/icons",
+      "category": "activity",
       "categoryLabel": "521",
-      "path": "runtime/ui/icons/laohu521_slippers.png",
+      "path": "runtime/activity/laohu521_slippers.png",
       "width": 112,
       "height": 91,
       "pivot": {
@@ -45042,7 +45120,7 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "三只滚轮共用图案",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/laohu521/props.png",
         "sourceHash": "4e9d6feebe9c416a8ff29b65357dc377cffe9a22381d197b29e3644315b9acd4",
@@ -45052,9 +45130,9 @@
     {
       "id": "chicken_streak_map",
       "label": "chicken_streak_map",
-      "category": "terrain",
+      "category": "activity",
       "categoryLabel": "鸡头连胜",
-      "path": "runtime/terrain/chicken_streak_map.png",
+      "path": "runtime/activity/chicken_streak_map.png",
       "width": 864,
       "height": 864,
       "pivot": {
@@ -45082,7 +45160,7 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "连胜农庄地图底图",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/chicken-streak/farm-map.png",
         "sourceHash": "4aab6a2fe8a84d5014017f00475d1e0e531b48a1e9a0fd9483941e0dfc676bd7",
@@ -45092,9 +45170,9 @@
     {
       "id": "chicken_streak_head",
       "label": "chicken_streak_head",
-      "category": "ui/icons",
+      "category": "activity",
       "categoryLabel": "鸡头连胜",
-      "path": "runtime/ui/icons/chicken_streak_head.png",
+      "path": "runtime/activity/chicken_streak_head.png",
       "width": 138,
       "height": 146,
       "pivot": {
@@ -45122,7 +45200,7 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "孟昭易头像，村庄入口与路径指示",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/mengzhaoyi/cels/portrait_hero_mengzhaoyi_full.png",
         "sourceHash": "f948ec75be3330f619b5ad10aa6958a5f7b5fecd927f972222ff58aa6c61fc90",
@@ -45132,9 +45210,9 @@
     {
       "id": "chicken_streak_chest_closed",
       "label": "chicken_streak_chest_closed",
-      "category": "ui/icons",
+      "category": "activity",
       "categoryLabel": "鸡头连胜",
-      "path": "runtime/ui/icons/chicken_streak_chest_closed.png",
+      "path": "runtime/activity/chicken_streak_chest_closed.png",
       "width": 220,
       "height": 224,
       "pivot": {
@@ -45162,7 +45240,7 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "终点宝箱，待开状态",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/chicken-streak/chest-sheet.png",
         "sourceHash": "a4a6d645e2465f2209f9e604d04b10f66398de564ceab7deedaa6603c89ee334",
@@ -45172,9 +45250,9 @@
     {
       "id": "chicken_streak_chest_open",
       "label": "chicken_streak_chest_open",
-      "category": "ui/icons",
+      "category": "activity",
       "categoryLabel": "鸡头连胜",
-      "path": "runtime/ui/icons/chicken_streak_chest_open.png",
+      "path": "runtime/activity/chicken_streak_chest_open.png",
       "width": 220,
       "height": 224,
       "pivot": {
@@ -45202,7 +45280,7 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "终点宝箱，领奖开启状态",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/chicken-streak/chest-sheet.png",
         "sourceHash": "a4a6d645e2465f2209f9e604d04b10f66398de564ceab7deedaa6603c89ee334",
@@ -45212,9 +45290,9 @@
     {
       "id": "laohu521_mouse",
       "label": "laohu521_mouse",
-      "category": "ui/icons",
+      "category": "activity",
       "categoryLabel": "521",
-      "path": "runtime/ui/icons/laohu521_mouse.png",
+      "path": "runtime/activity/laohu521_mouse.png",
       "width": 175,
       "height": 101,
       "pivot": {
@@ -45242,7 +45320,7 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "开转交互鼠标",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/laohu521/props.png",
         "sourceHash": "4e9d6feebe9c416a8ff29b65357dc377cffe9a22381d197b29e3644315b9acd4",
@@ -45252,9 +45330,9 @@
     {
       "id": "laohu521_erbai",
       "label": "laohu521_erbai",
-      "category": "ui/icons",
+      "category": "activity",
       "categoryLabel": "521",
-      "path": "runtime/ui/icons/laohu521_erbai.png",
+      "path": "runtime/activity/laohu521_erbai.png",
       "width": 128,
       "height": 101,
       "pivot": {
@@ -45282,7 +45360,7 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "二百大奖图案，复用原始英雄头像",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/erbai/portrait.png",
         "sourceHash": "838c1640f04ebc5d1629c88fe5cb87665e0169f9d491e0b831f3bb9377069503",
@@ -45292,9 +45370,9 @@
     {
       "id": "game521_sign",
       "label": "game521_sign",
-      "category": "ui/icons",
+      "category": "activity",
       "categoryLabel": "521",
-      "path": "runtime/ui/icons/game521_sign.png",
+      "path": "runtime/activity/game521_sign.png",
       "width": 445,
       "height": 142,
       "pivot": {
@@ -45322,7 +45400,7 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "521机顶招牌",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/laohu521/sign-521.png",
         "sourceHash": "bc3eda65ce4631e1ee46e1130f344acef17740f6752df8e21e3024530d512f24",
@@ -50891,6 +50969,234 @@
         "source": "source/rendered2d/production/tower-ammo/fx_tower_pea.png",
         "sourceHash": "6d4af86fb4e2ea0ac92c41b9b03ed39f12bb04a8b12a1106e2bb5f1842b6fdbe",
         "outputHash": "6d4af86fb4e2ea0ac92c41b9b03ed39f12bb04a8b12a1106e2bb5f1842b6fdbe"
+      }
+    },
+    {
+      "id": "express_road",
+      "label": "express_road",
+      "category": "activity",
+      "categoryLabel": "旭勇宅急送",
+      "path": "runtime/activity/express_road.png",
+      "width": 648,
+      "height": 432,
+      "pivot": {
+        "x": 324.0,
+        "y": 216.0
+      },
+      "sourceSheet": "source/activity/xuyong/road.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 1536,
+        "h": 1024
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 1536,
+        "h": 1024
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "旭勇宅急送的友情路晨景",
+      "bundle": "activity",
+      "provenance": {
+        "sourceHash": "ad5f7ab99b25a51d22416699da3195fbd49b8c075437d2343ef78b33fcb41a28"
+      }
+    },
+    {
+      "id": "express_handoff",
+      "label": "express_handoff",
+      "category": "activity",
+      "categoryLabel": "旭勇宅急送",
+      "path": "runtime/activity/express_handoff.png",
+      "width": 224,
+      "height": 326,
+      "pivot": {
+        "x": 112.0,
+        "y": 163.0
+      },
+      "sourceSheet": "source/activity/xuyong/handoff.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 1040,
+        "h": 1512
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 1040,
+        "h": 1512
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "fit",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "活动展板和送餐收尾的旭勇递餐动作",
+      "bundle": "activity",
+      "provenance": {
+        "sourceHash": "024dd0767fe7a0c32a28ed17bf40a40c985ae6e43606c5c1791ef5086e28dc4b"
+      }
+    },
+    {
+      "id": "express_mealbox",
+      "label": "express_mealbox",
+      "category": "activity",
+      "categoryLabel": "旭勇宅急送",
+      "path": "runtime/activity/express_mealbox.png",
+      "width": 112,
+      "height": 112,
+      "pivot": {
+        "x": 56.0,
+        "y": 56.0
+      },
+      "sourceSheet": "source/activity/xuyong/mealbox.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 1254,
+        "h": 1254
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 1254,
+        "h": 1254
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "fit",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "守村拾取和专栏入口的青绿餐盒",
+      "bundle": "activity",
+      "provenance": {
+        "sourceHash": "5ed97097abb947bf8a466d38ba3740cdf4a5fed25db267b7efd92957b3eaeafd"
+      }
+    },
+    {
+      "id": "express_ride_0",
+      "label": "express_ride_0",
+      "category": "activity",
+      "categoryLabel": "旭勇宅急送",
+      "path": "runtime/activity/express_ride_0.png",
+      "width": 112,
+      "height": 112,
+      "pivot": {
+        "x": 56,
+        "y": 104
+      },
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/delivery-down-ride.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "送餐演出的低分辨率骑行帧",
+      "bundle": "activity",
+      "provenance": {
+        "sourceHash": "223c70ed99fd7ccbb4d79fd44bd6d2601336c89a94f0dde8c6782db6db3fb41c"
+      }
+    },
+    {
+      "id": "express_ride_1",
+      "label": "express_ride_1",
+      "category": "activity",
+      "categoryLabel": "旭勇宅急送",
+      "path": "runtime/activity/express_ride_1.png",
+      "width": 112,
+      "height": 112,
+      "pivot": {
+        "x": 56,
+        "y": 104
+      },
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/delivery-down-ride.png",
+      "sourceRect": {
+        "x": 336,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "送餐演出的低分辨率骑行帧",
+      "bundle": "activity",
+      "provenance": {
+        "sourceHash": "223c70ed99fd7ccbb4d79fd44bd6d2601336c89a94f0dde8c6782db6db3fb41c"
+      }
+    },
+    {
+      "id": "express_ride_2",
+      "label": "express_ride_2",
+      "category": "activity",
+      "categoryLabel": "旭勇宅急送",
+      "path": "runtime/activity/express_ride_2.png",
+      "width": 112,
+      "height": 112,
+      "pivot": {
+        "x": 56,
+        "y": 104
+      },
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/delivery-down-ride.png",
+      "sourceRect": {
+        "x": 672,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "送餐演出的低分辨率骑行帧",
+      "bundle": "activity",
+      "provenance": {
+        "sourceHash": "223c70ed99fd7ccbb4d79fd44bd6d2601336c89a94f0dde8c6782db6db3fb41c"
       }
     }
   ],

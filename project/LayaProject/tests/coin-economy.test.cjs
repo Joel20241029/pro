@@ -69,9 +69,9 @@ test('daytime work never pays, and the locked victory reward survives write fail
     assert.equal(game.state.coins, initial);
     fixture.failWrites(false);
     game.retry();
-    assert.equal(game.state.coins, initial + forecast.total);
+    assert.equal(game.state.coins, initial + Math.floor(forecast.total * 1.5));
     advance(game, SEWING.batchMs * 2);
-    assert.equal(fixture.open().state.coins, initial + forecast.total);
+    assert.equal(fixture.open().state.coins, initial + Math.floor(forecast.total * 1.5));
 });
 
 test('legacy daytime earnings stay in the wallet; reloads and retreat never restart old batches', () => {
@@ -107,15 +107,33 @@ test('victory pays the locked amount once; losses preserve earlier wallet earnin
     const loaded = openVillage(existingNight).open().state;
     assert.deepEqual(economy(loaded), existingNight.night.reward);
     finishNight(loaded, 200, loaded.towers.map(t => t.operator));
-    assert.equal(loaded.coins, initial + 44);
+    assert.equal(loaded.coins, initial + 66);
     const lost = structuredClone(state);
     finishNight(lost, 0, lost.towers.map(t => t.operator));
     assert.equal(lost.coins, initial);
     assert.equal(lost.factory.earned, sewingDayCap(lost));
     finishNight(state, 200, state.towers.map(t => t.operator));
-    assert.equal(state.coins, initial + forecast.total);
+    assert.equal(state.coins, initial + Math.floor(forecast.total * 1.5));
     assert.deepEqual(state.factory, { level: 1, batches: 0, earned: 0, elapsedMs: 0 });
     validateState(state);
+});
+
+test('victory grades use the final gate percent and credit the integer bonus with the frozen reward', () => {
+    const state = createGame(42);
+    applyCommand(state, { type: 'NIGHT' });
+    state.night.reward = { base: 83, sewing: 10, boss: 12, total: 105 };
+    const { nightVictoryReward } = read('game/VillageQueries');
+    for (const [gate, stars, bonus] of [[0, 0, 0], [99, 1, 0], [100, 2, 26], [159, 2, 26], [160, 3, 52], [200, 3, 52]]) {
+        const candidate = structuredClone(state);
+        if (stars > 0) {
+            const result = nightVictoryReward(candidate, gate);
+            assert.equal(result.stars, stars);
+            assert.equal(result.bonus, bonus);
+            assert.equal(result.total, 105 + bonus);
+        }
+        finishNight(candidate, gate, candidate.towers.map(t => t.operator));
+        assert.equal(candidate.coins, state.coins + (stars ? 105 + bonus : 0));
+    }
 });
 
 test('boss pay remains separate and the dice can only stake up to 80 base coins', () => {

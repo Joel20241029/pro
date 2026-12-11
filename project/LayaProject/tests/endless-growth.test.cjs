@@ -103,7 +103,7 @@ test('full population saves, settles coins and ages all adults even if only a su
  const save=new SaveStore(port);save.inspect();save.prepare(s);save.commit();assert.equal(new SaveStore(port).inspect().state.people.length,107);
  const coins=s.coins,nights=new Map(s.people.map(p=>[p.id,p.nights]));
  applyCommand(s,{type:'NIGHT'});assert.equal(s.coins,coins);
- finishNight(s,s.gate,s.towers.map(t=>t.operator));assert.equal(s.coins,coins+production.total);
+ finishNight(s,s.gate,s.towers.map(t=>t.operator));assert.equal(s.coins,coins+Math.floor(production.total*1.5));
  assert.equal(s.people.length,107);for(const p of s.people)assert.equal(p.nights,nights.get(p.id)-1);validateState(s);
 });
 test('display selection remains bounded and stable through population and day/night changes',()=>{

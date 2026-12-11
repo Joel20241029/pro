@@ -12,6 +12,7 @@ import { ERNAN } from "../config/ErnanHeroConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { XUCHAO } from "../config/XuchaoHeroConfig";
 import { ERBAI } from "../config/ErbaiHeroConfig";
+import type { erbaiHeavySwing } from "../config/HeroSkillConfig";
 import { ENEMIES, RULE } from "./GameConfig";
 import { enemyPoint, type BattleRoad, type RoadPoint } from "./BattleRoad";
 import type { HeroAttackBoost, HeroAttackBoostSource, HeroDance } from "./HeroDance";
@@ -58,6 +59,7 @@ export interface FieldActor {
     auraRadius?: number;
     auraRangeAt?(tick: number): number;
     audience?: { targets: number };
+    fieldErbaiHeavy?: ReturnType<typeof erbaiHeavySwing>;
     poseSpeed?: number;
     singleParalysis?: boolean;
     /** 加急纸袋的落点必定溅射，离手后不再依赖直击目标。 */

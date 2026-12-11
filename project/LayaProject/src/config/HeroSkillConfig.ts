@@ -1,4 +1,5 @@
 import { XUCHAO_RULES, type XuchaoNight } from "./XuchaoHeroConfig";
+import { ERBAI_COMBAT, type ErbaiCombatRule } from "./ErbaiHeroConfig";
 
 /** 1.0.238–1.0.242 的强化技能规则，给已开的守夜续接。 */
 export const HERO_SKILL_RULES_V1 = "HERO_SKILLS_V1" as const;
@@ -28,6 +29,10 @@ export const HERO_SKILLS = {
     // 首领能够继续行动后才起算恢复窗口。吞噬字效和瞬发技能余波使用同一阅读时长。
     bossControlRecovery: 4, impactDuration: 2,
 } as const;
+
+export function erbaiHeavySwing(rule?: ErbaiCombatRule) {
+    return rule === ERBAI_COMBAT.rule ? ERBAI_COMBAT.heavy : HERO_SKILLS.erbai;
+}
 
 export function xuchaoBuffBonus(rules: XuchaoNight["rules"]) {
     return rules === XUCHAO_RULES ? HERO_SKILLS.xuchao.buffBonus : HERO_SKILLS.xuchao.previousBuffBonus;

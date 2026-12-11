@@ -97,7 +97,7 @@ function session() {
 test('every settlement consumes the ledger in order from current balance and commits once even after a storage retry', () => {
     for (const outcome of ['WIN', 'LOSE']) {
         const { game, failWrites } = session(), battle = game.battle;
-        const reward = outcome === 'WIN' ? game.state.night.reward.total : 0;
+        const reward = outcome === 'WIN' ? Math.floor(game.state.night.reward.total * 1.5) : 0;
         // Use ordinary settlement with a remaining balance after the in-night cost.
         game.state.coins = 1;
         battle.mingbo.coinChanges.push(-3, 5, -2);

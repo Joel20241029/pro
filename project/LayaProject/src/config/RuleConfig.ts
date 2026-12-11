@@ -24,6 +24,12 @@ export const SEWING = {
 } as const;
 /** 胜利收益在开战时保存，本表用于尚未开打的下一夜。 */
 export const WIN_REWARD = BATTLE_BALANCE.economy.reward;
+/** 经确认的守夜胜利评级。按终局城门剩余百分比从高到低匹配，倍率作用于冻结的整笔守夜奖励。 */
+export const NIGHT_VICTORY_GRADES = [
+    { stars: 3, minGatePercent: 80, multiplier: 1.5 },
+    { stars: 2, minGatePercent: 50, multiplier: 1.25 },
+    { stars: 1, minGatePercent: 0, multiplier: 1 }
+] as const;
 /** 已确认的柔性人口平衡：出生最多偏置25个百分点、旅人35个百分点；不使用固定交替性别。
  * 旅人保留第5天起每4夜的来访时点，成年性别断档可提前；所有来访至少间隔3次成功守夜。
  * 两种人口都为空时为50%，计数排除老人。调整会影响后续出生/旅人，不重抽已经生成的人。

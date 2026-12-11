@@ -1,6 +1,7 @@
 import { HANDA } from "../config/HandaHeroConfig";
 import { MENGZHAOYI, validMengzhaoyiTotemRule } from "../config/MengzhaoyiHeroConfig";
 import { BATTLE_LOOT, battleLootItem, isBattleLootRule } from "../config/BattleLootConfig";
+import { XUYONG_EXPRESS } from "../config/XuyongExpressConfig";
 import { CHICKEN_STREAK } from "../config/ChickenStreakConfig";
 import { MINGBO } from "../config/MingboHeroConfig";
 import { ZHOUBO, ZHOUBO_DEMON_RULES } from "../config/ZhouboHeroConfig";
@@ -13,7 +14,7 @@ import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { XUCHAO, XUCHAO_FIELD_SUMMON, XUCHAO_PREVIOUS_RULES, XUCHAO_RULES, isXuchaoRules } from "../config/XuchaoHeroConfig";
 import { NIGHT_PACE, PERCENT_COMBAT_RULES, isPercentCombatRules } from "../config/RuleConfig";
 import { BUTTON_RABBIT_KIND, ENDLESS_ENEMY_HEALTH, FLOATFACE_BOSS, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, SNAIL_TAUNT, STUMP_BOSS, TRACTOR_BOSS } from "../config/EnemyConfig";
-import { ERBAI } from "../config/ErbaiHeroConfig";
+import { ERBAI, ERBAI_COMBAT } from "../config/ErbaiHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { HERO_BALANCE, ZHAO, ZHAO_RETURN, ZHAO_SLOW_RETURN, ZHAO_OUTLET_RETURN } from "../config/ZhaoHeroConfig";
 import { PATROL, PATROL_MODE, isPatrolSpinEntry } from "../config/PatrolConfig";
@@ -165,6 +166,11 @@ export function validateState(s: GameState) {
             Number.isSafeInteger(Object.values(inventory).reduce((sum, count) => sum + count, 0) * BATTLE_LOOT.saleCoins),
             "战斗杂物库存无效");
     }
+    if (s.xuyongExpress !== undefined) {
+        const express = s.xuyongExpress;
+        check(express && s.completed >= XUYONG_EXPRESS.unlockWaves && int(express.orders) &&
+            int(express.delivered, 0, XUYONG_EXPRESS.ordersPerBonus), "宅急送进度无效");
+    }
     check(int(s.houses, 1) && s.tier === RULE.maxTier);
     check(!("wood" in s || "food" in s || "farm" in s || "logging" in s), "存档仍包含已停用的粮木字段");
     const factory = s.factory;
@@ -273,6 +279,8 @@ export function validateState(s: GameState) {
         check(s.night.mapLighting === undefined || s.night.mapLighting === BATTLE_LIGHTING.day || s.night.mapLighting === BATTLE_LIGHTING.night,
             "本场地图光照无效");
         check(s.night.lootRules === undefined || isBattleLootRule(s.night.lootRules), "战斗杂物掉落规则无效");
+        check(s.night.expressDropRule === undefined || s.night.expressDropRule === XUYONG_EXPRESS.dropRule &&
+            s.completed >= XUYONG_EXPRESS.unlockWaves, "宅急送掉落规则无效");
         check(s.night.ammoHitBonusRules === undefined || s.night.ammoHitBonusRules === TOWER_AMMO_HIT_BONUS.rule, "石炮塔附伤快照无效");
         check(s.night.snailTauntRules === undefined || s.night.snailTauntRules === SNAIL_TAUNT.rule, "田螺嘲讽快照无效");
         check(s.night.paceRules === undefined || s.night.paceRules === NIGHT_PACE.rules, "本场守村节拍无效");
@@ -338,6 +346,8 @@ export function validateState(s: GameState) {
             heroes.includes(SONGLEI.actorId) && s.night.heroSkills === HERO_SKILL_RULES, "本场宋磊出招快照无效");
         check(s.night.erbaiAudience === undefined || s.night.erbaiAudience === ERBAI.audience.rule &&
             heroes.includes(ERBAI.actorId) && isHeroSkillRules(s.night.heroSkills), "本场二百助威规则无效");
+        check(s.night.erbaiCombat === undefined || s.night.erbaiCombat === ERBAI_COMBAT.rule &&
+            s.night.erbaiAudience === ERBAI.audience.rule && s.wave!.rhythm === WAVE_RHYTHM.cardTuned, "本场二百战斗快照无效");
         check(heroes.includes(LONGLONG.actorId)
             ? own(s.night.longlongDance, LONGLONG_DANCE_RULES) && tacticalHeroField(s.night.heroFieldRules) &&
                 s.night.paceRules === NIGHT_PACE.rules && int(s.night.heroAttack?.[LONGLONG.actorId], 1)

@@ -5,6 +5,8 @@ import { HANDA } from "../config/HandaHeroConfig";
 import { MENGZHAOYI, MENGZHAOYI_TOTEM, validMengzhaoyiTotemRule } from "../config/MengzhaoyiHeroConfig";
 import { isBattleLootRule } from "../config/BattleLootConfig";
 import { BattleLoot } from "./BattleLoot";
+import { XuyongExpressDrops } from "./XuyongExpressDrops";
+import { XUYONG_EXPRESS } from "../config/XuyongExpressConfig";
 import { MengzhaoyiSortie, type MengzhaoyiHit } from "./MengzhaoyiSortie";
 import { MINGBO } from "../config/MingboHeroConfig";
 import { MingboSortie, type MingboHit } from "./MingboSortie";
@@ -157,6 +159,7 @@ export type CombatFeedback = LaotanerHit | { type: "shot"; shot: Shot; target: n
 export class BattleSimulation {
     readonly base: GameState;
     readonly loot?: BattleLoot;
+    readonly expressDrops?: XuyongExpressDrops;
     readonly tactics: readonly TacticDefinition[];
     readonly tacticNumbers: ReturnType<typeof tacticEffects>;
     /** 当前或最近一次发动的战技，供效果退场动画继续读取。 */
@@ -235,6 +238,7 @@ export class BattleSimulation {
         if (state.phase !== "NIGHT" || !state.wave || !state.night)
             throw new Error("缺少已保存的战前状态");
         if (isBattleLootRule(state.night.lootRules)) this.loot = new BattleLoot(state, state.night.lootRules);
+        if (state.night.expressDropRule === XUYONG_EXPRESS.dropRule) this.expressDrops = new XuyongExpressDrops(state);
         this.base = clone(state);
         const spent = state.night.ammoSpent;
         if (spent) for (const tower of this.base.towers) {
@@ -333,7 +337,7 @@ export class BattleSimulation {
                 this.base.people, this.road, tour(ERBAI.actorId), fightScale, heroPressureAction(intense)?.erbaiReach,
                 state.wave.rhythm === WAVE_RHYTHM.cardTuned ? CARD_ERBAI_INTERVAL : this.rebalanced ? REBALANCED_ERBAI_INTERVAL : 1,
                 state.wave.rhythm === WAVE_RHYTHM.cardTuned, movementFor(ERBAI.walkSpeed), skillClock,
-                night.erbaiAudience === ERBAI.audience.rule) : null;
+                night.erbaiAudience === ERBAI.audience.rule, night.erbaiCombat) : null;
         if (hasHero(XUCHAO.actorId) && (!isXuchaoRules(night.xuchao?.rules) ||
             !night.heroAttack?.[XUCHAO.actorId] || !continuousHeroField(night.heroFieldRules)))
             throw new Error(`缺少${XUCHAO.givenName}的战前快照`);

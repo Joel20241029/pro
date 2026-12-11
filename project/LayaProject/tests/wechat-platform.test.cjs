@@ -135,7 +135,7 @@ function gameView(session, platform) {
     const ui = { image(parent,id,x,y,w,h=w) { return parent.addChild(new Sprite().pos(x,y).size(w,h)); },
         iconValue(parent,id,value,x,y,w,h){const group=parent.addChild(new Sprite().pos(x,y).size(w,h)); group.text=value; return group.addChild(new Sprite().size(h-6,h-6));},
         actionBadge(button, name) { const dot = (button.getChildByName('buttonFace') || button).addChild(new Sprite()); dot.name = name; return dot; },
-        buttonIcon() {}, label: () => ({}), button: fakeButton,
+        buttonIcon() {}, label: () => ({}), glyphInk: text => ({ center: (text.height || 0) / 2 }), button: fakeButton,
         centerButton: require(path.join(compiled, 'view/UiWidgets.js')).UiWidgets.prototype.centerButton, bindClick() {} };
     const panels = new GamePanels(session, art, platform, ui, overlay, layout, () => view.refresh(), { ready: () => true });
     panels.modal = (title, sub, close, size = {width:668,height:860}) => {
@@ -164,7 +164,7 @@ test('the terminal patrol impact plays before both the victory and defeat panels
             const base = createGame(7); applyCommand(base, { type: 'NIGHT' });
             const state = JSON.parse(JSON.stringify(base));
             finishNight(state, outcome === 'WIN' ? base.gate : 0, base.towers.map(t => t.operator));
-            const battle = { outcome, base, feedback: hitInFinalStep ? [{ type: 'patrol' }] : [] };
+            const battle = { outcome, base, gate: state.gate, feedback: hitInFinalStep ? [{ type: 'patrol' }] : [] };
             const game = { battle: null, presentationBattle: battle, saves: { pending: false } };
             let refreshes = 0;
             const view = new NightResultPresentation({}, { featureButtons: [] }, () => refreshes++);

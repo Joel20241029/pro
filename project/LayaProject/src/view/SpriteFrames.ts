@@ -30,7 +30,10 @@ export function drawTintedFrame(graphics: Laya.Graphics, texture: Laya.Texture, 
     graphics.drawTriangles(texture, x, y, mesh.vertices, mesh.uv, ROTATED_QUAD, null, 1, tint);
 }
 /** 村庄配方允许这两张不透明地图以 JPG 图页声明，微信交付用同一路径键读取 ASTC。 */
-const VILLAGE_JPEG_PAGES = new Set(["terrain_straight_0", "chicken_streak_map_0"]);
+const VILLAGE_JPEG_PAGES: Readonly<Record<string, string>> = {
+    terrain_straight_0: "map/terrain_straight_0.jpg", chicken_streak_map_0: "activity/chicken_streak_map_0.jpg",
+    express_road_0: "activity/express_road_0.jpg"
+};
 /** 高清预渲染二维合同：恢复源画布、共同足底与真实方向，九宫格保留原图的固定角和描边。 */
 export class SpriteFrames {
     enemyLayouts: Record<string, EnemyLayout> = {};
@@ -85,7 +88,7 @@ export class SpriteFrames {
             const descriptors = table.pages as { id: string; runtimeFile: string }[];
             if (new Set(descriptors.map(p => p.id)).size !== descriptors.length || descriptors.some(p =>
                 !/^[a-z_]+\/[a-z0-9_]+\.png$/.test(p.runtimeFile) &&
-                !(stage === "village" && VILLAGE_JPEG_PAGES.has(p.id) && p.runtimeFile === `map/${p.id}.jpg`))) throw new Error("图集页名不合法");
+                !(stage === "village" && VILLAGE_JPEG_PAGES[p.id] === p.runtimeFile))) throw new Error("图集页名不合法");
             const loaded = await this.readBatch(stage, descriptors.map(p => ({ url: p.runtimeFile, type: Laya.Loader.IMAGE })));
             if (this.disposed) throw new Error("资源容器已经销毁");
             const pages: Record<string, Laya.Texture> = {}; descriptors.forEach((p, i) => {

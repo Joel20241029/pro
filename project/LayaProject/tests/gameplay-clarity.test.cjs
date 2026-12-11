@@ -537,10 +537,11 @@ test('leaving a pressed button, ranking entry or tower cancels the engine click 
     assert.deepEqual(cancelled, [0, 1, 2]);
 });
 
-test('daily tasks, unlocked 521 and chicken streak remain on the right when the left menu is closed', () => {
+test('daily tasks and the three unlocked activities remain on the right when the left menu is closed', () => {
     const { game } = session(), view = panelView(game), opened = [];
     const { SIDE_FEATURES, TACTIC_UI } = require(path.join(compiled, 'view/config/TacticUiConfig.js'));
     const { LAOHU521 } = require(path.join(compiled, 'config/Laohu521Config.js'));
+    const { XUYONG_EXPRESS } = require(path.join(compiled, 'config/XuyongExpressConfig.js'));
     const { CHICKEN_STREAK } = require(path.join(compiled, 'config/ChickenStreakConfig.js'));
     const layout = { mapTop: 0, footerTop: 770, gateY: 670, height: 960, safeTop: 0, resourcesX: 14, resourcesY: 90, statusY: 150, leftControlsY: 200, rightControlsY: 150, rightInset: 0 };
     const anchors = { towerAnchor: i => PADS[i], gateAnchor: () => ({ x: 360, y: layout.gateY }) };
@@ -578,14 +579,23 @@ test('daily tasks, unlocked 521 and chicken streak remain on the right when the 
     dailyTasks.event('click', { touchId: 1 });
     game521.event('click', { touchId: 2 });
     streak.event('click', { touchId: 3 });
-    assert.deepEqual(opened, [{ type: 'dailyTasks' }, { type: 'laohu521' }, { type: 'chickenStreak' }]);
+    game.state.legacy.bestNight = XUYONG_EXPRESS.unlockWaves;
+    redraw();
+    assert.equal(hud.featureTarget('XuyongExpressButton', true), undefined);
+    game.state.completed = XUYONG_EXPRESS.unlockWaves;
+    redraw();
+    const express = hud.featureTarget('XuyongExpressButton', true);
+    assert.equal(express.parent, right());
+    assert(express.y > streak.y + streak.height);
+    express.event('click', { touchId: 4 });
+    assert.deepEqual(opened, [{ type: 'dailyTasks' }, { type: 'laohu521' }, { type: 'chickenStreak' }, { type: 'xuyongExpress' }]);
     assert.equal(column().visible, false);
     assert.equal(hud.featureTarget('TacticsButton', true), undefined); // The first request expands and redraws.
     const { size, gap } = TACTIC_UI.side;
     assert.equal(column().visible, true);
     assert.equal(column().scrollRect, undefined);
     assert.deepEqual(column().children.map(node => [node.name, node.y, node.width, node.height]),
-        SIDE_FEATURES.filter(({ panel }) => panel !== 'dailyTasks' && panel !== 'laohu521' && panel !== 'chickenStreak')
+        SIDE_FEATURES.filter(({ panel, category }) => panel !== 'dailyTasks' && category !== 'activity')
             .map(({ name }, i) => [name, i * (size + gap), size, size]));
     assert.equal(hud.featureTarget('TacticsButton', true), column().getChildByName('TacticsButton'));
     layer().getChildByName('SideMenuToggle').event('click', { touchId: 2 });
@@ -685,8 +695,8 @@ test('night preparation opens enemy details and the single patrol house',()=>{
     const panel = {type:'start'}; view.open(panel);
     assert(texts().includes('2/2 已驻守'));
     assert(texts().includes('淡紫儿飞速旋转'));
-    assert(texts().includes('城门耐久') && texts().includes('守住后可得'));
-    assert(!texts().includes('守村奖励合计'));
+    assert(texts().includes('城门耐久') && texts().includes('胜利基础结算'));
+    assert(!texts().includes('基础结算合计'));
     view.layout.safeBottom = view.layout.safeTop + 650;
     view.refresh();
     const prepareList = view.box.getChildByName('ScrollList');
@@ -701,7 +711,7 @@ test('night preparation opens enemy details and the single patrol house',()=>{
     view.box.getChildByName('button:敌情与收支').event('click',{});
     assert.equal(view.current.type,'nightDetails');
     assert.equal(view.current.back,panel);
-    assert(texts().includes('守村奖励合计'));
+    assert(texts().includes('基础结算合计'));
     assert(nodes(view.box).some(node => node.name === 'enemy_slime_walk_00'));
     for (const [id, name] of [['enemy_frog_walk_00','跃露蛙'], ['enemy_snail_walk_00','泥壳田螺']]) {
         assert(nodes(view.box).some(node => node.name === id));
@@ -1143,7 +1153,8 @@ test('a short screen scrolls the full victory breakdown behind a fixed collect b
     const { drawNightResult } = require(path.join(compiled, 'view/panels/NightResultPanel'));
     const safeHeight = 680;
     let claimed = false;
-    const { box, sources } = drawNightResult(view, { night: 12, base: 54, sewing: 25, boss: 15, total: 94,
+    const { box, sources, animate } = drawNightResult(view, { night: 12, base: 54, sewing: 25, boss: 15, total: 141,
+        gatePercent: 82, stars: 3, multiplier: 1.5, bonus: 47, ordinaryTotal: 94,
         patrol: { deployments: 5, kills: 15 } }, false, () => claimed = true, safeHeight);
     assert(box.height < safeHeight);
     const body = box.getChildByName('ScrollList'), claim = box.getChildByName('button:收下');
@@ -1152,6 +1163,9 @@ test('a short screen scrolls the full victory breakdown behind a fixed collect b
     assert(box.height > claim.y + claim.height);
     const texts = node => [node.text, ...node.children.flatMap(texts)].filter(Boolean);
     assert(!texts(box).includes('村中变化'));
+    assert(animate(0));
+    assert.equal(animate(2), false);
+    assert(texts(body).includes('3 星') && texts(body).includes('+141'));
     assert(texts(body).includes('击败首领'));
     assert(texts(body).includes('淡紫儿出征 5 人次 · 击败 15 名来敌'));
     assert.equal(sources.length, 1);

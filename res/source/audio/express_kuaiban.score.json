@@ -1,0 +1,12 @@
+{
+  "title": "旭勇宅急送 · 竹板循环",
+  "bundle": "activity",
+  "sampleRate": 44100,
+  "durationSeconds": 4.615374149659864,
+  "masterWav": "source/activity/xuyong/kuaiban.wav",
+  "masterSha256": "3efd7d42b9c133bdb4bd3cc588fc21b77cc522c4b5d32f3b9b252f2cd4c6c35c",
+  "mp3Bitrate": "48k",
+  "synthesis": {
+    "peak": 0.69
+  }
+}

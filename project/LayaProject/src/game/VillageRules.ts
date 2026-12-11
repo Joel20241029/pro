@@ -11,8 +11,9 @@ import { isStraightNight, usesSlowSiege, usesSustainedCombat, WAVE_RHYTHM } from
 import { ENDLESS_ENEMY_HEALTH, FLOATFACE_BOSS, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, SNAIL_TAUNT, STUMP_BOSS, TRACTOR_BOSS } from "../config/EnemyConfig";
 import { NIGHT_PACE, PERCENT_COMBAT_RULES } from "../config/RuleConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
+import { XUYONG_EXPRESS } from "../config/XuyongExpressConfig";
 import { XUCHAO, XUCHAO_FIELD_SUMMON, XUCHAO_RULES } from "../config/XuchaoHeroConfig";
-import { ERBAI } from "../config/ErbaiHeroConfig";
+import { ERBAI, ERBAI_COMBAT } from "../config/ErbaiHeroConfig";
 import { erbaiRecruitmentReason } from "./ErbaiSortie";
 import { zhaiyiRecruitmentReason } from "./ZhaiyiSortie";
 import { ERNAN } from "../config/ErnanHeroConfig";
@@ -405,6 +406,7 @@ export function applyCommand(s: GameState, c: Command) {
                 ...(s.ammoSupply ? { ammoSpent: [] } : {}),
                 mapLighting: lightingRoll % 2 === 0 ? BATTLE_LIGHTING.day : BATTLE_LIGHTING.night,
                 lootRules: BATTLE_LOOT.rule, snailTauntRules: SNAIL_TAUNT.rule,
+                ...(s.completed >= XUYONG_EXPRESS.unlockWaves ? { expressDropRule: XUYONG_EXPRESS.dropRule } : {}),
                 ammoHitBonusRules: TOWER_AMMO_HIT_BONUS.rule,
                 reward, tactic: s.tactics.equipped, paceRules: NIGHT_PACE.rules, patrolUnstaffed: true, ...lineup, extendedHeroSortie: SLOWER_HERO_SORTIE,
                 roadVersion: isStraightNight(s.wave.rhythm) ? straightRoadVersion : SPRING_ROAD_V2,
@@ -427,7 +429,10 @@ export function applyCommand(s: GameState, c: Command) {
             }
             if (heroes.includes(HERO.actorId)) s.night.zhizhuoWhirl = ZHIZHUO_WHIRL.rules;
             if (heroes.includes(SONGLEI.actorId)) s.night.songleiStrike = SONGLEI.singleStrike.rule;
-            if (heroes.includes(ERBAI.actorId)) s.night.erbaiAudience = ERBAI.audience.rule;
+            if (heroes.includes(ERBAI.actorId)) {
+                s.night.erbaiAudience = ERBAI.audience.rule;
+                if (s.wave.rhythm === WAVE_RHYTHM.cardTuned) s.night.erbaiCombat = ERBAI_COMBAT.rule;
+            }
             if (heroes.length) s.night.heroSkills = HERO_SKILL_RULES;
             for (const id of heroes) {
                 const level = heroLevelForNight(s, id);

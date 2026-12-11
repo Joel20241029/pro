@@ -3,7 +3,7 @@ import { ADULT_APPEARANCE, RULE, TRAIT_POOL, VILLAGER_NAMES } from "./GameConfig
 import { GameState, Person } from "./GameState";
 import { SeededRandom } from "./SeededRandom";
 import { nextSex, travelerDue } from "./Population";
-import { person, capacity } from "./VillageQueries";
+import { person, capacity, nightVictoryReward } from "./VillageQueries";
 import { autoAssignJobs, autoAssignNightDuties } from "./VillageJobs";
 import { requireRule, newId, earnCoins } from "./VillageStateOps";
 import { resolveHeroVictory } from "./HeroCollection";
@@ -29,7 +29,7 @@ export function finishNight(s: GameState, gate: number, operators: (string | nul
         s.summary = `守住 ${s.completed} 波，传承至第 ${s.stats.generation} 代，迎来 ${s.stats.births} 个孩子，${s.stats.retirees} 位村民荣休。`;
         return;
     }
-    if (s.night.reward) earnCoins(s, s.night.reward.total);
+    if (s.night.reward) earnCoins(s, nightVictoryReward(s, gate).total);
     s.factory = { ...s.factory, batches: 0, earned: 0, elapsedMs: 0 };
     const world = new SeededRandom(s.rng.world);
     // 只递减入夜时已经在养老的人，新荣休者从下一夜开始计时，失败夜已在上方返回。

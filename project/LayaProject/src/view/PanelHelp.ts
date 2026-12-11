@@ -10,14 +10,12 @@ export type PanelHelpText = string | readonly {
     coinAmounts?: readonly [string] | readonly [string, string];
     rewards?: readonly [string, string];
 }[];
-export function attachPanelHelp(box: Laya.Sprite, heading: Laya.Text | null, body: PanelHelpText, art: SpriteFrames, ui: UiWidgets) {
-    const size = heading ? 48 : 52;
-    const x = heading ? Math.min(box.width - 134, box.width / 2 + Math.min(heading.width, heading.textWidth) / 2 + 10) :
-        box.width - 134;
-    const toggle = ui.button(box, "?", x, heading ? 34 : 14, size, () => {
+export function attachPanelHelp(box: Laya.Sprite, body: PanelHelpText, art: SpriteFrames, ui: UiWidgets,
+    x: number, centerY: number, size: number, aboveArtwork: boolean) {
+    const toggle = ui.button(box, "?", x, centerY - size / 2, size, () => {
         const shield = new Laya.Sprite();
         shield.name = "PanelHelp";
-        if (!heading) shield.zOrder = 2;
+        if (aboveArtwork) shield.zOrder = 2;
         shield.size(box.width, box.height);
         shield.mouseEnabled = true; shield.mouseThrough = false;
         shield.graphics.drawRect(18, 17, box.width - 36, box.height - 34, "rgba(28,36,25,.66)");
@@ -62,10 +60,15 @@ export function attachPanelHelp(box: Laya.Sprite, heading: Laya.Text | null, bod
             card.addChild(list);
             list.content.addChild(content);
         } else card.addChild(content.pos(inset, top));
-        ui.label(card, "说明", 74, 20, width - 148, 33, C.ink, true, 52).align = "center";
-        ui.button(card, "×", width - 70, 18, size, () => shield.destroy(true), C.red, size);
+        const heading = ui.label(card, "说明", 74, 20, width - 148, 33, C.ink, true, 52);
+        heading.name = "PanelHelpHeading";
+        heading.align = "center";
+        heading.y += heading.height / 2 - ui.glyphInk(heading).center;
+        const helpCloseSize = 52;
+        ui.button(card, "×", width - 70, 46 - helpCloseSize / 2, helpCloseSize,
+            () => shield.destroy(true), C.red, helpCloseSize);
     }, C.gold, size);
     toggle.name = "PanelHelpButton";
-    if (!heading) toggle.zOrder = 1;
+    if (aboveArtwork) toggle.zOrder = 1;
     return toggle;
 }

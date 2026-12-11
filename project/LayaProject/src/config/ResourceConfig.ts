@@ -6,6 +6,8 @@ export const NATIVE_RESOURCE_ROOTS = { village: GAMEPLAY_ROOT + "/village", nigh
 export const LAUNCHER_IMAGE = "resources/launcher.jpg";
 /** 白天、守夜音乐和音效随微信主包导出，供原生音频直接读取。 */
 export const MUSIC_ROOT = "resources/music";
+/** 活动独有音频单列目录，仍走原生音频并沿用原主包读取时机。 */
+export const ACTIVITY_AUDIO_ROOT = "resources/activity";
 /** 前台连续 30 秒没有进度提示网络较慢，继续等待当前任务完成。 */
 export const RESOURCE_SLOW_SECONDS = 30;
 /** 回村无战斗、无界面引用后保留守夜图集 30 秒，兼顾连续出战和长期空闲的资源回收。 */

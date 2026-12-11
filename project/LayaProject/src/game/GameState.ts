@@ -6,7 +6,7 @@ import type { RoadVersion } from "./BattleRoad";
 import type { STRAIGHT_ROAD_V6 } from "../config/StraightRoadConfig";
 import type { LONGLONG, LonglongDanceRule } from "../config/LonglongHeroConfig";
 import type { XUCHAO, XuchaoNight } from "../config/XuchaoHeroConfig";
-import type { ERBAI } from "../config/ErbaiHeroConfig";
+import type { ERBAI, ErbaiCombatRule } from "../config/ErbaiHeroConfig";
 import type { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import type { ERNAN } from "../config/ErnanHeroConfig";
 import type { ZHAO, HERO_BALANCE, ZhaoReturnMode } from "../config/ZhaoHeroConfig";
@@ -78,6 +78,8 @@ export interface GameState {
     battleLoot?: Record<string, number>;
     /** 本村已报名的活动，获奖或失败演出完成后删除。 */
     chickenStreak?: ChickenStreak;
+    /** 本村已入库餐盒和本轮送达数。与钱包同笔提交，重开村庄重新累计。 */
+    xuyongExpress?: { orders: number; delivered: number };
     houses: number; gateLevel: number; tier: number;
     /** 批次、入账与部分进度随钱包共同入档；成功守夜才刷新。 */
     factory: {
@@ -135,6 +137,7 @@ export interface GameState {
         mapLighting?: BattleLighting;
         /** 新开防守使用战前冻结的杂物掉落规则。 */
         lootRules?: import("../config/BattleLootConfig").BattleLootRule;
+        expressDropRule?: typeof import("../config/XuyongExpressConfig").XUYONG_EXPRESS.dropRule;
         /** 仅新开战斗启用田螺嘲讽，已入战的快照沿用当时的选敌规则。 */
         snailTauntRules?: typeof SNAIL_TAUNT.rule;
         ammoHitBonusRules?: typeof TOWER_AMMO_HIT_BONUS.rule;
@@ -167,6 +170,8 @@ export interface GameState {
         zhizhuoWhirl?: ZhizhuoWhirlRules;
         songleiStrike?: typeof SONGLEI.singleStrike.rule;
         erbaiAudience?: typeof ERBAI.audience.rule;
+        /** 二百的常态攻击和重棒按起战版本计算，历史场次没有此字段。 */
+        erbaiCombat?: ErbaiCombatRule;
         heroSkills?: HeroSkillRules;
         xuchao?: XuchaoNight;
         longlongDance?: LonglongDanceRule;

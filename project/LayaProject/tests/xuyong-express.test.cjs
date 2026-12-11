@@ -1,0 +1,165 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const load = name => require(path.join(process.env.DAIDAI_TEST_BUILD, name + '.js'));
+const { XUYONG_EXPRESS: event } = load('config/XuyongExpressConfig');
+const { GameSession } = load('game/GameSession');
+const { SaveStore } = load('storage/SaveStore');
+const { createGame } = load('game/VillageRules');
+const { prepareTestOpening, setTestWave } = load('game/TestTools');
+const { XuyongExpressDrops } = load('game/XuyongExpressDrops');
+
+function village(completed, express) {
+    const state = createGame(13);
+    prepareTestOpening(state);
+    setTestWave(state, completed + 1);
+    if (express) state.xuyongExpress = express;
+    const values = new Map();
+    let fail = false;
+    const port = {
+        read: key => values.get(key) ?? null,
+        write: (key, value) => {
+            if (fail && key.includes('save.')) throw new Error('storage unavailable');
+            values.set(key, value);
+        },
+        remove: key => values.delete(key)
+    };
+    const save = new SaveStore(port);
+    assert.equal(save.inspect().kind, 'new');
+    save.prepare(state);
+    save.commit();
+    const open = () => {
+        const game = new GameSession(new SaveStore(port));
+        game.load();
+        assert.equal(game.error, '');
+        return game;
+    };
+    return { open, failWrites: value => { fail = value; } };
+}
+
+function enterBattle(game) {
+    game.command({ type: 'NIGHT' });
+    assert(game.battle, game.error);
+    return game.battle;
+}
+
+function finishWithOneBox(game, battle) {
+    battle.expressDrops.drops.set(19, { seq: 19, at: { x: 0, y: 0 }, picked: false });
+    battle.cursor = battle.base.wave.entries.length;
+    game.update(.1);
+    assert.equal(battle.outcome, 'WIN');
+    assert.equal(game.state.phase, 'NIGHT');
+}
+
+test('battle snapshots activate only after the current village clears wave 15', () => {
+    const { open } = village(event.unlockWaves - 1);
+    const game = open();
+    const early = enterBattle(game);
+    assert.equal(early.expressDrops, undefined);
+    early.cursor = early.base.wave.entries.length;
+    game.update(.1);
+    assert.equal(game.state.completed, event.unlockWaves);
+    if (game.state.phase === 'DAWN') game.command({ type: 'CHOOSE', value: 'decline' });
+    const unlocked = enterBattle(game);
+    assert.equal(unlocked.base.night.expressDropRule, event.dropRule);
+    assert(unlocked.expressDrops);
+});
+
+test('express drops are deterministic, ignore escapes, and never count an enemy twice', () => {
+    const game = village(event.unlockWaves).open();
+    const battle = enterBattle(game);
+    const first = battle.expressDrops, second = new XuyongExpressDrops(battle.base);
+    const kind = battle.base.wave.entries[0].kind;
+    const hurt = Array.from({ length: 1000 }, (_, seq) => ({ seq, kind, hp: 0, progress: 5 }));
+    first.observe([{ type: 'gate', enemy: hurt[0] }]);
+    assert.equal(first.drops.size, 0);
+    first.observe([{ type: 'heroHit', hurt }]);
+    first.observe([{ type: 'heroHit', hurt }]);
+    for (const enemy of hurt.slice().reverse()) second.observe([{ type: 'heroHit', hurt: [enemy] }]);
+    assert.deepEqual(Array.from(first.drops.keys()).sort(), Array.from(second.drops.keys()).sort());
+    assert(first.drops.size > 0);
+    const [seq] = first.drops.keys();
+    assert.equal(first.pick(seq), true);
+    assert.equal(first.pick(seq), false);
+    assert.equal(first.picked, 1);
+});
+
+test('last-hit boxes stay clickable and only picked orders persist with the victory', () => {
+    const { open, failWrites } = village(event.unlockWaves);
+    const game = open(), battle = enterBattle(game);
+    finishWithOneBox(game, battle);
+    assert.equal(game.pickExpressDrop(battle, 19), true);
+    assert.equal(game.pickExpressDrop(battle, 19), false);
+    failWrites(true);
+    game.update(.1);
+    assert.equal(open().state.xuyongExpress, undefined);
+    assert.equal(game.saves.pending.state.xuyongExpress.orders, 1);
+    failWrites(false);
+    game.retry();
+    assert.equal(open().state.xuyongExpress.orders, 1);
+    assert.equal(game.pickExpressDrop(battle, 19), false);
+});
+
+test('a missed final box, retreat, retry of the wave and defeat do not add orders', () => {
+    const missed = village(event.unlockWaves).open();
+    const terminal = enterBattle(missed);
+    finishWithOneBox(missed, terminal);
+    for (let i = 0; i < 120; i++) missed.update(.1);
+    assert.equal(missed.state.completed, event.unlockWaves + 1);
+    assert.equal(missed.state.xuyongExpress, undefined);
+
+    const game = village(event.unlockWaves, { orders: 1, delivered: 0 }).open();
+    const first = enterBattle(game);
+    first.expressDrops.drops.set(9, { seq: 9, at: { x: 0, y: 0 }, picked: false });
+    assert.equal(game.pickExpressDrop(first, 9), true);
+    game.pause('CHOICE');
+    game.abandonNight('RESTART', first);
+    assert.notEqual(game.battle, first);
+    assert.equal(game.battle.expressDrops.picked, 0);
+    assert.equal(game.pickExpressDrop(first, 9), false);
+    const second = game.battle;
+    second.expressDrops.drops.set(9, { seq: 9, at: { x: 0, y: 0 }, picked: false });
+    assert.equal(game.pickExpressDrop(second, 9), true);
+    game.pause('CHOICE');
+    game.abandonNight('VILLAGE', second);
+    assert.deepEqual(game.state.xuyongExpress, { orders: 1, delivered: 0 });
+    const third = enterBattle(game);
+    third.expressDrops.drops.set(10, { seq: 10, at: { x: 0, y: 0 }, picked: false });
+    assert.equal(game.pickExpressDrop(third, 10), true);
+    third.gate = 0;
+    game.update(.1);
+    assert.equal(game.state.phase, 'GAME_OVER');
+    assert.deepEqual(game.state.xuyongExpress, { orders: 1, delivered: 0 });
+});
+
+test('five sends debit boxes once, and the bonus card roll survives a failed save', t => {
+    const { open, failWrites } = village(event.unlockWaves, { orders: 6, delivered: 0 });
+    const game = open(), coins = game.state.coins;
+    for (let i = 0; i < 5; i++) assert.equal(game.sendExpressOrder(), true);
+    assert.equal(game.sendExpressOrder(), false);
+    assert.equal(game.state.coins, coins + 5 * event.tipCoins);
+    assert.deepEqual(open().state.xuyongExpress, { orders: 1, delivered: 5 });
+
+    const roll = t.mock.method(Math, 'random', () => .49);
+    failWrites(true);
+    assert.equal(game.claimExpressBonus(), true);
+    assert.equal(game.claimExpressBonus(), false);
+    assert.equal(game.saves.pending.state.heroCards.cards[event.bonus.hero], 1);
+    failWrites(false);
+    game.retry();
+    assert.equal(game.claimExpressBonus(), false);
+    assert.equal(roll.mock.calls.length, 1);
+    assert.equal(open().state.coins, coins + 5 * event.tipCoins + event.bonusCoins);
+    assert.equal(open().state.heroCards.cards[event.bonus.hero], 1);
+    assert.deepEqual(open().state.xuyongExpress, { orders: 1, delivered: 0 });
+});
+
+test('50 percent cutoff awards only coins and a new village has fresh express progress', t => {
+    const { open } = village(event.unlockWaves, { orders: 2, delivered: event.ordersPerBonus });
+    const game = open(), coins = game.state.coins;
+    t.mock.method(Math, 'random', () => .5);
+    assert.equal(game.claimExpressBonus(), true);
+    assert.equal(game.state.coins, coins + event.bonusCoins);
+    assert.equal(game.state.heroCards.cards[event.bonus.hero], undefined);
+    assert.equal(createGame(17).xuyongExpress, undefined);
+});

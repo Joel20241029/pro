@@ -50,6 +50,8 @@ export type Panel = {
     laohuPayout?: { before: LaohuRound | undefined };
     /** 领取前的同名卡数用于读取本次提交结果，重绘期间保留已经确认的卡数。 */
     chickenChest?: { coins: number; beforeCards: number; cards?: number; elapsed: number; flying: boolean };
+    /** 仅当前面板播放，状态及奖励以已经保存的进度为准。 */
+    expressMotion?: { kind: "send" | "bonus"; beforeDelivered: number; beforeCards: number; elapsed: number; flying: boolean };
     /** 候选高亮只保存在打开的面板，战斗或存档以实际提交结果为准。 */
     preview?: string;
     pendingChoice?: { accepted: (state: GameState) => boolean; back: Panel };
@@ -94,6 +96,7 @@ export interface PanelContext {
     readonly refresh: () => void;
     readonly heroDrawSound?: (cue: HeroDrawCue | null) => void;
     readonly laohuSound?: (cue: LaohuCue | null) => void;
+    readonly expressSound?: (playing: boolean) => void;
     unreadTactic(id: string): boolean;
     markTacticRead(id: string): void;
     guideSeen(track: GuideTrack): boolean;
@@ -106,6 +109,7 @@ export interface PanelContext {
         width: number;
         height: number;
         hideHeading?: boolean;
+        headerControls?: { centerY: number; buttonSize: number; right: number };
     }, help?: PanelHelpText): Laya.Sprite;
     draw(state: GameState, panel: Panel): void;
 }

@@ -33,6 +33,9 @@ import { GameHud } from "./GameHud";
 import { GamePanels } from "./GamePanels";
 import { NightResultPresentation } from "./NightResultPresentation";
 import { BattleLootPresentation } from "./BattleLootPresentation";
+import { XuyongExpressPickup } from "./XuyongExpressPickup";
+import { XUYONG_EXPRESS } from "../config/XuyongExpressConfig";
+import { expressMotionCommitted } from "./panels/XuyongExpressPanel";
 import { laohuCoins, newLaohuReceipt } from "../game/Laohu521";
 import { StartNightReminder } from "./StartNightReminder";
 import { guideButton, OpeningGuide, StarterGuide } from "./StarterGuide";
@@ -94,10 +97,11 @@ export class GameView {
     });
     private panels = new GamePanels(this.game, this.art, this.platform, this.ui, this.overlay, this.layout, () => this.refresh(), this.resources,
         this.tacticNotices, (kind, date, icon) => this.results.claimDaily(this.game, kind, date, icon),
-        this.heroDrawSound, (icon, coins, jackpot) => this.results.collectLaohuCoins(icon, coins, jackpot), this.laohuSound);
+        this.heroDrawSound, (icon, coins, jackpot) => this.results.collectLaohuCoins(icon, coins, jackpot), this.laohuSound, this.expressSound);
     private hud = new GameHud(this.game, this.art, this.ui, this.panels, () => this.refresh());
     private results = new NightResultPresentation(this.ui, this.hud, () => this.refresh());
     private battleLoot = new BattleLootPresentation(this.ui);
+    private expressPickup = new XuyongExpressPickup(this.ui, this.game);
     private tip: Tip;
     private shownErrorRevision = 0;
     private observedVillageRevision = 0;
@@ -108,7 +112,8 @@ export class GameView {
     showMusicProblem() { this.tip.show("声音暂时无法播放，可在设置中重新开启"); }
     constructor(private game: GameSession, private art: SpriteFrames, private platform: WechatPlatform, private playClick: () => void,
         private resources: ResourcePreparation, private playDefeat?: () => void,
-        private heroDrawSound?: (cue: HeroDrawCue | null) => void, private laohuSound?: (cue: LaohuCue | null) => void) {
+        private heroDrawSound?: (cue: HeroDrawCue | null) => void, private laohuSound?: (cue: LaohuCue | null) => void,
+        private expressSound?: (playing: boolean) => void) {
         this.root.name = "VillageGame";
         this.root.size(720, this.layout.height);
         this.root.stackingRoot = true;
@@ -174,6 +179,9 @@ export class GameView {
         this.battleLoot.layer.stackingRoot = true;
         this.battleLoot.layer.zIndex = this.hud.node.zIndex + .5;
         this.root.addChild(this.battleLoot.layer);
+        this.expressPickup.layer.stackingRoot = true;
+        this.expressPickup.layer.zIndex = this.hud.node.zIndex + .6;
+        this.root.addChild(this.expressPickup.layer);
         this.openingGuide.zIndex = this.results.layer.zIndex + 2;
         this.root.addChild(this.openingGuide);
         this.overlay.size(720, this.layout.height);
@@ -274,8 +282,12 @@ export class GameView {
             // 钱已入账。资源栏只把视觉上的加数延后到最后一枚金币飞到。
             const pending = this.panels.current?.laohuPayout, receipt = s.laohu521;
             const chest = this.panels.current?.chickenChest;
+            const express = this.panels.current?.expressMotion;
             const held = pending && newLaohuReceipt(pending.before, receipt) ? laohuCoins(receipt!.reels) :
-                chest && !s.chickenStreak && !chest.flying ? chest.coins : this.results.laohuFlyingCoins;
+                chest && !s.chickenStreak && !chest.flying ? chest.coins :
+                    express && !express.flying && expressMotionCommitted(s, express)
+                        ? express.kind === "send" ? XUYONG_EXPRESS.tipCoins : XUYONG_EXPRESS.bonusCoins
+                        : this.results.laohuFlyingCoins;
             this.hud.draw(s, this.layout, this.village.scene, this.village, this.results.shownFeatures, this.tacticNotices.unread,
                 this.results.revealingSideFeature, s.coins - held);
             if (this.hud.tacticBadge && this.results.revealingTactic && !tacticActionReady(s)) this.hud.tacticBadge.visible = false;
@@ -315,12 +327,15 @@ export class GameView {
         const presentation = this.game.presentationBattle;
         const fieldLoot = this.battleLoot.advance(this.layout, presentation,
             !!this.game.battle || this.results.playingFinalImpact, active && !this.game.pauses.size ? visualDelta : 0);
+        const expressFlying = this.expressPickup.advance(this.layout, presentation,
+            this.game.state?.phase === "NIGHT" || this.results.playingFinalImpact, active && !this.game.pauses.size ? visualDelta : 0);
         if (active && !this.game.pauses.has("WAIT_RESUME") && !this.game.pauses.has("DAILY_RATION") && !this.game.pauses.has("ASSETS") && !this.game.pauses.has("SAVE_PENDING"))
-            this.results.advance(visualDelta, this.village.hasPatrolImpact, deathsAtFrameStart || this.village.hasEnemyDeaths, fieldLoot, this.village.hasProjectiles);
+            this.results.advance(visualDelta, this.village.hasPatrolImpact, deathsAtFrameStart || this.village.hasEnemyDeaths, fieldLoot || expressFlying, this.village.hasProjectiles);
         else this.results.hideFlights();
-        if (presentation?.outcome && !this.results.playingFinalImpact && !fieldLoot && !this.village.hasPatrolImpact &&
+        if (presentation?.outcome && !this.results.playingFinalImpact && !fieldLoot && !expressFlying && !this.village.hasPatrolImpact &&
             !this.village.hasEnemyDeaths && !this.village.hasProjectiles && this.game.releaseFinishedBattle(presentation)) {
             this.battleLoot.advance(this.layout, null, false, 0);
+            this.expressPickup.advance(this.layout, null, false, 0);
             this.updateActors();
         }
         if (active) this.anchoredTip.advance(visualDelta);

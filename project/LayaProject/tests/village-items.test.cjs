@@ -473,7 +473,7 @@ test('reward die is committed once, scales one night and returns unchanged when 
         finishNight(settled, 145, replay.battle.operators);
         assert.equal(settled.rewardDie, undefined);
         assert.equal(settled.night, null);
-        assert.equal(settled.coins, before + adjusted.total);
+        assert.equal(settled.coins, before + Math.floor(adjusted.total * 1.25));
         const lost = structuredClone(replay.state);
         finishNight(lost, 0, replay.battle.operators);
         assert.equal(lost.phase, 'GAME_OVER');

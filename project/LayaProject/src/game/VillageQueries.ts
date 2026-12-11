@@ -1,9 +1,9 @@
 import { BOSS_INTERVAL_NIGHTS } from "../config/EnemyConfig";
-import { RESIDENTIAL, WIN_REWARD } from "../config/RuleConfig";
+import { NIGHT_VICTORY_GRADES, RESIDENTIAL, WIN_REWARD } from "../config/RuleConfig";
 import { nightRewardWithDice } from "../config/ShopConfig";
 import { RULE } from "./GameConfig";
 import { GameState, isWorkingAdult, NightReward, Person } from "./GameState";
-import { factoryContribution } from "./Growth";
+import { factoryContribution, gateCapacity } from "./Growth";
 /** 村务只读查询与预检；不修改状态、不消耗随机数。 */
 export function person(s: GameState, id: string): Person {
     const p = s.people.find(p => p.id === id);
@@ -48,4 +48,15 @@ export function economy(s: GameState): NightReward {
     const boss = s.day % BOSS_INTERVAL_NIGHTS === 0 ? Math.floor((basePay + sewing) * WIN_REWARD.bossBonus) : 0;
     const base = nightRewardWithDice(basePay, s.rewardDie);
     return { base, sewing, boss, total: base + sewing + boss };
+}
+
+/** 仅供胜利结算。评分与显示共用向下取整的耐久百分比，实发奖励按整尔币向下取整。 */
+export function nightVictoryReward(s: GameState, gate: number) {
+    const gatePercent = Math.min(100, Math.floor(100 * gate / gateCapacity(s)));
+    const [three, two, one] = NIGHT_VICTORY_GRADES;
+    const grade = gatePercent >= three.minGatePercent ? three : gatePercent >= two.minGatePercent ? two : one;
+    const ordinary = economy(s);
+    const bonus = Math.floor(ordinary.total * (grade.multiplier - 1));
+    return { ...ordinary, gatePercent, stars: grade.stars, multiplier: grade.multiplier, ordinaryTotal: ordinary.total,
+        bonus, total: ordinary.total + bonus };
 }

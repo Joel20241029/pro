@@ -137,7 +137,7 @@ test('enemy walking frame counts, native ground points and the full source canva
   else assert(Math.abs(lift)<5);
  }}
 });
-test('remote stages cover six categories and game audio is available only in the main package',()=>{
+test('native stages include an activity atlas category and audio remains in the main package',()=>{
  const manifest=require('../../../res/manifest.json'), ids=new Set(), all=new Set();
  assert.deepEqual(Object.keys(manifest.stages),['village','night']);
  for (const [stage,files] of Object.entries(manifest.stages)) {
@@ -147,8 +147,8 @@ test('remote stages cover six categories and game audio is available only in the
   for(const file of files){assert(!all.has(file));assert(fs.existsSync(path.join(source,file)));all.add(file);}
   assert(table.pages.every(page=>files.includes('bundles/'+page.runtimeFile)));
  }
- assert.deepEqual([...new Set([...all].map(file=>file.split('/')[1]))].sort(),['buildings','characters','effects','enemies','map','ui']);
- const audio=manifest.audio.tracks.map(track=>'bundles/music/'+path.basename(track.runtimeFile));
+ assert.deepEqual([...new Set([...all].map(file=>file.split('/')[1]))].sort(),['activity','buildings','characters','effects','enemies','map','ui']);
+ const audio=manifest.audio.tracks.map(track=>'bundles/'+(track.bundle==='activity'?'activity/':'music/')+track.packageFile);
  assert.deepEqual(manifest.mainAudio,audio);
  const assets=path.join(__dirname,'../assets/resources');
  for(const file of audio){

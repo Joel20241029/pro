@@ -6,8 +6,8 @@ import { LONGLONG, LONGLONG_DANCE, LONGLONG_DANCE_RULES } from "../../config/Lon
 import { ZHAIYI } from "../../config/ZhaiyiHeroConfig";
 import { XUCHAO, XUCHAO_DEVOUR, XUCHAO_RULES } from "../../config/XuchaoHeroConfig";
 import { xuchaoSummonAttackAt } from "../../game/HeroTeam";
-import { ERBAI } from "../../config/ErbaiHeroConfig";
-import { erbaiAudience, erbaiDamage } from "../../game/ErbaiSortie";
+import { ERBAI, ERBAI_COMBAT } from "../../config/ErbaiHeroConfig";
+import { erbaiAudience, erbaiCombatDamage, erbaiDamage } from "../../game/ErbaiSortie";
 import { EXPANDED_DEFENSE, WAVE_RHYTHM, heroCombatMode, heroPressureAction, straightHeroEffects } from "../../config/DefenseConfig";
 import { usesExpandedDefense } from "../../game/BattleRoad";
 import { zhaiyiDamage } from "../../game/ZhaiyiSortie";
@@ -20,7 +20,7 @@ import { ernanDamage } from "../../game/ErnanSortie";
 import { ZHAO } from "../../config/ZhaoHeroConfig";
 import { DELIVERY_EXPRESS, DELIVERY_HERO as DELIVERY } from "../../config/DeliveryHeroConfig";
 import { cappedZhizhuoWhirl, HERO, SONGLEI, ZHIZHUO_WHIRL } from "../../config/HeroConfig";
-import { HERO_SKILLS as SKILL, isHeroSkillRules, songleiChainChance, xuchaoBuffBonus } from "../../config/HeroSkillConfig";
+import { HERO_SKILLS as SKILL, erbaiHeavySwing, isHeroSkillRules, songleiChainChance, xuchaoBuffBonus } from "../../config/HeroSkillConfig";
 import type { GameState, HeroChoice } from "../../game/GameState";
 import { deliveryDamage, zhaoDamage } from "../../game/DeliverySortie";
 import { heroStrikeDamage } from "../../game/HeroSortie";
@@ -47,6 +47,8 @@ const seconds = (s: GameState, duration: number) => secondsAtBattlePace(duration
 const usesNewSkills = (s: GameState) => !s.night || isHeroSkillRules(s.night.heroSkills);
 const expressDelivery = (s: GameState) => s.night ? s.night.deliveryExpress === DELIVERY_EXPRESS.rule :
     !s.wave || s.wave.rhythm === WAVE_RHYTHM.cardTuned;
+const erbaiRules = (s: GameState) => s.night ? s.night.erbaiCombat :
+    s.wave?.rhythm === WAVE_RHYTHM.cardTuned ? ERBAI_COMBAT.rule : undefined;
 const zhouboRules = (s: GameState): DemonRules => ZHOUBO_DEMON_RULES[s.night?.zhouboDemon ?? ZHOUBO_DEMON.rule];
 const zhouboShotPercent = (permille: number, attack: number) =>
     `${Math.round(permille * attack * 10 / ZHOUBO_ATTACK_REFERENCE) / 100}%`;
@@ -160,12 +162,13 @@ const ROSTER: readonly RosterEntry[] = [
         describe: (s, attack) => {
             const softened = s.wave?.rhythm === WAVE_RHYTHM.cardTuned;
             const bounded = !s.night || s.night.erbaiAudience === ERBAI.audience.rule;
+            const rules = erbaiRules(s), heavy = erbaiHeavySwing(rules);
             const { difference, targets, multiplier } = erbaiAudience(s.people, softened, bounded);
             const now = difference > 0 ? `↑ 当前女多 ${difference} · ${targets} 个目标`
                 : difference < 0 ? `↓ 当前男多 ${-difference} · 单体` : "当前人数相等 · 基础单体";
             const bonus = Math.round((multiplier - 1) * 100);
-            const hit = bounded ? Math.round((attack ?? erbaiDamage(s.day, s.wave?.rhythm)) * multiplier)
-                : attack ?? erbaiDamage(s.day, s.wave?.rhythm);
+            const base = attack ?? erbaiCombatDamage(erbaiDamage(s.day, s.wave?.rhythm), rules);
+            const hit = bounded ? Math.round(base * multiplier) : base;
             return [
                 `${now}　${bounded ? "单击" : "基础"}伤害 ${amount(hit)}`,
                 "开战数在册村民，孩子和老人也计入。",
@@ -173,8 +176,9 @@ const ROSTER: readonly RosterEntry[] = [
                     : softened ? `当前伤害与攻速为基础的 ${Math.round(multiplier * 100)}%，普通挥棒最多打 ${targets} 只。`
                     : "女多几人，伤害与攻速就乘几，男多则除以人数差。",
                 ...(usesNewSkills(s) ? [
-                    `命中有 ${SKILL.erbai.chance}% 概率出重棒，伤害提高 ${SKILL.erbai.damageBonus}%，最多扫 ${bounded ? SKILL.erbai.targets : Math.max(targets, SKILL.erbai.targets)} 只，冷却 ${SKILL.erbai.cooldown} 秒`
+                    `命中有 ${heavy.chance}% 概率出重棒，伤害提高 ${heavy.damageBonus}%，最多扫 ${Math.max(targets, heavy.targets)} 只，冷却 ${heavy.cooldown} 秒`
                 ] : []),
+                ...(rules ? [`持续接敌时，常速约每 ${seconds(s, ERBAI.intervalSeconds * ERBAI_COMBAT.intervalScale)} 秒挥棒一次。`] : []),
             ].join("\n");
         },
         lore: ERBAI.lore },
@@ -318,8 +322,10 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
         const singleStrike = hero.id === SONGLEI.actorId && (!s.night || s.night.songleiStrike === SONGLEI.singleStrike.rule);
         const multiplier = singleStrike ? SONGLEI.singleStrike.damageMultiplier : 1;
         const isZhoubo = hero.id === ZHOUBO.actorId;
-        const attack = life ? (isZhoubo || hero.id === DELIVERY.actorId || hero.id === XUCHAO.actorId ? s.night?.heroAttack?.[hero.id] : undefined) ??
+        const isErbai = hero.id === ERBAI.actorId;
+        const baseAttack = life ? (isZhoubo || isErbai || hero.id === DELIVERY.actorId || hero.id === XUCHAO.actorId ? s.night?.heroAttack?.[hero.id] : undefined) ??
             heroAttackAt(hero.id, life.stars, s.wave?.rhythm) * multiplier : undefined;
+        const attack = isErbai && baseAttack !== undefined ? erbaiCombatDamage(baseAttack, erbaiRules(s)) : baseAttack;
         const shadowRate = isZhoubo ? zhouboRules(s).shotPermille : undefined;
         const aging = !!life && heroIsElder(life);
         const lifeText = life ? `第 ${life.generation} 代 · ${life.stars} 星 · ${aging ? "衰老" : "健壮"} · 剩 ${life.years} 天` : "";
@@ -357,7 +363,8 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
         const stats = line(life ? lifeText : unlocked ? "等待合成下一代" : "合成后可上阵", detail ? 62 : 68, lifeColor);
         stats.name = "HeroLifeStats";
         if (!detail) {
-            const nextAttack = life ? heroAttackAt(hero.id, life.stars + 1, s.wave?.rhythm) * multiplier : undefined;
+            const nextBase = life ? heroAttackAt(hero.id, life.stars + 1, s.wave?.rhythm) * multiplier : undefined;
+            const nextAttack = isErbai && nextBase !== undefined ? erbaiCombatDamage(nextBase, erbaiRules(s)) : nextBase;
             const skill = singleStrike ? SONGLEI.singleStrike.attackName
                 : hero.id === HERO.actorId && s.night && !s.night.zhizhuoWhirl ? HERO.legacyAttackName : hero.skill;
             if (effectsUnlocked) line(attack === undefined ? skill : shadowRate ?
@@ -455,7 +462,9 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
         ctx.art.panel(header, "panel_header_fern", width - inset * 2, headerHeight);
         const title = ctx.ui.label(viewer, preview.name, inset + closeSize, headerTop,
             width - (inset + closeSize) * 2, UI.title, C.outline, true, headerHeight);
+        title.name = "PortraitHeaderTitle";
         title.align = "center"; title.valign = "middle"; title.wordWrap = false; title.overflow = Laya.Text.SHRINK;
+        title.y = headerTop + headerHeight / 2 - ctx.ui.glyphInk(title).center;
         const close = ctx.ui.button(viewer, "×", width - inset - closeSize - 12,
             headerTop + (headerHeight - closeSize) / 2, closeSize, () => {
                 p.heroPortrait = undefined;

@@ -12,7 +12,7 @@ import type { Panel, PanelContext } from "./PanelContext";
 /** 机身、CRT开口和鼠标对应母图中的位置。全板等比缩放以适配短屏。 */
 const L = {
     width: 622, height: 924, machine: { x: 17, y: 52, w: 588, h: 735 },
-    cabinetTop: 145, sign: { x: 55, y: 55, w: 445, h: 151 },
+    cabinetTop: 145, sign: { y: 55, w: 445, h: 151 },
     screen: { x: 70, y: 242, w: 338, h: 287, gutter: 6, corner: 49 },
     mouse: { x: 429, y: 642, w: 152, h: 126 }, signboard: { x: 53, y: 762, w: 516, h: 141 }
 } as const;
@@ -133,7 +133,8 @@ export function drawLaohu521Panel(ctx: PanelContext, state: GameState, panel: Pa
     const jackpot = !!receipt && isLaohuJackpot(receipt.reels);
     const matched = current.map((symbol, i) => reward > 0 && current.some((other, j) => i !== j && symbol === other));
     const scale = Math.min(1, (availableHeight - 18) / L.height);
-    const box = ctx.modal(LAOHU521.title, "", true, { width: L.width * scale, height: L.height * scale, hideHeading: true }, HELP);
+    const box = ctx.modal(LAOHU521.title, "", true, { width: L.width * scale, height: L.height * scale, hideHeading: true,
+        headerControls: { centerY: 37 * scale, buttonSize: 48 * scale, right: 22 * scale } }, HELP);
     const root = new Laya.Sprite().size(L.width, L.height).scale(scale, scale);
     root.mouseEnabled = true; box.addChild(root);
     const { machine, screen, mouse } = L;
@@ -177,7 +178,7 @@ export function drawLaohu521Panel(ctx: PanelContext, state: GameState, panel: Pa
         ], { fillStyle: "#ffffff" });
     }
     casing.mask = shell;
-    ctx.ui.image(root, "game521_sign", L.sign.x, L.sign.y, L.sign.w, L.sign.h);
+    ctx.ui.image(root, "game521_sign", (L.width - L.sign.w) / 2, L.sign.y, L.sign.w, L.sign.h).name = "ActivityHeaderTitle";
     const marquee = root.addChild(new Laya.Sprite());
     marquee.name = "LaohuMarqueeLights";
     marquee.mouseEnabled = false;

@@ -90,7 +90,7 @@ test('521 spin and result cues are one-shots that stop on panel exit, mute and i
  music.laohuSound(null);music.laohuSound('spin');music.laohuSound(null);music.laohuSound('miss');
  const [spin,jackpot,miss]=tracks.slice(1);
  for (const [track,name,count] of [[spin,'spin',2],[jackpot,'jackpot',1],[miss,'miss',1]]) {
-  assert.equal(track.src,`resources/music/game521_${name}.mp3`);
+  assert.equal(track.src,`resources/activity/game521_${name}.mp3`);
   assert.equal(track.loop,false);assert.equal(track.played.length,count);assert(track.stops>0||name==='miss');
  }
  events.begin.forEach(fn=>fn());events.end.forEach(fn=>fn());music.laohuSound('miss');
@@ -196,4 +196,24 @@ test('enemy defeat reuses one cue, includes the final impact after battle music,
   assert.equal(defeat.played.length,3);assert.equal(calls.created,3);
   music.destroy();assert.equal(calls.destroy,3);
  } finally {Date.now=originalNow;}
+});
+test('delivery board takes over one looping context and restores the village theme on exit', () => {
+ const {music,tracks,calls,events}=setup();
+ music.setEnabled(true);music.interact();
+ const audio=tracks[0], village=audio.src;
+ music.setExpress(true);
+ assert.equal(audio.src,'resources/activity/express_kuaiban.mp3');
+ assert.equal(audio.loop,true);
+ const started=calls.play;
+ music.setExpress(true);
+ assert.equal(calls.play,started);
+ events.begin.forEach(fn=>fn());
+ assert.equal(calls.pause,1);
+ events.end.forEach(fn=>fn());
+ music.interact();
+ assert.equal(audio.src,'resources/activity/express_kuaiban.mp3');
+ music.setExpress(false);
+ assert.equal(audio.src,village);
+ assert.equal(calls.created,1);
+ music.destroy();
 });

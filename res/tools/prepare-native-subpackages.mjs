@@ -6,8 +6,9 @@ import { atlasGroups } from './resource-bundles.mjs';
 
 export const stages = ['village', 'night'];
 const imageExtension = /\.(png|jpg)$/;
-// 微信包全部图页统一用 ASTC 8×8。编码使用块尺寸，验包核对对应的 GL 格式和纹理数据长度。
-const astc = { block: 8, glInternalFormat: 0x93b7 };
+// 常驻与战斗图页沿用 8×8，activity 专属图页用 10×10 降低包体。GL 格式与块长由同一配置验包。
+const standardAstc = { block: 8, glInternalFormat: 0x93b7 };
+const activityAstc = { block: 10, glInternalFormat: 0x93bb };
 
 export function nativeResourcePlan(res) {
     const manifest = JSON.parse(fs.readFileSync(path.join(res, 'manifest.json'), 'utf8'));
@@ -24,13 +25,14 @@ export function nativeResourcePlan(res) {
         const page = pages.get(source);
         if (imageExtension.test(source) !== !!page || (page && atlasGroups[page.group]?.stage !== stage))
             throw new Error('图页与分包阶段不符：' + source);
-        return { stage, source, bundled, output: source.replace(imageExtension, '.ktx'), page };
+        return { stage, source, bundled, output: source.replace(imageExtension, '.ktx'), page,
+            astc: page && atlasGroups[page.group].category === 'activity' ? activityAstc : standardAstc };
     }));
     if ([...pages.keys()].some(file => !planned.has('bundles/' + file))) throw new Error('图页没有加入分包');
     return files;
 }
 
-export function verifyAstcPage(data, { page, output }) {
+export function verifyAstcPage(data, { page, output, astc }) {
     const { block, glInternalFormat } = astc;
     const payload = Math.ceil(page.width / block) * Math.ceil(page.height / block) * 16;
     const level = data.length >= 68 ? 64 + data.readUInt32LE(60) : -1;
@@ -44,7 +46,7 @@ export function verifyAstcPage(data, { page, output }) {
 /** 从制作清单生成临时项目的微信分包。Laya 编辑器预览继续读取未压缩的制作图集。 */
 export function prepareNativeSubpackages(res, assets, destination, encoder = process.env.DAIDAI_ASTCENC || 'astcenc') {
     for (const entry of nativeResourcePlan(res)) {
-        const { stage, source, bundled, page, output } = entry;
+        const { stage, source, bundled, page, output, astc } = entry;
         const original = path.join(res, bundled), bytes = fs.readFileSync(original);
         if (!bytes.equals(fs.readFileSync(path.join(assets, source))))
             throw new Error('正式 Laya 工程素材未同步：' + source);

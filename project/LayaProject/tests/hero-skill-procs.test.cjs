@@ -16,7 +16,8 @@ const { DELIVERY_EXPRESS, DELIVERY_HERO } = load('config/DeliveryHeroConfig');
 const { ZhaiyiSortie, effectiveEnemyMaxHp } = load('game/ZhaiyiSortie');
 const { ErnanSortie } = load('game/ErnanSortie');
 const { ErbaiSortie, erbaiAudience } = load('game/ErbaiSortie');
-const { ERBAI } = load('config/ErbaiHeroConfig');
+const { ERBAI, ERBAI_COMBAT } = load('config/ErbaiHeroConfig');
+const { CARD_ERBAI_INTERVAL } = load('config/HeroTeamConfig');
 const { XuchaoSortie } = load('game/XuchaoSortie');
 const { XUCHAO_RULES } = load('config/XuchaoHeroConfig');
 const { WAVE_RHYTHM } = load('config/DefenseConfig');
@@ -270,7 +271,7 @@ test('heavy blows honor their damage and target floor, devour honors probability
     assert.equal(caster.devourReadyAt, tick + 1 + clock(S.xuchao.devourCooldown));
 });
 
-test('new Erbai nights cap audience damage, keep attack speed and hit at most three targets', () => {
+test('new Erbai nights keep the capped audience and add faster four-target heavy swings', () => {
     const audience = difference => Array.from({ length: Math.abs(difference) },
         () => ({ sex: difference > 0 ? 'FEMALE' : 'MALE' }));
     for (const [difference, multiplier, targets] of [[-9, .8, 1], [0, 1, 1], [2, 1.1, 1], [3, 1.15, 2], [9, 1.25, 2]]) {
@@ -287,22 +288,41 @@ test('new Erbai nights cap audience damage, keep attack speed and hit at most th
     applyCommand(s, { type: 'SET_HERO_TEAM', ids: [ERBAI.actorId] });
     applyCommand(s, { type: 'NIGHT' });
     assert.equal(s.night.erbaiAudience, ERBAI.audience.rule);
+    assert.equal(s.night.erbaiCombat, ERBAI_COMBAT.rule);
     validateState(s);
+    const live = new BattleSimulation(s).erbai;
     const before = structuredClone(s);
+    delete before.night.erbaiCombat;
+    validateState(before);
+    const prior = new BattleSimulation(before).erbai;
+    assert.equal(prior.damage, Math.round(198 * prior.audience.multiplier));
+    assert.equal(live.damage, Math.round(260 * live.audience.multiplier));
+    assert.equal(prior.intervalTicks, ERBAI.intervalSeconds * CARD_ERBAI_INTERVAL / RULE.step);
+    assert.equal(live.intervalTicks, ERBAI.intervalSeconds * ERBAI_COMBAT.intervalScale / RULE.step);
+    assert.deepEqual(prior.fieldErbaiHeavy, S.erbai);
+    assert.deepEqual(live.fieldErbaiHeavy, ERBAI_COMBAT.heavy);
     delete before.night.erbaiAudience;
     validateState(before);
     assert.equal(new BattleSimulation(before).erbai.poseSpeed, Math.max(1, erbaiAudience(s.people, true).multiplier));
 
-    const hero = new ErbaiSortie(100, audience(9), road, undefined, 1, 1, 1, true, 1, clock, true);
-    assert.equal(hero.damage, 125);
-    assert.equal(hero.intervalTicks, ERBAI.intervalSeconds / RULE.step);
+    const hero = new ErbaiSortie(198, audience(0), road, undefined, 1, 1, 1, true, 1, clock, true, ERBAI_COMBAT.rule);
     Object.assign(hero.position, origin);
-    const tick = clock(5), foes = [foe(41), foe(42, -4), foe(43, 4), foe(44, 8)];
-    hero.targetSeq = foes[0].enemy.seq;
-    hero.attackAt = tick - 10;
-    hero.contactPending = true;
-    rollAt(foes[0].enemy, 0x45524248, tick, S.erbai.chance - 1);
-    assert.equal(hero.updateSwing(tick, foes).hurt.length, 3);
+    const strike = (tick, roll) => {
+        const foes = [foe(41), foe(42, -4), foe(43, 4), foe(44, 8), foe(45, 0, 18)];
+        hero.targetSeq = foes[0].enemy.seq;
+        hero.attackAt = tick - 10;
+        hero.contactPending = true;
+        rollAt(foes[0].enemy, 0x45524248, tick, roll);
+        return hero.updateSwing(tick, foes);
+    };
+    const tick = clock(5), proc = ERBAI_COMBAT.heavy.chance - 1;
+    assert.equal(strike(tick - 1, proc + 1).heavy, undefined);
+    const heavy = strike(tick, proc);
+    assert(heavy.heavy);
+    assert.deepEqual(heavy.hurt.map(e => [e.seq, e.hp]), [[41, 480], [42, 480], [43, 480], [44, 480]]);
+    const ready = tick + clock(ERBAI_COMBAT.heavy.cooldown);
+    assert.equal(strike(ready - 1, proc).heavy, undefined);
+    assert(strike(ready, proc).heavy);
 });
 
 test('the 1.0.247 devour deals percentage damage and leaves the kill cue off even for low health', () => {

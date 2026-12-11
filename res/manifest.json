@@ -8,7 +8,9 @@
     "bundles/ui/ui_0.png",
     "bundles/ui/ui_1.png",
     "bundles/map/terrain_straight_0.jpg",
-    "bundles/map/chicken_streak_map_0.jpg",
+    "bundles/activity/chicken_streak_map_0.jpg",
+    "bundles/activity/express_road_0.jpg",
+    "bundles/activity/activity_0.png",
     "bundles/map/map_0.png",
     "bundles/buildings/buildings_0.png",
     "bundles/characters/characters_0.png",
@@ -56,9 +58,10 @@
     "bundles/music/hero_draw_flush.mp3",
     "bundles/music/hero_draw_pop.mp3",
     "bundles/music/hero_draw_reveal.mp3",
-    "bundles/music/game521_spin.mp3",
-    "bundles/music/game521_jackpot.mp3",
-    "bundles/music/game521_miss.mp3"
+    "bundles/activity/game521_spin.mp3",
+    "bundles/activity/game521_jackpot.mp3",
+    "bundles/activity/game521_miss.mp3",
+    "bundles/activity/express_kuaiban.mp3"
   ],
   "stages": {
     "village": [
@@ -67,7 +70,9 @@
       "bundles/ui/ui_0.png",
       "bundles/ui/ui_1.png",
       "bundles/map/terrain_straight_0.jpg",
-      "bundles/map/chicken_streak_map_0.jpg",
+      "bundles/activity/chicken_streak_map_0.jpg",
+      "bundles/activity/express_road_0.jpg",
+      "bundles/activity/activity_0.png",
       "bundles/map/map_0.png",
       "bundles/buildings/buildings_0.png",
       "bundles/characters/characters_0.png",
@@ -120,12 +125,13 @@
     "bundles/music/hero_draw_flush.mp3",
     "bundles/music/hero_draw_pop.mp3",
     "bundles/music/hero_draw_reveal.mp3",
-    "bundles/music/game521_spin.mp3",
-    "bundles/music/game521_jackpot.mp3",
-    "bundles/music/game521_miss.mp3"
+    "bundles/activity/game521_spin.mp3",
+    "bundles/activity/game521_jackpot.mp3",
+    "bundles/activity/game521_miss.mp3",
+    "bundles/activity/express_kuaiban.mp3"
   ],
-  "assetCount": 1036,
-  "runtimeAssetCount": 983,
+  "assetCount": 1044,
+  "runtimeAssetCount": 991,
   "reserveAssetCount": 53,
   "assets": [
     {
@@ -15373,14 +15379,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 484,
-        "y": 448,
+        "x": 532,
+        "y": 98,
         "w": 90,
         "h": 84
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_population"
     },
     {
@@ -15452,14 +15458,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 690,
-        "y": 354,
+        "x": 523,
+        "y": 279,
         "w": 86,
         "h": 91
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_build"
     },
     {
@@ -15531,14 +15537,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 850,
-        "y": 675,
+        "x": 719,
+        "y": 156,
         "w": 84,
         "h": 73
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_family"
     },
     {
@@ -15610,14 +15616,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 586,
-        "y": 345,
+        "x": 343,
+        "y": 323,
         "w": 93,
         "h": 83
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_heart"
     },
     {
@@ -15689,14 +15695,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 787,
-        "y": 322,
+        "x": 451,
+        "y": 375,
         "w": 91,
         "h": 89
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_arrow"
     },
     {
@@ -15768,14 +15774,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 753,
-        "y": 740,
+        "x": 665,
+        "y": 533,
         "w": 82,
         "h": 76
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_stone"
     },
     {
@@ -15847,14 +15853,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 852,
-        "y": 584,
+        "x": 574,
+        "y": 550,
         "w": 87,
         "h": 87
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_slow"
     },
     {
@@ -15928,8 +15934,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 945,
-        "y": 466,
+        "x": 546,
+        "y": 374,
         "w": 75,
         "h": 88
       },
@@ -16007,8 +16013,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 737,
-        "y": 686,
+        "x": 480,
+        "y": 682,
         "w": 96,
         "h": 66
       },
@@ -16084,14 +16090,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 800,
-        "y": 148,
+        "x": 380,
+        "y": 682,
         "w": 96,
         "h": 83
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_trophy"
     },
     {
@@ -16249,14 +16255,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 663,
-        "y": 762,
+        "x": 705,
+        "y": 253,
         "w": 86,
         "h": 86
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "panel_button_green"
     },
     {
@@ -16335,14 +16341,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 900,
-        "y": 148,
+        "x": 354,
+        "y": 2,
         "w": 94,
         "h": 94
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "panel_button_gold"
     },
     {
@@ -16421,14 +16427,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 484,
-        "y": 148,
+        "x": 380,
+        "y": 576,
         "w": 102,
         "h": 102
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "panel_button_red"
     },
     {
@@ -16507,14 +16513,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 760,
-        "y": 650,
+        "x": 637,
+        "y": 443,
         "w": 86,
         "h": 86
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "panel_button_disabled"
     },
     {
@@ -16593,14 +16599,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 870,
-        "y": 773,
+        "x": 149,
+        "y": 659,
         "w": 106,
         "h": 106
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "panel_card"
     },
     {
@@ -16679,14 +16685,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 864,
-        "y": 883,
+        "x": 369,
+        "y": 659,
         "w": 106,
         "h": 106
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "panel_card_disabled"
     },
     {
@@ -16765,14 +16771,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 181,
-        "y": 880,
+        "x": 2,
+        "y": 590,
         "w": 130,
         "h": 130
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "panel_parchment"
     },
     {
@@ -16853,8 +16859,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 823,
-        "y": 466,
+        "x": 119,
+        "y": 222,
         "w": 118,
         "h": 118
       },
@@ -16937,14 +16943,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 484,
-        "y": 254,
+        "x": 241,
+        "y": 124,
         "w": 98,
         "h": 98
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "panel_anchored_tip"
     },
     {
@@ -17023,14 +17029,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 580,
-        "y": 432,
+        "x": 451,
+        "y": 468,
         "w": 90,
         "h": 90
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "panel_portrait_frame"
     },
     {
@@ -17104,13 +17110,149 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 315,
-        "y": 880,
+        "x": 732,
+        "y": 592,
         "w": 115,
         "h": 128
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_night_shield"
+    },
+    {
+      "id": "icon_victory_star",
+      "label": "icon_victory_star",
+      "category": "ui/icons",
+      "categoryLabel": "ui/icons",
+      "path": "runtime/ui/icons/icon_victory_star.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 128
+      },
+      "sourceSheet": "source/ui/night-victory/icon_victory_star.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "守村成功星级结算",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/ui/night-victory/icon_victory_star.png",
+        "sourceHash": "bfb201f0819af7a99ae3bf69b428887304c17ccd9a2b314116657e458bb228ee"
+      },
+      "atlasGroup": "ui",
+      "bytes": 18212,
+      "sha256": "d7e8249bd19827d385192f59580ec14d47c5eca2664a50f5682bc1daf8856325",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 128,
+        "h": 128
+      },
+      "trimOffset": {
+        "x": 6,
+        "y": 7
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 128,
+        "h": 128
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "ui_1",
+      "atlasRect": {
+        "x": 221,
+        "y": 466,
+        "w": 116,
+        "h": 114
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedFrameId": "icon_victory_star"
+    },
+    {
+      "id": "icon_victory_star_slot",
+      "label": "icon_victory_star_slot",
+      "category": "ui/icons",
+      "categoryLabel": "ui/icons",
+      "path": "runtime/ui/icons/icon_victory_star_slot.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 128
+      },
+      "sourceSheet": "source/ui/night-victory/icon_victory_star_slot.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "守村成功星级结算",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/ui/night-victory/icon_victory_star_slot.png",
+        "sourceHash": "ee8da4ec44d8b0ffc17debe5633eb5f0f7bbee45a7f1d4afa81a925f77a25c54"
+      },
+      "atlasGroup": "ui",
+      "bytes": 18519,
+      "sha256": "d0517d1fafb93f0255b9150e576e671038928335d4dab44dfe9c06c8ac3d5092",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 128,
+        "h": 128
+      },
+      "trimOffset": {
+        "x": 6,
+        "y": 7
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 128,
+        "h": 128
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "ui_1",
+      "atlasRect": {
+        "x": 260,
+        "y": 584,
+        "w": 116,
+        "h": 114
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedFrameId": "icon_victory_star_slot"
     },
     {
       "id": "button_heart_round",
@@ -17181,14 +17323,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 2,
-        "y": 596,
+        "x": 484,
+        "y": 216,
         "w": 372,
         "h": 372
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "button_heart_round"
     },
     {
@@ -17260,14 +17402,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 590,
-        "y": 248,
+        "x": 339,
+        "y": 226,
         "w": 96,
         "h": 93
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_tactic_scroll"
     },
     {
@@ -17339,14 +17481,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 690,
-        "y": 258,
+        "x": 452,
+        "y": 2,
         "w": 93,
         "h": 92
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_tactic_rage"
     },
     {
@@ -18036,14 +18178,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 933,
-        "y": 2,
+        "x": 343,
+        "y": 124,
         "w": 87,
         "h": 96
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_tactic_shield"
     },
     {
@@ -19055,8 +19197,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 969,
-        "y": 558,
+        "x": 774,
+        "y": 343,
         "w": 51,
         "h": 53
       },
@@ -21305,14 +21447,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 484,
-        "y": 356,
+        "x": 439,
+        "y": 187,
         "w": 92,
         "h": 88
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_backpack"
     },
     {
@@ -21376,14 +21518,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 800,
-        "y": 235,
+        "x": 434,
+        "y": 100,
         "w": 94,
         "h": 83
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_shop"
     },
     {
@@ -21447,14 +21589,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 950,
-        "y": 522,
+        "x": 580,
+        "y": 641,
         "w": 68,
         "h": 83
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_liang_essence"
     },
     {
@@ -21520,8 +21662,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 470,
-        "y": 968,
+        "x": 119,
+        "y": 344,
         "w": 88,
         "h": 54
       },
@@ -21591,8 +21733,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 378,
-        "y": 968,
+        "x": 136,
+        "y": 709,
         "w": 88,
         "h": 54
       },
@@ -21660,14 +21802,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 566,
-        "y": 879,
+        "x": 136,
+        "y": 590,
         "w": 120,
         "h": 115
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "patrol_rapid_gun"
     },
     {
@@ -21731,14 +21873,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
         "x": 2,
-        "y": 659,
+        "y": 2,
         "w": 226,
         "h": 216
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "patrol_rapid_barrel"
     },
     {
@@ -21802,14 +21944,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 378,
-        "y": 596,
+        "x": 860,
+        "y": 216,
         "w": 112,
         "h": 184
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "patrol_rapid_barrel_rear"
     },
     {
@@ -21873,14 +22015,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 848,
-        "y": 364,
+        "x": 2,
+        "y": 659,
         "w": 143,
         "h": 98
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "patrol_rapid_mount"
     },
     {
@@ -24828,8 +24970,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 632,
-        "y": 880,
+        "x": 221,
+        "y": 344,
         "w": 118,
         "h": 118
       },
@@ -24914,8 +25056,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 632,
-        "y": 758,
+        "x": 232,
+        "y": 2,
         "w": 118,
         "h": 118
       },
@@ -24998,14 +25140,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 663,
-        "y": 672,
+        "x": 684,
+        "y": 351,
         "w": 86,
         "h": 86
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "panel_button_fern"
     },
     {
@@ -25084,14 +25226,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 690,
-        "y": 148,
+        "x": 341,
+        "y": 466,
         "w": 106,
         "h": 106
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "panel_card_fern"
     },
     {
@@ -25170,14 +25312,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 754,
-        "y": 857,
+        "x": 259,
+        "y": 659,
         "w": 106,
         "h": 106
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "panel_card_blue"
     },
     {
@@ -25346,14 +25488,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 848,
-        "y": 216,
+        "x": 860,
+        "y": 588,
         "w": 141,
         "h": 144
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "zhizhuo_portrait"
     },
     {
@@ -29521,14 +29663,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 701,
-        "y": 400,
+        "x": 610,
+        "y": 592,
         "w": 118,
         "h": 169
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "delivery_portrait"
     },
     {
@@ -30673,14 +30815,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 611,
-        "y": 584,
+        "x": 484,
+        "y": 592,
         "w": 122,
         "h": 170
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "songlei_portrait"
     },
     {
@@ -30737,14 +30879,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 590,
-        "y": 148,
+        "x": 241,
+        "y": 226,
         "w": 94,
         "h": 96
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_coin"
     },
     {
@@ -41506,8 +41648,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 594,
-        "y": 216,
+        "x": 2,
+        "y": 406,
         "w": 108,
         "h": 180
       },
@@ -42236,14 +42378,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 519,
-        "y": 780,
+        "x": 912,
+        "y": 2,
         "w": 109,
         "h": 180
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "ernan_portrait"
     },
     {
@@ -45752,8 +45894,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 494,
-        "y": 596,
+        "x": 2,
+        "y": 222,
         "w": 113,
         "h": 180
       },
@@ -46324,14 +46466,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 594,
+        "x": 484,
         "y": 2,
         "w": 424,
         "h": 210
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "hero_egg_toilet_lid"
     },
     {
@@ -48417,14 +48559,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 378,
-        "y": 784,
+        "x": 860,
+        "y": 404,
         "w": 137,
         "h": 180
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "erbai_portrait"
     },
     {
@@ -68048,8 +68190,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 594,
-        "y": 400,
+        "x": 114,
+        "y": 406,
         "w": 103,
         "h": 180
       },
@@ -72468,9 +72610,9 @@
     {
       "id": "laohu521_machine",
       "label": "laohu521_machine",
-      "category": "ui/icons",
+      "category": "activity",
       "categoryLabel": "521",
-      "path": "runtime/ui/icons/laohu521_machine.png",
+      "path": "runtime/activity/laohu521_machine.png",
       "width": 588,
       "height": 590,
       "pivot": {
@@ -72498,15 +72640,15 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "521网吧机位机身和空屏",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/laohu521/cabinet.png",
-        "sourceHash": "73aa00d71bd5cc14f2a383b7e5946e7965095cd47d0caae145da573b1e4a1695",
-        "outputHash": "6958c435f18c56bcff1df44d8c2375f711d9ce45c2ee4364b84dd5892b733cd5"
+        "sourceHash": "c0d8cb38c27d6833351597326ff6c7dc7dc9bc0785db10990a989d9fad647038",
+        "outputHash": "36ff93a21507af9eef2f70eb8e9eefa024ae46a78ea7284f43128c815cf30c27"
       },
-      "atlasGroup": "ui",
-      "bytes": 423005,
-      "sha256": "6958c435f18c56bcff1df44d8c2375f711d9ce45c2ee4364b84dd5892b733cd5",
+      "atlasGroup": "activity",
+      "bytes": 367702,
+      "sha256": "36ff93a21507af9eef2f70eb8e9eefa024ae46a78ea7284f43128c815cf30c27",
       "alpha": "rgba",
       "untrimmedSize": {
         "w": 588,
@@ -72524,22 +72666,22 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "activity_0",
       "atlasRect": {
         "x": 2,
         "y": 2,
         "w": 588,
         "h": 590
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/activity/activity_0.png",
       "importedFrameId": "laohu521_machine"
     },
     {
       "id": "laohu521_bra",
       "label": "laohu521_bra",
-      "category": "ui/icons",
+      "category": "activity",
       "categoryLabel": "521",
-      "path": "runtime/ui/icons/laohu521_bra.png",
+      "path": "runtime/activity/laohu521_bra.png",
       "width": 112,
       "height": 86,
       "pivot": {
@@ -72567,13 +72709,13 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "三只滚轮共用图案",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/laohu521/props.png",
         "sourceHash": "4e9d6feebe9c416a8ff29b65357dc377cffe9a22381d197b29e3644315b9acd4",
         "outputHash": "cb64de4ce683a32521ac078b6bbefe134a29b5f74f16b3ea231fe7fc86cad80f"
       },
-      "atlasGroup": "ui",
+      "atlasGroup": "activity",
       "bytes": 20361,
       "sha256": "cb64de4ce683a32521ac078b6bbefe134a29b5f74f16b3ea231fe7fc86cad80f",
       "alpha": "rgba",
@@ -72593,22 +72735,22 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "activity_0",
       "atlasRect": {
-        "x": 853,
-        "y": 683,
+        "x": 826,
+        "y": 443,
         "w": 112,
         "h": 86
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/activity/activity_0.png",
       "importedFrameId": "laohu521_bra"
     },
     {
       "id": "laohu521_socks",
       "label": "laohu521_socks",
-      "category": "ui/icons",
+      "category": "activity",
       "categoryLabel": "521",
-      "path": "runtime/ui/icons/laohu521_socks.png",
+      "path": "runtime/activity/laohu521_socks.png",
       "width": 112,
       "height": 94,
       "pivot": {
@@ -72636,13 +72778,13 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "三只滚轮共用图案",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/laohu521/props.png",
         "sourceHash": "4e9d6feebe9c416a8ff29b65357dc377cffe9a22381d197b29e3644315b9acd4",
         "outputHash": "0b94b3624821140f849035e393e517df4e60db3d1842053bf406b68b983d1769"
       },
-      "atlasGroup": "ui",
+      "atlasGroup": "activity",
       "bytes": 22637,
       "sha256": "0b94b3624821140f849035e393e517df4e60db3d1842053bf406b68b983d1769",
       "alpha": "rgba",
@@ -72662,22 +72804,22 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "activity_0",
       "atlasRect": {
-        "x": 737,
-        "y": 588,
+        "x": 594,
+        "y": 443,
         "w": 112,
         "h": 94
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/activity/activity_0.png",
       "importedFrameId": "laohu521_socks"
     },
     {
       "id": "laohu521_shorts",
       "label": "laohu521_shorts",
-      "category": "ui/icons",
+      "category": "activity",
       "categoryLabel": "521",
-      "path": "runtime/ui/icons/laohu521_shorts.png",
+      "path": "runtime/activity/laohu521_shorts.png",
       "width": 112,
       "height": 80,
       "pivot": {
@@ -72705,13 +72847,13 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "三只滚轮共用图案",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/laohu521/props.png",
         "sourceHash": "4e9d6feebe9c416a8ff29b65357dc377cffe9a22381d197b29e3644315b9acd4",
         "outputHash": "2d72d38e689bba7c3200f7715d40b5e5f51b2a7205606882c937bce74a925e03"
       },
-      "atlasGroup": "ui",
+      "atlasGroup": "activity",
       "bytes": 19305,
       "sha256": "2d72d38e689bba7c3200f7715d40b5e5f51b2a7205606882c937bce74a925e03",
       "alpha": "rgba",
@@ -72731,22 +72873,22 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "activity_0",
       "atlasRect": {
-        "x": 754,
-        "y": 773,
+        "x": 826,
+        "y": 533,
         "w": 112,
         "h": 80
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/activity/activity_0.png",
       "importedFrameId": "laohu521_shorts"
     },
     {
       "id": "laohu521_slippers",
       "label": "laohu521_slippers",
-      "category": "ui/icons",
+      "category": "activity",
       "categoryLabel": "521",
-      "path": "runtime/ui/icons/laohu521_slippers.png",
+      "path": "runtime/activity/laohu521_slippers.png",
       "width": 112,
       "height": 91,
       "pivot": {
@@ -72774,13 +72916,13 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "三只滚轮共用图案",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/laohu521/props.png",
         "sourceHash": "4e9d6feebe9c416a8ff29b65357dc377cffe9a22381d197b29e3644315b9acd4",
         "outputHash": "c63cdf30e3c07c88e9403ac447b03f245708337474ac00aac3ffafe9e08bca3c"
       },
-      "atlasGroup": "ui",
+      "atlasGroup": "activity",
       "bytes": 21157,
       "sha256": "c63cdf30e3c07c88e9403ac447b03f245708337474ac00aac3ffafe9e08bca3c",
       "alpha": "rgba",
@@ -72800,22 +72942,22 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "activity_0",
       "atlasRect": {
-        "x": 853,
-        "y": 588,
+        "x": 710,
+        "y": 443,
         "w": 112,
         "h": 91
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/activity/activity_0.png",
       "importedFrameId": "laohu521_slippers"
     },
     {
       "id": "chicken_streak_map",
       "label": "chicken_streak_map",
-      "category": "terrain",
+      "category": "activity",
       "categoryLabel": "鸡头连胜",
-      "path": "runtime/terrain/chicken_streak_map.png",
+      "path": "runtime/activity/chicken_streak_map.png",
       "width": 864,
       "height": 864,
       "pivot": {
@@ -72843,7 +72985,7 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "连胜农庄地图底图",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/chicken-streak/farm-map.png",
         "sourceHash": "4aab6a2fe8a84d5014017f00475d1e0e531b48a1e9a0fd9483941e0dfc676bd7",
@@ -72876,15 +73018,15 @@
         "w": 864,
         "h": 864
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/map/chicken_streak_map_0.jpg",
+      "importedLayaAtlasPath": "assets/resources/gameplay/activity/chicken_streak_map_0.jpg",
       "importedFrameId": "chicken_streak_map"
     },
     {
       "id": "chicken_streak_head",
       "label": "chicken_streak_head",
-      "category": "ui/icons",
+      "category": "activity",
       "categoryLabel": "鸡头连胜",
-      "path": "runtime/ui/icons/chicken_streak_head.png",
+      "path": "runtime/activity/chicken_streak_head.png",
       "width": 138,
       "height": 146,
       "pivot": {
@@ -72912,13 +73054,13 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "孟昭易头像，村庄入口与路径指示",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/mengzhaoyi/cels/portrait_hero_mengzhaoyi_full.png",
         "sourceHash": "f948ec75be3330f619b5ad10aa6958a5f7b5fecd927f972222ff58aa6c61fc90",
         "outputHash": "894117ede0638a596b93527e610435d82deb59bcfd839121a621e28203f14996"
       },
-      "atlasGroup": "ui",
+      "atlasGroup": "activity",
       "bytes": 37503,
       "sha256": "894117ede0638a596b93527e610435d82deb59bcfd839121a621e28203f14996",
       "alpha": "rgba",
@@ -72938,22 +73080,22 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "activity_0",
       "atlasRect": {
-        "x": 706,
-        "y": 216,
+        "x": 451,
+        "y": 596,
         "w": 138,
         "h": 146
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/activity/activity_0.png",
       "importedFrameId": "chicken_streak_head"
     },
     {
       "id": "chicken_streak_chest_closed",
       "label": "chicken_streak_chest_closed",
-      "category": "ui/icons",
+      "category": "activity",
       "categoryLabel": "鸡头连胜",
-      "path": "runtime/ui/icons/chicken_streak_chest_closed.png",
+      "path": "runtime/activity/chicken_streak_chest_closed.png",
       "width": 220,
       "height": 224,
       "pivot": {
@@ -72981,13 +73123,13 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "终点宝箱，待开状态",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/chicken-streak/chest-sheet.png",
         "sourceHash": "a4a6d645e2465f2209f9e604d04b10f66398de564ceab7deedaa6603c89ee334",
         "outputHash": "de53e1c29b53defab4ffbc8c64d7001346541d64f3d463b7ddc4ddade8ddeab9"
       },
-      "atlasGroup": "ui",
+      "atlasGroup": "activity",
       "bytes": 64727,
       "sha256": "de53e1c29b53defab4ffbc8c64d7001346541d64f3d463b7ddc4ddade8ddeab9",
       "alpha": "rgba",
@@ -73007,22 +73149,22 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "activity_0",
       "atlasRect": {
-        "x": 450,
-        "y": 659,
+        "x": 799,
+        "y": 223,
         "w": 209,
         "h": 216
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/activity/activity_0.png",
       "importedFrameId": "chicken_streak_chest_closed"
     },
     {
       "id": "chicken_streak_chest_open",
       "label": "chicken_streak_chest_open",
-      "category": "ui/icons",
+      "category": "activity",
       "categoryLabel": "鸡头连胜",
-      "path": "runtime/ui/icons/chicken_streak_chest_open.png",
+      "path": "runtime/activity/chicken_streak_chest_open.png",
       "width": 220,
       "height": 224,
       "pivot": {
@@ -73050,13 +73192,13 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "终点宝箱，领奖开启状态",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/chicken-streak/chest-sheet.png",
         "sourceHash": "a4a6d645e2465f2209f9e604d04b10f66398de564ceab7deedaa6603c89ee334",
         "outputHash": "590f6d082ed9e3b3dfd09bb33b4d2093da96bb9e97dbaa9939c966a2b6db539f"
       },
-      "atlasGroup": "ui",
+      "atlasGroup": "activity",
       "bytes": 80652,
       "sha256": "590f6d082ed9e3b3dfd09bb33b4d2093da96bb9e97dbaa9939c966a2b6db539f",
       "alpha": "rgba",
@@ -73076,22 +73218,22 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "activity_0",
       "atlasRect": {
-        "x": 232,
-        "y": 659,
+        "x": 799,
+        "y": 2,
         "w": 214,
         "h": 217
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/activity/activity_0.png",
       "importedFrameId": "chicken_streak_chest_open"
     },
     {
       "id": "laohu521_mouse",
       "label": "laohu521_mouse",
-      "category": "ui/icons",
+      "category": "activity",
       "categoryLabel": "521",
-      "path": "runtime/ui/icons/laohu521_mouse.png",
+      "path": "runtime/activity/laohu521_mouse.png",
       "width": 175,
       "height": 101,
       "pivot": {
@@ -73119,13 +73261,13 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "开转交互鼠标",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/laohu521/props.png",
         "sourceHash": "4e9d6feebe9c416a8ff29b65357dc377cffe9a22381d197b29e3644315b9acd4",
         "outputHash": "d2d66cc1aff280e6fef739976a7fa00cd7de25f5d98014dbd3ddd12e918485c5"
       },
-      "atlasGroup": "ui",
+      "atlasGroup": "activity",
       "bytes": 33724,
       "sha256": "d2d66cc1aff280e6fef739976a7fa00cd7de25f5d98014dbd3ddd12e918485c5",
       "alpha": "rgba",
@@ -73145,22 +73287,22 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "activity_0",
       "atlasRect": {
-        "x": 2,
-        "y": 880,
+        "x": 594,
+        "y": 328,
         "w": 175,
         "h": 101
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/activity/activity_0.png",
       "importedFrameId": "laohu521_mouse"
     },
     {
       "id": "laohu521_erbai",
       "label": "laohu521_erbai",
-      "category": "ui/icons",
+      "category": "activity",
       "categoryLabel": "521",
-      "path": "runtime/ui/icons/laohu521_erbai.png",
+      "path": "runtime/activity/laohu521_erbai.png",
       "width": 128,
       "height": 101,
       "pivot": {
@@ -73188,13 +73330,13 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "二百大奖图案，复用原始英雄头像",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/erbai/portrait.png",
         "sourceHash": "838c1640f04ebc5d1629c88fe5cb87665e0169f9d491e0b831f3bb9377069503",
         "outputHash": "5a50bfd52932fce557c36d1a0dacd63a83f5d3d54bd085ba26176176f7866a76"
       },
-      "atlasGroup": "ui",
+      "atlasGroup": "activity",
       "bytes": 22276,
       "sha256": "5a50bfd52932fce557c36d1a0dacd63a83f5d3d54bd085ba26176176f7866a76",
       "alpha": "rgba",
@@ -73214,22 +73356,22 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "activity_0",
       "atlasRect": {
-        "x": 434,
-        "y": 880,
+        "x": 593,
+        "y": 596,
         "w": 128,
         "h": 101
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/activity/activity_0.png",
       "importedFrameId": "laohu521_erbai"
     },
     {
       "id": "game521_sign",
       "label": "game521_sign",
-      "category": "ui/icons",
+      "category": "activity",
       "categoryLabel": "521",
-      "path": "runtime/ui/icons/game521_sign.png",
+      "path": "runtime/activity/game521_sign.png",
       "width": 445,
       "height": 142,
       "pivot": {
@@ -73257,13 +73399,13 @@
       "sampling": "Lanczos",
       "runtime": true,
       "usage": "521机顶招牌",
-      "bundle": "base",
+      "bundle": "activity",
       "provenance": {
         "source": "source/rendered2d/production/laohu521/sign-521.png",
         "sourceHash": "bc3eda65ce4631e1ee46e1130f344acef17740f6752df8e21e3024530d512f24",
         "outputHash": "f7331d30ea50ec985cadfa440b7d5f22246b5af5a39c09ba7a79fdddab5116d1"
       },
-      "atlasGroup": "ui",
+      "atlasGroup": "activity",
       "bytes": 96833,
       "sha256": "f7331d30ea50ec985cadfa440b7d5f22246b5af5a39c09ba7a79fdddab5116d1",
       "alpha": "rgba",
@@ -73283,14 +73425,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "activity_0",
       "atlasRect": {
-        "x": 484,
-        "y": 2,
+        "x": 2,
+        "y": 596,
         "w": 445,
         "h": 142
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/activity/activity_0.png",
       "importedFrameId": "game521_sign"
     },
     {
@@ -75587,14 +75729,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 760,
-        "y": 583,
+        "x": 260,
+        "y": 702,
         "w": 88,
         "h": 63
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "loot_boxers"
     },
     {
@@ -75665,14 +75807,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 576,
-        "y": 536,
+        "x": 549,
+        "y": 2,
         "w": 88,
         "h": 85
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "loot_chili"
     },
     {
@@ -75743,14 +75885,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 668,
-        "y": 605,
+        "x": 733,
+        "y": 2,
         "w": 88,
         "h": 63
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "loot_bra"
     },
     {
@@ -75821,14 +75963,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 858,
-        "y": 512,
+        "x": 718,
+        "y": 84,
         "w": 88,
         "h": 68
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "loot_wig"
     },
     {
@@ -75899,14 +76041,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 960,
-        "y": 430,
+        "x": 625,
+        "y": 351,
         "w": 55,
         "h": 88
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "loot_stockings"
     },
     {
@@ -75977,14 +76119,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 882,
-        "y": 342,
+        "x": 626,
+        "y": 91,
         "w": 88,
         "h": 84
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "loot_heels"
     },
     {
@@ -76055,14 +76197,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 780,
-        "y": 415,
+        "x": 486,
+        "y": 562,
         "w": 84,
         "h": 88
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "loot_leather_pants"
     },
     {
@@ -76135,8 +76277,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 2,
-        "y": 972,
+        "x": 343,
+        "y": 410,
         "w": 88,
         "h": 46
       },
@@ -76211,14 +76353,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 668,
-        "y": 531,
+        "x": 627,
+        "y": 179,
         "w": 88,
         "h": 70
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "loot_chrysanthemum"
     },
     {
@@ -76289,14 +76431,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 766,
-        "y": 507,
+        "x": 613,
+        "y": 275,
         "w": 88,
         "h": 72
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "loot_tissue"
     },
     {
@@ -76367,14 +76509,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 868,
-        "y": 430,
+        "x": 545,
+        "y": 468,
         "w": 88,
         "h": 78
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "loot_quail_eggs"
     },
     {
@@ -80286,14 +80428,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 898,
-        "y": 246,
+        "x": 440,
+        "y": 279,
         "w": 79,
         "h": 92
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "cannon_ammo_cherry"
     },
     {
@@ -80778,14 +80920,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 674,
-        "y": 449,
+        "x": 641,
+        "y": 2,
         "w": 88,
         "h": 78
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "cannon_ammo_walnut"
     },
     {
@@ -81483,14 +81625,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 484,
-        "y": 536,
+        "x": 535,
+        "y": 186,
         "w": 88,
         "h": 85
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "cannon_ammo_okra"
     },
     {
@@ -82253,14 +82395,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 839,
-        "y": 752,
+        "x": 727,
+        "y": 441,
         "w": 81,
         "h": 56
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "cannon_ammo_bamboo"
     },
     {
@@ -82392,15 +82534,417 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 938,
-        "y": 675,
+        "x": 652,
+        "y": 641,
         "w": 82,
         "h": 81
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "cannon_ammo_pea"
+    },
+    {
+      "id": "express_road",
+      "label": "express_road",
+      "category": "activity",
+      "categoryLabel": "旭勇宅急送",
+      "path": "runtime/activity/express_road.png",
+      "width": 648,
+      "height": 432,
+      "pivot": {
+        "x": 324,
+        "y": 216
+      },
+      "sourceSheet": "source/activity/xuyong/road.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 1536,
+        "h": 1024
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 1536,
+        "h": 1024
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "旭勇宅急送的友情路晨景",
+      "bundle": "activity",
+      "provenance": {
+        "sourceHash": "ad5f7ab99b25a51d22416699da3195fbd49b8c075437d2343ef78b33fcb41a28"
+      },
+      "atlasGroup": "express_road",
+      "bytes": 607824,
+      "sha256": "9446f865f1c5e081528eb6ed6e1040b1f5df691b6413b1c92842c5da64767e9c",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 648,
+        "h": 432
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "atlasTrim": false,
+      "displaySize": {
+        "w": 648,
+        "h": 432
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "express_road_0",
+      "atlasRect": {
+        "x": 2,
+        "y": 2,
+        "w": 648,
+        "h": 432
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/activity/express_road_0.jpg",
+      "importedFrameId": "express_road"
+    },
+    {
+      "id": "express_handoff",
+      "label": "express_handoff",
+      "category": "activity",
+      "categoryLabel": "旭勇宅急送",
+      "path": "runtime/activity/express_handoff.png",
+      "width": 224,
+      "height": 326,
+      "pivot": {
+        "x": 112,
+        "y": 163
+      },
+      "sourceSheet": "source/activity/xuyong/handoff.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 1040,
+        "h": 1512
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 1040,
+        "h": 1512
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "fit",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "活动展板和送餐收尾的旭勇递餐动作",
+      "bundle": "activity",
+      "provenance": {
+        "sourceHash": "024dd0767fe7a0c32a28ed17bf40a40c985ae6e43606c5c1791ef5086e28dc4b"
+      },
+      "atlasGroup": "activity",
+      "bytes": 91156,
+      "sha256": "f411041e1c8c76f9eae869b95f9488be28b0a3f4d1343443412bd1b3e5ec4bd1",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 224,
+        "h": 326
+      },
+      "trimOffset": {
+        "x": 6,
+        "y": 0
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 224,
+        "h": 326
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "activity_0",
+      "atlasRect": {
+        "x": 594,
+        "y": 2,
+        "w": 201,
+        "h": 322
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/activity/activity_0.png",
+      "importedFrameId": "express_handoff"
+    },
+    {
+      "id": "express_mealbox",
+      "label": "express_mealbox",
+      "category": "activity",
+      "categoryLabel": "旭勇宅急送",
+      "path": "runtime/activity/express_mealbox.png",
+      "width": 112,
+      "height": 112,
+      "pivot": {
+        "x": 56,
+        "y": 56
+      },
+      "sourceSheet": "source/activity/xuyong/mealbox.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 1254,
+        "h": 1254
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 1254,
+        "h": 1254
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "fit",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "守村拾取和专栏入口的青绿餐盒",
+      "bundle": "activity",
+      "provenance": {
+        "sourceHash": "5ed97097abb947bf8a466d38ba3740cdf4a5fed25db267b7efd92957b3eaeafd"
+      },
+      "atlasGroup": "activity",
+      "bytes": 12977,
+      "sha256": "0b8f08857d34afe657b8abcf37216200582ab0f1b06896685662163a8cc60941",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 112,
+        "h": 112
+      },
+      "trimOffset": {
+        "x": 8,
+        "y": 27
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 112,
+        "h": 112
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "activity_0",
+      "atlasRect": {
+        "x": 725,
+        "y": 538,
+        "w": 95,
+        "h": 73
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/activity/activity_0.png",
+      "importedFrameId": "express_mealbox"
+    },
+    {
+      "id": "express_ride_0",
+      "label": "express_ride_0",
+      "category": "activity",
+      "categoryLabel": "旭勇宅急送",
+      "path": "runtime/activity/express_ride_0.png",
+      "width": 112,
+      "height": 112,
+      "pivot": {
+        "x": 56,
+        "y": 104
+      },
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/delivery-down-ride.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "送餐演出的低分辨率骑行帧",
+      "bundle": "activity",
+      "provenance": {
+        "sourceHash": "223c70ed99fd7ccbb4d79fd44bd6d2601336c89a94f0dde8c6782db6db3fb41c"
+      },
+      "atlasGroup": "activity",
+      "bytes": 14896,
+      "sha256": "7aec3dfdc093fc19953f06f7530214dc310dbbc14b67210bc1e3a778f7275364",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 112,
+        "h": 112
+      },
+      "trimOffset": {
+        "x": 28,
+        "y": 5
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 112,
+        "h": 112
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "activity_0",
+      "atlasRect": {
+        "x": 725,
+        "y": 655,
+        "w": 57,
+        "h": 102
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/activity/activity_0.png",
+      "importedFrameId": "express_ride_0"
+    },
+    {
+      "id": "express_ride_1",
+      "label": "express_ride_1",
+      "category": "activity",
+      "categoryLabel": "旭勇宅急送",
+      "path": "runtime/activity/express_ride_1.png",
+      "width": 112,
+      "height": 112,
+      "pivot": {
+        "x": 56,
+        "y": 104
+      },
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/delivery-down-ride.png",
+      "sourceRect": {
+        "x": 336,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "送餐演出的低分辨率骑行帧",
+      "bundle": "activity",
+      "provenance": {
+        "sourceHash": "223c70ed99fd7ccbb4d79fd44bd6d2601336c89a94f0dde8c6782db6db3fb41c"
+      },
+      "atlasGroup": "activity",
+      "bytes": 14899,
+      "sha256": "de92661e0365c2d0ddca92d69b9c372100f79a86de093431ecd16aaaac3a1205",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 112,
+        "h": 112
+      },
+      "trimOffset": {
+        "x": 22,
+        "y": 5
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 112,
+        "h": 112
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "activity_0",
+      "atlasRect": {
+        "x": 942,
+        "y": 443,
+        "w": 58,
+        "h": 102
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/activity/activity_0.png",
+      "importedFrameId": "express_ride_1"
+    },
+    {
+      "id": "express_ride_2",
+      "label": "express_ride_2",
+      "category": "activity",
+      "categoryLabel": "旭勇宅急送",
+      "path": "runtime/activity/express_ride_2.png",
+      "width": 112,
+      "height": 112,
+      "pivot": {
+        "x": 56,
+        "y": 104
+      },
+      "sourceSheet": "source/rendered2d/production/expressive-cast/cels/continuity/delivery-down-ride.png",
+      "sourceRect": {
+        "x": 672,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "nineSlice": null,
+      "mapping": "",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "送餐演出的低分辨率骑行帧",
+      "bundle": "activity",
+      "provenance": {
+        "sourceHash": "223c70ed99fd7ccbb4d79fd44bd6d2601336c89a94f0dde8c6782db6db3fb41c"
+      },
+      "atlasGroup": "activity",
+      "bytes": 15062,
+      "sha256": "d6fc6a17a282e3e1c7a9359d08589c101be7cb9248614af7e04d1bb30e8960cd",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 112,
+        "h": 112
+      },
+      "trimOffset": {
+        "x": 29,
+        "y": 5
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 112,
+        "h": 112
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "activity_0",
+      "atlasRect": {
+        "x": 942,
+        "y": 549,
+        "w": 58,
+        "h": 102
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/activity/activity_0.png",
+      "importedFrameId": "express_ride_2"
     }
   ],
   "audio": {
@@ -82656,16 +83200,16 @@
         "title": "521 · 滚轮加速与三轮制动",
         "source": "source/audio/game521_spin.score.json",
         "generator": "tools/build-audio.py",
-        "runtimeFile": "audio/game521_spin.mp3",
+        "runtimeFile": "audio/activity/game521_spin.mp3",
         "packageFile": "game521_spin.mp3",
-        "bundle": "base",
+        "bundle": "activity",
         "durationSeconds": 2.64,
         "sampleRate": 22050,
         "channels": 1,
         "bitrate": "32k",
         "bytes": 11094,
         "sha256": "c8b29630fd76296ce083725a0418149555bf6aab4dc9caf07a65d9e1e6157238",
-        "sourceSha256": "81a863a1afe09aba3d6552c0e3140269003fc98ffc42ee06ed9430a6f4696519",
+        "sourceSha256": "1032ffab877fbff3c31b19ae6e4687c01f2767958994a902496d38e471293084",
         "sourcePeak": 0.66,
         "sourceBoundaryDifference": 0,
         "license": "Original score and synthesis; no third-party samples",
@@ -82675,16 +83219,16 @@
         "title": "521 · 二百三连庆祝",
         "source": "source/audio/game521_jackpot.score.json",
         "generator": "tools/build-audio.py",
-        "runtimeFile": "audio/game521_jackpot.mp3",
+        "runtimeFile": "audio/activity/game521_jackpot.mp3",
         "packageFile": "game521_jackpot.mp3",
-        "bundle": "base",
+        "bundle": "activity",
         "durationSeconds": 0.82,
         "sampleRate": 22050,
         "channels": 1,
         "bitrate": "32k",
         "bytes": 3780,
         "sha256": "175d13f82b9c897e5e03f1777ecd25b969d3fee91a28771df3e0772ae9a92eff",
-        "sourceSha256": "0dfe1018230b015e0ea73ecc0c9ee1243533c27ec0e7de37b5d23b7d30d73b8c",
+        "sourceSha256": "9a209670395647e981cc9a2d4caf087f9b446241bf8784b91a5cb4eec1ed4d6b",
         "sourcePeak": 0.78,
         "sourceBoundaryDifference": 0,
         "license": "Original score and synthesis; no third-party samples",
@@ -82694,23 +83238,42 @@
         "title": "521 · 未中奖提示",
         "source": "source/audio/game521_miss.score.json",
         "generator": "tools/build-audio.py",
-        "runtimeFile": "audio/game521_miss.mp3",
+        "runtimeFile": "audio/activity/game521_miss.mp3",
         "packageFile": "game521_miss.mp3",
-        "bundle": "base",
+        "bundle": "activity",
         "durationSeconds": 0.32,
         "sampleRate": 22050,
         "channels": 1,
         "bitrate": "32k",
         "bytes": 1794,
         "sha256": "d478a64f2cb8aeae8bc4b270c00fb8ce7186d136da39b54dee1b1cc2056681ec",
-        "sourceSha256": "9243f042095ffa1b17db3dc7482db02deeda395c2fd1c40e28954375c778cb88",
+        "sourceSha256": "ace1a56b8fbe083932cdf6c65bd0992227eb013366affa566f1d8871ca6b174b",
+        "sourcePeak": 0.69,
+        "sourceBoundaryDifference": 0,
+        "license": "Original score and synthesis; no third-party samples",
+        "phoneListeningVerified": false
+      },
+      {
+        "title": "旭勇宅急送 · 竹板循环",
+        "source": "source/audio/express_kuaiban.score.json",
+        "generator": "tools/build-audio.py",
+        "runtimeFile": "audio/activity/express_kuaiban.mp3",
+        "packageFile": "express_kuaiban.mp3",
+        "bundle": "activity",
+        "durationSeconds": 4.615374149659864,
+        "sampleRate": 44100,
+        "channels": 1,
+        "bitrate": "48k",
+        "bytes": 28126,
+        "sha256": "74d0de4901d85a1e08ce0e0560e1b942ce24fe0b462ebcd02085ec95e1d2ece6",
+        "sourceSha256": "3e50d78f246229d06766fd7d9a27ee58d3b74f0d593e0995a363483fe31488cf",
         "sourcePeak": 0.69,
         "sourceBoundaryDifference": 0,
         "license": "Original score and synthesis; no third-party samples",
         "phoneListeningVerified": false
       }
     ],
-    "bytes": 202711
+    "bytes": 230837
   },
   "externalAssets": [],
   "engineImport": {
