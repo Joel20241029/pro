@@ -23,11 +23,11 @@ import { NightControls } from "./NightControls";
 import { XUYONG_EXPRESS as FEATURE_EXPRESS } from "../config/XuyongExpressConfig";
 import { SIDE_FEATURES, TACTIC_UI } from "./config/TacticUiConfig";
 import { SHIELD_VISUAL } from "./config/ShieldVisualConfig";
-import type { StarterTarget } from "./config/StarterGuideConfig";
+import { ACTIVITY_VISIT, type StarterTarget } from "./config/StarterGuideConfig";
 interface WorldHudAnchors { towerAnchor(index: number): { x: number; y: number }; gateAnchor(): { x: number; y: number }; }
 /** 图标只占右侧炮塔外的窄空地，效果多时向下增加行。 */
 const NIGHT_EFFECTS = { width: 122, margin: 8, titleHeight: 28, cell: 38, rowHeight: 48, columns: 3, icon: 26 } as const;
-/** 日间设置下方的固定入口，和功能菜单分开收纳。 */
+/** 日间活动常驻右侧，可独立于左侧功能菜单操作。 */
 const RIGHT_FEATURE_COLUMN = "RightFeatureColumn";
 /** 常驻信息与操作区。每次 refresh 重画 chrome；战斗帧只更新文字、血条，不重建按钮。 */
 export class GameHud {
@@ -39,7 +39,6 @@ export class GameHud {
     private shieldCompact = false;
     private nightControls: NightControls | null = null;
     private nightStatus: Laya.Text | null = null;
-    private settings: Laya.Sprite | null = null;
     private nightEffects: Laya.Sprite | null = null;
     private shownNightEffects = "";
     private buildHints: Laya.Sprite[] = [];
@@ -58,7 +57,6 @@ export class GameHud {
         this.gateGauge = this.gateShield = null;
         this.nightControls = null;
         this.nightStatus = null;
-        this.settings = null;
         this.nightEffects = null;
         this.shownNightEffects = "";
         this.buildHints.length = 0;
@@ -145,11 +143,10 @@ export class GameHud {
         this.nightStatus.align = "center";
         this.nightStatus.wordWrap = false;
         this.nightStatus.overflow = Laya.Text.SHRINK;
-        if (s.phase === "DAY" || s.phase === "NIGHT") {
-            const spec = HUD.settings;
-            this.settings = this.sideButton(this.node, "设置", LAYOUT.width - spec.right - spec.size - layout.rightInset, layout.rightControlsY,
-                spec, "icon_settings", "system", () => this.panels.open({ type: "settings" }));
-        }
+        const side = TACTIC_UI.side, sideX = layout.resourcesX - top.inset + side.x;
+        if (night)
+            this.sideButton(this.node, "设置", sideX, layout.leftControlsY, side, "icon_settings", "regular",
+                () => this.panels.open({ type: "settings" }));
         if (battle) {
             const effects = this.nightEffects = this.node.addChild(new Laya.Sprite());
             effects.name = "NightEffects";
@@ -160,37 +157,34 @@ export class GameHud {
         // 开村即开放的入口也参与排布；其余入口按已提交的最高守夜记录逐项开放。
         if (s.phase !== "NIGHT") {
             const itemHints = itemActionHints(this.game, s, blocked);
-            const side = TACTIC_UI.side;
-            const right = HUD.settings;
+            const right = HUD.activity;
             const unlocked = SIDE_FEATURES.filter(entry => featureUnlocked(entry.panel === "chickenStreak" || entry.panel === "xuyongExpress" ? s.completed : s.legacy.bestNight, entry.panel));
-            const rightEntries = unlocked.filter(entry => entry.panel === "dailyTasks" || entry.category === "activity");
+            const rightEntries = unlocked.filter(entry => entry.category === "activity");
             const showTest = this.game.testEntryEnabled && s.phase === "DAY";
-            const testSlots = Number(showTest);
-            const railY = layout.leftControlsY + side.size + side.gap;
-            const sideX = layout.resourcesX - top.inset + side.x;
+            // 白天首格给设置，功能按钮在下一格；无设置的阶段由功能按钮占首格。
+            const step = side.size + side.gap, menuY = layout.leftControlsY + (s.phase === "DAY" ? step : 0);
             const layer = this.node.addChild(new Laya.Sprite());
             layer.name = "SideMenuLayer";
             layer.zOrder = 1;
             layer.mouseEnabled = true;
             if (revealingFeature && !rightEntries.some(entry => entry.name === revealingFeature)) this.sideExpanded = true;
-            const menu = this.sideMenu = this.sideButton(layer, this.sideExpanded ? "收起" : "功能", sideX, layout.leftControlsY,
+            const menu = this.sideMenu = this.sideButton(layer, this.sideExpanded ? "收起" : "功能", sideX, menuY,
                 side, this.sideExpanded ? "icon_feature_collapse" : "icon_feature_menu", "regular", () => {
                     this.sideExpanded = !this.sideExpanded;
                     this.refresh();
                 });
             menu.name = "SideMenuToggle";
+            if (s.phase === "DAY")
+                this.sideButton(layer, "设置", sideX, layout.leftControlsY, side, "icon_settings", "regular",
+                    () => this.panels.open({ type: "settings" }));
             // 保持按钮原尺寸和固定行距，短屏的末项可以越过城墙位置。
-            const column = layer.addChild(new Laya.Sprite()).pos(sideX, railY);
+            const column = layer.addChild(new Laya.Sprite()).pos(sideX, menuY + step);
             column.name = "SideMenuColumn";
             column.visible = column.mouseEnabled = this.sideExpanded;
             const rightColumn = layer.addChild(new Laya.Sprite()).pos(LAYOUT.width - right.right - right.size - layout.rightInset,
-                layout.rightControlsY + right.size + right.gap);
+                layout.rightControlsY);
             rightColumn.name = RIGHT_FEATURE_COLUMN;
-            if (showTest) {
-                const test = this.sideButton(column, "测试", 0, 0, side, "icon_factory_wrench", "system", () => this.panels.open({ type: "testTools" }), !blocked);
-                test.name = "TestJumpButton";
-            }
-            let leftSlot = testSlots, rightSlot = 0;
+            let leftSlot = 0, rightSlot = 0;
             unlocked.forEach(entry => {
                 const onRight = rightEntries.some(rightEntry => rightEntry === entry);
                 const spec = onRight ? right : side;
@@ -207,11 +201,18 @@ export class GameHud {
                     this.tacticBadge = this.ui.actionBadge(b, "TacticActionHint", dot);
                 if (entry.panel === "dailyTasks" && !blocked && dailyTasksClaimable(s, this.game.taskDate))
                     this.ui.actionBadge(b, "DailyTasksActionHint", dot);
-                if (entry.panel === "chickenStreak" && !blocked && s.phase === "DAY" && s.chickenStreak && s.chickenStreak.wins === s.chickenStreak.target)
-                    this.ui.actionBadge(b, "ChickenStreakChestHint", dot);
-                if (entry.panel === "xuyongExpress" && !blocked && s.phase === "DAY" && s.xuyongExpress &&
-                    (s.xuyongExpress.orders > 0 || s.xuyongExpress.delivered === FEATURE_EXPRESS.ordersPerBonus))
-                    this.ui.actionBadge(b, "XuyongExpressOrderHint", dot);
+                if (b.visible && !blocked && s.phase === "DAY") {
+                    const streak = s.chickenStreak, express = s.xuyongExpress;
+                    if (entry.panel === "laohu521" && !this.panels.guideSeen(ACTIVITY_VISIT.laohu521))
+                        this.ui.actionBadge(b, "Laohu521VisitHint", dot);
+                    if (entry.panel === "chickenStreak" &&
+                        (streak && !streak.failed && streak.wins === streak.target || !this.panels.guideSeen(ACTIVITY_VISIT.chickenStreak)))
+                        this.ui.actionBadge(b, "ChickenStreakChestHint", dot);
+                    if (entry.panel === "xuyongExpress" &&
+                        (express && (express.orders > 0 || express.delivered === FEATURE_EXPRESS.ordersPerBonus) ||
+                            !this.panels.guideSeen(ACTIVITY_VISIT.xuyongExpress)))
+                        this.ui.actionBadge(b, "XuyongExpressOrderHint", dot);
+                }
                 if ((entry.panel === "shop" || entry.panel === "backpack") && itemHints[entry.panel])
                     this.ui.actionBadge(b, `ActionHint:${entry.panel}`, dot);
                 if (!onRight && !this.sideExpanded && b.visible && !this.sideMenuBadge &&
@@ -219,6 +220,14 @@ export class GameHud {
                         (entry.panel === "shop" || entry.panel === "backpack") && itemHints[entry.panel]))
                     this.sideMenuBadge = this.ui.actionBadge(menu, "SideMenuActionHint", dot);
             });
+            if (showTest) {
+                const testY = leftSlot * step;
+                // 短屏将仅开发可见的测试按钮放在末项旁边，给底栏的守村奖励腾出空间。
+                const fits = column.y + testY + side.size <= bottomY;
+                const test = this.sideButton(column, "测试", fits ? 0 : step, fits ? testY : testY - step,
+                    side, "icon_factory_wrench", "system", () => this.panels.open({ type: "testTools" }), !blocked);
+                test.name = "TestJumpButton";
+            }
         }
         const gate = battle ? battle.effectiveGate : s.gate, gateAnchor = anchors.gateAnchor();
         this.gateAnchorY = gateAnchor.y;
@@ -437,7 +446,6 @@ export class GameHud {
         box.visible = effects.length > 0;
         const { width, titleHeight, rowHeight, columns, cell, icon } = NIGHT_EFFECTS;
         const height = titleHeight + Math.ceil(effects.length / columns) * rowHeight + 5;
-        if (this.settings) this.settings.y = box.visible ? box.y + height + HUD.settings.gap : box.y;
         if (!box.visible) return;
         box.size(width, height);
         box.graphics.drawRoundRect(0, 0, width, height, 15, 15, 15, 15, C.paper, C.lockedRim, 3);

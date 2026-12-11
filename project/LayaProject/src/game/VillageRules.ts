@@ -1,3 +1,4 @@
+import { MAGUOCHENG } from "../config/MaguochengHeroConfig";
 import { HANDA } from "../config/HandaHeroConfig";
 import { depletedTowerAmmo, initialAmmoSupply } from "./AmmoSupply";
 import { MENGZHAOYI, MENGZHAOYI_TOTEM } from "../config/MengzhaoyiHeroConfig";
@@ -441,6 +442,7 @@ export function applyCommand(s: GameState, c: Command) {
                     if (id === LONGLONG.actorId) s.night.longlongDance = LONGLONG_DANCE.rule;
                     if (id === ZHOUBO.actorId) s.night.zhouboDemon = ZHOUBO_DEMON.rule;
                     if (id === HANDA.actorId) s.night.handa = HANDA.rule;
+                    if (id === MAGUOCHENG.actorId) s.night.maguochengCombat = MAGUOCHENG.slam.rule;
                     if (id === MINGBO.actorId) s.night.mingboCoins = MINGBO.coins.rule;
                     if (id === MENGZHAOYI.actorId) s.night.mengzhaoyiTotem = MENGZHAOYI_TOTEM.placementRule;
                     if (id === XUCHAO.actorId) s.night.xuchao = {

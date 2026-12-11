@@ -1,3 +1,6 @@
+import { XUYONG_EXPRESS } from "../../config/XuyongExpressConfig";
+import type { GuideTrack } from "../../storage/VillageGuides";
+
 /** 说明书与开村操作顺序一致。弱提示由实际可操作状态触发。 */
 export const STARTER_LESSONS = [
     { title: "完成开局首抽", text: "到商城完成第一次单抽，一次领齐英雄卡、淡紫儿技能和战技。" },
@@ -7,6 +10,20 @@ export const STARTER_LESSONS = [
 ] as const;
 
 export type StarterTarget = "start" | "families" | "factory" | "tower" | "tactics" | "build" | "people";
+
+/** 首次查看只清入口提示，活动待办继续按已保存的进度计算。 */
+export const ACTIVITY_VISIT = {
+    laohu521: "game521Visit", chickenStreak: "chickenStreakVisit", xuyongExpress: "expressVisit"
+} as const satisfies Record<string, GuideTrack>;
+
+/** 引导金额和概率读取活动规则，币值在引导卡片里用统一图标显示。 */
+export const EXPRESS_GUIDE = {
+    unlock: { text: "守村时点青绿餐盒拾取。守住这一波，就能把外卖带回村。", nearTarget: true },
+    pickup: "点餐盒拾取",
+    send: { text: "点「送一单」消耗 1 份外卖。", coins: `小费 +${XUYONG_EXPRESS.tipCoins}` },
+    claim: { text: `送满 ${XUYONG_EXPRESS.ordersPerBonus} 单，领取终极提成。\n${XUYONG_EXPRESS.bonus.percent}% 概率加送 ${XUYONG_EXPRESS.bonus.count} 张旭勇卡。`,
+        coins: `提成 +${XUYONG_EXPRESS.bonusCoins}` }
+} as const;
 
 export const VILLAGE_TIPS = {
     firstNight: "三项能力都准备好了。\n点「开始守村」看本波来敌，\n准备好再出战。",

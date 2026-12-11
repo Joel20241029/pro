@@ -2,6 +2,7 @@ import { HANDA } from "../../config/HandaHeroConfig";
 import { MENGZHAOYI } from "../../config/MengzhaoyiHeroConfig";
 import { LONGLONG } from "../../config/LonglongHeroConfig";
 import { MINGBO } from "../../config/MingboHeroConfig";
+import { MAGUOCHENG } from "../../config/MaguochengHeroConfig";
 import { ZHOUBO } from "../../config/ZhouboHeroConfig";
 import { HERO_CARD_ROSTER, heroFullPortrait } from "../../config/HeroCardConfig";
 import { HERO, SONGLEI } from "../../config/HeroConfig";
@@ -23,7 +24,9 @@ const CARD_HEAD_HEIGHT: Readonly<Record<string, number>> = {
     [HERO.portrait]: 120 / 144, [DELIVERY_HERO.portrait]: 94 / 169, [SONGLEI.portrait]: 94 / 170,
     [ZHAO.portrait]: 94 / 180, [ERNAN.portrait]: 102 / 180, [ZHAIYI.portrait]: 98 / 180,
     [ERBAI.portrait]: 92 / 180, [XUCHAO.portrait]: 60 / 98, [LONGLONG.portrait]: 60 / 98,
-    [ZHOUBO.portrait]: 53 / 96, [MINGBO.portrait]: 108 / 180, [MENGZHAOYI.portrait]: 58 / 100, [HANDA.portrait]: 59 / 95
+    [ZHOUBO.portrait]: 53 / 96, [MINGBO.portrait]: 108 / 180, [MENGZHAOYI.portrait]: 58 / 100, [HANDA.portrait]: 59 / 95,
+    // 马国成卡图只取头和少量领口，按源图头顶至下颌的 116 像素计算裁剪。
+    [MAGUOCHENG.portrait]: 116 / 128
 };
 
 export function cardDrawArt(s: GameState, id: CardId) {

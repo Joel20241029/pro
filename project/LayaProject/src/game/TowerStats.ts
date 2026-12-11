@@ -20,7 +20,7 @@ export function towerStats(s: GameState, kind: TowerKind, level: number, p?: Per
     const t = balance?.ammo[kind] ?? TOWERS[kind];
     const { speed, strength, quality } = towerOperatorStats(p, s.wave?.rhythm);
     const straight = isStraightNight(s.wave?.rhythm);
-    const range = balance || kind === "PIERCE" || kind === "PEA" ? t.range : usesExpandedDefense(s) ? EXPANDED_DEFENSE.range[kind] : t.range + (straight ? STRAIGHT_NIGHT.towerRangeBonus : 0);
+    const range = balance || kind === "PIERCE" || kind === "PEA" || kind === "STARFRUIT" ? t.range : usesExpandedDefense(s) ? EXPANDED_DEFENSE.range[kind] : t.range + (straight ? STRAIGHT_NIGHT.towerRangeBonus : 0);
     const slow = kind === "SLOW" ? balance?.slow ?? COMBAT.slowBase : 0;
     const interval = straight ? t.interval / STRAIGHT_NIGHT.towerFireRate : s.wave?.rhythm === WAVE_RHYTHM.fixed ? t.interval / FIXED_NIGHT.towerFireRate : t.interval;
     const n = level - 1;

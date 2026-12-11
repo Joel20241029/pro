@@ -22,7 +22,7 @@ export type FieldSlowZone = {
 export function fieldThreat(road: BattleRoad, target: HeroTarget, tick: number, thawAt: number, gateDamage: number,
     dance?: HeroDance, slowZone?: FieldSlowZone): FieldThreat {
     const { enemy } = target;
-    const stoppedUntil = Math.max(thawAt, enemy.paralyzedUntil ?? tick, enemy.nanlou?.stoppedThrough ?? tick,
+    const stoppedUntil = Math.max(thawAt, enemy.paralyzedUntil ?? tick, enemy.maguochengStunnedUntil ?? tick, enemy.nanlou?.stoppedThrough ?? tick,
         enemy.princess?.stoppedThrough ?? tick, enemy.stump?.stoppedThrough ?? tick,
         enemy.floatface?.stoppedThrough ?? tick, enemy.tractor?.stoppedThrough ?? tick, enemy.rabbitLandingThrough ?? tick);
     const activeCharge = enemy.lizardCharge;
@@ -38,7 +38,7 @@ export function fieldThreat(road: BattleRoad, target: HeroTarget, tick: number, 
         enemy.deliverySlowUntil ?? tick, enemy.deliveryRushSlowUntil ?? tick, dance?.startsAt ?? tick, dance?.endsAt ?? tick,
         zone?.start ?? tick, zone?.end ?? tick, charge?.dash ?? tick, charge?.end ?? tick])].filter(t => t > tick).sort((a, b) => a - b);
     const segments: { from: number; until: number; progress: number; step: number }[] = [];
-    let progress = enemy.progress, gateTick = progress >= road.length ? Math.max(tick, enemy.paralyzedUntil ?? tick) : Infinity;
+    let progress = enemy.progress, gateTick = progress >= road.length ? Math.max(tick, enemy.paralyzedUntil ?? tick, enemy.maguochengStunnedUntil ?? tick) : Infinity;
     for (const [index, first] of boundaries.entries()) {
         const boundary = boundaries[index + 1] ?? Infinity;
         for (let from = first; from < boundary;) {

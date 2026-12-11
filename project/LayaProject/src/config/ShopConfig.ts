@@ -1,5 +1,5 @@
 import { CARD_DRAW } from "./CardDrawConfig";
-import { AMMO_SUPPLY, TOWER_AMMO, type PaidAmmo } from "./DefenseConfig";
+import { AMMO_SUPPLY, STARFRUIT_WHEEL, TOWER_AMMO, type PaidAmmo } from "./DefenseConfig";
 import { PATROL } from "./PatrolConfig";
 import { BATTLE_BALANCE } from "./BattleBalanceConfig";
 
@@ -20,6 +20,7 @@ export const ITEMS = {
     ice_ammo: { name: TOWER_AMMO.SLOW.name, description: `爆开黏液减速。每组可供全村石炮塔使用 ${AMMO_SUPPLY.pack} 场。`, icon: TOWER_AMMO.SLOW.icon },
     bamboo_ammo: { name: TOWER_AMMO.PIERCE.name, description: `直线贯穿最多 3 只怪物。每组可用 ${AMMO_SUPPLY.pack} 场。`, icon: TOWER_AMMO.PIERCE.icon },
     pea_ammo: { name: TOWER_AMMO.PEA.name, description: `每轮有 20% 概率连发 3 枚。每组可用 ${AMMO_SUPPLY.pack} 场。`, icon: TOWER_AMMO.PEA.icon },
+    starfruit_ammo: { name: TOWER_AMMO.STARFRUIT.name, description: `命中有 ${STARFRUIT_WHEEL.chance}% 概率落下杨桃轮，转 ${STARFRUIT_WHEEL.pulseSeconds * STARFRUIT_WHEEL.pulses} 秒，每 ${STARFRUIT_WHEEL.pulseSeconds} 秒攻击附近怪物。全村最多同时 ${STARFRUIT_WHEEL.maxActive} 个，每组 ${AMMO_SUPPLY.pack} 场。`, icon: TOWER_AMMO.STARFRUIT.icon },
     gate_kit: { name: "修门工具", description: "使用后修复一次城门耐久", icon: "icon_build" },
     patrol_ration: { name: "靓哥的底线", description: `下次使用「${PATROL.spin.name}」出战时，砸地伤害 +${Math.round((BATTLE_BALANCE.patrol.spin.ration - 1) * 100)}%`, icon: "icon_liang_briefs" },
     liang_indulgence: { name: "靓哥的放纵", description: `下次使用「${PATROL.spin.name}」出战时，砸地半径 +${Math.round((BATTLE_BALANCE.patrol.spin.wideImpact - 1) * 100)}%`, icon: "icon_liang_bra" },
@@ -56,5 +57,6 @@ export type PatrolItemId = typeof PATROL_RATION.id | typeof LIANG_INDULGENCE.id;
 export const ICE_AMMO_OFFER = { id: "ice_ammo", ammo: "SLOW", coins: BATTLE_BALANCE.economy.ammoUnlock.SLOW } as const;
 export const BAMBOO_AMMO_OFFER = { id: "bamboo_ammo", ammo: "PIERCE", coins: BATTLE_BALANCE.economy.ammoUnlock.PIERCE } as const;
 export const PEA_AMMO_OFFER = { id: "pea_ammo", ammo: "PEA", coins: BATTLE_BALANCE.economy.ammoUnlock.PEA } as const;
+export const STARFRUIT_AMMO_OFFER = { id: "starfruit_ammo", ammo: "STARFRUIT", coins: BATTLE_BALANCE.economy.ammoUnlock.STARFRUIT } as const;
 /** 按商品上架顺序陈列，详情显示配置的传闻。道具下架后，背包仍按 ITEMS 识别。 */
-export const SHOP_PRODUCTS: readonly { readonly id: ItemId; readonly coins: number; readonly ammo?: PaidAmmo; readonly lore?: string }[] = [LIANG_ESSENCE, PATROL_RATION, LIANG_INDULGENCE, YUEXIU_DICE, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER];
+export const SHOP_PRODUCTS: readonly { readonly id: ItemId; readonly coins: number; readonly ammo?: PaidAmmo; readonly lore?: string }[] = [LIANG_ESSENCE, PATROL_RATION, LIANG_INDULGENCE, YUEXIU_DICE, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER];

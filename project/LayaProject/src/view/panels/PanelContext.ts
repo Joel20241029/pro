@@ -15,7 +15,8 @@ import type { LaohuRound, LaohuReels } from "../../game/Laohu521";
 export type SpendDetails = {
     title: string;
     actionText: string;
-    image: string;
+    /** 只在标题隐藏身份时显示小头像，供玩家确认选中的对象。 */
+    image?: string;
     avatarOnly?: boolean;
     detail?: string;
     coins?: number;

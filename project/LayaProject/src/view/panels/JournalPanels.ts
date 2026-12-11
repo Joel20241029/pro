@@ -50,11 +50,10 @@ export function drawJournalPanel(ctx: PanelContext, s: GameState, p: Panel, avai
         return;
     }
     if (p.type === "restart") {
-        const footerY = 384, footerHeight = 78;
+        const footerY = 226, footerHeight = 78;
         const box = ctx.modal("确认重新开村", "", false, { width: 620, height: footerY + footerHeight + UI.action.bottom });
-        cardArt(ctx, box, "motion_house_body", 230, 118, 160);
-        ctx.ui.label(box, "当前村庄的全部进度将清空", 38, 280, 544, 31, C.red, true, 42).align = "center";
-        ctx.ui.label(box, "微信好友榜成绩保留", 38, 328, 544, 26, C.muted, false, 36).align = "center";
+        ctx.ui.label(box, "当前村庄的全部进度将清空", 38, 112, 544, 31, C.red, true, 45).align = "center";
+        ctx.ui.label(box, "微信好友榜成绩保留", 38, 164, 544, 26, C.muted, false, 39).align = "center";
         ctx.ui.button(box, "取消", 70, footerY, 180, () => p.back ? ctx.open(p.back, true) : ctx.close(), C.muted, footerHeight);
         ctx.ui.button(box, "确认重新开村", 274, footerY, 268, () => ctx.game.newVillage(), C.red, footerHeight);
         return;
@@ -125,26 +124,25 @@ export function drawJournalPanel(ctx: PanelContext, s: GameState, p: Panel, avai
         });
         return;
     }
-    const top = 118, rowHeight = 135, gap = 13, panelWidth = 620, cardWidth = panelWidth - 64;
+    const top = 118, rowHeight = 96, gap = 13, panelWidth = 620, cardWidth = panelWidth - 64;
     const showTest = ctx.game.testEntryEnabled && s.phase === "NIGHT";
     const box = ctx.modal("设置", "", true, { width: panelWidth, height: top + rowHeight * 3 + gap * 2 +
         (showTest ? rowHeight + gap : 0) + UI.action.bottom },
         "村落进度保存在本机。离开期间没有收益或损耗。好友榜同步最高守村纪录。");
     const settings = [
-        { icon: "icon_settings", title: "游戏声音", button: s.settings.music ? "游戏声音 · 开" : "游戏声音 · 关",
+        { icon: "icon_settings", button: s.settings.music ? "游戏声音 · 开" : "游戏声音 · 关",
             action: () => ctx.send({ type: "MUSIC", enabled: !s.settings.music }), color: s.settings.music ? C.gold : C.muted },
-        { icon: "icon_view", title: "玩法说明", button: "玩法说明",
+        { icon: "icon_view", button: "玩法说明",
             action: () => ctx.open({ type: "guide", tab: 0, back: p }), color: C.muted },
-        { icon: "motion_house_body", title: "从第一天开始", button: "重新开村…",
+        { icon: "motion_house_body", button: "重新开村…",
             action: () => ctx.open({ type: "restart", back: p }), color: C.red }
     ];
-    if (showTest) settings.push({ icon: "icon_settings", title: "测试工具", button: "打开测试",
+    if (showTest) settings.push({ icon: "icon_settings", button: "测试工具",
         action: () => ctx.open({ type: "testTools", back: p }), color: C.gold });
-    settings.forEach(({ icon, title, button, action, color }, i) => {
+    settings.forEach(({ icon, button, action, color }, i) => {
         const row = box.addChild(new Laya.Sprite()).pos(32, top + i * (rowHeight + gap)).size(cardWidth, rowHeight);
         ctx.art.panel(row, "panel_card", cardWidth, rowHeight);
-        cardArt(ctx, row, icon, 16, 10, 191, 115);
-        ctx.ui.label(row, title, 226, 12, cardWidth - 250, 31, C.ink, true, 42);
-        ctx.ui.button(row, button, 226, 59, cardWidth - 245, action, color, 57);
+        ctx.ui.image(row, icon, 23, 18, 60);
+        ctx.ui.button(row, button, 110, 17, cardWidth - 130, action, color, 62);
     });
 }

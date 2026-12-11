@@ -1,3 +1,4 @@
+import { MAGUOCHENG } from "./MaguochengHeroConfig";
 import { HANDA } from "./HandaHeroConfig";
 import { MENGZHAOYI } from "./MengzhaoyiHeroConfig";
 import { MINGBO } from "./MingboHeroConfig";
@@ -21,7 +22,8 @@ export const HERO_CARD_ROSTER = [
     { ...ZHOUBO, opensAfter: ZHOUBO.recruitment.waves },
     { ...MINGBO, opensAfter: MINGBO.recruitment.waves },
     { ...MENGZHAOYI, opensAfter: MENGZHAOYI.recruitment.waves },
-    { ...HANDA, opensAfter: HANDA.recruitment.waves }
+    { ...HANDA, opensAfter: HANDA.recruitment.waves },
+    { ...MAGUOCHENG, opensAfter: MAGUOCHENG.recruitment.waves }
 ] as const;
 
 /** 已解锁的英雄在需要完整形象的界面共用独立全身立绘。 */

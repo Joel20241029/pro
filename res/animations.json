@@ -3517,6 +3517,168 @@
       },
       "clock": "scene_visual_or_battle",
       "trimPolicy": "atlas_trim_restore_source_canvas"
+    },
+    {
+      "id": "hero_maguocheng_down_walk",
+      "frameIds": [
+        "hero_maguocheng_down_walk_0",
+        "hero_maguocheng_down_walk_1",
+        "hero_maguocheng_down_walk_2",
+        "hero_maguocheng_down_walk_3",
+        "hero_maguocheng_down_walk_4",
+        "hero_maguocheng_down_walk_5"
+      ],
+      "frameCount": 6,
+      "fps": 6,
+      "loop": true,
+      "restFrame": "hero_maguocheng_down_idle",
+      "category": "characters",
+      "mapping": "maguocheng",
+      "canvas": {
+        "w": 120,
+        "h": 132
+      },
+      "pivot": {
+        "x": 60,
+        "y": 110.39999999999999
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 43.199999999999996
+    },
+    {
+      "id": "hero_maguocheng_down_attack",
+      "frameIds": [
+        "hero_maguocheng_down_attack_0",
+        "hero_maguocheng_down_attack_1",
+        "hero_maguocheng_down_attack_2",
+        "hero_maguocheng_down_attack_3"
+      ],
+      "frameCount": 4,
+      "fps": 8,
+      "loop": false,
+      "restFrame": "hero_maguocheng_down_attack_3",
+      "category": "characters",
+      "mapping": "maguocheng",
+      "canvas": {
+        "w": 120,
+        "h": 132
+      },
+      "pivot": {
+        "x": 60,
+        "y": 110.39999999999999
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 1
+    },
+    {
+      "id": "hero_maguocheng_right_walk",
+      "frameIds": [
+        "hero_maguocheng_right_walk_0",
+        "hero_maguocheng_right_walk_1",
+        "hero_maguocheng_right_walk_2",
+        "hero_maguocheng_right_walk_3",
+        "hero_maguocheng_right_walk_4",
+        "hero_maguocheng_right_walk_5"
+      ],
+      "frameCount": 6,
+      "fps": 6,
+      "loop": true,
+      "restFrame": "hero_maguocheng_right_idle",
+      "category": "characters",
+      "mapping": "maguocheng",
+      "canvas": {
+        "w": 120,
+        "h": 132
+      },
+      "pivot": {
+        "x": 60,
+        "y": 110.39999999999999
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 43.199999999999996
+    },
+    {
+      "id": "hero_maguocheng_right_attack",
+      "frameIds": [
+        "hero_maguocheng_right_attack_0",
+        "hero_maguocheng_right_attack_1",
+        "hero_maguocheng_right_attack_2",
+        "hero_maguocheng_right_attack_3"
+      ],
+      "frameCount": 4,
+      "fps": 8,
+      "loop": false,
+      "restFrame": "hero_maguocheng_right_attack_3",
+      "category": "characters",
+      "mapping": "maguocheng",
+      "canvas": {
+        "w": 120,
+        "h": 132
+      },
+      "pivot": {
+        "x": 60,
+        "y": 110.39999999999999
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 1
+    },
+    {
+      "id": "hero_maguocheng_up_walk",
+      "frameIds": [
+        "hero_maguocheng_up_walk_0",
+        "hero_maguocheng_up_walk_1",
+        "hero_maguocheng_up_walk_2",
+        "hero_maguocheng_up_walk_3",
+        "hero_maguocheng_up_walk_4",
+        "hero_maguocheng_up_walk_5"
+      ],
+      "frameCount": 6,
+      "fps": 6,
+      "loop": true,
+      "restFrame": "hero_maguocheng_up_idle",
+      "category": "characters",
+      "mapping": "maguocheng",
+      "canvas": {
+        "w": 120,
+        "h": 132
+      },
+      "pivot": {
+        "x": 60,
+        "y": 110.39999999999999
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 43.199999999999996
+    },
+    {
+      "id": "hero_maguocheng_up_attack",
+      "frameIds": [
+        "hero_maguocheng_up_attack_0",
+        "hero_maguocheng_up_attack_1",
+        "hero_maguocheng_up_attack_2",
+        "hero_maguocheng_up_attack_3"
+      ],
+      "frameCount": 4,
+      "fps": 8,
+      "loop": false,
+      "restFrame": "hero_maguocheng_up_attack_3",
+      "category": "characters",
+      "mapping": "maguocheng",
+      "canvas": {
+        "w": 120,
+        "h": 132
+      },
+      "pivot": {
+        "x": 60,
+        "y": 110.39999999999999
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 1
     }
   ],
   "walkDirections": {
@@ -3643,6 +3805,24 @@
       },
       "LEFT": {
         "clip": "hero_handa_right_walk",
+        "mirror": true
+      }
+    },
+    "hero_maguocheng": {
+      "DOWN": {
+        "clip": "hero_maguocheng_down_walk",
+        "mirror": false
+      },
+      "RIGHT": {
+        "clip": "hero_maguocheng_right_walk",
+        "mirror": false
+      },
+      "UP": {
+        "clip": "hero_maguocheng_up_walk",
+        "mirror": false
+      },
+      "LEFT": {
+        "clip": "hero_maguocheng_right_walk",
         "mirror": true
       }
     }

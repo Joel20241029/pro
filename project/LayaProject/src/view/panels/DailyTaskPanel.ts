@@ -59,7 +59,7 @@ export function drawDailyTaskPanel(ctx: PanelContext, s: GameState, claim: (task
     const viewport = height - spec.top - spec.footer;
     const canClaim = s.phase === "DAY" && !actionHintsBlocked(ctx.game);
     const box = ctx.modal("每日任务", "", true, { width: UI.panelWidth, height },
-        `每日最多 ${DAILY_TASKS.limit} 项，道具奖励放入背包。本地时间 00:00 刷新，未领取的旧奖励失效。`);
+        `每日最多 ${DAILY_TASKS.limit} 项，道具奖励放入背包。刷新时，未领取的旧奖励失效。`);
     const panel = ctx.current, list = tasks.length && cards > viewport
         ? new ScrollList(spec.cardWidth + UI.scrollGutter, viewport, cards, panel?.scroll,
             offset => { if (panel) panel.scroll = offset; }) : null;

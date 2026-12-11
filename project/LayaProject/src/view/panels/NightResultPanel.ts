@@ -1,7 +1,6 @@
 import { FEATURE_WINS } from "../../config/DailyTaskConfig";
 import { nightRewardMultiplier } from "../../config/ShopConfig";
 import type { nightVictoryReward } from "../../game/VillageQueries";
-import { ScrollList } from "../ScrollList";
 import { C, UI } from "../UiTheme";
 import { SIDE_FEATURES } from "../config/TacticUiConfig";
 import { PanelContext } from "./PanelContext";
@@ -15,6 +14,21 @@ export type NightResult = ReturnType<typeof nightVictoryReward> & {
 
 /** 实际表现秒。落星完成后单独展示加成，延续预览中的先评级、再跳币节奏。 */
 const REVEAL = { dropStart: .29, drop: .16, gap: .23, bounce: .27, score: .14, count: .46, sparks: .44 } as const;
+/** 放大星星与底槽，预留落星回弹和底部评价牌的空间，单位为面板逻辑像素。 */
+const VICTORY_LAYOUT = {
+    regular: {
+        top: 151, footerGap: 15, collectHeight: 74, bottom: 30,
+        board: { height: 216, center: 90, spread: 151, middle: 140, side: 124, badgeY: 174, badgeH: 32, drop: 33 },
+        rewardGap: 16, totalCenter: 41, totalFont: 40, divider: 73, baseCenter: 100,
+        rowStart: 124, rowHeight: 37, bonusHeight: 61, patrolHeight: 50
+    },
+    compact: {
+        top: 147, footerGap: 12, collectHeight: 58, bottom: 22,
+        board: { height: 162, center: 65, spread: 144, middle: 114, side: 102, badgeY: 131, badgeH: 26, drop: 22 },
+        rewardGap: 12, totalCenter: 24, totalFont: 34, divider: 46, baseCenter: 62,
+        rowStart: 78, rowHeight: 26, bonusHeight: 44, patrolHeight: 34
+    }
+} as const;
 const easeOut = (progress: number) => 1 - (1 - Math.max(0, Math.min(1, progress))) ** 3;
 
 export function drawNightResult(ctx: PanelContext, result: NightResult, flying: boolean, collect: () => void, safeHeight: number) {
@@ -24,14 +38,22 @@ export function drawNightResult(ctx: PanelContext, result: NightResult, flying: 
     ];
     if (result.sewing) rows.push(["工厂追加", result.sewing]);
     if (result.boss) rows.push(["击败首领", result.boss]);
-    const top = 151, cardY = 244, rowHeight = 37, rowStart = 124;
-    const bonusY = rowStart + rows.length * rowHeight + 6, cardH = bonusY + 61;
+    const regular = VICTORY_LAYOUT.regular, margin = 24;
+    const regularHeight = regular.top + regular.board.height + regular.rewardGap + regular.rowStart +
+        rows.length * regular.rowHeight + 6 + regular.bonusHeight + (patrol ? 8 + regular.patrolHeight : 0) +
+        regular.footerGap + regular.collectHeight + regular.bottom;
+    const compact = regularHeight > safeHeight - margin;
+    const layout = compact ? VICTORY_LAYOUT.compact : regular;
+    const { top, footerGap, collectHeight, bottom, board, rowHeight, rowStart, totalCenter, baseCenter } = layout;
+    const cardY = board.height + layout.rewardGap;
+    const bonusY = rowStart + rows.length * rowHeight + 6, cardH = bonusY + layout.bonusHeight;
     const width = UI.contentWidth - 2 * UI.scrollGutter;
-    const patrolY = cardY + cardH + 8, content = patrol ? patrolY + 50 : cardY + cardH;
-    const collectHeight = 74, footerGap = 15, bottom = 30;
+    const patrolY = cardY + cardH + 8, content = patrol ? patrolY + layout.patrolHeight : cardY + cardH;
     const fixed = top + footerGap + collectHeight + bottom;
-    const viewport = Math.max(1, Math.min(content, safeHeight - 32 - fixed));
-    const box = ctx.modal("守村成功", `第 ${result.night} 波结算`, false, { width: UI.panelWidth, height: fixed + viewport });
+    // 紧凑布局仍需容纳多项奖励和巡防明细时，按可用高度等比收整正文。
+    const bodyScale = Math.min(1, Math.max(1, safeHeight - margin - fixed) / content);
+    const bodyHeight = content * bodyScale;
+    const box = ctx.modal("守村成功", `第 ${result.night} 波结算`, false, { width: UI.panelWidth, height: fixed + bodyHeight });
 
     const centerLine = (text: Laya.Text, center: number, align: "left" | "center" | "right" = "center") => {
         text.align = align; text.wordWrap = false; text.overflow = Laya.Text.SHRINK;
@@ -46,75 +68,61 @@ export function drawNightResult(ctx: PanelContext, result: NightResult, flying: 
     const close = ctx.ui.button(box, "×", UI.panelWidth - 28 - 52, 32, 52, collect, C.red, 52, !flying);
     centerButtonInk(close);
 
-    // 超短屏限定滚动区域，标题和操作固定。普通、滚动两种状态使用同一条面板中线。
-    const body = new Laya.Sprite().size(width, content);
+    const body = new Laya.Sprite().size(width, content).scale(bodyScale, bodyScale);
     body.name = "NightVictoryBody";
-    if (viewport < content) {
-        const scroll = new ScrollList(UI.contentWidth + UI.scrollGutter, viewport, content);
-        scroll.pos((UI.panelWidth - UI.contentWidth) / 2, top); box.addChild(scroll);
-        body.pos((UI.contentWidth - width) / 2, 0); scroll.content.addChild(body);
-        if (flying && viewport < cardY + 70) scroll.revealRow(cardY, 70);
-    } else {
-        body.pos((UI.panelWidth - width) / 2, top); box.addChild(body);
-    }
+    body.pos((UI.panelWidth - width * bodyScale) / 2, top); box.addChild(body);
 
-    const starBoard = new Laya.Sprite().size(width, 178);
+    const starBoard = new Laya.Sprite().size(width, board.height);
     starBoard.name = "NightVictoryStars";
     ctx.art.panel(starBoard, "panel_header_night", width, starBoard.height); body.addChild(starBoard);
-    const stars = [width / 2 - 134, width / 2, width / 2 + 134].map((x, i) => {
-        const size = i === 1 ? 102 : 91, y = 78;
+    const stars = [width / 2 - board.spread, width / 2, width / 2 + board.spread].map((x, i) => {
+        const size = i === 1 ? board.middle : board.side, y = board.center;
         ctx.ui.image(starBoard, "icon_victory_star_slot", x - size / 2, y - size / 2, size);
         const sparks = new Laya.Sprite().pos(x, y); starBoard.addChild(sparks);
         const star = ctx.ui.image(starBoard, "icon_victory_star", x, y, size);
         star.name = `NightVictoryStar${i + 1}`; star.pivot(size / 2, size / 2);
         return { star, sparks, y };
     });
-    const badge = new Laya.Sprite().pos((width - 144) / 2, 133).size(144, 32);
-    badge.graphics.drawRoundRect(0, 0, 144, 32, 11, 11, 11, 11, C.petal); starBoard.addChild(badge);
-    const grade = centerLine(ctx.ui.label(badge, "守村评价", 5, 0, 134, 24, C.ink, true, 32), 16);
+    const badge = new Laya.Sprite().pos((width - 144) / 2, board.badgeY).size(144, board.badgeH);
+    badge.graphics.drawRoundRect(0, 0, 144, board.badgeH, 11, 11, 11, 11, C.petal); starBoard.addChild(badge);
+    const badgeCenter = board.badgeH / 2;
+    const grade = centerLine(ctx.ui.label(badge, "守村评价", 5, 0, 134, 24, C.ink, true, board.badgeH), badgeCenter);
     grade.name = "NightVictoryGrade";
-
-    ctx.ui.image(body, "icon_night_shield", 16, 190, 36);
-    centerLine(ctx.ui.label(body, "城门耐久", 61, 186, 125, 26, C.ink, true, 44), 208, "left");
-    const barX = 196, barW = width - barX - 108;
-    body.graphics.drawRoundRect(barX, 198, barW, 20, 8, 8, 8, 8, C.trim);
-    if (result.gatePercent > 0) {
-        const fill = (barW - 4) * result.gatePercent / 100, radius = Math.min(6, fill / 2);
-        body.graphics.drawRoundRect(barX + 2, 200, fill, 16, radius, radius, radius, radius,
-            result.stars === 3 ? C.selection : C.actionLip);
-    }
-    centerLine(ctx.ui.label(body, `${result.gatePercent}%`, width - 97, 186, 77, 28, C.green, true, 44), 208, "right");
 
     const card = new Laya.Sprite().pos(0, cardY).size(width, cardH);
     card.name = "NightVictoryReward";
     ctx.art.panel(card, "panel_card", width, cardH); body.addChild(card);
     const inset = 28, valueX = 340, valueWidth = width - valueX - inset;
-    centerLine(ctx.ui.label(card, "本场获得", inset, 15, 242, 34, C.ink, true, 52), 41, "left");
-    const coins = ctx.ui.image(card, "icon_coin", valueX - 42, 21, 40);
-    const reward = centerLine(ctx.ui.label(card, `+${result.ordinaryTotal}`, valueX, 14, valueWidth, 40, C.green, true, 54), 41, "right");
+    const totalHeight = compact ? 40 : 54;
+    centerLine(ctx.ui.label(card, "本场获得", inset, 0, 242, compact ? 29 : 34, C.ink, true, totalHeight), totalCenter, "left");
+    const coinSize = compact ? 34 : 40;
+    const coins = ctx.ui.image(card, "icon_coin", valueX - 42, totalCenter - coinSize / 2, coinSize);
+    const reward = centerLine(ctx.ui.label(card, `+${result.ordinaryTotal}`, valueX, 0, valueWidth, layout.totalFont,
+        C.green, true, totalHeight), totalCenter, "right");
     reward.name = "NightVictoryTotal";
-    card.graphics.drawLine(inset, 73, width - inset, 73, C.trim, 1);
-    centerLine(ctx.ui.label(card, "基础结算", inset, 81, 280, 26, C.ink, true, 38), 100, "left");
-    centerLine(ctx.ui.label(card, String(result.ordinaryTotal), valueX, 81, valueWidth, 28, C.ink, true, 38), 100, "right");
+    card.graphics.drawLine(inset, layout.divider, width - inset, layout.divider, C.trim, 1);
+    const baseHeight = compact ? 28 : 38;
+    centerLine(ctx.ui.label(card, "奖励明细", inset, 0, 280, compact ? 24 : 26, C.ink, true, baseHeight), baseCenter, "left");
     rows.forEach(([label, amountEarned], i) => {
         const y = rowStart + i * rowHeight;
         centerLine(ctx.ui.label(card, label, inset + 14, y, valueX - inset - 26, 24, C.muted, false, rowHeight), y + rowHeight / 2, "left");
         centerLine(ctx.ui.label(card, String(amountEarned), valueX, y, valueWidth, 25, C.muted, false, rowHeight), y + rowHeight / 2, "right");
     });
     card.graphics.drawLine(inset, bonusY, width - inset, bonusY, C.trim, 1);
-    centerLine(ctx.ui.label(card, "星级加成", inset, bonusY + 10, 170, 26, C.ink, true, 37), bonusY + 28, "left");
-    const chip = new Laya.Sprite().pos(206, bonusY + 11).size(110, 34);
+    const bonusCenter = bonusY + (compact ? 22 : 28), chipHeight = compact ? 28 : 34;
+    centerLine(ctx.ui.label(card, "星级加成", inset, 0, 170, compact ? 24 : 26, C.ink, true, chipHeight), bonusCenter, "left");
+    const chip = new Laya.Sprite().pos(206, bonusCenter - chipHeight / 2).size(110, chipHeight);
     chip.graphics.drawRoundRect(0, 0, chip.width, chip.height, 10, 10, 10, 10, result.bonus ? C.fernArt : C.paper); card.addChild(chip);
-    centerLine(ctx.ui.label(chip, `×${result.multiplier.toFixed(2)}`, 6, 0, chip.width - 12, 24, C.green, true, 34), 17);
-    const bonus = centerLine(ctx.ui.label(card, `+${result.bonus}`, valueX, bonusY + 9, valueWidth, 28,
-        result.bonus ? C.green : C.muted, true, 38), bonusY + 28, "right");
+    centerLine(ctx.ui.label(chip, `×${result.multiplier.toFixed(2)}`, 6, 0, chip.width - 12, 24, C.green, true, chipHeight), chipHeight / 2);
+    const bonus = centerLine(ctx.ui.label(card, `+${result.bonus}`, valueX, 0, valueWidth, compact ? 24 : 28,
+        result.bonus ? C.green : C.muted, true, chipHeight), bonusCenter, "right");
     bonus.name = "NightVictoryBonus";
     const streakCoins = result.bonus && !flying
         ? Array.from({ length: 4 }, () => ctx.ui.image(card, "icon_coin", 0, 0, 22)) : [];
 
     if (patrol) centerLine(ctx.ui.label(body, `淡紫儿出征 ${patrol.deployments} 人次 · 击败 ${patrol.kills} 名来敌`,
-        10, patrolY, width - 20, 25, C.muted, true, 44), patrolY + 22);
-    centerButtonInk(ctx.ui.centerButton(box, flying ? "正在收下…" : "收下", top + viewport + footerGap, collect,
+        10, patrolY, width - 20, 25, C.muted, true, layout.patrolHeight), patrolY + layout.patrolHeight / 2);
+    centerButtonInk(ctx.ui.centerButton(box, flying ? "正在收下…" : "收下", top + bodyHeight + footerGap, collect,
         C.gold, !flying, UI.action.width, collectHeight));
 
     const lastStamp = REVEAL.dropStart + REVEAL.drop + (result.stars - 1) * REVEAL.gap;
@@ -129,9 +137,9 @@ export function drawNightResult(ctx: PanelContext, result: NightResult, flying: 
             if (!star.visible) return;
             const fall = easeOut((age + REVEAL.drop) / REVEAL.drop), settle = Math.max(0, age) / REVEAL.bounce;
             const scale = age < 0 ? .76 + .24 * fall : 1 + .17 * Math.sin(settle * 8) * Math.max(0, 1 - settle);
-            star.y = y - 33 * (1 - fall); star.scale(scale, scale); star.alpha = fall;
+            star.y = y - board.drop * (1 - fall); star.scale(scale, scale); star.alpha = fall;
             if (!sparks.visible) return;
-            const progress = age / REVEAL.sparks, radius = 46 + 21 * easeOut(progress);
+            const progress = age / REVEAL.sparks, radius = star.width / 2 - 5 + 17 * easeOut(progress);
             sparks.alpha = (1 - progress) ** 2;
             sparks.graphics.clear();
             sparks.graphics.drawCircle(0, 0, radius, null, C.petal, 2);
@@ -143,12 +151,12 @@ export function drawNightResult(ctx: PanelContext, result: NightResult, flying: 
         });
         const revealed = time >= bonusStart;
         const gradeText = revealed ? `${result.stars} 星` : "守村评价";
-        if (grade.text !== gradeText) { grade.text = gradeText; centerLine(grade, 16); }
+        if (grade.text !== gradeText) { grade.text = gradeText; centerLine(grade, badgeCenter); }
         chip.visible = bonus.visible = revealed;
         const increment = Math.round(result.bonus * easeOut((time - bonusStart) / REVEAL.count));
         const bonusText = `+${increment}`, totalText = `+${result.ordinaryTotal + increment}`;
-        if (bonus.text !== bonusText) { bonus.text = bonusText; centerLine(bonus, bonusY + 28, "right"); }
-        if (reward.text !== totalText) { reward.text = totalText; centerLine(reward, 41, "right"); }
+        if (bonus.text !== bonusText) { bonus.text = bonusText; centerLine(bonus, bonusCenter, "right"); }
+        if (reward.text !== totalText) { reward.text = totalText; centerLine(reward, totalCenter, "right"); }
         // 金币贴着数字的可见左侧，右端保持同一条金额对齐线。
         coins.x = Math.max(valueX - coins.width - 8, valueX + valueWidth - Math.ceil(reward.textWidth) - coins.width - 9);
         streakCoins.forEach((coin, i) => {
@@ -156,7 +164,7 @@ export function drawNightResult(ctx: PanelContext, result: NightResult, flying: 
             coin.visible = progress > 0 && progress < 1;
             if (!coin.visible) return;
             coin.pos(246 + (coins.x + 9 - 246) * progress + i * 9 * (1 - progress),
-                bonusY * (1 - progress) + 27 * progress - 36 * Math.sin(Math.PI * progress));
+                bonusY * (1 - progress) + (coins.y + 6) * progress - (compact ? 24 : 36) * Math.sin(Math.PI * progress));
             coin.alpha = Math.sin(Math.PI * progress) ** .45;
         });
         return time < end;

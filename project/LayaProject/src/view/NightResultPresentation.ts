@@ -17,7 +17,7 @@ import { PanelContext } from "./panels/PanelContext";
 
 /** 实时表现秒。首解锁先让玩家看清功能，再依次飞向左侧，落点稍微放大后回稳。 */
 const MOTION = {
-    // 收下与新战技采用同样的加速放大、短停与曲线飞行，时间为实际表现秒。
+    // 道具和新战技保留加速放大、短停与曲线飞行，时间为实际表现秒。
     grow: .24, hold: .14, flight: .42, collectTail: .08,
     // 对应 1.0.34 的峰值约 96 和 122 像素的约 3.3 倍。
     gainPeak: 315, tacticPeak: 403,
@@ -25,10 +25,11 @@ const MOTION = {
     featureSize: 84
 } as const;
 const RAISED_FLIGHT_SECONDS = MOTION.grow + MOTION.hold + MOTION.flight;
-/** 本地飞币表现。普通结算用四枚，二百三连用八枚；两档共用同一钱包落点。 */
-const LAOHU_FLIGHT = { firstSlot: SIDE_FEATURES.length, normal: 4, jackpot: 8, size: 68, stagger: .065, travel: .58, tail: .45 } as const;
-const laohuCoinArrival = (count: number) => LAOHU_FLIGHT.travel + (count - 1) * LAOHU_FLIGHT.stagger;
+/** 沿用 521 的金币簇。普通奖励四枚，大奖八枚，所有尔币飞向同一个资源栏落点。 */
+const COIN_FLIGHT = { firstSlot: SIDE_FEATURES.length, normal: 4, jackpot: 8, size: 68, stagger: .065, travel: .58, tail: .45 } as const;
+const coinArrival = (count: number) => COIN_FLIGHT.travel + (count - 1) * COIN_FLIGHT.stagger;
 type FlightPoint = { x: number; y: number; size: number };
+type CoinFlight = { source: FlightPoint; coins: number; count: number; elapsed: number };
 type RewardFlight = { icon: string; source: FlightPoint; raised: FlightPoint; elapsed: number | null };
 type DailyFlight = RewardFlight & { kind: TaskKind; date: string };
 type Stage = "impact" | "summary" | "collect" | "unlock" | "tactic";
@@ -41,9 +42,10 @@ export class NightResultPresentation {
     private result: NightResult | null = null;
     private featureUnlock = -1;
     private dailyFlight: DailyFlight | null = null;
-    private laohuFlight: { source: FlightPoint; coins: number; count: number; elapsed: number } | null = null;
-    private laohuLanding = new Laya.Sprite();
-    private laohuAmount?: Laya.Sprite;
+    private coinFlights: CoinFlight[] = [];
+    private victoryFlight: CoinFlight | null = null;
+    private coinLanding = new Laya.Sprite();
+    private coinAmount?: Laya.Sprite;
     private newTactic: TacticDefinition | null = null;
     private phase: Stage | null = null;
     private elapsed = 0;
@@ -59,21 +61,23 @@ export class NightResultPresentation {
     }
     get revealingTactic() { return this.newTactic !== null; }
     get playingFinalImpact() { return this.phase === "impact"; }
-    get laohuFlyingCoins() {
-        const flight = this.laohuFlight;
-        return flight && flight.elapsed < laohuCoinArrival(flight.count) ? flight.coins : 0;
+    get heldCoins() {
+        const pendingVictory = !this.victoryFlight && this.result &&
+            (this.phase === "impact" || this.phase === "summary" || this.phase === "collect") ? this.result.total : 0;
+        return this.coinFlights.reduce((sum, flight) => sum + (flight.elapsed < coinArrival(flight.count) ? flight.coins : 0), pendingVictory);
     }
 
     constructor(private ui: UiWidgets, private hud: GameHud, private refresh: () => void) {
         this.layer.name = "NightFlights"; this.layer.mouseEnabled = false;
-        this.laohuLanding.name = "LaohuCoinLanding";
-        this.laohuLanding.mouseEnabled = this.laohuLanding.visible = false;
-        this.layer.addChild(this.laohuLanding);
+        this.coinLanding.name = "CoinLanding";
+        this.coinLanding.mouseEnabled = this.coinLanding.visible = false;
+        this.layer.addChild(this.coinLanding);
     }
 
     reset() {
         this.dailyFlight = null;
-        this.laohuFlight = null;
+        this.coinFlights = [];
+        this.victoryFlight = null;
         this.featureUnlock = -1;
         this.shownResults = new WeakSet(); this.result = null; this.phase = null; this.box = null; this.sources = []; this.newTactic = null;
         this.summaryMotion = null;
@@ -91,7 +95,7 @@ export class NightResultPresentation {
         const battle = game.presentationBattle;
         if (!s || game.battle || game.saves.pending || !battle?.outcome || this.shownResults.has(battle) || battle.base.run !== s.run) return;
         const patrolImpact = patrolImpactPlaying || battle.feedback.some(event => event.type === "patrol" || event.type === "deliveryHit" || event.type === "zhaoFall" || event.type === "zhaoHit" || event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "erbaiHit" || event.type === "mingboHit" ||
-            event.type === "handaHit" || event.type === "mengzhaoyiHit" || event.type === "laotanerHit" || (event.type === "xuchaoHit" && event.source === "summon"));
+            event.type === "handaHit" || event.type === "mengzhaoyiHit" || event.type === "maguochengHit" || event.type === "laotanerHit" || (event.type === "xuchaoHit" && event.source === "summon"));
         if (battle.outcome === "LOSE") {
             if (s.phase !== "GAME_OVER" || !patrolImpact) return;
             this.shownResults.add(battle);
@@ -128,9 +132,11 @@ export class NightResultPresentation {
         if (this.dailyFlight?.elapsed === null && !game.saves.pending) this.dailyFlight = null;
     }
 
-    collectLaohuCoins(icon: Laya.Sprite, coins: number, jackpot: boolean) {
-        if (!this.hud.coinIcon) return;
-        this.laohuFlight = { source: this.center(icon), coins, count: jackpot ? LAOHU_FLIGHT.jackpot : LAOHU_FLIGHT.normal, elapsed: 0 };
+    collectCoins(icon: Laya.Sprite, coins: number, jackpot = false) {
+        if (coins <= 0 || !this.hud.coinIcon) return null;
+        const flight = { source: this.center(icon), coins, count: jackpot ? COIN_FLIGHT.jackpot : COIN_FLIGHT.normal, elapsed: 0 };
+        this.coinFlights.push(flight);
+        return flight;
     }
 
     draw(ctx: PanelContext, safeHeight: number): boolean {
@@ -154,7 +160,10 @@ export class NightResultPresentation {
 
     advance(seconds: number, patrolImpactPlaying = false, enemyDeathsPlaying = false, fieldLootPlaying = false, projectilesPlaying = false) {
         this.hideFlights();
-        this.advanceLaohuCoins(seconds);
+        // 等结算面板完成布局，再从可见的币图标发射。短屏面板绘制时已滚到领奖行。
+        if (this.phase === "collect" && !this.victoryFlight && this.box?.displayedInStage && this.box.mouseEnabled)
+            this.victoryFlight = this.collectCoins(this.sources[0], this.result!.total);
+        this.advanceCoins(seconds);
         const reward = this.dailyFlight;
         if (reward && reward.elapsed !== null) {
             const target = this.hud.featureTarget("BackpackButton");
@@ -180,11 +189,9 @@ export class NightResultPresentation {
         }
         this.elapsed += seconds;
         if (this.phase === "collect") {
-            const target = this.hud.coinIcon;
-            const sequenceSeconds = this.result!.total > 0 && target ? RAISED_FLIGHT_SECONDS : 0;
-            if (target && this.elapsed < sequenceSeconds)
-                this.raisedFlight(0, "icon_coin", this.center(this.sources[0]), target, this.center(this.box!), MOTION.gainPeak, this.elapsed);
-            if (this.elapsed >= sequenceSeconds + MOTION.collectTail)
+            const flight = this.victoryFlight;
+            const tail = flight ? flight.elapsed - coinArrival(flight.count) : this.elapsed;
+            if (tail >= MOTION.collectTail)
                 this.next(this.featureUnlock >= 0 ? "unlock" : this.newTactic ? "tactic" : null);
             return;
         }
@@ -222,6 +229,7 @@ export class NightResultPresentation {
 
     private next(phase: Stage | null) {
         if (this.phase === "unlock") this.shownFeatures = SIDE_FEATURES.length;
+        if (this.phase === "collect") this.victoryFlight = null;
         this.phase = phase; this.elapsed = 0;
         this.hideFlights(); this.box = null; this.sources = []; this.summaryMotion = null;
         if (phase === null) { this.result = null; this.newTactic = null; }
@@ -273,54 +281,70 @@ export class NightResultPresentation {
         tile.scale(scale, scale);
     }
 
-    private advanceLaohuCoins(seconds: number) {
-        const flight = this.laohuFlight;
-        if (!flight || !this.hud.coinIcon) return;
-        const end = laohuCoinArrival(flight.count), before = flight.elapsed;
-        flight.elapsed += seconds;
-        if (before < end && flight.elapsed >= end) this.refresh();
-        const target = this.center(this.hud.coinIcon);
-        for (let i = 0; i < flight.count; i++) {
-            const age = flight.elapsed - i * LAOHU_FLIGHT.stagger;
-            if (age < 0 || age >= LAOHU_FLIGHT.travel) continue;
-            const t = age / LAOHU_FLIGHT.travel, travel = t * t * (3 - 2 * t);
-            const tile = this.tile(LAOHU_FLIGHT.firstSlot + i, "icon_coin", LAOHU_FLIGHT.size);
-            this.curve(tile, flight.source, target, travel, (i % 4 - 1.5) * .54);
-            const swell = Math.sin(Math.PI * t);
-            const endpointSize = flight.source.size + (target.size - flight.source.size) * t;
-            const size = (endpointSize + (LAOHU_FLIGHT.size - endpointSize) * swell) / LAOHU_FLIGHT.size;
-            tile.scale(size, size);
-            tile.rotation = (i % 2 ? 1 : -1) * 21 * Math.sin(Math.PI * t);
+    private advanceCoins(seconds: number) {
+        if (!this.coinFlights.length) return;
+        let arrived = false;
+        this.coinFlights = this.coinFlights.filter(flight => {
+            const end = coinArrival(flight.count), before = flight.elapsed;
+            flight.elapsed += seconds;
+            if (before < end && flight.elapsed >= end) arrived = true;
+            return flight.elapsed < end + COIN_FLIGHT.tail;
+        });
+        if (arrived) this.refresh();
+        const icon = this.hud.coinIcon;
+        if (!icon || !this.coinFlights.length) return;
+        const target = this.center(icon);
+        let slot = COIN_FLIGHT.firstSlot, landed: CoinFlight | undefined, arriving: CoinFlight | undefined;
+        let shortestTail: number = COIN_FLIGHT.tail;
+        for (const flight of this.coinFlights) {
+            for (let i = 0; i < flight.count; i++, slot++) {
+                const age = flight.elapsed - i * COIN_FLIGHT.stagger;
+                if (age < 0 || age >= COIN_FLIGHT.travel) continue;
+                const t = age / COIN_FLIGHT.travel, travel = t * t * (3 - 2 * t);
+                const tile = this.tile(slot, "icon_coin", COIN_FLIGHT.size);
+                this.curve(tile, flight.source, target, travel, (i % 4 - 1.5) * .54);
+                const swell = Math.sin(Math.PI * t);
+                const endpointSize = flight.source.size + (target.size - flight.source.size) * t;
+                const size = (endpointSize + (COIN_FLIGHT.size - endpointSize) * swell) / COIN_FLIGHT.size;
+                tile.scale(size, size);
+                tile.rotation = (i % 2 ? 1 : -1) * 21 * swell;
+            }
+            // 重叠时币簇各自飞行，资源栏边只显示最近一笔已经飞完的加数。
+            const tail = flight.elapsed - coinArrival(flight.count);
+            if (tail >= 0 && tail < shortestTail) { landed = flight; shortestTail = tail; }
+            else if (tail < 0 && flight.elapsed >= COIN_FLIGHT.travel) arriving = flight;
         }
-        const tail = flight.elapsed - end;
-        if (flight.elapsed >= LAOHU_FLIGHT.travel && tail < LAOHU_FLIGHT.tail) {
-            const progress = Math.max(0, tail) / LAOHU_FLIGHT.tail;
-            const ring = this.laohuLanding;
-            ring.pos(target.x, target.y); ring.visible = this.layer.visible = true;
-            ring.alpha = 1 - progress;
-            ring.graphics.clear();
-            ring.graphics.drawCircle(0, 0, target.size * (.62 + .62 * progress), null, "#ffc357", 3);
-            if (tail >= 0) {
-                const readout = this.hud.coinIcon.parent.parent as Laya.Sprite;
-                const edge = readout.localToGlobal(this.point.setTo(readout.width, readout.height / 2), false, this.layer.parent as Laya.Sprite);
-                const x = edge.x - target.x + 9, y = edge.y - target.y - 19 - 12 * progress;
-                ring.graphics.drawRoundRect(x, y, 99, 38, 15, 15, 15, 15, "#fff0bb", "#c58c42", 2);
-                const amount = `+${flight.coins}`;
-                if (this.laohuAmount?.name !== amount) {
-                    this.laohuAmount?.destroy(true);
-                    this.laohuAmount = this.ui.iconValue(ring, "icon_coin", amount, 0, 0, 99, 38, "#714321", 23).parent as Laya.Sprite;
-                    this.laohuAmount.name = amount;
-                }
-                this.laohuAmount.pos(x, y);
-                this.laohuAmount.visible = true;
-            } else if (this.laohuAmount) this.laohuAmount.visible = false;
+        const landing = landed ?? arriving;
+        if (!landing) return;
+        const tail = landing.elapsed - coinArrival(landing.count), progress = Math.max(0, tail) / COIN_FLIGHT.tail;
+        const ring = this.coinLanding;
+        ring.pos(target.x, target.y); ring.visible = this.layer.visible = true;
+        ring.alpha = 1 - progress;
+        ring.graphics.clear();
+        ring.graphics.drawCircle(0, 0, target.size * (.62 + .62 * progress), null, "#ffc357", 3);
+        if (tail < 0) {
+            if (this.coinAmount) this.coinAmount.visible = false;
+            return;
         }
-        if (tail >= LAOHU_FLIGHT.tail) this.laohuFlight = null;
+        const readout = icon.parent.parent as Laya.Sprite;
+        const edge = readout.localToGlobal(this.point.setTo(readout.width, readout.height / 2), false, this.layer.parent as Laya.Sprite);
+        const x = edge.x - target.x + 9, y = edge.y - target.y - 19 - 12 * progress;
+        const amount = `+${landing.coins}`;
+        // 常见金额沿用原徽标大小，长金额按字符数留宽，避免挤压币图标。
+        const width = Math.max(99, amount.length * 14 + 32);
+        ring.graphics.drawRoundRect(x, y, width, 38, 15, 15, 15, 15, "#fff0bb", "#c58c42", 2);
+        if (this.coinAmount?.name !== amount) {
+            this.coinAmount?.destroy(true);
+            this.coinAmount = this.ui.iconValue(ring, "icon_coin", amount, 0, 0, width, 38, "#714321", 23).parent as Laya.Sprite;
+            this.coinAmount.name = amount;
+        }
+        this.coinAmount.pos(x, y);
+        this.coinAmount.visible = true;
     }
 
     hideFlights() {
         this.layer.visible = false;
-        this.laohuLanding.visible = false;
+        this.coinLanding.visible = false;
         this.tiles.forEach(tile => tile.visible = false);
     }
 }

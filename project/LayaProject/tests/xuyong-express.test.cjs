@@ -88,7 +88,10 @@ test('last-hit boxes stay clickable and only picked orders persist with the vict
     const { open, failWrites } = village(event.unlockWaves);
     const game = open(), battle = enterBattle(game);
     finishWithOneBox(game, battle);
+    assert.equal(game.pickExpressDrop(battle, -1), false);
+    assert.equal(game.guides.get('expressPickup'), 0);
     assert.equal(game.pickExpressDrop(battle, 19), true);
+    assert.equal(open().guides.get('expressPickup'), 1);
     assert.equal(game.pickExpressDrop(battle, 19), false);
     failWrites(true);
     game.update(.1);
@@ -135,7 +138,13 @@ test('a missed final box, retreat, retry of the wave and defeat do not add order
 test('five sends debit boxes once, and the bonus card roll survives a failed save', t => {
     const { open, failWrites } = village(event.unlockWaves, { orders: 6, delivered: 0 });
     const game = open(), coins = game.state.coins;
-    for (let i = 0; i < 5; i++) assert.equal(game.sendExpressOrder(), true);
+    failWrites(true);
+    assert.equal(game.sendExpressOrder(), true);
+    assert.equal(open().guides.get('expressSend'), 0);
+    failWrites(false);
+    game.retry();
+    assert.equal(open().guides.get('expressSend'), 1);
+    for (let i = 1; i < 5; i++) assert.equal(game.sendExpressOrder(), true);
     assert.equal(game.sendExpressOrder(), false);
     assert.equal(game.state.coins, coins + 5 * event.tipCoins);
     assert.deepEqual(open().state.xuyongExpress, { orders: 1, delivered: 5 });
@@ -144,10 +153,12 @@ test('five sends debit boxes once, and the bonus card roll survives a failed sav
     failWrites(true);
     assert.equal(game.claimExpressBonus(), true);
     assert.equal(game.claimExpressBonus(), false);
+    assert.equal(open().guides.get('expressClaim'), 0);
     assert.equal(game.saves.pending.state.heroCards.cards[event.bonus.hero], 1);
     failWrites(false);
     game.retry();
     assert.equal(game.claimExpressBonus(), false);
+    assert.equal(open().guides.get('expressClaim'), 1);
     assert.equal(roll.mock.calls.length, 1);
     assert.equal(open().state.coins, coins + 5 * event.tipCoins + event.bonusCoins);
     assert.equal(open().state.heroCards.cards[event.bonus.hero], 1);

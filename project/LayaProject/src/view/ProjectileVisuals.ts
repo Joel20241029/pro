@@ -3,6 +3,9 @@ import { ProjectilePose } from "./ProjectileMotion";
 import { drawTintedFrame, SpriteFrames } from "./SpriteFrames";
 import { RAGE_VISUAL } from "./config/RageVisualConfig";
 import { TOWER_HIT_DRAW_WIDTH } from "./config/FeedbackConfig";
+import type { BattleSimulation } from "../game/BattleSimulation";
+import type { GameLayout } from "./GameLayout";
+import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 
 /** 樱桃母画布的果身前缘 (100,77)，按 128 px 定稿画布归一化。
  * 只影响直射弹体贴图的接触点。重画弹体轮廓时同步核对，战斗逻辑继续使用原落点。
@@ -14,6 +17,8 @@ const BAMBOO_VISUAL = { x: 116 / 128, y: 62 / 128, color: "#e0a64e", light: "#ff
 
 /** 豌豆接触时沿弹道压扁。共享命中帧沿用原绿色的 RGB 乘数，保持贴图透明度。 */
 const PEA_VISUAL = { compression: .76, expansion: 1.08, tint: "#9effad" } as const;
+/** 杨桃切面采用定稿的贴地透视和厚边。角速度按常速秒，画布宽度按 720 逻辑坐标。 */
+const STARFRUIT_VISUAL = { size: 110, squash: 51 / 87, top: -5, rind: 1, spin: 490 } as const;
 
 /** 投射物固定节点池：只呈现已有弹道，生命周期由 shots 父节点管理，不推进战斗或动画时钟。 */
 export class ProjectileVisuals {
@@ -22,6 +27,7 @@ export class ProjectileVisuals {
     private bambooImpacts: Laya.Sprite[] = [];
     private projectileNodes: Laya.Sprite[] = [];
     private projectileGlows: Laya.Sprite[] = [];
+    private wheelNodes: { plane: Laya.Sprite; face: Laya.Sprite; rind: Laya.Sprite }[] = [];
     constructor(private shots: Laya.Sprite, private art: SpriteFrames) {
         this.bambooTrail.mouseEnabled = false;
         shots.addChild(this.bambooTrail);
@@ -40,6 +46,7 @@ export class ProjectileVisuals {
         this.bambooImpacts.forEach(n => n.visible = false);
         this.projectileNodes.forEach(n => n.visible = false);
         this.projectileGlows.forEach(n => n.visible = false);
+        this.wheelNodes.forEach(({ plane }) => plane.visible = false);
         for (const glow of this.tintedGlows) { glow.graphics.clear(); glow.scale(1, 1); }
         this.tintedGlows.clear();
     }
@@ -47,8 +54,40 @@ export class ProjectileVisuals {
         this.clear();
         for (const node of this.bambooImpacts) node.destroy(true);
         this.bambooImpacts.length = 0;
+        for (const { plane } of this.wheelNodes) plane.destroy(true);
+        this.wheelNodes.length = 0;
         for (const node of this.projectileNodes) node.texture = null;
         for (const glow of this.projectileGlows) glow.texture = null;
+    }
+    drawStarfruit(battle: BattleSimulation, layout: GameLayout, ground: Laya.Sprite) {
+        let visible = 0;
+        const depth: { id: string; y: number; node: Laya.Sprite; ground: true }[] = [];
+        const spec = STARFRUIT_VISUAL;
+        for (const wheel of battle.starfruitWheels) {
+            const age = (battle.tick - 1 - wheel.landed) * RULE.step / battle.normalPace;
+            if (age < 0) continue;
+            let visual = this.wheelNodes[visible];
+            if (!visual) {
+                const plane = ground.addChild(new Laya.Sprite());
+                const rind = plane.addChild(new Laya.Sprite()), face = plane.addChild(new Laya.Sprite());
+                plane.name = `StarfruitWheel:${visible}`;
+                plane.mouseEnabled = rind.mouseEnabled = face.mouseEnabled = false;
+                visual = this.wheelNodes[visible] = { plane, face, rind };
+            }
+            visible++;
+            const { plane, face, rind } = visual;
+            const at = projectBattlePoint(layout, wheel.at), scale = battleActorScale(layout, wheel.at.y);
+            const width = spec.size * scale;
+            this.art.applyFrame(rind, "fx_starfruit_wheel_rind", width);
+            this.art.applyFrame(face, "fx_starfruit_wheel", width);
+            rind.y = spec.rind * scale;
+            face.y = spec.top * scale;
+            face.rotation = rind.rotation = age * spec.spin;
+            plane.pos(at.x, at.y).scale(1, spec.squash);
+            plane.visible = true;
+            depth.push({ id: plane.name, y: at.y - .01, node: plane, ground: true });
+        }
+        return depth;
     }
     draw(poses: readonly ProjectilePose[]) {
         let bambooImpact = 0;

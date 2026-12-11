@@ -1,3 +1,4 @@
+import { MAGUOCHENG, MAGUOCHENG_SLAM_RULES } from "../config/MaguochengHeroConfig";
 import { HANDA } from "../config/HandaHeroConfig";
 import { MENGZHAOYI, validMengzhaoyiTotemRule } from "../config/MengzhaoyiHeroConfig";
 import { BATTLE_LOOT, battleLootItem, isBattleLootRule } from "../config/BattleLootConfig";
@@ -199,11 +200,15 @@ export function validateState(s: GameState) {
     check(new Set(partners).size === partners.length && new Set(s.families.map(f => f.id)).size === s.families.length);
     check(s.towerLayout === undefined || s.towerLayout === STRAIGHT_ROAD_V6, "村庄塔位版本无效");
     check(Array.isArray(s.towers) && s.towers.length === (s.towerLayout ? SIX_TOWER_PADS.length : STRAIGHT_PADS.length));
-    check(s.ammoLevels && Object.keys(TOWERS).every(k => (k === "PIERCE" || k === "PEA") && s.ammoLevels[k] === undefined ||
+    check(s.ammoLevels && Object.keys(TOWERS).every(k => (k === "PIERCE" || k === "PEA" || k === "STARFRUIT") && s.ammoLevels[k] === undefined ||
         int(s.ammoLevels[k as keyof typeof TOWERS], 1)), "弹药等级无效");
     const supply = s.ammoSupply;
-    if (supply !== undefined) check(supply && Object.keys(supply).length === PAID_AMMO.length &&
-        PAID_AMMO.every(kind => int(supply[kind], 0, AMMO_SUPPLY.legacy) && (supply[kind] === 0 || ownsTowerAmmo(s, kind))), "弹药场次无效");
+    // 上市前仅有原三种库存键。杨桃从补给开始记场次，存档没有买断赠送路径。
+    if (supply !== undefined) check(supply && Object.keys(supply).every(kind => PAID_AMMO.some(ammo => ammo === kind)) &&
+        PAID_AMMO.every(kind => kind === "STARFRUIT" ||
+            int(supply[kind], 0, AMMO_SUPPLY.legacy) && (supply[kind] === 0 || ownsTowerAmmo(s, kind))), "弹药场次无效");
+    check(ownsTowerAmmo(s, "STARFRUIT") ? int(supply?.STARFRUIT, 0, AMMO_SUPPLY.pack) :
+        supply?.STARFRUIT === undefined || supply.STARFRUIT === 0, "杨桃弹场次无效");
     check(s.iceAmmoUnlocked === undefined || s.iceAmmoUnlocked === true, "秋葵弹解锁数据无效");
     const operators: string[] = [];
     for (const t of s.towers) {
@@ -213,6 +218,7 @@ export function validateState(s: GameState) {
         if (t.kind === "SLOW") check(s.iceAmmoUnlocked === true, "未解锁秋葵弹");
         if (t.kind === "PIERCE") check(s.ammoLevels.PIERCE !== undefined, "未解锁春笋弹");
         if (t.kind === "PEA") check(s.ammoLevels.PEA !== undefined, "未解锁豌豆弹");
+        if (t.kind === "STARFRUIT") check(ownsTowerAmmo(s, "STARFRUIT"), "未解锁杨桃弹");
         if (t.operator !== null) { check(workers.some(p => p.id === t.operator)); operators.push(t.operator); }
     }
     check(new Set(operators).size === operators.length);
@@ -356,6 +362,11 @@ export function validateState(s: GameState) {
             ? own(s.night.zhouboDemon, ZHOUBO_DEMON_RULES) && s.night.heroFieldRules === HERO_FIELD.skillTacticsRules &&
                 s.night.paceRules === NIGHT_PACE.rules && int(s.night.heroAttack?.[ZHOUBO.actorId], 1)
             : s.night.zhouboDemon === undefined, "本场周博变身快照无效");
+        check(heroes.includes(MAGUOCHENG.actorId)
+            ? own(s.night.maguochengCombat, MAGUOCHENG_SLAM_RULES) && s.night.heroFieldRules === HERO_FIELD.skillTacticsRules &&
+                s.night.paceRules === NIGHT_PACE.rules && s.night.heroMovementRules === HERO_UNIFIED_WALK &&
+                int(s.night.heroAttack?.[MAGUOCHENG.actorId], 1)
+            : s.night.maguochengCombat === undefined, "本场马国成战斗快照无效");
         check(heroes.includes(MINGBO.actorId)
             ? s.night.mingboCoins === MINGBO.coins.rule && s.night.heroFieldRules === HERO_FIELD.skillTacticsRules &&
                 s.night.paceRules === NIGHT_PACE.rules && s.night.heroMovementRules === HERO_UNIFIED_WALK &&

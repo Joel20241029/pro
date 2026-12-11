@@ -11,6 +11,7 @@ import { UiWidgets } from "./UiWidgets";
 import { C, UI } from "./UiTheme";
 import { Panel, PanelContext, SpendDetails } from "./panels/PanelContext";
 import { actionHintsBlocked } from "./ActionHints";
+import { ACTIVITY_VISIT } from "./config/StarterGuideConfig";
 import { drawSpendConfirm } from "./panels/PanelCards";
 import { drawPeoplePanel } from "./panels/PeoplePanels";
 import { drawPersonDetailPanel } from "./panels/PersonDetailPanel";
@@ -50,6 +51,9 @@ export class GamePanels implements PanelContext {
         }
         if (previous?.type === "laohu521") this.laohuSound?.(null);
         if (previous?.type === "xuyongExpress") this.expressSound?.(false);
+        const type = next?.type;
+        if ((type === "laohu521" || type === "chickenStreak" || type === "xuyongExpress") && !next?.laohuJackpotTest)
+            this.finishGuide(ACTIVITY_VISIT[type]);
     }
     private motion = new PanelMotion(this.overlay);
     private deferRankingCanvas = false;
@@ -101,14 +105,14 @@ export class GamePanels implements PanelContext {
         if (this.seenGuides.has(track)) return true;
         try {
             if (this.game.guides.get(track) > 0) { this.seenGuides.add(track); return true; }
-        } catch (error) { console.warn("[战技引导] 无法读取进度", error); }
+        } catch (error) { console.warn("[村庄引导] 无法读取进度", error); }
         return false;
     }
     finishGuide(track: GuideTrack) {
         if (this.guideSeen(track)) return;
         this.seenGuides.add(track);
         try { this.game.guides.mark(track); }
-        catch (error) { console.warn("[战技引导] 无法保存进度", error); }
+        catch (error) { console.warn("[村庄引导] 无法保存进度", error); }
     }
     redraw(draw: () => void) {
         if (this.current?.type === "chickenStreak" && this.game.state?.phase === "GAME_OVER" && !this.game.state.chickenStreak?.failed) {

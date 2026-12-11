@@ -27,7 +27,7 @@ const AMMO_LAYOUT = { top: 116, row: 140, step: 152, listMax: 368, gap: 14, comp
 
 export function houseExpansionSpend(s: GameState) {
     return {
-        title: "增建民居", actionText: "确认增建", image: "motion_house_body",
+        title: "增建民居", actionText: "确认增建",
         detail: capacity(s) < RULE.populationCap ? "住房 +1" : "住房容量已满",
         coins: residentialCost(s.houses).coins, showBadge: true
     };
@@ -44,17 +44,17 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
         const cost = to ? { coins: TOWER_BUILD_COINS } : upgradeCost("TOWER", level);
         const reason = !tower || tower.kind !== from || tower.level !== level ? "塔位状态已变化，请返回重选"
             : upgradeUnavailableReason(s, cost);
-        const footer = to ? 300 : 352;
+        // 空塔位已显示初始弹药；升级确认留一行给本次伤害变化。
+        const footer = to ? 248 : 290;
         const box = ctx.modal(to ? "建造石炮塔" : "升级塔身", "", false, { width: 586, height: footer + UI.action.pairHeight + UI.action.bottom });
-        const description = `第 ${index + 1} 塔位\n${to ? `初始弹药 · ${TOWER_AMMO[kind].name}` : `${amount(level)} → ${amount(level + 1)} 级`}`;
-        ctx.ui.image(box, "cannon_portrait", 61, 110, 104);
-        const details = ctx.ui.label(box, description, 175, 111, 355, 30, C.cream, true, 92);
+        const description = `第 ${index + 1} 塔位${to ? "" : ` · ${amount(level)} → ${amount(level + 1)} 级`}`;
+        const details = ctx.ui.label(box, description, 34, 110, 518, 30, C.cream, true, 44);
         details.align = "center";
         if (!to) {
             const operator = tower?.operator ? person(s, tower.operator) : undefined;
             const current = towerStats(s, kind, level, operator), next = towerStats(s, kind, level + 1, operator);
             ctx.ui.label(box, `单发伤害 ${growthPreview(Math.floor(current.damage), Math.floor(next.damage))}`,
-                34, 213, 518, 26, C.green, true, 40).align = "center";
+                34, 156, 518, 26, C.green, true, 40).align = "center";
         }
         if (cost.coins) ctx.ui.coinCost(box, s, cost, 101, footer - 86, 384, 50);
         if (reason) ctx.ui.costReason(box, reason, 34, footer - 36, 518, 32, 23);
@@ -84,8 +84,8 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
                 action: () => ctx.open({ type: "factory", back: p }) },
             { id: "GATE", icon: GATE_CLOSED_FRAME, title: `城门加固 · ${amount(s.gateLevel)} 级`,
                 effect: gateEffect, cost: gateCost, reason: upgradeUnavailableReason(s, gateCost), verb: "升级",
-                action: () => ctx.confirmSpend({ title: "升级城门", actionText: "确认升级", image: GATE_CLOSED_FRAME,
-                    detail: gateEffect, coins: gateCost.coins, showBadge: true }, () => ctx.send({ type: "BUILD", kind: "GATE" })) }
+                action: () => ctx.confirmSpend({ title: "升级城门", actionText: "确认升级",
+                    coins: gateCost.coins, showBadge: true }, () => ctx.send({ type: "BUILD", kind: "GATE" })) }
         ];
         const level = s.patrol.level, mode = selectedPatrolMode(s);
         entries.unshift({
@@ -103,7 +103,7 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
             const restored = full ? repair.maximum : Math.min(repair.maximum, s.gate + repair.perRepair);
             ctx.confirmSpend({
                 title: full ? "修满城门" : "修复城门", actionText: full ? "确认修满" : "确认修复",
-                image: GATE_CLOSED_FRAME, detail: `耐久 ${growthPreview(s.gate, restored)}`,
+                detail: `耐久 ${growthPreview(s.gate, restored)}`,
                 coins: full ? repair.fullCost : repairCost(s), showBadge: true
             }, () => ctx.send({ type: "REPAIR", full }));
         };
@@ -111,7 +111,7 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
             { id: "HOUSE", icon: "motion_house_body", title: `民居扩建 · ${amount(s.houses)} 级`,
                 effect: expansion.detail, cost: houseCost,
                 reason: residentialUpgradeReason(s), verb: "增建",
-                action: () => ctx.confirmSpend(expansion, () => ctx.send({ type: "BUILD", kind: "HOUSE" })) },
+                action: () => ctx.confirmSpend({ ...expansion, detail: undefined }, () => ctx.send({ type: "BUILD", kind: "HOUSE" })) },
             { id: "REPAIR", icon: GATE_CLOSED_FRAME, title: "修复城门", effect: `当前耐久 ${amount(s.gate)}/${amount(gateCapacity(s))}`, cost: s.gate >= gateCapacity(s) ? null : { coins: repairCost(s) },
                 reason: !day ? "请在备战时修门" : s.gate >= gateCapacity(s) ? "城门完好，无需修复" : s.coins < repairCost(s) ? "尔币不足" : null, verb: "修复", action: () => confirmRepair(false) }
         );
@@ -211,18 +211,18 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
         const upgraded = { ...state, ammoLevels: { ...state.ammoLevels, [selected]: level + 1 } };
         const next = towerStats(upgraded, selected, tower.level, operator).damage;
         const before = Math.floor(current), after = Math.floor(next), gain = after - before;
-        const footer = gain ? 370 : 400;
+        const footer = gain ? 301 : 334;
         const box = ctx.modal("升级弹药", "", false, { width: UI.panelWidth, height: footer + 99 });
-        ctx.ui.image(box, ammo.icon, 63, 123, 92);
-        ctx.ui.label(box, `${ammo.name}  ${level} → ${level + 1} 级`, 184, 119, 435, 32, C.ink, true, 52);
-        ctx.ui.label(box, "全村使用此弹药的塔同步提升", 184, 173, 435, 25, C.muted, false, 50);
+        ctx.ui.label(box, `${ammo.name}  ${level} → ${level + 1} 级`, UI.inset, 108, UI.contentWidth, 32, C.ink, true, 44).align = "center";
+        ctx.ui.label(box, "全村使用此弹药的塔同步提升", UI.inset, 151, UI.contentWidth, 25, C.muted, false, 33).align = "center";
         ctx.ui.label(box, `本塔单发伤害  ${amount(before)} → ${amount(after)}${gain ? `（+${amount(gain)}）` : ""}`,
-            UI.inset, 225, UI.contentWidth, 29, gain ? C.green : C.ink, true, 44).align = "center";
+            UI.inset, 185, UI.contentWidth, 29, gain ? C.green : C.ink, true, 38).align = "center";
         if (!gain) ctx.ui.label(box, `取整前伤害 +${Number((next - current).toFixed(2))}`,
-            UI.inset, 269, UI.contentWidth, 24, C.muted, false, 30).align = "center";
-        ctx.ui.coinCost(box, s, cost, 120, footer - 91, 420, 50);
+            UI.inset, 224, UI.contentWidth, 24, C.muted, false, 30).align = "center";
+        ctx.ui.iconValue(box, "icon_coin", amount(cost.coins, true), UI.inset, footer - 77, UI.contentWidth, 38,
+            s.coins < cost.coins ? C.red : C.timber, 27);
         const reason = upgradeUnavailableReason(s, cost);
-        if (reason) ctx.ui.costReason(box, reason, UI.inset, footer - 44, UI.contentWidth, 36, 23);
+        if (reason) ctx.ui.costReason(box, reason, UI.inset, footer - 35, UI.contentWidth, 32, 23);
         ctx.ui.button(box, "取消", 91, footer, 191, () => ctx.open(p.back!, true), C.muted, 60);
         const confirm = ctx.ui.button(box, "确认升级", 328, footer, 242, () => {
             if (ctx.current !== p || ctx.game.saves.pending) return;

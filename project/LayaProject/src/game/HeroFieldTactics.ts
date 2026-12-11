@@ -1,3 +1,4 @@
+import { MAGUOCHENG } from "../config/MaguochengHeroConfig";
 import { HANDA } from "../config/HandaHeroConfig";
 import { MENGZHAOYI } from "../config/MengzhaoyiHeroConfig";
 import { MINGBO } from "../config/MingboHeroConfig";
@@ -30,7 +31,7 @@ type TimedImpact = FieldImpact & { source: number };
 
 // 顺序与 BattleSimulation 同一步的英雄、战技、撞门一致。
 const actors = [HERO.actorId, SONGLEI.actorId, ERNAN.actorId, ERBAI.actorId, ZHAIYI.actorId,
-    DELIVERY.actorId, ZHAO.actorId, XUCHAO.actorId, XUCHAO.summon.actorId, LONGLONG.actorId, ZHOUBO.actorId, MINGBO.actorId, MENGZHAOYI.actorId, HANDA.actorId] as const;
+    DELIVERY.actorId, ZHAO.actorId, XUCHAO.actorId, XUCHAO.summon.actorId, LONGLONG.actorId, ZHOUBO.actorId, MINGBO.actorId, MENGZHAOYI.actorId, HANDA.actorId, MAGUOCHENG.actorId] as const;
 const playerSkill = actors.length;
 const gate = playerSkill + 1;
 const skillTactics = HERO_SKILL_TACTICS;
@@ -247,7 +248,7 @@ export class HeroFieldTactics {
         const alive = primary && this.viable(primary, tick, id) && this.damage.remaining(primary, tick, id) > 0;
         const shadowBall = id === ZHOUBO.actorId;
         if (!delivery && !shadowBall && !alive) return [];
-        const direct = alive && (id === MINGBO.actorId || id === HANDA.actorId && !this.handaRanged ? this.inShape(origin, this.at(primary, tick), shape) : shadowBall ? distance(this.at(primary, tick), center) <= shape.radius :
+        const direct = alive && (id === MINGBO.actorId || id === MAGUOCHENG.actorId || id === HANDA.actorId && !this.handaRanged ? this.inShape(origin, this.at(primary, tick), shape) : shadowBall ? distance(this.at(primary, tick), center) <= shape.radius :
             !delivery || distance(this.at(primary, tick), center) <= Math.min(shape.radius, DELIVERY.directTolerance * scale));
         const splashRatio = delivery ? actor.rules?.splashRatio ?? DELIVERY.solo.splashRatio : id === ZHAO.actorId ? this.action.zhaoSplashDamage :
             id === ERNAN.actorId ? this.action.noodleSplashRatio : id === HERO.actorId ? this.action.meleeSideDamage : 1;
@@ -336,6 +337,7 @@ export class HeroFieldTactics {
                 return (actor.dance?.rules.chance ?? 0) / 100;
             case ZHOUBO.actorId:
             case MINGBO.actorId:
+            case MAGUOCHENG.actorId:
             case HANDA.actorId:
                 return 0;
         }

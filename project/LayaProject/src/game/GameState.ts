@@ -1,3 +1,4 @@
+import type { MAGUOCHENG, MaguochengCombatRule } from "../config/MaguochengHeroConfig";
 import type { HANDA } from "../config/HandaHeroConfig";
 import type { MENGZHAOYI, MengzhaoyiTotemRule } from "../config/MengzhaoyiHeroConfig";
 import type { MINGBO } from "../config/MingboHeroConfig";
@@ -28,7 +29,7 @@ import type { NIGHT_PACE, PercentCombatRules } from "../config/RuleConfig";
 import type { BattleLighting } from "./EnemySeed";
 
 export type Job = "WAITING" | "SEWING";
-export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId | typeof ERNAN.actorId | typeof ZHAIYI.actorId | typeof ERBAI.actorId | typeof XUCHAO.actorId | typeof LONGLONG.actorId | typeof ZHOUBO.actorId | typeof MINGBO.actorId | typeof MENGZHAOYI.actorId | typeof HANDA.actorId;
+export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId | typeof ERNAN.actorId | typeof ZHAIYI.actorId | typeof ERBAI.actorId | typeof XUCHAO.actorId | typeof LONGLONG.actorId | typeof ZHOUBO.actorId | typeof MINGBO.actorId | typeof MENGZHAOYI.actorId | typeof HANDA.actorId | typeof MAGUOCHENG.actorId;
 export interface Person {
     id: string; name: string; sex: "MALE" | "FEMALE"; origin: "FOUNDER" | "TRAVELER" | "BORN";
     appearance: string; traits: Trait[]; generation: number;
@@ -115,9 +116,9 @@ export interface GameState {
     openingGuide?: { complete?: true; firstDraw?: typeof import("../config/CardDrawConfig").PAID_OPENING_DRAW };
     /** 每村独立保存弹种等级。同弹种的所有塔共享升级结果。 */
     /** 春笋和豌豆等级由首次购买建立；旧档及未购买新村缺少对应字段。 */
-    ammoLevels: Record<Exclude<TowerKind, "PIERCE" | "PEA">, number> & Partial<Record<"PIERCE" | "PEA", number>>;
+    ammoLevels: Record<Exclude<TowerKind, "PIERCE" | "PEA" | "STARFRUIT">, number> & Partial<Record<"PIERCE" | "PEA" | "STARFRUIT", number>>;
     /** 缺项时按旧买断资格计算额度。额度用尽后保留 0 和原有装配资格。 */
-    ammoSupply?: Record<PaidAmmo, number>;
+    ammoSupply?: Record<Exclude<PaidAmmo, "STARFRUIT">, number> & Partial<Record<"STARFRUIT", number>>;
     /** 开局即有此建筑，夜战只读战前快照。 */
     patrol: { level: number; captain: string | null; mode?: PatrolMode; rationReady?: true; radiusReady?: true;
         skillCards?: PatrolCollection };
@@ -176,6 +177,7 @@ export interface GameState {
         xuchao?: XuchaoNight;
         longlongDance?: LonglongDanceRule;
         zhouboDemon?: ZhouboDemonRule;
+        maguochengCombat?: MaguochengCombatRule;
         mingboCoins?: typeof MINGBO.coins.rule;
         handa?: typeof HANDA.rule;
         mengzhaoyiTotem?: MengzhaoyiTotemRule;
@@ -239,7 +241,7 @@ export function nightReturnPoint(s: GameState): NightReturnPoint {
 /** 装配资格用原有字段判断，购买补给后资格与等级均保留。 */
 export function ownsTowerAmmo(s: GameState, kind: TowerKind): boolean {
     return kind === "ARROW" || kind === "STONE" || kind === "SLOW" && s.iceAmmoUnlocked === true ||
-        (kind === "PIERCE" || kind === "PEA") && s.ammoLevels[kind] !== undefined;
+        (kind === "PIERCE" || kind === "PEA" || kind === "STARFRUIT") && s.ammoLevels[kind] !== undefined;
 }
 export function clone<T>(v: T): T { return JSON.parse(JSON.stringify(v)); }
 /** 工作、驻塔与成家共用资格；已成年并不代表仍在劳作期。 */

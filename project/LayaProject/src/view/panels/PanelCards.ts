@@ -33,26 +33,21 @@ export function detailTabs(ctx: PanelContext, parent: Laya.Sprite, labels: reado
 
 export function drawSpendConfirm(ctx: PanelContext, s: GameState, p: Panel) {
     const spend = p.spend!, width = 586, coins = spend.coins ?? 0;
-    const artY = 118, artSize = 150, wordsY = 278, materialY = spend.detail ? 357 : wordsY;
-    // 费用用一个横排，行高包含币图和底板内边距。
-    const tileHeight = 66, materialHeight = coins > 0 ? tileHeight + 8 : 0;
-    const quantityY = materialY + materialHeight;
-    const footer = quantityY + (spend.quantity ? 63 : 25);
+    // 只给实际出现的项目占位。小头像用于识别尚未揭晓名字的英雄。
+    const top = 112, portrait = 68, gap = 8, detailHeight = 80, coinHeight = 44, quantityHeight = 38;
+    const portraitSpace = spend.image ? portrait + gap : 0, detailSpace = spend.detail ? detailHeight + gap : 0;
+    const coinY = top + portraitSpace + detailSpace;
+    const quantityY = coinY + (coins > 0 ? coinHeight + gap : 0);
+    const footer = quantityY + (spend.quantity ? quantityHeight : 0) + 22;
     const box = ctx.modal(spend.title, "", false, { width, height: footer + UI.action.pairHeight + UI.action.bottom });
-    cardArt(ctx, box, spend.image, (width - artSize) / 2, artY, artSize, artSize, C.petal, spend.avatarOnly);
+    if (spend.image) cardArt(ctx, box, spend.image, (width - portrait) / 2, top, portrait, portrait, C.petal, spend.avatarOnly);
     if (spend.detail) {
-        const text = ctx.ui.label(box, spend.detail, 34, wordsY, width - 68, 28, C.ink, true, 67);
+        const text = ctx.ui.label(box, spend.detail, UI.inset, top + portraitSpace, width - 2 * UI.inset, 28, C.ink, true, detailHeight);
         text.align = "center"; text.valign = "middle";
     }
-    if (coins > 0) {
-        const tileWidth = 320;
-        const tile = box.addChild(new Laya.Sprite()).pos((width - tileWidth) / 2, materialY).size(tileWidth, tileHeight);
-        ctx.art.panel(tile, "panel_card", tileWidth, tileHeight);
-        ctx.ui.iconValue(tile, "icon_coin", amount(coins, true), 18, 8, tileWidth - 36, tileHeight - 16,
-            s.coins < coins ? C.red : C.ink, 35);
-    }
-    if (spend.quantity)
-        ctx.ui.label(box, spend.quantity, 34, quantityY + 3, width - 68, 26, C.muted, true, 44).align = "center";
+    if (coins > 0) ctx.ui.iconValue(box, "icon_coin", amount(coins, true), UI.inset, coinY, width - 2 * UI.inset, coinHeight,
+        s.coins < coins ? C.red : C.ink, 31);
+    if (spend.quantity) ctx.ui.label(box, spend.quantity, UI.inset, quantityY, width - 2 * UI.inset, 26, C.muted, true, quantityHeight).align = "center";
     ctx.ui.button(box, "取消", 61, footer, 180, () => p.back ? ctx.open(p.back, true) : ctx.close(), C.muted, UI.action.pairHeight);
     const ready = s.phase === "DAY" && !actionHintsBlocked(ctx.game) && s.coins >= coins;
     const confirm = ctx.ui.button(box, spend.actionText, 263, footer, 262, spend.commit, C.gold, UI.action.pairHeight, ready);

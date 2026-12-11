@@ -82,10 +82,10 @@ export function drawSessionPanel(ctx: PanelContext, s: GameState, safeHeight: nu
     else if (ctx.game.dailyRationDate !== null) {
         const gift = ITEMS[DAILY_GIFT_ITEM];
         const buttonY = 415, buttonHeight = 82;
-        const box = ctx.modal("每日村礼", "", false, { width: 540, height: buttonY + buttonHeight + UI.action.bottom }, "每天到村可手动领取 1 件修门工具，奖励存入背包。");
+        const box = ctx.modal("每日村礼", "", false, { width: 540, height: buttonY + buttonHeight + UI.action.bottom });
         cardArt(ctx, box, gift.icon, 191, 109, 158);
         ctx.ui.label(box, gift.name + " ×1", 34, 277, 472, 57, C.cream, true, 53).align = "center";
-        ctx.ui.label(box, "确认后放入背包，本村今天只可领取一次", 34, 347, 472, 26, C.muted, false, 45).align = "center";
+        ctx.ui.label(box, "领进背包，每天一次", 34, 347, 472, 26, C.muted, false, 45).align = "center";
         ctx.ui.centerButton(box, ctx.game.pauses.has("WAIT_RESUME") ? "确认并继续" : "确认领取", buttonY, () => ctx.game.claimDailyRation(), C.gold, true, 292, buttonHeight);
     }
     else if (ctx.game.pauses.has("WAIT_RESUME")) {

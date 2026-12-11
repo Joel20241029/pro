@@ -24,6 +24,9 @@ const LAYOUT = { gutter: 24, insetBottom: UI.action.bottom, shopHeight: 720, car
     // 审稿图的商城标签和列表位置。缩短安全区时只压缩列表视口，可继续滚动。
     shopTabs: { top: 115, height: 60, gap: 14, icon: 38 }, shopListTop: 202,
     shopRow: 216, itemIcon: 100, bagListTop: 192, bagTile: 176, bagIcon: 88, detail: 132, target: 112, rowGap: 12, emptyIcon: 112,
+    // 弹药卡给底部按钮留白，描述区随按钮上移；确认窗紧凑排列说明、价格和确认操作。
+    ammoRow: { actionTop: 136, copyTop: 56, copyHeight: 80 },
+    purchaseConfirm: { height: 360, copyTop: 108, priceTop: 178, footer: 242 },
     // 杂物列表为单列，售卖汇总固定在面板底部，缩屏时保持可见。
     loot: { row: 112, icon: 82, sellWidth: 128, sellHeight: 60, footer: 72, footerGap: 14 }
 } as const;
@@ -195,15 +198,17 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
             const title = ctx.ui.label(row, item.name, textX, 14, textWidth - UI.cellActionDot.clearRight, 33, C.ink, true, 43);
             title.wordWrap = false; title.overflow = Laya.Text.SHRINK;
             const dice = id === YUEXIU_DICE.id;
-            const description = ctx.ui.label(row, item.description, textX, 62, textWidth, 25, C.muted, false, dice ? 48 : 84);
+            const description = ctx.ui.label(row, item.description, textX, product.ammo ? spec.ammoRow.copyTop : 62, textWidth,
+                25, C.muted, false, product.ammo ? spec.ammoRow.copyHeight : dice ? 48 : 84);
             description.name = "ShopProductEffect";
             description.valign = "top"; description.leading = 3; description.overflow = Laya.Text.SHRINK;
             if (dice) ctx.ui.iconValue(row, "icon_coin", `最多 ${YUEXIU_DICE.stakeCap} 参与`, textX, 111, textWidth, 34,
                 C.timber, 24, "left");
             const priceWidth = actionX - textX - 14;
-            if (!remaining) ctx.ui.coinCost(row, state, product, textX, 157, priceWidth, 39);
-            else ctx.ui.label(row, `剩余 ${remaining} 场`, textX, 157, priceWidth, 24, C.green, true, 39);
-            ctx.ui.button(row, remaining ? "详情" : product.ammo ? `补给 ${AMMO_SUPPLY.pack} 场` : "购买", actionX, 148, actionWidth,
+            const actionTop = product.ammo ? spec.ammoRow.actionTop : 148;
+            if (!remaining) ctx.ui.coinCost(row, state, product, textX, actionTop + 9, priceWidth, 39);
+            else ctx.ui.label(row, `剩余 ${remaining} 场`, textX, actionTop + 9, priceWidth, 24, C.green, true, 39);
+            ctx.ui.button(row, remaining ? "详情" : product.ammo ? `补给 ${AMMO_SUPPLY.pack} 场` : "购买", actionX, actionTop, actionWidth,
                 () => ctx.open({ type: "itemOffer", id, back: panel }), remaining ? C.muted : C.gold, 62);
             if (purchasable(product)) ctx.ui.cellActionBadge(row, "ShopOfferHint");
         });
@@ -304,7 +309,7 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
         ctx.ui.button(detail, "使用", width - 139, 36, 122, () => {
             if (ctx.current !== panel) return;
             if (dice) { ctx.open({ type: "rewardDice", back: panel }); return; }
-            ctx.confirmSpend({ title: item.name, actionText: "确认使用", image: item.icon, detail: description, quantity: "×1" },
+            ctx.confirmSpend({ title: item.name, actionText: "确认使用", quantity: "消耗 1 件" },
                 () => {
                     if (ctx.current !== panel) return;
                     if (repair) ctx.game.useGateKit();
@@ -354,26 +359,27 @@ function drawItemAction(ctx: PanelContext, state: GameState, panel: Panel) {
         const item = ITEMS[offer.id];
         const patrol = offer.id === PATROL_RATION.id || offer.id === LIANG_INDULGENCE.id;
         const hiddenSkill = patrol && !patrolSkillStars(state, PATROL_MODE.spin);
-        const box = ctx.modal(item.name, "", true, { width: UI.panelWidth, height: 648 },
+        const remaining = offer.ammo ? ammoRemaining(state, offer.ammo) : 0;
+        const compact = remaining ? undefined : LAYOUT.purchaseConfirm;
+        const box = ctx.modal(item.name, "", true, { width: UI.panelWidth, height: compact?.height ?? 648 },
             offer.lore && !hiddenSkill ? `村中传闻\n${offer.lore}` : undefined);
         ctx.ui.backButton(box, back);
-        const display = new Laya.Sprite();
-        display.pos(UI.inset, 116); box.addChild(display);
-        ctx.art.panel(display, "panel_card", UI.contentWidth, 267);
-        display.graphics.drawEllipse(UI.contentWidth / 2, 133, 119, 109, "#ffe3ce", null, 0);
-        ctx.ui.image(display, item.icon, (UI.contentWidth - 220) / 2, 23, 220);
-        const description = patrol
-            ? `${item.description}\n${hiddenSkill ? "学会并使用对应技能出战时生效。" : "其他打法出战时保留，等对应技能出战时生效。"}`
-            : offer.ammo ? item.description + "\n同种弹药全村共享，每场首次开火扣 1 场。" : item.description;
-        const dice = offer.id === YUEXIU_DICE.id;
-        const copy = ctx.ui.label(box, description, UI.inset, 385, UI.contentWidth, 26, C.ink, true, dice ? 36 : 71);
+        if (!compact) {
+            const display = new Laya.Sprite();
+            display.pos(UI.inset, 116); box.addChild(display);
+            ctx.art.panel(display, "panel_card", UI.contentWidth, 267);
+            display.graphics.drawEllipse(UI.contentWidth / 2, 133, 119, 109, "#ffe3ce", null, 0);
+            ctx.ui.image(display, item.icon, (UI.contentWidth - 220) / 2, 23, 220);
+        }
+        const description = offer.ammo
+            ? `${compact ? `补给 ${AMMO_SUPPLY.pack} 场？` : item.description}\n同种弹药全村共享，每场首次开火扣 1 场。`
+            : "购买 1 件？";
+        const copy = ctx.ui.label(box, description, UI.inset, compact?.copyTop ?? 385, UI.contentWidth, 26, C.ink, true, 71);
         copy.align = "center"; copy.valign = "middle"; copy.overflow = Laya.Text.SHRINK;
-        if (dice) ctx.ui.iconValue(box, "icon_coin", `最多 ${YUEXIU_DICE.stakeCap} 参与`, UI.inset, 422, UI.contentWidth, 34, C.timber, 23);
-        const cost = box.addChild(new Laya.Sprite()), footer = 536;
+        const cost = box.addChild(new Laya.Sprite()), footer = compact?.footer ?? 536;
         cost.name = "ShopOfferPrice";
-        cost.size(350, 56).pos((box.width - 350) / 2, footer - 74);
-        ctx.art.panel(cost, "panel_card", cost.width, cost.height);
-        const remaining = offer.ammo ? ammoRemaining(state, offer.ammo) : 0;
+        cost.size(350, 56).pos((box.width - 350) / 2, compact?.priceTop ?? footer - 74);
+        if (!compact) ctx.art.panel(cost, "panel_card", cost.width, cost.height);
         const affordable = state.coins >= offer.coins;
         if (remaining) centered(box, `剩余 ${remaining} 场`, footer - 71, 27, 50, true);
         else ctx.ui.iconValue(cost, "icon_coin", String(offer.coins), 0, 8, cost.width, 40, affordable ? C.timber : C.red, 25);
@@ -393,21 +399,20 @@ function drawItemAction(ctx: PanelContext, state: GameState, panel: Panel) {
     const canUseEssence = canOperate && !!backpackInventory(ctx.game)?.[LIANG_ESSENCE.id];
     const target = targets.find(p => p.id === panel.id);
     const hero = heroEssenceTargets(state).find(entry => entry.actorId === panel.id);
-    const box = ctx.modal("确认使用", "", false, { width: UI.panelWidth, height: 454 });
+    const box = ctx.modal("使用精华", "", false, { width: UI.panelWidth, height: 362 });
+    const face = 66, identityY = 181, effectY = 225, actionY = 274;
     if (hero) {
-        ctx.ui.image(box, hero.portrait, (box.width - 104) / 2, 110, 104);
-        centered(box, `给${hero.name}使用「靓哥的精华」？`, 222, 29, 45, true);
-        centered(box, `随机延长寿命 ${LIANG_ESSENCE.minNights}–${LIANG_ESSENCE.maxNights} 天`, 268);
-        centered(box, "在世英雄不限使用次数", 310);
+        ctx.ui.image(box, hero.portrait, (box.width - face) / 2, 107, face);
+        centered(box, `给${hero.name}使用 1 瓶`, identityY, 29, 43, true);
+        centered(box, `随机延长寿命 ${LIANG_ESSENCE.minNights}–${LIANG_ESSENCE.maxNights} 天`, effectY, 27, 39);
     } else if (target) {
-        ctx.ui.image(box, ctx.art.portraitId(target), (box.width - 104) / 2, 110, 104);
-        centered(box, `给${target.name}使用「靓哥的精华」？`, 222, 29, 45, true);
-        centered(box, `随机延后退休 ${LIANG_ESSENCE.minNights}–${LIANG_ESSENCE.maxNights} 天`, 268);
-        centered(box, `${target.name}还可使用 ${LIANG_ESSENCE.maxUses - (target.retirementDelayUses ?? 0)} 次`, 310);
-    } else centered(box, "此人当前无法使用道具", 230);
-    ctx.ui.button(box, "取消", 112, 365, 158, back, C.muted, 62);
+        ctx.ui.image(box, ctx.art.portraitId(target), (box.width - face) / 2, 107, face);
+        centered(box, `给${target.name}使用 1 瓶`, identityY, 29, 43, true);
+        centered(box, `随机延后退休 ${LIANG_ESSENCE.minNights}–${LIANG_ESSENCE.maxNights} 天`, effectY, 27, 39);
+    } else centered(box, "此人当前无法使用道具", identityY);
+    ctx.ui.button(box, "取消", 112, actionY, 158, back, C.muted, 62);
     const recipientId = hero?.actorId ?? target?.id;
-    const confirm = ctx.ui.button(box, "确认使用", 335, 365, 195,
+    const confirm = ctx.ui.button(box, "确认使用", 335, actionY, 195,
         () => { if (recipientId && ctx.current === panel) ctx.game.useEssence(recipientId); }, C.gold, 62, !!recipientId && canUseEssence);
     if (recipientId && canUseEssence) ctx.ui.actionBadge(confirm, "EssenceConfirmHint");
 }
@@ -469,7 +474,7 @@ function drawRewardDice(ctx: PanelContext, state: GameState, panel: Panel) {
         panel.rewardDiceAnimationDone = true;
         ctx.refresh();
     } : undefined));
-    const text = roll === undefined ? ITEMS[YUEXIU_DICE.id].description : animation ? "骰子滚动中…" : `掷出 ${roll} 点 · 下场防守生效`;
+    const text = roll === undefined ? "下场守村的参与奖励可能减半或翻倍。" : animation ? "骰子滚动中…" : `掷出 ${roll} 点 · 下场防守生效`;
     const color = roll !== undefined && roll < YUEXIU_DICE.highFrom ? C.red : C.ink;
     const line = ctx.ui.label(box, text, 36, 271, width - 72, 27, color, true, animation ? 82 : 49);
     line.align = "center"; line.valign = "middle"; line.overflow = Laya.Text.SHRINK;

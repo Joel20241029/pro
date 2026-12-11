@@ -1,7 +1,7 @@
 import { LIANG_ESSENCE } from "../config/ShopConfig";
 import { CARD_DRAW } from "../config/CardDrawConfig";
 import { BOSS_INTERVAL_NIGHTS } from "../config/EnemyConfig";
-import { AMMO_SUPPLY, TOWER_AMMO, TOWER_AMMO_HIT_BONUS } from "../config/DefenseConfig";
+import { AMMO_SUPPLY, STARFRUIT_WHEEL, TOWER_AMMO, TOWER_AMMO_HIT_BONUS } from "../config/DefenseConfig";
 
 import { HERO_TEAM } from "../config/HeroTeamConfig";
 import { PATROL } from "../config/PatrolConfig";
@@ -65,12 +65,13 @@ export const GUIDE_CHAPTERS: ReadonlyArray<{ title: string; sections: readonly G
         { title: "商城抽卡", body: "英雄卡、淡紫儿技能卡和战技卡统一在商城购买。首抽一次获得三类开局卡片，普通抽卡支持单抽、五连和十连，已有彩蛋券可抵扣普通抽卡。", coinDetails: [`单抽 ${CARD_DRAW.price}`] },
         { title: "英雄寿命与传承", body: `每守住一波，在世英雄的寿命各减少一天。英雄寿终后，可以用同名卡合成下一代。背包里的靓哥的精华可给在世英雄随机延寿 ${LIANG_ESSENCE.minNights}–${LIANG_ESSENCE.maxNights} 天，英雄可反复使用，成年村民每代每人最多用 ${LIANG_ESSENCE.maxUses} 次。` },
         { title: "城门加固与修复", body: `加固提高城门耐久上限，并补上本次增加的耐久，原有损伤仍保留。修复针对受损城门，每次基础恢复上限的 ${Math.round(GROWTH.repairFraction * 100)}%，最多恢复到满。城门完好时无需修复。背包中的修门工具也能补一格城门耐久。` },
-        { title: "建塔、装弹与升级", body: `开局的两座石炮塔分别装有樱桃弹和核桃弹，两种弹药不限场次。商城补给豌豆弹、秋葵弹和春笋弹，每组可用 ${AMMO_SUPPLY.pack} 场。同种弹药全村共享，每场首次开火扣 1 场。升级塔身强化本塔，升级弹药强化全村同种弹药。` },
+        { title: "建塔、装弹与升级", body: `开局的两座石炮塔分别装有樱桃弹和核桃弹，两种弹药不限场次。商城补给豌豆弹、秋葵弹、春笋弹和杨桃弹，每组可用 ${AMMO_SUPPLY.pack} 场。同种弹药全村共享，每场首次开火扣 1 场。升级塔身强化本塔，升级弹药强化全村同种弹药。` },
         { title: "越往后越需要建设", body: "用守村奖励升级电子厂、防塔和城门。民居可扩到住房上限。随着来敌变强，可轮流改善收入、防线和居民接班。" }
     ] },
     { title: "守村", sections: [
         { title: "守住城门就是胜利", body: "有人驻守的塔会自动攻击射程内敌人。敌人到达城门会造成伤害并离场；清完本波全部敌人且城门仍有耐久，就算守住一波。城门耐久归零则失败，这一波不计入纪录，也不推进年龄。" },
-        { title: "五种弹药各有所长", body: `${TOWER_AMMO.ARROW.name}：单体快攻，适合快速点杀。${TOWER_AMMO.STONE.name}：命中时溅射周围敌人，适合清理成群来敌。${TOWER_AMMO.SLOW.name}：伤害较低，拖慢落点附近的敌人。春笋弹沿弹道贯穿前后排成一线的敌人，单发最多 3 只。豌豆弹有 20% 概率连续射出 3 枚。弹种附伤按每枚结算，樱桃、秋葵、豌豆 +${TOWER_AMMO_HIT_BONUS.damage.ARROW}，核桃、春笋 +${TOWER_AMMO_HIT_BONUS.damage.STONE}。` },
+        { title: "六种弹药各有所长", body: `${TOWER_AMMO.ARROW.name}：单体快攻，适合快速点杀。${TOWER_AMMO.STONE.name}：命中时溅射周围敌人，适合清理成群来敌。${TOWER_AMMO.SLOW.name}：伤害较低，拖慢落点附近的敌人。春笋弹沿弹道贯穿前后排成一线的敌人，单发最多 3 只。豌豆弹有 20% 概率连续射出 3 枚。弹种附伤按每枚结算，樱桃、秋葵、豌豆 +${TOWER_AMMO_HIT_BONUS.damage.ARROW}，核桃、春笋 +${TOWER_AMMO_HIT_BONUS.damage.STONE}。` },
+        { title: "杨桃轮", body: `杨桃弹命中有 ${STARFRUIT_WHEEL.chance}% 概率落下一枚杨桃轮，原地旋转 ${STARFRUIT_WHEEL.pulseSeconds * STARFRUIT_WHEEL.pulses} 秒，每 ${STARFRUIT_WHEEL.pulseSeconds} 秒攻击附近怪物。全村同时最多 ${STARFRUIT_WHEEL.maxActive} 个，转完空出位置后可再次触发。` },
         { title: "五类小怪，各有特点", body: "田埂史莱姆是基础来敌；跃露蛙短跳突进；泥壳田螺首次进入已驻守塔的射程时嘲讽最多两座，被选中的塔优先攻击它；撞头芋会蓄力冲锋，秋葵弹能拖慢它；迷絮蒲降低附近防塔攻速。战前列表向上滑动可看全。" },
         { title: `每 ${BOSS_INTERVAL_NIGHTS} 波一场首领战`, body: `第 ${BOSS_INTERVAL_NIGHTS} 波的南楼大叔会停步扔出两只分路的纽扣兔。第 ${BOSS_INTERVAL_NIGHTS * 2} 波的滨湖大耍会用飞吻让一至三位英雄暂时停战。第 ${BOSS_INTERVAL_NIGHTS * 3} 波的泥根桩会停步拔根扬泥，泥浆铺开时连淡紫儿的瞄准线和落点也会被盖住。第 ${BOSS_INTERVAL_NIGHTS * 4} 波的突突老田踩油门时会降低防塔伤害，还有概率暂扣城门耐久。歪门脸会点名传送一位英雄，送回村内的英雄会穿过城门重新参战。` },
         { title: "先准备资源，再确认守村", body: "启动图上的进度条会显示准备情况，地图、建筑和村民齐备后进入村庄。点击开始守村时准备战斗素材，完成后再确认出战。准备期间不扣资源、不推进时间。失败可点重试，已经下载的文件会留在缓存中。" },

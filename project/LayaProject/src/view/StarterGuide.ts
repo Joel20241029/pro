@@ -13,6 +13,8 @@ const CARD = { width: 648, inset: 24, gap: 18, figureWidth: 106, figureHeight: 1
     titleSize: 38, titleHeight: 48, textGap: 4, bodySize: 36, textPadding: 4 } as const;
 /** 弱提示确认按钮使用原触控高度，仍按现有前台时钟收起。 */
 const WEAK_CARD = { actionHeight: 82, actionWidth: 204, actionGap: 14, seconds: 8 } as const;
+/** 资源读数在引导正文与确认按钮之间单独成行。 */
+const GUIDE_COIN = { height: 42, font: 32 } as const;
 
 /** 强弱引导共用一行全身像与文案。正文高度以 Laya 实际换行结果为准。 */
 class GuideDialogue {
@@ -81,7 +83,7 @@ export class StarterGuide {
     private remaining = 0;
 
     constructor(private storage: StoragePort, private art: SpriteFrames, private ui: UiWidgets,
-        private lessons: readonly { text: string }[] = STARTER_LESSONS, private key = KEY) {
+        private lessons: readonly { text: string; coins?: string; nearTarget?: boolean }[] = STARTER_LESSONS, private key = KEY) {
         this.node.name = "ZhizhuoStarterGuide";
         this.node.mouseEnabled = true;
         this.node.mouseThrough = true;
@@ -166,7 +168,8 @@ export class StarterGuide {
         const left = Math.max(0, this.topLeft.x - SPOT.inset), top = Math.max(0, this.topLeft.y - SPOT.inset);
         const right = Math.min(root.width, this.bottomRight.x + SPOT.inset), bottom = Math.min(root.height, this.bottomRight.y + SPOT.inset);
         if (right <= left || bottom <= top) return;
-        if (x < right && x + this.node.width > left && y < bottom && y + this.node.height > top) {
+        if (this.lessons[this.activeWave - 1]?.nearTarget ||
+            x < right && x + this.node.width > left && y < bottom && y + this.node.height > top) {
             this.node.y = guideCardBeside(layout, this.node.height, top, bottom);
         }
         this.spotlight.visible = true;
@@ -189,7 +192,13 @@ export class StarterGuide {
         paper.mouseEnabled = false;
         this.node.addChild(paper);
         const dialogue = new GuideDialogue(this.node, this.ui, "ZhizhuoGuideBody");
-        const actionTop = dialogue.layout(instruction ?? this.lessons[wave - 1].text) + actionGap;
+        const lesson = this.lessons[wave - 1];
+        let actionTop = dialogue.layout(instruction ?? lesson.text) + actionGap;
+        if (lesson.coins) {
+            this.ui.iconValue(this.node, "icon_coin", lesson.coins, inset, actionTop, width - 2 * inset,
+                GUIDE_COIN.height, C.green, GUIDE_COIN.font);
+            actionTop += GUIDE_COIN.height + actionGap;
+        }
         const height = actionTop + actionHeight + inset;
         this.art.panel(paper, "panel_card", width, height);
         this.ui.button(this.node, "知道了", (width - actionWidth) / 2, actionTop, actionWidth, () => {

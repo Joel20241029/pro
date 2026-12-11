@@ -147,7 +147,7 @@ function gameView(session, platform) {
     village.projectileVisuals = { releaseBattle() {} };
     village.villageBuildingAmbient = { reset() {} };
     Object.assign(village, { game: session, layout, scene, walkNavigation: new VillageNavigation(scene.props, scene.landscape, scene.bounds),
-        feedback: { hasPatrolImpact: false, deaths: new Map() }, motion: { sync() {} }, syncRoad() {}, thoughts: { sync() {} }, crying: { sync() {} }, cryIcon: new Sprite(), speechTip: { hide() {} }, heroTip: { hide() {} }, deliveryTip: { hide() {} }, heroVisuals: { stroll: { reset() {} } }, deliveryVisuals: { stroll: { reset() {} } }, songLeiVisuals: { stroll: { reset() {} } }, zhaoVisuals: { stroll: { reset() {} } }, ernanVisuals: { stroll: { reset() {} } }, zhaiyiVisuals: { stroll: { reset() {} } }, erbaiVisuals: { stroll: { reset() {} } }, xuchaoVisuals: { stroll: { reset() {} } }, longlongVisuals: { stroll: { reset() {} } }, zhouboVisuals: { stroll: { reset() {} } }, mingboVisuals: { stroll: { reset() {} } }, mengzhaoyiVisuals: { stroll: { reset() {} } }, handaVisuals: { hasImpact: false, stroll: { reset() {} } }, essenceArrow: new Sprite(), essenceTip: { hide() {} }, shield: { reset() {} }, summon: { reset() {} }, interaction: { cancelPresses() {}, clearDepth() {} }, drawScenery() {} });
+        feedback: { hasPatrolImpact: false, deaths: new Map() }, motion: { sync() {} }, syncRoad() {}, thoughts: { sync() {} }, crying: { sync() {} }, cryIcon: new Sprite(), speechTip: { hide() {} }, heroTip: { hide() {} }, deliveryTip: { hide() {} }, heroVisuals: { stroll: { reset() {} } }, deliveryVisuals: { stroll: { reset() {} } }, songLeiVisuals: { stroll: { reset() {} } }, zhaoVisuals: { stroll: { reset() {} } }, ernanVisuals: { stroll: { reset() {} } }, zhaiyiVisuals: { stroll: { reset() {} } }, erbaiVisuals: { stroll: { reset() {} } }, xuchaoVisuals: { stroll: { reset() {} } }, longlongVisuals: { stroll: { reset() {} } }, zhouboVisuals: { stroll: { reset() {} } }, mingboVisuals: { stroll: { reset() {} } }, maguochengVisuals: { hasImpact: false, stroll: { reset() {} } }, mengzhaoyiVisuals: { stroll: { reset() {} } }, handaVisuals: { hasImpact: false, stroll: { reset() {} } }, essenceArrow: new Sprite(), essenceTip: { hide() {} }, shield: { reset() {} }, summon: { reset() {} }, interaction: { cancelPresses() {}, clearDepth() {} }, drawScenery() {} });
     Object.assign(view, { resources: { ready: () => true }, game: session, observedVillageRevision: session.villageRevision, platform, layout, panels, village,
         shownErrorRevision: 0, observedRun: 0, observedDawn: 0, overlay, tip: { show() {} }, anchoredTip: { hide() {} },
         reminder: { reset() {}, tick() {}, hide() {} }, patrolGuide: { resetProgress() {}, hide() {}, tick() {}, node: { visible: false } }, starterGuide: { resetProgress() {}, hide() {}, tick() {}, node: { visible: false } },
@@ -209,17 +209,16 @@ test('first committed win retains the summary through collection and reveals onl
     const claim = box().getChildByName('button:收下').action;
     claim(); claim(); view.results.advance(.04);
     assert.equal(box().name, 'panel:守村成功'); assert(view.results.layer.visible);
-    const coin = view.results.tiles[0];
+    const coin = view.results.tiles.find(tile => tile?.visible && tile.name === 'icon_coin');
     assert.equal(coin.name, 'icon_coin');
-    assert(coin.scaleX < .61);
+    const initial = [coin.x, coin.y];
     view.results.advance(.22);
-    assert.equal(coin.width * coin.scaleX, 315);
-    assert(!view.results.tiles[1]?.visible);
-    const hover = [coin.x, coin.y, coin.scaleX];
+    assert(coin.width * coin.scaleX <= 68);
+    assert.equal(view.results.tiles.filter(tile => tile?.visible && tile.name === 'icon_coin').length, 4);
+    assert.notDeepEqual([coin.x, coin.y], initial);
     view.results.advance(.1);
-    assert.deepEqual([coin.x, coin.y, coin.scaleX], hover);
+    assert(view.results.heldCoins > 0);
     view.results.advance(.38);
-    assert(coin.scaleX < 1);
     assert.equal(box().name, 'panel:守村成功');
     view.results.advance(.15); view.panels.advance(.24);
     assert.equal(box().name, 'panel:功能解锁');
@@ -231,6 +230,34 @@ test('first committed win retains the summary through collection and reveals onl
     assert.equal(s.privacy.length,0);
     session.newVillage(); assert.equal(session.state.completed, 0); assert.equal(view.hud.featureButtons.find(button => button.name === 'RankingButton'), undefined);
     assert(itemButtons().every(button => button?.visible && button.mouseEnabled));
+});
+
+test('overlapping coin clusters hold each reward until its own last coin lands', () => {
+    const root = new Sprite(), readout = root.addChild(new Sprite().pos(15, 22).size(240, 50));
+    const group = readout.addChild(new Sprite().pos(5, 5).size(100, 40));
+    const hud = { coinIcon: group.addChild(new Sprite().pos(0, 0).size(32, 32)) };
+    const ui = { image(parent, id, x, y, w) { return parent.addChild(new Sprite().pos(x, y).size(w, w)); },
+        iconValue(parent) { return parent.addChild(new Sprite()).addChild(new Sprite()); } };
+    let refreshes = 0;
+    const view = new NightResultPresentation(ui, hud, () => refreshes++);
+    root.addChild(view.layer);
+    const source = root.addChild(new Sprite().pos(400, 720).size(40, 40));
+    view.collectCoins(source, 60);
+    view.collectCoins(source, 25, true);
+    view.advance(.48);
+    assert.equal(view.tiles.filter(tile => tile?.visible && tile.name === 'icon_coin').length, 12);
+    assert.equal(view.heldCoins, 85);
+    assert.equal(refreshes, 0);
+    view.advance(.31);
+    assert.equal(view.heldCoins, 25);
+    assert.equal(view.coinAmount.name, '+60');
+    assert.equal(refreshes, 1);
+    view.advance(.26);
+    assert.equal(view.heldCoins, 0);
+    assert.equal(view.coinAmount.name, '+25');
+    assert.equal(refreshes, 2);
+    view.advance(.46);
+    assert.equal(view.layer.visible, false);
 });
 test('failed first wave and an uncommitted victory do not unlock ranking', () => {
     const s = setup(), session = new GameSession(new SaveStore(s.platform)); session.load(); session.newVillage();
@@ -257,11 +284,13 @@ test('a committed defeat opens restart directly without collection or an unlock'
     const stored=JSON.stringify([...env.storage]);
     assert.equal(box().name,'panel:守村失败');
     const labels = name => box().getChildByName(name).children.flatMap(n => typeof n.text === 'string' ? [n.text] : []);
-    assert.deepEqual(labels('DefeatScore'), ['城门失守', '本局守住', '0', '波']);
+    assert.deepEqual(labels('DefeatScore'), ['本局守住', '0', '波']);
+    const history = box().getChildByName('DefeatHistory');
     assert.deepEqual(labels('DefeatVillage'), ['本局村庄', '传承', '1 代', '迎来孩子', '0 人', '荣休村民', '0 位']);
     assert(!box().getChildByName('DefeatRecords'));
     const cardBottom = box().getChildByName('DefeatVillage');
     const restart = box().getChildByName('button:重新开村');
+    assert.equal(restart.y - (history.y + history.height), 18);
     assert(cardBottom.y + cardBottom.height < restart.y);
     assert.equal(box().height - restart.y - restart.height, 48);
     assert.equal(box().getChildByName('button:收下'),undefined);

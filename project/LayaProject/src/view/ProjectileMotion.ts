@@ -6,6 +6,7 @@ import { CombatPresentation } from "./CombatPresentation";
 import { GameLayout } from "./GameLayout";
 import { RAGE_VISUAL } from "./config/RageVisualConfig";
 import { FEEDBACK, TOWER_IMPACT } from "./config/FeedbackConfig";
+import { STARFRUIT_WHEEL } from "../config/DefenseConfig";
 
 /**
  * 720 逻辑画布的投射物表现参数：高清图片恢复完整母画布（包含透明边）。
@@ -20,7 +21,9 @@ export const PROJECTILE_STYLE = {
     // 春笋的全程按最大射程标定，近射按距离同比缩短，容量和逻辑伤害不受表现时序影响。
     PIERCE: { frame: "fx_tower_bamboo", size: 62, flight: .54, arc: 0, spin: 0, impact: .2 },
     // 圆形豌豆以中心接触，飞行时长覆盖五步的两段连发间隔，三枚可在弹道上前后排开。
-    PEA: { frame: "fx_tower_pea", size: 51, flight: .66, arc: 0, spin: 0, impact: .15 }
+    PEA: { frame: "fx_tower_pea", size: 51, flight: .66, arc: 0, spin: 0, impact: .15 },
+    // 按确认的整果与短拱呈现；飞行结束与轮的落地步对齐。
+    STARFRUIT: { frame: "fx_tower_starfruit", size: 64, flight: STARFRUIT_WHEEL.flightSeconds, arc: 28, spin: 180, impact: .15 }
 } as const;
 
 /** 单独播放的弹道预览没有敌人模型时，沿用原来的 20 px 身体偏移。 */
@@ -90,14 +93,15 @@ export class ProjectileMotion {
                 this.updateBamboo(p, shot.bamboo, pad, tick, now, layout, feedback);
                 continue;
             }
-            const at = feedback ? feedback.target(shot) : shot;
+            const fixed = shot.kind === "STARFRUIT";
+            const at = feedback && !fixed ? feedback.target(shot) : shot;
             const enemy = bodyLift && feedback?.targetEnemy(shot);
             const lift = enemy ? bodyLift!(enemy) : PREVIEW_TARGET_LIFT;
             const ground = layout ? projectBattlePoint(layout, at) : at;
             const y = ground.y, scale = layout ? battleActorScale(layout, at.y) : 1;
             const event = feedback?.shots.get(shot);
-            const recoil = event && feedback!.patrolRecoil(event.target, layout ? layout.worldY(at.y + 1) - y : 1);
-            const air = event && feedback!.patrolAir(event.target);
+            const recoil = event && !fixed ? feedback!.patrolRecoil(event.target, layout ? layout.worldY(at.y + 1) - y : 1) : undefined;
+            const air = event && !fixed ? feedback!.patrolAir(event.target) : undefined;
             const target = { x: ground.x + (recoil?.x ?? 0), y: y + (recoil?.y ?? 0) - lift * scale - (air?.lift ?? 0) };
             // step 完成后 tick 已加一；最后一次 step 新发射的弹道年龄为零。只读实际 tick，暂停/倍速天然同步。
             const age = (tick - shot.tick - 1) * RULE.step;

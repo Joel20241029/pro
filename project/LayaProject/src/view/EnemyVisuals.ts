@@ -1,4 +1,4 @@
-import { FEEDBACK, SHARED_HIT } from "./config/FeedbackConfig";
+import { FEEDBACK, SHARED_HIT, TOWER_HIT_DRAW_WIDTH } from "./config/FeedbackConfig";
 import { Enemy } from "../game/BattleSimulation";
 import { EnemyKind } from "../config/EnemyConfig";
 import { drawTintedFrame, SpriteFrames } from "./SpriteFrames";
@@ -57,6 +57,7 @@ export class EnemyVisuals {
     private deliveryTracks?: Laya.Sprite;
     private spiceFlash?: Laya.Sprite;
     private paralysisMark?: Laya.Sprite;
+    private slamStunMark?: Laya.Sprite;
     private stenchPuff?: Laya.Sprite;
     private weaknessMark?: Laya.Sprite;
     private statusHead?: Laya.Point;
@@ -67,7 +68,7 @@ export class EnemyVisuals {
         node.addChild(this.body);
     }
     draw(kind: EnemyKind, seed: number, walkDistance: number, mirror: boolean, flashing = false, death?: { scaleY: number; alpha: number }, shake = 0, mindTime?: number, poisoned = false, okraSlowed = false, patrolImpactAge?: number, patrolAir?: { lift: number; degrees: number; ceiling?: { nominal: number; space: number } }, heroImpactAge?: number, electric?: { paralyzed: boolean; age?: number }, spiced = false,
-        zhaiyi?: { stenchTime?: number; weakened: boolean }, deliverySlow = false, spiceFlashAge?: number, depthScale = 1, action?: EnemyActionPose) {
+        zhaiyi?: { stenchTime?: number; weakened: boolean }, deliverySlow = false, spiceFlashAge?: number, depthScale = 1, action?: EnemyActionPose, starfruitImpactAge?: number, slamStunned = false) {
         const artKind = action?.art ?? kind;
         const definition = this.art.enemyLayouts[artKind], look = ENEMY_LOOKS[artKind];
         if (!definition) throw new Error("未声明的怪物布局：" + kind);
@@ -104,7 +105,7 @@ export class EnemyVisuals {
         } else if (this.lizardDust) this.lizardDust.visible = false;
         const stenchTime = death ? undefined : zhaiyi?.stenchTime, weakened = !death && zhaiyi?.weakened === true;
         const zhaiyiCount = Number(weakened);
-        const statusCount = Number(mindTime !== undefined) + Number(okraSlowed) + Number(poisoned) + Number(electric?.paralyzed === true) + Number(spiced) + zhaiyiCount;
+        const statusCount = Number(mindTime !== undefined) + Number(okraSlowed) + Number(poisoned) + Number(electric?.paralyzed === true) + Number(spiced) + zhaiyiCount + Number(slamStunned);
         const statusStep = FEEDBACK.enemyStatus.spacing / (mirror ? -scale : scale);
         const bounds = statusCount || patrolImpactAge !== undefined || patrolAir ||
             heroImpactAge !== undefined || electric?.age !== undefined || spiceFlashAge !== undefined
@@ -203,9 +204,22 @@ export class EnemyVisuals {
                 this.node.addChild(mark);
             }
             this.paralysisMark.visible = true;
-            this.paralysisMark.pos(statusX + (statusCount - 1 - Number(spiced) - zhaiyiCount) * statusStep, statusY);
+            this.paralysisMark.pos(statusX + (statusCount - 1 - Number(spiced) - zhaiyiCount - Number(slamStunned)) * statusStep, statusY);
             this.paralysisMark.scale((mirror ? -1 : 1) / scale, 1 / scale);
         } else if (this.paralysisMark) this.paralysisMark.visible = false;
+        if (slamStunned) {
+            if (!this.slamStunMark) {
+                const mark = this.slamStunMark = new Laya.Sprite();
+                mark.name = "MaguochengStunMark";
+                mark.mouseEnabled = false;
+                const star = [0, -7, 2, -2, 7, 0, 2, 2, 0, 7, -2, 2, -7, 0, -2, -2];
+                mark.graphics.drawPoly(0, 0, star, "#ffe790", "#9c632d", 1);
+                this.node.addChild(mark);
+            }
+            this.slamStunMark.visible = true;
+            this.slamStunMark.pos(statusX + (statusCount - 1) * statusStep, statusY);
+            this.slamStunMark.scale((mirror ? -1 : 1) / scale, 1 / scale);
+        } else if (this.slamStunMark) this.slamStunMark.visible = false;
         if (spiced) {
             if (!this.spiceMark) {
                 const mark = this.spiceMark = new Laya.Sprite();
@@ -305,7 +319,8 @@ export class EnemyVisuals {
             impact.scale((mirror ? -1 : 1) / scale, 1 / (scale * (death?.scaleY ?? 1)));
             impact.visible = true;
         } else if (this.patrolImpact) this.patrolImpact.visible = false;
-        if (heroImpactAge !== undefined) {
+        const sharedHitAge = starfruitImpactAge ?? heroImpactAge;
+        if (sharedHitAge !== undefined) {
             if (!this.heroImpact) {
                 this.heroImpact = new Laya.Sprite();
                 this.heroImpact.name = "HeroArrowImpact";
@@ -313,7 +328,8 @@ export class EnemyVisuals {
                 this.node.addChild(this.heroImpact);
             }
             const impact = this.heroImpact, squash = death?.scaleY ?? 1, shared = SHARED_HIT;
-            this.art.applyFrame(impact, this.art.frameId(shared.clip, heroImpactAge), shared.size * shared.scale);
+            const width = starfruitImpactAge === undefined ? shared.size * shared.scale : TOWER_HIT_DRAW_WIDTH.STARFRUIT;
+            this.art.applyFrame(impact, this.art.frameId(shared.clip, sharedHitAge), width);
             impact.pos(definition.foot.x + bodyShift, impactY - lift);
             impact.scale((mirror ? -1 : 1) / scale, 1 / (scale * squash));
             impact.visible = true;

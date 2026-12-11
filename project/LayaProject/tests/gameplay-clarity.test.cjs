@@ -500,7 +500,15 @@ test('leaving a pressed button, ranking entry or tower cancels the engine click 
     assert(hud.node.getChildByName('VillageStatusChip'));
     const { tower: target } = require(path.join(compiled, 'view/config/HudConfig.js')).HUD;
     const tower = hud.node.children.find(n => n.x === PADS[0].x + target.hitX && n.y === PADS[0].y + target.hitY && n.width === target.hitWidth);
-    const entries = [hud.node.getChildByName('button:设置'), hud.featureTarget('RankingButton'), tower];
+    const left = hud.node.getChildByName('SideMenuLayer');
+    const settings = left.getChildByName('button:设置'), ranking = hud.featureTarget('RankingButton');
+    const expandedToggle = left.getChildByName('SideMenuToggle');
+    assert.equal(settings.x, expandedToggle.x);
+    assert.equal(settings.y, layout.leftControlsY);
+    assert(settings.y + settings.height < expandedToggle.y);
+    assert(expandedToggle.y + expandedToggle.height < ranking.parent.y + ranking.y);
+    assert.equal(settings.x, ranking.parent.x + ranking.x);
+    const entries = [settings, ranking, tower];
     const cancelled = [];
     Laya.InputManager = { cancelClick: id => cancelled.push(id) };
     for (const [index, entry] of entries.entries()) {
@@ -540,6 +548,7 @@ test('leaving a pressed button, ranking entry or tower cancels the engine click 
 test('daily tasks and the three unlocked activities remain on the right when the left menu is closed', () => {
     const { game } = session(), view = panelView(game), opened = [];
     const { SIDE_FEATURES, TACTIC_UI } = require(path.join(compiled, 'view/config/TacticUiConfig.js'));
+    const { HUD, LAYOUT } = require(path.join(compiled, 'view/config/HudConfig.js'));
     const { LAOHU521 } = require(path.join(compiled, 'config/Laohu521Config.js'));
     const { XUYONG_EXPRESS } = require(path.join(compiled, 'config/XuyongExpressConfig.js'));
     const { CHICKEN_STREAK } = require(path.join(compiled, 'config/ChickenStreakConfig.js'));
@@ -566,8 +575,10 @@ test('daily tasks and the three unlocked activities remain on the right when the
     redraw();
     assert.equal(column().visible, false);
     assert.deepEqual(right().children.map(node => node.name), ['DailyTasksButton', 'Laohu521Button', 'ChickenStreakButton']);
-    assert.equal(right().x, hud.settings.x);
-    assert(right().y > hud.settings.y + hud.settings.height);
+    assert.equal(right().x, LAYOUT.width - HUD.activity.right - HUD.activity.size - layout.rightInset);
+    assert.equal(right().y, layout.rightControlsY);
+    assert.equal(SIDE_FEATURES.find(entry => entry.panel === 'dailyTasks').category, 'activity');
+    assert(layer().getChildByName('button:设置').mouseEnabled);
     const dailyTasks = hud.featureTarget('DailyTasksButton', true);
     assert.equal(dailyTasks.parent, right());
     const game521 = hud.featureTarget('Laohu521Button', true);
@@ -595,12 +606,35 @@ test('daily tasks and the three unlocked activities remain on the right when the
     assert.equal(column().visible, true);
     assert.equal(column().scrollRect, undefined);
     assert.deepEqual(column().children.map(node => [node.name, node.y, node.width, node.height]),
-        SIDE_FEATURES.filter(({ panel, category }) => panel !== 'dailyTasks' && category !== 'activity')
+        SIDE_FEATURES.filter(({ category }) => category !== 'activity')
             .map(({ name }, i) => [name, i * (size + gap), size, size]));
     assert.equal(hud.featureTarget('TacticsButton', true), column().getChildByName('TacticsButton'));
     layer().getChildByName('SideMenuToggle').event('click', { touchId: 2 });
     assert.equal(column().visible, false);
     assert.equal(hud.featureTarget('TacticsButton', true), undefined); // Repeated guide ticks respect manual collapse.
+
+    const dots = name => hud.featureTarget(name, true).getChildByName('buttonFace').children
+        .filter(node => ['Laohu521VisitHint', 'ChickenStreakChestHint', 'XuyongExpressOrderHint'].includes(node.name)).length;
+    const activities = ['Laohu521Button', 'ChickenStreakButton', 'XuyongExpressButton'];
+    assert.deepEqual(activities.map(dots), [1, 1, 1]);
+    view.current = { type: 'laohu521', laohuJackpotTest: true };
+    redraw();
+    assert.equal(dots(activities[0]), 1);
+    for (const type of ['laohu521', 'chickenStreak', 'xuyongExpress']) view.current = { type };
+    game.state.coins = 1000;
+    redraw();
+    assert.deepEqual(activities.map(dots), [0, 0, 0]);
+    game.state.chickenStreak = { target: 7, wins: 7, shown: 7 };
+    game.state.xuyongExpress = { orders: 2, delivered: XUYONG_EXPRESS.ordersPerBonus };
+    redraw();
+    assert.deepEqual(activities.map(dots), [0, 1, 1]);
+    delete game.state.chickenStreak;
+    game.state.xuyongExpress.delivered = 0;
+    redraw();
+    assert.deepEqual(activities.map(dots), [0, 0, 1]);
+    game.state.xuyongExpress.orders = 0;
+    redraw();
+    assert.deepEqual(activities.map(dots), [0, 0, 0]);
 });
 
 test('opening and closing help removes only CHOICE, leaving independent pauses intact', () => {
@@ -1148,7 +1182,7 @@ test('factory view quotes night rewards, keeps price confirmation and returns to
     assert.equal(view.current, back);
 });
 
-test('a short screen scrolls the full victory breakdown behind a fixed collect button', () => {
+test('a short screen displays the full victory breakdown and collect button without scrolling', () => {
     const { game } = session(), view = panelView(game); view.ui.image = imageNode;
     const { drawNightResult } = require(path.join(compiled, 'view/panels/NightResultPanel'));
     const safeHeight = 680;
@@ -1157,12 +1191,15 @@ test('a short screen scrolls the full victory breakdown behind a fixed collect b
         gatePercent: 82, stars: 3, multiplier: 1.5, bonus: 47, ordinaryTotal: 94,
         patrol: { deployments: 5, kills: 15 } }, false, () => claimed = true, safeHeight);
     assert(box.height < safeHeight);
-    const body = box.getChildByName('ScrollList'), claim = box.getChildByName('button:收下');
-    assert(body.maximum > 0);
-    assert(body.y + body.height < claim.y);
+    assert.equal(box.getChildByName('ScrollList'), undefined);
+    const body = box.getChildByName('NightVictoryBody'), claim = box.getChildByName('button:收下');
+    assert(body.y + body.height * body.scaleY < claim.y);
+    assert.equal(body.getChildByName('NightVictoryStars').getChildByName('NightVictoryStar2').width, 114);
     assert(box.height > claim.y + claim.height);
     const texts = node => [node.text, ...node.children.flatMap(texts)].filter(Boolean);
     assert(!texts(box).includes('村中变化'));
+    assert(!texts(body).includes('城门耐久'));
+    assert(!texts(body).includes('82%'));
     assert(animate(0));
     assert.equal(animate(2), false);
     assert(texts(body).includes('3 星') && texts(body).includes('+141'));
@@ -1854,18 +1891,22 @@ test('ice ammo stays out of tower inventory until the shop purchase, then equips
     assert.equal(rows().offset, 40);
     view.layout.safeBottom = safeBottom;
     tab('弹药').event('click');
-    assert.deepEqual(rows().content.children.map(row => row.name), ['ShopProduct:ice_ammo', 'ShopProduct:bamboo_ammo', 'ShopProduct:pea_ammo']);
+    assert.deepEqual(rows().content.children.map(row => row.name), ['ShopProduct:ice_ammo', 'ShopProduct:bamboo_ammo', 'ShopProduct:pea_ammo', 'ShopProduct:starfruit_ammo']);
     const hasText = (node, text) => node.text === text || node.children.some(child => hasText(child, text));
     const effect = ITEMS.ice_ammo.description;
     const offer = view.box.getChildByName('ScrollList').content.getChildByName('ShopProduct:ice_ammo');
     const purchase = offer.getChildByName('button:补给 10 场');
+    assert(offer.height - purchase.y - purchase.height >= 18);
+    const offerCopy = offer.getChildByName('ShopProductEffect');
+    assert(offerCopy.y + offerCopy.height <= purchase.y);
     assertCellBadge(offer, 'ShopOfferHint');
     assert(hasText(offer, effect));
     purchase.event('click');
     assert.equal(view.current.type, 'itemOffer');
     assert.equal(game.state.coins, ICE_AMMO_OFFER.coins);
     assert(!game.state.iceAmmoUnlocked);
-    assert(hasText(view.box, effect + '\n同种弹药全村共享，每场首次开火扣 1 场。'));
+    assert(hasText(view.box, '补给 10 场？\n同种弹药全村共享，每场首次开火扣 1 场。'));
+    assert(!view.box.children.some(child => child.getChildByName(ITEMS.ice_ammo.icon)));
     const cost = view.box.getChildByName('ShopOfferPrice');
     const readout = cost.getChildByName('readout:icon_coin');
     const coin = readout.getChildByName('readoutIcon'), amount = readout.getChildByName('readoutText');
@@ -1875,6 +1916,7 @@ test('ice ammo stays out of tower inventory until the shop purchase, then equips
     assert.equal(rows().content.children[0].name, 'ShopProduct:ice_ammo');
     rows().content.children[0].getChildByName('button:补给 10 场').event('click');
     const confirm = view.box.getChildByName('button:确认补给');
+    assert(confirm.y + confirm.height < view.box.height);
     assert(!confirm.getChildByName('buttonFace').getChildByName('ShopBuyHint'));
     assert(!view.box.children.some(child => child.getChildByName('ShopBuyHint')));
     confirm.event('click');

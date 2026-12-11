@@ -49,11 +49,11 @@ export function drawPatrolPanel(ctx: PanelContext, s: GameState, panel: Panel, a
     ctx.ui.label(house, `房屋 ${amount(level)} 级`, 131, 10, 233, 30, C.ink, true, 39);
     if (day) {
         const reason = patrolUpgradeReason(s), cost = patrolCost(s);
-        ctx.ui.iconValue(house, "icon_coin", amount(cost.coins), 131, 52, 273, 32, reason ? C.muted : C.ink, 24, "left");
+        ctx.ui.iconValue(house, "icon_coin", amount(cost.coins), 131, 52, reason ? 112 : 273, 32, reason ? C.muted : C.ink, 24, "left");
         const upgrade = ctx.ui.button(house, "升级房屋", 420, 22, 154, () => {
             if (ctx.current !== panel || ctx.game.state !== s || actionHintsBlocked(ctx.game)) return;
             ctx.confirmSpend({
-                title: `升级${PATROL.building}`, actionText: "确认升级", image: PATROL_BOOTH_FRAME, coins: cost.coins,
+                title: `升级${PATROL.building}`, actionText: "确认升级", coins: cost.coins,
                 detail: `${amount(level)} 级 → ${amount(level + 1)} 级\n旋甩伤害提升、补员更快，连发弹仓 +${patrolRapidNumbers(rhythm).roundsPerLevel} 发`
             }, () => ctx.send({ type: "PATROL_UPGRADE" }));
         }, C.gold, 54, canManage && !reason);
@@ -124,7 +124,7 @@ export function drawPatrolPanel(ctx: PanelContext, s: GameState, panel: Panel, a
         ctx.ui.label(card, "升星伤害", 153, actionY + 5, 171, 19, C.muted, false, 24).align = "center";
         const upgradeDamage = ctx.ui.label(card, `${amount(damage)} → ${amount(nextDamage)}`, 153, actionY + 32, 171, 21, C.green, true, 24);
         upgradeDamage.align = "center"; upgradeDamage.overflow = Laya.Text.SHRINK;
-        const equip = ctx.ui.button(card, selected ? "已选用" : "选用", 353, buttonY, 108, () => {
+        const equip = ctx.ui.button(card, selected ? "已选用" : "选用", 353, buttonY, 102, () => {
             if (ctx.current === panel && ctx.game.state === s && !actionHintsBlocked(ctx.game))
                 ctx.send({ type: "PATROL_MODE", mode: choice });
         }, C.green, buttonHeight, canManage && !selected);

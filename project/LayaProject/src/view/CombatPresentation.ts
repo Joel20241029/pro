@@ -1,6 +1,6 @@
 import { BattleSimulation, CombatFeedback, Enemy, Shot } from '../game/BattleSimulation';
 import { enemyPoint, type RoadPoint } from '../game/BattleRoad';
-import { FEEDBACK } from './config/FeedbackConfig';
+import { FEEDBACK, TOWER_IMPACT } from './config/FeedbackConfig';
 import { ENEMIES, RULE } from '../game/GameConfig';
 import { spiced } from '../game/ErnanSortie';
 import { projectBattlePoint } from './BattleProjection';
@@ -28,7 +28,8 @@ export class CombatPresentation {
     private spiceFlashes = new Map<number, number>();
     private retired = new Set<number>();
     private patrolHits = new Map<number, { started: number; recoil: { dx: number; dy: number; pixels: number } | null }>();
-    private heroHits = new Map<number, { started: number; dx: number; dy: number; pixels: number; delivery: boolean; electric: boolean }>();
+    private heroHits = new Map<number, { started: number; dx: number; dy: number; pixels: number; delivery: boolean; electric: boolean; slam?: true }>();
+    private starfruitHits = new Map<number, number>();
     private blastScatters = new Map<number, BlastScatter>();
     sync(battle: BattleSimulation | null, events: CombatFeedback[]) {
         if (battle !== this.battle || !battle) {
@@ -37,6 +38,7 @@ export class CombatPresentation {
             this.spiceFlashes.clear();
             this.patrolHits.clear();
             this.heroHits.clear();
+            this.starfruitHits.clear();
             this.blastScatters.clear();
             this.tailSeconds = 0; this.defeatCue = false;
         }
@@ -74,7 +76,7 @@ export class CombatPresentation {
                 }
                 this.immediateHit(event.enemy);
             } else if (event.type === "heroHit" || event.type === "zhizhuoWhirl" || event.type === "deliveryHit" || event.type === "zhaoHit" || event.type === "zhaoFall" ||
-                event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "zhaiyiAura" || event.type === "erbaiHit" || event.type === "xuchaoHit" || event.type === "longlongHit" || event.type === "zhouboHit" || event.type === "mingboHit" || event.type === "handaHit" || event.type === "mengzhaoyiHit" || event.type === "laotanerHit") {
+                event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "zhaiyiAura" || event.type === "erbaiHit" || event.type === "xuchaoHit" || event.type === "longlongHit" || event.type === "zhouboHit" || event.type === "mingboHit" || event.type === "maguochengHit" || event.type === "handaHit" || event.type === "mengzhaoyiHit" || event.type === "laotanerHit") {
                 for (const enemy of event.hurt) {
                     if (this.retired.has(enemy.seq)) continue;
                     if (event.type === "xuchaoHit" && event.swallowed) {
@@ -87,9 +89,12 @@ export class CombatPresentation {
                     let dx = point.x - event.at.x, dy = point.y - event.at.y;
                     if (event.type === "laotanerHit" || Math.hypot(dx, dy) < 1)
                         ({ x: dx, y: dy } = "direction" in event ? HERO_FACING[event.direction] : HERO_FACING.UP);
-                    const spec = FEEDBACK.heroRecoil, distance = ENEMIES[enemy.kind].boss ? spec.bossPixels : spec.commonPixels;
+                    const spec = FEEDBACK.heroRecoil, boss = ENEMIES[enemy.kind].boss;
+                    const distance = boss ? spec.bossPixels : spec.commonPixels;
+                    const slam = event.type === "maguochengHit" && event.slam && event.expanded && !boss;
                     this.heroHits.set(enemy.seq, { started: this.clock, dx, dy,
-                        pixels: distance * (event.type === "zhaiyiAura" ? spec.auraShare : 1), delivery: event.type === "deliveryHit",
+                        pixels: distance * (event.type === "zhaiyiAura" ? spec.auraShare : slam ? 1.55 : 1),
+                        ...(slam ? { slam: true } : {}), delivery: event.type === "deliveryHit",
                         electric: event.type === "heroHit" && event.electric === true });
                     this.immediateHit(enemy);
                 }
@@ -100,6 +105,13 @@ export class CombatPresentation {
                     if (!ENEMIES[enemy.kind].boss) this.blastScatters.set(enemy.seq, {
                         started: this.clock, center: event.at, foot: enemyPoint(enemy), lethal: enemy.hp <= 0
                     });
+                }
+            } else if (event.type === "starfruitPulse") {
+                for (const enemy of event.hurt) {
+                    if (this.retired.has(enemy.seq)) continue;
+                    this.immediateHit(enemy);
+                    this.starfruitHits.set(enemy.seq, this.clock);
+                    this.flashes.set(enemy.seq, this.clock + FEEDBACK.flashSeconds);
                 }
             } else if (event.type === "poison" || event.type === "zhouboBurn") {
                 event.hurt.forEach(enemy => this.immediateHit(enemy));
@@ -136,6 +148,9 @@ export class CombatPresentation {
         }
         for (const [seq, hit] of this.heroHits)
             if (this.clock - hit.started >= Math.max(FEEDBACK.heroRecoil.seconds, hit.electric ? FEEDBACK.electricImpactSeconds : 0)) this.heroHits.delete(seq);
+        const starfruit = TOWER_IMPACT.STARFRUIT;
+        for (const [seq, start] of this.starfruitHits)
+            if (this.clock - start >= starfruit.frameCount / starfruit.fps) this.starfruitHits.delete(seq);
         const blast = FEEDBACK.blastScatter;
         for (const [seq, hit] of this.blastScatters) {
             if (this.clock - hit.started < blast.airSeconds + blast.settleSeconds) continue;
@@ -159,6 +174,10 @@ export class CombatPresentation {
         for (const death of this.deaths.values()) if (death.hop) return true;
         return false;
     }
+    starfruitImpactAge(seq: number) {
+        const started = this.starfruitHits.get(seq);
+        return started === undefined ? undefined : this.clock - started;
+    }
     patrolImpactAge(seq: number) {
         const hit = this.patrolHits.get(seq);
         if (!hit) return undefined;
@@ -173,7 +192,9 @@ export class CombatPresentation {
         const strength = age < spec.peakSeconds ? Math.sin(age / spec.peakSeconds * Math.PI / 2)
             : Math.max(0, (spec.seconds - age) / (spec.seconds - spec.peakSeconds)) ** 2;
         const scale = distance > 0 ? strength * hit.pixels / distance : 0;
-        const impact = { age, x: hit.dx * scale, y: y * scale, delivery: hit.delivery };
+        // 沿用黄色命中反馈；普通怪坐摔受击时额外抬起再落回原足点。
+        const lift = hit.slam ? Math.sin(Math.PI * Math.min(1, age / spec.seconds)) * 20 : 0;
+        const impact = { age, x: hit.dx * scale, y: y * scale - lift, delivery: hit.delivery };
         return hit.electric ? { ...impact, electric: true } : impact;
     }
     patrolRecoil(seq: number, verticalScale: number) {

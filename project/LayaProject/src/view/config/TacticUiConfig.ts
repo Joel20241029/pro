@@ -17,7 +17,7 @@ export const TACTIC_UI = {
 export const SIDE_FEATURES = [
     { title: "排行", name: "RankingButton", panel: "ranking", icon: "icon_trophy", unlock: "好友守村榜", category: "system" },
     { title: "战技", name: "TacticsButton", panel: "tactics", icon: "icon_tactic_scroll", unlock: "守村战技", category: "regular" },
-    { title: "任务", name: "DailyTasksButton", panel: "dailyTasks", icon: "icon_daily_tasks", unlock: "每日任务", category: "regular" },
+    { title: "任务", name: "DailyTasksButton", panel: "dailyTasks", icon: "icon_daily_tasks", unlock: "每日任务", category: "activity" },
     { title: "背包", name: "BackpackButton", panel: "backpack", icon: "icon_backpack", unlock: "背包", category: "regular" },
     { title: "商城", name: "ShopButton", panel: "shop", icon: "icon_shop", unlock: "商城", category: "regular" },
     { title: LAOHU521.title, name: "Laohu521Button", panel: "laohu521", icon: "laohu521_mouse", unlock: LAOHU521.title, category: "activity" },

@@ -56,12 +56,13 @@ export function grantTestSkills(s: GameState) {
 
 export function grantTestSystems(s: GameState) {
     const supply = s.ammoSupply ??= initialAmmoSupply(s);
-    for (const kind of PAID_AMMO) supply[kind] = Math.max(supply[kind], AMMO_SUPPLY.pack);
+    for (const kind of PAID_AMMO) supply[kind] = Math.max(supply[kind] ?? 0, AMMO_SUPPLY.pack);
     const slots = s.tactics.extraSlots ??= [];
     while (slots.length < TACTIC_SLOTS.length) slots.push(null);
     s.iceAmmoUnlocked = true;
     s.ammoLevels.PIERCE ??= 1;
     s.ammoLevels.PEA ??= 1;
+    s.ammoLevels.STARFRUIT ??= 1;
 }
 
 /** 只在明确准备试战时补齐开局。单独发放英雄或技能仍可保留首次抽卡流程。 */

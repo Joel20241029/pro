@@ -26,15 +26,14 @@ export const COMPACT_VILLAGE = {
 } as const;
 /** 常驻 HUD 的坐标、尺寸与图文间距，单位为逻辑像素。
  * 只管理显示和点击区域；塔标签偏移不得用于战斗或寻路，城门血量始终按同一中心对齐。
- * 设置与左侧入口呼应，守夜时位于整夜效果框下方。
  */
 export const HUD = {
     // 左上同框读数可与微信胶囊同排；给可能出现的「更多游戏」留出左侧宽度。
     top: { inset: 14, menuGap: 8, moreGamesWidth: 170, sideGap: 13,
         // 夜间读数与状态共用左侧窄列，给中央入场的怪物留出可见宽度。
         statusGap: 8, statusHeight: 36, statusWidth: 239, nightStatusWidth: 156 },
-    // 720 宽布局下，右列图文按圆形正面的中心排布，设置与活动入口共用。
-    settings: { right: 10, size: 108, gap: 10, icon: 38, iconY: 22, textY: 58, font: 23 },
+    // 720 宽布局下，右侧活动的图文按圆形正面的中心排布。
+    activity: { right: 10, size: 108, gap: 10, icon: 38, iconY: 22, textY: 58, font: 23 },
     // 主面板左右圆钮按功能分类着色。规格以 720 宽画布为准，只影响底色、图文和红点的画面占用。
     sideButton: {
         skins: {

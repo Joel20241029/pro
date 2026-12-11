@@ -5,10 +5,13 @@ import type { ExpressDrop } from "../game/XuyongExpressDrops";
 import { projectBattlePoint } from "./BattleProjection";
 import type { GameLayout } from "./GameLayout";
 import { HUD, LAYOUT } from "./config/HudConfig";
+import { EXPRESS_GUIDE } from "./config/StarterGuideConfig";
 import { C } from "./UiTheme";
 import type { UiWidgets } from "./UiWidgets";
 
 const MOTION = { size: 66, settle: .20, fly: .53, flash: .26 } as const;
+/** 餐盒上方短提示，预留文字描边和屏幕边缘留白。 */
+const PICKUP_HINT = { width: 164, height: 35, lift: 58, inset: 2 } as const;
 type Pickup = { drop: ExpressDrop; art: Laya.Sprite; elapsed: number; flight?: number };
 
 export class XuyongExpressPickup {
@@ -21,6 +24,7 @@ export class XuyongExpressPickup {
     private readonly shown = new Set<number>();
     private readonly pickups = new Map<number, Pickup>();
     private arrived = 0;
+    private firstPickup = false;
 
     constructor(private ui: UiWidgets, private game: GameSession) {
         this.layer.name = "ExpressPickupLayer";
@@ -33,7 +37,9 @@ export class XuyongExpressPickup {
         this.counter.graphics.drawRoundRect(0, 0, 134, 50, 14, 14, 14, 14, "#e8f2d4", "#567b4c", 2);
         ui.image(this.counter, EVENT.meal, 6, 5, 40);
         this.count = ui.label(this.counter, "", 51, 0, 78, 24, C.green, true, 50);
-        this.hint = ui.label(this.layer, "点拾取", 0, 0, 110, 24, "#fff6cf", true, 35);
+        this.hint = ui.label(this.layer, EXPRESS_GUIDE.pickup, 0, 0, PICKUP_HINT.width, 24, "#fff6cf", true, PICKUP_HINT.height);
+        this.hint.name = "ExpressPickupGuide";
+        this.hint.mouseEnabled = false;
         this.hint.align = "center";
         this.hint.stroke = 3;
     }
@@ -45,14 +51,19 @@ export class XuyongExpressPickup {
             this.pickups.clear();
             this.shown.clear();
             this.arrived = 0;
+            this.firstPickup = false;
+            if (battle?.expressDrops) {
+                try { this.firstPickup = this.game.guides.get("expressPickup") === 0; }
+                catch (error) { console.warn("[村庄引导] 无法读取拾取进度", error); }
+            }
         }
         const drops = battle?.expressDrops;
         this.layer.visible = !!(showing && drops?.drops.size && battle?.outcome !== "LOSE");
         if (!battle || !drops || !this.layer.visible) return false;
         const canPick = this.game.state?.phase === "NIGHT" && !this.game.pauses.size && !this.game.saves.pending;
         const size = MOTION.size;
-        const settingsLeft = LAYOUT.width - layout.rightInset - HUD.settings.right - HUD.settings.size;
-        const target = { x: settingsLeft - this.counter.width + 16, y: layout.rightControlsY + 25 };
+        const railLeft = LAYOUT.width - layout.rightInset - HUD.activity.right - HUD.activity.size;
+        const target = { x: railLeft - this.counter.width + 16, y: layout.rightControlsY + 25 };
         this.counter.pos(target.x - 26, target.y - 25);
         this.hint.visible = false;
         this.trail.graphics.clear();
@@ -81,8 +92,10 @@ export class XuyongExpressPickup {
             if (!drop.picked) {
                 const t = Math.min(1, pickup.elapsed / MOTION.settle);
                 art.pos(x, y - 28 * (1 - t * t) - 2 * Math.sin(pickup.elapsed * 6));
-                if (art.mouseEnabled && !drops.picked && !this.hint.visible) {
-                    this.hint.pos(Math.max(2, Math.min(LAYOUT.width - 112, x - 55)), art.y - 58);
+                if (this.firstPickup && art.mouseEnabled && !drops.picked && !this.hint.visible) {
+                    const { width, lift, inset } = PICKUP_HINT;
+                    this.hint.pos(Math.max(inset, Math.min(LAYOUT.width - width - inset, x - width / 2)),
+                        Math.max(layout.safeTop, art.y - lift));
                     this.hint.visible = true;
                 }
                 continue;

@@ -39,7 +39,7 @@ import { expressMotionCommitted } from "./panels/XuyongExpressPanel";
 import { laohuCoins, newLaohuReceipt } from "../game/Laohu521";
 import { StartNightReminder } from "./StartNightReminder";
 import { guideButton, OpeningGuide, StarterGuide } from "./StarterGuide";
-import { VILLAGE_TIPS } from "./config/StarterGuideConfig";
+import { EXPRESS_GUIDE, VILLAGE_TIPS } from "./config/StarterGuideConfig";
 import { TacticNotices } from "./TacticNotices";
 import { tacticActionReady } from "./panels/TacticLoadoutPanels";
 import { drawBoot, drawSessionPanel } from "./panels/SessionPanels";
@@ -62,6 +62,9 @@ export class GameView {
     private guideInventory: ReturnType<typeof backpackInventory>;
     private weakGuides = {
         game521: new StarterGuide(this.game.guides.track("game521Start"), this.art, this.ui, [{ text: VILLAGE_TIPS.game521 }]),
+        expressUnlock: new StarterGuide(this.game.guides.track("expressUnlock"), this.art, this.ui, [EXPRESS_GUIDE.unlock]),
+        expressSend: new StarterGuide(this.game.guides.track("expressSend"), this.art, this.ui, [EXPRESS_GUIDE.send]),
+        expressClaim: new StarterGuide(this.game.guides.track("expressClaim"), this.art, this.ui, [EXPRESS_GUIDE.claim]),
         start: new StarterGuide(this.game.guides.track("nightAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.firstNight }]),
         cast: new StarterGuide(this.game.guides.track("castAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.cast }]),
         build: new StarterGuide(this.game.guides.track("buildAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.build }]),
@@ -97,7 +100,7 @@ export class GameView {
     });
     private panels = new GamePanels(this.game, this.art, this.platform, this.ui, this.overlay, this.layout, () => this.refresh(), this.resources,
         this.tacticNotices, (kind, date, icon) => this.results.claimDaily(this.game, kind, date, icon),
-        this.heroDrawSound, (icon, coins, jackpot) => this.results.collectLaohuCoins(icon, coins, jackpot), this.laohuSound, this.expressSound);
+        this.heroDrawSound, (icon, coins, jackpot) => this.results.collectCoins(icon, coins, jackpot), this.laohuSound, this.expressSound);
     private hud = new GameHud(this.game, this.art, this.ui, this.panels, () => this.refresh());
     private results = new NightResultPresentation(this.ui, this.hud, () => this.refresh());
     private battleLoot = new BattleLootPresentation(this.ui);
@@ -146,7 +149,9 @@ export class GameView {
         this.village.heroTip.name = "HeroThought";
         this.village.deliveryTip.name = "DeliveryThought";
         this.village.zhouboTip.name = "ZhouboThought";
-        for (const node of [this.village.heroTip, this.village.deliveryTip, this.village.zhouboTip, this.village.essenceArrow, this.village.essenceTip]) {
+        this.village.maguochengTip.name = "MaguochengSlamTip";
+        for (const node of [this.village.heroTip, this.village.deliveryTip, this.village.zhouboTip, this.village.maguochengTip,
+            this.village.essenceArrow, this.village.essenceTip]) {
             node.mouseEnabled = false; node.visible = false; node.zIndex = 3;
             this.root.addChild(node);
         }
@@ -283,13 +288,14 @@ export class GameView {
             const pending = this.panels.current?.laohuPayout, receipt = s.laohu521;
             const chest = this.panels.current?.chickenChest;
             const express = this.panels.current?.expressMotion;
-            const held = pending && newLaohuReceipt(pending.before, receipt) ? laohuCoins(receipt!.reels) :
+            const pendingCoins = pending && newLaohuReceipt(pending.before, receipt) ? laohuCoins(receipt!.reels) :
                 chest && !s.chickenStreak && !chest.flying ? chest.coins :
                     express && !express.flying && expressMotionCommitted(s, express)
                         ? express.kind === "send" ? XUYONG_EXPRESS.tipCoins : XUYONG_EXPRESS.bonusCoins
-                        : this.results.laohuFlyingCoins;
+                        : 0;
+            const visibleCoins = Math.max(0, s.coins - pendingCoins - this.results.heldCoins);
             this.hud.draw(s, this.layout, this.village.scene, this.village, this.results.shownFeatures, this.tacticNotices.unread,
-                this.results.revealingSideFeature, s.coins - held);
+                this.results.revealingSideFeature, visibleCoins);
             if (this.hud.tacticBadge && this.results.revealingTactic && !tacticActionReady(s)) this.hud.tacticBadge.visible = false;
         }
         if (!preserveOverlay) this.panels.redraw(() => {
@@ -452,6 +458,16 @@ export class GameView {
                 const mouse = target("LaohuMouse");
                 if (mouse) step("game521", VILLAGE_TIPS.game521, mouse);
             }
+            if (day && s.completed >= XUYONG_EXPRESS.unlockWaves) {
+                const entrance = this.hud.featureTarget("XuyongExpressButton", true);
+                if (entrance) step("expressUnlock", EXPRESS_GUIDE.unlock.text, entrance);
+            }
+            if (type === "xuyongExpress" && !panel.expressMotion && !this.results.heldCoins && this.overlay.numChildren > 0 &&
+                (this.overlay.getChildAt(0) as Laya.Sprite).mouseEnabled && !guideButton(this.overlay, "PanelHelp", false)) {
+                const claim = target("ExpressClaimButton"), send = target("ExpressSendButton");
+                if (claim) step("expressClaim", EXPRESS_GUIDE.claim.text, claim);
+                else if (send) step("expressSend", EXPRESS_GUIDE.send.text, send);
+            }
             if (day && s.completed === 0 && s.openingGuide?.complete)
                 step("start", VILLAGE_TIPS.firstNight, this.hud.startButton);
             const equipped = battle?.tactics[0];
@@ -526,7 +542,7 @@ export class GameView {
             }
         }
         let prompting = false;
-        for (const key of ["game521", "start", "cast", "build", "people", "loot", "items", "essence", "star", "slot"] as const) {
+        for (const key of ["game521", "expressUnlock", "expressClaim", "expressSend", "start", "cast", "build", "people", "loot", "items", "essence", "star", "slot"] as const) {
             const option = !prompting ? steps[key] : undefined;
             const guide = this.weakGuides[key];
             guide.follow(option?.copy, this.layout, option?.node);

@@ -23,7 +23,7 @@ const LEDGER = { top: 472, height: 264,
     chest: { x: 20, y: 143, w: 254, h: 98 },
     hero: { x: 288, y: 143, w: 306, h: 98 },
     stampCenter: 72, stampStep: 117.5 } as const;
-const ORDER_ACTION = { width: 320, top: 754, height: 62, tipTop: 821, tipHeight: 29 } as const;
+const ORDER_ACTION = { width: 320, top: 750, height: 62, tipTop: 817, tipHeight: 29 } as const;
 const HELP: PanelHelpText = [
     { title: "外卖从哪来？", body: `本村守住第 ${EVENT.unlockWaves} 波后，守村时每次击杀都有机会掉青绿餐盒。点餐盒拾取，守住这一波才入库。` },
     { title: "怎么接单？", body: "点「送一单」用掉一份外卖。送达会收到小费。", coinAmounts: [`+${EVENT.tipCoins}`] },

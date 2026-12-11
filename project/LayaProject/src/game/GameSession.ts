@@ -449,7 +449,7 @@ export class GameSession {
         const next = clone(state);
         next.xuyongExpress = { orders: progress.orders - 1, delivered: progress.delivered + 1 };
         earnCoins(next, EXPRESS.tipCoins);
-        this.submit(next);
+        this.submit(next, false, undefined, undefined, undefined, "expressSend");
         return true;
     }
     claimExpressBonus() {
@@ -460,13 +460,15 @@ export class GameSession {
         next.xuyongExpress = { orders: progress.orders, delivered: 0 };
         earnCoins(next, EXPRESS.bonusCoins);
         if (Math.random() * 100 < EXPRESS.bonus.percent) awardHeroCards(next.heroCards!, EXPRESS.bonus.hero, EXPRESS.bonus.count);
-        this.submit(next);
+        this.submit(next, false, undefined, undefined, undefined, "expressClaim");
         return true;
     }
     pickExpressDrop(battle: BattleSimulation, seq: number) {
         if (this.state?.phase !== "NIGHT" || this.battle !== battle || battle.outcome === "LOSE" ||
             this.saves.pending || this.pauses.size) return false;
-        return battle.expressDrops?.pick(seq) === true;
+        if (!battle.expressDrops?.pick(seq)) return false;
+        this.recordGuide("expressPickup");
+        return true;
     }
     rollRewardDice() {
         const state = this.state;
@@ -785,7 +787,7 @@ export class GameSession {
         // 每批人只产生一个落地事件，包括空砸；在本步结算换场前交付音效，表现信箱仍保留完整事件。
         if (this.onPatrolLanding && battle.feedback.some(event => event.type === "patrolLanding")) this.onPatrolLanding();
         if (this.onHeroHit && battle.feedback.some(event => (event.type === "heroHit" || event.type === "zhizhuoWhirl" ||
-            event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "erbaiHit" || event.type === "xuchaoHit" || event.type === "longlongHit" || event.type === "zhouboHit" || event.type === "mingboHit" || event.type === "handaHit" || event.type === "mengzhaoyiHit" || event.type === "laotanerHit") &&
+            event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "erbaiHit" || event.type === "xuchaoHit" || event.type === "longlongHit" || event.type === "zhouboHit" || event.type === "mingboHit" || event.type === "maguochengHit" || event.type === "handaHit" || event.type === "mengzhaoyiHit" || event.type === "laotanerHit") &&
             event.hurt.length)) this.onHeroHit();
         if (this.onDeliveryHit && battle.feedback.some(event => event.type === "deliveryHit")) this.onDeliveryHit();
         const spent = state.night?.ammoSpent;
@@ -796,7 +798,7 @@ export class GameSession {
             if (!isPaidAmmo(kind) || (ammoDebit?.night?.ammoSpent ?? spent).includes(kind) || ammoRemaining(state, kind) === 0)
                 continue;
             ammoDebit ??= clone(state);
-            ammoDebit.ammoSupply![kind]--;
+            ammoDebit.ammoSupply![kind] = ammoRemaining(ammoDebit, kind) - 1;
             ammoDebit.night!.ammoSpent!.push(kind);
         }
         if (!battle.outcome) {

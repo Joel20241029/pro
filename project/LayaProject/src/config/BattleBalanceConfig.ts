@@ -24,7 +24,9 @@ export const BATTLE_BALANCE = {
             // 春笋一级数值。单体输出低于樱桃，队列贯穿的价值取决于塔位。
             PIERCE: { damage: 17, interval: 1.10, range: 245, splash: 0 },
             // 豌豆的每枚基础伤害与回合充能；三连发概率、间隔由豌豆规则单独管理。
-            PEA: { damage: 9, interval: .75, range: 255, splash: 0 }
+            PEA: { damage: 9, interval: .75, range: 255, splash: 0 },
+            // 定稿的一阶杨桃直击基数，轮伤害另按命中的实伤计算。
+            STARFRUIT: { damage: 12, interval: 1.10, range: 245, splash: 0 }
         },
         ammoPerLevel: .10, slow: .40, slowTicks: 38,
         strong: .40, nimble: .32,
@@ -47,7 +49,8 @@ export const BATTLE_BALANCE = {
         repair: { first: 7, perLevel: 3, fraction: .20 },
         reward: { base: 46, perWave: 4, sewingLimit: .45, bossBonus: .28 },
         // 商城每组补给价，沿用确认的三档价格，影响对应弹药的复购成本。
-        ammoUnlock: { PEA: 36, SLOW: 48, PIERCE: 60 },
+        // 杨桃轮持续打群体，商城补给价按定稿高于其余三种补给弹。
+        ammoUnlock: { PEA: 36, SLOW: 48, PIERCE: 60, STARFRUIT: 72 },
         spinRation: 38, spinRadius: 38
     }
 } as const;

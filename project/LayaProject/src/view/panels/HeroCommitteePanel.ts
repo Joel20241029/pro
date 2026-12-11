@@ -1,3 +1,4 @@
+import { MAGUOCHENG } from "../../config/MaguochengHeroConfig";
 import { HANDA, handaBraDamage } from "../../config/HandaHeroConfig";
 import { MENGZHAOYI, MENGZHAOYI_TOTEM } from "../../config/MengzhaoyiHeroConfig";
 import { MINGBO } from "../../config/MingboHeroConfig";
@@ -225,6 +226,17 @@ const ROSTER: readonly RosterEntry[] = [
                 `挥斧攻击一只怪物，伤害 ${amount(attack ?? MINGBO.damage)}。`,
                 "亲手击杀后触发奖惩，胜败时统一结算，余额最低为 0。主动退出或重来会撤销本场奖惩。"
             ].join("\n"), lore: MINGBO.lore },
+    { id: MAGUOCHENG.actorId, name: MAGUOCHENG.name, spritePrefix: MAGUOCHENG.spritePrefix, skill: MAGUOCHENG.slam.name,
+        describe: (_s, attack) => {
+            const { chance, cooldown, radius, primaryDamage, splashDamage, stun, bossStun } = MAGUOCHENG.slam;
+            const power = attack ?? MAGUOCHENG.damage;
+            return [
+                `两拳追打同一只怪物，合计 ${amount(power)} 点伤害。`,
+                `对普通怪起手时有 ${chance}% 概率改用坐摔，冷却 ${cooldown} 秒。`,
+                `坐摔主目标受 ${amount(power * primaryDamage)} 点伤害；${radius} 范围内其他怪物受 ${amount(power * splashDamage)} 点伤害。`,
+                `普通怪眩晕 ${stun} 秒，首领受冲击波后眩晕 ${bossStun} 秒。`
+            ].join("\n");
+        }, lore: MAGUOCHENG.lore },
     { id: MENGZHAOYI.actorId, name: MENGZHAOYI.name, spritePrefix: MENGZHAOYI.spritePrefix, skill: MENGZHAOYI_TOTEM.name,
         describe: (_s, attack) => {
             const { chance, seconds, buff, wave, slow } = MENGZHAOYI_TOTEM;
@@ -384,12 +396,12 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
             const cardAction = ctx.ui.button(card, action, unlocked ? textX + width + gap : textX + (textWidth - actionWidth) / 2, y, actionWidth, () => {
                 if (!canAct() || ctx.game.state !== s || !available) return;
                 ctx.confirmSpend({ title: unlocked ? `${action} · ${hero.name}` : "合成英雄",
-                    actionText: `确认${action}`, image: unlocked ? `${hero.spritePrefix}_down_idle` : avatar, avatarOnly: !unlocked,
+                    actionText: `确认${action}`, ...(unlocked ? {} : { image: avatar, avatarOnly: true }),
                     detail: life ? `${life.stars} 星 → ${life.stars + 1} 星${!effectsUnlocked ? "" : shadowRate ?
                         ` · 暗影球 普通怪 ${zhouboShotPercent(shadowRate.common, attack!)} → ${zhouboShotPercent(shadowRate.common, nextAttack!)}，` +
                         `首领 ${zhouboShotPercent(shadowRate.boss, attack!)} → ${zhouboShotPercent(shadowRate.boss, nextAttack!)}` :
                         ` · 基础攻击 ${growthPreview(attack!, nextAttack!)}`}`
-                        : unlocked ? `第 ${generation + 1} 代加入村庄，初始寿命 ${HERO_CARDS.startingYears} 天。` : "合成后可上阵。" + HERO_TRIAL_HINT + "。",
+                        : unlocked ? `第 ${generation + 1} 代加入村庄，初始寿命 ${HERO_CARDS.startingYears} 天。` : HERO_TRIAL_HINT,
                     quantity: `${unlocked ? hero.name + "卡" : "同名英雄卡"} ×${amount(cost)}`, showBadge: true },
                 () => ctx.send({ type: "SPEND_HERO_CARDS", id: hero.id, stars: life?.stars ?? 0, generation }));
             }, C.gold, 50, canAct() && available);

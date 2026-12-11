@@ -46,8 +46,7 @@ export function drawShopCardOffers(ctx: PanelContext, s: GameState, p: Panel, bo
         ctx.confirmSpend({
             title: CARD_DRAW.labels[size],
             actionText: "确认抽卡",
-            image: "hero_egg_machine",
-            detail: starter ? "首抽获得英雄卡、淡紫儿技能和战技" : `本次抽取 ${size} 张卡`,
+            detail: starter ? "首抽获得英雄卡、淡紫儿技能和战技" : undefined,
             coins: quote.coins,
             quantity: quote.tickets ? `使用 ${quote.tickets} 张彩蛋券` : undefined
         }, () => {
@@ -65,14 +64,14 @@ export function drawShopCardOffers(ctx: PanelContext, s: GameState, p: Panel, bo
     ctx.art.panel(offer, "panel_card", width, OFFER.height);
     ctx.ui.image(offer, "hero_egg_machine", OFFER.inset, 10, 85, 90);
     ctx.ui.label(offer, CARD_DRAW.name, 114, 12, 233, 35, C.ink, true, 49);
-    const note = opening ? "首抽获得三类开局卡片" : s.heroCards?.tickets ? `已有彩蛋券可抵扣 ${amount(s.heroCards.tickets)} 抽` : "确认后立即开奖";
-    ctx.ui.label(offer, note, 114, 59, width - 130, 25, C.muted, false, 38).overflow = Laya.Text.SHRINK;
+    const note = opening ? "首抽获得三类开局卡片" : s.heroCards?.tickets ? `彩蛋券 ×${amount(s.heroCards.tickets)}` : undefined;
+    if (note) ctx.ui.label(offer, note, 114, 59, width - 130, 25, C.muted, false, 38).overflow = Laya.Text.SHRINK;
     const actionWidth = (width - OFFER.inset * 2 - OFFER.gap * (CARD_DRAW.sizes.length - 1)) / CARD_DRAW.sizes.length;
     CARD_DRAW.sizes.forEach((size, i) => {
         const starter = opening && size === CARD_DRAW.single;
         const quote = cardDrawQuote(s, size, starter);
         const enabled = active && quote.ready;
-        const button = ctx.ui.button(offer, CARD_DRAW.labels[size], OFFER.inset + i * (actionWidth + OFFER.gap), 108,
+        const button = ctx.ui.button(offer, CARD_DRAW.labels[size], OFFER.inset + i * (actionWidth + OFFER.gap), 102,
             actionWidth, () => purchase(size, starter), C.gold, OFFER.buttonHeight, enabled);
         button.name = `CardDrawBuy:${size}`;
         const face = button.getChildByName("buttonFace") as Laya.Sprite;

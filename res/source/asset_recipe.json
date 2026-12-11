@@ -50980,8 +50980,8 @@
       "width": 648,
       "height": 432,
       "pivot": {
-        "x": 324.0,
-        "y": 216.0
+        "x": 324,
+        "y": 216
       },
       "sourceSheet": "source/activity/xuyong/road.png",
       "sourceRect": {
@@ -51018,8 +51018,8 @@
       "width": 224,
       "height": 326,
       "pivot": {
-        "x": 112.0,
-        "y": 163.0
+        "x": 112,
+        "y": 163
       },
       "sourceSheet": "source/activity/xuyong/handoff.png",
       "sourceRect": {
@@ -51056,8 +51056,8 @@
       "width": 112,
       "height": 112,
       "pivot": {
-        "x": 56.0,
-        "y": 56.0
+        "x": 56,
+        "y": 56
       },
       "sourceSheet": "source/activity/xuyong/mealbox.png",
       "sourceRect": {
@@ -51197,6 +51197,2782 @@
       "bundle": "activity",
       "provenance": {
         "sourceHash": "223c70ed99fd7ccbb4d79fd44bd6d2601336c89a94f0dde8c6782db6db3fb41c"
+      }
+    },
+    {
+      "id": "fx_tower_starfruit",
+      "label": "fx_tower_starfruit",
+      "category": "effects",
+      "categoryLabel": "杨桃弹",
+      "path": "runtime/effects/fx_tower_starfruit.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 64
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_starfruit.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "杨桃弹定稿",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_starfruit.png",
+        "sourceHash": "3ffa556fd9c032c07a4ac7a5fe017f7800d4cce024a5942824671598b6430843",
+        "outputHash": "3ffa556fd9c032c07a4ac7a5fe017f7800d4cce024a5942824671598b6430843"
+      }
+    },
+    {
+      "id": "cannon_ammo_starfruit",
+      "label": "cannon_ammo_starfruit",
+      "category": "ui/icons",
+      "categoryLabel": "杨桃弹",
+      "path": "runtime/ui/icons/cannon_ammo_starfruit.png",
+      "width": 100,
+      "height": 100,
+      "pivot": {
+        "x": 50,
+        "y": 50
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_starfruit.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "杨桃弹定稿",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_starfruit.png",
+        "sourceHash": "3ffa556fd9c032c07a4ac7a5fe017f7800d4cce024a5942824671598b6430843",
+        "outputHash": "3ffa556fd9c032c07a4ac7a5fe017f7800d4cce024a5942824671598b6430843"
+      }
+    },
+    {
+      "id": "fx_starfruit_wheel",
+      "label": "fx_starfruit_wheel",
+      "category": "effects",
+      "categoryLabel": "杨桃弹",
+      "path": "runtime/effects/fx_starfruit_wheel.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 64
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_starfruit_wheel.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "杨桃弹定稿",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_starfruit_wheel.png",
+        "sourceHash": "cd09dac54c2a9d00623e1912fa3567022b7f23b4bd24265f93269fa07ce8b408",
+        "outputHash": "cd09dac54c2a9d00623e1912fa3567022b7f23b4bd24265f93269fa07ce8b408"
+      }
+    },
+    {
+      "id": "fx_starfruit_wheel_rind",
+      "label": "fx_starfruit_wheel_rind",
+      "category": "effects",
+      "categoryLabel": "杨桃弹",
+      "path": "runtime/effects/fx_starfruit_wheel_rind.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 64
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_starfruit_wheel_rind.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "杨桃弹定稿",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_starfruit_wheel_rind.png",
+        "sourceHash": "7f82561d19fc586e302823ae984d5c263f4c7647fae579b5d2b741ab53ae5760",
+        "outputHash": "7f82561d19fc586e302823ae984d5c263f4c7647fae579b5d2b741ab53ae5760"
+      }
+    },
+    {
+      "id": "portrait_hero_maguocheng_full",
+      "label": "portrait_hero_maguocheng_full",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/portrait_hero_maguocheng_full.png",
+      "width": 186,
+      "height": 320,
+      "pivot": {
+        "x": 93,
+        "y": 320
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/portrait_hero_maguocheng_full.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 186,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 186,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "hero_full_portraits",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成同脚点整帧、头像或立绘",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "fcee8fcb714cd0199d93f14a4fb87c9452dd40dac3f041b417b1c0981602a8c6",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/front-model.png",
+        "masterHash": "0563b85fb684578a195147ecbc5acaa96d5172d0f89839fa740c86ffe95475af",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 609,
+          "h": 646
+        },
+        "tool": "OpenAI ImageGen"
+      }
+    },
+    {
+      "id": "maguocheng_portrait",
+      "label": "maguocheng_portrait",
+      "category": "ui",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/ui/icons/maguocheng_portrait.png",
+      "width": 124,
+      "height": 128,
+      "pivot": {
+        "x": 62,
+        "y": 0
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/maguocheng_portrait.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 124,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 124,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成同脚点整帧、头像或立绘",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "c339a3828a0a754f15429d1c9d5ff5ab87cedbd548c776555de160debbd7b72c",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/front-model.png",
+        "masterHash": "0563b85fb684578a195147ecbc5acaa96d5172d0f89839fa740c86ffe95475af",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 609,
+          "h": 646
+        },
+        "tool": "OpenAI ImageGen"
+      }
+    },
+    {
+      "id": "hero_maguocheng_down_idle",
+      "label": "hero_maguocheng_down_idle",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_down_idle.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_down_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "6db2522d26d0e2471345bcca9284c759dce0a9c70d2268988a1be9f106768136",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-down-stand.png",
+        "masterHash": "d59f90cd663692dd78712cbeb80f31665db33fbe4249dc06f586f26a51f5fa8f",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 53,
+          "y": 27
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_down_walk_0",
+      "label": "hero_maguocheng_down_walk_0",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_down_walk_0.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_down_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "9956740ef67e1356d16c6b3c0eb8cd708f4cb41a44bfb9532cf4c90077c58912",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-down-locomotion.png",
+        "masterHash": "95a20112a26554d0ba7cb6b9495228def6065125cac0ecbdb89de307387b541c",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 55,
+          "y": 31
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_down_walk_1",
+      "label": "hero_maguocheng_down_walk_1",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_down_walk_1.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_down_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "1772f48abc7e65b38e4bed074c728757c9a303bf7bcaada7f55197c000dfb973",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-down-locomotion.png",
+        "masterHash": "95a20112a26554d0ba7cb6b9495228def6065125cac0ecbdb89de307387b541c",
+        "masterRect": {
+          "x": 190,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 55,
+          "y": 28
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_down_walk_2",
+      "label": "hero_maguocheng_down_walk_2",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_down_walk_2.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_down_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "4554393cf967229fc6d4e5766aebd0aa45ca1327e09a4b0935f729363f5912d1",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-down-locomotion.png",
+        "masterHash": "95a20112a26554d0ba7cb6b9495228def6065125cac0ecbdb89de307387b541c",
+        "masterRect": {
+          "x": 380,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 55,
+          "y": 28
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_down_walk_3",
+      "label": "hero_maguocheng_down_walk_3",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_down_walk_3.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_down_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "bb600a5dec3b4ca5c768b144b596246d10bab08cbfcfe0d232f256349a59d5df",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-down-locomotion.png",
+        "masterHash": "95a20112a26554d0ba7cb6b9495228def6065125cac0ecbdb89de307387b541c",
+        "masterRect": {
+          "x": 570,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 56,
+          "y": 31
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_down_walk_4",
+      "label": "hero_maguocheng_down_walk_4",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_down_walk_4.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_down_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "ef1fe75c1f813d55138a60cb9b7d937f8f7ac02884640f38f77da85b9cf126c8",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-down-locomotion.png",
+        "masterHash": "95a20112a26554d0ba7cb6b9495228def6065125cac0ecbdb89de307387b541c",
+        "masterRect": {
+          "x": 760,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 56,
+          "y": 29
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_down_walk_5",
+      "label": "hero_maguocheng_down_walk_5",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_down_walk_5.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_down_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "96bc64316ab63ec740dbb19c3e8992ed12bb9a9171a0ec5a875c09a7ab1c0529",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-down-locomotion.png",
+        "masterHash": "95a20112a26554d0ba7cb6b9495228def6065125cac0ecbdb89de307387b541c",
+        "masterRect": {
+          "x": 0,
+          "y": 174,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 55,
+          "y": 28
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_down_attack_0",
+      "label": "hero_maguocheng_down_attack_0",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_down_attack_0.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_down_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "df84054c5a15ef5780b57a06fccc4274ef4c51cc7c99cec2ceb9fe55aa2f947a",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-down-punch.png",
+        "masterHash": "edfedc489c539608bab56cec08ace1cc019f3806de8f1e1f2a5aaebe56b803ba",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 56,
+          "y": 28
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_down_attack_1",
+      "label": "hero_maguocheng_down_attack_1",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_down_attack_1.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_down_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "344bbbaa8714788100a42cf854a7c009fadfeb632207a8e5a82cb50464f61d6a",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-down-punch.png",
+        "masterHash": "edfedc489c539608bab56cec08ace1cc019f3806de8f1e1f2a5aaebe56b803ba",
+        "masterRect": {
+          "x": 190,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 51,
+          "y": 28
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_down_attack_2",
+      "label": "hero_maguocheng_down_attack_2",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_down_attack_2.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_down_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "6f5fb86c2b76dc17ff3959ea6724ca8444236f3c7c71cff07353c20d72a01d80",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-down-punch.png",
+        "masterHash": "edfedc489c539608bab56cec08ace1cc019f3806de8f1e1f2a5aaebe56b803ba",
+        "masterRect": {
+          "x": 380,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 56,
+          "y": 28
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_down_settle",
+      "label": "hero_maguocheng_down_settle",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_down_settle.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_down_settle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "d7b1ae4496bb17c242686f9e38d5414d0c938174a117c3f862c1f5428220f59d",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-down-transitions.png",
+        "masterHash": "cbc085611f39116daf6231128faf14a5d804307dcdd4a522b26750630af0b842",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 56,
+          "y": 28
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_down_slam_crouch",
+      "label": "hero_maguocheng_down_slam_crouch",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_down_slam_crouch.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_down_slam_crouch.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "967eb65f2f0f148e69ac2d16aa61ed8d37b03e5cd3a2dffe7d4c4b2c3e32b0b6",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-down-transitions.png",
+        "masterHash": "cbc085611f39116daf6231128faf14a5d804307dcdd4a522b26750630af0b842",
+        "masterRect": {
+          "x": 190,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 53,
+          "y": 51
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_down_slam_rise",
+      "label": "hero_maguocheng_down_slam_rise",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_down_slam_rise.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_down_slam_rise.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "ebab34a2180111fa02663d2cf73f285425ccbd692100cc12484a68c9d1399395",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-down-transitions.png",
+        "masterHash": "cbc085611f39116daf6231128faf14a5d804307dcdd4a522b26750630af0b842",
+        "masterRect": {
+          "x": 380,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 53,
+          "y": 40
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_down_slam_pose",
+      "label": "hero_maguocheng_down_slam_pose",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_down_slam_pose.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_down_slam_pose.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "753b95ad574faf399122d8a6b71678494ab843adf71b5327b4dc137986b95b4e",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-down-air-seated.png",
+        "masterHash": "57c0b54ff2d39b339871272a4a0a888ee12fdfc1ada377a25acbf6b0cb22d490",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 27,
+          "y": 36
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_down_attack_3",
+      "label": "hero_maguocheng_down_attack_3",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_down_attack_4.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_down_settle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "d7b1ae4496bb17c242686f9e38d5414d0c938174a117c3f862c1f5428220f59d",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-down-transitions.png",
+        "masterHash": "cbc085611f39116daf6231128faf14a5d804307dcdd4a522b26750630af0b842",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 56,
+          "y": 28
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_right_idle",
+      "label": "hero_maguocheng_right_idle",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_right_idle.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_right_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "5d32a3c3938657fb8eb4c629375958da15839032e328cdebda3d31417d3d9eae",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-right-stand.png",
+        "masterHash": "f2d8afcfc78aaea39ad45afc69cb7b720c1c10d1af4987f7ffbd57457478cdb8",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 51,
+          "y": 31
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_right_walk_0",
+      "label": "hero_maguocheng_right_walk_0",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_right_walk_0.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_right_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "62833815f54944caff89b32528bb56fba7ed104ca98d2c791041b34641d8a335",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-right-locomotion.png",
+        "masterHash": "66e1b0c837a27e92952f22288b0125516e124709a9e85b3a6258751c8d6c667e",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 51,
+          "y": 33
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_right_walk_1",
+      "label": "hero_maguocheng_right_walk_1",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_right_walk_1.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_right_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "9b5a9a9c5a868e6f5e04087b1a79b87a611206302c4b36be85468298f0cb2454",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-right-locomotion.png",
+        "masterHash": "66e1b0c837a27e92952f22288b0125516e124709a9e85b3a6258751c8d6c667e",
+        "masterRect": {
+          "x": 190,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 49,
+          "y": 32
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_right_walk_2",
+      "label": "hero_maguocheng_right_walk_2",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_right_walk_2.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_right_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "7099b999dfb6d82dd782397ebb6ac0d6ac193b779f4ff7cde52fdd9bf01039e5",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-right-locomotion.png",
+        "masterHash": "66e1b0c837a27e92952f22288b0125516e124709a9e85b3a6258751c8d6c667e",
+        "masterRect": {
+          "x": 380,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 49,
+          "y": 32
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_right_walk_3",
+      "label": "hero_maguocheng_right_walk_3",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_right_walk_3.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_right_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "b25a6a4ec51713426070821afa1119eb09b55faf031e607691f350dce15d5cd9",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-right-locomotion.png",
+        "masterHash": "66e1b0c837a27e92952f22288b0125516e124709a9e85b3a6258751c8d6c667e",
+        "masterRect": {
+          "x": 570,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 51,
+          "y": 33
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_right_walk_4",
+      "label": "hero_maguocheng_right_walk_4",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_right_walk_4.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_right_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "6991fa2b3c8818badc1631e4bd3148ac2811604a699da0adab2ced118fe16d4f",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-right-locomotion.png",
+        "masterHash": "66e1b0c837a27e92952f22288b0125516e124709a9e85b3a6258751c8d6c667e",
+        "masterRect": {
+          "x": 760,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 49,
+          "y": 31
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_right_walk_5",
+      "label": "hero_maguocheng_right_walk_5",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_right_walk_5.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_right_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "01d1eb67a81dc1190d8a97258c8c4e9571f3c708df2c8728b54af7e97e7b7862",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-right-locomotion.png",
+        "masterHash": "66e1b0c837a27e92952f22288b0125516e124709a9e85b3a6258751c8d6c667e",
+        "masterRect": {
+          "x": 0,
+          "y": 174,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 49,
+          "y": 32
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_right_attack_0",
+      "label": "hero_maguocheng_right_attack_0",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_right_attack_0.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_right_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "9448b255f8e6d6d89504b966a8a3e981b7efc1567142076fa4a66a085503b8bf",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-right-punch.png",
+        "masterHash": "cccc84de40eb72cfb436109dbd89314445e82d43b4a94931f217944ccecb20c7",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 53,
+          "y": 29
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_right_attack_1",
+      "label": "hero_maguocheng_right_attack_1",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_right_attack_1.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_right_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "e91476515bf94b6ff60766bc44936394912c72d0405fa1972cb27b31d179ea21",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-right-punch.png",
+        "masterHash": "cccc84de40eb72cfb436109dbd89314445e82d43b4a94931f217944ccecb20c7",
+        "masterRect": {
+          "x": 190,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 53,
+          "y": 29
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_right_attack_2",
+      "label": "hero_maguocheng_right_attack_2",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_right_attack_2.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_right_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "5cf0a21911594860ad1dcb7352ff2291055f2ef6d5614db28f0db0a0b55db6b9",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-right-punch.png",
+        "masterHash": "cccc84de40eb72cfb436109dbd89314445e82d43b4a94931f217944ccecb20c7",
+        "masterRect": {
+          "x": 380,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 53,
+          "y": 29
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_right_settle",
+      "label": "hero_maguocheng_right_settle",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_right_settle.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_right_settle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "438ed39635b1b39dde65230a23b9d4028e1c14eb96dc230210592d269d323151",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-right-transitions.png",
+        "masterHash": "9f5cb452af3c13a97e285c483b3e36dfaa41a1e177729f1886c80ac266e32cac",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 51,
+          "y": 36
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_right_slam_crouch",
+      "label": "hero_maguocheng_right_slam_crouch",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_right_slam_crouch.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_right_slam_crouch.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "65493b0546354cb8e5d3fd069d560e2606a402c05781b8e2a701b0fd973a6344",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-right-transitions.png",
+        "masterHash": "9f5cb452af3c13a97e285c483b3e36dfaa41a1e177729f1886c80ac266e32cac",
+        "masterRect": {
+          "x": 190,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 51,
+          "y": 53
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_right_slam_rise",
+      "label": "hero_maguocheng_right_slam_rise",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_right_slam_rise.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_right_slam_rise.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "1c7a497f78fffab63ac9a43b6814c18e6d5255dbd0a4de6e0fde3b36a1e37d99",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-right-transitions.png",
+        "masterHash": "9f5cb452af3c13a97e285c483b3e36dfaa41a1e177729f1886c80ac266e32cac",
+        "masterRect": {
+          "x": 380,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 51,
+          "y": 35
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_right_slam_pose",
+      "label": "hero_maguocheng_right_slam_pose",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_right_slam_pose.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_right_slam_pose.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "c5a28175ce419eb7233de4637238dceab9b35527ce69ade766f9bd59c1d9b5c2",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-right-air-seated.png",
+        "masterHash": "d77191c719bf92e0057488b028d4cf7ef53148f719aec1d116840136c7e14663",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 43,
+          "y": 39
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_right_attack_3",
+      "label": "hero_maguocheng_right_attack_3",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_right_attack_4.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_right_settle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "438ed39635b1b39dde65230a23b9d4028e1c14eb96dc230210592d269d323151",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-right-transitions.png",
+        "masterHash": "9f5cb452af3c13a97e285c483b3e36dfaa41a1e177729f1886c80ac266e32cac",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 51,
+          "y": 36
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_up_idle",
+      "label": "hero_maguocheng_up_idle",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_up_idle.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_up_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "fc487ab6c3c630618e62b8512c85d1991cb2dd8f05c8d05dfe1d036a70e6481f",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-up-stand.png",
+        "masterHash": "a3fb5980257c5a25ebfd21820099e3758a6e5c5180e1465f0cbbafb4a0bf2ad6",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 51,
+          "y": 29
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_up_walk_0",
+      "label": "hero_maguocheng_up_walk_0",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_up_walk_0.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_up_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "cd9344c0f34904af88582518a7b7ae44c95923004e467834173ef0cac1cd1d5e",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-up-locomotion.png",
+        "masterHash": "c46acfd72d52bfff20918b03a8718ad92b897e243b3319825a82a281c951b485",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 51,
+          "y": 32
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_up_walk_1",
+      "label": "hero_maguocheng_up_walk_1",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_up_walk_1.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_up_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "a9e3f0eb812588ac5fe5af0106830eb72c59f9d3c2e162a8844d969c57ecb026",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-up-locomotion.png",
+        "masterHash": "c46acfd72d52bfff20918b03a8718ad92b897e243b3319825a82a281c951b485",
+        "masterRect": {
+          "x": 190,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 52,
+          "y": 32
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_up_walk_2",
+      "label": "hero_maguocheng_up_walk_2",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_up_walk_2.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_up_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "ba41e13e077c906e18eff574ea7c7229f5c2bd89eb5554b29d5683ff7c322a4d",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-up-locomotion.png",
+        "masterHash": "c46acfd72d52bfff20918b03a8718ad92b897e243b3319825a82a281c951b485",
+        "masterRect": {
+          "x": 380,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 52,
+          "y": 28
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_up_walk_3",
+      "label": "hero_maguocheng_up_walk_3",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_up_walk_3.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_up_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "b575d04a72c5a38a765c5858503eed6d50e363346af19061dd4ce1e58785cc00",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-up-locomotion.png",
+        "masterHash": "c46acfd72d52bfff20918b03a8718ad92b897e243b3319825a82a281c951b485",
+        "masterRect": {
+          "x": 570,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 51,
+          "y": 32
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_up_walk_4",
+      "label": "hero_maguocheng_up_walk_4",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_up_walk_4.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_up_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "42d42dbe39c4abe6308af0d8b135a039af10b76bf462f702ce80b1a56d238d1a",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-up-locomotion.png",
+        "masterHash": "c46acfd72d52bfff20918b03a8718ad92b897e243b3319825a82a281c951b485",
+        "masterRect": {
+          "x": 760,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 52,
+          "y": 32
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_up_walk_5",
+      "label": "hero_maguocheng_up_walk_5",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_up_walk_5.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_up_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "879f56f14067b356d4c753beb61d980e01d391703bcee3bbd5add0ecdbf75ca2",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-up-locomotion.png",
+        "masterHash": "c46acfd72d52bfff20918b03a8718ad92b897e243b3319825a82a281c951b485",
+        "masterRect": {
+          "x": 0,
+          "y": 174,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 52,
+          "y": 28
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_up_attack_0",
+      "label": "hero_maguocheng_up_attack_0",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_up_attack_0.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_up_attack_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "b1b016cb32ae13e4641cd7472b624c44ad59a170e8135253fbf71f5072f33c7a",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-up-punch.png",
+        "masterHash": "c662440f889f3c1af3e3d0509f641750638c182a0d819d14c012abba6a7b3df6",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 55,
+          "y": 28
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_up_attack_1",
+      "label": "hero_maguocheng_up_attack_1",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_up_attack_1.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_up_attack_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "71032db759e261ccedc4f9a7f50137cedfba961d2330efbc35a80168b0e61701",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-up-punch.png",
+        "masterHash": "c662440f889f3c1af3e3d0509f641750638c182a0d819d14c012abba6a7b3df6",
+        "masterRect": {
+          "x": 190,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 55,
+          "y": 28
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_up_attack_2",
+      "label": "hero_maguocheng_up_attack_2",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_up_attack_2.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_up_attack_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "457fd8c2024cd79a54ae86aef2add3d2081db44a72924fb45793eb7967a1831d",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-up-punch.png",
+        "masterHash": "c662440f889f3c1af3e3d0509f641750638c182a0d819d14c012abba6a7b3df6",
+        "masterRect": {
+          "x": 380,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 55,
+          "y": 28
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_up_settle",
+      "label": "hero_maguocheng_up_settle",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_up_settle.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_up_settle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "84fd0374048201d2c4a10c324e85293160db9b3fd93e7313e21b386ad9ade3f5",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-up-transitions.png",
+        "masterHash": "a73655acccaf90c3b782862d015e5332be4cae1e2243a967bdca9afc69f6040d",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 51,
+          "y": 35
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_up_slam_crouch",
+      "label": "hero_maguocheng_up_slam_crouch",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_up_slam_crouch.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_up_slam_crouch.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "3e7e40be73a506dc59ae361df3f7e51cb6f77099cbd8a70d1adc39fdad684b5a",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-up-transitions.png",
+        "masterHash": "a73655acccaf90c3b782862d015e5332be4cae1e2243a967bdca9afc69f6040d",
+        "masterRect": {
+          "x": 190,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 51,
+          "y": 48
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_up_slam_rise",
+      "label": "hero_maguocheng_up_slam_rise",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_up_slam_rise.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_up_slam_rise.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "9534c54cc4c4f121f3851bb7a5abcb0be97eb209e5e9aa0712e7f9e2b68894f0",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-up-transitions.png",
+        "masterHash": "a73655acccaf90c3b782862d015e5332be4cae1e2243a967bdca9afc69f6040d",
+        "masterRect": {
+          "x": 380,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 51,
+          "y": 35
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_up_slam_pose",
+      "label": "hero_maguocheng_up_slam_pose",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_up_slam_pose.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_up_slam_pose.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "942253edf0f0e1b8e7ae1aa97854b4a49814dd7b5e7d207e3b285775870ab0ee",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-up-air-seated.png",
+        "masterHash": "600196ca186fceb755c938144a37e0ea6487e7c4857d1f93e73ad6ab84d469a2",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 28,
+          "y": 36
+        },
+        "tool": "approved GIF source sprite registration"
+      }
+    },
+    {
+      "id": "hero_maguocheng_up_attack_3",
+      "label": "hero_maguocheng_up_attack_3",
+      "category": "characters",
+      "categoryLabel": "保安队长·马国成",
+      "path": "runtime/characters/hero_maguocheng_up_attack_4.png",
+      "width": 200,
+      "height": 220,
+      "pivot": {
+        "x": 100,
+        "y": 184
+      },
+      "sourceSheet": "source/rendered2d/production/maguocheng/frames/hero_maguocheng_up_settle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 220
+      },
+      "nineSlice": null,
+      "mapping": "maguocheng",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "马国成获批整帧与统一脚底",
+      "bundle": "base",
+      "groundContact": {
+        "x": 100,
+        "y": 184
+      },
+      "provenance": {
+        "sourceHash": "84fd0374048201d2c4a10c324e85293160db9b3fd93e7313e21b386ad9ade3f5",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/maguocheng/masters/v2-up-transitions.png",
+        "masterHash": "a73655acccaf90c3b782862d015e5332be4cae1e2243a967bdca9afc69f6040d",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 190,
+          "h": 174
+        },
+        "registration": {
+          "x": 51,
+          "y": 35
+        },
+        "tool": "approved GIF source sprite registration"
       }
     }
   ],
@@ -54719,6 +57495,168 @@
         },
         "clock": "scene_visual_or_battle",
         "trimPolicy": "atlas_trim_restore_source_canvas"
+      },
+      {
+        "id": "hero_maguocheng_down_walk",
+        "frameIds": [
+          "hero_maguocheng_down_walk_0",
+          "hero_maguocheng_down_walk_1",
+          "hero_maguocheng_down_walk_2",
+          "hero_maguocheng_down_walk_3",
+          "hero_maguocheng_down_walk_4",
+          "hero_maguocheng_down_walk_5"
+        ],
+        "frameCount": 6,
+        "fps": 6,
+        "loop": true,
+        "restFrame": "hero_maguocheng_down_idle",
+        "category": "characters",
+        "mapping": "maguocheng",
+        "canvas": {
+          "w": 200,
+          "h": 220
+        },
+        "pivot": {
+          "x": 100,
+          "y": 184
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "travel",
+        "stridePixels": 72
+      },
+      {
+        "id": "hero_maguocheng_down_attack",
+        "frameIds": [
+          "hero_maguocheng_down_attack_0",
+          "hero_maguocheng_down_attack_1",
+          "hero_maguocheng_down_attack_2",
+          "hero_maguocheng_down_attack_3"
+        ],
+        "frameCount": 4,
+        "fps": 8,
+        "loop": false,
+        "restFrame": "hero_maguocheng_down_attack_3",
+        "category": "characters",
+        "mapping": "maguocheng",
+        "canvas": {
+          "w": 200,
+          "h": 220
+        },
+        "pivot": {
+          "x": 100,
+          "y": 184
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "battle",
+        "contactFrame": 1
+      },
+      {
+        "id": "hero_maguocheng_right_walk",
+        "frameIds": [
+          "hero_maguocheng_right_walk_0",
+          "hero_maguocheng_right_walk_1",
+          "hero_maguocheng_right_walk_2",
+          "hero_maguocheng_right_walk_3",
+          "hero_maguocheng_right_walk_4",
+          "hero_maguocheng_right_walk_5"
+        ],
+        "frameCount": 6,
+        "fps": 6,
+        "loop": true,
+        "restFrame": "hero_maguocheng_right_idle",
+        "category": "characters",
+        "mapping": "maguocheng",
+        "canvas": {
+          "w": 200,
+          "h": 220
+        },
+        "pivot": {
+          "x": 100,
+          "y": 184
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "travel",
+        "stridePixels": 72
+      },
+      {
+        "id": "hero_maguocheng_right_attack",
+        "frameIds": [
+          "hero_maguocheng_right_attack_0",
+          "hero_maguocheng_right_attack_1",
+          "hero_maguocheng_right_attack_2",
+          "hero_maguocheng_right_attack_3"
+        ],
+        "frameCount": 4,
+        "fps": 8,
+        "loop": false,
+        "restFrame": "hero_maguocheng_right_attack_3",
+        "category": "characters",
+        "mapping": "maguocheng",
+        "canvas": {
+          "w": 200,
+          "h": 220
+        },
+        "pivot": {
+          "x": 100,
+          "y": 184
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "battle",
+        "contactFrame": 1
+      },
+      {
+        "id": "hero_maguocheng_up_walk",
+        "frameIds": [
+          "hero_maguocheng_up_walk_0",
+          "hero_maguocheng_up_walk_1",
+          "hero_maguocheng_up_walk_2",
+          "hero_maguocheng_up_walk_3",
+          "hero_maguocheng_up_walk_4",
+          "hero_maguocheng_up_walk_5"
+        ],
+        "frameCount": 6,
+        "fps": 6,
+        "loop": true,
+        "restFrame": "hero_maguocheng_up_idle",
+        "category": "characters",
+        "mapping": "maguocheng",
+        "canvas": {
+          "w": 200,
+          "h": 220
+        },
+        "pivot": {
+          "x": 100,
+          "y": 184
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "travel",
+        "stridePixels": 72
+      },
+      {
+        "id": "hero_maguocheng_up_attack",
+        "frameIds": [
+          "hero_maguocheng_up_attack_0",
+          "hero_maguocheng_up_attack_1",
+          "hero_maguocheng_up_attack_2",
+          "hero_maguocheng_up_attack_3"
+        ],
+        "frameCount": 4,
+        "fps": 8,
+        "loop": false,
+        "restFrame": "hero_maguocheng_up_attack_3",
+        "category": "characters",
+        "mapping": "maguocheng",
+        "canvas": {
+          "w": 200,
+          "h": 220
+        },
+        "pivot": {
+          "x": 100,
+          "y": 184
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "battle",
+        "contactFrame": 1
       }
     ],
     "walkDirections": {
@@ -54845,6 +57783,24 @@
         },
         "LEFT": {
           "clip": "hero_handa_right_walk",
+          "mirror": true
+        }
+      },
+      "hero_maguocheng": {
+        "DOWN": {
+          "clip": "hero_maguocheng_down_walk",
+          "mirror": false
+        },
+        "RIGHT": {
+          "clip": "hero_maguocheng_right_walk",
+          "mirror": false
+        },
+        "UP": {
+          "clip": "hero_maguocheng_up_walk",
+          "mirror": false
+        },
+        "LEFT": {
+          "clip": "hero_maguocheng_right_walk",
           "mirror": true
         }
       }

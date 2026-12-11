@@ -30445,6 +30445,166 @@
         "sourceHash": "6d4af86fb4e2ea0ac92c41b9b03ed39f12bb04a8b12a1106e2bb5f1842b6fdbe",
         "outputHash": "6d4af86fb4e2ea0ac92c41b9b03ed39f12bb04a8b12a1106e2bb5f1842b6fdbe"
       }
+    },
+    {
+      "id": "fx_tower_starfruit",
+      "label": "fx_tower_starfruit",
+      "category": "effects",
+      "categoryLabel": "杨桃弹",
+      "path": "runtime/effects/fx_tower_starfruit.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 64
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_starfruit.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "杨桃弹定稿",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_starfruit.png",
+        "sourceHash": "3ffa556fd9c032c07a4ac7a5fe017f7800d4cce024a5942824671598b6430843",
+        "outputHash": "3ffa556fd9c032c07a4ac7a5fe017f7800d4cce024a5942824671598b6430843"
+      }
+    },
+    {
+      "id": "cannon_ammo_starfruit",
+      "label": "cannon_ammo_starfruit",
+      "category": "ui/icons",
+      "categoryLabel": "杨桃弹",
+      "path": "runtime/ui/icons/cannon_ammo_starfruit.png",
+      "width": 100,
+      "height": 100,
+      "pivot": {
+        "x": 50,
+        "y": 50
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_starfruit.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "杨桃弹定稿",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_starfruit.png",
+        "sourceHash": "3ffa556fd9c032c07a4ac7a5fe017f7800d4cce024a5942824671598b6430843",
+        "outputHash": "3ffa556fd9c032c07a4ac7a5fe017f7800d4cce024a5942824671598b6430843"
+      }
+    },
+    {
+      "id": "fx_starfruit_wheel",
+      "label": "fx_starfruit_wheel",
+      "category": "effects",
+      "categoryLabel": "杨桃弹",
+      "path": "runtime/effects/fx_starfruit_wheel.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 64
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_starfruit_wheel.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "杨桃弹定稿",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_starfruit_wheel.png",
+        "sourceHash": "cd09dac54c2a9d00623e1912fa3567022b7f23b4bd24265f93269fa07ce8b408",
+        "outputHash": "cd09dac54c2a9d00623e1912fa3567022b7f23b4bd24265f93269fa07ce8b408"
+      }
+    },
+    {
+      "id": "fx_starfruit_wheel_rind",
+      "label": "fx_starfruit_wheel_rind",
+      "category": "effects",
+      "categoryLabel": "杨桃弹",
+      "path": "runtime/effects/fx_starfruit_wheel_rind.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 64
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_starfruit_wheel_rind.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "杨桃弹定稿",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_starfruit_wheel_rind.png",
+        "sourceHash": "7f82561d19fc586e302823ae984d5c263f4c7647fae579b5d2b741ab53ae5760",
+        "outputHash": "7f82561d19fc586e302823ae984d5c263f4c7647fae579b5d2b741ab53ae5760"
+      }
     }
   ],
   "animations": {

@@ -6,6 +6,7 @@ export function defeatedEnemies(event: CombatFeedback): readonly Enemy[] {
     switch (event.type) {
         case "patrol": return event.enemy.hp <= 0 ? [event.enemy] : [];
         case "shot":
+        case "starfruitPulse":
         case "blast":
         case "laotanerHit":
         case "zhaiyiHit":
@@ -13,6 +14,7 @@ export function defeatedEnemies(event: CombatFeedback): readonly Enemy[] {
         case "ernanHit":
         case "erbaiHit":
         case "longlongHit":
+        case "maguochengHit":
         case "mingboHit":
         case "handaHit":
         case "mengzhaoyiHit":

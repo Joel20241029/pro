@@ -21,7 +21,7 @@ export function drawFactoryPanel(ctx: PanelContext, state: GameState, page: Pane
     const content = v.profile + v.status + v.workers + 2 * v.gap;
     const height = Math.min(available - 40, v.top + content + v.footer);
     const box = ctx.modal(FACTORY_NAME, "", true, { width: UI.panelWidth, height },
-        "村民平时进厂打螺丝，闲时出门走走。守村成功后统一结算工厂追加，工厂工作与驻塔可以兼顾。");
+        "村民可同时进厂工作和驻塔。");
     if (page.back) ctx.ui.backButton(box, () => ctx.open(page.back!, true));
     const viewport = height - v.top - v.footer;
     const rows = new ScrollList(UI.contentWidth, viewport, content, page.scroll, offset => page.scroll = offset);
@@ -51,15 +51,15 @@ export function drawFactoryPanel(ctx: PanelContext, state: GameState, page: Pane
     manage.name = "FactoryRosterLink";
     if (jobVacancyHints(state, blocked).SEWING) ctx.ui.actionBadge(manage, "SewingAssignmentHint");
 
-    const footer = height - v.footer + 10;
-    ctx.ui.coinCost(box, state, cost, UI.inset + 41, footer + 3, 195, 55);
+    const footer = height - v.footer + 10, showReason = !!reason && state.coins >= cost.coins;
+    ctx.ui.coinCost(box, state, cost, UI.inset + 25, footer + (showReason ? 29 : 3), 226, showReason ? 32 : 55);
     const upgrade = ctx.ui.button(box, "升级电子厂", box.width - UI.inset - 272, footer, 272, () => {
         const nextSlots = sewingSlots(level + 1);
         const contribution = level % SEWING.nightUpgradeLevels === 0 ? "每人守村贡献 +1" : "每两级提高每人的守村贡献";
         const detail = nextSlots > slots ? `岗位 ${growthPreview(slots, nextSlots)} · ${contribution}` : contribution;
-        ctx.confirmSpend({ title: "升级电子厂", actionText: "确认升级", image: FACTORY_FRAME, detail,
+        ctx.confirmSpend({ title: "升级电子厂", actionText: "确认升级", detail,
             coins: cost.coins, showBadge: true }, () => ctx.send({ type: "BUILD", kind: "FACTORY" }));
     }, C.gold, 61, !blocked && reason === null);
     if (!blocked && !reason) ctx.ui.actionBadge(upgrade, "FactoryUpgradeHint");
-    if (reason && state.coins >= cost.coins) ctx.ui.label(box, reason, UI.inset + 31, footer - 27, 228, 21, C.red, true, 35);
+    if (showReason) ctx.ui.costReason(box, reason, UI.inset + 25, footer - 5, 228, 30, 22);
 }
