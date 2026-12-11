@@ -3,7 +3,8 @@ import { ZHAO } from "../config/ZhaoHeroConfig";
 import { RULE } from "../config/RuleConfig";
 import type { BattleSimulation, CombatFeedback, Enemy } from "../game/BattleSimulation";
 import { enemyPoint } from "../game/BattleRoad";
-import { villageActorScale, type GameLayout } from "./GameLayout";
+import type { GameLayout } from "./GameLayout";
+import { heroAttachedScale, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
 import type { WorldItem } from "./WorldInteraction";
@@ -75,7 +76,8 @@ export class ZhaoVisuals {
         const zhao = battle?.heroReady(ZHAO.actorId) ? battle.zhao : null;
         const active = this.art.ready("night") && zhao && !battle.outcome && zhao.phase !== "resting" ? zhao : null;
         const strolling = day && this.art.ready("village");
-        this.body.visible = this.shadow.visible = !!active || strolling;
+        const gateOpacity = this.body.alpha = this.shadow.alpha = heroGateOpacity(layout, active?.position);
+        this.body.visible = this.shadow.visible = (!!active || strolling) && gateOpacity > 0;
         this.body.mouseEnabled = strolling && pickable;
         this.effects.visible = !!zhao && this.art.ready("night");
         const depth: WorldItem[] = [];
@@ -88,7 +90,7 @@ export class ZhaoVisuals {
         if (this.body.visible) {
             const pos = active ? active.position : null;
             const at = pos ? projectBattlePoint(layout, pos) : this.stroll.position(layout);
-            const scale = pos ? battleActorScale(layout, pos.y) : villageActorScale(layout, at.y);
+            const { frameScale: scale, multiplier, size } = heroBodyAppearance(layout, at.y, pos);
             const direction = (active?.direction ?? this.stroll.direction).toLowerCase();
             const side = direction === "left" || direction === "right";
             const moving = active ? active.phase === "ridingOut" || active.phase === "ridingBack" || active.walking
@@ -110,10 +112,11 @@ export class ZhaoVisuals {
                 }
             }
             this.art.applyFrame(this.body, frame, width * scale);
-            this.shadow.scale(scale, scale);
-            this.body.scaleX = mirror ? -1 : 1;
+            this.shadow.scale(size, size);
+            this.body.scaleX = mirror ? -multiplier : multiplier;
+            this.body.scaleY = multiplier;
             this.body.pos(at.x, at.y);
-            drawHeroGroundShadow(this.shadow, this.art, frame, at, width * scale, mirror);
+            drawHeroGroundShadow(this.shadow, this.art, frame, at, width * size, mirror);
             if (strolling) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
             depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
                 { id: ZHAO.actorId, node: this.body, y: at.y });
@@ -123,7 +126,7 @@ export class ZhaoVisuals {
         if (flight) {
             const p = Math.min(1, Math.max(0, (tick - flight.start) / (flight.landing - flight.start)));
             const from = projectBattlePoint(layout, flight.from), to = projectBattlePoint(layout, flight.at);
-            from.y -= hubHeight * battleActorScale(layout, flight.from.y);
+            from.y -= hubHeight * heroAttachedScale(layout, flight.from);
             to.y -= ZHAO.launchHeight * battleActorScale(layout, flight.at.y);
             const dx = to.x - from.x, dy = to.y - from.y, length = Math.hypot(dx, dy) || 1;
             const ux = dx / length, uy = dy / length, x = from.x + dx * p, y = from.y + dy * p;

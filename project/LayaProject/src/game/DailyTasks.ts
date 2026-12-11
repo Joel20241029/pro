@@ -2,7 +2,7 @@ import { DAILY_TASKS, DENSE_TASK_GOALS, TASK_GOALS, TaskKind, featureUnlocked } 
 import { isDenseWave, TOWER_BUILD_COINS, usesBalancedCombat } from "../config/DefenseConfig";
 import { BattleSimulation } from "./BattleSimulation";
 import { DailyTaskCombat } from "./DailyTaskCombat";
-import { activeDailyTasks, DailyTask } from "./DailyTaskState";
+import { activeDailyTasks, DailyTask, DailyTaskDay } from "./DailyTaskState";
 import { ENEMIES, RULE } from "./GameConfig";
 import { clone, GameState, isWorkingAdult } from "./GameState";
 import { gateCapacity, repairCost, residentialCost, residentialUpgradeReason, upgradeCost, upgradeUnavailableReason, UpgradeCost } from "./Growth";
@@ -21,7 +21,7 @@ export function dailyTasksNeedRefresh(s: GameState, date: string) {
         (s.dailyTasks === undefined || date > s.dailyTasks.date);
 }
 
-function forecast(s: GameState, useTactics: boolean) {
+function* forecast(s: GameState, useTactics: boolean): Generator<void, { battle: BattleSimulation; combat: DailyTaskCombat }, void> {
     const combat = new DailyTaskCombat(), battle = new BattleSimulation(s, combat);
     const entries = s.wave!.entries;
     const limit = usesBalancedCombat(s.wave?.rhythm)
@@ -36,11 +36,20 @@ function forecast(s: GameState, useTactics: boolean) {
             }
         }
         battle.step();
+        yield;
     }
     return { battle, combat };
 }
 
 export function prepareDailyTasks(s: GameState, date: string) {
+    const work = generateDailyTasks(s, date);
+    let step = work.next();
+    while (!step.done) step = work.next();
+    if (step.value) s.dailyTasks = step.value;
+}
+
+/** 自动刷新在战斗步之间让出帧，着急开战时使用同一份抽取逻辑。 */
+export function* generateDailyTasks(s: GameState, date: string): Generator<void, DailyTaskDay | undefined, void> {
     if (!dailyTasksNeedRefresh(s, date)) return;
     // Neither the draw nor the isolated simulation advances the actual village or its saved random streams.
     const rng = new SeededRandom(Math.imul(s.run ^ s.rng.world, 16777619) ^ Number(date.replace(/-/g, "")));
@@ -56,8 +65,9 @@ export function prepareDailyTasks(s: GameState, date: string) {
         if (!upgradeUnavailableReason(s, cost)) count(theme, kind, 1, { cost });
     };
     const night = clone(s);
-    applyCommand(night, { type: "NIGHT" });
-    const baseline = forecast(night, false), withTactics = forecast(night, true);
+    applyCommand(night, { type: "NIGHT", useCherryForEmpty: true });
+    const baseline = yield* forecast(night, false);
+    const withTactics = yield* forecast(night, true);
     const witness = baseline.battle.outcome === "WIN" ? baseline : withTactics;
     const wins = witness.battle.outcome === "WIN";
     if (wins) {
@@ -84,6 +94,8 @@ export function prepareDailyTasks(s: GameState, date: string) {
         count(1, "arrowHits", combat.arrows.size);
         count(1, "stoneSplash", combat.splash);
         count(1, "frostHits", combat.frost.size);
+        count(1, "bambooPierce", combat.pierce);
+        count(1, "peaBurst", combat.peaBursts);
         if (withTactics.battle.outcome === "WIN") {
             count(1, "casts", withTactics.combat.totalCasts);
             const castable = Array.from(withTactics.combat.casts.keys());
@@ -129,7 +141,7 @@ export function prepareDailyTasks(s: GameState, date: string) {
     }
     const remaining = ([] as Candidate[]).concat(...buckets);
     while (chosen.length < DAILY_TASKS.limit && remaining.some(fits)) pick(remaining);
-    s.dailyTasks = { date, tasks: chosen.map(({ cost, ...task }, index) => ({
+    return { date, tasks: chosen.map(({ cost, ...task }, index) => ({
         ...task, progress: 0, claimed: false, reward: DAILY_TASKS.rewards[index]
     })) };
 }
@@ -170,6 +182,8 @@ export function creditTaskVictory(s: GameState, date: string, battle: BattleSimu
             case "towersHit": return combat.towers.size >= task.goal ? task.goal : 0;
             case "arrowHits": return combat.arrows.size >= task.goal ? task.goal : 0;
             case "stoneSplash": return combat.splash >= task.goal ? task.goal : 0;
+            case "bambooPierce": return combat.pierce >= task.goal ? task.goal : 0;
+            case "peaBurst": return combat.peaBursts;
             case "frostHits": return combat.frost.size >= task.goal ? task.goal : 0;
             default: return 0;
         }

@@ -13,6 +13,16 @@ export interface RoadPoint { x: number; y: number; }
 /** end 是仍在道路上的步长比例，触门后的路段不参与巡防扫掠。 */
 export interface RoadStep { from: RoadPoint; to: RoadPoint; end: number; }
 export interface EnemyRoadStep extends RoadStep { enemy: Enemy; }
+/** 两者相对移动的最早接触步长。调用方按实际的触门或离场比例截断这个区间。 */
+export function roadContactTime(unit: RoadStep, target: RoadStep, size: Readonly<RoadPoint>) {
+    const x = (unit.from.x - target.from.x) / size.x, y = (unit.from.y - target.from.y) / size.y;
+    const dx = ((unit.to.x - unit.from.x) / (unit.end || 1) - (target.to.x - target.from.x) / (target.end || 1)) / size.x;
+    const dy = ((unit.to.y - unit.from.y) / (unit.end || 1) - (target.to.y - target.from.y) / (target.end || 1)) / size.y;
+    const c = x * x + y * y - 1;
+    if (c <= 0) return 0;
+    const a = dx * dx + dy * dy, b = x * dx + y * dy, d = b * b - a * c;
+    return a && b < 0 && d >= 0 ? c / (-b + Math.sqrt(d)) : Infinity;
+}
 type RoadRows = readonly (readonly [number, number, number])[];
 
 function buildRoad(path: readonly RoadPoint[], profile: RoadRows, pads: readonly RoadPoint[]) {

@@ -56,7 +56,7 @@ wx.onMessage(data => {
         if (!data.showRanking && !data.refreshRanking) scores.request(localBest);
     }
     if (data.type === 'close') {
-        note('close'); trace = null; visible = false; ++epoch; Layout.clearAll(); context.clearRect(0, 0, canvas.width, canvas.height);
+        note('close'); trace = null; visible = false; ++epoch; content = ''; Layout.clearAll(); context.clearRect(0, 0, canvas.width, canvas.height);
     } else if (data.type === 'updateViewPort') { Layout.updateViewPort(data.box); draw(); }
     else if (data.showRanking) { visible = true; ++epoch; stage = 'authorization'; note('show'); status(['正在确认好友权限…']); }
     else if (data.authorizationError && visible) { ++epoch; note('authorization_failed'); status(['好友榜暂不可用', data.authorizationError]); }

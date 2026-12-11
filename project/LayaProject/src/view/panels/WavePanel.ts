@@ -9,13 +9,13 @@ import { PATROL, PATROL_CARD_ART, PATROL_MODE } from "../../config/PatrolConfig"
 import { HERO, SONGLEI } from "../../config/HeroConfig";
 import { DELIVERY_HERO } from "../../config/DeliveryHeroConfig";
 import { selectedPatrolMode } from "../../game/PatrolSkills";
-import { openCardShop } from "./CardDrawNavigation";
 import { unknownCardArt } from "./PanelCards";
 import { featureUnlocked } from "../../config/DailyTaskConfig";
 import { tacticDefinition } from "../../config/TacticConfig";
 import { ENEMIES } from "../../game/GameConfig";
 import { enemyPreview, FLOATFACE_BOSS, SNAIL_TAUNT, TRACTOR_BOSS, type EnemyKind } from "../../config/EnemyConfig";
-import { WAVE_RHYTHM } from "../../config/DefenseConfig";
+import { PAID_AMMO, STARTER_AMMO, TOWER_AMMO, WAVE_RHYTHM } from "../../config/DefenseConfig";
+import { ammoRemaining, depletedTowerAmmo } from "../../game/AmmoSupply";
 import { NIGHT_PACE } from "../../config/RuleConfig";
 import { GameState } from "../../game/GameState";
 import { gateCapacity } from "../../game/Growth";
@@ -29,6 +29,7 @@ import { ResourceProgress } from "../ResourceProgress";
 import { actionHintsBlocked } from "../ActionHints";
 import { tacticActionReady } from "./TacticLoadoutPanels";
 import { cardArt } from "./PanelCards";
+import { SHOP_AMMO_TAB } from "./ItemPanels";
 
 /** 词缀沿用战斗配置，在备战首页和敌情窗显示。 */
 const AFFIX_NAME = { NONE: "常规来敌", FAST: "疾行来袭", STURDY: "坚韧来袭", GROUP: "结队来袭" } as const;
@@ -94,28 +95,31 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
     if (p.type === "nightDetails") return drawNightDetails(ctx, s, p, available);
     const day = s.phase === "DAY", balance = economy(s), wave = s.wave!;
     const built = s.towers.filter(t => t.kind), staffed = built.filter(t => t.operator).length;
-    const mode = selectedPatrolMode(s), rapid = mode === PATROL_MODE.rapid;
-    const controls = rapid ? "轻点下方空白处开一炮，按住后拉可瞄准连射。" : "两人就位后，按住任一人下拉，松手砸地。";
-    if (p.type === "nightPatrolHelp") {
-        if (!mode) {
-            const box = ctx.modal("淡紫儿技能", "", true, { width: 540, height: 345 });
-            if (p.back) ctx.ui.backButton(box, () => ctx.open(p.back!, true));
-            unknownCardArt(ctx, box, 207, 118, 126, 120);
-            if (day) ctx.ui.centerButton(box, "去商城抽卡 ›", 254, () => openCardShop(ctx, p), C.green, true, 235, 61);
-            return;
-        }
-        const box = ctx.modal(rapid ? PATROL.rapid.name : PATROL.spin.name, "", true, { width: 540, height: 345 });
+    const emptyAmmo = day ? depletedTowerAmmo(s) : [];
+    if (p.type === "ammoShortage") {
+        const width = 608, box = ctx.modal("弹药已用完", "", true, { width, height: 350 });
         if (p.back) ctx.ui.backButton(box, () => ctx.open(p.back!, true));
-        patrolPicture(ctx, box, rapid, (box.width - 144) / 2, 109, 144);
-        const text = ctx.ui.label(box, controls, UI.inset, 261, box.width - 2 * UI.inset, 29, C.ink, true, 50);
-        text.align = "center"; text.valign = "middle"; text.overflow = Laya.Text.SHRINK;
+        const names = emptyAmmo.map(kind => TOWER_AMMO[kind].name).join("、");
+        const cherry = TOWER_AMMO[STARTER_AMMO[0]].name;
+        const copy = ctx.ui.label(box, `${names}已用完。\n可去商城补给，或让这些炮塔本场使用${cherry}。\n补给后，炮塔会继续使用原装弹药。`,
+            UI.inset, 129, width - 2 * UI.inset, 26, C.ink, false, 112);
+        copy.align = "center"; copy.leading = 7; copy.overflow = Laya.Text.SHRINK;
+        ctx.ui.button(box, "去补给", 57, 255, 210,
+            () => ctx.open({ type: "shop", tab: SHOP_AMMO_TAB, back: p.back }), C.green, 64);
+        ctx.ui.button(box, `本场用${cherry}`, 288, 255, 266,
+            () => ctx.send({ type: "NIGHT", useCherryForEmpty: true }, false), C.gold, 64);
         return;
     }
-    const warnings = [
-        staffed < built.length ? `还有 ${built.length - staffed} 座塔无人驻守` : ""
-    ].filter(Boolean);
+    const mode = selectedPatrolMode(s), rapid = mode === PATROL_MODE.rapid;
+    const warnings = staffed < built.length ? [`还有 ${built.length - staffed} 座塔无人驻守`] : [];
+    const equipped = day ? PAID_AMMO.filter(kind => built.some(tower => tower.kind === kind)) : [];
+    const supplyLines = equipped.map(kind => {
+        const remaining = ammoRemaining(s, kind);
+        return { message: TOWER_AMMO[kind].name + (remaining ? ` · 剩余 ${remaining} 场` : " · 已用完"), color: remaining ? C.green : C.red };
+    });
+    const status = [...warnings.map(message => ({ message, color: C.red })), ...supplyLines];
     const loading = ctx.resources.states.night, preparing = !ctx.resources.ready("night"), failed = loading.phase === "FAILED";
-    const v = PREPARATION, overviewHeight = v.overview + warnings.length * v.warning;
+    const v = PREPARATION, overviewHeight = v.overview + status.length * v.warning;
     const fullHeight = overviewHeight + v.supplies + v.tactics + v.patrol + v.hero + 4 * v.gap;
     const controlsHeight = UI.action.bottom + UI.action.pairHeight + 20 + (preparing ? v.progress : 0);
     const bodyHeight = Math.min(fullHeight, available - UI.action.bottom - controlsHeight - v.top);
@@ -134,8 +138,8 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
         ctx.ui.iconValue(threat, "icon_tactic_shield", "英雄试战 · 无塔 · 城门无敌", 151, 103, 402, 36, C.ink, 26, "left");
     else
         ctx.ui.iconValue(threat, "icon_build", `${staffed}/${built.length} 已驻守`, 151, 103, 402, 36, C.ink, 26, "left");
-    warnings.forEach((message, i) => {
-        const warning = ctx.ui.label(threat, message, 23, v.overview - 3 + i * v.warning, cardWidth - 46, 24, C.red, true, v.warning);
+    status.forEach(({ message, color }, i) => {
+        const warning = ctx.ui.label(threat, message, 23, v.overview - 3 + i * v.warning, cardWidth - 46, 24, color, true, v.warning);
         warning.overflow = Laya.Text.SHRINK;
     });
 
@@ -174,14 +178,8 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
     const patrolName = ctx.ui.label(patrol, !mode ? "尚未学会技能" : rapid ? PATROL.rapid.name : PATROL.spin.name,
         132, 49, 240, 32, mode ? C.ink : C.muted, true, 49);
     patrolName.overflow = Laya.Text.SHRINK;
-    if (mode) {
-        ctx.ui.button(patrol, "设置", 381, 29, 114, () => ctx.open({ type: "patrol", back: p }), C.green, 56, day);
-        ctx.ui.button(patrol, "?", 505, 29, 56, () => ctx.open({ type: "nightPatrolHelp", back: p }), C.muted, 56);
-    } else if (day) {
-        const link = ctx.ui.button(patrol, "去商城抽卡 ›", 365, 29, 196,
-            () => openCardShop(ctx, p), C.green, 56);
-        link.name = "WavePatrolShopLink";
-    }
+    ctx.ui.button(patrol, day ? "设置技能" : "查看技能", 367, 29, 194,
+        () => ctx.open({ type: "patrol", back: p }), C.green, 56);
     const portraits = HERO_CARD_ROSTER;
     const team = selectedHeroes(s);
     const heroRow = new Laya.Sprite();
@@ -217,6 +215,7 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
         () => ctx.open({ type: "nightDetails", back: p }), C.muted, UI.action.pairHeight);
     ctx.ui.button(box, preparing && failed ? "重试准备守村" : "开始守村", UI.inset + 288, buttonTop, 290, () => {
         if (preparing) void ctx.resources.ensure("night");
+        else if (emptyAmmo.length) ctx.open({ type: "ammoShortage", back: p });
         else ctx.send({ type: "NIGHT" }, false);
     }, C.gold, UI.action.pairHeight, day && (!preparing || failed));
 }

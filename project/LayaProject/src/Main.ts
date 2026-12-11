@@ -10,7 +10,8 @@ import { GameLayout } from "./view/GameLayout";
 import { WechatMusic } from "./platform/WechatMusic";
 import { ResourcePreparation } from "./platform/ResourcePreparation";
 import { WechatSubpackageResources } from "./platform/WechatSubpackageResources";
-import { GAMEPLAY_ROOT } from "./config/ResourceConfig";
+import { GAMEPLAY_ROOT, NIGHT_RESOURCE_IDLE_SECONDS } from "./config/ResourceConfig";
+import { releaseLoadedResource } from "./platform/LoadedResource";
 const { regClass } = Laya;
 @regClass()
 export class Main extends Laya.Script {
@@ -22,10 +23,14 @@ export class Main extends Laya.Script {
     private frames = new SpriteFrames((file, options, stage) => {
         if (this.nativeAssets) return this.nativeAssets.load(stage, file, options);
         return Laya.loader.load(GAMEPLAY_ROOT + "/" + file, options);
+    }, (file, stage, value) => {
+        if (this.nativeAssets) this.nativeAssets.release(stage, file, value);
+        else releaseLoadedResource(GAMEPLAY_ROOT + "/" + file, value);
     });
     private resources = new ResourcePreparation({
         download: this.nativeAssets?.prepare.bind(this.nativeAssets),
-        decode: stage => this.frames.loadStage(stage)
+        decode: stage => this.frames.loadStage(stage),
+        release: () => this.frames.releaseNight(this.view!.root)
     }, this.nativeAssets?.diagnostics);
     private loading: StartupView | null = null;
     private disposed = false;
@@ -34,6 +39,13 @@ export class Main extends Laya.Script {
     private music: WechatMusic | null = null;
     private soundBattle: BattleSimulation | null = null;
     private heardVolleys = 0;
+    private nightIdleSeconds = 0;
+    private memoryWarningPending = false;
+    private nightAudioRetained = false;
+    private memoryWarning = () => {
+        this.memoryWarningPending = true;
+        this.reclaimIdleNight(0);
+    };
     private hide = () => { this.music?.suspend(); this.session?.hide(); };
     private show = () => { this.resize(); this.session?.show(); };
     // 微信适配器已把onWindowResize转为Stage.RESIZE，不重复注册原生事件。
@@ -62,7 +74,7 @@ export class Main extends Laya.Script {
         this.session.onDeliveryHit = () => {
             if (this.session?.state?.settings.music && this.resources.ready("night")) this.music?.deliverySplash();
         };
-        this.session.pause("ASSETS"); platform.bind(this.hide, this.show);
+        this.session.pause("ASSETS"); platform.bind(this.hide, this.show, this.memoryWarning);
         this.resources.changed = () => { this.syncResourcePause(); this.updateLoadingStatus(); this.view?.refresh(); };
         await this.startVillage();
     }
@@ -111,6 +123,14 @@ export class Main extends Laya.Script {
         // 村庄内手动接受可恢复的夜间存档时，从同一入口准备守夜素材。
         if (this.view && night && this.resources.states.night.phase === "IDLE") void this.resources.ensure("night");
     }
+    private reclaimIdleNight(seconds: number) {
+        if (!this.view?.canReleaseNight || !this.resources.ready("night")) { this.nightIdleSeconds = 0; return; }
+        this.nightIdleSeconds += seconds;
+        if ((this.memoryWarningPending || this.nightIdleSeconds >= NIGHT_RESOURCE_IDLE_SECONDS) && this.resources.releaseNight()) {
+            this.nightIdleSeconds = 0;
+            this.memoryWarningPending = false;
+        }
+    }
     onUpdate() {
         const delta = Laya.timer.unscaledDelta / 1000;
         this.resources.advance(delta, !!this.session && !this.session.pauses.has("BACKGROUND") && !this.session.pauses.has("DISABLED"));
@@ -132,7 +152,13 @@ export class Main extends Laya.Script {
             this.music?.setBattle(night);
             const live = this.session.battle;
             this.music?.setPatrolFlight(night && !this.session.pauses.size && !live?.outcome && !!live?.patrol?.spin?.flying);
+            if (this.session.presentationBattle) this.nightAudioRetained = true;
+            else if (this.nightAudioRetained) {
+                this.nightAudioRetained = false;
+                this.music?.releaseNightSounds();
+            }
         }
+        this.reclaimIdleNight(this.session?.pauses.has("BACKGROUND") || this.session?.pauses.has("DISABLED") ? 0 : delta);
         if (this.session?.state && !this.session.saves.pending) this.platform?.syncBestNight(this.session.state.legacy.bestNight);
     }
     onDisable() { this.music?.suspend(); this.session?.pause("DISABLED"); }
@@ -140,8 +166,17 @@ export class Main extends Laya.Script {
     onDestroy() {
         this.disposed = true; this.resources.destroy();
         Laya.stage.off(Laya.Event.CLICK, this, this.interact); Laya.stage.off(Laya.Event.RESIZE, this, this.resize);
-        this.music?.destroy(); this.music = null; this.loading?.destroy(); this.loading = null;
-        this.platform?.unbind(this.hide, this.show); this.view?.destroy(); this.frames.destroy();
-        this.platform?.rankingDiagnostics.dispose();
+        try { this.music?.destroy(); }
+        finally {
+            this.music = null;
+            try { this.platform?.unbind(this.hide, this.show, this.memoryWarning); }
+            finally {
+                this.loading?.destroy(); this.loading = null;
+                this.view?.destroy(); this.view = null; this.frames.destroy();
+                this.platform?.rankingDiagnostics.dispose();
+                this.session = this.soundBattle = null;
+                this.platform = null;
+            }
+        }
     }
 }

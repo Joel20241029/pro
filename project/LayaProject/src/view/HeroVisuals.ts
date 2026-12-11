@@ -1,6 +1,7 @@
 import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
-import { villageActorScale, type GameLayout } from "./GameLayout";
+import type { GameLayout } from "./GameLayout";
+import { heroAttachedScale, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
 import type { SpriteFrames } from "./SpriteFrames";
 import type { WorldItem } from "./WorldInteraction";
 import { HeroStroll } from "./HeroStroll";
@@ -93,10 +94,11 @@ export class HeroVisuals {
         const turns = spinning
             ? nightPose!.motionSeconds / battle!.normalPace / ZHIZHUO_WHIRL.turnSeconds
             : 0;
-        this.shadow.visible = this.body.visible = strolling || !!nightPose;
+        const gateOpacity = this.body.alpha = this.shadow.alpha = heroGateOpacity(layout, nightPose?.position);
+        this.shadow.visible = this.body.visible = (strolling || !!nightPose) && gateOpacity > 0;
         this.body.mouseEnabled = strolling && pickable;
-        this.effects.visible = show && (this.strikes.length > 0 || spinning);
-        this.whirlBehind.visible = !!spinning;
+        this.effects.visible = show && gateOpacity > 0 && (this.strikes.length > 0 || spinning);
+        this.whirlBehind.visible = !!spinning && gateOpacity > 0;
         const depth: WorldItem[] = [];
         const width = ready ? this.art.widthForVisibleHeight(this.model.spritePrefix + "_down_idle", WORLD_ART.heroStandingHeight) : 0;
         const poseScale = width / ART.size;
@@ -113,7 +115,7 @@ export class HeroVisuals {
             const attackTime = contact ? HERO.attackSeconds * HERO.strikeFrames[0] / HERO.attackFrames
                 : nightPose?.motionSeconds;
             let frame: string;
-            const scale = combatPosition ? battleActorScale(layout, combatPosition.y) : villageActorScale(layout, at.y);
+            const { frameScale: scale, multiplier, size } = heroBodyAppearance(layout, at.y, combatPosition);
             let frameWidth = width * scale;
             if (spinning) {
                 const { frameIds, canvas } = this.art.animation(this.model.spritePrefix + "_spin_loop");
@@ -134,11 +136,12 @@ export class HeroVisuals {
                 frame = motion === "attack" ? this.art.frameId(root + attackClip, attackTime!) : walkFrame;
             }
             this.art.applyFrame(this.body, frame, frameWidth);
-            this.body.scaleX = mirror ? -1 : 1;
+            this.body.scaleX = mirror ? -multiplier : multiplier;
+            this.body.scaleY = multiplier;
             this.body.pos(at.x, at.y);
             if (strolling) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
-            this.shadow.scaleX = this.shadow.scaleY = poseScale * scale;
-            drawHeroGroundShadow(this.shadow, this.art, frame, at, frameWidth, mirror);
+            this.shadow.scaleX = this.shadow.scaleY = poseScale * size;
+            drawHeroGroundShadow(this.shadow, this.art, frame, at, frameWidth * multiplier, mirror);
             depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
                 { id: this.body.name, node: this.body, y: at.y });
         } else this.walk.reset();
@@ -152,7 +155,8 @@ export class HeroVisuals {
                 const position = nightPose!.position;
                 const { x, y: foot } = projectBattlePoint(layout, position);
                 const width = poseScale * ART.size * battleActorScale(layout, position.y);
-                const center = foot - width * WHIRL_ART.lift;
+                const bodyWidth = poseScale * ART.size * heroAttachedScale(layout, position);
+                const center = foot - bodyWidth * WHIRL_ART.lift;
                 const radius = width * WHIRL_ART.reach * nightPose!.whirlRangeScale, height = radius * WHIRL_ART.ellipse;
                 const sweep = turns * Math.PI * 2;
                 const flash = this.whirlContactSince !== null && time - this.whirlContactSince < WHIRL_ART.flashTime;
@@ -194,10 +198,10 @@ export class HeroVisuals {
                 const trail = WHIRL_ART.bottleTrail, count = trail.length;
                 const leading = Math.floor(turns * 2 * count) % count;
                 const bottle = this.art.get(WHIRL_ART.bottle);
-                const bottleLength = width * WHIRL_ART.bottleLength, bottleWidth = width * WHIRL_ART.bottleWidth;
+                const bottleLength = bodyWidth * WHIRL_ART.bottleLength, bottleWidth = bodyWidth * WHIRL_ART.bottleWidth;
                 for (let i = 0; i < count; i++) {
                     const a = Math.PI * (1 - i / (count - 1)), cos = Math.cos(a), sin = Math.sin(a);
-                    const grip = width * WHIRL_ART.bottleGripOrbit;
+                    const grip = bodyWidth * WHIRL_ART.bottleGripOrbit;
                     const transform = new Laya.Matrix(cos, sin, -sin, cos, x + cos * grip, center + sin * height * .30);
                     g.drawTexture(bottle, 0, -bottleWidth / 2, bottleLength, bottleWidth, transform,
                         trail[(leading - i + count) % count]);
@@ -208,7 +212,7 @@ export class HeroVisuals {
             for (const { hit, since } of this.strikes) {
                 const progress = (time - since) / ART.arcTime, fade = 1 - progress * progress;
                 const at = projectBattlePoint(layout, hit.at), scale = battleActorScale(layout, hit.at.y);
-                const x = at.x, y = at.y - ART.armY * poseScale * scale;
+                const x = at.x, y = at.y - ART.armY * poseScale * heroAttachedScale(layout, hit.at);
                 const sweep = hit.strike === 0 ? 1 : -1;
                 const angle = AIM[hit.direction] + sweep * (progress - .5) * .46;
                 const radius = ART.arcRadius * (.82 + .36 * progress) * scale;

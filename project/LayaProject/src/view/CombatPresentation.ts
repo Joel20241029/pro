@@ -1,6 +1,6 @@
 import { BattleSimulation, CombatFeedback, Enemy, Shot } from '../game/BattleSimulation';
 import { enemyPoint, type RoadPoint } from '../game/BattleRoad';
-import { FEEDBACK, TOWER_IMPACT } from './config/FeedbackConfig';
+import { FEEDBACK } from './config/FeedbackConfig';
 import { ENEMIES, RULE } from '../game/GameConfig';
 import { spiced } from '../game/ErnanSortie';
 import { projectBattlePoint } from './BattleProjection';
@@ -24,7 +24,7 @@ export class CombatPresentation {
     readonly deaths = new Map<number, Defeat>();
     private deathPositions = new Map<number, { x: number; y: number }>();
     private flashes = new Map<number, number>();
-    private visibleFrost = new Set<number>();
+    private visibleOkraSlow = new Set<number>();
     private spiceFlashes = new Map<number, number>();
     private retired = new Set<number>();
     private patrolHits = new Map<number, { started: number; recoil: { dx: number; dy: number; pixels: number } | null }>();
@@ -33,7 +33,7 @@ export class CombatPresentation {
     sync(battle: BattleSimulation | null, events: CombatFeedback[]) {
         if (battle !== this.battle || !battle) {
             this.battle = battle; this.shots.clear(); this.deaths.clear(); this.deathPositions.clear(); this.flashes.clear(); this.retired.clear();
-            this.visibleFrost.clear();
+            this.visibleOkraSlow.clear();
             this.spiceFlashes.clear();
             this.patrolHits.clear();
             this.heroHits.clear();
@@ -41,9 +41,9 @@ export class CombatPresentation {
             this.tailSeconds = 0; this.defeatCue = false;
         }
         if (!battle) return;
-        if (this.visibleFrost.size) {
+        if (this.visibleOkraSlow.size) {
             const active = new Set(battle.enemies.filter(e => e.hp > 0 && e.slowTicks > 0).map(e => e.seq));
-            for (const seq of this.visibleFrost) if (!active.has(seq)) this.visibleFrost.delete(seq);
+            for (const seq of this.visibleOkraSlow) if (!active.has(seq)) this.visibleOkraSlow.delete(seq);
         }
         for (const event of events) {
             if (event.type === 'patrolLanding') continue;
@@ -74,7 +74,7 @@ export class CombatPresentation {
                 }
                 this.immediateHit(event.enemy);
             } else if (event.type === "heroHit" || event.type === "zhizhuoWhirl" || event.type === "deliveryHit" || event.type === "zhaoHit" || event.type === "zhaoFall" ||
-                event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "zhaiyiAura" || event.type === "erbaiHit" || event.type === "xuchaoHit" || event.type === "longlongHit" || event.type === "zhouboHit" || event.type === "mingboHit" || event.type === "mengzhaoyiHit") {
+                event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "zhaiyiAura" || event.type === "erbaiHit" || event.type === "xuchaoHit" || event.type === "longlongHit" || event.type === "zhouboHit" || event.type === "mingboHit" || event.type === "handaHit" || event.type === "mengzhaoyiHit" || event.type === "laotanerHit") {
                 for (const enemy of event.hurt) {
                     if (this.retired.has(enemy.seq)) continue;
                     if (event.type === "xuchaoHit" && event.swallowed) {
@@ -85,7 +85,8 @@ export class CombatPresentation {
                     }
                     const point = enemyPoint(enemy);
                     let dx = point.x - event.at.x, dy = point.y - event.at.y;
-                    if (Math.hypot(dx, dy) < 1) ({ x: dx, y: dy } = "direction" in event ? HERO_FACING[event.direction] : HERO_FACING.UP);
+                    if (event.type === "laotanerHit" || Math.hypot(dx, dy) < 1)
+                        ({ x: dx, y: dy } = "direction" in event ? HERO_FACING[event.direction] : HERO_FACING.UP);
                     const spec = FEEDBACK.heroRecoil, distance = ENEMIES[enemy.kind].boss ? spec.bossPixels : spec.commonPixels;
                     this.heroHits.set(enemy.seq, { started: this.clock, dx, dy,
                         pixels: distance * (event.type === "zhaiyiAura" ? spec.auraShare : 1), delivery: event.type === "deliveryHit",
@@ -236,7 +237,7 @@ export class CombatPresentation {
     }
     target(shot: Shot): { x: number; y: number } {
         const event = this.shots.get(shot);
-        if (!event) return { x: shot.x, y: shot.y }; // 现有Shot单独预览仍使用其原始落点。
+        if (!event || shot.missed) return { x: shot.x, y: shot.y }; // 现有Shot单独预览仍使用其原始落点。
         const alive = this.battle?.enemies.find(e => e.seq === event.target);
         // 已结算的弹道仍飞到原位置，不能在回送期间跟住离地目标。
         if (alive && this.battle?.zhaoReturnProtected?.(alive)) return shot;
@@ -245,16 +246,16 @@ export class CombatPresentation {
     /** 视觉落点使用活体或致死前的姿态快照，旁支飞来的子弹不会瞄准被压扁的残影。 */
     targetEnemy(shot: Shot): Enemy | undefined {
         const event = this.shots.get(shot);
-        if (!event) return undefined;
+        if (!event || shot.missed) return undefined;
         return this.battle?.enemies.find(enemy => enemy.seq === event.target) ??
             this.deaths.get(event.target)?.enemy ?? event.hurt.find(enemy => enemy.seq === event.target);
     }
-    impact(shot: Shot) {
+    impact(shot: Shot, contact?: number) {
         const event = this.shots.get(shot);
         if (!event) return;
-        this.revealFrost(shot);
+        this.revealOkraSlow(shot);
         for (const enemy of event.hurt) {
-            if (this.retired.has(enemy.seq)) continue;
+            if (contact !== undefined && enemy.seq !== contact || this.retired.has(enemy.seq)) continue;
             const death = this.deaths.get(enemy.seq);
             if (death && death.started !== null) continue;
             const alive = this.battle?.enemies.find(e => e.seq === enemy.seq);
@@ -266,7 +267,7 @@ export class CombatPresentation {
         }
     }
     flashing(seq: number) { return this.flashes.has(seq) || this.patrolImpactAge(seq) !== undefined; }
-    frosted(seq: number) { return this.visibleFrost.has(seq); }
+    okraSlowed(seq: number) { return this.visibleOkraSlow.has(seq); }
     spiceFlashAge(seq: number) {
         const start = this.spiceFlashes.get(seq);
         return start === undefined ? undefined : this.clock - start;
@@ -287,15 +288,15 @@ export class CombatPresentation {
     /** 超出原弹道装饰上限时直接开始死亡过渡，不伪造红闪，也不留下等不到致死弹体的快照。 */
     discard(shot: Shot) {
         for (const death of this.deaths.values()) if (death.fatal === shot && death.started === null) this.startDefeat(death);
-        this.revealFrost(shot);
+        this.revealOkraSlow(shot);
         this.shots.delete(shot);
     }
-    /** 冰弹抵达后标记实际减速目标。弹道被表现上限省略时仍显示生效的状态。 */
-    private revealFrost(shot: Shot) {
+    /** 秋葵弹抵达后标记实际减速目标。弹道被表现上限省略时仍显示生效的状态。 */
+    private revealOkraSlow(shot: Shot) {
         const targets = this.shots.get(shot)?.slowed;
         if (!targets || !this.battle) return;
         for (const enemy of this.battle.enemies)
-            if (enemy.hp > 0 && enemy.slowTicks > 0 && targets.includes(enemy.seq)) this.visibleFrost.add(enemy.seq);
+            if (enemy.hp > 0 && enemy.slowTicks > 0 && targets.includes(enemy.seq)) this.visibleOkraSlow.add(enemy.seq);
     }
     private startDefeat(death: { started: number | null }, at = this.clock) {
         death.started = at;

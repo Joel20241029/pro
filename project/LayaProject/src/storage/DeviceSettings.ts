@@ -6,7 +6,7 @@ import type { StoragePort } from "./SaveStore";
 const KEY = "daidai_village.device_settings";
 /** 完成过一次发射的操作记录属于设备，新开村不重新教。 */
 const PATROL_LAUNCHED_KEY = "daidai_village.patrol_launched";
-/** 城门连发首发独立于旋甩，只有实际扣弹后才完成教学；与已有首发记录同属设备。 */
+/** 淡紫儿连发首发独立于旋甩，只有实际扣弹后才完成教学；与已有首发记录同属设备。 */
 const PATROL_RAPID_FIRED_KEY = "daidai_village.patrol_rapid_fired";
 type Settings = GameState["settings"];
 

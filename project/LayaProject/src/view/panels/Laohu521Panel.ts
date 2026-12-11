@@ -2,7 +2,7 @@ import { LAOHU521, type LaohuSymbol } from "../../config/Laohu521Config";
 import { RULE } from "../../config/RuleConfig";
 import type { GameState } from "../../game/GameState";
 import type { GameSession } from "../../game/GameSession";
-import { laohuCoins, newLaohuReceipt, type LaohuReels } from "../../game/Laohu521";
+import { isLaohuJackpot, laohuCoins, newLaohuReceipt, type LaohuReels } from "../../game/Laohu521";
 import { actionHintsBlocked } from "../ActionHints";
 import type { PanelHelpText } from "../PanelHelp";
 import { Tip } from "../Tip";
@@ -11,10 +11,10 @@ import type { Panel, PanelContext } from "./PanelContext";
 
 /** 机身、CRT开口和鼠标对应母图中的位置。全板等比缩放以适配短屏。 */
 const L = {
-    width: 622, height: 862, machine: { x: 17, y: 52, w: 588, h: 735 },
+    width: 622, height: 924, machine: { x: 17, y: 52, w: 588, h: 735 },
     cabinetTop: 145, sign: { x: 55, y: 55, w: 445, h: 151 },
     screen: { x: 70, y: 242, w: 338, h: 287, gutter: 6, corner: 49 },
-    mouse: { x: 429, y: 642, w: 152, h: 126 }, footer: 788
+    mouse: { x: 429, y: 642, w: 152, h: 126 }, signboard: { x: 53, y: 762, w: 516, h: 141 }
 } as const;
 /** 三滚轮匀加速进入巡转，再逐只制动。 */
 const MOTION = { click: 135, accelerate: 245, stop: [1790, 2180, 2640], brake: [670, 790, 1000], encore: 420, jackpot: 980 } as const;
@@ -28,7 +28,7 @@ const IDLE: LaohuReels = ["bra", "socks", "slippers"];
 const HELP: PanelHelpText = [
     { title: "点桌面的鼠标开机", body: "三轮一起转，余额够可继续。",
         coinAmounts: [`每局 ${LAOHU521.price}`] },
-    { title: "停稳后看中间一排", body: "三个图案相同才中奖，自动到账。",
+    { title: "停稳后看中间一排", body: `三个图案相同才中奖，自动到账。二百三连另有 ${LAOHU521.bonus.chance}% 概率获得 ${LAOHU521.bonus.count} 张二百卡。`,
         rewards: [`普通三连 ${LAOHU521.reward.triple}`, `二百三连 ${LAOHU521.reward.jackpot}`] }
 ];
 
@@ -130,7 +130,7 @@ export function drawLaohu521Panel(ctx: PanelContext, state: GameState, panel: Pa
     const confirmed = !!payout && newLaohuReceipt(payout.before, receipt);
     const collecting = confirmed && reward > 0;
     if (confirmed && !rolling && reward === 0) delete panel.laohuPayout;
-    const jackpot = reward === LAOHU521.reward.jackpot;
+    const jackpot = !!receipt && isLaohuJackpot(receipt.reels);
     const matched = current.map((symbol, i) => reward > 0 && current.some((other, j) => i !== j && symbol === other));
     const scale = Math.min(1, (availableHeight - 18) / L.height);
     const box = ctx.modal(LAOHU521.title, "", true, { width: L.width * scale, height: L.height * scale, hideHeading: true }, HELP);
@@ -206,20 +206,44 @@ export function drawLaohu521Panel(ctx: PanelContext, state: GameState, panel: Pa
         startLaohuRound(ctx.game, panel);
     }, mouseFace);
 
-    const footer = L.footer;
     const received = !rolling && !!receipt;
-    root.graphics.drawRoundRect(30, footer - 4, 562, 55, 18, 18, 18, 18, "#f5e8bf", "#c5a670", 2);
-    let coin: Laya.Sprite | undefined;
-    if (received && reward === 0) {
-        center(ctx, root, "本局未中奖", 48, footer, 526, 47);
-    } else {
-        const title = received ? (jackpot ? "二百三连 · 已到账" : "普通三连 · 已到账") : "三张二百 · 大奖";
-        ctx.ui.image(root, ART[received ? current[1] : "erbai"], 48, footer + 1, 49, 45);
-        center(ctx, root, title, 99, footer, 284, 47);
-        coin = ctx.ui.iconValue(root, "icon_coin", received ? `+${reward}` : String(LAOHU521.reward.jackpot),
-            363, footer, 207, 46, C.ink, 26);
+    const bonus = LAOHU521.bonus;
+    const cardCount = receipt?.cardCount;
+    const cardResult = received && jackpot && cardCount !== undefined;
+    const signboard = L.signboard;
+    const board = root.addChild(new Laya.Sprite().pos(signboard.x, signboard.y).size(signboard.w, signboard.h));
+    board.name = "LaohuHeroCardReward";
+    board.mouseEnabled = false;
+    const enamel = board.graphics;
+    // 挂钩接在键盘托板的木沿上，招牌下半部垂在机身前。
+    for (const mount of [47, 469]) {
+        enamel.drawRoundRect(mount - 10, 0, 20, 32, 5, 5, 3, 3, "#be8b53", "#754a32", 2);
+        enamel.drawLine(mount - 4, 5, mount - 4, 17, "#e7ba75", 2);
     }
-    if (received && collecting && coin && onCollect) {
+    enamel.drawRoundRect(3, 23, 510, 116, 19, 19, 19, 19, "#966137", null, 0);
+    enamel.drawRoundRect(0, 17, 516, 116, 19, 19, 19, 19, "#e5a756", "#80522d", 2);
+    enamel.drawRoundRect(7, 24, 502, 102, 14, 14, 14, 14, "#28746a", "#205047", 2);
+    enamel.drawLine(28, 31, 485, 31, "#438e7d", 1);
+    for (const x of [16, 500]) for (const y of [34, 116]) {
+        enamel.drawCircle(x, y, 2.6, "#f7d288", "#775736", 1);
+        enamel.drawLine(x - 1, y + 1, x + 1, y - 1, "#775736", 1);
+    }
+    enamel.drawCircle(71, 75, 37, "#e8c174", "#d79746", 3);
+    enamel.drawCircle(71, 75, 31, "#fff1c4");
+    ctx.ui.image(board, ART.erbai, 40, 44, 62, 62);
+    center(ctx, board, "二百三连", 122, 35, 225, 43, 34, "#fff2cc").align = "left";
+    center(ctx, board, `二百卡 ×${bonus.count}`, 123, 81, 122, 32, 22, "#fff2cc").align = "left";
+    const chanceX = 249, chanceY = 81, chanceWidth = 104;
+    enamel.drawRoundRect(chanceX, chanceY, chanceWidth, 32, 10, 10, 10, 10,
+        cardResult && cardCount ? "#ffde87" : "#c5e2cd");
+    center(ctx, board, cardResult ? (cardCount ? "已获得" : "未掉卡") : `${bonus.chance}% 概率`,
+        chanceX + 3, chanceY, chanceWidth - 6, 32, 19, "#234d41");
+    enamel.drawLine(371, 44, 371, 107, "#93b7a0", 1);
+    center(ctx, board, received && reward > 0 ? (jackpot ? "大奖已到账" : "本局三连") : "三连大奖",
+        379, 39, 110, 31, 21, "#f3d792");
+    const coin = ctx.ui.iconValue(board, "icon_coin", received && reward > 0 ? `+${reward}` : String(LAOHU521.reward.jackpot),
+        378, 71, 116, 42, "#fff2cc", 27);
+    if (received && collecting && onCollect) {
         const launch = () => {
             if (!coin.displayedInStage || ctx.current !== panel || panel.laohuPayout !== payout) {
                 Laya.timer.clear(coin, launch);
@@ -243,7 +267,8 @@ export function drawLaohu521Panel(ctx: PanelContext, state: GameState, panel: Pa
     const frame = () => {
         if (tip && panel.laohuTipElapsed !== undefined && !ctx.game.pauses.has("BACKGROUND") && !ctx.game.pauses.has("DISABLED")) {
             if (!tip.visible) {
-                tip.show(jackpot ? "二百三连！中大奖" : reward > 0 ? "普通三连！" : "本局未中奖");
+                tip.show(jackpot ? cardCount ? `二百三连！二百卡 +${cardCount}` : "二百三连！中大奖" :
+                    reward > 0 ? "普通三连！" : "本局未中奖");
                 tip.advance(panel.laohuTipElapsed);
             }
             const seconds = Math.min(RULE.frameCap, Math.max(0, Laya.timer.unscaledDelta / 1000));

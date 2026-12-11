@@ -17658,153 +17658,6 @@
       }
     },
     {
-      "id": "fx_arrow",
-      "label": "fx_arrow",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_arrow.png",
-      "width": 128,
-      "height": 128,
-      "pivot": {
-        "x": 64,
-        "y": 128
-      },
-      "sourceSheet": "source/rendered2d/production/effects/fx_arrow.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/generated/environment/details.png",
-        "crop": [
-          0,
-          0,
-          362,
-          362
-        ],
-        "objectBox": null,
-        "alphaCutoff": 240,
-        "fullCanvas": false,
-        "sourceHash": "8d2aff0771e2c3a533584495cde0468de83fb75a92cbdc13fa4324f2cfa169bf",
-        "outputHash": "2952d40eb15b852dfd441e95381a5291ac660080bf7fcd77223e1996cf4c7263"
-      }
-    },
-    {
-      "id": "fx_stone",
-      "label": "fx_stone",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_stone.png",
-      "width": 128,
-      "height": 128,
-      "pivot": {
-        "x": 64,
-        "y": 128
-      },
-      "sourceSheet": "source/rendered2d/production/effects/fx_stone.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/generated/environment/details.png",
-        "crop": [
-          362,
-          0,
-          362,
-          362
-        ],
-        "objectBox": null,
-        "alphaCutoff": 240,
-        "fullCanvas": false,
-        "sourceHash": "8d2aff0771e2c3a533584495cde0468de83fb75a92cbdc13fa4324f2cfa169bf",
-        "outputHash": "5a4b88928b40f144304035945a261100d416880fffa0c4ed5ec8fc5456b3685e"
-      }
-    },
-    {
-      "id": "fx_ice",
-      "label": "fx_ice",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_ice.png",
-      "width": 128,
-      "height": 128,
-      "pivot": {
-        "x": 64,
-        "y": 128
-      },
-      "sourceSheet": "source/rendered2d/production/effects/fx_ice.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "source/rendered2d/generated/environment/details.png",
-        "crop": [
-          724,
-          0,
-          362,
-          362
-        ],
-        "objectBox": null,
-        "alphaCutoff": 240,
-        "fullCanvas": false,
-        "sourceHash": "8d2aff0771e2c3a533584495cde0468de83fb75a92cbdc13fa4324f2cfa169bf",
-        "outputHash": "c90d42e071bdd4bef44bb8b7b8cbd9ed8967fb3063e20ca9bb94e5daf4c0dbfa"
-      }
-    },
-    {
       "id": "fx_hearts",
       "label": "fx_hearts",
       "category": "effects",
@@ -29290,6 +29143,1308 @@
         "sourceHash": "ca8357f9b4f142e36bd44d71610502bdf2d9ddbfd4bdbcc42b1d409a6c44a106",
         "outputHash": "025fd0959d1c8dd681d13d36548e65a6485716b6289716d9e1bc622d91cdb7f5"
       }
+    },
+    {
+      "id": "fx_tower_cherry",
+      "label": "fx_tower_cherry",
+      "category": "effects",
+      "categoryLabel": "炮塔弹体",
+      "path": "runtime/effects/fx_tower_cherry.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 64
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_cherry.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔弹体",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_cherry.png",
+        "sourceHash": "3f172e1d872dacccfba64690e95f82df649f1a673ce295295696eaaafe547d79",
+        "outputHash": "3f172e1d872dacccfba64690e95f82df649f1a673ce295295696eaaafe547d79"
+      }
+    },
+    {
+      "id": "cannon_ammo_cherry",
+      "label": "cannon_ammo_cherry",
+      "category": "ui/icons",
+      "categoryLabel": "炮塔弹药图标",
+      "path": "runtime/ui/icons/cannon_ammo_cherry.png",
+      "width": 100,
+      "height": 100,
+      "pivot": {
+        "x": 50,
+        "y": 50
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_cherry.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔弹药图标",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_cherry.png",
+        "sourceHash": "3f172e1d872dacccfba64690e95f82df649f1a673ce295295696eaaafe547d79",
+        "outputHash": "3f172e1d872dacccfba64690e95f82df649f1a673ce295295696eaaafe547d79"
+      }
+    },
+    {
+      "id": "fx_tower_cherry_impact_1",
+      "label": "fx_tower_cherry_impact_1",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_cherry_impact_1.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_cherry_impact_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_cherry_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "7eb37fa576b58ccae6f00d738c94c18c1294efbee29f3652e9281800e3e9bcb7",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_cherry_impact_2",
+      "label": "fx_tower_cherry_impact_2",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_cherry_impact_2.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_cherry_impact_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_cherry_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "50ddf80f8af001f4ff0ec73283f966de7dca41a11eab5d11c0c4de79693b981f",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_cherry_impact_3",
+      "label": "fx_tower_cherry_impact_3",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_cherry_impact_3.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_cherry_impact_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_cherry_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "1b11a79d5685f073301c7d1d7043a2257e4ea69694005a3dcc276a2985465d03",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_cherry_impact_4",
+      "label": "fx_tower_cherry_impact_4",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_cherry_impact_4.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_cherry_impact_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_cherry_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "2f7292577683bad07540c41a5473803f9ed47b98e8fbc8bfcab8d8a48a63d8fa",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_cherry_impact_5",
+      "label": "fx_tower_cherry_impact_5",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_cherry_impact_5.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_cherry_impact_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_cherry_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "168f8ac96186894a6d1f09d279e8f0e08d80bbf90827dc2804c1c7f1c38bf02b",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_walnut",
+      "label": "fx_tower_walnut",
+      "category": "effects",
+      "categoryLabel": "炮塔弹体",
+      "path": "runtime/effects/fx_tower_walnut.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 64
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_walnut.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔弹体",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_walnut.png",
+        "sourceHash": "58c60fa5422cb5bb580a59b9ad34da3e357072a9249a7065fead3c30b8838b80",
+        "outputHash": "58c60fa5422cb5bb580a59b9ad34da3e357072a9249a7065fead3c30b8838b80"
+      }
+    },
+    {
+      "id": "cannon_ammo_walnut",
+      "label": "cannon_ammo_walnut",
+      "category": "ui/icons",
+      "categoryLabel": "炮塔弹药图标",
+      "path": "runtime/ui/icons/cannon_ammo_walnut.png",
+      "width": 100,
+      "height": 100,
+      "pivot": {
+        "x": 50,
+        "y": 50
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_walnut.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔弹药图标",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_walnut.png",
+        "sourceHash": "58c60fa5422cb5bb580a59b9ad34da3e357072a9249a7065fead3c30b8838b80",
+        "outputHash": "58c60fa5422cb5bb580a59b9ad34da3e357072a9249a7065fead3c30b8838b80"
+      }
+    },
+    {
+      "id": "fx_tower_walnut_impact_1",
+      "label": "fx_tower_walnut_impact_1",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_walnut_impact_1.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_walnut_impact_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_walnut_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "87c5adcc8cb95127c500134d2edb721242d2961d2ca819917ec131f3fa9a8454",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_walnut_impact_2",
+      "label": "fx_tower_walnut_impact_2",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_walnut_impact_2.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_walnut_impact_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_walnut_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "01876d7b45234995885cb0e294dc736875772f4a6c3d58a21ea61d1eb0ee0d43",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_walnut_impact_3",
+      "label": "fx_tower_walnut_impact_3",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_walnut_impact_3.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_walnut_impact_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_walnut_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "3dcc2d4103448744db6e288c15179786a65461a3f744065b3f460f81794f0463",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_walnut_impact_4",
+      "label": "fx_tower_walnut_impact_4",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_walnut_impact_4.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_walnut_impact_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_walnut_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "df39b0ffb7997c60e5f6508c832e823f52972f141560118dbbfdb71671abe97c",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_walnut_impact_5",
+      "label": "fx_tower_walnut_impact_5",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_walnut_impact_5.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_walnut_impact_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_walnut_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "e5923a6232d04d9e8df9a53fa8bd3e1be302ee48ba260900c1a652d94008aa94",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_walnut_impact_6",
+      "label": "fx_tower_walnut_impact_6",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_walnut_impact_6.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_walnut_impact_6.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_walnut_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "24dd6dd2431f7ef4fcca62683356cbfb8dca404efa5fcc51d553980520f06f59",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_walnut_impact_7",
+      "label": "fx_tower_walnut_impact_7",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_walnut_impact_7.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_walnut_impact_7.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_walnut_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "19df349187a2e6845138d088e118f87641ee17fdb9cd8f8694169a6cc66ab8b1",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_walnut_impact_8",
+      "label": "fx_tower_walnut_impact_8",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_walnut_impact_8.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_walnut_impact_8.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_walnut_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "922d3c2209e4f265e6586e7292a53f585f3ace4fe59b8879617fa17f46ef3fdc",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_okra",
+      "label": "fx_tower_okra",
+      "category": "effects",
+      "categoryLabel": "炮塔弹体",
+      "path": "runtime/effects/fx_tower_okra.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 64
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_okra.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔弹体",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_okra.png",
+        "sourceHash": "83dcc139688932b21c9ecf7749800951fcbd0ea49ad56b4a7dcdd111ea6a74e1",
+        "outputHash": "83dcc139688932b21c9ecf7749800951fcbd0ea49ad56b4a7dcdd111ea6a74e1"
+      }
+    },
+    {
+      "id": "cannon_ammo_okra",
+      "label": "cannon_ammo_okra",
+      "category": "ui/icons",
+      "categoryLabel": "炮塔弹药图标",
+      "path": "runtime/ui/icons/cannon_ammo_okra.png",
+      "width": 100,
+      "height": 100,
+      "pivot": {
+        "x": 50,
+        "y": 50
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_okra.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔弹药图标",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_okra.png",
+        "sourceHash": "83dcc139688932b21c9ecf7749800951fcbd0ea49ad56b4a7dcdd111ea6a74e1",
+        "outputHash": "83dcc139688932b21c9ecf7749800951fcbd0ea49ad56b4a7dcdd111ea6a74e1"
+      }
+    },
+    {
+      "id": "fx_tower_okra_impact_1",
+      "label": "fx_tower_okra_impact_1",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_okra_impact_1.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_okra_impact_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_okra_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "59902109d9cc767da2b3b66f7a534283de6372caafcd66ec07736c57701c0338",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_okra_impact_2",
+      "label": "fx_tower_okra_impact_2",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_okra_impact_2.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_okra_impact_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_okra_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "560394726a00b5ae90b973158058b907dbc14dbdc5188f4bfc0f185fe948c743",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_okra_impact_3",
+      "label": "fx_tower_okra_impact_3",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_okra_impact_3.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_okra_impact_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_okra_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "119be9879c53d8130753569e82be16820b2c214b4368bf70aa802273c7fbfa3d",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_okra_impact_4",
+      "label": "fx_tower_okra_impact_4",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_okra_impact_4.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_okra_impact_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_okra_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "451b022b6fb0eeab7b9aa9563b17e4aaf1e1ac5f5cfa2316c95625f22806ff0d",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_okra_impact_5",
+      "label": "fx_tower_okra_impact_5",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_okra_impact_5.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_okra_impact_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_okra_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "dee765b621e3fce881810c9856b37a41565e1c165b86fd12e69348c00fef9208",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_okra_impact_6",
+      "label": "fx_tower_okra_impact_6",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_okra_impact_6.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_okra_impact_6.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_okra_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "03e6595efa8d244fa957c3aacb4c6cd79c611abdb83b5ae0fc860b72b2710f86",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_okra_impact_7",
+      "label": "fx_tower_okra_impact_7",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_okra_impact_7.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_okra_impact_7.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_okra_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "0a2b488048bded13b30f0cf6947e505c645219e07bcdcff11d2013234c356696",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_okra_impact_8",
+      "label": "fx_tower_okra_impact_8",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_okra_impact_8.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_okra_impact_8.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_okra_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "5928b2c13381764f9760375dd151a25b6796fd47751005e396f5fc0b0fbeac0d",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_okra_slow_mark",
+      "label": "fx_okra_slow_mark",
+      "category": "effects",
+      "categoryLabel": "秋葵弹头顶减速标记",
+      "path": "runtime/effects/fx_okra_slow_mark.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 48
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_okra_slow_mark.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "秋葵弹头顶减速标记",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "7b6e9b962b29160fd935cd06eb0af852f1cbd40e0b32fa5f5153eef121245983",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_bamboo",
+      "label": "fx_tower_bamboo",
+      "category": "effects",
+      "categoryLabel": "春笋弹",
+      "path": "runtime/effects/fx_tower_bamboo.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 64
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_bamboo.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "春笋弹定稿",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_bamboo.png",
+        "sourceHash": "304a4cc479f64a0604ba86f1004ab0967661a41731a58a230051e3fe826734cd",
+        "outputHash": "304a4cc479f64a0604ba86f1004ab0967661a41731a58a230051e3fe826734cd"
+      }
+    },
+    {
+      "id": "cannon_ammo_bamboo",
+      "label": "cannon_ammo_bamboo",
+      "category": "ui/icons",
+      "categoryLabel": "春笋弹",
+      "path": "runtime/ui/icons/cannon_ammo_bamboo.png",
+      "width": 100,
+      "height": 100,
+      "pivot": {
+        "x": 50,
+        "y": 50
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_bamboo.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "春笋弹定稿",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_bamboo.png",
+        "sourceHash": "304a4cc479f64a0604ba86f1004ab0967661a41731a58a230051e3fe826734cd",
+        "outputHash": "304a4cc479f64a0604ba86f1004ab0967661a41731a58a230051e3fe826734cd"
+      }
+    },
+    {
+      "id": "fx_tower_pea",
+      "label": "fx_tower_pea",
+      "category": "effects",
+      "categoryLabel": "豌豆弹",
+      "path": "runtime/effects/fx_tower_pea.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 64
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_pea.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "豌豆弹定稿",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_pea.png",
+        "sourceHash": "6d4af86fb4e2ea0ac92c41b9b03ed39f12bb04a8b12a1106e2bb5f1842b6fdbe",
+        "outputHash": "6d4af86fb4e2ea0ac92c41b9b03ed39f12bb04a8b12a1106e2bb5f1842b6fdbe"
+      }
+    },
+    {
+      "id": "cannon_ammo_pea",
+      "label": "cannon_ammo_pea",
+      "category": "ui/icons",
+      "categoryLabel": "豌豆弹",
+      "path": "runtime/ui/icons/cannon_ammo_pea.png",
+      "width": 100,
+      "height": 100,
+      "pivot": {
+        "x": 50,
+        "y": 50
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_pea.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "豌豆弹定稿",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_pea.png",
+        "sourceHash": "6d4af86fb4e2ea0ac92c41b9b03ed39f12bb04a8b12a1106e2bb5f1842b6fdbe",
+        "outputHash": "6d4af86fb4e2ea0ac92c41b9b03ed39f12bb04a8b12a1106e2bb5f1842b6fdbe"
+      }
     }
   ],
   "animations": {
@@ -31432,6 +32587,90 @@
         "clock": "battle",
         "trimPolicy": "atlas_trim_restore_source_canvas",
         "stridePixels": 36
+      },
+      {
+        "id": "fx_tower_cherry_impact",
+        "frameIds": [
+          "fx_tower_cherry_impact_1",
+          "fx_tower_cherry_impact_2",
+          "fx_tower_cherry_impact_3",
+          "fx_tower_cherry_impact_4",
+          "fx_tower_cherry_impact_5"
+        ],
+        "frameCount": 5,
+        "fps": 24,
+        "loop": false,
+        "restFrame": "fx_tower_cherry_impact_1",
+        "category": "effects",
+        "mapping": "tower-ammo",
+        "canvas": {
+          "w": 320,
+          "h": 320
+        },
+        "pivot": {
+          "x": 160,
+          "y": 160
+        },
+        "clock": "scene_visual_or_battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas"
+      },
+      {
+        "id": "fx_tower_walnut_impact",
+        "frameIds": [
+          "fx_tower_walnut_impact_1",
+          "fx_tower_walnut_impact_2",
+          "fx_tower_walnut_impact_3",
+          "fx_tower_walnut_impact_4",
+          "fx_tower_walnut_impact_5",
+          "fx_tower_walnut_impact_6",
+          "fx_tower_walnut_impact_7",
+          "fx_tower_walnut_impact_8"
+        ],
+        "frameCount": 8,
+        "fps": 28,
+        "loop": false,
+        "restFrame": "fx_tower_walnut_impact_1",
+        "category": "effects",
+        "mapping": "tower-ammo",
+        "canvas": {
+          "w": 320,
+          "h": 320
+        },
+        "pivot": {
+          "x": 160,
+          "y": 160
+        },
+        "clock": "scene_visual_or_battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas"
+      },
+      {
+        "id": "fx_tower_okra_impact",
+        "frameIds": [
+          "fx_tower_okra_impact_1",
+          "fx_tower_okra_impact_2",
+          "fx_tower_okra_impact_3",
+          "fx_tower_okra_impact_4",
+          "fx_tower_okra_impact_5",
+          "fx_tower_okra_impact_6",
+          "fx_tower_okra_impact_7",
+          "fx_tower_okra_impact_8"
+        ],
+        "frameCount": 8,
+        "fps": 30,
+        "loop": false,
+        "restFrame": "fx_tower_okra_impact_1",
+        "category": "effects",
+        "mapping": "tower-ammo",
+        "canvas": {
+          "w": 320,
+          "h": 320
+        },
+        "pivot": {
+          "x": 160,
+          "y": 160
+        },
+        "clock": "scene_visual_or_battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas"
       }
     ],
     "walkDirections": {

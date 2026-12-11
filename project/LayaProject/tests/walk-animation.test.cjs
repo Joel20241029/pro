@@ -14,7 +14,7 @@ const clips=new Map(recipe.animations.animations.map(c=>[c.id,c]));
 const art={animation:id=>clips.get(id)};
 test('every village and hero walk supplies distinct full frames plus a separate rest pose',()=>{
  const walks=recipe.animations.animations.filter(c=>c.category==='characters'&&c.id.includes('_walk'));
- assert.equal(walks.length,47);
+ assert.equal(walks.length,50);
  assert(walks.some(c=>c.id==='hero_zhaiyi_right_walk'));
  for (const stage of Object.values(RESOURCE_CONTRACT)) {
   assert(![...stage.frames,...stage.clips].some(id=>/^hero_.+_left(?:_|$)/.test(id)));
@@ -22,6 +22,7 @@ test('every village and hero walk supplies distinct full frames plus a separate 
  assert.deepEqual(recipe.animations.walkDirections.hero_ernan.LEFT, { clip:'hero_ernan_right_walk', mirror:true });
   assert.deepEqual(recipe.animations.walkDirections.hero_longlong.LEFT, { clip:'hero_longlong_right_walk', mirror:true });
   assert.deepEqual(recipe.animations.walkDirections.hero_mengzhaoyi.LEFT, { clip:'hero_mengzhaoyi_right_walk', mirror:true });
+  assert.deepEqual(recipe.animations.walkDirections.hero_handa.LEFT, { clip:'hero_handa_right_walk', mirror:true });
  for(const c of walks){
   assert.equal(c.frameCount,c.id.startsWith("hero_mingbo_") ? 8 : /^hero_(ernan|zhaiyi|erbai|xuchao)_/.test(c.id) ? 4 : 6,c.id);
   assert.equal(c.frameIds.length/c.fps,c.id.startsWith("hero_telang_") ? 1.25 : 1);assert(!c.frameIds.includes(c.restFrame));assert(c.stridePixels>0);

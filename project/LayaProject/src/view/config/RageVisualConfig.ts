@@ -23,9 +23,9 @@ export const RAGE_VISUAL = {
         { y: 32, edge: 37, gap: 16 },
         { y: 53, edge: 42, gap: 21 },
     ],
-    // 增伤弹体用原美术加强轮廓，寒炮增幅及柔光更克制，避免盖住冰蓝核心。
-    shotScale: { ARROW: 1.20, STONE: 1.25, SLOW: 1.09 },
-    projectileScale: 1.18, projectileAlpha: { ARROW: .72, STONE: .80, SLOW: .42 },
+    // 春笋沿用直射樱桃的强化弹体倍率。秋葵柔光较弱，保留绿色切面。
+    shotScale: { ARROW: 1.20, STONE: 1.25, SLOW: 1.09, PIERCE: 1.20, PEA: 1.20 },
+    projectileScale: 1.18, projectileAlpha: { ARROW: .72, STONE: .80, SLOW: .42, PIERCE: .72, PEA: .72 },
     // 命中闪光沿用现有接触及追帧时序，时长由战斗秒计。
-    hitSeconds: .2, hitSize: { ARROW: 34, STONE: 44, SLOW: 34 },
+    hitSeconds: .2, hitSize: { ARROW: 34, STONE: 44, SLOW: 34, PIERCE: 34, PEA: 34 },
 } as const;

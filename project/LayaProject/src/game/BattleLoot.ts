@@ -1,3 +1,4 @@
+import { HANDA } from "../config/HandaHeroConfig";
 import { BATTLE_LOOT, BATTLE_LOOT_ITEMS, BATTLE_LOOT_V1, type BattleLootRule } from "../config/BattleLootConfig";
 import { HERO_CARD_ROSTER } from "../config/HeroCardConfig";
 import { defeatedEnemies } from "./DailyTaskCombat";
@@ -25,7 +26,8 @@ export class BattleLoot {
             this.thresholds = early ? bonus ? [...BATTLE_LOOT_V1.earlyKills, BATTLE_LOOT_V1.bonusKill] : BATTLE_LOOT_V1.earlyKills
                 : BATTLE_LOOT_V1.lateKills;
         }
-        this.heroes = HERO_CARD_ROSTER.filter(hero => hero.opensAfter <= state.completed);
+        this.heroes = HERO_CARD_ROSTER.filter(hero => hero.opensAfter <= state.completed &&
+            (rule === BATTLE_LOOT.rule || hero.actorId !== HANDA.actorId));
     }
 
     observe(events: readonly CombatFeedback[]) {

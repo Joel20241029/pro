@@ -1,10 +1,11 @@
 import { battleActorScale, battleCircleArc, drawBattleCircle, projectBattlePoint } from "./BattleProjection";
-import { DELIVERY_HERO as C } from "../config/DeliveryHeroConfig";
+import { DELIVERY_HERO as C, DELIVERY_ROAD_CENTER_PARKING } from "../config/DeliveryHeroConfig";
 import { RULE } from "../config/RuleConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import type { DeliverySortie } from "../game/DeliverySortie";
 import { enemyPoint } from "../game/BattleRoad";
-import { villageActorScale, type GameLayout } from "./GameLayout";
+import type { GameLayout } from "./GameLayout";
+import { heroAttachedScale, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
 import type { SpriteFrames } from "./SpriteFrames";
 import { HeroStroll } from "./HeroStroll";
 import type { WorldItem } from "./WorldInteraction";
@@ -30,6 +31,8 @@ const EXPRESS_LOOK = { seconds: .58, edgeSeconds: .33, stampSeconds: .17, flashS
 /** 正、背面的骑姿比站姿头小，取同向站姿和骑姿的头宽比。仅用于电动车骑姿。 */
 const RIDE_HEAD_SCALE = { ridingOut: 82 / 75, ridingBack: 91 / 78 } as const;
 const PARKED_STANDING_GAP = (110 - 84) / 168;
+/** 路中空车按旭勇的正面站姿定标，实显车宽约 64。倍率只作用于围绕车胎锚点绘制的空车。 */
+const ROAD_PARKED_BIKE_SCALE = 1.30;
 /** 松手原画映射到 LOOK.width 后的纸袋中心与宽度，已扣除提手偏移以对齐掌心。
  * 左向同步镜像右侧原画与飞行纸袋，共用出手尺寸和高度。 */
 const RELEASE = {
@@ -107,14 +110,17 @@ export class DeliveryHeroVisuals {
         const width = this.art.ready("village")
             ? this.art.widthForVisibleHeight(C.spritePrefix + "_down_idle", WORLD_ART.heroStandingHeight) : 0;
         const poseScale = width / LOOK.width;
+        const foot = active?.position;
+        const { multiplier: separation } = foot ? heroBodyAppearance(layout, layout.worldY(foot.y), foot) : { multiplier: 1 };
         // 下车后脚留在车旁；走离车位过程中自然回到逻辑路径。纸袋起点共用该画面偏移。
         const seatGap = parkedSpot && active
             ? Math.max(0, width * PARKED_STANDING_GAP - Math.hypot(active.position.x - parkedSpot.x,
-                active.position.y - parkedSpot.y) / 2) // 离车走过两个侧跨距离后完成过渡。
+                active.position.y - parkedSpot.y) / 2) * separation // 离车走过两个侧跨距离后完成过渡。
             : 0;
         const strolling = day && this.art.ready("village");
         const depth: WorldItem[] = [];
-        this.body.visible = this.shadow.visible = !!active || strolling;
+        const gateOpacity = this.body.alpha = this.shadow.alpha = heroGateOpacity(layout, foot);
+        this.body.visible = this.shadow.visible = (!!active || strolling) && gateOpacity > 0;
         this.body.mouseEnabled = strolling && pickable;
         if (this.body.visible) {
             const phase = active?.phase, riding = phase === "ridingOut" || phase === "ridingBack";
@@ -123,7 +129,7 @@ export class DeliveryHeroVisuals {
             const left = direction === "LEFT";
             const root = `${C.spritePrefix}_${left ? "right" : direction.toLowerCase()}`;
             const at = active ? projectBattlePoint(layout, { x: active.position.x + seatGap, y: active.position.y }) : this.stroll.position(layout);
-            const scale = active ? battleActorScale(layout, active.position.y) : villageActorScale(layout, at.y);
+            const { frameScale: scale, multiplier, size } = heroBodyAppearance(layout, at.y, foot);
             const walking = active ? (active.phase === "fighting" || active.phase === "walkingBack") && active.walking
                 : this.stroll.walking;
             const walkFrame = this.walk.frameAt(C.actorId, { ...at, direction, walking }, root + "_walk", bodyWidth, layout, clock);
@@ -132,21 +138,25 @@ export class DeliveryHeroVisuals {
             const mirror = left && !riding;
             const frame = usesBattlePose ? this.battleFrame(active, root, tick, clock) : walkFrame;
             this.art.applyFrame(this.body, frame, bodyWidth * scale);
-            this.body.scaleX = mirror ? -1 : 1;
+            this.body.scaleX = mirror ? -multiplier : multiplier;
+            this.body.scaleY = multiplier;
             this.body.pos(at.x, at.y);
             if (strolling) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
-            this.shadow.scaleX = this.shadow.scaleY = bodyWidth * scale / LOOK.width;
-            drawHeroGroundShadow(this.shadow, this.art, frame, at, bodyWidth * scale, mirror);
+            this.shadow.scaleX = this.shadow.scaleY = bodyWidth * size / LOOK.width;
+            drawHeroGroundShadow(this.shadow, this.art, frame, at, bodyWidth * size, mirror);
             depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .02, ground: true },
                 { id: this.body.name, node: this.body, y: at.y });
         } else this.walk.reset();
-        this.scooter.visible = strolling || !!parkedSpot;
+        const scooterOpacity = this.scooter.alpha = heroGateOpacity(layout, parkedSpot);
+        this.scooter.visible = (strolling || !!parkedSpot) && scooterOpacity > 0;
         this.scooter.mouseEnabled = strolling && pickable;
         if (this.scooter.visible) {
             const spot = parkedSpot ?? C.garage, at = projectBattlePoint(layout, spot);
-            const scale = parkedSpot ? battleActorScale(layout, spot.y) : villageActorScale(layout, at.y);
+            const { frameScale: scale, multiplier } = heroBodyAppearance(layout, at.y, parkedSpot);
             const vehicleWidth = this.art.widthForVisibleHeight(C.spritePrefix + "_down_idle", WORLD_ART.villageActor.standingHeight);
-            this.art.applyFrame(this.scooter, "delivery_bike", vehicleWidth * scale);
+            const roadParking = parkedSpot && battle?.base?.night?.deliveryRoadside === DELIVERY_ROAD_CENTER_PARKING;
+            this.art.applyFrame(this.scooter, "delivery_bike", vehicleWidth * scale * (roadParking ? ROAD_PARKED_BIKE_SCALE : 1));
+            this.scooter.scaleX = this.scooter.scaleY = multiplier;
             this.scooter.pos(at.x, at.y);
             if (strolling) this.scooter.getGraphicBounds(false, this.scooter.hitArea as Laya.Rectangle);
             // 同一地面线先画停车层，再盖住靠近车的英雄边缘。
@@ -159,7 +169,7 @@ export class DeliveryHeroVisuals {
             const facing = flight.direction === "LEFT" ? -1 : 1;
             const release = RELEASE[flight.direction === "LEFT" ? "RIGHT" : flight.direction];
             const startGround = projectBattlePoint(layout, { x: flight.from.x + seatGap, y: flight.from.y });
-            const startScale = battleActorScale(layout, flight.from.y), endScale = battleActorScale(layout, flight.at.y);
+            const startScale = heroAttachedScale(layout, flight.from), endScale = battleActorScale(layout, flight.at.y);
             const start = { x: startGround.x + release.x * poseScale * startScale * facing,
                 y: startGround.y + release.y * poseScale * startScale };
             const end = projectBattlePoint(layout, flight.at);

@@ -12,31 +12,31 @@ function test(name: string, f: () => void) { f(); passed++; console.log("PASS", 
 function battle() { const s = createGame(7); applyCommand(s, { type: "NIGHT" }); return new BattleSimulation(s); }
 function shot(kind: TowerKind, tick = 0): Shot { return { tower: 0, x: PADS[0].x + 120, y: PADS[0].y - 15, kind, tick, empowered: false }; }
 
-test("Arrow starts at the launcher, faces its target and becomes a short impact", () => {
+test("Cherry starts at the launcher, faces its target and becomes a short impact", () => {
     for (const [dx, dy, angle] of [[120, 0, 0], [-120, 0, 180], [0, -100, -90], [0, 100, 90]]) {
         const b = battle(), m = new ProjectileMotion(), s = shot("ARROW"), start = towerLaunch(0, "ARROW"); s.x = start.x + dx; s.y = start.y + 20 + dy;
         b.shots = [s]; b.tick = 1; m.update(b);
-        const p = m.poses[0]; equal(p.frame, "fx_arrow"); near(p.x, start.x); near(p.y, start.y); near(p.rotation, angle);
+        const p = m.poses[0]; equal(p.frame, "fx_tower_cherry"); near(p.x, start.x); near(p.y, start.y); near(p.rotation, angle);
         b.tick = 3; m.update(b); near(p.x, start.x + dx * .1 / PROJECTILE_STYLE.ARROW.flight);
-        b.tick = 6; m.update(b); equal(p.frame, "fx_arrow"); ok(p.contact); near(p.x, s.x); near(p.y, s.y - 20); near(p.alpha, 1);
-        b.tick = 7; m.update(b); ok(!p.contact); ok(p.impactFrame?.startsWith("fx_impact_arrow_"));
-        b.tick = 10; m.update(b); equal(p.impactFrame, "fx_impact_arrow_5");
-        b.tick = 11; m.update(b); equal(m.poses.length, 0);
+        b.tick = 7; m.update(b); equal(p.frame, "fx_tower_cherry"); ok(p.contact); near(p.x, s.x); near(p.y, s.y - 20); near(p.alpha, 1);
+        b.tick = 8; m.update(b); ok(!p.contact); ok(p.impactFrame?.startsWith("fx_tower_cherry_impact_"));
+        b.tick = 11; m.update(b); equal(p.impactFrame, "fx_tower_cherry_impact_5");
+        b.tick = 12; m.update(b); equal(m.poses.length, 0);
     }
 });
-test("Stone follows a rotating arc and survives removal from the five-tick event queue", () => {
+test("Walnut follows a rotating arc and survives removal from the five-tick event queue", () => {
     const b = battle(), m = new ProjectileMotion(), s = shot("STONE"); b.shots = [s]; b.tick = 1; m.update(b);
-    b.tick = 5; m.update(b); const p = m.poses[0];
+    b.tick = 6; m.update(b); const p = m.poses[0];
     const start = towerLaunch(0, "STONE");
     near(p.x, (start.x + s.x) / 2); near(p.y, (start.y + s.y - 20) / 2 - Math.min(PROJECTILE_STYLE.STONE.arc, Math.hypot(s.x - start.x, s.y - 20 - start.y) * .35)); ok(p.rotation > 0);
-    b.shots = []; b.tick = 7; m.update(b); equal(m.poses.length, 1); equal(p.frame, "fx_stone");
-    b.tick = 9; m.update(b); equal(p.frame, "fx_stone"); ok(p.contact); near(p.x, s.x); near(p.y, s.y - 20);
-    equal(p.impactFrame, "fx_tower_stone_impact_1");
+    b.shots = []; b.tick = 7; m.update(b); equal(m.poses.length, 1); equal(p.frame, "fx_tower_walnut");
+    b.tick = 11; m.update(b); equal(p.frame, "fx_tower_walnut"); ok(p.contact); near(p.x, s.x); near(p.y, s.y - 20);
+    equal(p.impactFrame, "fx_tower_walnut_impact_1");
     equal(p.impactAt, { x: s.x, y: s.y });
     s.x += 25; s.y += 40;
-    b.tick = 14; m.update(b); equal(p.impactFrame, "fx_tower_stone_impact_8");
+    b.tick = 16; m.update(b); equal(p.impactFrame, "fx_tower_walnut_impact_8");
     equal(p.impactAt, { x: s.x - 25, y: s.y - 40 });
-    b.tick = 15; m.update(b); equal(m.poses.length, 0);
+    b.tick = 17; m.update(b); equal(m.poses.length, 0);
 });
 test("Repeated view refresh never duplicates or replays a Shot", () => {
     const b = battle(), m = new ProjectileMotion(); b.tick = 1; b.shots = [shot("ARROW")];
@@ -69,15 +69,15 @@ test("Effect pool is bounded and fully expires", () => {
     m.update(b); equal(m.poses.length, RULE.effectCap); equal(m.poses[0].shot, b.shots[10]);
     b.shots = []; b.tick = 20; m.update(b); equal(m.arrivals.length, RULE.effectCap); m.update(b); equal(m.poses.length, RULE.effectCap); b.tick += 11; m.update(b); equal(m.poses.length, 0);
 });
-test("Frost projectile starts the dedicated hit clip on contact and follows the moving target", () => {
+test("Okra splash remains at its original ground contact after the target moves", () => {
     const b = battle(), m = new ProjectileMotion(), s = shot("SLOW"); b.shots = [s]; b.tick = 1; m.update(b);
-    equal(m.poses[0].frame, "fx_ice"); equal(m.poses[0].impactFrame, undefined);
-    b.tick = 8; m.update(b); equal(m.poses[0].frame, "fx_ice"); ok(m.poses[0].contact);
-    equal(m.poses[0].impactFrame, "fx_tower_frost_impact_1");
+    equal(m.poses[0].frame, "fx_tower_okra"); equal(m.poses[0].impactFrame, undefined);
+    b.tick = 9; m.update(b); equal(m.poses[0].frame, "fx_tower_okra"); ok(m.poses[0].contact);
+    equal(m.poses[0].impactFrame, "fx_tower_okra_impact_1");
     s.y += 30;
-    b.tick = 13; m.update(b); equal(m.poses[0].impactFrame, "fx_tower_frost_impact_8");
-    near(m.poses[0].y, s.y - 20); equal(m.poses[0].impactAt, undefined);
-    b.tick = 14; m.update(b); equal(m.poses.length, 0);
+    b.tick = 14; m.update(b); equal(m.poses[0].impactFrame, "fx_tower_okra_impact_8");
+    near(m.poses[0].y, s.y - 20); equal(m.poses[0].impactAt, { x: s.x, y: s.y - 30 });
+    b.tick = 15; m.update(b); equal(m.poses.length, 0);
 });
 test("Playing effects does not change damage, targeting, outcome or business state", () => {
     const a = battle(), b = battle(), m = new ProjectileMotion(); let observed = 0;

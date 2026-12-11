@@ -139,6 +139,7 @@ function traceTeam(ids) {
     applyCommand(state, { type: 'SET_HERO_TEAM', ids });
     applyCommand(state, { type: 'NIGHT' });
     delete state.night.heroFieldRules;
+    delete state.night.deliveryGateEntry;
     const battle = new BattleSimulation(state);
     // Keep durable targets on the road so the assertions can observe several whole rotations.
     battle.enemies = [12, 48, 92, 135, 190].map((offset, index) => ({

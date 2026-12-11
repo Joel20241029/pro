@@ -1,3 +1,4 @@
+import { HANDA } from "../config/HandaHeroConfig";
 import { MENGZHAOYI } from "../config/MengzhaoyiHeroConfig";
 import { ZHOUBO } from "../config/ZhouboHeroConfig";
 import { LONGLONG } from "../config/LonglongHeroConfig";
@@ -41,7 +42,7 @@ const FIELD_TREE = ["arrival", "committedAction", "rescue", "pursuit", "role", "
 const ticks = (seconds: number) => Math.ceil(seconds / RULE.step - 1e-9);
 const distance = (a: RoadPoint, b: RoadPoint) => Math.hypot(a.x - b.x, a.y - b.y);
 const footprint = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
-const isRear = (id: UnitId) => id === DELIVERY.actorId || id === ZHAO.actorId || id === XUCHAO.actorId || id === LONGLONG.actorId || id === ZHOUBO.actorId || id === MENGZHAOYI.actorId;
+const isRear = (id: UnitId, actor: FieldActor) => (id === HANDA.actorId && actor.fieldRanged) || id === DELIVERY.actorId || id === ZHAO.actorId || id === XUCHAO.actorId || id === LONGLONG.actorId || id === ZHOUBO.actorId || id === MENGZHAOYI.actorId;
 const isPair = (id: UnitId) => id === XUCHAO.actorId || id === XUCHAO.summon.actorId;
 
 export class HeroFieldDirector {
@@ -163,7 +164,7 @@ export class HeroFieldDirector {
             }
             if (m.phase === "active" && m.actor.advanceSupport?.(tick, this.charmed(m.id))) supportChanged = true;
             const here = m.actor.position;
-            if (this.reposition && m.phase === "active" && isRear(m.id) &&
+            if (this.reposition && m.phase === "active" && isRear(m.id, m.actor) &&
                 (!m.anchor || distance(m.anchor.at, here) >= HERO_REPOSITION.anchorDistance))
                 m.anchor = { at: { ...here }, since: tick };
             if (m.previousFoot && distance(here, m.previousFoot) > .01)
@@ -269,7 +270,8 @@ export class HeroFieldDirector {
     private planBySkill(frame: Frame, active: readonly Member[], urgent: readonly FieldThreat[], nearGate: readonly FieldThreat[],
         previous: ReadonlyMap<UnitId, Intent>) {
         const { tick } = frame;
-        const tactics = this.tactics = new HeroFieldTactics(tick, this.threats, this.pace, this.action, frame.towerHits);
+        const tactics = this.tactics = new HeroFieldTactics(tick, this.threats, this.pace, this.action, frame.towerHits,
+            this.members.some(member => member.id === HANDA.actorId && member.actor.fieldRanged));
         if (frame.playerImpacts) tactics.damage.reserve("player", frame.playerImpacts(this.threats.values()));
         for (const member of this.members) {
             if (member.phase !== "active" || this.charmed(member.id)) continue;
@@ -323,7 +325,7 @@ export class HeroFieldDirector {
             if (this.intents.has(member.id)) continue;
             let best: Intent | undefined;
             const prior = previous.get(member.id);
-            const canShift = this.reposition && isRear(member.id) &&
+            const canShift = this.reposition && isRear(member.id, member.actor) &&
                 !urgent.some(threat => tactics.damage.remaining(threat, threat.gateTick) > 0);
             if (canShift && prior?.shift && tick < prior.until && distance(member.actor.position, prior.at) > HERO_FIELD.nearWaypoint) {
                 const threat = this.threats.get(prior.seq);
@@ -434,7 +436,7 @@ export class HeroFieldDirector {
             return assessment ? { at: here, target: threat.target, aim: assessment.aim, steady: true } : { at, steady: true };
         }
         if (tick < m.actor.fieldReadyAt || hit >= threat.gateTick || distance(here, threat.target.at) > p.windup ||
-            !isRear(m.id) && distance(here, aim) > p.hit || !this.canAttack(m.id, threat, tick))
+            !isRear(m.id, m.actor) && distance(here, aim) > p.hit || !this.canAttack(m.id, threat, tick))
             return { at, steady: true };
         // 能提早接触时用当前位置出手。群攻仍可为覆盖更多目标走完一个短拦截段。
         if (moving && !intent.rescue && p.count && intent.hitTick - hit <= ticks(HERO_TACTICS.planSeconds) &&
@@ -465,7 +467,7 @@ export class HeroFieldDirector {
 
     private place(m: Member, threat: FieldThreat, frame: Frame, remaining: number, rescue: boolean, previous?: Intent, fixed?: RoadPoint) {
         const { tick } = frame, { actor, id } = m, here = actor.position;
-        const p = this.attack(m, tick), rear = isRear(id), target = threat.target;
+        const p = this.attack(m, tick), rear = isRear(id, m.actor), target = threat.target;
         const projection = threat.at(Math.min(threat.gateTick - 1,
             tick + ticks(distance(here, target.at) / (actor.fieldSpeed + target.enemy.speed))));
         if (!rescue && projection.y < this.road.endY - this.road.length * HERO_FIELD.engagementDepth &&
@@ -577,7 +579,7 @@ export class HeroFieldDirector {
             (previous?.seq === seq ? w.stick : 0) - this.spacing(m, here, at) * (rescue ? role.spacing / 3 : role.spacing) -
             (reversing ? role.reverse * (rescue ? .3 : 1) : 0) -
             Number(isPair(id) && (at.x - threat.target.at.x) * this.preferredSide(m) < 0) * role.flank -
-            Number(isRear(id) && !near && at.y < threat.target.at.y) * role.band;
+            Number(isRear(id, m.actor) && !near && at.y < threat.target.at.y) * role.band;
         return { seq, at: { ...at }, hitTick: contact, damage, score, impacts: result?.hits, bonus, hold,
             until: previous?.seq === seq && distance(previous.at, at) <= .01 && previous.until > tick
                 ? previous.until : tick + ticks(HERO_FIELD.moveCommitSeconds), rescue };
@@ -618,7 +620,7 @@ export class HeroFieldDirector {
 
     private watch(m: Member) {
         const { rear, front, companion } = HERO_TACTICS.watchDepth;
-        const depth = isRear(m.id) ? rear : m.id === XUCHAO.summon.actorId ? companion : front;
+        const depth = isRear(m.id, m.actor) ? rear : m.id === XUCHAO.summon.actorId ? companion : front;
         const y = this.road.endY - HERO_FIELD.watchDepth * depth;
         const { left, right } = this.road.roadFootprintBounds(y, footprint);
         const offset = isPair(m.id) ? this.preferredSide(m) * Math.abs(HERO_TACTICS.formationOffsets[0]) : HERO_TACTICS.formationOffsets[m.slot];

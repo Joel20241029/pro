@@ -26,7 +26,7 @@ export const FEEDBACK = {
     contactSeconds: .045,
     // 其他战技特效仍用既有倍率。三塔命中独立使用定稿尺寸。
     impactScale: 2.5,
-    // 共享命中帧 5 帧，保持箭塔、巡防和战技的原有时长。尺寸为 720 画布逻辑像素。
+    // 巡防和战技的共享命中沿用原 5 帧节拍。
     impact: { fps: 24, frameCount: 5 },
     // 终场命中后留出渲染缓冲，再打开胜负面板。
     finalImpactSeconds: .28,
@@ -35,19 +35,25 @@ export const FEEDBACK = {
     // 头顶状态并排占位，以逻辑画布像素计。间距按最宽的毒标留白，普通怪和首领共用同一显示尺寸。
     enemyStatus: { spacing: 34, lift: 24 },
     poisonMark: { size: 32 },
-    frostMark: { size: 24, alpha: .84 },
+    // 秋葵减速黏液标按既有头顶状态的逻辑像素大小绘制。透明度与原炮塔状态一致，避免盖过其他状态。
+    okraSlowMark: { size: 24, alpha: .84, frame: "fx_okra_slow_mark" },
     tree: { degrees: 1.6, seconds: .32, oscillations: 1.5 }
 } as const;
 
 
 /** 128 px 定稿设计网格对应既有 160 逻辑像素，供复用箭击的表现保留原有大小。 */
-const TOWER_IMPACT_SIZE = 128 * 1.25;
+const SHARED_HIT_SIZE = 128 * 1.25;
 /** 英雄复用箭击帧时保留 300 逻辑像素的原展示尺度。 */
-export const TOWER_IMPACT_SCALE = 300 / TOWER_IMPACT_SIZE;
-/** 六塔同时命中时留出敌人轮廓。塔弹命中画布宽 224 逻辑像素，继续采样 320 像素原帧。 */
-export const TOWER_HIT_DRAW_WIDTH = 224;
+export const SHARED_HIT = { clip: "fx_impact_arrow", size: SHARED_HIT_SIZE, scale: 300 / SHARED_HIT_SIZE } as const;
+/** 320 像素原帧在守夜画布上的显示宽度。樱桃突出单体命中，核桃扩大碎壳散开的可见范围；数值只用于绘制。 */
+export const TOWER_HIT_DRAW_WIDTH = { ARROW: 400, STONE: 440, SLOW: 280, PIERCE: 160, PEA: 110 } as const;
 export const TOWER_IMPACT = {
-    ARROW: { clip: "fx_impact_arrow", fps: FEEDBACK.impact.fps, frameCount: FEEDBACK.impact.frameCount, size: TOWER_IMPACT_SIZE },
-    STONE: { clip: "fx_tower_stone_impact", fps: 28, frameCount: 8, size: TOWER_IMPACT_SIZE },
-    SLOW: { clip: "fx_tower_frost_impact", fps: 30, frameCount: 8, size: TOWER_IMPACT_SIZE }
+    // 对应三段已定稿弹药命中序列，帧数及帧率沿用同弹种原时长，影响表现留存而非伤害。
+    ARROW: { clip: "fx_tower_cherry_impact", fps: FEEDBACK.impact.fps, frameCount: FEEDBACK.impact.frameCount },
+    STONE: { clip: "fx_tower_walnut_impact", fps: 28, frameCount: 8 },
+    SLOW: { clip: "fx_tower_okra_impact", fps: 30, frameCount: 8 },
+    // 春笋多次接触复用巡防的金色序列；使用较小画布，保持相邻接触可辨。
+    PIERCE: { clip: SHARED_HIT.clip, fps: FEEDBACK.impact.fps, frameCount: FEEDBACK.impact.frameCount },
+    // 豌豆缩小并着色复用同一组命中帧，短闪之间留出三连发节拍。
+    PEA: { clip: SHARED_HIT.clip, fps: 44, frameCount: FEEDBACK.impact.frameCount }
 } as const;

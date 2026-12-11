@@ -41,6 +41,8 @@ function setup() {
         Script: class {}, regClass: () => target => target, stage, Event: { CLICK: 'click', RESIZE: 'resize' },
         timer: { unscaledDelta: 50 }, FilterMode: { Bilinear: 1 }, Loader: { JSON: 'json', IMAGE: 'image' },
         loader: {
+            getRes(url) { return cache.get(url); },
+            clearRes(url, value) { if (cache.get(url) === value) cache.delete(url); },
             async load(url, options) {
                 requests.push({ url, options });
                 if (cache.has(url) && !options.ignoreCache) return cache.get(url);
@@ -64,7 +66,7 @@ function setup() {
                 return value;
             }
         },
-        Texture: { create() { const texture = { destroyed: false, destroy() { this.destroyed = true; } }; textures.push(texture); return texture; } }
+        Texture: class { static create() { const texture = { destroyed: false, destroy() { this.destroyed = true; } }; textures.push(texture); return texture; } }
     };
     global.wx = {
         getWindowInfo: () => ({ windowWidth: 720, windowHeight: 1280, safeArea: { top: 0, bottom: 1280 } }),

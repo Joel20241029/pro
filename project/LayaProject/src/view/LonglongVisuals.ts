@@ -3,7 +3,8 @@ import { RULE } from "../config/RuleConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 import { HERO_NIGHT_WALK_CYCLE_DISTANCE, WORLD_ART } from "./config/WorldArtConfig";
-import { villageActorScale, type GameLayout } from "./GameLayout";
+import type { GameLayout } from "./GameLayout";
+import { heroAttachedScale, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
@@ -54,7 +55,8 @@ export class LonglongVisuals {
         this.previousBattle = battle;
         const ready = this.art.ready("village");
         const hero = battle && !battle.outcome && battle.heroReady(C.actorId) && this.art.ready("night") ? battle.longlong : null;
-        this.body.visible = this.shadow.visible = ready && (day || !!hero);
+        const gateOpacity = this.body.alpha = this.shadow.alpha = heroGateOpacity(layout, hero?.position);
+        this.body.visible = this.shadow.visible = ready && (day || !!hero) && gateOpacity > 0;
         this.body.mouseEnabled = this.body.visible && day && pickable;
         this.music.visible = this.danceFloor.visible = false;
         if (!this.body.visible) {
@@ -66,7 +68,7 @@ export class LonglongVisuals {
         const height = WORLD_ART.heroStandingHeight;
         const width = this.art.widthForVisibleHeight(C.portrait, height);
         const at = hero ? projectBattlePoint(layout, hero.position) : this.stroll.position(layout);
-        const scale = hero ? battleActorScale(layout, hero.position.y) : villageActorScale(layout, at.y);
+        const { frameScale: scale, multiplier, size } = heroBodyAppearance(layout, at.y, hero?.position);
         const dancing = hero?.motion === "dance";
         const direction = dancing ? "DOWN" : hero?.direction ?? this.stroll.direction;
         const mirror = direction === "LEFT";
@@ -97,10 +99,11 @@ export class LonglongVisuals {
             frame = clip.frameIds[Math.min(clip.frameIds.length - 1, index)];
         }
         this.art.applyFrame(this.body, frame, width * scale);
-        this.body.scaleX = mirror ? -1 : 1;
+        this.body.scaleX = mirror ? -multiplier : multiplier;
+        this.body.scaleY = multiplier;
         this.body.pos(at.x, at.y);
-        this.shadow.scale(scale, scale);
-        drawHeroGroundShadow(this.shadow, this.art, frame, at, width * scale, mirror);
+        this.shadow.scale(size, size);
+        drawHeroGroundShadow(this.shadow, this.art, frame, at, width * size, mirror);
         if (day) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
         const depth: WorldItem[] = [
             { id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
@@ -117,7 +120,7 @@ export class LonglongVisuals {
             const noteScale = battleActorScale(layout, point.y);
             const left = throwDirection === "LEFT";
             const hand = RELEASE_HAND[left ? "RIGHT" : throwDirection];
-            const startScale = battleActorScale(layout, origin.y) * width / this.art.animation(
+            const startScale = heroAttachedScale(layout, origin) * width / this.art.animation(
                 C.spritePrefix + "_" + (left ? "right" : throwDirection.toLowerCase()) + "_attack").canvas.w;
             this.drawNote(note.x + (left ? -hand.x : hand.x) * startScale * (1 - t),
                 note.y + hand.y * startScale * (1 - t) - height * (ART.noteLift * t + .14 * Math.sin(Math.PI * t)) * noteScale,

@@ -4,6 +4,7 @@ const read = path => require(`${process.env.DAIDAI_TEST_BUILD}/${path}.js`);
 const { ResourcePreparation } = read('platform/ResourcePreparation');
 const { WechatSubpackageResources } = read('platform/WechatSubpackageResources');
 const { NATIVE_RESOURCE_ROOTS } = read('config/ResourceConfig');
+const { releaseLoadedResource } = read('platform/LoadedResource');
 
 function environment(capable, makePackage) {
     const loads = [], calls = [], reads = [];
@@ -65,4 +66,43 @@ test('a device without ASTC shows a terminal unsupported phase without package r
     assert.match(prep.states.village.error, /不支持 ASTC/);
     assert.equal(await prep.ensure('village'), false);
     assert.deepEqual(calls, []);
+});
+
+test('night release waits for decode, then reloads locally without requesting the package again', async () => {
+    const { resources, calls } = environment(true, async () => true);
+    let complete, decodes = 0, releases = 0;
+    const prep = new ResourcePreparation({
+        download: resources.prepare.bind(resources),
+        decode: () => ++decodes === 1 ? new Promise(done => { complete = done; }) : Promise.resolve(),
+        release(stage) { assert.equal(stage, 'night'); releases++; }
+    });
+    const first = prep.ensure('night');
+    await new Promise(setImmediate);
+    assert.equal(prep.states.night.phase, 'DECODE');
+    assert.equal(prep.releaseNight(), false);
+    assert.equal(prep.ensure('night'), first);
+    complete();
+    assert(await first);
+    assert.equal(prep.releaseNight(), true);
+    assert.equal(prep.states.night.phase, 'IDLE');
+    assert.equal(prep.releaseNight(), false);
+    assert(await prep.ensure('night'));
+    assert.deepEqual(calls, [NATIVE_RESOURCE_ROOTS.night]);
+    assert.equal(decodes, 2);
+    assert.equal(releases, 1);
+});
+
+test('only the exact cached texture releases the independent atlas GPU bitmap', () => {
+    const events = [];
+    class Texture { disposeBitmap() { events.push(this); } }
+    const prior = new Texture(), current = new Texture();
+    global.Laya = { Texture, Loader: { IMAGE: 'image' }, loader: {
+        getRes: () => current,
+        clearRes: (url, owner) => { if (owner === current) events.push(url); }
+    } };
+    const url = NATIVE_RESOURCE_ROOTS.night + '/effects/night_effects_0.ktx';
+    releaseLoadedResource(url, prior);
+    assert.deepEqual(events, []);
+    releaseLoadedResource(url, current);
+    assert.deepEqual(events, [current, url]);
 });

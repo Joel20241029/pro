@@ -84,6 +84,7 @@ test('new express deliveries freeze their attack and every landing uses the full
 
     delete state.night.deliveryExpress;
     delete state.night.deliveryRoadside;
+    delete state.night.deliveryGateEntry;
     state.night.heroAttack[id] = 51;
     validateState(state);
     const legacy = new BattleSimulation(state).delivery;

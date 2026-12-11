@@ -1451,24 +1451,6 @@
     93,
     96
   ],
-  "fx_arrow": [
-    0,
-    6,
-    128,
-    122
-  ],
-  "fx_stone": [
-    0,
-    12,
-    128,
-    116
-  ],
-  "fx_ice": [
-    0,
-    4,
-    128,
-    124
-  ],
   "fx_hearts": [
     0,
     22,
@@ -2110,102 +2092,6 @@
     4,
     88,
     88
-  ],
-  "fx_tower_stone_impact_1": [
-    12,
-    10,
-    24,
-    20
-  ],
-  "fx_tower_stone_impact_2": [
-    12,
-    10,
-    24,
-    24
-  ],
-  "fx_tower_stone_impact_3": [
-    8,
-    7,
-    32,
-    30
-  ],
-  "fx_tower_stone_impact_4": [
-    5,
-    5,
-    38,
-    34
-  ],
-  "fx_tower_stone_impact_5": [
-    2,
-    5,
-    44,
-    36
-  ],
-  "fx_tower_stone_impact_6": [
-    1,
-    5,
-    46,
-    37
-  ],
-  "fx_tower_stone_impact_7": [
-    0,
-    5,
-    48,
-    37
-  ],
-  "fx_tower_stone_impact_8": [
-    2,
-    6,
-    45,
-    35
-  ],
-  "fx_tower_frost_impact_1": [
-    11,
-    12,
-    26,
-    23
-  ],
-  "fx_tower_frost_impact_2": [
-    9,
-    11,
-    30,
-    24
-  ],
-  "fx_tower_frost_impact_3": [
-    7,
-    10,
-    34,
-    26
-  ],
-  "fx_tower_frost_impact_4": [
-    6,
-    9,
-    36,
-    28
-  ],
-  "fx_tower_frost_impact_5": [
-    4,
-    8,
-    40,
-    30
-  ],
-  "fx_tower_frost_impact_6": [
-    3,
-    7,
-    42,
-    32
-  ],
-  "fx_tower_frost_impact_7": [
-    2,
-    7,
-    44,
-    33
-  ],
-  "fx_tower_frost_impact_8": [
-    2,
-    7,
-    44,
-    32
   ],
   "motion_patrol_icon": [
     0,

@@ -123,6 +123,8 @@ test('the historical straight opening uses real road positions and cycles return
     const state = createLegacyHeroVillage(1);
     state.wave = generateWave(state, WAVE_RHYTHM.straight);
     applyCommand(state, { type: 'NIGHT' });
+    // Replay a historical straight-opening fixture with its original cannon damage.
+    delete state.night.ammoHitBonusRules;
     const battle = new BattleSimulation(state), hero = battle.hero;
     assert.deepEqual(hero.position, HERO.restPoint);
     let firstHit = false, returnAt, restedAt, redeployedAt;

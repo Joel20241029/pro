@@ -5,7 +5,8 @@ import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation"
 import type { AnchoredTip } from "./AnchoredTip";
 import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 import { HERO_NIGHT_WALK_CYCLE_DISTANCE, WORLD_ART } from "./config/WorldArtConfig";
-import { villageActorScale, type GameLayout } from "./GameLayout";
+import type { GameLayout } from "./GameLayout";
+import { heroAttachedScale, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
@@ -68,7 +69,8 @@ export class ZhouboVisuals {
         this.previousTime = time;
         const ready = this.art.ready("village");
         const hero = battle && !battle.outcome && this.art.ready("night") && battle.zhoubo?.enteredAt !== null ? battle.zhoubo : null;
-        this.body.visible = this.shadow.visible = ready && (day || !!hero);
+        const gateOpacity = this.body.alpha = this.shadow.alpha = heroGateOpacity(layout, hero?.position);
+        this.body.visible = this.shadow.visible = ready && (day || !!hero) && gateOpacity > 0;
         this.body.mouseEnabled = this.body.visible && day && pickable;
         const gfx = this.effects.graphics;
         this.effects.visible = false;
@@ -80,7 +82,7 @@ export class ZhouboVisuals {
             const height = WORLD_ART.heroStandingHeight * (demon ? ART.demonScale : 1);
             const width = this.art.widthForVisibleHeight(base + "_down_idle", height);
             const at = hero ? projectBattlePoint(layout, hero.position) : this.stroll.position(layout);
-            const scale = hero ? battleActorScale(layout, hero.position.y) : villageActorScale(layout, at.y);
+            const { frameScale: scale, multiplier, size } = heroBodyAppearance(layout, at.y, hero?.position);
             const direction = hero ? hero.direction : this.stroll.direction;
             const mirror = direction === "LEFT";
             const root = base + "_" + (mirror ? "right" : direction.toLowerCase());
@@ -100,10 +102,11 @@ export class ZhouboVisuals {
                 frame = clip.frameIds[Math.min(index, clip.frameIds.length - 1)];
             }
             this.art.applyFrame(this.body, frame, width * scale);
-            this.body.scaleX = mirror ? -1 : 1;
+            this.body.scaleX = mirror ? -multiplier : multiplier;
+            this.body.scaleY = multiplier;
             this.body.pos(at.x, at.y);
-            this.shadow.scale(scale, scale);
-            drawHeroGroundShadow(this.shadow, this.art, frame, at, width * scale, mirror);
+            this.shadow.scale(size, size);
+            drawHeroGroundShadow(this.shadow, this.art, frame, at, width * size, mirror);
             this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
             depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
                 { id: this.body.name, node: this.body, y: at.y });
@@ -123,13 +126,13 @@ export class ZhouboVisuals {
                 if (phase >= 0 && phase < 1) {
                     const spread = Math.sin(Math.PI * phase);
                     gfx.drawEllipse(at.x, at.y, (24 + 82 * phase) * scale, (7 + 18 * phase) * scale, null, ART.hot, 3);
-                    gfx.drawEllipse(at.x, at.y - height * .35 * scale, 39 * scale * spread, height * .53 * scale * spread,
+                    gfx.drawEllipse(at.x, at.y - height * .35 * size, 39 * size * spread, height * .53 * size * spread,
                         "rgba(120,59,207,.43)", ART.violet, 3);
                     for (let i = 0; i < 8; i++) {
                         const angle = i * Math.PI / 4 + phase;
-                        const x = at.x + Math.cos(angle) * (24 + phase * 53) * scale;
-                        const y = at.y + Math.sin(angle) * 18 * scale - height * phase * scale;
-                        gfx.drawLine(x, y + 16 * scale, x + 5 * scale, y, i % 2 ? ART.violet : ART.pale, (2 + spread * 3) * scale);
+                        const x = at.x + Math.cos(angle) * (24 + phase * 53) * size;
+                        const y = at.y + Math.sin(angle) * 18 * size - height * phase * size;
+                        gfx.drawLine(x, y + 16 * size, x + 5 * size, y, i % 2 ? ART.violet : ART.pale, (2 + spread * 3) * size);
                     }
                     this.effects.visible = true;
                 }
@@ -138,7 +141,7 @@ export class ZhouboVisuals {
                     const fraction = Math.max(0, Math.min(1, (battle.tick - 1 - thrown) / (contact - thrown)));
                     const ballScale = battleActorScale(layout, origin.y + (aim.y - origin.y) * fraction);
                     const facing = release === "LEFT" ? "RIGHT" : release;
-                    const palm = HAND[facing], handScale = battleActorScale(layout, origin.y) * width /
+                    const palm = HAND[facing], handScale = heroAttachedScale(layout, origin) * width /
                         this.art.animation(C.demonPrefix + "_" + facing.toLowerCase() + "_attack").canvas.w;
                     const start = projectBattlePoint(layout, origin), end = projectBattlePoint(layout, aim);
                     start.x += (release === "LEFT" ? -1 : 1) * palm.x * handScale;

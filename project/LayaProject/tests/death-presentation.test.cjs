@@ -147,7 +147,7 @@ test('last-kill synchronous render cannot spend the old frame delta before conta
         const b = battle(), f = new CombatPresentation(), p = new ProjectileMotion(), event = fatal(b);
         const world = Object.create(VillageWorld.prototype);
         Object.assign(world, { feedback: f, feedbackFrame: -1, props: [{ id: 'building:patrol', node: new Sprite() }], yardDecor: [], people: [], enemies: [], actorShadows: [], qualityRings: [], hearts: [],
-            factoryLight: new Sprite(), bellAura: new Sprite(), cryIcon: new Sprite(), essenceArrow: new Sprite(), patrolCountdown: new Sprite(), workBadges: [], buildingBadges: new Map(), patrolBuffSign: new Sprite(), crying: { dismiss() {} }, hideSpeech() {}, heroTip: { hide() {} }, deliveryTip: { hide() {} }, projectileVisuals: { clear() {} }, rage: { update() {} }, patrolVisuals: { update() { return []; } }, heroVisuals: { update() { return []; } }, deliveryVisuals: { update() { return []; } }, songLeiVisuals: { update() { return []; } }, zhaoVisuals: { update() { return []; } }, ernanVisuals: { update() { return []; } }, zhaiyiVisuals: { update() { return []; } }, erbaiVisuals: { update() { return []; } }, xuchaoVisuals: { update() { return []; } }, longlongVisuals: { update() { return []; } }, zhouboVisuals: { update() { return []; } }, mingboVisuals: { update() { return []; } }, mengzhaoyiVisuals: { update() { return []; } }, shield: { reset() {} },
+            factoryLight: new Sprite(), bellAura: new Sprite(), cryIcon: new Sprite(), essenceArrow: new Sprite(), patrolCountdown: new Sprite(), workBadges: [], buildingBadges: new Map(), patrolBuffSign: new Sprite(), crying: { dismiss() {} }, hideSpeech() {}, heroTip: { hide() {} }, deliveryTip: { hide() {} }, projectileVisuals: { clear() {} }, rage: { update() {} }, patrolVisuals: { update() { return []; } }, heroVisuals: { update() { return []; } }, deliveryVisuals: { update() { return []; } }, songLeiVisuals: { update() { return []; } }, zhaoVisuals: { update() { return []; } }, ernanVisuals: { update() { return []; } }, zhaiyiVisuals: { update() { return []; } }, erbaiVisuals: { update() { return []; } }, xuchaoVisuals: { update() { return []; } }, longlongVisuals: { update() { return []; } }, zhouboVisuals: { update() { return []; } }, mingboVisuals: { update() { return []; } }, mengzhaoyiVisuals: { update() { return []; } }, handaVisuals: { update() { return []; } }, shield: { reset() {} },
             interaction: { clearDepth() {} }, restBadges: { update() {} }, heroSkills: { update() { return []; } }, overtime: { update() { return []; } }, towerDisrupt: { update() { return []; } }, nanlouVisuals: { clear() {} }, princessVisuals: { clear() {} },
             floatfaceVisuals: { clear() {} },
             tractorVisuals: { update() { return []; } },
@@ -156,7 +156,7 @@ test('last-kill synchronous render cannot spend the old frame delta before conta
         b.tick = 20; b.outcome = 'WIN'; Laya.timer.currFrame = 100;
         world.render(false); p.update(b, undefined, undefined, undefined, f);
         assert(p.poses[0].contact); assert(f.flashing(1)); assert(f.hitShake(1) > 0);
-        assert.equal(p.poses[0].impactFrame, 'fx_impact_arrow_1');
+        assert.equal(p.poses[0].impactFrame, 'fx_tower_cherry_impact_1');
         assert.equal(p.poses[0].impactShift, 0);
         world.advance(delta); p.update(b, undefined, undefined, undefined, f);
         assert.equal(f.time, 0); assert(p.poses[0].contact); assert(f.flashing(1));
@@ -238,14 +238,14 @@ test('a burst exceeding eighty visible bodies expands reusable slots instead of 
     world.reserveEnemies(125); assert.equal(world.enemies.length, 125); assert.equal(world.enemyVisuals.length, 125);
     world.reserveEnemies(40); assert.equal(world.enemies.length, 125); assert.equal(world.world.children.length, 125);
 });
-test('rotated arrow tip and stone/ice image centers land on the same target point used by hit feedback', () => {
+test('rotated cherry contact and walnut/okra image centers land on the same target point used by hit feedback', () => {
     const table = JSON.parse(fs.readFileSync(path.join(project, 'assets/resources/gameplay/enemies/frames.bin'))).frames;
     const art = { contentBounds: id => table[id], applyFrame(n, id, size) { const f = table[id]; n.size(size, size * f.sourceSize.h / f.sourceSize.w); n.pivot(f.pivot.x * size / f.sourceSize.w, f.pivot.y * size / f.sourceSize.w); }, get: id => id };
     const visual = new ProjectileVisuals(new Sprite(), art);
     for (const kind of ['ARROW', 'STONE', 'SLOW']) for (const rotation of [-90, 0, 90, 180]) {
         const style = PROJECTILE_STYLE[kind], pose = { shot: { kind, tower: 0, tick: 0, empowered: false }, impacted: true, contact: true, frame: style.frame, size: style.size, x: 300, y: 450, rotation, alpha: 1 };
         visual.clear(); visual.draw([pose]); const n = visual.projectileNodes[0], f = table[style.frame]; assert(n.visible);
-        const x = kind === 'ARROW' ? 124 : f.trimOffset.x + f.rect.w / 2, y = kind === 'ARROW' ? 8 : f.trimOffset.y + f.rect.h / 2;
+        const x = kind === 'ARROW' ? 100 : f.trimOffset.x + f.rect.w / 2, y = kind === 'ARROW' ? 77 : f.trimOffset.y + f.rect.h / 2;
         near(x * style.size / f.sourceSize.w - n.pivotX, 0); near(y * style.size / f.sourceSize.w - n.pivotY, 0);
         near(n.x, 300); near(n.y, 450);
     }

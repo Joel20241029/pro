@@ -8,6 +8,8 @@ export const LAUNCHER_IMAGE = "resources/launcher.jpg";
 export const MUSIC_ROOT = "resources/music";
 /** 前台连续 30 秒没有进度提示网络较慢，继续等待当前任务完成。 */
 export const RESOURCE_SLOW_SECONDS = 30;
+/** 回村无战斗、无界面引用后保留守夜图集 30 秒，兼顾连续出战和长期空闲的资源回收。 */
+export const NIGHT_RESOURCE_IDLE_SECONDS = 30;
 /** 进村阶段的两个原生建筑时间轴与布局一同载入，守夜复用。 */
 export const STAGE_METADATA = {
     village: ["map/frames.bin", "characters/animations.bin", "buildings/buildings.bin", "buildings/building_upgrade.mc", "buildings/building_attack.mc"],

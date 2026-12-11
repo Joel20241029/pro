@@ -43,9 +43,9 @@ function fixture(s = state()) {
 }
 
 test('the production display names are separate from stable tactic IDs and the free tactic parameters', () => {
-    assert.deepEqual(production.map(t => t.id), [DEFAULT_TACTIC, SHIELD_TACTIC, RAGE_TACTIC, SPLIT_TACTIC, BLAST_TACTIC, MIND_LOCK_TACTIC, DRAGON_POISON_TACTIC]);
+    assert.deepEqual(production.map(t => t.id), [DEFAULT_TACTIC, SHIELD_TACTIC, RAGE_TACTIC, SPLIT_TACTIC, BLAST_TACTIC, MIND_LOCK_TACTIC, DRAGON_POISON_TACTIC, 'LAOTANER_CHARGE']);
     assert.deepEqual(production.map(t => t.name), [
-        '全塔加班', '城门打烊', '塔塔发火', '一炮管三家', '脚下有惊喜', '全体罚站', '过期卤汁'
+        '全塔加班', '城门打烊', '塔塔发火', '一炮管三家', '脚下有惊喜', '全体罚站', '过期卤汁', '召唤老坛儿'
     ]);
     const t = production[0];
     assert.equal(t.coins + t.unlockWaves, 0);
@@ -146,8 +146,9 @@ test('heart still casts with no visible enemies, and pause or reassign keep its 
     assert.equal(reopened.battle.tactic.id, battle.tactic.id);
 });
 
-test('all five timed cooldown-only tactics can activate three times at their own exact boundaries', () => {
-    const timed = production.map(t => tacticDefinition(t.id)).filter(t => t.usesPerNight === undefined);
+test('all five timed tower, gate and control tactics can activate three times at their own exact boundaries', () => {
+    const timed = production.map(t => tacticDefinition(t.id))
+        .filter(t => t.usesPerNight === undefined && t.effect !== 'LAOTANER_CHARGE');
     assert.equal(timed.length, 5);
     for (const tactic of timed) {
         const s = state(tactic.unlockWaves); s.tactics.learned = [...new Set([DEFAULT_TACTIC, tactic.id])];

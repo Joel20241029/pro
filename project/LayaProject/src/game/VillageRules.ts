@@ -1,3 +1,5 @@
+import { HANDA } from "../config/HandaHeroConfig";
+import { depletedTowerAmmo, initialAmmoSupply } from "./AmmoSupply";
 import { MENGZHAOYI, MENGZHAOYI_TOTEM } from "../config/MengzhaoyiHeroConfig";
 import { MINGBO } from "../config/MingboHeroConfig";
 import { BATTLE_LOOT } from "../config/BattleLootConfig";
@@ -21,12 +23,12 @@ import { QUALITY_CHANCE_SCALE, rollVillagerQuality, VILLAGER_QUALITY } from "../
 import { ADULT_APPEARANCE, RULE, TRAIT_POOL, TOWERS, TowerKind, VILLAGER_NAMES } from "./GameConfig";
 import { PATROL_MODE, PATROL_SPIN_FAST_TWIN, PatrolMode } from "../config/PatrolConfig";
 import type { DrawCount } from "../config/CardDrawConfig";
-import { STARTER_AMMO, TOWER_BUILD_COINS } from "../config/DefenseConfig";
+import { PAID_AMMO, STARTER_AMMO, TOWER_AMMO, TOWER_AMMO_HIT_BONUS, TOWER_BUILD_COINS } from "../config/DefenseConfig";
 import { APPEARANCE_DOMAIN, appearanceSeed, BATTLE_LIGHTING, towerFlag } from "./EnemySeed";
 import { HERO, HERO_UNIFIED_WALK, SLOWER_HERO_SORTIE, SONGLEI, ZHIZHUO_WHIRL } from "../config/HeroConfig";
 import { HERO_SKILL_RULES } from "../config/HeroSkillConfig";
 import { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
-import { DELIVERY_EXPRESS, DELIVERY_HERO, DELIVERY_PATROL_HUNT, DELIVERY_ROADSIDE_PARKING } from "../config/DeliveryHeroConfig";
+import { DELIVERY_EXPRESS, DELIVERY_GATE_ENTRY, DELIVERY_HERO, DELIVERY_PATROL_HUNT, DELIVERY_ROAD_CENTER_PARKING } from "../config/DeliveryHeroConfig";
 import { deliveryRecruitmentReason } from "./DeliverySortie";
 import { songLeiRecruitmentReason } from "./HeroSortie";
 import { GameState, HeroChoice, ownsTowerAmmo, isElder, isWorkingAdult, Job, nightReturnPoint, Person } from "./GameState";
@@ -125,6 +127,7 @@ export type Command = {
     id: string | null;
 } | {
     type: "NIGHT";
+    useCherryForEmpty?: true;
 } | {
     type: "CHOOSE";
     value: string;
@@ -356,9 +359,9 @@ export function applyCommand(s: GameState, c: Command) {
             const t = s.towers[c.index];
             requireRule(t && Object.prototype.hasOwnProperty.call(TOWERS, c.kind), "塔位无效");
             requireRule(t.kind !== c.kind, "此弹药已装备");
-            requireRule(ownsTowerAmmo(s, c.kind), "请先到商城购买冰弹");
+            requireRule(ownsTowerAmmo(s, c.kind), "请先到商城购买" + TOWER_AMMO[c.kind].name);
             if (!t.kind) {
-                requireRule(c.kind === STARTER_AMMO[0], "新塔默认使用弓箭");
+                requireRule(c.kind === STARTER_AMMO[0], "新塔默认使用樱桃弹");
                 spend(s, TOWER_BUILD_COINS);
                 t.flag = towerFlag(s.run, c.index, s.rng.world);
             }
@@ -391,14 +394,18 @@ export function applyCommand(s: GameState, c: Command) {
             break;
         case "NIGHT": {
             requireRule(s.wave !== null, "波次未准备好");
+            requireRule(c.useCherryForEmpty === true || depletedTowerAmmo(s).length === 0, "请先补给或确认本场用樱桃弹");
+            if (!s.ammoSupply && PAID_AMMO.some(kind => ownsTowerAmmo(s, kind))) s.ammoSupply = initialAmmoSupply(s);
             autoAssignNightDuties(s);
             const reward = economy(s), heroes = selectedHeroes(s);
             const lineup = heroes.length > 1 ? { activeHeroes: [...heroes], heroTeamRules: HERO_TEAM.rules } : heroes.length ? { activeHero: heroes[0] } : {};
             const straightRoadVersion = s.towerLayout ? STRAIGHT_ROAD_V7 : STRAIGHT_ROAD_V5;
             const lightingRoll = appearanceSeed(APPEARANCE_DOMAIN.battleLighting, s.rng.world, s.run, s.day);
             s.night = { adults: s.people.filter(isWorkingAdult).map(p => p.id), elders: s.people.filter(isElder).map(p => p.id),
+                ...(s.ammoSupply ? { ammoSpent: [] } : {}),
                 mapLighting: lightingRoll % 2 === 0 ? BATTLE_LIGHTING.day : BATTLE_LIGHTING.night,
                 lootRules: BATTLE_LOOT.rule, snailTauntRules: SNAIL_TAUNT.rule,
+                ammoHitBonusRules: TOWER_AMMO_HIT_BONUS.rule,
                 reward, tactic: s.tactics.equipped, paceRules: NIGHT_PACE.rules, patrolUnstaffed: true, ...lineup, extendedHeroSortie: SLOWER_HERO_SORTIE,
                 roadVersion: isStraightNight(s.wave.rhythm) ? straightRoadVersion : SPRING_ROAD_V2,
                 ...(!heroes.length ? {} : usesSustainedCombat(s.wave.rhythm) ? {
@@ -428,6 +435,7 @@ export function applyCommand(s: GameState, c: Command) {
                     (s.night.heroAttack ??= {})[id] = heroAttackAt(id, level, s.wave.rhythm);
                     if (id === LONGLONG.actorId) s.night.longlongDance = LONGLONG_DANCE.rule;
                     if (id === ZHOUBO.actorId) s.night.zhouboDemon = ZHOUBO_DEMON.rule;
+                    if (id === HANDA.actorId) s.night.handa = HANDA.rule;
                     if (id === MINGBO.actorId) s.night.mingboCoins = MINGBO.coins.rule;
                     if (id === MENGZHAOYI.actorId) s.night.mengzhaoyiTotem = MENGZHAOYI_TOTEM.placementRule;
                     if (id === XUCHAO.actorId) s.night.xuchao = {
@@ -443,7 +451,8 @@ export function applyCommand(s: GameState, c: Command) {
                 s.night.deliveryPatrol = DELIVERY_PATROL_HUNT;
                 if (s.wave.rhythm === WAVE_RHYTHM.cardTuned) {
                     s.night.deliveryExpress = DELIVERY_EXPRESS.rule;
-                    s.night.deliveryRoadside = DELIVERY_ROADSIDE_PARKING;
+                    s.night.deliveryRoadside = DELIVERY_ROAD_CENTER_PARKING;
+                    s.night.deliveryGateEntry = DELIVERY_GATE_ENTRY;
                 }
             }
             if (heroes.includes(ZHAO.actorId)) s.night.zhaoReturn = ZHAO_OUTLET_RETURN;

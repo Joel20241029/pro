@@ -13,6 +13,10 @@ export const FEATURE_WINS = {
 export const TASK_GOALS = {
     win: [1, 2], kills: [6, 12], gateHealth: [50, 70], gateHits: [2, 4], enemyKind: [2, 4], enemyTypes: [2, 3],
     casts: [1, 2], equipped: [1, 1], towersHit: [2, 3], arrowHits: [4, 8], stoneSplash: [2, 2], frostHits: [3, 6],
+    // 当前防线的胜利预演至少出现一次两目标贯穿才进入任务池。
+    bambooPierce: [2, 2],
+    // 实际触发过连发且能守胜的防线，才可以抽到这项任务。
+    peaBurst: [1, 1],
     sewCoins: [5, 12],
     towerBuild: [1, 1], towerUpgrade: [1, 1], factoryUpgrade: [1, 1], gateUpgrade: [1, 1], repair: [1, 1],
     houseBuild: [1, 1], marriage: [1, 1], child: [1, 1], operator: [1, 1]

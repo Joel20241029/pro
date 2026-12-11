@@ -1,3 +1,4 @@
+import { HANDA } from "../config/HandaHeroConfig";
 import { MENGZHAOYI } from "../config/MengzhaoyiHeroConfig";
 import { MINGBO } from "../config/MingboHeroConfig";
 import { ZHOUBO } from "../config/ZhouboHeroConfig";
@@ -29,12 +30,11 @@ type TimedImpact = FieldImpact & { source: number };
 
 // 顺序与 BattleSimulation 同一步的英雄、战技、撞门一致。
 const actors = [HERO.actorId, SONGLEI.actorId, ERNAN.actorId, ERBAI.actorId, ZHAIYI.actorId,
-    DELIVERY.actorId, ZHAO.actorId, XUCHAO.actorId, XUCHAO.summon.actorId, LONGLONG.actorId, ZHOUBO.actorId, MINGBO.actorId, MENGZHAOYI.actorId] as const;
+    DELIVERY.actorId, ZHAO.actorId, XUCHAO.actorId, XUCHAO.summon.actorId, LONGLONG.actorId, ZHOUBO.actorId, MINGBO.actorId, MENGZHAOYI.actorId, HANDA.actorId] as const;
 const playerSkill = actors.length;
 const gate = playerSkill + 1;
 const skillTactics = HERO_SKILL_TACTICS;
 const distance = (a: RoadPoint, b: RoadPoint) => Math.hypot(a.x - b.x, a.y - b.y);
-const rangedAtGate = (id: FieldUnit) => id === DELIVERY.actorId || id === ZHAO.actorId;
 
 export class FieldDamageSchedule {
     private readonly byEnemy = new Map<number, TimedImpact[]>();
@@ -71,7 +71,8 @@ export class HeroFieldTactics {
 
     constructor(private tick: number, private enemiesBySeq: ReadonlyMap<number, FieldThreat>, private readonly pace: number,
         private readonly action: NonNullable<ReturnType<typeof heroPressureAction>>,
-        private readonly towerHits?: (threat: FieldThreat, from: number, through: number) => number) {
+        private readonly towerHits?: (threat: FieldThreat, from: number, through: number) => number,
+        private readonly handaRanged = false) {
         this.enemies = [...enemiesBySeq.values()];
     }
 
@@ -104,8 +105,10 @@ export class HeroFieldTactics {
         return [...new Set([...nearGate, ...lateral[0], ...lateral[1], ...groupCenters])];
     }
 
+    private rangedAtGate(id: FieldUnit) { return id === DELIVERY.actorId || id === ZHAO.actorId || id === HANDA.actorId && this.handaRanged; }
+
     viable(threat: FieldThreat, tick: number, id: FieldUnit) {
-        return threat.target.enemy.hp > 0 && (rangedAtGate(id) ? tick < threat.gateTick : tick <= threat.gateTick)
+        return threat.target.enemy.hp > 0 && (this.rangedAtGate(id) ? tick < threat.gateTick : tick <= threat.gateTick)
             && !zhaoAirborne(threat.target.enemy, tick) && (id !== SONGLEI.actorId || tick >= (threat.target.enemy.paralyzedUntil ?? 0));
     }
 
@@ -126,7 +129,7 @@ export class HeroFieldTactics {
         const aim = this.at(threat, contact);
         let center = aim;
         const release = start + (actor.fieldReleaseDelay ?? 0);
-        if (rangedAtGate(id)) {
+        if (this.rangedAtGate(id)) {
             const releaseAt = this.at(threat, release);
             if (!this.viable(threat, release, id) || distance(releaseAt, at) > attack.windup || !this.damage.remaining(threat, release, id)) return;
             if (id === DELIVERY.actorId && actor.fieldAim) center = this.deliveryAim(actor, threat, release);
@@ -146,7 +149,7 @@ export class HeroFieldTactics {
         let point = hit.point;
         if (hit.release !== undefined) {
             if (!threat || !this.viable(threat, hit.release, id) || !this.damage.remaining(threat, hit.release, id)) return;
-            if (rangedAtGate(id) && actor.rules && distance(position, this.at(threat, hit.release)) > actor.rules.range * (hit.boost?.range ?? 1)) return;
+            if (this.rangedAtGate(id) && actor.rules && distance(position, this.at(threat, hit.release)) > actor.rules.range * (hit.boost?.range ?? 1)) return;
             if (id === DELIVERY.actorId && actor.fieldAim) point = this.deliveryAim(actor, threat, hit.release);
         }
         if (id === DELIVERY.actorId && point && actor.rules && hit.range) {
@@ -168,8 +171,8 @@ export class HeroFieldTactics {
         const count = id === ZHAO.actorId ? this.action.zhaoSplashTargets : id === ERNAN.actorId ? this.action.noodleSplashTargets :
             id === ERBAI.actorId ? (actor.audience?.targets ?? 1) - 1 : id === HERO.actorId ? this.action.meleeSideTargets : 0;
         const shape = { radius: id === ZHAO.actorId ? this.action.zhaoSplashRadius * scale : 0, count,
-            range: rangedAtGate(id) ? 0 : range, facing: hit.facing, sweep: hit.sweep };
-        if (hit.origin && !rangedAtGate(id) && !this.inShape(position, aim, shape)) return;
+            range: this.rangedAtGate(id) ? 0 : range, facing: hit.facing, sweep: hit.sweep };
+        if (hit.origin && !this.rangedAtGate(id) && !this.inShape(position, aim, shape)) return;
         this.damage.reserve(id, this.impacts(id, actor, threat, position, aim, hit.tick, hit.damage ?? actor.damage, shape, scale, hit.boost));
     }
 
@@ -228,7 +231,7 @@ export class HeroFieldTactics {
     private shape(id: FieldUnit, from: RoadPoint, aim: RoadPoint, attack: FieldAttack): AttackShape {
         if (id === DELIVERY.actorId || id === ZHAO.actorId || id === ZHOUBO.actorId)
             return { radius: attack.radius, count: attack.count, range: 0 };
-        if (id === XUCHAO.actorId || id === LONGLONG.actorId || id === MENGZHAOYI.actorId) return { radius: 0, count: 0, range: 0 };
+        if (id === XUCHAO.actorId || id === LONGLONG.actorId || id === MENGZHAOYI.actorId || id === HANDA.actorId && this.handaRanged) return { radius: 0, count: 0, range: 0 };
         const dx = aim.x - from.x, dy = aim.y - from.y, length = distance(aim, from);
         if (!length || id === ZHAIYI.actorId || id === XUCHAO.summon.actorId)
             return { radius: 0, count: 0, range: attack.hit };
@@ -244,7 +247,7 @@ export class HeroFieldTactics {
         const alive = primary && this.viable(primary, tick, id) && this.damage.remaining(primary, tick, id) > 0;
         const shadowBall = id === ZHOUBO.actorId;
         if (!delivery && !shadowBall && !alive) return [];
-        const direct = alive && (id === MINGBO.actorId ? this.inShape(origin, this.at(primary, tick), shape) : shadowBall ? distance(this.at(primary, tick), center) <= shape.radius :
+        const direct = alive && (id === MINGBO.actorId || id === HANDA.actorId && !this.handaRanged ? this.inShape(origin, this.at(primary, tick), shape) : shadowBall ? distance(this.at(primary, tick), center) <= shape.radius :
             !delivery || distance(this.at(primary, tick), center) <= Math.min(shape.radius, DELIVERY.directTolerance * scale));
         const splashRatio = delivery ? actor.rules?.splashRatio ?? DELIVERY.solo.splashRatio : id === ZHAO.actorId ? this.action.zhaoSplashDamage :
             id === ERNAN.actorId ? this.action.noodleSplashRatio : id === HERO.actorId ? this.action.meleeSideDamage : 1;
@@ -332,6 +335,7 @@ export class HeroFieldTactics {
                 return (actor.dance?.rules.chance ?? 0) / 100;
             case ZHOUBO.actorId:
             case MINGBO.actorId:
+            case HANDA.actorId:
                 return 0;
         }
     }

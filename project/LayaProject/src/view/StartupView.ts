@@ -4,6 +4,7 @@ import { bindButtonClick } from "./ButtonFeedback";
 import { ResourceProgress } from "./ResourceProgress";
 import { GameLayout } from "./GameLayout";
 import { C, UI } from "./UiTheme";
+import { releaseLoadedResource } from "../platform/LoadedResource";
 
 /** 左右最多各裁约 9%，限定到启动图标题以外的出血。长屏伸展底部低对比草地。 */
 const STRETCH_START = .77;
@@ -18,6 +19,7 @@ export class StartupView extends Laya.Sprite {
     private readonly retryText = new Laya.Text();
     private top: Laya.Texture | null = null;
     private bottom: Laya.Texture | null = null;
+    private source: Laya.Texture | null = null;
     private artworkFailed = false;
 
     constructor(retry: () => void, private readonly layout: () => GameLayout) {
@@ -49,8 +51,12 @@ export class StartupView extends Laya.Sprite {
         if (this.top) return true;
         try {
             const texture: Laya.Texture = await Laya.loader.load(LAUNCHER_IMAGE, { type: Laya.Loader.IMAGE, ignoreCache: this.artworkFailed });
-            if (this.destroyed) return false;
+            if (this.destroyed) {
+                if (texture) releaseLoadedResource(LAUNCHER_IMAGE, texture);
+                return false;
+            }
             if (!texture) throw new Error("主包启动图读取失败");
+            this.source = texture;
             const split = Math.round(texture.height * STRETCH_START);
             this.top = Laya.Texture.create(texture, 0, 0, texture.width, split);
             this.bottom = Laya.Texture.create(texture, 0, split, texture.width, texture.height - split);
@@ -99,9 +105,11 @@ export class StartupView extends Laya.Sprite {
     }
 
     destroy(destroyChild = true) {
-        const top = this.top, bottom = this.bottom;
+        const top = this.top, bottom = this.bottom, source = this.source;
+        this.top = this.bottom = this.source = null;
         super.destroy(destroyChild);
         top?.destroy();
         bottom?.destroy();
+        if (source) releaseLoadedResource(LAUNCHER_IMAGE, source);
     }
 }

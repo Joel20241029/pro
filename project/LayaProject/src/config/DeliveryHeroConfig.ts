@@ -7,8 +7,13 @@ export const DELIVERY_PATROL_HUNT = "ROUTE_HUNT";
 
 /** 新开卡牌守夜的每袋加急规则。旧快照沿用原攻击和随机爆包，扩大系数只作用于落地的伤害圈。 */
 export const DELIVERY_EXPRESS = { rule: "DELIVERY_EXPRESS_V1", damage: 56, radiusScale: 1.45 } as const;
-/** 新开守夜把骑行延长到既有左路肩车位。已开打的守夜依快照采用原下车点。 */
+/** 1.1.0004 起的守夜在旧左路肩下车。旧夜重演继续使用该车位。 */
 export const DELIVERY_ROADSIDE_PARKING = "DELIVERY_ROADSIDE_PARKING_V1";
+/** 新守夜沿用既有停车进深，车留在路心，避开两侧塔身的显示范围。 */
+export const DELIVERY_ROAD_CENTER_PARKING = "DELIVERY_ROAD_CENTER_PARKING_V2";
+/** 新开的旭勇卡牌守村从闭门外开始骑行，沿用路中停车。旧场续战和重来使用开战保存的起点。 */
+export const DELIVERY_GATE_ENTRY = "DELIVERY_GATE_ENTRY_V1";
+export type DeliveryParkingRule = typeof DELIVERY_ROADSIDE_PARKING | typeof DELIVERY_ROAD_CENTER_PARKING;
 
 /** 第二名英雄在村委会一次招募。尔币费用与门槛让首五夜仍由智卓和原防线承担。 */
 export const DELIVERY_HERO = {
@@ -20,7 +25,7 @@ export const DELIVERY_HERO = {
     lore: "旭勇一单一单送外卖，用送外卖挣的工钱把文明里村建了起来。村民没见他歇过脚，只见他停下来找零，便叫他外卖大王。",
     attackName: "外卖加急",
     recruitment: { waves: 6, coins: 82 },
-    // 先骑到路肩。面板显示的是下车后的有效投掷窗口与进门后实际休息时间。
+    // 先骑到车位。面板显示的是下车后的有效投掷窗口与进门后实际休息时间。
     fightSeconds: 12, restSeconds: 11,
     rideSpeed: 130, parkingLead: 105, roadShoulder: 4,
     // 首夜基准低于石弹；同波体质等比成长。两秒一袋限制群伤的持续产出。

@@ -27,7 +27,7 @@
 
 两段加载的图集帧表、动画和布局数据使用单后缀 `.bin`，内容是 UTF-8 JSON。制作配方与可编辑源文件保留 JSON。
 
-微信构建使用 Arm `astcenc` 生成 KTX1 图页。UI、夜间特效和含头像的图页为 4×4，其余为 6×6。Laya 编辑器读取制作图集。微信由原生分包加载 ASTC 图页，失败可重试。
+微信构建使用 Arm `astcenc` 生成 KTX1 图页。所有图页统一使用 ASTC 8×8 和 `-thorough` 编码质量。Laya 编辑器读取制作图集。微信由原生分包加载 ASTC 图页，失败可重试。
 
 ```bash
 node res/tools/build-resources.mjs \

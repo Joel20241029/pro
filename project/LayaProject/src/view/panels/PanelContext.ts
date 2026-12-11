@@ -22,6 +22,7 @@ export type SpendDetails = {
     quantity?: string;
     showBadge?: boolean;
 };
+export type ShopCatalogPage = "heroes" | "patrol" | "tactics";
 export type Panel = {
     type: string;
     /** 退出选项只对打开面板时的那一局生效，同一夜重来后关闭旧面板。 */
@@ -47,7 +48,8 @@ export type Panel = {
     laohuTipElapsed?: number;
     /** 本次点击请求的回执。结算提交并揭晓后消费一次，重新打开面板不补播。 */
     laohuPayout?: { before: LaohuRound | undefined };
-    chickenChest?: { coins: number; elapsed: number; flying: boolean };
+    /** 领取前的同名卡数用于读取本次提交结果，重绘期间保留已经确认的卡数。 */
+    chickenChest?: { coins: number; beforeCards: number; cards?: number; elapsed: number; flying: boolean };
     /** 候选高亮只保存在打开的面板，战斗或存档以实际提交结果为准。 */
     preview?: string;
     pendingChoice?: { accepted: (state: GameState) => boolean; back: Panel };
@@ -61,15 +63,15 @@ export type Panel = {
     rewardDiceAnimationDone?: true;
     /** 只在这次购买的存档提交成功后选中新槽。 */
     pendingSlotUnlock?: number;
-    /** 只在本次弹板确认的升级提交成功后返回之家。 */
-    pendingPatrolLevel?: number;
     /** 确认前的塔型与等级快照，用于防止重复提交和校验成功结果。 */
     towerChange?: { from: TowerKind | null; level: number; to?: TowerKind; submitted?: boolean };
     tab?: number;
     /** 标签换页后为新的选中按钮延续松手动效，在本次渲染消费。 */
     tabFeedback?: boolean;
     /** 商城打开期间分别保存消耗品与弹药列表的位置。 */
-    shopScroll?: [number?, number?, number?];
+    shopScroll?: [number?, number?];
+    /** 同一次打开商城期间记住卡册分类和各自的列表位置，返回时沿用原面板。 */
+    shopCatalog?: { page: ShopCatalogPage; scroll: Partial<Record<ShopCatalogPage, number>>; tabFeedback?: boolean };
     /** 背包页签和杂物列表位置独立于精华选择及普通道具列表。 */
     backpackPage?: "items" | "loot";
     lootScroll?: number;

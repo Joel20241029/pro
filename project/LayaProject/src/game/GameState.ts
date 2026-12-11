@@ -1,3 +1,4 @@
+import type { HANDA } from "../config/HandaHeroConfig";
 import type { MENGZHAOYI, MengzhaoyiTotemRule } from "../config/MengzhaoyiHeroConfig";
 import type { MINGBO } from "../config/MingboHeroConfig";
 import type { ZHOUBO, ZhouboDemonRule } from "../config/ZhouboHeroConfig";
@@ -11,12 +12,12 @@ import type { ERNAN } from "../config/ErnanHeroConfig";
 import type { ZHAO, HERO_BALANCE, ZhaoReturnMode } from "../config/ZhaoHeroConfig";
 import { EnemyKind, TowerKind, Trait } from "./GameConfig";
 import type { PatrolSpinEntry, PatrolMode } from "../config/PatrolConfig";
-import type { TowerFlag, WaveRhythm } from "../config/DefenseConfig";
+import type { PaidAmmo, TOWER_AMMO_HIT_BONUS, TowerFlag, WaveRhythm } from "../config/DefenseConfig";
 import type { ENDLESS_ENEMY_HEALTH, FLOATFACE_BOSS, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, SNAIL_TAUNT, STUMP_BOSS, TRACTOR_BOSS } from "../config/EnemyConfig";
 import type { ExtendedHeroSortie, HERO, HERO_UNIFIED_WALK, SONGLEI, ZhizhuoWhirlRules } from "../config/HeroConfig";
 import type { HeroSkillRules } from "../config/HeroSkillConfig";
 import type { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
-import type { DELIVERY_EXPRESS, DELIVERY_HERO, DELIVERY_PATROL_HUNT, DELIVERY_ROADSIDE_PARKING } from "../config/DeliveryHeroConfig";
+import type { DELIVERY_EXPRESS, DELIVERY_GATE_ENTRY, DELIVERY_HERO, DELIVERY_PATROL_HUNT, DeliveryParkingRule } from "../config/DeliveryHeroConfig";
 import type { VillagerQuality } from "../config/VillagerQuality";
 import type { DailyTaskDay } from "./DailyTaskState";
 import type { LaohuRound } from "./Laohu521";
@@ -27,7 +28,7 @@ import type { NIGHT_PACE, PercentCombatRules } from "../config/RuleConfig";
 import type { BattleLighting } from "./EnemySeed";
 
 export type Job = "WAITING" | "SEWING";
-export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId | typeof ERNAN.actorId | typeof ZHAIYI.actorId | typeof ERBAI.actorId | typeof XUCHAO.actorId | typeof LONGLONG.actorId | typeof ZHOUBO.actorId | typeof MINGBO.actorId | typeof MENGZHAOYI.actorId;
+export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId | typeof ERNAN.actorId | typeof ZHAIYI.actorId | typeof ERBAI.actorId | typeof XUCHAO.actorId | typeof LONGLONG.actorId | typeof ZHOUBO.actorId | typeof MINGBO.actorId | typeof MENGZHAOYI.actorId | typeof HANDA.actorId;
 export interface Person {
     id: string; name: string; sex: "MALE" | "FEMALE"; origin: "FOUNDER" | "TRAVELER" | "BORN";
     appearance: string; traits: Trait[]; generation: number;
@@ -89,7 +90,7 @@ export interface GameState {
     people: Person[]; families: Family[]; towers: Tower[];
     /** 区分当前六塔与历史六塔数组。旧夜仍使用自己的地图，回到村庄后才迁移。 */
     towerLayout?: typeof STRAIGHT_ROAD_V6;
-    /** 冰弹一次买断，与扣款同笔写入村庄；开局赠送的两种弹药无需存储。 */
+    /** 秋葵弹首次补给获得的装配资格，也兼容此前的买断标记。 */
     iceAmmoUnlocked?: true;
     /** 外卖大王的招募和尔币扣款随本村一起提交。 */
     deliveryUnlocked?: true;
@@ -111,7 +112,10 @@ export interface GameState {
     /** 新村强引导。旧村缺省，完成后即使卸下能力也不再进入。 */
     openingGuide?: { complete?: true; firstDraw?: typeof import("../config/CardDrawConfig").PAID_OPENING_DRAW };
     /** 每村独立保存弹种等级。同弹种的所有塔共享升级结果。 */
-    ammoLevels: Record<TowerKind, number>;
+    /** 春笋和豌豆等级由首次购买建立；旧档及未购买新村缺少对应字段。 */
+    ammoLevels: Record<Exclude<TowerKind, "PIERCE" | "PEA">, number> & Partial<Record<"PIERCE" | "PEA", number>>;
+    /** 缺项时按旧买断资格计算额度。额度用尽后保留 0 和原有装配资格。 */
+    ammoSupply?: Record<PaidAmmo, number>;
     /** 开局即有此建筑，夜战只读战前快照。 */
     patrol: { level: number; captain: string | null; mode?: PatrolMode; rationReady?: true; radiusReady?: true;
         skillCards?: PatrolCollection };
@@ -125,12 +129,15 @@ export interface GameState {
     choices: Choice[];
     wave: Wave | null; night: {
         adults: string[]; elders: string[]; hungry?: true; reward?: NightReward; tactic: string | null; extraSlots?: (string | null)[];
+        /** 本场已开火扣次的弹种。缺项表示沿用旧守夜，或本村未获得过付费弹药。 */
+        ammoSpent?: PaidAmmo[];
         /** 开战时冻结地图光照，旧存档缺项时沿用原夜景。 */
         mapLighting?: BattleLighting;
         /** 新开防守使用战前冻结的杂物掉落规则。 */
         lootRules?: import("../config/BattleLootConfig").BattleLootRule;
         /** 仅新开战斗启用田螺嘲讽，已入战的快照沿用当时的选敌规则。 */
         snailTauntRules?: typeof SNAIL_TAUNT.rule;
+        ammoHitBonusRules?: typeof TOWER_AMMO_HIT_BONUS.rule;
         paceRules?: typeof NIGHT_PACE.rules;
         /** 固化本夜统一移速、战技伤害以及宋磊和特浪·普的技能行为。 */
         combatRules?: PercentCombatRules;
@@ -165,6 +172,7 @@ export interface GameState {
         longlongDance?: LonglongDanceRule;
         zhouboDemon?: ZhouboDemonRule;
         mingboCoins?: typeof MINGBO.coins.rule;
+        handa?: typeof HANDA.rule;
         mengzhaoyiTotem?: MengzhaoyiTotemRule;
         heroFieldRules?: typeof HERO_FIELD.rules | typeof HERO_FIELD.stableRules | typeof HERO_FIELD.continuousRules |
             typeof HERO_FIELD.tacticalRules | typeof HERO_FIELD.skillTacticsRules;
@@ -179,7 +187,9 @@ export interface GameState {
         deliveryPatrol?: true | typeof DELIVERY_PATROL_HUNT;
         /** 本夜纸袋每次落地都走加急结算。缺席的旧夜仍按原概率爆包。 */
         deliveryExpress?: typeof DELIVERY_EXPRESS.rule;
-        deliveryRoadside?: typeof DELIVERY_ROADSIDE_PARKING;
+        /** 固定下车位置的战前规则，旧夜保留首次开战时的车位。 */
+        deliveryRoadside?: DeliveryParkingRule;
+        deliveryGateEntry?: typeof DELIVERY_GATE_ENTRY;
         /** 单英雄规则以前的战前快照。 */
         heroSortie?: true;
         deliveryHero?: true;
@@ -221,9 +231,10 @@ export function nightReturnPoint(s: GameState): NightReturnPoint {
     const { coins, gate, dailyTasks } = s;
     return { coins, gate, ...(dailyTasks ? { dailyTasks: clone(dailyTasks) } : {}) };
 }
-/** 本村免费获赠两种弹药，冰弹由买断标记解锁。 */
+/** 装配资格用原有字段判断，购买补给后资格与等级均保留。 */
 export function ownsTowerAmmo(s: GameState, kind: TowerKind): boolean {
-    return kind === "ARROW" || kind === "STONE" || kind === "SLOW" && s.iceAmmoUnlocked === true;
+    return kind === "ARROW" || kind === "STONE" || kind === "SLOW" && s.iceAmmoUnlocked === true ||
+        (kind === "PIERCE" || kind === "PEA") && s.ammoLevels[kind] !== undefined;
 }
 export function clone<T>(v: T): T { return JSON.parse(JSON.stringify(v)); }
 /** 工作、驻塔与成家共用资格；已成年并不代表仍在劳作期。 */

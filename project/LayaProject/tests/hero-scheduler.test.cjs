@@ -49,6 +49,7 @@ function fieldBattle(ids, rules = HERO_FIELD.stableRules) {
     delete state.night.heroMovementRules;
     delete state.night.heroRepositionRules;
     delete state.night.deliveryRoadside;
+    delete state.night.deliveryGateEntry;
     const battle = new BattleSimulation(state);
     battle.enemies = [20,55,100,125,160,190,210].map((back, i) => enemy(i+100, back, (i % 3 - 1) * .18));
     battle.base.wave.entries = [];

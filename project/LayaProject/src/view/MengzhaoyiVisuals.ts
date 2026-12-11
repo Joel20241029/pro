@@ -4,7 +4,8 @@ import { enemyPoint } from "../game/BattleRoad";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import { battleActorScale, drawBattleCircle, projectBattlePoint } from "./BattleProjection";
 import { HERO_NIGHT_WALK_CYCLE_DISTANCE, WORLD_ART } from "./config/WorldArtConfig";
-import { villageActorScale, type GameLayout } from "./GameLayout";
+import type { GameLayout } from "./GameLayout";
+import { heroAttachedScale, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
@@ -61,7 +62,8 @@ export class MengzhaoyiVisuals {
             this.lastBattle = battle;
         }
         const actor = battle && !battle.outcome && battle.heroReady(C.actorId) && this.art.ready("night") ? battle.mengzhaoyi : null;
-        this.body.visible = this.shadow.visible = this.art.ready("village") && (day || !!actor);
+        const gateOpacity = this.body.alpha = this.shadow.alpha = heroGateOpacity(layout, actor?.position);
+        this.body.visible = this.shadow.visible = this.art.ready("village") && (day || !!actor) && gateOpacity > 0;
         this.body.mouseEnabled = this.body.visible && day && pickable;
         this.egg.visible = this.totem.visible = this.wave.visible = this.range.visible = this.impacts.visible = false;
         if (!this.body.visible) {
@@ -71,7 +73,7 @@ export class MengzhaoyiVisuals {
         const height = WORLD_ART.heroStandingHeight;
         const width = this.art.widthForVisibleHeight(C.portrait, height);
         const at = actor ? projectBattlePoint(layout, actor.position) : this.stroll.position(layout);
-        const scale = actor ? battleActorScale(layout, actor.position.y) : villageActorScale(layout, at.y);
+        const { frameScale: scale, multiplier, size } = heroBodyAppearance(layout, at.y, actor?.position);
         const direction = actor?.direction ?? this.stroll.direction;
         const mirror = direction === "LEFT";
         const root = C.spritePrefix + "_" + (mirror ? "right" : direction.toLowerCase());
@@ -92,10 +94,11 @@ export class MengzhaoyiVisuals {
             frame = clip.frameIds[tick < liftEnd ? 0 : tick < actor.fieldReleaseDelay ? 1 : tick < settle ? contact : contact + 1];
         }
         this.art.applyFrame(this.body, frame, width * scale);
-        this.body.scaleX = mirror ? -1 : 1;
+        this.body.scaleX = mirror ? -multiplier : multiplier;
+        this.body.scaleY = multiplier;
         this.body.pos(at.x, at.y);
-        this.shadow.scale(scale, scale);
-        drawHeroGroundShadow(this.shadow, this.art, frame, at, width * scale, mirror);
+        this.shadow.scale(size, size);
+        drawHeroGroundShadow(this.shadow, this.art, frame, at, width * size, mirror);
         if (day) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
         const depth: WorldItem[] = [
             { id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
@@ -110,7 +113,7 @@ export class MengzhaoyiVisuals {
             const point = { x: mix(origin.x, aim.x, t), y: mix(origin.y, aim.y, t) };
             const egg = projectBattlePoint(layout, point), eggScale = battleActorScale(layout, point.y);
             const left = flying === "LEFT", hand = RELEASE[left ? "RIGHT" : flying];
-            const handScale = battleActorScale(layout, origin.y) * width / ART.sourceWidth;
+            const handScale = heroAttachedScale(layout, origin) * width / ART.sourceWidth;
             this.art.applyFrame(this.egg, "fx_mengzhaoyi_egg", ART.eggSize * eggScale);
             this.egg.pos(egg.x + (left ? -hand.x : hand.x) * handScale * (1 - t),
                 egg.y + hand.y * handScale * (1 - t) - height * (ART.eggHeight * t + ART.lift * Math.sin(Math.PI * t)) * eggScale);

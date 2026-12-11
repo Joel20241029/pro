@@ -1,3 +1,4 @@
+import { HANDA, handaBraDamage } from "../../config/HandaHeroConfig";
 import { MENGZHAOYI, MENGZHAOYI_TOTEM } from "../../config/MengzhaoyiHeroConfig";
 import { MINGBO } from "../../config/MingboHeroConfig";
 import { ZHOUBO, ZHOUBO_ATTACK_REFERENCE, ZHOUBO_DEMON, ZHOUBO_DEMON_RULES, type DemonRules } from "../../config/ZhouboHeroConfig";
@@ -12,7 +13,7 @@ import { usesExpandedDefense } from "../../game/BattleRoad";
 import { zhaiyiDamage } from "../../game/ZhaiyiSortie";
 import { HERO_TEAM } from "../../config/HeroTeamConfig";
 import { HERO_CARD_ROSTER, HERO_CARDS, heroFullPortrait } from "../../config/HeroCardConfig";
-import { heroCardSpendReady, heroDiscovered, heroEffectsUnlocked, heroInfoUnlocked, heroIsElder, heroStarCardCost } from "../../game/HeroCollection";
+import { heroCardCost, heroCardSpendReady, heroDiscovered, heroEffectsUnlocked, heroInfoUnlocked, heroIsElder } from "../../game/HeroCollection";
 import { heroAttackAt, selectedHeroes } from "../../game/HeroTeam";
 import { ERNAN } from "../../config/ErnanHeroConfig";
 import { ernanDamage } from "../../game/ErnanSortie";
@@ -231,6 +232,16 @@ const ROSTER: readonly RosterEntry[] = [
                 `寒羽：附近普通怪减速 ${percent(slow.ordinary)}%，首领减速 ${percent(slow.boss)}%。`
             ].join("\n");
         }, lore: MENGZHAOYI.lore },
+    { id: HANDA.actorId, name: HANDA.name, spritePrefix: HANDA.spritePrefix, skill: HANDA.attackName,
+        describe: (s, attack) => {
+            const contact = attack ?? HANDA.damage;
+            return [
+                `白天战场投胸罩，单发伤害 ${amount(handaBraDamage(contact))}，每 ${seconds(s, HANDA.day.interval)} 秒投一次`,
+                `夜晚变成飞行三角裤，贴身冲撞伤害 ${amount(contact)}，间隔 ${seconds(s, HANDA.night.interval)} 秒`,
+                `本体击杀后产生同款分身，最多 ${HANDA.copy.limit} 个，各持续 ${HANDA.copy.seconds} 秒`,
+                `分身每 ${seconds(s, HANDA.copy.interval)} 秒冲撞，单击伤害 ${amount(Math.floor(contact * HANDA.copy.damageRatio))}`
+            ].join("\n");
+        }, lore: HANDA.lore },
 ];
 
 // 只让卡片内容滚动。名单、详情和阵容顶部使用同一面板尺寸。
@@ -303,7 +314,7 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
         const count = collection?.cards[hero.id] ?? 0;
         const generation = collection?.generations[hero.id] ?? 0;
         const avatar = HERO_CARD_ROSTER.find(entry => entry.actorId === hero.id)!.portrait;
-        const cost = life ? heroStarCardCost(life.stars) : HERO_CARDS.recruitCards;
+        const cost = heroCardCost(hero.id, life?.stars ?? 0);
         const singleStrike = hero.id === SONGLEI.actorId && (!s.night || s.night.songleiStrike === SONGLEI.singleStrike.rule);
         const multiplier = singleStrike ? SONGLEI.singleStrike.damageMultiplier : 1;
         const isZhoubo = hero.id === ZHOUBO.actorId;

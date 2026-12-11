@@ -1,17 +1,31 @@
 import { BATTLE_BALANCE } from "./BattleBalanceConfig";
 
-export type TowerKind = "ARROW" | "STONE" | "SLOW";
+export type TowerKind = "ARROW" | "STONE" | "SLOW" | "PIERCE" | "PEA";
 /** 石炮塔可保存的装饰旗样式。仅改变地图外观，使用固定 ID 便于旧村继续读档。 */
 export const TOWER_FLAGS = ["briefs", "bra", "sock"] as const;
 export type TowerFlag = typeof TOWER_FLAGS[number];
 /** 统一石炮塔以弹种区分战斗行为。旧塔型 ID 继续标识已装弹种，保留夜战与存档引用。 */
 export const TOWER_AMMO = {
-    ARROW: { name: "弓箭", icon: "cannon_ammo_arrow", effect: "单体快攻" },
-    STONE: { name: "石弹", icon: "cannon_ammo_stone", effect: "命中时溅射周围敌人" },
-    SLOW: { name: "冰弹", icon: "icon_slow", effect: "命中后使周围敌人减速" }
+    ARROW: { name: "樱桃弹", icon: "cannon_ammo_cherry", effect: "单体快攻" },
+    STONE: { name: "核桃弹", icon: "cannon_ammo_walnut", effect: "命中时溅射周围敌人" },
+    SLOW: { name: "秋葵弹", icon: "cannon_ammo_okra", effect: "命中后使周围敌人减速" },
+    PIERCE: { name: "春笋弹", icon: "cannon_ammo_bamboo", effect: "直线贯穿，最多命中 3 只" },
+    PEA: { name: "豌豆弹", icon: "cannon_ammo_pea", effect: "每枚单体伤害，有概率连发 3 枚" }
+} as const;
+/** 新开守村采用确认的少量固定附伤。每枚实弹在常态倍率后加一次；旧场续战和重来沿用旧规则。 */
+export const TOWER_AMMO_HIT_BONUS = {
+    rule: "ammo-hit-bonus-v1",
+    damage: { ARROW: 1, STONE: 2, SLOW: 1, PIERCE: 2, PEA: 1 }
 } as const;
 /** 开村的两座炮塔按塔位顺序预装免费弹种。其他新建塔一律装第一种。 */
 export const STARTER_AMMO = ["ARROW", "STONE"] as const;
+export const PAID_AMMO = ["PEA", "SLOW", "PIERCE"] as const;
+export type PaidAmmo = typeof PAID_AMMO[number];
+export function isPaidAmmo(kind: TowerKind | null): kind is PaidAmmo {
+    return PAID_AMMO.some(ammo => ammo === kind);
+}
+/** 场次按村庄及弹种计。补给一组 10 场，旧买断档每种赠送两组。调整后影响新补给和未迁移旧档。 */
+export const AMMO_SUPPLY = { pack: 10, legacy: 20 } as const;
 /** 同一弹种全村共用等级；从 1 级起每级额外提供 5% 的基础伤害，加法累计。 */
 export const AMMO_DAMAGE_PER_LEVEL = .05;
 /** 新建石炮塔费用由建造、提示和任务预算共用。 */
@@ -19,8 +33,15 @@ export const TOWER_BUILD_COINS = BATTLE_BALANCE.economy.buildTower;
 export const TOWERS = {
     ARROW: { damage: 12, interval: .8, range: 175, splash: 0 },
     STONE: { damage: 22, interval: 1.6, range: 165, splash: 70 },
-    SLOW: { damage: 4, interval: 1.5, range: 160, splash: 60 }
+    SLOW: { damage: 4, interval: 1.5, range: 160, splash: 60 },
+    // 春笋上市统一采用已确认的一级数值，原三弹继续由历史波次各自选表。
+    PIERCE: BATTLE_BALANCE.tower.ammo.PIERCE,
+    PEA: BATTLE_BALANCE.tower.ammo.PEA
 } as const;
+/** 春笋定稿规则。宽和距离均为战斗参考坐标，伤害倍率按同一发的贯穿次序应用。 */
+export const BAMBOO_PIERCE = { halfWidth: 20, afterFirst: 100, damage: [1, .65, .40] } as const;
+/** 每轮豌豆共用一次抽签。间隔按常速实际秒换算成固定逻辑步；后续弹的间隔不读取表现时钟。 */
+export const PEA_BURST = { chance: 20, chanceScale: 100, rounds: 3, normalSeconds: .10, seedDomain: 0x50454142 } as const;
 /** 新开夜战在旧最终生命上额外加 30%，每过一夜多 1 个百分点，第 71 夜到 200%。试算只调整生命。 */
 export const REINFORCED_NIGHT = { initialHealthPercent: 130, healthPercentPerNight: 1, maximumHealthPercent: 200 } as const;
 /** 720×1280 的固定逻辑路径/塔位，首版地图配置；改变坐标会影响射程和到门时间。 */
@@ -215,7 +236,7 @@ function scaleOnNight(day: number, points: readonly (readonly [number, number])[
 
 /** 拉开塔列后的新夜。射程按弹种确定，延长驻场只影响在外计时。 */
 export const EXPANDED_DEFENSE = {
-    range: { ARROW: 255, STONE: 207, SLOW: 211 },
+    range: { ARROW: 255, STONE: 207, SLOW: 211, PIERCE: TOWERS.PIERCE.range, PEA: TOWERS.PEA.range },
     sortieScale: 1.8,
     // 首夜让轻怪能越过出口，按夜数平滑收紧增幅，防止后期密集波的血量叠加过高。首领不使用此表。
     healthByDay: [[1, 1.30], [12, 1.10], [30, 1.07], [60, 1.03]] as readonly (readonly [number, number])[],

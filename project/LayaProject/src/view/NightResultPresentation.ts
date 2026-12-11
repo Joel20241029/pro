@@ -37,7 +37,7 @@ type Stage = "impact" | "summary" | "collect" | "unlock" | "tactic";
 export class NightResultPresentation {
     readonly layer = new Laya.Sprite();
     private tiles: Laya.Sprite[] = [];
-    private lastResult: BattleSimulation | null = null;
+    private shownResults = new WeakSet<BattleSimulation>();
     private result: NightResult | null = null;
     private featureUnlock = -1;
     private dailyFlight: DailyFlight | null = null;
@@ -74,7 +74,7 @@ export class NightResultPresentation {
         this.dailyFlight = null;
         this.laohuFlight = null;
         this.featureUnlock = -1;
-        this.lastResult = null; this.result = null; this.phase = null; this.box = null; this.sources = []; this.newTactic = null;
+        this.shownResults = new WeakSet(); this.result = null; this.phase = null; this.box = null; this.sources = []; this.newTactic = null;
         this.hideFlights();
         this.shownFeatures = SIDE_FEATURES.length;
     }
@@ -87,12 +87,12 @@ export class NightResultPresentation {
             else this.dailyFlight = null;
         }
         const battle = game.presentationBattle;
-        if (!s || game.battle || game.saves.pending || !battle?.outcome || battle === this.lastResult || battle.base.run !== s.run) return;
+        if (!s || game.battle || game.saves.pending || !battle?.outcome || this.shownResults.has(battle) || battle.base.run !== s.run) return;
         const patrolImpact = patrolImpactPlaying || battle.feedback.some(event => event.type === "patrol" || event.type === "deliveryHit" || event.type === "zhaoFall" || event.type === "zhaoHit" || event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "erbaiHit" || event.type === "mingboHit" ||
-            event.type === "mengzhaoyiHit" || (event.type === "xuchaoHit" && event.source === "summon"));
+            event.type === "handaHit" || event.type === "mengzhaoyiHit" || event.type === "laotanerHit" || (event.type === "xuchaoHit" && event.source === "summon"));
         if (battle.outcome === "LOSE") {
             if (s.phase !== "GAME_OVER" || !patrolImpact) return;
-            this.lastResult = battle;
+            this.shownResults.add(battle);
             this.phase = "impact";
             this.elapsed = 0;
             return;
@@ -100,9 +100,10 @@ export class NightResultPresentation {
         const committed = s.completed === battle.base.completed + 1 && (s.phase === "DAWN" || s.phase === "DAY");
         if (!committed) return;
         const production = economy(battle.base);
-        this.lastResult = battle;
+        this.shownResults.add(battle);
+        const patrol = battle.patrol;
         this.result = { night: battle.base.day, ...production,
-            rewardDie: battle.base.night?.rewardDie, patrol: battle.patrol ?? undefined };
+            rewardDie: battle.base.night?.rewardDie, patrol: patrol ? { deployments: patrol.deployments, kills: patrol.kills } : undefined };
         this.featureUnlock = SIDE_FEATURES.findIndex(feature => {
             const threshold = FEATURE_WINS[feature.panel];
             if (feature.panel === "chickenStreak") return battle.base.completed < threshold && threshold <= s.completed;
@@ -147,7 +148,7 @@ export class NightResultPresentation {
         return true;
     }
 
-    advance(seconds: number, patrolImpactPlaying = false, enemyDeathsPlaying = false, fieldLootPlaying = false) {
+    advance(seconds: number, patrolImpactPlaying = false, enemyDeathsPlaying = false, fieldLootPlaying = false, projectilesPlaying = false) {
         this.hideFlights();
         this.advanceLaohuCoins(seconds);
         const reward = this.dailyFlight;
@@ -160,11 +161,11 @@ export class NightResultPresentation {
         }
         if (this.phase === "impact") {
             if (this.result) {
-                if (patrolImpactPlaying || enemyDeathsPlaying || fieldLootPlaying) this.elapsed = 0;
+                if (patrolImpactPlaying || enemyDeathsPlaying || fieldLootPlaying || projectilesPlaying) this.elapsed = 0;
                 else if ((this.elapsed += seconds) >= FEEDBACK.victoryClearSeconds) this.next("summary");
             } else {
                 this.elapsed += seconds;
-                if (!patrolImpactPlaying && this.elapsed >= FEEDBACK.finalImpactSeconds) this.next(null);
+                if (!patrolImpactPlaying && !projectilesPlaying && this.elapsed >= FEEDBACK.finalImpactSeconds) this.next(null);
             }
             return;
         }
@@ -214,7 +215,7 @@ export class NightResultPresentation {
     private next(phase: Stage | null) {
         if (this.phase === "unlock") this.shownFeatures = SIDE_FEATURES.length;
         this.phase = phase; this.elapsed = 0;
-        this.hideFlights(); this.box = null;
+        this.hideFlights(); this.box = null; this.sources = [];
         if (phase === null) { this.result = null; this.newTactic = null; }
         this.refresh();
     }

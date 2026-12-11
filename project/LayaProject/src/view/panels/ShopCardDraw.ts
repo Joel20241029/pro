@@ -7,18 +7,24 @@ import type { GameState } from "../../game/GameState";
 import { heroCardId, heroDiscovered, heroInfoUnlocked } from "../../game/HeroCollection";
 import { patrolSkillStars } from "../../game/PatrolSkills";
 import { actionHintsBlocked } from "../ActionHints";
+import { replayButtonPress } from "../ButtonFeedback";
 import { ScrollList } from "../ScrollList";
 import { C, UI } from "../UiTheme";
 import { amount } from "../ViewText";
 import { cardDrawArt, drawCardImage } from "./CardDrawCards";
-import { SHOP_DRAW_TAB } from "./CardDrawNavigation";
 import { unknownCardArt } from "./PanelCards";
-import type { Panel, PanelContext } from "./PanelContext";
+import type { Panel, PanelContext, ShopCatalogPage } from "./PanelContext";
 
 /** 通用商品在上方。按钮第二行显示实际支付，余额靠右，窄屏沿用商城滚动区。 */
 const OFFER = { height: 220, gap: 12, inset: 17, buttonHeight: 96, priceY: 50, priceHeight: 33, balanceWidth: 228 } as const;
-const CATALOG = { columns: 3, gap: 12, cellHeight: 148, headerHeight: 56 } as const;
-const CARDS = [...HERO_CARD_ROSTER.map(card => card.actorId), PATROL_MODE.spin, PATROL_MODE.rapid, ...TACTICS.map(tactic => tactic.id)];
+/** 只滚动卡片网格，页签与抽卡按钮在短屏上也保留在视口内。 */
+const CATALOG = { columns: 3, gap: 12, cellHeight: 148, headerHeight: 42, tabHeight: 48 } as const;
+/** 卡册分组和抽卡结果使用相同的三种卡片分类。 */
+const CATALOG_PAGES: ReadonlyArray<{ id: ShopCatalogPage; title: string; cards: readonly string[] }> = [
+    { id: "heroes", title: "英雄", cards: HERO_CARD_ROSTER.map(card => card.actorId) },
+    { id: "patrol", title: "淡紫儿技能", cards: Object.values(PATROL_MODE) },
+    { id: "tactics", title: "战技", cards: TACTICS.map(tactic => tactic.id) },
+];
 
 export function shopDrawReady(s: GameState) {
     const opening = openingDrawPending(s);
@@ -31,13 +37,7 @@ export function drawShopCardOffers(ctx: PanelContext, s: GameState, p: Panel, bo
     box.addChild(balance);
     ctx.ui.iconValue(balance, "icon_coin", `余额 ${amount(s.coins)}`, 0, 0, OFFER.balanceWidth, 41, C.ink, 27);
     top += 48;
-    const width = UI.contentWidth - UI.scrollGutter, catalogTop = OFFER.height + CATALOG.headerHeight;
-    const step = CATALOG.cellHeight + CATALOG.gap;
-    const contentHeight = catalogTop + Math.ceil(CARDS.length / CATALOG.columns) * step - CATALOG.gap;
-    const offsets = p.shopScroll ??= [];
-    const list = new ScrollList(UI.contentWidth, box.height - top - bottom, contentHeight,
-        offsets[SHOP_DRAW_TAB], offset => offsets[SHOP_DRAW_TAB] = offset);
-    box.addChild(list).pos(UI.inset, top);
+    const width = UI.contentWidth - UI.scrollGutter;
 
     const purchase = (size: DrawCount, starter: boolean) => {
         const quote = cardDrawQuote(s, size, starter);
@@ -60,7 +60,7 @@ export function drawShopCardOffers(ctx: PanelContext, s: GameState, p: Panel, bo
         });
     };
     const active = !actionHintsBlocked(ctx.game), opening = openingDrawPending(s);
-    const offer = list.content.addChild(new Laya.Sprite()).size(width, OFFER.height);
+    const offer = box.addChild(new Laya.Sprite()).pos(UI.inset, top).size(width, OFFER.height);
     offer.name = "CardOffer";
     ctx.art.panel(offer, "panel_card", width, OFFER.height);
     ctx.ui.image(offer, "hero_egg_machine", OFFER.inset, 10, 85, 90);
@@ -88,28 +88,62 @@ export function drawShopCardOffers(ctx: PanelContext, s: GameState, p: Panel, bo
         }
     });
 
-    const known = CARDS.map(id => heroCardId(id) ? heroDiscovered(s, id)
+    const catalog = p.shopCatalog ??= { page: "heroes", scroll: {} };
+    const { page } = catalog;
+    const { cards } = CATALOG_PAGES.find(entry => entry.id === page)!;
+    const known = cards.map(id => heroCardId(id) ? heroDiscovered(s, id)
         : id === PATROL_MODE.spin || id === PATROL_MODE.rapid ? patrolSkillStars(s, id) > 0 : s.tactics.learned.includes(id));
-    ctx.ui.label(list.content, "卡册", 12, OFFER.height + 8, 115, 31, C.ink, true, 43);
-    const summary = `已发现 ${known.filter(Boolean).length} / ${CARDS.length}`;
-    ctx.ui.label(list.content, summary, 126, OFFER.height + 9, width - 138, 24, C.muted, false, 42).align = "right";
-    const cellWidth = (width - CATALOG.gap * (CATALOG.columns - 1)) / CATALOG.columns;
-    CARDS.forEach((id, index) => {
-        const row = Math.floor(index / CATALOG.columns), column = index % CATALOG.columns;
-        const cell = list.content.addChild(new Laya.Sprite()).size(cellWidth, CATALOG.cellHeight)
-            .pos(column * (cellWidth + CATALOG.gap), catalogTop + row * step);
+    const headerY = top + OFFER.height + CATALOG.gap, tabsY = headerY + CATALOG.headerHeight;
+    ctx.ui.label(box, "卡册", UI.inset + 12, headerY, 115, 31, C.ink, true, CATALOG.headerHeight);
+    const summary = `已发现 ${known.filter(Boolean).length} / ${cards.length}`;
+    const summaryLabel = ctx.ui.label(box, summary, UI.inset + 126, headerY, width - 138, 24, C.muted, false, CATALOG.headerHeight);
+    summaryLabel.name = "CardCatalogSummary";
+    summaryLabel.align = "right";
+    const tabWidth = (width - CATALOG.gap * (CATALOG_PAGES.length - 1)) / CATALOG_PAGES.length;
+    CATALOG_PAGES.forEach(({ id, title }, index) => {
+        const selected = page === id;
+        const button = ctx.ui.tabButton(box, title, UI.inset + index * (tabWidth + CATALOG.gap), tabsY, tabWidth, CATALOG.tabHeight, selected, () => {
+            if (ctx.current !== p || catalog.page === id) return;
+            catalog.page = id;
+            catalog.tabFeedback = true;
+            ctx.refresh();
+        });
+        button.name = `CardCatalogTab:${id}`;
+        if (selected && catalog.tabFeedback) { replayButtonPress(button); delete catalog.tabFeedback; }
+    });
+    const patrol = page === "patrol";
+    const columns = patrol ? 2 : CATALOG.columns;
+    const listY = tabsY + CATALOG.tabHeight + CATALOG.gap, viewport = box.height - listY - bottom;
+    const cellHeight = patrol ? Math.max(104, Math.min(214, viewport)) : CATALOG.cellHeight;
+    const step = cellHeight + CATALOG.gap;
+    const contentHeight = Math.ceil(cards.length / columns) * step - CATALOG.gap;
+    const fullRow = patrol && contentHeight <= viewport;
+    // ScrollList always reserves a gutter. Keep the two cards aligned with the tabs when no scrollbar is needed.
+    const list = new ScrollList(UI.contentWidth + (fullRow ? UI.scrollGutter : 0), viewport, contentHeight,
+        catalog.scroll[page], offset => catalog.scroll[page] = offset);
+    list.name = "CardCatalogList";
+    box.addChild(list).pos(UI.inset, listY);
+    const rowWidth = fullRow ? UI.contentWidth : width;
+    const cellWidth = (rowWidth - CATALOG.gap * (columns - 1)) / columns;
+    cards.forEach((id, index) => {
+        const row = Math.floor(index / columns), column = index % columns;
+        const cell = list.content.addChild(new Laya.Sprite()).size(cellWidth, cellHeight)
+            .pos(column * (cellWidth + CATALOG.gap), row * step);
         cell.name = known[index] ? `CardCatalog:${id}` : `CardCatalog:unknown:${index}`;
         ctx.art.panel(cell, "panel_card", cell.width, cell.height);
         if (!known[index]) {
-            unknownCardArt(ctx, cell, 38, 19, cell.width - 76, cell.height - 38);
+            const cover = patrol ? Math.min(145, cellHeight - 38) : cell.width - 76;
+            unknownCardArt(ctx, cell, (cellWidth - cover) / 2, 19, cover, cellHeight - 38);
             return;
         }
         const art = cardDrawArt(s, id);
         const details = heroCardId(id) && heroInfoUnlocked(s, id);
-        drawCardImage(ctx, cell, art.portrait, (cellWidth - 71) / 2, 7, 71, 64, art.headOnly);
-        const title = ctx.ui.label(cell, art.name, 7, 72, cellWidth - 14, 24, C.ink, true, 31);
+        const artWidth = patrol ? 158 : 71, artHeight = patrol ? cellHeight - 62 : 64;
+        drawCardImage(ctx, cell, art.portrait, (cellWidth - artWidth) / 2, patrol ? 12 : 7, artWidth, artHeight, art.headOnly);
+        const title = ctx.ui.label(cell, art.name, 7, patrol ? cellHeight - 43 : details ? 72 : 83,
+            cellWidth - 14, patrol ? 29 : 24, C.ink, true, 31);
         title.align = "center"; title.wordWrap = false; title.overflow = Laya.Text.SHRINK;
-        ctx.ui.label(cell, details ? "英雄资料 ›" : art.category, 7, 107, cellWidth - 14, 22, C.muted, false, 35).align = "center";
+        if (details) ctx.ui.label(cell, "英雄资料 ›", 7, 107, cellWidth - 14, 22, C.muted, false, 35).align = "center";
         if (details && active) ctx.ui.bindClick(cell, () => {
             if (ctx.current === p && ctx.game.state === s && !actionHintsBlocked(ctx.game))
                 ctx.open({ type: "heroCommittee", id, back: p }, true);

@@ -20,7 +20,11 @@ export const BATTLE_BALANCE = {
         ammo: {
             ARROW: { damage: 13, interval: .75, range: 255, splash: 0 },
             STONE: { damage: 24, interval: 1.70, range: 215, splash: 72 },
-            SLOW: { damage: 6, interval: 1.48, range: 222, splash: 65 }
+            SLOW: { damage: 6, interval: 1.48, range: 222, splash: 65 },
+            // 春笋一级数值。单体输出低于樱桃，队列贯穿的价值取决于塔位。
+            PIERCE: { damage: 17, interval: 1.10, range: 245, splash: 0 },
+            // 豌豆的每枚基础伤害与回合充能；三连发概率、间隔由豌豆规则单独管理。
+            PEA: { damage: 9, interval: .75, range: 255, splash: 0 }
         },
         ammoPerLevel: .10, slow: .40, slowTicks: 38,
         strong: .40, nimble: .32,
@@ -42,7 +46,9 @@ export const BATTLE_BALANCE = {
             HERO: [28, 14, 0], GATE: [38, 14, 1], FACTORY: [50, 17, 2] },
         repair: { first: 7, perLevel: 3, fraction: .20 },
         reward: { base: 46, perWave: 4, sewingLimit: .45, bossBonus: .28 },
-        iceUnlock: 42, spinRation: 38, spinRadius: 38
+        // 商城每组补给价，沿用确认的三档价格，影响对应弹药的复购成本。
+        ammoUnlock: { PEA: 36, SLOW: 48, PIERCE: 60 },
+        spinRation: 38, spinRadius: 38
     }
 } as const;
 

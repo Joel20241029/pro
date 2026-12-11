@@ -59,14 +59,28 @@ export function heroCardPool(completed: number) {
     return HERO_CARD_ROSTER.filter(hero => completed >= hero.opensAfter);
 }
 
-export function heroStarCardCost(stars: number) { return stars + HERO_CARDS.starCardOffset; }
+/** 名册报价、合成提示及实际扣卡使用同一个门槛。零星代表合成。 */
+export function heroCardCost(id: HeroChoice, stars: number) {
+    const { eventHeroes, recruitCards, starCardOffset } = HERO_CARDS;
+    const fromEvent = eventHeroes.ids.some(hero => hero === id);
+    if (stars === 0) return fromEvent ? eventHeroes.recruitCards : recruitCards;
+    return stars + starCardOffset + (fromEvent ? eventHeroes.extraStarCards : 0);
+}
+
+/** 商城及活动都向自己的提交候选写入同名库存。 */
+export function awardHeroCards(box: HeroCollection, id: HeroChoice, count: number) {
+    const total = (box.cards[id] ?? 0) + count;
+    requireRule(Number.isSafeInteger(total), "英雄卡已达安全数量");
+    box.cards[id] = total;
+}
 
 export function heroCardSpendReady(state: GameState, id: HeroChoice) {
     const box = state.heroCards;
     if (!box) return false;
     const life = box.living[id], count = box.cards[id] ?? 0;
-    if (!life) return count >= HERO_CARDS.recruitCards && Number.isSafeInteger((box.generations[id] ?? 0) + 1);
-    return count >= heroStarCardCost(life.stars) && Number.isSafeInteger(heroAttackAt(id, life.stars + 1, state.wave?.rhythm));
+    if (count < heroCardCost(id, life?.stars ?? 0)) return false;
+    return life ? Number.isSafeInteger(heroAttackAt(id, life.stars + 1, state.wave?.rhythm)) :
+        Number.isSafeInteger((box.generations[id] ?? 0) + 1);
 }
 
 export function spendHeroCards(state: GameState, id: HeroChoice, stars: number, generation: number) {
@@ -74,7 +88,7 @@ export function spendHeroCards(state: GameState, id: HeroChoice, stars: number, 
     requireRule(collection && heroCardId(id) && generation === (collection.generations[id] ?? 0), "英雄已发生变化");
     const box = collection!, life = box.living[id];
     requireRule(stars === (life?.stars ?? 0), "英雄星级已更新");
-    const cost = life ? heroStarCardCost(life.stars) : HERO_CARDS.recruitCards, count = box.cards[id] ?? 0;
+    const cost = heroCardCost(id, stars), count = box.cards[id] ?? 0;
     requireRule(count >= cost, "同名英雄卡不足");
     if (life) {
         const next = life.stars + 1;

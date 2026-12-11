@@ -7,12 +7,14 @@ export function defeatedEnemies(event: CombatFeedback): readonly Enemy[] {
         case "patrol": return event.enemy.hp <= 0 ? [event.enemy] : [];
         case "shot":
         case "blast":
+        case "laotanerHit":
         case "zhaiyiHit":
         case "zhaiyiAura":
         case "ernanHit":
         case "erbaiHit":
         case "longlongHit":
         case "mingboHit":
+        case "handaHit":
         case "mengzhaoyiHit":
         case "zhouboHit":
         case "zhouboBurn":
@@ -36,6 +38,8 @@ export class DailyTaskCombat {
     readonly frost = new Set<number>();
     gateHits = 0;
     splash = 0;
+    pierce = 0;
+    peaBursts = 0;
 
     cast(id: string) { this.casts.set(id, (this.casts.get(id) ?? 0) + 1); }
 
@@ -44,9 +48,11 @@ export class DailyTaskCombat {
             switch (event.type) {
                 case "gate": this.gateHits++; break;
                 case "shot":
-                    this.towers.add(event.shot.tower);
+                    if (!event.shot.missed) this.towers.add(event.shot.tower);
+                    if (event.shot.peaBurst) this.peaBursts++;
                     if (event.shot.kind === "ARROW") this.arrows.add(event.target);
                     if (event.shot.kind === "STONE") this.splash = Math.max(this.splash, event.hurt.length);
+                    if (event.shot.kind === "PIERCE") this.pierce = Math.max(this.pierce, event.hurt.length);
                     if (event.slowed) for (const seq of event.slowed) this.frost.add(seq);
                     break;
             }

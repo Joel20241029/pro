@@ -1,10 +1,12 @@
 import { ZHOUBO } from "../config/ZhouboHeroConfig";
 import { BATTLE_LOOT, battleLootItem } from "../config/BattleLootConfig";
 import { CHICKEN_STREAK } from "../config/ChickenStreakConfig";
-import { heroCardId, revealHeroEffects } from "./HeroCollection";
+import { awardHeroCards, heroCardId, revealHeroEffects } from "./HeroCollection";
 import { summarizeFullHouseVisit } from "./VillageLifecycle";
 import { BattleSimulation, CombatFeedback } from "./BattleSimulation";
-import { clone, GameState, ownsTowerAmmo, type ChickenStreak } from "./GameState";
+import { clone, GameState, type ChickenStreak } from "./GameState";
+import { AMMO_SUPPLY, isPaidAmmo } from "../config/DefenseConfig";
+import { ammoRemaining, initialAmmoSupply } from "./AmmoSupply";
 import { RULE } from "./GameConfig";
 import { nightPace } from "../config/RuleConfig";
 import { applyCommand, Command, createGame, finishNight } from "./VillageRules";
@@ -13,7 +15,7 @@ import { validateState } from "../storage/StateValidation";
 import { DeviceSettings } from "../storage/DeviceSettings";
 import { BackpackChange, VillageItemStorage } from "../storage/VillageItemStorage";
 import { VillageGuides, type GuideTrack } from "../storage/VillageGuides";
-import { ICE_AMMO_OFFER, ItemId, ITEMS, LIANG_ESSENCE, LIANG_INDULGENCE, PatrolItemId, YUEXIU_DICE } from "../config/ShopConfig";
+import { ItemId, ITEMS, LIANG_ESSENCE, LIANG_INDULGENCE, PatrolItemId, SHOP_PRODUCTS, YUEXIU_DICE } from "../config/ShopConfig";
 import { essenceTargets, heroEssenceTargets, gateKitUnavailable, patrolItemUnavailable, rewardDiceUnavailable, shopOffer } from "./ShopRules";
 import { DAILY_GIFT_ITEM, dailyGiftAvailable, localGiftDate, validGiftDate } from "./DailyRation";
 import { BLAST_TACTIC } from "../config/TacticConfig";
@@ -24,7 +26,7 @@ import { earnCoins, spend, requireRule } from "./VillageStateOps";
 import { DAILY_TASKS, featureUnlocked, TaskKind } from "../config/DailyTaskConfig";
 import { DailyTaskCombat } from "./DailyTaskCombat";
 import { claimDailyTask } from "./DailyTaskState";
-import { creditTaskCommand, creditTaskVictory, dailyTasksNeedRefresh, prepareDailyTasks } from "./DailyTasks";
+import { creditTaskCommand, creditTaskVictory, dailyTasksNeedRefresh, generateDailyTasks, prepareDailyTasks } from "./DailyTasks";
 import { playLaohu } from "./Laohu521";
 import type { RoadPoint } from "./BattleRoad";
 import { PATROL } from "../config/PatrolConfig";
@@ -35,6 +37,8 @@ export type Pause = "USER" | "BACKGROUND" | "WAIT_RESUME" | "CHOICE" | "SAVE_PEN
 const TEST_ENTRY = { day: 30, resources: 500 } as const;
 /** 设备存储中的 521 展示自然日，与每日村礼同一日历，重开村庄不重置频次。 */
 const DAILY_521_EXPOSURE_KEY = "daidai_village.game521_exposure_date";
+/** 自动任务预演每帧至多占用约 4 毫秒。步数上限也约束时钟回拨或低精度设备上的单帧工作。 */
+const DAILY_TASK_FRAME = { milliseconds: 4, steps: 96 } as const;
 /** 动作引导在与按钮对应的村务提交成功后结束。查看、取消和保存重试不写完成。 */
 const GUIDE_COMMANDS: Partial<Record<Command["type"], GuideTrack>> = {
     NIGHT: "nightAction", TOWER: "buildAction", UPGRADE: "buildAction", FAMILY: "marriageAction",
@@ -48,9 +52,17 @@ export class GameSession {
     private finishedBattle: BattleSimulation | null = null;
     private taskCombat: DailyTaskCombat | null = null;
     private nextTaskClockCheck = 0;
+    private dailyTaskRefresh?: { state: GameState; date: string; saves: SaveStore; work: ReturnType<typeof generateDailyTasks> };
     private aimingBlastIn: BattleSimulation | null = null;
     private aimingPatrolIn: BattleSimulation | null = null;
     get presentationBattle() { return this.battle ?? this.finishedBattle; }
+    /** 只放掉已落盘且由表现层确认播完的战斗。活动战斗、待重试存档继续持有该对象。 */
+    releaseFinishedBattle(battle: BattleSimulation): boolean {
+        if (this.saves.pending || this.battle || this.finishedBattle !== battle) return false;
+        this.finishedBattle = null;
+        this.combatFeedback = [];
+        return true;
+    }
     /** 跨一帧多个逻辑步的表现信箱；换战斗时清空，结算不等待动画。 */
     private combatFeedback: CombatFeedback[] = [];
     onPatrolLanding?: () => void;
@@ -66,7 +78,7 @@ export class GameSession {
     set error(value: string) { this.currentError = value; if (value) this.errorRevision++; }
     changed = () => {}; private accumulator = 0;
     /** 保存成功时决定复用旧战斗、从战前快照重来，或按常规换场。保存重试使用同一模式。 */
-    private battleSaveMode: boolean | "RESTART_NIGHT" = false;
+    private battleSaveMode: boolean | "RESTART_NIGHT" | "AMMO_SPEND" = false;
     /** 供表现层识别已保存的新村；同 run 的纯净开局也递增，普通进度保存不递增。 */
     private currentVillageRevision = 0;
     get villageRevision() { return this.currentVillageRevision; }
@@ -107,21 +119,46 @@ export class GameSession {
     takePurchaseFeedback() { const result = this.purchaseFeedback; this.purchaseFeedback = false; return result; }
     constructor(private readonly mainSaves: SaveStore, private today = () => localGiftDate(new Date()), readonly testEntryEnabled = false) {}
     get taskDate() { return this.today(); }
-    enter() { this.visitDate = this.today(); this.checkDailyRation(); if (!this.refreshDailyTasks()) this.changed(); }
+    enter() { this.visitDate = this.today(); this.checkDailyRation(); this.queueDailyTaskRefresh(this.visitDate); this.changed(); }
 
-    private refreshDailyTasks() {
-        const state = this.state;
-        if (!state || this.saves.pending || this.pauses.has("BACKGROUND") || this.pauses.has("DISABLED")) return false;
-        const date = this.taskDate;
-        if (!dailyTasksNeedRefresh(state, date)) return false;
-        const next = clone(state);
-        prepareDailyTasks(next, date);
-        this.submit(next);
+    private queueDailyTaskRefresh(date = this.taskDate) {
+        const state = this.state, saves = this.saves;
+        if (!state || !dailyTasksNeedRefresh(state, date)) {
+            this.dailyTaskRefresh = undefined;
+            return false;
+        }
+        const pending = this.dailyTaskRefresh;
+        if (pending?.state !== state || pending.date !== date || pending.saves !== saves)
+            this.dailyTaskRefresh = { state, date, saves, work: generateDailyTasks(state, date) };
         return true;
+    }
+    private advanceDailyTaskRefresh() {
+        if (this.saves.pending || this.pauses.has("BACKGROUND") || this.pauses.has("DISABLED") || this.pauses.has("ASSETS")) return;
+        if (!this.queueDailyTaskRefresh()) return;
+        const pending = this.dailyTaskRefresh!;
+        const deadline = Date.now() + DAILY_TASK_FRAME.milliseconds;
+        try {
+            for (let step = 0; step < DAILY_TASK_FRAME.steps; step++) {
+                const result = pending.work.next();
+                if (result.done) {
+                    this.dailyTaskRefresh = undefined;
+                    // 可跨日、开新夜或切换试战村庄。只将结果交给发起预演的日期、已提交状态和存档作用域。
+                    if (result.value && this.state === pending.state && this.saves === pending.saves && this.taskDate === pending.date)
+                        this.submit({ ...pending.state, dailyTasks: result.value });
+                    return;
+                }
+                if (Date.now() >= deadline) break;
+            }
+        } catch (error) {
+            this.dailyTaskRefresh = undefined;
+            this.nextTaskClockCheck = Date.now() + DAILY_TASKS.clockCheckMs;
+            this.error = error instanceof Error ? error.message : String(error);
+            this.changed();
+        }
     }
     claimTask(kind: TaskKind, issuedDate: string) {
         if (!this.state || this.saves.pending || this.pauses.has("BACKGROUND") || this.pauses.has("DISABLED") || this.pauses.has("ASSETS")) return;
-        if (this.refreshDailyTasks()) return;
+        if (this.queueDailyTaskRefresh()) { this.changed(); return; }
         const next = clone(this.state);
         try {
             const id = claimDailyTask(next, kind, issuedDate, this.taskDate);
@@ -177,7 +214,7 @@ export class GameSession {
         if (this.saves.pending) { this.retry(); return; }
         try {
             this.boot = this.saves.inspect(); this.error = "";
-            if (this.boot.kind === "ready") { this.finishedBattle = null; this.combatFeedback = []; this.accept(this.boot.state); this.refreshDailyTasks(); }
+            if (this.boot.kind === "ready") { this.finishedBattle = null; this.combatFeedback = []; this.accept(this.boot.state); }
             else if (this.boot.kind === "complete-clean-start" || this.boot.kind === "complete-backpack-change") {
                 this.pendingNewVillage = this.boot.kind === "complete-clean-start"; this.pauses.add("SAVE_PENDING"); this.retry();
             } else this.changed();
@@ -186,7 +223,7 @@ export class GameSession {
     }
     recover() {
         if (this.boot?.kind !== "recover") return;
-        this.finishedBattle = null; this.combatFeedback = []; this.accept(this.boot.state); this.refreshDailyTasks();
+        this.finishedBattle = null; this.combatFeedback = []; this.accept(this.boot.state);
     }
     newVillage(reset = false) {
         if (this.saves.pending) return;
@@ -207,7 +244,8 @@ export class GameSession {
         const settings = this.deviceSettings.resolve(s.settings);
         if (s.settings.music !== settings.music || s.settings.speed !== settings.speed) s = { ...s, settings };
         const abandonedNight = this.state?.phase === "NIGHT" && s.phase === "DAY";
-        const sameNight = !newVillage && this.battleSaveMode === true && this.battle !== null && s.phase === "NIGHT";
+        const sameNight = !newVillage && (this.battleSaveMode === true || this.battleSaveMode === "AMMO_SPEND") &&
+            this.battle !== null && s.phase === "NIGHT";
         if (newVillage) {
             this.currentVillageRevision++;
             // 前后台、等待恢复和禁用来自应用生命周期；清除旧村自身的暂停。
@@ -233,6 +271,7 @@ export class GameSession {
         this.battleSaveMode = false;
         if (s.phase === "DAWN" && s.choices.length === 0) { this.command({ type: "FINALIZE" }); return; }
         this.checkDailyRation();
+        this.queueDailyTaskRefresh();
         this.changed();
     }
     private recordGuide(guide: GuideTrack) {
@@ -245,7 +284,7 @@ export class GameSession {
             if (start !== undefined) next.settings = this.deviceSettings.resolve(next.settings);
             this.saves.prepare(next, start, start !== undefined, backpack); this.battleSaveMode = battleMode; this.pendingNewVillage = start !== undefined;
             this.pendingEssence = essence; this.pendingGuide = guide;
-            this.stopPatrolRapid();
+            if (battleMode !== "AMMO_SPEND") this.stopPatrolRapid();
             this.pauses.add("SAVE_PENDING"); this.retry();
         } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
     }
@@ -255,7 +294,8 @@ export class GameSession {
             const purchase = this.saves.pending.backpack?.change.delta === 1 && !!this.state && this.state.coins > this.saves.pending.state.coins;
             const state = this.saves.commit(), newVillage = this.pendingNewVillage;
             this.essenceFeedback = this.pendingEssence; this.pendingEssence = undefined;
-            this.purchaseFeedback = purchase || !!(this.state && !newVillage && !ownsTowerAmmo(this.state, "SLOW") && state.iceAmmoUnlocked);
+            this.purchaseFeedback = purchase || !!(this.state && !newVillage && SHOP_PRODUCTS.some(({ ammo }) =>
+                ammo && ammoRemaining(state, ammo) > ammoRemaining(this.state!, ammo)));
             if (newVillage) this.recordedGuides.clear();
             if (this.pendingGuide) this.recordGuide(this.pendingGuide);
             this.pendingGuide = undefined;
@@ -268,13 +308,16 @@ export class GameSession {
         if (!state || this.saves.pending || this.pauses.has("BACKGROUND") || this.pauses.has("DISABLED")) return;
         try {
             const { product, affordable } = shopOffer(state, id);
-            if (id === ICE_AMMO_OFFER.id && ownsTowerAmmo(state, "SLOW")) throw new Error("冰弹已拥有");
+            if (product.ammo && ammoRemaining(state, product.ammo) > 0) throw new Error(ITEMS[id].name + "还有剩余场次");
             if (!affordable) throw new Error("尔币不足");
             this.villageItems.shop();
             const next = { ...state };
             spend(next, product.coins);
-            if (id === ICE_AMMO_OFFER.id) {
-                this.submit({ ...next, iceAmmoUnlocked: true });
+            if (product.ammo) {
+                next.ammoSupply = { ...initialAmmoSupply(state), [product.ammo]: AMMO_SUPPLY.pack };
+                if (product.ammo === "SLOW") next.iceAmmoUnlocked = true;
+                else next.ammoLevels = { ...next.ammoLevels, [product.ammo]: next.ammoLevels[product.ammo] ?? 1 };
+                this.submit(next);
                 return;
             }
             const count = this.villageItems.backpack().items[id] ?? 0;
@@ -311,9 +354,10 @@ export class GameSession {
             requireRule(!reason, reason!);
             const count = this.villageItems.backpack().items[id] ?? 0;
             requireRule(count > 0, "背包里没有修门工具");
-            const next = clone(state), quote = gateRepairQuote(state);
+            const next = clone(state), quote = gateRepairQuote(state), date = this.taskDate;
+            prepareDailyTasks(next, date);
             next.gate = Math.min(quote.maximum, state.gate + quote.perRepair);
-            creditTaskCommand(state, next, { type: "REPAIR" }, this.taskDate);
+            creditTaskCommand(state, next, { type: "REPAIR" }, date);
             this.submit(next, false, undefined, { id, delta: -1, before: count }, undefined, "backpackAction");
         } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
     }
@@ -388,8 +432,10 @@ export class GameSession {
         if (state?.phase !== "DAY" || state.chickenStreak !== observed || observed.failed || observed.shown !== observed.target ||
             this.saves.pending || [...this.pauses].some(reason => reason !== "CHOICE")) return;
         try {
-            const next = { ...state };
+            const next = clone(state);
             earnCoins(next, observed.target * CHICKEN_STREAK.coinsPerWave);
+            const { bonus } = CHICKEN_STREAK;
+            if (Math.random() * 100 < bonus.chance) awardHeroCards(next.heroCards!, bonus.hero, bonus.count);
             delete next.chickenStreak;
             this.submit(next);
         } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
@@ -543,10 +589,9 @@ export class GameSession {
             if (c.type === "TOWER" && this.heroTrialActive) throw new Error("英雄试战中无法建塔");
             if (c.type === "SET_HERO_TEAM" && this.heroTrialActive) throw new Error("请从测试工具选择试战英雄");
             const before = this.state, next = clone(before), date = this.taskDate;
-            if (c.type !== "MUSIC") prepareDailyTasks(next, date);
+            if (c.type !== "MUSIC" && c.type !== "DAILY_RATION") prepareDailyTasks(next, date);
             const gift = c.type === "DAILY_RATION" ? DAILY_GIFT_ITEM : null;
             applyCommand(next, c);
-            if (before.phase !== "DAY" && next.phase === "DAY") prepareDailyTasks(next, date);
             creditTaskCommand(before, next, c, date);
             if (c.type === "MUSIC") {
                 this.deviceSettings.write(next.settings);
@@ -656,14 +701,16 @@ export class GameSession {
         catch (e) { this.error = String(e); this.changed(); return false; }
     }
     update(delta: number) {
-        const now = Date.now();
-        if (this.state?.phase === "DAY" && now >= this.nextTaskClockCheck) {
-            this.nextTaskClockCheck = now + DAILY_TASKS.clockCheckMs;
-            this.refreshDailyTasks();
+        if (this.state?.phase === "DAY") {
+            const now = Date.now();
+            if (this.dailyTaskRefresh || now >= this.nextTaskClockCheck) {
+                this.nextTaskClockCheck = now + DAILY_TASKS.clockCheckMs;
+                this.advanceDailyTaskRefresh();
+            }
+            return;
         }
         if (this.saves.pending || !this.state) return;
         const realDelta = Math.min(RULE.frameCap, Math.max(0, delta));
-        if (this.state.phase === "DAY") return;
         if (this.pauses.size || !this.battle || this.battle.outcome) return;
         // 累积现实秒。打空弹仓可以在同一帧恢复战场常速，机关枪始终按实际经过的时间推进。
         this.accumulator += realDelta;
@@ -694,12 +741,27 @@ export class GameSession {
         // 每批人只产生一个落地事件，包括空砸；在本步结算换场前交付音效，表现信箱仍保留完整事件。
         if (this.onPatrolLanding && battle.feedback.some(event => event.type === "patrolLanding")) this.onPatrolLanding();
         if (this.onHeroHit && battle.feedback.some(event => (event.type === "heroHit" || event.type === "zhizhuoWhirl" ||
-            event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "erbaiHit" || event.type === "xuchaoHit" || event.type === "longlongHit" || event.type === "zhouboHit" || event.type === "mingboHit" || event.type === "mengzhaoyiHit") &&
+            event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "erbaiHit" || event.type === "xuchaoHit" || event.type === "longlongHit" || event.type === "zhouboHit" || event.type === "mingboHit" || event.type === "handaHit" || event.type === "mengzhaoyiHit" || event.type === "laotanerHit") &&
             event.hurt.length)) this.onHeroHit();
         if (this.onDeliveryHit && battle.feedback.some(event => event.type === "deliveryHit")) this.onDeliveryHit();
-        if (!battle.outcome) return false;
+        const spent = state.night?.ammoSpent;
+        let ammoDebit: GameState | undefined;
+        if (spent) for (const event of battle.feedback) {
+            if (event.type !== "shot") continue;
+            const kind = event.shot.kind;
+            if (!isPaidAmmo(kind) || (ammoDebit?.night?.ammoSpent ?? spent).includes(kind) || ammoRemaining(state, kind) === 0)
+                continue;
+            ammoDebit ??= clone(state);
+            ammoDebit.ammoSupply![kind]--;
+            ammoDebit.night!.ammoSpent!.push(kind);
+        }
+        if (!battle.outcome) {
+            if (!ammoDebit) return false;
+            this.submit(ammoDebit, "AMMO_SPEND");
+            return true;
+        }
+        const next = ammoDebit ?? clone(state);
         this.finishedBattle = battle;
-        const next = clone(state);
         if (this.taskCombat) creditTaskVictory(next, this.taskDate, battle, this.taskCombat);
         next.patrol.captain = battle.base.patrol.captain;
         const discovery = revealHeroEffects(next, battle.deployedHeroes);

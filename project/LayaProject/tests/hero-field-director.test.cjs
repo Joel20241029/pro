@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const read = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
 const { MENGZHAOYI_TOTEM } = read('config/MengzhaoyiHeroConfig');
-const { DELIVERY_HERO, DELIVERY_ROADSIDE_PARKING } = read('config/DeliveryHeroConfig');
+const { DELIVERY_GATE_ENTRY, DELIVERY_HERO, DELIVERY_ROADSIDE_PARKING, DELIVERY_ROAD_CENTER_PARKING } = read('config/DeliveryHeroConfig');
 const { HeroFieldDirector } = read('game/HeroFieldDirector');
 const { FieldDamageSchedule, HeroFieldTactics } = read('game/HeroFieldTactics');
 const { fieldThreat } = read('game/FieldThreat');
@@ -202,7 +202,7 @@ test('new nights replay actor positions, target reservations and feedback determ
     assert(!(new BattleSimulation(previous).scheduler instanceof HeroFieldDirector));
 });
 
-test('the courier rides through the gate before parking on the shoulder in new nights', () => {
+test('the courier parks in the road center in new nights and preserves old dismount rules in replays', () => {
     const state = createGame(42);
     const id = DELIVERY_HERO.actorId;
     setTestWave(state, 30);
@@ -211,34 +211,75 @@ test('the courier rides through the gate before parking on the shoulder in new n
     applyCommand(state, { type: 'SET_HERO_TEAM', ids: [id, 'Hero:mengzhaoyi'] });
     applyCommand(state, { type: 'NIGHT' });
     validateState(state);
-    assert.equal(state.night.deliveryRoadside, DELIVERY_ROADSIDE_PARKING);
+    assert.equal(state.night.deliveryRoadside, DELIVERY_ROAD_CENTER_PARKING);
+    assert.equal(state.night.deliveryGateEntry, DELIVERY_GATE_ENTRY);
+    assert.throws(() => validateState({ ...state, night: { ...state.night, deliveryGateEntry: 'UNKNOWN' } }), /旭勇出场/);
+    assert.throws(() => validateState({ ...state, night: { ...state.night, deliveryRoadside: DELIVERY_ROADSIDE_PARKING } }), /旭勇出场/);
     assert.throws(() => validateState({ ...state, night: { ...state.night, deliveryRoadside: 'UNKNOWN' } }));
 
-    const saved = structuredClone(state);
-    delete saved.night.deliveryRoadside;
-    validateState(saved);
-    const legacy = new BattleSimulation(saved, undefined, true);
-    const battle = new BattleSimulation(state, undefined, true);
-    const gate = battle.road.pointAt(battle.road.length);
-    const { y } = battle.road.pointAt(battle.road.length - DELIVERY_HERO.parkingLead);
-    const { left } = battle.road.roadFootprintBounds(y, { halfWidth: 0, back: 0, front: 0 });
-    const shoulder = { x: left - DELIVERY_HERO.roadShoulder, y };
-    let passedGate = false, landedAfterParking = false;
-    for (let n = 0; n < 1800 && !battle.outcome && !landedAfterParking; n++) {
-        legacy.step(); battle.step();
-        if (gap(battle.delivery.position, gate) < .01) {
-            passedGate = true;
-            assert.equal(battle.delivery.fixedParking, undefined);
-            assert.equal(battle.delivery.phase, 'ridingOut');
+    for (const [rule, gateEntry] of [[DELIVERY_ROAD_CENTER_PARKING, true], [DELIVERY_ROAD_CENTER_PARKING, false],
+        [DELIVERY_ROADSIDE_PARKING, false], [undefined, false]]) {
+        const saved = structuredClone(state);
+        if (!gateEntry) delete saved.night.deliveryGateEntry;
+        if (rule) saved.night.deliveryRoadside = rule;
+        else delete saved.night.deliveryRoadside;
+        validateState(saved);
+        const battle = new BattleSimulation(saved, undefined, true);
+        const replay = new BattleSimulation(JSON.parse(JSON.stringify(saved)), undefined, true);
+        const { road } = battle;
+        const gate = road.pointAt(road.length);
+        const center = road.pointAt(road.length - DELIVERY_HERO.parkingLead);
+        const { left } = road.roadFootprintBounds(center.y, { halfWidth: 0, back: 0, front: 0 });
+        const shoulder = { x: left - DELIVERY_HERO.roadShoulder, y: center.y };
+        const parking = rule === DELIVERY_ROAD_CENTER_PARKING ? center : rule ? shoulder : gate;
+        assert.deepEqual(battle.delivery.fieldArrivalAt, rule ? parking : undefined);
+        assert.deepEqual(battle.delivery.position, gateEntry ? gate : DELIVERY_HERO.garage);
+        let passedGate = gateEntry, landedAfterParking = false;
+        for (let n = 0; n < 1800 && !battle.outcome && !landedAfterParking; n++) {
+            battle.step();
+            replay.step();
+            assert.deepEqual(battle.feedback, replay.feedback);
+            assert.deepEqual(battle.delivery.position, replay.delivery.position);
+            if (!passedGate && gap(battle.delivery.position, gate) < .01) {
+                passedGate = true;
+                assert.equal(battle.delivery.fixedParking, undefined);
+                assert.equal(battle.delivery.phase, 'ridingOut');
+            }
+            if (battle.delivery.fixedParking) {
+                assert(passedGate);
+                assert.deepEqual(battle.delivery.fixedParking, parking);
+            }
+            landedAfterParking = !!battle.delivery.fixedParking && battle.feedback.some(event => event.type === 'deliveryHit');
         }
-        if (battle.delivery.fixedParking) {
-            assert(passedGate);
-            assert(gap(battle.delivery.fixedParking, shoulder) < .01);
-        }
-        landedAfterParking = !!battle.delivery.fixedParking && battle.feedback.some(event => event.type === 'deliveryHit');
+        assert(passedGate && landedAfterParking);
     }
-    assert(passedGate && landedAfterParking);
-    assert(gap(legacy.delivery.fixedParking, gate) < .01);
+});
+
+test('the courier waits offscreen until his turn and starts on the road side of the closed gate', () => {
+    const courier = DELIVERY_HERO.actorId;
+    for (const ids of [[courier], ['Hero:mengzhaoyi', courier]]) {
+        const state = createGame(42);
+        setTestWave(state, 30);
+        grantTestHeroes(state);
+        prepareTestOpening(state, courier);
+        applyCommand(state, { type: 'SET_HERO_TEAM', ids });
+        applyCommand(state, { type: 'NIGHT' });
+        const battle = new BattleSimulation(state, undefined, true), gate = battle.road.pointAt(battle.road.length);
+        const entry = Math.round((ids.length - 1) * read('config/HeroTeamConfig').HERO_TEAM.entrySeconds / RULE.step);
+        assert.deepEqual(battle.delivery.position, gate);
+        for (let step = 0; step < entry; step++) {
+            assert(!battle.heroReady(courier));
+            battle.step();
+            assert.deepEqual(battle.delivery.position, gate);
+        }
+        battle.step();
+        assert(battle.heroReady(courier));
+        assert.equal(battle.delivery.phase, 'ridingOut');
+        assert.equal(battle.delivery.position.x, gate.x);
+        assert(battle.delivery.position.y < gate.y);
+        assert(!battle.delivery.fixedParking);
+        assert(!battle.heroesAtGate);
+    }
 });
 
 test('all six ranged heroes move on a real reposition order and resume fighting', () => {
@@ -293,6 +334,8 @@ test('new nights move every hero and the independent summon at Zhizhuo’s actua
         prepareTestOpening(state, ids[0]);
         applyCommand(state, { type: 'SET_HERO_TEAM', ids });
         applyCommand(state, { type: 'NIGHT' });
+        // 韩达明场与普通英雄步速相同。暗场飞行与冲刺由韩达专项覆盖。
+        if (ids.includes('Hero:handa')) state.night.mapLighting = 'DAY';
         assert.equal(state.night.heroMovementRules, HERO_UNIFIED_WALK);
         validateState(state);
         if (ids.includes(ZHOUBO.actorId)) {

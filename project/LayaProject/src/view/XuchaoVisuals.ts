@@ -6,7 +6,8 @@ import type { BattleSimulation, CombatFeedback, Enemy } from "../game/BattleSimu
 import type { RoadPoint } from "../game/BattleRoad";
 import type { XuchaoSortie } from "../game/XuchaoSortie";
 import { EnemyVisuals } from "./EnemyVisuals";
-import { villageActorScale, type GameLayout } from "./GameLayout";
+import type { GameLayout } from "./GameLayout";
+import { heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
@@ -109,21 +110,23 @@ export class XuchaoVisuals {
 
         const night = !!hero && this.art.ready("night") && (!battle!.outcome || this.hasImpact) &&
             (!hero.usesFieldSummon || !!battle!.scheduler?.visible(C.actorId));
-        this.body.visible = this.shadow.visible = this.art.ready("village") && (day || night);
+        const ownerVisible = this.art.ready("village") && (day || night);
+        const gateOpacity = this.body.alpha = this.shadow.alpha = heroGateOpacity(layout, night ? hero!.owner.position : undefined);
+        this.body.visible = this.shadow.visible = ownerVisible && gateOpacity > 0;
         this.body.mouseEnabled = this.body.visible && day && pickable;
         this.companion.visible = this.companionShadow.visible = night;
         this.ghost.visible = this.text.visible = this.effects.visible = this.ground.visible = false;
-        if (!this.body.visible) return [];
+        if (!ownerVisible) { this.companion.visible = this.companionShadow.visible = false; return []; }
 
         const height = WORLD_ART.heroStandingHeight;
         const width = this.art.widthForVisibleHeight(C.spritePrefix + "_down_idle", height);
-        const at = night ? this.draw(this.body, this.shadow, this.walk, C.spritePrefix, width, layout, time, hero!.owner)
-            : this.draw(this.body, this.shadow, this.walk, C.spritePrefix, width, layout, time);
-        if (day) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
-        const depth: WorldItem[] = [
-            { id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
-            { id: this.body.name, node: this.body, y: at.y }
-        ];
+        const depth: WorldItem[] = [];
+        if (this.body.visible) {
+            const at = this.draw(this.body, this.shadow, this.walk, C.spritePrefix, width, layout, time, night ? hero!.owner : undefined);
+            if (day) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
+            depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
+                { id: this.body.name, node: this.body, y: at.y });
+        }
 
         if (!night) return depth;
         const tick = battle!.tick;
@@ -237,7 +240,9 @@ export class XuchaoVisuals {
         const mirror = direction === "LEFT";
         const root = prefix + "_" + (mirror ? "right" : direction.toLowerCase());
         const at = pose ? projectBattlePoint(layout, pose.position) : this.stroll.position(layout);
-        const scale = pose ? battleActorScale(layout, pose.position.y) : villageActorScale(layout, at.y);
+        const original = pose && node !== this.body ? battleActorScale(layout, pose.position.y) : undefined;
+        const { frameScale: scale, multiplier, size } = original === undefined ? heroBodyAppearance(layout, at.y, pose?.position)
+            : { frameScale: original, multiplier: 1, size: original };
         const attacking = pose?.motion === "attack";
         const attack = attacking ? this.art.animation(root + "_attack") : null;
         // 召唤物从挥拳切回走路时，步态时钟从相邻的过脚相位继续。
@@ -253,10 +258,11 @@ export class XuchaoVisuals {
             frame = attack.frameIds[fistContact && attack.contactFrame !== undefined ? Math.max(sample, attack.contactFrame) : sample];
         }
         this.art.applyFrame(node, frame, width * scale);
-        node.scaleX = mirror ? -1 : 1;
+        node.scaleX = mirror ? -multiplier : multiplier;
+        node.scaleY = multiplier;
         node.pos(at.x, at.y);
-        shadow.scale(scale, scale);
-        drawHeroGroundShadow(shadow, this.art, frame, at, width * scale, mirror);
+        shadow.scale(size, size);
+        drawHeroGroundShadow(shadow, this.art, frame, at, width * size, mirror);
         return at;
     }
 }

@@ -26,7 +26,6 @@ export const WORLD_ART = {
     villageActor: { standingHeight: 96 * ACTOR_DISPLAY_SCALE, displayScale: ACTOR_DISPLAY_SCALE, walkCycleSeconds: 1 },
     heroStandingHeight: 96 * ACTOR_DISPLAY_SCALE * HERO_DISPLAY_SCALE,
     // 开战前预分配原有存活及退场表现的常用节点，三倍怪群按实际可见数追加。
-    enemyPoolReserve: 80,
     // 阴影贴图中心位于192画布约(96,142)，软边保留alpha。地面投影向右下偏移，照明来自左上。
     shadow: { centerX: .5, centerY: .74, actorWidth: .72, buildingWidth: .94, alpha: .36, x: 4, y: 3 },
     // 单张臭雾贴图同时用于翟毅脚下和接触目标。这里只定表现节拍与目标脚边尺寸，伤害与范围读战斗状态。
@@ -35,11 +34,7 @@ export const WORLD_ART = {
     qualityRing: {
         frames: { ELITE: "fx_quality_elite", HERO: "fx_quality_hero", LEGENDARY: "fx_quality_legendary" },
         width: 59, heightRatio: .43, turnSeconds: 5.6, alpha: .88
-    },
-    // 高清牌面为256×144母画布，下方木桩不参与文字居中。
-    // 小牌文字对齐原图木板的视觉中心，字体与窄牌面的可见高度匹配。
-    // 原箭矢素材朝右上45度；显示时补偿这一角度，不改变飞行轨迹或逻辑命中。
-    arrowAngleOffset: Math.atan2(81 - 20, 85 - 10) * 180 / Math.PI
+    }
 } as const;
 
 /** 距离选帧也对齐智卓守夜步态。常速位移除以每秒轮数，得到一轮的逻辑路程。 */

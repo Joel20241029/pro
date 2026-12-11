@@ -2,6 +2,7 @@ import { DAILY_TASKS, TaskKind } from "../../config/DailyTaskConfig";
 import { tacticDefinition } from "../../config/TacticConfig";
 import { ITEMS } from "../../config/ShopConfig";
 import { DailyTask, activeDailyTasks, dailyTaskStatus } from "../../game/DailyTaskState";
+import { dailyTasksNeedRefresh } from "../../game/DailyTasks";
 import { ENEMIES } from "../../game/GameConfig";
 import { GameState } from "../../game/GameState";
 import { actionHintsBlocked } from "../ActionHints";
@@ -34,9 +35,11 @@ function taskCopy(task: DailyTask): [title: string, condition?: string] {
         casts: [`发动 ${goal} 次战技`, "胜局累计"],
         equipped: task.tactic ? [tacticDefinition(task.tactic).name, "发动一次并守胜"] : [""],
         towersHit: [`${goal} 座塔命中`, "单场守胜"],
-        arrowHits: [`弓箭命中 ${goal} 只来敌`, "单场守胜"],
-        stoneSplash: [`石弹一击命中 ${goal} 只`, "单场守胜"],
-        frostHits: [`冰弹减速 ${goal} 只来敌`, "单场守胜"],
+        arrowHits: [`樱桃弹命中 ${goal} 只来敌`, "单场守胜"],
+        stoneSplash: [`核桃弹一击命中 ${goal} 只`, "单场守胜"],
+        peaBurst: ["触发 " + goal + " 次豌豆三连发", "单场守胜"],
+        bambooPierce: ["春笋弹一发命中 " + goal + " 只", "单场守胜"],
+        frostHits: [`秋葵弹减速 ${goal} 只来敌`, "单场守胜"],
         sewCoins: ["工厂追加累计", "守村成功后累计"],
         towerBuild: ["建造防塔", "在空塔位建造"], towerUpgrade: ["升级防塔"], factoryUpgrade: ["升级电子厂"],
         gateUpgrade: ["加固城门"], repair: ["修复城门"],
@@ -48,7 +51,7 @@ function taskCopy(task: DailyTask): [title: string, condition?: string] {
 
 export function drawDailyTaskPanel(ctx: PanelContext, s: GameState, claim: (task: DailyTask, date: string, icon: Laya.Sprite) => void,
     availableHeight = Infinity) {
-    const spec = TASK_PANEL, day = activeDailyTasks(s, ctx.game.taskDate);
+    const spec = TASK_PANEL, date = ctx.game.taskDate, day = activeDailyTasks(s, date);
     const tasks = (day?.tasks ?? []).map(task => ({ task, status: dailyTaskStatus(task) }))
         .sort((a, b) => ORDER[a.status] - ORDER[b.status]);
     const cards = tasks.length ? tasks.length * (spec.cardHeight + spec.gap) - spec.gap : spec.emptyHeight;
@@ -66,7 +69,8 @@ export function drawDailyTaskPanel(ctx: PanelContext, s: GameState, claim: (task
     }
 
     if (!tasks.length)
-        ctx.ui.label(box, "今天暂无可安排的任务", 34, spec.top + 30, spec.cardWidth, 28, C.cream, true, 60).align = "center";
+        ctx.ui.label(box, dailyTasksNeedRefresh(s, date) ? "今日任务正在生成" : "今天暂无可安排的任务",
+            34, spec.top + 30, spec.cardWidth, 28, C.cream, true, 60).align = "center";
     for (const [index, { task, status }] of tasks.entries()) {
         const card = new Laya.Sprite().size(spec.cardWidth, spec.cardHeight); card.name = `DailyTask:${task.kind}`;
         card.pos(list ? 0 : UI.inset, (list ? 0 : spec.top) + index * (spec.cardHeight + spec.gap));

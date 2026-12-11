@@ -16,6 +16,14 @@ export const LAYOUT = {
     // 第五塔在道路北段，北端多留20逻辑单位以容纳最高寒塔；仍固定城墙830，保持地图/寻路同一映射。
     referenceTop: 140, referenceGate: 830, referenceBattleHeight: 690, referenceVillageHeight: 208
 } as const;
+/** 当前六塔画幅的确认稿。最多给守村路增加 148 逻辑像素，短屏保留房屋与村内通路。 */
+export const COMPACT_VILLAGE = {
+    roadGain: 148, villageRatio: .34, minimumVillageHeight: 188,
+    // 村内人物单独缩放，防塔仍受炮口、HUD 和塔名的净空限制。
+    actorScale: .84, towerBoost: 1.17,
+    // 按两侧屋檐分别腾出空间。左侧住宅足点略靠后，留出前景树丛和底栏间隙。
+    houseFrontDepth: .975, gateGap: 10, rowGap: 7
+} as const;
 /** 常驻 HUD 的坐标、尺寸与图文间距，单位为逻辑像素。
  * 只管理显示和点击区域；塔标签偏移不得用于战斗或寻路，城门血量始终按同一中心对齐。
  * 设置与左侧入口呼应，守夜时位于整夜效果框下方。

@@ -3,7 +3,7 @@ const built=process.env.DAIDAI_TEST_BUILD;
 assert(built,'DAIDAI_TEST_BUILD must point to compiled src');
 const {EnemyVisuals}=require(path.join(built,'view/EnemyVisuals.js'));
 const {ENEMY_LOOKS}=require(path.join(built,'view/config/EnemyVisualConfig.js'));
-const {FEEDBACK,TOWER_IMPACT}=require(path.join(built,'view/config/FeedbackConfig.js'));
+const {FEEDBACK,SHARED_HIT}=require(path.join(built,'view/config/FeedbackConfig.js'));
 const definitions=require('../../../res/native/enemies.json').definitions;
 const frames=require('../../../res/atlases/frames.json').frames;
 class Sprite {
@@ -86,15 +86,18 @@ test('tower fluff uses the inclusive battle radius, the roof transform, and one 
   assert(!mark.visible);
  } finally {global.Laya=oldLaya;}
 });
-test('frost and the other head statuses share a centered row across mirror, expiry and sprite reuse',()=>{
+test('okra slow and the other head statuses share a centered row across mirror, expiry and sprite reuse',()=>{
  const {node,visual}=fixture(),kind='enemy_tuskking',step=FEEDBACK.enemyStatus.spacing;
  const marks=()=>node.children.slice(1).filter(child=>child.visible);
  const center=child=>Math.round((child.x-node.pivotX)*node.scaleX)+0;
  for(const mirror of [false,true]){
   visual.draw(kind,0,0,mirror,false,undefined,0,0,true,true);
-  assert.deepEqual(Object.fromEntries(marks().map(child=>[child.name,center(child)])),{MindLockMark:-step,FrostMark:0,DragonPoisonMark:step});
+  assert.deepEqual(Object.fromEntries(marks().map(child=>[child.name,center(child)])),{MindLockMark:-step,OkraSlowMark:0,DragonPoisonMark:step});
+  const okra = marks().find(child=>child.name==='OkraSlowMark');
+  assert.equal(okra.texture,'fx_okra_slow_mark');
+  assert(okra.scaleX*node.scaleX>0);
   visual.draw(kind,0,0,mirror,false,undefined,0,undefined,true,true);
-  assert.deepEqual(Object.fromEntries(marks().map(child=>[child.name,center(child)])),{FrostMark:-step/2,DragonPoisonMark:step/2});
+  assert.deepEqual(Object.fromEntries(marks().map(child=>[child.name,center(child)])),{OkraSlowMark:-step/2,DragonPoisonMark:step/2});
   visual.draw(kind,0,0,mirror,false,undefined,0,undefined,true);
   assert.deepEqual(marks().map(child=>[child.name,center(child)]),[['DragonPoisonMark',0]]);
  }
@@ -119,7 +122,7 @@ test('the vertical electrical strike fades independently of paralysis and other 
  assert(bolt.visible&&bolt.alpha>0&&bolt.alpha<1);
  draw(FEEDBACK.electricImpactSeconds,true);
  assert(!bolt.visible);
- for(const name of ['FrostMark','DragonPoisonMark','ParalysisMark'])
+ for(const name of ['OkraSlowMark','DragonPoisonMark','ParalysisMark'])
      assert(node.children.find(child=>child.name===name).visible);
  visual.draw(kind,0,0,false);
  assert(node.children.slice(1).every(child=>!child.visible));
@@ -128,14 +131,14 @@ test('patrol uses arrow impact frames and keeps their size as the target moves, 
  const {node,visual}=fixture(),kind='enemy_raider';
  visual.draw(kind,0,0,false,true,undefined,4,undefined,false,true,0);
  const impact=node.children.find(child=>child.name==='PatrolImpact'), body=node.children[0];
- assert(impact.visible&&node.children.find(child=>child.name==='FrostMark').visible);
+ assert(impact.visible&&node.children.find(child=>child.name==='OkraSlowMark').visible);
  assert.equal(impact.texture,'fx_impact_arrow_1');
  const offset=()=>(impact.y-node.pivotY)*node.scaleY;
  const height=offset();
  assert(height<0);assert.equal(impact.x,node.pivotX+body.x);
  visual.draw(kind,0,0,true,false,{scaleY:.22,alpha:1},0,undefined,false,false,.11);
  assert(Math.abs(offset()-height*.22)<1e-9);assert.equal(impact.texture,'fx_impact_arrow_3');
- assert(Math.abs(node.scaleY*impact.scaleY*impact.width-TOWER_IMPACT.ARROW.size*1.48)<1e-9);
+ assert(Math.abs(node.scaleY*impact.scaleY*impact.width-SHARED_HIT.size*1.48)<1e-9);
  visual.draw(kind,0,0,true);
  assert(!impact.visible);assert.equal(node.children.filter(child=>child.name==='PatrolImpact').length,1);
 });

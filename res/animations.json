@@ -762,64 +762,6 @@
       "trimPolicy": "atlas_trim_restore_source_canvas"
     },
     {
-      "id": "fx_tower_stone_impact",
-      "frameIds": [
-        "fx_tower_stone_impact_1",
-        "fx_tower_stone_impact_2",
-        "fx_tower_stone_impact_3",
-        "fx_tower_stone_impact_4",
-        "fx_tower_stone_impact_5",
-        "fx_tower_stone_impact_6",
-        "fx_tower_stone_impact_7",
-        "fx_tower_stone_impact_8"
-      ],
-      "frameCount": 8,
-      "fps": 28,
-      "loop": false,
-      "restFrame": "fx_tower_stone_impact_1",
-      "category": "effects",
-      "mapping": "stone",
-      "canvas": {
-        "w": 320,
-        "h": 320
-      },
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "clock": "scene_visual_or_battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas"
-    },
-    {
-      "id": "fx_tower_frost_impact",
-      "frameIds": [
-        "fx_tower_frost_impact_1",
-        "fx_tower_frost_impact_2",
-        "fx_tower_frost_impact_3",
-        "fx_tower_frost_impact_4",
-        "fx_tower_frost_impact_5",
-        "fx_tower_frost_impact_6",
-        "fx_tower_frost_impact_7",
-        "fx_tower_frost_impact_8"
-      ],
-      "frameCount": 8,
-      "fps": 30,
-      "loop": false,
-      "restFrame": "fx_tower_frost_impact_1",
-      "category": "effects",
-      "mapping": "frost",
-      "canvas": {
-        "w": 320,
-        "h": 320
-      },
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "clock": "scene_visual_or_battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas"
-    },
-    {
       "id": "motion_gate_doors",
       "frameIds": [
         "motion_gate_doors_0",
@@ -3329,6 +3271,252 @@
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "stridePixels": 36
+    },
+    {
+      "id": "hero_handa_down_walk",
+      "frameIds": [
+        "hero_handa_down_walk_0",
+        "hero_handa_down_walk_1",
+        "hero_handa_down_walk_2",
+        "hero_handa_down_walk_3",
+        "hero_handa_down_walk_4",
+        "hero_handa_down_walk_5"
+      ],
+      "fps": 6,
+      "frameCount": 6,
+      "loop": true,
+      "restFrame": "hero_handa_down_idle",
+      "category": "characters",
+      "mapping": "handa",
+      "canvas": {
+        "w": 144,
+        "h": 144
+      },
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_handa_down_throw",
+      "frameIds": [
+        "hero_handa_down_throw_0",
+        "hero_handa_down_throw_1",
+        "hero_handa_down_throw_2",
+        "hero_handa_down_throw_3"
+      ],
+      "fps": 5,
+      "frameCount": 4,
+      "loop": false,
+      "restFrame": "hero_handa_down_throw_0",
+      "category": "characters",
+      "mapping": "handa",
+      "canvas": {
+        "w": 144,
+        "h": 144
+      },
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 1
+    },
+    {
+      "id": "hero_handa_right_walk",
+      "frameIds": [
+        "hero_handa_right_walk_0",
+        "hero_handa_right_walk_1",
+        "hero_handa_right_walk_2",
+        "hero_handa_right_walk_3",
+        "hero_handa_right_walk_4",
+        "hero_handa_right_walk_5"
+      ],
+      "fps": 6,
+      "frameCount": 6,
+      "loop": true,
+      "restFrame": "hero_handa_right_idle",
+      "category": "characters",
+      "mapping": "handa",
+      "canvas": {
+        "w": 144,
+        "h": 144
+      },
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_handa_right_throw",
+      "frameIds": [
+        "hero_handa_right_throw_0",
+        "hero_handa_right_throw_1",
+        "hero_handa_right_throw_2",
+        "hero_handa_right_throw_3"
+      ],
+      "fps": 5,
+      "frameCount": 4,
+      "loop": false,
+      "restFrame": "hero_handa_right_throw_0",
+      "category": "characters",
+      "mapping": "handa",
+      "canvas": {
+        "w": 144,
+        "h": 144
+      },
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 1
+    },
+    {
+      "id": "hero_handa_up_walk",
+      "frameIds": [
+        "hero_handa_up_walk_0",
+        "hero_handa_up_walk_1",
+        "hero_handa_up_walk_2",
+        "hero_handa_up_walk_3",
+        "hero_handa_up_walk_4",
+        "hero_handa_up_walk_5"
+      ],
+      "fps": 6,
+      "frameCount": 6,
+      "loop": true,
+      "restFrame": "hero_handa_up_idle",
+      "category": "characters",
+      "mapping": "handa",
+      "canvas": {
+        "w": 144,
+        "h": 144
+      },
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_handa_up_throw",
+      "frameIds": [
+        "hero_handa_up_throw_0",
+        "hero_handa_up_throw_1",
+        "hero_handa_up_throw_2",
+        "hero_handa_up_throw_3"
+      ],
+      "fps": 5,
+      "frameCount": 4,
+      "loop": false,
+      "restFrame": "hero_handa_up_throw_0",
+      "category": "characters",
+      "mapping": "handa",
+      "canvas": {
+        "w": 144,
+        "h": 144
+      },
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 1
+    },
+    {
+      "id": "fx_tower_cherry_impact",
+      "frameIds": [
+        "fx_tower_cherry_impact_1",
+        "fx_tower_cherry_impact_2",
+        "fx_tower_cherry_impact_3",
+        "fx_tower_cherry_impact_4",
+        "fx_tower_cherry_impact_5"
+      ],
+      "frameCount": 5,
+      "fps": 24,
+      "loop": false,
+      "restFrame": "fx_tower_cherry_impact_1",
+      "category": "effects",
+      "mapping": "tower-ammo",
+      "canvas": {
+        "w": 320,
+        "h": 320
+      },
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "clock": "scene_visual_or_battle",
+      "trimPolicy": "atlas_trim_restore_source_canvas"
+    },
+    {
+      "id": "fx_tower_walnut_impact",
+      "frameIds": [
+        "fx_tower_walnut_impact_1",
+        "fx_tower_walnut_impact_2",
+        "fx_tower_walnut_impact_3",
+        "fx_tower_walnut_impact_4",
+        "fx_tower_walnut_impact_5",
+        "fx_tower_walnut_impact_6",
+        "fx_tower_walnut_impact_7",
+        "fx_tower_walnut_impact_8"
+      ],
+      "frameCount": 8,
+      "fps": 28,
+      "loop": false,
+      "restFrame": "fx_tower_walnut_impact_1",
+      "category": "effects",
+      "mapping": "tower-ammo",
+      "canvas": {
+        "w": 320,
+        "h": 320
+      },
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "clock": "scene_visual_or_battle",
+      "trimPolicy": "atlas_trim_restore_source_canvas"
+    },
+    {
+      "id": "fx_tower_okra_impact",
+      "frameIds": [
+        "fx_tower_okra_impact_1",
+        "fx_tower_okra_impact_2",
+        "fx_tower_okra_impact_3",
+        "fx_tower_okra_impact_4",
+        "fx_tower_okra_impact_5",
+        "fx_tower_okra_impact_6",
+        "fx_tower_okra_impact_7",
+        "fx_tower_okra_impact_8"
+      ],
+      "frameCount": 8,
+      "fps": 30,
+      "loop": false,
+      "restFrame": "fx_tower_okra_impact_1",
+      "category": "effects",
+      "mapping": "tower-ammo",
+      "canvas": {
+        "w": 320,
+        "h": 320
+      },
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "clock": "scene_visual_or_battle",
+      "trimPolicy": "atlas_trim_restore_source_canvas"
     }
   ],
   "walkDirections": {
@@ -3437,6 +3625,24 @@
       },
       "LEFT": {
         "clip": "hero_mengzhaoyi_right_walk",
+        "mirror": true
+      }
+    },
+    "hero_handa": {
+      "DOWN": {
+        "clip": "hero_handa_down_walk",
+        "mirror": false
+      },
+      "RIGHT": {
+        "clip": "hero_handa_right_walk",
+        "mirror": false
+      },
+      "UP": {
+        "clip": "hero_handa_up_walk",
+        "mirror": false
+      },
+      "LEFT": {
+        "clip": "hero_handa_right_walk",
         "mirror": true
       }
     }

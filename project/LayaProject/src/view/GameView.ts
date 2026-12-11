@@ -13,7 +13,8 @@ import { patrolSkillUpgradeReason } from "../game/PatrolRules";
 import { PATROL_MODE } from "../config/PatrolConfig";
 import { selectedHeroes } from "../game/HeroTeam";
 import { HERO_CARD_ROSTER } from "../config/HeroCardConfig";
-import { ICE_AMMO_OFFER, LIANG_ESSENCE } from "../config/ShopConfig";
+import { LIANG_ESSENCE, ITEMS, SHOP_PRODUCTS } from "../config/ShopConfig";
+import { AMMO_SUPPLY } from "../config/DefenseConfig";
 import { DAILY_GIFT_ITEM } from "../game/DailyRation";
 import { BATTLE_LIGHTING } from "../game/EnemySeed";
 import { gateKitUnavailable, heroEssenceTargets } from "../game/ShopRules";
@@ -100,6 +101,10 @@ export class GameView {
     private tip: Tip;
     private shownErrorRevision = 0;
     private observedVillageRevision = 0;
+    get canReleaseNight() {
+        return this.game.state?.phase === "DAY" && !this.game.presentationBattle && !this.game.saves.pending &&
+            !this.results.active && !this.panels.current && this.overlay.numChildren === 0;
+    }
     showMusicProblem() { this.tip.show("声音暂时无法播放，可在设置中重新开启"); }
     constructor(private game: GameSession, private art: SpriteFrames, private platform: WechatPlatform, private playClick: () => void,
         private resources: ResourcePreparation, private playDefeat?: () => void,
@@ -179,7 +184,8 @@ export class GameView {
     }
     /** 保留原面板/开放域实例与人物日程，不执行命令、读档或重复请求授权。 */
     resize() {
-        const next = new GameLayout(this.platform.window, this.platform.menu), previous = this.layout;
+        const previous = this.layout;
+        const next = new GameLayout(this.platform.window, this.platform.menu, previous.battlePerspective);
         if (next.height === previous.height && next.safeTop === previous.safeTop && next.safeBottom === previous.safeBottom &&
             next.resourcesX === previous.resourcesX && next.resourcesY === previous.resourcesY &&
             next.rightInset === previous.rightInset && next.rightControlsY === previous.rightControlsY) {
@@ -222,10 +228,10 @@ export class GameView {
         this.guideInventory = s?.phase === "DAY" ? backpackInventory(this.game) : undefined;
         const essence = this.game.takeEssenceFeedback();
         if (this.game.takePurchaseFeedback() && this.panels.current?.type === "itemOffer") {
-            const iceAmmo = this.panels.current.id === ICE_AMMO_OFFER.id;
+            const offer = SHOP_PRODUCTS.find(product => product.id === this.panels.current?.id);
             this.panels.current = this.panels.current.back ?? null;
             if (!this.panels.current) this.game.resume("CHOICE");
-            this.tip.show(iceAmmo ? "冰弹已解锁，点任意已建成的塔可装配" : "购买成功");
+            this.tip.show(offer?.ammo ? `${ITEMS[offer.id].name}已补给 · 可用 ${AMMO_SUPPLY.pack} 场` : "购买成功");
         }
         if (essence) {
             this.panels.current = null;
@@ -255,7 +261,11 @@ export class GameView {
             this.tip.visible = false;
         this.hud.clear();
         const showingBattle = s?.phase === "NIGHT" || this.results.playingFinalImpact;
-        this.village.syncRoad(showingBattle);
+        const roadLayout = this.village.syncRoad(showingBattle);
+        if (roadLayout) {
+            this.layout = roadLayout;
+            this.panels.relayout(roadLayout);
+        }
         const darkTint = showingBattle && this.game.presentationBattle?.base.night?.mapLighting !== BATTLE_LIGHTING.day;
         this.village.drawScenery(showingBattle, darkTint);
         const restoringNight = s?.phase === "NIGHT" && !this.resources.ready("night");
@@ -302,11 +312,17 @@ export class GameView {
         this.hud.advance(this.game.pauses.size ? 0 : visualDelta);
         if (this.village.advance(delta) || panelClosed)
             this.updateActors();
-        const fieldLoot = this.battleLoot.advance(this.layout, this.game.presentationBattle,
+        const presentation = this.game.presentationBattle;
+        const fieldLoot = this.battleLoot.advance(this.layout, presentation,
             !!this.game.battle || this.results.playingFinalImpact, active && !this.game.pauses.size ? visualDelta : 0);
         if (active && !this.game.pauses.has("WAIT_RESUME") && !this.game.pauses.has("DAILY_RATION") && !this.game.pauses.has("ASSETS") && !this.game.pauses.has("SAVE_PENDING"))
-            this.results.advance(visualDelta, this.village.hasPatrolImpact, deathsAtFrameStart || this.village.hasEnemyDeaths, fieldLoot);
+            this.results.advance(visualDelta, this.village.hasPatrolImpact, deathsAtFrameStart || this.village.hasEnemyDeaths, fieldLoot, this.village.hasProjectiles);
         else this.results.hideFlights();
+        if (presentation?.outcome && !this.results.playingFinalImpact && !fieldLoot && !this.village.hasPatrolImpact &&
+            !this.village.hasEnemyDeaths && !this.village.hasProjectiles && this.game.releaseFinishedBattle(presentation)) {
+            this.battleLoot.advance(this.layout, null, false, 0);
+            this.updateActors();
+        }
         if (active) this.anchoredTip.advance(visualDelta);
         this.updateGuides(active, visualDelta);
         if (active && this.game.state?.phase === "DAY" && !this.results.active && !this.panels.current && !this.overlay.numChildren &&
@@ -474,11 +490,9 @@ export class GameView {
             }
 
             const upgradeMode = Object.values(PATROL_MODE).find(mode => patrolSkillUpgradeReason(s, mode) === null);
-            if (type === "patrolModes" && upgradeMode) {
+            if (type === "patrol" && upgradeMode) {
                 const star = target(`PatrolSkillUpgrade:${upgradeMode}`);
-                if (star) step("star", "同名卡够了。点「升星」提交，也可先从「资料」查看效果。", star);
-            } else if (type === "patrolSkillInfo" && panel?.id === upgradeMode) {
-                step("star", "看完提升，返回技能列表，再点该技能的「升星」。", target("PatrolSkillInfoBack"));
+                if (star) step("star", "同名卡够了。查看卡上的提升，点「升星」。", star);
             }
 
             const slot = (s.tactics.extraSlots?.length ?? 0) + 2;

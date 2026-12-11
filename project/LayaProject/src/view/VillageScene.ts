@@ -4,6 +4,7 @@ import { PADS, TowerKind } from "../game/GameConfig";
 import { GameLayout } from "./GameLayout";
 import { BATTLE_PERSPECTIVE } from "./BattleProjection";
 import { WORLD_ART } from "./config/WorldArtConfig";
+import { COMPACT_VILLAGE } from "./config/HudConfig";
 import { COMMITTEE_FLAG, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, RESIDENCE_DOOR, STAGGERED_VILLAGE_BUILDINGS, STRAIGHT_VILLAGE_BUILDINGS, VILLAGE_BUILDING_HEIGHTS, VILLAGE_GATE, VILLAGE_HOUSE_SCALE, VILLAGE_YARD_DECOR } from "./config/VillageSceneConfig";
 import { GroundPoint, Footprint, TOWER_VIEW, TOWER_SCREEN_LAYOUTS, VILLAGE_PROPS, STRAIGHT_TOWER_PROPS, LANDSCAPE_FOOTPRINTS, BAKED_TREE_FOOTPRINTS, MOTION, CAMP_STOPS, VILLAGE_STOPS, STRAIGHT_VILLAGE_STOPS } from "./config/VillageSceneConfig";
 export { GroundPoint, Footprint, VillageProp, TOWER_VIEW, VILLAGE_PROPS, LANDSCAPE_FOOTPRINTS, MOTION, CAMP_STOPS, WEDDING, VILLAGE_STOPS } from "./config/VillageSceneConfig";
@@ -44,7 +45,8 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
     let sixTowerRows: readonly number[] | undefined;
     if (sixTowers) {
         const centered = road === centeredSixTowerRoad;
-        const preferred = towerScale * TOWER_VIEW.sixTowerDisplayBoost * (centered ? TOWER_VIEW.centeredRows.scale : 1);
+        const preferred = towerScale * TOWER_VIEW.sixTowerDisplayBoost *
+            (centered ? TOWER_VIEW.centeredRows.scale * (layout.battlePerspective ? COMPACT_VILLAGE.towerBoost : 1) : 1);
         const sign = WORLD_ART.friendshipSign;
         const lowerClearance = centered ? sign.height + sign.fenceGap + sign.captionGap : TOWER_VIEW.sixTowerGateCaptionGap;
         const rowFactors = centered ? BATTLE_PERSPECTIVE.towerFactors : [1, 1, 1];
@@ -107,12 +109,27 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
         }
         return { x, y };
     });
+    const towerScales = pads.map((_, i) => towerScale * (perspective ? BATTLE_PERSPECTIVE.towerFactors[Math.floor(i / 2)] : 1));
     const gateFoot = layout.worldY(VILLAGE_GATE.y);
     const bounds = { ...MOTION.bounds, top: layout.worldY(MOTION.bounds.top), bottom: layout.footerTop - 14 };
     const rowAbove: Record<string, string> = { [HOUSE_PROP]: PATROL_PROP, [FACTORY_PROP]: HERO_COMMITTEE_PROP };
     const edgeBuildings = new Map<string, GroundPoint & { visualScale: number }>();
     const staggered = road === centeredSixTowerRoad;
-    if (staggered) {
+    if (staggered && perspective) {
+        const { maxScale, sites } = STAGGERED_VILLAGE_BUILDINGS;
+        const { houseFrontDepth, gateGap, rowGap } = COMPACT_VILLAGE;
+        const available = bounds.bottom - STRAIGHT_VILLAGE_BUILDINGS.frontGap[FACTORY_PROP] - gateFoot;
+        for (const [backId, frontId] of [[PATROL_PROP, HOUSE_PROP], [HERO_COMMITTEE_PROP, FACTORY_PROP]] as const) {
+            const back = sites.find(site => site.id === backId)!;
+            const front = sites.find(site => site.id === frontId)!;
+            const backHeight = (VILLAGE_BUILDING_HEIGHTS[backId] - (backId === HERO_COMMITTEE_PROP ? COMMITTEE_FLAG.y : 0)) * back.scale;
+            const frontHeight = VILLAGE_BUILDING_HEIGHTS[frontId] * front.scale;
+            const frontFoot = gateFoot + available * (frontId === HOUSE_PROP ? houseFrontDepth : 1);
+            const scale = Math.min(maxScale, (frontFoot - gateFoot - gateGap - rowGap) / (backHeight + frontHeight));
+            edgeBuildings.set(backId, { x: back.x, y: gateFoot + gateGap + backHeight * scale, visualScale: scale * back.scale });
+            edgeBuildings.set(frontId, { x: front.x, y: frontFoot, visualScale: scale * front.scale });
+        }
+    } else if (staggered) {
         const { maxScale, sites } = STAGGERED_VILLAGE_BUILDINGS;
         const available = bounds.bottom - STRAIGHT_VILLAGE_BUILDINGS.frontGap[FACTORY_PROP] - gateFoot;
         const scale = Math.min(maxScale, ...sites.map(({ id, depth, scale }) => {
@@ -152,8 +169,9 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
     const props = sourceProps.filter(p => !p.id.startsWith("tower:") || pads[Number(p.id.split(":")[1])]).map(p => {
         const edge = edgeBuildings.get(p.id);
         const at = edge ?? point(p);
-        if (p.id.startsWith("tower:")) {
-            const pad = pads[Number(p.id.split(":")[1])];
+        const tower = p.id.startsWith("tower:") ? Number(p.id.split(":")[1]) : -1;
+        if (tower >= 0) {
+            const pad = pads[tower];
             at.x = pad.x;
             at.y = pad.y + towerFootOffset;
         }
@@ -161,9 +179,11 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
         const buildingHeight = VILLAGE_BUILDING_HEIGHTS[p.id], upper = rowAbove[p.id];
         const upperFoot = upper ? layout.worldY(VILLAGE_PROPS.find(prop => prop.id === upper)!.y) : gateFoot;
         const opening = at.y - upperFoot - (upper ? VILLAGE_HOUSE_SCALE.rowGap : VILLAGE_HOUSE_SCALE.gateGap);
-        const visualScale = edge?.visualScale ?? (buildingHeight ? Math.min(VILLAGE_HOUSE_SCALE.normal, opening / buildingHeight) : 1);
+        const scaledTower = perspective && tower >= 0;
+        const visualScale = scaledTower ? towerScales[tower] : edge?.visualScale ??
+            (buildingHeight ? Math.min(VILLAGE_HOUSE_SCALE.normal, opening / buildingHeight) : 1);
         // 只扩大墙基和门阶占地。屋檐仍可遮住背后的行人。
-        const foundationScale = edge ? visualScale : Math.max(1, visualScale);
+        const foundationScale = edge || scaledTower ? visualScale : Math.max(1, visualScale);
         const { depth, compactGap } = STRAIGHT_VILLAGE_BUILDINGS;
         // 新点位已同时计入远近倍率与屋檐净空，墙基占地和显示共用缩放。
         const displayScale = !edge || staggered ? visualScale : upper
@@ -217,7 +237,6 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
         landscape.push({ ...r, top: bottom - (r.bottom - r.top), bottom });
     }
     const towerFacing = pads.map((pad, i) => straight ? pad.x < STRAIGHT_ROAD.center ? 1 : -1 : TOWER_VIEW.facing[i]);
-    const towerScales = pads.map((_, i) => towerScale * (perspective ? BATTLE_PERSPECTIVE.towerFactors[Math.floor(i / 2)] : 1));
     return { props, yardDecor, pads, stops, landscape, bounds, towerScale, towerScales, towerFootOffset, towerFacing, revised, straight, expanded, spreadRows, perspective,
         compactTowerLabels, straightLabelHeight, straightLabelTopGap, labelsBelowLastRow: road === centeredSixTowerRoad };
 }

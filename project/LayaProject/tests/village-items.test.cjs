@@ -8,7 +8,7 @@ const { GUIDE_SAVE_KEY } = read('storage/VillageGuides');
 const { GameSession } = read('game/GameSession');
 const { createGame } = read('game/VillageRules');
 const { featureUnlocked } = read('config/DailyTaskConfig');
-const { SHOP_PRODUCTS, ITEMS, LIANG_ESSENCE, PATROL_RATION, LIANG_INDULGENCE, ICE_AMMO_OFFER, YUEXIU_DICE } = read('config/ShopConfig');
+const { SHOP_PRODUCTS, ITEMS, LIANG_ESSENCE, PATROL_RATION, LIANG_INDULGENCE, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, YUEXIU_DICE } = read('config/ShopConfig');
 const { learnPatrol } = require('./helpers/patrol-skills.cjs');
 
 const mainA = 'daidai_village.save.a', mainB = 'daidai_village.save.b';
@@ -159,7 +159,7 @@ test('unknown versions and foreign-village inventories remain preserved', () => 
 test('backpack and shop are available before the first night, with only configured offers', () => {
     assert.equal(featureUnlocked(0, 'backpack'), true);
     assert.equal(featureUnlocked(0, 'shop'), true);
-    assert.deepEqual(SHOP_PRODUCTS, [LIANG_ESSENCE, PATROL_RATION, LIANG_INDULGENCE, YUEXIU_DICE, ICE_AMMO_OFFER]);
+    assert.deepEqual(SHOP_PRODUCTS, [LIANG_ESSENCE, PATROL_RATION, LIANG_INDULGENCE, YUEXIU_DICE, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER]);
     assert.equal(ITEMS.patrol_ration.name, '靓哥的底线');
     assert.equal(ITEMS.patrol_ration.icon, 'icon_liang_briefs');
     assert.match(PATROL_RATION.lore, /靓哥的红底裤/);
@@ -418,7 +418,7 @@ test('ice purchase unlocks both towers and a single shared upgrade survives reop
     for (let attempt=0;attempt<2;attempt++) game.command({type:'UPGRADE_AMMO',kind:'SLOW',level:1});
     assert.equal(game.state.coins,180 - ICE_AMMO_OFFER.coins - cost.coins);
     assert.deepEqual(game.state.ammoLevels,{ARROW:1,STONE:1,SLOW:2});
-    damage().forEach((d,i)=>assert(Math.abs(d-original[i]*1.10)<1e-9));
+    damage().forEach((d,i)=>assert(Math.abs((d-1)-(original[i]-1)*1.10)<1e-9));
     const next = f.reopen();
     assert.deepEqual(next.state.ammoLevels, game.state.ammoLevels);
     assert.deepEqual(next.state.towers, game.state.towers);

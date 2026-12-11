@@ -1,3 +1,4 @@
+import { HANDA } from "../config/HandaHeroConfig";
 import { MENGZHAOYI } from "../config/MengzhaoyiHeroConfig";
 import { MINGBO, MINGBO_CONTACT_SECONDS } from "../config/MingboHeroConfig";
 import { ZHOUBO } from "../config/ZhouboHeroConfig";
@@ -38,6 +39,8 @@ export interface FieldContact {
     facing?: RoadPoint; sweep?: number; damage?: number; boost?: HeroAttackBoost; release?: number;
 }
 export interface FieldActor {
+    /** 战前快照锁定形态的英雄可以显式声明本场是远程。 */
+    fieldRanged?: boolean;
     position: RoadPoint;
     damage: number;
     fieldSpeed: number;
@@ -98,6 +101,8 @@ export function fieldProfile(id: HeroChoice, actor: FieldActor, action: NonNulla
     if (id === ERBAI.actorId) return { windup: ERBAI.windupRange * action.erbaiReach, hit: ERBAI.hitRange * action.erbaiReach,
         delay: ERBAI.contactSeconds / actor.poseSpeed!,
         radius: 0, count: actor.audience!.targets - 1, sweep: ERBAI.sweepCos };
+    if (id === HANDA.actorId) return { windup: actor.rules!.range, hit: actor.rules!.range,
+        delay: actor.fieldImpactDelay!(0), radius: 0, count: 0, sweep: actor.fieldRanged ? -1 : HANDA.night.sweep };
     if (id === MINGBO.actorId) return { windup: MINGBO.strike.windupRange, hit: MINGBO.strike.hitRange,
         delay: MINGBO_CONTACT_SECONDS, radius: 0, count: 0, sweep: MINGBO.strike.sweep };
     const melee = id === SONGLEI.actorId ? SONGLEI : HERO;
@@ -109,7 +114,7 @@ export function fieldProfile(id: HeroChoice, actor: FieldActor, action: NonNulla
 
 export function fieldTour(id: HeroChoice, team: boolean, scale: number) {
     // 周博属于常驻调度，进场后守到本夜结束。
-    if (id === ZHOUBO.actorId || id === MINGBO.actorId || id === MENGZHAOYI.actorId) return { fightSeconds: Infinity, restSeconds: 0 };
+    if (id === ZHOUBO.actorId || id === MINGBO.actorId || id === MENGZHAOYI.actorId || id === HANDA.actorId) return { fightSeconds: Infinity, restSeconds: 0 };
     if (id === ERNAN.actorId) return { fightSeconds: HERO_FIELD.ernanFight, restSeconds: HERO_FIELD.ernanRest };
     const solo = id === DELIVERY.actorId ? DELIVERY.solo : id === ZHAO.actorId ? ZHAO :
         id === ZHAIYI.actorId ? ZHAIYI.tour : id === ERBAI.actorId ? ERBAI.tour : id === XUCHAO.actorId ? XUCHAO.tour : id === LONGLONG.actorId ? LONGLONG.tour :

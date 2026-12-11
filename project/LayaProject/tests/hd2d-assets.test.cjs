@@ -1,8 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const recipe=require('../../../res/source/asset_recipe.json'),defs=require('../../../res/native/enemies.json').definitions;
-const motionQuality=require('../../../res/source/rendered2d/production/cartoon-v1/motion-quality.json');
 const source=path.resolve(__dirname,'../../../res');
-const {TOWER_IMPACT,TOWER_IMPACT_SCALE,TOWER_HIT_DRAW_WIDTH}=require(path.join(process.env.DAIDAI_TEST_BUILD,'view/config/FeedbackConfig.js'));
+const {SHARED_HIT,TOWER_IMPACT,TOWER_HIT_DRAW_WIDTH}=require(path.join(process.env.DAIDAI_TEST_BUILD,'view/config/FeedbackConfig.js'));
 const sewingModels=['blue','red'];
 const factoryAssets=new Set(['icon_coin','motion_factory_body']);
 function sourceDigest(files){
@@ -31,7 +30,7 @@ test('HD replacement contains only selected source images; pixels and native pre
  for(const a of recipe.assets){
   assert(!ids.has(a.id));ids.add(a.id);
   assert.equal(typeof a.runtime,'boolean');
-  assert(a.sourceSheet.startsWith(a.id.startsWith('cannon_') ? 'source/buildings/stone-cannon/' : 'source/rendered2d/production/'));
+  assert(a.sourceSheet.startsWith(a.id.startsWith('cannon_') && !a.id.startsWith('cannon_ammo_') ? 'source/buildings/stone-cannon/' : 'source/rendered2d/production/'));
   assert(fs.existsSync(path.join(source,a.sourceSheet)));assert.equal(a.sampling,'Lanczos');
   if(factoryAssets.has(a.id)){
    const original=a.id==='icon_coin' ? a.sourceSheet : a.provenance.source;
@@ -73,21 +72,27 @@ test('HD replacement contains only selected source images; pixels and native pre
   assert.equal(asset.bundle,'battle');assert.deepEqual(asset.pivot,blast.pivot);
   assert.deepEqual(packed[id].sourceSize,blast.canvas);
  }
- assert.equal(TOWER_HIT_DRAW_WIDTH,224);
- for (const {clip:id,frameCount,fps,size:displaySize} of Object.values(TOWER_IMPACT)){
-  const size=motionQuality.impactSources[id];
-  const clip=recipe.animations.animations.find(a=>a.id===id);assert.equal(clip.frameCount,frameCount);assert.equal(clip.fps,fps);assert.equal(clip.loop,false);
-  assert.equal(displaySize*TOWER_IMPACT_SCALE,300);
-  assert.equal(size,320);
+ assert.deepEqual(TOWER_HIT_DRAW_WIDTH,{ARROW:400,STONE:440,SLOW:280,PIERCE:160,PEA:110});
+ assert.equal(SHARED_HIT.size*SHARED_HIT.scale,300);
+ for (const [kind,{clip:id,frameCount,fps}] of Object.entries(TOWER_IMPACT)){
+  const size=320;
+  const clip=recipe.animations.animations.find(a=>a.id===id);assert.equal(clip.frameCount,frameCount);assert.equal(clip.fps,kind==='PEA' ? TOWER_IMPACT.PIERCE.fps : fps);assert.equal(clip.loop,false);
   assert.deepEqual(clip.canvas,{w:size,h:size});assert.deepEqual(clip.pivot,{x:size/2,y:size/2});
   for(const frame of clip.frameIds){const a=recipe.assets.find(asset=>asset.id===frame);assert(a.runtime);assert.equal(a.bundle,'battle');assert.equal(a.width,size);assert.equal(a.height,size);assert.deepEqual(packed[frame].sourceSize,{w:size,h:size});}
  }
+ assert.equal(TOWER_IMPACT.PIERCE.clip,SHARED_HIT.clip);
+ assert.equal(TOWER_IMPACT.PEA.clip,SHARED_HIT.clip);
+ assert.equal(recipe.assets.find(a=>a.id==='fx_tower_pea').bundle,'battle');
+ assert.equal(recipe.assets.find(a=>a.id==='cannon_ammo_pea').bundle,'base');
+ assert.equal(recipe.assets.find(a=>a.id==='cannon_ammo_bamboo').bundle,'base');
+ assert.equal(recipe.assets.find(a=>a.id==='fx_tower_bamboo').bundle,'battle');
  assert.equal(recipe.assets.find(a=>a.id==='icon_tactic_shield').bundle,'base');
  for(const id of ['fx_shield_dome','fx_shield_ring','fx_shield_hit']){
   assert(!recipe.assets.some(asset=>asset.id===id));assert(!(id in packed));
  }
  assert.equal(recipe.assets.find(a=>a.id==='icon_tactic_rage').bundle,'base');
- for(const id of ['fx_rage_orbit','fx_impact_stone_1','fx_impact_slow_1']){
+ for(const id of ['fx_rage_orbit','fx_impact_stone_1','fx_impact_slow_1','fx_arrow','fx_stone','fx_ice','cannon_ammo_arrow','cannon_ammo_stone',
+   ...Array.from({length:8},(_,i)=>['fx_tower_stone_impact_'+(i+1),'fx_tower_frost_impact_'+(i+1)]).flat()]){
   assert(!recipe.assets.some(a=>a.id===id));assert(!(id in packed));
  }
  for(const id of ['fx_rage_up','fx_rage_glow','fx_rage_hit'])assert.equal(recipe.assets.find(a=>a.id===id).bundle,'battle');

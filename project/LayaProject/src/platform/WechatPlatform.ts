@@ -13,6 +13,7 @@ declare const wx: RankingLogPlatform & RankingCanvasApi & {
     getMenuButtonBoundingClientRect(): MenuBounds;
     onHide(listener: () => void): void; offHide(listener: () => void): void;
     onShow(listener: () => void): void; offShow(listener: () => void): void;
+    onMemoryWarning?(listener: () => void): void; offMemoryWarning?(listener: () => void): void;
     onShareAppMessage(listener: () => { title: string; imageUrl: string }): void;
     offShareAppMessage(listener: () => { title: string; imageUrl: string }): void;
     showShareMenu(options: { withShareTicket: boolean; menus: string[]; fail(error: unknown): void }): void;
@@ -50,8 +51,9 @@ export class WechatPlatform implements StoragePort {
         key = this.storageKey(key);
         if (wx.getStorageInfoSync().keys.includes(key)) wx.removeStorageSync(key);
     }
-    bind(hide: () => void, show: () => void) {
+    bind(hide: () => void, show: () => void, memoryWarning?: () => void) {
         wx.onHide(hide); wx.onShow(show);
+        if (memoryWarning && wx.onMemoryWarning && wx.offMemoryWarning) wx.onMemoryWarning(memoryWarning);
         if (this.shareRegistered) return;
         // 菜单分享在分包下载前注册；微信接口异常只记录，不阻断启动或自动重试。
         try {
@@ -60,7 +62,7 @@ export class WechatPlatform implements StoragePort {
             wx.showShareMenu({ withShareTicket: false, menus: [SHARE.menu], fail: error => console.error("[分享] 启用微信分享菜单失败", error) });
         } catch (error) { console.error("[分享] 初始化微信菜单分享失败", error); }
     }
-    unbind(hide: () => void, show: () => void) {
+    unbind(hide: () => void, show: () => void, memoryWarning?: () => void) {
         try {
             if (this.shareRegistered) {
                 wx.offShareAppMessage(this.shareMessage);
@@ -68,6 +70,7 @@ export class WechatPlatform implements StoragePort {
             }
         } catch (error) { console.error("[分享] 解绑微信菜单分享失败", error); }
         wx.offHide(hide); wx.offShow(show);
+        if (memoryWarning && wx.onMemoryWarning && wx.offMemoryWarning) wx.offMemoryWarning(memoryWarning);
     }
     /** 网络能力与本地提交隔离：同步失败保留本地纪录，重开榜单或产生新纪录再尝试，不逐帧重试。 */
     syncBestNight(bestNight: number) {

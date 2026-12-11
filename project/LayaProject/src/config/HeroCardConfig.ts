@@ -1,3 +1,4 @@
+import { HANDA } from "./HandaHeroConfig";
 import { MENGZHAOYI } from "./MengzhaoyiHeroConfig";
 import { MINGBO } from "./MingboHeroConfig";
 import { ZHOUBO } from "./ZhouboHeroConfig";
@@ -19,7 +20,8 @@ export const HERO_CARD_ROSTER = [
     { ...LONGLONG, opensAfter: LONGLONG.recruitment.waves },
     { ...ZHOUBO, opensAfter: ZHOUBO.recruitment.waves },
     { ...MINGBO, opensAfter: MINGBO.recruitment.waves },
-    { ...MENGZHAOYI, opensAfter: MENGZHAOYI.recruitment.waves }
+    { ...MENGZHAOYI, opensAfter: MENGZHAOYI.recruitment.waves },
+    { ...HANDA, opensAfter: HANDA.recruitment.waves }
 ] as const;
 
 /** 已解锁的英雄在需要完整形象的界面共用独立全身立绘。 */
@@ -30,6 +32,8 @@ export function heroFullPortrait(hero: { spritePrefix: string }) {
 /** 起始寿命按胜场消耗，晚年和预警阈值只影响表现。 */
 export const HERO_CARDS = {
     recruitCards: 4, starCardOffset: 1, startingYears: 30, elderYears: 6, warningYears: 3,
+    /** 二百与孟昭易新增活动来源，合成改用 6 张，每次升星在原门槛上加 1 张。 */
+    eventHeroes: { ids: [ERBAI.actorId, MENGZHAOYI.actorId], recruitCards: 6, extraStarCards: 1 },
     // 旧规则第 3 胜必掉卡，存档中最多记录 2 次未掉。该上限只用于校验旧档。
     wishPity: 6,
     // 与家庭和世界独立的随机流，改卡池不影响原人口或敌人分布。

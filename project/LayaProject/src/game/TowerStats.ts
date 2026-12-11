@@ -1,4 +1,4 @@
-import { AMMO_DAMAGE_PER_LEVEL, COMBAT, EXPANDED_DEFENSE, FIXED_NIGHT, STRAIGHT_NIGHT, TOWERS, TowerKind, WAVE_RHYTHM, usesBalancedCombat, isStraightNight, type WaveRhythm } from "../config/DefenseConfig";
+import { AMMO_DAMAGE_PER_LEVEL, COMBAT, EXPANDED_DEFENSE, FIXED_NIGHT, STRAIGHT_NIGHT, TOWER_AMMO_HIT_BONUS, TOWERS, TowerKind, WAVE_RHYTHM, usesBalancedCombat, isStraightNight, type WaveRhythm } from "../config/DefenseConfig";
 import { usesExpandedDefense } from "./BattleRoad";
 import { VILLAGER_QUALITY } from "../config/VillagerQuality";
 import { GameState, Person } from "./GameState";
@@ -20,12 +20,14 @@ export function towerStats(s: GameState, kind: TowerKind, level: number, p?: Per
     const t = balance?.ammo[kind] ?? TOWERS[kind];
     const { speed, strength, quality } = towerOperatorStats(p, s.wave?.rhythm);
     const straight = isStraightNight(s.wave?.rhythm);
-    const range = balance ? t.range : usesExpandedDefense(s) ? EXPANDED_DEFENSE.range[kind] : t.range + (straight ? STRAIGHT_NIGHT.towerRangeBonus : 0);
+    const range = balance || kind === "PIERCE" || kind === "PEA" ? t.range : usesExpandedDefense(s) ? EXPANDED_DEFENSE.range[kind] : t.range + (straight ? STRAIGHT_NIGHT.towerRangeBonus : 0);
     const slow = kind === "SLOW" ? balance?.slow ?? COMBAT.slowBase : 0;
     const interval = straight ? t.interval / STRAIGHT_NIGHT.towerFireRate : s.wave?.rhythm === WAVE_RHYTHM.fixed ? t.interval / FIXED_NIGHT.towerFireRate : t.interval;
     const n = level - 1;
     const power = balance ? 1 + balance.levelPower.linear * n + balance.levelPower.quadratic * n * n : levelPower(level);
     const damage = t.damage * power * (1 + (balance?.ammoPerLevel ?? AMMO_DAMAGE_PER_LEVEL) * (s.ammoLevels[kind] - 1))
         * strength * quality * (straight ? STRAIGHT_NIGHT.towerDamage : 1);
-    return { damage, speed, interval, range, slow, splash: t.splash };
+    const extra = !s.night || s.night.ammoHitBonusRules === TOWER_AMMO_HIT_BONUS.rule
+        ? TOWER_AMMO_HIT_BONUS.damage[kind] : 0;
+    return { damage: damage + extra, speed, interval, range, slow, splash: t.splash };
 }

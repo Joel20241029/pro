@@ -6,6 +6,8 @@ import { C } from "../UiTheme";
 import type { Panel, PanelContext } from "./PanelContext";
 
 const SIZE = { width: 674, height: 907, map: 614, mapTop: 152 } as const;
+/** 宝箱左侧的田埂留给奖励木牌。牌面和支脚避开路径点与宝箱的点击区。 */
+const REWARD_SIGN = { x: 234, y: 62, width: 204, height: 79 } as const;
 // 农庄底图上的道路中心线。按路程等距取点，7–12 波使用同一个终点。
 const ROUTE = [
     [.152, .863], [.162, .765], [.225, .698], [.324, .648], [.477, .615], [.623, .581], [.69, .539], [.706, .49],
@@ -22,7 +24,7 @@ const MOTION = { hop: 550, settle: 240, fail: 1230, open: 480, shower: 1400 } as
 const HELP: PanelHelpText = [
     { title: "从哪一波开始？", body: `本村守住第 ${EVENT.unlockWaves} 波后即可免费报名，每次会抽到 ${EVENT.minimumTarget}–${EVENT.maximumTarget} 波的连胜目标。` },
     { title: "怎么走到终点？", body: "每守住一波，孟昭易就向前跳一步。同一波重来或继续读档会保留进度。中途退出到村庄会中断，城门失守后新村需要重新解锁。" },
-    { title: "宝箱奖励", body: `到达终点后点宝箱或领取按钮。目标每多一波，奖励增加 ${EVENT.coinsPerWave}。`,
+    { title: "宝箱奖励", body: `到达终点后点宝箱或领取按钮。目标每多一波，奖励增加 ${EVENT.coinsPerWave}。每个宝箱另有 ${EVENT.bonus.chance}% 概率获得 ${EVENT.bonus.count} 张孟昭易卡。`,
         rewards: [`最少 ${EVENT.minimumTarget * EVENT.coinsPerWave}`, `最多 ${EVENT.maximumTarget * EVENT.coinsPerWave}`] }
 ];
 
@@ -41,6 +43,9 @@ export function drawChickenStreakPanel(ctx: PanelContext, state: GameState, pane
     // 保存重试时暂不播放开箱。成功提交后才消除当前轮次并开始演出。
     if (streak && panel.chickenChest && !ctx.game.saves.pending) delete panel.chickenChest;
     const chest = panel.chickenChest;
+    const bonus = EVENT.bonus;
+    if (chest && !streak && chest.cards === undefined)
+        chest.cards = (state.heroCards?.cards[bonus.hero] ?? 0) - chest.beforeCards;
     const failed = streak?.failed === true;
     const moving = !!streak && !failed && streak.shown < streak.wins;
     const ready = !!streak && streak.wins === streak.target && !moving;
@@ -74,6 +79,27 @@ export function drawChickenStreakPanel(ctx: PanelContext, state: GameState, pane
     shade.graphics.drawRect(0, 0, SIZE.map, SIZE.map, "#584937");
     shade.alpha = 0;
 
+    const sign = map.addChild(new Laya.Sprite().pos(REWARD_SIGN.x, REWARD_SIGN.y).size(REWARD_SIGN.width, REWARD_SIGN.height));
+    sign.name = "ChickenStreakHeroCardReward";
+    sign.mouseEnabled = false;
+    const wood = sign.graphics;
+    wood.drawEllipse(107, 76, 91, 8, "rgba(62,72,30,.26)", null, 0);
+    for (const x of [20, 172]) {
+        wood.drawRoundRect(x, 47, 12, 31, 3, 3, 2, 2, "#987044", "#694829", 2);
+        wood.drawLine(x + 3, 64, x + 3, 74, "#be9458", 1.5);
+    }
+    wood.drawPoly(0, 0, [4, 9, 201, 3, 204, 67, 3, 72], "#946436", "#654629", 2);
+    wood.drawPoly(0, 0, [2, 5, 199, 0, 201, 61, 2, 67], "#e9bc78", "#835632", 2);
+    wood.drawLines(0, 0, [9, 10, 74, 8, 126, 6, 191, 4], "#fae0a0", 2);
+    wood.drawLine(62, 38, 185, 35, "#c08a4a", 1);
+    for (const [x, y] of [[11, 17], [190, 10], [190, 53]])
+        wood.drawCircle(x, y, 2.4, "#9b7249", "#684622", 1);
+    wood.drawRoundRect(16, 15, 37, 42, 7, 7, 6, 6, "#f8e4a9", "#945c36", 2);
+    ctx.ui.image(sign, EVENT.head, 19, 20, 31, 32);
+    center(sign, `孟昭易卡 ×${bonus.count}`, 60, 9, 124, 27, 23, "#593b24");
+    const cardOffer = `${bonus.chance}% 概率`;
+    const cardLabel = center(sign, cardOffer, 60, 36, 123, 24, 20, "#425532");
+
     const target = streak?.target ?? EVENT.maximumTarget;
     const shown = streak?.shown ?? 0;
     const steps = Array.from({ length: target }, (_, i) => ({ node: map.addChild(new Laya.Sprite()), point: routePoint(i / target) }));
@@ -105,10 +131,9 @@ export function drawChickenStreakPanel(ctx: PanelContext, state: GameState, pane
         streak ? "守住下一波，再前进一步" : `挑战连续守住 ${EVENT.minimumTarget}–${EVENT.maximumTarget} 波`;
     const reward = chest?.coins ?? (streak && streak.target * EVENT.coinsPerWave);
     const hasReward = reward !== undefined && !failed;
-    let rewardSource: Laya.Sprite | undefined;
     if (hasReward) {
         center(footer, line, 13, 3, 324, 38, 23, "#604328");
-        rewardSource = ctx.ui.iconValue(footer, "icon_coin", (chest ? "+" : "") + reward, 18, 42, 314, 37, "#5b6538", 29).parent as Laya.Sprite;
+        ctx.ui.iconValue(footer, "icon_coin", (chest ? "+" : "") + reward, 18, 42, 314, 37, "#5b6538", 29);
     } else center(footer, line, 13, 6, 324, 74, 24, failed ? "#975244" : "#604328");
 
     if (!busy) {
@@ -123,7 +148,8 @@ export function drawChickenStreakPanel(ctx: PanelContext, state: GameState, pane
     } else if (!busy && streak && ready) {
         const claim = () => {
             if (ctx.current !== panel || panel.chickenChest || actionHintsBlocked(ctx.game)) return;
-            panel.chickenChest = { coins: streak.target * EVENT.coinsPerWave, elapsed: 0, flying: false };
+            panel.chickenChest = { coins: streak.target * EVENT.coinsPerWave,
+                beforeCards: state.heroCards?.cards[bonus.hero] ?? 0, elapsed: 0, flying: false };
             ctx.game.claimChickenStreak(streak);
         };
         ctx.ui.button(footer, "领取宝箱", 345, 9, 252, claim, C.gold, 68).name = "ChickenStreakClaim";
@@ -152,6 +178,8 @@ export function drawChickenStreakPanel(ctx: PanelContext, state: GameState, pane
         }
         shade.alpha = failed ? .31 * Math.sin(Math.PI * elapsed / (2 * MOTION.fail)) : 0;
         const opened = !!chest && chest.elapsed >= MOTION.open;
+        const cardText = opened ? chest.cards ? "已获得" : "本次未掉卡" : cardOffer;
+        if (cardLabel.text !== cardText) cardLabel.text = cardText;
         closedArt.visible = !opened; openArt.visible = opened;
         const shaking = !!chest && !opened;
         chestArt.rotation = shaking ? 9 * Math.sin(chest.elapsed / 34) : ready ? 3 * Math.sin(elapsed / 280) : 0;

@@ -248,11 +248,17 @@ export class GameHud {
             const b = new Laya.Sprite();
             const pad = scene.pads[i];
             // 靠近的塔按两座塔的中线划开。视觉位置与炮口位置不受点击区影响。
-            const hitWidth = scene.revised ? scene.pads.reduce<number>((width, other) =>
+            const baseHitWidth = scene.revised ? scene.pads.reduce<number>((width, other) =>
                 other !== pad && Math.abs(other.y - pad.y) < HUD.towerBuildHint.hitHeight
                     ? Math.min(width, Math.abs(other.x - pad.x)) : width, HUD.tower.hitWidth) : HUD.tower.hitWidth;
             let hitTop = pad.y + HUD.tower.hitY;
             let hitBottom = hitTop + (t.kind ? HUD.tower.hitHeight : HUD.towerBuildHint.hitHeight);
+            const scale = scene.perspective && t.kind ? scene.towerScales[i] : 0;
+            const hitWidth = Math.max(baseHitWidth, TOWER_VIEW.size * scale);
+            if (scale) {
+                const weaponTop = pad.y + scene.towerFootOffset - TOWER_VIEW.hudClearance * scale;
+                hitTop = Math.max(layout.mapTop, Math.min(hitTop, weaponTop));
+            }
             if (scene.straight) {
                 const centerAbovePad = HUD.tower.hitY + HUD.tower.hitHeight / 2;
                 for (const other of scene.pads) {
@@ -384,7 +390,7 @@ export class GameHud {
                 const effect = tactic?.effect === "GATE_INVULNERABLE" ? "城门无敌" :
                     tactic?.effect === "MULTI_TARGET" ? `同时攻击 ${tactic.targets} 目标` :
                     tactic?.effect === "MIND_LOCK" ? "全场定身" : tactic?.effect === "TIMED_BLAST" ? "即将引爆" :
-                        tactic?.effect === "DRAGON_POISON" ? "毒伤持续" : tactic && "multiplier" in tactic ?
+                        tactic?.effect === "DRAGON_POISON" ? "毒伤持续" : tactic?.effect === "LAOTANER_CHARGE" ? "村民冲撞" : tactic && "multiplier" in tactic ?
                         `${tactic?.effect === "ATTACK_DAMAGE" ? "伤害" : "攻速"} +${Math.round((tactic.multiplier - 1) * 100)}%` : "";
                 const duration = ` · 还剩 ${seconds}秒`;
                 this.nightStatus.text = this.game.blastAiming ? `点友谊路埋弹 · 再点「${tacticDefinition(BLAST_TACTIC).name}」取消` : ringing && tactic ?

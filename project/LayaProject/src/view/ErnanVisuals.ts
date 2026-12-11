@@ -1,7 +1,8 @@
-import { battleActorScale, projectBattlePoint } from "./BattleProjection";
+import { projectBattlePoint } from "./BattleProjection";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
-import { villageActorScale, type GameLayout } from "./GameLayout";
+import type { GameLayout } from "./GameLayout";
+import { heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
 import { WalkAnimation } from "./WalkAnimation";
@@ -48,7 +49,8 @@ export class ErnanVisuals {
         for (const event of events) if (event.type === "ernanHit" && event.hurt.length)
             this.contact = { event, at: time };
         const active = hero && this.art.ready("night") && (!battle?.outcome || this.contact) ? hero : null;
-        this.body.visible = this.shadow.visible = (day || !!active) && this.art.ready("village");
+        const gateOpacity = this.body.alpha = this.shadow.alpha = heroGateOpacity(layout, active?.position);
+        this.body.visible = this.shadow.visible = (day || !!active) && this.art.ready("village") && gateOpacity > 0;
         this.body.mouseEnabled = this.body.visible && day && pickable;
         if (!this.body.visible) {
             this.walk.reset();
@@ -61,16 +63,17 @@ export class ErnanVisuals {
         const root = ERNAN.spritePrefix + "_" + (mirror ? "right" : direction.toLowerCase());
         const position = contact?.at ?? active?.position;
         const at = position ? projectBattlePoint(layout, position) : this.stroll.position(layout);
-        const scale = position ? battleActorScale(layout, position.y) : villageActorScale(layout, at.y);
+        const { frameScale: scale, multiplier, size } = heroBodyAppearance(layout, at.y, position);
         const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
         const walkFrame = this.walk.frameAt(ERNAN.actorId, { ...at, direction, walking }, root + "_walk", width, layout, time);
         const attack = active && (contact || active.motion === "attack");
         const frame = attack ? this.art.frameId(root + "_attack", contact ? ERNAN.contactSeconds : active.motionSeconds) : walkFrame;
         this.art.applyFrame(this.body, frame, width * scale);
-        this.body.scaleX = mirror ? -1 : 1;
+        this.body.scaleX = mirror ? -multiplier : multiplier;
+        this.body.scaleY = multiplier;
         this.body.pos(at.x, at.y);
-        this.shadow.scale(scale, scale);
-        drawHeroGroundShadow(this.shadow, this.art, frame, at, width * scale, mirror);
+        this.shadow.scale(size, size);
+        drawHeroGroundShadow(this.shadow, this.art, frame, at, width * size, mirror);
         if (day) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
         return [{ id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
             { id: this.body.name, node: this.body, y: at.y }];

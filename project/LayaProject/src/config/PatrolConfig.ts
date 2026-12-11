@@ -6,7 +6,7 @@ export type PatrolMode = typeof PATROL_MODE[keyof typeof PATROL_MODE];
 export const PATROL_SPIN_ACTOR_FRAME = "hd_elite_male_up_idle";
 export const PATROL_CARD_ART = {
     spin: { name: "淡紫儿飞速旋转", icon: PATROL_SPIN_ACTOR_FRAME },
-    rapid: { name: "城门连发", icon: "patrol_rapid_gun" }
+    rapid: { name: "淡紫儿连发", icon: "patrol_rapid_gun" }
 } as const;
 
 /** 新旋甩在到点时直接就位。标记冻结每场的出场时机，已有夜战仍按进出房屋的路径重演。 */
@@ -45,9 +45,9 @@ export const PATROL = {
     squad: { maxActive: 12, damage: 16, speeds: [19, 21.5, 24.5, 27], lanes: [-.30, .30, -.10, .10] },
     // 走过城门前这段逻辑距离后展到目标车道，沿用单人的道路约束。
     spreadDistance: 55,
-    // 城门连发按实际操作秒计时。一级八发，此后每升一级加三发，延长一仓可连射的时间。
+    // 淡紫儿连发按实际操作秒计时。一级八发，此后每升一级加三发，延长一仓可连射的时间。
     rapid: {
-        name: "淡紫儿突突队", capacity: 8, roundsPerLevel: 3, shotsPerSecond: 4, reloadSeconds: 4,
+        name: PATROL_CARD_ART.rapid.name, capacity: 8, roundsPerLevel: 3, shotsPerSecond: 4, reloadSeconds: 4,
         // 每次拉出有效方向后先留半个现实秒瞄准，再开始扣弹。后续扫动沿用本次连射节奏。
         firstShotDelaySeconds: .5,
         // 灵巧队长的整仓补弹由 4 秒减为 3 秒，不改变连射节奏。

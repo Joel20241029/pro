@@ -2,8 +2,11 @@ import { NATIVE_RESOURCE_ROOTS, ResourceStage } from "../config/ResourceConfig";
 import { AssetAttempt, AssetDiagnostics } from "./AssetDiagnostics";
 import type { RankingLogPlatform } from "./RankingDiagnostics";
 import { UnsupportedResourceDevice } from "./ResourcePreparation";
+import { releaseLoadedResource } from "./LoadedResource";
 
 declare const wx: RankingLogPlatform;
+const assetUrl = (stage: ResourceStage, file: string) =>
+    NATIVE_RESOURCE_ROOTS[stage] + "/" + file.replace(/\.(png|jpg)$/, ".ktx");
 
 /** 资源阶段与帧表沿用原合同，微信原生包只用 ASTC 图页。 */
 export class WechatSubpackageResources {
@@ -31,8 +34,7 @@ export class WechatSubpackageResources {
 
     async load(stage: ResourceStage, file: string, options: Laya.ILoadOptions) {
         const image = options.type === Laya.Loader.IMAGE;
-        const relative = image ? file.replace(/\.(png|jpg)$/, ".ktx") : file;
-        const url = NATIVE_RESOURCE_ROOTS[stage] + "/" + relative;
+        const url = assetUrl(stage, file);
         if (options.type === Laya.Loader.JSON) {
             const cached = !options.ignoreCache && Laya.loader.getRes(url, options.type);
             if (cached) return cached;
@@ -47,5 +49,8 @@ export class WechatSubpackageResources {
         return Laya.loader.load(url, image ? { ...options, propertyParams: {
             premultiplyAlpha: false, wrapModeU: Laya.WrapMode.Clamp, wrapModeV: Laya.WrapMode.Clamp
         } } : options);
+    }
+    release(stage: ResourceStage, file: string, resource: unknown) {
+        releaseLoadedResource(assetUrl(stage, file), resource);
     }
 }

@@ -1,5 +1,5 @@
 import { battleActorScale, projectBattlePoint } from "./BattleProjection";
-import { PATROL, PATROL_ACTOR_FRAMES } from "../config/PatrolConfig";
+import { PATROL, PATROL_SPIN_ACTOR_FRAME } from "../config/PatrolConfig";
 import type { BattleSimulation } from "../game/BattleSimulation";
 import type { RoadPoint } from "../game/BattleRoad";
 import { drawPatrolAimArrow, RAPID_ROOF_LIFT, rapidScreenDirection } from "./PatrolThrowCue";
@@ -127,7 +127,7 @@ export class PatrolRapidView {
             const shot = rapid.projectiles[i], { x: ax, y: ay } = projectBattlePoint(layout, shot.at);
             const body = this.bullets[i] ?? (this.bullets[i] = this.root.addChildAt(new Laya.Sprite(), this.root.getChildIndex(this.fx)));
             body.mouseEnabled = false; body.visible = true;
-            const frame = PATROL_ACTOR_FRAMES[shot.index % PATROL_ACTOR_FRAMES.length];
+            const frame = PATROL_SPIN_ACTOR_FRAME;
             this.art.applyFrame(body, frame, this.art.widthForVisibleHeight(frame, WORLD_ART.villageActor.standingHeight) * battleActorScale(layout, shot.at.y));
             body.pivot(body.width*.5,body.height*.53);
             body.pos(ax,ay);

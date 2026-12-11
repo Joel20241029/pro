@@ -116,6 +116,8 @@ if (args.includes('--battle-loot-icons-only')) {
 }
 // 已逐帧定稿的小怪沿用正式配方中的透明母片和原怪物映射。
 const approved = JSON.parse(fs.readFileSync(path.join(root, 'source/asset_recipe.json')));
+assets.push(...approved.assets.filter(asset => asset.mapping === 'tower-ammo'));
+animations.push(...approved.animations.animations.filter(animation => animation.mapping === 'tower-ammo'));
 const approvedEnemyFrameIds = new Set();
 for (const kind of ['enemy_raider', 'enemy_runner', 'enemy_armored', 'enemy_boar', 'enemy_disruptor', 'enemy_chief', 'enemy_button_rabbit']) {
     const authoredClips = approved.animations.animations.filter(a => a.mapping === kind);
@@ -157,10 +159,10 @@ for (const [index, name] of iconCells.entries()) {
         pivot: { x: 48, y: 96 }, fitHeight: 96, fitWidth: 96, cropRight: name === 'wood' ? 3 : undefined });
 }
 for (const [index, id] of detailCells.entries()) {
-    if (id.startsWith('emote_')) continue; // 对话共用民房气泡，原始美术稿留档，六张旧表情停止出包。
+    if (!id || id.startsWith('emote_')) continue; // 对话共用民房气泡，原始美术稿留档，六张旧表情停止出包。
     const source = generated('environment/details');
     importImage({ id, source, crop: cell(source, 4, 3, index), category: id.startsWith('deco') ? 'decorations' : 'effects',
-        bundle: ['fx_arrow', 'fx_stone', 'fx_ice'].includes(id) ? 'battle' : id.startsWith('deco') ? 'base' : 'characters', width: 128, pivot: { x: 64, y: 128 }, fitHeight: 128, fitWidth: 128 });
+        bundle: id.startsWith('deco') ? 'base' : 'characters', width: 128, pivot: { x: 64, y: 128 }, fitHeight: 128, fitWidth: 128 });
 }
 for (const spec of panelCells) {
     importImage({ ...spec, source: generated('ui/bright_skins'), category: 'ui/panels', width: 256,

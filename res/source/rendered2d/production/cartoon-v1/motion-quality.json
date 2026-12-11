@@ -8,7 +8,6 @@
   },
   "impactSources": {
     "fx_impact_arrow": 320,
-    "fx_tower_stone_impact": 320, "fx_tower_frost_impact": 320,
     "fx_rage_hit": 128, "fx_hit": 128
   }
 }

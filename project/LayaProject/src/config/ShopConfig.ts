@@ -1,5 +1,5 @@
 import { CARD_DRAW } from "./CardDrawConfig";
-import { TOWER_AMMO, TowerKind } from "./DefenseConfig";
+import { AMMO_SUPPLY, TOWER_AMMO, type PaidAmmo } from "./DefenseConfig";
 import { PATROL } from "./PatrolConfig";
 import { BATTLE_BALANCE } from "./BattleBalanceConfig";
 
@@ -17,7 +17,9 @@ export function nightRewardWithDice(baseCoins: number, roll: number | undefined)
 }
 /** 道具 ID 用于独立背包存档。下架时只移除 SHOP_PRODUCTS 中的引用，保留已有道具定义。 */
 export const ITEMS = {
-    ice_ammo: { name: TOWER_AMMO.SLOW.name, description: "永久解锁，可在石炮塔中装配", icon: TOWER_AMMO.SLOW.icon },
+    ice_ammo: { name: TOWER_AMMO.SLOW.name, description: `爆开黏液减速。每组可供全村石炮塔使用 ${AMMO_SUPPLY.pack} 场。`, icon: TOWER_AMMO.SLOW.icon },
+    bamboo_ammo: { name: TOWER_AMMO.PIERCE.name, description: `直线贯穿最多 3 只怪物。每组可用 ${AMMO_SUPPLY.pack} 场。`, icon: TOWER_AMMO.PIERCE.icon },
+    pea_ammo: { name: TOWER_AMMO.PEA.name, description: `每轮有 20% 概率连发 3 枚。每组可用 ${AMMO_SUPPLY.pack} 场。`, icon: TOWER_AMMO.PEA.icon },
     gate_kit: { name: "修门工具", description: "使用后修复一次城门耐久", icon: "icon_build" },
     patrol_ration: { name: "靓哥的底线", description: `下次使用「${PATROL.spin.name}」出战时，砸地伤害 +${Math.round((BATTLE_BALANCE.patrol.spin.ration - 1) * 100)}%`, icon: "icon_liang_briefs" },
     liang_indulgence: { name: "靓哥的放纵", description: `下次使用「${PATROL.spin.name}」出战时，砸地半径 +${Math.round((BATTLE_BALANCE.patrol.spin.wideImpact - 1) * 100)}%`, icon: "icon_liang_bra" },
@@ -50,7 +52,9 @@ export const LIANG_INDULGENCE = {
 } as const;
 export type PatrolItemId = typeof PATROL_RATION.id | typeof LIANG_INDULGENCE.id;
 
-/** 每村购买一次，直接解锁所有塔的装配资格。 */
-export const ICE_AMMO_OFFER = { id: "ice_ammo", ammo: "SLOW", coins: BATTLE_BALANCE.economy.iceUnlock } as const;
+/** 每种弹药按独立售价补给，首次补给同时开放全村装配资格。 */
+export const ICE_AMMO_OFFER = { id: "ice_ammo", ammo: "SLOW", coins: BATTLE_BALANCE.economy.ammoUnlock.SLOW } as const;
+export const BAMBOO_AMMO_OFFER = { id: "bamboo_ammo", ammo: "PIERCE", coins: BATTLE_BALANCE.economy.ammoUnlock.PIERCE } as const;
+export const PEA_AMMO_OFFER = { id: "pea_ammo", ammo: "PEA", coins: BATTLE_BALANCE.economy.ammoUnlock.PEA } as const;
 /** 按商品上架顺序陈列，详情显示配置的传闻。道具下架后，背包仍按 ITEMS 识别。 */
-export const SHOP_PRODUCTS: readonly { readonly id: ItemId; readonly coins: number; readonly ammo?: TowerKind; readonly lore?: string }[] = [LIANG_ESSENCE, PATROL_RATION, LIANG_INDULGENCE, YUEXIU_DICE, ICE_AMMO_OFFER];
+export const SHOP_PRODUCTS: readonly { readonly id: ItemId; readonly coins: number; readonly ammo?: PaidAmmo; readonly lore?: string }[] = [LIANG_ESSENCE, PATROL_RATION, LIANG_INDULGENCE, YUEXIU_DICE, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER];

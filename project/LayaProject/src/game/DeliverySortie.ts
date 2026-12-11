@@ -4,7 +4,7 @@ import type { FieldContact, FieldOrder } from "./HeroScheduler";
 import { HERO_TUNING, ZHAO, ZHAO_SLOW_RETURN, ZHAO_OUTLET_RETURN, type ZhaoReturnMode } from "../config/ZhaoHeroConfig";
 import { heroBaseDamage } from "../config/HeroTeamConfig";
 import { ENEMIES } from "../config/EnemyConfig";
-import { DELIVERY_EXPRESS, DELIVERY_HERO as C, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
+import { DELIVERY_EXPRESS, DELIVERY_HERO as C, DELIVERY_PATROL_HUNT, DELIVERY_ROAD_CENTER_PARKING, type DeliveryParkingRule } from "../config/DeliveryHeroConfig";
 import { RULE } from "../config/RuleConfig";
 import { WAVE_RHYTHM, heroPressureAction, straightHeroDamage, straightHeroEffects, usesSustainedCombat, type HeroCombatMode, type WaveRhythm } from "../config/DefenseConfig";
 import type { Enemy } from "./BattleSimulation";
@@ -141,13 +141,17 @@ export class DeliverySortie {
         readonly gravity = false, private readonly returnMode?: ZhaoReturnMode, private readonly team?: HeroTour,
         private readonly road: BattleRoad = legacyRoad, private readonly intense: HeroCombatMode = false, fightScale = 1,
         private readonly parkOnce = false, private readonly movement = 1, private readonly skillClock?: HeroSkillClock,
-        private readonly uniformWalkSpeed?: number, readonly deliveryExpress = false, roadsideParking = false) {
+        private readonly uniformWalkSpeed?: number, readonly deliveryExpress = false, parkingRule?: DeliveryParkingRule,
+        startsAtGate = false) {
         this.mouth = road.pointAt(road.length);
         this.roadHead = road.pointAt(0);
         const stop = road.pointAt(road.length - C.parkingLead);
-        const edge = road.roadFootprintBounds(stop.y, { halfWidth: 0, back: 0, front: 0 });
-        this.parkedAt = { x: edge.left - C.roadShoulder, y: stop.y };
-        if (roadsideParking) this.fieldArrivalAt = this.parkedAt;
+        if (parkingRule === DELIVERY_ROAD_CENTER_PARKING) this.parkedAt = stop;
+        else {
+            const edge = road.roadFootprintBounds(stop.y, { halfWidth: 0, back: 0, front: 0 });
+            this.parkedAt = { x: edge.left - C.roadShoulder, y: stop.y };
+        }
+        if (parkingRule) this.fieldArrivalAt = this.parkedAt;
         const base = gravity ? { ...C.solo, ...ZHAO } : solo ? C.solo : C;
         const tuned = straightHeroEffects(intense), action = heroPressureAction(intense);
         const rules = tuned && !gravity ? { ...base, splashTargets: base.splashTargets + tuned.deliveryExtraTargets,
@@ -156,7 +160,7 @@ export class DeliverySortie {
             radius: rules.radius * (!gravity && action ? action.deliveryRadius : 1) * (deliveryExpress ? DELIVERY_EXPRESS.radiusScale : 1),
             fightSeconds: (team?.fightSeconds ?? rules.fightSeconds) * fightScale,
             restSeconds: team?.restSeconds ?? rules.restSeconds };
-        this.start = gravity ? { x: turn.x, y: home.y } : home;
+        this.start = startsAtGate ? this.mouth : gravity ? { x: turn.x, y: home.y } : home;
         this.position = { ...this.start };
         this.flightTime = gravity ? ZHAO.flightSeconds : intense === WAVE_RHYTHM.cardTuned ? C.cardFlightSeconds : C.flightSeconds;
         this.roaming = Boolean(patrol);

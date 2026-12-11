@@ -28,7 +28,7 @@ export const battleLootIconCells = [
     'boxers', 'chili', 'bra', 'wig', 'stockings', 'heels', 'leather_pants', 'eye_mask', 'chrysanthemum', 'tissue', 'quail_eggs'
 ];
 export const detailCells = [
-    'fx_arrow', 'fx_stone', 'fx_ice', 'fx_hearts',
+    null, null, null, 'fx_hearts',
     'emote_happy', 'emote_proud', 'emote_sleepy', 'emote_peaceful',
     'emote_loving', 'emote_curious', 'deco_pear_pair', 'deco_blossom_ivory'
 ];

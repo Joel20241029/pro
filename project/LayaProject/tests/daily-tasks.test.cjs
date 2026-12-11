@@ -12,6 +12,8 @@ const { claimDailyTask, dailyTaskStatus, dailyTasksClaimable, validDailyTaskDay 
 const { SaveStore } = read('storage/SaveStore');
 const { GameSession } = read('game/GameSession');
 const { gateCapacity } = read('game/Growth');
+const { HERO_CARDS, HERO_CARD_ROSTER } = read('config/HeroCardConfig');
+const { grantTestHeroes, prepareTestOpening, setTestWave } = read('game/TestTools');
 
 const today = '2026-11-18', tomorrow = '2026-11-19';
 function village(seed = 42) {
@@ -32,6 +34,10 @@ function savedSession(s) {
     store.inspect(); store.prepare(s); store.commit();
     const open = () => { const game = new GameSession(new SaveStore(port), () => date); game.load(); return game; };
     return { open, port, next: () => date = tomorrow };
+}
+function advanceToTaskDate(game, date) {
+    for (let frame = 0; frame < 1500 && game.state.dailyTasks?.date !== date; frame++) game.update(.05);
+    assert.equal(game.state.dailyTasks?.date, date);
 }
 test('three entrances open at 1, 3 and 6; existing scores qualify on loaded saves', () => {
     assert.equal(Object.keys(TASK_GOALS).length, 22);
@@ -205,8 +211,7 @@ test('a failed claim retries the exact save candidate even at midnight; no old r
     f.next(); f.port.write=write; game.retry();
     assert.equal(game.state.coins,50); assert.equal(game.villageItems.backpack().items.gate_kit,1);
     assert(game.state.dailyTasks.tasks[0].claimed);
-    game.update(.05);
-    assert.equal(game.state.dailyTasks.date,tomorrow);
+    advanceToTaskDate(game, tomorrow);
     const reopened=f.open(); reopened.claimTask('win',today);
     assert.equal(reopened.state.coins,50); assert.equal(reopened.villageItems.backpack().items.gate_kit,1);
     assert.match(reopened.error,/已刷新/);
@@ -215,8 +220,7 @@ test('midnight refreshes an existing village; a restart clears all tasks until t
     const s=attach(village(),[{kind:'win',progress:1,claimed:true},{kind:'repair',progress:1}]);
     const f=savedSession(s), game=f.open();
     assert.deepEqual(game.state.dailyTasks,s.dailyTasks);
-    game.pause('CHOICE'); f.next(); game.update(.05);
-    assert.equal(game.state.dailyTasks.date,tomorrow);
+    game.pause('CHOICE'); f.next(); advanceToTaskDate(game, tomorrow);
     assert(game.state.dailyTasks.tasks.every(t=>!t.claimed&&t.progress===0));
     assert.equal(f.open().state.dailyTasks.date,tomorrow);
     game.newVillage();
@@ -226,12 +230,68 @@ test('midnight refreshes an existing village; a restart clears all tasks until t
 });
 test('legacy saves may omit daily data; malformed rewards, dates and duplicate tasks fail validation', () => {
     const old=savedSession(village());
-    assert.equal(old.open().state.dailyTasks.date,today);
+    advanceToTaskDate(old.open(), today);
     const s=attach(village(),[{kind:'win',progress:1}]);
     for(const corrupt of [
         d=>d.date='2026-02-30', d=>d.tasks[0].reward=9, d=>d.tasks.push(d.tasks[0]), d=>d.tasks[0].progress=2,
         d=>d.tasks[0].reward='unknown', d=>d.tasks[0].kind='toString', d=>{d.tasks[0].kind='equipped'; d.tasks[0].tactic='unknown';}
     ]) {
         const record=clone(s.dailyTasks); corrupt(record); assert(!validDailyTaskDay(record));
+    }
+});
+
+test('a long win recap saves and reloads before any new-date task forecast runs', () => {
+    const state = createGame(42);
+    prepareTestOpening(state);
+    setTestWave(state, 60);
+    grantTestHeroes(state);
+    for (const { actorId } of HERO_CARD_ROSTER.slice(0, 12)) {
+        const hero = state.heroCards.living[actorId];
+        hero.years = 1;
+        hero.lived = HERO_CARDS.startingYears - 1;
+    }
+    state.people.find(person => person.adult).nights = 1;
+    attach(state, [{ kind: 'win' }]);
+    applyCommand(state, { type: 'NIGHT' });
+    const f = savedSession(state), game = f.open(), battle = game.battle;
+    const pad = battle.road.pads.find((_, index) => battle.base.towers[index].operator);
+    let progress = 0, closest = Infinity;
+    for (let i = 0; i < battle.road.length; i++) {
+        const point = battle.road.pointAt(i), distance = Math.hypot(point.x - pad.x, point.y - pad.y);
+        if (distance < closest) { closest = distance; progress = i; }
+    }
+    battle.cursor = battle.base.wave.entries.length;
+    battle.enemies = [{ seq: 1, kind: 'enemy_raider', hp: 1, appearanceSeed: 0, progress, road: battle.road,
+        walkDistance: 0, speed: 0, slow: 0, slowTicks: 0, born: 0, summoned: 0 }];
+    f.next();
+    let forecastSteps = 0;
+    const step = BattleSimulation.prototype.step;
+    BattleSimulation.prototype.step = function (...args) {
+        if (this !== battle) forecastSteps++;
+        return step.apply(this, args);
+    };
+    try {
+        game.update(.05);
+        assert.equal(battle.outcome, 'WIN');
+        assert.equal(game.state.completed, 60);
+        assert.equal(game.state.phase, 'DAWN');
+        assert.match(game.state.summary, /寿终/);
+        assert(game.state.summary.length >= 300);
+        assert.equal(f.open().state.summary, game.state.summary);
+        game.command({ type: 'CHOOSE', value: 'decline' });
+        assert.equal(game.state.phase, 'DAY');
+        assert.equal(game.state.dailyTasks.date, today);
+        assert.equal(forecastSteps, 0);
+        const expected = clone(game.state);
+        prepareDailyTasks(expected, tomorrow);
+        forecastSteps = 0;
+        game.update(.05);
+        assert(forecastSteps > 0 && forecastSteps <= 96);
+        assert.equal(game.state.dailyTasks.date, today);
+        advanceToTaskDate(game, tomorrow);
+        assert.deepEqual(game.state.dailyTasks, expected.dailyTasks);
+        assert.deepEqual(f.open().state.dailyTasks, expected.dailyTasks);
+    } finally {
+        BattleSimulation.prototype.step = step;
     }
 });

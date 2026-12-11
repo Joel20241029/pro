@@ -4,7 +4,7 @@ const read = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
 const { HERO_CARDS } = read('config/HeroCardConfig');
 const { HERO, SONGLEI } = read('config/HeroConfig');
 const { ZHOUBO } = read('config/ZhouboHeroConfig');
-const { heroEffectsUnlocked, heroInfoUnlocked } = read('game/HeroCollection');
+const { heroCardCost, heroCardPool, heroCardSpendReady, heroEffectsUnlocked, heroInfoUnlocked } = read('game/HeroCollection');
 const { DELIVERY_HERO } = read('config/DeliveryHeroConfig');
 const { LIANG_ESSENCE } = read('config/ShopConfig');
 const { CARD_DRAW } = read('config/CardDrawConfig');
@@ -19,6 +19,30 @@ const { createLegacyHeroVillage } = require('./helpers/legacy-hero-village.cjs')
 const id = HERO.actorId;
 const starter = { type: 'DRAW_CARDS', size: 1, starter: true, previousSerial: 0 };
 const combine = { type: 'SPEND_HERO_CARDS', id, stars: 0, generation: 0 };
+
+test('activity heroes cost six to combine and one extra per upgrade, independent of the shop unlock', () => {
+    const s = createGame(12);
+    for (const actor of HERO_CARDS.eventHeroes.ids) {
+        assert(!heroCardPool(23).some(hero => hero.actorId === actor));
+        assert(heroCardPool(24).some(hero => hero.actorId === actor));
+        assert.equal(heroCardCost(actor, 0), 6);
+        assert.equal(heroCardCost(actor, 1), 3);
+        assert.equal(heroCardCost(actor, 2), 4);
+        const first = {...combine,id:actor};
+        s.heroCards.cards[actor] = 5;
+        assert(!heroCardSpendReady(s, actor));
+        assert.throws(() => applyCommand(s, first), /同名英雄卡不足/);
+        s.heroCards.cards[actor]++;
+        applyCommand(s, first);
+        assert.equal(s.heroCards.cards[actor], 0);
+        s.heroCards.cards[actor] = 3;
+        applyCommand(s, {...first, stars:1, generation:1});
+        assert.equal(s.heroCards.living[actor].stars, 2);
+        assert.equal(s.heroCards.cards[actor], 0);
+    }
+    assert.equal(heroCardCost(id, 0), 4);
+    assert.equal(heroCardCost(id, 1), 2);
+});
 
 function fixture(state) {
     const items = new Map();

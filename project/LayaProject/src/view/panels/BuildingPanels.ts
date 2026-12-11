@@ -1,5 +1,6 @@
 import { FACTORY_NAME, nightPace } from "../../config/RuleConfig";
-import { STARTER_AMMO, TOWER_AMMO, TOWER_BUILD_COINS } from "../../config/DefenseConfig";
+import { isPaidAmmo, STARTER_AMMO, TOWER_AMMO, TOWER_BUILD_COINS } from "../../config/DefenseConfig";
+import { ammoRemaining } from "../../game/AmmoSupply";
 import { towerStats } from "../../game/TowerStats";
 import { selectedPatrolMode } from "../../game/PatrolSkills";
 import { patrolCost } from "../../game/PatrolRules";
@@ -154,7 +155,7 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
         ctx.ui.label(profile, `第 ${index + 1} 塔位`, profileTextX, 20, 310, 24, C.muted, false, 39);
         ctx.ui.label(profile, equipped ? `${amount(tower.level)} 级` : "建造石炮塔", profileTextX, 66, 318, 38, C.ink, true, 64);
         if (!equipped) {
-            ctx.ui.label(profile, "初始弹药 · 弓箭", 258, 133, 310, 26, C.ink, false, 46);
+            ctx.ui.label(profile, "初始弹药 · 樱桃弹", 258, 133, 310, 26, C.ink, false, 46);
             ctx.ui.coinCost(profile, s, { coins: TOWER_BUILD_COINS }, 257, 185, 200, 48);
             const button = ctx.ui.centerButton(box, "建造石炮塔", 382, () => ctx.open({ type: "towerConfirm", index, back: p,
                 towerChange: { from: null, level: tower.level, to: STARTER_AMMO[0] } }), C.gold, hints.build, UI.action.width, 68);
@@ -164,7 +165,13 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
         const ammo = TOWER_AMMO[equipped];
         const ammoRow = card(box, 283, 76);
         ctx.ui.image(ammoRow, ammo.icon, 17, 10, 56);
-        ctx.ui.label(ammoRow, `${ammo.name} · ${state.ammoLevels[equipped]} 级`, 91, 10, 320, 29, C.ink, true, 56);
+        const showSupply = isPaidAmmo(equipped) && (day || s.night?.ammoSpent !== undefined);
+        ctx.ui.label(ammoRow, `${ammo.name} · ${state.ammoLevels[equipped]} 级`, 91, showSupply ? 5 : 10, 320, 29, C.ink, true, showSupply ? 37 : 56);
+        if (showSupply) {
+            const remaining = ammoRemaining(s, equipped);
+            const supply = remaining ? `剩余 ${remaining} 场` : day ? "已用完" : "本场仍可用";
+            ctx.ui.label(ammoRow, supply, 91, 42, 320, 23, remaining || !day ? C.green : C.red, true, 27);
+        }
         ctx.ui.button(ammoRow, day ? "换弹" : "查看弹药", 421, 12, 143,
             () => ctx.open({ type: "towerAmmo", index, id: equipped, back: p }), C.muted, 52);
         if (hints.ammo) ctx.ui.cellActionBadge(ammoRow, "TowerAmmoActionHint");
@@ -200,15 +207,24 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
     const selectedHints = towerAmmoActionHints(state, selected, blocked);
     if (p.type === "ammoUpgrade") {
         const cost = upgradeCost("AMMO", level);
-        const box = ctx.modal("升级弹药", "", false, { width: UI.panelWidth, height: 425 });
+        const current = towerStats(state, selected, tower.level, operator).damage;
+        const upgraded = { ...state, ammoLevels: { ...state.ammoLevels, [selected]: level + 1 } };
+        const next = towerStats(upgraded, selected, tower.level, operator).damage;
+        const before = Math.floor(current), after = Math.floor(next), gain = after - before;
+        const footer = gain ? 370 : 400;
+        const box = ctx.modal("升级弹药", "", false, { width: UI.panelWidth, height: footer + 99 });
         ctx.ui.image(box, ammo.icon, 63, 123, 92);
         ctx.ui.label(box, `${ammo.name}  ${level} → ${level + 1} 级`, 184, 119, 435, 32, C.ink, true, 52);
         ctx.ui.label(box, "全村使用此弹药的塔同步提升", 184, 173, 435, 25, C.muted, false, 50);
-        ctx.ui.coinCost(box, s, cost, 120, 235, 420, 50);
+        ctx.ui.label(box, `本塔单发伤害  ${amount(before)} → ${amount(after)}${gain ? `（+${amount(gain)}）` : ""}`,
+            UI.inset, 225, UI.contentWidth, 29, gain ? C.green : C.ink, true, 44).align = "center";
+        if (!gain) ctx.ui.label(box, `取整前伤害 +${Number((next - current).toFixed(2))}`,
+            UI.inset, 269, UI.contentWidth, 24, C.muted, false, 30).align = "center";
+        ctx.ui.coinCost(box, s, cost, 120, footer - 91, 420, 50);
         const reason = upgradeUnavailableReason(s, cost);
-        if (reason) ctx.ui.costReason(box, reason, UI.inset, 282, UI.contentWidth, 36, 23);
-        ctx.ui.button(box, "取消", 91, 326, 191, () => ctx.open(p.back!, true), C.muted, 60);
-        const confirm = ctx.ui.button(box, "确认升级", 328, 326, 242, () => {
+        if (reason) ctx.ui.costReason(box, reason, UI.inset, footer - 44, UI.contentWidth, 36, 23);
+        ctx.ui.button(box, "取消", 91, footer, 191, () => ctx.open(p.back!, true), C.muted, 60);
+        const confirm = ctx.ui.button(box, "确认升级", 328, footer, 242, () => {
             if (ctx.current !== p || ctx.game.saves.pending) return;
             p.pendingChoice = { accepted: next => next.ammoLevels[selected] === level + 1, back: p.back! };
             ctx.send({ type: "UPGRADE_AMMO", kind: selected, level });
@@ -246,7 +262,10 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
         const title = ctx.ui.label(face, `${item.name} · ${amount(state.ammoLevels[kind])} 级`, 137, 18, copyWidth, 29, C.ink, true, 43);
         const effect = ctx.ui.label(face, item.effect, 137, 65, copyWidth, 24, C.muted, false, 36);
         for (const text of [title, effect]) { text.wordWrap = false; text.overflow = Laya.Text.SHRINK; }
-        if (equippedHere) ctx.ui.label(face, "✓ 已装备", 137, 104, copyWidth, 22, C.green, true, 25);
+        const remaining = isPaidAmmo(kind) && (day || s.night?.ammoSpent !== undefined) ? ammoRemaining(s, kind) : undefined;
+        const supply = remaining === undefined ? "" : remaining ? `剩余 ${remaining} 场` : !day && equippedHere ? "本场仍可用" : "已用完";
+        const status = [equippedHere ? "✓ 已装备" : "", supply].filter(Boolean).join(" · ");
+        if (status) ctx.ui.label(face, status, 137, 104, copyWidth, 22, remaining === 0 && (day || !equippedHere) ? C.red : C.green, true, 25).overflow = Laya.Text.SHRINK;
         if (day) {
             ctx.ui.button(tile, "升级" + item.name, actionX, equippedHere ? 43 : 77, 154,
                 () => ctx.open({ type: "ammoUpgrade", index, id: kind, back: p }), equippedHere ? C.gold : C.muted, 50, !blocked);

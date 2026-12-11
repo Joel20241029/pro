@@ -44,6 +44,20 @@ function setup(){
  const music=new WechatMusic(()=>calls.problems++);
  return{music,calls,tracks,events};
 }
+test('returning to the village releases only combat audio and starts it again on demand', () => {
+    const { music, calls, tracks } = setup();
+    music.setEnabled(true); music.interact(); music.click();
+    music.setBattle(true); music.setPatrolFlight(true);
+    music.setBattle(false); music.releaseNightSounds(); music.releaseNightSounds();
+    assert.equal(calls.created, 3);
+    assert.equal(calls.destroy, 1);
+    tracks[2].error({ errMsg: 'late flight callback' });
+    assert.equal(calls.problems, 0);
+    music.setBattle(true); music.setPatrolFlight(true);
+    assert.equal(calls.created, 4);
+    music.destroy();
+    assert.equal(calls.destroy, 4);
+});
 test('hero draw sounds use the music setting and stop when the draw is skipped, left, or suspended', () => {
  const {music,tracks,calls,events}=setup();
  music.heroDrawSound('flush');

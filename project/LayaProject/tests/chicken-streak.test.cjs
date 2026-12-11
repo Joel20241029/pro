@@ -9,10 +9,11 @@ const { createGame } = require(path.join(build, 'game/VillageRules.js'));
 const { prepareTestOpening, setTestWave } = require(path.join(build, 'game/TestTools.js'));
 const { validateState } = require(path.join(build, 'storage/StateValidation.js'));
 
-function village(completed) {
+function village(completed, streak) {
     const state = createGame(13);
     prepareTestOpening(state);
     setTestWave(state, completed + 1);
+    if (streak) state.chickenStreak = streak;
     const values = new Map();
     let fail = false;
     const port = {
@@ -76,7 +77,7 @@ test('chicken streak unlocks for the current village and stores the original ran
     assert.equal(game.state.coins, coins);
 });
 
-test('victories and shown progress persist, and wallet credit and claim are committed together once', () => {
+test('victories persist, and a successful card roll and coin reward commit together once after retry', t => {
     const { open, failWrites } = village(event.unlockWaves);
     let game = open();
     join(game, .99999);
@@ -93,15 +94,31 @@ test('victories and shown progress persist, and wallet credit and claim are comm
     }
     const coins = game.state.coins;
     const streak = game.state.chickenStreak;
+    const random = t.mock.method(Math, 'random', () => .49);
     failWrites(true);
     game.claimChickenStreak(streak);
     assert.equal(game.state.coins, coins);
+    assert.equal(game.state.heroCards.cards[event.bonus.hero], undefined);
+    assert.equal(game.saves.pending.state.heroCards.cards[event.bonus.hero], 1);
     assert.deepEqual(open().state.chickenStreak, streak);
     failWrites(false);
     game.retry();
     game.claimChickenStreak(streak);
     assert.equal(open().state.chickenStreak, undefined);
     assert.equal(open().state.coins, coins + event.maximumTarget * event.coinsPerWave);
+    assert.equal(open().state.heroCards.cards[event.bonus.hero], 1);
+    assert.equal(random.mock.calls.length, 1);
+});
+
+test('a terminal chest can pay only coins at the card chance cutoff', t => {
+    const target = event.minimumTarget, streak = { target, wins: target, shown: target };
+    const { open } = village(event.unlockWaves + target, streak);
+    const game = open(), coins = game.state.coins;
+    t.mock.method(Math, 'random', () => .5);
+    game.claimChickenStreak(game.state.chickenStreak);
+    assert.equal(open().state.coins, coins + target * event.coinsPerWave);
+    assert.equal(open().state.heroCards.cards[event.bonus.hero], undefined);
+    assert.equal(open().state.chickenStreak, undefined);
 });
 
 test('same-wave restart preserves progress, retreat clears the attempt, and a new village relocks', () => {

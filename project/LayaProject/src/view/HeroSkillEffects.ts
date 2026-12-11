@@ -4,6 +4,7 @@ import { NIGHT_PACE, RULE } from "../config/RuleConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import { enemyPoint, type RoadPoint } from "../game/BattleRoad";
 import type { GameLayout } from "./GameLayout";
+import { heroAttachedScale } from "./HeroWorldAppearance";
 import type { WalkDirection } from "./VillagerAppearance";
 import type { WorldItem } from "./WorldInteraction";
 
@@ -82,7 +83,7 @@ export class HeroSkillEffects {
             } else {
                 const heavy = impact.kind === "heavy", facing = FACING[impact.direction!];
                 const arc: number[] = [], r = (heavy ? 40 : 31) * (1 + .5 * t) * scale;
-                const y = ground - (heavy ? 22 : 19) * scale;
+                const y = ground - (heavy ? 22 : 19) * heroAttachedScale(layout, impact.at);
                 for (let point = 0; point <= 8; point++) {
                     const angle = facing + (point / 8 - .5) * (heavy ? 2 : 1.65) + (t - .4) * .55;
                     arc.push(Math.cos(angle) * r, Math.sin(angle) * r * .67);

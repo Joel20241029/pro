@@ -19,6 +19,18 @@ const blend = (from: number, to: number, t: number) => from + (to - from) * t;
 const depth = (y: number) => Math.max(0, Math.min(1, (y - SPREAD_STRAIGHT_ENTRY_Y) / (wallY - SPREAD_STRAIGHT_ENTRY_Y)));
 const villageBlend = (y: number) => Math.max(0, Math.min(1, (y - LAYOUT.referenceGate) / (BATTLE_PERSPECTIVE.villageBlendEnd - LAYOUT.referenceGate)));
 
+/** 六塔土路的画面分段。沿入口到触门线的进深向外放宽两岸，既形成浅弯，又让原行军带落在土路内。 */
+const TERRAIN_SHOULDERS = [
+    { at: 0, left: 0, right: 0 },
+    { at: .16, left: -20, right: 0 },
+    { at: .43, left: 0, right: 35 },
+    { at: .65, left: -17, right: 11 },
+    { at: .83, left: -12, right: 0 },
+    { at: .94, left: 0, right: 0 },
+] as const;
+/** 原图中远离路沿的植被列。只在路肩与这两列之间分摊位移，外侧景物沿用原投影。 */
+const TERRAIN_GRASS_ANCHORS = [160, LAYOUT.width - 160] as const;
+
 function roadHalf(y: number) {
     const half = blend(BATTLE_PERSPECTIVE.farWidth, BATTLE_PERSPECTIVE.nearWidth, depth(y)) / 2;
     return blend(half, originalHalf, villageBlend(y));
@@ -69,7 +81,7 @@ export function drawBattleCircle(graphics: Laya.Graphics, layout: GameLayout, at
     graphics.drawCircle(x, y, radius, fill, line, width);
 }
 
-/** 原地表按同一横向映射投影。先在道路边缘切开，再沿纵向分段以贴合墙后过渡。 */
+/** 原地表按透视投影，再调整六塔土路的画面路肩。村内、城门接缝和动态物件沿用原投影。 */
 export function drawBattleGround(graphics: Laya.Graphics, layout: GameLayout, texture: Laya.Texture,
     y0: number, y1: number, v0: number, v1: number, tint: string) {
     if (y1 <= y0) return;
@@ -79,18 +91,31 @@ export function drawBattleGround(graphics: Laya.Graphics, layout: GameLayout, te
             [uv[0], v0, uv[2], v0, uv[4], v1, uv[6], v1]);
         return;
     }
-    const edges = [0, left, right, width], columns = edges.length;
+    const [leftGrass, rightGrass] = TERRAIN_GRASS_ANCHORS;
+    const edges = [0, leftGrass, left, right, rightGrass, width], columns = edges.length;
     const vertices: number[] = [], uvs: number[] = [], indices: number[] = [];
     const slices = BATTLE_PERSPECTIVE.terrainSlices;
-    const breaks = [SPREAD_STRAIGHT_ENTRY_Y, wallY, BATTLE_PERSPECTIVE.villageBlendEnd]
+    const shoulderRows = TERRAIN_SHOULDERS.map(({ at }) => blend(SPREAD_STRAIGHT_ENTRY_Y, wallY, at));
+    const breaks = [...shoulderRows, wallY, BATTLE_PERSPECTIVE.villageBlendEnd]
         .map(y => layout.worldY(y)).filter(y => y > y0 && y < y1);
     const rows = [...new Set([...Array.from({ length: slices + 1 }, (_, i) => blend(y0, y1, i / slices)), ...breaks])]
         .sort((a, b) => a - b);
     for (const [row, y] of rows.entries()) {
         const t = (y - y0) / (y1 - y0), referenceY = layout.referenceY(y);
+        const progress = depth(referenceY);
+        const next = TERRAIN_SHOULDERS.findIndex(point => point.at > progress);
+        let leftEdge = 0, rightEdge = 0;
+        if (next > 0) {
+            const from = TERRAIN_SHOULDERS[next - 1], to = TERRAIN_SHOULDERS[next];
+            const p = (progress - from.at) / (to.at - from.at), eased = p * p * (3 - 2 * p);
+            leftEdge = blend(from.left, to.left, eased);
+            rightEdge = blend(from.right, to.right, eased);
+        }
         for (let column = 0; column < columns; column++) {
-            vertices.push(battleScreenX(layout, edges[column], referenceY), y);
-            uvs.push(blend(uv[0], uv[2], edges[column] / width), blend(v0, v1, t));
+            const x = edges[column];
+            const offset = x === left ? leftEdge : x === right ? rightEdge : 0;
+            vertices.push(battleScreenX(layout, x, referenceY) + offset, y);
+            uvs.push(blend(uv[0], uv[2], x / width), blend(v0, v1, t));
             if (row < rows.length - 1 && column < columns - 1) {
                 const i = row * columns + column;
                 indices.push(i, i + 1, i + columns + 1, i, i + columns + 1, i + columns);

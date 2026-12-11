@@ -8,6 +8,7 @@ export interface PreparationState { phase: PreparationPhase; progress: number; s
 export interface ResourcePort {
     download?(stage: ResourceStage, progress: (value: number) => void, attempt?: AssetAttempt): Promise<void>;
     decode(stage: ResourceStage): Promise<void>;
+    release?(stage: ResourceStage): void;
 }
 
 /** 每阶段共用唯一任务。普通进度由当前进度条读取，状态切换才通知界面。 */
@@ -24,6 +25,16 @@ export class ResourcePreparation {
     constructor(private port: ResourcePort, private diagnostics?: AssetDiagnostics) {}
 
     ready(stage: ResourceStage) { return this.states[stage].phase === "READY"; }
+
+    releaseNight(): boolean {
+        const state = this.states.night;
+        if (this.disposed || this.tasks.has("night") || state.phase !== "READY" || !this.port.release) return false;
+        this.port.release("night");
+        Object.assign(state, { phase: "IDLE", progress: 0, slow: false, error: "" });
+        this.quiet.night = 0;
+        // 只有无守夜消费者的村庄才调用释放，避免在回收时多做一次全界面重绘。
+        return true;
+    }
 
     ensure(stage: ResourceStage): Promise<boolean> {
         if (this.disposed) return Promise.resolve(false);

@@ -1,7 +1,7 @@
-import { FEEDBACK, TOWER_IMPACT, TOWER_IMPACT_SCALE } from "./config/FeedbackConfig";
+import { FEEDBACK, SHARED_HIT } from "./config/FeedbackConfig";
 import { Enemy } from "../game/BattleSimulation";
 import { EnemyKind } from "../config/EnemyConfig";
-import { SpriteFrames } from "./SpriteFrames";
+import { drawTintedFrame, SpriteFrames } from "./SpriteFrames";
 import { ENEMY_LOOKS, type EnemyArtKind } from "./config/EnemyVisualConfig";
 import { SPICED_TOWER_FLASH } from "./CombatPresentation";
 import { DRAGON_POISON } from "../config/TacticConfig";
@@ -42,8 +42,6 @@ export function enemyImpactLift(art: SpriteFrames, enemy: Enemy, action?: EnemyA
     const bodyY = frame.y + (bounds.trimOffset.y + bounds.rect.h * BODY_CONTACT_RATIO) * definition.canvas / bounds.sourceSize.h;
     return (definition.foot.y - bodyY) * scale;
 }
-const ROTATED_QUAD = new Uint16Array([0, 1, 2, 0, 2, 3]);
-const rotatedMeshes = new WeakMap<Laya.Texture, Map<string, { vertices: Float32Array; uv: Float32Array }>>();
 /** 一个敌人一个复用容器；阴影和帧序列共用源画布、脚底与父变换。
  * 每个池位只在换帧/换身份时重绘，绝不逐步创建纹理或滤镜。
  */
@@ -52,7 +50,7 @@ export class EnemyVisuals {
     private body = new Laya.Sprite();
     private mark?: Laya.Sprite;
     private poisonMark?: Laya.Sprite;
-    private frostMark?: Laya.Sprite;
+    private okraSlowMark?: Laya.Sprite;
     private patrolImpact?: Laya.Sprite;
     private heroImpact?: Laya.Sprite;
     private spiceMark?: Laya.Sprite;
@@ -68,7 +66,7 @@ export class EnemyVisuals {
         this.body.name = "EnemyBody"; this.body.mouseEnabled = false;
         node.addChild(this.body);
     }
-    draw(kind: EnemyKind, seed: number, walkDistance: number, mirror: boolean, flashing = false, death?: { scaleY: number; alpha: number }, shake = 0, mindTime?: number, poisoned = false, frosted = false, patrolImpactAge?: number, patrolAir?: { lift: number; degrees: number; ceiling?: { nominal: number; space: number } }, heroImpactAge?: number, electric?: { paralyzed: boolean; age?: number }, spiced = false,
+    draw(kind: EnemyKind, seed: number, walkDistance: number, mirror: boolean, flashing = false, death?: { scaleY: number; alpha: number }, shake = 0, mindTime?: number, poisoned = false, okraSlowed = false, patrolImpactAge?: number, patrolAir?: { lift: number; degrees: number; ceiling?: { nominal: number; space: number } }, heroImpactAge?: number, electric?: { paralyzed: boolean; age?: number }, spiced = false,
         zhaiyi?: { stenchTime?: number; weakened: boolean }, deliverySlow = false, spiceFlashAge?: number, depthScale = 1, action?: EnemyActionPose) {
         const artKind = action?.art ?? kind;
         const definition = this.art.enemyLayouts[artKind], look = ENEMY_LOOKS[artKind];
@@ -106,7 +104,7 @@ export class EnemyVisuals {
         } else if (this.lizardDust) this.lizardDust.visible = false;
         const stenchTime = death ? undefined : zhaiyi?.stenchTime, weakened = !death && zhaiyi?.weakened === true;
         const zhaiyiCount = Number(weakened);
-        const statusCount = Number(mindTime !== undefined) + Number(frosted) + Number(poisoned) + Number(electric?.paralyzed === true) + Number(spiced) + zhaiyiCount;
+        const statusCount = Number(mindTime !== undefined) + Number(okraSlowed) + Number(poisoned) + Number(electric?.paralyzed === true) + Number(spiced) + zhaiyiCount;
         const statusStep = FEEDBACK.enemyStatus.spacing / (mirror ? -scale : scale);
         const bounds = statusCount || patrolImpactAge !== undefined || patrolAir ||
             heroImpactAge !== undefined || electric?.age !== undefined || spiceFlashAge !== undefined
@@ -166,21 +164,21 @@ export class EnemyVisuals {
             this.mark.scale((mirror ? -1 : 1) / scale, 1 / scale);
             this.mark.rotation = Math.sin(phase) * 12;
         } else if (this.mark) this.mark.visible = false;
-        if (frosted) {
-            if (!this.frostMark) {
-                this.frostMark = new Laya.Sprite();
-                this.frostMark.name = "FrostMark";
-                this.frostMark.mouseEnabled = false;
-                const { size, alpha } = FEEDBACK.frostMark;
-                this.art.applyFrame(this.frostMark, "icon_slow", size);
-                this.frostMark.pivot(size / 2, this.frostMark.height / 2);
-                this.frostMark.alpha = alpha;
-                this.node.addChild(this.frostMark);
+        if (okraSlowed) {
+            if (!this.okraSlowMark) {
+                this.okraSlowMark = new Laya.Sprite();
+                this.okraSlowMark.name = "OkraSlowMark";
+                this.okraSlowMark.mouseEnabled = false;
+                const { size, alpha, frame } = FEEDBACK.okraSlowMark;
+                this.art.applyFrame(this.okraSlowMark, frame, size);
+                this.okraSlowMark.pivot(size / 2, this.okraSlowMark.height / 2);
+                this.okraSlowMark.alpha = alpha;
+                this.node.addChild(this.okraSlowMark);
             }
-            this.frostMark.visible = true;
-            this.frostMark.pos(statusX + Number(mindTime !== undefined) * statusStep, statusY);
-            this.frostMark.scale((mirror ? -1 : 1) / scale, 1 / scale);
-        } else if (this.frostMark) this.frostMark.visible = false;
+            this.okraSlowMark.visible = true;
+            this.okraSlowMark.pos(statusX + Number(mindTime !== undefined) * statusStep, statusY);
+            this.okraSlowMark.scale((mirror ? -1 : 1) / scale, 1 / scale);
+        } else if (this.okraSlowMark) this.okraSlowMark.visible = false;
         if (poisoned) {
             const { size } = FEEDBACK.poisonMark;
             if (!this.poisonMark) {
@@ -192,7 +190,7 @@ export class EnemyVisuals {
                 this.node.addChild(this.poisonMark);
             }
             this.poisonMark.visible = true;
-            this.poisonMark.pos(statusX + (Number(mindTime !== undefined) + Number(frosted)) * statusStep, statusY + size / 2 / scale);
+            this.poisonMark.pos(statusX + (Number(mindTime !== undefined) + Number(okraSlowed)) * statusStep, statusY + size / 2 / scale);
             this.poisonMark.scale((mirror ? -1 : 1) / scale, 1 / scale);
         } else if (this.poisonMark) this.poisonMark.visible = false;
         if (electric?.paralyzed) {
@@ -301,7 +299,7 @@ export class EnemyVisuals {
             const impact = this.patrolImpact;
             const hit = FEEDBACK.patrolHit, progress = patrolImpactAge / hit.seconds;
             this.art.applyFrame(impact, this.art.frameId("fx_impact_arrow", progress * FEEDBACK.impact.frameCount / FEEDBACK.impact.fps),
-                TOWER_IMPACT.ARROW.size * hit.frameSizeScale);
+                SHARED_HIT.size * hit.frameSizeScale);
             // 落点随身体抖动和压扁，命中帧本身维持屏幕比例。
             impact.pos(definition.foot.x + bodyShift, impactY - lift);
             impact.scale((mirror ? -1 : 1) / scale, 1 / (scale * (death?.scaleY ?? 1)));
@@ -314,8 +312,8 @@ export class EnemyVisuals {
                 this.heroImpact.mouseEnabled = false;
                 this.node.addChild(this.heroImpact);
             }
-            const impact = this.heroImpact, squash = death?.scaleY ?? 1, arrow = TOWER_IMPACT.ARROW;
-            this.art.applyFrame(impact, this.art.frameId(arrow.clip, heroImpactAge), arrow.size * TOWER_IMPACT_SCALE);
+            const impact = this.heroImpact, squash = death?.scaleY ?? 1, shared = SHARED_HIT;
+            this.art.applyFrame(impact, this.art.frameId(shared.clip, heroImpactAge), shared.size * shared.scale);
             impact.pos(definition.foot.x + bodyShift, impactY - lift);
             impact.scale((mirror ? -1 : 1) / scale, 1 / (scale * squash));
             impact.visible = true;
@@ -329,33 +327,7 @@ export class EnemyVisuals {
         // 固定底层阴影与身体同根，drawTexture 恢复裁边，阴影不参与受击红闪。
         const shadow = definition.shadow;
         this.node.graphics.drawTexture(this.art.get(shadow.frame), shadow.x, shadow.y, shadow.width, shadow.height, null, shadow.alpha);
-        this.drawPart(frame.body, frame.x, frame.y, canvas, canvas, flashing ? FEEDBACK.flashColor : "#ffffff");
-    }
-    /** 只对旋转帧显式提交 UV，保持未旋转帧原有的批处理方式。 */
-    private drawPart(id: string, x: number, y: number, width: number, height: number, tint: string) {
-        const texture = this.art.get(id), graphics = this.body.graphics;
-        if (!texture.rotate) {
-            graphics.drawImage(texture, x, y, width, height, tint);
-            return;
-        }
-        let bySize = rotatedMeshes.get(texture);
-        if (!bySize) {
-            bySize = new Map();
-            rotatedMeshes.set(texture, bySize);
-        }
-        const size = `${width}:${height}`;
-        let mesh = bySize.get(size);
-        if (!mesh) {
-            const scaleX = width / texture.sourceWidth, scaleY = height / texture.sourceHeight;
-            const left = texture.offsetX * scaleX, top = texture.offsetY * scaleY;
-            const right = left + texture.width * scaleX, bottom = top + texture.height * scaleY;
-            mesh = {
-                vertices: new Float32Array([left, top, right, top, right, bottom, left, bottom]),
-                uv: new Float32Array(texture.uv)
-            };
-            bySize.set(size, mesh);
-        }
-        graphics.drawTriangles(texture, x, y, mesh.vertices, mesh.uv, ROTATED_QUAD, null, 1, tint);
+        drawTintedFrame(this.body.graphics, this.art.get(frame.body), frame.x, frame.y, canvas, canvas, flashing ? FEEDBACK.flashColor : "#ffffff");
     }
 
 }

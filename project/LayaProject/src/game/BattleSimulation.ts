@@ -1,3 +1,7 @@
+import { HandaSortie, type HandaHit } from "./HandaSortie";
+import { isPaidAmmo, STARTER_AMMO } from "../config/DefenseConfig";
+import { ammoRemaining } from "./AmmoSupply";
+import { HANDA } from "../config/HandaHeroConfig";
 import { MENGZHAOYI, MENGZHAOYI_TOTEM, validMengzhaoyiTotemRule } from "../config/MengzhaoyiHeroConfig";
 import { isBattleLootRule } from "../config/BattleLootConfig";
 import { BattleLoot } from "./BattleLoot";
@@ -20,8 +24,8 @@ import { ZhaiyiSortie, zhaiyiDamage, type ZhaiyiHit, type ZhaiyiAura } from "./Z
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { ErnanSortie, ernanDamage, spiced, type ErnanHit } from "./ErnanSortie";
 import { HERO_BALANCE, ZHAO } from "../config/ZhaoHeroConfig";
-import { appearanceSeed, APPEARANCE_DOMAIN } from "./EnemySeed";
-import { COMBAT, EXPANDED_DEFENSE, expandedOrdinaryHealth, FIXED_NIGHT, isDenseWave, REINFORCED_NIGHT, HERO_PRESSURE, heroCombatMode, heroPressureAction, heroPressureScales, straightHeroEffects, type HeroCombatMode, usesFixedNightStats, usesHeroPressure, usesSlowSiege, usesSustainedCombat, usesWallApproach, slowSiegeHealth, sustainedCombatHealth, wallApproachHealth, WAVE, WAVE_RHYTHM, HIGH_HEALTH_NIGHT_SCALE, DOUBLE_HEALTH_NIGHT_SCALE, INCREASED_HEALTH_NIGHT_SCALE } from "../config/DefenseConfig";
+import { appearanceSeed, APPEARANCE_DOMAIN, BATTLE_LIGHTING } from "./EnemySeed";
+import { BAMBOO_PIERCE, PEA_BURST, COMBAT, EXPANDED_DEFENSE, expandedOrdinaryHealth, FIXED_NIGHT, isDenseWave, REINFORCED_NIGHT, HERO_PRESSURE, heroCombatMode, heroPressureAction, heroPressureScales, straightHeroEffects, type HeroCombatMode, usesFixedNightStats, usesHeroPressure, usesSlowSiege, usesSustainedCombat, usesWallApproach, slowSiegeHealth, sustainedCombatHealth, wallApproachHealth, WAVE, WAVE_RHYTHM, HIGH_HEALTH_NIGHT_SCALE, DOUBLE_HEALTH_NIGHT_SCALE, INCREASED_HEALTH_NIGHT_SCALE } from "../config/DefenseConfig";
 import { BUTTON_RABBIT_KIND, ENDLESS_ENEMY_HEALTH, endlessEnemyMaxHp, FIXED_ENEMY_MOTION, FLOATFACE_BOSS, HEAVY_ORDINARY, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, QUICK_ENEMY_SPEED, REDUCED_ENEMY_MOVEMENT, SNAIL_TAUNT, STUMP_BOSS, TRACTOR_BOSS } from "../config/EnemyConfig";
 import { NanlouToss, type NanlouBossState } from "./NanlouToss";
 import { PrincessCharm, type PrincessCast } from "./PrincessCharm";
@@ -33,7 +37,7 @@ import { PATROL } from "../config/PatrolConfig";
 import { HERO, HERO_UNIFIED_WALK, SONGLEI } from "../config/HeroConfig";
 import { HERO_SKILLS, isHeroSkillRules, songleiChainChance, type HeroSkillClock } from "../config/HeroSkillConfig";
 import { CARD_ERBAI_INTERVAL, HERO_FIELD, HERO_SKILL_TACTICS, HERO_TEAM, REBALANCED_ERBAI_INTERVAL, continuousHeroField, tacticalHeroField } from "../config/HeroTeamConfig";
-import { DELIVERY_EXPRESS, DELIVERY_HERO, DELIVERY_PATROL_HUNT, DELIVERY_ROADSIDE_PARKING } from "../config/DeliveryHeroConfig";
+import { DELIVERY_EXPRESS, DELIVERY_GATE_ENTRY, DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import { towerStats } from "./TowerStats";
 import { CARD_BATTLE_BALANCE, BATTLE_BALANCE, balanceAtNight } from "../config/BattleBalanceConfig";
 import { ENEMIES, EnemyKind, RULE, TowerKind } from "./GameConfig";
@@ -48,7 +52,8 @@ import type { FieldThreat } from "./FieldThreat";
 import { assignOperator, person } from "./VillageRules";
 import { waveDifficulty } from "./WaveDifficulty";
 import { enemyPower, levelPower } from "./Growth";
-import { PERCENT_TACTIC_DAMAGE, TacticDefinition, tacticCooldownTicks, tacticDefinition, tacticEffects } from "../config/TacticConfig";
+import { laotanerChargeTicks, PERCENT_TACTIC_DAMAGE, TacticDefinition, tacticCooldownTicks, tacticDefinition, tacticEffects } from "../config/TacticConfig";
+import { LaotanerCharge, type LaotanerHit } from "./LaotanerCharge";
 import { Patrol, PatrolTarget, type PatrolCollision } from "./Patrol";
 import { HeroSortie, heroStrikeDamage, HeroHit, HeroTarget, paralyzed, type ZhizhuoWhirlEvent } from "./HeroSortie";
 import { zhaoAirborne, zhaoReturnProgress, zhaoDamage, type ZhaoEvent, DeliverySortie, deliveryDamage, deliveryEnemySlow, DeliveryEvent } from "./DeliverySortie";
@@ -108,15 +113,46 @@ export interface Shot {
     tick: number;
     /** 发射当步的伤害强化快照；仅供弹体与命中表现，技能结束不能改写在途攻击。 */
     empowered: boolean;
+    /** 春笋的逻辑终点和实际接触点比例随发射冻结；后续怪物移动不会改变弹道。 */
+    bamboo?: { end: RoadPoint; contacts: { seq: number; fraction: number }[] };
+    /** 只标记一轮三连发的第一枚，用于按轮统计任务。 */
+    peaBurst?: true;
+    /** 连发失去锁定目标时保留原瞄点，弹体没有命中表现。 */
+    missed?: true;
+}
+
+interface PeaVolley {
+    next: number;
+    spacing: number;
+    remaining: number;
+    damage: number;
+    range: number;
+    empowered: boolean;
+    aims: { seq: number; at: RoadPoint; lost: boolean }[];
+}
+
+function bambooPath(from: RoadPoint, center: RoadPoint, target: Enemy, candidates: readonly Enemy[], range: number) {
+    const dx = center.x - from.x, dy = center.y - from.y, first = Math.hypot(dx, dy);
+    if (first === 0) return { end: center, hits: [{ enemy: target, fraction: 1 }] };
+    const x = dx / first, y = dy / first, limit = Math.min(range, first + BAMBOO_PIERCE.afterFirst);
+    const others = candidates.filter(enemy => enemy !== target).map(enemy => {
+        const foot = enemyPoint(enemy), left = foot.x - from.x, top = foot.y - from.y;
+        return { enemy, along: left * x + top * y, off: Math.abs(top * x - left * y) };
+    }).filter(hit => hit.along > first && hit.along <= limit && hit.off <= BAMBOO_PIERCE.halfWidth)
+        .sort((a, b) => a.along - b.along || a.enemy.seq - b.enemy.seq)
+        .slice(0, BAMBOO_PIERCE.damage.length - 1);
+    const end = others.length === BAMBOO_PIERCE.damage.length - 1 ? others[others.length - 1].along : limit;
+    return { end: { x: from.x + x * end, y: from.y + y * end },
+        hits: [{ enemy: target, fraction: first / end }, ...others.map(hit => ({ enemy: hit.enemy, fraction: hit.along / end }))] };
 }
 /** 只读表现事件：快照不参与伤害、索敌或存档；每步由 GameSession 收集。 */
-export type CombatFeedback = { type: "shot"; shot: Shot; target: number; hurt: Enemy[]; slowed?: number[] } |
+export type CombatFeedback = LaotanerHit | { type: "shot"; shot: Shot; target: number; hurt: Enemy[]; slowed?: number[] } |
     { type: "gate"; enemy: Enemy; blocked: boolean; shielded?: true; tick: number; x: number; y: number } |
     { type: "blast"; at: RoadPoint; hurt: Enemy[]; tick: number } |
     { type: "poison"; hurt: Enemy[] } |
     { type: "patrolLanding"; at: RoadPoint; actor: number; tick: number; radius: number } |
     ({ type: "heroHit"; tick: number; actorId?: HeroChoice } & HeroHit) | ZhizhuoWhirlEvent |
-    DeliveryEvent | ZhaoEvent | ErnanHit | ZhaiyiHit | ZhaiyiAura | ErbaiHit | ErbaiSwing | XuchaoHit | LonglongHit | ZhouboHit | ZhouboBurn | MingboHit | MengzhaoyiHit |
+    DeliveryEvent | ZhaoEvent | ErnanHit | ZhaiyiHit | ZhaiyiAura | ErbaiHit | ErbaiSwing | XuchaoHit | LonglongHit | ZhouboHit | ZhouboBurn | MingboHit | MengzhaoyiHit | HandaHit |
     ({ type: "patrol"; tick: number } & PatrolCollision);
 export class BattleSimulation {
     readonly base: GameState;
@@ -136,6 +172,7 @@ export class BattleSimulation {
     gate: number;
     private readonly personal = new Map<string, { uses: number; readyAt: number }>();
     bellTicks = 0;
+    laotaner: LaotanerCharge | null = null;
     readonly patrol: Patrol | null;
     readonly hero: HeroSortie | null;
     readonly songLei: HeroSortie | null;
@@ -148,6 +185,7 @@ export class BattleSimulation {
     readonly longlong: LonglongSortie | null;
     readonly zhoubo: ZhouboSortie | null;
     readonly mingbo: MingboSortie | null;
+    readonly handa: HandaSortie | null;
     readonly mengzhaoyi: MengzhaoyiSortie | null;
     private readonly totemAllies: Pick<FieldActor, "position" | "fieldMoveScale">[] = [];
     readonly dance: HeroDance | null;
@@ -165,6 +203,7 @@ export class BattleSimulation {
     private cursor = 0;
     private seq = 0;
     private charge: number[];
+    private peaVolleys = new Map<number, PeaVolley>();
     private readonly entranceRandom?: SeededRandom;
     private readonly ordinaryHealthScale: number;
     readonly scheduler: HeroScheduler | HeroFieldDirector | null;
@@ -197,6 +236,11 @@ export class BattleSimulation {
             throw new Error("缺少已保存的战前状态");
         if (isBattleLootRule(state.night.lootRules)) this.loot = new BattleLoot(state, state.night.lootRules);
         this.base = clone(state);
+        const spent = state.night.ammoSpent;
+        if (spent) for (const tower of this.base.towers) {
+            const kind = tower.kind;
+            if (isPaidAmmo(kind) && !spent.includes(kind) && ammoRemaining(state, kind) === 0) tower.kind = STARTER_AMMO[0];
+        }
         this.normalPace = nightPace(state.night);
         if (state.night.lizardChargeRules === LIZARD_CHARGE.rule) this.lizardChargeTicks = {
             windup: Math.round(LIZARD_CHARGE.windupSeconds * this.normalPace / RULE.step),
@@ -273,7 +317,7 @@ export class BattleSimulation {
                 (deliveryExpress ? DELIVERY_EXPRESS.damage : deliveryDamage(state.day, state.wave.rhythm, modern, balanced)), modern,
                 night.deliveryPatrol, false, undefined, tour(DELIVERY_HERO.actorId), this.road, intense, fightScale,
                 continuousHeroField(night.heroFieldRules), heroMovement, skillClock, uniformWalkSpeed, deliveryExpress,
-                night.deliveryRoadside === DELIVERY_ROADSIDE_PARKING) : null;
+                night.deliveryRoadside, night.deliveryGateEntry === DELIVERY_GATE_ENTRY) : null;
         this.zhao = hasHero(ZHAO.actorId)
             ? new DeliverySortie(night.heroAttack?.[ZHAO.actorId] ?? zhaoDamage(state.day, state.wave.rhythm),
                 true, DELIVERY_PATROL_HUNT, true, night.zhaoReturn, tour(ZHAO.actorId), this.road, intense, fightScale, false, heroMovement,
@@ -325,6 +369,11 @@ export class BattleSimulation {
             !night.heroAttack?.[MENGZHAOYI.actorId] || uniformWalkSpeed === undefined)) throw new Error("缺少孟昭易图腾的战前快照");
         this.mengzhaoyi = hasHero(MENGZHAOYI.actorId) ? new MengzhaoyiSortie(night.heroAttack![MENGZHAOYI.actorId]!,
             this.road, state.rng.world, state.day, this.normalPace, uniformWalkSpeed!, night.mengzhaoyiTotem) : null;
+        if (hasHero(HANDA.actorId) && (night.handa !== HANDA.rule || !night.mapLighting ||
+            night.heroFieldRules !== HERO_FIELD.skillTacticsRules || night.paceRules !== NIGHT_PACE.rules ||
+            !night.heroAttack?.[HANDA.actorId] || uniformWalkSpeed === undefined)) throw new Error("缺少韩达的昼夜快照");
+        this.handa = hasHero(HANDA.actorId) ? new HandaSortie(night.heroAttack![HANDA.actorId]!,
+            night.mapLighting === BATTLE_LIGHTING.day, this.road, uniformWalkSpeed!, this.normalPace) : null;
         const zhoubo = this.zhoubo;
         const teamBoost: HeroAttackBoostSource | undefined = zhoubo?.advanceSupport ? { at: tick => {
             const base = this.dance?.at(tick) ?? BASE_HERO_COMBAT;
@@ -332,7 +381,7 @@ export class BattleSimulation {
             return attackAuraBonusPercent ? { ...base, attackAuraBonusPercent } : base;
         } } : this.dance ?? undefined;
         if (teamBoost) {
-            for (const actor of [this.hero, this.songLei, this.ernan, this.erbai, this.zhaiyi, this.delivery, this.zhao, this.xuchao, this.mingbo]) {
+            for (const actor of [this.hero, this.songLei, this.ernan, this.erbai, this.zhaiyi, this.delivery, this.zhao, this.xuchao, this.mingbo, this.handa]) {
                 if (actor) actor.teamBoost = teamBoost;
             }
             if (this.xuchao) this.xuchao.summonFieldActor.teamBoost = teamBoost;
@@ -342,7 +391,7 @@ export class BattleSimulation {
             this.mengzhaoyi.teamBoost = teamBoost;
             const buff = MENGZHAOYI_TOTEM.buff;
             for (const actor of [this.hero, this.songLei, this.ernan, this.erbai, this.zhaiyi, this.delivery, this.zhao,
-                this.xuchao, this.longlong, this.zhoubo, this.mingbo, this.mengzhaoyi]) {
+                this.xuchao, this.longlong, this.zhoubo, this.mingbo, this.mengzhaoyi, this.handa]) {
                 if (!actor) continue;
                 this.totemAllies.push(actor);
                 const previous = actor === zhoubo ? this.dance : actor.teamBoost;
@@ -359,7 +408,8 @@ export class BattleSimulation {
                 const actor = id === DELIVERY_HERO.actorId ? this.delivery : id === ZHAO.actorId ? this.zhao :
                     id === ERNAN.actorId ? this.ernan : id === ZHAIYI.actorId ? this.zhaiyi : id === ERBAI.actorId ? this.erbai : id === XUCHAO.actorId ? this.xuchao :
                     id === LONGLONG.actorId ? this.longlong : id === ZHOUBO.actorId ? this.zhoubo :
-                    id === MINGBO.actorId ? this.mingbo : id === MENGZHAOYI.actorId ? this.mengzhaoyi : this.meleeHero(id);
+                    id === MINGBO.actorId ? this.mingbo : id === MENGZHAOYI.actorId ? this.mengzhaoyi :
+                    id === HANDA.actorId ? this.handa : this.meleeHero(id);
                 return [id, actor!] as [HeroChoice, FieldActor];
             });
             this.scheduler = tacticalHeroField(night.heroFieldRules)
@@ -427,6 +477,10 @@ export class BattleSimulation {
         this.personal.set(id, { uses: (this.personal.get(id)?.uses ?? 0) + 1, readyAt: this.tick + tacticCooldownTicks(tactic, this.normalPace) });
         this.bellTicks = tactic.ticks;
         if (this.tactic?.effect === "TIMED_BLAST") this.blastAt = { ...at! };
+        if (tactic.effect === "LAOTANER_CHARGE") {
+            this.laotaner = new LaotanerCharge(this.road, this.tick, this.normalPace);
+            this.bellTicks = laotanerChargeTicks(this.road.length, this.normalPace);
+        }
         if (tactic.effect === "DRAGON_POISON") {
             this.poison = { targets: new Map(), extraSeconds: 0 };
             for (const enemy of this.enemies) if (this.canHitEnemy(enemy)) this.infect(enemy.seq);
@@ -563,7 +617,9 @@ export class BattleSimulation {
             const stats = towerStats(this.base, tower.kind, tower.level, person(this.base, tower.operator));
             // 再等一发时用当前塔的状态。过战技结束点按无攻速战技估算。
             const gain = RULE.step * this.towerChargeSpeed(at, stats.speed, through) / stats.interval;
-            const first = this.tick + Math.max(0, Math.ceil((1 - this.charge[index]) / gain) - 1);
+            const pea = this.peaVolleys.get(index);
+            const chargeStart = pea ? pea.next + (pea.remaining - 1) * pea.spacing + 1 : this.tick;
+            const first = chargeStart + Math.max(0, Math.ceil((1 - this.charge[index]) / gain) - 1);
             const cadence = Math.max(1, Math.ceil(1 / gain));
             const arrival = first + Math.max(0, Math.ceil((from - first) / cadence)) * cadence;
             for (let step = arrival; step <= through && step < arrival + cadence * HERO_SKILL_TACTICS.usefulTowerHits; step += cadence) {
@@ -574,6 +630,30 @@ export class BattleSimulation {
         }
         return hits;
     }
+    private towerHit(enemy: Enemy, baseDamage: number, towerDamageScale: number, towerAuraBonus: number) {
+        const spiceMultiplier = this.strengthenedHeroSkills ? 1 + HERO_SKILLS.ernan.damageBonus / 100
+            : straightHeroEffects(this.heroCombat)?.spiceMultiplier ?? ERNAN.spice.multiplier;
+        const damage = baseDamage * (spiced(enemy, this.tick) ? spiceMultiplier : 1) * towerDamageScale;
+        enemy.hp -= Math.max(1, Math.floor(towerAuraBonus ? damage * (100 + towerAuraBonus) / 100 : damage));
+    }
+
+    private firePeas(tower: number, at: RoadPoint, volley: PeaVolley, towerDamageScale: number, towerAuraBonus: number, burstStart: boolean) {
+        for (const [index, aim] of volley.aims.entries()) {
+            const enemy = aim.lost ? undefined : this.enemies.find(target => target.seq === aim.seq);
+            const point = enemy && this.canHitEnemy(enemy) ? enemyPoint(enemy) : undefined;
+            const hit = !!point && Math.hypot(point.x - at.x, point.y - at.y) <= volley.range;
+            if (hit) {
+                aim.at = point!;
+                this.towerHit(enemy!, volley.damage, towerDamageScale, towerAuraBonus);
+            } else aim.lost = true;
+            const shot: Shot = { tower, ...aim.at, kind: "PEA", tick: this.tick, empowered: volley.empowered,
+                ...(burstStart && index === 0 ? { peaBurst: true } : {}), ...(!hit ? { missed: true } : {}) };
+            this.towerHasFired = true;
+            this.shots.push(shot);
+            this.feedback.push({ type: "shot", shot, target: aim.seq, hurt: hit ? [{ ...enemy! }] : [] });
+        }
+    }
+
     reassign(index: number, id: string | null) { assignOperator(this.base, index, id); }
     private spawn(kind: EnemyKind, progress: number, seed: number, fixedLane?: number) {
         const rabbit = kind === BUTTON_RABBIT_KIND;
@@ -677,7 +757,7 @@ export class BattleSimulation {
         const existingSlow = new Set(this.enemies.filter(e => e.slowTicks > 0).map(e => e.seq));
         const refreshed = new Set<number>();
         const frozen = this.mindLocked;
-        const traceEnemies = this.patrol?.rapid?.needsTargets;
+        const traceEnemies = !!this.laotaner || this.patrol?.rapid?.needsTargets;
         const traces: EnemyRoadStep[] = [];
         const patrolTargets: PatrolTarget[] = [];
         const heroTargets: HeroTarget[] = [];
@@ -738,6 +818,10 @@ export class BattleSimulation {
             this.feedback.push({ type: "patrol", tick: this.tick, ...hit });
         const landing = this.patrol?.spin?.landing;
         if (landing) this.feedback.push({ type: "patrolLanding", tick: this.tick, ...landing });
+        if (this.laotaner) {
+            this.feedback.push(...this.laotaner.advance(this.tick, traces));
+            if (this.laotaner.finished) { this.laotaner = null; this.bellTicks = 0; }
+        }
         const coverage = (target: HeroTarget) => this.road.pads.reduce((count, pad, i) => {
             const tower = this.base.towers[i];
             if (!tower.kind || !tower.operator) return count;
@@ -762,7 +846,7 @@ export class BattleSimulation {
                 ...(director.skillTactics ? {
                     towerHits: (threat: FieldThreat, from: number, through: number) => this.towerOpportunities(threat, from, through),
                     playerImpacts: (threats: Iterable<FieldThreat>) => this.scheduledTacticDamage(threats),
-                    playerChanged: this.feedback.some(event => event.type === "patrol" || event.type === "zhaoFall" || event.type === "mengzhaoyiHit"),
+                    playerChanged: this.feedback.some(event => event.type === "patrol" || event.type === "zhaoFall" || event.type === "mengzhaoyiHit" || event.type === "laotanerHit"),
                     tacticStamp: `${this.bellTicks > 0 ? this.tactic?.id : ""}/${this.operators.join(",")}${charm || face ? "/" + active.filter(held).join(",") : ""}`,
                 } : {}) });
         }
@@ -820,6 +904,7 @@ export class BattleSimulation {
         }
         const eggHit = this.mengzhaoyi?.advance(this.tick, heroTargets, orderFor(MENGZHAOYI.actorId));
         if (eggHit) this.feedback.push(eggHit);
+        if (this.handa) this.feedback.push(...this.handa.advance(this.tick, heroTargets, orderFor(HANDA.actorId)));
         // 读引爆这一战斗步的真实足点；同一步内先结算爆炸，再处理仍活着的触门敌人。
         if (this.blastAt && this.bellTicks === 1) this.detonate(this.blastAt);
         let poisonedKills = this.tickPoison();
@@ -843,10 +928,19 @@ export class BattleSimulation {
         const towerDamageScale = this.tractorRumble?.at(this.tick) ? (100 - TRACTOR_BOSS.towerReduction) / 100 : 1;
         this.updateSnailTaunts();
         for (let i = 0; i < this.road.pads.length; i++) {
-            const tower = this.base.towers[i];
+            const tower = this.base.towers[i], at = this.road.pads[i], queuedPeas = this.peaVolleys.get(i);
+            if (queuedPeas) {
+                if (this.tick >= queuedPeas.next) {
+                    this.firePeas(i, at, queuedPeas, towerDamageScale, towerAuraBonus, false);
+                    queuedPeas.remaining--;
+                    if (queuedPeas.remaining === 0) this.peaVolleys.delete(i);
+                    else queuedPeas.next += queuedPeas.spacing;
+                }
+                continue; // 已开火的连发射完再恢复充能。
+            }
             if (!tower.kind || !tower.operator)
                 continue;
-            const p = person(this.base, tower.operator), at = this.road.pads[i];
+            const p = person(this.base, tower.operator);
             const distance = (e: Enemy) => { const pos = enemyPoint(e); return Math.hypot(pos.x - at.x, pos.y - at.y); };
             const stats = towerStats(this.base, tower.kind, tower.level, p);
             const speed = this.towerChargeSpeed(at, stats.speed, this.tick);
@@ -868,30 +962,41 @@ export class BattleSimulation {
                 if (rank > 0) candidates.unshift(candidates.splice(rank, 1)[0]);
             }
             const targets = candidates.slice(0, this.bellTicks > 0 && this.tactic?.effect === "MULTI_TARGET" ? this.tactic.targets : 1);
+            const empowered = this.bellTicks > 0 && this.tactic?.effect === "ATTACK_DAMAGE";
+            const tacticDamage = this.bellTicks > 0 && this.tactic?.effect === "ATTACK_DAMAGE" ? this.tactic.multiplier : 1;
+            if (tower.kind === "PEA") {
+                const roll = appearanceSeed(PEA_BURST.seedDomain, this.base.rng.world, this.base.run, this.base.day, i, this.tick);
+                const burst = roll % PEA_BURST.chanceScale < PEA_BURST.chance;
+                const spacing = Math.max(1, Math.round(PEA_BURST.normalSeconds * this.normalPace / RULE.step));
+                const pea: PeaVolley = { next: this.tick + spacing, spacing, remaining: PEA_BURST.rounds - 1, range,
+                    damage: stats.damage * tacticDamage, empowered,
+                    aims: targets.map(target => ({ seq: target.seq, at: enemyPoint(target), lost: false })) };
+                this.firePeas(i, at, pea, towerDamageScale, towerAuraBonus, burst);
+                if (burst) this.peaVolleys.set(i, pea);
+                continue;
+            }
             // 同轮齐射先冻结主目标和覆盖范围；不得因第一发击杀而漏发、补选或改变后续落点。
             const volley = targets.map(target => {
                 const center = enemyPoint(target);
-                const nearby = tower.kind === "ARROW" ? [] : this.enemies.filter(e => {
+                const nearby = stats.splash === 0 ? [] : this.enemies.filter(e => {
                     if (!this.canHitEnemy(e)) return false;
                     const pos = enemyPoint(e);
                     return Math.hypot(pos.x - center.x, pos.y - center.y) <= stats.splash;
                 });
-                return { target, center, nearby };
+                return { target, center, nearby, bamboo: tower.kind === "PIERCE" ? bambooPath(at, center, target, candidates, range) : undefined };
             });
-            const empowered = this.bellTicks > 0 && this.tactic?.effect === "ATTACK_DAMAGE";
-            const tacticDamage = this.bellTicks > 0 && this.tactic?.effect === "ATTACK_DAMAGE" ? this.tactic.multiplier : 1;
             const claimed = new Set<Enemy>();
-            for (const { target, center, nearby } of volley) {
+            for (const { target, center, nearby, bamboo } of volley) {
                 // 石塔只在本塔本轮去重；各主目标预留给自己的弹体，致死/红闪反馈才与实际落点一致。
-                const hurt = tower.kind === "STONE" ? nearby.filter(e => {
+                // 一炮管三家照常冻结三个主目标。每发春笋独立贯穿，重叠弹道可重复命中存活的怪。
+                const contacts = bamboo?.hits.map((hit, index) => ({ ...hit, index })).filter(hit => this.canHitEnemy(hit.enemy));
+                const hurt = contacts ? contacts.map(hit => hit.enemy) : tower.kind === "STONE" ? nearby.filter(e => {
                     if (claimed.has(e) || e !== target && targets.includes(e)) return false;
                     claimed.add(e); return true;
                 }) : [target];
-                for (const e of hurt) {
-                    const spiceMultiplier = this.strengthenedHeroSkills ? 1 + HERO_SKILLS.ernan.damageBonus / 100
-                        : straightHeroEffects(this.heroCombat)?.spiceMultiplier ?? ERNAN.spice.multiplier;
-                    const damage = stats.damage * tacticDamage * (spiced(e, this.tick) ? spiceMultiplier : 1) * towerDamageScale;
-                    e.hp -= Math.max(1, Math.floor(towerAuraBonus ? damage * (100 + towerAuraBonus) / 100 : damage));
+                for (const [index, e] of hurt.entries()) {
+                    const share = contacts ? BAMBOO_PIERCE.damage[contacts[index].index] : 1;
+                    this.towerHit(e, stats.damage * share * tacticDamage, towerDamageScale, towerAuraBonus);
                 }
                 const slowed: number[] | undefined = tower.kind === "SLOW" ? [] : undefined;
                 if (slowed) {
@@ -904,7 +1009,8 @@ export class BattleSimulation {
                             if (e.hp > 0) slowed.push(e.seq);
                         }
                 }
-                const shot: Shot = { tower: i, x: center.x, y: center.y, kind: tower.kind, tick: this.tick, empowered };
+                const shot: Shot = { tower: i, x: center.x, y: center.y, kind: tower.kind, tick: this.tick, empowered,
+                    ...(bamboo && contacts ? { bamboo: { end: bamboo.end, contacts: contacts.map(({ enemy, fraction }) => ({ seq: enemy.seq, fraction })) } } : {}) };
                 this.towerHasFired = true;
                 this.shots.push(shot);
                 this.feedback.push({ type: "shot", shot, target: target.seq, hurt: hurt.map(e => ({ ...e })), ...(slowed?.length ? { slowed } : {}) });
@@ -920,7 +1026,7 @@ export class BattleSimulation {
         this.enemies = this.enemies.filter(e => e.hp > 0);
         this.shots = this.shots.filter(s => this.tick - s.tick < COMBAT.shotLifetimeTicks).slice(-RULE.effectCap);
         if (!this.enemies.length && this.pendingCount === 0 && !this.patrol?.spin?.flying && !this.delivery?.flight &&
-            !this.zhao?.flight && !this.zhoubo?.ball && !this.floatfaceShift?.effect)
+            !this.zhao?.flight && !this.zhoubo?.ball && !this.handa?.flight && !this.floatfaceShift?.effect)
             this.outcome = "WIN";
         for (const e of this.enemies)
             if (existingSlow.has(e.seq) && !refreshed.has(e.seq) && e.slowTicks > 0)

@@ -4,8 +4,31 @@ import { EnemyLayout } from "./config/EnemyVisualConfig";
 import { Clip, validateSpriteStage } from "./SpriteResourceValidation";
 import { GAMEPLAY_ROOT, ResourceStage, STAGE_METADATA } from "../config/ResourceConfig";
 import { Person } from "../game/GameState";
+import { releaseLoadedResource } from "../platform/LoadedResource";
 interface Frame { page: string; rect: { x: number; y: number; w: number; h: number }; sourceSize: { w: number; h: number }; trimOffset: { x: number; y: number }; pivot: { x: number; y: number }; groundContact?: { x: number; y: number }; standingWidthRatio?: number; nineSlice: { top: number; right: number; bottom: number; left: number; repeat: number; scale: number } | null; }
 type PackedFrame = Frame & { rotated?: boolean };
+const ROTATED_QUAD = new Uint16Array([0, 1, 2, 0, 2, 3]);
+const rotatedMeshes = new WeakMap<Laya.Texture, Map<string, { vertices: Float32Array; uv: Float32Array }>>();
+
+/** 以顶点色给透明图集帧着色。旋转裁图按原 UV 绘制，调用方用稳定尺寸以复用顶点数据。 */
+export function drawTintedFrame(graphics: Laya.Graphics, texture: Laya.Texture, x: number, y: number, width: number, height: number, tint: string) {
+    if (!texture.rotate) {
+        graphics.drawImage(texture, x, y, width, height, tint);
+        return;
+    }
+    let bySize = rotatedMeshes.get(texture);
+    if (!bySize) rotatedMeshes.set(texture, bySize = new Map());
+    const size = `${width}:${height}`;
+    let mesh = bySize.get(size);
+    if (!mesh) {
+        const scaleX = width / texture.sourceWidth, scaleY = height / texture.sourceHeight;
+        const left = texture.offsetX * scaleX, top = texture.offsetY * scaleY;
+        const right = left + texture.width * scaleX, bottom = top + texture.height * scaleY;
+        mesh = { vertices: new Float32Array([left, top, right, top, right, bottom, left, bottom]), uv: new Float32Array(texture.uv) };
+        bySize.set(size, mesh);
+    }
+    graphics.drawTriangles(texture, x, y, mesh.vertices, mesh.uv, ROTATED_QUAD, null, 1, tint);
+}
 /** 村庄配方允许这两张不透明地图以 JPG 图页声明，微信交付用同一路径键读取 ASTC。 */
 const VILLAGE_JPEG_PAGES = new Set(["terrain_straight_0", "chicken_streak_map_0"]);
 /** 高清预渲染二维合同：恢复源画布、共同足底与真实方向，九宫格保留原图的固定角和描边。 */
@@ -20,10 +43,15 @@ export class SpriteFrames {
     private directions: Record<string, Record<WalkDirection, { clip: string; mirror: boolean }>> = {};
     private enemyFacing: Record<string, string> = {};
     private stages = new Set<ResourceStage>();
+    private files: Record<ResourceStage, Map<string, unknown>> = { village: new Map(), night: new Map() };
+    private stageFrames: Record<ResourceStage, string[]> = { village: [], night: [] };
+    private stageClips: Record<ResourceStage, string[]> = { village: [], night: [] };
     private failedUrls = new Set<string>();
     private disposed = false;
     constructor(private readFile: (file: string, options: Laya.ILoadOptions, stage: ResourceStage) => Promise<any> =
-        (file, options) => Laya.loader.load(GAMEPLAY_ROOT + "/" + file, options)) {}
+        (file, options) => Laya.loader.load(GAMEPLAY_ROOT + "/" + file, options),
+        private releaseFile: (file: string, stage: ResourceStage, resource: unknown) => void =
+        (file, _stage, resource) => releaseLoadedResource(GAMEPLAY_ROOT + "/" + file, resource)) {}
     ready(stage: ResourceStage) { return this.stages.has(stage); }
     /** 失败 URL 绕过 Laya 的 null 缓存；成功图页继续复用。同批请求全部结算后才允许下一次手动重试。 */
     private async readBatch(stage: ResourceStage, requests: { url: string; type?: string }[]) {
@@ -31,8 +59,13 @@ export class SpriteFrames {
             try {
                 const value = await this.readFile(request.url, { type: request.type, ignoreCache: this.failedUrls.has(request.url) }, stage);
                 if (!value) throw new Error("素材读取失败：" + request.url);
+                if (this.disposed) {
+                    this.releaseFile(request.url, stage, value);
+                    throw new Error("资源容器已经销毁");
+                }
+                this.files[stage].set(request.url, value);
                 this.failedUrls.delete(request.url); return { value, error: null as unknown };
-            } catch (error) { this.failedUrls.add(request.url); return { value: null, error }; }
+            } catch (error) { if (!this.disposed) this.failedUrls.add(request.url); return { value: null, error }; }
         }));
         const failed = results.find(result => result.error !== null);
         if (failed) throw failed.error;
@@ -71,6 +104,8 @@ export class SpriteFrames {
             }
             const enemyLayouts = validateSpriteStage({ stage, created, animations: result[1].data, definitions: result[2].data }, { textures: this.textures, clips: this.clips });
             // 完整校验完成后一次发布，失败不会把半套素材暴露给界面。
+            this.stageFrames[stage] = [...created.keys()];
+            this.stageClips[stage] = clips.map(clip => clip.id);
             for (const [id, texture] of created) { this.textures.set(id, texture); this.layouts.set(id, logicalFrames.get(id)!); }
             for (const clip of clips) this.clips.set(clip.id, clip);
             Object.assign(this.directions, result[1].data.walkDirections);
@@ -125,5 +160,45 @@ export class SpriteFrames {
         sprite.graphics.draw9Grid(this.get(id), 0, 0, width / scale, height / scale, [grid.top, grid.right, grid.bottom, grid.left, grid.repeat]);
         sprite.graphics.restore();
     }
-    destroy() { this.disposed = true; this.stages.clear(); for (const t of this.textures.values()) t.destroy(); this.textures.clear(); this.clips.clear(); this.layouts.clear(); }
+    releaseNight(root: Laya.Sprite) {
+        const textures = new Set(this.stageFrames.night.map(id => this.textures.get(id)!));
+        // 白天仍复用英雄等节点。移除其中残留的夜间贴图命令，其余画面和动画节点继续工作。
+        const detach = (node: Laya.Node) => {
+            if (node instanceof Laya.Sprite) {
+                if (node.texture && textures.has(node.texture)) node.texture = null;
+                const graphics = node.graphics;
+                const commands = graphics.cmds;
+                for (let index = commands.length - 1; index >= 0; index--) {
+                    const cmd = commands[index] as Laya.IGraphicsCmd & { texture?: Laya.Texture };
+                    if (cmd.texture && textures.has(cmd.texture)) graphics.removeCmd(cmd, true);
+                }
+            }
+            for (let i = 0; i < node.numChildren; i++) detach(node.getChildAt(i));
+        };
+        if (textures.size) detach(root);
+        this.releaseStage("night");
+    }
+    private releaseStage(stage: ResourceStage) {
+        this.stages.delete(stage);
+        for (const id of this.stageFrames[stage]) {
+            this.textures.get(id)?.destroy();
+            this.textures.delete(id);
+            this.layouts.delete(id);
+        }
+        for (const id of this.stageClips[stage]) this.clips.delete(id);
+        this.stageFrames[stage].length = this.stageClips[stage].length = 0;
+        for (const [file, resource] of this.files[stage]) this.releaseFile(file, stage, resource);
+        this.files[stage].clear();
+        if (stage === "night") { this.enemyLayouts = {}; this.enemyFacing = {}; }
+        else {
+            this.buildingLayouts = {}; this.directions = {};
+            this.buildingUpgrade = this.buildingAttack = null!;
+        }
+    }
+    destroy() {
+        this.disposed = true;
+        this.releaseStage("night");
+        this.releaseStage("village");
+        this.failedUrls.clear();
+    }
 }

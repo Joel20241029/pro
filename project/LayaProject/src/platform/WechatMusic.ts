@@ -36,6 +36,7 @@ export class WechatMusic {
     private rapidFire: CombatAudio = { spec: MUSIC.rapidFire, context: null, lastAt: -Infinity };
     private heroHit: CombatAudio = { spec: MUSIC.heroHit, context: null, lastAt: -Infinity };
     private deliveryHit: CombatAudio = { spec: MUSIC.deliverySplash, context: null, lastAt: -Infinity };
+    private readonly nightSounds = [this.tower, this.defeat, this.flight, this.landing, this.rapidFire, this.heroHit, this.deliveryHit];
     private heroDrawSounds: Record<HeroDrawCue, CombatAudio> = {
         flush: { spec: MUSIC.heroDraw.flush, context: null, lastAt: -Infinity },
         pop: { spec: MUSIC.heroDraw.pop, context: null, lastAt: -Infinity },
@@ -187,11 +188,21 @@ export class WechatMusic {
             if (this.active) audio.play();
         } catch (error) { this.fail(error); }
     }
+    /** 回村并播完最后一击后归还守夜音效，下一场按原用户手势懒加载。 */
+    releaseNightSounds() {
+        this.flightPlaying = false;
+        for (const sound of this.nightSounds) {
+            const audio = sound.context;
+            sound.context = null;
+            try { audio?.destroy(); }
+            catch (error) { console.warn("[守夜音效释放]", error); }
+        }
+    }
     private releaseAudio() {
-        const contexts = [this.audio, this.clickAudio, this.tower.context, this.defeat.context, this.flight.context, this.landing.context, this.rapidFire.context, this.heroHit.context, this.deliveryHit.context];
+        const contexts = [this.audio, this.clickAudio];
         // 先解除引用，销毁过程中及之后的错误都不能影响当前状态。
-        this.audio = this.clickAudio = this.tower.context = this.defeat.context = this.flight.context = this.landing.context = this.rapidFire.context = this.heroHit.context = this.deliveryHit.context = null;
-        for (const sound of [...Object.values(this.heroDrawSounds), ...Object.values(this.laohuSounds)]) {
+        this.audio = this.clickAudio = null;
+        for (const sound of [...this.nightSounds, ...Object.values(this.heroDrawSounds), ...Object.values(this.laohuSounds)]) {
             contexts.push(sound.context);
             sound.context = null;
         }

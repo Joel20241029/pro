@@ -186,11 +186,11 @@ export class GamePanels implements PanelContext {
         }
         const header = new Laya.Sprite(); header.pos(18, 17); header.mouseEnabled = false;
         const page = this.current?.type;
-        const battleHeader = page === "start" || page === "nightDetails" || page === "nightPatrolHelp" ||
+        const battleHeader = page === "start" || page === "ammoShortage" || page === "nightDetails" ||
             page === "nightExit" || page === "tactics" || page === "tacticSlotUnlock" ||
             page === "ranking" || ["守村成功", "守村失败", "防守资源", "恢复防守", "新战技揭晓"].includes(title);
         const villageHeader = page === "build" || page === "tower" || page === "towerConfirm" || page === "towerAmmo" ||
-            page === "ammoUpgrade" || page?.startsWith("hero") || page?.startsWith("patrol") ||
+            page === "ammoUpgrade" || page?.startsWith("hero") || page === "patrol" ||
             page === "spendConfirm" && this.current?.back?.type === "build";
         const headerSkin = battleHeader ? "panel_header_night" : villageHeader ? "panel_header_fern" : "panel_header";
         this.art.panel(header, headerSkin, width - 36, 82); box.addChild(header);
@@ -239,16 +239,10 @@ export class GamePanels implements PanelContext {
                 }
             }
         }
-        if (((p.type === "patrolModes" && p.id) || (p.type === "patrolUpgrade" && p.pendingPatrolLevel !== undefined)) && !this.game.saves.pending) {
-            const applied = p.type === "patrolModes" ? s.patrol.mode === p.id : s.patrol.level === p.pendingPatrolLevel;
-            delete p.id;
-            delete p.pendingPatrolLevel;
-            if (applied) this.current = p = p.back ?? { type: "patrol" };
-        }
         if (p.spend) drawSpendConfirm(this, s, p);
         else if (p.type === "testTools" && this.game.testEntryEnabled)
             drawTestToolsPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
-        else if (p.type.startsWith("patrol")) drawPatrolPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
+        else if (p.type === "patrol") drawPatrolPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "nightExit") drawNightExitConfirm(this, s);
         else if (p.type === "heroDraw") drawHeroDraw(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "heroCommittee") drawHeroCommittee(this, s, p, this.layout.safeBottom - this.layout.safeTop);
@@ -270,7 +264,7 @@ export class GamePanels implements PanelContext {
             drawFactoryPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "families")
             drawFamilyPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
-        else if (p.type === "start" || p.type === "nightDetails" || p.type === "nightPatrolHelp")
+        else if (p.type === "start" || p.type === "ammoShortage" || p.type === "nightDetails")
             drawWavePanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "build" || p.type === "tower" || p.type === "towerConfirm" || p.type === "towerAmmo" || p.type === "ammoUpgrade")
             drawBuildingPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);

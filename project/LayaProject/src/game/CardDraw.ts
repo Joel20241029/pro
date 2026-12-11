@@ -1,10 +1,10 @@
 import { CARD_DRAW, PATROL_SKILL_CARDS, type DrawCount } from "../config/CardDrawConfig";
-import { DEFAULT_TACTIC, TACTICS } from "../config/TacticConfig";
+import { DEFAULT_TACTIC, LAOTANER_TACTIC, TACTICS } from "../config/TacticConfig";
 import { HERO_CARDS } from "../config/HeroCardConfig";
 import { HERO } from "../config/HeroConfig";
 import { PATROL_MODE, type PatrolMode } from "../config/PatrolConfig";
 import type { GameState, HeroChoice } from "./GameState";
-import { heroCardId, heroCardPool, heroDiscovered } from "./HeroCollection";
+import { awardHeroCards, heroCardId, heroCardPool, heroDiscovered } from "./HeroCollection";
 import { newPatrolCollection, selectedPatrolMode } from "./PatrolSkills";
 import { SeededRandom } from "./SeededRandom";
 import { requireRule, spend } from "./VillageStateOps";
@@ -22,7 +22,8 @@ export type CardBatch<Id extends string = CardId> = {
 
 export function cardDrawPool(completed: number, learned: readonly string[] = []): CardId[] {
     return [...heroCardPool(completed).map(card => card.actorId), PATROL_MODE.spin, PATROL_MODE.rapid,
-        ...TACTICS.filter(tactic => !learned.includes(tactic.id)).map(tactic => tactic.id)];
+        ...TACTICS.filter(tactic => !learned.includes(tactic.id) &&
+            (tactic.id !== LAOTANER_TACTIC || completed >= tactic.unlockWaves)).map(tactic => tactic.id)];
 }
 
 export function cardDrawSerial(state: GameState) {
@@ -60,9 +61,7 @@ export function drawCardBatch(state: GameState, size: DrawCount, starter: boolea
         let learned: boolean;
         if (heroCardId(id)) {
             learned = !heroDiscovered(state, id);
-            const total = (heroes.cards[id] ?? 0) + count;
-            requireRule(Number.isSafeInteger(total), "英雄卡已达安全数量");
-            heroes.cards[id] = total;
+            awardHeroCards(heroes, id, count);
         } else if (id === PATROL_MODE.spin || id === PATROL_MODE.rapid) {
             const skill = patrol.skills[id];
             learned = !skill;

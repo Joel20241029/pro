@@ -108,16 +108,16 @@ test('frost reaches living splash targets at visual impact and clears with the u
  const e=b.feedback.find(e=>e.type==='shot');
  assert.deepEqual(e.slowed,[a.seq,neighbor.seq]);assert.equal(e.hurt.length,1);
  f.sync(b,b.feedback);p.update(b,undefined,undefined,undefined,f);
- assert(!f.frosted(a.seq)&&!f.frosted(neighbor.seq));
+ assert(!f.okraSlowed(a.seq)&&!f.okraSlowed(neighbor.seq));
  b.tick+=Math.ceil(PROJECTILE_STYLE.SLOW.flight/RULE.step);
  p.update(b,undefined,undefined,undefined,f);
- assert(f.frosted(a.seq)&&f.frosted(neighbor.seq)&&!f.frosted(far.seq));
+ assert(f.okraSlowed(a.seq)&&f.okraSlowed(neighbor.seq)&&!f.okraSlowed(far.seq));
  assert(!f.flashing(e.slowed.find(seq=>seq!==e.target)));
  a.slowTicks=0;neighbor.hp=0;f.sync(b,[]);
- assert(!f.frosted(a.seq)&&!f.frosted(neighbor.seq));
+ assert(!f.okraSlowed(a.seq)&&!f.okraSlowed(neighbor.seq));
  const dropped={...e.shot};a.slowTicks=RULE.slowTicks;f.sync(b,[{...e,shot:dropped}]);f.discard(dropped);
- assert(f.frosted(a.seq)&&!f.frosted(neighbor.seq));
- f.sync(battle('SLOW'),[]);assert(!f.frosted(a.seq));
+ assert(f.okraSlowed(a.seq)&&!f.okraSlowed(neighbor.seq));
+ f.sync(battle('SLOW'),[]);assert(!f.okraSlowed(a.seq));
 });
 test('frost tasks count distinct living slowed targets, including splash, and exclude a lethal primary hit',()=>{
  const {DailyTaskCombat}=require(path.join(build,'game/DailyTaskCombat'));

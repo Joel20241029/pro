@@ -41,12 +41,13 @@ test('multi-talent data rejects missing, extra, repeated or unknown traits', () 
 
 test('strong and nimble stack on every ammo without altering range or ice slow', () => {
     const s = createGame(1), person = s.people[0];
-    for (const kind of ['ARROW','STONE','SLOW']) {
+    const bonus = { ARROW: 1, STONE: 2, SLOW: 1 };
+    for (const kind of Object.keys(bonus)) {
         person.traits = ['trait_crafty'];
         const normal = towerStats(s, kind, 1, person);
         person.traits = ['trait_strong','trait_nimble'];
         const both = towerStats(s, kind, 1, person);
-        assert(Math.abs(both.damage - normal.damage * 1.40) < 1e-10);
+        assert(Math.abs((both.damage - bonus[kind]) - (normal.damage - bonus[kind]) * 1.40) < 1e-10);
         assert.equal(both.speed, 1.32);
         assert.deepEqual([both.range,both.slow], [normal.range,normal.slow]);
     }

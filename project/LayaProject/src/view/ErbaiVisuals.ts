@@ -4,7 +4,8 @@ import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation"
 import type { ErbaiHit } from "../game/ErbaiSortie";
 import type { RoadPoint } from "../game/BattleRoad";
 import { appearanceSeed } from "../game/EnemySeed";
-import { villageActorScale, type GameLayout } from "./GameLayout";
+import type { GameLayout } from "./GameLayout";
+import { heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
 import { WalkAnimation } from "./WalkAnimation";
@@ -113,14 +114,15 @@ export class ErbaiVisuals {
         }
         const hero = battle?.heroReady(ERBAI.actorId) ? battle.erbai : null;
         const active = hero && hero.phase !== "resting" && this.art.ready("night") && (!battle?.outcome || this.contact) ? hero : null;
-        this.body.visible = this.shadow.visible = (day || !!active) && this.art.ready("village");
+        const gateOpacity = this.body.alpha = this.shadow.alpha = heroGateOpacity(layout, active?.position);
+        this.body.visible = this.shadow.visible = (day || !!active) && this.art.ready("village") && gateOpacity > 0;
         this.body.mouseEnabled = this.body.visible && day && pickable;
-        const fighting = !!active && !battle?.outcome && !battle?.scheduler?.resting(ERBAI.actorId);
+        const fighting = this.body.visible && !!active && !battle?.outcome && !battle?.scheduler?.resting(ERBAI.actorId);
         this.up.visible = fighting && active.audience.difference > 0;
         this.down.visible = fighting && active.audience.difference < 0;
         if (!this.body.visible) {
             this.walk.reset();
-            return this.placeQuip(layout, time);
+            return gateOpacity > 0 ? this.placeQuip(layout, time) : [];
         }
         const width = this.art.widthForVisibleHeight(ERBAI.spritePrefix + "_down_idle", WORLD_ART.heroStandingHeight);
         const contact = active && this.contact && (battle?.outcome || time - this.contact.at < CONTACT.live) ? this.contact.event : undefined;
@@ -129,17 +131,18 @@ export class ErbaiVisuals {
         const root = ERBAI.spritePrefix + "_" + (mirror ? "right" : direction.toLowerCase());
         const position = contact?.at ?? active?.position;
         const at = position ? projectBattlePoint(layout, position) : this.stroll.position(layout);
-        const scale = position ? battleActorScale(layout, position.y) : villageActorScale(layout, at.y);
+        const { frameScale: scale, multiplier, size } = heroBodyAppearance(layout, at.y, position);
         const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
         const walkFrame = this.walk.frameAt(ERBAI.actorId, { ...at, direction, walking }, root + "_walk", width, layout, time);
         const attack = active && (contact || active.motion === "attack");
         const frame = attack ? this.art.frameId(root + "_attack", contact ? ERBAI.contactSeconds : active.motionSeconds) : walkFrame;
         this.art.applyFrame(this.body, frame, width * scale);
-        this.body.scaleX = mirror ? -1 : 1;
+        this.body.scaleX = mirror ? -multiplier : multiplier;
+        this.body.scaleY = multiplier;
         this.body.pos(at.x, at.y);
         for (const mark of [this.up, this.down]) mark.pos(this.body.pivotX, this.body.pivotY - MARK_HEIGHT);
-        this.shadow.scale(scale, scale);
-        drawHeroGroundShadow(this.shadow, this.art, frame, at, width * scale, mirror);
+        this.shadow.scale(size, size);
+        drawHeroGroundShadow(this.shadow, this.art, frame, at, width * size, mirror);
         if (day) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
         return [
             { id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
@@ -161,8 +164,9 @@ export class ErbaiVisuals {
         const extraWidth = 20, halfWidth = (this.quipFace.textWidth / 2 + extraWidth + lean * this.quipFace.textHeight / 2) * size;
         const halfHeight = (this.quipFace.textHeight / 2 + lean * (this.quipFace.textWidth / 2 + extraWidth)) * size;
         const x = Math.max(QUIP.edge + halfWidth, Math.min(LAYOUT.width - QUIP.edge - halfWidth, at.x));
+        const { multiplier } = heroBodyAppearance(layout, at.y, point);
         const y = Math.max(layout.mapTop + QUIP.edge + halfHeight,
-            at.y - MARK_HEIGHT - QUIP.markerClearance - halfHeight - 26 * t * scale);
+            at.y - MARK_HEIGHT * multiplier - QUIP.markerClearance - halfHeight - 26 * t * scale);
         this.quipNode.rotation = angle;
         this.quipNode.scale(size, size);
         this.quipNode.alpha = Math.min(1, age / .036, (QUIP.seconds - age) / QUIP.fade);

@@ -46,6 +46,7 @@ test('new villages center six tower pads and leave two lines beneath the last ro
     const { createGame } = read('game/VillageRules');
     const { WORLD_ART } = read('view/config/WorldArtConfig');
     const { BATTLE_PERSPECTIVE } = read('view/BattleProjection');
+    const { COMPACT_VILLAGE } = read('view/config/HudConfig');
     const { STRAIGHT_ROAD_V6 } = read('config/StraightRoadConfig');
     const { validateState } = read('storage/StateValidation');
     const state = createGame(42);
@@ -76,8 +77,8 @@ test('new villages center six tower pads and leave two lines beneath the last ro
         assert(labelBottom <= layout.gateY - sign.fenceGap - sign.height - sign.captionGap + 1e-6);
         assert.equal(scene.props.filter(p => p.id.startsWith('tower:')).length, 6);
         assert.deepEqual(scene.towerFacing, [1, -1, 1, -1, 1, -1]);
-        assert(scene.towerScale > 0 && scene.towerScale <= previousScene.towerScale);
-        assert(scene.towerScale <= old.towerScale * TOWER_VIEW.sixTowerScale * TOWER_VIEW.sixTowerDisplayBoost + 1e-6);
+        assert(scene.towerScale > 0);
+        assert(scene.towerScale <= old.towerScale * TOWER_VIEW.sixTowerScale * TOWER_VIEW.sixTowerDisplayBoost * COMPACT_VILLAGE.towerBoost + 1e-6);
         const navigation = new VillageNavigation(scene.props, scene.landscape, scene.bounds);
         for (const stop of scene.stops.towers) assert(navigation.walkable(stop));
         for (let i = 0; i < scene.pads.length; i += 2) {

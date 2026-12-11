@@ -1,8 +1,9 @@
 import { MINGBO } from "../config/MingboHeroConfig";
 import { NIGHT_PACE, RULE } from "../config/RuleConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
-import { battleActorScale, projectBattlePoint } from "./BattleProjection";
-import { villageActorScale, type GameLayout } from "./GameLayout";
+import { projectBattlePoint } from "./BattleProjection";
+import type { GameLayout } from "./GameLayout";
+import { heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
@@ -61,7 +62,8 @@ export class MingboVisuals {
             ? strike.contactFrame + Math.floor((time - this.impact.time) * battle.normalPace / (frameSeconds * NIGHT_PACE.presentationRate)) : strike.frames;
         const contact = frozenFrame < strike.frames ? this.impact!.event : null;
         const active = hero && this.art.ready("night") && (!battle?.outcome || !!contact) ? hero : null;
-        this.body.visible = this.shadow.visible = (day || !!active) && this.art.ready("village");
+        const gateOpacity = this.body.alpha = this.shadow.alpha = heroGateOpacity(layout, active?.position);
+        this.body.visible = this.shadow.visible = (day || !!active) && this.art.ready("village") && gateOpacity > 0;
         this.body.mouseEnabled = this.body.visible && day && pickable;
         this.notice.visible = false;
         const depth: WorldItem[] = [];
@@ -71,17 +73,18 @@ export class MingboVisuals {
             const root = `${MINGBO.spritePrefix}_${mirror ? "right" : direction.toLowerCase()}`;
             const position = contact?.at ?? active?.position;
             const at = position ? projectBattlePoint(layout, position) : this.stroll.position(layout);
-            const scale = position ? battleActorScale(layout, position.y) : villageActorScale(layout, at.y);
+            const { frameScale: scale, multiplier, size } = heroBodyAppearance(layout, at.y, position);
             const width = this.art.widthForVisibleHeight(`${MINGBO.spritePrefix}_down_idle`, WORLD_ART.heroStandingHeight) * scale;
             const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
             const walkFrame = this.walk.frameAt(MINGBO.actorId, { ...at, direction, walking }, root + "_walk", width, layout, time);
             const frame = active && (contact || active.motion === "attack") ? this.art.animation(root + "_attack").frameIds[
                 contact ? frozenFrame : Math.floor(active.motionStep / strike.stepsPerFrame)] : walkFrame;
             this.art.applyFrame(this.body, frame, width);
-            this.body.scaleX = mirror ? -1 : 1;
+            this.body.scaleX = mirror ? -multiplier : multiplier;
+            this.body.scaleY = multiplier;
             this.body.pos(at.x, at.y);
-            this.shadow.scale(scale, scale);
-            drawHeroGroundShadow(this.shadow, this.art, frame, at, width, mirror);
+            this.shadow.scale(size, size);
+            drawHeroGroundShadow(this.shadow, this.art, frame, at, width * multiplier, mirror);
             if (day) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
             depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
                 { id: this.body.name, node: this.body, y: at.y });
@@ -100,7 +103,8 @@ export class MingboVisuals {
                 text.stroke = 4;
                 text.strokeColor = "#43282a";
             }
-            this.notice.pos(x - NOTICE.width / 2, y - 96 - 24 * t);
+            const { multiplier } = heroBodyAppearance(layout, y, this.impact.event.at);
+            this.notice.pos(x - NOTICE.width / 2, y - 96 * multiplier - 24 * t);
             this.notice.alpha = Math.min(1, (1 - t) * 3);
             this.notice.visible = true;
             depth.push({ id: this.notice.name, node: this.notice, y: Infinity });

@@ -10709,156 +10709,6 @@
       }
     },
     {
-      "id": "fx_arrow",
-      "label": "fx_arrow",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_arrow.png",
-      "width": 128,
-      "height": 128,
-      "pivot": {
-        "x": 64,
-        "y": 128
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/fx_arrow.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "crop": [
-          0,
-          0,
-          362,
-          362
-        ],
-        "objectBox": null,
-        "alphaCutoff": 240,
-        "fullCanvas": false,
-        "sourceHash": "99f8cf685302f1d3b62e49822afe2b5d051ed699fc8f338cb226e49ae659bc3f",
-        "outputHash": "9236b9eb002a6d1725294d9e3700ba44281e7eaa5f0ae8c1f757e7fa08604b5f",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "fx_stone",
-      "label": "fx_stone",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_stone.png",
-      "width": 128,
-      "height": 128,
-      "pivot": {
-        "x": 64,
-        "y": 128
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/fx_stone.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "crop": [
-          362,
-          0,
-          362,
-          362
-        ],
-        "objectBox": null,
-        "alphaCutoff": 240,
-        "fullCanvas": false,
-        "sourceHash": "99f8cf685302f1d3b62e49822afe2b5d051ed699fc8f338cb226e49ae659bc3f",
-        "outputHash": "47e2e55ead223b5823dec4c14796520855f391afd5238d9de9262f1165fe5b5d",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "fx_ice",
-      "label": "fx_ice",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_ice.png",
-      "width": 128,
-      "height": 128,
-      "pivot": {
-        "x": 64,
-        "y": 128
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/fx_ice.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 128,
-        "h": 128
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "HD production",
-      "bundle": "battle",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "crop": [
-          724,
-          0,
-          362,
-          362
-        ],
-        "objectBox": null,
-        "alphaCutoff": 240,
-        "fullCanvas": false,
-        "sourceHash": "99f8cf685302f1d3b62e49822afe2b5d051ed699fc8f338cb226e49ae659bc3f",
-        "outputHash": "73250098d2ed94386b5232cffcbcb6e354c285df64ccdb03c43ed3ebfa78f031",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
       "id": "fx_hearts",
       "label": "fx_hearts",
       "category": "effects",
@@ -14653,334 +14503,6 @@
       }
     },
     {
-      "id": "fx_tower_stone_impact_1",
-      "label": "fx_tower_stone_impact_1",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_tower_stone_impact_1.png",
-      "width": 320,
-      "height": 320,
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/fx_tower_stone_impact_1.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_tower_stone_impact",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "塔命中专用局部帧",
-      "bundle": "battle",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "sourceHash": "99f8cf685302f1d3b62e49822afe2b5d051ed699fc8f338cb226e49ae659bc3f",
-        "outputHash": "4ac5868930edb6b5a3ad43304b910308d289c1399178afff56965f5090027905",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "fx_tower_stone_impact_2",
-      "label": "fx_tower_stone_impact_2",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_tower_stone_impact_2.png",
-      "width": 320,
-      "height": 320,
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/fx_tower_stone_impact_2.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_tower_stone_impact",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "塔命中专用局部帧",
-      "bundle": "battle",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "sourceHash": "99f8cf685302f1d3b62e49822afe2b5d051ed699fc8f338cb226e49ae659bc3f",
-        "outputHash": "1ea9d33a3a6d1d36bade02891d5869a59e50b16e59593afda8a88a58138868c9",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "fx_tower_stone_impact_3",
-      "label": "fx_tower_stone_impact_3",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_tower_stone_impact_3.png",
-      "width": 320,
-      "height": 320,
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/fx_tower_stone_impact_3.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_tower_stone_impact",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "塔命中专用局部帧",
-      "bundle": "battle",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "sourceHash": "99f8cf685302f1d3b62e49822afe2b5d051ed699fc8f338cb226e49ae659bc3f",
-        "outputHash": "0d655af3136887df1df9d5af843e97728c0fffca47fb98328a6a8c26d5cda46e",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "fx_tower_stone_impact_4",
-      "label": "fx_tower_stone_impact_4",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_tower_stone_impact_4.png",
-      "width": 320,
-      "height": 320,
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/fx_tower_stone_impact_4.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_tower_stone_impact",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "塔命中专用局部帧",
-      "bundle": "battle",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "sourceHash": "99f8cf685302f1d3b62e49822afe2b5d051ed699fc8f338cb226e49ae659bc3f",
-        "outputHash": "6de66814531b09aa211b19fecaad7252a160e4983cf17e56787124527c4627a7",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "fx_tower_stone_impact_5",
-      "label": "fx_tower_stone_impact_5",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_tower_stone_impact_5.png",
-      "width": 320,
-      "height": 320,
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/fx_tower_stone_impact_5.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_tower_stone_impact",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "塔命中专用局部帧",
-      "bundle": "battle",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "sourceHash": "99f8cf685302f1d3b62e49822afe2b5d051ed699fc8f338cb226e49ae659bc3f",
-        "outputHash": "cb6111864f86eec854c8ac96174f8a097091a52adf2340fae9c258ee96ac3375",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "fx_tower_stone_impact_6",
-      "label": "fx_tower_stone_impact_6",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_tower_stone_impact_6.png",
-      "width": 320,
-      "height": 320,
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/fx_tower_stone_impact_6.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_tower_stone_impact",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "塔命中专用局部帧",
-      "bundle": "battle",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "sourceHash": "99f8cf685302f1d3b62e49822afe2b5d051ed699fc8f338cb226e49ae659bc3f",
-        "outputHash": "eb336394a55bb527232de188408c8497964f557328ee468d61b4c5fc3d344203",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "fx_tower_stone_impact_7",
-      "label": "fx_tower_stone_impact_7",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_tower_stone_impact_7.png",
-      "width": 320,
-      "height": 320,
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/fx_tower_stone_impact_7.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_tower_stone_impact",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "塔命中专用局部帧",
-      "bundle": "battle",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "sourceHash": "99f8cf685302f1d3b62e49822afe2b5d051ed699fc8f338cb226e49ae659bc3f",
-        "outputHash": "97edb9f870a002f1b2a7d46b168bd5f17cf7b3b2a766f59be0d71c6b5f0ed02c",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "fx_tower_stone_impact_8",
-      "label": "fx_tower_stone_impact_8",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_tower_stone_impact_8.png",
-      "width": 320,
-      "height": 320,
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/fx_tower_stone_impact_8.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_tower_stone_impact",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "塔命中专用局部帧",
-      "bundle": "battle",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "sourceHash": "99f8cf685302f1d3b62e49822afe2b5d051ed699fc8f338cb226e49ae659bc3f",
-        "outputHash": "8bc878a442afdf0bf9d7dade8080a5392effde8600306c17f5278f13e2dd4834",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
       "id": "fx_zhaiyi_stench",
       "label": "翟毅恶臭烟团",
       "category": "effects",
@@ -15018,334 +14540,6 @@
         "source": "source/rendered2d/production/zhaiyi/effects/stench.png",
         "sourceHash": "10027cc1f6d134ed60ad568dc37894f70932ff2591e58a5d02f8d42873e06fb9",
         "outputHash": "79d850069a1c23acea8a44bf8a73aa1b37214bd98d9c1458492bdcca78620d46"
-      }
-    },
-    {
-      "id": "fx_tower_frost_impact_1",
-      "label": "fx_tower_frost_impact_1",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_tower_frost_impact_1.png",
-      "width": 320,
-      "height": 320,
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/fx_tower_frost_impact_1.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_tower_frost_impact",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "塔命中专用局部帧",
-      "bundle": "battle",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "sourceHash": "99f8cf685302f1d3b62e49822afe2b5d051ed699fc8f338cb226e49ae659bc3f",
-        "outputHash": "f4ea33338582bd3ce646683ad25e9b97402bcfbf24500bf0a04c9c4c27645359",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "fx_tower_frost_impact_2",
-      "label": "fx_tower_frost_impact_2",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_tower_frost_impact_2.png",
-      "width": 320,
-      "height": 320,
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/fx_tower_frost_impact_2.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_tower_frost_impact",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "塔命中专用局部帧",
-      "bundle": "battle",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "sourceHash": "99f8cf685302f1d3b62e49822afe2b5d051ed699fc8f338cb226e49ae659bc3f",
-        "outputHash": "36dbbfb6fea4ccaa56fa8dd349fb3833c558e3c56e2bcbc5bfcd827474a0bd96",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "fx_tower_frost_impact_3",
-      "label": "fx_tower_frost_impact_3",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_tower_frost_impact_3.png",
-      "width": 320,
-      "height": 320,
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/fx_tower_frost_impact_3.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_tower_frost_impact",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "塔命中专用局部帧",
-      "bundle": "battle",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "sourceHash": "99f8cf685302f1d3b62e49822afe2b5d051ed699fc8f338cb226e49ae659bc3f",
-        "outputHash": "c7b9f8d0c3ca5d77405acec3897de88d6eca2a44420876059e52fee505bc9978",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "fx_tower_frost_impact_4",
-      "label": "fx_tower_frost_impact_4",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_tower_frost_impact_4.png",
-      "width": 320,
-      "height": 320,
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/fx_tower_frost_impact_4.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_tower_frost_impact",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "塔命中专用局部帧",
-      "bundle": "battle",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "sourceHash": "99f8cf685302f1d3b62e49822afe2b5d051ed699fc8f338cb226e49ae659bc3f",
-        "outputHash": "5505026b34205caa314bca1d4fb3ed8f1457e8c25e9bf6a82d7e0a7bf32ecfa3",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "fx_tower_frost_impact_5",
-      "label": "fx_tower_frost_impact_5",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_tower_frost_impact_5.png",
-      "width": 320,
-      "height": 320,
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/fx_tower_frost_impact_5.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_tower_frost_impact",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "塔命中专用局部帧",
-      "bundle": "battle",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "sourceHash": "99f8cf685302f1d3b62e49822afe2b5d051ed699fc8f338cb226e49ae659bc3f",
-        "outputHash": "b3cd6a913225712ed5a76207a53308f0512df29738dbb00c0108336916446bc1",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "fx_tower_frost_impact_6",
-      "label": "fx_tower_frost_impact_6",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_tower_frost_impact_6.png",
-      "width": 320,
-      "height": 320,
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/fx_tower_frost_impact_6.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_tower_frost_impact",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "塔命中专用局部帧",
-      "bundle": "battle",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "sourceHash": "99f8cf685302f1d3b62e49822afe2b5d051ed699fc8f338cb226e49ae659bc3f",
-        "outputHash": "17d5fb37237c012933a852a56737f1d7d027f47f5c7372866462fd400361a555",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "fx_tower_frost_impact_7",
-      "label": "fx_tower_frost_impact_7",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_tower_frost_impact_7.png",
-      "width": 320,
-      "height": 320,
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/fx_tower_frost_impact_7.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_tower_frost_impact",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "塔命中专用局部帧",
-      "bundle": "battle",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "sourceHash": "99f8cf685302f1d3b62e49822afe2b5d051ed699fc8f338cb226e49ae659bc3f",
-        "outputHash": "834a6545d138177a377cd0abca5be60b7834b64a39f075b10acc9fa69d501eb0",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "fx_tower_frost_impact_8",
-      "label": "fx_tower_frost_impact_8",
-      "category": "effects",
-      "categoryLabel": "effects",
-      "path": "runtime/effects/fx_tower_frost_impact_8.png",
-      "width": 320,
-      "height": 320,
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/fx_tower_frost_impact_8.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 320,
-        "h": 320
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": "fx_tower_frost_impact",
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "塔命中专用局部帧",
-      "bundle": "battle",
-      "provenance": {
-        "source": "tools/hd2d/render-cartoon.py",
-        "sourceHash": "99f8cf685302f1d3b62e49822afe2b5d051ed699fc8f338cb226e49ae659bc3f",
-        "outputHash": "4cf986209648b500d34f0dd1aaf28bafcf1e836c6d2e9639dcbe05216d2d3124",
-        "renderer": "tools/hd2d/render-cartoon.py"
       }
     },
     {
@@ -16983,86 +16177,6 @@
         "source": "source/buildings/stone-cannon/cannon_yaw_8.png",
         "sourceHash": "b0fb91ab628a3b92dee62d61cdd13d34109ad33b4c81a35019ca554b0c8a6854",
         "outputHash": "b0fb91ab628a3b92dee62d61cdd13d34109ad33b4c81a35019ca554b0c8a6854"
-      }
-    },
-    {
-      "id": "cannon_ammo_stone",
-      "label": "cannon_ammo_stone",
-      "category": "ui/icons",
-      "categoryLabel": "ui/icons",
-      "path": "runtime/ui/icons/cannon_ammo_stone.png",
-      "width": 100,
-      "height": 100,
-      "pivot": {
-        "x": 0,
-        "y": 0
-      },
-      "sourceSheet": "source/buildings/stone-cannon/cannon_ammo_stone.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 100,
-        "h": 100
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 100,
-        "h": 100
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "炮塔弹药图标",
-      "bundle": "base",
-      "provenance": {
-        "source": "source/buildings/stone-cannon/cannon_ammo_stone.png",
-        "sourceHash": "df9a11807e277a5b353e1fd5cfd69652a114d7f98cc9daa560226c9f3134e288",
-        "outputHash": "a1d5cadc896e9fd9286e39d46ecb89ecbc07a92f2724c80c00e19ba01fe0c506"
-      }
-    },
-    {
-      "id": "cannon_ammo_arrow",
-      "label": "cannon_ammo_arrow",
-      "category": "ui/icons",
-      "categoryLabel": "ui/icons",
-      "path": "runtime/ui/icons/cannon_ammo_arrow.png",
-      "width": 100,
-      "height": 100,
-      "pivot": {
-        "x": 0,
-        "y": 0
-      },
-      "sourceSheet": "source/buildings/stone-cannon/cannon_ammo_arrow.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 100,
-        "h": 100
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 100,
-        "h": 100
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "炮塔弹药图标",
-      "bundle": "base",
-      "provenance": {
-        "source": "source/buildings/stone-cannon/cannon_ammo_arrow.png",
-        "sourceHash": "29bfa847ffce25296d6604821c38d8e6cb8e704ff5729d0c1a84e6190c41614a",
-        "outputHash": "b284b804b9ad77ae47a07512cc810b519946ea1d21d99a78471fb06b93093633"
       }
     },
     {
@@ -48184,6 +47298,3600 @@
         "sourceHash": "ca8357f9b4f142e36bd44d71610502bdf2d9ddbfd4bdbcc42b1d409a6c44a106",
         "outputHash": "025fd0959d1c8dd681d13d36548e65a6485716b6289716d9e1bc622d91cdb7f5"
       }
+    },
+    {
+      "id": "hero_handa_down_idle",
+      "label": "hero_handa_down_idle",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_down_idle.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_down_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "5e537ed73ceafe50ea737856a9b9c1be1facac14f80e08d8735d44d6890c3f68",
+        "fullCanvas": true,
+        "outputHash": "5e537ed73ceafe50ea737856a9b9c1be1facac14f80e08d8735d44d6890c3f68",
+        "master": "source/rendered2d/production/handa/masters/idle.png",
+        "masterHash": "8a020fd189c8f5197553f3d46ffe4b3ff2935eb8bcddc69a1ee2e73b99dc16f4"
+      }
+    },
+    {
+      "id": "hero_handa_down_walk_0",
+      "label": "hero_handa_down_walk_0",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_down_walk_0.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_down_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_down_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "a2c5d11b52152c791ff70799236c160b5874e715d1ef0d7fb5be92cf5e5474db",
+        "fullCanvas": true,
+        "outputHash": "a2c5d11b52152c791ff70799236c160b5874e715d1ef0d7fb5be92cf5e5474db",
+        "master": "source/rendered2d/production/handa/masters/down-walk.png",
+        "masterHash": "4e4e5d905b318674f8b494cc2112fed1ac88983e04dbc4735a6b08bd0919b62e"
+      }
+    },
+    {
+      "id": "hero_handa_down_walk_1",
+      "label": "hero_handa_down_walk_1",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_down_walk_1.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_down_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_down_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "8a8db60189251a7f581abb248018aa8f869e87f8df616869539605ca186ed65f",
+        "fullCanvas": true,
+        "outputHash": "8a8db60189251a7f581abb248018aa8f869e87f8df616869539605ca186ed65f",
+        "master": "source/rendered2d/production/handa/masters/down-walk.png",
+        "masterHash": "4e4e5d905b318674f8b494cc2112fed1ac88983e04dbc4735a6b08bd0919b62e"
+      }
+    },
+    {
+      "id": "hero_handa_down_walk_2",
+      "label": "hero_handa_down_walk_2",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_down_walk_2.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_down_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_down_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "9fbd321a50d8d3a7da0797db878cf9f6368f8df69d584feb8aa6608bd6c6463a",
+        "fullCanvas": true,
+        "outputHash": "9fbd321a50d8d3a7da0797db878cf9f6368f8df69d584feb8aa6608bd6c6463a",
+        "master": "source/rendered2d/production/handa/masters/down-passing.png",
+        "masterHash": "6a05e18bea6bea9104249281387ae6c523ab55848a35451d79e17f9ea8d6c22b"
+      }
+    },
+    {
+      "id": "hero_handa_down_walk_3",
+      "label": "hero_handa_down_walk_3",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_down_walk_3.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_down_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_down_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "e6dddcdb101464579d3e822fa1093ab1371c171ea680b6bccfde85c813a19193",
+        "fullCanvas": true,
+        "outputHash": "e6dddcdb101464579d3e822fa1093ab1371c171ea680b6bccfde85c813a19193",
+        "master": "source/rendered2d/production/handa/masters/down-walk.png",
+        "masterHash": "4e4e5d905b318674f8b494cc2112fed1ac88983e04dbc4735a6b08bd0919b62e"
+      }
+    },
+    {
+      "id": "hero_handa_down_walk_4",
+      "label": "hero_handa_down_walk_4",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_down_walk_4.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_down_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_down_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "2879e08bf14b64cfe69e3533a502241bbf086cb184b160115c94e35e12e45a5e",
+        "fullCanvas": true,
+        "outputHash": "2879e08bf14b64cfe69e3533a502241bbf086cb184b160115c94e35e12e45a5e",
+        "master": "source/rendered2d/production/handa/masters/down-walk.png",
+        "masterHash": "4e4e5d905b318674f8b494cc2112fed1ac88983e04dbc4735a6b08bd0919b62e"
+      }
+    },
+    {
+      "id": "hero_handa_down_walk_5",
+      "label": "hero_handa_down_walk_5",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_down_walk_5.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_down_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_down_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "77098e3d1f804162bbdb76a2b071a2daebbcc476669afe6287a8d4ccfb36588f",
+        "fullCanvas": true,
+        "outputHash": "77098e3d1f804162bbdb76a2b071a2daebbcc476669afe6287a8d4ccfb36588f",
+        "master": "source/rendered2d/production/handa/masters/down-passing.png",
+        "masterHash": "6a05e18bea6bea9104249281387ae6c523ab55848a35451d79e17f9ea8d6c22b"
+      }
+    },
+    {
+      "id": "hero_handa_down_throw_0",
+      "label": "hero_handa_down_throw_0",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_down_throw_0.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_down_throw_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_down_throw",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "36083b95959405b89e07c10f5ecd15a3906a42bed089a2b4250feb199f27bdaa",
+        "fullCanvas": true,
+        "outputHash": "36083b95959405b89e07c10f5ecd15a3906a42bed089a2b4250feb199f27bdaa",
+        "master": "source/rendered2d/production/handa/masters/throw.png",
+        "masterHash": "4f6bc68a03ff1bd1af7e3a9dd52c3c503270c98da38486ce4cc7cc7c27ec2cd6"
+      }
+    },
+    {
+      "id": "hero_handa_down_throw_1",
+      "label": "hero_handa_down_throw_1",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_down_throw_1.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_down_throw_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_down_throw",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "ff0a4b7162cbfe0bae4fac363fceb33a62897476508fae102b8840de0764c334",
+        "fullCanvas": true,
+        "outputHash": "ff0a4b7162cbfe0bae4fac363fceb33a62897476508fae102b8840de0764c334",
+        "master": "source/rendered2d/production/handa/masters/throw.png",
+        "masterHash": "4f6bc68a03ff1bd1af7e3a9dd52c3c503270c98da38486ce4cc7cc7c27ec2cd6"
+      }
+    },
+    {
+      "id": "hero_handa_down_throw_2",
+      "label": "hero_handa_down_throw_2",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_down_throw_2.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_down_throw_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_down_throw",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "f807a037a35ddc9a1437907cd1e48c0faacc7fe5616cbec57416382ee8ae179a",
+        "fullCanvas": true,
+        "outputHash": "f807a037a35ddc9a1437907cd1e48c0faacc7fe5616cbec57416382ee8ae179a",
+        "master": "source/rendered2d/production/handa/masters/throw.png",
+        "masterHash": "4f6bc68a03ff1bd1af7e3a9dd52c3c503270c98da38486ce4cc7cc7c27ec2cd6"
+      }
+    },
+    {
+      "id": "hero_handa_down_throw_3",
+      "label": "hero_handa_down_throw_3",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_down_throw_3.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_down_throw_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_down_throw",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "0dc31d3aa5d1f5052734ded0d8a07bcc85106d533acad9fcbfd7e7c93e0a562a",
+        "fullCanvas": true,
+        "outputHash": "0dc31d3aa5d1f5052734ded0d8a07bcc85106d533acad9fcbfd7e7c93e0a562a",
+        "master": "source/rendered2d/production/handa/masters/throw.png",
+        "masterHash": "4f6bc68a03ff1bd1af7e3a9dd52c3c503270c98da38486ce4cc7cc7c27ec2cd6"
+      }
+    },
+    {
+      "id": "hero_handa_pink_down_hover_0",
+      "label": "hero_handa_pink_down_hover_0",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_pink_down_hover_0.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_pink_down_hover_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "20559129070c431fe0880412836635094707b7698cfdba2d68e55e67e883f788",
+        "fullCanvas": true,
+        "outputHash": "20559129070c431fe0880412836635094707b7698cfdba2d68e55e67e883f788",
+        "master": "source/rendered2d/production/handa/masters/flight.png",
+        "masterHash": "2dd80b34a9efd6c99f73388ae930b33f832d8d5e45d424c1dc7147834508bf73"
+      }
+    },
+    {
+      "id": "hero_handa_pink_down_hover_1",
+      "label": "hero_handa_pink_down_hover_1",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_pink_down_hover_1.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_pink_down_hover_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "49845e2602acbdb039e36034af1402954a15e1c3f92e4fb81b875d924aa1e962",
+        "fullCanvas": true,
+        "outputHash": "49845e2602acbdb039e36034af1402954a15e1c3f92e4fb81b875d924aa1e962",
+        "master": "source/rendered2d/production/handa/masters/flight.png",
+        "masterHash": "2dd80b34a9efd6c99f73388ae930b33f832d8d5e45d424c1dc7147834508bf73"
+      }
+    },
+    {
+      "id": "hero_handa_pink_down_hover_2",
+      "label": "hero_handa_pink_down_hover_2",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_pink_down_hover_2.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_pink_down_hover_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "700f0dd2b2d209682c905d43d35d94edbc862584d0f10de52b5236aef0e917ae",
+        "fullCanvas": true,
+        "outputHash": "700f0dd2b2d209682c905d43d35d94edbc862584d0f10de52b5236aef0e917ae",
+        "master": "source/rendered2d/production/handa/masters/flight.png",
+        "masterHash": "2dd80b34a9efd6c99f73388ae930b33f832d8d5e45d424c1dc7147834508bf73"
+      }
+    },
+    {
+      "id": "hero_handa_pink_down_rush",
+      "label": "hero_handa_pink_down_rush",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_pink_down_rush.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_pink_down_rush.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "ea376c25fbe37e22d6542e6f97314bbe67022b7d16f86572e65537745bc62f99",
+        "fullCanvas": true,
+        "outputHash": "ea376c25fbe37e22d6542e6f97314bbe67022b7d16f86572e65537745bc62f99",
+        "master": "source/rendered2d/production/handa/masters/flight.png",
+        "masterHash": "2dd80b34a9efd6c99f73388ae930b33f832d8d5e45d424c1dc7147834508bf73"
+      }
+    },
+    {
+      "id": "hero_handa_right_idle",
+      "label": "hero_handa_right_idle",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_right_idle.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_right_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "d70ebb1174868038762efd8dd706d4ab541de96abb8558043097e6694c8cbee6",
+        "fullCanvas": true,
+        "outputHash": "d70ebb1174868038762efd8dd706d4ab541de96abb8558043097e6694c8cbee6",
+        "master": "source/rendered2d/production/handa/masters/idle.png",
+        "masterHash": "8a020fd189c8f5197553f3d46ffe4b3ff2935eb8bcddc69a1ee2e73b99dc16f4"
+      }
+    },
+    {
+      "id": "hero_handa_right_walk_0",
+      "label": "hero_handa_right_walk_0",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_right_walk_0.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_right_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_right_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "f6e0b0274753dc8716866056988ab57d6df6787bf772a17cbd4639ad6af50dd5",
+        "fullCanvas": true,
+        "outputHash": "f6e0b0274753dc8716866056988ab57d6df6787bf772a17cbd4639ad6af50dd5",
+        "master": "source/rendered2d/production/handa/masters/right-walk.png",
+        "masterHash": "d3dc7f0cc194f2f2cb8b41a9a53662c4533ec43dd5f309ba8760aefdfd4d788f"
+      }
+    },
+    {
+      "id": "hero_handa_right_walk_1",
+      "label": "hero_handa_right_walk_1",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_right_walk_1.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_right_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_right_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "836e052ffbc5676df0c65c89f77525f59b4fdecd7964d375866fee0aa7e3b15a",
+        "fullCanvas": true,
+        "outputHash": "836e052ffbc5676df0c65c89f77525f59b4fdecd7964d375866fee0aa7e3b15a",
+        "master": "source/rendered2d/production/handa/masters/right-walk.png",
+        "masterHash": "d3dc7f0cc194f2f2cb8b41a9a53662c4533ec43dd5f309ba8760aefdfd4d788f"
+      }
+    },
+    {
+      "id": "hero_handa_right_walk_2",
+      "label": "hero_handa_right_walk_2",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_right_walk_2.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_right_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_right_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "14280419013681648be03afa856157d59268006408cb2b2b1cc3dacae06fc342",
+        "fullCanvas": true,
+        "outputHash": "14280419013681648be03afa856157d59268006408cb2b2b1cc3dacae06fc342",
+        "master": "source/rendered2d/production/handa/masters/right-passing.png",
+        "masterHash": "7cd935a0f55d7e2caa5e77d63cacaf6077fab06914d17628cdc9eb8b02976599"
+      }
+    },
+    {
+      "id": "hero_handa_right_walk_3",
+      "label": "hero_handa_right_walk_3",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_right_walk_3.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_right_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_right_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "93247534dd1760eb4b998575ba9326e03c4800bbf72be9cb6a180140b4af9c75",
+        "fullCanvas": true,
+        "outputHash": "93247534dd1760eb4b998575ba9326e03c4800bbf72be9cb6a180140b4af9c75",
+        "master": "source/rendered2d/production/handa/masters/right-walk.png",
+        "masterHash": "d3dc7f0cc194f2f2cb8b41a9a53662c4533ec43dd5f309ba8760aefdfd4d788f"
+      }
+    },
+    {
+      "id": "hero_handa_right_walk_4",
+      "label": "hero_handa_right_walk_4",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_right_walk_4.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_right_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_right_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "232c34a9ac827268f89f5880ac2430953d08d7da648f96d693af467c46fd5a96",
+        "fullCanvas": true,
+        "outputHash": "232c34a9ac827268f89f5880ac2430953d08d7da648f96d693af467c46fd5a96",
+        "master": "source/rendered2d/production/handa/masters/right-walk.png",
+        "masterHash": "d3dc7f0cc194f2f2cb8b41a9a53662c4533ec43dd5f309ba8760aefdfd4d788f"
+      }
+    },
+    {
+      "id": "hero_handa_right_walk_5",
+      "label": "hero_handa_right_walk_5",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_right_walk_5.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_right_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_right_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "1c6120f46bfd688546a0a731a0e276fbcd704546766af7407b2eb59b8e3059ca",
+        "fullCanvas": true,
+        "outputHash": "1c6120f46bfd688546a0a731a0e276fbcd704546766af7407b2eb59b8e3059ca",
+        "master": "source/rendered2d/production/handa/masters/right-passing.png",
+        "masterHash": "7cd935a0f55d7e2caa5e77d63cacaf6077fab06914d17628cdc9eb8b02976599"
+      }
+    },
+    {
+      "id": "hero_handa_right_throw_0",
+      "label": "hero_handa_right_throw_0",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_right_throw_0.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_right_throw_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_right_throw",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "62f17ad8a0708d9b170c8c4f8a88d914bff17b8e8b080b06bc240ce7d3e06569",
+        "fullCanvas": true,
+        "outputHash": "62f17ad8a0708d9b170c8c4f8a88d914bff17b8e8b080b06bc240ce7d3e06569",
+        "master": "source/rendered2d/production/handa/masters/throw.png",
+        "masterHash": "4f6bc68a03ff1bd1af7e3a9dd52c3c503270c98da38486ce4cc7cc7c27ec2cd6"
+      }
+    },
+    {
+      "id": "hero_handa_right_throw_1",
+      "label": "hero_handa_right_throw_1",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_right_throw_1.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_right_throw_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_right_throw",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "32000da34a7fd704edf5c6ca9baf4a2ea715c162f0f572b46b33f84f06720c7d",
+        "fullCanvas": true,
+        "outputHash": "32000da34a7fd704edf5c6ca9baf4a2ea715c162f0f572b46b33f84f06720c7d",
+        "master": "source/rendered2d/production/handa/masters/throw.png",
+        "masterHash": "4f6bc68a03ff1bd1af7e3a9dd52c3c503270c98da38486ce4cc7cc7c27ec2cd6"
+      }
+    },
+    {
+      "id": "hero_handa_right_throw_2",
+      "label": "hero_handa_right_throw_2",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_right_throw_2.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_right_throw_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_right_throw",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "2b757c122f2751105db63d5f1ca1bb501fb8afb3e34c8e8de5eb26e0c580fb1e",
+        "fullCanvas": true,
+        "outputHash": "2b757c122f2751105db63d5f1ca1bb501fb8afb3e34c8e8de5eb26e0c580fb1e",
+        "master": "source/rendered2d/production/handa/masters/throw.png",
+        "masterHash": "4f6bc68a03ff1bd1af7e3a9dd52c3c503270c98da38486ce4cc7cc7c27ec2cd6"
+      }
+    },
+    {
+      "id": "hero_handa_right_throw_3",
+      "label": "hero_handa_right_throw_3",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_right_throw_3.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_right_throw_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_right_throw",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "790f51cf027021a40e375884053aeb9847015e90429435add286b6a8449285eb",
+        "fullCanvas": true,
+        "outputHash": "790f51cf027021a40e375884053aeb9847015e90429435add286b6a8449285eb",
+        "master": "source/rendered2d/production/handa/masters/throw.png",
+        "masterHash": "4f6bc68a03ff1bd1af7e3a9dd52c3c503270c98da38486ce4cc7cc7c27ec2cd6"
+      }
+    },
+    {
+      "id": "hero_handa_pink_right_hover_0",
+      "label": "hero_handa_pink_right_hover_0",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_pink_right_hover_0.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_pink_right_hover_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "fd68328f7372013086cc3988fbc11908b2dde3ad075b317975c9e2e979b173cb",
+        "fullCanvas": true,
+        "outputHash": "fd68328f7372013086cc3988fbc11908b2dde3ad075b317975c9e2e979b173cb",
+        "master": "source/rendered2d/production/handa/masters/flight.png",
+        "masterHash": "2dd80b34a9efd6c99f73388ae930b33f832d8d5e45d424c1dc7147834508bf73"
+      }
+    },
+    {
+      "id": "hero_handa_pink_right_hover_1",
+      "label": "hero_handa_pink_right_hover_1",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_pink_right_hover_1.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_pink_right_hover_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "9b1f8df4c347fbcd4266ea75ee1f367da1e11171545d1161441087a683173fbd",
+        "fullCanvas": true,
+        "outputHash": "9b1f8df4c347fbcd4266ea75ee1f367da1e11171545d1161441087a683173fbd",
+        "master": "source/rendered2d/production/handa/masters/flight.png",
+        "masterHash": "2dd80b34a9efd6c99f73388ae930b33f832d8d5e45d424c1dc7147834508bf73"
+      }
+    },
+    {
+      "id": "hero_handa_pink_right_hover_2",
+      "label": "hero_handa_pink_right_hover_2",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_pink_right_hover_2.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_pink_right_hover_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "a04ad14af7ce65472c49a74fa84c44aa72a0da2f1990c8a3fa10235e10c2331c",
+        "fullCanvas": true,
+        "outputHash": "a04ad14af7ce65472c49a74fa84c44aa72a0da2f1990c8a3fa10235e10c2331c",
+        "master": "source/rendered2d/production/handa/masters/flight.png",
+        "masterHash": "2dd80b34a9efd6c99f73388ae930b33f832d8d5e45d424c1dc7147834508bf73"
+      }
+    },
+    {
+      "id": "hero_handa_pink_right_rush",
+      "label": "hero_handa_pink_right_rush",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_pink_right_rush.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_pink_right_rush.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "9c2b6c73a623cc5973783fc05c2770e53e20ad18aae1252ff2144ea75c6da724",
+        "fullCanvas": true,
+        "outputHash": "9c2b6c73a623cc5973783fc05c2770e53e20ad18aae1252ff2144ea75c6da724",
+        "master": "source/rendered2d/production/handa/masters/flight.png",
+        "masterHash": "2dd80b34a9efd6c99f73388ae930b33f832d8d5e45d424c1dc7147834508bf73"
+      }
+    },
+    {
+      "id": "hero_handa_up_idle",
+      "label": "hero_handa_up_idle",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_up_idle.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_up_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "cbce77c84e4f3540fbdf7cdec25c72693ce03586e2b261e51f24b66afed7ec3c",
+        "fullCanvas": true,
+        "outputHash": "cbce77c84e4f3540fbdf7cdec25c72693ce03586e2b261e51f24b66afed7ec3c",
+        "master": "source/rendered2d/production/handa/masters/idle.png",
+        "masterHash": "8a020fd189c8f5197553f3d46ffe4b3ff2935eb8bcddc69a1ee2e73b99dc16f4"
+      }
+    },
+    {
+      "id": "hero_handa_up_walk_0",
+      "label": "hero_handa_up_walk_0",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_up_walk_0.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_up_walk_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_up_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "62d0fa327d89d12e8b5c8bfde812a9a5e5e47dc13d0cd47a8f1950903d195c14",
+        "fullCanvas": true,
+        "outputHash": "62d0fa327d89d12e8b5c8bfde812a9a5e5e47dc13d0cd47a8f1950903d195c14",
+        "master": "source/rendered2d/production/handa/masters/up-contacts.png",
+        "masterHash": "aab50744f38fca72a4a1bdb7bd8781e336934d62558eb96e4b30a9cd469e9684"
+      }
+    },
+    {
+      "id": "hero_handa_up_walk_1",
+      "label": "hero_handa_up_walk_1",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_up_walk_1.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_up_walk_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_up_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "3ed61f795d6a149dc88acd91a481cab9935bcfc4ca227af2b23f47e7230fb4d7",
+        "fullCanvas": true,
+        "outputHash": "3ed61f795d6a149dc88acd91a481cab9935bcfc4ca227af2b23f47e7230fb4d7",
+        "master": "source/rendered2d/production/handa/masters/up-walk.png",
+        "masterHash": "f988a2af6cb5c3c4e5078511ebbaf8a6335720469090ac72811884a1c850d38d"
+      }
+    },
+    {
+      "id": "hero_handa_up_walk_2",
+      "label": "hero_handa_up_walk_2",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_up_walk_2.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_up_walk_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_up_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "e1be07c056a7e5fc8210a7b802bff4acc4f650c2f47f65d218b791b516a18547",
+        "fullCanvas": true,
+        "outputHash": "e1be07c056a7e5fc8210a7b802bff4acc4f650c2f47f65d218b791b516a18547",
+        "master": "source/rendered2d/production/handa/masters/up-passing.png",
+        "masterHash": "fd4153852b50922f283990216364060181af4fe45c484cca831084738b6789b4"
+      }
+    },
+    {
+      "id": "hero_handa_up_walk_3",
+      "label": "hero_handa_up_walk_3",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_up_walk_3.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_up_walk_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_up_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "351cac9fb0fff80b914467a28d4cb04b8dec7b3721eeadb0532edbe896b051fb",
+        "fullCanvas": true,
+        "outputHash": "351cac9fb0fff80b914467a28d4cb04b8dec7b3721eeadb0532edbe896b051fb",
+        "master": "source/rendered2d/production/handa/masters/up-contacts.png",
+        "masterHash": "aab50744f38fca72a4a1bdb7bd8781e336934d62558eb96e4b30a9cd469e9684"
+      }
+    },
+    {
+      "id": "hero_handa_up_walk_4",
+      "label": "hero_handa_up_walk_4",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_up_walk_4.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_up_walk_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_up_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "77ae6f3b53ff15132da2f301f4594ed71d29d85cd36a0f545ce30dbae1789dd3",
+        "fullCanvas": true,
+        "outputHash": "77ae6f3b53ff15132da2f301f4594ed71d29d85cd36a0f545ce30dbae1789dd3",
+        "master": "source/rendered2d/production/handa/masters/up-walk.png",
+        "masterHash": "f988a2af6cb5c3c4e5078511ebbaf8a6335720469090ac72811884a1c850d38d"
+      }
+    },
+    {
+      "id": "hero_handa_up_walk_5",
+      "label": "hero_handa_up_walk_5",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_up_walk_5.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_up_walk_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_up_walk",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "base",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "a7d57f014b8148ff8d09975b51acc1dac21f1dd0bf7d335fa299f7ebb8fc33ad",
+        "fullCanvas": true,
+        "outputHash": "a7d57f014b8148ff8d09975b51acc1dac21f1dd0bf7d335fa299f7ebb8fc33ad",
+        "master": "source/rendered2d/production/handa/masters/up-passing.png",
+        "masterHash": "fd4153852b50922f283990216364060181af4fe45c484cca831084738b6789b4"
+      }
+    },
+    {
+      "id": "hero_handa_up_throw_0",
+      "label": "hero_handa_up_throw_0",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_up_throw_0.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_up_throw_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_up_throw",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "f78767ea970b3e22aeebe174c8367ff7652db429b15fc2624a6d7284dfb9cdc1",
+        "fullCanvas": true,
+        "outputHash": "f78767ea970b3e22aeebe174c8367ff7652db429b15fc2624a6d7284dfb9cdc1",
+        "master": "source/rendered2d/production/handa/masters/throw.png",
+        "masterHash": "4f6bc68a03ff1bd1af7e3a9dd52c3c503270c98da38486ce4cc7cc7c27ec2cd6"
+      }
+    },
+    {
+      "id": "hero_handa_up_throw_1",
+      "label": "hero_handa_up_throw_1",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_up_throw_1.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_up_throw_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_up_throw",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "452c54077f2233030a0257eb8301e19e153d581147631aa239710a75cb2d24a4",
+        "fullCanvas": true,
+        "outputHash": "452c54077f2233030a0257eb8301e19e153d581147631aa239710a75cb2d24a4",
+        "master": "source/rendered2d/production/handa/masters/throw.png",
+        "masterHash": "4f6bc68a03ff1bd1af7e3a9dd52c3c503270c98da38486ce4cc7cc7c27ec2cd6"
+      }
+    },
+    {
+      "id": "hero_handa_up_throw_2",
+      "label": "hero_handa_up_throw_2",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_up_throw_2.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_up_throw_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_up_throw",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "3f265aa4025b2776ba70911631b8b0c6e2a7f85b2e6ffc560bcc31e1b39d06b7",
+        "fullCanvas": true,
+        "outputHash": "3f265aa4025b2776ba70911631b8b0c6e2a7f85b2e6ffc560bcc31e1b39d06b7",
+        "master": "source/rendered2d/production/handa/masters/throw.png",
+        "masterHash": "4f6bc68a03ff1bd1af7e3a9dd52c3c503270c98da38486ce4cc7cc7c27ec2cd6"
+      }
+    },
+    {
+      "id": "hero_handa_up_throw_3",
+      "label": "hero_handa_up_throw_3",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_up_throw_3.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_up_throw_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": "hero_handa_up_throw",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "128c5b8ef02642e47964cb99ad83d5191ed89a2c7bd28f7ad290fbd094b26bfc",
+        "fullCanvas": true,
+        "outputHash": "128c5b8ef02642e47964cb99ad83d5191ed89a2c7bd28f7ad290fbd094b26bfc",
+        "master": "source/rendered2d/production/handa/masters/throw.png",
+        "masterHash": "4f6bc68a03ff1bd1af7e3a9dd52c3c503270c98da38486ce4cc7cc7c27ec2cd6"
+      }
+    },
+    {
+      "id": "hero_handa_pink_up_hover_0",
+      "label": "hero_handa_pink_up_hover_0",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_pink_up_hover_0.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_pink_up_hover_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "645382a683b56649dd8f12e3b99dae7f0e7fb633aa1ecac2f979bc38ff1bab86",
+        "fullCanvas": true,
+        "outputHash": "645382a683b56649dd8f12e3b99dae7f0e7fb633aa1ecac2f979bc38ff1bab86",
+        "master": "source/rendered2d/production/handa/masters/flight.png",
+        "masterHash": "2dd80b34a9efd6c99f73388ae930b33f832d8d5e45d424c1dc7147834508bf73"
+      }
+    },
+    {
+      "id": "hero_handa_pink_up_hover_1",
+      "label": "hero_handa_pink_up_hover_1",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_pink_up_hover_1.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_pink_up_hover_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "a28d7500abd76958ed74f097d705b1dca3ddd040b1a43a9594f3e6ba420b3070",
+        "fullCanvas": true,
+        "outputHash": "a28d7500abd76958ed74f097d705b1dca3ddd040b1a43a9594f3e6ba420b3070",
+        "master": "source/rendered2d/production/handa/masters/flight.png",
+        "masterHash": "2dd80b34a9efd6c99f73388ae930b33f832d8d5e45d424c1dc7147834508bf73"
+      }
+    },
+    {
+      "id": "hero_handa_pink_up_hover_2",
+      "label": "hero_handa_pink_up_hover_2",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_pink_up_hover_2.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_pink_up_hover_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "35946d617b283475bca843c497be7a95273df23fc44e128510c5ced674debaf4",
+        "fullCanvas": true,
+        "outputHash": "35946d617b283475bca843c497be7a95273df23fc44e128510c5ced674debaf4",
+        "master": "source/rendered2d/production/handa/masters/flight.png",
+        "masterHash": "2dd80b34a9efd6c99f73388ae930b33f832d8d5e45d424c1dc7147834508bf73"
+      }
+    },
+    {
+      "id": "hero_handa_pink_up_rush",
+      "label": "hero_handa_pink_up_rush",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_pink_up_rush.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_pink_up_rush.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "3efcddb0a44112bc2167c2c09b005d219997154929731df8790610885404903f",
+        "fullCanvas": true,
+        "outputHash": "3efcddb0a44112bc2167c2c09b005d219997154929731df8790610885404903f",
+        "master": "source/rendered2d/production/handa/masters/flight.png",
+        "masterHash": "2dd80b34a9efd6c99f73388ae930b33f832d8d5e45d424c1dc7147834508bf73"
+      }
+    },
+    {
+      "id": "hero_handa_transform_0",
+      "label": "hero_handa_transform_0",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_transform_0.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_transform_0.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "f763213e9d60788e4c6ed46ef51c7489fe09882bc6b9ef212024a423c28420fd",
+        "fullCanvas": true,
+        "outputHash": "f763213e9d60788e4c6ed46ef51c7489fe09882bc6b9ef212024a423c28420fd",
+        "master": "source/rendered2d/production/handa/masters/transform.png",
+        "masterHash": "63b2c6eeb28c7ab6c11603b6036084fc87f37b3444ee69ab1746757ab15b8b5a"
+      }
+    },
+    {
+      "id": "hero_handa_transform_1",
+      "label": "hero_handa_transform_1",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_transform_1.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_transform_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "994f15b4e0ec88621503ae65eb050527f06a21915c912cb446ae9c5c54df2c55",
+        "fullCanvas": true,
+        "outputHash": "994f15b4e0ec88621503ae65eb050527f06a21915c912cb446ae9c5c54df2c55",
+        "master": "source/rendered2d/production/handa/masters/transform.png",
+        "masterHash": "63b2c6eeb28c7ab6c11603b6036084fc87f37b3444ee69ab1746757ab15b8b5a"
+      }
+    },
+    {
+      "id": "hero_handa_transform_2",
+      "label": "hero_handa_transform_2",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/hero_handa_transform_2.png",
+      "width": 144,
+      "height": 144,
+      "pivot": {
+        "x": 72,
+        "y": 133
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/hero_handa_transform_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "groundContact": {
+        "x": 72,
+        "y": 133
+      },
+      "provenance": {
+        "sourceHash": "a7919898a5afa13fe9ec0fb183a11663b02780aff1f2c8f3631cb3380827e87c",
+        "fullCanvas": true,
+        "outputHash": "a7919898a5afa13fe9ec0fb183a11663b02780aff1f2c8f3631cb3380827e87c",
+        "master": "source/rendered2d/production/handa/masters/transform.png",
+        "masterHash": "63b2c6eeb28c7ab6c11603b6036084fc87f37b3444ee69ab1746757ab15b8b5a"
+      }
+    },
+    {
+      "id": "fx_handa_bra",
+      "label": "fx_handa_bra",
+      "category": "effects",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/effects/fx_handa_bra.png",
+      "width": 64,
+      "height": 42,
+      "pivot": {
+        "x": 32,
+        "y": 21
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/fx_handa_bra.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 42
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 42
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "battle",
+      "provenance": {
+        "sourceHash": "de0fe63964a0a58c8f0b1a568ec1feca08b61eefb8cb08af4e797f3e776709ab",
+        "fullCanvas": true,
+        "outputHash": "de0fe63964a0a58c8f0b1a568ec1feca08b61eefb8cb08af4e797f3e776709ab",
+        "master": "source/rendered2d/production/handa/masters/projectile.png",
+        "masterHash": "ee08d1c793d959d6bc31630ca1c665517295f71b74a91065f8106d31648ccf37"
+      }
+    },
+    {
+      "id": "portrait_hero_handa_full",
+      "label": "portrait_hero_handa_full",
+      "category": "characters",
+      "categoryLabel": "鞭妇侠·韩达",
+      "path": "runtime/characters/portrait_hero_handa_full.png",
+      "width": 224,
+      "height": 320,
+      "pivot": {
+        "x": 0,
+        "y": 0
+      },
+      "sourceSheet": "source/rendered2d/production/handa/cels/portrait_hero_handa_full.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 224,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "handa",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "已审阅的英雄整帧",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "c924d50fbdf3d16cf0029da7790ced60ca0bb477921b2a423568c178df39af68",
+        "fullCanvas": true,
+        "outputHash": "c924d50fbdf3d16cf0029da7790ced60ca0bb477921b2a423568c178df39af68",
+        "master": "source/rendered2d/production/handa/masters/idle.png",
+        "masterHash": "8a020fd189c8f5197553f3d46ffe4b3ff2935eb8bcddc69a1ee2e73b99dc16f4"
+      }
+    },
+    {
+      "id": "fx_tower_cherry",
+      "label": "fx_tower_cherry",
+      "category": "effects",
+      "categoryLabel": "炮塔弹体",
+      "path": "runtime/effects/fx_tower_cherry.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 64
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_cherry.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔弹体",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_cherry.png",
+        "sourceHash": "3f172e1d872dacccfba64690e95f82df649f1a673ce295295696eaaafe547d79",
+        "outputHash": "3f172e1d872dacccfba64690e95f82df649f1a673ce295295696eaaafe547d79"
+      }
+    },
+    {
+      "id": "cannon_ammo_cherry",
+      "label": "cannon_ammo_cherry",
+      "category": "ui/icons",
+      "categoryLabel": "炮塔弹药图标",
+      "path": "runtime/ui/icons/cannon_ammo_cherry.png",
+      "width": 100,
+      "height": 100,
+      "pivot": {
+        "x": 50,
+        "y": 50
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_cherry.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔弹药图标",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_cherry.png",
+        "sourceHash": "3f172e1d872dacccfba64690e95f82df649f1a673ce295295696eaaafe547d79",
+        "outputHash": "3f172e1d872dacccfba64690e95f82df649f1a673ce295295696eaaafe547d79"
+      }
+    },
+    {
+      "id": "fx_tower_cherry_impact_1",
+      "label": "fx_tower_cherry_impact_1",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_cherry_impact_1.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_cherry_impact_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_cherry_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "7eb37fa576b58ccae6f00d738c94c18c1294efbee29f3652e9281800e3e9bcb7",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_cherry_impact_2",
+      "label": "fx_tower_cherry_impact_2",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_cherry_impact_2.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_cherry_impact_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_cherry_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "50ddf80f8af001f4ff0ec73283f966de7dca41a11eab5d11c0c4de79693b981f",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_cherry_impact_3",
+      "label": "fx_tower_cherry_impact_3",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_cherry_impact_3.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_cherry_impact_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_cherry_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "1b11a79d5685f073301c7d1d7043a2257e4ea69694005a3dcc276a2985465d03",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_cherry_impact_4",
+      "label": "fx_tower_cherry_impact_4",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_cherry_impact_4.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_cherry_impact_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_cherry_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "2f7292577683bad07540c41a5473803f9ed47b98e8fbc8bfcab8d8a48a63d8fa",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_cherry_impact_5",
+      "label": "fx_tower_cherry_impact_5",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_cherry_impact_5.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_cherry_impact_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_cherry_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "168f8ac96186894a6d1f09d279e8f0e08d80bbf90827dc2804c1c7f1c38bf02b",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_walnut",
+      "label": "fx_tower_walnut",
+      "category": "effects",
+      "categoryLabel": "炮塔弹体",
+      "path": "runtime/effects/fx_tower_walnut.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 64
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_walnut.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔弹体",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_walnut.png",
+        "sourceHash": "58c60fa5422cb5bb580a59b9ad34da3e357072a9249a7065fead3c30b8838b80",
+        "outputHash": "58c60fa5422cb5bb580a59b9ad34da3e357072a9249a7065fead3c30b8838b80"
+      }
+    },
+    {
+      "id": "cannon_ammo_walnut",
+      "label": "cannon_ammo_walnut",
+      "category": "ui/icons",
+      "categoryLabel": "炮塔弹药图标",
+      "path": "runtime/ui/icons/cannon_ammo_walnut.png",
+      "width": 100,
+      "height": 100,
+      "pivot": {
+        "x": 50,
+        "y": 50
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_walnut.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔弹药图标",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_walnut.png",
+        "sourceHash": "58c60fa5422cb5bb580a59b9ad34da3e357072a9249a7065fead3c30b8838b80",
+        "outputHash": "58c60fa5422cb5bb580a59b9ad34da3e357072a9249a7065fead3c30b8838b80"
+      }
+    },
+    {
+      "id": "fx_tower_walnut_impact_1",
+      "label": "fx_tower_walnut_impact_1",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_walnut_impact_1.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_walnut_impact_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_walnut_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "87c5adcc8cb95127c500134d2edb721242d2961d2ca819917ec131f3fa9a8454",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_walnut_impact_2",
+      "label": "fx_tower_walnut_impact_2",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_walnut_impact_2.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_walnut_impact_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_walnut_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "01876d7b45234995885cb0e294dc736875772f4a6c3d58a21ea61d1eb0ee0d43",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_walnut_impact_3",
+      "label": "fx_tower_walnut_impact_3",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_walnut_impact_3.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_walnut_impact_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_walnut_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "3dcc2d4103448744db6e288c15179786a65461a3f744065b3f460f81794f0463",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_walnut_impact_4",
+      "label": "fx_tower_walnut_impact_4",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_walnut_impact_4.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_walnut_impact_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_walnut_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "df39b0ffb7997c60e5f6508c832e823f52972f141560118dbbfdb71671abe97c",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_walnut_impact_5",
+      "label": "fx_tower_walnut_impact_5",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_walnut_impact_5.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_walnut_impact_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_walnut_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "e5923a6232d04d9e8df9a53fa8bd3e1be302ee48ba260900c1a652d94008aa94",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_walnut_impact_6",
+      "label": "fx_tower_walnut_impact_6",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_walnut_impact_6.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_walnut_impact_6.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_walnut_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "24dd6dd2431f7ef4fcca62683356cbfb8dca404efa5fcc51d553980520f06f59",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_walnut_impact_7",
+      "label": "fx_tower_walnut_impact_7",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_walnut_impact_7.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_walnut_impact_7.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_walnut_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "19df349187a2e6845138d088e118f87641ee17fdb9cd8f8694169a6cc66ab8b1",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_walnut_impact_8",
+      "label": "fx_tower_walnut_impact_8",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_walnut_impact_8.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_walnut_impact_8.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_walnut_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "922d3c2209e4f265e6586e7292a53f585f3ace4fe59b8879617fa17f46ef3fdc",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_okra",
+      "label": "fx_tower_okra",
+      "category": "effects",
+      "categoryLabel": "炮塔弹体",
+      "path": "runtime/effects/fx_tower_okra.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 64
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_okra.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔弹体",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_okra.png",
+        "sourceHash": "83dcc139688932b21c9ecf7749800951fcbd0ea49ad56b4a7dcdd111ea6a74e1",
+        "outputHash": "83dcc139688932b21c9ecf7749800951fcbd0ea49ad56b4a7dcdd111ea6a74e1"
+      }
+    },
+    {
+      "id": "cannon_ammo_okra",
+      "label": "cannon_ammo_okra",
+      "category": "ui/icons",
+      "categoryLabel": "炮塔弹药图标",
+      "path": "runtime/ui/icons/cannon_ammo_okra.png",
+      "width": 100,
+      "height": 100,
+      "pivot": {
+        "x": 50,
+        "y": 50
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_okra.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔弹药图标",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_okra.png",
+        "sourceHash": "83dcc139688932b21c9ecf7749800951fcbd0ea49ad56b4a7dcdd111ea6a74e1",
+        "outputHash": "83dcc139688932b21c9ecf7749800951fcbd0ea49ad56b4a7dcdd111ea6a74e1"
+      }
+    },
+    {
+      "id": "fx_tower_okra_impact_1",
+      "label": "fx_tower_okra_impact_1",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_okra_impact_1.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_okra_impact_1.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_okra_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "59902109d9cc767da2b3b66f7a534283de6372caafcd66ec07736c57701c0338",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_okra_impact_2",
+      "label": "fx_tower_okra_impact_2",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_okra_impact_2.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_okra_impact_2.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_okra_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "560394726a00b5ae90b973158058b907dbc14dbdc5188f4bfc0f185fe948c743",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_okra_impact_3",
+      "label": "fx_tower_okra_impact_3",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_okra_impact_3.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_okra_impact_3.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_okra_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "119be9879c53d8130753569e82be16820b2c214b4368bf70aa802273c7fbfa3d",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_okra_impact_4",
+      "label": "fx_tower_okra_impact_4",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_okra_impact_4.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_okra_impact_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_okra_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "451b022b6fb0eeab7b9aa9563b17e4aaf1e1ac5f5cfa2316c95625f22806ff0d",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_okra_impact_5",
+      "label": "fx_tower_okra_impact_5",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_okra_impact_5.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_okra_impact_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_okra_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "dee765b621e3fce881810c9856b37a41565e1c165b86fd12e69348c00fef9208",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_okra_impact_6",
+      "label": "fx_tower_okra_impact_6",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_okra_impact_6.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_okra_impact_6.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_okra_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "03e6595efa8d244fa957c3aacb4c6cd79c611abdb83b5ae0fc860b72b2710f86",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_okra_impact_7",
+      "label": "fx_tower_okra_impact_7",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_okra_impact_7.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_okra_impact_7.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_okra_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "0a2b488048bded13b30f0cf6947e505c645219e07bcdcff11d2013234c356696",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_okra_impact_8",
+      "label": "fx_tower_okra_impact_8",
+      "category": "effects",
+      "categoryLabel": "炮塔命中专用帧",
+      "path": "runtime/effects/fx_tower_okra_impact_8.png",
+      "width": 320,
+      "height": 320,
+      "pivot": {
+        "x": 160,
+        "y": 160
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_okra_impact_8.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 320
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": "fx_tower_okra_impact",
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "炮塔命中专用帧",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "5928b2c13381764f9760375dd151a25b6796fd47751005e396f5fc0b0fbeac0d",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_okra_slow_mark",
+      "label": "fx_okra_slow_mark",
+      "category": "effects",
+      "categoryLabel": "秋葵弹头顶减速标记",
+      "path": "runtime/effects/fx_okra_slow_mark.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 48
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_okra_slow_mark.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "秋葵弹头顶减速标记",
+      "bundle": "battle",
+      "provenance": {
+        "source": "tools/hd2d/render-tower-ammo.py",
+        "sourceHash": "8a35bf5b8a6b8dbe40327b24fa7867298f17ccb703e266abe2e8f46ddca1ad48",
+        "outputHash": "7b6e9b962b29160fd935cd06eb0af852f1cbd40e0b32fa5f5153eef121245983",
+        "renderer": "tools/hd2d/render-tower-ammo.py"
+      }
+    },
+    {
+      "id": "fx_tower_bamboo",
+      "label": "fx_tower_bamboo",
+      "category": "effects",
+      "categoryLabel": "春笋弹",
+      "path": "runtime/effects/fx_tower_bamboo.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 64
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_bamboo.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "春笋弹定稿",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_bamboo.png",
+        "sourceHash": "304a4cc479f64a0604ba86f1004ab0967661a41731a58a230051e3fe826734cd",
+        "outputHash": "304a4cc479f64a0604ba86f1004ab0967661a41731a58a230051e3fe826734cd"
+      }
+    },
+    {
+      "id": "cannon_ammo_bamboo",
+      "label": "cannon_ammo_bamboo",
+      "category": "ui/icons",
+      "categoryLabel": "春笋弹",
+      "path": "runtime/ui/icons/cannon_ammo_bamboo.png",
+      "width": 100,
+      "height": 100,
+      "pivot": {
+        "x": 50,
+        "y": 50
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_bamboo.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "春笋弹定稿",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_bamboo.png",
+        "sourceHash": "304a4cc479f64a0604ba86f1004ab0967661a41731a58a230051e3fe826734cd",
+        "outputHash": "304a4cc479f64a0604ba86f1004ab0967661a41731a58a230051e3fe826734cd"
+      }
+    },
+    {
+      "id": "fx_tower_pea",
+      "label": "fx_tower_pea",
+      "category": "effects",
+      "categoryLabel": "豌豆弹",
+      "path": "runtime/effects/fx_tower_pea.png",
+      "width": 128,
+      "height": 128,
+      "pivot": {
+        "x": 64,
+        "y": 64
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_pea.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "豌豆弹定稿",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_pea.png",
+        "sourceHash": "6d4af86fb4e2ea0ac92c41b9b03ed39f12bb04a8b12a1106e2bb5f1842b6fdbe",
+        "outputHash": "6d4af86fb4e2ea0ac92c41b9b03ed39f12bb04a8b12a1106e2bb5f1842b6fdbe"
+      }
+    },
+    {
+      "id": "cannon_ammo_pea",
+      "label": "cannon_ammo_pea",
+      "category": "ui/icons",
+      "categoryLabel": "豌豆弹",
+      "path": "runtime/ui/icons/cannon_ammo_pea.png",
+      "width": 100,
+      "height": 100,
+      "pivot": {
+        "x": 50,
+        "y": 50
+      },
+      "sourceSheet": "source/rendered2d/production/tower-ammo/fx_tower_pea.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "nineSlice": null,
+      "mapping": "tower-ammo",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "豌豆弹定稿",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/tower-ammo/fx_tower_pea.png",
+        "sourceHash": "6d4af86fb4e2ea0ac92c41b9b03ed39f12bb04a8b12a1106e2bb5f1842b6fdbe",
+        "outputHash": "6d4af86fb4e2ea0ac92c41b9b03ed39f12bb04a8b12a1106e2bb5f1842b6fdbe"
+      }
     }
   ],
   "animations": {
@@ -48945,64 +51653,6 @@
         "pivot": {
           "x": 84,
           "y": 118.12931034482759
-        },
-        "clock": "scene_visual_or_battle",
-        "trimPolicy": "atlas_trim_restore_source_canvas"
-      },
-      {
-        "id": "fx_tower_stone_impact",
-        "frameIds": [
-          "fx_tower_stone_impact_1",
-          "fx_tower_stone_impact_2",
-          "fx_tower_stone_impact_3",
-          "fx_tower_stone_impact_4",
-          "fx_tower_stone_impact_5",
-          "fx_tower_stone_impact_6",
-          "fx_tower_stone_impact_7",
-          "fx_tower_stone_impact_8"
-        ],
-        "frameCount": 8,
-        "fps": 28,
-        "loop": false,
-        "restFrame": "fx_tower_stone_impact_1",
-        "category": "effects",
-        "mapping": "stone",
-        "canvas": {
-          "w": 320,
-          "h": 320
-        },
-        "pivot": {
-          "x": 160,
-          "y": 160
-        },
-        "clock": "scene_visual_or_battle",
-        "trimPolicy": "atlas_trim_restore_source_canvas"
-      },
-      {
-        "id": "fx_tower_frost_impact",
-        "frameIds": [
-          "fx_tower_frost_impact_1",
-          "fx_tower_frost_impact_2",
-          "fx_tower_frost_impact_3",
-          "fx_tower_frost_impact_4",
-          "fx_tower_frost_impact_5",
-          "fx_tower_frost_impact_6",
-          "fx_tower_frost_impact_7",
-          "fx_tower_frost_impact_8"
-        ],
-        "frameCount": 8,
-        "fps": 30,
-        "loop": false,
-        "restFrame": "fx_tower_frost_impact_1",
-        "category": "effects",
-        "mapping": "frost",
-        "canvas": {
-          "w": 320,
-          "h": 320
-        },
-        "pivot": {
-          "x": 160,
-          "y": 160
         },
         "clock": "scene_visual_or_battle",
         "trimPolicy": "atlas_trim_restore_source_canvas"
@@ -51517,6 +54167,252 @@
         "clock": "battle",
         "trimPolicy": "atlas_trim_restore_source_canvas",
         "stridePixels": 36
+      },
+      {
+        "id": "hero_handa_down_walk",
+        "frameIds": [
+          "hero_handa_down_walk_0",
+          "hero_handa_down_walk_1",
+          "hero_handa_down_walk_2",
+          "hero_handa_down_walk_3",
+          "hero_handa_down_walk_4",
+          "hero_handa_down_walk_5"
+        ],
+        "fps": 6,
+        "frameCount": 6,
+        "loop": true,
+        "restFrame": "hero_handa_down_idle",
+        "category": "characters",
+        "mapping": "handa",
+        "canvas": {
+          "w": 144,
+          "h": 144
+        },
+        "pivot": {
+          "x": 72,
+          "y": 133
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "travel",
+        "stridePixels": 42
+      },
+      {
+        "id": "hero_handa_down_throw",
+        "frameIds": [
+          "hero_handa_down_throw_0",
+          "hero_handa_down_throw_1",
+          "hero_handa_down_throw_2",
+          "hero_handa_down_throw_3"
+        ],
+        "fps": 5,
+        "frameCount": 4,
+        "loop": false,
+        "restFrame": "hero_handa_down_throw_0",
+        "category": "characters",
+        "mapping": "handa",
+        "canvas": {
+          "w": 144,
+          "h": 144
+        },
+        "pivot": {
+          "x": 72,
+          "y": 133
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "battle",
+        "contactFrame": 1
+      },
+      {
+        "id": "hero_handa_right_walk",
+        "frameIds": [
+          "hero_handa_right_walk_0",
+          "hero_handa_right_walk_1",
+          "hero_handa_right_walk_2",
+          "hero_handa_right_walk_3",
+          "hero_handa_right_walk_4",
+          "hero_handa_right_walk_5"
+        ],
+        "fps": 6,
+        "frameCount": 6,
+        "loop": true,
+        "restFrame": "hero_handa_right_idle",
+        "category": "characters",
+        "mapping": "handa",
+        "canvas": {
+          "w": 144,
+          "h": 144
+        },
+        "pivot": {
+          "x": 72,
+          "y": 133
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "travel",
+        "stridePixels": 42
+      },
+      {
+        "id": "hero_handa_right_throw",
+        "frameIds": [
+          "hero_handa_right_throw_0",
+          "hero_handa_right_throw_1",
+          "hero_handa_right_throw_2",
+          "hero_handa_right_throw_3"
+        ],
+        "fps": 5,
+        "frameCount": 4,
+        "loop": false,
+        "restFrame": "hero_handa_right_throw_0",
+        "category": "characters",
+        "mapping": "handa",
+        "canvas": {
+          "w": 144,
+          "h": 144
+        },
+        "pivot": {
+          "x": 72,
+          "y": 133
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "battle",
+        "contactFrame": 1
+      },
+      {
+        "id": "hero_handa_up_walk",
+        "frameIds": [
+          "hero_handa_up_walk_0",
+          "hero_handa_up_walk_1",
+          "hero_handa_up_walk_2",
+          "hero_handa_up_walk_3",
+          "hero_handa_up_walk_4",
+          "hero_handa_up_walk_5"
+        ],
+        "fps": 6,
+        "frameCount": 6,
+        "loop": true,
+        "restFrame": "hero_handa_up_idle",
+        "category": "characters",
+        "mapping": "handa",
+        "canvas": {
+          "w": 144,
+          "h": 144
+        },
+        "pivot": {
+          "x": 72,
+          "y": 133
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "travel",
+        "stridePixels": 42
+      },
+      {
+        "id": "hero_handa_up_throw",
+        "frameIds": [
+          "hero_handa_up_throw_0",
+          "hero_handa_up_throw_1",
+          "hero_handa_up_throw_2",
+          "hero_handa_up_throw_3"
+        ],
+        "fps": 5,
+        "frameCount": 4,
+        "loop": false,
+        "restFrame": "hero_handa_up_throw_0",
+        "category": "characters",
+        "mapping": "handa",
+        "canvas": {
+          "w": 144,
+          "h": 144
+        },
+        "pivot": {
+          "x": 72,
+          "y": 133
+        },
+        "trimPolicy": "atlas_trim_restore_source_canvas",
+        "clock": "battle",
+        "contactFrame": 1
+      },
+      {
+        "id": "fx_tower_cherry_impact",
+        "frameIds": [
+          "fx_tower_cherry_impact_1",
+          "fx_tower_cherry_impact_2",
+          "fx_tower_cherry_impact_3",
+          "fx_tower_cherry_impact_4",
+          "fx_tower_cherry_impact_5"
+        ],
+        "frameCount": 5,
+        "fps": 24,
+        "loop": false,
+        "restFrame": "fx_tower_cherry_impact_1",
+        "category": "effects",
+        "mapping": "tower-ammo",
+        "canvas": {
+          "w": 320,
+          "h": 320
+        },
+        "pivot": {
+          "x": 160,
+          "y": 160
+        },
+        "clock": "scene_visual_or_battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas"
+      },
+      {
+        "id": "fx_tower_walnut_impact",
+        "frameIds": [
+          "fx_tower_walnut_impact_1",
+          "fx_tower_walnut_impact_2",
+          "fx_tower_walnut_impact_3",
+          "fx_tower_walnut_impact_4",
+          "fx_tower_walnut_impact_5",
+          "fx_tower_walnut_impact_6",
+          "fx_tower_walnut_impact_7",
+          "fx_tower_walnut_impact_8"
+        ],
+        "frameCount": 8,
+        "fps": 28,
+        "loop": false,
+        "restFrame": "fx_tower_walnut_impact_1",
+        "category": "effects",
+        "mapping": "tower-ammo",
+        "canvas": {
+          "w": 320,
+          "h": 320
+        },
+        "pivot": {
+          "x": 160,
+          "y": 160
+        },
+        "clock": "scene_visual_or_battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas"
+      },
+      {
+        "id": "fx_tower_okra_impact",
+        "frameIds": [
+          "fx_tower_okra_impact_1",
+          "fx_tower_okra_impact_2",
+          "fx_tower_okra_impact_3",
+          "fx_tower_okra_impact_4",
+          "fx_tower_okra_impact_5",
+          "fx_tower_okra_impact_6",
+          "fx_tower_okra_impact_7",
+          "fx_tower_okra_impact_8"
+        ],
+        "frameCount": 8,
+        "fps": 30,
+        "loop": false,
+        "restFrame": "fx_tower_okra_impact_1",
+        "category": "effects",
+        "mapping": "tower-ammo",
+        "canvas": {
+          "w": 320,
+          "h": 320
+        },
+        "pivot": {
+          "x": 160,
+          "y": 160
+        },
+        "clock": "scene_visual_or_battle",
+        "trimPolicy": "atlas_trim_restore_source_canvas"
       }
     ],
     "walkDirections": {
@@ -51625,6 +54521,24 @@
         },
         "LEFT": {
           "clip": "hero_mengzhaoyi_right_walk",
+          "mirror": true
+        }
+      },
+      "hero_handa": {
+        "DOWN": {
+          "clip": "hero_handa_down_walk",
+          "mirror": false
+        },
+        "RIGHT": {
+          "clip": "hero_handa_right_walk",
+          "mirror": false
+        },
+        "UP": {
+          "clip": "hero_handa_up_walk",
+          "mirror": false
+        },
+        "LEFT": {
+          "clip": "hero_handa_right_walk",
           "mirror": true
         }
       }

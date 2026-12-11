@@ -14,179 +14,134 @@ import { patrolActionHints } from "../PatrolActionHints";
 import { openCardShop } from "./CardDrawNavigation";
 import { unknownCardArt } from "./PanelCards";
 
-function modePicture(ctx: PanelContext, parent: Laya.Sprite, rapid: boolean, x: number, y: number) {
-    if (rapid) ctx.ui.image(parent, "patrol_rapid_gun", x, y, 185, 132);
-    else ctx.ui.image(parent, PATROL_CARD_ART.spin.icon, x, y, 185, 132);
-}
-
 export function drawPatrolPanel(ctx: PanelContext, s: GameState, panel: Panel, availableHeight: number = UI.panelHeight) {
-    const current = s.night ? patrolCaptain(s) : undefined, level = s.patrol.level;
-    const day = s.phase === "DAY";
+    const day = s.phase === "DAY", level = s.patrol.level, rhythm = s.wave?.rhythm;
+    const captain = s.night ? patrolCaptain(s) : undefined;
     const selectedMode = s.night ? s.night.patrolMode : selectedPatrolMode(s);
-    const mode = selectedMode ?? PATROL_MODE.spin;
-    const rapid = mode === PATROL_MODE.rapid;
     const canManage = day && !actionHintsBlocked(ctx.game);
     const hints = patrolActionHints(s, !canManage);
-    const back = () => ctx.open(panel.back ?? { type: "patrol" }, true);
     const ration = !!(s.patrol.rationReady || s.night?.patrolRation);
     const wide = !!(s.patrol.radiusReady || s.night?.patrolWideImpact);
-    const spinRank = patrolSkillStars(s, PATROL_MODE.spin), rapidRank = patrolSkillStars(s, PATROL_MODE.rapid);
-    const spinStats = patrolSpinStats(level, current, ration, s.wave?.rhythm, spinRank);
-    const rapidStats = patrolSpinStats(level, current, false, s.wave?.rhythm, rapidRank);
-    const spinName = PATROL.spin.name, rapidName = PATROL_CARD_ART.rapid.name;
-    const details = [];
-    if (spinRank) details.push({
-        title: "旋甩", body: `每次 ${amount(spinStats.damage)} 伤害，每 ${secondsAtBattlePace(spinStats.seconds, nightPace(s.night))} 秒就绪。松手后投出一人。落点圈内所有敌人受到相同伤害。`
-    });
-    if (rapidRank) details.push({
-        title: "连发", body: `点下方空白处开一炮，后拉瞄准连射。每发 ${amount(patrolRapidDamage(rapidStats.damage, s.wave?.rhythm))} 伤害，${amount(patrolRapidCapacity(level, s.wave?.rhythm))} 发/仓，每秒 ${patrolRapidNumbers(s.wave?.rhythm).shotsPerSecond} 发。松手保留余弹，打空后 ${patrolReloadSeconds(current, s.wave?.rhythm)} 秒补满。`
-    });
-    if (!details.length) details.push({ title: "出战条件", body: "抽到技能并选用后即可出征。" });
-    if (panel.type === "patrolSkillInfo" && (panel.id === PATROL_MODE.spin || panel.id === PATROL_MODE.rapid)) {
-        const choice = panel.id, gun = choice === PATROL_MODE.rapid;
-        const rank = patrolSkillStars(s, choice);
-        if (!rank) { ctx.open(panel.back!, true); return; }
-        const rhythm = s.wave?.rhythm;
-        const stats = (stars: number) => {
-            const attack = patrolSpinStats(level, current, !gun && ration, rhythm, stars);
-            return gun ? [
-                ["每发伤害", amount(patrolRapidDamage(attack.damage, rhythm))],
-                ["弹仓", `${patrolRapidCapacity(level, rhythm)} 发`],
-                ["射速", `${patrolRapidNumbers(rhythm).shotsPerSecond} 发/秒`],
-                ["补弹", `${patrolReloadSeconds(current, rhythm)} 秒`]
-            ] : [
-                ["砸地伤害", amount(attack.damage)],
-                ["就绪间隔", `${secondsAtBattlePace(attack.seconds, nightPace(s.night))} 秒`],
-                ["砸地半径", amount(new PatrolSpin(attack, wide ? true : undefined, rhythm, true).radius)]
-            ];
-        };
-        const before = stats(rank), after = stats(rank + 1);
-        const height = Math.min(605, availableHeight - 28);
-        const box = ctx.modal(PATROL_CARD_ART[choice].name, "", true, { width: UI.panelWidth, height });
-        ctx.ui.backButton(box, back, "PatrolSkillInfoBack");
-        const table = new Laya.Sprite().pos(UI.inset, 121).size(UI.contentWidth, 72 + before.length * 66);
-        box.addChild(table);
-        ctx.art.panel(table, "panel_card", table.width, table.height);
-        ctx.ui.label(table, `当前 ${rank} 星`, 214, 20, 150, 28, C.timber, true, 40).align = "center";
-        ctx.ui.label(table, `下一级 ${rank + 1} 星`, 400, 20, 175, 28, C.timber, true, 40).align = "center";
-        before.forEach(([label, value], i) => {
-            const y = 72 + i * 66;
-            table.graphics.drawLine(25, y - 9, table.width - 25, y - 9, C.trim, 2);
-            ctx.ui.label(table, label, 27, y, 172, 27, C.ink, true, 43);
-            ctx.ui.label(table, value, 214, y, 150, 27, C.ink, false, 43).align = "center";
-            const next = after[i][1];
-            ctx.ui.label(table, next, 400, y, 175, 27, next !== value ? C.green : C.muted, true, 43).align = "center";
+    const choices = [PATROL_MODE.spin, PATROL_MODE.rapid] as const;
+    const top = 109, cardTop = 114, cardHeight = day ? 244 : 166, cardGap = 14;
+    const cardsEnd = cardTop + cardHeight * choices.length + cardGap;
+    const shopY = cardsEnd + 16, shopHeight = 54;
+    const bodyHeight = day ? shopY + shopHeight : cardsEnd;
+    const height = Math.min(top + bodyHeight + 22, availableHeight - 24);
+    const box = ctx.modal(PATROL.building, "", true, { width: UI.panelWidth, height }, [
+        { title: "技能与同名卡", body: "在商城用彩蛋券抽取技能。守村前选择一种出战。同名卡可用于升星。" },
+        ...(patrolSkillStars(s, PATROL_MODE.spin) ? [{
+            title: PATROL_CARD_ART.spin.name, body: "两人就位后，按住任一人下拉，松手砸地。落点圈内的敌人受到相同伤害。"
+        }] : []),
+        ...(patrolSkillStars(s, PATROL_MODE.rapid) ? [{
+            title: PATROL_CARD_ART.rapid.name, body: "轻点下方空白处开一炮，按住后拉可瞄准连发。松手保留余弹，打空后补满。"
+        }] : [])
+    ]);
+    if (panel.back) ctx.ui.backButton(box, () => ctx.open(panel.back!, true), "PatrolDetailBack");
+
+    // 短屏等比收紧整块内容，保留两张卡的按钮和升星引导目标在同一视口内。
+    const scale = Math.min(1, (height - top - 22) / bodyHeight);
+    const body = box.addChild(new Laya.Sprite()).size(UI.contentWidth, bodyHeight);
+    body.pos((box.width - UI.contentWidth * scale) / 2, top).scale(scale, scale);
+    const house = body.addChild(new Laya.Sprite()).size(UI.contentWidth, 98);
+    ctx.art.panel(house, "panel_card", house.width, house.height);
+    ctx.ui.image(house, PATROL_BOOTH_FRAME, 12, 4, 110, 90);
+    ctx.ui.label(house, `房屋 ${amount(level)} 级`, 131, 10, 233, 30, C.ink, true, 39);
+    if (day) {
+        const reason = patrolUpgradeReason(s), cost = patrolCost(s);
+        ctx.ui.iconValue(house, "icon_coin", amount(cost.coins), 131, 52, 273, 32, reason ? C.muted : C.ink, 24, "left");
+        const upgrade = ctx.ui.button(house, "升级房屋", 420, 22, 154, () => {
+            if (ctx.current !== panel || ctx.game.state !== s || actionHintsBlocked(ctx.game)) return;
+            ctx.confirmSpend({
+                title: `升级${PATROL.building}`, actionText: "确认升级", image: PATROL_BOOTH_FRAME, coins: cost.coins,
+                detail: `${amount(level)} 级 → ${amount(level + 1)} 级\n旋甩伤害提升、补员更快，连发弹仓 +${patrolRapidNumbers(rhythm).roundsPerLevel} 发`
+            }, () => ctx.send({ type: "PATROL_UPGRADE" }));
+        }, C.gold, 54, canManage && !reason);
+        if (reason) ctx.ui.label(house, reason, 252, 52, 151, 21, C.muted, false, 32).overflow = Laya.Text.SHRINK;
+        if (hints.upgrade) ctx.ui.actionBadge(upgrade, "PatrolUpgradeActionHint");
+    } else {
+        ctx.ui.label(house, "守村结束后可切换或升级", 131, 51, 423, 23, C.muted, false, 33);
+    }
+
+    for (const [i, choice] of choices.entries()) {
+        const rank = patrolSkillStars(s, choice), selected = selectedMode === choice;
+        const card = body.addChild(new Laya.Sprite()).pos(0, cardTop + i * (cardHeight + cardGap)).size(UI.contentWidth, cardHeight);
+        card.name = rank ? `PatrolMode:${choice}` : `PatrolMode:unknown:${i}`;
+        ctx.art.panel(card, "panel_card", card.width, card.height);
+        ctx.ui.choiceState(card, selected);
+        if (!rank) {
+            const artY = (cardHeight - 120) / 2;
+            unknownCardArt(ctx, card, 26, artY, 104, 120);
+            ctx.ui.label(card, "尚未发现", 151, artY + 22, 421, 32, C.muted, true, 43);
+            ctx.ui.label(card, "可在商城抽取淡紫儿技能", 151, artY + 65, 421, 24, C.muted, false, 35);
+            continue;
+        }
+
+        const gun = choice === PATROL_MODE.rapid, cards = s.patrol.skillCards?.skills[choice]?.cards ?? 0;
+        const picture = PATROL_CARD_ART[choice];
+        ctx.ui.image(card, picture.icon, 17, 50, 112, 108);
+        ctx.ui.label(card, picture.name, 21, 9, 340, 30, C.ink, true, 39);
+        ctx.ui.label(card, `${rank} 星${selected && !day ? " · 已选用" : ""}`, 386, 10, 163, 24, C.timber, true, 38).align = "right";
+
+        const stats = patrolSpinStats(level, captain, !gun && ration, rhythm, rank);
+        const damage = gun ? patrolRapidDamage(stats.damage, rhythm) : stats.damage;
+        const values = gun ? [
+            ["单发伤害", amount(damage)],
+            ["弹仓", `${amount(patrolRapidCapacity(level, rhythm))} 发`],
+            ["射速", `${patrolRapidNumbers(rhythm).shotsPerSecond} 发/秒`],
+            ["补弹", `${patrolReloadSeconds(captain, rhythm)} 秒`]
+        ] : [
+            ["砸地伤害", amount(damage)],
+            ["就绪间隔", `${secondsAtBattlePace(stats.seconds, nightPace(s.night))} 秒`],
+            ["砸地半径", amount(new PatrolSpin(stats, wide ? true : undefined, rhythm, true).radius)]
+        ];
+        const statX = 146, statY = 55, statWidth = 432, statHeight = 73, column = statWidth / values.length;
+        card.graphics.drawRoundRect(statX, statY, statWidth, statHeight, 10, 10, 10, 10, C.lightEdge, C.trim, 1.5);
+        values.forEach(([name, value], index) => {
+            const x = statX + column * index;
+            if (index > 0) card.graphics.drawLine(x, statY + 12, x, statY + statHeight - 12, C.trim, 1);
+            ctx.ui.label(card, name, x + 5, statY + 7, column - 10, 19, C.muted, false, 26).align = "center";
+            const number = ctx.ui.label(card, value, x + 5, statY + 35, column - 10, 24, C.ink, true, 29);
+            number.align = "center"; number.overflow = Laya.Text.SHRINK;
         });
-        const cards = s.patrol.skillCards?.skills[choice]?.cards ?? 0;
-        ctx.ui.label(box, `当前房屋 ${level} 级 · 同名卡 ${amount(cards)} / ${amount(patrolStarCardCost(rank))}`,
-            UI.inset, table.y + table.height + 22, UI.contentWidth, 24, C.ink, false, 42).align = "center";
-        return;
-    }
-    if (panel.type === "patrolModes") {
-        const showShop = day && Object.values(PATROL_MODE).every(choice => patrolSkillStars(s, choice) > 0);
-        const height = showShop ? 649 : 554;
-        const box = ctx.modal("淡紫儿技能", "", true, { width: UI.panelWidth, height }, details);
-        ctx.ui.backButton(box, back, "PatrolModesBack");
-        for (const [i, choice] of [PATROL_MODE.spin, PATROL_MODE.rapid].entries()) {
-            const gun = choice === PATROL_MODE.rapid, selected = selectedMode === choice;
-            const rank = patrolSkillStars(s, choice), cards = s.patrol.skillCards?.skills[choice]?.cards ?? 0;
-            const card = new Laya.Sprite(); card.pos(UI.inset, 120 + i * 192); card.size(UI.contentWidth, 174); box.addChild(card);
-            card.name = rank ? `PatrolMode:${choice}` : `PatrolMode:unknown:${i}`;
-            ctx.art.panel(card, "panel_card", card.width, card.height);
-            ctx.ui.choiceState(card, selected);
-            if (!rank) {
-                unknownCardArt(ctx, card, 34, 20, 144, 132);
-                ctx.ui.label(card, "尚未发现", 213, 30, 352, 32, C.muted, true, 47);
-                if (day) {
-                    const link = ctx.ui.button(card, "去商城抽卡 ›", 213, 103, 233, () => openCardShop(ctx, panel), C.green, 60, canManage);
-                    link.name = "PatrolSkillShopLink";
-                }
-                continue;
-            }
-            modePicture(ctx, card, gun, 15, 20);
-            ctx.ui.label(card, PATROL_CARD_ART[choice].name, 213, 10, 352, 32, C.ink, true, 47);
-            const summary = `${rank} 星 · 同名卡 ${amount(cards)} / ${amount(patrolStarCardCost(rank))}`;
-            ctx.ui.label(card, summary, 213, 58, 355, 25, C.muted, false, 41).overflow = Laya.Text.SHRINK;
-            const info = ctx.ui.button(card, "资料", 205, 104, 109,
-                () => ctx.open({ type: "patrolSkillInfo", id: choice, back: panel }), C.muted, 52);
-            info.name = `PatrolSkillInfo:${choice}`;
-            if (day) {
-                const select = ctx.ui.button(card, selected ? "已选用" : "选用", 324, 104, 109, () => {
-                    if (ctx.current !== panel || panel.id || actionHintsBlocked(ctx.game)) return;
-                    panel.id = choice;
-                    ctx.send({ type: "PATROL_MODE", mode: choice });
-                }, C.green, 52, !selected && canManage);
-                select.name = `PatrolSkillEquip:${choice}`;
-                const upgradeReady = patrolSkillUpgradeReason(s, choice) === null;
-                const star = ctx.ui.button(card, "升星", 443, 104, 109, () => {
-                    if (ctx.current === panel && !actionHintsBlocked(ctx.game))
-                        ctx.send({ type: "PATROL_SKILL_UPGRADE", mode: choice, stars: rank });
-                }, C.gold, 52, upgradeReady && canManage);
-                star.name = `PatrolSkillUpgrade:${choice}`;
-                if (choice === PATROL_MODE.spin && hints.activateBuff) ctx.ui.cellActionBadge(card, "PatrolBuffActionHint");
-                else if (upgradeReady && canManage) ctx.ui.cellActionBadge(card, "PatrolSkillActionHint");
-            }
+
+        if (!gun && (ration || wide)) {
+            const effect = ration && wide ? "伤害与范围加成" : ration ? "伤害加成" : "范围加成";
+            const applied = s.night?.patrolRation || s.night?.patrolWideImpact;
+            card.graphics.drawRoundRect(statX, 133, statWidth, 27, 8, 8, 8, 8, C.fernArt);
+            ctx.ui.label(card, `${effect} · ${applied ? "本场生效" : "下次旋甩生效"}`, statX + 8, 133, statWidth - 16, 19, C.green, true, 27).align = "center";
         }
-        if (showShop) {
-            const link = ctx.ui.centerButton(box, "去商城抽卡 ›", 518, () => openCardShop(ctx, panel),
-                C.green, canManage, 250, 70);
-            link.name = "PatrolSkillsShopLink";
-        }
-        return;
-    }
-    if (panel.type === "patrolUpgrade") {
-        const reason = patrolUpgradeReason(s);
-        const box = ctx.modal(`升级${PATROL.building}`, "", true, { width: UI.panelWidth, height: reason ? 644 : 596 });
-        ctx.ui.backButton(box, back, "PatrolUpgradeBack");
-        ctx.ui.image(box, PATROL_BOOTH_FRAME, 103, 112, 145, 137);
-        ctx.ui.label(box, `${amount(level)} 级 → ${amount(level + 1)} 级`, 268, 148, 342, 39, C.ink, true, 60);
-        const gains = new Laya.Sprite(); gains.pos(UI.inset, 263); box.addChild(gains);
-        ctx.art.panel(gains, "panel_card", UI.contentWidth, 135);
-        if (spinRank) ctx.ui.image(gains, PATROL_CARD_ART.spin.icon, 20, 6, 49, 54);
-        else unknownCardArt(ctx, gains, 20, 7, 48, 50);
-        ctx.ui.label(gains, spinRank ? "旋甩　伤害提升、补员更快" : "发现这张卡后可查看升级效果", 89, 9, 490, 28, C.ink, true, 52);
-        if (rapidRank) ctx.ui.image(gains, "patrol_rapid_gun", 12, 74, 65, 47);
-        else unknownCardArt(ctx, gains, 20, 74, 48, 50);
-        ctx.ui.label(gains, rapidRank ? `连发　弹仓增加 ${patrolRapidNumbers(s.wave?.rhythm).roundsPerLevel} 发`
-            : "发现这张卡后可查看升级效果", 89, 74, 490, 28, C.ink, true, 50);
-        ctx.ui.coinCost(box, s, patrolCost(s), 121, 415, 425, 54);
-        if (reason) ctx.ui.costReason(box, reason, UI.inset, 472, UI.contentWidth, 42, 25);
-        const confirm = ctx.ui.centerButton(box, "确认升级", reason ? 532 : 484, () => {
-            if (ctx.current !== panel || panel.pendingPatrolLevel !== undefined || s.patrol.level !== level) return;
-            panel.pendingPatrolLevel = level + 1;
-            ctx.send({ type: "PATROL_UPGRADE" });
-        }, C.gold, canManage && !reason, 258, 68);
-        if (canManage && !reason) ctx.ui.actionBadge(confirm, "PatrolUpgradeActionHint");
-        return;
+        if (!day) continue;
+
+        const next = patrolSpinStats(level, captain, !gun && ration, rhythm, rank + 1);
+        const nextDamage = gun ? patrolRapidDamage(next.damage, rhythm) : next.damage;
+        const actionY = 168, sectionHeight = 61, buttonY = actionY + 5, buttonHeight = 51;
+        card.graphics.drawRoundRect(21, actionY, 312, sectionHeight, 9, 9, 9, 9, C.paper, C.trim, 1);
+        card.graphics.drawLine(145, actionY + 8, 145, actionY + sectionHeight - 8, C.trim, 1);
+        ctx.ui.label(card, "同名卡", 27, actionY + 5, 110, 19, C.muted, false, 24).align = "center";
+        ctx.ui.label(card, `${amount(cards)} / ${amount(patrolStarCardCost(rank))}`, 27, actionY + 32, 110, 21, C.ink, true, 24)
+            .align = "center";
+        ctx.ui.label(card, "升星伤害", 153, actionY + 5, 171, 19, C.muted, false, 24).align = "center";
+        const upgradeDamage = ctx.ui.label(card, `${amount(damage)} → ${amount(nextDamage)}`, 153, actionY + 32, 171, 21, C.green, true, 24);
+        upgradeDamage.align = "center"; upgradeDamage.overflow = Laya.Text.SHRINK;
+        const equip = ctx.ui.button(card, selected ? "已选用" : "选用", 353, buttonY, 108, () => {
+            if (ctx.current === panel && ctx.game.state === s && !actionHintsBlocked(ctx.game))
+                ctx.send({ type: "PATROL_MODE", mode: choice });
+        }, C.green, buttonHeight, canManage && !selected);
+        equip.name = `PatrolSkillEquip:${choice}`;
+        const upgradeReady = patrolSkillUpgradeReason(s, choice) === null;
+        const star = ctx.ui.button(card, "升星", 471, buttonY, 107, () => {
+            if (ctx.current === panel && ctx.game.state === s && !actionHintsBlocked(ctx.game))
+                ctx.send({ type: "PATROL_SKILL_UPGRADE", mode: choice, stars: rank });
+        }, C.gold, buttonHeight, upgradeReady && canManage);
+        star.name = `PatrolSkillUpgrade:${choice}`;
+        if (choice === PATROL_MODE.spin && hints.activateBuff) ctx.ui.cellActionBadge(card, "PatrolBuffActionHint");
+        else if (upgradeReady && canManage) ctx.ui.cellActionBadge(card, "PatrolSkillActionHint");
     }
 
-    const buff = ration || wide;
-    const box = ctx.modal(PATROL.building, "", true, { width: UI.panelWidth, height: buff ? 622 : 571 },
-        [{ title: "出战设置", body: "可在商城用彩蛋券抽卡。备战时可选用已学会的技能；同名卡可用于升星。" },
-            ...details, ...(spinRank ? [{ title: "村中传闻", body: "他本想把衣服甩远，没想到衣服还在，自己先飞了。" }] : [])]);
-    if (panel.back) ctx.ui.backButton(box, back, "PatrolDetailBack");
-    ctx.ui.image(box, PATROL_BOOTH_FRAME, 82, 113, 213, 193);
-    ctx.ui.label(box, `${amount(level)} 级`, 338, 136, 237, 44, C.ink, true, 65);
-    const upgrade = ctx.ui.button(box, "升级", 331, 216, 202, () => ctx.open({ type: "patrolUpgrade", back: panel }), C.gold, 65);
-    if (hints.upgrade) ctx.ui.actionBadge(upgrade, "PatrolUpgradeActionHint");
-
-    const active = new Laya.Sprite().size(UI.contentWidth, buff ? 250 : 200); active.pos(UI.inset, 325); box.addChild(active);
-    ctx.art.panel(active, "panel_card", active.width, active.height);
-    if (selectedMode) modePicture(ctx, active, rapid, 16, 32);
-    else unknownCardArt(ctx, active, 60, 46, 99, 108);
-    ctx.ui.label(active, "守村打法", 221, 15, 350, 25, C.muted, false, 40);
-    ctx.ui.label(active, selectedMode ? rapid ? rapidName : spinName : "尚未学会技能", 221, 58, 354, 32, C.ink, true, 50);
-    ctx.ui.button(active, "管理技能", 221, 121, selectedMode ? 226 : 132, () => ctx.open({ type: "patrolModes", back: panel }), C.gold, 60);
-    if (!selectedMode && day) {
-        const label = "去商城抽卡 ›";
-        const link = ctx.ui.button(active, label, 365, 121, 207, () => openCardShop(ctx, panel), C.green, 60, canManage);
+    if (day) {
+        const link = ctx.ui.centerButton(body, "去商城抽卡 ›", shopY, () => openCardShop(ctx, panel, "patrol"), C.green, canManage, 240, shopHeight);
         link.name = "PatrolHomeShopLink";
-    }
-    if (hints.activateBuff || hints.openingDraw || hints.skillUpgrade) ctx.ui.cellActionBadge(active, "PatrolBuffActionHint");
-    if (buff) {
-        const effect = ration && wide ? "伤害、范围提升" : ration ? "伤害提升" : "范围提升";
-        const applied = s.night?.patrolRation || s.night?.patrolWideImpact;
-        const when = !spinRank ? "待发现对应技能" : applied ? "本场旋甩生效" : "下次旋甩生效";
-        ctx.ui.label(active, `${effect} · ${when}`, 17, 194, 566, 25, C.timber, true, 40).align = "center";
+        if (hints.openingDraw) ctx.ui.actionBadge(link, "PatrolDrawActionHint");
     }
 }

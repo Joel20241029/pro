@@ -1,4 +1,4 @@
-import { HUD, LAYOUT } from "./config/HudConfig";
+import { COMPACT_VILLAGE, HUD, LAYOUT } from "./config/HudConfig";
 /** 微信窗口使用逻辑屏幕像素；safeArea/胶囊为屏幕坐标，screenTop为窗口起点。
  * 字段依据官方 minigame-api-typings；部分设备不返回 safeArea。
  */
@@ -26,14 +26,12 @@ export interface MenuBounds {
 const VILLAGE_ACTOR_DEPTH: Readonly<{ far: number; near: number }> = { far: .96, near: 1.04 };
 export function villageActorScale(layout: GameLayout, y: number, range = VILLAGE_ACTOR_DEPTH): number {
     const depth = Math.max(0, Math.min(1, (y - layout.gateY) / (layout.footerTop - layout.gateY)));
-    return range.far + (range.near - range.far) * depth;
+    return (range.far + (range.near - range.far) * depth) * (layout.battlePerspective ? COMPACT_VILLAGE.actorScale : 1);
 }
 /** 固定720宽、动态高度的纯表现布局，不修改PATH/PADS、射程或战斗推进速度。
  * 地图北端140给高级塔顶部留白，城墙足底830、底边1038来自原VillageScene；只映射位置，图片不拉伸。
  */
 export class GameLayout {
-    /** 由场景按当前道路更新。窗口坐标换算本身独立于地表透视。 */
-    battlePerspective = false;
     readonly height: number;
     readonly safeTop: number;
     readonly safeBottom: number;
@@ -44,10 +42,9 @@ export class GameLayout {
     readonly rightControlsY: number;
     readonly rightInset: number;
     readonly mapTop: number;
-    readonly gateY: number;
     readonly footerTop: number;
-    readonly personScale: number;
-    constructor(window: WindowMetrics, menu: MenuBounds) {
+    private readonly standardBattleHeight: number;
+    constructor(window: WindowMetrics, menu: MenuBounds, public battlePerspective = false) {
         const scale = LAYOUT.width / window.windowWidth;
         this.height = window.windowHeight * scale;
         // 本游戏为showStatusBar:false的全屏窗口；screenTop缺失时顶部起点为0。
@@ -71,14 +68,27 @@ export class GameLayout {
         // 顶部可见地形继续铺到屏幕边缘，战场入口从设备胶囊下方映射，给炮口和顶部读数留净空。
         this.mapTop = belowMenu ? this.resourcesY + HUD.resource.height : systemBottom;
         this.rightControlsY = systemBottom + top.sideGap;
-        // 战场上限700、居民区至少260逻辑像素，保持短屏站点可走。
+        // 先求历史画幅，再按当前六塔确认稿把村内余量交给守村路。
         this.footerTop = this.safeBottom - LAYOUT.footerHeight;
         const mapHeight = this.footerTop - this.mapTop;
-        const battleHeight = Math.min(LAYOUT.battleMax, mapHeight - LAYOUT.villageMin, Math.max(LAYOUT.battleMin, mapHeight * LAYOUT.battleRatio));
-        this.gateY = this.mapTop + battleHeight;
+        this.standardBattleHeight = Math.min(LAYOUT.battleMax, mapHeight - LAYOUT.villageMin, Math.max(LAYOUT.battleMin, mapHeight * LAYOUT.battleRatio));
+    }
+    get gateY() {
+        const villageHeight = this.footerTop - this.mapTop - this.standardBattleHeight;
+        const { roadGain, villageRatio, minimumVillageHeight } = COMPACT_VILLAGE;
+        const extraRoad = this.battlePerspective
+            ? Math.max(0, Math.min(roadGain, Math.round(villageHeight * villageRatio), villageHeight - minimumVillageHeight)) : 0;
+        return this.mapTop + this.standardBattleHeight + extraRoad;
+    }
+    get personScale() {
         // 基础成人画布86～90，再应用统一的村民显示倍率。
         const personWidth = Math.min(LAYOUT.personMax, LAYOUT.personMin + Math.max(0, this.footerTop - this.gateY - LAYOUT.personGrowthHeight) / LAYOUT.personGrowthStep);
-        this.personScale = personWidth / LAYOUT.personBase * LAYOUT.personDisplayScale;
+        return personWidth / LAYOUT.personBase * LAYOUT.personDisplayScale;
+    }
+    /** 切换地图时保留旧投影用于反算脚点，窗口和安全区仍使用同一份数据。 */
+    forBattlePerspective(enabled: boolean) {
+        return enabled === this.battlePerspective ? this
+            : Object.assign(Object.create(GameLayout.prototype) as GameLayout, this, { battlePerspective: enabled });
     }
     worldY(y: number): number {
         return y <= LAYOUT.referenceGate ? this.mapTop + (y - LAYOUT.referenceTop) / LAYOUT.referenceBattleHeight * (this.gateY - this.mapTop)

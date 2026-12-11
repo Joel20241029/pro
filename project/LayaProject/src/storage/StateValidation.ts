@@ -1,3 +1,4 @@
+import { HANDA } from "../config/HandaHeroConfig";
 import { MENGZHAOYI, validMengzhaoyiTotemRule } from "../config/MengzhaoyiHeroConfig";
 import { BATTLE_LOOT, battleLootItem, isBattleLootRule } from "../config/BattleLootConfig";
 import { CHICKEN_STREAK } from "../config/ChickenStreakConfig";
@@ -19,13 +20,13 @@ import { PATROL, PATROL_MODE, isPatrolSpinEntry } from "../config/PatrolConfig";
 import { LIANG_ESSENCE, YUEXIU_DICE } from "../config/ShopConfig";
 import { SLOWER_HERO_SORTIE, SONGLEI } from "../config/HeroConfig";
 import { HERO_FIELD, HERO_TEAM, HERO_TRAINING, continuousHeroField, tacticalHeroField } from "../config/HeroTeamConfig";
-import { DELIVERY_EXPRESS, DELIVERY_HERO, DELIVERY_PATROL_HUNT, DELIVERY_ROADSIDE_PARKING } from "../config/DeliveryHeroConfig";
+import { DELIVERY_EXPRESS, DELIVERY_GATE_ENTRY, DELIVERY_HERO, DELIVERY_PATROL_HUNT, DELIVERY_ROADSIDE_PARKING, DELIVERY_ROAD_CENTER_PARKING } from "../config/DeliveryHeroConfig";
 import { patrolDamageSafe, patrolSpinStats, patrolStats } from "../game/PatrolRules";
 import { validDailyTaskDay } from "../game/DailyTaskState";
 import { VILLAGER_QUALITY } from "../config/VillagerQuality";
 import { SEWING } from "../config/RuleConfig";
 import { ADULT_APPEARANCE, ENEMIES, RULE, TOWERS, TRAITS } from "../game/GameConfig";
-import { GameState, isElder, isWorkingAdult, Person } from "../game/GameState";
+import { GameState, isElder, isWorkingAdult, ownsTowerAmmo, Person } from "../game/GameState";
 import { HERO_CARDS } from "../config/HeroCardConfig";
 import { cappedZhizhuoWhirl, HERO, HERO_UNIFIED_WALK, ZHIZHUO_WHIRL } from "../config/HeroConfig";
 import { HERO_SKILL_RULES, isHeroSkillRules } from "../config/HeroSkillConfig";
@@ -37,8 +38,9 @@ import { heroAttackAt, heroAvailable, heroLevelForNight, validHeroTeam } from ".
 import { gateCapacity, levelPower, sewingDayCap, sewingSlots, upgradeCost } from "../game/Growth";
 import { validGiftDate } from "../game/DailyRation";
 import { LAOHU521 } from "../config/Laohu521Config";
+import { isLaohuJackpot } from "../game/Laohu521";
 import { capacity } from "../game/VillageQueries";
-import { TOWER_FLAGS, WAVE_PROGRESSION, WAVE, WAVE_RHYTHM, usesBalancedCombat, isStraightNight, usesSustainedCombat } from "../config/DefenseConfig";
+import { AMMO_SUPPLY, isPaidAmmo, PAID_AMMO, TOWER_AMMO_HIT_BONUS, TOWER_FLAGS, WAVE_PROGRESSION, WAVE, WAVE_RHYTHM, usesBalancedCombat, isStraightNight, usesSustainedCombat } from "../config/DefenseConfig";
 import { waveDifficulty } from "../game/WaveDifficulty";
 import { DEFAULT_TACTIC, TACTICS, TACTIC_SLOTS } from "../config/TacticConfig";
 /** 与生成器共用预算配置；覆盖一年末、累计跨年加成及最高挑战档，调难度后不会误拒合法存档。 */
@@ -120,7 +122,10 @@ export function validateState(s: GameState) {
     if (laohu !== undefined) {
         check(laohu && Array.isArray(laohu.reels) && laohu.reels.length === 3 &&
             [...laohu.reels].every(symbol => LAOHU521.symbols.includes(symbol)), "521存档无效");
-        check(laohu.kind === "paid" && int(laohu.serial, 1) && laohu.rewardRule === LAOHU521.rewardRule, "521存档无效");
+        check(laohu.kind === "paid" && int(laohu.serial, 1) &&
+            (laohu.rewardRule === LAOHU521.previousRewardRule && !("cardCount" in laohu) ||
+                laohu.rewardRule === LAOHU521.rewardRule &&
+                (laohu.cardCount === 0 || laohu.cardCount === LAOHU521.bonus.count && isLaohuJackpot(laohu.reels))), "521存档无效");
     }
     check(s.deliveryUnlocked === undefined || (s.deliveryUnlocked === true && s.completed >= DELIVERY_HERO.recruitment.waves), "外卖大王招募状态无效");
     check(s.songLeiUnlocked === undefined || (s.songLeiUnlocked === true && s.completed >= SONGLEI.recruitment.waves), "宋磊招募状态无效");
@@ -188,14 +193,20 @@ export function validateState(s: GameState) {
     check(new Set(partners).size === partners.length && new Set(s.families.map(f => f.id)).size === s.families.length);
     check(s.towerLayout === undefined || s.towerLayout === STRAIGHT_ROAD_V6, "村庄塔位版本无效");
     check(Array.isArray(s.towers) && s.towers.length === (s.towerLayout ? SIX_TOWER_PADS.length : STRAIGHT_PADS.length));
-    check(s.ammoLevels && Object.keys(TOWERS).every(k => int(s.ammoLevels[k as keyof typeof TOWERS], 1)), "弹药等级无效");
-    check(s.iceAmmoUnlocked === undefined || s.iceAmmoUnlocked === true, "冰弹解锁数据无效");
+    check(s.ammoLevels && Object.keys(TOWERS).every(k => (k === "PIERCE" || k === "PEA") && s.ammoLevels[k] === undefined ||
+        int(s.ammoLevels[k as keyof typeof TOWERS], 1)), "弹药等级无效");
+    const supply = s.ammoSupply;
+    if (supply !== undefined) check(supply && Object.keys(supply).length === PAID_AMMO.length &&
+        PAID_AMMO.every(kind => int(supply[kind], 0, AMMO_SUPPLY.legacy) && (supply[kind] === 0 || ownsTowerAmmo(s, kind))), "弹药场次无效");
+    check(s.iceAmmoUnlocked === undefined || s.iceAmmoUnlocked === true, "秋葵弹解锁数据无效");
     const operators: string[] = [];
     for (const t of s.towers) {
         check(t.kind === null ? t.level === 0 && t.operator === null : own(t.kind, TOWERS) && int(t.level, 1) && Number.isSafeInteger(Math.ceil(levelPower(t.level) * TOWERS[t.kind].damage)));
         check(t.flag === undefined || (t.kind !== null && TOWER_FLAGS.includes(t.flag)), "塔旗样式无效");
         check(t.heldVacant === undefined || (t.heldVacant === true && t.kind !== null && t.operator === null), "塔位保留空岗无效");
-        if (t.kind === "SLOW") check(s.iceAmmoUnlocked === true, "未解锁冰弹");
+        if (t.kind === "SLOW") check(s.iceAmmoUnlocked === true, "未解锁秋葵弹");
+        if (t.kind === "PIERCE") check(s.ammoLevels.PIERCE !== undefined, "未解锁春笋弹");
+        if (t.kind === "PEA") check(s.ammoLevels.PEA !== undefined, "未解锁豌豆弹");
         if (t.operator !== null) { check(workers.some(p => p.id === t.operator)); operators.push(t.operator); }
     }
     check(new Set(operators).size === operators.length);
@@ -256,9 +267,13 @@ export function validateState(s: GameState) {
     } else check(s.wave === null);
     if (s.phase === "NIGHT") {
         check(s.night && s.night.tactic === s.tactics.equipped, "本场战技快照不一致");
+        const spent = s.night.ammoSpent;
+        if (spent !== undefined) check(supply && Array.isArray(spent) && new Set(spent).size === spent.length &&
+            spent.every(kind => isPaidAmmo(kind) && ownsTowerAmmo(s, kind) && s.towers.some(tower => tower.kind === kind)), "本场弹药扣次无效");
         check(s.night.mapLighting === undefined || s.night.mapLighting === BATTLE_LIGHTING.day || s.night.mapLighting === BATTLE_LIGHTING.night,
             "本场地图光照无效");
         check(s.night.lootRules === undefined || isBattleLootRule(s.night.lootRules), "战斗杂物掉落规则无效");
+        check(s.night.ammoHitBonusRules === undefined || s.night.ammoHitBonusRules === TOWER_AMMO_HIT_BONUS.rule, "石炮塔附伤快照无效");
         check(s.night.snailTauntRules === undefined || s.night.snailTauntRules === SNAIL_TAUNT.rule, "田螺嘲讽快照无效");
         check(s.night.paceRules === undefined || s.night.paceRules === NIGHT_PACE.rules, "本场守村节拍无效");
         check(s.night.combatRules === undefined || isPercentCombatRules(s.night.combatRules) &&
@@ -336,6 +351,10 @@ export function validateState(s: GameState) {
                 s.night.paceRules === NIGHT_PACE.rules && s.night.heroMovementRules === HERO_UNIFIED_WALK &&
                 int(s.night.heroAttack?.[MINGBO.actorId], 1)
             : s.night.mingboCoins === undefined, "本场明波尔币快照无效");
+        check(heroes.includes(HANDA.actorId)
+            ? s.night.handa === HANDA.rule && s.night.mapLighting !== undefined && s.night.heroFieldRules === HERO_FIELD.skillTacticsRules &&
+                s.night.paceRules === NIGHT_PACE.rules && s.night.heroMovementRules === HERO_UNIFIED_WALK && int(s.night.heroAttack?.[HANDA.actorId], 1)
+            : s.night.handa === undefined, "本场韩达昼夜快照无效");
         check(heroes.includes(MENGZHAOYI.actorId)
             ? validMengzhaoyiTotemRule(s.night.mengzhaoyiTotem) && s.night.heroFieldRules === HERO_FIELD.skillTacticsRules &&
                 s.night.paceRules === NIGHT_PACE.rules && s.night.heroMovementRules === HERO_UNIFIED_WALK &&
@@ -364,9 +383,12 @@ export function validateState(s: GameState) {
         check(s.night.deliveryExpress === undefined || s.night.deliveryExpress === DELIVERY_EXPRESS.rule &&
             heroes.includes(DELIVERY_HERO.actorId) && s.night.deliveryPatrol === DELIVERY_PATROL_HUNT &&
             s.night.combatRules === PERCENT_COMBAT_RULES && s.night.heroSkills === HERO_SKILL_RULES, "本场旭勇加急规则快照无效");
-        check(s.night.deliveryRoadside === undefined || s.night.deliveryRoadside === DELIVERY_ROADSIDE_PARKING &&
+        check(s.night.deliveryRoadside === undefined ||
+            (s.night.deliveryRoadside === DELIVERY_ROADSIDE_PARKING || s.night.deliveryRoadside === DELIVERY_ROAD_CENTER_PARKING) &&
             s.night.deliveryExpress === DELIVERY_EXPRESS.rule && s.night.heroFieldRules === HERO_FIELD.skillTacticsRules,
-            "本场旭勇路肩停车快照无效");
+            "本场旭勇停车快照无效");
+        check(s.night.deliveryGateEntry === undefined || s.night.deliveryGateEntry === DELIVERY_GATE_ENTRY &&
+            s.night.deliveryRoadside === DELIVERY_ROAD_CENTER_PARKING, "本场旭勇出场快照无效");
         if (s.night.heroSortie !== undefined) check(s.night.heroSortie === true, "本场英雄快照无效");
         if (s.night.deliveryHero !== undefined) check(s.night.deliveryHero === true && s.deliveryUnlocked === true, "本场外卖大王快照无效");
         if (s.night.extendedHeroSortie !== undefined)
@@ -423,7 +445,9 @@ export function validateState(s: GameState) {
     if (s.dailyTasks !== undefined) check(validDailyTaskDay(s.dailyTasks), "每日任务存档无效");
     check(s.legacy.lastRationDate === null || validGiftDate(s.legacy.lastRationDate));
     check(ids(s.legacy.traits, Object.keys(TRAITS).length) && s.legacy.traits.every(k => own(k, TRAITS)) && s.people.every(p => p.traits.every(t => s.legacy.traits.includes(t))));
-    check(s.settings && (s.settings.speed === RULE.legacySlowSpeed || s.settings.speed === RULE.battleSpeed) && typeof s.settings.music === "boolean" && typeof s.summary === "string" && s.summary.length < 300);
+    // 简报会叠加多人寿终、荣休和掉落等已结算事件。展示文字的长度不能阻止战果入档。
+    check(typeof s.summary === "string");
+    check(s.settings && (s.settings.speed === RULE.legacySlowSpeed || s.settings.speed === RULE.battleSpeed) && typeof s.settings.music === "boolean");
 }
 
 /** 村庄双槽通过同一校验读写。战斗回归可以单独校验历史模拟数据。 */

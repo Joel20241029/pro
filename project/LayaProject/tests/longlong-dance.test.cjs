@@ -4,7 +4,6 @@ const load = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
 const { LONGLONG: C, LONGLONG_DANCE: D, LONGLONG_DANCE_RULES: rules } = load("config/LonglongHeroConfig");
 const { HERO, SONGLEI, ZHIZHUO_WHIRL } = load("config/HeroConfig");
 const { HERO_SKILLS: S } = load("config/HeroSkillConfig");
-const { HERO_CARDS } = load("config/HeroCardConfig");
 const { ZHAIYI } = load("config/ZhaiyiHeroConfig");
 const { ERBAI } = load("config/ErbaiHeroConfig");
 const { ERNAN } = load("config/ErnanHeroConfig");
@@ -16,7 +15,7 @@ const { heroCombatMode, heroPressureAction, straightHeroEffects, WAVE_RHYTHM } =
 const { BattleSimulation } = load("game/BattleSimulation");
 const { enemyPoint, roadFor } = load("game/BattleRoad");
 const { createGame, applyCommand } = load("game/VillageRules");
-const { heroCardPool } = load("game/HeroCollection");
+const { heroCardCost, heroCardPool } = load("game/HeroCollection");
 const { generateWave } = load("game/WaveGenerator");
 const { HeroDance } = load("game/HeroDance");
 const { LonglongSortie } = load("game/LonglongSortie");
@@ -40,7 +39,7 @@ function night(ids) {
     state.legacy.bestNight = state.completed = state.day - 1;
     state.wave = generateWave(state);
     for (const id of ids) {
-        state.heroCards.cards[id] = HERO_CARDS.recruitCards;
+        state.heroCards.cards[id] = heroCardCost(id, 0);
         applyCommand(state, { type: "SPEND_HERO_CARDS", id, stars: 0, generation: 0 });
     }
     applyCommand(state, { type: "SET_HERO_TEAM", ids });
@@ -157,6 +156,7 @@ test("delivery rush and Zhao's chance lift reach targets in the added band and k
     const saved = night([C.actorId, DELIVERY_HERO.actorId, ZHAO.actorId]);
     delete saved.night.deliveryExpress;
     delete saved.night.deliveryRoadside;
+    delete saved.night.deliveryGateEntry;
     saved.night.heroAttack[DELIVERY_HERO.actorId] = 51;
     const battle = new BattleSimulation(saved);
     const { delivery, zhao, dance } = battle, tick = 30;

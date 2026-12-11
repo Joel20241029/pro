@@ -1,6 +1,7 @@
 import { NIGHT_PACE, RULE, secondsAtBattlePace } from "./RuleConfig";
 import { RESOURCE_CONTRACT } from "./ResourceManifest";
 import { CURRENT_WAVE_RHYTHM, WAVE_RHYTHM, type WaveRhythm } from "./DefenseConfig";
+import { SPREAD_STRAIGHT_ENTRY_Y, STRAIGHT_ROAD } from "./StraightRoadConfig";
 
 /** 单次战技保留原内部冷却。耗尽时本夜以次数为准。 */
 const SINGLE_USE_COOLDOWN = 7;
@@ -26,7 +27,7 @@ export type TacticDefinition = TacticBase & (
     { effect: "ATTACK_SPEED" | "ATTACK_DAMAGE"; multiplier: number } |
     { effect: "MULTI_TARGET"; targets: number } |
     { effect: "GATE_INVULNERABLE" } |
-    { effect: "MIND_LOCK" | "TIMED_BLAST" | "DRAGON_POISON" }
+    { effect: "MIND_LOCK" | "TIMED_BLAST" | "DRAGON_POISON" | "LAOTANER_CHARGE" }
 );
 export const DEFAULT_TACTIC = "KING_HEART";
 /** 用户确认的第二种战技标识；存档及战前快照使用，不能随显示名称改动。 */
@@ -49,6 +50,20 @@ export const DRAGON_POISON = {
     icon: "icon_tactic_dragon_poison", seconds: 6, intervalTicks: 1 / RULE.step,
     smallPermille: 40, bossPermille: 15, maxExtraSeconds: 3
 } as const;
+/** 稳定存档标识。第 30 胜后加入彩蛋券卡池，抽到即学会。 */
+export const LAOTANER_TACTIC = "LAOTANER_CHARGE";
+/** 确认稿为四拨三列。间隔和速度使用常速实秒，路沿和碰撞尺寸均使用地图坐标。 */
+export const LAOTANER = {
+    unlockWaves: 30, cooldownSeconds: 24, groups: 4, lanes: [-.68, 0, .68], groupGap: .16, laneDelay: [.02, .05, 0],
+    speed: 268, gateInset: 14, spreadDistance: 102, entryLaneShare: .18, foot: { halfWidth: 8, back: 0, front: 0 },
+    ordinaryPercent: 10, bossPercent: 5, targetLimit: 3, ordinaryContact: { x: 26, y: 21 }, bossContact: { x: 36, y: 28 }
+} as const;
+/** 最末一列跑至入口的预估步数。若全员提前命中，战斗步会提前结束效果。 */
+export function laotanerChargeTicks(roadLength: number, pace: number = NIGHT_PACE.normal) {
+    const { gateInset, speed, groups, groupGap, laneDelay } = LAOTANER;
+    const lastStart = Math.round(((groups - 1) * groupGap + Math.max(...laneDelay)) * pace / RULE.step);
+    return lastStart + Math.ceil((roadLength - gateInset) * pace / (speed * RULE.step)) + 1;
+}
 /** 爆弹伤害以敌人最大生命计，普通怪和首领使用各自比例。 */
 export const PERCENT_TACTIC_DAMAGE = { blastOrdinary: 55, blastBoss: 25 } as const;
 /** 以战斗秒配置沿用固定逻辑步，卡片显示常速下玩家看到的秒数。 */
@@ -109,6 +124,12 @@ export const TACTICS: readonly TacticDefinition[] = [{
     lore: "村里有口老卤锅，锅盖上写着「闻着没事」。有怪偷尝了一勺，吃完也说没事，就是一路走、一路掉血。",
     ...tacticLearning[6],
     effect: "DRAGON_POISON", ticks: DRAGON_POISON.seconds * DRAGON_POISON.intervalTicks, cooldownSeconds: SINGLE_USE_COOLDOWN, usesPerNight: 1
+}, {
+    id: LAOTANER_TACTIC, name: "召唤老坛儿", icon: "hd_blue_up_idle", order: 7,
+    summary: `召唤 ${LAOTANER.groups * LAOTANER.lanes.length} 位村民冲撞。每撞一次，普通怪扣 ${LAOTANER.ordinaryPercent}%、首领扣 ${LAOTANER.bossPercent}% 最大生命，同一目标最多被撞 ${LAOTANER.targetLimit} 次。`,
+    lore: "村口一声招呼，几排下了工的老坛儿齐齐背过身，沿友谊路就冲了出去。",
+    unlockWaves: LAOTANER.unlockWaves, coins: 0,
+    effect: "LAOTANER_CHARGE", ticks: laotanerChargeTicks(STRAIGHT_ROAD.wallY - SPREAD_STRAIGHT_ENTRY_Y), cooldownSeconds: LAOTANER.cooldownSeconds
 }];
 
 /** 从常速显示换算到战斗步。暂停、减速由战斗时钟统一管理。 */
@@ -125,7 +146,7 @@ export function validateTactics(definitions: readonly TacticDefinition[] = TACTI
             seen.has(t.id) || !(t.effect === "TIMED_BLAST" ? t.icon === TIMED_BLAST.icon :
                 t.effect === "DRAGON_POISON" ? t.icon === DRAGON_POISON.icon : RESOURCE_CONTRACT.village.frames.includes(t.icon)) ||
             ![t.order, t.unlockWaves, t.coins].every(n => Number.isSafeInteger(n) && n >= 0) ||
-            !["ATTACK_SPEED", "ATTACK_DAMAGE", "GATE_INVULNERABLE", "MULTI_TARGET", "MIND_LOCK", "TIMED_BLAST", "DRAGON_POISON"].includes(t.effect) ||
+            !["ATTACK_SPEED", "ATTACK_DAMAGE", "GATE_INVULNERABLE", "MULTI_TARGET", "MIND_LOCK", "TIMED_BLAST", "DRAGON_POISON", "LAOTANER_CHARGE"].includes(t.effect) ||
             (t.usesPerNight !== undefined && (!Number.isSafeInteger(t.usesPerNight) || t.usesPerNight < 1)) ||
             !Number.isSafeInteger(t.cooldownSeconds) || !Number.isSafeInteger(tacticCooldownTicks(t)) ||
             t.cooldownSeconds <= 0 ||
@@ -148,6 +169,7 @@ export const TACTIC_BALANCE = {
 } as const;
 const LEARN_COINS = [0, 40, 56, 74, 92, 112, 218] as const;
 const BALANCED_TACTICS: readonly TacticDefinition[] = TACTICS.map((skill): TacticDefinition => {
+    if (skill.effect === "LAOTANER_CHARGE") return skill;
     const price = { ...skill, coins: LEARN_COINS[skill.order] };
     const { overtime, rage, shieldSeconds, splitSeconds, mindLockSeconds } = TACTIC_BALANCE;
     switch (price.effect) {
@@ -199,6 +221,7 @@ const CARD_TACTICS: readonly TacticDefinition[] = BALANCED_TACTICS.map((skill): 
             summary: `在路面埋弹，${secondsAtBattlePace(blast.delaySeconds)} 秒后引爆，击倒半径 ${blast.radius} 内的敌人` };
         case "DRAGON_POISON": return { ...skill, ticks: poison.seconds * poison.intervalTicks,
             summary: `入场染毒 · 小怪基础扣 ${poison.smallPermille * poison.seconds / 10}%，首领扣 ${poison.bossPermille * poison.seconds / 10}% 最大生命` };
+        case "LAOTANER_CHARGE": return skill;
     }
 });
 
