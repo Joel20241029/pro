@@ -37,7 +37,8 @@ test('mixed ten-pull matches ten singles while honoring current receipts, ticket
     assert.equal(village.heroCards.tickets, 0);
     assert.equal(village.lastCardDraw.serial, 8);
     assert.equal(village.heroCards.wishMisses, HERO_CARDS.wishPity - 1);
-    assert(village.lastCardDraw.entries.some(card => card.id === 'rapid'));
+    assert(village.lastCardDraw.entries.some(card => card.id === 'spin'));
+    assert(!cardDrawPool(village.completed).includes('rapid'));
     assert.equal(count(village.lastCardDraw), 10);
     for (const key of ['cards', 'rng', 'wishMisses', 'starter'])
         assert.deepEqual(village.heroCards[key], single.heroCards[key], key);
@@ -90,7 +91,7 @@ test('new and legacy villages pay the same price for the opening draw, and a poo
     validateState(s);
 });
 
-test('a paid pull grants the rapid skill even with historical wish data, while a voucher retains the guarantee', () => {
+test('a paid pull grants spin even with historical wish data, while a voucher retains the guarantee', () => {
     const s = createGame(217), id = HERO_CARD_ROSTER[1].actorId;
     s.coins = 500;
     s.heroCards.tickets = 1;
@@ -102,9 +103,8 @@ test('a paid pull grants the rapid skill even with historical wish data, while a
     assert.equal(s.coins, 500);
     assert(s.patrol.skillCards.firstPaid);
     order(s, 1);
-    const rapid = s.lastCardDraw.entries[0];
-    assert.equal(rapid.id, 'rapid');
-    assert.equal(rapid.count, 1);
+    assert.equal(s.lastCardDraw.entries[0].id, 'spin');
+    assert.equal(s.lastCardDraw.entries[0].count, 1);
     assert(!s.patrol.skillCards.firstPaid);
     const equipped = s.patrol.mode;
     order(s, 1, true);
@@ -115,7 +115,7 @@ test('a paid pull grants the rapid skill even with historical wish data, while a
 test('no-skill villages run the first night without falling into legacy automatic patrol', () => {
     for (const seed of [1, 36, 245]) {
         const s = createGame(seed);
-        assert.throws(() => applyCommand(s, { type: 'PATROL_MODE', mode: 'spin' }), /先抽到/);
+        assert.throws(() => applyCommand(s, { type: 'PATROL_MODE', mode: 'spin' }), /停用/);
         applyCommand(s, { type: 'NIGHT' });
         assert.equal(s.night.patrolSkillStars, 0);
         assert.equal(s.night.patrolMode, undefined);
@@ -129,22 +129,21 @@ test('no-skill villages run the first night without falling into legacy automati
     }
 });
 
-test('repeat skill cards from the common pool upgrade the selected damage but preserve cooldown and magazine', () => {
+test('repeat skill cards from the common pool upgrade spin damage but preserve cooldown', () => {
     const s = createGame(215);
     s.coins = 1000;
     order(s, 1, true);
     order(s, 10);
-    assert.equal(s.lastCardDraw.entries[0].id, 'rapid');
-    assert(s.lastCardDraw.entries[0].learned);
-    while (!Object.values(s.patrol.skillCards.skills).some(skill => skill.cards >= 2)) order(s, 5);
-    const mode = Object.entries(s.patrol.skillCards.skills).find(([, skill]) => skill.cards >= 2)[0];
-    applyCommand(s, { type: 'PATROL_MODE', mode });
+    assert.equal(s.lastCardDraw.entries[0].id, 'spin');
+    assert(!s.lastCardDraw.entries[0].learned);
+    while (s.patrol.skillCards.skills.spin.cards < 2) order(s, 5);
+    const mode = 'spin';
+    assert.throws(() => applyCommand(s, { type: 'PATROL_MODE', mode: 'rapid' }), /停用/);
     const before = structuredClone(s), cards = s.patrol.skillCards.skills[mode].cards;
     applyCommand(s, { type: 'PATROL_SKILL_UPGRADE', mode, stars: 1 });
     assert.throws(() => applyCommand(s, { type: 'PATROL_SKILL_UPGRADE', mode, stars: 1 }));
     assert.deepEqual(s.patrol.skillCards.skills[mode], { stars: 2, cards: cards - 2 });
-    assert.deepEqual(s.patrol.skillCards.skills[mode === 'rapid' ? 'spin' : 'rapid'],
-        before.patrol.skillCards.skills[mode === 'rapid' ? 'spin' : 'rapid']);
+    assert(!s.patrol.skillCards.skills.rapid);
     for (const state of [before, s]) {
         applyCommand(state, { type: 'NIGHT' });
         validateState(state);
@@ -153,8 +152,7 @@ test('repeat skill cards from the common pool upgrade the selected damage but pr
     assert.equal(s.night.patrolSkillStars, 2);
     assert.equal(b.stats.ticks, a.stats.ticks);
     assert(b.stats.damage > a.stats.damage);
-    assert.equal(a.rapid?.capacity, b.rapid?.capacity);
-    assert.equal(a.rapid?.reloadSeconds, b.rapid?.reloadSeconds);
+    assert(a.spin && b.spin && !a.rapid && !b.rapid);
     assert.equal(new BattleSimulation(structuredClone(s)).patrol.stats.damage, b.stats.damage);
 });
 
@@ -163,7 +161,7 @@ test('legacy patrol and a current village with partial gift eligibility keep ind
     delete s.openingGuide;
     delete s.patrol.skillCards;
     s.tactics = { learned: [DEFAULT_TACTIC], equipped: DEFAULT_TACTIC };
-    applyCommand(s, { type: 'PATROL_MODE', mode: 'rapid' });
+    s.patrol.mode = 'spin';
     const old = structuredClone(s);
     old.wave = generateWave(old, WAVE_RHYTHM.rebalanced);
     applyCommand(old, { type: 'NIGHT' });
@@ -174,7 +172,7 @@ test('legacy patrol and a current village with partial gift eligibility keep ind
     assert.equal(new BattleSimulation(old).patrol.stats.damage,
         patrolSpinStats(old.patrol.level, old.people.find(p => p.id === old.patrol.captain), false, old.wave.rhythm).damage);
     order(s, 1, true);
-    assert.equal(s.patrol.mode, 'rapid');
+    assert.equal(s.patrol.mode, 'spin');
     assert.equal(s.patrol.skillCards, undefined);
     assert.equal(count(s.lastCardDraw), HERO_CARDS.recruitCards);
     validateState(s);

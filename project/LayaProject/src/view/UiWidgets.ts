@@ -3,6 +3,7 @@ import { C, UI, PANEL_TEXT } from "./UiTheme";
 import { drawUiGlyph } from "./UiGlyphs";
 import { bindButtonClick } from "./ButtonFeedback";
 import { coinReason, reasonBesideCost } from "./ViewText";
+import { PATROL_SPIN_ACTOR_FRAME } from "../config/PatrolConfig";
 import { HUD } from "./config/HudConfig";
 
 export type CoinCost = { coins: number };
@@ -53,6 +54,18 @@ export class UiWidgets {
             }
         }
         s.pos(x, y); s.size(w, h); s.mouseEnabled = false; parent.addChild(s); return s;
+    }
+    /** 底栏、备战和训练共用双人旋转标志，按底栏 80×72 的图文留白等比绘制。 */
+    patrolPair(parent: Laya.Sprite, x: number, y: number, width: number) {
+        const mark = parent.addChild(new Laya.Sprite()).pos(x, y).size(80, 72).scale(width / 80, width / 80);
+        mark.mouseEnabled = false;
+        mark.name = "PatrolPair";
+        mark.graphics.drawCircle(39, 37, 25, "#ffe4a6");
+        mark.graphics.drawCurves(5, 42, [0, 0, 3, -18, 32, -25, 47, -29, 60, -21], "#db8726", 3);
+        mark.graphics.drawCurves(7, 46, [0, 0, 12, 14, 42, 7, 61, 2, 64, -9], "#f6ab36", 3);
+        this.image(mark, PATROL_SPIN_ACTOR_FRAME, 7, 13, 40, 45);
+        this.image(mark, PATROL_SPIN_ACTOR_FRAME, 31, 14, 40, 45);
+        return mark;
     }
     /** 先完成排版，再从实际绘制命令取字号和行位置。无字形边界的 Canvas 沿用该行中心。 */
     glyphInk(text: Laya.Text) {

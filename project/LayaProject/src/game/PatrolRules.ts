@@ -15,8 +15,8 @@ export function patrolCost(s: GameState) {
 }
 
 export function patrolUpgradeReason(s: GameState) {
-    if (!Object.values(PATROL_MODE).every(mode => patrolDamageSafe(s, mode, patrolSkillStars(s, mode), s.patrol.level + 1)))
-        return "建设数值已达安全范围";
+    if (!patrolDamageSafe(s, PATROL_MODE.spin, patrolSkillStars(s, PATROL_MODE.spin), s.patrol.level + 1))
+        return "训练数值已达安全范围";
     return upgradeUnavailableReason(s, patrolCost(s));
 }
 
@@ -27,13 +27,13 @@ export function patrolDamageSafe(s: GameState, mode: PatrolMode, stars: number, 
 }
 
 export function patrolSkillUpgradeReason(s: GameState, mode: PatrolMode) {
-    if (mode !== PATROL_MODE.spin && mode !== PATROL_MODE.rapid) return "未知的淡紫儿打法";
+    if (mode !== PATROL_MODE.spin) return "该技能已停用";
     const skill = s.patrol.skillCards?.skills[mode];
     if (!skill || skill.cards < patrolStarCardCost(skill.stars)) return "同名技能卡不足";
     return Number.isSafeInteger(skill.stars + 1) && patrolDamageSafe(s, mode, skill.stars + 1) ? null : "技能伤害已达安全范围";
 }
 
-/** 队长选择、建筑预览与战斗使用同一取整，间隔对齐实际固定步。 */
+/** 训练预览与战斗使用同一取整，间隔对齐实际固定步。 */
 export function patrolStats(level: number, captain?: Person, squad = true, rhythm?: WaveRhythm) {
     const quality = captain?.quality ?? "COMMON";
     const strength = captain?.traits.includes("trait_strong") ? PATROL.strongBonus : 0;

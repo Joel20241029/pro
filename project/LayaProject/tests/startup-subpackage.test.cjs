@@ -199,9 +199,8 @@ test('rapid fire plays on real shots, respects mute, and a lethal hit adds no im
     await boot(f);
     f.main.session.claimDailyRation();
     f.main.platform.syncBestNight = () => {};
-    const s = f.main.session, state = require('./helpers/patrol-skills.cjs').learnPatrol(createGame(245), true);
-    applyCommand(state, {type: 'PATROL_MODE', mode: 'rapid'});
-    applyCommand(state, {type: 'NIGHT'});
+    const s = f.main.session, state = require('./helpers/patrol-skills.cjs').learnPatrol(createGame(245));
+    require('./helpers/patrol-skills.cjs').legacyRapidNight(state);
     delete state.night.activeHero;
     s.state = state;
     const b = s.battle = new BattleSimulation(state);
@@ -361,7 +360,7 @@ for (const [label, file, mutate] of [
     f.main.onDestroy();
 });
 for (const [label, alter] of [
-    ['missing boss', data => { delete data.definitions.enemy_shaman; }],
+    ['missing boss', data => { delete data.definitions.enemy_floatface; }],
     ['missing shadow', data => { delete data.definitions.enemy_raider.shadow; }],
     ['bad shadow alpha', data => { data.definitions.enemy_raider.shadow.alpha = 2; }],
     ['bad shadow texture', data => { data.definitions.enemy_raider.shadow.frame = 'enemy_slime_walk_00'; }],

@@ -105,10 +105,6 @@ export class Hd2dProbeScene {
             motion.frames = [1, 2, 3, 4].map(n => textures[prefix + n]);
             motion.fps = person.fps; motions.push(motion);
         }
-        const enemy = image("raider_0", "RaiderFrontWalk", 360, 285, 54, 78);
-        enemy.pivot(27, 76.4); enemy.zOrder = 285; world.addChild(enemy);
-        const enemyMotion = enemy.addComponent(Hd2dProbeMotion);
-        enemyMotion.frames = [textures.raider_0, textures.raider_1]; motions.push(enemyMotion);
         text("男女、孩子、老人四帧 · 婴儿呼吸 · 同规格试样", 25, 900, 670, 20);
         // Workshop uses UI2. Legacy Image exists inside the editor but is excluded
         // from its standalone preview. GImage reads the source texture's sizeGrid.
@@ -122,7 +118,7 @@ export class Hd2dProbeScene {
         const fs = IEditorEnv.require("fs"), BufferClass = IEditorEnv.require("buffer").Buffer;
         fs.mkdirSync(output, { recursive: true });
         Laya.stage.addChild(scene);
-        // Four actual native samples; the two-frame enemy cycles twice.
+        // Four actual native samples of the building and village animations.
         for (const [index, time] of [0, .5, 1, .5].entries()) {
             for (const weapon of weapons) weapon.getComponent(Laya.AnimatorClip2D).gotoAndStop(time);
             for (const motion of motions) motion.seekFrame(index % motion.frames.length);

@@ -1205,39 +1205,6 @@
               "autoPlay": true
             }
           ]
-        },
-        {
-          "_$id": "0tcauzrf",
-          "_$type": "Sprite",
-          "name": "RaiderFrontWalk",
-          "x": 360,
-          "y": 285,
-          "width": 54,
-          "height": 78,
-          "anchorX": 0.5,
-          "anchorY": 0.9794871794871796,
-          "texture": {
-            "_$uuid": "18bd27f5-97de-47a6-ab46-e51a82497f6f",
-            "_$type": "Texture"
-          },
-          "_$comp": [
-            {
-              "_$type": "c7417d93-b5d6-4150-b265-b658e39ac077",
-              "scriptPath": "hd2dAuthoring/Hd2dProbeMotion.ts",
-              "frames": [
-                {
-                  "_$uuid": "18bd27f5-97de-47a6-ab46-e51a82497f6f",
-                  "_$type": "Texture"
-                },
-                {
-                  "_$uuid": "1b27b6f6-4019-4cd6-a3d6-01b5baec174b",
-                  "_$type": "Texture"
-                }
-              ],
-              "fps": 6,
-              "autoPlay": true
-            }
-          ]
         }
       ]
     },

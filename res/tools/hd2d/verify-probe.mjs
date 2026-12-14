@@ -55,7 +55,6 @@ for (const [name, expected, fps] of [
     ['ChildOfflineWalk', ['child_walk_1','child_walk_2','child_walk_3','child_walk_4'], 6],
     ['ElderOfflineWalk', ['elder_walk_1','elder_walk_2','elder_walk_3','elder_walk_4'], 4],
     ['BabyOfflineIdle', ['baby_idle_1','baby_idle_2','baby_idle_3','baby_idle_4'], 2],
-    ['RaiderFrontWalk', ['raider_0','raider_1'], 6],
     ['FireFlame', ['env_flame_1','env_flame_2','env_flame_3','env_flame_4'], 6]]) {
     const node = nodes.find(n => n.name === name);
     assert(node, 'Missing motion node: ' + name);

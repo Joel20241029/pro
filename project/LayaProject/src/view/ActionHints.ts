@@ -10,7 +10,6 @@ import { HERO_CARD_ROSTER } from "../config/HeroCardConfig";
 import { CARD_DRAW } from "../config/CardDrawConfig";
 import { cardDrawQuote } from "../game/CardDraw";
 import { heroCardSpendReady } from "../game/HeroCollection";
-import { patrolActionHints } from "./PatrolActionHints";
 
 /** 这些状态暂时不能提交村务。普通面板的 CHOICE 暂停不遮掉红点，关闭面板也不会当成“已处理”。 */
 const BLOCKING_PAUSES: readonly Pause[] = ["BACKGROUND", "WAIT_RESUME", "DAILY_RATION", "SAVE_PENDING", "ASSETS", "DISABLED"];
@@ -49,7 +48,6 @@ export function constructionHints(s: GameState, blocked: boolean) {
     return {
         REPAIR: ready && s.gate < gateCapacity(s) && s.coins >= repairCost(s),
         HOUSE: ready && residentialUpgradeReason(s) === null,
-        PATROL: Object.values(patrolActionHints(s, blocked)).some(Boolean),
         FACTORY: ready && (jobVacancyHints(s, blocked).SEWING || upgradeUnavailableReason(s, upgradeCost("FACTORY", s.factory.level)) === null),
         GATE: ready && upgradeUnavailableReason(s, upgradeCost("GATE", s.gateLevel)) === null
     };
@@ -60,7 +58,7 @@ export function villageBuildingActionHints(s: GameState, blocked: boolean) {
     const committee = !blocked && s.phase === "DAY" && !!cards &&
         (cardDrawQuote(s, CARD_DRAW.single, true).ready || cards.tickets > 0 && cardDrawQuote(s, CARD_DRAW.single, false).ready ||
             HERO_CARD_ROSTER.some(hero => heroCardSpendReady(s, hero.actorId)));
-    return { house: construction.HOUSE, factory: construction.FACTORY, patrol: construction.PATROL, committee };
+    return { house: construction.HOUSE, factory: construction.FACTORY, committee };
 }
 
 /** 塔内只提示已解锁弹药的升级和首次装配。购买提醒由商城计算。 */

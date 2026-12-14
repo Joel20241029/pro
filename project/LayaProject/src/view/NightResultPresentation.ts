@@ -105,7 +105,7 @@ export class NightResultPresentation {
         }
         const committed = s.completed === battle.base.completed + 1 && (s.phase === "DAWN" || s.phase === "DAY");
         if (!committed) return;
-        const reward = nightVictoryReward(battle.base, battle.gate);
+        const reward = nightVictoryReward(battle.base, battle.gate, battle.special?.coins);
         this.shownResults.add(battle);
         const patrol = battle.patrol;
         this.result = { night: battle.base.day, ...reward,

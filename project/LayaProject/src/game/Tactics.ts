@@ -38,7 +38,9 @@ export function unlockTacticSlot(s: GameState, slot: number) {
     spend(s, cost.coins);
     (s.tactics.extraSlots ??= []).push(null);
 }
-/** 世界入口和槽位卡共用解锁资格，只有下一槽满足波数和费用才提醒。 */
+/** 只推荐能马上用上的扩槽，已有空位先装配。玩家主动购买仍按 slotUnavailableReason 校验。 */
 export function nextTacticSlotReady(s: GameState) {
-    return slotUnavailableReason(s, equippedTactics(s).length) === null;
+    const equipped = equippedTactics(s);
+    return !equipped.includes(null) && slotUnavailableReason(s, equipped.length) === null &&
+        s.tactics.learned.some(id => !equipped.includes(id));
 }

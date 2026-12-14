@@ -1,0 +1,610 @@
+{
+  "review": "f982bc03e80391a13b81918388e4ec03152c231ed0daf0bf055942c92568c5b6",
+  "registration": [
+    "name",
+    "zeroBasedIndex",
+    "columns",
+    "rows",
+    "anchorX",
+    "height",
+    "bottomOffset"
+  ],
+  "approvedCanvas": [
+    540,
+    545
+  ],
+  "crop": [
+    -32,
+    35,
+    605,
+    440
+  ],
+  "mirrorLeft": true,
+  "cells": {
+    "hero_telang_down_idle": {
+      "pose": "front-idle-0",
+      "registration": [
+        "fw10",
+        0,
+        4,
+        2,
+        221,
+        366,
+        0
+      ],
+      "approvedHash": "dbdb567c435d532c29eed3a0726140c5a141a1524d700cbb054c84ff125c24d5"
+    },
+    "hero_telang_down_walk_0": {
+      "pose": "front-walk-0",
+      "registration": [
+        "fw10",
+        1,
+        4,
+        2,
+        222,
+        366,
+        7
+      ],
+      "approvedHash": "70bacf9955b1a48b06e61f5064564e6622d7a69eb5277f28561e85ad3d0ed6f9"
+    },
+    "hero_telang_down_walk_1": {
+      "pose": "front-walk-1",
+      "registration": [
+        "fw10",
+        2,
+        4,
+        2,
+        223,
+        366,
+        0
+      ],
+      "approvedHash": "ac17db75964cc550108d04bcff385dfb5b4173a7add59ad259fb5babb3cd29fd"
+    },
+    "hero_telang_down_walk_2": {
+      "pose": "front-walk-2",
+      "registration": [
+        "fw10",
+        3,
+        4,
+        2,
+        224,
+        366,
+        7
+      ],
+      "approvedHash": "cb3658cfdb0018fc12c7766a8d71c74deb56bb47571b6a1e642302b46c74e420"
+    },
+    "hero_telang_down_walk_3": {
+      "pose": "front-walk-3",
+      "registration": [
+        "fw10",
+        5,
+        4,
+        2,
+        222,
+        366,
+        6
+      ],
+      "approvedHash": "1341e14af2c9feacb79e7191203e06fd88c62177a923481253f28f3a2f792e8d"
+    },
+    "hero_telang_down_walk_4": {
+      "pose": "front-walk-4",
+      "registration": [
+        "fw10",
+        6,
+        4,
+        2,
+        223,
+        366,
+        0
+      ],
+      "approvedHash": "9d262c2ebdffad371d5c1f6f66899e2df3a513442721799582d4a2ddc64090a7"
+    },
+    "hero_telang_down_walk_5": {
+      "pose": "front-walk-5",
+      "registration": [
+        "fw10",
+        7,
+        4,
+        2,
+        224,
+        366,
+        6
+      ],
+      "approvedHash": "aad03de58a4b712658cf5b6484e464930daf77ac38430637ce4e3e878ff2826c"
+    },
+    "hero_telang_down_attack_1": {
+      "pose": "front-basic-1",
+      "registration": [
+        "attackF2",
+        0,
+        3,
+        3,
+        219,
+        369,
+        0
+      ],
+      "approvedHash": "853b25bb78480ef6b36776d8a8e3af32dffb3834f9f1687a7b6ed0e3b81c7d80"
+    },
+    "hero_telang_down_attack_2": {
+      "pose": "front-basic-2",
+      "registration": [
+        "attackF2",
+        1,
+        3,
+        3,
+        205,
+        369,
+        27
+      ],
+      "approvedHash": "5623b1907491b665f1d139fae15b8f21f2dcb56a57556c56b914e054cc7bf531"
+    },
+    "hero_telang_down_attack_3": {
+      "pose": "front-basic-3",
+      "registration": [
+        "attackF2",
+        2,
+        3,
+        3,
+        194,
+        369,
+        0
+      ],
+      "approvedHash": "c00fdf74ee52fb0c74623a01f9ac84096d8c76e623f71091bd8e719f090d0fef"
+    },
+    "hero_telang_down_slam_0": {
+      "pose": "front-special-0",
+      "registration": [
+        "attackF2",
+        3,
+        3,
+        3,
+        222,
+        369,
+        0
+      ],
+      "approvedHash": "612f367bb3b1f821844c59046d296752dc1dd9fe578c8003c9c1ed50f0f1b64b"
+    },
+    "hero_telang_down_slam_1": {
+      "pose": "front-special-1",
+      "registration": [
+        "attackF2",
+        4,
+        3,
+        3,
+        208,
+        369,
+        0
+      ],
+      "approvedHash": "af2a4695c00c9eded6362a0d5dafae40271cbc2e9e580e3630890b107c8ec3b8"
+    },
+    "hero_telang_down_slam_2": {
+      "pose": "front-special-2",
+      "registration": [
+        "attackF2",
+        5,
+        3,
+        3,
+        195,
+        369,
+        17
+      ],
+      "approvedHash": "4b0158b3da15e6f7513ad191580ce691f8e118a2c35511f3afddc8334434f80f"
+    },
+    "hero_telang_down_slam_3": {
+      "pose": "front-special-3",
+      "registration": [
+        "attackF2",
+        6,
+        3,
+        3,
+        220,
+        369,
+        0
+      ],
+      "approvedHash": "2ae8b3cc9df8cefddbc0711768ce0a59dfcf8b53cde08154e62ebf05660d5bff"
+    },
+    "hero_telang_down_slam_4": {
+      "pose": "front-special-4",
+      "registration": [
+        "attackF2",
+        7,
+        3,
+        3,
+        207,
+        369,
+        0
+      ],
+      "approvedHash": "34db95712e3e9a3d835f2b89d50e234d594226e3d0323e60f2b88cdd25839058"
+    },
+    "hero_telang_right_idle": {
+      "pose": "right-idle-0",
+      "registration": [
+        "model8",
+        1,
+        3,
+        1,
+        285,
+        699,
+        0
+      ],
+      "approvedHash": "5715ea52be4bcde6b55710599983668f916d3dae8581674b1bb7f09150af82a9"
+    },
+    "hero_telang_right_walk_0": {
+      "pose": "right-walk-0",
+      "registration": [
+        "sidewalk11",
+        0,
+        3,
+        2,
+        237,
+        451,
+        0
+      ],
+      "approvedHash": "7cf1057476fddb23b96086715bfef0c86c499fc79c43d05fdd8cd2c80b8229d5"
+    },
+    "hero_telang_right_walk_1": {
+      "pose": "right-walk-1",
+      "registration": [
+        "sidewalk11",
+        1,
+        3,
+        2,
+        237,
+        451,
+        0
+      ],
+      "approvedHash": "bdc83d24a77d8c349396facd4fd0ace5a3a8295fe3bb596207cdf6f457d211dc"
+    },
+    "hero_telang_right_walk_2": {
+      "pose": "right-walk-2",
+      "registration": [
+        "sidewalk11",
+        2,
+        3,
+        2,
+        237,
+        451,
+        0
+      ],
+      "approvedHash": "661ffda97461b97d22583c4410566905fceb62e948748537d84607a8589d8143"
+    },
+    "hero_telang_right_walk_3": {
+      "pose": "right-walk-3",
+      "registration": [
+        "stepfinal",
+        3,
+        3,
+        2,
+        237,
+        451,
+        0
+      ],
+      "approvedHash": "6a6f031d28df78713fc6bf0f8949fab312c75efcf2c191c8d730cecdb6b60696"
+    },
+    "hero_telang_right_walk_4": {
+      "pose": "right-walk-4",
+      "registration": [
+        "sidewalk11",
+        4,
+        3,
+        2,
+        237,
+        451,
+        0
+      ],
+      "approvedHash": "437d980048c74a295240f7173fcea6b85b3e4b0e91ed8f00d7b2d6cd17a0b190"
+    },
+    "hero_telang_right_walk_5": {
+      "pose": "right-walk-5",
+      "registration": [
+        "sidewalk11",
+        5,
+        3,
+        2,
+        237,
+        451,
+        0
+      ],
+      "approvedHash": "ac23fe0089dcc01534d4257f7f1ddb151001680324ba1af3d1f67f19102c53f1"
+    },
+    "hero_telang_right_attack_1": {
+      "pose": "right-basic-1",
+      "registration": [
+        "attackR2",
+        0,
+        3,
+        3,
+        191,
+        373,
+        0
+      ],
+      "approvedHash": "db24a05800cc560363086d640b52d5b05454ad777df4dc64287ab3a9bde7c5c2"
+    },
+    "hero_telang_right_attack_2": {
+      "pose": "right-basic-2",
+      "registration": [
+        "attackR2",
+        1,
+        3,
+        3,
+        141,
+        375,
+        5
+      ],
+      "approvedHash": "8ec9d83a0b18023710d50086920712b817bfae7ccb594d3c05c09a1968c2244b"
+    },
+    "hero_telang_right_attack_3": {
+      "pose": "right-basic-3",
+      "registration": [
+        "attackR2",
+        2,
+        3,
+        3,
+        173,
+        373,
+        0
+      ],
+      "approvedHash": "869a63ddc117cca7ea10ab1b8d1d1d00c562d2ad65da2861b439a1d7764d1158"
+    },
+    "hero_telang_right_slam_0": {
+      "pose": "right-special-0",
+      "registration": [
+        "attackR2",
+        3,
+        3,
+        3,
+        192,
+        370,
+        0
+      ],
+      "approvedHash": "4d4136ecb59324ee51b73908365b039d2122d79d0f9163fcd60b3d767b517eba"
+    },
+    "hero_telang_right_slam_1": {
+      "pose": "right-special-1",
+      "registration": [
+        "attackR2",
+        4,
+        3,
+        3,
+        177,
+        370,
+        0
+      ],
+      "approvedHash": "74a083868f03a00969dd98eb7e52c98488b964479f118dac207573680c634033"
+    },
+    "hero_telang_right_slam_2": {
+      "pose": "right-special-2",
+      "registration": [
+        "attackR2",
+        5,
+        3,
+        3,
+        130,
+        375,
+        6
+      ],
+      "approvedHash": "7d57a1137544feb3d54c6766f3b22144855da944113d31e4103111ee9c4974fd"
+    },
+    "hero_telang_right_slam_3": {
+      "pose": "right-special-3",
+      "registration": [
+        "attackR2",
+        6,
+        3,
+        3,
+        188,
+        379,
+        0
+      ],
+      "approvedHash": "fd5e9cf4cd3ffd7461bfccd11b4b4df089eaae3bf77cc0c156f23056b2a1017d"
+    },
+    "hero_telang_right_slam_4": {
+      "pose": "right-special-4",
+      "registration": [
+        "attackR2",
+        7,
+        3,
+        3,
+        171,
+        379,
+        0
+      ],
+      "approvedHash": "e86dcae936bc216a8bea2a1b3d3467a334979e59794f0f5242dc1d04d3e4b428"
+    },
+    "hero_telang_up_idle": {
+      "pose": "rear-idle-0",
+      "registration": [
+        "bw8",
+        0,
+        4,
+        2,
+        219,
+        395,
+        0
+      ],
+      "approvedHash": "54c6922a34b965f3f85a936bd1bca0fb381243253833552ddcf721be9f03dc7d"
+    },
+    "hero_telang_up_walk_0": {
+      "pose": "rear-walk-0",
+      "registration": [
+        "bw8",
+        1,
+        4,
+        2,
+        220,
+        395,
+        0
+      ],
+      "approvedHash": "726275fc45746f158aa3ec42546768c5b2f115b0788fe5e5c5bde0146783e04f"
+    },
+    "hero_telang_up_walk_1": {
+      "pose": "rear-walk-1",
+      "registration": [
+        "bw8",
+        2,
+        4,
+        2,
+        221,
+        395,
+        -1
+      ],
+      "approvedHash": "b48be820d761f2fe6366c44f0f65bbf8754d0d55cbdd9ce451c69fdf0f26ade2"
+    },
+    "hero_telang_up_walk_2": {
+      "pose": "rear-walk-2",
+      "registration": [
+        "bw8",
+        3,
+        4,
+        2,
+        220,
+        395,
+        0
+      ],
+      "approvedHash": "dc8e0e4e44596be89f7b84ca0bd497f2f07df1c4b3086dec492402e3ebc00c7c"
+    },
+    "hero_telang_up_walk_3": {
+      "pose": "rear-walk-3",
+      "registration": [
+        "bw8",
+        5,
+        4,
+        2,
+        220,
+        395,
+        1
+      ],
+      "approvedHash": "f3a5d544213fd7719ca4779aa333c30f8fb8382a7b8bc339f2b797705a2909b2"
+    },
+    "hero_telang_up_walk_4": {
+      "pose": "rear-walk-4",
+      "registration": [
+        "bw8",
+        6,
+        4,
+        2,
+        221,
+        395,
+        -1
+      ],
+      "approvedHash": "b717181668a8f82ccfea8db907930af8e24099cb28a9d8a681662e50e790bcb6"
+    },
+    "hero_telang_up_walk_5": {
+      "pose": "rear-walk-5",
+      "registration": [
+        "bw8",
+        7,
+        4,
+        2,
+        220,
+        395,
+        1
+      ],
+      "approvedHash": "2cebc39d0aa916b1ec8a5e00c37df16648170f4f59b7e83c8d8d9f463faabf6f"
+    },
+    "hero_telang_up_attack_1": {
+      "pose": "rear-basic-1",
+      "registration": [
+        "rearHit",
+        0,
+        3,
+        1,
+        402,
+        670,
+        0
+      ],
+      "approvedHash": "11d9c6c056b8ea8ba686d1584470d91e9027b6b38082ca28f62b9014d10a517e"
+    },
+    "hero_telang_up_attack_2": {
+      "pose": "rear-basic-2",
+      "registration": [
+        "rearHit",
+        1,
+        3,
+        1,
+        360,
+        670,
+        0
+      ],
+      "approvedHash": "aa62bc75bec11a45906ebd4e8f2944ea19185feb3af0ae45e63ec2f8670d7460"
+    },
+    "hero_telang_up_attack_3": {
+      "pose": "rear-basic-3",
+      "registration": [
+        "rearHit",
+        2,
+        3,
+        1,
+        317,
+        670,
+        0
+      ],
+      "approvedHash": "ed20898a3ec519b5c6a8f7e6d8e26b0292cd8392ed1dfa597ee3fbc8f669018f"
+    },
+    "hero_telang_up_slam_0": {
+      "pose": "rear-special-0",
+      "registration": [
+        "attackB",
+        3,
+        3,
+        3,
+        216,
+        348,
+        0
+      ],
+      "approvedHash": "259179275e2c81ce7f58257ae692b69b6bc82de34e60b7fbeae0f1aadd1941ef"
+    },
+    "hero_telang_up_slam_1": {
+      "pose": "rear-special-1",
+      "registration": [
+        "attackB",
+        4,
+        3,
+        3,
+        206,
+        348,
+        0
+      ],
+      "approvedHash": "d51fe057723ebb4d7f9c0ad396c186b39324508ba4f87f572328f312c5c352cc"
+    },
+    "hero_telang_up_slam_2": {
+      "pose": "rear-special-2",
+      "registration": [
+        "attackB",
+        5,
+        3,
+        3,
+        189,
+        348,
+        0
+      ],
+      "approvedHash": "42e21c88806096fce04a818e96cb0a295dfc3e635647c4b5de3239f91206e2cd"
+    },
+    "hero_telang_up_slam_3": {
+      "pose": "rear-special-3",
+      "registration": [
+        "attackB",
+        6,
+        3,
+        3,
+        216,
+        360,
+        0
+      ],
+      "approvedHash": "52d992f3f320f02183811158d2228ac06838055cb3398ccfd0d8fa6d20a746f7"
+    },
+    "hero_telang_up_slam_4": {
+      "pose": "rear-special-4",
+      "registration": [
+        "attackB",
+        7,
+        3,
+        3,
+        204,
+        360,
+        0
+      ],
+      "approvedHash": "747cffa856bdac16f20c577e3b88a110125709515331d122869ec33ad7c4a10e"
+    }
+  }
+}

@@ -229,7 +229,9 @@ export class ZhaiyiSortie {
             enemy.zhaiyiWeakness = this.skillClock ? { until: tick + this.skillClock(skill.weaknessDuration),
                 percent: ENEMIES[enemy.kind].boss ? C.weakness.bossPercent : skill.weaknessPercent }
                 : { until: tick + ticks(C.weakness.seconds) };
-            enemy.hp = Math.min(enemy.hp, effectiveEnemyMaxHp(enemy, tick));
+            const capped = Math.min(enemy.hp, effectiveEnemyMaxHp(enemy, tick));
+            if (enemy.groupStartHp !== undefined) enemy.groupStartHp -= enemy.hp - capped;
+            enemy.hp = capped;
             event.weakened = true;
         }
         event.hurt.push({ ...enemy });

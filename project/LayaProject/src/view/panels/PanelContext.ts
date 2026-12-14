@@ -39,6 +39,7 @@ export type Panel = {
     /** 立绘浮层只存在于当前英雄名册或资料页，关闭后保留本页的滚动与页签。 */
     heroPortrait?: HeroChoice;
     /** 播放游标只在本次打开期间存在，窗口重绘时也不会重放已发出的音效。 */
+    patrolPreview?: (seconds: number) => void;
     heroDrawMotion?: { after: number; started?: number; cue?: HeroDrawCue };
     /** 仅在本次打开中展示已揭晓的序号。存档回执仍由抽卡事务保留。 */
     heroRevealedSerial?: number;

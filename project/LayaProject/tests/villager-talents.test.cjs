@@ -54,10 +54,13 @@ test('strong and nimble stack on every ammo without altering range or ice slow',
 });
 
 test('nimble rapid captain empties the actual magazine at normal cadence and retains the reload discount', () => {
-    const s = require('./helpers/patrol-skills.cjs').learnPatrol(createGame(1), true);
-    const captain = s.people.find(p => p.id === s.patrol.captain);
-    applyCommand(s, {type:'PATROL_MODE', mode:'rapid'});
-    applyCommand(s, {type:'NIGHT'});
+    const s = require('./helpers/patrol-skills.cjs').learnPatrol(createGame(1));
+    const captain = s.people.find(p => p.adult && !s.towers.some(t => t.operator === p.id));
+    captain.traits = [];
+    s.wave = load('game/WaveGenerator').generateWave(s, load('config/DefenseConfig').WAVE_RHYTHM.rebalanced);
+    require('./helpers/patrol-skills.cjs').legacyRapidNight(s);
+    delete s.night.patrolUnstaffed;
+    s.patrol.captain = captain.id;
     const base = patrolSpinStats(1,captain,false,s.wave.rhythm), plain = new Patrol(s).rapid;
     captain.traits = ['trait_strong','trait_nimble'];
     const spin = patrolSpinStats(1,captain,false,s.wave.rhythm), rapid = new Patrol(s).rapid;

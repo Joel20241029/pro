@@ -5,7 +5,8 @@ import { GameLayout } from "./GameLayout";
 import { BATTLE_PERSPECTIVE } from "./BattleProjection";
 import { WORLD_ART } from "./config/WorldArtConfig";
 import { COMPACT_VILLAGE } from "./config/HudConfig";
-import { COMMITTEE_FLAG, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, RESIDENCE_DOOR, STAGGERED_VILLAGE_BUILDINGS, STRAIGHT_VILLAGE_BUILDINGS, VILLAGE_BUILDING_HEIGHTS, VILLAGE_GATE, VILLAGE_HOUSE_SCALE, VILLAGE_YARD_DECOR } from "./config/VillageSceneConfig";
+import { PATROL } from "../config/PatrolConfig";
+import { COMMITTEE_FLAG, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_YARD, RESIDENCE_DOOR, STAGGERED_VILLAGE_BUILDINGS, STRAIGHT_VILLAGE_BUILDINGS, VILLAGE_BUILDING_HEIGHTS, VILLAGE_GATE, VILLAGE_HOUSE_SCALE, VILLAGE_YARD_DECOR } from "./config/VillageSceneConfig";
 import { GroundPoint, Footprint, TOWER_VIEW, TOWER_SCREEN_LAYOUTS, VILLAGE_PROPS, STRAIGHT_TOWER_PROPS, LANDSCAPE_FOOTPRINTS, BAKED_TREE_FOOTPRINTS, MOTION, CAMP_STOPS, VILLAGE_STOPS, STRAIGHT_VILLAGE_STOPS } from "./config/VillageSceneConfig";
 export { GroundPoint, Footprint, VillageProp, TOWER_VIEW, VILLAGE_PROPS, LANDSCAPE_FOOTPRINTS, MOTION, CAMP_STOPS, WEDDING, VILLAGE_STOPS } from "./config/VillageSceneConfig";
 export function towerLaunch(index: number, _kind: TowerKind, pads: readonly GroundPoint[] = PADS): GroundPoint {
@@ -112,14 +113,14 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
     const towerScales = pads.map((_, i) => towerScale * (perspective ? BATTLE_PERSPECTIVE.towerFactors[Math.floor(i / 2)] : 1));
     const gateFoot = layout.worldY(VILLAGE_GATE.y);
     const bounds = { ...MOTION.bounds, top: layout.worldY(MOTION.bounds.top), bottom: layout.footerTop - 14 };
-    const rowAbove: Record<string, string> = { [HOUSE_PROP]: PATROL_PROP, [FACTORY_PROP]: HERO_COMMITTEE_PROP };
+    const rowAbove: Record<string, string> = { [HOUSE_PROP]: PATROL_YARD, [FACTORY_PROP]: HERO_COMMITTEE_PROP };
     const edgeBuildings = new Map<string, GroundPoint & { visualScale: number }>();
     const staggered = road === centeredSixTowerRoad;
     if (staggered && perspective) {
         const { maxScale, sites } = STAGGERED_VILLAGE_BUILDINGS;
         const { houseFrontDepth, gateGap, rowGap } = COMPACT_VILLAGE;
         const available = bounds.bottom - STRAIGHT_VILLAGE_BUILDINGS.frontGap[FACTORY_PROP] - gateFoot;
-        for (const [backId, frontId] of [[PATROL_PROP, HOUSE_PROP], [HERO_COMMITTEE_PROP, FACTORY_PROP]] as const) {
+        for (const [backId, frontId] of [[PATROL_YARD, HOUSE_PROP], [HERO_COMMITTEE_PROP, FACTORY_PROP]] as const) {
             const back = sites.find(site => site.id === backId)!;
             const front = sites.find(site => site.id === frontId)!;
             const backHeight = (VILLAGE_BUILDING_HEIGHTS[backId] - (backId === HERO_COMMITTEE_PROP ? COMMITTEE_FLAG.y : 0)) * back.scale;
@@ -143,11 +144,11 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
         }
     } else if (straight) {
         const edge = STRAIGHT_VILLAGE_BUILDINGS, { rowGap, gateGap, normal } = VILLAGE_HOUSE_SCALE;
-        for (const [back, front] of [[PATROL_PROP, HOUSE_PROP], [HERO_COMMITTEE_PROP, FACTORY_PROP]] as const) {
+        for (const [back, front] of [[PATROL_YARD, HOUSE_PROP], [HERO_COMMITTEE_PROP, FACTORY_PROP]] as const) {
             const backHeight = VILLAGE_BUILDING_HEIGHTS[back], frontHeight = VILLAGE_BUILDING_HEIGHTS[front];
             const backExtent = backHeight - (back === HERO_COMMITTEE_PROP ? COMMITTEE_FLAG.y : 0);
             const frontLimit = bounds.bottom - edge.frontGap[front];
-            const backY = layout.worldY(VILLAGE_PROPS.find(prop => prop.id === back)!.y);
+            const backY = layout.worldY(back === PATROL_YARD ? PATROL.spin.house.y : VILLAGE_PROPS.find(prop => prop.id === back)!.y);
             const frontY = layout.worldY(VILLAGE_PROPS.find(prop => prop.id === front)!.y);
             const currentFrontY = front === FACTORY_PROP ? Math.min(frontY, frontLimit) : frontY;
             const currentBackScale = Math.min(normal, (backY - gateFoot - gateGap) / backHeight);
@@ -165,6 +166,10 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
             edgeBuildings.set(front, { x: edge.x[front], y: frontFoot, visualScale: frontScale });
         }
     }
+    const yardSite = edgeBuildings.get(PATROL_YARD);
+    const legacyBooth = yardSite ? { x: yardSite.x, y: yardSite.y } : point(PATROL.spin.house);
+    const yardScale = yardSite ? yardSite.visualScale * (staggered ? 1 : STRAIGHT_VILLAGE_BUILDINGS.depth.far)
+        : Math.min(VILLAGE_HOUSE_SCALE.normal, (legacyBooth.y - gateFoot - VILLAGE_HOUSE_SCALE.gateGap) / VILLAGE_BUILDING_HEIGHTS[PATROL_YARD]);
     const sourceProps = straight ? [...VILLAGE_PROPS, ...STRAIGHT_TOWER_PROPS] : VILLAGE_PROPS;
     const props = sourceProps.filter(p => !p.id.startsWith("tower:") || pads[Number(p.id.split(":")[1])]).map(p => {
         const edge = edgeBuildings.get(p.id);
@@ -177,7 +182,7 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
         }
         if (p.id === FACTORY_PROP && !edge) at.y = Math.min(at.y, bounds.bottom - FACTORY_YARD.doorClearance - 1);
         const buildingHeight = VILLAGE_BUILDING_HEIGHTS[p.id], upper = rowAbove[p.id];
-        const upperFoot = upper ? layout.worldY(VILLAGE_PROPS.find(prop => prop.id === upper)!.y) : gateFoot;
+        const upperFoot = upper === PATROL_YARD ? legacyBooth.y : upper ? layout.worldY(VILLAGE_PROPS.find(prop => prop.id === upper)!.y) : gateFoot;
         const opening = at.y - upperFoot - (upper ? VILLAGE_HOUSE_SCALE.rowGap : VILLAGE_HOUSE_SCALE.gateGap);
         const scaledTower = perspective && tower >= 0;
         const visualScale = scaledTower ? towerScales[tower] : edge?.visualScale ??
@@ -200,9 +205,11 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
             } : null };
     });
     // 点缀使用画面屋脚和比例，与导航使用的建筑占地分别计算。
-    const yardDecor = VILLAGE_YARD_DECOR.map(({ frame, house, x, y, width }) => {
-        const { displayX, y: foot, displayScale } = props.find(prop => prop.id === house)!;
-        return { id: `yard:${house}:${frame}`, frame, width, displayScale,
+    const yardDecor = VILLAGE_YARD_DECOR.map(({ frame, house, x, y, width }, index) => {
+        const { displayX, y: foot, displayScale } = house === PATROL_YARD
+            ? { displayX: legacyBooth.x, y: legacyBooth.y, displayScale: yardScale }
+            : props.find(prop => prop.id === house)!;
+        return { id: `yard:${house}:${frame}:${index}`, frame, width, displayScale,
             x: displayX + x * displayScale, y: foot + y * displayScale };
     });
     // 小村庄优先占用靠近村中央的位置；基准排序固定，换屏时不交换席位。
@@ -237,7 +244,7 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
         landscape.push({ ...r, top: bottom - (r.bottom - r.top), bottom });
     }
     const towerFacing = pads.map((pad, i) => straight ? pad.x < STRAIGHT_ROAD.center ? 1 : -1 : TOWER_VIEW.facing[i]);
-    return { props, yardDecor, pads, stops, landscape, bounds, towerScale, towerScales, towerFootOffset, towerFacing, revised, straight, expanded, spreadRows, perspective,
+    return { props, yardDecor, legacyBooth, pads, stops, landscape, bounds, towerScale, towerScales, towerFootOffset, towerFacing, revised, straight, expanded, spreadRows, perspective,
         compactTowerLabels, straightLabelHeight, straightLabelTopGap, labelsBelowLastRow: road === centeredSixTowerRoad };
 }
 export interface DepthKey {

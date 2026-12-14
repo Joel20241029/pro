@@ -6,6 +6,7 @@ import { drawShopCardOffers, shopDrawReady } from "./ShopCardDraw";
 import { PATROL_MODE } from "../../config/PatrolConfig";
 import { patrolSkillStars } from "../../game/PatrolSkills";
 import { featureUnlocked } from "../../config/DailyTaskConfig";
+import { gateRepairQuote } from "../../game/Growth";
 import { GameState } from "../../game/GameState";
 import { ammoRemaining } from "../../game/AmmoSupply";
 import type { GameSession } from "../../game/GameSession";
@@ -14,12 +15,12 @@ import { actionHintsBlocked } from "../ActionHints";
 import { replayButtonPress } from "../ButtonFeedback";
 import { ScrollList } from "../ScrollList";
 import { C, UI } from "../UiTheme";
-import { coloredName } from "../ViewText";
+import { amount, coloredName } from "../ViewText";
 import { Panel, PanelContext } from "./PanelContext";
 
 /** 商城大图单列，背包三列。选择道具后在同一滚动区域显示操作。 */
 const LAYOUT = { gutter: 24, insetBottom: UI.action.bottom, shopHeight: 720, cardShopHeight: 1040, backpackHeight: 728,
-    // 淡紫儿卡册固定一行，面板到两张大卡下方收边。
+    // 淡紫儿卡册固定一行，面板到旋转卡下方收边。
     patrolCardShopHeight: 836,
     // 审稿图的商城标签和列表位置。缩短安全区时只压缩列表视口，可继续滚动。
     shopTabs: { top: 115, height: 60, gap: 14, icon: 38 }, shopListTop: 202,
@@ -309,7 +310,9 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
         ctx.ui.button(detail, "使用", width - 139, 36, 122, () => {
             if (ctx.current !== panel) return;
             if (dice) { ctx.open({ type: "rewardDice", back: panel }); return; }
-            ctx.confirmSpend({ title: item.name, actionText: "确认使用", quantity: "消耗 1 件" },
+            const quote = repair ? gateRepairQuote(state) : undefined;
+            ctx.confirmSpend({ title: item.name, actionText: "确认使用", quantity: "消耗 1 件",
+                detail: quote ? `城门耐久 ${amount(state.gate)} → ${amount(Math.min(quote.maximum, state.gate + quote.perRepair))}` : undefined },
                 () => {
                     if (ctx.current !== panel) return;
                     if (repair) ctx.game.useGateKit();

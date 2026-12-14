@@ -1,4 +1,5 @@
 import { BOSS_INTERVAL_NIGHTS } from "../config/EnemyConfig";
+import { specialPercent } from "../config/SpecialNightConfig";
 import { NIGHT_VICTORY_GRADES, RESIDENTIAL, WIN_REWARD } from "../config/RuleConfig";
 import { nightRewardWithDice } from "../config/ShopConfig";
 import { RULE } from "./GameConfig";
@@ -51,12 +52,17 @@ export function economy(s: GameState): NightReward {
 }
 
 /** 仅供胜利结算。评分与显示共用向下取整的耐久百分比，实发奖励按整尔币向下取整。 */
-export function nightVictoryReward(s: GameState, gate: number) {
+export function nightVictoryReward(s: GameState, gate: number, collected?: number) {
     const gatePercent = Math.min(100, Math.floor(100 * gate / gateCapacity(s)));
     const [three, two, one] = NIGHT_VICTORY_GRADES;
     const grade = gatePercent >= three.minGatePercent ? three : gatePercent >= two.minGatePercent ? two : one;
     const ordinary = economy(s);
     const bonus = Math.floor(ordinary.total * (grade.multiplier - 1));
-    return { ...ordinary, gatePercent, stars: grade.stars, multiplier: grade.multiplier, ordinaryTotal: ordinary.total,
-        bonus, total: ordinary.total + bonus };
+    // 特殊场只按未掷骰的基础值单列，工厂、星级与骰子不参与增幅。
+    const id = s.wave?.special?.id;
+    if (id === "RICH" && collected === undefined) throw Error("缺少本场钱袋实收");
+    const pay = WIN_REWARD.base + WIN_REWARD.perWave * s.completed;
+    const special = !id ? 0 : id === "RICH" ? Math.min(pay, collected!) : Math.floor(pay * specialPercent(id) / 100);
+    return { ...ordinary, gatePercent, stars: grade.stars, multiplier: grade.multiplier, ordinaryTotal: ordinary.total + special,
+        ...(id ? { special, moneyBags: id === "RICH" } : {}), bonus, total: ordinary.total + bonus + special };
 }

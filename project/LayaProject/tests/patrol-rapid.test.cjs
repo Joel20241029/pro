@@ -1,5 +1,5 @@
 const { createLegacyHeroVillage } = require('./helpers/legacy-hero-village.cjs');
-const { learnPatrol } = require('./helpers/patrol-skills.cjs');
+const { learnPatrol, legacyRapidNight } = require('./helpers/patrol-skills.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -77,10 +77,10 @@ test('aiming can sweep for a full half second before the first round, and releas
 
 test('night starts with the booth magazine and refills to the same level-dependent capacity', () => {
     for (const [level, capacity] of [[1, 10], [2, 13], [3, 16], [5, 22], [10, 37]]) {
-        const state = learnPatrol(createGame(31), true);
+        const state = learnPatrol(createGame(31));
         state.patrol.level = level;
-        applyCommand(state, { type: 'PATROL_MODE', mode: 'rapid' });
-        applyCommand(state, { type: 'NIGHT' });
+        state.wave = generateWave(state, load('config/DefenseConfig').WAVE_RHYTHM.rebalanced);
+        legacyRapidNight(state);
         const rapid = new BattleSimulation(state).patrol.rapid;
         const numbers = patrolRapidNumbers(state.wave.rhythm);
         assert.equal(rapid.capacity, capacity);
@@ -125,8 +125,7 @@ test('a full-health first-night raider takes three rapid rounds after the health
         const state = createLegacyHeroVillage(31);
         const rhythm = load('config/DefenseConfig').WAVE_RHYTHM;
         state.wave = generateWave(state, reinforced ? rhythm.straight : rhythm.fixed);
-        applyCommand(state, { type: 'PATROL_MODE', mode: 'rapid' });
-        applyCommand(state, { type: 'NIGHT' });
+        legacyRapidNight(state);
         if (!reinforced) delete state.night.reinforcedEnemies;
         const battle = new BattleSimulation(state), rapid = battle.patrol.rapid;
         battle.base.towers.forEach(t => { t.operator = null; });
@@ -146,7 +145,7 @@ test('a full-health first-night raider takes three rapid rounds after the health
 });
 
 test('rapid and spin snapshots apply the same monster pressure, including after the initial grace period', () => {
-    const state = learnPatrol(createGame(43), true);
+    const state = learnPatrol(createGame(43));
     state.day = 29; state.completed = 28; state.wave = generateWave(state);
     applyCommand(state, { type: 'NIGHT' });
     const spin = new BattleSimulation(state);
@@ -166,8 +165,9 @@ test('rapid and spin snapshots apply the same monster pressure, including after 
 test('session only marks an actual first shot; pausing freezes reload and never resumes fire by itself', () => {
     const values = new Map();
     const store = new SaveStore({ read: k => values.get(k) ?? null, write: (k,v) => values.set(k,v) });
-    const state = learnPatrol(createGame(31), true); applyCommand(state, { type: 'NIGHT' });
-    state.night.patrolMode = 'rapid'; delete state.night.patrolSpin;
+    const state = learnPatrol(createGame(31));
+    state.wave = generateWave(state, load('config/DefenseConfig').WAVE_RHYTHM.rebalanced);
+    legacyRapidNight(state);
     const session = new GameSession(store), battle = new BattleSimulation(state), rapid = battle.patrol.rapid;
     session.battle = battle; session.state = state;
     assert(session.aimPatrolRapid(up)); session.stopPatrolRapid();
@@ -195,10 +195,11 @@ test('session only marks an actual first shot; pausing freezes reload and never 
 });
 
 test('holding the roof slows the battle but retains its firing cadence and full projectile distance per real second', () => {
-    const state = learnPatrol(createGame(31), true);
+    const state = learnPatrol(createGame(31));
     state.patrol.level = 5;
-    applyCommand(state, { type: 'PATROL_MODE', mode: 'rapid' });
-    applyCommand(state, { type: 'NIGHT' });
+    state.wave = generateWave(state, load('config/DefenseConfig').WAVE_RHYTHM.rebalanced);
+    legacyRapidNight(state);
+    delete state.night.paceRules; // Historical pace is frozen for this replay.
     const session = new GameSession(new SaveStore({read: () => null, write() {}}));
     session.state = state;
     const battle = session.battle = new BattleSimulation(state), rapid = battle.patrol.rapid;

@@ -14,23 +14,26 @@ import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
 import { WalkAnimation } from "./WalkAnimation";
 import type { WorldItem } from "./WorldInteraction";
-import { HERO_NIGHT_WALK_CYCLE_DISTANCE, WORLD_ART } from "./config/WorldArtConfig";
+import { HERO } from "../config/HeroConfig";
+import { WORLD_ART } from "./config/WorldArtConfig";
 
 /** 南侧巡村站点靠电子厂西边。中间一站保留跨屏的厂房占地净空。 */
 export const XUCHAO_STROLL = [{ x: 489, y: 966 }, { x: 490, y: 1017 }, { x: 462, y: 1020 }] as const;
 /** 秒杀字效参照淡紫儿命中飘字的画幅和抬升高度，贴图以字幅上沿中心定位。 */
-// 原吸入终点是基础站姿高度的 57%，按当时同伴身高 120% 换成同伴自己的高度比例。
-const LOOK = { intake: .28, textSeconds: .62, waveSize: 18, mouthHeight: .475, waveHeight: .52,
+// 双锤站姿嘴部在足点上方约六成身高，吸入终点随战场透视缩放。
+const LOOK = { intake: .28, textSeconds: .62, waveSize: 18, mouthHeight: .59, waveHeight: .52,
     textLift: 100, textFrame: "fx_telang_instant_kill", textWidth: 112, ghostLift: 26,
     intakeTextDelay: .23 } as const;
-/** 约 0.9 个常速实秒。近一个渲染间隔保留拳头接触格；裂面以右向命中格实宽定标。 */
+/** 约 0.9 个常速实秒。近一个渲染间隔保留双锤接触格；裂面以右向命中格实宽定标。 */
 const CRACK = { ...GROUND_CRACK, contactHold: .04, width: 1.7,
-    reference: "hero_telang_right_attack_2" } as const;
-/** 旧夜高速追击按每 156 地图单位取一轮六帧。统一移速后由共用步态定标。 */
-const SUMMON_RUN_STRIDE = 156;
+    reference: "hero_telang_right_slam_2" } as const;
+/** 审定六帧在常速追击下走 0.54 实秒。用路程推进，追击、回撤与暂停共用同一实际步幅。 */
+const SUMMON_STRIDE = HERO.steadyMovement.walk * NIGHT_PACE.movementBasis * .54;
+/** 审定单锤前摇分 70/120 毫秒，双锤分 120/190 毫秒。命中与收锤按原战斗窗口同比缩放。 */
+const HAMMER = { raise: 70 / 190, liftBoth: 120 / 310, singleRecovery: .5, knee: 150 / 350, waist: 250 / 350 } as const;
 type Capture = { start: number; from: RoadPoint; to: RoadPoint; enemy: Enemy };
-type FistHit = Extract<CombatFeedback, { type: "xuchaoHit" }>;
-type GroundImpact = { at: RoadPoint; direction: FistHit["direction"]; since: number };
+type HammerHit = Extract<CombatFeedback, { type: "xuchaoHit" }>;
+type GroundImpact = { at: RoadPoint; direction: HammerHit["direction"]; since: number };
 
 export class XuchaoVisuals {
     readonly body = new Laya.Sprite();
@@ -47,7 +50,7 @@ export class XuchaoVisuals {
     private readonly summonWalk: WalkAnimation;
     private battle: BattleSimulation | null = null;
     private readonly groundImpacts = new Map<number, GroundImpact>();
-    private fistCue?: { tick: number; since: number; direction: FistHit["direction"] };
+    private hammerCue?: { tick: number; since: number; slam: boolean; direction: HammerHit["direction"] };
     private capture: Capture | null = null;
 
     constructor(world: Laya.Sprite, private readonly art: SpriteFrames) {
@@ -59,8 +62,8 @@ export class XuchaoVisuals {
         this.shadow.name = "HeroShadow:xuchao";
         this.companionShadow.name = "HeroShadow:telang";
         this.shadow.graphics.drawEllipse(0, 1, 16, 5, "rgba(48,29,31,.38)", null, 0);
-        // 同伴阴影从原 20×6 半轴等比扩大 1.3 倍，脚下偏移沿用原锚点。
-        this.companionShadow.graphics.drawEllipse(0, 1, 26, 7.8, "rgba(48,29,31,.38)", null, 0);
+        // 同伴和徐超共用普通英雄身高与脚下投影。
+        this.companionShadow.graphics.drawEllipse(0, 1, 16, 5, "rgba(48,29,31,.38)", null, 0);
         this.effects.name = "XuchaoEffects";
         this.ground.name = "TelangGroundCrack";
         this.text.name = "TelangInstantKill";
@@ -71,7 +74,7 @@ export class XuchaoVisuals {
         this.swallowed = new EnemyVisuals(this.ghost, art);
     }
 
-    get hasImpact() { return this.capture !== null || this.groundImpacts.size > 0; }
+    get hasImpact() { return !!this.hammerCue || this.capture !== null || this.groundImpacts.size > 0; }
 
     update(battle: BattleSimulation | null, layout: GameLayout, events: readonly CombatFeedback[], time: number,
         day = false, pickable = false): WorldItem[] {
@@ -79,17 +82,18 @@ export class XuchaoVisuals {
             this.battle = battle;
             this.capture = null;
             this.groundImpacts.clear();
-            this.fistCue = undefined;
+            this.hammerCue = undefined;
             this.walk.reset();
             this.summonWalk.reset();
         }
         const hero = battle?.xuchao;
         for (const event of events) if (event.type === "xuchaoHit" && event.source === "summon" && hero && event.hurt.length) {
             const enemy = event.hurt[0];
-            this.fistCue = { tick: event.tick, since: time, direction: event.direction };
-            this.groundImpacts.set(enemy.seq, { at: event.at, direction: event.direction, since: time });
+            this.hammerCue = { tick: event.tick, since: time, slam: event.slam, direction: event.direction };
+            if (event.slam) this.groundImpacts.set(enemy.seq, { at: event.at, direction: event.direction, since: time });
             if (event.swallowed) this.capture = { start: time, from: event.at, to: { ...hero.summon.position }, enemy };
         }
+        if (this.hammerCue && time - this.hammerCue.since >= CRACK.contactHold) this.hammerCue = undefined;
         const textDuration = battle?.strengthenedHeroSkills ? HERO_SKILLS.impactDuration * NIGHT_PACE.presentationRate : LOOK.textSeconds;
         if (this.capture && time - this.capture.start >= textDuration) this.capture = null;
         for (const [seq, impact] of this.groundImpacts)
@@ -119,16 +123,15 @@ export class XuchaoVisuals {
         const tick = battle!.tick;
         this.companion.visible = this.companionShadow.visible = hero!.spawnProgress(tick) > 0;
         if (!this.companion.visible) return depth;
-        const companionHeight = WORLD_ART.villageActor.standingHeight * C.summon.heightScale;
+        const companionHeight = height;
         const fullWidth = this.art.widthForVisibleHeight(C.summon.spritePrefix + "_down_idle", companionHeight);
-        const stride = battle!.unifiedHeroMovement ? HERO_NIGHT_WALK_CYCLE_DISTANCE : SUMMON_RUN_STRIDE;
-        const cue = this.fistCue, strikeTick = hero!.summonContactTick;
-        const fistContact = !!cue && cue.tick === strikeTick;
-        // 批量推进可能跨过接触甚至整个收拳。没有更新的出拳接管时，补画实际事件的接触姿势。
-        const showContact = cue && (fistContact || strikeTick === undefined) && time - cue.since < CRACK.contactHold;
-        const pose = showContact ? { ...hero!.summon, direction: cue.direction, motion: "attack" as const, motionSeconds: 0 } : hero!.summon;
+        // 一次渲染跨过整个攻击时仍补画命中格，后一次挥锤开始后不再覆盖。
+        const cue = this.hammerCue, strikeTick = hero!.summonContactTick;
+        const showContact = cue && (cue.tick === strikeTick || strikeTick === undefined);
+        const pose = showContact ? { ...hero!.summon, direction: cue.direction, motion: "attack" as const,
+            motionSeconds: C.summon.windup } : hero!.summon;
         const buddy = this.draw(this.companion, this.companionShadow, this.summonWalk, C.summon.spritePrefix,
-            fullWidth, layout, time, pose, stride, fistContact || !!showContact);
+            fullWidth, layout, time, pose, showContact ? cue.slam : hero!.summonSlam);
         depth.push({ id: this.companionShadow.name, node: this.companionShadow, y: buddy.y - .01, ground: true },
             { id: this.companion.name, node: this.companion, y: buddy.y });
 
@@ -202,7 +205,7 @@ export class XuchaoVisuals {
     }
 
     private draw(node: Laya.Sprite, shadow: Laya.Sprite, walk: WalkAnimation, prefix: string,
-        width: number, layout: GameLayout, time: number, pose?: XuchaoSortie["owner"], summonStride?: number, fistContact = false) {
+        width: number, layout: GameLayout, time: number, pose?: XuchaoSortie["owner"], slam = false) {
         const direction = pose?.direction ?? this.stroll.direction;
         const mirror = direction === "LEFT";
         const root = prefix + "_" + (mirror ? "right" : direction.toLowerCase());
@@ -211,15 +214,24 @@ export class XuchaoVisuals {
         const { frameScale: scale, multiplier, size } = original === undefined ? heroBodyAppearance(layout, at.y, pose?.position)
             : { frameScale: original, multiplier: 1, size: original };
         const attacking = pose?.motion === "attack";
-        const attack = attacking ? this.art.animation(root + "_attack") : null;
+        const attack = attacking ? this.art.animation(root + (slam ? "_slam" : "_attack")) : null;
         // 攻击期间登记停步，收招后从相邻过脚相位起步，避免累加攻击经过的时间。
         const walking = pose ? pose.motion === "walk" : this.stroll.walking;
-        const summonTravel = pose && summonStride !== undefined ? { distance: pose.walkDistance, cycleDistance: summonStride } : undefined;
+        const summonTravel = pose && node === this.companion ? { distance: pose.walkDistance, cycleDistance: SUMMON_STRIDE } : undefined;
         let frame = walk.frameAt(node.name, { ...at, direction, walking, travel: summonTravel }, root + "_walk", width, layout, time);
-        if (attack) {
-            const sample = Math.min(attack.frameIds.length - 1, Math.floor(pose!.motionSeconds * attack.fps));
-            // 龙龙攻速叠加后，战斗步取整可能把接触拍选到前一格。同一拳内不退回预备格。
-            frame = attack.frameIds[fistContact && attack.contactFrame !== undefined ? Math.max(sample, attack.contactFrame) : sample];
+        if (attack && node === this.companion) {
+            const elapsed = pose!.motionSeconds;
+            if (elapsed < C.summon.windup) {
+                const raise = slam ? HAMMER.liftBoth : HAMMER.raise;
+                frame = attack.frameIds[elapsed < C.summon.windup * raise ? 0 : 1];
+            } else {
+                const recovery = (elapsed - C.summon.windup) / (C.summon.pose - C.summon.windup);
+                const offset = slam ? recovery < HAMMER.knee ? 0 : recovery < HAMMER.waist ? 1 : 2
+                    : recovery < HAMMER.singleRecovery ? 0 : 1;
+                frame = attack.frameIds[attack.contactFrame! + offset];
+            }
+        } else if (attack) {
+            frame = attack.frameIds[Math.min(attack.frameIds.length - 1, Math.floor(pose!.motionSeconds * attack.fps))];
         }
         this.art.applyFrame(node, frame, width * scale);
         node.scaleX = mirror ? -multiplier : multiplier;

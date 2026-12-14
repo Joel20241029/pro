@@ -378,8 +378,7 @@ test('new nights save faster twin throws and older nights replay their own fligh
 
 test('new patrol has a distinct save rule and continuous damage growth with bounded replenishment', () => {
     const { patrolSpinStats } = load('game/PatrolRules');
-    const s = unlocked();
-    applyCommand(s, { type: 'PATROL_CAPTAIN', id: s.people[0].id });
+    const s = learnPatrol(createGame(245));
     applyCommand(s, { type: 'NIGHT' });
     validateState(s);
     assert.equal(s.night.patrolSpin, true);
@@ -423,7 +422,7 @@ test('the tutorial is completed only by a successful cast and survives a new vil
     const port = { read: key => data.get(key) ?? null, write: (key,value) => data.set(key,value), remove: key => data.delete(key) };
     const session = new GameSession(new SaveStore(port));
     const state = learnPatrol(createGame(245));
-    applyCommand(state, { type: 'PATROL_CAPTAIN', id: state.people[0].id });
+    assert.equal(state.patrol.captain, null);
     applyCommand(state, { type: 'NIGHT' });
     session.battle = new BattleSimulation(state);
     const spin = session.battle.patrol.spin;
@@ -565,8 +564,9 @@ test('held patrol aim runs at half the normal HUD rate, restores the fixed clock
         const port = { read: () => null, write() {}, remove() {} };
         const game = new GameSession(new SaveStore(port));
         const state = learnPatrol(createGame(245));
-        applyCommand(state, { type: 'PATROL_CAPTAIN', id: state.people[0].id });
+        assert.equal(state.patrol.captain, null);
         applyCommand(state, { type: 'NIGHT' });
+        delete state.night.paceRules; // This fixture predates NIGHT_PACE_V1.
         state.settings.speed = speed;
         game.state = state;
         game.battle = new BattleSimulation(state);

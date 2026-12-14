@@ -41,7 +41,7 @@ test('construction alerts for every affordable improvement and only marks damage
     s.coins = 100;
     const repairs = () => constructionHints(s, false).REPAIR;
     assert.deepEqual(constructionHints(s, false), {
-        REPAIR: false, HOUSE: true, PATROL: true, FACTORY: true, GATE: true
+        REPAIR: false, HOUSE: true, FACTORY: true, GATE: true
     });
     s.gate = gateCapacity(s) - 1;
     s.coins = RULE.repairCost - 1; assert(!repairs());
@@ -58,21 +58,24 @@ test('construction alerts for every affordable improvement and only marks damage
     assert(!constructionHints(s, false).HOUSE, 'housing stops once every bed is added');
     assert(!Object.values(constructionHints(s, true)).some(Boolean));
 });
-test('only the four village buildings aggregate actionable red dots', () => {
+test('three village buildings and the spin footer have independent actionable red dots', () => {
     const { CARD_DRAW } = require(path.join(compiled, 'config/CardDrawConfig.js'));
     const s = createGame(3);
     const flags = () => villageBuildingActionHints(s, false);
-    assert.deepEqual(flags(), { house: true, factory: true, patrol: true, committee: true });
-    assert.deepEqual(villageBuildingActionHints(s, true), { house: false, factory: false, patrol: false, committee: false });
+    const { patrolActionHints } = require(path.join(compiled, 'view/PatrolActionHints.js'));
+    const buttons = () => patrolActionHints(s, false);
+    assert.deepEqual(buttons(), { upgrade: false, skillUpgrade: false });
+    assert.deepEqual(flags(), { house: true, factory: true, committee: true });
+    assert.deepEqual(villageBuildingActionHints(s, true), { house: false, factory: false, committee: false });
     s.coins = 0;
     const id = 'Hero:zhizhuo';
-    assert.deepEqual(flags(), { house: false, factory: false, patrol: false, committee: false });
+    assert.deepEqual(flags(), { house: false, factory: false, committee: false });
     delete s.openingGuide.firstDraw;
-    assert.deepEqual(flags(), { house: false, factory: false, patrol: false, committee: false });
+    assert.deepEqual(flags(), { house: false, factory: false, committee: false });
     s.coins = CARD_DRAW.price;
-    assert(flags().patrol && flags().committee, 'the opening purchase is now affordable');
+    assert(!buttons().upgrade && flags().committee, 'the opening purchase is now affordable');
     applyCommand(s, { type: 'DRAW_CARDS', size: 1, starter: true, previousSerial: 0 });
-    assert(!flags().patrol, 'paying for the opening draw clears the skill badge');
+    assert.deepEqual(buttons(), { upgrade: false, skillUpgrade: false });
     assert(flags().committee, 'the unused first draw is ready to combine');
     applyCommand(s, { type: 'SPEND_HERO_CARDS', id, stars: 0, generation: 0 });
     assert(!flags().committee);
@@ -83,9 +86,13 @@ test('only the four village buildings aggregate actionable red dots', () => {
     assert(flags().committee, 'a regular invitation is ready');
     s.people.find(p => p.job === 'SEWING').job = 'WAITING';
     assert(flags().factory);
-    assert(!flags().patrol, 'an empty historical captain slot needs no action');
+    s.patrol.skillCards.skills.spin.cards = 2;
+    assert.deepEqual(buttons(), { upgrade: false, skillUpgrade: true });
+    s.coins = 100;
+    assert.deepEqual(buttons(), { upgrade: true, skillUpgrade: true });
+    assert.deepEqual(patrolActionHints(s, true), { upgrade: false, skillUpgrade: false });
     s.phase = 'NIGHT';
-    assert.deepEqual(flags(), { house: false, factory: false, patrol: false, committee: false });
+    assert.deepEqual(flags(), { house: false, factory: false, committee: false });
 });
 
 test('towers alert only for build, upgrade, genuine vacancy filling, and actionable ammo', () => {

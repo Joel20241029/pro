@@ -44,15 +44,7 @@
 
 ## 怪物制作与验收
 
-10 个独立预制体位于 [assets/enemyAuthoring](assets/enemyAuthoring/README.md)。沿用同一个制作工程，避免重复引擎、插件和配置。
-
-- `工具 / BuildVillageEnemies`：按挂点种子，用 Laya 原生保存十种四帧预制体；会覆盖人工布局，日常编辑不用重复执行。
-- `工具 / CheckEnemyComposition`：实际验证 drawImage 局部乘色与配件整体镜像，输出 Downloads 本任务 spike 目录。
-- `工具 / VerifyEnemiesInGame`：使用历史编译与三包资源，渲染人物准备/失败状态、长短屏、战前列表、10 种怪物、40 敌人＋20 村民容量及四帧/变体总览。结果位于 `~/Downloads/daidai-enemies-loading-20261112/checks/native/`。
-
-建筑和怪物的历史 GameView 验收菜单共同读取 `~/Downloads/daidai-enemies-loading-20261112/checks/compiled/`，以及本工程保留的 `assets/resources/base`、`characters`、`battle`。CompareGameRefactor 另需旧两份编译和 `~/Downloads/daidai-enemies-loading-20261112/archive/old-village-package/` 的锁定图集。
-
-EnemyVariantsPreview.ls、EnemyWalkPreview.ls 是查看用的原生场景，不是混合怪物 prefab，不参与发布。
+11 个现役预制体位于 [assets/enemyAuthoring](assets/enemyAuthoring/README.md)。用 `Hd2dProductionEnemies.ls` 查看现役造型，更新怪物布局走 `工具 / RefineHdEnemyAttachments`。
 
 
 ## 粒子制作与验收

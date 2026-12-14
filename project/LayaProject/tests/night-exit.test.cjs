@@ -8,7 +8,6 @@ const { clone } = read('game/GameState');
 const { generateWave } = read('game/WaveGenerator');
 const { WAVE_RHYTHM } = read('config/DefenseConfig');
 const { HERO } = read('config/HeroConfig');
-const { PATROL_MODE } = read('config/PatrolConfig');
 
 const date = '2026-11-25';
 function village(completed = 6) {
@@ -188,7 +187,7 @@ test('a cold-replayed coin night requires and retains an exact withdrawal snapsh
 test('restarting replays the same night from tick zero and restores items and temporary tower changes', () => {
     const s = village(50);
     applyCommand(s, { type: 'DRAW_CARDS', size: 1, starter: true, previousSerial: 0 });
-    applyCommand(s, { type: 'PATROL_MODE', mode: PATROL_MODE.spin });
+    assert.equal(s.patrol.mode, 'spin');
     s.rewardDie = 4;
     s.patrol.rationReady = s.patrol.radiusReady = true;
     const { game, open, failWrites } = session(s);

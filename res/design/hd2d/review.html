@@ -73,37 +73,6 @@
     <div id="villager-size-line"></div>
     <p class="muted">四类共 64 张方向母片，婴儿另有四帧轻微呼吸。它们是动作候选，完整劳动、老人休息、正式投影与游戏方向映射仍需完成，不能把本组视为全部人物动画已完成。</p>
   </section>
-  <section class="card">
-    <h2>正面怪物 · 五种小怪与五种首领</h2>
-    <p class="muted">统一正面略俯视，不做侧面与背面；行走保持持刀手、头巾及光向一致。下图为造型设计，尚非十种完整动作资源。</p>
-    <img class="reference" src="06_怪物正面造型.png" alt="五种小怪和五种首领的高清正面造型">
-  </section>
-  <section class="card">
-    <h2>Laya 原生验证帧 · 实际素材拼装</h2>
-    <p class="muted">下图由原生 Laya 场景输出。播放按钮依次显示四张实际采样图，不用 CSS 摇晃静态人物。男、女、孩子、老人均有四个离线行走姿势，婴儿四帧呼吸、山匪两帧循环、火焰四帧循环；原生连续预览中老人每秒 4 帧、婴儿 2 帧、其他 6 帧。三种塔的当前旋转只验证武器层独立性，不是最终攻击效果。</p>
-    <div class="tools"><button id="native-play" aria-pressed="false">播放采样</button><button id="native-step">下一帧</button><span id="native-status" class="muted">原生采样 1 / 4</span></div>
-    <img id="native-frame" class="native-frame" src="validation/native_frame_0.png" alt="Laya原生高清二维小场景第一帧">
-    <p class="muted">圆弯道路采用独立图片。环境已加入圆树、松树、独立花果、实时文字路牌和石头；火堆分为底座、火焰与前排石头。接地柔影目前为近似，完整逐物体投影、草地重复感、活动件连接和最终场景密度仍需改进。此图不能当作正式游戏或手机适配完成的证明。</p>
-  </section>
-  <section class="card">
-    <h2>实际遮挡检查 · 人在后方与前方</h2>
-    <p class="muted">下方只是裁窗显示六张原生 Laya 截图，没有重画或拼接遮挡。地影单独放在底层，人物和环境按落地点排序，文字操作层独立。</p>
-    <h3>圆树 · 花果与树冠一起遮挡</h3>
-    <div class="occlusion-pair">
-      <figure><div class="evidence-crop"><img src="validation/occlusion_OakNearRoad_behind.png" style="left:0;top:-90px" alt="人物位于树后，被树冠和树干遮挡"></div><figcaption>人物在树后</figcaption></figure>
-      <figure><div class="evidence-crop"><img src="validation/occlusion_OakNearRoad_front.png" style="left:0;top:-90px" alt="人物位于树前，盖住树干下部"></div><figcaption>人物在树前</figcaption></figure>
-    </div>
-    <h3>路牌 · 木板与文字同一层级</h3>
-    <div class="occlusion-pair">
-      <figure><div class="evidence-crop"><img src="validation/occlusion_FriendshipRoadSign_behind.png" style="left:-402px;top:-80px" alt="人物在路牌后，木牌和文字盖住人物"></div><figcaption>人物在路牌后</figcaption></figure>
-      <figure><div class="evidence-crop"><img src="validation/occlusion_FriendshipRoadSign_front.png" style="left:-402px;top:-80px" alt="人物在路牌前，人物同时盖住木牌和文字"></div><figcaption>人物在路牌前</figcaption></figure>
-    </div>
-    <h3>火堆 · 前排石头盖住火焰根部</h3>
-    <div class="occlusion-pair">
-      <figure><div class="evidence-crop"><img src="validation/occlusion_Campfire_behind.png" style="left:-260px;top:-650px" alt="人物在火堆后，火焰和前排石头在人物前面"></div><figcaption>人物在火堆后</figcaption></figure>
-      <figure><div class="evidence-crop"><img src="validation/occlusion_Campfire_front.png" style="left:-260px;top:-650px" alt="人物在火堆前，人物盖住火堆"></div><figcaption>人物在火堆前</figcaption></figure>
-    </div>
-  </section>
   <div class="pair">
     <div class="card">
       <div class="card-head"><h2>用户参考 · 游戏画面</h2><p class="muted">从用户原图显示左侧区域；未改动原图。</p></div>
@@ -185,19 +154,6 @@
     if(directionTimer){clearInterval(directionTimer);directionTimer=null;b.textContent='播放四向步态';b.setAttribute('aria-pressed','false');}
     else{const start=performance.now();directionTimer=setInterval(()=>showDirections(performance.now()-start),1000/30);b.textContent='暂停四向步态';b.setAttribute('aria-pressed','true');}
   });
-  let nativeIndex=0,nativeTimer=null;
-  const nativeFrames=Array.from({length:4},(_,i)=>'validation/native_frame_'+i+'.png');
-  nativeFrames.forEach(src=>{const im=new Image();im.src=src;});
-  function showNativeFrame() {
-    const im=document.getElementById('native-frame');im.src=nativeFrames[nativeIndex];im.alt='Laya原生高清二维小场景第'+(nativeIndex+1)+'帧';
-    document.getElementById('native-status').textContent='原生采样 '+(nativeIndex+1)+' / 4';
-  }
-  document.getElementById('native-play').addEventListener('click',()=>{
-    const b=document.getElementById('native-play');
-    if(nativeTimer){clearInterval(nativeTimer);nativeTimer=null;b.textContent='播放采样';b.setAttribute('aria-pressed','false');}
-    else{nativeTimer=setInterval(()=>{nativeIndex=(nativeIndex+1)%4;showNativeFrame();},1000/6);b.textContent='暂停采样';b.setAttribute('aria-pressed','true');}
-  });
-  document.getElementById('native-step').addEventListener('click',()=>{nativeIndex=(nativeIndex+1)%4;showNativeFrame();});
   function loadImage(src) { return new Promise((resolve,reject)=>{ const im=new Image(); im.onload=()=>resolve(im); im.onerror=()=>reject(new Error('无法加载 '+src)); im.src=src; }); }
   // This preview uses ordinary browser smoothing and retains all source files unchanged.
   function surface(canvas,w,h) {
@@ -228,7 +184,6 @@
     c.font='600 18px "PingFang SC",sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillStyle='#fffbea';c.fillText(label,w/2,h/2+1);
   }
   function render() {
-    document.getElementById('native-frame').style.width=width+'px';
     const ref=document.getElementById('reference-phone'),r=surface(ref,width,width*872/448);r.drawImage(reference,36,115,448,872,0,0,width,width*872/448);
     const scale=width/720,h=480*scale,c=surface(document.getElementById('size-test'),width,h),tile=Math.round(260*scale);
     for(let y=0;y<h;y+=tile)for(let x=0;x<width;x+=tile)c.drawImage(assets.grass.image,x,y,tile,tile);

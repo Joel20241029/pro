@@ -2,7 +2,10 @@ import { RULE } from "../game/GameConfig";
 import { ProjectilePose } from "./ProjectileMotion";
 import { drawTintedFrame, SpriteFrames } from "./SpriteFrames";
 import { RAGE_VISUAL } from "./config/RageVisualConfig";
-import { TOWER_HIT_DRAW_WIDTH } from "./config/FeedbackConfig";
+import type { CombatPresentation } from "./CombatPresentation";
+import { enemyPoint } from "../game/BattleRoad";
+import { enemyDisplayScale, enemyImpactLift } from "./EnemyVisuals";
+import { FEEDBACK, TOWER_HIT_DRAW_WIDTH } from "./config/FeedbackConfig";
 import type { BattleSimulation } from "../game/BattleSimulation";
 import type { GameLayout } from "./GameLayout";
 import { battleActorScale, projectBattlePoint } from "./BattleProjection";
@@ -24,6 +27,7 @@ const STARFRUIT_VISUAL = { size: 110, squash: 51 / 87, top: -5, rind: 1, spin: 4
 export class ProjectileVisuals {
     private tintedGlows = new Set<Laya.Sprite>();
     private bambooTrail = new Laya.Sprite();
+    private popcornNodes: Laya.Sprite[] = [];
     private bambooImpacts: Laya.Sprite[] = [];
     private projectileNodes: Laya.Sprite[] = [];
     private projectileGlows: Laya.Sprite[] = [];
@@ -43,6 +47,7 @@ export class ProjectileVisuals {
     }
     clear() {
         this.bambooTrail.graphics.clear();
+        this.popcornNodes.forEach(n => n.visible = false);
         this.bambooImpacts.forEach(n => n.visible = false);
         this.projectileNodes.forEach(n => n.visible = false);
         this.projectileGlows.forEach(n => n.visible = false);
@@ -54,6 +59,8 @@ export class ProjectileVisuals {
         this.clear();
         for (const node of this.bambooImpacts) node.destroy(true);
         this.bambooImpacts.length = 0;
+        for (const node of this.popcornNodes) node.destroy(true);
+        this.popcornNodes.length = 0;
         for (const { plane } of this.wheelNodes) plane.destroy(true);
         this.wheelNodes.length = 0;
         for (const node of this.projectileNodes) node.texture = null;
@@ -89,6 +96,67 @@ export class ProjectileVisuals {
         }
         return depth;
     }
+    /** 从锁定的引爆点分三条弧线飞向当前身体位置。飞行只读表现时钟，落点的受击由怪物节点统一播放。 */
+    drawPopcorn(feedback: CombatPresentation, battle: BattleSimulation, layout: GameLayout) {
+        const g = this.bambooTrail.graphics, spec = FEEDBACK.popcorn;
+        let used = 0;
+        const sprite = (id: string, x: number, y: number, size: number, angle: number) => {
+            let n = this.popcornNodes[used];
+            if (!n) {
+                n = this.popcornNodes[used] = this.shots.addChild(new Laya.Sprite());
+                n.mouseEnabled = false;
+            }
+            used++;
+            // 复用同一图块时固定纹理画幅，用变换做鼓起，防止引擎缓存开花首帧的小尺寸。
+            const width = this.art.contentBounds(id).sourceSize.w;
+            this.art.applyFrame(n, id, width);
+            n.scale(size / width, size / width);
+            n.visible = true;
+            n.pos(x, y);
+            n.rotation = angle;
+        };
+        for (const burst of feedback.popcornBursts) {
+            if (burst.trigger) continue;
+            const age = feedback.time - burst.start, bloom = age - spec.swell;
+            const at = enemyPoint(burst.source), foot = projectBattlePoint(layout, at);
+            const scale = battleActorScale(layout, at.y);
+            const x = foot.x, y = foot.y - enemyImpactLift(this.art, burst.source, undefined, 0) * scale * enemyDisplayScale(burst.source, battle.special?.id) - FEEDBACK.enemyStatus.lift;
+            if (bloom < 0) {
+                sprite("fx_popcorn_hot", x, y, 38 + 26 * age / spec.swell, 16 * Math.sin(age * 76));
+                continue;
+            }
+            const t = Math.min(1, bloom / (spec.bloom * 2));
+            if (t < .999) {
+                const r = 18 + 54 * (1 - (1 - t) ** 2);
+                g.drawCircle(x, y, r * .86, "rgba(255,216,85,.30)");
+                g.drawCircle(x, y, r * .76, null, "#ffcb40", 6 * (1 - t));
+                g.drawCircle(x, y, r * .69, null, "#fffadd", 3 * (1 - t));
+                for (let j = 0; j < 12; j++) {
+                    const a = j * Math.PI / 6 + .13, dist = r * (j % 2 ? .86 : 1.1);
+                    const dx = Math.cos(a), dy = Math.sin(a);
+                    g.drawLine(x + dx * dist * .78, y + dy * dist * .78, x + dx * dist, y + dy * dist,
+                        j % 2 ? "#fffbd8" : "#ffb327", 6 * (1 - t));
+                }
+                sprite("fx_popcorn_flower", x, y, Math.max(8, 88 * Math.sin(Math.PI * t) ** .6), 28 * t);
+            }
+            if (bloom < spec.bloom) continue;
+            for (let i = burst.next; i < burst.hurt.length; i++) {
+                const hit = burst.hurt[i], enemy = battle.enemies.find(e => e.seq === hit.seq) ?? hit;
+                const to = enemyPoint(enemy), dest = projectBattlePoint(layout, to), depth = battleActorScale(layout, to.y);
+                const dx = dest.x - x, dy = dest.y - y - enemyImpactLift(this.art, enemy) * depth * enemyDisplayScale(enemy, battle.special?.id);
+                const u = (bloom - spec.bloom) / (spec.flight + spec.stagger * i);
+                const arc = Math.abs(dx) < 30 && dy < 0 ? 6 : 54 - i * 8;
+                for (let j = 1; j <= 7; j++) {
+                    const p = u - j * .03;
+                    if (p < 0) break;
+                    g.drawCircle(x + dx * p, y + dy * p - 4 * arc * p * (1 - p), (8 - j) * .75,
+                        j % 2 ? "#ffe497" : "#ffa723");
+                }
+                sprite("fx_popcorn_flower", x + dx * u, y + dy * u - 4 * arc * u * (1 - u),
+                    (36 + 12 * Math.sin(Math.PI * u)) * depth, u * (dx < 0 ? -290 : 290));
+            }
+        }
+    }
     draw(poses: readonly ProjectilePose[]) {
         let bambooImpact = 0;
         poses.forEach((p, i) => {
@@ -121,6 +189,13 @@ export class ProjectileVisuals {
                     glow.name = `projectileGlow:${i}`;
                     glow.pos(p.x + dx * Math.cos(angle) - dy * Math.sin(angle), p.y + dx * Math.sin(angle) + dy * Math.cos(angle));
                     glow.rotation = n.rotation; glow.alpha = RAGE_VISUAL.projectileAlpha[p.shot.kind]; glow.visible = true;
+                }
+            }
+            if (p.shot.kind === "POPCORN" && !p.impacted) {
+                for (let j = 1; j <= 6; j++) {
+                    const t = j * .04;
+                    this.bambooTrail.graphics.drawCircle(p.x + (p.from.x - p.x) * t, p.y + (p.from.y - p.y) * t,
+                        (7 - j) * p.depthScale, j % 2 ? "#ffb128" : "#ffeb91");
                 }
             }
             if (p.bamboo) {

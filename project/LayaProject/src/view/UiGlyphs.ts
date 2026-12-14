@@ -1,4 +1,4 @@
-import { DRAGON_POISON, TIMED_BLAST } from "../config/TacticConfig";
+import { GROUP_CHAT, DRAGON_POISON, TIMED_BLAST } from "../config/TacticConfig";
 
 /** 通用符号和复用到战场的泻火弹保留矢量。 */
 // 奶油按钮上的暂停/播放沿用既有倍速图标的木棕色，原绿色按钮的浅色版本继续保留。
@@ -58,6 +58,18 @@ const PAINTERS: Record<string, Painter> = {
             line(g, [18, y - 2, 21, y + 1, 27, y - 5], "#528035", 3);
             line(g, [33, y - 1, 46, y - 1], G.outline, 2.5);
         }
+    },
+    [GROUP_CHAT.icon]: s => {
+        const g = s.graphics, rim = "#103e35", green = "#10ac71", light = "#fffed7";
+        // 双环和尖角都用图形绘制，战技卡、按钮和头顶共用同一枚气泡。
+        poly(g, [20, 45, 32, 61, 44, 45], green, rim, 4);
+        g.drawRoundRect(3, 5, 58, 47, 16, 16, 16, 16, green, rim, 4);
+        poly(g, [24, 47, 32, 57, 40, 47], green, green, 1);
+        line(g, [12, 19, 15, 14, 21, 12, 41, 12], "#75efae", 3);
+        line(g, [32, 23, 23, 23, 16, 30, 16, 36, 21, 41, 27, 41, 34, 34], light, 5);
+        line(g, [30, 26, 37, 19, 43, 19, 48, 24, 48, 30, 41, 37, 32, 37], light, 5);
+        line(g, [25, 34, 39, 26], green, 10);
+        line(g, [25, 34, 39, 26], light, 5);
     },
     [DRAGON_POISON.icon]: s => {
         const g = s.graphics;

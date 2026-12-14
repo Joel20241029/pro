@@ -369,6 +369,7 @@ test('devour resumes its kill cue on new nights and old snapshots keep their own
         assert(boss.enemy.hp > 0);
         const result = hit(monster, 2);
         assert.equal(monster.enemy.hp, remaining);
+        assert.equal(result.slam, true);
         assert.equal(result.swallowed, remaining === 0);
         assert.equal(x.devourReadyAt, 2 + clock(S.xuchao.devourCooldown));
     }

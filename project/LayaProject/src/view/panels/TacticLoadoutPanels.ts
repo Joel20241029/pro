@@ -59,6 +59,7 @@ export function drawTacticOverview(ctx: PanelContext, s: GameState, panel: Panel
         const card = ctx.ui.button(box, "", x, spec.top, spec.width, () => {
             if (ctx.current !== panel) return;
             if (!opened) { ctx.open({ type: "tacticSlotUnlock", index: i, back: panel }); return; }
+            if (i !== slot && id === null) { delete panel.scroll; delete panel.preview; }
             panel.index = i;
             ctx.refresh();
         }, C.muted, spec.height, day && !blocked);
@@ -110,6 +111,8 @@ export function drawTacticOverview(ctx: PanelContext, s: GameState, panel: Panel
     const detailSpace = detailHeight ? detailHeight + 7 : 0;
     const guiding = s.openingGuide && !s.openingGuide.complete && !s.tactics.equipped;
     const bottom = height - LAYOUT.bottom;
+    // 首次进入空槽时只定位一项可装战技。之后保留玩家自己滚动、展开资料的位置。
+    let revealVacancy = day && !blocked && slot > 0 && equipped[slot] === null && panel.scroll === undefined;
     const list = new ScrollList(UI.contentWidth, bottom - listTop, TACTICS.length * step - (step - rowHeight) + detailSpace,
         panel.scroll ?? 0, offset => panel.scroll = offset);
     list.pos(UI.inset, listTop); box.addChild(list);
@@ -185,6 +188,10 @@ export function drawTacticOverview(ctx: PanelContext, s: GameState, panel: Panel
             }, removable ? C.muted : C.gold, actionHeight, !blocked && !reason);
             action.name = `TacticEquip:${id}`;
             if (guiding && id === DEFAULT_TACTIC) list.revealRow(y + actionY, actionHeight);
+            if (revealVacancy && !removable && !reason) {
+                list.revealRow(y, rowHeight);
+                revealVacancy = false;
+            }
             if (reason) ctx.ui.costReason(row, reason, actionX, 110, actionWidth, 26, 22);
         }
         if (actionHint || unread) ctx.ui.cellActionBadge(row, actionHint ? "TacticChoiceActionHint" : "TacticReadHint");

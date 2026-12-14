@@ -14,9 +14,6 @@ export const runtimeTextureSizes = {
         // 孟昭易共用 256×240 的脚点画布，五分之八采样后有效身高约 93 像素。
         // 马国成全动作共用 200×220 母画布，五分之三采样后站姿有效高度约 96 像素。
         zhaiyi: 19 / 20, xuchao: 3 / 4, telang: 3 / 4, mingbo: 5 / 8, mengzhaoyi: 5 / 8, maguocheng: 3 / 5 },
-    // 原画使用已校准的 96 单位布局。定稿史莱姆和田蟹使用各自的 100 像素母片。
-    enemies: { armored: 100, boar: 92, disruptor: 100,
-        chief: 160, commander: 164, wolfking: 160, tuskking: 168, shaman: 164 },
     // 箭塔主体和双向弩机按1.0.49发布宽高各减半，显示尺寸仍取原生预制体。
     buildingParts: {
         hd_arrow_body_0: 120, hd_arrow_body_1: 128, hd_arrow_body_2: 128, hd_arrow_body_3: 128,

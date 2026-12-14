@@ -29,6 +29,8 @@ export class CombatPresentation {
     private retired = new Set<number>();
     private patrolHits = new Map<number, { started: number; recoil: { dx: number; dy: number; pixels: number } | null }>();
     private heroHits = new Map<number, { started: number; dx: number; dy: number; pixels: number; delivery: boolean; electric: boolean; slam?: true }>();
+    private kernels = new Map<number, { until: number; since: number; hot: boolean }>();
+    readonly popcornBursts: { source: Enemy; hurt: Enemy[]; trigger?: Shot; start: number; next: number }[] = [];
     private starfruitHits = new Map<number, number>();
     private blastScatters = new Map<number, BlastScatter>();
     sync(battle: BattleSimulation | null, events: CombatFeedback[]) {
@@ -39,6 +41,8 @@ export class CombatPresentation {
             this.patrolHits.clear();
             this.heroHits.clear();
             this.starfruitHits.clear();
+            this.kernels.clear();
+            this.popcornBursts.length = 0;
             this.blastScatters.clear();
             this.tailSeconds = 0; this.defeatCue = false;
         }
@@ -106,6 +110,19 @@ export class CombatPresentation {
                         started: this.clock, center: event.at, foot: enemyPoint(enemy), lethal: enemy.hp <= 0
                     });
                 }
+            } else if (event.type === "popcornBurst") {
+                // 追帧时同帧可能有几发，等实际引爆的那一发接触。非塔击致死直接开始。
+                const { source, hurt } = event;
+                let trigger: Shot | undefined;
+                for (const shot of this.shots.values()) {
+                    if (shot.hurt.some(e => e.seq === source.seq && e.popcorn?.until === source.popcorn?.until &&
+                        e.hp === source.hp && e.popcorn?.hits === source.popcorn?.hits)) trigger = shot.shot;
+                }
+                this.popcornBursts.push({ source, hurt, trigger, start: this.clock, next: 0 });
+                for (const enemy of hurt) if (enemy.hp <= 0 && !this.retired.has(enemy.seq)) {
+                    this.deathPositions.set(enemy.seq, enemyPoint(enemy));
+                    this.deaths.set(enemy.seq, { enemy, fatal: null, started: null });
+                }
             } else if (event.type === "starfruitPulse") {
                 for (const enemy of event.hurt) {
                     if (this.retired.has(enemy.seq)) continue;
@@ -113,7 +130,7 @@ export class CombatPresentation {
                     this.starfruitHits.set(enemy.seq, this.clock);
                     this.flashes.set(enemy.seq, this.clock + FEEDBACK.flashSeconds);
                 }
-            } else if (event.type === "poison" || event.type === "zhouboBurn") {
+            } else if (event.type === "bowling" || event.type === "groupShare" || event.type === "poison" || event.type === "zhouboBurn") {
                 event.hurt.forEach(enemy => this.immediateHit(enemy));
             } else if (event.type === 'shot') {
                 this.shots.set(event.shot, event);
@@ -122,6 +139,11 @@ export class CombatPresentation {
                     if (!this.deaths.has(enemy.seq)) this.deaths.set(enemy.seq, { enemy, fatal: event.shot, started: null });
                 }
             }
+        }
+        for (const [seq, mark] of this.kernels) {
+            if (battle.enemies.some(e => e.seq === seq && e.popcorn?.until === mark.until)) continue;
+            if (!this.popcornBursts.some(b => b.trigger && b.source.seq === seq && b.source.popcorn?.until === mark.until))
+                this.kernels.delete(seq);
         }
     }
     private immediateHit(enemy: Enemy) {
@@ -151,6 +173,20 @@ export class CombatPresentation {
         const starfruit = TOWER_IMPACT.STARFRUIT;
         for (const [seq, start] of this.starfruitHits)
             if (this.clock - start >= starfruit.frameCount / starfruit.fps) this.starfruitHits.delete(seq);
+        const spec = FEEDBACK.popcorn;
+        for (let i = this.popcornBursts.length - 1; i >= 0; i--) {
+            const burst = this.popcornBursts[i];
+            if (burst.trigger) continue;
+            const flight = this.clock - burst.start - spec.swell - spec.bloom;
+            while (burst.next < burst.hurt.length && flight >= spec.flight + burst.next * spec.stagger) {
+                const enemy = burst.hurt[burst.next++];
+                if (this.retired.has(enemy.seq) || (enemy.hp > 0 && this.deaths.has(enemy.seq))) continue;
+                this.immediateHit(enemy);
+                this.starfruitHits.set(enemy.seq, this.clock);
+                this.flashes.set(enemy.seq, this.clock + FEEDBACK.flashSeconds);
+            }
+            if (flight >= 0 && burst.next === burst.hurt.length) this.popcornBursts.splice(i, 1);
+        }
         const blast = FEEDBACK.blastScatter;
         for (const [seq, hit] of this.blastScatters) {
             if (this.clock - hit.started < blast.airSeconds + blast.settleSeconds) continue;
@@ -275,6 +311,7 @@ export class CombatPresentation {
         const event = this.shots.get(shot);
         if (!event) return;
         this.revealOkraSlow(shot);
+        this.revealPopcorn(shot, contact);
         for (const enemy of event.hurt) {
             if (contact !== undefined && enemy.seq !== contact || this.retired.has(enemy.seq)) continue;
             const death = this.deaths.get(enemy.seq);
@@ -310,7 +347,30 @@ export class CombatPresentation {
     discard(shot: Shot) {
         for (const death of this.deaths.values()) if (death.fatal === shot && death.started === null) this.startDefeat(death);
         this.revealOkraSlow(shot);
+        this.revealPopcorn(shot);
         this.shots.delete(shot);
+    }
+    private revealPopcorn(shot: Shot, contact?: number) {
+        for (const burst of this.popcornBursts) {
+            if (burst.trigger !== shot || contact !== undefined && contact !== burst.source.seq) continue;
+            if (this.kernels.get(burst.source.seq)?.until === burst.source.popcorn?.until) this.kernels.delete(burst.source.seq);
+            burst.trigger = undefined;
+            burst.start = this.clock;
+            const live = this.battle?.enemies.find(e => e.seq === burst.source.seq);
+            if (live) burst.source = { ...live };
+        }
+        for (const e of this.shots.get(shot)?.hurt ?? []) {
+            if (!e.popcorn || contact !== undefined && contact !== e.seq) continue;
+            const { until, hits } = e.popcorn;
+            if (!this.battle?.enemies.some(other => other.seq === e.seq && other.popcorn?.until === until)) continue;
+            const mark = this.kernels.get(e.seq);
+            if (mark?.until === until) mark.hot ||= hits > 0;
+            else this.kernels.set(e.seq, { until, since: this.clock, hot: hits > 0 });
+        }
+    }
+    popcornMark(enemy: Enemy) {
+        const mark = this.kernels.get(enemy.seq);
+        if (mark) return { age: this.clock - mark.since, hot: mark.hot };
     }
     /** 秋葵弹抵达后标记实际减速目标。弹道被表现上限省略时仍显示生效的状态。 */
     private revealOkraSlow(shot: Shot) {

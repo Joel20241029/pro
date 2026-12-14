@@ -22,6 +22,8 @@ export const PROJECTILE_STYLE = {
     PIERCE: { frame: "fx_tower_bamboo", size: 62, flight: .54, arc: 0, spin: 0, impact: .2 },
     // 圆形豌豆以中心接触，飞行时长覆盖五步的两段连发间隔，三枚可在弹道上前后排开。
     PEA: { frame: "fx_tower_pea", size: 51, flight: .66, arc: 0, spin: 0, impact: .15 },
+    // 定稿玉米粒走短抛弧，金色尾迹由同一条弹道取样。
+    POPCORN: { frame: "fx_tower_popcorn", size: 44, flight: .50, arc: 16, spin: 550, impact: .15 },
     // 按确认的整果与短拱呈现；飞行结束与轮的落地步对齐。
     STARFRUIT: { frame: "fx_tower_starfruit", size: 64, flight: STARFRUIT_WHEEL.flightSeconds, arc: 28, spin: 180, impact: .15 }
 } as const;

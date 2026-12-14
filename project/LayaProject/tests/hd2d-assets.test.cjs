@@ -288,7 +288,13 @@ test('actor texture budgets preserve normalized pivots, animation cadence and st
  for(const source of recipe.assets){
   const actor=/^hero_([a-z]+)_/.exec(source.id)?.[1];
   if(!source.runtime||!heroWidths[actor])continue;
-  const frame=packed[source.id],width=source.id.startsWith('hero_zhizhuo_spin_')?153:heroWidths[actor];
+  // 智卓横持双瓶的旋转画布由 240 等比采样到 170，侧身瓶底也要留出透明边。
+  const spin=source.id.startsWith('hero_zhizhuo_spin_');
+  const frame=packed[source.id],width=spin?170:heroWidths[actor];
+  if(spin){
+   const visibleWidth=frame.rect[frame.rotated?'h':'w'];
+   assert(frame.trimOffset.x>0&&frame.trimOffset.x+visibleWidth<frame.sourceSize.w,source.id);
+  }
   assert.equal(frame.sourceSize.w,width,source.id);
   assert.equal(frame.sourceSize.h*source.width,source.height*width,source.id);
   for(const axis of ['x','y']){

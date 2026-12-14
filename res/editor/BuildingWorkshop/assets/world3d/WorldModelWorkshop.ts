@@ -6,12 +6,13 @@ export class WorldModelWorkshop {
         const bundles = [
             { bundle: 'base', group: 'environment', effects: [] },
             { bundle: 'characters', group: 'characters', effects: ['elite_ring'] },
-            { bundle: 'battle', group: 'enemies', effects: ['hit_arrow', 'hit_stone', 'hit_ice', 'hit_gate'] }
+            { bundle: 'battle', effects: ['hit_arrow', 'hit_stone', 'hit_ice', 'hit_gate'] }
         ];
         const reports: any[] = [];
         for (const bundle of bundles.filter(entry => selected.split(',').includes(entry.bundle))) {
-            const names = fs.readdirSync(Editor.assetsPath + '/world3d/' + bundle.group).filter((name: string) => name.endsWith('.glb')).map((name: string) => name.slice(0, -4)).sort();
-            const models = await WorldModelWorkshop.importGroup(bundle.group, names);
+            const group = bundle.group;
+            const models = group ? await WorldModelWorkshop.importGroup(group,
+                fs.readdirSync(Editor.assetsPath + '/world3d/' + group).filter((name: string) => name.endsWith('.glb')).map((name: string) => name.slice(0, -4)).sort()) : [];
             const effects = bundle.effects.map(id => ({ id, file: `world3d/effects/prefabs/${id}.lh` }));
             reports.push(await WorldModelWorkshop.exportBundle(bundle.bundle, models, effects, output + '/' + bundle.bundle));
         }

@@ -1,13 +1,11 @@
-import { PATROL, PATROL_CARD_ART, PATROL_MODE } from "../../config/PatrolConfig";
+import { PATROL, PATROL_MODE } from "../../config/PatrolConfig";
 import { nightPace, secondsAtBattlePace } from "../../config/RuleConfig";
 import { GameState } from "../../game/GameState";
-import { patrolUpgradeReason, patrolCaptain, patrolCost, patrolSkillUpgradeReason, patrolSpinStats } from "../../game/PatrolRules";
-import { patrolSkillStars, patrolStarCardCost, selectedPatrolMode } from "../../game/PatrolSkills";
+import { patrolCost, patrolSpinStats, patrolUpgradeReason } from "../../game/PatrolRules";
+import { patrolSkillStars, patrolStarCardCost } from "../../game/PatrolSkills";
 import { PatrolSpin } from "../../game/PatrolSpin";
-import { patrolRapidCapacity, patrolRapidDamage, patrolRapidNumbers, patrolReloadSeconds } from "../../game/PatrolRapid";
 import { C, UI } from "../UiTheme";
-import { PATROL_BOOTH_FRAME } from "../BuildingLayout";
-import { amount } from "../ViewText";
+import { amount, growthPreview } from "../ViewText";
 import { Panel, PanelContext } from "./PanelContext";
 import { actionHintsBlocked } from "../ActionHints";
 import { patrolActionHints } from "../PatrolActionHints";
@@ -16,122 +14,101 @@ import { unknownCardArt } from "./PanelCards";
 
 export function drawPatrolPanel(ctx: PanelContext, s: GameState, panel: Panel, availableHeight: number = UI.panelHeight) {
     const day = s.phase === "DAY", level = s.patrol.level, rhythm = s.wave?.rhythm;
-    const captain = s.night ? patrolCaptain(s) : undefined;
-    const selectedMode = s.night ? s.night.patrolMode : selectedPatrolMode(s);
-    const canManage = day && !actionHintsBlocked(ctx.game);
-    const hints = patrolActionHints(s, !canManage);
-    const ration = !!(s.patrol.rationReady || s.night?.patrolRation);
-    const wide = !!(s.patrol.radiusReady || s.night?.patrolWideImpact);
-    const choices = [PATROL_MODE.spin, PATROL_MODE.rapid] as const;
-    const top = 109, cardTop = 114, cardHeight = day ? 170 : 130, cardGap = 14;
-    const cardsEnd = cardTop + cardHeight * choices.length + cardGap;
-    const shopY = cardsEnd + 16, shopHeight = 54;
-    const bodyHeight = day ? shopY + shopHeight : cardsEnd;
-    const height = Math.min(top + bodyHeight + 22, availableHeight - 24);
-    const box = ctx.modal(PATROL.building, "", true, { width: UI.panelWidth, height }, [
-        { title: "技能与同名卡", body: "在商城用彩蛋券抽取技能。守村前选择一种出战。同名卡可用于升星。" },
-        ...choices.filter(choice => patrolSkillStars(s, choice) > 0).map(choice => {
-            const stars = patrolSkillStars(s, choice);
-            const title = PATROL_CARD_ART[choice].name;
-            if (choice === PATROL_MODE.rapid) return {
-                title,
-                body: `轻点下方空白处开一炮，按住后拉可瞄准连发。松手保留余弹，打空后补满。\n射速 ${patrolRapidNumbers(rhythm).shotsPerSecond} 发/秒 · 补弹 ${patrolReloadSeconds(captain, rhythm)} 秒`
-            };
-            const stats = patrolSpinStats(level, captain, ration, rhythm, stars);
-            const radius = new PatrolSpin(stats, wide ? true : undefined, rhythm, true).radius;
-            return {
-                title,
-                body: `两人就位后，按住任一人下拉，松手砸地。落点圈内的敌人受到相同伤害。\n就绪间隔 ${secondsAtBattlePace(stats.seconds, nightPace(s.night))} 秒 · 砸地半径 ${amount(radius)}`
-            };
-        })
+    const rank = patrolSkillStars(s, PATROL_MODE.spin), blocked = actionHintsBlocked(ctx.game);
+    const hints = patrolActionHints(s, blocked), canManage = day && !blocked;
+    const top = 109, bodyHeight = !rank ? 244 : day ? 684 : 300;
+    const height = Math.min(top + bodyHeight + 26, availableHeight - 24);
+    const box = ctx.modal(PATROL.actor, "", true, { width: UI.panelWidth, height }, [
+        { title: "如何发射", body: "首抽学会后自动启用，不占战技槽。两人就位时，按住任一人向下拉，瞄准后松手。落点圈内的敌人受到相同伤害。" },
+        { title: "训练与升星", body: "用尔币训练可提高伤害、加快就绪。同名卡升星只提高伤害。间隔从砸地后开始计算。" }
     ]);
     if (panel.back) ctx.ui.backButton(box, () => ctx.open(panel.back!, true), "PatrolDetailBack");
-
-    // 短屏等比收紧整块内容，保留两张卡的按钮和升星引导目标在同一视口内。
-    const scale = Math.min(1, (height - top - 22) / bodyHeight);
+    const scale = Math.min(1, (height - top - 26) / bodyHeight);
     const body = box.addChild(new Laya.Sprite()).size(UI.contentWidth, bodyHeight);
     body.pos((box.width - UI.contentWidth * scale) / 2, top).scale(scale, scale);
-    const house = body.addChild(new Laya.Sprite()).size(UI.contentWidth, 98);
-    ctx.art.panel(house, "panel_card", house.width, house.height);
-    ctx.ui.image(house, PATROL_BOOTH_FRAME, 12, 4, 110, 90);
-    ctx.ui.label(house, `房屋 ${amount(level)} 级`, 131, 10, 233, 30, C.ink, true, 39);
     if (day) {
-        const reason = patrolUpgradeReason(s), cost = patrolCost(s);
-        if (!reason) ctx.ui.iconValue(house, "icon_coin", amount(cost.coins), 131, 52, 273, 32, C.ink, 24, "left");
-        const upgrade = ctx.ui.button(house, "升级房屋", 420, 22, 154, () => {
-            if (ctx.current !== panel || ctx.game.state !== s || actionHintsBlocked(ctx.game)) return;
-            ctx.confirmSpend({
-                title: `升级${PATROL.building}`, actionText: "确认升级", coins: cost.coins,
-                detail: `${amount(level)} 级 → ${amount(level + 1)} 级\n旋甩伤害提升、补员更快，连发弹仓 +${patrolRapidNumbers(rhythm).roundsPerLevel} 发`
-            }, () => ctx.send({ type: "PATROL_UPGRADE" }));
-        }, C.gold, 54, canManage && !reason);
-        if (reason) ctx.ui.label(house, reason, 131, 52, 273, 21, C.muted, false, 32).overflow = Laya.Text.SHRINK;
-        if (hints.upgrade) ctx.ui.actionBadge(upgrade, "PatrolUpgradeActionHint");
-    } else {
-        ctx.ui.label(house, "守村结束后可切换或升级", 131, 51, 423, 23, C.muted, false, 33);
-    }
-
-    for (const [i, choice] of choices.entries()) {
-        const rank = patrolSkillStars(s, choice), selected = selectedMode === choice;
-        const card = body.addChild(new Laya.Sprite()).pos(0, cardTop + i * (cardHeight + cardGap)).size(UI.contentWidth, cardHeight);
-        card.name = rank ? `PatrolMode:${choice}` : `PatrolMode:unknown:${i}`;
-        ctx.art.panel(card, "panel_card", card.width, card.height);
-        ctx.ui.choiceState(card, selected);
-        if (!rank) {
-            const artY = (cardHeight - 84) / 2;
-            unknownCardArt(ctx, card, 26, artY, 82, 84);
-            ctx.ui.label(card, "尚未发现", 133, artY + 22, 421, 32, C.muted, true, 43);
-            continue;
-        }
-
-        const gun = choice === PATROL_MODE.rapid, cards = s.patrol.skillCards?.skills[choice]?.cards ?? 0;
-        const picture = PATROL_CARD_ART[choice];
-        ctx.ui.image(card, picture.icon, 22, 46, 86, 69);
-        ctx.ui.label(card, picture.name, 21, 9, 420, 30, C.ink, true, 39);
-        ctx.ui.starRank(card, rank, 461, 10, 113, 38, C.timber, 24, "right");
-
-        const stats = patrolSpinStats(level, captain, !gun && ration, rhythm, rank);
-        const damage = gun ? patrolRapidDamage(stats.damage, rhythm) : stats.damage;
-        const main = gun ? `单发伤害 ${amount(damage)} · 弹仓 ${amount(patrolRapidCapacity(level, rhythm))} 发`
-            : `范围砸地 · 伤害 ${amount(damage)}`;
-        ctx.ui.label(card, main, 127, 49, day ? 447 : 337, 25, C.ink, true, 36).overflow = Laya.Text.SHRINK;
-        if (!day && selected) ctx.ui.label(card, "已选用", 473, 49, 101, 22, C.green, true, 36).align = "right";
-
-        if (!gun && (ration || wide)) {
-            const effect = ration && wide ? "伤害与范围加成" : ration ? "伤害加成" : "范围加成";
-            const applied = s.night?.patrolRation || s.night?.patrolWideImpact;
-            ctx.ui.label(card, `${effect} · ${applied ? "本场生效" : "下次旋甩生效"}`,
-                127, 83, 447, 20, C.green, true, 28);
-        }
-        if (!day) continue;
-
-        const upgradeReady = patrolSkillUpgradeReason(s, choice) === null;
-        const buttonY = 115, buttonHeight = 44;
-        ctx.ui.label(card, `同名卡 ${amount(cards)} / ${amount(patrolStarCardCost(rank))}`,
-            23, buttonY, 153, 21, upgradeReady ? C.green : C.muted, true, buttonHeight).overflow = Laya.Text.SHRINK;
-        if (upgradeReady) {
-            const next = patrolSpinStats(level, captain, !gun && ration, rhythm, rank + 1);
-            const nextDamage = gun ? patrolRapidDamage(next.damage, rhythm) : next.damage;
-            ctx.ui.label(card, `升星后伤害 ${amount(nextDamage)}`, 179, buttonY, 167, 19, C.green, true, buttonHeight)
-                .overflow = Laya.Text.SHRINK;
-        }
-        const equip = ctx.ui.button(card, selected ? "已选用" : "选用", 353, buttonY, 102, () => {
-            if (ctx.current === panel && ctx.game.state === s && !actionHintsBlocked(ctx.game))
-                ctx.send({ type: "PATROL_MODE", mode: choice });
-        }, C.green, buttonHeight, canManage && !selected);
-        equip.name = `PatrolSkillEquip:${choice}`;
-        const star = ctx.ui.button(card, "升星", 471, buttonY, 107, () => {
-            if (ctx.current === panel && ctx.game.state === s && !actionHintsBlocked(ctx.game))
-                ctx.send({ type: "PATROL_SKILL_UPGRADE", mode: choice, stars: rank });
-        }, C.gold, buttonHeight, upgradeReady && canManage);
-        star.name = `PatrolSkillUpgrade:${choice}`;
-        if (choice === PATROL_MODE.spin && hints.activateBuff) ctx.ui.cellActionBadge(card, "PatrolBuffActionHint");
-        else if (upgradeReady && canManage) ctx.ui.cellActionBadge(card, "PatrolSkillActionHint");
-    }
-
-    if (day) {
-        const link = ctx.ui.centerButton(body, "去商城抽卡 ›", shopY, () => openCardShop(ctx, panel, "patrol"), C.green, canManage, 240, shopHeight);
+        const link = ctx.ui.centerButton(body, "去商城抽卡 ›", bodyHeight - 56, () => openCardShop(ctx, panel, "patrol"), C.green, canManage, 266, 56);
         link.name = "PatrolHomeShopLink";
-        if (hints.openingDraw) ctx.ui.actionBadge(link, "PatrolDrawActionHint");
     }
+    if (!rank) {
+        unknownCardArt(ctx, body, 248, 2, 104, 104);
+        ctx.ui.label(body, "完成商城首抽，自动学会技能", 0, 119, body.width, 29, C.ink, true, 44).align = "center";
+        return;
+    }
+    const ration = !!(s.patrol.rationReady || s.night?.patrolRation), wide = !!(s.patrol.radiusReady || s.night?.patrolWideImpact);
+    const current = patrolSpinStats(level, undefined, ration, rhythm, rank);
+    const radius = new PatrolSpin(current, wide ? true : undefined, rhythm, true).radius;
+    const interval = secondsAtBattlePace(current.seconds, nightPace(s.night));
+    const info = body.addChild(new Laya.Sprite()).size(body.width, 300);
+    ctx.art.panel(info, "panel_card", info.width, info.height);
+    const pair = ctx.ui.patrolPair(info, 20, 14, 148);
+    ctx.ui.label(info, PATROL.spin.name, 187, 24, 271, 35, C.ink, true, 46);
+    ctx.ui.starRank(info, rank, 455, 26, 113, 42, C.timber, 29, "right");
+    ctx.ui.label(info, "按住任一人向下拉，松手砸地", 187, 81, 396, 25, C.muted, false, 41);
+    // 仅在详情页用同一对人物示范后拉、旋转和落地。随面板帧时钟暂停，绝不推进战斗。
+    const flyer = pair.getChildAt(1) as Laya.Sprite;
+    flyer.pivot(20, 22.5).pos(51, 36.5);
+    let elapsed = 0;
+    panel.patrolPreview = seconds => {
+        elapsed = (elapsed + seconds) % 3.6;
+        const t = Math.min(1, Math.max(0, (elapsed - 1.2) / .68));
+        const pull = Math.min(1, Math.max(0, (elapsed - .88) / .32)) * (1 - t);
+        const land = Math.min(1, Math.max(0, (elapsed - 1.88) / .24));
+        flyer.rotation = 720 * t;
+        flyer.pos(51 + 17 * Math.sin(t * Math.PI), 36.5 + 9 * pull - 19 * Math.sin(t * Math.PI));
+        const squash = Math.sin(land * Math.PI) * .18;
+        flyer.scale(1 + squash, 1 - squash);
+    };
+    const stats = [
+        { name: "砸地伤害", value: amount(current.damage), boosted: ration },
+        { name: "就绪间隔", value: `${interval} 秒`, boosted: false },
+        { name: "砸地半径", value: amount(Number(radius.toFixed(2))), boosted: wide }
+    ];
+    stats.forEach(({ name, value, boosted }, i) => {
+        const x = 15 + i * 190;
+        ctx.ui.label(info, name, x, 153, 190, 25, C.muted, false, 36).align = "center";
+        const number = ctx.ui.label(info, value, x, 190, 190, 35, boosted ? C.green : C.ink, true, 48);
+        number.align = "center"; number.overflow = Laya.Text.SHRINK;
+    });
+    const buff = ration && wide ? "伤害和范围" : ration ? "伤害" : wide ? "范围" : "";
+    ctx.ui.label(info, buff ? `${s.night ? "本场" : "下一场"}${buff}加成已计入` : "自动出战 · 不占战技槽",
+        14, 244, body.width - 28, 24, buff ? C.green : C.muted, true, 37).align = "center";
+    if (!day) return;
+
+    const training = body.addChild(new Laya.Sprite()).pos(0, 312).size(body.width, 148);
+    ctx.art.panel(training, "panel_card", training.width, training.height);
+    const cost = patrolCost(s), reason = patrolUpgradeReason(s);
+    const next = patrolSpinStats(level + 1, undefined, ration, rhythm, rank);
+    const nextInterval = secondsAtBattlePace(next.seconds, nightPace(s.night));
+    const dmgText = `伤害 ${growthPreview(current.damage, next.damage)}`;
+    const intervalText = interval === nextInterval ? `就绪间隔 ${interval} 秒` : `就绪间隔 ${interval} → ${nextInterval} 秒`;
+    ctx.ui.label(training, `训练 ${amount(level)} 级 → ${amount(level + 1)} 级`, 24, 13, 361, 29, C.ink, true, 40).overflow = Laya.Text.SHRINK;
+    ctx.ui.label(training, dmgText, 24, 54, 360, 24, C.green, true, 36).overflow = Laya.Text.SHRINK;
+    ctx.ui.label(training, intervalText, 24, 91, 360, 24, nextInterval < interval ? C.green : C.muted, true, 36).overflow = Laya.Text.SHRINK;
+    if (reason && s.coins >= cost.coins) ctx.ui.costReason(training, reason, 369, 12, 220, 41, 22);
+    else ctx.ui.iconValue(training, "icon_coin", amount(cost.coins), 385, 12, 190, 41, reason ? C.red : C.timber, 25);
+    const upgrade = ctx.ui.button(training, "升级", 393, 61, 175, () => {
+        if (ctx.current !== panel || ctx.game.state !== s || actionHintsBlocked(ctx.game)) return;
+        ctx.confirmSpend({
+            title: "淡紫儿训练", actionText: "确认升级", coins: cost.coins, detail: dmgText + "\n" + intervalText
+        }, () => ctx.send({ type: "PATROL_UPGRADE" }));
+    }, C.gold, 62, hints.upgrade);
+    if (hints.upgrade) ctx.ui.actionBadge(upgrade, "PatrolUpgradeActionHint");
+
+    const starCard = body.addChild(new Laya.Sprite()).pos(0, 472).size(body.width, 140);
+    ctx.art.panel(starCard, "panel_card", starCard.width, starCard.height);
+    const cards = s.patrol.skillCards!.skills.spin!.cards;
+    const after = patrolSpinStats(level, undefined, ration, rhythm, rank + 1);
+    ctx.ui.label(starCard, "升星", 24, 22, 84, 29, C.ink, true, 42);
+    ctx.ui.starRank(starCard, rank, 102, 22, 88, 42, C.timber, 27);
+    ctx.ui.label(starCard, "→", 193, 22, 48, 28, C.timber, true, 42).align = "center";
+    ctx.ui.starRank(starCard, rank + 1, 242, 22, 95, 42, C.timber, 27);
+    ctx.ui.label(starCard, `伤害 ${growthPreview(current.damage, after.damage)}`, 24, 74, 358, 25, C.green, true, 40).overflow = Laya.Text.SHRINK;
+    ctx.ui.label(starCard, `同名卡 ${amount(cards)} / ${amount(patrolStarCardCost(rank))}`, 369, 12, 220, 24, hints.skillUpgrade ? C.green : C.muted, true, 37).align = "center";
+    const star = ctx.ui.button(starCard, "升星", 393, 55, 175, () => {
+        if (ctx.current === panel && ctx.game.state === s && !actionHintsBlocked(ctx.game))
+            ctx.send({ type: "PATROL_SKILL_UPGRADE", mode: PATROL_MODE.spin, stars: rank });
+    }, C.gold, 62, hints.skillUpgrade);
+    star.name = `PatrolSkillUpgrade:${PATROL_MODE.spin}`;
+    if (hints.skillUpgrade) ctx.ui.actionBadge(star, "PatrolSkillActionHint");
 }

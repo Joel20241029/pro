@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict'), path = require('node:path'), fs = require('node:fs');
 const build = process.env.DAIDAI_TEST_BUILD;
-const { buildingLayoutId, PATROL_BOOTH_FRAME } = require(path.join(build, 'view/BuildingLayout.js'));
+const { buildingLayoutId } = require(path.join(build, 'view/BuildingLayout.js'));
 const { layouts } = require('../../../res/native/buildings.json');
 const { VILLAGE_PROPS, TOWER_VIEW } = require(path.join(build, 'view/VillageScene.js'));
 const recipe = require('../../../res/source/asset_recipe.json');
@@ -49,7 +49,8 @@ test('each native prefab has one fixed static body for all levels and rooms', ()
    assert.equal(v.parts.scaleX, 1.25);
   }
  }
- assert(frames.has(PATROL_BOOTH_FRAME));
+ assert(frames.has('motion_patrol_icon')); // Historical layout art is still in the shared atlas.
+ assert(!require(path.join(build, 'view/config/VillageSceneConfig.js')).VILLAGE_PROPS.some(p => p.id === 'building:patrol'));
 });
 
 test('the approved animations only replace local components with small registered frames', () => {

@@ -37,6 +37,7 @@ export function drawNightResult(ctx: PanelContext, result: NightResult, flying: 
         [result.rewardDie === undefined ? "守村基础奖励" : `守村基础（骰子 ×${nightRewardMultiplier(result.rewardDie)}）`, result.base]
     ];
     if (result.sewing) rows.push(["工厂追加", result.sewing]);
+    if (result.special !== undefined) rows.push([result.moneyBags ? "钱袋实收" : "特殊守村追加", result.special]);
     if (result.boss) rows.push(["击败首领", result.boss]);
     const regular = VICTORY_LAYOUT.regular, margin = 24;
     const regularHeight = regular.top + regular.board.height + regular.rewardGap + regular.rowStart +

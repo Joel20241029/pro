@@ -1,3 +1,4 @@
+import { convertRapidCards } from "../game/PatrolSkills";
 import { CONFIG_VERSION } from "../game/GameConfig";
 import { isTacticCard } from "../game/CardDraw";
 import type { GameState } from "../game/GameState";
@@ -45,6 +46,10 @@ function decode(raw: string | null): Slot {
         if (Array.isArray(state?.tactics?.learned) && state.tactics.learned.every(id => typeof id === "string") &&
             state.tactics.learned.some(id => !isTacticCard(id))) return { kind: "version" };
         validateCurrentSave(state);
+        if (!state.night && state.patrol.skillCards?.skills.rapid) {
+            convertRapidCards(state);
+            validateCurrentSave(state);
+        }
         return { kind: "valid", data: e, state };
     } catch { return { kind: "corrupt" }; }
 }

@@ -8,7 +8,7 @@ const { GUIDE_SAVE_KEY } = read('storage/VillageGuides');
 const { GameSession } = read('game/GameSession');
 const { createGame } = read('game/VillageRules');
 const { featureUnlocked } = read('config/DailyTaskConfig');
-const { SHOP_PRODUCTS, ITEMS, LIANG_ESSENCE, PATROL_RATION, LIANG_INDULGENCE, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, YUEXIU_DICE } = read('config/ShopConfig');
+const { SHOP_PRODUCTS, ITEMS, LIANG_ESSENCE, PATROL_RATION, LIANG_INDULGENCE, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, POPCORN_AMMO_OFFER, YUEXIU_DICE } = read('config/ShopConfig');
 const { learnPatrol } = require('./helpers/patrol-skills.cjs');
 
 const mainA = 'daidai_village.save.a', mainB = 'daidai_village.save.b';
@@ -159,7 +159,7 @@ test('unknown versions and foreign-village inventories remain preserved', () => 
 test('backpack and shop are available before the first night, with only configured offers', () => {
     assert.equal(featureUnlocked(0, 'backpack'), true);
     assert.equal(featureUnlocked(0, 'shop'), true);
-    assert.deepEqual(SHOP_PRODUCTS, [LIANG_ESSENCE, PATROL_RATION, LIANG_INDULGENCE, YUEXIU_DICE, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER]);
+    assert.deepEqual(SHOP_PRODUCTS, [LIANG_ESSENCE, PATROL_RATION, LIANG_INDULGENCE, YUEXIU_DICE, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, POPCORN_AMMO_OFFER]);
     assert.equal(ITEMS.patrol_ration.name, '靓哥的底线');
     assert.equal(ITEMS.patrol_ration.icon, 'icon_liang_briefs');
     assert.match(PATROL_RATION.lore, /靓哥的红底裤/);
@@ -169,18 +169,16 @@ test('backpack and shop are available before the first night, with only configur
 test('patrol ration atomically consumes one bag and boosts only the next night, including reload', () => {
     const f = fixture(), game = f.reopen(), id = PATROL_RATION.id;
     game.newVillage();
-    learnPatrol(game.state);
     assert.equal(game.state.completed, 0);
     const { coins } = game.state;
     game.buyItem(id);
     assert.equal(game.state.coins, coins - PATROL_RATION.coins);
     assert.equal(game.villageItems.backpack().items[id], 1);
-    const captain = game.state.patrol.captain;
-    game.state.patrol.captain = null;
+    assert.equal(game.state.patrol.captain, null);
     game.usePatrolItem(PATROL_RATION.id);
-    assert.match(game.error, /先任命/);
+    assert.match(game.error, /先抽到淡紫儿飞速旋转/);
     assert.equal(game.villageItems.backpack().items[id], 1);
-    game.state.patrol.captain = captain;
+    learnPatrol(game.state);
     game.villageItems.saveItems({ [id]: 2 });
     f.fault.beforeWrite = keys.backpack;
     game.usePatrolItem(PATROL_RATION.id);
@@ -226,7 +224,7 @@ test('wide impact and damage supplies persist independently through purchase, re
     assert.equal(night.state.patrol.radiusReady, undefined);
     assert.equal(night.state.night.patrolWideImpact, true);
     assert.equal(night.state.night.patrolRation, true);
-    assert.equal(night.battle.patrol.spin.radius, 122);
+    assert.equal(night.battle.patrol.spin.radius, 114 * 1.22);
     night.usePatrolItem(id);
     assert.match(night.error, /备战/);
     assert.equal(night.villageItems.backpack().items[id], 1);
@@ -238,24 +236,24 @@ test('wide impact and damage supplies persist independently through purchase, re
     assert.equal(s.night.patrolRation, undefined);
     assert.equal(s.night.patrolWideImpact, undefined);
     const { Patrol } = read('game/Patrol');
-    assert.equal(new Patrol(s).spin.radius, 100);
+    assert.equal(new Patrol(s).spin.radius, 114);
 });
 
-test('house selection survives reopening and both prepared supplies wait through rapid nights for a spin night', () => {
+test('both prepared supplies survive a legacy rapid night and activate on the following spin night', () => {
     const f = fixture(), game = f.reopen();
     const { applyCommand, finishNight } = read('game/VillageRules');
     const { validateState } = read('storage/StateValidation');
     game.newVillage(); game.state.legacy.bestNight = 13;
-    learnPatrol(game.state, true);
+    learnPatrol(game.state);
     game.villageItems.saveItems({ [PATROL_RATION.id]: 2, [LIANG_INDULGENCE.id]: 1 });
     game.usePatrolItem(PATROL_RATION.id);
-    game.command({ type: 'PATROL_MODE', mode: 'rapid' });
     game.usePatrolItem(LIANG_INDULGENCE.id);
     const ready = f.reopen();
-    assert.equal(ready.state.patrol.mode, 'rapid');
+    assert.equal(ready.state.patrol.mode, 'spin');
     assert.equal(ready.state.patrol.radiusReady, true);
     assert.equal(ready.state.patrol.rationReady, true);
-    ready.command({ type: 'NIGHT' });
+    require('./helpers/patrol-skills.cjs').legacyRapidNight(ready.state);
+    ready.saves.prepare(ready.state); ready.saves.commit();
     const night = f.reopen();
     const s = night.state;
     assert.equal(s.night.patrolMode, 'rapid');
@@ -267,16 +265,13 @@ test('house selection survives reopening and both prepared supplies wait through
     corrupted.night.patrolMode = 'spin';
     assert.throws(() => validateState(corrupted), /打法/);
 
-    for (let i = 0; i < 2; i++) {
-        assert.equal(s.patrol.radiusReady, true); assert.equal(s.patrol.rationReady, true);
-        finishNight(s, s.gate, s.towers.map(t => t.operator));
-        validateState(s);
-        while (s.choices.length) applyCommand(s, {type: 'CHOOSE', value: s.choices[0].options[0]});
-        applyCommand(s, {type: 'FINALIZE'});
-        assert.equal(s.patrol.mode, 'rapid');
-        if (i === 1) applyCommand(s, {type:'PATROL_MODE', mode:'spin'});
-        applyCommand(s, {type: 'NIGHT'}); validateState(s);
-    }
+    assert.equal(s.patrol.radiusReady, true); assert.equal(s.patrol.rationReady, true);
+    finishNight(s, s.gate, s.towers.map(t => t.operator));
+    validateState(s);
+    while (s.choices.length) applyCommand(s, {type: 'CHOOSE', value: s.choices[0].options[0]});
+    applyCommand(s, {type: 'FINALIZE'});
+    assert.equal(s.patrol.mode, 'spin');
+    applyCommand(s, {type: 'NIGHT'}); validateState(s);
     assert.equal(s.night.patrolMode, 'spin');
     assert.equal(s.night.patrolRation, true); assert.equal(s.night.patrolWideImpact, true);
     assert.equal(s.patrol.rationReady, undefined); assert.equal(s.patrol.radiusReady, undefined);

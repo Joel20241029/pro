@@ -1,9 +1,9 @@
-/** 玩家在之家选择的守夜打法，也是存档标识。缺少选择的村庄沿用旋甩；变更标识会影响旧档。 */
+/** 新场只用旋转。保留连发标识用于旧场重演、历史卡片校验与回村转换。 */
 export const PATROL_MODE = { spin: "spin", rapid: "rapid" } as const;
 export type PatrolMode = typeof PATROL_MODE[keyof typeof PATROL_MODE];
-/** 商城结果卡与之家技能列表共用展示文案和既有插画。按当前两个可选招式排序。 */
 /** 同造型旋甩沿用村民原稿的秃头背影，战场与技能卡共用这张帧。 */
 export const PATROL_SPIN_ACTOR_FRAME = "hd_elite_male_up_idle";
+/** 商城结果与训练共用技能名。连发仅供历史回执和旧夜使用。 */
 export const PATROL_CARD_ART = {
     spin: { name: "淡紫儿飞速旋转", icon: PATROL_SPIN_ACTOR_FRAME },
     rapid: { name: "淡紫儿连发", icon: "patrol_rapid_gun" }
@@ -28,10 +28,10 @@ export function isPatrolSpinEntry(rule: unknown): rule is PatrolSpinEntry {
 /** 复用村民的静止帧，供出征、速射和面板共用。调整顺序改变表现选人，不影响驻人或战斗。 */
 export const PATROL_ACTOR_FRAMES = ["hd_red_down_idle", "hd_blue_down_idle"] as const;
 
-/** 淡紫儿之家出征配置。时间以战斗秒计，调参后用同种子对照漏门和出征人数。 */
+/** 淡紫儿训练与出征配置。时间以战斗秒计，调参后用同种子对照漏门和出征人数。 */
 export const PATROL = {
-    building: "淡紫儿之家", actor: "淡紫儿", role: "淡紫队长", appoint: "任命淡紫队长",
-    // 开村配发 1 级；首次升级沿用原巡防升级费用。
+    actor: "淡紫儿", role: "淡紫队长", appoint: "任命淡紫队长",
+    // 训练继承原房屋等级和升级费用，开村为 1 级。
     startLevel: 1,
     powerShare: .45, strongBonus: .15,
     first: 3, interval: 7.5, minimum: 4.5, nimbleBonus: .08,

@@ -142,7 +142,11 @@ export class Main extends Laya.Script {
         if (this.session?.state) {
             this.music?.setEnabled(this.session.state.settings.music);
             const battle = this.session.battle || finishingBattle;
-            if (battle !== this.soundBattle) { this.soundBattle = battle; this.heardVolleys = 0; }
+            if (battle !== this.soundBattle) {
+                this.soundBattle = battle; this.heardVolleys = 0;
+                if (battle?.special && this.session.state?.settings.music && this.resources.ready("night"))
+                    this.music?.heroDrawSound("reveal");
+            }
             if (battle && battle.volleys > this.heardVolleys) {
                 this.heardVolleys = battle.volleys;
                 // 完成结算可能打开日出面板；当帧已发生的发射仍应播放，原音频生命周期负责静音/后台。

@@ -1,3 +1,5 @@
+import { SPECIAL_NIGHTS, specialPercent } from "../../config/SpecialNightConfig";
+import { drawSpecialCard, specialCardHeight } from "../SpecialNightView";
 import { ZHAIYI } from "../../config/ZhaiyiHeroConfig";
 import { HERO_CARD_ROSTER, heroFullPortrait } from "../../config/HeroCardConfig";
 import { HERO_TEAM } from "../../config/HeroTeamConfig";
@@ -5,10 +7,12 @@ import { selectedHeroes } from "../../game/HeroTeam";
 import { ERNAN } from "../../config/ErnanHeroConfig";
 import { ZHAO } from "../../config/ZhaoHeroConfig";
 import { nightRewardMultiplier } from "../../config/ShopConfig";
-import { PATROL, PATROL_CARD_ART, PATROL_MODE } from "../../config/PatrolConfig";
+import { PATROL, PATROL_MODE } from "../../config/PatrolConfig";
 import { HERO, SONGLEI } from "../../config/HeroConfig";
 import { DELIVERY_HERO } from "../../config/DeliveryHeroConfig";
-import { selectedPatrolMode } from "../../game/PatrolSkills";
+import { patrolSkillStars } from "../../game/PatrolSkills";
+import { patrolSpinStats } from "../../game/PatrolRules";
+import { patrolActionHints } from "../PatrolActionHints";
 import { unknownCardArt } from "./PanelCards";
 import { featureUnlocked } from "../../config/DailyTaskConfig";
 import { tacticDefinition } from "../../config/TacticConfig";
@@ -16,7 +20,7 @@ import { ENEMIES } from "../../game/GameConfig";
 import { enemyPreview, FLOATFACE_BOSS, SNAIL_TAUNT, TRACTOR_BOSS, type EnemyKind } from "../../config/EnemyConfig";
 import { PAID_AMMO, STARTER_AMMO, TOWER_AMMO, WAVE_RHYTHM } from "../../config/DefenseConfig";
 import { ammoRemaining, depletedTowerAmmo } from "../../game/AmmoSupply";
-import { NIGHT_PACE } from "../../config/RuleConfig";
+import { NIGHT_PACE, WIN_REWARD } from "../../config/RuleConfig";
 import { GameState } from "../../game/GameState";
 import { gateCapacity } from "../../game/Growth";
 import { economy } from "../../game/VillageRules";
@@ -34,22 +38,17 @@ import { SHOP_AMMO_TAB } from "./ItemPanels";
 /** 词缀沿用战斗配置，在备战首页和敌情窗显示。 */
 const AFFIX_NAME = { NONE: "常规来敌", FAST: "疾行来袭", STURDY: "坚韧来袭", GROUP: "结队来袭" } as const;
 // 新夜 FAST 只减血，沿用原枚举保留种子、词缀分布与已保存的队列。
-const affixName = (s: GameState) => s.wave!.affix === "FAST" && (!s.night || s.night.paceRules === NIGHT_PACE.rules)
+const affixName = (s: GameState) => s.wave!.special ? SPECIAL_NIGHTS[s.wave!.special.id].name : s.wave!.affix === "FAST" && (!s.night || s.night.paceRules === NIGHT_PACE.rules)
     ? "轻装来袭" : AFFIX_NAME[s.wave!.affix];
 /** 备战视觉尺寸。短屏缩小内容窗口，启动操作和分包进度始终放在窗口下方。 */
 const PREPARATION = { top: 115, overview: 150, supplies: 150, tactics: 138, patrol: 112, hero: 112, gap: 13, progress: 72, warning: 36 } as const;
-
-function patrolPicture(ctx: PanelContext, parent: Laya.Sprite, rapid: boolean, x: number, y: number, size: number) {
-    if (rapid) ctx.ui.image(parent, "patrol_rapid_gun", x, y, size, size);
-    else ctx.ui.image(parent, PATROL_CARD_ART.spin.icon, x, y, size, size);
-}
 
 function drawNightDetails(ctx: PanelContext, s: GameState, p: Panel, available: number) {
     const wave = s.wave!, balance = economy(s);
     const counts = new Map<string, number>();
     for (const entry of wave.entries) counts.set(entry.kind, (counts.get(entry.kind) ?? 0) + 1);
     const enemies = Object.entries(ENEMIES).filter(([kind]) => counts.has(kind)).sort(([, a], [, b]) => Number(b.boss) - Number(a.boss));
-    const listTop = 201, rowHeight = 148, balancesHeight = balance.boss ? 204 : 158, footerGap = 18;
+    const listTop = 201, rowHeight = 148, balancesHeight = balance.boss || wave.special ? 204 : 158, footerGap = 18;
     const fixed = listTop + balancesHeight + footerGap + UI.action.bottom;
     const height = Math.min(available - UI.action.bottom, fixed + enemies.length * rowHeight);
     const listHeight = height - fixed;
@@ -58,7 +57,8 @@ function drawNightDetails(ctx: PanelContext, s: GameState, p: Panel, available: 
     const headline = new Laya.Sprite(); headline.pos(UI.inset, 111); box.addChild(headline);
     ctx.art.panel(headline, "panel_card", UI.contentWidth, 76);
     ctx.ui.image(headline, "icon_night_shield", 20, 8, 60);
-    const heading = ctx.ui.label(headline, `${affixName(s)} · 来敌 ${amount(wave.entries.length, true)} 名`, 96, 8, 464, 31, C.ink, true, 60);
+    const split = wave.special?.id === "SPLIT" || wave.special?.id === "GIANT";
+    const heading = ctx.ui.label(headline, `${affixName(s)} · ${split ? "首批" : "来敌"} ${amount(wave.entries.length, true)} 名`, 96, 8, 464, 31, C.ink, true, 60);
     heading.name = "WaveBannerHeading";
     heading.wordWrap = false;
     heading.overflow = Laya.Text.SHRINK;
@@ -75,7 +75,7 @@ function drawNightDetails(ctx: PanelContext, s: GameState, p: Panel, available: 
         if (ctx.resources.ready("night")) cardArt(ctx, row, ctx.art.frameId(`${view.art}_walk`, 0, false), 12, 7, 126, 126, enemy.boss ? C.petal : C.paper);
         const label = ctx.ui.label(row, view.name, 154, 40, 393, 31, C.ink, true, 46);
         label.wordWrap = false; label.overflow = Laya.Text.SHRINK;
-        const brief = ctx.ui.label(row, view.brief, 154, 87, 385, 25, C.muted, false, 38);
+        const brief = ctx.ui.label(row, split ? SPECIAL_NIGHTS[wave.special!.id].brief : view.brief, 154, 87, 385, 25, C.muted, false, 38);
         brief.wordWrap = false; brief.overflow = Laya.Text.SHRINK;
         ctx.ui.label(row, `${enemy.boss ? "首领 " : ""}×${amount(counts.get(kind)!, true)}`, 154, 10, 385, 24, enemy.boss ? C.red : C.green, true, 31);
     });
@@ -86,7 +86,10 @@ function drawNightDetails(ctx: PanelContext, s: GameState, p: Panel, available: 
         ["守村基础奖励", balance.base], ["工厂追加", balance.sewing]
     ];
     if (balance.boss) expected.push(["首领奖励", balance.boss]);
-    expected.push(["基础结算合计", balance.total]);
+    const extra = wave.special ? Math.floor((WIN_REWARD.base + WIN_REWARD.perWave * s.completed) * specialPercent(wave.special.id) / 100) : 0;
+    const bags = wave.special?.id === "RICH";
+    if (wave.special) expected.push([bags ? "钱袋上限" : "特殊守村追加", extra]);
+    expected.push([bags ? "含钱袋最高合计" : "基础结算合计", balance.total + extra]);
     expected.forEach(([name, coins], i) => {
         const y = 12 + i * 45;
         ctx.ui.label(balances, name, 22, y, 236, 25, C.ink, false, 40);
@@ -113,7 +116,7 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
             () => ctx.send({ type: "NIGHT", useCherryForEmpty: true }, false), C.gold, 64);
         return;
     }
-    const mode = selectedPatrolMode(s), rapid = mode === PATROL_MODE.rapid;
+    const rank = patrolSkillStars(s, PATROL_MODE.spin);
     const warnings = staffed < built.length ? [`还有 ${built.length - staffed} 座塔无人驻守`] : [];
     const equipped = day ? PAID_AMMO.filter(kind => built.some(tower => tower.kind === kind)) : [];
     const supplyLines = equipped.map(kind => {
@@ -122,41 +125,53 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
     });
     const status = [...warnings.map(message => ({ message, color: C.red })), ...supplyLines];
     const loading = ctx.resources.states.night, preparing = !ctx.resources.ready("night"), failed = loading.phase === "FAILED";
-    const v = PREPARATION, overviewHeight = v.overview + status.length * v.warning;
+    const v = PREPARATION, baseHeight = wave.special ? specialCardHeight : v.overview;
+    const overviewHeight = baseHeight + status.length * v.warning;
     const fullHeight = overviewHeight + v.supplies + v.tactics + v.patrol + v.hero + 4 * v.gap;
     const controlsHeight = UI.action.bottom + UI.action.pairHeight + 20 + (preparing ? v.progress : 0);
     const bodyHeight = Math.min(fullHeight, available - UI.action.bottom - controlsHeight - v.top);
     const height = v.top + bodyHeight + controlsHeight;
-    const box = ctx.modal(ctx.game.bossTrialActive ? "首领试战" : "守村准备", "", true, { width: UI.panelWidth, height });
+    const box = ctx.modal(ctx.game.bossTrialActive ? "首领试战" : wave.special ? "特殊守村" : "守村准备", "", true, { width: UI.panelWidth, height });
     const body = new ScrollList(UI.contentWidth, bodyHeight, fullHeight, p.scroll, offset => p.scroll = offset);
     const cardWidth = UI.contentWidth - UI.scrollGutter;
     body.pos(UI.inset, v.top); box.addChild(body);
 
     const threat = new Laya.Sprite(); body.content.addChild(threat);
     ctx.art.panel(threat, "panel_card", cardWidth, overviewHeight);
-    ctx.ui.image(threat, "icon_night_shield", 20, 17, 112);
-    ctx.ui.label(threat, `第 ${s.day} 波 · ${affixName(s)}`, 151, 12, 405, 26, C.muted, false, 34);
-    ctx.ui.label(threat, `来敌 ${amount(wave.entries.length, true)} 名`, 151, 46, 410, 40, C.ink, true, 54);
-    if (ctx.game.heroTrialActive)
-        ctx.ui.iconValue(threat, "icon_tactic_shield", "英雄试战 · 无塔 · 城门无敌", 151, 103, 402, 36, C.ink, 26, "left");
-    else
-        ctx.ui.iconValue(threat, "icon_build", `${staffed}/${built.length} 已驻守`, 151, 103, 402, 36, C.ink, 26, "left");
+    if (wave.special) drawSpecialCard(ctx, threat, s, cardWidth, `${staffed}/${built.length}`);
+    else {
+        ctx.ui.image(threat, "icon_night_shield", 20, 17, 112);
+        ctx.ui.label(threat, `第 ${s.day} 波 · ${affixName(s)}`, 151, 12, 405, 26, C.muted, false, 34);
+        ctx.ui.label(threat, `来敌 ${amount(wave.entries.length, true)} 名`, 151, 46, 410, 40, C.ink, true, 54);
+        if (ctx.game.heroTrialActive)
+            ctx.ui.iconValue(threat, "icon_tactic_shield", "英雄试战 · 无塔 · 城门无敌", 151, 103, 402, 36, C.ink, 26, "left");
+        else
+            ctx.ui.iconValue(threat, "icon_build", `${staffed}/${built.length} 已驻守`, 151, 103, 402, 36, C.ink, 26, "left");
+    }
     status.forEach(({ message, color }, i) => {
-        const warning = ctx.ui.label(threat, message, 23, v.overview - 3 + i * v.warning, cardWidth - 46, 24, color, true, v.warning);
+        const warning = ctx.ui.label(threat, message, 23, baseHeight - 3 + i * v.warning, cardWidth - 46, 24, color, true, v.warning);
         warning.overflow = Laya.Text.SHRINK;
     });
 
-    const supplies = new Laya.Sprite(); supplies.y = overviewHeight + v.gap; body.content.addChild(supplies);
-    ctx.art.panel(supplies, "panel_card", cardWidth, v.supplies);
-    const entries = ["胜利基础结算", s.rewardDie === undefined ? "其中工厂追加" : "骰子影响基础奖励", "城门耐久"];
-    entries.forEach((name, i) => ctx.ui.label(supplies, name, 22, 10 + 44 * i, 205, 26, C.ink, true, 40));
-    ctx.ui.iconValue(supplies, "icon_coin", `+${amount(balance.total, true)}`, 361, 10, 193, 40, C.green, 27);
-    if (s.rewardDie === undefined) ctx.ui.iconValue(supplies, "icon_coin", `+${amount(balance.sewing, true)}`, 361, 54, 193, 40, C.green, 27);
-    else ctx.ui.label(supplies, `×${nightRewardMultiplier(s.rewardDie)}`, 362, 54, 192, 27, C.timber, true, 40).align = "center";
-    const gate = ctx.ui.label(supplies, `${amount(s.gate, true)}/${amount(gateCapacity(s), true)}`, 262, 98, 294, 27, C.ink, true, 40);
-    gate.align = "right"; gate.wordWrap = false; gate.overflow = Laya.Text.SHRINK;
+    const patrol = new Laya.Sprite().size(cardWidth, v.patrol).pos(0, overviewHeight + v.gap);
+    body.content.addChild(patrol);
+    ctx.art.panel(patrol, "panel_card", cardWidth, v.patrol);
+    if (rank) {
+        ctx.ui.patrolPair(patrol, 10, 9, 102);
+        ctx.ui.label(patrol, PATROL.spin.name, 124, 13, 216, 29, C.ink, true, 41);
+        ctx.ui.starRank(patrol, rank, 337, 14, 84, 39, C.timber, 25);
+        const stats = patrolSpinStats(s.patrol.level, undefined, s.patrol.rationReady, s.wave?.rhythm, rank);
+        ctx.ui.label(patrol, `训练 ${amount(s.patrol.level)} 级 · 伤害 ${amount(stats.damage)}`, 124, 58, 305, 24, C.muted, true, 36).overflow = Laya.Text.SHRINK;
+    } else {
+        unknownCardArt(ctx, patrol, 30, 15, 68, 81);
+        ctx.ui.label(patrol, "尚未学会技能", 124, 33, 300, 29, C.muted, true, 46);
+    }
+    const detail = ctx.ui.button(patrol, "详情", 445, 28, 116, () => ctx.open({ type: "patrol", back: p }), C.green, 56);
+    detail.name = "PatrolDetails";
+    const hints = patrolActionHints(s, actionHintsBlocked(ctx.game));
+    if (hints.upgrade || hints.skillUpgrade) ctx.ui.cellActionBadge(patrol, "PatrolActionDot");
 
-    const strip = new Laya.Sprite().size(cardWidth, v.tactics); strip.y = supplies.y + v.supplies + v.gap; body.content.addChild(strip);
+    const strip = new Laya.Sprite().size(cardWidth, v.tactics); strip.y = patrol.y + v.patrol + v.gap; body.content.addChild(strip);
     ctx.art.panel(strip, "panel_card", cardWidth, v.tactics);
     ctx.ui.label(strip, "出战战技", 22, 12, 420, 25, C.muted, true, 30);
     const selected = equippedTactics(s).filter(id => id !== null).map(id => tacticDefinition(id, s.wave?.rhythm)), cell = 134;
@@ -173,20 +188,10 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
         ctx.ui.button(strip, "更换", 445, 41, 116, () => ctx.open({ type: "tactics", back: p }), C.green, 56, day && !blocked);
         if (day && !blocked && tacticActionReady(s)) ctx.ui.cellActionBadge(strip, "TacticActionHint");
     }
-    const patrol = new Laya.Sprite(); patrol.y = strip.y + v.tactics + v.gap; body.content.addChild(patrol);
-    ctx.art.panel(patrol, "panel_card", cardWidth, v.patrol);
-    if (mode) patrolPicture(ctx, patrol, rapid, 14, 7, 98);
-    else unknownCardArt(ctx, patrol, 30, 15, 68, 81);
-    ctx.ui.label(patrol, "淡紫儿打法", 132, 17, 240, 25, C.muted, false, 31);
-    const patrolName = ctx.ui.label(patrol, !mode ? "尚未学会技能" : rapid ? PATROL.rapid.name : PATROL.spin.name,
-        132, 49, 240, 32, mode ? C.ink : C.muted, true, 49);
-    patrolName.overflow = Laya.Text.SHRINK;
-    ctx.ui.button(patrol, day ? "设置技能" : "查看技能", 367, 29, 194,
-        () => ctx.open({ type: "patrol", back: p }), C.green, 56);
     const portraits = HERO_CARD_ROSTER;
     const team = selectedHeroes(s);
     const heroRow = new Laya.Sprite();
-    heroRow.y = patrol.y + v.patrol + v.gap; body.content.addChild(heroRow);
+    heroRow.y = strip.y + v.tactics + v.gap; body.content.addChild(heroRow);
     ctx.art.panel(heroRow, "panel_card", cardWidth, v.hero);
     const teamCount = ctx.ui.label(heroRow, `出战英雄 ${team.length}/${HERO_TEAM.limit}`, 16, 40, 154, 22, C.ink, true, 33);
     teamCount.wordWrap = false; teamCount.overflow = Laya.Text.SHRINK;
@@ -203,6 +208,16 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
     }
     if (!ctx.game.heroTrialActive)
         ctx.ui.button(heroRow, team.length ? "更换" : "选英雄", 445, 28, 116, () => ctx.open({ type: "heroCommittee", back: p }), C.green, 56, day);
+
+    const supplies = new Laya.Sprite(); supplies.y = heroRow.y + v.hero + v.gap; body.content.addChild(supplies);
+    ctx.art.panel(supplies, "panel_card", cardWidth, v.supplies);
+    const entries = ["胜利基础结算", s.rewardDie === undefined ? "其中工厂追加" : "骰子影响基础奖励", "城门耐久"];
+    entries.forEach((name, i) => ctx.ui.label(supplies, name, 22, 10 + 44 * i, 205, 26, C.ink, true, 40));
+    ctx.ui.iconValue(supplies, "icon_coin", `+${amount(balance.total, true)}`, 361, 10, 193, 40, C.green, 27);
+    if (s.rewardDie === undefined) ctx.ui.iconValue(supplies, "icon_coin", `+${amount(balance.sewing, true)}`, 361, 54, 193, 40, C.green, 27);
+    else ctx.ui.label(supplies, `×${nightRewardMultiplier(s.rewardDie)}`, 362, 54, 192, 27, C.timber, true, 40).align = "center";
+    const gate = ctx.ui.label(supplies, `${amount(s.gate, true)}/${amount(gateCapacity(s), true)}`, 262, 98, 294, 27, C.ink, true, 40);
+    gate.align = "right"; gate.wordWrap = false; gate.overflow = Laya.Text.SHRINK;
 
     const buttonTop = height - UI.action.bottom - UI.action.pairHeight;
     if (preparing) {

@@ -1,5 +1,7 @@
 /** 720逻辑画布的表现规格。秒均为可暂停的表现秒；不参与伤害、产出或存档。 */
 export const FEEDBACK = {
+    // 普通爆米花按预览中的鼓起、弹开与错峰抵达节奏，全部跟随可暂停的表现时钟。
+    popcorn: { swell: .16, bloom: .12, flight: .43, stagger: .12 },
     // 完整染红只保留0.14秒，仍能看清原有轮廓；多次命中重新计时。
     flashSeconds: .14, flashColor: '#ff6560',
     // 视觉接触后短促衰减，位移是 720 画布像素。身体和挂件使用同一偏移，足点及阴影固定。
@@ -32,11 +34,15 @@ export const FEEDBACK = {
     finalImpactSeconds: .28,
     // 最后一只怪物淡出后，胜利结算前保留的空场时间（真实表现秒）。
     victoryClearSeconds: .18,
-    // 头顶状态并排占位，以逻辑画布像素计。间距按最宽的毒标留白，普通怪和首领共用同一显示尺寸。
-    enemyStatus: { spacing: 34, lift: 24 },
-    poisonMark: { size: 32 },
+    // 按 720 画布的实际图宽排版，普通标统一 24，细节较多的药瓶和群标稍大。
+    // 单行最多三个，更多时平分为上下两行。行距为常驻群标高度加留白，不改变命中位置。
+    enemyStatus: { size: 24, gap: 4, singleRowLimit: 3, rowStep: 34, lift: 24, spiceFrame: "loot_chili" },
+    poisonMark: { size: 30 },
+    // 拉个群同步弹出再回落，第一轮共享前收成常驻图标。人数横幅留出一次完整阅读时间。
+    groupMark: { size: 28, flashScale: 1.1, popSeconds: .42, peak: 1.65, lift: 10,
+        noticeSeconds: 1.35, fadeSeconds: .25, noticeWidth: 336, noticeHeight: 54 },
     // 秋葵减速黏液标按既有头顶状态的逻辑像素大小绘制。透明度与原炮塔状态一致，避免盖过其他状态。
-    okraSlowMark: { size: 24, alpha: .84, frame: "fx_okra_slow_mark" },
+    okraSlowMark: { alpha: .84, frame: "fx_okra_slow_mark" },
     tree: { degrees: 1.6, seconds: .32, oscillations: 1.5 }
 } as const;
 
@@ -46,7 +52,7 @@ const SHARED_HIT_SIZE = 128 * 1.25;
 /** 英雄复用箭击帧时保留 300 逻辑像素的原展示尺度。 */
 export const SHARED_HIT = { clip: "fx_impact_arrow", size: SHARED_HIT_SIZE, scale: 300 / SHARED_HIT_SIZE } as const;
 /** 320 像素原帧在守夜画布上的显示宽度。樱桃突出单体命中，核桃扩大碎壳散开的可见范围；数值只用于绘制。 */
-export const TOWER_HIT_DRAW_WIDTH = { ARROW: 400, STONE: 440, SLOW: 280, PIERCE: 160, PEA: 110, STARFRUIT: 160 } as const;
+export const TOWER_HIT_DRAW_WIDTH = { ARROW: 400, STONE: 440, SLOW: 280, PIERCE: 160, PEA: 110, STARFRUIT: 160, POPCORN: 160 } as const;
 export const TOWER_IMPACT = {
     // 对应三段已定稿弹药命中序列，帧数及帧率沿用同弹种原时长，影响表现留存而非伤害。
     ARROW: { clip: "fx_tower_cherry_impact", fps: FEEDBACK.impact.fps, frameCount: FEEDBACK.impact.frameCount },
@@ -56,6 +62,8 @@ export const TOWER_IMPACT = {
     PIERCE: { clip: SHARED_HIT.clip, fps: FEEDBACK.impact.fps, frameCount: FEEDBACK.impact.frameCount },
     // 豌豆缩小并着色复用同一组命中帧，短闪之间留出三连发节拍。
     PEA: { clip: SHARED_HIT.clip, fps: 44, frameCount: FEEDBACK.impact.frameCount },
+    // 爆米花首次直击与弹花均使用现有金色命中帧，不引入额外的受击资源。
+    POPCORN: { clip: SHARED_HIT.clip, fps: FEEDBACK.impact.fps, frameCount: FEEDBACK.impact.frameCount },
     // 杨桃直击与轮击共用金色命中帧，尺寸沿用同为单点命中的春笋。
     STARFRUIT: { clip: SHARED_HIT.clip, fps: FEEDBACK.impact.fps, frameCount: FEEDBACK.impact.frameCount }
 } as const;

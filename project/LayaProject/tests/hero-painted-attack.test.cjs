@@ -544,7 +544,8 @@ test('hero ground shadow follows painted contact under different scales and mirr
     const point = { pos(x, y) { this.x = x; this.y = y; } };
     for (const [id, originalWidth, standingHeight, originalOffset] of [
         ['hero_songlei_up_walk_0', 216, 165, 18], ['hero_delivery_right_walk_0', 168, 137, -5],
-        ['hero_zhizhuo_right_idle', 168, 140, 3], ['hero_zhaoliang_right_roll_00', 156, 133, -1.5],
+        // 智卓新侧身的鞋底中心在制作画布 x=93，较角色轴线偏右 9 像素。
+        ['hero_zhizhuo_right_idle', 168, 140, 9], ['hero_zhaoliang_right_roll_00', 156, 133, -1.5],
         ['hero_ernan_down_idle', 200, 96, 0]
     ]) {
         const { sourceSize, pivot, groundContact } = art.contentBounds(id);
@@ -667,7 +668,7 @@ test('Xuchao resumes from the matching passing pose after attacking and stands s
     }
 });
 
-test('Telang grounds the crack on the real target and keeps the third pose across fast attacks', () => {
+test('Telang separates single taps from double slams, including mirrored and batched hits', () => {
     const { XuchaoVisuals } = read('view/XuchaoVisuals');
     const { projectBattlePoint } = read('view/BattleProjection');
     const { XUCHAO } = read('config/XuchaoHeroConfig');
@@ -697,14 +698,28 @@ test('Telang grounds the crack on the real target and keeps the third pose acros
         assert.equal(buddy.width, spawnWidth);
         assert(!ground.visible && !nodes.get('XuchaoEffects').visible);
         const at = { x: 395 + dx * 42, y: 490 + dy * 42 };
-        const hit = { type: 'xuchaoHit', source: 'summon', swallowed: false, at,
+        const hit = { type: 'xuchaoHit', source: 'summon', slam: true, swallowed: false, at,
             hurt: [{ seq: 51, hp: 0 }], tick: 95, direction: direction.toUpperCase() };
         view.update(battle, layout, [{ ...hit, source: 'wave' }], .4);
         assert(!view.hasImpact);
+        const prefix = 'hero_telang_' + (direction === 'left' ? 'right' : direction);
+        const basic = clips.get(prefix + '_attack');
+        assert.equal(basic.frameIds[0], prefix + '_idle');
+        hero.summonContactTick = 92;
+        Object.assign(hero.summon, { motion: 'attack', motionSeconds: .2 });
+        view.update(battle, layout, [], .41);
+        assert.equal(buddy.frame, basic.frameIds[1]);
+        view.update(battle, layout, [{ ...hit, tick: 92, slam: false }], .42);
+        assert.equal(buddy.frame, basic.frameIds[2]);
+        assert(!ground.visible);
+        hero.summon.motionSeconds = .6;
+        view.update(battle, layout, [], .47);
+        assert.equal(buddy.frame, basic.frameIds[3]);
+        hero.summonSlam = true;
         hero.summonContactTick = hit.tick;
         Object.assign(hero.summon, { motion: 'attack', motionSeconds: .28 });
         const layer = view.update(battle, layout, [hit], .5).find(n => n.node === ground);
-        const clip = clips.get(`hero_telang_${direction === 'left' ? 'right' : direction}_attack`);
+        const clip = clips.get(prefix + '_slam');
         assert.equal(buddy.frame, clip.frameIds[clip.contactFrame]);
         assert.equal(buddy.scaleX, direction === 'left' ? -1 : 1);
         assert(layer.ground && layer.y < buddy.y);
@@ -713,7 +728,12 @@ test('Telang grounds the crack on the real target and keeps the third pose acros
         const first = JSON.stringify(ground.lines);
         view.update(battle, layout, [], .5);
         assert.equal(first, JSON.stringify(ground.lines));
+        hero.summon.motionSeconds = .5;
+        view.update(battle, layout, [], .65);
+        assert.equal(buddy.frame, clip.frameIds[3]);
+        hero.summon.motionSeconds = .65;
         view.update(battle, layout, [], .7);
+        assert.equal(buddy.frame, clip.frameIds[4]);
         assert.notEqual(first, JSON.stringify(ground.lines));
         const count = ground.lines.length;
         battle.outcome = 'WIN';

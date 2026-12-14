@@ -13,7 +13,7 @@ const { rapidProjection, RAPID_ROOF_LIFT } = require(path.join(build, "view/Patr
 const { centeredSixTowerRoad, sixTowerRoad } = require(path.join(build, "game/BattleRoad"));
 const { STRAIGHT_ROAD, SPREAD_STRAIGHT_ENTRY_Y } = require(path.join(build, "config/StraightRoadConfig"));
 const { PATROL } = require(path.join(build, "config/PatrolConfig"));
-const { COMMITTEE_FLAG, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, RESIDENT_ART_DEPTH, VILLAGE_BUILDING_HEIGHTS } =
+const { COMMITTEE_FLAG, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, RESIDENT_ART_DEPTH, VILLAGE_BUILDING_HEIGHTS } =
     require(path.join(build, "view/config/VillageSceneConfig"));
 
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-8, `${actual} != ${expected}`);
@@ -125,11 +125,12 @@ test("village actors keep their perspective while the four buildings step forwar
         const residentNear = villageActorScale(screen, screen.worldY(1018), RESIDENT_ART_DEPTH);
         assert.ok(residentNear / residentFar >= 1.26 && residentNear / residentFar <= 1.28);
         const { props, stops, landscape, bounds } = layoutVillage(screen, centeredSixTowerRoad);
-        const houses = [PATROL_PROP, HERO_COMMITTEE_PROP, HOUSE_PROP, FACTORY_PROP].map(id => props.find(prop => prop.id === id));
+        assert(!props.some(p => p.id === 'building:patrol'));
+        const houses = [HERO_COMMITTEE_PROP, HOUSE_PROP, FACTORY_PROP].map(id => props.find(prop => prop.id === id));
         const gate = props.find(prop => prop.id === 'building:gate');
         for (let index = 0; index < houses.length; index++) {
             const house = houses[index], above = houses[index - 2];
-            assert.equal(house.x < gate.x, index % 2 === 0);
+            assert.equal(house.x < gate.x, house.id === HOUSE_PROP);
             if (above) assert.ok(house.y > above.y && house.displayScale > above.displayScale);
             near(house.displayScale, house.visualScale);
             const extent = VILLAGE_BUILDING_HEIGHTS[house.id] - (house.id === HERO_COMMITTEE_PROP ? COMMITTEE_FLAG.y : 0);

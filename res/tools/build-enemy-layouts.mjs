@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { enemyMotionProfiles, enemyContactShadow } from '../source/rendered2d/enemy-layouts.mjs';
-/** 正式运行布局只读取 Laya 保存的十个独立 .lh；种子文件不替代编辑器成品。 */
+/** 正式运行布局只读取 Laya 保存的现役 .lh；种子文件不替代编辑器成品。 */
 export function buildEnemyLayouts(root) {
     const dir = path.join(root, 'editor/BuildingWorkshop/assets/enemyAuthoring');
     const recipe = JSON.parse(fs.readFileSync(path.join(root, 'source/asset_recipe.json')));

@@ -1,0 +1,663 @@
+{
+  "review": "zhizhuo-face-only",
+  "reviewGifSha256": "8fd649c31ad70de6dd06f7c25f8cea571b7c70a6166f989dc59e28f7b8dd7523",
+  "imagegen": {
+    "F12B": {
+      "imagegen": "exec-353ce28d-bb77-4d92-b029-f3e76fedf10a.png",
+      "sha256": "b9d0544211d9313c5c52a8b22be5fe5463549a8494de56743e3876de6ba8396f"
+    },
+    "R12B": {
+      "imagegen": "exec-10c1535f-32ae-4bd1-815c-1da0b0246597.png",
+      "sha256": "9227a44e4ff361e0f9398a26507fbae51d0e941c9f3c5165309155a6bb6f0ce6"
+    },
+    "SpinB": {
+      "imagegen": "exec-433322b8-fa6f-415f-be71-c5330c993ef8.png",
+      "sha256": "798566fa910ebffa1337b55f93071fd04d5f01c79364f8da86619fd117c8323f"
+    },
+    "restB": {
+      "imagegen": "exec-9c49197a-c8de-4385-8061-8d3dfbc519ed.png",
+      "sha256": "5fca0bf055817caf79a55da137a800da645a7cd05752f6271dd5df5a17c4ec79"
+    },
+    "walkA": {
+      "imagegen": "exec-f0deaed1-c2c2-45e5-b86e-78bd1e3f4113.png",
+      "sha256": "fab20af74f39f75ecdc97cdf45fc39ee78bb8697d2a5339f066a6b776bfb38b4"
+    },
+    "spinStudy": {
+      "imagegen": "exec-c551cc62-d697-431b-981d-140d370df7ee.png",
+      "sha256": "7e60a9b3bcf828e71f45ac1a6bfb6dc19e2a4894a46b6bbb9f96739c9c9d740c"
+    },
+    "Bottle": {
+      "imagegen": "exec-ca1d71b8-7e3a-4363-8dff-0dd5e49f42c4.png",
+      "sha256": "ea1b18c42afb872ce879cadb9d0879d3aad71f1af8676df14489d0ac6608acf0"
+    }
+  },
+  "cells": {
+    "hero_zhizhuo_down_idle": {
+      "pose": "down_idle_0",
+      "master": "F12B",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-down.png",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "116dc72f919f5339572ef7ef52ff545e3765f222cbea80bdbae40ad8385f241a",
+      "masterRow": 3,
+      "masterColumn": 1,
+      "output": "227d8cfa38c1c429917a753e29027f1f66819141e25184b20675ee5ca2f25578"
+    },
+    "hero_zhizhuo_down_walk_0": {
+      "pose": "down_walk_0",
+      "master": "F12B",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-down.png",
+      "rect": {
+        "x": 336,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "b9c0254b9786bc8e526dcba7608ae2e528c29c9bef65f775c1f93c58c0b7e868",
+      "masterRow": 1,
+      "masterColumn": 1,
+      "output": "dd901c4358fb982b6eb750971921eb31c4eba9202200334feb9d9902829f3c05"
+    },
+    "hero_zhizhuo_down_walk_1": {
+      "pose": "down_walk_1",
+      "master": "F12B",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-down.png",
+      "rect": {
+        "x": 672,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "f51aede4ac4c99957e02db5cf4dac64e52147f37b9e9ece01166390adc64c0ea",
+      "masterRow": 1,
+      "masterColumn": 2,
+      "output": "1589747fbd123c6a4404cee98272e908ba341ba647ee23f9eb391edfe0210f02"
+    },
+    "hero_zhizhuo_down_walk_2": {
+      "pose": "down_walk_2",
+      "master": "F12B",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-down.png",
+      "rect": {
+        "x": 1008,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "b2c3eb3da5e86f94cfa3c19f4f1fd9a94c996d7870616766b2bd195f153a5ebc",
+      "masterRow": 1,
+      "masterColumn": 3,
+      "output": "44881cdc584d8b17f54dd1ae29cd9c5f05ffb0a9633920c96f19edc1e03bd7bf"
+    },
+    "hero_zhizhuo_down_walk_3": {
+      "pose": "down_walk_3",
+      "master": "F12B",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-down.png",
+      "rect": {
+        "x": 0,
+        "y": 336,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "e446b18c91f5d7d835107add1795d11cd846685b090f0be8a77fbbe8bd847175",
+      "masterRow": 2,
+      "masterColumn": 1,
+      "output": "bd6f8c935d91ee6c359ac0fff1de918ebd53b0ac8417e9ce4b17f6c638370330"
+    },
+    "hero_zhizhuo_down_walk_4": {
+      "pose": "down_walk_4",
+      "master": "F12B",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-down.png",
+      "rect": {
+        "x": 336,
+        "y": 336,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "ce5a72d161958cddfeeaa4a20bd0c6a1b00c7bec0cb667e3b1baee06a0e52b2b",
+      "masterRow": 2,
+      "masterColumn": 2,
+      "output": "0b59e26c8fbb699a76be47136a769d88afeee9ed4b041c95f23f67f6806af074"
+    },
+    "hero_zhizhuo_down_walk_5": {
+      "pose": "down_walk_5",
+      "master": "F12B",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-down.png",
+      "rect": {
+        "x": 672,
+        "y": 336,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "1cd7fab217ed74bbaed84b2296905724de2bef7c7d0ba151b6035c541ded3a84",
+      "masterRow": 2,
+      "masterColumn": 3,
+      "output": "5e5705e12b2dcdd5b99fe6b4de8f33e4804a406c2b9225173e2365d6d91e508f"
+    },
+    "hero_zhizhuo_down_attack_0": {
+      "pose": "down_attack_0",
+      "master": "F12B",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-down.png",
+      "rect": {
+        "x": 1008,
+        "y": 336,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "f149ada27f16a23b67f78514cd8d82a0869ed20f1bd1cfa4b512c8853b2cbe60",
+      "masterRow": 4,
+      "masterColumn": 1,
+      "output": "5e5a617c950aecc2a861361914ea484c9ff87e2fde33907b7839a88ff914530a"
+    },
+    "hero_zhizhuo_down_attack_1": {
+      "pose": "down_attack_1",
+      "master": "F12B",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-down.png",
+      "rect": {
+        "x": 0,
+        "y": 672,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "c9a68b80bd2cec7be8fa26599d209ea74d8059f51d6cffa50825db0cfc1c3ad8",
+      "masterRow": 4,
+      "masterColumn": 2,
+      "output": "9bba51c9061576c18196c3d198eddf30921e727f1b5ed46a7bd54c886d00e537"
+    },
+    "hero_zhizhuo_down_attack_2": {
+      "pose": "down_attack_2",
+      "master": "F12B",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-down.png",
+      "rect": {
+        "x": 336,
+        "y": 672,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "22379e28327d6bea5b7a4ea85b5665e72b15ff7cc870c7bcde78e47fed277184",
+      "masterRow": 4,
+      "masterColumn": 3,
+      "output": "8402fa43659f5e5aa840745caaae420e1b56aa1846ba1b6b2bdb2e10fc35855c"
+    },
+    "hero_zhizhuo_down_attack_3": {
+      "pose": "down_attack_3",
+      "master": "F12B",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-down.png",
+      "rect": {
+        "x": 672,
+        "y": 672,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "6198cb479f3f234ab622d9a3d0947876865074e8cfab6484aec08f732a553ee3",
+      "masterRow": 3,
+      "masterColumn": 2,
+      "output": "99828176d19f56a347484c37c19a7191dcc5abaf5bee187913cac4ee23640427"
+    },
+    "hero_zhizhuo_spin_down_0": {
+      "pose": "down_spin_0",
+      "master": "SpinB",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-down.png",
+      "rect": {
+        "x": 0,
+        "y": 1008,
+        "w": 480,
+        "h": 336
+      },
+      "approved": "cf04ea19c7aac95dcd40a17ac1201676e3a09b7e8f7af23d3e784e903d4a0e4a",
+      "masterRow": 1,
+      "masterColumn": 1,
+      "output": "3f02a743ec564e8423a2ee965fddb7825216ffd5a72140654568d0b67b025c4c"
+    },
+    "hero_zhizhuo_spin_down_1": {
+      "pose": "down_spin_1",
+      "master": "SpinB",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-down.png",
+      "rect": {
+        "x": 480,
+        "y": 1008,
+        "w": 480,
+        "h": 336
+      },
+      "approved": "147b0be0287b514e1c0c1d5abb3948193c5b6344db0e38a28d847263c5dd6ad8",
+      "masterRow": 1,
+      "masterColumn": 2,
+      "output": "16ce6a7b920ce22264cc794b64febd6ff103cc98f6e73913583bf840be323bf1"
+    },
+    "hero_zhizhuo_right_idle": {
+      "pose": "right_idle_0",
+      "master": "R12B",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-right.png",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "dfe1763c7e0f4c65e2b6a230a2df70054ff19ed069adfa2585a56db57479e1b1",
+      "masterRow": 3,
+      "masterColumn": 1,
+      "output": "84546d9824d4ac4ab5c9ce770343d6ecc735d811f8a3fee1a8776f7285d2f9ef"
+    },
+    "hero_zhizhuo_right_walk_0": {
+      "pose": "right_walk_0",
+      "master": "R12B",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-right.png",
+      "rect": {
+        "x": 336,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "038b6952311be3805b19f5b7826d6e4b727e899581f3c1e947dd48b54cd9bd31",
+      "masterRow": 1,
+      "masterColumn": 1,
+      "output": "9197eaa8c3b524964b85d925e1e50f25c26f7f145ee777a4d9465c1bc36fd30f"
+    },
+    "hero_zhizhuo_right_walk_1": {
+      "pose": "right_walk_1",
+      "master": "R12B",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-right.png",
+      "rect": {
+        "x": 672,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "e4415793803a2158528679681d0d5c14089ca74f2f65122c7bef62d5c900ae62",
+      "masterRow": 1,
+      "masterColumn": 2,
+      "output": "bbfadde3d04ced907d18e0b63c4cfa4a0c2ed345cf6e52a0bcfee4d65e0cc95c"
+    },
+    "hero_zhizhuo_right_walk_2": {
+      "pose": "right_walk_2",
+      "master": "R12B",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-right.png",
+      "rect": {
+        "x": 1008,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "ea77e108cd036982de932cf6a6a9df5e59b9fa19b0ef67ea9fa41f28c2c03a5b",
+      "masterRow": 1,
+      "masterColumn": 3,
+      "output": "27e037d9f119c3cccd60ebef2192ed4e56e0931206ba59149be19094d0e9f28a"
+    },
+    "hero_zhizhuo_right_walk_3": {
+      "pose": "right_walk_3",
+      "master": "R12B",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-right.png",
+      "rect": {
+        "x": 0,
+        "y": 336,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "082a3ca6dce6aaea0d4b19e5991ac0e3a946faac22541d393236b1047cc5d11d",
+      "masterRow": 2,
+      "masterColumn": 1,
+      "output": "12b82b36e3cb606bfcfeef3a6e5ecfe7c14c7354a362672dcbc17998b2420551"
+    },
+    "hero_zhizhuo_right_walk_4": {
+      "pose": "right_walk_4",
+      "master": "R12B",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-right.png",
+      "rect": {
+        "x": 336,
+        "y": 336,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "4d60adf4dd2b43b2252861d57416a18f87b0a37fcc072362fcfae0d445a44e60",
+      "masterRow": 2,
+      "masterColumn": 2,
+      "output": "ae4dbfd113e2d30698df7eedbe64d835d8e9117364b376ab9b1e48498386d7e1"
+    },
+    "hero_zhizhuo_right_walk_5": {
+      "pose": "right_walk_5",
+      "master": "R12B",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-right.png",
+      "rect": {
+        "x": 672,
+        "y": 336,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "deecbfaddd87758ee53ee4b591a25a5ca72ea5a773247482d3c973f6e5fdfb51",
+      "masterRow": 2,
+      "masterColumn": 3,
+      "output": "c7857bbe0e2dd3f9dfadf88d708bf35aebc37c4a1f8c376e242562b54803e28f"
+    },
+    "hero_zhizhuo_right_attack_0": {
+      "pose": "right_attack_0",
+      "master": "R12B",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-right.png",
+      "rect": {
+        "x": 1008,
+        "y": 336,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "af3c66dfd38035b53a8c034e9364ac3fa2b5923e7614194c5dc806a721e58151",
+      "masterRow": 4,
+      "masterColumn": 1,
+      "output": "b1589db58f8c10ad4ea10658d636885d09875db676c521b72d1260d6c2c9ac77"
+    },
+    "hero_zhizhuo_right_attack_1": {
+      "pose": "right_attack_1",
+      "master": "R12B",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-right.png",
+      "rect": {
+        "x": 0,
+        "y": 672,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "e9830209014fe23dc3d31e6b9df7953ec89f08f656bcb178af48f5d58dc04ef7",
+      "masterRow": 4,
+      "masterColumn": 2,
+      "output": "87a745d1896adbfb0b445ad1e5239b835a8f13bdbb85bdca3ad0040dafce4c97"
+    },
+    "hero_zhizhuo_right_attack_2": {
+      "pose": "right_attack_2",
+      "master": "R12B",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-right.png",
+      "rect": {
+        "x": 336,
+        "y": 672,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "aff573ba8f0efe24cd6c1fb83610eb87f1c803bb3986dfa4620a7c35e8388912",
+      "masterRow": 4,
+      "masterColumn": 3,
+      "output": "1ca955084c978a2379e4720fb0847cfc3c893e88dc9e8a593f68c7f0ce0e4fdc"
+    },
+    "hero_zhizhuo_right_attack_3": {
+      "pose": "right_attack_3",
+      "master": "R12B",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-right.png",
+      "rect": {
+        "x": 672,
+        "y": 672,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "344fef6a56735f14f823368d2c88d2f83b79c6c0746c5ced8202291ae11e6214",
+      "masterRow": 3,
+      "masterColumn": 2,
+      "output": "debd6425ae3135fbdfc97068c7719510d0a0929edb0194d44c2684182e5814db"
+    },
+    "hero_zhizhuo_spin_right_0": {
+      "pose": "right_spin_0",
+      "master": "SpinB",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-right.png",
+      "rect": {
+        "x": 0,
+        "y": 1008,
+        "w": 480,
+        "h": 336
+      },
+      "approved": "cd85d4c0d0025742943344e68b6415590d5de9381fc94d803349274155a452c0",
+      "masterRow": 2,
+      "masterColumn": 1,
+      "output": "4e688955cb1aa7592b5b2541782b075dd188592eda1ddc3fa4212ec3f09d43a7"
+    },
+    "hero_zhizhuo_spin_right_1": {
+      "pose": "right_spin_1",
+      "master": "SpinB",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-right.png",
+      "rect": {
+        "x": 480,
+        "y": 1008,
+        "w": 480,
+        "h": 336
+      },
+      "approved": "a9c8d3a2819258f93e271ccbe6a1fc6ead1dea9d3479f3c43693d9323c0c4c2e",
+      "masterRow": 2,
+      "masterColumn": 2,
+      "output": "250f0ae9ffe82367d9c3392be8e4a3598d8cd3254dbfd989b1a1844540a15d3a"
+    },
+    "hero_zhizhuo_up_idle": {
+      "pose": "up_idle_0",
+      "master": "restB",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "547fa3a40c41742a6b27d9d443960bae5811cb35b756b07f8146244e394f7979",
+      "masterRow": 1,
+      "masterColumn": 1,
+      "output": "42c0252ebd31f6aea386ec5257b9420cdb79596941b484693f36d432d1e9c64c"
+    },
+    "hero_zhizhuo_up_walk_4": {
+      "pose": "up_walk_0",
+      "master": "walkA",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
+      "rect": {
+        "x": 336,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "0f900bdd74ac5d367271afeb9a79af352048b65a84598ac4011d6815aac611de",
+      "masterRow": 1,
+      "masterColumn": 1,
+      "output": "4a3892f0b2e50eab43fe957a2d2020516431bc10af3432f24429f777a76e12bb"
+    },
+    "hero_zhizhuo_up_walk_5": {
+      "pose": "up_walk_1",
+      "master": "walkA",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
+      "rect": {
+        "x": 672,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "320a70f4a3e447fb2b80e137121560b41cfd9494a2090f85d0c9168908679a4f",
+      "masterRow": 1,
+      "masterColumn": 2,
+      "output": "db2891f08899bf5d79da06046cd7120f8c68a45ef0d5049fb984030bb77b7160"
+    },
+    "hero_zhizhuo_up_walk_6": {
+      "pose": "up_walk_2",
+      "master": "walkA",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
+      "rect": {
+        "x": 1008,
+        "y": 0,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "d532f47aea9839f0415680d0167a4b04711a3823cb9d1be6ad334596f2deadf0",
+      "masterRow": 1,
+      "masterColumn": 3,
+      "output": "75b7b062d2520be52cb649b2fa27f6ea747458a350c7afb95079e085cdc7f981"
+    },
+    "hero_zhizhuo_up_walk_0": {
+      "pose": "up_walk_3",
+      "master": "walkA",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
+      "rect": {
+        "x": 0,
+        "y": 336,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "517aec2b1df70f54f5b2fa6a90fe3dfbfa7997d763f6fe89dd14ff8385c24f85",
+      "masterRow": 1,
+      "masterColumn": 4,
+      "output": "55b4dc1104766ca1f6985fed0f79cdc0babec1ac021a2189f4111b7189f66148"
+    },
+    "hero_zhizhuo_up_walk_1": {
+      "pose": "up_walk_4",
+      "master": "walkA",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
+      "rect": {
+        "x": 336,
+        "y": 336,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "9cd265c4885c9acdd214835e00f5bbbaa778bb40b523f20ea57167e6b8a45bbf",
+      "masterRow": 1,
+      "masterColumn": 5,
+      "output": "70c9e6b3faee608d6f537445641824bd7b8eca82dc6bf6a3921e6f5c3df97f9a"
+    },
+    "hero_zhizhuo_up_walk_2": {
+      "pose": "up_walk_5",
+      "master": "walkA",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
+      "rect": {
+        "x": 672,
+        "y": 336,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "65a8b0fd28997f63eac465428fb9c05b7fe5b222a2fdc14a09ee7499bd347f53",
+      "masterRow": 1,
+      "masterColumn": 6,
+      "output": "98179e653016fd2154b3d68510ce996afd41d738ac0c30a51291b903ffd4b4af"
+    },
+    "hero_zhizhuo_up_attack_0": {
+      "pose": "up_attack_0",
+      "master": "restB",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
+      "rect": {
+        "x": 1008,
+        "y": 336,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "dbad26110e4299b583aa19185fbfecbed9b549e71d5f81673161fb174c7fbc04",
+      "masterRow": 1,
+      "masterColumn": 2,
+      "output": "69014397c155045eb68689c4e58db65ce17b3b8b74bcd35bd015facbf2acca6c"
+    },
+    "hero_zhizhuo_up_attack_1": {
+      "pose": "up_attack_1",
+      "master": "restB",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
+      "rect": {
+        "x": 0,
+        "y": 672,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "888b1d20ac497250fb8e458a7386bdbe694ec33b5adfde73bcd2c527047a0758",
+      "masterRow": 1,
+      "masterColumn": 3,
+      "output": "add82a969bdd7d7b0923a4ef25c4f676d13264f2cb8f255196c09611f4bca517"
+    },
+    "hero_zhizhuo_up_attack_2": {
+      "pose": "up_attack_2",
+      "master": "restB",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
+      "rect": {
+        "x": 336,
+        "y": 672,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "74a72277a839f5dc1586281ced866c7aa3d674592ee9fd9d58248f9565bbfa35",
+      "masterRow": 1,
+      "masterColumn": 4,
+      "output": "ec42e7ca4a6acac4d608c85873df0c860a9daddafae987d1abd42084b478c1b3"
+    },
+    "hero_zhizhuo_up_attack_3": {
+      "pose": "up_attack_3",
+      "master": "restB",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
+      "rect": {
+        "x": 672,
+        "y": 672,
+        "w": 336,
+        "h": 336
+      },
+      "approved": "26f1adaa7025946ac1bec2926c5808d4295dea15365778b1792381ea7b0db9f0",
+      "masterRow": 1,
+      "masterColumn": 5,
+      "output": "836ecfadfc2e879ffe8ec97501c9d3362df477e5f592b84ea642b00fd7cbf2a8"
+    },
+    "hero_zhizhuo_spin_up_0": {
+      "pose": "up_spin_0",
+      "master": "spinStudy",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
+      "rect": {
+        "x": 0,
+        "y": 1008,
+        "w": 480,
+        "h": 336
+      },
+      "approved": "a7772297892421a185b04afed62422ad3b94198999199fdfce71b9c577be1eab",
+      "masterRow": 3,
+      "masterColumn": 1,
+      "output": "bbd2e0bf5bbbcf53ae945285a2e235f1f8192d326a7c01899a65338181f949e0"
+    },
+    "hero_zhizhuo_spin_up_1": {
+      "pose": "up_spin_1",
+      "master": "spinStudy",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
+      "rect": {
+        "x": 480,
+        "y": 1008,
+        "w": 480,
+        "h": 336
+      },
+      "approved": "3c83141c57ee67ed03ec830f7f2edaf1a4ded0d8a730fa8d08e81cf211026983",
+      "masterRow": 3,
+      "masterColumn": 2,
+      "output": "e40a18c50cd70d83c2fc56b31cce085c90739cb01bcc2eaa86122635c038c0b8"
+    },
+    "zhizhuo_portrait": {
+      "pose": "down_idle_0",
+      "master": "F12B",
+      "source": "source/rendered2d/production/expressive-cast/frames/zhizhuo_portrait.png",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 144
+      },
+      "approved": "116dc72f919f5339572ef7ef52ff545e3765f222cbea80bdbae40ad8385f241a",
+      "masterRow": 3,
+      "masterColumn": 1,
+      "output": "780c8f0ec50a60eaf89f239b9bc862bd592020ccf98a0002cae97160b3155f6b"
+    },
+    "portrait_hero_zhizhuo_full": {
+      "pose": "down_idle_0",
+      "master": "F12B",
+      "source": "source/rendered2d/production/hero-portraits/zhizhuo.png",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 238,
+        "h": 320
+      },
+      "approved": "116dc72f919f5339572ef7ef52ff545e3765f222cbea80bdbae40ad8385f241a",
+      "masterRow": 3,
+      "masterColumn": 1,
+      "output": "35e615e4155a0de09a03059a402ed0eca3581e5ec2fd26bd9b7178f02afaf29c"
+    },
+    "fx_zhizhuo_bottle_trail": {
+      "pose": "bottle",
+      "master": "Bottle",
+      "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-spin-bottle.png",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 120,
+        "h": 51
+      },
+      "output": "084cd20a1beac3f333f6e38c145065c79aea5cefed86da4f88a3ecb16ba2708c"
+    }
+  }
+}

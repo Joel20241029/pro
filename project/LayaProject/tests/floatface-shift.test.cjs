@@ -56,7 +56,9 @@ test('the new snapshot retains old stats but only the old shaman suppresses towe
     assert.equal(battle.gateImpact(boss), legacy.gateImpact(shaman));
     assert(enemyDisruptsTower(shaman, enemyPoint(shaman)));
     assert.equal(enemyDisruptsTower(boss, enemyPoint(boss)), false);
-    assert.equal(enemyPreview(FACE.kind, false).name, '古木祭司');
+    assert.equal(enemyPreview(FACE.kind, false).art, FACE.art);
+    assert.equal(enemyPreview(FACE.kind, false).name, '歪门脸');
+    assert.equal(enemyPreview(FACE.kind, false).brief, '扰乱攻速');
     assert.equal(enemyPreview(FACE.kind, true).name, '歪门脸');
     const wrong = createGame(31);
     setTestWave(wrong, 48);

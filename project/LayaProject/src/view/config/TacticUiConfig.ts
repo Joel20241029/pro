@@ -16,7 +16,6 @@ export const TACTIC_UI = {
 /** 分波解锁演出和两侧入口共用图标与身份。此处顺序用于解锁，界面各列独立排位。 */
 export const SIDE_FEATURES = [
     { title: "排行", name: "RankingButton", panel: "ranking", icon: "icon_trophy", unlock: "好友守村榜", category: "system" },
-    { title: "战技", name: "TacticsButton", panel: "tactics", icon: "icon_tactic_scroll", unlock: "守村战技", category: "regular" },
     { title: "任务", name: "DailyTasksButton", panel: "dailyTasks", icon: "icon_daily_tasks", unlock: "每日任务", category: "activity" },
     { title: "背包", name: "BackpackButton", panel: "backpack", icon: "icon_backpack", unlock: "背包", category: "regular" },
     { title: "商城", name: "ShopButton", panel: "shop", icon: "icon_shop", unlock: "商城", category: "regular" },

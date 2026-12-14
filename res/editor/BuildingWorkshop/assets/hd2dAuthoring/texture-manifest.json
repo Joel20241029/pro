@@ -123,34 +123,6 @@
       "sha256": "aa20b8689266d0a1043c0dc7a46317313895cdd0e65ee97a75fc005a5eca87e1"
     },
     {
-      "id": "raider_0",
-      "source": "motion/raider_front_walk.png",
-      "crop": [
-        197,
-        65,
-        528,
-        770
-      ],
-      "width": 176,
-      "height": 256,
-      "bytes": 66501,
-      "sha256": "4eb2d0011c1a71d3b999fc7270ae934b9c9875dc8a3a61a1a576c19cff14ebe6"
-    },
-    {
-      "id": "raider_1",
-      "source": "motion/raider_front_walk.png",
-      "crop": [
-        1084,
-        65,
-        528,
-        770
-      ],
-      "width": 176,
-      "height": 256,
-      "bytes": 65093,
-      "sha256": "169b9712fc7f6e0fb696b91949525ff55b8da10f24a44b146f411bf664e1d097"
-    },
-    {
       "id": "male_walk_1",
       "source": "directions/male/male_down_1.png",
       "width": 256,
@@ -501,6 +473,6 @@
       "sha256": "afc47ce7f41dc05aa108faeea57f07cdf0018c45eccc74ed483a0cd162c365b1"
     }
   ],
-  "pngBytes": 3576643,
-  "decodedRgbaBytes": 17317220
+  "pngBytes": 3486940,
+  "decodedRgbaBytes": 16956772
 }

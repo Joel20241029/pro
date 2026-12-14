@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><title>爆米花弹 · 128 像素母版</title>
+<style>body{background:#ddd;font:16px sans-serif}canvas{display:block}</style>
+点击画布导出对应原画。玉米同时供炮弹和头顶状态使用。
+<script>
+const tau=Math.PI*2;
+let c;
+function curve(path,color,outline,weight=2){
+ const p=new Path2D(path);if(color){c.fillStyle=color;c.fill(p)}if(outline){c.lineWidth=weight;c.strokeStyle=outline;c.stroke(p)}
+}
+function ell(x,y,w,h,col,rot=0,stroke='',sw=1){
+ c.beginPath();c.ellipse(x,y,w,h,rot,0,tau);if(col){c.fillStyle=col;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=sw;c.stroke()}
+}
+function move(x,y,s=1,a=0){c.save();c.translate(x,y);c.rotate(a);c.scale(s,s)}
+
+function kernel(x,y,s,angle=0,heat=0){
+ move(x,y,s,angle); c.scale(1+heat*.1,1);
+ let g=c.createLinearGradient(0,-22,6,18);g.addColorStop(0,'#fff8a0');g.addColorStop(.46,heat?'#ffb006':'#ffd124');g.addColorStop(1,heat?'#ea5212':'#fc9318');
+ curve('M-21 -7 Q-22 -20 -6 -21 C11 -24 24 -17 21 -4 Q20 8 8 20 Q1 26 -6 20 Q-18 9 -21 -7Z',g,'#682c0e',3);
+ curve('M-20 -4 Q-12 9 -2 11 Q12 13 20 -6 Q17 10 6 20 Q0 24 -6 19 Q-17 9 -20 -4',heat?'#ed4810':'#f58a15');
+ curve('M-4 19 Q-9 12 -6 7 Q-3 4 1 8 Q5 13 8 13 Q4 25 -4 19Z','#fff0a0','#b95516',1.6);
+ curve('M-15 -7 Q-16 -16 -5 -16 L0 -16',null,'#fffed4',4.4);
+ ell(7,-16,2.3,1.4,'#fff');curve('M11 4 Q17 -2 15 -7',null,'#fff569',2.2);
+ c.restore()
+}
+function pop(x,y,s,a){
+ move(x,y,s,a)
+ const path='M-19 -1C-31 -11 -20 -26 -9 -20C-6 -35 13 -30 13 -18C28 -23 33 -4 20 1C32 14 16 25 6 19C-4 33 -18 23 -16 14C-29 14 -29 1 -19 -1Z';
+ curve(path,'#ffcc65','#79340f',3);
+ curve('M-19 -1 C-30 -10 -19 -24 -9 -18C-6 -32 10 -28 11 -16 C24 -21 31 -5 18 -1 C24 8 15 14 4 12 Q-2 23 -13 13 C-26 10 -28 2 -19 -1Z','#fff7c9');
+ curve('M-6 -14 Q-4 -24 5 -21 M-19 -9 Q-18 -15 -13 -14 M11 -11 Q19 -16 21 -9',null,'#fff',4);
+ curve('M-14 -3 Q-5 -5 -6 2 Q0 -5 3 -6 Q0 1 12 0 Q7 3 8 8 Q-1 4 -6 10 Q-6 5 -14 -3Z','#ec921e');
+ curve('M-6 3 Q-2 -1 4 2 Q1 5 -2 6Z','#9c4317');
+ curve('M-13 13 Q-8 17 -3 11 M12 11 Q17 10 15 5',null,'#ffdb79',2.5); c.restore()
+}
+
+for (const id of ['fx_tower_popcorn','fx_popcorn_hot','fx_popcorn_flower','cannon_ammo_popcorn']) {
+ const canvas = document.body.appendChild(document.createElement('canvas'));
+ canvas.id=id; canvas.width=canvas.height=128;
+ c=canvas.getContext('2d'); c.lineCap=c.lineJoin='round';
+ if(id==='fx_popcorn_flower') pop(64,65,2.04,0);
+ else if(id==='cannon_ammo_popcorn'){pop(79,50,1.63,.21);kernel(44,81,1.66,-.32)}
+ else kernel(64,62,2.35,0,Number(id==='fx_popcorn_hot'));
+ canvas.onclick=()=>{const link=document.createElement('a');link.href=canvas.toDataURL();link.download=id+'.png';link.click()};
+}
+</script>

@@ -25,7 +25,7 @@ test('every village and hero walk supplies distinct full frames plus a separate 
   assert.deepEqual(recipe.animations.walkDirections.hero_handa.LEFT, { clip:'hero_handa_right_walk', mirror:true });
  for(const c of walks){
   assert.equal(c.frameCount,6,c.id);
-  assert.equal(c.frameIds.length/c.fps,c.id.startsWith("hero_telang_") ? 1.25 : 1);assert(!c.frameIds.includes(c.restFrame));assert(c.stridePixels>0);
+  assert.equal(c.frameIds.length/c.fps,c.id.startsWith("hero_telang_") ? .54 : 1);assert(!c.frameIds.includes(c.restFrame));assert(c.stridePixels>0);
   const frames=c.frameIds.map(id=>recipe.assets.find(a=>a.id===id));
   const uniqueFrames=new Set(c.frameIds).size;
   assert.equal(uniqueFrames,c.frameCount,c.id);
@@ -97,16 +97,18 @@ test('a stroll completes its final partial step and relocates on screen resize',
  walker.relayout(base,shifted,navigation);
  assert.deepEqual(walker.position(shifted),{x:113,y:300});
 });
-test('distance-driven night walkers follow the same cadence as Zhizhuo across two cycles and a pause',()=>{
+test('distance-driven night walkers retain their own cadence across two cycles and a pause',()=>{
  const period=WORLD_ART.villageActor.walkCycleSeconds;
  for(const prefix of ['longlong','telang']) for(const dir of ['down','up','right','left']){
   const clip=clips.get('hero_'+prefix+'_'+(dir==='left'?'right':dir)+'_walk');
-  const clockWalk=new WalkAnimation(art,period),distanceWalk=new WalkAnimation(art),space={};
+  const seconds=prefix==='telang' ? .54 : period/NIGHT_PACE.presentationRate;
+  const stride=HERO_NIGHT_WALK_CYCLE_DISTANCE*seconds*NIGHT_PACE.presentationRate/period;
+  const clockWalk=new WalkAnimation(art,seconds*NIGHT_PACE.presentationRate),distanceWalk=new WalkAnimation(art),space={};
   for(let i=0;i<=96;i++){
-   const elapsed=(i+Number(i>0)*.01)/48*period/NIGHT_PACE.presentationRate;
+   const elapsed=(i+Number(i>0)*.01)/48*seconds;
    const distance=elapsed*NIGHT_PACE.presentationRate/period*HERO_NIGHT_WALK_CYCLE_DISTANCE;
    const pose={x:0,y:0,direction:dir.toUpperCase(),walking:true};
-   const render=()=>distanceWalk.frameAt(prefix,{...pose,travel:{distance,cycleDistance:HERO_NIGHT_WALK_CYCLE_DISTANCE}},clip.id,84,space,elapsed*NIGHT_PACE.presentationRate);
+   const render=()=>distanceWalk.frameAt(prefix,{...pose,travel:{distance,cycleDistance:stride}},clip.id,84,space,elapsed*NIGHT_PACE.presentationRate);
    const expected=clockWalk.frameAt('clock',pose,clip.id,84,space,elapsed*NIGHT_PACE.presentationRate);
    assert.equal(render(),expected,clip.id);
    assert.equal(render(),expected,clip.id+' pause');

@@ -27,7 +27,7 @@ export type TacticDefinition = TacticBase & (
     { effect: "ATTACK_SPEED" | "ATTACK_DAMAGE"; multiplier: number } |
     { effect: "MULTI_TARGET"; targets: number } |
     { effect: "GATE_INVULNERABLE" } |
-    { effect: "MIND_LOCK" | "TIMED_BLAST" | "DRAGON_POISON" | "LAOTANER_CHARGE" }
+    { effect: "MIND_LOCK" | "TIMED_BLAST" | "DRAGON_POISON" | "LAOTANER_CHARGE" | "DAMAGE_SHARE" }
 );
 export const DEFAULT_TACTIC = "KING_HEART";
 /** 用户确认的第二种战技标识；存档及战前快照使用，不能随显示名称改动。 */
@@ -58,6 +58,21 @@ export const LAOTANER = {
     speed: 268, gateInset: 14, spreadDistance: 102, entryLaneShare: .18, foot: { halfWidth: 8, back: 0, front: 0 },
     ordinaryPercent: 10, bossPercent: 5, targetLimit: 3, ordinaryContact: { x: 26, y: 21 }, bossContact: { x: 36, y: 28 }
 } as const;
+/** 拉个群的卡池和存档标识。名称可改，标识必须稳定。 */
+export const GROUP_CHAT_TACTIC = "GROUP_CHAT";
+/** 用户确认的固定群组。至少两只才能发动，数量不足五只时全选。
+ * 1.1.0107 按用户要求，小怪和首领各自承受其他群员实际掉血的 100%，不按人数分摊。
+ * 调整比例只改变对应目标的共享伤害和说明，不影响原命中和结算轮数。
+ * 常速每半秒一次，以轮数决定结束步。修改轮数或间隔会同步改变战技占用时长，冷却从施放算起。
+ * 独立随机域 GRUP 只影响选人，不能消耗村庄或下一只怪物的随机序列。 */
+export const GROUP_CHAT = {
+    icon: "icon_tactic_group_chat", minReady: 2, minGroup: 5, maxGroup: 20, seedDomain: 0x47525550,
+    ordinaryPercent: 100, bossPercent: 100, intervalSeconds: .5, rounds: 12, cooldownSeconds: 20
+} as const;
+
+function groupChatTicks(pace: number) {
+    return Math.round(GROUP_CHAT.intervalSeconds * pace / RULE.step) * GROUP_CHAT.rounds;
+}
 /** 最末一列跑至入口的预估步数。若全员提前命中，战斗步会提前结束效果。 */
 export function laotanerChargeTicks(roadLength: number, pace: number = NIGHT_PACE.normal) {
     const { gateInset, speed, groups, groupGap, laneDelay } = LAOTANER;
@@ -130,6 +145,12 @@ export const TACTICS: readonly TacticDefinition[] = [{
     lore: "村口一声招呼，几排下了工的老坛儿齐齐背过身，沿友谊路就冲了出去。",
     unlockWaves: LAOTANER.unlockWaves, coins: 0,
     effect: "LAOTANER_CHARGE", ticks: laotanerChargeTicks(STRAIGHT_ROAD.wallY - SPREAD_STRAIGHT_ENTRY_Y), cooldownSeconds: LAOTANER.cooldownSeconds
+}, {
+    id: GROUP_CHAT_TACTIC, name: "拉个群", icon: GROUP_CHAT.icon, order: 8,
+    summary: `随机拉入 ${GROUP_CHAT.minGroup}～${GROUP_CHAT.maxGroup} 只怪，只有 ${GROUP_CHAT.minReady}～${GROUP_CHAT.minGroup - 1} 只时全选。每 ${GROUP_CHAT.intervalSeconds} 秒共享其他群员受到的伤害，小怪承受 ${GROUP_CHAT.ordinaryPercent}%，首领 ${GROUP_CHAT.bossPercent}%，共 ${GROUP_CHAT.rounds} 轮。`,
+    lore: "第一只怪在群里发了句「谁打我？」底下齐刷刷回了一排「我也疼」。",
+    unlockWaves: 0, coins: 0,
+    effect: "DAMAGE_SHARE", ticks: groupChatTicks(NIGHT_PACE.normal), cooldownSeconds: GROUP_CHAT.cooldownSeconds
 }];
 
 /** 从常速显示换算到战斗步。暂停、减速由战斗时钟统一管理。 */
@@ -144,9 +165,10 @@ export function validateTactics(definitions: readonly TacticDefinition[] = TACTI
         // 战技选择在守夜前即可打开，图标随进村素材准备。
         if (![t.id, t.name, t.icon, t.summary, t.lore].every(v => typeof v === "string" && v.trim().length > 0) ||
             seen.has(t.id) || !(t.effect === "TIMED_BLAST" ? t.icon === TIMED_BLAST.icon :
-                t.effect === "DRAGON_POISON" ? t.icon === DRAGON_POISON.icon : RESOURCE_CONTRACT.village.frames.includes(t.icon)) ||
+                t.effect === "DRAGON_POISON" ? t.icon === DRAGON_POISON.icon :
+                t.effect === "DAMAGE_SHARE" ? t.icon === GROUP_CHAT.icon : RESOURCE_CONTRACT.village.frames.includes(t.icon)) ||
             ![t.order, t.unlockWaves, t.coins].every(n => Number.isSafeInteger(n) && n >= 0) ||
-            !["ATTACK_SPEED", "ATTACK_DAMAGE", "GATE_INVULNERABLE", "MULTI_TARGET", "MIND_LOCK", "TIMED_BLAST", "DRAGON_POISON", "LAOTANER_CHARGE"].includes(t.effect) ||
+            !["ATTACK_SPEED", "ATTACK_DAMAGE", "GATE_INVULNERABLE", "MULTI_TARGET", "MIND_LOCK", "TIMED_BLAST", "DRAGON_POISON", "LAOTANER_CHARGE", "DAMAGE_SHARE"].includes(t.effect) ||
             (t.usesPerNight !== undefined && (!Number.isSafeInteger(t.usesPerNight) || t.usesPerNight < 1)) ||
             !Number.isSafeInteger(t.cooldownSeconds) || !Number.isSafeInteger(tacticCooldownTicks(t)) ||
             t.cooldownSeconds <= 0 ||
@@ -169,7 +191,7 @@ export const TACTIC_BALANCE = {
 } as const;
 const LEARN_COINS = [0, 40, 56, 74, 92, 112, 218] as const;
 const BALANCED_TACTICS: readonly TacticDefinition[] = TACTICS.map((skill): TacticDefinition => {
-    if (skill.effect === "LAOTANER_CHARGE") return skill;
+    if (skill.effect === "LAOTANER_CHARGE" || skill.effect === "DAMAGE_SHARE") return skill;
     const price = { ...skill, coins: LEARN_COINS[skill.order] };
     const { overtime, rage, shieldSeconds, splitSeconds, mindLockSeconds } = TACTIC_BALANCE;
     switch (price.effect) {
@@ -221,7 +243,8 @@ const CARD_TACTICS: readonly TacticDefinition[] = BALANCED_TACTICS.map((skill): 
             summary: `在路面埋弹，${secondsAtBattlePace(blast.delaySeconds)} 秒后引爆，击倒半径 ${blast.radius} 内的敌人` };
         case "DRAGON_POISON": return { ...skill, ticks: poison.seconds * poison.intervalTicks,
             summary: `入场染毒 · 小怪基础扣 ${poison.smallPermille * poison.seconds / 10}%，首领扣 ${poison.bossPermille * poison.seconds / 10}% 最大生命` };
-        case "LAOTANER_CHARGE": return skill;
+        case "LAOTANER_CHARGE":
+        case "DAMAGE_SHARE": return skill;
     }
 });
 
@@ -231,6 +254,7 @@ export function tacticDefinition(id: string, rhythm: WaveRhythm = CURRENT_WAVE_R
     if (!found) throw new Error("战技不存在");
     let skill = rhythm === WAVE_RHYTHM.cardTuned ? CARD_TACTICS[found.order]
         : rhythm === WAVE_RHYTHM.rebalanced ? BALANCED_TACTICS[found.order] : found;
+    if (skill.effect === "DAMAGE_SHARE") return { ...skill, ticks: groupChatTicks(pace) };
     const duration = skill.ticks * RULE.step;
     if (percentCombat && skill.effect === "TIMED_BLAST") {
         const { blastOrdinary, blastBoss } = PERCENT_TACTIC_DAMAGE;

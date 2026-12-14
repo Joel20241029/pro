@@ -21,7 +21,7 @@ export type CardBatch<Id extends string = CardId> = {
 };
 
 export function cardDrawPool(completed: number, learned: readonly string[] = []): CardId[] {
-    return [...heroCardPool(completed).map(card => card.actorId), PATROL_MODE.spin, PATROL_MODE.rapid,
+    return [...heroCardPool(completed).map(card => card.actorId), PATROL_MODE.spin,
         ...TACTICS.filter(tactic => !learned.includes(tactic.id) &&
             (tactic.id !== LAOTANER_TACTIC || completed >= tactic.unlockWaves)).map(tactic => tactic.id)];
 }
@@ -62,7 +62,7 @@ export function drawCardBatch(state: GameState, size: DrawCount, starter: boolea
         if (heroCardId(id)) {
             learned = !heroDiscovered(state, id);
             awardHeroCards(heroes, id, count);
-        } else if (id === PATROL_MODE.spin || id === PATROL_MODE.rapid) {
+        } else if (id === PATROL_MODE.spin) {
             const skill = patrol.skills[id];
             learned = !skill;
             if (skill) {
@@ -98,7 +98,8 @@ export function drawCardBatch(state: GameState, size: DrawCount, starter: boolea
         for (let index = 0; index < size; index++) {
             let id: CardId;
             if (index >= quote.tickets && patrol.firstPaid) {
-                id = PATROL_MODE.rapid;
+                // 保留首抽后首次使用尔币的指定技能卡，抵扣券不消耗这次机会。
+                id = PATROL_MODE.spin;
                 patrol.firstPaid = false;
                 patrolChanged = true;
             } else {

@@ -1,6 +1,8 @@
 import { BATTLE_BALANCE } from "./BattleBalanceConfig";
 
-export type TowerKind = "ARROW" | "STONE" | "SLOW" | "PIERCE" | "PEA" | "STARFRUIT";
+export type TowerKind = "ARROW" | "STONE" | "SLOW" | "PIERCE" | "PEA" | "STARFRUIT" | "POPCORN";
+/** 爆米花弹定稿。常速秒换算成战斗步；搜索半径沿用地图单位，弹花只取挂粒那一击的结算伤害。 */
+export const POPCORN = { seconds: 3, hits: 2, radius: 160, targets: 3, damageShare: .6 } as const;
 /** 杨桃定稿。3 秒内每 0.3 常速秒跳一次，半径用战斗坐标，伤害取直击结算值的 25%。
  * 触发和两轮上限由全场共用。飞行用模拟秒与既有弹道同步，独立种子使命中可重演。
  */
@@ -16,16 +18,17 @@ export const TOWER_AMMO = {
     SLOW: { name: "秋葵弹", icon: "cannon_ammo_okra", effect: "命中后使周围敌人减速" },
     PIERCE: { name: "春笋弹", icon: "cannon_ammo_bamboo", effect: "直线贯穿，最多命中 3 只" },
     PEA: { name: "豌豆弹", icon: "cannon_ammo_pea", effect: "每枚单体伤害，有概率连发 3 枚" },
-    STARFRUIT: { name: "杨桃弹", icon: "cannon_ammo_starfruit", effect: `命中有 ${STARFRUIT_WHEEL.chance}% 概率落地旋转，持续攻击附近怪物` }
+    STARFRUIT: { name: "杨桃弹", icon: "cannon_ammo_starfruit", effect: `命中有 ${STARFRUIT_WHEEL.chance}% 概率落地旋转，持续攻击附近怪物` },
+    POPCORN: { name: "爆米花弹", icon: "cannon_ammo_popcorn", effect: `再中 ${POPCORN.hits} 发弹开，最多打 ${POPCORN.targets} 只` }
 } as const;
 /** 新开守村采用确认的少量固定附伤。每枚实弹在常态倍率后加一次；旧场续战和重来沿用旧规则。 */
 export const TOWER_AMMO_HIT_BONUS = {
     rule: "ammo-hit-bonus-v1",
-    damage: { ARROW: 1, STONE: 2, SLOW: 1, PIERCE: 2, PEA: 1, STARFRUIT: 0 }
+    damage: { ARROW: 1, STONE: 2, SLOW: 1, PIERCE: 2, PEA: 1, STARFRUIT: 0, POPCORN: 1 }
 } as const;
 /** 开村的两座炮塔按塔位顺序预装免费弹种。其他新建塔一律装第一种。 */
 export const STARTER_AMMO = ["ARROW", "STONE"] as const;
-export const PAID_AMMO = ["PEA", "SLOW", "PIERCE", "STARFRUIT"] as const;
+export const PAID_AMMO = ["PEA", "SLOW", "PIERCE", "STARFRUIT", "POPCORN"] as const;
 export type PaidAmmo = typeof PAID_AMMO[number];
 export function isPaidAmmo(kind: TowerKind | null): kind is PaidAmmo {
     return PAID_AMMO.some(ammo => ammo === kind);
@@ -43,7 +46,8 @@ export const TOWERS = {
     // 春笋上市统一采用已确认的一级数值，原三弹继续由历史波次各自选表。
     PIERCE: BATTLE_BALANCE.tower.ammo.PIERCE,
     PEA: BATTLE_BALANCE.tower.ammo.PEA,
-    STARFRUIT: BATTLE_BALANCE.tower.ammo.STARFRUIT
+    STARFRUIT: BATTLE_BALANCE.tower.ammo.STARFRUIT,
+    POPCORN: BATTLE_BALANCE.tower.ammo.POPCORN
 } as const;
 /** 春笋定稿规则。宽和距离均为战斗参考坐标，伤害倍率按同一发的贯穿次序应用。 */
 export const BAMBOO_PIERCE = { halfWidth: 20, afterFirst: 100, damage: [1, .65, .40] } as const;
@@ -243,7 +247,7 @@ function scaleOnNight(day: number, points: readonly (readonly [number, number])[
 
 /** 拉开塔列后的新夜。射程按弹种确定，延长驻场只影响在外计时。 */
 export const EXPANDED_DEFENSE = {
-    range: { ARROW: 255, STONE: 207, SLOW: 211, PIERCE: TOWERS.PIERCE.range, PEA: TOWERS.PEA.range, STARFRUIT: TOWERS.STARFRUIT.range },
+    range: { ARROW: 255, STONE: 207, SLOW: 211, PIERCE: TOWERS.PIERCE.range, PEA: TOWERS.PEA.range, STARFRUIT: TOWERS.STARFRUIT.range, POPCORN: TOWERS.POPCORN.range },
     sortieScale: 1.8,
     // 首夜让轻怪能越过出口，按夜数平滑收紧增幅，防止后期密集波的血量叠加过高。首领不使用此表。
     healthByDay: [[1, 1.30], [12, 1.10], [30, 1.07], [60, 1.03]] as readonly (readonly [number, number])[],

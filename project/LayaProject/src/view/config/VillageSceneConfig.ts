@@ -1,7 +1,5 @@
 import { PADS } from "../../game/GameConfig";
 import { STRAIGHT_PADS } from "../../config/StraightRoadConfig";
-import { PATROL } from "../../config/PatrolConfig";
-import { PATROL_BOOTH_FRAME } from "../BuildingLayout";
 export interface GroundPoint {
     x: number;
     y: number;
@@ -77,8 +75,8 @@ function prop(id: string, frame: string, left: number, top: number, size: number
     const x = left + size / 2, y = top + size * 15 / 16;
     return { id, frame, x, y, size, footprint: { left: x - baseWidth / 2, top: y - baseDepth, right: x + baseWidth / 2, bottom: y } };
 }
-/** 西侧靠城墙的淡紫儿之家，与村委会相对。 */
-export const PATROL_PROP = "building:patrol";
+/** 左上草坪保留原屋脚的排版锚点，供花草和旧战斗的步行起点使用，不创建建筑或占地。 */
+export const PATROL_YARD = "yard:west";
 /** 东侧靠城墙的村委会，与厂房前后分列。 */
 export const HERO_COMMITTEE_PROP = "building:hero-committee";
 /** 东侧第二排为制衣厂，工位沿厂门前沿摆放。 */
@@ -86,9 +84,9 @@ export const FACTORY_PROP = "building:factory";
 export const HOUSE_PROP = "building:house-a";
 export const FACTORY_FRAME = "motion_factory_body";
 export const HERO_COMMITTEE_FRAME = "hero_committee";
-/** 原地图机位下四座房屋的可见高度。短屏按这一高度算屋檐净空。 */
+/** 原地图三座房屋和左侧草坪的基准高度。短屏按这一高度算屋檐净空。 */
 export const VILLAGE_BUILDING_HEIGHTS: Record<string, number> = {
-    [PATROL_PROP]: 123, [HERO_COMMITTEE_PROP]: 113,
+    [PATROL_YARD]: 123, [HERO_COMMITTEE_PROP]: 113,
     [HOUSE_PROP]: 131, [FACTORY_PROP]: 126
 };
 /** 由定稿局部图的透明边换算到地图逻辑像素，挂点相对房身左上角。 */
@@ -110,7 +108,7 @@ export const STRAIGHT_VILLAGE_BUILDINGS = {
     scaleGrowth: 1.25,
     // 确认稿的前后排剪影。前排放大受原有屋檐净空限制，占地和步行站点仍使用原尺寸。
     depth: { far: .88, near: 1.10 },
-    x: { [PATROL_PROP]: 112, [HOUSE_PROP]: 108, [HERO_COMMITTEE_PROP]: 598, [FACTORY_PROP]: 600 },
+    x: { [PATROL_YARD]: 112, [HOUSE_PROP]: 108, [HERO_COMMITTEE_PROP]: 598, [FACTORY_PROP]: 600 },
     // 左排只需留出底栏净空，右排额外要预留工人离开门槛的足点。
     frontGap: { [HOUSE_PROP]: 8, [FACTORY_PROP]: FACTORY_YARD.doorClearance + 1 },
     // 当两座放大屋身无法放进短屏高度时，先收紧装饰留白，保留可见间隙。
@@ -122,7 +120,7 @@ export const STRAIGHT_VILLAGE_BUILDINGS = {
 export const STAGGERED_VILLAGE_BUILDINGS = {
     maxScale: 1.36,
     sites: [
-        { id: PATROL_PROP, x: 117, depth: .40, scale: .86 },
+        { id: PATROL_YARD, x: 117, depth: .40, scale: .86 },
         { id: HERO_COMMITTEE_PROP, x: 586, depth: .50, scale: .96 },
         { id: HOUSE_PROP, x: 115, depth: .85, scale: 1.06 },
         { id: FACTORY_PROP, x: 602, depth: 1, scale: 1.15 }
@@ -132,7 +130,11 @@ export const STAGGERED_VILLAGE_BUILDINGS = {
  * 前景点缀贴墙放置，叶冠搭过墙基。横向留出门阶、制衣工人出门线和中央踏石。
  */
 export const VILLAGE_YARD_DECOR = [
-    { frame: "yard_stones", house: PATROL_PROP, x: -48, y: 4, width: 32 },
+    { frame: "yard_daisies", house: PATROL_YARD, x: -56, y: -48, width: 58 },
+    { frame: "yard_gold_blooms", house: PATROL_YARD, x: -22, y: -43, width: 53 },
+    { frame: "yard_sprig", house: PATROL_YARD, x: 12, y: -38, width: 19 },
+    { frame: "yard_factory_pink", house: PATROL_YARD, x: -76, y: -37, width: 35 },
+    { frame: "yard_sprig", house: PATROL_YARD, x: 51, y: 6, width: 22 },
     { frame: "yard_gold_blooms", house: HOUSE_PROP, x: 38, y: 3, width: 48 },
     { frame: "yard_gold_blooms", house: HERO_COMMITTEE_PROP, x: 16, y: 3, width: 38 },
     { frame: "yard_daisies", house: FACTORY_PROP, x: -5, y: 5, width: 36 },
@@ -155,8 +157,6 @@ export const VILLAGE_PROPS: VillageProp[] = [
     // 左下佟楼画布从 107 到 124；维持参考脚点 (170, 1017)，同步扩大底座占地。
     prop(HOUSE_PROP, "motion_house_body", 108, 900.75, 124, 112, 34),
     prop(FACTORY_PROP, FACTORY_FRAME, 477, 877.375, 150, 130, 25),
-    // 地图左上房屋与出击、回屋用同一个参考足点。
-    prop(PATROL_PROP, PATROL_BOOTH_FRAME, PATROL.spin.house.x - 69, PATROL.spin.house.y - 129.375, 138, 95, 32),
     prop(HERO_COMMITTEE_PROP, HERO_COMMITTEE_FRAME, 465.5, 806.8125, 125, 91, 24),
     VILLAGE_GATE,
     ...TOWER_DISPLAY_PADS.map(towerProp)

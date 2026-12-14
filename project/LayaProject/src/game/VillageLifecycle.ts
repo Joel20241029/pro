@@ -6,6 +6,7 @@ import { nextSex, travelerDue } from "./Population";
 import { person, capacity, nightVictoryReward } from "./VillageQueries";
 import { autoAssignJobs, autoAssignNightDuties } from "./VillageJobs";
 import { requireRule, newId, earnCoins } from "./VillageStateOps";
+import { convertRapidCards } from "./PatrolSkills";
 import { resolveHeroVictory } from "./HeroCollection";
 /** 客满的定期来访已按原规则抽人并记入间隔，只把无法接纳的待办换成清晨消息。 */
 export function summarizeFullHouseVisit(s: GameState) {
@@ -14,7 +15,7 @@ export function summarizeFullHouseVisit(s: GameState) {
     s.summary += "有旅人经过，村中客满。";
 }
 
-export function finishNight(s: GameState, gate: number, operators: (string | null)[], liveTowers?: GameState["towers"]) {
+export function finishNight(s: GameState, gate: number, operators: (string | null)[], liveTowers?: GameState["towers"], collected?: number) {
     requireRule(s.phase === "NIGHT" && s.night, "本场防守已经结算");
     s.gate = gate;
     s.towers.forEach((t, i) => {
@@ -26,10 +27,11 @@ export function finishNight(s: GameState, gate: number, operators: (string | nul
         s.phase = "GAME_OVER";
         s.wave = null;
         s.night = null;
+        convertRapidCards(s);
         s.summary = `守住 ${s.completed} 波，传承至第 ${s.stats.generation} 代，迎来 ${s.stats.births} 个孩子，${s.stats.retirees} 位村民荣休。`;
         return;
     }
-    if (s.night.reward) earnCoins(s, nightVictoryReward(s, gate).total);
+    if (s.night.reward) earnCoins(s, nightVictoryReward(s, gate, collected).total);
     s.factory = { ...s.factory, batches: 0, earned: 0, elapsedMs: 0 };
     const world = new SeededRandom(s.rng.world);
     // 只递减入夜时已经在养老的人，新荣休者从下一夜开始计时，失败夜已在上方返回。
@@ -67,10 +69,12 @@ export function finishNight(s: GameState, gate: number, operators: (string | nul
     s.stats.retirees += retired.length;
     s.legacy.retirees += retired.length;
     s.completed++;
+    if (s.wave?.special) s.lastSpecialDay = s.day;
     s.day++;
     s.phase = "DAWN";
     s.wave = null;
     s.night = null;
+    convertRapidCards(s);
     s.legacy.bestNight = Math.max(s.legacy.bestNight, s.completed);
     s.choices = [];
     if (travelerDue(s, capacity(s))) {

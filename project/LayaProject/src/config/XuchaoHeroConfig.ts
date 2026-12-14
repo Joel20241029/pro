@@ -44,8 +44,6 @@ export const XUCHAO = {
     summon: {
         // 只用于 V4 战场指令，编队、战报和存档仍使用徐超的英雄身份。
         actorId: "Companion:telang", name: "特浪·普", spritePrefix: "hero_telang", damage: 48,
-        // 守夜实显尺寸按徐超站姿定标。用户确认原 120% 再等比放大 1.3 倍。
-        heightScale: 1.56,
         // 旧夜使用开战即召唤的模拟时长。
         spawnSeconds: 1.2, walkSpeed: 155, offset: 28, leash: 270,
         // 战场停稳后展示 2 个实际秒。演出时拉开两人脚点，避免同一排的立绘互相遮住。

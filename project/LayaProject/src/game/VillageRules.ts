@@ -36,10 +36,10 @@ import { songLeiRecruitmentReason } from "./HeroSortie";
 import { GameState, HeroChoice, ownsTowerAmmo, isElder, isWorkingAdult, Job, nightReturnPoint, Person } from "./GameState";
 import { spendHeroCards } from "./HeroCollection";
 import { drawCardBatch } from "./CardDraw";
-import { patrolSkillStars, patrolStarCardCost, selectedPatrolMode } from "./PatrolSkills";
+import { patrolSkillStars, patrolStarCardCost } from "./PatrolSkills";
 import { heroAttackAt, heroAvailable, heroLevelForNight, heroUpgradeQuote, selectedHeroes, validHeroTeam, xuchaoSummonAttackAt } from "./HeroTeam";
 import { SeededRandom } from "./SeededRandom";
-import { generateWave } from "./WaveGenerator";
+import { planVillageNight } from "./WaveGenerator";
 import { gateCapacity, gateRepairQuote, sewingSlots, repairCost, residentialCost, residentialUpgradeReason, upgradeCost, upgradeUnavailableReason } from "./Growth";
 import { nextSex } from "./Population";
 import { dailyGiftAvailable } from "./DailyRation";
@@ -78,9 +78,6 @@ export type Command = {
 } | {
     type: "BUILD";
     kind: "HOUSE" | "FACTORY" | "GATE";
-} | {
-    type: "PATROL_MODE";
-    mode: PatrolMode;
 } | {
     type: "PATROL_UPGRADE";
 } | {
@@ -160,7 +157,7 @@ export function applyCommand(s: GameState, c: Command) {
     if (c.type === "FINALIZE") {
         requireRule(s.phase === "DAWN" && !s.choices.length, "请先完成清晨事项");
         autoAssignNightDuties(s);
-        s.wave = generateWave(s);
+        s.wave = planVillageNight(s);
         s.phase = "DAY";
         return;
     }
@@ -329,11 +326,6 @@ export function applyCommand(s: GameState, c: Command) {
             }
             break;
         }
-        case "PATROL_MODE":
-            requireRule(c.mode === PATROL_MODE.spin || c.mode === PATROL_MODE.rapid, "未知的淡紫儿打法");
-            requireRule(patrolSkillStars(s, c.mode) > 0, "请先抽到这项技能");
-            s.patrol.mode = c.mode;
-            break;
         case "PATROL_SKILL_UPGRADE": {
             const reason = patrolSkillUpgradeReason(s, c.mode);
             requireRule(reason === null, reason!);
@@ -464,15 +456,12 @@ export function applyCommand(s: GameState, c: Command) {
             }
             if (heroes.includes(ZHAO.actorId)) s.night.zhaoReturn = ZHAO_OUTLET_RETURN;
             if (s.tactics.extraSlots) s.night.extraSlots = s.tactics.extraSlots.slice();
-            const patrolMode = selectedPatrolMode(s);
-            s.night.patrolSkillStars = patrolMode ? patrolSkillStars(s, patrolMode) : 0;
-            if (patrolMode && s.night.patrolSkillStars > 0) {
+            s.night.patrolSkillStars = patrolSkillStars(s, PATROL_MODE.spin);
+            if (s.night.patrolSkillStars > 0) {
                 s.night.patrolSquad = true;
-                s.night.patrolMode = patrolMode;
-                if (s.night.patrolMode === PATROL_MODE.spin) {
-                    s.night.patrolSpin = true;
-                    s.night.patrolSpinEntry = PATROL_SPIN_FAST_TWIN;
-                }
+                s.night.patrolMode = PATROL_MODE.spin;
+                s.night.patrolSpin = true;
+                s.night.patrolSpinEntry = PATROL_SPIN_FAST_TWIN;
             }
             if (s.night.patrolSpin && s.patrol.rationReady) {
                 s.night.patrolRation = true;
@@ -489,7 +478,7 @@ export function applyCommand(s: GameState, c: Command) {
             requireRule(false, "当前操作已停用");
     }
     if (s.openingGuide && !s.openingGuide.complete && !s.heroCards?.starter &&
-        selectedHeroes(s).length > 0 && selectedPatrolMode(s) && s.tactics.equipped) s.openingGuide.complete = true;
+        selectedHeroes(s).length > 0 && patrolSkillStars(s, PATROL_MODE.spin) > 0 && s.tactics.equipped) s.openingGuide.complete = true;
     if ((c.type === "JOB" && c.job === "SEWING" && !c.replace) || c.type === "BIRTH" || c.type === "BUILD")
         autoAssignJobs(s);
     if (c.type === "TOWER")

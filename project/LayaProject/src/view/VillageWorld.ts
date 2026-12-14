@@ -26,7 +26,8 @@ import { spiced } from "../game/ErnanSortie";
 import { ZhaoVisuals, zhaoLiftPose } from "./ZhaoVisuals";
 import { HeroSkillEffects } from "./HeroSkillEffects";
 import { CombatPresentation } from "./CombatPresentation";
-import { EnemyVisuals, enemyImpactLift, lizardActionPose } from "./EnemyVisuals";
+import { specialTicks } from "../game/SpecialWave";
+import { EnemyVisuals, enemyDisplayScale, enemyImpactLift, lizardActionPose } from "./EnemyVisuals";
 import { actionHintsBlocked, villageBuildingActionHints } from "./ActionHints";
 import { EssenceFeedback, GameSession } from "../game/GameSession";
 import { LIANG_ESSENCE } from "../config/ShopConfig";
@@ -70,7 +71,7 @@ import { GateShieldEffects } from "./GateShieldEffects";
 import { WorldInteraction, WorldItem } from "./WorldInteraction";
 import { ProjectileVisuals } from "./ProjectileVisuals";
 import { PATROL_ACTOR_HEIGHT, PatrolVisuals } from "./PatrolVisuals";
-import { COMMITTEE_FLAG, COMMITTEE_FLAGPOLE, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, RESIDENT_ART_DEPTH, RESIDENT_ART_SCALE } from "./config/VillageSceneConfig";
+import { COMMITTEE_FLAG, COMMITTEE_FLAGPOLE, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, RESIDENT_ART_DEPTH, RESIDENT_ART_SCALE } from "./config/VillageSceneConfig";
 import { PATROL } from "../config/PatrolConfig";
 import { TimedBlastVisuals } from "./TimedBlastVisuals";
 import { HeroVisuals } from "./HeroVisuals";
@@ -92,7 +93,7 @@ const DELIVERY_SPEECH = {
     lines: ["村东头，还有一单。", "门口就好，我不歇脚。", "这单算村里建设费。", "汤没洒，我先走了。"]
 } as const;
 // 守夜及最后击飞期间收起日间生产设施，给淡紫儿留出操作空间；建筑状态和占地仍由原系统维护。
-const DAY_ONLY_PROPS = new Set([HOUSE_PROP, FACTORY_PROP, HERO_COMMITTEE_PROP, PATROL_PROP]);
+const DAY_ONLY_PROPS = new Set([HOUSE_PROP, FACTORY_PROP, HERO_COMMITTEE_PROP]);
 /** 旋甩操作区的逻辑像素。牌面下方为手势或进度留位，避开角色热区与底栏。 */
 const PATROL_CONTROL = { width: 288, height: 76, face: 50, footGap: 26, footerGap: 16, meter: 144 } as const;
 /** 地图、人物、建筑与战斗表现的唯一所有者。视觉时钟不推进 GameSession/业务随机数。 */
@@ -125,6 +126,11 @@ export class VillageWorld {
     private actorShadows: Laya.Sprite[] = [];
     private qualityRings: { plane: Laya.Sprite; disc: Laya.Sprite }[] = [];
     private enemyVisuals: EnemyVisuals[] = [];
+    private retreatAge = 0;
+    get specialRetreat() {
+        const b = this.game.presentationBattle;
+        return b?.special?.id === "HOLD" && b.outcome === "WIN" && this.retreatAge < 1;
+    }
     private hearts: Laya.Sprite[] = [];
     private props: WorldItem[] = [];
     private readonly yardDecor: WorldItem[];
@@ -195,10 +201,10 @@ export class VillageWorld {
         this.deliveryVisuals.hasImpact || this.zhaoVisuals.hasImpact || this.ernanVisuals.hasImpact || this.zhaiyiVisuals.hasImpact ||
         this.erbaiVisuals.hasImpact || this.xuchaoVisuals.hasImpact || this.mingboVisuals.hasImpact || this.maguochengVisuals.hasImpact || this.handaVisuals.hasImpact; }
     get hasEnemyDeaths() { return this.feedback.deaths.size > 0; }
-    get hasProjectiles() { return this.projectiles.poses.length > 0; }
+    get hasProjectiles() { return this.projectiles.poses.length > 0 || this.feedback.popcornBursts.length > 0; }
     constructor(private game: GameSession, private art: SpriteFrames, private ui: UiWidgets, private layout: GameLayout,
         houseClicked: (name: string, visual: BuildingVisuals) => void, personClicked: (id: string) => void, private playDefeat?: () => void,
-        patrolClicked?: () => void, committeeClicked?: (heroId?: string) => void, factoryClicked?: () => void) {
+        committeeClicked?: (heroId?: string) => void, factoryClicked?: () => void) {
         this.world.name = "VillageWorld";
         this.rage = new TowerRageEffects(this.world, art);
         this.shield = new GateShieldEffects(this.world);
@@ -252,11 +258,6 @@ export class VillageWorld {
                 badge.visible = false;
                 this.buildingBadges.set(p.id, badge);
             }
-            if (p.id === PATROL_PROP) {
-                node.visible = false;
-                node.hitArea = new Laya.Rectangle(0, 0, p.size, p.size);
-                clickNodes.push(node);
-            }
             if (HOUSE_TIP_NAMES[p.id]) {
                 node.hitArea = new Laya.Rectangle();
                 clickNodes.push(node);
@@ -307,7 +308,7 @@ export class VillageWorld {
         this.patrolCharge.name = "PatrolSpinGesture";
         this.patrolCharge.mouseEnabled = false;
         plate.visible = plate.mouseEnabled = false;
-        this.interaction.bind(clickNodes, this.ui, houseClicked, personClicked, patrolClicked, committeeClicked, factoryClicked, node => {
+        this.interaction.bind(clickNodes, this.ui, houseClicked, personClicked, committeeClicked, factoryClicked, node => {
             this.hideSpeech();
             this.heroTip.hide();
             this.deliveryTip.show(DELIVERY_SCOOTER_TIP.text, () => ({ node, bounds: node.hitArea as Laya.Rectangle }));
@@ -509,6 +510,8 @@ export class VillageWorld {
         const s = this.game.state;
         const advancing = !this.game.pauses.size;
         const daylight = s?.phase === "DAY" || s?.phase === "DAWN";
+        if (this.game.battle) this.retreatAge = 0;
+        else if (advancing && this.specialRetreat) this.retreatAge += Math.min(RULE.frameCap, delta);
         const presentationRate = !daylight && this.game.presentationBattle?.fixedMovement ? NIGHT_PACE.presentationRate : 1;
         const visualTime = Math.min(RULE.frameCap, Math.max(0, delta)) * presentationRate * (this.game.patrolAiming ? PATROL.spin.aimSpeedRatio : 1);
         if (advancing) {
@@ -645,9 +648,6 @@ export class VillageWorld {
             item.node.visible = !!s && !battleScene;
             if (item.node.visible) depth.push(item);
         }
-        const booth = this.props.find(item => item.id === PATROL_PROP)!;
-        booth.node.visible = !!s && !battleScene;
-        booth.node.mouseEnabled = booth.node.visible && s?.phase === "DAY" && !panelOpen;
         const spin = battle?.patrol?.spin, countdown = this.patrolCountdown;
         countdown.visible = !!spin?.countdownEntry && !battle?.outcome && !panelOpen && !this.game.pauses.size &&
             (!spin.canGather || this.game.patrolDragReady);
@@ -657,17 +657,20 @@ export class VillageWorld {
             const seconds = Math.max(1, Math.ceil(wait / this.game.battleSpeed));
             const aiming = this.game.patrolAiming && this.patrolVisuals.hasLaunchPreview;
             const ready = spin.canGather && !aiming, charging = !spin.canGather && !spin.flying;
-            const readyHint = spin.solo ? "按住村民，向下拉" : "按住任一人，向下拉";
-            const caption = spin.flying ? "飞行中" : aiming ? "松手发射" : ready ? readyHint : `准备中 · ${seconds} 秒`;
+            const teachThrow = ready && !this.game.hasLaunchedPatrol;
+            const readyHint = !teachThrow ? "淡紫儿就绪" : spin.solo ? "按住村民，向下拉" : "按住任一人，向下拉";
+            const caption = spin.flying ? "飞行中" : aiming ? "瞄准后松手发射" : ready ? readyHint : `准备中 · ${seconds} 秒`;
             if (this.patrolStatus.text !== caption) this.patrolStatus.text = caption;
             const progress = Math.max(0, 1 - wait / battle.patrol!.stats.seconds);
             const notch = charging ? Math.round(progress * control.meter) : 0;
-            const key = `${ready}:${charging}:${notch}`;
+            // 与首次成功发射共用设备记录，取消瞄准不算完成。箭头只在操作牌下沿轻跳。
+            this.patrolCharge.y = control.face + (teachThrow ? 3 - 3 * Math.cos(this.sceneSeconds * 7) : 0);
+            const key = `${teachThrow}:${charging}:${notch}`;
             if (this.patrolChargeKey !== key) {
                 this.patrolChargeKey = key;
                 const g = this.patrolCharge.graphics;
                 g.clear();
-                if (ready) {
+                if (teachThrow) {
                     g.drawLines(0, 0, [-11, 9, 0, 19, 11, 9], C.outline, 7);
                     g.drawLines(0, 0, [-11, 8, 0, 18, 11, 8], C.cream, 4);
                 } else if (charging) {
@@ -712,10 +715,6 @@ export class VillageWorld {
             if (p.id === HERO_COMMITTEE_PROP || p.id === FACTORY_PROP) p.node.mouseEnabled = s.phase === "DAY" && !panelOpen;
             let kind: BuildingLook | null = null, level = 0, damaged = false, facing = 1;
             let flag: TowerFlag | undefined;
-            if (p.id === PATROL_PROP && p.node.visible) {
-                kind = "PATROL";
-                level = s.patrol.level;
-            }
             if (p.id === "building:gate") {
                 damaged = (battle ? battle.effectiveGate : s.gate) / gateCapacity(s) < .35;
                 kind = "GATE";
@@ -749,7 +748,7 @@ export class VillageWorld {
             }
             const badge = this.buildingBadges.get(p.id), hints = this.buildingHints;
             const pending = p.id === HOUSE_PROP ? hints?.house : p.id === FACTORY_PROP ? hints?.factory
-                : p.id === PATROL_PROP ? hints?.patrol : hints?.committee;
+                : hints?.committee;
             if (badge && pending && p.node.visible && s.phase === "DAY" && !panelOpen) {
                 const body = p.visual?.bodyRegion();
                 const owner = body?.node ?? p.node;
@@ -774,7 +773,7 @@ export class VillageWorld {
                 p.visual!.updateAttack(presentation, Number(p.id.split(":")[1]), this.feedback.shots.keys(), this.feedback.presentationTick * RULE.step,
                     y => this.layout.worldY(y), (x, y) => battleScreenX(this.layout, x, y));
         this.projectiles.update(presentation, this.layout, this.scene.pads, index => this.props.find(p => p.id === `tower:${index}`)!.visual!.launchPoint(), this.feedback,
-            enemy => enemyImpactLift(this.art, enemy, enemyAction(enemy)),
+            enemy => enemyImpactLift(this.art, enemy, enemyAction(enemy)) * enemyDisplayScale(enemy, presentation?.special?.id),
             this.scene.perspective ? this.scene.towerScales : undefined);
         if (this.feedback.takeDefeatCue() && !this.game.pauses.size) this.playDefeat?.();
         this.freshBuildingVillage = false;
@@ -890,14 +889,21 @@ export class VillageWorld {
             }
         }
         if (presentation && this.art.ready("night")) {
+            const groupAge = presentation.groupAge;
             const mindTime = presentation.mindLocked ? presentation.tick * RULE.step : undefined;
-            const living = presentation.outcome ? presentation.enemies.filter(enemy =>
+            const leaving = this.specialRetreat;
+            const living = presentation.outcome && !leaving ? presentation.enemies.filter(enemy =>
                 this.feedback.patrolImpactAge(enemy.seq) !== undefined || this.feedback.blastScatter(enemy.seq, this.layout)) : presentation.enemies;
             const visibleEnemies = [...living.map(enemy => ({ enemy, mindTime })),
                 ...Array.from(this.feedback.deaths.values(), ({ enemy }) => ({ enemy, mindTime: undefined as number | undefined }))];
             this.reserveEnemies(visibleEnemies.length);
             visibleEnemies.forEach(({ enemy: e, mindTime }, i) => {
-                const n = this.enemies[i], at = enemyPoint(e);
+                const n = this.enemies[i], fleeing = leaving && e.hp > 0;
+                const at = fleeing ? enemyPoint({ ...e, progress: Math.max(0, e.progress - this.retreatAge * presentation.road.length) }) : enemyPoint(e);
+                const size = enemyDisplayScale(e, presentation.special?.id);
+                const tossed = e.knockedAt === undefined ? 1 : Math.min(1, (presentation.tick-e.knockedAt)/specialTicks(.5));
+                const bounce = e.generation && presentation.tick-e.born < specialTicks(.32)
+                    ? 32*Math.sin(Math.PI*(presentation.tick-e.born)/specialTicks(.32)) : 0;
                 const screen = projectBattlePoint(this.layout, at), y = screen.y;
                 const verticalScale = this.layout.worldY(at.y + 1) - y;
                 const ahead = enemyPoint({ ...e, progress: e.progress + 1 });
@@ -913,18 +919,21 @@ export class VillageWorld {
                 } : undefined;
                 n.visible = true;
                 n.name = `enemy:${e.seq}`;
-                this.enemyVisuals[i].draw(e.kind, e.appearanceSeed, e.walkDistance, mirror,
-                    this.feedback.flashing(e.seq), this.feedback.deathPose(e.seq), this.feedback.hitShake(e.seq), mindTime,
+                this.enemyVisuals[i].draw(e.kind, e.appearanceSeed, e.walkDistance + (fleeing ? this.retreatAge * presentation.road.length : 0), fleeing ? !mirror : mirror,
+                    this.feedback.flashing(e.seq) || !!e.raging && presentation.tick % 18 < 7, this.feedback.deathPose(e.seq), this.feedback.hitShake(e.seq), mindTime,
                     e.hp > 0 && presentation.isPoisoned(e.seq),
                     e.hp > 0 && e.slowTicks > 0 && this.feedback.okraSlowed(e.seq),
                     this.feedback.patrolImpactAge(e.seq), carried ? carried.air : e.hp > 0 && e.zhaoLift ?
                         zhaoLiftPose(e, presentation.tick - 1, this.layout) : scatterAir ?
-                            { ...scatterAir, degrees: mirror ? -scatterAir.degrees : scatterAir.degrees } : this.feedback.patrolAir(e.seq),
+                            { ...scatterAir, degrees: mirror ? -scatterAir.degrees : scatterAir.degrees } : tossed < 1 ? { lift: 72 * Math.sin(tossed*Math.PI), degrees: 360 * tossed } :
+                            bounce ? { lift: bounce, degrees: 0 } : this.feedback.patrolAir(e.seq),
                     heroImpact?.delivery || heroImpact?.electric ? undefined : heroImpact?.age,
                     electric.paralyzed || electric.age !== undefined ? electric : undefined, e.hp > 0 && spiced(e, presentation.tick), zhaiyi,
                     e.hp > 0 && deliveryEnemySlow(e, presentation.tick) > (e.slowTicks > 0 ? e.slow : 0),
-                    this.feedback.spiceFlashAge(e.seq), battleActorScale(this.layout, at.y), enemyAction(e),
-                    this.feedback.starfruitImpactAge(e.seq), e.hp > 0 && presentation.tick < (e.maguochengStunnedUntil ?? 0));
+                    this.feedback.spiceFlashAge(e.seq), battleActorScale(this.layout, at.y) * size, enemyAction(e),
+                    this.feedback.starfruitImpactAge(e.seq), e.hp > 0 && presentation.tick < (e.maguochengStunnedUntil ?? 0),
+                    e.hp > 0 && e.groupStartHp !== undefined ? groupAge : undefined, this.feedback.popcornMark(e), presentation.special ? e : undefined);
+                if (fleeing) n.alpha = Math.max(0, 1 - this.retreatAge);
                 const recoil = this.feedback.patrolRecoil(e.seq, verticalScale);
                 if (carried) n.pos(carried.x, carried.y);
                 else n.pos(screen.x + (scatter?.x ?? ((recoil?.x ?? 0) + (heroImpact?.x ?? 0))),
@@ -937,6 +946,7 @@ export class VillageWorld {
             if (!presentation.outcome && presentation.starfruitWheels.length)
                 depth.push(...this.projectileVisuals.drawStarfruit(presentation, this.layout, this.world));
             this.projectileVisuals.draw(this.projectiles.poses);
+            if (this.feedback.popcornBursts.length) this.projectileVisuals.drawPopcorn(this.feedback, presentation, this.layout);
         }
         let shadowIndex = 0;
         this.people.forEach(actor => { if (actor.visible) {
@@ -957,7 +967,7 @@ export class VillageWorld {
         const shieldDepth = this.shield.update(battle, { node: gate.node, visual: gate.visual! }, this.layout, events);
         const presentedSpin = presentation?.patrol?.spin;
         // 旧夜仍用原房门坐标投影行进路线，战斗画面上的房屋统一隐藏。
-        const legacyBooth = presentedSpin && !presentedSpin.countdownEntry ? booth.node : undefined;
+        const legacyBooth = presentedSpin && !presentedSpin.countdownEntry ? this.scene.legacyBooth : undefined;
         const patrolDepth = this.patrolVisuals.update(presentation, this.layout, events, this.feedback.time, panelOpen, legacyBooth);
         const dayHero = s.phase === "DAY" && !battleScene;
         const heroDepth = this.heroVisuals.update(presentation, this.layout, events, this.feedback.time, dayHero && heroAvailable(s, HERO.actorId), !this.residentCuesBlocked);

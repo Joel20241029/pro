@@ -1,3 +1,4 @@
+import { drawSpecial, specialWave } from "./SpecialWave";
 import { appearanceSeed, APPEARANCE_DOMAIN } from "./EnemySeed";
 import { BOSS_INTERVAL_NIGHTS, BOSS_ROTATION } from "../config/EnemyConfig";
 import { PATROL } from "../config/PatrolConfig";
@@ -6,6 +7,13 @@ import { ENEMIES, EnemyKind } from "./GameConfig";
 import { GameState, Wave } from "./GameState";
 import { SeededRandom } from "./SeededRandom";
 import { burstArrivalTick, waveArrivalTick, waveDifficulty } from "./WaveDifficulty";
+/** 只有正式清晨排期参加特殊抽签。试战和定向跳波仍要得到指定的普通编队。 */
+export function planVillageNight(s: GameState): Wave {
+    const special = drawSpecial(s);
+    const normal = generateWave(s);
+    return special ? { ...normal, ...specialWave(s.day, special, waveDifficulty(s.day, CURRENT_WAVE_RHYTHM)) } : normal;
+}
+
 export function generateWave(s: GameState, rhythm: WaveRhythm = CURRENT_WAVE_RHYTHM): Wave {
     const rng = new SeededRandom(s.rng.world);
     const difficulty = waveDifficulty(s.day, rhythm);
@@ -65,7 +73,7 @@ function timeWave(planned: readonly Pick<Wave["entries"][number], "kind" | "appe
 export function refreshPlannedWave(s: GameState) {
     const wave = s.wave!;
     const rhythm = CURRENT_WAVE_RHYTHM;
-    if (wave.rhythm === rhythm) return;
+    if (wave.special || wave.rhythm === rhythm) return;
     s.wave = { ...wave, rhythm, ordinaryHealthPercent: WAVE_PROGRESSION.ordinaryHealthPercent,
         entries: timeWave(wave.entries, wave.affix, waveDifficulty(s.day, rhythm)) };
 }

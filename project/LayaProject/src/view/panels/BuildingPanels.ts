@@ -2,9 +2,6 @@ import { FACTORY_NAME, nightPace } from "../../config/RuleConfig";
 import { isPaidAmmo, STARTER_AMMO, TOWER_AMMO, TOWER_BUILD_COINS } from "../../config/DefenseConfig";
 import { ammoRemaining } from "../../game/AmmoSupply";
 import { towerStats } from "../../game/TowerStats";
-import { selectedPatrolMode } from "../../game/PatrolSkills";
-import { patrolCost } from "../../game/PatrolRules";
-import { PATROL } from "../../config/PatrolConfig";
 import { HERO } from "../../config/HeroConfig";
 import { capacity, person } from "../../game/VillageRules";
 import { replacementOperators } from "../../game/VillageJobs";
@@ -12,7 +9,7 @@ import { GameState, ownsTowerAmmo } from "../../game/GameState";
 import { RULE, TowerKind } from "../../game/GameConfig";
 import { gateCapacity, gateRepairQuote, repairCost, residentialCost, residentialUpgradeReason, upgradeCost, upgradeUnavailableReason } from "../../game/Growth";
 import { C, UI } from "../UiTheme";
-import { GATE_CLOSED_FRAME, PATROL_BOOTH_FRAME } from "../BuildingLayout";
+import { GATE_CLOSED_FRAME } from "../BuildingLayout";
 import { FACTORY_FRAME, HERO_COMMITTEE_FRAME } from "../config/VillageSceneConfig";
 import { HUD } from "../config/HudConfig";
 import { ScrollList } from "../ScrollList";
@@ -87,13 +84,6 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
                 action: () => ctx.confirmSpend({ title: "升级城门", actionText: "确认升级",
                     coins: gateCost.coins, showBadge: true }, () => ctx.send({ type: "BUILD", kind: "GATE" })) }
         ];
-        const level = s.patrol.level, mode = selectedPatrolMode(s);
-        entries.unshift({
-            id: "PATROL", icon: PATROL_BOOTH_FRAME,
-            title: `${PATROL.building} · ${amount(level)} 级`,
-            effect: mode ? `已选用 · ${PATROL[mode].name}` : "尚未学会技能",
-            cost: patrolCost(s), reason: null, verb: "去查看", action: () => ctx.open({ type: "patrol", back: p })
-        });
         entries.unshift({ id: "HERO_COMMITTEE", icon: HERO_COMMITTEE_FRAME, title: HERO.committeeName,
             effect: "查看和安排英雄", cost: null, reason: null, verb: "去查看",
             action: () => ctx.open({ type: "heroCommittee", back: p }) });
@@ -128,10 +118,9 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
                 action: () => confirmRepair(true)
             } : undefined;
             const cell = ctx.ui.buildRow(rows.content, i * step, row.icon, row.title, row.effect, s, row.cost, row.reason, row.action, row.verb, fullRepair);
-            if (row.id === "PATROL") cell.name = "PatrolConstructionCard";
             if (hints[row.id as keyof typeof hints]) {
                 const hint = fullRepair ? (fullRepair.enabled ? "RepairFullActionHint" : "RepairActionHint")
-                    : row.id === "PATROL" ? "PatrolActionDot" : "BuildActionHint";
+                    : "BuildActionHint";
                 ctx.ui.cellActionBadge(cell, hint);
             }
         });

@@ -1,3 +1,4 @@
+import { SPECIAL } from "../config/SpecialNightConfig";
 import { ZHOUBO } from "../config/ZhouboHeroConfig";
 import { BATTLE_LOOT, battleLootItem } from "../config/BattleLootConfig";
 import { CHICKEN_STREAK } from "../config/ChickenStreakConfig";
@@ -30,6 +31,7 @@ import { claimDailyTask } from "./DailyTaskState";
 import { creditTaskCommand, creditTaskVictory, dailyTasksNeedRefresh, generateDailyTasks, prepareDailyTasks } from "./DailyTasks";
 import { playLaohu } from "./Laohu521";
 import type { RoadPoint } from "./BattleRoad";
+import { convertRapidCards } from "./PatrolSkills";
 import { PATROL } from "../config/PatrolConfig";
 import { adaptTemporaryTestWave, grantTestHero, grantTestHeroes, grantTestSkills, grantTestSystems, prepareBossTrial, prepareTestOpening, setTestWave,
     TEST_COIN_AMOUNTS, TEST_SYSTEM_WAVE, TEST_WAVES, type TestAction } from "./TestTools";
@@ -43,7 +45,7 @@ const DAILY_TASK_FRAME = { milliseconds: 4, steps: 96 } as const;
 /** 动作引导在与按钮对应的村务提交成功后结束。查看、取消和保存重试不写完成。 */
 const GUIDE_COMMANDS: Partial<Record<Command["type"], GuideTrack>> = {
     NIGHT: "nightAction", TOWER: "buildAction", UPGRADE: "buildAction", FAMILY: "marriageAction",
-    BIRTH: "birthAction", JOB: "workerAction", OPERATOR: "workerAction", PATROL_SKILL_UPGRADE: "starAction",
+    BIRTH: "birthAction", JOB: "workerAction", OPERATOR: "staffAction", PATROL_SKILL_UPGRADE: "starAction",
     TACTIC_EQUIP: "extraSlotAction"
 };
 export interface EssenceFeedback { person: string; nights: number; }
@@ -78,6 +80,8 @@ export class GameSession {
     get error() { return this.currentError; }
     set error(value: string) { this.currentError = value; if (value) this.errorRevision++; }
     changed = () => {}; private accumulator = 0;
+    /** 开场只消耗前台时间，不进战斗步、重演和预演。 */
+    specialIntroLeft = 0;
     /** 保存成功时决定复用旧战斗、从战前快照重来，或按常规换场。保存重试使用同一模式。 */
     private battleSaveMode: boolean | "RESTART_NIGHT" | "AMMO_SPEND" = false;
     /** 供表现层识别已保存的新村；同 run 的纯净开局也递增，普通进度保存不递增。 */
@@ -268,6 +272,7 @@ export class GameSession {
             this.battle = s.phase === "NIGHT" ? new BattleSimulation(s, this.taskCombat ?? undefined,
                 this.testEntryEnabled && this.testGateInvulnerable,
                 this.testEntryEnabled && this.temporaryTest?.zhouboTransform === true) : null; this.accumulator = 0;
+            this.specialIntroLeft = this.battle?.special ? SPECIAL.intro : 0;
         }
         this.battleSaveMode = false;
         if (s.phase === "DAWN" && s.choices.length === 0) { this.command({ type: "FINALIZE" }); return; }
@@ -359,7 +364,7 @@ export class GameSession {
             prepareDailyTasks(next, date);
             next.gate = Math.min(quote.maximum, state.gate + quote.perRepair);
             creditTaskCommand(state, next, { type: "REPAIR" }, date);
-            this.submit(next, false, undefined, { id, delta: -1, before: count }, undefined, "backpackAction");
+            this.submit(next, false, undefined, { id, delta: -1, before: count }, undefined, "gateKitAction");
         } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
     }
     useEssence(person: string) {
@@ -494,6 +499,7 @@ export class GameSession {
             if (next.lastTraveler !== null) next.lastTraveler = Math.max(1, next.lastTraveler + offset);
             for (const family of next.families)
                 if (family.lastBirth !== null) family.lastBirth = Math.max(0, family.lastBirth + offset);
+            if (offset < 0) delete next.lastSpecialDay;
             next.wave = generateWave(next);
         }
         prepareDailyTasks(next, this.taskDate);
@@ -647,6 +653,7 @@ export class GameSession {
         if (night.rewardDie !== undefined) next.rewardDie = night.rewardDie;
         next.night = null;
         next.phase = "DAY";
+        convertRapidCards(next);
         refreshPlannedWave(next);
         if (next.chickenStreak && next.chickenStreak.wins < next.chickenStreak.target) next.chickenStreak.failed = true;
         // SaveStore publishes the state only after the same candidate has committed, including retries.
@@ -660,7 +667,7 @@ export class GameSession {
     };
     show = () => { this.resume("BACKGROUND"); this.pause("WAIT_RESUME"); this.enter(); };
     get canRingBell() { return this.canCast(this.battle?.tactics[0]?.id); }
-    canCast(id?: string) { return this.state?.phase === "NIGHT" && id !== undefined && this.battle?.canCast(id) === true && !this.pauses.size && !this.saves.pending; }
+    canCast(id?: string) { return !this.specialIntroLeft && this.state?.phase === "NIGHT" && id !== undefined && this.battle?.canCast(id) === true && !this.pauses.size && !this.saves.pending; }
     get blastAiming() { return this.aimingBlastIn !== null && this.aimingBlastIn === this.battle && this.canCast(BLAST_TACTIC); }
     bell(id = this.battle?.tactics[0]?.id) {
         if (!this.canCast(id)) return;
@@ -672,7 +679,7 @@ export class GameSession {
     }
     get patrolRapidReady() {
         const battle = this.battle;
-        return !!battle?.patrol?.rapid?.ammo && !battle.outcome && !this.blastAiming &&
+        return !this.specialIntroLeft && !!battle?.patrol?.rapid?.ammo && !battle.outcome && !this.blastAiming &&
             !this.pauses.size && !this.saves.pending;
     }
     aimPatrolRapid(direction: RoadPoint, origin: RoadPoint = PATROL.rapid.origin, muzzleDistance: number = PATROL.rapid.muzzleDistance) {
@@ -689,7 +696,7 @@ export class GameSession {
     }
     get patrolDragReady() {
         const battle = this.battle;
-        return !!battle?.patrol?.spin?.canGather && !battle.outcome && !this.blastAiming &&
+        return !this.specialIntroLeft && !!battle?.patrol?.spin?.canGather && !battle.outcome && !this.blastAiming &&
             !this.pauses.size && !this.saves.pending;
     }
     setPatrolAiming(active: boolean) {
@@ -735,6 +742,10 @@ export class GameSession {
         const realDelta = Math.min(RULE.frameCap, Math.max(0, delta));
         if (this.pauses.size || !this.battle || this.battle.outcome) return;
         // 累积现实秒。打空弹仓可以在同一帧恢复战场常速，机关枪始终按实际经过的时间推进。
+        if (this.specialIntroLeft > 0) {
+            this.specialIntroLeft = Math.max(0, this.specialIntroLeft - realDelta);
+            return;
+        }
         this.accumulator += realDelta;
         for (let steps = 0; steps < RULE.maxSteps; steps++) {
             const realStep = RULE.step / this.battleSpeed;
@@ -805,7 +816,7 @@ export class GameSession {
                 lost += debit;
             }
         }
-        finishNight(next, battle.gate, battle.operators, battle.base.towers);
+        finishNight(next, battle.gate, battle.operators, battle.base.towers, battle.special?.coins);
         const streak = next.chickenStreak;
         if (streak && !streak.failed && streak.wins < streak.target) {
             if (battle.outcome === "LOSE") streak.failed = true;

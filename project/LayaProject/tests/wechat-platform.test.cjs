@@ -2,7 +2,7 @@ const { test } = require('node:test'), assert = require('node:assert/strict'), p
 const compiled = process.env.DAIDAI_TEST_BUILD;
 if (!compiled) throw new Error('Set DAIDAI_TEST_BUILD to the compiled project under Downloads');
 class Sprite {
-    constructor() { this.children = []; this.graphics = { clear() {}, drawRect() {}, drawLine() {}, drawRoundRect() {}, drawCircle() {}, drawLines() {}, drawEllipse() {} }; }
+    constructor() { this.children = []; this.graphics = { clear() {}, drawRect() {}, drawLine() {}, drawRoundRect() {}, drawCircle() {}, drawCurves() {}, drawLines() {}, drawEllipse() {} }; }
     pos(x, y) { this.x = x; this.y = y; return this; } size(width, height) { this.width = width; this.height = height; return this; }
     addChild(child) { this.children.push(child); child.parent = this; return child; }
     get displayedInStage() { return !!this.parent; }
@@ -29,7 +29,7 @@ function fakeButton(parent, text, x, y, width, action, color, height) { const bu
 const renderSamples = new Map();
 class Texture2D { constructor() { throw new Error('ranking must not create a texture'); } }
 class OpenDataContextView extends Sprite { constructor() { super(); throw new Error('ranking must not use Laya open data view'); } }
-global.Laya = { Text: { SHRINK: 'shrink' }, ColorFilter: class { gray() { return this; } }, Texture2D, TextureFormat: { R8G8B8A8: 1 }, SpriteUtils: { getTransformRelativeToWindow: () => ({ x: 0, y: 0, scaleX: 1, scaleY: 1 }) }, LayaGL: { textureContext: { setTextureSubImageData() { throw Error("ranking must not upload pixels"); } } }, Sprite, OpenDataContextView, Script: class {}, regClass: () => target => target, timer: { unscaledDelta: 0, once(delay, owner, fn) { renderSamples.set(owner, () => fn.call(owner)); }, clearAll(owner) { renderSamples.delete(owner); } }, Event: { CLICK: 'click' } };
+global.Laya = { Rectangle: class {}, Text: { SHRINK: 'shrink' }, ColorFilter: class { gray() { return this; } }, Texture2D, TextureFormat: { R8G8B8A8: 1 }, SpriteUtils: { getTransformRelativeToWindow: () => ({ x: 0, y: 0, scaleX: 1, scaleY: 1 }) }, LayaGL: { textureContext: { setTextureSubImageData() { throw Error("ranking must not upload pixels"); } } }, Sprite, OpenDataContextView, Script: class {}, regClass: () => target => target, timer: { unscaledDelta: 0, once(delay, owner, fn) { renderSamples.set(owner, () => fn.call(owner)); }, clearAll(owner) { renderSamples.delete(owner); } }, Event: { CLICK: 'click' } };
 const { WechatPlatform } = require(path.join(compiled, 'platform/WechatPlatform.js'));
 const { Main } = require(path.join(compiled, 'Main.js'));
 const { GameView } = require(path.join(compiled, 'view/GameView.js'));
@@ -135,7 +135,7 @@ function gameView(session, platform) {
     const ui = { image(parent,id,x,y,w,h=w) { return parent.addChild(new Sprite().pos(x,y).size(w,h)); },
         iconValue(parent,id,value,x,y,w,h){const group=parent.addChild(new Sprite().pos(x,y).size(w,h)); group.text=value; return group.addChild(new Sprite().size(h-6,h-6));},
         actionBadge(button, name) { const dot = (button.getChildByName('buttonFace') || button).addChild(new Sprite()); dot.name = name; return dot; },
-        buttonIcon() {}, label: () => ({}), glyphInk: text => ({ center: (text.height || 0) / 2 }), button: fakeButton,
+        buttonIcon() {}, patrolPair() {}, label: () => ({}), glyphInk: text => ({ center: (text.height || 0) / 2 }), button: fakeButton,
         centerButton: require(path.join(compiled, 'view/UiWidgets.js')).UiWidgets.prototype.centerButton, bindClick() {} };
     const panels = new GamePanels(session, art, platform, ui, overlay, layout, () => view.refresh(), { ready: () => true });
     panels.modal = (title, sub, close, size = {width:668,height:860}) => {

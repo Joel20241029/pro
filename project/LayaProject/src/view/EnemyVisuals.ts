@@ -1,23 +1,23 @@
+import { SPECIAL, type SpecialId } from "../config/SpecialNightConfig";
 import { FEEDBACK, SHARED_HIT, TOWER_HIT_DRAW_WIDTH } from "./config/FeedbackConfig";
 import { Enemy } from "../game/BattleSimulation";
-import { EnemyKind } from "../config/EnemyConfig";
+import { enemyArt, LIZARD_CHARGE, type EnemyKind } from "../config/EnemyConfig";
 import { drawTintedFrame, SpriteFrames } from "./SpriteFrames";
 import { ENEMY_LOOKS, type EnemyArtKind } from "./config/EnemyVisualConfig";
 import { SPICED_TOWER_FLASH } from "./CombatPresentation";
-import { DRAGON_POISON } from "../config/TacticConfig";
+import { DRAGON_POISON, GROUP_CHAT, MIND_LOCK_TACTIC, tacticDefinition } from "../config/TacticConfig";
 import { drawUiGlyph } from "./UiGlyphs";
 import { WORLD_ART } from "./config/WorldArtConfig";
-import { LIZARD_CHARGE } from "../config/EnemyConfig";
 import { RULE } from "../config/RuleConfig";
-/** 留诊只摆动身体，脚底阴影、受击点与头顶的状态符号保留同一地图锚点。 */
-const MIND_VISUAL = { sway: 2.5, cycle: .55, markSize: 24, violet: "#6739a2", light: "#f3dcff" } as const;
+/** 罚站用战技冰晶，摇摆节奏仍按战斗时钟。图标只在池位首次显示时挂载。 */
+const MIND_VISUAL = { sway: 2.5, cycle: .55, frame: tacticDefinition(MIND_LOCK_TACTIC).icon } as const;
 /** 主闪电从怪物头侧劈向躯干。电弧和主脉在同一逻辑画布内绘制。 */
-const ELECTRIC_VISUAL = { markSize: 24, fill: "#4c3274", outline: "#c0a9ff", core: "#fff8d9" } as const;
+const ELECTRIC_VISUAL = { fill: "#4c3274", outline: "#c0a9ff", core: "#fff8d9" } as const;
 /** 眩晕用直径24的紫色旋涡，和计分金星、闪电麻痹分开辨识。 */
-const SLAM_STUN_MARK = { radius: 12, fill: "#654398", outline: "#ebd7ff", swirl: "#fff0dc",
+const SLAM_STUN_MARK = { fill: "#654398", outline: "#ebd7ff", swirl: "#fff0dc",
     path: [1, 1, 3, 0, 2, -3, -1, -4, -4, -2, -5, 1, -3, 5, 1, 7, 6, 5, 8, 1, 7, -4, 3, -8, -3, -8] } as const;
 /** 下砸压血的头标沿用原怪物状态栏尺寸。臭雾改在足点表现。 */
-const ZHAIYI_STATUS = { radius: 11, weakness: "#633c32", arrow: "#ffd1a0" } as const;
+const ZHAIYI_STATUS = { weakness: "#633c32", arrow: "#ffd1a0" } as const;
 const ELECTRIC_BOLT = [-14, -38, 12, -22, -4, -13, 10, -2, -11, 23] as const;
 const ELECTRIC_BRANCHES = [
     [12, -22, 25, -17, 17, -10, 28, -1],
@@ -36,13 +36,19 @@ export function lizardActionPose(art: SpriteFrames, enemy: Enemy, tick: number, 
 export type EnemyActionPose = { body?: string; dash?: boolean; art?: EnemyArtKind; bodyShift?: number };
 /** 少量贴地砂尘只跟随冲锋动作，坐标为现行96单位怪物画布。 */
 const LIZARD_DUST = { fill: "rgba(248,206,136,.66)", shadow: "rgba(192,129,56,.36)", gap: 34, lift: 8, trailLift: 53 } as const;
-export function enemyImpactLift(art: SpriteFrames, enemy: Enemy, action?: EnemyActionPose): number {
-    const kind = action?.art ?? enemy.kind;
+/** 怪物身体、初次命中和弹花弧线使用同一特殊波缩放，避免巨怪的挂粒从身体中间弹开。 */
+export function enemyDisplayScale(e: Enemy, special?: SpecialId) {
+    return e.giant ? SPECIAL.giant.scale * (.76 + .24 * Math.max(0, e.hp) / e.maxHp) :
+        e.generation !== undefined ? SPECIAL.split.size[e.generation] : e.guide ? 1.5 :
+        e.champion || special === "TOUR" ? 1.19 : 1;
+}
+export function enemyImpactLift(art: SpriteFrames, enemy: Enemy, action?: EnemyActionPose, contactRatio = BODY_CONTACT_RATIO): number {
+    const kind = action?.art ?? enemyArt(enemy.kind);
     const definition = art.enemyLayouts[kind];
     const scale = ENEMY_LOOKS[kind].size / definition.canvas;
     const index = Math.floor(enemy.walkDistance / (definition.stride * scale) * definition.frames.length) % definition.frames.length;
     const frame = definition.frames[index], bounds = art.contentBounds(action?.body ?? frame.body);
-    const bodyY = frame.y + (bounds.trimOffset.y + bounds.rect.h * BODY_CONTACT_RATIO) * definition.canvas / bounds.sourceSize.h;
+    const bodyY = frame.y + (bounds.trimOffset.y + bounds.rect.h * contactRatio) * definition.canvas / bounds.sourceSize.h;
     return (definition.foot.y - bodyY) * scale;
 }
 /** 一个敌人一个复用容器；阴影和帧序列共用源画布、脚底与父变换。
@@ -52,7 +58,13 @@ export class EnemyVisuals {
     private key = "";
     private body = new Laya.Sprite();
     private mark?: Laya.Sprite;
+    private guest?: Laya.Sprite;
+    private guestBadge = "";
+    private kernel?: Laya.Sprite;
+    private kernelLift = 0;
     private poisonMark?: Laya.Sprite;
+    private groupMark?: Laya.Sprite;
+    private groupBurst?: Laya.Sprite;
     private okraSlowMark?: Laya.Sprite;
     private patrolImpact?: Laya.Sprite;
     private heroImpact?: Laya.Sprite;
@@ -64,6 +76,7 @@ export class EnemyVisuals {
     private stenchPuff?: Laya.Sprite;
     private weaknessMark?: Laya.Sprite;
     private statusHead?: Laya.Point;
+    private readonly activeMarks: Laya.Sprite[] = [];
     private electricImpact?: Laya.Sprite;
     private lizardDust?: Laya.Sprite;
     constructor(readonly node: Laya.Sprite, private art: SpriteFrames) {
@@ -71,8 +84,8 @@ export class EnemyVisuals {
         node.addChild(this.body);
     }
     draw(kind: EnemyKind, seed: number, walkDistance: number, mirror: boolean, flashing = false, death?: { scaleY: number; alpha: number }, shake = 0, mindTime?: number, poisoned = false, okraSlowed = false, patrolImpactAge?: number, patrolAir?: { lift: number; degrees: number; ceiling?: { nominal: number; space: number } }, heroImpactAge?: number, electric?: { paralyzed: boolean; age?: number }, spiced = false,
-        zhaiyi?: { stenchTime?: number; weakened: boolean }, deliverySlow = false, spiceFlashAge?: number, depthScale = 1, action?: EnemyActionPose, starfruitImpactAge?: number, slamStunned = false) {
-        const artKind = action?.art ?? kind;
+        zhaiyi?: { stenchTime?: number; weakened: boolean }, deliverySlow = false, spiceFlashAge?: number, depthScale = 1, action?: EnemyActionPose, starfruitImpactAge?: number, slamStunned = false, groupAge?: number, popcorn?: { age: number; hot: boolean }, guest?: Enemy) {
+        const artKind = action?.art ?? enemyArt(kind);
         const definition = this.art.enemyLayouts[artKind], look = ENEMY_LOOKS[artKind];
         if (!definition) throw new Error("未声明的怪物布局：" + kind);
         const baseScale = look.size / definition.canvas, scale = baseScale * depthScale;
@@ -107,12 +120,14 @@ export class EnemyVisuals {
             }
         } else if (this.lizardDust) this.lizardDust.visible = false;
         const stenchTime = death ? undefined : zhaiyi?.stenchTime, weakened = !death && zhaiyi?.weakened === true;
-        const zhaiyiCount = Number(weakened);
-        const statusCount = Number(mindTime !== undefined) + Number(okraSlowed) + Number(poisoned) + Number(electric?.paralyzed === true) + Number(spiced) + zhaiyiCount + Number(slamStunned);
-        const statusStep = FEEDBACK.enemyStatus.spacing / (mirror ? -scale : scale);
-        const bounds = statusCount || patrolImpactAge !== undefined || patrolAir ||
-            heroImpactAge !== undefined || electric?.age !== undefined || spiceFlashAge !== undefined
-            ? this.art.contentBounds(frame.body) : null;
+        const inGroup = groupAge !== undefined && !death;
+        const badge = !guest || death ? "" : guest.guide ? "guide" : guest.champion ? "champion" : guest.escorted ? "escorted" :
+            guest.bag !== undefined ? "bag" + guest.bag : "";
+        const hasStatus = !!badge || !!popcorn || mindTime !== undefined || okraSlowed || poisoned || inGroup ||
+            electric?.paralyzed || spiced || weakened || slamStunned;
+        const bounds = hasStatus || patrolImpactAge !== undefined || patrolAir ||
+            heroImpactAge !== undefined || starfruitImpactAge !== undefined || electric?.age !== undefined || spiceFlashAge !== undefined
+            ? this.art.contentBounds(action?.body ?? frame.body) : null;
         const spriteUnit = bounds ? canvas / bounds.sourceSize.h : 0;
         const headY = frame.y + (bounds ? bounds.trimOffset.y * spriteUnit : 0);
         const impactY = headY + (bounds ? bounds.rect.h * BODY_CONTACT_RATIO * spriteUnit : 0);
@@ -135,11 +150,6 @@ export class EnemyVisuals {
             this.body.pos(bodyShift, 0);
             this.body.rotation = 0;
         }
-        // 击飞时把身体变换后的头点投到父容器，状态图标保持正立。
-        const statusHead = patrolAir && zhaiyiCount
-            ? this.body.toParentPoint((this.statusHead ??= new Laya.Point()).setTo(definition.foot.x, headY)) : null;
-        const statusX = (statusHead?.x ?? definition.foot.x) - (statusCount - 1) * statusStep / 2;
-        const statusY = (statusHead?.y ?? headY) - FEEDBACK.enemyStatus.lift / scale;
         if (!death && deliverySlow && !patrolAir) {
             if (!this.deliveryTracks) {
                 const tracks = this.deliveryTracks = new Laya.Sprite();
@@ -153,19 +163,50 @@ export class EnemyVisuals {
             this.deliveryTracks.pos(definition.foot.x, definition.foot.y);
             this.deliveryTracks.scale(1 / scale, 1 / scale);
         } else if (this.deliveryTracks) this.deliveryTracks.visible = false;
+        const style = FEEDBACK.enemyStatus, marks = this.activeMarks;
+        marks.length = 0;
+        let groupZoom = 1, groupLift = 0;
+        if (inGroup) {
+            const { size, flashScale, popSeconds, peak, lift } = FEEDBACK.groupMark;
+            if (!this.groupMark) {
+                this.groupMark = new Laya.Sprite();
+                this.groupMark.name = "GroupChatMark";
+                this.groupMark.mouseEnabled = false;
+                this.groupMark.size(size, size).pivot(size / 2, size / 2);
+                // 光圈和四个闪点只画一次，节点复用时只更新透明度和缩放。
+                const burst = this.groupBurst = this.groupMark.addChild(new Laya.Sprite());
+                burst.pos(size / 2, size / 2);
+                burst.mouseEnabled = false;
+                burst.graphics.drawCircle(0, 0, 20, null, "#158456", 4);
+                burst.graphics.drawCircle(0, 0, 20, null, "#d9ff9a", 2.6);
+                for (const [x, y] of [[-21, -15], [20, -16], [21, 14], [-20, 16]])
+                    burst.graphics.drawPoly(x, y, [0,-5, 1.5,-1.5, 4,0, 1.5,1.5, 0,5, -1.5,1.5, -4,0, -1.5,-1.5], "#fff8aa", "#248457", 1);
+                drawUiGlyph(this.groupMark, GROUP_CHAT.icon, size, size);
+                // 入群光圈在其余状态图标下方扩散，避免挡住已有标记。
+                this.node.addChildAt(this.groupMark, this.node.getChildIndex(this.body) + 1);
+            }
+            const t = Math.min(1, groupAge / popSeconds);
+            const pop = Math.sin(Math.PI * (1 - (1 - t) ** 3));
+            groupZoom = t < 1 ? 1 + (peak - 1) * pop : flashing ? flashScale : 1;
+            groupLift = lift * pop;
+            const burst = this.groupBurst!;
+            burst.visible = t < 1;
+            if (burst.visible) {
+                const radius = (.70 + 1.65 * (1 - (1 - t) ** 2)) / groupZoom;
+                burst.scale(radius, radius);
+                burst.alpha = 1 - t * t;
+            }
+            marks.push(this.groupMark);
+        } else if (this.groupMark) this.groupMark.visible = false;
         if (mindTime !== undefined) {
             if (!this.mark) {
                 this.mark = new Laya.Sprite();
                 this.mark.name = "MindLockMark"; this.mark.mouseEnabled = false;
-                const g = this.mark.graphics;
-                g.drawCircle(0, 0, MIND_VISUAL.markSize / 2, MIND_VISUAL.violet, MIND_VISUAL.light, 1.5);
-                g.drawCurves(0, 0, [1, 4, -6, 4, -5, -2, -3, -7, 3, -6, 8, -3, 4, 2, 0, 4, -1, 0, 0, -2, 2, -1], MIND_VISUAL.light, 1.8);
-                this.mark.size(MIND_VISUAL.markSize, MIND_VISUAL.markSize);
+                this.art.applyFrame(this.mark, MIND_VISUAL.frame, style.size);
+                this.mark.pivot(style.size / 2, this.mark.height / 2);
                 this.node.addChild(this.mark);
             }
-            this.mark.visible = true;
-            this.mark.pos(statusX, statusY);
-            this.mark.scale((mirror ? -1 : 1) / scale, 1 / scale);
+            marks.push(this.mark);
             this.mark.rotation = Math.sin(phase) * 12;
         } else if (this.mark) this.mark.visible = false;
         if (okraSlowed) {
@@ -173,15 +214,13 @@ export class EnemyVisuals {
                 this.okraSlowMark = new Laya.Sprite();
                 this.okraSlowMark.name = "OkraSlowMark";
                 this.okraSlowMark.mouseEnabled = false;
-                const { size, alpha, frame } = FEEDBACK.okraSlowMark;
-                this.art.applyFrame(this.okraSlowMark, frame, size);
-                this.okraSlowMark.pivot(size / 2, this.okraSlowMark.height / 2);
+                const { alpha, frame } = FEEDBACK.okraSlowMark;
+                this.art.applyFrame(this.okraSlowMark, frame, style.size);
+                this.okraSlowMark.pivot(style.size / 2, this.okraSlowMark.height / 2);
                 this.okraSlowMark.alpha = alpha;
                 this.node.addChild(this.okraSlowMark);
             }
-            this.okraSlowMark.visible = true;
-            this.okraSlowMark.pos(statusX + Number(mindTime !== undefined) * statusStep, statusY);
-            this.okraSlowMark.scale((mirror ? -1 : 1) / scale, 1 / scale);
+            marks.push(this.okraSlowMark);
         } else if (this.okraSlowMark) this.okraSlowMark.visible = false;
         if (poisoned) {
             const { size } = FEEDBACK.poisonMark;
@@ -189,56 +228,121 @@ export class EnemyVisuals {
                 this.poisonMark = new Laya.Sprite();
                 this.poisonMark.name = "DragonPoisonMark";
                 this.poisonMark.mouseEnabled = false;
-                this.poisonMark.pivot(size / 2, size);
+                this.poisonMark.size(size, size).pivot(size / 2, size / 2);
                 drawUiGlyph(this.poisonMark, DRAGON_POISON.icon, size, size);
                 this.node.addChild(this.poisonMark);
             }
-            this.poisonMark.visible = true;
-            this.poisonMark.pos(statusX + (Number(mindTime !== undefined) + Number(okraSlowed)) * statusStep, statusY + size / 2 / scale);
-            this.poisonMark.scale((mirror ? -1 : 1) / scale, 1 / scale);
+            marks.push(this.poisonMark);
         } else if (this.poisonMark) this.poisonMark.visible = false;
         if (electric?.paralyzed) {
             if (!this.paralysisMark) {
                 const mark = this.paralysisMark = new Laya.Sprite();
                 mark.name = "ParalysisMark";
                 mark.mouseEnabled = false;
-                mark.graphics.drawCircle(0, 0, ELECTRIC_VISUAL.markSize / 2, ELECTRIC_VISUAL.fill, ELECTRIC_VISUAL.outline, 1.5);
+                mark.size(style.size, style.size);
+                mark.graphics.drawCircle(0, 0, style.size / 2, ELECTRIC_VISUAL.fill, ELECTRIC_VISUAL.outline, 1.5);
                 mark.graphics.drawPoly(0, 0, [1, -9, -6, 1, -1, 1, -3, 9, 7, -2, 2, -2, 4, -9], ELECTRIC_VISUAL.core);
                 this.node.addChild(mark);
             }
-            this.paralysisMark.visible = true;
-            this.paralysisMark.pos(statusX + (statusCount - 1 - Number(spiced) - zhaiyiCount - Number(slamStunned)) * statusStep, statusY);
-            this.paralysisMark.scale((mirror ? -1 : 1) / scale, 1 / scale);
+            marks.push(this.paralysisMark);
         } else if (this.paralysisMark) this.paralysisMark.visible = false;
-        if (slamStunned) {
-            if (!this.slamStunMark) {
-                const mark = this.slamStunMark = new Laya.Sprite();
-                mark.name = "MaguochengStunMark";
-                mark.mouseEnabled = false;
-                const { radius, fill, outline, swirl, path } = SLAM_STUN_MARK;
-                mark.graphics.drawCircle(0, 0, radius, fill, outline, 1.5);
-                mark.graphics.drawLines(0, 0, [...path], swirl, 2);
-                this.node.addChild(mark);
-            }
-            this.slamStunMark.visible = true;
-            this.slamStunMark.pos(statusX + (statusCount - 1) * statusStep, statusY);
-            this.slamStunMark.scale((mirror ? -1 : 1) / scale, 1 / scale);
-        } else if (this.slamStunMark) this.slamStunMark.visible = false;
         if (spiced) {
             if (!this.spiceMark) {
                 const mark = this.spiceMark = new Laya.Sprite();
                 mark.name = "ErnanSpiceMark";
                 mark.mouseEnabled = false;
-                mark.graphics.drawCircle(0, 0, 11, "#fff0d0", "#a96e4c", 1);
-                mark.graphics.drawLines(0, 0, [4, -4, 6, -7, 8, -6], "#42713b", 2);
-                mark.graphics.drawPoly(0, 0, [4, -5, 6, -2, 4, 2, 0, 5, -7, 6, -3, 2, 0, 1, 1, -3],
-                    "#db4833", "#943526", 1);
+                this.art.applyFrame(mark, style.spiceFrame, style.size);
+                mark.pivot(style.size / 2, mark.height / 2);
                 this.node.addChild(mark);
             }
-            this.spiceMark.visible = true;
-            this.spiceMark.pos(statusX + (statusCount - 1 - zhaiyiCount - Number(slamStunned)) * statusStep, statusY);
-            this.spiceMark.scale((mirror ? -1 : 1) / scale, 1 / scale);
+            marks.push(this.spiceMark);
         } else if (this.spiceMark) this.spiceMark.visible = false;
+        if (weakened) {
+            if (!this.weaknessMark) {
+                const mark = this.weaknessMark = new Laya.Sprite();
+                mark.name = "ZhaiyiWeaknessMark";
+                mark.mouseEnabled = false;
+                mark.size(style.size, style.size);
+                mark.graphics.drawCircle(0, 0, style.size / 2, ZHAIYI_STATUS.weakness, ZHAIYI_STATUS.arrow, 1.5);
+                mark.graphics.drawLines(0, 0, [0, -6, 0, 5, -5, 0, 0, 5, 5, 0], ZHAIYI_STATUS.arrow, 2);
+                this.node.addChild(mark);
+            }
+            marks.push(this.weaknessMark);
+        } else if (this.weaknessMark) this.weaknessMark.visible = false;
+        if (slamStunned) {
+            if (!this.slamStunMark) {
+                const mark = this.slamStunMark = new Laya.Sprite();
+                mark.name = "MaguochengStunMark";
+                mark.mouseEnabled = false;
+                const { fill, outline, swirl, path } = SLAM_STUN_MARK;
+                mark.size(style.size, style.size);
+                mark.graphics.drawCircle(0, 0, style.size / 2, fill, outline, 1.5);
+                mark.graphics.drawLines(0, 0, [...path], swirl, 2);
+                this.node.addChild(mark);
+            }
+            marks.push(this.slamStunMark);
+        } else if (this.slamStunMark) this.slamStunMark.visible = false;
+        if (popcorn && popcorn.age >= FEEDBACK.contactSeconds) {
+            if (!this.kernel) {
+                this.kernel = this.node.addChild(new Laya.Sprite());
+                this.kernel.mouseEnabled = false;
+                this.kernel.name = "PopcornKernel";
+            }
+            const { hot, age } = popcorn, rise = Math.min(1, Math.max(0, age - FEEDBACK.contactSeconds) / .24);
+            const size = (hot ? 38 : 32) + Math.sin(rise * Math.PI) * 8 + (hot ? 2 * Math.sin(age * 22) : 0);
+            this.art.applyFrame(this.kernel, hot ? "fx_popcorn_hot" : "fx_tower_popcorn", size);
+            const spark = this.kernel.graphics;
+            spark.clear();
+            if (hot) {
+                for (let j = 0; j < 3; j++) {
+                    const a = j * Math.PI * 2 / 3 + age * 3;
+                    const x = size / 2 + 23 * Math.cos(a), y = size / 2 + 22 * Math.sin(a);
+                    const r = 3 + Math.sin(age * 15 + j);
+                    spark.drawPoly(x, y, [0,-r, 1,-1, r,0, 1,1, 0,r, -1,1, -r,0, -1,-1], "#fffcdc", "#ec8f17", 1);
+                }
+            }
+            this.kernelLift = 9 * Math.sin(rise * Math.PI) - 50 * (1 - rise) ** 3;
+            this.kernel.rotation = hot ? 14 * Math.sin(age * 50) : 10 * Math.cos(age * 14);
+            marks.push(this.kernel);
+        } else if (this.kernel) this.kernel.visible = false;
+        if (badge) {
+            const mark = this.guest ??= this.node.addChild(new Laya.Sprite());
+            mark.visible = true;
+            if (badge !== this.guestBadge) {
+                this.guestBadge = badge;
+                const size = badge === "guide" ? 39 : badge === "bag0" || badge === "escorted" ? 23 : 32;
+                mark.name = "SpecialMark:" + badge;
+                mark.size(size,size).pivot(size/2,size/2); mark.mouseEnabled = false;
+                const g = mark.graphics;
+                g.clear();
+                const dark = "#532b29", gold = "#ffda58";
+                if (badge === "guide") {
+                    g.drawLine(7,2,7,38,dark,6); g.drawLine(7,2,7,38,gold,2);
+                    g.drawPoly(7,4,[0,0,30,4,22,12,30,21,0,18],"#fa5142",dark,2);
+                    g.drawCircle(18,14,4,gold);
+                } else if (badge === "champion") {
+                    g.drawPoly(1,3,[0,3,9,10,15,0,21,10,30,3,27,22,3,22],gold,dark,2);
+                    g.drawCircle(16,17,3,"#ff593a");
+                } else if (badge === "escorted") {
+                    g.drawPoly(1,1,[10,0,20,4,17,15,10,21,3,15,0,4],"#80cffa","#40416b",2);
+                    g.drawLine(11,5,11,16,"#fffbdc",3);
+                } else {
+                    const tint = ["#daa168","#d0e6ff","#ffcb22","#ff8651"][guest!.bag!];
+                    const r = size/2;
+                    g.drawPoly(r,1,[-r*.6,0,r*.6,0,r*.25,r*.55,-r*.25,r*.55],tint,dark,2);
+                    g.drawEllipse(r,r*1.22,r*.86,r*.7,tint,dark,2);
+                    g.drawCircle(r,r*1.22,r*.36,gold,dark,1);
+                    g.drawLine(r-2,r*1.22,r+2,r*1.22,dark,2);
+                }
+            }
+            marks.push(mark);
+        } else if (this.guest) this.guest.visible = false;
+        if (marks.length) {
+            // 只投影头点，图标本身不继承击飞旋转、左右翻转或远近缩放。
+            const head = patrolAir
+                ? this.body.toParentPoint((this.statusHead ??= new Laya.Point()).setTo(definition.foot.x, headY)) : null;
+            this.layoutMarks(head?.x ?? definition.foot.x, head?.y ?? headY, scale, mirror, groupZoom, groupLift);
+        }
         if (spiceFlashAge !== undefined && spiceFlashAge < SPICED_TOWER_FLASH) {
             if (!this.spiceFlash) {
                 const flash = this.spiceFlash = new Laya.Sprite();
@@ -271,19 +375,6 @@ export class EnemyVisuals {
             this.stenchPuff.scale(mirror ? -size : size, size);
             this.stenchPuff.alpha = .27 + .53 * Math.min(1, age / .17, (1 - age) / .43);
         } else if (this.stenchPuff) this.stenchPuff.visible = false;
-        if (weakened) {
-            if (!this.weaknessMark) {
-                const mark = this.weaknessMark = new Laya.Sprite();
-                mark.name = "ZhaiyiWeaknessMark";
-                mark.mouseEnabled = false;
-                mark.graphics.drawCircle(0, 0, ZHAIYI_STATUS.radius, ZHAIYI_STATUS.weakness, ZHAIYI_STATUS.arrow, 1.5);
-                mark.graphics.drawLines(0, 0, [0, -6, 0, 5, -5, 0, 0, 5, 5, 0], ZHAIYI_STATUS.arrow, 2);
-                this.node.addChild(mark);
-            }
-            this.weaknessMark.visible = true;
-            this.weaknessMark.pos(statusX + (statusCount - 1 - Number(slamStunned)) * statusStep, statusY);
-            this.weaknessMark.scale((mirror ? -1 : 1) / scale, 1 / scale);
-        } else if (this.weaknessMark) this.weaknessMark.visible = false;
         if (electric?.age !== undefined && electric.age < FEEDBACK.electricImpactSeconds) {
             if (!this.electricImpact) {
                 const impact = this.electricImpact = new Laya.Sprite();
@@ -350,4 +441,30 @@ export class EnemyVisuals {
         drawTintedFrame(this.body.graphics, this.art.get(frame.body), frame.x, frame.y, canvas, canvas, flashing ? FEEDBACK.flashColor : "#ffffff");
     }
 
+    /** 每种状态每帧至多入列一次。上排优先放会向上弹出的群标，按当帧宽度给邻标让位。 */
+    private layoutMarks(x: number, y: number, scale: number, mirror: boolean, groupZoom: number, groupLift: number) {
+        const marks = this.activeMarks, style = FEEDBACK.enemyStatus;
+        const upper = marks.length > style.singleRowLimit ? Math.floor(marks.length / 2) : 0;
+        const unitX = (mirror ? -1 : 1) / scale;
+        for (let first = 0; first < marks.length;) {
+            const end = first < upper ? upper : marks.length;
+            const rowY = style.lift + (first < upper ? style.rowStep : 0);
+            let width = (end - first - 1) * style.gap;
+            for (let i = first; i < end; i++) {
+                const mark = marks[i];
+                width += mark.width * (mark === this.groupMark ? groupZoom : 1);
+            }
+            let left = -width / 2;
+            for (let i = first; i < end; i++) {
+                const mark = marks[i], group = mark === this.groupMark;
+                const zoom = group ? groupZoom : 1;
+                const size = mark.width * zoom;
+                mark.visible = true;
+                mark.pos(x + (left + size / 2) * unitX, y - (rowY + (group ? groupLift : mark === this.kernel ? this.kernelLift : 0)) / scale);
+                mark.scale(unitX * zoom, zoom / scale);
+                left += size + style.gap;
+            }
+            first = end;
+        }
+    }
 }

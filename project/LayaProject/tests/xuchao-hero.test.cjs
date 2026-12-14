@@ -216,3 +216,39 @@ test('徐超新夜保存18点攻击，V3战场召唤存档保留旧伤害和强�
         assert(punches.slice(1).every((tick, i) => tick - punches[i] === gap));
     }
 });
+
+test('特浪·普预判双锤不消费吞噬流，空挥、首领、冷却和加速沿用命中规则', () => {
+    const { SeededRandom } = load('game/SeededRandom');
+    const boss = Object.keys(ENEMIES).find(k => ENEMIES[k].boss);
+    const road = roadFor(), at = road.pointAt(road.length - 75);
+    for (const mode of ['hit', 'miss', 'boss', 'cooldown', 'ready']) for (const buffed of [true, false]) {
+        for (let seed = 0; seed < 60; seed++) {
+            const caster = new XuchaoSortie(C.damage, { rules: XUCHAO_RULES, summonDamage: C.summon.damage }, road, seed, 25);
+            Object.assign(caster.summon.position, at);
+            const enemy = { seq: 1, kind: mode === 'boss' ? boss : 'enemy_raider', hp: 1000, maxHp: 1000 };
+            const target = { at: { ...at }, enemy };
+            const before = caster.devourRandom.state, control = new SeededRandom(before);
+            const tick = 100;
+            if (buffed) caster.buffUntil = tick + 80;
+            const hit = tick + Math.round(C.summon.windup / (buffed ? C.buff.speed : 1) / RULE.step);
+            if (mode === 'cooldown' || mode === 'ready') caster.devourReadyAt = hit + Number(mode === 'cooldown');
+            const slam = mode !== 'cooldown' && mode !== 'boss' && control.range(100) < XUCHAO_DEVOUR[XUCHAO_RULES].chance;
+            caster.startSummonStrike(tick, target);
+            assert.equal(caster.summonContactTick, hit);
+            assert.equal(caster.summonSlam, slam);
+            assert.equal(caster.devourRandom.state, before);
+            if (mode === 'miss') target.at.x += C.summon.reach + 1;
+            const result = caster.advanceSummon(hit, [target], { at });
+            assert.equal(caster.summon.motionSeconds, C.summon.windup);
+            if (mode === 'miss') {
+                assert.equal(result, null);
+                assert.equal(enemy.hp, 1000);
+                assert.equal(caster.devourRandom.state, before);
+            } else {
+                assert.equal(result.slam, slam);
+                assert.equal(result.swallowed, slam);
+                assert.equal(caster.devourRandom.state, control.state);
+            }
+        }
+    }
+});

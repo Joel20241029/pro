@@ -18,7 +18,8 @@ const hash = file => crypto.createHash('sha256').update(fs.readFileSync(file)).d
 const names = {
     base: Object.keys(read(path.join(root, 'source/3d/environment/manifest.json')).assets).sort(),
     characters: ['male', 'female', 'child', 'elder', 'baby'],
-    battle: read(path.join(root, 'source/3d/enemies/manifest.json')).assets.map(asset => asset.id).sort()
+    // 历史 3D 战斗包只保留粒子闭包。现役怪物从二维配方发布。
+    battle: []
 };
 const effects = { base: [], characters: ['elite_ring'], battle: ['hit_arrow', 'hit_stone', 'hit_ice', 'hit_gate'] };
 const sameSet = (a, b) => a.length === b.length && new Set(a).size === a.length && b.every(id => a.includes(id));
@@ -39,7 +40,7 @@ for (const bundle of Object.keys(names)) {
     write(path.join(work, 'native-dedup-' + bundle + '.json'), compacted);
     const models = data.models.map(({ id, file, height, clips }) => {
         if (!relative(file) || !files.includes(file) || !file.endsWith('.lh') || !(height > 0) || !Array.isArray(clips)) throw new Error('模型元信息不完整：' + id);
-        const expected = bundle === 'base' ? [] : bundle === 'battle' ? ['idle', 'walk'] : id === 'baby' ? ['idle'] : id === 'child' || id === 'elder' ? ['idle', 'walk'] : ['idle', 'walk', 'farm', 'chop', 'care'];
+        const expected = bundle === 'base' ? [] : id === 'baby' ? ['idle'] : id === 'child' || id === 'elder' ? ['idle', 'walk'] : ['idle', 'walk', 'farm', 'chop', 'care'];
         if (!sameSet(clips, expected)) throw new Error('模型动作集合不符：' + id);
         return { id, file, height, clips };
     });

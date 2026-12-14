@@ -53,6 +53,10 @@ function battle(game) {
 function win(game) {
     const simulation = battle(game);
     simulation.cursor = simulation.base.wave.entries.length;
+    // 跳过队列模拟胜利时仍须播完特殊开场，生存局须到达末步。
+    for (let i = 0; game.specialIntroLeft && i < 10; i++) game.update(.25);
+    assert.equal(game.specialIntroLeft, 0);
+    if (simulation.special?.id === 'HOLD') simulation.tick = require(path.join(process.env.DAIDAI_TEST_BUILD, 'game/SpecialBattle')).survivalTicks - 1;
     game.update(.1);
     assert.equal(simulation.outcome, 'WIN');
     if (game.state.phase === 'DAWN') game.command({ type: 'CHOOSE', value: 'decline' });

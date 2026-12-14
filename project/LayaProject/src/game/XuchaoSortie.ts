@@ -17,7 +17,7 @@ import { walkDirection, type WalkDirection } from "../view/VillagerAppearance";
 type Body = { position: RoadPoint; direction: WalkDirection; motion: "idle" | "walk" | "attack"; motionSeconds: number; walkDistance: number };
 type Windup = { start: number; hit: number; finish: number; seq: number; aim: RoadPoint; boost?: HeroAttackBoost };
 export type RoundWave = { origin: RoadPoint; aim: RoadPoint; seq: number; start: number; contact: number; boost?: HeroAttackBoost };
-export type XuchaoHit = { type: "xuchaoHit"; source: "wave" | "summon"; swallowed: boolean; at: RoadPoint;
+export type XuchaoHit = { type: "xuchaoHit"; source: "wave" | "summon"; swallowed: boolean; slam: boolean; at: RoadPoint;
     hurt: Enemy[]; tick: number; direction: WalkDirection };
 
 const footprint = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
@@ -37,7 +37,7 @@ export class XuchaoSortie {
     fieldReadyAt = 0;
     buffUntil = 0;
     private attack: Windup | null = null;
-    private summonAttack: Windup | null = null;
+    private summonAttack: (Windup & { slam: boolean }) | null = null;
     private summonReadyAt = 0;
     private devourReadyAt = 0;
     private summonAt?: number;
@@ -95,8 +95,9 @@ export class XuchaoSortie {
         return { x: at.x + direction * C.summon.fieldArrival.sideGap, y: at.y };
     }
 
-    /** 表现按此时刻校正当前一拳的接触格，避免快速出拳时用到下一击。 */
+    /** 只读当前挥锤的时刻与动作，强化和团队加速后仍以同一战斗步为准。 */
     get summonContactTick() { return this.summonAttack?.hit; }
+    get summonSlam() { return this.summonAttack?.slam === true; }
     spawnProgress(tick: number) {
         const start = this.rally ? this.summonAt : 0;
         const duration = this.rally ? this.arrivalTicks : ticks(C.summon.spawnSeconds);
@@ -187,26 +188,30 @@ export class XuchaoSortie {
     private advanceSummon(tick: number, targets: readonly HeroTarget[], order: FieldOrder, directed?: FieldOrder) {
         const attack = this.summonAttack;
         if (attack && tick < attack.finish) {
-            this.summon.motionSeconds = (tick - attack.start) / (attack.finish - attack.start) * C.summon.pose;
+            // 分开映射前摇与收锤，避免加速取整后提前砸地或跳过命中格。
+            this.summon.motionSeconds = tick < attack.hit
+                ? (tick - attack.start) / (attack.hit - attack.start) * C.summon.windup
+                : C.summon.windup + (tick - attack.hit) / (attack.finish - attack.hit) * (C.summon.pose - C.summon.windup);
             if (tick !== attack.hit) return null;
             const boost = attack.boost ?? BASE_HERO_COMBAT;
             const target = targets.find(t => t.enemy.seq === attack.seq && live(t, tick) &&
                 distance(this.summon.position, t.at) <= C.summon.reach * boost.range);
             if (!target) return null;
             const { enemy } = target;
-            // 已死目标不会二次计数。Boss 只结算普通拳击。
+            // 已死目标不会二次计数。首领只结算单锤。
             const devour = XUCHAO_DEVOUR[this.rules.rules];
-            const chance = this.skillClock ? HERO_SKILLS.xuchao.devourChance : devour.chance;
-            const devoured = !ENEMIES[enemy.kind].boss && tick >= this.devourReadyAt &&
-                this.devourRandom.range(100) < chance;
+            const devoured = this.rollDevour(enemy, tick, this.devourRandom);
+            attack.slam = devoured;
             if (devoured) {
+                // 直接吞掉是退场，不把剩余生命转成共享伤害。百分比旧规则仍按实际扣血计。
+                if (!this.percentDevour && enemy.groupStartHp !== undefined) enemy.groupStartHp -= enemy.hp;
                 enemy.hp = this.percentDevour
                     ? Math.max(0, enemy.hp - Math.floor(enemy.maxHp * HERO_SKILLS.xuchao.devourHpPercent / 100)) : 0;
                 this.devourReadyAt = tick + (this.skillClock ? this.skillClock(HERO_SKILLS.xuchao.devourCooldown) : ticks(devour.cooldown));
             } else {
                 enemy.hp -= this.summonPunchDamage(tick, boost);
             }
-            return this.feedback("summon", target, tick, devoured && !this.percentDevour);
+            return this.feedback("summon", target, tick, devoured);
         }
 
         this.summonAttack = null;
@@ -246,10 +251,18 @@ export class XuchaoSortie {
         return Math.floor(boostedHeroDamage(this.rules.summonDamage, boost) * (tick < this.buffUntil ? buffDamage : 1));
     }
 
+    private rollDevour(enemy: Enemy, tick: number, random: SeededRandom) {
+        const chance = this.skillClock ? HERO_SKILLS.xuchao.devourChance : XUCHAO_DEVOUR[this.rules.rules].chance;
+        return !ENEMIES[enemy.kind].boss && tick >= this.devourReadyAt && random.range(100) < chance;
+    }
+
     private startSummonStrike(tick: number, target: HeroTarget) {
         if (tick < this.summonReadyAt) return;
         const speed = this.summonAttackSpeed(tick);
-        this.summonAttack = this.start(this.summon, target, tick, C.summon.windup / speed, C.summon.pose / speed, target.at, this.teamBoost?.at(tick) ?? BASE_HERO_COMBAT);
+        const strike = this.start(this.summon, target, tick, C.summon.windup / speed, C.summon.pose / speed, target.at, this.teamBoost?.at(tick) ?? BASE_HERO_COMBAT);
+        // 用独立吞噬流的副本选起手画面。只有命中仍在范围内的活目标时才消费原流。
+        const slam = this.rollDevour(target.enemy, strike.hit, new SeededRandom(this.devourRandom.state));
+        this.summonAttack = { ...strike, slam };
         this.summonReadyAt = tick + ticks(C.summon.interval / speed);
     }
 
@@ -281,8 +294,9 @@ export class XuchaoSortie {
         body.motion = "walk";
     }
 
-    private feedback(source: XuchaoHit["source"], target: HeroTarget, tick: number, swallowed = false): XuchaoHit {
+    private feedback(source: XuchaoHit["source"], target: HeroTarget, tick: number, slam = false): XuchaoHit {
         const body = source === "wave" ? this.owner : this.summon;
-        return { type: "xuchaoHit", source, swallowed, at: { ...target.at }, hurt: [{ ...target.enemy }], tick, direction: body.direction };
+        return { type: "xuchaoHit", source, slam, swallowed: slam && !this.percentDevour,
+            at: { ...target.at }, hurt: [{ ...target.enemy }], tick, direction: body.direction };
     }
 }

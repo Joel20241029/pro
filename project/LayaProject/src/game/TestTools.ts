@@ -49,8 +49,7 @@ export function grantTestHeroes(s: GameState) {
 export function grantTestSkills(s: GameState) {
     s.tactics.learned = TACTICS.map(({ id }) => id);
     const collection = s.patrol.skillCards ??= newPatrolCollection(false);
-    for (const id of Object.values(PATROL_MODE))
-        collection.skills[id] ??= { stars: PATROL_SKILL_CARDS.initialStars, cards: 0 };
+    collection.skills.spin ??= { stars: PATROL_SKILL_CARDS.initialStars, cards: 0 };
     s.patrol.mode ??= PATROL_MODE.spin;
 }
 
@@ -63,6 +62,7 @@ export function grantTestSystems(s: GameState) {
     s.ammoLevels.PIERCE ??= 1;
     s.ammoLevels.PEA ??= 1;
     s.ammoLevels.STARFRUIT ??= 1;
+    s.ammoLevels.POPCORN ??= 1;
 }
 
 /** 只在明确准备试战时补齐开局。单独发放英雄或技能仍可保留首次抽卡流程。 */
@@ -96,6 +96,7 @@ export function setTestWave(s: GameState, day: number) {
     if (s.lastTraveler !== null) s.lastTraveler = Math.min(completed, Math.max(1, s.lastTraveler + offset)) || null;
     for (const f of s.families)
         if (f.lastBirth !== null) f.lastBirth = Math.max(0, f.lastBirth + offset);
+    if (offset < 0) delete s.lastSpecialDay;
     s.wave = generateWave(s);
 }
 

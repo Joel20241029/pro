@@ -44,6 +44,7 @@ export class GamePanels implements PanelContext {
         const previous = this.panel;
         if (previous === next) return;
         this.panel = next;
+        if (previous?.type === "patrol") delete previous.patrolPreview;
         if (previous?.type === "heroDraw") {
             delete previous.heroDrawMotion;
             delete previous.heroRevealedSerial;
@@ -147,6 +148,7 @@ export class GamePanels implements PanelContext {
         this.motion.relayout(layout, previous.height !== layout.height || previous.safeTop !== layout.safeTop || previous.safeBottom !== layout.safeBottom);
     }
     advance(seconds: number) {
+        this.current?.patrolPreview?.(seconds);
         return this.motion.advance(seconds, this.layout);
     }
     confirmSpend(details: SpendDetails, commit: () => void) {
@@ -242,7 +244,8 @@ export class GamePanels implements PanelContext {
             delete p.pendingSlotUnlock;
             if (!this.game.error && list && equippedTactics(s).length > slot) {
                 list.index = slot;
-                list.scroll = 0;
+                delete list.scroll;
+                delete list.preview;
                 this.current = p = list;
             }
         }

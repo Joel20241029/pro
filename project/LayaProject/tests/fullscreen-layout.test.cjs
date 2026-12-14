@@ -11,7 +11,7 @@ const { RULE } = require(path.join(compiled, 'config/RuleConfig.js'));
 const { createGame, applyCommand } = require(path.join(compiled, 'game/VillageRules.js'));
 const { BattleSimulation } = require(path.join(compiled, 'game/BattleSimulation.js'));
 const { shoulderRoad } = require(path.join(compiled, 'game/BattleRoad.js'));
-const { FACTORY_PROP, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_PROP, FACTORY_YARD, VILLAGE_BUILDING_HEIGHTS, RESIDENT_ART_SCALE } =
+const { FACTORY_PROP, HERO_COMMITTEE_PROP, HOUSE_PROP, FACTORY_YARD, VILLAGE_BUILDING_HEIGHTS, RESIDENT_ART_SCALE } =
     require(path.join(compiled, 'view/config/VillageSceneConfig.js'));
 const profiles = [
     ['small 16:9', 320, 568, 20, 568, 24, 56], ['plus 16:9', 414, 736, 20, 736, 24, 56],
@@ -48,10 +48,11 @@ for(const profile of profiles) test(`${profile[0]}: safe controls, expanded vill
     const yardY = l.worldY(964);
     assert(nav.clear({ x: 330, y: yardY }, { x: 390, y: yardY }), 'villagers can cross the former hearth site');
     const building = id => scene.props.find(p => p.id === id);
-    const patrol=building(PATROL_PROP), house=building(HOUSE_PROP), committee=building(HERO_COMMITTEE_PROP), factory=building(FACTORY_PROP);
-    assert(patrol.y < house.y && committee.y < factory.y, 'patrol and committee occupy the back row');
+    assert(!building('building:patrol'));
+    const patrol=scene.legacyBooth, house=building(HOUSE_PROP), committee=building(HERO_COMMITTEE_PROP), factory=building(FACTORY_PROP);
+    assert(patrol.y < house.y && committee.y < factory.y, 'west garden and committee occupy the back row');
     assert(Math.abs(patrol.y - committee.y) < 8 && Math.abs(house.y - factory.y) < 8);
-    assert(Math.max(patrol.footprint.right, house.footprint.right) < 300);
+    assert(house.footprint.right < 300);
     assert(Math.min(committee.footprint.left, factory.footprint.left) > 440);
     for (const [back, front] of [[patrol,house],[committee,factory]])
         assert(front.y - VILLAGE_BUILDING_HEIGHTS[front.id] * front.visualScale > back.y,
@@ -64,7 +65,7 @@ for(const profile of profiles) test(`${profile[0]}: safe controls, expanded vill
             || y < PATROL.spin.center.y - 42 || y > PATROL.spin.center.y + 38;
     }), 'night residents stay clear of the pair and the pull area');
     const patrolBase={x:patrol.x,y:patrol.y};
-    assert(!nav.walkable(patrolBase));
+    assert(nav.walkable(patrolBase));
     for(const [key,stops] of Object.entries(scene.stops)) for(const p of stops) {
         assert(nav.walkable(p),`${name}:${key} ${JSON.stringify(p)}`);
         let at=scene.stops.homes[0];
@@ -113,7 +114,7 @@ test('straight village opens a wider plaza and all stations stay reachable at ea
         const oldSpace=structure(old,FACTORY_PROP).footprint.left-structure(old,HOUSE_PROP).footprint.right;
         const plazaSpace=structure(scene,FACTORY_PROP).footprint.left-structure(scene,HOUSE_PROP).footprint.right;
         assert(plazaSpace>oldSpace+70, `${profile[0]} central plaza`);
-        for (const [rear,front] of [[PATROL_PROP,HOUSE_PROP],[HERO_COMMITTEE_PROP,FACTORY_PROP]]) {
+        for (const [rear,front] of [[HERO_COMMITTEE_PROP,FACTORY_PROP]]) {
             const back=structure(scene,rear), nearHouse=structure(scene,front);
             assert(viewport.gateY < back.y-VILLAGE_BUILDING_HEIGHTS[rear]*back.visualScale);
             assert(back.y < nearHouse.y-VILLAGE_BUILDING_HEIGHTS[front]*nearHouse.visualScale);
@@ -180,13 +181,14 @@ test('idle villagers visit several points on short screens and resume after resi
     assert.equal(JSON.stringify(s), snapshot);
 });
 
-test('patrol departure uses the displayed house and rejoins unshifted gathering coordinates', () => {
+test('old patrol departure uses the preserved garden coordinates and rejoins unshifted gathering coordinates', () => {
     const { PATROL } = require(path.join(compiled, 'config/PatrolConfig.js'));
     const { patrolGroundPosition } = require(path.join(compiled, 'view/PatrolThrowCue.js'));
     const { house,houseExit,center,shoulder }=PATROL.spin;
     for (const profile of profiles) {
         const viewport=layout(profile), scene=layoutVillage(viewport,shoulderRoad);
-        const booth=scene.props.find(p=>p.id===PATROL_PROP);
+        const booth=scene.legacyBooth;
+        assert(!scene.props.some(p=>p.id==='building:patrol'));
         const departure=patrolGroundPosition(viewport,house,booth), exit=patrolGroundPosition(viewport,houseExit,booth);
         near(departure.x,booth.x); near(departure.y,booth.y);
         near(exit.x-departure.x,houseExit.x-house.x);

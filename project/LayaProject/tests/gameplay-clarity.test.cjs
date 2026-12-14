@@ -144,7 +144,7 @@ test('upgrade preview, transaction and display use the same coin requirement', (
 
 // Display-list test doubles verify interaction and scroll bounds, not native font measurements.
 class Sprite {
-    constructor() { this.name = ''; this.children = []; this.handlers = {}; this.graphics = { drawRect() {}, drawCircle() {}, drawEllipse() {}, drawLine() {}, drawLines() {}, drawPath() {}, drawRoundRect() {}, drawPoly() {}, clear() {} }; }
+    constructor() { this.visible = true; this.name = ''; this.children = []; this.handlers = {}; this.graphics = { drawRect() {}, drawCircle() {}, drawCurves() {}, drawEllipse() {}, drawLine() {}, drawLines() {}, drawPath() {}, drawRoundRect() {}, drawPoly() {}, clear() {} }; }
     pos(x, y) { this.x = x; this.y = y; return this; }
     size(w, h) { this.width = w; this.height = h; return this; }
     scale(x,y) { this.scaleX=x; this.scaleY=y; return this; }
@@ -208,7 +208,7 @@ function assertCellBadge(card, name) {
     assert.equal(descendants(card).filter(node => node.name === name).length, 1);
 }
 
-test('patrol house upgrades from construction and returns to the same list', () => {
+test('training leaves construction, confirms once and returns to preparation', () => {
     const { game } = session(), view = panelView(game);
     const nodes = node => [node, ...node.children.flatMap(nodes)];
     const find = name => nodes(view.box).find(n => n.name === name);
@@ -219,19 +219,18 @@ test('patrol house upgrades from construction and returns to the same list', () 
     const build = { type: 'build', scroll: 14 };
     view.open(build);
     const before = canonical(state);
-    find('PatrolConstructionCard').event('click');
-    assert.equal(view.current.type, 'patrol');
+    assert(!find('PatrolConstructionCard'));
+    assert(!view.current.rowOrder.includes('PATROL'));
+    view.resources = { ready:()=>true, states:{night:{phase:'READY'}}, ensure:()=>{} };
+    const preparation = { type: 'start', scroll: 14 };
+    const house = { type: 'patrol', back: preparation };
+    view.open(house);
     assert.equal(canonical(game.state), before);
-    assert(!find('button:升级房屋').mouseEnabled);
-    find('PatrolDetailBack').event('click');
-    assert.equal(view.current, build);
-
+    assert(!find('button:升级').mouseEnabled);
     state.coins = 100;
     view.refresh();
-    find('PatrolConstructionCard').event('click');
-    const house = view.current;
     assert(find('PatrolUpgradeActionHint'));
-    find('button:升级房屋').event('click');
+    find('button:升级').event('click');
     assert.equal(view.current.type, 'spendConfirm');
     assert.equal(game.state.patrol.level, 1);
     const confirm = find('button:确认升级');
@@ -241,12 +240,12 @@ test('patrol house upgrades from construction and returns to the same list', () 
     assert.equal(game.state.patrol.level, 2);
     assert.equal(game.state.coins, 100 - upgradeCost('PATROL', 1).coins);
     find('PatrolDetailBack').event('click');
-    assert.equal(view.current, build);
+    assert.equal(view.current, preparation);
 });
 
-test('patrol house fits a short screen and equips or stars skills in place', () => {
+test('spin training fits a short screen with live bonuses and stars in place', () => {
     const { game } = session(), view = panelView(game);
-    learnPatrol(game.state, true);
+    learnPatrol(game.state);
     view.ui.image = imageNode;
     game.changed = () => view.refresh();
     game.state.patrol.rationReady = game.state.patrol.radiusReady = true;
@@ -258,45 +257,33 @@ test('patrol house fits a short screen and equips or stars skills in place', () 
     const find = name => nodes(view.box).find(n => n.name === name);
     const copy = () => nodes(view.box).map(n => n.text).filter(Boolean).join(' ');
     assert(view.box.height < 558);
-    const body = find('PatrolMode:spin').parent;
+    const body = find('PatrolHomeShopLink').parent;
     assert(body.y + body.height * body.scaleY <= view.box.height);
-    assert(find('PatrolMode:rapid').y >= find('PatrolMode:spin').y + find('PatrolMode:spin').height);
     assert.match(copy(), /淡紫儿飞速旋转/);
-    assert.match(copy(), /淡紫儿连发/);
-    assert.match(copy(), /范围砸地.*单发伤害.*弹仓/);
-    assert.doesNotMatch(copy(), /砸地半径|就绪间隔|射速|补弹/);
-    assert(view.help.some(section=>section.body.includes('就绪间隔')&&section.body.includes('砸地半径')));
-    assert(view.help.some(section=>section.body.includes('射速')&&section.body.includes('补弹')));
-    assert(!find('button:管理技能'));
-    assert(!find('PatrolSkillEquip:spin').mouseEnabled);
-    assertCellBadge(find('PatrolMode:spin'), 'PatrolSkillActionHint');
-    assert(!find('PatrolMode:rapid').getChildByName('PatrolSkillActionHint'));
-    assert(!nodes(find('PatrolSkillUpgrade:spin')).some(n => n.name === 'PatrolSkillActionHint'));
+    assert.match(copy(), /砸地伤害.*就绪间隔.*砸地半径/);
+    assert.doesNotMatch(copy(), /连发|弹仓|射速|补弹/);
+    assert(!find('PatrolSkillEquip:spin') && !find('PatrolMode:rapid'));
+    assert(find('PatrolSkillActionHint'));
     const { coins } = game.state, initial = game.state.patrol.skillCards.skills.spin.stars;
-    find('PatrolSkillEquip:rapid').event('click');
-    assert.equal(view.current, house);
-    assert.equal(game.state.patrol.mode, 'rapid');
-    assert.equal(game.state.coins, coins);
-    assertCellBadge(find('PatrolMode:spin'), 'PatrolBuffActionHint');
     find('PatrolSkillUpgrade:spin').event('click');
     assert.equal(view.current, house);
     assert.equal(game.state.patrol.skillCards.skills.spin.stars, initial + 1);
-    assert.match(copy(), /伤害与范围加成 · 下次旋甩生效/);
+    assert.equal(game.state.coins, coins);
+    assert.match(copy(), /下一场伤害和范围加成已计入/);
     view.layout.safeBottom = view.layout.safeTop + 760;
     find('PatrolHomeShopLink').event('click');
     assert.equal(view.current.shopCatalog.page, 'patrol');
     const catalog = find('CardCatalogList'), rows = catalog.content.children;
-    assert.equal(rows.length, 2);
-    assert.equal(rows[0].y, rows[1].y);
-    assert.equal(rows[1].x + rows[1].width, catalog.clipRoot.width);
+    assert.equal(rows.length, 1);
+    assert(rows[0].x + rows[0].width <= catalog.clipRoot.width);
     assert.equal(view.current.back, house);
     view.close();
     game.command({ type: 'NIGHT' });
     view.open(house);
-    assert.match(copy(), /下次旋甩生效/);
+    assert.match(copy(), /本场伤害和范围加成已计入/);
     assert(!find('PatrolSkillEquip:spin'));
     assert(!find('PatrolSkillUpgrade:spin'));
-    assert(!find('button:升级房屋'));
+    assert(!find('button:升级'));
 });
 
 test('night controls retain independent pause reasons and combat actions on the single-speed footer', () => {
@@ -372,6 +359,52 @@ test('night footer centers one to three equipped skills between separate exit an
     }
 });
 
+test('group chat only announces a successful cast, freezes on pause and restores the wave status', () => {
+    const { NightControls } = require(path.join(compiled, 'view/NightControls.js'));
+    const { GROUP_CHAT_TACTIC: id } = require(path.join(compiled, 'config/TacticConfig.js'));
+    const { game } = session(), view = panelView(game);
+    const { prepareTestOpening } = require(path.join(compiled, 'game/TestTools.js'));
+    prepareTestOpening(game.state);
+    view.ui.image = imageNode;
+    game.state.tactics.learned.push(id);
+    game.state.tactics.equipped = id;
+    game.command({type: 'NIGHT'});
+    const b = game.battle;
+    const controls = new NightControls(game, view.ui, view, () => {});
+    const banner = controls.node.getChildByName('GroupChatJoined');
+    const status = controls.node.getChildByName('NightStatus');
+    const button = controls.node.getChildByName('button:拉个群');
+    assert(!button.mouseEnabled && !banner.visible && status.visible);
+    assert.equal(button.getChildByName('buttonFace').getChildByName('HeartState').text, '至少2只');
+    game.bell(id);
+    controls.update();
+    assert(!banner.visible);
+    for (let i = 0; i < 3; i++) b.spawn('enemy_raider', 140 + i * 80, i + 1, 0);
+    controls.update();
+    assert(button.mouseEnabled);
+    button.event('click');
+    controls.update();
+    assert(banner.visible && !status.visible);
+    assert.equal(controls.groupNotice.text.text, '拉个群 · 3 只入群！');
+    b.enemies[1].hp = 0;
+    game.update(.1);
+    controls.update();
+    assert.equal(b.groupSize, 2);
+    assert.equal(b.groupJoined, 3);
+    assert(banner.scaleX > 1);
+    const age = b.groupAge;
+    game.pause('USER');
+    for (let i = 0; i < 8; i++) game.update(.25);
+    controls.update();
+    assert.equal(b.groupAge, age);
+    assert(banner.visible);
+    game.resume('USER');
+    for (let i = 0; i < 6; i++) game.update(.25);
+    controls.update();
+    assert(!banner.visible && status.visible);
+    assert(b.bellTicks > 0);
+});
+
 test('paused unused heart can become actionable without binding its click twice', () => {
     const { NightControls } = require(path.join(compiled,'view/NightControls.js'));
     const { game }=session(), view=panelView(game); view.ui.image=imageNode;
@@ -439,7 +472,8 @@ test('action badges follow the pressed button face, sit on its upper-right corne
     hud.draw(game.state,layout,{pads:PADS},anchors);
     for(const [name,panel] of [['家庭','families'],['建设','build']]) {
         const button=hud.node.getChildByName('button:'+name),face=button.getChildByName('buttonFace'),badge=face.getChildByName('ActionHint:'+panel);
-        assert(badge);assert.equal(badge.mouseEnabled,false);assert(badge.width>20);assert(badge.y<0);assert(badge.x+badge.width>button.width);assert(badge.x+badge.width<button.width+8);
+        assert(badge);assert.equal(badge.mouseEnabled,false);assert.equal(badge.width,24);
+        assert.equal(badge.y,1);assert.equal(badge.x+badge.width,button.width-1);
         button.event('down',{touchId:1});assert(face.scaleX>1&&face.scaleY<1);assert.equal(badge.parent,face);button.event('up',{touchId:1});assert.equal(face.scaleY,1);
     }
     const hotspot = i => hud.node.getChildByName(`TowerHotspot:${i}`);
@@ -451,8 +485,15 @@ test('action badges follow the pressed button face, sit on its upper-right corne
     hotspot(empty).event('click', {});
     assert.deepEqual([view.current.type, view.current.index], ['tower', empty]);
     assert(view.box.getChildByName('button:建造石炮塔').getChildByName('buttonFace').getChildByName('TowerBuildActionHint'));
-    applyCommand(game.state,{type:'PATROL_CAPTAIN',id:game.state.people[4].id});
+    const patrol = () => hud.node.getChildByName('button:淡紫儿');
+    assert(patrol().getChildByName('buttonFace').getChildByName('PatrolActionDot'));
+    assert(!hud.node.getChildByName('PatrolHotspot'));
+    const controls = ['button:村民','button:家庭','button:建设','button:淡紫儿','TacticsButton','button:英雄'].map(n => hud.node.getChildByName(n));
+    assert.deepEqual(controls.map(node => node.x), [7,97,187,453,543,633]);
+    for (const node of controls) assert.equal(node.width, 80);
+    assert.equal(hud.featureTarget('TacticsButton', true), controls[4]);
     game.state.coins=0;hud.clear();hud.draw(game.state,layout,{pads:PADS},anchors);
+    assert(!patrol().getChildByName('buttonFace').getChildByName('PatrolActionDot'));
     assert.equal(hud.node.getChildByName('button:建设').getChildByName('buttonFace').getChildByName('ActionHint:build'),undefined);
 });
 
@@ -606,17 +647,21 @@ test('daily tasks and the three unlocked activities remain on the right when the
     express.event('click', { touchId: 4 });
     assert.deepEqual(opened, [{ type: 'dailyTasks' }, { type: 'laohu521' }, { type: 'chickenStreak' }, { type: 'xuyongExpress' }]);
     assert.equal(column().visible, false);
-    assert.equal(hud.featureTarget('TacticsButton', true), undefined); // The first request expands and redraws.
+    assert.equal(hud.featureTarget('TacticsButton', true).parent, hud.node);
+    assert.equal(column().visible, false);
+    assert.equal(hud.featureTarget('ShopButton', true), undefined); // The first request expands and redraws.
     const { size, gap } = TACTIC_UI.side;
     assert.equal(column().visible, true);
     assert.equal(column().scrollRect, undefined);
     assert.deepEqual(column().children.map(node => [node.name, node.y, node.width, node.height]),
         SIDE_FEATURES.filter(({ category }) => category !== 'activity')
             .map(({ name }, i) => [name, i * (size + gap), size, size]));
-    assert.equal(hud.featureTarget('TacticsButton', true), column().getChildByName('TacticsButton'));
+    assert.equal(hud.featureTarget('ShopButton', true), column().getChildByName('ShopButton'));
+    assert(!column().getChildByName('TacticsButton'));
     layer().getChildByName('SideMenuToggle').event('click', { touchId: 2 });
     assert.equal(column().visible, false);
-    assert.equal(hud.featureTarget('TacticsButton', true), undefined); // Repeated guide ticks respect manual collapse.
+    assert.equal(hud.featureTarget('TacticsButton', true).parent, hud.node);
+    assert.equal(column().visible, false);
 
     const dots = name => hud.featureTarget(name, true).getChildByName('buttonFace').children
         .filter(node => ['Laohu521VisitHint', 'ChickenStreakChestHint', 'XuyongExpressOrderHint'].includes(node.name)).length;
@@ -721,9 +766,9 @@ test('resizing an open guide preserves its panel, scroll list, offset and pause 
     assert(game.pauses.has('CHOICE')); assert.equal(canonical([...values]), saved); assert.equal(canonical(game.state), state);
 });
 
-test('night preparation opens enemy details and the single patrol house',()=>{
+test('night preparation opens enemy details and returns from spin training',()=>{
     const {game} = session(), view = panelView(game); view.ui.image = imageNode;
-    learnPatrol(game.state, true);
+    learnPatrol(game.state);
     view.art.portraitId = () => 'portrait';
     const { SpriteFrames } = require(path.join(compiled, 'view/SpriteFrames.js'));
     const clips = require('../../../res/animations.json').animations;
@@ -743,7 +788,7 @@ test('night preparation opens enemy details and the single patrol house',()=>{
     assert(prepareList.maximum > 0);
     assert(prepareList.y + prepareList.height < start.y);
     assert(start.y + start.height + 48 === view.box.height);
-    game.state.patrol.mode='rapid'; game.state.towers[0].operator=null;
+    game.state.towers[0].operator=null;
     game.state.wave.entries.push({ ...game.state.wave.entries.at(-1), kind: 'enemy_runner' });
     game.state.wave.entries.push({ ...game.state.wave.entries.at(-1), kind: 'enemy_armored' });
     game.state.wave.entries.push({ ...game.state.wave.entries.at(-1), kind: 'enemy_boar' });
@@ -764,9 +809,9 @@ test('night preparation opens enemy details and the single patrol house',()=>{
     view.box.getChildByName('PanelBack').event('click',{});
     assert.equal(view.current,panel);
     assert(texts().includes('还有 1 座塔无人驻守'));
-    assert(texts().includes('淡紫儿连发'));
+    assert(texts().includes('淡紫儿飞速旋转'));
     assert(!texts().includes('守村奖励合计'));
-    nodes(view.box).find(node => node.name === 'button:设置技能').event('click',{});
+    nodes(view.box).find(node => node.name === 'PatrolDetails').event('click',{});
     assert.equal(game.state.phase,'DAY');
     assert.equal(view.current.type,'patrol');
     assert.equal(view.current.back,panel);
@@ -865,8 +910,8 @@ test('shop catalog tabs filter cards and restore the same page and scroll after 
     assert.equal(tab('heroes').y, tabsY);
 
     tab('patrol').event('click');
-    assert.equal(cards().length, 2);
-    assert.equal(summary(), '已发现 1 / 2');
+    assert.equal(cards().length, 1);
+    assert.equal(summary(), '已发现 1 / 1');
     assert.equal(panel.shopCatalog.scroll.patrol, 0);
     tab('tactics').event('click');
     assert.equal(cards().length, TACTICS.length);
@@ -999,18 +1044,18 @@ test('construction orders available rows on entry but refreshes conditions in pl
     const {game}=session(),view=panelView(game);game.state.coins=35;
     let drawn=[];const buildRow=view.ui.buildRow.bind(view.ui);
     view.ui.buildRow=(...args)=>{const [,,,title,,,,reason,action]=args;drawn.push({title,reason,action});return buildRow(...args);};
-    view.open({type:'build'});assert.deepEqual(view.current.rowOrder,['HERO_COMMITTEE','PATROL','FACTORY','HOUSE','GATE','REPAIR']);
-    assert(drawn[3].title.startsWith('民居扩建'));assert.equal(drawn[3].reason,null);view.current.scroll=90;
-    drawn[3].action();
+    view.open({type:'build'});assert.deepEqual(view.current.rowOrder,['HERO_COMMITTEE','FACTORY','HOUSE','GATE','REPAIR']);
+    assert(drawn[2].title.startsWith('民居扩建'));assert.equal(drawn[2].reason,null);view.current.scroll=90;
+    drawn[2].action();
     assert.equal(view.current.type,'spendConfirm');
     assert.equal(game.state.coins,35);
     drawn=[];
     view.box.getChildByName('button:取消').event('click');
     assert.equal(view.current.type,'build');assert.equal(view.current.scroll,90);
-    assert(drawn[3].title.startsWith('民居扩建'));
-    drawn[3].action();view.box.getChildByName('button:确认增建').event('click');
-    drawn=[];view.refresh();assert(drawn[3].title.startsWith('民居扩建'));assert(drawn[3].reason);assert.equal(view.current.scroll,90);
-    view.close();view.open({type:'build'});assert.deepEqual(view.current.rowOrder,['HERO_COMMITTEE','PATROL','FACTORY','GATE','HOUSE','REPAIR']);
+    assert(drawn[2].title.startsWith('民居扩建'));
+    drawn[2].action();view.box.getChildByName('button:确认增建').event('click');
+    drawn=[];view.refresh();assert(drawn[2].title.startsWith('民居扩建'));assert(drawn[2].reason);assert.equal(view.current.scroll,90);
+    view.close();view.open({type:'build'});assert.deepEqual(view.current.rowOrder,['HERO_COMMITTEE','FACTORY','GATE','HOUSE','REPAIR']);
 });
 test('family birth chooses the first eligible household and retries one charge', () => {
     const {game}=session(), view=panelView(game);
@@ -1909,6 +1954,9 @@ test('ice ammo stays out of tower inventory until the shop purchase, then equips
     view.layout.safeBottom = safeBottom;
     tab('弹药').event('click');
     assert.deepEqual(rows().content.children.map(row => row.name), ['ShopProduct:ice_ammo', 'ShopProduct:bamboo_ammo', 'ShopProduct:pea_ammo', 'ShopProduct:starfruit_ammo']);
+    rows().setOffset(rows().maximum);
+    assert(rows().content.getChildByName('ShopProduct:popcorn_ammo'));
+    rows().setOffset(0);
     const hasText = (node, text) => node.text === text || node.children.some(child => hasText(child, text));
     const effect = ITEMS.ice_ammo.description;
     const offer = view.box.getChildByName('ScrollList').content.getChildByName('ShopProduct:ice_ammo');
@@ -2027,4 +2075,88 @@ test('daily tasks show victory conditions and mark only a usable item claim', ()
     assert(list.content.getChildByName('DailyTask:gateHealth'));
     assert(view.box.height <= view.layout.safeBottom - view.layout.safeTop);
     assert(view.box.children.some(node=>node.text==='每天 00:00 刷新'));
+});
+
+test('gate tutorial records only a committed repair, even after another item and a save retry', () => {
+    const { prepareTestOpening } = require(path.join(compiled, 'game/TestTools.js'));
+    const { game } = session();
+    prepareTestOpening(game.state);
+    game.state.gate = 70;
+    game.villageItems.saveItems({ gate_kit: 1, patrol_ration: 1 });
+    game.usePatrolItem('patrol_ration');
+    assert.equal(game.state.gate, 70);
+    assert.equal(game.villageItems.backpack().items.gate_kit, 1);
+    assert.equal(game.guides.get('gateKitAction'), 0);
+    const commit = game.saves.commit;
+    game.saves.commit = () => { throw Error('interrupted'); };
+    game.useGateKit();
+    assert.equal(game.guides.get('gateKitAction'), 0);
+    assert.equal(game.state.gate, 70);
+    game.saves.commit = commit;
+    game.retry();
+    assert.equal(game.guides.get('gateKitAction'), 1);
+    assert.equal(game.state.gate, 110);
+    game.load();
+    assert.equal(game.guides.get('gateKitAction'), 1);
+});
+
+test('slot suggestions need a spare tactic and prefer a vacancy without blocking advance purchases', () => {
+    const { prepareTestOpening, setTestWave } = require(path.join(compiled, 'game/TestTools.js'));
+    const { GROUP_CHAT_TACTIC } = require(path.join(compiled, 'config/TacticConfig.js'));
+    const { nextTacticSlotReady, slotUnavailableReason } = require(path.join(compiled, 'game/Tactics.js'));
+    const s = createGame(42);
+    prepareTestOpening(s);
+    setTestWave(s, TACTIC_SLOTS[1].unlockWaves + 1);
+    s.coins = TACTIC_SLOTS[0].coins + TACTIC_SLOTS[1].coins;
+    assert.equal(nextTacticSlotReady(s), false);
+    assert.equal(slotUnavailableReason(s, 1), null);
+    s.tactics.learned.push(GROUP_CHAT_TACTIC);
+    assert.equal(nextTacticSlotReady(s), true);
+    applyCommand(s, { type: 'TACTIC_UNLOCK_SLOT', slot: 1 });
+    assert.equal(nextTacticSlotReady(s), false);
+    assert.equal(slotUnavailableReason(s, 2), null);
+    applyCommand(s, { type: 'TACTIC_EQUIP', id: GROUP_CHAT_TACTIC, slot: 1 });
+    assert.equal(nextTacticSlotReady(s), false);
+});
+
+test('hero lifespan stays readable across frames and reopening after an interrupted lesson', () => {
+    const { StarterGuide } = require(path.join(compiled, 'view/StarterGuide.js'));
+    const { game } = session(), view = panelView(game), root = new Sprite().size(720, 1200);
+    const layout = { footerTop: 960, safeTop: 40, safeBottom: 1160 };
+    view.ui.image = imageNode;
+    const guide = new StarterGuide(game.guides.track('heroLifespan'), view.art, view.ui, [{ text: '英雄寿命' }]);
+    root.addChild(guide.node);
+    for (let i = 0; i < 40; i++) guide.tick(guide.nextEligible(1), layout, .04);
+    assert(guide.node.visible);
+    assert.equal(game.guides.get('heroLifespan'), 0);
+    guide.tick(null, layout, 0);
+    assert(!guide.node.visible);
+    guide.tick(guide.nextEligible(1), layout, 1);
+    assert(guide.node.visible);
+    guide.tick(guide.nextEligible(1), layout, 8);
+    assert(!guide.node.visible);
+    assert.equal(game.guides.get('heroLifespan'), 1);
+});
+
+test('first cast is taught next to the button without replacing enemy counts or covering the throw', () => {
+    const { NightControls } = require(path.join(compiled, 'view/NightControls.js'));
+    const { prepareTestOpening } = require(path.join(compiled, 'game/TestTools.js'));
+    const { game } = session(), view = panelView(game);
+    prepareTestOpening(game.state);
+    view.ui.image = imageNode;
+    game.command({ type: 'NIGHT' });
+    const controls = new NightControls(game, view.ui, view, () => {});
+    const hint = controls.node.getChildByName('button:全塔加班').getChildByName('FirstCastHint');
+    while (!game.battle.towerHasFired && game.battle.tick < 500) game.update(RULE.step);
+    controls.update();
+    assert(hint.visible && hint.getChildByName('FirstCastRing').visible);
+    assert.match(controls.node.getChildByName('NightStatus').text, /^场上 /);
+    game.pause('USER');
+    controls.update();
+    assert(!hint.visible);
+    game.resume('USER');
+    game.bell();
+    controls.update();
+    assert(!hint.visible);
+    assert.equal(game.guides.get('castAction'), 1);
 });

@@ -1,5 +1,4 @@
 """Register the flat cartoon pose drawings against the game's existing sprite anchors."""
-import json
 import math
 import re
 
@@ -15,7 +14,6 @@ DIRECTIONS = ("down", "left", "right", "up")
 REGULAR = ("blue", "straw", "red", "jade")
 SPECIAL = ("elite_male", "elite_female", "child")
 PATROLS = ("patrol", "patrol-shuffle", "patrol-waddle")
-ENEMIES = (None, None, None, "boar", "disruptor", "chief", "commander", "wolfking", "tuskking", "shaman")
 # Transparent space protects outlined art and its ASTC edge blocks. Runtime canvas and pivots stay unchanged.
 GUTTER = 3
 
@@ -36,19 +34,16 @@ def grid_edges(projection, cells, label):
 
 
 class SimpleActors:
-    def __init__(self, root, masters, chroma, registration):
+    def __init__(self, masters, chroma, registration):
         self.masters = masters / "simple"
         self.chroma = chroma
         self.registration = registration
         self.poses = {}
-        self.origins = {}
         self.gaits = {}
-        self.enemy_layouts = json.loads((root / "native/enemies.json").read_text())["definitions"]
         for board, names in (("regular", REGULAR), ("special", SPECIAL)):
             keys = [f"{name}-{direction}" for direction in DIRECTIONS for name in names]
             self.load(f"{board}-idle", len(names), 4, [f"{key}/idle" for key in keys])
         self.load("patrol-idle", 3, 2, ("elder-chair", "baby", "elder-portrait", *[f"{key}/idle" for key in PATROLS]))
-        self.load("enemies-front", 4, 3, (*[f"{key}/idle" if key else None for key in ENEMIES], None, None))
 
     def load(self, board, columns, rows, names):
         path = self.masters / f"{board}.png"
@@ -70,15 +65,6 @@ class SimpleActors:
                     raise ValueError(f"Incomplete drawing at {board} {row + 1}:{col + 1}, {bbox}")
                 cut.putalpha(cut.getchannel("A").point(lambda value: 0 if value < 72 else value))
                 self.poses[key] = (cut.crop(bbox), path)
-                self.origins[key] = (left + bbox[0], top + bbox[1])
-
-    def pivot(self, asset):
-        width, height = asset["width"], asset["height"]
-        if asset["category"] == "enemies":
-            kind = asset["id"].split("_walk_")[0]
-            layout = self.enemy_layouts[kind]
-            return layout["foot"]["x"] * width / layout["canvas"], layout["foot"]["y"] * height / layout["canvas"]
-        return asset["pivot"]["x"], asset["pivot"]["y"]
 
     def place(self, asset, pose, stretch=1, *, grounded=True, working=False):
         image, source = self.poses[pose]
@@ -92,7 +78,7 @@ class SimpleActors:
             art = image.resize((round(image.width * fit), round(image.height * fit)), RESAMPLE)
             box.alpha_composite(art, (round(x - art.width / 2), round(max(GUTTER, min(height - GUTTER - art.height, y - art.height / 2)))))
             return box, source
-        x, foot = self.pivot(asset)
+        x, foot = asset["pivot"]["x"], asset["pivot"]["y"]
         safe_width = 2 * min(x, width - x) - GUTTER * 4
         source_height = foot - max(GUTTER, by)
         if working:
@@ -103,7 +89,7 @@ class SimpleActors:
         box.alpha_composite(art, (round(x - art.width / 2), round(foot - art.height)))
         return box, source
 
-    def cycle(self, asset, key, index, length, *, enemy=False, direction="up"):
+    def cycle(self, asset, key, index, length, *, direction="up"):
         pose = f"{key}/idle"
         original, source = self.poses[pose]
         cache = (key, length)
@@ -111,11 +97,11 @@ class SimpleActors:
             self.gaits[cache] = []
             for frame in range(length):
                 phase = frame / length
-                image = cartoon_gait.enemy(original, self.origins[pose], key, phase) if enemy else cartoon_gait.villager(original, direction, phase)
+                image = cartoon_gait.villager(original, direction, phase)
                 self.gaits[cache].append(image)
         drawings = self.gaits[cache]
         width, height = asset["width"], asset["height"]
-        x, foot = self.pivot(asset)
+        x, foot = asset["pivot"]["x"], asset["pivot"]["y"]
         alpha_bounds = [drawing.getchannel("A").getbbox() for drawing in drawings]
         margin = (drawings[0].height - original.height) / 2
         left, right = min(b[0] for b in alpha_bounds), max(b[2] for b in alpha_bounds)
@@ -141,10 +127,6 @@ class SimpleActors:
 
     def render(self, asset):
         name = asset["id"]
-        if asset["category"] == "enemies":
-            enemy, frame = re.fullmatch(r"enemy_(\w+)_walk_(\d+)", name).groups()
-            count = len(self.enemy_layouts[f"enemy_{enemy}"]["frames"])
-            return self.cycle(asset, enemy, int(frame), count, enemy=True)
         if name in ("hd_elder_chair", "portrait_hd_elder_down_idle"):
             return self.place(asset, "elder-chair" if name == "hd_elder_chair" else "elder-portrait", grounded=name == "hd_elder_chair")
         if "baby_idle" in name:

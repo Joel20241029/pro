@@ -1,3 +1,4 @@
+import { PATROL, PATROL_SPIN_ACTOR_FRAME } from "../../config/PatrolConfig";
 import { HERO } from "../../config/HeroConfig";
 
 /** GameLayout 的 720 逻辑像素布局参数。
@@ -67,20 +68,24 @@ export const HUD = {
     actionDot: { size: 42, inset: 14 },
     // 白天开始守夜及夜间战技共用的圆钮底图。盾牌、战技图标及文字分别叠绘。
     roundButtonSkin: "button_heart_round",
-    /** 白天两侧各两个村务入口，主按钮保持圆形并为底部手势留出净空。
+    /** 白天三项村务和三项战斗养成围绕主按钮排列，主按钮保持圆形并为底部手势留出净空。
      */
     footer: {
         // 白天用两张独立的读数牌；整块空白仍属于地图。来敌保留完整牌面的热区。
-        info: { x: 28, y: 9, width: 224, height: 42, font: 23, radius: 13 },
-        wave: { x: 468, y: 9, width: 224, height: 42, font: 24 },
+        info: { x: 25, y: 9, width: 224, height: 42, font: 23, radius: 13 },
+        wave: { x: 471, y: 9, width: 224, height: 42, font: 24 },
         // 盾牌与四字按钮文案居中，保留圆钮边缘留白。
         start: { x: 274, y: 8, size: 172, icon: 70, iconY: 17, textX: 29, textY: 90, textWidth: 114, textHeight: 36, font: 28 },
-        navigation: { xs: [28, 148, 468, 588], y: 61, width: 104, height: 112, icon: 57, iconY: 7, textX: 8, textY: 68, textHeight: 34, font: 28 },
+        // 720 宽下六块可见面宽 80，90 宽的触控区域相邻不重叠，中央 172 宽的主按钮不动。
+        navigation: { xs: [7, 97, 187, 453, 543, 633], y: 61, width: 80, hitWidth: 90, height: 112,
+            icon: 49, iconY: 12, textX: 4, textY: 67, textHeight: 34, font: 25, patrolFont: 22, dot: { size: 24, inset: 13 } },
         // 清晨和失败的系统摘要独立成牌，并为下一行入口和安全区预留高度。
         summary: { x: 28, y: 9, width: 664, height: 79, inset: 12, font: 23, navigationY: 99 }
     },
     /** 守夜底栏上方固定暂停，下一行按已装配数量居中。 */
     night: {
+        // 首夜战技和首次入群说明在底栏短显。只限制教学时长，不影响战技持续或冷却。
+        lessonSeconds: 4,
         // 夜况在退出和暂停之间缩排，两边热区与三战技圆钮保持间距。
         status: { x: 190, y: 3, width: 340, height: 37, font: 22, radius: 12 },
         exitX: 11,
@@ -101,6 +106,8 @@ export const HUD = {
         { title: "村民", panel: "people", icon: "icon_population" },
         { title: "家庭", panel: "families", icon: "icon_family" },
         { title: "建设", panel: "build", icon: "icon_build" },
+        { title: PATROL.actor, panel: "patrol", icon: PATROL_SPIN_ACTOR_FRAME },
+        { title: "战技", panel: "tactics", icon: "icon_tactic_scroll" },
         { title: "英雄", panel: "heroCommittee", icon: HERO.portrait }
     ]
 } as const;

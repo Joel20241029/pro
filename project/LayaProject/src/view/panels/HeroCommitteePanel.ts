@@ -192,11 +192,11 @@ const ROSTER: readonly RosterEntry[] = [
             if (usesNewSkills(s)) return [
                 `能量波伤害 ${amount(attack ?? XUCHAO.damage)}。抵达战场后召出${XUCHAO.summon.name}，随后一同作战。`,
                 `发射时有 ${SKILL.xuchao.buffChance}% 概率让同伴攻速和伤害提高 ${xuchaoBuffBonus(rules)}%，持续 ${SKILL.xuchao.buffDuration} 秒`,
-                `双拳命中普通怪有 ${SKILL.xuchao.devourChance}% 概率${effect}。冷却 ${SKILL.xuchao.devourCooldown} 秒，首领免疫。`
+                `平时单锤攻击。命中普通怪有 ${SKILL.xuchao.devourChance}% 概率双锤砸地，${effect}。冷却 ${SKILL.xuchao.devourCooldown} 秒，首领免疫。`
             ].join("\n");
             return [
                 `单体能量波伤害 ${amount(attack ?? XUCHAO.damage)}。开战后${XUCHAO.summon.name}随他出战。`,
-                `双拳伤害 ${amount(s.night?.xuchao?.summonDamage ?? xuchaoSummonAttackAt(s.heroCards?.living[XUCHAO.actorId]?.stars ?? 1))}。命中普通怪有 ${devour.chance}% 概率吞噬，成功后冷却 ${seconds(s, devour.cooldown)} 秒。首领免疫。`,
+                `单锤伤害 ${amount(s.night?.xuchao?.summonDamage ?? xuchaoSummonAttackAt(s.heroCards?.living[XUCHAO.actorId]?.stars ?? 1))}。命中普通怪有 ${devour.chance}% 概率双锤砸地并吞噬，成功后冷却 ${seconds(s, devour.cooldown)} 秒。首领免疫。`,
                 `发射能量波有 ${XUCHAO.buff.chance}% 概率让同伴攻速和伤害提高 ${Math.round((XUCHAO.buff.speed - 1) * 100)}%，持续 ${seconds(s, XUCHAO.buff.seconds)} 秒，可刷新。`
             ].join("\n");
         }, lore: XUCHAO.lore },

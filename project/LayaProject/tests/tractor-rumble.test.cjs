@@ -60,7 +60,9 @@ test('new wave 48 preserves old stats and existing nights preserve old art and b
     assert.equal(boss.maxHp, tusk.maxHp);
     assert.equal(battle.gateImpact(boss), old.gateImpact(tusk));
     assert.equal(enemyPreview(TRACTOR.kind, false, true).name, '突突老田');
-    assert.equal(enemyPreview(TRACTOR.kind, true, false).name, '熔牙巨兽');
+    assert.equal(enemyPreview(TRACTOR.kind, true, false).art, TRACTOR.art);
+    assert.equal(enemyPreview(TRACTOR.kind, true, false).name, '突突老田');
+    assert.equal(enemyPreview(TRACTOR.kind, true, false).brief, '厚血重撞');
     const wrong = createGame(31);
     setTestWave(wrong, 36);
     applyCommand(wrong, { type: 'NIGHT' });

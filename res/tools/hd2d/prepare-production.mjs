@@ -3,8 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { enemySources, buildingSheets, componentCells, iconCells, battleLootIconCells, detailCells, panelCells, environmentSources } from '../../source/rendered2d/production-sources.mjs';
-import { enemyMotionProfiles } from '../../source/rendered2d/enemy-layouts.mjs';
+import { buildingSheets, componentCells, iconCells, battleLootIconCells, detailCells, panelCells, environmentSources } from '../../source/rendered2d/production-sources.mjs';
 import { runtimeTextureSizes } from '../../source/rendered2d/runtime-texture-sizes.mjs';
 import { importVillagers } from './import-villagers.mjs';
 import { prepareVillageMotion } from './prepare-village-motion.mjs';
@@ -114,34 +113,15 @@ if (args.includes('--battle-loot-icons-only')) {
     fs.writeFileSync(path.join(work, 'battle-loot-recipe.json'), JSON.stringify(assets, null, 2) + '\n');
     process.exit(0);
 }
-// 已逐帧定稿的小怪沿用正式配方中的透明母片和原怪物映射。
+// 现役怪物和专用动作已从独立母片定稿，直接沿用正式配方及朝向。
 const approved = JSON.parse(fs.readFileSync(path.join(root, 'source/asset_recipe.json')));
 assets.push(...approved.assets.filter(asset => asset.mapping === 'tower-ammo'));
 animations.push(...approved.animations.animations.filter(animation => animation.mapping === 'tower-ammo'));
-const approvedEnemyFrameIds = new Set();
-for (const kind of ['enemy_raider', 'enemy_runner', 'enemy_armored', 'enemy_boar', 'enemy_disruptor', 'enemy_chief', 'enemy_button_rabbit']) {
-    const authoredClips = approved.animations.animations.filter(a => a.mapping === kind);
-    for (const authoredClip of authoredClips) for (const id of authoredClip.frameIds) approvedEnemyFrameIds.add(id);
-    animations.push(...authoredClips);
-    enemyNativeFacing[kind] = approved.animations.enemyNativeFacing[kind];
-}
-approvedEnemyFrameIds.add('enemy_taro_windup_00');
-assets.push(...approved.assets.filter(asset => approvedEnemyFrameIds.has(asset.id)));
-for (const [kind, poses] of Object.entries(enemySources)) {
-    const profile = enemyMotionProfiles['enemy_'+kind];
-    // 归一化阶段沿用1.0.49的原画布，发布阶段再整体缩小，保留首领原始取景和足底比例。
-    const canvas = Math.max(256, runtimeTextureSizes.enemies[kind] * 2);
-    const ids = poses.map((p, i) => {
-        const source = generated('enemies/' + p.sheet);
-        return importImage({ id: `enemy_${kind}_walk_${i.toString().padStart(2, '0')}`, source,
-            crop: cell(source, p.columns, p.rows, p.cell), category: 'enemies', bundle: 'battle', width: canvas,
-            pivot: { x: canvas / 2, y: canvas * profile.foot / 96 }, alphaCutoff: 0, fullCanvas: true,
-            animation: `enemy_${kind}_walk` });
-    });
-    clip(`enemy_${kind}_walk`, ids, poses.length * 1.5, 'enemies', `enemy_${kind}`);
-    animations[animations.length-1].stridePixels = profile.stride * canvas / 96;
-    enemyNativeFacing[`enemy_${kind}`] = 'DOWN';
-}
+const approvedEnemies = approved.assets.filter(asset => asset.category === 'enemies');
+const enemyFrameIds = new Set(approvedEnemies.map(asset => asset.id));
+assets.push(...approvedEnemies);
+animations.push(...approved.animations.animations.filter(animation => animation.frameIds.some(id => enemyFrameIds.has(id))));
+Object.assign(enemyNativeFacing, approved.animations.enemyNativeFacing);
 importVillagers(root, importImage, clip, animations, walkDirections, laborDirections);
 for (const [kind, sheet] of Object.entries(buildingSheets)) for (let index = 0; index < 4; index++) {
     const source = generated('buildings/' + sheet);
@@ -247,10 +227,7 @@ for (const asset of assets) {
     // 高分辨率支撑木只用于生成可编辑的半尺寸配件，所有实际摆放改用后者。
     if (asset.id === 'hd_part_brace') asset.runtime = false;
     let width = asset.width;
-    if (asset.category === 'enemies') {
-        width = approvedEnemyFrameIds.has(asset.id) ? asset.width : runtimeTextureSizes.enemies[asset.id.split('_')[1]];
-        if (!width) throw new Error('未声明怪物发布尺寸：' + asset.id);
-    } else if (Object.hasOwn(runtimeTextureSizes.buildingParts, asset.id)) width = runtimeTextureSizes.buildingParts[asset.id];
+    if (Object.hasOwn(runtimeTextureSizes.buildingParts, asset.id)) width = runtimeTextureSizes.buildingParts[asset.id];
     if (width === asset.width) continue;
     if (width > asset.width || asset.nineSlice) throw new Error('发布尺寸不能放大或修改九宫格：' + asset.id);
     const original = { width: asset.width, height: asset.height, pivot: { ...asset.pivot } };

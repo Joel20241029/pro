@@ -1,27 +1,34 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const built=process.env.DAIDAI_TEST_BUILD;
 assert(built,'DAIDAI_TEST_BUILD must point to compiled src');
-const {EnemyVisuals}=require(path.join(built,'view/EnemyVisuals.js'));
+const {EnemyVisuals,enemyImpactLift}=require(path.join(built,'view/EnemyVisuals.js'));
 const {ENEMY_LOOKS}=require(path.join(built,'view/config/EnemyVisualConfig.js'));
 const {FEEDBACK,SHARED_HIT}=require(path.join(built,'view/config/FeedbackConfig.js'));
 const definitions=require('../../../res/native/enemies.json').definitions;
 const frames=require('../../../res/atlases/frames.json').frames;
 class Sprite {
  constructor(){this.calls=[];this.children=[];this.graphics={clear:()=>this.calls.length=0,drawImage:(...args)=>this.calls.push(args),drawTexture:(...args)=>this.calls.push(args),drawTriangles:(...args)=>this.calls.push(args),drawCircle(){},drawCurves(){},drawPoly(){},drawRoundRect(){},drawLines:(...args)=>this.calls.push(args)};}
- addChild(child){this.children.push(child);}
+ addChild(child){this.children.push(child);return child;}
+ addChildAt(child,i){this.children.splice(i,0,child);return child;}
+ getChildIndex(child){return this.children.indexOf(child);}
+ toParentPoint(p){
+  const a=this.rotation*Math.PI/180,x=p.x-this.pivotX,y=p.y-this.pivotY;
+  return p.setTo(this.x+x*Math.cos(a)-y*Math.sin(a),this.y+x*Math.sin(a)+y*Math.cos(a));
+ }
  scale(x,y){this.scaleX=x;this.scaleY=y;return this;}
  size(w,h){this.width=w;this.height=h;return this;}
  pivot(x,y){this.pivotX=x;this.pivotY=y;return this;}
  pos(x,y){this.x=x;this.y=y;return this;}
 }
-global.Laya={Sprite};
+global.Laya={Sprite,Point:class{setTo(x,y){this.x=x;this.y=y;return this;}}};
 function fixture(get=id=>id){
- const node=new Sprite(),visual=new EnemyVisuals(node,{enemyLayouts:definitions,get,contentBounds:id=>{
+ const node=new Sprite(),art={enemyLayouts:definitions,get,contentBounds:id=>{
   const f=frames[id];return f.rotated?{...f,rect:{...f.rect,w:f.rect.h,h:f.rect.w}}:f;
  },
   frameId:(id,age)=>`${id}_${1+Math.floor(age*FEEDBACK.impact.fps)}`,
-  applyFrame:(sprite,id,size)=>{sprite.texture=id;sprite.size(size,size);}});
- return {node,visual,get calls(){return [...node.calls,...node.children[0].calls];}};
+  applyFrame:(sprite,id,size)=>{sprite.texture=id;sprite.size(size,size);}};
+ const visual=new EnemyVisuals(node,art);
+ return {node,art,visual,get calls(){return [...node.calls,...node.children[0].calls];}};
 }
 test('all enemy walking poses render their original colors and size for every appearance seed',()=>{
  const f=fixture();let samples=0;
@@ -38,7 +45,18 @@ test('all enemy walking poses render their original colors and size for every ap
    assert.deepEqual(def.frames[frame].parts,{});
   }
  }
- assert.equal(samples,73*5);
+ assert.equal(samples,57*5);
+});
+test('saved boss kinds always draw the current art and use its hit anchor',()=>{
+ const f=fixture();
+ for(const [kind,art] of [['enemy_tuskking','enemy_tractor'],['enemy_shaman','enemy_floatface']]){
+  assert.equal(definitions[kind],undefined);
+  const def=definitions[art],death={scaleY:.75,alpha:.5};
+  f.visual.draw(kind,0,0,false,false,death);
+  assert.deepEqual(f.calls.map(call=>call[0]),[def.shadow.frame,def.frames[0].body]);
+  assert.equal(f.node.alpha,death.alpha);
+  assert.equal(enemyImpactLift(f.art,{kind,walkDistance:0}),enemyImpactLift(f.art,{kind,walkDistance:0},{art}));
+ }
 });
 test('tower fluff uses the inclusive battle radius, the roof transform, and one node per affected tower',()=>{
  const {TowerDisruptEffects}=require(path.join(built,'view/TowerDisruptEffects.js'));
@@ -87,17 +105,20 @@ test('tower fluff uses the inclusive battle radius, the roof transform, and one 
  } finally {global.Laya=oldLaya;}
 });
 test('okra slow and the other head statuses share a centered row across mirror, expiry and sprite reuse',()=>{
- const {node,visual}=fixture(),kind='enemy_tuskking',step=FEEDBACK.enemyStatus.spacing;
+ const {node,visual}=fixture(),kind='enemy_tuskking';
  const marks=()=>node.children.slice(1).filter(child=>child.visible);
- const center=child=>Math.round((child.x-node.pivotX)*node.scaleX)+0;
+ const center=child=>Math.round((child.x-node.pivotX)*node.scaleX*2)/2+0;
  for(const mirror of [false,true]){
   visual.draw(kind,0,0,mirror,false,undefined,0,0,true,true);
-  assert.deepEqual(Object.fromEntries(marks().map(child=>[child.name,center(child)])),{MindLockMark:-step,OkraSlowMark:0,DragonPoisonMark:step});
+  assert.deepEqual(Object.fromEntries(marks().map(child=>[child.name,center(child)])),{MindLockMark:-31,OkraSlowMark:-3,DragonPoisonMark:28});
+  const ice=marks().find(m=>m.name==='MindLockMark');
+  assert.deepEqual([ice.texture,ice.pivotX,ice.pivotY],['icon_slow',12,12]);
+  assert(marks().every(m=>m.y===ice.y));
   const okra = marks().find(child=>child.name==='OkraSlowMark');
   assert.equal(okra.texture,'fx_okra_slow_mark');
   assert(okra.scaleX*node.scaleX>0);
   visual.draw(kind,0,0,mirror,false,undefined,0,undefined,true,true);
-  assert.deepEqual(Object.fromEntries(marks().map(child=>[child.name,center(child)])),{OkraSlowMark:-step/2,DragonPoisonMark:step/2});
+  assert.deepEqual(Object.fromEntries(marks().map(child=>[child.name,center(child)])),{OkraSlowMark:-17,DragonPoisonMark:14});
   visual.draw(kind,0,0,mirror,false,undefined,0,undefined,true);
   assert.deepEqual(marks().map(child=>[child.name,center(child)]),[['DragonPoisonMark',0]]);
  }
@@ -128,7 +149,7 @@ test('the vertical electrical strike fades independently of paralysis and other 
  assert(node.children.slice(1).every(child=>!child.visible));
 });
 test('the slam spiral keeps a separate slot and disappears independently of other statuses',()=>{
- const {node,visual}=fixture(), step=FEEDBACK.enemyStatus.spacing;
+ const {node,visual}=fixture(), step=FEEDBACK.enemyStatus.size+FEEDBACK.enemyStatus.gap;
  const draw=(mirror,stunned)=>visual.draw('enemy_raider',0,0,mirror,false,undefined,0,undefined,false,false,
   undefined,undefined,undefined,{paralyzed:true},true,{weakened:true},false,undefined,1,undefined,undefined,stunned);
  const names=['ParalysisMark','ErnanSpiceMark','ZhaiyiWeaknessMark','MaguochengStunMark'];
@@ -137,11 +158,57 @@ test('the slam spiral keeps a separate slot and disappears independently of othe
   const marks=names.map(name=>node.children.find(child=>child.name===name));
   assert(marks.every(mark=>mark?.visible && mark.scaleX*node.scaleX>0));
   const slots=marks.map(mark=>Math.round((mark.x-marks[0].x)*node.scaleX)+0);
-  assert.deepEqual(slots,[0,step,step*2,step*3]);
+  assert.deepEqual(slots,[0,step,0,step]);
+  assert.deepEqual([marks[1].texture,marks[1].pivotX,marks[1].pivotY],['loot_chili',12,12]);
+  assert.equal(Math.round((marks[2].y-marks[0].y)*node.scaleY),FEEDBACK.enemyStatus.rowStep);
   assert(marks.at(-1).calls.length>0);
   draw(mirror,false);
-  assert(marks.slice(0,3).every(mark=>mark.visible));
+  assert(marks.slice(0,3).every(mark=>mark.visible && mark.y===marks[0].y));
   assert(!marks.at(-1).visible);
+ }
+});
+test('every active combination keeps upright, centered, non-overlapping rows across depth, group pop and pool reuse',()=>{
+ const {node,visual}=fixture(),eps=1e-6;
+ for(const mirror of [false,true])for(const depth of [.65,1])for(let mask=255;mask>=0;mask--){
+  const has=n=>!!(mask & 1<<n);
+  visual.draw('enemy_raider',0,0,mirror,true,undefined,0,has(0)?0:undefined,has(1),has(2),
+   undefined,undefined,undefined,{paralyzed:has(3)},has(4),{weakened:has(5)},false,undefined,depth,
+   undefined,undefined,has(6),has(7) ? (mirror ? .09 : 1) : undefined);
+  const marks=node.children.filter(m=>m.visible&&m.name.endsWith('Mark'));
+  assert.equal(marks.length,mask.toString(2).split('1').length-1);
+  assert.equal(new Set(marks.map(m=>m.name)).size,marks.length);
+  // 入群动效会上浮，按相对最底一排的距离分组，避免绝对坐标跨过取整边界。
+  const rows=new Map(),bottom=Math.max(...marks.map(m=>m.y));
+  for(const m of marks){
+   const size=m.width*m.scaleY*node.scaleY, x=(m.x-node.pivotX)*node.scaleX;
+   assert(Math.abs(m.scaleX*node.scaleX-m.scaleY*node.scaleY)<eps);
+   const row=Math.round((bottom-m.y)*node.scaleY/FEEDBACK.enemyStatus.rowStep);
+   if(!rows.has(row))rows.set(row,[]);
+   rows.get(row).push([x-size/2,x+size/2]);
+  }
+  assert.equal(rows.size,marks.length>3?2:marks.length?1:0);
+  for(const row of rows.values()){
+   row.sort((a,b)=>a[0]-b[0]);
+   assert(Math.abs(row[0][0]+row.at(-1)[1])<eps);
+   for(let i=1;i<row.length;i++)assert(row[i][0]-row[i-1][1]>=FEEDBACK.enemyStatus.gap-eps);
+  }
+ }
+ assert.equal(node.children.filter(m=>m.name.endsWith('Mark')).length,8);
+});
+test('lone chili follows the projected head during lift, tilt and return without inheriting rotation',()=>{
+ const {node,visual}=fixture();
+ for(const mirror of [true,false]){
+  const draw=air=>visual.draw('enemy_raider',0,0,mirror,false,undefined,0,undefined,false,false,
+    undefined,air,undefined,undefined,true);
+  draw();const mark=node.children.find(m=>m.name==='ErnanSpiceMark'),x=mark.x,y=mark.y;
+  draw({lift:40,degrees:0,ceiling:{nominal:50,space:200}});
+  assert(Math.abs((y-mark.y)*node.scaleY-40)<1e-6);
+  draw({lift:40,degrees:45});
+  const head=node.children[0].toParentPoint(new Laya.Point().setTo(x,y+FEEDBACK.enemyStatus.lift/node.scaleY));
+  assert(Math.abs(mark.x-head.x)<1e-6 && Math.abs(mark.x-x)>1);
+  assert(Math.abs((head.y-mark.y)*node.scaleY-FEEDBACK.enemyStatus.lift)<1e-6);
+  assert(mark.scaleX*node.scaleX>0 && !mark.rotation);
+  draw();assert.deepEqual([mark.x,mark.y],[x,y]);
  }
 });
 test('patrol uses arrow impact frames and keeps their size as the target moves, mirrors and flattens',()=>{
@@ -186,7 +253,7 @@ test('ground shadow and feet share the same transform across movement, scale and
   }
   assert.equal(f.calls.filter(c=>c[0]==='shadow_actor').length,1);samples++;
  }
- assert.equal(samples,73*2);
+ assert.equal(samples,57*2);
 });
 
 test('rotated slime frames use cached explicit UVs and retain hit flash', () => {

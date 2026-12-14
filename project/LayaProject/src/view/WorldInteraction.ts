@@ -13,7 +13,7 @@ import { GameState } from "../game/GameState";
 import { BuildingVisuals } from "./BuildingVisuals";
 import { VillagerMotion } from "./VillagerMotion";
 import { UiWidgets } from "./UiWidgets";
-import { FACTORY_PROP, HERO_COMMITTEE_PROP, PATROL_PROP } from "./config/VillageSceneConfig";
+import { FACTORY_PROP, HERO_COMMITTEE_PROP } from "./config/VillageSceneConfig";
 import { HOUSE_TIP_NAMES } from "./config/AnchoredTipConfig";
 import { HERO_ACTOR_ID } from "./HeroVisuals";
 import { DELIVERY_HERO } from "../config/DeliveryHeroConfig";
@@ -33,7 +33,7 @@ export class WorldInteraction {
     private pickBounds = new Laya.Rectangle();
     constructor(private state: () => GameState | null, private motion: () => VillagerMotion) { }
     bind(clickNodes: Laya.Sprite[], ui: UiWidgets, houseClicked: (name: string, visual: BuildingVisuals) => void, personClicked: (id: string) => void,
-        patrolClicked?: () => void, committeeClicked?: (heroId?: string) => void, factoryClicked?: () => void,
+        committeeClicked?: (heroId?: string) => void, factoryClicked?: () => void,
         scooterClicked?: (node: Laya.Sprite) => void) {
         for (const node of clickNodes) {
             node.on(Laya.Event.MOUSE_DOWN, this, (event: Laya.Event) => {
@@ -48,7 +48,6 @@ export class WorldInteraction {
                 if (!down || !target || !down.source.visible || down.source.name !== down.sourceId || target.id !== down.target.id || target.node !== down.target.node) return;
                 if (target.personId) personClicked(target.personId);
                 else if (target.id === FACTORY_PROP) factoryClicked?.();
-                else if (target.id === PATROL_PROP) patrolClicked?.();
                 else if (target.id === HERO_COMMITTEE_PROP) committeeClicked?.();
                 else if (target.id === DELIVERY_SCOOTER_ID) scooterClicked?.(target.node);
                 else if (target.id === HERO_ACTOR_ID || target.id === DELIVERY_HERO.actorId || target.id === SONGLEI.actorId ||
@@ -87,7 +86,7 @@ export class WorldInteraction {
             const singleImage = item.personId || hero || scooter || item.id === FACTORY_PROP || item.id === HERO_COMMITTEE_PROP;
             const bounds = singleImage ? node.getGraphicBounds(false, this.pickBounds) : node.getSelfBounds(this.pickBounds, true);
             if (bounds.contains(this.pickPoint.x, this.pickPoint.y))
-                return item.personId || hero || scooter || HOUSE_TIP_NAMES[item.id] || item.id === FACTORY_PROP || item.id === HERO_COMMITTEE_PROP || item.id === PATROL_PROP && state.phase === "DAY" ? item : null;
+                return item.personId || hero || scooter || HOUSE_TIP_NAMES[item.id] || item.id === FACTORY_PROP || item.id === HERO_COMMITTEE_PROP ? item : null;
         }
         return null;
     }

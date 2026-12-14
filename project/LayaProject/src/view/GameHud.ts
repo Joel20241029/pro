@@ -1,3 +1,4 @@
+import { specialPreview } from "./SpecialNightView";
 import { TOWER_AMMO } from "../config/DefenseConfig";
 import { FEATURE_WINS, featureUnlocked } from "../config/DailyTaskConfig";
 import { ITEMS, LIANG_INDULGENCE, nightRewardMultiplier, PATROL_RATION } from "../config/ShopConfig";
@@ -19,6 +20,7 @@ import { amount, coloredName, displayVillageSummary, splitCoinRecap } from "./Vi
 import { actionHints, actionHintsBlocked } from "./ActionHints";
 import { itemActionHints } from "./panels/ItemPanels";
 import { tacticActionReady } from "./panels/TacticLoadoutPanels";
+import { patrolActionHints } from "./PatrolActionHints";
 import { NightControls } from "./NightControls";
 import { XUYONG_EXPRESS as FEATURE_EXPRESS } from "../config/XuyongExpressConfig";
 import { SIDE_FEATURES, TACTIC_UI } from "./config/TacticUiConfig";
@@ -74,7 +76,7 @@ export class GameHud {
     }
     featureTarget(name: string, openForGuide = false) {
         const entry = this.featureButtons.find(button => button.name === name);
-        if (entry?.parent?.name === RIGHT_FEATURE_COLUMN) return entry.visible ? entry : undefined;
+        if (entry?.parent === this.node || entry?.parent?.name === RIGHT_FEATURE_COLUMN) return entry.visible ? entry : undefined;
         if (openForGuide && entry?.visible && !this.openedForGuides.has(name)) {
             this.openedForGuides.add(name);
             if (!this.sideExpanded) {
@@ -167,7 +169,7 @@ export class GameHud {
             layer.name = "SideMenuLayer";
             layer.zOrder = 1;
             layer.mouseEnabled = true;
-            if (revealingFeature && !rightEntries.some(entry => entry.name === revealingFeature)) this.sideExpanded = true;
+            if (unlocked.some(entry => entry.name === revealingFeature && entry.category !== "activity")) this.sideExpanded = true;
             const menu = this.sideMenu = this.sideButton(layer, this.sideExpanded ? "收起" : "功能", sideX, menuY,
                 side, this.sideExpanded ? "icon_feature_collapse" : "icon_feature_menu", "regular", () => {
                     this.sideExpanded = !this.sideExpanded;
@@ -197,8 +199,6 @@ export class GameHud {
                 this.featureButtons.push(b);
 
                 const dot = HUD.sideButton.dot;
-                if (entry.panel === "tactics" && !blocked && s.phase === "DAY" && (tacticUnread || tacticActionReady(s)))
-                    this.tacticBadge = this.ui.actionBadge(b, "TacticActionHint", dot);
                 if (entry.panel === "dailyTasks" && !blocked && dailyTasksClaimable(s, this.game.taskDate))
                     this.ui.actionBadge(b, "DailyTasksActionHint", dot);
                 if (b.visible && !blocked && s.phase === "DAY") {
@@ -216,8 +216,7 @@ export class GameHud {
                 if ((entry.panel === "shop" || entry.panel === "backpack") && itemHints[entry.panel])
                     this.ui.actionBadge(b, `ActionHint:${entry.panel}`, dot);
                 if (!onRight && !this.sideExpanded && b.visible && !this.sideMenuBadge &&
-                    (entry.panel === "tactics" && this.tacticBadge ||
-                        (entry.panel === "shop" || entry.panel === "backpack") && itemHints[entry.panel]))
+                    (entry.panel === "shop" || entry.panel === "backpack") && itemHints[entry.panel])
                     this.sideMenuBadge = this.ui.actionBadge(menu, "SideMenuActionHint", dot);
             });
             if (showTest) {
@@ -357,6 +356,7 @@ export class GameHud {
             const caption = this.ui.label(face, "开始守村", start.textX, start.textY, start.textWidth, start.font, C.ink, true, start.textHeight);
             caption.name = "buttonText"; caption.align = "center"; caption.wordWrap = false; caption.overflow = Laya.Text.SHRINK;
             caption.stroke = 0; caption.strokeColor = C.outline;
+            if (s.wave?.special) specialPreview(this.ui, primary, start.size / 2);
         }
         else if (s.phase === "NIGHT") {
             this.nightControls = new NightControls(this.game, this.ui, this.panels, this.refresh);
@@ -375,19 +375,34 @@ export class GameHud {
             text.overflow = Laya.Text.SHRINK;
             if (recap.amounts) this.ui.coinPair(summary, recap.amounts, spec.inset, textHeight, width, coinRow, spec.font);
         }
-        if (s.phase !== "NIGHT") HUD.navigation.forEach(({ title, panel, icon }, i) => {
-            const nav = footer.navigation, daytime = s.phase === "DAY";
-            const button = this.ui.button(this.node, title, daytime ? nav.xs[i] : 28 + 168 * i, bottomY + (daytime ? nav.y : footer.summary.navigationY), daytime ? nav.width : 160, () => this.panels.open({ type: panel }), C.muted, daytime ? nav.height : 78);
+        if (s.phase === "NIGHT") return;
+        // 守村结算飞入战技时仍处于清晨，需要与白天相同的目标。失守摘要沿用四项浏览入口。
+        const summary = s.phase === "GAME_OVER", nav = footer.navigation;
+        const entries = summary ? HUD.navigation.filter(item => item.panel !== "patrol" && item.panel !== "tactics") : HUD.navigation;
+        entries.forEach(({ title, panel, icon }, i) => {
+            const button = this.ui.button(this.node, title, summary ? 28 + 168 * i : nav.xs[i],
+                bottomY + (summary ? footer.summary.navigationY : nav.y), summary ? 160 : nav.width,
+                () => this.panels.open({ type: panel }), C.muted, summary ? 78 : nav.height);
             if (panel === "people" || panel === "families" || panel === "build") this.guideTargets[panel] = button;
             const face = button.getChildByName("buttonFace") as Laya.Sprite;
             const text = face.getChildByName("buttonText") as Laya.Text;
-            text.fontSize = nav.font; text.color = C.ink; text.stroke = 0;
-            if (daytime) {
-                this.ui.image(face, icon, (nav.width - nav.icon) / 2, nav.iconY, nav.icon).name = "buttonIcon";
-                text.pos(nav.textX, nav.textY); text.size(nav.width - nav.textX * 2, nav.textHeight);
-                text.wordWrap = false; text.overflow = Laya.Text.SHRINK;
-            } else this.ui.buttonIcon(button, icon, 40);
-            if (panel !== "heroCommittee" && hints[panel]) this.ui.actionBadge(button, `ActionHint:${panel}`);
+            text.fontSize = panel === "patrol" ? nav.patrolFont : nav.font;
+            text.color = C.ink; text.stroke = 0;
+            if (summary) { this.ui.buttonIcon(button, icon, 40); return; }
+            button.hitArea = new Laya.Rectangle((nav.width - nav.hitWidth) / 2, 0, nav.hitWidth, nav.height);
+            if (panel === "patrol") this.ui.patrolPair(face, 0, 0, nav.width);
+            else this.ui.image(face, icon, (nav.width - nav.icon) / 2, nav.iconY, nav.icon).name = "buttonIcon";
+            text.pos(nav.textX, nav.textY); text.size(nav.width - nav.textX * 2, nav.textHeight);
+            text.wordWrap = false; text.overflow = Laya.Text.SHRINK;
+            if (panel === "tactics") {
+                button.name = "TacticsButton";
+                this.featureButtons.push(button);
+                if (!blocked && (tacticUnread || tacticActionReady(s)))
+                    this.tacticBadge = this.ui.actionBadge(button, "TacticActionHint", nav.dot);
+            } else if (panel === "patrol") {
+                const patrol = patrolActionHints(s, blocked);
+                if (patrol.upgrade || patrol.skillUpgrade) this.ui.actionBadge(button, "PatrolActionDot", nav.dot);
+            } else if (panel !== "heroCommittee" && hints[panel]) this.ui.actionBadge(button, `ActionHint:${panel}`, nav.dot);
         });
     }
     update() {
@@ -401,6 +416,7 @@ export class GameHud {
             if (this.nightStatus) {
                 const tactic = battle.tactic;
                 const effect = tactic?.effect === "GATE_INVULNERABLE" ? "城门无敌" :
+                    tactic?.effect === "DAMAGE_SHARE" ? `群内 ${battle.groupSize} 只` :
                     tactic?.effect === "MULTI_TARGET" ? `同时攻击 ${tactic.targets} 目标` :
                     tactic?.effect === "MIND_LOCK" ? "全场定身" : tactic?.effect === "TIMED_BLAST" ? "即将引爆" :
                         tactic?.effect === "DRAGON_POISON" ? "毒伤持续" : tactic?.effect === "LAOTANER_CHARGE" ? "村民冲撞" : tactic && "multiplier" in tactic ?

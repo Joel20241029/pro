@@ -400,66 +400,6 @@
       "trimPolicy": "atlas_trim_restore_source_canvas"
     },
     {
-      "id": "enemy_tuskking_walk",
-      "frameIds": [
-        "enemy_tuskking_walk_00",
-        "enemy_tuskking_walk_01",
-        "enemy_tuskking_walk_02",
-        "enemy_tuskking_walk_03",
-        "enemy_tuskking_walk_04",
-        "enemy_tuskking_walk_05",
-        "enemy_tuskking_walk_06",
-        "enemy_tuskking_walk_07"
-      ],
-      "frameCount": 8,
-      "fps": 12,
-      "loop": true,
-      "restFrame": "enemy_tuskking_walk_00",
-      "category": "enemies",
-      "mapping": "enemy_tuskking",
-      "canvas": {
-        "w": 168,
-        "h": 168
-      },
-      "pivot": {
-        "x": 84,
-        "y": 150.5
-      },
-      "clock": "battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 58.8
-    },
-    {
-      "id": "enemy_shaman_walk",
-      "frameIds": [
-        "enemy_shaman_walk_00",
-        "enemy_shaman_walk_01",
-        "enemy_shaman_walk_02",
-        "enemy_shaman_walk_03",
-        "enemy_shaman_walk_04",
-        "enemy_shaman_walk_05",
-        "enemy_shaman_walk_06",
-        "enemy_shaman_walk_07"
-      ],
-      "frameCount": 8,
-      "fps": 12,
-      "loop": true,
-      "restFrame": "enemy_shaman_walk_00",
-      "category": "enemies",
-      "mapping": "enemy_shaman",
-      "canvas": {
-        "w": 164,
-        "h": 164
-      },
-      "pivot": {
-        "x": 82,
-        "y": 146.91666666666666
-      },
-      "clock": "battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 55.760000000000005
-    },
-    {
       "id": "villager_blue_walk_down",
       "frameIds": [
         "hd_blue_down_3",
@@ -1003,11 +943,11 @@
       "category": "characters",
       "mapping": "zhizhuo",
       "canvas": {
-        "w": 153,
+        "w": 170,
         "h": 119
       },
       "pivot": {
-        "x": 76.5,
+        "x": 85,
         "y": 110.73611111111113
       },
       "clock": "battle",
@@ -2109,15 +2049,15 @@
     {
       "id": "hero_telang_down_walk",
       "frameIds": [
+        "hero_telang_down_walk_5",
         "hero_telang_down_walk_0",
         "hero_telang_down_walk_1",
         "hero_telang_down_walk_2",
         "hero_telang_down_walk_3",
-        "hero_telang_down_walk_4",
-        "hero_telang_down_walk_5"
+        "hero_telang_down_walk_4"
       ],
       "frameCount": 6,
-      "fps": 4.8,
+      "fps": 11.11111111111111,
       "loop": true,
       "restFrame": "hero_telang_down_idle",
       "category": "characters",
@@ -2132,20 +2072,47 @@
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 46.5
+      "stridePixels": 56.25
     },
     {
       "id": "hero_telang_down_attack",
       "frameIds": [
-        "hero_telang_down_attack_0",
+        "hero_telang_down_idle",
         "hero_telang_down_attack_1",
         "hero_telang_down_attack_2",
         "hero_telang_down_attack_3"
       ],
       "frameCount": 4,
-      "fps": 7,
+      "fps": 5.714285714285714,
       "loop": false,
-      "restFrame": "hero_telang_down_attack_0",
+      "restFrame": "hero_telang_down_idle",
+      "category": "characters",
+      "mapping": "hero_telang_down",
+      "canvas": {
+        "w": 165,
+        "h": 120
+      },
+      "pivot": {
+        "x": 82.5,
+        "y": 103.5
+      },
+      "clock": "battle",
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "contactFrame": 2
+    },
+    {
+      "id": "hero_telang_down_slam",
+      "frameIds": [
+        "hero_telang_down_slam_0",
+        "hero_telang_down_slam_1",
+        "hero_telang_down_slam_2",
+        "hero_telang_down_slam_3",
+        "hero_telang_down_slam_4"
+      ],
+      "frameCount": 5,
+      "fps": 7.142857142857143,
+      "loop": false,
+      "restFrame": "hero_telang_down_idle",
       "category": "characters",
       "mapping": "hero_telang_down",
       "canvas": {
@@ -2171,7 +2138,7 @@
         "hero_telang_right_walk_5"
       ],
       "frameCount": 6,
-      "fps": 4.8,
+      "fps": 11.11111111111111,
       "loop": true,
       "restFrame": "hero_telang_right_idle",
       "category": "characters",
@@ -2186,20 +2153,47 @@
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 46.5
+      "stridePixels": 56.25
     },
     {
       "id": "hero_telang_right_attack",
       "frameIds": [
-        "hero_telang_right_attack_0",
+        "hero_telang_right_idle",
         "hero_telang_right_attack_1",
         "hero_telang_right_attack_2",
         "hero_telang_right_attack_3"
       ],
       "frameCount": 4,
-      "fps": 7,
+      "fps": 5.714285714285714,
       "loop": false,
-      "restFrame": "hero_telang_right_attack_0",
+      "restFrame": "hero_telang_right_idle",
+      "category": "characters",
+      "mapping": "hero_telang_right",
+      "canvas": {
+        "w": 165,
+        "h": 120
+      },
+      "pivot": {
+        "x": 82.5,
+        "y": 103.5
+      },
+      "clock": "battle",
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "contactFrame": 2
+    },
+    {
+      "id": "hero_telang_right_slam",
+      "frameIds": [
+        "hero_telang_right_slam_0",
+        "hero_telang_right_slam_1",
+        "hero_telang_right_slam_2",
+        "hero_telang_right_slam_3",
+        "hero_telang_right_slam_4"
+      ],
+      "frameCount": 5,
+      "fps": 7.142857142857143,
+      "loop": false,
+      "restFrame": "hero_telang_right_idle",
       "category": "characters",
       "mapping": "hero_telang_right",
       "canvas": {
@@ -2217,15 +2211,15 @@
     {
       "id": "hero_telang_up_walk",
       "frameIds": [
+        "hero_telang_up_walk_5",
         "hero_telang_up_walk_0",
         "hero_telang_up_walk_1",
         "hero_telang_up_walk_2",
         "hero_telang_up_walk_3",
-        "hero_telang_up_walk_4",
-        "hero_telang_up_walk_5"
+        "hero_telang_up_walk_4"
       ],
       "frameCount": 6,
-      "fps": 4.8,
+      "fps": 11.11111111111111,
       "loop": true,
       "restFrame": "hero_telang_up_idle",
       "category": "characters",
@@ -2240,20 +2234,47 @@
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 46.5
+      "stridePixels": 56.25
     },
     {
       "id": "hero_telang_up_attack",
       "frameIds": [
-        "hero_telang_up_attack_0",
+        "hero_telang_up_idle",
         "hero_telang_up_attack_1",
         "hero_telang_up_attack_2",
         "hero_telang_up_attack_3"
       ],
       "frameCount": 4,
-      "fps": 7,
+      "fps": 5.714285714285714,
       "loop": false,
-      "restFrame": "hero_telang_up_attack_0",
+      "restFrame": "hero_telang_up_idle",
+      "category": "characters",
+      "mapping": "hero_telang_up",
+      "canvas": {
+        "w": 165,
+        "h": 120
+      },
+      "pivot": {
+        "x": 82.5,
+        "y": 103.5
+      },
+      "clock": "battle",
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "contactFrame": 2
+    },
+    {
+      "id": "hero_telang_up_slam",
+      "frameIds": [
+        "hero_telang_up_slam_0",
+        "hero_telang_up_slam_1",
+        "hero_telang_up_slam_2",
+        "hero_telang_up_slam_3",
+        "hero_telang_up_slam_4"
+      ],
+      "frameCount": 5,
+      "fps": 7.142857142857143,
+      "loop": false,
+      "restFrame": "hero_telang_up_idle",
       "category": "characters",
       "mapping": "hero_telang_up",
       "canvas": {
@@ -3849,8 +3870,6 @@
     "enemy_chief": "DOWN",
     "enemy_commander": "DOWN",
     "enemy_wolfking": "DOWN",
-    "enemy_tuskking": "DOWN",
-    "enemy_shaman": "DOWN",
     "enemy_button_rabbit": "DOWN",
     "enemy_floatface": "DOWN",
     "enemy_tractor": "DOWN"

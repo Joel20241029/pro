@@ -1,8 +1,11 @@
-import { tacticCooldownTicks } from "../config/TacticConfig";
+import { specialStatus } from "./SpecialNightView";
+import { VILLAGE_TIPS } from "./config/StarterGuideConfig";
+import { DEFAULT_TACTIC, GROUP_CHAT, tacticCooldownTicks } from "../config/TacticConfig";
 import type { TacticDefinition } from "../config/TacticConfig";
 import { GameSession } from "../game/GameSession";
 import { RULE } from "../game/GameConfig";
 import { GamePanels } from "./GamePanels";
+import { FEEDBACK } from "./config/FeedbackConfig";
 import { HUD, LAYOUT } from "./config/HudConfig";
 import { C } from "./UiTheme";
 import { UiWidgets } from "./UiWidgets";
@@ -12,10 +15,14 @@ import { amount } from "./ViewText";
 export class NightControls {
     readonly node = new Laya.Sprite();
     private readonly status: Laya.Text;
+    private readonly castHint?: { node: Laya.Sprite; ring: Laya.Sprite; label: Laya.Text };
+    private castStart?: number;
+    private explainGroup = false;
+    private readonly groupNotice?: { banner: Laya.Sprite; text: Laya.Text; status: Laya.Sprite };
     private readonly buttons: { tactic: TacticDefinition; heart: Laya.Sprite; skin: Laya.Sprite; icon: Laya.Sprite; note: Laya.Text;
         ring: Laya.Sprite; muted: boolean; shownTicks: number; shownClock: string | null }[];
 
-    constructor(private game: GameSession, ui: UiWidgets, panels: GamePanels, refresh: () => void) {
+    constructor(private game: GameSession, ui: UiWidgets, private panels: GamePanels, refresh: () => void) {
         this.node.name = "NightControls";
         this.node.size(LAYOUT.width, LAYOUT.footerHeight);
         this.node.mouseThrough = true;
@@ -72,6 +79,42 @@ export class NightControls {
             ring.scale(ratio, ratio); face.addChild(ring);
             return { tactic, heart, skin, icon, note, ring, muted: false, shownTicks: -1, shownClock: null as string | null };
         });
+        if (game.state?.completed === 0 && tactics.length === 1 && tactics[0].id === DEFAULT_TACTIC && !panels.guideSeen("castAction")) {
+            const heart = this.buttons[0].heart;
+            // 新村首槽右侧的空白只放教学，不覆盖人数栏、暂停热区或淡紫儿的拖动区域。
+            const hint = heart.addChild(new Laya.Sprite());
+            hint.name = "FirstCastHint";
+            hint.mouseEnabled = false;
+            const ring = hint.addChild(new Laya.Sprite());
+            ring.name = "FirstCastRing";
+            ring.mouseEnabled = false;
+            ring.graphics.drawCircle(heart.width / 2, heart.height / 2, heart.width / 2 + 4, null, "#fff7a2", 5);
+            const x = heart.width + 30, y = 54, width = 228, height = 56;
+            hint.graphics.drawRoundRect(x, y, width, height, 18, 18, 18, 18, C.cream, C.trim, 3);
+            hint.graphics.drawPoly(x, y + height / 2, [2, -10, -14, 0, 2, 10], C.cream);
+            const label = ui.label(hint, "", x + 6, y, width - 12, 25, C.ink, true, height);
+            label.align = "center"; label.wordWrap = false; label.overflow = Laya.Text.SHRINK;
+            this.castHint = { node: hint, ring, label };
+        }
+        const share = tactics.find(t => t.effect === "DAMAGE_SHARE");
+        if (share) {
+            this.explainGroup = !panels.guideSeen("groupChatIntro");
+            const { noticeWidth: w, noticeHeight: h } = FEEDBACK.groupMark;
+            const banner = this.node.addChild(new Laya.Sprite());
+            banner.name = "GroupChatJoined";
+            banner.mouseEnabled = false;
+            banner.size(w, h).pivot(w / 2, h / 2).pos(LAYOUT.width / 2, 15);
+            const g = banner.graphics;
+            g.drawRoundRect(0, 4, w, h, 28, 28, 28, 28, "#0d4738");
+            g.drawRoundRect(0, 0, w, h, 28, 28, 28, 28, "#107451", "#ffe498", 4);
+            g.drawRoundRect(6, 6, w - 12, h - 12, 22, 22, 22, 22, null, "#65c986", 1.5);
+            for (const x of [-10, w + 10])
+                g.drawPoly(x, h / 2, [0,-12, 4,-4, 10,0, 4,4, 0,12, -4,4, -10,0, -4,-4], "#fff5ac", "#236143", 2);
+            ui.image(banner, share.icon, 16, 4, 46);
+            const text = ui.label(banner, "", 62, 0, w - 83, 29, "#fff9d2", true, h);
+            text.align = "center"; text.wordWrap = false; text.overflow = Laya.Text.SHRINK;
+            this.groupNotice = { banner, text, status };
+        }
         this.update();
     }
 
@@ -79,8 +122,45 @@ export class NightControls {
         const battle = this.game.battle;
         if (!battle) return;
         const active = !battle.outcome && battle.bellTicks > 0;
+        if (this.groupNotice) {
+            const { banner, text, status } = this.groupNotice;
+            const { noticeSeconds, fadeSeconds, popSeconds } = FEEDBACK.groupMark;
+            const age = battle.groupAge;
+            banner.visible = age !== undefined && age < noticeSeconds;
+            // 复用人数栏的空间，短屏也不压住淡紫儿的瞄准提示或战技按钮。
+            status.visible = this.status.visible = !banner.visible;
+            if (age !== undefined && banner.visible) {
+                const t = Math.min(1, age / popSeconds);
+                const scale = 1 + .09 * Math.sin(Math.PI * t);
+                banner.scale(scale, scale);
+                banner.alpha = Math.min(1, (noticeSeconds - age) / fadeSeconds);
+                banner.y = 15 - 5 * (1 - banner.alpha);
+                text.text = `${battle.tactic!.name} · ${battle.groupJoined} 只入群！`;
+            }
+        }
         const stateText = this.game.pauses.size ? "已暂停 · " : this.game.patrolAiming ? "瞄准中 · " : "";
-        this.status.text = `${stateText}场上 ${amount(battle.enemies.length, true)} · 待来 ${amount(battle.pendingCount, true)}`;
+        this.status.text = battle.special && !stateText ? specialStatus(battle) : `${stateText}场上 ${amount(battle.enemies.length, true)} · 待来 ${amount(battle.pendingCount, true)}`;
+        const available = !this.game.specialIntroLeft && !stateText && !battle.outcome && !this.game.saves.pending;
+        if (this.castHint) {
+            const { node, label, ring } = this.castHint;
+            const canTeach = available && !active && this.game.canCast(DEFAULT_TACTIC);
+            if (canTeach && battle.towerHasFired) this.castStart ??= battle.tick;
+            const elapsed = this.castStart === undefined ? 0 : (battle.tick - this.castStart) * RULE.step / battle.normalPace;
+            node.visible = canTeach && (battle.towerHasFired ? elapsed < HUD.night.lessonSeconds : battle.enemies.length > 0);
+            if (node.visible) {
+                label.text = battle.towerHasFired ? VILLAGE_TIPS.cast : "英雄和塔自动攻击";
+                ring.visible = battle.towerHasFired;
+                ring.alpha = .7 + .3 * Math.cos(elapsed * 8);
+            }
+        }
+        if (this.explainGroup && available && battle.groupAge !== undefined) {
+            const elapsed = battle.groupAge - FEEDBACK.groupMark.noticeSeconds;
+            if (elapsed >= HUD.night.lessonSeconds) this.explainGroup = false;
+            else if (elapsed >= 0) {
+                this.status.text = "打中绿链怪，其他群员也掉血";
+                this.panels.finishGuide("groupChatIntro");
+            }
+        }
         for (const button of this.buttons) {
             const { tactic, heart, skin, icon, note, ring } = button;
             const ringing = active && battle.tactic?.id === tactic.id;
@@ -104,7 +184,8 @@ export class NightControls {
                 ringing ? `${blast ? "引爆" : "生效"} ${seconds}秒` :
                 left === 0 ? "本场已用完" :
                 cooling ? (left === null ? `冷却 ${seconds}秒` : `余${left}次 · ${seconds}秒`) :
-                this.game.pauses.size ? "暂停中" : active ? "待机" : left === null ? "就绪" : `剩 ${left} 次`;
+                this.game.pauses.size ? "暂停中" : active ? "待机" :
+                tactic.effect === "DAMAGE_SHARE" && !battle.canCast(tactic.id) ? `至少${GROUP_CHAT.minReady}只` : left === null ? "就绪" : `剩 ${left} 次`;
             if (button.shownTicks === ticks && button.shownClock === clock) continue;
             button.shownTicks = ticks; button.shownClock = clock;
             ring.graphics.clear();

@@ -521,7 +521,7 @@ def decoration(asset,registration):
 
 def render(asset,registration,actors):
     name=asset['id']; cat=asset['category']; size=(asset['width'],asset['height'])
-    if cat in ('characters','enemies'):
+    if cat == 'characters':
         return actors.render(asset)
     if cat=='building-parts':
         return building(asset,registration)
@@ -594,9 +594,6 @@ def apply_motion_quality(recipe):
             role=name.removeprefix('villager_').split('_walk_')[0]
             ratio=quality['childStride'] if role=='child' else quality['villagerStride']
             clip['stridePixels']=ratio*clip['canvas']['w']
-        if clip['category']=='enemies' and not clip['frameIds'][0].startswith(('enemy_slime_', 'enemy_frog_', 'enemy_snail_', 'enemy_taro_', 'enemy_cattail_', 'enemy_nanlou_', 'enemy_rabbit_')):
-            kind=clip['frameIds'][0].split('_walk_')[0].removeprefix('enemy_')
-            clip['stridePixels']=quality['enemyStrides'][kind]*clip['canvas']['w']
 
 
 def main():
@@ -623,10 +620,9 @@ def main():
         apply_motion_quality(recipe)
     registration=json.loads((SOURCE/'registration.json').read_text())
     # The approved hit lettering and blast cloud have standalone source art outside these contact sheets.
-    active=[a for a in recipe['assets'] if a['runtime'] and a['category'] != 'terrain' and a['id'] not in ('fx_patrol_bang', 'fx_patrol_uh')
+    active=[a for a in recipe['assets'] if a['runtime'] and a['category'] not in ('terrain', 'enemies') and a['id'] not in ('fx_patrol_bang', 'fx_patrol_uh')
             and a.get('provenance', {}).get('renderer') != 'tools/hd2d/import-hero.py'
-            and a.get('animation') != 'fx_timed_blast_cloud' and a.get('mapping') != 'tower-ammo'
-            and not a['id'].startswith(('enemy_slime_', 'enemy_frog_', 'enemy_snail_', 'enemy_taro_', 'enemy_cattail_', 'enemy_nanlou_', 'enemy_rabbit_'))]
+            and a.get('animation') != 'fx_timed_blast_cloud' and a.get('mapping') != 'tower-ammo']
     if options.gate_only:
         active = [a for a in active if a['id'] == 'motion_gate_body' or a['animation'] == 'motion_gate_doors'
                   or a['id'] in STONE_GATE_DECORATIONS]
@@ -647,14 +643,14 @@ def main():
     elif set(registration)!=set(a['id'] for a in active):
         raise ValueError('active recipe and geometry registration must match')
     RASTER.mkdir(exist_ok=True)
-    actors=None if surface_only or options.gate_only or options.patrol_cannon_only or options.quality_rings_only else SimpleActors(ROOT,MASTERS,chroma,registration)
+    actors=None if surface_only or options.gate_only or options.patrol_cannon_only or options.quality_rings_only else SimpleActors(MASTERS,chroma,registration)
     report=SOURCE/'render-report.json'
     proofs=json.loads(report.read_text()) if limited else {}
     count=0
     for a in active:
         if surface_only and a['category'] not in ('ui/panels','ui/buttons'):
             continue
-        if options.actors_only and a['category'] not in ('characters','enemies','effects') and a['id'] not in ('icon_population','icon_baby'):
+        if options.actors_only and a['category'] not in ('characters','effects') and a['id'] not in ('icon_population','icon_baby'):
             continue
         image,master=render(a,registration,actors)
         assert image.size==(a['width'],a['height']) and image.getbbox(),a['id']
@@ -667,7 +663,7 @@ def main():
         if 'alphaCutoff' in a:
             del a['alphaCutoff']
         renderer = Path(__file__).with_name('patrol_cannon.py') if a['id'] in LAYER_FRAMES else Path(__file__).with_name('cartoon_labor.py') if '_work_' in a['id'] else (
-            Path(__file__).with_name('simple_actors.py') if a['category'] in ('characters','enemies') else artwork_hash_input())
+            Path(__file__).with_name('simple_actors.py') if a['category'] == 'characters' else artwork_hash_input())
         a['provenance'].update(source=master.relative_to(ROOT).as_posix(),sourceHash=digest(master),outputHash=digest(f),renderer=renderer.relative_to(ROOT).as_posix())
         proofs[a['id']]={'sha256':digest(f),'master':a['provenance']['source'],'size':image.size}
         count+=1

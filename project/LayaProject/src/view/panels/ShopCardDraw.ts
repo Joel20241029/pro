@@ -22,7 +22,7 @@ const CATALOG = { columns: 3, gap: 12, cellHeight: 148, headerHeight: 42, tabHei
 /** 卡册分组和抽卡结果使用相同的三种卡片分类。 */
 const CATALOG_PAGES: ReadonlyArray<{ id: ShopCatalogPage; title: string; cards: readonly string[] }> = [
     { id: "heroes", title: "英雄", cards: HERO_CARD_ROSTER.map(card => card.actorId) },
-    { id: "patrol", title: "淡紫儿技能", cards: Object.values(PATROL_MODE) },
+    { id: "patrol", title: "淡紫儿技能", cards: [PATROL_MODE.spin] },
     { id: "tactics", title: "战技", cards: TACTICS.map(tactic => tactic.id) },
 ];
 
@@ -91,7 +91,7 @@ export function drawShopCardOffers(ctx: PanelContext, s: GameState, p: Panel, bo
     const { page } = catalog;
     const { cards } = CATALOG_PAGES.find(entry => entry.id === page)!;
     const known = cards.map(id => heroCardId(id) ? heroDiscovered(s, id)
-        : id === PATROL_MODE.spin || id === PATROL_MODE.rapid ? patrolSkillStars(s, id) > 0 : s.tactics.learned.includes(id));
+        : id === PATROL_MODE.spin ? patrolSkillStars(s, id) > 0 : s.tactics.learned.includes(id));
     const headerY = top + OFFER.height + CATALOG.gap, tabsY = headerY + CATALOG.headerHeight;
     ctx.ui.label(box, "卡册", UI.inset + 12, headerY, 115, 31, C.ink, true, CATALOG.headerHeight);
     const summary = `已发现 ${known.filter(Boolean).length} / ${cards.length}`;
@@ -111,13 +111,13 @@ export function drawShopCardOffers(ctx: PanelContext, s: GameState, p: Panel, bo
         if (selected && catalog.tabFeedback) { replayButtonPress(button); delete catalog.tabFeedback; }
     });
     const patrol = page === "patrol";
-    const columns = patrol ? 2 : CATALOG.columns;
+    const columns = patrol ? 1 : CATALOG.columns;
     const listY = tabsY + CATALOG.tabHeight + CATALOG.gap, viewport = box.height - listY - bottom;
     const cellHeight = patrol ? Math.max(104, Math.min(214, viewport)) : CATALOG.cellHeight;
     const step = cellHeight + CATALOG.gap;
     const contentHeight = Math.ceil(cards.length / columns) * step - CATALOG.gap;
     const fullRow = patrol && contentHeight <= viewport;
-    // ScrollList always reserves a gutter. Keep the two cards aligned with the tabs when no scrollbar is needed.
+    // 单张旋转卡不滚动时，用完整内容宽度居中。
     const list = new ScrollList(UI.contentWidth + (fullRow ? UI.scrollGutter : 0), viewport, contentHeight,
         catalog.scroll[page], offset => catalog.scroll[page] = offset);
     list.name = "CardCatalogList";

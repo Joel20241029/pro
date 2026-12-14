@@ -36,7 +36,8 @@ class GuideDialogue {
         this.body.valign = "top";
     }
 
-    layout(copy: string) {
+    layout(copy: string, stage?: string) {
+        if (stage) this.title.text = stage;
         const { inset, figureHeight, titleHeight, textGap, textPadding } = CARD;
         this.body.text = copy;
         this.body.height = Math.ceil(this.body.textHeight) + textPadding;
@@ -112,14 +113,18 @@ export class StarterGuide {
     get completed() { return this.readSeen() >= this.lessons.length; }
 
     /** 每个可点击步骤沿用同一卡片，确认和成功操作都沿用该功能的引导记录。 */
-    follow(copy: string | undefined, layout: GameLayout, target?: Laya.Sprite) {
+    follow(copy: string | undefined, layout: GameLayout, target?: Laya.Sprite, seconds = 0) {
         const instruction = this.completed ? undefined : copy;
         if (this.instruction !== instruction) {
             this.hide();
             this.instruction = instruction;
             if (instruction) this.show(1, instruction);
         }
-        if (this.node.visible) this.layoutCard(layout, target);
+        if (!this.node.visible) return;
+        this.layoutCard(layout, target);
+        // 主界面到时仅收起，不代替操作或主动跳过。指向面板内按钮时沿用原来的跟随方式。
+        this.remaining -= seconds;
+        if (this.remaining <= 0) this.hide();
     }
 
     /** 已主动打开功能，也视为读完该单步提示。 */
@@ -137,11 +142,12 @@ export class StarterGuide {
     tick(wave: number | null, layout: GameLayout, seconds: number, target?: Laya.Sprite) {
         if (wave === null || wave < 1 || wave > this.lessons.length) { this.hide(); return; }
         if (this.activeWave !== wave) this.hide();
-        if (wave > this.readSeen()) this.show(wave);
+        if (!this.node.visible && wave > this.readSeen()) this.show(wave);
         if (!this.node.visible) return;
         this.layoutCard(layout, target);
         this.remaining -= seconds;
-        if (this.remaining <= 0) this.hide();
+        // 只在可阅读的展示时长走完或主动确认时记为已读，提前离开下次仍可看到。
+        if (this.remaining <= 0) { this.saveSeen(wave); this.hide(); }
     }
 
     private readSeen() {
@@ -209,7 +215,6 @@ export class StarterGuide {
         this.activeWave = wave;
         this.remaining = WEAK_CARD.seconds;
         this.node.visible = true;
-        if (instruction === undefined) this.saveSeen(wave);
     }
 }
 
@@ -274,7 +279,7 @@ export class OpeningGuide extends Laya.Sprite {
         this.target = this.activate = undefined;
     }
 
-    show(layout: GameLayout, copy = "", target?: Laya.Sprite, interaction?: { activate?: () => void; listViewport?: boolean }) {
+    show(layout: GameLayout, copy = "", target?: Laya.Sprite, interaction?: { activate?: () => void; listViewport?: boolean; stage?: string }) {
         const root = this.parent as Laya.Sprite;
         this.visible = true;
         this.size(root.width, root.height);
@@ -331,14 +336,12 @@ export class OpeningGuide extends Laya.Sprite {
         if (!copy) return;
         if (this.copy !== copy) {
             this.copy = copy;
-            this.note.size(CARD.width, this.dialogue.layout(copy) + CARD.inset);
+            this.note.size(CARD.width, this.dialogue.layout(copy, interaction?.stage) + CARD.inset);
             this.note.graphics.clear();
             this.art.panel(this.note, "panel_card_fern", this.note.width, this.note.height);
         }
         const lastRow = layout.safeBottom - this.note.height;
-        const familyAction = target?.name === "button:迎接孩子" || target?.name === "button:安排成家";
-        const heroCombine = target?.name === "HeroCombineAction";
-        const details = familyAction || heroCombine || target?.name === "CardDrawDone" ? target.parent as Laya.Sprite : undefined;
+        const details = target?.name === "HeroCombineAction" || target?.name === "CardDrawDone" ? target.parent as Laya.Sprite : undefined;
         const belowDetails = details ? root.globalToLocal(details.localToGlobal(new Laya.Point(0, details.height))).y + CARD.gap : layout.safeBottom;
         const aboveDetails = details ? root.globalToLocal(details.localToGlobal(new Laya.Point())).y - this.note.height - CARD.gap : -Infinity;
         // 说明优先放在卡片之外，保留人选、头像、材料和费用的可见空间。

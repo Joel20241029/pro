@@ -50,6 +50,8 @@ export interface Tower {
     heldVacant?: true;
 }
 export interface Wave {
+    /** 开战与重开均读取同一张排期。旧波次没有此字段。 */
+    special?: import("../config/SpecialNightConfig").SpecialPlan;
     budget: number; tier: number; affix: "NONE" | "FAST" | "STURDY" | "GROUP";
     entries: { kind: EnemyKind; tick: number; appearanceSeed: number }[];
     /** 固化普通怪生命倍率，守夜和任务预演使用同一份波次数据。 */
@@ -73,6 +75,8 @@ export interface ChickenStreak {
     failed?: true;
 }
 export interface GameState {
+    /** 上次守住特殊波的波号。待战/战斗中尚未守住的本场由 wave.special 锁定。 */
+    lastSpecialDay?: number;
     run: number; nextPerson: number; nextFamily: number; day: number; completed: number;
     phase: "DAY" | "NIGHT" | "DAWN" | "GAME_OVER"; coins: number; gate: number;
     /** 已守住的战斗杂物和尔币在同一份存档提交，缺席时背包杂物页为空。 */
@@ -116,9 +120,9 @@ export interface GameState {
     openingGuide?: { complete?: true; firstDraw?: typeof import("../config/CardDrawConfig").PAID_OPENING_DRAW };
     /** 每村独立保存弹种等级。同弹种的所有塔共享升级结果。 */
     /** 春笋和豌豆等级由首次购买建立；旧档及未购买新村缺少对应字段。 */
-    ammoLevels: Record<Exclude<TowerKind, "PIERCE" | "PEA" | "STARFRUIT">, number> & Partial<Record<"PIERCE" | "PEA" | "STARFRUIT", number>>;
+    ammoLevels: Record<Exclude<TowerKind, "PIERCE" | "PEA" | "STARFRUIT" | "POPCORN">, number> & Partial<Record<"PIERCE" | "PEA" | "STARFRUIT" | "POPCORN", number>>;
     /** 缺项时按旧买断资格计算额度。额度用尽后保留 0 和原有装配资格。 */
-    ammoSupply?: Record<Exclude<PaidAmmo, "STARFRUIT">, number> & Partial<Record<"STARFRUIT", number>>;
+    ammoSupply?: Record<Exclude<PaidAmmo, "STARFRUIT" | "POPCORN">, number> & Partial<Record<"STARFRUIT" | "POPCORN", number>>;
     /** 开局即有此建筑，夜战只读战前快照。 */
     patrol: { level: number; captain: string | null; mode?: PatrolMode; rationReady?: true; radiusReady?: true;
         skillCards?: PatrolCollection };
@@ -157,9 +161,9 @@ export interface GameState {
         princessBossRules?: typeof PRINCESS_BOSS.rule;
         /** 新开第三位首领的守夜启用扬泥；旧夜保留霜脊狼王的战斗规则。 */
         stumpBossRules?: typeof STUMP_BOSS.rule;
-        /** 只在新开第 60 波轮换首领战启用。旧夜保留古木祭司。 */
+        /** 只在新开第 60 波轮换首领战启用。旧夜保留原扰阵规则。 */
         floatfaceBossRules?: typeof FLOATFACE_BOSS.rule;
-        /** 只在启用突突老田的新守夜生效，旧夜保留熔牙巨兽。 */
+        /** 只在启用突突老田的新守夜生效，旧夜保留原撞门规则。 */
         tractorBossRules?: typeof TRACTOR_BOSS.rule;
         /** 历史夜与单人阵容按原规则复演。 */
         activeHero?: HeroChoice;
@@ -241,7 +245,7 @@ export function nightReturnPoint(s: GameState): NightReturnPoint {
 /** 装配资格用原有字段判断，购买补给后资格与等级均保留。 */
 export function ownsTowerAmmo(s: GameState, kind: TowerKind): boolean {
     return kind === "ARROW" || kind === "STONE" || kind === "SLOW" && s.iceAmmoUnlocked === true ||
-        (kind === "PIERCE" || kind === "PEA" || kind === "STARFRUIT") && s.ammoLevels[kind] !== undefined;
+        (kind === "PIERCE" || kind === "PEA" || kind === "STARFRUIT" || kind === "POPCORN") && s.ammoLevels[kind] !== undefined;
 }
 export function clone<T>(v: T): T { return JSON.parse(JSON.stringify(v)); }
 /** 工作、驻塔与成家共用资格；已成年并不代表仍在劳作期。 */

@@ -4,8 +4,9 @@ import { ENEMIES, EnemyKind } from "./GameConfig";
 /** 胜利任务和掉落共用真正的击杀来源，撞门消失的敌人不计入。 */
 export function defeatedEnemies(event: CombatFeedback): readonly Enemy[] {
     switch (event.type) {
-        case "patrol": return event.enemy.hp <= 0 ? [event.enemy] : [];
+        case "patrol": return !event.enemy.noKillCredit && event.enemy.hp <= 0 ? [event.enemy] : [];
         case "shot":
+        case "popcornBurst":
         case "starfruitPulse":
         case "blast":
         case "laotanerHit":
@@ -26,7 +27,9 @@ export function defeatedEnemies(event: CombatFeedback): readonly Enemy[] {
         case "deliveryHit":
         case "zhaoHit":
         case "zhaoFall":
-        case "poison": return event.hurt.filter(enemy => enemy.hp <= 0);
+        case "groupShare":
+        case "bowling":
+        case "poison": return event.hurt.filter(enemy => !enemy.noKillCredit && enemy.hp <= 0);
         default: return [];
     }
 }

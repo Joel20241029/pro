@@ -26,8 +26,8 @@ export const ENEMIES: Record<EnemyKind, EnemyDefinition> = {
     enemy_chief: { name: "南楼大叔", brief: "停步从书包扔出分路的纽扣兔", hp: 480, speed: 18, gate: 40, cost: 12, weight: 0, unlock: 12, boss: true, summon: true, disrupt: false },
     enemy_commander: { name: "滨湖大耍", brief: "飞吻魅惑场上英雄，使其原地停战", hp: 430, speed: 17, gate: 40, cost: 12, weight: 0, unlock: 12, boss: true, summon: false, disrupt: false },
     enemy_wolfking: { name: "泥根桩", brief: "拔根扬泥，暂时遮住大部分画面和准星", hp: 340, speed: 34, gate: 30, cost: 12, weight: 0, unlock: 12, boss: true, summon: false, disrupt: false },
-    enemy_tuskking: { name: "熔牙巨兽", brief: "厚血重撞", hp: 720, speed: 14, gate: 50, cost: 12, weight: 0, unlock: 12, boss: true, summon: false, disrupt: false },
-    enemy_shaman: { name: "古木祭司", brief: "扰乱攻速", hp: 480, speed: 18, gate: 35, cost: 12, weight: 0, unlock: 12, boss: true, summon: false, disrupt: true },
+    enemy_tuskking: { name: "突突老田", brief: "厚血重撞", hp: 720, speed: 14, gate: 50, cost: 12, weight: 0, unlock: 12, boss: true, summon: false, disrupt: false },
+    enemy_shaman: { name: "歪门脸", brief: "扰乱攻速", hp: 480, speed: 18, gate: 35, cost: 12, weight: 0, unlock: 12, boss: true, summon: false, disrupt: true },
     [BUTTON_RABBIT_KIND]: { ...FAST_RUNNER, name: "纽扣兔", brief: "落地后沿不同路线跑向村门", cost: 0, weight: 0, unlock: 12 }
 };
 /** 南楼大叔新夜规则。3,400 血来自第 12 波五种种子的试算。频率用常速实秒，落点用道路单位，按确认的左右分带轮换。近门保留至少 40 单位反应距离。 */
@@ -56,7 +56,7 @@ export const STUMP_BOSS = {
  * 首次点名、重复间隔、返家概率来自已确认的玩法。位置和距离使用地图单位，时长使用常速实秒。 */
 export const FLOATFACE_BOSS = {
     kind: "enemy_shaman", art: "enemy_floatface", rule: "FLOATFACE_SHIFT_V1",
-    name: "歪门脸", brief: "点名传送一名英雄，可能将他送回村内", walkSpeed: 14,
+    brief: "点名传送一名英雄，可能将他送回村内", walkSpeed: 14,
     firstMark: 2.4, interval: 8, homeChance: 25, randomDomain: 0x46414345,
     poseSeconds: [.16, .46, .18, .10, .11, .14], releaseFrame: 3,
     vanishFrames: [.10, .125, .120, .075], arriveFrames: [.09, .11, .195, .175],
@@ -69,17 +69,24 @@ export const FLOATFACE_BOSS = {
  * 油门的减伤、震门概率及暂扣额度按审核方案，百分比只影响本夜实际塔伤与有效城门耐久。 */
 export const TRACTOR_BOSS = {
     kind: "enemy_tuskking", art: "enemy_tractor", rule: "TRACTOR_RUMBLE_V1",
-    name: "突突老田", brief: "踩油门降低防塔伤害，有概率暂扣城门耐久",
+    brief: "踩油门降低防塔伤害，有概率暂扣城门耐久",
     walkSpeed: 14, firstCast: 2.4, interval: 8, windup: .75, recovery: .32, duration: 4,
     towerReduction: 25, gateChance: 30, gateWithhold: 10, randomDomain: 0x54524143
 } as const;
 
-/** 白天敌情使用当前角色。已开打的夜晚根据快照选择角色和说明。 */
+/** 美术随当前版本交付。首领行为仍由开战快照决定。 */
+export function enemyArt(kind: EnemyKind) {
+    if (kind === FLOATFACE_BOSS.kind) return FLOATFACE_BOSS.art;
+    if (kind === TRACTOR_BOSS.kind) return TRACTOR_BOSS.art;
+    return kind;
+}
+
+/** 敌情使用当前造型，技能说明和战斗快照一致。 */
 export function enemyPreview(kind: EnemyKind, floatface: boolean, tractor = floatface, snailTaunt = true) {
-    if (kind === FLOATFACE_BOSS.kind && floatface) return FLOATFACE_BOSS;
-    if (kind === TRACTOR_BOSS.kind && tractor) return TRACTOR_BOSS;
+    if (kind === FLOATFACE_BOSS.kind && floatface) return { ...ENEMIES[kind], art: FLOATFACE_BOSS.art, brief: FLOATFACE_BOSS.brief };
+    if (kind === TRACTOR_BOSS.kind && tractor) return { ...ENEMIES[kind], art: TRACTOR_BOSS.art, brief: TRACTOR_BOSS.brief };
     if (kind === SNAIL_TAUNT.kind && !snailTaunt) return { ...ENEMIES[kind], art: kind, brief: "厚血贴地慢行" };
-    return { ...ENEMIES[kind], art: kind };
+    return { ...ENEMIES[kind], art: enemyArt(kind) };
 }
 /** 新夜怪物的正常移速和单次撞门伤害。移速以地图单位/实际秒记录，按 1.0.230 首夜无词缀基础节奏减两成；撞门取各敌种开放波的既有伤害。用于全部新夜和首领召唤，旧夜仍按存档曲线。 */
 export const FIXED_ENEMY_MOTION = {
