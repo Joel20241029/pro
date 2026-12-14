@@ -629,6 +629,44 @@ test('a winning melee contact shows the real final pose, then clears on the pres
     }
 });
 
+test('Xuchao resumes from the matching passing pose after attacking and stands still without a late step', () => {
+    const { XuchaoVisuals } = read('view/XuchaoVisuals');
+    class Sprite {
+        graphics = { drawEllipse() {} };
+        addChild() {}
+        pos(x, y) { this.x = x; this.y = y; }
+        scale(x, y) { this.scaleX = x; this.scaleY = y; }
+    }
+    global.Laya = { Sprite, Rectangle: class {} };
+    const layout = { worldY: y => y };
+    for (const direction of Object.keys(directions)) {
+        const axis = direction === 'left' ? 'right' : direction;
+        const walk = clips.get(`hero_xuchao_${axis}_walk`);
+        const attack = clips.get(`hero_xuchao_${axis}_attack`);
+        for (const half of [0, .5]) for (const next of ['walk', 'idle']) {
+            const view = new XuchaoVisuals({ addChild() {} }, art);
+            const owner = { position: { x: 325, y: 550 }, direction: direction.toUpperCase() };
+            const battle = { xuchao: { owner, spawnProgress: () => 0 }, outcome: null };
+            const draw = (at, motion, motionSeconds, expected) => {
+                Object.assign(owner, { motion, motionSeconds });
+                view.update(battle, layout, [], at);
+                assert.equal(view.body.frame, expected);
+                assert.equal(view.body.scaleX, direction === 'left' ? -1 : 1);
+                assert.deepEqual([view.body.x, view.body.y], [325, 550]);
+            };
+            const passing = walk.frameIds[half ? 5 : 2];
+            draw(0, 'walk', 0, walk.frameIds[2]);
+            draw(half, 'walk', 0, passing);
+            draw(half + .02, 'attack', 0, attack.frameIds[0]);
+            draw(half + .37, 'attack', .35, attack.frameIds[2]);
+            draw(half + .72, 'attack', .70, attack.frameIds[3]);
+            const resumed = next === 'walk' ? passing : walk.restFrame;
+            draw(half + .77, next, 0, resumed);
+            draw(half + .77, next, 0, resumed);
+        }
+    }
+});
+
 test('Telang grounds the crack on the real target and keeps the third pose across fast attacks', () => {
     const { XuchaoVisuals } = read('view/XuchaoVisuals');
     const { projectBattlePoint } = read('view/BattleProjection');

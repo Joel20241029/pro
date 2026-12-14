@@ -8,6 +8,8 @@ const { SaveStore } = load('storage/SaveStore');
 const { createGame } = load('game/VillageRules');
 const { prepareTestOpening, setTestWave } = load('game/TestTools');
 const { XuyongExpressDrops } = load('game/XuyongExpressDrops');
+const { appearanceSeed } = load('game/EnemySeed');
+const { SeededRandom } = load('game/SeededRandom');
 
 function village(completed, express) {
     const state = createGame(13);
@@ -43,12 +45,22 @@ function enterBattle(game) {
     return game.battle;
 }
 
-function finishWithOneBox(game, battle) {
-    battle.expressDrops.drops.set(19, { seq: 19, at: { x: 0, y: 0 }, picked: false });
+function finishWithFinalKill(game, battle) {
+    const { rng, run, day } = battle.base;
+    const seed = appearanceSeed(event.seedDomain, rng.world, run, day);
+    // 用确实会掉餐盒的怪物序号，验证终局那一战斗步的击杀、掉落和保存顺序。
+    const seq = Array.from({ length: 1000 }, (_, index) => index).find(index =>
+        new SeededRandom(appearanceSeed(event.seedDomain, seed, index)).range(100) < event.killDropPercent);
+    assert.notEqual(seq, undefined);
+    battle.seq = seq;
+    battle.spawn('enemy_raider', 90, 13);
+    battle.enemies[0].hp = 1;
+    battle.poison = { targets: new Map([[seq, { nextTick: battle.tick, lastTick: battle.tick }]]), extraSeconds: 0 };
     battle.cursor = battle.base.wave.entries.length;
     game.update(.1);
     assert.equal(battle.outcome, 'WIN');
-    assert.equal(game.state.phase, 'NIGHT');
+    assert(battle.feedback.some(feedback => feedback.type === 'poison' && feedback.hurt[0].seq === seq));
+    assert.equal(battle.expressDrops.drops.size, 1);
 }
 
 test('battle snapshots activate only after the current village clears wave 15', () => {
@@ -78,57 +90,48 @@ test('express drops are deterministic, ignore escapes, and never count an enemy 
     for (const enemy of hurt.slice().reverse()) second.observe([{ type: 'heroHit', hurt: [enemy] }]);
     assert.deepEqual(Array.from(first.drops.keys()).sort(), Array.from(second.drops.keys()).sort());
     assert(first.drops.size > 0);
-    const [seq] = first.drops.keys();
-    assert.equal(first.pick(seq), true);
-    assert.equal(first.pick(seq), false);
-    assert.equal(first.picked, 1);
 });
 
-test('last-hit boxes stay clickable and only picked orders persist with the victory', () => {
+test('the final kill credits its box on victory without any input, including on save retry', () => {
     const { open, failWrites } = village(event.unlockWaves);
     const game = open(), battle = enterBattle(game);
-    finishWithOneBox(game, battle);
-    assert.equal(game.pickExpressDrop(battle, -1), false);
-    assert.equal(game.guides.get('expressPickup'), 0);
-    assert.equal(game.pickExpressDrop(battle, 19), true);
-    assert.equal(open().guides.get('expressPickup'), 1);
-    assert.equal(game.pickExpressDrop(battle, 19), false);
     failWrites(true);
-    game.update(.1);
+    finishWithFinalKill(game, battle);
     assert.equal(open().state.xuyongExpress, undefined);
     assert.equal(game.saves.pending.state.xuyongExpress.orders, 1);
     failWrites(false);
     game.retry();
+    assert.equal(game.presentationBattle, battle);
+    game.update(.1);
     assert.equal(open().state.xuyongExpress.orders, 1);
-    assert.equal(game.pickExpressDrop(battle, 19), false);
 });
 
-test('a missed final box, retreat, retry of the wave and defeat do not add orders', () => {
-    const missed = village(event.unlockWaves).open();
-    const terminal = enterBattle(missed);
-    finishWithOneBox(missed, terminal);
-    for (let i = 0; i < 120; i++) missed.update(.1);
-    assert.equal(missed.state.completed, event.unlockWaves + 1);
-    assert.equal(missed.state.xuyongExpress, undefined);
+test('victory credits all dropped boxes once, in addition to existing orders', () => {
+    const { open } = village(event.unlockWaves, { orders: 1, delivered: 3 });
+    const game = open(), battle = enterBattle(game);
+    for (const seq of [4, 7, 9]) battle.expressDrops.drops.set(seq, { seq, at: { x: 0, y: 0 } });
+    battle.cursor = battle.base.wave.entries.length;
+    game.update(.1);
+    assert.equal(battle.outcome, 'WIN');
+    assert.equal(game.state.completed, event.unlockWaves + 1);
+    assert.deepEqual(open().state.xuyongExpress, { orders: 4, delivered: 3 });
+});
 
+test('retreat, retry of the wave and defeat do not add orders', () => {
     const game = village(event.unlockWaves, { orders: 1, delivered: 0 }).open();
     const first = enterBattle(game);
-    first.expressDrops.drops.set(9, { seq: 9, at: { x: 0, y: 0 }, picked: false });
-    assert.equal(game.pickExpressDrop(first, 9), true);
+    first.expressDrops.drops.set(9, { seq: 9, at: { x: 0, y: 0 } });
     game.pause('CHOICE');
     game.abandonNight('RESTART', first);
     assert.notEqual(game.battle, first);
-    assert.equal(game.battle.expressDrops.picked, 0);
-    assert.equal(game.pickExpressDrop(first, 9), false);
+    assert.equal(game.battle.expressDrops.drops.size, 0);
     const second = game.battle;
-    second.expressDrops.drops.set(9, { seq: 9, at: { x: 0, y: 0 }, picked: false });
-    assert.equal(game.pickExpressDrop(second, 9), true);
+    second.expressDrops.drops.set(9, { seq: 9, at: { x: 0, y: 0 } });
     game.pause('CHOICE');
     game.abandonNight('VILLAGE', second);
     assert.deepEqual(game.state.xuyongExpress, { orders: 1, delivered: 0 });
     const third = enterBattle(game);
-    third.expressDrops.drops.set(10, { seq: 10, at: { x: 0, y: 0 }, picked: false });
-    assert.equal(game.pickExpressDrop(third, 10), true);
+    third.expressDrops.drops.set(10, { seq: 10, at: { x: 0, y: 0 } });
     third.gate = 0;
     game.update(.1);
     assert.equal(game.state.phase, 'GAME_OVER');

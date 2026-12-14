@@ -19,6 +19,7 @@ export type SpendDetails = {
     image?: string;
     avatarOnly?: boolean;
     detail?: string;
+    starChange?: readonly [number, number];
     coins?: number;
     quantity?: string;
     showBadge?: boolean;

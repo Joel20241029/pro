@@ -1,5 +1,5 @@
 import { HERO } from "../config/HeroConfig";
-import { MINGBO, MINGBO_CONTACT_SECONDS, MINGBO_CONTACT_STEPS } from "../config/MingboHeroConfig";
+import { MINGBO, MINGBO_CONTACT_SECONDS, MINGBO_CONTACT_STEPS, MINGBO_KILL_COINS_RULE, type MingboCoinRule } from "../config/MingboHeroConfig";
 import { RULE } from "../config/RuleConfig";
 import { walkDirection, type WalkDirection } from "../view/VillagerAppearance";
 import type { Enemy } from "./BattleSimulation";
@@ -15,7 +15,7 @@ type Attack = { start: number; seq: number; facing: RoadPoint; range: number; da
 export type MingboHit = { type: "mingboHit"; at: RoadPoint; hurt: Enemy[]; tick: number; direction: WalkDirection; coins?: number };
 
 const strike = MINGBO.strike;
-const poseSteps = strike.frames * strike.stepsPerFrame;
+const poseSteps = strike.poseSteps;
 const footprint = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
 
 /** 一次挥砍只在接触格结算。尔币随机流和待结算账目均归本场战斗所有。 */
@@ -33,7 +33,7 @@ export class MingboSortie implements FieldActor {
     private readonly random: SeededRandom;
 
     constructor(readonly damage: number, private readonly road: BattleRoad, seed: number, day: number,
-        private readonly baseFieldSpeed: number) {
+        private readonly baseFieldSpeed: number, private readonly coinRule: MingboCoinRule) {
         this.random = new SeededRandom(appearanceSeed(MINGBO.coins.randomDomain, seed, day));
     }
 
@@ -64,8 +64,9 @@ export class MingboSortie implements FieldActor {
             if (gap > attack.range || dx * attack.facing.x + dy * attack.facing.y < gap * strike.sweep) return null;
             target.enemy.hp -= attack.damage;
             const event: MingboHit = { type: "mingboHit", at: { ...this.position }, hurt: [{ ...target.enemy }], tick, direction: this.direction };
-            if (target.enemy.hp <= 0) {
-                const rules = MINGBO.coins;
+            const rules = MINGBO.coins;
+            const triggered = this.coinRule === MINGBO_KILL_COINS_RULE ? target.enemy.hp <= 0 : this.random.range(100) < rules.hitChance;
+            if (triggered) {
                 const gained = this.random.range(rules.gainChance + rules.lossChance) < rules.gainChance;
                 const [min, max] = gained ? rules.gain : rules.loss;
                 event.coins = (gained ? 1 : -1) * (min + this.random.range(max - min + 1));

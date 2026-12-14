@@ -1,4 +1,4 @@
-import { MINGBO } from "../config/MingboHeroConfig";
+import { MINGBO, MINGBO_CONTACT_STEPS } from "../config/MingboHeroConfig";
 import { NIGHT_PACE, RULE } from "../config/RuleConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import { projectBattlePoint } from "./BattleProjection";
@@ -19,7 +19,6 @@ const NOTICE_SECONDS = .85 * NIGHT_PACE.presentationRate;
 /** 浮字的逻辑像素尺寸只影响表现，中心跟随命中坐标。 */
 const NOTICE = { width: 270, height: 38, font: 22 } as const;
 const strike = MINGBO.strike;
-const frameSeconds = strike.stepsPerFrame * RULE.step;
 
 export class MingboVisuals {
     readonly body = new Laya.Sprite();
@@ -58,9 +57,10 @@ export class MingboVisuals {
         if (this.impact && time - this.impact.time >= NOTICE_SECONDS) this.impact = null;
         for (const event of events) if (event.type === "mingboHit") this.impact = { event, time };
         const hero = battle?.heroReady(MINGBO.actorId) ? battle.mingbo : null;
-        const frozenFrame = battle?.outcome && this.impact?.event.tick === battle.tick
-            ? strike.contactFrame + Math.floor((time - this.impact.time) * battle.normalPace / (frameSeconds * NIGHT_PACE.presentationRate)) : strike.frames;
-        const contact = frozenFrame < strike.frames ? this.impact!.event : null;
+        const frozenStep = battle?.outcome && this.impact?.event.tick === battle.tick
+            ? MINGBO_CONTACT_STEPS + (time - this.impact.time) * battle.normalPace / (RULE.step * NIGHT_PACE.presentationRate)
+            : strike.poseSteps;
+        const contact = frozenStep < strike.poseSteps ? this.impact!.event : null;
         const active = hero && this.art.ready("night") && (!battle?.outcome || !!contact) ? hero : null;
         const gateOpacity = this.body.alpha = this.shadow.alpha = heroGateOpacity(layout, active?.position);
         this.body.visible = this.shadow.visible = (day || !!active) && this.art.ready("village") && gateOpacity > 0;
@@ -77,8 +77,12 @@ export class MingboVisuals {
             const width = this.art.widthForVisibleHeight(`${MINGBO.spritePrefix}_down_idle`, WORLD_ART.heroStandingHeight) * scale;
             const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
             const walkFrame = this.walk.frameAt(MINGBO.actorId, { ...at, direction, walking }, root + "_walk", width, layout, time);
-            const frame = active && (contact || active.motion === "attack") ? this.art.animation(root + "_attack").frameIds[
-                contact ? frozenFrame : Math.floor(active.motionStep / strike.stepsPerFrame)] : walkFrame;
+            let frame = walkFrame;
+            if (active && (contact || active.motion === "attack")) {
+                const step = contact ? frozenStep : active.motionStep;
+                const index = strike.frameStartSteps.reduce<number>((current, start, i) => step >= start ? i : current, 0);
+                frame = this.art.animation(root + "_attack").frameIds[index];
+            }
             this.art.applyFrame(this.body, frame, width);
             this.body.scaleX = mirror ? -multiplier : multiplier;
             this.body.scaleY = multiplier;

@@ -127,6 +127,23 @@ test('the vertical electrical strike fades independently of paralysis and other 
  visual.draw(kind,0,0,false);
  assert(node.children.slice(1).every(child=>!child.visible));
 });
+test('the slam spiral keeps a separate slot and disappears independently of other statuses',()=>{
+ const {node,visual}=fixture(), step=FEEDBACK.enemyStatus.spacing;
+ const draw=(mirror,stunned)=>visual.draw('enemy_raider',0,0,mirror,false,undefined,0,undefined,false,false,
+  undefined,undefined,undefined,{paralyzed:true},true,{weakened:true},false,undefined,1,undefined,undefined,stunned);
+ const names=['ParalysisMark','ErnanSpiceMark','ZhaiyiWeaknessMark','MaguochengStunMark'];
+ for (const mirror of [false,true]){
+  draw(mirror,true);
+  const marks=names.map(name=>node.children.find(child=>child.name===name));
+  assert(marks.every(mark=>mark?.visible && mark.scaleX*node.scaleX>0));
+  const slots=marks.map(mark=>Math.round((mark.x-marks[0].x)*node.scaleX)+0);
+  assert.deepEqual(slots,[0,step,step*2,step*3]);
+  assert(marks.at(-1).calls.length>0);
+  draw(mirror,false);
+  assert(marks.slice(0,3).every(mark=>mark.visible));
+  assert(!marks.at(-1).visible);
+ }
+});
 test('patrol uses arrow impact frames and keeps their size as the target moves, mirrors and flattens',()=>{
  const {node,visual}=fixture(),kind='enemy_raider';
  visual.draw(kind,0,0,false,true,undefined,4,undefined,false,true,0);

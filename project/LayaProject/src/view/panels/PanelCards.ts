@@ -36,13 +36,21 @@ export function drawSpendConfirm(ctx: PanelContext, s: GameState, p: Panel) {
     // 只给实际出现的项目占位。小头像用于识别尚未揭晓名字的英雄。
     const top = 112, portrait = 68, gap = 8, detailHeight = 80, coinHeight = 44, quantityHeight = 38;
     const portraitSpace = spend.image ? portrait + gap : 0, detailSpace = spend.detail ? detailHeight + gap : 0;
-    const coinY = top + portraitSpace + detailSpace;
+    const starHeight = 36, starWidth = 106, starSpace = spend.starChange ? starHeight + gap : 0;
+    const detailY = top + portraitSpace + starSpace;
+    const coinY = detailY + detailSpace;
     const quantityY = coinY + (coins > 0 ? coinHeight + gap : 0);
     const footer = quantityY + (spend.quantity ? quantityHeight : 0) + 22;
     const box = ctx.modal(spend.title, "", false, { width, height: footer + UI.action.pairHeight + UI.action.bottom });
     if (spend.image) cardArt(ctx, box, spend.image, (width - portrait) / 2, top, portrait, portrait, C.petal, spend.avatarOnly);
+    if (spend.starChange) {
+        const y = top + portraitSpace, center = width / 2;
+        ctx.ui.starRank(box, spend.starChange[0], center - 20 - starWidth, y, starWidth, starHeight, C.ink, 26);
+        ctx.ui.label(box, "→", center - 20, y, 40, 26, C.muted, true, starHeight).align = "center";
+        ctx.ui.starRank(box, spend.starChange[1], center + 20, y, starWidth, starHeight, C.green, 26);
+    }
     if (spend.detail) {
-        const text = ctx.ui.label(box, spend.detail, UI.inset, top + portraitSpace, width - 2 * UI.inset, 28, C.ink, true, detailHeight);
+        const text = ctx.ui.label(box, spend.detail, UI.inset, detailY, width - 2 * UI.inset, 28, C.ink, true, detailHeight);
         text.align = "center"; text.valign = "middle";
     }
     if (coins > 0) ctx.ui.iconValue(box, "icon_coin", amount(coins, true), UI.inset, coinY, width - 2 * UI.inset, coinHeight,

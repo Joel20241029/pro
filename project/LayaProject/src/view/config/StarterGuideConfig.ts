@@ -18,8 +18,7 @@ export const ACTIVITY_VISIT = {
 
 /** 引导金额和概率读取活动规则，币值在引导卡片里用统一图标显示。 */
 export const EXPRESS_GUIDE = {
-    unlock: { text: "守村时点青绿餐盒拾取。守住这一波，就能把外卖带回村。", nearTarget: true },
-    pickup: "点餐盒拾取",
+    unlock: { text: "守村时掉落的青绿餐盒会自动收集。守住这一波，就能把外卖带回村。", nearTarget: true },
     send: { text: "点「送一单」消耗 1 份外卖。", coins: `小费 +${XUYONG_EXPRESS.tipCoins}` },
     claim: { text: `送满 ${XUYONG_EXPRESS.ordersPerBonus} 单，领取终极提成。\n${XUYONG_EXPRESS.bonus.percent}% 概率加送 ${XUYONG_EXPRESS.bonus.count} 张旭勇卡。`,
         coins: `提成 +${XUYONG_EXPRESS.bonusCoins}` }

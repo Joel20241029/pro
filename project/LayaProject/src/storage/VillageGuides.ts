@@ -9,7 +9,7 @@ export type GuideTrack = "backpack" | "shop" | "tacticChange" | "tacticAction" |
     | "skillStar" | "extraTactic" | "heroLifespan"
     | "nightAction" | "castAction" | "buildAction" | "marriageAction" | "birthAction"
     | "workerAction" | "backpackAction" | "starAction" | "extraSlotAction" | "essenceAction" | "game521Start" | "lootSale"
-    | "game521Visit" | "chickenStreakVisit" | "expressVisit" | "expressUnlock" | "expressPickup" | "expressSend" | "expressClaim";
+    | "game521Visit" | "chickenStreakVisit" | "expressVisit" | "expressUnlock" | "expressSend" | "expressClaim";
 interface GuideSave { version: number; villageId: string | null; progress: Partial<Record<GuideTrack, number>>; }
 
 export function clearVillageGuides(port: StoragePort) {

@@ -1467,10 +1467,12 @@
         "hero_ernan_down_walk_0",
         "hero_ernan_down_walk_1",
         "hero_ernan_down_walk_2",
-        "hero_ernan_down_walk_3"
+        "hero_ernan_down_walk_3",
+        "hero_ernan_down_walk_4",
+        "hero_ernan_down_walk_5"
       ],
-      "frameCount": 4,
-      "fps": 4,
+      "frameCount": 6,
+      "fps": 6,
       "loop": true,
       "restFrame": "hero_ernan_down_idle",
       "category": "characters",
@@ -1518,10 +1520,12 @@
         "hero_ernan_up_walk_0",
         "hero_ernan_up_walk_1",
         "hero_ernan_up_walk_2",
-        "hero_ernan_up_walk_3"
+        "hero_ernan_up_walk_3",
+        "hero_ernan_up_walk_4",
+        "hero_ernan_up_walk_5"
       ],
-      "frameCount": 4,
-      "fps": 4,
+      "frameCount": 6,
+      "fps": 6,
       "loop": true,
       "restFrame": "hero_ernan_up_idle",
       "category": "characters",
@@ -1569,10 +1573,12 @@
         "hero_ernan_right_walk_0",
         "hero_ernan_right_walk_1",
         "hero_ernan_right_walk_2",
-        "hero_ernan_right_walk_3"
+        "hero_ernan_right_walk_3",
+        "hero_ernan_right_walk_4",
+        "hero_ernan_right_walk_5"
       ],
-      "frameCount": 4,
-      "fps": 4,
+      "frameCount": 6,
+      "fps": 6,
       "loop": true,
       "restFrame": "hero_ernan_right_idle",
       "category": "characters",
@@ -1620,10 +1626,12 @@
         "hero_zhaiyi_down_walk_0",
         "hero_zhaiyi_down_walk_1",
         "hero_zhaiyi_down_walk_2",
-        "hero_zhaiyi_down_walk_3"
+        "hero_zhaiyi_down_walk_3",
+        "hero_zhaiyi_down_walk_4",
+        "hero_zhaiyi_down_walk_5"
       ],
-      "fps": 4,
-      "frameCount": 4,
+      "fps": 6,
+      "frameCount": 6,
       "loop": true,
       "restFrame": "hero_zhaiyi_down_idle",
       "category": "characters",
@@ -1672,10 +1680,12 @@
         "hero_zhaiyi_right_walk_0",
         "hero_zhaiyi_right_walk_1",
         "hero_zhaiyi_right_walk_2",
-        "hero_zhaiyi_right_walk_3"
+        "hero_zhaiyi_right_walk_3",
+        "hero_zhaiyi_right_walk_4",
+        "hero_zhaiyi_right_walk_5"
       ],
-      "fps": 4,
-      "frameCount": 4,
+      "fps": 6,
+      "frameCount": 6,
       "loop": true,
       "restFrame": "hero_zhaiyi_right_idle",
       "category": "characters",
@@ -1724,10 +1734,12 @@
         "hero_zhaiyi_up_walk_0",
         "hero_zhaiyi_up_walk_1",
         "hero_zhaiyi_up_walk_2",
-        "hero_zhaiyi_up_walk_3"
+        "hero_zhaiyi_up_walk_3",
+        "hero_zhaiyi_up_walk_4",
+        "hero_zhaiyi_up_walk_5"
       ],
-      "fps": 4,
-      "frameCount": 4,
+      "fps": 6,
+      "frameCount": 6,
       "loop": true,
       "restFrame": "hero_zhaiyi_up_idle",
       "category": "characters",
@@ -1776,10 +1788,12 @@
         "hero_erbai_down_walk_0",
         "hero_erbai_down_walk_1",
         "hero_erbai_down_walk_2",
-        "hero_erbai_down_walk_3"
+        "hero_erbai_down_walk_3",
+        "hero_erbai_down_walk_4",
+        "hero_erbai_down_walk_5"
       ],
-      "fps": 4,
-      "frameCount": 4,
+      "fps": 6,
+      "frameCount": 6,
       "loop": true,
       "restFrame": "hero_erbai_down_idle",
       "category": "characters",
@@ -1828,10 +1842,12 @@
         "hero_erbai_right_walk_0",
         "hero_erbai_right_walk_1",
         "hero_erbai_right_walk_2",
-        "hero_erbai_right_walk_3"
+        "hero_erbai_right_walk_3",
+        "hero_erbai_right_walk_4",
+        "hero_erbai_right_walk_5"
       ],
-      "fps": 4,
-      "frameCount": 4,
+      "fps": 6,
+      "frameCount": 6,
       "loop": true,
       "restFrame": "hero_erbai_right_idle",
       "category": "characters",
@@ -1880,10 +1896,12 @@
         "hero_erbai_up_walk_0",
         "hero_erbai_up_walk_1",
         "hero_erbai_up_walk_2",
-        "hero_erbai_up_walk_3"
+        "hero_erbai_up_walk_3",
+        "hero_erbai_up_walk_4",
+        "hero_erbai_up_walk_5"
       ],
-      "fps": 4,
-      "frameCount": 4,
+      "fps": 6,
+      "frameCount": 6,
       "loop": true,
       "restFrame": "hero_erbai_up_idle",
       "category": "characters",
@@ -1932,10 +1950,12 @@
         "hero_xuchao_down_walk_0",
         "hero_xuchao_down_walk_1",
         "hero_xuchao_down_walk_2",
-        "hero_xuchao_down_walk_3"
+        "hero_xuchao_down_walk_3",
+        "hero_xuchao_down_walk_4",
+        "hero_xuchao_down_walk_5"
       ],
-      "frameCount": 4,
-      "fps": 4,
+      "frameCount": 6,
+      "fps": 6,
       "loop": true,
       "restFrame": "hero_xuchao_down_idle",
       "category": "characters",
@@ -1984,10 +2004,12 @@
         "hero_xuchao_right_walk_0",
         "hero_xuchao_right_walk_1",
         "hero_xuchao_right_walk_2",
-        "hero_xuchao_right_walk_3"
+        "hero_xuchao_right_walk_3",
+        "hero_xuchao_right_walk_4",
+        "hero_xuchao_right_walk_5"
       ],
-      "frameCount": 4,
-      "fps": 4,
+      "frameCount": 6,
+      "fps": 6,
       "loop": true,
       "restFrame": "hero_xuchao_right_idle",
       "category": "characters",
@@ -2036,10 +2058,12 @@
         "hero_xuchao_up_walk_0",
         "hero_xuchao_up_walk_1",
         "hero_xuchao_up_walk_2",
-        "hero_xuchao_up_walk_3"
+        "hero_xuchao_up_walk_3",
+        "hero_xuchao_up_walk_4",
+        "hero_xuchao_up_walk_5"
       ],
-      "frameCount": 4,
-      "fps": 4,
+      "frameCount": 6,
+      "fps": 6,
       "loop": true,
       "restFrame": "hero_xuchao_up_idle",
       "category": "characters",
@@ -2774,12 +2798,10 @@
         "hero_mingbo_down_walk_2",
         "hero_mingbo_down_walk_3",
         "hero_mingbo_down_walk_4",
-        "hero_mingbo_down_walk_5",
-        "hero_mingbo_down_walk_6",
-        "hero_mingbo_down_walk_7"
+        "hero_mingbo_down_walk_5"
       ],
-      "frameCount": 8,
-      "fps": 8,
+      "frameCount": 6,
+      "fps": 6,
       "loop": true,
       "restFrame": "hero_mingbo_down_idle",
       "mapping": "mingbo",
@@ -2802,12 +2824,10 @@
         "hero_mingbo_down_attack_0",
         "hero_mingbo_down_attack_1",
         "hero_mingbo_down_attack_2",
-        "hero_mingbo_down_attack_3",
-        "hero_mingbo_down_attack_4",
-        "hero_mingbo_down_attack_5"
+        "hero_mingbo_down_attack_3"
       ],
-      "frameCount": 6,
-      "fps": 5,
+      "frameCount": 4,
+      "fps": 3.3333333333333335,
       "loop": false,
       "restFrame": "hero_mingbo_down_attack_0",
       "mapping": "mingbo",
@@ -2822,7 +2842,7 @@
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "clock": "battle",
-      "contactFrame": 3
+      "contactFrame": 2
     },
     {
       "id": "hero_mingbo_right_walk",
@@ -2832,12 +2852,10 @@
         "hero_mingbo_right_walk_2",
         "hero_mingbo_right_walk_3",
         "hero_mingbo_right_walk_4",
-        "hero_mingbo_right_walk_5",
-        "hero_mingbo_right_walk_6",
-        "hero_mingbo_right_walk_7"
+        "hero_mingbo_right_walk_5"
       ],
-      "frameCount": 8,
-      "fps": 8,
+      "frameCount": 6,
+      "fps": 6,
       "loop": true,
       "restFrame": "hero_mingbo_right_idle",
       "mapping": "mingbo",
@@ -2860,12 +2878,10 @@
         "hero_mingbo_right_attack_0",
         "hero_mingbo_right_attack_1",
         "hero_mingbo_right_attack_2",
-        "hero_mingbo_right_attack_3",
-        "hero_mingbo_right_attack_4",
-        "hero_mingbo_right_attack_5"
+        "hero_mingbo_right_attack_3"
       ],
-      "frameCount": 6,
-      "fps": 5,
+      "frameCount": 4,
+      "fps": 3.3333333333333335,
       "loop": false,
       "restFrame": "hero_mingbo_right_attack_0",
       "mapping": "mingbo",
@@ -2880,7 +2896,7 @@
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "clock": "battle",
-      "contactFrame": 3
+      "contactFrame": 2
     },
     {
       "id": "hero_mingbo_up_walk",
@@ -2890,12 +2906,10 @@
         "hero_mingbo_up_walk_2",
         "hero_mingbo_up_walk_3",
         "hero_mingbo_up_walk_4",
-        "hero_mingbo_up_walk_5",
-        "hero_mingbo_up_walk_6",
-        "hero_mingbo_up_walk_7"
+        "hero_mingbo_up_walk_5"
       ],
-      "frameCount": 8,
-      "fps": 8,
+      "frameCount": 6,
+      "fps": 6,
       "loop": true,
       "restFrame": "hero_mingbo_up_idle",
       "mapping": "mingbo",
@@ -2918,12 +2932,10 @@
         "hero_mingbo_up_attack_0",
         "hero_mingbo_up_attack_1",
         "hero_mingbo_up_attack_2",
-        "hero_mingbo_up_attack_3",
-        "hero_mingbo_up_attack_4",
-        "hero_mingbo_up_attack_5"
+        "hero_mingbo_up_attack_3"
       ],
-      "frameCount": 6,
-      "fps": 5,
+      "frameCount": 4,
+      "fps": 3.3333333333333335,
       "loop": false,
       "restFrame": "hero_mingbo_up_attack_0",
       "mapping": "mingbo",
@@ -2938,7 +2950,7 @@
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "clock": "battle",
-      "contactFrame": 3
+      "contactFrame": 2
     },
     {
       "id": "hero_mengzhaoyi_down_walk",

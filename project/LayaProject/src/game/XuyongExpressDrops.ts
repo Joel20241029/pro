@@ -6,14 +6,13 @@ import { appearanceSeed } from "./EnemySeed";
 import type { GameState } from "./GameState";
 import { SeededRandom } from "./SeededRandom";
 
-export interface ExpressDrop { seq: number; at: RoadPoint; picked: boolean; }
+export interface ExpressDrop { seq: number; at: RoadPoint; }
 
-/** 手点状态只属于当前战斗实例，赢下这一波才与收益一起提交。 */
+/** 餐盒自动收集，掉落只属于当前战斗实例，赢下这一波才与收益一起提交。 */
 export class XuyongExpressDrops {
     readonly drops = new Map<number, ExpressDrop>();
     private readonly seen = new Set<number>();
     private readonly seed: number;
-    picked = 0;
 
     constructor(state: GameState) {
         this.seed = appearanceSeed(EVENT.seedDomain, state.rng.world, state.run, state.day);
@@ -25,16 +24,8 @@ export class XuyongExpressDrops {
             this.seen.add(enemy.seq);
             const random = new SeededRandom(appearanceSeed(EVENT.seedDomain, this.seed, enemy.seq));
             if (random.range(100) < EVENT.killDropPercent) {
-                this.drops.set(enemy.seq, { seq: enemy.seq, at: enemyPoint(enemy), picked: false });
+                this.drops.set(enemy.seq, { seq: enemy.seq, at: enemyPoint(enemy) });
             }
         }
-    }
-
-    pick(seq: number) {
-        const drop = this.drops.get(seq);
-        if (!drop || drop.picked) return false;
-        drop.picked = true;
-        this.picked++;
-        return true;
     }
 }

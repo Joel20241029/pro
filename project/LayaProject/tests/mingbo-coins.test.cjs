@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const read = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
-const { MINGBO, MINGBO_CONTACT_STEPS } = read('config/MingboHeroConfig');
+const { MINGBO, MINGBO_CONTACT_STEPS, MINGBO_KILL_COINS_RULE } = read('config/MingboHeroConfig');
 const { RULE } = read('config/RuleConfig');
 const { MingboSortie } = read('game/MingboSortie');
 const { GameSession } = read('game/GameSession');
@@ -15,8 +15,8 @@ const { grantTestHero, prepareTestOpening } = read('game/TestTools');
 const { generateWave } = read('game/WaveGenerator');
 
 const date = '2026-12-08';
-function strike(hp, rolls, moveTarget) {
-    const hero = new MingboSortie(MINGBO.damage, legacyRoad, 42, 25, 42);
+function strike(hp, rolls, moveTarget, coinRule = MINGBO.coins.rule) {
+    const hero = new MingboSortie(MINGBO.damage, legacyRoad, 42, 25, 42, coinRule);
     const seq = 1, enemy = { seq, hp, kind: 'RAIDER' };
     const target = { enemy, at: { x: hero.position.x, y: hero.position.y - 30 } };
     const order = { at: { ...hero.position }, target };
@@ -24,40 +24,57 @@ function strike(hp, rolls, moveTarget) {
     hero.random.range = size => { args.push(size); return rolls.shift(); };
     const initial = 10;
     assert.equal(hero.advance(initial, [target], order), null);
-    assert.equal(hero.fieldContact(initial).tick, initial + MINGBO_CONTACT_STEPS);
-    for (let i = 1; i < MINGBO_CONTACT_STEPS; i++)
+    assert.equal(MINGBO_CONTACT_STEPS, 12);
+    assert.equal(hero.fieldContact(initial).tick, initial + 12);
+    for (let i = 1; i < 12; i++)
         assert.equal(hero.advance(initial + i, [target], order), null);
     assert.equal(enemy.hp, hp);
     moveTarget?.(target);
-    const event = hero.advance(initial + MINGBO_CONTACT_STEPS, [target], order);
-    assert.equal(hero.advance(initial + MINGBO_CONTACT_STEPS + 1, [target], order), null);
+    const event = hero.advance(initial + 12, [target], order);
+    assert.equal(hero.advance(initial + 13, [target], order), null);
+    assert.equal(hero.fieldBusy(initial + 23), true);
+    assert.equal(hero.fieldBusy(initial + 24), false);
     return { hero, event, args, enemy };
 }
 
-test('each lethal contact rolls one exclusive outcome, including both 50% boundaries and amount bounds', () => {
+test('lethal and nonlethal contacts use the same single 25% trigger and exclusive outcomes', () => {
     for (const [roll, amount, expected] of [[0, 0, 3], [49, 2, 5], [50, 0, -1], [99, 2, -3]]) {
-        const { hero, event, args, enemy } = strike(MINGBO.damage, [roll, amount]);
-        assert.equal(hero.fieldImpactDelay(), MINGBO_CONTACT_STEPS * RULE.step);
-        assert.equal(enemy.hp, 0);
-        assert.deepEqual(args, [100, 3]);
-        assert.deepEqual(hero.coinChanges, [expected]);
-        assert.equal(event.coins, expected);
-        const tasks = new DailyTaskCombat();
-        tasks.observe([event]);
-        assert.equal(tasks.totalKills, 1);
+        for (const remaining of [0, 1]) {
+            const { hero, event, args, enemy } = strike(MINGBO.damage + remaining, [24, roll, amount]);
+            assert.equal(hero.fieldImpactDelay(), MINGBO_CONTACT_STEPS * RULE.step);
+            assert.equal(enemy.hp, remaining);
+            assert.deepEqual(args, [100, 100, 3]);
+            assert.deepEqual(hero.coinChanges, [expected]);
+            assert.equal(event.coins, expected);
+            const tasks = new DailyTaskCombat();
+            tasks.observe([event]);
+            assert.equal(tasks.totalKills, remaining ? 0 : 1);
+        }
     }
 });
 
-test('a surviving enemy, a kill already credited elsewhere and an out-of-range target draw nothing', () => {
-    const survives = strike(MINGBO.damage + 1, []);
-    assert.equal(survives.event.coins, undefined);
-    assert.deepEqual(survives.args, []);
+test('a hit at or above the 25% cutoff has no payout, and invalid contacts never roll', () => {
+    for (const remaining of [0, 1]) {
+        const { hero, event, args } = strike(MINGBO.damage + remaining, [25]);
+        assert.equal(event.coins, undefined);
+        assert.deepEqual(args, [100]);
+        assert.deepEqual(hero.coinChanges, []);
+    }
     for (const invalidate of [target => { target.enemy.hp = 0; }, target => { target.at.y -= 60; }]) {
         const { hero, event, args } = strike(MINGBO.damage, [], invalidate);
         assert.equal(event, null);
         assert.deepEqual(args, []);
         assert.deepEqual(hero.coinChanges, []);
     }
+});
+
+test('a V1 battle still rolls only on lethal hits and retains the old random draw sequence', () => {
+    const survives = strike(MINGBO.damage + 1, [], undefined, MINGBO_KILL_COINS_RULE);
+    assert.deepEqual(survives.args, []);
+    assert.equal(survives.event.coins, undefined);
+    const lethal = strike(MINGBO.damage, [50, 2], undefined, MINGBO_KILL_COINS_RULE);
+    assert.deepEqual(lethal.args, [100, 3]);
+    assert.equal(lethal.event.coins, -3);
 });
 
 function village() {
@@ -72,8 +89,12 @@ function village() {
     return state;
 }
 
-function session() {
+function session(savedCoinRule) {
     const state = village();
+    if (savedCoinRule) {
+        applyCommand(state, { type: 'NIGHT' });
+        state.night.mingboCoins = savedCoinRule;
+    }
     const values = new Map();
     let fail = false;
     const port = {
@@ -89,7 +110,7 @@ function session() {
     store.commit();
     const game = new GameSession(store, () => date);
     game.load();
-    game.command({ type: 'NIGHT' });
+    if (!savedCoinRule) game.command({ type: 'NIGHT' });
     game.pauses.clear();
     return { game, failWrites(value) { fail = value; } };
 }
@@ -132,6 +153,17 @@ test('abandon and restart discard both outcomes, and restarting retains the rost
     }
 });
 
+test('a stored V1 battle retains its coin rule after loading and restarting', () => {
+    const { game } = session(MINGBO_KILL_COINS_RULE);
+    const first = game.battle;
+    assert.equal(first.mingbo.coinRule, MINGBO_KILL_COINS_RULE);
+    game.pause('CHOICE');
+    game.abandonNight('RESTART');
+    assert.notEqual(game.battle, first);
+    assert.equal(game.state.night.mingboCoins, MINGBO_KILL_COINS_RULE);
+    assert.equal(game.battle.mingbo.coinRule, MINGBO_KILL_COINS_RULE);
+});
+
 test('new night snapshot supplies one scheduling actor, reaches actual contact and leaves old nights valid', () => {
     const state = village();
     applyCommand(state, { type: 'NIGHT' });
@@ -140,6 +172,10 @@ test('new night snapshot supplies one scheduling actor, reaches actual contact a
     const broken = structuredClone(state);
     delete broken.night.mingboCoins;
     assert.throws(() => validateState(broken), /明波/);
+    const resumed = structuredClone(state);
+    resumed.night.mingboCoins = MINGBO_KILL_COINS_RULE;
+    validateState(resumed);
+    assert.equal(new BattleSimulation(resumed).mingbo.coinRule, MINGBO_KILL_COINS_RULE);
     const battle = new BattleSimulation(state);
     assert.equal(battle.mingbo.damage, state.night.heroAttack[MINGBO.actorId]);
     const samples = [];
@@ -152,7 +188,7 @@ test('new night snapshot supplies one scheduling actor, reaches actual contact a
         }
     }
     assert(battle.deployedHeroes.includes(MINGBO.actorId));
-    assert(samples.length > 1, 'night should produce real lethal axe contacts');
+    assert(samples.length > 1, 'night should produce coin rolls from real axe contacts');
     assert.deepEqual(samples, battle.mingbo.coinChanges);
     const old = createGame(42);
     applyCommand(old, { type: 'NIGHT' });

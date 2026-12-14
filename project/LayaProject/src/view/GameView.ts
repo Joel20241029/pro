@@ -104,7 +104,7 @@ export class GameView {
     private hud = new GameHud(this.game, this.art, this.ui, this.panels, () => this.refresh());
     private results = new NightResultPresentation(this.ui, this.hud, () => this.refresh());
     private battleLoot = new BattleLootPresentation(this.ui);
-    private expressPickup = new XuyongExpressPickup(this.ui, this.game);
+    private expressPickup = new XuyongExpressPickup(this.ui);
     private tip: Tip;
     private shownErrorRevision = 0;
     private observedVillageRevision = 0;
@@ -333,12 +333,12 @@ export class GameView {
         const presentation = this.game.presentationBattle;
         const fieldLoot = this.battleLoot.advance(this.layout, presentation,
             !!this.game.battle || this.results.playingFinalImpact, active && !this.game.pauses.size ? visualDelta : 0);
-        const expressFlying = this.expressPickup.advance(this.layout, presentation,
+        const expressCollecting = this.expressPickup.advance(this.layout, presentation,
             this.game.state?.phase === "NIGHT" || this.results.playingFinalImpact, active && !this.game.pauses.size ? visualDelta : 0);
         if (active && !this.game.pauses.has("WAIT_RESUME") && !this.game.pauses.has("DAILY_RATION") && !this.game.pauses.has("ASSETS") && !this.game.pauses.has("SAVE_PENDING"))
-            this.results.advance(visualDelta, this.village.hasPatrolImpact, deathsAtFrameStart || this.village.hasEnemyDeaths, fieldLoot || expressFlying, this.village.hasProjectiles);
+            this.results.advance(visualDelta, this.village.hasPatrolImpact, deathsAtFrameStart || this.village.hasEnemyDeaths, fieldLoot || expressCollecting, this.village.hasProjectiles);
         else this.results.hideFlights();
-        if (presentation?.outcome && !this.results.playingFinalImpact && !fieldLoot && !expressFlying && !this.village.hasPatrolImpact &&
+        if (presentation?.outcome && !this.results.playingFinalImpact && !fieldLoot && !expressCollecting && !this.village.hasPatrolImpact &&
             !this.village.hasEnemyDeaths && !this.village.hasProjectiles && this.game.releaseFinishedBattle(presentation)) {
             this.battleLoot.advance(this.layout, null, false, 0);
             this.expressPickup.advance(this.layout, null, false, 0);

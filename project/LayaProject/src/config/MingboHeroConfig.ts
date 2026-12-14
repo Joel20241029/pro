@@ -11,14 +11,22 @@ export const MINGBO = {
     recruitment: { waves: 24 },
     damage: 70,
     strike: {
-        // 六张整帧以每格四个战斗步播放，第四格接触，之后完整收斧。
-        frames: 6, stepsPerFrame: 4, contactFrame: 3,
+        // 审片节拍按守村固定步登记。第三格仍在第 12 步结算，直到第 24 步才结束收斧。
+        frameStartSteps: [0, 4, 12, 16], contactFrame: 2, poseSteps: 24,
         // 单体近战范围参考智卓的起手与接触距离，留出敌人在起手期间移动的余量。
         windupRange: 46, hitRange: 64, sweep: .42, interval: 1.6
     },
-    // 战前标记固定击杀抽签规则。两档互斥，关闭战斗时才操作村庄余额。
-    coins: { rule: "MINGBO_COINS_V1", gainChance: 50, lossChance: 50, gain: [3, 5], loss: [1, 3], randomDomain: 0x4d494e47 }
+    // 新开守村每次有效命中独立判定。25% 是确认的触发率，奖惩权重只在抽中后使用。
+    coins: { rule: "MINGBO_COINS_V2", hitChance: 25, gainChance: 50, lossChance: 50, gain: [3, 5], loss: [1, 3], randomDomain: 0x4d494e47 }
 } as const;
 
-export const MINGBO_CONTACT_STEPS = MINGBO.strike.contactFrame * MINGBO.strike.stepsPerFrame;
+/** 已开战的旧快照仍在亲手击杀时抽签，不额外消耗一次触发随机数。 */
+export const MINGBO_KILL_COINS_RULE = "MINGBO_COINS_V1";
+export type MingboCoinRule = typeof MINGBO_KILL_COINS_RULE | typeof MINGBO.coins.rule;
+
+export function isMingboCoinRule(value: unknown): value is MingboCoinRule {
+    return value === MINGBO_KILL_COINS_RULE || value === MINGBO.coins.rule;
+}
+
+export const MINGBO_CONTACT_STEPS = MINGBO.strike.frameStartSteps[MINGBO.strike.contactFrame];
 export const MINGBO_CONTACT_SECONDS = MINGBO_CONTACT_STEPS * RULE.step;

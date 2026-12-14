@@ -19,7 +19,8 @@ const { strike } = MAGUOCHENG;
 const STROLL = [{ x: 352, y: 945 }, { x: 406, y: 949 }, { x: 409, y: 1000 }, { x: 354, y: 1005 }] as const;
 /** 审定 GIF 使用更高的可见跃起、较大的对白和保留原地裂节拍。高度是屏幕逻辑像素。 */
 const AIR_HEIGHT = { latest: 116, previous: 69 } as const;
-export const MAGUOCHENG_TIP = { width: 240, height: 44, font: 24, seconds: .88 } as const;
+// 坐摔对白在 720 宽逻辑画布上单行显示。加宽气泡给 36px 字号留出字距和内边距。
+export const MAGUOCHENG_TIP = { width: 360, height: 64, font: 36, seconds: .88 } as const;
 function liftAt(seconds: number, slam: NonNullable<BattleSimulation["maguocheng"]>["slam"]) {
     const latest = slam.rule === MAGUOCHENG.slam.rule;
     if (latest) {

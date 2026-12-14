@@ -212,13 +212,10 @@ export class XuchaoVisuals {
             : { frameScale: original, multiplier: 1, size: original };
         const attacking = pose?.motion === "attack";
         const attack = attacking ? this.art.animation(root + "_attack") : null;
-        // 召唤物从挥拳切回走路时，步态时钟从相邻的过脚相位继续。
+        // 攻击期间登记停步，收招后从相邻过脚相位起步，避免累加攻击经过的时间。
         const walking = pose ? pose.motion === "walk" : this.stroll.walking;
         const summonTravel = pose && summonStride !== undefined ? { distance: pose.walkDistance, cycleDistance: summonStride } : undefined;
-        const walkFrame = !attack || summonTravel
-            ? walk.frameAt(node.name, { ...at, direction, walking, travel: summonTravel }, root + "_walk", width, layout, time)
-            : undefined;
-        let frame = walkFrame!;
+        let frame = walk.frameAt(node.name, { ...at, direction, walking, travel: summonTravel }, root + "_walk", width, layout, time);
         if (attack) {
             const sample = Math.min(attack.frameIds.length - 1, Math.floor(pose!.motionSeconds * attack.fps));
             // 龙龙攻速叠加后，战斗步取整可能把接触拍选到前一格。同一拳内不退回预备格。

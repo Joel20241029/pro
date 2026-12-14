@@ -4,7 +4,7 @@ import { MENGZHAOYI, validMengzhaoyiTotemRule } from "../config/MengzhaoyiHeroCo
 import { BATTLE_LOOT, battleLootItem, isBattleLootRule } from "../config/BattleLootConfig";
 import { XUYONG_EXPRESS } from "../config/XuyongExpressConfig";
 import { CHICKEN_STREAK } from "../config/ChickenStreakConfig";
-import { MINGBO } from "../config/MingboHeroConfig";
+import { isMingboCoinRule, MINGBO } from "../config/MingboHeroConfig";
 import { ZHOUBO, ZHOUBO_DEMON_RULES } from "../config/ZhouboHeroConfig";
 import { LONGLONG, LONGLONG_DANCE_RULES } from "../config/LonglongHeroConfig";
 import { SPRING_ROAD_V2 } from "../config/SpringRoadConfig";
@@ -368,7 +368,7 @@ export function validateState(s: GameState) {
                 int(s.night.heroAttack?.[MAGUOCHENG.actorId], 1)
             : s.night.maguochengCombat === undefined, "本场马国成战斗快照无效");
         check(heroes.includes(MINGBO.actorId)
-            ? s.night.mingboCoins === MINGBO.coins.rule && s.night.heroFieldRules === HERO_FIELD.skillTacticsRules &&
+            ? isMingboCoinRule(s.night.mingboCoins) && s.night.heroFieldRules === HERO_FIELD.skillTacticsRules &&
                 s.night.paceRules === NIGHT_PACE.rules && s.night.heroMovementRules === HERO_UNIFIED_WALK &&
                 int(s.night.heroAttack?.[MINGBO.actorId], 1)
             : s.night.mingboCoins === undefined, "本场明波尔币快照无效");

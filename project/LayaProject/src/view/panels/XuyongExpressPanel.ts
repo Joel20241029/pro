@@ -25,7 +25,7 @@ const LEDGER = { top: 472, height: 264,
     stampCenter: 72, stampStep: 117.5 } as const;
 const ORDER_ACTION = { width: 320, top: 750, height: 62, tipTop: 817, tipHeight: 29 } as const;
 const HELP: PanelHelpText = [
-    { title: "外卖从哪来？", body: `本村守住第 ${EVENT.unlockWaves} 波后，守村时每次击杀都有机会掉青绿餐盒。点餐盒拾取，守住这一波才入库。` },
+    { title: "外卖从哪来？", body: `本村守住第 ${EVENT.unlockWaves} 波后，守村时每次击杀都有机会掉青绿餐盒。餐盒会自动收集，守住这一波就能入库。` },
     { title: "怎么接单？", body: "点「送一单」用掉一份外卖。送达会收到小费。", coinAmounts: [`+${EVENT.tipCoins}`] },
     { title: "终极提成", body: `送满 ${EVENT.ordersPerBonus} 单后点宝箱领取。每箱另有 ${EVENT.bonus.percent}% 概率掉 1 张旭勇英雄卡，领取后开始新一轮。`, coinAmounts: [`+${EVENT.bonusCoins}`] }
 ];
@@ -157,7 +157,7 @@ export function drawXuyongExpressPanel(ctx: PanelContext, s: GameState, panel: P
                 const icon = ctx.ui.iconValue(root, "icon_coin", `小费 +${EVENT.tipCoins}`, (w - tipWidth) / 2,
                     ORDER_ACTION.tipTop, tipWidth, ORDER_ACTION.tipHeight, C.green, 24);
                 icon.parent.name = "ExpressOrderTip";
-            } else singleLine(root, "守村时点地上的青绿餐盒", 80, ORDER_ACTION.tipTop, w - 160,
+            } else singleLine(root, "守村掉落的青绿餐盒会自动收集", 80, ORDER_ACTION.tipTop, w - 160,
                 ORDER_ACTION.tipHeight, 24, C.green).align = "center";
         }
     }

@@ -10,7 +10,7 @@ import { BattleLoot } from "./BattleLoot";
 import { XuyongExpressDrops } from "./XuyongExpressDrops";
 import { XUYONG_EXPRESS } from "../config/XuyongExpressConfig";
 import { MengzhaoyiSortie, type MengzhaoyiHit } from "./MengzhaoyiSortie";
-import { MINGBO } from "../config/MingboHeroConfig";
+import { isMingboCoinRule, MINGBO } from "../config/MingboHeroConfig";
 import { MingboSortie, type MingboHit } from "./MingboSortie";
 import { ZHOUBO, ZHOUBO_DEMON, ZHOUBO_DEMON_RULES, ZHOUBO_TRANSFORM_TRIAL_CHANCE } from "../config/ZhouboHeroConfig";
 import { ZhouboSortie, type ZhouboHit, type ZhouboBurn } from "./ZhouboSortie";
@@ -384,11 +384,11 @@ export class BattleSimulation {
             uniformWalkSpeed === undefined)) throw new Error("缺少马国成战前快照");
         this.maguocheng = hasHero(MAGUOCHENG.actorId) ? new MaguochengSortie(night.heroAttack![MAGUOCHENG.actorId]!,
             this.road, state.rng.world, state.day, uniformWalkSpeed!, this.normalPace, night.maguochengCombat!) : null;
-        if (hasHero(MINGBO.actorId) && (night.mingboCoins !== MINGBO.coins.rule ||
+        if (hasHero(MINGBO.actorId) && (!isMingboCoinRule(night.mingboCoins) ||
             night.heroFieldRules !== HERO_FIELD.skillTacticsRules || night.paceRules !== NIGHT_PACE.rules ||
             !night.heroAttack?.[MINGBO.actorId] || uniformWalkSpeed === undefined)) throw new Error("缺少明波的战前快照");
         this.mingbo = hasHero(MINGBO.actorId)
-            ? new MingboSortie(night.heroAttack![MINGBO.actorId]!, this.road, state.rng.world, state.day, uniformWalkSpeed!) : null;
+            ? new MingboSortie(night.heroAttack![MINGBO.actorId]!, this.road, state.rng.world, state.day, uniformWalkSpeed!, night.mingboCoins!) : null;
         if (hasHero(MENGZHAOYI.actorId) && (!validMengzhaoyiTotemRule(night.mengzhaoyiTotem) ||
             night.heroFieldRules !== HERO_FIELD.skillTacticsRules || night.paceRules !== NIGHT_PACE.rules ||
             !night.heroAttack?.[MENGZHAOYI.actorId] || uniformWalkSpeed === undefined)) throw new Error("缺少孟昭易图腾的战前快照");

@@ -6,7 +6,7 @@ import { AMMO_SUPPLY, STARFRUIT_WHEEL, TOWER_AMMO, TOWER_AMMO_HIT_BONUS } from "
 import { HERO_TEAM } from "../config/HeroTeamConfig";
 import { PATROL } from "../config/PatrolConfig";
 import { VILLAGER_QUALITY } from "../config/VillagerQuality";
-import { secondsAtBattlePace } from "../config/RuleConfig";
+import { NIGHT_VICTORY_GRADES, secondsAtBattlePace } from "../config/RuleConfig";
 import { GROWTH, RULE } from "../game/GameConfig";
 import { BLAST_TACTIC, DEFAULT_TACTIC, DRAGON_POISON_TACTIC,
     CARD_TACTIC_EFFECTS, LAOTANER, LAOTANER_TACTIC, MIND_LOCK_TACTIC, PERCENT_TACTIC_DAMAGE, RAGE_TACTIC, SHIELD_TACTIC, SPLIT_TACTIC,
@@ -23,6 +23,7 @@ export interface GuideSection {
     body: string | ((pace: number) => string);
     tactic?: string;
     coinDetails?: readonly string[];
+    starDetails?: readonly { stars: number; label: string }[];
 }
 export const GUIDE_CHAPTERS: ReadonlyArray<{ title: string; sections: readonly GuideSection[] }> = [
     { title: "起步", sections: [
@@ -30,7 +31,10 @@ export const GUIDE_CHAPTERS: ReadonlyArray<{ title: string; sections: readonly G
         { title: "村庄经营和防守", body: "村庄经营没有倒计时，可以安排工作、成家、迎接孩子和建设。准备好后点“开始守村”，先查看胜利奖励和防线，再确认出战。守住后进入新一天，继续经营同一座村庄。" },
         { title: "余额和人口怎么看", body: "圆币图标旁是当前余额，用来建设、购买物品和抽取卡片。双人图标旁的 6/8 表示在村 6 人、住房可容纳 8 人，孩子和老人也占名额。" },
         { title: "每日礼怎么领", body: "每天到村可手动领取一件修门工具，领取后存入背包。当天按设备本地日期计算。" },
-        { title: "守村奖励和星级", body: "守村成功时，基础奖励、工厂追加和首领奖励一并结算。按战后城门剩余耐久评星：低于50%为1星，按1倍发放；达到50%为2星，按1.25倍发放；达到80%为3星，按1.5倍发放。" },
+        { title: "守村奖励和星级", body: "守村成功时，基础奖励、工厂追加和首领奖励一并结算。按战后城门剩余耐久评星。",
+            starDetails: NIGHT_VICTORY_GRADES.map(({ stars, minGatePercent, multiplier }, i) => ({
+                stars, label: `城门耐久 ${minGatePercent ? `≥ ${minGatePercent}%` : `< ${NIGHT_VICTORY_GRADES[i - 1].minGatePercent}%`} · 奖励 ×${multiplier}`
+            })) },
         { title: "战斗杂物", body: "战斗里击败怪物会掉下杂物，落地后自动飞入本场背包。守住这一波才正式入库。回村打开背包的「杂物」页，可以逐件出售或一键出售。" },
         { title: LAOHU521.title, body: `守住第 ${LAOHU521.unlockWaves} 波后，可点村庄地图右侧的「521」打开。当天领完村礼后也会自动打开一次。点击鼠标开机，三只滚轮一起启动。中间三个图案相同才中奖，奖励自动到账。二百三连另有 ${LAOHU521.bonus.chance}% 概率获得 ${LAOHU521.bonus.count} 张二百卡。余额足够可继续玩。`,
             coinDetails: [`开机 · ${LAOHU521.price}`,

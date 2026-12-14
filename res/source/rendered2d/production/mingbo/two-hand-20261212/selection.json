@@ -1,0 +1,111 @@
+{
+  "down": {
+    "walk": {
+      "frames": [
+        4,
+        8,
+        11,
+        16,
+        19,
+        22
+      ],
+      "colorOffset": [
+        5,
+        4,
+        5
+      ]
+    },
+    "attack": {
+      "take": "two-down-grid",
+      "frames": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "floors": {
+        "3": 437
+      }
+    }
+  },
+  "right": {
+    "walk": [
+      6,
+      9,
+      11,
+      15,
+      18,
+      21
+    ],
+    "attack": {
+      "frames": [
+        94,
+        35,
+        53,
+        72
+      ],
+      "floors": {
+        "35": 409,
+        "53": 414
+      },
+      "referenceHeightFrames": [
+        94,
+        72
+      ]
+    }
+  },
+  "up": {
+    "walk": {
+      "take": "rear-up-walk",
+      "frames": [
+        10,
+        17,
+        22,
+        4,
+        31,
+        37
+      ],
+      "floors": {
+        "10": 369,
+        "17": 366,
+        "22": 368,
+        "4": 368,
+        "31": 365,
+        "37": 366
+      },
+      "referenceHeightFrames": [
+        17,
+        22,
+        31,
+        37
+      ]
+    },
+    "attack": {
+      "take": "rear-up-block-grid",
+      "frames": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "normalizeZoom": true,
+      "sources": {
+        "2": [
+          "two-up-raise-exact",
+          1
+        ]
+      },
+      "matchRestBodyHeight": [
+        1,
+        4
+      ],
+      "frameColorOffsets": {
+        "2": [
+          -1,
+          10,
+          7
+        ]
+      }
+    }
+  }
+}

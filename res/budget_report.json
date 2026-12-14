@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-11T10:46:08.876Z",
-  "runtimeAssetCount": 1042,
+  "generatedAt": "2026-12-12T04:26:38.375Z",
+  "runtimeAssetCount": 1054,
   "reserveAssetCount": 53,
   "animationCount": 134,
-  "animationFrames": 776,
+  "animationFrames": 788,
   "categoryStats": {
     "enemies": {
       "count": 102,
@@ -18,9 +18,9 @@
       "reserve": 0
     },
     "characters": {
-      "count": 628,
-      "bytes": 12606428,
-      "runtime": 628,
+      "count": 640,
+      "bytes": 12836403,
+      "runtime": 640,
       "reserve": 0
     },
     "building-parts": {
@@ -207,60 +207,60 @@
       "id": "heroes_0",
       "path": "atlases/heroes_0.png",
       "runtimeFile": "characters/heroes_0.png",
-      "width": 1023,
-      "height": 767,
-      "bytes": 1404239,
-      "sha256": "5237312ba146f59724a55bd6841e09086c5a8a0e4c99de2c56de7ed24e80a10d",
+      "width": 1024,
+      "height": 952,
+      "bytes": 1719399,
+      "sha256": "af128712850984acb38add26ac0a854cb85d1fa0d5657530254035a9a98f21b7",
       "group": "heroes"
     },
     {
       "id": "heroes_1",
       "path": "atlases/heroes_1.png",
       "runtimeFile": "characters/heroes_1.png",
-      "width": 1019,
-      "height": 728,
-      "bytes": 1359336,
-      "sha256": "49ac4a3b1d1ffba44b50a745d986f8cad86663405d6d4f0a58bd7e4ae77517ac",
+      "width": 1024,
+      "height": 936,
+      "bytes": 1811642,
+      "sha256": "f80afb8f42c6e86118bb5aff1f6014d75092a7c3e1163299f7fa41735916ef56",
       "group": "heroes"
     },
     {
       "id": "heroes_2",
       "path": "atlases/heroes_2.png",
       "runtimeFile": "characters/heroes_2.png",
-      "width": 1014,
-      "height": 707,
-      "bytes": 1299276,
-      "sha256": "8ebfc8852d3501ec5debd2c5f260982db0b83832e4492260ec81d703be933795",
+      "width": 524,
+      "height": 900,
+      "bytes": 872940,
+      "sha256": "3e3736a7d677e13b0cf91fb67551af220a2baffebdc04eec09fcac5fb54f279b",
       "group": "heroes"
     },
     {
       "id": "delivery_combat_0",
       "path": "atlases/delivery_combat_0.png",
       "runtimeFile": "characters/delivery_combat_0.png",
-      "width": 960,
-      "height": 1020,
-      "bytes": 1668405,
-      "sha256": "4f0f5c457d94b71a1fc6b9efc8e4cf49450772a3e8852b53fa60e7698da48c6c",
+      "width": 896,
+      "height": 1023,
+      "bytes": 1558050,
+      "sha256": "0f19d5fbe327a08cd37dc31fa86ea9da92651bd8020e8c7ebea355781fdd87f9",
       "group": "delivery_combat"
     },
     {
       "id": "delivery_combat_1",
       "path": "atlases/delivery_combat_1.png",
       "runtimeFile": "characters/delivery_combat_1.png",
-      "width": 960,
-      "height": 1024,
-      "bytes": 1735818,
-      "sha256": "be2ffb3182a5a7f41f2dbb985198016119b52bf0d647b00632bda51457f10bb5",
+      "width": 895,
+      "height": 998,
+      "bytes": 1535181,
+      "sha256": "47372f9c2a5966088f4bf072f32944434e402f947001fb4e52f969b38834f933",
       "group": "delivery_combat"
     },
     {
       "id": "delivery_combat_2",
       "path": "atlases/delivery_combat_2.png",
       "runtimeFile": "characters/delivery_combat_2.png",
-      "width": 960,
-      "height": 596,
-      "bytes": 963781,
-      "sha256": "c5af2f2cba1dcb13ecd8d4abc6c76094617260a8b9dc1bf0b0f1cd00b6217bc7",
+      "width": 882,
+      "height": 796,
+      "bytes": 1171297,
+      "sha256": "500cf7e8eac8a98bbc713d9fcdbd380445c1c56350bce370660ecec57481f2ae",
       "group": "delivery_combat"
     },
     {
@@ -425,21 +425,21 @@
     }
   ],
   "packing": {
-    "sourceCanvasPixels": 31894602,
-    "atlasContentPixels": 16035694,
-    "savedContentPixels": 15858908,
-    "savedContentPercent": 49.72,
-    "trimmedAssetCount": 984,
+    "sourceCanvasPixels": 32240682,
+    "atlasContentPixels": 16127189,
+    "savedContentPixels": 16113493,
+    "savedContentPercent": 49.98,
+    "trimmedAssetCount": 996,
     "alphaThreshold": 0,
     "nineSlicePreserved": true,
     "paddingPerSide": 2
   },
   "selectedRuntime": {
     "mode": "atlas_plus_audio",
-    "atlasImageBytes": 22888456,
-    "metadataBytes": 306742,
+    "atlasImageBytes": 23126110,
+    "metadataBytes": 309604,
     "audioBytes": 230837,
-    "totalBytes": 23426035,
+    "totalBytes": 23666551,
     "files": [
       "bundles/map/frames.bin",
       "bundles/characters/animations.bin",
@@ -516,8 +516,8 @@
   },
   "sourceBytes": 48413171,
   "budgetComparison": {
-    "villageAtlasImageBytes": 12346250,
-    "nightAtlasImageBytes": 10542206
+    "villageAtlasImageBytes": 12687380,
+    "nightAtlasImageBytes": 10438730
   },
   "limitations": [
     "Atlas content-pixel savings are not identical to PNG byte savings",

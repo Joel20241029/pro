@@ -1,7 +1,7 @@
 import type { MAGUOCHENG, MaguochengCombatRule } from "../config/MaguochengHeroConfig";
 import type { HANDA } from "../config/HandaHeroConfig";
 import type { MENGZHAOYI, MengzhaoyiTotemRule } from "../config/MengzhaoyiHeroConfig";
-import type { MINGBO } from "../config/MingboHeroConfig";
+import type { MINGBO, MingboCoinRule } from "../config/MingboHeroConfig";
 import type { ZHOUBO, ZhouboDemonRule } from "../config/ZhouboHeroConfig";
 import type { RoadVersion } from "./BattleRoad";
 import type { STRAIGHT_ROAD_V6 } from "../config/StraightRoadConfig";
@@ -178,7 +178,7 @@ export interface GameState {
         longlongDance?: LonglongDanceRule;
         zhouboDemon?: ZhouboDemonRule;
         maguochengCombat?: MaguochengCombatRule;
-        mingboCoins?: typeof MINGBO.coins.rule;
+        mingboCoins?: MingboCoinRule;
         handa?: typeof HANDA.rule;
         mengzhaoyiTotem?: MengzhaoyiTotemRule;
         heroFieldRules?: typeof HERO_FIELD.rules | typeof HERO_FIELD.stableRules | typeof HERO_FIELD.continuousRules |

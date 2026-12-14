@@ -1,7 +1,7 @@
 import { MAGUOCHENG } from "../../config/MaguochengHeroConfig";
 import { HANDA, handaBraDamage } from "../../config/HandaHeroConfig";
 import { MENGZHAOYI, MENGZHAOYI_TOTEM } from "../../config/MengzhaoyiHeroConfig";
-import { MINGBO } from "../../config/MingboHeroConfig";
+import { MINGBO, MINGBO_KILL_COINS_RULE } from "../../config/MingboHeroConfig";
 import { ZHOUBO, ZHOUBO_ATTACK_REFERENCE, ZHOUBO_DEMON, ZHOUBO_DEMON_RULES, type DemonRules } from "../../config/ZhouboHeroConfig";
 import { LONGLONG, LONGLONG_DANCE, LONGLONG_DANCE_RULES } from "../../config/LonglongHeroConfig";
 import { ZHAIYI } from "../../config/ZhaiyiHeroConfig";
@@ -222,9 +222,12 @@ const ROSTER: readonly RosterEntry[] = [
             ].join("\n");
         }, lore: ZHOUBO.lore },
     { id: MINGBO.actorId, name: MINGBO.name, spritePrefix: MINGBO.spritePrefix, skill: MINGBO.attackName,
-        describe: (_s, attack) => [
+        describe: (s, attack) => [
                 `挥斧攻击一只怪物，伤害 ${amount(attack ?? MINGBO.damage)}。`,
-                "亲手击杀后触发奖惩，胜败时统一结算，余额最低为 0。主动退出或重来会撤销本场奖惩。"
+                s.night?.mingboCoins === MINGBO_KILL_COINS_RULE
+                    ? "本场亲手击杀后抽签。"
+                    : `每次有效命中有 ${MINGBO.coins.hitChance}% 概率抽签。`,
+                "抽中后按下方比例奖惩，胜败统一结算，余额最低为 0。主动退出或重来撤销本场奖惩。"
             ].join("\n"), lore: MINGBO.lore },
     { id: MAGUOCHENG.actorId, name: MAGUOCHENG.name, spritePrefix: MAGUOCHENG.spritePrefix, skill: MAGUOCHENG.slam.name,
         describe: (_s, attack) => {
@@ -340,7 +343,7 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
         const attack = isErbai && baseAttack !== undefined ? erbaiCombatDamage(baseAttack, erbaiRules(s)) : baseAttack;
         const shadowRate = isZhoubo ? zhouboRules(s).shotPermille : undefined;
         const aging = !!life && heroIsElder(life);
-        const lifeText = life ? `第 ${life.generation} 代 · ${life.stars} 星 · ${aging ? "衰老" : "健壮"} · 剩 ${life.years} 天` : "";
+        const lifeText = life ? `第 ${life.generation} 代 · ${aging ? "衰老" : "健壮"} · 剩 ${life.years} 天` : "";
         const card = new Laya.Sprite();
         const discovered = heroDiscovered(s, hero.id);
         card.name = discovered ? `heroCommittee:${hero.id}` : `heroCommittee:unknown:${index}`;
@@ -374,6 +377,11 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
         line(unlocked ? hero.name : "尚未合成", detail ? 15 : 22, C.ink, detail ? 30 : 36, 44);
         const stats = line(life ? lifeText : unlocked ? "等待合成下一代" : "合成后可上阵", detail ? 62 : 68, lifeColor);
         stats.name = "HeroLifeStats";
+        if (life) {
+            const rankWidth = 90;
+            stats.width -= rankWidth;
+            ctx.ui.starRank(card, life.stars, textX + stats.width, stats.y, rankWidth, stats.height, C.timber);
+        }
         if (!detail) {
             const nextBase = life ? heroAttackAt(hero.id, life.stars + 1, s.wave?.rhythm) * multiplier : undefined;
             const nextAttack = isErbai && nextBase !== undefined ? erbaiCombatDamage(nextBase, erbaiRules(s)) : nextBase;
@@ -397,10 +405,11 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
                 if (!canAct() || ctx.game.state !== s || !available) return;
                 ctx.confirmSpend({ title: unlocked ? `${action} · ${hero.name}` : "合成英雄",
                     actionText: `确认${action}`, ...(unlocked ? {} : { image: avatar, avatarOnly: true }),
-                    detail: life ? `${life.stars} 星 → ${life.stars + 1} 星${!effectsUnlocked ? "" : shadowRate ?
-                        ` · 暗影球 普通怪 ${zhouboShotPercent(shadowRate.common, attack!)} → ${zhouboShotPercent(shadowRate.common, nextAttack!)}，` +
+                    starChange: life ? [life.stars, life.stars + 1] : undefined,
+                    detail: life ? !effectsUnlocked ? undefined : shadowRate ?
+                        `暗影球 普通怪 ${zhouboShotPercent(shadowRate.common, attack!)} → ${zhouboShotPercent(shadowRate.common, nextAttack!)}，` +
                         `首领 ${zhouboShotPercent(shadowRate.boss, attack!)} → ${zhouboShotPercent(shadowRate.boss, nextAttack!)}` :
-                        ` · 基础攻击 ${growthPreview(attack!, nextAttack!)}`}`
+                        `基础攻击 ${growthPreview(attack!, nextAttack!)}`
                         : unlocked ? `第 ${generation + 1} 代加入村庄，初始寿命 ${HERO_CARDS.startingYears} 天。` : HERO_TRIAL_HINT,
                     quantity: `${unlocked ? hero.name + "卡" : "同名英雄卡"} ×${amount(cost)}`, showBadge: true },
                 () => ctx.send({ type: "SPEND_HERO_CARDS", id: hero.id, stars: life?.stars ?? 0, generation }));

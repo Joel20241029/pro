@@ -181,7 +181,8 @@ function panelView(game, overlay = new Sprite()) {
         if (view.current) view.draw(game.state, view.current);
     }, { ready: () => true });
     const ui = new UiWidgets(art, () => view.clickSounds++);
-    Object.assign(view, { resources: { ready: () => true }, ui, clickSounds: 0, modal(title, subtitle, close, size = { width: 668, height: 860 }) {
+    Object.assign(view, { resources: { ready: () => true }, ui, clickSounds: 0, modal(title, subtitle, close, size = { width: 668, height: 860 }, help) {
+        this.help = help;
         this.box = new Sprite().size(size.width, size.height);
         return this.box;
     } });
@@ -262,6 +263,10 @@ test('patrol house fits a short screen and equips or stars skills in place', () 
     assert(find('PatrolMode:rapid').y >= find('PatrolMode:spin').y + find('PatrolMode:spin').height);
     assert.match(copy(), /淡紫儿飞速旋转/);
     assert.match(copy(), /淡紫儿连发/);
+    assert.match(copy(), /范围砸地.*单发伤害.*弹仓/);
+    assert.doesNotMatch(copy(), /砸地半径|就绪间隔|射速|补弹/);
+    assert(view.help.some(section=>section.body.includes('就绪间隔')&&section.body.includes('砸地半径')));
+    assert(view.help.some(section=>section.body.includes('射速')&&section.body.includes('补弹')));
     assert(!find('button:管理技能'));
     assert(!find('PatrolSkillEquip:spin').mouseEnabled);
     assertCellBadge(find('PatrolMode:spin'), 'PatrolSkillActionHint');
@@ -1020,7 +1025,7 @@ test('family birth chooses the first eligible household and retries one charge',
     const card=()=>view.box.getChildByName('FamilyBirthAction');
     const babyButton=()=>card().getChildByName('button:迎接孩子');
     assert(card().children.some(node=>node.text?.includes(game.state.people.find(q=>q.id===b.partners[0]).name)));
-    assert(card().getChildByName('readout:icon_coin').children.some(node=>node.text===String(RULE.birthCost)));
+    assert(card().getChildByName('readout:icon_coin').children.some(node=>node.text===`${RULE.birthCost} 尔币`));
     const port=game.saves.port, write=port.write, before=game.state.people.length;
     port.write=(key,value)=>{if(key.startsWith('daidai_village.save.')) throw Error('write failed');write(key,value);};
     const button=babyButton();
@@ -1050,10 +1055,19 @@ test('both family actions stay above the scrollable read-only family list', () =
     const marriage=()=>card('FamilyMarriageAction').getChildByName('button:安排成家');
     const birth=()=>card('FamilyBirthAction').getChildByName('button:迎接孩子');
     assert(marriage().mouseEnabled && birth().mouseEnabled);
+    for(const name of ['FamilyMarriageAction','FamilyBirthAction']){
+        const icon=card(name).getChildByName(name+'Icon');
+        assert.equal(icon.width,74);
+        assert.equal(icon.height,74);
+        assert.equal(icon.y*2+icon.height,card(name).height);
+    }
+    assert.equal(marriage().x,birth().x);
+    assert.equal(marriage().y,birth().y);
     s.coins=0;view.refresh();
     assert(marriage().mouseEnabled && !birth().mouseEnabled);
-    assert(card('FamilyBirthAction').children.some(n=>n.name==='readout:icon_coin' && n.children.some(t=>t.text==='余额不足')));
-    for(const safeHeight of [864,1190]){
+    assert(card('FamilyBirthAction').children.some(n=>n.text===`还缺 ${RULE.birthCost} 尔币`));
+    assert(!card('FamilyBirthAction').getChildByName('readout:icon_coin'));
+    for(const safeHeight of [740,864,1190]){
         view.layout.safeBottom=view.layout.safeTop+safeHeight;view.refresh();
         const list=card('ScrollList');
         assert(list.y >= card('FamilyBirthAction').y + card('FamilyBirthAction').height + 8);
@@ -1202,7 +1216,10 @@ test('a short screen displays the full victory breakdown and collect button with
     assert(!texts(body).includes('82%'));
     assert(animate(0));
     assert.equal(animate(2), false);
-    assert(texts(body).includes('3 星') && texts(body).includes('+141'));
+    const badge = body.getChildByName('NightVictoryStars').children.find(node => node.getChildByName('NightVictoryGrade'));
+    const rank = badge.getChildByName('readout:icon_victory_star');
+    assert(rank.visible && rank.getChildByName('readoutText').text === '3' && texts(body).includes('+141'));
+    assert(!badge.getChildByName('NightVictoryGrade').visible);
     assert(texts(body).includes('击败首领'));
     assert(texts(body).includes('淡紫儿出征 5 人次 · 击败 15 名来敌'));
     assert.equal(sources.length, 1);

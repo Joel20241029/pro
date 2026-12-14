@@ -21,6 +21,12 @@ function guideBody(ctx: PanelContext, section: GuideSection, card: Laya.Sprite, 
         ctx.ui.iconValue(card, "icon_coin", row, x, bottom + 5, width - x * 2, 42, C.timber, 25, "left");
         bottom += 47;
     }
+    for (const { stars, label } of section.starDetails ?? []) {
+        const rankWidth = 77, height = 42;
+        ctx.ui.starRank(card, stars, x, bottom + 5, rankWidth, height, C.timber, 25);
+        ctx.ui.label(card, label, x + rankWidth, bottom + 5, width - x * 2 - rankWidth, 24, C.ink, false, height);
+        bottom += 47;
+    }
     return bottom + top;
 }
 export function drawJournalPanel(ctx: PanelContext, s: GameState, p: Panel, available: number, deferRankingCanvas = false) {

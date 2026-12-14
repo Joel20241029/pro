@@ -88,6 +88,8 @@ export function drawNightResult(ctx: PanelContext, result: NightResult, flying: 
     const badgeCenter = board.badgeH / 2;
     const grade = centerLine(ctx.ui.label(badge, "守村评价", 5, 0, 134, 24, C.ink, true, board.badgeH), badgeCenter);
     grade.name = "NightVictoryGrade";
+    const rank = ctx.ui.starRank(badge, result.stars, 5, 0, 134, board.badgeH).parent as Laya.Sprite;
+    rank.visible = false;
 
     const card = new Laya.Sprite().pos(0, cardY).size(width, cardH);
     card.name = "NightVictoryReward";
@@ -150,8 +152,8 @@ export function drawNightResult(ctx: PanelContext, result: NightResult, flying: 
             }
         });
         const revealed = time >= bonusStart;
-        const gradeText = revealed ? `${result.stars} 星` : "守村评价";
-        if (grade.text !== gradeText) { grade.text = gradeText; centerLine(grade, badgeCenter); }
+        grade.visible = !revealed;
+        rank.visible = revealed;
         chip.visible = bonus.visible = revealed;
         const increment = Math.round(result.bonus * easeOut((time - bonusStart) / REVEAL.count));
         const bonusText = `+${increment}`, totalText = `+${result.ordinaryTotal + increment}`;

@@ -13,6 +13,9 @@ import { RULE } from "../config/RuleConfig";
 const MIND_VISUAL = { sway: 2.5, cycle: .55, markSize: 24, violet: "#6739a2", light: "#f3dcff" } as const;
 /** 主闪电从怪物头侧劈向躯干。电弧和主脉在同一逻辑画布内绘制。 */
 const ELECTRIC_VISUAL = { markSize: 24, fill: "#4c3274", outline: "#c0a9ff", core: "#fff8d9" } as const;
+/** 眩晕用直径24的紫色旋涡，和计分金星、闪电麻痹分开辨识。 */
+const SLAM_STUN_MARK = { radius: 12, fill: "#654398", outline: "#ebd7ff", swirl: "#fff0dc",
+    path: [1, 1, 3, 0, 2, -3, -1, -4, -4, -2, -5, 1, -3, 5, 1, 7, 6, 5, 8, 1, 7, -4, 3, -8, -3, -8] } as const;
 /** 下砸压血的头标沿用原怪物状态栏尺寸。臭雾改在足点表现。 */
 const ZHAIYI_STATUS = { radius: 11, weakness: "#633c32", arrow: "#ffd1a0" } as const;
 const ELECTRIC_BOLT = [-14, -38, 12, -22, -4, -13, 10, -2, -11, 23] as const;
@@ -212,8 +215,9 @@ export class EnemyVisuals {
                 const mark = this.slamStunMark = new Laya.Sprite();
                 mark.name = "MaguochengStunMark";
                 mark.mouseEnabled = false;
-                const star = [0, -7, 2, -2, 7, 0, 2, 2, 0, 7, -2, 2, -7, 0, -2, -2];
-                mark.graphics.drawPoly(0, 0, star, "#ffe790", "#9c632d", 1);
+                const { radius, fill, outline, swirl, path } = SLAM_STUN_MARK;
+                mark.graphics.drawCircle(0, 0, radius, fill, outline, 1.5);
+                mark.graphics.drawLines(0, 0, [...path], swirl, 2);
                 this.node.addChild(mark);
             }
             this.slamStunMark.visible = true;
@@ -232,7 +236,7 @@ export class EnemyVisuals {
                 this.node.addChild(mark);
             }
             this.spiceMark.visible = true;
-            this.spiceMark.pos(statusX + (statusCount - 1 - zhaiyiCount) * statusStep, statusY);
+            this.spiceMark.pos(statusX + (statusCount - 1 - zhaiyiCount - Number(slamStunned)) * statusStep, statusY);
             this.spiceMark.scale((mirror ? -1 : 1) / scale, 1 / scale);
         } else if (this.spiceMark) this.spiceMark.visible = false;
         if (spiceFlashAge !== undefined && spiceFlashAge < SPICED_TOWER_FLASH) {
@@ -277,7 +281,7 @@ export class EnemyVisuals {
                 this.node.addChild(mark);
             }
             this.weaknessMark.visible = true;
-            this.weaknessMark.pos(statusX + (statusCount - 1) * statusStep, statusY);
+            this.weaknessMark.pos(statusX + (statusCount - 1 - Number(slamStunned)) * statusStep, statusY);
             this.weaknessMark.scale((mirror ? -1 : 1) / scale, 1 / scale);
         } else if (this.weaknessMark) this.weaknessMark.visible = false;
         if (electric?.age !== undefined && electric.age < FEEDBACK.electricImpactSeconds) {

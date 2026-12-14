@@ -71,7 +71,7 @@ export class UiWidgets {
         return height > 0 ? { center: center + (ink.actualBoundingBoxDescent - ink.actualBoundingBoxAscent) / 2, height }
             : { center, height: fontSize };
     }
-    iconValue(parent: Laya.Sprite, id: string, value: string, x: number, y: number, width: number, height: number, color = C.ink, font = 28, align: "left" | "center" = "center") {
+    iconValue(parent: Laya.Sprite, id: string, value: string, x: number, y: number, width: number, height: number, color = C.ink, font = 28, align: "left" | "center" | "right" = "center", iconAfter = false) {
         const group = new Laya.Sprite(); group.name = `readout:${id}`; group.pos(x, y).size(width, height); parent.addChild(group);
         const text = this.label(group, value, 0, 0, width, font, color, true, height);
         text.name = "readoutText"; text.wordWrap = false; text.valign = "middle"; text.overflow = Laya.Text.SHRINK;
@@ -80,11 +80,17 @@ export class UiWidgets {
         const frame = this.art.contentBounds(id).rect;
         const iconWidth = Math.min(size * 1.35, size * frame.w / frame.h);
         const textWidth = Math.min(width - iconWidth - gap, Math.ceil(text.textWidth) + 4);
-        const left = align === "left" ? 0 : (width - iconWidth - gap - textWidth) / 2;
-        text.x = left + iconWidth + gap; text.width = textWidth;
-        const icon = this.image(group, id, left, this.glyphInk(text).center - size / 2, iconWidth, size);
+        const space = width - iconWidth - gap - textWidth;
+        const left = align === "left" ? 0 : align === "right" ? space : space / 2;
+        text.x = iconAfter ? left : left + iconWidth + gap; text.width = textWidth;
+        const icon = this.image(group, id, iconAfter ? left + textWidth + gap : left,
+            this.glyphInk(text).center - size / 2, iconWidth, size);
         icon.name = "readoutIcon";
         return icon;
+    }
+    /** 等级数字后使用守村结算的同一张星图。 */
+    starRank(parent: Laya.Sprite, rank: number, x: number, y: number, width: number, height: number, color = C.ink, font = 24, align: "center" | "right" = "center") {
+        return this.iconValue(parent, "icon_victory_star", String(rank), x, y, width, height, color, font, align, true);
     }
     /** 获得和扣除是两个独立图文项，各自保持币图与金额同一行。 */
     coinPair(parent: Laya.Sprite, values: readonly [string, string], x: number, y: number, width: number, height: number, font: number) {
