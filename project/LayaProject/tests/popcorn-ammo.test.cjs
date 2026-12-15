@@ -92,7 +92,7 @@ function fire(battle, kind) {
     return battle.feedback.find(e => e.type === 'popcornBurst');
 }
 
-test('ordinary kernel heats on two additional tower hits and selects the nearest three once', () => {
+test('ordinary kernel pops on the fifth direct hit and selects the nearest three once', () => {
     const { battle } = fixture();
     const main = addEnemy(battle, 430);
     const neighbors = [300, 400, 270, 370, 320].map(y => addEnemy(battle, y));
@@ -103,6 +103,11 @@ test('ordinary kernel heats on two additional tower hits and selects the nearest
     assert.equal(fire(battle, 'ARROW'), undefined);
     assert.equal(main.popcorn.hits, 1);
     assert.equal(first.popcorn.hits, 0);
+    assert.equal(fire(battle, 'POPCORN'), undefined);
+    assert.equal(main.popcorn.hits, 2);
+    assert.equal(fire(battle, 'ARROW'), undefined);
+    assert.equal(main.popcorn.hits, 3);
+    assert.equal(main.popcorn.until, first.popcorn.until);
     const event = fire(battle, 'POPCORN');
     assert.equal(main.popcorn, undefined);
     assert.deepEqual(event.hurt.map(e => e.seq), [1, 3, 4].map(i => neighbors[i].seq));
@@ -129,6 +134,8 @@ test('splash never heats, expired kernels drop and a fresh kernel can hit its ho
     battle.towerHit(main, 20, 1, 0, 'POPCORN');
     battle.towerHit(main, 10, 1, 0, 'PEA');
     battle.towerHit(main, 10, 1, 0, 'PIERCE');
+    battle.towerHit(main, 10, 1, 0, 'ARROW');
+    battle.towerHit(main, 10, 1, 0, 'POPCORN');
     const before = main.hp;
     battle.burstPopcorn();
     assert.equal(before - main.hp, 12);
@@ -164,10 +171,13 @@ test('display waits for projectile contact and uses the common yellow flash and 
     assert.equal(fx.popcornMark(e), undefined);
     fx.impact(battle.feedback[0].shot);
     assert.equal(fx.popcornMark(e).hot, false);
-    fire(battle,'ARROW');
-    fx.sync(battle,battle.feedback);
-    fx.impact(battle.feedback[0].shot);
-    assert(fx.popcornMark(e).hot);
+    for (let hit = 2; hit < 5; hit++) {
+        assert.equal(fire(battle, 'ARROW'), undefined);
+        fx.sync(battle, battle.feedback);
+        fx.impact(battle.feedback[0].shot);
+        assert(fx.popcornMark(e).hot);
+        assert.equal(fx.popcornBursts.length, 0);
+    }
     fire(battle,'ARROW');
     fx.sync(battle,battle.feedback);
     fx.advance(1);
@@ -187,16 +197,16 @@ test('display waits for projectile contact and uses the common yellow flash and 
 test('all towers firing together can pop the kernel, a discarded trigger never strands the final defeat', () => {
     const { battle } = fixture(), fx = new CombatPresentation();
     const main = addEnemy(battle, 430), other = addEnemy(battle, 420, 1);
-    for (const tower of battle.base.towers.slice(1, 3)) {
+    for (const tower of battle.base.towers.slice(1, 5)) {
         tower.operator = battle.base.towers[0].operator;
         tower.kind = 'ARROW';
     }
     battle.step();
     const shots = battle.feedback.filter(e => e.type === 'shot');
-    assert.equal(shots.length, 3);
+    assert.equal(shots.length, 5);
     assert.equal(battle.feedback.at(-1).type, 'popcornBurst');
     fx.sync(battle, battle.feedback);
-    fx.discard(shots[2].shot);
+    fx.discard(shots[4].shot);
     fx.advance(.73);
     assert(fx.deathPose(other.seq));
     assert.equal(fx.popcornBursts.length, 0);

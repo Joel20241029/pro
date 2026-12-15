@@ -23,12 +23,16 @@
       "sha256": "fab20af74f39f75ecdc97cdf45fc39ee78bb8697d2a5339f066a6b776bfb38b4"
     },
     "spinStudy": {
-      "imagegen": "exec-c551cc62-d697-431b-981d-140d370df7ee.png",
-      "sha256": "7e60a9b3bcf828e71f45ac1a6bfb6dc19e2a4894a46b6bbb9f96739c9c9d740c"
+      "imagegen": "exec-76cfee09-9883-4883-b5ee-7bd730b47220.png",
+      "sha256": "2cb039165c405a9e43e4e5ce425b7649fa8fc156a553accc51d3b3e6ac225903"
     },
     "Bottle": {
       "imagegen": "exec-ca1d71b8-7e3a-4363-8dff-0dd5e49f42c4.png",
       "sha256": "ea1b18c42afb872ce879cadb9d0879d3aad71f1af8676df14489d0ac6608acf0"
+    },
+    "rear": {
+      "imagegen": "exec-d577e50a-a5ec-4d59-b61b-7a93f120f340.png",
+      "sha256": "405de5c255fbe105f1480cf4a34acad777d1f66b29ebe22d035f32578cf642c7"
     }
   },
   "cells": {
@@ -424,7 +428,7 @@
     },
     "hero_zhizhuo_up_idle": {
       "pose": "up_idle_0",
-      "master": "restB",
+      "master": "rear",
       "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
       "rect": {
         "x": 0,
@@ -432,14 +436,14 @@
         "w": 336,
         "h": 336
       },
-      "approved": "547fa3a40c41742a6b27d9d443960bae5811cb35b756b07f8146244e394f7979",
+      "approved": "b2c76ddb1eadf41529260a5f518c55205b1ee4ec1f63c034364d48e15edda472",
       "masterRow": 1,
       "masterColumn": 1,
-      "output": "42c0252ebd31f6aea386ec5257b9420cdb79596941b484693f36d432d1e9c64c"
+      "output": "e4e04b8c0a18669d2a328f52908ddd7f2ffe8c9d57df711e654550958dbb0174"
     },
     "hero_zhizhuo_up_walk_4": {
       "pose": "up_walk_0",
-      "master": "walkA",
+      "master": "rear",
       "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
       "rect": {
         "x": 336,
@@ -447,14 +451,14 @@
         "w": 336,
         "h": 336
       },
-      "approved": "0f900bdd74ac5d367271afeb9a79af352048b65a84598ac4011d6815aac611de",
+      "approved": "851dcd8041fee4a83c78529a0ae637bf619ac2d03fa9c7201c69fab778d0be7c",
       "masterRow": 1,
-      "masterColumn": 1,
-      "output": "4a3892f0b2e50eab43fe957a2d2020516431bc10af3432f24429f777a76e12bb"
+      "masterColumn": 2,
+      "output": "e8433cab60389ff1db4f1faafd476127c4624f9a6fc5ed412d90e93e2c8cef80"
     },
     "hero_zhizhuo_up_walk_5": {
       "pose": "up_walk_1",
-      "master": "walkA",
+      "master": "rear",
       "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
       "rect": {
         "x": 672,
@@ -462,14 +466,14 @@
         "w": 336,
         "h": 336
       },
-      "approved": "320a70f4a3e447fb2b80e137121560b41cfd9494a2090f85d0c9168908679a4f",
+      "approved": "95a2074695d0fc54d3fd54b6e9f5d7c14f2ac29a296a663277d2fe2127e4a9ec",
       "masterRow": 1,
-      "masterColumn": 2,
-      "output": "db2891f08899bf5d79da06046cd7120f8c68a45ef0d5049fb984030bb77b7160"
+      "masterColumn": 3,
+      "output": "36fc7bc1d9c910b24a53351a67460e7dc30d36affc07db3645c095998a15242b"
     },
     "hero_zhizhuo_up_walk_6": {
       "pose": "up_walk_2",
-      "master": "walkA",
+      "master": "rear",
       "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
       "rect": {
         "x": 1008,
@@ -477,14 +481,14 @@
         "w": 336,
         "h": 336
       },
-      "approved": "d532f47aea9839f0415680d0167a4b04711a3823cb9d1be6ad334596f2deadf0",
+      "approved": "f00aa94fdbb9acf595fa2b6ef7aa56c4ed809225d2c299b98e715c2a4146e0f3",
       "masterRow": 1,
-      "masterColumn": 3,
-      "output": "75b7b062d2520be52cb649b2fa27f6ea747458a350c7afb95079e085cdc7f981"
+      "masterColumn": 4,
+      "output": "2e21aee416d8b1f3ad371c2afc23ca4a11f69d6e44d80f5263b4aec46070bdfd"
     },
     "hero_zhizhuo_up_walk_0": {
       "pose": "up_walk_3",
-      "master": "walkA",
+      "master": "rear",
       "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
       "rect": {
         "x": 0,
@@ -492,14 +496,14 @@
         "w": 336,
         "h": 336
       },
-      "approved": "517aec2b1df70f54f5b2fa6a90fe3dfbfa7997d763f6fe89dd14ff8385c24f85",
-      "masterRow": 1,
-      "masterColumn": 4,
-      "output": "55b4dc1104766ca1f6985fed0f79cdc0babec1ac021a2189f4111b7189f66148"
+      "approved": "0ecece7fca07e293123a73cec6fef9926b633f85a2f1e9a001561d8244f923e9",
+      "masterRow": 2,
+      "masterColumn": 2,
+      "output": "0c89b91f0cff6acb82081ab9392482d0a866a1fcc7adf09a59ff2cbbd9cad1f5"
     },
     "hero_zhizhuo_up_walk_1": {
       "pose": "up_walk_4",
-      "master": "walkA",
+      "master": "rear",
       "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
       "rect": {
         "x": 336,
@@ -507,14 +511,14 @@
         "w": 336,
         "h": 336
       },
-      "approved": "9cd265c4885c9acdd214835e00f5bbbaa778bb40b523f20ea57167e6b8a45bbf",
-      "masterRow": 1,
-      "masterColumn": 5,
-      "output": "70c9e6b3faee608d6f537445641824bd7b8eca82dc6bf6a3921e6f5c3df97f9a"
+      "approved": "b307c72adae8d382d6446181cf899c394b82d6b7b98a2f6c1d5112d25c265d76",
+      "masterRow": 2,
+      "masterColumn": 3,
+      "output": "7633d5bb4696d5549e6bd516f40f5a4241c681a387eb5fee9cb4a8c84e517671"
     },
     "hero_zhizhuo_up_walk_2": {
       "pose": "up_walk_5",
-      "master": "walkA",
+      "master": "rear",
       "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
       "rect": {
         "x": 672,
@@ -522,14 +526,14 @@
         "w": 336,
         "h": 336
       },
-      "approved": "65a8b0fd28997f63eac465428fb9c05b7fe5b222a2fdc14a09ee7499bd347f53",
-      "masterRow": 1,
-      "masterColumn": 6,
-      "output": "98179e653016fd2154b3d68510ce996afd41d738ac0c30a51291b903ffd4b4af"
+      "approved": "e46912ecb4391607cb9dc3a3e293eaca94a5cdd90a32693a52b04de4c9b023b8",
+      "masterRow": 2,
+      "masterColumn": 4,
+      "output": "eded8f93fc46ba2616070a5375e753d9e43354967a9eed3083a6b0a62b261bdc"
     },
     "hero_zhizhuo_up_attack_0": {
       "pose": "up_attack_0",
-      "master": "restB",
+      "master": "rear",
       "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
       "rect": {
         "x": 1008,
@@ -537,14 +541,14 @@
         "w": 336,
         "h": 336
       },
-      "approved": "dbad26110e4299b583aa19185fbfecbed9b549e71d5f81673161fb174c7fbc04",
-      "masterRow": 1,
-      "masterColumn": 2,
-      "output": "69014397c155045eb68689c4e58db65ce17b3b8b74bcd35bd015facbf2acca6c"
+      "approved": "2ceadd7bf667c34d92a8bad2b00853fcf216a8633c4efb578e1810d9897f8df2",
+      "masterRow": 3,
+      "masterColumn": 1,
+      "output": "961f06460ee29c3ba52e700a1c87c11ac8990447311ec43c32c3ea8853cbdf14"
     },
     "hero_zhizhuo_up_attack_1": {
       "pose": "up_attack_1",
-      "master": "restB",
+      "master": "rear",
       "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
       "rect": {
         "x": 0,
@@ -552,14 +556,14 @@
         "w": 336,
         "h": 336
       },
-      "approved": "888b1d20ac497250fb8e458a7386bdbe694ec33b5adfde73bcd2c527047a0758",
-      "masterRow": 1,
-      "masterColumn": 3,
-      "output": "add82a969bdd7d7b0923a4ef25c4f676d13264f2cb8f255196c09611f4bca517"
+      "approved": "052a3411d9572cfeb4460d57eec9837e1cb3fbee607d15a19414303e55cc1304",
+      "masterRow": 3,
+      "masterColumn": 2,
+      "output": "65b62a6228333fd3a479677fde429d667da220ca841f976d7e2a364978a434b0"
     },
     "hero_zhizhuo_up_attack_2": {
       "pose": "up_attack_2",
-      "master": "restB",
+      "master": "rear",
       "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
       "rect": {
         "x": 336,
@@ -567,14 +571,14 @@
         "w": 336,
         "h": 336
       },
-      "approved": "74a72277a839f5dc1586281ced866c7aa3d674592ee9fd9d58248f9565bbfa35",
-      "masterRow": 1,
-      "masterColumn": 4,
-      "output": "ec42e7ca4a6acac4d608c85873df0c860a9daddafae987d1abd42084b478c1b3"
+      "approved": "382bc6edb101f5a80551eada9ae8592e90fc1bfc27c777d6afe0f083a9f5433a",
+      "masterRow": 3,
+      "masterColumn": 3,
+      "output": "d5332f002f22ab80147772dc0a36a70666a494807a003f0e78d868489ab0aef8"
     },
     "hero_zhizhuo_up_attack_3": {
       "pose": "up_attack_3",
-      "master": "restB",
+      "master": "rear",
       "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
       "rect": {
         "x": 672,
@@ -582,10 +586,10 @@
         "w": 336,
         "h": 336
       },
-      "approved": "26f1adaa7025946ac1bec2926c5808d4295dea15365778b1792381ea7b0db9f0",
-      "masterRow": 1,
-      "masterColumn": 5,
-      "output": "836ecfadfc2e879ffe8ec97501c9d3362df477e5f592b84ea642b00fd7cbf2a8"
+      "approved": "53a04b28aef00b2b7f9a356467a0f6c578e0159d413d35cc1f7de2f57d5a3f9a",
+      "masterRow": 3,
+      "masterColumn": 4,
+      "output": "1236c9a73d5bea4d4412b26f3577607c269fb300f72e3f028119cdd638c3013e"
     },
     "hero_zhizhuo_spin_up_0": {
       "pose": "up_spin_0",
@@ -597,10 +601,10 @@
         "w": 480,
         "h": 336
       },
-      "approved": "a7772297892421a185b04afed62422ad3b94198999199fdfce71b9c577be1eab",
-      "masterRow": 3,
+      "approved": "3f6ee7eab715464de95f0d9ca7a32514d00eec997ba32e34b76d83f3add2e843",
+      "masterRow": 1,
       "masterColumn": 1,
-      "output": "bbd2e0bf5bbbcf53ae945285a2e235f1f8192d326a7c01899a65338181f949e0"
+      "output": "b71c6d1b10daed1ef97e34012ee427b8f728a86f771f5979fc2bc73222635b69"
     },
     "hero_zhizhuo_spin_up_1": {
       "pose": "up_spin_1",
@@ -612,10 +616,10 @@
         "w": 480,
         "h": 336
       },
-      "approved": "3c83141c57ee67ed03ec830f7f2edaf1a4ded0d8a730fa8d08e81cf211026983",
-      "masterRow": 3,
-      "masterColumn": 2,
-      "output": "e40a18c50cd70d83c2fc56b31cce085c90739cb01bcc2eaa86122635c038c0b8"
+      "approved": "5d6d5651fbde134f27dcef166ac44182a01697806978024e2ed241770f194cfb",
+      "masterRow": 2,
+      "masterColumn": 1,
+      "output": "18b03f5fec230369e2f9c0ca99a6f46e41b89ddcfc93f2a970737e7c2a25eb19"
     },
     "zhizhuo_portrait": {
       "pose": "down_idle_0",

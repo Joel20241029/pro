@@ -16867,17 +16867,17 @@
         "runtimeScale": 1.5,
         "method": "paintedCel",
         "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
-        "sourceHash": "130c4124e50fe849604122f0be630675e019a15397c4ff4e48927daca7ecf980",
-        "sourceCellRgbaHash": "52118f4fc584641284219eec4ac2a9689d26ddae10b93c0493547262f41d07d6",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261214-restB.png",
-        "masterHash": "5fca0bf055817caf79a55da137a800da645a7cd05752f6271dd5df5a17c4ec79",
+        "sourceHash": "f36a8bbb3cf20a312597cbc6f40aa5cde05dedc2f77a7de0430ab551df5da444",
+        "sourceCellRgbaHash": "5569ff0befeda66575d327ca39d187b6b2aa75610b5f0849f5fded65275ffd4f",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261215-rear.png",
+        "masterHash": "405de5c255fbe105f1480cf4a34acad777d1f66b29ebe22d035f32578cf642c7",
         "masterRect": {
-          "x": 75,
-          "y": 177,
-          "w": 300,
-          "h": 379
+          "x": 0,
+          "y": 0,
+          "w": 362,
+          "h": 362
         },
-        "outputHash": "42c0252ebd31f6aea386ec5257b9420cdb79596941b484693f36d432d1e9c64c"
+        "outputHash": "e4e04b8c0a18669d2a328f52908ddd7f2ffe8c9d57df711e654550958dbb0174"
       },
       "groundContact": {
         "x": 84.5,
@@ -16932,17 +16932,17 @@
         "runtimeScale": 1.5,
         "method": "paintedCel",
         "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
-        "sourceHash": "130c4124e50fe849604122f0be630675e019a15397c4ff4e48927daca7ecf980",
-        "sourceCellRgbaHash": "6f6b316973c23be260170176e37fa544a132075d4c32fae1efee315956812048",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261214-walkA.png",
-        "masterHash": "fab20af74f39f75ecdc97cdf45fc39ee78bb8697d2a5339f066a6b776bfb38b4",
+        "sourceHash": "f36a8bbb3cf20a312597cbc6f40aa5cde05dedc2f77a7de0430ab551df5da444",
+        "sourceCellRgbaHash": "d8257605f7f240ad51671c97d488f8a0f28a0de265e7ee19fb4c9b5ba35fe477",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261215-rear.png",
+        "masterHash": "405de5c255fbe105f1480cf4a34acad777d1f66b29ebe22d035f32578cf642c7",
         "masterRect": {
-          "x": 1140,
-          "y": 201,
-          "w": 254,
-          "h": 324
+          "x": 362,
+          "y": 362,
+          "w": 362,
+          "h": 362
         },
-        "outputHash": "55b4dc1104766ca1f6985fed0f79cdc0babec1ac021a2189f4111b7189f66148"
+        "outputHash": "0c89b91f0cff6acb82081ab9392482d0a866a1fcc7adf09a59ff2cbbd9cad1f5"
       },
       "groundContact": {
         "x": 84.5,
@@ -16997,17 +16997,17 @@
         "runtimeScale": 1.5,
         "method": "paintedCel",
         "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
-        "sourceHash": "130c4124e50fe849604122f0be630675e019a15397c4ff4e48927daca7ecf980",
-        "sourceCellRgbaHash": "21bda27dc803191337475e12b4a86963fc62cab8832220973defcdfa6c868261",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261214-walkA.png",
-        "masterHash": "fab20af74f39f75ecdc97cdf45fc39ee78bb8697d2a5339f066a6b776bfb38b4",
+        "sourceHash": "f36a8bbb3cf20a312597cbc6f40aa5cde05dedc2f77a7de0430ab551df5da444",
+        "sourceCellRgbaHash": "3bacb2968db0cd77e625024d9d472b043e1365c58a7354e2c0928c93053f0183",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261215-rear.png",
+        "masterHash": "405de5c255fbe105f1480cf4a34acad777d1f66b29ebe22d035f32578cf642c7",
         "masterRect": {
-          "x": 1502,
-          "y": 201,
-          "w": 255,
-          "h": 320
+          "x": 724,
+          "y": 362,
+          "w": 362,
+          "h": 362
         },
-        "outputHash": "70c9e6b3faee608d6f537445641824bd7b8eca82dc6bf6a3921e6f5c3df97f9a"
+        "outputHash": "7633d5bb4696d5549e6bd516f40f5a4241c681a387eb5fee9cb4a8c84e517671"
       },
       "groundContact": {
         "x": 84.5,
@@ -17062,17 +17062,17 @@
         "runtimeScale": 1.5,
         "method": "paintedCel",
         "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
-        "sourceHash": "130c4124e50fe849604122f0be630675e019a15397c4ff4e48927daca7ecf980",
-        "sourceCellRgbaHash": "f4482cf326aa263e5619852adf6af259ec79360e644f47cceff645affee18703",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261214-walkA.png",
-        "masterHash": "fab20af74f39f75ecdc97cdf45fc39ee78bb8697d2a5339f066a6b776bfb38b4",
+        "sourceHash": "f36a8bbb3cf20a312597cbc6f40aa5cde05dedc2f77a7de0430ab551df5da444",
+        "sourceCellRgbaHash": "915aafbd8aa7d733ec5e552da7002cc2458806dc2f5a3f4eb54300f1fd204055",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261215-rear.png",
+        "masterHash": "405de5c255fbe105f1480cf4a34acad777d1f66b29ebe22d035f32578cf642c7",
         "masterRect": {
-          "x": 1864,
-          "y": 201,
-          "w": 255,
-          "h": 321
+          "x": 1086,
+          "y": 362,
+          "w": 362,
+          "h": 362
         },
-        "outputHash": "98179e653016fd2154b3d68510ce996afd41d738ac0c30a51291b903ffd4b4af"
+        "outputHash": "eded8f93fc46ba2616070a5375e753d9e43354967a9eed3083a6b0a62b261bdc"
       },
       "groundContact": {
         "x": 84.5,
@@ -17127,17 +17127,17 @@
         "runtimeScale": 1.5,
         "method": "paintedCel",
         "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
-        "sourceHash": "130c4124e50fe849604122f0be630675e019a15397c4ff4e48927daca7ecf980",
-        "sourceCellRgbaHash": "0288ac4a96c5f774f196034dce041ec4b51ce342c65e6c67662b680b35cf4e4e",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261214-restB.png",
-        "masterHash": "5fca0bf055817caf79a55da137a800da645a7cd05752f6271dd5df5a17c4ec79",
+        "sourceHash": "f36a8bbb3cf20a312597cbc6f40aa5cde05dedc2f77a7de0430ab551df5da444",
+        "sourceCellRgbaHash": "662c04b271059454aa5bfc45677590a5cf78bfd346a6062369bca505aab0d0f0",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261215-rear.png",
+        "masterHash": "405de5c255fbe105f1480cf4a34acad777d1f66b29ebe22d035f32578cf642c7",
         "masterRect": {
-          "x": 504,
-          "y": 176,
-          "w": 354,
-          "h": 380
+          "x": 0,
+          "y": 724,
+          "w": 362,
+          "h": 362
         },
-        "outputHash": "69014397c155045eb68689c4e58db65ce17b3b8b74bcd35bd015facbf2acca6c"
+        "outputHash": "961f06460ee29c3ba52e700a1c87c11ac8990447311ec43c32c3ea8853cbdf14"
       },
       "groundContact": {
         "x": 84.5,
@@ -17192,17 +17192,17 @@
         "runtimeScale": 1.5,
         "method": "paintedCel",
         "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
-        "sourceHash": "130c4124e50fe849604122f0be630675e019a15397c4ff4e48927daca7ecf980",
-        "sourceCellRgbaHash": "be15a877903dd1334b94ef54188e4ec74e33a233bab07ce1019f271a8bc3772a",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261214-restB.png",
-        "masterHash": "5fca0bf055817caf79a55da137a800da645a7cd05752f6271dd5df5a17c4ec79",
+        "sourceHash": "f36a8bbb3cf20a312597cbc6f40aa5cde05dedc2f77a7de0430ab551df5da444",
+        "sourceCellRgbaHash": "d49482c3652f3b9d3b16152be0bccaa86dc96c1e0c8afc6dc78c544a431cd9c0",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261215-rear.png",
+        "masterHash": "405de5c255fbe105f1480cf4a34acad777d1f66b29ebe22d035f32578cf642c7",
         "masterRect": {
-          "x": 936,
-          "y": 176,
-          "w": 300,
-          "h": 384
+          "x": 362,
+          "y": 724,
+          "w": 362,
+          "h": 362
         },
-        "outputHash": "add82a969bdd7d7b0923a4ef25c4f676d13264f2cb8f255196c09611f4bca517"
+        "outputHash": "65b62a6228333fd3a479677fde429d667da220ca841f976d7e2a364978a434b0"
       },
       "groundContact": {
         "x": 84.5,
@@ -17257,17 +17257,17 @@
         "runtimeScale": 1.5,
         "method": "paintedCel",
         "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
-        "sourceHash": "130c4124e50fe849604122f0be630675e019a15397c4ff4e48927daca7ecf980",
-        "sourceCellRgbaHash": "228daed04f73d9ab4db92f7eb30c22f7a79dd1bc607268c3cde229fd97db15c3",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261214-restB.png",
-        "masterHash": "5fca0bf055817caf79a55da137a800da645a7cd05752f6271dd5df5a17c4ec79",
+        "sourceHash": "f36a8bbb3cf20a312597cbc6f40aa5cde05dedc2f77a7de0430ab551df5da444",
+        "sourceCellRgbaHash": "df2d919c0f1d1a9fa7e6b1144aba801479dcba4b4eafa80fe98a201f3df3d7eb",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261215-rear.png",
+        "masterHash": "405de5c255fbe105f1480cf4a34acad777d1f66b29ebe22d035f32578cf642c7",
         "masterRect": {
-          "x": 1364,
-          "y": 176,
-          "w": 299,
-          "h": 380
+          "x": 724,
+          "y": 724,
+          "w": 362,
+          "h": 362
         },
-        "outputHash": "ec42e7ca4a6acac4d608c85873df0c860a9daddafae987d1abd42084b478c1b3"
+        "outputHash": "d5332f002f22ab80147772dc0a36a70666a494807a003f0e78d868489ab0aef8"
       },
       "groundContact": {
         "x": 84.5,
@@ -17322,17 +17322,17 @@
         "runtimeScale": 1.5,
         "method": "paintedCel",
         "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
-        "sourceHash": "130c4124e50fe849604122f0be630675e019a15397c4ff4e48927daca7ecf980",
-        "sourceCellRgbaHash": "f3d99b1cbe4f1323af0c38516f3e8e9dc6f533e444abc411a1b7f0cbe9389e8c",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261214-restB.png",
-        "masterHash": "5fca0bf055817caf79a55da137a800da645a7cd05752f6271dd5df5a17c4ec79",
+        "sourceHash": "f36a8bbb3cf20a312597cbc6f40aa5cde05dedc2f77a7de0430ab551df5da444",
+        "sourceCellRgbaHash": "339edc3ed494aaf2b8a35d27f6ba14f3065bba1cc3842f5ddff29dd13c83de65",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261215-rear.png",
+        "masterHash": "405de5c255fbe105f1480cf4a34acad777d1f66b29ebe22d035f32578cf642c7",
         "masterRect": {
-          "x": 1797,
-          "y": 176,
-          "w": 300,
-          "h": 380
+          "x": 1086,
+          "y": 724,
+          "w": 362,
+          "h": 362
         },
-        "outputHash": "836ecfadfc2e879ffe8ec97501c9d3362df477e5f592b84ea642b00fd7cbf2a8"
+        "outputHash": "1236c9a73d5bea4d4412b26f3577607c269fb300f72e3f028119cdd638c3013e"
       },
       "groundContact": {
         "x": 84.5,
@@ -23091,17 +23091,17 @@
         "runtimeScale": 1.5,
         "method": "paintedCel",
         "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
-        "sourceHash": "130c4124e50fe849604122f0be630675e019a15397c4ff4e48927daca7ecf980",
-        "sourceCellRgbaHash": "777b8b38a08e96824558fc6fd4e9d7fea68c0f263914ddb9094ea46b3a1aca29",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261214-walkA.png",
-        "masterHash": "fab20af74f39f75ecdc97cdf45fc39ee78bb8697d2a5339f066a6b776bfb38b4",
+        "sourceHash": "f36a8bbb3cf20a312597cbc6f40aa5cde05dedc2f77a7de0430ab551df5da444",
+        "sourceCellRgbaHash": "6db12fd37f03de5fc0a856ecb082134450fe1b0e8a155b3f250e886660ecebd3",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261215-rear.png",
+        "masterHash": "405de5c255fbe105f1480cf4a34acad777d1f66b29ebe22d035f32578cf642c7",
         "masterRect": {
-          "x": 54,
-          "y": 201,
-          "w": 255,
-          "h": 324
+          "x": 362,
+          "y": 0,
+          "w": 362,
+          "h": 362
         },
-        "outputHash": "4a3892f0b2e50eab43fe957a2d2020516431bc10af3432f24429f777a76e12bb"
+        "outputHash": "e8433cab60389ff1db4f1faafd476127c4624f9a6fc5ed412d90e93e2c8cef80"
       },
       "groundContact": {
         "x": 84.5,
@@ -23156,17 +23156,17 @@
         "runtimeScale": 1.5,
         "method": "paintedCel",
         "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
-        "sourceHash": "130c4124e50fe849604122f0be630675e019a15397c4ff4e48927daca7ecf980",
-        "sourceCellRgbaHash": "e384a61fa68e585f38ec2402a3d8f1e4d95225d93ce165730254a2d7ead76e14",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261214-walkA.png",
-        "masterHash": "fab20af74f39f75ecdc97cdf45fc39ee78bb8697d2a5339f066a6b776bfb38b4",
+        "sourceHash": "f36a8bbb3cf20a312597cbc6f40aa5cde05dedc2f77a7de0430ab551df5da444",
+        "sourceCellRgbaHash": "08193ee40a8e509443f8ebbf02705cde03847c2b88dc73fbae97d8a330472c98",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261215-rear.png",
+        "masterHash": "405de5c255fbe105f1480cf4a34acad777d1f66b29ebe22d035f32578cf642c7",
         "masterRect": {
-          "x": 416,
-          "y": 201,
-          "w": 255,
-          "h": 321
+          "x": 724,
+          "y": 0,
+          "w": 362,
+          "h": 362
         },
-        "outputHash": "db2891f08899bf5d79da06046cd7120f8c68a45ef0d5049fb984030bb77b7160"
+        "outputHash": "36fc7bc1d9c910b24a53351a67460e7dc30d36affc07db3645c095998a15242b"
       },
       "groundContact": {
         "x": 84.5,
@@ -23221,17 +23221,17 @@
         "runtimeScale": 1.5,
         "method": "paintedCel",
         "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
-        "sourceHash": "130c4124e50fe849604122f0be630675e019a15397c4ff4e48927daca7ecf980",
-        "sourceCellRgbaHash": "01390375825c716adc9556fa2c42d537ad903e306b0ce382ca829944e5896cac",
-        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261214-walkA.png",
-        "masterHash": "fab20af74f39f75ecdc97cdf45fc39ee78bb8697d2a5339f066a6b776bfb38b4",
+        "sourceHash": "f36a8bbb3cf20a312597cbc6f40aa5cde05dedc2f77a7de0430ab551df5da444",
+        "sourceCellRgbaHash": "f5ff12701b9af99afe6c2b458281e24630591a7b583ae49bbf7991d3ffabd06f",
+        "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261215-rear.png",
+        "masterHash": "405de5c255fbe105f1480cf4a34acad777d1f66b29ebe22d035f32578cf642c7",
         "masterRect": {
-          "x": 779,
-          "y": 201,
-          "w": 254,
-          "h": 321
+          "x": 1086,
+          "y": 0,
+          "w": 362,
+          "h": 362
         },
-        "outputHash": "75b7b062d2520be52cb649b2fa27f6ea747458a350c7afb95079e085cdc7f981"
+        "outputHash": "2e21aee416d8b1f3ad371c2afc23ca4a11f69d6e44d80f5263b4aec46070bdfd"
       },
       "groundContact": {
         "x": 84.5,
@@ -35868,17 +35868,17 @@
         "runtimeScale": 1.5,
         "method": "paintedCel",
         "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
-        "sourceHash": "130c4124e50fe849604122f0be630675e019a15397c4ff4e48927daca7ecf980",
-        "sourceCellRgbaHash": "cdb600917faf164d6fa555f4d33741bcafbc4210754e9516a41e3e5ac324f52f",
+        "sourceHash": "f36a8bbb3cf20a312597cbc6f40aa5cde05dedc2f77a7de0430ab551df5da444",
+        "sourceCellRgbaHash": "bad5cfd72cc87cefa8aeb0eaa4f8f6ee63d2a89ef2c9007a874b6cb14bace021",
         "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261214-spinStudy.png",
-        "masterHash": "7e60a9b3bcf828e71f45ac1a6bfb6dc19e2a4894a46b6bbb9f96739c9c9d740c",
+        "masterHash": "2cb039165c405a9e43e4e5ce425b7649fa8fc156a553accc51d3b3e6ac225903",
         "masterRect": {
-          "x": 47,
-          "y": 897,
-          "w": 476,
-          "h": 339
+          "x": 92,
+          "y": 26,
+          "w": 900,
+          "h": 648
         },
-        "outputHash": "bbd2e0bf5bbbcf53ae945285a2e235f1f8192d326a7c01899a65338181f949e0"
+        "outputHash": "b71c6d1b10daed1ef97e34012ee427b8f728a86f771f5979fc2bc73222635b69"
       },
       "groundContact": {
         "x": 120.5,
@@ -35933,17 +35933,17 @@
         "runtimeScale": 1.5,
         "method": "paintedCel",
         "source": "source/rendered2d/production/expressive-cast/cels/continuity/zhizhuo-20261214-up.png",
-        "sourceHash": "130c4124e50fe849604122f0be630675e019a15397c4ff4e48927daca7ecf980",
-        "sourceCellRgbaHash": "d20741b6eb32d1e114db5042ebf6123f17df9c2bd80aa7e85c5b08659a6caf03",
+        "sourceHash": "f36a8bbb3cf20a312597cbc6f40aa5cde05dedc2f77a7de0430ab551df5da444",
+        "sourceCellRgbaHash": "79ba046b12a0a6ab9af09fc5ba44a6ed44a035cbf204fefe9f37815b8d4c4dd3",
         "master": "source/rendered2d/production/expressive-cast/masters/zhizhuo-20261214-spinStudy.png",
-        "masterHash": "7e60a9b3bcf828e71f45ac1a6bfb6dc19e2a4894a46b6bbb9f96739c9c9d740c",
+        "masterHash": "2cb039165c405a9e43e4e5ce425b7649fa8fc156a553accc51d3b3e6ac225903",
         "masterRect": {
-          "x": 625,
-          "y": 897,
-          "w": 476,
-          "h": 339
+          "x": 92,
+          "y": 718,
+          "w": 900,
+          "h": 648
         },
-        "outputHash": "e40a18c50cd70d83c2fc56b31cce085c90739cb01bcc2eaa86122635c038c0b8"
+        "outputHash": "18b03f5fec230369e2f9c0ca99a6f46e41b89ddcfc93f2a970737e7c2a25eb19"
       },
       "groundContact": {
         "x": 120.5,

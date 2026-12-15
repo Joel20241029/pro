@@ -1,8 +1,8 @@
 import { BATTLE_BALANCE } from "./BattleBalanceConfig";
 
 export type TowerKind = "ARROW" | "STONE" | "SLOW" | "PIERCE" | "PEA" | "STARFRUIT" | "POPCORN";
-/** 爆米花弹定稿。常速秒换算成战斗步；搜索半径沿用地图单位，弹花只取挂粒那一击的结算伤害。 */
-export const POPCORN = { seconds: 3, hits: 2, radius: 160, targets: 3, damageShare: .6 } as const;
+/** 普通爆米花弹按累计五次直击爆花。首击挂粒，hits 只计后续直击，调高会延后爆花。时限按常速秒，半径按地图单位，弹花伤害取挂粒首击的比例。 */
+export const POPCORN = { seconds: 3, hits: 4, radius: 160, targets: 3, damageShare: .6 } as const;
 /** 杨桃定稿。3 秒内每 0.3 常速秒跳一次，半径用战斗坐标，伤害取直击结算值的 25%。
  * 触发和两轮上限由全场共用。飞行用模拟秒与既有弹道同步，独立种子使命中可重演。
  */
