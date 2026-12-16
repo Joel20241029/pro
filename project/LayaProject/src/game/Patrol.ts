@@ -38,10 +38,10 @@ export class Patrol {
         this.squad = state.night?.patrolSquad === true;
         const rapid = state.night?.patrolMode === PATROL_MODE.rapid;
         const rhythm = state.wave?.rhythm;
-        this.stats = state.night?.patrolSpin || rapid ? patrolSpinStats(state.patrol.level, state.night?.patrolRation, rhythm, state.night?.patrolSkillStars)
+        this.stats = state.night?.patrolSpin || rapid ? patrolSpinStats(state.patrol.level, rhythm, state.night?.patrolSkillStars)
             : patrolStats(state.patrol.level, this.squad, rhythm);
         this.rapid = rapid ? new PatrolRapid(this.stats.damage, state.patrol.level, patrolRapidNumbers(rhythm).reloadSeconds, rhythm) : null;
-        this.spin = state.night?.patrolSpin ? new PatrolSpin(this.stats, state.night.patrolWideImpact, rhythm,
+        this.spin = state.night?.patrolSpin ? new PatrolSpin(this.stats, rhythm,
             isPatrolSpinEntry(state.night.patrolSpinEntry),
             state.night.patrolSpinEntry === PATROL_SPIN_SOLO,
             state.night.patrolSpinEntry === PATROL_SPIN_FAST_TWIN) : null;

@@ -1,4 +1,5 @@
 import type { SIBEIER } from "../config/SibeierHeroConfig";
+import type { BattleItemId } from "../config/ShopConfig";
 import type { AirdropRule } from "../config/AirdropConfig";
 import type { CAODAZHUANG } from "../config/CaodazhuangHeroConfig";
 import type { MAGUOCHENG, MaguochengCombatRule } from "../config/MaguochengHeroConfig";
@@ -112,7 +113,7 @@ export interface GameState {
     /** 缺项时按旧买断资格计算额度。额度用尽后保留 0 和原有装配资格。 */
     ammoSupply?: Record<Exclude<PaidAmmo, "STARFRUIT" | "POPCORN">, number> & Partial<Record<"STARFRUIT" | "POPCORN", number>>;
     /** 开局即有此建筑，夜战只读战前快照。 */
-    patrol: { level: number; mode?: PatrolMode; rationReady?: true; radiusReady?: true;
+    patrol: { level: number; mode?: PatrolMode;
         skillCards?: PatrolCollection };
     /** 战技学习结果与当前携带；资格由本村成功波数推导，查看提醒使用独立的界面记录。 */
     // 旧档携带项仍是第一槽。额外数组的长度记录已购槽数，null 表示空槽。
@@ -128,10 +129,12 @@ export interface GameState {
         /** 新开防守使用战前冻结的杂物掉落规则。 */
         lootRules?: import("../config/BattleLootConfig").BattleLootRule;
         expressDropRule?: typeof import("../config/XuyongExpressConfig").XUYONG_EXPRESS.dropRule;
-        /** 仅新开战斗启用田螺嘲讽，已入战的快照沿用当时的选敌规则。 */
+        /** 本场空投规则。选择携带时冻结背包前值，呼叫成功才在胜败提交中扣一件。 */
         airdropRule?: AirdropRule;
+        battleItem?: { id: BattleItemId; stock: number };
         /** 开战锁定是否启用竹蜻蜓，旧快照不重新抽取。 */
         bambooRule?: typeof BAMBOO_COPTER.rule;
+        /** 新守村启用田螺嘲讽，已入战的快照沿用当时的选敌规则。 */
         snailTauntRules?: typeof SNAIL_TAUNT.rule;
         ammoHitBonusRules?: typeof TOWER_AMMO_HIT_BONUS.rule;
         paceRules?: typeof NIGHT_PACE.rules;
@@ -212,8 +215,6 @@ export interface GameState {
         patrolSpinEntry?: PatrolSpinEntry;
         /** 本夜实际出战的打法。历史夜战无此字段，按原有出征标记重演。 */
         patrolMode?: PatrolMode;
-        patrolRation?: true;
-        patrolWideImpact?: true;
     } | null;
     rng: { world: number };
     stats: { births: number; retirees: number }; legacy: Legacy;

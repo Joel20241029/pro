@@ -7,8 +7,8 @@ import { clearVillageGuides } from "./VillageGuides";
 /** 微信实现将读异常向外抛出；null 只能表示 keys 列表确认键不存在。 */
 export interface StoragePort { read(key: string): string | null; write(key: string, value: string): void; remove?(key: string): void; }
 const KEYS = ["daidai_village.save.a", "daidai_village.save.b"];
-// 第八版用年龄人数、待领余额与胜利提示替代个人和岗位。旧版仅校验封套，按双槽重开，不迁移村庄。
-const SCHEMA_VERSION = 8;
+// 第九版移除巡防道具的待用与战中状态。和 v25 规则同时生效，完整旧档沿用双槽重开并清理关联背包。
+const SCHEMA_VERSION = 9;
 /** 普通进度轮换单槽；纯净开局的标记让启动时可补齐同一份双槽候选。 */
 type CommitType = "NORMAL" | "CLEAN_START";
 /** RESET 将同一份新村写入双槽，不续写异版进度。 */

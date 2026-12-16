@@ -110,6 +110,8 @@ export type Command = {
 } | {
     type: "NIGHT";
     useCherryForEmpty?: true;
+    /** 仅表示本次备战选择。由 GameSession 在锁定出战英雄后核对该村实际库存。 */
+    battleItem?: import("../config/ShopConfig").BattleItemId;
 } | {
     type: "FINALIZE";
 } | {
@@ -369,14 +371,6 @@ export function applyCommand(s: GameState, c: Command) {
                 s.night.patrolMode = PATROL_MODE.spin;
                 s.night.patrolSpin = true;
                 s.night.patrolSpinEntry = PATROL_SPIN_FAST_TWIN;
-            }
-            if (s.night.patrolSpin && s.patrol.rationReady) {
-                s.night.patrolRation = true;
-                delete s.patrol.rationReady;
-            }
-            if (s.night.patrolSpin && s.patrol.radiusReady) {
-                s.night.patrolWideImpact = true;
-                delete s.patrol.radiusReady;
             }
             s.phase = "NIGHT";
             break;

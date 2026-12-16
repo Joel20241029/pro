@@ -10,8 +10,8 @@ global.Laya = { Sprite: class {}, OpenDataContextView: class {}, Texture2D: clas
 const { drawBoot } = require(path.join(compiled, 'view/panels/SessionPanels.js'));
 const keys = ['daidai_village.save.a', 'daidai_village.save.b'];
 
-// Pin the previous production envelope and the first cohort-based schema independently of the writer.
-const currentSchema = 8, previousSchema = 7, previousRules = 23;
+// Pin the last pre-removal release and the current village format independently of the writer.
+const currentSchema = 9, previousSchema = 8, previousRules = 24;
 function envelope(configVersion, revision = 1, seed = 1, schemaVersion = currentSchema) {
     const body = { schemaVersion, configVersion, revision, commitId: `fixture:${seed}:${revision}`, commitType: 'NORMAL', payload: createGame(seed) };
     return canonical({ ...body, checksum: crc32(canonical(body)) });

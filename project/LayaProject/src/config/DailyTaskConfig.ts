@@ -1,9 +1,11 @@
 import { LAOHU521 } from "./Laohu521Config";
 import { CHICKEN_STREAK } from "./ChickenStreakConfig";
 import { XUYONG_EXPRESS } from "./XuyongExpressConfig";
+import { PAGER } from "./ShopConfig";
+import { CARD_DRAW } from "./CardDrawConfig";
 
-/** 三项依次奖励维修和两种巡防消耗品，每种每日最多一件。 */
-export const DAILY_TASKS = { limit: 3, rewards: ["gate_kit", "patrol_ration", "liang_indulgence"], winsToUnlock: 6, clockCheckMs: 1000 } as const;
+/** 按每日任务的生成顺序各发一份。前两项入背包，末项直接抵扣普通抽卡。 */
+export const DAILY_TASKS = { limit: 3, rewards: ["gate_kit", PAGER.id, CARD_DRAW.ticketId], winsToUnlock: 6, clockCheckMs: 1000 } as const;
 /** 两侧入口的首次胜利门槛。0 表示开村即开放。 */
 export const FEATURE_WINS = {
     ranking: 1, tactics: 0, dailyTasks: DAILY_TASKS.winsToUnlock, backpack: 0, shop: 0,

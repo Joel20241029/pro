@@ -1,5 +1,6 @@
 import { SIBEIER } from "../config/SibeierHeroConfig";
 import { SibeierSortie, type SibeierHit, type SibeierCopy } from "./SibeierSortie";
+import { PAGER } from "../config/ShopConfig";
 import { Airdrop } from "./Airdrop";
 import { isAirdropRule } from "../config/AirdropConfig";
 import { SPECIAL } from "../config/SpecialNightConfig";
@@ -191,6 +192,18 @@ export type CombatFeedback = LaotanerHit | { type: "shot"; shot: Shot; target: n
 export class BattleSimulation {
     readonly base: GameState;
     readonly airdrop?: Airdrop;
+    /** 所有战斗道具共用一次释放机会，只有效果真正启动才占用；重开会重建战斗。 */
+    private usedItem = false;
+    get battleItemUsed() { return this.usedItem; }
+    get battleItemReady() {
+        const item = this.base.night!.battleItem;
+        return !this.outcome && !this.usedItem && item?.id === PAGER.id && !!this.airdrop && !this.airdrop.busy(this.tick);
+    }
+    useBattleItem() {
+        if (!this.battleItemReady || !this.airdrop!.callPager(this.tick)) return false;
+        this.usedItem = true;
+        return true;
+    }
     readonly loot?: BattleLoot;
     readonly expressDrops?: XuyongExpressDrops;
     readonly tactics: readonly TacticDefinition[];

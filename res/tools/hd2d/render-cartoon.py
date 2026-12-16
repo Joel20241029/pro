@@ -94,11 +94,6 @@ def register_boards():
     face.polygon([(sw*.45,sh*.22),(sw*.53,sh*.22),(sw*.54,sh*.34),(sw*.44,sh*.34)],fill='#49372a')
     partition('scenery',4,3,'oak pine sign palisade empty-pad pears apples blossom logs torch rock wheat'.split())
     partition('icons',5,5,[*'food wood population build'.split(),None,'logging',None,*'heart arrow stone slow shield'.split(),None,*'view trophy close night_shield crowned_heart tactic_scroll tactic_rage tactic_shield backpack shop liang_essence genealogy'.split()], column_edges=(0,256,513,769,997,1283))
-    # Fit standalone transparent illustrations to their registered cells.
-    for key, filename in [('liang_briefs', 'liang-briefs.png'), ('liang_bra', 'liang-bra.png')]:
-        illustration = Image.open(MASTERS / filename).convert('RGBA')
-        bounds = illustration.getchannel('A').point(lambda alpha: 255 if alpha >= 10 else 0).getbbox()
-        ARTS[key] = (illustration.crop(bounds), filename)
     register_patrol_cannon()
 
 

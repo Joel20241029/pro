@@ -37,7 +37,7 @@ export const BATTLE_BALANCE = {
     patrol: {
         // 旋甩按战斗秒补员；连发仓容、射频和换弹以玩家操作时的现实秒计。
         spin: { damage: 30, growth: .20, firstGrowth: .28, interval: 4.25, floor: 3, minimum: 2.65,
-            intervalGrowth: .18, radius: 100, ration: 1.42, wideImpact: 1.22 },
+            intervalGrowth: .18, radius: 100 },
         rapid: { capacity: 10, roundsPerLevel: 3, damageShare: .96, shotsPerSecond: 4.5,
             reloadSeconds: 3.6, firstShotDelaySeconds: .42 },
         pressure: { from: 13, full: 30, start: .02, maximum: .035 }
@@ -51,8 +51,7 @@ export const BATTLE_BALANCE = {
         reward: { base: 46, perWave: 4, bossBonus: .28 },
         // 商城每组补给价，沿用确认的三档价格，影响对应弹药的复购成本。
         // 杨桃轮持续打群体，商城补给价按定稿高于其余三种补给弹。
-        ammoUnlock: { PEA: 36, SLOW: 48, PIERCE: 60, STARFRUIT: 72, POPCORN: 60 },
-        spinRation: 38, spinRadius: 38
+        ammoUnlock: { PEA: 36, SLOW: 48, PIERCE: 60, STARFRUIT: 72, POPCORN: 60 }
     }
 } as const;
 

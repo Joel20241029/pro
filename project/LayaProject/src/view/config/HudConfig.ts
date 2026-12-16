@@ -78,15 +78,18 @@ export const HUD = {
         // 清晨和失败的系统摘要独立成牌，并为下一行入口和安全区预留高度。
         summary: { x: 28, y: 9, width: 664, height: 79, inset: 12, font: 23, navigationY: 99, gap: 14 }
     },
-    /** 守夜底栏上方固定暂停，下一行按已装配数量居中。 */
+    /** C 款竹匾跟随淡紫儿站位。尺寸按 720 参考宽度，与下拉提示和底栏分离。 */
+    battleItem: { x: 131, lift: 33, hit: 124, tray: "fx_airdrop_tray", trayWidth: 126, trayHeight: 60, icon: 83 },
+    /** 右下角纵排退出和暂停，战技始终居中。 */
     night: {
         // 首夜战技和首次入群说明在底栏短显。只限制教学时长，不影响战技持续或冷却。
         lessonSeconds: 4,
-        // 夜况在退出和暂停之间缩排，两边热区与三战技圆钮保持间距。
+        // 夜况在战技上方居中，左下角留空。
         status: { x: 190, y: 3, width: 340, height: 37, font: 22, radius: 12 },
-        exitX: 11,
+        // 两个 100 高的触区间隔 6；在 190 高底栏上方借用右下 16 像素。
+        exitY: -16, pauseY: 90,
         // 100 方形热区进入 320 宽屏仍有 44 点；奶油按钮的可见高度较小，给战技让出视觉空间。
-        pause: { x: 609, y: 14, width: 100, height: 61, hitHeight: 100, icon: 33, iconX: 6, textX: 34, textWidth: 57, font: 23 },
+        pause: { x: 609, y: 19, width: 100, height: 61, hitHeight: 100, icon: 33, iconX: 6, textX: 34, textWidth: 57, font: 23 },
         // 按一至三项战技排列。圆环、按钮弹性及地图高度沿用原值，第三枚的热区与暂停相隔 12 逻辑像素。
         rows: [
             { y: 52, size: 128, centers: [360] },

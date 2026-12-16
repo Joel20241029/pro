@@ -527,14 +527,6 @@
       96
     ]
   },
-  "icon_liang_briefs": {
-    "sha256": "d46e66f6ad1e16ce03e7e4b764f1c4560e37e7f892e640d08b7984ef6c3017ae",
-    "master": "source/rendered2d/production/cartoon-v1/masters/liang-briefs.png",
-    "size": [
-      96,
-      96
-    ]
-  },
   "motion_patrol_icon": {
     "sha256": "6fc0ab124bc8c50ea0452bdf7ff969cd4a42845b5939ebf2752c76496723ffc6",
     "master": "source/rendered2d/production/cartoon-v1/masters/buildings.png",
@@ -1469,14 +1461,6 @@
     "size": [
       44,
       56
-    ]
-  },
-  "icon_liang_bra": {
-    "sha256": "89f5c92d4f333a69cf56b10911184eda8997952e95ebe4c67c78da99eea48b7b",
-    "master": "source/rendered2d/production/cartoon-v1/masters/liang-bra.png",
-    "size": [
-      96,
-      96
     ]
   },
   "patrol_rapid_gun": {

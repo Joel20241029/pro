@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>老六的 BP 机 · 竹匾分层预览</title>
+<style>
+body{background:#334731;color:#fff1c7;font:16px system-ui;padding:32px} main{display:flex;gap:32px;align-items:center;flex-wrap:wrap}
+figure{margin:0;text-align:center} figcaption{margin-top:18px}
+.slot{position:relative;width:124px;height:124px;margin:auto}
+.slot img{position:absolute;object-fit:contain}
+.tray{left:-1px;bottom:4px;width:126px;height:60px}
+.icon{left:20.5px;top:13px;width:83px;height:83px;animation:float 1.571s linear infinite}
+@keyframes float{0%,50%,100%{transform:translateY(0)}25%{transform:translateY(-2px)}75%{transform:translateY(2px)}}
+.busy{opacity:.56}.busy .icon{animation:none}
+</style>
+<h1>老六的 BP 机</h1>
+<p>原稿分层。竹匾在下，物品在上。合成预览使用守村界面 720 逻辑宽度下的尺寸。释放后整个按钮收起。</p>
+<main>
+<figure><img width="192" src="fx_airdrop_tray.png" alt="C 款竹匾"><figcaption>竹匾底图</figcaption></figure>
+<figure><img width="140" src="icon_airdrop_pager.png" alt="BP 机"><figcaption>物品图标</figcaption></figure>
+<figure><div class="slot"><img class="tray" src="fx_airdrop_tray.png" alt=""><img class="icon" src="icon_airdrop_pager.png" alt=""></div><figcaption>点我叫金伞</figcaption></figure>
+<figure><div class="slot busy"><img class="tray" src="fx_airdrop_tray.png" alt=""><img class="icon" src="icon_airdrop_pager.png" alt=""></div><figcaption>强化中</figcaption></figure>
+</main></html>

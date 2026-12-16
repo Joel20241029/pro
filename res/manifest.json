@@ -51,6 +51,7 @@
     "bundles/characters/delivery_combat_2.png",
     "bundles/effects/night_effects_0.png",
     "bundles/effects/night_effects_1.png",
+    "bundles/effects/night_effects_2.png",
     "bundles/enemies/enemies.bin",
     "bundles/music/village_loop.mp3",
     "bundles/music/battle_loop.mp3",
@@ -128,6 +129,7 @@
       "bundles/characters/delivery_combat_2.png",
       "bundles/effects/night_effects_0.png",
       "bundles/effects/night_effects_1.png",
+      "bundles/effects/night_effects_2.png",
       "bundles/enemies/enemies.bin"
     ]
   },
@@ -4842,8 +4844,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 506,
-        "y": 973,
+        "x": 551,
+        "y": 861,
         "w": 84,
         "h": 48
       },
@@ -4924,8 +4926,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 766,
-        "y": 777,
+        "x": 746,
+        "y": 935,
         "w": 92,
         "h": 68
       },
@@ -5170,8 +5172,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 601,
-        "y": 969,
+        "x": 749,
+        "y": 786,
         "w": 62,
         "h": 52
       },
@@ -5334,8 +5336,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 790,
-        "y": 942,
+        "x": 930,
+        "y": 802,
         "w": 87,
         "h": 69
       },
@@ -9731,11 +9733,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 449,
-        "y": 328,
-        "w": 90,
-        "h": 84
+        "x": 336,
+        "y": 217,
+        "w": 84,
+        "h": 90
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_population"
     },
@@ -9810,12 +9813,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 98,
-        "y": 431,
-        "w": 91,
-        "h": 86
+        "x": 252,
+        "y": 122,
+        "w": 86,
+        "h": 91
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_build"
     },
@@ -9888,14 +9890,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 224,
-        "y": 331,
+        "x": 300,
+        "y": 873,
         "w": 93,
         "h": 83
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_heart"
     },
     {
@@ -9969,11 +9971,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 196,
-        "y": 418,
-        "w": 91,
-        "h": 89
+        "x": 243,
+        "y": 250,
+        "w": 89,
+        "h": 91
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_arrow"
     },
@@ -10048,11 +10051,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 691,
-        "y": 476,
-        "w": 82,
-        "h": 76
+        "x": 431,
+        "y": 94,
+        "w": 76,
+        "h": 82
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_stone"
     },
@@ -10127,8 +10131,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 442,
-        "y": 504,
+        "x": 316,
+        "y": 613,
         "w": 87,
         "h": 87
       },
@@ -10204,14 +10208,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 2,
-        "y": 256,
+        "x": 102,
+        "y": 889,
         "w": 96,
         "h": 66
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_view"
     },
     {
@@ -10285,11 +10289,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 124,
-        "y": 252,
-        "w": 96,
-        "h": 83
+        "x": 210,
+        "y": 735,
+        "w": 83,
+        "h": 96
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_trophy"
     },
@@ -10371,8 +10376,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 96,
-        "y": 593,
+        "x": 424,
+        "y": 214,
         "w": 86,
         "h": 86
       },
@@ -10457,8 +10462,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 2,
-        "y": 326,
+        "x": 218,
+        "y": 613,
         "w": 94,
         "h": 94
       },
@@ -10543,8 +10548,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 619,
-        "y": 120,
+        "x": 112,
+        "y": 629,
         "w": 102,
         "h": 102
       },
@@ -10629,8 +10634,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 285,
-        "y": 570,
+        "x": 393,
+        "y": 704,
         "w": 86,
         "h": 86
       },
@@ -10713,14 +10718,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 749,
-        "y": 2,
+        "x": 912,
+        "y": 792,
         "w": 106,
         "h": 106
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "panel_card"
     },
     {
@@ -10801,8 +10806,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 509,
-        "y": 120,
+        "x": 2,
+        "y": 739,
         "w": 106,
         "h": 106
       },
@@ -10887,8 +10892,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 484,
-        "y": 525,
+        "x": 650,
+        "y": 792,
         "w": 130,
         "h": 130
       },
@@ -10973,8 +10978,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 259,
-        "y": 118,
+        "x": 2,
+        "y": 387,
         "w": 118,
         "h": 118
       },
@@ -11059,8 +11064,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 619,
-        "y": 226,
+        "x": 124,
+        "y": 385,
         "w": 98,
         "h": 98
       },
@@ -11145,8 +11150,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 2,
-        "y": 507,
+        "x": 309,
+        "y": 345,
         "w": 90,
         "h": 90
       },
@@ -11222,14 +11227,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 618,
-        "y": 525,
+        "x": 2,
+        "y": 2,
         "w": 115,
         "h": 128
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_night_shield"
     },
     {
@@ -11292,11 +11297,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 509,
+        "x": 237,
         "y": 2,
-        "w": 116,
-        "h": 114
+        "w": 114,
+        "h": 116
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_victory_star"
     },
@@ -11360,11 +11366,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 629,
-        "y": 2,
-        "w": 116,
-        "h": 114
+        "x": 2,
+        "y": 509,
+        "w": 114,
+        "h": 116
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_victory_star_slot"
     },
@@ -11518,11 +11525,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 381,
-        "y": 231,
-        "w": 96,
-        "h": 93
+        "x": 112,
+        "y": 835,
+        "w": 93,
+        "h": 96
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_tactic_scroll"
     },
@@ -11597,11 +11605,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 352,
-        "y": 328,
-        "w": 93,
-        "h": 92
+        "x": 297,
+        "y": 711,
+        "w": 92,
+        "h": 93
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_tactic_rage"
     },
@@ -11676,8 +11685,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 696,
-        "y": 942,
+        "x": 921,
+        "y": 724,
         "w": 90,
         "h": 74
       },
@@ -11755,8 +11764,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 881,
-        "y": 939,
+        "x": 843,
+        "y": 802,
         "w": 80,
         "h": 78
       },
@@ -12053,12 +12062,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 252,
-        "y": 240,
-        "w": 96,
-        "h": 87
+        "x": 209,
+        "y": 835,
+        "w": 87,
+        "h": 96
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_tactic_shield"
     },
@@ -13070,15 +13078,15 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 633,
-        "y": 512,
+        "x": 581,
+        "y": 889,
         "w": 53,
         "h": 51
       },
       "atlasRotated": true,
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "panel_anchored_tip_tail"
     },
     {
@@ -13152,8 +13160,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 431,
-        "y": 596,
+        "x": 525,
+        "y": 603,
         "w": 119,
         "h": 67
       },
@@ -15098,11 +15106,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 100,
-        "y": 339,
-        "w": 92,
-        "h": 88
+        "x": 220,
+        "y": 487,
+        "w": 88,
+        "h": 92
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_backpack"
     },
@@ -15167,14 +15176,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 721,
-        "y": 322,
+        "x": 202,
+        "y": 873,
         "w": 94,
         "h": 83
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "icon_shop"
     },
     {
@@ -15240,157 +15249,14 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 809,
-        "y": 414,
+        "x": 404,
+        "y": 531,
         "w": 83,
         "h": 68
       },
       "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_liang_essence"
-    },
-    {
-      "id": "icon_liang_briefs",
-      "label": "icon_liang_briefs",
-      "category": "ui/icons",
-      "categoryLabel": "ui/icons",
-      "path": "runtime/ui/icons/icon_liang_briefs.png",
-      "width": 96,
-      "height": 96,
-      "pivot": {
-        "x": 48,
-        "y": 96
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/icon_liang_briefs.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "商城与背包共用的靓哥的底线图标",
-      "bundle": "base",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/liang-briefs.png",
-        "sourceHash": "dd4d0bf5fdaa76d564559162b48f2b5bd81294d254ad8681210dc19149453b3c",
-        "fullCanvas": false,
-        "outputHash": "d46e66f6ad1e16ce03e7e4b764f1c4560e37e7f892e640d08b7984ef6c3017ae",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      },
-      "atlasGroup": "ui",
-      "bytes": 9401,
-      "sha256": "ebb5c32a171cb8d00f1029c9588c023d7336e0e08e81fe89f56443543f3e0f3a",
-      "alpha": "rgba",
-      "untrimmedSize": {
-        "w": 96,
-        "h": 96
-      },
-      "trimOffset": {
-        "x": 4,
-        "y": 21
-      },
-      "atlasTrim": true,
-      "displaySize": {
-        "w": 96,
-        "h": 96
-      },
-      "pivotUnit": "pixels in original source canvas, origin top-left",
-      "importStatus": "imported_via_atlas",
-      "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
-      "atlasRect": {
-        "x": 633,
-        "y": 420,
-        "w": 54,
-        "h": 88
-      },
-      "atlasRotated": true,
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
-      "importedFrameId": "icon_liang_briefs"
-    },
-    {
-      "id": "icon_liang_bra",
-      "label": "icon_liang_bra",
-      "category": "ui/icons",
-      "categoryLabel": "ui/icons",
-      "path": "runtime/ui/icons/icon_liang_bra.png",
-      "width": 96,
-      "height": 96,
-      "pivot": {
-        "x": 48,
-        "y": 96
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/icon_liang_bra.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "商城与背包共用的靓哥的放纵图标",
-      "bundle": "base",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/liang-bra.png",
-        "sourceHash": "bdbe5225b7752c18b9775c0d346fde6b5a79de6777cc1094b11e21086f9c5dd6",
-        "fullCanvas": false,
-        "outputHash": "89f5c92d4f333a69cf56b10911184eda8997952e95ebe4c67c78da99eea48b7b",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      },
-      "atlasGroup": "ui",
-      "bytes": 9117,
-      "sha256": "3e97ad907b011734bad01f835b00a5d09e65053c42787b3eeeca9a5f6d161a25",
-      "alpha": "rgba",
-      "untrimmedSize": {
-        "w": 96,
-        "h": 96
-      },
-      "trimOffset": {
-        "x": 4,
-        "y": 21
-      },
-      "atlasTrim": true,
-      "displaySize": {
-        "w": 96,
-        "h": 96
-      },
-      "pivotUnit": "pixels in original source canvas, origin top-left",
-      "importStatus": "imported_via_atlas",
-      "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
-      "atlasRect": {
-        "x": 285,
-        "y": 512,
-        "w": 88,
-        "h": 54
-      },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
-      "importedFrameId": "icon_liang_bra"
     },
     {
       "id": "patrol_rapid_gun",
@@ -15455,11 +15321,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 385,
-        "y": 2,
-        "w": 120,
-        "h": 115
+        "x": 2,
+        "y": 263,
+        "w": 115,
+        "h": 120
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "patrol_rapid_gun"
     },
@@ -15598,12 +15465,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 2,
-        "y": 889,
-        "w": 184,
-        "h": 112
+        "x": 860,
+        "y": 2,
+        "w": 112,
+        "h": 184
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "patrol_rapid_barrel_rear"
     },
@@ -15670,12 +15536,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 632,
-        "y": 378,
-        "w": 98,
-        "h": 143
+        "x": 484,
+        "y": 525,
+        "w": 143,
+        "h": 98
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "patrol_rapid_mount"
     },
@@ -15740,8 +15605,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 957,
-        "y": 828,
+        "x": 843,
+        "y": 884,
         "w": 47,
         "h": 33
       },
@@ -17783,8 +17648,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 2,
-        "y": 134,
+        "x": 130,
+        "y": 128,
         "w": 118,
         "h": 118
       },
@@ -17869,8 +17734,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 130,
-        "y": 130,
+        "x": 121,
+        "y": 263,
         "w": 118,
         "h": 118
       },
@@ -17955,8 +17820,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 188,
-        "y": 585,
+        "x": 403,
+        "y": 311,
         "w": 86,
         "h": 86
       },
@@ -18041,8 +17906,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 381,
-        "y": 121,
+        "x": 2,
+        "y": 849,
         "w": 106,
         "h": 106
       },
@@ -18127,8 +17992,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 749,
-        "y": 112,
+        "x": 2,
+        "y": 629,
         "w": 106,
         "h": 106
       },
@@ -22370,11 +22235,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 742,
-        "y": 853,
-        "w": 118,
-        "h": 169
+        "x": 834,
+        "y": 670,
+        "w": 169,
+        "h": 118
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "delivery_portrait"
     },
@@ -22515,8 +22381,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 949,
-        "y": 868,
+        "x": 681,
+        "y": 534,
         "w": 59,
         "h": 64
       },
@@ -23499,8 +23365,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 558,
-        "y": 889,
+        "x": 650,
+        "y": 378,
         "w": 180,
         "h": 111
       },
@@ -23569,12 +23435,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 491,
-        "y": 230,
-        "w": 96,
-        "h": 94
+        "x": 112,
+        "y": 735,
+        "w": 94,
+        "h": 96
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "icon_coin"
     },
@@ -34370,11 +34235,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 742,
-        "y": 562,
-        "w": 108,
-        "h": 180
+        "x": 834,
+        "y": 558,
+        "w": 180,
+        "h": 108
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "zhaoliang_portrait"
     },
@@ -35320,11 +35186,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 742,
-        "y": 378,
-        "w": 109,
-        "h": 180
+        "x": 650,
+        "y": 493,
+        "w": 180,
+        "h": 109
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "ernan_portrait"
     },
@@ -40635,12 +40502,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 374,
-        "y": 889,
-        "w": 180,
-        "h": 121
+        "x": 860,
+        "y": 374,
+        "w": 121,
+        "h": 180
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "zhaiyi_portrait"
     },
@@ -43860,12 +43726,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 190,
-        "y": 873,
-        "w": 180,
-        "h": 137
+        "x": 860,
+        "y": 190,
+        "w": 137,
+        "h": 180
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "erbai_portrait"
     },
@@ -64202,7 +64067,7 @@
       "atlasPage": "ui_0",
       "atlasRect": {
         "x": 650,
-        "y": 746,
+        "y": 606,
         "w": 180,
         "h": 103
       },
@@ -67354,8 +67219,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 928,
-        "y": 659,
+        "x": 214,
+        "y": 651,
         "w": 83,
         "h": 119
       },
@@ -67858,8 +67723,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 556,
-        "y": 534,
+        "x": 832,
+        "y": 536,
         "w": 95,
         "h": 120
       },
@@ -67930,8 +67795,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 554,
-        "y": 658,
+        "x": 2,
+        "y": 839,
         "w": 94,
         "h": 117
       },
@@ -68002,8 +67867,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 832,
-        "y": 536,
+        "x": 308,
+        "y": 596,
         "w": 92,
         "h": 120
       },
@@ -68506,8 +68371,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 928,
-        "y": 536,
+        "x": 2,
+        "y": 716,
         "w": 85,
         "h": 119
       },
@@ -70806,8 +70671,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 408,
-        "y": 912,
+        "x": 648,
+        "y": 935,
         "w": 94,
         "h": 87
       },
@@ -71706,15 +71571,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 829,
-        "y": 222,
-        "w": 63,
-        "h": 88
+        "x": 397,
+        "y": 889,
+        "w": 88,
+        "h": 63
       },
-      "atlasRotated": true,
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "loot_boxers"
     },
     {
@@ -71787,11 +71651,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 543,
-        "y": 328,
-        "w": 88,
-        "h": 85
+        "x": 355,
+        "y": 2,
+        "w": 85,
+        "h": 88
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "loot_chili"
     },
@@ -71863,14 +71728,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 717,
-        "y": 409,
+        "x": 489,
+        "y": 889,
         "w": 88,
         "h": 63
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "loot_bra"
     },
     {
@@ -71941,14 +71806,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 96,
-        "y": 521,
+        "x": 742,
+        "y": 713,
         "w": 88,
         "h": 68
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "loot_wig"
     },
     {
@@ -72021,11 +71886,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 383,
-        "y": 424,
-        "w": 55,
-        "h": 88
+        "x": 300,
+        "y": 900,
+        "w": 88,
+        "h": 55
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "loot_stockings"
     },
@@ -72099,11 +71965,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 449,
-        "y": 416,
-        "w": 88,
-        "h": 84
+        "x": 300,
+        "y": 808,
+        "w": 84,
+        "h": 88
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "loot_heels"
     },
@@ -72177,12 +72044,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 291,
-        "y": 424,
-        "w": 88,
-        "h": 84
+        "x": 388,
+        "y": 808,
+        "w": 84,
+        "h": 88
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "loot_leather_pants"
     },
@@ -72254,14 +72120,15 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 541,
-        "y": 499,
-        "w": 88,
-        "h": 46
+        "x": 976,
+        "y": 2,
+        "w": 46,
+        "h": 88
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "atlasRotated": true,
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "loot_eye_mask"
     },
     {
@@ -72332,14 +72199,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 193,
-        "y": 511,
+        "x": 650,
+        "y": 713,
         "w": 88,
         "h": 70
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "loot_chrysanthemum"
     },
     {
@@ -72412,8 +72279,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 819,
-        "y": 322,
+        "x": 394,
+        "y": 439,
         "w": 72,
         "h": 88
       },
@@ -72491,8 +72358,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 541,
-        "y": 417,
+        "x": 312,
+        "y": 531,
         "w": 88,
         "h": 78
       },
@@ -76170,8 +76037,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 957,
-        "y": 782,
+        "x": 823,
+        "y": 753,
         "w": 64,
         "h": 42
       },
@@ -76723,14 +76590,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "night_effects_1",
+      "atlasPage": "night_effects_2",
       "atlasRect": {
-        "x": 110,
-        "y": 846,
+        "x": 2,
+        "y": 2,
         "w": 58,
         "h": 54
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/effects/night_effects_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/effects/night_effects_2.png",
       "importedFrameId": "fx_spin_mud_swirl"
     },
     {
@@ -76794,8 +76661,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 2,
-        "y": 716,
+        "x": 747,
+        "y": 638,
         "w": 76,
         "h": 104
       },
@@ -77139,8 +77006,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 210,
-        "y": 998,
+        "x": 648,
+        "y": 603,
         "w": 92,
         "h": 20
       },
@@ -77208,8 +77075,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 858,
-        "y": 247,
+        "x": 815,
+        "y": 799,
         "w": 24,
         "h": 24
       },
@@ -77484,8 +77351,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 202,
-        "y": 651,
+        "x": 648,
+        "y": 638,
         "w": 95,
         "h": 112
       },
@@ -77553,12 +77420,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 2,
-        "y": 424,
-        "w": 92,
-        "h": 79
+        "x": 226,
+        "y": 385,
+        "w": 79,
+        "h": 92
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "cannon_ammo_cherry"
     },
@@ -77692,14 +77558,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "night_effects_1",
+      "atlasPage": "night_effects_2",
       "atlasRect": {
-        "x": 2,
-        "y": 824,
+        "x": 125,
+        "y": 2,
         "w": 46,
         "h": 30
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/effects/night_effects_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/effects/night_effects_2.png",
       "importedFrameId": "fx_tower_cherry_impact_2"
     },
     {
@@ -77764,8 +77630,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 965,
-        "y": 990,
+        "x": 321,
+        "y": 777,
         "w": 53,
         "h": 32
       },
@@ -77834,8 +77700,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 76,
-        "y": 984,
+        "x": 994,
+        "y": 946,
         "w": 28,
         "h": 36
       },
@@ -77973,8 +77839,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 523,
-        "y": 779,
+        "x": 233,
+        "y": 911,
         "w": 106,
         "h": 94
       },
@@ -78042,8 +77908,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 635,
-        "y": 328,
+        "x": 312,
+        "y": 439,
         "w": 78,
         "h": 88
       },
@@ -78111,14 +77977,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "night_effects_1",
+      "atlasPage": "night_effects_2",
       "atlasRect": {
-        "x": 965,
-        "y": 936,
+        "x": 64,
+        "y": 2,
         "w": 57,
         "h": 50
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/effects/night_effects_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/effects/night_effects_2.png",
       "importedFrameId": "fx_tower_walnut_impact_1"
     },
     {
@@ -78183,8 +78049,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 860,
-        "y": 868,
+        "x": 930,
+        "y": 875,
         "w": 85,
         "h": 67
       },
@@ -78253,8 +78119,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 91,
-        "y": 687,
+        "x": 122,
+        "y": 921,
         "w": 107,
         "h": 81
       },
@@ -78672,8 +78538,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 413,
-        "y": 731,
+        "x": 211,
+        "y": 804,
         "w": 106,
         "h": 103
       },
@@ -78739,14 +78605,15 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_0",
+      "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 650,
-        "y": 657,
-        "w": 88,
-        "h": 85
+        "x": 342,
+        "y": 122,
+        "w": 85,
+        "h": 88
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "atlasRotated": true,
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "cannon_ammo_okra"
     },
     {
@@ -78811,8 +78678,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 2,
-        "y": 984,
+        "x": 749,
+        "y": 746,
         "w": 70,
         "h": 36
       },
@@ -78881,8 +78748,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 187,
-        "y": 772,
+        "x": 301,
+        "y": 720,
         "w": 99,
         "h": 53
       },
@@ -78949,14 +78816,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "night_effects_0",
+      "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 701,
-        "y": 840,
+        "x": 556,
+        "y": 534,
         "w": 121,
         "h": 65
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/effects/night_effects_0.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/effects/night_effects_1.png",
       "importedFrameId": "fx_tower_okra_impact_3"
     },
     {
@@ -79371,8 +79238,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 655,
-        "y": 534,
+        "x": 842,
+        "y": 935,
         "w": 84,
         "h": 87
       },
@@ -79440,8 +79307,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 82,
-        "y": 772,
+        "x": 343,
+        "y": 933,
         "w": 101,
         "h": 70
       },
@@ -79509,12 +79376,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 377,
-        "y": 516,
-        "w": 56,
-        "h": 81
+        "x": 392,
+        "y": 900,
+        "w": 81,
+        "h": 56
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "cannon_ammo_bamboo"
     },
@@ -79579,8 +79445,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 2,
-        "y": 877,
+        "x": 343,
+        "y": 826,
         "w": 104,
         "h": 103
       },
@@ -79648,11 +79514,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 2,
-        "y": 601,
-        "w": 82,
-        "h": 81
+        "x": 407,
+        "y": 603,
+        "w": 81,
+        "h": 82
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "cannon_ammo_pea"
     },
@@ -80119,8 +79986,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 431,
-        "y": 667,
+        "x": 2,
+        "y": 960,
         "w": 116,
         "h": 60
       },
@@ -80188,12 +80055,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 834,
-        "y": 746,
-        "w": 49,
-        "h": 92
+        "x": 912,
+        "y": 902,
+        "w": 92,
+        "h": 49
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "cannon_ammo_starfruit"
     },
@@ -80258,8 +80124,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 652,
-        "y": 761,
+        "x": 525,
+        "y": 674,
         "w": 110,
         "h": 106
       },
@@ -80327,8 +80193,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 301,
-        "y": 713,
+        "x": 404,
+        "y": 719,
         "w": 108,
         "h": 103
       },
@@ -80479,14 +80345,14 @@
       "pivotUnit": "pixels in original source canvas, origin top-left",
       "importStatus": "imported_via_atlas",
       "reviewStatus": "visual_v11",
-      "atlasPage": "ui_1",
+      "atlasPage": "ui_0",
       "atlasRect": {
-        "x": 2,
-        "y": 2,
+        "x": 784,
+        "y": 792,
         "w": 124,
         "h": 128
       },
-      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
       "importedFrameId": "maguocheng_portrait"
     },
     {
@@ -84380,8 +84246,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 776,
-        "y": 660,
+        "x": 100,
+        "y": 804,
         "w": 107,
         "h": 113
       },
@@ -84449,8 +84315,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 308,
-        "y": 596,
+        "x": 91,
+        "y": 687,
         "w": 119,
         "h": 113
       },
@@ -84518,8 +84384,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 655,
-        "y": 638,
+        "x": 404,
+        "y": 596,
         "w": 117,
         "h": 119
       },
@@ -84587,11 +84453,12 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 725,
-        "y": 222,
-        "w": 100,
-        "h": 96
+        "x": 120,
+        "y": 509,
+        "w": 96,
+        "h": 100
       },
+      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "cannon_ammo_popcorn"
     },
@@ -87544,12 +87411,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 259,
+        "x": 121,
         "y": 2,
-        "w": 122,
-        "h": 112
+        "w": 112,
+        "h": 122
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "caodazhuang_portrait"
     },
@@ -90459,8 +90325,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 390,
-        "y": 838,
+        "x": 648,
+        "y": 861,
         "w": 96,
         "h": 70
       },
@@ -90536,8 +90402,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 210,
-        "y": 921,
+        "x": 551,
+        "y": 784,
         "w": 96,
         "h": 73
       },
@@ -90761,8 +90627,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 696,
-        "y": 871,
+        "x": 930,
+        "y": 946,
         "w": 60,
         "h": 60
       },
@@ -91692,12 +91558,11 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "ui_1",
       "atlasRect": {
-        "x": 130,
-        "y": 2,
-        "w": 125,
-        "h": 124
+        "x": 2,
+        "y": 134,
+        "w": 124,
+        "h": 125
       },
-      "atlasRotated": true,
       "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_1.png",
       "importedFrameId": "sibeier_portrait"
     },
@@ -95895,8 +95760,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 862,
-        "y": 782,
+        "x": 748,
+        "y": 849,
         "w": 91,
         "h": 82
       },
@@ -95972,8 +95837,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 310,
-        "y": 912,
+        "x": 651,
+        "y": 754,
         "w": 94,
         "h": 91
       },
@@ -96049,8 +95914,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 506,
-        "y": 877,
+        "x": 931,
+        "y": 536,
         "w": 91,
         "h": 92
       },
@@ -96126,8 +95991,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 766,
-        "y": 849,
+        "x": 827,
+        "y": 660,
         "w": 90,
         "h": 89
       },
@@ -96203,8 +96068,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 110,
-        "y": 921,
+        "x": 548,
+        "y": 918,
         "w": 96,
         "h": 86
       },
@@ -96280,8 +96145,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 601,
-        "y": 877,
+        "x": 931,
+        "y": 632,
         "w": 91,
         "h": 88
       },
@@ -96894,8 +96759,8 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 187,
-        "y": 829,
+        "x": 451,
+        "y": 826,
         "w": 96,
         "h": 88
       },
@@ -96970,13 +96835,177 @@
       "reviewStatus": "visual_v11",
       "atlasPage": "night_effects_1",
       "atlasRect": {
-        "x": 290,
-        "y": 820,
+        "x": 448,
+        "y": 933,
         "w": 96,
         "h": 88
       },
       "importedLayaAtlasPath": "assets/resources/gameplay/effects/night_effects_1.png",
       "importedFrameId": "fx_longlong_gold"
+    },
+    {
+      "id": "icon_airdrop_pager",
+      "label": "老六的 BP 机",
+      "category": "ui/icons",
+      "categoryLabel": "守村空投",
+      "path": "runtime/ui/icons/icon_airdrop_pager.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "sourceSheet": "source/rendered2d/production/airdrop/icon_airdrop_pager.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 437,
+        "h": 374
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 437,
+        "h": 374
+      },
+      "nineSlice": null,
+      "mapping": "airdrop",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "contain",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "战斗道具商城、背包、备战和守村呼叫",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/airdrop/icon_airdrop_pager.png",
+        "sourceHash": "c467dde469e85d3693b27e6bd00f120ef1e7def4609a9f0c7f9b8fbb299409d1",
+        "tool": "ImageGen",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 437,
+          "h": 374
+        },
+        "atlasHash": "a2a12a6f7e6ad7e883aaa8e7e095788a89baf570a9b8b212fd244c8b4d293de8",
+        "atlasRect": {
+          "x": 547,
+          "y": 562,
+          "w": 437,
+          "h": 374
+        }
+      },
+      "atlasGroup": "ui",
+      "bytes": 15838,
+      "sha256": "c7ae90ddd31cb1a36599b42bca589f7a4c1a2eb4682c759693676f1cb0d423ab",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 7
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 96,
+        "h": 96
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "ui_0",
+      "atlasRect": {
+        "x": 2,
+        "y": 873,
+        "w": 96,
+        "h": 82
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/ui/ui_0.png",
+      "importedFrameId": "icon_airdrop_pager"
+    },
+    {
+      "id": "fx_airdrop_tray",
+      "label": "战斗道具竹匾",
+      "category": "effects",
+      "categoryLabel": "守村空投",
+      "path": "runtime/effects/fx_airdrop_tray.png",
+      "width": 126,
+      "height": 60,
+      "pivot": {
+        "x": 63,
+        "y": 60
+      },
+      "sourceSheet": "source/rendered2d/production/airdrop/fx_airdrop_tray.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 643,
+        "h": 307
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 643,
+        "h": 307
+      },
+      "nineSlice": null,
+      "mapping": "airdrop",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "contain",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "淡紫儿左侧的空投呼叫底座",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/airdrop/fx_airdrop_tray.png",
+        "sourceHash": "4dffa79a2e7c1d0fe474d0edceeec78230ea722b153772ca40f760c0f7b44c22",
+        "tool": "ImageGen",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 643,
+          "h": 307
+        },
+        "atlasHash": "f9bac9a590233bd05d95f16b321c38278506f7c4f98433c098c50fa8047f9724",
+        "atlasRect": {
+          "x": 1457,
+          "y": 263,
+          "w": 643,
+          "h": 307
+        }
+      },
+      "atlasGroup": "night_effects",
+      "bytes": 18671,
+      "sha256": "560fd764bfa763ed066d810a1a48455fbf1a1b7832587de7b99f4a7364148103",
+      "alpha": "rgba",
+      "untrimmedSize": {
+        "w": 126,
+        "h": 60
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 1
+      },
+      "atlasTrim": true,
+      "displaySize": {
+        "w": 126,
+        "h": 60
+      },
+      "pivotUnit": "pixels in original source canvas, origin top-left",
+      "importStatus": "imported_via_atlas",
+      "reviewStatus": "visual_v11",
+      "atlasPage": "night_effects_0",
+      "atlasRect": {
+        "x": 701,
+        "y": 840,
+        "w": 126,
+        "h": 59
+      },
+      "importedLayaAtlasPath": "assets/resources/gameplay/effects/night_effects_0.png",
+      "importedFrameId": "fx_airdrop_tray"
     }
   ],
   "audio": {

@@ -1,16 +1,16 @@
 import { featureUnlocked } from "../config/DailyTaskConfig";
-import { ItemId, LIANG_INDULGENCE, PatrolItemId, SHOP_PRODUCTS } from "../config/ShopConfig";
-import { PATROL_MODE } from "../config/PatrolConfig";
+import { AIRDROP } from "../config/AirdropConfig";
+import { PAGER, ItemId, SHOP_PRODUCTS } from "../config/ShopConfig";
 import { HERO_CARD_ROSTER } from "../config/HeroCardConfig";
 import { GameState } from "./GameState";
 import { gateCapacity } from "./Growth";
-import { patrolSpinStats } from "./PatrolRules";
-import { patrolSkillStars } from "./PatrolSkills";
 
 export function shopOffer(state: GameState, id: ItemId) {
     const product = SHOP_PRODUCTS.find(item => item.id === id);
     if (!product || state.phase !== "DAY" || !featureUnlocked(state.legacy.bestNight, "shop"))
         throw new Error("当前无法购买此商品");
+    if (id === PAGER.id && state.completed < AIRDROP.unlockWaves)
+        throw new Error(`守住第 ${AIRDROP.unlockWaves} 波后可购买 BP 机`);
     return { product, affordable: state.coins >= product.coins };
 }
 
@@ -22,14 +22,4 @@ export function gateKitUnavailable(state: GameState) {
 export function heroEssenceTargets(state: GameState) {
     if (state.phase !== "DAY" || !featureUnlocked(state.legacy.bestNight, "backpack")) return [];
     return HERO_CARD_ROSTER.filter(hero => state.heroCards?.living[hero.actorId]);
-}
-
-export function patrolItemUnavailable(state: GameState, id: PatrolItemId) {
-    if (state.phase !== "DAY" || !featureUnlocked(state.legacy.bestNight, "backpack")) return "备战时才可在背包使用";
-    if (!patrolSkillStars(state, PATROL_MODE.spin)) return "请先抽到淡紫儿飞速旋转";
-    if (id === LIANG_INDULGENCE.id) return state.patrol.radiusReady ? "下次旋甩已扩大砸地范围" : null;
-    if (state.patrol.rationReady) return "下次旋甩已获鼓舞";
-    if (!Number.isSafeInteger(patrolSpinStats(state.patrol.level, true, state.wave?.rhythm,
-        patrolSkillStars(state, PATROL_MODE.spin)).damage)) return "伤害已达安全范围";
-    return null;
 }

@@ -31,7 +31,10 @@ import { ResourceProgress } from "../ResourceProgress";
 import { actionHintsBlocked } from "../ActionHints";
 import { tacticActionReady } from "./TacticLoadoutPanels";
 import { cardArt } from "./PanelCards";
-import { SHOP_AMMO_TAB } from "./ItemPanels";
+import { backpackInventory } from "./ItemPanels";
+import { SHOP_AMMO_TAB, SHOP_BATTLE_TAB } from "./CardDrawNavigation";
+import { ITEMS, PAGER } from "../../config/ShopConfig";
+import { AIRDROP } from "../../config/AirdropConfig";
 
 /** 词缀沿用战斗配置，在备战首页和敌情窗显示。 */
 const AFFIX_NAME = { NONE: "常规来敌", FAST: "疾行来袭", STURDY: "坚韧来袭", GROUP: "结队来袭" } as const;
@@ -39,7 +42,7 @@ const AFFIX_NAME = { NONE: "常规来敌", FAST: "疾行来袭", STURDY: "坚韧
 const affixName = (s: GameState) => s.wave!.special ? SPECIAL_NIGHTS[s.wave!.special.id].name : s.wave!.affix === "FAST" && (!s.night || s.night.paceRules === NIGHT_PACE.rules)
     ? "轻装来袭" : AFFIX_NAME[s.wave!.affix];
 /** 备战视觉尺寸。短屏缩小内容窗口，启动操作和分包进度始终放在窗口下方。 */
-const PREPARATION = { top: 115, overview: 150, supplies: 150, tactics: 138, patrol: 112, hero: 112, gap: 13, progress: 72, warning: 36 } as const;
+const PREPARATION = { top: 115, overview: 150, supplies: 150, tactics: 138, patrol: 112, hero: 112, item: 110, gap: 13, progress: 72, warning: 36 } as const;
 
 function drawNightDetails(ctx: PanelContext, s: GameState, p: Panel, available: number) {
     const wave = s.wave!, balance = economy(s);
@@ -110,7 +113,7 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
         ctx.ui.button(box, "去补给", 57, 255, 210,
             () => ctx.open({ type: "shop", tab: SHOP_AMMO_TAB, back: p.back }), C.green, 64);
         ctx.ui.button(box, `本场用${cherry}`, 288, 255, 266,
-            () => ctx.send({ type: "NIGHT", useCherryForEmpty: true }, false), C.gold, 64);
+            () => ctx.send({ type: "NIGHT", useCherryForEmpty: true, battleItem: p.back?.battleItem }, false), C.gold, 64);
         return;
     }
     const rank = patrolSkillStars(s, PATROL_MODE.spin);
@@ -128,7 +131,13 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
     const team = selectedHeroes(s);
     const hasCao = team.includes(CAODAZHUANG.actorId);
     const overviewHeight = baseHeight + (status.length + (hasCao ? 1 : 0)) * v.warning;
-    const fullHeight = overviewHeight + v.supplies + v.tactics + v.patrol + v.hero + 4 * v.gap;
+    const showItem = day && s.completed >= AIRDROP.unlockWaves && !ctx.game.heroTrialActive && !ctx.game.bossTrialActive;
+    const inventory = showItem ? backpackInventory(ctx.game) : undefined;
+    const stock = inventory?.[PAGER.id] ?? 0;
+    const canEquip = !!team.length && stock > 0;
+    if (!canEquip) delete p.battleItem;
+    const itemSpace = showItem ? v.item + v.gap : 0;
+    const fullHeight = overviewHeight + v.supplies + v.tactics + v.patrol + v.hero + 4 * v.gap + itemSpace;
     const controlsHeight = UI.action.bottom + UI.action.pairHeight + 20 + (preparing ? v.progress : 0);
     const bodyHeight = Math.min(fullHeight, available - UI.action.bottom - controlsHeight - v.top);
     const height = v.top + bodyHeight + controlsHeight;
@@ -167,7 +176,7 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
         ctx.ui.patrolPair(patrol, 10, 9, 102);
         ctx.ui.label(patrol, PATROL.spin.name, 124, 13, 216, 29, C.ink, true, 41);
         ctx.ui.starRank(patrol, rank, 337, 14, 84, 39, C.timber, 25);
-        const stats = patrolSpinStats(s.patrol.level, s.patrol.rationReady, s.wave?.rhythm, rank);
+        const stats = patrolSpinStats(s.patrol.level, s.wave?.rhythm, rank);
         ctx.ui.label(patrol, `训练 ${amount(s.patrol.level)} 级 · 伤害 ${amount(stats.damage)}`, 124, 58, 305, 24, C.muted, true, 36).overflow = Laya.Text.SHRINK;
     } else {
         unknownCardArt(ctx, patrol, 30, 15, 68, 81);
@@ -215,7 +224,27 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
     if (!ctx.game.heroTrialActive)
         ctx.ui.button(heroRow, team.length ? "更换" : "选英雄", 445, 28, 116, () => ctx.open({ type: "heroCommittee", back: p }), C.green, 56, day);
 
-    const supplies = new Laya.Sprite(); supplies.y = heroRow.y + v.hero + v.gap; body.content.addChild(supplies);
+    const itemTop = heroRow.y + v.hero + v.gap;
+    if (showItem) {
+        const row = body.content.addChild(new Laya.Sprite()).pos(0, itemTop).size(cardWidth, v.item);
+        row.name = "BattleItemPreparation";
+        const selected = p.battleItem === PAGER.id;
+        ctx.art.panel(row, selected ? "panel_card_fern" : "panel_card", cardWidth, v.item);
+        ctx.ui.image(row, ITEMS[PAGER.id].icon, 17, 14, 78);
+        const caption = inventory ? `BP 机 · 持有 ${stock}` : "背包读取失败";
+        ctx.ui.label(row, caption, 112, 12, 308, 28, C.ink, true, 39).overflow = Laya.Text.SHRINK;
+        const note = !team.length ? "需先选择出战英雄" : selected ? "点竹匾呼叫，漏接也消耗" : "本波可额外呼叫一次金伞";
+        ctx.ui.label(row, note, 112, 53, 316, 24, C.muted, false, 39).overflow = Laya.Text.SHRINK;
+        const button = ctx.ui.button(row, !stock ? "去购买" : selected ? "卸下" : "携带", 435, 24, 126, () => {
+            if (ctx.current !== p) return;
+            if (!stock) return ctx.open({ type: "shop", tab: SHOP_BATTLE_TAB, back: p });
+            if (selected) delete p.battleItem;
+            else p.battleItem = PAGER.id;
+            ctx.refresh();
+        }, selected ? C.muted : C.green, 62, !preparing && !actionHintsBlocked(ctx.game) && !!inventory && (!stock || canEquip));
+        button.name = "BattleItemSelect";
+    }
+    const supplies = new Laya.Sprite(); supplies.y = itemTop + itemSpace; body.content.addChild(supplies);
     ctx.art.panel(supplies, "panel_card", cardWidth, v.supplies);
     const entries = ["胜利基础结算", "村民净得（待领）", "城门耐久"];
     entries.forEach((name, i) => {
@@ -259,6 +288,6 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
     ctx.ui.button(box, preparing && failed ? "重试准备守村" : "开始守村", UI.inset + 288, buttonTop, 290, () => {
         if (preparing) void ctx.resources.ensure("night");
         else if (emptyAmmo.length) ctx.open({ type: "ammoShortage", back: p });
-        else ctx.send({ type: "NIGHT" }, false);
+        else ctx.send({ type: "NIGHT", battleItem: p.battleItem }, false);
     }, C.gold, UI.action.pairHeight, day && (!preparing || failed));
 }

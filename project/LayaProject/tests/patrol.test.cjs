@@ -176,7 +176,7 @@ test('modern patrol damage follows the first Y crossing including an endpoint, a
 test('new spin uses only one actor at readiness, launch, landing and the next countdown', () => {
     const { PatrolSpin } = load('game/PatrolSpin');
     const at = { x: 40, y: 985 };
-    const spin = new PatrolSpin({ damage: 16, ticks: 90 }, undefined, undefined, true, true);
+    const spin = new PatrolSpin({ damage: 16, ticks: 90 }, undefined, true, true);
     spin.advance(89, []);
     assert.equal(spin.actors.length, 0);
     spin.advance(90, []);
@@ -336,9 +336,9 @@ test('new patrol has a distinct save rule and continuous damage growth with boun
     validateState(s);
     assert.equal(s.night.patrolSpin, true);
     assert(new Patrol(s).spin);
-    const common = patrolSpinStats(1), boosted = patrolSpinStats(1, true);
+    const common = patrolSpinStats(1);
     assert.equal(common.seconds, 4.5);
-    assert(boosted.damage > common.damage);
+    assert.deepEqual(new Patrol(s).stats, patrolSpinStats(1, s.wave.rhythm, s.night.patrolSkillStars));
     assert(patrolSpinStats(1000).damage > patrolSpinStats(999).damage);
     assert(patrolSpinStats(1000).seconds >= PATROL.spin.minimum);
     delete s.night.patrolMode;
@@ -424,20 +424,21 @@ test('patrol pull scales from the actual finger start to the screen edge and lan
     }
 });
 
-test('the wide-item radius includes the new boundary on every throw, without changing per-target damage', () => {
+test('spin includes its exact configured radius on repeated throws without changing target damage', () => {
     const { PatrolSpin } = load('game/PatrolSpin');
+    const { WAVE_RHYTHM } = load('config/DefenseConfig');
     const center = { x: 360, y: 400 };
-    for (const wide of [undefined, true]) {
-        const spin = new PatrolSpin({ damage: 16, ticks: 90 }, wide);
+    for (const [rhythm, radius] of [[undefined,90],[WAVE_RHYTHM.rebalanced,100],[WAVE_RHYTHM.cardTuned,114]]) {
+        const spin = new PatrolSpin({ damage: 16, ticks: 90 }, rhythm);
         let tick = 0;
         for (let volley = 0; volley < 2; volley++) {
             while (!spin.ready && tick < 800) spin.advance(++tick, []);
             assert(spin.throwAt(tick, center, 0));
-            const targets = [90, 91, 112.5, 112.51].map((dx, seq) =>
+            const targets = [0, radius, radius + 0.01].map((dx, seq) =>
                 ({enemy: {seq, hp: 100}, at: {x: center.x + dx, y: center.y}}));
             while (spin.flying) spin.advance(++tick, targets);
-            assert.equal(spin.landing.radius, wide ? 112.5 : 90);
-            assert.deepEqual(targets.map(t => t.enemy.hp), wide ? [84,84,84,100] : [84,100,100,100]);
+            assert.equal(spin.landing.radius, radius);
+            assert.deepEqual(targets.map(t => t.enemy.hp), [84,84,100]);
         }
     }
 });

@@ -37,13 +37,13 @@ export class NightControls {
         this.status.align = "center"; this.status.wordWrap = false; this.status.overflow = Laya.Text.SHRINK;
         const paused = game.pauses.has("USER");
         const pause = cfg.pause;
-        const exit = ui.button(this.node, "退出", cfg.exitX, 0, pause.width,
+        const exit = ui.button(this.node, "退出", pause.x, cfg.exitY, pause.width,
             () => panels.open({ type: "nightExit" }), C.muted, pause.height);
         exit.size(pause.width, pause.hitHeight);
         const exitFace = exit.getChildByName("buttonFace") as Laya.Sprite;
         exitFace.y += pause.y;
         (exitFace.getChildByName("buttonText") as Laya.Text).fontSize = pause.font;
-        const control = ui.button(this.node, paused ? "继续" : "暂停", pause.x, 0, pause.width, () => {
+        const control = ui.button(this.node, paused ? "继续" : "暂停", pause.x, cfg.pauseY, pause.width, () => {
             if (game.pauses.has("USER")) game.resume("USER"); else game.pause("USER");
             refresh();
         }, C.muted, pause.height);
@@ -81,7 +81,7 @@ export class NightControls {
         });
         if (game.state?.completed === 0 && tactics.length === 1 && tactics[0].id === DEFAULT_TACTIC && !panels.guideSeen("castAction")) {
             const heart = this.buttons[0].heart;
-            // 新村首槽右侧的空白只放教学，不覆盖人数栏、暂停热区或淡紫儿的拖动区域。
+            // 首槽左侧只在首战教学时短显，避开右下角的退出和暂停。
             const hint = heart.addChild(new Laya.Sprite());
             hint.name = "FirstCastHint";
             hint.mouseEnabled = false;
@@ -89,9 +89,9 @@ export class NightControls {
             ring.name = "FirstCastRing";
             ring.mouseEnabled = false;
             ring.graphics.drawCircle(heart.width / 2, heart.height / 2, heart.width / 2 + 4, null, "#fff7a2", 5);
-            const x = heart.width + 30, y = 54, width = 228, height = 56;
+            const width = 228, height = 56, x = -width - 30, y = 54;
             hint.graphics.drawRoundRect(x, y, width, height, 18, 18, 18, 18, C.cream, C.trim, 3);
-            hint.graphics.drawPoly(x, y + height / 2, [2, -10, -14, 0, 2, 10], C.cream);
+            hint.graphics.drawPoly(x + width, y + height / 2, [-2, -10, 14, 0, -2, 10], C.cream);
             const label = ui.label(hint, "", x + 6, y, width - 12, 25, C.ink, true, height);
             label.align = "center"; label.wordWrap = false; label.overflow = Laya.Text.SHRINK;
             this.castHint = { node: hint, ring, label };

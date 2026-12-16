@@ -119,9 +119,8 @@ test('withdrawing and re-entering the current wave keeps the planned enemies, RN
     assert.deepEqual(back.battle.base.wave, day.wave);
 });
 
-test('abandoning restores prepared items while retaining separately granted daily gifts', () => {
+test('abandoning retains separately granted daily gifts and restores the gate', () => {
     const s = village(50);
-    s.patrol.rationReady = s.patrol.radiusReady = true;
     const { game } = session(s);
     game.command({ type: 'NIGHT' });
     game.command({ type: 'DAILY_RATION', date });
@@ -133,8 +132,6 @@ test('abandoning restores prepared items while retaining separately granted dail
     assert.equal(game.villageItems.backpack().items.gate_kit, 1);
     assert.equal(game.state.gate, s.gate);
     assert.equal(game.state.legacy.lastRationDate, date);
-    assert.equal(game.state.patrol.rationReady, true);
-    assert.equal(game.state.patrol.radiusReady, true);
 });
 
 test('failed exit freezes the night and commits the same day on retry', () => {
@@ -170,15 +167,14 @@ test('a cold-replayed coin night requires and retains an exact withdrawal snapsh
     assert.equal(restored.state.coins, seed.coins);
 });
 
-test('restarting replays from tick zero with the original items, towers and labor snapshot', () => {
+test('restarting replays from tick zero with the original patrol, towers and labor snapshot', () => {
     const s = village(50);
     assert.equal(s.patrol.mode, 'spin');
-    s.patrol.rationReady = s.patrol.radiusReady = true;
     const { game, open, failWrites } = session(s);
     game.command({ type: 'NIGHT' });
     game.command({ type: 'DAILY_RATION', date });
     const opening = clone(game.state), battle = game.battle;
-    assert(opening.night.patrolRation && opening.night.patrolWideImpact);
+    assert.equal(opening.night.patrolSpin, true);
     game.update(.25);
     game.pause('USER');
     game.pause('CHOICE');

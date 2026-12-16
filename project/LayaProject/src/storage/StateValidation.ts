@@ -1,5 +1,6 @@
 import { SIBEIER } from "../config/SibeierHeroConfig";
 import { BBQ } from "../game/Barbecue";
+import { PAGER } from "../config/ShopConfig";
 import { AIRDROP, isAirdropRule } from "../config/AirdropConfig";
 import { MAGUOCHENG, MAGUOCHENG_SLAM_RULES } from "../config/MaguochengHeroConfig";
 import { CAODAZHUANG } from "../config/CaodazhuangHeroConfig";
@@ -198,7 +199,7 @@ export function validateState(s: GameState) {
     }
     const { patrol } = s;
     check(patrol && int(patrol.level, PATROL.startLevel) &&
-        int(patrolSpinStats(patrol.level, patrol.rationReady || s.night?.patrolRation, s.wave?.rhythm).damage, 1), "淡紫儿训练数据无效");
+        int(patrolSpinStats(patrol.level, s.wave?.rhythm).damage, 1), "淡紫儿训练数据无效");
     check(patrol.mode === undefined || patrol.mode === PATROL_MODE.spin, "淡紫儿打法无效");
     const skillBox = patrol.skillCards, skillMessage = "淡紫儿技能卡存档无效";
     if (skillBox !== undefined) {
@@ -219,8 +220,6 @@ export function validateState(s: GameState) {
                 ? !!skillBox?.skills[card.id] : s.tactics.learned.includes(card.id))), "彩蛋券抽卡回执无效");
     }
     // 旋转出战时，已备道具与当夜快照同笔提交。
-    if (patrol.rationReady !== undefined) check(patrol.rationReady === true && !s.night?.patrolSpin, "淡紫儿鼓舞数据无效");
-    if (patrol.radiusReady !== undefined) check(patrol.radiusReady === true && !s.night?.patrolSpin, "淡紫儿砸地范围准备状态无效");
     check(s.lastSpecialDay === undefined || int(s.lastSpecialDay, SPECIAL.first, s.completed) &&
         s.lastSpecialDay % BOSS_INTERVAL_NIGHTS !== 0, "特殊守村间隔记录无效");
     if (s.phase === "DAY" || s.phase === "NIGHT") {
@@ -263,6 +262,9 @@ export function validateState(s: GameState) {
         check(s.night.ammoHitBonusRules === undefined || s.night.ammoHitBonusRules === TOWER_AMMO_HIT_BONUS.rule, "石炮塔附伤快照无效");
         check(s.night.airdropRule === undefined || (isAirdropRule(s.night.airdropRule) &&
             s.completed >= AIRDROP.unlockWaves && !!(s.night.activeHero || s.night.activeHeroes?.length)), "空投快照无效");
+        const carriedItem = s.night.battleItem;
+        check(carriedItem === undefined || (carriedItem?.id === PAGER.id && s.night.airdropRule === AIRDROP.rule &&
+            int(carriedItem.stock, 1) && Number.isSafeInteger(carriedItem.stock)), "战斗道具携带记录无效");
         check(s.night.bambooRule === undefined || (s.night.bambooRule === BAMBOO_COPTER.rule &&
             s.day >= BAMBOO_COPTER.firstWave && !s.wave.special), "竹蜻蜓快照无效");
         check(s.night.snailTauntRules === undefined || s.night.snailTauntRules === SNAIL_TAUNT.rule, "田螺嘲讽快照无效");
@@ -419,8 +421,6 @@ export function validateState(s: GameState) {
                 isPatrolSpinEntry(s.night.patrolSpinEntry)
             : s.night.patrolMode === undefined && s.night.patrolSquad === undefined && s.night.patrolSpin === undefined &&
                 s.night.patrolSpinEntry === undefined), "本场淡紫儿技能快照无效");
-        if (s.night.patrolRation !== undefined) check(s.night.patrolRation === true && s.night.patrolSpin === true, "本场淡紫儿鼓舞无效");
-        if (s.night.patrolWideImpact !== undefined) check(s.night.patrolWideImpact === true && s.night.patrolSpin === true, "本场淡紫儿砸地范围无效");
         const nightExtra = s.night.extraSlots;
         check(nightExtra === undefined ? extra === undefined : Array.isArray(nightExtra) && nightExtra.length === extra?.length &&
             nightExtra.every((id, i) => id === extra[i]), "本场战技槽快照不一致");

@@ -1,5 +1,4 @@
 import { PATROL } from "../config/PatrolConfig";
-import { LIANG_INDULGENCE } from "../config/ShopConfig";
 import { RULE } from "../config/RuleConfig";
 import { CARD_BATTLE_BALANCE, BATTLE_BALANCE } from "../config/BattleBalanceConfig";
 import { WAVE_RHYTHM, type WaveRhythm } from "../config/DefenseConfig";
@@ -42,11 +41,10 @@ export class PatrolSpin {
     readonly center = SPIN.center;
     private releaseAngle = 0;
 
-    constructor(private stats: { damage: number; ticks: number }, wideImpact?: true, rhythm?: WaveRhythm,
+    constructor(private stats: { damage: number; ticks: number }, rhythm?: WaveRhythm,
         readonly countdownEntry = false, readonly solo = false, readonly fastFlight = false) {
         const balance = rhythm === WAVE_RHYTHM.cardTuned ? CARD_BATTLE_BALANCE.patrol.spin : rhythm === WAVE_RHYTHM.rebalanced ? BATTLE_BALANCE.patrol.spin : null;
-        const radius = balance?.radius ?? SPIN.radius;
-        this.radius = wideImpact ? radius * (balance?.wideImpact ?? LIANG_INDULGENCE.radiusMultiplier) : radius;
+        this.radius = balance?.radius ?? SPIN.radius;
         this.due = stats.ticks;
         this.nextPair = this.planPair();
         this.walkTicks = this.getWalkTicks();

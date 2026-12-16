@@ -11,6 +11,7 @@ const {AIRDROP: C} = read('config/AirdropConfig');
 const {boostedHeroDamage} = read('game/HeroDance');
 const {HERO_CARD_ROSTER} = read('config/HeroCardConfig');
 const {Airdrop} = read('game/Airdrop');
+const {PAGER} = read('config/ShopConfig');
 
 function night(day=34, heroes=['Hero:zhizhuo']) {
     const s=createGame(42);
@@ -35,33 +36,36 @@ test('空投从第七波有英雄的守村开放，已开战快照不补发，�
     assert.throws(()=>validateState(s),/空投/);
 });
 
-test('独立随机序列，同波重来按原时点与顺序，开箱不改变下次投放',()=>{
+test('免费箱每场只发一次，同波重来按原时点与奖励，漏接也不补发',()=>{
     const s=night(), seed=structuredClone(s.rng);
     const a=new BattleSimulation(s).airdrop,b=new BattleSimulation(s).airdrop;
-    let last=0, count=0;
+    let count=0;
     for(let i=0;i<a.hz*800;i++) {
         a.advance(i);b.advance(i);
         if(i!==a.start) continue;
         assert.equal(b.start,i);
         assert.equal(a.fromRight,b.fromRight);
         assert.equal(a.supply,b.supply);
-        if(!count)assert.equal(i,Math.round(8*a.hz));
-        else assert.ok((i-last)/a.hz>=15-1e-6&&(i-last)/a.hz<=22+1e-6);
+        assert.equal(i,Math.round(8*a.hz));
         assert.equal(a.collect(i),false);
         assert.equal(a.collect(i+Math.round(2*a.hz)),true);
-        last=i;count++;
+        count++;
     }
-    assert.ok(count>32);
+    assert.equal(count,1);
+    assert.equal(b.start,a.start);
     assert.deepEqual(s.rng,seed);
 });
 
 test('释放前不可领，触地前最后一步仍可领，重复点击和落地后均无效',()=>{
-    const drop=new Airdrop(night(), 1);
+    let drop=new Airdrop(night(), 1);
     drop.advance(160);
     assert.equal(drop.canCollect(187),false);
     assert.equal(drop.canCollect(188),true);
     assert.equal(drop.canCollect(264),false);
     assert.equal(drop.collect(264),false);
+    drop.advance(600);
+    assert.equal(drop.start,160);
+    drop=new Airdrop(night(),1);
     drop.advance(600);
     assert.equal(drop.collect(703),true);
     assert.equal(drop.collect(703),false);
@@ -72,8 +76,9 @@ test('释放前不可领，触地前最后一步仍可领，重复点击和落�
 });
 
 test('四种补给精确覆盖 30/30/25/15 桶，保留光环、图腾与原有增益',()=>{
-    const a=new Airdrop(night(),1), counts=C.supplies.map(()=>0);
+    const state=night(), counts=C.supplies.map(()=>0);
     for(let i=0;i<100;i++){
+        const a=new Airdrop(state,1);
         a.rng.range=n=>n===100?i:0;
         a.advance(200+i*500);
         const idx=C.supplies.indexOf(a.supply);counts[idx]++;
@@ -136,26 +141,74 @@ test('首次空投慢放，暂停不领不走时，点中记入引导，读档�
     assert.equal(next.teachingAirdrop,false);
 });
 
-test('金伞落地前一刻领取，下一箱提前飞入不会顶掉十秒强化',()=>{
-    const d=new Airdrop(night(),1);
+function equipped() {
+    const state=night();
+    state.night.battleItem={id:PAGER.id,stock:3};
+    validateState(state);
+    return new BattleSimulation(state);
+}
+
+test('先用战斗道具，强化结束才发免费箱，额外库存不续用，免费随机序列不变',()=>{
+    const b=equipped(), d=b.airdrop, free=new BattleSimulation(night()).airdrop;
+    const due=Math.round(8*d.hz);
+    free.advance(due);
+    assert.ok(b.useBattleItem());
+    assert.equal(d.supply,C.frenzy);
+    assert.equal(b.useBattleItem(),false);
+    assert.ok(d.collect(Math.round(2*d.hz)));
+    assert.equal(d.until-d.activeFrom,Math.round(10*d.hz));
+    for(let i=due;i<d.until;i++) d.advance(i);
+    assert.equal(d.start,0);
+    assert.equal(d.at(d.until-1).airdrop,C.frenzy);
+    d.advance(d.until);
+    assert.equal(d.start,d.until);
+    assert.equal(d.supply,free.supply);
+    assert.equal(d.fromRight,free.fromRight);
+    b.tick=d.start+Math.round(20*d.hz);
+    assert.equal(b.useBattleItem(),false);
+    assert.equal(b.battleItemUsed,true);
+});
+
+test('免费箱飞行、开箱和加成期间禁止呼叫，免费金伞也不消耗道具，漏接付费箱仍算使用',()=>{
+    const b=equipped(), d=b.airdrop;
     d.rng.range=n=>n===100?99:0;
-    d.advance(160);
-    assert.ok(d.collect(263));
-    const end=d.until;
-    assert.equal(end-d.activeFrom,200);
-    d.rng.range=()=>0;
-    d.advance(460);
-    assert.equal(d.supply,C.supplies[0]);
-    assert.equal(d.at(460).airdrop,C.supplies[3]);
-    assert.equal(d.at(end-1).airdrop,C.supplies[3]);
-    assert.equal(d.at(end).airdrop,undefined);
-    assert.ok(d.collect(488));
-    assert.equal(d.at(d.activeFrom).airdrop,C.supplies[0]);
+    d.advance(b.tick=Math.round(8*d.hz));
+    assert.equal(d.supply,C.frenzy);
+    assert.equal(b.useBattleItem(),false);
+    assert.ok(d.collect(b.tick+=Math.round(2*d.hz)));
+    assert.equal(b.useBattleItem(),false);
+    b.tick=d.until-1;
+    assert.equal(b.useBattleItem(),false);
+    assert.equal(b.battleItemUsed,false);
+    b.tick++;
+    assert.ok(b.useBattleItem());
+    const start=d.start;
+    d.advance(b.tick+=Math.round(100*d.hz));
+    assert.equal(d.start,start);
+    assert.equal(b.useBattleItem(),false);
+    assert.equal(d.active(b.tick),false);
+});
+
+test('免费箱落地后可用道具，旧场次漏接免费箱不补发',()=>{
+    for (const rule of ['VILLAGE_AIRDROP_1','VILLAGE_AIRDROP_2',C.rule]) {
+        const state=night();
+        state.night.airdropRule=rule;
+        validateState(state);
+        const d=new BattleSimulation(state).airdrop;
+        d.advance(Math.round(8*d.hz));
+        d.advance(Math.round(70*d.hz));
+        assert.equal(d.start,Math.round(8*d.hz));
+    }
+    const b=equipped(),d=b.airdrop;
+    d.advance(b.tick=Math.round(8*d.hz));
+    b.tick+=Math.ceil((C.carry+C.fall)*d.hz);
+    assert.ok(b.useBattleItem());
+    assert.equal(d.supply,C.frenzy);
 });
 
 test('空投新局半秒生效，旧局读档仍按原时点生效，投放顺序和强化时长不变',()=>{
     const current=night(), previous=structuredClone(current);
-    assert.equal(current.night.airdropRule,'VILLAGE_AIRDROP_2');
+    assert.equal(current.night.airdropRule,C.rule);
     previous.night.airdropRule='VILLAGE_AIRDROP_1';
     const restored=[current,previous].map(state=>{
         const disk=new Map(), port={read:k=>disk.get(k)??null,write:(k,v)=>disk.set(k,v)};
@@ -184,5 +237,101 @@ test('空投新局半秒生效，旧局读档仍按原时点生效，投放顺�
             assert.equal(d.until-tick,Math.round(d.supply.seconds*d.hz));
         }
     }
-    assert(collected>=2);
+    assert.equal(collected,1);
+});
+
+function pagerVillage() {
+    const disk=new Map(), fault={};
+    const port={read:key=>disk.get(key)??null,remove:key=>disk.delete(key),write(key,value) {
+        disk.set(key,value);
+        if(fault.after===key) throw Error('write interrupted');
+    }};
+    const open=()=>{ const g=new GameSession(new SaveStore(port),()=>'2026-12-15'); g.load(); return g; };
+    const g=open();
+    g.newVillage();
+    prepareTestOpening(g.state);
+    g.state.legacy.lastRationDate='2026-12-15';
+    g.state.coins=200;
+    g.buyItem(PAGER.id);
+    assert.match(g.error,/第 6 波/);
+    assert.equal(g.state.coins,200);
+    setTestWave(g.state,7);
+    grantTestHero(g.state,'Hero:zhizhuo');
+    g.state.selectedHeroes=['Hero:zhizhuo'];
+    return {g,open,fault};
+}
+const carry={type:'NIGHT',battleItem:PAGER.id};
+const stock=g=>g.villageItems.backpack().items[PAGER.id]??0;
+
+test('战斗道具备战需有库存和出战英雄，旧战斗不能伪造携带',()=>{
+    const {g}=pagerVillage();
+    g.command(carry);
+    assert.match(g.error,/背包里没有/);
+    assert.equal(g.state.phase,'DAY');
+    g.buyItem(PAGER.id);
+    assert.equal(g.state.coins,185,g.error);
+    assert.equal(stock(g),1);
+    g.state.selectedHeroes=[];
+    g.command(carry);
+    assert.equal(g.state.phase,'DAY');
+    assert.match(g.error,/带英雄/);
+    const state=night();
+    state.night.battleItem={id:PAGER.id,stock:0};
+    assert.throws(()=>validateState(state),/战斗道具/);
+    state.night.battleItem.stock=1;
+    state.night.airdropRule='VILLAGE_AIRDROP_2';
+    assert.throws(()=>validateState(state),/战斗道具/);
+});
+
+test('暂停和过期回调不耗道具，重开、读档和回村撤销本场使用',()=>{
+    const {g,open}=pagerVillage();
+    g.buyItem(PAGER.id);
+    g.command(carry);
+    assert.ok(g.battle,g.error);
+    const before=g.battle;
+    g.pause('USER');
+    assert.equal(g.useBattleItem(before),false);
+    g.resume('USER');
+    assert.ok(g.useBattleItem(before));
+    g.pause('CHOICE');g.abandonNight('RESTART');g.resume('CHOICE');
+    assert.notEqual(g.battle,before);
+    assert.equal(g.useBattleItem(before),false);
+    assert.ok(g.useBattleItem(g.battle));
+    const loaded=open();
+    assert.equal(stock(loaded),1);
+    assert.equal(loaded.battle.battleItemUsed,false);
+    assert.ok(loaded.useBattleItem(loaded.battle));
+    loaded.pause('CHOICE');loaded.abandonNight();loaded.resume('CHOICE');
+    assert.equal(open().state.phase,'DAY');
+    assert.equal(stock(open()),1);
+});
+
+test('胜败时仅结算已释放的那一件，漏接、余量及背包写入后重试均不重复扣',()=>{
+    const {VILLAGE_ITEM_KEYS}=read('storage/VillageItemStorage');
+    for(const outcome of ['WIN','LOSE']) for(const mode of ['unused','used','retry']) {
+        const {g,open,fault}=pagerVillage();
+        g.buyItem(PAGER.id);g.buyItem(PAGER.id);
+        g.command(carry);
+        const b=g.battle;
+        assert.ok(b,g.error);
+        assert.deepEqual(g.state.night.battleItem,{id:PAGER.id,stock:2});
+        if(mode!=='unused') {
+            assert.ok(g.useBattleItem(b));
+            b.tick=Math.round(b.airdrop.hz*7);
+            assert.equal(g.useBattleItem(b),false);
+        }
+        assert.equal(stock(g),2);
+        b.outcome=outcome;
+        if(outcome==='LOSE') b.gate=0;
+        if(mode==='retry') fault.after=VILLAGE_ITEM_KEYS.backpack;
+        g.finishBattle(b,structuredClone(g.state));
+        if(mode==='retry') {
+            assert.ok(g.saves.pending,g.error);
+            delete fault.after;
+            g.retry();
+        }
+        assert.ok(!g.saves.pending,g.error);
+        assert.notEqual(g.state.phase,'NIGHT',g.error);
+        assert.equal(stock(open()),mode==='unused'?2:1);
+    }
 });

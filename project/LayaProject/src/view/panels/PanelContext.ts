@@ -71,8 +71,10 @@ export type Panel = {
     tab?: number;
     /** 标签换页后为新的选中按钮延续松手动效，在本次渲染消费。 */
     tabFeedback?: boolean;
-    /** 商城打开期间分别保存消耗品与弹药列表的位置。 */
-    shopScroll?: [number?, number?];
+    /** 商城打开期间按各商品页签分别记住滚动位置。 */
+    shopScroll?: number[];
+    /** 本次守村准备选择的一件道具；返回英雄、补给等页面后沿用，退出备战即撤销。 */
+    battleItem?: import("../../config/ShopConfig").BattleItemId;
     /** 同一次打开商城期间记住卡册分类和各自的列表位置，返回时沿用原面板。 */
     shopCatalog?: { page: ShopCatalogPage; scroll: Partial<Record<ShopCatalogPage, number>>; tabFeedback?: boolean };
     /** 背包页签和杂物列表位置独立于精华选择及普通道具列表。 */

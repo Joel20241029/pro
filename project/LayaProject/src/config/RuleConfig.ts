@@ -1,7 +1,7 @@
 import { BATTLE_BALANCE } from "./BattleBalanceConfig";
 
-/** v24 从开村起使用分龄人口、独立待领收益和自动塔。旧玩法不能混用。 */
-export const CONFIG_VERSION = 24;
+/** v25 每日任务改发修门工具、BP 机和彩蛋券。配合第九版村庄存档重开，避免继续发放已移除的奖励。 */
+export const CONFIG_VERSION = 25;
 /** 城门容量、历史夜和旧档校验沿用已有成长；下一次建设按战斗经济配置报价。 */
 export const GROWTH = {
     powerLinear: .45, powerQuadratic: .05, enemyStartDay: 12, enemyLevelNights: 32,

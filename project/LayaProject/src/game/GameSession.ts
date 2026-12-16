@@ -21,14 +21,15 @@ import { validateState } from "../storage/StateValidation";
 import { DeviceSettings } from "../storage/DeviceSettings";
 import { BackpackChange, VillageItemStorage } from "../storage/VillageItemStorage";
 import { VillageGuides, type GuideTrack } from "../storage/VillageGuides";
-import { ItemId, ITEMS, LIANG_ESSENCE, LIANG_INDULGENCE, PatrolItemId, SHOP_PRODUCTS } from "../config/ShopConfig";
-import { heroEssenceTargets, gateKitUnavailable, patrolItemUnavailable, shopOffer } from "./ShopRules";
+import { PAGER, ItemId, ITEMS, LIANG_ESSENCE, SHOP_PRODUCTS } from "../config/ShopConfig";
+import { heroEssenceTargets, gateKitUnavailable, shopOffer } from "./ShopRules";
 import { DAILY_GIFT_ITEM, dailyGiftAvailable, localGiftDate, validGiftDate } from "./DailyRation";
 import { BLAST_TACTIC } from "../config/TacticConfig";
 import { gateCapacity, gateRepairQuote } from "./Growth";
 import { refreshPlannedWave } from "./WaveGenerator";
 import { earnCoins, spend, requireRule } from "./VillageStateOps";
 
+import { CARD_DRAW } from "../config/CardDrawConfig";
 import { DAILY_TASKS, featureUnlocked, TaskKind } from "../config/DailyTaskConfig";
 import { DailyTaskCombat } from "./DailyTaskCombat";
 import { claimDailyTask } from "./DailyTaskState";
@@ -201,6 +202,14 @@ export class GameSession {
         const next = clone(this.state);
         try {
             const id = claimDailyTask(next, kind, issuedDate, this.taskDate);
+            if (id === CARD_DRAW.ticketId) {
+                // 领取标记与可抵扣券数在同一双槽候选中提交，重试时不重复加券。
+                const heroes = next.heroCards!;
+                requireRule(Number.isSafeInteger(heroes.tickets + CARD_DRAW.single), "彩蛋券已达安全上限");
+                heroes.tickets += CARD_DRAW.single;
+                this.submit(next);
+                return;
+            }
             this.submit(next, false, undefined, { id, delta: 1, before: this.villageItems.backpack().items[id] ?? 0 });
         } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
     }
@@ -419,20 +428,6 @@ export class GameSession {
             requireRule(Number.isSafeInteger(life.years + nights), "寿命已达安全范围");
             life.years += nights;
             this.submit(next, false, undefined, { id: LIANG_ESSENCE.id, delta: -1, before: count }, { person, nights }, "essenceAction");
-        } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
-    }
-    usePatrolItem(id: PatrolItemId) {
-        const state = this.state;
-        if (!state || this.saves.pending || this.pauses.has("BACKGROUND") || this.pauses.has("DISABLED")) return;
-        try {
-            const reason = patrolItemUnavailable(state, id);
-            if (reason) throw new Error(reason);
-            const count = this.villageItems.backpack().items[id] ?? 0;
-            if (!count) throw new Error(`背包里没有「${ITEMS[id].name}」`);
-            const next = clone(state);
-            if (id === LIANG_INDULGENCE.id) next.patrol.radiusReady = true;
-            else next.patrol.rationReady = true;
-            this.submit(next, false, undefined, { id, delta: -1, before: count }, undefined, "backpackAction");
         } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
     }
     useLaohu521(testJackpot = false) {
@@ -664,6 +659,13 @@ export class GameSession {
             if (c.type !== "MUSIC" && c.type !== "DAILY_RATION") this.prepareCommandTasks(next, date);
             const gift = c.type === "DAILY_RATION" ? DAILY_GIFT_ITEM : null;
             applyCommand(next, c);
+            if (c.type === "NIGHT" && c.battleItem !== undefined) {
+                requireRule(c.battleItem === PAGER.id && next.night?.airdropRule === AIRDROP.rule,
+                    `守住第 ${AIRDROP.unlockWaves} 波后，带英雄出战才能携带 BP 机`);
+                const stock = this.villageItems.backpack().items[c.battleItem];
+                requireRule(stock > 0, "背包里没有 BP 机");
+                next.night!.battleItem = { id: c.battleItem, stock };
+            }
             creditTaskCommand(before, next, c, date);
             if (c.type === "MUSIC") {
                 this.deviceSettings.write(next.settings);
@@ -691,8 +693,6 @@ export class GameSession {
             this.submit(next, "RESTART_NIGHT");
             return;
         }
-        if (night.patrolRation) next.patrol.rationReady = true;
-        if (night.patrolWideImpact) next.patrol.radiusReady = true;
         next.night = null;
         next.phase = "DAY";
         refreshPlannedWave(next);
@@ -745,6 +745,16 @@ export class GameSession {
     }
     get patrolAiming() {
         return !!this.aimingPatrolIn && this.aimingPatrolIn === this.battle && (this.patrolDragReady || this.patrolRapidReady);
+    }
+    get canUseBattleItem() {
+        return !!this.battle?.battleItemReady && !this.specialIntroLeft && !this.pauses.size &&
+            !this.saves.pending && !this.patrolAiming && !this.blastAiming;
+    }
+    useBattleItem(expected: BattleSimulation) {
+        if (expected !== this.battle || !this.canUseBattleItem || !expected.useBattleItem()) return false;
+        this.recordGuide("callPager");
+        this.changed();
+        return true;
     }
     get canCollectAirdrop() {
         const battle = this.battle;
@@ -870,6 +880,9 @@ export class GameSession {
                 lost += debit;
             }
         }
+        // 只在胜败候选中提交开战时的前值。撤回、同波重来和读档不在战中消费背包。
+        const item = battle.battleItemUsed ? next.night!.battleItem : undefined;
+        const consumed = item && { id: item.id, delta: -1 as const, before: item.stock };
         finishNight(next, battle.gate, battle.special?.coins, this.temporaryTestActive);
         if (battle.outcome === "WIN" && !this.temporaryTest && next.completed % BBQ.interval === 0)
             next.bbq = { retry: false };
@@ -891,6 +904,6 @@ export class GameSession {
         }
         if (battle.mingbo?.coinChanges.length) next.summary += `明波当铺结算，获得 ${gained} 尔币，扣除 ${lost} 尔币。`;
         next.summary += discovery;
-        this.submit(next);
+        this.submit(next, false, undefined, consumed);
     }
 }

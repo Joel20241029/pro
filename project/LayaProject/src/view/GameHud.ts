@@ -1,8 +1,9 @@
+import { PATROL } from "../config/PatrolConfig";
 import { WORLD_ART } from "./config/WorldArtConfig";
 import { specialPreview } from "./SpecialNightView";
 import { TOWER_AMMO } from "../config/DefenseConfig";
 import { FEATURE_WINS, featureUnlocked } from "../config/DailyTaskConfig";
-import { ITEMS, LIANG_INDULGENCE, PATROL_RATION } from "../config/ShopConfig";
+import { ITEMS } from "../config/ShopConfig";
 import { BLAST_TACTIC, DRAGON_POISON, tacticDefinition } from "../config/TacticConfig";
 import { dailyTasksClaimable } from "../game/DailyTaskState";
 import { HUD, LAYOUT } from "./config/HudConfig";
@@ -50,6 +51,7 @@ export class GameHud {
     private gateAnchorY = 0;
     private shieldCompact = false;
     private nightControls: NightControls | null = null;
+    private itemSlot?: { node: Laya.Sprite; face: Laya.Sprite; icon: Laya.Sprite; tip: Laya.Text; teach: boolean };
     private nightStatus: Laya.Text | null = null;
     private burstHud?: {
         spent: number; balance: (spent: number) => Laya.Sprite;
@@ -73,6 +75,7 @@ export class GameHud {
         this.gateGauge = this.gateShield = null;
         this.drawnGate = undefined;
         this.nightControls = null;
+        this.itemSlot = undefined;
         this.nightStatus = null;
         this.burstHud = undefined;
         this.nightEffects = null;
@@ -427,6 +430,21 @@ export class GameHud {
             this.nightControls = new NightControls(this.game, this.ui, this.panels, this.refresh);
             this.nightControls.node.y = bottomY;
             this.node.addChild(this.nightControls.node);
+            if (battle && s.night?.battleItem && !battle.battleItemUsed) {
+                const spec = HUD.battleItem, size = spec.hit, mid = size / 2;
+                const y = layout.worldY(PATROL.spin.center.y) - spec.lift;
+                const node = this.node.addChild(new Laya.Sprite()).size(size, size).pos(spec.x - mid, y - mid);
+                node.name = "BattleItemSlot";
+                const face = node.addChild(new Laya.Sprite()).size(size, size);
+                face.mouseEnabled = false;
+                this.ui.image(face, spec.tray, (size - spec.trayWidth) / 2, size - spec.trayHeight - 4, spec.trayWidth, spec.trayHeight);
+                const item = ITEMS[s.night.battleItem.id];
+                const icon = this.ui.image(face, item.icon, mid - spec.icon / 2, 13, spec.icon);
+                const tip = this.ui.label(node, "", mid - 81, size - 1, 162, 22, C.lightEdge, true, 31);
+                tip.align = "center"; tip.stroke = 4; tip.strokeColor = C.ink; tip.mouseEnabled = false;
+                this.ui.bindClick(node, () => this.game.useBattleItem(battle), face);
+                this.itemSlot = { node, face, icon, tip, teach: !this.panels.guideSeen("callPager") };
+            }
         }
         else if (s.phase === "GAME_OVER" && s.summary) {
             const spec = footer.summary, r = footer.info.radius;
@@ -477,6 +495,18 @@ export class GameHud {
         if (!s)
             return;
         this.nightControls?.update();
+        if (this.itemSlot && battle) {
+            const { node, face, icon, tip, teach } = this.itemSlot;
+            node.visible = !battle.battleItemUsed && !battle.outcome;
+            const ready = this.game.canUseBattleItem;
+            node.mouseEnabled = node.visible && ready;
+            face.alpha = ready ? 1 : .56;
+            icon.y = ready ? 13 - 2 * Math.sin(4 * battle.tick * RULE.step / battle.normalPace) : 13;
+            const drop = battle.airdrop;
+            const hint = ready ? (teach ? "点我叫金伞" : "") :
+                drop?.busy(battle.tick) ? (drop.active(battle.tick) ? "强化中" : "空投中") : "";
+            if (tip.text !== hint) tip.text = hint;
+        }
         this.drawNightEffects();
         if (battle) {
             const ringing = !battle.outcome && battle.bellTicks > 0, seconds = Math.ceil(battle.bellTicks * RULE.step / this.game.battleSpeed);
@@ -539,14 +569,10 @@ export class GameHud {
     private drawNightEffects() {
         const box = this.nightEffects, battle = this.game.battle;
         if (!box || !battle) return;
-        const night = battle.base.night;
-        if (!night) return;
-        const signature = `${night.patrolRation}|${night.patrolWideImpact}|${battle.wavePoisoned}`;
+        const signature = String(battle.wavePoisoned);
         if (signature === this.shownNightEffects) return;
         this.shownNightEffects = signature;
         const effects: { icon: string; name: string; value: string }[] = [];
-        if (night.patrolRation) effects.push({ icon: ITEMS.patrol_ration.icon, name: "旋转伤害", value: `+${Math.round((PATROL_RATION.damageMultiplier - 1) * 100)}%` });
-        if (night.patrolWideImpact) effects.push({ icon: ITEMS.liang_indulgence.icon, name: "砸地半径", value: `+${Math.round((LIANG_INDULGENCE.radiusMultiplier - 1) * 100)}%` });
         if (battle.wavePoisoned) effects.push({ icon: DRAGON_POISON.icon, name: "整波来敌中毒", value: "中毒" });
         box.destroyChildren();
         box.graphics.clear();

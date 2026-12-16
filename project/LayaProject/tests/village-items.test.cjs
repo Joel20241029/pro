@@ -9,8 +9,7 @@ const { GameSession } = read('game/GameSession');
 const { grantTestHero } = read('game/TestTools');
 const { createGame } = read('game/VillageRules');
 const { featureUnlocked } = read('config/DailyTaskConfig');
-const { SHOP_PRODUCTS, ITEMS, LIANG_ESSENCE, PATROL_RATION, LIANG_INDULGENCE, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, POPCORN_AMMO_OFFER } = read('config/ShopConfig');
-const { learnPatrol } = require('./helpers/patrol-skills.cjs');
+const { SHOP_PRODUCTS, ITEMS, PAGER, LIANG_ESSENCE, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, POPCORN_AMMO_OFFER } = read('config/ShopConfig');
 
 const mainA = 'daidai_village.save.a', mainB = 'daidai_village.save.b';
 const unrelated = 'daidai_village.device_settings';
@@ -187,100 +186,21 @@ test('unknown versions and foreign-village inventories remain preserved', () => 
 test('backpack and shop are available before the first night, with only configured offers', () => {
     assert.equal(featureUnlocked(0, 'backpack'), true);
     assert.equal(featureUnlocked(0, 'shop'), true);
-    assert.deepEqual(SHOP_PRODUCTS, [LIANG_ESSENCE, PATROL_RATION, LIANG_INDULGENCE, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, POPCORN_AMMO_OFFER]);
-    assert.equal(ITEMS.patrol_ration.name, '靓哥的底线');
-    assert.equal(ITEMS.patrol_ration.icon, 'icon_liang_briefs');
-    assert.match(PATROL_RATION.lore, /靓哥的红底裤/);
+    assert.deepEqual(SHOP_PRODUCTS, [LIANG_ESSENCE, PAGER, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, POPCORN_AMMO_OFFER]);
+    assert.deepEqual(Object.keys(ITEMS).sort(), [...SHOP_PRODUCTS.map(x=>x.id),'gate_kit','hero_invitation'].sort());
     assert.deepEqual(ITEMS.gate_kit, { name: '修门工具', description: '使用后修复一次城门耐久', icon: 'icon_build' });
 });
 
-test('patrol ration atomically consumes one bag and boosts only the next night, including reload', () => {
-    const f = fixture(), game = f.reopen(), id = PATROL_RATION.id;
+test('only listed consumables can be purchased, non-offers do not change stock or coins', () => {
+    const game = fixture().reopen();
     game.newVillage();
-    assert.equal(game.state.completed, 0);
-    const { coins } = game.state;
-    game.buyItem(id);
-    assert.equal(game.state.coins, coins - PATROL_RATION.coins);
-    assert.equal(game.villageItems.backpack().items[id], 1);
-    game.usePatrolItem(PATROL_RATION.id);
-    assert.match(game.error, /先抽到淡紫儿飞速旋转/);
-    assert.equal(game.villageItems.backpack().items[id], 1);
-    learnPatrol(game.state);
-    game.villageItems.saveItems({ [id]: 2 });
-    f.fault.beforeWrite = keys.backpack;
-    game.usePatrolItem(PATROL_RATION.id);
-    assert(game.saves.pending);
-    delete f.fault.beforeWrite;
-    const resumed = f.reopen();
-    assert.equal(resumed.state.patrol.rationReady, true);
-    assert.equal(resumed.villageItems.backpack().items[id], 1);
-    resumed.usePatrolItem(PATROL_RATION.id);
-    assert.match(resumed.error, /已获鼓舞/);
-    assert.equal(resumed.villageItems.backpack().items[id], 1);
-    resumed.command({ type: 'NIGHT' });
-    const combat = f.reopen(), { patrolSpinStats } = read('game/PatrolRules');
-    assert.equal(combat.state.patrol.rationReady, undefined);
-    assert.equal(combat.state.night.patrolRation, true);
-    const normal = patrolSpinStats(combat.state.patrol.level, false, combat.state.wave.rhythm);
-    assert.equal(combat.battle.patrol.stats.damage, Math.round(normal.damage * 1.42));
-    assert.equal(combat.battle.patrol.stats.ticks, normal.ticks);
-});
-
-test('wide impact and damage supplies persist independently through purchase, retry and night replay', () => {
-    const f = fixture(), game = f.reopen(), id = LIANG_INDULGENCE.id;
-    game.newVillage();
-    learnPatrol(game.state);
-    game.state.legacy.bestNight = 13;
-    game.state.coins = 240;
-    game.buyItem(id);
-    assert.deepEqual([game.state.coins, game.villageItems.backpack().items[id]], [240 - LIANG_INDULGENCE.coins, 1]);
-    game.buyItem(id); game.buyItem(PATROL_RATION.id);
-    f.fault.beforeWrite = keys.backpack;
-    game.usePatrolItem(id);
-    assert(game.saves.pending);
-    delete f.fault.beforeWrite;
-    const day = f.reopen();
-    assert.equal(day.state.patrol.radiusReady, true);
-    assert.equal(day.state.patrol.rationReady, undefined);
-    day.usePatrolItem(id);
-    assert.match(day.error, /已扩大/);
-    assert.equal(day.villageItems.backpack().items[id], 1);
-    day.usePatrolItem(PATROL_RATION.id);
-    day.command({ type: 'NIGHT' });
-    const night = f.reopen();
-    assert.equal(night.state.patrol.radiusReady, undefined);
-    assert.equal(night.state.night.patrolWideImpact, true);
-    assert.equal(night.state.night.patrolRation, true);
-    assert.equal(night.battle.patrol.spin.radius, 114 * 1.22);
-    night.usePatrolItem(id);
-    assert.match(night.error, /备战/);
-    assert.equal(night.villageItems.backpack().items[id], 1);
-    const { applyCommand, finishNight } = read('game/VillageRules');
-    const s = night.state;
-    finishNight(s, s.gate);
-    applyCommand(s, {type: 'FINALIZE'}); applyCommand(s, {type: 'NIGHT'});
-    assert.equal(s.night.patrolRation, undefined);
-    assert.equal(s.night.patrolWideImpact, undefined);
-    const { Patrol } = read('game/Patrol');
-    assert.equal(new Patrol(s).spin.radius, 114);
-});
-
-test('incompatible patrol data cannot consume either prepared supply', () => {
-    const f = fixture(), game = f.reopen();
-    const { validateState } = read('storage/StateValidation');
-    game.newVillage();
-    learnPatrol(game.state);
-    game.villageItems.saveItems({ [PATROL_RATION.id]: 2, [LIANG_INDULGENCE.id]: 1 });
-    game.usePatrolItem(PATROL_RATION.id);
-    game.usePatrolItem(LIANG_INDULGENCE.id);
-    const invalid = structuredClone(game.state);
-    invalid.patrol.mode = 'rapid';
-    assert.throws(() => validateState(invalid), /打法/);
-    const ready = f.reopen();
-    assert.equal(ready.state.patrol.mode, 'spin');
-    assert.equal(ready.state.patrol.radiusReady, true);
-    assert.equal(ready.state.patrol.rationReady, true);
-    assert.equal(ready.villageItems.backpack().items[PATROL_RATION.id], 1);
+    const before = game.state.coins;
+    for (const id of ['gate_kit', 'hero_invitation', 'unlisted_item']) {
+        game.buyItem(id);
+        assert.match(game.error, /当前无法购买/);
+        assert.equal(game.state.coins, before);
+        assert.deepEqual(game.villageItems.backpack().items, {});
+    }
 });
 
 function unlocked(f) {

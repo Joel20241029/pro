@@ -35,9 +35,8 @@ export function drawPatrolPanel(ctx: PanelContext, s: GameState, panel: Panel, a
         ctx.ui.label(body, "完成商城首抽，自动学会技能", 0, 119, body.width, 29, C.ink, true, 44).align = "center";
         return;
     }
-    const ration = !!(s.patrol.rationReady || s.night?.patrolRation), wide = !!(s.patrol.radiusReady || s.night?.patrolWideImpact);
-    const current = patrolSpinStats(level, ration, rhythm, rank);
-    const radius = new PatrolSpin(current, wide ? true : undefined, rhythm, true).radius;
+    const current = patrolSpinStats(level, rhythm, rank);
+    const radius = new PatrolSpin(current, rhythm, true).radius;
     const interval = secondsAtBattlePace(current.seconds, nightPace(s.night));
     const info = body.addChild(new Laya.Sprite()).size(body.width, 300);
     ctx.art.panel(info, "panel_card", info.width, info.height);
@@ -60,25 +59,23 @@ export function drawPatrolPanel(ctx: PanelContext, s: GameState, panel: Panel, a
         flyer.scale(1 + squash, 1 - squash);
     };
     const stats = [
-        { name: "砸地伤害", value: amount(current.damage), boosted: ration },
-        { name: "就绪间隔", value: `${interval} 秒`, boosted: false },
-        { name: "砸地半径", value: amount(Number(radius.toFixed(2))), boosted: wide }
+        { name: "砸地伤害", value: amount(current.damage) },
+        { name: "就绪间隔", value: `${interval} 秒` },
+        { name: "砸地半径", value: amount(Number(radius.toFixed(2))) }
     ];
-    stats.forEach(({ name, value, boosted }, i) => {
+    stats.forEach(({ name, value }, i) => {
         const x = 15 + i * 190;
         ctx.ui.label(info, name, x, 153, 190, 25, C.muted, false, 36).align = "center";
-        const number = ctx.ui.label(info, value, x, 190, 190, 35, boosted ? C.green : C.ink, true, 48);
+        const number = ctx.ui.label(info, value, x, 190, 190, 35, C.ink, true, 48);
         number.align = "center"; number.overflow = Laya.Text.SHRINK;
     });
-    const buff = ration && wide ? "伤害和范围" : ration ? "伤害" : wide ? "范围" : "";
-    ctx.ui.label(info, buff ? `${s.night ? "本场" : "下一场"}${buff}加成已计入` : "自动出战 · 不占战技槽",
-        14, 244, body.width - 28, 24, buff ? C.green : C.muted, true, 37).align = "center";
+    ctx.ui.label(info, "自动出战 · 不占战技槽", 14, 244, body.width - 28, 24, C.muted, true, 37).align = "center";
     if (!day) return;
 
     const training = body.addChild(new Laya.Sprite()).pos(0, 312).size(body.width, 148);
     ctx.art.panel(training, "panel_card", training.width, training.height);
     const cost = patrolCost(s), reason = patrolUpgradeReason(s);
-    const next = patrolSpinStats(level + 1, ration, rhythm, rank);
+    const next = patrolSpinStats(level + 1, rhythm, rank);
     const nextInterval = secondsAtBattlePace(next.seconds, nightPace(s.night));
     const dmgText = `伤害 ${growthPreview(current.damage, next.damage)}`;
     const intervalText = interval === nextInterval ? `就绪间隔 ${interval} 秒` : `就绪间隔 ${interval} → ${nextInterval} 秒`;
@@ -98,7 +95,7 @@ export function drawPatrolPanel(ctx: PanelContext, s: GameState, panel: Panel, a
     const starCard = body.addChild(new Laya.Sprite()).pos(0, 472).size(body.width, 140);
     ctx.art.panel(starCard, "panel_card", starCard.width, starCard.height);
     const cards = s.patrol.skillCards!.skills.spin!.cards;
-    const after = patrolSpinStats(level, ration, rhythm, rank + 1);
+    const after = patrolSpinStats(level, rhythm, rank + 1);
     ctx.ui.label(starCard, "升星", 24, 22, 84, 29, C.ink, true, 42);
     ctx.ui.starRank(starCard, rank, 102, 22, 88, 42, C.timber, 27);
     ctx.ui.label(starCard, "→", 193, 22, 48, 28, C.timber, true, 42).align = "center";

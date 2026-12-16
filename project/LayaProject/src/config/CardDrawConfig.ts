@@ -1,5 +1,7 @@
 /** 商城通用彩蛋券。沿用旧券每张 45 尔币，三个档位按实际消耗的券数结算。 */
 export const CARD_DRAW = {
+    // 共用彩蛋券物品 ID。任务按此 ID 向抽卡余额发券，与单抽抵扣使用同一库存。
+    ticketId: "hero_invitation",
     single: 1,
     sizes: [1, 5, 10],
     price: 45,

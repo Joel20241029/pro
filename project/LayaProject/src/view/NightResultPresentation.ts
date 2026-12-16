@@ -6,6 +6,7 @@ import { GameSession } from "../game/GameSession";
 import { GameState } from "../game/GameState";
 import { tacticRevealed } from "../game/Tactics";
 import { nightVictoryReward } from "../game/VillageQueries";
+import { CARD_DRAW } from "../config/CardDrawConfig";
 import { itemDefinition } from "../config/ShopConfig";
 import { GameHud } from "./GameHud";
 import { FEEDBACK } from "./config/FeedbackConfig";
@@ -30,7 +31,7 @@ const coinArrival = (count: number) => COIN_FLIGHT.travel + (count - 1) * COIN_F
 type FlightPoint = { x: number; y: number; size: number };
 type CoinFlight = { source: FlightPoint; coins: number; count: number; elapsed: number };
 type RewardFlight = { icon: string; source: FlightPoint; raised: FlightPoint; elapsed: number | null };
-type DailyFlight = RewardFlight & { kind: TaskKind; date: string };
+type DailyFlight = RewardFlight & { kind: TaskKind; date: string; target: "ShopButton" | "BackpackButton" };
 type Stage = "impact" | "summary" | "collect" | "unlock" | "tactic";
 
 /** 结算、解锁与领取飞行只展示已提交的结果。 */
@@ -127,7 +128,8 @@ export class NightResultPresentation {
         const box = icon.parent?.parent?.parent as Laya.Sprite | undefined;
         if (!task || !box) return;
         // Successful commits rebuild the panel and HUD. Snapshot the old source and use the live HUD target.
-        this.dailyFlight = { kind, date, icon: itemDefinition(task.reward)!.icon, source: this.center(icon), raised: this.center(box), elapsed: null };
+        const target = task.reward === CARD_DRAW.ticketId ? "ShopButton" : "BackpackButton";
+        this.dailyFlight = { kind, date, target, icon: itemDefinition(task.reward)!.icon, source: this.center(icon), raised: this.center(box), elapsed: null };
         game.claimTask(kind, date);
         if (this.dailyFlight?.elapsed === null && !game.saves.pending) this.dailyFlight = null;
     }
@@ -166,7 +168,7 @@ export class NightResultPresentation {
         this.advanceCoins(seconds);
         const reward = this.dailyFlight;
         if (reward && reward.elapsed !== null) {
-            const target = this.hud.featureTarget("BackpackButton");
+            const target = this.hud.featureTarget(reward.target);
             if (target && reward.elapsed < RAISED_FLIGHT_SECONDS) {
                 this.raisedFlight(0, reward.icon, reward.source, target, reward.raised, MOTION.gainPeak, reward.elapsed);
                 reward.elapsed += seconds;

@@ -185,6 +185,48 @@ test('claim provides the configured item once and never modifies the wallet', ()
     assert(!dailyTasksClaimable(s, today));
     assert.throws(() => claimDailyTask(s, 'win', today, today), /已经领取/);
 });
+test('每日三份奖励分开入账，彩蛋券在普通抽卡时抵扣，重登不能重领', () => {
+    const {cardDrawSerial, cardDrawQuote} = read('game/CardDraw');
+    const state = village();
+    prepareTestOpening(state);
+    assert.deepEqual(DAILY_TASKS.rewards, ['gate_kit', 'airdrop_pager', 'hero_invitation']);
+    attach(state, ['win','repair','houseBuild'].map((kind,index) =>
+        ({kind, progress:1, reward:DAILY_TASKS.rewards[index]})));
+    const f = savedSession(state), game = f.open();
+    for (const task of state.dailyTasks.tasks) game.claimTask(task.kind,today);
+    const current = f.open();
+    assert.deepEqual(current.villageItems.backpack().items,{gate_kit:1,airdrop_pager:1});
+    assert.equal(current.state.heroCards.tickets,1);
+    assert.equal(current.state.coins,state.coins);
+    current.claimTask('houseBuild',today);
+    assert.match(current.error,/已经领取/);
+    assert.equal(current.state.heroCards.tickets,1);
+    assert.equal(cardDrawQuote(current.state,1,false).coins,0);
+    current.command({type:'DRAW_CARDS', size:1, starter:false, previousSerial:cardDrawSerial(current.state)});
+    const after=f.open();
+    assert.equal(after.state.heroCards.tickets,0);
+    assert.equal(after.state.coins,state.coins);
+    assert.deepEqual(after.villageItems.backpack().items,{gate_kit:1,airdrop_pager:1});
+});
+
+test('领取彩蛋券或 BP 机时写入中断，重试及读档最多发放一份', () => {
+    for (const reward of ['hero_invitation','airdrop_pager']) {
+        const s=attach(village(),[{kind:'win',progress:1,reward}]);
+        const f=savedSession(s), game=f.open(), write=f.port.write;
+        f.port.write=(key,value)=>{write(key,value);throw Error('interrupted after write')};
+        game.claimTask('win',today);
+        assert(game.saves.pending);
+        assert.equal(game.state.heroCards.tickets,0);
+        game.claimTask('win',today);
+        f.port.write=write;
+        game.retry();
+        assert(!game.saves.pending, game.error);
+        const restored=f.open();
+        assert.equal(restored.state.dailyTasks.tasks[0].claimed,true);
+        assert.equal(restored.state.heroCards.tickets,reward==='hero_invitation'?1:0);
+        assert.deepEqual(restored.villageItems.backpack().items,reward==='airdrop_pager'?{airdrop_pager:1}:{});
+    }
+});
 test('a failed claim retries the exact save candidate even at midnight; no old reward can be claimed on the new day', () => {
     const s=attach(village(),[{kind:'win',progress:1}]); s.coins=50;
     const f=savedSession(s), game=f.open(), write=f.port.write;

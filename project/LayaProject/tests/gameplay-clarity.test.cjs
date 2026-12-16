@@ -235,12 +235,11 @@ test('training opens directly, confirms once and returns to preparation', () => 
     assert.equal(view.current, preparation);
 });
 
-test('spin training fits a short screen with live bonuses and stars in place', () => {
+test('spin training fits a short screen with the base radius and stars in place', () => {
     const { game } = session(), view = panelView(game);
     learnPatrol(game.state);
     view.ui.image = imageNode;
     game.changed = () => view.refresh();
-    game.state.patrol.rationReady = game.state.patrol.radiusReady = true;
     game.state.patrol.skillCards.skills.spin.cards = 10;
     view.layout.safeBottom = view.layout.safeTop + 558;
     const house = { type: 'patrol' };
@@ -261,7 +260,7 @@ test('spin training fits a short screen with live bonuses and stars in place', (
     assert.equal(view.current, house);
     assert.equal(game.state.patrol.skillCards.skills.spin.stars, initial + 1);
     assert.equal(game.state.coins, coins);
-    assert.match(copy(), /下一场伤害和范围加成已计入/);
+    assert.match(copy(), /砸地半径 114 自动出战/);
     view.layout.safeBottom = view.layout.safeTop + 760;
     find('PatrolHomeShopLink').event('click');
     assert.equal(view.current.shopCatalog.page, 'patrol');
@@ -272,7 +271,7 @@ test('spin training fits a short screen with live bonuses and stars in place', (
     view.close();
     game.command({ type: 'NIGHT' });
     view.open(house);
-    assert.match(copy(), /本场伤害和范围加成已计入/);
+    assert.match(copy(), /砸地半径 114 自动出战/);
     assert(!find('PatrolSkillEquip:spin'));
     assert(!find('PatrolSkillUpgrade:spin'));
     assert(!find('button:升级'));
@@ -321,7 +320,7 @@ test('night controls retain independent pause reasons and combat actions on the 
     for(const name of ['村民','淡紫儿','英雄']) assert(hud.node.getChildByName('button:'+name));
 });
 
-test('night footer centers one to three equipped skills between separate exit and pause touch targets', () => {
+test('night footer centers equipped skills with exit and pause stacked on the right', () => {
     const { NightControls } = require(path.join(compiled, 'view/NightControls.js'));
     const { DEFAULT_TACTIC, SHIELD_TACTIC, RAGE_TACTIC } = require(path.join(compiled, 'config/TacticConfig.js'));
     const ids = [DEFAULT_TACTIC, SHIELD_TACTIC, RAGE_TACTIC];
@@ -342,7 +341,8 @@ test('night footer centers one to three equipped skills between separate exit an
         for (const [index, button] of buttons.entries()) {
             assert.equal(button.width, button.height);
             assert(button.y + button.height < root.height && button.x + button.width < pause.x);
-            assert(exit.x + exit.width < button.x);
+            assert.equal(exit.x, pause.x);
+            assert(exit.y + exit.height < pause.y);
             if (index) assert(buttons[index-1].x + buttons[index-1].width < button.x);
         }
         assert(!root.getChildByName('NightStatus').text.includes('战技剩余'));
@@ -932,7 +932,7 @@ test('synthesis reveals hero identity and the first trial reveals skills and sta
     assert(!collect().some(n => n.name === 'HeroPortraitMask' || n.name.startsWith('HeroDetailSection:')));
 
     collect().find(node => node.name === 'HeroLockedShopLink').event('click');
-    assert.equal(view.current.tab, 2);
+    assert.equal(view.current.tab, 3);
     game.command({ type: 'DRAW_CARDS', size: 1, starter: true, previousSerial: 0 });
     assert(collect().some(n => n.name === 'CardCatalog:' + hero));
     assert(collect().some(n => n.name === 'zhizhuo_portrait'));
@@ -980,13 +980,32 @@ test('synthesis reveals hero identity and the first trial reveals skills and sta
     assert(text().includes('技能') && text().some(label => /智卓/.test(label)));
 });
 
+test('商城切换主标签和卡册分类保持原抽卡页尺寸，短屏统一适配', () => {
+    const { game } = session(), view = panelView(game);
+    prepareTestOpening(game.state);
+    view.ui.image = imageNode;
+    for (const [safeHeight, expected] of [[1190, 1040], [900, 852]]) {
+        view.layout.safeBottom = view.layout.safeTop + safeHeight;
+        view.open({type:'shop'});
+        const width = view.box.width;
+        assert.equal(view.box.height, expected);
+        for (const name of ['button:战斗道具', 'button:弹药', 'OpenCardShop', 'CardCatalogTab:patrol',
+            'CardCatalogTab:tactics', 'CardCatalogTab:heroes', 'button:消耗品']) {
+            view.box.getChildByName(name).event('click');
+            assert.equal(view.box.width, width, name);
+            assert.equal(view.box.height, expected, name);
+        }
+        view.close();
+    }
+});
+
 test('shop catalog tabs filter cards and restore the same page and scroll after leaving it', () => {
     const { game } = session(), view = panelView(game);
     const { HERO_CARD_ROSTER } = require(path.join(compiled, 'config/HeroCardConfig'));
     const { TACTICS } = require(path.join(compiled, 'config/TacticConfig'));
     const { prepareTestOpening } = require(path.join(compiled, 'game/TestTools'));
     view.ui.image = imageNode;
-    const panel = { type: 'shop', tab: 2 };
+    const panel = { type: 'shop', tab: 3 };
     prepareTestOpening(game.state);
     view.open(panel);
     const nodes = node => [node, ...node.children.flatMap(nodes)];
@@ -1677,39 +1696,37 @@ test('backpack grid keeps inventory and confirmation tied to the selected item',
     const { itemActionHints } = require(path.join(compiled, 'view/panels/ItemPanels.js'));
     const { ICE_AMMO_OFFER } = require(path.join(compiled, 'config/ShopConfig.js'));
     const hasText = (node, text) => node.children.some(child => child.text?.includes(text));
-    game.villageItems.saveItems({liang_essence:2, patrol_ration:2, liang_indulgence:1, future_item:1});
+    game.state.gate = 160;
+    game.villageItems.saveItems({liang_essence:2, airdrop_pager:2, gate_kit:2, future_item:1});
     view.open(bag);
     assert(itemActionHints(game,game.state,false).backpack);
     assert(!itemActionHints(game,game.state,true).backpack);
-    assert(row('liang_indulgence').getChildByName('BackpackUseHint'));
-    assert.equal(row('liang_indulgence').y, row('liang_essence').y);
+    assert(row('gate_kit').getChildByName('BackpackUseHint'));
+    assert.equal(row('gate_kit').y, row('liang_essence').y);
     assert.notEqual(row('future_item').y, row('liang_essence').y);
     row('future_item').event('click');
     assert(hasText(detail('future_item'), '库存已保留'));
     assert(!use('future_item'));
-    row('liang_indulgence').event('click');
-    use('liang_indulgence').event('click');
+    row('airdrop_pager').event('click');
+    assert(!use('airdrop_pager'));
+    row('gate_kit').event('click');
+    use('gate_kit').event('click');
     assert.equal(view.current.type, 'spendConfirm');
-    assert.equal(game.state.patrol.radiusReady, undefined);
-    assert.equal(game.villageItems.backpack().items.liang_indulgence, 1);
+    assert.equal(game.state.gate,160);
+    assert.equal(game.villageItems.backpack().items.gate_kit,2);
     view.box.getChildByName('button:取消').event('click');
     assert.equal(view.current, bag);
-    use('liang_indulgence').event('click');
+    use('gate_kit').event('click');
     const confirm = view.box.getChildByName('button:确认使用');
     confirm.event('click');
     confirm.event('click');
-    assert.equal(game.state.patrol.radiusReady, true);
-    assert.equal(game.state.patrol.rationReady, undefined);
+    assert.equal(game.state.gate,200);
+    assert.equal(game.villageItems.backpack().items.gate_kit,1);
     view.refresh();
-    assert.equal(row('liang_indulgence'), undefined);
-    row('patrol_ration').event('click');
-    use('patrol_ration').event('click');
-    view.box.getChildByName('button:确认使用').event('click');
-    view.refresh();
-    assert(hasText(row('patrol_ration'), '×1'));
-    assert(hasText(detail('patrol_ration'), '已获鼓舞'));
-    assert(!use('patrol_ration').handlers.click);
-    assert(!badge(use('patrol_ration'), 'BackpackUseHint'));
+    assert(hasText(row('gate_kit'), '×1'));
+    assert(hasText(detail('gate_kit'), '城门已完好'));
+    assert(!use('gate_kit').handlers.click);
+    assert(!badge(use('gate_kit'), 'BackpackUseHint'));
     row('liang_essence').event('click');
     assert.equal(view.current, bag);
     const chosen = contents().children.find(child=>child.name.startsWith('EssenceTarget:')).getChildByName('button:使用');
@@ -1796,7 +1813,19 @@ test('ice ammo stays out of tower inventory until the shop purchase, then equips
     const rows = () => view.box.getChildByName('ScrollList');
     const tab = title => view.box.getChildByName('button:' + title);
     const tabBadge = title => tab(title).getChildByName('buttonFace').getChildByName('ShopTabActionHint');
-    assert.deepEqual(rows().content.children.map(row => row.name), ['ShopProduct:liang_essence','ShopProduct:patrol_ration','ShopProduct:liang_indulgence']);
+    const pages = [tab('消耗品'),tab('战斗道具'),tab('弹药'),view.box.getChildByName('OpenCardShop')];
+    assert(pages.every(button => button.width === pages[0].width));
+    assert.equal(pages[0].x,view.box.width-pages[3].x-pages[3].width);
+    for (const page of pages) {
+        const face = page.getChildByName('buttonFace');
+        const icon = face.getChildByName('buttonIcon'), label = face.getChildByName('buttonText');
+        assert(icon.x >= 0 && icon.x + icon.width < label.x);
+        assert.equal(icon.x, page.width - label.x - label.width);
+    }
+    tab('战斗道具').event('click');
+    assert.deepEqual(rows().content.children.map(row=>row.name),['ShopProduct:airdrop_pager']);
+    tab('消耗品').event('click');
+    assert.deepEqual(rows().content.children.map(row => row.name), ['ShopProduct:liang_essence']);
     for (const row of rows().content.children) {
         const id = row.name.split(':')[1];
         const description = row.getChildByName('ShopProductEffect');
@@ -1807,15 +1836,20 @@ test('ice ammo stays out of tower inventory until the shop purchase, then equips
     const safeBottom = view.layout.safeBottom;
     view.layout.safeBottom = 620;
     view.refresh();
-    rows().setOffset(40);
+    assert.equal(rows().maximum, 0);
     tab('弹药').event('click');
     assert.equal(rows().offset, 0);
     assert(!tabBadge('弹药'));
+    rows().setOffset(40);
     tab('消耗品').event('click');
+    assert.equal(rows().offset, 0);
+    tab('弹药').event('click');
     assert.equal(rows().offset, 40);
+    rows().setOffset(0);
+    tab('消耗品').event('click');
     view.layout.safeBottom = safeBottom;
     tab('弹药').event('click');
-    assert.deepEqual(rows().content.children.map(row => row.name), ['ShopProduct:ice_ammo', 'ShopProduct:bamboo_ammo', 'ShopProduct:pea_ammo', 'ShopProduct:starfruit_ammo']);
+    assert.deepEqual(rows().content.children.map(row => row.name), ['ShopProduct:ice_ammo', 'ShopProduct:bamboo_ammo', 'ShopProduct:pea_ammo', 'ShopProduct:starfruit_ammo', 'ShopProduct:popcorn_ammo']);
     rows().setOffset(rows().maximum);
     assert(rows().content.getChildByName('ShopProduct:popcorn_ammo'));
     rows().setOffset(0);
@@ -1873,8 +1907,8 @@ test('daily tasks show victory conditions and mark only a usable item claim', ()
     s.legacy.bestNight = 13;
     s.dailyTasks = {date:game.taskDate, tasks:[
         {kind:'win', goal:2, progress:2, reward:'gate_kit', claimed:false},
-        {kind:'gateHealth', goal:70, progress:0, reward:'patrol_ration', claimed:false},
-        {kind:'houseBuild', goal:1, progress:0, reward:'liang_indulgence', claimed:false}
+        {kind:'gateHealth', goal:70, progress:0, reward:'airdrop_pager', claimed:false},
+        {kind:'houseBuild', goal:1, progress:0, reward:'hero_invitation', claimed:false}
     ]};
     view.open({type:'dailyTasks'});
     const win = () => view.box.getChildByName('DailyTask:win');
@@ -1897,6 +1931,7 @@ test('daily tasks show victory conditions and mark only a usable item claim', ()
             assert.equal(node.x + node.width / 2, card.width / 2);
         }
         const icon = card.getChildByName('TaskRewardIcon'), reward = card.getChildByName('TaskRewardName');
+        assert.equal(reward.text, {win:'修门工具',gateHealth:'老六的 BP 机',houseBuild:'彩蛋券'}[kind]);
         assert(reward.y - icon.y - icon.height >= 12);
     }
     view.layout.safeBottom = 540;
@@ -1912,8 +1947,9 @@ test('gate tutorial records only a committed repair, even after another item and
     const { game } = session();
     prepareTestOpening(game.state);
     game.state.gate = 70;
-    game.villageItems.saveItems({ gate_kit: 1, patrol_ration: 1 });
-    game.usePatrolItem('patrol_ration');
+    game.villageItems.saveItems({ gate_kit: 1, liang_essence: 1 });
+    game.useEssence(game.state.selectedHeroes[0]);
+    assert.equal(game.villageItems.backpack().items.liang_essence, undefined);
     assert.equal(game.state.gate, 70);
     assert.equal(game.villageItems.backpack().items.gate_kit, 1);
     assert.equal(game.guides.get('gateKitAction'), 0);
@@ -1989,4 +2025,46 @@ test('first cast is taught next to the button without replacing enemy counts or 
     controls.update();
     assert(!hint.visible);
     assert.equal(game.guides.get('castAction'), 1);
+});
+
+test('战斗道具从备战到左侧竹匾，暂停不可用，使用后重绘不补位', () => {
+    const { game } = session(), view = panelView(game);
+    const { setTestWave } = require(path.join(compiled, 'game/TestTools.js'));
+    const { PAGER } = require(path.join(compiled, 'config/ShopConfig.js'));
+    view.ui.image = imageNode;
+    view.resources = { ready:()=>true, states:{night:{phase:'READY'}}, ensure:()=>{} };
+    const nodes = node => [node, ...node.children.flatMap(nodes)];
+    const find = name => nodes(view.box).find(n => n.name === name);
+    prepareTestOpening(game.state);
+    view.open({type:'start'});
+    assert(!find('BattleItemPreparation'));
+    view.close();
+    setTestWave(game.state,7);
+    game.villageItems.saveItems({[PAGER.id]:2});
+    const start = {type:'start'};
+    view.open(start);
+    assert(find('BattleItemSelect').mouseEnabled);
+    find('BattleItemSelect').event('click');
+    assert.equal(start.battleItem,PAGER.id);
+    find('BattleItemSelect').event('click');
+    assert.equal(start.battleItem,undefined);
+    find('BattleItemSelect').event('click');
+    find('button:开始守村').event('click');
+    assert.ok(game.battle, game.error);
+    const layout = {mapTop:280,footerTop:980,gateY:680,height:1280,safeTop:0,dateY:42,resourcesY:124,worldY:y=>y};
+    const anchors = {towerAnchor:i=>PADS[i],gateAnchor:()=>({x:360,y:680})};
+    const hud = new GameHud(game,view.art,view.ui,view,()=>{});
+    const draw = () => { hud.clear(); hud.draw(game.state,layout,{pads:PADS},anchors); hud.update(); };
+    const slot = () => hud.node.getChildByName('BattleItemSlot');
+    game.changed = draw;
+    draw();
+    assert(slot().x + slot().width < 260);
+    game.pause('USER'); hud.update();
+    assert.equal(slot().mouseEnabled,false);
+    game.resume('USER'); hud.update();
+    assert(slot().mouseEnabled);
+    slot().event('click');
+    assert(game.battle.battleItemUsed);
+    draw();
+    assert.equal(slot(),undefined);
 });

@@ -42,7 +42,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<{ title: string; sections: readonly G
             coinDetails: [`开机 · ${LAOHU521.price}`, `两个相同返还 · ${LAOHU521.reward.pair}`,
                 `普通三连 · ${LAOHU521.reward.triple}`, `二百三连 · ${LAOHU521.reward.jackpot}`] },
         { title: CHICKEN_STREAK.title, body: `守住第 ${CHICKEN_STREAK.unlockWaves} 波后免费报名。达成连胜目标后领取终点宝箱，另有 ${CHICKEN_STREAK.bonus.chance}% 概率获得 ${CHICKEN_STREAK.bonus.count} 张孟昭易卡。` },
-        { title: "每日任务", body: `守住 ${DAILY_TASKS.winsToUnlock} 波后，点右侧「任务」查看进度。每天最多 ${DAILY_TASKS.limit} 项，备战时领取道具到背包。跨日未领的奖励会失效。` },
+        { title: "每日任务", body: `守住 ${DAILY_TASKS.winsToUnlock} 波后，点右侧「任务」查看进度。每天最多 ${DAILY_TASKS.limit} 项，备战时领取修门工具、BP 机和彩蛋券。彩蛋券在商城普通抽卡时自动抵扣。跨日未领的奖励会失效。` },
         { title: XUYONG_EXPRESS.title, body: `本村守住 ${XUYONG_EXPRESS.unlockWaves} 波后，击败怪物有机会掉落青绿餐盒。餐盒自动收集，守住当波后入库。点右侧「宅急送」送外卖，送满 ${XUYONG_EXPRESS.ordersPerBonus} 单可领提成。` },
         { title: "灰色按钮为什么点不了", body: "费用标红表示余额不足，其他条件会写在按钮旁。待领的村民收益要在「村民」里领取后才能花。" },
         { title: "怎么保存和继续", body: "操作成功后自动保存。退出期间不会生产、成长或战斗，回来后点继续。防守中退出再重进，会从已保存的本场开头重打，战技使用按战前状态重置。读取失败按提示核对。" },
@@ -69,7 +69,8 @@ export const GUIDE_CHAPTERS: ReadonlyArray<{ title: string; sections: readonly G
     ] },
     { title: "守村", sections: [
         { title: "守住城门就是胜利", body: "防塔建好后会自动攻击射程内的敌人。敌人到达城门会造成伤害并离场；清完本波全部敌人且城门仍有耐久，就算守住一波。城门耐久归零则失败，这一波不计入纪录，也不推进年龄。" },
-        { title: "老六空投", body: `守住第 ${AIRDROP.unlockWaves} 波后，带英雄守村时会有空投。开战 ${AIRDROP.first} 秒后老六首次飞入，之后每隔 ${AIRDROP.gapMin}～${AIRDROP.gapMax} 秒再来。落地前点降落伞或宝箱，所有出战英雄和召唤物共享加成。金伞必出全村狂暴。` },
+        { title: "老六空投", body: `守住第 ${AIRDROP.unlockWaves} 波后，带英雄出战，常速第 ${AIRDROP.first} 秒免费投放一次，错过不补。落地前点伞或宝箱，全体出战英雄和召唤物共享加成。金伞必出全村狂暴。` },
+        { title: "战斗道具", body: "守村准备时限带一件，本波只能使用一次。点淡紫儿左侧竹匾，使用 BP 机加叫金伞，漏接也消耗。重来或回村撤销。两次空投不叠加，先用道具时免费箱会顺延。" },
         { title: "空投补给", body: AIRDROP.supplies.map(item => `${item.name} · ${item.tip}，持续 ${item.seconds} 秒（${item.weight}%）`).join("。") + "。" },
         { title: "七种弹药各有所长", body: `${TOWER_AMMO.ARROW.name}：单体快攻，适合快速点杀。${TOWER_AMMO.STONE.name}：命中时溅射周围敌人，适合清理成群来敌。${TOWER_AMMO.SLOW.name}：伤害较低，拖慢落点附近的敌人。春笋弹沿弹道贯穿前后排成一线的敌人，单发最多 3 只。豌豆弹有 20% 概率连续射出 3 枚。弹种附伤按每枚结算，樱桃、秋葵、豌豆 +${TOWER_AMMO_HIT_BONUS.damage.ARROW}，核桃、春笋 +${TOWER_AMMO_HIT_BONUS.damage.STONE}。` },
         { title: "爆米花弹", body: `每发直击附伤 +${TOWER_AMMO_HIT_BONUS.damage.POPCORN}，一只怪只挂一粒玉米。挂上后 ${POPCORN.seconds} 秒内再被任意塔直接打中 ${POPCORN.hits} 次，或提前被击倒，就会爆花。过时脱落。爆花飞向 ${POPCORN.radius} 范围内最近的 ${POPCORN.targets} 只其他怪，各造成首击伤害的 ${POPCORN.damageShare * 100}%。附近没怪就回击存活的原目标一次。溅射和弹花不加热，弹花不会连锁。` },

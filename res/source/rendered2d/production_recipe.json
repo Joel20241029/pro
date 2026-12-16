@@ -10047,90 +10047,6 @@
       }
     },
     {
-      "id": "icon_liang_briefs",
-      "label": "icon_liang_briefs",
-      "category": "ui/icons",
-      "categoryLabel": "ui/icons",
-      "path": "runtime/ui/icons/icon_liang_briefs.png",
-      "width": 96,
-      "height": 96,
-      "pivot": {
-        "x": 48,
-        "y": 96
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/icon_liang_briefs.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "商城与背包共用的靓哥的底线图标",
-      "bundle": "base",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/liang-briefs.png",
-        "sourceHash": "dd4d0bf5fdaa76d564559162b48f2b5bd81294d254ad8681210dc19149453b3c",
-        "fullCanvas": false,
-        "outputHash": "d46e66f6ad1e16ce03e7e4b764f1c4560e37e7f892e640d08b7984ef6c3017ae",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
-      "id": "icon_liang_bra",
-      "label": "icon_liang_bra",
-      "category": "ui/icons",
-      "categoryLabel": "ui/icons",
-      "path": "runtime/ui/icons/icon_liang_bra.png",
-      "width": 96,
-      "height": 96,
-      "pivot": {
-        "x": 48,
-        "y": 96
-      },
-      "sourceSheet": "source/rendered2d/production/cartoon-v1/frames/icon_liang_bra.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "nineSlice": null,
-      "mapping": "",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "商城与背包共用的靓哥的放纵图标",
-      "bundle": "base",
-      "provenance": {
-        "source": "source/rendered2d/production/cartoon-v1/masters/liang-bra.png",
-        "sourceHash": "bdbe5225b7752c18b9775c0d346fde6b5a79de6777cc1094b11e21086f9c5dd6",
-        "fullCanvas": false,
-        "outputHash": "89f5c92d4f333a69cf56b10911184eda8997952e95ebe4c67c78da99eea48b7b",
-        "renderer": "tools/hd2d/render-cartoon.py"
-      }
-    },
-    {
       "id": "patrol_rapid_gun",
       "label": "patrol_rapid_gun",
       "category": "ui/icons",
@@ -60909,6 +60825,112 @@
           "y": 571,
           "w": 472,
           "h": 432
+        }
+      }
+    },
+    {
+      "id": "icon_airdrop_pager",
+      "label": "老六的 BP 机",
+      "category": "ui/icons",
+      "categoryLabel": "守村空投",
+      "path": "runtime/ui/icons/icon_airdrop_pager.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "sourceSheet": "source/rendered2d/production/airdrop/icon_airdrop_pager.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 437,
+        "h": 374
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 437,
+        "h": 374
+      },
+      "nineSlice": null,
+      "mapping": "airdrop",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "contain",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "战斗道具商城、背包、备战和守村呼叫",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/airdrop/icon_airdrop_pager.png",
+        "sourceHash": "c467dde469e85d3693b27e6bd00f120ef1e7def4609a9f0c7f9b8fbb299409d1",
+        "tool": "ImageGen",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 437,
+          "h": 374
+        },
+        "atlasHash": "a2a12a6f7e6ad7e883aaa8e7e095788a89baf570a9b8b212fd244c8b4d293de8",
+        "atlasRect": {
+          "x": 547,
+          "y": 562,
+          "w": 437,
+          "h": 374
+        }
+      }
+    },
+    {
+      "id": "fx_airdrop_tray",
+      "label": "战斗道具竹匾",
+      "category": "effects",
+      "categoryLabel": "守村空投",
+      "path": "runtime/effects/fx_airdrop_tray.png",
+      "width": 126,
+      "height": 60,
+      "pivot": {
+        "x": 63,
+        "y": 60
+      },
+      "sourceSheet": "source/rendered2d/production/airdrop/fx_airdrop_tray.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 643,
+        "h": 307
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 643,
+        "h": 307
+      },
+      "nineSlice": null,
+      "mapping": "airdrop",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "contain",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "淡紫儿左侧的空投呼叫底座",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/airdrop/fx_airdrop_tray.png",
+        "sourceHash": "4dffa79a2e7c1d0fe474d0edceeec78230ea722b153772ca40f760c0f7b44c22",
+        "tool": "ImageGen",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 643,
+          "h": 307
+        },
+        "atlasHash": "f9bac9a590233bd05d95f16b321c38278506f7c4f98433c098c50fa8047f9724",
+        "atlasRect": {
+          "x": 1457,
+          "y": 263,
+          "w": 643,
+          "h": 307
         }
       }
     }
