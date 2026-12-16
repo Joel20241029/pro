@@ -23,7 +23,22 @@ export function clearVillageGuides(port: StoragePort) {
 }
 
 export class VillageGuides {
+    private sharingReads = false;
+    private snapshot?: GuideSave;
+
     constructor(private port: StoragePort, private owner: () => string | null) {}
+
+    /** 只在同一次同步绘制期间复用成功校验的记录。嵌套刷新、异常退出均不把快照带到下一次绘制。 */
+    withSharedReads(draw: () => void) {
+        const outer = this.sharingReads;
+        this.sharingReads = true;
+        this.snapshot = undefined;
+        try { draw(); }
+        finally {
+            this.snapshot = undefined;
+            this.sharingReads = outer;
+        }
+    }
 
     /** StarterGuide 通过单条数字读写完成进度。 */
     track(name: GuideTrack): StoragePort {
@@ -31,10 +46,15 @@ export class VillageGuides {
             write: (_key, value) => this.mark(name, Number(value)) };
     }
 
-    get(name: GuideTrack) { return this.read().progress[name] ?? 0; }
+    get(name: GuideTrack) {
+        if (!this.sharingReads) return this.read().progress[name] ?? 0;
+        if (!this.snapshot || this.snapshot.villageId !== this.owner()) this.snapshot = this.read();
+        return this.snapshot.progress[name] ?? 0;
+    }
 
     mark(name: GuideTrack, step = 1) {
         if (!Number.isSafeInteger(step) || step < 1) throw new Error("引导进度无效");
+        this.snapshot = undefined;
         const save = this.read();
         if ((save.progress[name] ?? 0) >= step) return;
         save.progress[name] = step;

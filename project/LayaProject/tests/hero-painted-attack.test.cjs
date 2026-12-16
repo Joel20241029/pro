@@ -28,6 +28,70 @@ const art = {
 };
 const directions = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
+test('龙龙普攻和舞步共用符头锚点，弧线加速、暂停不积尾、目标失效清场', t => {
+    const { LonglongVisuals } = read('view/LonglongVisuals');
+    const { HeroDance } = read('game/HeroDance');
+    const previous = global.Laya;
+    t.after(() => { global.Laya = previous; });
+    class Sprite {
+        graphics = { specks: [], clear() { this.specks = []; }, save() {}, restore() {}, alpha() {},
+            drawCircle(...args) { this.specks.push(args); }, drawPoly() {}, drawTriangles() { return {}; }, drawEllipse() {} };
+        pos(x, y) { this.x = x; this.y = y; return this; }
+        scale(x, y) { this.scaleX = x; this.scaleY = y; return this; }
+        size(w, h) { this.width = w; this.height = h; return this; }
+        pivot(x, y) { this.pivotX = x; this.pivotY = y; return this; }
+        addChild() {}
+    }
+    global.Laya = { Sprite, Rectangle: class {} };
+    const view = new LonglongVisuals(new Sprite(), { ...art, layouts: new Map(Object.entries(frames)),
+        applyFrame: SpriteFrames.prototype.applyFrame });
+    const layout = { mapTop: 0, worldY: y => y };
+    const origin = { x: 360, y: 640 }, aim = { x: 360, y: 800 };
+    const dance = new HeroDance(240);
+    const hero = { position: origin, motion: 'idle', direction: 'LEFT', motionSeconds: 0, walkDistance: 0, dance };
+    const battle = { longlong: hero, heroReady: () => true, normalPace: 240 * RULE.step / 5, tick: 1 };
+    const draw = tick => {
+        battle.tick = tick + 1;
+        hero.motionSeconds = tick * RULE.step;
+        view.update(battle, layout, []);
+    };
+    hero.note = { origin, aim, direction: 'LEFT', thrown: 0, contact: 10 };
+    draw(0);
+    assert(view.basic.scaleX < 0 && view.basic.x < origin.x);
+    assert.equal(view.basic.texture.id, 'fx_longlong_gold');
+    draw(7);
+    assert(view.flyingNote.graphics.specks.length > 0);
+    hero.note = null;
+    dance.startAfterHit(10);
+    hero.motion = 'dance';
+    draw(11);
+    assert.equal(view.flyingNote.graphics.specks.length, 0);
+    assert(view.title.visible && view.title.texture.id === 'fx_longlong_title');
+    const shot = { origin, aim, side: -1, thrown: 17, contact: 34 };
+    hero.danceNote = shot;
+    const points = [];
+    for (let tick = shot.thrown; tick < shot.contact; tick++) {
+        draw(tick);
+        const v = view.violet;
+        assert(v.visible && v.texture.id === 'fx_longlong_violet');
+        points.push([v.x, v.y]);
+        const frozen = structuredClone(view.music.graphics.specks);
+        draw(tick);
+        assert.deepEqual([v.x, v.y], points.at(-1));
+        assert.deepEqual(view.music.graphics.specks, frozen);
+    }
+    const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    assert(Math.min(...points.map(p => p[0])) < points[0][0] - 20);
+    assert(distance(points.at(-1), points.at(-4)) > 1.6 * distance(points[0], points[3]));
+    hero.danceNote = null;
+    draw(34);
+    assert.equal(view.music.graphics.specks.length, 0);
+    assert(view.violet.visible && view.gold.visible);
+    hero.motion = 'idle';
+    draw(251);
+    assert(!view.music.visible && !view.title.visible && !view.danceFloor.visible);
+});
+
 test('Zhizhuo cards unlock his full portrait after synthesis, and saved nights keep their whirlwind rules', () => {
     const { cardDrawArt } = read('view/panels/CardDrawCards');
     const fullPortrait = `portrait_${HERO.spritePrefix}_full`;
@@ -994,4 +1058,65 @@ test('hero poses only cast their silhouette and reuse it when only position chan
     pose(320, 0);
     assert.equal(node.graphics.cast[7], cast[7]);
     assert.equal(node.graphics.foot, null);
+});
+
+test('Zhaiyi and his double share six slam poses, grounded shadows and interruptible recovery', () => {
+    const { ZhaiyiVisuals } = read('view/ZhaiyiVisuals');
+    const { SibeierCopyVisuals } = read('view/SibeierCopyVisuals');
+    const { ZHAIYI } = read('config/ZhaiyiHeroConfig');
+    class Sprite {
+        graphics = { drawTriangles() { return {}; }, clear() {} };
+        pos(x, y) { this.x = x; this.y = y; }
+    }
+    global.Laya = { Sprite, Rectangle: class {} };
+    const layout = { worldY: y => y };
+    for (const heading of Object.keys(directions)) {
+        const nodes = new Map(), world = { addChild(child) { nodes.set(child.name, child); } };
+        const view = new ZhaiyiVisuals(world, art), twin = new SibeierCopyVisuals(world, art);
+        const actor = { direction: heading.toUpperCase(), position: { x: 360, y: 460 }, phase: 'sortie', walkDistance: 0 };
+        const battle = { tick: 0, heroReady: () => true, zhaiyi: actor };
+        const copy = { actor, id: ZHAIYI.actorId, until: 100 };
+        const root = 'hero_zhaiyi_' + (heading === 'left' ? 'right' : heading);
+        const clip = art.animation(root + '_attack');
+        assert.deepEqual(clip.frameStartSeconds, [0, .08, .17, .29, .36, .43]);
+        assert.equal(clip.contactFrame, 2);
+        const hit = Math.round(ZHAIYI.contactSeconds / RULE.step);
+        const end = Math.round(ZHAIYI.poseSeconds / RULE.step);
+        const expectedLift = [0, 0, 4.6, 12, 17.2, 18, 13.8, 7.5];
+        assert.equal(hit, expectedLift.length);
+        const draw = events => {
+            view.update(battle, layout, events, battle.tick / 48);
+            twin.update(copy, battle.tick, layout, []);
+        };
+        const seen = [];
+        for (let i = 0; i <= 24; i++) {
+            battle.tick = i;
+            actor.motion = i < end ? 'attack' : 'idle';
+            actor.motionSeconds = Math.min(i, end - 1) * RULE.step;
+            draw(i === hit ? [{ type: 'zhaiyiHit', hurt: [{}], at: actor.position, direction: actor.direction }] : []);
+            const id = view.body.frame;
+            draw([]); // 暂停止步时重绘，不能重播或移影。
+            for (const [body, shadow] of [[view.body, nodes.get('HeroShadow:zhaiyi')],
+                [nodes.get('SibeierDouble'), nodes.get('SibeierDoubleShadow')]]) {
+                assert.equal(body.frame, id);
+                assert.equal(body.scaleX < 0, heading === 'left');
+                assert.equal(shadow.x, 360);
+                assert.equal(shadow.y, 460);
+                assert(Math.abs((shadow.y - body.y) / body.scaleY - (expectedLift[i] ?? 0)) < 1e-6);
+            }
+            if (seen.at(-1) !== id) seen.push(id);
+            if (i === hit) assert.equal(id, clip.frameIds[clip.contactFrame]);
+        }
+        assert.deepEqual(seen, [...clip.frameIds, root + '_idle']);
+        Object.assign(actor, { motion: 'attack', motionSeconds: ZHAIYI.contactSeconds });
+        battle.tick = 40;
+        draw([]);
+        Object.assign(actor, { motion: 'walk', walkDistance: 2.1 });
+        battle.tick += end - hit;
+        draw([]);
+        assert.equal(view.body.frame, root + '_walk_2');
+        assert.equal(nodes.get('SibeierDouble').frame, view.body.frame);
+        twin.update(undefined, 100, layout, []);
+        assert(!nodes.get('SibeierDoubleShadow').visible);
+    }
 });

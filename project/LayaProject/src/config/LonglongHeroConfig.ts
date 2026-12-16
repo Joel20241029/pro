@@ -42,9 +42,17 @@ const DANCE_V2 = {
 } as const;
 
 /** 新夜位移校准。60 战斗单位/秒在常速下约为 144 地图单位/实秒，接近宋磊，影响追敌和到达预测。 */
-export const LONGLONG_DANCE = { ...DANCE_V2, rule: "LONGLONG_DANCE_V3", walkSpeed: 60 } as const;
+const DANCE_V3 = { ...DANCE_V2, rule: "LONGLONG_DANCE_V3", walkSpeed: 60 } as const;
+
+/** 新守夜保留 V3 的增益。每半秒舞池扩张至峰值时交替放出一枚音符，按发射时攻击力结算。
+ * 飞行短于一个节拍，五秒内最多十枚。常速秒数按本场舞蹈步数换算，暂停或加速不改变发数。 */
+export const LONGLONG_DANCE = {
+    ...DANCE_V3, rule: "LONGLONG_DANCE_V4",
+    trackingNote: { intervalSeconds: .5, flightSeconds: .35, damagePercent: 25 },
+} as const;
 
 export const LONGLONG_DANCE_RULES = {
-    [DANCE_V1.rule]: DANCE_V1, [DANCE_V2.rule]: DANCE_V2, [LONGLONG_DANCE.rule]: LONGLONG_DANCE,
+    [DANCE_V1.rule]: DANCE_V1, [DANCE_V2.rule]: DANCE_V2, [DANCE_V3.rule]: DANCE_V3,
+    [LONGLONG_DANCE.rule]: LONGLONG_DANCE,
 };
 export type LonglongDanceRule = keyof typeof LONGLONG_DANCE_RULES;

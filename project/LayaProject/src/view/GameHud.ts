@@ -28,6 +28,7 @@ import { XUYONG_EXPRESS as FEATURE_EXPRESS } from "../config/XuyongExpressConfig
 import { SIDE_FEATURES, TACTIC_UI } from "./config/TacticUiConfig";
 import { SHIELD_VISUAL } from "./config/ShieldVisualConfig";
 import { ACTIVITY_VISIT } from "./config/StarterGuideConfig";
+import type { Activity } from "./ActivityTip";
 interface WorldHudAnchors { towerAnchor(index: number): { x: number; y: number }; gateAnchor(): { x: number; y: number }; }
 /** 图标只占右侧炮塔外的窄空地，效果多时向下增加行。 */
 const NIGHT_EFFECTS = { width: 122, margin: 8, titleHeight: 28, cell: 38, rowHeight: 48, columns: 3, icon: 26 } as const;
@@ -44,6 +45,7 @@ export class GameHud {
     readonly node = new Laya.Sprite();
     private hp!: Laya.Text;
     private gateGauge: Laya.Sprite | null = null;
+    private drawnGate?: { node: Laya.Sprite; ratio: number; protectedGate: boolean };
     private gateShield: Laya.Sprite | null = null;
     private gateAnchorY = 0;
     private shieldCompact = false;
@@ -63,11 +65,13 @@ export class GameHud {
     private sideMenuBadge: Laya.Sprite | null = null;
     coinIcon: Laya.Sprite | null = null;
     readonly featureButtons: Laya.Sprite[] = [];
+    onActivityOpened?: (panel: Activity) => void;
     startButton: Laya.Sprite | null = null;
     tacticBadge: Laya.Sprite | null = null;
     constructor(private game: GameSession, private art: SpriteFrames, private ui: UiWidgets, private panels: GamePanels, private refresh: () => void) { }
     clear() {
         this.gateGauge = this.gateShield = null;
+        this.drawnGate = undefined;
         this.nightControls = null;
         this.nightStatus = null;
         this.burstHud = undefined;
@@ -220,7 +224,11 @@ export class GameHud {
                 const spec = onRight ? right : side;
                 const slot = onRight ? rightSlot++ : leftSlot++;
                 const b = this.sideButton(onRight ? rightColumn : column, entry.title, 0, slot * (spec.size + spec.gap),
-                    spec, entry.icon, entry.category, () => this.panels.open({ type: entry.panel }));
+                    spec, entry.icon, entry.category, () => {
+                        this.panels.open({ type: entry.panel });
+                        if (entry.category === "activity" && this.panels.current?.type === entry.panel)
+                            this.onActivityOpened?.(entry.panel);
+                    });
                 b.name = entry.name;
                 b.visible = FEATURE_WINS[entry.panel] === 0 || SIDE_FEATURES.indexOf(entry) < shownFeatures;
                 b.mouseEnabled = b.visible;
@@ -520,9 +528,12 @@ export class GameHud {
             this.gateGauge.visible = !fullDay;
             this.gateGauge.y = y - HUD.gate.barHeight;
             if (this.gateShield) { this.gateShield.visible = protectedGate; this.gateShield.y = this.hp.y; }
-            this.gateGauge.graphics.clear();
-            this.gateGauge.graphics.drawRect(0, 0, HUD.gate.barWidth, HUD.gate.barHeight, protectedGate ? shield.outline : C.outline);
-            this.gateGauge.graphics.drawRect(HUD.gate.barInset, HUD.gate.barInset, HUD.gate.fillWidth * ratio, HUD.gate.fillHeight, protectedGate ? shield.fill : ratio < HUD.gate.dangerRatio ? C.red : C.gold);
+            if (this.drawnGate?.node !== this.gateGauge || this.drawnGate.ratio !== ratio || this.drawnGate.protectedGate !== protectedGate) {
+                this.gateGauge.graphics.clear();
+                this.gateGauge.graphics.drawRect(0, 0, HUD.gate.barWidth, HUD.gate.barHeight, protectedGate ? shield.outline : C.outline);
+                this.gateGauge.graphics.drawRect(HUD.gate.barInset, HUD.gate.barInset, HUD.gate.fillWidth * ratio, HUD.gate.fillHeight, protectedGate ? shield.fill : ratio < HUD.gate.dangerRatio ? C.red : C.gold);
+                this.drawnGate = { node: this.gateGauge, ratio, protectedGate };
+            }
         }
     }
     private drawNightEffects() {

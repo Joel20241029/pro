@@ -60770,6 +60770,147 @@
         "fullCanvas": true,
         "tool": "Approved full-frame registration"
       }
+    },
+    {
+      "id": "fx_longlong_title",
+      "label": "龙龙全场跟拍",
+      "category": "effects",
+      "categoryLabel": "龙龙音符与热舞字效",
+      "path": "runtime/effects/fx_longlong_title.png",
+      "width": 268,
+      "height": 81,
+      "pivot": {
+        "x": 134,
+        "y": 40.5
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/music/sheet.png",
+      "sourceRect": {
+        "x": 52,
+        "y": 38,
+        "w": 1450,
+        "h": 440
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 1450,
+        "h": 440
+      },
+      "nineSlice": null,
+      "mapping": "longlong-music",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "contain",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "龙龙热舞头顶艺术字",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/longlong/music/sheet.png",
+        "sourceHash": "c38cc83a05b16c3ed0e9ca2bf5c0dfbf5d3506fc884f89fdf3b92f36e61b6175",
+        "tool": "ImageGen",
+        "cell": 0,
+        "masterRect": {
+          "x": 52,
+          "y": 38,
+          "w": 1450,
+          "h": 440
+        }
+      }
+    },
+    {
+      "id": "fx_longlong_violet",
+      "label": "龙龙紫音符",
+      "category": "effects",
+      "categoryLabel": "龙龙音符与热舞字效",
+      "path": "runtime/effects/fx_longlong_violet.png",
+      "width": 96,
+      "height": 88,
+      "pivot": {
+        "x": 27,
+        "y": 65
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/music/sheet.png",
+      "sourceRect": {
+        "x": 140,
+        "y": 571,
+        "w": 472,
+        "h": 432
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 472,
+        "h": 432
+      },
+      "nineSlice": null,
+      "mapping": "longlong-music",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "contain",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "龙龙热舞左侧追踪音符",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/longlong/music/sheet.png",
+        "sourceHash": "c38cc83a05b16c3ed0e9ca2bf5c0dfbf5d3506fc884f89fdf3b92f36e61b6175",
+        "tool": "ImageGen",
+        "cell": 1,
+        "masterRect": {
+          "x": 140,
+          "y": 571,
+          "w": 472,
+          "h": 432
+        }
+      }
+    },
+    {
+      "id": "fx_longlong_gold",
+      "label": "龙龙金音符",
+      "category": "effects",
+      "categoryLabel": "龙龙音符与热舞字效",
+      "path": "runtime/effects/fx_longlong_gold.png",
+      "width": 96,
+      "height": 88,
+      "pivot": {
+        "x": 27,
+        "y": 65
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/music/sheet.png",
+      "sourceRect": {
+        "x": 927,
+        "y": 571,
+        "w": 472,
+        "h": 432
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 472,
+        "h": 432
+      },
+      "nineSlice": null,
+      "mapping": "longlong-music",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "contain",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "龙龙普攻与热舞右侧追踪音符",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/longlong/music/sheet.png",
+        "sourceHash": "c38cc83a05b16c3ed0e9ca2bf5c0dfbf5d3506fc884f89fdf3b92f36e61b6175",
+        "tool": "ImageGen",
+        "cell": 2,
+        "masterRect": {
+          "x": 927,
+          "y": 571,
+          "w": 472,
+          "h": 432
+        }
+      }
     }
   ],
   "animations": {

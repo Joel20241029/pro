@@ -332,14 +332,14 @@ test('actor texture budgets preserve normalized pivots, animation cadence and st
   assert(Math.abs(frame.pivot.y/frame.sourceSize.h-source.pivot.y/source.height)<1e-12,id);
  }
  // 宋磊整帧 152×112，所有方向共用 96 像素的站姿，侧向出拳不缩小人物。
- const heroWidths={zhizhuo:119,delivery:119,songlei:152,zhaoliang:117,ernan:200,zhaiyi:190,erbai:220,xuchao:165,telang:165,mingbo:160};
+ const heroWidths={zhizhuo:119,delivery:119,songlei:152,zhaoliang:117,ernan:200,zhaiyi:152,erbai:220,xuchao:165,telang:165,mingbo:160};
  for(const source of recipe.assets){
   const actor=/^hero_([a-z]+)_/.exec(source.id)?.[1];
   if(!source.runtime||!heroWidths[actor])continue;
   // 双瓶旋转和侧向单瓶挥击共用宽画布，正面卸力也要保留瓶底以下的透明边。
   const wide=/^hero_zhizhuo_(spin_|right_attack_)/.test(source.id);
   const frame=packed[source.id],width=wide?170:heroWidths[actor];
-  if(actor==='zhizhuo'||actor==='songlei'){
+  if(actor==='zhizhuo'||actor==='songlei'||actor==='zhaiyi'){
    const visibleWidth=frame.rect[frame.rotated?'h':'w'];
    const visibleHeight=frame.rect[frame.rotated?'w':'h'];
    assert(frame.trimOffset.x>0&&frame.trimOffset.x+visibleWidth<frame.sourceSize.w,source.id);

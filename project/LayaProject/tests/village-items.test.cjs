@@ -4,7 +4,7 @@ const path = require('node:path');
 const read = name => require(path.join(process.env.DAIDAI_TEST_BUILD, name));
 const { SaveStore } = read('storage/SaveStore');
 const { VILLAGE_ITEM_KEYS: keys } = read('storage/VillageItemStorage');
-const { GUIDE_SAVE_KEY } = read('storage/VillageGuides');
+const { GUIDE_SAVE_KEY, VillageGuides } = read('storage/VillageGuides');
 const { GameSession } = read('game/GameSession');
 const { grantTestHero } = read('game/TestTools');
 const { createGame } = read('game/VillageRules');
@@ -32,6 +32,33 @@ function fixture() {
     const reopen = () => { const game = new GameSession(new SaveStore(port)); game.load(); return game; };
     return { values, fault, port, reopen };
 }
+test('guide snapshots share one synchronous read and never outlive a draw, write or owner change', () => {
+    const { port, fault, values } = fixture();
+    let owner = 'first', reads = 0;
+    const guides = new VillageGuides({ ...port, read: key => { reads++; return port.read(key); } }, () => owner);
+    guides.withSharedReads(() => {
+        assert.equal(guides.get('shop'), 0);
+        assert.equal(guides.get('claim'), 0);
+        assert.equal(reads, 1);
+        guides.mark('shop');
+        assert.equal(guides.get('shop'), 1);
+        fault.afterWrite = GUIDE_SAVE_KEY;
+        assert.throws(() => guides.mark('claim'), /uncertain/);
+        assert.equal(guides.get('claim'), 1);
+        owner = 'second';
+        assert.throws(() => guides.get('claim'), /引导进度/);
+        values.delete(GUIDE_SAVE_KEY);
+        assert.equal(guides.get('claim'), 0);
+    });
+    assert.throws(() => guides.withSharedReads(() => {
+        guides.get('claim');
+        guides.withSharedReads(() => { throw Error('draw interrupted'); });
+    }), /interrupted/);
+    const before = reads;
+    guides.get('claim');
+    guides.get('claim');
+    assert.equal(reads, before + 2);
+});
 function populate(game) {
     game.villageItems.saveItems({ gate_kit: 2, food_bag: 3 });
     game.saves.port.write(keys.shop, JSON.stringify({ version:1, villageId:game.saves.villageId, guideSeen:true }));

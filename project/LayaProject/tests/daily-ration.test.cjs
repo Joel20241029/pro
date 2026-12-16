@@ -161,6 +161,8 @@ test('521 waits for unlock and a committed village gift, then records one exposu
     assert.equal(game.takeDaily521Exposure(), false);
     game.resume('CHOICE');
     assert.equal(game.takeDaily521Exposure(), true);
+    assert(game.daily521Shown('2026-11-11'));
+    assert(!game.daily521Shown('2026-11-12'));
     assert.equal(game.takeDaily521Exposure(), false);
     assert.equal(game.state.coins, state.coins);
     assert.equal(game.state.laohu521, undefined);
@@ -169,6 +171,7 @@ test('521 waits for unlock and a committed village gift, then records one exposu
     again.load(); again.enter();
     again.state.legacy.bestNight = LAOHU521.unlockWaves;
     assert.equal(again.takeDaily521Exposure(), false);
+    assert(again.daily521Shown('2026-11-11'));
 
     f.day('2026-11-12'); game.show();
     f.fail('before-write'); game.claimDailyRation();

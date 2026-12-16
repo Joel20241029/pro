@@ -49,6 +49,9 @@ export function validateSpriteStage(content: {
         const songleiStrike = clip.id.startsWith("hero_songlei_") && clip.id.endsWith("_single_attack");
         if (loaded.clips.has(clip.id) || !Number.isFinite(clip.fps) || clip.fps <= 0 || clip.frameIds.length < 2 ||
             (songleiStrike && (!starts || clip.contactFrame !== 1 || clip.frameIds.length !== 4)) ||
+            // 翟毅前两格起跳，第三格落地，三格收招。两种演员均按同一组非等时分界选帧。
+            (clip.id.startsWith("hero_zhaiyi_") && clip.id.endsWith("_attack") &&
+                (!starts || clip.contactFrame !== 2 || clip.frameIds.length !== 6)) ||
             (starts !== undefined && (!Array.isArray(starts) || starts.length !== clip.frameIds.length || starts[0] !== 0 ||
                 starts.some((t, i) => !Number.isFinite(t) || t >= clip.frameIds.length / clip.fps || i > 0 && t <= starts[i - 1]))) ||
             !clip.frameIds.every(id => created.has(id)) || !created.has(clip.restFrame) || !clip.canvas ||

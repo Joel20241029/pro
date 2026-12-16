@@ -228,6 +228,50 @@ test('legacy saves may omit daily data; malformed rewards, dates and duplicate t
     }
 });
 
+test('starting a night finishes only the remaining forecast steps and preserves the complete snapshot', () => {
+    const s = village();
+    const f = savedSession(s), game = f.open(), expected = clone(game.state);
+    const step = BattleSimulation.prototype.step;
+    let steps = 0;
+    BattleSimulation.prototype.step = function (...args) { steps++; return step.apply(this, args); };
+    try {
+        prepareDailyTasks(expected, today);
+        const total = steps;
+        applyCommand(expected, { type: 'NIGHT' });
+        steps = 0;
+        game.update(.05);
+        assert(steps > 0 && steps < total);
+        game.command({ type: 'NIGHT' });
+        assert.equal(game.error, '');
+        assert.equal(steps, total);
+        assert.deepEqual(game.state, expected);
+        assert.deepEqual(f.open().state, expected);
+    } finally {
+        BattleSimulation.prototype.step = step;
+    }
+});
+
+test('rejected actions do not lose the pending daily tasks or credit the rejected action', () => {
+    const f = savedSession(village()), game = f.open(), expected = clone(game.state);
+    prepareDailyTasks(expected, today);
+    game.update(.05);
+    game.command({ type: 'UPGRADE', index: -1 });
+    assert.match(game.error, /尚未建塔/);
+    assert.equal(game.state.dailyTasks, undefined);
+    advanceToTaskDate(game, today);
+    assert.deepEqual(f.open().state.dailyTasks, expected.dailyTasks);
+});
+
+test('a command after midnight discards an in-flight forecast from the previous date', () => {
+    const f = savedSession(village()), game = f.open(), expected = clone(game.state);
+    game.update(.05);
+    f.next();
+    prepareDailyTasks(expected, tomorrow);
+    game.command({ type: 'NIGHT' });
+    assert.equal(game.error, '');
+    assert.deepEqual(game.state.dailyTasks, expected.dailyTasks);
+});
+
 test('a long win recap saves and reloads before any new-date task forecast runs', () => {
     const state = createGame(42);
     prepareTestOpening(state);

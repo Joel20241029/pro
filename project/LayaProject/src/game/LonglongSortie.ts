@@ -13,7 +13,9 @@ import { SeededRandom } from "./SeededRandom";
 
 type LonglongAttack = { start: number; release: number; finish: number; seq: number; aim: RoadPoint; damage?: number };
 export type LonglongNote = { origin: RoadPoint; aim: RoadPoint; direction: WalkDirection; seq: number; thrown: number; contact: number; damage?: number };
-export type LonglongHit = { type: "longlongHit"; at: RoadPoint; hurt: Enemy[]; tick: number };
+/** 舞步音符不占用普通投掷。锁定序号与出手伤害，aim 每步更新为该怪物当前的脚点。 */
+type DanceNote = { seq: number; origin: RoadPoint; aim: RoadPoint; thrown: number; contact: number; damage: number; side: -1 | 1 };
+export type LonglongHit = { type: "longlongHit"; at: RoadPoint; hurt: Enemy[]; tick: number; danceSide?: -1 | 1 };
 
 const ticks = (seconds: number) => Math.round(seconds / RULE.step);
 const distance = (a: RoadPoint, b: RoadPoint) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -33,6 +35,7 @@ export class LonglongSortie implements FieldActor {
     motion: "idle" | "walk" | "attack" | "dance" = "idle";
     motionSeconds = 0;
     note: LonglongNote | null = null;
+    danceNote: DanceNote | null = null;
     private attack: LonglongAttack | null = null;
     private readonly random: SeededRandom;
 
@@ -45,6 +48,9 @@ export class LonglongSortie implements FieldActor {
     fieldImpactDelay() { return (ticks(C.note.windup) + ticks(C.note.flight)) * RULE.step; }
     fieldBusy(tick: number) { return this.dance.active(tick) || !!this.attack && tick < this.attack.finish; }
     fieldContact(tick: number): FieldContact | undefined {
+        // 追踪弹没有固定落点，调度器按目标序号预留伤害，避免把移动中的敌人误判为脱靶。
+        if (this.danceNote && tick <= this.danceNote.contact)
+            return { seq: this.danceNote.seq, tick: this.danceNote.contact, damage: this.danceNote.damage };
         if (this.note && tick <= this.note.contact)
             return { seq: this.note.seq, tick: this.note.contact, point: this.note.aim, range: C.note.contactRadius, damage: this.note.damage ?? this.damage };
         if (this.attack && tick < this.attack.release)
@@ -59,8 +65,45 @@ export class LonglongSortie implements FieldActor {
             point: this.attack.aim, range: C.note.contactRadius, damage: this.attack.damage ?? this.damage };
     }
 
+    private advanceDanceNote(tick: number, targets: readonly HeroTarget[], order: FieldOrder): LonglongHit | null {
+        const beat = this.dance.beat;
+        if (!beat || this.basicOnly) return null;
+        // 离手后独立结算，目标死亡、被抬走或退出可攻击列表时消散，不能转打或再次抽舞蹈。
+        const note = this.danceNote;
+        if (note) {
+            const target = targets.find(t => t.enemy.seq === note.seq && live(t, tick));
+            if (target && tick < note.contact) {
+                note.aim = target.at;
+                return null;
+            }
+            this.danceNote = null;
+            if (target) {
+                target.enemy.hp -= note.damage;
+                return { type: "longlongHit", at: target.at, hurt: [{ ...target.enemy }], tick, danceSide: note.side };
+            }
+        }
+        if (order.charmed || order.returningFromTeleport || !this.dance.active(tick)) return null;
+        const elapsed = tick - this.dance.startsAt - beat.first;
+        if (elapsed < 0 || elapsed % beat.interval !== 0) return null;
+        const boost = this.teamBoost?.at(tick) ?? this.dance.at(tick);
+        const range = C.note.range * boost.range;
+        let selected: HeroTarget | undefined;
+        for (const target of targets) {
+            if (!live(target, tick) || distance(this.position, target.at) > range) continue;
+            const enemy = target.enemy;
+            if (!selected || enemy.progress > selected.enemy.progress ||
+                (enemy.progress === selected.enemy.progress && enemy.seq < selected.enemy.seq)) selected = target;
+        }
+        if (selected) this.danceNote = {
+            seq: selected.enemy.seq, origin: { ...this.position }, aim: selected.at, thrown: tick, contact: tick + beat.flight,
+            damage: Math.floor(boostedHeroDamage(this.damage, boost) * beat.damagePercent / 100),
+            side: elapsed / beat.interval % 2 === 0 ? -1 : 1,
+        };
+        return null;
+    }
+
     advance(tick: number, targets: readonly HeroTarget[], order: FieldOrder): LonglongHit | null {
-        let event: LonglongHit | null = null;
+        let event = this.advanceDanceNote(tick, targets, order);
         if (this.note && tick >= this.note.contact) {
             const note = this.note;
             this.note = null;

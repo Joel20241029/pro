@@ -87,8 +87,8 @@ test("recruitment opens at 24 wins and current nights freeze the Longlong rule w
     }
 });
 
-test("a landed note rolls once, dancing disallows new attacks, the first post-dance note can start a second window", () => {
-    const dance = new HeroDance(154);
+test("V3 旧夜舞中停投，舞后首次普攻可再次触发热舞", () => {
+    const dance = new HeroDance(240, "LONGLONG_DANCE_V3");
     const hero = new LonglongSortie(C.damage, roadFor(), dance, 41, 25, 1);
     Object.assign(hero.position, origin);
     const target = near(1, 130);
@@ -96,7 +96,7 @@ test("a landed note rolls once, dancing disallows new attacks, the first post-da
     hero.random.range = () => rolls.shift();
     const hits = [];
     let firstDance, secondDance;
-    for (let tick = 0; tick < 300; tick++) {
+    for (let tick = 0; tick < 380; tick++) {
         const hit = hero.advance(tick, [target], order(target));
         if (hit) hits.push(tick);
         if (dance.active(tick)) {
@@ -111,6 +111,76 @@ test("a landed note rolls once, dancing disallows new attacks, the first post-da
     assert.equal(secondDance, firstDance + dance.duration + Math.round(C.note.windup / RULE.step) + Math.round(C.note.flight / RULE.step) + 1);
     assert.equal(rolls.length, 0);
     assert.equal(target.enemy.hp, target.enemy.maxHp - 3 * C.damage);
+});
+
+test("热舞十拍交替追踪最接近村门的可攻击目标，追出射程后仍按出手伤害命中，不续舞", () => {
+    const battle = new BattleSimulation(night([C.actorId]));
+    const hero = battle.longlong, dance = hero.dance;
+    assert.equal(dance.duration, 240);
+    dance.startAfterHit(0);
+    Object.assign(hero.position, origin);
+    const back = near(1, 70), front = near(2, 250), tied = near(3, 160), far = near(4, 300);
+    front.enemy.progress = tied.enemy.progress = 200;
+    far.enemy.progress = 300;
+    const targets = [far, back, tied, front];
+    hero.random.range = () => assert.fail("舞步不抽取普通攻击的触发概率");
+    const releases = [], hits = [];
+    for (let tick = 1; tick <= dance.duration; tick++) {
+        front.at = { x: origin.x, y: origin.y - (hero.danceNote ? 310 + tick : 250) };
+        const hit = hero.advance(tick, targets, order(back));
+        assert.equal(hero.motion, "dance");
+        assert.equal(hero.note, null);
+        const note = hero.danceNote;
+        if (note) {
+            assert.deepEqual(note.aim, front.at);
+            assert.deepEqual(hero.fieldContact(tick), { seq: 2, tick: note.contact, damage: 27 });
+            if (note.thrown === tick) releases.push([tick, note.side]);
+        }
+        if (hit) {
+            assert.equal(hit.hurt[0].seq, 2);
+            assert.deepEqual(hit.at, front.at);
+            hits.push([hit.tick, hit.danceSide]);
+        }
+    }
+    assert.deepEqual(releases, Array.from({ length: 10 }, (_, i) => [7 + 24 * i, i % 2 ? 1 : -1]));
+    assert.deepEqual(hits, releases.map(([tick, side]) => [tick + 17, side]));
+    assert.equal(front.enemy.hp, 10000 - 270);
+    assert.equal(dance.endsAt, 241);
+    assert.equal(hero.danceNote, null);
+});
+
+test("舞步锁定发射时的加成，失去目标不转火、空拍不补发，分身不能射出舞步音符", () => {
+    const dance = new HeroDance(240);
+    dance.startAfterHit(0);
+    const hero = new LonglongSortie(C.damage, roadFor(), dance, 41, 25, 1);
+    Object.assign(hero.position, origin);
+    const a = near(1, 100), b = near(2, 80);
+    const advance = (tick, targets, flags) => hero.advance(tick, targets, { ...order(a), ...flags });
+    hero.teamBoost = { at: tick => ({ ...dance.at(tick), attackAuraBonusPercent: tick === 7 ? 10 : 0 }) };
+    advance(7, [a, b]);
+    assert.equal(hero.danceNote.damage, 29);
+    assert.equal(advance(24, [a, b], { charmed: true }).hurt[0].hp, 10000 - 29);
+    advance(31, [a, b]);
+    a.enemy.zhaoLift = { until: 60 };
+    advance(32, [a, b]);
+    assert.equal(hero.danceNote, null);
+    assert.equal(advance(48, [a, b]), null);
+    advance(55, [a, b]);
+    assert.equal(hero.danceNote.seq, 2);
+    b.enemy.hp = 0;
+    advance(56, [a, b]);
+    assert.equal(hero.danceNote, null);
+    advance(79, []);
+    advance(80, [a]);
+    assert.equal(hero.danceNote, null);
+    advance(103, [a], { charmed: true });
+    assert.equal(hero.danceNote, null);
+    advance(127, [a], { returningFromTeleport: true });
+    assert.equal(hero.danceNote, null);
+    hero.basicOnly = true;
+    advance(151, [a]);
+    assert.equal(hero.danceNote, null);
+    assert.equal(a.enemy.hp, 10000 - 29);
 });
 
 test("missed and already dead targets never roll the dance", () => {

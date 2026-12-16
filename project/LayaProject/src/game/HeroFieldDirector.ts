@@ -188,14 +188,18 @@ export class HeroFieldDirector {
             Number(b.gateDamage >= frame.gate) - Number(a.gateDamage >= frame.gate) || a.gateTick - b.gateTick ||
             b.gateDamage - a.gateDamage || a.target.enemy.seq - b.target.enemy.seq;
         urgent.sort(dangerOrder);
-        const urgency = urgent.slice(0, HERO_FIELD.candidates).map(t => `${t.target.enemy.seq}/${Number(t.gateDamage >= frame.gate)}`).join(",");
+        let urgency = "";
+        for (let i = 0; i < urgent.length && i < HERO_FIELD.candidates; i++) {
+            const threat = urgent[i];
+            urgency += `${i ? "," : ""}${threat.target.enemy.seq}/${Number(threat.gateDamage >= frame.gate)}`;
+        }
         const active = this.members.filter(m => m.phase === "active" && !m.actor.fieldPatrolAt && !this.charmed(m.id) && !m.actor.fieldBusy(tick));
         const availability = active.map(m => m.id).join(",");
         const dancing = this.dance?.active(tick) === true;
         const changed = this.skillTactics && (totemChanged || supportChanged || frame.playerChanged || this.tactics?.damage.elapsed(tick) || frame.tacticStamp !== this.tacticStamp || this.protectedThrough !== frame.protectedThrough ||
             Math.max(tick, this.thawAt) !== frame.thawAt);
         if (!changed && dancing === this.dancing && tick < this.nextPlan && this.urgency === urgency && this.availability === availability &&
-            [...this.intents.values()].every(intent => this.threats.has(intent.seq))) {
+            this.intentsStillValid()) {
             this.tactics?.refresh(tick, this.threats);
             return;
         }
@@ -613,6 +617,10 @@ export class HeroFieldDirector {
         }
     }
 
+    private intentsStillValid() {
+        for (const intent of this.intents.values()) if (!this.threats.has(intent.seq)) return false;
+        return true;
+    }
     private assign(member: Member, intent: Intent, tick: number) {
         this.intents.set(member.id, intent);
         member.lastTaskAt = tick;

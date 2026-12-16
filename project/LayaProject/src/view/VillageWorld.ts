@@ -813,10 +813,8 @@ export class VillageWorld {
             const leaving = this.specialRetreat;
             const living = presentation.outcome && !leaving ? presentation.enemies.filter(enemy =>
                 this.feedback.patrolImpactAge(enemy.seq) !== undefined || this.feedback.blastScatter(enemy.seq, this.layout)) : presentation.enemies;
-            const visibleEnemies = [...living.map(enemy => ({ enemy, mindTime })),
-                ...Array.from(this.feedback.deaths.values(), ({ enemy }) => ({ enemy, mindTime: undefined as number | undefined }))];
-            this.reserveEnemies(visibleEnemies.length);
-            visibleEnemies.forEach(({ enemy: e, mindTime }, i) => {
+            this.reserveEnemies(living.length + this.feedback.deaths.size);
+            const drawEnemy = (e: Enemy, i: number, mindTime?: number) => {
                 const n = this.enemies[i], fleeing = leaving && e.hp > 0;
                 const at = fleeing ? enemyPoint({ ...e, progress: Math.max(0, e.progress - this.retreatAge * presentation.road.length) }) : enemyPoint(e);
                 const size = enemyDisplayScale(e, presentation.special?.id);
@@ -825,7 +823,7 @@ export class VillageWorld {
                     ? 32*Math.sin(Math.PI*(presentation.tick-e.born)/specialTicks(.32)) : 0;
                 const screen = projectBattlePoint(this.layout, at), y = screen.y;
                 const verticalScale = this.layout.worldY(at.y + 1) - y;
-                const ahead = enemyPoint({ ...e, progress: e.progress + 1 });
+                const ahead = enemyPoint({ seq: e.seq, kind: e.kind, progress: e.progress + 1, roadLane: e.roadLane, roadVersion: e.roadVersion });
                 const mirror = !e.floatface && !e.tractor && this.art.enemyMirror(e.kind, battleScreenX(this.layout, ahead.x, ahead.y) - screen.x);
                 const scatter = this.feedback.blastScatter(e.seq, this.layout);
                 const scatterAir = scatter?.air;
@@ -874,7 +872,11 @@ export class VillageWorld {
                 }
                 const held = toss && !presentation.outcome && this.nanlouVisuals.hold(e, toss, n);
                 if (held) depth.push(held);
-            });
+            };
+            // 沿用活怪在前、死亡动画在后的池位与绘制顺序，死亡动画不带控场时间。
+            let index = 0;
+            for (const enemy of living) drawEnemy(enemy, index++, mindTime);
+            for (const death of this.feedback.deaths.values()) drawEnemy(death.enemy, index++);
             if (groupHeads) {
                 // 自下而上错开邻标，位移不超过一枚图标，避免把图标抬到另一只怪的头上。
                 groupHeads.sort((a, b) => b.y - a.y);

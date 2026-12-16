@@ -191,6 +191,7 @@ test('Zhaiyi stench reuses one foot puff without moving the weakness head mark',
 test('Zhaiyi places one shared ground texture on the battle clock and clears it after the battle', () => {
     const { ZhaiyiVisuals } = read('view/ZhaiyiVisuals');
     const world = new Sprite(), art = {
+        widthForVisibleHeight: (_, height) => height * 152 / 95,
         ready: () => true, get: shadowTexture, applyFrame() {},
         animation: () => ({ stridePixels: 78, canvas: { w: 200 }, frameIds: ['walk'], restFrame: 'idle' }),
         contentBounds: () => ({ rect: {w: 110}, pivot: { x: 100, y: 160 }, sourceSize: { w: 200 }, groundContact: { x: 100, y: 160 } }),

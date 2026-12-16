@@ -20,7 +20,7 @@ import { XUYONG_EXPRESS } from "../config/XuyongExpressConfig";
 import { MengzhaoyiSortie, type MengzhaoyiHit } from "./MengzhaoyiSortie";
 import { isMingboCoinRule, MINGBO } from "../config/MingboHeroConfig";
 import { MingboSortie, type MingboHit } from "./MingboSortie";
-import { ZHOUBO, ZHOUBO_DEMON, ZHOUBO_DEMON_RULES, ZHOUBO_TRANSFORM_TRIAL_CHANCE } from "../config/ZhouboHeroConfig";
+import { ZHOUBO, ZHOUBO_DEMON_RULES, ZHOUBO_TRANSFORM_TRIAL_CHANCE } from "../config/ZhouboHeroConfig";
 import { ZhouboSortie, type ZhouboHit, type ZhouboBurn } from "./ZhouboSortie";
 import { LONGLONG, LONGLONG_DANCE_RULES } from "../config/LonglongHeroConfig";
 import { BASE_HERO_COMBAT, HeroDance, type HeroAttackBoostSource } from "./HeroDance";
@@ -420,7 +420,7 @@ export class BattleSimulation {
                 (damage, copy) => new ZhouboSortie(damage, this.road, state.rng.world, state.day,
                 this.normalPace, uniformWalkSpeed ?? HERO.steadyMovement.walk * NIGHT_PACE.movementBasis / this.normalPace,
                 ZHOUBO_DEMON_RULES[zhouboRule!], copy ? undefined : this.dance ?? undefined,
-                zhouboTransformTrial ? ZHOUBO_TRANSFORM_TRIAL_CHANCE : ZHOUBO_DEMON.chancePercent)) : null;
+                zhouboTransformTrial ? ZHOUBO_TRANSFORM_TRIAL_CHANCE : undefined)) : null;
         if (hasHero(MAGUOCHENG.actorId) && ((!night.maguochengCombat || !Object.prototype.hasOwnProperty.call(MAGUOCHENG_SLAM_RULES, night.maguochengCombat)) ||
             night.heroFieldRules !== HERO_FIELD.skillTacticsRules || !night.heroAttack?.[MAGUOCHENG.actorId] ||
             uniformWalkSpeed === undefined)) throw new Error("缺少马国成战前快照");
@@ -465,7 +465,8 @@ export class BattleSimulation {
                 if (actor) actor.teamBoost = teamBoost;
             }
             if (this.xuchao) this.xuchao.summonFieldActor.teamBoost = teamBoost;
-            if (this.longlong && zhoubo?.advanceSupport) this.longlong.teamBoost = teamBoost;
+            // 追踪音符也要吃到本轮舞蹈伤害。先接入一次，再叠加图腾、空投和祈祷。
+            if (this.longlong && (zhoubo?.advanceSupport || this.longlong.dance.beat)) this.longlong.teamBoost = teamBoost;
         }
         if (this.mengzhaoyi) {
             this.mengzhaoyi.teamBoost = teamBoost;
@@ -975,7 +976,8 @@ export class BattleSimulation {
             this.spawn(q.kind, q.progress, q.appearanceSeed, q.lane, q.generation, q.copter);
         }
         this.nanlouToss?.land(this.tick, flight => this.spawn(BUTTON_RABBIT_KIND, flight.progress, flight.seed, flight.lane));
-        const existingSlow = new Set(this.enemies.filter(e => e.slowTicks > 0).map(e => e.seq));
+        const existingSlow = new Set<number>();
+        for (const e of this.enemies) if (e.slowTicks > 0) existingSlow.add(e.seq);
         const refreshed = new Set<number>();
         const special = this.special;
         special?.prepare(this.tick, this.enemies);
@@ -1195,18 +1197,19 @@ export class BattleSimulation {
             }
             if (!tower.kind)
                 continue;
-            const distance = (e: Enemy) => { const pos = enemyPoint(e); return Math.hypot(pos.x - at.x, pos.y - at.y); };
             const stats = towerStats(this.base, tower.kind, tower.level);
             const speed = this.towerChargeSpeed(at, this.tick);
             this.charge[i] += RULE.step * speed / stats.interval;
+            // 未充满时，无目标分支的封顶也不会改变充能。只有能开火的塔才需要测距和排序。
+            if (this.charge[i] < 1)
+                continue;
+            const distance = (e: Enemy) => { const pos = enemyPoint(e); return Math.hypot(pos.x - at.x, pos.y - at.y); };
             const range = stats.range;
             const candidates = this.enemies.filter(e => this.canHitEnemy(e) && distance(e) <= range).sort((a, b) => b.progress - a.progress || a.seq - b.seq);
             if (!candidates.length) {
                 this.charge[i] = Math.min(1, this.charge[i]);
                 continue;
             }
-            if (this.charge[i] < 1)
-                continue;
             this.charge[i] -= 1;
             this.volleys++;
             const taunt = this.snailTauntAt(i);

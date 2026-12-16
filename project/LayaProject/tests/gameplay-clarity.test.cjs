@@ -816,6 +816,110 @@ test('night preparation opens enemy details and returns from spin training',()=>
     assert.equal(view.current, panel);
 });
 
+test('彩蛋按展示数量缩放并整组居中，全部到位后依次破壳', t => {
+    const previous = Laya.timer, Base = Laya.Sprite;
+    t.after(() => { Laya.timer = previous; Laya.Sprite = Base; });
+    Laya.timer = { frameLoop() {}, clearAll() {} };
+    Laya.Sprite = class extends Base {
+        constructor() {
+            super();
+            this.graphics.drawEllipse = (x, y, rx, ry) => { if (!x && !y) this.radius = ry; };
+            this.graphics.drawRoundRect = (x, y, w, h) => { this.card ??= { w, h }; };
+        }
+    };
+    const patterns = [[1], [2], [3], [2, 2], [3, 2], [3, 3], [4, 3], [4, 4], [3, 3, 3], [5, 5]];
+    const near = (a, b) => assert(Math.abs(a - b) < 1e-6, a + ' vs ' + b);
+    for (const available of [1190, 650]) {
+        let lastRadius = Infinity, lastCard = Infinity;
+        for (const pattern of patterns) {
+            const n = pattern.reduce((a, b) => a + b);
+            const { game } = session(), view = panelView(game);
+            view.ui.image = imageNode;
+            view.layout.safeBottom = view.layout.safeTop + available;
+            // 首抽每种奖励只展示一次。普通连抽展开重复卡，额外数量仅用于验证排布。
+            if (n === 3) game.command({ type: 'DRAW_CARDS', size: 1, starter: true, previousSerial: 0 });
+            else game.state.lastCardDraw = { serial: 1, starter: false, size: n === 1 ? 1 : n <= 5 ? 5 : 10,
+                entries: [{ id: 'Hero:zhizhuo', count: n }] };
+            view.open({ type: 'heroDraw', heroDrawMotion: { after: 0 } });
+            const stage = view.box.getChildByName('HeroEggStage');
+            const eggs = n === 1 ? [stage.egg] : stage.eggs.map(e => e.node);
+            const cards = n === 1 ? [stage.portrait] : stage.eggs.map(e => e.card);
+            const delay = Math.floor((n - 1) / 5) * 310 + (n - 1) % 5 * 47;
+            const crack = n === 1 ? 1860 : 1160 + delay + 450 + 240;
+            assert.equal(stage.end, n > 5 ? 3520 : 2800);
+            for (const ms of [crack - 240, crack - 1]) {
+                stage.frame(ms);
+                assert(eggs.every(egg => egg.visible) && cards.every(card => !card.visible));
+                near(eggs[0].y + eggs.at(-1).y, stage.height);
+                let offset = 0;
+                for (const length of pattern) {
+                    const row = eggs.slice(offset, offset + length);
+                    near(row[0].x + row.at(-1).x, stage.width);
+                    for (const egg of row) near(egg.y, row[0].y);
+                    offset += length;
+                }
+            }
+            assert(eggs[0].radius < lastRadius);
+            lastRadius = eggs[0].radius;
+            stage.frame(crack);
+            assert(!eggs[0].visible && eggs.slice(1).every(egg => egg.visible));
+            stage.frame(stage.end - 1);
+            assert(cards.every(card => card.visible));
+            const width = cards[0].card.w * cards[0].scaleX;
+            assert(width < lastCard);
+            lastCard = width;
+            for (const [i, card] of cards.entries()) {
+                near(card.x, eggs[i].x);
+                if (n > 1) near(card.y, eggs[i].y);
+                const half = card.card.h * card.scaleY / 2;
+                assert(card.x > width / 2 && card.x < stage.width - width / 2);
+                assert(card.y > half && card.y < stage.height - half);
+                for (const next of cards.slice(i + 1))
+                    assert(Math.abs(next.x - card.x) >= width || Math.abs(next.y - card.y) >= half * 2);
+            }
+        }
+    }
+});
+
+
+test('五连与十连按首颗破壳播放一次音效，重绘不重播，跳过不影响到账', t => {
+    let time = 0, render;
+    const previous = Laya.timer;
+    t.after(() => { Laya.timer = previous; });
+    Laya.timer = { frameLoop(frames, target, update) { render = update; }, clearAll() {} };
+    t.mock.method(Date, 'now', () => time);
+    for (const [size, crack, end] of [[5, 2038, 2800], [10, 2348, 3520]]) {
+        const { game } = session(), view = panelView(game), cues = [];
+        view.ui.image = imageNode;
+        view.heroDrawSound = cue => cues.push(cue);
+        prepareTestOpening(game.state);
+        game.state.coins = 1000;
+        game.command({ type: 'DRAW_CARDS', size, starter: false, previousSerial: 0 });
+        const receipt = canonical(game.state.lastCardDraw);
+        const panel = { type: 'heroDraw', heroDrawMotion: { after: 0 } };
+        const start = time;
+        view.open(panel);
+        const step = ms => { time = start + ms; render(); };
+        step(350); step(1160); step(crack - 1);
+        assert.deepEqual(cues, ['flush', 'pop']);
+        view.refresh();
+        step(crack); view.refresh(); step(crack + 1);
+        assert.deepEqual(cues, ['flush', 'pop', 'reveal']);
+        if (size === 5) {
+            step(end - 1);
+            assert(view.box.getChildByName('HeroEggStage'));
+            step(end);
+        } else {
+            view.box.getChildByName('HeroDrawSkip').event('click', {});
+            assert.equal(cues.at(-1), null);
+        }
+        assert.equal(panel.heroDrawMotion, undefined);
+        assert(view.box.getChildByName('HeroDrawReceipt'));
+        assert.equal(canonical(game.state.lastCardDraw), receipt);
+    }
+});
+
+
 test('synthesis reveals hero identity and the first trial reveals skills and stats', () => {
     const { game } = session(), view = panelView(game); view.ui.image = imageNode;
     const hero = 'Hero:zhizhuo';

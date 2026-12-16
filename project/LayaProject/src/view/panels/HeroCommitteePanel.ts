@@ -195,21 +195,26 @@ const ROSTER: readonly RosterEntry[] = [
         describe: (s, attack) => {
             const dance = LONGLONG_DANCE_RULES[s.night?.longlongDance ?? LONGLONG_DANCE.rule];
             return [
-                `投音符，单发伤害 ${amount(attack ?? LONGLONG.damage)}。命中有 ${dance.chance}% 概率触发「${dance.name}」，热舞 ${dance.seconds} 秒。`,
-                `全队普攻和技能范围 +${Math.round((dance.range - 1) * 100)}%，伤害 +${Math.round((dance.damage - 1) * 100)}%，攻速 +${Math.round((dance.attackSpeed - 1) * 100)}%。`,
-                `全场怪物减速 ${Math.round(dance.enemySlow * 100)}%。舞中停投，舞后下一击即可再触发。`
+                `投音符，单发伤害 ${amount(attack ?? LONGLONG.damage)}。`,
+                `命中有 ${dance.chance}% 概率触发「${dance.name}」，热舞 ${dance.seconds} 秒。`,
+                `全队范围+${Math.round((dance.range - 1) * 100)}%、伤害+${Math.round((dance.damage - 1) * 100)}%、攻速+${Math.round((dance.attackSpeed - 1) * 100)}%。`,
+                `全场怪物减速 ${Math.round(dance.enemySlow * 100)}%。`,
+                "trackingNote" in dance
+                    ? `每 ${dance.trackingNote.intervalSeconds} 秒发出一枚音符，优先追踪靠近村门的怪物。\n每枚造成发射时攻击力 ${dance.trackingNote.damagePercent}% 的伤害。`
+                    : "舞中停投，舞后下一击即可再触发。"
             ].join("\n");
         }, lore: LONGLONG.lore },
     { id: ZHOUBO.actorId, name: ZHOUBO.name, spritePrefix: ZHOUBO.spritePrefix, skill: ZHOUBO_DEMON.name,
         describe: (s, attack) => {
-            const { shotPermille, burnPermille, attackAuraBonusPercent } = zhouboRules(s);
+            const { shotPermille, burnPermille, attackAuraBonusPercent, chancePercent } = zhouboRules(s);
             const power = attack ?? ZHOUBO.damage;
             return [
                 ...(attackAuraBonusPercent ? [`登场后至变身前，全图友方攻击伤害 +${attackAuraBonusPercent}%。`, "作用于英雄、召唤同伴和防御塔。"] : []),
-                `每秒有 ${ZHOUBO_DEMON.chancePercent}% 概率变身，持续到本场结束。`,
+                `每秒有 ${chancePercent}% 概率变身，持续到本场结束。`,
                 shotPermille ? `暗影球命中时，普通怪扣 ${zhouboShotPercent(shotPermille.common, power)}、首领扣 ${zhouboShotPercent(shotPermille.boss, power)} 最大生命。`
                     : `恶魔双手发射暗影球，落点周围的怪物均受 ${amount(power)} 点伤害。`,
-                `变身期间全场灼烧，每秒扣普通怪 ${burnPermille.common / 10}%、首领 ${burnPermille.boss / 10}% 最大生命。`
+                `变身后每秒灼烧全场，按最大生命扣血。`,
+                `普通怪 ${burnPermille.common / 10}%，首领 ${burnPermille.boss / 10}%。`
             ].join("\n");
         }, lore: ZHOUBO.lore },
     { id: MINGBO.actorId, name: MINGBO.name, spritePrefix: MINGBO.spritePrefix, skill: MINGBO.attackName,

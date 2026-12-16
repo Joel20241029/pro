@@ -1288,16 +1288,16 @@
       "category": "characters",
       "mapping": "zhaiyi",
       "canvas": {
-        "w": 190,
-        "h": 152
+        "w": 152,
+        "h": 126
       },
       "pivot": {
-        "x": 95,
-        "y": 131.1
+        "x": 76,
+        "y": 113
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "clock": "presentation",
-      "stridePixels": 39.9
+      "stridePixels": 21
     },
     {
       "id": "hero_zhaiyi_down_attack",
@@ -1305,25 +1305,35 @@
         "hero_zhaiyi_down_attack_0",
         "hero_zhaiyi_down_attack_1",
         "hero_zhaiyi_down_attack_2",
-        "hero_zhaiyi_down_attack_3"
+        "hero_zhaiyi_down_attack_3",
+        "hero_zhaiyi_down_attack_4",
+        "hero_zhaiyi_down_attack_5"
       ],
-      "fps": 5,
-      "frameCount": 4,
+      "fps": 12,
+      "frameCount": 6,
       "loop": false,
       "restFrame": "hero_zhaiyi_down_attack_0",
       "category": "characters",
       "mapping": "zhaiyi",
       "canvas": {
-        "w": 190,
-        "h": 152
+        "w": 152,
+        "h": 126
       },
       "pivot": {
-        "x": 95,
-        "y": 131.1
+        "x": 76,
+        "y": 113
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "clock": "battle",
-      "contactFrame": 2
+      "contactFrame": 2,
+      "frameStartSeconds": [
+        0,
+        0.08,
+        0.17,
+        0.29,
+        0.36,
+        0.43
+      ]
     },
     {
       "id": "hero_zhaiyi_right_walk",
@@ -1342,16 +1352,16 @@
       "category": "characters",
       "mapping": "zhaiyi",
       "canvas": {
-        "w": 190,
-        "h": 152
+        "w": 152,
+        "h": 126
       },
       "pivot": {
-        "x": 95,
-        "y": 131.1
+        "x": 76,
+        "y": 113
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "clock": "presentation",
-      "stridePixels": 39.9
+      "stridePixels": 21
     },
     {
       "id": "hero_zhaiyi_right_attack",
@@ -1359,25 +1369,35 @@
         "hero_zhaiyi_right_attack_0",
         "hero_zhaiyi_right_attack_1",
         "hero_zhaiyi_right_attack_2",
-        "hero_zhaiyi_right_attack_3"
+        "hero_zhaiyi_right_attack_3",
+        "hero_zhaiyi_right_attack_4",
+        "hero_zhaiyi_right_attack_5"
       ],
-      "fps": 5,
-      "frameCount": 4,
+      "fps": 12,
+      "frameCount": 6,
       "loop": false,
       "restFrame": "hero_zhaiyi_right_attack_0",
       "category": "characters",
       "mapping": "zhaiyi",
       "canvas": {
-        "w": 190,
-        "h": 152
+        "w": 152,
+        "h": 126
       },
       "pivot": {
-        "x": 95,
-        "y": 131.1
+        "x": 76,
+        "y": 113
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "clock": "battle",
-      "contactFrame": 2
+      "contactFrame": 2,
+      "frameStartSeconds": [
+        0,
+        0.08,
+        0.17,
+        0.29,
+        0.36,
+        0.43
+      ]
     },
     {
       "id": "hero_zhaiyi_up_walk",
@@ -1396,16 +1416,16 @@
       "category": "characters",
       "mapping": "zhaiyi",
       "canvas": {
-        "w": 190,
-        "h": 152
+        "w": 152,
+        "h": 126
       },
       "pivot": {
-        "x": 95,
-        "y": 131.1
+        "x": 76,
+        "y": 113
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "clock": "presentation",
-      "stridePixels": 39.9
+      "stridePixels": 21
     },
     {
       "id": "hero_zhaiyi_up_attack",
@@ -1413,25 +1433,35 @@
         "hero_zhaiyi_up_attack_0",
         "hero_zhaiyi_up_attack_1",
         "hero_zhaiyi_up_attack_2",
-        "hero_zhaiyi_up_attack_3"
+        "hero_zhaiyi_up_attack_3",
+        "hero_zhaiyi_up_attack_4",
+        "hero_zhaiyi_up_attack_5"
       ],
-      "fps": 5,
-      "frameCount": 4,
+      "fps": 12,
+      "frameCount": 6,
       "loop": false,
       "restFrame": "hero_zhaiyi_up_attack_0",
       "category": "characters",
       "mapping": "zhaiyi",
       "canvas": {
-        "w": 190,
-        "h": 152
+        "w": 152,
+        "h": 126
       },
       "pivot": {
-        "x": 95,
-        "y": 131.1
+        "x": 76,
+        "y": 113
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "clock": "battle",
-      "contactFrame": 2
+      "contactFrame": 2,
+      "frameStartSeconds": [
+        0,
+        0.08,
+        0.17,
+        0.29,
+        0.36,
+        0.43
+      ]
     },
     {
       "id": "hero_erbai_down_walk",

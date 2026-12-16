@@ -21,9 +21,17 @@ export class HeroDance {
     private end = 0;
 
     readonly rules: typeof LONGLONG_DANCE_RULES[LonglongDanceRule];
+    /** 仅新夜有攻击节拍，首拍对齐舞池正弦波的第一个波峰。时间均为本场的战斗步。 */
+    readonly beat?: { first: number; interval: number; flight: number; damagePercent: number };
 
     constructor(readonly duration: number, rule: LonglongDanceRule = LONGLONG_DANCE.rule) {
         this.rules = LONGLONG_DANCE_RULES[rule];
+        if ("trackingNote" in this.rules) {
+            const note = this.rules.trackingNote, rate = duration / this.rules.seconds;
+            const interval = Math.round(note.intervalSeconds * rate);
+            this.beat = { first: Math.round(interval / 4), interval, flight: Math.round(note.flightSeconds * rate),
+                damagePercent: note.damagePercent };
+        }
     }
 
     get startsAt() { return this.start; }

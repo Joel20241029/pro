@@ -29,6 +29,8 @@ function buildRoad(path: readonly RoadPoint[], profile: RoadRows, pads: readonly
     const lengths = path.slice(1).map((p, i) => Math.hypot(p.x - path[i].x, p.y - path[i].y));
     const length = lengths.reduce((a, b) => a + b, 0);
     const endY = path[path.length - 1].y;
+    // 直道的两端路缘完全相同，任意脚深的交集均为整段宽度。曲线路面仍逐点采样。
+    const uniformEdges = profile.length === 2 && profile[0][1] === profile[1][1] && profile[0][2] === profile[1][2];
 
     function progressY(progress: number) {
         let left = progress;
@@ -46,14 +48,18 @@ function buildRoad(path: readonly RoadPoint[], profile: RoadRows, pads: readonly
         const top = y - size.back, bottom = y + size.front;
         const first = profile[0][0], step = profile[1][0] - first;
         if (!Number.isFinite(y) || top < first || bottom > profile[profile.length - 1][0]) throw new Error("怪物足点超出道路采样范围");
-        let left = -Infinity, right = Infinity;
-        const sample = (at: number) => {
-            const i = Math.min(Math.floor((at - first) / step), profile.length - 2), a = profile[i], b = profile[i + 1], t = (at - a[0]) / step;
-            left = Math.max(left, a[1] + (b[1] - a[1]) * t);
-            right = Math.min(right, a[2] + (b[2] - a[2]) * t);
-        };
-        sample(top); sample(bottom);
-        for (let at = first + (Math.floor((top - first) / step) + 1) * step; at < bottom; at += step) sample(at);
+        let left = profile[0][1], right = profile[0][2];
+        if (!uniformEdges) {
+            left = -Infinity;
+            right = Infinity;
+            const sample = (at: number) => {
+                const i = Math.min(Math.floor((at - first) / step), profile.length - 2), a = profile[i], b = profile[i + 1], t = (at - a[0]) / step;
+                left = Math.max(left, a[1] + (b[1] - a[1]) * t);
+                right = Math.min(right, a[2] + (b[2] - a[2]) * t);
+            };
+            sample(top); sample(bottom);
+            for (let at = first + (Math.floor((top - first) / step) + 1) * step; at < bottom; at += step) sample(at);
+        }
         left += size.halfWidth; right -= size.halfWidth;
         if (left > right) throw new Error("路面不足以容纳足部：" + (typeof footprint === "string" ? footprint : y));
         return { left, right };

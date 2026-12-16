@@ -23583,83 +23583,29 @@
       }
     },
     {
-      "id": "hero_zhaiyi_down_idle",
-      "label": "hero_zhaiyi_down_idle",
-      "category": "characters",
-      "categoryLabel": "暴露者翟毅",
-      "path": "runtime/characters/hero_zhaiyi_down_idle.png",
-      "width": 200,
-      "height": 160,
-      "pivot": {
-        "x": 100,
-        "y": 138
-      },
-      "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_down_idle.png",
-      "sourceRect": {
-        "x": 0,
-        "y": 0,
-        "w": 200,
-        "h": 160
-      },
-      "sourceCropWithinCell": {
-        "x": 0,
-        "y": 0,
-        "w": 200,
-        "h": 160
-      },
-      "nineSlice": null,
-      "mapping": "zhaiyi",
-      "animation": null,
-      "fitPadding": 0,
-      "resizeMode": "stretch",
-      "sampling": "Lanczos",
-      "runtime": true,
-      "usage": "翟毅四向完整动作和肖像",
-      "bundle": "base",
-      "provenance": {
-        "sourceHash": "852543bd38d656bafeb55172a088730dcba9a8c4022905c25f5e65a1bc110071",
-        "outputHash": "852543bd38d656bafeb55172a088730dcba9a8c4022905c25f5e65a1bc110071",
-        "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/vertical-standing.png",
-        "masterHash": "8e7d59caee1b5ab410a2267d4a6075646405027479f408f06b6f11e4e9c24113",
-        "masterRect": {
-          "x": 397,
-          "y": 110,
-          "w": 289,
-          "h": 480
-        },
-        "registration": {
-          "x": 69,
-          "y": 40,
-          "height": 102
-        },
-        "tool": "OpenAI ImageGen"
-      }
-    },
-    {
       "id": "hero_zhaiyi_down_walk_0",
       "label": "hero_zhaiyi_down_walk_0",
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_down_walk_0.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_down_walk_0.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -23671,26 +23617,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "888b150ac6f910de1c8844476de164e33a47ff3b6723960b465e66a0dfe48727",
-        "outputHash": "888b150ac6f910de1c8844476de164e33a47ff3b6723960b465e66a0dfe48727",
+        "sourceHash": "2daaf0addf1f6a883656990fecebd586c733cf21c6c7e6ff61ad29f996025a9f",
+        "outputHash": "2daaf0addf1f6a883656990fecebd586c733cf21c6c7e6ff61ad29f996025a9f",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/approved-walk-down.png",
-        "masterHash": "a19ba2e1657c1111e9c4edf9ab1cd8c55f887fcf35097e17a398380b69f1eddf",
+        "master": "source/rendered2d/production/zhaiyi/masters/down-v5.png",
+        "masterHash": "48d7637cada419c4fc7d2810d49c8d3a31cb8ae6ea3c3f5ad6ab780c230d94c9",
+        "tool": "OpenAI ImageGen",
+        "cell": 1,
         "masterRect": {
           "x": 0,
           "y": 0,
-          "w": 200,
-          "h": 160
+          "w": 398,
+          "h": 330
         },
         "registration": {
-          "x": 0,
-          "y": 0
-        },
-        "tool": "approved continuous gait cel registration"
+          "x": 18,
+          "y": 9,
+          "width": 284,
+          "height": 236
+        }
       },
       "groundContact": {
-        "x": 101.5,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -23699,24 +23648,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_down_walk_1.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_down_walk_1.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -23728,26 +23677,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "4db4e9488bd7db9c10fc4393ae6d6c63dcc850718d04129f086b4d80d46fb61e",
-        "outputHash": "4db4e9488bd7db9c10fc4393ae6d6c63dcc850718d04129f086b4d80d46fb61e",
+        "sourceHash": "4e2834048e954fd1b8de4cf60f4c5188709819ad4a4d4169f0c55f8291e07942",
+        "outputHash": "4e2834048e954fd1b8de4cf60f4c5188709819ad4a4d4169f0c55f8291e07942",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/approved-walk-down.png",
-        "masterHash": "a19ba2e1657c1111e9c4edf9ab1cd8c55f887fcf35097e17a398380b69f1eddf",
+        "master": "source/rendered2d/production/zhaiyi/masters/down-v5.png",
+        "masterHash": "48d7637cada419c4fc7d2810d49c8d3a31cb8ae6ea3c3f5ad6ab780c230d94c9",
+        "tool": "OpenAI ImageGen",
+        "cell": 2,
         "masterRect": {
-          "x": 200,
+          "x": 398,
           "y": 0,
-          "w": 200,
-          "h": 160
+          "w": 397,
+          "h": 330
         },
         "registration": {
-          "x": 0,
-          "y": 0
-        },
-        "tool": "approved continuous gait cel registration"
+          "x": 14,
+          "y": 8,
+          "width": 283,
+          "height": 236
+        }
       },
       "groundContact": {
-        "x": 101.5,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -23756,24 +23708,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_down_walk_2.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_down_walk_2.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -23785,26 +23737,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "da569418712bb89d067b4c4d4d667e4c0be55853b05bb375e56cdeaac8a4ce8c",
-        "outputHash": "da569418712bb89d067b4c4d4d667e4c0be55853b05bb375e56cdeaac8a4ce8c",
+        "sourceHash": "b11fba600cd5b5e1f7e685a3bdeeff8d59ebac7118d62dde180ac8b03eb83707",
+        "outputHash": "b11fba600cd5b5e1f7e685a3bdeeff8d59ebac7118d62dde180ac8b03eb83707",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/approved-walk-down.png",
-        "masterHash": "a19ba2e1657c1111e9c4edf9ab1cd8c55f887fcf35097e17a398380b69f1eddf",
+        "master": "source/rendered2d/production/zhaiyi/masters/down-v5.png",
+        "masterHash": "48d7637cada419c4fc7d2810d49c8d3a31cb8ae6ea3c3f5ad6ab780c230d94c9",
+        "tool": "OpenAI ImageGen",
+        "cell": 3,
         "masterRect": {
-          "x": 400,
+          "x": 795,
           "y": 0,
-          "w": 200,
-          "h": 160
+          "w": 398,
+          "h": 330
         },
         "registration": {
-          "x": 0,
-          "y": 0
-        },
-        "tool": "approved continuous gait cel registration"
+          "x": 12,
+          "y": 9,
+          "width": 284,
+          "height": 236
+        }
       },
       "groundContact": {
-        "x": 101.5,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -23813,24 +23768,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_down_walk_3.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_down_walk_3.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -23842,26 +23797,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "f51b076f1f5d505da3bb09c39964bfb34d00b16b4779f315cbd7cc572242f8bf",
-        "outputHash": "f51b076f1f5d505da3bb09c39964bfb34d00b16b4779f315cbd7cc572242f8bf",
+        "sourceHash": "806c3835e0c8cdea524ea8712e31760f871ebe7151b8180591d5254b36bf7d10",
+        "outputHash": "806c3835e0c8cdea524ea8712e31760f871ebe7151b8180591d5254b36bf7d10",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/approved-walk-down.png",
-        "masterHash": "a19ba2e1657c1111e9c4edf9ab1cd8c55f887fcf35097e17a398380b69f1eddf",
+        "master": "source/rendered2d/production/zhaiyi/masters/down-v5.png",
+        "masterHash": "48d7637cada419c4fc7d2810d49c8d3a31cb8ae6ea3c3f5ad6ab780c230d94c9",
+        "tool": "OpenAI ImageGen",
+        "cell": 4,
         "masterRect": {
           "x": 0,
-          "y": 160,
-          "w": 200,
-          "h": 160
+          "y": 330,
+          "w": 398,
+          "h": 330
         },
         "registration": {
-          "x": 0,
-          "y": 0
-        },
-        "tool": "approved continuous gait cel registration"
+          "x": 18,
+          "y": 17,
+          "width": 284,
+          "height": 236
+        }
       },
       "groundContact": {
-        "x": 101.5,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -23870,24 +23828,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_down_walk_4.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_down_walk_4.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -23899,26 +23857,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "3dd043e676f8188a841ea03bd84f5d46f8aceaaf31564a9b33c5837fef11e319",
-        "outputHash": "3dd043e676f8188a841ea03bd84f5d46f8aceaaf31564a9b33c5837fef11e319",
+        "sourceHash": "1dbeab6519517f99782672900ce33dc391b8933f8c32250b74a80bf1abbbb9af",
+        "outputHash": "1dbeab6519517f99782672900ce33dc391b8933f8c32250b74a80bf1abbbb9af",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/approved-walk-down.png",
-        "masterHash": "a19ba2e1657c1111e9c4edf9ab1cd8c55f887fcf35097e17a398380b69f1eddf",
+        "master": "source/rendered2d/production/zhaiyi/masters/down-v5.png",
+        "masterHash": "48d7637cada419c4fc7d2810d49c8d3a31cb8ae6ea3c3f5ad6ab780c230d94c9",
+        "tool": "OpenAI ImageGen",
+        "cell": 5,
         "masterRect": {
-          "x": 200,
-          "y": 160,
-          "w": 200,
-          "h": 160
+          "x": 398,
+          "y": 330,
+          "w": 397,
+          "h": 330
         },
         "registration": {
-          "x": 0,
-          "y": 0
-        },
-        "tool": "approved continuous gait cel registration"
+          "x": 14,
+          "y": 13,
+          "width": 283,
+          "height": 236
+        }
       },
       "groundContact": {
-        "x": 101.5,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -23927,24 +23888,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_down_walk_5.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_down_walk_5.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -23956,26 +23917,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "270f1f15afc58445701cdf759ac0cc759d2162c1a85c75a1fea97e580fb5d5d9",
-        "outputHash": "270f1f15afc58445701cdf759ac0cc759d2162c1a85c75a1fea97e580fb5d5d9",
+        "sourceHash": "d2651ccbd66414ee7a1898e4d5c7ec286df36d16a0078c8adf4f6dc85408faed",
+        "outputHash": "d2651ccbd66414ee7a1898e4d5c7ec286df36d16a0078c8adf4f6dc85408faed",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/approved-walk-down.png",
-        "masterHash": "a19ba2e1657c1111e9c4edf9ab1cd8c55f887fcf35097e17a398380b69f1eddf",
+        "master": "source/rendered2d/production/zhaiyi/masters/down-v5.png",
+        "masterHash": "48d7637cada419c4fc7d2810d49c8d3a31cb8ae6ea3c3f5ad6ab780c230d94c9",
+        "tool": "OpenAI ImageGen",
+        "cell": 6,
         "masterRect": {
-          "x": 400,
-          "y": 160,
-          "w": 200,
-          "h": 160
+          "x": 795,
+          "y": 330,
+          "w": 398,
+          "h": 330
         },
         "registration": {
-          "x": 0,
-          "y": 0
-        },
-        "tool": "approved continuous gait cel registration"
+          "x": 12,
+          "y": 15,
+          "width": 284,
+          "height": 236
+        }
       },
       "groundContact": {
-        "x": 101.5,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -23984,24 +23948,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_down_attack_0.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_down_attack_0.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -24013,26 +23977,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "6f6fa9f87168695b85144e6b8cdadf9b06241b4a0fd2d39e37130749c72ee665",
-        "outputHash": "6f6fa9f87168695b85144e6b8cdadf9b06241b4a0fd2d39e37130749c72ee665",
+        "sourceHash": "37e4617795ff3671e027036f152ccb7f079a28c70324743d8e7cda31a7e63895",
+        "outputHash": "37e4617795ff3671e027036f152ccb7f079a28c70324743d8e7cda31a7e63895",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/front-strike-cels.png",
-        "masterHash": "f419c3d34615f4afe0072ab3b70d4660ab39121a565e108c44b8e1c3b9f7deb3",
+        "master": "source/rendered2d/production/zhaiyi/masters/down-v5.png",
+        "masterHash": "48d7637cada419c4fc7d2810d49c8d3a31cb8ae6ea3c3f5ad6ab780c230d94c9",
+        "tool": "OpenAI ImageGen",
+        "cell": 7,
         "masterRect": {
           "x": 0,
-          "y": 0,
-          "w": 200,
-          "h": 160
+          "y": 660,
+          "w": 398,
+          "h": 329
         },
         "registration": {
-          "x": 0,
-          "y": 0
-        },
-        "tool": "continuous full-cel strike registration"
+          "x": 17,
+          "y": 25,
+          "width": 286,
+          "height": 237
+        }
       },
       "groundContact": {
-        "x": 101.5,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -24041,24 +24008,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_down_attack_1.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_down_attack_1.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -24070,26 +24037,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "587ba7257f0337e5dd2eb4a20b1af76949135b102eb74ea9a60b2df285c44e4c",
-        "outputHash": "587ba7257f0337e5dd2eb4a20b1af76949135b102eb74ea9a60b2df285c44e4c",
+        "sourceHash": "a46043c7e946ea97bcf7531e965d434dee8f2fb42c3ede1adf1d5dd4ae199c59",
+        "outputHash": "a46043c7e946ea97bcf7531e965d434dee8f2fb42c3ede1adf1d5dd4ae199c59",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/front-strike-cels.png",
-        "masterHash": "f419c3d34615f4afe0072ab3b70d4660ab39121a565e108c44b8e1c3b9f7deb3",
+        "master": "source/rendered2d/production/zhaiyi/masters/down-v5.png",
+        "masterHash": "48d7637cada419c4fc7d2810d49c8d3a31cb8ae6ea3c3f5ad6ab780c230d94c9",
+        "tool": "OpenAI ImageGen",
+        "cell": 8,
         "masterRect": {
-          "x": 200,
-          "y": 0,
-          "w": 200,
-          "h": 160
+          "x": 398,
+          "y": 660,
+          "w": 397,
+          "h": 329
         },
         "registration": {
-          "x": 0,
-          "y": 0
-        },
-        "tool": "continuous full-cel strike registration"
+          "x": 10,
+          "y": 26,
+          "width": 285,
+          "height": 237
+        }
       },
       "groundContact": {
-        "x": 101.5,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -24098,24 +24068,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_down_attack_2.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_down_attack_2.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -24127,26 +24097,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "c6dba7051139bf42815957ee59cb0895213731cb9fe2a63954ccd581012b9d41",
-        "outputHash": "c6dba7051139bf42815957ee59cb0895213731cb9fe2a63954ccd581012b9d41",
+        "sourceHash": "ce86003ddc2169476e70f08d26e48d22a4129c591b5f7bc8b86277091dfe780e",
+        "outputHash": "ce86003ddc2169476e70f08d26e48d22a4129c591b5f7bc8b86277091dfe780e",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/front-strike-cels.png",
-        "masterHash": "f419c3d34615f4afe0072ab3b70d4660ab39121a565e108c44b8e1c3b9f7deb3",
+        "master": "source/rendered2d/production/zhaiyi/masters/down-v5.png",
+        "masterHash": "48d7637cada419c4fc7d2810d49c8d3a31cb8ae6ea3c3f5ad6ab780c230d94c9",
+        "tool": "OpenAI ImageGen",
+        "cell": 9,
         "masterRect": {
-          "x": 400,
-          "y": 0,
-          "w": 200,
-          "h": 160
+          "x": 795,
+          "y": 660,
+          "w": 398,
+          "h": 329
         },
         "registration": {
-          "x": 0,
-          "y": 0
-        },
-        "tool": "continuous full-cel strike registration"
+          "x": 17,
+          "y": 30,
+          "width": 282,
+          "height": 233
+        }
       },
       "groundContact": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -24155,24 +24128,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_down_attack_3.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_down_attack_3.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -24184,52 +24157,55 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "d9d415df0266e8edd486687b57f9c0df7b29d11d2000169aff9fd3499b4d9ccd",
-        "outputHash": "d9d415df0266e8edd486687b57f9c0df7b29d11d2000169aff9fd3499b4d9ccd",
+        "sourceHash": "058ea4812b8b3ff6434bf48e00b22452518d74e3fc7da58c811ecb291333ff0f",
+        "outputHash": "058ea4812b8b3ff6434bf48e00b22452518d74e3fc7da58c811ecb291333ff0f",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/front-strike-cels.png",
-        "masterHash": "f419c3d34615f4afe0072ab3b70d4660ab39121a565e108c44b8e1c3b9f7deb3",
+        "master": "source/rendered2d/production/zhaiyi/masters/down-v5.png",
+        "masterHash": "48d7637cada419c4fc7d2810d49c8d3a31cb8ae6ea3c3f5ad6ab780c230d94c9",
+        "tool": "OpenAI ImageGen",
+        "cell": 10,
         "masterRect": {
-          "x": 600,
-          "y": 0,
-          "w": 200,
-          "h": 160
+          "x": 0,
+          "y": 989,
+          "w": 398,
+          "h": 330
         },
         "registration": {
-          "x": 0,
-          "y": 0
-        },
-        "tool": "continuous full-cel strike registration"
+          "x": 22,
+          "y": 34,
+          "width": 282,
+          "height": 234
+        }
       },
       "groundContact": {
-        "x": 101.5,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
-      "id": "hero_zhaiyi_right_idle",
-      "label": "hero_zhaiyi_right_idle",
+      "id": "hero_zhaiyi_down_attack_4",
+      "label": "hero_zhaiyi_down_attack_4",
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
-      "path": "runtime/characters/hero_zhaiyi_right_idle.png",
-      "width": 200,
-      "height": 160,
+      "path": "runtime/characters/hero_zhaiyi_down_attack_4.png",
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
-      "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_right_idle.png",
+      "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_down_attack_4.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -24241,11 +24217,149 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "ee72209273772f0feddf127fb696df1859b898c8390dcb565f2424428589084c",
-        "outputHash": "ee72209273772f0feddf127fb696df1859b898c8390dcb565f2424428589084c",
+        "sourceHash": "42ce47825472a720a9258cd75045232f930de942407268187f4a1273db0c004a",
+        "outputHash": "42ce47825472a720a9258cd75045232f930de942407268187f4a1273db0c004a",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/right-short-cloth.png",
-        "masterHash": "5982bf4f5e84f87959080ebf7cf15968dab28bbfee73b6c9591f1c4ad37a1893"
+        "master": "source/rendered2d/production/zhaiyi/masters/down-v5.png",
+        "masterHash": "48d7637cada419c4fc7d2810d49c8d3a31cb8ae6ea3c3f5ad6ab780c230d94c9",
+        "tool": "OpenAI ImageGen",
+        "cell": 11,
+        "masterRect": {
+          "x": 398,
+          "y": 989,
+          "w": 397,
+          "h": 330
+        },
+        "registration": {
+          "x": 15,
+          "y": 33,
+          "width": 283,
+          "height": 236
+        }
+      },
+      "groundContact": {
+        "x": 152,
+        "y": 226
+      }
+    },
+    {
+      "id": "hero_zhaiyi_down_attack_5",
+      "label": "hero_zhaiyi_down_attack_5",
+      "category": "characters",
+      "categoryLabel": "暴露者翟毅",
+      "path": "runtime/characters/hero_zhaiyi_down_attack_5.png",
+      "width": 304,
+      "height": 252,
+      "pivot": {
+        "x": 152,
+        "y": 226
+      },
+      "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_down_attack_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 304,
+        "h": 252
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 304,
+        "h": 252
+      },
+      "nineSlice": null,
+      "mapping": "zhaiyi",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "翟毅四向完整动作和肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "43ff586604778dd0940bed030ef3c0a718f232c9cfb838d440ef57a2ae2c6ce3",
+        "outputHash": "43ff586604778dd0940bed030ef3c0a718f232c9cfb838d440ef57a2ae2c6ce3",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhaiyi/masters/down-v5.png",
+        "masterHash": "48d7637cada419c4fc7d2810d49c8d3a31cb8ae6ea3c3f5ad6ab780c230d94c9",
+        "tool": "OpenAI ImageGen",
+        "cell": 12,
+        "masterRect": {
+          "x": 795,
+          "y": 989,
+          "w": 398,
+          "h": 330
+        },
+        "registration": {
+          "x": 11,
+          "y": 30,
+          "width": 286,
+          "height": 237
+        }
+      },
+      "groundContact": {
+        "x": 152,
+        "y": 226
+      }
+    },
+    {
+      "id": "hero_zhaiyi_down_idle",
+      "label": "hero_zhaiyi_down_idle",
+      "category": "characters",
+      "categoryLabel": "暴露者翟毅",
+      "path": "runtime/characters/hero_zhaiyi_down_idle.png",
+      "width": 304,
+      "height": 252,
+      "pivot": {
+        "x": 152,
+        "y": 226
+      },
+      "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_down_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 304,
+        "h": 252
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 304,
+        "h": 252
+      },
+      "nineSlice": null,
+      "mapping": "zhaiyi",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "翟毅四向完整动作和肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "43ff586604778dd0940bed030ef3c0a718f232c9cfb838d440ef57a2ae2c6ce3",
+        "outputHash": "43ff586604778dd0940bed030ef3c0a718f232c9cfb838d440ef57a2ae2c6ce3",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhaiyi/masters/down-v5.png",
+        "masterHash": "48d7637cada419c4fc7d2810d49c8d3a31cb8ae6ea3c3f5ad6ab780c230d94c9",
+        "tool": "OpenAI ImageGen",
+        "cell": 12,
+        "masterRect": {
+          "x": 795,
+          "y": 989,
+          "w": 398,
+          "h": 330
+        },
+        "registration": {
+          "x": 11,
+          "y": 30,
+          "width": 286,
+          "height": 237
+        }
+      },
+      "groundContact": {
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -24254,24 +24368,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_right_walk_0.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_right_walk_0.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -24283,26 +24397,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "c69c3e6295bf7a5951d79739baa14dc2a87f41e19e0eec3db6e2d13d444ce96d",
-        "outputHash": "c69c3e6295bf7a5951d79739baa14dc2a87f41e19e0eec3db6e2d13d444ce96d",
+        "sourceHash": "c193523eca36dc252c22b6d799a54a59ca14f08d9db83c762610de9ced161a68",
+        "outputHash": "c193523eca36dc252c22b6d799a54a59ca14f08d9db83c762610de9ced161a68",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/approved-walk-right.png",
-        "masterHash": "363f65258ce9a03dd4af8d3c1fec736a931fbe2d13398a2f927c577c17196a7c",
+        "master": "source/rendered2d/production/zhaiyi/masters/right-v5.png",
+        "masterHash": "e724caf0a9d406833f547fafaef3e9f17fc7e375d4f7ec5430a5958b000b5800",
+        "tool": "OpenAI ImageGen",
+        "cell": 1,
         "masterRect": {
           "x": 0,
           "y": 0,
-          "w": 200,
-          "h": 160
+          "w": 398,
+          "h": 330
         },
         "registration": {
-          "x": 0,
-          "y": 0
-        },
-        "tool": "approved continuous gait cel registration"
+          "x": 6,
+          "y": 1,
+          "width": 295,
+          "height": 244
+        }
       },
       "groundContact": {
-        "x": 99,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -24311,24 +24428,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_right_walk_1.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_right_walk_1.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -24340,26 +24457,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "8f70c0b16983941a7bb3f6a4ab693985051bf09fd5909ed6109a3117e5dd6997",
-        "outputHash": "8f70c0b16983941a7bb3f6a4ab693985051bf09fd5909ed6109a3117e5dd6997",
+        "sourceHash": "1168d9bd8866c6d79c1e52fb08776d4b3d7b00d6cfa5ed105efd0f4dc639b866",
+        "outputHash": "1168d9bd8866c6d79c1e52fb08776d4b3d7b00d6cfa5ed105efd0f4dc639b866",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/approved-walk-right.png",
-        "masterHash": "363f65258ce9a03dd4af8d3c1fec736a931fbe2d13398a2f927c577c17196a7c",
+        "master": "source/rendered2d/production/zhaiyi/masters/right-v5.png",
+        "masterHash": "e724caf0a9d406833f547fafaef3e9f17fc7e375d4f7ec5430a5958b000b5800",
+        "tool": "OpenAI ImageGen",
+        "cell": 2,
         "masterRect": {
-          "x": 200,
+          "x": 398,
           "y": 0,
-          "w": 200,
-          "h": 160
+          "w": 397,
+          "h": 330
         },
         "registration": {
-          "x": 0,
-          "y": 0
-        },
-        "tool": "approved continuous gait cel registration"
+          "x": 8,
+          "y": 1,
+          "width": 294,
+          "height": 244
+        }
       },
       "groundContact": {
-        "x": 99,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -24368,24 +24488,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_right_walk_2.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_right_walk_2.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -24397,26 +24517,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "09cf1e44969350283e0f36b313429e0ec6666eddfd33c8843a9947bd87933ee5",
-        "outputHash": "09cf1e44969350283e0f36b313429e0ec6666eddfd33c8843a9947bd87933ee5",
+        "sourceHash": "b3ad5ec7b6f1bd28a3c50234e4444aa9ee0c0586ff89a64347e6f2a091bab29a",
+        "outputHash": "b3ad5ec7b6f1bd28a3c50234e4444aa9ee0c0586ff89a64347e6f2a091bab29a",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/approved-walk-right.png",
-        "masterHash": "363f65258ce9a03dd4af8d3c1fec736a931fbe2d13398a2f927c577c17196a7c",
+        "master": "source/rendered2d/production/zhaiyi/masters/right-v5.png",
+        "masterHash": "e724caf0a9d406833f547fafaef3e9f17fc7e375d4f7ec5430a5958b000b5800",
+        "tool": "OpenAI ImageGen",
+        "cell": 3,
         "masterRect": {
-          "x": 400,
+          "x": 795,
           "y": 0,
-          "w": 200,
-          "h": 160
+          "w": 398,
+          "h": 330
         },
         "registration": {
-          "x": 0,
-          "y": 0
-        },
-        "tool": "approved continuous gait cel registration"
+          "x": 9,
+          "y": 1,
+          "width": 295,
+          "height": 244
+        }
       },
       "groundContact": {
-        "x": 99,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -24425,24 +24548,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_right_walk_3.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_right_walk_3.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -24454,26 +24577,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "e927148c8fec6c3cff5223ae1547f9195f12290cfe325fe2350a1ce1db648174",
-        "outputHash": "e927148c8fec6c3cff5223ae1547f9195f12290cfe325fe2350a1ce1db648174",
+        "sourceHash": "150ec09ad434155caca4d7ff3c651eaa869ec91b807c507b9869eff5c9f8993f",
+        "outputHash": "150ec09ad434155caca4d7ff3c651eaa869ec91b807c507b9869eff5c9f8993f",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/approved-walk-right.png",
-        "masterHash": "363f65258ce9a03dd4af8d3c1fec736a931fbe2d13398a2f927c577c17196a7c",
+        "master": "source/rendered2d/production/zhaiyi/masters/right-v5.png",
+        "masterHash": "e724caf0a9d406833f547fafaef3e9f17fc7e375d4f7ec5430a5958b000b5800",
+        "tool": "OpenAI ImageGen",
+        "cell": 4,
         "masterRect": {
           "x": 0,
-          "y": 160,
-          "w": 200,
-          "h": 160
+          "y": 330,
+          "w": 398,
+          "h": 329
         },
         "registration": {
-          "x": 0,
-          "y": 0
-        },
-        "tool": "approved continuous gait cel registration"
+          "x": 5,
+          "y": -3,
+          "width": 295,
+          "height": 243
+        }
       },
       "groundContact": {
-        "x": 99,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -24482,24 +24608,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_right_walk_4.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_right_walk_4.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -24511,26 +24637,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "4a8ce181bd4a8b4a5307c70f9383dd91dd4011ca8a64258d38b63f82a2002b28",
-        "outputHash": "4a8ce181bd4a8b4a5307c70f9383dd91dd4011ca8a64258d38b63f82a2002b28",
+        "sourceHash": "c9105e56e3f25aebe4ca81fe296fca22c2da77e48f59a83fe882c015085e155d",
+        "outputHash": "c9105e56e3f25aebe4ca81fe296fca22c2da77e48f59a83fe882c015085e155d",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/approved-walk-right.png",
-        "masterHash": "363f65258ce9a03dd4af8d3c1fec736a931fbe2d13398a2f927c577c17196a7c",
+        "master": "source/rendered2d/production/zhaiyi/masters/right-v5.png",
+        "masterHash": "e724caf0a9d406833f547fafaef3e9f17fc7e375d4f7ec5430a5958b000b5800",
+        "tool": "OpenAI ImageGen",
+        "cell": 5,
         "masterRect": {
-          "x": 200,
-          "y": 160,
-          "w": 200,
-          "h": 160
+          "x": 398,
+          "y": 330,
+          "w": 397,
+          "h": 329
         },
         "registration": {
-          "x": 0,
-          "y": 0
-        },
-        "tool": "approved continuous gait cel registration"
+          "x": 8,
+          "y": -3,
+          "width": 294,
+          "height": 243
+        }
       },
       "groundContact": {
-        "x": 99,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -24539,24 +24668,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_right_walk_5.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_right_walk_5.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -24568,26 +24697,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "6b09b0986941fa8c5800835ad3dde3e32af5d66d65fc33500cec5e54b7b6b28a",
-        "outputHash": "6b09b0986941fa8c5800835ad3dde3e32af5d66d65fc33500cec5e54b7b6b28a",
+        "sourceHash": "0f58e43a68cf025fc908c13a5b723cb7c94ddf0ce0c09f4708b9b0eb285fdd37",
+        "outputHash": "0f58e43a68cf025fc908c13a5b723cb7c94ddf0ce0c09f4708b9b0eb285fdd37",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/approved-walk-right.png",
-        "masterHash": "363f65258ce9a03dd4af8d3c1fec736a931fbe2d13398a2f927c577c17196a7c",
+        "master": "source/rendered2d/production/zhaiyi/masters/right-v5.png",
+        "masterHash": "e724caf0a9d406833f547fafaef3e9f17fc7e375d4f7ec5430a5958b000b5800",
+        "tool": "OpenAI ImageGen",
+        "cell": 6,
         "masterRect": {
-          "x": 400,
-          "y": 160,
-          "w": 200,
-          "h": 160
+          "x": 795,
+          "y": 330,
+          "w": 398,
+          "h": 329
         },
         "registration": {
-          "x": 0,
-          "y": 0
-        },
-        "tool": "approved continuous gait cel registration"
+          "x": 7,
+          "y": -3,
+          "width": 295,
+          "height": 243
+        }
       },
       "groundContact": {
-        "x": 99,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -24596,24 +24728,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_right_attack_0.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_right_attack_0.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -24625,11 +24757,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "8b8bebbb48a183d30bc939dbb8becffaaf3ad8e77fd462698a85eef97ea9baa8",
-        "outputHash": "8b8bebbb48a183d30bc939dbb8becffaaf3ad8e77fd462698a85eef97ea9baa8",
+        "sourceHash": "de51c243c038fe7ed28dcf050ec36fc9e35835421ba1deb3c3beeff0939175f4",
+        "outputHash": "de51c243c038fe7ed28dcf050ec36fc9e35835421ba1deb3c3beeff0939175f4",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/right-short-cloth.png",
-        "masterHash": "5982bf4f5e84f87959080ebf7cf15968dab28bbfee73b6c9591f1c4ad37a1893"
+        "master": "source/rendered2d/production/zhaiyi/masters/right-v5.png",
+        "masterHash": "e724caf0a9d406833f547fafaef3e9f17fc7e375d4f7ec5430a5958b000b5800",
+        "tool": "OpenAI ImageGen",
+        "cell": 7,
+        "masterRect": {
+          "x": 0,
+          "y": 659,
+          "w": 398,
+          "h": 330
+        },
+        "registration": {
+          "x": 4,
+          "y": -10,
+          "width": 295,
+          "height": 244
+        }
+      },
+      "groundContact": {
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -24638,24 +24788,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_right_attack_1.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_right_attack_1.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -24667,11 +24817,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "039f96181c1ceff29ba404f08b196d133a9bd73fb615915dc6a23278215c57e0",
-        "outputHash": "039f96181c1ceff29ba404f08b196d133a9bd73fb615915dc6a23278215c57e0",
+        "sourceHash": "26749ba42fc024fc8c675529f355a052f74d84e8170f5d50e7c88d7925973721",
+        "outputHash": "26749ba42fc024fc8c675529f355a052f74d84e8170f5d50e7c88d7925973721",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/right-short-cloth.png",
-        "masterHash": "5982bf4f5e84f87959080ebf7cf15968dab28bbfee73b6c9591f1c4ad37a1893"
+        "master": "source/rendered2d/production/zhaiyi/masters/right-v5.png",
+        "masterHash": "e724caf0a9d406833f547fafaef3e9f17fc7e375d4f7ec5430a5958b000b5800",
+        "tool": "OpenAI ImageGen",
+        "cell": 8,
+        "masterRect": {
+          "x": 398,
+          "y": 659,
+          "w": 397,
+          "h": 330
+        },
+        "registration": {
+          "x": 6,
+          "y": -10,
+          "width": 294,
+          "height": 244
+        }
+      },
+      "groundContact": {
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -24680,24 +24848,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_right_attack_2.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_right_attack_2.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -24709,15 +24877,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "14e302d1a277e869b3bf566eaa1d59365cd5ff993d6b11862cd0c692282591f5",
-        "outputHash": "14e302d1a277e869b3bf566eaa1d59365cd5ff993d6b11862cd0c692282591f5",
+        "sourceHash": "07a91bb4c86bf6353c45390f66e1949f551b9363ca2a2c269542547c9aa74a63",
+        "outputHash": "07a91bb4c86bf6353c45390f66e1949f551b9363ca2a2c269542547c9aa74a63",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/right-short-cloth.png",
-        "masterHash": "5982bf4f5e84f87959080ebf7cf15968dab28bbfee73b6c9591f1c4ad37a1893"
+        "master": "source/rendered2d/production/zhaiyi/masters/right-v5.png",
+        "masterHash": "e724caf0a9d406833f547fafaef3e9f17fc7e375d4f7ec5430a5958b000b5800",
+        "tool": "OpenAI ImageGen",
+        "cell": 9,
+        "masterRect": {
+          "x": 795,
+          "y": 659,
+          "w": 398,
+          "h": 330
+        },
+        "registration": {
+          "x": 12,
+          "y": -9,
+          "width": 293,
+          "height": 243
+        }
       },
       "groundContact": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -24726,24 +24908,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_right_attack_3.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_right_attack_3.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -24755,37 +24937,55 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "1eaef3b327f383a9fc914235f29ce732d5f22627760b6e7c0527156552b255ec",
-        "outputHash": "1eaef3b327f383a9fc914235f29ce732d5f22627760b6e7c0527156552b255ec",
+        "sourceHash": "40f90d17f733462bdd3a571b0f9d31e602f98526e62b859c3aad964c3d6ea4b4",
+        "outputHash": "40f90d17f733462bdd3a571b0f9d31e602f98526e62b859c3aad964c3d6ea4b4",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/right-short-cloth.png",
-        "masterHash": "5982bf4f5e84f87959080ebf7cf15968dab28bbfee73b6c9591f1c4ad37a1893"
+        "master": "source/rendered2d/production/zhaiyi/masters/right-v5.png",
+        "masterHash": "e724caf0a9d406833f547fafaef3e9f17fc7e375d4f7ec5430a5958b000b5800",
+        "tool": "OpenAI ImageGen",
+        "cell": 10,
+        "masterRect": {
+          "x": 0,
+          "y": 989,
+          "w": 398,
+          "h": 329
+        },
+        "registration": {
+          "x": 10,
+          "y": 0,
+          "width": 293,
+          "height": 242
+        }
+      },
+      "groundContact": {
+        "x": 152,
+        "y": 226
       }
     },
     {
-      "id": "hero_zhaiyi_up_idle",
-      "label": "hero_zhaiyi_up_idle",
+      "id": "hero_zhaiyi_right_attack_4",
+      "label": "hero_zhaiyi_right_attack_4",
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
-      "path": "runtime/characters/hero_zhaiyi_up_idle.png",
-      "width": 200,
-      "height": 160,
+      "path": "runtime/characters/hero_zhaiyi_right_attack_4.png",
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
-      "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_up_idle.png",
+      "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_right_attack_4.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -24797,23 +24997,149 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "a4a0533c1a7f0471fef26bf922f4b4eb77422fcd8adcec72753c55d892741707",
-        "outputHash": "a4a0533c1a7f0471fef26bf922f4b4eb77422fcd8adcec72753c55d892741707",
+        "sourceHash": "2adac6e589d9fecaec9ecca49b6971b8fe2fb6a96b9ef5f5ed08984b6614a423",
+        "outputHash": "2adac6e589d9fecaec9ecca49b6971b8fe2fb6a96b9ef5f5ed08984b6614a423",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/vertical-standing.png",
-        "masterHash": "8e7d59caee1b5ab410a2267d4a6075646405027479f408f06b6f11e4e9c24113",
+        "master": "source/rendered2d/production/zhaiyi/masters/right-v5.png",
+        "masterHash": "e724caf0a9d406833f547fafaef3e9f17fc7e375d4f7ec5430a5958b000b5800",
+        "tool": "OpenAI ImageGen",
+        "cell": 11,
         "masterRect": {
-          "x": 1477,
-          "y": 109,
-          "w": 295,
-          "h": 480
+          "x": 398,
+          "y": 989,
+          "w": 397,
+          "h": 329
         },
         "registration": {
-          "x": 69,
-          "y": 40,
-          "height": 102
+          "x": 14,
+          "y": -1,
+          "width": 294,
+          "height": 243
+        }
+      },
+      "groundContact": {
+        "x": 152,
+        "y": 226
+      }
+    },
+    {
+      "id": "hero_zhaiyi_right_attack_5",
+      "label": "hero_zhaiyi_right_attack_5",
+      "category": "characters",
+      "categoryLabel": "暴露者翟毅",
+      "path": "runtime/characters/hero_zhaiyi_right_attack_5.png",
+      "width": 304,
+      "height": 252,
+      "pivot": {
+        "x": 152,
+        "y": 226
+      },
+      "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_right_attack_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 304,
+        "h": 252
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 304,
+        "h": 252
+      },
+      "nineSlice": null,
+      "mapping": "zhaiyi",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "翟毅四向完整动作和肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "8487e60962aa0ade0c64179bd587167fea469f69d0e47c65845e9444010a7eb8",
+        "outputHash": "8487e60962aa0ade0c64179bd587167fea469f69d0e47c65845e9444010a7eb8",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhaiyi/masters/right-v5.png",
+        "masterHash": "e724caf0a9d406833f547fafaef3e9f17fc7e375d4f7ec5430a5958b000b5800",
+        "tool": "OpenAI ImageGen",
+        "cell": 12,
+        "masterRect": {
+          "x": 795,
+          "y": 989,
+          "w": 398,
+          "h": 329
         },
-        "tool": "OpenAI ImageGen"
+        "registration": {
+          "x": 12,
+          "y": -1,
+          "width": 295,
+          "height": 243
+        }
+      },
+      "groundContact": {
+        "x": 152,
+        "y": 226
+      }
+    },
+    {
+      "id": "hero_zhaiyi_right_idle",
+      "label": "hero_zhaiyi_right_idle",
+      "category": "characters",
+      "categoryLabel": "暴露者翟毅",
+      "path": "runtime/characters/hero_zhaiyi_right_idle.png",
+      "width": 304,
+      "height": 252,
+      "pivot": {
+        "x": 152,
+        "y": 226
+      },
+      "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_right_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 304,
+        "h": 252
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 304,
+        "h": 252
+      },
+      "nineSlice": null,
+      "mapping": "zhaiyi",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "翟毅四向完整动作和肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "8487e60962aa0ade0c64179bd587167fea469f69d0e47c65845e9444010a7eb8",
+        "outputHash": "8487e60962aa0ade0c64179bd587167fea469f69d0e47c65845e9444010a7eb8",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhaiyi/masters/right-v5.png",
+        "masterHash": "e724caf0a9d406833f547fafaef3e9f17fc7e375d4f7ec5430a5958b000b5800",
+        "tool": "OpenAI ImageGen",
+        "cell": 12,
+        "masterRect": {
+          "x": 795,
+          "y": 989,
+          "w": 398,
+          "h": 329
+        },
+        "registration": {
+          "x": 12,
+          "y": -1,
+          "width": 295,
+          "height": 243
+        }
+      },
+      "groundContact": {
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -24822,24 +25148,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_up_walk_0.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_up_walk_0.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -24851,26 +25177,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "36fa17bfcdfa7afde5d8e88fab9ea7b25b8de841e636fda19625c198f13b42e2",
-        "outputHash": "36fa17bfcdfa7afde5d8e88fab9ea7b25b8de841e636fda19625c198f13b42e2",
+        "sourceHash": "c7eda64c241660d474a9c0026c0bf2cefd913269ad4dfaadb1b74a98fb4e5e1d",
+        "outputHash": "c7eda64c241660d474a9c0026c0bf2cefd913269ad4dfaadb1b74a98fb4e5e1d",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/approved-walk-up.png",
-        "masterHash": "fdffc58a1ec81395d018825102609013332c0e54693b3688a1dcff60f96e554a",
+        "master": "source/rendered2d/production/zhaiyi/masters/up-v5.png",
+        "masterHash": "2b4de723a3981b06f15154378881ffe2202365abf158374a45507b4d80d6ddca",
+        "tool": "OpenAI ImageGen",
+        "cell": 1,
         "masterRect": {
           "x": 0,
           "y": 0,
-          "w": 200,
-          "h": 160
+          "w": 398,
+          "h": 330
         },
         "registration": {
-          "x": 0,
-          "y": 0
-        },
-        "tool": "approved continuous gait cel registration"
+          "x": 13,
+          "y": 6,
+          "width": 286,
+          "height": 237
+        }
       },
       "groundContact": {
-        "x": 98.49999999999999,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -24879,24 +25208,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_up_walk_1.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_up_walk_1.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -24908,26 +25237,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "74864deee3eed6b428224332b95bcfb841d6c23a3ae3c75dbb5201ed13a1022b",
-        "outputHash": "74864deee3eed6b428224332b95bcfb841d6c23a3ae3c75dbb5201ed13a1022b",
+        "sourceHash": "d65ea9dc38a6ebee8eabea84ac37aabe7401bd7973eea86222731db10ecbdd18",
+        "outputHash": "d65ea9dc38a6ebee8eabea84ac37aabe7401bd7973eea86222731db10ecbdd18",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/approved-walk-up.png",
-        "masterHash": "fdffc58a1ec81395d018825102609013332c0e54693b3688a1dcff60f96e554a",
+        "master": "source/rendered2d/production/zhaiyi/masters/up-v5.png",
+        "masterHash": "2b4de723a3981b06f15154378881ffe2202365abf158374a45507b4d80d6ddca",
+        "tool": "OpenAI ImageGen",
+        "cell": 2,
         "masterRect": {
-          "x": 200,
+          "x": 398,
           "y": 0,
-          "w": 200,
-          "h": 160
+          "w": 397,
+          "h": 330
         },
         "registration": {
-          "x": 0,
-          "y": 0
-        },
-        "tool": "approved continuous gait cel registration"
+          "x": 11,
+          "y": 6,
+          "width": 285,
+          "height": 237
+        }
       },
       "groundContact": {
-        "x": 98.49999999999999,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -24936,24 +25268,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_up_walk_2.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_up_walk_2.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -24965,26 +25297,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "3be53a240ea030421902e7a7d3db0a99266b368f93d5ee49e6a8109843ec1968",
-        "outputHash": "3be53a240ea030421902e7a7d3db0a99266b368f93d5ee49e6a8109843ec1968",
+        "sourceHash": "92788149e3160c5f3593c73868b27a230679d897b291c178de418a1eed8bdb63",
+        "outputHash": "92788149e3160c5f3593c73868b27a230679d897b291c178de418a1eed8bdb63",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/approved-walk-up.png",
-        "masterHash": "fdffc58a1ec81395d018825102609013332c0e54693b3688a1dcff60f96e554a",
+        "master": "source/rendered2d/production/zhaiyi/masters/up-v5.png",
+        "masterHash": "2b4de723a3981b06f15154378881ffe2202365abf158374a45507b4d80d6ddca",
+        "tool": "OpenAI ImageGen",
+        "cell": 3,
         "masterRect": {
-          "x": 400,
+          "x": 795,
           "y": 0,
-          "w": 200,
-          "h": 160
+          "w": 398,
+          "h": 330
         },
         "registration": {
-          "x": 0,
-          "y": 0
-        },
-        "tool": "approved continuous gait cel registration"
+          "x": 11,
+          "y": 6,
+          "width": 286,
+          "height": 237
+        }
       },
       "groundContact": {
-        "x": 98.49999999999999,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -24993,24 +25328,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_up_walk_3.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_up_walk_3.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -25022,26 +25357,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "1a20bd7b993382756935af0362cbda0813848f4c377e72bd835908e63d2bf516",
-        "outputHash": "1a20bd7b993382756935af0362cbda0813848f4c377e72bd835908e63d2bf516",
+        "sourceHash": "0cd6e2c7471f311b989a34035d3218894f1b2d58d7fbf7295e13d9aafd9380da",
+        "outputHash": "0cd6e2c7471f311b989a34035d3218894f1b2d58d7fbf7295e13d9aafd9380da",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/approved-walk-up.png",
-        "masterHash": "fdffc58a1ec81395d018825102609013332c0e54693b3688a1dcff60f96e554a",
+        "master": "source/rendered2d/production/zhaiyi/masters/up-v5.png",
+        "masterHash": "2b4de723a3981b06f15154378881ffe2202365abf158374a45507b4d80d6ddca",
+        "tool": "OpenAI ImageGen",
+        "cell": 4,
         "masterRect": {
           "x": 0,
-          "y": 160,
-          "w": 200,
-          "h": 160
+          "y": 330,
+          "w": 398,
+          "h": 330
         },
         "registration": {
-          "x": 0,
-          "y": 0
-        },
-        "tool": "approved continuous gait cel registration"
+          "x": 12,
+          "y": 12,
+          "width": 286,
+          "height": 237
+        }
       },
       "groundContact": {
-        "x": 98.49999999999999,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -25050,24 +25388,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_up_walk_4.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_up_walk_4.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -25079,26 +25417,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "08ccde383332194db5c4d0c7c8843568e3df2e0526e5583a5338d5c3c610da29",
-        "outputHash": "08ccde383332194db5c4d0c7c8843568e3df2e0526e5583a5338d5c3c610da29",
+        "sourceHash": "db476198ebe07be9d362c36eca71215a586b37d2b29f77888c902edfa70d214e",
+        "outputHash": "db476198ebe07be9d362c36eca71215a586b37d2b29f77888c902edfa70d214e",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/approved-walk-up.png",
-        "masterHash": "fdffc58a1ec81395d018825102609013332c0e54693b3688a1dcff60f96e554a",
+        "master": "source/rendered2d/production/zhaiyi/masters/up-v5.png",
+        "masterHash": "2b4de723a3981b06f15154378881ffe2202365abf158374a45507b4d80d6ddca",
+        "tool": "OpenAI ImageGen",
+        "cell": 5,
         "masterRect": {
-          "x": 200,
-          "y": 160,
-          "w": 200,
-          "h": 160
+          "x": 398,
+          "y": 330,
+          "w": 397,
+          "h": 330
         },
         "registration": {
-          "x": 0,
-          "y": 0
-        },
-        "tool": "approved continuous gait cel registration"
+          "x": 11,
+          "y": 14,
+          "width": 285,
+          "height": 237
+        }
       },
       "groundContact": {
-        "x": 98.49999999999999,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -25107,24 +25448,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_up_walk_5.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_up_walk_5.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -25136,26 +25477,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "2423d83e1afd261b97573658761a8ee688c8551f7c94945ce4dbcb15a6ccddc1",
-        "outputHash": "2423d83e1afd261b97573658761a8ee688c8551f7c94945ce4dbcb15a6ccddc1",
+        "sourceHash": "fd3515ac48856a20545327d122d3215402a846319eac63ca2a11d047f4586c8c",
+        "outputHash": "fd3515ac48856a20545327d122d3215402a846319eac63ca2a11d047f4586c8c",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/approved-walk-up.png",
-        "masterHash": "fdffc58a1ec81395d018825102609013332c0e54693b3688a1dcff60f96e554a",
+        "master": "source/rendered2d/production/zhaiyi/masters/up-v5.png",
+        "masterHash": "2b4de723a3981b06f15154378881ffe2202365abf158374a45507b4d80d6ddca",
+        "tool": "OpenAI ImageGen",
+        "cell": 6,
         "masterRect": {
-          "x": 400,
-          "y": 160,
-          "w": 200,
-          "h": 160
+          "x": 795,
+          "y": 330,
+          "w": 398,
+          "h": 330
         },
         "registration": {
-          "x": 0,
-          "y": 0
-        },
-        "tool": "approved continuous gait cel registration"
+          "x": 11,
+          "y": 13,
+          "width": 286,
+          "height": 237
+        }
       },
       "groundContact": {
-        "x": 98.49999999999999,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -25164,24 +25508,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_up_attack_0.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_up_attack_0.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -25193,11 +25537,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "31f7f5bb93ff6879900ecbc799597629e9ccb2a5040b0635cd0d79f92dd37c2d",
-        "outputHash": "31f7f5bb93ff6879900ecbc799597629e9ccb2a5040b0635cd0d79f92dd37c2d",
+        "sourceHash": "3e7c45950c50ea60f133e3d8422f539317b562edc666c916b9f92f82b4d09705",
+        "outputHash": "3e7c45950c50ea60f133e3d8422f539317b562edc666c916b9f92f82b4d09705",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/up-short-cloth.png",
-        "masterHash": "3cf57ab3a7635310ef330820e57ce10a80778a8ea0fbe40f65f39953323d1a96"
+        "master": "source/rendered2d/production/zhaiyi/masters/up-v5.png",
+        "masterHash": "2b4de723a3981b06f15154378881ffe2202365abf158374a45507b4d80d6ddca",
+        "tool": "OpenAI ImageGen",
+        "cell": 7,
+        "masterRect": {
+          "x": 0,
+          "y": 660,
+          "w": 398,
+          "h": 329
+        },
+        "registration": {
+          "x": 14,
+          "y": 24,
+          "width": 283,
+          "height": 234
+        }
+      },
+      "groundContact": {
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -25206,24 +25568,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_up_attack_1.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_up_attack_1.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -25235,11 +25597,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "34279635bbfbdfd9bff79e97aa5d141f621bccdae5d0a5dfd949cb9803f997d1",
-        "outputHash": "34279635bbfbdfd9bff79e97aa5d141f621bccdae5d0a5dfd949cb9803f997d1",
+        "sourceHash": "d4a6ee26310ad0ef527011caa24e226abdcc6966275fbf4e7ba3fbd1dce71cd5",
+        "outputHash": "d4a6ee26310ad0ef527011caa24e226abdcc6966275fbf4e7ba3fbd1dce71cd5",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/up-short-cloth.png",
-        "masterHash": "3cf57ab3a7635310ef330820e57ce10a80778a8ea0fbe40f65f39953323d1a96"
+        "master": "source/rendered2d/production/zhaiyi/masters/up-v5.png",
+        "masterHash": "2b4de723a3981b06f15154378881ffe2202365abf158374a45507b4d80d6ddca",
+        "tool": "OpenAI ImageGen",
+        "cell": 8,
+        "masterRect": {
+          "x": 398,
+          "y": 660,
+          "w": 397,
+          "h": 329
+        },
+        "registration": {
+          "x": 17,
+          "y": 24,
+          "width": 282,
+          "height": 234
+        }
+      },
+      "groundContact": {
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -25248,24 +25628,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_up_attack_2.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_up_attack_2.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -25277,15 +25657,29 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "ecf866995984834f97dfea78fc2694522801245e66b32d7c5a2f1607832c24d0",
-        "outputHash": "ecf866995984834f97dfea78fc2694522801245e66b32d7c5a2f1607832c24d0",
+        "sourceHash": "090afd346bba1efae3d8409253c267c635d3b2d4f69510c7ca9c78833eefe27c",
+        "outputHash": "090afd346bba1efae3d8409253c267c635d3b2d4f69510c7ca9c78833eefe27c",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/up-short-cloth.png",
-        "masterHash": "3cf57ab3a7635310ef330820e57ce10a80778a8ea0fbe40f65f39953323d1a96"
+        "master": "source/rendered2d/production/zhaiyi/masters/up-v5.png",
+        "masterHash": "2b4de723a3981b06f15154378881ffe2202365abf158374a45507b4d80d6ddca",
+        "tool": "OpenAI ImageGen",
+        "cell": 9,
+        "masterRect": {
+          "x": 795,
+          "y": 660,
+          "w": 398,
+          "h": 329
+        },
+        "registration": {
+          "x": 10,
+          "y": 24,
+          "width": 283,
+          "height": 234
+        }
       },
       "groundContact": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -25294,24 +25688,24 @@
       "category": "characters",
       "categoryLabel": "暴露者翟毅",
       "path": "runtime/characters/hero_zhaiyi_up_attack_3.png",
-      "width": 200,
-      "height": 160,
+      "width": 304,
+      "height": 252,
       "pivot": {
-        "x": 100,
-        "y": 138
+        "x": 152,
+        "y": 226
       },
       "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_up_attack_3.png",
       "sourceRect": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "sourceCropWithinCell": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 160
+        "w": 304,
+        "h": 252
       },
       "nineSlice": null,
       "mapping": "zhaiyi",
@@ -25323,11 +25717,209 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "671df4f4566c2837d15ea32c9803d4b57e4101525433c5c22aad367e4ec42307",
-        "outputHash": "671df4f4566c2837d15ea32c9803d4b57e4101525433c5c22aad367e4ec42307",
+        "sourceHash": "8dfcf0995d977be5c2136adf0c9a853c4ade5c73cf147df1fdd26cbd9cdfc854",
+        "outputHash": "8dfcf0995d977be5c2136adf0c9a853c4ade5c73cf147df1fdd26cbd9cdfc854",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/up-short-cloth.png",
-        "masterHash": "3cf57ab3a7635310ef330820e57ce10a80778a8ea0fbe40f65f39953323d1a96"
+        "master": "source/rendered2d/production/zhaiyi/masters/up-v5.png",
+        "masterHash": "2b4de723a3981b06f15154378881ffe2202365abf158374a45507b4d80d6ddca",
+        "tool": "OpenAI ImageGen",
+        "cell": 10,
+        "masterRect": {
+          "x": 0,
+          "y": 989,
+          "w": 398,
+          "h": 330
+        },
+        "registration": {
+          "x": 12,
+          "y": 28,
+          "width": 283,
+          "height": 235
+        }
+      },
+      "groundContact": {
+        "x": 152,
+        "y": 226
+      }
+    },
+    {
+      "id": "hero_zhaiyi_up_attack_4",
+      "label": "hero_zhaiyi_up_attack_4",
+      "category": "characters",
+      "categoryLabel": "暴露者翟毅",
+      "path": "runtime/characters/hero_zhaiyi_up_attack_4.png",
+      "width": 304,
+      "height": 252,
+      "pivot": {
+        "x": 152,
+        "y": 226
+      },
+      "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_up_attack_4.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 304,
+        "h": 252
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 304,
+        "h": 252
+      },
+      "nineSlice": null,
+      "mapping": "zhaiyi",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "翟毅四向完整动作和肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "e2e96d74fb402a9f729403a104da3a080d0d2e5370bfa9a4cce365c70df01637",
+        "outputHash": "e2e96d74fb402a9f729403a104da3a080d0d2e5370bfa9a4cce365c70df01637",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhaiyi/masters/up-v5.png",
+        "masterHash": "2b4de723a3981b06f15154378881ffe2202365abf158374a45507b4d80d6ddca",
+        "tool": "OpenAI ImageGen",
+        "cell": 11,
+        "masterRect": {
+          "x": 398,
+          "y": 989,
+          "w": 397,
+          "h": 330
+        },
+        "registration": {
+          "x": 14,
+          "y": 28,
+          "width": 282,
+          "height": 235
+        }
+      },
+      "groundContact": {
+        "x": 152,
+        "y": 226
+      }
+    },
+    {
+      "id": "hero_zhaiyi_up_attack_5",
+      "label": "hero_zhaiyi_up_attack_5",
+      "category": "characters",
+      "categoryLabel": "暴露者翟毅",
+      "path": "runtime/characters/hero_zhaiyi_up_attack_5.png",
+      "width": 304,
+      "height": 252,
+      "pivot": {
+        "x": 152,
+        "y": 226
+      },
+      "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_up_attack_5.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 304,
+        "h": 252
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 304,
+        "h": 252
+      },
+      "nineSlice": null,
+      "mapping": "zhaiyi",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "翟毅四向完整动作和肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "851b9022f5a5f4105872dcd7f66bab3bc7528c64adc384732776b2d242ad2b89",
+        "outputHash": "851b9022f5a5f4105872dcd7f66bab3bc7528c64adc384732776b2d242ad2b89",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhaiyi/masters/up-v5.png",
+        "masterHash": "2b4de723a3981b06f15154378881ffe2202365abf158374a45507b4d80d6ddca",
+        "tool": "OpenAI ImageGen",
+        "cell": 12,
+        "masterRect": {
+          "x": 795,
+          "y": 989,
+          "w": 398,
+          "h": 330
+        },
+        "registration": {
+          "x": 12,
+          "y": 28,
+          "width": 283,
+          "height": 235
+        }
+      },
+      "groundContact": {
+        "x": 152,
+        "y": 226
+      }
+    },
+    {
+      "id": "hero_zhaiyi_up_idle",
+      "label": "hero_zhaiyi_up_idle",
+      "category": "characters",
+      "categoryLabel": "暴露者翟毅",
+      "path": "runtime/characters/hero_zhaiyi_up_idle.png",
+      "width": 304,
+      "height": 252,
+      "pivot": {
+        "x": 152,
+        "y": 226
+      },
+      "sourceSheet": "source/rendered2d/production/zhaiyi/frames/hero_zhaiyi_up_idle.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 304,
+        "h": 252
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 304,
+        "h": 252
+      },
+      "nineSlice": null,
+      "mapping": "zhaiyi",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "stretch",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "翟毅四向完整动作和肖像",
+      "bundle": "base",
+      "provenance": {
+        "sourceHash": "851b9022f5a5f4105872dcd7f66bab3bc7528c64adc384732776b2d242ad2b89",
+        "outputHash": "851b9022f5a5f4105872dcd7f66bab3bc7528c64adc384732776b2d242ad2b89",
+        "fullCanvas": true,
+        "master": "source/rendered2d/production/zhaiyi/masters/up-v5.png",
+        "masterHash": "2b4de723a3981b06f15154378881ffe2202365abf158374a45507b4d80d6ddca",
+        "tool": "OpenAI ImageGen",
+        "cell": 12,
+        "masterRect": {
+          "x": 795,
+          "y": 989,
+          "w": 398,
+          "h": 330
+        },
+        "registration": {
+          "x": 12,
+          "y": 28,
+          "width": 283,
+          "height": 235
+        }
+      },
+      "groundContact": {
+        "x": 152,
+        "y": 226
       }
     },
     {
@@ -25365,11 +25957,19 @@
       "usage": "翟毅四向完整动作和肖像",
       "bundle": "base",
       "provenance": {
-        "sourceHash": "80a7f009cca68b190eb8a8584038eb71693d8706eb654d368fc36a82bd1f11f3",
-        "outputHash": "80a7f009cca68b190eb8a8584038eb71693d8706eb654d368fc36a82bd1f11f3",
+        "sourceHash": "58fa25c28644deb6013f7016061c4ed5bfbeeb7eb3ce2b938e71e4e5294da673",
+        "outputHash": "58fa25c28644deb6013f7016061c4ed5bfbeeb7eb3ce2b938e71e4e5294da673",
         "fullCanvas": true,
-        "master": "source/rendered2d/production/zhaiyi/masters/down-short-cloth.png",
-        "masterHash": "2cea401f5a707ff6a6ee87fc079b8f28fc0c1a7f15f6b43ccbcf78c0551d0b06"
+        "master": "source/rendered2d/production/zhaiyi/masters/down-v5.png",
+        "masterHash": "48d7637cada419c4fc7d2810d49c8d3a31cb8ae6ea3c3f5ad6ab780c230d94c9",
+        "tool": "OpenAI ImageGen",
+        "cell": 12,
+        "masterRect": {
+          "x": 795,
+          "y": 989,
+          "w": 398,
+          "h": 330
+        }
       }
     },
     {
@@ -27649,18 +28249,20 @@
       "bundle": "characters",
       "provenance": {
         "source": "source/rendered2d/production/hero-portraits/zhaiyi.png",
-        "sourceHash": "e94547c2143a5726b06258ae6e5b45b02b1596433aef7f6ccffca02589455414",
-        "master": "source/rendered2d/production/zhaiyi/masters/down-short-cloth.png",
-        "masterHash": "2cea401f5a707ff6a6ee87fc079b8f28fc0c1a7f15f6b43ccbcf78c0551d0b06",
+        "sourceHash": "923c645e104c31c854c5c740dcdf362c245daa14d5326cecfa3d62d6f542b402",
+        "master": "source/rendered2d/production/zhaiyi/masters/down-v5.png",
+        "masterHash": "48d7637cada419c4fc7d2810d49c8d3a31cb8ae6ea3c3f5ad6ab780c230d94c9",
         "masterRect": {
-          "x": 0,
-          "y": 0,
-          "w": 800,
-          "h": 640
+          "x": 795,
+          "y": 989,
+          "w": 398,
+          "h": 330
         },
         "method": "originalFrontCel",
         "fullCanvas": true,
-        "outputHash": "e94547c2143a5726b06258ae6e5b45b02b1596433aef7f6ccffca02589455414"
+        "outputHash": "923c645e104c31c854c5c740dcdf362c245daa14d5326cecfa3d62d6f542b402",
+        "tool": "OpenAI ImageGen",
+        "cell": 12
       }
     },
     {
@@ -60168,6 +60770,147 @@
         "fullCanvas": true,
         "tool": "Approved full-frame registration"
       }
+    },
+    {
+      "id": "fx_longlong_title",
+      "label": "龙龙全场跟拍",
+      "category": "effects",
+      "categoryLabel": "龙龙音符与热舞字效",
+      "path": "runtime/effects/fx_longlong_title.png",
+      "width": 268,
+      "height": 81,
+      "pivot": {
+        "x": 134,
+        "y": 40.5
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/music/sheet.png",
+      "sourceRect": {
+        "x": 52,
+        "y": 38,
+        "w": 1450,
+        "h": 440
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 1450,
+        "h": 440
+      },
+      "nineSlice": null,
+      "mapping": "longlong-music",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "contain",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "龙龙热舞头顶艺术字",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/longlong/music/sheet.png",
+        "sourceHash": "c38cc83a05b16c3ed0e9ca2bf5c0dfbf5d3506fc884f89fdf3b92f36e61b6175",
+        "tool": "ImageGen",
+        "cell": 0,
+        "masterRect": {
+          "x": 52,
+          "y": 38,
+          "w": 1450,
+          "h": 440
+        }
+      }
+    },
+    {
+      "id": "fx_longlong_violet",
+      "label": "龙龙紫音符",
+      "category": "effects",
+      "categoryLabel": "龙龙音符与热舞字效",
+      "path": "runtime/effects/fx_longlong_violet.png",
+      "width": 96,
+      "height": 88,
+      "pivot": {
+        "x": 27,
+        "y": 65
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/music/sheet.png",
+      "sourceRect": {
+        "x": 140,
+        "y": 571,
+        "w": 472,
+        "h": 432
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 472,
+        "h": 432
+      },
+      "nineSlice": null,
+      "mapping": "longlong-music",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "contain",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "龙龙热舞左侧追踪音符",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/longlong/music/sheet.png",
+        "sourceHash": "c38cc83a05b16c3ed0e9ca2bf5c0dfbf5d3506fc884f89fdf3b92f36e61b6175",
+        "tool": "ImageGen",
+        "cell": 1,
+        "masterRect": {
+          "x": 140,
+          "y": 571,
+          "w": 472,
+          "h": 432
+        }
+      }
+    },
+    {
+      "id": "fx_longlong_gold",
+      "label": "龙龙金音符",
+      "category": "effects",
+      "categoryLabel": "龙龙音符与热舞字效",
+      "path": "runtime/effects/fx_longlong_gold.png",
+      "width": 96,
+      "height": 88,
+      "pivot": {
+        "x": 27,
+        "y": 65
+      },
+      "sourceSheet": "source/rendered2d/production/longlong/music/sheet.png",
+      "sourceRect": {
+        "x": 927,
+        "y": 571,
+        "w": 472,
+        "h": 432
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 472,
+        "h": 432
+      },
+      "nineSlice": null,
+      "mapping": "longlong-music",
+      "animation": null,
+      "fitPadding": 0,
+      "resizeMode": "contain",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "龙龙普攻与热舞右侧追踪音符",
+      "bundle": "battle",
+      "provenance": {
+        "source": "source/rendered2d/production/longlong/music/sheet.png",
+        "sourceHash": "c38cc83a05b16c3ed0e9ca2bf5c0dfbf5d3506fc884f89fdf3b92f36e61b6175",
+        "tool": "ImageGen",
+        "cell": 2,
+        "masterRect": {
+          "x": 927,
+          "y": 571,
+          "w": 472,
+          "h": 432
+        }
+      }
     }
   ],
   "animations": {
@@ -61460,12 +62203,12 @@
         "category": "characters",
         "mapping": "zhaiyi",
         "canvas": {
-          "w": 200,
-          "h": 160
+          "w": 304,
+          "h": 252
         },
         "pivot": {
-          "x": 100,
-          "y": 138
+          "x": 152,
+          "y": 226
         },
         "trimPolicy": "atlas_trim_restore_source_canvas",
         "clock": "presentation",
@@ -61477,25 +62220,35 @@
           "hero_zhaiyi_down_attack_0",
           "hero_zhaiyi_down_attack_1",
           "hero_zhaiyi_down_attack_2",
-          "hero_zhaiyi_down_attack_3"
+          "hero_zhaiyi_down_attack_3",
+          "hero_zhaiyi_down_attack_4",
+          "hero_zhaiyi_down_attack_5"
         ],
-        "fps": 5,
-        "frameCount": 4,
+        "fps": 12,
+        "frameCount": 6,
         "loop": false,
         "restFrame": "hero_zhaiyi_down_attack_0",
         "category": "characters",
         "mapping": "zhaiyi",
         "canvas": {
-          "w": 200,
-          "h": 160
+          "w": 304,
+          "h": 252
         },
         "pivot": {
-          "x": 100,
-          "y": 138
+          "x": 152,
+          "y": 226
         },
         "trimPolicy": "atlas_trim_restore_source_canvas",
         "clock": "battle",
-        "contactFrame": 2
+        "contactFrame": 2,
+        "frameStartSeconds": [
+          0,
+          0.08,
+          0.17,
+          0.29,
+          0.36,
+          0.43
+        ]
       },
       {
         "id": "hero_zhaiyi_right_walk",
@@ -61514,12 +62267,12 @@
         "category": "characters",
         "mapping": "zhaiyi",
         "canvas": {
-          "w": 200,
-          "h": 160
+          "w": 304,
+          "h": 252
         },
         "pivot": {
-          "x": 100,
-          "y": 138
+          "x": 152,
+          "y": 226
         },
         "trimPolicy": "atlas_trim_restore_source_canvas",
         "clock": "presentation",
@@ -61531,25 +62284,35 @@
           "hero_zhaiyi_right_attack_0",
           "hero_zhaiyi_right_attack_1",
           "hero_zhaiyi_right_attack_2",
-          "hero_zhaiyi_right_attack_3"
+          "hero_zhaiyi_right_attack_3",
+          "hero_zhaiyi_right_attack_4",
+          "hero_zhaiyi_right_attack_5"
         ],
-        "fps": 5,
-        "frameCount": 4,
+        "fps": 12,
+        "frameCount": 6,
         "loop": false,
         "restFrame": "hero_zhaiyi_right_attack_0",
         "category": "characters",
         "mapping": "zhaiyi",
         "canvas": {
-          "w": 200,
-          "h": 160
+          "w": 304,
+          "h": 252
         },
         "pivot": {
-          "x": 100,
-          "y": 138
+          "x": 152,
+          "y": 226
         },
         "trimPolicy": "atlas_trim_restore_source_canvas",
         "clock": "battle",
-        "contactFrame": 2
+        "contactFrame": 2,
+        "frameStartSeconds": [
+          0,
+          0.08,
+          0.17,
+          0.29,
+          0.36,
+          0.43
+        ]
       },
       {
         "id": "hero_zhaiyi_up_walk",
@@ -61568,12 +62331,12 @@
         "category": "characters",
         "mapping": "zhaiyi",
         "canvas": {
-          "w": 200,
-          "h": 160
+          "w": 304,
+          "h": 252
         },
         "pivot": {
-          "x": 100,
-          "y": 138
+          "x": 152,
+          "y": 226
         },
         "trimPolicy": "atlas_trim_restore_source_canvas",
         "clock": "presentation",
@@ -61585,25 +62348,35 @@
           "hero_zhaiyi_up_attack_0",
           "hero_zhaiyi_up_attack_1",
           "hero_zhaiyi_up_attack_2",
-          "hero_zhaiyi_up_attack_3"
+          "hero_zhaiyi_up_attack_3",
+          "hero_zhaiyi_up_attack_4",
+          "hero_zhaiyi_up_attack_5"
         ],
-        "fps": 5,
-        "frameCount": 4,
+        "fps": 12,
+        "frameCount": 6,
         "loop": false,
         "restFrame": "hero_zhaiyi_up_attack_0",
         "category": "characters",
         "mapping": "zhaiyi",
         "canvas": {
-          "w": 200,
-          "h": 160
+          "w": 304,
+          "h": 252
         },
         "pivot": {
-          "x": 100,
-          "y": 138
+          "x": 152,
+          "y": 226
         },
         "trimPolicy": "atlas_trim_restore_source_canvas",
         "clock": "battle",
-        "contactFrame": 2
+        "contactFrame": 2,
+        "frameStartSeconds": [
+          0,
+          0.08,
+          0.17,
+          0.29,
+          0.36,
+          0.43
+        ]
       },
       {
         "id": "hero_erbai_down_walk",

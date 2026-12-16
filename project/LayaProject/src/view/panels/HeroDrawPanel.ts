@@ -12,13 +12,14 @@ import type { Panel, PanelContext } from "./PanelContext";
 const MACHINE = "hero_egg_machine";
 const LID = "hero_egg_toilet_lid";
 const MOTION = { feed: 350, shake: 820, open: 1160, pop: 1580, cracks: 1860, reveal: 2150, end: 2800 };
-// 从对应画面起播。跨过节拍时只消费游标，避免恢复前台后补播过时音效。
-const CUE_BEATS: ReadonlyArray<{ cue: HeroDrawCue; at: number }> = [
-    { cue: "reveal", at: MOTION.cracks }, { cue: "pop", at: MOTION.open }, { cue: "flush", at: MOTION.feed }
-];
+// 过期音效只消费游标，避免恢复前台后补播。
 const CUE_MAX_LAG_MS = 160;
-// 连抽分批出蛋。每颗保留独立飞行、破壳和结果图，最后停在五列结果位。
-const EGG_WAVE = { columns: 5, firstGapMs: 47, secondWaveMs: 310, flyMs: 450, revealMs: 720 } as const;
+type EggCue = { cue: HeroDrawCue; at: number };
+// 沿用每批五颗的发射间隔与总时长。连抽等最后一颗到位，整组停 240 毫秒再依次揭卡。
+const EGG_WAVE = { batch: 5, firstGapMs: 47, secondWaveMs: 310, flyMs: 450, holdMs: 240, revealMs: 720 } as const;
+// 按原单抽卡宽定标。每多一颗增加 0.38 份占地，按面积开方缩放，保留轮廓和弹出时的间隔。
+// 以十连的五列和九宫格的三行确定短屏上限，所有数量共用同一个缩放比例。
+const EGG_LAYOUT = { singleWidth: 204, areaStep: .38, widthLimit: .34, heightLimit: .44, columnPitch: 1.18, rowPitch: 1.42 } as const;
 // 两张贴图使用同一母图的比例。后沿铰点和盆口坐标跟随本体缩放，动画不靠各图集的裁边推断。
 const TOILET = { aspect: 480 / 653, bodyHeight: .78, hingeX: .47, hingeY: .38, lidWidth: .91, lidHeight: .30, bowlY: .555 };
 const clamp = (t: number) => Math.max(0, Math.min(1, t));
@@ -62,16 +63,22 @@ class EggStage extends Laya.Sprite {
     private batch = new Laya.Sprite();
     private eggs: { node: Laya.Sprite; card: Laya.Sprite; shell: Laya.Sprite; color: string; x: number; y: number; delay: number }[] = [];
     private readonly end: number;
+    private readonly cracksAt: number;
+    private readonly revealAt: number;
+    private readonly fit: number;
 
     constructor(ctx: PanelContext, width: number, height: number, portraits: readonly ReturnType<typeof cardDrawArt>[], started: number,
-        active: (elapsed: number) => boolean, done: () => void) {
+        active: (elapsed: number, beat?: EggCue) => boolean, done: () => void) {
         super();
         this.name = "HeroEggStage";
         this.size(width, height);
         this.mouseEnabled = false;
-        const portrait = portraits.length === 1 ? portraits[0] : undefined;
-        this.end = portraits.length > EGG_WAVE.columns ? MOTION.end + EGG_WAVE.revealMs : MOTION.end;
-        const radius = 28, cx = width / 2, cy = height * .45;
+        const count = portraits.length, portrait = count === 1 ? portraits[0] : undefined;
+        this.end = count > EGG_WAVE.batch ? MOTION.end + EGG_WAVE.revealMs : MOTION.end;
+        const radius = 28, cx = width / 2, cy = height / 2;
+        const base = Math.min(EGG_LAYOUT.singleWidth, width * EGG_LAYOUT.widthLimit, height * EGG_LAYOUT.heightLimit);
+        this.fit = base / EGG_LAYOUT.singleWidth;
+        const size = base / Math.sqrt(1 + (count - 1) * EGG_LAYOUT.areaStep);
         this.graphics.drawRoundRect(0, 0, width, height, radius, radius, radius, radius, "#173536", "#70452d", 4);
         this.graphics.drawRoundRect(9, 9, width - 18, height - 18, 20, 20, 20, 20, "#224d49", "#d09e59", 2);
         this.graphics.drawEllipse(cx, cy, width * .40, height * .37, "#295853", null, 0);
@@ -96,9 +103,9 @@ class EggStage extends Laya.Sprite {
         pop.align = "center"; pop.stroke = 4; pop.strokeColor = "#6d4628";
 
         const eg = this.egg.graphics;
-        eg.drawEllipse(0, 0, 36, 46, "#ffb851", "#8e552c", 4);
-        eg.drawEllipse(-10, -13, 17, 23, "#ffda78", null, 0);
-        eg.drawEllipse(-14, -21, 6, 9, "#fff5cd", null, 0);
+        eg.drawEllipse(0, 0, size * .36, size * .46, "#ffb851", "#8e552c", 5);
+        eg.drawEllipse(-size * .1, -size * .13, size * .17, size * .23, "#ffda78", null, 0);
+        eg.drawEllipse(-size * .14, -size * .21, size * .06, size * .09, "#fff5cd", null, 0);
         this.addChild(this.egg);
         this.addChild(this.burst).pos(cx, cy);
         this.addChild(this.sparks).name = "HeroRevealParticles";
@@ -107,7 +114,8 @@ class EggStage extends Laya.Sprite {
                 ? [-33,0,-32,-20,-22,-36,0,-44,21,-36,32,-19,34,1,17,-5,10,5,-1,-4,-14,7,-22,-1]
                 : [-34,-3,-22,0,-14,-9,-1,2,10,-6,17,3,35,-3,28,22,16,35,0,39,-18,33,-29,20];
             shell.graphics.drawPoly(0, 0, shape, i === 0 ? "#ffd881" : "#e9a04c", "#b57136", 3);
-            this.addChild(shell);
+            // 原蛋壳以宽 72、高 92 的整蛋配准，跟随放大后的单颗轮廓。
+            this.addChild(shell).scale(size / 100, size / 100);
         }
         if (portrait) {
             const display = this.addChild(new Laya.Sprite());
@@ -118,33 +126,44 @@ class EggStage extends Laya.Sprite {
             drawCardImage(ctx, display, portrait.portrait, -88, -98, 176, 196, portrait.headOnly);
             this.portrait = display;
         }
-        if (portraits.length > 1) {
+        if (count > 1) {
             this.addChild(this.batch).name = "BatchEggs";
-            const columns = Math.min(EGG_WAVE.columns, portraits.length);
-            const spacing = Math.min(109, width * .83 / columns);
-            const size = Math.min(67, spacing * .79, height * .15);
+            // 一至三颗横排，九颗用九宫格，其余均分成上下两排。末排以自己的实际颗数居中。
+            const rows = count <= 3 ? 1 : count === 9 ? 3 : 2;
+            const columns = Math.ceil(count / rows);
             portraits.forEach((art, index) => {
-                const lane = index % EGG_WAVE.columns, row = Math.floor(index / EGG_WAVE.columns);
-                const x = cx + (lane - (columns - 1) / 2) * spacing;
-                const y = height * (.185 + row * .245);
-                const delay = lane * EGG_WAVE.firstGapMs + row * EGG_WAVE.secondWaveMs;
-                const color = PARTICLES.paper[(index + row) % PARTICLES.paper.length];
+                const row = Math.floor(index / columns), lane = index % columns;
+                const inRow = Math.min(columns, count - row * columns);
+                const x = cx + (lane - (inRow - 1) / 2) * size * EGG_LAYOUT.columnPitch;
+                const y = cy + (row - (rows - 1) / 2) * size * EGG_LAYOUT.rowPitch;
+                const wave = Math.floor(index / EGG_WAVE.batch);
+                const delay = index % EGG_WAVE.batch * EGG_WAVE.firstGapMs + wave * EGG_WAVE.secondWaveMs;
+                const color = PARTICLES.paper[(index + wave) % PARTICLES.paper.length];
                 const shell = this.batch.addChild(new Laya.Sprite());
+                // 裂壳圆环原半径最大 72，按卡宽的六成缩放，避免碎片遮住相邻的蛋。
+                shell.scale(size / 120, size / 120);
                 const node = this.batch.addChild(new Laya.Sprite());
                 node.name = `DrawEgg:${index + 1}`;
                 node.graphics.drawEllipse(0, 0, size * .36, size * .46, color, "#783d2d", 3);
                 node.graphics.drawEllipse(-size * .1, -size * .1, size * .12, size * .19, "#fff4d6", null, 0);
                 const card = this.batch.addChild(new Laya.Sprite());
                 card.name = `EggReveal:${index + 1}`;
-                card.graphics.drawRoundRect(-size / 2, -size * .58, size, size * 1.16, 9, 9, 9, 9, "#fff0c2", color, 4);
+                const corner = size * .12;
+                card.graphics.drawRoundRect(-size / 2, -size * .58, size, size * 1.16, corner, corner, corner, corner, "#fff0c2", color, 4);
                 drawCardImage(ctx, card, art.portrait, -size * .42, -size * .45, size * .84, size * .9, art.headOnly);
                 this.eggs.push({ node, card, shell, x, y, color, delay });
             });
         }
+        const last = this.eggs[this.eggs.length - 1];
+        this.cracksAt = last ? MOTION.open + last.delay + EGG_WAVE.flyMs + EGG_WAVE.holdMs : MOTION.cracks;
+        this.revealAt = this.cracksAt + (MOTION.reveal - MOTION.cracks);
+        const beats: EggCue[] = [
+            { cue: "reveal", at: this.cracksAt }, { cue: "pop", at: MOTION.open }, { cue: "flush", at: MOTION.feed }
+        ];
         this.buildParticles(cx, cy);
         const animate = () => {
             const elapsed = Math.min(this.end, Math.max(0, Date.now() - started));
-            if (!active(elapsed)) { Laya.timer.clearAll(this); return; }
+            if (!active(elapsed, beats.find(step => elapsed >= step.at))) { Laya.timer.clearAll(this); return; }
             this.frame(elapsed);
             if (elapsed >= this.end) {
                 Laya.timer.clearAll(this);
@@ -187,20 +206,22 @@ class EggStage extends Laya.Sprite {
                 [0, -size * 1.5, size * .35, -size * .37, size, 0, size * .35, size * .37,
                     0, size * 1.5, -size * .35, size * .37, -size, 0, -size * .35, -size * .37], color);
             else sprite.graphics.drawRect(-size, -size * .38, size * 2, size * .76, color);
-            this.particles.push({ sprite, start: (chip ? MOTION.cracks : MOTION.reveal - 65) + index % 5 * 16,
-                duration: (chip ? 420 : 490) + index % 6 * 20, x: cx, y: cy,
+            // 等整组落定后再放礼花，在原演出结束前完成淡出。
+            const start = (chip ? this.cracksAt : this.revealAt - 65) + index % 5 * 16;
+            const duration = Math.min((chip ? 420 : 490) + index % 6 * 20, this.end - start);
+            this.particles.push({ sprite, start, duration, x: cx, y: cy,
                 travelX: Math.cos(angle) * distance, travelY: Math.sin(angle) * distance * .57 * fit - 52 * fit,
                 gravity: (chip ? 91 : 53) * fit, turn: (index % 2 ? 1 : -1) * (75 + index % 5 * 36) });
         }
     }
 
     private frame(ms: number) {
-        const center = this.width / 2, cy = this.height * .45;
+        const center = this.width / 2, cy = this.height / 2;
         const shakePhase = clamp((ms - MOTION.feed) / (MOTION.shake - MOTION.feed));
         const hinge = clamp((ms - MOTION.shake) / (MOTION.open - MOTION.shake));
         const flying = clamp((ms - MOTION.open) / (MOTION.pop - MOTION.open));
-        const cracked = clamp((ms - MOTION.cracks) / (MOTION.reveal - MOTION.cracks));
-        const reveal = clamp((ms - MOTION.reveal) / (MOTION.end - MOTION.reveal));
+        const cracked = clamp((ms - this.cracksAt) / (this.revealAt - this.cracksAt));
+        const reveal = clamp((ms - this.revealAt) / (this.end - this.revealAt));
         const inserting = clamp(ms / MOTION.feed);
         this.ticket.visible = ms < MOTION.feed;
         this.ticket.pos(center + 119 * (1 - inserting), this.height * .32 - 46 * (1 - inserting));
@@ -211,7 +232,8 @@ class EggStage extends Laya.Sprite {
         const shake = Math.sin(shakePhase * Math.PI * 6) * Math.sin(shakePhase * Math.PI);
         this.machine.x = center + shake * 11;
         this.machine.rotation = shake * 4 + Math.sin(flying * Math.PI * 2) * (1 - flying) * 5;
-        this.machine.alpha = 1 - .76 * Math.max(cracked, reveal);
+        // 到位时压暗机身，让居中的彩蛋和随后亮出的卡片始终可见。
+        this.machine.alpha = 1 - .76 * clamp((ms - MOTION.open) / (this.cracksAt - EGG_WAVE.holdMs - MOTION.open));
         const lift = 1 - (1 - hinge) ** 3 + Math.sin(hinge * Math.PI * 2) * hinge * (1 - hinge) * .32;
         const swing = Math.cos(lift * Math.PI * .82) * (1 + .36 * lift);
         this.lid.scaleY = swing >= 0 ? Math.max(.06, swing) : Math.min(-.06, swing);
@@ -234,10 +256,10 @@ class EggStage extends Laya.Sprite {
         this.popWord.alpha = Math.min(1, (1 - flying) * 3);
         this.egg.visible = !this.eggs.length && ms >= MOTION.open && ms < MOTION.cracks;
         const bounce = Math.sin(flying * Math.PI);
-        this.egg.pos(center - Math.sin(flying * Math.PI * 2) * 29 + Math.sin(ms * .075) * (ms >= MOTION.pop ? 4 : 0),
+        this.egg.pos(center - Math.sin(flying * Math.PI * 2) * 29,
             this.mouthY + (cy - this.mouthY) * flying - bounce * this.height * .21);
-        this.egg.rotation = (-1 + flying * 2) * 35 + Math.sin(ms * .08) * (ms >= MOTION.pop ? 6 : 0);
-        const eggScale = .62 + .38 * flying;
+        this.egg.rotation = -35 * Math.sin(flying * Math.PI * 2) + Math.sin(ms * .08) * (ms >= MOTION.pop ? 4 : 0);
+        const eggScale = .44 + .56 * flying;
         this.egg.scale(eggScale, eggScale);
         this.shells.forEach((shell, index) => {
             const dir = index === 0 ? -1 : 1, flight = clamp((ms - MOTION.cracks) / (MOTION.end - MOTION.cracks));
@@ -248,7 +270,7 @@ class EggStage extends Laya.Sprite {
         });
         const sparks = this.burst.graphics;
         sparks.clear();
-        if (ms >= MOTION.cracks && ms < MOTION.end) {
+        if (ms >= this.cracksAt && ms < this.end) {
             const flash = Math.sin(clamp(cracked * 2) * Math.PI);
             if (flash > .03) {
                 sparks.drawCircle(0, 0, 58 + 64 * flash, "rgba(255,216,114,0.28)");
@@ -265,11 +287,11 @@ class EggStage extends Laya.Sprite {
         for (const egg of this.eggs) {
             const age = ms - MOTION.open - egg.delay;
             const t = clamp(age / EGG_WAVE.flyMs);
-            const revealed = age - EGG_WAVE.flyMs;
+            const revealed = ms - this.cracksAt - egg.delay;
             egg.node.visible = age >= 0 && revealed < 0;
             egg.node.pos(center + (egg.x - center) * t,
                 this.mouthY + (egg.y - this.mouthY) * t - Math.sin(Math.PI * t) * this.height * .12);
-            egg.node.rotation = (egg.x - center) * t * .22;
+            egg.node.rotation = (egg.x - center) * Math.sin(Math.PI * t) * .22;
             egg.node.scale(.55 + .45 * t, .55 + .45 * t);
             egg.card.visible = revealed >= 0;
             const pop = clamp(revealed / 200);
@@ -290,7 +312,8 @@ class EggStage extends Laya.Sprite {
         if (this.portrait) {
             this.portrait.visible = ms >= MOTION.reveal;
             this.portrait.alpha = clamp(reveal * 2.75);
-            this.portrait.scale(.64 + .36 * reveal + Math.sin(reveal * Math.PI) * .16, .64 + .36 * reveal + Math.sin(reveal * Math.PI) * .16);
+            const scale = this.fit * (.64 + .36 * reveal + Math.sin(reveal * Math.PI) * .16);
+            this.portrait.scale(scale, scale);
             this.portrait.y = cy + 33 * (1 - reveal);
         }
     }
@@ -327,9 +350,8 @@ export function drawHeroDraw(ctx: PanelContext, s: GameState, p: Panel, availabl
             const portrait = cardDrawArt(s, entry.id);
             for (let i = 0, count = last.starter ? 1 : entry.count; i < count; i++) portraits.push(portrait);
         }
-        box.addChild(new EggStage(ctx, width - 60, height - 275, portraits, motion.started, elapsed => {
+        box.addChild(new EggStage(ctx, width - 60, height - 275, portraits, motion.started, (elapsed, beat) => {
             if (ctx.current !== p || p.heroDrawMotion !== motion) return false;
-            const beat = CUE_BEATS.find(step => elapsed >= step.at);
             if (beat && beat.cue !== motion.cue) {
                 motion.cue = beat.cue;
                 if (elapsed - beat.at <= CUE_MAX_LAG_MS) ctx.heroDrawSound?.(beat.cue);

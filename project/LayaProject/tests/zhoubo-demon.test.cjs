@@ -93,8 +93,24 @@ test("周博 V1 至 V3 旧夜沿用各自的伤害、半径和飞行时间，未
     assert.throws(() => new BattleSimulation(old), /周博/);
 });
 
-test("周博朝前驻足，完整一秒后判定2%，成功后跨整场保持且停抽", () => {
-    const yes = actor(1), no = actor(2);
+test("周博新夜每秒 4%，V1 至 V5 旧夜从存档续打仍为 2%", () => {
+    for (const roll of [1, 2, 3, 4]) {
+        const state = freshNight([C.actorId], roll);
+        for (const rule of Object.keys(rules)) {
+            const snapshot = structuredClone(state);
+            snapshot.night.zhouboDemon = rule;
+            validateState(snapshot);
+            const hero = new BattleSimulation(snapshot).zhoubo;
+            hero.advance(0, [], wait);
+            hero.advance(second, [], wait);
+            const threshold = rule === "ZHOUBO_DEMON_V6" ? 4 : 2;
+            assert.equal(hero.transformedAt, roll < threshold ? second : null, rule);
+        }
+    }
+});
+
+test("周博朝前驻足，完整一秒后判定4%，成功后跨整场保持且停抽", () => {
+    const yes = actor(3), no = actor(4);
     const arrival = 350;
     for (let tick = arrival; tick <= arrival + second; tick++) {
         yes.advance(tick, [], { at: { x: 400, y: 500 } });

@@ -35,6 +35,7 @@ import { XUYONG_EXPRESS } from "../config/XuyongExpressConfig";
 import { expressMotionCommitted } from "./panels/XuyongExpressPanel";
 import { laohuCoins, newLaohuReceipt } from "../game/Laohu521";
 import { StartNightReminder } from "./StartNightReminder";
+import { ActivityTip } from "./ActivityTip";
 import { guideButton, OpeningGuide, StarterGuide } from "./StarterGuide";
 import { EXPRESS_GUIDE, VILLAGE_TIPS } from "./config/StarterGuideConfig";
 import { TacticNotices } from "./TacticNotices";
@@ -55,6 +56,7 @@ export class GameView {
     private specialSigns?: SpecialFieldSigns;
     private specialIntro?: SpecialAnnouncement;
     private reminder = new StartNightReminder(this.art);
+    private activityTip = new ActivityTip(this.art);
     private openingGuide = new OpeningGuide(this.art, this.ui);
     /** 只约束同一次回村的主动推荐。功能内教学仍跟随玩家选择，不写入村庄存档。 */
     private dayPrompt?: { day: number; key: keyof GameView["weakGuides"]; retired: boolean };
@@ -141,6 +143,10 @@ export class GameView {
             this.root.addChild(node);
         }
         this.reminder.zIndex = 4;
+        this.activityTip.zIndex = this.reminder.zIndex;
+        this.activityTip.stackingRoot = true;
+        this.root.addChild(this.activityTip);
+        this.hud.onActivityOpened = panel => this.activityTip.visit(panel, this.game.taskDate);
         this.reminder.stackingRoot = true;
         this.ui.bindClick(this.reminder, () => this.panels.open({ type: "start" }));
         for (const [id, guide] of Object.entries(this.weakGuides)) {
@@ -195,6 +201,9 @@ export class GameView {
         this.refresh(true);
     }
     refresh(preserveOverlay = false) {
+        this.game.guides.withSharedReads(() => this.drawScene(preserveOverlay));
+    }
+    private drawScene(preserveOverlay: boolean) {
         const s = this.game.state;
         // 纯净开局的run会回到1，用成功提交版本识别新村，重置场景、弹窗和引导。
         const newVillage = this.observedVillageRevision !== this.game.villageRevision;
@@ -358,7 +367,7 @@ export class GameView {
         if (active && this.game.state?.phase === "DAY" && !this.results.active && !this.panels.current && !this.overlay.numChildren &&
             this.resources.ready("village") && this.game.takeDaily521Exposure()) this.panels.open({ type: "laohu521" });
         // 当天的活动面板先占用画面，避免还没显示过的回村提示被当作已展示。
-        this.updateGuides(active, visualDelta);
+        this.game.guides.withSharedReads(() => this.updateGuides(active, visualDelta));
     }
 
     private updateOpeningGuide(free: boolean) {
@@ -559,6 +568,10 @@ export class GameView {
         life.tick(lifeTarget ? life.nextEligible(1) : null, this.layout, delta, lifeTarget);
         if (chosen && day && !prompting) chosen.retired = true;
         this.reminder.tick(s?.day ?? 0, onMap && !prompting ? this.hud.startButton : null, delta);
+        const idle = onMap && !panel && !prompting && !this.game.pauses.size && !this.game.presentationBattle &&
+            !this.results.layer.visible && !this.reminder.visible && !this.tip.visible && !this.village.heroTip.visible &&
+            !this.village.deliveryTip.visible && !Laya.InputManager.touchCount && this.resources.ready("village");
+        this.activityTip.tick(this.game, this.hud, idle, delta);
     }
     private updateActors() {
         this.village.render(this.overlay.numChildren > 0);

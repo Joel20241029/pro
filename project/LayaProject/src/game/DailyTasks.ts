@@ -40,8 +40,7 @@ function* forecast(s: GameState, useTactics: boolean): Generator<void, { battle:
     return { battle, combat };
 }
 
-export function prepareDailyTasks(s: GameState, date: string) {
-    const work = generateDailyTasks(s, date);
+export function prepareDailyTasks(s: GameState, date: string, work = generateDailyTasks(s, date)) {
     let step = work.next();
     while (!step.done) step = work.next();
     if (step.value) s.dailyTasks = step.value;

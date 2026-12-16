@@ -6,6 +6,7 @@ import { MINGBO } from "../config/MingboHeroConfig";
 import { RULE } from "../config/RuleConfig";
 import { ZHAO } from "../config/ZhaoHeroConfig";
 import { ZHOUBO } from "../config/ZhouboHeroConfig";
+import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import type { SibeierCopy } from "../game/SibeierSortie";
 import { WORLD_ART } from "./config/WorldArtConfig";
 import type { GameLayout } from "./GameLayout";
@@ -16,12 +17,14 @@ import { heroWalkTravel, heroWheelFrame, WalkAnimation } from "./WalkAnimation";
 import { ZHAO_WHEEL_PHASES } from "./ZhaoVisuals";
 import type { WorldItem } from "./WorldInteraction";
 import { ZHOUBO_DEMON_SCALE } from "./ZhouboVisuals";
+import { ZhaiyiSlam } from "./ZhaiyiVisuals";
 
 /** 只绘制分身本身和已经出手的普攻，不注册第二套村民交互、气泡或职业技能。 */
 export class SibeierCopyVisuals {
     private readonly body = new Laya.Sprite();
     private readonly shadow = new Laya.Sprite();
     private readonly walk = new WalkAnimation(this.art);
+    private readonly slam = new ZhaiyiSlam();
     private copy?: SibeierCopy;
 
     constructor(world: Laya.Sprite, private readonly art: SpriteFrames) {
@@ -37,6 +40,7 @@ export class SibeierCopyVisuals {
         if (this.copy !== copy) {
             this.copy = copy;
             this.walk.reset();
+            this.slam.reset();
         }
         this.body.visible = this.shadow.visible = !!copy && tick < copy.until;
         if (!this.body.visible) return;
@@ -52,6 +56,7 @@ export class SibeierCopyVisuals {
         let width = this.art.widthForVisibleHeight(prefix + "_down_idle", height);
         const walking = "motion" in pose ? pose.motion === "walk" : pose.walking;
         let frame: string;
+        let lift = 0;
         if (id === ZHAO.actorId && "flight" in actor && "walking" in actor) {
             const phase = heroWheelFrame(pose.walkDistance, ZHAO_WHEEL_PHASES);
             frame = heading === "right" ? root + "_roll_0" + phase : root + "_idle";
@@ -74,6 +79,12 @@ export class SibeierCopyVisuals {
                 const age = actor.attackAge(actor.main, tick) * RULE.step;
                 frame = this.art.animation(root + "_throw").frameIds[age < HANDA.day.windup ? 0 :
                     1 + Math.min(2, Math.floor(3 * (age - HANDA.day.windup) / (HANDA.day.pose - HANDA.day.windup)))];
+            } else if (id === ZHAIYI.actorId && "motionSeconds" in pose && "motion" in pose) {
+                const slam = this.slam.sample(this.art, root, tick, pose.motion, pose.motionSeconds);
+                if (slam) {
+                    frame = slam.frame;
+                    lift = slam.lift * size;
+                }
             } else if (id === SONGLEI.actorId && "motionSeconds" in pose && "motion" in pose && pose.motion === "attack") {
                 frame = this.art.frameId(root + "_single_attack", pose.motionSeconds);
             } else if ("motion" in pose && pose.motion === "attack") {
@@ -96,8 +107,8 @@ export class SibeierCopyVisuals {
             }
         }
         applyHeroFrame(this.art, this.body, frame, width, size, left);
-        this.body.pos(at.x, at.y);
-        drawHeroGroundShadow(this.shadow, this.art, frame, at, width * size, left);
+        this.body.pos(at.x, at.y - lift);
+        drawHeroGroundShadow(this.shadow, this.art, frame, at, width * size, left, lift);
         depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .02, ground: true },
             { id: this.body.name, node: this.body, y: at.y });
         return { at, height: height * size };

@@ -58,7 +58,10 @@ export class GameSession {
     private finishedBattle: BattleSimulation | null = null;
     private taskCombat: DailyTaskCombat | null = null;
     private nextTaskClockCheck = 0;
-    private dailyTaskRefresh?: { state: GameState; date: string; saves: SaveStore; work: ReturnType<typeof generateDailyTasks> };
+    private dailyTaskRefresh?: {
+        state: GameState; date: string; saves: SaveStore;
+        work: ReturnType<typeof generateDailyTasks>; completed?: GameState["dailyTasks"];
+    };
     private aimingBlastIn: BattleSimulation | null = null;
     private aimingPatrolIn: BattleSimulation | null = null;
     get presentationBattle() { return this.battle ?? this.finishedBattle; }
@@ -95,7 +98,12 @@ export class GameSession {
     /** 只在进入/返回/重开时更新；不会在常驻跨午夜时自动打断游戏。 */
     private visitDate: string | null = null;
     dailyRationDate: string | null = null;
-    private daily521ExposureChecked?: { port: StoragePort; date: string };
+    private daily521ExposureChecked?: { port: StoragePort; date: string; shown?: boolean };
+    /** 气泡沿用每日展示的读回结果，检查过日期本身不代表已经展示。 */
+    daily521Shown(date: string) {
+        const checked = this.daily521ExposureChecked;
+        return checked?.port === this.saves.port && checked.date === date && checked.shown === true;
+    }
     private temporaryTest: {
         saves: SaveStore; settings: DeviceSettings; heroTrial: boolean; zhouboTransform: boolean;
         bossTrial?: { gateInvulnerable: boolean };
@@ -142,6 +150,27 @@ export class GameSession {
             this.dailyTaskRefresh = { state, date, saves, work: generateDailyTasks(state, date) };
         return true;
     }
+    /** 仅供尚未应用操作的村庄副本使用。跳关和试战已改过输入，仍独立预演。 */
+    private prepareCommandTasks(next: GameState, date: string) {
+        if (!dailyTasksNeedRefresh(next, date)) return;
+        const pending = this.dailyTaskRefresh;
+        if (!pending || pending.state !== this.state || pending.date !== date || pending.saves !== this.saves) {
+            prepareDailyTasks(next, date);
+            return;
+        }
+        // 保持同步结算和首次操作计入任务的顺序。操作被拒绝时，后台仍可提交未计进度的结果。
+        if (!pending.completed) {
+            try {
+                prepareDailyTasks(next, date, pending.work);
+                pending.completed = next.dailyTasks;
+            } catch (error) {
+                // 生成器抛错后已经关闭，不把它留给下一帧。
+                pending.work = generateDailyTasks(pending.state, date);
+                throw error;
+            }
+        }
+        if (pending.completed) next.dailyTasks = clone(pending.completed);
+    }
     private advanceDailyTaskRefresh() {
         if (this.saves.pending || this.pauses.has("BACKGROUND") || this.pauses.has("DISABLED") || this.pauses.has("ASSETS")) return;
         if (!this.queueDailyTaskRefresh()) return;
@@ -149,7 +178,7 @@ export class GameSession {
         const deadline = Date.now() + DAILY_TASK_FRAME.milliseconds;
         try {
             for (let step = 0; step < DAILY_TASK_FRAME.steps; step++) {
-                const result = pending.work.next();
+                const result = pending.completed ? { done: true, value: pending.completed } : pending.work.next();
                 if (result.done) {
                     this.dailyTaskRefresh = undefined;
                     // 可跨日、开新夜或切换试战村庄。只将结果交给发起预演的日期、已提交状态和存档作用域。
@@ -207,9 +236,11 @@ export class GameSession {
         try {
             if (date !== this.taskDate) return false;
             const shown = port.read(DAILY_521_EXPOSURE_KEY);
+            this.daily521ExposureChecked.shown = shown === date;
             if (shown !== null && (!validGiftDate(shown) || shown >= date)) return false;
             port.write(DAILY_521_EXPOSURE_KEY, date);
-            return port.read(DAILY_521_EXPOSURE_KEY) === date;
+            this.daily521ExposureChecked.shown = port.read(DAILY_521_EXPOSURE_KEY) === date;
+            return this.daily521ExposureChecked.shown;
         } catch (error) {
             console.warn("[521] 无法核对每日展示记录", error);
             return false;
@@ -367,7 +398,7 @@ export class GameSession {
             const count = this.villageItems.backpack().items[id] ?? 0;
             requireRule(count > 0, "背包里没有修门工具");
             const next = clone(state), quote = gateRepairQuote(state), date = this.taskDate;
-            prepareDailyTasks(next, date);
+            this.prepareCommandTasks(next, date);
             next.gate = Math.min(quote.maximum, state.gate + quote.perRepair);
             creditTaskCommand(state, next, { type: "REPAIR" }, date);
             this.submit(next, false, undefined, { id, delta: -1, before: count }, undefined, "gateKitAction");
@@ -630,7 +661,7 @@ export class GameSession {
             if (c.type === "TOWER" && this.heroTrialActive) throw new Error("英雄试战中无法建塔");
             if (c.type === "SET_HERO_TEAM" && this.heroTrialActive) throw new Error("请从测试工具选择试战英雄");
             const before = this.state, next = clone(before), date = this.taskDate;
-            if (c.type !== "MUSIC" && c.type !== "DAILY_RATION") prepareDailyTasks(next, date);
+            if (c.type !== "MUSIC" && c.type !== "DAILY_RATION") this.prepareCommandTasks(next, date);
             const gift = c.type === "DAILY_RATION" ? DAILY_GIFT_ITEM : null;
             applyCommand(next, c);
             creditTaskCommand(before, next, c, date);

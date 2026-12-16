@@ -26,7 +26,9 @@ const CARD_HEAD_HEIGHT: Readonly<Record<string, number>> = {
     [HERO.portrait]: 120 / 144, [DELIVERY_HERO.portrait]: 94 / 169,
     // 宋磊正面站姿从发顶到下巴含上方透明边共 96 像素，合成前的头像裁到衣领上沿。
     [SONGLEI.portrait]: 96 / 180,
-    [ZHAO.portrait]: 94 / 180, [ERNAN.portrait]: 102 / 180, [ZHAIYI.portrait]: 98 / 180,
+    [ZHAO.portrait]: 94 / 180, [ERNAN.portrait]: 102 / 180,
+    // 翟毅第五版站姿卡图高 180 像素，未合成时保留额头到下巴的完整轮廓。
+    [ZHAIYI.portrait]: 109 / 180,
     [ERBAI.portrait]: 92 / 180, [XUCHAO.portrait]: 60 / 98, [LONGLONG.portrait]: 60 / 98,
     [ZHOUBO.portrait]: 53 / 96, [MINGBO.portrait]: 108 / 180, [MENGZHAOYI.portrait]: 58 / 100, [HANDA.portrait]: 59 / 95,
     // 马国成卡图只取头和少量领口，按源图头顶至下颌的 116 像素计算裁剪。
