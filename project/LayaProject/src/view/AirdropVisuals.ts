@@ -1,11 +1,9 @@
 import { AIRDROP as C, AIRDROP_V1 } from "../config/AirdropConfig";
-import { ERBAI } from "../config/ErbaiHeroConfig";
 import type { HeroChoice } from "../game/GameState";
 import type { GameSession } from "../game/GameSession";
 import { drawTintedFrame, type SpriteFrames } from "./SpriteFrames";
 import type { UiWidgets } from "./UiWidgets";
 import type { GameLayout } from "./GameLayout";
-import { WORLD_ART } from "./config/WorldArtConfig";
 import { HUD, LAYOUT } from "./config/HudConfig";
 
 const tau = Math.PI * 2;
@@ -193,14 +191,10 @@ export class AirdropVisuals {
             // 按当前帧头顶放置，横向以足点为准，挥拳和转身不会把图标带向一侧。
             const bounds = body.getGraphicBounds(false, this.bounds);
             const resting = battle.scheduler?.resting(body.name as HeroChoice);
-            // 二百两种标记共用站姿基线，仅涨跌箭头同时显示时向左让出半个间距。
-            const erbai = body.name === ERBAI.actorId && !resting;
-            const bx = erbai && battle.erbai?.audience.difference ? tx - WORLD_ART.erbaiMarks.halfGap : tx;
-            const by = erbai ? feet - (WORLD_ART.heroStandingHeight + WORLD_ART.erbaiMarks.lift) * body.scaleY
-                : feet - (body.pivotY - bounds.y) * Math.abs(body.scaleY) - (resting ? 59 : 22);
-            fx.drawCircle(bx, by, 16, "#096957", "#44301f", 3);
-            fx.drawCircle(bx, by, 14, "#0b8c70", "#ffe699", 2);
-            drawTintedFrame(fx, this.art.get("fx_rage_up"), bx - 14, by - 13, 28, 28, "#ffffff");
+            const by = feet - (body.pivotY - bounds.y) * Math.abs(body.scaleY) - (resting ? 59 : 22);
+            fx.drawCircle(tx, by, 16, "#096957", "#44301f", 3);
+            fx.drawCircle(tx, by, 14, "#0b8c70", "#ffe699", 2);
+            drawTintedFrame(fx, this.art.get("fx_rage_up"), tx - 14, by - 13, 28, 28, "#ffffff");
             if (since * pickupRate < .68) {
                 const v = since * pickupRate / .68;
                 this.spark(tx, ty, (1 - v) * 41, "#fffed4");

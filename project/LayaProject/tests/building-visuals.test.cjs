@@ -58,14 +58,14 @@ test('the approved animations only replace local components with small registere
  for (const kind of kinds) {
   const { visual: v, owner } = create();
   v.sync(kind, 25, true);
-  const nodes = descendants(owner).filter(n=>/^Loop:|^Attack:|^GateDoors$/.test(n.name));
-  if (kind === 'CANNON') {
-   assert.equal(nodes.length, 0, 'the cannon uses its aiming frames');
+  const nodes = descendants(owner).filter(n=>/^Loop:|^Attack:/.test(n.name));
+  if (kind === 'CANNON' || kind === 'GATE') {
+   assert.equal(nodes.length, 0, kind);
    continue;
   }
   assert(nodes.length, kind);
   for (const node of nodes) {
-   const id = node.name === 'GateDoors' ? 'motion_gate_doors' : node.name.split(':')[1];
+   const id = node.name.split(':')[1];
    const anim = clips.get(id);
    assert(anim.frameIds.length > 1);
    assert(node.width * node.height < 128 * 128);
@@ -75,49 +75,19 @@ test('the approved animations only replace local components with small registere
   const target = nodes.find(n=>n.name.startsWith('Loop:'));
   if (target) {
    const first = target.texture;
-   v.advance(.49, true, true);
+   v.advance(.49);
    assert.notEqual(target.texture, first);
   }
  }
  assert.equal(clips.has('hearth_burn'), false);
 });
 
-test('house, patrol, committee and factory add local light cycles alongside their original actions', () => {
- for (const [kind, name] of [['HOUSE','WindowGlow'],['PATROL','PatrolLanternGlow']]) {
-  const { visual, owner } = create();
-  visual.sync(kind,1,true);
-  const existing = descendants(owner).find(node=>node.name.startsWith('Loop:'));
-  const lamp=descendants(owner).find(node=>node.name===name);
-  const before={alpha:lamp.alpha,texture:existing.texture};
-  visual.advance(.8);
-  assert(lamp.alpha>before.alpha);
-  assert.notEqual(existing.texture,before.texture);
-  assert.equal(lamp.mouseEnabled,false);
-  visual.sync(kind,1,true);
-  assert.equal(lamp.alpha,before.alpha);
- }
-
- const scene = new BuildingAmbient(art), committee = new Sprite().size(156,141), factory = new Sprite().size(540,452);
- scene.bindWindow(committee,'committee');
- scene.bindFactory(factory);
- const window = committee.getChildByName('WindowGlow');
- const status = descendants(factory).find(node=>node.name==='FactoryStandbyLamp');
- const rotor = descendants(factory).find(node=>node.name==='FactoryFanRotor');
- scene.advance(.8,false,false);
- assert(window.alpha>.18 && status.alpha>.18);
- assert(rotor.rotation>0);
- scene.advance(.8,false,false,true);
- scene.advance(1.06,false,false,true);
- assert(rotor.rotation>0);
- assert(descendants(factory).some(node=>node.name?.startsWith('FactoryTrace:') && node.alpha>0));
-});
-
-test('expanding without more visible rooms and consecutive upgrades each play a cue', () => {
+test('consecutive gate upgrades each play a cue', () => {
  const { visual: v } = create();
- v.sync('HOUSE', 3, true);
+ v.sync('GATE', 3, true);
  const root = v.parts.children[0];
- v.sync('HOUSE', 4, false);
- v.sync('HOUSE', 5, false);
+ v.sync('GATE', 4, false);
+ v.sync('GATE', 5, false);
  assert.equal(v.parts.children[0], root);
  for (let i = 0; i < 2; i++) {
   assert(v.beginVisibleUpgrade());
@@ -130,7 +100,7 @@ test('expanding without more visible rooms and consecutive upgrades each play a 
  assert(!v.beginVisibleUpgrade());
 });
 
-test('both walls share an unlettered fence, each sign and the hinged doors have their own art', () => {
+test('both walls share an unlettered fence, each sign and the closed doors have their own art', () => {
  const { WORLD_ART } = require(path.join(build, 'view/config/WorldArtConfig.js'));
  const walls = VILLAGE_PROPS.filter(p => p.id.startsWith('wall:'));
  assert.equal(walls.length, 2);
@@ -150,27 +120,23 @@ test('both walls share an unlettered fence, each sign and the hinged doors have 
  assert(Math.abs(arch.height * visual.parts.scaleY - 720 * 498 / 1859) < 1);
  assert(Math.abs(arch.x + arch.width / 2 - (leaves.x + leaves.width / 2)) < 1e-6);
  assert(Math.abs(arch.y + arch.height - layouts.GATE_1_1.sort.y) < 1e-6);
- const door = clips.get('motion_gate_doors');
- assert.equal(door.fps, 10);
- assert.equal(door.frameIds.length, 13);
- const hashes = door.frameIds.map(id => recipe.assets.find(a => a.id === id).provenance.outputHash);
- assert.equal(hashes[0], hashes.at(-1));
- assert.notEqual(hashes[0], hashes[6]);
+ assert.equal(leaves.texture, 'motion_gate_doors_0');
+ assert(!clips.has('motion_gate_doors'));
+ assert.deepEqual(recipe.assets.filter(a=>a.id.startsWith('motion_gate_doors_')).map(a=>[a.id,a.animation]),
+  [['motion_gate_doors_0',null]]);
 });
 
-test('daytime crossings hold the leaves open; night closes them and dawn plays one opening cycle', () => {
+test('the closed gate stays still during ambient ticks, damage and repairs', () => {
  const {visual} = create();
- visual.sync('GATE', 1, true, true);
- const door = visual.body.getChildByName('GateDoors'), clip = clips.get('motion_gate_doors');
- const advance = (frames,night,traffic) => { for(let i=0;i<frames;i++) visual.advance(1/clip.fps,night,traffic); };
- advance(20,false,true);
- assert.equal(door.texture,clip.frameIds[Math.floor(clip.frameIds.length/2)]);
- advance(20,false,false);
- assert.equal(door.texture,clip.restFrame);
- advance(20,false,true); advance(1,true,true);
- assert.equal(door.texture,clip.restFrame);
- advance(5,false,false); assert.notEqual(door.texture,clip.restFrame);
- advance(20,false,false); assert.equal(door.texture,clip.restFrame);
+ for (const damaged of [false, true, false]) {
+  visual.sync('GATE', 1, false, damaged);
+  const door = visual.body.getChildByName('GateDoors');
+  for (let frame=0; frame<50; frame++) {
+   visual.advance(.1);
+   assert.equal(door.texture, 'motion_gate_doors_0');
+   assert.equal(door.alpha, damaged ? .68 : 1);
+  }
+ }
 });
 
 test('body upgrades preserve ground pivot, stable reuse and precise readable level badge', () => {
@@ -268,43 +234,11 @@ test('authored hard footprints remain inside the pre-reserved navigation base', 
  }
 });
 
-test('factory frontage uses one signed image and retires both production prefab layouts', () => {
- const factory=VILLAGE_PROPS.find(p=>p.id==='building:factory');
- assert(factory && frames.has(factory.frame));
+test('the gate is the only standing building besides towers and walls', () => {
+ assert.deepEqual(VILLAGE_PROPS.filter(p=>p.id.startsWith('building:')).map(p=>p.id),['building:gate']);
+ assert(!frames.has('motion_factory_body'));
  assert(!layouts.FARM_1_1 && !layouts.LOGGING_1_1);
  assert(!VILLAGE_PROPS.some(p=>p.id==='building:farm'||p.id==='building:logging'));
-});
-
-test('factory runs a local light sequence and coasts to idle when work stops', () => {
- const { BuildingAmbient } = require(path.join(build, 'view/BuildingAmbient.js'));
- const body = new Sprite().size(540, 452).pos(552, 1018);
- const clock = new BuildingAmbient(art);
- clock.bindFactory(body);
- const nodes = descendants(body), rotor = nodes.find(n => n.name === 'FactoryFanRotor');
- const lights = nodes.filter(n => n.name?.startsWith('FactoryLight:'));
- const vents = nodes.find(n=>n.name==='FactoryVents'), lamp=nodes.find(n=>n.name==='FactoryDeskLamp');
- assert(!vents.visible && lamp.texture==='yard_lamp_0');
- assert(lights.length > 2 && lights.every(n => n.alpha === 0));
- for (let i = 0; i < 20; i++) clock.advance(.04, false, false, true);
- assert(vents.visible && lamp.texture!=='yard_lamp_0');
- const first = lights.map(n => n.alpha), angle = rotor.rotation;
- const paused = [rotor.rotation,vents.texture,lamp.texture,...first];
- clock.advance(0,false,false,true);
- assert.deepEqual([rotor.rotation,vents.texture,lamp.texture,...lights.map(n=>n.alpha)], paused);
- for (let i = 0; i < 10; i++) clock.advance(.04, false, false, true);
- assert.notDeepEqual(lights.map(n => n.alpha), first);
- assert.notEqual(rotor.rotation, angle);
- clock.advance(.04, false, false, false);
- assert(lights.some(n => n.alpha > 0));
- for (let i = 0; i < 20; i++) clock.advance(.04, false, false, false);
- assert(lights.every(n => n.alpha === 0));
- const stop = rotor.rotation;
- clock.advance(.04, false, false, false);
- assert(Math.abs((rotor.rotation - stop + 360) % 360 - 42 * .04) < 1e-6);
- assert(!vents.visible && lamp.texture==='yard_lamp_0');
- assert.deepEqual([body.x, body.y, body.width, body.height], [552, 1018, 540, 452]);
- clock.reset();
- assert.equal(rotor.rotation, 0);
 });
 
 test('both banks aim through nine authored poses, recoil and reset at dawn', () => {
@@ -328,7 +262,7 @@ test('both banks aim through nine authored poses, recoil and reset at dawn', () 
  }
 });
 
-test('rage furnace flames follow staffed tower anchors, freeze on pause and cool after expiry', () => {
+test('rage furnace flames follow built tower anchors, freeze on pause and cool after expiry', () => {
  const { TowerRageEffects } = require(path.join(build, 'view/TowerRageEffects.js'));
  const { RAGE_VISUAL } = require(path.join(build, 'view/config/RageVisualConfig.js'));
  const { RULE } = require(path.join(build, 'game/GameConfig.js'));
@@ -342,7 +276,7 @@ test('rage furnace flames follow staffed tower anchors, freeze on pause and cool
   const hosts = [{node:a.owner,visual:a.visual}];
   const normalPace = 3;
   const battle = {road:{pads:[{x:0,y:0}]}, tick:15, bellTicks:285, normalPace,
-   tactic:{effect:'ATTACK_DAMAGE',ticks:300}, outcome:null, base:{towers:[{kind,operator:'p'}]}};
+   tactic:{effect:'ATTACK_DAMAGE',ticks:300}, outcome:null, base:{towers:[{kind,level:1}]}};
   const depth = fx.update(battle, hosts), [back,front] = depth;
   assert.equal(depth.length, 2); assert.deepEqual(descendants(a.owner), before);
   const anchor = a.visual.weaponAnchor();
@@ -367,10 +301,10 @@ test('rage furnace flames follow staffed tower anchors, freeze on pause and cool
   battle.tick += 30; battle.bellTicks -= 30;
   assert.notDeepEqual(snapshot(fx.update(battle, hosts)), still);
   assert(seams.every(n => n.alpha > .55));
-  battle.base.towers[0].operator = null;
+  battle.base.towers[0].kind = null;
   assert.equal(fx.update(battle, hosts).length, 0);
   assert(!back.node.visible && !front.node.visible);
-  battle.base.towers[0].operator = 'p';
+  battle.base.towers[0].kind = kind;
   battle.tick += battle.bellTicks; battle.bellTicks = 0;
   assert.equal(fx.update(battle, hosts).length, 2);
   battle.tick += Math.ceil(RAGE_VISUAL.fadeSeconds / (RULE.step / normalPace)) + 1;
@@ -382,7 +316,7 @@ test('rage furnace flames follow staffed tower anchors, freeze on pause and cool
  }
 });
 
-test('overtime steam begins at staffed tower pivots, follows battle time and releases cleanly', () => {
+test('overtime steam begins at built tower pivots, follows battle time and releases cleanly', () => {
  const {TowerOvertimeEffects}=require(path.join(build,'view/TowerOvertimeEffects.js'));
  const {RULE}=require(path.join(build,'config/RuleConfig.js'));
  const a=create();
@@ -391,8 +325,8 @@ test('overtime steam begins at staffed tower pivots, follows battle time and rel
  const host={node:a.owner,visual:a.visual}, invisible={...host,node:new Sprite()};
  invisible.node.visible=false;
  const towers=[
-  {kind:'ARROW',operator:'p1'}, {kind:'STONE',operator:'p2'}, {kind:'SLOW',operator:'p3'},
-  {kind:'STONE',operator:null}, {kind:'SLOW',operator:'hidden'}, {kind:'ARROW',operator:'outside'}
+  {kind:'ARROW',level:1}, {kind:'STONE',level:2}, {kind:'SLOW',level:3},
+  {kind:null,level:0}, {kind:'SLOW',level:1}, {kind:'ARROW',level:1}
  ];
  const battle={tick:25,bellTicks:300,normalPace:2.4,tactic:{effect:'ATTACK_SPEED',ticks:300},outcome:null,
   base:{towers},road:{pads:towers.slice(0,-1).map(()=>({x:0,y:0}))}};
@@ -450,7 +384,7 @@ test('gate lanterns follow map light, survive a damaged gate rebuild and clear b
   };
   art.darkGround = false;
   visual.sync('GATE', 1, true);
-  visual.advance(.1, true, false);
+  visual.advance(.1);
   assert.equal(lamps().length, 0);
   art.darkGround = true;
   visual.sync('GATE', 1, false);
@@ -459,7 +393,7 @@ test('gate lanterns follow map light, survive a damaged gate rebuild and clear b
   assert(pair.every(n => n.parent.name === 'Body' && !n.mouseEnabled));
   assert(pair[0].x < 0 && pair[1].x > 128);
   const halo = pair[0].getChildByName('GateLanternGlow'), start = halo.alpha;
-  visual.advance(.6, true, false);
+  visual.advance(.6);
   assert(halo.alpha > start);
   visual.sync('GATE', 1, false);
   assert.equal(lamps()[0], pair[0]);
@@ -476,20 +410,43 @@ test('gate lanterns follow map light, survive a damaged gate rebuild and clear b
  }
 });
 
-test('peach swing and stream play independently, pause and reset without moving the bank', () => {
- const body=new Sprite().size(340,686), clock=new BuildingAmbient(art);
- clock.bindPeach(body);
- const nodes=descendants(body);
- assert(nodes.slice(1).every(n=>!n.mouseEnabled));
- const frame=name=>nodes.find(n=>n.name===name).texture;
- const state=()=>[frame('PeachSwing'),frame('Brook'),frame('Koi:0'),nodes.find(n=>n.name==='Koi:1').x];
- const start=state();
- clock.advance(.44,false,false);
- const moving=state();
- assert(moving.every((v,i)=>v!==start[i]));
- clock.advance(0,false,false);
- assert.deepEqual(state(),moving);
+test('sunny yard uses fixed noninteractive bases with independently animated accents', () => {
+ const {GARDEN}=require(path.join(build,'view/config/VillageSceneConfig.js'));
+ const clock=new BuildingAmbient(art);
+ const bases=GARDEN.pieces.map(p=>{
+  const base=new Sprite().size(p.width,p.height);
+  clock.bindGarden(base,p.frame);
+  return base;
+ });
  clock.reset();
- assert.deepEqual(state(),start);
- assert.deepEqual([body.width,body.height,body.x,body.y],[340,686,0,0]);
+ const parts=bases.flatMap(b=>descendants(b).slice(1));
+ assert(parts.every(n=>!n.mouseEnabled));
+ const snap=()=>parts.map(n=>[n.name,n.x,n.y,n.rotation,n.scaleY,n.alpha,n.visible]);
+ const start=snap();
+ const changes=new Set();
+ for(let i=1;i<=150;i++) {
+  clock.advance(.05);
+  snap().forEach((pose,j)=>{if(pose.some((v,k)=>v!==start[j][k])) changes.add(pose[0])});
+ }
+ for(const part of ['Sunflowers','Sparrow','SparrowWing','CardCorner','Wheat','PersimmonBranch','FallingLeaf','Embers','GrillSmoke0'])
+  assert(changes.has(part),part);
+ const end=snap();
+ clock.advance(0);
+ assert.deepEqual(snap(),end);
+ clock.reset();
+ assert.deepEqual(snap(),start);
+ assert.deepEqual(bases.map(n=>[n.x,n.y,n.width,n.height]),GARDEN.pieces.map(p=>[0,0,p.width,p.height]));
+});
+test('one stone rim is shared and retired spring animations stay out of the atlas', () => {
+ const ids=Object.keys(require('../../../res/atlases/frames.json').frames);
+ assert.deepEqual(ids.filter(id=>id.startsWith('ground_tower_paving')),['ground_tower_paving']);
+ assert(!ids.some(id=>/^yard_(brook|koi|swing)_/.test(id)));
+ for(const name of ['yard_peach','yard_patch','yard_petal','yard_glint','yard_sprig']) assert(ids.includes(name));
+});
+test('retired machine, fabric and sewing parts stay out of the shipped atlas and animations', () => {
+    const recipe = require('../../../res/source/asset_recipe.json');
+    const atlas = require('../../../res/atlases/frames.json').frames;
+    assert(!recipe.animations.animations.some(clip => /_sewing$|^motion_factory_/.test(clip.id)));
+    assert(!Object.keys(atlas).some(id => /^sew_|^motion_factory_/.test(id)));
+    assert(atlas.icon_coin && atlas.yard_patch && atlas.yard_peach);
 });

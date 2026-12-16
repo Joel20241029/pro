@@ -26,7 +26,7 @@ function opening(seed, team = defaultTeam) {
 function field(state, active = 3, seed = 765) {
     const battle = new BattleSimulation(state);
     battle.cursor = battle.base.wave.entries.length;
-    for (const tower of battle.base.towers) Object.assign(tower, { kind: null, operator: null, level: 0 });
+    for (const tower of battle.base.towers) Object.assign(tower, { kind: null, level: 0 });
     for (const [index, member] of (battle.scheduler?.members ?? []).entries()) {
         if (index < active) member.phase = 'active';
         Object.assign(member.actor.position, battle.road.pointAt(battle.road.length - 110 - 27 * index));

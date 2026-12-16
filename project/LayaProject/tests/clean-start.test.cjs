@@ -69,10 +69,11 @@ test('a save containing a retired tactic requires confirmation to start a new vi
 });
 
 test('restart replaces all village progress with fresh defaults and preserves independent device settings', () => {
-    const original = createGame(2), retired = { ...original.people[0], nights: 0, elderNights: 0, job: 'WAITING' };
-    const inherited = 'trait_strong';
+    const original = createGame(2);
     Object.assign(original.legacy, { bestNight: 17, births: 8, retirees: 3, lastRationDate: date });
-    const old = createGame(3, original.legacy, inherited, [retired], [retired.id]);
+    const old = createGame(3, original.legacy);
+    old.population.pending = 18;
+    old.population.credit = 3;
     Object.assign(old.legacy, { lastRationDate: date }); old.coins = 125; old.settings.speed = 3;
     old.tactics.learned.push(DRAGON_POISON_TACTIC);
     old.tactics.extraSlots = [DRAGON_POISON_TACTIC];
@@ -235,7 +236,7 @@ test('ordinary run-one day-one startup and a higher normal save do not trigger c
     f.game.newVillage(); assert.equal(f.game.villageRevision, 1); assert.equal(f.writes.length, 1);
     const ordinary = f.reopen(); assert.equal(ordinary.state.run, 1); assert.equal(ordinary.state.day, 1);
     assert.equal(ordinary.villageRevision, 0); assert.equal(f.writes.length, 1);
-    start(ordinary); ordinary.command({ type: 'BUILD', kind: 'FACTORY' });
+    start(ordinary); ordinary.command({ type: 'BUILD', kind: 'HOUSE' });
     assert.notEqual(f.values.get(keys[0]), f.values.get(keys[1]));
     const reopened = f.reopen();
     assert.deepEqual(reopened.state, ordinary.state); assert.equal(reopened.villageRevision, 0);

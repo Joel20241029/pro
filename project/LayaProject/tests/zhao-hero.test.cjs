@@ -109,8 +109,7 @@ test("lift blocks progress and landing damages one time before gate resolution",
     const s = village(ZHAO.recruitment.waves + 1);
     applyCommand(s, { type: "NIGHT" });
     s.wave.entries = [];
-    s.patrol.captain = null;
-    s.towers.forEach(tower => tower.operator = null);
+    s.towers.forEach(tower => tower.kind = null);
     const battle = new BattleSimulation(s);
     const p = battle.road.length - .01;
     const first = enemy(1, p, 88, 4);
@@ -145,8 +144,7 @@ test("returned enemies travel to their own entry lane and fall once, old Zhao ni
         else delete s.night.zhaoReturn;
         validateState(s);
         s.wave.entries = [];
-        s.patrol.captain = null;
-        s.towers.forEach(tower => tower.operator = null);
+        s.towers.forEach(tower => tower.kind = null);
         const battle = new BattleSimulation(s);
         assert.equal(battle.zhao.returnToSpawn, modern);
         battle.spawn("enemy_raider", 0, 19);

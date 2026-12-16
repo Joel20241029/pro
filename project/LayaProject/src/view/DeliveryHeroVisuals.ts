@@ -6,12 +6,12 @@ import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation"
 import type { DeliverySortie } from "../game/DeliverySortie";
 import { enemyPoint } from "../game/BattleRoad";
 import type { GameLayout } from "./GameLayout";
-import { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity, projectHeroPoint } from "./HeroWorldAppearance";
 import type { SpriteFrames } from "./SpriteFrames";
 import { HeroStroll } from "./HeroStroll";
 import type { WorldItem } from "./WorldInteraction";
 import { WORLD_ART } from "./config/WorldArtConfig";
-import { WalkAnimation } from "./WalkAnimation";
+import { heroWalkTravel, heroWheelFrame, WalkAnimation } from "./WalkAnimation";
 import { drawHeroGroundShadow, paintActorShadow } from "./HeroGroundShadow";
 
 /** 路线沿村内右侧空地，与智卓的南侧停留点错开。显示尺寸仅影响地图表现。 */
@@ -111,11 +111,10 @@ export class DeliveryHeroVisuals {
             ? this.art.widthForVisibleHeight(C.spritePrefix + "_down_idle", WORLD_ART.heroStandingHeight) : 0;
         const poseScale = width / LOOK.width;
         const foot = active?.position;
-        const { multiplier: separation } = foot ? heroBodyAppearance(layout, layout.worldY(foot.y), foot) : { multiplier: 1 };
         // 下车后脚留在车旁；走离车位过程中自然回到逻辑路径。纸袋起点共用该画面偏移。
         const seatGap = parkedSpot && active
             ? Math.max(0, width * PARKED_STANDING_GAP - Math.hypot(active.position.x - parkedSpot.x,
-                active.position.y - parkedSpot.y) / 2) * separation // 离车走过两个侧跨距离后完成过渡。
+                active.position.y - parkedSpot.y) / 2) // 离车走过两个侧跨距离后完成过渡。
             : 0;
         const strolling = day && this.art.ready("village");
         const depth: WorldItem[] = [];
@@ -128,15 +127,16 @@ export class DeliveryHeroVisuals {
             const direction = active?.direction ?? this.stroll.direction;
             const left = direction === "LEFT";
             const root = `${C.spritePrefix}_${left ? "right" : direction.toLowerCase()}`;
-            const at = active ? projectBattlePoint(layout, { x: active.position.x + seatGap, y: active.position.y }) : this.stroll.position(layout);
+            const at = active ? projectHeroPoint(layout, { x: active.position.x + seatGap, y: active.position.y }) : this.stroll.position(layout);
             const { size } = heroBodyAppearance(layout, at.y, foot);
             const walking = active ? (active.phase === "fighting" || active.phase === "walkingBack") && active.walking
                 : this.stroll.walking;
-            const walkFrame = this.walk.frameAt(C.actorId, { ...at, direction, walking }, root + "_walk", bodyWidth, layout, clock);
+            const walkFrame = this.walk.frameAt(C.actorId, { ...at, direction, walking, travel: heroWalkTravel(active) },
+                root + "_walk", bodyWidth, layout, clock);
             const usesBattlePose = active && !walking && (active.phase !== "fighting" || active.attackAt !== null);
             // 骑行帧固定从正面或背面取图，只有步行和出手的侧面需要翻转。
             const mirror = left && !riding;
-            const frame = usesBattlePose ? this.battleFrame(active, root, tick, clock) : walkFrame;
+            const frame = usesBattlePose ? this.battleFrame(active, root, tick) : walkFrame;
             applyHeroFrame(this.art, this.body, frame, bodyWidth, size, mirror);
             this.body.pos(at.x, at.y);
             if (strolling) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
@@ -148,18 +148,18 @@ export class DeliveryHeroVisuals {
         this.parkedShadow.visible = this.scooter.visible = (strolling || !!parkedSpot) && scooterOpacity > 0;
         this.scooter.mouseEnabled = strolling && pickable;
         if (this.scooter.visible) {
-            const spot = parkedSpot ?? GARDEN.scooter, at = projectBattlePoint(layout, spot);
-            const { frameScale: scale, multiplier } = heroBodyAppearance(layout, at.y, parkedSpot);
+            const spot = parkedSpot ?? GARDEN.scooter, at = projectHeroPoint(layout, spot);
+            const { frameScale: scale } = heroBodyAppearance(layout, at.y, parkedSpot);
             const vehicleWidth = this.art.widthForVisibleHeight(C.spritePrefix + "_down_idle", WORLD_ART.villageActor.standingHeight);
             const roadParking = parkedSpot && battle?.base?.night?.deliveryRoadside === DELIVERY_ROAD_CENTER_PARKING;
             // 同一车图从村内切到战场会沿用已绘制的大小。保持局部画布一致，以节点变换放大，重绘后也不跳变。
             const frameWidth = vehicleWidth * (roadParking ? heroBodyAppearance(layout, layout.worldY(C.garage.y)).frameScale : scale);
             this.art.applyFrame(this.scooter, "delivery_bike", frameWidth);
-            const bikeScale = multiplier * (roadParking ? ROAD_PARKED_BIKE.displayScale : 1);
+            const bikeScale = roadParking ? ROAD_PARKED_BIKE.displayScale : 1;
             this.scooter.scaleX = this.scooter.scaleY = bikeScale;
             if (roadParking) {
                 // 保留原画面中车胎的落点。旧画布与村内车图的锚点差只用于显示，车影也跟随该落点。
-                const offset = (vehicleWidth * scale * ROAD_PARKED_BIKE.anchorScale / frameWidth - 1) * multiplier;
+                const offset = vehicleWidth * scale * ROAD_PARKED_BIKE.anchorScale / frameWidth - 1;
                 at.x -= this.scooter.pivotX * offset;
                 at.y -= this.scooter.pivotY * offset;
             }
@@ -178,7 +178,7 @@ export class DeliveryHeroVisuals {
             const p = Math.max(0, Math.min(1, (tick - flight.start) / (flight.landing - flight.start)));
             const facing = flight.direction === "LEFT" ? -1 : 1;
             const release = RELEASE[flight.direction === "LEFT" ? "RIGHT" : flight.direction];
-            const startGround = projectBattlePoint(layout, { x: flight.from.x + seatGap, y: flight.from.y });
+            const startGround = projectHeroPoint(layout, { x: flight.from.x + seatGap, y: flight.from.y });
             const startScale = heroAttachedScale(layout, flight.from), endScale = battleActorScale(layout, flight.at.y);
             const start = { x: startGround.x + release.x * poseScale * startScale * facing,
                 y: startGround.y + release.y * poseScale * startScale };
@@ -330,12 +330,11 @@ export class DeliveryHeroVisuals {
         }
     }
 
-    private battleFrame(delivery: DeliverySortie, root: string, tick: number, clock: number) {
+    private battleFrame(delivery: DeliverySortie, root: string, tick: number) {
         if (delivery.phase === "ridingOut" || delivery.phase === "ridingBack") {
             const facing = delivery.phase === "ridingOut" ? "up" : "down";
             const { frameIds } = this.art.animation(`${C.spritePrefix}_${facing}_ride_cycle`);
-            const phase = clock / WORLD_ART.villageActor.walkCycleSeconds % 1;
-            return frameIds[Math.floor(phase * frameIds.length)];
+            return frameIds[heroWheelFrame(delivery.walkDistance, frameIds.length)];
         }
         if (delivery.phase !== "fighting") return root + "_idle";
         if (delivery.attackAt === null) return root + "_idle";

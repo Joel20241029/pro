@@ -1,3 +1,4 @@
+import { SIBEIER } from "../config/SibeierHeroConfig";
 import { CAODAZHUANG } from "../config/CaodazhuangHeroConfig";
 import { MAGUOCHENG } from "../config/MaguochengHeroConfig";
 import { HANDA } from "../config/HandaHeroConfig";
@@ -12,29 +13,25 @@ import { ERNAN } from "../config/ErnanHeroConfig";
 import { ZHAO } from "../config/ZhaoHeroConfig";
 import { GameState } from "../game/GameState";
 import { BuildingVisuals } from "./BuildingVisuals";
-import { VillagerMotion } from "./VillagerMotion";
 import { UiWidgets } from "./UiWidgets";
-import { FACTORY_PROP, HERO_COMMITTEE_PROP } from "./config/VillageSceneConfig";
-import { HOUSE_TIP_NAMES } from "./config/AnchoredTipConfig";
 import { HERO_ACTOR_ID } from "./HeroVisuals";
 import { DELIVERY_HERO } from "../config/DeliveryHeroConfig";
 import { SONGLEI } from "../config/HeroConfig";
 import { DELIVERY_SCOOTER_ID } from "./DeliveryHeroVisuals";
 
-/** 同一份绘制深度同时用于地图点选；人物身份随当前帧写入，不能绑定到精灵池下标。 */
+/** 同一份绘制深度同时用于地图点选；仅英雄和电动车响应，其他前景保留遮挡。 */
 export interface WorldItem {
     id: string; y: number; node: Laya.Sprite;
-    visual?: BuildingVisuals; ground?: boolean; personId?: string;
+    visual?: BuildingVisuals; ground?: boolean;
 }
-/** 地图点选及按下身份的唯一所有者；读取当前状态/运动对象，重开后不保留旧村民引用。 */
+/** 地图点选及按下身份的唯一所有者；重开后不保留旧按下记录。 */
 export class WorldInteraction {
     private pickDepth: WorldItem[] = [];
     private pressedTargets = new Map<number, { source: Laya.Sprite; sourceId: string; target: WorldItem }>();
     private pickPoint = new Laya.Point();
     private pickBounds = new Laya.Rectangle();
-    constructor(private state: () => GameState | null, private motion: () => VillagerMotion) { }
-    bind(clickNodes: Laya.Sprite[], ui: UiWidgets, houseClicked: (name: string, visual: BuildingVisuals) => void, personClicked: (id: string) => void,
-        committeeClicked?: (heroId?: string) => void, factoryClicked?: () => void,
+    constructor(private state: () => GameState | null) { }
+    bind(clickNodes: Laya.Sprite[], ui: UiWidgets, committeeClicked?: (heroId?: string) => void,
         scooterClicked?: (node: Laya.Sprite) => void) {
         for (const node of clickNodes) {
             node.on(Laya.Event.MOUSE_DOWN, this, (event: Laya.Event) => {
@@ -47,14 +44,8 @@ export class WorldInteraction {
                 this.pressedTargets.delete(event.touchId);
                 const target = this.pickAt(event.stageX, event.stageY);
                 if (!down || !target || !down.source.visible || down.source.name !== down.sourceId || target.id !== down.target.id || target.node !== down.target.node) return;
-                if (target.personId) personClicked(target.personId);
-                else if (target.id === FACTORY_PROP) factoryClicked?.();
-                else if (target.id === HERO_COMMITTEE_PROP) committeeClicked?.();
-                else if (target.id === DELIVERY_SCOOTER_ID) scooterClicked?.(target.node);
-                else if (target.id === HERO_ACTOR_ID || target.id === DELIVERY_HERO.actorId || target.id === SONGLEI.actorId ||
-                    target.id === ZHAO.actorId || target.id === ERNAN.actorId || target.id === ZHAIYI.actorId || target.id === ERBAI.actorId || target.id === XUCHAO.actorId || target.id === LONGLONG.actorId || target.id === ZHOUBO.actorId || target.id === MINGBO.actorId || target.id === MAGUOCHENG.actorId || target.id === MENGZHAOYI.actorId || target.id === HANDA.actorId || target.id === CAODAZHUANG.actorId)
-                    committeeClicked?.(target.id);
-                else houseClicked(HOUSE_TIP_NAMES[target.id], target.visual!);
+                if (target.id === DELIVERY_SCOOTER_ID) scooterClicked?.(target.node);
+                else committeeClicked?.(target.id);
             });
             node.on(Laya.Event.MOUSE_OUT, this, (event?: Laya.Event) => {
                 if (event) this.pressedTargets.delete(event.touchId);
@@ -74,20 +65,15 @@ export class WorldInteraction {
         for (let i = this.pickDepth.length - 1; i >= 0; i--) {
             const item = this.pickDepth[i], node = item.node;
             if (item.ground || !node.visible || node.destroyed) continue;
-            if (item.personId) {
-                if (!state.people.some(p => p.id === item.personId) || !this.motion().visiblePeople.some(p => p.id === item.personId)) continue;
-                const pose = this.motion().get(item.personId);
-                if (pose.insideTower || pose.insideFactory) continue;
-            }
             node.globalToLocal(this.pickPoint.setTo(stageX, stageY));
-            // 人物只取自身贴图，红心不扩大点击范围；建筑/树木包含自己的可见部件。
+            // 英雄和电动车只取自身贴图，建筑包含自己的可见部件。
             const hero = state.phase === "DAY" && (item.id === HERO_ACTOR_ID || item.id === DELIVERY_HERO.actorId || item.id === SONGLEI.actorId ||
-                item.id === ZHAO.actorId || item.id === ERNAN.actorId || item.id === ZHAIYI.actorId || item.id === ERBAI.actorId || item.id === XUCHAO.actorId || item.id === LONGLONG.actorId || item.id === ZHOUBO.actorId || item.id === MINGBO.actorId || item.id === MAGUOCHENG.actorId || item.id === MENGZHAOYI.actorId || item.id === HANDA.actorId || item.id === CAODAZHUANG.actorId);
+                item.id === ZHAO.actorId || item.id === ERNAN.actorId || item.id === ZHAIYI.actorId || item.id === ERBAI.actorId || item.id === XUCHAO.actorId || item.id === LONGLONG.actorId || item.id === ZHOUBO.actorId || item.id === MINGBO.actorId || item.id === MAGUOCHENG.actorId || item.id === MENGZHAOYI.actorId || item.id === HANDA.actorId || item.id === CAODAZHUANG.actorId || item.id === SIBEIER.actorId);
             const scooter = item.id === DELIVERY_SCOOTER_ID && state.phase === "DAY" && node.mouseEnabled;
-            const singleImage = item.personId || hero || scooter || item.id === FACTORY_PROP || item.id === HERO_COMMITTEE_PROP;
+            const singleImage = hero || scooter;
             const bounds = singleImage ? node.getGraphicBounds(false, this.pickBounds) : node.getSelfBounds(this.pickBounds, true);
             if (bounds.contains(this.pickPoint.x, this.pickPoint.y))
-                return item.personId || hero || scooter || HOUSE_TIP_NAMES[item.id] || item.id === FACTORY_PROP || item.id === HERO_COMMITTEE_PROP ? item : null;
+                return singleImage ? item : null;
         }
         return null;
     }

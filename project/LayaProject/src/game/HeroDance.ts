@@ -3,7 +3,7 @@ import { LONGLONG_DANCE, LONGLONG_DANCE_RULES, type LonglongDanceRule } from "..
 /** 数值快照供单次攻击从起手到命中沿用，持续型技能每次脉冲重新取值。 */
 export const BASE_HERO_COMBAT = { range: 1, damage: 1, attackSpeed: 1, enemySlow: 0 } as const;
 
-export type HeroAttackBoost = { range: number; damage: number; attackSpeed: number; enemySlow: number; attackAuraBonusPercent?: number; totemAttackSpeed?: number; totemDamageScale?: number; airdrop?: { speed: number; damage: number } };
+export type HeroAttackBoost = { beforePrayer?: HeroAttackBoost; range: number; damage: number; attackSpeed: number; enemySlow: number; attackAuraBonusPercent?: number; totemAttackSpeed?: number; totemDamageScale?: number; airdrop?: { speed: number; damage: number } };
 export type HeroAttackBoostSource = { at(tick: number): HeroAttackBoost };
 
 export function boostedHeroDamage(damage: number, boost: HeroAttackBoost) {

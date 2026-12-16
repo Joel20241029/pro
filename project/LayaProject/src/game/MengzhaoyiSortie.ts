@@ -1,6 +1,6 @@
 import { HERO } from "../config/HeroConfig";
 import { MENGZHAOYI, MENGZHAOYI_TOTEM as T, type MengzhaoyiTotemKind, type MengzhaoyiTotemRule } from "../config/MengzhaoyiHeroConfig";
-import { walkDirection, type WalkDirection } from "../view/VillagerAppearance";
+import { walkDirection, type WalkDirection } from "../view/WalkDirection";
 import type { Enemy } from "./BattleSimulation";
 import type { BattleRoad, RoadPoint } from "./BattleRoad";
 import { findTotemSite, type TotemOccupant } from "./BattleTotemPlacement";
@@ -27,7 +27,9 @@ const footprint = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
 export class MengzhaoyiSortie implements FieldActor {
     readonly position = { ...HERO.restPoint };
     fieldMoveScale = 1;
+    walkDistance = 0;
     fieldReadyAt = 0;
+    basicOnly = false;
     teamBoost?: HeroAttackBoostSource;
     direction: WalkDirection = "UP";
     motion: "idle" | "walk" | "attack" = "idle";
@@ -132,7 +134,7 @@ export class MengzhaoyiSortie implements FieldActor {
             if (target) {
                 target.enemy.hp -= egg.damage;
                 result = { type: "mengzhaoyiHit", at: target.at, hurt: [{ ...target.enemy }], tick, source: "egg" };
-                if (!order?.charmed && !order?.returningFromTeleport && !this.totem && !this.pendingTotem &&
+                if (!this.basicOnly && !order?.charmed && !order?.returningFromTeleport && !this.totem && !this.pendingTotem &&
                     this.random.range(100) < T.chance) this.plant(tick);
             }
         }
@@ -157,6 +159,7 @@ export class MengzhaoyiSortie implements FieldActor {
                 x = Math.max(left, Math.min(right, x));
             }
             this.direction = walkDirection(x - this.position.x, y - this.position.y, this.direction);
+            this.walkDistance += Math.hypot(x - this.position.x, y - this.position.y);
             Object.assign(this.position, { x, y });
             this.motion = "walk";
         }

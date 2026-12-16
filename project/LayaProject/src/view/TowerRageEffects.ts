@@ -94,9 +94,9 @@ export class TowerRageEffects {
         const heat = active ? .19 + .81 * warm * (2 - warm) : (1 - after / V.fadeSeconds) ** 1.4;
         const surge = active ? Math.sin(warm * Math.PI) : 0;
         const depth: WorldItem[] = [];
-        battle.base.towers.forEach(({ kind, operator }, i) => {
+        battle.base.towers.forEach(({ kind }, i) => {
             const host = towers[i], pair = this.pairs[i];
-            if (!pair || !host?.node.visible || !battle.road.pads[i] || !kind || !operator) return;
+            if (!pair || !host?.node.visible || !battle.road.pads[i] || !kind) return;
             const at = host.visual.weaponAnchor();
             // 炮架到塔足是编辑器中的 68 px。缩放取实际世界坐标，兼容近大远小和升级形变。
             const vertical = (host.node.y - at.y) / V.weaponToGround;

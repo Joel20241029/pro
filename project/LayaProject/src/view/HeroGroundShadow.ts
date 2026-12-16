@@ -1,8 +1,7 @@
 import type { SpriteFrames } from "./SpriteFrames";
-import { WORLD_ART } from "./config/WorldArtConfig";
 
 // 左上日照。沿足底向右下压扁原图的透明轮廓，光向不随精灵翻面。长度是相对可见高度的比例。
-export const GROUND_LIGHT = { x: .51, y: .285, day: .27, night: .13, contact: .48, airborne: .72 } as const;
+export const GROUND_LIGHT = { x: .51, y: .285, day: .27, night: .13, airborne: .72 } as const;
 // 纹理上缘投到影子末端，顶点透明度从脚下的全强度过渡到末端的 38%。
 const penumbra = new Map<string, Float32Array>();
 const QUAD = new Uint16Array([0, 1, 2, 0, 2, 3]);
@@ -41,53 +40,36 @@ export function castSilhouette(g: Laya.Graphics, texture: Laya.Texture, x: numbe
 // 缓存布局对象而非图集纹理。重新加载分包后布局身份变化，第一次显示会补回绘制命令。
 const lastPose = new WeakMap<Laya.Sprite, {
     body: ReturnType<SpriteFrames["contentBounds"]>; contact: ReturnType<SpriteFrames["contentBounds"]>;
-    mirror: boolean; opacity: number; tint: string; spread: number;
+    mirror: boolean; opacity: number; tint: string;
 }>();
 
-/** 英雄按同一形态的正面站姿量脚印，手中的物件和旋转时加宽的画布都不改变它。 */
-function footprintWidth(art: SpriteFrames, frame: string, size: { w: number; h: number }) {
-    if (frame === "delivery_bike") return size.w * .82;
-    if (!frame.startsWith("hero_")) return size.w * .52;
-    let reference: string;
-    if (frame.startsWith("hero_zhoubo_demon_")) reference = "hero_zhoubo_demon_down_idle";
-    else if (frame.startsWith("hero_handa_pink_")) reference = "hero_handa_pink_down_hover_0";
-    else if (frame.startsWith("hero_delivery_") && frame.includes("_ride")) reference = "hero_delivery_down_ride";
-    else reference = frame.slice(0, frame.indexOf("_", 5)) + "_down_idle";
-    const standing = art.contentBounds(reference);
-    return Math.min(standing.sourceSize.w * .78, standing.rect.w * 1.05) * size.h / standing.sourceSize.h;
-}
-
-/** 脚边软接触与身形投影共用地面坐标，跳跃只改变浓度，不把地影带上天。 */
+/** 每个角色只投一道轮廓斜影。腾空时保留地面脚点，按高度减淡。 */
 export function paintActorShadow(shadow: Laya.Sprite, art: SpriteFrames, frame: string, width: number, mirror: boolean,
-    lift = 0, contactFrame = frame, landing = 0) {
+    lift = 0, contactFrame = frame) {
     const f = art.contentBounds(contactFrame), foot = f.groundContact ?? f.pivot;
-    const g = shadow.graphics, spec = WORLD_ART.shadow;
+    const g = shadow.graphics;
     const air = Math.min(1, Math.max(0, lift / width));
     const opacity = (art.darkGround ? GROUND_LIGHT.night : GROUND_LIGHT.day) * (1 - GROUND_LIGHT.airborne * air);
     const tint = art.darkGround ? "#171931" : shadow.y >= art.groundGateY ? "#233510" : "#44270f";
-    const spread = 1 - .38 * air + .16 * landing;
     const body = art.contentBounds(frame), size = f.sourceSize.w;
     shadow.scaleX = shadow.scaleY = width / size;
     const last = lastPose.get(shadow);
     if (last && last.body === body && last.contact === f && last.mirror === mirror && last.opacity === opacity &&
-        last.tint === tint && last.spread === spread) return;
-    const diameter = footprintWidth(art, contactFrame, f.sourceSize) * spread;
+        last.tint === tint) return;
     const scale = body.sourceSize.w / size;
     g.clear();
     castSilhouette(g, art.get(frame), 0, 0, size, body.pivot.x + (foot.x - f.pivot.x) * scale,
         body.pivot.y + (foot.y - f.pivot.y) * scale, opacity, mirror, false, 1, tint);
-    g.drawTexture(art.get("shadow_actor"), -diameter * spec.centerX, -diameter * spec.centerY,
-        diameter, diameter, null, opacity * GROUND_LIGHT.contact / GROUND_LIGHT.day);
-    lastPose.set(shadow, { body, contact: f, mirror, opacity, tint, spread });
+    lastPose.set(shadow, { body, contact: f, mirror, opacity, tint });
 }
 
 /** 英雄用帧内鞋底或轮胎中心对齐，抱摔沿用站姿的落点。 */
 export function drawHeroGroundShadow(shadow: Laya.Sprite, art: SpriteFrames, frame: string,
-    at: { x: number; y: number }, width: number, mirrored = false, lift = 0, bodyFrame = frame, landing = 0) {
+    at: { x: number; y: number }, width: number, mirrored = false, lift = 0, bodyFrame = frame) {
     const { pivot, sourceSize, groundContact } = art.contentBounds(frame);
     if (!groundContact) throw new Error("英雄帧缺少阴影接地点：" + frame);
     const scale = width / sourceSize.w;
     shadow.pos(at.x + (groundContact.x - pivot.x) * scale * (mirrored ? -1 : 1),
         at.y + (groundContact.y - pivot.y) * scale);
-    paintActorShadow(shadow, art, bodyFrame, width, mirrored, lift, frame, landing);
+    paintActorShadow(shadow, art, bodyFrame, width, mirrored, lift, frame);
 }

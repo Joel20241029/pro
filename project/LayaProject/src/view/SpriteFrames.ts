@@ -1,9 +1,8 @@
-import { villagerModel, WalkDirection } from "./VillagerAppearance";
+import type { WalkDirection } from "./WalkDirection";
 import { BuildingDefinition } from "./BuildingLayout";
 import { EnemyLayout } from "./config/EnemyVisualConfig";
 import { Clip, validateSpriteStage } from "./SpriteResourceValidation";
 import { GAMEPLAY_ROOT, ResourceStage, STAGE_METADATA } from "../config/ResourceConfig";
-import { Person } from "../game/GameState";
 import { releaseLoadedResource } from "../platform/LoadedResource";
 interface Frame { page: string; rect: { x: number; y: number; w: number; h: number }; sourceSize: { w: number; h: number }; trimOffset: { x: number; y: number }; pivot: { x: number; y: number }; groundContact?: { x: number; y: number }; standingWidthRatio?: number; nineSlice: { top: number; right: number; bottom: number; left: number; repeat: number; scale: number } | null; }
 type PackedFrame = Frame & { rotated?: boolean };
@@ -132,17 +131,18 @@ export class SpriteFrames {
     contentBounds(id: string): Readonly<Frame> { const f = this.layouts.get(id); if (!f) throw new Error(`未声明的图片：${id}`); return f; }
     frameId(clipId: string, time: number, animated = true): string {
         const clip = this.animation(clipId);
-        return animated ? clip.frameIds[Math.floor(time * clip.fps) % clip.frameIds.length] : clip.restFrame;
+        if (!animated) return clip.restFrame;
+        if (clip.frameStartSeconds) {
+            // 本体和分身都传入已按攻速换算的动画秒数。直接比较分界点，避免截断百分秒造成晚一帧。
+            const elapsed = time % (clip.frameIds.length / clip.fps);
+            let i = 0;
+            while (i + 1 < clip.frameIds.length && elapsed >= clip.frameStartSeconds[i + 1]) i++;
+            return clip.frameIds[i];
+        }
+        return clip.frameIds[Math.floor(time * clip.fps) % clip.frameIds.length];
     }
     /** 完整母画布与整轮步幅供距离驱动行走使用；不能用裁切后的纹理宽度替代。 */
     animation(clipId: string): Readonly<Clip> { const clip = this.clips.get(clipId); if (!clip) throw new Error(`未声明的动画：${clipId}`); return clip; }
-    /** 头像与地图共用角色身份。 */
-    portraitId(person: Person): string {
-        const model = villagerModel(person);
-        if (model === "elder") return "portrait_hd_elder_down_idle";
-        const clip = model === "baby" ? "villager_baby_idle" : this.walk(model, "DOWN").clip;
-        return "portrait_" + this.frameId(clip, 0, false);
-    }
     /** 世界精灵统一以图集声明的足底为 pivot；尺寸、镜像、换帧不改变地面坐标。 */
     applyFrame(sprite: Laya.Sprite, id: string, size: number) {
         sprite.texture = this.get(id);

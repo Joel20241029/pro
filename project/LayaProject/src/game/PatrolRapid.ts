@@ -5,8 +5,6 @@ import { WAVE_RHYTHM, type WaveRhythm } from "../config/DefenseConfig";
 import { roadContactTime, type EnemyRoadStep, type RoadPoint, type RoadStep } from "./BattleRoad";
 import type { PatrolCollision } from "./Patrol";
 
-import type { Person } from "./GameState";
-
 const spec = PATROL.rapid;
 
 export function patrolRapidNumbers(rhythm?: WaveRhythm) {
@@ -20,12 +18,6 @@ export function patrolRapidCapacity(level: number, rhythm?: WaveRhythm) {
 
 export function patrolRapidDamage(spinDamage: number, rhythm?: WaveRhythm) {
     return Math.max(1, Math.round(spinDamage * patrolRapidNumbers(rhythm).damageShare));
-}
-
-/** 灵巧在机关枪模式，仅缩短打空后的整仓补弹。 */
-export function patrolReloadSeconds(captain?: Person, rhythm?: WaveRhythm) {
-    const balance = patrolRapidNumbers(rhythm);
-    return balance.reloadSeconds * (captain?.traits.includes("trait_nimble") ? 1 - balance.nimbleReloadReduction : 1);
 }
 
 interface RapidProjectile {

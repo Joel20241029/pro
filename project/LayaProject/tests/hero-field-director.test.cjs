@@ -408,8 +408,8 @@ test('the courier waits offscreen until his turn and starts on the road side of 
         assert.equal(battle.delivery.phase, 'ridingOut');
         assert.equal(battle.delivery.position.x, gate.x);
         assert(battle.delivery.position.y < gate.y);
+        assert.equal(battle.delivery.direction, 'UP');
         assert(!battle.delivery.fixedParking);
-        assert(!battle.heroesAtGate);
     }
 });
 
@@ -477,8 +477,10 @@ test('new nights move every hero and the independent summon at Zhizhuo’s actua
         }
         const b = new BattleSimulation(state, undefined, true);
         const maxStep = HERO.steadyMovement.walk * RULE.step;
+        const travel = ({ id, actor }) => id === XUCHAO.summon.actorId ? b.xuchao.summon.walkDistance :
+            (actor.owner ?? actor.main ?? actor).walkDistance;
         for (let n = 0; n < 1600 && !b.outcome; n++) {
-            const before = new Map(b.scheduler.members.map(m => [m.id, { ...m.actor.position }]));
+            const before = new Map(b.scheduler.members.map(m => [m.id, { ...m.actor.position, distance: travel(m) }]));
             const startTick = b.tick;
             b.step();
             for (const { id, actor } of b.scheduler.members) {
@@ -487,12 +489,14 @@ test('new nights move every hero and the independent summon at Zhizhuo’s actua
                 assert(exact(actor.fieldSpeed, speed), id);
                 if (!before.has(id)) continue;
                 const moved = gap(before.get(id), actor.position);
+                const walked = travel({ id, actor }) - before.get(id).distance;
                 // 新的三人末组会触发横向坐摔。空中按起落点插值，起跳前和落地后仍逐步检查步速。
                 if (actor === b.maguocheng && actor.motion === 'slam' && actor.attack?.landing) {
                     const elapsed = startTick - actor.attack.start;
                     const rise = Math.round(actor.slam.rise * b.normalPace / RULE.step);
                     const land = Math.round(actor.slam.land * b.normalPace / RULE.step);
                     if (elapsed > rise && elapsed <= land) {
+                        assert(exact(walked, 0), id + " counted airborne displacement");
                         const { from, to } = actor.attack.landing;
                         const t = (elapsed - rise) / (land - rise);
                         const progress = t * t * (3 - 2 * t);
@@ -502,6 +506,7 @@ test('new nights move every hero and the independent summon at Zhizhuo’s actua
                     }
                 }
                 assert(moved - speed * RULE.step < 1e-8, `${id}: ${moved} exceeds ${speed * RULE.step}`);
+                assert(exact(walked, moved), id + " tracked " + walked + " for " + moved);
                 if (exact(moved, maxStep)) sampled.add(id);
             }
         }

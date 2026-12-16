@@ -39,9 +39,9 @@ function advanceToTaskDate(game, date) {
     for (let frame = 0; frame < 1500 && game.state.dailyTasks?.date !== date; frame++) game.update(.05);
     assert.equal(game.state.dailyTasks?.date, date);
 }
-test('three entrances open at 1, 3 and 6; existing scores qualify on loaded saves', () => {
-    assert.equal(Object.keys(TASK_GOALS).length, 22);
-    for (const [feature, threshold] of [['ranking',1],['tactics',3],['dailyTasks',6]]) {
+test('three entrances open at 1, 0 and 6; existing scores qualify on loaded saves', () => {
+    assert.equal(Object.keys(TASK_GOALS).length, 19);
+    for (const [feature, threshold] of [['ranking',1],['tactics',0],['dailyTasks',6]]) {
         assert(!featureUnlocked(threshold-1,feature));
         assert(featureUnlocked(threshold,feature));
     }
@@ -109,12 +109,11 @@ test('old combat task goals still load alongside the dense-wave ranges', () => {
     s.dailyTasks.tasks[0].goal = 13;
     assert(!validDailyTaskDay(s.dailyTasks));
 });
-test('generation rejects won-night and tower goals in a doomed next wave and rejects blocked construction and nursery', () => {
+test('generation rejects won-night and tower goals in a doomed next wave and rejects blocked construction', () => {
     for(let seed=1;seed<=10;seed++) {
         const s=village(seed);
         s.coins=0; s.houses=100; s.gate=1;
-        s.people=[]; s.families=[];
-        s.towers=s.towers.map(() => ({kind:null,level:0,operator:null}));
+        s.towers=s.towers.map(() => ({kind:null,level:0}));
         prepareDailyTasks(s,today);
         assert.deepEqual(s.dailyTasks.tasks, []);
         assert(validDailyTaskDay(s.dailyTasks));
@@ -132,8 +131,8 @@ test('battle tasks stay available when arrivals extend past the old forecast win
     prepareDailyTasks(s, today);
     assert(['win', 'kills', 'gateHealth', 'gateHits', 'enemyKind', 'enemyTypes'].includes(s.dailyTasks.tasks[0]?.kind));
 });
-test('construction and family progress advance only for real successful changes', () => {
-    const s=attach(village(), [{kind:'towerBuild'},{kind:'repair'},{kind:'marriage'}]);
+test('construction and expansion progress advance only for real successful changes', () => {
+    const s=attach(village(), [{kind:'towerBuild'},{kind:'repair'},{kind:'houseBuild'}]);
     s.coins=200; s.gate=gateCapacity(s)-12;
     const command=c=>{
         const before=clone(s); applyCommand(s,c); creditTaskCommand(before,s,c,today);
@@ -142,36 +141,25 @@ test('construction and family progress advance only for real successful changes'
     assert.deepEqual(command({type:'TOWER',index:0,kind:'STONE'}),[0,0,0]);
     assert.deepEqual(command({type:'TOWER',index:2,kind:'ARROW'}),[1,0,0]);
     assert.deepEqual(command({type:'REPAIR'}),[1,1,0]);
-    const a=s.people.find(p=>p.sex==='MALE'&&!s.families.some(f=>f.partners.includes(p.id))),b=s.people.find(p=>p.sex==='FEMALE'&&!s.families.some(f=>f.partners.includes(p.id)));
-    assert.deepEqual(command({type:'FAMILY',a:a.id,b:b.id}),[1,1,1]);
+    assert.deepEqual(command({type:'BUILD', kind:'HOUSE'}), [1,1,1]);
 });
-test('expanding a population-capped residence credits its single daily task', () => {
+test('expanding a residence beyond its original limit credits its single daily task', () => {
     const s = attach(village(), [{kind:'houseBuild'}]);
-    s.houses = 5; s.coins = 20000;
+    s.houses = 150; s.coins = 20000;
     const before = clone(s), command = {type:'BUILD', kind:'HOUSE'};
     applyCommand(s, command); creditTaskCommand(before, s, command, today);
     assert.equal(s.houses, before.houses + 1);
     assert.equal(s.dailyTasks.tasks[0].progress, 1);
 });
-test('factory tasks count locked contributions on victory and preserve prior progress', () => {
-    const s = attach(village(), [{ kind: 'sewCoins', goal: 8, progress: 2 }]);
-    const wallet = s.coins, combat = new DailyTaskCombat();
-    const base = clone(s);
-    applyCommand(base, { type: 'NIGHT' });
-    const locked = base.night.reward;
-    base.night.reward = { ...locked, sewing: 5, total: locked.base + 5 + locked.boss };
-    const battle = { outcome: 'WIN', base };
-    creditTaskVictory(s, tomorrow, battle, combat);
-    creditTaskVictory(s, today, { ...battle, outcome: 'LOSE' }, combat);
-    assert.equal(s.dailyTasks.tasks[0].progress, 2);
-    creditTaskVictory(s, today, battle, combat);
-    assert.equal(s.dailyTasks.tasks[0].progress, 7);
-    creditTaskVictory(s, today, battle, combat);
-    assert.equal(s.dailyTasks.tasks[0].progress, 8);
-    assert.equal(s.coins, wallet);
+test('removed jobs and individual actions cannot be rolled or accepted as tasks', () => {
+    for (const kind of ['sewCoins', 'marriage', 'child', 'operator', 'factoryUpgrade']) {
+        assert(!Object.hasOwn(TASK_GOALS, kind));
+        assert(!validDailyTaskDay(attach(village(), [{kind}]).dailyTasks));
+    }
 });
 test('successful combat counts actual kills, useful tower hits and successful tactic uses; no credit for defeat', () => {
     const s=attach(village(),[{kind:'kills',goal:6},{kind:'towersHit',goal:2},{kind:'casts'}]);
+    prepareTestOpening(s);
     s.towers[0].level=8; s.towers[1].level=8;
     applyCommand(s,{type:'NIGHT'});
     const combat = new DailyTaskCombat(), battle = new BattleSimulation(s,combat);
@@ -245,16 +233,15 @@ test('a long win recap saves and reloads before any new-date task forecast runs'
     prepareTestOpening(state);
     setTestWave(state, 60);
     grantTestHeroes(state);
-    for (const { actorId } of HERO_CARD_ROSTER.slice(0, 12)) {
+    for (const { actorId } of HERO_CARD_ROSTER) {
         const hero = state.heroCards.living[actorId];
         hero.years = 1;
         hero.lived = HERO_CARDS.startingYears - 1;
     }
-    state.people.find(person => person.adult).nights = 1;
     attach(state, [{ kind: 'win' }]);
     applyCommand(state, { type: 'NIGHT' });
     const f = savedSession(state), game = f.open(), battle = game.battle;
-    const pad = battle.road.pads.find((_, index) => battle.base.towers[index].operator);
+    const pad = battle.road.pads.find((_, index) => battle.base.towers[index].kind);
     let progress = 0, closest = Infinity;
     for (let i = 0; i < battle.road.length; i++) {
         const point = battle.road.pointAt(i), distance = Math.hypot(point.x - pad.x, point.y - pad.y);
@@ -274,11 +261,11 @@ test('a long win recap saves and reloads before any new-date task forecast runs'
         game.update(.05);
         assert.equal(battle.outcome, 'WIN');
         assert.equal(game.state.completed, 60);
-        assert.equal(game.state.phase, 'DAWN');
+        assert.equal(game.state.phase, 'DAY');
         assert.match(game.state.summary, /寿终/);
         assert(game.state.summary.length >= 300);
         assert.equal(f.open().state.summary, game.state.summary);
-        game.command({ type: 'CHOOSE', value: 'decline' });
+        game.dismissLabor(game.state.completed);
         assert.equal(game.state.phase, 'DAY');
         assert.equal(game.state.dailyTasks.date, today);
         assert.equal(forecastSteps, 0);

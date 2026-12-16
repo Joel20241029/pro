@@ -5,7 +5,6 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { buildingSheets, componentCells, iconCells, battleLootIconCells, detailCells, panelCells, environmentSources } from '../../source/rendered2d/production-sources.mjs';
 import { runtimeTextureSizes } from '../../source/rendered2d/runtime-texture-sizes.mjs';
-import { importVillagers } from './import-villagers.mjs';
 import { prepareVillageMotion } from './prepare-village-motion.mjs';
 
 // 技术导入：清理生成稿的低alpha背景，再统一画布/足点和平滑缩小。
@@ -21,7 +20,7 @@ const run = a => execFileSync(magick, a, { maxBuffer: 64 * 1024 * 1024 });
 const geometry = ([x, y, w, h]) => `${w}x${h}+${x}+${y}`;
 const size = file => run(['identify', '-format', '%w %h', file]).toString().split(' ').map(Number);
 const hash = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-const assets = [], animations = [], walkDirections = {}, laborDirections = {}, enemyNativeFacing = {};
+const assets = [], animations = [], walkDirections = {}, enemyNativeFacing = {};
 const generated = name => `source/rendered2d/generated/${name}.png`;
 // 整图已收录这些地形和点缀。原稿及裁片留作制作参考，不再随进村阶段发布。
 const bakedLandscape = new Set(['tile_ground_grass', 'map_road', 'map_gate_lane', 'deco_bush', 'deco_rocks', 'deco_blossom_pink']);
@@ -123,7 +122,7 @@ const enemyFrameIds = new Set(approvedEnemies.map(asset => asset.id));
 assets.push(...approvedEnemies);
 animations.push(...approved.animations.animations.filter(animation => animation.frameIds.some(id => enemyFrameIds.has(id))));
 Object.assign(enemyNativeFacing, approved.animations.enemyNativeFacing);
-importVillagers(root, importImage, clip, animations, walkDirections, laborDirections);
+assets.push(...approved.assets.filter(a => a.provenance?.method === 'staticPose' || a.mapping === 'resident-panel'));
 for (const [kind, sheet] of Object.entries(buildingSheets)) for (let index = 0; index < 4; index++) {
     const source = generated('buildings/' + sheet);
     importImage({ id: `hd_${kind.toLowerCase()}_body_${index}`, source, crop: cell(source, 4, 1, index), category: 'building-parts', width: 256, fitHeight: 230, isolate: true });
@@ -140,10 +139,10 @@ for (const [index, name] of iconCells.entries()) {
         pivot: { x: 48, y: 96 }, fitHeight: 96, fitWidth: 96, cropRight: name === 'wood' ? 3 : undefined });
 }
 for (const [index, id] of detailCells.entries()) {
-    if (!id || id.startsWith('emote_')) continue; // 对话共用民房气泡，原始美术稿留档，六张旧表情停止出包。
+    if (!id) continue;
     const source = generated('environment/details');
-    importImage({ id, source, crop: cell(source, 4, 3, index), category: id.startsWith('deco') ? 'decorations' : 'effects',
-        bundle: id.startsWith('deco') ? 'base' : 'characters', width: 128, pivot: { x: 64, y: 128 }, fitHeight: 128, fitWidth: 128 });
+    importImage({ id, source, crop: cell(source, 4, 3, index), category: 'decorations',
+        bundle: 'base', width: 128, pivot: { x: 64, y: 128 }, fitHeight: 128, fitWidth: 128 });
 }
 for (const spec of panelCells) {
     importImage({ ...spec, source: generated('ui/bright_skins'), category: 'ui/panels', width: 256,
@@ -167,17 +166,9 @@ for (const [id, crop, width, height] of [
     ['fx_rage_hit', [627, 627, 627, 627], 64, 64]
 ]) importImage({ id, source: rageSource, crop, category: 'effects', bundle: 'battle', width, height,
     pivot: { x: width / 2, y: height / 2 }, fullCanvas: true, alphaCutoff: 0 });
-// 村民精华提示独立使用原合板中的箭头裁片。
+// 增益提示独立使用原合板中的箭头裁片。
 importImage({ id: 'fx_rage_up', source: 'source/effects/tactic-rage/essence-arrow-master.png', category: 'effects', bundle: 'battle',
     width: 64, height: 64, pivot: { x: 32, y: 32 }, fullCanvas: true, alphaCutoff: 0 });
-// 三档足底光环保留俯视圆形，游戏里共用原足底投影。
-const qualitySource = 'source/effects/villager-quality/aura-sheet.png';
-for (const [index, quality] of ['elite', 'hero', 'legendary'].entries()) {
-    importImage({ id: 'fx_quality_' + quality, source: qualitySource, crop: cell(qualitySource, 3, 1, index),
-        category: 'effects', bundle: 'characters', width: 64, pivot: { x: 32, y: 32 }, fullCanvas: true, alphaCutoff: 28 });
-    // 给 64px 运行画布留 5px 安全边，收去缩小后低 alpha 杂边。
-    Object.assign(assets.at(-1), { fitPadding: 10, alphaCutoff: 48, usage: '村民足底品质光环' });
-}
 // 城门打烊的护盾图标供战技和血条共用，场景粒子由程序绘制。
 const shieldSource = 'source/effects/tactic-shield/shield-icon-master.png';
 importImage({ id: 'icon_tactic_shield', source: shieldSource, category: 'ui/icons',
@@ -207,8 +198,6 @@ const arrowImpactIds = [1, 2, 3, 4, 5].map(frame => {
 });
 clip(arrowImpact, arrowImpactIds, 24, 'effects', 'arrow');
 animations.at(-1).loop = false;
-importImage({ id: 'icon_baby_cry', source: 'source/rendered2d/feedback134/icon_baby_cry.png',
-    category: 'effects', bundle: 'characters', width: 78, height: 68, alphaCutoff: 0, fullCanvas: true });
 // 历史地形组件用于复现旧版，当前画面由整图提供。
 importImage({ id: 'tile_ground_grass', source: 'source/rendered2d/generated/environment/grass_ground_soft.png', category: 'terrain', width: 512,
     alphaCutoff: 0, fullCanvas: true, modulate: '105,85,100' });
@@ -223,7 +212,7 @@ const fireIds = [1, 2, 3, 4].map(i => importImage({ id: i === 1 ? 'building_hear
     pivot: { x: 96, y: 180 }, alphaCutoff: 0, fullCanvas: true, animation: 'hearth_burn' }));
 clip('hearth_burn', fireIds, 6, 'decorations', 'fixed back stones / flame / fixed front stones');
 
-// 对已对齐的完整画布统一降采样，不再trim/fit，避免左右脚、劳动工具或各方向发生位移。
+// 对已对齐的完整画布统一降采样，不再trim/fit，保持各方向的锚点对齐。
 for (const asset of assets) {
     // 高分辨率支撑木只用于生成可编辑的半尺寸配件，所有实际摆放改用后者。
     if (asset.id === 'hd_part_brace') asset.runtime = false;
@@ -244,13 +233,13 @@ for (const asset of assets) {
     Object.assign(asset.provenance, { normalizedCanvas: original, runtimeScale: scale, outputHash: hash(target) });
 }
 prepareVillageMotion({ root, work, assets, run, importImage, clip });
-// clip.pivot原本与首帧共用对象，必须整体换新而非原地乘，避免孩子/老人双身份重复缩放。
+// clip.pivot原本与首帧共用对象，必须整体换新而非原地乘，避免引用同一张首帧的动作重复缩放。
 for (const animation of animations) {
     const first = assets.find(a => a.id === animation.frameIds[0]), scale = first.width / animation.canvas.w;
     if (animation.stridePixels !== undefined) animation.stridePixels *= scale;
     animation.canvas = { w: first.width, h: first.height }; animation.pivot = { ...first.pivot };
 }
 const recipe = { version: 4, status: 'HD staging, not published', atlas: { padding: 2, trimAlphaThreshold: 0, preserveNineSliceCanvas: true, sampling: 'linear' }, assets,
-    animations: { version: 3, animations, walkDirections, laborDirections, enemyNativeFacing }, externalAssets: [] };
+    animations: { version: 3, animations, walkDirections, enemyNativeFacing }, externalAssets: [] };
 fs.writeFileSync(path.join(work, 'production_recipe.json'), JSON.stringify(recipe, null, 2) + '\n');
 console.log(JSON.stringify({ status: recipe.status, assets: assets.length, clips: animations.length, output }));

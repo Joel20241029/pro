@@ -35,7 +35,7 @@ function fixture() {
     battle.cursor = battle.base.wave.entries.length;
     battle.patrol = null;
     for (const tower of battle.base.towers) Object.assign(tower, battle.base.towers[0]);
-    for (const tower of battle.base.towers.slice(1)) tower.operator = null;
+    for (const tower of battle.base.towers.slice(1)) tower.kind = null;
     battle.charge.fill(1);
     return { battle, combat };
 }
@@ -125,7 +125,7 @@ test('splash never heats, expired kernels drop and a fresh kernel can hit its ho
     assert.equal(main.popcorn.hits, 0);
     const until = main.popcorn.until;
     assert.equal(until, Math.round(POPCORN.seconds * battle.normalPace / RULE.step));
-    battle.base.towers[0].operator = null;
+    battle.base.towers[0].kind = null;
     while (battle.tick < until) battle.step();
     assert(main.popcorn);
     battle.step();
@@ -198,7 +198,6 @@ test('all towers firing together can pop the kernel, a discarded trigger never s
     const { battle } = fixture(), fx = new CombatPresentation();
     const main = addEnemy(battle, 430), other = addEnemy(battle, 420, 1);
     for (const tower of battle.base.towers.slice(1, 5)) {
-        tower.operator = battle.base.towers[0].operator;
         tower.kind = 'ARROW';
     }
     battle.step();

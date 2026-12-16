@@ -130,7 +130,7 @@ test('all seven trained heroes use their frozen starting attack with their exist
         assert.throws(() => applyCommand(state, { type: 'UPGRADE_HERO', id, level: 2 }), /备战/);
         assert.throws(() => validateState({ ...state, night: { ...state.night, heroAttack: {} } }), /英雄攻击快照/);
         const unit = new BattleSimulation(state)[actor];
-        assert.equal(unit.damage, attack * (actor === 'erbai' ? unit.audience.multiplier : 1));
+        assert.equal(unit.damage, actor === 'erbai' ? read('game/ErbaiSortie').erbaiCombatDamage(attack, state.night.erbaiCombat) : attack);
     }
 });
 
@@ -150,7 +150,7 @@ function traceTeam(ids) {
         speed: 0, slow: 0, slowTicks: 0, born: 0, summoned: 0
     }));
     battle.base.wave.entries = [];
-    battle.base.towers.forEach(tower => tower.operator = null);
+    battle.base.towers.forEach(tower => tower.kind = null);
     const phases = () => ids.map(id => {
         if (!battle.heroReady(id)) return 'waiting';
         if (id === DELIVERY_HERO.actorId) return battle.delivery.phase;

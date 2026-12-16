@@ -1,5 +1,5 @@
 import { boostedHeroDamage, BASE_HERO_COMBAT, type HeroAttackBoost, type HeroAttackBoostSource } from "./HeroDance";
-import { walkDirection } from "../view/VillagerAppearance";
+import { walkDirection } from "../view/WalkDirection";
 import type { FieldContact, FieldOrder } from "./HeroScheduler";
 import { ERNAN as C } from "../config/ErnanHeroConfig";
 import { HERO_SKILLS, type HeroSkillClock } from "../config/HeroSkillConfig";
@@ -42,6 +42,7 @@ export function spiced(enemy: Enemy, tick: number) {
 
 /** 二楠只有进路、索敌和出手，没有回门或休息阶段。 */
 export class ErnanSortie {
+    basicOnly = false;
     teamBoost?: HeroAttackBoostSource;
     fieldMoveScale = 1;
     private attackBoost: HeroAttackBoost = BASE_HERO_COMBAT;
@@ -64,8 +65,6 @@ export class ErnanSortie {
     }
 
     get ready() { return this.started; }
-    get atGate() { return this.ready && Math.abs(this.position.y - HERO.gateY) <= HERO.gateTriggerDistance; }
-
     get fieldSpeed() { return C.walkSpeed * this.movement * this.fieldMoveScale; }
     get fieldReadyAt() { return this.nextAttackAt; }
     fieldBusy(tick: number) { return this.attackAt !== null && tick < this.attackAt + ticks(C.poseSeconds); }
@@ -149,7 +148,7 @@ export class ErnanSortie {
         });
         const victim = primary.target.enemy;
         const spiceCandidates = (this.skillClock ? hurt : [victim]).filter(enemy => enemy.hp > 0);
-        const applied = spiceCandidates.length > 0 && appearanceSeed(SPICE_SEED, victim.appearanceSeed, victim.seq, tick) % 100 < spiceChance;
+        const applied = !this.basicOnly && spiceCandidates.length > 0 && appearanceSeed(SPICE_SEED, victim.appearanceSeed, victim.seq, tick) % 100 < spiceChance;
         if (applied) {
             const until = tick + (this.skillClock ? this.skillClock(skill.duration) : ticks(C.spice.seconds));
             for (const enemy of spiceCandidates.slice(0, this.skillClock ? skill.targets : 1)) enemy.ernanSpiceUntil = until;

@@ -143,7 +143,6 @@ for (const check of report.occlusionChecks) {
     check.sha256=sha(target); check.bytes=fs.statSync(target).size;
 }
 Object.assign(report,{samples:samplesOut,motionChecks,allFourNativeSamplesDiffer:true,
-    validationInputs:[defensePath,'res/tools/hd2d/verify-probe.mjs',
-        'res/source/rendered2d/characters/male/foot-validation.json'].map(file=>({file,sha256:sha(path.join(root,file))}))});
+    validationInputs:[defensePath,'res/tools/hd2d/verify-probe.mjs'].map(file=>({file,sha256:sha(path.join(root,file))}))});
 fs.writeFileSync(path.join(out,'native-report.json'),JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify({textures:manifest.assets.length,motions:motionChecks,road:coverage,evidenceFrames:samplesOut.length,occlusionSamples:report.occlusionChecks.length}));

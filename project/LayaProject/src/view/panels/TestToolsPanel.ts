@@ -1,3 +1,4 @@
+import { SIBEIER } from "../../config/SibeierHeroConfig";
 import { HERO_CARD_ROSTER } from "../../config/HeroCardConfig";
 import { ZHOUBO_TRANSFORM_TRIAL_CHANCE } from "../../config/ZhouboHeroConfig";
 import { BOSS_INTERVAL_NIGHTS, enemyPreview } from "../../config/EnemyConfig";
@@ -60,7 +61,7 @@ export function drawTestToolsPanel(ctx: PanelContext, s: GameState, p: Panel, av
         title: "单英雄试战",
         items: [
             ...HERO_CARD_ROSTER.map(hero => ({
-                title: hero.name, action: { type: "hero", hero: hero.actorId } as const, id: `TestHero:${hero.actorId}`
+                title: hero.actorId === SIBEIER.actorId ? `${hero.givenName}＋宋磊` : hero.name, action: { type: "hero", hero: hero.actorId } as const, id: `TestHero:${hero.actorId}`
             })),
             { title: `周博变身测试 · ${ZHOUBO_TRANSFORM_TRIAL_CHANCE}%`, action: { type: "zhouboTransform" }, id: "TestZhouboTransform" }
         ]

@@ -4,17 +4,17 @@ import { PADS, TowerKind } from "../game/GameConfig";
 import { GameLayout } from "./GameLayout";
 import { BATTLE_PERSPECTIVE } from "./BattleProjection";
 import { WORLD_ART } from "./config/WorldArtConfig";
-import { COMPACT_VILLAGE } from "./config/HudConfig";
+import { COMPACT_VILLAGE, LAYOUT } from "./config/HudConfig";
 import { PATROL } from "../config/PatrolConfig";
-import { FACTORY_PROP, FACTORY_YARD, GARDEN, VILLAGE_GATE } from "./config/VillageSceneConfig";
-import { GroundPoint, Footprint, TOWER_VIEW, TOWER_SCREEN_LAYOUTS, VILLAGE_PROPS, STRAIGHT_TOWER_PROPS, LANDSCAPE_FOOTPRINTS, BAKED_TREE_FOOTPRINTS, MOTION, CAMP_STOPS, VILLAGE_STOPS } from "./config/VillageSceneConfig";
-export { GroundPoint, Footprint, VillageProp, TOWER_VIEW, VILLAGE_PROPS, LANDSCAPE_FOOTPRINTS, MOTION, CAMP_STOPS, WEDDING, VILLAGE_STOPS } from "./config/VillageSceneConfig";
+import { GARDEN, VILLAGE_GATE } from "./config/VillageSceneConfig";
+import { GroundPoint, Footprint, TOWER_VIEW, TOWER_SCREEN_LAYOUTS, VILLAGE_PROPS, STRAIGHT_TOWER_PROPS, LANDSCAPE_FOOTPRINTS, BAKED_TREE_FOOTPRINTS, MOTION } from "./config/VillageSceneConfig";
+export { GroundPoint, Footprint, VillageProp, TOWER_VIEW, VILLAGE_PROPS, LANDSCAPE_FOOTPRINTS, MOTION } from "./config/VillageSceneConfig";
 export function towerLaunch(index: number, _kind: TowerKind, pads: readonly GroundPoint[] = PADS): GroundPoint {
     const pad = pads[index], at = TOWER_VIEW.muzzle, scale = TOWER_VIEW.size / TOWER_VIEW.canvas;
     const facing = pad.x < STRAIGHT_ROAD.center ? 1 : -1;
     return { x: pad.x + (at.x - TOWER_VIEW.canvas / 2) * scale * facing, y: pad.y + TOWER_VIEW.top + at.y * scale };
 }
-/** 工厂门槛和导航共用画面脚点，屋顶和菜圃按门内净高安排。 */
+/** 以门槛为庭院后沿，依照可见净高安排溪池与菜畦。 */
 export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad) {
     const point = (p: GroundPoint): GroundPoint => ({ x: p.x, y: layout.worldY(p.y) });
     const battleHeight = layout.gateY - layout.mapTop;
@@ -27,16 +27,11 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
     const straightLabelTopGap = spreadRows ? reserve.footGap : labels.topGap;
     const rowGap = spreadRows ? reserve.nextTowerGap : labels.rowGap;
     const towerRise = spreadRows ? reserve.maximumRise : TOWER_VIEW.size;
-    const compactLabelsAt = (gap: number) => spreadRows
-        ? gap - straightLabelTopGap - rowGap - labels.normalHeight < towerRise * reserve.scaleForTwoLines
-        : gap < labels.compactRowGap;
-    let compactTowerLabels = straight && compactLabelsAt(straightRowGap);
-    let straightLabelHeight = compactTowerLabels ? labels.compactHeight : labels.normalHeight;
+    const straightLabelHeight = labels.normalHeight;
     let towerScaleLimit = authored.scale;
     if (sixTowers) {
         const oldGap = point(spreadStraightRoad.pads[2]).y - point(spreadStraightRoad.pads[0]).y;
-        const oldLabelHeight = compactLabelsAt(oldGap) ? labels.compactHeight : labels.normalHeight;
-        const oldScale = Math.min(authored.scale, (oldGap - oldLabelHeight - straightLabelTopGap - rowGap) / towerRise);
+        const oldScale = Math.min(authored.scale, (oldGap - straightLabelHeight - straightLabelTopGap - rowGap) / towerRise);
         towerScaleLimit = oldScale * TOWER_VIEW.sixTowerScale;
     }
     const rowScale = (straightRowGap - straightLabelHeight - straightLabelTopGap - rowGap) / towerRise;
@@ -55,13 +50,9 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
         const middleRise = rowFactors[1] * towerRise, lastRise = rowFactors[2] * towerRise;
         const hudGap = TOWER_VIEW.hudEdgePadding + (centered ? TOWER_VIEW.centeredRows.topHudGap : 0);
         const fixedSpace = hudGap + labels.normalHeight + straightLabelTopGap + lowerClearance;
-        const scaleFor = (labelHeight: number) => (battleHeight - fixedSpace - 2 * (labelHeight + straightLabelTopGap + rowGap)) /
+        const availableScale = (battleHeight - fixedSpace - 2 * (straightLabelHeight + straightLabelTopGap + rowGap)) /
             (headroom + footShift + middleRise + lastRise);
-        if (!centered && preferred > scaleFor(straightLabelHeight)) {
-            compactTowerLabels = true;
-            straightLabelHeight = labels.compactHeight;
-        }
-        towerScale = Math.min(preferred, scaleFor(straightLabelHeight));
+        towerScale = Math.min(preferred, availableScale);
         const minY = layout.mapTop + hudGap + towerScale * headroom;
         const maxY = layout.gateY - fixedSpace + hudGap - towerScale * footShift;
         const captionSpace = straightLabelHeight + straightLabelTopGap + rowGap;
@@ -79,7 +70,7 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
         const foot = y + towerFootOffset;
         const top = layout.referenceY(foot - TOWER_VIEW.footprintDepth);
         const bottom = layout.referenceY(foot);
-        const samples = road.profile.filter(([row], i) =>
+        const samples = road.profile.filter((_, i) =>
             (i === 0 || road.profile[i - 1][0] <= bottom) &&
             (i === road.profile.length - 1 || road.profile[i + 1][0] >= top));
         return onLeft ? Math.min(...samples.map(([, left]) => left)) : Math.max(...samples.map(([, , right]) => right));
@@ -115,19 +106,8 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
     const bounds = { ...MOTION.bounds, top: layout.worldY(MOTION.bounds.top), bottom: layout.footerTop - 14 };
     const legacyBooth = point(PATROL.spin.house);
     const yardHeight = layout.footerTop - gateFoot;
-    const f = FACTORY_YARD, short = yardHeight < f.shortHeight;
-    const factoryHeight = short ? f.lowHeight : f.height;
-    const factoryScale = Math.min((short ? f.shortWidth : f.maxWidth) / f.width,
-        (yardHeight - f.frontGap - 4) / factoryHeight);
-    const factoryWidth = factoryScale * f.width, factoryFoot = layout.footerTop - f.frontGap;
     const sourceProps = straight ? [...VILLAGE_PROPS, ...STRAIGHT_TOWER_PROPS] : VILLAGE_PROPS;
     const props = sourceProps.filter(p => !p.id.startsWith("tower:") || pads[Number(p.id.split(":")[1])]).map(p => {
-        if (p.id === FACTORY_PROP) {
-            const x = f.right - factoryWidth / 2, y = factoryFoot;
-            return { ...p, frame: short ? f.lowFrame : p.frame, x, y, displayX: x,
-                visualScale: factoryScale, displayScale: factoryScale,
-                footprint: { left: f.right - factoryWidth + 6, right: f.right - 6, top: y - 30, bottom: y } };
-        }
         const tower = p.id.startsWith("tower:") ? Number(p.id.split(":")[1]) : -1;
         const at = tower < 0 ? point(p) : { x: pads[tower].x, y: pads[tower].y + towerFootOffset };
         const visualScale = perspective && tower >= 0 ? towerScales[tower] : 1;
@@ -139,51 +119,24 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
                 bottom: at.y + p.footprint.bottom - p.y
             } : null };
     });
-    const { peach, patch } = GARDEN;
-    const peachScale = Math.min(peach.maxWidth / peach.width, (yardHeight - 10) / peach.height);
-    // 较矮的村庄把菜圃移到左坡上方，给天窗、风扇和厂房旁的提示留空。
-    const roofSpace = factoryFoot - factoryHeight * factoryScale - gateFoot;
-    const sidePatch = roofSpace < 58;
-    const patchScale = sidePatch ? .28 : Math.min(.45, (roofSpace - 9) / patch.height);
-    const yardDecor = [
-        { id: "yard:peach", frame: peach.frame, width: peach.width, displayScale: peachScale,
-            x: peach.width * peachScale / 2, y: gateFoot + 6 + peach.height * peachScale },
-        { id: "yard:patch", frame: patch.frame, width: patch.width, displayScale: patchScale,
-            x: sidePatch ? f.right - factoryWidth - 11 : 625, y: gateFoot + 3 + patch.height * patchScale }
-    ];
-    const campCenter = { x: 360, y: 964 };
-    const campOrder = CAMP_STOPS.map((_, i) => i).sort((a, b) => distance(CAMP_STOPS[a], campCenter) - distance(CAMP_STOPS[b], campCenter));
-    const lawn = (p: GroundPoint) => ({ x: GARDEN.pathLeft + (p.x - 244) * (GARDEN.pathRight - GARDEN.pathLeft) / (472 - 244),
-        y: Math.min(bounds.bottom, layout.worldY(p.y)) });
-    const camp = campOrder.map(i => lawn(CAMP_STOPS[i]));
-    const nightCamp = campOrder.map(i => {
-        const at = VILLAGE_STOPS.nightRest[i];
-        return { x: at.x, y: Math.min(bounds.bottom, layout.worldY(at.y)) };
+    // 左右分别贴边，短屏等比缩小摆件。柿树从墙脚以下展开，避免遮住友谊路牌。
+    const gardenScale = Math.min(GARDEN.maxScale, yardHeight / GARDEN.sourceHeight);
+    const yardDecor = GARDEN.pieces.map(piece => {
+        const displayScale = Math.min(gardenScale, (yardHeight * piece.row - 2) / piece.height);
+        const center = (piece.inset + piece.width / 2) * displayScale;
+        return { ...piece, id: "yard:" + piece.frame.slice(5), displayScale,
+            x: piece.west ? center : LAYOUT.width - center, y: gateFoot + yardHeight * piece.row };
     });
-    const factory = props.find(p => p.id === FACTORY_PROP)!;
-    const stops = {
-        residenceDoor: VILLAGE_STOPS.residenceDoor.map(point),
-        outings: VILLAGE_STOPS.outings.map(point), homes: VILLAGE_STOPS.homes.map(point),
-        factoryDoor: [{ x: factory.x + f.doorOffsetX * factoryScale, y: factory.y + f.doorClearance }],
-        rest: camp, nightRest: nightCamp, waiting: VILLAGE_STOPS.waiting.map(point),
-        wedding: VILLAGE_STOPS.wedding.map(point),
-        towers: pads.map(p => ({
-            x: Math.max(LANDSCAPE_FOOTPRINTS[0].right + MOTION.clearance + MOTION.cornerGap, Math.min(p.x, LANDSCAPE_FOOTPRINTS[1].left - MOTION.clearance - MOTION.cornerGap)),
-            y: Math.min(p.y + 54, layout.gateY - 27)
-        }))
-    };
     const landscape = LANDSCAPE_FOOTPRINTS.map((r, i) => ({ ...r,
         top: i < 2 ? layout.worldY(r.top) : layout.gateY - (830 - r.top), bottom: layout.worldY(r.bottom)
     }));
-    // 补齐屋后禁行区，导航自然绕过左墙角再沿门前走，草地阴影仍只按窄墙基绘制。
-    landscape.push({ left: f.right - factoryWidth - 8, right: 720, top: gateFoot, bottom: factoryFoot });
     for (const r of straight ? [] : BAKED_TREE_FOOTPRINTS) {
         const bottom = layout.worldY(r.bottom);
         landscape.push({ ...r, top: bottom - (r.bottom - r.top), bottom });
     }
     const towerFacing = pads.map((pad, i) => straight ? pad.x < STRAIGHT_ROAD.center ? 1 : -1 : TOWER_VIEW.facing[i]);
-    return { props, yardDecor, legacyBooth, pads, stops, landscape, bounds, towerScale, towerScales, towerFootOffset, towerFacing, revised, straight, expanded, spreadRows, perspective,
-        compactTowerLabels, straightLabelHeight, straightLabelTopGap, labelsBelowLastRow: road === centeredSixTowerRoad };
+    return { props, yardDecor, legacyBooth, pads, landscape, bounds, towerScale, towerScales, towerFootOffset, towerFacing, revised, straight, expanded, spreadRows, perspective,
+        straightLabelHeight, straightLabelTopGap, labelsBelowLastRow: road === centeredSixTowerRoad };
 }
 export interface DepthKey {
     id: string;
@@ -194,20 +147,17 @@ export function compareDepth(a: DepthKey, b: DepthKey): number {
     return a.y - b.y || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
 export function distance(a: GroundPoint, b: GroundPoint): number { return Math.hypot(b.x - a.x, b.y - a.y); }
-/** 固定小地图的可见性图：只在改变目的地时寻路，障碍角点及静态边一次构建，最多 20 名行人复用。 */
+/** 固定小地图的可见性图：只在改变目的地时寻路，障碍角点及静态边一次构建，所有巡村英雄复用。 */
 export class VillageNavigation {
     readonly obstacles: Footprint[];
     private corners: GroundPoint[] = [];
-    private readonly gate?: GroundPoint;
     private edges: {
         to: number;
         cost: number;
     }[][] = [];
     constructor(props = VILLAGE_PROPS, landscape = [...LANDSCAPE_FOOTPRINTS, ...BAKED_TREE_FOOTPRINTS], readonly bounds: Footprint = MOTION.bounds) {
-        const gate = props.find(p => p.id === VILLAGE_GATE.id);
-        if (gate) this.gate = { x: gate.x, y: gate.y };
-        // 可开合的双扇门可穿行。门柱已计入两侧城墙的碰撞块。
-        this.obstacles = [...props.filter(p => p.footprint && p.id !== "building:gate").map(p => p.footprint!), ...landscape].map(r => ({
+        // 关闭的门板与两侧栅栏共同封住院墙，巡走和重排沿用同一份占地。
+        this.obstacles = [...props.filter(p => p.footprint).map(p => p.footprint!), ...landscape].map(r => ({
             left: r.left - MOTION.clearance, top: r.top - MOTION.clearance,
             right: r.right + MOTION.clearance, bottom: r.bottom + MOTION.clearance
         }));
@@ -276,11 +226,7 @@ export class VillageNavigation {
     }
     route(start: GroundPoint, goal: GroundPoint): GroundPoint[] {
         if (!this.walkable(start) || !this.walkable(goal))
-            throw new Error("村民站点落入建筑占地，请检查地图配置");
-        // 穿墙时取门洞中心为必经点，避免最短路径贴着门柱走。分段后一端就在门心。
-        const gate = this.gate;
-        if (gate && (start.y - gate.y) * (goal.y - gate.y) < 0)
-            return this.route(start, gate).concat(this.route(gate, goal));
+            throw new Error("英雄站点落入建筑占地，请检查地图配置");
         if (this.clear(start, goal))
             return [{ ...goal }];
         const n = this.corners.length, points = [...this.corners, start, goal];
@@ -316,6 +262,6 @@ export class VillageNavigation {
                     previous[e.to] = current;
                 }
         }
-        throw new Error("村民目标不可达，请检查地图通路");
+        throw new Error("英雄目标不可达，请检查地图通路");
     }
 }

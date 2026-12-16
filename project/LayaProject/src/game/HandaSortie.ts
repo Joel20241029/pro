@@ -1,7 +1,7 @@
 import { HANDA as C, handaBraDamage } from "../config/HandaHeroConfig";
 import { HERO } from "../config/HeroConfig";
 import { RULE } from "../config/RuleConfig";
-import { walkDirection, type WalkDirection } from "../view/VillagerAppearance";
+import { walkDirection, type WalkDirection } from "../view/WalkDirection";
 import type { BattleRoad, RoadPoint } from "./BattleRoad";
 import type { Enemy } from "./BattleSimulation";
 import { BASE_HERO_COMBAT, boostedHeroDamage, type HeroAttackBoost, type HeroAttackBoostSource } from "./HeroDance";
@@ -22,12 +22,16 @@ const footprint = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
 
 /** 已开战的地图光照固定形态。分身按真实最终一击生成，沿同一时钟依出生顺序推进。 */
 export class HandaSortie implements FieldActor {
-    readonly main: Pawn = { position: { ...HERO.restPoint }, direction: "UP", ready: 0, attack: null };
+    readonly main: Pawn & { walking: boolean; walkDistance: number } = {
+        position: { ...HERO.restPoint }, direction: "UP", ready: 0, attack: null, walking: false, walkDistance: 0
+    };
     readonly copies: HandaCopy[] = [];
     private readonly copyClaims = new Map<number, number>();
     readonly damage: number;
     readonly rules: { range: number; radius: number; splashTargets: number };
     readonly fieldArrivalAt?: RoadPoint;
+    basicOnly = false;
+    canCopyBasic(tick: number) { return this.ranged || this.transformAt !== null && !this.transforming(tick); }
     teamBoost?: HeroAttackBoostSource;
     copySupply?: HeroAttackBoostSource;
     fieldMoveScale = 1;
@@ -78,6 +82,7 @@ export class HandaSortie implements FieldActor {
     }
 
     advance(tick: number, targets: readonly HeroTarget[], order: FieldOrder | undefined, team?: HeroFieldDirector) {
+        this.main.walking = false;
         const live = targets.filter(t => t.enemy.hp > 0 && !zhaoAirborne(t.enemy, tick));
         const hits: HandaHit[] = [];
         if (this.flight && tick >= this.flight.contact) {
@@ -163,6 +168,12 @@ export class HandaSortie implements FieldActor {
             x = Math.max(left, Math.min(right, x));
         }
         pawn.direction = walkDirection(x - pawn.position.x, y - pawn.position.y, pawn.direction);
+        // 仅记本体正常移动，冲刺和粉色小人的位移不参与换脚。
+        if (pawn === this.main && !pawn.attack) {
+            const moved = Math.hypot(x - pawn.position.x, y - pawn.position.y);
+            this.main.walkDistance += moved;
+            this.main.walking = moved > 0;
+        }
         Object.assign(pawn.position, { x, y });
     }
 
@@ -192,7 +203,7 @@ export class HandaSortie implements FieldActor {
 
     private hit(target: HeroTarget, damage: number, tick: number, copyId?: number): HandaHit {
         target.enemy.hp -= damage;
-        if (!this.ranged && copyId === undefined && target.enemy.hp <= 0 && this.copies.length < C.copy.limit) {
+        if (!this.basicOnly && !this.ranged && copyId === undefined && target.enemy.hp <= 0 && this.copies.length < C.copy.limit) {
             this.copies.push({ id: this.nextCopy++, born: tick, expires: tick + this.copyLifetime,
                 position: { ...target.at }, direction: this.main.direction, ready: tick, attack: null });
         }

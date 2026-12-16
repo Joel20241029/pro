@@ -96,7 +96,7 @@ export class TractorVisuals {
         }
         for (const [index, host] of towers.entries()) {
             const tower = battle.base.towers[index], node = this.towers[index];
-            if (!node || !tower?.kind || !tower.operator || !host.node.visible) continue;
+            if (!node || !tower?.kind || !host.node.visible) continue;
             this.badge(node, host);
             depth.push({ id: node.name, node, y: host.node.y + .003 });
         }

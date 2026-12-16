@@ -23,7 +23,7 @@ const PAINTERS: Record<string, Painter> = {
     },
     // 收起箭头的画内留白比方形图标多，抬高可见笔画来平衡下方文字。
     icon_feature_collapse: s => line(s.graphics, [12, 32, 32, 12, 52, 32], G.dark, 7),
-    icon_factory_wrench: s => {
+    icon_test_tools: s => {
         const g = s.graphics;
         g.drawCircle(32, 32, 29, "#fbefd0", "#815a3c", 3);
         poly(g, [13,46,32,27,32,18,40,10,46,10,41,21,45,25,55,20,54,29,47,36,38,36,19,54,13,53], "#73858c", "#333840", 3.6);

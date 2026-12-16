@@ -1,3 +1,4 @@
+import { SIBEIER } from "../config/SibeierHeroConfig";
 import { CAODAZHUANG } from "../config/CaodazhuangHeroConfig";
 import { MAGUOCHENG } from "../config/MaguochengHeroConfig";
 import { HANDA } from "../config/HandaHeroConfig";
@@ -6,7 +7,7 @@ import { SPECIAL } from "../config/SpecialNightConfig";
 import { MINGBO } from "../config/MingboHeroConfig";
 import { ZHOUBO } from "../config/ZhouboHeroConfig";
 import { DELIVERY_HERO as DELIVERY } from "../config/DeliveryHeroConfig";
-import { ERBAI } from "../config/ErbaiHeroConfig";
+import { ERBAI, erbaiTargets } from "../config/ErbaiHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { HERO, SONGLEI, ZHIZHUO_WHIRL } from "../config/HeroConfig";
 import { HERO_SKILLS } from "../config/HeroSkillConfig";
@@ -34,7 +35,7 @@ type TimedImpact = FieldImpact & { source: number };
 // 顺序与 BattleSimulation 同一步的英雄、战技、撞门一致。
 const actors = [HERO.actorId, SONGLEI.actorId, ERNAN.actorId, ERBAI.actorId, ZHAIYI.actorId,
     DELIVERY.actorId, ZHAO.actorId, XUCHAO.actorId, XUCHAO.summon.actorId, LONGLONG.actorId, ZHOUBO.actorId, MINGBO.actorId,
-    MENGZHAOYI.actorId, HANDA.actorId, CAODAZHUANG.actorId, MAGUOCHENG.actorId] as const;
+    MENGZHAOYI.actorId, HANDA.actorId, CAODAZHUANG.actorId, MAGUOCHENG.actorId, SIBEIER.actorId] as const;
 const playerSkill = actors.length;
 const gate = playerSkill + 1;
 const skillTactics = HERO_SKILL_TACTICS;
@@ -200,7 +201,7 @@ export class HeroFieldTactics {
         const range = hit.range ?? 0;
         const scale = id === ZHAO.actorId && range ? range / DELIVERY.directTolerance : 1;
         const count = id === ZHAO.actorId ? this.action.zhaoSplashTargets : id === ERNAN.actorId ? this.action.noodleSplashTargets :
-            id === ERBAI.actorId ? (actor.audience?.targets ?? 1) - 1 : id === HERO.actorId ? this.action.meleeSideTargets : 0;
+            id === ERBAI.actorId ? ERBAI.crowdTargets - 1 : id === HERO.actorId ? this.action.meleeSideTargets : 0;
         const shape = { radius: id === ZHAO.actorId ? this.action.zhaoSplashRadius * scale : 0, count,
             range: this.rangedAtGate(id) ? 0 : range, facing: hit.facing, sweep: hit.sweep };
         if (hit.origin && !this.rangedAtGate(id) && !this.inShape(position, aim, shape)) return;
@@ -295,9 +296,10 @@ export class HeroFieldTactics {
             !delivery || distance(this.at(primary, tick), center) <= Math.min(shape.radius, DELIVERY.directTolerance * scale));
         const splashRatio = delivery ? actor.rules?.splashRatio ?? DELIVERY.solo.splashRatio : id === ZHAO.actorId ? this.action.zhaoSplashDamage :
             id === ERNAN.actorId ? this.action.noodleSplashRatio : id === HERO.actorId ? this.action.meleeSideDamage : 1;
-        const secondary = shape.count ? this.nearby(id, shape.radius ? center : origin, shape, tick)
-            .filter(t => !direct || t !== primary).slice(0, shape.count) : [];
-        const impacts = [...(direct ? [primary!] : []), ...secondary];
+        const nearby = shape.count ? this.nearby(id, shape.radius ? center : origin, shape, tick)
+            .filter(t => !direct || t !== primary) : [];
+        const limit = id === ERBAI.actorId ? erbaiTargets(nearby.length + 1) - 1 : shape.count;
+        const impacts = [...(direct ? [primary!] : []), ...nearby.slice(0, limit)];
         return impacts.map((threat, index) => {
             const enemy = threat.target.enemy;
             const ratio = direct && index === 0 ? 1 : splashRatio;

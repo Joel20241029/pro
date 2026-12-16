@@ -1,14 +1,12 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const read = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
-const { createGame, applyCommand, canMarry } = read('game/VillageRules');
+const { createGame, applyCommand } = read('game/VillageRules');
 const { cardDrawPool, cardDrawSerial } = read('game/CardDraw');
 const { BattleSimulation } = read('game/BattleSimulation');
-const { patrolSpinStats } = read('game/PatrolRules');
 const { validateState } = read('storage/StateValidation');
 const { CARD_DRAW } = read('config/CardDrawConfig');
 const { DEFAULT_TACTIC, TACTICS } = read('config/TacticConfig');
-const { WAVE_RHYTHM } = read('config/DefenseConfig');
 const { generateWave } = read('game/WaveGenerator');
 const { SaveStore } = read('storage/SaveStore');
 const { GameSession } = read('game/GameSession');
@@ -81,7 +79,7 @@ test('new and legacy villages pay the same price for the opening draw, and a poo
     assert.throws(() => order(s, 1, true), /尔币不足/);
     assert.deepEqual(s, before);
     applyCommand(s, { type: 'NIGHT' });
-    read('game/VillageRules').finishNight(s, s.gate, s.towers.map(tower => tower.operator));
+    read('game/VillageRules').finishNight(s, s.gate);
     applyCommand(s, { type: 'FINALIZE' });
     const earned = s.coins;
     assert(earned >= CARD_DRAW.price);
@@ -156,26 +154,7 @@ test('repeat skill cards from the common pool upgrade spin damage but preserve c
     assert.equal(new BattleSimulation(structuredClone(s)).patrol.stats.damage, b.stats.damage);
 });
 
-test('legacy patrol and a current village with partial gift eligibility keep independently earned progress', () => {
-    const s = createGame(216);
-    delete s.openingGuide;
-    delete s.patrol.skillCards;
-    s.tactics = { learned: [DEFAULT_TACTIC], equipped: DEFAULT_TACTIC };
-    s.patrol.mode = 'spin';
-    const old = structuredClone(s);
-    old.wave = generateWave(old, WAVE_RHYTHM.rebalanced);
-    applyCommand(old, { type: 'NIGHT' });
-    delete old.night.patrolUnstaffed;
-    delete old.night.patrolSkillStars;
-    old.patrol.captain = old.people.find(p => p.adult && !old.towers.some(t => t.operator === p.id)).id;
-    validateState(old);
-    assert.equal(new BattleSimulation(old).patrol.stats.damage,
-        patrolSpinStats(old.patrol.level, old.people.find(p => p.id === old.patrol.captain), false, old.wave.rhythm).damage);
-    order(s, 1, true);
-    assert.equal(s.patrol.mode, 'spin');
-    assert.equal(s.patrol.skillCards, undefined);
-    assert.equal(count(s.lastCardDraw), HERO_CARDS.recruitCards);
-    validateState(s);
+test('a village with partial gift eligibility keeps independently earned progress', () => {
     const partial = createGame(215);
     delete partial.openingGuide;
     partial.tactics = { learned: [DEFAULT_TACTIC], equipped: DEFAULT_TACTIC };
@@ -208,44 +187,11 @@ test('opening milestones survive a cold load and finish only after recruitment a
     game = open();
     assert.equal(game.state.openingGuide.complete, true);
     assert.equal(game.state.tactics.equipped, DEFAULT_TACTIC);
-    assert.equal(game.state.patrol.captain, null);
     game.command({ type: 'NIGHT' });
     game = open();
-    assert.equal(game.state.night.patrolUnstaffed, true);
+    assert.equal(game.state.night.patrolSkillStars, 1);
     assert(game.battle.patrol?.spin);
     assert.equal(game.battle.tactics[0].id, DEFAULT_TACTIC);
-});
-
-test('family action guidance records committed decisions and survives a save retry and reload', () => {
-    const data = new Map();
-    let failSave = false;
-    const port = {
-        read: key => data.get(key) ?? null,
-        write(key, value) {
-            if (failSave && key.startsWith('daidai_village.save.')) throw Error('write failed');
-            data.set(key, value);
-        },
-        remove: key => data.delete(key)
-    };
-    const open = () => { const game = new GameSession(new SaveStore(port)); game.load(); return game; };
-    const game = open();
-    game.newVillage();
-    const initialFamilies = game.state.families.length;
-    const a = game.state.people.find(p => game.state.people.some(q => canMarry(game.state, p, q)));
-    const b = game.state.people.find(q => canMarry(game.state, a, q));
-    game.guides.mark('familyVisit');
-    game.command({ type: 'FAMILY', a: a.id, b: a.id });
-    assert.equal(game.guides.get('marriageAction'), 0);
-    failSave = true;
-    game.command({ type: 'FAMILY', a: a.id, b: b.id });
-    assert(game.saves.pending);
-    assert.equal(game.guides.get('marriageAction'), 0);
-    failSave = false;
-    game.retry();
-    const reloaded = open();
-    assert.equal(reloaded.guides.get('marriageAction'), 1);
-    assert.equal(reloaded.guides.get('birthAction'), 0);
-    assert.equal(reloaded.state.families.length, initialFamilies + 1);
 });
 
 test('drawing is the only acquisition path and a multi-draw never repeats a one-copy tactic', () => {

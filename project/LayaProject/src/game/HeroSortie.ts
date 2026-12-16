@@ -1,5 +1,5 @@
 import { boostedHeroDamage, BASE_HERO_COMBAT, type HeroAttackBoost, type HeroAttackBoostSource } from "./HeroDance";
-import { walkDirection } from "../view/VillagerAppearance";
+import { walkDirection } from "../view/WalkDirection";
 import type { FieldContact, FieldOrder } from "./HeroScheduler";
 import { HERO_TUNING } from "../config/ZhaoHeroConfig";
 import { heroBaseDamage } from "../config/HeroTeamConfig";
@@ -55,6 +55,7 @@ export function songLeiRecruitmentReason(state: GameState) {
 
 /** Per-battle outing. Progress after the opening snapshot stays inside simulation, like the patrol. */
 export class HeroSortie {
+    basicOnly = false;
     teamBoost?: HeroAttackBoostSource;
     private attackBoost: HeroAttackBoost = BASE_HERO_COMBAT;
     readonly position: RoadPoint = { ...HERO.restPoint };
@@ -62,6 +63,8 @@ export class HeroSortie {
     phase: Phase = "sortie";
     motion: Motion = "idle";
     motionSeconds = 0;
+    /** 智卓、宋磊及其分身共用的步态里程。只计沿路实际走过的路程，传送、停招和转身不增加步数。 */
+    walkDistance = 0;
     private phaseEndsAt: number;
     private readonly sortieTicks: number;
     private readonly restTicks: number;
@@ -122,10 +125,6 @@ export class HeroSortie {
 
     get electric() { return this.actorId === SONGLEI.actorId; }
     get ready() { return this.started; }
-
-    get atGate() {
-        return this.ready && this.phase !== "resting" && Math.abs(this.position.y - HERO.gateY) <= HERO.gateTriggerDistance;
-    }
 
     secondsRemaining(tick: number) {
         return this.phase === "returning" ? 0 : Math.max(0, this.phaseEndsAt - tick) * RULE.step;
@@ -189,7 +188,7 @@ export class HeroSortie {
         }
         if (this.whirlAt !== null) return this.advanceWhirl(tick, targets);
         const whirlChance = this.skillClock ? HERO_SKILLS.zhizhuo.chance : ZHIZHUO_WHIRL.chance;
-        if (this.canRollWhirl(tick) && this.whirl!.random.range(100) < whirlChance) {
+        if (!this.basicOnly && this.canRollWhirl(tick) && this.whirl!.random.range(100) < whirlChance) {
             this.attackAt = this.lockedTarget = null;
             this.whirl!.hitEnemies?.clear();
             this.whirlAt = this.whirlTick = tick;
@@ -348,7 +347,7 @@ export class HeroSortie {
             const boss = (this.solo || this.electric) && ENEMIES[enemy.kind].boss;
             enemy.hp -= this.fieldTacticalDamage(enemy, tick, this.attackBoost, action && index > 0 ? action.meleeSideDamage : 1);
             const chance = tuned?.paralysisChance ?? SONGLEI.paralysis.chancePercent;
-            if (!this.skillClock && this.electric && index === 0 && enemy.hp > 0 &&
+            if (!this.basicOnly && !this.skillClock && this.electric && index === 0 && enemy.hp > 0 &&
                 (!this.singleParalysis || enemy.paralyzedUntil === undefined) &&
                 appearanceSeed(PARALYSIS_SEED, enemy.appearanceSeed, enemy.seq, tick, strike) % 100 < chance) {
                 enemy.paralyzedUntil = tick + Math.round((boss ? SONGLEI.paralysis.bossSeconds : SONGLEI.paralysis.seconds) / RULE.step);
@@ -357,7 +356,7 @@ export class HeroSortie {
             }
             return { ...enemy };
         });
-        const electricChain = this.electric && this.skillClock && chosen[0]
+        const electricChain = !this.basicOnly && this.electric && this.skillClock && chosen[0]
             ? this.chainParalysis(chosen[0].target, targets, tick, strike, this.skillClock) : undefined;
         if (electricChain) {
             // 麻痹发生在普通伤害之后，补齐事件中的状态供受击表现读取。
@@ -399,6 +398,7 @@ export class HeroSortie {
             const { left, right } = this.road.roadFootprintBounds(this.position.y, FOOTPRINT);
             this.position.x = Math.max(left, Math.min(right, this.position.x));
         }
+        this.walkDistance += Math.hypot(this.position.x - previous.x, this.position.y - previous.y);
         if (steady) this.direction = walkDirection(this.position.x - previous.x, this.position.y - previous.y, this.direction);
         else this.face(this.position.x - previous.x, this.position.y - previous.y);
         this.motionSeconds = this.motion === "walk" ? this.motionSeconds + RULE.step * this.walkTempo : 0;

@@ -1,12 +1,14 @@
 // Compare two CommonJS builds. Baselines and output belong outside the repository.
-// Usage: node tools/compare-behavior.cjs <before/src> <after/src>
+// Usage: node tools/compare-behavior.cjs <before/src> <after/src> [nights]
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const { createHash } = require('node:crypto');
-const [before, after] = process.argv.slice(2).map(p => path.resolve(p));
+const [before, after] = process.argv.slice(2, 4).map(p => path.resolve(p));
 if (!before || !after) throw new Error('Pass both compiled src directories');
+const nights = Number(process.argv[4] || 300);
+assert(Number.isSafeInteger(nights) && nights > 0);
 const load = (root, name) => require(path.join(root, name));
 
 function ruleTrace(root) {
@@ -15,7 +17,7 @@ function ruleTrace(root) {
     const hash = createHash('sha256');
     const counts = { commands: 0, queries: 0, battles: 0, steps: 0 };
     const observedRules = { ...rules };
-    for (const name of ['createGame', 'applyCommand', 'finishNight', 'economy', 'canMarry', 'birthUnavailableReason', 'capacity']) {
+    for (const name of ['createGame', 'applyCommand', 'finishNight', 'economy', 'capacity']) {
         const original = rules[name];
         // Observe the strategy's public calls only; internal module boundaries are
         // expected to change and must not create additional observation events.
@@ -36,7 +38,7 @@ function ruleTrace(root) {
         if (this.tick === 0) counts.battles++;
         step.call(this); counts.steps++;
         hash.update(JSON.stringify([this.tick, this.gate, this.enemies, this.shots, this.bellTicks,
-            this.bellUsed, this.outcome, this.operators, this.charge, this.queued, this.cursor, this.seq]) + '\n');
+            this.bellUsed, this.outcome, this.charge, this.queued, this.cursor, this.seq]) + '\n');
     };
     const simulator = path.join(__dirname, 'simulate-growth.cjs');
     let runs;
@@ -47,7 +49,7 @@ function ruleTrace(root) {
             process: { env: { DAIDAI_TEST_BUILD: root } },
             require: id => id === root + '/game/VillageRules' ? observedRules : require(id)
         }, { filename: simulator });
-        runs = JSON.parse(JSON.stringify([1, 2, 3, 11, 123].map(seed => module.exports.play(seed, 300, true))));
+        runs = JSON.parse(JSON.stringify([1, 2, 3, 11, 123].map(seed => module.exports.play(seed, nights, true))));
     } finally {
         BattleSimulation.prototype.step = step;
     }
@@ -58,22 +60,21 @@ function failureTrace(root) {
     const { createGame, applyCommand } = load(root, 'game/VillageRules.js');
     const commands = [
         { type: 'MUSIC', enabled: 'yes' },
-        { type: 'FAVORITE', id: 'missing' }, { type: 'CHOOSE', value: 'accept' }, { type: 'FINALIZE' },
-        { type: 'JOB', id: 'missing', job: 'FARM' }, { type: 'JOB', id: '1:4', job: 'FARM' },
-        { type: 'JOB', id: '1:1', job: 'CARE', child: '1:2' },
-        { type: 'FAMILY', a: '1:1', b: '1:2' }, { type: 'BIRTH', family: 'missing', carer: '1:1' },
-        { type: 'BIRTH', family: '1:f1', carer: 'missing' }, { type: 'BUILD', kind: 'FARM' },
+        { type: 'FINALIZE' }, { type: 'SELECT_HERO', id: 'missing' },
+        { type: 'UPGRADE_AMMO', kind: 'ARROW', level: 0 },
+        { type: 'UPGRADE_AMMO', kind: 'ARROW', level: 1 },
+        { type: 'BUILD', kind: 'GATE' }, { type: 'PATROL_UPGRADE' },
         { type: 'BUILD', kind: 'HOUSE' }, { type: 'REPAIR' },
         { type: 'TOWER', index: 6, kind: 'ARROW' }, { type: 'TOWER', index: 0, kind: 'ARROW' },
         { type: 'TOWER', index: 2, kind: 'STONE' }, { type: 'UPGRADE', index: 2 },
-        { type: 'OPERATOR', index: 0, id: '' }, { type: 'OPERATOR', index: 2, id: '1:1' },
         { type: 'DAILY_RATION', date: 'bad-date' }
     ];
     return commands.map(command => {
-        const state = createGame(123); state.food = 0; state.wood = 0;
+        const state = createGame(123); state.coins = 0;
         let result, error;
         try { result = applyCommand(state, command); }
         catch (caught) { error = { name: caught.name, message: caught.message }; }
+        assert(error, 'invalid command accepted: ' + JSON.stringify(command));
         return { command, result, error, state };
     });
 }
@@ -81,6 +82,8 @@ function failureTrace(root) {
 function sessionTrace(root) {
     const { GameSession } = load(root, 'game/GameSession.js');
     const { SaveStore } = load(root, 'storage/SaveStore.js');
+    const { HERO } = load(root, 'config/HeroConfig.js');
+    const { DEFAULT_TACTIC } = load(root, 'config/TacticConfig.js');
     const events = [], snapshots = [], values = new Map();
     let failure = null, today = '2026-11-12';
     const storage = {
@@ -96,20 +99,28 @@ function sessionTrace(root) {
     const observe = label => {
         snapshots.push(JSON.stringify({ label, state: game.state, pending: game.saves.pending,
             pauses: [...game.pauses], boot: game.boot, error: game.error, revision: game.villageRevision,
-            errorRevision: game.errorRevision, daily: game.dailyRationDate, battle: game.battle ? { ...game.battle, feedback: undefined } : null }));
+            errorRevision: game.errorRevision, daily: game.dailyRationDate, battle: game.battle ? { tick: game.battle.tick, gate: game.battle.gate, enemies: game.battle.enemies, shots: game.battle.shots } : null }));
     };
     game.changed = () => observe('changed');
     const action = (name, operation) => { events.push(['action', name]); operation(); observe(name); };
-    const now = Date.now; Date.now = () => 1794456000123;
+    // Village IDs embed wall time and random text. Replay identical inputs for both builds.
+    const now = Date.now, random = Math.random;
+    let id = 0;
+    Date.now = () => 1794456000123;
+    Math.random = () => ++id / 1000;
     try {
         action('load', () => game.load()); action('enter', () => game.enter());
         action('new', () => game.newVillage()); action('ration', () => game.claimDailyRation());
-        action('reject job', () => game.command({ type: 'JOB', id: 'missing', job: 'FARM' }));
-        action('birth', () => game.command({ type: 'BIRTH', family: '1:f1', carer: '1:2' }));
+        action('reject empty pad upgrade', () => game.command({ type: 'UPGRADE', index: 2 }));
+        action('starter', () => game.command({ type: 'DRAW_CARDS', size: 1, starter: true, previousSerial: 0 }));
+        action('hero', () => game.command({ type: 'SPEND_HERO_CARDS', id: HERO.actorId, stars: 0, generation: 0 }));
+        action('team', () => game.command({ type: 'SET_HERO_TEAM', ids: [HERO.actorId] }));
+        action('equip', () => game.command({ type: 'TACTIC_EQUIP', id: DEFAULT_TACTIC }));
+        assert(game.state.openingGuide.complete);
         action('night', () => game.command({ type: 'NIGHT' })); action('bell', () => game.bell());
         action('tick', () => game.update(.25));
         action('pause choice', () => game.pause('CHOICE'));
-        action('swap', () => game.reassign(0, game.battle.operators[1]));
+        assert(game.battle);
         action('pause user', () => game.pause('USER')); action('close choice', () => game.resume('CHOICE'));
         action('paused tick', () => game.update(10)); action('resume', () => game.resume('USER'));
         action('resumed tick', () => game.update(.25));
@@ -117,19 +128,23 @@ function sessionTrace(root) {
         action('show', () => game.show()); action('continue', () => game.resume('WAIT_RESUME'));
         for (let i = 0; i < 300 && game.state.phase === 'NIGHT'; i++) game.update(.25);
         observe('battle end');
-        action('clean start', () => game.cleanStart()); action('new ration', () => game.claimDailyRation());
+        assert(game.state.population.pending > 0);
+        action('claim labor', () => game.claimLabor());
+        assert.equal(game.state.population.pending, 0);
+        action('new village', () => game.newVillage()); action('new ration', () => game.claimDailyRation());
         for (const mode of ['before', 'after']) {
-            failure = mode; action('save failure ' + mode, () => game.command({ type: 'MUSIC', enabled: false }));
-            action('frozen command', () => game.command({ type: 'BUILD', kind: 'HOUSE' }));
+            failure = mode; action('save failure ' + mode, () => game.command({ type: 'BUILD', kind: 'HOUSE' }));
+            assert(game.saves.pending);
+            action('frozen command', () => game.command({ type: 'UPGRADE', index: 0 }));
             failure = null; action('retry', () => game.retry());
         }
-        action('inherited restart', () => game.newVillage(game.state.legacy.traits[0]));
+        action('restart', () => game.newVillage());
         action('ration after restart', () => game.claimDailyRation());
         today = '2026-11-13'; action('next day', () => game.enter());
         action('next ration', () => game.claimDailyRation());
         game = new GameSession(new SaveStore(storage), () => today); game.changed = () => observe('reopen changed');
         action('reopen', () => game.load()); action('reopen enter', () => game.enter());
-    } finally { Date.now = now; }
+    } finally { Date.now = now; Math.random = random; }
     return { events, snapshots, values: [...values] };
 }
 

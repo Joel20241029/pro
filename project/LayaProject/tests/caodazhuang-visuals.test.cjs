@@ -71,7 +71,8 @@ test('Caodazhuang uses a single registered canvas through six walk poses, both s
         hero.motion = 'walk';
         const cycle = [];
         for (let i = 0; i < 12; i++) {
-            step(i / 6 + .001 * i);
+            hero.walkDistance = 42 * i / clip.frameIds.length;
+            step(hero.walkDistance / 100.8);
             cycle.push(body.frame);
             assert.equal(body.width, width);
             assert.equal(body.scaleX, direction === 'LEFT' ? -1 : 1);
@@ -120,6 +121,7 @@ test('Caodazhuang keeps shots behind the up pose, splits at contact, and clears 
                 if (event.kind === 'split') splits++;
                 if (event.kind === 'burst') {
                     assert(front.stamps.includes('fx_caodazhuang_blast'));
+                    assert(front.stamps.includes('fx_caodazhuang_ring'));
                     assert(front.stamps.includes('fx_caodazhuang_flare'));
                     bursts++;
                 }

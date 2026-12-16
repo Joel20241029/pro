@@ -41,7 +41,7 @@ test('new battles sample both light levels without advancing gameplay RNG and ol
     assert(counts.get(BATTLE_LIGHTING.day) > 90 && counts.get(BATTLE_LIGHTING.night) > 90);
 });
 
-test('new villages center six tower pads and leave two lines beneath the last row', () => {
+test('new villages center six tower pads and leave a single plate beneath the last row', () => {
     const { centeredSixTowerRoad, sixTowerRoad } = read('game/BattleRoad');
     const { createGame } = read('game/VillageRules');
     const { WORLD_ART } = read('view/config/WorldArtConfig');
@@ -80,7 +80,7 @@ test('new villages center six tower pads and leave two lines beneath the last ro
         assert(scene.towerScale > 0);
         assert(scene.towerScale <= old.towerScale * TOWER_VIEW.sixTowerScale * TOWER_VIEW.sixTowerDisplayBoost * COMPACT_VILLAGE.towerBoost + 1e-6);
         const navigation = new VillageNavigation(scene.props, scene.landscape, scene.bounds);
-        for (const stop of scene.stops.towers) assert(navigation.walkable(stop));
+        assert(!navigation.walkable({ x: 360, y: layout.gateY }));
         for (let i = 0; i < scene.pads.length; i += 2) {
             assert.equal(scene.pads[i].y, scene.pads[i + 1].y);
             assert(scene.pads[i].x < scene.pads[i + 1].x);
@@ -150,7 +150,7 @@ test('the new road raises spawn and spreads rows without changing its width or w
     }
 });
 
-test('arrows cover the whole road, stone and ice retain blind spots, and station points stay reachable', () => {
+test('arrows cover the whole road, stone and ice retain blind spots, and tower footprints stay clear of the road', () => {
     const state = createLegacyHeroVillage(42);
     state.wave = generateWave(state, WAVE_RHYTHM.increasedHealth);
     const arrow = towerStats(state, 'ARROW', 1), stone = towerStats(state, 'STONE', 1), ice = towerStats(state, 'SLOW', 1);
@@ -182,10 +182,7 @@ test('arrows cover the whole road, stone and ice retain blind spots, and station
         assert.equal(x, expandedRoad.pads[i].x + Math.sign(STRAIGHT_ROAD.center - x) * 8);
         assert.equal(shoulderRoad.pads[i].y, expandedRoad.pads[i].y);
         assert.equal(TOWER_VIEW.facing[i], Math.sign(STRAIGHT_ROAD.center - x));
-        const stop = scene.stops.towers[i];
-        assert(navigation.walkable(stop), `tower ${i} position ${JSON.stringify(stop)}`);
-        const route = navigation.route(scene.stops.homes[0], stop);
-        assert.deepEqual(route.at(-1), stop, `tower ${i} is reachable`);
+        assert(navigation.walkable({x: STRAIGHT_ROAD.center, y: scene.pads[i].y}));
     }
 });
 
@@ -397,7 +394,7 @@ test('V11 adds fifty percent to V10 for every enemy and actual summons, preservi
     }
     for (const battle of battles) {
         battle.base.wave.entries = [];
-        battle.base.towers.forEach(t => t.operator = null);
+        battle.base.towers.forEach(t => { t.kind = null; t.level = 0; });
         battle.patrol = null;
         battle.enemies = battle.enemies.filter(e => e.kind === 'enemy_chief');
         // 首领生于路上，延迟已到，真实召唤分支应产出两只强化劫掠者。

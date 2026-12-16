@@ -3,8 +3,7 @@ import { openingDrawPending } from "../game/CardDraw";
 import { ResourcePreparation } from "../platform/ResourcePreparation";
 import type { BarbecueCue, HeroDrawCue, LaohuCue } from "../config/AudioConfig";
 import { drawNightResourcePanel } from "./panels/ResourcePanel";
-import { familyActionHints, towerActionHints, actionHintsBlocked, constructionHints, jobVacancyHints } from "./ActionHints";
-import { houseExpansionSpend } from "./panels/BuildingPanels";
+import { towerActionHints, actionHintsBlocked } from "./ActionHints";
 import { GameSession } from "../game/GameSession";
 import { DEFAULT_TACTIC } from "../config/TacticConfig";
 import { HERO } from "../config/HeroConfig";
@@ -17,16 +16,15 @@ import { LIANG_ESSENCE, ITEMS, SHOP_PRODUCTS } from "../config/ShopConfig";
 import { AMMO_SUPPLY } from "../config/DefenseConfig";
 import { DAILY_GIFT_ITEM } from "../game/DailyRation";
 import { BATTLE_LIGHTING } from "../game/EnemySeed";
+import { gateCapacity } from "../game/Growth";
 import { gateKitUnavailable, heroEssenceTargets } from "../game/ShopRules";
 import { backpackInventory } from "./panels/ItemPanels";
 import { RULE } from "../game/GameConfig";
 import { SpriteFrames } from "./SpriteFrames";
 import { GameLayout } from "./GameLayout";
 import { Tip } from "./Tip";
-import { AnchoredTip } from "./AnchoredTip";
 import { WechatPlatform } from "../platform/WechatPlatform";
 import { UiWidgets } from "./UiWidgets";
-import { C } from "./UiTheme";
 import { VillageWorld } from "./VillageWorld";
 import { GameHud } from "./GameHud";
 import { GamePanels } from "./GamePanels";
@@ -38,11 +36,10 @@ import { expressMotionCommitted } from "./panels/XuyongExpressPanel";
 import { laohuCoins, newLaohuReceipt } from "../game/Laohu521";
 import { StartNightReminder } from "./StartNightReminder";
 import { guideButton, OpeningGuide, StarterGuide } from "./StarterGuide";
-import { EXPRESS_GUIDE, VILLAGE_TIPS, FAMILY_GUIDE_WINS } from "./config/StarterGuideConfig";
+import { EXPRESS_GUIDE, VILLAGE_TIPS } from "./config/StarterGuideConfig";
 import { TacticNotices } from "./TacticNotices";
 import { tacticActionReady } from "./panels/TacticLoadoutPanels";
 import { drawBoot, drawSessionPanel } from "./panels/SessionPanels";
-import { TRAVELER_TITLE } from "./panels/TravelerPanel";
 import { SHOP_DRAW_TAB } from "./panels/CardDrawNavigation";
 import { SpecialAnnouncement, SpecialFieldSigns } from "./SpecialNightView";
 import { StumpMudVisuals } from "./StumpMudVisuals";
@@ -57,15 +54,12 @@ export class GameView {
     private ui = new UiWidgets(this.art, this.playClick);
     private specialSigns?: SpecialFieldSigns;
     private specialIntro?: SpecialAnnouncement;
-    private anchoredTip = new AnchoredTip(this.art);
     private reminder = new StartNightReminder(this.art);
     private openingGuide = new OpeningGuide(this.art, this.ui);
     /** 只约束同一次回村的主动推荐。功能内教学仍跟随玩家选择，不写入村庄存档。 */
     private dayPrompt?: { day: number; key: keyof GameView["weakGuides"]; retired: boolean };
-    private familyHints?: ReturnType<typeof familyActionHints>;
     private expressVisited = false;
     private buildIndex = -1;
-    private staffIndex = -1;
     private guideInventory: ReturnType<typeof backpackInventory>;
     private weakGuides = {
         game521: new StarterGuide(this.game.guides.track("game521Start"), this.art, this.ui, [{ text: VILLAGE_TIPS.game521 }]),
@@ -73,12 +67,9 @@ export class GameView {
         expressSend: new StarterGuide(this.game.guides.track("expressSend"), this.art, this.ui, [EXPRESS_GUIDE.send]),
         expressClaim: new StarterGuide(this.game.guides.track("expressClaim"), this.art, this.ui, [EXPRESS_GUIDE.claim]),
         start: new StarterGuide(this.game.guides.track("nightAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.firstNight }]),
-        marriage: new StarterGuide(this.game.guides.track("marriageAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.family }]),
-        birth: new StarterGuide(this.game.guides.track("birthAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.birth }]),
-        staff: new StarterGuide(this.game.guides.track("staffAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.staff }]),
         build: new StarterGuide(this.game.guides.track("buildAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.build }]),
         essence: new StarterGuide(this.game.guides.track("essenceAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.life }]),
-        people: new StarterGuide(this.game.guides.track("workerAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.people }]),
+        gate: new StarterGuide(this.game.guides.track("gateAction"), this.art, this.ui, [{ text: "城门受损了，点大门可以修复或加固。" }]),
         items: new StarterGuide(this.game.guides.track("gateKitAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.backpack }]),
         loot: new StarterGuide(this.game.guides.track("lootSale"), this.art, this.ui, [{ text: "战斗捡到的东西在「杂物」页，可以出售换尔币。" }]),
         star: new StarterGuide(this.game.guides.track("starAction"), this.art, this.ui, [{ text: VILLAGE_TIPS.star }]),
@@ -87,23 +78,8 @@ export class GameView {
     };
     private tacticNotices = new TacticNotices(this.game.villagePort, () => this.game.saves.villageId);
     private observedTemporaryTest = false;
-    private village = new VillageWorld(this.game, this.art, this.ui, this.layout, (name, visual) => {
-        const state = this.game.state;
-        if (!this.overlay.numChildren && state?.phase === "DAY") {
-            this.village.hideSpeech();
-            if (constructionHints(state, actionHintsBlocked(this.game)).HOUSE) {
-                this.anchoredTip.hide();
-                this.panels.confirmSpend(houseExpansionSpend(state), () => this.panels.send({ type: "BUILD", kind: "HOUSE" }, false));
-            } else this.anchoredTip.show(name, () => visual.bodyRegion());
-        }
-    }, id => {
-        const state = this.game.state;
-        if (state && !this.overlay.numChildren && (state.phase === "DAY" || state.phase === "NIGHT") && state.people.some(p => p.id === id))
-            this.panels.open({ type: "person", id });
-    }, this.playDefeat, id => {
+    private village = new VillageWorld(this.game, this.art, this.ui, this.layout, this.playDefeat, id => {
         if (!this.overlay.numChildren && this.game.state?.phase === "DAY") this.panels.open({ type: "heroCommittee", id });
-    }, () => {
-        if (!this.overlay.numChildren && this.game.state?.phase === "DAY") this.panels.open({ type: "factory" });
     });
     private panels = new GamePanels(this.game, this.art, this.platform, this.ui, this.overlay, this.layout, () => this.refresh(), this.resources,
         this.tacticNotices, (kind, date, icon) => this.results.claimDaily(this.game, kind, date, icon),
@@ -127,7 +103,7 @@ export class GameView {
         this.root.name = "VillageGame";
         this.root.size(720, this.layout.height);
         this.root.stackingRoot = true;
-        [this.village.scenery, this.village.world, this.village.shots, this.hud.node, this.anchoredTip, this.overlay].forEach((layer, i) => { layer.stackingRoot = true; layer.zIndex = i; this.root.addChild(layer); });
+        [this.village.scenery, this.village.world, this.village.shots, this.hud.node, this.reminder, this.overlay].forEach((layer, i) => { layer.stackingRoot = true; layer.zIndex = i; this.root.addChild(layer); });
         this.finalImpactInput.name = "FinalImpactInput";
         this.finalImpactInput.stackingRoot = true;
         this.finalImpactInput.zIndex = this.overlay.zIndex - .5;
@@ -153,29 +129,19 @@ export class GameView {
         // 泥浆盖在战场和泥下瞄准效果上方，HUD 与菜单仍保持可读。
         this.stumpMud.node.zIndex = (this.village.shots.zIndex + this.hud.node.zIndex) / 2;
         this.root.addChild(this.stumpMud.node);
-        this.village.speechTip.name = "VillagerThought";
-        this.village.speechTip.zIndex = 3;
-        this.root.addChild(this.village.speechTip);
         this.village.heroTip.name = "HeroThought";
         this.village.deliveryTip.name = "DeliveryThought";
         this.village.zhouboTip.name = "ZhouboThought";
         this.village.maguochengTip.name = "MaguochengSlamTip";
+        this.village.sibeierTip.name = "SibeierThanks";
         this.village.caodazhuangTip.name = "CaodazhuangBurstTip";
         for (const node of [this.village.heroTip, this.village.deliveryTip, this.village.zhouboTip, this.village.maguochengTip,
-            this.village.caodazhuangTip, this.village.essenceArrow, this.village.essenceTip]) {
+            this.village.caodazhuangTip, this.village.sibeierTip]) {
             node.mouseEnabled = false; node.visible = false; node.zIndex = 3;
             this.root.addChild(node);
         }
-        this.village.essenceArrow.name = "EssenceArrow";
-        this.village.essenceTip.name = "EssenceSpeech";
-        this.village.cryIcon.name = "NewbornCry";
-        this.village.cryIcon.mouseEnabled = false;
-        this.village.cryIcon.visible = false;
-        this.village.cryIcon.zIndex = 3;
-        this.root.addChild(this.village.cryIcon);
         this.reminder.zIndex = 4;
         this.reminder.stackingRoot = true;
-        this.root.addChild(this.reminder);
         this.ui.bindClick(this.reminder, () => this.panels.open({ type: "start" }));
         for (const [id, guide] of Object.entries(this.weakGuides)) {
             guide.node.name = `VillageTip:${id}`;
@@ -202,6 +168,9 @@ export class GameView {
         this.root.addChild(this.openingGuide);
         this.overlay.size(720, this.layout.height);
         this.overlay.mouseEnabled = true;
+        this.overlay.on(Laya.Event.CLICK, this, (event: Laya.Event) => {
+            if (event.target === this.overlay && this.panels.current?.type === "gate") this.panels.close();
+        });
         this.overlay.mouseThrough = true;
         game.changed = () => this.refresh();
         this.refresh();
@@ -223,14 +192,11 @@ export class GameView {
         (this.finalImpactInput.hitArea as Laya.Rectangle).height = next.height;
         this.tip.pos(360, (next.safeTop + next.safeBottom) / 2);
         this.panels.relayout(next);
-        const panel = this.panels.current?.type;
-        const familyOpen = panel === "families";
-        const travelerOpen = this.overlay.numChildren > 0 && this.overlay.getChildAt(0).name === `panel:${TRAVELER_TITLE}`;
-        this.refresh(panel !== "person" && !travelerOpen && !familyOpen);
+        this.refresh(true);
     }
     refresh(preserveOverlay = false) {
         const s = this.game.state;
-        // 纯净开局的run会回到1，用成功提交版本识别新村，避免继承旧路线、婚礼和表情。
+        // 纯净开局的run会回到1，用成功提交版本识别新村，重置场景、弹窗和引导。
         const newVillage = this.observedVillageRevision !== this.game.villageRevision;
         if (newVillage) {
             this.observedVillageRevision = this.game.villageRevision;
@@ -240,24 +206,20 @@ export class GameView {
             this.panels.current = null;
             this.panels.resetGuideProgress();
             this.tip.visible = false;
-            this.anchoredTip.hide();
             this.reminder.reset();
             this.dayPrompt = undefined;
             this.openingGuide.visible = false;
             for (const guide of Object.values(this.weakGuides)) guide.resetProgress();
         }
         for (const guide of Object.values(this.weakGuides)) guide.syncProgress();
-        this.familyHints = s?.phase === "DAY" && s.completed >= FAMILY_GUIDE_WINS && !this.game.heroTrialActive
-            ? familyActionHints(s, false) : undefined;
         this.guideInventory = s?.phase === "DAY" ? backpackInventory(this.game) : undefined;
         if (s?.phase === "DAY" && !this.panels.current) {
-            // 随村务提交、面板关闭和 HUD 重建刷新，不在每一帧查存储或重复计算全村驻守资格。
+            // 随村务提交、面板关闭和 HUD 重建刷新，避免在每一帧重复查存储。
             this.expressVisited = s.completed >= XUYONG_EXPRESS.unlockWaves && this.panels.guideSeen("expressVisit");
-            this.buildIndex = this.staffIndex = -1;
+            this.buildIndex = -1;
             if (s.completed > 0) s.towers.forEach((_, i) => {
                 const hints = towerActionHints(s, i, false);
                 if (hints.build && this.buildIndex < 0) this.buildIndex = i;
-                if (hints.staff && this.staffIndex < 0) this.staffIndex = i;
             });
         }
         const essence = this.game.takeEssenceFeedback();
@@ -270,10 +232,8 @@ export class GameView {
         if (essence) {
             this.panels.current = null;
             this.game.resume("CHOICE");
-            this.anchoredTip.hide();
             const hero = HERO_CARD_ROSTER.find(entry => entry.actorId === essence.person);
             if (hero) this.tip.show(`${hero.name}寿命增加 ${essence.nights} 天`);
-            else this.village.showEssence(essence);
         }
         if (this.shownErrorRevision !== this.game.errorRevision) {
             this.shownErrorRevision = this.game.errorRevision;
@@ -293,6 +253,12 @@ export class GameView {
         if (this.panels.current?.type === "start") this.reminder.reset();
         if (this.game.saves.pending)
             this.tip.visible = false;
+        // 保存成功后才播放，旧面板在本轮重绘前仍保有点击时的币图标。
+        const labor = this.game.takeLaborFeedback();
+        if (labor) {
+            const icon = guideButton(this.overlay, "LaborCoin", false);
+            if (icon) this.results.collectCoins(icon, labor);
+        }
         this.hud.clear();
         // 生存倒计时归零后先放退场动画。等到胜利面板再显示白天的资源栏，避免挡住撤退提示。
         this.hud.node.visible = !(this.results.playingFinalImpact && this.game.presentationBattle?.special?.id === "HOLD" &&
@@ -307,7 +273,7 @@ export class GameView {
         this.village.drawScenery(showingBattle, darkTint);
         const restoringNight = s?.phase === "NIGHT" && !this.resources.ready("night");
         if (s) {
-            this.village.sync(s, preserveOverlay);
+            this.village.sync(s);
             // 钱已入账。资源栏只把视觉上的加数延后到最后一枚金币飞到。
             const pending = this.panels.current?.laohuPayout, receipt = s.laohu521;
             const chest = this.panels.current?.chickenChest;
@@ -327,10 +293,15 @@ export class GameView {
             else if (!s) drawBoot(this.panels);
             else {
                 const safeHeight = this.layout.safeBottom - this.layout.safeTop;
-                drawSessionPanel(this.panels, s, safeHeight, () => {
+                drawSessionPanel(this.panels, s, () => {
                     if (this.results.draw(this.panels, safeHeight)) return true;
                     const streak = s.chickenStreak;
                     if (actionHintsBlocked(this.game) || !this.resources.ready("village")) return false;
+                    // 先完成战斗奖励与解锁，再展示本波村民。保存恢复、每日村礼优先于本回调。
+                    if (s.phase === "DAY" && s.population.notice && !this.panels.current) {
+                        this.panels.current = { type: "people" };
+                        this.game.pause("CHOICE");
+                    }
                     const show = streak && (s.phase === "GAME_OVER" && streak.failed ||
                         s.phase === "DAY" && (streak.failed || streak.shown < streak.wins));
                     if (!show && s.phase === "DAY" && s.bbq && !this.panels.current) {
@@ -384,7 +355,6 @@ export class GameView {
             this.expressPickup.advance(this.layout, null, false, 0);
             this.updateActors();
         }
-        if (active) this.anchoredTip.advance(visualDelta);
         if (active && this.game.state?.phase === "DAY" && !this.results.active && !this.panels.current && !this.overlay.numChildren &&
             this.resources.ready("village") && this.game.takeDaily521Exposure()) this.panels.open({ type: "laohu521" });
         // 当天的活动面板先占用画面，避免还没显示过的回村提示被当作已展示。
@@ -466,7 +436,7 @@ export class GameView {
 
         // 面板入退场、帮助、存档及恢复流程优先，关闭后再按当前可见控件定位。
         const box = this.overlay.numChildren ? this.overlay.getChildAt(0) as Laya.Sprite : undefined;
-        const canPrompt = free && !opening && !this.anchoredTip.visible && panel?.type !== "testTools" && panel?.type !== "bbq" && !panel?.laohuJackpotTest &&
+        const canPrompt = free && !opening && panel?.type !== "testTools" && panel?.type !== "bbq" && !panel?.laohuJackpotTest &&
             (panel ? !!box?.mouseEnabled && !box.getChildByName("PanelHelp") : !box);
         const onMap = canPrompt && s?.phase === "DAY" && !this.overlay.numChildren;
         const chosen = this.dayPrompt?.day === s?.day ? this.dayPrompt : undefined;
@@ -497,41 +467,20 @@ export class GameView {
             }
             if (day && s.completed === 0 && s.openingGuide?.complete)
                 step("start", VILLAGE_TIPS.firstNight, this.hud.startButton);
-            if (this.familyHints && (day || type === "families")) {
-                const { marriage, nurture } = this.familyHints;
-                if (marriage && !this.weakGuides.marriage.completed)
-                    step("marriage", day ? VILLAGE_TIPS.family : "点「安排成家」可免费牵线，也可以先去忙别的。",
-                        day ? this.hud.guideTargets.families : target("button:安排成家"));
-                else if (nurture)
-                    step("birth", day ? "有空床啦！点「家庭」看看迎接孩子的条件。" : VILLAGE_TIPS.birth,
-                        day ? this.hud.guideTargets.families : target("button:迎接孩子"));
-            }
-
             if (day && s.completed > 0) {
                 if (this.buildIndex >= 0) step("build", "点加号查看建塔费用。", guideButton(this.hud.node, `TowerHotspot:${this.buildIndex}`));
-                if (this.staffIndex >= 0) step("staff", VILLAGE_TIPS.staff, guideButton(this.hud.node, `TowerHotspot:${this.staffIndex}`));
             } else if (type === "tower") {
                 const hints = towerActionHints(s, panel.index!, false);
-                if (hints.staff) step("staff", "点「安排驻守」，选一位成年村民。", target("TowerRosterLink"));
-                else if (hints.build) step("build", "点「建造石炮塔」查看花费。", target("button:建造石炮塔"));
+                if (hints.build) step("build", "点「建造石炮塔」查看花费。", target("button:建造石炮塔"));
                 else if (hints.upgrade) step("build", "点「升级塔身」查看费用和收益。", target("button:升级塔身"));
             } else if (type === "towerConfirm") {
                 const confirm = target(/^button:确认(建造|升级)$/);
                 if (confirm) step("build", "核对费用后再确认。", confirm);
             }
-            if (day && s.completed > 0 && jobVacancyHints(s, false).SEWING)
-                step("people", VILLAGE_TIPS.people, this.hud.guideTargets.people);
-            else if (type === "people" && s.phase === "DAY") {
-                const finish = target(/^button:(安排进厂|接替当前工人|换下|换到电子厂|第\d+塔)$/);
-                const arrange = target("button:安排");
-                if (panel.rosterTarget === "tower") {
-                    const tower = target(`button:第${panel.index + 1}塔`);
-                    step("staff", tower ? "选择这座塔，安排村民驻守。" : "点「安排」，再选择要驻守的塔。", tower ?? arrange);
-                } else if (finish || arrange) step("people", finish ? "为这位村民选择工厂岗位或塔位。厂满时，选一人换下。"
-                    : "挑一位成年村民，点「安排」，再选具体岗位。", finish ?? arrange);
-            }
             const repairReady = !!this.guideInventory?.[DAILY_GIFT_ITEM] && gateKitUnavailable(s) === null;
             const essenceReady = !!this.guideInventory?.[LIANG_ESSENCE.id] && heroEssenceTargets(s).length > 0;
+            if (day && s.gate < gateCapacity(s))
+                step("gate", "城门受损了，点大门可以修复或加固。", guideButton(this.hud.node, "GateHotspot"));
             if (day && repairReady) {
                 const bag = this.hud.featureTarget("BackpackButton");
                 step("items", bag?.name === "SideMenuToggle" ? "城门受损了。点「功能」打开背包。" : "打开背包，用修门工具免费修门。", bag);
@@ -554,7 +503,7 @@ export class GameView {
                     step("items", panel!.id === DAILY_GIFT_ITEM ? "点「使用」，核对能恢复的城门耐久。" : "点修门工具图案，再点「使用」。",
                         panel!.id === DAILY_GIFT_ITEM ? target("button:使用") : kit);
                 if (essenceReady && (!panel.id || panel.id === LIANG_ESSENCE.id))
-                    step("essence", panel!.id === LIANG_ESSENCE.id ? "点人选旁的「使用」，查看效果。" : "靓哥的精华可给英雄延寿，或延后村民退休。",
+                    step("essence", panel!.id === LIANG_ESSENCE.id ? "点人选旁的「使用」，查看效果。" : "靓哥的精华可以给在世英雄延寿。",
                         panel!.id === LIANG_ESSENCE.id ? target("button:使用") : essence);
             } else if (type === "spendConfirm" && back === "backpack" && panel.back.id === DAILY_GIFT_ITEM && repairReady) {
                 step("items", "核对耐久变化后再确认。", target("button:确认使用"));
@@ -588,8 +537,8 @@ export class GameView {
         }
         let prompting = false;
         // 主界面只挑一个可执行的目标。背包内优先延续当前操作，主动选择其他道具时以选择为准。
-        for (const key of ["game521", "expressClaim", "expressSend", "start", "items", "staff", "build", "marriage", "birth",
-            "people", "expressUnlock", "essence", "loot", "star", "slot"] as const) {
+        for (const key of ["game521", "expressClaim", "expressSend", "gate", "start", "items", "build",
+             "expressUnlock", "essence", "loot", "star", "slot"] as const) {
             const option = !prompting && (!day || !chosen || chosen.key === key) ? steps[key] : undefined;
             const guide = this.weakGuides[key];
             guide.follow(option?.copy, this.layout, option?.node, day ? delta : 0);
@@ -612,12 +561,11 @@ export class GameView {
         this.reminder.tick(s?.day ?? 0, onMap && !prompting ? this.hud.startButton : null, delta);
     }
     private updateActors() {
-        this.village.render(this.overlay.numChildren > 0, this.anchoredTip.visible);
+        this.village.render(this.overlay.numChildren > 0);
         this.hud.update();
         this.stumpMud.update(this.game.battle, this.layout);
         // 每日礼/欢迎回来等自动面板也通过overlay显示，不仅检查主动打开的panels.current。
-        if (this.overlay.numChildren) { this.anchoredTip.hide(); this.reminder.hide(); }
-        else this.anchoredTip.advance(0);
+        if (this.overlay.numChildren) this.reminder.hide();
     }
-    destroy() { this.game.changed = () => { }; this.anchoredTip.hide(); this.hud.clear(); this.village.destroy(); this.root.destroy(true); }
+    destroy() { this.game.changed = () => { }; this.hud.clear(); this.village.destroy(); this.root.destroy(true); }
 }

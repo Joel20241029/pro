@@ -13,7 +13,8 @@ const { RULE } = read('game/GameConfig');
 function learned() {
     const s = createGame(7); const t = tacticDefinition(RAGE_TACTIC);
     s.completed = t.unlockWaves; s.day = s.completed + 1; s.coins = t.coins;
-    applyCommand(s, { type: 'TACTIC_LEARN', id: RAGE_TACTIC }); return s;
+    s.tactics.learned.push(DEFAULT_TACTIC, RAGE_TACTIC);
+    applyCommand(s, { type: 'TACTIC_EQUIP', id: RAGE_TACTIC }); return s;
 }
 function enemy(seq, kind = 'enemy_raider') {
     // 这段路上的近邻都在首塔位寒塔的射程内。
@@ -22,9 +23,8 @@ function enemy(seq, kind = 'enemy_raider') {
 function battle(kind = 'ARROW', tactic = RAGE_TACTIC) {
     const s = learned(); s.tactics.equipped = tactic;
     s.wave = read('game/WaveGenerator').generateWave(s, read('config/DefenseConfig').WAVE_RHYTHM.fixed);
-    applyCommand(s, { type: 'NIGHT' }); const b = new BattleSimulation(s);
-    b.base.towers.forEach((t, i) => { t.kind = i === 0 ? kind : null; t.level = 1; t.operator = i === 0 ? s.people[0].id : null; });
-    const operator = b.base.people[0]; operator.traits = ['trait_crafty']; operator.quality = "COMMON";
+    applyCommand(s, { type: 'NIGHT' }); delete s.night.roadVersion; const b = new BattleSimulation(s);
+    b.base.towers.forEach((t, i) => { t.kind = i === 0 ? kind : null; t.level = 1; });
     b.cursor = b.base.wave.entries.length; b.enemies = [enemy(0)]; return b;
 }
 test('rage learns at ten current-village wins with one exact 56-coin debit', () => {
@@ -42,7 +42,7 @@ test('rage learns at ten current-village wins with one exact 56-coin debit', () 
     assert.equal(s.coins, 0);
 });
 test('three tower damage paths use rage before final rounding across enemy kinds, with no extra frost splash damage', () => {
-    for (const [kind, normal, boosted] of [['ARROW',12,18], ['STONE',22,33], ['SLOW',4,6]]) {
+    for (const [kind, normal] of [['ARROW',13], ['STONE',24], ['SLOW',5]]) {
         for (const targetKind of ['enemy_raider','enemy_armored','enemy_commander']) {
             for (const active of [false,true]) {
                 // 两个靶子放在同一条路带，保持这个用例专门覆盖近邻溅射。
@@ -50,7 +50,7 @@ test('three tower damage paths use rage before final rounding across enemy kinds
                 if (active) b.bell(); b.step();
                 const event = b.feedback.find(e => e.type === 'shot'); assert(event);
                 assert.equal(event.shot.empowered, active); assert.equal(event.hurt.length, kind === 'STONE' ? 2 : 1);
-                for (const victim of event.hurt) assert.equal(100000 - victim.hp, active ? boosted : normal, kind);
+                for (const victim of event.hurt) assert.equal(100000 - victim.hp, active ? Math.floor(normal * b.tactic.multiplier) : normal, kind);
                 if (kind === 'SLOW') {
                     const neighbor = b.enemies.find(e => e.seq !== event.target);
                     assert.equal(neighbor.hp, 100000); assert.equal(neighbor.slow, .3); assert.equal(neighbor.slowTicks, RULE.slowTicks);
@@ -73,10 +73,11 @@ test('rage preserves firing schedule; heart still speeds attacks without increas
     assert.equal(plain.enemies[0].hp, heart.enemies[0].hp); assert.equal(heart.shots[0].empowered, false);
 });
 test('rage multiplies accumulated bonuses and keeps the last active attack snapshot after expiry', () => {
-    const b = battle('STONE'); b.base.people[0].quality = "ELITE"; b.base.people[0].traits = ['trait_strong'];
+    const b = battle('STONE'); b.base.towers[0].level = 2;
     b.bell(); b.bellTicks = 1; b.step();
-    // 22 × (1 + .45 strong) × 1.25 elite × 1.5 rage is floored to 59.
-    assert.equal(100000 - b.enemies[0].hp, 59); assert.equal(b.bellTicks, 0); assert(b.shots[0].empowered);
+    const damage = read('game/TowerStats').towerStats(b.base, 'STONE', 2).damage;
+    const expected = Math.floor(damage * b.tactic.multiplier);
+    assert.equal(100000 - b.enemies[0].hp, expected); assert.equal(b.bellTicks, 0); assert(b.shots[0].empowered);
     const boosted = b.shots[0]; b.charge[0] = 1; b.step(); assert.equal(b.shots.at(-1).empowered, false); assert(boosted.empowered);
 });
 test('boosted impact remains visible across a full 3x catch-up, freezes on pause and is removed once', () => {

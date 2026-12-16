@@ -15,7 +15,7 @@ const { DeliverySortie, deliveryEnemySlow } = load('game/DeliverySortie');
 const { DELIVERY_EXPRESS, DELIVERY_HERO } = load('config/DeliveryHeroConfig');
 const { ZhaiyiSortie, effectiveEnemyMaxHp } = load('game/ZhaiyiSortie');
 const { ErnanSortie } = load('game/ErnanSortie');
-const { ErbaiSortie, erbaiAudience } = load('game/ErbaiSortie');
+const { ErbaiSortie } = load('game/ErbaiSortie');
 const { ERBAI, ERBAI_COMBAT } = load('config/ErbaiHeroConfig');
 const { CARD_ERBAI_INTERVAL } = load('config/HeroTeamConfig');
 const { XuchaoSortie } = load('game/XuchaoSortie');
@@ -242,7 +242,7 @@ test('Songlei in current nights hurts only the locked target and cannot paralyze
 
 test('heavy blows honor their damage and target floor, devour honors probability and excludes bosses', () => {
     const tick = clock(5);
-    const erbai = new ErbaiSortie(100, [], road, undefined, 1, 1, 1, true, 1, clock);
+    const erbai = new ErbaiSortie(100, road, undefined, 1, 1, 1, 1, clock);
     Object.assign(erbai.position, origin);
     const targets = [foe(41), foe(42, -4), foe(43, 4)];
     erbai.targetSeq = targets[0].enemy.seq;
@@ -271,14 +271,7 @@ test('heavy blows honor their damage and target floor, devour honors probability
     assert.equal(caster.devourReadyAt, tick + 1 + clock(S.xuchao.devourCooldown));
 });
 
-test('new Erbai nights keep the capped audience and add faster four-target heavy swings', () => {
-    const audience = difference => Array.from({ length: Math.abs(difference) },
-        () => ({ sex: difference > 0 ? 'FEMALE' : 'MALE' }));
-    for (const [difference, multiplier, targets] of [[-9, .8, 1], [0, 1, 1], [2, 1.1, 1], [3, 1.15, 2], [9, 1.25, 2]]) {
-        assert.deepEqual(erbaiAudience(audience(difference), true, true), {
-            difference, multiplier, targets
-        });
-    }
+test('Erbai keeps neutral damage and faster four-target heavy swings independently of the village', () => {
     const s = createGame(43);
     s.day = 25;
     s.legacy.bestNight = s.completed = 24;
@@ -287,7 +280,6 @@ test('new Erbai nights keep the capped audience and add faster four-target heavy
     s.heroCards.generations[ERBAI.actorId] = 1;
     applyCommand(s, { type: 'SET_HERO_TEAM', ids: [ERBAI.actorId] });
     applyCommand(s, { type: 'NIGHT' });
-    assert.equal(s.night.erbaiAudience, ERBAI.audience.rule);
     assert.equal(s.night.erbaiCombat, ERBAI_COMBAT.rule);
     validateState(s);
     const live = new BattleSimulation(s).erbai;
@@ -295,17 +287,14 @@ test('new Erbai nights keep the capped audience and add faster four-target heavy
     delete before.night.erbaiCombat;
     validateState(before);
     const prior = new BattleSimulation(before).erbai;
-    assert.equal(prior.damage, Math.round(198 * prior.audience.multiplier));
-    assert.equal(live.damage, Math.round(260 * live.audience.multiplier));
+    assert.equal(prior.damage, 198);
+    assert.equal(live.damage, 260);
     assert.equal(prior.intervalTicks, ERBAI.intervalSeconds * CARD_ERBAI_INTERVAL / RULE.step);
     assert.equal(live.intervalTicks, ERBAI.intervalSeconds * ERBAI_COMBAT.intervalScale / RULE.step);
     assert.deepEqual(prior.fieldErbaiHeavy, S.erbai);
     assert.deepEqual(live.fieldErbaiHeavy, ERBAI_COMBAT.heavy);
-    delete before.night.erbaiAudience;
-    validateState(before);
-    assert.equal(new BattleSimulation(before).erbai.poseSpeed, Math.max(1, erbaiAudience(s.people, true).multiplier));
 
-    const hero = new ErbaiSortie(198, audience(0), road, undefined, 1, 1, 1, true, 1, clock, true, ERBAI_COMBAT.rule);
+    const hero = new ErbaiSortie(198, road, undefined, 1, 1, 1, 1, clock, ERBAI_COMBAT.rule);
     Object.assign(hero.position, origin);
     const strike = (tick, roll) => {
         const foes = [foe(41), foe(42, -4), foe(43, 4), foe(44, 8), foe(45, 0, 18)];

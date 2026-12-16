@@ -4,6 +4,7 @@ if (!compiled) throw new Error('Set DAIDAI_TEST_BUILD to the compiled project un
 const { RULE } = require(path.join(compiled, 'game/GameConfig.js'));
 const { LAOHU521 } = require(path.join(compiled, 'config/Laohu521Config.js'));
 const { createGame, applyCommand, finishNight } = require(path.join(compiled, 'game/VillageRules.js'));
+const { prepareTestOpening } = require(path.join(compiled, 'game/TestTools.js'));
 const { DAILY_GIFT_ITEM, dailyGiftAvailable, localGiftDate, validGiftDate } = require(path.join(compiled, 'game/DailyRation.js'));
 const { GameSession } = require(path.join(compiled, 'game/GameSession.js'));
 const { SaveStore, canonical } = require(path.join(compiled, 'storage/SaveStore.js'));
@@ -100,9 +101,10 @@ test('natural date change is checked at entry; a running village is not interrup
 });
 
 test('night claim preserves exact live battle, charge and bell; unrelated pauses survive', () => {
-    const s = createGame(7); s.coins = 0; s.people.forEach(p => p.job = 'WAITING');
+    const s = createGame(7); prepareTestOpening(s); s.coins = 0;
     const f = fixture(s), game = f.game; game.command({ type: 'NIGHT' }); game.bell(); game.update(.1);
     const b = game.battle, live = JSON.stringify({ tick: b.tick, bell: b.bellTicks, charge: b.charge, shots: b.shots, base: b.base });
+    assert(b.tick > 0 && b.bellTicks > 0);
     game.pause('USER'); game.pause('CHOICE'); game.show(); game.update(3);
     game.claimDailyRation(); assert.equal(game.battle, b);
     assert.equal(JSON.stringify({ tick: b.tick, bell: b.bellTicks, charge: b.charge, shots: b.shots, base: b.base }), live);
@@ -118,15 +120,21 @@ test('background and disabled states cannot accept the visible reward', () => {
     }
 });
 
-test('dawn choices and game over finish before reward; a new village can claim again on the same day', () => {
+test('a cold dawn retains its labor notice through the daily gift, game over blocks gifts and a new village can claim again', () => {
     const dawn = createGame(7);
-    dawn.day = 4; dawn.completed = dawn.legacy.bestNight = 3;
     applyCommand(dawn, { type: 'NIGHT' });
-    finishNight(dawn, 200, dawn.towers.map(t => t.operator));
-    assert.equal(dawn.choices[0].kind, 'TRAVELER');
-    const first = fixture(dawn).game; first.enter(); assert.equal(first.dailyRationDate, null);
-    first.command({ type: 'CHOOSE', value: 'decline' }); assert.equal(first.state.phase, 'DAY'); assert.equal(first.dailyRationDate, '2026-11-11');
-    first.claimDailyRation(); first.newVillage();
+    finishNight(dawn, dawn.gate);
+    assert.equal(dawn.phase, 'DAWN');
+    assert(dawn.population.notice && dawn.population.pending > 0);
+    const first = fixture(dawn).game; first.enter();
+    assert.equal(first.state.phase, 'DAY'); assert.equal(first.dailyRationDate, '2026-11-11');
+    first.claimDailyRation();
+    assert.deepEqual(first.state.population, dawn.population);
+    assert.equal(giftCount(first), 1);
+    first.dismissLabor(first.state.completed);
+    assert.equal(first.state.population.pending, dawn.population.pending);
+    first.newVillage();
+    assert.equal(first.state.population.pending, 0);
     assert.equal(first.state.legacy.lastRationDate, null); assert.equal(first.dailyRationDate, '2026-11-11'); assert.equal(first.state.coins, RULE.initialCoins); assert.equal(giftCount(first), 0);
     first.claimDailyRation(); assert.equal(giftCount(first), 1);
     const lost = createGame(3); lost.phase = 'GAME_OVER'; lost.gate = 0; lost.wave = null;
@@ -141,7 +149,6 @@ test('new schema requires an explicit null or valid saved date, with no old-data
 
 test('521 waits for unlock and a committed village gift, then records one exposure per local date', () => {
     const state = createGame(7);
-    const { prepareTestOpening } = require(path.join(compiled, 'game/TestTools.js'));
     prepareTestOpening(state);
     state.legacy.bestNight = LAOHU521.unlockWaves - 1;
     const f = fixture(state), { game } = f;
@@ -174,7 +181,6 @@ test('521 waits for unlock and a committed village gift, then records one exposu
 
 test('521 defers a gift claimed during battle and keeps manual play available after exposure storage fails', () => {
     const state = createGame(11);
-    const { prepareTestOpening } = require(path.join(compiled, 'game/TestTools.js'));
     prepareTestOpening(state);
     state.legacy.bestNight = LAOHU521.unlockWaves;
     const f = fixture(state), { game } = f;

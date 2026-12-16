@@ -13,7 +13,7 @@ import { DELIVERY_HERO as DELIVERY } from "../config/DeliveryHeroConfig";
 import { ZHAO } from "../config/ZhaoHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
-import { ERBAI } from "../config/ErbaiHeroConfig";
+import { ERBAI, erbaiTargets } from "../config/ErbaiHeroConfig";
 import { XUCHAO } from "../config/XuchaoHeroConfig";
 import { type HeroDance } from "./HeroDance";
 import { ENEMIES, RULE } from "./GameConfig";
@@ -90,8 +90,6 @@ export class HeroFieldDirector {
     entered(id: HeroChoice) { return this.members.some(m => m.id === id && m.phase === "active"); }
     /** V4 新夜常驻场上，轮休只由旧调度处理。 */
     resting(_id: HeroChoice) { return false; }
-    get atGate() { return this.members.some(m => m.phase === "entering" && Math.abs(m.actor.position.y - HERO.gateY) <= HERO.gateTriggerDistance); }
-
     returningFromTeleport(id: HeroChoice) { return this.members.some(m => m.id === id && m.returningFromTeleport); }
 
     /** 只在已参战英雄身上提交传送。位移打断原索敌意图，英雄的技能对象和冷却继续由原执行器持有。 */
@@ -191,7 +189,7 @@ export class HeroFieldDirector {
             b.gateDamage - a.gateDamage || a.target.enemy.seq - b.target.enemy.seq;
         urgent.sort(dangerOrder);
         const urgency = urgent.slice(0, HERO_FIELD.candidates).map(t => `${t.target.enemy.seq}/${Number(t.gateDamage >= frame.gate)}`).join(",");
-        const active = this.members.filter(m => m.phase === "active" && !this.charmed(m.id) && !m.actor.fieldBusy(tick));
+        const active = this.members.filter(m => m.phase === "active" && !m.actor.fieldPatrolAt && !this.charmed(m.id) && !m.actor.fieldBusy(tick));
         const availability = active.map(m => m.id).join(",");
         const dancing = this.dance?.active(tick) === true;
         const changed = this.skillTactics && (totemChanged || supportChanged || frame.playerChanged || this.tactics?.damage.elapsed(tick) || frame.tacticStamp !== this.tacticStamp || this.protectedThrough !== frame.protectedThrough ||
@@ -280,7 +278,7 @@ export class HeroFieldDirector {
             this.members.some(member => member.id === HANDA.actorId && member.actor.fieldRanged), this.decisionRules);
         if (frame.playerImpacts) tactics.damage.reserve("player", frame.playerImpacts(this.threats.values()));
         for (const member of this.members) {
-            if (member.phase !== "active" || this.charmed(member.id)) continue;
+            if (member.phase !== "active" || member.actor.fieldPatrolAt || this.charmed(member.id)) continue;
             const { actor, id } = member;
             if (this.decisionRules === HERO_FIELD.decisionRules && actor.fieldTeamContacts) {
                 for (const hit of actor.fieldTeamContacts(tick)) tactics.reserveContact(id, actor, this.threats.get(hit.seq), hit);
@@ -540,6 +538,29 @@ export class HeroFieldDirector {
         return best;
     }
 
+    /** 临时分身只读取真实目标、该职业的距离和出手时刻，不占队伍席位和救援意图。 */
+    copyOrder(id: HeroChoice, actor: FieldActor, targets: readonly HeroTarget[], tick: number): FieldOrder {
+        const here = actor.position;
+        if (actor.fieldBusy(tick)) return { at: here, steady: true };
+        const profile = fieldProfile(id, actor, this.action, this.effects);
+        let nearest: FieldThreat | undefined, gap = Infinity;
+        for (const target of targets) {
+            const threat = this.threats.get(target.enemy.seq);
+            if (!threat || target.enemy.hp <= 0 || target.enemy.maguochengHeld || zhaoAirborne(target.enemy, tick) ||
+                !this.canAttack(id, threat, tick)) continue;
+            const d = distance(here, target.at);
+            if (d < gap) { nearest = threat; gap = d; }
+        }
+        if (!nearest) return { at: here, steady: true };
+        const target = nearest.target;
+        if (gap <= profile.windup) {
+            const delay = actor.fieldImpactDelay?.(tick) ?? profile.delay;
+            return { at: here, target, aim: nearest.at(tick + ticks(delay)), steady: true };
+        }
+        const at = this.totemFoot ? nextTotemWaypoint(this.road, here, target.at, this.totemFoot) : target.at;
+        return { at, steady: true };
+    }
+
     order(id: UnitId, tick: number): FieldOrder | undefined {
         const m = this.members.find(unit => unit.id === id);
         if (!m) return;
@@ -574,6 +595,7 @@ export class HeroFieldDirector {
                             deliveryLanding: this.tactics.deliveryAim(m.actor, threat, tick, flight.tick) };
                     }
                     if (m.actor.fieldBusy(tick)) return { at: here, steady: true };
+                    if (m.actor.fieldPatrolAt) return { at: m.actor.fieldPatrolAt(tick), steady: true };
                     break;
                 case "rescue":
                     if (intent?.rescue) return this.follow(m, intent, tick);
@@ -818,6 +840,8 @@ export class HeroFieldDirector {
         const ux = four ? (Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) : 0) : dx / length;
         const uy = four ? (Math.abs(dx) > Math.abs(dy) ? 0 : Math.sign(dy)) : dy / length;
         const center = id === ZHAIYI.actorId ? at : aim;
+        // 二百必须看到足够的次要目标才可预测第二击，不能在发现第一只时提前退出。
+        const limit = id === ERBAI.actorId ? ERBAI.crowdThreshold - 1 : Math.min(p.count, HERO_FIELD.candidates);
         let count = 0;
         for (const other of this.threats.values()) {
             if (other === chosen || other.gateTick <= time) continue;
@@ -826,9 +850,9 @@ export class HeroFieldDirector {
             if (p.radius ? distance(spot, center) <= p.radius && (id !== ZHAIYI.actorId ||
                 distance(other.at(time + ticks(this.effects.auraCadence)), center) <= p.radius) :
                 d <= p.hit && (spot.x - at.x) * ux + (spot.y - at.y) * uy >= d * p.sweep) count++;
-            if (count >= Math.min(p.count, HERO_FIELD.candidates)) break;
+            if (count >= limit) break;
         }
-        return count;
+        return id === ERBAI.actorId ? erbaiTargets(count + 1) - 1 : count;
     }
 
     private preferredSide(m: Member) {

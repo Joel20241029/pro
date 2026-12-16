@@ -4,10 +4,9 @@ import { BattleSimulation } from "./BattleSimulation";
 import { DailyTaskCombat } from "./DailyTaskCombat";
 import { activeDailyTasks, DailyTask, DailyTaskDay } from "./DailyTaskState";
 import { ENEMIES, RULE } from "./GameConfig";
-import { clone, GameState, isWorkingAdult } from "./GameState";
+import { clone, GameState } from "./GameState";
 import { gateCapacity, repairCost, residentialCost, residentialUpgradeReason, upgradeCost, upgradeUnavailableReason, UpgradeCost } from "./Growth";
 import { SeededRandom } from "./SeededRandom";
-import { birthUnavailableReason, canMarry, economy } from "./VillageQueries";
 import { applyCommand, Command } from "./VillageRules";
 
 type Candidate = Pick<DailyTask, "kind" | "goal" | "enemy" | "tactic"> & { cost?: UpgradeCost };
@@ -53,14 +52,14 @@ export function* generateDailyTasks(s: GameState, date: string): Generator<void,
     if (!dailyTasksNeedRefresh(s, date)) return;
     // Neither the draw nor the isolated simulation advances the actual village or its saved random streams.
     const rng = new SeededRandom(Math.imul(s.run ^ s.rng.world, 16777619) ^ Number(date.replace(/-/g, "")));
-    const buckets: Candidate[][] = [[], [], [], [], []];
+    // 分为守村、战斗表现、防线建设和人口扩建四类。
+    const buckets: Candidate[][] = [[], [], [], []];
     const dense = s.wave!.rhythm !== undefined || isDenseWave(s.wave!.ordinaryHealthPercent);
     const count = (theme: number, kind: TaskKind, available: number, fields?: Partial<Candidate>) => {
         const [min, max] = dense && (kind === "kills" || kind === "enemyKind") ? DENSE_TASK_GOALS[kind] : TASK_GOALS[kind];
         const upper = Math.min(max, available);
         if (upper >= min) buckets[theme].push({ kind, goal: min + rng.range(upper - min + 1), ...fields });
     };
-    const one = (theme: number, kind: TaskKind, available: boolean) => { if (available) count(theme, kind, 1); };
     const affordable = (theme: number, kind: TaskKind, cost: UpgradeCost) => {
         if (!upgradeUnavailableReason(s, cost)) count(theme, kind, 1, { cost });
     };
@@ -73,7 +72,6 @@ export function* generateDailyTasks(s: GameState, date: string): Generator<void,
     if (wins) {
         const { battle, combat } = witness;
         count(0, "win", 1);
-        count(2, "sewCoins", economy(battle.base).sewing);
         count(0, "kills", combat.totalKills);
         const gate = Math.floor(100 * battle.gate / gateCapacity(s)), [healthMin, healthMax] = TASK_GOALS.gateHealth;
         if (gate > 0) buckets[0].push({ kind: "gateHealth", goal: Math.min(gate, healthMin + rng.range(healthMax - healthMin + 1)) });
@@ -103,18 +101,12 @@ export function* generateDailyTasks(s: GameState, date: string): Generator<void,
         }
     }
 
-    const adults = s.people.filter(isWorkingAdult);
-    if (s.towers.some(t => !t.kind)) affordable(3, "towerBuild", { coins: TOWER_BUILD_COINS });
+    if (s.towers.some(t => !t.kind)) affordable(2, "towerBuild", { coins: TOWER_BUILD_COINS });
     const towerLevels = s.towers.filter(t => t.kind).map(t => t.level);
-    if (towerLevels.length) affordable(3, "towerUpgrade", upgradeCost("TOWER", Math.min(...towerLevels)));
-    affordable(3, "factoryUpgrade", upgradeCost("FACTORY", s.factory.level));
-    affordable(3, "gateUpgrade", upgradeCost("GATE", s.gateLevel));
-    if (s.gate < gateCapacity(s)) affordable(3, "repair", { coins: repairCost(s) });
-    if (residentialUpgradeReason(s) === null) count(4, "houseBuild", 1, { cost: residentialCost(s.houses) });
-    const unpaired = adults.filter(p => !s.families.some(f => f.partners.includes(p.id)));
-    one(4, "marriage", Number.isSafeInteger(s.nextFamily + 1) && unpaired.some(a => unpaired.some(b => canMarry(s, a, b))));
-    if (Number.isSafeInteger(s.nextPerson + 1) && s.families.some(f => birthUnavailableReason(s, f.id) === null))
-        affordable(4, "child", { coins: RULE.birthCost });
+    if (towerLevels.length) affordable(2, "towerUpgrade", upgradeCost("TOWER", Math.min(...towerLevels)));
+    affordable(2, "gateUpgrade", upgradeCost("GATE", s.gateLevel));
+    if (s.gate < gateCapacity(s)) affordable(2, "repair", { coins: repairCost(s) });
+    if (residentialUpgradeReason(s) === null) count(3, "houseBuild", 1, { cost: residentialCost(s.houses) });
     const chosen: Candidate[] = [];
     // Shuffle the eligible themes, with the normal one-wave objective guaranteed when a win is feasible.
     if (wins) {
@@ -153,16 +145,12 @@ function credit(s: GameState, date: string, amount: (task: DailyTask) => number)
 
 export function creditTaskCommand(before: GameState, after: GameState, c: Command, date: string) {
     if (before.phase !== "DAY" || !activeDailyTasks(after, date)) return;
-    const building = { FACTORY: "factoryUpgrade", GATE: "gateUpgrade",
-        HOUSE: "houseBuild" } as const;
+    const building = { GATE: "gateUpgrade", HOUSE: "houseBuild" } as const;
     switch (c.type) {
         case "BUILD": credit(after, date, t => Number(t.kind === building[c.kind])); return;
         case "REPAIR": credit(after, date, t => Number(t.kind === "repair")); return;
         case "TOWER": credit(after, date, t => Number(t.kind === "towerBuild" && !before.towers[c.index].kind)); return;
         case "UPGRADE": credit(after, date, t => Number(t.kind === "towerUpgrade")); return;
-        case "FAMILY": credit(after, date, t => Number(t.kind === "marriage")); return;
-        case "BIRTH": credit(after, date, t => Number(t.kind === "child")); return;
-        case "OPERATOR": credit(after, date, t => Number(t.kind === "operator" && !before.towers[c.index].operator)); return;
     }
 }
 
@@ -171,7 +159,6 @@ export function creditTaskVictory(s: GameState, date: string, battle: BattleSimu
     credit(s, date, task => {
         switch (task.kind) {
             case "win": return 1;
-            case "sewCoins": return economy(battle.base).sewing;
             case "kills": return combat.totalKills;
             case "gateHealth": return 100 * battle.gate / gateCapacity(battle.base) >= task.goal ? task.goal : 0;
             case "gateHits": return combat.gateHits <= task.goal ? task.goal : 0;

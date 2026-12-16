@@ -110,9 +110,9 @@ test('special victory bonus ignores stars, records gap on victory, never pays on
         assert.equal(r.special,Math.floor(raw*pct/100));
         assert.equal(r.total,s.night.reward.total+r.bonus+r.special);
         const lost=structuredClone(s),before=s.coins;
-        finishNight(lost,0,lost.towers.map(t=>t.operator),undefined,raw);
+        finishNight(lost,0,raw);
         assert.equal(lost.coins,before);assert.equal(lost.lastSpecialDay,undefined);
-        finishNight(s,s.gate,s.towers.map(t=>t.operator),undefined,raw);
+        finishNight(s,s.gate,raw);
         assert.equal(s.lastSpecialDay,28);assert.equal(s.coins,before+r.total);
         validateState(s);assert.equal(drawSpecial(s),undefined);
     }
@@ -174,7 +174,7 @@ test('tour guide aura and stop, bag runner cannot damage the gate, bowling hits 
     run(b,10);assert.equal(member.progress,pos);assert(!member.escorted);
     const bags=fight('RICH');bags.tick=bags.base.wave.entries[8].tick;bags.step();
     const runner=bags.enemies.find(e=>e.crossTicks!==undefined);assert(runner);
-    bags.base.towers.forEach(t=>t.operator=null);
+    bags.base.towers.forEach(t=>t.kind=null);
     const start=bags.gate;run(bags,specialTicks(SPECIAL.rich.cross));
     assert(runner.escaped);assert.equal(bags.gate,start);
     const bowl=fight('BOWLING');run(bowl,specialTicks(14));assert(bowl.special.hits>=8);

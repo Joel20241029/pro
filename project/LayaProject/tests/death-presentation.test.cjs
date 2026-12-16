@@ -6,7 +6,7 @@ const { GameSession } = read('game/GameSession'), { BattleSimulation, PATH_LENGT
 const { createGame, applyCommand, finishNight } = read('game/VillageRules'), { SaveStore } = read('storage/SaveStore');
 const { enemyPoint } = read('game/BattleRoad'), { RULE, PADS } = read('game/GameConfig');
 const { FEEDBACK } = read('view/config/FeedbackConfig');
-const { NIGHT_PACE, POPULATION } = read('config/RuleConfig');
+const { NIGHT_PACE } = read('config/RuleConfig');
 const enemy = (seq = 1, hp = 0) => ({ seq, hp, kind: 'enemy_raider', appearanceSeed: 0, progress: 250, walkDistance: 30, speed: 0, slow: 0, slowTicks: 0, born: 0, summoned: 0 });
 function battle() { const s = createGame(7); applyCommand(s, { type: 'NIGHT' }); return new BattleSimulation(s); }
 function fatal(b, kind = 'ARROW') {
@@ -63,7 +63,7 @@ function endingSession(day, lose = false) {
 for (const day of [1, 3]) test(`last kill on day ${day} preserves final events through settlement without delaying business state`, () => {
     const { g, b } = endingSession(day), expected = JSON.parse(JSON.stringify(g.state));
     const baseline = new BattleSimulation(b.base); baseline.cursor = b.cursor; baseline.enemies = b.enemies.map(e => ({ ...e })); baseline.step();
-    finishNight(expected, baseline.gate, baseline.operators); if (!expected.choices.length) applyCommand(expected, { type: 'FINALIZE' });
+    finishNight(expected, baseline.gate, baseline.special?.coins); applyCommand(expected, { type: 'FINALIZE' });
     g.update(.05); assert.equal(g.battle, null); assert.equal(g.presentationBattle, b); assert.deepEqual(g.state, expected);
     const events = g.takeCombatFeedback(); assert(events.some(e => e.type === 'shot')); assert.deepEqual(g.takeCombatFeedback(), []);
     const f = new CombatPresentation(), p = new ProjectileMotion(); f.sync(g.presentationBattle, events); p.update(g.presentationBattle, undefined, undefined, undefined, f);
@@ -92,7 +92,6 @@ class Sprite {
 }
 global.Laya = { Sprite, Rectangle: class {}, Script: class {}, regClass: () => c => c, timer: { currFrame: 0 } };
 const { EnemyVisuals } = read('view/EnemyVisuals'), { ProjectileVisuals } = read('view/ProjectileVisuals'), { VillageWorld } = read('view/VillageWorld');
-const { VillagerMotion } = read('view/VillagerMotion');
 const { VILLAGE_PROPS } = read('view/config/VillageSceneConfig');
 const project = path.resolve(__dirname, '..');
 const layouts = JSON.parse(fs.readFileSync(path.join(project, 'assets/resources/gameplay/enemies/enemies.bin'))).definitions;
@@ -109,46 +108,34 @@ test('the world keeps a steady 30 Hz render budget across alternating 16 and 17 
     }
     assert.equal(updates, Math.floor(elapsed * 30));
 });
-test('villagers are already back when dawn choices open and the gate stays closed', () => {
-    const { g, b } = endingSession(POPULATION.firstTravelerDay - 1), motion = new VillagerMotion(), guard = b.base.towers[0].operator;
-    // The factory return is covered separately. Keep this guard waiting through dawn.
-    g.state.people.find(p => p.id === guard).job = 'WAITING';
-    b.base.people.find(p => p.id === guard).job = 'WAITING';
-    g.state.factory.heldVacancies = b.base.factory.heldVacancies = 1;
-    motion.sync(g.state, b.base.towers);
-    assert(motion.get(guard).insideTower);
+test('a win returns to daytime without any worker traffic or forced gate opening', () => {
+    const { g } = endingSession(1);
+    const before = structuredClone(g.state.towers);
     g.update(.05);
-    assert.equal(g.state.phase, 'DAWN');
-    assert(g.state.choices.length > 0);
-    motion.sync(g.state, g.state.towers);
+    assert.equal(g.state.phase, 'DAY');
+    assert.deepEqual(g.state.towers, before);
     const gateY = VILLAGE_PROPS.find(prop => prop.id === 'wall:0').y;
-    assert(motion.get(guard).y > gateY);
-    assert(!motion.get(guard).insideTower && !motion.get(guard).walking);
     let gateOpened = false;
     const world = Object.assign(Object.create(VillageWorld.prototype), {
-        game: g, motion, props: [{ id: 'building:gate', visual: { advance(_time, _night, open) {
-            gateOpened ||= open;
-        } } }],
-        layout: { gateY }, art: { ready: () => false }, feedbackFrame: Laya.timer.currFrame,
+        game: g, walkers: [], heroCuesBlocked: true,
+        props: [{ id: 'building:gate', visual: { advance(_time, _night, open) { gateOpened ||= open; } } }],
+        layout: { gateY }, feedbackFrame: Laya.timer.currFrame,
         villageBuildingAmbient: { advance() {} }, breeze: { update() {} },
-        logging: { retain() {}, advance() {} }, renderDelta: 0, sceneSeconds: 0,
+        renderDelta: 0, sceneSeconds: 0,
     });
-    const start = motion.get(guard).walkDistance;
     g.pause('BACKGROUND');
-    world.advance(.05, false);
-    assert.equal(motion.get(guard).walkDistance, start);
+    world.advance(.05);
+    assert.equal(world.sceneSeconds, 0);
     g.resume('BACKGROUND');
-    for (let i = 0; i < 800; i++) world.advance(.05, false);
+    for (let i = 0; i < 800; i++) world.advance(.05);
     assert(!gateOpened);
-    assert(motion.get(guard).y > gateY);
-    assert.equal(g.state.phase, 'DAWN');
 });
 test('last-kill synchronous render cannot spend the old frame delta before contact reaches the screen', () => {
     for (const delta of [.05, .15, .25]) {
         const b = battle(), f = new CombatPresentation(), p = new ProjectileMotion(), event = fatal(b);
         const world = Object.create(VillageWorld.prototype);
-        Object.assign(world, { feedback: f, feedbackFrame: -1, props: [{ id: 'building:patrol', node: new Sprite() }], yardDecor: [], people: [], enemies: [], actorShadows: [], qualityRings: [], hearts: [],
-            factoryLight: new Sprite(), bellAura: new Sprite(), cryIcon: new Sprite(), essenceArrow: new Sprite(), patrolCountdown: new Sprite(), workBadges: [], buildingBadges: new Map(), patrolBuffSign: new Sprite(), crying: { dismiss() {} }, hideSpeech() {}, heroTip: { hide() {} }, deliveryTip: { hide() {} }, projectileVisuals: { clear() {} }, rage: { update() {} }, patrolVisuals: { update() { return []; } }, heroVisuals: { update() { return []; } }, deliveryVisuals: { update() { return []; } }, songLeiVisuals: { update() { return []; } }, zhaoVisuals: { update() { return []; } }, ernanVisuals: { update() { return []; } }, zhaiyiVisuals: { update() { return []; } }, erbaiVisuals: { update() { return []; } }, xuchaoVisuals: { update() { return []; } }, longlongVisuals: { update() { return []; } }, zhouboVisuals: { update() { return []; } }, mingboVisuals: { update() { return []; } }, maguochengVisuals: { update() { return []; } }, caodazhuangVisuals: { update() { return []; } }, mengzhaoyiVisuals: { update() { return []; } }, handaVisuals: { update() { return []; } }, shield: { reset() {} },
+        Object.assign(world, { feedback: f, feedbackFrame: -1, props: [], yardDecor: [], enemies: [],
+            bellAura: new Sprite(), patrolCountdown: new Sprite(), heroTip: { hide() {} }, deliveryTip: { hide() {} }, projectileVisuals: { clear() {} }, rage: { update() {} }, patrolVisuals: { update() { return []; } }, heroVisuals: { update() { return []; } }, deliveryVisuals: { update() { return []; } }, songLeiVisuals: { update() { return []; } }, zhaoVisuals: { update() { return []; } }, ernanVisuals: { update() { return []; } }, zhaiyiVisuals: { update() { return []; } }, erbaiVisuals: { update() { return []; } }, xuchaoVisuals: { update() { return []; } }, longlongVisuals: { update() { return []; } }, zhouboVisuals: { update() { return []; } }, mingboVisuals: { update() { return []; } }, maguochengVisuals: { update() { return []; } }, caodazhuangVisuals: { update() { return []; } }, sibeierVisuals: { update() { return []; } }, mengzhaoyiVisuals: { update() { return []; } }, handaVisuals: { update() { return []; } }, shield: { reset() {} },
             interaction: { clearDepth() {} }, restBadges: { update() {} }, heroSkills: { update() { return []; } }, overtime: { update() { return []; } }, towerDisrupt: { update() { return []; } }, nanlouVisuals: { clear() {} }, princessVisuals: { clear() {} },
             floatfaceVisuals: { clear() {} },
             tractorVisuals: { update() { return []; } },

@@ -137,7 +137,7 @@ export class TowerOvertimeEffects {
         const age = (battle.tactic.ticks - battle.bellTicks) * stepSeconds;
         battle.base.towers.forEach((tower, index) => {
             const host = towers[index];
-            if (!battle.road.pads[index] || !tower.kind || !tower.operator || !host?.node.visible) return;
+            if (!battle.road.pads[index] || !tower.kind || !host?.node.visible) return;
             const particles = this.pools[index] ?? (this.pools[index] = this.create(index));
             const at = host.visual.weaponAnchor(), scale = at.scale * ART.scale;
             particles.root.pos(at.x, at.y).scale(scale, scale);

@@ -3,13 +3,16 @@ const compiled = process.env.DAIDAI_TEST_BUILD;
 if (!compiled) throw new Error('Set DAIDAI_TEST_BUILD to the compiled project under Downloads');
 const { SaveStore, canonical, crc32 } = require(path.join(compiled, 'storage/SaveStore.js'));
 const { GameSession } = require(path.join(compiled, 'game/GameSession.js'));
-const { createGame, applyCommand } = require(path.join(compiled, 'game/VillageRules.js'));
-const { CONFIG_VERSION } = require(path.join(compiled, 'game/GameConfig.js'));
+const { createGame, applyCommand, finishNight } = require(path.join(compiled, 'game/VillageRules.js'));
+const { AGE_COUNT, populationCounts } = require(path.join(compiled, 'game/Population.js'));
+const { CONFIG_VERSION, RESIDENTIAL, POPULATION } = require(path.join(compiled, 'game/GameConfig.js'));
 global.Laya = { Sprite: class {}, OpenDataContextView: class {}, Texture2D: class {} };
 const { drawBoot } = require(path.join(compiled, 'view/panels/SessionPanels.js'));
 const keys = ['daidai_village.save.a', 'daidai_village.save.b'];
 
-function envelope(configVersion, revision = 1, seed = 1, schemaVersion = 7) {
+// Pin the previous production envelope and the first cohort-based schema independently of the writer.
+const currentSchema = 8, previousSchema = 7, previousRules = 23;
+function envelope(configVersion, revision = 1, seed = 1, schemaVersion = currentSchema) {
     const body = { schemaVersion, configVersion, revision, commitId: `fixture:${seed}:${revision}`, commitType: 'NORMAL', payload: createGame(seed) };
     return canonical({ ...body, checksum: crc32(canonical(body)) });
 }
@@ -36,7 +39,9 @@ class MemoryStore {
 }
 function session(storage) { const game = new GameSession(new SaveStore(storage)); game.load(); return game; }
 function assertNewVillage(game, storage) {
-    assert.equal(game.boot, null); assert.equal(game.state.day, 1); assert.equal(game.state.people.length, 6);
+    assert.equal(game.boot, null); assert.equal(game.state.day, 1);
+    assert.deepEqual(game.state.population, createGame(1).population);
+    assert.equal(populationCounts(game.state).workers, POPULATION.founderWorkLeft.length);
     assert.equal(game.state.completed, 0); assert.equal(game.saves.pending, null);
     const raw = storage.values.get(keys[0]); assert.equal(storage.values.get(keys[1]), raw);
     assert.deepEqual(JSON.parse(raw).payload, game.state); assert.equal(JSON.parse(raw).configVersion, CONFIG_VERSION);
@@ -96,7 +101,7 @@ test('a prior annual-challenge save remains untouched until the player chooses t
     assert.deepEqual(keys.map(k => storage.read(k)), [raw, current]);
     game.newVillage(true);
     assertNewVillage(game, storage);
-    assert(game.state.people.every(p => p.quality === 'COMMON'));
+    assert.equal(game.state.population.pending, 0);
 });
 
 test('device settings write independently of a running battle and village slots', () => {
@@ -127,7 +132,7 @@ test('device settings write independently of a running battle and village slots'
 });
 
 test('old/future config and schema mismatches preserve both original slots until explicit reset', () => {
-    for (const raw of [envelope(20), envelope(21), envelope(CONFIG_VERSION + 1), envelope(CONFIG_VERSION, 1, 1, 5), envelope(CONFIG_VERSION, 1, 1, 8)]) {
+    for (const raw of [envelope(20), envelope(21), envelope(CONFIG_VERSION + 1), envelope(CONFIG_VERSION, 1, 1, 5), envelope(CONFIG_VERSION, 1, 1, currentSchema + 1)]) {
         const storage = new MemoryStore([raw, raw]), game = session(storage);
         assert.equal(game.boot.kind, 'incompatible'); assert.equal(game.state, null);
         game.retry(); assert.equal(game.boot.kind, 'incompatible');
@@ -268,7 +273,7 @@ test('previous schema leaves the original village and inventory in place until a
     assert.equal(memory.writes.length, 0);
     game.newVillage(true);
     assertNewVillage(game, memory);
-    assert.equal(JSON.parse(memory.read(keys[0])).schemaVersion, 7);
+    assert.equal(JSON.parse(memory.read(keys[0])).schemaVersion, currentSchema);
     assert(!Object.hasOwn(game.state, 'history'));
     assert(!Object.hasOwn(game.state, 'favorites'));
     assert(!Object.hasOwn(game.state.heroCards, 'history'));
@@ -300,8 +305,8 @@ test('current battle snapshot and its return point survive a cold load', () => {
 });
 
 test('startup replaces verified older villages, including an interrupted reset, without reading their inventory', () => {
-    const old = envelope(CONFIG_VERSION, 47, 2, 6);
-    for (const slots of [[old, old], [null, old], [old, null]]) {
+    const old = envelope(previousRules, 47, 2, previousSchema);
+    for (const slots of [[old, old], [null, old], [old, null], [old, envelope(previousRules, 48, 1, previousSchema)]]) {
         const storage = new MemoryStore(slots);
         storage.remove = key => storage.values.delete(key);
         const {VILLAGE_ITEM_KEYS} = require(path.join(compiled, 'storage/VillageItemStorage.js'));
@@ -314,13 +319,148 @@ test('startup replaces verified older villages, including an interrupted reset, 
         game.loadOrCreateVillage();
         assertNewVillage(game, storage);
         assert.equal(storage.read(keys[0]), first);
-        assert.equal(JSON.parse(first).schemaVersion, 7);
+        assert.equal(JSON.parse(first).schemaVersion, currentSchema);
         assert.equal(storage.read('ranking-independent-record'), 'untouched');
         for (const key of Object.values(VILLAGE_ITEM_KEYS)) assert.equal(storage.read(key), null);
     }
-    for (const second of ['broken', envelope(CONFIG_VERSION), envelope(CONFIG_VERSION, 1, 1, 8)]) {
+    for (const second of ['broken', envelope(CONFIG_VERSION), envelope(CONFIG_VERSION, 1, 1, currentSchema + 1),
+        envelope(previousRules, 47, 1, previousSchema), envelope(CONFIG_VERSION + 1, 1, 1, previousSchema)]) {
         const storage = new MemoryStore([old, second]);
         new GameSession(new SaveStore(storage)).loadOrCreateVillage();
         assert.equal(storage.writes.length, 0);
     }
 });
+
+test('invalid population groups, birth progress or labor balances cannot reach either slot', () => {
+    const memory = new MemoryStore([null, null]), store = new SaveStore(memory);
+    store.inspect();
+    for (const change of [
+        s => s.population.ages.pop(),
+        s => s.population.ages.push(0),
+        s => delete s.population.ages[0],
+        s => s.population.ages[0] = -1,
+        s => s.population.ages[0] = 1.2,
+        s => s.population.ages[0] = RESIDENTIAL.initialCapacity,
+        s => s.population.credit = POPULATION.birthThreshold,
+        s => s.population.pending = -1,
+        s => s.population.pending = Number.MAX_SAFE_INTEGER + 1,
+        s => s.population.notice = { day: 0, amount: 0 },
+        s => s.houses = Number.MAX_SAFE_INTEGER,
+        s => s.houses = Number.MAX_SAFE_INTEGER - RESIDENTIAL.initialCapacity,
+        s => s.population.ages[AGE_COUNT - 1] = Number.MAX_SAFE_INTEGER - 1,
+        s => {
+            const group = s.population.ages.findIndex(count => count > 0);
+            s.population.ages[group] = Math.ceil(Number.MAX_SAFE_INTEGER / POPULATION.earn);
+            s.houses = s.population.ages[group];
+        }
+    ]) {
+        const s = createGame(1); change(s);
+        assert.throws(() => store.prepare(s));
+        assert.equal(store.pending, null);
+    }
+    assert.equal(memory.writes.length, 0);
+});
+
+test('housing and population above the former 107-person cap persist and remain bounded by actual housing', () => {
+    const state = createGame(1), memory = new MemoryStore([null, null]), store = new SaveStore(memory);
+    store.inspect();
+    state.houses = 151;
+    const cap = RESIDENTIAL.initialCapacity + (state.houses - 1) * RESIDENTIAL.capacityPerLevel;
+    state.population.ages[0] = cap - populationCounts(state).total;
+    assert(cap > 107);
+    store.prepare(state); store.commit();
+    const cold = new SaveStore(memory).inspect();
+    assert.equal(cold.kind, 'ready');
+    assert.equal(populationCounts(cold.state).total, cap);
+    cold.state.population.ages[0]++;
+    assert.throws(() => store.prepare(cold.state), /住房容量/);
+    assert.equal(memory.writes.length, 1);
+});
+
+test('cold loads retain a winning notice independently of unclaimed income and never synthesize one for defeat', () => {
+    const state = createGame(1), memory = new MemoryStore([null, null]), store = new SaveStore(memory);
+    store.inspect();
+    const { workers, total, net } = populationCounts(state);
+    applyCommand(state, { type: 'NIGHT' });
+    assert.deepEqual(state.night.labor, { workers, total });
+    const brokenLabor = structuredClone(state); brokenLabor.night.labor.workers--;
+    assert.throws(() => store.prepare(brokenLabor), /村民人数快照/);
+    const brokenReward = structuredClone(state); brokenReward.night.reward.total += net;
+    assert.throws(() => store.prepare(brokenReward), /尔币奖励/);
+    finishNight(state, state.gate);
+    assert.equal(state.phase, 'DAWN');
+    const expected = { day: 1, amount: net };
+    assert.deepEqual(state.population.notice, expected);
+    store.prepare(state); store.commit();
+    assert.deepEqual(new SaveStore(memory).inspect().state.population.notice, expected);
+    applyCommand(state, { type: 'FINALIZE' });
+    store.prepare(state); store.commit();
+    const day = new SaveStore(memory).inspect().state;
+    assert.deepEqual(day.population.notice, expected);
+    assert.equal(day.population.pending, net);
+    for (const malformed of [{ day: 2, amount: net }, { day: 1, amount: net + 1 }, { day: 1, amount: -1 }]) {
+        day.population.notice = malformed;
+        assert.throws(() => store.prepare(day), /村民结算提示/);
+    }
+    delete day.population.notice;
+    store.prepare(day); store.commit();
+    const closed = new SaveStore(memory).inspect().state;
+    assert.equal(closed.population.pending, net);
+    assert.equal(closed.population.notice, undefined);
+    applyCommand(closed, { type: 'NIGHT' });
+    closed.population.notice = expected;
+    assert.throws(() => store.prepare(closed), /村民结算提示/);
+    delete closed.population.notice;
+    finishNight(closed, 0);
+    store.prepare(closed); store.commit();
+    const failed = new SaveStore(memory).inspect().state;
+    assert.equal(failed.phase, 'GAME_OVER');
+    assert.equal(failed.population.pending, net);
+    assert.equal(failed.population.notice, undefined);
+    failed.population.notice = expected;
+    assert.throws(() => store.prepare(failed), /村民结算提示/);
+});
+
+for (const mode of ['before', 'after']) for (const claim of [false, true]) {
+    test(`labor ${claim ? 'claim' : 'dismissal'} survives ${mode}-write failure without a second wallet or popup change`, () => {
+        const memory = new MemoryStore([null, null]), store = new SaveStore(memory);
+        store.inspect();
+        const state = createGame(1);
+        applyCommand(state, { type: 'NIGHT' });
+        finishNight(state, state.gate);
+        store.prepare(state); store.commit();
+        const game = session(memory);
+        assert.equal(game.state.phase, 'DAY');
+        const { coins, completed, population } = game.state;
+        const action = () => claim ? game.claimLabor() : game.dismissLabor(completed);
+        game.dismissLabor(completed + 1);
+        assert.deepEqual(game.state.population, state.population);
+        memory.fail = { attempt: memory.attempts + 1, mode };
+        action();
+        const candidate = game.saves.pending;
+        assert(candidate);
+        game.claimLabor();
+        game.dismissLabor(completed);
+        assert.equal(game.saves.pending, candidate);
+        assert.equal(game.state.coins, coins);
+        assert.deepEqual(game.state.population, state.population);
+        assert.equal(game.takeLaborFeedback(), 0);
+        assert.equal(game.guides.get('claim'), 0);
+        const interrupted = session(memory);
+        assert.deepEqual(interrupted.state, mode === 'after' ? candidate.state : game.state);
+        memory.fail = null;
+        game.retry();
+        assert.equal(game.saves.pending, null);
+        assert.equal(memory.writes.filter(([, raw]) => raw === candidate.raw).length, 1);
+        assert.equal(game.takeLaborFeedback(), claim ? population.pending : 0);
+        assert.equal(game.takeLaborFeedback(), 0);
+        const cold = session(memory), count = memory.writes.length;
+        assert.equal(cold.state.population.notice, undefined);
+        assert.equal(cold.state.population.pending, claim ? 0 : population.pending);
+        assert.equal(cold.state.coins, coins + (claim ? population.pending : 0));
+        assert.equal(cold.guides.get('claim'), claim ? 1 : 0);
+        cold.dismissLabor(completed);
+        if (claim) cold.claimLabor();
+        assert.equal(memory.writes.length, count);
+    });
+}

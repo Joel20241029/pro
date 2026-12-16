@@ -7,17 +7,17 @@ import { projectBattlePoint } from "./BattleProjection";
 import type { GameLayout } from "./GameLayout";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import { HeroStroll } from "./HeroStroll";
-import { applyHeroFrame, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroBodyAppearance, heroGateOpacity, heroShotDepth, projectHeroPoint } from "./HeroWorldAppearance";
 import type { SpriteFrames } from "./SpriteFrames";
-import { WalkAnimation } from "./WalkAnimation";
+import { heroWalkTravel, WalkAnimation } from "./WalkAnimation";
 import type { WorldItem } from "./WorldInteraction";
 import { WORLD_ART } from "./config/WorldArtConfig";
 
 // 村内沿中间空地四向巡走，停靠点避开不同画幅下的建筑占地。
 const route = [{ x: 323, y: 981 }, { x: 405, y: 981 }, { x: 405, y: 1018 }, { x: 323, y: 1018 }] as const;
 const hover = [0, 1, 2, 1] as const;
-// 右侧取原画，左侧的手点与画面同时镜像。偏移按人形站姿 95 像素实显记录。
-const hand = { DOWN: [-29, -38], RIGHT: [37, -43], UP: [34, -38], LEFT: [-37, -43] } as const;
+// 人形扔出格以脚底为原点。按标准站姿量手指松开的位置，正侧面把投掷物靠手一端接到指尖。
+const hand = { DOWN: [-23, -36], RIGHT: [30, -33], UP: [35, -33], LEFT: [-30, -33] } as const;
 const flashSeconds = .24 * NIGHT_PACE.presentationRate;
 // 展开半径按人形标准实显宽口径。只在分身互相靠近时拉开，出生从真实击杀点展开。
 const spread = { horizontal: 76, vertical: 50, overlap: 96, birthSeconds: .22 } as const;
@@ -29,7 +29,7 @@ const unit = (n: number) => Math.max(0, Math.min(1, n));
 const smooth = (n: number) => unit(n) ** 2 * (3 - 2 * unit(n));
 const gap = (a: RoadPoint, b: RoadPoint) => Math.hypot(a.x - b.x, a.y - b.y);
 type Impact = { event: Extract<CombatFeedback, { type: "handaHit" }>; time: number };
-type Pawn = HandaSortie["main"];
+type Pawn = HandaSortie["main"] | HandaSortie["copies"][number];
 
 export class HandaVisuals {
     readonly body = new Laya.Sprite();
@@ -42,7 +42,6 @@ export class HandaVisuals {
     private readonly pool = Array.from({ length: C.copy.limit }, () => ({ body: new Laya.Sprite(), shadow: new Laya.Sprite() }));
     private readonly hits: Impact[] = [];
     private battle: BattleSimulation | null = null;
-    private lastFoot: { x: number; y: number } | null = null;
 
     constructor(world: Laya.Sprite, private readonly art: SpriteFrames) {
         this.walk = new WalkAnimation(art, WORLD_ART.villageActor.walkCycleSeconds);
@@ -70,7 +69,6 @@ export class HandaVisuals {
         time = 0, daytime = false, pickable = false): WorldItem[] {
         if (this.battle !== battle) {
             this.battle = battle;
-            this.lastFoot = null;
             this.hits.length = 0;
             this.walk.reset();
         }
@@ -89,7 +87,7 @@ export class HandaVisuals {
         for (const copy of this.pool) copy.body.visible = copy.shadow.visible = false;
         if (visible) {
             const position = active?.position;
-            const at = position ? projectBattlePoint(layout, position) : this.stroll.position(layout);
+            const at = position ? projectHeroPoint(layout, position) : this.stroll.position(layout);
             const opacity = heroGateOpacity(layout, position);
             this.body.visible = this.shadow.visible = opacity > 0;
             this.body.mouseEnabled = this.body.visible && daytime && pickable;
@@ -102,11 +100,12 @@ export class HandaVisuals {
             const width = this.art.widthForVisibleHeight(`${C.spritePrefix}_down_idle`, WORLD_ART.heroStandingHeight);
             const frameWidth = width * size.frameScale;
             const age = active?.attackAge(active.main, tick) ?? -1;
-            const walking = active ? this.lastFoot !== null &&
-                (active.position.x !== this.lastFoot.x || active.position.y !== this.lastFoot.y) : this.stroll.walking;
+            const walking = active ? active.main.walking : this.stroll.walking;
             if (active && !active.ranged && active.transformAt !== null && !active.transforming(tick)) {
                 this.drawPink(this.body, this.shadow, active, active.main, layout, at, 0, 0, tick, time, width, depth);
             } else {
+                const walkFrame = this.walk.frameAt(C.actorId, { ...at, direction, walking, travel: heroWalkTravel(active?.main) },
+                    root + "_walk", frameWidth, layout, time);
                 let frame: string;
                 if (active && active.transforming(tick)) {
                     const progress = (tick - active.transformAt!) * RULE.step / C.night.transform;
@@ -117,17 +116,16 @@ export class HandaVisuals {
                     const index = age < release ? 0 : 1 + Math.min(2, Math.floor(progress * 3));
                     frame = this.art.animation(root + "_throw").frameIds[index];
                 } else {
-                    frame = this.walk.frameAt(C.actorId, { ...at, direction, walking }, root + "_walk", frameWidth, layout, time);
+                    frame = walkFrame;
                 }
                 this.draw(this.body, this.shadow, frame, at, width, size.size, mirror && !active?.transforming(tick), depth);
             }
             if (daytime) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
-            if (active) this.lastFoot = { ...active.position };
         }
         if (active && active.copies.length && this.art.ready("night")) {
             const width = this.art.widthForVisibleHeight(`${C.spritePrefix}_down_idle`, WORLD_ART.heroStandingHeight);
-            const copies = active.copies.map(copy => ({ copy, at: projectBattlePoint(layout, copy.position) }));
-            const main = projectBattlePoint(layout, active.position);
+            const copies = active.copies.map(copy => ({ copy, at: projectHeroPoint(layout, copy.position) }));
+            const main = projectHeroPoint(layout, active.position);
             for (const { copy, at } of copies) {
                 // 分身等寿同序到期。按出生 ID 轮转槽，先到期的分身离开时其余分身不会换位。
                 const slot = (copy.id - 1) % this.pool.length;
@@ -147,17 +145,21 @@ export class HandaVisuals {
         if (this.rushTrails.visible) depth.push({ id: this.rushTrails.name, node: this.rushTrails, y: Infinity });
         if (actor?.flight && this.art.ready("night")) {
             const shot = actor.flight;
-            const from = projectBattlePoint(layout, shot.from), to = projectBattlePoint(layout, shot.point);
+            const from = projectHeroPoint(layout, shot.from), to = projectBattlePoint(layout, shot.point);
             const travel = (tick - shot.release) / (shot.contact - shot.release);
             const [hx, hy] = hand[shot.direction];
             const scale = heroBodyAppearance(layout, from.y, shot.from).size;
-            const x = from.x + hx * scale, y = from.y + hy * scale;
+            const aim = facing[shot.direction];
+            // 以出手时的宽度固定起点，后续旋转和弹体起伏不拖动离手点。
+            const releaseWidth = 50 * 1.3;
+            const x = from.x + (hx + aim.x * releaseWidth * .30) * scale;
+            const y = from.y + (hy + aim.y * releaseWidth * .18) * scale;
             this.bra.visible = true;
-            // 白天的投掷物放大三成，起伏幅度随弹体缩放，离手和落点坐标不变。
-            this.art.applyFrame(this.bra, "fx_handa_bra", (50 + 6 * Math.sin(travel * Math.PI) ** 2) * scale * 1.3);
+            this.art.applyFrame(this.bra, "fx_handa_bra", (releaseWidth + 6 * 1.3 * Math.sin(travel * Math.PI) ** 2) * scale);
             this.bra.pos(x + (to.x - x) * travel, y + (to.y - 20 * scale - y) * travel - 64 * travel * (1 - travel) * scale);
             this.bra.rotation = 8 + 23 * Math.sin(travel * 2 * Math.PI) - 13 * travel;
-            depth.push({ id: this.bra.name, node: this.bra, y: Infinity });
+            depth.push({ id: this.bra.name, node: this.bra,
+                y: heroShotDepth(shot.direction === "UP", travel, this.body.y, Infinity) });
         }
         this.impacts.graphics.clear();
         for (const { event, time: atTime } of this.hits) {

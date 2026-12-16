@@ -2,10 +2,10 @@ import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import type { GameLayout } from "./GameLayout";
-import { applyHeroFrame, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroBodyAppearance, heroGateOpacity, heroGateLift, projectHeroPoint } from "./HeroWorldAppearance";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
-import { WalkAnimation } from "./WalkAnimation";
+import { heroWalkTravel, WalkAnimation } from "./WalkAnimation";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import type { WorldItem } from "./WorldInteraction";
 import { WORLD_ART } from "./config/WorldArtConfig";
@@ -76,10 +76,11 @@ export class ZhaiyiVisuals {
         const mirror = direction === "LEFT";
         const root = ZHAIYI.spritePrefix + "_" + (mirror ? "right" : direction.toLowerCase());
         const position = contact?.at ?? active?.position;
-        const at = position ? projectBattlePoint(layout, position) : this.stroll.position(layout);
+        const at = position ? projectHeroPoint(layout, position) : this.stroll.position(layout);
         const { size } = heroBodyAppearance(layout, at.y, position);
         const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
-        const walkFrame = this.walk.frameAt(ZHAIYI.actorId, { ...at, direction, walking }, root + "_walk", width, layout, time);
+        const walkFrame = this.walk.frameAt(ZHAIYI.actorId, { ...at, direction, walking, travel: heroWalkTravel(active) },
+            root + "_walk", width, layout, time);
         const attack = active && (contact || active.motion === "attack");
         const frame = attack ? this.art.frameId(root + "_attack", contact ? ZHAIYI.contactSeconds : active.motionSeconds) : walkFrame;
         applyHeroFrame(this.art, this.body, frame, width, size, mirror);
@@ -89,7 +90,7 @@ export class ZhaiyiVisuals {
         if (active?.auraActive && !battle?.outcome) {
             const radius = active.auraRadius;
             const { x, y } = active.position;
-            const anchor = projectBattlePoint(layout, active.position);
+            const lift = heroGateLift(layout, active.position);
             const depthScale = battleActorScale(layout, y);
             const boost = active.auraBoosted;
             const texture = this.art.get(STENCH_ART.frame);
@@ -103,7 +104,7 @@ export class ZhaiyiVisuals {
                 const width = (67 + 35 * age) * depthScale;
                 const height = (48 + 18 * age) * depthScale;
                 const alpha = (boost ? .76 : .64) * Math.min(1, age / .23, (1 - age) / .33);
-                graphics.drawTexture(texture, foot.x - width / 2, foot.y - height / 2 - (6 + 19 * age) * depthScale,
+                graphics.drawTexture(texture, foot.x - width / 2, foot.y - lift - height / 2 - (6 + 19 * age) * depthScale,
                     width, height, undefined, alpha);
             }
             if (boost) for (const [dx, dy, delay] of SPREAD_PUFFS) {
@@ -115,18 +116,18 @@ export class ZhaiyiVisuals {
                 const width = (92 + 44 * age) * depthScale;
                 const height = (54 + 19 * age) * depthScale;
                 const alpha = .86 * Math.min(1, age / .21, (1 - age) / .64);
-                graphics.drawTexture(texture, foot.x - width / 2, foot.y - height / 2 - (8 + 15 * age) * depthScale,
+                graphics.drawTexture(texture, foot.x - width / 2, foot.y - lift - height / 2 - (8 + 15 * age) * depthScale,
                     width, height, undefined, alpha);
             }
             for (const side of [-1, 1]) {
                 const age = (time / STENCH_ART.contactSeconds + (side === 1 ? .47 : 0)) % 1;
                 const size = depthScale * (boost ? 1.18 : 1);
                 const alpha = (boost ? .55 : .39) * Math.min(1, age / .19, (1 - age) / .37);
-                graphics.drawCurves(anchor.x + side * 33 * size, anchor.y - (11 + 12 * age) * size,
+                graphics.drawCurves(at.x + side * 33 * size, at.y - (11 + 12 * age) * size,
                     [0, 0, -5 * size, -4 * size, 0, -9 * size, 5 * size, -13 * size, 0, -19 * size],
                     `rgba(171,196,115,${alpha})`, 1.6 * size);
             }
-            depth.push({ id: this.aura.name, node: this.aura, y: anchor.y - .03, ground: true });
+            depth.push({ id: this.aura.name, node: this.aura, y: at.y - .03, ground: true });
         }
         depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
             { id: this.body.name, node: this.body, y: at.y });

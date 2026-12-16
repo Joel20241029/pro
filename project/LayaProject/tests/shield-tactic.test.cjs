@@ -16,7 +16,8 @@ const { CombatPresentation } = read('view/CombatPresentation');
 function learned() {
     const s = createGame(7); s.completed = 20; s.day = 21; s.legacy.bestNight = 20; s.coins = 90;
     s.wave = generateWave(s);
-    applyCommand(s, { type: 'TACTIC_LEARN', id: SHIELD_TACTIC }); return s;
+    s.tactics.learned.push(DEFAULT_TACTIC, SHIELD_TACTIC);
+    applyCommand(s, { type: 'TACTIC_EQUIP', id: SHIELD_TACTIC }); return s;
 }
 function enemy(seq, kind = 'enemy_raider', progress = PATH_LENGTH - 1, speed = 40) {
     return { seq, kind, appearanceSeed: 87, progress, hp: 100000, speed, slow: 0, slowTicks: 0, walkDistance: 0, born: 0, summoned: 0 };
@@ -24,7 +25,7 @@ function enemy(seq, kind = 'enemy_raider', progress = PATH_LENGTH - 1, speed = 4
 function battle(tactic = SHIELD_TACTIC) {
     const s = learned(); s.tactics.equipped = tactic;
     applyCommand(s, { type: 'NIGHT' }); delete s.night.roadVersion; const b = new BattleSimulation(s);
-    b.base.towers.forEach(t => { t.kind = null; t.operator = null; });
+    b.base.towers.forEach(t => { t.kind = null; });
     b.cursor = b.base.wave.entries.length; b.seq = 100;
     b.enemies = [enemy(99, 'enemy_raider', 100, 0)]; return b;
 }
@@ -104,21 +105,22 @@ test('last blocked enemy wins immediately while its non-flashing death finishes 
 test('shield does not change tower damage, cadence or crowd-control', () => {
     for(const kind of ['ARROW','STONE','SLOW']) {
         const a=battle(),b=battle();
-        for(const v of [a,b]){v.base.towers[0]={...v.base.towers[0],kind,level:1,operator:v.base.people[0].id};v.enemies=[enemy(0,'enemy_armored',200,0)];}
+        for(const v of [a,b]){v.base.towers[0]={...v.base.towers[0],kind,level:1};v.enemies=[enemy(0,'enemy_armored',200,0)];}
         b.bell();
         for(let i=0;i<160;i++){a.step();b.step();assert.deepEqual(a.shots,b.shots);assert.deepEqual(a.enemies,b.enemies);}
     }
 });
-test('pause, reassignment and 3x keep the same shield; reopen restarts saved pre-night state', () => {
+test('pause and resume keep the same shield; reopen restarts saved pre-night state', () => {
     const f=fixture(),g=f.game; g.command({type:'NIGHT'}); const b=g.battle; g.bell();
-    g.pause('CHOICE');g.update(.1);assert.equal(b.bellTicks,300);assert(g.reassign(0,g.state.people[2].id));
-    g.resume('CHOICE');g.command({type:'SPEED',value:3});g.update(.1);assert.equal(g.battle,b);assert.equal(b.bellTicks,294);
-    g.bell();assert.equal(b.bellTicks,294); const reopened=f.reopen();
+    const duration = tacticDefinition(SHIELD_TACTIC).ticks;
+    g.pause('CHOICE');g.update(.1);assert.equal(b.bellTicks,duration);
+    g.resume('CHOICE');g.update(.1);assert.equal(g.battle,b);assert.equal(b.bellTicks,duration - b.tick);
+    g.bell();assert.equal(b.bellTicks,duration - b.tick); const reopened=f.reopen();
     assert.equal(reopened.battle.tactic.id,SHIELD_TACTIC);assert.equal(reopened.battle.bellTicks,0);assert.equal(reopened.battle.tick,0);
 });
 test('session settles final block without holding the night open for visual feedback', () => {
     const f=fixture(),g=f.game;g.command({type:'NIGHT'});const b=g.battle;
-    b.base.towers.forEach(t=>{t.kind=null;t.operator=null;});b.cursor=b.base.wave.entries.length;b.enemies=[enemy(0, 'enemy_raider', b.road.length - 1)];b.gate=1;g.bell();g.update(.05);
+    b.base.towers.forEach(t=>{t.kind=null;});b.cursor=b.base.wave.entries.length;b.enemies=[enemy(0, 'enemy_raider', b.road.length - 1)];b.gate=1;g.bell();g.update(.05);
     assert.equal(g.battle,null);assert.equal(g.state.completed,21);assert.equal(g.state.gate,1);assert.equal(g.presentationBattle,b);
     const events=g.takeCombatFeedback();assert.equal(events.length,1);assert(events[0].blocked);assert.deepEqual(g.takeCombatFeedback(),[]);
 });

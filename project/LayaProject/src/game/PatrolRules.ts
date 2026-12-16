@@ -4,8 +4,7 @@ import { STRAIGHT_NIGHT, WAVE_RHYTHM, isStraightNight, type WaveRhythm } from ".
 import { CARD_BATTLE_BALANCE, BATTLE_BALANCE } from "../config/BattleBalanceConfig";
 import { PATROL_RATION } from "../config/ShopConfig";
 import { RULE } from "../config/RuleConfig";
-import { VILLAGER_QUALITY } from "../config/VillagerQuality";
-import { GameState, Person } from "./GameState";
+import { GameState } from "./GameState";
 import { levelPower, upgradeCost, upgradeUnavailableReason } from "./Growth";
 import { patrolSkillStars, patrolStarCardCost } from "./PatrolSkills";
 import { patrolRapidDamage } from "./PatrolRapid";
@@ -20,9 +19,9 @@ export function patrolUpgradeReason(s: GameState) {
     return upgradeUnavailableReason(s, patrolCost(s));
 }
 
-export function patrolDamageSafe(s: GameState, mode: PatrolMode, stars: number, level = s.patrol.level, captain = patrolCaptain(s)) {
+export function patrolDamageSafe(s: GameState, mode: PatrolMode, stars: number, level = s.patrol.level) {
     const spin = mode === PATROL_MODE.spin, rhythm = s.wave?.rhythm;
-    const damage = patrolSpinStats(level, captain, spin && !!(s.patrol.rationReady || s.night?.patrolRation), rhythm, stars).damage;
+    const damage = patrolSpinStats(level, spin && !!(s.patrol.rationReady || s.night?.patrolRation), rhythm, stars).damage;
     return Number.isSafeInteger(spin ? damage : patrolRapidDamage(damage, rhythm));
 }
 
@@ -34,46 +33,35 @@ export function patrolSkillUpgradeReason(s: GameState, mode: PatrolMode) {
 }
 
 /** 训练预览与战斗使用同一取整，间隔对齐实际固定步。 */
-export function patrolStats(level: number, captain?: Person, squad = true, rhythm?: WaveRhythm) {
-    const quality = captain?.quality ?? "COMMON";
-    const strength = captain?.traits.includes("trait_strong") ? PATROL.strongBonus : 0;
-    const haste = PATROL.qualityHaste[quality] + (captain?.traits.includes("trait_nimble") ? PATROL.nimbleBonus : 0);
+export function patrolStats(level: number, squad = true, rhythm?: WaveRhythm) {
     const perPerson = squad ? PATROL.squad.damage : PATROL.legacy.damage;
     const interval = squad ? PATROL.interval : PATROL.interval - PATROL.legacy.perLevel * (level - 1);
-    const ticks = Math.round(Math.max(PATROL.minimum, interval * (1 - haste)) / RULE.step);
+    const ticks = Math.round(Math.max(PATROL.minimum, interval) / RULE.step);
     return {
-        damage: Math.round(perPerson * (1 + PATROL.powerShare * (levelPower(level) - 1)) * (1 + strength) * VILLAGER_QUALITY[quality].damage
+        damage: Math.round(perPerson * (1 + PATROL.powerShare * (levelPower(level) - 1))
             * (isStraightNight(rhythm) ? STRAIGHT_NIGHT.patrolDamage : 1)),
         ticks, seconds: Number((ticks * RULE.step).toFixed(2))
     };
 }
 
-export function patrolCaptain(s: GameState) {
-    return s.people.find(p => p.id === s.patrol.captain);
-}
-
-export function patrolSpinStats(level: number, captain?: Person, ration = false, rhythm?: WaveRhythm,
+export function patrolSpinStats(level: number, ration = false, rhythm?: WaveRhythm,
     stars: number = PATROL_SKILL_CARDS.initialStars): ReturnType<typeof patrolStats> {
-    const quality = captain?.quality ?? "COMMON", spec = PATROL.spin, n = level - 1;
+    const spec = PATROL.spin, n = level - 1;
     const damageLevel = n + Math.max(0, stars - PATROL_SKILL_CARDS.initialStars);
     if (rhythm === WAVE_RHYTHM.rebalanced || rhythm === WAVE_RHYTHM.cardTuned) {
         const spin = rhythm === WAVE_RHYTHM.cardTuned ? CARD_BATTLE_BALANCE.patrol.spin : BATTLE_BALANCE.patrol.spin;
-        const strength = captain?.traits.includes("trait_strong") ? spin.strength : 0;
-        const haste = PATROL.qualityHaste[quality] + (captain?.traits.includes("trait_nimble") ? spin.nimble : 0);
         const reserve = spin.interval - spin.floor;
-        const interval = (spin.floor + reserve / (1 + spin.intervalGrowth * n)) * (1 - haste);
+        const interval = spin.floor + reserve / (1 + spin.intervalGrowth * n);
         const ticks = Math.round(Math.max(spin.minimum, interval) / RULE.step);
         const power = 1 + spin.growth * damageLevel + spin.firstGrowth * Math.sqrt(damageLevel);
-        const damage = Math.round(spin.damage * power * (1 + strength) * BATTLE_BALANCE.tower.quality[quality]);
+        const damage = Math.round(spin.damage * power);
         return { damage: ration ? Math.round(damage * spin.ration) : damage, ticks, seconds: Number((ticks * RULE.step).toFixed(2)) };
     }
-    const strength = captain?.traits.includes("trait_strong") ? PATROL.strongBonus : 0;
-    const haste = PATROL.qualityHaste[quality] + (captain?.traits.includes("trait_nimble") ? PATROL.nimbleBonus : 0);
     const reserve = spec.interval - spec.intervalFloor;
-    const interval = (spec.intervalFloor + reserve / (1 + spec.intervalGrowth * n)) * (1 - haste);
+    const interval = spec.intervalFloor + reserve / (1 + spec.intervalGrowth * n);
     const ticks = Math.round(Math.max(spec.minimum, interval) / RULE.step);
     const power = 1 + spec.damageGrowth * damageLevel + spec.earlyDamageGrowth * Math.sqrt(damageLevel);
-    const damage = Math.round(PATROL.squad.damage * power * (1 + strength) * VILLAGER_QUALITY[quality].damage
+    const damage = Math.round(PATROL.squad.damage * power
         * (isStraightNight(rhythm) ? STRAIGHT_NIGHT.patrolDamage : 1));
     return { damage: ration ? Math.round(damage * PATROL_RATION.damageMultiplier) : damage, ticks, seconds: Number((ticks * RULE.step).toFixed(2)) };
 }

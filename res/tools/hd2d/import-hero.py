@@ -1,4 +1,4 @@
-"""Register the approved hero and committee art with reproducible alpha and shared foot pivots."""
+"""Register the approved hero art with reproducible alpha and shared foot pivots."""
 from hashlib import sha256
 from pathlib import Path
 import json
@@ -84,8 +84,8 @@ def asset(name, image, pivot, category, master, clip=None):
         "sourceSheet": file.relative_to(ROOT).as_posix(),
         "sourceRect": rect, "sourceCropWithinCell": rect, "nineSlice": None,
         "mapping": "zhizhuo", "animation": clip, "fitPadding": 0, "resizeMode": "stretch",
-        "sampling": "Lanczos", "runtime": True, "usage": "英雄四向资源或委员会静态图",
-        "bundle": {"ui/icons": "base", "building-parts": "buildings", "characters": "battle"}[category],
+        "sampling": "Lanczos", "runtime": True, "usage": "英雄四向资源",
+        "bundle": {"ui/icons": "base", "characters": "battle"}[category],
         "provenance": {"source": master.relative_to(ROOT).as_posix(), "sourceHash": digest(master),
                        "fullCanvas": False, "outputHash": digest(file), "renderer": RENDERER}
     }
@@ -128,15 +128,6 @@ def main():
                           "canvas": {"w": SIZE[0], "h": SIZE[1]}, "pivot": {"x": PIVOT[0], "y": PIVOT[1]},
                           "clock": "battle", "trimPolicy": "atlas_trim_restore_source_canvas",
                           **({"stridePixels": round(67 * BATTLE_BODY_SCALE)} if move == "walk" else {})})
-    master = MASTERS / "committee.png"
-    original = Image.open(master).convert("RGBA")
-    bounds = original.getchannel("A").point(lambda a: 255 if a >= 12 else 0).getbbox()
-    tile = original.crop(bounds)
-    # Match the booth's visible width at the same map size, preserving the source proportions and shared foot baseline.
-    tile.thumbnail((164, 146), SAMPLE)
-    facade = Image.new("RGBA", (176, 158))
-    facade.alpha_composite(tile, ((facade.width - tile.width) // 2, 150 - tile.height))
-    assets.append(asset("hero_committee", facade, (88, 150), "building-parts", master))
     RECIPE.write_text(json.dumps(recipe, indent=2, ensure_ascii=False) + "\n")
 
 

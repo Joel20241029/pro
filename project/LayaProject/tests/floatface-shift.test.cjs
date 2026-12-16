@@ -91,7 +91,7 @@ test('hard control freezes the windup and a released field shift survives the bo
 });
 
 for (const id of [HERO.actorId, ZHOUBO.actorId]) {
-    test(`${id} returns through the village gate after the home teleport`, () => {
+    test(`${id} reappears only outside the gate after the home teleport`, () => {
         const { battle } = withDestination(true, id);
         const effect = battle.floatfaceShift.effect;
         assert.equal(effect.target.y, HERO.gateY + FACE.homeDepth);
@@ -103,7 +103,15 @@ for (const id of [HERO.actorId, ZHOUBO.actorId]) {
         const y = actor.position.y;
         for (let i = 0; i < 4; i++) battle.step();
         assert(actor.position.y < y);
-        until(battle, () => battle.heroesAtGate);
+        const { heroGateOpacity } = read('view/HeroWorldAppearance');
+        const screen = { battlePerspective: true };
+        until(battle, () => {
+            if (actor.position.y <= battle.road.endY) return true;
+            assert.equal(heroGateOpacity(screen, actor.position), 0);
+            assert(battle.scheduler.returningFromTeleport(id));
+            return false;
+        });
+        assert.equal(heroGateOpacity(screen, actor.position), 1);
         until(battle, () => battle.deployedHeroes.includes(id));
         assert.equal(battle.scheduler.returningFromTeleport(id), false);
         assert(actor.position.y <= battle.road.endY);

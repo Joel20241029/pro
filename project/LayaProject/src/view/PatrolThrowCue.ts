@@ -52,7 +52,7 @@ export function drawPatrolAimArrow(g: Laya.Graphics, x: number, y: number, ux: n
     g.drawPoly(x, y, vertices, "#ffbc35", "#fff4cf", 5 * scale);
 }
 
-/** 每侧让出 25 逻辑像素，供最宽的两名待命村民留出净空。仅影响画面足点和起手热区。 */
+/** 每侧让出 25 逻辑像素，供最宽的两名待命的淡紫儿留出净空。仅影响画面足点和起手热区。 */
 export const PATROL_WAITING_SPREAD = 25;
 
 /** 将近屋的一段按当前屏幕上的房身足点平移，出屋后逐渐接回原集合区。空中和伤害坐标仍由战斗模拟给出。 */
@@ -89,7 +89,7 @@ export function patrolPull(press: RoadPoint, touch: RoadPoint, center: RoadPoint
     return { power, ux, uy, x: center.x + ux * reach, y: center.y + uy * reach };
 }
 
-/** 旋甩从待命村民起手，机关枪从炮架及屏幕下方空白区起手。 */
+/** 旋甩从待命的淡紫儿起手，机关枪从炮架及屏幕下方空白区起手。 */
 export class PatrolThrowCue {
     private aim = new Laya.Sprite();
     private readonly dust = new LandingDust(this.art);
@@ -144,7 +144,7 @@ export class PatrolThrowCue {
             this.mudAim.addChild(piece);
         }
         this.world.addChild(this.aim);
-        // 与 HUD 同属画面根节点，起手区优先于地图上的建筑和村民。
+        // 与 HUD 同属画面根节点，起手区优先于地图上的建筑和英雄。
         this.aim.zIndex = 4;
         this.aim.stackingRoot = true;
         this.aim.on(Laya.Event.MOUSE_DOWN, this, this.down);

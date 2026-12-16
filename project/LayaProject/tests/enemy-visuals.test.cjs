@@ -40,11 +40,11 @@ test('all enemy walking poses render their original colors and size for every ap
   for(const seed of [0,1,8,24,0xffffffff])for(let frame=0;frame<def.frames.length;frame++){
    const distance=(frame+.01)/def.frames.length*def.stride*look.size/def.canvas;
    f.visual.draw(kind,seed,distance,false);samples++;
-   assert.deepEqual(f.calls.map(call=>call[0]),[def.shadow.frame,def.frames[frame].body]);
+   assert.deepEqual(f.calls.map(call=>call[0]),[def.frames[frame].body]);
    assert.equal(f.node.scaleX,look.size/def.canvas);
    assert.equal(f.node.pivotX,48);assert.equal(f.node.pivotY,def.foot.y);
-   assert.deepEqual(f.calls[0],[def.shadow.frame,def.shadow.x,def.shadow.y,def.shadow.width,def.shadow.height,null,def.shadow.alpha]);
-   assert.equal(f.calls[1][5],'#ffffff');
+   assert.equal(f.casts.length,1);
+   assert.equal(f.calls[0][5],'#ffffff');
    assert.deepEqual(def.frames[frame].parts,{});
   }
  }
@@ -56,7 +56,8 @@ test('saved boss kinds always draw the current art and use its hit anchor',()=>{
   assert.equal(definitions[kind],undefined);
   const def=definitions[art],death={scaleY:.75,alpha:.5};
   f.visual.draw(kind,0,0,false,false,death);
-  assert.deepEqual(f.calls.map(call=>call[0]),[def.shadow.frame,def.frames[0].body]);
+  assert.deepEqual(f.calls.map(call=>call[0]),[def.frames[0].body]);
+  assert.equal(f.casts.length,1);
   assert.equal(f.node.alpha,death.alpha);
   assert.equal(enemyImpactLift(f.art,{kind,walkDistance:0}),enemyImpactLift(f.art,{kind,walkDistance:0},{art}));
  }
@@ -79,9 +80,9 @@ test('tower fluff uses the inclusive battle radius, the roof transform, and one 
   assert(enemyDisruptsTower(cattail,boundary));
   assert(!enemyDisruptsTower(cattail,outside));
   assert(enemyDisruptsTower(shaman,boundary));
-  const tower={kind:'ARROW',operator:1};
+  const tower={kind:'ARROW'};
   const battle={tick:10,outcome:null,road:{pads:[boundary,outside,boundary,boundary]},
-   base:{towers:[tower,tower,{...tower,operator:null},tower]},enemies:[cattail,shaman,other],snailTauntAt:()=>undefined};
+   base:{towers:[tower,tower,{kind:null},tower]},enemies:[cattail,shaman,other],snailTauntAt:()=>undefined};
   const host={node:{y:200,visible:true},visual:{bodyRegion:()=>({
    node:{localToGlobal:p=>p.setTo(210-p.x*2,130+p.y*2)},bounds:{x:0,y:-10,width:30}
   })}};
@@ -232,17 +233,28 @@ test('patrol uses arrow impact frames and keeps their size as the target moves, 
 test('boar body registration keeps ground position stable when a mirrored node is reused for a slime',()=>{
  const f=fixture(),kind='enemy_boar',def=definitions[kind],seed=8;
  const step=def.stride*ENEMY_LOOKS[kind].size/def.canvas/def.frames.length;
- f.visual.draw(kind,seed,0,false);const shadow=f.calls[0].slice();
+ f.visual.draw(kind,seed,0,false);const foot=f.casts[0].slice(1,3);
  assert.equal(f.calls.find(c=>c[0]===def.frames[0].body)[1],0);
  f.visual.draw(kind,seed,step+.001,false);
  assert.equal(f.calls.find(c=>c[0]===def.frames[1].body)[1],0);
- assert.deepEqual(f.calls[0],shadow);
+ assert.deepEqual(f.casts[0].slice(1,3),foot);
  f.visual.draw(kind,seed,step+.001,true,true,undefined,FEEDBACK.hitShake.pixels);
- assert(f.node.scaleX<0);assert(f.calls.slice(1).every(c=>c[5]===FEEDBACK.flashColor));assert.deepEqual(f.calls[0],shadow);
+ assert(f.node.scaleX<0);assert.equal(f.calls[0][5],FEEDBACK.flashColor);assert.deepEqual(f.casts[0].slice(1,3),foot);
  assert(Math.abs(f.node.children[0].x*f.node.scaleX-FEEDBACK.hitShake.pixels)<1e-9);
  f.visual.draw('enemy_raider',8,0,false);
- assert.deepEqual(f.calls.map(c=>c[0]),['shadow_actor','enemy_slime_walk_00']);assert(f.node.scaleX>0);
+ assert.deepEqual(f.calls.map(c=>c[0]),['enemy_slime_walk_00']);assert(f.node.scaleX>0);
  assert.equal(f.node.children[0].x,0);
+});
+test('giant slime keeps side dust but never stacks contact shadows',()=>{
+ const f=fixture(),kind='enemy_raider',def=definitions[kind];
+ const dust=[];
+ f.node.graphics.drawEllipse=(...args)=>dust.push(args);
+ const step=def.stride*ENEMY_LOOKS[kind].size/def.canvas/def.frames.length;
+ f.visual.draw(kind,0,step*1.1,false,...Array(20).fill(undefined),{giant:true});
+ assert.equal(f.casts.length,1);
+ assert.deepEqual(f.calls.map(c=>c[0]),[def.frames[1].body]);
+ assert.equal(dust.length,2);
+ assert(dust[0][0]<def.foot.x && dust[1][0]>def.foot.x);
 });
 test('ground shadow and feet share the same transform across movement, scale and mirror',()=>{
  const f=fixture();let samples=0;
@@ -254,12 +266,8 @@ test('ground shadow and feet share the same transform across movement, scale and
   assert.equal(cast[0].id,def.frames[i].body);
   assert.equal(cast[1],def.foot.x);assert.equal(cast[2],def.foot.y);
   assert((cast[3][0]-cast[3][6])*f.node.scaleX>0);
-  const c=f.calls[0],center={x:c[1]+c[3]*98.56/192,y:c[2]+c[4]*140.46/192};
-  for(const [x,y]of [[310,280],[360,480],[420,760]]){
-   assert(Math.abs((center.x-f.node.pivotX)*f.node.scaleX+x-x)<=.5*Math.abs(f.node.scaleX));
-   assert(Math.abs((center.y-f.node.pivotY)*f.node.scaleY+y-y)<=.5*Math.abs(f.node.scaleY));
-  }
-  assert.equal(f.calls.filter(c=>c[0]==='shadow_actor').length,1);samples++;
+  assert.equal(cast[1],f.node.pivotX);assert.equal(cast[2],f.node.pivotY);
+  assert.deepEqual(f.calls.map(c=>c[0]),[def.frames[i].body]);samples++;
  }
  assert.equal(samples,57*2);
 });

@@ -1,7 +1,5 @@
 {
-  "description": "Visual stride as fraction of sprite canvas per full two-step cycle. Display artwork only. Impact sizes are source texels at fixed in-game scale.",
-  "villagerStride": 0.3,
-  "childStride": 0.28,
+  "description": "Impact sizes are source texels at fixed in-game scale.",
   "impactSources": {
     "fx_impact_arrow": 320,
     "fx_rage_hit": 128,

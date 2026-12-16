@@ -4,10 +4,11 @@ import { RULE } from "../config/RuleConfig";
 import type { BattleSimulation, CombatFeedback, Enemy } from "../game/BattleSimulation";
 import { enemyPoint } from "../game/BattleRoad";
 import type { GameLayout } from "./GameLayout";
-import { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity, heroShotDepth, projectHeroPoint } from "./HeroWorldAppearance";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
 import type { WorldItem } from "./WorldInteraction";
+import { heroWheelFrame } from "./WalkAnimation";
 import { WORLD_ART } from "./config/WorldArtConfig";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 
@@ -15,7 +16,8 @@ const STOPS = [{ x: 322, y: 926 }, { x: 394, y: 979 }, { x: 315, y: 1001 }, { x:
 /** 左右轮辐已有四相整帧。战斗光环尺寸只控制画面。 */
 const FX = {
     lift: 57, outletLift: 94, topPadding: 6, rampSeconds: .38, fallSeconds: .33, impactSeconds: .42,
-    wheelPhases: 4, legacyCanvasWidth: 153, wheelHubX: 8,
+    // 117×120 轮椅画幅以轮胎接地处为基准。正背用两轮轴心的中点，侧面取大轮轮毂。
+    wheelHubY: 17, wheelHubX: { UP: 0, DOWN: 0, RIGHT: -9, LEFT: 9 },
     // 飞行中的三道震波弧线和描边放大两成，蓄力和击飞保持原样。
     flightScale: 2.04,
     purple: "#a171ff", core: "#f4e4ff", dim: "#634ba8", amber: "#ffc079"
@@ -45,11 +47,15 @@ export function zhaoLiftPose(enemy: Enemy, tick: number, layout: GameLayout) {
 
 type Impact = { event: Extract<CombatFeedback, { type: "zhaoHit" | "zhaoFall" }>; start: number };
 
+/** 轮椅侧面原画一轮四格，本体和复制体共用相同的里程采样。 */
+export const ZHAO_WHEEL_PHASES = 4;
+
 export class ZhaoVisuals {
     readonly stroll = new HeroStroll(STOPS);
     readonly body = new Laya.Sprite();
     private readonly shadow = new Laya.Sprite();
     private readonly effects = new Laya.Sprite();
+    private readonly wave = new Laya.Sprite();
     private readonly impacts: Impact[] = [];
     private battle: BattleSimulation | null = null;
 
@@ -57,8 +63,9 @@ export class ZhaoVisuals {
         this.body.name = ZHAO.actorId;
         this.body.hitArea = new Laya.Rectangle();
         this.shadow.name = "HeroShadow:zhaoliang";
-        this.effects.name = "ZhaoGravityWave";
-        for (const node of [this.shadow, this.body, this.effects]) {
+        this.effects.name = "ZhaoGravityEffects";
+        this.wave.name = "ZhaoGravityWave";
+        for (const node of [this.shadow, this.body, this.effects, this.wave]) {
             node.visible = node.mouseEnabled = false;
             world.addChild(node);
         }
@@ -79,33 +86,32 @@ export class ZhaoVisuals {
         this.body.visible = this.shadow.visible = (!!active || strolling) && gateOpacity > 0;
         this.body.mouseEnabled = strolling && pickable;
         this.effects.visible = !!zhao && this.art.ready("night");
+        this.wave.visible = false;
         const depth: WorldItem[] = [];
         const g = this.effects.graphics;
         g.clear();
         const tick = Math.max(0, (battle?.tick ?? 0) - 1);
         const width = this.art.ready("village") ?
             this.art.widthForVisibleHeight(ZHAO.spritePrefix + "_down_idle", WORLD_ART.heroStandingHeight) : 0;
-        const hubHeight = ZHAO.launchHeight * width / FX.legacyCanvasWidth;
+        const hubScale = width && width / this.art.contentBounds(ZHAO.spritePrefix + "_down_idle").sourceSize.w;
         if (this.body.visible) {
             const pos = active ? active.position : null;
-            const at = pos ? projectBattlePoint(layout, pos) : this.stroll.position(layout);
-            const { frameScale: scale, size } = heroBodyAppearance(layout, at.y, pos);
+            const at = pos ? projectHeroPoint(layout, pos) : this.stroll.position(layout);
+            const { size } = heroBodyAppearance(layout, at.y, pos);
             const direction = (active?.direction ?? this.stroll.direction).toLowerCase();
             const side = direction === "left" || direction === "right";
-            const moving = active ? active.phase === "ridingOut" || active.phase === "ridingBack" || active.walking
-                : this.stroll.walking;
             const mirror = direction === "left";
             const root = `${ZHAO.spritePrefix}_${mirror ? "right" : direction}`;
-            const phase = Math.floor(clock / WORLD_ART.villageActor.walkCycleSeconds * FX.wheelPhases) % FX.wheelPhases;
-            let frame = root + (side ? `_roll_0${moving ? phase : 0}` : "_idle");
+            const phase = heroWheelFrame((active ?? this.stroll).walkDistance, ZHAO_WHEEL_PHASES);
+            let frame = root + (side ? `_roll_0${phase}` : "_idle");
             if (active && active.attackAt !== null) {
                 if (side && (active.flight || tick > active.attackAt)) {
                     frame = root + `_attack_0${active.flight ? 2 + Number(tick > active.flight.start) : 1}`;
                 }
                 if (!active.flight) {
                     const progress = Math.min(1, (tick - active.attackAt) * RULE.step / ZHAO.windupSeconds);
-                    const y = at.y - hubHeight * scale;
-                    const hubX = at.x + (direction === "left" ? FX.wheelHubX : direction === "right" ? -FX.wheelHubX : 0) * scale;
+                    const y = at.y - FX.wheelHubY * hubScale * size;
+                    const hubX = at.x + FX.wheelHubX[active.direction] * hubScale * size;
                     g.drawCircle(hubX, y, 6 + 9 * progress, null, FX.purple, 2.5);
                     g.drawCircle(hubX, y, 2 + 2 * progress, FX.core);
                 }
@@ -121,21 +127,34 @@ export class ZhaoVisuals {
         const flight = zhao.flight;
         if (flight) {
             const p = Math.min(1, Math.max(0, (tick - flight.start) / (flight.landing - flight.start)));
-            const from = projectBattlePoint(layout, flight.from), to = projectBattlePoint(layout, flight.at);
-            from.y -= hubHeight * heroAttachedScale(layout, flight.from);
+            const from = projectHeroPoint(layout, flight.from), to = projectBattlePoint(layout, flight.at);
+            const raised = from.y < layout.worldY(flight.from.y);
+            const originScale = hubScale * heroAttachedScale(layout, flight.from);
+            from.x += FX.wheelHubX[flight.direction] * originScale;
+            from.y -= FX.wheelHubY * originScale;
             to.y -= ZHAO.launchHeight * battleActorScale(layout, flight.at.y);
             const dx = to.x - from.x, dy = to.y - from.y, length = Math.hypot(dx, dy) || 1;
             const ux = dx / length, uy = dy / length, x = from.x + dx * p, y = from.y + dy * p;
             const flightScale = FX.flightScale * battleActorScale(layout, flight.from.y + (flight.at.y - flight.from.y) * p);
-            for (const offset of [24, 12, 0]) {
+            const wave = this.wave.graphics;
+            this.wave.visible = true;
+            wave.clear();
+            // 门外起步时轮毂比原路口靠前。短途震波的两道尾弧收在半段航程内，避免末段缺弧或穿回轮毂。
+            const trail = raised ? Math.min(24, length / (2 * flightScale)) : 24;
+            for (const offset of [trail, trail / 2, 0]) {
+                // 尾弧不能跑到蓄力点后面，波峰飞过对应距离再展开。
+                if (offset * flightScale > length * p) continue;
                 const shape: number[] = [];
                 for (let i = -5; i <= 5; i++) {
                     const v = i / 5, forward = 15 * (1 - v * v) - offset, across = v * (offset ? 12 : 21);
                     shape.push((forward * ux - across * uy) * flightScale, (forward * uy + across * ux) * flightScale);
                 }
-                g.drawLines(x, y, shape, offset ? FX.dim : FX.purple, (offset ? 2 : 8) * flightScale);
-                if (!offset) g.drawLines(x, y, shape, FX.core, 2.5 * flightScale);
+                wave.drawLines(x, y, shape, offset ? FX.dim : FX.purple, (offset ? 2 : 8) * flightScale);
+                if (!offset) wave.drawLines(x, y, shape, FX.core, 2.5 * flightScale);
             }
+            // 侧背向的第一道弧线由轮椅遮挡，飞离后回到前景。落点提示和击飞特效始终留在原层。
+            depth.push({ id: this.wave.name, node: this.wave,
+                y: heroShotDepth(flight.direction !== "DOWN", p, this.body.y, layout.worldY(900)) });
         }
         const landingMarkers = new Set<number>();
         for (const e of battle.enemies) if (e.hp > 0 && e.zhaoLift) {

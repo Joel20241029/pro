@@ -130,11 +130,11 @@ for (const kind of ['ARROW', 'STONE', 'SLOW']) {
         function compare(active) {
             const { battle, boss } = start(2);
             const effect = firstEffect(battle);
-            const index = battle.base.towers.findIndex(t => t.kind && t.operator);
+            const index = battle.base.towers.findIndex(t => t.kind);
             assert(index >= 0);
             battle.base.towers.forEach((tower, i) => {
                 if (i === index) { tower.kind = kind; tower.level = 7; }
-                else tower.operator = null;
+                else tower.kind = null;
             });
             const pad = battle.road.pads[index];
             const progress = Array.from({ length: Math.floor(battle.road.length) }, (_, step) => step)
@@ -146,8 +146,7 @@ for (const kind of ['ARROW', 'STONE', 'SLOW']) {
             battle.tick = active ? effect.start + 1 : effect.end;
             battle.charge[index] = 1;
             const shots = battle.volleys;
-            const operator = battle.base.people.find(p => p.id === battle.base.towers[index].operator);
-            const baseDamage = towerStats(battle.base, kind, 7, operator).damage;
+            const baseDamage = towerStats(battle.base, kind, 7).damage;
             battle.step();
             return { damage: boss.maxHp - boss.hp, baseDamage, volleys: battle.volleys - shots,
                 slow: boss.slow, slowTicks: boss.slowTicks };

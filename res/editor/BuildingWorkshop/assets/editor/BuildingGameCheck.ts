@@ -30,9 +30,9 @@ export class BuildingGameCheckMenu {
         console.log("VILLAGE_REFACTOR_VISUAL_CHECK", JSON.stringify(results));
     }
     @IEditor.menu("App/tool/CheckBuildingsInGame")
-    static async run(mode?: "anchored-tip" | "person-click") {
+    static async run(mode?: "anchored-tip") {
         const fs = IEditor.require("fs"), path = IEditor.require("path"), home = IEditor.require("os").homedir();
-        const evidence = home + (mode === "person-click" ? "/Downloads/daidai-person-click-20261112/native" : mode === "anchored-tip" ? "/Downloads/daidai-building-tip-20261112/native" : "/Downloads/daidai-building-editor-20261112/evidence");
+        const evidence = home + (mode === "anchored-tip" ? "/Downloads/daidai-building-tip-20261112/native" : "/Downloads/daidai-building-editor-20261112/evidence");
         fs.mkdirSync(evidence, { recursive: true });
         const compiled = home + "/Downloads/daidai-enemies-loading-20261112/checks/compiled";
         const modules: Record<string, string> = {};
@@ -55,7 +55,5 @@ export class BuildingGameCheckMenu {
     }
     @IEditor.menu("App/tool/CheckBuildingTips")
     static async checkBuildingTips() { await BuildingGameCheckMenu.run("anchored-tip"); }
-    @IEditor.menu("App/tool/CheckVillageInteraction")
-    static async checkVillageInteraction() { await BuildingGameCheckMenu.run("person-click"); }
 }
 

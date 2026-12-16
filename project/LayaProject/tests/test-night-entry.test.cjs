@@ -58,7 +58,7 @@ test('trial jumps to wave 30 in its own save and keeps the cloud leaderboard rea
     assert.equal(trial.game.boot.kind, 'new');
     trial.game.newVillage();
     assert(trial.game.state.coins < 500);
-    const people = trial.game.state.people, towers = trial.game.state.towers;
+    const { population, towers } = structuredClone(trial.game.state);
     trial.game.pause('CHOICE');
     trial.game.jumpToTestNight();
     assert.equal(trial.game.state.day, 1);
@@ -67,7 +67,7 @@ test('trial jumps to wave 30 in its own save and keeps the cloud leaderboard rea
     const { state, error } = trial.game;
     assert.equal(error, '');
     assert.deepEqual([state.day, state.completed, state.coins], [30, 29, 500]);
-    assert.deepEqual(state.people, people);
+    assert.deepEqual(state.population, population);
     assert.deepEqual(state.towers, towers);
     assert.deepEqual(Object.keys(state.heroCards.living), HERO_CARD_ROSTER.map(hero => hero.actorId));
     for (const hero of HERO_CARD_ROSTER) {
@@ -251,17 +251,18 @@ test('hero trial keeps the chosen wave, removes towers and protects the gate onl
     game.newVillage();
     game.runTestAction({ type: 'wave', wave: 30 });
     const original = new Map(values);
-    const { towers, wave } = structuredClone(game.state);
+    const { towers, wave, population } = structuredClone(game.state);
     assert(towers.some(tower => tower.kind));
 
-    const hero = HERO_CARD_ROSTER.at(-1).actorId;
+    // 单人攻击型试战沿用曹大壮，辅助四辈儿的陪练由专用用例验证。
+    const hero = require(path.join(compiled, 'config/CaodazhuangHeroConfig.js')).CAODAZHUANG.actorId;
     game.runTestAction({ type: 'hero', hero });
     assert(game.temporaryTestActive && game.heroTrialActive);
     assert.deepEqual(game.state.wave, wave);
     assert.deepEqual(game.state.selectedHeroes, [hero]);
     assert.deepEqual(Object.keys(game.state.heroCards.living), [hero]);
     assert.equal(game.state.openingGuide.complete, true);
-    assert.deepEqual(game.state.towers, towers.map(() => ({ kind: null, level: 0, operator: null })));
+    assert.deepEqual(game.state.towers, towers.map(() => ({ kind: null, level: 0 })));
     game.command({ type: 'TOWER', kind: towers[0].kind, index: 0 });
     assert.match(game.error, /无法建塔/);
 
@@ -278,6 +279,11 @@ test('hero trial keeps the chosen wave, removes towers and protects the gate onl
     assert(battle.feedback.some(event => event.type === 'gate' && event.blocked));
     game.runTestAction({ type: 'gate' });
     assert(battle.testGateInvulnerable);
+    for (let frame = 0; frame < 2000 && game.state.phase === 'NIGHT'; frame++) game.update(.1);
+    assert.equal(battle.outcome, 'WIN');
+    assert.equal(game.state.phase, 'DAY');
+    assert.equal(game.state.population.notice, undefined);
+    assert.deepEqual(game.state.population, population);
     assert.deepEqual(values, original);
 
     game.pause('CHOICE');

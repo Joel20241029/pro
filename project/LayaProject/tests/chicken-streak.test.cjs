@@ -59,7 +59,8 @@ function win(game) {
     if (simulation.special?.id === 'HOLD') simulation.tick = require(path.join(process.env.DAIDAI_TEST_BUILD, 'game/SpecialBattle')).survivalTicks - 1;
     game.update(.1);
     assert.equal(simulation.outcome, 'WIN');
-    if (game.state.phase === 'DAWN') game.command({ type: 'CHOOSE', value: 'decline' });
+    assert.equal(game.state.population.notice.day, game.state.completed);
+    game.dismissLabor(game.state.completed);
     assert.equal(game.state.phase, 'DAY', game.error);
 }
 

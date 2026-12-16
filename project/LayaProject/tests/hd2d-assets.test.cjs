@@ -2,8 +2,33 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const recipe=require('../../../res/source/asset_recipe.json'),defs=require('../../../res/native/enemies.json').definitions;
 const source=path.resolve(__dirname,'../../../res');
 const {SHARED_HIT,TOWER_IMPACT,TOWER_HIT_DRAW_WIDTH}=require(path.join(process.env.DAIDAI_TEST_BUILD,'view/config/FeedbackConfig.js'));
-const sewingModels=['blue','red'];
-const factoryAssets=new Set(['icon_coin','motion_factory_body']);
+const sha=file=>require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(source,file))).digest('hex');
+test('village loads compact static portraits and collectible panel art from the approved source files',()=>{
+ const {frames}=require('../../../res/atlases/frames.json');
+ const manifest=require('../../../res/manifest.json');
+ const images=recipe.assets.filter(a=>a.provenance.method==='staticPose'||a.mapping==='resident-panel');
+ const panel=images.filter(a=>a.mapping==='resident-panel');
+ const stills=images.filter(a=>a.provenance.method==='staticPose');
+ assert.deepEqual(stills.map(a=>a.id).sort(),['hd_baby_idle_1','hd_blue_down_idle','hd_blue_up_idle','hd_elder_chair','hd_elite_male_up_idle','hd_red_down_idle','hd_red_up_idle']);
+ assert.equal(panel.length,11);
+ for(const a of images){
+  assert.equal(a.animation,null);
+  assert.equal(sha(a.sourceSheet),a.provenance.sourceHash,a.id);
+  const runtime=manifest.assets.find(item=>item.id===a.id);
+  assert.equal(sha(a.path),runtime.sha256,a.id);
+  assert.equal(runtime.atlasGroup,'characters');
+  assert.deepEqual(frames[a.id].sourceSize,{w:a.width,h:a.height});
+  if(a.provenance.method==='staticPose'){
+   assert(fs.existsSync(path.join(source,a.provenance.authoringSheet)),a.id);
+   if(!a.id.endsWith('_up_idle'))assert(Math.max(a.width,a.height)<=96,a.id);
+  }
+ }
+ assert(!recipe.animations.animations.some(clip=>/^villager_/.test(clip.id)));
+ const retired=/^(?:villager_|sew_|fx_quality_|fx_hearts$|portrait_hd_|hd_.*_work_|motion_factory_|yard_(?:factory|fan|vent|lamp|light)|icon_family$|icon_baby|ground_house_soil$)/;
+ for(const id of [...recipe.assets.map(a=>a.id),...Object.keys(frames)]) assert(!retired.test(id),id);
+ assert(frames.motion_house_body&&frames.icon_population&&frames.icon_heart&&frames.icon_coin);
+ assert.equal(recipe.assets.find(a=>a.id==='icon_coin').sourceSheet,'source/rendered2d/production/ui/icons/icon_coin.png');
+});
 function sourceDigest(files){
  const {createHash}=require('node:crypto'),result=createHash('sha256');
  for(const name of [...files].sort()){
@@ -26,37 +51,26 @@ test('each native enemy prefab owns one bottom-layer contact shadow and exports 
  }
 });
 test('HD replacement contains only selected source images; pixels and native prefab sources are traceable',()=>{
- const ids=new Set(),factoryFolder='source/rendered2d/production/sewing-factory/';
+ const ids=new Set();
  for(const a of recipe.assets){
   assert(!ids.has(a.id));ids.add(a.id);
   assert.equal(typeof a.runtime,'boolean');
-  assert(a.sourceSheet.startsWith(a.id.startsWith('cannon_') && !a.id.startsWith('cannon_ammo_') ? 'source/buildings/stone-cannon/' : 'source/rendered2d/production/'));
+  assert(/^source\/(?:buildings\/stone-cannon|rendered2d\/production|activity\/(?:xuyong|ernan)|ui\/night-victory)\//.test(a.sourceSheet),a.id);
   assert(fs.existsSync(path.join(source,a.sourceSheet)));assert.equal(a.sampling,'Lanczos');
-  if(factoryAssets.has(a.id)){
-   const original=a.id==='icon_coin' ? a.sourceSheet : a.provenance.source;
-   assert.equal(original,a.id==='icon_coin' ? factoryFolder+'parts/icon_coin.png'
-    : 'source/rendered2d/production/electronics-factory/factory-body.png');
-   assert(a.runtime);
-  }else{
-   assert(a.provenance.sourceHash,a.id);assert(a.provenance.outputHash,a.id);
-  }
+  assert(a.provenance.sourceHash,a.id);
+  if(!a.provenance.outputHash)assert.equal(sha(a.sourceSheet),a.provenance.sourceHash,a.id);
   if(a.category==='building-parts')assert.equal(a.bundle,'buildings');
  }
- const factorySources=recipe.assets.filter(a=>factoryAssets.has(a.id)).map(a=>a.sourceSheet);
- assert.equal(factorySources.length,factoryAssets.size);
- for(const model of sewingModels) assert(recipe.animations.animations.some(c=>c.id===`villager_${model}_walk_down`));
- assert(!recipe.assets.some(a=>/^sew_|^motion_factory_cloth_/.test(a.id)));
- assert.deepEqual(Object.keys(recipe.animations.walkDirections).sort(),['blue','hero_ernan','hero_longlong','hero_mengzhaoyi','hero_mingbo','red']);
- assert.deepEqual(recipe.assets.filter(a=>/^(?:portrait_)?hd_elite_/.test(a.id)).map(a=>a.id),['hd_elite_male_up_idle']);
- assert.deepEqual(recipe.animations.laborDirections,{});
+ assert(recipe.assets.some(a=>a.id==='icon_coin'&&a.runtime));
+ assert.deepEqual(Object.keys(recipe.animations.walkDirections).sort(),['hero_caodazhuang','hero_ernan','hero_handa','hero_longlong','hero_maguocheng','hero_mengzhaoyi','hero_mingbo','hero_sibeier']);
+ assert(!('laborDirections' in recipe.animations));
  for(const [actor,directions] of Object.entries(recipe.animations.walkDirections)){
   assert.deepEqual(Object.keys(directions).sort(),['DOWN','LEFT','RIGHT','UP']);
-  const hero=actor.startsWith('hero_');
-  assert.equal(new Set(Object.values(directions).map(direction=>direction.clip)).size,hero?3:4);
-  for(const [direction,pose] of Object.entries(directions)) assert.equal(pose.mirror,hero && direction==='LEFT');
-  if(hero) assert.equal(directions.LEFT.clip,directions.RIGHT.clip);
+  assert(actor.startsWith('hero_'));
+  assert.equal(new Set(Object.values(directions).map(direction=>direction.clip)).size,3);
+  for(const [direction,pose] of Object.entries(directions))assert.equal(pose.mirror,direction==='LEFT');
+  assert.equal(directions.LEFT.clip,directions.RIGHT.clip);
  }
- assert(!recipe.animations.animations.some(clip=>/^villager_.*_work_/.test(clip.id)));
  assert(!recipe.assets.some(a=>a.category==='characters'&&/_(up|down)_(left|right)_/.test(a.id)));assert(!recipe.assets.some(a=>a.id.startsWith("emote_")));
  for (const asset of recipe.assets.filter(a=>a.nineSlice)) {
   const {width,height,nineSlice:g}=asset;
@@ -72,7 +86,7 @@ test('HD replacement contains only selected source images; pixels and native pre
   assert.equal(asset.bundle,'battle');assert.deepEqual(asset.pivot,blast.pivot);
   assert.deepEqual(packed[id].sourceSize,blast.canvas);
  }
- assert.deepEqual(TOWER_HIT_DRAW_WIDTH,{ARROW:400,STONE:440,SLOW:280,PIERCE:160,PEA:110});
+ assert.deepEqual(TOWER_HIT_DRAW_WIDTH,{ARROW:400,STONE:440,SLOW:280,PIERCE:160,PEA:110,STARFRUIT:160,POPCORN:160});
  assert.equal(SHARED_HIT.size*SHARED_HIT.scale,300);
  for (const [kind,{clip:id,frameCount,fps}] of Object.entries(TOWER_IMPACT)){
   const size=320;
@@ -246,10 +260,9 @@ test('villager combat clips and pages stay out of both resource stages',()=>{
  assert(!manifest.runtimeWhitelist.some(file=>file.includes('night_characters')));
  assert(!manifest.runtimeWhitelist.includes('bundles/map/terrain_0.png'));
 });
-test('resizing preserves normalized feet and stride; panel portraits retain their original resolution',()=>{
+test('resizing preserves normalized feet and stride and hero portraits keep their original resolution',()=>{
  const byId=new Map(recipe.assets.map(a=>[a.id,a]));
  for(const a of recipe.assets){
-  if(factoryAssets.has(a.id)) continue;
   const original=a.provenance.normalizedCanvas;if(!original)continue;
   assert.equal(a.width/original.width,a.provenance.runtimeScale);
   assert(Math.abs(a.pivot.x/a.width-original.pivot.x/original.width)<1e-12);
@@ -272,18 +285,24 @@ test('resizing preserves normalized feet and stride; panel portraits retain thei
    }
    else assert.equal(clip.frameCount,8,clip.id);
    assert.equal(clip.pivot.x/clip.canvas.w,.5);
-   assert(Math.abs(clip.pivot.y/clip.canvas.h-134/144)<1e-12);
+   // 智卓的正面卸力格在鞋底下方留出瓶底空间，足点仍与同向行走完全一致。
+   if(clip.id==='hero_zhizhuo_down_attack'){
+    assert.equal(clip.canvas.h,192);
+    assert.deepEqual(clip.pivot,byId.get('hero_zhizhuo_down_idle').pivot);
+   }else if(clip.mapping==='songlei'){
+    assert.deepEqual(clip.canvas,{w:342,h:252});
+    assert.deepEqual(clip.pivot,{x:171,y:234});
+    assert.deepEqual(clip.pivot,byId.get(clip.restFrame).pivot);
+   }else assert(Math.abs(clip.pivot.y/clip.canvas.h-134/144)<1e-12);
   }
   if(clip.stridePixels===undefined)continue;
   if(a.category==='enemies') { const d=defs[clip.mapping];assert(Math.abs(clip.stridePixels/clip.canvas.w-d.stride/d.canvas)<1e-12);continue; }
   assert.equal(clip.frameCount,clip.frameIds.length,clip.id);
   assert(clip.stridePixels>0&&clip.stridePixels<clip.canvas.w,clip.id);
  }
- const portraits=recipe.assets.filter(a=>a.id.startsWith('portrait_hd_'));assert.equal(portraits.length,4);
- for(const a of portraits){assert.equal(a.width,384);assert(!a.provenance.runtimeScale);assert(a.id==='portrait_hd_elder_down_idle'||byId.has(a.id.slice('portrait_'.length)));}
  const {frames}=require('../../../res/atlases/frames.json');
  const heroPortraits=recipe.assets.filter(a=>a.mapping==='hero_full_portraits');
- assert.equal(heroPortraits.length,9);
+ assert.equal(heroPortraits.length,12);
  assert.equal(new Set(heroPortraits.map(a=>frames[a.id].page)).size,heroPortraits.length);
  for(const a of heroPortraits){
   const {master,masterHash,masterRect}=a.provenance;
@@ -306,24 +325,26 @@ test('enemy textures retain their sampling budget and ship without accessories',
 test('actor texture budgets preserve normalized pivots, animation cadence and standalone portraits',()=>{
  const packed=require('../../../res/atlases/frames.json').frames;
  const clips=new Map(require('../../../res/animations.json').animations.map(clip=>[clip.id,clip]));
- for(const [id,width] of [['hd_blue_down_0',144],['hd_red_right_1',144],['hd_baby_idle_1',120],['hd_elder_chair',144],['portrait_hd_blue_down_idle',320]]){
+ for(const [id,width] of [['hd_blue_down_idle',64],['hd_red_down_idle',85],['hd_baby_idle_1',69],['hd_elder_chair',72],['hd_elite_male_up_idle',144]]){
   const source=recipe.assets.find(asset=>asset.id===id),frame=packed[id];
   assert.equal(frame.sourceSize.w,width,id);
-  if(id.startsWith('portrait_')) assert(width<source.width,id);
-  else assert.equal(width,source.provenance.normalizedCanvas.width*1.5,id);
   assert(Math.abs(frame.pivot.x/width-source.pivot.x/source.width)<1e-12,id);
   assert(Math.abs(frame.pivot.y/frame.sourceSize.h-source.pivot.y/source.height)<1e-12,id);
  }
- const heroWidths={zhizhuo:119,delivery:119,songlei:126,zhaoliang:117,ernan:200,zhaiyi:190,erbai:220,xuchao:165,telang:165,mingbo:160};
+ // 宋磊整帧 152×112，所有方向共用 96 像素的站姿，侧向出拳不缩小人物。
+ const heroWidths={zhizhuo:119,delivery:119,songlei:152,zhaoliang:117,ernan:200,zhaiyi:190,erbai:220,xuchao:165,telang:165,mingbo:160};
  for(const source of recipe.assets){
   const actor=/^hero_([a-z]+)_/.exec(source.id)?.[1];
   if(!source.runtime||!heroWidths[actor])continue;
-  // 智卓横持双瓶的旋转画布由 240 等比采样到 170，侧身瓶底也要留出透明边。
-  const spin=source.id.startsWith('hero_zhizhuo_spin_');
-  const frame=packed[source.id],width=spin?170:heroWidths[actor];
-  if(spin){
+  // 双瓶旋转和侧向单瓶挥击共用宽画布，正面卸力也要保留瓶底以下的透明边。
+  const wide=/^hero_zhizhuo_(spin_|right_attack_)/.test(source.id);
+  const frame=packed[source.id],width=wide?170:heroWidths[actor];
+  if(actor==='zhizhuo'||actor==='songlei'){
    const visibleWidth=frame.rect[frame.rotated?'h':'w'];
+   const visibleHeight=frame.rect[frame.rotated?'w':'h'];
    assert(frame.trimOffset.x>0&&frame.trimOffset.x+visibleWidth<frame.sourceSize.w,source.id);
+   assert(frame.trimOffset.y>0&&frame.trimOffset.y+visibleHeight<frame.sourceSize.h,source.id);
+   assert.equal(frame.groundContact.y,packed['hero_'+actor+'_down_idle'].groundContact.y,source.id);
   }
   assert.equal(frame.sourceSize.w,width,source.id);
   assert.equal(frame.sourceSize.h*source.width,source.height*width,source.id);
@@ -337,21 +358,37 @@ test('actor texture budgets preserve normalized pivots, animation cadence and st
    assert.equal(frame.standingWidthRatio!==undefined,source.width!==width,source.id);
   }
  }
- for(const original of recipe.animations.animations.filter(clip=>clip.id.startsWith('villager_')||clip.id.startsWith('hero_'))){
+ for(const original of recipe.animations.animations.filter(clip=>clip.id.startsWith('hero_'))){
   const next=clips.get(original.id);
   assert.deepEqual(next.frameIds,original.frameIds);
   assert.equal(next.fps,original.fps);
   if(next.id.includes('_walk')&&!/^hero_(ernan|erbai|zhaiyi|xuchao|telang)_/.test(next.id)){
    const uniqueIds=new Set(next.frameIds);
    assert(uniqueIds.size>=4,next.id);
-   const hashes=Array.from(uniqueIds,id=>recipe.assets.find(a=>a.id===id).provenance.outputHash);
+   const hashes=Array.from(uniqueIds,id=>sha(recipe.assets.find(a=>a.id===id).path));
    assert.equal(new Set(hashes).size,uniqueIds.size,next.id);
   }
   if(original.stridePixels!==undefined)
    assert(Math.abs(next.stridePixels/next.canvas.w-original.stridePixels/original.canvas.w)<1e-12,original.id);
  }
- for(const quality of ['elite','hero','legendary']){
-  const {rect}=packed['fx_quality_'+quality];
-  assert(Math.abs(rect.w-rect.h)<=1);
+ const {rect}=packed.fx_caodazhuang_ring;
+ assert(Math.abs(rect.w-rect.h)<=1);
+});
+
+test('the trial and developer HUD can paint the tools shortcut without a factory atlas', () => {
+ const { drawUiGlyph } = require(path.join(process.env.DAIDAI_TEST_BUILD, 'view/UiGlyphs.js'));
+ const hud = fs.readFileSync(path.resolve(__dirname, '../src/view/GameHud.ts'), 'utf8');
+ const tool = hud.match(/side, "(icon_\w+)", "system", \(\) => this\.panels\.open\(\{ type: "testTools" \}\)/);
+ assert(tool);
+ const before = global.Laya, shapes = [];
+ class Sprite {
+  graphics = { drawCircle: () => shapes.push('circle'), drawPoly: () => shapes.push('poly'), drawLines: () => shapes.push('lines') };
+  scale() {}
+  addChild() {}
  }
+ try {
+  global.Laya = { Sprite };
+  assert.equal(drawUiGlyph(new Sprite(), tool[1], 48, 48), true);
+  assert(shapes.length > 0);
+ } finally { global.Laya = before; }
 });

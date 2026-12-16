@@ -15,7 +15,7 @@ import type { HeroTour } from "./HeroTeam";
 import { appearanceSeed } from "./EnemySeed";
 import { enemyPower } from "./Growth";
 import { waveDifficulty } from "./WaveDifficulty";
-import { walkDirection, type WalkDirection } from "../view/VillagerAppearance";
+import { walkDirection, type WalkDirection } from "../view/WalkDirection";
 
 type Phase = "sortie" | "returning" | "resting";
 export type ZhaiyiHit = { type: "zhaiyiHit"; at: RoadPoint; hurt: Enemy[]; tick: number; direction: WalkDirection; weakened: boolean };
@@ -50,6 +50,7 @@ export function effectiveEnemyMaxHp(enemy: Enemy, tick: number) {
 export class ZhaiyiSortie {
     teamBoost?: HeroAttackBoostSource;
     fieldMoveScale = 1;
+    walkDistance = 0;
     private attackBoost: HeroAttackBoost = BASE_HERO_COMBAT;
     readonly position: RoadPoint = { ...HERO.restPoint };
     direction: WalkDirection = "UP";
@@ -82,9 +83,6 @@ export class ZhaiyiSortie {
     }
 
     get ready() { return this.started; }
-    get atGate() {
-        return this.ready && this.phase !== "resting" && Math.abs(this.position.y - HERO.gateY) <= HERO.gateTriggerDistance;
-    }
     private fieldAura = true;
     get auraActive() { return !this.auraSuppressed && this.fieldAura && this.ready && this.phase !== "resting" && this.position.y <= this.road.endY; }
     get auraBoosted() { return this.auraTick < this.auraBoostedUntil; }
@@ -248,6 +246,7 @@ export class ZhaiyiSortie {
             const { left, right } = this.road.roadFootprintBounds(this.position.y, FOOTPRINT);
             this.position.x = Math.max(left, Math.min(right, this.position.x));
         }
+        this.walkDistance += Math.hypot(this.position.x - before.x, this.position.y - before.y);
         this.direction = walkDirection(this.position.x - before.x, this.position.y - before.y, this.direction);
         this.motion = "walk";
         return reached;

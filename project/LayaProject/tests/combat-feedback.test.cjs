@@ -7,10 +7,9 @@ const {GameSession}=require(path.join(build,'game/GameSession'));
 const {SaveStore}=require(path.join(build,'storage/SaveStore'));
 const {CombatPresentation}=require(path.join(build,'view/CombatPresentation'));
 const {ProjectileMotion,PROJECTILE_STYLE}=require(path.join(build,'view/ProjectileMotion'));
-const {LoggingFeedback}=require(path.join(build,'view/LoggingFeedback'));
 const {FEEDBACK,TOWER_IMPACT}=require(path.join(build,'view/config/FeedbackConfig'));
 const {RULE,PADS,TOWERS}=require(path.join(build,'game/GameConfig'));
-function battle(kind='ARROW', tasks) {const s=createGame(7);applyCommand(s,{type:'NIGHT'});const b=new BattleSimulation(s,tasks);b.patrol=null; b.base.towers.forEach((t,i)=>{t.kind=i===0?kind:null;t.operator=i===0?s.people[1].id:null;});b.cursor=b.base.wave.entries.length;return b;}
+function battle(kind='ARROW', tasks) {const s=createGame(7);applyCommand(s,{type:'NIGHT'});const b=new BattleSimulation(s,tasks);b.patrol=null; b.base.towers.forEach((t,i)=>{t.kind=i===0?kind:null;});b.cursor=b.base.wave.entries.length;return b;}
 function enemy(seq,hp=1000,progress=200){return {seq,kind:'enemy_raider',appearanceSeed:87,progress,hp,speed:0,slow:0,slowTicks:0, walkDistance: 0,born:0,summoned:0};}
 // Pick an actual close pair so damage and frost tests do not depend on how a particular sequence is distributed.
 function nearbyEnemy(target,kind) {
@@ -34,14 +33,14 @@ test('hero contact follows the actual target direction, survives a lethal strike
  f.advance(FEEDBACK.heroRecoil.peakSeconds);
  const recoil=f.heroImpact(alive.seq,2),fatal=f.heroImpact(killed.seq,1);
  assert(recoil.x<0&&recoil.y>0);
- assert(Math.abs(Math.hypot(recoil.x,recoil.y)-FEEDBACK.heroRecoil.pixels)<1e-9);
- assert.equal(fatal.y,FEEDBACK.heroRecoil.pixels);
+ assert(Math.abs(Math.hypot(recoil.x,recoil.y)-FEEDBACK.heroRecoil.commonPixels)<1e-9);
+ assert.equal(fatal.y,FEEDBACK.heroRecoil.commonPixels);
  assert.equal(f.hitShake(alive.seq),0);
  assert.deepEqual(enemyPoint(alive),at);
  assert.deepEqual(enemyPoint(killed),deathAt);
- f.advance(FEEDBACK.heroRecoil.seconds-FEEDBACK.heroRecoil.peakSeconds+.001);
- assert.equal(f.heroImpact(alive.seq,1).x,-0);
- f.advance(TOWER_IMPACT.ARROW.frameCount/TOWER_IMPACT.ARROW.fps);
+ f.advance(FEEDBACK.heroRecoil.seconds-FEEDBACK.heroRecoil.peakSeconds-.001);
+ assert(Math.abs(f.heroImpact(alive.seq,1).x)<.001);
+ f.advance(.002);
  assert.equal(f.heroImpact(alive.seq,1),undefined);
  assert.equal(f.heroImpact(killed.seq,1),undefined);
 });
@@ -132,12 +131,12 @@ test('frost tasks count distinct living slowed targets, including splash, and ex
   assert.deepEqual([...tasks.frost],hp===1?[a.seq]:[a.seq,other.seq]);
  }
 });
-test('multi-step session inbox captures every shot once and no event changes family RNG',()=>{
+test('multi-step session inbox captures every shot once and no event changes world RNG',()=>{
  const store=new SaveStore({read:()=>null,write(){}}),g=new GameSession(store);g.state=createGame(7);applyCommand(g.state,{type:'NIGHT'});g.battle=new BattleSimulation(g.state);
  // 本用例验证事件收件箱，不依赖首波敌人是否已走进调整后的塔位；将静止靶放到各已建塔最近的道路点。
  g.battle.cursor=g.battle.base.wave.entries.length;
  g.battle.enemies=g.battle.base.towers.flatMap((tower,i)=>{
-  if(!tower.kind||!tower.operator)return[];
+  if(!tower.kind)return[];
   let progress=0,nearest=Infinity;for(let at=0;at<PATH_LENGTH;at++){const p=enemyPoint(enemy(100+i,1000,at)),d=Math.hypot(p.x-PADS[i].x,p.y-PADS[i].y);if(d<nearest){nearest=d;progress=at;}}
   return[enemy(100+i,1000,progress)];
  });
@@ -169,16 +168,6 @@ test('defeat cue is deferred to visual contact, coalesces combat deaths and excl
  f.discard(hidden);assert(f.deathPose(3));assert.equal(f.takeDefeatCue(),true);f.discard(hidden);
  f.sync(b,[{type:'gate',enemy:enemy(4,0,PATH_LENGTH)}]);assert.equal(f.takeDefeatCue(),false);
 });
-const chop = id => ({ id, fps: 8, frameIds: ['one', 'two', 'contact', 'release', 'recover'], contactFrame: 2 });
-test('actual chop clips follow their contact metadata, pause and resting do not repeat',()=>{
- for(const clip of [chop('villager_blue_chop_left'),chop('villager_red_chop_right')]){const f=new LoggingFeedback();f.sample('a',clip,0,'tree:a');f.sample('a',clip,.5,'tree:a');f.advance(.04);assert.notEqual(f.rotation('tree:a'),0);f.advance(1);f.sample('a',clip,.5,'tree:a');f.advance(0);assert.equal(f.rotation('tree:a'),0);f.sample('a',null,1.2,'tree:a');f.advance(.1);assert.equal(f.rotation('tree:a'),0);}
-});
-test('only the struck tree sways and a new target cannot inherit the previous strike phase',()=>{
- const f=new LoggingFeedback(),clip=chop('villager_blue_chop_left');f.sample('a',clip,0,'oak');f.sample('a',clip,.5,'oak');f.advance(.04);
- const old=f.rotation('oak');assert.notEqual(old,0);assert.equal(f.rotation('pine'),0);f.advance(0);assert.equal(f.rotation('oak'),old);
- f.sample('a',clip,5,'pine');assert.equal(f.rotation('pine'),0);f.sample('a',clip,5.8,'pine');f.advance(.04);assert.notEqual(f.rotation('pine'),0);
- f.advance(1);assert.equal(f.rotation('oak'),0);assert.equal(f.rotation('pine'),0);
-});
 test('bell availability shares pause, saved commit and battle outcome conditions',()=>{
- const g=new GameSession(new SaveStore({read:()=>null,write(){}}));g.state=createGame(7);applyCommand(g.state,{type:'NIGHT'});g.battle=new BattleSimulation(g.state);assert(g.canRingBell);for(const reason of ['ASSETS','CHOICE','BACKGROUND','SAVE_PENDING','USER']){g.pause(reason);assert(!g.canRingBell);g.resume(reason);}g.bell();assert(!g.canRingBell);
+ const g=new GameSession(new SaveStore({read:()=>null,write(){}}));g.state=createGame(7);require(path.join(process.env.DAIDAI_TEST_BUILD,'game/TestTools')).prepareTestOpening(g.state);applyCommand(g.state,{type:'NIGHT'});g.battle=new BattleSimulation(g.state);assert(g.canRingBell);for(const reason of ['ASSETS','CHOICE','BACKGROUND','SAVE_PENDING','USER']){g.pause(reason);assert(!g.canRingBell);g.resume(reason);}g.bell();assert(!g.canRingBell);
 });

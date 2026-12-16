@@ -82,13 +82,13 @@ test('cooldown is personal, starts on cast, and an empty road releases the share
     applyCommand(state, { type: 'NIGHT' });
     const combat = new BattleSimulation(state);
     combat.base.wave.entries = [{ tick: ticks(60), kind:'enemy_raider', appearanceSeed:11 }];
-    const before = combat.base.people.length;
+    const before = structuredClone(combat.base.population);
     assert(combat.bell(LAOTANER_TACTIC));
     assert(!combat.bell(DEFAULT_TACTIC));
     const cooldown = tacticCooldownTicks(tacticDefinition(LAOTANER_TACTIC), combat.normalPace);
     assert.equal(combat.cooldownFor(LAOTANER_TACTIC), cooldown);
     while (combat.laotaner) combat.step();
-    assert.equal(combat.base.people.length, before);
+    assert.deepEqual(combat.base.population, before);
     assert.equal(combat.bellTicks,0);
     assert(combat.canCast(DEFAULT_TACTIC));
     assert(!combat.canCast(LAOTANER_TACTIC));
@@ -106,7 +106,7 @@ test('a real collision can finish the wave, owns the kill once and uses the yell
     const combat = new BattleSimulation(state, tasks);
     combat.patrol = null;
     combat.base.wave.entries = [];
-    combat.base.towers.forEach(tower => tower.operator = null);
+    combat.base.towers.forEach(tower => tower.kind = null);
     combat.spawn('enemy_raider',340,13,0);
     const enemy = combat.enemies[0];
     Object.assign(enemy,{hp:7,maxHp:100,speed:0,roadVersion:STRAIGHT_ROAD_V7});

@@ -1,6 +1,6 @@
 import { HERO } from "../config/HeroConfig";
 import { ZHOUBO as C, ZHOUBO_ATTACK_REFERENCE, ZHOUBO_DEMON as DEMON, type DemonRules } from "../config/ZhouboHeroConfig";
-import { walkDirection, type WalkDirection } from "../view/VillagerAppearance";
+import { walkDirection, type WalkDirection } from "../view/WalkDirection";
 import type { Enemy } from "./BattleSimulation";
 import type { BattleRoad, RoadPoint } from "./BattleRoad";
 import { zhaoAirborne } from "./DeliverySortie";
@@ -39,6 +39,7 @@ export class ZhouboSortie implements FieldActor {
     burnAt: number | null = null;
     fieldReadyAt = 0;
     fieldMoveScale = 1;
+    walkDistance = 0;
     get fieldSpeed() { return this.baseFieldSpeed * this.fieldMoveScale; }
     direction: WalkDirection = "DOWN";
     motion: "idle" | "walk" | "attack" = "idle";
@@ -71,6 +72,7 @@ export class ZhouboSortie implements FieldActor {
         const rates = this.demonRules.burnPermille;
         return Math.floor(enemy.maxHp * (ENEMIES[enemy.kind].boss ? rates.boss : rates.common) / 1000);
     }
+    canCopyBasic(tick: number) { return this.transformedAt !== null && tick >= this.transformedAt + this.transformTicks; }
     fieldBusy(tick: number) {
         return this.transformedAt === null || tick < this.transformedAt + this.transformTicks ||
             !!this.windup && tick < this.windup.finish;
@@ -168,6 +170,7 @@ export class ZhouboSortie implements FieldActor {
             x = Math.max(left, Math.min(right, x));
         }
         this.direction = walkDirection(x - this.position.x, y - this.position.y, this.direction);
+        this.walkDistance += Math.hypot(x - this.position.x, y - this.position.y);
         Object.assign(this.position, { x, y });
         this.motion = "walk";
     }

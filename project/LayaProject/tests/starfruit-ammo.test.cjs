@@ -68,8 +68,7 @@ test('six towers and split keep all direct hits, share two wheels, deal ten inde
     assert.equal(battle.starfruitWheels.length, 2);
     assert.deepEqual([first.at, second.at], targets.slice(0, 2).map(enemyPoint));
     assert.equal(first.damage, Math.floor((10000 - shots[0].hurt[0].hp) * wheel.damageShare));
-    const operator = battle.base.towers[0].operator;
-    for (const tower of battle.base.towers) tower.operator = null;
+    for (const tower of battle.base.towers) tower.kind = null;
     const before = targets.map(enemy => enemy.hp);
     const beats = [];
     const support = addEnemy(battle, 350, 1);
@@ -77,7 +76,7 @@ test('six towers and split keep all direct hits, share two wheels, deal ten inde
     while (battle.tick <= ending) {
         const tick = battle.tick;
         if (tick === ending) {
-            battle.base.towers[0].operator = operator;
+            battle.base.towers[0].kind = 'STARFRUIT';
             battle.charge[0] = 1;
         }
         battle.step();
@@ -101,7 +100,7 @@ test('six towers and split keep all direct hits, share two wheels, deal ten inde
 test('the projectile reaches the fixed ground point on the landing step and wheel hits use standard flash and defeat', () => {
     const { battle } = fixture();
     const enemy = addEnemy(battle, 425);
-    for (const tower of battle.base.towers.slice(1)) tower.operator = null;
+    for (const tower of battle.base.towers.slice(1)) tower.kind = null;
     battle.base.rng.world = Array.from({ length: 100 }, (_, i) => i + 1)
         .find(seed => qualifies(battle, 0, 0, enemy, seed));
     battle.step();
@@ -111,7 +110,7 @@ test('the projectile reaches the fixed ground point on the landing step and whee
     assert.equal(motion.poses[0].frame, 'fx_tower_starfruit');
     assert.equal(presentation.flashing(enemy.seq), false);
     const [active] = battle.starfruitWheels;
-    battle.base.towers[0].operator = null;
+    battle.base.towers[0].kind = null;
     enemy.progress += 10;
     while (battle.tick <= active.landed) battle.step();
     motion.update(battle, undefined, battle.road.pads, undefined, presentation);

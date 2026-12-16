@@ -3,8 +3,8 @@ const path = require("node:path");
 const { test } = require("node:test");
 const build = process.env.DAIDAI_TEST_BUILD;
 const { GameLayout, villageActorScale } = require(path.join(build, "view/GameLayout"));
-const { COMPACT_VILLAGE } = require(path.join(build, "view/config/HudConfig"));
-const { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity } = require(path.join(build, "view/HeroWorldAppearance"));
+const { COMPACT_VILLAGE, HUD } = require(path.join(build, "view/config/HudConfig"));
+const { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity, projectHeroPoint } = require(path.join(build, "view/HeroWorldAppearance"));
 const { battleActorScale, battleCircleArc, drawBattleCircle, drawBattleGround, projectBattlePoint, unprojectBattlePoint } =
     require(path.join(build, "view/BattleProjection"));
 const { layoutVillage, VillageNavigation } = require(path.join(build, "view/VillageScene"));
@@ -13,7 +13,7 @@ const { rapidProjection, RAPID_ROOF_LIFT } = require(path.join(build, "view/Patr
 const { centeredSixTowerRoad, sixTowerRoad } = require(path.join(build, "game/BattleRoad"));
 const { STRAIGHT_ROAD, SPREAD_STRAIGHT_ENTRY_Y } = require(path.join(build, "config/StraightRoadConfig"));
 const { PATROL } = require(path.join(build, "config/PatrolConfig"));
-const { FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, RESIDENT_ART_DEPTH, GARDEN } =
+const { GARDEN } =
     require(path.join(build, "view/config/VillageSceneConfig"));
 
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-8, `${actual} != ${expected}`);
@@ -114,36 +114,32 @@ test("six tower rows and actors read far to near while earlier layouts keep thei
     assert.equal(battleActorScale(layout(390, 844, false), 198), 1);
 });
 
-test("village actors keep their perspective and the factory doorway remains clear on short screens", () => {
+test("hero perspective and the garden borders remain readable on short screens", () => {
     for (const [width, height] of [[320, 568], [375, 667], [390, 844], [430, 932]]) {
         const screen = layout(width, height);
         near(villageActorScale(screen, screen.gateY - 10), .96 * COMPACT_VILLAGE.actorScale);
         near(villageActorScale(screen, (screen.gateY + screen.footerTop) / 2), COMPACT_VILLAGE.actorScale);
         near(villageActorScale(screen, screen.footerTop + 10), 1.04 * COMPACT_VILLAGE.actorScale);
         assert(screen.footerTop - screen.gateY >= COMPACT_VILLAGE.minimumVillageHeight);
-        const residentFar = villageActorScale(screen, screen.worldY(858), RESIDENT_ART_DEPTH);
-        const residentNear = villageActorScale(screen, screen.worldY(1018), RESIDENT_ART_DEPTH);
-        assert.ok(residentNear / residentFar >= 1.26 && residentNear / residentFar <= 1.28);
-        const { props, stops, landscape, bounds } = layoutVillage(screen, centeredSixTowerRoad);
+        const { props, landscape, bounds, yardDecor } = layoutVillage(screen, centeredSixTowerRoad);
         assert(!props.some(p => p.id === 'building:patrol'));
-        assert(!props.some(p=>p.id===HOUSE_PROP || p.id===HERO_COMMITTEE_PROP));
-        const factory=props.find(p=>p.id===FACTORY_PROP);
-        const h=factory.frame===FACTORY_YARD.lowFrame ? FACTORY_YARD.lowHeight : FACTORY_YARD.height;
-        assert(factory.y-h*factory.displayScale >= screen.gateY+4-1e-8);
-        assert(factory.displayX-factory.size*factory.displayScale/2>=GARDEN.pathRight+48);
-        assert(210*factory.displayScale >= 78, 'visible doorway fits a foreground adult');
-        assert(factory.y+FACTORY_YARD.doorClearance < screen.footerTop-14);
-        near(factory.displayScale,factory.visualScale);
-        near(stops.factoryDoor[0].x, factory.displayX + FACTORY_YARD.doorOffsetX * factory.displayScale);
+        assert.deepEqual(props.filter(p=>p.id.startsWith('building:')).map(p=>p.id), ['building:gate']);
+        assert.deepEqual(yardDecor.filter(p=>p.night).map(p=>p.frame), ['yard_rail','yard_persimmon']);
         const nav = new VillageNavigation(props, landscape, bounds);
-        for (const points of Object.values(stops)) for (const at of points) {
-            assert.ok(nav.walkable(at));
-            assert.deepEqual(nav.route(stops.rest[0], at).at(-1), at);
+        for (const p of yardDecor) {
+            const radius = p.width * p.displayScale / 2;
+            assert(p.x + radius <= 720 && p.x >= radius, p.id);
+            assert(p.west ? p.x + radius < GARDEN.pathLeft : p.x - radius > GARDEN.pathRight, p.id);
+            assert(p.y < screen.footerTop && p.y - p.height * p.displayScale > screen.gateY, p.id);
+            if (p.frame === 'yard_grill') assert(nav.walkable(p), 'garden art has no hidden building collision');
         }
+        assert(!nav.clear({x: 360, y: screen.gateY - 40}, {x: 360, y: screen.gateY + 40}));
+        for (const x of [274, 309, 411, 446])
+            assert(!nav.clear({x, y: screen.gateY - 40}, {x, y: screen.gateY + 40}));
     }
 });
 
-test("daytime stroll and defense use the same foot depth, even while a frame stays on screen", () => {
+test("a cached frame switches from village size to defense size on the first outdoor pose", () => {
     for (const screen of [layout(390, 844), layout(320, 568)]) {
         const body = {};
         // The sprite renderer can keep the first quad until its texture changes.
@@ -152,15 +148,13 @@ test("daytime stroll and defense use the same foot depth, even while a frame sta
             node.frame = frame;
         } };
         const width = 120;
-        for (const y of [960, 830, 813, 806, 786, 759, 540, 300, 540, 759, 813, 830, 960]) {
-            const roaming = heroBodyAppearance(screen, screen.worldY(y));
-            const defending = heroAttachedScale(screen, { x: 360, y });
-            near(roaming.size, defending);
-            if (y < 759) near(roaming.size, battleActorScale(screen, y));
-            if (y >= 830) near(roaming.size, villageActorScale(screen, screen.worldY(y)));
-            applyHeroFrame(art, body, "back", width, roaming.size, false);
-            near(body.quad * body.scaleX, width * defending);
-            near(body.quad * body.scaleY, width * defending);
+        for (const y of [960, 870, 790, 786, 759, 540, 300, 540, 759, 790, 960]) {
+            const foot = y <= 790 ? {x: 360, y} : undefined;
+            const appearance = heroBodyAppearance(screen, screen.worldY(y), foot);
+            const expected = foot ? battleActorScale(screen, y) : villageActorScale(screen, screen.worldY(y));
+            applyHeroFrame(art, body, "back", width, appearance.size, false);
+            near(body.quad * body.scaleX, width * expected);
+            near(body.quad * body.scaleY, width * expected);
         }
         const nearGate = heroAttachedScale(screen, { x: 360, y: 759 });
         for (const frame of ["back", "side", "attack", "side"]) {
@@ -171,30 +165,37 @@ test("daytime stroll and defense use the same foot depth, even while a frame sta
     }
 });
 
-test("gate hides the hero at the threshold and reveals its original outdoor perspective smoothly", () => {
-    for (const screen of [layout(390, 844), layout(375, 667)]) {
+test("the first visible foot is on the road and already uses full outdoor perspective", () => {
+    for (const screen of [layout(390, 844), layout(320, 568)]) {
+        near(heroGateOpacity(screen), 1);
+        for (const x of [315, 360, 405]) {
+            for (const y of [900, 852, 830, 813, 799, 790.01])
+                near(heroGateOpacity(screen, {x, y}), 0);
+            for (const y of [790, 789, 780, 759, 742, 545, 335]) {
+                near(heroGateOpacity(screen, {x, y}), 1);
+                near(heroAttachedScale(screen, {x, y}), battleActorScale(screen, y));
+            }
+        }
+    }
+});
+
+test("the outdoor entrance clears the roof and joins the existing road without a hop", () => {
+    for (const screen of [layout(320, 490), layout(320, 568), layout(390, 844), layout(430, 932)]) {
+        const entry = { x: STRAIGHT_ROAD.center, y: centeredSixTowerRoad.endY };
+        let previous = projectHeroPoint(screen, entry);
+        assert(previous.y < screen.gateY - HUD.gateAction.height);
+        for (let y = entry.y - 1; y >= 300; --y) {
+            const point = { x: entry.x, y };
+            const at = projectHeroPoint(screen, point), ground = projectBattlePoint(screen, point);
+            near(at.x, ground.x);
+            const step = previous.y - at.y;
+            const roadStep = screen.worldY(y + 1) - screen.worldY(y);
+            assert(step >= roadStep / 2 - 1e-6 && step <= roadStep + 1e-6);
+            previous = at;
+        }
+        near(previous.y, screen.worldY(300));
         const standard = screen.forBattlePerspective(false);
-        for (const y of [335, 545, 744]) {
-            const foot = { x: 360, y };
-            const appearance = heroBodyAppearance(screen, screen.worldY(y), foot);
-            near(appearance.multiplier, 1);
-            near(appearance.size, battleActorScale(screen, y));
-            near(heroAttachedScale(screen, foot), appearance.size);
-        }
-        const inside = y => villageActorScale(screen, screen.worldY(y));
-        const size = y => heroAttachedScale(screen, { x: 360, y });
-        const opacity = y => heroGateOpacity(screen, { x: 360, y });
-        near(size(893), inside(893));
-        near(size(830), inside(830));
-        near(size(813), size(830));
-        assert(size(813) < size(786) && size(786) < size(759));
-        assert(Math.abs(size(830.01) - size(829.99)) < .0001);
-        for (const [y, expected] of [[856, 1], [849, .5], [842, 0], [830, 0], [813, 0], [806, .5], [799, 1]]) {
-            near(opacity(y), expected);
-        }
-        near(heroGateOpacity(screen, { x: 405, y: 830 }), 1);
-        near(heroGateOpacity(standard, { x: 360, y: 830 }), 1);
-        near(heroAttachedScale(standard, { x: 360, y: 790 }), 1);
+        assert.deepEqual(projectHeroPoint(standard, entry), projectBattlePoint(standard, entry));
     }
 });
 

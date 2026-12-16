@@ -7,7 +7,6 @@ import { GameState } from "../game/GameState";
 import { tacticRevealed } from "../game/Tactics";
 import { nightVictoryReward } from "../game/VillageQueries";
 import { itemDefinition } from "../config/ShopConfig";
-import { C } from "./UiTheme";
 import { GameHud } from "./GameHud";
 import { FEEDBACK } from "./config/FeedbackConfig";
 import { UiWidgets } from "./UiWidgets";
@@ -95,7 +94,7 @@ export class NightResultPresentation {
         const battle = game.presentationBattle;
         if (!s || game.battle || game.saves.pending || !battle?.outcome || this.shownResults.has(battle) || battle.base.run !== s.run) return;
         const patrolImpact = patrolImpactPlaying || battle.feedback.some(event => event.type === "patrol" || event.type === "deliveryHit" || event.type === "zhaoFall" || event.type === "zhaoHit" || event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "erbaiHit" || event.type === "mingboHit" ||
-            event.type === "handaHit" || event.type === "mengzhaoyiHit" || event.type === "maguochengHit" || event.type === "caodazhuangHit" ||
+            event.type === "handaHit" || event.type === "mengzhaoyiHit" || event.type === "maguochengHit" || event.type === "sibeierHit" || event.type === "caodazhuangHit" ||
             event.type === "laotanerHit" || (event.type === "xuchaoHit" && event.source === "summon"));
         if (battle.outcome === "LOSE") {
             if (s.phase !== "GAME_OVER" || !patrolImpact) return;
@@ -109,7 +108,7 @@ export class NightResultPresentation {
         const reward = nightVictoryReward(battle.base, battle.gate, battle.special?.coins);
         this.shownResults.add(battle);
         const patrol = battle.patrol;
-        this.result = { night: battle.base.day, ...reward,
+        this.result = { night: battle.base.day, ...reward, labor: s.population.notice?.amount,
             patrol: patrol ? { deployments: patrol.deployments, kills: patrol.kills } : undefined };
         this.featureUnlock = SIDE_FEATURES.findIndex(feature => {
             const threshold = FEATURE_WINS[feature.panel];

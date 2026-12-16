@@ -1,5 +1,6 @@
+import { HERO_WALK_CYCLE_DISTANCE } from "./config/WorldArtConfig";
 import { SpriteFrames } from "./SpriteFrames";
-import type { WalkDirection } from "./VillagerAppearance";
+import type { WalkDirection } from "./WalkDirection";
 
 type MappedWalker = {
     x: number; y: number; direction: WalkDirection; walking: boolean;
@@ -9,7 +10,20 @@ type MappedWalker = {
 /** 带表现时钟的角色停步时短暂停在过脚姿势，不改变移动或攻击计时。 */
 const WALK_SETTLE_SECONDS = .10;
 
-/** 按路程选择整帧。英雄显式指定周期时，改用可暂停的表现时钟，避免侧向短步幅加快动画。 */
+/** 沿用英雄逐步位移校验的地图距离精度。连续累加 2.1 后可能略低于整格边界，只在取帧时补偿。 */
+const TRAVEL_TOLERANCE = 1e-8;
+
+/** 守夜读取角色实际走过的路程，不把投影、传送或重绘当成走路。巡村沿用一秒一轮的时钟。 */
+export function heroWalkTravel(actor: { readonly walkDistance: number } | null | undefined) {
+    return actor ? { distance: actor.walkDistance, cycleDistance: HERO_WALK_CYCLE_DISTANCE } : undefined;
+}
+
+/** 车轮按里程逐格滚动，静止和暂停时保留当前帧。 */
+export function heroWheelFrame(distance: number, frames: number) {
+    return Math.floor((distance + TRAVEL_TOLERANCE) / HERO_WALK_CYCLE_DISTANCE * frames) % frames;
+}
+
+/** 显式路程优先于巡村时钟。未设置两者的行人沿用素材步幅。 */
 export class WalkAnimation {
     private walkers = new Map<string, MappedWalker & { phase: number; space: object; clock?: number; stoppedAt?: number }>();
     constructor(private art: SpriteFrames, private readonly cycleSeconds?: number) {}
@@ -33,7 +47,7 @@ export class WalkAnimation {
         const stoppedAt = !at.walking && heroClock !== undefined && previous?.space === space
             ? previous.walking ? heroClock : previous.stoppedAt : undefined;
         const leavingRest = at.walking && heroClock !== undefined && !previous?.walking;
-        const advance = this.cycleSeconds === undefined ? moved / stride :
+        const advance = at.travel || this.cycleSeconds === undefined ? moved / stride :
             at.walking && previous?.walking && previous.space === space && heroClock !== undefined && previous.clock !== undefined
                 ? Math.max(0, heroClock - previous.clock) / this.cycleSeconds : 0;
         const phase = ((((leavingRest ? passingPhase : lastPhase) + advance) % 1) + 1) % 1;
@@ -45,12 +59,9 @@ export class WalkAnimation {
             }
             return clip.restFrame;
         }
-        const sample = Math.round(phase * count);
+        const epsilon = at.travel ? TRAVEL_TOLERANCE / stride : 0;
+        const sample = Math.round((phase + epsilon) * count);
         return clip.frameIds[sample % count];
-    }
-
-    retain(ids: ReadonlySet<string>) {
-        for (const id of this.walkers.keys()) if (!ids.has(id)) this.walkers.delete(id);
     }
 
     reset() {

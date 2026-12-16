@@ -12,7 +12,7 @@ main{padding:18px 4%;display:grid;grid-template-columns:repeat(auto-fit,minmax(m
 <main></main><footer>左图为导入源，右图为游戏使用的散图。点击查看原尺寸。图集按发布前的实际排布定位，微信纹理编码可能带来细微色差。</footer>
 <script>
 const items=/*ART_INDEX*/;
-const names={'terrain':'地图','decorations':'装饰','building-parts':'建筑','characters':'角色','enemies':'怪物','effects':'动效','ui/icons':'图标','ui/buttons':'按钮','ui/panels':'面板','ui':'界面','activity':'活动'};
+const names={'terrain':'地图','decorations':'装饰','building-parts':'建筑','characters':'角色','enemies':'怪物','effects':'动效','ui/icons':'图标','ui/buttons':'按钮','ui/panels':'面板','ui/resident-panel':'村民小院','ui':'界面','activity':'活动'};
 const [prev,next]=document.querySelectorAll('button'),select=document.querySelector('select'),input=document.querySelector('input');
 let page=0;
 for(const v of ['',...new Set(items.map(x=>x[1]))])select.add(new Option(v?names[v]||v:'全部类别',v));

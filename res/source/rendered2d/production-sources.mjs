@@ -1,5 +1,5 @@
 /** 高清制作输入。这里只定义图片裁切/尺寸/共同足点，不定义玩法数值。
- * generated 为原始生成稿；directions/labor 为可编辑 Blender 源离线渲染。
+ * generated 为原始生成稿。合图中的空位一律保留 null，避免后续图标的裁区错位。
  * 坚持真实方向，不通过镜像改变持物手或光源。未选中的 candidate 不发布。
  */
 /** 四个结构档对应既有1/4/8/12级；中间等级在同一主体上增添结构件。 */
@@ -14,17 +14,17 @@ export const componentCells = [
     'wheel', 'lantern', 'grain', 'brace'
 ];
 export const iconCells = [
-    'food', 'wood', 'population', 'build', null, 'logging', 'family', 'heart',
-    'arrow', 'stone', 'slow', null, 'baby', 'view', 'trophy', null
+    'food', 'wood', 'population', 'build', null, 'logging', null, 'heart',
+    'arrow', 'stone', 'slow', null, null, 'view', 'trophy', null
 ];
 /** 战斗杂物原稿为四列三行，按画面顺序切格；右下格留空。 */
 export const battleLootIconCells = [
     'boxers', 'chili', 'bra', 'wig', 'stockings', 'heels', 'leather_pants', 'eye_mask', 'chrysanthemum', 'tissue', 'quail_eggs'
 ];
 export const detailCells = [
-    null, null, null, 'fx_hearts',
-    'emote_happy', 'emote_proud', 'emote_sleepy', 'emote_peaceful',
-    'emote_loving', 'emote_curious', 'deco_pear_pair', 'deco_blossom_ivory'
+    null, null, null, null,
+    null, null, null, null,
+    null, null, 'deco_pear_pair', 'deco_blossom_ivory'
 ];
 /** 明亮田园正式皮肤。实际主体裁框保留2px抗锯齿，排除生成稿远处的透明噪点。
  * 切边单位是高清母图像素；scale仅缩放背景绘制，文字和点击区域保持逻辑尺寸。

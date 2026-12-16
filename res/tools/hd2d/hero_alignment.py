@@ -46,32 +46,18 @@ def align_hero_pose(master, pose, idle, riding=False):
 
 # (idle neck, walking necks), on the 144 px aligned source canvas.
 WALK_NECK_ROWS = {
-    "songlei": {"down":(90, (84,84)), "left":(85, (85,85)), "right":(85, (83,83)), "up":(89, (84,84))},
     "delivery": {"down":(89, (88,85)), "left":(89, (89,89)), "right":(93, (93,93)), "up":(88, (88,88))},
     "zhizhuo": {"down":(102, (102,104,102,104)), "left":(104, (104,104,104,104)),
                 "right":(103, (103,103,103,103)), "up":(102, (98,98,98,98))},
 }
 # Rows below these hip guides retain the original legs, shoes, and foot anchors.
-WALK_HIP_ROWS = {"zhizhuo": 120, "delivery": 113, "songlei": 113}
+WALK_HIP_ROWS = {"zhizhuo": 120, "delivery": 113}
 # Neck drop on the extended stride, in pixels on the 144 px source canvas.
 # Give each landing a small dip while the planted foot stays on its guide.
 WALK_LANDING_DIP = 3
-# Song Lei's idle art shows two batons beside the collar. Within the lower head
-# band, clear those baton tips from the new head so each walking pose supplies its own.
-SONGLEI_HEAD_EDGES = {
-    "down": (84, 53, 97), "left": (82, 53, 111), "right": (82, 32, 95), "up": (84, 49, 96)
-}
 # Foreground weapon pixels already overlap the old head. These polygons cut
 # along the outline and are placed over the replacement head at the same layer.
 WALK_WEAPON_OUTLINES = {
- ("songlei","down",0): ((47,77),(52,77),(54,83),(57,84),(44,84),(44,79)),
- ("songlei","down",1): ((97,78),(103,78),(105,84),(94,84),(95,80)),
- ("songlei","left",0): ((42,79),(47,79),(51,85),(39,85)),
- ("songlei","left",1): ((42,79),(47,79),(51,85),(39,85)),
- ("songlei","right",0): ((95,79),(101,79),(104,83),(93,83)),
- ("songlei","right",1): ((95,79),(101,79),(105,83),(93,83)),
- ("songlei","up",0): ((39,78),(45,78),(48,84),(36,84)),
- ("songlei","up",1): ((95,79),(101,79),(103,84),(91,84)),
  ("zhizhuo","down",0): ((54,94),(58,94),(60,102),(51,102),(52,96)),
  ("zhizhuo","down",2): ((85,94),(89,94),(91,102),(84,102)),
  ("zhizhuo","left",0): ((47,100),(53,100),(55,104),(46,104)),
@@ -81,7 +67,7 @@ WALK_WEAPON_OUTLINES = {
 
 def stabilize_walk_head(pose, idle, hero, direction, step):
     neck, cuts = WALK_NECK_ROWS[hero][direction]
-    # Song Lei and delivery use the idle drawing for the in-between beats.
+    # Delivery uses the idle drawing for the in-between beats.
     # Zhizhuo has separate in-between drawings at steps 1 and 3.
     dip = WALK_LANDING_DIP if hero != "zhizhuo" or step % 2 == 0 else 0
     target = neck + dip
@@ -96,10 +82,6 @@ def stabilize_walk_head(pose, idle, hero, direction, step):
     upper = pose.crop((0, source, width, hips)).resize((width, hips - target), Image.Resampling.LANCZOS)
     body.paste(upper, (0, target))
     head = idle.crop((0, 0, width, neck))
-    if hero == "songlei":
-        start, left, right = SONGLEI_HEAD_EDGES[direction]
-        head.paste(0, (0, start, left, neck))
-        head.paste(0, (right, start, width, neck))
     body.alpha_composite(head, (0, dip))
     outline = WALK_WEAPON_OUTLINES.get((hero,direction,step))
     if outline:

@@ -1,3 +1,4 @@
+const { DEFAULT_TACTIC } = require(`${process.env.DAIDAI_TEST_BUILD}/config/TacticConfig.js`);
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const read = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
@@ -63,10 +64,10 @@ function fixture(state) {
 
 function win(state) {
     applyCommand(state, { type: 'NIGHT' });
-    finishNight(state, state.gate, state.towers.map(tower => tower.operator));
+    finishNight(state, state.gate);
     validateState(state);
-    if (state.choices.length) applyCommand(state, { type: 'CHOOSE', value: 'decline' });
     applyCommand(state, { type: 'FINALIZE' });
+    delete state.population.notice;
 }
 
 test('first combat discovery requires actual entry and a committed result, and survives later generations', () => {
@@ -147,7 +148,7 @@ test('a new village starts hero-free, and the opening draw, combine, and optiona
     applyCommand(s, starter);
     assert.throws(() => applyCommand(s, starter), /状态已更新/);
     assert.deepEqual(s.lastCardDraw, { serial: 1, size: 1, starter: true,
-        entries: [{ id, count: HERO_CARDS.recruitCards, learned: true }, { id: 'spin', count: 1, learned: true }] });
+        entries: [{ id, count: HERO_CARDS.recruitCards, learned: true }, { id: DEFAULT_TACTIC, count: 1, learned: true }, { id: 'spin', count: 1, learned: true }] });
     assert.deepEqual(s.heroCards.living, {});
     assert.deepEqual(s.rng, world);
     applyCommand(s, combine);
@@ -219,7 +220,7 @@ test('winning or losing cannot award cards or advance the shop roll', () => {
         assert.doesNotMatch(s.summary, /获得 .+卡 ×1/);
     }
     applyCommand(s, { type: 'NIGHT' });
-    finishNight(s, 0, s.towers.map(tower => tower.operator));
+    finishNight(s, 0);
     assert.equal(s.phase, 'GAME_OVER');
     assert.deepEqual(s.heroCards, before);
     validateState(s);
@@ -251,7 +252,7 @@ test('victories age active and benched heroes and leftover cards can recruit the
     validateState(s);
 });
 
-test('the same essence can extend an in-village hero beyond three uses while preserving the villager cap', () => {
+test('the same essence can extend an in-village hero beyond three uses and refuses a missing target', () => {
     const s = createGame(64);
     applyCommand(s, starter);
     applyCommand(s, combine);
@@ -263,15 +264,13 @@ test('the same essence can extend an in-village hero beyond three uses while pre
         const extra = game.state.heroCards.living[id].years - before;
         assert(extra >= LIANG_ESSENCE.minNights && extra <= LIANG_ESSENCE.maxNights);
     }
-    const person = game.state.people[0].id;
-    for (let i = 0; i <= LIANG_ESSENCE.maxUses; i++) game.useEssence(person);
-    assert.equal(game.state.people[0].retirementDelayUses, 3);
+    game.useEssence('missing');
     assert.match(game.error, /无法使用/);
-    assert.equal(game.villageItems.backpack().items[LIANG_ESSENCE.id], 1);
+    assert.equal(game.villageItems.backpack().items[LIANG_ESSENCE.id], 4);
     assert.deepEqual(open().state.heroCards, game.state.heroCards);
 });
 
-test('old villages keep heroes, levels and active night behavior until the old night ends', () => {
+test('a retired pre-card payload cannot be written as a current village in either phase', () => {
     const s = createLegacyHeroVillage(52);
     s.completed = s.legacy.bestNight = DELIVERY_HERO.recruitment.waves;
     s.day = s.completed + 1;
@@ -279,20 +278,9 @@ test('old villages keep heroes, levels and active night behavior until the old n
     s.deliveryUnlocked = true;
     s.selectedHeroes = [DELIVERY_HERO.actorId, id];
     s.heroLevels = { [id]: 5 };
-    const day = fixture(s).game;
-    assert.deepEqual(day.state.selectedHeroes, s.selectedHeroes);
-    assert.equal(day.state.heroCards.living[id].stars, 5);
-    assert.equal(day.state.heroCards.starter, false);
-    const prior = structuredClone(s);
-    applyCommand(prior, { type: 'NIGHT' });
-    const night = fixture(prior).game;
-    assert.equal(night.state.heroCards, undefined);
-    assert.deepEqual(night.state.night, prior.night);
-    assert.equal(night.battle.hero.damage, prior.night.heroAttack[id]);
-    finishNight(prior, prior.gate, prior.towers.map(tower => tower.operator));
-    assert.equal(prior.heroCards.living[id].years, HERO_CARDS.startingYears);
-    assert.deepEqual(prior.heroCards.cards, {});
-    validateState(prior);
+    assert.throws(() => fixture(s), /存档缺少当前版本的村庄数据/);
+    applyCommand(s, { type: 'NIGHT' });
+    assert.throws(() => fixture(s), /存档缺少当前版本的村庄数据/);
 });
 
 test('failed or abandoned battles never grant a card or age a hero', () => {
@@ -307,7 +295,7 @@ test('failed or abandoned battles never grant a card or age a hero', () => {
     assert.deepEqual(open().state.heroCards, before);
     const lost = structuredClone(game.state);
     applyCommand(lost, { type: 'NIGHT' });
-    finishNight(lost, 0, lost.towers.map(tower => tower.operator));
+    finishNight(lost, 0);
     assert.equal(lost.phase, 'GAME_OVER');
     assert.deepEqual(lost.heroCards, before);
     validateState(lost);

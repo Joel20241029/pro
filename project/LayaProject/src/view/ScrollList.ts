@@ -1,6 +1,6 @@
 import { C, UI } from "./UiTheme";
 
-/** 手指拖动容器；仅依赖核心 Sprite，名册与家庭使用可见窗口，其他短列表直接挂载。 */
+/** 手指拖动容器；仅依赖核心 Sprite，长列表可使用可见窗口，短列表直接挂载。 */
 export class ScrollList extends Laya.Sprite {
     readonly content = new Laya.Sprite();
     readonly clipRoot = new Laya.Sprite();
@@ -44,8 +44,8 @@ export class ScrollList extends Laya.Sprite {
         if (!this.rowVisible(top, height))
             this.setOffset(top < this.offset ? top : top + height - this.height);
     }
-    /** 名册/家庭可超过百人，只挂载可见窗口前后各一行；数据和排序快照仍保留全部条目。
-     * 行离开窗口销毁其事件绑定，重新进入按固定索引绘制，避免回收节点持有上一人的回调。
+    /** 长列表只挂载可见窗口前后各一行；数据和排序快照仍保留全部条目。
+     * 行离开窗口销毁其事件绑定，重新进入按固定索引绘制，避免回收节点持有旧条目的回调。
      */
     setVirtualRows(count: number, step: number, draw: (index: number, row: Laya.Sprite) => void) {
         this.virtualRows = { count, step, draw };

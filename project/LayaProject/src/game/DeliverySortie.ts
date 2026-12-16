@@ -1,5 +1,5 @@
 import { boostedHeroDamage, BASE_HERO_COMBAT, type HeroAttackBoost, type HeroAttackBoostSource } from "./HeroDance";
-import { walkDirection } from "../view/VillagerAppearance";
+import { walkDirection } from "../view/WalkDirection";
 import type { FieldContact, FieldOrder } from "./HeroScheduler";
 import { HERO_TUNING, ZHAO, ZHAO_SLOW_RETURN, ZHAO_OUTLET_RETURN, type ZhaoReturnMode } from "../config/ZhaoHeroConfig";
 import { heroBaseDamage } from "../config/HeroTeamConfig";
@@ -103,6 +103,7 @@ export function deliveryRecruitmentReason(state: GameState) {
 }
 
 export class DeliverySortie {
+    basicOnly = false;
     teamBoost?: HeroAttackBoostSource;
     fieldMoveScale = 1;
     private attackBoost: HeroAttackBoost = BASE_HERO_COMBAT;
@@ -179,11 +180,6 @@ export class DeliverySortie {
         return this.phase === "fighting" || this.roaming && this.phase === "ridingOut" && !this.chosen;
     }
 
-    get atGate() {
-        return this.ready && this.phase !== "resting" && Math.abs(this.position.y - HERO.gateY) <= HERO.gateTriggerDistance &&
-            (!this.roaming || Math.abs(this.position.x - turn.x) <= P.gateHalfWidth);
-    }
-
     private enter(phase: Phase, tick: number) {
         this.phase = phase;
         this.phaseAt = tick;
@@ -245,7 +241,6 @@ export class DeliverySortie {
                 this.walking = false;
                 if (this.position.x !== order.at.x || this.position.y !== order.at.y) {
                     this.move(order.at, riding || this.gravity ? P.rideSpeed : P.walkSpeed, order.steady);
-                    this.walkDistance += Math.hypot(this.position.x - before.x, this.position.y - before.y);
                     this.walking = true;
                     return null;
                 }
@@ -423,7 +418,7 @@ export class DeliverySortie {
             const boss = ENEMIES[enemy.kind].boss;
             const chance = this.skillClock ? boss ? skill.bossChance : skill.chance : tuned?.liftChance ?? ZHAO.lift.chancePercent;
             const fallRatio = tuned?.fallRatio ?? ZHAO.lift.fallRatio;
-            const lift = enemy.hp > 0 && (!(action || this.skillClock) || !zhaoAirborne(enemy, tick)) &&
+            const lift = !this.basicOnly && enemy.hp > 0 && (!(action || this.skillClock) || !zhaoAirborne(enemy, tick)) &&
                 (!this.skillClock || !boss || tick >= (enemy.hardControlReadyAt ?? 0)) &&
                 appearanceSeed(ZHAO_LIFT_SEED, enemy.appearanceSeed, enemy.seq, tick) % 100 < chance;
             if (lift) this.liftEnemy(enemy, tick, fallRatio, damage);
@@ -449,10 +444,10 @@ export class DeliverySortie {
             target, distance: Math.hypot(target.at.x - flight.at.x, target.at.y - flight.at.y)
         }));
         const skill = HERO_SKILLS.delivery;
-        const liveContact = !this.deliveryExpress && this.skillClock && tick >= this.rushReadyAt
+        const liveContact = !this.basicOnly && !this.deliveryExpress && this.skillClock && tick >= this.rushReadyAt
             ? near.find(entry => entry.distance <= this.rules.radius * boost.range)?.target.enemy : undefined;
         const legacyRush = liveContact && appearanceSeed(DELIVERY_RUSH_SEED, liveContact.appearanceSeed, liveContact.seq, tick) % 100 < skill.chance;
-        const rush = this.deliveryExpress || legacyRush;
+        const rush = !this.basicOnly && this.deliveryExpress || legacyRush;
         if (legacyRush) this.rushReadyAt = tick + this.skillClock!(skill.cooldown);
         const baseRadius = this.rules.radius * boost.range;
         const radius = legacyRush ? baseRadius * (100 + skill.radiusBonus) / 100 : baseRadius;
@@ -533,7 +528,6 @@ export class DeliverySortie {
             : this.followRoad(y, this.side, P.walkSpeed);
         const distance = Math.hypot(this.position.x - x, this.position.y - before);
         this.walking = distance > 0;
-        this.walkDistance += distance;
         return reached && (!returningToBike || this.position.x === this.parked.x);
     }
 
@@ -551,6 +545,8 @@ export class DeliverySortie {
     private move(goal: RoadPoint, speed: number, steady = false) {
         const dx = goal.x - this.position.x, dy = goal.y - this.position.y, distance = Math.hypot(dx, dy);
         const step = (this.uniformWalkSpeed ?? speed * this.movement) * RULE.step * this.fieldMoveScale;
+        // 步行和骑行共用位移入口，只记录本步实际路程，到达目标时不多转一格。
+        this.walkDistance += Math.min(distance, step);
         if (steady) this.direction = walkDirection(dx, dy, this.direction);
         else this.face(dx, dy);
         if (distance <= step) {

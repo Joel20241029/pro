@@ -11,9 +11,8 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 
 HERE = Path(__file__).resolve().parent
-ROLES = ('blue','straw','red','jade','elite_male','elite_female','elder','child','baby','zhizhuo','delivery','songlei')
 DIRECTIONS = ('down','left','right','up')
-HEROES = ('zhizhuo','delivery','songlei')
+HEROES = ('zhizhuo','delivery')
 PATROL_SKINS = {'patrol':'patrol_walk', 'patrol_shuffle':'patrol_walk_shuffle', 'patrol_waddle':'patrol_walk_waddle'}
 PATROL_SOURCE = 'source/rendered2d/production/cartoon-v1/masters/simple/patrol-idle.png'
 INK = '#482a1b'
@@ -27,11 +26,8 @@ ANATOMICAL_SIDES = {'up':(0,1),'down':(1,0),'left':(1,0),'right':(0,1)}
 # Shoulder height, profile reach behind centre, sleeve and trim sampled from the
 # four-view costume plates. The same measurements are used at rest and in motion.
 ARM_STYLE = {
-    'blue':(.643,.032,'#3377b2','#f6e7bf'), 'straw':(.626,.045,'#efad27','#f9e6bc'),
-    'red':(.632,.064,'#b7392b','#f3e1c1'), 'jade':(.633,.042,'#6ead89','#f6e9c8'),
-    'elite_male':(.629,.055,'#965634','#efdbb4'), 'elite_female':(.628,.059,'#915a78','#ead7b9'),
-    'child':(.629,.066,'#c97139','#f3d9b0'), 'zhizhuo':(.630,.101,'#ad4930','#edce9d'),
-    'delivery':(.643,.077,'#2367a9','#263c62'), 'songlei':(.640,.069,'#eee0c4','#e3cdb0'),
+    'zhizhuo':(.630,.101,'#ad4930','#edce9d'),
+    'delivery':(.643,.077,'#2367a9','#263c62'),
     'patrol':(.616,.0,'#ffe6ac','#e8ba83'), 'patrol_shuffle':(.609,.0,'#4d9a91','#f1d9a8'),
     'patrol_waddle':(.624,.0,'#d96953','#f5e1ad'),
 }
@@ -45,21 +41,16 @@ PROFILE_SWING_FOOT_CLEARANCE = .061
 # Keep the carried object readable when its silhouette crosses the coat.
 PROFILE_WALK_PROP_SCALE = 1.18
 # Complete seated and mounted cels pivot at the existing chair/tyre contact.
-SEATED_ROCK_ANGLES = (0.,2.12,3.,2.12,0.,-2.12,-3.,-2.12)
 RIDE_TILT_ANGLES = (0.,1.45,0.,-1.45)
 # Scheme follows the existing garments in the approved paintings. Leg layers are attached below the unchanged shorts/coat.
 COLORS = {
-    'blue':('#223648','#f2d49b','#7e5034'), 'straw':('#6c442a','#f7d299','#805133'),
-    'red':('#eed2a5','#fad5ae','#815433'), 'jade':('#3e5638','#f4d3ab','#795236'),
-    'elite_male':('#e67c91','#f4be93','#8e5838'), 'elite_female':('#6f375a','#f1c49a','#78492b'),
-    'child':('#a73b29','#f8c194','#834d30'), 'zhizhuo':('#e84527','#f3b58a','#79472f'),
-    'delivery':('#155baf','#155baf','#41403b'), 'songlei':('#e895a4','#f0c197','#276954'),
+    'zhizhuo':('#e84527','#f3b58a','#79472f'),
+    'delivery':('#155baf','#155baf','#41403b'),
     'patrol':('#f3bf86','#f3bf86','#74462a'), 'patrol_shuffle':('#efbd87','#efbd87','#74462a'),
     'patrol_waddle':('#f3bf96','#f3bf96','#74462a'),
 }
 # The top of the sock/ankle after the garment hem, measured as a fraction of the full drawing height.
-ANKLE = {'blue':.855,'straw':.861,'red':.858,'jade':.858,'elite_male':.857,'elite_female':.865,'child':.858,
-         'zhizhuo':.832,'delivery':.866,'songlei':.868,
+ANKLE = {'zhizhuo':.832,'delivery':.866,
          'patrol':.864,'patrol_shuffle':.872,'patrol_waddle':.877}
 
 
@@ -97,14 +88,13 @@ def no_background(cell, chroma):
 def load_plates(masters):
     front = Image.open(masters/'front.png')
     poses = {}
-    for idx, role in enumerate(ROLES):
+    # Row three of the shared front plate contains heroes in columns 2 and 3.
+    for idx, role in enumerate(HEROES, start=9):
         col,row=idx%4,idx//4
         x0,x1=(0,362,724,1086,1448)[col:col+2]
         top,bottom = [(9,314),(367,663),(718,1009)][row]
         poses[role,'down']=no_background(front.crop((x0+8,top,x1-8,bottom)),False)
     for name, roles, xedges, yedges in [
-        ('villagers',ROLES[:4],(0,455,842,1312),(0,305,604,890,1199)),
-        ('residents',('elite_male','elite_female','child'),(0,520,905,1448),(0,357,711,1086)),
         ('heroes',HEROES,(0,480,920,1448),(0,351,709,1086))]:
         board=Image.open(masters/(name+'.png'))
         for i,role in enumerate(roles):
@@ -199,7 +189,7 @@ class Body:
             # Register this one view on the blue jacket's central zipper.
             self.center-=self.h*.052
         self.ground=self.margin+self.h
-        if role in ('elder','baby'):
+        if role == 'scooter':
             return
         hem=round(self.h*ANKLE[role]); self.hem=hem
         self.upper=art.copy(); self.upper.paste(0,(0,hem,self.w,self.h))
@@ -208,8 +198,7 @@ class Body:
             # In the side paintings the far shoe peeks out on the toe side.
             # Isolate the near shoe before posing either leg so that peek is never duplicated.
             pixels, (x,y)=crop_mask(art,(0,round(self.h*.904),self.w,self.h))
-            reveal={'blue':.055,'straw':.06,'red':.125,'jade':.045,'elite_male':.16,
-                    'elite_female':.185,'child':.19,'zhizhuo':.18,'delivery':.19,'songlei':.215}[role]
+            reveal={'zhizhuo':.18,'delivery':.19}[role]
             edge=max(1,round(pixels.width*reveal))
             pixels=pixels.crop((edge if self.sign<0 else 0,0,pixels.width if self.sign<0 else pixels.width-edge,pixels.height))
             pixels=finish_shoe_contour(pixels,facing)
@@ -253,21 +242,13 @@ class Body:
             color=Image.new('RGBA',self.art.size,sleeve)
             cover=ImageChops.multiply(stitch,self.upper.getchannel('A'))
             torso=Image.composite(color,self.upper,cover)
-            edge=.168 if self.role in ('straw','elite_male','zhizhuo') else .139
+            edge=.168 if self.role=='zhizhuo' else .139
             rear=0 if self.sign>0 else w-1
             seam=[(u(-edge*.82),h*(shoulder-.024)),(u(-edge),h*.712),
                   (u(-edge),h*.806),(u(-edge*.89),h*.845)]
             contour.polygon([(rear,h*(shoulder-.024)),*seam,(rear,h*.845)],fill=0)
             detail=blank(self.art.size)
             ink=ImageDraw.Draw(detail)
-            # Restore garment details where the original sleeve covered them.
-            # These marks stay on the torso in every pose.
-            if self.role=='straw':
-                belt=[(u(-edge),h*.725),(u(.083),h*.736),(u(.083),h*.781),(u(-edge),h*.770)]
-                ink.polygon(belt,fill='#784120',outline='#532a15',width=max(2,round(h*.008)))
-                ink.line([(u(-edge),h*.734),(u(.080),h*.744)],fill='#b16e40',width=max(2,round(h*.007)))
-            if self.role in ('blue','jade'):
-                ink.line([(u(-edge),h*.797),(u(.068),h*.809)],fill='#f5e7c5',width=max(2,round(h*.012)))
             ink.line(seam,fill=INK,width=max(2,round(h*.010)),joint='curve')
             detail.putalpha(ImageChops.multiply(detail.getchannel('A'),torso.getchannel('A')))
             torso.alpha_composite(detail)
@@ -275,9 +256,8 @@ class Body:
             torso=self.upper.copy()
             # Preserve the shoulder slope and the full lower garment. Trim at
             # the inner sleeve seam so the articulated arms tuck underneath.
-            wide=self.role in ('straw','elite_male')
             for side in (-1,1):
-                x=lambda v:c+side*h*(v+(.023 if wide else 0))
+                x=lambda v:c+side*h*v
                 outside=0 if side<0 else w-1
                 if self.role=='delivery':
                     # The front sheet shows a hand and a bag against the
@@ -293,12 +273,10 @@ class Body:
                                      (x(.152),h*.626),(x(.155),h*.726),
                                      (x(.179),h*.766),(outside,h*.766)],fill=0)
                     continue
-                edge_start=.619 if self.role=='elite_female' else .599
+                edge_start=.599
                 contour.polygon([(outside,h*edge_start),(x(.133),h*edge_start),
                                  (x(.154),h*.659),(x(.173),h*.754),
                                  (x(.187),h*.843),(outside,h*.843)],fill=0)
-                if self.role=='songlei':
-                    contour.rectangle((min(outside,x(.249)),h*.505,max(outside,x(.249)),h*.599),fill=0)
         torso.putalpha(ImageChops.multiply(torso.getchannel('A'),bounds))
         return torso
 
@@ -362,7 +340,7 @@ class Body:
         for slot,side in enumerate(ANATOMICAL_SIDES[self.facing]):
             near=not self.profile or slot==1
             pulse=0 if phase is None else -math.cos((phase+side*.5)*math.tau)
-            carries=self.role in ('zhizhuo','songlei') or (self.role=='delivery' and side==0)
+            carries=self.role=='zhizhuo' or (self.role=='delivery' and side==0)
             profile_walk=self.profile and phase is not None
             if self.profile:
                 outward=self.sign
@@ -381,10 +359,9 @@ class Body:
                 bend=-outward*h*.015
             else:
                 outward=2*slot-1
-                broad=.022 if self.role in ('straw','elite_male') else 0
                 support=.115 if self.role=='delivery' else .137
-                root=(c+outward*h*(support+broad),m+h*shoulder+bob)
-                hand=(c+outward*h*(.221+broad-.010*abs(pulse)),
+                root=(c+outward*h*support,m+h*shoulder+bob)
+                hand=(c+outward*h*(.221-.010*abs(pulse)),
                       m+h*(.794+(.036 if self.facing=='down' else -.031)*pulse)+bob)
                 bend=outward*h*.013
             prop_pitch=outward*(24-pulse*13)
@@ -511,9 +488,6 @@ class Body:
                 (.116,-.114,.022,.016,67),
                 (.018,-.035,.004,.003,24),
             ][i]
-            if self.role=='songlei':
-                angle+=18
-                rise-=.017
             lead=1 if i in (0,1) else 0
         side=self.sign if self.profile else 2*ANATOMICAL_SIDES[self.facing].index(lead)-1
         if not self.profile:
@@ -550,25 +524,16 @@ def define_frames(recipe,old):
     for a in recipe['assets']:
         key=a['id']; frame=old.get(key)
         if not a['runtime'] or not frame: continue
-        m=re.fullmatch(r'(portrait_)?hd_(blue|straw|red|jade|elite_male|elite_female|child)_(down|left|right|up)_(idle|\d+)',key)
-        h=re.fullmatch(r'hero_(zhizhuo|delivery|songlei)_(down|left|right|up)_(idle|walk_\d+|attack_\d+|windup|throw|recover|ride)',key)
-        if m:
-            portrait,role,direction,i=m.groups(); actors[key] = (role,direction,'portrait' if portrait else 'idle' if i=='idle' else 'walk',int(i) if i.isdigit() else 0)
-        elif h:
+        h=re.fullmatch(r'hero_(zhizhuo|delivery)_(down|left|right|up)_(idle|walk_\d+|attack_\d+|windup|throw|recover|ride)',key)
+        if h:
             role,direction,action=h.groups(); action,_,raw=action.partition('_'); actors[key]=(role,direction,action,int(raw or 0))
-        elif key in ('zhizhuo_portrait','delivery_portrait','songlei_portrait'):
+        elif key in ('zhizhuo_portrait','delivery_portrait'):
             actors[key]=(key.removesuffix('_portrait'),'down','portrait',0)
-        elif key in ('hd_elder_chair','portrait_hd_elder_down_idle'):
-            actors[key]=('elder','down','portrait' if key.startswith('portrait') else 'idle',0)
-        elif re.fullmatch(r'(portrait_)?hd_baby_idle_[123]',key):
-            actors[key]=('baby','down','portrait' if key.startswith('portrait') else 'breath',int(key[-1])-1)
     for key,(role,direction,action,i) in list(actors.items()):
         if action!='walk' or i!=0:
             continue
         for j in range(1,WALK_FRAMES):
             actors[key[:-1]+str(j)]=(role,direction,'walk',j)
-    for i in (1,2,5,6):
-        actors[f'hd_elder_chair_rock_{i}']=('elder','down','rock',i)
     for direction in ('down','up'):
         for i in (1,3):
             actors[f'hero_delivery_{direction}_ride_{i}']=('delivery',direction,'ride',i)
@@ -606,8 +571,8 @@ def main():
             # normalized pivot and the same painted height for idle and walk.
             frame={'sourceSize':{'w':96,'h':96},'pivot':{'x':48,'y':93}}
         elif frame is None:
-            base='hd_elder_chair' if action=='rock' else key.rsplit('_',1)[0]
-            frame=old[base if action in ('ride','rock') else base+'_0']
+            base=key.rsplit('_',1)[0]
+            frame=old[base if action=='ride' else base+'_0']
         size=tuple(round(frame['sourceSize'][d]*(1 if action=='portrait' else 1.5)) for d in ('w','h'))
         pivot=tuple(frame['pivot'][axis]*(1 if action=='portrait' else 1.5) for axis in ('x','y'))
         # All four directions of a model use the same approved height relative to the existing logical sprite.
@@ -617,7 +582,7 @@ def main():
             raw_contact=(size[0]/2,(size[1]+target)/2-1)
             img=body.neutral()
         elif action=='ride':
-            body=Body(rides[direction],'elder',direction)
+            body=Body(rides[direction],'scooter',direction)
             target=tight_height(frame)*1.5-3
             img=body.neutral().rotate(RIDE_TILT_ANGLES[i],Image.Resampling.BICUBIC,
                                       center=(body.margin+body.center,body.ground))
@@ -628,29 +593,14 @@ def main():
             target=pivot[1]*.90
             img,foot_metrics,arms=body.gait(i if action=='walk' else None)
         else:
-            neutral=(f'hero_{role}_down_idle' if role in HEROES else
-                     {'elder':'hd_elder_chair','baby':'hd_baby_idle_1'}.get(role,f'hd_{role}_down_idle'))
+            neutral=f'hero_{role}_down_idle'
             target=(tight_height(old[neutral])-2)*1.5
             if action=='walk':
                 img,foot_metrics,arms=body.gait(i)
             elif action in ('attack','windup','throw','recover'):
                 img,foot_metrics,arms=body.hero_attack(action,i)
-            elif action=='breath':
-                img=body.neutral()
-                # The enclosed fabric under the chin breathes. Cradle rim, face and feet are untouched.
-                mx,my=body.margin+body.w*.5,body.margin+body.h*.64
-                mask=Image.new('L',body.canvas)
-                ImageDraw.Draw(mask).ellipse((mx-body.w*.25,my-body.h*.08,mx+body.w*.25,my+body.h*.08),fill=255)
-                delta=(2,0,-2)[i]; rising=img.transform(img.size,Image.Transform.AFFINE,(1,0,0,0,1,delta),Image.Resampling.BICUBIC)
-                img=Image.composite(rising,img,mask.filter(ImageFilter.GaussianBlur(2)))
-            elif action=='rock':
-                img=body.neutral().rotate(SEATED_ROCK_ANGLES[i],Image.Resampling.BICUBIC,
-                                          center=(body.margin+body.center,body.ground))
             else:
-                if role in ('elder','baby'):
-                    img=body.neutral()
-                else:
-                    img,foot_metrics,arms=body.gait()
+                img,foot_metrics,arms=body.gait()
         out=render_frame(img,body,raw_contact,size,target)
         out.save(work/'frames'/f'{key}.png',optimize=True)
         records[key]={'role':role,'direction':direction,'action':action,'size':size,'pivot':pivot,

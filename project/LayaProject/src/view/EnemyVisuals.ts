@@ -454,23 +454,15 @@ export class EnemyVisuals {
         this.node.graphics.clear();
         this.body.size(canvas, canvas);
         this.body.graphics.clear();
-        // 固定底层阴影与身体同根，drawTexture 恢复裁边，阴影不参与受击红闪。
-        const shadow = definition.shadow;
+        // 小怪和首领只保留按当前帧绘制的斜影，受击红闪只作用于身体。
         const strength = (1 - heightBand / 16) * (this.art.darkGround ? .5 : 1);
         const foot = definition.foot, texture = this.art.get(frame.body);
         const unit = texture.sourceWidth / canvas;
         castSilhouette(this.node.graphics, texture, foot.x, foot.y, canvas,
             (foot.x - frame.x) * unit, (foot.y - frame.y) * unit, .23 * strength, false, mirror);
-        // 腾空时以原落点为中心收拢，保留各怪物原始接触影尺寸。
-        const shrink = heightBand / 32;
-        this.node.graphics.drawTexture(this.art.get(shadow.frame), shadow.x + shadow.width * WORLD_ART.shadow.centerX * shrink,
-            shadow.y + shadow.height * WORLD_ART.shadow.centerY * shrink,
-            shadow.width * (1 - shrink), shadow.height * (1 - shrink), null, shadow.alpha * strength);
         if (guest?.giant && !heightBand) {
             // 六帧史莱姆每半个步周期压地一次，尘土只画在后层的两侧，随帧缓存，不改变脚点。
-            const ground = this.node.graphics, w = shadow.width;
-            ground.drawTexture(this.art.get(shadow.frame), foot.x - w * .36, foot.y - shadow.height * .35,
-                w * .72, shadow.height * .65, null, .79);
+            const ground = this.node.graphics, w = definition.shadow.width;
             const step = index % 3;
             if (step && definition.frames.length === 6) for (const side of [-1, 1]) {
                 const x = foot.x + side * w * (.39 + .09 * step);

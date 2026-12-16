@@ -1,10 +1,9 @@
 import { paintActorShadow } from "./HeroGroundShadow";
 import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 import { AnchoredTip } from "./AnchoredTip";
-import { SPEECH } from "./config/VillagerSpeechConfig";
-import { PATROL, PATROL_ACTOR_FRAMES, PATROL_SPIN_ACTOR_FRAME, PATROL_SPIN_TWIN } from "../config/PatrolConfig";
+import { SPEECH } from "./config/ActorSpeechConfig";
+import { PATROL, PATROL_SPIN_ACTOR_FRAME } from "../config/PatrolConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
-import { appearanceSeed, APPEARANCE_DOMAIN } from "../game/EnemySeed";
 import type { GameLayout } from "./GameLayout";
 import type { SpriteFrames } from "./SpriteFrames";
 import type { GameSession } from "../game/GameSession";
@@ -17,7 +16,7 @@ import { C } from "./UiTheme";
 
 /** 淡紫儿双人与英雄共用站姿可见高度。城门读数按同一高度预留净空。 */
 export const PATROL_ACTOR_HEIGHT = WORLD_ART.villageActor.standingHeight;
-// 沿用村民气泡高度与字体。长句扩宽，蓄力时在箭头侧面留出阅读空间。
+// 沿用英雄气泡高度与字体。长句扩宽，蓄力时在箭头侧面留出阅读空间。
 const TIPS = { hint: "按住任一人往下拉，松手发射", call: PATROL.spin.name, width: 340, side: 147, callWidth: 194 } as const;
 /** 蓄力的前半弧度内收回旋转站位，避免刚开始拖动时人物横跳。 */
 const SPREAD_BLEND_ANGLE = .5;
@@ -125,7 +124,6 @@ export class PatrolVisuals {
             this.mudDisc.rotation = (angle ?? 0) * .3 * 180 / Math.PI;
             depth.push({ id: plane.name, y: layout.worldY(spin.center.y - PATROL.spin.orbitDepth) - 1, node: plane, ground: true });
         }
-        const sameAppearance = spin?.solo || spin?.fastFlight || battle.base.night?.patrolSpinEntry === PATROL_SPIN_TWIN;
         actors.forEach((unit, i) => {
             const { root, body, shadow, focus } = this.nodes[i];
             root.visible = true;
@@ -134,8 +132,7 @@ export class PatrolVisuals {
             const at = patrolGroundPosition(layout, unit.at, onFoot ? booth : undefined, onFoot ? waitingSpread : 0);
             const scale = battleActorScale(layout, unit.at.y);
             root.scale(scale, scale).pos(at.x, at.y);
-            const seed = appearanceSeed(APPEARANCE_DOMAIN.patrol, battle.base.rng.world, battle.base.day, unit.index);
-            const frame = sameAppearance ? PATROL_SPIN_ACTOR_FRAME : PATROL_ACTOR_FRAMES[seed % PATROL_ACTOR_FRAMES.length];
+            const frame = PATROL_SPIN_ACTOR_FRAME;
             const width = this.art.widthForVisibleHeight(frame, PATROL_ACTOR_HEIGHT);
             this.art.applyFrame(body, frame, width);
             body.pos(0, -("lift" in unit ? (unit.lift as number ?? 0) / scale : 0));
@@ -184,7 +181,7 @@ export class PatrolVisuals {
                 scene.addChild(this.call);
             }
             const bounds = this.callBounds!;
-            // 双人发射时留在地面的村民站在城门正下方，喊话靠外侧，避开耐久和脚下操作条。
+            // 双人发射时留在地面的淡紫儿站在城门正下方，喊话靠外侧，避开耐久和脚下操作条。
             if (spin.countdownEntry && !spin.solo) {
                 const side = first.root.x < PATROL.spin.map.width / 2 ? -1 : 1;
                 bounds.setTo(side * TIPS.side / first.root.scaleX, -PATROL_ACTOR_HEIGHT * .32, 0, 0);

@@ -27,17 +27,17 @@ function enemy(battle, seq, kind = SNAIL_TAUNT.kind, progress = 200) {
         hp: 5000, maxHp: 5000, speed: 0, slow: 0, slowTicks: 0 };
 }
 
-function towers(battle, snail, distances, staffed = distances.length) {
-    const at = enemyPoint(snail), operator = battle.base.people[0].id;
+function towers(battle, snail, distances, built = distances.length) {
+    const at = enemyPoint(snail);
     battle.road = { ...battle.road, pads: distances.map(distance => ({ x: at.x + distance, y: at.y })) };
-    battle.base.towers = distances.map((_, i) => ({ kind: 'ARROW', level: 1, operator: i < staffed ? operator : null }));
+    battle.base.towers = distances.map((_, i) => i < built ? { kind: 'ARROW', level: 1 } : { kind: null, level: 0 });
     battle.charge = distances.map(() => 1);
 }
 
 const active = battle => battle.road.pads.map((_, i) => battle.snailTauntAt(i)?.enemy.seq ?? null);
 const shots = battle => battle.feedback.filter(event => event.type === 'shot').map(event => event.target);
 
-test('a snail takes only the nearest two staffed towers and wins their target priority', () => {
+test('a snail takes only the nearest two built towers and wins their target priority', () => {
     const { battle } = scenario();
     const snail = enemy(battle, 1), leader = enemy(battle, 2, 'enemy_runner', 222);
     towers(battle, snail, [16, 45, 28, 64, 4], 4);

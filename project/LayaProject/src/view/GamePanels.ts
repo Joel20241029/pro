@@ -14,11 +14,8 @@ import { Panel, PanelContext, SpendDetails } from "./panels/PanelContext";
 import { actionHintsBlocked } from "./ActionHints";
 import { ACTIVITY_VISIT } from "./config/StarterGuideConfig";
 import { drawSpendConfirm } from "./panels/PanelCards";
-import { drawPeoplePanel } from "./panels/PeoplePanels";
-import { drawPersonDetailPanel } from "./panels/PersonDetailPanel";
-import { drawFamilyPanel } from "./panels/FamilyPanel";
-import { drawBuildingPanel } from "./panels/BuildingPanels";
-import { drawFactoryPanel } from "./panels/FactoryPanel";
+import { drawPeople, updatePeople } from "./panels/PeoplePanels";
+import { drawBuildingPanel, drawGateActions } from "./panels/BuildingPanels";
 import { drawHeroDraw } from "./panels/HeroDrawPanel";
 import { drawHeroCommittee } from "./panels/HeroCommitteePanel";
 import { drawWavePanel } from "./panels/WavePanel";
@@ -72,15 +69,17 @@ export class GamePanels implements PanelContext {
         readonly laohuSound?: (cue: LaohuCue | null) => void,
         readonly expressSound?: (playing: boolean) => void,
         readonly bbqSound?: (cue: BarbecueCue | null) => void) { }
-    open(panel: Panel, preserve = false) {
+    open(panel: Panel, _preserve = false) {
         if (!this.resources.ready("village") || this.game.pauses.has("ASSETS")) return;
+        if (panel.type === "gate" && (this.game.state?.phase !== "DAY" || this.game.heroTrialActive ||
+            this.game.bossTrialActive || actionHintsBlocked(this.game))) return;
         if (panel.type === "testTools" && !this.game.canUseTestTools) return;
         if (panel.type === "nightExit") {
             const battle = this.game.battle;
             if (this.game.state?.phase !== "NIGHT" || !battle || battle.outcome || this.game.saves.pending) return;
             panel.nightExitBattle = battle;
         }
-        if ((panel.type.startsWith("hero") || panel.type.startsWith("factory")) && this.game.state?.phase !== "DAY") return;
+        if ((panel.type.startsWith("hero") || panel.type === "people") && this.game.state?.phase !== "DAY") return;
         const bestNight = this.game.state?.legacy.bestNight ?? 0;
         if (panel.type === "dailyTasks" && (!featureUnlocked(bestNight, "dailyTasks") || this.game.state?.phase !== "DAY")) return;
         if (panel.type === "chickenStreak" || panel.type === "xuyongExpress") {
@@ -101,13 +100,23 @@ export class GamePanels implements PanelContext {
         if (itemFeature && (this.game.state?.phase !== "DAY" || !featureUnlocked(bestNight, itemFeature))) return;
         if (panel.type === "ranking" && !featureUnlocked(bestNight, "ranking")) return;
         if ((panel.type === "tactics" || panel.type === "tacticSlotUnlock") && !featureUnlocked(bestNight, "tactics")) return;
-        if (!preserve) panel.rowOrder = undefined;
         this.current = panel; this.game.pause("CHOICE");
         if (panel.type === "laohu521" && panel.laohuJackpotTest) startLaohuRound(this.game, panel, true);
         else this.refresh();
         if (panel.type === "start" || panel.type === "nightDetails") void this.resources.ensure("night");
     }
-    close() { this.current = null; this.game.resume("CHOICE"); this.refresh(); }
+    close() {
+        const notice = this.game.state?.population.notice;
+        if (this.current?.type === "people" && notice) {
+            if (actionHintsBlocked(this.game)) return;
+            this.current.dismissingLabor = true;
+            this.game.dismissLabor(notice.day);
+            return;
+        }
+        this.current = null;
+        this.game.resume("CHOICE");
+        this.refresh();
+    }
     unreadTactic(id: string) { return this.tacticsNotices?.hasUnread(id) === true; }
     markTacticRead(id: string) { this.tacticsNotices?.markSeen(id); }
     resetGuideProgress() { this.seenGuides.clear(); }
@@ -125,6 +134,10 @@ export class GamePanels implements PanelContext {
         catch (error) { console.warn("[村庄引导] 无法保存进度", error); }
     }
     redraw(draw: () => void) {
+        if (this.current?.dismissingLabor && !this.game.saves.pending && !this.game.state?.population.notice) {
+            this.current = null;
+            this.game.resume("CHOICE");
+        }
         if (this.current?.type === "chickenStreak" && this.game.state?.phase === "GAME_OVER" && !this.game.state.chickenStreak?.failed) {
             this.current = null;
             this.game.resume("CHOICE");
@@ -158,6 +171,7 @@ export class GamePanels implements PanelContext {
     }
     advance(seconds: number) {
         this.current?.patrolPreview?.(seconds);
+        if (this.current?.type === "people") updatePeople(this, this.current, seconds);
         if (this.current?.bbq && !actionHintsBlocked(this.game)) this.current.bbq.advance(seconds);
         return this.motion.advance(seconds, this.layout);
     }
@@ -221,9 +235,9 @@ export class GamePanels implements PanelContext {
         const battleHeader = page === "start" || page === "ammoShortage" || page === "nightDetails" ||
             page === "nightExit" || page === "tactics" || page === "tacticSlotUnlock" ||
             page === "ranking" || ["守村成功", "守村失败", "防守资源", "恢复防守", "新战技揭晓"].includes(title);
-        const villageHeader = page === "build" || page === "tower" || page === "towerConfirm" || page === "towerAmmo" ||
+        const villageHeader = page === "tower" || page === "towerConfirm" || page === "towerAmmo" ||
             page === "ammoUpgrade" || page?.startsWith("hero") || page === "patrol" ||
-            page === "spendConfirm" && this.current?.back?.type === "build";
+            page === "spendConfirm" && this.current?.back?.type === "gate";
         const headerSkin = battleHeader ? "panel_header_night" : villageHeader ? "panel_header_fern" : "panel_header";
         this.art.panel(header, headerSkin, width - 36, 82); box.addChild(header);
         const headingInset = help ? 154 : 86;
@@ -273,6 +287,7 @@ export class GamePanels implements PanelContext {
                 }
             }
         }
+        if (p.type === "gate") return drawGateActions(this, s, p);
         if (p.type === "bbq") return drawBarbecue(this, s, p);
         if (p.spend) drawSpendConfirm(this, s, p);
         else if (p.type === "testTools" && this.game.testEntryEnabled)
@@ -283,10 +298,7 @@ export class GamePanels implements PanelContext {
         else if (p.type === "heroCommittee") drawHeroCommittee(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "tactics" || p.type === "tacticSlotUnlock")
             drawTacticPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
-        else if (p.type === "person")
-            drawPersonDetailPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
-        else if (p.type === "people")
-            drawPeoplePanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
+        else if (p.type === "people") drawPeople(this, s, p);
         else if (p.type === "dailyTasks")
             drawDailyTaskPanel(this, s, (task, date, icon) => this.onDailyClaim?.(task.kind, date, icon), this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "laohu521")
@@ -297,13 +309,9 @@ export class GamePanels implements PanelContext {
             drawXuyongExpressPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop, this.onActivityCollect);
         else if (["backpack", "shop", "itemOffer", "essenceConfirm"].includes(p.type))
             drawItemPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
-        else if (p.type === "factory")
-            drawFactoryPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
-        else if (p.type === "families")
-            drawFamilyPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "start" || p.type === "ammoShortage" || p.type === "nightDetails")
             drawWavePanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
-        else if (p.type === "build" || p.type === "tower" || p.type === "towerConfirm" || p.type === "towerAmmo" || p.type === "ammoUpgrade")
+        else if (p.type === "tower" || p.type === "towerConfirm" || p.type === "towerAmmo" || p.type === "ammoUpgrade")
             drawBuildingPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else
             drawJournalPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop, this.deferRankingCanvas);

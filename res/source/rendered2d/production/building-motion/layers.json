@@ -134,33 +134,14 @@
       "w": 243.2,
       "h": 185.6
     },
-    "clips": [
-      {
-        "id": "motion_gate_doors",
-        "x": 4,
-        "y": -0.38,
-        "w": 120,
-        "h": 105.1,
-        "frames": [
-          "motion_gate_doors_0",
-          "motion_gate_doors_1",
-          "motion_gate_doors_2",
-          "motion_gate_doors_3",
-          "motion_gate_doors_4",
-          "motion_gate_doors_5",
-          "motion_gate_doors_6",
-          "motion_gate_doors_7",
-          "motion_gate_doors_8",
-          "motion_gate_doors_9",
-          "motion_gate_doors_10",
-          "motion_gate_doors_11",
-          "motion_gate_doors_12"
-        ],
-        "rest": "motion_gate_doors_0",
-        "fps": 10,
-        "attack": false
-      }
-    ]
+    "clips": [],
+    "doors": {
+      "id": "motion_gate_doors_0",
+      "x": 4,
+      "y": -0.38,
+      "w": 120,
+      "h": 105.1
+    }
   },
   "house": {
     "body": {

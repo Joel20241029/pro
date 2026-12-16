@@ -1,4 +1,3 @@
-import { convertRapidCards } from "../game/PatrolSkills";
 import { CONFIG_VERSION } from "../game/GameConfig";
 import { isTacticCard } from "../game/CardDraw";
 import type { GameState } from "../game/GameState";
@@ -8,8 +7,8 @@ import { clearVillageGuides } from "./VillageGuides";
 /** 微信实现将读异常向外抛出；null 只能表示 keys 列表确认键不存在。 */
 export interface StoragePort { read(key: string): string | null; write(key: string, value: string): void; remove?(key: string): void; }
 const KEYS = ["daidai_village.save.a", "daidai_village.save.b"];
-// 第七版精简商品及战斗快照。启动时校验旧封套后直接重开，不读取旧村庄内容。
-const SCHEMA_VERSION = 7;
+// 第八版用年龄人数、待领余额与胜利提示替代个人和岗位。旧版仅校验封套，按双槽重开，不迁移村庄。
+const SCHEMA_VERSION = 8;
 /** 普通进度轮换单槽；纯净开局的标记让启动时可补齐同一份双槽候选。 */
 type CommitType = "NORMAL" | "CLEAN_START";
 /** RESET 将同一份新村写入双槽，不续写异版进度。 */
@@ -29,7 +28,7 @@ export function crc32(value: string): string {
     return ((crc ^ 0xffffffff) >>> 0).toString(16).padStart(8, "0");
 }
 type ValidSlot = { kind: "valid"; data: Envelope; state: GameState };
-type Slot = { kind: "missing" } | ValidSlot | { kind: "corrupt" | "version" | "obsolete" };
+type Slot = { kind: "missing" } | ValidSlot | { kind: "corrupt" | "version" } | { kind: "obsolete"; revision: number };
 function decode(raw: string | null): Slot {
     if (raw === null) return { kind: "missing" };
     try {
@@ -37,8 +36,10 @@ function decode(raw: string | null): Slot {
         if (!e || !Number.isSafeInteger(e.schemaVersion) || !Number.isSafeInteger(e.configVersion)) return { kind: "corrupt" };
         const { checksum, ...body } = e;
         if (typeof checksum !== "string" || crc32(canonical(body)) !== checksum || !Number.isSafeInteger(e.revision) || e.revision < 1 || typeof e.commitId !== "string" || !e.commitId.length) return { kind: "corrupt" };
-        if (e.schemaVersion > 0 && e.schemaVersion < SCHEMA_VERSION && e.configVersion > 0 && e.configVersion <= CONFIG_VERSION)
-            return { kind: "obsolete" };
+        if (e.schemaVersion > 0 && e.schemaVersion < SCHEMA_VERSION && e.configVersion > 0 && e.configVersion < CONFIG_VERSION) {
+            if (!e.payload || typeof e.payload !== "object" || Array.isArray(e.payload)) return { kind: "corrupt" };
+            return { kind: "obsolete", revision: e.revision };
+        }
         if (e.schemaVersion !== SCHEMA_VERSION || e.configVersion !== CONFIG_VERSION) return { kind: "version" };
         if (e.commitType !== "NORMAL" && e.commitType !== "CLEAN_START") return { kind: "corrupt" };
         if (e.backpackChange !== undefined && (e.commitType !== "NORMAL" || !validBackpackChange(e.backpackChange))) return { kind: "corrupt" };
@@ -48,10 +49,6 @@ function decode(raw: string | null): Slot {
         if (Array.isArray(state?.tactics?.learned) && state.tactics.learned.every(id => typeof id === "string") &&
             state.tactics.learned.some(id => !isTacticCard(id))) return { kind: "version" };
         validateCurrentSave(state);
-        if (!state.night && state.patrol.skillCards?.skills.rapid) {
-            convertRapidCards(state);
-            validateCurrentSave(state);
-        }
         return { kind: "valid", data: e, state };
     } catch { return { kind: "corrupt" }; }
 }
@@ -71,6 +68,9 @@ export class SaveStore {
         const slots = this.baseline.map(decode);
         // 仅完整旧档自动重开。上次重开中途退出时，沿用下方的双槽补写，避免再生成一个村庄。
         const older = slots.some(s => s.kind === "obsolete");
+        if (slots[0].kind === "obsolete" && slots[1].kind === "obsolete" &&
+            slots[0].revision === slots[1].revision && this.baseline[0] !== this.baseline[1])
+            return { kind: "blocked", reason: "两个存档版本冲突，未覆盖任何进度。", canReset: false };
         const interrupted = older && slots.some(s => s.kind === "valid" && s.data.commitType === "CLEAN_START" && s.data.revision === 1);
         if (slots.some(s => s.kind === "version") || older && !interrupted) return { kind: "incompatible",
             obsolete: older && slots.every(s => s.kind === "obsolete" || s.kind === "missing"), reason: "旧进度来自其他版本，当前版本无法读取。\n确认前保留旧进度，重开后替换旧进度。" };

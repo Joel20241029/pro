@@ -33,7 +33,7 @@ function solo(kind = 'enemy_raider') {
     Object.assign(s.wave.entries[slot], { tick: 0, kind });
     const b = new BattleSimulation(s);
     b.cursor = slot;
-    b.base.towers.forEach(t => { t.kind = null; t.operator = null; });    b.patrol = null;
+    b.base.towers.forEach(t => { t.kind = null; });    b.patrol = null;
     b.step();
     const e = b.enemies[0];
     assert.equal(e.copter, 'air');
@@ -119,7 +119,7 @@ test('tower damage triggers a fall, lethal hits give one kill and never respawn 
         const { b, e } = solo();
         const at = enemyPoint(e);
         b.road = { ...b.road, pads: [at] };
-        b.base.towers = [{ kind: 'ARROW', level: 1, operator: b.base.people[0].id }];
+        b.base.towers = [{ kind: 'ARROW', level: 1 }];
         b.charge = [1];
         e.hp = fatal ? 1 : e.maxHp / 2 + 1;
         b.step();

@@ -61,3 +61,12 @@ export function drawSpendConfirm(ctx: PanelContext, s: GameState, p: Panel) {
     const confirm = ctx.ui.button(box, spend.actionText, 263, footer, 262, spend.commit, C.gold, UI.action.pairHeight, ready);
     if (ready && spend.showBadge) ctx.ui.actionBadge(confirm, "SpendConfirmActionHint");
 }
+
+export function residentCardText(ctx: PanelContext, node: Laya.Sprite, value: string, x: number, y: number,
+    width: number, height: number, size: number, color = C.ink, bold = false) {
+    const label = ctx.ui.label(node, value, x, y, width, size, color, bold, height);
+    label.wordWrap = false;
+    label.overflow = Laya.Text.SHRINK;
+    label.valign = "middle";
+    return label;
+}

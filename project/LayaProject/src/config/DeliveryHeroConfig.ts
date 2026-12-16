@@ -39,7 +39,7 @@ export const DELIVERY_HERO = {
         range: 220, radius: 76, splashTargets: 4, splashRatio: .6 },
     // 骑车沿用智卓当前实际步速。实测两侧路肩外移 10 像素、y655–760 不碰塔底。
     patrol: { rideSpeed: HERO.steadyMovement.walk, walkSpeed: 46,
-        shoulder: 10, stops: [665, 700, 735], nearY: 760, farY: 655, stride: 12, gateHalfWidth: 41,
+        shoulder: 10, stops: [665, 700, 735], nearY: 760, farY: 655, stride: 12,
         // 两个单人投掷射程的路程约抵一只近敌的选位权重，让大王肯绕几步接近被前排塔拦下的怪群。
         parkingTravelWeight: 440,
         // 按投掷射程观察战况。冷却时走一小段再看怪群，始终留出返回电动车的时间。

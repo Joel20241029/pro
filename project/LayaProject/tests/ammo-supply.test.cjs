@@ -72,7 +72,7 @@ test('fixed per-projectile damage applies to previews and new fights, and old fi
     const state = village();
     Object.assign(state.ammoLevels, { SLOW: 1, PIERCE: 1 });
     const bonuses = { ARROW: 1, STONE: 2, SLOW: 1, PIERCE: 2, PEA: 1 };
-    const damage = s => Object.keys(bonuses).map(kind => towerStats(s, kind, 3, s.people[0]).damage);
+    const damage = s => Object.keys(bonuses).map(kind => towerStats(s, kind, 3).damage);
     const preview = damage(state);
     applyCommand(state, { type: 'NIGHT' });
     assert.equal(state.night.ammoHitBonusRules, TOWER_AMMO_HIT_BONUS.rule);

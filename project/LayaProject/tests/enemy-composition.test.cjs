@@ -31,7 +31,7 @@ test('saved night and chief summons replay identical appearances',()=>{
  const a=new BattleSimulation(s),b=new BattleSimulation(loaded.state);let sawSummon=false;
  for(let i=0;i<10000&&!a.outcome;i++){a.step();b.step();assert.deepEqual(a.enemies,b.enemies);if(a.enemies.some(e=>e.summoned))sawSummon=true;}
  // A no-tower wave may breach before the chief's first summon; independently isolate the same saved chief for its full quota.
- for(const battle of [a,b]){battle.outcome=null;battle.gate=100000;battle.enemies=[];battle.cursor=battle.base.wave.entries.length;battle.queued=[];battle.base.towers.forEach(t=>{t.kind=null;t.operator=null;});battle.hero=null;battle.spawn('enemy_chief',0,123);}
+ for(const battle of [a,b]){battle.outcome=null;battle.gate=100000;battle.enemies=[];battle.cursor=battle.base.wave.entries.length;battle.queued=[];battle.base.towers.forEach(t=>{t.kind=null;});battle.hero=null;battle.spawn('enemy_chief',0,123);}
  const nextSeq=a.seq;
  for(let i=0;i<260;i++){a.step();b.step();assert.deepEqual(a.enemies,b.enemies);if(a.enemies.some(e=>e.summoned))sawSummon=true;}
  assert(sawSummon);assert.equal(a.seq-nextSeq,4);
@@ -43,7 +43,7 @@ test('Nanlou holds an interrupted throw, lands distinct rabbits, and cannot end 
  const battles=[s,structuredClone(s)].map(state=>new BattleSimulation(state));
  for(const battle of battles){
   battle.cursor=battle.base.wave.entries.length;
-  for(const tower of battle.base.towers)Object.assign(tower,{kind:null,level:0,operator:null});
+  for(const tower of battle.base.towers)Object.assign(tower,{kind:null,level:0});
   battle.spawn(NANLOU_BOSS.kind,100,123);
   assert.equal(battle.enemies[0].hp,3400);
   assert.equal(battle.enemies[0].speed*battle.normalPace,18);
@@ -72,7 +72,7 @@ test('Nanlou holds an interrupted throw, lands distinct rabbits, and cannot end 
  assert(until-a.enemies[1].born>=Math.round((NANLOU_BOSS.land+NANLOU_BOSS.bounce)*a.normalPace/RULE.step));
  const near=new BattleSimulation(s);near.cursor=near.base.wave.entries.length;near.spawn(NANLOU_BOSS.kind,near.road.length-35,123);
  const closeBoss=near.enemies[0];
- for(const tower of near.base.towers)Object.assign(tower,{kind:null,level:0,operator:null});
+ for(const tower of near.base.towers)Object.assign(tower,{kind:null,level:0});
  for(let i=0;i<130&&!near.outcome;i++)near.step();
  assert.equal(near.nanlouToss.flights.length,0);assert(!closeBoss.nanlou.cast);
 });

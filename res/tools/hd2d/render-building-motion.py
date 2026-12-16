@@ -86,7 +86,7 @@ def flame(pt, phase, scale):
     return img
 
 for i,kind in enumerate(kinds):
-    # The current palisade and its hinged leaves are rendered by render-cartoon.py.
+    # The current palisade and its closed doors are rendered by render-cartoon.py.
     if kind == 'gate':
         continue
     box=boxes[i]

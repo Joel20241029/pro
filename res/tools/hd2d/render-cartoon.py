@@ -19,7 +19,6 @@ RASTER = SOURCE / 'frames'
 RECIPE = ROOT / 'source/asset_recipe.json'
 ARTS = {}
 PATROL_CANNON_FRAMES = ('patrol_rapid_gun', *LAYER_FRAMES)
-QUALITY_RING_FRAMES = ( 'fx_quality_elite', 'fx_quality_hero', 'fx_quality_legendary')
 STONE_GATE_DECORATIONS = ('gate_stone_closed', 'building_palisade_stone', 'deco_wenming_village_sign',
                           'deco_friendship_road_sign', 'deco_gate_west_flowers', 'deco_gate_east_flowers')
 INK = '#39271e'
@@ -94,7 +93,7 @@ def register_boards():
     face.rectangle((0,0,sw,round(sh*.22)),fill=(0,0,0,0))
     face.polygon([(sw*.45,sh*.22),(sw*.53,sh*.22),(sw*.54,sh*.34),(sw*.44,sh*.34)],fill='#49372a')
     partition('scenery',4,3,'oak pine sign palisade empty-pad pears apples blossom logs torch rock wheat'.split())
-    partition('icons',5,5,[*'food wood population build'.split(),None,*'logging family heart arrow stone slow shield baby_icon view trophy close night_shield crowned_heart tactic_scroll tactic_rage tactic_shield backpack shop liang_essence genealogy'.split()], column_edges=(0,256,513,769,997,1283))
+    partition('icons',5,5,[*'food wood population build'.split(),None,'logging',None,*'heart arrow stone slow shield'.split(),None,*'view trophy close night_shield crowned_heart tactic_scroll tactic_rage tactic_shield backpack shop liang_essence genealogy'.split()], column_edges=(0,256,513,769,997,1283))
     # Fit standalone transparent illustrations to their registered cells.
     for key, filename in [('liang_briefs', 'liang-briefs.png'), ('liang_bra', 'liang-bra.png')]:
         illustration = Image.open(MASTERS / filename).convert('RGBA')
@@ -188,10 +187,6 @@ def rounded_panel(name, size):
     return raster.resize(size, Image.Resampling.BOX)
 
 
-def key_for_icon(name):
-    return 'baby_icon' if name=='icon_baby' else name.removeprefix('icon_')
-
-
 def artwork_hash_input():
     return Path(__file__)
 
@@ -231,18 +226,6 @@ def flame(size, index, center=None):
     d.polygon([(x-s*.11,y),(x-s*.15,y-s*.23),(x-s*.025,y-s*.12),(x+s*.045*t,y-s*.43),
          (x+s*.15,y-s*.17),(x+s*.12,y)],fill='#ffbf32')
     d.polygon([(x-s*.071,y),(x-s*.05,y-s*.13),(x+s*.035,y-s*.23),(x+s*.058,y)],fill='#fff0a0')
-    return out
-
-
-def orbit(size, color, *, fill=None, ratio=.77):
-    w,h=size;x,y=w*.5,h*.5
-    out=blank(size); d=ImageDraw.Draw(out)
-    r=min(w,h)*.42
-    outer=(x-r,y-r*ratio,x+r,y+r*ratio)
-    if fill: d.ellipse(outer,fill=fill)
-    width=max(2,round(r*.10))
-    d.arc(outer,0,359,fill=color,width=width)
-    d.arc((x-r*.89,y-r*ratio*.89,x+r*.89,y+r*ratio*.89),204,319,fill='#fff1bd',width=max(1,width//3))
     return out
 
 
@@ -347,20 +330,19 @@ def effect(name,size):
     out=blank(size); d=ImageDraw.Draw(out)
     r=min(w,h)
     def points(sequence): return [(w*px,h*py) for px,py in sequence]
-    if name=='icon_baby_cry':
-        ellipse(d,x,y,r*.43,r*.40,fill='#ffe2aa',outline=INK,width=max(2,r//25))
-        for s in (-1,1):
-            a=x+s*r*.15
-            d.line((a-r*.04,y-r*.04,a+r*.04,y-r*.08),fill=INK,width=max(2,r//20))
-            ellipse(d,a+s*r*.07,y+r*.06,r*.034,r*.054,fill='#76cffc')
-        ellipse(d,x,y+r*.12,r*.105,r*.085,fill='#773637')
-    elif name=='fx_rage_up':
+    if name=='fx_caodazhuang_ring':
+        # Preserve the gold orbit used by Cao Dazhuang, sampled on a 3× canvas.
+        orbit=blank((w*3,h*3))
+        brush=ImageDraw.Draw(orbit)
+        cx,cy,radius=x*3,y*3,r*3*.42
+        width=max(2,round(radius*.10))
+        brush.arc((cx-radius,cy-radius,cx+radius,cy+radius),0,359,fill='#ffcb45',width=width)
+        radius*=.89
+        brush.arc((cx-radius,cy-radius,cx+radius,cy+radius),204,319,fill='#fff1bd',width=max(1,width//3))
+        return orbit.resize(size,SCALE)
+    if name=='fx_rage_up':
         d.polygon(points([(.5,.08),(.85,.44),(.65,.45),(.65,.85),(.35,.85),(.35,.45),(.15,.44)]),fill='#ee512a',outline=INK,width=max(1,r//27))
         d.polygon(points([(.5,.17),(.70,.37),(.57,.38),(.57,.72),(.45,.74),(.44,.36),(.31,.37)]),fill='#ff9853')
-    elif name in ('fx_quality_elite','fx_quality_hero','fx_quality_legendary'):
-        color={'fx_quality_elite':'#5ae7ff','fx_quality_hero':'#dc86ff','fx_quality_legendary':'#ffcb45'}[name]
-        # The runtime parent applies perspective after the circular texture rotates.
-        return orbit((w * 3, h * 3), color, ratio=1).resize(size, SCALE)
     elif name=='fx_rage_glow':
         return translucent_glow(size,(x,y),r*.46,(255,90,47),210)
     elif name=='fx_rage_hit':
@@ -376,6 +358,9 @@ def effect(name,size):
 def building(asset,registration):
     name=asset['id']
     size=(asset['width'],asset['height'])
+    if name == 'motion_gate_doors_0':
+        master = MASTERS / 'palisade-gate-doors.png'
+        return Image.open(master).convert('RGBA').resize(size, SCALE), master
     if name == 'motion_gate_body':
         master = MASTERS / 'palisade-gate-frame.png'
         return Image.open(master).convert('RGBA').resize(size, SCALE), master
@@ -399,25 +384,6 @@ def building(asset,registration):
         'motion_slow_attack':'crystal','motion_slow_idle':'crystal',
         'motion_farm_wheat':'wheat','motion_patrol_lantern':'lantern','motion_patrol_streamer':'streamer'
     }
-    if pref == 'motion_gate_doors':
-        master = MASTERS / 'palisade-gate-doors.png'
-        pair = Image.open(master).convert('RGBA')
-        mid = pair.width // 2  # Center seam of the approved double doors.
-        opening = (0,.09,.2,.36,.59,.77,.83,.83,.69,.45,.24,.08,0)[i]
-        closed = pair.resize(size, SCALE)
-        if opening == 0:
-            return closed, master
-        out = blank(size)
-        for left, right, target in [(0, mid, w//2), (mid, pair.width, w-w//2)]:
-            width = max(1, round(target * (1-opening*.85)))
-            leaf = pair.crop((left, 0, right, pair.height)).resize((width, h), SCALE)
-            # The 322 px GateDoors canvas has 7 px of clearance up to each jamb.
-            # Keep the hinge fixed when projecting the leaf into the open doorway.
-            inset = round((target - width) * 7 / mid)
-            out.alpha_composite(leaf, (inset if left == 0 else w-width-inset, 0))
-        # The stone arch stays fixed while the leaves fold toward their outer hinges.
-        out.putalpha(ImageChops.multiply(out.getchannel('A'), closed.getchannel('A')))
-        return out, master
     if pref in keyed:
         key=keyed[pref]
         image=art(key)
@@ -514,8 +480,6 @@ def decoration(asset,registration):
 
 def render(asset,registration,actors):
     name=asset['id']; cat=asset['category']; size=(asset['width'],asset['height'])
-    if cat == 'characters':
-        return actors.render(asset)
     if cat=='building-parts':
         return building(asset,registration)
     if cat=='decorations':
@@ -525,24 +489,16 @@ def render(asset,registration,actors):
     if cat=='ui/icons':
         if name in LAYER_FRAMES:
             return art(name),source(name)
-        if name in ('icon_population','icon_baby'):
+        if name=='icon_population':
             out=blank(size)
-            if name=='icon_baby':
-                img,master=actors.poses['baby']
-                centered(out,img,(4,4,size[0]-4,size[1]-4))
-            else:
-                img,master=actors.poses['blue-down/idle']
-                w,h=size
-                centered(out,img,(3,5,round(w*.64),h-4),base=True)
-                centered(out,actors.poses['red-down/idle'][0],(round(w*.38),7,w-3,h-4),base=True)
+            img,master=actors.poses['blue-down/idle']
+            w,h=size
+            centered(out,img,(3,5,round(w*.64),h-4),base=True)
+            centered(out,actors.poses['red-down/idle'][0],(round(w*.38),7,w-3,h-4),base=True)
             return out,master
-        key=key_for_icon(name)
+        key=name.removeprefix('icon_')
         return draw_on(asset,art(key),registration),source(key)
     if cat=='effects':
-        if name=='fx_hearts':
-            out=blank(size)
-            centered(out,art('heart'),(5,16,size[0]-5,size[1]-5),base=True)
-            return out,source('heart')
         return effect(name,size),artwork_hash_input()
     raise ValueError(name)
 
@@ -590,41 +546,36 @@ def apply_motion_quality(recipe):
         size=impact_sources.get(name)
         if size:
             clip.update(canvas={'w':size,'h':size},pivot={'x':size//2,'y':size//2})
-        if name.startswith('villager_') and '_walk_' in name:
-            role=name.removeprefix('villager_').split('_walk_')[0]
-            ratio=quality['childStride'] if role=='child' else quality['villagerStride']
-            clip['stridePixels']=ratio*clip['canvas']['w']
 
 
 def main():
     args=argparse.ArgumentParser()
-    args.add_argument('--actors-only',action='store_true',help='Rebuild character drawings, their UI icons and effects')
+    args.add_argument('--actors-only',action='store_true',help='Rebuild the population icon and effects')
     args.add_argument('--tower-impacts-only',action='store_true',help='Rebuild only the three tower hit sequences')
     args.add_argument('--tower-art-only',action='store_true',help='Rebuild only tower projectiles and their three hit sequences')
     args.add_argument('--gate-only',action='store_true',help='Rebuild the stone arch, doors, portrait and fence wings')
     args.add_argument('--ui-surfaces-only',action='store_true',help='Rebuild only the common interface surfaces')
     args.add_argument('--patrol-cannon-only',action='store_true',help='Rebuild only the vermilion patrol cannon')
-    args.add_argument('--quality-rings-only',action='store_true',help='Rebuild only the rotating quality rings')
     options=args.parse_args()
     if options.tower_impacts_only or options.tower_art_only:
         runpy.run_path(str(Path(__file__).with_name('render-tower-ammo.py')), run_name='__main__')
         return
     surface_only=options.ui_surfaces_only
-    limited=options.actors_only or surface_only or options.gate_only or options.patrol_cannon_only or options.quality_rings_only
+    limited=options.actors_only or surface_only or options.gate_only or options.patrol_cannon_only
     if options.patrol_cannon_only:
         register_patrol_cannon()
     elif not options.ui_surfaces_only and not options.gate_only:
         register_boards()
     recipe=json.loads(RECIPE.read_text())
-    if not (options.gate_only or options.patrol_cannon_only or options.quality_rings_only or options.ui_surfaces_only):
+    if not (options.gate_only or options.patrol_cannon_only or options.ui_surfaces_only):
         apply_motion_quality(recipe)
     registration=json.loads((SOURCE/'registration.json').read_text())
     # The approved hit lettering and blast cloud have standalone source art outside these contact sheets.
-    active=[a for a in recipe['assets'] if a['runtime'] and a['category'] not in ('terrain', 'enemies') and a['id'] not in ('fx_patrol_bang', 'fx_patrol_uh')
+    active=[a for a in recipe['assets'] if a['runtime'] and a['category'] not in ('terrain', 'enemies', 'characters', 'ui/resident-panel') and a['id'] not in ('fx_patrol_bang', 'fx_patrol_uh')
             and a.get('provenance', {}).get('renderer') != 'tools/hd2d/import-hero.py'
             and a.get('animation') != 'fx_timed_blast_cloud' and a.get('mapping') != 'tower-ammo']
     if options.gate_only:
-        active = [a for a in active if a['id'] == 'motion_gate_body' or a['animation'] == 'motion_gate_doors'
+        active = [a for a in active if a['id'] in ('motion_gate_body', 'motion_gate_doors_0')
                   or a['id'] in STONE_GATE_DECORATIONS]
         if not {a['id'] for a in active} <= registration.keys():
             raise ValueError('gate recipe and geometry registration must match')
@@ -632,10 +583,6 @@ def main():
         active=[a for a in active if a['id'] in PATROL_CANNON_FRAMES]
         if {a['id'] for a in active} != set(PATROL_CANNON_FRAMES) or not set(PATROL_CANNON_FRAMES) <= registration.keys():
             raise ValueError('patrol cannon recipe and geometry registration must match')
-    elif options.quality_rings_only:
-        active=[a for a in active if a['id'] in QUALITY_RING_FRAMES]
-        if {a['id'] for a in active} != set(QUALITY_RING_FRAMES) or not set(QUALITY_RING_FRAMES) <= registration.keys():
-            raise ValueError('quality ring recipe and geometry registration must match')
     elif options.ui_surfaces_only:
         active = [a for a in active if a['category'] in ('ui/panels', 'ui/buttons')]
         if {a['id'] for a in active} != UI_SURFACES.keys() | {'panel_anchored_tip_tail'}:
@@ -643,14 +590,14 @@ def main():
     elif set(registration)!=set(a['id'] for a in active):
         raise ValueError('active recipe and geometry registration must match')
     RASTER.mkdir(exist_ok=True)
-    actors=None if surface_only or options.gate_only or options.patrol_cannon_only or options.quality_rings_only else SimpleActors(MASTERS,chroma,registration)
+    actors=None if surface_only or options.gate_only or options.patrol_cannon_only else SimpleActors(MASTERS,chroma)
     report=SOURCE/'render-report.json'
     proofs=json.loads(report.read_text()) if limited else {}
     count=0
     for a in active:
         if surface_only and a['category'] not in ('ui/panels','ui/buttons'):
             continue
-        if options.actors_only and a['category'] not in ('characters','effects') and a['id'] not in ('icon_population','icon_baby'):
+        if options.actors_only and a['category']!='effects' and a['id']!='icon_population':
             continue
         image,master=render(a,registration,actors)
         assert image.size==(a['width'],a['height']) and image.getbbox(),a['id']
@@ -662,8 +609,7 @@ def main():
         a.update(sourceSheet=path,sourceRect=rect,sourceCropWithinCell=rect,resizeMode='stretch',fitPadding=0)
         if 'alphaCutoff' in a:
             del a['alphaCutoff']
-        renderer = Path(__file__).with_name('patrol_cannon.py') if a['id'] in LAYER_FRAMES else Path(__file__).with_name('cartoon_labor.py') if '_work_' in a['id'] else (
-            Path(__file__).with_name('simple_actors.py') if a['category'] == 'characters' else artwork_hash_input())
+        renderer = Path(__file__).with_name('patrol_cannon.py') if a['id'] in LAYER_FRAMES else artwork_hash_input()
         a['provenance'].update(source=master.relative_to(ROOT).as_posix(),sourceHash=digest(master),outputHash=digest(f),renderer=renderer.relative_to(ROOT).as_posix())
         proofs[a['id']]={'sha256':digest(f),'master':a['provenance']['source'],'size':image.size}
         count+=1

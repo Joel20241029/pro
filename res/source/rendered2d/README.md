@@ -1,11 +1,9 @@
 # 高清二维制作源
 
-当前素材请从 [现役原稿对照页](../../preview/art-sources.html) 或 [正式配方](../asset_recipe.json) 定位。村民当前渲染帧在 `production/villagers-repaint/`，人物骨骼与重建配置按制作脚本保留。各版本小节记录当时的处理过程。
+从[现役原稿对照页](../../preview/art-sources.html)或[正式配方](../asset_recipe.json)定位素材。村民只使用[四张静态立绘](production/villagers-repaint/README.md)，小院拆件和领取光效的制作源见[村民面板](../../editor/VillagerPanel/README.md)。
 
 | 目录/文件 | 内容 |
 | --- | --- |
-| `characters/{male,female,child,elder}/` | 各自实测骨骼参数、原模型、walk_probe.blend、足底检查，四向八帧和中立站姿在design/hd2d/directions；成人劳动另在labor |
-| `characters/baby/` | 中性婴儿躺卧呼吸，无行走 |
 | `environment/` | 火堆离线动画及可编辑制作源 |
 | `generated/` | 建筑、怪物、UI等原始生成图；bright_skins为正式全局UI母版，旧skins保留历史 |
 | `production-sources.mjs` | 明确选择与裁框、主体档位、UI切边及母图到逻辑尺寸比例 |
@@ -15,7 +13,6 @@
 | `native-layout-seeds.json` | Laya明确重制时的初始布局；日常以已保存prefab为准 |
 | `enemy-layouts.mjs` | 怪物逐帧身体补偿、头肩挂点、配饰矩形与前后关系；经 Laya 怪物专用菜单保存后才导出 |
 
-真实模型离线渲染与AI静态图分别记录来源，不把全部AI图片称作实际三维模型输出。四类村民统一画质和转向标准；孩子、老人共享中性外观，不改变存档性别。老人使用较短步幅，脚底和杖尖独立校验。步态是否自然仍须看连续回放和实际游戏，不只看校验哈希。
 
 发布纹理于 2026-11-13 按最大显示尺寸重算，目标覆盖 720 逻辑宽对应 1440 物理宽，包含精英体型与建筑升级缩放，再留 5% 余量。完整画布缩放时同步脚底、裁框与步幅，不逐帧重新适配主体；五类静态头像保留原分辨率。大建筑主体、UI 和地图本次不降尺寸。修改场景最大显示尺寸时必须重查 `runtime-texture-sizes.mjs`，依据与验收见 [纹理尺寸与包体优化](../../../doc/tech/33_纹理尺寸与包体优化.md)。
 

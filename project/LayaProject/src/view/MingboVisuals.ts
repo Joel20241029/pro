@@ -1,14 +1,13 @@
 import { MINGBO, MINGBO_CONTACT_STEPS } from "../config/MingboHeroConfig";
 import { NIGHT_PACE, RULE } from "../config/RuleConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
-import { projectBattlePoint } from "./BattleProjection";
 import type { GameLayout } from "./GameLayout";
-import { applyHeroFrame, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroBodyAppearance, heroGateOpacity, projectHeroPoint } from "./HeroWorldAppearance";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
 import type { UiWidgets } from "./UiWidgets";
-import { WalkAnimation } from "./WalkAnimation";
+import { heroWalkTravel, WalkAnimation } from "./WalkAnimation";
 import type { WorldItem } from "./WorldInteraction";
 import { WORLD_ART } from "./config/WorldArtConfig";
 
@@ -32,7 +31,7 @@ export class MingboVisuals {
 
     constructor(world: Laya.Sprite, private readonly art: SpriteFrames, private readonly ui: UiWidgets) {
         // 取实际投影足点的路程，守夜加速时不沿用白天固定周期而拖着承重鞋滑行。
-        this.walk = new WalkAnimation(art);
+        this.walk = new WalkAnimation(art, WORLD_ART.villageActor.walkCycleSeconds);
         this.body.name = MINGBO.actorId;
         this.body.hitArea = new Laya.Rectangle();
         this.shadow.name = "HeroShadow:mingbo";
@@ -71,11 +70,12 @@ export class MingboVisuals {
             const mirror = direction === "LEFT";
             const root = `${MINGBO.spritePrefix}_${mirror ? "right" : direction.toLowerCase()}`;
             const position = contact?.at ?? active?.position;
-            const at = position ? projectBattlePoint(layout, position) : this.stroll.position(layout);
+            const at = position ? projectHeroPoint(layout, position) : this.stroll.position(layout);
             const { frameScale, size } = heroBodyAppearance(layout, at.y, position);
             const width = this.art.widthForVisibleHeight(`${MINGBO.spritePrefix}_down_idle`, WORLD_ART.heroStandingHeight);
             const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
-            const walkFrame = this.walk.frameAt(MINGBO.actorId, { ...at, direction, walking }, root + "_walk", width * frameScale, layout, time);
+            const walkFrame = this.walk.frameAt(MINGBO.actorId, { ...at, direction, walking, travel: heroWalkTravel(active) },
+                root + "_walk", width * frameScale, layout, time);
             let frame = walkFrame;
             if (active && (contact || active.motion === "attack")) {
                 const step = contact ? frozenStep : active.motionStep;
@@ -91,7 +91,7 @@ export class MingboVisuals {
         } else this.walk.reset();
         const coins = this.impact?.event.coins;
         if (this.impact && coins !== undefined) {
-            const { x, y } = projectBattlePoint(layout, this.impact.event.at);
+            const { x, y } = projectHeroPoint(layout, this.impact.event.at);
             const t = (time - this.impact.time) / NOTICE_SECONDS;
             if (this.noticeCoins !== coins) {
                 this.noticeCoins = coins;
@@ -103,8 +103,7 @@ export class MingboVisuals {
                 text.stroke = 4;
                 text.strokeColor = "#43282a";
             }
-            const { multiplier } = heroBodyAppearance(layout, y, this.impact.event.at);
-            this.notice.pos(x - NOTICE.width / 2, y - 96 * multiplier - 24 * t);
+            this.notice.pos(x - NOTICE.width / 2, y - 96 - 24 * t);
             this.notice.alpha = Math.min(1, (1 - t) * 3);
             this.notice.visible = true;
             depth.push({ id: this.notice.name, node: this.notice, y: Infinity });

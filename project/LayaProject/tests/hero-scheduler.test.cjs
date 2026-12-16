@@ -54,7 +54,7 @@ function fieldBattle(ids, rules = HERO_FIELD.stableRules) {
     const battle = new BattleSimulation(state);
     battle.enemies = [20,55,100,125,160,190,210].map((back, i) => enemy(i+100, back, (i % 3 - 1) * .18));
     battle.base.wave.entries = [];
-    battle.base.towers.forEach(t => t.operator = null);
+    battle.base.towers.forEach(t => t.kind = null);
     battle.patrol = null;
     return battle;
 }

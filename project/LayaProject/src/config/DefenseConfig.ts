@@ -125,7 +125,7 @@ export const HERO_PRESSURE = {
     heroEffects: { ...STRAIGHT_NIGHT.heroEffects, bottleInterval: .76, bottleBossBoost: 1.22,
         deliveryExtraTargets: 4, deliverySplashRatio: .82, paralysisChance: 68, liftChance: 73, fallRatio: .58,
         spiceChance: 64, spiceMultiplier: 1.40, auraPercent: 2.3, auraCadence: .68, weaknessChance: 58 },
-    // 短手职业扩大可处理目标和接近窗口，保留首领处理、主目标控制及二百人数差各自的规则。
+    // 短手职业扩大可处理目标和接近窗口，保留首领处理、主目标控制及二百挥棒各自的规则。
     action: { meleeReach: 1.25, meleeSideTargets: 2, meleeSideDamage: .55, electricInterval: .8,
         deliveryRadius: 1.25, deliveryInterval: .83, zhaoInterval: .80, zhaoSplashRadius: 88, zhaoSplashTargets: 2, zhaoSplashDamage: .55,
         noodleReach: 1.16, noodleInterval: .77, noodleSplashTargets: 4, noodleSplashRatio: .62,
@@ -290,13 +290,11 @@ export const WAVE_PROGRESSION = {
 export function isDenseWave(ordinaryHealthPercent: number) {
     return WAVE.ordinaryHealth.some(percent => percent === ordinaryHealthPercent);
 }
-/** 原 BattleSimulation 的词缀、天赋及减速参数，单位为倍率/逻辑距离/战斗步。
+/** 原 BattleSimulation 的词缀及减速参数，单位为倍率/逻辑距离/战斗步。
  * 保留原加法、乘法、取整与扣减顺序；本表只替代散落字面量，不改变战斗规则。
  */
 export const COMBAT = {
     fastHealth: .9, sturdyHealth: 1.15, fastSpeed: 1.1, sturdySpeed: .9,
-    // 五天赋方案：单个驻守者覆盖所有弹种。按开村双塔火力试算，防止首次换弹丢失加成。
-    nimbleSpeed: .35, disruptRange: 190,
-    strongDamage: .45,
+    disruptRange: 190,
     slowBase: .3, shotLifetimeTicks: 5
 } as const;

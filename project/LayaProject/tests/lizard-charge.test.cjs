@@ -22,7 +22,7 @@ function night() {
 function battle(state) {
     const sim = new BattleSimulation(state);
     sim.cursor = sim.base.wave.entries.length;
-    sim.base.towers.forEach(tower => { tower.operator = null; });
+    sim.base.towers.forEach(tower => { tower.kind = null; });
     sim.spawn(LIZARD_CHARGE.kind, sim.road.length * LIZARD_CHARGE.startFraction, 7);
     return { sim, enemy: sim.enemies[0] };
 }

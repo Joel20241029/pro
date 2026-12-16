@@ -1,3 +1,4 @@
+import { SIBEIER } from "../../config/SibeierHeroConfig";
 import { CAODAZHUANG } from "../../config/CaodazhuangHeroConfig";
 import { HANDA } from "../../config/HandaHeroConfig";
 import { MENGZHAOYI } from "../../config/MengzhaoyiHeroConfig";
@@ -22,14 +23,18 @@ import type { PanelContext } from "./PanelContext";
 
 /** 按现有卡图实际不透明边界标注头部高度。只用于合成前的头像，高清立绘仍使用原帧。 */
 const CARD_HEAD_HEIGHT: Readonly<Record<string, number>> = {
-    [HERO.portrait]: 120 / 144, [DELIVERY_HERO.portrait]: 94 / 169, [SONGLEI.portrait]: 94 / 170,
+    [HERO.portrait]: 120 / 144, [DELIVERY_HERO.portrait]: 94 / 169,
+    // 宋磊正面站姿从发顶到下巴含上方透明边共 96 像素，合成前的头像裁到衣领上沿。
+    [SONGLEI.portrait]: 96 / 180,
     [ZHAO.portrait]: 94 / 180, [ERNAN.portrait]: 102 / 180, [ZHAIYI.portrait]: 98 / 180,
     [ERBAI.portrait]: 92 / 180, [XUCHAO.portrait]: 60 / 98, [LONGLONG.portrait]: 60 / 98,
     [ZHOUBO.portrait]: 53 / 96, [MINGBO.portrait]: 108 / 180, [MENGZHAOYI.portrait]: 58 / 100, [HANDA.portrait]: 59 / 95,
     // 马国成卡图只取头和少量领口，按源图头顶至下颌的 116 像素计算裁剪。
     [MAGUOCHENG.portrait]: 116 / 128,
     // 图集裁透明边后起点 y=2，可见高度 122。保留下颌至 y=116 和嘴角下方的痣。
-    [CAODAZHUANG.portrait]: 115 / 122
+    [CAODAZHUANG.portrait]: 115 / 122,
+    // 四辈儿方形头像由正面整帧裁出，保留镜框与白领。
+    [SIBEIER.portrait]: 109 / 125
 };
 
 export function cardDrawArt(s: GameState, id: CardId) {

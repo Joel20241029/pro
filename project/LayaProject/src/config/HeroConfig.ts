@@ -35,10 +35,9 @@ export const HERO = {
     slowerPace: .7,
     // 当前夜把已连续调过的出战速度列成最终值，旧夜仍保留上面的历史组合。
     steadyMovement: { walk: 42, return: 49, walkTempo: .35 },
-    // 参考地图城门基线 830。门内站点和落脚余量只控制往返路线及开门反馈。
+    // 参考地图城门基线 830。门内起点沿用原行程计算入场时间，画面只显示门外段。
     gateY: 830,
     restPoint: { x: 360, y: 852 },
-    gateTriggerDistance: 27,
     roadEdgeInset: 8,
     // 新普攻以四帧表现蓄力、命中、卸力和收回。旧夜及宋磊保留两段接触。
     attackSeconds: 1,

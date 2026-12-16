@@ -2,9 +2,11 @@ const { test } = require('node:test'), assert = require('node:assert/strict'), p
 const compiled = process.env.DAIDAI_TEST_BUILD;
 if (!compiled) throw new Error('Set DAIDAI_TEST_BUILD to the compiled project under Downloads');
 class Sprite {
-    constructor() { this.children = []; this.graphics = { clear() {}, drawRect() {}, drawLine() {}, drawRoundRect() {}, drawCircle() {}, drawCurves() {}, drawLines() {}, drawEllipse() {} }; }
+    constructor() { this.visible = true; this.children = []; this.graphics = { clear() {}, drawRect() {}, drawLine() {}, drawRoundRect() {}, drawCircle() {}, drawCurves() {}, drawLines() {}, drawEllipse() {} }; }
     pos(x, y) { this.x = x; this.y = y; return this; } size(width, height) { this.width = width; this.height = height; return this; }
     addChild(child) { this.children.push(child); child.parent = this; return child; }
+    setChildIndex(child, index) { this.children.splice(this.children.indexOf(child), 1); this.children.splice(index, 0, child); }
+    get textWidth() { return [...this.text].reduce((width,c) => width + (c.charCodeAt(0) < 128 ? .58 : 1) * this.fontSize, 0); }
     get displayedInStage() { return !!this.parent; }
     localToGlobal(point, _copy, relative) {
         for (let node = this; node && node !== relative; node = node.parent) {
@@ -39,7 +41,7 @@ const { NightResultPresentation } = require(path.join(compiled, 'view/NightResul
 const { TACTIC_UI } = require(path.join(compiled, 'view/config/TacticUiConfig.js'));
 const { FEEDBACK } = require(path.join(compiled, 'view/config/FeedbackConfig.js'));
 const { TacticNotices } = require(path.join(compiled, 'view/TacticNotices.js'));
-Laya.Point = class { setTo(x, y) { this.x = x; this.y = y; return this; } };
+Laya.Point = class { constructor(x = 0, y = 0) { this.setTo(x, y); } setTo(x, y) { this.x = x; this.y = y; return this; } };
 const { VillageWorld } = require(path.join(compiled, 'view/VillageWorld.js'));
 const { GameLayout } = require(path.join(compiled, 'view/GameLayout.js'));
 const { layoutVillage, VillageNavigation } = require(path.join(compiled, 'view/VillageScene.js'));
@@ -132,15 +134,19 @@ function gameView(session, platform) {
     view.itemGuides = { backpack: itemGuide, shop: itemGuide };
     // This platform lifecycle fixture does not render glyphs; button/icon press coupling
     // is exercised with the real UiWidgets in gameplay-clarity.test.cjs.
-    const ui = { image(parent,id,x,y,w,h=w) { return parent.addChild(new Sprite().pos(x,y).size(w,h)); },
-        iconValue(parent,id,value,x,y,w,h){const group=parent.addChild(new Sprite().pos(x,y).size(w,h)); group.text=value; return group.addChild(new Sprite().size(h-6,h-6));},
+    const { UiWidgets } = require(path.join(compiled, 'view/UiWidgets.js'));
+    const ui = { art: { contentBounds: () => ({ rect: { w: 64, h: 64 } }) },
+        image(parent,id,x,y,w,h=w) { return parent.addChild(new Sprite().pos(x,y).size(w,h)); },
+        iconValue: UiWidgets.prototype.iconValue,
         actionBadge(button, name) { const dot = (button.getChildByName('buttonFace') || button).addChild(new Sprite()); dot.name = name; return dot; },
-        buttonIcon() {}, patrolPair() {}, label: () => ({}), glyphInk: text => ({ center: (text.height || 0) / 2 }), button: fakeButton,
-        centerButton: require(path.join(compiled, 'view/UiWidgets.js')).UiWidgets.prototype.centerButton, bindClick() {} };
+        buttonIcon() {}, patrolPair() {},
+        starRank: UiWidgets.prototype.starRank,
+        label(parent, text, x, y, width, fontSize, color, bold, height) {
+            const label = parent.addChild(new Sprite().pos(x, y).size(width, height));
+            label.text = String(text); label.fontSize = fontSize; return label;
+        }, glyphInk: text => ({ center: (text.height || 0) / 2, height: text.fontSize }), button: fakeButton,
+        centerButton: UiWidgets.prototype.centerButton, bindClick() {} };
     const panels = new GamePanels(session, art, platform, ui, overlay, layout, () => view.refresh(), { ready: () => true });
-    panels.modal = (title, sub, close, size = {width:668,height:860}) => {
-        const box = new Sprite().size(size.width, size.height); box.name = 'panel:' + title; overlay.addChild(box); return box;
-    };
     const village = Object.create(VillageWorld.prototype);
     village.enemies = [];
     village.enemyVisuals = [];
@@ -148,9 +154,9 @@ function gameView(session, platform) {
     village.airdrop = { reset() {} };
     village.villageBuildingAmbient = { reset() {} };
     Object.assign(village, { game: session, layout, scene, walkNavigation: new VillageNavigation(scene.props, scene.landscape, scene.bounds),
-        feedback: { hasPatrolImpact: false, deaths: new Map() }, motion: { sync() {} }, syncRoad() {}, thoughts: { sync() {} }, crying: { sync() {} }, cryIcon: new Sprite(), speechTip: { hide() {} }, heroTip: { hide() {} }, deliveryTip: { hide() {} }, walkers: [{stroll:{reset(){}}}], heroVisuals: { stroll: { reset() {} } }, deliveryVisuals: { stroll: { reset() {} } }, songLeiVisuals: { stroll: { reset() {} } }, zhaoVisuals: { stroll: { reset() {} } }, ernanVisuals: { stroll: { reset() {} } }, zhaiyiVisuals: { stroll: { reset() {} } }, erbaiVisuals: { stroll: { reset() {} } }, xuchaoVisuals: { stroll: { reset() {} } }, longlongVisuals: { stroll: { reset() {} } }, zhouboVisuals: { stroll: { reset() {} } }, mingboVisuals: { stroll: { reset() {} } }, maguochengVisuals: { hasImpact: false, stroll: { reset() {} } }, caodazhuangVisuals: { hasImpact: false, stroll: { reset() {} } }, mengzhaoyiVisuals: { stroll: { reset() {} } }, handaVisuals: { hasImpact: false, stroll: { reset() {} } }, essenceArrow: new Sprite(), essenceTip: { hide() {} }, shield: { reset() {} }, summon: { reset() {} }, interaction: { cancelPresses() {}, clearDepth() {} }, drawScenery() {} });
+        feedback: { hasPatrolImpact: false, deaths: new Map() }, syncRoad() {}, heroTip: { hide() {} }, deliveryTip: { hide() {} }, walkers: [{stroll:{reset(){}}}], heroVisuals: { stroll: { reset() {} } }, deliveryVisuals: { stroll: { reset() {} } }, songLeiVisuals: { stroll: { reset() {} } }, zhaoVisuals: { stroll: { reset() {} } }, ernanVisuals: { stroll: { reset() {} } }, zhaiyiVisuals: { stroll: { reset() {} } }, erbaiVisuals: { stroll: { reset() {} } }, xuchaoVisuals: { stroll: { reset() {} } }, longlongVisuals: { stroll: { reset() {} } }, zhouboVisuals: { stroll: { reset() {} } }, mingboVisuals: { stroll: { reset() {} } }, maguochengVisuals: { hasImpact: false, stroll: { reset() {} } }, caodazhuangVisuals: { hasImpact: false, stroll: { reset() {} } }, mengzhaoyiVisuals: { stroll: { reset() {} } }, handaVisuals: { hasImpact: false, stroll: { reset() {} } }, essenceArrow: new Sprite(), essenceTip: { hide() {} }, shield: { reset() {} }, summon: { reset() {} }, interaction: { cancelPresses() {}, clearDepth() {} }, drawScenery() {} });
     Object.assign(view, { resources: { ready: () => true }, game: session, observedVillageRevision: session.villageRevision, platform, layout, panels, village,
-        shownErrorRevision: 0, observedRun: 0, observedDawn: 0, overlay, tip: { show() {} }, anchoredTip: { hide() {} },
+        shownErrorRevision: 0, observedRun: 0, observedDawn: 0, overlay, tip: { show() {} },
         reminder: { reset() {}, tick() {}, hide() {} }, patrolGuide: { resetProgress() {}, hide() {}, tick() {}, node: { visible: false } }, starterGuide: { resetProgress() {}, hide() {}, tick() {}, node: { visible: false } },
         weakGuides: {}, openingGuide: { visible: false, hide() { this.visible = false; }, show() { this.visible = true; } },
         tacticNotices: new TacticNotices(platform), updateActors() {} });
@@ -164,7 +170,7 @@ test('the terminal patrol impact plays before both the victory and defeat panels
         for (const hitInFinalStep of [true, false]) {
             const base = createGame(7); applyCommand(base, { type: 'NIGHT' });
             const state = JSON.parse(JSON.stringify(base));
-            finishNight(state, outcome === 'WIN' ? base.gate : 0, base.towers.map(t => t.operator));
+            finishNight(state, outcome === 'WIN' ? base.gate : 0);
             const battle = { outcome, base, gate: state.gate, feedback: hitInFinalStep ? [{ type: 'patrol' }] : [] };
             const game = { battle: null, presentationBattle: battle, saves: { pending: false } };
             let refreshes = 0;
@@ -180,7 +186,7 @@ test('the terminal patrol impact plays before both the victory and defeat panels
         }
     }
 });
-test('first committed win retains the summary through collection and reveals only the ranking on landing', () => {
+test('first committed win retains the summary, reveals ranking and opens population before returning to the map', () => {
     const s = setup(), session = new GameSession(new SaveStore(s.platform)); session.load(); session.newVillage();
     // 用能守住新怪群的塔来触发真实胜利流程。
     session.state.towers[0].level = 8; session.state.towers[1].level = 8;
@@ -202,12 +208,18 @@ test('first committed win retains the summary through collection and reveals onl
     assert.equal(view.overlay.numChildren, 0);
     view.results.advance(FEEDBACK.victoryClearSeconds / 2, false, false);
     assert.equal(box().name, 'panel:守村成功');
-    assert.equal(ranking().visible, false); assert.equal(tactics(), undefined);
+    const labor = box().getChildByName('readout:icon_coin').getChildByName('readoutText');
+    const label = box().children.find(n => n.text === '第 1 波 · 村民待领');
+    assert.equal(labor.text, '+' + session.state.population.pending);
+    const left = label.x + label.width - Math.ceil(label.textWidth), right = labor.parent.x + labor.x + labor.width;
+    assert.equal(left + right, box().width);
+    assert.equal(ranking().visible, false); assert(tactics());
     assert(itemButtons().every(button => button?.visible && button.mouseEnabled));
+    main.view = { update() {}, canReleaseNight: false }; main.resources = { ...view.resources, advance() {} };
     main.onUpdate(); assert.deepEqual(s.messages, [{ bestNight: 1 }]);
     const stock = session.state.coins;
     view.panels.advance(.24);
-    const claim = box().getChildByName('button:收下').action;
+    const claim = box().getChildByName('button:回村').action;
     claim(); claim(); view.results.advance(.04);
     assert.equal(box().name, 'panel:守村成功'); assert(view.results.layer.visible);
     const coin = view.results.tiles.find(tile => tile?.visible && tile.name === 'icon_coin');
@@ -224,10 +236,34 @@ test('first committed win retains the summary through collection and reveals onl
     view.results.advance(.15); view.panels.advance(.24);
     assert.equal(box().name, 'panel:功能解锁');
     view.results.advance(1.12);
-    assert.equal(ranking().visible, true); assert.equal(tactics(), undefined);
+    assert.equal(ranking().visible, true); assert(tactics());
     view.results.advance(.67);
-    assert.equal(ranking().visible, true); assert.equal(tactics(), undefined);
-    assert.equal(session.state.coins,stock);
+    assert.equal(ranking().visible, true); assert(tactics());
+    assert.equal(box().name, 'panel:村民');
+    assert.equal(view.panels.current.type, 'people');
+    const pending = session.state.population.pending;
+    assert(pending > 0);
+    assert.equal(session.state.population.notice.amount, pending);
+    assert.equal(session.state.coins, stock);
+    view.panels.advance(.24);
+    box().getChildByName('button:×').action();
+    view.panels.advance(.2);
+    assert.equal(view.panels.current, null);
+    assert.equal(session.state.population.notice, undefined);
+    assert.equal(session.state.population.pending, pending);
+    assert.equal(session.state.coins, stock);
+    assert.equal(view.overlay.numChildren, 0);
+    view.panels.open({ type: 'people' });
+    view.panels.advance(.24);
+    const footer = () => box().getChildByName('LaborFooter');
+    const collect = footer().getChildByName('button:一键领取').action;
+    collect(); collect();
+    assert.equal(session.state.coins, stock + pending);
+    assert.equal(session.state.population.pending, 0);
+    assert(footer().getChildByName('button:已领取'));
+    assert.equal(view.results.heldCoins, pending);
+    view.results.advance(1.3);
+    assert.equal(view.results.heldCoins, 0);
     assert.equal(s.privacy.length,0);
     session.newVillage(); assert.equal(session.state.completed, 0); assert.equal(view.hud.featureButtons.find(button => button.name === 'RankingButton'), undefined);
     assert(itemButtons().every(button => button?.visible && button.mouseEnabled));
@@ -262,32 +298,29 @@ test('overlapping coin clusters hold each reward until its own last coin lands',
 });
 test('failed first wave and an uncommitted victory do not unlock ranking', () => {
     const s = setup(), session = new GameSession(new SaveStore(s.platform)); session.load(); session.newVillage();
-    const view = gameView(session, s.platform), failed = createGame(2); applyCommand(failed, { type: 'NIGHT' }); finishNight(failed, 0, failed.towers.map(t => t.operator));
+    const view = gameView(session, s.platform), failed = createGame(2); applyCommand(failed, { type: 'NIGHT' }); finishNight(failed, 0);
     session.state = failed; view.refresh(); assert.equal(view.hud.featureButtons.find(button => button.name === 'RankingButton'), undefined);
-    session.newVillage(); const candidate = JSON.parse(JSON.stringify(session.state)); applyCommand(candidate, { type: 'NIGHT' }); finishNight(candidate, 200, candidate.towers.map(t => t.operator));
+    session.newVillage(); const candidate = JSON.parse(JSON.stringify(session.state)); applyCommand(candidate, { type: 'NIGHT' }); finishNight(candidate, 200);
     session.saves.prepare(candidate); view.refresh(); assert.equal(view.hud.featureButtons.find(button => button.name === 'RankingButton'), undefined);
 });
 test('a committed defeat opens restart directly without collection or an unlock', () => {
     const env = setup(), session = new GameSession(new SaveStore(env.platform)); session.load(); session.newVillage();
     const view = gameView(session, env.platform);
-    view.panels.ui.label = (parent, text, x, y, width, _size, _color, _bold, height) => {
-        const label = new Sprite().pos(x, y).size(width, height);
-        label.text = text;
-        return parent.addChild(label);
-    };
     session.changed = () => view.refresh();
     session.state.gate = 1;
-    session.state.towers = session.state.towers.map(() => ({kind:null,level:0,operator:null}));
+    session.state.towers = session.state.towers.map(() => ({kind:null,level:0}));
     session.command({ type: 'NIGHT' });
     for (let i=0;i<1000&&session.state.phase==='NIGHT';i++) session.update(.25);
     const box=()=>view.overlay.getChildAt(0);
     assert.equal(session.state.phase,'GAME_OVER');
+    assert.equal(session.state.population.notice, undefined);
+    assert.notEqual(view.panels.current?.type, 'people');
     const stored=JSON.stringify([...env.storage]);
     assert.equal(box().name,'panel:守村失败');
     const labels = name => box().getChildByName(name).children.flatMap(n => typeof n.text === 'string' ? [n.text] : []);
     assert.deepEqual(labels('DefeatScore'), ['本局守住', '0', '波']);
     const history = box().getChildByName('DefeatHistory');
-    assert.deepEqual(labels('DefeatVillage'), ['本局村庄', '传承', '1 代', '迎来孩子', '0 人', '荣休村民', '0 位']);
+    assert.deepEqual(labels('DefeatVillage'), ['本局村庄', '村民', '6 人', '迎来孩子', '0 人', '荣休村民', '0 位']);
     assert(!box().getChildByName('DefeatRecords'));
     const cardBottom = box().getChildByName('DefeatVillage');
     const restart = box().getChildByName('button:重新开村');
@@ -309,14 +342,15 @@ test('new tactic marks survive reload and are cleared by viewing, rollback and a
     const local = new Map(), port = { read:k => local.get(k) ?? null, write:(k,v) => local.set(k,v) };
     const state = createGame(73); state.completed = 9;
     const notices = new TacticNotices(port); notices.observe(state, false); assert(!notices.unread);
-    state.completed = 10; notices.observe(state, false); assert(notices.unread);
+    const [first, second] = require(path.join(compiled, 'config/TacticConfig')).TACTICS.filter(t => !state.tactics.learned.includes(t.id));
+    state.tactics.learned.push(first.id); notices.observe(state, false); assert(notices.unread);
     let restored = new TacticNotices(port); restored.observe(state, false); assert(restored.unread);
-    const unlocked = require(path.join(compiled, 'config/TacticConfig')).TACTICS.find(t => t.unlockWaves === state.completed);
-    restored.markSeen(unlocked.id); restored = new TacticNotices(port); restored.observe(state, false); assert(!restored.unread);
-    state.completed = 15; restored.observe(state, false); assert(restored.unread);
-    state.completed = 14; restored.observe(state, false); assert(!restored.unread);
-    state.completed = 15; restored.observe(state, false); assert(restored.unread);
-    state.completed = 0; restored.observe(state, true); assert(!restored.unread);
+    restored.markSeen(first.id); restored = new TacticNotices(port); restored.observe(state, false); assert(!restored.unread);
+    state.tactics.learned.push(second.id); restored.observe(state, false); assert(restored.unread);
+    state.tactics.learned.pop(); restored.observe(state, false); assert(!restored.unread);
+    state.completed = 15; restored.observe(state, false); assert(!restored.unread);
+    state.tactics.learned.push(second.id); restored.observe(state, false); assert(restored.unread);
+    restored.observe(createGame(74), true); assert(!restored.unread);
 });
 test('ranking panel is a tall list with no extra controls and authorizes as soon as opened', () => {
     const s = setup(), session = new GameSession(new SaveStore(s.platform)); session.load(); session.newVillage();
@@ -331,11 +365,14 @@ test('ranking panel is a tall list with no extra controls and authorizes as soon
 
 test('pure restart of run one resets view schedules, pending panels and effects without a run-number change', () => {
     const env = setup(), session = new GameSession(new SaveStore(env.platform)); session.load(); session.newVillage();
-    const view = gameView(session, env.platform), oldMotion = view.village.motion, oldThoughts = view.village.thoughts;
-    let houseTipHidden = false; view.anchoredTip.hide = () => { houseTipHidden = true; };
+    const view = gameView(session, env.platform), previousFeedback = view.village.feedback;
+    view.village.dayWalkers = [view.village.walkers[0].stroll];
+    view.village.sceneSeconds = 15;
+    let heroTipHidden = false; view.village.heroTip.hide = () => { heroTipHidden = true; };
     view.panels.current = {type:'restart'}; view.tip.visible = true; session.changed=()=>view.refresh();
-    session.newVillage(); assert.equal(session.state.run,1); assert.equal(view.panels.current,null); assert.notEqual(view.village.motion,oldMotion); assert.notEqual(view.village.thoughts,oldThoughts); assert.equal(view.tip.visible,false);
-    assert(houseTipHidden, 'pure restart must clear the house tip target as well');
+    session.newVillage(); assert.equal(session.state.run,1); assert.equal(view.panels.current,null); assert.notEqual(view.village.feedback,previousFeedback); assert.equal(view.tip.visible,false);
+    assert.equal(view.village.sceneSeconds, 0); assert.deepEqual(view.village.dayWalkers, []);
+    assert(heroTipHidden, 'pure restart must clear the hero tip target as well');
 });
 
 test('ranking resize retains the live instance and pending authorization; closing invalidates it once', () => {

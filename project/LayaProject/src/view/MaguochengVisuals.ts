@@ -8,9 +8,9 @@ import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 import type { GameLayout } from "./GameLayout";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import { HeroStroll } from "./HeroStroll";
-import { applyHeroFrame, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroBodyAppearance, heroGateOpacity, projectHeroPoint } from "./HeroWorldAppearance";
 import type { SpriteFrames } from "./SpriteFrames";
-import { WalkAnimation } from "./WalkAnimation";
+import { heroWalkTravel, WalkAnimation } from "./WalkAnimation";
 import type { WorldItem } from "./WorldInteraction";
 import { WORLD_ART } from "./config/WorldArtConfig";
 
@@ -35,7 +35,7 @@ export function maguochengCarryPose(battle: BattleSimulation, seq: number, layou
     const actor = battle.maguocheng, enemy = actor?.heldTarget;
     if (!enemy || enemy.seq !== seq) return;
     const { motionSeconds: s, position, slam } = actor;
-    const anchor = projectBattlePoint(layout, position), foot = projectBattlePoint(layout, enemyPoint(enemy));
+    const anchor = projectHeroPoint(layout, position), foot = projectBattlePoint(layout, enemyPoint(enemy));
     const scale = heroBodyAppearance(layout, anchor.y, position).size;
     const mix = Math.max(0, Math.min(1, (s - slam.grab) / (slam.rise - slam.grab), (slam.land - s) / (slam.land - slam.fall)));
     const holdHeight = slam.rule === MAGUOCHENG.slam.rule ? 33 : 36;
@@ -95,12 +95,12 @@ export class MaguochengVisuals {
             const dir = hero?.direction ?? this.stroll.direction, mirror = dir === "LEFT";
             const side = (mirror ? "right" : dir.toLowerCase());
             const root = `${MAGUOCHENG.spritePrefix}_${side}`;
-            const at = hero ? projectBattlePoint(layout, hero.position) : this.stroll.position(layout);
+            const at = hero ? projectHeroPoint(layout, hero.position) : this.stroll.position(layout);
             const { frameScale, size } = heroBodyAppearance(layout, at.y, hero?.position);
             const width = this.art.widthForVisibleHeight(`${MAGUOCHENG.spritePrefix}_down_idle`, WORLD_ART.heroStandingHeight);
             const walking = hero ? hero.motion === "walk" : this.stroll.walking;
-            const walkFrame = this.walk.frameAt(MAGUOCHENG.actorId, { ...at, direction: dir, walking }, root + "_walk", width * frameScale, layout,
-                hero ? time / NIGHT_PACE.presentationRate : time);
+            const walkFrame = this.walk.frameAt(MAGUOCHENG.actorId, { ...at, direction: dir, walking, travel: heroWalkTravel(hero) },
+                root + "_walk", width * frameScale, layout, hero ? time / NIGHT_PACE.presentationRate : time);
             const seconds = hero?.motionSeconds ?? 0;
             const attack = hero?.motion === "attack", special = hero?.motion === "slam";
             const rounded = seconds + (battle ? RULE.step / battle.normalPace / 2 + 1e-6 : 0);
@@ -121,9 +121,8 @@ export class MaguochengVisuals {
             const lift = special && slam ? liftAt(rounded, slam) * size : 0;
             applyHeroFrame(this.art, this.body, frame, width, size, mirror);
             this.body.pos(at.x, at.y - lift);
-            // 落地后仅给脚印一个短促扩张，随坐摔表演时钟复位，不改变击中时点。
-            const landing = special && slam ? Math.sin(Math.PI * Math.max(0, Math.min(1, (seconds - slam.land) / .16))) : 0;
-            drawHeroGroundShadow(this.shadow, this.art, root + "_idle", at, width * size, mirror, lift, frame, landing);
+            // 坐摔沿用站姿脚点，斜影取空中实际姿势，留在地面。
+            drawHeroGroundShadow(this.shadow, this.art, root + "_idle", at, width * size, mirror, lift, frame);
             if (day) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
             depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true }, { id: this.body.name, node: this.body, y: at.y });
             if (special && slam && seconds < MAGUOCHENG_TIP.seconds) {
@@ -139,7 +138,7 @@ export class MaguochengVisuals {
         const fx = this.impactNode;
         fx.visible = !!this.impact;
         if (this.impact) {
-            const at = this.impact.event.at, s = projectBattlePoint(layout, at);
+            const at = this.impact.event.at, s = projectHeroPoint(layout, at);
             const age = Math.max(0, time - this.impact.time);
             const radius = this.impact.event.expanded ? MAGUOCHENG.slam.radius : this.battle!.maguocheng!.slam.radius;
             const edge = projectBattlePoint(layout, { x: at.x + radius, y: at.y });

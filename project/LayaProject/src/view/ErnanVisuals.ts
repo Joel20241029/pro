@@ -1,11 +1,10 @@
-import { projectBattlePoint } from "./BattleProjection";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import type { GameLayout } from "./GameLayout";
-import { applyHeroFrame, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroBodyAppearance, heroGateOpacity, projectHeroPoint } from "./HeroWorldAppearance";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
-import { WalkAnimation } from "./WalkAnimation";
+import { heroWalkTravel, WalkAnimation } from "./WalkAnimation";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import type { WorldItem } from "./WorldInteraction";
 import { WORLD_ART } from "./config/WorldArtConfig";
@@ -61,10 +60,11 @@ export class ErnanVisuals {
         const mirror = direction === "LEFT";
         const root = ERNAN.spritePrefix + "_" + (mirror ? "right" : direction.toLowerCase());
         const position = contact?.at ?? active?.position;
-        const at = position ? projectBattlePoint(layout, position) : this.stroll.position(layout);
+        const at = position ? projectHeroPoint(layout, position) : this.stroll.position(layout);
         const { size } = heroBodyAppearance(layout, at.y, position);
         const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
-        const walkFrame = this.walk.frameAt(ERNAN.actorId, { ...at, direction, walking }, root + "_walk", width, layout, time);
+        const walkFrame = this.walk.frameAt(ERNAN.actorId, { ...at, direction, walking, travel: heroWalkTravel(active) },
+            root + "_walk", width, layout, time);
         const attack = active && (contact || active.motion === "attack");
         const frame = attack ? this.art.frameId(root + "_attack", contact ? ERNAN.contactSeconds : active.motionSeconds) : walkFrame;
         applyHeroFrame(this.art, this.body, frame, width, size, mirror);

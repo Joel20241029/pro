@@ -136,15 +136,14 @@ test("普通周博给全图防御塔增伤，到变身当步停用，V4 旧夜�
         snapshot.night.zhouboDemon = rule;
         validateState(snapshot);
         const battle = new BattleSimulation(snapshot);
-        const operator = battle.base.people[0];
         battle.base.towers.forEach((tower, index) => Object.assign(tower,
-            index === 0 ? { kind: "ARROW", level: 1, operator: operator.id } : { kind: null, level: 0, operator: null }));
+            index === 0 ? { kind: "ARROW", level: 1 } : { kind: null, level: 0 }));
         battle.cursor = snapshot.wave.entries.length;
         const progress = battle.road.pads[0].y - battle.road.pointAt(0).y;
         const enemy = { seq: 20, kind: "enemy_raider", hp: 100000, maxHp: 100000, appearanceSeed: 20,
             roadVersion: snapshot.night.roadVersion, roadLane: 0, progress, speed: 0, slow: 0, slowTicks: 0, walkDistance: 0, born: 0, summoned: 0 };
         battle.enemies.push(enemy);
-        const baseDamage = towerStats(battle.base, "ARROW", 1, operator).damage;
+        const baseDamage = towerStats(battle.base, "ARROW", 1).damage;
         for (let tick = 0; tick <= second; tick++) {
             const hp = enemy.hp;
             battle.charge[0] = 1;

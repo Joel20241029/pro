@@ -49,7 +49,7 @@ export class TowerDisruptEffects {
         const phase = battle.tick * RULE.step / FLUFF.period;
         battle.road.pads.forEach((pad, index) => {
             const tower = battle.base.towers[index], host = towers[index];
-            if (!tower.kind || !tower.operator || !host?.node.visible) return;
+            if (!tower.kind || !host?.node.visible) return;
             const drifting = cattails.some(enemy => enemyDisruptsTower(enemy, pad));
             const marked = battle.snailTauntAt(index);
             if (!drifting && !marked) return;

@@ -16,10 +16,11 @@ export const BATTLE_BALANCE = {
         disruptRate: .86
     },
     tower: {
-        // 炮塔继续使用直道射击系数。弓箭提高射频；石弹保留群攻代价；冰弹侧重控场。
+        // 无人值守版本保持首夜双塔的基础输出。樱桃弹射频 ×1.32，核桃弹直击和溅射基数 ×1.40。
+        // 作用于全村同弹种，先计算等级与地图修正，最后加固定附伤。
         ammo: {
-            ARROW: { damage: 13, interval: .75, range: 255, splash: 0 },
-            STONE: { damage: 24, interval: 1.70, range: 215, splash: 72 },
+            ARROW: { damage: 13, interval: .75 / 1.32, range: 255, splash: 0 },
+            STONE: { damage: 24 * 1.40, interval: 1.70, range: 215, splash: 72 },
             SLOW: { damage: 6, interval: 1.48, range: 222, splash: 65 },
             // 春笋一级数值。单体输出低于樱桃，队列贯穿的价值取决于塔位。
             PIERCE: { damage: 17, interval: 1.10, range: 245, splash: 0 },
@@ -31,25 +32,23 @@ export const BATTLE_BALANCE = {
             POPCORN: { damage: 12, interval: 1.10, range: 245, splash: 0 }
         },
         ammoPerLevel: .10, slow: .40, slowTicks: 38,
-        strong: .40, nimble: .32,
-        quality: { COMMON: 1, ELITE: 1.19, HERO: 1.40, LEGENDARY: 1.65 },
         levelPower: { linear: .44, quadratic: .046 }
     },
     patrol: {
         // 旋甩按战斗秒补员；连发仓容、射频和换弹以玩家操作时的现实秒计。
         spin: { damage: 30, growth: .20, firstGrowth: .28, interval: 4.25, floor: 3, minimum: 2.65,
-            intervalGrowth: .18, radius: 100, strength: .18, nimble: .10, ration: 1.42, wideImpact: 1.22 },
+            intervalGrowth: .18, radius: 100, ration: 1.42, wideImpact: 1.22 },
         rapid: { capacity: 10, roundsPerLevel: 3, damageShare: .96, shotsPerSecond: 4.5,
-            reloadSeconds: 3.6, nimbleReloadReduction: .25, firstShotDelaySeconds: .42 },
+            reloadSeconds: 3.6, firstShotDelaySeconds: .42 },
         pressure: { from: 13, full: 30, start: .02, maximum: .035 }
     },
-    // 建设按尔币计，费用三项依次为首级、线性和二次成长。工厂属于同一笔守夜收支。
+    // 建设按尔币计，费用三项依次为首级、线性和二次成长。战斗基础奖励不包含村民待领收益。
     economy: {
         buildTower: 38,
         costs: { TOWER: [38, 17, 2], AMMO: [27, 12, 1], PATROL: [38, 16, 2],
-            HERO: [28, 14, 0], GATE: [38, 14, 1], FACTORY: [50, 17, 2] },
+            HERO: [28, 14, 0], GATE: [38, 14, 1] },
         repair: { first: 7, perLevel: 3, fraction: .20 },
-        reward: { base: 46, perWave: 4, sewingLimit: .45, bossBonus: .28 },
+        reward: { base: 46, perWave: 4, bossBonus: .28 },
         // 商城每组补给价，沿用确认的三档价格，影响对应弹药的复购成本。
         // 杨桃轮持续打群体，商城补给价按定稿高于其余三种补给弹。
         ammoUnlock: { PEA: 36, SLOW: 48, PIERCE: 60, STARFRUIT: 72, POPCORN: 60 },

@@ -1,18 +1,20 @@
 import { BattleSimulation, Enemy, Shot } from "../src/game/BattleSimulation";
-import { ENEMIES, PADS, RULE, TOWERS, TowerKind } from "../src/game/GameConfig";
+import { ENEMIES, RULE, TowerKind } from "../src/game/GameConfig";
 import { createGame, applyCommand } from "../src/game/VillageRules";
-import { FIXED_NIGHT, WAVE } from "../src/config/DefenseConfig";
+import { CENTERED_SIX_TOWER_PADS as PADS } from "../src/config/StraightRoadConfig";
+import { FIXED_ENEMY_MOTION, QUICK_ENEMY_SPEED } from "../src/config/EnemyConfig";
+import { grantTestSystems } from "../src/game/TestTools";
+import { towerStats } from "../src/game/TowerStats";
 
 let passed = 0;
 function ok(value: unknown, reason: string): asserts value { if (!value) throw new Error(reason); }
 function test(name: string, f: () => void) { f(); passed++; console.log("PASS", name); }
-const kinds: TowerKind[] = ["ARROW", "STONE", "SLOW"];
-/** 中性操作员排除远见、弓术、精英和村规加成，只检查塔位本身。 */
+const kinds: TowerKind[] = ["ARROW", "STONE", "SLOW", "PEA", "PIERCE", "STARFRUIT", "POPCORN"];
+/** 使用实际六塔直道。每次仅建设所测塔位，不选择英雄或手动施放战技。 */
 function battleAt(index: number, kind: TowerKind) {
     const s = createGame(17);
-    s.people.forEach(p => { p.traits = ["trait_crafty"]; p.quality = "COMMON"; });
-
-    s.towers = PADS.map((_, i) => ({ kind: i === index ? kind : null, level: i === index ? 1 : 0, operator: i === index ? s.people[0].id : null }));
+    grantTestSystems(s);
+    s.towers = PADS.map((_, i) => ({ kind: i === index ? kind : null, level: i === index ? 1 : 0 }));
     applyCommand(s, { type: "NIGHT" });
     // 只核验塔位射程，让单个测试靶走完整条路。
     delete s.night!.activeHero;
@@ -20,16 +22,19 @@ function battleAt(index: number, kind: TowerKind) {
     return new BattleSimulation(s);
 }
 /** 高耐久测试靶从入口完整走到城门，让后排塔也有目标；仅测试夹具增加 HP，不修改正式敌人数值。 */
-function durableRunner(): Enemy {
-    return { seq: 100, appearanceSeed: 1, kind: "enemy_runner", progress: 0, hp: 1000000, maxHp: 1000000, speed: ENEMIES.enemy_runner.speed * FIXED_NIGHT.enemySpeed * 1.1, slow: 0, slowTicks: 0, walkDistance: 0, born: 0, summoned: 0 };
+function durableRunner(battle: BattleSimulation): Enemy {
+    return { seq: 100, appearanceSeed: 1, kind: "enemy_runner", progress: 0, hp: 1000000, maxHp: 1000000, speed: QUICK_ENEMY_SPEED.enemy_runner / battle.normalPace * 1.1, roadVersion: battle.base.night!.roadVersion, roadLane: 0, slow: 0, slowTicks: 0, walkDistance: 0, born: 0, summoned: 0 };
 }
 function collectShots(battle: BattleSimulation): Shot[] {
     const shots: Shot[] = [];
     while (!battle.outcome && battle.tick < 6000) {
-        const tick = battle.tick; battle.step();
+        const tick = battle.tick;
+        battle.step();
+        // 将相同的测试靶置于中线，避免随机靠边出生导致远端塔的正常射程不够。
+        if (tick === 0) for (const enemy of battle.enemies) enemy.roadLane = 0;
         for (const shot of battle.shots.filter(s => s.tick === tick)) {
-            const origin = PADS[shot.tower];
-            ok(Math.hypot(shot.x - origin.x, shot.y - origin.y) <= TOWERS[shot.kind].range + 1e-7, "unboosted shot exceeded its configured range");
+            const origin = battle.road.pads[shot.tower];
+            ok(Math.hypot(shot.x - origin.x, shot.y - origin.y) <= towerStats(battle.base, shot.kind, 1).range + 1e-7, "unboosted shot exceeded its configured range");
             shots.push(shot);
         }
     }
@@ -37,7 +42,7 @@ function collectShots(battle: BattleSimulation): Shot[] {
     return shots;
 }
 
-test("Every pad can fire all three tower types at a real enemy passing along the path", () => {
+test("Every pad can fire all seven ammo types at a real enemy passing along the path", () => {
     for (let i = 0; i < PADS.length; i++) for (const kind of kinds) {
         const shots = collectShots(battleAt(i, kind));
         ok(shots.length > 0, `pad ${i} / ${kind} never fired`);
@@ -47,26 +52,24 @@ test("Every pad can fire all three tower types at a real enemy passing along the
 
 test("Every pad attacks even a durable FAST runner before it leaves that tower's range", () => {
     for (let i = 0; i < PADS.length; i++) for (const kind of kinds) {
-        const battle = battleAt(i, kind); battle.base.wave!.entries = []; battle.enemies.push(durableRunner());
+        const battle = battleAt(i, kind); battle.base.wave!.entries = []; battle.enemies.push(durableRunner(battle));
         const shots = collectShots(battle);
         ok(shots.length > 0, `pad ${i} / ${kind} never fired on the fastest runner`);
     }
 });
 
-test("All six staffed towers participate when one durable enemy crosses the complete path", () => {
+test("All six built towers participate when one durable enemy crosses the complete path", () => {
     const battle = battleAt(0, "ARROW");
-    battle.base.towers = PADS.map((_, i) => ({ kind: kinds[i % kinds.length], level: 1, operator: battle.base.people[i].id }));
-    battle.base.wave!.entries = []; battle.enemies.push(durableRunner());
+    battle.base.towers = PADS.map((_, i) => ({ kind: kinds[i % kinds.length], level: 1 }));
+    battle.base.wave!.entries = []; battle.enemies.push(durableRunner(battle));
     const shots = collectShots(battle), participating = new Set(shots.map(s => s.tower));
     ok(participating.size === PADS.length, `only ${participating.size} pads participated`);
 });
 
-test("Relocated towers still require an operator before they can attack", () => {
-    for (let i = 0; i < PADS.length; i++) {
-        const battle = battleAt(i, "ARROW"); battle.base.towers[i].operator = null;
-        ok(collectShots(battle).length === 0, "an unstaffed tower fired");
-        const gateDamage = Math.ceil(ENEMIES.enemy_raider.gate * (WAVE.ordinaryGateScale * FIXED_NIGHT.ordinaryGateDamage));
-        ok(battle.gate === RULE.gateMax - gateDamage, "the enemy did not reach the gate");
-    }
+test("Empty pads never shoot and an undefended enemy reaches the gate", () => {
+    const battle = battleAt(0, "ARROW");
+    battle.base.towers[0] = { kind: null, level: 0 };
+    ok(collectShots(battle).length === 0, "an empty pad fired");
+    ok(battle.gate === RULE.gateMax - FIXED_ENEMY_MOTION.enemy_raider.gate, "the enemy did not reach the gate");
 });
 console.log(`${passed} tower coverage checks passed`);

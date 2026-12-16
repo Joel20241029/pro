@@ -1,6 +1,6 @@
 import { BAMBOO_COPTER, type EnemyKind } from "../config/EnemyConfig";
 /** 各单位的外观使用独立混合域，装饰不会消耗村庄随机序列。 */
-export const APPEARANCE_DOMAIN = { wave: 0x56495355, summon: 0x53554d4d, patrol: 0x50415452, battleLighting: 0x4c494748, bamboo: 0x42414d42 } as const;
+export const APPEARANCE_DOMAIN = { wave: 0x56495355, summon: 0x53554d4d, battleLighting: 0x4c494748, bamboo: 0x42414d42 } as const;
 /** 开战快照里的地图光照。两档等权，仅控制地图染色，旧快照无值时沿用夜景。 */
 export const BATTLE_LIGHTING = { day: "DAY", night: "NIGHT" } as const;
 export type BattleLighting = typeof BATTLE_LIGHTING[keyof typeof BATTLE_LIGHTING];

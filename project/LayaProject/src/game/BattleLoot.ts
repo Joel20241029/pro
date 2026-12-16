@@ -1,6 +1,7 @@
+import { SIBEIER } from "../config/SibeierHeroConfig";
 import { HANDA } from "../config/HandaHeroConfig";
 import { CAODAZHUANG } from "../config/CaodazhuangHeroConfig";
-import { BATTLE_LOOT, BATTLE_LOOT_ITEMS, BATTLE_LOOT_V1, BATTLE_LOOT_V3, type BattleLootRule } from "../config/BattleLootConfig";
+import { BATTLE_LOOT, BATTLE_LOOT_ITEMS, BATTLE_LOOT_V1, BATTLE_LOOT_V3, BATTLE_LOOT_V4, type BattleLootRule } from "../config/BattleLootConfig";
 import { HERO_CARD_ROSTER } from "../config/HeroCardConfig";
 import { defeatedEnemies } from "./DailyTaskCombat";
 import { enemyPoint, RoadPoint } from "./BattleRoad";
@@ -28,8 +29,9 @@ export class BattleLoot {
                 : BATTLE_LOOT_V1.lateKills;
         }
         this.heroes = HERO_CARD_ROSTER.filter(hero => hero.opensAfter <= state.completed &&
-            (rule === BATTLE_LOOT.rule || hero.actorId !== CAODAZHUANG.actorId) &&
-            (rule === BATTLE_LOOT.rule || rule === BATTLE_LOOT_V3 || hero.actorId !== HANDA.actorId));
+            (rule === BATTLE_LOOT.rule || hero.actorId !== SIBEIER.actorId) &&
+            (rule === BATTLE_LOOT.rule || rule === BATTLE_LOOT_V4 || hero.actorId !== CAODAZHUANG.actorId) &&
+            (rule === BATTLE_LOOT.rule || rule === BATTLE_LOOT_V4 || rule === BATTLE_LOOT_V3 || hero.actorId !== HANDA.actorId));
     }
 
     observe(events: readonly CombatFeedback[]) {

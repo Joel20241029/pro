@@ -40,11 +40,9 @@ function taskCopy(task: DailyTask): [title: string, condition?: string] {
         peaBurst: ["触发 " + goal + " 次豌豆三连发", "单场守胜"],
         bambooPierce: ["春笋弹一发命中 " + goal + " 只", "单场守胜"],
         frostHits: [`秋葵弹减速 ${goal} 只来敌`, "单场守胜"],
-        sewCoins: ["工厂追加累计", "守村成功后累计"],
-        towerBuild: ["建造防塔", "在空塔位建造"], towerUpgrade: ["升级防塔"], factoryUpgrade: ["升级电子厂"],
+        towerBuild: ["建造防塔", "在空塔位建造"], towerUpgrade: ["升级防塔"],
         gateUpgrade: ["加固城门"], repair: ["修复城门"],
-        houseBuild: ["增建民居"], marriage: ["安排成家"],
-        child: ["迎接孩子"], operator: ["安排驻塔", "填补空岗"]
+        houseBuild: ["扩建民居", "在村民页扩建一次"]
     };
     return copy[kind];
 }
@@ -105,15 +103,9 @@ export function drawDailyTaskPanel(ctx: PanelContext, s: GameState, claim: (task
         }
         const oneNight = task.kind === "gateHits" || task.kind === "gateHealth";
         const fraction = oneNight ? `${Number(task.progress === task.goal)}/1` : `${task.progress}/${task.goal}`;
-        if (task.kind === "sewCoins") {
-            const coin = ctx.ui.iconValue(card, "icon_coin", fraction, x, bar.y, bar.width, bar.height, CARD.progressInk, 27);
-            coin.name = "TaskProgressCoin";
-            (coin.parent as Laya.Sprite).name = "TaskProgress";
-        } else {
-            const progress = ctx.ui.label(card, fraction, x, bar.y, bar.width, 27, CARD.progressInk, true, bar.height);
-            progress.name = "TaskProgress";
-            progress.align = "center"; progress.valign = "middle"; progress.wordWrap = false;
-        }
+        const progress = ctx.ui.label(card, fraction, x, bar.y, bar.width, 27, CARD.progressInk, true, bar.height);
+        progress.name = "TaskProgress";
+        progress.align = "center"; progress.valign = "middle"; progress.wordWrap = false;
         const action = CARD.claim, actionY = bar.y + (bar.height - action.height) / 2;
         const claimable = canClaim && status === "ready";
         if (claimable) {

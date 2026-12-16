@@ -143,7 +143,7 @@ test('patrol flight follows the live night, and each landing reaches native audi
         spin.gather(); assert(session.throwPatrol(at, 0)); f.main.onUpdate();
     }
     battle.cursor = battle.base.wave.entries.length;
-    battle.base.towers.forEach(tower => tower.operator = null);
+    battle.base.towers.forEach(tower => tower.kind = null);
     // 隔离防塔攻击，保留两只静止来敌，一次空砸后共同作为终局落点目标。
     const enemy = seq => ({seq, kind: 'enemy_raider', appearanceSeed: 0, hp: 1, maxHp: 1, speed: 0, progress: 0,
         walkDistance: 0, slow: 0, slowTicks: 0, born: 0, summoned: 0});
@@ -172,7 +172,7 @@ test('patrol flight follows the live night, and each landing reaches native audi
     session.pauses.clear(); session.state = state;
     const next = session.battle = new BattleSimulation(state), inFlight = next.patrol.spin;
     next.cursor = next.base.wave.entries.length; next.enemies = [enemy(0)];
-    next.base.towers.forEach(tower => tower.operator = null);
+    next.base.towers.forEach(tower => tower.kind = null);
     until(() => inFlight.canGather); inFlight.gather(); assert(session.throwPatrol(miss, 0));
     f.main.onUpdate(); assert.equal(count('play', 'flight'), 4);
     next.gate = 1; next.enemies[0].progress = next.road.length;
@@ -209,7 +209,7 @@ test('rapid fire plays on real shots, respects mute, and a lethal hit adds no im
     state.settings.music = true;
     f.main.interact(); f.main.onUpdate();
     b.cursor = b.base.wave.entries.length;
-    b.base.towers.forEach(t => t.operator = null);
+    b.base.towers.forEach(t => t.kind = null);
     const unit = {seq: 0, kind: 'enemy_raider', appearanceSeed: 0, hp: 1, maxHp: 1, speed: 0, progress: 150,
         walkDistance: 0, slow: 0, slowTicks: 0, born: 0, summoned: 0};
     b.enemies = [unit];
@@ -253,7 +253,7 @@ test('bundled launcher is ready before the village download and startup waits fo
     assert(f.main.frames.ready('village'));
     assert.equal(f.main.session.state.day, 1);
     assert.equal(JSON.parse(f.storage.get('daidai_village.save.a')).payload.phase, 'DAY');
-    assert(f.main.frames.portraitId({ id: '1:1', sex: 'MALE', adult: true, appearance: 'male_a' }));
+    assert(f.main.frames.get('hd_blue_down_idle'));
     assert.equal(f.main.resources.states.night.phase, 'IDLE');
     assert(!f.main.session.pauses.has('ASSETS'));
     f.main.onDestroy();
@@ -343,7 +343,7 @@ test('null atlas pages are retried after siblings finish', async () => {
 for (const [label, file, mutate] of [
     ['missing frame', villageFrames, data => { delete data.frames[Object.keys(data.frames)[0]]; }],
     ['incomplete clips', villageAnimations, data => data.animations.pop()],
-    ['missing villager walk direction', villageAnimations, data => { delete data.walkDirections.red.RIGHT; }],
+    ['missing hero walk direction', villageAnimations, data => { delete data.walkDirections.hero_ernan.RIGHT; }],
     ['missing committee flag frame', root + 'map/frames.bin', data => { delete data.frames.motion_committee_flag_3; }],
     ['invalid building layout', root + 'buildings/buildings.bin', data => { delete data.layouts.HOUSE_1_1; }],
     ['invalid late frame', villageFrames, data => { data.frames[Object.keys(data.frames)[2]].rect.w = 0; }]
@@ -377,36 +377,19 @@ for (const [label, alter] of [
     f.downloads.get('night').resolve(); assert.equal(await retry, true);
     f.main.onDestroy();
 });
-test('daytime scene includes real directions, full portraits and the shared effects', async () => {
+test('village stage loads four stills, panel parts and summon poses without villager clips or factory', async () => {
     const f = setup(); await boot(f);
     const art = f.main.frames;
-    for (const name of ['shadow_actor', 'fx_rage_up', 'fx_hearts', 'icon_baby_cry', 'hd_elder_chair', 'motion_factory_body', 'icon_coin']) assert(art.get(name));
-    assert.throws(() => art.get('fx_rage_orbit'), /未声明的图片/);
-    for (const identity of ['blue', 'red'])
-        for (const direction of ['DOWN', 'RIGHT', 'UP', 'LEFT']) assert.equal(art.walk(identity, direction).mirror, false);
-    for (const identity of ['blue', 'red', 'elite_male', 'elite_female']) {
-        assert.throws(() => art.animation(`villager_${identity}_sewing`), /未声明的动画/);
-        assert.throws(() => art.get(`sew_${identity}_full_3`), /未声明的图片/);
-    }
-    for (const id of ['sew_station', 'sew_feed_0', 'sew_blue_body_0', 'sew_wheel'])
+    for (const id of ['shadow_actor', 'fx_rage_up', 'icon_coin', 'icon_population', 'motion_house_body',
+        'hd_blue_down_idle', 'hd_red_down_idle', 'hd_baby_idle_1', 'hd_elder_chair', 'hd_elite_male_up_idle',
+        'hd_blue_up_idle', 'hd_red_up_idle', 'resident_panel_lawn', 'resident_panel_star']) assert(art.get(id));
+    for (const id of ['fx_rage_orbit', 'fx_hearts', 'fx_quality_legendary', 'icon_baby_cry', 'icon_family', 'sew_station',
+        'motion_factory_body', 'yard_factory_low', 'hd_blue_work_right_1', 'portrait_hd_blue_down_idle'])
         assert.throws(() => art.get(id), /未声明的图片/);
-    assert.throws(() => art.get('hd_blue_work_right_1'), /未声明的图片/);
-    assert(art.get('hd_elite_male_up_idle'));
-    assert.throws(() => art.get('hd_elite_female_down_idle'), /未声明的图片/);
-    for (const sex of ['MALE', 'FEMALE']) {
-        const person = { id: "1:1", sex, appearance: sex === 'MALE' ? 'male_a' : 'female_a', adult: true, elderNights: 0, nights: 12, growth: 0 };
-        const adultPortrait = sex === 'MALE' ? 'portrait_hd_blue_down_idle' : 'portrait_hd_red_down_idle';
-        for (const quality of ['COMMON', 'ELITE', 'HERO', 'LEGENDARY']) {
-            person.quality = quality;
-            assert.equal(art.portraitId(person), adultPortrait);
-            assert(art.get(adultPortrait));
-        }
-        assert(art.get(art.portraitId(person, true)));
-        person.adult = false;
-        for (const growth of [0, 1]) {
-            person.growth = growth;
-            assert.equal(art.portraitId(person), 'portrait_hd_baby_idle_1');
-        }
+    for (const identity of ['blue', 'red']) {
+        assert.throws(() => art.animation(`villager_${identity}_walk_down`), /未声明的动画/);
+        assert.throws(() => art.walk(identity, 'RIGHT'), /未声明的方向/);
     }
+    assert.equal(art.walk('hero_ernan', 'LEFT').mirror, true);
     f.main.onDestroy();
 });

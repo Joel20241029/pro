@@ -156,70 +156,6 @@ export class UiWidgets {
         const { size, right, top } = UI.cellActionDot;
         this.image(cell, "icon_action_dot", cell.width - right - size, top, size).name = name;
     }
-    /** 建设条目共用图标、效果和材料布局；整个条目可点，原因直接可见，不再靠点击后弹Tip解释。 */
-    buildRow(parent: Laya.Sprite, y: number, icon: string, title: string, effect: string, owned: CoinCost, cost: CoinCost | null, reason: string | null, action: () => void, caption = "升级",
-        fullRepair?: { coins: number; enabled: boolean; action: () => void }) {
-        const width = UI.contentWidth - UI.scrollGutter;
-        let row: Laya.Sprite, face: Laya.Sprite;
-        if (fullRepair) {
-            // 两种价格的修门操作各自命中；卡片空白处和置灰按钮都不会扣尔币。
-            row = new Laya.Sprite(); row.pos(0, y); row.size(width, UI.buildRowHeight); parent.addChild(row);
-            this.art.panel(row, reason ? "panel_card_disabled" : "panel_card", width, UI.buildRowHeight);
-            face = row;
-        } else {
-            row = this.button(parent, "", 0, y, width, action, C.muted, UI.buildRowHeight, !reason, true);
-            face = row.getChildAt(0) as Laya.Sprite;
-        }
-        const frame = new Laya.Sprite(); frame.pos(12, (UI.buildRowHeight - 150) / 2);
-        this.art.panel(frame, reason ? "panel_card_disabled" : "panel_portrait_frame", 150, 150);
-        frame.mouseEnabled = false; face.addChild(frame);
-        this.image(frame, icon, 5, 5, 140).alpha = reason ? .55 : 1;
-        const copyWidth = 254, badgeWidth = 132, badgeHeight = 62;
-        const titleText = this.label(face, title, 171, 14, copyWidth, 28, C.ink, true, 40);
-        titleText.wordWrap = false; titleText.overflow = Laya.Text.SHRINK;
-        const effectText = this.label(face, effect, 171, 56, copyWidth, 25, C.green, false, 36);
-        effectText.wordWrap = false; effectText.overflow = Laya.Text.SHRINK;
-        if (cost) this.coinCost(face, owned, cost, 171, 96, copyWidth, 38);
-        const note = reasonBesideCost(reason);
-        if (note) {
-            const label = this.label(face, note, 171, 138, copyWidth, 24, C.red, false, 34);
-            label.wordWrap = false; label.overflow = Laya.Text.SHRINK;
-        }
-        if (fullRepair) {
-            const x = width - 168;
-            this.button(row, "修一次", x, UI.cellActionDot.top + UI.cellActionDot.size + 4, 152, action, C.green, 58, !reason);
-            const full = this.button(row, `修满 ${fullRepair.coins}`, x, 99, 152, fullRepair.action, C.gold, 58, fullRepair.enabled);
-            full.name = "RepairFull";
-            this.buttonIcon(full, "icon_coin", 24);
-            return row;
-        }
-        const badge = new Laya.Sprite(); badge.pos(row.width - badgeWidth - 16, (row.height - badgeHeight) / 2); badge.mouseEnabled = false;
-        badge.name = "BuildAction"; badge.size(badgeWidth, badgeHeight);
-        this.art.panel(badge, reason ? "panel_button_disabled" : "panel_button_gold", badgeWidth, badgeHeight); face.addChild(badge);
-        this.label(badge, reason ? "未满足" : caption, UI.frameText.compactX, 10, badgeWidth - 2 * UI.frameText.compactX, 28, reason ? C.muted : C.ink, true, badgeHeight - 20).align = "center";
-        return row;
-    }
-    /** 村民与家庭共用图文条目：头像留独立区域，文字不挤进边框，滚动仍由ScrollList取消误触。 */
-    listItem(parent: Laya.Sprite, title: string, icon: string, y: number, action: () => void, enabled: boolean, height: number = UI.listHeight, navigate = true, card: true | "panel_card_fern" | "panel_card_blue" = true) {
-        const row = this.button(parent, title, 0, y, UI.contentWidth - UI.scrollGutter, action, C.muted, height, enabled, card);
-        const face = row.getChildAt(0) as Laya.Sprite;
-        const text = face.getChildByName("buttonText") as Laya.Text;
-        text.pos(134, 14);
-        text.size(enabled ? 390 : 428, height - 28);
-        text.align = "left";
-        text.fontSize = 28;
-        text.leading = 6;
-        text.wordWrap = false;
-        text.overflow = Laya.Text.SHRINK;
-        const frame = new Laya.Sprite();
-        frame.pos(14, (height - 104) / 2);
-        this.art.panel(frame, "panel_portrait_frame", 104, 104);
-        frame.mouseEnabled = false;
-        face.addChild(frame);
-        this.image(frame, icon, 2, 2, 100).alpha = enabled ? 1 : .5;
-        if (enabled && navigate) this.label(face, "›", row.width - 60, height - 60, 48, 40, C.ink, true, 45).align = "center";
-        return row;
-    }
     /** 边框标记本页预览，勾和状态文案标记实际生效项。两者可同时出现。 */
     choiceState(row: Laya.Sprite, selected: boolean, applied?: string, locked = false, statusX = row.width - 132) {
         const face = row.getChildByName("buttonFace") as Laya.Sprite ?? row;
@@ -287,7 +223,7 @@ export class UiWidgets {
             const size = Math.min(w, h) * .55;
             this.image(face, "icon_question", (w - size) / 2, (h - size) / 2, size);
         } else if (title) {
-            // 驻塔按钮使用紧凑字号，标准按钮保持原有阅读尺寸。
+            // 小型按钮使用紧凑字号，标准按钮保持原有阅读尺寸。
             const insetY = h < 48 ? UI.frameText.compactY : h <= 60 ? 9 : 14;
             const textColor = !enabled ? C.muted : C.ink;
             const t = this.label(face, title, 16, insetY, w - 32, h <= 60 ? 26 : UI.button, textColor, true, h - insetY * 2);

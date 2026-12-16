@@ -1,6 +1,6 @@
 import { boostedHeroDamage, BASE_HERO_COMBAT, type HeroAttackBoost, type HeroAttackBoostSource } from "./HeroDance";
 import type { FieldContact, FieldOrder } from "./HeroScheduler";
-import { ERBAI as C, ERBAI_COMBAT, type ErbaiCombatRule } from "../config/ErbaiHeroConfig";
+import { ERBAI as C, erbaiTargets, ERBAI_COMBAT, type ErbaiCombatRule } from "../config/ErbaiHeroConfig";
 import { erbaiHeavySwing, type HeroSkillClock } from "../config/HeroSkillConfig";
 import { RULE } from "../config/RuleConfig";
 import { HERO } from "../config/HeroConfig";
@@ -8,13 +8,13 @@ import { heroBaseDamage } from "../config/HeroTeamConfig";
 import { WAVE_RHYTHM, straightHeroDamage, usesSustainedCombat, type WaveRhythm } from "../config/DefenseConfig";
 import { type BattleRoad, type RoadPoint } from "./BattleRoad";
 import type { Enemy } from "./BattleSimulation";
-import type { GameState, Person } from "./GameState";
+import type { GameState } from "./GameState";
 import type { HeroTarget } from "./HeroSortie";
 import type { HeroTour } from "./HeroTeam";
 import { enemyPower } from "./Growth";
 import { waveDifficulty } from "./WaveDifficulty";
 import { appearanceSeed } from "./EnemySeed";
-import { walkDirection, type WalkDirection } from "../view/VillagerAppearance";
+import { walkDirection, type WalkDirection } from "../view/WalkDirection";
 
 type Phase = "sortie" | "returning" | "resting";
 export type ErbaiHit = { type: "erbaiHit"; at: RoadPoint; hurt: Enemy[]; tick: number; direction: WalkDirection; heavy?: true };
@@ -23,25 +23,6 @@ const FOOTPRINT = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
 const EPSILON = 1e-7;
 /** 重棒在命中步独立抽取，使用本地战斗随机域。 */
 const HEAVY_SWING_SEED = 0x45524248;
-
-/** 名册含在村的孩子、成年人和老人。按战前快照取净差。 */
-export function erbaiAudience(people: readonly Person[], cardTuned = false, bounded = false) {
-    const difference = people.reduce((net, person) => net + (person.sex === "FEMALE" ? 1 : -1), 0);
-    if (bounded) {
-        const { damagePerPerson, minimum, maximum, secondTargetDifference } = C.audience;
-        return {
-            difference,
-            multiplier: Math.max(minimum, Math.min(maximum, 1 + difference * damagePerPerson)),
-            targets: difference >= secondTargetDifference ? 2 : 1,
-        };
-    }
-    const raw = difference > 0 ? difference : difference < 0 ? 1 / -difference : 1;
-    return {
-        difference,
-        multiplier: cardTuned ? Math.sqrt(raw) : raw,
-        targets: Math.max(1, difference),
-    };
-}
 
 export function erbaiDamage(day: number, rhythm?: WaveRhythm) {
     if (usesSustainedCombat(rhythm)) return heroBaseDamage(C.actorId, rhythm);
@@ -61,12 +42,13 @@ export function erbaiRecruitmentReason(state: GameState) {
 }
 
 export class ErbaiSortie {
+    basicOnly = false;
     teamBoost?: HeroAttackBoostSource;
     fieldMoveScale = 1;
+    walkDistance = 0;
     private attackBoost: HeroAttackBoost = BASE_HERO_COMBAT;
     private heavyReadyAt = 0;
     readonly position: RoadPoint = { ...HERO.restPoint };
-    readonly audience: ReturnType<typeof erbaiAudience>;
     readonly fieldErbaiHeavy: ReturnType<typeof erbaiHeavySwing>;
     readonly intervalTicks: number;
     readonly damage: number;
@@ -79,7 +61,6 @@ export class ErbaiSortie {
     phase: Phase = "sortie";
     private readonly fightTicks: number;
     private readonly restTicks: number;
-    readonly poseSpeed: number;
     private started: boolean;
     private phaseEndsAt: number;
     private attackAt: number | null = null;
@@ -88,19 +69,14 @@ export class ErbaiSortie {
     private targetSeq = 0;
     private facing: RoadPoint = { x: 0, y: -1 };
 
-    constructor(baseDamage: number, people: readonly Person[], private readonly road: BattleRoad,
-        private readonly team?: HeroTour, fightScale = 1, private readonly reach = 1, intervalScale = 1, cardTuned = false,
-        private readonly movement = 1, private readonly skillClock?: HeroSkillClock, boundedAudience = false,
+    constructor(baseDamage: number, private readonly road: BattleRoad,
+        private readonly team?: HeroTour, fightScale = 1, private readonly reach = 1, intervalScale = 1,
+        private readonly movement = 1, private readonly skillClock?: HeroSkillClock,
         combatRule?: ErbaiCombatRule) {
-        this.audience = erbaiAudience(people, cardTuned, boundedAudience);
         this.fieldErbaiHeavy = erbaiHeavySwing(combatRule);
-        const damage = erbaiCombatDamage(baseDamage, combatRule) * this.audience.multiplier;
-        this.damage = boundedAudience ? Math.round(damage) : damage;
-        const attackSpeed = boundedAudience ? 1 : this.audience.multiplier;
+        this.damage = erbaiCombatDamage(baseDamage, combatRule);
         const cadence = combatRule === ERBAI_COMBAT.rule ? ERBAI_COMBAT.intervalScale : intervalScale;
-        this.intervalTicks = C.intervalSeconds * cadence / (RULE.step * attackSpeed);
-        // 男多时延长两下之间的等待。挥棒自身沿用自然的发力速度。
-        this.poseSpeed = Math.max(1, attackSpeed);
+        this.intervalTicks = C.intervalSeconds * cadence / RULE.step;
         this.started = !team;
         this.fightTicks = Math.round((team?.fightSeconds ?? C.tour.fightSeconds) * fightScale / RULE.step);
         this.restTicks = Math.round((team?.restSeconds ?? C.tour.restSeconds) / RULE.step);
@@ -108,18 +84,14 @@ export class ErbaiSortie {
     }
 
     get ready() { return this.started; }
-    get atGate() {
-        return this.ready && this.phase !== "resting" && Math.abs(this.position.y - HERO.gateY) <= HERO.gateTriggerDistance;
-    }
-
     get fieldSpeed() { return C.walkSpeed * this.movement * this.fieldMoveScale; }
     get fieldReadyAt() { return this.nextAttackAt; }
     get fieldSkillReadyAt() { return this.heavyReadyAt; }
-    fieldImpactDelay(tick: number) { return C.contactSeconds / (this.poseSpeed * (this.teamBoost?.at(tick).attackSpeed ?? 1)); }
-    fieldBusy(tick: number) { return this.attackAt !== null && tick < this.attackAt + C.poseSeconds / (RULE.step * this.poseSpeed * this.attackBoost.attackSpeed); }
+    fieldImpactDelay(tick: number) { return C.contactSeconds / (this.teamBoost?.at(tick).attackSpeed ?? 1); }
+    fieldBusy(tick: number) { return this.attackAt !== null && tick < this.attackAt + C.poseSeconds / (RULE.step * this.attackBoost.attackSpeed); }
     fieldContact(tick: number): FieldContact | undefined {
         if (this.attackAt === null) return;
-        const at = Math.ceil(this.attackAt + C.contactSeconds / (RULE.step * this.poseSpeed * this.attackBoost.attackSpeed) - EPSILON);
+        const at = Math.ceil(this.attackAt + C.contactSeconds / (RULE.step * this.attackBoost.attackSpeed) - EPSILON);
         if (at >= tick) return { seq: this.targetSeq, tick: at, origin: this.position, range: C.hitRange * this.reach * this.attackBoost.range, damage: boostedHeroDamage(this.damage, this.attackBoost), facing: this.facing, sweep: C.sweepCos };
     }
 
@@ -171,7 +143,7 @@ export class ErbaiSortie {
         this.motion = "idle";
         if (!nearest || tick + EPSILON < this.nextAttackAt) return hit;
 
-        const { target, distance } = nearest;
+        const { target } = nearest;
         const aim = order?.aim ?? target.at;
         const dx = aim.x - this.position.x, dy = aim.y - this.position.y;
         this.direction = walkDirection(dx, dy, this.direction);
@@ -188,7 +160,7 @@ export class ErbaiSortie {
     }
 
     private updateSwing(tick: number, targets: readonly HeroTarget[]): ErbaiHit | null {
-        this.motionSeconds = Math.max(0, (tick - this.attackAt!) * RULE.step * this.poseSpeed * this.attackBoost.attackSpeed);
+        this.motionSeconds = Math.max(0, (tick - this.attackAt!) * RULE.step * this.attackBoost.attackSpeed);
         if (!this.contactPending || this.motionSeconds + EPSILON < C.contactSeconds) return null;
         this.contactPending = false;
         const { x, y } = this.position;
@@ -199,10 +171,10 @@ export class ErbaiSortie {
         if (!primary) return null;
         const skill = this.fieldErbaiHeavy;
         const enemy = primary.target.enemy;
-        const heavy = this.skillClock && tick >= this.heavyReadyAt &&
+        const heavy = !this.basicOnly && this.skillClock && tick >= this.heavyReadyAt &&
             appearanceSeed(HEAVY_SWING_SEED, enemy.appearanceSeed, enemy.seq, tick) % 100 < skill.chance;
         if (heavy) this.heavyReadyAt = tick + this.skillClock!(skill.cooldown);
-        const capacity = heavy ? Math.max(this.audience.targets, skill.targets) : this.audience.targets;
+        const capacity = heavy ? skill.targets : erbaiTargets(inReach.length);
         const damage = heavy ? this.damage * (100 + skill.damageBonus) / 100 : this.damage;
         const chosen = [primary, ...inReach.filter(entry => entry !== primary).slice(0, capacity - 1)];
         const hurt = chosen.map(({ target: { enemy } }) => {
@@ -228,6 +200,7 @@ export class ErbaiSortie {
             const { left, right } = this.road.roadFootprintBounds(this.position.y, FOOTPRINT);
             this.position.x = Math.max(left, Math.min(right, this.position.x));
         }
+        this.walkDistance += Math.hypot(this.position.x - before.x, this.position.y - before.y);
         this.direction = walkDirection(this.position.x - before.x, this.position.y - before.y, this.direction);
         this.motion = "walk";
         return reached;

@@ -7,6 +7,8 @@ import { TacticDefinition } from "../../config/TacticConfig";
 
 export type NightResult = ReturnType<typeof nightVictoryReward> & {
     night: number;
+    /** 村民收益只显示在战斗明细外，不能并入飞币金额和星级倍率。 */
+    labor?: number;
     patrol?: { deployments: number; kills: number };
 };
 
@@ -34,7 +36,6 @@ export function drawNightResult(ctx: PanelContext, result: NightResult, flying: 
     const rows: [string, number][] = [
         ["守村基础奖励", result.base]
     ];
-    if (result.sewing) rows.push(["工厂追加", result.sewing]);
     if (result.special !== undefined) rows.push([result.moneyBags ? "钱袋实收" : "特殊守村追加", result.special]);
     if (result.boss) rows.push(["击败首领", result.boss]);
     const regular = VICTORY_LAYOUT.regular, margin = 24;
@@ -52,18 +53,28 @@ export function drawNightResult(ctx: PanelContext, result: NightResult, flying: 
     // 紧凑布局仍需容纳多项奖励和巡防明细时，按可用高度等比收整正文。
     const bodyScale = Math.min(1, Math.max(1, safeHeight - margin - fixed) / content);
     const bodyHeight = content * bodyScale;
-    const box = ctx.modal("守村成功", `第 ${result.night} 波结算`, false, { width: UI.panelWidth, height: fixed + bodyHeight });
+    const box = ctx.modal("守村成功", result.labor === undefined ? `第 ${result.night} 波结算` : "", false, { width: UI.panelWidth, height: fixed + bodyHeight });
 
     const centerLine = (text: Laya.Text, center: number, align: "left" | "center" | "right" = "center") => {
         text.align = align; text.wordWrap = false; text.overflow = Laya.Text.SHRINK;
         text.y = center - ctx.ui.glyphInk(text).center;
         return text;
     };
+    if (result.labor !== undefined) {
+        const label = centerLine(ctx.ui.label(box, `第 ${result.night} 波 · 村民待领`, 0, 0, 320, 26, C.muted, false, 42), 124, "right");
+        const icon = ctx.ui.iconValue(box, "icon_coin", `+${result.labor}`, 0, 0, 223, 42, C.green, 27, "left");
+        const group = icon.parent as Laya.Sprite;
+        const value = group.getChildByName("readoutText") as Laya.Text;
+        const width = Math.min(label.width, Math.ceil(label.textWidth));
+        const start = (box.width - width - 12 - value.x - value.width) / 2;
+        label.x = start + width - label.width;
+        group.pos(start + width + 12, 124 - ctx.ui.glyphInk(value).center);
+    }
     const centerButtonInk = (button: Laya.Sprite) => {
         const text = (button.getChildByName("buttonFace") as Laya.Sprite).getChildByName("buttonText") as Laya.Text;
         centerLine(text, button.height / 2);
     };
-    // 关闭键和共用标题栏中线一致，保留在外框内。关闭与收下走同一胜利演出出口。
+    // 关闭键和共用标题栏中线一致，保留在外框内。关闭与回村走同一胜利演出出口。
     const close = ctx.ui.button(box, "×", UI.panelWidth - 28 - 52, 32, 52, collect, C.red, 52, !flying);
     centerButtonInk(close);
 
@@ -123,7 +134,7 @@ export function drawNightResult(ctx: PanelContext, result: NightResult, flying: 
 
     if (patrol) centerLine(ctx.ui.label(body, `淡紫儿出征 ${patrol.deployments} 人次 · 击败 ${patrol.kills} 名来敌`,
         10, patrolY, width - 20, 25, C.muted, true, layout.patrolHeight), patrolY + layout.patrolHeight / 2);
-    centerButtonInk(ctx.ui.centerButton(box, flying ? "正在收下…" : "收下", top + bodyHeight + footerGap, collect,
+    centerButtonInk(ctx.ui.centerButton(box, flying ? "正在回村…" : "回村", top + bodyHeight + footerGap, collect,
         C.gold, !flying, UI.action.width, collectHeight));
 
     const lastStamp = REVEAL.dropStart + REVEAL.drop + (result.stars - 1) * REVEAL.gap;

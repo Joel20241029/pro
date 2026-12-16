@@ -1,5 +1,5 @@
 import { GameLayout } from "./GameLayout";
-import { LAYOUT } from "./config/HudConfig";
+import { HUD, LAYOUT } from "./config/HudConfig";
 import { Panel } from "./panels/PanelContext";
 import { RankingView } from "./RankingView";
 
@@ -58,7 +58,7 @@ export class PanelMotion {
     private fit(layout: GameLayout) {
         this.overlay.size(LAYOUT.width, layout.height);
         this.overlay.graphics.clear();
-        if (this.box && this.box.name !== "bbq") this.overlay.graphics.drawRect(0, 0, LAYOUT.width, layout.height, MOTION.shade);
+        if (this.box && this.box.name !== "bbq" && this.box.name !== "GateActions") this.overlay.graphics.drawRect(0, 0, LAYOUT.width, layout.height, MOTION.shade);
         this.pose(layout);
     }
 
@@ -111,6 +111,9 @@ export class PanelMotion {
         // mouseEnabled=false 让 Laya 跳过整棵面板子树，仍由全屏 overlay 吞下输入。
         box.mouseEnabled = !transition;
         box.scale(scale, scale);
-        box.pos((LAYOUT.width - box.width * scale) / 2, (layout.safeTop + layout.safeBottom - box.height * scale) / 2);
+        const y = box.name === "GateActions"
+            ? layout.gateY - HUD.gateAction.height - HUD.gateAction.tipGap - box.height * scale
+            : (layout.safeTop + layout.safeBottom - box.height * scale) / 2;
+        box.pos((LAYOUT.width - box.width * scale) / 2, y);
     }
 }

@@ -85,18 +85,15 @@ export function prepareTestOpening(s: GameState, selected?: HeroChoice) {
     s.openingGuide.complete = true;
 }
 
-/** 测试跳波沿用实际波次、装备和地图配置。归零当天电子厂批次，日期型村务按相对进度平移。 */
+/** 测试跳波沿用实际波次、装备和地图配置。不模拟人口成长或发放劳作收益。 */
 export function setTestWave(s: GameState, day: number) {
     const completed = day - 1, offset = completed - s.completed;
     s.day = day;
     s.completed = completed;
     s.legacy.bestNight = Math.max(s.legacy.bestNight, completed);
-    s.factory = { ...s.factory, batches: 0, earned: 0, elapsedMs: 0 };
+    delete s.population.notice;
     if (!offset) return;
     delete s.bbq;
-    if (s.lastTraveler !== null) s.lastTraveler = Math.min(completed, Math.max(1, s.lastTraveler + offset)) || null;
-    for (const f of s.families)
-        if (f.lastBirth !== null) f.lastBirth = Math.max(0, f.lastBirth + offset);
     if (offset < 0) delete s.lastSpecialDay;
     s.wave = generateWave(s);
 }

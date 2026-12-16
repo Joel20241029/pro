@@ -14,16 +14,16 @@ export const ITEMS = {
     patrol_ration: { name: "靓哥的底线", description: `下次使用「${PATROL.spin.name}」出战时，砸地伤害 +${Math.round((BATTLE_BALANCE.patrol.spin.ration - 1) * 100)}%`, icon: "icon_liang_briefs" },
     liang_indulgence: { name: "靓哥的放纵", description: `下次使用「${PATROL.spin.name}」出战时，砸地半径 +${Math.round((BATTLE_BALANCE.patrol.spin.wideImpact - 1) * 100)}%`, icon: "icon_liang_bra" },
     hero_invitation: { name: CARD_DRAW.name, description: "可抵扣商城一次抽卡", icon: "hero_egg_machine" },
-    liang_essence: { name: "靓哥的精华", description: "英雄延寿 5–20 天，成年村民延后退休 5–20 天", icon: "icon_liang_essence" }
+    liang_essence: { name: "靓哥的精华", description: "给在世英雄延寿 5–20 天", icon: "icon_liang_essence" }
 } as const;
 export type ItemId = keyof typeof ITEMS;
 export function itemDefinition(id: string) {
     return Object.prototype.hasOwnProperty.call(ITEMS, id) ? ITEMS[id as ItemId] : undefined;
 }
 
-/** 每次随机延寿 5–20 夜，村民一生至多使用三瓶，英雄不限次数。 */
+/** 仅在世英雄可用，每次随机延寿 5–20 夜，不限次数。 */
 export const LIANG_ESSENCE = {
-    id: "liang_essence", coins: 115, minNights: 5, maxNights: 20, maxUses: 3,
+    id: "liang_essence", coins: 115, minNights: 5, maxNights: 20,
     lore: "宇宙大帝靓哥身体不适，找宋大夫诊治。经过一夜翻云覆雨，两人无意间提取出一种能延年益寿的神秘物质。究竟如何萃取，至今仍是村里的谜团。",
     line: "靓哥，我好了"
 } as const;

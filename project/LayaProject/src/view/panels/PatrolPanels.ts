@@ -36,7 +36,7 @@ export function drawPatrolPanel(ctx: PanelContext, s: GameState, panel: Panel, a
         return;
     }
     const ration = !!(s.patrol.rationReady || s.night?.patrolRation), wide = !!(s.patrol.radiusReady || s.night?.patrolWideImpact);
-    const current = patrolSpinStats(level, undefined, ration, rhythm, rank);
+    const current = patrolSpinStats(level, ration, rhythm, rank);
     const radius = new PatrolSpin(current, wide ? true : undefined, rhythm, true).radius;
     const interval = secondsAtBattlePace(current.seconds, nightPace(s.night));
     const info = body.addChild(new Laya.Sprite()).size(body.width, 300);
@@ -78,7 +78,7 @@ export function drawPatrolPanel(ctx: PanelContext, s: GameState, panel: Panel, a
     const training = body.addChild(new Laya.Sprite()).pos(0, 312).size(body.width, 148);
     ctx.art.panel(training, "panel_card", training.width, training.height);
     const cost = patrolCost(s), reason = patrolUpgradeReason(s);
-    const next = patrolSpinStats(level + 1, undefined, ration, rhythm, rank);
+    const next = patrolSpinStats(level + 1, ration, rhythm, rank);
     const nextInterval = secondsAtBattlePace(next.seconds, nightPace(s.night));
     const dmgText = `伤害 ${growthPreview(current.damage, next.damage)}`;
     const intervalText = interval === nextInterval ? `就绪间隔 ${interval} 秒` : `就绪间隔 ${interval} → ${nextInterval} 秒`;
@@ -98,7 +98,7 @@ export function drawPatrolPanel(ctx: PanelContext, s: GameState, panel: Panel, a
     const starCard = body.addChild(new Laya.Sprite()).pos(0, 472).size(body.width, 140);
     ctx.art.panel(starCard, "panel_card", starCard.width, starCard.height);
     const cards = s.patrol.skillCards!.skills.spin!.cards;
-    const after = patrolSpinStats(level, undefined, ration, rhythm, rank + 1);
+    const after = patrolSpinStats(level, ration, rhythm, rank + 1);
     ctx.ui.label(starCard, "升星", 24, 22, 84, 29, C.ink, true, 42);
     ctx.ui.starRank(starCard, rank, 102, 22, 88, 42, C.timber, 27);
     ctx.ui.label(starCard, "→", 193, 22, 48, 28, C.timber, true, 42).align = "center";

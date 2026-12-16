@@ -1,13 +1,13 @@
-import { battleActorScale, projectBattlePoint } from "./BattleProjection";
+import { battleActorScale } from "./BattleProjection";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import type { GameLayout } from "./GameLayout";
-import { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity, projectHeroPoint } from "./HeroWorldAppearance";
 import type { SpriteFrames } from "./SpriteFrames";
 import type { WorldItem } from "./WorldInteraction";
 import { HeroStroll } from "./HeroStroll";
 import { HERO, SONGLEI, ZHIZHUO_WHIRL } from "../config/HeroConfig";
 import { WORLD_ART } from "./config/WorldArtConfig";
-import { WalkAnimation } from "./WalkAnimation";
+import { heroWalkTravel, WalkAnimation } from "./WalkAnimation";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 
 type HeroStrike = Extract<CombatFeedback, { type: "heroHit" }>;
@@ -24,11 +24,11 @@ const ART = {
     size: 127.5, armY: 30,
     arcRadius: 66, arcHeight: .72, arcTime: .19, arcSamples: 16, arcHalfSweep: 1.17, bladeWidth: 19
 } as const;
-/** 风带从横持的瓶底起笔。加粗风带及外展的风尾，瓶影轨迹仍与手部对齐。 */
+/** 以站姿画布宽为单位，按横持酒瓶的手心高度、握点和瓶底定位近侧残影。风带半径仍由旋风范围缩放。 */
 const WHIRL_ART = {
-    lift: .40, reach: .62, ellipse: .36, ribbon: .30, sweep: 2.79, wakeSpread: .30,
+    lift: .32, reach: .62, ellipse: .36, ribbon: .30, sweep: 2.79, wakeSpread: .30,
     curls: 4, curlReach: 1.22, curlSpread: .24, flashTime: .10,
-    bottle: "fx_zhizhuo_bottle_trail", bottleLength: .225, bottleWidth: .084, bottleGripOrbit: .42,
+    bottle: "fx_zhizhuo_bottle_trail", bottleLength: .29, bottleWidth: .12, bottleGripOrbit: .36,
     bottleTrail: [1, .75, .57, .43, .32]
 } as const;
 
@@ -108,7 +108,7 @@ export class HeroVisuals {
             let mirror = !spinning && direction === "LEFT";
             const root = `${this.model.spritePrefix}_${mirror ? "right" : direction.toLowerCase()}`;
             const combatPosition = contact?.at ?? nightPose?.position;
-            const at = combatPosition ? projectBattlePoint(layout, combatPosition)
+            const at = combatPosition ? projectHeroPoint(layout, combatPosition)
                 : this.stroll.position(layout);
             const attackTime = contact ? HERO.attackSeconds * HERO.strikeFrames[0] / HERO.attackFrames
                 : nightPose?.motionSeconds;
@@ -128,10 +128,14 @@ export class HeroVisuals {
                 frameWidth *= canvas.w / canvas.h;
                 this.walk.reset();
             } else {
-                const walkFrame = this.walk.frameAt(this.model.actorId, { ...at, direction, walking: motion === "walk" },
+                const travel = heroWalkTravel(nightPose);
+                const walkFrame = this.walk.frameAt(this.model.actorId, { ...at, direction, walking: motion === "walk", travel },
                     root + "_walk", width, layout, time);
                 const attackClip = this.model === HERO ? "_attack" : "_single_attack";
                 frame = motion === "attack" ? this.art.frameId(root + attackClip, attackTime!) : walkFrame;
+                // 侧面瓶底向外伸，正面收招时垂到鞋底以下。以走路画布定标，额外留白不改变身高。
+                if (motion === "attack" && this.model === HERO)
+                    frameWidth *= this.art.animation(root + attackClip).canvas.w / this.art.animation(root + "_walk").canvas.w;
             }
             applyHeroFrame(this.art, this.body, frame, frameWidth, size, mirror);
             this.body.pos(at.x, at.y);
@@ -148,7 +152,7 @@ export class HeroVisuals {
             let top = 0;
             if (spinning) {
                 const position = nightPose!.position;
-                const { x, y: foot } = projectBattlePoint(layout, position);
+                const { x, y: foot } = projectHeroPoint(layout, position);
                 const width = poseScale * ART.size * battleActorScale(layout, position.y);
                 const bodyWidth = poseScale * ART.size * heroAttachedScale(layout, position);
                 const center = foot - bodyWidth * WHIRL_ART.lift;
@@ -206,7 +210,7 @@ export class HeroVisuals {
             }
             for (const { hit, since } of this.strikes) {
                 const progress = (time - since) / ART.arcTime, fade = 1 - progress * progress;
-                const at = projectBattlePoint(layout, hit.at), scale = battleActorScale(layout, hit.at.y);
+                const at = projectHeroPoint(layout, hit.at), scale = battleActorScale(layout, hit.at.y);
                 const x = at.x, y = at.y - ART.armY * poseScale * heroAttachedScale(layout, hit.at);
                 const sweep = hit.strike === 0 ? 1 : -1;
                 const angle = AIM[hit.direction] + sweep * (progress - .5) * .46;

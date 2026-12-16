@@ -1,4 +1,4 @@
-/** 可序列化的 uint32 随机流；家庭与世界分别持有状态，不使用渲染时间决定游戏结果。 */
+/** 可序列化的 uint32 随机流；排波与战斗分别持有状态，不使用渲染时间决定游戏结果。 */
 export class SeededRandom {
     constructor(public state: number) {}
     next(): number { return this.state = (Math.imul(this.state, 1664525) + 1013904223) >>> 0; }

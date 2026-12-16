@@ -128,7 +128,7 @@ test('a full-health first-night raider takes three rapid rounds after the health
         legacyRapidNight(state);
         if (!reinforced) delete state.night.reinforcedEnemies;
         const battle = new BattleSimulation(state), rapid = battle.patrol.rapid;
-        battle.base.towers.forEach(t => { t.operator = null; });
+        battle.base.towers.forEach(t => { t.kind = null; });
         for (let i = 0; i < 80 && !battle.enemies.length; i++) battle.step();
         const enemy = battle.enemies.find(e => e.kind === 'enemy_raider');
         assert(enemy && enemy.hp === enemy.maxHp);
@@ -152,7 +152,7 @@ test('rapid and spin snapshots apply the same monster pressure, including after 
     delete state.night.patrolSpin; state.night.patrolMode = 'rapid';
     const rapid = new BattleSimulation(state);
     for (const battle of [spin,rapid]) {
-        battle.base.towers.forEach(t => { t.operator = null; });
+        battle.base.towers.forEach(t => { t.kind = null; });
         for (let i = 0; i < 80 && !battle.enemies.length; i++) battle.step();
     }
     assert(spin.enemies.length);

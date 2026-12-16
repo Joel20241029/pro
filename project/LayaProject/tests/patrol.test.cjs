@@ -15,7 +15,7 @@ const { PATH_LENGTH, legacyRoad, onBattleRoad } = load('game/BattleRoad');
 const { Patrol, patrolLanePoint } = load('game/Patrol');
 const { generateWave } = load('game/WaveGenerator');
 const { validateState } = load('storage/StateValidation');
-const { SaveStore, canonical, crc32 } = load('storage/SaveStore');
+const { SaveStore } = load('storage/SaveStore');
 const { GameSession } = load('game/GameSession');
 
 const { learnPatrol } = require('./helpers/patrol-skills.cjs');
@@ -29,91 +29,44 @@ function unlocked() {
     return s;
 }
 
-test('patrol has a captain on the first day, upgrade costs coins and a retired captain is replaced', () => {
+test('training costs coins without changing village labor or towers', () => {
     const s = createGame(245), coins = s.coins, cost = patrolCost(s);
+    const population = structuredClone(s.population), towers = structuredClone(s.towers);
     assert.equal(s.patrol.level, 1);
-    assert.equal(s.patrol.captain, s.people[0].id);
     assert.deepEqual(s.patrol.skillCards.skills, {});
-    const tower = s.towers[0], p = s.people.find(p => p.id === tower.operator);
-    p.nights = 1;
     applyCommand(s, { type: 'PATROL_UPGRADE' });
-    applyCommand(s, { type: 'PATROL_CAPTAIN', id: p.id });
     assert.equal(s.coins, coins - cost.coins);
-    assert.equal(p.job, 'SEWING');
-    assert(tower.operator && tower.operator !== p.id);
-    validateState(s);
-    learnPatrol(s);
-    applyCommand(s, { type: 'NIGHT' });
-    assert.equal(s.night.patrolSquad, true);
-    finishNight(s, s.gate, s.towers.map(t => t.operator));
     assert.equal(s.patrol.level, 2);
-    assert.equal(s.patrol.captain, s.people[1].id);
-    assert.equal(s.patrol.mode, 'spin');
+    assert.deepEqual(s.towers, towers);
+    assert.deepEqual(s.population, population);
     validateState(s);
 });
 
-test('a v22 slot without a patrol house loads level one without rewriting its bytes', () => {
-    const s = unlocked(), values = new Map();
-    const port = { read: key => values.get(key) ?? null, write: (key, data) => values.set(key, data) };
-    const saves = new SaveStore(port);
-    saves.inspect(); saves.prepare(s); saves.commit();
-    const [key] = values.keys(), old = JSON.parse(values.get(key));
-    const { coins, factory, patrol, ...state } = old.payload;
-    const legacyTrait = trait => trait === 'trait_crafty' ? 'trait_diligent' : trait;
-    old.configVersion = 22;
-    old.payload = { ...state, wood: coins, food: 0, farm: factory.level, logging: 1,
-        people: state.people.map((person, index) => ({ ...person, job: index < 2 ? 'FARM' : index < 4 ? 'LOGGING' : 'WAITING',
-            traits: person.traits.map(legacyTrait) })),
-        legacy: { ...state.legacy, traits: state.legacy.traits.map(legacyTrait) } };
-    delete old.checksum;
-    old.checksum = crc32(canonical(old));
-    const oldBytes = canonical(old); values.set(key, oldBytes);
-    const inspection = new SaveStore(port).inspect();
-    assert.equal(inspection.kind, 'ready');
-    assert.deepEqual(inspection.state.patrol, { level: 1, captain: null });
-    assert.equal(inspection.state.coins, s.coins);
-    const game = new GameSession(new SaveStore(port));
-    game.load();
-    assert.deepEqual(game.state.patrol, s.patrol);
-    assert.equal(game.state.coins, s.coins);
-    assert.equal(values.get(key), oldBytes);
-    const current = new SaveStore(port);
-    current.inspect();
-    applyCommand(s, { type: 'PATROL_UPGRADE' });
-    applyCommand(s, { type: 'PATROL_CAPTAIN', id: s.people[0].id });
-    current.prepare(s); current.commit();
-    assert.deepEqual(new SaveStore(port).inspect().state.patrol, s.patrol);
-});
-
-test('a saved night without a captain replays unchanged until its next dawn', () => {
-    const s = unlocked(), values = new Map();
+test('a learned spin is still available after saving a night and on the next day', () => {
+    const s = learnPatrol(createGame(245)), values = new Map();
     const port = { read: key => values.get(key) ?? null, write: (key, data) => values.set(key, data) };
     applyCommand(s, { type: 'NIGHT' });
-    s.patrol.captain = null;
-    delete s.night.patrolSquad;
-    delete s.night.patrolMode;
-    delete s.night.patrolSpin;
-    delete s.night.patrolSpinEntry;
     const saves = new SaveStore(port); saves.inspect(); saves.prepare(s); saves.commit();
     const game = new GameSession(new SaveStore(port)); game.load();
     assert.deepEqual(game.state, s);
-    assert.equal(game.battle.patrol, null);
-    finishNight(s, s.gate, game.battle.operators);
-    assert.equal(s.patrol.captain, s.people[0].id);
+    assert(game.battle.patrol.spin);
+    finishNight(s, s.gate);
     validateState(s);
+    applyCommand(s, { type: 'FINALIZE' });
+    applyCommand(s, { type: 'NIGHT' });
+    assert(new BattleSimulation(s).patrol.spin);
 });
 
 test('guard resolves before gate damage even if the monster reaches the gate on the same step', () => {
     const s = unlocked();
     s.wave = require(path.join(process.env.DAIDAI_TEST_BUILD, 'game/WaveGenerator')).generateWave(s, require(path.join(process.env.DAIDAI_TEST_BUILD, 'config/DefenseConfig')).WAVE_RHYTHM.fixed);
-    applyCommand(s, { type: 'PATROL_CAPTAIN', id: s.people[0].id });
     applyCommand(s, { type: 'NIGHT' });
     delete s.night.patrolMode;
     delete s.night.patrolSpin;
     delete s.night.patrolSpinEntry; // exercise the original in-progress night rule
     const stats = new DailyTaskCombat(), battle = new BattleSimulation(s, stats);
     battle.tick = Math.round(PATROL.first / RULE.step);
-    battle.base.towers.forEach(t => { t.operator = null; });
+    battle.base.towers.forEach(t => { t.kind = null; });
     battle.enemies.push({ seq: 9000, kind: 'enemy_runner', progress: PATH_LENGTH - 2, hp: 12, maxHp: 12, speed: 60,
         appearanceSeed: 0, walkDistance: 0, slow: 0, slowTicks: 0, born: 0, summoned: 0 });
     battle.step();
@@ -123,14 +76,14 @@ test('guard resolves before gate damage even if the monster reaches the gate on 
     assert.equal(stats.towers.size, 0);
     assert.equal(battle.gate, s.gate);
     assert.equal(battle.feedback.filter(e => e.type === 'patrol').length, 1);
-    assert.equal(patrolStats(1, undefined, false).damage, 26);
-    assert.equal(patrolStats(13, undefined, false).seconds, 4.5);
+    assert.equal(patrolStats(1, false).damage, 26);
+    assert.equal(patrolStats(13, false).seconds, 4.5);
     assert.equal(s.night.patrolSquad, true);
 });
 
 test('each patrol unit hits one nearest overlapping live enemy regardless of lateral offset', () => {
     const s = unlocked();
-    s.patrol = { level: 1, captain: s.people[0].id };
+    s.patrol = { level: 1 };
     const patrol = new Patrol(s), firstTick = Math.round(PATROL.first / RULE.step);
     const at = patrolLanePoint(PATH_LENGTH - PATROL.legacy.speed * RULE.step, 0, legacyRoad);
     const enemy = (seq, x) => ({
@@ -180,7 +133,7 @@ test('each departure sends one, upgrade only increases damage, and consecutive a
     const firstTick = Math.round(PATROL.first / RULE.step);
     for (const level of [1, 2, 3, 5, 40]) {
         const state = unlocked();
-        state.patrol = { level, captain: state.people[2].id };
+        state.patrol = { level };
         state.night = { patrolSquad: true };
         const patrol = new Patrol(state), launches = [];
         for (let tick = firstTick; tick < firstTick + patrol.stats.ticks * 4; tick++) {
@@ -200,7 +153,7 @@ test('each departure sends one, upgrade only increases damage, and consecutive a
 
 test('modern patrol damage follows the first Y crossing including an endpoint, and ignores X only in modern nights', () => {
     const state = unlocked();
-    state.patrol = { level: 1, captain: state.people[0].id };
+    state.patrol = { level: 1 };
     const firstTick = Math.round(PATROL.first / RULE.step);
     const gate = patrolLanePoint(PATH_LENGTH, 0, legacyRoad);
     const enemy = (seq, fromY, toY) => ({ enemy: { seq, kind: 'enemy_runner', hp: 1 }, fromY, at: { x: gate.x + 32, y: toY } });
@@ -370,7 +323,7 @@ test('new nights save faster twin throws and older nights replay their own fligh
     assert.equal(solo.actors.length, 1);
 
     delete s.night.patrolSpinEntry;
-    validateState(s);
+    assert.throws(() => validateState(s), /淡紫儿技能快照无效/);
     const legacy = new Patrol(s).spin;
     legacy.advance(first - 1, []);
     assert(legacy.actors.length === 2 && !legacy.ready);
@@ -383,11 +336,11 @@ test('new patrol has a distinct save rule and continuous damage growth with boun
     validateState(s);
     assert.equal(s.night.patrolSpin, true);
     assert(new Patrol(s).spin);
-    const common = patrolSpinStats(1), strongLegend = patrolSpinStats(1, { quality: 'LEGENDARY', traits: ['trait_strong', 'trait_crafty'] });
+    const common = patrolSpinStats(1), boosted = patrolSpinStats(1, true);
     assert.equal(common.seconds, 4.5);
-    assert(strongLegend.damage > common.damage && strongLegend.ticks < common.ticks);
+    assert(boosted.damage > common.damage);
     assert(patrolSpinStats(1000).damage > patrolSpinStats(999).damage);
-    assert(patrolSpinStats(1000, { quality: 'LEGENDARY', traits: ['trait_nimble', 'trait_crafty'] }).seconds >= PATROL.spin.minimum);
+    assert(patrolSpinStats(1000).seconds >= PATROL.spin.minimum);
     delete s.night.patrolMode;
     delete s.night.patrolSpin;
     delete s.night.patrolSpinEntry;
@@ -422,7 +375,6 @@ test('the tutorial is completed only by a successful cast and survives a new vil
     const port = { read: key => data.get(key) ?? null, write: (key,value) => data.set(key,value), remove: key => data.delete(key) };
     const session = new GameSession(new SaveStore(port));
     const state = learnPatrol(createGame(245));
-    assert.equal(state.patrol.captain, null);
     applyCommand(state, { type: 'NIGHT' });
     session.battle = new BattleSimulation(state);
     const spin = session.battle.patrol.spin;
@@ -580,7 +532,6 @@ test('held patrol aim runs at half the normal HUD rate, restores the fixed clock
         const port = { read: () => null, write() {}, remove() {} };
         const game = new GameSession(new SaveStore(port));
         const state = learnPatrol(createGame(245));
-        assert.equal(state.patrol.captain, null);
         applyCommand(state, { type: 'NIGHT' });
         delete state.night.paceRules; // This fixture predates NIGHT_PACE_V1.
         state.settings.speed = speed;

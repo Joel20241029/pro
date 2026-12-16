@@ -188,6 +188,67 @@ test('four directional painted melee clips show their contact poses on simulated
     }
 });
 
+test('智卓和四辈儿的复制体每走 42 单位换两步，传送不计步，四向挥瓶不改变人物倍率和阴影足点', () => {
+    const { HeroVisuals } = read('view/HeroVisuals');
+    const { SibeierCopyVisuals } = read('view/SibeierCopyVisuals');
+    class Sprite {
+        graphics = { drawTriangles() { return {}; }, clear() {} };
+        pos(x, y) { this.x = x; this.y = y; }
+    }
+    global.Laya = { Sprite, Rectangle: class {} };
+    const layout = { worldY: y => y };
+    for (const [direction, [dx, dy]] of Object.entries(directions)) {
+        const nodes = new Map(), world = { addChild: node => nodes.set(node.name, node) };
+        const view = new HeroVisuals(world, art), twin = new SibeierCopyVisuals(world, art);
+        const hero = new HeroSortie(1, true, undefined, true, HERO.actorId, undefined, read('game/BattleRoad').centeredSixTowerRoad);
+        const battle = { outcome: null, tick: 0, heroReady: () => true, meleeHero: () => hero };
+        const copy = { id: HERO.actorId, actor: hero, born: 0, until: 120 };
+        const root = 'hero_zhizhuo_' + (direction === 'left' ? 'right' : direction);
+        const walk = art.animation(root + '_walk'), attack = art.animation(root + '_attack');
+        const width = art.widthForVisibleHeight('hero_zhizhuo_down_idle', WORLD_ART.heroStandingHeight);
+        const render = (expected, tick) => {
+            battle.tick = tick;
+            view.update(battle, layout, [], tick * RULE.step);
+            twin.update(copy, tick, layout, []);
+            for (const body of [view.body, nodes.get('SibeierDouble')]) {
+                assert.equal(body.frame, expected);
+                assert.equal(body.scaleX, direction === 'left' ? -1 : 1);
+                assert(Math.abs(body.width / frames[expected].sourceSize.w - width / walk.canvas.w) < 1e-10);
+            }
+            for (const shadow of [nodes.get('HeroShadow:zhizhuo'), nodes.get('SibeierDoubleShadow')]) {
+                const idle = frames[root + '_idle'];
+                assert(Math.abs(shadow.y - hero.position.y - (idle.groundContact.y - idle.pivot.y) * width / walk.canvas.w) < 1e-10);
+            }
+        };
+        Object.assign(hero.position, { x: 360, y: 560 });
+        hero.direction = direction.toUpperCase();
+        hero.motion = 'walk';
+        render(walk.frameIds[2], 0);
+        // 一次可走到下一格，里程只能计到实际落点。
+        hero.fieldMoveScale = 8 / (hero.fieldSpeed * RULE.step);
+        const sequence = [];
+        for (let step = 1; step <= 6; step++) {
+            hero.advance(step, [], { at: { x: hero.position.x + dx * 7, y: hero.position.y + dy * 7 }, steady: true });
+            assert.equal(hero.walkDistance, step * 7);
+            render(walk.frameIds[(step + 2) % 6], step * 2);
+            sequence.push(view.body.frame);
+        }
+        assert.equal(new Set(sequence).size, 6);
+        hero.position.y -= 80;
+        render(sequence.at(-1), 12);
+        render(sequence.at(-1), 36);
+        hero.motion = 'attack';
+        for (const [index, frame] of attack.frameIds.entries()) {
+            hero.motionSeconds = index / attack.fps;
+            render(frame, 37 + index);
+        }
+        hero.motion = 'walk';
+        render(walk.frameIds[2], 42);
+        twin.update(copy, copy.until, layout, []);
+        assert(!nodes.get('SibeierDouble').visible && !nodes.get('SibeierDoubleShadow').visible);
+    }
+});
+
 test('Songlei uses the one-strike contact cel in each direction and mirrors the right frame on the left', () => {
     const { HeroVisuals } = read('view/HeroVisuals');
     class Sprite {
@@ -486,7 +547,8 @@ test('seat changes switch directly between riding and standing by the same bike'
     const ride = art.animation('hero_delivery_down_ride_cycle');
     assert.equal(view.body.frame, ride.frameIds[0]);
     draw('ridingBack', 45, .26);
-    assert.equal(view.body.frame, ride.frameIds[1]);
+    assert.equal(view.body.frame, ride.frameIds[0]);
+    hero.walkDistance = 42 / ride.frameIds.length;
     draw('ridingBack', 75, 1.26);
     assert.equal(view.body.frame, ride.frameIds[1]);
     assert.equal(view.body.x, hero.parked.x);
@@ -544,9 +606,11 @@ test('hero ground shadow follows painted contact under different scales and mirr
     const { drawHeroGroundShadow } = read('view/HeroGroundShadow');
     const point = { graphics: { clear() {}, drawTexture() {}, drawTriangles() { return {}; } }, pos(x, y) { this.x = x; this.y = y; } };
     for (const [id, originalWidth, standingHeight, originalOffset] of [
-        ['hero_songlei_up_walk_0', 216, 165, 18], ['hero_delivery_right_walk_0', 168, 137, -5],
-        // 智卓新侧身的鞋底中心在制作画布 x=93，较角色轴线偏右 9 像素。
-        ['hero_zhizhuo_right_idle', 168, 140, 9], ['hero_zhaoliang_right_roll_00', 156, 133, -1.5],
+        // 宋磊按正面站姿的非零轮廓定标，背向两次抬脚沿用背向站姿鞋底中点。
+        ['hero_songlei_up_walk_0', 342, 220, 0], ['hero_songlei_up_walk_6', 342, 220, 0],
+        ['hero_songlei_right_single_attack_1', 342, 220, 5.5], ['hero_delivery_right_walk_0', 168, 137, -5],
+        // 智卓侧身站姿末七行鞋底中心在制作画布 x=89，较角色轴线偏右 5 像素。
+        ['hero_zhizhuo_right_idle', 168, 140, 5], ['hero_zhaoliang_right_roll_00', 156, 133, -1.5],
         ['hero_ernan_down_idle', 200, 96, 0]
     ]) {
         const { sourceSize, pivot, groundContact } = art.contentBounds(id);
@@ -558,6 +622,18 @@ test('hero ground shadow follows painted contact under different scales and mirr
             drawHeroGroundShadow(point, art, id, { x: 100, y: 160 }, width, mirror);
             assert(Math.abs(point.x - (100 + originalOffset * 96 / standingHeight * (mirror ? -1 : 1))) < 1e-12, id);
             assert(Math.abs(point.y - (160 + (groundContact.y - pivot.y) * width / sourceSize.w)) < 1e-12, id);
+        }
+    }
+});
+
+test('Song Lei and his copy use the approved strike timing including the recovery boundary', () => {
+    for (const direction of ['up', 'down', 'right']) {
+        const id = 'hero_songlei_' + direction + '_single_attack';
+        const clip = art.animation(id);
+        assert.deepEqual(clip.frameStartSeconds, [0, .25, .44, .58]);
+        for (const [time, i] of [[0, 0], [.249, 0], [.25, 1], [.439, 1], [.44, 2], [.579, 2], [.58, 3], [.999, 3]]) {
+            assert.equal(art.frameId(id, time), clip.frameIds[i]);
+            assert.equal(art.frameId(id, time, false), clip.restFrame);
         }
     }
 });
@@ -647,7 +723,7 @@ test('Xuchao resumes from the matching passing pose after attacking and stands s
         const attack = clips.get(`hero_xuchao_${axis}_attack`);
         for (const half of [0, .5]) for (const next of ['walk', 'idle']) {
             const view = new XuchaoVisuals({ addChild() {} }, art);
-            const owner = { position: { x: 325, y: 550 }, direction: direction.toUpperCase() };
+            const owner = { position: { x: 325, y: 550 }, direction: direction.toUpperCase(), walkDistance: 0 };
             const battle = { xuchao: { owner, spawnProgress: () => 0 }, outcome: null };
             const draw = (at, motion, motionSeconds, expected) => {
                 Object.assign(owner, { motion, motionSeconds });
@@ -658,6 +734,7 @@ test('Xuchao resumes from the matching passing pose after attacking and stands s
             };
             const passing = walk.frameIds[half ? 5 : 2];
             draw(0, 'walk', 0, walk.frameIds[2]);
+            owner.walkDistance = 42 * half;
             draw(half, 'walk', 0, passing);
             draw(half + .02, 'attack', 0, attack.frameIds[0]);
             draw(half + .37, 'attack', .35, attack.frameIds[2]);
@@ -666,6 +743,60 @@ test('Xuchao resumes from the matching passing pose after attacking and stands s
             draw(half + .77, next, 0, resumed);
             draw(half + .77, next, 0, resumed);
         }
+    }
+});
+
+test('four-way launches stay on Xu Chao’s palm and Zhao’s wheel hub through turns and depth changes', () => {
+    const { XuchaoVisuals } = read('view/XuchaoVisuals');
+    const { ZhaoVisuals } = read('view/ZhaoVisuals');
+    class Sprite {
+        circles = [];
+        lines = [];
+        graphics = { drawTriangles() { return {}; }, clear: () => { this.circles = []; this.lines = []; },
+            drawCircle: (...args) => this.circles.push(args), drawLines: (...args) => this.lines.push(args) };
+        addChild() {}
+        pos(x, y) { this.x = x; this.y = y; }
+    }
+    global.Laya = { Sprite, Rectangle: class {} };
+    const world = { addChild() {} };
+    const layout = new GameLayout({ windowWidth: 320, windowHeight: 568, statusBarHeight: 20 }, { width: 0, height: 0 });
+    layout.battlePerspective = true;
+    for (const y of [350, 780]) for (const [axis, [dx, dy]] of Object.entries(directions)) {
+        const direction = axis.toUpperCase(), position = { x: 360, y }, aim = { x: 360 + 160 * dx, y: y + 160 * dy };
+        const zhao = { position, direction, phase: 'fighting', attackAt: 10 };
+        const battle = { zhao, tick: 20, enemies: [], heroReady: () => true };
+        const chair = new ZhaoVisuals(world, art);
+        chair.update(battle, layout, [], 1);
+        const hub = chair.effects.circles[0].slice(0, 2);
+        assert.equal(Math.sign(hub[0] - chair.body.x) + dx, 0);
+        zhao.flight = { from: position, at: aim, direction, start: 20, landing: 30 };
+        battle.tick++;
+        chair.update(battle, layout, [], 1);
+        const [waveX, waveY] = chair.wave.lines[0];
+        assert(Math.hypot(waveX - hub[0], waveY - hub[1]) < 1e-8);
+        assert.equal(chair.wave.lines.length, 2, 'first crest has an outline and core but no trailing arcs');
+        battle.tick += 7;
+        chair.update(battle, layout, [], 1);
+        assert.equal(chair.wave.lines.length, 4);
+
+        const owner = { position, direction, motion: 'attack', motionSeconds: .35, walkDistance: 0 };
+        const caster = new XuchaoVisuals(world, art);
+        const xuchao = { owner, summon: { ...owner, motion: 'idle' }, spawnProgress: () => 1,
+            projectile: { origin: position, aim, direction, start: 20, contact: 31 } };
+        const step = { xuchao, tick: 21 };
+        const depth = caster.update(step, layout, [], 1);
+        const [x, h, radius] = caster.effects.circles[2];
+        const unit = Math.abs(caster.body.scaleX);
+        const [palmX, palmY] = { up: [23,-33], down: [-17,-30], right: [25,-30], left: [-25,-30] }[axis];
+        const pixel = caster.body.width * unit / frames[caster.body.frame].sourceSize.w;
+        assert(Math.hypot(x - caster.body.x - palmX * pixel, h - caster.body.y - palmY * pixel) < radius);
+        assert.equal(depth.find(it => it.node === caster.effects).y < caster.body.y, axis === 'up');
+        step.tick += 5;
+        caster.update(step, layout, [], 1);
+        const inFlight = caster.effects.circles[2].slice();
+        owner.direction = direction === 'DOWN' ? 'LEFT' : 'DOWN';
+        caster.update(step, layout, [], 1);
+        assert.deepEqual(caster.effects.circles[2], inFlight);
     }
 });
 
@@ -815,7 +946,7 @@ test('ground light stays on the right across mirrors, lift, landing and night', 
         const [, , , vertices, , , , opacity] = node.graphics.cast;
         const x = node.x, y = node.y;
         assert(vertices[0] > vertices[6] && vertices[1] > vertices[7]);
-        assert.equal(node.graphics.foot[0].id, "shadow_actor");
+        assert.equal(node.graphics.foot, null);
         drawHeroGroundShadow(node, light, frame, {x:300,y:520}, 96, mirror, 140);
         assert.equal(node.x,x); assert.equal(node.y,y);
         assert(node.graphics.cast[7] < opacity);
@@ -828,7 +959,7 @@ test('ground light stays on the right across mirrors, lift, landing and night', 
     }
 });
 
-test('hero actions keep a steady contact patch and reuse the shadow when only position changes', () => {
+test('hero poses only cast their silhouette and reuse it when only position changes', () => {
     const { drawHeroGroundShadow } = read('view/HeroGroundShadow');
     const node = { pos(x, y) { this.x = x; this.y = y; }, graphics: {
         clear() { this.cast = this.foot = null; },
@@ -839,13 +970,13 @@ test('hero actions keep a steady contact patch and reuse the shadow when only po
     for (const clip of clips.values()) {
         if (!clip.id.startsWith('hero_') || clip.frameIds.length < 2 ||
             !clip.frameIds.every(id => frames[id].groundContact)) continue;
-        const widths = clip.frameIds.map(id => {
+        for (const id of clip.frameIds) {
             drawHeroGroundShadow(node, art, id, { x: 300, y: 480 }, frames[id].sourceSize.w);
             const { colors } = node.graphics.cast;
             assert(colors[3] < colors[15] && colors[0] < 1 && colors[1] < 1 && colors[2] < 1);
-            return node.graphics.foot[3] / frames[id].sourceSize.h;
-        });
-        assert(Math.max(...widths) - Math.min(...widths) < 1e-6, clip.id);
+            assert.equal(node.graphics.cast[0].id, id);
+            assert.equal(node.graphics.foot, null, id);
+        }
         checked++;
     }
     assert(checked > 0);
@@ -853,15 +984,14 @@ test('hero actions keep a steady contact patch and reuse the shadow when only po
     // 真实 SpriteFrames 布局表按帧返回同一对象，测试图集对旋转帧则会临时解旋。
     const idle = art.contentBounds(id);
     const stable = { ...art, contentBounds: frame => frame === id ? idle : art.contentBounds(frame) };
-    const pose = (x, lift, landing) => drawHeroGroundShadow(node, stable, id, { x, y: 480 }, 96, false, lift, id, landing);
-    pose(300, 0, 0);
-    const { cast, foot } = node.graphics;
-    pose(320, 0, 0);
+    const pose = (x, lift) => drawHeroGroundShadow(node, stable, id, { x, y: 480 }, 96, false, lift);
+    pose(300, 0);
+    const { cast } = node.graphics;
+    pose(320, 0);
     assert.equal(node.graphics.cast, cast);
-    pose(320, 120, 0);
-    assert(node.graphics.foot[3] < foot[3]);
-    pose(320, 0, 1);
-    assert(node.graphics.foot[3] > foot[3]);
-    pose(320, 0, 0);
-    assert.equal(node.graphics.foot[3], foot[3]);
+    pose(320, 120);
+    assert(node.graphics.cast[7] < cast[7]);
+    pose(320, 0);
+    assert.equal(node.graphics.cast[7], cast[7]);
+    assert.equal(node.graphics.foot, null);
 });

@@ -1,4 +1,4 @@
-import type { WalkDirection } from "./VillagerAppearance";
+import type { WalkDirection } from "./WalkDirection";
 
 const CRACK_FACING = { RIGHT: [1, 0], LEFT: [-1, 0], DOWN: [0, 1], UP: [0, -1] } as const;
 // 裂面由命中点起开，两根主裂纹各有几处分叉。使用固定形状，连续绘制时不随机变形。

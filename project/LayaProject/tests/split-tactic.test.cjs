@@ -17,7 +17,8 @@ const { SaveStore } = read('storage/SaveStore');
 function learned() {
     const s = createGame(7); s.completed = 30; s.day = 31; s.legacy.bestNight = 30; s.coins = 120;
     s.wave = generateWave(s);
-    applyCommand(s, { type: 'TACTIC_LEARN', id: SPLIT_TACTIC }); return s;
+    s.tactics.learned.push(DEFAULT_TACTIC, SPLIT_TACTIC);
+    applyCommand(s, { type: 'TACTIC_EQUIP', id: SPLIT_TACTIC }); return s;
 }
 function enemy(seq, progress = 260 - seq, hp = 100000, kind = 'enemy_raider') {
     return { seq, kind, appearanceSeed: 87, progress, hp, speed: 0, slow: 0, slowTicks: 0, walkDistance: 0, born: 0, summoned: 0 };
@@ -26,8 +27,7 @@ function battle(kind = 'ARROW', active = true) {
     const s = learned(); s.wave = generateWave(s, read('config/DefenseConfig').WAVE_RHYTHM.fixed);
     applyCommand(s, { type: 'NIGHT' }); delete s.night.roadVersion;
     const b = new BattleSimulation(s);
-    b.base.towers.forEach((t, i) => { t.kind = i === 0 ? kind : null; t.level = 1; t.operator = i === 0 ? s.people[0].id : null; });
-    for (const p of b.base.people) { p.traits = ['trait_crafty']; p.quality = "COMMON"; }
+    b.base.towers.forEach((t, i) => { t.kind = i === 0 ? kind : null; t.level = 1; });
     b.cursor = b.base.wave.entries.length; b.enemies = [enemy(0), enemy(1), enemy(2)];
     if (active) b.bell(); return b;
 }
@@ -65,10 +65,11 @@ for (const kind of ['ARROW', 'STONE', 'SLOW']) test(`${kind}: zero to five candi
     assert.deepEqual(shots(b).map(e => e.target), [4, 5, 6]);
 });
 
-test('split leaves single-shot damage and elite bonuses unchanged for all three towers', () => {
-    for (const [kind, normal, elite] of [['ARROW', 12, 15], ['STONE', 22, 27], ['SLOW', 4, 5]]) {
-        for (const [enemyKind, isElite, damage] of [['enemy_raider', false, normal], ['enemy_armored', false, normal], ['enemy_raider', true, elite]]) {
-            const b = battle(kind); b.base.people[0].quality = isElite ? "ELITE" : "COMMON";
+test('split leaves single-shot damage unchanged at both tower levels for all three ammo types', () => {
+    for (const kind of ['ARROW', 'STONE', 'SLOW']) {
+        for (const [enemyKind, level] of [['enemy_raider', 1], ['enemy_armored', 1], ['enemy_raider', 2]]) {
+            const b = battle(kind); b.base.towers[0].level = level;
+            const damage = Math.floor(read('game/TowerStats').towerStats(b.base, kind, level).damage);
             b.enemies = [0, 1, 2].map(i => enemy(i, 260 - i, 100000, enemyKind)); b.step();
             assert.equal(shots(b).length, 3);
             for (const e of b.enemies) assert.equal(100000 - e.hp, damage, `${kind} ${enemyKind}`);
@@ -111,17 +112,17 @@ test('stone splash reaches other clusters, including victims just outside target
     }
     assert(center && neighbor, 'a real road boundary pair exists'); b.enemies = [center, neighbor]; b.step();
     assert.equal(shots(b).length, 1); assert.equal(shots(b)[0].target, center.seq);
-    assert.equal(neighbor.hp, 100000 - 22);
+    assert.equal(neighbor.hp, 100000 - 24);
 });
 
 test('stone deduplication does not cross towers or persist into the next volley', () => {
-    const b = battle('STONE'); b.base.towers[2] = { ...b.base.towers[0], operator: b.base.people[2].id };
+    const b = battle('STONE'); b.base.towers[2] = { ...b.base.towers[0] };
     b.enemies = [1, 14, 17, 22].map(i => enemy(i, 314)); // 中段西侧两塔的共用射界。
     for (const i of [0, 2]) for (const e of b.enemies) {
         const p = enemyPoint(e); assert(Math.hypot(p.x - PADS[i].x, p.y - PADS[i].y) <= TOWERS.STONE.range);
     }
-    b.step(); assert.equal(shots(b).length, 6); for (const e of b.enemies) assert.equal(e.hp, 100000 - 44);
-    b.charge[0] = b.charge[2] = 1; b.step(); for (const e of b.enemies) assert.equal(e.hp, 100000 - 88);
+    b.step(); assert.equal(shots(b).length, 6); for (const e of b.enemies) assert.equal(e.hp, 100000 - 48);
+    b.charge[0] = b.charge[2] = 1; b.step(); for (const e of b.enemies) assert.equal(e.hp, 100000 - 96);
 });
 
 test('slow keeps direct damage separate from overlapping area control and preserves stronger effects', () => {
@@ -130,7 +131,7 @@ test('slow keeps direct damage separate from overlapping area control and preser
     b.enemies[3].slow = .1; b.enemies[3].slowTicks = 20;
     b.step(); assert.equal(shots(b).length, 3);
     assert(shots(b).every(e => e.hurt.length === 1 && e.hurt[0].seq === e.target));
-    assert.deepEqual(b.enemies.map(e => e.hp), [99996, 99996, 99996, 100000]);
+    assert.deepEqual(b.enemies.map(e => e.hp), [99995, 99995, 99995, 100000]);
     assert.deepEqual(b.enemies.map(e => [e.slow, e.slowTicks]), [[.3, RULE.slowTicks], [.6, 19], [.3, RULE.slowTicks], [.3, RULE.slowTicks]]);
     b.step(); assert.equal(b.enemies[3].slowTicks, RULE.slowTicks - 1);
 });
@@ -156,8 +157,7 @@ test('cadence is identical to uncast attacks; final active step fires three then
 test('max catch-up preserves all volley events and normal four-tower load fits the existing visual pool', () => {
     for (const kind of ['ARROW', 'STONE', 'SLOW']) {
         const b = battle(kind), f = new CombatPresentation(), p = new ProjectileMotion();
-        b.base.towers.slice(0, 4).forEach((t, i) => { t.kind = kind; t.operator = b.base.people[i].id; });
-        b.base.people.forEach(v => v.traits = ['trait_nimble']);
+        b.base.towers.slice(0, 4).forEach(t => { t.kind = kind; });
         b.enemies = Array.from({ length: 36 }, (_, i) => enemy(i, 140 + i * 14, 10000000));
         let maxPoses = 0, launched = 0, arrived = 0, forcedDiscard = 0;
         const discard = f.discard.bind(f); f.discard = shot => { if (!p.poses.find(v => v.shot === shot).impacted) forcedDiscard++; discard(shot); };
@@ -181,16 +181,16 @@ test('forced visual overflow begins orphan death animations without a false flas
     assert.deepEqual(b.enemies.map(e => e.hp), [100000, 100000, 100000]);
 });
 
-test('purchase persists once; pause, reassign, triple speed and cold reload keep existing skill lifecycle', () => {
+test('equipped split persists through pause, resume and cold reload', () => {
     const values = new Map(), port = { read: k => values.get(k) || null, write: (k, v) => values.set(k, v) };
     const saves = new SaveStore(port); saves.inspect(); saves.prepare(learned()); saves.commit();
     const g = new GameSession(saves); g.load(); g.command({ type: 'NIGHT' });
     const b = g.battle; assert.equal(b.tactic.id, SPLIT_TACTIC); assert.equal(g.state.night.tactic, SPLIT_TACTIC);
     const duration = tacticDefinition(SPLIT_TACTIC).ticks;
     g.bell(); assert.equal(b.bellTicks, duration); g.pause('CHOICE'); g.update(.25); assert.equal(b.bellTicks, duration);
-    assert(g.reassign(0, g.state.people[2].id)); assert.equal(g.battle, b); assert.equal(b.bellTicks, duration);
-    g.resume('CHOICE'); g.update(.1); assert.equal(b.bellTicks, duration - 6);
-    g.bell(); assert.equal(b.bellTicks, duration - 6);
+    assert.equal(g.battle, b); assert.equal(b.bellTicks, duration);
+    g.resume('CHOICE'); g.update(.1); assert.equal(b.bellTicks, duration - b.tick);
+    g.bell(); assert.equal(b.bellTicks, duration - b.tick);
     const reopened = new GameSession(new SaveStore(port)); reopened.load();
     assert.equal(reopened.battle.tactic.id, SPLIT_TACTIC); assert.equal(reopened.battle.usesLeftFor(reopened.battle.tactic), null);
     assert(reopened.state.tactics.learned.includes(SPLIT_TACTIC));

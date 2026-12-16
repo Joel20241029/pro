@@ -1,3 +1,4 @@
+import { SIBEIER } from "../../config/SibeierHeroConfig";
 import { CAODAZHUANG } from "../../config/CaodazhuangHeroConfig";
 import { MAGUOCHENG } from "../../config/MaguochengHeroConfig";
 import { HANDA, handaBraDamage } from "../../config/HandaHeroConfig";
@@ -9,9 +10,8 @@ import { ZHAIYI } from "../../config/ZhaiyiHeroConfig";
 import { XUCHAO, XUCHAO_DEVOUR, XUCHAO_RULES } from "../../config/XuchaoHeroConfig";
 import { xuchaoSummonAttackAt } from "../../game/HeroTeam";
 import { ERBAI, ERBAI_COMBAT } from "../../config/ErbaiHeroConfig";
-import { erbaiAudience, erbaiCombatDamage, erbaiDamage } from "../../game/ErbaiSortie";
-import { EXPANDED_DEFENSE, WAVE_RHYTHM, heroCombatMode, heroPressureAction, straightHeroEffects } from "../../config/DefenseConfig";
-import { usesExpandedDefense } from "../../game/BattleRoad";
+import { erbaiCombatDamage, erbaiDamage } from "../../game/ErbaiSortie";
+import { WAVE_RHYTHM, heroCombatMode, heroPressureAction, straightHeroEffects } from "../../config/DefenseConfig";
 import { zhaiyiDamage } from "../../game/ZhaiyiSortie";
 import { HERO_TEAM } from "../../config/HeroTeamConfig";
 import { HERO_CARD_ROSTER, HERO_CARDS, heroFullPortrait } from "../../config/HeroCardConfig";
@@ -162,23 +162,13 @@ const ROSTER: readonly RosterEntry[] = [
         lore: ZHAIYI.lore },
     { id: ERBAI.actorId, name: ERBAI.name, spritePrefix: ERBAI.spritePrefix, skill: ERBAI.skill,
         describe: (s, attack) => {
-            const softened = s.wave?.rhythm === WAVE_RHYTHM.cardTuned;
-            const bounded = !s.night || s.night.erbaiAudience === ERBAI.audience.rule;
             const rules = erbaiRules(s), heavy = erbaiHeavySwing(rules);
-            const { difference, targets, multiplier } = erbaiAudience(s.people, softened, bounded);
-            const now = difference > 0 ? `↑ 当前女多 ${difference} · ${targets} 个目标`
-                : difference < 0 ? `↓ 当前男多 ${-difference} · 单体` : "当前人数相等 · 基础单体";
-            const bonus = Math.round((multiplier - 1) * 100);
-            const base = attack ?? erbaiCombatDamage(erbaiDamage(s.day, s.wave?.rhythm), rules);
-            const hit = bounded ? Math.round(base * multiplier) : base;
+            const hit = attack ?? erbaiCombatDamage(erbaiDamage(s.day, s.wave?.rhythm), rules);
             return [
-                `${now}　${bounded ? "单击" : "基础"}伤害 ${amount(hit)}`,
-                "开战数在册村民，孩子和老人也计入。",
-                bounded ? `人口差使单击伤害 ${bonus >= 0 ? "+" : ""}${bonus}%，普通挥棒最多打 ${targets} 只。`
-                    : softened ? `当前伤害与攻速为基础的 ${Math.round(multiplier * 100)}%，普通挥棒最多打 ${targets} 只。`
-                    : "女多几人，伤害与攻速就乘几，男多则除以人数差。",
+                `普通挥棒单击伤害 ${amount(hit)}`,
+                `挥棒范围内有 ${ERBAI.crowdThreshold} 只及以上敌人时打 ${ERBAI.crowdTargets} 只，否则打 1 只。`,
                 ...(usesNewSkills(s) ? [
-                    `命中有 ${heavy.chance}% 概率出重棒，伤害提高 ${heavy.damageBonus}%，最多扫 ${Math.max(targets, heavy.targets)} 只，冷却 ${heavy.cooldown} 秒`
+                    `命中有 ${heavy.chance}% 概率出重棒，伤害提高 ${heavy.damageBonus}%，最多扫 ${heavy.targets} 只，冷却 ${heavy.cooldown} 秒`
                 ] : []),
                 ...(rules ? [`持续接敌时，常速约每 ${seconds(s, ERBAI.intervalSeconds * ERBAI_COMBAT.intervalScale)} 秒挥棒一次。`] : []),
             ].join("\n");
@@ -262,6 +252,17 @@ const ROSTER: readonly RosterEntry[] = [
                 `分身每 ${seconds(s, HANDA.copy.interval)} 秒冲撞，单击伤害 ${amount(Math.floor(contact * HANDA.copy.damageRatio))}`
             ].join("\n");
         }, lore: HANDA.lore },
+    { id: SIBEIER.actorId, name: SIBEIER.name, spritePrefix: SIBEIER.spritePrefix, skill: SIBEIER.copy.name,
+        describe: (_s, attack) => {
+            const { prayer, copy } = SIBEIER;
+            return [
+                "只为队友祈祷，不直接攻击。单独上阵时在场内念经。",
+                `到场 ${prayer.first} 秒后首次祈祷，每 ${prayer.interval} 秒祝福一名队友。`,
+                `攻击力 +${(prayer.damage-1)*100}%，移速 +${(prayer.movement-1)*100}%，攻速 +${(prayer.attackSpeed-1)*100}%，持续 ${prayer.duration} 秒。`,
+                `${copy.name}在第 ${copy.first} 秒首次发动，每 ${copy.interval} 秒随机复制一名队友，持续 ${copy.duration} 秒。`,
+                `分身仅普攻，伤害为原英雄的 ${amount(attack ?? SIBEIER.copyPercent)}%。`
+            ].join("\n");
+        }, lore: SIBEIER.lore },
     { id: CAODAZHUANG.actorId, name: CAODAZHUANG.name, spritePrefix: CAODAZHUANG.spritePrefix, skill: CAODAZHUANG.burst.name,
         describe: (_s, attack) => {
             const { chance, seconds, cooldown, maximum, targets, ratio } = CAODAZHUANG.burst;
@@ -399,7 +400,8 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
             const nextAttack = isErbai && nextBase !== undefined ? erbaiCombatDamage(nextBase, erbaiRules(s)) : nextBase;
             const skill = singleStrike ? SONGLEI.singleStrike.attackName
                 : hero.id === HERO.actorId && s.night && !s.night.zhizhuoWhirl ? HERO.legacyAttackName : hero.skill;
-            if (effectsUnlocked) line(attack === undefined ? skill : shadowRate ?
+            if (effectsUnlocked) line(attack === undefined ? skill : hero.id === SIBEIER.actorId ?
+                `分身普攻 ${amount(attack)}% · ${skill}` : shadowRate ?
                 `暗影球 ${zhouboShotPercent(shadowRate.common, attack)} / ${zhouboShotPercent(shadowRate.boss, attack)} · ${skill}` :
                 `基础攻击 ${amount(attack)} · ${skill}`, 104, C.ink);
             else if (unlocked && isCao) {
@@ -422,7 +424,8 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
                 ctx.confirmSpend({ title: unlocked ? `${action} · ${hero.name}` : "合成英雄",
                     actionText: `确认${action}`, ...(unlocked ? {} : { image: avatar, avatarOnly: true }),
                     starChange: life ? [life.stars, life.stars + 1] : undefined,
-                    detail: life ? !effectsUnlocked ? undefined : shadowRate ?
+                    detail: life ? !effectsUnlocked ? undefined : hero.id === SIBEIER.actorId ?
+                        `分身普攻 ${amount(attack!)}% → ${amount(nextAttack!)}%` : shadowRate ?
                         `暗影球 普通怪 ${zhouboShotPercent(shadowRate.common, attack!)} → ${zhouboShotPercent(shadowRate.common, nextAttack!)}，` +
                         `首领 ${zhouboShotPercent(shadowRate.boss, attack!)} → ${zhouboShotPercent(shadowRate.boss, nextAttack!)}` :
                         `基础攻击 ${growthPreview(attack!, nextAttack!)}`

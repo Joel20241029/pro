@@ -22,11 +22,11 @@ export const atlasGroups = {
     delivery_combat: { category: 'characters', stage: 'night' },
     night_effects: { category: 'effects', stage: 'night' },
     // 全身立绘一人一页，随村庄分包加载。
-    ...Object.fromEntries(['zhizhuo', 'delivery', 'songlei', 'zhaoliang', 'ernan', 'zhaiyi', 'erbai', 'xuchao', 'longlong', 'zhoubo', 'mingbo', 'mengzhaoyi', 'handa', 'maguocheng', 'caodazhuang']
+    ...Object.fromEntries(['zhizhuo', 'delivery', 'songlei', 'zhaoliang', 'ernan', 'zhaiyi', 'erbai', 'xuchao', 'longlong', 'zhoubo', 'mingbo', 'mengzhaoyi', 'handa', 'maguocheng', 'caodazhuang', 'sibeier']
         .map(hero => [`portrait_hero_${hero}_full`, { category: 'characters', stage: 'village', standalone: true }]))
 };
-/** 村内常驻特效及已加载的战技红环，三种品质小图共用此图页。 */
-const villageEffects = new Set(['fx_airdrop_finger', 'fx_hearts', 'icon_baby_cry', 'fx_rage_up', 'fx_quality_elite', 'fx_quality_hero', 'fx_quality_legendary', 'delivery_bike']);
+/** 村庄加载时需使用的特效，英雄载具及空投提示共用这一页。 */
+const villageEffects = new Set(['fx_airdrop_finger', 'fx_rage_up', 'delivery_bike']);
 
 /** 英雄和召唤物只发布右侧画帧。四向映射可引用右向动画，不能登记单独的左动画。 */
 export function checkHeroSideAssets(frameIds, clips) {
@@ -40,15 +40,16 @@ export function atlasGroup(asset) {
     const category = asset.category.split('/')[0];
     switch (category) {
         case 'activity': return atlasGroups[asset.id]?.standalone ? asset.id : asset.id.startsWith('bbq_') ? 'bbq' : 'activity';
-        case 'ui': return 'ui';
+        // 村民静态形象与同页庭院、星芒共用原人物图页，不给通用 UI 增页。
+        case 'ui': return asset.category === 'ui/resident-panel' ? 'characters' : 'ui';
         case 'terrain': return 'terrain_straight';
         case 'decorations': return 'map';
         case 'building-parts': return 'buildings';
         case 'characters':
             if (asset.id.startsWith('portrait_hero_') && atlasGroups[asset.id]?.standalone) return asset.id;
             if (asset.id.startsWith('hero_zhizhuo_spin_')) return 'delivery_combat';
-            if (/^hero_(longlong|mengzhaoyi|maguocheng|caodazhuang)_/.test(asset.id))
-                return /_(attack|dance|slam)_/.test(asset.id) ? 'delivery_combat' : 'heroes';
+            if (/^hero_(longlong|mengzhaoyi|maguocheng|caodazhuang|sibeier)_/.test(asset.id))
+                return /_(attack|dance|slam|copy)_/.test(asset.id) ? 'delivery_combat' : 'heroes';
             if (asset.id.startsWith('hero_zhoubo_demon_')) return 'delivery_combat';
             if (asset.id.startsWith('hero_zhoubo_')) return 'heroes';
             if (asset.id.startsWith('hero_handa_')) return /_(pink|throw|transform)_/.test(asset.id) ? 'delivery_combat' : 'heroes';
@@ -95,7 +96,6 @@ export function writeBundles(root, pages, frames, animations, buildingFiles, aud
         writeJson(stage, (village ? 'characters' : 'enemies') + '/animations.bin', {
             animations: clips,
             walkDirections: village ? animations.walkDirections : {},
-            laborDirections: village ? animations.laborDirections : {},
             enemyNativeFacing: village ? {} : animations.enemyNativeFacing
         });
         for (const p of selected) copy(result[stage], p.path, p.runtimeFile);
@@ -109,10 +109,8 @@ export function writeBundles(root, pages, frames, animations, buildingFiles, aud
     const enemies = JSON.parse(fs.readFileSync(path.join(root, enemyFile)));
     const villageFrames = new Set(required.village.frames), nightFrames = new Set(required.night.frames);
     const villageClips = new Set(required.village.clips);
-    for (const directions of [animations.walkDirections, animations.laborDirections]) {
-        for (const poses of Object.values(directions)) for (const pose of Object.values(poses)) {
-            if (!villageClips.has(pose.clip)) throw new Error('村民动作需要在进村前准备：' + pose.clip);
-        }
+    for (const poses of Object.values(animations.walkDirections)) for (const pose of Object.values(poses)) {
+        if (!villageClips.has(pose.clip)) throw new Error('英雄动作需要在进村前准备：' + pose.clip);
     }
     const checkBuilding = node => {
         if (node.frame && !villageFrames.has(node.frame)) throw new Error('建筑引用的素材需在进村前加载：' + node.frame);
@@ -131,7 +129,6 @@ export function writeBundles(root, pages, frames, animations, buildingFiles, aud
         'export const RESOURCE_CONTRACT: Record<"village" | "night", { frames: string[]; clips: string[] }> = ' + JSON.stringify(required) + ';',
         'export const REQUIRED_ENEMY_LAYOUT_VERSION = ' + enemies.version + ';',
         'export const REQUIRED_WALK_DIRECTIONS = ' + JSON.stringify(animations.walkDirections) + ';',
-        'export const REQUIRED_LABOR_DIRECTIONS = ' + JSON.stringify(animations.laborDirections) + ';',
         'export const REQUIRED_BUILDING_LAYOUTS = ' + JSON.stringify(Object.keys(buildings).sort()) + ';'
     ];
     fs.writeFileSync(path.resolve(root, '../project/LayaProject/src/config/ResourceManifest.ts'), lines.join('\n') + '\n');

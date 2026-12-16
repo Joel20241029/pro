@@ -26,7 +26,7 @@ function battle() {
     // This isolated poison fixture uses a night without committee support.
     delete s.night.activeHero;
     const b = new BattleSimulation(s);
-    b.base.towers.forEach(t => t.operator = null);
+    b.base.towers.forEach(t => t.kind = null);
     b.base.wave.entries = [{ tick: 5, kind: 'enemy_raider', appearanceSeed: 7 }];
     return b;
 }
@@ -98,7 +98,7 @@ test('late spawns and summoned children are poisoned after all early poison expi
     stepUntil(b, ready);
     assert(!b.isPoisoned(opening.seq));
     assert(b.bell(DEFAULT_TACTIC));
-    b.base.towers.forEach(tower => tower.operator = null);
+    b.base.towers.forEach(tower => tower.kind = null);
     stepUntil(b, ready + 11);
     const boss = b.enemies.find(e => e.kind === 'enemy_chief');
     assert(b.isPoisoned(boss.seq));
@@ -125,12 +125,12 @@ test('a tower kill of a poisoned enemy extends other poisoned targets and total 
     }
     assert.notEqual(towerTarget.progress, 150);
     b.enemies = [boss, towerTarget, ...[20, 21, 22, 23].map(seq => enemy(seq, 'enemy_raider', 37, 30))];
-    b.base.towers[0].operator = b.base.people[0].id;
+    b.base.towers[0].kind = 'ARROW';
     assert(b.bell(DRAGON_POISON_TACTIC));
     b.step();
     assert(b.feedback.some(e => e.type === 'shot' && e.hurt.some(victim => victim.seq === towerTarget.seq && victim.hp <= 0)));
     assert.equal(b.bellTicks, 139);
-    b.base.towers[0].operator = null;
+    b.base.towers[0].kind = null;
     stepUntil(b, 20);
     assert.equal(b.bellTicks, 160);
     stepUntil(b, 179);

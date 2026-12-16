@@ -5,7 +5,6 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { buildEnemyLayouts } from './build-enemy-layouts.mjs';
 import { atlasGroup, atlasGroups, checkHeroSideAssets, syncGameplayAssets, writeBundles } from './resource-bundles.mjs';
-import { villagerDirections, villagerWorkDirections } from './hd2d/import-villagers.mjs';
 import { buildBuildingLayouts } from './build-building-layouts.mjs';
 import { syncWorkshopTexture } from './hd2d/sync-workshop-texture.mjs';
 import { writeArtSourceIndex } from './art-source-index.mjs';
@@ -59,19 +58,13 @@ function alphaBounds(asset, pixels) {
     return { x: left, y: top, w: right - left + 1, h: bottom - top + 1 };
 }
 // 地图角色的实际显示小于母画布。下采样交付贴图，按同比例换算锚点和步幅，不修改可编辑原画。
-const compactVillagerWidths = { 96: 80, 104: 84, 120: 96, 144: 116, 168: 136 };
 const compactActorScales = new Map();
 const originalHeroCanvases = new Map();
 for (const asset of recipe.assets) {
     if (!asset.runtime) continue;
     const hero = /^hero_([a-z]+)_/.exec(asset.id)?.[1];
     const heroScale = hero && runtimeTextureSizes.heroCels[hero];
-    // 村民等已定稿序列沿用配方登记的规范化尺寸。
-    if (!heroScale && asset.provenance?.runtimeScale === 1.5 &&
-        (asset.provenance.method === 'paintedCel' || asset.provenance.renderer === 'tools/hd2d/render-expressive-cast.py')) continue;
-    const width = runtimeTextureSizes.bossCels[asset.animation] ?? (asset.id.startsWith('portrait_hd_') ? 320
-        : asset.category !== 'characters' ? undefined
-        : asset.id.startsWith('hd_') ? compactVillagerWidths[asset.width] : undefined);
+    const width = runtimeTextureSizes.bossCels[asset.animation];
     if (!heroScale && (!width || width >= asset.width)) continue;
     const scale = heroScale || width / asset.width;
     const scaledWidth = Math.round(asset.width * scale), scaledHeight = Math.round(asset.height * scale);
@@ -164,7 +157,7 @@ for (const a of recipe.assets) {
     syncWorkshopTexture(root, a, out);
     if (pixels.length !== a.width * a.height * 4) throw new Error(`画布尺寸不符：${a.id}`);
     const bounds = alphaBounds(a, pixels);
-    const groundContact = /^hero_(zhizhuo|delivery|songlei|zhaoliang|ernan|zhaiyi|erbai|xuchao|telang|longlong|zhoubo|mingbo|mengzhaoyi|handa|maguocheng|caodazhuang)_/.test(a.id)
+    const groundContact = /^hero_(zhizhuo|delivery|songlei|zhaoliang|ernan|zhaiyi|erbai|xuchao|telang|longlong|zhoubo|mingbo|mengzhaoyi|handa|maguocheng|caodazhuang|sibeier)_/.test(a.id)
         ? heroGroundContact(a, pixels, bounds.y + bounds.h - 1) : undefined;
     // 九宫格的固定边缘与中心区域保留原画布，普通图片只删除完全透明的外圈。
     const trim = a.nineSlice ? { x: 0, y: 0, w: a.width, h: a.height } : bounds;
@@ -317,28 +310,24 @@ for (const clip of recipe.animations.animations) {
     const walkFrames = enemyMotionProfiles[clip.mapping]?.walkFrames;
     const badFrames = enemy ? !(walkFrames ? [walkFrames] : [6, 8]).includes(list.length) || !(clip.stridePixels > 0) :
         list.length < 2 || (walking && (!(clip.stridePixels > 0) || !(clip.fps > 0))) || (oneShot && list.length > 8) ||
-        (/^hero_(delivery|longlong|zhoubo_demon)_.*_attack$/.test(clip.id) && (!Number.isInteger(clip.contactFrame) || clip.contactFrame < 1 || clip.contactFrame >= list.length)) ||
-        (clip.id.includes('_work_') && (!Number.isInteger(clip.contactFrame) || clip.contactFrame < 0 || clip.contactFrame >= list.length));
+        (/^hero_(delivery|longlong|zhoubo_demon)_.*_attack$/.test(clip.id) && (!Number.isInteger(clip.contactFrame) || clip.contactFrame < 1 || clip.contactFrame >= list.length));
     if (clip.frameCount !== list.length || badFrames || list.some(a => !a || !a.runtime || !frames[a.id] || a.width !== clip.canvas.w || a.height !== clip.canvas.h || a.pivot.x !== clip.pivot.x || a.pivot.y !== clip.pivot.y)) throw new Error('动画运行引用、帧数、画布或 pivot 不一致：' + clip.id);
     const rest = assets.find(a => a.id === clip.restFrame);
     if (!rest || !frames[rest.id] || rest.atlasGroup !== list[0].atlasGroup || rest.width !== clip.canvas.w || rest.height !== clip.canvas.h || rest.pivot.x !== clip.pivot.x || rest.pivot.y !== clip.pivot.y) throw new Error('静止帧画布/足点不一致：' + clip.id);
     if (new Set(list.map(a => a.sha256)).size < 2) throw new Error('动画帧完全相同：' + clip.id);
 }
-for (const [groups, headings] of [[recipe.animations.walkDirections, villagerDirections], [recipe.animations.laborDirections, villagerWorkDirections]]) {
-    const directions = headings.map(name => name.toUpperCase());
-    for (const [character, map] of Object.entries(groups)) {
-        const walking = groups === recipe.animations.walkDirections;
-        const heroWalk = walking && character.startsWith('hero_');
-        const directionClips = directions.map(direction => map[direction]?.mirror === (heroWalk && direction === 'LEFT') &&
-            recipe.animations.animations.find(clip => clip.id === map[direction]?.clip));
-        if (Object.keys(map).length !== directions.length || directionClips.some(clip => !clip) ||
-            heroWalk && map.LEFT.clip !== map.RIGHT.clip ||
-            new Set(directionClips).size !== directions.length - Number(heroWalk)) throw new Error('动作方向引用不完整：' + character);
-        const first = directionClips[0];
-        if (directionClips.some(c => c.canvas.w !== first.canvas.w || c.canvas.h !== first.canvas.h || c.pivot.x !== first.pivot.x || c.pivot.y !== first.pivot.y ||
-            (walking ? c.frameCount / c.fps !== first.frameCount / first.fps : c.frameCount !== first.frameCount || c.fps !== first.fps)))
-            throw new Error('各方向画布、足底或动画节拍不一致：' + character);
-    }
+// 仅英雄保留转向序列。左向在运行时镜像右向，不单独占图页。
+const directions = ['DOWN', 'RIGHT', 'UP', 'LEFT'];
+for (const [character, map] of Object.entries(recipe.animations.walkDirections)) {
+    const directionClips = directions.map(direction => map[direction]?.mirror === (direction === 'LEFT') &&
+        recipe.animations.animations.find(clip => clip.id === map[direction]?.clip));
+    if (!character.startsWith('hero_') || Object.keys(map).length !== directions.length || directionClips.some(clip => !clip) ||
+        map.LEFT.clip !== map.RIGHT.clip || new Set(directionClips).size !== directions.length - 1)
+        throw new Error('英雄动作方向引用不完整：' + character);
+    const first = directionClips[0];
+    if (directionClips.some(c => c.canvas.w !== first.canvas.w || c.canvas.h !== first.canvas.h ||
+        c.pivot.x !== first.pivot.x || c.pivot.y !== first.pivot.y || c.frameCount / c.fps !== first.frameCount / first.fps))
+        throw new Error('各方向画布、足底或动画节拍不一致：' + character);
 }
 write('atlases/frames.json', { format: 'daidai-village-rects', version: 2, coordinateSystem: 'top-left pixels', padding, rotated: Object.values(frames).some(f => f.rotated), trimmed: true, trimAlphaThreshold: 0, pages, frames });
 write('animations.json', recipe.animations);
@@ -374,11 +363,28 @@ for (const { id } of previousClips) {
     fs.rmSync(path.join(root, `preview/animations/${id}.gif`), { force: true });
     fs.rmSync(path.join(root, `preview/strips/${id}.png`), { force: true });
 }
-const previewFrames = new Map();
+const clips = [];
 for (const clip of recipe.animations.animations) {
-    const inputs = clip.frameIds.map(id => path.join(root, assets.find(a => a.id === id).path));
+    const files = clip.frameIds.map(id => assets.find(a => a.id === id).path);
+    // 双瓶旋风末一向复用右侧画格。审片条、GIF 和网页都要按实战方向翻转。
+    const mirrorFrom = clip.id === 'hero_zhizhuo_spin_loop' ? clip.frameCount * 3 / 4 : clip.frameCount;
+    clips.push({ ...clip, urls: files.map(file => '../' + file), mirrorFrom });
+    const inputs = files.flatMap((file, i) => i < mirrorFrom ? [path.join(root, file)] : ['(', path.join(root, file), '-flop', ')']);
     run([...inputs, '+append', '-filter', 'Lanczos', '-resize', '100%', '-background', '#e6e1d2', '-alpha', 'remove', '-strip', path.join(root, `preview/strips/${clip.id}.png`)]);
-    run(['-delay', String(Math.round(100 / clip.fps)), ...inputs, '-loop', '0', '-dispose', 'background', '-strip', path.join(root, `preview/animations/${clip.id}.gif`)]);
+    // 智卓挥瓶和宋磊出拳跨出身体轮廓。逐格读图前设置清帧，并按累计时间取整，避免残影和整轮误差。
+    const gif = path.join(root, `preview/animations/${clip.id}.gif`);
+    if (clip.mapping === 'zhizhuo' || clip.mapping === 'songlei' || clip.mapping === 'zhaiyi') {
+        const timed = files.flatMap((file, i) => {
+            // 宋磊和翟毅的蓄力、命中、回收和回正时长不同，末格延续到整轮结束。
+            const starts = clip.frameStartSeconds;
+            const end = starts && i + 1 < starts.length ? starts[i + 1] : (i + 1) / clip.fps;
+            const delay = Math.round(end * 100) - Math.round((starts ? starts[i] : i / clip.fps) * 100);
+            return ['(', '-delay', String(delay), path.join(root, file), ...(i >= mirrorFrom ? ['-flop'] : []), ')'];
+        });
+        run(['-dispose', 'background', ...timed, '-loop', '0', '-strip', gif]);
+    } else {
+        run(['-delay', String(Math.round(100 / clip.fps)), ...inputs, '-loop', '0', '-dispose', 'background', '-strip', gif]);
+    }
 }
 const animatedIds = new Set(recipe.animations.animations.flatMap(clip => clip.frameIds));
 const staticAssets = runtimeAssets.filter(asset => !animatedIds.has(asset.id));
@@ -387,14 +393,13 @@ for (const [name, list] of [['static_contact', staticAssets], ['reserve_contact'
     run(['montage', ...list.map(a => path.join(root, a.path)), '-background', '#e6e1d2', '-tile', '8x', '-geometry', '128x128+8+8', '-strip', path.join(root, `preview/${name}.png`)]);
 }
 run(['montage', ...recipe.animations.animations.map(a => path.join(root, `preview/strips/${a.id}.png`)), '-background', '#e6e1d2', '-tile', '2x', '-geometry', '480x120+8+8', '-strip', path.join(root, 'preview/characters_contact.png')]);
-const clips = recipe.animations.animations.map(c => ({ ...c, urls: c.frameIds.map(id => '../' + (previewFrames.get(id) || assets.find(a => a.id === id).path)) }));
 const nineSlicePreview = '<h2>九宫格实际拉伸预览</h2><section>' + assets.filter(a => a.nineSlice).map(a => {
     const g = a.nineSlice, height = a.id === 'panel_parchment' ? 220 : 90;
     // 预览和 SpriteFrames.panel 一样按逻辑倍率缩放边角，不能把高清源像素直接当屏幕边宽。
     const scale = Math.min(g.scale || 1, 280 / (g.left + g.right + 1), height / (g.top + g.bottom + 1));
     return `<article><strong>${a.id} · ${a.width}×${a.height}</strong><div style="box-sizing:border-box;width:280px;height:${height}px;border:solid transparent;border-width:${g.top * scale}px ${g.right * scale}px ${g.bottom * scale}px ${g.left * scale}px;border-image-source:url(../${a.path});border-image-slice:${g.top} ${g.right} ${g.bottom} ${g.left} fill;border-image-repeat:stretch"></div></article>`;
 }).join('') + '</section>';
-const html = `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>代代守村 · 可迭代资源预览</title><style>body{margin:0;padding:32px;background:#e9e0c9;color:#392c20;font:16px/1.7 system-ui}h1{margin:0}button{font:inherit;padding:8px 20px}section{display:flex;flex-wrap:wrap;gap:20px;margin:24px 0}article{background:#fff4d8;border:2px solid #ae854b;padding:14px;text-align:center;min-width:190px}.sprite{height:176px;display:flex;align-items:center;justify-content:center;background:#dce0c7}img{image-rendering:auto}small{display:block}a{color:#5b723c}.contact{max-width:100%}</style><h1>代代守村 · 方向与资源预览</h1><p>${assets.length} 张源画布 / ${clips.length} 组动画 / ${pages.length} 页图集。打图集裁透明边，源画布与脚底保持完整。裁边减少内容占用 ${packing.savedContentPercent}%。</p><button id="pause">暂停 / 播放</button><button id="step">下一帧</button><h2>四方向连续转向</h2><section id="turns"></section><h2>全部动作</h2><section id="clips"></section>${nineSlicePreview}<h2>静态资源</h2><img class="contact" src="static_contact.png"><script>const clips=${JSON.stringify(clips)},dirs=${JSON.stringify(recipe.animations.walkDirections)};let elapsed=0,last=performance.now(),paused=false;document.querySelector('#pause').onclick=()=>paused=!paused;document.querySelector('#step').onclick=()=>{paused=true;elapsed+=125;render()};const card=(title)=>{let e=document.createElement('article');e.innerHTML='<strong>'+title+'</strong><div class="sprite"><img width="144" height="144"></div><small></small>';return e};const cards=clips.map(c=>{let e=card(c.id);document.querySelector('#clips').append(e);return e});const turns=Object.keys(dirs).map(k=>{let e=card(k);document.querySelector('#turns').append(e);return e});function render(){clips.forEach((c,i)=>{cards[i].querySelector('img').src=c.urls[Math.floor(elapsed*c.fps/1000)%c.frameCount];cards[i].querySelector('small').textContent=c.frameCount+'帧 · '+c.fps+'FPS'});Object.keys(dirs).forEach((k,i)=>{const headings=Object.keys(dirs[k]),direction=headings[Math.floor(elapsed/1600)%headings.length],d=dirs[k][direction],c=clips.find(c=>c.id===d.clip),img=turns[i].querySelector('img');img.src=c.urls[Math.floor(elapsed*c.fps/1000)%c.frameCount];img.style.transform=d.mirror?'scaleX(-1)':'';turns[i].querySelector('small').textContent=direction})}function tick(now){if(!paused)elapsed+=Math.min(100,now-last);last=now;render();requestAnimationFrame(tick)}requestAnimationFrame(tick)</script></html>`;
+const html = `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>代代守村 · 可迭代资源预览</title><style>body{margin:0;padding:32px;background:#e9e0c9;color:#392c20;font:16px/1.7 system-ui}h1{margin:0}button{font:inherit;padding:8px 20px}section{display:flex;flex-wrap:wrap;gap:20px;margin:24px 0}article{background:#fff4d8;border:2px solid #ae854b;padding:14px;text-align:center;min-width:190px}.sprite{height:176px;display:flex;align-items:center;justify-content:center;background:#dce0c7}img{image-rendering:auto}.sprite img[src*="hero_songlei_"],.sprite img[src*="hero_zhizhuo_"]{width:auto;height:auto}small{display:block}a{color:#5b723c}.contact{max-width:100%}</style><h1>代代守村 · 方向与资源预览</h1><p>${assets.length} 张源画布 / ${clips.length} 组动画 / ${pages.length} 页图集。打图集裁透明边，源画布与脚底保持完整。裁边减少内容占用 ${packing.savedContentPercent}%。</p><button id="pause">暂停 / 播放</button><button id="step">下一帧</button><h2>四方向连续转向</h2><section id="turns"></section><h2>全部动作</h2><section id="clips"></section>${nineSlicePreview}<h2>静态资源</h2><img class="contact" src="static_contact.png"><script>const clips=${JSON.stringify(clips)},dirs=${JSON.stringify(recipe.animations.walkDirections)};let elapsed=0,last=performance.now(),paused=false;document.querySelector('#pause').onclick=()=>paused=!paused;document.querySelector('#step').onclick=()=>{paused=true;elapsed+=125;render()};const card=(title)=>{let e=document.createElement('article');e.innerHTML='<strong>'+title+'</strong><div class="sprite"><img width="144" height="144"></div><small></small>';return e};const cards=clips.map(c=>{let e=card(c.id);document.querySelector('#clips').append(e);return e});const turns=Object.keys(dirs).map(k=>{let e=card(k);document.querySelector('#turns').append(e);return e});function render(){clips.forEach((c,i)=>{const img=cards[i].querySelector('img'),slot=c.frameStartSeconds?c.frameStartSeconds.findLastIndex(t=>t<=elapsed/1000%(c.frameCount/c.fps)):Math.floor(elapsed*c.fps/1000)%c.frameCount;img.src=c.urls[slot];img.style.transform=slot>=c.mirrorFrom?'scaleX(-1)':'';cards[i].querySelector('small').textContent=c.frameCount+'帧 · '+c.fps+'FPS'});Object.keys(dirs).forEach((k,i)=>{const headings=Object.keys(dirs[k]),direction=headings[Math.floor(elapsed/1600)%headings.length],d=dirs[k][direction],c=clips.find(c=>c.id===d.clip),img=turns[i].querySelector('img');img.src=c.urls[Math.floor(elapsed*c.fps/1000)%c.frameCount];img.style.transform=d.mirror?'scaleX(-1)':'';turns[i].querySelector('small').textContent=direction})}function tick(now){if(!paused)elapsed+=Math.min(100,now-last);last=now;render();requestAnimationFrame(tick)}requestAnimationFrame(tick)</script></html>`;
 fs.writeFileSync(path.join(root, 'preview/index.html'), html.replace('</h1>', '</h1><a href="art-sources.html">查看现役原稿与游戏散图</a>').replace('<h2>静态资源</h2>', `<h2>运行静态资源 · ${staticAssets.length} 张</h2>`));
 
 if (args.includes('--sync')) {

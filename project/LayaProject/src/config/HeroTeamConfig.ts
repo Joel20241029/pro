@@ -1,3 +1,4 @@
+import { SIBEIER } from "./SibeierHeroConfig";
 import { CAODAZHUANG } from "./CaodazhuangHeroConfig";
 import { MAGUOCHENG } from "./MaguochengHeroConfig";
 import { HANDA } from "./HandaHeroConfig";
@@ -29,7 +30,7 @@ export const HERO_BASE_DAMAGE = {
     [LONGLONG.actorId]: LONGLONG.damage,
     [ZHOUBO.actorId]: ZHOUBO.damage,
     [MINGBO.actorId]: MINGBO.damage, [MENGZHAOYI.actorId]: MENGZHAOYI.damage, [HANDA.actorId]: HANDA.damage, [MAGUOCHENG.actorId]: MAGUOCHENG.damage,
-    [CAODAZHUANG.actorId]: CAODAZHUANG.damage,
+    [CAODAZHUANG.actorId]: CAODAZHUANG.damage, [SIBEIER.actorId]: SIBEIER.copyPercent,
 } as const;
 
 /** 新英雄和无等级旧档从 1 级起，每级增加 1 级基础攻击的 15%，调整影响之后计算的攻击。 */
@@ -40,18 +41,18 @@ const REBALANCED_HERO_DAMAGE: Record<keyof typeof HERO_BASE_DAMAGE, number> = {
     [HERO.actorId]: 22, [DELIVERY_HERO.actorId]: 58, [SONGLEI.actorId]: 53, [ZHAO.actorId]: 180,
     [ERNAN.actorId]: 57, [ZHAIYI.actorId]: 40, [ERBAI.actorId]: 156, [XUCHAO.actorId]: XUCHAO.damage,
     [LONGLONG.actorId]: LONGLONG.damage, [ZHOUBO.actorId]: ZHOUBO.damage, [MINGBO.actorId]: MINGBO.damage, [MENGZHAOYI.actorId]: MENGZHAOYI.damage, [HANDA.actorId]: HANDA.damage, [MAGUOCHENG.actorId]: MAGUOCHENG.damage,
-    [CAODAZHUANG.actorId]: CAODAZHUANG.damage
+    [CAODAZHUANG.actorId]: CAODAZHUANG.damage, [SIBEIER.actorId]: SIBEIER.copyPercent
 };
 /** V13 同星级的英雄按补位、控制和群伤实测调整。数值用于新夜与同版本详情。 */
 const CARD_HERO_DAMAGE: typeof REBALANCED_HERO_DAMAGE = {
     [HERO.actorId]: 24, [DELIVERY_HERO.actorId]: 51, [SONGLEI.actorId]: 43, [ZHAO.actorId]: 150,
     [ERNAN.actorId]: 61, [ZHAIYI.actorId]: 57, [ERBAI.actorId]: 198, [XUCHAO.actorId]: XUCHAO.damage,
     [LONGLONG.actorId]: LONGLONG.damage, [ZHOUBO.actorId]: ZHOUBO.damage, [MINGBO.actorId]: MINGBO.damage, [MENGZHAOYI.actorId]: MENGZHAOYI.damage, [HANDA.actorId]: HANDA.damage, [MAGUOCHENG.actorId]: MAGUOCHENG.damage,
-    [CAODAZHUANG.actorId]: CAODAZHUANG.damage
+    [CAODAZHUANG.actorId]: CAODAZHUANG.damage, [SIBEIER.actorId]: SIBEIER.copyPercent
 };
 export const REBALANCED_HERO_PERCENT = 11;
 export const REBALANCED_ERBAI_INTERVAL = .93;
-/** V13 二百基础挥棒间隔系数，用同名单性别差异对照后缩短。历史版本照用旧系数。 */
+/** V13 二百基础挥棒间隔系数，用于未启用重棒新版的战斗节拍。历史版本照用旧系数。 */
 export const CARD_ERBAI_INTERVAL = .73;
 export function heroBaseDamage(id: keyof typeof HERO_BASE_DAMAGE, rhythm?: WaveRhythm) {
     if (rhythm === WAVE_RHYTHM.cardTuned) return CARD_HERO_DAMAGE[id];
@@ -79,6 +80,7 @@ export const HERO_TEAM = {
         [MINGBO.actorId]: { fightSeconds: Infinity, restSeconds: 0 },
         [MAGUOCHENG.actorId]: { fightSeconds: Infinity, restSeconds: 0 },
         [CAODAZHUANG.actorId]: { fightSeconds: Infinity, restSeconds: 0 },
+        [SIBEIER.actorId]: { fightSeconds: Infinity, restSeconds: 0 },
     }
 } as const;
 

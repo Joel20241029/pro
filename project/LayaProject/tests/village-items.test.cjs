@@ -6,6 +6,7 @@ const { SaveStore } = read('storage/SaveStore');
 const { VILLAGE_ITEM_KEYS: keys } = read('storage/VillageItemStorage');
 const { GUIDE_SAVE_KEY } = read('storage/VillageGuides');
 const { GameSession } = read('game/GameSession');
+const { grantTestHero } = read('game/TestTools');
 const { createGame } = read('game/VillageRules');
 const { featureUnlocked } = read('config/DailyTaskConfig');
 const { SHOP_PRODUCTS, ITEMS, LIANG_ESSENCE, PATROL_RATION, LIANG_INDULGENCE, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, POPCORN_AMMO_OFFER } = read('config/ShopConfig');
@@ -174,7 +175,6 @@ test('patrol ration atomically consumes one bag and boosts only the next night, 
     game.buyItem(id);
     assert.equal(game.state.coins, coins - PATROL_RATION.coins);
     assert.equal(game.villageItems.backpack().items[id], 1);
-    assert.equal(game.state.patrol.captain, null);
     game.usePatrolItem(PATROL_RATION.id);
     assert.match(game.error, /先抽到淡紫儿飞速旋转/);
     assert.equal(game.villageItems.backpack().items[id], 1);
@@ -191,10 +191,10 @@ test('patrol ration atomically consumes one bag and boosts only the next night, 
     assert.match(resumed.error, /已获鼓舞/);
     assert.equal(resumed.villageItems.backpack().items[id], 1);
     resumed.command({ type: 'NIGHT' });
-    const combat = f.reopen(), { patrolSpinStats, patrolCaptain } = read('game/PatrolRules');
+    const combat = f.reopen(), { patrolSpinStats } = read('game/PatrolRules');
     assert.equal(combat.state.patrol.rationReady, undefined);
     assert.equal(combat.state.night.patrolRation, true);
-    const normal = patrolSpinStats(combat.state.patrol.level, patrolCaptain(combat.state), false, combat.state.wave.rhythm);
+    const normal = patrolSpinStats(combat.state.patrol.level, false, combat.state.wave.rhythm);
     assert.equal(combat.battle.patrol.stats.damage, Math.round(normal.damage * 1.42));
     assert.equal(combat.battle.patrol.stats.ticks, normal.ticks);
 });
@@ -230,8 +230,7 @@ test('wide impact and damage supplies persist independently through purchase, re
     assert.equal(night.villageItems.backpack().items[id], 1);
     const { applyCommand, finishNight } = read('game/VillageRules');
     const s = night.state;
-    finishNight(s, s.gate, s.towers.map(t => t.operator));
-    while (s.choices.length) applyCommand(s, {type: 'CHOOSE', value: s.choices[0].options[0]});
+    finishNight(s, s.gate);
     applyCommand(s, {type: 'FINALIZE'}); applyCommand(s, {type: 'NIGHT'});
     assert.equal(s.night.patrolRation, undefined);
     assert.equal(s.night.patrolWideImpact, undefined);
@@ -239,43 +238,22 @@ test('wide impact and damage supplies persist independently through purchase, re
     assert.equal(new Patrol(s).spin.radius, 114);
 });
 
-test('both prepared supplies survive a legacy rapid night and activate on the following spin night', () => {
+test('incompatible patrol data cannot consume either prepared supply', () => {
     const f = fixture(), game = f.reopen();
-    const { applyCommand, finishNight } = read('game/VillageRules');
     const { validateState } = read('storage/StateValidation');
-    game.newVillage(); game.state.legacy.bestNight = 13;
+    game.newVillage();
     learnPatrol(game.state);
     game.villageItems.saveItems({ [PATROL_RATION.id]: 2, [LIANG_INDULGENCE.id]: 1 });
     game.usePatrolItem(PATROL_RATION.id);
     game.usePatrolItem(LIANG_INDULGENCE.id);
+    const invalid = structuredClone(game.state);
+    invalid.patrol.mode = 'rapid';
+    assert.throws(() => validateState(invalid), /打法/);
     const ready = f.reopen();
     assert.equal(ready.state.patrol.mode, 'spin');
     assert.equal(ready.state.patrol.radiusReady, true);
     assert.equal(ready.state.patrol.rationReady, true);
-    require('./helpers/patrol-skills.cjs').legacyRapidNight(ready.state);
-    ready.saves.prepare(ready.state); ready.saves.commit();
-    const night = f.reopen();
-    const s = night.state;
-    assert.equal(s.night.patrolMode, 'rapid');
-    assert.equal(s.night.patrolSpin, undefined);
-    assert.equal(s.night.patrolRation, undefined);
-    assert.equal(s.night.patrolWideImpact, undefined);
-    assert.throws(() => applyCommand(s, {type: 'PATROL_MODE', mode: 'spin'}), /备战/);
-    const corrupted = JSON.parse(JSON.stringify(s));
-    corrupted.night.patrolMode = 'spin';
-    assert.throws(() => validateState(corrupted), /打法/);
-
-    assert.equal(s.patrol.radiusReady, true); assert.equal(s.patrol.rationReady, true);
-    finishNight(s, s.gate, s.towers.map(t => t.operator));
-    validateState(s);
-    while (s.choices.length) applyCommand(s, {type: 'CHOOSE', value: s.choices[0].options[0]});
-    applyCommand(s, {type: 'FINALIZE'});
-    assert.equal(s.patrol.mode, 'spin');
-    applyCommand(s, {type: 'NIGHT'}); validateState(s);
-    assert.equal(s.night.patrolMode, 'spin');
-    assert.equal(s.night.patrolRation, true); assert.equal(s.night.patrolWideImpact, true);
-    assert.equal(s.patrol.rationReady, undefined); assert.equal(s.patrol.radiusReady, undefined);
-    assert.equal(night.villageItems.backpack().items[PATROL_RATION.id], 1);
+    assert.equal(ready.villageItems.backpack().items[PATROL_RATION.id], 1);
 });
 
 function unlocked(f) {
@@ -315,65 +293,60 @@ test('a repair kit preserves coins, repairs once and rejects full durability wit
     assert.equal(reopened.state.coins, coins);
 });
 
-test('essence stacks three times for one adult, persists the result and rejects a fourth bottle', () => {
-    const f = fixture(), game = unlocked(f), { id } = LIANG_ESSENCE;
+test('only living heroes can use essence and a fourth bottle still works after reloading', () => {
+    const f = fixture(), game = unlocked(f), { id, minNights, maxNights } = LIANG_ESSENCE;
+    const actor = 'Hero:zhizhuo';
     game.villageItems.saveItems({ [id]: 4 });
-    const target = game.state.people[0], world = game.state.rng.world;
-    let expected = target.nights;
-    for (let i = 0; i < 3; i++) {
-        game.useEssence(target.id);
-        const feedback = game.takeEssenceFeedback();
-        assert.equal(feedback.person, target.id);
-        assert(feedback.nights >= 5 && feedback.nights <= 20);
+    for (const target of [actor, 'resident:0', 'unknown']) {
+        game.useEssence(target);
+        assert.match(game.error, /当前英雄无法使用/);
+        assert.equal(game.villageItems.backpack().items[id], 4);
+    }
+    grantTestHero(game.state, actor);
+    const population = structuredClone(game.state.population), world = game.state.rng.world;
+    let expected = game.state.heroCards.living[actor].years;
+    for (let count = 4; count > 0; count--) {
+        const active = count === 4 ? game : f.reopen();
+        active.useEssence(actor);
+        const feedback = active.takeEssenceFeedback();
+        assert.equal(feedback.person, actor);
+        assert(feedback.nights >= minNights && feedback.nights <= maxNights);
         expected += feedback.nights;
+        assert.equal(active.state.heroCards.living[actor].years, expected);
+        assert.equal(active.villageItems.backpack().items[id] ?? 0, count - 1);
+        assert.equal(active.state.rng.world, world);
+        assert.deepEqual(active.state.population, population);
     }
     const reopened = f.reopen();
-    assert.equal(reopened.takeEssenceFeedback(), undefined);
-    reopened.useEssence(target.id);
-    assert.match(reopened.error, /无法使用/);
-    assert.equal(reopened.state.people[0].nights, expected);
-    assert.equal(reopened.state.people[0].retirementDelayUses, 3);
-    assert.equal(reopened.state.rng.world, world);
-    assert.equal(reopened.villageItems.backpack().items[id], 1);
-    reopened.newVillage();
-    assert.equal(reopened.state.people[0].retirementDelayUses, undefined);
-    assert.deepEqual(reopened.villageItems.backpack().items, {});
-});
-
-test('children, retirees and nonexistent residents cannot use the item', () => {
-    const f = fixture(), game = unlocked(f), { id } = LIANG_ESSENCE;
-    game.villageItems.saveItems({ [id]: 1 });
-    const [child, elder] = game.state.people;
-    child.adult = false; child.nights = 0;
-    elder.nights = 0; elder.elderNights = 2;
-    for (const person of [child.id, elder.id, 'unknown']) {
-        game.useEssence(person);
-        assert.match(game.error, /无法使用/);
-        assert.equal(game.villageItems.backpack().items[id], 1);
-    }
+    assert.equal(reopened.state.heroCards.living[actor].years, expected);
+    reopened.useEssence(actor);
+    assert.match(reopened.error, /背包里没有/);
 });
 
 test('interrupted item operations converge after retry, cold start and an uncertain write', () => {
     const { id } = LIANG_ESSENCE;
     for (const failure of ['mirror', 'inventory', 'uncertain']) {
-        const f = fixture(), game = unlocked(f), target = game.state.people[0];
+        const f = fixture(), game = unlocked(f), target = 'Hero:zhizhuo';
+        grantTestHero(game.state, target);
+        const original = game.state.heroCards.living[target].years;
         game.villageItems.saveItems({ [id]: 2 });
         const active = [mainA, mainB].sort((a,b) => JSON.parse(f.values.get(b)).revision - JSON.parse(f.values.get(a)).revision)[0];
         const fault = failure === 'mirror' ? { beforeWrite: active } :
             failure === 'inventory' ? { beforeWrite: keys.backpack } : { afterWrite: keys.backpack };
         Object.assign(f.fault, fault);
-        game.useEssence(target.id);
+        game.useEssence(target);
         assert(game.saves.pending);
         assert.equal(game.takeEssenceFeedback(), undefined);
-        assert.equal(game.state.people[0].nights, target.nights);
+        assert.equal(game.state.heroCards.living[target].years, original);
         for (const key of Object.keys(fault)) delete f.fault[key];
         const reopened = f.reopen();
-        assert.equal(reopened.state.people[0].retirementDelayUses, 1);
+        const years = reopened.state.heroCards.living[target].years;
+        assert(years >= original + LIANG_ESSENCE.minNights && years <= original + LIANG_ESSENCE.maxNights);
         assert.equal(reopened.villageItems.backpack().items[id], 1);
         assert.equal(f.values.get(mainA), f.values.get(mainB));
         f.values.set(mainA, 'corrupt-a');
         const recovered = f.reopen(); recovered.recover();
-        assert.equal(recovered.state.people[0].retirementDelayUses, 1);
+        assert.equal(recovered.state.heroCards.living[target].years, years);
         assert.equal(recovered.villageItems.backpack().items[id], 1);
     }
     const f = fixture(), game = unlocked(f);
@@ -408,7 +381,7 @@ test('ice purchase unlocks both towers and a single shared upgrade survives reop
     assert.equal(game.state.coins, 180 - ICE_AMMO_OFFER.coins);
     assert.equal(f.values.get(keys.backpack), bagBefore);
     for (const index of [0,1]) game.command({type:'TOWER', index, kind:'SLOW'});
-    const damage = () => game.state.towers.slice(0,2).map(t => towerStats(game.state,t.kind,t.level,game.state.people.find(p => p.id===t.operator)).damage);
+    const damage = () => game.state.towers.slice(0,2).map(t => towerStats(game.state,t.kind,t.level).damage);
     const original = damage(), cost = upgradeCost('AMMO', 1);
     for (let attempt=0;attempt<2;attempt++) game.command({type:'UPGRADE_AMMO',kind:'SLOW',level:1});
     assert.equal(game.state.coins,180 - ICE_AMMO_OFFER.coins - cost.coins);

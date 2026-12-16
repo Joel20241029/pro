@@ -14,7 +14,7 @@ const masterHash = createHash('sha256').update(fs.readFileSync(path.join(res, so
 // The palisade is authored in the current cartoon renderer. Preserve its source, geometry
 // and hashes when regenerating the workshop from the older building contact sheet.
 const gateArt = new Map(recipe.assets.filter(a =>
-    a.id === approved.gate.body.id || a.animation === 'motion_gate_doors'
+    a.id === approved.gate.body.id || a.id === approved.gate.doors.id
 ).map(a => [a.id, a]));
 const obsolete = /^(?:hd_(?:arrow|stone|slow|gate|house|farm|logging|part)_|hd_village_part_|farm_crop_|patrol_booth_|hearth_burn_|building_hearth_lit$|motion_)/;
 const uuid = name => {
@@ -56,7 +56,7 @@ const piece = (name, p, id = p.id) => sprite(name, {
     x: p.x, y: p.y, width: p.w, height: p.h, texture: { _$uuid: uuid(id), _$type: 'Texture' }
 });
 const clipNode = clip => piece(
-    clip.id === 'motion_gate_doors' ? 'GateDoors' : (clip.attack ? 'Attack:' : 'Loop:') + clip.id,
+    (clip.attack ? 'Attack:' : 'Loop:') + clip.id,
     clip, clip.rest
 );
 const upgrades = JSON.parse(fs.readFileSync(path.join(workshop, 'animations/upgrade.mc.meta'))).uuid;
@@ -95,8 +95,11 @@ for (const [id, art] of Object.entries(approved)) {
     } else {
         bodyKids.push(...art.clips.filter(c => c.id !== 'motion_farm_wheel').map(clipNode));
     }
-    // 石拱的内缘盖住活动门扇的抗锯齿边，门扇保留原开合节点和升级动画。
-    if (id === 'gate') bodyKids.push(bodyKids.shift());
+    // 闭合门板固定在石拱背后，保留 GateDoors 节点供破损着色和升级动效使用。
+    if (art.doors) {
+        asset(art.doors.id);
+        bodyKids.unshift(piece('GateDoors', art.doors));
+    }
     if (art.wheel) {
         const x=104, y=93, p=art.wheel, clip=art.clips.find(c => c.id === 'motion_farm_wheel');
         asset(p.id);

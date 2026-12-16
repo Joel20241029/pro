@@ -80,11 +80,6 @@ export class GameLayout {
             ? Math.max(0, Math.min(roadGain, Math.round(villageHeight * villageRatio), villageHeight - minimumVillageHeight)) : 0;
         return this.mapTop + this.standardBattleHeight + extraRoad;
     }
-    get personScale() {
-        // 基础成人画布86～90，再应用统一的村民显示倍率。
-        const personWidth = Math.min(LAYOUT.personMax, LAYOUT.personMin + Math.max(0, this.footerTop - this.gateY - LAYOUT.personGrowthHeight) / LAYOUT.personGrowthStep);
-        return personWidth / LAYOUT.personBase * LAYOUT.personDisplayScale;
-    }
     /** 切换地图时保留旧投影用于反算脚点，窗口和安全区仍使用同一份数据。 */
     forBattlePerspective(enabled: boolean) {
         return enabled === this.battlePerspective ? this

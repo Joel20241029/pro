@@ -97,8 +97,7 @@ test('an enemy paralyzed on the crossing step waits at the gate while its neighb
     applyCommand(s, recruit); applyCommand(s, select); applyCommand(s, { type: 'NIGHT' }); delete s.night.roadVersion; delete s.night.heroFieldRules;
     delete s.night.heroDecisionRules;
     s.wave.entries = [];
-    s.patrol.captain = null;
-    s.towers.forEach(tower => tower.operator = null);
+    s.towers.forEach(tower => tower.kind = null);
     const battle = new BattleSimulation(s);
     Object.assign(battle.hero.position, pointAt(PATH_LENGTH - 20));
     const crossingTick = battle.hero.strikeTicks[0];
@@ -152,7 +151,16 @@ test('Song Lei uses three baked directions and keeps his prep portrait in the vi
     const { village } = RESOURCE_CONTRACT;
     for (const direction of ['down', 'up', 'right']) {
         const root = `hero_songlei_${direction}`;
-        for (const suffix of ['idle', 'walk_0', 'walk_1', 'single_attack_0', 'single_attack_1']) assert(village.frames.includes(`${root}_${suffix}`));
+        assert(village.frames.includes(root + '_idle'));
+        for (const [action, count] of [['walk', 12], ['single_attack', 4]]) {
+            const clip = require('../../../res/animations.json').animations.find(c => c.id === root + '_' + action);
+            const order = Array.from({ length: count }, (_, i) => root + '_' + action + '_' + i);
+            assert.deepEqual(clip.frameIds, order);
+            assert(order.every(id => village.frames.includes(id)));
+            assert.equal(clip.restFrame, root + '_idle');
+            assert.equal(clip.fps, count);
+            if (action === 'single_attack') assert.equal(clip.contactFrame, 1);
+        }
         for (const action of ['walk', 'single_attack']) assert(village.clips.includes(`${root}_${action}`));
         assert(!village.frames.some(frame => frame.startsWith(`${root}_attack_`)));
         assert(!village.clips.includes(`${root}_attack`));

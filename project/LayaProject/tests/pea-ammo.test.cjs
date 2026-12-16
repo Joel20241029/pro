@@ -26,7 +26,6 @@ function village(proc) {
     const s=createGame(seed);
     prepareTestOpening(s);
     s.selectedHeroes=[];
-    s.people.forEach(p=>{p.traits=[];});
     s.ammoLevels.PEA=1;
     s.towers[0].kind='PEA';
     applyCommand(s,{type:'NIGHT'});
@@ -35,7 +34,7 @@ function village(proc) {
 
 function fixture(s,hitPoints=[100],split=false) {
     const ledger=new DailyTaskCombat(), b=new BattleSimulation(s,ledger);
-    b.base.towers.slice(1).forEach(t=>{t.operator=null;});
+    b.base.towers.slice(1).forEach(t=>{t.kind=null;});
     b.patrol=null;
     b.cursor=b.base.wave.entries.length;
     hitPoints.forEach((hp,i)=>{

@@ -42,8 +42,7 @@ export const FEEDBACK = {
     groupMark: { size: 28, flashScale: 1.1, popSeconds: .42, peak: 1.65, lift: 10,
         noticeSeconds: 1.35, fadeSeconds: .25, noticeWidth: 336, noticeHeight: 54 },
     // 秋葵减速黏液标按既有头顶状态的逻辑像素大小绘制。透明度与原炮塔状态一致，避免盖过其他状态。
-    okraSlowMark: { alpha: .84, frame: "fx_okra_slow_mark" },
-    tree: { degrees: 1.6, seconds: .32, oscillations: 1.5 }
+    okraSlowMark: { alpha: .84, frame: "fx_okra_slow_mark" }
 } as const;
 
 

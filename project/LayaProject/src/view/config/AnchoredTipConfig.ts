@@ -11,10 +11,5 @@ export const ANCHORED_TIP = {
     seconds: UI.tipSeconds, growSeconds: .16, shrinkSeconds: .28
 } as const;
 
-/** 地图住宅的显示名，扩建仍沿用原建筑根。 */
-export const HOUSE_TIP_NAMES: Readonly<Record<string, string>> = {
-    "building:house-a": "佟楼"
-};
-
 /** 电动车用和旭勇说话相同的地图气泡。保持现有字号时需容纳完整的一行提示。 */
 export const DELIVERY_SCOOTER_TIP = { text: "外卖大王勇哥的电动车！", width: 276 } as const;

@@ -8,7 +8,7 @@ export interface EnemyDefinition {
 }
 /** 第 7 波的迷絮蒲沿用旧敌种键，供出怪快照、原有扰阵和塔顶蒲絮表现共用。改键会使已有守夜无法读取。 */
 export const CATTAIL_KIND = "enemy_disruptor" satisfies EnemyKind;
-/** 泥壳田螺在新开防守中首次遇到可嘲讽的驻守塔时发动。每只最多选两座，名额用完或失效后不补选。 */
+/** 泥壳田螺在新开防守中首次遇到可嘲讽的炮塔时发动。每只最多选两座，名额用完或失效后不补选。 */
 export const SNAIL_TAUNT = { kind: "enemy_armored", rule: "SNAIL_TAUNT_V1", maxTowers: 2 } as const;
 /** 竹蜻蜓定稿。新开非特殊波从第 9 波起按原始出场序号独立抽取 10%，
  * 只对下列五种小怪生效。半血存活时一次性坠地，停步为常速实秒，调整会影响抵门时间。 */

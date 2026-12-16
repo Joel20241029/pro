@@ -24,7 +24,7 @@ function stateAt(day = STUMP_BOSS.debutWave) {
 function bossBattle(state) {
     const battle = new BattleSimulation(state);
     battle.cursor = battle.base.wave.entries.length;
-    for (const tower of battle.base.towers) Object.assign(tower, { kind: null, level: 0, operator: null });
+    for (const tower of battle.base.towers) Object.assign(tower, { kind: null, level: 0 });
     battle.spawn(STUMP_BOSS.kind, 65, 84);
     return battle;
 }

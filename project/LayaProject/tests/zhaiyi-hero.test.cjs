@@ -42,7 +42,7 @@ test('recruits Zhaiyi at the configured milestone and preserves single and tripl
         battle.enemies = [{...enemy(), progress: battle.road.length - 80, roadVersion: restored.night.roadVersion, roadLane: 0}];
         battle.enemies[0].maxHp = battle.enemies[0].hp = 1000000;
         battle.base.wave.entries = [];
-        battle.base.towers.forEach(tower => tower.operator = null);
+        battle.base.towers.forEach(tower => tower.kind = null);
         const feedback = new Set();
         let seenReturning = false, seenRest = false;
         for (let tick = 0; tick < 1200; tick++) {

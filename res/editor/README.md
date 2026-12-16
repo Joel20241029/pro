@@ -7,9 +7,9 @@
 - `assets/editor/Hd2dProduction*.ts`：在真实Laya编辑器实例化、保存并验证上述源工程。
 - `Hd2dProductionBuildings.ls`、`Hd2dProductionEnemies.ls`：制作预览场景，不作为一个总prefab发布。
 
-人物可编辑离线渲染源在 `../source/rendered2d/characters/`，UI生成母版和裁切参数在 `../source/rendered2d/`。运行时使用二维图集。旧world3d/particleAuthoring只供历史追溯，不再进入当前包。
+村民静态形象的原稿在 [villagers-repaint](../source/rendered2d/production/villagers-repaint/README.md)，小院、装饰和领取粒子由 [VillagerPanel](VillagerPanel/README.md) 生成。旧 world3d、particleAuthoring 及独立 HD 试样保留为编辑器工程，不进入当前包。
 
-1.1.0140 起，村内电子厂、桃树溪池、秋千和菜圃的可编辑原稿及动效配方见 [VillageGarden](VillageGarden/README.md)。城门、围栏和牌匾沿用原制作入口。
+村内晴天摆件、塔脚共用石沿和村民面板共用图的可编辑原稿及动效配方见 [VillageGarden](VillageGarden/README.md)。城门、围栏和牌匾沿用原制作入口。
 
 ## 制作工程与现役图
 

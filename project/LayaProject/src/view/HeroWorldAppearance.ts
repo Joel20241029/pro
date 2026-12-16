@@ -1,40 +1,36 @@
 import type { RoadPoint } from "../game/BattleRoad";
-import { HERO } from "../config/HeroConfig";
 import { STRAIGHT_ROAD } from "../config/StraightRoadConfig";
-import { battleActorScale } from "./BattleProjection";
+import { HUD, LAYOUT } from "./config/HudConfig";
+import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 import { villageActorScale, type GameLayout } from "./GameLayout";
 import type { SpriteFrames } from "./SpriteFrames";
 
-/** 居中六塔的门洞以拱门足线为基准。遮挡外各用 14 个地图像素显隐，出门后 54 个地图像素接回原战斗透视。 */
-const GATE_OCCLUSION = { halfWidth: 24, roadDepth: 17, villageDepth: 12, fadeDepth: 14, scaleDepth: 54 } as const;
-const smoothStep = (value: number) => {
-    const t = Math.max(0, Math.min(1, value));
-    return t * t * (3 - 2 * t);
-};
-
+/** 现役六塔以守村路终点为出场线。排队、门内行程及传送回村期间都隐藏本体和斜影；
+ * 不改战斗时钟与真实脚点，进入路面后接原来的行走、骑行或守位表现。 */
 export function heroGateOpacity(layout: GameLayout, foot?: RoadPoint) {
-    if (!foot || !layout.battlePerspective) return 1;
-    const { halfWidth, roadDepth, villageDepth, fadeDepth } = GATE_OCCLUSION;
-    const distance = Math.max(Math.abs(foot.x - STRAIGHT_ROAD.center) - halfWidth,
-        HERO.gateY - roadDepth - foot.y, foot.y - HERO.gateY - villageDepth);
-    return smoothStep(distance / fadeDepth);
+    return layout.battlePerspective && foot && foot.y > STRAIGHT_ROAD.wallY ? 0 : 1;
+}
+
+/** 门楼高度固定，守村路纵向随屏高变化。以门顶及半个气泡间距为脚底净空，
+ * 从路口向前用两倍遮挡距离接回原投影。近端保留一半步幅，避免多人卡在同一条水平线上。
+ * 只用于英雄、坐骑和随身表现，分裂弹、图腾、敌人落点及战斗判定仍取原坐标。 */
+export function heroGateLift(layout: GameLayout, foot: RoadPoint) {
+    if (!layout.battlePerspective || foot.y > STRAIGHT_ROAD.wallY) return 0;
+    const entry = layout.worldY(STRAIGHT_ROAD.wallY);
+    const clearance = HUD.gateAction.height + HUD.gateAction.tipGap / 2;
+    return Math.max(0, entry - (layout.worldY(LAYOUT.referenceGate) - clearance) - (entry - layout.worldY(foot.y)) / 2);
+}
+
+export function projectHeroPoint(layout: GameLayout, foot: RoadPoint) {
+    const at = projectBattlePoint(layout, foot);
+    at.y -= heroGateLift(layout, foot);
+    return at;
 }
 
 export function heroBodyAppearance(layout: GameLayout, screenY: number, foot?: RoadPoint) {
-    // 白天巡走只记录屏幕足点。走到门外后换算回守村路的纵坐标，沿用战斗的透视和门槛过渡。
-    const y = foot ? foot.y : layout.battlePerspective && screenY < layout.gateY ? layout.referenceY(screenY) : undefined;
-    if (y === undefined || layout.battlePerspective && y > HERO.gateY) {
-        const frameScale = villageActorScale(layout, screenY);
-        return { frameScale, multiplier: 1, size: frameScale };
-    }
-    const frameScale = battleActorScale(layout, y);
-    const { roadDepth, scaleDepth } = GATE_OCCLUSION;
-    const opening = HERO.gateY - roadDepth;
-    if (!layout.battlePerspective || y <= opening - scaleDepth) return { frameScale, multiplier: 1, size: frameScale };
-    const villageScale = villageActorScale(layout, layout.gateY);
-    const size = villageScale + (frameScale - villageScale) * smoothStep((opening - y) / scaleDepth);
-    // 局部过渡通过精灵变换应用，沿用原始图集足点。
-    return { frameScale, multiplier: size / frameScale, size };
+    // 村内散步与守村不再穿门切换倍率，守村首帧直接按门外脚点使用战斗透视。
+    const size = foot ? battleActorScale(layout, foot.y) : villageActorScale(layout, screenY);
+    return { frameScale: size, size };
 }
 
 /** Laya 会复用同一贴图的绘制顶点。画幅和足点只由原画决定，透视和镜像始终走节点变换。 */
@@ -47,4 +43,9 @@ export function applyHeroFrame(art: SpriteFrames, body: Laya.Sprite, frame: stri
 /** 手、轮毂及随本体移动的表现使用完整英雄倍率。目标落点和地面范围继续读取原战场投影。 */
 export function heroAttachedScale(layout: GameLayout, foot: RoadPoint) {
     return heroBodyAppearance(layout, layout.worldY(foot.y), foot).size;
+}
+
+/** 沿用飞蛋的出手遮挡。会穿过角色的弹体在前四成行程排到脚点之前，随后恢复各自的前景深度。 */
+export function heroShotDepth(behindBody: boolean, travel: number, footY: number, foreground: number) {
+    return behindBody && travel < .4 ? footY - .1 : foreground;
 }

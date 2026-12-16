@@ -1,7 +1,7 @@
 import { CAODAZHUANG } from "../config/CaodazhuangHeroConfig";
 import { HERO } from "../config/HeroConfig";
 import { RULE } from "../config/RuleConfig";
-import { walkDirection, type WalkDirection } from "../view/VillagerAppearance";
+import { walkDirection, type WalkDirection } from "../view/WalkDirection";
 import type { BattleRoad, RoadPoint } from "./BattleRoad";
 import type { Enemy } from "./BattleSimulation";
 import { zhaoAirborne } from "./DeliverySortie";
@@ -29,6 +29,7 @@ export class CaodazhuangSortie implements FieldActor {
     readonly projectiles: CaodazhuangShot[] = [];
     readonly fieldReleaseDelay: number;
     fieldMoveScale = 1;
+    walkDistance = 0;
     fieldReadyAt = 0;
     teamBoost?: HeroAttackBoostSource;
     direction: WalkDirection = "UP";
@@ -108,6 +109,7 @@ export class CaodazhuangSortie implements FieldActor {
                 x = Math.max(left, Math.min(right, x));
             }
             this.direction = walkDirection(x - this.position.x, y - this.position.y, this.direction);
+            this.walkDistance += Math.hypot(x - this.position.x, y - this.position.y);
             Object.assign(this.position, { x, y });
             this.motion = "walk";
         }

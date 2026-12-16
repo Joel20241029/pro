@@ -35,7 +35,7 @@ function battle(count, seed = 17, towers = false) {
     const b = new BattleSimulation(s, new DailyTaskCombat());
     b.base.wave.entries = [];
     b.patrol = null;
-    if (!towers) b.base.towers.forEach(tower => tower.operator = null);
+    if (!towers) b.base.towers.forEach(tower => tower.kind = null);
     for (let i = 0; i < count; i++) spawn(b);
     return b;
 }
@@ -184,7 +184,7 @@ test('group chat includes a real tower hit on the last step of the interval', ()
     const b = battle(0, 17, true);
     const a = spawn(b, 'enemy_raider', 80, -.8);
     const c = spawn(b, 'enemy_raider', 500, .8);
-    b.base.towers.slice(1).forEach(t => t.operator = null);
+    b.base.towers.slice(1).forEach(t => t.kind = null);
     assert(b.bell());
     b.charge[0] = -5;
     step(b, halfSecond - 1);

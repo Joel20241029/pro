@@ -9,12 +9,12 @@ import { WORLD_ART } from "./config/WorldArtConfig";
 import type { GameLayout } from "./GameLayout";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import { HeroStroll } from "./HeroStroll";
-import { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity, projectHeroPoint } from "./HeroWorldAppearance";
 import type { SpriteFrames } from "./SpriteFrames";
-import { WalkAnimation } from "./WalkAnimation";
+import { heroWalkTravel, WalkAnimation } from "./WalkAnimation";
 import type { WorldItem } from "./WorldInteraction";
 
-// 村居之间绕行，出村目的地仍由全体英雄轮值。
+// 庭院内绕行，出村目的地仍由全体英雄轮值。
 const STROLL = [{ x: 410, y: 924 }, { x: 355, y: 971 }, { x: 302, y: 917 }, { x: 369, y: 889 }] as const;
 // 720 逻辑宽中最长一句八字，复用带屏幕边界约束的对白组件。
 export const CAODAZHUANG_TIP = { width: 274, height: 60, font: 28, seconds: 1.45 } as const;
@@ -24,7 +24,7 @@ const RELEASE = { UP: [-.076, -.38], DOWN: [.076, -.38], RIGHT: [.344, -.457], L
 const SPLIT_BEND = [-30, -24, 36] as const;
 const ART = {
     plain: "fx_caodazhuang_kidney", bright: "fx_caodazhuang_bright", blast: "fx_caodazhuang_blast", flare: "fx_caodazhuang_flare",
-    ring: WORLD_ART.qualityRing.frames.LEGENDARY, star: "fx_rage_hit", glow: "fx_rage_glow", glint: "fx_spin_mud_dust_glint"
+    ring: "fx_caodazhuang_ring", star: "fx_rage_hit", glow: "fx_rage_glow", glint: "fx_spin_mud_dust_glint"
 } as const;
 type Pop = { at: RoadPoint; tick: number; lift: number; hot: boolean; major: boolean; started: number };
 
@@ -86,12 +86,12 @@ export class CaodazhuangVisuals {
             const direction = followThrough ? followThrough.direction : hero?.direction ?? this.stroll.direction;
             const left = direction === "LEFT";
             const root = C.spritePrefix + "_" + (left ? "right" : direction.toLowerCase());
-            const at = hero ? projectBattlePoint(layout, hero.position) : this.stroll.position(layout);
+            const at = hero ? projectHeroPoint(layout, hero.position) : this.stroll.position(layout);
             const { frameScale, size } = heroBodyAppearance(layout, at.y, hero?.position);
             const width = this.art.widthForVisibleHeight(C.spritePrefix + "_down_idle", WORLD_ART.heroStandingHeight);
             const walking = hero ? hero.motion === "walk" : this.stroll.walking;
-            const walkFrame = this.walk.frameAt(C.actorId, { ...at, direction, walking }, root + "_walk", width * frameScale, layout,
-                hero ? time / NIGHT_PACE.presentationRate : time);
+            const walkFrame = this.walk.frameAt(C.actorId, { ...at, direction, walking, travel: heroWalkTravel(hero) },
+                root + "_walk", width * frameScale, layout, hero ? time / NIGHT_PACE.presentationRate : time);
             const attack = hero?.motion === "attack";
             const frame = followThrough || attack ? this.art.animation(root + "_attack").frameIds[followThrough ? 3 : hero.attackFrame] : walkFrame;
             applyHeroFrame(this.art, this.body, frame, width, size, left);
@@ -185,7 +185,8 @@ export class CaodazhuangVisuals {
         const t = (tick - shot.thrown) / (shot.contact - shot.thrown);
         if (t < 0 || t >= 1) return;
         const child = shot.kind === "split", hot = shot.kind !== "normal";
-        const origin = projectBattlePoint(layout, shot.origin), target = projectBattlePoint(layout, shot.aim);
+        const origin = child ? projectBattlePoint(layout, shot.origin) : projectHeroPoint(layout, shot.origin);
+        const target = projectBattlePoint(layout, shot.aim);
         const startScale = child ? battleActorScale(layout, shot.origin.y) : heroAttachedScale(layout, shot.origin);
         const endScale = battleActorScale(layout, shot.aim.y), height = WORLD_ART.heroStandingHeight;
         const z = height / HEIGHT * (startScale + t*(endScale - startScale));

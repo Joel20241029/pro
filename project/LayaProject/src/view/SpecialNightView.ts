@@ -54,7 +54,7 @@ export function specialPreview(ui: UiWidgets, parent: Laya.Sprite, center: numbe
 }
 
 export const specialCardHeight = 284;
-export function drawSpecialCard(ctx: PanelContext, parent: Laya.Sprite, s: GameState, width: number, stationed: string) {
+export function drawSpecialCard(ctx: PanelContext, parent: Laya.Sprite, s: GameState, width: number, builtTowers: number) {
     const wave = s.wave!, id = wave.special!.id, data = SPECIAL_NIGHTS[id], ui = ctx.ui;
     const card = parent.addChild(new Laya.Sprite());
     card.name = "SpecialNightCard"; card.mouseEnabled = false;
@@ -73,7 +73,7 @@ export function drawSpecialCard(ctx: PanelContext, parent: Laya.Sprite, s: GameS
     line(ui,card,data.brief,14,155,width-28,40,30,"#fffaf3");
     line(ui,card,data.tip,14,194,width-28,34,24,ivory);
     g.drawLine(28,234,width-28,234,"#aa73ae",2);
-    line(ui,card,`${id === "SPLIT" || id === "GIANT" ? "首批来敌" : "预计来敌"} ${wave.entries.length}   ·   ${stationed} 已驻守`, 14,236,width-28,36,23,"#ffdefa");
+    line(ui,card,`${id === "SPLIT" || id === "GIANT" ? "首批来敌" : "预计来敌"} ${wave.entries.length}   ·   已建炮塔 ${builtTowers} 座`, 14,236,width-28,36,23,"#ffdefa");
 }
 
 export function specialStatus(b: BattleSimulation): string {

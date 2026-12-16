@@ -1,7 +1,7 @@
 import { HERO } from "../config/HeroConfig";
 import { MINGBO, MINGBO_CONTACT_SECONDS, MINGBO_CONTACT_STEPS, MINGBO_KILL_COINS_RULE, type MingboCoinRule } from "../config/MingboHeroConfig";
 import { RULE } from "../config/RuleConfig";
-import { walkDirection, type WalkDirection } from "../view/VillagerAppearance";
+import { walkDirection, type WalkDirection } from "../view/WalkDirection";
 import type { Enemy } from "./BattleSimulation";
 import type { BattleRoad, RoadPoint } from "./BattleRoad";
 import { zhaoAirborne } from "./DeliverySortie";
@@ -22,12 +22,14 @@ const footprint = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
 export class MingboSortie implements FieldActor {
     readonly position = { ...HERO.restPoint };
     readonly coinChanges: number[] = [];
+    basicOnly = false;
     teamBoost?: HeroAttackBoostSource;
     direction: WalkDirection = "UP";
     motion: "idle" | "walk" | "attack" = "idle";
     motionStep = 0;
     fieldReadyAt = 0;
     fieldMoveScale = 1;
+    walkDistance = 0;
     get fieldSpeed() { return this.baseFieldSpeed * this.fieldMoveScale; }
     private attack: Attack | null = null;
     private readonly random: SeededRandom;
@@ -64,6 +66,7 @@ export class MingboSortie implements FieldActor {
             if (gap > attack.range || dx * attack.facing.x + dy * attack.facing.y < gap * strike.sweep) return null;
             target.enemy.hp -= attack.damage;
             const event: MingboHit = { type: "mingboHit", at: { ...this.position }, hurt: [{ ...target.enemy }], tick, direction: this.direction };
+            if (this.basicOnly) return event;
             const rules = MINGBO.coins;
             const triggered = this.coinRule === MINGBO_KILL_COINS_RULE ? target.enemy.hp <= 0 : this.random.range(100) < rules.hitChance;
             if (triggered) {
@@ -88,6 +91,7 @@ export class MingboSortie implements FieldActor {
             }
             if (x !== this.position.x || y !== this.position.y) {
                 this.direction = walkDirection(x - this.position.x, y - this.position.y, this.direction);
+                this.walkDistance += Math.hypot(x - this.position.x, y - this.position.y);
                 Object.assign(this.position, { x, y });
                 this.motion = "walk";
             }

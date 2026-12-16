@@ -4,7 +4,6 @@ import { coinReason } from "../ViewText";
 import { DAILY_GIFT_ITEM } from "../../game/DailyRation";
 import { ITEMS } from "../../config/ShopConfig";
 import { PanelContext } from "./PanelContext";
-import { drawTravelerPanel } from "./TravelerPanel";
 import { drawGameOver } from "./DefeatPanel";
 import { cardArt } from "./PanelCards";
 
@@ -76,7 +75,7 @@ export function drawNightExitConfirm(ctx: PanelContext, s: GameState) {
         () => ctx.game.abandonNight("VILLAGE", battle), C.red, UI.action.pairHeight);
 }
 /** 保存、每日礼和回前台先处理，随后是结算，再接失败、清晨或普通界面。 */
-export function drawSessionPanel(ctx: PanelContext, s: GameState, safeHeight: number, drawResult?: () => boolean) {
+export function drawSessionPanel(ctx: PanelContext, s: GameState, drawResult?: () => boolean) {
     if (ctx.game.saves.pending)
         drawPending(ctx);
     else if (ctx.game.dailyRationDate !== null) {
@@ -84,7 +83,7 @@ export function drawSessionPanel(ctx: PanelContext, s: GameState, safeHeight: nu
         const buttonY = 415, buttonHeight = 82;
         const box = ctx.modal("每日村礼", "", false, { width: 540, height: buttonY + buttonHeight + UI.action.bottom });
         cardArt(ctx, box, gift.icon, 191, 109, 158);
-        ctx.ui.label(box, gift.name + " ×1", 34, 277, 472, 57, C.cream, true, 53).align = "center";
+        ctx.ui.label(box, gift.name + " ×1", 34, 271, 472, 57, C.cream, true, 66).align = "center";
         ctx.ui.label(box, "领进背包，每天一次", 34, 347, 472, 26, C.muted, false, 45).align = "center";
         ctx.ui.centerButton(box, ctx.game.pauses.has("WAIT_RESUME") ? "确认并继续" : "确认领取", buttonY, () => ctx.game.claimDailyRation(), C.gold, true, 292, buttonHeight);
     }
@@ -96,10 +95,6 @@ export function drawSessionPanel(ctx: PanelContext, s: GameState, safeHeight: nu
     else if (!ctx.game.pauses.has("BACKGROUND") && drawResult?.()) return;
     else if (s.phase === "GAME_OVER")
         drawGameOver(ctx, s);
-    else if (s.phase === "DAWN") {
-        const traveler = s.choices[0]?.person;
-        if (traveler) drawTravelerPanel(ctx, s, traveler, safeHeight);
-    }
     // 切后台只释放已打开的开放域；回前台点“继续游戏”后再请求授权与绘制。
     else if (ctx.current && !ctx.game.pauses.has("BACKGROUND"))
         ctx.draw(s, ctx.current);

@@ -1,0 +1,620 @@
+{
+  "edition": "翟毅 V5",
+  "tool": "OpenAI ImageGen",
+  "canvas": {
+    "w": 304,
+    "h": 252
+  },
+  "pivot": {
+    "x": 152,
+    "y": 226
+  },
+  "directions": {
+    "down": {
+      "master": "masters/down-v5.png",
+      "frames": [
+        {
+          "cell": 1,
+          "id": "hero_zhaiyi_down_walk_0",
+          "masterRect": {
+            "x": 0,
+            "y": 0,
+            "w": 398,
+            "h": 330
+          },
+          "registration": {
+            "x": 18,
+            "y": 9,
+            "width": 284,
+            "height": 236
+          }
+        },
+        {
+          "cell": 2,
+          "id": "hero_zhaiyi_down_walk_1",
+          "masterRect": {
+            "x": 398,
+            "y": 0,
+            "w": 397,
+            "h": 330
+          },
+          "registration": {
+            "x": 14,
+            "y": 8,
+            "width": 283,
+            "height": 236
+          }
+        },
+        {
+          "cell": 3,
+          "id": "hero_zhaiyi_down_walk_2",
+          "masterRect": {
+            "x": 795,
+            "y": 0,
+            "w": 398,
+            "h": 330
+          },
+          "registration": {
+            "x": 12,
+            "y": 9,
+            "width": 284,
+            "height": 236
+          }
+        },
+        {
+          "cell": 4,
+          "id": "hero_zhaiyi_down_walk_3",
+          "masterRect": {
+            "x": 0,
+            "y": 330,
+            "w": 398,
+            "h": 330
+          },
+          "registration": {
+            "x": 18,
+            "y": 17,
+            "width": 284,
+            "height": 236
+          }
+        },
+        {
+          "cell": 5,
+          "id": "hero_zhaiyi_down_walk_4",
+          "masterRect": {
+            "x": 398,
+            "y": 330,
+            "w": 397,
+            "h": 330
+          },
+          "registration": {
+            "x": 14,
+            "y": 13,
+            "width": 283,
+            "height": 236
+          }
+        },
+        {
+          "cell": 6,
+          "id": "hero_zhaiyi_down_walk_5",
+          "masterRect": {
+            "x": 795,
+            "y": 330,
+            "w": 398,
+            "h": 330
+          },
+          "registration": {
+            "x": 12,
+            "y": 15,
+            "width": 284,
+            "height": 236
+          }
+        },
+        {
+          "cell": 7,
+          "id": "hero_zhaiyi_down_attack_0",
+          "masterRect": {
+            "x": 0,
+            "y": 660,
+            "w": 398,
+            "h": 329
+          },
+          "registration": {
+            "x": 17,
+            "y": 25,
+            "width": 286,
+            "height": 237
+          }
+        },
+        {
+          "cell": 8,
+          "id": "hero_zhaiyi_down_attack_1",
+          "masterRect": {
+            "x": 398,
+            "y": 660,
+            "w": 397,
+            "h": 329
+          },
+          "registration": {
+            "x": 10,
+            "y": 26,
+            "width": 285,
+            "height": 237
+          }
+        },
+        {
+          "cell": 9,
+          "id": "hero_zhaiyi_down_attack_2",
+          "masterRect": {
+            "x": 795,
+            "y": 660,
+            "w": 398,
+            "h": 329
+          },
+          "registration": {
+            "x": 17,
+            "y": 30,
+            "width": 282,
+            "height": 233
+          }
+        },
+        {
+          "cell": 10,
+          "id": "hero_zhaiyi_down_attack_3",
+          "masterRect": {
+            "x": 0,
+            "y": 989,
+            "w": 398,
+            "h": 330
+          },
+          "registration": {
+            "x": 22,
+            "y": 34,
+            "width": 282,
+            "height": 234
+          }
+        },
+        {
+          "cell": 11,
+          "id": "hero_zhaiyi_down_attack_4",
+          "masterRect": {
+            "x": 398,
+            "y": 989,
+            "w": 397,
+            "h": 330
+          },
+          "registration": {
+            "x": 15,
+            "y": 33,
+            "width": 283,
+            "height": 236
+          }
+        },
+        {
+          "cell": 12,
+          "id": "hero_zhaiyi_down_attack_5",
+          "masterRect": {
+            "x": 795,
+            "y": 989,
+            "w": 398,
+            "h": 330
+          },
+          "registration": {
+            "x": 11,
+            "y": 30,
+            "width": 286,
+            "height": 237
+          }
+        }
+      ],
+      "idleFrom": "hero_zhaiyi_down_attack_5"
+    },
+    "right": {
+      "master": "masters/right-v5.png",
+      "frames": [
+        {
+          "cell": 1,
+          "id": "hero_zhaiyi_right_walk_0",
+          "masterRect": {
+            "x": 0,
+            "y": 0,
+            "w": 398,
+            "h": 330
+          },
+          "registration": {
+            "x": 6,
+            "y": 1,
+            "width": 295,
+            "height": 244
+          }
+        },
+        {
+          "cell": 2,
+          "id": "hero_zhaiyi_right_walk_1",
+          "masterRect": {
+            "x": 398,
+            "y": 0,
+            "w": 397,
+            "h": 330
+          },
+          "registration": {
+            "x": 8,
+            "y": 1,
+            "width": 294,
+            "height": 244
+          }
+        },
+        {
+          "cell": 3,
+          "id": "hero_zhaiyi_right_walk_2",
+          "masterRect": {
+            "x": 795,
+            "y": 0,
+            "w": 398,
+            "h": 330
+          },
+          "registration": {
+            "x": 9,
+            "y": 1,
+            "width": 295,
+            "height": 244
+          }
+        },
+        {
+          "cell": 4,
+          "id": "hero_zhaiyi_right_walk_3",
+          "masterRect": {
+            "x": 0,
+            "y": 330,
+            "w": 398,
+            "h": 329
+          },
+          "registration": {
+            "x": 5,
+            "y": -3,
+            "width": 295,
+            "height": 243
+          }
+        },
+        {
+          "cell": 5,
+          "id": "hero_zhaiyi_right_walk_4",
+          "masterRect": {
+            "x": 398,
+            "y": 330,
+            "w": 397,
+            "h": 329
+          },
+          "registration": {
+            "x": 8,
+            "y": -3,
+            "width": 294,
+            "height": 243
+          }
+        },
+        {
+          "cell": 6,
+          "id": "hero_zhaiyi_right_walk_5",
+          "masterRect": {
+            "x": 795,
+            "y": 330,
+            "w": 398,
+            "h": 329
+          },
+          "registration": {
+            "x": 7,
+            "y": -3,
+            "width": 295,
+            "height": 243
+          }
+        },
+        {
+          "cell": 7,
+          "id": "hero_zhaiyi_right_attack_0",
+          "masterRect": {
+            "x": 0,
+            "y": 659,
+            "w": 398,
+            "h": 330
+          },
+          "registration": {
+            "x": 4,
+            "y": -10,
+            "width": 295,
+            "height": 244
+          }
+        },
+        {
+          "cell": 8,
+          "id": "hero_zhaiyi_right_attack_1",
+          "masterRect": {
+            "x": 398,
+            "y": 659,
+            "w": 397,
+            "h": 330
+          },
+          "registration": {
+            "x": 6,
+            "y": -10,
+            "width": 294,
+            "height": 244
+          }
+        },
+        {
+          "cell": 9,
+          "id": "hero_zhaiyi_right_attack_2",
+          "masterRect": {
+            "x": 795,
+            "y": 659,
+            "w": 398,
+            "h": 330
+          },
+          "registration": {
+            "x": 12,
+            "y": -9,
+            "width": 293,
+            "height": 243
+          }
+        },
+        {
+          "cell": 10,
+          "id": "hero_zhaiyi_right_attack_3",
+          "masterRect": {
+            "x": 0,
+            "y": 989,
+            "w": 398,
+            "h": 329
+          },
+          "registration": {
+            "x": 10,
+            "y": 0,
+            "width": 293,
+            "height": 242
+          }
+        },
+        {
+          "cell": 11,
+          "id": "hero_zhaiyi_right_attack_4",
+          "masterRect": {
+            "x": 398,
+            "y": 989,
+            "w": 397,
+            "h": 329
+          },
+          "registration": {
+            "x": 14,
+            "y": -1,
+            "width": 294,
+            "height": 243
+          }
+        },
+        {
+          "cell": 12,
+          "id": "hero_zhaiyi_right_attack_5",
+          "masterRect": {
+            "x": 795,
+            "y": 989,
+            "w": 398,
+            "h": 329
+          },
+          "registration": {
+            "x": 12,
+            "y": -1,
+            "width": 295,
+            "height": 243
+          }
+        }
+      ],
+      "idleFrom": "hero_zhaiyi_right_attack_5"
+    },
+    "up": {
+      "master": "masters/up-v5.png",
+      "frames": [
+        {
+          "cell": 1,
+          "id": "hero_zhaiyi_up_walk_0",
+          "masterRect": {
+            "x": 0,
+            "y": 0,
+            "w": 398,
+            "h": 330
+          },
+          "registration": {
+            "x": 13,
+            "y": 6,
+            "width": 286,
+            "height": 237
+          }
+        },
+        {
+          "cell": 2,
+          "id": "hero_zhaiyi_up_walk_1",
+          "masterRect": {
+            "x": 398,
+            "y": 0,
+            "w": 397,
+            "h": 330
+          },
+          "registration": {
+            "x": 11,
+            "y": 6,
+            "width": 285,
+            "height": 237
+          }
+        },
+        {
+          "cell": 3,
+          "id": "hero_zhaiyi_up_walk_2",
+          "masterRect": {
+            "x": 795,
+            "y": 0,
+            "w": 398,
+            "h": 330
+          },
+          "registration": {
+            "x": 11,
+            "y": 6,
+            "width": 286,
+            "height": 237
+          }
+        },
+        {
+          "cell": 4,
+          "id": "hero_zhaiyi_up_walk_3",
+          "masterRect": {
+            "x": 0,
+            "y": 330,
+            "w": 398,
+            "h": 330
+          },
+          "registration": {
+            "x": 12,
+            "y": 12,
+            "width": 286,
+            "height": 237
+          }
+        },
+        {
+          "cell": 5,
+          "id": "hero_zhaiyi_up_walk_4",
+          "masterRect": {
+            "x": 398,
+            "y": 330,
+            "w": 397,
+            "h": 330
+          },
+          "registration": {
+            "x": 11,
+            "y": 14,
+            "width": 285,
+            "height": 237
+          }
+        },
+        {
+          "cell": 6,
+          "id": "hero_zhaiyi_up_walk_5",
+          "masterRect": {
+            "x": 795,
+            "y": 330,
+            "w": 398,
+            "h": 330
+          },
+          "registration": {
+            "x": 11,
+            "y": 13,
+            "width": 286,
+            "height": 237
+          }
+        },
+        {
+          "cell": 7,
+          "id": "hero_zhaiyi_up_attack_0",
+          "masterRect": {
+            "x": 0,
+            "y": 660,
+            "w": 398,
+            "h": 329
+          },
+          "registration": {
+            "x": 14,
+            "y": 24,
+            "width": 283,
+            "height": 234
+          }
+        },
+        {
+          "cell": 8,
+          "id": "hero_zhaiyi_up_attack_1",
+          "masterRect": {
+            "x": 398,
+            "y": 660,
+            "w": 397,
+            "h": 329
+          },
+          "registration": {
+            "x": 17,
+            "y": 24,
+            "width": 282,
+            "height": 234
+          }
+        },
+        {
+          "cell": 9,
+          "id": "hero_zhaiyi_up_attack_2",
+          "masterRect": {
+            "x": 795,
+            "y": 660,
+            "w": 398,
+            "h": 329
+          },
+          "registration": {
+            "x": 10,
+            "y": 24,
+            "width": 283,
+            "height": 234
+          }
+        },
+        {
+          "cell": 10,
+          "id": "hero_zhaiyi_up_attack_3",
+          "masterRect": {
+            "x": 0,
+            "y": 989,
+            "w": 398,
+            "h": 330
+          },
+          "registration": {
+            "x": 12,
+            "y": 28,
+            "width": 283,
+            "height": 235
+          }
+        },
+        {
+          "cell": 11,
+          "id": "hero_zhaiyi_up_attack_4",
+          "masterRect": {
+            "x": 398,
+            "y": 989,
+            "w": 397,
+            "h": 330
+          },
+          "registration": {
+            "x": 14,
+            "y": 28,
+            "width": 282,
+            "height": 235
+          }
+        },
+        {
+          "cell": 12,
+          "id": "hero_zhaiyi_up_attack_5",
+          "masterRect": {
+            "x": 795,
+            "y": 989,
+            "w": 398,
+            "h": 330
+          },
+          "registration": {
+            "x": 12,
+            "y": 28,
+            "width": 283,
+            "height": 235
+          }
+        }
+      ],
+      "idleFrom": "hero_zhaiyi_up_attack_5"
+    }
+  },
+  "attack": {
+    "startSeconds": [
+      0,
+      0.08,
+      0.17,
+      0.29,
+      0.36,
+      0.43
+    ],
+    "durationSeconds": 0.5,
+    "contactFrame": 2
+  }
+}

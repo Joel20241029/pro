@@ -1,3 +1,4 @@
+import type { SIBEIER } from "../config/SibeierHeroConfig";
 import type { AirdropRule } from "../config/AirdropConfig";
 import type { CAODAZHUANG } from "../config/CaodazhuangHeroConfig";
 import type { MAGUOCHENG, MaguochengCombatRule } from "../config/MaguochengHeroConfig";
@@ -13,7 +14,7 @@ import type { ERBAI, ErbaiCombatRule } from "../config/ErbaiHeroConfig";
 import type { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import type { ERNAN } from "../config/ErnanHeroConfig";
 import type { ZHAO, HERO_BALANCE, ZhaoReturnMode } from "../config/ZhaoHeroConfig";
-import { EnemyKind, TowerKind, Trait } from "./GameConfig";
+import { EnemyKind, TowerKind } from "./GameConfig";
 import type { PatrolSpinEntry, PatrolMode } from "../config/PatrolConfig";
 import type { PaidAmmo, TOWER_AMMO_HIT_BONUS, WaveRhythm } from "../config/DefenseConfig";
 import type { ENDLESS_ENEMY_HEALTH, FLOATFACE_BOSS, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, BAMBOO_COPTER, SNAIL_TAUNT, STUMP_BOSS, TRACTOR_BOSS } from "../config/EnemyConfig";
@@ -21,7 +22,6 @@ import type { ExtendedHeroSortie, HERO, HERO_UNIFIED_WALK, SONGLEI, ZhizhuoWhirl
 import type { HeroSkillRules } from "../config/HeroSkillConfig";
 import type { HERO_FIELD, HERO_TEAM, HeroDecisionRules } from "../config/HeroTeamConfig";
 import type { DELIVERY_EXPRESS, DELIVERY_GATE_ENTRY, DELIVERY_HERO, DELIVERY_PATROL_HUNT, DeliveryParkingRule } from "../config/DeliveryHeroConfig";
-import type { VillagerQuality } from "../config/VillagerQuality";
 import type { DailyTaskDay } from "./DailyTaskState";
 import type { LaohuRound } from "./Laohu521";
 import type { HeroCollection } from "./HeroCollection";
@@ -30,26 +30,18 @@ import type { CardBatch } from "./CardDraw";
 import type { NIGHT_PACE, PercentCombatRules } from "../config/RuleConfig";
 import type { BattleLighting } from "./EnemySeed";
 
-export type Job = "WAITING" | "SEWING";
-export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId | typeof ERNAN.actorId | typeof ZHAIYI.actorId | typeof ERBAI.actorId | typeof XUCHAO.actorId | typeof LONGLONG.actorId | typeof ZHOUBO.actorId | typeof MINGBO.actorId | typeof MENGZHAOYI.actorId | typeof HANDA.actorId | typeof MAGUOCHENG.actorId | typeof CAODAZHUANG.actorId;
-export interface Person {
-    id: string; name: string; sex: "MALE" | "FEMALE"; origin: "FOUNDER" | "TRAVELER" | "BORN";
-    appearance: string; traits: Trait[]; generation: number;
-    /** 出生或来访时抽定，成年和荣休沿用同一品质。 */
-    quality: VillagerQuality;
-    parents: string[]; ancestors: string[]; adult: boolean; nights: number; growth: number;
-    /** 荣休后还需守住的波数。儿童和在岗年龄的成人为 0。 */
-    elderNights: number;
-    /** 本人已经使用的续寿道具数。 */
-    retirementDelayUses?: number;
-    job: Job;
+export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId | typeof ERNAN.actorId | typeof ZHAIYI.actorId | typeof ERBAI.actorId | typeof XUCHAO.actorId | typeof LONGLONG.actorId | typeof ZHOUBO.actorId | typeof MINGBO.actorId | typeof MENGZHAOYI.actorId | typeof HANDA.actorId | typeof MAGUOCHENG.actorId | typeof CAODAZHUANG.actorId | typeof SIBEIER.actorId;
+/** 年龄下标为已度过的胜利夜数。收益和展示回执分开，关闭弹窗不会清空余额。 */
+export interface VillagePopulation {
+    ages: number[];
+    credit: number;
+    pending: number;
+    notice?: { day: number; amount: number };
 }
-export interface Family { id: string; partners: string[]; lastBirth: number | null; }
+export interface LaborSnapshot { workers: number; total: number; }
 /** kind 保存该塔所装弹种；null 表示塔位尚未建设。 */
 export interface Tower {
-    kind: TowerKind | null; level: number; operator: string | null;
-    /** 玩家撤防后保留空位，直到手动派驻。旧档和自然空缺无此标记。 */
-    heldVacant?: true;
+    kind: TowerKind | null; level: number;
 }
 export interface Wave {
     /** 开战与重开均读取同一张排期。旧波次没有此字段。 */
@@ -61,14 +53,13 @@ export interface Wave {
     /** 可选规则标记。已经保存的旧波次继续使用原规则。 */
     rhythm?: WaveRhythm;
 }
-export type Choice = { kind: "TRAVELER"; person: Person };
 export interface Legacy {
-    births: number; retirees: number; bestNight: number; traits: Trait[]; nextRun: number;
+    births: number; retirees: number; bestNight: number; nextRun: number;
     /** 每日村礼最后成功入档的本地日历日期 YYYY-MM-DD；null 表示未领过，每次新开村清空。 */
     lastRationDate: string | null;
 }
-/** 开战时冻结的胜利奖励。旧版已经预发收益的夜战没有这个字段。 */
-export interface NightReward { base: number; sewing: number; boss: number; total: number; }
+/** 开战时冻结的战斗奖励，劳作结算使用本夜人口快照。 */
+export interface NightReward { base: number; boss: number; total: number; }
 export interface ChickenStreak {
     target: number;
     wins: number;
@@ -79,7 +70,7 @@ export interface ChickenStreak {
 export interface GameState {
     /** 上次守住特殊波的波号。待战/战斗中尚未守住的本场由 wave.special 锁定。 */
     lastSpecialDay?: number;
-    run: number; nextPerson: number; nextFamily: number; day: number; completed: number;
+    run: number; day: number; completed: number;
     phase: "DAY" | "NIGHT" | "DAWN" | "GAME_OVER"; coins: number; gate: number;
     /** 已守住的战斗杂物和尔币在同一份存档提交，缺席时背包杂物页为空。 */
     battleLoot?: Record<string, number>;
@@ -90,15 +81,8 @@ export interface GameState {
     /** 本村已入库餐盒和本轮送达数。与钱包同笔提交，重开村庄重新累计。 */
     xuyongExpress?: { orders: number; delivered: number };
     houses: number; gateLevel: number; tier: number;
-    /** 批次、入账与部分进度随钱包共同入档；成功守夜才刷新。 */
-    factory: {
-        level: number; batches: number; earned: number; elapsedMs: number;
-        /** 玩家撤岗留下的岗位数，自然空岗仍自动补员。旧档缺席视作没有保留空位。 */
-        heldVacancies?: number;
-    };
-    /** 上次提供旅人时的成功守夜数；谢绝也记时，新村null，不迁移旧配置。 */
-    lastTraveler: number | null;
-    people: Person[]; families: Family[]; towers: Tower[];
+    population: VillagePopulation;
+    towers: Tower[];
     /** 区分当前六塔与历史六塔数组。旧夜仍使用自己的地图，回到村庄后才迁移。 */
     towerLayout?: typeof STRAIGHT_ROAD_V6;
     /** 秋葵弹首次补给获得的装配资格，也兼容此前的买断标记。 */
@@ -128,16 +112,15 @@ export interface GameState {
     /** 缺项时按旧买断资格计算额度。额度用尽后保留 0 和原有装配资格。 */
     ammoSupply?: Record<Exclude<PaidAmmo, "STARFRUIT" | "POPCORN">, number> & Partial<Record<"STARFRUIT" | "POPCORN", number>>;
     /** 开局即有此建筑，夜战只读战前快照。 */
-    patrol: { level: number; captain: string | null; mode?: PatrolMode; rationReady?: true; radiusReady?: true;
+    patrol: { level: number; mode?: PatrolMode; rationReady?: true; radiusReady?: true;
         skillCards?: PatrolCollection };
     /** 战技学习结果与当前携带；资格由本村成功波数推导，查看提醒使用独立的界面记录。 */
     // 旧档携带项仍是第一槽。额外数组的长度记录已购槽数，null 表示空槽。
     tactics: {
         learned: string[]; equipped: string | null; extraSlots?: (string | null)[];
     };
-    choices: Choice[];
     wave: Wave | null; night: {
-        adults: string[]; elders: string[]; hungry?: true; reward?: NightReward; tactic: string | null; extraSlots?: (string | null)[];
+        labor: LaborSnapshot; reward: NightReward; tactic: string | null; extraSlots?: (string | null)[];
         /** 本场已开火扣次的弹种。缺项表示沿用旧守夜，或本村未获得过付费弹药。 */
         ammoSpent?: PaidAmmo[];
         /** 开战时冻结地图光照，旧存档缺项时沿用原夜景。 */
@@ -179,7 +162,6 @@ export interface GameState {
         heroAttack?: Partial<Record<HeroChoice, number>>;
         zhizhuoWhirl?: ZhizhuoWhirlRules;
         songleiStrike?: typeof SONGLEI.singleStrike.rule;
-        erbaiAudience?: typeof ERBAI.audience.rule;
         /** 二百的常态攻击和重棒按起战版本计算，历史场次没有此字段。 */
         erbaiCombat?: ErbaiCombatRule;
         heroSkills?: HeroSkillRules;
@@ -189,6 +171,7 @@ export interface GameState {
         maguochengCombat?: MaguochengCombatRule;
         /** 只固化腰爆规则。额度来自 returnPoint.coins，已发射的组数随战斗演算，不写入中途存档。 */
         caodazhuangCombat?: typeof CAODAZHUANG.rule;
+        sibeierPrayer?: typeof SIBEIER.rule;
         mingboCoins?: MingboCoinRule;
         handa?: typeof HANDA.rule;
         mengzhaoyiTotem?: MengzhaoyiTotemRule;
@@ -225,8 +208,6 @@ export interface GameState {
         patrolSquad?: true;
         /** 新卡牌夜冻结对应星级。0 代表本夜无巡防，缺席沿用历史快照。 */
         patrolSkillStars?: number;
-        /** 自选技能独立出战，缺省时旧夜继续使用队长规则。 */
-        patrolUnstaffed?: true;
         patrolSpin?: true;
         patrolSpinEntry?: PatrolSpinEntry;
         /** 本夜实际出战的打法。历史夜战无此字段，按原有出征标记重演。 */
@@ -234,8 +215,8 @@ export interface GameState {
         patrolRation?: true;
         patrolWideImpact?: true;
     } | null;
-    rng: { family: number; world: number };
-    stats: { births: number; retirees: number; generation: number }; legacy: Legacy;
+    rng: { world: number };
+    stats: { births: number; retirees: number }; legacy: Legacy;
     /** Optional in existing saves. Stored with inventory so claiming is a single save transaction. */
     dailyTasks?: DailyTaskDay;
     /** 521 开机费、结果和奖励同笔保存。 */
@@ -255,7 +236,3 @@ export function ownsTowerAmmo(s: GameState, kind: TowerKind): boolean {
         (kind === "PIERCE" || kind === "PEA" || kind === "STARFRUIT" || kind === "POPCORN") && s.ammoLevels[kind] !== undefined;
 }
 export function clone<T>(v: T): T { return JSON.parse(JSON.stringify(v)); }
-/** 工作、驻塔与成家共用资格；已成年并不代表仍在劳作期。 */
-export function isWorkingAdult(p: Person): boolean { return p.adult && p.nights > 0; }
-/** 在村老人的阶段判断。 */
-export function isElder(p: Person): boolean { return p.adult && p.nights === 0 && p.elderNights > 0; }

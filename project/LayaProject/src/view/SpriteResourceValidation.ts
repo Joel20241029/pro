@@ -4,11 +4,15 @@ import { BuildingDefinition, BuildingNode } from "./BuildingLayout";
 import { COMPACT_ENEMY_WALK, ENEMY_LOOKS, EnemyLayout, type EnemyArtKind } from "./config/EnemyVisualConfig";
 import { ENEMIES } from "../config/EnemyConfig";
 
-export interface Clip { id: string; frameIds: string[]; fps: number; restFrame: string; canvas: { w: number; h: number }; stridePixels?: number; contactFrame?: number; displayScale?: number; }
+export interface Clip {
+    id: string; frameIds: string[]; fps: number; restFrame: string; canvas: { w: number; h: number };
+    stridePixels?: number; contactFrame?: number; displayScale?: number;
+    /** 非等时姿势在片段内的起始秒数。整轮仍长 frameIds.length / fps 秒。 */
+    frameStartSeconds?: number[];
+}
 interface AnimationManifest {
     animations: Clip[];
     walkDirections?: Record<string, Record<string, { clip: string; mirror: boolean }>>;
-    laborDirections?: Record<string, Record<string, { clip: string; mirror: boolean }>>;
 }
 interface LayoutManifest {
     layouts?: Record<string, BuildingDefinition>;
@@ -35,16 +39,26 @@ export function validateSpriteStage(content: {
         if (!actual || actual.clip !== pose.clip || actual.mirror !== pose.mirror) throw new Error("人物方向映射缺失：" + identity + "/" + direction);
     }
     for (const clip of clips) {
-        const directContact = clip.id.includes("_work_") || /^hero_(erbai|mingbo)_\w+_attack$/.test(clip.id) ||
+        const directContact = /^hero_(erbai|mingbo)_\w+_attack$/.test(clip.id) ||
             /^hero_maguocheng_(down|right|up)_attack$/.test(clip.id);
         // 单锤复用待机起手，双锤多一格收招。两套都在第三格接触，避免回收越界。
         const hammer = /^hero_telang_(down|right|up)_(attack|slam)$/.test(clip.id);
         // 旭勇的攻击片段须同时包含持袋与空手姿势；contactFrame 是独立飞行外卖接替的第一帧。
         const throwContact = /^hero_(delivery|longlong|zhoubo_demon|mengzhaoyi|caodazhuang)_\w+_attack$/.test(clip.id);
+        const starts = clip.frameStartSeconds;
+        const songleiStrike = clip.id.startsWith("hero_songlei_") && clip.id.endsWith("_single_attack");
         if (loaded.clips.has(clip.id) || !Number.isFinite(clip.fps) || clip.fps <= 0 || clip.frameIds.length < 2 ||
+            (songleiStrike && (!starts || clip.contactFrame !== 1 || clip.frameIds.length !== 4)) ||
+            (starts !== undefined && (!Array.isArray(starts) || starts.length !== clip.frameIds.length || starts[0] !== 0 ||
+                starts.some((t, i) => !Number.isFinite(t) || t >= clip.frameIds.length / clip.fps || i > 0 && t <= starts[i - 1]))) ||
             !clip.frameIds.every(id => created.has(id)) || !created.has(clip.restFrame) || !clip.canvas ||
             (clip.displayScale !== undefined && (!Number.isFinite(clip.displayScale) || clip.displayScale <= 0)) ||
             (clip.id.includes("_walk") && stage === "village" && !(clip.stridePixels > 0)) ||
+            // 祈祷和复制仅收录独立姿势，收招由演员反向取帧，不重复打包。
+            (clip.id.startsWith("hero_sibeier_") && clip.id.endsWith("_attack") &&
+                (clip.contactFrame !== 3 || clip.frameIds.length !== 4)) ||
+            (clip.id.startsWith("hero_sibeier_") && clip.id.endsWith("_copy") &&
+                (clip.contactFrame !== 4 || clip.frameIds.length !== 5)) ||
             // 腰王的普攻和连发共用四张原画。前两格持物，第三格由独立弹体接替。
             (clip.id.startsWith("hero_caodazhuang_") && throwContact && (clip.contactFrame !== 2 || clip.frameIds.length !== 4)) ||
             (hammer && (clip.contactFrame !== 2 || clip.frameIds.length !== (clip.id.endsWith("_slam") ? 5 : 4))) ||

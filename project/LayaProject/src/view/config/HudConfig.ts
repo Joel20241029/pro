@@ -9,10 +9,6 @@ export const LAYOUT = {
     width: 720,
     // 悬浮底栏与清晨摘要共用 190 逻辑像素，地图装饰继续铺到手势区。
     footerHeight: 190, battleMax: 700, villageMin: 260, battleMin: 440, battleRatio: .68,
-    // 高清共同画布含完整四向动作留白；按2026-11-13反馈再放大约7%，足点/速度不变，步幅随显示尺寸换算。
-    personMin: 86, personMax: 90, personBase: 56, personGrowthHeight: 300, personGrowthStep: 40,
-    // 390逻辑宽对照后确定：地图村民放大5%，保留足点及行走目标。砍树接触检查覆盖6个成年模型和5棵树。
-    personDisplayScale: 1.05,
     // 战场北端多露出86逻辑像素草地，给首塔12级武器及升级回弹留顶边空隙；居民区和总地图高度不变。
     // 第五塔在道路北段，北端多留20逻辑单位以容纳最高寒塔；仍固定城墙830，保持地图/寻路同一映射。
     referenceTop: 140, referenceGate: 830, referenceBattleHeight: 690, referenceVillageHeight: 208
@@ -49,6 +45,8 @@ export const HUD = {
     // 共用一块纯色底，两个单元各自居中，容纳缩写余额和三位数人口。
     resource: { width: 269, height: 57, radius: 16, cellInset: 7, font: 28 },
     // 直道村庄按原画约 192 高的门架在拱顶留出血条间隙。连发时读数仍在门脚下方。
+    // 门体相对地图门脚的可点区域。气泡贴在瓦顶上方，满耐久隐藏血条时仍能点击。
+    gateAction: { width: 234, height: 186, tipGap: 16 },
     gate: { x: 304, width: 112, font: 22, height: 28, stroke: 1.5, barTop: -76, rapidBarBottom: 70,
         // 石门红瓦脊下的凹槽。白天满耐久收起读数，过路人物不会从数字后穿过。
         stoneArchBarTop: -140,
@@ -56,9 +54,8 @@ export const HUD = {
         fieldBarBottom: 58,
         // 旋转双人身后留出轨道纵深、手绘箭头和两端间隙，避免短屏上箭头碰到血条。
         spinActorGap: 78, barWidth: 88, barHeight: 7, barInset: 2, fillWidth: 84, fillHeight: 3, dangerRatio: .35 },
-    // 四塔说明贴近足底（pad.y-95+124*15/16），统一居中且不按塔位左右偏移。
-    // 20号字、2px行距和轻描边让长精英名也与短屏城门分开；144宽保持两行，点击区另按放大后的塔身配置。
-    tower: { hitX: -68, hitY: -98, hitWidth: 136, hitHeight: 152, labelWidth: 144, top: 24, font: 20, leading: 2, stroke: 1.5, occupiedHeight: 44, emptyHeight: 28 },
+    // 塔脚单行展示弹种与等级，铭牌与城门血条错开，点击区仍按塔身覆盖。
+    tower: { hitX: -68, hitY: -98, hitWidth: 136, hitHeight: 152, labelWidth: 144, top: 24, plateHeight: 22 },
     // 加号挂在空底座中心，较明显的呼吸帮助找出可建位置。命中区域仍用固定矩形。
     towerBuildHint: { size: 42, centerAbovePad: 29, hitHeight: 176, seconds: 1.65, amplitude: .16 },
     // 按钮右上角28px矢量红点，圆心内缩7px，约14px手机显示；随 buttonFace 按压，不遮图文。
@@ -67,7 +64,7 @@ export const HUD = {
     actionDot: { size: 42, inset: 14 },
     // 白天开始守夜及夜间战技共用的圆钮底图。盾牌、战技图标及文字分别叠绘。
     roundButtonSkin: "button_heart_round",
-    /** 白天三项村务和三项战斗养成围绕主按钮排列，主按钮保持圆形并为底部手势留出净空。
+    /** 白天四项入口等宽对称排列，主按钮保持圆形并为底部手势留出净空。
      */
     footer: {
         // 白天用两张独立的读数牌；整块空白仍属于地图。来敌保留完整牌面的热区。
@@ -75,11 +72,11 @@ export const HUD = {
         wave: { x: 471, y: 9, width: 224, height: 42, font: 24 },
         // 盾牌与四字按钮文案居中，保留圆钮边缘留白。
         start: { x: 274, y: 8, size: 172, icon: 70, iconY: 17, textX: 29, textY: 90, textWidth: 114, textHeight: 36, font: 28 },
-        // 720 宽下六块可见面宽 80，90 宽的触控区域相邻不重叠，中央 172 宽的主按钮不动。
-        navigation: { xs: [7, 97, 187, 453, 543, 633], y: 61, width: 80, hitWidth: 90, height: 112,
-            icon: 49, iconY: 12, textX: 4, textY: 67, textHeight: 34, font: 25, patrolFont: 22, dot: { size: 24, inset: 13 } },
+        // 城门操作回到地图。两侧各两项，点击区延伸到按钮间隙的中线。
+        navigation: { xs: [12, 142, 460, 590], y: 61, width: 118, hitWidth: 130, height: 112,
+            icon: 49, iconY: 12, textX: 4, textY: 67, textHeight: 34, font: 25, dot: { size: 24, inset: 13 } },
         // 清晨和失败的系统摘要独立成牌，并为下一行入口和安全区预留高度。
-        summary: { x: 28, y: 9, width: 664, height: 79, inset: 12, font: 23, navigationY: 99 }
+        summary: { x: 28, y: 9, width: 664, height: 79, inset: 12, font: 23, navigationY: 99, gap: 14 }
     },
     /** 守夜底栏上方固定暂停，下一行按已装配数量居中。 */
     night: {
@@ -103,8 +100,6 @@ export const HUD = {
     },
     navigation: [
         { title: "村民", panel: "people", icon: "icon_population" },
-        { title: "家庭", panel: "families", icon: "icon_family" },
-        { title: "建设", panel: "build", icon: "icon_build" },
         { title: PATROL.actor, panel: "patrol", icon: PATROL_SPIN_ACTOR_FRAME },
         { title: "战技", panel: "tactics", icon: "icon_tactic_scroll" },
         { title: "英雄", panel: "heroCommittee", icon: HERO.portrait }

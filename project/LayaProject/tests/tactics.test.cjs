@@ -131,16 +131,17 @@ test('night snapshots equipment and forbids changing or learning even while paus
     assert.equal(canLearnTactic(f.game.state), false);
 });
 
-test('heart still casts with no visible enemies, and pause or reassign keep its independent clock', () => {
-    const f = fixture(); f.game.command({ type: 'NIGHT' });
+test('heart still casts with no visible enemies, and a pause keeps its independent clock', () => {
+    const starter = createGame(12345);
+    read('game/TestTools').prepareTestOpening(starter);
+    const f = fixture(starter); f.game.command({ type: 'NIGHT' });
     const battle = f.game.battle; assert.equal(battle.enemies.length, 0); assert(f.game.canRingBell);
     f.game.bell(); assert.equal(battle.bellTicks, RULE.bellTicks);
     f.game.pause('CHOICE'); f.game.update(.1); assert.equal(battle.bellTicks, RULE.bellTicks);
-    assert(f.game.reassign(0, f.game.state.people[2].id));
     f.game.resume('CHOICE');
     assert.equal(f.game.battle, battle); f.game.update(.1);
-    assert.equal(battle.bellTicks, RULE.bellTicks - 6); assert.equal(f.game.canRingBell, false);
-    f.game.bell(); assert.equal(battle.bellTicks, RULE.bellTicks - 6);
+    assert.equal(battle.bellTicks, RULE.bellTicks - battle.tick); assert.equal(f.game.canRingBell, false);
+    f.game.bell(); assert.equal(battle.bellTicks, RULE.bellTicks - battle.tick);
     const reopened = f.reopen(); assert.equal(reopened.battle.tick, 0);
     assert.equal(reopened.battle.usesLeftFor(battle.tactic), null); assert.equal(reopened.battle.tacticCooldownTicks, 0);
     assert.equal(reopened.battle.tactic.id, battle.tactic.id);
@@ -209,8 +210,8 @@ test('committed learning stays on the same tactics page with expanded card and s
     buildingPanels.drawWavePanel = (_ctx, _s, p) => drawn.push(p);
     try {
         for (const fromStart of [false, true]) {
-            const f = fixture(), start = { type: 'start' }, order = [DEFAULT_TACTIC, learnedId];
-            const list = { type: 'tactics', index: 0, preview: learnedId, rowOrder: order, scroll: 84, ...(fromStart ? { back: start } : {}) };
+            const f = fixture(), start = { type: 'start' };
+            const list = { type: 'tactics', index: 0, preview: learnedId, scroll: 84, ...(fromStart ? { back: start } : {}) };
             const render = () => { if (panels.current) panels.draw(f.game.state, panels.current); };
             const panels = new GamePanels(f.game, {}, {}, {}, {}, {}, render, { ready: () => true, ensure() {} });
             f.game.changed = render; panels.open(list, true);
@@ -221,7 +222,7 @@ test('committed learning stays on the same tactics page with expanded card and s
             assert.equal(panels.current, list);
             assert.equal(list.pendingTactic, undefined); assert.equal(list.preview, learnedId);
             assert.equal(list.back, fromStart ? start : undefined);
-            assert.equal(list.rowOrder, order); assert.equal(list.scroll, 84);
+            assert.equal(list.scroll, 84);
             assert(f.game.pauses.has('CHOICE')); assert.equal(f.writes.filter(raw => JSON.parse(raw).payload).length, 1);
             if (fromStart) {
                 panels.open(list.back, true);

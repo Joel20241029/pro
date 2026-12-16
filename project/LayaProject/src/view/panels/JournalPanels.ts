@@ -88,8 +88,9 @@ export function drawJournalPanel(ctx: PanelContext, s: GameState, p: Panel, avai
         const height = Math.min(UI.panelHeight, available - UI.action.bottom);
         const box = ctx.modal("玩法说明", "", true, { width: UI.panelWidth, height });
         if (p.back) ctx.ui.backButton(box, () => ctx.open(p.back!, true));
+        const tabGap = 12, tabWidth = (UI.contentWidth + tabGap) / GUIDE_CHAPTERS.length - tabGap;
         GUIDE_CHAPTERS.forEach((entry, i) => {
-            const button = ctx.ui.tabButton(box, entry.title, 34 + i * 122, 116, 112, 72, i === active, () => {
+            const button = ctx.ui.tabButton(box, entry.title, UI.inset + i * (tabWidth + tabGap), 116, tabWidth, 72, i === active, () => {
                 if (p.tab === i) return;
                 const scroll = p.guideScroll ??= [];
                 scroll[active] = p.scroll;
@@ -100,7 +101,7 @@ export function drawJournalPanel(ctx: PanelContext, s: GameState, p: Panel, avai
         const sections = chapter.sections.map((section, index) => ({ section, index }))
             .filter(({ section }) => !section.tactic || tacticRevealed(s, section.tactic));
         const icons = active === 0 ? ["icon_night_shield", "motion_house_body", "icon_coin", "icon_backpack", "icon_coin", "icon_build", "motion_house_body"] : [];
-        const chapterIcons = ["motion_house_body", "icon_population", "icon_family", "icon_build", "icon_night_shield"];
+        const chapterIcons = ["motion_house_body", "icon_population", "icon_build", "icon_night_shield"];
         const detail = sections.find(row => row.index === p.index);
         const body = detail ? new Laya.Sprite().size(rowWidth, 0) : null;
         if (body && detail) {
@@ -111,7 +112,7 @@ export function drawJournalPanel(ctx: PanelContext, s: GameState, p: Panel, avai
             sections.length * (rowHeight + gap) + (body ? body.height + gap : 0), p.scroll, offset => p.scroll = offset);
         list.pos(UI.inset, top); box.addChild(list);
         let y = 0;
-        sections.forEach(({ section, index }, i) => {
+        sections.forEach(({ section, index }) => {
             const current = index === p.index;
             const entry = ctx.ui.button(list.content, section.title, 0, y, rowWidth, () => {
                 p.index = current ? undefined : index;

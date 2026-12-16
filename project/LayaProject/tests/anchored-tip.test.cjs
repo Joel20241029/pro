@@ -20,9 +20,11 @@ class Sprite {
     }
 }
 class Text extends Sprite {}
-global.Laya = { Sprite, Text, Point, Rectangle, OpenDataContextView: Sprite, Texture2D: class {} };
+global.Laya = { timer: { currFrame: 0 }, Sprite, Text, Point, Rectangle, OpenDataContextView: Sprite, Texture2D: class {} };
 const { AnchoredTip } = require(path.join(build, 'view/AnchoredTip.js'));
-const { ANCHORED_TIP, HOUSE_TIP_NAMES } = require(path.join(build, 'view/config/AnchoredTipConfig.js'));
+const { ANCHORED_TIP, DELIVERY_SCOOTER_TIP } = require(path.join(build, 'view/config/AnchoredTipConfig.js'));
+const { VillageWorld } = require(path.join(build, 'view/VillageWorld.js'));
+const { createGame } = require(path.join(build, 'game/VillageRules.js'));
 const { GameView } = require(path.join(build, 'view/GameView.js'));
 const art = { panel() {}, get(id) { return id; } };
 function setup() {
@@ -34,7 +36,7 @@ function setup() {
 const near = (a, b) => assert(Math.abs(a - b) < 1e-8, `${a} != ${b}`);
 
 test('bubble grows and shrinks around its fixed pointer, then disappears at two seconds', () => {
-    const { root, tip, target } = setup(); tip.show('佟楼', () => target);
+    const { root, tip, target } = setup(); tip.show('开始守村', () => target);
     assert(tip.visible); assert.equal(tip.scaleX, 0); assert.equal(tip.mouseEnabled, false);
     const x = tip.x, y = tip.y;
     for (const delta of [.08, .12, 1.6, .1]) {
@@ -48,18 +50,17 @@ test('bubble grows and shrinks around its fixed pointer, then disappears at two 
 
 test('repeated clicks restart the lifetime and a new target replaces the single visible message', () => {
     const { tip, target } = setup();
-    assert.deepEqual(HOUSE_TIP_NAMES, { 'building:house-a': '佟楼' });
-    tip.show('佟楼', () => target); tip.advance(1.5); tip.show('佟楼', () => target); tip.advance(1);
+    tip.show('开始守村', () => target); tip.advance(1.5); tip.show('开始守村', () => target); tip.advance(1);
     assert(tip.visible);
     const other = { node: new Sprite().pos(240, 720), bounds: new Rectangle(0, 20, 100, 100) };
-    tip.show('友谊路', () => other); tip.advance(.2);
-    assert.equal(tip.getChildByName('AnchoredTipText').text, '友谊路'); near(tip.x, 290);
+    tip.show(DELIVERY_SCOOTER_TIP.text, () => other); tip.advance(.2);
+    assert.equal(tip.getChildByName('AnchoredTipText').text, DELIVERY_SCOOTER_TIP.text); near(tip.x, 290);
     tip.advance(1.81); assert.equal(tip.visible, false); tip.advance(10); assert.equal(tip.visible, false);
 });
 
 test('roof attachment is re-read after a building replacement, movement and scale change', () => {
     const { root, tip, target } = setup(); let current = target;
-    tip.show('佟楼', () => current); tip.advance(.2);
+    tip.show('开始守村', () => current); tip.advance(.2);
     current = { node: root.addChild(new Sprite().pos(108, 840).scale(1.4, .8)), bounds: new Rectangle(10, 13, 100, 105) };
     tip.advance(0);
     near(tip.x, 108 + 60 * 1.4); near(tip.y, 840 + 13 * .8 - ANCHORED_TIP.roofGap);
@@ -67,29 +68,30 @@ test('roof attachment is re-read after a building replacement, movement and scal
     tip.hide(); current.node.y += 80; tip.advance(0); assert.equal(tip.visible, false);
 });
 
-test('view clock ignores battle speed and stops advancing tips while backgrounded or disabled', () => {
+test('daytime hero speech clock ignores battle speed and stops advancing tips while backgrounded or disabled', () => {
     const { tip, target } = setup(), pauses = new Set();
-    const view = Object.create(GameView.prototype);
-    view.battleLoot = { advance: () => false };
-    view.expressPickup = { advance: () => false };
-    view.updateGuides = () => {};
-    Object.assign(view, { hud: { advance() {} }, panels: { advance() { return false; } }, results: { advance() {}, hideFlights() {} }, game: { pauses, speed: 3 }, overlay: { numChildren: 0 }, reminder: { tick() {} }, anchoredTip: tip, tip: { advance() {} }, village: { advance() { return false; } } });
-    view.hud.featureButtons = [];
-    tip.show('佟楼', () => target);
-    for (let i = 0; i < 30; i++) view.update(.05);
+    const world = Object.create(VillageWorld.prototype);
+    Object.assign(world, {
+        game: { state: createGame(1), pauses, speed: 3 }, walkers: [], props: [], dayWalkers: [],
+        villageBuildingAmbient: { advance() {} }, breeze: { update() {} }, feedback: { advance() {} },
+        sceneSeconds: 0, renderDelta: 0, roadDelay: 5, nextHeroSpeech: 5, nextDeliverySpeech: 5,
+        heroTip: tip, deliveryTip: { visible: false, advance() {} }
+    });
+    tip.show('开始守村', () => target);
+    for (let i = 0; i < 30; i++) world.advance(.05);
     assert(tip.visible);
     for (const reason of ['BACKGROUND', 'DISABLED']) {
-        pauses.add(reason); for (let i = 0; i < 100; i++) view.update(.05); pauses.delete(reason);
+        pauses.add(reason); for (let i = 0; i < 100; i++) world.advance(.05); pauses.delete(reason);
         assert(tip.visible);
     }
-    for (let i = 0; i < 11; i++) view.update(.05);
+    for (let i = 0; i < 11; i++) world.advance(.05);
     assert.equal(tip.visible, false);
 });
 
-test('any actual modal hides a bubble, including automatic panels without a current panel type', () => {
+test('any actual modal hides the start-night reminder, including automatic panels without a current panel type', () => {
     const { tip, target } = setup(), view = Object.create(GameView.prototype);
-    Object.assign(view, { game: { battle: null }, stumpMud: { update() {} }, village: { render() {} }, hud: { update() {} }, panels: { current: null }, overlay: { numChildren: 0 }, anchoredTip: tip, reminder: { hide() {} } });
-    tip.show('南楼', () => target); view.updateActors(); assert(tip.visible);
+    Object.assign(view, { game: { battle: null }, stumpMud: { update() {} }, village: { render() {} }, hud: { update() {} }, panels: { current: null }, overlay: { numChildren: 0 }, reminder: tip });
+    tip.show('准备好了？点这里开始守村', () => target); view.updateActors(); assert(tip.visible);
     view.overlay.numChildren = 1; view.updateActors(); assert.equal(tip.visible, false);
     view.overlay.numChildren = 0; view.updateActors(); assert.equal(tip.visible, false);
 });

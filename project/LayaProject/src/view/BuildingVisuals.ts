@@ -50,7 +50,6 @@ export class BuildingVisuals {
             if (data[property] !== undefined) (node as any)[property] = data[property];
         parent.addChild(node);
         this.ambient.bind(node);
-        if (data.frame === "motion_house_body") this.ambient.bindWindow(node, "house");
         if (data.name === "Muzzle") this.muzzle = node;
         for (const child of data.children || []) this.create(child, node);
         if (data.clip) {
@@ -71,7 +70,7 @@ export class BuildingVisuals {
             this.parts.scale(this.bodyScale, this.bodyScale);
         } else if (kind && this.level > 0) {
             const gains = Math.max(level - this.level, 0);
-            if (kind === "HOUSE" || kind === "GATE") this.upgradePending += gains;
+            if (kind === "GATE") this.upgradePending += gains;
             else if (gains) this.upgradePending = 1;
         }
         this.level = level;
@@ -135,7 +134,7 @@ export class BuildingVisuals {
         else this.upgrades.forEach(a => a.gotoAndStop(0));
         return true;
     }
-    advance(delta: number, night = false, working = false) {
+    advance(delta: number) {
         let progress = 1;
         if (this.upgrading) {
             this.elapsed += delta;
@@ -151,7 +150,7 @@ export class BuildingVisuals {
             this.upgrading = progress < 1;
         }
         this.gateFlare = this.upgrading ? Math.sin(Math.PI * progress) : 0;
-        this.ambient.advance(delta, night, working);
+        this.ambient.advance(delta);
     }
     /** 地面节点已含远近比例。炮身与炮管分别取编辑器实际部件，后坐只移动投影节点，不扩充网格缓存。 */
     syncTowerShadow(root: Laya.Sprite, shade: number) {

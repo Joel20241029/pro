@@ -59,22 +59,6 @@ def arrow(canvas, frame):
         canvas.ellipse(x, y, 2.5, 2.5, (255, 253, 218, power))
 
 
-def crying(canvas):
-    canvas.ellipse(39, 35, 24, 25, "#9f6639")
-    canvas.ellipse(39, 33, 22, 23, "#f9c582", "#ffe2ad", 2)
-    canvas.ellipse(34, 21, 12, 6, "#ffe1a4")
-    canvas.line([(23, 33), (27, 29), (33, 32)], "#683a32", 2.7)
-    canvas.line([(45, 32), (50, 29), (55, 33)], "#683a32", 2.7)
-    canvas.ellipse(38, 43, 6.7, 8.8, "#723544", "#8e463a", 1)
-    canvas.ellipse(39, 47, 4, 2, "#ee8e84")
-    canvas.ellipse(20, 38, 5, 3, "#ef9d7d")
-    canvas.ellipse(56, 38, 5, 3, "#ef9d7d")
-    for x, y in ((20, 42), (56, 43)):
-        canvas.polygon([(x, y - 7), (x - 5, y), (x - 5, y + 4), (x + 5, y + 4), (x + 5, y)], "#4aaddd")
-        canvas.ellipse(x, y + 4, 5, 5, "#63bfea")
-        canvas.ellipse(x - 1.3, y + 2, 1.6, 2.5, "#d3f6fa")
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path)
@@ -84,9 +68,6 @@ def main():
         canvas = Canvas(EXTENT, EXTENT)
         arrow(canvas, frame)
         canvas.save(args.output / f"fx_impact_arrow_{frame + 1}.png")
-    canvas = Canvas(78, 68)
-    crying(canvas)
-    canvas.save(args.output / "icon_baby_cry.png")
 
 
 if __name__ == "__main__":

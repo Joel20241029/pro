@@ -61,8 +61,6 @@ export type Panel = {
     preview?: string;
     pendingChoice?: { accepted: (state: GameState) => boolean; back: Panel };
     spend?: SpendDetails & { commit: () => void };
-    /** 仅本次面板进入的条目身份顺序，不进入存档。 */
-    rowOrder?: string[];
     /** 战技详情/战前返回链仅用于当前面板，保存失败时保留，成功后按来源导航。 */
     back?: Panel;
     pendingTactic?: { id: string | null; slot: number; openingEquip: boolean };
@@ -83,11 +81,8 @@ export type Panel = {
     lootScroll?: number;
     /** 玩法说明每一页保留各自的阅读位置。 */
     guideScroll?: (number | undefined)[];
-    /** 岗位链接携带原岗位和当前人员，仍打开同一村民名册。 */
-    rosterTarget?: "factory" | "tower";
-    rosterFocus?: string;
-    /** 电子厂满员时，在同一列表为此人选一位现任工人换下。 */
-    rosterIncoming?: string;
+    /** 仅自动弹出的村民页需要保存关闭回执。失败重试期间保留同一页。 */
+    dismissingLabor?: boolean;
 };
 /** 绘制模块只访问这些明确服务；current 由 GamePanels 唯一持有，滚动回调沿用同一个 Panel 对象。 */
 export interface PanelContext {

@@ -4,13 +4,13 @@ import { enemyPoint } from "../game/BattleRoad";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import type { AnchoredTip } from "./AnchoredTip";
 import { battleActorScale, projectBattlePoint } from "./BattleProjection";
-import { HERO_NIGHT_WALK_CYCLE_DISTANCE, WORLD_ART } from "./config/WorldArtConfig";
+import { WORLD_ART } from "./config/WorldArtConfig";
 import type { GameLayout } from "./GameLayout";
-import { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity, heroShotDepth, projectHeroPoint } from "./HeroWorldAppearance";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
-import { WalkAnimation } from "./WalkAnimation";
+import { heroWalkTravel, WalkAnimation } from "./WalkAnimation";
 import type { WorldItem } from "./WorldInteraction";
 
 // 从庭院南侧空地巡走，实际路径仍由村庄导航避开建筑。
@@ -19,10 +19,12 @@ const STROLL = [{ x: 296, y: 963 }, { x: 370, y: 965 }, { x: 355, y: 1008 }, { x
 const HAND = { DOWN: { x: 0, y: -60 }, RIGHT: { x: 62, y: -73 }, UP: { x: 0, y: -102 } } as const;
 const ART = {
     // 恶魔地图整帧按 1.0.280 的尺寸放大 1.5 倍，脚点继续使用原画枢轴。
-    demonScale: 1.86, villageStride: 42, firstSpeech: 1, speechEvery: 12,
+    demonScale: 1.86, firstSpeech: 1, speechEvery: 12,
     burnFxSeconds: .36, maxFlames: 18, violet: "#955be5", hot: "#dca0ff", pale: "#fff1f9",
     dark: "#301941", orange: "#fc9763"
 } as const;
+// 本尊和四辈儿的分身按同一恶魔站高显示。
+export const ZHOUBO_DEMON_SCALE = ART.demonScale;
 // 同一深度下，暗影球飞行半径放大三成，离手时仍贴合掌心。
 const SHADOW_BALL = { palmRadius: 12, flightRadius: 35.1, growthEnd: .35, tail: 58 } as const;
 type BurnEffect = { event: Extract<CombatFeedback, { type: "zhouboBurn" }>; time: number };
@@ -32,22 +34,22 @@ export class ZhouboVisuals {
     readonly stroll = new HeroStroll(STROLL);
     private readonly shadow = new Laya.Sprite();
     private readonly effects = new Laya.Sprite();
+    private readonly ball = new Laya.Sprite();
     private readonly walk: WalkAnimation;
     private readonly speechBounds = new Laya.Rectangle();
     private battle?: BattleSimulation;
-    private travelled = 0;
-    private previous?: { x: number; y: number; layout: GameLayout; demon: boolean };
     private speechIndex = -1;
     private previousTime = 0;
     private burns: BurnEffect[] = [];
 
     constructor(world: Laya.Sprite, private readonly art: SpriteFrames, private readonly tip: AnchoredTip) {
-        this.walk = new WalkAnimation(art);
+        this.walk = new WalkAnimation(art, WORLD_ART.villageActor.walkCycleSeconds);
         this.body.name = C.actorId;
         this.body.hitArea = new Laya.Rectangle();
         this.shadow.name = "HeroShadow:zhoubo";
         this.effects.name = "HeroEffects:zhoubo";
-        for (const node of [this.shadow, this.body, this.effects]) {
+        this.ball.name = "ZhouboShadowBall";
+        for (const node of [this.shadow, this.body, this.effects, this.ball]) {
             node.visible = node.mouseEnabled = false;
             world.addChild(node);
         }
@@ -57,8 +59,6 @@ export class ZhouboVisuals {
         day = false, pickable = false, showTip = true): WorldItem[] {
         if (this.battle !== battle) {
             this.walk.reset();
-            this.previous = undefined;
-            this.travelled = 0;
             this.speechIndex = -1;
             this.tip.hide();
             this.burns = [];
@@ -73,7 +73,7 @@ export class ZhouboVisuals {
         this.body.visible = this.shadow.visible = ready && (day || !!hero) && gateOpacity > 0;
         this.body.mouseEnabled = this.body.visible && day && pickable;
         const gfx = this.effects.graphics;
-        this.effects.visible = false;
+        this.effects.visible = this.ball.visible = false;
         gfx.clear();
         const depth: WorldItem[] = [];
         if (this.body.visible) {
@@ -81,19 +81,14 @@ export class ZhouboVisuals {
             const base = demon ? C.demonPrefix : C.spritePrefix;
             const height = WORLD_ART.heroStandingHeight * (demon ? ART.demonScale : 1);
             const width = this.art.widthForVisibleHeight(base + "_down_idle", height);
-            const at = hero ? projectBattlePoint(layout, hero.position) : this.stroll.position(layout);
+            const at = hero ? projectHeroPoint(layout, hero.position) : this.stroll.position(layout);
             const { frameScale: scale, size } = heroBodyAppearance(layout, at.y, hero?.position);
             const direction = hero ? hero.direction : this.stroll.direction;
             const mirror = direction === "LEFT";
             const root = base + "_" + (mirror ? "right" : direction.toLowerCase());
             const walking = hero ? hero.motion === "walk" : this.stroll.walking;
-            const ground = hero?.position ?? at;
-            if (walking && this.previous?.layout === layout && this.previous.demon === demon)
-                this.travelled += Math.hypot(ground.x - this.previous.x, ground.y - this.previous.y);
-            this.previous = { ...ground, layout, demon };
-            let frame = this.walk.frameAt(C.actorId, { ...at, direction, walking,
-                travel: { distance: this.travelled, cycleDistance: hero ? HERO_NIGHT_WALK_CYCLE_DISTANCE : ART.villageStride }
-            }, root + "_walk", width, layout, time);
+            let frame = this.walk.frameAt(C.actorId, { ...at, direction, walking, travel: heroWalkTravel(hero) },
+                root + "_walk", width, layout, time);
             if (hero?.motion === "attack") {
                 const clip = this.art.animation(root + "_attack");
                 const release = Math.round(C.shot.windup / RULE.step), finish = Math.round(C.shot.pose / RULE.step);
@@ -134,13 +129,16 @@ export class ZhouboVisuals {
                     this.effects.visible = true;
                 }
                 if (hero.ball) {
+                    // 单独排序，让背向发射的球与尾迹从双掌间露出，灼烧和变身保留原层级。
+                    const ball = this.ball.graphics;
+                    ball.clear();
                     const { origin, aim, thrown, contact, direction: release } = hero.ball;
                     const fraction = Math.max(0, Math.min(1, (battle.tick - 1 - thrown) / (contact - thrown)));
                     const ballScale = battleActorScale(layout, origin.y + (aim.y - origin.y) * fraction);
                     const facing = release === "LEFT" ? "RIGHT" : release;
                     const palm = HAND[facing], handScale = heroAttachedScale(layout, origin) * width /
                         this.art.animation(C.demonPrefix + "_" + facing.toLowerCase() + "_attack").canvas.w;
-                    const start = projectBattlePoint(layout, origin), end = projectBattlePoint(layout, aim);
+                    const start = projectHeroPoint(layout, origin), end = projectBattlePoint(layout, aim);
                     start.x += (release === "LEFT" ? -1 : 1) * palm.x * handScale;
                     start.y += palm.y * handScale;
                     // 先投影两个端点，球心和拖尾再沿屏幕上的同一直线移动。
@@ -152,18 +150,19 @@ export class ZhouboVisuals {
                         (1 - (1 - growth) ** 2)) * ballScale;
                     if (span > 0 && fraction > 0) {
                         const tail = Math.min(fraction, SHADOW_BALL.tail * ballScale / span);
-                        gfx.drawLine(x - dx * tail, y - dy * tail, x, y, "rgba(149,91,229,.36)", radius * .95);
-                        gfx.drawLine(x - dx * tail, y - dy * tail, x, y, ART.hot, radius * .24);
+                        ball.drawLine(x - dx * tail, y - dy * tail, x, y, "rgba(149,91,229,.36)", radius * .95);
+                        ball.drawLine(x - dx * tail, y - dy * tail, x, y, ART.hot, radius * .24);
                     }
-                    gfx.drawCircle(x, y, radius * 1.22, "rgba(149,91,229,.23)", null, 0);
-                    gfx.drawCircle(x, y, radius, ART.dark, ART.violet, radius * .19);
-                    gfx.drawCircle(x - radius * .24, y - radius * .24, radius * .34, ART.hot, ART.pale, ballScale);
-                    this.effects.visible = true;
+                    ball.drawCircle(x, y, radius * 1.22, "rgba(149,91,229,.23)", null, 0);
+                    ball.drawCircle(x, y, radius, ART.dark, ART.violet, radius * .19);
+                    ball.drawCircle(x - radius * .24, y - radius * .24, radius * .34, ART.hot, ART.pale, ballScale);
+                    this.ball.visible = true;
+                    depth.push({ id: this.ball.name, node: this.ball,
+                        y: heroShotDepth(release === "UP", fraction, at.y, layout.height + 1) });
                 }
             }
         } else {
             this.tip.hide();
-            this.previous = undefined;
         }
         for (const event of events)
             if (event.type === "zhouboBurn") this.burns.push({ event, time });

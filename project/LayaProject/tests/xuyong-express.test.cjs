@@ -71,7 +71,8 @@ test('battle snapshots activate only after the current village clears wave 15', 
     early.cursor = early.base.wave.entries.length;
     game.update(.1);
     assert.equal(game.state.completed, event.unlockWaves);
-    if (game.state.phase === 'DAWN') game.command({ type: 'CHOOSE', value: 'decline' });
+    assert.equal(game.state.population.notice.day, game.state.completed);
+    game.dismissLabor(game.state.completed);
     const unlocked = enterBattle(game);
     assert.equal(unlocked.base.night.expressDropRule, event.dropRule);
     assert(unlocked.expressDrops);

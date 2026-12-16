@@ -10,7 +10,7 @@
 - `Hd2dProbeViewport.ts`：仅在独立预览中等比缩放、居中并裁剪固定画布，不修改共享工程分辨率；不在编辑器取证时执行。
 - 环境制作逻辑在 `../editor/Hd2dProbeEnvironment.ts`，纯表现数值在 `../editor/Hd2dEnvironmentConfig.ts`。圆树、松树各自带装饰子节点，路牌文字是本体子节点；火堆底座、火焰、前排石头依次叠放。
 
-原图与逐项来源保存在 `res/design/hd2d/environment/`，可编辑 Blender 火堆和苹果源在 `res/source/rendered2d/environment/`。五类村民的骨骼源与检查报告分别在 `res/source/rendered2d/characters/`。场景按地影、世界物体、操作文字三层组织，世界物体使用落地点排序；塔需将 `SortOrigin` 换算至根坐标后排序。
+原图与逐项来源保存在 `res/design/hd2d/environment/`，可编辑 Blender 火堆和苹果源在 `res/source/rendered2d/environment/`。独立小场景使用 `res/design/hd2d/directions/` 留存的 20 张试样，正式游戏只使用 [静态立绘](../../../../source/rendered2d/production/villagers-repaint/README.md)。场景按地影、世界物体、操作文字三层组织，世界物体使用落地点排序；塔需将 `SortOrigin` 换算至根坐标后排序。
 
 ## 重建与查看
 

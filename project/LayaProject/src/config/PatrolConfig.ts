@@ -1,7 +1,7 @@
 /** 新场只用旋转。保留连发标识用于旧场重演、历史卡片校验与回村转换。 */
 export const PATROL_MODE = { spin: "spin", rapid: "rapid" } as const;
 export type PatrolMode = typeof PATROL_MODE[keyof typeof PATROL_MODE];
-/** 同造型旋甩沿用村民原稿的秃头背影，战场与技能卡共用这张帧。 */
+/** 同造型旋甩沿用秃头背影，战场与技能卡共用这张帧。 */
 export const PATROL_SPIN_ACTOR_FRAME = "hd_elite_male_up_idle";
 /** 商城结果与训练共用技能名。连发仅供历史回执和旧夜使用。 */
 export const PATROL_CARD_ART = {
@@ -25,17 +25,13 @@ export function isPatrolSpinEntry(rule: unknown): rule is PatrolSpinEntry {
         rule === PATROL_SPIN_TWIN || rule === PATROL_SPIN_FAST_TWIN;
 }
 
-/** 复用村民的静止帧，供出征、速射和面板共用。调整顺序改变表现选人，不影响驻人或战斗。 */
-export const PATROL_ACTOR_FRAMES = ["hd_red_down_idle", "hd_blue_down_idle"] as const;
-
 /** 淡紫儿训练与出征配置。时间以战斗秒计，调参后用同种子对照漏门和出征人数。 */
 export const PATROL = {
-    actor: "淡紫儿", role: "淡紫队长", appoint: "任命淡紫队长",
+    actor: "淡紫儿",
     // 训练继承原房屋等级和升级费用，开村为 1 级。
     startLevel: 1,
-    powerShare: .45, strongBonus: .15,
-    first: 3, interval: 7.5, minimum: 4.5, nimbleBonus: .08,
-    qualityHaste: { COMMON: 0, ELITE: .05, HERO: .10, LEGENDARY: .15 },
+    powerShare: .45,
+    first: 3, interval: 7.5, minimum: 4.5,
     // 1.0.71 单人规则只用于恢复已开始的旧夜战，保持数值、速度及碰撞轨迹。
     legacy: { damage: 26, perLevel: .25, maxActive: 4, speed: 46, lanes: [0, -.19, .19] },
     // 保留旧巡卫贴路脚位和碰撞半径，供旧巡防出征重演。改动会改变旧出征轨迹和接触范围。
@@ -50,9 +46,7 @@ export const PATROL = {
         name: PATROL_CARD_ART.rapid.name, capacity: 8, roundsPerLevel: 3, shotsPerSecond: 4, reloadSeconds: 4,
         // 每次拉出有效方向后先留半个现实秒瞄准，再开始扣弹。后续扫动沿用本次连射节奏。
         firstShotDelaySeconds: .5,
-        // 灵巧队长的整仓补弹由 4 秒减为 3 秒，不改变连射节奏。
-        nimbleReloadReduction: .25,
-        // 连发单发基于同级无道具旋甩伤害。按首夜常见袭村怪 35 生命校准，普通队长一级每发 20，两发击倒。
+        // 连发单发基于同级无道具旋甩伤害。按首夜常见袭村怪 35 生命校准，一级每发 20，两发击倒。
         damageShare: 1.25,
         // 标准地图的城门转台和枪口；触摸时表现层提供当前屏幕对应的屋顶投影。弹速以参考像素/现实秒计。
         origin: { x: 360, y: 777 }, muzzleDistance: 104, speed: 700,
@@ -67,7 +61,7 @@ export const PATROL = {
         // 瞄准采用固定守夜常速的一半。弧顶与横摆以逻辑像素计，只影响飞行演出。
         aimSpeedRatio: .5, arcHeight: 155, arcSway: 70,
         damageGrowth: .16, earlyDamageGrowth: .24,
-        // 以两人到位为准，从开战或前一组落地开始计时。首级 4.5 秒，队长或升级可缩短。
+        // 以两人到位为准，从开战或前一组落地开始计时。首级 4.5 秒，升级可缩短。
         interval: 4.5, intervalGrowth: .16, intervalFloor: 3.2, minimum: 2.8,
         // 落地按足点判断圈内所有活怪。半径为地图参考像素，调整会改变命中范围。
         radius: 90,

@@ -1,6 +1,6 @@
 import { HERO } from "../config/HeroConfig";
 import { LONGLONG as C } from "../config/LonglongHeroConfig";
-import { walkDirection, type WalkDirection } from "../view/VillagerAppearance";
+import { walkDirection, type WalkDirection } from "../view/WalkDirection";
 import type { Enemy } from "./BattleSimulation";
 import type { BattleRoad, RoadPoint } from "./BattleRoad";
 import { zhaoAirborne } from "./DeliverySortie";
@@ -24,7 +24,9 @@ export class LonglongSortie implements FieldActor {
     readonly position = { ...HERO.restPoint };
     private readonly baseFieldSpeed: number;
     fieldMoveScale = 1;
+    walkDistance = 0;
     get fieldSpeed() { return this.baseFieldSpeed * this.fieldMoveScale; }
+    basicOnly = false;
     teamBoost?: HeroAttackBoostSource;
     fieldReadyAt = 0;
     direction: WalkDirection = "UP";
@@ -66,7 +68,7 @@ export class LonglongSortie implements FieldActor {
             if (target) {
                 target.enemy.hp -= note.damage ?? this.damage;
                 event = { type: "longlongHit", at: target.at, hurt: [{ ...target.enemy }], tick };
-                if (!order.charmed && !order.returningFromTeleport && !this.dance.active(tick) && this.random.range(100) < this.dance.rules.chance)
+                if (!this.basicOnly && !order.charmed && !order.returningFromTeleport && !this.dance.active(tick) && this.random.range(100) < this.dance.rules.chance)
                     this.dance.startAfterHit(tick);
             }
         }
@@ -102,6 +104,7 @@ export class LonglongSortie implements FieldActor {
                 x = Math.max(left, Math.min(right, x));
             }
             this.direction = walkDirection(x - this.position.x, y - this.position.y, this.direction);
+            this.walkDistance += Math.hypot(x - this.position.x, y - this.position.y);
             Object.assign(this.position, { x, y });
             this.motion = "walk";
         }
@@ -114,7 +117,8 @@ export class LonglongSortie implements FieldActor {
             const damage = Math.floor(boostedHeroDamage(this.damage, boost));
             this.attack = { start: tick, release: tick + ticks(C.note.windup), finish: tick + ticks(C.note.pose), seq: target.enemy.seq, aim,
                 ...(damage === this.damage ? {} : { damage }) };
-            this.fieldReadyAt = tick + ticks(C.note.interval / (boost.totemAttackSpeed ?? 1) / (1 + (boost.airdrop?.speed ?? 0) / 100));
+            this.fieldReadyAt = tick + ticks(C.note.interval / (boost.beforePrayer ? boost.attackSpeed / boost.beforePrayer.attackSpeed : 1) /
+                (boost.totemAttackSpeed ?? 1) / (1 + (boost.airdrop?.speed ?? 0) / 100));
         }
         return event;
     }

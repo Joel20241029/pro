@@ -1,3 +1,4 @@
+import { projectHeroPoint } from "./HeroWorldAppearance";
 import { FLOATFACE_BOSS } from "../config/EnemyConfig";
 import { RULE } from "../config/RuleConfig";
 import type { BattleSimulation, Enemy } from "../game/BattleSimulation";
@@ -56,7 +57,7 @@ export class FloatfaceVisuals {
             const leaving = tick < move.land, age = tick - (leaving ? move.start : move.land);
             const ends = leaving ? face.vanishEnds : face.arriveEnds;
             const point = leaving ? move.origin : move.target;
-            const at = projectBattlePoint(layout, point);
+            const at = !leaving && move.home ? projectBattlePoint(layout, point) : projectHeroPoint(layout, point);
             const opacity = leaving ? Math.max(0, 1 - age / ends[ends.length - 2])
                 : Math.min(1, age / (ends[ends.length - 1] * ART.appearBlend));
             const shadow = group && group.find(item => item.ground && /shadow/i.test(item.id))?.node;

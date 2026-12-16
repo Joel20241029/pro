@@ -16,6 +16,7 @@ export function defeatedEnemies(event: CombatFeedback): readonly Enemy[] {
         case "erbaiHit":
         case "longlongHit":
         case "maguochengHit":
+        case "sibeierHit":
         case "caodazhuangHit":
         case "mingboHit":
         case "handaHit":

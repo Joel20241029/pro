@@ -13,7 +13,7 @@ import { ZHAO } from "../config/ZhaoHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { XUCHAO } from "../config/XuchaoHeroConfig";
-import { ERBAI } from "../config/ErbaiHeroConfig";
+import { ERBAI, erbaiTargets } from "../config/ErbaiHeroConfig";
 import type { erbaiHeavySwing } from "../config/HeroSkillConfig";
 import { ENEMIES, RULE } from "./GameConfig";
 import { enemyPoint, type BattleRoad, type RoadPoint } from "./BattleRoad";
@@ -44,6 +44,12 @@ export interface FieldContact {
     facing?: RoadPoint; sweep?: number; damage?: number; boost?: HeroAttackBoost; release?: number;
 }
 export interface FieldActor {
+    /** 四辈儿分身只走原职业普攻路径，独立实例不触发额外技能。 */
+    basicOnly?: boolean;
+    /** 辅助使用巡走目标，不参与抢怪或预占伤害。 */
+    fieldPatrolAt?(tick: number): RoadPoint;
+    /** 变身和登场尚未完成时不能复制。 */
+    canCopyBasic?(tick: number): boolean;
     /** 战前快照锁定形态的英雄可以显式声明本场是远程。 */
     fieldRanged?: boolean;
     position: RoadPoint;
@@ -62,9 +68,7 @@ export interface FieldActor {
     rules?: { range: number; radius: number; splashTargets: number; splashRatio?: number; delay?: number };
     auraRadius?: number;
     auraRangeAt?(tick: number): number;
-    audience?: { targets: number };
     fieldErbaiHeavy?: ReturnType<typeof erbaiHeavySwing>;
-    poseSpeed?: number;
     singleParalysis?: boolean;
     /** 加急纸袋的落点必定溅射，离手后不再依赖直击目标。 */
     deliveryExpress?: boolean;
@@ -111,8 +115,8 @@ export function fieldProfile(id: HeroChoice, actor: FieldActor, action: NonNulla
     if (id === ZHAIYI.actorId) return { windup: ZHAIYI.windupRange * action.zhaiyiReach, hit: ZHAIYI.hitRange * action.zhaiyiReach,
         delay: ZHAIYI.contactSeconds, radius: actor.auraRadius!, count: Infinity, sweep: -1 };
     if (id === ERBAI.actorId) return { windup: ERBAI.windupRange * action.erbaiReach, hit: ERBAI.hitRange * action.erbaiReach,
-        delay: ERBAI.contactSeconds / actor.poseSpeed!,
-        radius: 0, count: actor.audience!.targets - 1, sweep: ERBAI.sweepCos };
+        delay: ERBAI.contactSeconds,
+        radius: 0, count: ERBAI.crowdTargets - 1, sweep: ERBAI.sweepCos };
     if (id === HANDA.actorId) return { windup: actor.rules!.range, hit: actor.rules!.range,
         delay: actor.fieldImpactDelay!(0), radius: 0, count: 0, sweep: actor.fieldRanged ? -1 : HANDA.night.sweep };
     if (id === MAGUOCHENG.actorId) return { windup: MAGUOCHENG.strike.windupRange, hit: MAGUOCHENG.strike.hitRange,
@@ -162,8 +166,6 @@ export class HeroScheduler {
     visible(id: HeroChoice) { return this.members.some(m => m.id === id && (m.phase !== "waiting" || m.slot === 0)); }
     entered(id: HeroChoice) { return this.members.some(m => m.id === id && m.phase !== "waiting" && m.phase !== "entering"); }
     resting(id: HeroChoice) { return this.members.some(m => m.id === id && m.phase === "resting"); }
-    get atGate() { return this.members.some(m => m.phase === "entering" && Math.abs(m.actor.position.y - HERO.gateY) <= HERO.gateTriggerDistance); }
-
     order(id: HeroChoice, tick: number, targets: readonly HeroTarget[], towerCoverage: (target: HeroTarget) => number, frozen: boolean): FieldOrder | undefined {
         const m = this.members.find(member => member.id === id)!;
         const here = m.actor.position;
@@ -305,6 +307,7 @@ export class HeroScheduler {
                         (id !== ZHAIYI.actorId || distance(predict(secondary, hit + heroEffects.auraCadence * RULE.battleSpeed), center) <= p.radius)
                         : d <= p.hit && (spot.x - point.x) * ux + (spot.y - point.y) * uy >= d * p.sweep) cover++;
                 }
+                if (id === ERBAI.actorId) cover = erbaiTargets(cover + 1) - 1;
                 const boss = ENEMIES[enemy.kind].boss;
                 const damage = actor.damage * (id === HERO.actorId && boss ? HERO.duel.bossMultiplier * heroEffects.bottleBossBoost : 1);
                 const control = id === ZHAO.actorId || id === SONGLEI.actorId && (!actor.singleParalysis || enemy.paralyzedUntil === undefined);

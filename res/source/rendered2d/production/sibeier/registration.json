@@ -1,0 +1,1195 @@
+{
+  "canvas": {
+    "w": 432,
+    "h": 468
+  },
+  "pivot": {
+    "x": 216,
+    "y": 432
+  },
+  "standingHeight": 340,
+  "sourceCanvas": [
+    430,
+    490
+  ],
+  "translate": [
+    1,
+    -21
+  ],
+  "poses": {
+    "hero_sibeier_down_idle": {
+      "id": "idleF1",
+      "source": "repeatF7",
+      "crop": [
+        561,
+        383,
+        280,
+        318
+      ],
+      "refH": 284,
+      "scale": 1.197,
+      "anchor": [
+        126.5,
+        308
+      ],
+      "height95": 95,
+      "headWidth95": 65.898,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -12.544,
+      "shoeEnd95": 12.21,
+      "sourceHash": "7b18f8e3f3fce0f98d7d8bd0658398526f036f5703d221a74c1f7f80c6626edb",
+      "frameHash": "9841d81771ad0c74f08a37efef9c1fa1f0208525e501c990eaa26574881ab02f"
+    },
+    "hero_sibeier_down_walk_0": {
+      "id": "walkF1",
+      "source": "rowShade1",
+      "crop": [
+        0,
+        0,
+        362,
+        724
+      ],
+      "scale": 1.288,
+      "anchor": [
+        182.859,
+        524
+      ],
+      "height95": 95.72,
+      "headWidth95": 66.212,
+      "screenSupport": "left",
+      "freeFootGap95": 3.239,
+      "sourceHash": "e1b049682ccf4171c0803aff231c3f272cf74f0234eb456a57d821b5d5dfba1f",
+      "frameHash": "d9e4635ecd339534f8874fc63845b039be6cc3ae9ced33f3c6598b536f754f28"
+    },
+    "hero_sibeier_down_walk_1": {
+      "id": "walkF2",
+      "source": "rowShade2",
+      "crop": [
+        362,
+        0,
+        362,
+        724
+      ],
+      "scale": 1.288,
+      "anchor": [
+        184.082,
+        524
+      ],
+      "height95": 95.72,
+      "headWidth95": 65.852,
+      "screenSupport": "left",
+      "freeFootGap95": 2.519,
+      "sourceHash": "02bf35b8f52d0bf25640da1afd7d5f8ee1c0feb173262a4178fdd4895bb7e274",
+      "frameHash": "eeb719bef28f566181346c8ddf715a1e0616050872a289f844192c7e6f72b982"
+    },
+    "hero_sibeier_down_walk_2": {
+      "id": "walkF3",
+      "source": "rowShade3",
+      "crop": [
+        724,
+        0,
+        362,
+        724
+      ],
+      "scale": 1.288,
+      "anchor": [
+        183.637,
+        522
+      ],
+      "height95": 95,
+      "headWidth95": 66.212,
+      "screenSupport": "left",
+      "freeFootGap95": 0.36,
+      "sourceHash": "24f886d7e2f7461e54ced8413a2149e560474209cb315112227fa25cee5c50fd",
+      "frameHash": "90361de9e9e6898d05967ab27b3d1d23eccd4a5b8a218d4bef690cfc70cc3605"
+    },
+    "hero_sibeier_down_walk_3": {
+      "id": "walkF4",
+      "source": "rowShade4",
+      "crop": [
+        1086,
+        0,
+        362,
+        724
+      ],
+      "scale": 1.288,
+      "anchor": [
+        179.247,
+        524
+      ],
+      "height95": 95.72,
+      "headWidth95": 66.212,
+      "screenSupport": "right",
+      "freeFootGap95": 3.598,
+      "sourceHash": "5147a1ec46556819944ec444220b2324fde9db3964ef576eebf4de437e0ffda0",
+      "frameHash": "56ac656c8056520568b988798f97b758b941057d845c84c9180a36d0207304b8"
+    },
+    "hero_sibeier_down_walk_4": {
+      "id": "walkF5",
+      "source": "rowShade5",
+      "crop": [
+        1448,
+        0,
+        362,
+        724
+      ],
+      "scale": 1.288,
+      "anchor": [
+        177.024,
+        524
+      ],
+      "height95": 95.72,
+      "headWidth95": 66.572,
+      "screenSupport": "right",
+      "freeFootGap95": 3.239,
+      "sourceHash": "731713bc8895c7d7fbb6fb5eaec29960d16f036276b0072c67d7d3feebdf9d9a",
+      "frameHash": "fd0d21012ade3722db4bbef14a2d7cd93aa9a17b993e40eba607a47592877f37"
+    },
+    "hero_sibeier_down_walk_5": {
+      "id": "walkF6",
+      "source": "rowShade6",
+      "crop": [
+        1810,
+        0,
+        362,
+        724
+      ],
+      "scale": 1.288,
+      "anchor": [
+        178.969,
+        522
+      ],
+      "height95": 95,
+      "headWidth95": 66.572,
+      "screenSupport": "right",
+      "freeFootGap95": 0.36,
+      "sourceHash": "68fb15ee207f7b8090437044fa150e7759dbce93a2143ac995a03616c55556bf",
+      "frameHash": "2f42d81f13212a6e46cf01642be4ed1cd8a4e7ee081a1dcfa65b576ca2685331"
+    },
+    "hero_sibeier_down_attack_0": {
+      "id": "prayF1",
+      "source": "repeatF8",
+      "crop": [
+        841,
+        383,
+        281,
+        318
+      ],
+      "refH": 284,
+      "scale": 1.197,
+      "anchor": [
+        112,
+        308
+      ],
+      "height95": 95,
+      "headWidth95": 66.232,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -12.711,
+      "shoeEnd95": 12.377,
+      "sourceHash": "7d9ad8983dffade9acf8db40157f7776b89aaa3874e7d5a4e23a19e3f3204bf4",
+      "frameHash": "7fdfd1f9b5593c811342928679127ead4d68a8bb85e07f2d7bac1a4244890413"
+    },
+    "hero_sibeier_down_attack_1": {
+      "id": "prayF2",
+      "source": "repeatF9",
+      "crop": [
+        0,
+        701,
+        280,
+        321
+      ],
+      "refH": 284,
+      "scale": 1.197,
+      "anchor": [
+        156.5,
+        294
+      ],
+      "height95": 92.993,
+      "headWidth95": 66.567,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -12.544,
+      "shoeEnd95": 12.21,
+      "sourceHash": "69ddaf5a0eb52c449618b1e214ca412c90f52a0ab389344c7a429f3b9e5317df",
+      "frameHash": "eefaf874ae7c7d5a6a8d9e2ba2e8858ec68b156ac88fa155c13e48a428e395c3"
+    },
+    "hero_sibeier_down_attack_2": {
+      "id": "prayF4",
+      "source": "repeatF10",
+      "crop": [
+        280,
+        701,
+        281,
+        321
+      ],
+      "refH": 284,
+      "scale": 1.197,
+      "anchor": [
+        141.5,
+        295
+      ],
+      "height95": 93.327,
+      "headWidth95": 66.232,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -12.879,
+      "shoeEnd95": 12.544,
+      "sourceHash": "59591a85f884336ea352edb92baaaeedbab84fdcfe6843b6be83ff4102355d34",
+      "frameHash": "4752f3300b77828187ed501eea0493bfa452f930293d580c0a29d6e64f89662e"
+    },
+    "hero_sibeier_down_attack_3": {
+      "id": "prayF5",
+      "source": "repeatF11",
+      "crop": [
+        561,
+        701,
+        280,
+        321
+      ],
+      "refH": 284,
+      "scale": 1.197,
+      "anchor": [
+        127.5,
+        294
+      ],
+      "height95": 92.993,
+      "headWidth95": 66.567,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -12.544,
+      "shoeEnd95": 12.21,
+      "sourceHash": "275375faa04ac8ba640b638daf83fc3814e6f1167aee7b9421e21607a1be0e59",
+      "frameHash": "ef1c2bfd093f0fc76243038f5d04ed7bf7ee3e57b31340ce93c32c9295912d0a"
+    },
+    "hero_sibeier_down_copy_0": {
+      "id": "ultF1",
+      "source": "repeatF12",
+      "crop": [
+        841,
+        701,
+        281,
+        321
+      ],
+      "refH": 284,
+      "scale": 1.197,
+      "anchor": [
+        112.5,
+        295
+      ],
+      "height95": 93.327,
+      "headWidth95": 66.567,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -12.544,
+      "shoeEnd95": 12.21,
+      "sourceHash": "d414946d1fb9a028f96d171e7992ba47c6e7f6f292c78577d226f7ba6a4de07f",
+      "frameHash": "d06cfb9cc6434d8a3e8b433541561ad8dcee1269848b69cdbd471e4d82115708"
+    },
+    "hero_sibeier_down_copy_1": {
+      "id": "ultF2",
+      "source": "repeatF13",
+      "crop": [
+        0,
+        1022,
+        280,
+        380
+      ],
+      "refH": 284,
+      "scale": 1.197,
+      "anchor": [
+        156.5,
+        327
+      ],
+      "height95": 96.004,
+      "headWidth95": 66.901,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -12.879,
+      "shoeEnd95": 12.544,
+      "sourceHash": "8693f39c1806392c7e9d1529e5ffebb81972974a46b254428e343f940ce67bd6",
+      "frameHash": "4fc042cc96bd220cde871eaf7c7b03e1b7302998f050ca4198c5c0260994a76f"
+    },
+    "hero_sibeier_down_copy_2": {
+      "id": "ultF3",
+      "source": "repeatF14",
+      "crop": [
+        280,
+        1022,
+        281,
+        380
+      ],
+      "refH": 284,
+      "scale": 1.197,
+      "anchor": [
+        143.5,
+        327
+      ],
+      "height95": 96.004,
+      "headWidth95": 66.901,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -12.879,
+      "shoeEnd95": 12.544,
+      "sourceHash": "41f49ce4403cf6903803d5a8d3eb76f3596d7ad30331bd6e868a3c9a33780c7c",
+      "frameHash": "bd7df8fee46497b13efef735e1656f8ceae965fad596186ef024bbecaf2d94a3"
+    },
+    "hero_sibeier_down_copy_3": {
+      "id": "ultF4",
+      "source": "repeatF15",
+      "crop": [
+        561,
+        1022,
+        280,
+        380
+      ],
+      "refH": 284,
+      "scale": 1.197,
+      "anchor": [
+        128,
+        327
+      ],
+      "height95": 107.042,
+      "headWidth95": 66.901,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -13.046,
+      "shoeEnd95": 12.711,
+      "sourceHash": "3576bb9308d62953452630fed3d864718b312f2214b117fc6deb60f17632bbab",
+      "frameHash": "12bf1bec00dddbf217a350362a3516a4ca25724acbb3aba6edc0ca2af2b7ad95"
+    },
+    "hero_sibeier_down_copy_4": {
+      "id": "ultF5",
+      "source": "repeatF16",
+      "crop": [
+        841,
+        1022,
+        281,
+        380
+      ],
+      "refH": 284,
+      "scale": 1.197,
+      "anchor": [
+        113.5,
+        327
+      ],
+      "height95": 107.711,
+      "headWidth95": 67.57,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -13.213,
+      "shoeEnd95": 12.879,
+      "sourceHash": "c169aec8e3967375f967198c3f67b9107d20198af8c7c3871096df977de36867",
+      "frameHash": "d63ccdc710209646d074034a67b566a7fe366323ba6824851ada8b74915d1d64"
+    },
+    "hero_sibeier_right_idle": {
+      "id": "idleR1",
+      "source": "airR7",
+      "crop": [
+        561,
+        387,
+        280,
+        314
+      ],
+      "refH": 276,
+      "scale": 1.232,
+      "anchor": [
+        136,
+        311
+      ],
+      "height95": 95,
+      "headWidth95": 64.366,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -9.982,
+      "shoeEnd95": 9.638,
+      "sourceHash": "2538b2258b0bff9e1ac79773f9ff7ea5c759050778ebf2f862fbd625018f5774",
+      "frameHash": "2ae907d479108769edc6e0c20d1e309ae81a5ba9112c39599cb840529122f326"
+    },
+    "hero_sibeier_right_walk_0": {
+      "id": "walkR1",
+      "source": "airR1",
+      "crop": [
+        0,
+        0,
+        280,
+        387
+      ],
+      "refH": 276,
+      "scale": 1.232,
+      "anchor": [
+        157.5,
+        384
+      ],
+      "height95": 97.409,
+      "headWidth95": 64.71,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": -0.516,
+      "shoeStart95": -20.824,
+      "shoeEnd95": 19.447,
+      "sourceHash": "7dbcb6efea71046a0930feabd387ba4d7b147d0ff6961c315eb02db0b606074b",
+      "frameHash": "74d15836306d8493e04ffc1c816a1f3a0b5735bd0bff528977738568d5819173"
+    },
+    "hero_sibeier_right_walk_1": {
+      "id": "walkR2",
+      "source": "airR2",
+      "crop": [
+        280,
+        0,
+        281,
+        387
+      ],
+      "refH": 276,
+      "scale": 1.232,
+      "anchor": [
+        148,
+        383
+      ],
+      "height95": 97.065,
+      "headWidth95": 64.366,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": -1.377,
+      "shoeStart95": -15.833,
+      "shoeEnd95": 12.736,
+      "sourceHash": "39ec8bbc147ffc7c94c255cec188038a4370c1c7f2cf91618c12aa489b945f92",
+      "frameHash": "00746420b53de19d7ddadf87a07d48ecb4db823063adb5eb96aee47d014b8b3f"
+    },
+    "hero_sibeier_right_walk_2": {
+      "id": "walkR3",
+      "source": "airR3",
+      "crop": [
+        561,
+        0,
+        280,
+        387
+      ],
+      "refH": 276,
+      "scale": 1.232,
+      "anchor": [
+        136,
+        382
+      ],
+      "height95": 96.721,
+      "headWidth95": 64.366,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": -0.861,
+      "shoeStart95": -11.014,
+      "shoeEnd95": 8.949,
+      "sourceHash": "52f0a80195845c20c4ab113717a9f1c73a216851e5bff5afc77a9928a74e3f90",
+      "frameHash": "135911bb4f44f5bd91129a94541d758384bd6f11ba52c1e0d7d2905debaf67aa"
+    },
+    "hero_sibeier_right_walk_3": {
+      "id": "walkR4",
+      "source": "airR4",
+      "crop": [
+        841,
+        0,
+        281,
+        387
+      ],
+      "refH": 276,
+      "scale": 1.232,
+      "anchor": [
+        124.5,
+        384
+      ],
+      "height95": 97.409,
+      "headWidth95": 64.71,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 1.549,
+      "shoeStart95": -19.792,
+      "shoeEnd95": 22.545,
+      "sourceHash": "8873a4c558ee807311b1fd80528eb6a0f266e8bd1c2def83c6202a0b37c287a7",
+      "frameHash": "3f7cb8fe7f5af3cdd122c443a8bdd269e72f20fb0b36236b511c802a80bed4c6"
+    },
+    "hero_sibeier_right_walk_4": {
+      "id": "walkR5",
+      "source": "airR5",
+      "crop": [
+        0,
+        387,
+        280,
+        314
+      ],
+      "refH": 276,
+      "scale": 1.232,
+      "anchor": [
+        158.5,
+        310
+      ],
+      "height95": 94.656,
+      "headWidth95": 64.71,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": -2.065,
+      "shoeStart95": -17.382,
+      "shoeEnd95": 12.908,
+      "sourceHash": "43b9265a83edf95f4eae69e55f4c785f6a93b719f8661f93099c825237bc5503",
+      "frameHash": "20f4483ca0457798ab07d9ee2346e4ee4480efca6a53e7590460ed372c58c669"
+    },
+    "hero_sibeier_right_walk_5": {
+      "id": "walkR6",
+      "source": "airR6",
+      "crop": [
+        280,
+        387,
+        281,
+        314
+      ],
+      "refH": 276,
+      "scale": 1.232,
+      "anchor": [
+        148,
+        311
+      ],
+      "height95": 95,
+      "headWidth95": 64.366,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": -0.172,
+      "shoeStart95": -9.293,
+      "shoeEnd95": 8.605,
+      "sourceHash": "ab076f429138d2aa8c549df101dd00a002c0bce77b531ff2d111c632aff503c8",
+      "frameHash": "d05bda9c5572a23d260b85d1d1ff9d97ac06c5dcfdcd17837db93da7ce15f852"
+    },
+    "hero_sibeier_right_attack_0": {
+      "id": "prayR1",
+      "source": "airR8",
+      "crop": [
+        841,
+        387,
+        281,
+        314
+      ],
+      "refH": 276,
+      "scale": 1.232,
+      "anchor": [
+        127,
+        311
+      ],
+      "height95": 95,
+      "headWidth95": 66.431,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -10.67,
+      "shoeEnd95": 10.326,
+      "sourceHash": "94d9a69cbdc78bcf2a2f5054917e56389ac850c5ab18d33283897acc5ce9b54f",
+      "frameHash": "27aef8d92d41bf820bef73f6bd4a7e5e39627cd74ae7f02c7873ef45dfbe9ffe"
+    },
+    "hero_sibeier_right_attack_1": {
+      "id": "prayR2",
+      "source": "airR9",
+      "crop": [
+        0,
+        701,
+        280,
+        333
+      ],
+      "refH": 276,
+      "scale": 1.232,
+      "anchor": [
+        142.5,
+        308
+      ],
+      "height95": 95.344,
+      "headWidth95": 66.087,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -11.187,
+      "shoeEnd95": 10.842,
+      "sourceHash": "0e0ed300e1a68060fc73a346d01e3ebd3abc23d6baab235c13303ef12ce5c275",
+      "frameHash": "469b9cb82469aae8b9504a548b66f2b72a102c74044c1c8ba9ac1c525ff09021"
+    },
+    "hero_sibeier_right_attack_2": {
+      "id": "prayR4",
+      "source": "airR10",
+      "crop": [
+        280,
+        701,
+        281,
+        333
+      ],
+      "refH": 276,
+      "scale": 1.232,
+      "anchor": [
+        149.5,
+        307
+      ],
+      "height95": 95,
+      "headWidth95": 64.71,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -11.187,
+      "shoeEnd95": 10.842,
+      "sourceHash": "ad83cbbd96d7ade63adff65be8bca4d0bf1d44986626c7e9f19506f0a45e2709",
+      "frameHash": "24ec2dabd891a59d3fb5a29cc29845b91dc40c67c5912b74129d09be6e5cb109"
+    },
+    "hero_sibeier_right_attack_3": {
+      "id": "prayR5",
+      "source": "airR11",
+      "crop": [
+        561,
+        701,
+        280,
+        333
+      ],
+      "refH": 276,
+      "scale": 1.232,
+      "anchor": [
+        135,
+        308
+      ],
+      "height95": 95.344,
+      "headWidth95": 64.71,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -10.67,
+      "shoeEnd95": 10.326,
+      "sourceHash": "0062459035e7bb92deffa21314de21daf2e5cdf8409ef2cf3780ec74f7a80b8b",
+      "frameHash": "0fb3eabbecffe77ef46b3cb5b1a47d59c2a629d233c468fd1a201239577bae8f"
+    },
+    "hero_sibeier_right_copy_0": {
+      "id": "ultR1",
+      "source": "airR12",
+      "crop": [
+        841,
+        701,
+        281,
+        333
+      ],
+      "refH": 276,
+      "scale": 1.232,
+      "anchor": [
+        129.5,
+        308
+      ],
+      "height95": 95.344,
+      "headWidth95": 65.054,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -10.842,
+      "shoeEnd95": 10.498,
+      "sourceHash": "9a4ddf37fdc37ea47fd91ce06334325c1b5fbdc29d17a7f65f980ac71a52449b",
+      "frameHash": "75a8f392e2b65f3f26b72781067bdba16acfe8d0bae65d1620c1c3ba0cb4634d"
+    },
+    "hero_sibeier_right_copy_1": {
+      "id": "ultR2",
+      "source": "airR13",
+      "crop": [
+        0,
+        1034,
+        280,
+        368
+      ],
+      "refH": 276,
+      "scale": 1.232,
+      "anchor": [
+        151.5,
+        326
+      ],
+      "height95": 95.344,
+      "headWidth95": 65.399,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -11.187,
+      "shoeEnd95": 10.842,
+      "sourceHash": "f4e0976587fe434da0261fe7eed7e2aec232d9f553c2882abb0ab473b6ecf343",
+      "frameHash": "23c6503c25ea6b38a0da9b365585d6a17cd4ffeb9ddcd1bd35cb0b53ea0a1df4"
+    },
+    "hero_sibeier_right_copy_2": {
+      "id": "ultR3",
+      "source": "airR14",
+      "crop": [
+        280,
+        1034,
+        296,
+        368
+      ],
+      "refH": 276,
+      "scale": 1.232,
+      "anchor": [
+        143.5,
+        326
+      ],
+      "height95": 95.344,
+      "headWidth95": null,
+      "headMaskedByDetachedBook": true,
+      "shoeCenter95": 0,
+      "shoeStart95": -11.187,
+      "shoeEnd95": 10.842,
+      "sourceHash": "62bc2879cacae127304325153e54fd2c5a6a370cc5bd86415ad36f1919897e40",
+      "frameHash": "fc64bfa2c101c8ded1cc6eb895d0a000871b7fdbbef8b3763411671c8691d909"
+    },
+    "hero_sibeier_right_copy_3": {
+      "id": "ultR4",
+      "source": "airR15",
+      "crop": [
+        576,
+        1034,
+        265,
+        368
+      ],
+      "refH": 276,
+      "scale": 1.232,
+      "anchor": [
+        122,
+        326
+      ],
+      "height95": 102.572,
+      "headWidth95": 64.71,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -11.703,
+      "shoeEnd95": 11.359,
+      "sourceHash": "74f2ca7f340bc98f43b8534912dda810ca3e01d2366d7755fc64a27445ae9132",
+      "frameHash": "ca5b43297145dfa4fcd8a5fd4e28b29e0a656b6ee818f2a35a6c0fc3e4215a0f"
+    },
+    "hero_sibeier_right_copy_4": {
+      "id": "ultR5",
+      "source": "airR16",
+      "crop": [
+        841,
+        1034,
+        281,
+        368
+      ],
+      "refH": 276,
+      "scale": 1.232,
+      "anchor": [
+        131,
+        326
+      ],
+      "height95": 110.833,
+      "headWidth95": 64.71,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -11.703,
+      "shoeEnd95": 11.359,
+      "sourceHash": "9a4936191cb138810d5216be3fd1cd6a90f86d5da10b3d5b5dc20e95a50bc6ec",
+      "frameHash": "862697659b820069f5179599846f9ac3d31fb5f91f8d871bd63a4ce25dcd5dcf"
+    },
+    "hero_sibeier_up_idle": {
+      "id": "idleB1",
+      "source": "sheetB7",
+      "crop": [
+        597,
+        329,
+        298,
+        329
+      ],
+      "refH": 282,
+      "scale": 1.206,
+      "anchor": [
+        143.5,
+        315
+      ],
+      "height95": 95,
+      "headWidth95": 65.691,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -11.285,
+      "shoeEnd95": 10.949,
+      "sourceHash": "64615a8e9707c0f34088342b14c389c6155dac1a86f6aea61ce9006f0dd4c25b",
+      "frameHash": "ebfc1b9a02ff705087afe2031d4161f7f541efb8abcbaf2c0e8d8b0135219878"
+    },
+    "hero_sibeier_up_walk_0": {
+      "id": "walkB1",
+      "source": "sheetB1",
+      "crop": [
+        0,
+        0,
+        298,
+        329
+      ],
+      "refH": 282,
+      "scale": 1.206,
+      "anchor": [
+        157,
+        323
+      ],
+      "height95": 95.674,
+      "headWidth95": 66.028,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": -0.842,
+      "shoeStart95": -12.801,
+      "shoeEnd95": 10.78,
+      "sourceHash": "56a7695eaa07fb9c59ee5dcc9bff71fd63755fa42859963f41c8b8bf6af98e43",
+      "frameHash": "0e230ac4f8c929c9d125f155df9ee334b193967c02de64fe837f72cda30427de"
+    },
+    "hero_sibeier_up_walk_1": {
+      "id": "walkB2",
+      "source": "sheetB2",
+      "crop": [
+        298,
+        0,
+        299,
+        329
+      ],
+      "refH": 282,
+      "scale": 1.206,
+      "anchor": [
+        152.468,
+        323
+      ],
+      "height95": 95.337,
+      "headWidth95": 65.018,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": -0.832,
+      "shoeStart95": -12.622,
+      "shoeEnd95": 10.622,
+      "sourceHash": "e4fb6913a2e0f1bc969b088b68fbab98841d2780d98044e6bdd747e7225206bf",
+      "frameHash": "0297797aec0d981f604fa4a4b06607e46600bb99cb7cb2affb6e9b73cc7ced1c"
+    },
+    "hero_sibeier_up_walk_2": {
+      "id": "walkB3",
+      "source": "sheetB3",
+      "crop": [
+        597,
+        0,
+        298,
+        329
+      ],
+      "refH": 282,
+      "scale": 1.206,
+      "anchor": [
+        145.968,
+        323
+      ],
+      "height95": 95.674,
+      "headWidth95": 65.355,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": -1.168,
+      "shoeStart95": -11.78,
+      "shoeEnd95": 9.106,
+      "sourceHash": "09f819d328bbe2432470ea1de4f8f1077cd469f33e8e4f09f8f2b40f600387e2",
+      "frameHash": "04ce2c3c6d8c34c52fd5872c8c5d1fe0127f969da778e26567767d173f4ae46e"
+    },
+    "hero_sibeier_up_walk_3": {
+      "id": "walkB4",
+      "source": "sheetB4",
+      "crop": [
+        895,
+        0,
+        299,
+        329
+      ],
+      "refH": 282,
+      "scale": 1.206,
+      "anchor": [
+        138,
+        323
+      ],
+      "height95": 95.337,
+      "headWidth95": 65.355,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": -0.337,
+      "shoeStart95": -12.465,
+      "shoeEnd95": 11.454,
+      "sourceHash": "30e9dfa1cc7638cee6cbd5ebec155618ce90dfc28c8cc235a51befade47ac9f4",
+      "frameHash": "f5a6ac713d14732b387969b87a3e0b69d4b75b59ab9bf3b7118d56d8a2cf9015"
+    },
+    "hero_sibeier_up_walk_4": {
+      "id": "walkB5",
+      "source": "sheetB5",
+      "crop": [
+        0,
+        329,
+        298,
+        329
+      ],
+      "refH": 282,
+      "scale": 1.206,
+      "anchor": [
+        154.032,
+        315
+      ],
+      "height95": 95,
+      "headWidth95": 66.028,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0.663,
+      "shoeStart95": -11.465,
+      "shoeEnd95": 12.454,
+      "sourceHash": "6faea5acd62b1400a1500a14c0d06eb6317bb047a51ebc81a142ff06cba9c1cd",
+      "frameHash": "17deedb5f37f7bc5d55e84f7d56e5e9b2cb22d3f3f166140b17351d46d5677a7"
+    },
+    "hero_sibeier_up_walk_5": {
+      "id": "walkB6",
+      "source": "sheetB6",
+      "crop": [
+        298,
+        329,
+        299,
+        329
+      ],
+      "refH": 282,
+      "scale": 1.206,
+      "anchor": [
+        146.032,
+        315
+      ],
+      "height95": 95,
+      "headWidth95": 65.355,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 1.337,
+      "shoeStart95": -10.117,
+      "shoeEnd95": 12.454,
+      "sourceHash": "302fe30a01a2454cac2f5311b08d8c080ec9c2156b0f0d1c14e4ad2ac070e136",
+      "frameHash": "d30377b4894f2ffbb4e34e877560aadffc4085756eb208761dbfb0dfa718bc62"
+    },
+    "hero_sibeier_up_attack_0": {
+      "id": "prayB1",
+      "source": "sheetB8",
+      "crop": [
+        895,
+        329,
+        299,
+        329
+      ],
+      "refH": 282,
+      "scale": 1.206,
+      "anchor": [
+        139.5,
+        315
+      ],
+      "height95": 93.989,
+      "headWidth95": 65.691,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -11.622,
+      "shoeEnd95": 11.285,
+      "sourceHash": "325d2e1e70be1d7cc17174adae4cd8f9a4510d15af180609a4b95f45d5696911",
+      "frameHash": "5a902a60ef15ec8aed7a3610e8f7a382e2fe7c732847efe68e68c00a424c2ac2"
+    },
+    "hero_sibeier_up_attack_1": {
+      "id": "prayB2",
+      "source": "sheetB9",
+      "crop": [
+        0,
+        658,
+        298,
+        317
+      ],
+      "refH": 282,
+      "scale": 1.206,
+      "anchor": [
+        159.5,
+        297
+      ],
+      "height95": 89.61,
+      "headWidth95": 65.691,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -12.296,
+      "shoeEnd95": 11.959,
+      "sourceHash": "3d77dc9f7d1c6f23bac099cba1527bf837949c25bb2d5260d659a974aa648561",
+      "frameHash": "b0580231ee011d49cbdef7e03a49cbb2c837651ca84fac332f681621917bda70"
+    },
+    "hero_sibeier_up_attack_2": {
+      "id": "prayB4",
+      "source": "sheetB10",
+      "crop": [
+        298,
+        658,
+        299,
+        317
+      ],
+      "refH": 282,
+      "scale": 1.206,
+      "anchor": [
+        152,
+        297
+      ],
+      "height95": 92.642,
+      "headWidth95": 65.691,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -11.791,
+      "shoeEnd95": 11.454,
+      "sourceHash": "735a76b623927be35dd7be4c4d5cdd065993a6b737cd30d360bc3a36ba970227",
+      "frameHash": "ac687637ccf12517a0a4fa955cc7eba1ed3703e443bd4f299d6d1b2d6ced585e"
+    },
+    "hero_sibeier_up_attack_3": {
+      "id": "prayB5",
+      "source": "sheetB11",
+      "crop": [
+        597,
+        658,
+        298,
+        317
+      ],
+      "refH": 282,
+      "scale": 1.206,
+      "anchor": [
+        144.5,
+        299
+      ],
+      "height95": 93.316,
+      "headWidth95": 65.018,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -11.622,
+      "shoeEnd95": 11.285,
+      "sourceHash": "92ecbda1737e5ff5b60e0951cd0a23a3df859308549c65ba3804ab3a45bfaebe",
+      "frameHash": "655776eb36368b3597972d4469d2c61278ed00bec04dd7e76d11a30e3f924a15"
+    },
+    "hero_sibeier_up_copy_0": {
+      "id": "ultB1",
+      "source": "sheetB12",
+      "crop": [
+        895,
+        658,
+        299,
+        317
+      ],
+      "refH": 282,
+      "scale": 1.206,
+      "anchor": [
+        139.5,
+        299
+      ],
+      "height95": 93.316,
+      "headWidth95": 66.028,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -11.622,
+      "shoeEnd95": 11.285,
+      "sourceHash": "4571f532aef6a444ea7dbbab1c72decf9b6909426fc99f8e82ffc0f3c033db4e",
+      "frameHash": "9128b2ff5dcf06926aa74a0a77c8a3aba0acc6c1f0e75cf15e5e1bf776b3bcb1"
+    },
+    "hero_sibeier_up_copy_1": {
+      "id": "ultB2",
+      "source": "sheetB13",
+      "crop": [
+        0,
+        975,
+        298,
+        342
+      ],
+      "refH": 282,
+      "scale": 1.206,
+      "anchor": [
+        158.5,
+        320
+      ],
+      "height95": 91.968,
+      "headWidth95": 65.018,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -13.307,
+      "shoeEnd95": 12.97,
+      "sourceHash": "60483c4deb9dad46937637f54cdd9d1d499a73f0255a041c55632e57e3f03e9b",
+      "frameHash": "bf4eef13980ecc8a392f7cc4a1989b2b371b584e643fe5faf3fea03d8b8fb72e"
+    },
+    "hero_sibeier_up_copy_2": {
+      "id": "ultB3",
+      "source": "sheetB14",
+      "crop": [
+        298,
+        975,
+        299,
+        342
+      ],
+      "refH": 282,
+      "scale": 1.206,
+      "anchor": [
+        151.5,
+        320
+      ],
+      "height95": 92.305,
+      "headWidth95": 65.355,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -12.633,
+      "shoeEnd95": 12.296,
+      "sourceHash": "d5aaf9e36c2e15efccf80ae6080dd07a872e54bc3c9e9574e7fbdb0b5648f280",
+      "frameHash": "36b27da56cbbc96b86e281c29502044cda0392f1bc9dc55034bb57b9566ba146"
+    },
+    "hero_sibeier_up_copy_3": {
+      "id": "ultB4",
+      "source": "sheetB15",
+      "crop": [
+        597,
+        975,
+        298,
+        342
+      ],
+      "refH": 282,
+      "scale": 1.206,
+      "anchor": [
+        144,
+        320
+      ],
+      "height95": 106.454,
+      "headWidth95": 65.018,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -12.465,
+      "shoeEnd95": 12.128,
+      "sourceHash": "078ecc018bd5e1d39af8796b42067a53acc32b7bd171a08a79f08dadb7834fda",
+      "frameHash": "79c82c79c7d2ad54c2909863ed2f8a7d5327e9027662626c0bb1e988670755a7"
+    },
+    "hero_sibeier_up_copy_4": {
+      "id": "ultB5",
+      "source": "sheetB16",
+      "crop": [
+        895,
+        975,
+        299,
+        342
+      ],
+      "refH": 282,
+      "scale": 1.206,
+      "anchor": [
+        139,
+        321
+      ],
+      "height95": 106.791,
+      "headWidth95": 66.028,
+      "headMaskedByDetachedBook": false,
+      "shoeCenter95": 0,
+      "shoeStart95": -12.465,
+      "shoeEnd95": 12.128,
+      "sourceHash": "2491bca7c1ccba49db1e050a1134208a562c7cda3554bf0310436f7a8286efae",
+      "frameHash": "88f3bcc72fd046d805ba4a5813352b3f0239b2f2da3619e791fed3174130db99"
+    }
+  },
+  "timing": {
+    "walk": {
+      "seconds": 1,
+      "poses": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "attack": {
+      "seconds": 0.75,
+      "release": 0.5,
+      "poses": [
+        0,
+        1,
+        2,
+        3,
+        2,
+        0
+      ]
+    },
+    "copy": {
+      "seconds": 1,
+      "release": 0.75,
+      "poses": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        3,
+        2,
+        1,
+        0
+      ]
+    }
+  }
+}

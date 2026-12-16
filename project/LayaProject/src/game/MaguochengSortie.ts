@@ -1,7 +1,7 @@
 import { MAGUOCHENG, MAGUOCHENG_SLAM_RULES, type MaguochengCombatRule } from "../config/MaguochengHeroConfig";
 import { HERO } from "../config/HeroConfig";
 import { RULE } from "../config/RuleConfig";
-import { walkDirection, type WalkDirection } from "../view/VillagerAppearance";
+import { walkDirection, type WalkDirection } from "../view/WalkDirection";
 import { enemyPoint, type BattleRoad, type RoadPoint } from "./BattleRoad";
 import type { Enemy } from "./BattleSimulation";
 import { zhaoAirborne } from "./DeliverySortie";
@@ -29,6 +29,8 @@ export class MaguochengSortie implements FieldActor {
     motionSeconds = 0;
     fieldReadyAt = 0;
     fieldMoveScale = 1;
+    walkDistance = 0;
+    basicOnly = false;
     teamBoost?: HeroAttackBoostSource;
     private skillReadyAt = 0;
     private attack: Attack | null = null;
@@ -108,6 +110,7 @@ export class MaguochengSortie implements FieldActor {
             }
             if (x !== this.position.x || y !== this.position.y) {
                 this.direction = walkDirection(x - this.position.x, y - this.position.y, this.direction);
+                this.walkDistance += Math.hypot(x - this.position.x, y - this.position.y);
                 Object.assign(this.position, { x, y });
                 this.motion = "walk";
             }
@@ -118,7 +121,7 @@ export class MaguochengSortie implements FieldActor {
             Math.hypot(target.at.x - this.position.x, target.at.y - this.position.y) > strike.windupRange * boost.range) return null;
         const aim = order.aim ?? target.at;
         const ax = aim.x - this.position.x, ay = aim.y - this.position.y, length = Math.hypot(ax, ay);
-        const special = !ENEMIES[target.enemy.kind].boss && tick >= this.skillReadyAt && this.random.range(100) < this.slam.chance;
+        const special = !this.basicOnly && !ENEMIES[target.enemy.kind].boss && tick >= this.skillReadyAt && this.random.range(100) < this.slam.chance;
         this.direction = walkDirection(ax, ay, this.direction);
         this.motion = special ? "slam" : "attack";
         this.attack = { start: tick, seq: target.enemy.seq, facing: length ? { x: ax / length, y: ay / length } : { x: 0, y: -1 },

@@ -1,9 +1,10 @@
+import { populationCounts } from "../../game/Population";
 import type { GameState } from "../../game/GameState";
 import { GATE_CLOSED_FRAME } from "../BuildingLayout";
+import { amount } from "../ViewText";
 import { C, UI } from "../UiTheme";
 import type { PanelContext } from "./PanelContext";
-import { residentCardText } from "./ResidentCards";
-import { cardArt } from "./PanelCards";
+import { cardArt, residentCardText } from "./PanelCards";
 
 /** 统计卡与重新开村按钮之间保留 18 个逻辑像素。底部沿用通用留白。 */
 const DEFEAT = { buttonGap: 18, buttonWidth: 448, buttonHeight: 82, historyTop: 474, historyHeight: 54 } as const;
@@ -32,18 +33,18 @@ export function drawGameOver(ctx: PanelContext, state: GameState) {
 
     const stat = (node: Laya.Sprite, x: number, width: number, name: string, value: number, unit: string) => {
         text(node, name, x, 61, width, 33, 26, C.muted).align = "center";
-        text(node, `${value} ${unit}`, x, 94, width, 44, 37, C.ink, true).align = "center";
+        text(node, `${amount(value, true)} ${unit}`, x, 94, width, 44, 37, C.ink, true).align = "center";
     };
     const village = card("DefeatVillage", 307, 152);
     text(village, "本局村庄", 26, 12, 300, 44, 33, C.ink, true);
     village.graphics.drawLine(204, 65, 204, 136, "#e3c88c", 2);
     village.graphics.drawLine(396, 65, 396, 136, "#e3c88c", 2);
-    stat(village, 20, 184, "传承", state.stats.generation, "代");
+    stat(village, 20, 184, "村民", populationCounts(state).total, "人");
     stat(village, 208, 184, "迎来孩子", state.stats.births, "人");
     stat(village, 396, 184, "荣休村民", state.stats.retirees, "位");
     const history = card("DefeatHistory", DEFEAT.historyTop, DEFEAT.historyHeight);
     text(history, `最长坚守 ${state.legacy.bestNight} 波`, 22, 9, 260, 36, 25, C.muted).align = "center";
-    text(history, `累计出生 ${state.legacy.births} 人`, 310, 9, 263, 36, 25, C.muted).align = "center";
+    text(history, `累计出生 ${amount(state.legacy.births, true)} 人`, 310, 9, 263, 36, 25, C.muted).align = "center";
 
     ctx.ui.centerButton(box, "重新开村", buttonY, () => ctx.open({ type: "restart" }),
         C.gold, true, DEFEAT.buttonWidth, DEFEAT.buttonHeight);

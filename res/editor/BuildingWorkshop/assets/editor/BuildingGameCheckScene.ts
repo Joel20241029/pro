@@ -1,8 +1,7 @@
-import { checkVillageInteraction } from "./PersonClickCheckScene";
 /** 原生场景进程中的正式 GameView 渲染夹具，与编辑器菜单进程分开编译。 */
 @IEditorEnv.regClass()
 export class BuildingGameCheck {
-    static async render(modules: Record<string, string>, output: string, resources: string[], architecture?: "monolith" | "components" | "anchored-tip" | "person-click") {
+    static async render(modules: Record<string, string>, output: string, resources: string[], architecture?: "monolith" | "components" | "anchored-tip") {
         const fs = IEditorEnv.require("fs"), BufferClass = IEditorEnv.require("buffer").Buffer;
         // 仅移除上次中断留下的同名验收根；正式游戏从不在建筑源工程场景中运行。
         Laya.stage.getChildByName("VillageGame")?.destroy(true);
@@ -46,15 +45,12 @@ export class BuildingGameCheck {
         };
         const checks: { name: string; height: number; buildings: number; wheel: boolean }[] = [];
         const tipChecks: object[] = [];
-        const interactionChecks: object[] = [];
         for (const level of [1, 12]) for (const short of [false, true]) {
             const memory = new Map(), saves = new SaveStore({ read: (key: string) => memory.has(key) ? memory.get(key) : null, write: (key: string, value: string) => memory.set(key, value) });
             const game = new GameSession(saves), s = createGame(7); game.state = s;
             s.farm = s.logging = s.housing = s.gateLevel = level; s.houses = level === 1 ? 2 : 5; s.gate = gateCapacity(s);
             s.legacy.bestNight = 1; // 仅内存视觉夹具：显示首波后解锁的排行入口，避免遗漏图文排版验收。
-            s.towers.forEach((t: any, i: number) => { t.kind = ["ARROW", "STONE", "SLOW", "ARROW"][i]; t.level = level; t.operator = s.people[i].id; });
-            // 只在内存夹具验证下排高阶塔的最长精英名，检查移动后与城门血条的间距。
-            if (level === 12) for (const index of [2, 3]) { s.people[index].name = "四辈儿"; s.people[index].elite = true; }
+            s.towers.forEach((t: any, i: number) => { t.kind = ["ARROW", "STONE", "SLOW", "ARROW"][i]; t.level = level; });
             const platform = { window: { windowWidth: short ? 320 : 390, windowHeight: short ? 568 : 844, screenTop: 0, statusBarHeight: short ? 20 : 47, safeArea: { top: short ? 20 : 47, bottom: short ? 568 : 810 } }, menu: { top: short ? 24 : 51, bottom: short ? 56 : 83, width: 88, height: 32, left: short ? 222 : 292, right: short ? 310 : 380 } };
             const view = new GameView(game, art, platform, () => {}, preparation);
             Laya.stage.addChild(view.root);
@@ -81,7 +77,7 @@ export class BuildingGameCheck {
                     if (!house.hitTestPoint(point.x, point.y)) throw new Error("民房全局坐标命中失败");
                     const local = view.root.globalToLocal(point, true);
                     const target = Laya.InputManager.inst.getSpriteUnderPoint(view.root, local.x, local.y);
-                    if (!target || (!target.name.startsWith("person:") && target !== house)) throw new Error("民房被其他输入层遮住:" + target?.name);
+                    if (!target || target !== house) throw new Error("民房被其他输入层遮住:" + target?.name);
                     const before = JSON.stringify(game.state), event = { touchId: 9, stageX: point.x, stageY: point.y };
                     target.event(Laya.Event.MOUSE_DOWN, event); target.event(Laya.Event.MOUSE_UP, event); target.event(Laya.Event.CLICK, event);
                     const tip = view.root.getChildByName("AnchoredTip") as Laya.Sprite;
@@ -91,7 +87,6 @@ export class BuildingGameCheck {
                     return tip;
                 };
                 await capture("白天");
-                if (architecture === "person-click") interactionChecks.push({ level, short, phase: "DAY", ...await checkVillageInteraction(view, game, capture) });
                 if (architecture === "anchored-tip") {
                     let tip = clickHouse("building:house-a", "佟楼");
                     const anchorX = tip.x, anchorY = tip.y;
@@ -151,10 +146,7 @@ export class BuildingGameCheck {
                     const panels = architecture === "components" ? view.panels : view;
                     const cases = [
                         { type: "settings" }, ...[0, 1, 2, 3, 4].map(tab => ({ type: "guide", tab })),
-                        { type: "people" }, { type: "person", id: s.people[0].id }, { type: "families" },
-                        { type: "partners" }, { type: "partners", a: s.people[2].id },
-                        { type: "carers", id: s.families[0].id }, { type: "care", id: s.people[0].id },
-                        { type: "operators", index: 0 }, { type: "workers", id: s.people[4].id, job: "FARM" },
+                        { type: "people" },
                         { type: "build" }, { type: "tower", index: 0 }, { type: "wave" }, { type: "start" },
                         { type: "history" }, { type: "restart" }, { type: "cleanStart" }, { type: "inherit" }
                     ];
@@ -165,10 +157,6 @@ export class BuildingGameCheck {
                 applyCommand(s, { type: "NIGHT" }); game.battle = new BattleSimulation(s); view.refresh();
                 for (let i = 0; i < 100; i++) { game.battle.step(); view.update(.05); }
                 await capture("守夜");
-                if (architecture === "person-click") {
-                    game.battle = new BattleSimulation(s); view.refresh();
-                    interactionChecks.push({ level, short, phase: "NIGHT", ...await checkVillageInteraction(view, game, capture) });
-                }
                 if (architecture === "anchored-tip") {
                     for (const [id, title] of [["building:house-a", "佟楼"], ["building:house-b", "南楼"]]) {
                         clickHouse(id, title); view.update(.2); await capture("守夜气泡_" + title);
@@ -181,7 +169,6 @@ export class BuildingGameCheck {
         }
         art.destroy(); fs.writeFileSync(output + "/game-render-check.json", JSON.stringify(checks, null, 2));
         if (architecture === "anchored-tip") fs.writeFileSync(output + "/tip-behavior-check.json", JSON.stringify(tipChecks, null, 2));
-        if (architecture === "person-click") fs.writeFileSync(output + "/interaction-check.json", JSON.stringify(interactionChecks, null, 2));
         return checks;
     }
 }

@@ -36,9 +36,10 @@ test('historical fixed first night has 51 raiders with 47 health and is winnable
  }
 });
 test('the current opening is survivable with the initial towers and later arrival windows lengthen',()=>{
- const rhythm=WAVE_RHYTHM.rebalanced;
+ const rhythm=WAVE_RHYTHM.cardTuned;
  for(let seed=1;seed<=8;seed++){
   const s=createGame(seed);
+  require(path.join(root,'game/TestTools')).prepareTestOpening(s);
   assert.equal(s.wave.rhythm,rhythm);assert.equal(s.wave.entries.length,52);
   applyCommand(s,{type:'NIGHT'});const b=new BattleSimulation(s);
   const limit=s.wave.entries.at(-1).tick+1200;
@@ -126,11 +127,11 @@ test('every night increases the enemy budget without a fixed count cap or extra 
   validateState(s);
  }
 });
-test('current saves reject lower difficulty and removed annual choice instead of silently migrating them',()=>{
+test('current saves reject lower difficulty and a dawn snapshot that still contains a wave',()=>{
  for(let tier=0;tier<RULE.maxTier;tier++){
   const s=createGame(1);s.tier=tier;s.wave=generateWave(s);assert.throws(()=>validateState(s));
  }
- const s=createGame(1);s.phase='DAWN';s.wave=null;s.choices=[{kind:'TIER'}];assert.throws(()=>validateState(s));
+ const s=createGame(1);s.phase='DAWN';assert.throws(()=>validateState(s));
 });
 
 test('a late night consumes the entire extended plan with no fixed arrival cutoff',()=>{
@@ -155,8 +156,8 @@ test('an already started paired wave retains its older headcount, deadline and s
  s.wave.entries[0].kind='enemy_raider';
  s.wave.budget=s.wave.entries.reduce((sum,e)=>sum+ENEMIES[e.kind].cost,0);
  validateState(s);applyCommand(s,{type:'NIGHT'});
- // This wave was started before automatic appointment, hero sorties and reinforced health.
- s.patrol.captain=null;delete s.night.patrolSquad;delete s.night.patrolSpin;delete s.night.patrolMode;delete s.night.patrolSpinEntry;
+ // This wave was started before hero sorties and reinforced health.
+ delete s.night.patrolSquad;delete s.night.patrolSpin;delete s.night.patrolMode;delete s.night.patrolSpinEntry;
  delete s.night.activeHero;
  delete s.night.reinforcedEnemies;
  validateState(s);
@@ -187,7 +188,7 @@ test('the annual summoner and its actual reinforcements use the same current hea
  for(const [day,percent] of [[12,141],[71,200],[300,200]]){
   const s=createGame(71);s.day=day;s.completed=s.legacy.bestNight=day-1;s.wave=generateWave(s,WAVE_RHYTHM.straight);
   delete s.towerLayout;
-  while(s.towers.length<STRAIGHT_PADS.length)s.towers.push({kind:null,level:0,operator:null});
+  while(s.towers.length<STRAIGHT_PADS.length)s.towers.push({kind:null,level:0});
   s.wave.affix='STURDY';
   applyCommand(s,{type:'NIGHT'});
   s.night.roadVersion = STRAIGHT_ROAD_V2;
@@ -197,7 +198,7 @@ test('the annual summoner and its actual reinforcements use the same current hea
   const original=new BattleSimulation(s);
   for(const b of [original,reinforced]){
    b.cursor=b.base.wave.entries.length;
-   b.base.towers.forEach(t=>{t.operator=null;});
+   b.base.towers.forEach(t=>{t.kind=null;});
    b.spawn('enemy_chief',0,1);
    assert.equal(b.enemies[0].hp,b.enemies[0].maxHp);
    while(b.tick<=RULE.summonTicks[0])b.step();

@@ -1,3 +1,5 @@
+import { SIBEIER } from "../config/SibeierHeroConfig";
+import { SibeierSortie, type SibeierHit, type SibeierCopy } from "./SibeierSortie";
 import { Airdrop } from "./Airdrop";
 import { isAirdropRule } from "../config/AirdropConfig";
 import { SPECIAL } from "../config/SpecialNightConfig";
@@ -59,9 +61,8 @@ import { HeroScheduler, type FieldActor, type FieldOrder } from "./HeroScheduler
 import { HeroFieldDirector } from "./HeroFieldDirector";
 import type { FieldImpact } from "./HeroFieldTactics";
 import type { FieldThreat } from "./FieldThreat";
-import { assignOperator, person } from "./VillageRules";
 import { waveDifficulty } from "./WaveDifficulty";
-import { enemyPower, levelPower } from "./Growth";
+import { enemyPower } from "./Growth";
 import { GROUP_CHAT, laotanerChargeTicks, PERCENT_TACTIC_DAMAGE, TacticDefinition, tacticCooldownTicks, tacticDefinition, tacticEffects } from "../config/TacticConfig";
 import { LaotanerCharge, type LaotanerHit } from "./LaotanerCharge";
 import { Patrol, PatrolTarget, type PatrolCollision } from "./Patrol";
@@ -185,7 +186,7 @@ export type CombatFeedback = LaotanerHit | { type: "shot"; shot: Shot; target: n
     { type: "starfruitPulse"; hurt: Enemy[] } |
     { type: "patrolLanding"; at: RoadPoint; actor: number; tick: number; radius: number } |
     ({ type: "heroHit"; tick: number; actorId?: HeroChoice } & HeroHit) | ZhizhuoWhirlEvent |
-    DeliveryEvent | ZhaoEvent | ErnanHit | ZhaiyiHit | ZhaiyiAura | ErbaiHit | ErbaiSwing | XuchaoHit | LonglongHit | ZhouboHit | ZhouboBurn | MingboHit | MengzhaoyiHit | HandaHit | MaguochengHit | CaodazhuangHit |
+    DeliveryEvent | ZhaoEvent | ErnanHit | ZhaiyiHit | ZhaiyiAura | ErbaiHit | ErbaiSwing | XuchaoHit | LonglongHit | ZhouboHit | ZhouboBurn | MingboHit | MengzhaoyiHit | HandaHit | MaguochengHit | CaodazhuangHit | SibeierHit |
     ({ type: "patrol"; tick: number } & PatrolCollision);
 export class BattleSimulation {
     readonly base: GameState;
@@ -222,6 +223,7 @@ export class BattleSimulation {
     readonly mingbo: MingboSortie | null;
     readonly maguocheng: MaguochengSortie | null;
     readonly caodazhuang: CaodazhuangSortie | null;
+    readonly sibeier: SibeierSortie | null;
     readonly handa: HandaSortie | null;
     readonly mengzhaoyi: MengzhaoyiSortie | null;
     private readonly movingAllies: Pick<FieldActor, "position" | "fieldMoveScale">[] = [];
@@ -320,7 +322,7 @@ export class BattleSimulation {
         this.enemyHealthPercent = state.night.reinforcedEnemies
             ? Math.min(REINFORCED_NIGHT.maximumHealthPercent, REINFORCED_NIGHT.initialHealthPercent + (state.day - 1) * REINFORCED_NIGHT.healthPercentPerNight)
             : 100;
-        this.patrol = (state.night.patrolUnstaffed || this.base.patrol.captain) && state.night.patrolSkillStars !== 0 ? new Patrol(this.base, this.road) : null;
+        this.patrol = state.night.patrolSkillStars !== 0 ? new Patrol(this.base, this.road) : null;
         const night = state.night, team = night.heroTeamRules === HERO_TEAM.rules ? night.activeHeroes : undefined;
         const coordinated = night.heroDecisionRules === HERO_FIELD.decisionRules || night.heroDecisionRules === HERO_FIELD.initialDecisionRules;
         if (night.heroDecisionRules !== undefined && (!coordinated || !(night.activeHero || team?.length) ||
@@ -342,49 +344,62 @@ export class BattleSimulation {
             const timing = departure(id);
             return timing ? { ...timing, ...HERO_TEAM.profiles[id] } : undefined;
         };
+        if (hasHero(SIBEIER.actorId) && (night.sibeierPrayer !== SIBEIER.rule ||
+            night.heroFieldRules !== HERO_FIELD.skillTacticsRules || night.paceRules !== NIGHT_PACE.rules ||
+            !night.heroAttack?.[SIBEIER.actorId] || uniformWalkSpeed === undefined)) throw new Error("缺少四辈儿的祈祷快照");
+        // 只缓存本场可复制队友的构造参数。重新创建独立的职业执行器，绝不复制当前连招、临时增益和投射物。
+        const copies = hasHero(SIBEIER.actorId) ? new Map<HeroChoice, () => SibeierCopy["actor"]>() : null;
+        const deploy = <T extends SibeierCopy["actor"]>(id: HeroChoice, value: number, create: (damage: number, copy: boolean) => T) => {
+            if (copies) {
+                const scaled = Math.round(value * night.heroAttack![SIBEIER.actorId]! / 100);
+                copies.set(id, () => create(scaled, true));
+            }
+            return create(value, false);
+        };
         const melee = (id: typeof HERO.actorId | typeof SONGLEI.actorId) => {
             const electric = id === SONGLEI.actorId;
             const singleStrike = electric && night.songleiStrike === SONGLEI.singleStrike.rule;
             const base = night.heroAttack?.[id] ?? heroStrikeDamage(state.day, state.wave.rhythm, modern, electric, balanced);
             // 实例的命中伤害同时供组队索敌读取。存档仍保留升星后的基础值。
-            return new HeroSortie(singleStrike ? base * SONGLEI.singleStrike.damageMultiplier : base,
-                night.reinforcedEnemies === true, night.extendedHeroSortie, modern, id, tour(id), this.road, intense, fightScale, heroMovement,
+            return deploy(id, singleStrike ? base * SONGLEI.singleStrike.damageMultiplier : base,
+                damage => new HeroSortie(damage, night.reinforcedEnemies === true, night.extendedHeroSortie, modern, id, tour(id), this.road, intense, fightScale, heroMovement,
                 id === HERO.actorId && night.zhizhuoWhirl !== undefined
                     ? { pace: this.normalPace, seed: state.rng.world, day: state.day, rules: night.zhizhuoWhirl } : undefined,
-                skillClock, songleiChainChance(night.heroSkills), electric && (singleStrike || this.percentCombat), singleStrike, uniformWalkSpeed);
+                skillClock, songleiChainChance(night.heroSkills), electric && (singleStrike || this.percentCombat), singleStrike, uniformWalkSpeed));
         };
         // 保持旧夜读取单个近战实例的接口。组队时宋磊有独立的出战状态。
         this.hero = hasHero(HERO.actorId) ? melee(HERO.actorId) : !team && hasHero(SONGLEI.actorId) ? melee(SONGLEI.actorId) : null;
         this.songLei = team && hasHero(SONGLEI.actorId) ? melee(SONGLEI.actorId) : null;
         const deliveryExpress = night.deliveryExpress === DELIVERY_EXPRESS.rule;
         this.delivery = hasHero(DELIVERY_HERO.actorId)
-            ? new DeliverySortie(night.heroAttack?.[DELIVERY_HERO.actorId] ??
-                (deliveryExpress ? DELIVERY_EXPRESS.damage : deliveryDamage(state.day, state.wave.rhythm, modern, balanced)), modern,
+            ? deploy(DELIVERY_HERO.actorId, night.heroAttack?.[DELIVERY_HERO.actorId] ??
+                (deliveryExpress ? DELIVERY_EXPRESS.damage : deliveryDamage(state.day, state.wave.rhythm, modern, balanced)),
+                damage => new DeliverySortie(damage, modern,
                 night.deliveryPatrol, false, undefined, tour(DELIVERY_HERO.actorId), this.road, intense, fightScale,
                 continuousHeroField(night.heroFieldRules), heroMovement, skillClock, uniformWalkSpeed, deliveryExpress,
-                night.deliveryRoadside, night.deliveryGateEntry === DELIVERY_GATE_ENTRY) : null;
+                night.deliveryRoadside, night.deliveryGateEntry === DELIVERY_GATE_ENTRY)) : null;
         this.zhao = hasHero(ZHAO.actorId)
-            ? new DeliverySortie(night.heroAttack?.[ZHAO.actorId] ?? zhaoDamage(state.day, state.wave.rhythm),
-                true, DELIVERY_PATROL_HUNT, true, night.zhaoReturn, tour(ZHAO.actorId), this.road, intense, fightScale, false, heroMovement,
-                skillClock, uniformWalkSpeed) : null;
+            ? deploy(ZHAO.actorId, night.heroAttack?.[ZHAO.actorId] ?? zhaoDamage(state.day, state.wave.rhythm),
+                damage => new DeliverySortie(damage, true, DELIVERY_PATROL_HUNT, true, night.zhaoReturn, tour(ZHAO.actorId), this.road, intense, fightScale, false, heroMovement,
+                skillClock, uniformWalkSpeed)) : null;
         this.ernan = hasHero(ERNAN.actorId)
-            ? new ErnanSortie(night.heroAttack?.[ERNAN.actorId] ?? ernanDamage(state.day, state.wave.rhythm),
-                departure(ERNAN.actorId), this.road, intense, movementFor(ERNAN.walkSpeed), skillClock) : null;
+            ? deploy(ERNAN.actorId, night.heroAttack?.[ERNAN.actorId] ?? ernanDamage(state.day, state.wave.rhythm),
+                damage => new ErnanSortie(damage, departure(ERNAN.actorId), this.road, intense, movementFor(ERNAN.walkSpeed), skillClock)) : null;
         this.zhaiyi = hasHero(ZHAIYI.actorId)
-            ? new ZhaiyiSortie(night.heroAttack?.[ZHAIYI.actorId] ?? zhaiyiDamage(state.day, state.wave.rhythm),
-                tour(ZHAIYI.actorId), this.road, intense, fightScale, movementFor(ZHAIYI.walkSpeed), skillClock) : null;
+            ? deploy(ZHAIYI.actorId, night.heroAttack?.[ZHAIYI.actorId] ?? zhaiyiDamage(state.day, state.wave.rhythm),
+                damage => new ZhaiyiSortie(damage, tour(ZHAIYI.actorId), this.road, intense, fightScale, movementFor(ZHAIYI.walkSpeed), skillClock)) : null;
         this.erbai = hasHero(ERBAI.actorId)
-            ? new ErbaiSortie(night.heroAttack?.[ERBAI.actorId] ?? erbaiDamage(state.day, state.wave.rhythm),
-                this.base.people, this.road, tour(ERBAI.actorId), fightScale, heroPressureAction(intense)?.erbaiReach,
+            ? deploy(ERBAI.actorId, night.heroAttack?.[ERBAI.actorId] ?? erbaiDamage(state.day, state.wave.rhythm),
+                damage => new ErbaiSortie(damage, this.road, tour(ERBAI.actorId), fightScale, heroPressureAction(intense)?.erbaiReach,
                 state.wave.rhythm === WAVE_RHYTHM.cardTuned ? CARD_ERBAI_INTERVAL : this.rebalanced ? REBALANCED_ERBAI_INTERVAL : 1,
-                state.wave.rhythm === WAVE_RHYTHM.cardTuned, movementFor(ERBAI.walkSpeed), skillClock,
-                night.erbaiAudience === ERBAI.audience.rule, night.erbaiCombat) : null;
+                movementFor(ERBAI.walkSpeed), skillClock, night.erbaiCombat)) : null;
         if (hasHero(XUCHAO.actorId) && (!isXuchaoRules(night.xuchao?.rules) ||
             !night.heroAttack?.[XUCHAO.actorId] || !continuousHeroField(night.heroFieldRules)))
             throw new Error(`缺少${XUCHAO.givenName}的战前快照`);
         this.xuchao = hasHero(XUCHAO.actorId)
-            ? new XuchaoSortie(night.heroAttack![XUCHAO.actorId]!, night.xuchao!, this.road, state.rng.world, state.day,
-                heroMovement, skillClock, this.normalPace, night.combatRules === PERCENT_COMBAT_RULES_V1, uniformWalkSpeed)
+            ? deploy(XUCHAO.actorId, night.heroAttack![XUCHAO.actorId]!,
+                damage => new XuchaoSortie(damage, night.xuchao!, this.road, state.rng.world, state.day,
+                heroMovement, skillClock, this.normalPace, night.combatRules === PERCENT_COMBAT_RULES_V1, uniformWalkSpeed))
             : null;
         const danceRule = night.longlongDance;
         if (hasHero(LONGLONG.actorId) && (!danceRule || !Object.prototype.hasOwnProperty.call(LONGLONG_DANCE_RULES, danceRule) ||
@@ -393,43 +408,52 @@ export class BattleSimulation {
         this.dance = hasHero(LONGLONG.actorId)
             ? new HeroDance(Math.round(LONGLONG_DANCE_RULES[danceRule!].seconds * this.normalPace / RULE.step), danceRule) : null;
         this.longlong = this.dance
-            ? new LonglongSortie(night.heroAttack![LONGLONG.actorId]!, this.road, this.dance, state.rng.world, state.day, movementFor(this.dance.rules.walkSpeed) ?? 1)
+            ? deploy(LONGLONG.actorId, night.heroAttack![LONGLONG.actorId]!,
+                (damage, copy) => new LonglongSortie(damage, this.road, copy ? new HeroDance(this.dance!.duration, danceRule!) : this.dance!, state.rng.world, state.day, movementFor(this.dance!.rules.walkSpeed) ?? 1))
             : null;
         const zhouboRule = night.zhouboDemon;
         if (hasHero(ZHOUBO.actorId) && (!zhouboRule || !Object.prototype.hasOwnProperty.call(ZHOUBO_DEMON_RULES, zhouboRule) ||
             night.heroFieldRules !== HERO_FIELD.skillTacticsRules || night.paceRules !== NIGHT_PACE.rules ||
             !night.heroAttack?.[ZHOUBO.actorId])) throw new Error("缺少周博的战前快照");
         this.zhoubo = hasHero(ZHOUBO.actorId)
-            ? new ZhouboSortie(night.heroAttack![ZHOUBO.actorId]!, this.road, state.rng.world, state.day,
+            ? deploy(ZHOUBO.actorId, night.heroAttack![ZHOUBO.actorId]!,
+                (damage, copy) => new ZhouboSortie(damage, this.road, state.rng.world, state.day,
                 this.normalPace, uniformWalkSpeed ?? HERO.steadyMovement.walk * NIGHT_PACE.movementBasis / this.normalPace,
-                ZHOUBO_DEMON_RULES[zhouboRule!], this.dance ?? undefined,
-                zhouboTransformTrial ? ZHOUBO_TRANSFORM_TRIAL_CHANCE : ZHOUBO_DEMON.chancePercent) : null;
+                ZHOUBO_DEMON_RULES[zhouboRule!], copy ? undefined : this.dance ?? undefined,
+                zhouboTransformTrial ? ZHOUBO_TRANSFORM_TRIAL_CHANCE : ZHOUBO_DEMON.chancePercent)) : null;
         if (hasHero(MAGUOCHENG.actorId) && ((!night.maguochengCombat || !Object.prototype.hasOwnProperty.call(MAGUOCHENG_SLAM_RULES, night.maguochengCombat)) ||
             night.heroFieldRules !== HERO_FIELD.skillTacticsRules || !night.heroAttack?.[MAGUOCHENG.actorId] ||
             uniformWalkSpeed === undefined)) throw new Error("缺少马国成战前快照");
-        this.maguocheng = hasHero(MAGUOCHENG.actorId) ? new MaguochengSortie(night.heroAttack![MAGUOCHENG.actorId]!,
-            this.road, state.rng.world, state.day, uniformWalkSpeed!, this.normalPace, night.maguochengCombat!) : null;
+        this.maguocheng = hasHero(MAGUOCHENG.actorId) ? deploy(MAGUOCHENG.actorId, night.heroAttack![MAGUOCHENG.actorId]!,
+                damage => new MaguochengSortie(damage, this.road, state.rng.world, state.day, uniformWalkSpeed!, this.normalPace, night.maguochengCombat!)) : null;
         if (hasHero(CAODAZHUANG.actorId) && (night.caodazhuangCombat !== CAODAZHUANG.rule ||
             night.heroFieldRules !== HERO_FIELD.skillTacticsRules || night.paceRules !== NIGHT_PACE.rules ||
             !night.heroAttack?.[CAODAZHUANG.actorId] || uniformWalkSpeed === undefined ||
             night.returnPoint?.coins !== state.coins)) throw new Error("缺少曹大壮的战前快照");
-        this.caodazhuang = hasHero(CAODAZHUANG.actorId) ? new CaodazhuangSortie(night.heroAttack![CAODAZHUANG.actorId]!,
-            this.road, state.rng.world, state.day, uniformWalkSpeed!, this.normalPace, night.returnPoint!.coins) : null;
+        this.caodazhuang = hasHero(CAODAZHUANG.actorId) ? deploy(CAODAZHUANG.actorId, night.heroAttack![CAODAZHUANG.actorId]!,
+                (damage, copy) => new CaodazhuangSortie(damage, this.road, state.rng.world, state.day, uniformWalkSpeed!, this.normalPace, copy ? 0 : night.returnPoint!.coins)) : null;
         if (hasHero(MINGBO.actorId) && (!isMingboCoinRule(night.mingboCoins) ||
             night.heroFieldRules !== HERO_FIELD.skillTacticsRules || night.paceRules !== NIGHT_PACE.rules ||
             !night.heroAttack?.[MINGBO.actorId] || uniformWalkSpeed === undefined)) throw new Error("缺少明波的战前快照");
         this.mingbo = hasHero(MINGBO.actorId)
-            ? new MingboSortie(night.heroAttack![MINGBO.actorId]!, this.road, state.rng.world, state.day, uniformWalkSpeed!, night.mingboCoins!) : null;
+            ? deploy(MINGBO.actorId, night.heroAttack![MINGBO.actorId]!,
+                damage => new MingboSortie(damage, this.road, state.rng.world, state.day, uniformWalkSpeed!, night.mingboCoins!)) : null;
         if (hasHero(MENGZHAOYI.actorId) && (!validMengzhaoyiTotemRule(night.mengzhaoyiTotem) ||
             night.heroFieldRules !== HERO_FIELD.skillTacticsRules || night.paceRules !== NIGHT_PACE.rules ||
             !night.heroAttack?.[MENGZHAOYI.actorId] || uniformWalkSpeed === undefined)) throw new Error("缺少孟昭易图腾的战前快照");
-        this.mengzhaoyi = hasHero(MENGZHAOYI.actorId) ? new MengzhaoyiSortie(night.heroAttack![MENGZHAOYI.actorId]!,
-            this.road, state.rng.world, state.day, this.normalPace, uniformWalkSpeed!, night.mengzhaoyiTotem) : null;
+        this.mengzhaoyi = hasHero(MENGZHAOYI.actorId) ? deploy(MENGZHAOYI.actorId, night.heroAttack![MENGZHAOYI.actorId]!,
+                damage => new MengzhaoyiSortie(damage, this.road, state.rng.world, state.day, this.normalPace, uniformWalkSpeed!, night.mengzhaoyiTotem)) : null;
         if (hasHero(HANDA.actorId) && (night.handa !== HANDA.rule || !night.mapLighting ||
             night.heroFieldRules !== HERO_FIELD.skillTacticsRules || night.paceRules !== NIGHT_PACE.rules ||
             !night.heroAttack?.[HANDA.actorId] || uniformWalkSpeed === undefined)) throw new Error("缺少韩达的昼夜快照");
-        this.handa = hasHero(HANDA.actorId) ? new HandaSortie(night.heroAttack![HANDA.actorId]!,
-            night.mapLighting === BATTLE_LIGHTING.day, this.road, uniformWalkSpeed!, this.normalPace) : null;
+        this.handa = hasHero(HANDA.actorId) ? deploy(HANDA.actorId, night.heroAttack![HANDA.actorId]!,
+                damage => new HandaSortie(damage, night.mapLighting === BATTLE_LIGHTING.day, this.road, uniformWalkSpeed!, this.normalPace)) : null;
+        this.sibeier = copies ? new SibeierSortie(this.road, state.rng.world, state.day, this.normalPace, uniformWalkSpeed!, id => {
+            const actor = copies.get(id)!();
+            if (actor instanceof ZhouboSortie) actor.transformedAt = -Infinity;
+            if (actor instanceof HandaSortie && !actor.ranged) actor.transformAt = -Infinity;
+            return actor;
+        }) : null;
         const zhoubo = this.zhoubo;
         const teamBoost: HeroAttackBoostSource | undefined = zhoubo?.advanceSupport ? { at: tick => {
             const base = this.dance?.at(tick) ?? BASE_HERO_COMBAT;
@@ -466,7 +490,7 @@ export class BattleSimulation {
                     id === LONGLONG.actorId ? this.longlong : id === ZHOUBO.actorId ? this.zhoubo :
                     id === MINGBO.actorId ? this.mingbo : id === MENGZHAOYI.actorId ? this.mengzhaoyi :
                     id === HANDA.actorId ? this.handa : id === MAGUOCHENG.actorId ? this.maguocheng :
-                    id === CAODAZHUANG.actorId ? this.caodazhuang : this.meleeHero(id);
+                    id === CAODAZHUANG.actorId ? this.caodazhuang : id === SIBEIER.actorId ? this.sibeier : this.meleeHero(id);
                 return [id, actor!] as [HeroChoice, FieldActor];
             });
             const drop = this.airdrop;
@@ -482,6 +506,10 @@ export class BattleSimulation {
                     const summon = this.xuchao.summonFieldActor, previous = summon.teamBoost;
                     summon.teamBoost = { at: tick => drop.at(tick, previous?.at(tick)) };
                 }
+            }
+            if (this.sibeier) for (const [id, actor] of roster) {
+                if (id !== SIBEIER.actorId) this.sibeier.registerAlly(id, actor);
+                if (!this.movingAllies.includes(actor)) this.movingAllies.push(actor);
             }
             this.scheduler = tacticalHeroField(night.heroFieldRules)
                 ? new HeroFieldDirector(this.road, roster, this.normalPace, state.wave.rhythm, this.dance ?? undefined,
@@ -514,12 +542,6 @@ export class BattleSimulation {
         if (id === ERNAN.actorId) return this.ernan?.ready === true;
         return this.meleeHero(id)?.ready === true;
     }
-    get heroesAtGate() {
-        if (this.scheduler) return this.scheduler.atGate;
-        return this.hero?.atGate === true || this.songLei?.atGate === true || this.delivery?.atGate === true ||
-            this.zhao?.atGate === true || this.ernan?.atGate === true || this.zhaiyi?.atGate === true || this.erbai?.atGate === true;
-    }
-    get operators() { return this.base.towers.map(t => t.operator); }
     get pendingCount() { return this.base.wave!.entries.length - this.cursor + this.queued.length + (this.nanlouToss?.flights.length ?? 0); }
     get tacticCooldownTicks() { return this.tactics.length ? this.cooldownFor(this.tactics[0].id) : 0; }
     get canCastTactic() { return this.tactics.length > 0 && this.canCast(this.tactics[0].id); }
@@ -618,16 +640,15 @@ export class BattleSimulation {
     private canHitEnemy(enemy: Enemy) { return enemy.hp > 0 && !enemy.maguochengHeld && !this.zhaoReturnProtected(enemy); }
     snailTauntAt(tower: number): Readonly<{ enemy: Enemy; startTick: number }> | undefined {
         const taunt = this.tauntedTowers.get(tower);
-        if (taunt && this.canHitEnemy(taunt.enemy) && this.base.towers[tower].operator) return taunt;
+        if (taunt && this.canHitEnemy(taunt.enemy) && this.base.towers[tower].kind) return taunt;
     }
     private updateSnailTaunts() {
         if (this.base.night!.snailTauntRules !== SNAIL_TAUNT.rule) return;
         const snails = this.enemies.filter(e => e.kind === SNAIL_TAUNT.kind && this.canHitEnemy(e));
         if (!snails.length) { this.tauntedTowers.clear(); return; }
-        // 射程由防御配置与地图决定，驻守者只影响攻速和伤害。
         const ranges = this.road.pads.map((_, index) => {
             const tower = this.base.towers[index];
-            return tower.kind && tower.operator ? towerStats(this.base, tower.kind, tower.level).range : -1;
+            return tower.kind ? towerStats(this.base, tower.kind, tower.level).range : -1;
         });
         for (const [index, { enemy }] of this.tauntedTowers) {
             const from = this.road.pads[index], to = enemyPoint(enemy);
@@ -716,9 +737,9 @@ export class BattleSimulation {
         return impacts;
     }
 
-    private towerChargeSpeed(at: RoadPoint, speed: number, tick: number) {
+    private towerChargeSpeed(at: RoadPoint, tick: number) {
+        let speed = 1;
         if (tick < this.tick + this.bellTicks && this.tactic?.effect === "ATTACK_SPEED") speed *= this.tactic.multiplier;
-        if (this.base.night!.hungry) speed *= RULE.hungerSpeed;
         if (this.enemies.some(enemy => enemyDisruptsTower(enemy, at)))
             speed *= this.rebalanced ? BATTLE_BALANCE.wave.disruptRate : RULE.disruptSpeed;
         return speed;
@@ -730,10 +751,10 @@ export class BattleSimulation {
         let hits = 0;
         for (const [index, at] of this.road.pads.entries()) {
             const tower = this.base.towers[index];
-            if (!tower.kind || !tower.operator) continue;
-            const stats = towerStats(this.base, tower.kind, tower.level, person(this.base, tower.operator));
+            if (!tower.kind) continue;
+            const stats = towerStats(this.base, tower.kind, tower.level);
             // 再等一发时用当前塔的状态。过战技结束点按无攻速战技估算。
-            const gain = RULE.step * this.towerChargeSpeed(at, stats.speed, through) / stats.interval;
+            const gain = RULE.step * this.towerChargeSpeed(at, through) / stats.interval;
             const pea = this.peaVolleys.get(index);
             const chargeStart = pea ? pea.next + (pea.remaining - 1) * pea.spacing + 1 : this.tick;
             const first = chargeStart + Math.max(0, Math.ceil((1 - this.charge[index]) / gain) - 1);
@@ -834,7 +855,6 @@ export class BattleSimulation {
         this.burstPopcorn();
     }
 
-    reassign(index: number, id: string | null) { assignOperator(this.base, index, id); }
     /** 移动前结算的伤害可当步停下，移动后受击则从下一步起算完整停顿。击杀仍走原结算。 */
     private knockDownCopter(e: Enemy, firstStoppedTick: number) {
         if (e.copter === "air" && e.hp > 0 && e.hp <= e.maxHp * BAMBOO_COPTER.healthFraction) {
@@ -1037,7 +1057,7 @@ export class BattleSimulation {
         }
         const coverage = (target: HeroTarget) => this.road.pads.reduce((count, pad, i) => {
             const tower = this.base.towers[i];
-            if (!tower.kind || !tower.operator) return count;
+            if (!tower.kind) return count;
             return count + Number(Math.hypot(pad.x - target.at.x, pad.y - target.at.y) <= towerStats(this.base, tower.kind, tower.level).range);
         }, 0);
         if (this.mengzhaoyi) {
@@ -1045,9 +1065,11 @@ export class BattleSimulation {
             if (wave) this.feedback.push(wave);
         }
         // 每步从基础速度重算，调度器预测与实际追击同步，离开图腾或补给到期立即还原。
+        if (this.sibeier) this.sibeier.release(this.tick, director!, held);
         const move = this.airdrop?.active(this.tick) ? 1 + this.airdrop.effect!.movement / 100 : 1;
         for (const actor of this.movingAllies)
-            actor.fieldMoveScale = move * (this.mengzhaoyi?.inTotem("buff", actor.position, this.tick) ? MENGZHAOYI_TOTEM.buff.movement : 1);
+            actor.fieldMoveScale = move * (this.sibeier?.blessing?.actor === actor ? SIBEIER.prayer.movement : 1) *
+                (this.mengzhaoyi?.inTotem("buff", actor.position, this.tick) ? MENGZHAOYI_TOTEM.buff.movement : 1);
         if (this.airdrop && this.xuchao) this.xuchao.summonFieldActor.fieldMoveScale = move;
         if (director) {
             if (this.xuchao && this.xuchao.spawnProgress(this.tick) >= 1) director.joinCompanion(this.xuchao.summonFieldActor);
@@ -1064,7 +1086,7 @@ export class BattleSimulation {
                     towerHits: (threat: FieldThreat, from: number, through: number) => this.towerOpportunities(threat, from, through),
                     playerImpacts: (threats: Iterable<FieldThreat>) => this.scheduledTacticDamage(threats),
                     playerChanged: this.feedback.some(event => event.type === "patrol" || event.type === "zhaoFall" || event.type === "mengzhaoyiHit" || event.type === "laotanerHit"),
-                    tacticStamp: `${this.bellTicks > 0 ? this.tactic?.id : ""}/${this.operators.join(",")}${charm || face ? "/" + active.filter(held).join(",") : ""}`,
+                    tacticStamp: `${this.bellTicks > 0 ? this.tactic?.id : ""}${charm || face ? "/" + active.filter(held).join(",") : ""}`,
                 } : {}) });
         }
         const orderFor = (id: HeroChoice) => scheduler instanceof HeroScheduler
@@ -1076,6 +1098,7 @@ export class BattleSimulation {
             if (order && scheduler?.stable) order.steady = true;
             return actor.advance(this.tick, heroTargets, order);
         };
+        if (this.sibeier) this.sibeier.advance(this.tick, orderFor(SIBEIER.actorId), director!, held);
         // 智卓和巡防共享真实移动足点。出手在撞门前，死去的敌人不会继续撞门。
         for (const hero of [this.hero, this.songLei]) {
             const hit = hero && advance(hero.actorId, hero);
@@ -1126,6 +1149,7 @@ export class BattleSimulation {
         if (this.caodazhuang) this.feedback.push(...this.caodazhuang.advance(this.tick, heroTargets, orderFor(CAODAZHUANG.actorId)));
         const maguochengHit = this.maguocheng?.advance(this.tick, heroTargets, orderFor(MAGUOCHENG.actorId));
         if (maguochengHit) this.feedback.push(maguochengHit);
+        if (this.sibeier?.copy) this.feedback.push(...this.sibeier.advanceCopy(this.tick, heroTargets, director!));
         // 读引爆这一战斗步的真实足点；同一步内先结算爆炸，再处理仍活着的触门敌人。
         if (this.blastAt && this.bellTicks === 1) this.detonate(this.blastAt);
         let poisonedKills = this.tickPoison();
@@ -1169,12 +1193,11 @@ export class BattleSimulation {
                 }
                 continue; // 已开火的连发射完再恢复充能。
             }
-            if (!tower.kind || !tower.operator)
+            if (!tower.kind)
                 continue;
-            const p = person(this.base, tower.operator);
             const distance = (e: Enemy) => { const pos = enemyPoint(e); return Math.hypot(pos.x - at.x, pos.y - at.y); };
-            const stats = towerStats(this.base, tower.kind, tower.level, p);
-            const speed = this.towerChargeSpeed(at, stats.speed, this.tick);
+            const stats = towerStats(this.base, tower.kind, tower.level);
+            const speed = this.towerChargeSpeed(at, this.tick);
             this.charge[i] += RULE.step * speed / stats.interval;
             const range = stats.range;
             const candidates = this.enemies.filter(e => this.canHitEnemy(e) && distance(e) <= range).sort((a, b) => b.progress - a.progress || a.seq - b.seq);

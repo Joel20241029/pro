@@ -19,13 +19,12 @@ function fixture() {
     const s = createGame(758);
     s.ammoLevels.PIERCE = 1;
     s.towers[0].kind = 'PIERCE';
-    s.people.forEach(p => { p.traits = []; });
     applyCommand(s, { type:'NIGHT' });
     const combat = new DailyTaskCombat(), battle = new BattleSimulation(s, combat);
     battle.road = { ...battle.road, pads: [{ x: 360, y: 470 }, ...battle.road.pads.slice(1)] };
     battle.patrol = null;
     battle.cursor = battle.base.wave.entries.length;
-    battle.base.towers.slice(1).forEach(t => { t.operator = null; });
+    battle.base.towers.slice(1).forEach(t => { t.kind = null; });
     function enemy(x, y, hp = 100) {
         const progress = y - battle.road.progressY(0);
         const {left,right} = battle.road.roadFootprintBounds(y, 'enemy_raider');

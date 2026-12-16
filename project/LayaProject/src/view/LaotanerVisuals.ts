@@ -8,7 +8,6 @@ import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 import type { GameLayout } from "./GameLayout";
 import { LandingDust, LANDING_DUST_SECONDS } from "./LandingDust";
 import type { SpriteFrames } from "./SpriteFrames";
-import { WalkAnimation } from "./WalkAnimation";
 import type { WorldItem } from "./WorldInteraction";
 import { WORLD_ART } from "./config/WorldArtConfig";
 
@@ -24,19 +23,14 @@ export class LaotanerVisuals {
     private rally?: Laya.Sprite;
     private impacts: Impact[] = [];
     private battle: BattleSimulation | null = null;
-    private charge?: NonNullable<BattleSimulation["laotaner"]>;
-    private readonly walk: WalkAnimation;
 
-    constructor(private readonly world: Laya.Sprite, private readonly art: SpriteFrames) {
-        this.walk = new WalkAnimation(art);
-    }
+    constructor(private readonly world: Laya.Sprite, private readonly art: SpriteFrames) {}
 
     get hasImpact() { return this.impacts.length > 0; }
 
     update(battle: BattleSimulation | null, layout: GameLayout, events: readonly CombatFeedback[], time: number): WorldItem[] {
         if (this.battle !== battle) { this.battle = battle; this.impacts = []; }
         const charge = battle?.outcome ? undefined : battle?.laotaner ?? undefined;
-        if (this.charge !== charge) { this.charge = charge; this.walk.reset(); }
         this.units.forEach(({ root }) => root.visible = false);
         for (const dust of this.dustNodes) dust.clear();
         if (this.rally) this.rally.visible = false;
@@ -86,12 +80,9 @@ export class LaotanerVisuals {
             const { root, body, shadow } = this.units[runner.index];
             const at = projectBattlePoint(layout, runner.position), scale = battleActorScale(layout, runner.position.y);
             const model = (runner.index + Math.floor(runner.index / LAOTANER.lanes.length)) % 2 ? "red" : "blue";
-            const clipId = this.art.walk(model, "UP").clip, clip = this.art.animation(clipId);
-            const width = this.art.widthForVisibleHeight(clip.restFrame, WORLD_ART.villageActor.standingHeight * LOOK.heightScale);
+            const frame = model === "blue" ? "hd_blue_up_idle" : "hd_red_up_idle";
+            const width = this.art.widthForVisibleHeight(frame, WORLD_ART.villageActor.standingHeight * LOOK.heightScale);
             const elapsed = (tick + 1 - runner.start) * RULE.step / battle.normalPace;
-            const distance = battle.road.length - runner.progress;
-            const frame = this.walk.frameAt(root.name, { ...at, direction: "UP", walking: true,
-                travel: { distance, cycleDistance: width * clip.stridePixels / clip.canvas.w } }, clipId, width, layout, time);
             this.art.applyFrame(body, frame, width);
             body.pos(0, -LOOK.jumpHeight * Math.sin(Math.PI * Math.min(1, elapsed / LOOK.jumpSeconds)));
             paintActorShadow(shadow, this.art, frame, width, false, -body.y);

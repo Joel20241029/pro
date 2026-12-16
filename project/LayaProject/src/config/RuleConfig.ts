@@ -1,7 +1,7 @@
 import { BATTLE_BALANCE } from "./BattleBalanceConfig";
 
-/** v23 启用尔币和制衣厂。v22 交易经过校验后在读档入口转换。 */
-export const CONFIG_VERSION = 23;
+/** v24 从开村起使用分龄人口、独立待领收益和自动塔。旧玩法不能混用。 */
+export const CONFIG_VERSION = 24;
 /** 城门容量、历史夜和旧档校验沿用已有成长；下一次建设按战斗经济配置报价。 */
 export const GROWTH = {
     powerLinear: .45, powerQuadratic: .05, enemyStartDay: 12, enemyLevelNights: 32,
@@ -10,17 +10,9 @@ export const GROWTH = {
 } as const;
 /** 民居只提升居住容量，等级与住房上限同步。 */
 export const RESIDENTIAL = {
-    lastBedLevel: 100, initialCapacity: 8, capacityPerLevel: 1,
-    coinsBase: 35, coinsPerLevel: 10, coinsQuadratic: .5
-} as const;
-/** 电子厂的正式名称，建设、引导和管理面板共用。 */
-export const FACTORY_NAME = "曙光里电子厂";
-/** 电子厂按胜利结算。旧前台批次、时长和额度仅供 v23 兼容校验。 */
-export const SEWING = {
-    batchMs: 30_000, maxBatches: 3, baseSlots: 6, slotsPerUpgrade: 2,
-    nightUpgradeLevels: 2, craftyBonus: 1,
-    dayReference: 42, dayReferenceStep: 3, dayCapBaseRatio: .5,
-    dayCapMaxRatio: .65, dayCapPerUpgrade: 3
+    initialCapacity: 8, capacityPerLevel: 1,
+    // 首次扩建 35，以后每次加 2，控制后期扩建的回本时间。
+    coinsBase: 35, coinsPerLevel: 2
 } as const;
 /** 胜利收益在开战时保存，本表用于尚未开打的下一夜。 */
 export const WIN_REWARD = BATTLE_BALANCE.economy.reward;
@@ -30,18 +22,19 @@ export const NIGHT_VICTORY_GRADES = [
     { stars: 2, minGatePercent: 50, multiplier: 1.25 },
     { stars: 1, minGatePercent: 0, multiplier: 1 }
 ] as const;
-/** 已确认的柔性人口平衡：出生最多偏置25个百分点、旅人35个百分点；不使用固定交替性别。
- * 旅人保留第5天起每4夜的来访时点，成年性别断档可提前；所有来访至少间隔3次成功守夜。
- * 两种人口都为空时为50%，计数排除老人。调整会影响后续出生/旅人，不重抽已经生成的人。
- */
-export const POPULATION = { birthBias: .25, travelerBias: .35, firstTravelerDay: 5, travelerPeriod: 4, travelerMinNights: 3 } as const;
+/** 村民改版的胜利结算参数。所有人消耗生活费，只有劳动力产出，余款不计入战斗倍率。 */
+export const POPULATION = {
+    earn: 4, upkeep: 1,
+    // 两名劳动力自动配成一对，每胜累积一份。达到阈值 4 后按空床出生，仅余数留到下一夜。
+    pairSize: 2, birthThreshold: 4,
+    // 沿用六名初始村民各自剩余的劳作期，错峰退休；影响前十二夜的人口更替。
+    founderWorkLeft: [4, 6, 8, 10, 12, 12]
+} as const;
 export const RULE = {
-    // 真实人口安全上界由住宅最终容量推导；地图绘制人数另由表现配置控制。
-    populationCap: RESIDENTIAL.initialCapacity + (RESIDENTIAL.lastBedLevel - 1) * RESIDENTIAL.capacityPerLevel,
-    // 开局够建第三座塔并升一次塔身，迎接孩子沿用原冷却与成长周期。
+    // 开村资金和门耐久沿用现有难度。
     initialCoins: 90, gateMax: 200, repairCost: BATTLE_BALANCE.economy.repair.first,
-    birthCost: 18, birthCooldown: 4, growNights: 2, adultNights: 12,
-    elderNights: 3, retirementNoticeNights: 2,
+    // 幼年、劳作、养老各需守住的夜数。三段长度共同决定存档中的年龄数组布局。
+    growNights: 2, adultNights: 12, elderNights: 3,
     // 开局沿用固定最高档，敌人强度按连续守夜波数增长。
     maxTier: 3,
     // 旧夜在前台每秒推进 3 个逻辑秒。历史排怪、效果和设备记录仍以它为基准。
@@ -56,7 +49,7 @@ export const RULE = {
     planCap: 288,
     // 攻速和增伤战技持续 18 个战斗秒（360 步×0.05 秒）。每夜施放与冷却规则见 TacticConfig。
     bellTicks: 360,
-    // 沿用原警钟攻速+50%；战斗与说明共用，乘在驻塔天赋加成之后，再计扰阵减益（旧夜重演另保留缺粮）。
+    // 沿用原警钟攻速+50%；战斗与说明共用，再计扰阵减益。
     bellSpeedMultiplier: 1.5,
     slowTicks: 30, hungerSpeed: .7, disruptSpeed: .8,
     spawnTicks: 480, summonTicks: [120, 240], effectCap: 32

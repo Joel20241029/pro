@@ -5,7 +5,7 @@ import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation"
 import { enemyPoint, type RoadPoint } from "../game/BattleRoad";
 import type { GameLayout } from "./GameLayout";
 import { heroAttachedScale } from "./HeroWorldAppearance";
-import type { WalkDirection } from "./VillagerAppearance";
+import type { WalkDirection } from "./WalkDirection";
 import type { WorldItem } from "./WorldInteraction";
 
 type Impact = {

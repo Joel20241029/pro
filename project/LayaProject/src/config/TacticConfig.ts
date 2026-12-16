@@ -8,7 +8,7 @@ const SINGLE_USE_COOLDOWN = 7;
 /** 额外槽按次序购买；解锁后增加可携带的战技。 */
 export const TACTIC_SLOTS = [{ unlockWaves: 15, coins: 105 }, { unlockWaves: 35, coins: 210 }] as const;
 
-/** 村庄战技与村民天赋分离；目录只登记已实现的效果。
+/** 村庄战技目录只登记已实现的效果。
  * 波数是当前村庄成功防守数，尔币为一次学习费用。
  * 持续时间使用固定战斗步，暂停与倍速由原战斗时钟管理；更改效果需重新调平。
  */
@@ -97,8 +97,8 @@ const tacticLearning = [
 ] as const;
 export const TACTICS: readonly TacticDefinition[] = [{
     id: DEFAULT_TACTIC, name: "全塔加班", icon: "icon_stone", order: 0,
-    summary: `守塔人加个班 · 全塔攻速 +50%，持续 ${ATTACK_BOOST_SECONDS} 秒`,
-    lore: "从前下工铃和加班铃用的是同一口钟。守塔人听见铃声，刚把凳子搬来坐下，楼下又喊了一声「再打一轮！」",
+    summary: `炮塔自动加班 · 全塔攻速 +50%，持续 ${ATTACK_BOOST_SECONDS} 秒`,
+    lore: "从前下工铃和加班铃用的是同一口钟。炮塔一听见铃响，刚歇下来的齿轮又咔哒咔哒转了起来。",
     ...tacticLearning[0],
     effect: "ATTACK_SPEED", ticks: RULE.bellTicks, cooldownSeconds: 18, multiplier: RULE.bellSpeedMultiplier
 }, {
@@ -117,7 +117,7 @@ export const TACTICS: readonly TacticDefinition[] = [{
 }, {
     id: SPLIT_TACTIC, name: "一炮管三家", icon: "icon_arrow", order: 3,
     summary: `一轮照顾三家 · 全塔齐射 3 个目标，持续 ${secondsAtBattlePace(SPLIT_SECONDS)} 秒`,
-    lore: "村里送喜饼讲究见者有份。这规矩传到守塔人耳朵里，那次三拨怪物都挨了一发。他回去还特地在账本上记了个「均分」。",
+    lore: "村里送喜饼讲究见者有份。炮塔也学会了这规矩，三只怪物同时上门，一只分到一发。",
     ...tacticLearning[3],
     // 保持每轮三目标及各塔原攻速。
     effect: "MULTI_TARGET", ticks: SPLIT_SECONDS / RULE.step, cooldownSeconds: 19, targets: 3
@@ -141,8 +141,8 @@ export const TACTICS: readonly TacticDefinition[] = [{
     effect: "DRAGON_POISON", ticks: DRAGON_POISON.seconds * DRAGON_POISON.intervalTicks, cooldownSeconds: SINGLE_USE_COOLDOWN, usesPerNight: 1
 }, {
     id: LAOTANER_TACTIC, name: "召唤老坛儿", icon: "hd_blue_up_idle", order: 7,
-    summary: `召唤 ${LAOTANER.groups * LAOTANER.lanes.length} 位村民冲撞。每撞一次，普通怪扣 ${LAOTANER.ordinaryPercent}%、首领扣 ${LAOTANER.bossPercent}% 最大生命，同一目标最多被撞 ${LAOTANER.targetLimit} 次。`,
-    lore: "村口一声招呼，几排下了工的老坛儿齐齐背过身，沿友谊路就冲了出去。",
+    summary: `召唤 ${LAOTANER.groups * LAOTANER.lanes.length} 位队员冲撞。每撞一次，普通怪扣 ${LAOTANER.ordinaryPercent}%、首领扣 ${LAOTANER.bossPercent}% 最大生命，同一目标最多被撞 ${LAOTANER.targetLimit} 次。`,
+    lore: "村口一声招呼，几排老坛儿队员齐齐背过身，沿友谊路就冲了出去。",
     unlockWaves: LAOTANER.unlockWaves, coins: 0,
     effect: "LAOTANER_CHARGE", ticks: laotanerChargeTicks(STRAIGHT_ROAD.wallY - SPREAD_STRAIGHT_ENTRY_Y), cooldownSeconds: LAOTANER.cooldownSeconds
 }, {
@@ -197,7 +197,7 @@ const BALANCED_TACTICS: readonly TacticDefinition[] = TACTICS.map((skill): Tacti
     switch (price.effect) {
         case "ATTACK_SPEED":
             return { ...price, multiplier: overtime.multiplier, ticks: overtime.seconds / RULE.step, cooldownSeconds: overtime.cooldown,
-                summary: `守塔人加个班 · 全塔攻速 +${Math.round((overtime.multiplier - 1) * 100)}%，持续 ${secondsAtBattlePace(overtime.seconds)} 秒` };
+                summary: `炮塔自动加班 · 全塔攻速 +${Math.round((overtime.multiplier - 1) * 100)}%，持续 ${secondsAtBattlePace(overtime.seconds)} 秒` };
         case "ATTACK_DAMAGE":
             return { ...price, multiplier: rage.multiplier, ticks: rage.seconds / RULE.step, cooldownSeconds: rage.cooldown,
                 summary: `全塔都上火 · 全塔伤害 +${Math.round((rage.multiplier - 1) * 100)}%，持续 ${secondsAtBattlePace(rage.seconds)} 秒` };

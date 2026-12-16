@@ -5,13 +5,13 @@ const { ROAD_PROFILE } = require(path.join(compiled, 'config/RoadGeometry.js'));
 const { GameLayout } = require(path.join(compiled, 'view/GameLayout.js'));
 const { HUD, LAYOUT } = require(path.join(compiled, 'view/config/HudConfig.js'));
 const { layoutVillage, VillageNavigation, towerLaunch, TOWER_VIEW, MOTION, distance } = require(path.join(compiled, 'view/VillageScene.js'));
-const { VillagerMotion } = require(path.join(compiled, 'view/VillagerMotion.js'));
+const { HeroStroll } = require(path.join(compiled, 'view/HeroStroll.js'));
 const { ProjectileMotion, PROJECTILE_STYLE } = require(path.join(compiled, 'view/ProjectileMotion.js'));
 const { RULE } = require(path.join(compiled, 'config/RuleConfig.js'));
 const { createGame, applyCommand } = require(path.join(compiled, 'game/VillageRules.js'));
 const { BattleSimulation } = require(path.join(compiled, 'game/BattleSimulation.js'));
 const { shoulderRoad } = require(path.join(compiled, 'game/BattleRoad.js'));
-const { FACTORY_PROP, HERO_COMMITTEE_PROP, HOUSE_PROP, FACTORY_YARD, GARDEN, RESIDENT_ART_SCALE } =
+const { GARDEN } =
     require(path.join(compiled, 'view/config/VillageSceneConfig.js'));
 const profiles = [
     ['small 16:9', 320, 568, 20, 568, 24, 56], ['plus 16:9', 414, 736, 20, 736, 24, 56],
@@ -40,46 +40,33 @@ for(const profile of profiles) test(`${profile[0]}: safe controls, expanded vill
     near(l.worldY(LAYOUT.referenceGate + LAYOUT.referenceVillageHeight),l.footerTop);
     for(const row of HUD.night.rows) assert(l.footerTop + row.y + row.size < l.safeBottom);
     assert(l.footerTop-l.gateY>=260);
-    const adultCanvas = l.personScale * 56 * RESIDENT_ART_SCALE;
-    assert(adultCanvas >= 108.36 - 1e-6 && adultCanvas <= 113.4 + 1e-6);
     assert(l.safeBottom-l.safeTop>=860, 'full panel must fit safe region');
-    assert(!scene.props.some(p=>p.id===HOUSE_PROP || p.id===HERO_COMMITTEE_PROP));
+    assert.deepEqual(scene.props.filter(p=>p.id.startsWith('building:')).map(p=>p.id), ['building:gate']);
     assert(!scene.props.some(p => p.id === 'building:hearth'));
     const yardY = l.worldY(964);
-    assert(nav.clear({ x: 330, y: yardY }, { x: 390, y: yardY }), 'villagers can cross the former hearth site');
+    assert(nav.clear({ x: 330, y: yardY }, { x: 390, y: yardY }), 'heroes can cross the former hearth site');
     const building = id => scene.props.find(p => p.id === id);
     assert(!building('building:patrol'));
-    const patrol=scene.legacyBooth, factory=building(FACTORY_PROP);
-    assert(factory.footprint.left>440);
-    assert(factory.y - FACTORY_YARD.height * factory.displayScale > l.gateY);
-    const [peach, patch] = scene.yardDecor;
-    assert.deepEqual([peach.frame,patch.frame], [GARDEN.peach.frame,GARDEN.patch.frame]);
-    for (const part of scene.yardDecor) assert(part.y<l.footerTop && part.y>l.gateY);
-    assert(peach.x + peach.width*peach.displayScale/2 < GARDEN.pathLeft - 40);
+    const patrol=scene.legacyBooth;
+    assert.deepEqual(scene.yardDecor.map(p=>p.frame), GARDEN.pieces.map(p=>p.frame));
+    for (const part of scene.yardDecor) {
+        const half=part.width * part.displayScale / 2;
+        assert(part.y < l.footerTop && part.y - part.height * part.displayScale > l.gateY, part.id);
+        assert(part.west ? part.x + half <= GARDEN.pathLeft : part.x - half >= GARDEN.pathRight, part.id);
+    }
     const { PATROL } = require(path.join(compiled, 'config/PatrolConfig.js'));
     near(patrol.x, PATROL.spin.house.x); near(patrol.y, l.worldY(PATROL.spin.house.y));
-    assert(scene.stops.nightRest.every(at => {
-        const y = l.referenceY(at.y);
-        return Math.abs(at.x - PATROL.spin.center.x) > PATROL.spin.shoulder + 34
-            || y < PATROL.spin.center.y - 42 || y > PATROL.spin.center.y + 38;
-    }), 'night residents stay clear of the pair and the pull area');
     const patrolBase={x:patrol.x,y:patrol.y};
     assert(nav.walkable(patrolBase));
-    for(const [key,stops] of Object.entries(scene.stops)) for(const p of stops) {
-        assert(nav.walkable(p),`${name}:${key} ${JSON.stringify(p)}`);
-        let at=scene.stops.homes[0];
-        for(const end of nav.route(at,p)) { assert(nav.clear(at,end)); at=end; }
-        near(distance(at,p),0);
-    }
-    near(scene.stops.factoryDoor[0].x, factory.x + FACTORY_YARD.doorOffsetX * factory.visualScale);
-    near(scene.stops.factoryDoor[0].y - factory.y, FACTORY_YARD.doorClearance);
+    assert(!nav.walkable({x:360, y:l.gateY}));
+    assert(!nav.clear({x:360, y:yardY},{x:360, y:l.gateY - 60}));
     assert.deepEqual(TOWER_VIEW.facing.slice(0, scene.pads.length), [1, -1, 1, -1, -1, 1], `${name}: three towers on each bank`);
     assert.equal(scene.pads.length, 6);
     assert(scene.pads[0].y < scene.pads[3].y && scene.pads[3].y < scene.pads[2].y && scene.pads[2].y < scene.pads[4].y);
     assert(scene.pads[1].y < scene.pads[3].y);
     const gateHealthTop = l.gateY + HUD.gate.barTop - HUD.gate.height - 5;
-    const sixthTowerLabelBottom = scene.pads[5].y + HUD.tower.top + HUD.tower.occupiedHeight;
-    assert(sixthTowerLabelBottom < gateHealthTop, `${name}: 塔位六连同驻守标签应在城门血量上方`);
+    const sixthTowerLabelBottom = scene.pads[5].y + HUD.tower.top + HUD.tower.plateHeight;
+    assert(sixthTowerLabelBottom < gateHealthTop, `${name}: 塔位六连同弹种铭牌应在城门血量上方`);
     for (const [i, pad] of scene.pads.entries()) {
         const { footprint } = scene.props.find(p => p.id === `tower:${i}`);
         const road = ROAD_PROFILE.filter(([y]) => y >= l.referenceY(footprint.top) - 4 && y <= l.referenceY(footprint.bottom) + 4);
@@ -97,82 +84,34 @@ for(const profile of profiles) test(`${profile[0]}: safe controls, expanded vill
         near(tower.y,scene.pads[i].y+(TOWER_VIEW.top+TOWER_VIEW.size*15/16)*scene.towerScale);
         near(start.y,scene.pads[i].y+TOWER_VIEW.top+TOWER_VIEW.muzzle.y*TOWER_VIEW.size/128);
     }
-    const state=createGame(7); state.people.forEach(p=>p.job='WAITING');
-    while(state.people.length<20) state.people.push({...state.people[state.people.length%6],id:`1:${state.people.length+1}`});
-    state.people.slice(0,6).forEach(p=>p.job='SEWING');
-    const before=JSON.stringify(state), motion=new VillagerMotion(nav,scene.stops);
-    motion.sync(state,state.towers);
-    for(let i=0;i<2400;i++) { motion.update(.05); for(const p of motion.visiblePeople) assert(nav.walkable(motion.get(p.id))); }
-    assert.equal(JSON.stringify(state),before);
 });
-test('straight village has a clear approach to the door and all stations stay reachable at each screen ratio', () => {
+test('all sixteen heroes continue to stroll inside the garden after resizing', () => {
+    const {centeredSixTowerRoad} = require(path.join(compiled,'game/BattleRoad.js'));
+    const group = Array.from({length: 16},()=>new HeroStroll([{x:355,y:982},{x:272,y:900}]));
+    let old;
     for (const profile of profiles) {
-        const viewport=layout(profile), old=layoutVillage(viewport), scene=layoutVillage(viewport, shoulderRoad);
-        const nav=new VillageNavigation(scene.props, scene.landscape, scene.bounds);
-        const structure=(layout,id)=>layout.props.find(p=>p.id===id);
-        assert(!structure(scene,HOUSE_PROP) && !structure(scene,HERO_COMMITTEE_PROP));
-        assert.deepEqual(old.stops.factoryDoor,scene.stops.factoryDoor);
-        for (const at of [...scene.stops.waiting,...scene.stops.rest,...scene.stops.homes]) {
-            assert(at.x>=GARDEN.pathLeft && at.x<=GARDEN.pathRight);
+        const screen = layout(profile);
+        screen.battlePerspective = true;
+        const scene = layoutVillage(screen, centeredSixTowerRoad);
+        const nav = new VillageNavigation(scene.props, scene.landscape, scene.bounds);
+        for (const hero of group) {
+            if (old) hero.relayout(old,screen,nav);
+            hero.settle(screen,nav,group);
         }
-        const factory=structure(scene,FACTORY_PROP), door=scene.stops.factoryDoor[0];
-        near(door.x,factory.x+FACTORY_YARD.doorOffsetX*factory.visualScale);
-        near(door.y,factory.y+FACTORY_YARD.doorClearance);
-        assert.equal(scene.landscape.length,5, 'four outdoor obstacles plus the back of the workshop');
-        const route=nav.route(scene.stops.residenceDoor[0],door);
-        assert(route.length>=2);
-        assert(route.at(-2).x<factory.footprint.left && route.at(-2).y>factory.y);
-        const center=scene.stops.rest[0];
-        for (const [key,stops] of Object.entries(scene.stops)) {
-            for (const point of stops) {
-                assert(nav.walkable(point), `${profile[0]}:${key} ${JSON.stringify(point)}`);
-                near(distance(nav.route(center,point).at(-1),point),0);
-            }
+        old = screen;
+        const moved = new Set();
+        const start = group.map(hero=>({...hero.position(screen)}));
+        for (let i=0;i<550;i++) for(const hero of group) {
+            hero.settle(screen,nav,group);
+            hero.advance(.1,screen,nav,group);
+            const p = hero.position(screen);
+            assert(nav.walkable(p),profile[0]);
+            assert(p.y > screen.gateY, profile[0]);
+            assert(p.x >= GARDEN.pathLeft && p.x <= GARDEN.pathRight);
+            if (distance(start[group.indexOf(hero)], p) > 10) moved.add(hero);
         }
-        const state=createGame(7);
-        while(state.people.length<20)state.people.push({...state.people[state.people.length%6],id:`1:${state.people.length+1}`});
-        for (const workers of [0,6,12,20]) {
-            state.people.forEach((person,index)=>person.job=index<workers?'SEWING':'WAITING');
-            const draw=new VillagerMotion(nav,scene.stops);
-            const before=JSON.stringify(state);
-            draw.sync(state,state.towers);
-            for(let frame=0;frame<300;frame++) {
-                draw.update(.05);
-                for(const person of draw.visiblePeople) assert(nav.walkable(draw.get(person.id)));
-            }
-            assert.equal(JSON.stringify(state),before);
-        }
+        assert.equal(moved.size, group.length, profile[0]);
     }
-});
-test('idle villagers visit several points on short screens and resume after resizing', () => {
-    const { spreadStraightRoad } = require(path.join(compiled, 'game/BattleRoad.js'));
-    const small = layout(profiles[0]), long = layout(profiles[9]);
-    const stage = screen => {
-        const scene = layoutVillage(screen, spreadStraightRoad);
-        return { scene, nav: new VillageNavigation(scene.props, scene.landscape, scene.bounds) };
-    };
-    const first = stage(small), next = stage(long);
-    const s = createGame(73), idle = s.people.slice(0, 3);
-    for (const person of idle) person.job = 'WAITING';
-    const snapshot = JSON.stringify(s);
-    const motion = new VillagerMotion(first.nav, first.scene.stops);
-    const visits = new Map(idle.map(person => [person.id, new Set()]));
-    motion.sync(s, s.towers);
-    for (let frame = 0; frame < 2200; frame++) {
-        if (frame === 900) {
-            motion.relayout(next.nav, next.scene.stops, p => ({ x: p.x, y: long.worldY(small.referenceY(p.y)) }));
-            motion.sync(s, s.towers);
-        }
-        motion.update(.05);
-        for (const person of idle) {
-            const pose = motion.get(person.id);
-            assert((frame < 900 ? first.nav : next.nav).walkable(pose));
-            if (!pose.walking) visits.get(person.id).add(pose.x);
-        }
-    }
-    assert(idle.length > 0);
-    for (const stops of visits.values()) assert(stops.size >= 3);
-    assert.equal(JSON.stringify(s), snapshot);
 });
 
 test('old patrol departure uses the preserved garden coordinates and rejoins unshifted gathering coordinates', () => {
@@ -201,7 +140,7 @@ test('missing safeArea uses reported status bar; screenTop removes already exclu
     const wide = new GameLayout({windowWidth:320,windowHeight:568,statusBarHeight:20}, {left:187,right:310,width:123,height:32,top:24,bottom:56});
     near(wide.resourcesY,56*720/320+HUD.top.menuGap);
 });
-test('iPhone 12 window without screenTop keeps layout, village stops and controls inside the visible window', () => {
+test('iPhone 12 window without screenTop keeps layout, garden decor and controls inside the visible window', () => {
     const menu={top:51,bottom:83,left:292,right:380,width:88,height:32};
     for(const safeArea of [{top:47,bottom:810,left:0,right:390},undefined]) {
         const metrics={windowWidth:390,windowHeight:844,statusBarHeight:47,safeArea};
@@ -211,38 +150,12 @@ test('iPhone 12 window without screenTop keeps layout, village stops and control
         assert.deepEqual(l,new GameLayout({...metrics,screenTop:0},menu));
         assert(l.rightControlsY>=menu.bottom*720/390-1e-6); near(l.footerTop+LAYOUT.footerHeight,l.safeBottom);
         const {scene,nav}=sceneAt(l);
-        for(const [key,stops] of Object.entries(scene.stops)) for(const point of stops) {
-            assert(Number.isFinite(point.x) && Number.isFinite(point.y),`invalid ${key} stop`);
-            assert(nav.walkable(point),`${key} stop must remain walkable`);
-            assert(point.y>=0 && point.y<=l.height,`${key} stop must remain visible`);
+        for (const point of scene.yardDecor) {
+            assert(Number.isFinite(point.x) && Number.isFinite(point.y),point.id);
+            assert(point.y >= 0 && point.y <= l.height,point.id);
         }
+        assert(!nav.walkable({x: 360, y: l.gateY}));
     }
-});
-test('resizing during a ceremony preserves its timer, partner positions, live battle and save data', () => {
-    let current=layout(profiles[4]), data=sceneAt(current);
-    const s=createGame(17), m=new VillagerMotion(data.nav,data.scene.stops);
-    s.people.slice(4,6).forEach(p=>p.job='WAITING'); m.sync(s,s.towers);
-    applyCommand(s,{type:'FAMILY',a:s.people[4].id,b:s.people[5].id}); m.sync(s,s.towers);
-    for(let i=0;i<3000 && m.get(s.people[4].id).heartElapsed===null;i++) m.update(.05);
-    assert.notEqual(m.get(s.people[4].id).heartElapsed,null); m.update(.1);
-    const heart=m.get(s.people[4].id).heartElapsed, state=JSON.stringify(s);
-    for(const profile of [profiles[0],profiles[9],profiles[4]]) {
-        const next=layout(profile), fresh=sceneAt(next);
-        m.relayout(fresh.nav,fresh.scene.stops,p=>({x:p.x,y:next.worldY(current.referenceY(p.y))}));
-        near(m.get(s.people[4].id).heartElapsed,heart);
-        for(const p of m.visiblePeople) assert(fresh.nav.walkable(m.get(p.id)));
-        near(distance(m.get(s.people[4].id),fresh.scene.stops.wedding[0]),0);
-        current=next; data=fresh;
-    }
-    assert.equal(JSON.stringify(s),state); for(let i=0;i<100;i++)m.update(.05);
-    assert.equal(m.get(s.people[4].id).heartElapsed,null);
-    applyCommand(s,{type:'NIGHT'}); const battle=new BattleSimulation(s); m.sync(s,battle.base.towers);
-    for(let i=0;i<40;i++)m.update(.05);
-    const live=JSON.stringify(battle), before=JSON.stringify(s), next=layout(profiles[0]), fresh=sceneAt(next);
-    m.relayout(fresh.nav,fresh.scene.stops,p=>({x:p.x,y:next.worldY(current.referenceY(p.y))}));
-    for(let i=0;i<2500;i++) {m.update(.05);for(const p of s.people)assert(fresh.nav.walkable(m.get(p.id)));}
-    for(const t of battle.base.towers)if(t.operator)assert(m.get(t.operator).insideTower);
-    assert.equal(JSON.stringify(battle),live);assert.equal(JSON.stringify(s),before);
 });
 test('projectiles use resized muzzle and enemy body, preserve age and leave exact battle results untouched', () => {
     const s=createGame(7);applyCommand(s,{type:'NIGHT'}); const b=new BattleSimulation(s), m=new ProjectileMotion();
@@ -270,31 +183,18 @@ test('in-flight native muzzle offset survives recoil and paused screen resize', 
     m.update(b,after,next.pads,()=>{throw new Error('paused resize must not resample recoil');});
     assert.equal(calls,1);assert.equal(b.tick,age);near(p.from.x,next.pads[0].x+offset.x);near(p.from.y,next.pads[0].y+offset.y);
 });
-test('crowded villages keep babies stationary across layout changes', () => {
-    const s=createGame(11);
-    while(s.people.length<20){const i=s.people.length;s.people.push({...s.people[0],id:`1:${i+1}`,adult:false,growth:0,job:'WAITING'});}
-    let current=layout(profiles[0]),data=sceneAt(current),m=new VillagerMotion(data.nav,data.scene.stops);m.sync(s,s.towers);
-    for(const profile of [profiles[9],profiles[4],profiles[0]]) {
-        const next=layout(profile),fresh=sceneAt(next);
-        m.relayout(fresh.nav,fresh.scene.stops,p=>({x:p.x,y:next.worldY(current.referenceY(p.y))}));
-        const babies=s.people.filter(p=>!p.adult).map(p=>({...m.get(p.id)}));
-        for(let i=0;i<1500;i++){m.update(.05);for(const p of m.visiblePeople)assert(fresh.nav.walkable(m.get(p.id)));}
-        babies.forEach(p=>near(distance(p,m.get(p.id)),0));
-        current=next;
-    }
-});
 test('layout resize without screenTop preserves the visible popup and updates the open-data touch viewport without authorization', () => {
     global.Laya={Sprite:class{},OpenDataContextView:class{},Texture2D:class{}};
     const {GameView}=require(path.join(compiled,'view/GameView.js'));
     const {GamePanels}=require(path.join(compiled,'view/GamePanels.js'));
     const {VillageWorld}=require(path.join(compiled,'view/VillageWorld.js'));
-    const old=layout(profiles[4]),data=sceneAt(old),game=createGame(7),motion=new VillagerMotion(data.nav,data.scene.stops);motion.sync(game,game.towers);
+    const old=layout(profiles[4]),data=sceneAt(old),game=createGame(7);
     let viewportUpdates=0,refreshes=0,clears=0; const ranking={updateViewPort(){viewportUpdates++;}};
     const box={width:668,height:860,y:0,pos(x,y){this.x=x;this.y=y;},scale(){},getChildByName(name){assert.equal(name,'FriendRankingCanvas');return ranking;}};
     const overlay={numChildren:1,graphics:{clear(){clears++;},drawRect(){}},size(){},getChildAt(){return box;}};
     const view=Object.create(GameView.prototype), w={windowWidth:360,windowHeight:880,statusBarHeight:28,safeArea:{top:28,bottom:856,left:0,right:360}}, menu={width:88,height:32,top:32,bottom:64,left:262,right:350};
     view.finalImpactInput = { hitArea: {} };
-    const village=Object.create(VillageWorld.prototype); Object.assign(village,{layout:old,scene:data.scene,motion,yardDecor:[],walkers:[{stroll:{relayout(){}}}],heroVisuals:{stroll:{relayout(){}}},deliveryVisuals:{stroll:{relayout(){}}},songLeiVisuals:{stroll:{relayout(){}}}, zhaoVisuals:{stroll:{relayout(){}}}, ernanVisuals:{stroll:{relayout(){}}}, zhaiyiVisuals:{stroll:{relayout(){}}}, erbaiVisuals:{stroll:{relayout(){}}}, xuchaoVisuals:{stroll:{relayout(){}}}, longlongVisuals:{stroll:{relayout(){}}}, zhouboVisuals:{stroll:{relayout(){}}}, mingboVisuals:{stroll:{relayout(){}}},maguochengVisuals:{stroll:{relayout(){}}}, caodazhuangVisuals:{stroll:{relayout(){}}}, mengzhaoyiVisuals:{stroll:{relayout(){}}},handaVisuals:{stroll:{relayout(){}}},props:data.scene.props.map(p=>({...p,node:{pos(){},getChildByName(){return null;}}}))});
+    const village=Object.create(VillageWorld.prototype); Object.assign(village,{layout:old,scene:data.scene,yardDecor:[],walkers:[{stroll:{relayout(){}}}],heroVisuals:{stroll:{relayout(){}}},deliveryVisuals:{stroll:{relayout(){}}},songLeiVisuals:{stroll:{relayout(){}}}, zhaoVisuals:{stroll:{relayout(){}}}, ernanVisuals:{stroll:{relayout(){}}}, zhaiyiVisuals:{stroll:{relayout(){}}}, erbaiVisuals:{stroll:{relayout(){}}}, xuchaoVisuals:{stroll:{relayout(){}}}, longlongVisuals:{stroll:{relayout(){}}}, zhouboVisuals:{stroll:{relayout(){}}}, mingboVisuals:{stroll:{relayout(){}}},maguochengVisuals:{stroll:{relayout(){}}}, caodazhuangVisuals:{stroll:{relayout(){}}}, mengzhaoyiVisuals:{stroll:{relayout(){}}},handaVisuals:{stroll:{relayout(){}}},props:data.scene.props.map(p=>({...p,node:{pos(){},getChildByName(){return null;}}}))});
     const panels=new GamePanels(game,{}, {}, {},overlay,old,()=>{},{});
     Object.assign(view,{layout:old,village,panels,platform:{window:w,menu},root:{size(){}},overlay,tip:{pos(){}},refresh(preserve){assert.equal(preserve,true);refreshes++;}});
     const before=JSON.stringify(game);view.resize();assert.equal(view.overlay,overlay);assert.equal(view.overlay.getChildAt(0),box);assert.equal(viewportUpdates,1);

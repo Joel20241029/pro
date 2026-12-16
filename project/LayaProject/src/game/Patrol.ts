@@ -3,8 +3,8 @@ import { RULE } from "../config/RuleConfig";
 import { ENEMIES } from "../config/EnemyConfig";
 import { roadFor, type BattleRoad, type EnemyRoadStep, type RoadPoint } from "./BattleRoad";
 import { GameState } from "./GameState";
-import { patrolCaptain, patrolSpinStats, patrolStats } from "./PatrolRules";
-import { PatrolRapid, patrolReloadSeconds } from "./PatrolRapid";
+import { patrolSpinStats, patrolStats } from "./PatrolRules";
+import { PatrolRapid, patrolRapidNumbers } from "./PatrolRapid";
 import { PatrolSpin } from "./PatrolSpin";
 import type { Enemy } from "./BattleSimulation";
 
@@ -36,12 +36,11 @@ export class Patrol {
 
     constructor(state: GameState, private readonly road: BattleRoad = roadFor(state.night?.roadVersion)) {
         this.squad = state.night?.patrolSquad === true;
-        const captain = patrolCaptain(state);
         const rapid = state.night?.patrolMode === PATROL_MODE.rapid;
         const rhythm = state.wave?.rhythm;
-        this.stats = state.night?.patrolSpin || rapid ? patrolSpinStats(state.patrol.level, captain, state.night?.patrolRation, rhythm, state.night?.patrolSkillStars)
-            : patrolStats(state.patrol.level, captain, this.squad, rhythm);
-        this.rapid = rapid ? new PatrolRapid(this.stats.damage, state.patrol.level, patrolReloadSeconds(captain, rhythm), rhythm) : null;
+        this.stats = state.night?.patrolSpin || rapid ? patrolSpinStats(state.patrol.level, state.night?.patrolRation, rhythm, state.night?.patrolSkillStars)
+            : patrolStats(state.patrol.level, this.squad, rhythm);
+        this.rapid = rapid ? new PatrolRapid(this.stats.damage, state.patrol.level, patrolRapidNumbers(rhythm).reloadSeconds, rhythm) : null;
         this.spin = state.night?.patrolSpin ? new PatrolSpin(this.stats, state.night.patrolWideImpact, rhythm,
             isPatrolSpinEntry(state.night.patrolSpinEntry),
             state.night.patrolSpinEntry === PATROL_SPIN_SOLO,

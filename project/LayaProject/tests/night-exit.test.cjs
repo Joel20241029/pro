@@ -6,18 +6,20 @@ const { SaveStore } = read('storage/SaveStore');
 const { createGame, applyCommand } = read('game/VillageRules');
 const { clone } = read('game/GameState');
 const { generateWave } = read('game/WaveGenerator');
-const { WAVE_RHYTHM } = read('config/DefenseConfig');
+const { prepareTestOpening } = read('game/TestTools');
+const { heroAttackAt } = read('game/HeroTeam');
 const { HERO } = read('config/HeroConfig');
 
 const date = '2026-11-25';
 function village(completed = 6) {
     const s = createGame(42);
+    prepareTestOpening(s);
     s.completed = s.legacy.bestNight = completed;
     s.day = completed + 1;
     s.wave = generateWave(s);
     s.coins = 199;
     s.gate = 150;
-    s.dailyTasks = { date, tasks: [{ kind: 'sewCoins', goal: 8, progress: 0, reward: 'gate_kit', claimed: false }] };
+    s.dailyTasks = { date, tasks: [{ kind: 'houseBuild', goal: 1, progress: 0, reward: 'gate_kit', claimed: false }] };
     return s;
 }
 
@@ -90,48 +92,31 @@ test('a failed card upgrade preserves inventory and stars until retry, and night
     assert.equal(open().state.heroCards.living[id].stars, 2);
     game.command({ type: 'NIGHT' });
     const restored = open();
-    assert.equal(restored.battle.hero.damage, 24);
+    assert.equal(restored.battle.hero.damage, heroAttackAt(id, 2, restored.state.wave.rhythm));
     restored.pause('CHOICE');
     restored.abandonNight();
     assert.equal(open().state.heroCards.cards[id], 0);
     assert.equal(open().state.heroCards.living[id].stars, 2);
 });
 
-test('historic day or returned night keeps planned monsters and upgrades its wave without advancing RNG', () => {
-    const { waveDifficulty } = read('game/WaveDifficulty');
-    const { HERO_FIELD } = read('config/HeroTeamConfig');
-    for (const prior of [WAVE_RHYTHM.heroPressure, WAVE_RHYTHM.wallApproach, WAVE_RHYTHM.slowSiege,
-        WAVE_RHYTHM.sustainedCombat, WAVE_RHYTHM.highHealth, WAVE_RHYTHM.doubleHealth, WAVE_RHYTHM.increasedHealth]) {
-        const day = village();
-        delete day.heroCards;
-        delete day.selectedHeroes;
-        day.wave = generateWave(day, prior);
-        const keys = wave => wave.entries.map(({kind, appearanceSeed}) => ({kind, appearanceSeed}));
-        const assertUpgraded = state => {
-            assert.equal(state.wave.rhythm, WAVE_RHYTHM.rebalanced);
-            assert.deepEqual(keys(state.wave), keys(day.wave));
-            assert.equal(state.wave.entries.at(-1).tick, waveDifficulty(day.day, WAVE_RHYTHM.rebalanced).spawnTicks);
-            assert(state.wave.entries.at(-1).tick > day.wave.entries.at(-1).tick);
-            assert.deepEqual(state.rng, day.rng);
-        };
-        assertUpgraded(session(day).game.state);
-        const night = clone(day);
-        applyCommand(night, { type: 'NIGHT' });
-        if (prior === WAVE_RHYTHM.sustainedCombat) night.night.heroFieldRules = HERO_FIELD.stableRules;
-        delete night.night.heroMovementRules;
-        delete night.night.heroRepositionRules;
-        delete night.night.heroDecisionRules;
-        const { game, open } = session(night);
-        assert.deepEqual(game.state.wave, night.wave);
-        assert.equal(game.state.night.heroFieldRules, night.night.heroFieldRules);
-        game.pause('CHOICE');
-        game.abandonNight();
-        assertUpgraded(game.state);
-        assert.deepEqual(open().state, game.state);
-        game.command({ type: 'NIGHT' });
-        assert.equal(game.battle.base.wave.rhythm, WAVE_RHYTHM.rebalanced);
-        assert.equal(game.state.night.heroFieldRules, HERO_FIELD.skillTacticsRules);
-    }
+test('withdrawing and re-entering the current wave keeps the planned enemies, RNG and unclaimed labor balance', () => {
+    const day = village();
+    day.population.pending = 39;
+    day.population.credit = 2;
+    const { game, open } = session(day);
+    game.command({ type: 'NIGHT' });
+    const snapshot = clone(game.state.night);
+    const restored = open();
+    restored.pause('CHOICE');
+    restored.abandonNight();
+    const back = open();
+    assert.equal(back.state.phase, 'DAY');
+    assert.deepEqual(back.state.rng, day.rng);
+    assert.deepEqual(back.state.wave, day.wave);
+    assert.deepEqual(back.state.population, day.population);
+    back.command({ type: 'NIGHT' });
+    assert.deepEqual(back.state.night, snapshot);
+    assert.deepEqual(back.battle.base.wave, day.wave);
 });
 
 test('abandoning restores prepared items while retaining separately granted daily gifts', () => {
@@ -185,9 +170,8 @@ test('a cold-replayed coin night requires and retains an exact withdrawal snapsh
     assert.equal(restored.state.coins, seed.coins);
 });
 
-test('restarting replays the same night from tick zero and restores items and temporary tower changes', () => {
+test('restarting replays from tick zero with the original items, towers and labor snapshot', () => {
     const s = village(50);
-    applyCommand(s, { type: 'DRAW_CARDS', size: 1, starter: true, previousSerial: 0 });
     assert.equal(s.patrol.mode, 'spin');
     s.patrol.rationReady = s.patrol.radiusReady = true;
     const { game, open, failWrites } = session(s);
@@ -198,9 +182,7 @@ test('restarting replays the same night from tick zero and restores items and te
     game.update(.25);
     game.pause('USER');
     game.pause('CHOICE');
-    const tower = opening.towers.findIndex(t => t.operator);
-    assert(game.reassign(tower, null));
-    assert.equal(battle.operators[tower], null);
+    assert(opening.towers.some(t => t.kind));
     failWrites(true);
     game.abandonNight('RESTART', battle);
     const pending = game.saves.pending;
@@ -213,7 +195,8 @@ test('restarting replays the same night from tick zero and restores items and te
     assert.equal(game.battle.tick, 0);
     assert.deepEqual(game.state, opening);
     assert.deepEqual(open().state, opening);
-    assert.deepEqual(game.battle.operators, opening.towers.map(t => t.operator));
+    assert.deepEqual(game.battle.base.towers, opening.towers);
+    assert.deepEqual(game.state.night.labor, opening.night.labor);
     assert.equal(game.villageItems.backpack().items.gate_kit, 1);
     assert.equal(game.pauses.size, 0);
     game.pause('CHOICE');

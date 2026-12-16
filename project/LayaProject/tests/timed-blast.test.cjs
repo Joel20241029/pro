@@ -5,7 +5,6 @@ const { BLAST_TACTIC, DEFAULT_TACTIC, DRAGON_POISON_TACTIC, TIMED_BLAST, tacticC
 const { BattleSimulation } = read('game/BattleSimulation');
 const { enemyPoint, onBattleRoad, PATH_LENGTH } = read('game/BattleRoad');
 const { createGame, applyCommand } = read('game/VillageRules');
-const { isWorkingAdult } = read('game/GameState');
 const { tacticRevealed } = read('game/Tactics');
 const { GameSession } = read('game/GameSession');
 const { SaveStore } = read('storage/SaveStore');
@@ -31,7 +30,7 @@ function fight() {
     delete s.night.activeHero;
     const b = new BattleSimulation(s);
     b.base.wave.entries = [{ tick: 900, kind: 'enemy_raider', appearanceSeed: 3 }];
-    b.base.towers.forEach(t => t.operator = null);
+    b.base.towers.forEach(t => t.kind = null);
     return b;
 }
 
@@ -75,7 +74,6 @@ test('targeting can be cancelled and only a valid road click spends a cast', () 
     s.tactics.equipped = BLAST_TACTIC;
     const g = new GameSession(new SaveStore({ read: () => null, write() {} }));
     g.state = s;
-    assert(s.people.some(isWorkingAdult));
     applyCommand(s, { type: 'NIGHT' });
     g.battle = new BattleSimulation(s);
     assert(!g.placeBlast(castPoint));
