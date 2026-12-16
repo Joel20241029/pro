@@ -72,8 +72,7 @@ test('the house, committee and the spin footer have independent actionable red d
     s.heroCards.cards[id] = 2;
     assert(flags().committee, 'enough same-name cards for a star');
     s.heroCards.cards[id] = 0;
-    s.heroCards.tickets = 1;
-    assert(flags().committee, 'a regular invitation is ready');
+    assert(!flags().committee, 'no recruit or star action remains');
     s.patrol.skillCards.skills.spin.cards = 2;
     assert.deepEqual(buttons(), { upgrade: false, skillUpgrade: true });
     s.coins = 100;

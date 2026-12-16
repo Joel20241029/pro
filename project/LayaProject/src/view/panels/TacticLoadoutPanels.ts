@@ -102,7 +102,7 @@ export function drawTacticOverview(ctx: PanelContext, s: GameState, panel: Panel
                 paragraph(timing, C.muted, "TacticTiming");
             }
             if (section === 2) paragraph(skill.lore, C.ink, "TacticLore");
-        } else paragraph("在商城用通用彩蛋券抽到战技后，可在这里查看资料并装配。", C.muted, "TacticLockedHint");
+        } else paragraph("在商城抽到战技后，可在这里查看资料并装配。", C.muted, "TacticLockedHint");
         detailHeight = y + 5;
         detail.size(LAYOUT.width, detailHeight);
         ctx.art.panel(detail, "panel_card", LAYOUT.width, detailHeight);

@@ -3,6 +3,8 @@
  * seedDomain 为独立随机域（SPCL），避免影响村务、英雄或日常出怪序列。 */
 export const SPECIAL = {
     rule: "SPECIAL_NIGHT_V1", first: 8, gap: 4, chance: 25, seedDomain: 0x5350434c,
+    // 引怪香提供两个不同的预约选项。独立的 INCS 域固定当波候选，取消和重开不会重抽，也不推进自然排波。
+    incenseChoices: 2, incenseSeed: 0x494e4353,
     // 收益只乘基础报酬，百分比按方案固定，钱袋只在获胜后兑付。
     bonus: 20, holdBonus: 30, twinsBonus: 50, bagCap: 100,
     // 常速秒，均由固定战斗步换算。开场另用界面时间，期间不开始战斗。

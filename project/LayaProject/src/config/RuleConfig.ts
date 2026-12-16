@@ -1,6 +1,6 @@
 import { BATTLE_BALANCE } from "./BattleBalanceConfig";
 
-/** v25 每日任务改发修门工具、BP 机和彩蛋券。配合第九版村庄存档重开，避免继续发放已移除的奖励。 */
+/** v25 每日任务改发修门工具、BP 机和靓哥的精华。配合第九版村庄存档重开，避免继续发放已移除的奖励。 */
 export const CONFIG_VERSION = 25;
 /** 城门容量、历史夜和旧档校验沿用已有成长；下一次建设按战斗经济配置报价。 */
 export const GROWTH = {

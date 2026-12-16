@@ -6,10 +6,26 @@ import { SeededRandom } from "./SeededRandom";
 import type { GameState, Wave } from "./GameState";
 import type { waveDifficulty } from "./WaveDifficulty";
 
+/** 已排好的今晚不变。若今晚是特殊场，间隔从今晚算起。 */
+export function incenseDay(s: GameState) {
+    const last = s.wave?.special ? s.day : s.lastSpecialDay;
+    const first = Math.max(s.day + 1, S.first, last === undefined ? S.first : last + S.gap);
+    return first % BOSS_INTERVAL_NIGHTS === 0 ? first + 1 : first;
+}
+
+export function incenseChoices(s: GameState) {
+    const day = incenseDay(s);
+    const pool = SPECIAL_IDS.filter(id => SPECIAL_NIGHTS[id].first <= day);
+    const dice = new SeededRandom(appearanceSeed(S.incenseSeed, s.rng.world, s.run, s.day, day));
+    return dice.choices(pool, S.incenseChoices);
+}
+
 export function drawSpecial(s: GameState): SpecialPlan | undefined {
     if (s.day < S.first || !(s.day % BOSS_INTERVAL_NIGHTS) ||
         s.lastSpecialDay !== undefined && s.day - s.lastSpecialDay < S.gap) return;
     const dice = new SeededRandom(appearanceSeed(S.seedDomain, s.rng.world, s.run, s.day));
+    if (s.reservedSpecial && s.day >= SPECIAL_NIGHTS[s.reservedSpecial].first)
+        return { rule: S.rule, id: s.reservedSpecial, seed: dice.next() };
     if (dice.range(100) >= S.chance) return;
     const pool = SPECIAL_IDS.filter(id => s.day >= SPECIAL_NIGHTS[id].first);
     let ticket = dice.range(pool.reduce((sum, id) => sum + SPECIAL_NIGHTS[id].weight, 0));

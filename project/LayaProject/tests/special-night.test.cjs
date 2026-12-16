@@ -199,3 +199,38 @@ test('all ten plans replay deterministically to completion in fixed battle steps
         if(id==='MIGRATION')assert.equal(a.seq,Math.round(a.waveDifficulty.count*2.5));
     }
 });
+
+test('引怪香不改今晚，预选不重复，保留首领夜，回档后第一个合格波次只用一次', () => {
+    const {incenseDay,incenseChoices} = read('game/SpecialWave');
+    for(const [now, special, expected] of [[7,undefined,8],[11,undefined,13],[8,'RACE',13],[14,'TOUR',18]]) {
+        const s = village(special,now), f = session(s), g = f.open();
+        g.villageItems.saveItems({monster_incense:2});
+        const day=incenseDay(s), choices=incenseChoices(s);
+        assert.equal(day,expected); assert.equal(new Set(choices).size,2);
+        assert.deepEqual(choices,incenseChoices(f.open().state));
+        assert(choices.every(id=>SPECIAL_NIGHTS[id].first<=day));
+        const use = {id:'monster_incense',special:choices[1],day};
+        g.useVillageItem({...use,day:day+1});
+        g.useVillageItem({...use,special:SPECIAL_IDS.find(id=>!choices.includes(id))});
+        assert.equal(g.villageItems.backpack().items.monster_incense,2);
+        g.useVillageItem(use);
+        const loaded=f.open();
+        assert.equal(loaded.state.reservedSpecial,choices[1], g.error);
+        assert.deepEqual(loaded.state.rng,s.rng); assert.deepEqual(loaded.state.wave,s.wave);
+        loaded.useVillageItem(use);
+        assert.equal(loaded.villageItems.backpack().items.monster_incense,1);
+        const actual = loaded.state;
+        while(actual.day < expected) {
+            applyCommand(actual,{type:'NIGHT'});
+            finishNight(actual,actual.gate);
+            applyCommand(actual,{type:'FINALIZE'});
+            validateState(actual);
+            if(actual.day<expected) {
+                assert(!actual.wave.special);
+                assert.equal(actual.reservedSpecial,choices[1]);
+            }
+        }
+        assert.equal(actual.wave.special.id,choices[1]);
+        assert.equal(actual.reservedSpecial,undefined);
+    }
+});

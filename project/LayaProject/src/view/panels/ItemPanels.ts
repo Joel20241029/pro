@@ -1,6 +1,11 @@
 import { AMMO_SUPPLY, TOWER_AMMO } from "../../config/DefenseConfig";
 import { AIRDROP } from "../../config/AirdropConfig";
-import { PAGER, itemDefinition, ITEMS, LIANG_ESSENCE, SHOP_PRODUCTS } from "../../config/ShopConfig";
+import { PAGER, itemDefinition, ITEMS, LIANG_ESSENCE, SHOP_PRODUCTS, HORN, INCENSE, ENVELOPE } from "../../config/ShopConfig";
+import { SPECIAL_NIGHTS } from "../../config/SpecialNightConfig";
+import { RULE } from "../../config/RuleConfig";
+import { activeDailyTasks, favorTargets } from "../../game/DailyTaskState";
+import { incenseChoices, incenseDay } from "../../game/SpecialWave";
+import { taskCopy } from "./DailyTaskPanel";
 import { BATTLE_LOOT, battleLootItem } from "../../config/BattleLootConfig";
 import { SHOP_DRAW_TAB, SHOP_BATTLE_TAB, SHOP_PAGES } from "./CardDrawNavigation";
 import { drawShopCardOffers, shopDrawReady } from "./ShopCardDraw";
@@ -9,7 +14,7 @@ import { gateRepairQuote } from "../../game/Growth";
 import { GameState } from "../../game/GameState";
 import { ammoRemaining } from "../../game/AmmoSupply";
 import type { GameSession } from "../../game/GameSession";
-import { heroEssenceTargets, gateKitUnavailable } from "../../game/ShopRules";
+import { heroEssenceTargets, gateKitUnavailable, villageItemUnavailable, type VillageItemUse } from "../../game/ShopRules";
 import { actionHintsBlocked } from "../ActionHints";
 import { replayButtonPress } from "../ButtonFeedback";
 import { ScrollList } from "../ScrollList";
@@ -49,10 +54,12 @@ const SHOP_GROUPS = SHOP_PAGES.map(page => SHOP_PRODUCTS.filter(item =>
     (item.id === PAGER.id ? "battle" : item.ammo ? "ammo" : "items") === page));
 
 type Product = typeof SHOP_PRODUCTS[number];
-function backpackAction(state: GameState, id: string, hasEssenceTarget: boolean) {
+function backpackAction(state: GameState, id: string, hasEssenceTarget: boolean, date: string) {
     const essence = id === LIANG_ESSENCE.id, repair = id === "gate_kit";
-    const reason = repair ? gateKitUnavailable(state) : essence && !hasEssenceTarget ? "暂无在世英雄" : null;
-    return { repair, reason, enabled: (essence || repair) && reason === null };
+    const village = id === HORN.id || id === INCENSE.id || id === ENVELOPE.id;
+    const reason = village ? villageItemUnavailable(state, id, date) :
+        repair ? gateKitUnavailable(state) : essence && !hasEssenceTarget ? "暂无在世英雄" : null;
+    return { repair, reason, enabled: (essence || repair || village) && reason === null };
 }
 
 /** 道具增益和购买的 HUD、列表、确认按钮共用同一套当前可操作条件。 */
@@ -76,7 +83,7 @@ export function itemActionHints(game: GameSession, state: GameState, blocked: bo
     const inventory = bagOpen || shopOpen ? backpackInventory(game) : undefined;
     const hasTarget = !!inventory?.[LIANG_ESSENCE.id] && heroEssenceTargets(state).length > 0;
     const sellable = state.battleLoot && Object.keys(state.battleLoot).length > 0;
-    const backpack = bagOpen && (sellable || !!inventory && Object.keys(inventory).some(id => backpackAction(state, id, hasTarget).enabled));
+    const backpack = bagOpen && (sellable || !!inventory && Object.keys(inventory).some(id => backpackAction(state, id, hasTarget, game.taskDate).enabled));
     let shop = shopOpen && shopDrawReady(state);
     if (shopOpen && SHOP_PRODUCTS.some(offer => purchaseReady(state, offer, inventory))) {
         try { game.villageItems.shop(); shop = true; }
@@ -179,7 +186,7 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
     const height = Math.min(targetHeight, availableHeight - spec.gutter * 2);
     const box = ctx.modal(title, "", true, { width: UI.panelWidth, height }, shop
         ? "每波限带一件战斗道具。在守村准备中选择，点击竹匾使用一次。选择抽取张数，确认费用后开奖。卡册分为英雄、淡紫儿技能和战技，获得的卡会点亮。其他商品可查看详情和费用。"
-        : "格子下方显示数量。选择一位在世英雄，确认后使用精华。在「杂物」点选格子可出售 1 件，一键出售会卖掉全部杂物。");
+        : "点选道具查看用途。大喇叭招工，引怪香预约特殊守村，关系红包可改每日任务，精华给在世英雄延寿。在「杂物」可单件或一键出售。");
     const canOperate = state.phase === "DAY" && !actionHintsBlocked(ctx.game);
     if (shop) {
         if (panel.back) ctx.ui.backButton(box, () => ctx.open(panel.back!, true));
@@ -239,7 +246,9 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
             const title = ctx.ui.label(row, item.name, textX, 14, textWidth - UI.cellActionDot.clearRight, 33, C.ink, true, 43);
             title.wordWrap = false; title.overflow = Laya.Text.SHRINK;
             const compactRow = product.ammo || combatPage;
-            const description = ctx.ui.label(row, item.description, textX, compactRow ? spec.ammoRow.copyTop : 62, textWidth,
+            const effect = id === INCENSE.id && state.reservedSpecial
+                ? `已预约第 ${incenseDay(state)} 波 · ${SPECIAL_NIGHTS[state.reservedSpecial].name}。排入后可再次预约。` : item.description;
+            const description = ctx.ui.label(row, effect, textX, compactRow ? spec.ammoRow.copyTop : 62, textWidth,
                 25, C.muted, false, compactRow ? spec.ammoRow.copyHeight : 84);
             description.name = "ShopProductEffect";
             description.valign = "top"; description.leading = 3; description.overflow = Laya.Text.SHRINK;
@@ -281,6 +290,22 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
     const { columns } = spec, width = UI.contentWidth - UI.scrollGutter;
     const heroes = entries.some(([id]) => id === LIANG_ESSENCE.id) ? heroEssenceTargets(state) : [];
     const selected = entries.find(([id]) => id === panel.id);
+    const date = ctx.game.taskDate, day = activeDailyTasks(state, date);
+    const options: { title: string; note: string; detail: string; use: VillageItemUse }[] = [];
+    if (selected?.[0] === INCENSE.id && !state.reservedSpecial) {
+        const wave = incenseDay(state);
+        for (const special of incenseChoices(state)) {
+            const event = SPECIAL_NIGHTS[special];
+            options.push({ title: event.name, note: `第 ${wave} 波 · ${event.brief}`,
+                detail: `预约第 ${wave} 波「${event.name}」`, use: { id: INCENSE.id, special, day: wave } });
+        }
+    } else if (selected?.[0] === ENVELOPE.id && day) {
+        for (const task of favorTargets(day)) {
+            const [title] = taskCopy(task);
+            options.push({ title, note: `改为再守住 1 波 · 奖励${ITEMS[task.reward].name}`,
+                detail: `「${title}」改为再守住 1 波，原进度清零`, use: { id: ENVELOPE.id, kind: task.kind, date } });
+        }
+    }
     const essenceSelected = selected?.[0] === LIANG_ESSENCE.id;
     const recipients = !essenceSelected ? [] : heroes.map(hero => ({
         id: hero.actorId, portrait: hero.portrait, name: hero.name,
@@ -295,7 +320,8 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
     const rows = selected ? expandedRows : Math.max(Math.floor((viewport + spec.rowGap) / gridStep), occupiedRows);
     const detailY = rows * gridStep;
     const targetY = detailY + spec.detail + spec.rowGap;
-    const contentHeight = recipients.length ? targetY + recipients.length * targetStep - spec.rowGap
+    const targets = recipients.length + options.length;
+    const contentHeight = targets ? targetY + targets * targetStep - spec.rowGap
         : selected ? detailY + spec.detail : detailY - spec.rowGap;
     const list = new ScrollList(UI.contentWidth, viewport, contentHeight, panel.scroll, y => panel.scroll = y);
     list.pos(UI.inset + (contentHeight <= viewport ? UI.scrollGutter / 2 : 0), spec.bagListTop); box.addChild(list);
@@ -303,12 +329,14 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
         const entry = entries[index];
         const tile = drawBagSlot(ctx, list.content, index % columns, Math.floor(index / columns) * gridStep, entry, false, selected?.[0]);
         if (!entry) continue;
-        const [id] = entry, { enabled } = backpackAction(state, id, hasTarget);
+        const [id] = entry, { enabled } = backpackAction(state, id, hasTarget, date);
         ctx.ui.bindClick(tile, () => {
             if (ctx.current !== panel || panel.id === id) return;
             panel.id = id;
-            // 精华选中后把第一位可用英雄和确认入口滚入视口。
-            const visibleEnd = expandedRows * gridStep + spec.detail + (id === LIANG_ESSENCE.id && hasTarget ? targetStep : 0);
+            // 选择道具时把可选项滚入视口，不用先收起背包再定位。
+            const count = !enabled ? 0 : id === LIANG_ESSENCE.id ? 1 : id === INCENSE.id ? incenseChoices(state).length :
+                id === ENVELOPE.id && day ? favorTargets(day).length : 0;
+            const visibleEnd = expandedRows * gridStep + spec.detail + Math.min(count * targetStep, Math.max(0, viewport - spec.detail));
             panel.scroll = Math.max(panel.scroll ?? 0, visibleEnd - viewport);
             ctx.refresh();
         });
@@ -316,11 +344,11 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
     }
     if (!selected) return;
     const [id] = selected, item = itemDefinition(id);
-    const { repair, reason, enabled } = backpackAction(state, id, hasTarget);
+    const { repair, reason, enabled } = backpackAction(state, id, hasTarget, date);
     const detail = list.content.addChild(new Laya.Sprite()).pos(0, detailY).size(width, spec.detail);
     detail.name = `BackpackDetail:${id}`;
     ctx.art.panel(detail, "panel_card", width, spec.detail);
-    const copyWidth = repair ? width - 172 : width - 36;
+    const copyWidth = repair || id === HORN.id ? width - 172 : width - 36;
     ctx.ui.label(detail, item?.name ?? "待识别道具", 18, 11, copyWidth, 30, C.ink, true, 40);
     const description = item?.description ?? "库存已保留";
     const copy = ctx.ui.label(detail, description, 18, 51, copyWidth, 24, C.muted, false, reason ? 44 : 66);
@@ -329,9 +357,15 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
         const note = ctx.ui.label(detail, reason, 18, 96, copyWidth, 23, C.muted, false, 26);
         note.wordWrap = false; note.overflow = Laya.Text.SHRINK;
     }
-    if (repair && item) {
+    if ((repair || id === HORN.id) && item) {
         ctx.ui.button(detail, "使用", width - 139, 36, 122, () => {
             if (ctx.current !== panel) return;
+            if (id === HORN.id) {
+                ctx.confirmSpend({ title: item.name, actionText: "确认招工", quantity: "消耗 1 件",
+                    detail: `占用 1 张空床，新村民可劳作 ${RULE.adultNights} 夜` },
+                    () => { if (ctx.current === panel) ctx.game.useVillageItem({ id }); });
+                return;
+            }
             const quote = gateRepairQuote(state);
             ctx.confirmSpend({ title: item.name, actionText: "确认使用", quantity: "消耗 1 件",
                 detail: `城门耐久 ${amount(state.gate)} → ${amount(Math.min(quote.maximum, state.gate + quote.perRepair))}` },
@@ -342,6 +376,19 @@ export function drawItemPanel(ctx: PanelContext, state: GameState, panel: Panel,
         }, C.gold, 62, canOperate && enabled);
         if (canOperate && enabled) ctx.ui.cellActionBadge(detail, "BackpackUseHint");
     }
+    options.forEach(({ title, note, detail, use }, index) => {
+        const row = list.content.addChild(new Laya.Sprite()).pos(0, targetY + index * targetStep).size(width, spec.target);
+        row.name = `VillageChoice:${id}:${index}`;
+        ctx.art.panel(row, "panel_card", width, spec.target);
+        const heading = ctx.ui.label(row, title, 20, 13, width - 192, 29, C.ink, true, 40);
+        const info = ctx.ui.label(row, note, 20, 57, width - 192, 23, C.muted, false, 39);
+        for (const label of [heading, info]) { label.wordWrap = false; label.overflow = Laya.Text.SHRINK; }
+        ctx.ui.button(row, use.id === INCENSE.id ? "预约" : "改条件", width - 146, 25, 122, () => {
+            if (ctx.current !== panel) return;
+            ctx.confirmSpend({ title: ITEMS[use.id].name, actionText: "确认使用", quantity: "消耗 1 件", detail },
+                () => { if (ctx.current === panel) ctx.game.useVillageItem(use); });
+        }, C.gold, 62, canOperate && enabled);
+    });
     recipients.forEach((target, index) => {
         const row = list.content.addChild(new Laya.Sprite()).pos(0, targetY + index * targetStep).size(width, spec.target);
         row.name = `EssenceTarget:${target.id}`;

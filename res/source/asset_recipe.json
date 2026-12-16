@@ -60933,6 +60933,144 @@
           "h": 307
         }
       }
+    },
+    {
+      "id": "icon_village_horn",
+      "label": "智卓的大喇叭",
+      "category": "ui/icons",
+      "categoryLabel": "村庄消耗品",
+      "path": "runtime/ui/icons/icon_village_horn.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "sourceSheet": "source/rendered2d/production/village-goods/goods.png",
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "w": 724,
+        "h": 724
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 724,
+        "h": 724
+      },
+      "nineSlice": null,
+      "mapping": "village-goods",
+      "animation": null,
+      "fitPadding": 4,
+      "resizeMode": "contain",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "消耗品商城、背包及每日任务",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/village-goods/goods.png",
+        "sourceHash": "ca1ab2cd1a00c51b1a2c0f7a7ccd56db97094d2a73344c465b5c528c19284ecb",
+        "tool": "ImageGen",
+        "masterRect": {
+          "x": 0,
+          "y": 0,
+          "w": 724,
+          "h": 724
+        }
+      }
+    },
+    {
+      "id": "icon_monster_incense",
+      "label": "徐超的引怪香",
+      "category": "ui/icons",
+      "categoryLabel": "村庄消耗品",
+      "path": "runtime/ui/icons/icon_monster_incense.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "sourceSheet": "source/rendered2d/production/village-goods/goods.png",
+      "sourceRect": {
+        "x": 724,
+        "y": 0,
+        "w": 724,
+        "h": 724
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 724,
+        "h": 724
+      },
+      "nineSlice": null,
+      "mapping": "village-goods",
+      "animation": null,
+      "fitPadding": 4,
+      "resizeMode": "contain",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "消耗品商城、背包及每日任务",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/village-goods/goods.png",
+        "sourceHash": "ca1ab2cd1a00c51b1a2c0f7a7ccd56db97094d2a73344c465b5c528c19284ecb",
+        "tool": "ImageGen",
+        "masterRect": {
+          "x": 724,
+          "y": 0,
+          "w": 724,
+          "h": 724
+        }
+      }
+    },
+    {
+      "id": "icon_favor_envelope",
+      "label": "二百的关系红包",
+      "category": "ui/icons",
+      "categoryLabel": "村庄消耗品",
+      "path": "runtime/ui/icons/icon_favor_envelope.png",
+      "width": 96,
+      "height": 96,
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "sourceSheet": "source/rendered2d/production/village-goods/goods.png",
+      "sourceRect": {
+        "x": 1448,
+        "y": 0,
+        "w": 724,
+        "h": 724
+      },
+      "sourceCropWithinCell": {
+        "x": 0,
+        "y": 0,
+        "w": 724,
+        "h": 724
+      },
+      "nineSlice": null,
+      "mapping": "village-goods",
+      "animation": null,
+      "fitPadding": 4,
+      "resizeMode": "contain",
+      "sampling": "Lanczos",
+      "runtime": true,
+      "usage": "消耗品商城、背包及每日任务",
+      "bundle": "base",
+      "provenance": {
+        "source": "source/rendered2d/production/village-goods/goods.png",
+        "sourceHash": "ca1ab2cd1a00c51b1a2c0f7a7ccd56db97094d2a73344c465b5c528c19284ecb",
+        "tool": "ImageGen",
+        "masterRect": {
+          "x": 1448,
+          "y": 0,
+          "w": 724,
+          "h": 724
+        }
+      }
     }
   ],
   "animations": {

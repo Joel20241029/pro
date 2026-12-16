@@ -12,7 +12,9 @@ import { patrolSkillUpgradeReason } from "../game/PatrolRules";
 import { PATROL_MODE } from "../config/PatrolConfig";
 import { selectedHeroes } from "../game/HeroTeam";
 import { HERO_CARD_ROSTER } from "../config/HeroCardConfig";
-import { LIANG_ESSENCE, ITEMS, SHOP_PRODUCTS } from "../config/ShopConfig";
+import { LIANG_ESSENCE, ITEMS, SHOP_PRODUCTS, HORN, ENVELOPE, INCENSE } from "../config/ShopConfig";
+import { SPECIAL_NIGHTS } from "../config/SpecialNightConfig";
+import { incenseDay } from "../game/SpecialWave";
 import { AMMO_SUPPLY } from "../config/DefenseConfig";
 import { DAILY_GIFT_ITEM } from "../game/DailyRation";
 import { BATTLE_LIGHTING } from "../game/EnemySeed";
@@ -232,6 +234,11 @@ export class GameView {
             });
         }
         const essence = this.game.takeEssenceFeedback();
+        const used = this.game.takeUsedItem();
+        if (used === HORN.id) this.tip.show("新村民来报到啦！劳动力 +1");
+        if (used === ENVELOPE.id) this.tip.show("二百说好了！再守住 1 波即可领奖");
+        if (used === INCENSE.id && s?.reservedSpecial)
+            this.tip.show(`已预约第 ${incenseDay(s)} 波 · ${SPECIAL_NIGHTS[s.reservedSpecial].name}`);
         if (this.game.takePurchaseFeedback() && this.panels.current?.type === "itemOffer") {
             const offer = SHOP_PRODUCTS.find(product => product.id === this.panels.current?.id);
             this.panels.current = this.panels.current.back ?? null;

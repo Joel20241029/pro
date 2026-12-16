@@ -2,6 +2,7 @@ import { CONFIG_VERSION } from "../game/GameConfig";
 import { isTacticCard } from "../game/CardDraw";
 import type { GameState } from "../game/GameState";
 import { validateCurrentSave } from "./StateValidation";
+import { convertOldTaskRewards } from "../game/DailyTaskState";
 import { BackpackChange, clearVillageItemSaves, validBackpackChange, VillageItemStorage } from "./VillageItemStorage";
 import { clearVillageGuides } from "./VillageGuides";
 /** 微信实现将读异常向外抛出；null 只能表示 keys 列表确认键不存在。 */
@@ -49,6 +50,9 @@ function decode(raw: string | null): Slot {
         if (Array.isArray(state?.tactics?.learned) && state.tactics.learned.every(id => typeof id === "string") &&
             state.tactics.learned.some(id => !isTacticCard(id))) return { kind: "version" };
         validateCurrentSave(state);
+        // 先校验原始封套和进度。同步更换回村快照，防止主动撤回时旧奖品重新出现。
+        convertOldTaskRewards(state.dailyTasks);
+        convertOldTaskRewards(state.night?.returnPoint?.dailyTasks);
         return { kind: "valid", data: e, state };
     } catch { return { kind: "corrupt" }; }
 }

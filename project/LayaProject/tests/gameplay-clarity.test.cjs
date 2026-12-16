@@ -1017,6 +1017,7 @@ test('shop catalog tabs filter cards and restore the same page and scroll after 
     assert.equal(panel.shopCatalog.page, 'heroes');
     assert.equal(cards().length, HERO_CARD_ROSTER.length);
     assert.equal(summary(), `已发现 1 / ${HERO_CARD_ROSTER.length}`);
+    assert(offer().children.some(node => node.text === '马桶彩蛋机'));
     const offerY = offer().y, tabsY = tab('heroes').y;
     scroll().setOffset(68);
     assert.equal(scroll().content.y, -68);
@@ -1825,7 +1826,8 @@ test('ice ammo stays out of tower inventory until the shop purchase, then equips
     tab('战斗道具').event('click');
     assert.deepEqual(rows().content.children.map(row=>row.name),['ShopProduct:airdrop_pager']);
     tab('消耗品').event('click');
-    assert.deepEqual(rows().content.children.map(row => row.name), ['ShopProduct:liang_essence']);
+    assert.deepEqual(rows().content.children.map(row => row.name), ['ShopProduct:monster_incense', 'ShopProduct:favor_envelope',
+        'ShopProduct:village_horn', 'ShopProduct:liang_essence']);
     for (const row of rows().content.children) {
         const id = row.name.split(':')[1];
         const description = row.getChildByName('ShopProductEffect');
@@ -1836,7 +1838,7 @@ test('ice ammo stays out of tower inventory until the shop purchase, then equips
     const safeBottom = view.layout.safeBottom;
     view.layout.safeBottom = 620;
     view.refresh();
-    assert.equal(rows().maximum, 0);
+    assert(rows().maximum > 0, '短屏可以滚到第四件消耗品');
     tab('弹药').event('click');
     assert.equal(rows().offset, 0);
     assert(!tabBadge('弹药'));
@@ -1908,7 +1910,7 @@ test('daily tasks show victory conditions and mark only a usable item claim', ()
     s.dailyTasks = {date:game.taskDate, tasks:[
         {kind:'win', goal:2, progress:2, reward:'gate_kit', claimed:false},
         {kind:'gateHealth', goal:70, progress:0, reward:'airdrop_pager', claimed:false},
-        {kind:'houseBuild', goal:1, progress:0, reward:'hero_invitation', claimed:false}
+        {kind:'houseBuild', goal:1, progress:0, reward:'liang_essence', claimed:false}
     ]};
     view.open({type:'dailyTasks'});
     const win = () => view.box.getChildByName('DailyTask:win');
@@ -1931,7 +1933,7 @@ test('daily tasks show victory conditions and mark only a usable item claim', ()
             assert.equal(node.x + node.width / 2, card.width / 2);
         }
         const icon = card.getChildByName('TaskRewardIcon'), reward = card.getChildByName('TaskRewardName');
-        assert.equal(reward.text, {win:'修门工具',gateHealth:'老六的 BP 机',houseBuild:'彩蛋券'}[kind]);
+        assert.equal(reward.text, {win:'修门工具',gateHealth:'老六的 BP 机',houseBuild:'靓哥的精华'}[kind]);
         assert(reward.y - icon.y - icon.height >= 12);
     }
     view.layout.safeBottom = 540;

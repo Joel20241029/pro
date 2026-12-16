@@ -38,7 +38,6 @@ test('the card joins the shared pool at thirty wins and can be drawn, equipped a
     assert(!cardDrawPool(LAOTANER.unlockWaves, [LAOTANER_TACTIC]).includes(LAOTANER_TACTIC));
     const state = waveState({equipped:false});
     state.patrol.skillCards.firstPaid = false;
-    state.heroCards.tickets = 0;
     const pool = cardDrawPool(state.completed, state.tactics.learned);
     const seed = Array.from({length:200}, (_, i) => i * 1234567 + 1)
         .find(value => pool[new SeededRandom(value).range(pool.length)] === LAOTANER_TACTIC);

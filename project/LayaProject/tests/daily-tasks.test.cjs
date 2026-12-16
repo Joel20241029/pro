@@ -24,7 +24,7 @@ function village(seed = 42) {
 }
 function attach(s, options) {
     s.dailyTasks = { date: today, tasks: options.map(task => ({ goal: 1, progress: 0,
-        reward: 'gate_kit', claimed: false, ...task })) };
+        reward: 'village_horn', claimed: false, ...task })) };
     return s;
 }
 function savedSession(s) {
@@ -64,7 +64,10 @@ test('generated tasks remain unchanged on same date, carry one small reward each
         prepareDailyTasks(s,today);
         assert.equal(s.dailyTasks.tasks.length, DAILY_TASKS.limit);
         assert(validDailyTaskDay(s.dailyTasks));
-        assert.deepEqual(s.dailyTasks.tasks.map(task => task.reward), DAILY_TASKS.rewards);
+        const rewards = s.dailyTasks.tasks.map(task => task.reward);
+        assert.equal(new Set(rewards).size, 3);
+        assert(rewards.slice(0, 2).every(id => DAILY_TASKS.pool.includes(id)));
+        assert.equal(rewards[2], 'liang_essence');
         s.dailyTasks.tasks.forEach(t=>{
             assert(!['farmer', 'loggers', 'rations'].includes(t.kind));
             seen.add(t.kind);
@@ -179,54 +182,54 @@ test('claim provides the configured item once and never modifies the wallet', ()
     const s = attach(village(), [{ kind: 'win', progress: 1 }]);
     const task = s.dailyTasks.tasks[0], wallet = s.coins;
     assert(dailyTasksClaimable(s, today));
-    assert.equal(claimDailyTask(s, 'win', today, today), 'gate_kit');
+    assert.equal(claimDailyTask(s, 'win', today, today), 'village_horn');
     assert.equal(s.coins, wallet);
     assert.equal(dailyTaskStatus(task), 'claimed');
     assert(!dailyTasksClaimable(s, today));
     assert.throws(() => claimDailyTask(s, 'win', today, today), /已经领取/);
 });
-test('每日三份奖励分开入账，彩蛋券在普通抽卡时抵扣，重登不能重领', () => {
-    const {cardDrawSerial, cardDrawQuote} = read('game/CardDraw');
+
+test('每日三件奖励入背包，重登不能重领，精华可给在世英雄延寿', () => {
+    const { LIANG_ESSENCE } = read('config/ShopConfig');
     const state = village();
     prepareTestOpening(state);
-    assert.deepEqual(DAILY_TASKS.rewards, ['gate_kit', 'airdrop_pager', 'hero_invitation']);
-    attach(state, ['win','repair','houseBuild'].map((kind,index) =>
-        ({kind, progress:1, reward:DAILY_TASKS.rewards[index]})));
+    const actor = state.selectedHeroes[0], years = state.heroCards.living[actor].years;
+    assert.deepEqual(DAILY_TASKS.pool, ['village_horn', 'monster_incense', 'favor_envelope']);
+    const rewards = ['village_horn', 'favor_envelope', DAILY_TASKS.last];
+    attach(state, ['win', 'repair', 'houseBuild'].map((kind, index) =>
+        ({ kind, progress: 1, reward: rewards[index] })));
     const f = savedSession(state), game = f.open();
-    for (const task of state.dailyTasks.tasks) game.claimTask(task.kind,today);
+    for (const task of state.dailyTasks.tasks) game.claimTask(task.kind, today);
     const current = f.open();
-    assert.deepEqual(current.villageItems.backpack().items,{gate_kit:1,airdrop_pager:1});
-    assert.equal(current.state.heroCards.tickets,1);
-    assert.equal(current.state.coins,state.coins);
-    current.claimTask('houseBuild',today);
-    assert.match(current.error,/已经领取/);
-    assert.equal(current.state.heroCards.tickets,1);
-    assert.equal(cardDrawQuote(current.state,1,false).coins,0);
-    current.command({type:'DRAW_CARDS', size:1, starter:false, previousSerial:cardDrawSerial(current.state)});
-    const after=f.open();
-    assert.equal(after.state.heroCards.tickets,0);
-    assert.equal(after.state.coins,state.coins);
-    assert.deepEqual(after.villageItems.backpack().items,{gate_kit:1,airdrop_pager:1});
+    assert.deepEqual(current.villageItems.backpack().items, { village_horn: 1, favor_envelope: 1, liang_essence: 1 });
+    assert.deepEqual(current.state.heroCards, state.heroCards);
+    assert.equal(current.state.coins, state.coins);
+    current.claimTask('houseBuild', today);
+    assert.match(current.error, /已经领取/);
+    current.useEssence(actor);
+    const after = f.open(), added = after.state.heroCards.living[actor].years - years;
+    assert(added >= LIANG_ESSENCE.minNights && added <= LIANG_ESSENCE.maxNights);
+    assert.equal(after.state.coins, state.coins);
+    assert.deepEqual(after.villageItems.backpack().items, { village_horn: 1, favor_envelope: 1 });
 });
 
-test('领取彩蛋券或 BP 机时写入中断，重试及读档最多发放一份', () => {
-    for (const reward of ['hero_invitation','airdrop_pager']) {
-        const s=attach(village(),[{kind:'win',progress:1,reward}]);
-        const f=savedSession(s), game=f.open(), write=f.port.write;
-        f.port.write=(key,value)=>{write(key,value);throw Error('interrupted after write')};
-        game.claimTask('win',today);
+test('四种任务消耗品在写入中断后重试及读档都只发一件', () => {
+    for (const reward of [...DAILY_TASKS.pool, DAILY_TASKS.last]) {
+        const s = attach(village(), [{ kind: 'win', progress: 1, reward }]);
+        const f = savedSession(s), game = f.open(), write = f.port.write;
+        f.port.write = (key, value) => { write(key, value); throw Error('interrupted after write'); };
+        game.claimTask('win', today);
         assert(game.saves.pending);
-        assert.equal(game.state.heroCards.tickets,0);
-        game.claimTask('win',today);
-        f.port.write=write;
+        game.claimTask('win', today);
+        f.port.write = write;
         game.retry();
         assert(!game.saves.pending, game.error);
-        const restored=f.open();
-        assert.equal(restored.state.dailyTasks.tasks[0].claimed,true);
-        assert.equal(restored.state.heroCards.tickets,reward==='hero_invitation'?1:0);
-        assert.deepEqual(restored.villageItems.backpack().items,reward==='airdrop_pager'?{airdrop_pager:1}:{});
+        const restored = f.open();
+        assert.equal(restored.state.dailyTasks.tasks[0].claimed, true);
+        assert.deepEqual(restored.villageItems.backpack().items, { [reward]: 1 });
     }
 });
+
 test('a failed claim retries the exact save candidate even at midnight; no old reward can be claimed on the new day', () => {
     const s=attach(village(),[{kind:'win',progress:1}]); s.coins=50;
     const f=savedSession(s), game=f.open(), write=f.port.write;
@@ -239,11 +242,11 @@ test('a failed claim retries the exact save candidate even at midnight; no old r
     game.claimTask('win',today);
     assert.equal(game.saves.pending.state.coins,50);
     f.next(); f.port.write=write; game.retry();
-    assert.equal(game.state.coins,50); assert.equal(game.villageItems.backpack().items.gate_kit,1);
+    assert.equal(game.state.coins,50); assert.equal(game.villageItems.backpack().items.village_horn,1);
     assert(game.state.dailyTasks.tasks[0].claimed);
     advanceToTaskDate(game, tomorrow);
     const reopened=f.open(); reopened.claimTask('win',today);
-    assert.equal(reopened.state.coins,50); assert.equal(reopened.villageItems.backpack().items.gate_kit,1);
+    assert.equal(reopened.state.coins,50); assert.equal(reopened.villageItems.backpack().items.village_horn,1);
     assert.match(reopened.error,/已刷新/);
 });
 test('midnight refreshes an existing village; a restart clears all tasks until that village unlocks them', () => {
@@ -367,4 +370,88 @@ test('a long win recap saves and reloads before any new-date task forecast runs'
     } finally {
         BattleSimulation.prototype.step = step;
     }
+});
+
+test('旧任务只替换未领奖品，战前回村快照同步，已领库存不变', () => {
+    const s = attach(village(), [
+        {kind: 'win', goal: 2, progress: 1, reward: 'gate_kit'},
+        {kind: 'repair', progress: 1, reward: 'airdrop_pager'},
+        {kind: 'towerUpgrade', progress: 1, reward: 'airdrop_pager', claimed: true}
+    ]);
+    prepareTestOpening(s);
+    applyCommand(s, {type: 'NIGHT'});
+    const f = savedSession(s), g = f.open();
+    const expected = ['village_horn', 'favor_envelope', 'airdrop_pager'];
+    for (const day of [g.state.dailyTasks, g.state.night.returnPoint.dailyTasks]) {
+        assert.deepEqual(day.tasks.map(t => t.reward), expected);
+        assert.deepEqual(day.tasks.map(t => [t.progress, t.claimed]), [[1,false],[1,false],[1,true]]);
+    }
+    g.villageItems.saveItems({airdrop_pager: 2, gate_kit: 1});
+    g.pause('CHOICE');
+    g.abandonNight('VILLAGE', g.battle);
+    assert.equal(g.state.phase, 'DAY');
+    g.claimTask('repair', today);
+    assert.deepEqual(f.open().villageItems.backpack().items, {airdrop_pager: 2, gate_kit: 1, favor_envelope: 1});
+});
+
+test('关系红包保留奖励，原建设不再计分，只认后续胜利，每天一次', () => {
+    const s = attach(village(), [{kind:'win'}, {kind:'repair', reward:'liang_essence'}, {kind:'houseBuild'}]);
+    s.legacy.lastRationDate = today;
+    const f = savedSession(s), g = f.open();
+    g.villageItems.saveItems({favor_envelope: 2});
+    const use = {id:'favor_envelope',kind:'repair',date:today};
+    g.useVillageItem({...use,kind:'win'});
+    assert.equal(g.villageItems.backpack().items.favor_envelope, 2);
+    g.useVillageItem(use);
+    const reloaded = f.open(), t = reloaded.state.dailyTasks.tasks[1];
+    assert(t.favor, g.error);
+    assert.equal(t.reward,'liang_essence');
+    creditTaskCommand(s, reloaded.state, {type:'REPAIR'}, today);
+    creditTaskVictory(reloaded.state, today, {outcome:'LOSE'}, {});
+    creditTaskVictory(reloaded.state, tomorrow, {outcome:'WIN'}, {});
+    assert.equal(t.progress,0);
+    creditTaskVictory(reloaded.state, today, {outcome:'WIN'}, {});
+    assert.equal(t.progress,1);
+    assert.equal(reloaded.state.dailyTasks.tasks[0].progress, 1);
+    reloaded.claimTask('repair', today);
+    const after = f.open();
+    after.useVillageItem({...use,kind:'houseBuild'});
+    assert.deepEqual(after.villageItems.backpack().items, {favor_envelope:1,liang_essence:1});
+    assert.equal(after.state.dailyTasks.tasks[2].favor,undefined);
+    assert(!validDailyTaskDay({...s.dailyTasks,tasks:[{...t, kind:'houseBuild'},t]}));
+});
+
+test('关系红包拒绝跨日确认，重试不重复扣除，部分进度从零重新计算', () => {
+    const s = attach(village(), [{kind:'kills',goal:9,progress:3,reward:'monster_incense'}]);
+    s.legacy.lastRationDate = today;
+    const f = savedSession(s), g = f.open(), write = f.port.write;
+    const use = {id:'favor_envelope',kind:'kills',date:today};
+    g.villageItems.saveItems({favor_envelope: 2});
+    f.port.write = () => { throw Error('lost'); };
+    g.useVillageItem(use);
+    assert(g.saves.pending);
+    f.port.write = write;
+    g.retry();
+    const active = f.open(), task = active.state.dailyTasks.tasks[0];
+    assert(task.favor && task.progress === 0);
+    creditTaskVictory(active.state,today,{outcome:'WIN'},{});
+    assert.equal(task.progress, 9);
+    f.next();
+    active.state.dailyTasks = {...s.dailyTasks, date:tomorrow};
+    active.useVillageItem(use);
+    assert.equal(active.villageItems.backpack().items.favor_envelope,1);
+    assert(!active.state.dailyTasks.tasks[0].favor);
+    active.useVillageItem({...use,date:tomorrow});
+    assert.equal(active.villageItems.backpack().items.favor_envelope,undefined);
+});
+
+test('不足三项只给实际生成的消耗品，抽奖不挤占任务及村庄随机流', () => {
+    const s = village(); s.coins = 0;
+    s.towers.forEach(t => { t.kind = null; t.level = 0; });
+    const snapshot = clone(s);
+    prepareDailyTasks(s,today);
+    prepareDailyTasks(snapshot,today);
+    assert.deepEqual(s.dailyTasks,snapshot.dailyTasks);
+    assert(s.dailyTasks.tasks.length < 3);
+    assert(s.dailyTasks.tasks.every(task => DAILY_TASKS.pool.includes(task.reward)));
 });

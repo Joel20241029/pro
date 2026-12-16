@@ -186,8 +186,9 @@ test('unknown versions and foreign-village inventories remain preserved', () => 
 test('backpack and shop are available before the first night, with only configured offers', () => {
     assert.equal(featureUnlocked(0, 'backpack'), true);
     assert.equal(featureUnlocked(0, 'shop'), true);
-    assert.deepEqual(SHOP_PRODUCTS, [LIANG_ESSENCE, PAGER, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, POPCORN_AMMO_OFFER]);
-    assert.deepEqual(Object.keys(ITEMS).sort(), [...SHOP_PRODUCTS.map(x=>x.id),'gate_kit','hero_invitation'].sort());
+    const { INCENSE, ENVELOPE, HORN } = read('config/ShopConfig');
+    assert.deepEqual(SHOP_PRODUCTS, [INCENSE, ENVELOPE, HORN, LIANG_ESSENCE, PAGER, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, POPCORN_AMMO_OFFER]);
+    assert.deepEqual(Object.keys(ITEMS).sort(), [...SHOP_PRODUCTS.map(x=>x.id),'gate_kit'].sort());
     assert.deepEqual(ITEMS.gate_kit, { name: '修门工具', description: '使用后修复一次城门耐久', icon: 'icon_build' });
 });
 
@@ -195,7 +196,7 @@ test('only listed consumables can be purchased, non-offers do not change stock o
     const game = fixture().reopen();
     game.newVillage();
     const before = game.state.coins;
-    for (const id of ['gate_kit', 'hero_invitation', 'unlisted_item']) {
+    for (const id of ['gate_kit', 'unlisted_item']) {
         game.buyItem(id);
         assert.match(game.error, /当前无法购买/);
         assert.equal(game.state.coins, before);
@@ -338,4 +339,40 @@ test('ice purchase unlocks both towers and a single shared upgrade survives reop
     assert.deepEqual(next.state.ammoLevels, game.state.ammoLevels);
     assert.deepEqual(next.state.towers, game.state.towers);
     assert.equal(next.state.iceAmmoUnlocked,true);
+});
+
+test('三件村庄消耗品均在商城按标价入包，购买不直接触发效果', () => {
+    const f = fixture(), g = unlocked(f), before = g.state.coins;
+    const population = JSON.stringify(g.state.population);
+    for (const id of ['village_horn','monster_incense','favor_envelope']) g.buyItem(id);
+    const loaded = f.reopen();
+    assert.deepEqual(loaded.villageItems.backpack().items, {village_horn:1,monster_incense:1,favor_envelope:1});
+    assert.equal(loaded.state.coins, before - 24 - 12 - 18);
+    assert.equal(JSON.stringify(loaded.state.population), population);
+    assert.equal(loaded.state.reservedSpecial, undefined);
+});
+
+test('招工直接进入首个成年年龄格，满床不扣，背包写入重试不重复加人', () => {
+    const { RULE } = read('config/RuleConfig');
+    const { capacity } = read('game/VillageQueries');
+    const { populationCounts } = read('game/Population');
+    const f = fixture(), game = unlocked(f);
+    const stock = {village_horn:3}, use = {id:'village_horn'};
+    game.villageItems.saveItems(stock);
+    const before = populationCounts(game.state), original = game.state.population.ages[RULE.growNights];
+    f.fault.afterWrite = keys.backpack;
+    game.useVillageItem(use);
+    assert(game.saves.pending, game.error);
+    delete f.fault.afterWrite;
+    game.retry();
+    const saved = f.reopen();
+    assert.equal(saved.state.population.ages[RULE.growNights],original+1);
+    assert.equal(populationCounts(saved.state).workers,before.workers+1);
+    assert.equal(saved.state.stats.births,0);
+    assert.equal(saved.villageItems.backpack().items.village_horn,2);
+    saved.useVillageItem(use);
+    assert.equal(populationCounts(saved.state).total,capacity(saved.state));
+    saved.useVillageItem(use);
+    assert.equal(saved.villageItems.backpack().items.village_horn,1);
+    assert.match(saved.error,/住满/);
 });

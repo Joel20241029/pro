@@ -17,11 +17,10 @@ function order(s, size, starter = false) {
 }
 const count = receipt => receipt.entries.reduce((sum, card) => sum + card.count, 0);
 
-test('mixed ten-pull matches ten singles while honoring current receipts, tickets, and excluding learned tactics', () => {
+test('mixed ten-pull matches ten singles while honoring current receipts and excluding learned tactics', () => {
     const village = createGame(213);
     const id = HERO_CARD_ROSTER[1].actorId;
     village.coins = 600;
-    village.heroCards.tickets = 2;
     village.heroCards.cards[id] = 1;
     village.lastCardDraw = { serial: 7, size: 1, starter: false, entries: [{ id, count: 1 }] };
     // Simulate a valid existing save whose historical wish data is inert.
@@ -30,9 +29,8 @@ test('mixed ten-pull matches ten singles while honoring current receipts, ticket
     const single = structuredClone(village);
     order(village, 10);
     for (let index = 0; index < 10; index++) order(single, 1);
-    assert.equal(village.coins, 600 - CARD_DRAW.price * 8);
+    assert.equal(village.coins, 600 - CARD_DRAW.price * 10);
     assert.equal(village.coins, single.coins);
-    assert.equal(village.heroCards.tickets, 0);
     assert.equal(village.lastCardDraw.serial, 8);
     assert.equal(village.heroCards.wishMisses, HERO_CARDS.wishPity - 1);
     assert(village.lastCardDraw.entries.some(card => card.id === 'spin'));
@@ -89,18 +87,16 @@ test('new and legacy villages pay the same price for the opening draw, and a poo
     validateState(s);
 });
 
-test('a paid pull grants spin even with historical wish data, while a voucher retains the guarantee', () => {
+test('the first ordinary pull grants spin even with historical wish data', () => {
     const s = createGame(217), id = HERO_CARD_ROSTER[1].actorId;
     s.coins = 500;
-    s.heroCards.tickets = 1;
     s.heroCards.cards[id] = 1;
     s.heroCards.wish = id;
     s.heroCards.wishMisses = HERO_CARDS.wishPity - 1;
     assert.throws(() => applyCommand(s, { type: 'WISH_HERO', id }), /停用/);
-    order(s, 1);
-    assert.equal(s.coins, 500);
     assert(s.patrol.skillCards.firstPaid);
     order(s, 1);
+    assert.equal(s.coins, 500 - CARD_DRAW.price);
     assert.equal(s.lastCardDraw.entries[0].id, 'spin');
     assert.equal(s.lastCardDraw.entries[0].count, 1);
     assert(!s.patrol.skillCards.firstPaid);

@@ -132,6 +132,7 @@ export function applyCommand(s: GameState, c: Command) {
     if (c.type === "FINALIZE") {
         requireRule(s.phase === "DAWN", "当前并非清晨");
         s.wave = planVillageNight(s);
+        if (s.reservedSpecial && s.wave.special?.id === s.reservedSpecial) delete s.reservedSpecial;
         s.phase = "DAY";
         return;
     }

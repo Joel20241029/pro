@@ -12,19 +12,19 @@
       "path": "atlases/ui_0.png",
       "runtimeFile": "ui/ui_0.png",
       "width": 1024,
-      "height": 958,
-      "bytes": 1099988,
-      "sha256": "113ed2bbc75a38e40988395d852727fdfe87c1696cf3108a31e8a50740815173",
+      "height": 891,
+      "bytes": 995057,
+      "sha256": "98bca9332d0b278dec7d55314ee78f445e573bc2ec8312ab476286e3bc7179ec",
       "group": "ui"
     },
     {
       "id": "ui_1",
       "path": "atlases/ui_1.png",
       "runtimeFile": "ui/ui_1.png",
-      "width": 512,
-      "height": 958,
-      "bytes": 522996,
-      "sha256": "23e8674e3f649150c2d6243f27e6bbbe379fa71ab534ecd4d2911f81a3dad3f5",
+      "width": 685,
+      "height": 893,
+      "bytes": 676570,
+      "sha256": "4c1275d2d7da71773217743358e79179770e165d9060e9d7f10c3ad09228ad47",
       "group": "ui"
     },
     {
@@ -679,12 +679,11 @@
     "delivery_portrait": {
       "page": "ui_0",
       "rect": {
-        "x": 834,
-        "y": 670,
-        "w": 169,
-        "h": 118
+        "x": 650,
+        "y": 713,
+        "w": 118,
+        "h": 169
       },
-      "rotated": true,
       "sourceSize": {
         "w": 143,
         "h": 180
@@ -747,8 +746,8 @@
     "panel_parchment": {
       "page": "ui_0",
       "rect": {
-        "x": 650,
-        "y": 792,
+        "x": 772,
+        "y": 713,
         "w": 130,
         "h": 130
       },
@@ -773,248 +772,44 @@
         "scale": 0.5
       }
     },
-    "maguocheng_portrait": {
+    "icon_night_shield": {
       "page": "ui_0",
       "rect": {
-        "x": 784,
-        "y": 792,
-        "w": 124,
+        "x": 906,
+        "y": 670,
+        "w": 115,
         "h": 128
       },
       "sourceSize": {
-        "w": 124,
+        "w": 128,
         "h": 128
       },
       "trimOffset": {
-        "x": 0,
+        "x": 6,
         "y": 0
       },
       "pivot": {
-        "x": 62,
+        "x": 64,
+        "y": 128
+      },
+      "nineSlice": null
+    },
+    "icon_tactic_shield": {
+      "page": "ui_0",
+      "rect": {
+        "x": 906,
+        "y": 802,
+        "w": 96,
+        "h": 87
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 4,
         "y": 0
-      },
-      "nineSlice": null
-    },
-    "panel_card": {
-      "page": "ui_0",
-      "rect": {
-        "x": 912,
-        "y": 792,
-        "w": 106,
-        "h": 106
-      },
-      "sourceSize": {
-        "w": 106,
-        "h": 106
-      },
-      "trimOffset": {
-        "x": 0,
-        "y": 0
-      },
-      "pivot": {
-        "x": 53,
-        "y": 106
-      },
-      "nineSlice": {
-        "top": 52,
-        "right": 52,
-        "bottom": 52,
-        "left": 52,
-        "repeat": 0,
-        "scale": 0.5
-      }
-    },
-    "icon_airdrop_pager": {
-      "page": "ui_0",
-      "rect": {
-        "x": 2,
-        "y": 873,
-        "w": 96,
-        "h": 82
-      },
-      "sourceSize": {
-        "w": 96,
-        "h": 96
-      },
-      "trimOffset": {
-        "x": 0,
-        "y": 7
-      },
-      "pivot": {
-        "x": 48,
-        "y": 96
-      },
-      "nineSlice": null
-    },
-    "icon_view": {
-      "page": "ui_0",
-      "rect": {
-        "x": 102,
-        "y": 889,
-        "w": 96,
-        "h": 66
-      },
-      "sourceSize": {
-        "w": 96,
-        "h": 96
-      },
-      "trimOffset": {
-        "x": 0,
-        "y": 22
-      },
-      "pivot": {
-        "x": 48,
-        "y": 96
-      },
-      "nineSlice": null
-    },
-    "icon_shop": {
-      "page": "ui_0",
-      "rect": {
-        "x": 202,
-        "y": 873,
-        "w": 94,
-        "h": 83
-      },
-      "sourceSize": {
-        "w": 96,
-        "h": 96
-      },
-      "trimOffset": {
-        "x": 1,
-        "y": 6
-      },
-      "pivot": {
-        "x": 48,
-        "y": 96
-      },
-      "nineSlice": null
-    },
-    "icon_heart": {
-      "page": "ui_0",
-      "rect": {
-        "x": 300,
-        "y": 873,
-        "w": 93,
-        "h": 83
-      },
-      "sourceSize": {
-        "w": 96,
-        "h": 96
-      },
-      "trimOffset": {
-        "x": 2,
-        "y": 13
-      },
-      "pivot": {
-        "x": 48,
-        "y": 96
-      },
-      "nineSlice": null
-    },
-    "cannon_ammo_starfruit": {
-      "page": "ui_0",
-      "rect": {
-        "x": 912,
-        "y": 902,
-        "w": 92,
-        "h": 49
-      },
-      "sourceSize": {
-        "w": 100,
-        "h": 100
-      },
-      "trimOffset": {
-        "x": 4,
-        "y": 25
-      },
-      "pivot": {
-        "x": 50,
-        "y": 50
-      },
-      "nineSlice": null
-    },
-    "loot_chrysanthemum": {
-      "page": "ui_0",
-      "rect": {
-        "x": 650,
-        "y": 713,
-        "w": 88,
-        "h": 70
-      },
-      "sourceSize": {
-        "w": 96,
-        "h": 96
-      },
-      "trimOffset": {
-        "x": 4,
-        "y": 26
-      },
-      "pivot": {
-        "x": 48,
-        "y": 96
-      },
-      "nineSlice": null
-    },
-    "loot_wig": {
-      "page": "ui_0",
-      "rect": {
-        "x": 742,
-        "y": 713,
-        "w": 88,
-        "h": 68
-      },
-      "sourceSize": {
-        "w": 96,
-        "h": 96
-      },
-      "trimOffset": {
-        "x": 4,
-        "y": 28
-      },
-      "pivot": {
-        "x": 48,
-        "y": 96
-      },
-      "nineSlice": null
-    },
-    "loot_boxers": {
-      "page": "ui_0",
-      "rect": {
-        "x": 397,
-        "y": 889,
-        "w": 88,
-        "h": 63
-      },
-      "sourceSize": {
-        "w": 96,
-        "h": 96
-      },
-      "trimOffset": {
-        "x": 4,
-        "y": 33
-      },
-      "pivot": {
-        "x": 48,
-        "y": 96
-      },
-      "nineSlice": null
-    },
-    "loot_bra": {
-      "page": "ui_0",
-      "rect": {
-        "x": 489,
-        "y": 889,
-        "w": 88,
-        "h": 63
-      },
-      "sourceSize": {
-        "w": 96,
-        "h": 96
-      },
-      "trimOffset": {
-        "x": 4,
-        "y": 33
       },
       "pivot": {
         "x": 48,
@@ -1045,48 +840,25 @@
       },
       "nineSlice": null
     },
-    "panel_anchored_tip_tail": {
-      "page": "ui_0",
-      "rect": {
-        "x": 581,
-        "y": 889,
-        "w": 53,
-        "h": 51
-      },
-      "rotated": true,
-      "sourceSize": {
-        "w": 64,
-        "h": 64
-      },
-      "trimOffset": {
-        "x": 7,
-        "y": 5
-      },
-      "pivot": {
-        "x": 32,
-        "y": 60
-      },
-      "nineSlice": null
-    },
-    "icon_night_shield": {
+    "maguocheng_portrait": {
       "page": "ui_1",
       "rect": {
         "x": 2,
         "y": 2,
-        "w": 115,
+        "w": 124,
         "h": 128
       },
       "sourceSize": {
-        "w": 128,
+        "w": 124,
         "h": 128
       },
       "trimOffset": {
-        "x": 6,
+        "x": 0,
         "y": 0
       },
       "pivot": {
-        "x": 64,
-        "y": 128
+        "x": 62,
+        "y": 0
       },
       "nineSlice": null
     },
@@ -1115,8 +887,8 @@
     "caodazhuang_portrait": {
       "page": "ui_1",
       "rect": {
-        "x": 121,
-        "y": 2,
+        "x": 2,
+        "y": 263,
         "w": 112,
         "h": 122
       },
@@ -1138,7 +910,7 @@
       "page": "ui_1",
       "rect": {
         "x": 2,
-        "y": 263,
+        "y": 389,
         "w": 115,
         "h": 120
       },
@@ -1160,8 +932,8 @@
     "panel_header": {
       "page": "ui_1",
       "rect": {
-        "x": 2,
-        "y": 387,
+        "x": 118,
+        "y": 263,
         "w": 118,
         "h": 118
       },
@@ -1189,8 +961,8 @@
     "panel_header_fern": {
       "page": "ui_1",
       "rect": {
-        "x": 121,
-        "y": 263,
+        "x": 130,
+        "y": 2,
         "w": 118,
         "h": 118
       },
@@ -1219,7 +991,7 @@
       "page": "ui_1",
       "rect": {
         "x": 130,
-        "y": 128,
+        "y": 124,
         "w": 118,
         "h": 118
       },
@@ -1247,8 +1019,8 @@
     "icon_victory_star": {
       "page": "ui_1",
       "rect": {
-        "x": 237,
-        "y": 2,
+        "x": 2,
+        "y": 513,
         "w": 114,
         "h": 116
       },
@@ -1271,7 +1043,7 @@
       "page": "ui_1",
       "rect": {
         "x": 2,
-        "y": 509,
+        "y": 633,
         "w": 114,
         "h": 116
       },
@@ -1290,11 +1062,40 @@
       },
       "nineSlice": null
     },
-    "panel_card_blue": {
+    "panel_card": {
       "page": "ui_1",
       "rect": {
         "x": 2,
-        "y": 629,
+        "y": 753,
+        "w": 106,
+        "h": 106
+      },
+      "sourceSize": {
+        "w": 106,
+        "h": 106
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "pivot": {
+        "x": 53,
+        "y": 106
+      },
+      "nineSlice": {
+        "top": 52,
+        "right": 52,
+        "bottom": 52,
+        "left": 52,
+        "repeat": 0,
+        "scale": 0.5
+      }
+    },
+    "panel_card_blue": {
+      "page": "ui_1",
+      "rect": {
+        "x": 112,
+        "y": 753,
         "w": 106,
         "h": 106
       },
@@ -1322,8 +1123,8 @@
     "panel_card_disabled": {
       "page": "ui_1",
       "rect": {
-        "x": 2,
-        "y": 739,
+        "x": 120,
+        "y": 513,
         "w": 106,
         "h": 106
       },
@@ -1351,8 +1152,8 @@
     "panel_card_fern": {
       "page": "ui_1",
       "rect": {
-        "x": 2,
-        "y": 849,
+        "x": 121,
+        "y": 385,
         "w": 106,
         "h": 106
       },
@@ -1380,8 +1181,8 @@
     "panel_button_red": {
       "page": "ui_1",
       "rect": {
-        "x": 112,
-        "y": 629,
+        "x": 120,
+        "y": 623,
         "w": 102,
         "h": 102
       },
@@ -1409,8 +1210,8 @@
     "cannon_ammo_popcorn": {
       "page": "ui_1",
       "rect": {
-        "x": 120,
-        "y": 509,
+        "x": 222,
+        "y": 729,
         "w": 96,
         "h": 100
       },
@@ -1432,8 +1233,8 @@
     "panel_anchored_tip": {
       "page": "ui_1",
       "rect": {
-        "x": 124,
-        "y": 385,
+        "x": 226,
+        "y": 623,
         "w": 98,
         "h": 98
       },
@@ -1461,8 +1262,8 @@
     "icon_coin": {
       "page": "ui_1",
       "rect": {
-        "x": 112,
-        "y": 735,
+        "x": 230,
+        "y": 495,
         "w": 94,
         "h": 96
       },
@@ -1483,8 +1284,8 @@
     "icon_tactic_scroll": {
       "page": "ui_1",
       "rect": {
-        "x": 112,
-        "y": 835,
+        "x": 231,
+        "y": 385,
         "w": 93,
         "h": 96
       },
@@ -1503,33 +1304,11 @@
       },
       "nineSlice": null
     },
-    "icon_tactic_shield": {
-      "page": "ui_1",
-      "rect": {
-        "x": 209,
-        "y": 835,
-        "w": 87,
-        "h": 96
-      },
-      "sourceSize": {
-        "w": 96,
-        "h": 96
-      },
-      "trimOffset": {
-        "x": 4,
-        "y": 0
-      },
-      "pivot": {
-        "x": 48,
-        "y": 96
-      },
-      "nineSlice": null
-    },
     "icon_trophy": {
       "page": "ui_1",
       "rect": {
-        "x": 210,
-        "y": 735,
+        "x": 240,
+        "y": 246,
         "w": 83,
         "h": 96
       },
@@ -1548,11 +1327,56 @@
       },
       "nineSlice": null
     },
+    "icon_airdrop_pager": {
+      "page": "ui_1",
+      "rect": {
+        "x": 322,
+        "y": 725,
+        "w": 82,
+        "h": 96
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 7
+      },
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "nineSlice": null
+    },
+    "icon_view": {
+      "page": "ui_1",
+      "rect": {
+        "x": 322,
+        "y": 825,
+        "w": 96,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 0,
+        "y": 22
+      },
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "nineSlice": null
+    },
     "panel_button_gold": {
       "page": "ui_1",
       "rect": {
-        "x": 218,
-        "y": 613,
+        "x": 252,
+        "y": 2,
         "w": 94,
         "h": 94
       },
@@ -1577,11 +1401,34 @@
         "scale": 0.5
       }
     },
+    "icon_shop": {
+      "page": "ui_1",
+      "rect": {
+        "x": 252,
+        "y": 100,
+        "w": 83,
+        "h": 94
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 1,
+        "y": 6
+      },
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "nineSlice": null
+    },
     "icon_tactic_rage": {
       "page": "ui_1",
       "rect": {
-        "x": 297,
-        "y": 711,
+        "x": 327,
+        "y": 198,
         "w": 92,
         "h": 93
       },
@@ -1600,11 +1447,34 @@
       },
       "nineSlice": null
     },
+    "icon_heart": {
+      "page": "ui_1",
+      "rect": {
+        "x": 339,
+        "y": 100,
+        "w": 83,
+        "h": 93
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 2,
+        "y": 13
+      },
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "nineSlice": null
+    },
     "icon_backpack": {
       "page": "ui_1",
       "rect": {
-        "x": 220,
-        "y": 487,
+        "x": 350,
+        "y": 2,
         "w": 88,
         "h": 92
       },
@@ -1623,11 +1493,78 @@
       },
       "nineSlice": null
     },
+    "icon_village_horn": {
+      "page": "ui_1",
+      "rect": {
+        "x": 327,
+        "y": 295,
+        "w": 92,
+        "h": 84
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 2,
+        "y": 2
+      },
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "nineSlice": null
+    },
+    "icon_favor_envelope": {
+      "page": "ui_1",
+      "rect": {
+        "x": 328,
+        "y": 383,
+        "w": 83,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 9,
+        "y": 2
+      },
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "nineSlice": null
+    },
+    "icon_monster_incense": {
+      "page": "ui_1",
+      "rect": {
+        "x": 328,
+        "y": 479,
+        "w": 82,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 4,
+        "y": 2
+      },
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "nineSlice": null
+    },
     "cannon_ammo_cherry": {
       "page": "ui_1",
       "rect": {
-        "x": 226,
-        "y": 385,
+        "x": 328,
+        "y": 575,
         "w": 79,
         "h": 92
       },
@@ -1645,11 +1582,33 @@
       },
       "nineSlice": null
     },
+    "cannon_ammo_starfruit": {
+      "page": "ui_1",
+      "rect": {
+        "x": 328,
+        "y": 671,
+        "w": 92,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "trimOffset": {
+        "x": 4,
+        "y": 25
+      },
+      "pivot": {
+        "x": 50,
+        "y": 50
+      },
+      "nineSlice": null
+    },
     "icon_arrow": {
       "page": "ui_1",
       "rect": {
-        "x": 243,
-        "y": 250,
+        "x": 411,
+        "y": 575,
         "w": 89,
         "h": 91
       },
@@ -1671,8 +1630,8 @@
     "icon_build": {
       "page": "ui_1",
       "rect": {
-        "x": 252,
-        "y": 122,
+        "x": 414,
+        "y": 479,
         "w": 86,
         "h": 91
       },
@@ -1693,8 +1652,8 @@
     "panel_portrait_frame": {
       "page": "ui_1",
       "rect": {
-        "x": 309,
-        "y": 345,
+        "x": 415,
+        "y": 383,
         "w": 90,
         "h": 90
       },
@@ -1722,8 +1681,8 @@
     "icon_population": {
       "page": "ui_1",
       "rect": {
-        "x": 336,
-        "y": 217,
+        "x": 408,
+        "y": 724,
         "w": 84,
         "h": 90
       },
@@ -1745,8 +1704,8 @@
     "cannon_ammo_okra": {
       "page": "ui_1",
       "rect": {
-        "x": 342,
-        "y": 122,
+        "x": 423,
+        "y": 197,
         "w": 85,
         "h": 88
       },
@@ -1768,8 +1727,8 @@
     "loot_chili": {
       "page": "ui_1",
       "rect": {
-        "x": 355,
-        "y": 2,
+        "x": 423,
+        "y": 289,
         "w": 85,
         "h": 88
       },
@@ -1791,8 +1750,8 @@
     "loot_heels": {
       "page": "ui_1",
       "rect": {
-        "x": 300,
-        "y": 808,
+        "x": 426,
+        "y": 98,
         "w": 84,
         "h": 88
       },
@@ -1814,8 +1773,8 @@
     "loot_leather_pants": {
       "page": "ui_1",
       "rect": {
-        "x": 388,
-        "y": 808,
+        "x": 442,
+        "y": 2,
         "w": 84,
         "h": 88
       },
@@ -1836,8 +1795,8 @@
     "cannon_ammo_walnut": {
       "page": "ui_1",
       "rect": {
-        "x": 312,
-        "y": 439,
+        "x": 496,
+        "y": 670,
         "w": 78,
         "h": 88
       },
@@ -1859,11 +1818,12 @@
     "loot_quail_eggs": {
       "page": "ui_1",
       "rect": {
-        "x": 312,
-        "y": 531,
-        "w": 88,
-        "h": 78
+        "x": 496,
+        "y": 762,
+        "w": 78,
+        "h": 88
       },
+      "rotated": true,
       "sourceSize": {
         "w": 96,
         "h": 96
@@ -1881,8 +1841,8 @@
     "loot_tissue": {
       "page": "ui_1",
       "rect": {
-        "x": 394,
-        "y": 439,
+        "x": 504,
+        "y": 477,
         "w": 72,
         "h": 88
       },
@@ -1901,11 +1861,103 @@
       },
       "nineSlice": null
     },
+    "loot_chrysanthemum": {
+      "page": "ui_1",
+      "rect": {
+        "x": 509,
+        "y": 381,
+        "w": 70,
+        "h": 88
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 4,
+        "y": 26
+      },
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "nineSlice": null
+    },
+    "loot_wig": {
+      "page": "ui_1",
+      "rect": {
+        "x": 504,
+        "y": 569,
+        "w": 68,
+        "h": 88
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 4,
+        "y": 28
+      },
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "nineSlice": null
+    },
+    "loot_boxers": {
+      "page": "ui_1",
+      "rect": {
+        "x": 576,
+        "y": 569,
+        "w": 63,
+        "h": 88
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 4,
+        "y": 33
+      },
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "nineSlice": null
+    },
+    "loot_bra": {
+      "page": "ui_1",
+      "rect": {
+        "x": 580,
+        "y": 473,
+        "w": 63,
+        "h": 88
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "trimOffset": {
+        "x": 4,
+        "y": 33
+      },
+      "pivot": {
+        "x": 48,
+        "y": 96
+      },
+      "nineSlice": null
+    },
     "loot_stockings": {
       "page": "ui_1",
       "rect": {
-        "x": 300,
-        "y": 900,
+        "x": 222,
+        "y": 833,
         "w": 88,
         "h": 55
       },
@@ -1927,8 +1979,8 @@
     "icon_slow": {
       "page": "ui_1",
       "rect": {
-        "x": 316,
-        "y": 613,
+        "x": 512,
+        "y": 190,
         "w": 87,
         "h": 87
       },
@@ -1949,8 +2001,8 @@
     "panel_button_disabled": {
       "page": "ui_1",
       "rect": {
-        "x": 393,
-        "y": 704,
+        "x": 514,
+        "y": 94,
         "w": 86,
         "h": 86
       },
@@ -1978,8 +2030,8 @@
     "panel_button_fern": {
       "page": "ui_1",
       "rect": {
-        "x": 403,
-        "y": 311,
+        "x": 530,
+        "y": 2,
         "w": 86,
         "h": 86
       },
@@ -2007,8 +2059,8 @@
     "panel_button_green": {
       "page": "ui_1",
       "rect": {
-        "x": 424,
-        "y": 214,
+        "x": 512,
+        "y": 281,
         "w": 86,
         "h": 86
       },
@@ -2036,12 +2088,11 @@
     "icon_liang_essence": {
       "page": "ui_1",
       "rect": {
-        "x": 404,
-        "y": 531,
-        "w": 83,
-        "h": 68
+        "x": 583,
+        "y": 371,
+        "w": 68,
+        "h": 83
       },
-      "rotated": true,
       "sourceSize": {
         "w": 96,
         "h": 96
@@ -2059,8 +2110,8 @@
     "cannon_ammo_pea": {
       "page": "ui_1",
       "rect": {
-        "x": 407,
-        "y": 603,
+        "x": 602,
+        "y": 281,
         "w": 81,
         "h": 82
       },
@@ -2082,8 +2133,8 @@
     "icon_stone": {
       "page": "ui_1",
       "rect": {
-        "x": 431,
-        "y": 94,
+        "x": 603,
+        "y": 184,
         "w": 76,
         "h": 82
       },
@@ -2105,11 +2156,12 @@
     "cannon_ammo_bamboo": {
       "page": "ui_1",
       "rect": {
-        "x": 392,
-        "y": 900,
-        "w": 81,
-        "h": 56
+        "x": 604,
+        "y": 92,
+        "w": 56,
+        "h": 81
       },
+      "rotated": true,
       "sourceSize": {
         "w": 100,
         "h": 100
@@ -2121,6 +2173,29 @@
       "pivot": {
         "x": 50,
         "y": 50
+      },
+      "nineSlice": null
+    },
+    "panel_anchored_tip_tail": {
+      "page": "ui_1",
+      "rect": {
+        "x": 422,
+        "y": 818,
+        "w": 53,
+        "h": 51
+      },
+      "rotated": true,
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "trimOffset": {
+        "x": 7,
+        "y": 5
+      },
+      "pivot": {
+        "x": 32,
+        "y": 60
       },
       "nineSlice": null
     },

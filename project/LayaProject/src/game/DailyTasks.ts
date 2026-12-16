@@ -7,6 +7,7 @@ import { ENEMIES, RULE } from "./GameConfig";
 import { clone, GameState } from "./GameState";
 import { gateCapacity, repairCost, residentialCost, residentialUpgradeReason, upgradeCost, upgradeUnavailableReason, UpgradeCost } from "./Growth";
 import { SeededRandom } from "./SeededRandom";
+import { appearanceSeed } from "./EnemySeed";
 import { applyCommand, Command } from "./VillageRules";
 
 type Candidate = Pick<DailyTask, "kind" | "goal" | "enemy" | "tactic"> & { cost?: UpgradeCost };
@@ -132,14 +133,20 @@ export function* generateDailyTasks(s: GameState, date: string): Generator<void,
     }
     const remaining = ([] as Candidate[]).concat(...buckets);
     while (chosen.length < DAILY_TASKS.limit && remaining.some(fits)) pick(remaining);
+    const rewardRng = new SeededRandom(appearanceSeed(DAILY_TASKS.rewardSeed, s.run, s.rng.world, Number(date.replace(/-/g, ""))));
+    const rewards = rewardRng.choices([...DAILY_TASKS.pool], Math.min(chosen.length, DAILY_TASKS.limit - 1));
     return { date, tasks: chosen.map(({ cost, ...task }, index) => ({
-        ...task, progress: 0, claimed: false, reward: DAILY_TASKS.rewards[index]
+        ...task, progress: 0, claimed: false, reward: index === DAILY_TASKS.limit - 1 ? DAILY_TASKS.last : rewards[index]
     })) };
 }
 
-function credit(s: GameState, date: string, amount: (task: DailyTask) => number) {
+function credit(s: GameState, date: string, amount: (task: DailyTask) => number, victory = false) {
     for (const task of activeDailyTasks(s, date)?.tasks ?? [])
-        if (task.progress < task.goal) task.progress = Math.min(task.goal, task.progress + amount(task));
+        if (task.progress < task.goal) {
+            if (task.favor) {
+                if (victory) task.progress = task.goal;
+            } else task.progress = Math.min(task.goal, task.progress + amount(task));
+        }
 }
 
 export function creditTaskCommand(before: GameState, after: GameState, c: Command, date: string) {
@@ -173,5 +180,5 @@ export function creditTaskVictory(s: GameState, date: string, battle: BattleSimu
             case "frostHits": return combat.frost.size >= task.goal ? task.goal : 0;
             default: return 0;
         }
-    });
+    }, true);
 }

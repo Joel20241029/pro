@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-16T12:36:31.471Z",
-  "runtimeAssetCount": 1164,
+  "generatedAt": "2026-12-16T12:57:41.624Z",
+  "runtimeAssetCount": 1167,
   "reserveAssetCount": 53,
   "animationCount": 139,
   "animationFrames": 816,
@@ -30,9 +30,9 @@
       "reserve": 44
     },
     "ui/icons": {
-      "count": 45,
-      "bytes": 815387,
-      "runtime": 45,
+      "count": 48,
+      "bytes": 862011,
+      "runtime": 48,
       "reserve": 0
     },
     "ui/panels": {
@@ -84,19 +84,19 @@
       "path": "atlases/ui_0.png",
       "runtimeFile": "ui/ui_0.png",
       "width": 1024,
-      "height": 958,
-      "bytes": 1099988,
-      "sha256": "113ed2bbc75a38e40988395d852727fdfe87c1696cf3108a31e8a50740815173",
+      "height": 891,
+      "bytes": 995057,
+      "sha256": "98bca9332d0b278dec7d55314ee78f445e573bc2ec8312ab476286e3bc7179ec",
       "group": "ui"
     },
     {
       "id": "ui_1",
       "path": "atlases/ui_1.png",
       "runtimeFile": "ui/ui_1.png",
-      "width": 512,
-      "height": 958,
-      "bytes": 522996,
-      "sha256": "23e8674e3f649150c2d6243f27e6bbbe379fa71ab534ecd4d2911f81a3dad3f5",
+      "width": 685,
+      "height": 893,
+      "bytes": 676570,
+      "sha256": "4c1275d2d7da71773217743358e79179770e165d9060e9d7f10c3ad09228ad47",
       "group": "ui"
     },
     {
@@ -501,21 +501,21 @@
     }
   ],
   "packing": {
-    "sourceCanvasPixels": 34923662,
-    "atlasContentPixels": 19010227,
-    "savedContentPixels": 15913435,
-    "savedContentPercent": 45.57,
-    "trimmedAssetCount": 1096,
+    "sourceCanvasPixels": 34951310,
+    "atlasContentPixels": 19033135,
+    "savedContentPixels": 15918175,
+    "savedContentPercent": 45.54,
+    "trimmedAssetCount": 1099,
     "alphaThreshold": 0,
     "nineSlicePreserved": true,
     "paddingPerSide": 2
   },
   "selectedRuntime": {
     "mode": "atlas_plus_audio",
-    "atlasImageBytes": 26743398,
-    "metadataBytes": 331971,
+    "atlasImageBytes": 26792041,
+    "metadataBytes": 332625,
     "audioBytes": 242908,
-    "totalBytes": 27318277,
+    "totalBytes": 27367574,
     "files": [
       "bundles/map/frames.bin",
       "bundles/characters/animations.bin",
@@ -603,9 +603,9 @@
     "source": "doc/tech/32_高清预渲染二维美术重制.md",
     "note": "PNG大小不是微信上传压缩大小，最终检查包含代码和引擎"
   },
-  "sourceBytes": 86237740,
+  "sourceBytes": 87538276,
   "budgetComparison": {
-    "villageAtlasImageBytes": 15572926,
+    "villageAtlasImageBytes": 15621569,
     "nightAtlasImageBytes": 11170472
   },
   "limitations": [

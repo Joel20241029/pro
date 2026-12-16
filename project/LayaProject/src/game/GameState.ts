@@ -71,6 +71,8 @@ export interface ChickenStreak {
 export interface GameState {
     /** 上次守住特殊波的波号。待战/战斗中尚未守住的本场由 wave.special 锁定。 */
     lastSpecialDay?: number;
+    /** 引怪香已选玩法，排入正式波次时移入 wave.special。 */
+    reservedSpecial?: import("../config/SpecialNightConfig").SpecialId;
     run: number; day: number; completed: number;
     phase: "DAY" | "NIGHT" | "DAWN" | "GAME_OVER"; coins: number; gate: number;
     /** 已守住的战斗杂物和尔币在同一份存档提交，缺席时背包杂物页为空。 */
@@ -103,7 +105,7 @@ export interface GameState {
     /** 当前村庄已升级的英雄。未记录的英雄从初始等级起步。 */
     heroLevels?: Partial<Record<HeroChoice, number>>;
     heroCards?: HeroCollection;
-    /** 通用彩蛋券最近一笔成交。已到账的卡分别记入名册与技能册。 */
+    /** 最近一笔商城抽卡记录。已到账的卡分别记入名册与技能册。 */
     lastCardDraw?: CardBatch;
     /** 新村强引导。旧村缺省，完成后即使卸下能力也不再进入。 */
     openingGuide?: { complete?: true; firstDraw?: typeof import("../config/CardDrawConfig").PAID_OPENING_DRAW };

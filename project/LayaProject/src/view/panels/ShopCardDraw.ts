@@ -47,12 +47,11 @@ export function drawShopCardOffers(ctx: PanelContext, s: GameState, p: Panel, bo
             title: CARD_DRAW.labels[size],
             actionText: "确认抽卡",
             detail: starter ? "首抽获得英雄卡、淡紫儿技能和战技" : undefined,
-            coins: quote.coins,
-            quantity: quote.tickets ? `使用 ${quote.tickets} 张彩蛋券` : undefined
+            coins: quote.coins
         }, () => {
             const live = ctx.game.state!;
             const latest = cardDrawQuote(live, size, starter);
-            if (!latest.ready || latest.tickets !== quote.tickets || latest.coins !== quote.coins || cardDrawSerial(live) !== after) return;
+            if (!latest.ready || latest.coins !== quote.coins || cardDrawSerial(live) !== after) return;
             const result: Panel = { type: "heroDraw", back: p, heroDrawMotion: { after } };
             ctx.open(result);
             if (ctx.current === result) ctx.send({ type: "DRAW_CARDS", size, starter, previousSerial: after });
@@ -63,9 +62,8 @@ export function drawShopCardOffers(ctx: PanelContext, s: GameState, p: Panel, bo
     offer.name = "CardOffer";
     ctx.art.panel(offer, "panel_card", width, OFFER.height);
     ctx.ui.image(offer, "hero_egg_machine", OFFER.inset, 10, 85, 90);
-    ctx.ui.label(offer, CARD_DRAW.name, 114, 12, 233, 35, C.ink, true, 49);
-    const note = opening ? "首抽获得三类开局卡片" : s.heroCards?.tickets ? `彩蛋券 ×${amount(s.heroCards.tickets)}` : undefined;
-    if (note) ctx.ui.label(offer, note, 114, 59, width - 130, 25, C.muted, false, 38).overflow = Laya.Text.SHRINK;
+    ctx.ui.label(offer, CARD_DRAW.name, 114, opening ? 12 : 30, width - 130, 35, C.ink, true, 49);
+    if (opening) ctx.ui.label(offer, "首抽获得三类开局卡片", 114, 59, width - 130, 25, C.muted, false, 38).overflow = Laya.Text.SHRINK;
     const actionWidth = (width - OFFER.inset * 2 - OFFER.gap * (CARD_DRAW.sizes.length - 1)) / CARD_DRAW.sizes.length;
     CARD_DRAW.sizes.forEach((size, i) => {
         const starter = opening && size === CARD_DRAW.single;
@@ -78,13 +76,7 @@ export function drawShopCardOffers(ctx: PanelContext, s: GameState, p: Panel, bo
         const title = face.getChildByName("buttonText") as Laya.Text;
         title.height = OFFER.priceY - title.y;
         const priceColor = enabled ? C.ink : C.muted, innerWidth = actionWidth - 2 * OFFER.inset;
-        if (quote.coins) {
-            const price = quote.tickets ? `${quote.coins} + ${quote.tickets} 张券` : amount(quote.coins);
-            ctx.ui.iconValue(face, "icon_coin", price, OFFER.inset, OFFER.priceY, innerWidth, OFFER.priceHeight, priceColor, 22);
-        } else {
-            const price = `${quote.tickets} 张券`;
-            ctx.ui.label(face, price, OFFER.inset, OFFER.priceY, innerWidth, 22, priceColor, true, OFFER.priceHeight).align = "center";
-        }
+        ctx.ui.iconValue(face, "icon_coin", amount(quote.coins), OFFER.inset, OFFER.priceY, innerWidth, OFFER.priceHeight, priceColor, 22);
     });
 
     const catalog = p.shopCatalog ??= { page: "heroes", scroll: {} };

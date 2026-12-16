@@ -78,7 +78,7 @@ function validateHeroCollection(s: GameState) {
     const box = s.heroCards;
     const record = (v: unknown) => v && typeof v === "object" && !Array.isArray(v);
     const message = "英雄卡与寿命存档无效";
-    check(box && typeof box.starter === "boolean" && int(box.tickets) && int(box.rng, 0, 0xffffffff) &&
+    check(box && typeof box.starter === "boolean" && int(box.rng, 0, 0xffffffff) &&
         int(box.wishMisses, 0, HERO_CARDS.wishPity - 1) &&
         (box.wish === undefined ? box.wishMisses === 0 : heroCardPool(s.completed).some(h => h.actorId === box.wish)) &&
         record(box.cards) && record(box.living) && record(box.generations) &&
@@ -217,9 +217,10 @@ export function validateState(s: GameState) {
             { [HERO.actorId]: HERO_CARDS.recruitCards, [PATROL_MODE.spin]: CARD_DRAW.single, [DEFAULT_TACTIC]: CARD_DRAW.single }, true) &&
             (!batch.starter || !heroes.starter && !skillBox?.starter) &&
             batch.entries.every(card => heroCardId(card.id) || (card.id === PATROL_MODE.spin
-                ? !!skillBox?.skills[card.id] : s.tactics.learned.includes(card.id))), "彩蛋券抽卡回执无效");
+                ? !!skillBox?.skills[card.id] : s.tactics.learned.includes(card.id))), "商城抽卡回执无效");
     }
     // 旋转出战时，已备道具与当夜快照同笔提交。
+    check(s.reservedSpecial === undefined || SPECIAL_IDS.includes(s.reservedSpecial), "引怪香预约无效");
     check(s.lastSpecialDay === undefined || int(s.lastSpecialDay, SPECIAL.first, s.completed) &&
         s.lastSpecialDay % BOSS_INTERVAL_NIGHTS !== 0, "特殊守村间隔记录无效");
     if (s.phase === "DAY" || s.phase === "NIGHT") {

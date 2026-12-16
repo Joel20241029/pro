@@ -50,7 +50,7 @@ export const DRAGON_POISON = {
     icon: "icon_tactic_dragon_poison", seconds: 6, intervalTicks: 1 / RULE.step,
     smallPermille: 40, bossPermille: 15, maxExtraSeconds: 3
 } as const;
-/** 稳定存档标识。第 30 胜后加入彩蛋券卡池，抽到即学会。 */
+/** 稳定存档标识。第 30 胜后加入商城卡池，抽到即学会。 */
 export const LAOTANER_TACTIC = "LAOTANER_CHARGE";
 /** 确认稿为四拨三列。间隔和速度使用常速实秒，路沿和碰撞尺寸均使用地图坐标。 */
 export const LAOTANER = {

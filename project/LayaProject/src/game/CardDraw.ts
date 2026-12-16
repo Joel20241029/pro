@@ -35,17 +35,16 @@ export function openingDrawPending(state: GameState) {
 }
 
 export function cardDrawQuote(state: GameState, size: DrawCount, starter: boolean) {
-    const tickets = starter ? 0 : Math.min(size, state.heroCards?.tickets ?? 0);
-    const coins = (size - tickets) * CARD_DRAW.price;
+    const coins = size * CARD_DRAW.price;
     const opening = openingDrawPending(state);
     const ready = state.phase === "DAY" && !!state.heroCards && (!starter || size === CARD_DRAW.single && opening) &&
         state.coins >= coins && Number.isSafeInteger(cardDrawSerial(state) + 1);
-    return { tickets, coins, ready };
+    return { coins, ready };
 }
 
 export function drawCardBatch(state: GameState, size: DrawCount, starter: boolean, previousSerial: number) {
     requireRule(CARD_DRAW.sizes.includes(size) && typeof starter === "boolean", "抽卡档位无效");
-    requireRule(cardDrawSerial(state) === previousSerial, "彩蛋券状态已更新");
+    requireRule(cardDrawSerial(state) === previousSerial, "抽卡状态已更新");
     requireRule(!starter || size === CARD_DRAW.single, "当前无法抽卡");
     const quote = cardDrawQuote(state, size, starter);
     requireRule(quote.ready, state.coins < quote.coins ? "尔币不足" : "当前无法抽卡");
@@ -97,8 +96,8 @@ export function drawCardBatch(state: GameState, size: DrawCount, starter: boolea
         const random = new SeededRandom(heroes.rng);
         for (let index = 0; index < size; index++) {
             let id: CardId;
-            if (index >= quote.tickets && patrol.firstPaid) {
-                // 保留首抽后首次使用尔币的指定技能卡，抵扣券不消耗这次机会。
+            if (patrol.firstPaid) {
+                // 首次普通抽卡的第一张固定为飞速旋转，连抽也只发一次保底。
                 id = PATROL_MODE.spin;
                 patrol.firstPaid = false;
                 patrolChanged = true;
@@ -109,7 +108,6 @@ export function drawCardBatch(state: GameState, size: DrawCount, starter: boolea
             award(id, CARD_DRAW.single);
         }
         heroes.rng = random.state;
-        heroes.tickets -= quote.tickets;
     }
 
     spend(state, quote.coins);

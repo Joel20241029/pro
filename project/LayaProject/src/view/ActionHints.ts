@@ -28,7 +28,7 @@ export function constructionHints(s: GameState, blocked: boolean) {
 export function villageBuildingActionHints(s: GameState, blocked: boolean) {
     const construction = constructionHints(s, blocked), cards = s.heroCards;
     const committee = !blocked && s.phase === "DAY" && !!cards &&
-        (cardDrawQuote(s, CARD_DRAW.single, true).ready || cards.tickets > 0 && cardDrawQuote(s, CARD_DRAW.single, false).ready ||
+        (cardDrawQuote(s, CARD_DRAW.single, true).ready ||
             HERO_CARD_ROSTER.some(hero => heroCardSpendReady(s, hero.actorId)));
     return { house: construction.HOUSE, committee };
 }

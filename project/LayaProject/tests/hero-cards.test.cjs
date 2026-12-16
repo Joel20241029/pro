@@ -182,16 +182,14 @@ test('card upgrades continue beyond star ten and preserve coins', () => {
     validateState(s);
 });
 
-test('a five-draw purchase uses old tickets first and retries the same charges and cards', () => {
+test('a five-draw purchase charges exactly five draws once across a save retry', () => {
     const state = createGame(6);
-    state.coins = 4 * CARD_DRAW.price;
-    state.heroCards.tickets = 1;
+    state.coins = 5 * CARD_DRAW.price;
     const { game, open, block } = fixture(state);
     const order = { type: 'DRAW_CARDS', size: 5, starter: false, previousSerial: 0 };
     block(true);
     game.command(order);
     assert(game.saves.pending);
-    assert.equal(game.state.heroCards.tickets, 1);
     assert.equal(game.state.coins, state.coins);
     assert.equal(game.state.lastCardDraw, undefined);
     const pending = structuredClone(game.saves.pending.state);
@@ -200,7 +198,6 @@ test('a five-draw purchase uses old tickets first and retries the same charges a
     assert.deepEqual(open().state.heroCards, pending.heroCards);
     assert.deepEqual(open().state.patrol, pending.patrol);
     assert.equal(open().state.coins, 0);
-    assert.equal(pending.heroCards.tickets, 0);
     assert.equal(pending.lastCardDraw.size, 5);
     assert.equal(pending.lastCardDraw.entries.reduce((total, card) => total + card.count, 0), 5);
     game.command(order);
@@ -212,7 +209,6 @@ test('a five-draw purchase uses old tickets first and retries the same charges a
 test('winning or losing cannot award cards or advance the shop roll', () => {
     const s = createGame(8);
     s.heroCards.cards[DELIVERY_HERO.actorId] = 1;
-    s.heroCards.tickets = 1;
     const before = structuredClone(s.heroCards);
     for (let night = 0; night < 3; night++) {
         win(s);

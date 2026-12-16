@@ -21,18 +21,18 @@ import { validateState } from "../storage/StateValidation";
 import { DeviceSettings } from "../storage/DeviceSettings";
 import { BackpackChange, VillageItemStorage } from "../storage/VillageItemStorage";
 import { VillageGuides, type GuideTrack } from "../storage/VillageGuides";
-import { PAGER, ItemId, ITEMS, LIANG_ESSENCE, SHOP_PRODUCTS } from "../config/ShopConfig";
-import { heroEssenceTargets, gateKitUnavailable, shopOffer } from "./ShopRules";
+import { PAGER, ItemId, ITEMS, LIANG_ESSENCE, SHOP_PRODUCTS, HORN, INCENSE, ENVELOPE } from "../config/ShopConfig";
+import { heroEssenceTargets, gateKitUnavailable, shopOffer, villageItemUnavailable, type VillageItemUse } from "./ShopRules";
+import { incenseChoices, incenseDay } from "./SpecialWave";
 import { DAILY_GIFT_ITEM, dailyGiftAvailable, localGiftDate, validGiftDate } from "./DailyRation";
 import { BLAST_TACTIC } from "../config/TacticConfig";
 import { gateCapacity, gateRepairQuote } from "./Growth";
 import { refreshPlannedWave } from "./WaveGenerator";
 import { earnCoins, spend, requireRule } from "./VillageStateOps";
 
-import { CARD_DRAW } from "../config/CardDrawConfig";
 import { DAILY_TASKS, featureUnlocked, TaskKind } from "../config/DailyTaskConfig";
 import { DailyTaskCombat } from "./DailyTaskCombat";
-import { claimDailyTask } from "./DailyTaskState";
+import { activeDailyTasks, claimDailyTask, favorTargets } from "./DailyTaskState";
 import { creditTaskCommand, creditTaskVictory, dailyTasksNeedRefresh, generateDailyTasks, prepareDailyTasks } from "./DailyTasks";
 import { playLaohu } from "./Laohu521";
 import type { RoadPoint } from "./BattleRoad";
@@ -132,6 +132,8 @@ export class GameSession {
     private pendingEssence: EssenceFeedback | undefined;
     private essenceFeedback: EssenceFeedback | undefined;
     private purchaseFeedback = false;
+    private usedItem?: string;
+    takeUsedItem() { const result = this.usedItem; this.usedItem = undefined; return result; }
     private laborFeedback = 0;
     takeLaborFeedback() { const amount = this.laborFeedback; this.laborFeedback = 0; return amount; }
     takeEssenceFeedback() { const result = this.essenceFeedback; this.essenceFeedback = undefined; return result; }
@@ -202,14 +204,6 @@ export class GameSession {
         const next = clone(this.state);
         try {
             const id = claimDailyTask(next, kind, issuedDate, this.taskDate);
-            if (id === CARD_DRAW.ticketId) {
-                // 领取标记与可抵扣券数在同一双槽候选中提交，重试时不重复加券。
-                const heroes = next.heroCards!;
-                requireRule(Number.isSafeInteger(heroes.tickets + CARD_DRAW.single), "彩蛋券已达安全上限");
-                heroes.tickets += CARD_DRAW.single;
-                this.submit(next);
-                return;
-            }
             this.submit(next, false, undefined, { id, delta: 1, before: this.villageItems.backpack().items[id] ?? 0 });
         } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
     }
@@ -343,7 +337,9 @@ export class GameSession {
         if (!this.saves.pending) { this.load(); return; }
         try {
             const purchase = this.saves.pending.backpack?.change.delta === 1 && !!this.state && this.state.coins > this.saves.pending.state.coins;
+            const change = this.saves.pending.backpack?.change;
             const state = this.saves.commit(), newVillage = this.pendingNewVillage;
+            this.usedItem = change?.delta === -1 ? change.id : undefined;
             this.essenceFeedback = this.pendingEssence; this.pendingEssence = undefined;
             this.purchaseFeedback = purchase || !!(this.state && !newVillage && SHOP_PRODUCTS.some(({ ammo }) =>
                 ammo && ammoRemaining(state, ammo) > ammoRemaining(this.state!, ammo)));
@@ -411,6 +407,39 @@ export class GameSession {
             next.gate = Math.min(quote.maximum, state.gate + quote.perRepair);
             creditTaskCommand(state, next, { type: "REPAIR" }, date);
             this.submit(next, false, undefined, { id, delta: -1, before: count }, undefined, "gateKitAction");
+        } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
+    }
+    useVillageItem(use: VillageItemUse) {
+        const state = this.state;
+        if (!state || this.saves.pending || [...this.pauses].some(reason => reason !== "CHOICE")) return;
+        try {
+            const date = this.taskDate, id = use.id;
+            const reason = villageItemUnavailable(state, id, date);
+            requireRule(!reason, reason!);
+            const count = this.villageItems.backpack().items[id] ?? 0;
+            requireRule(count > 0, "背包中没有这件道具");
+            const next = clone(state);
+            switch (use.id) {
+                case HORN.id:
+                    // 首个成年年龄格拥有完整劳作期。外来人口不计入本村出生数。
+                    next.population.ages[RULE.growNights]++;
+                    break;
+                case INCENSE.id:
+                    requireRule(use.day === incenseDay(state) && incenseChoices(state).includes(use.special), "可预约的特殊守村已变化");
+                    next.reservedSpecial = use.special;
+                    break;
+                case ENVELOPE.id: {
+                    const day = activeDailyTasks(next, date);
+                    requireRule(day && use.date === date, "这项每日任务已刷新");
+                    const task = favorTargets(day).find(t => t.kind === use.kind);
+                    requireRule(task, "任务已变化，请重新选择");
+                    task.favor = true;
+                    task.progress = 0;
+                    break;
+                }
+                default: throw new Error("无法使用此道具");
+            }
+            this.submit(next, false, undefined, { id, delta: -1, before: count });
         } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
     }
     useEssence(person: string) {

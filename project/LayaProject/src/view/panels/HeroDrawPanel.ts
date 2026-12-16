@@ -49,7 +49,7 @@ function center(ctx: PanelContext, parent: Laya.Sprite, text: string, y: number,
 
 class EggStage extends Laya.Sprite {
     private machine: Laya.Sprite;
-    private ticket = new Laya.Sprite();
+    private coin = new Laya.Sprite();
     private lid: Laya.Sprite;
     private mouthY: number;
     private spray = new Laya.Sprite();
@@ -93,11 +93,8 @@ class EggStage extends Laya.Sprite {
         this.lid.pivot(lw / 2, 0);
         this.mouthY = top + mh * TOILET.bowlY;
 
-        const tg = this.ticket.graphics;
-        tg.drawRoundRect(-53, -24, 106, 48, 8, 8, 8, 8, "#ffdd99", "#9c5f30", 3);
-        tg.drawRoundRect(-44, -17, 88, 34, 5, 5, 5, 5, "#ffc977", "#f4ad59", 2);
-        tg.drawPoly(0, 0, [0,-13,5,-5,14,0,5,5,0,13,-5,5,-14,0,-5,-5], "#fff4c4");
-        this.addChild(this.ticket);
+        this.addChild(this.coin);
+        ctx.ui.image(this.coin, "icon_coin", -30, -30, 60);
         this.addChild(this.spray).name = "HeroWaterParticles";
         const pop = this.popWord = ctx.ui.label(this, "啵！", cx + mw * .28, 0, 118, 38, "#fff0a3", true, 59);
         pop.align = "center"; pop.stroke = 4; pop.strokeColor = "#6d4628";
@@ -223,11 +220,11 @@ class EggStage extends Laya.Sprite {
         const cracked = clamp((ms - this.cracksAt) / (this.revealAt - this.cracksAt));
         const reveal = clamp((ms - this.revealAt) / (this.end - this.revealAt));
         const inserting = clamp(ms / MOTION.feed);
-        this.ticket.visible = ms < MOTION.feed;
-        this.ticket.pos(center + 119 * (1 - inserting), this.height * .32 - 46 * (1 - inserting));
-        this.ticket.rotation = 16 * (1 - inserting);
-        this.ticket.scale(1 - .35 * inserting, 1 - .35 * inserting);
-        this.ticket.alpha = 1 - .6 * inserting;
+        this.coin.visible = ms < MOTION.feed;
+        this.coin.pos(center + 119 * (1 - inserting), this.height * .32 - 46 * (1 - inserting));
+        this.coin.rotation = 16 * (1 - inserting);
+        this.coin.scale(1 - .35 * inserting, 1 - .35 * inserting);
+        this.coin.alpha = 1 - .6 * inserting;
 
         const shake = Math.sin(shakePhase * Math.PI * 6) * Math.sin(shakePhase * Math.PI);
         this.machine.x = center + shake * 11;
@@ -334,7 +331,7 @@ export function drawHeroDraw(ctx: PanelContext, s: GameState, p: Panel, availabl
     const resultsTop = 176, resultStep = 164, footer = 94, gutter = 12;
     const resultHeight = revealed ? resultsTop + Math.max(resultStep, last.entries.length * resultStep) + footer + gutter : 385;
     const width = UI.panelWidth, height = Math.min(animating ? 748 : Math.min(840, resultHeight), available - 28);
-    const box = ctx.modal(animating ? "马桶彩蛋机" : "抽卡结果", "", false, { width, height });
+    const box = ctx.modal(animating ? CARD_DRAW.name : "抽卡结果", "", false, { width, height });
     const back = () => p.back ? ctx.open(p.back, true) : ctx.close();
     if (animating) {
         const finish = (skipped = false) => {
@@ -344,7 +341,7 @@ export function drawHeroDraw(ctx: PanelContext, s: GameState, p: Panel, availabl
             if (skipped) ctx.heroDrawSound?.(null);
             ctx.refresh();
         };
-        center(ctx, box, CARD_DRAW.name + " · " + (last.starter ? "开局首抽" : CARD_DRAW.labels[last.size]), 104, 27, C.ink, 44, true);
+        center(ctx, box, last.starter ? "开局首抽" : CARD_DRAW.labels[last.size], 104, 27, C.ink, 44, true);
         const portraits: ReturnType<typeof cardDrawArt>[] = [];
         for (const entry of last.entries) {
             const portrait = cardDrawArt(s, entry.id);

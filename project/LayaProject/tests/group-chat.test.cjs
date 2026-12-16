@@ -45,7 +45,6 @@ test('group chat joins the ordinary pool once, can be equipped and survives a ni
     const s = village();
     assert(!s.tactics.learned.includes(id));
     s.patrol.skillCards.firstPaid = false;
-    s.heroCards.tickets = 0;
     const pool = cardDrawPool(s.completed, s.tactics.learned);
     const seed = Array.from({length: 200}, (_, i) => i * 1234567 + 1)
         .find(v => pool[new SeededRandom(v).range(pool.length)] === id);

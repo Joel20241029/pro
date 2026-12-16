@@ -23,7 +23,8 @@ const CARD = {
 } as const;
 const ORDER = { ready: 0, active: 1, claimed: 2 } as const;
 
-function taskCopy(task: DailyTask): [title: string, condition?: string] {
+export function taskCopy(task: DailyTask): [title: string, condition?: string] {
+    if (task.favor) return ["再守住 1 波", "二百已说好 · 原奖不变"];
     const { kind, goal } = task;
     const copy: Record<TaskKind, [string, string?]> = {
         win: [`守住 ${goal} 波`],
@@ -57,7 +58,7 @@ export function drawDailyTaskPanel(ctx: PanelContext, s: GameState, claim: (task
     const viewport = height - spec.top - spec.footer;
     const canClaim = s.phase === "DAY" && !actionHintsBlocked(ctx.game);
     const box = ctx.modal("每日任务", "", true, { width: UI.panelWidth, height },
-        `每日最多 ${DAILY_TASKS.limit} 项，修门工具和 BP 机放入背包，彩蛋券可在商城抵扣一次普通抽卡。跨日未领的奖励失效。`);
+        `每日最多 ${DAILY_TASKS.limit} 项。前两项从大喇叭、引怪香和关系红包中随机选取，不重复。第三项奖励靓哥的精华。每项 1 件，领取后放入背包，跨日未领失效。`);
     const panel = ctx.current, list = tasks.length && cards > viewport
         ? new ScrollList(spec.cardWidth + UI.scrollGutter, viewport, cards, panel?.scroll,
             offset => { if (panel) panel.scroll = offset; }) : null;
@@ -101,7 +102,7 @@ export function drawDailyTaskPanel(ctx: PanelContext, s: GameState, claim: (task
             const radius = Math.min(corner - 2, fill / 2);
             card.graphics.drawRoundRect(x + 2, bar.y + 2, fill, bar.height - 4, radius, radius, radius, radius, C.fern);
         }
-        const oneNight = task.kind === "gateHits" || task.kind === "gateHealth";
+        const oneNight = task.favor || task.kind === "gateHits" || task.kind === "gateHealth";
         const fraction = oneNight ? `${Number(task.progress === task.goal)}/1` : `${task.progress}/${task.goal}`;
         const progress = ctx.ui.label(card, fraction, x, bar.y, bar.width, 27, CARD.progressInk, true, bar.height);
         progress.name = "TaskProgress";

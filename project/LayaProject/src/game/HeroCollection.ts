@@ -7,7 +7,6 @@ import { requireRule } from "./VillageStateOps";
 export interface HeroLife { generation: number; stars: number; years: number; lived: number }
 export interface HeroCollection {
     starter: boolean;
-    tickets: number;
     cards: Partial<Record<HeroChoice, number>>;
     living: Partial<Record<HeroChoice, HeroLife>>;
     generations: Partial<Record<HeroChoice, number>>;
@@ -19,7 +18,7 @@ export interface HeroCollection {
 }
 
 export function newHeroCollection(seed: number, starter: boolean): HeroCollection {
-    return { starter, tickets: 0, cards: {}, living: {}, generations: {},
+    return { starter, cards: {}, living: {}, generations: {},
         rng: (seed ^ HERO_CARDS.randomMask) >>> 0, wishMisses: 0 };
 }
 
