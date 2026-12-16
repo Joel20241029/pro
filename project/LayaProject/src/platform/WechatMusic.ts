@@ -1,6 +1,6 @@
 import { ACTIVITY_AUDIO_ROOT, MUSIC_ROOT } from "../config/ResourceConfig";
 import { MUSIC } from "../game/GameConfig";
-import type { HeroDrawCue, LaohuCue } from "../config/AudioConfig";
+import type { BarbecueCue, HeroDrawCue, LaohuCue } from "../config/AudioConfig";
 
 /** 仅列本游戏用到的微信官方 InnerAudioContext API；依据 minigame-api-typings。 */
 interface InnerAudio {
@@ -46,6 +46,14 @@ export class WechatMusic {
         spin: { spec: MUSIC.laohu.spin, context: null, lastAt: -Infinity },
         jackpot: { spec: MUSIC.laohu.jackpot, context: null, lastAt: -Infinity },
         miss: { spec: MUSIC.laohu.miss, context: null, lastAt: -Infinity }
+    };
+    private bbqSounds: Record<BarbecueCue, CombatAudio> = {
+        bite: { spec: MUSIC.bbq.bite, context: null, lastAt: -Infinity },
+        chew: { spec: MUSIC.bbq.chew, context: null, lastAt: -Infinity },
+        flick: { spec: MUSIC.bbq.flick, context: null, lastAt: -Infinity },
+        oops: { spec: MUSIC.bbq.oops, context: null, lastAt: -Infinity },
+        gold: { spec: MUSIC.bbq.gold, context: null, lastAt: -Infinity },
+        wood: { spec: MUSIC.bbq.wood, context: null, lastAt: -Infinity }
     };
     private flightPlaying = false;
     private battle = false;
@@ -141,6 +149,7 @@ export class WechatMusic {
         this.setPatrolFlight(false);
         this.heroDrawSound(null);
         this.laohuSound(null);
+        this.bbqSound(null);
         for (const cue of [this.landing, this.rapidFire, this.heroHit, this.deliveryHit]) {
             try { cue.context?.stop(); } catch (error) { this.fail(error); }
         }
@@ -171,6 +180,12 @@ export class WechatMusic {
     heroDrawSound(cue: HeroDrawCue | null) {
         if (cue) this.playCombatSound(this.heroDrawSounds[cue]);
         else for (const sound of Object.values(this.heroDrawSounds)) {
+            try { sound.context?.stop(); } catch (error) { this.fail(error); }
+        }
+    }
+    bbqSound(cue: BarbecueCue | null) {
+        if (cue) this.playCombatSound(this.bbqSounds[cue]);
+        else for (const sound of Object.values(this.bbqSounds)) {
             try { sound.context?.stop(); } catch (error) { this.fail(error); }
         }
     }
@@ -216,7 +231,7 @@ export class WechatMusic {
         const contexts = [this.audio, this.clickAudio];
         // 先解除引用，销毁过程中及之后的错误都不能影响当前状态。
         this.audio = this.clickAudio = null;
-        for (const sound of [...this.nightSounds, ...Object.values(this.heroDrawSounds), ...Object.values(this.laohuSounds)]) {
+        for (const sound of [...this.nightSounds, ...Object.values(this.heroDrawSounds), ...Object.values(this.laohuSounds), ...Object.values(this.bbqSounds)]) {
             contexts.push(sound.context);
             sound.context = null;
         }

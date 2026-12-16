@@ -1,0 +1,20 @@
+{
+  "title": "有钱就得吃腰子 · 脆咬",
+  "sampleRate": 22050,
+  "durationSeconds": 0.236,
+  "mp3Bitrate": "40k",
+  "synthesis": {
+    "seed": 1351,
+    "peak": 0.76,
+    "notes": [
+      {"voice": "snap", "at": 0, "length": 0.058, "fromHz": 1120, "toHz": 290, "gain": 0.75, "decay": 2},
+      {"voice": "bubble", "at": 0.003, "length": 0.102, "fromHz": 365, "toHz": 105, "gain": 0.71, "decay": 2.1},
+      {"voice": "snap", "at": 0.019, "length": 0.031, "fromHz": 1860, "toHz": 1090, "gain": 0.57, "decay": 1.5},
+      {"voice": "snap", "at": 0.042, "length": 0.057, "fromHz": 745, "toHz": 215, "gain": 0.45, "decay": 2},
+      {"voice": "water", "at": 0.049, "length": 0.142, "fromHz": 224, "toHz": 109, "gain": 0.46, "decay": 2.4},
+      {"voice": "snap", "at": 0.087, "length": 0.052, "fromHz": 1480, "toHz": 540, "gain": 0.29, "decay": 1.9},
+      {"voice": "bubble", "at": 0.112, "length": 0.11, "fromHz": 171, "toHz": 238, "gain": 0.3, "decay": 2.4}
+    ]
+  },
+  "bundle": "activity"
+}

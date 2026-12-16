@@ -125,3 +125,49 @@ test('a real collision can finish the wave, owns the kill once and uses the yell
     visuals.advance(.06);
     assert(visuals.heroImpact(enemy.seq,1).y<0);
 });
+
+test('simultaneous charge hits keep separate light dust, reuse cleared layers and never draw full landing debris', () => {
+    const { LaotanerVisuals } = read('view/LaotanerVisuals');
+    const { GameLayout } = read('view/GameLayout');
+    const { LANDING_DUST_SECONDS } = read('view/LandingDust');
+    const previous = global.Laya;
+    class Sprite {
+        constructor() {
+            this.draws = [];
+            this.graphics = {
+                clear: () => { this.draws.length = 0; },
+                drawTexture: (tex, x, y, w, h, matrix) => this.draws.push({ tex, matrix })
+            };
+        }
+        addChild(child) { return child; }
+        pos(x,y) { this.x = x; this.y = y; }
+    }
+    class Matrix { setTo(a,b,c,d,tx,ty) { Object.assign(this,{a,b,c,d,tx,ty}); } }
+    class Rectangle { setTo(x,y,width,height) { Object.assign(this,{x,y,width,height}); } }
+    global.Laya = { Sprite, Matrix, Rectangle };
+    try {
+        const layout = new GameLayout({ windowWidth:320, windowHeight:568, statusBarHeight:20 }, { width:0, height:0 });
+        const visuals = new LaotanerVisuals(new Sprite(), {
+            ready: () => true, get: id => ({ id, sourceWidth:144, sourceHeight:80 }),
+            contentBounds: () => ({ pivot:{ x:72, y:40 } })
+        });
+        const battle = { tick: 30 };
+        const hit = (x,kind) => ({ type:'laotanerHit', at:{ x, y:500 }, hurt:[{kind}] });
+        visuals.update(battle, layout, [hit(180,'enemy_raider'), hit(540,'enemy_chief')], 0);
+        const layers = visuals.update(battle, layout, [], .24).map(item => item.node);
+        assert.equal(layers.length,4);
+        assert(layers.every(layer => layer.visible && !layer.mouseEnabled && layer.draws.length === 2));
+        const draws = layers.flatMap(layer => layer.draws);
+        assert(draws.every(d => /^fx_spin_mud_dust_(rear|front)$/.test(d.tex.id)));
+        assert.equal(new Set(draws.map(d => d.matrix)).size, 8);
+        assert(draws.slice(0,4).every(d => d.matrix.tx < 360));
+        assert(draws.slice(4).every(d => d.matrix.tx > 360));
+        assert(Math.abs(draws[4].matrix.a) > Math.abs(draws[0].matrix.a));
+        visuals.update(battle, layout, [], LANDING_DUST_SECONDS);
+        assert(!visuals.hasImpact && layers.every(layer => !layer.visible && !layer.draws.length));
+        const reused = visuals.update(battle, layout, [hit(360,'enemy_raider')], 1);
+        assert.equal(reused[0].node,layers[0]);
+        visuals.update(null, layout, [], 1.1);
+        assert(!visuals.hasImpact && layers.every(layer => !layer.visible));
+    } finally { global.Laya = previous; }
+});

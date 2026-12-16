@@ -4,6 +4,7 @@ import { drawTintedFrame, SpriteFrames } from "./SpriteFrames";
 import { RAGE_VISUAL } from "./config/RageVisualConfig";
 import type { CombatPresentation } from "./CombatPresentation";
 import { enemyPoint } from "../game/BattleRoad";
+import { copterActionPose } from "./BambooCopter";
 import { enemyDisplayScale, enemyImpactLift } from "./EnemyVisuals";
 import { FEEDBACK, TOWER_HIT_DRAW_WIDTH } from "./config/FeedbackConfig";
 import type { BattleSimulation } from "../game/BattleSimulation";
@@ -120,7 +121,7 @@ export class ProjectileVisuals {
             const age = feedback.time - burst.start, bloom = age - spec.swell;
             const at = enemyPoint(burst.source), foot = projectBattlePoint(layout, at);
             const scale = battleActorScale(layout, at.y);
-            const x = foot.x, y = foot.y - enemyImpactLift(this.art, burst.source, undefined, 0) * scale * enemyDisplayScale(burst.source, battle.special?.id) - FEEDBACK.enemyStatus.lift;
+            const x = foot.x, y = foot.y - enemyImpactLift(this.art, burst.source, copterActionPose(this.art, burst.source, battle.tick - 1, battle.normalPace), 0) * scale * enemyDisplayScale(burst.source, battle.special?.id) - FEEDBACK.enemyStatus.lift;
             if (bloom < 0) {
                 sprite("fx_popcorn_hot", x, y, 38 + 26 * age / spec.swell, 16 * Math.sin(age * 76));
                 continue;
@@ -143,7 +144,7 @@ export class ProjectileVisuals {
             for (let i = burst.next; i < burst.hurt.length; i++) {
                 const hit = burst.hurt[i], enemy = battle.enemies.find(e => e.seq === hit.seq) ?? hit;
                 const to = enemyPoint(enemy), dest = projectBattlePoint(layout, to), depth = battleActorScale(layout, to.y);
-                const dx = dest.x - x, dy = dest.y - y - enemyImpactLift(this.art, enemy) * depth * enemyDisplayScale(enemy, battle.special?.id);
+                const dx = dest.x - x, dy = dest.y - y - enemyImpactLift(this.art, enemy, copterActionPose(this.art, enemy, battle.tick - 1, battle.normalPace)) * depth * enemyDisplayScale(enemy, battle.special?.id);
                 const u = (bloom - spec.bloom) / (spec.flight + spec.stagger * i);
                 const arc = Math.abs(dx) < 30 && dy < 0 ? 6 : 54 - i * 8;
                 for (let j = 1; j <= 7; j++) {
@@ -165,12 +166,22 @@ export class ProjectileVisuals {
             const glow = this.projectileGlows[i];
             n.name = `projectile:${p.shot.kind}:${p.shot.tower}:${p.shot.tick}:${i}`;
             n.visible = body || p.shot.empowered && !p.bamboo && !p.shot.missed;
+            // 只比较最近几发的屏幕重叠。保留首发和接触帧，压低同一小块区域里的后续弹体与余辉。
+            let overlap = 0;
+            for (let j = i - 1; j >= 0 && j >= i - 6; j--) {
+                const q = poses[j];
+                if (q.impacted !== p.impacted || (p.impacted && !q.impactFrame)) continue;
+                const radius = p.impacted ? TOWER_HIT_DRAW_WIDTH[p.shot.kind] * p.depthScale * .35 : (p.size + q.size) * .4;
+                const square = (q.x - p.x) ** 2 + (q.y - p.y) ** 2;
+                if (square < radius * radius) overlap = Math.max(overlap, 1 - square / (radius * radius));
+            }
             if (n.visible) {
-                this.art.applyFrame(n, p.frame, p.size);
+                const width = p.impacted ? p.size : p.size * (1 - .28 * overlap);
+                this.art.applyFrame(n, p.frame, width);
                 // 樱桃果身前缘与弹道接触点对齐，核桃和秋葵绕可见中心转动。
-                const frame = this.art.contentBounds(p.frame), unit = p.size / frame.sourceSize.w;
+                const frame = this.art.contentBounds(p.frame), unit = width / frame.sourceSize.w;
                 const tip = body ? (p.bamboo ? BAMBOO_VISUAL : p.shot.kind === "ARROW" ? CHERRY_CONTACT : undefined) : undefined;
-                n.pivot(tip ? tip.x * p.size : (frame.trimOffset.x + frame.rect.w / 2) * unit,
+                n.pivot(tip ? tip.x * width : (frame.trimOffset.x + frame.rect.w / 2) * unit,
                     tip ? tip.y * frame.sourceSize.h * unit : (frame.trimOffset.y + frame.rect.h / 2) * unit);
                 if (p.shot.kind === "PEA" || n.scaleX !== 1 || n.scaleY !== 1) {
                     const squeezed = p.shot.kind === "PEA" && p.contact;
@@ -188,7 +199,7 @@ export class ProjectileVisuals {
                     glow.texture = this.art.get("fx_rage_glow"); glow.size(width, height).pivot(width / 2, height / 2);
                     glow.name = `projectileGlow:${i}`;
                     glow.pos(p.x + dx * Math.cos(angle) - dy * Math.sin(angle), p.y + dx * Math.sin(angle) + dy * Math.cos(angle));
-                    glow.rotation = n.rotation; glow.alpha = RAGE_VISUAL.projectileAlpha[p.shot.kind]; glow.visible = true;
+                    glow.rotation = n.rotation; glow.alpha = RAGE_VISUAL.projectileAlpha[p.shot.kind] * (1 - overlap * .58); glow.visible = true;
                 }
             }
             if (p.shot.kind === "POPCORN" && !p.impacted) {
@@ -232,7 +243,8 @@ export class ProjectileVisuals {
                 glow.name = `impact:${p.shot.kind}:${i}`;
                 glow.pos((p.impactAt?.x ?? p.x) + p.impactShift!, p.impactAt?.y ?? p.y);
                 glow.rotation = p.impactAngle!;
-                glow.alpha = 1; glow.visible = true;
+                glow.alpha = p.contact ? 1 : 1 - .76 * overlap;
+                glow.visible = true;
             }
         });
     }

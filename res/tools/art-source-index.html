@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>代代守村 · 现役美术原稿</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f2e8;color:#163b33;margin:0;font:15px/1.6 "PingFang SC",sans-serif}header{position:sticky;top:0;z-index:2;background:#133d34;color:#fff6df;padding:14px 4%;box-shadow:0 4px 18px #081d1618}
+h1{margin:0;font-size:21px}small{color:#f1d994;font-weight:400}section{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+button,input,select{font:inherit;border:1px solid #ccc9b9;border-radius:8px;padding:5px 12px;color:#15342c;background:#fffefa}input{flex:1 1 240px}button{cursor:pointer}button:disabled{opacity:.45}
+main{padding:18px 4%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:14px}article{background:#fffef8;border:1px solid #e0ddd1;border-radius:14px;min-width:0;padding:14px}b,code{overflow-wrap:anywhere}figure{margin:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:9px}img{display:block;width:100%;height:132px;object-fit:contain;background:repeating-conic-gradient(#d5ddd6 0 25%,#e8ebe5 0 50%) 0/20px 20px;border-radius:9px}a{color:#166453;font-size:13px}a:hover{color:#96371a}code{display:block;color:#78644c;font:12px/1.5 monospace}footer{padding:5px 4% 20px}
+</style>
+<header><h1>代代守村　<small>现役美术原稿</small></h1>
+<section><input type="search" placeholder="搜索素材 ID、动画名、原稿路径" aria-label="搜索"><select aria-label="分类"></select><button>上一页</button><span></span><button>下一页</button></section></header>
+<main></main><footer>左图为导入源，右图为游戏使用的散图。点击查看原尺寸。图集按发布前的实际排布定位，微信纹理编码可能带来细微色差。</footer>
+<script>
+const items=/*ART_INDEX*/;
+const names={'terrain':'地图','decorations':'装饰','building-parts':'建筑','characters':'角色','enemies':'怪物','effects':'动效','ui/icons':'图标','ui/buttons':'按钮','ui/panels':'面板','ui':'界面','activity':'活动'};
+const [prev,next]=document.querySelectorAll('button'),select=document.querySelector('select'),input=document.querySelector('input');
+let page=0;
+for(const v of ['',...new Set(items.map(x=>x[1]))])select.add(new Option(v?names[v]||v:'全部类别',v));
+function draw(){
+ const filtered=items.filter(r=>(!select.value||r[1]===select.value)&&r.join(' ').toLowerCase().includes(input.value.trim().toLowerCase()));
+ const count=36,total=Math.ceil(filtered.length/count);
+ document.querySelector('span').textContent=filtered.length+' 项　'+(total?page+1:0)+' / '+total;
+ prev.disabled=page===0;next.disabled=page+1>=total;
+ const list=document.querySelector('main');list.replaceChildren();
+ for(const [id,category,file,src,masters,atlas,rect,sha,w,h,clip,rot] of filtered.slice(page*count,(page+1)*count)){
+  const el=document.createElement('article');list.append(el);
+  const put=(parent,tag,label)=>{const node=document.createElement(tag);node.textContent=label;parent.append(node);return node};
+  const link=(parent,path,label)=>{const a=put(parent,'a',label);a.href='../'+path;a.target='_blank';a.title=path;return a};
+  put(el,'b',id);const fig=put(el,'figure','');
+  for(const [label,f] of [['导入源',src],['运行散图 · '+w+'×'+h,file]]){
+   const a=link(fig,f,label),img=put(a,'img','');img.alt=id+' '+label;img.loading='lazy';img.src=a.href;
+  }
+  put(el,'code',src).title='SHA-256 '+sha;
+  if(clip)put(el,'code',clip);
+  const row=put(el,'section','');
+  masters.forEach((m,i)=>link(row,m,'母图'+(masters.length===1?'':i+1)));
+  link(row,atlas,'图集 '+rect.join(' / ')+(rot?' · 旋转':''));
+ }
+ window.scrollTo(0,0)
+}
+prev.onclick=()=>{page--;draw()};next.onclick=()=>{page++;draw()};select.onchange=input.oninput=()=>{page=0;draw()};draw()
+</script></html>

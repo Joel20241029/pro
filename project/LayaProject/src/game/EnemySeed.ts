@@ -1,7 +1,6 @@
-import { TOWER_FLAGS } from "../config/DefenseConfig";
-
+import { BAMBOO_COPTER, type EnemyKind } from "../config/EnemyConfig";
 /** 各单位的外观使用独立混合域，装饰不会消耗村庄随机序列。 */
-export const APPEARANCE_DOMAIN = { wave: 0x56495355, summon: 0x53554d4d, patrol: 0x50415452, towerFlag: 0x464c4147, battleLighting: 0x4c494748 } as const;
+export const APPEARANCE_DOMAIN = { wave: 0x56495355, summon: 0x53554d4d, patrol: 0x50415452, battleLighting: 0x4c494748, bamboo: 0x42414d42 } as const;
 /** 开战快照里的地图光照。两档等权，仅控制地图染色，旧快照无值时沿用夜景。 */
 export const BATTLE_LIGHTING = { day: "DAY", night: "NIGHT" } as const;
 export type BattleLighting = typeof BATTLE_LIGHTING[keyof typeof BATTLE_LIGHTING];
@@ -11,7 +10,8 @@ export function appearanceSeed(domain: number, ...values: number[]) {
     for (const value of values) { seed = Math.imul(seed ^ value, 0x45d9f3b); seed ^= seed >>> 16; }
     return seed >>> 0;
 }
-/** 新建时混入世界种子并保存。初始塔和早期存档以村号和塔位决定固定样式。 */
-export function towerFlag(run: number, slot: number, buildSeed = 0) {
-    return TOWER_FLAGS[appearanceSeed(APPEARANCE_DOMAIN.towerFlag, run, slot, buildSeed) % TOWER_FLAGS.length];
+/** BAMB 域以排好阵后的世界种子、波次和原始出场序号抽签，独立于外观，预告和实战共用；不推进出怪、道路或奖励随机数。 */
+export function waveCopter(kind: EnemyKind, world: number, day: number, slot: number) {
+    return BAMBOO_COPTER.kinds.some(k => k === kind) &&
+        appearanceSeed(APPEARANCE_DOMAIN.bamboo, world, day, slot) % BAMBOO_COPTER.percentBase < BAMBOO_COPTER.chance;
 }

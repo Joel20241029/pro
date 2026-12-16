@@ -38,6 +38,8 @@ export type Panel = {
     heroFocus?: HeroChoice;
     /** 立绘浮层只存在于当前英雄名册或资料页，关闭后保留本页的滚动与页签。 */
     heroPortrait?: HeroChoice;
+    bbqTest?: true;
+    bbq?: import("./BarbecuePanel").BarbecueScene;
     /** 播放游标只在本次打开期间存在，窗口重绘时也不会重放已发出的音效。 */
     patrolPreview?: (seconds: number) => void;
     heroDrawMotion?: { after: number; started?: number; cue?: HeroDrawCue };
@@ -64,8 +66,6 @@ export type Panel = {
     /** 战技详情/战前返回链仅用于当前面板，保存失败时保留，成功后按来源导航。 */
     back?: Panel;
     pendingTactic?: { id: string | null; slot: number; openingEquip: boolean };
-    /** 仅控制这一扇骰子弹窗的表现。实际结果由村庄事务提交。 */
-    rewardDiceAnimationDone?: true;
     /** 只在这次购买的存档提交成功后选中新槽。 */
     pendingSlotUnlock?: number;
     /** 确认前的塔型与等级快照，用于防止重复提交和校验成功结果。 */
@@ -79,6 +79,7 @@ export type Panel = {
     shopCatalog?: { page: ShopCatalogPage; scroll: Partial<Record<ShopCatalogPage, number>>; tabFeedback?: boolean };
     /** 背包页签和杂物列表位置独立于精华选择及普通道具列表。 */
     backpackPage?: "items" | "loot";
+    lootId?: string;
     lootScroll?: number;
     /** 玩法说明每一页保留各自的阅读位置。 */
     guideScroll?: (number | undefined)[];

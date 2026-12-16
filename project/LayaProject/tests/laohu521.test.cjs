@@ -17,16 +17,18 @@ function village() {
     return state;
 }
 
-test("only triples win, with the original coin payouts and a two-coin price", () => {
+test("all 125 middle rows pay exactly one tier, including non-adjacent pairs", () => {
     const frequencies = new Map();
     for (const a of LAOHU521.symbols)
         for (const b of LAOHU521.symbols)
             for (const c of LAOHU521.symbols) {
                 const reward = laohuCoins([a, b, c]);
+                const unique = new Set([a, b, c]).size;
+                assert.equal(reward, unique === 3 ? 0 : unique === 2 ? 1 : a === "erbai" ? 60 : 16);
                 frequencies.set(reward, (frequencies.get(reward) ?? 0) + 1);
             }
-    assert.deepEqual([...frequencies].sort((a, b) => a[0] - b[0]), [[0, 120], [16, 4], [60, 1]]);
-    assert.equal([...frequencies].reduce((sum, [reward, frequency]) => sum + reward * frequency, 0) / 125, .992);
+    assert.deepEqual([...frequencies].sort((a, b) => a[0] - b[0]), [[0, 60], [1, 60], [16, 4], [60, 1]]);
+    assert.equal([...frequencies].reduce((sum, [reward, frequency]) => sum + reward * frequency, 0) / 125, 1.472);
     assert.equal(LAOHU521.price, 2);
 });
 
@@ -48,7 +50,7 @@ test("every paid round draws three new values and charges exactly once, without 
         assert(newLaohuReceipt(before, state.laohu521));
         assert(!newLaohuReceipt(state.laohu521, { ...state.laohu521 }));
     }
-    assert.equal(state.coins, initial - 4 * LAOHU521.price + 60);
+    assert.equal(state.coins, initial - 4 * LAOHU521.price + 60 + 1);
     assert.equal(state.heroCards.cards[LAOHU521.bonus.hero], 1);
 });
 
@@ -67,7 +69,7 @@ test("blocked phase and insufficient balance leave the round, wallet, and RNG un
     assert.equal(state.coins, LAOHU521.price - 1);
 });
 
-test("a current receipt requires the three-match reward rule", () => {
+test("the current reward rule validates card drops and rejects incomplete receipts", () => {
     const state = village();
     for (const receipt of [
         { date: "2026-12-08", plays: 2, reels: ["socks", "socks", "erbai"], settled: false },
@@ -81,6 +83,25 @@ test("a current receipt requires the three-match reward rule", () => {
     const historical = {kind:"paid", serial:1, reels:["erbai","erbai","erbai"], rewardRule:LAOHU521.previousRewardRule};
     validateState({ ...state, laohu521: historical });
     assert.throws(() => validateState({ ...state, laohu521: { ...historical, cardCount:1 } }), /521存档无效/);
+    assert.throws(() => validateState({ ...state, laohu521: { ...state.laohu521, rewardRule: "unknown" } }), /521存档无效/);
+});
+
+test("V1 and V2 receipts keep the original payout on reload, including no pair refund", () => {
+    const state = village();
+    for (const version of [{ rewardRule: "TRIPLES_ONLY_V1" }, { rewardRule: "TRIPLES_WITH_HERO_CARD_V2", cardCount: 0 }]) {
+        for (const a of LAOHU521.symbols)
+            for (const b of LAOHU521.symbols)
+                for (const c of LAOHU521.symbols) {
+                    const reels = [a, b, c];
+                    const receipt = { kind: "paid", serial: 4, reels, ...version };
+                    validateState({ ...state, laohu521: receipt });
+                    assert.equal(laohuCoins(reels, receipt.rewardRule), a === b && b === c ? a === "erbai" ? 60 : 16 : 0);
+                }
+    }
+    const oldCard = { kind: "paid", serial: 5, reels: ["erbai", "erbai", "erbai"], rewardRule: LAOHU521.triplesCardRule };
+    validateState({ ...state, laohu521: { ...oldCard, cardCount: 1 } });
+    assert.throws(() => validateState({ ...state, laohu521: oldCard }), /521存档无效/);
+    assert.throws(() => validateState({ ...state, laohu521: { ...oldCard, reels: ["erbai", "socks", "erbai"], cardCount: 1 } }), /521存档无效/);
 });
 
 test("a jackpot at the 60 percent boundary keeps the coin payout without a card", () => {
@@ -92,7 +113,10 @@ test("a jackpot at the 60 percent boundary keeps the coin payout without a card"
     assert.equal(state.heroCards.cards[LAOHU521.bonus.hero], undefined);
 });
 
-test("failed save retries the same paid receipt, without a second draw or debit", t => {
+for (const { name, draws, reels, coins, cards } of [
+    { name: "jackpot", draws: [.83, .83, .83, .59], reels: ["erbai", "erbai", "erbai"], coins: 60, cards: 1 },
+    { name: "non-adjacent Erbai pair", draws: [.83, .21, .83], reels: ["erbai", "socks", "erbai"], coins: 1, cards: 0 }
+]) test(`failed save retries the same ${name} without a second draw, debit or payout`, t => {
     const original = village(), balance = original.coins;
     let fail = false;
     const slots = new Map();
@@ -107,22 +131,23 @@ test("failed save retries the same paid receipt, without a second draw or debit"
     store.inspect(); store.prepare(original); store.commit();
     const open = () => { const game = new GameSession(new SaveStore(port)); game.load(); return game; };
     const game = open();
-    const draws = [.83, .83, .83, .59];
-    const random = t.mock.method(Math, "random", () => draws.shift());
+    let used = 0;
+    const random = t.mock.method(Math, "random", () => draws[used++]);
     fail = true;
     game.useLaohu521();
     game.useLaohu521();
-    assert.equal(random.mock.calls.length, 4);
+    assert.equal(random.mock.calls.length, draws.length);
     assert.equal(game.state.coins, balance);
     assert.equal(game.state.heroCards.cards[LAOHU521.bonus.hero], undefined);
     assert.equal(game.guides.get("game521Start"), 0);
     fail = false;
     game.retry();
-    assert.equal(random.mock.calls.length, 4);
-    assert.deepEqual(game.state.laohu521, { kind: "paid", serial: 1, reels: ["erbai", "erbai", "erbai"], rewardRule: LAOHU521.rewardRule, cardCount:1 });
+    assert.equal(random.mock.calls.length, draws.length);
+    assert.deepEqual(game.state.laohu521, { kind: "paid", serial: 1, reels, rewardRule: LAOHU521.rewardRule, cardCount: cards });
     const reopened = open();
-    assert.equal(reopened.state.coins, balance - LAOHU521.price + 60);
-    assert.equal(reopened.state.heroCards.cards[LAOHU521.bonus.hero], 1);
+    assert.equal(reopened.state.coins, balance - LAOHU521.price + coins);
+    assert.equal(reopened.state.heroCards.cards[LAOHU521.bonus.hero], cards || undefined);
+    assert.deepEqual(reopened.state.laohu521, game.state.laohu521);
     assert.equal(reopened.guides.get("game521Start"), 1);
     assert.throws(() => validateState({ ...game.state, laohu521: { ...game.state.laohu521, serial: 0 } }), /521存档无效/);
 });

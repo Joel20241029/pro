@@ -329,7 +329,7 @@ export class DeliverySortie {
                     // 目标继续按落点实时计算，持袋到松手沿用起手时的朝向。
                     this.lastThrowDirection = this.facing(target.at.x - this.position.x, target.at.y - this.position.y);
                     const slow = Math.max(target.enemy.slowTicks > 0 ? target.enemy.slow : 0, deliveryEnemySlow(target.enemy, tick), this.teamBoost?.at(tick).enemySlow ?? 0);
-                    const at = this.fieldAim(target.enemy, target.at, slow);
+                    const at = order?.deliveryLanding ?? this.fieldAim(target.enemy, target.at, slow);
                     this.flight = { at, from: { ...this.position }, seq: target.enemy.seq, start: tick,
                         landing: tick + ticks(flightTime), direction: this.direction,
                         ...(this.attackBoost === BASE_HERO_COMBAT ? {} : { boost: this.attackBoost }) };

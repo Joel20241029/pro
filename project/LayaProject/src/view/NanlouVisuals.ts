@@ -1,3 +1,5 @@
+import type { WorldItem } from "./WorldInteraction";
+import { paintActorShadow } from "./HeroGroundShadow";
 import { BUTTON_RABBIT_KIND, NANLOU_BOSS } from "../config/EnemyConfig";
 import { RULE } from "../config/RuleConfig";
 import type { BattleSimulation, Enemy } from "../game/BattleSimulation";
@@ -37,10 +39,12 @@ export function nanlouActionPose(enemy: Enemy, battle: BattleSimulation, toss: N
 export class NanlouVisuals {
     private readonly held = new Laya.Sprite();
     private readonly air = Array.from({ length: NANLOU_BOSS.maxRabbits }, () => new Laya.Sprite());
+    private readonly shadows = this.air.map(() => new Laya.Sprite());
     constructor(world: Laya.Sprite, private readonly art: SpriteFrames) {
         this.held.name = "NanlouHeldRabbit";
         this.air.forEach((node, i) => node.name = `NanlouRabbitFlight:${i}`);
-        for (const node of [this.held, ...this.air]) {
+        this.shadows.forEach((node, i) => node.name = `NanlouRabbitShadow:${i}`);
+        for (const node of [this.held, ...this.air, ...this.shadows]) {
             node.visible = false;
             node.mouseEnabled = false;
             world.addChild(node);
@@ -50,6 +54,7 @@ export class NanlouVisuals {
     clear() {
         this.held.visible = false;
         this.air.forEach(node => node.visible = false);
+        this.shadows.forEach(node => node.visible = false);
     }
 
     hold(enemy: Enemy, toss: NanlouToss, host: Laya.Sprite) {
@@ -65,7 +70,8 @@ export class NanlouVisuals {
     }
 
     flights(toss: NanlouToss, tick: number, layout: GameLayout) {
-        return toss.flights.map((flight, i) => {
+        const depth: WorldItem[] = [];
+        toss.flights.forEach((flight, i) => {
             const t = Math.max(0, Math.min(1, (tick - flight.start) / (flight.landing - flight.start)));
             const a = projectBattlePoint(layout, flight.from), b = projectBattlePoint(layout, flight.to);
             const fromScale = battleActorScale(layout, flight.from.y);
@@ -77,7 +83,14 @@ export class NanlouVisuals {
             this.art.applyFrame(node, "enemy_rabbit_flight", ENEMY_LOOKS[BUTTON_RABBIT_KIND].size);
             node.pos(fromX + (b.x - fromX) * t, fromY + (b.y - fromY) * t - 4 * V.arc * t * (1 - t) * size).scale(size, size);
             node.visible = true;
-            return { id: node.name, y: a.y + (b.y - a.y) * t + .02, node };
+            const shadow = this.shadows[i], groundY = a.y + (b.y - a.y) * t;
+            shadow.visible = true;
+            shadow.pos(node.x, groundY);
+            paintActorShadow(shadow, this.art, "enemy_rabbit_flight", ENEMY_LOOKS[BUTTON_RABBIT_KIND].size * size,
+                false, groundY - node.y);
+            depth.push({ id: shadow.name, y: groundY - .01, node: shadow, ground: true },
+                { id: node.name, y: groundY + .02, node });
         });
+        return depth;
     }
 }

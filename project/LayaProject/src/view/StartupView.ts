@@ -3,14 +3,12 @@ import { PreparationState } from "../platform/ResourcePreparation";
 import { bindButtonClick } from "./ButtonFeedback";
 import { ResourceProgress } from "./ResourceProgress";
 import { GameLayout } from "./GameLayout";
-import { C, UI } from "./UiTheme";
+import { C } from "./UiTheme";
 import { releaseLoadedResource } from "../platform/LoadedResource";
 
-/** 左右最多各裁约 9%，限定到启动图标题以外的出血。长屏伸展底部低对比草地。 */
-const STRETCH_START = .77;
-const SAFE_ART_WIDTH = .82;
-/** 主包用原生图形绘制纯色启动卡，给底部重试操作预留空间。 */
-const PREPARATION_LAYOUT = { plateWidth: 556, progressInset: 28, progressWidth: 436, retryTop: 133, retryWidth: 294, retryHeight: 84, safeGap: 46 };
+/** 村口冲锋原画的分界线在智卓鞋底以下。只延展草地，左右裁切控制在标题和车轮以外。 */
+const STRETCH_START = .775;
+const PREPARATION_LAYOUT = { progressWidth: 504, retryTop: 72, retryWidth: 252, retryHeight: 84, safeGap: 32 };
 
 export class StartupView extends Laya.Sprite {
     private readonly progress = new ResourceProgress("launcher");
@@ -87,21 +85,22 @@ export class StartupView extends Laya.Sprite {
         this.graphics.clear();
         this.graphics.drawRect(0, 0, width, height, C.nightRibbon);
         if (this.top && this.bottom) {
-            const artWidth = Math.min(width / SAFE_ART_WIDTH, Math.max(width, height * this.top.width / (this.top.height + this.bottom.height)));
+            const ratio = (this.top.height + this.bottom.height) / this.top.width;
+            const artWidth = Math.max(width, Math.min(width * 1.13, height * 1.09 / ratio));
             const x = (width - artWidth) / 2;
-            const topHeight = Math.min(this.top.height * artWidth / this.top.width, height * .83);
-            this.graphics.drawImage(this.top, x, 0, artWidth, topHeight);
-            this.graphics.drawImage(this.bottom, x, topHeight, artWidth, height - topHeight);
+            // 由短屏到长屏逐渐保留更多天空，避免标题碰到微信胶囊。
+            const skyCrop = Math.max(.06, Math.min(.091, .091 - (height / width - 1.78) * .09));
+            const topHeight = Math.min(this.top.height * artWidth / this.top.width, height * .85);
+            const y = -topHeight * skyCrop / STRETCH_START;
+            this.graphics.drawImage(this.top, x, y, artWidth, topHeight);
+            this.graphics.drawImage(this.bottom, x, y + topHeight, artWidth, height - y - topHeight);
         }
         const p = PREPARATION_LAYOUT;
-        const plateWidth = Math.min(p.plateWidth, width * .85), progressWidth = Math.min(p.progressWidth, plateWidth - 48);
-        const plateHeight = this.retryButton.visible ? p.retryTop + p.retryHeight + UI.action.bottom : 174;
-        const plateX = (width - plateWidth) / 2, plateY = safeBottom - plateHeight - p.safeGap;
-        this.graphics.drawRoundRect(plateX, plateY, plateWidth, plateHeight, 26, 26, 26, 26, C.actionLip, C.outline, 5);
-        this.graphics.drawRoundRect(plateX + 5, plateY + 5, plateWidth - 10, plateHeight - 16, 21, 21, 21, 21, C.cream);
-        this.progress.setWidth(progressWidth);
-        this.progress.pos((width - progressWidth) / 2, plateY + p.progressInset);
-        this.retryButton.pos((width - p.retryWidth) / 2, plateY + p.retryTop);
+        this.progress.setWidth(Math.min(p.progressWidth, width * .8));
+        const block = this.retryButton.visible ? p.retryTop + p.retryHeight : this.progress.height;
+        const y = Math.min(safeBottom - block - p.safeGap, height * .85 - block / 2);
+        this.progress.pos((width - this.progress.width) / 2, y);
+        this.retryButton.pos((width - p.retryWidth) / 2, y + p.retryTop);
     }
 
     destroy(destroyChild = true) {

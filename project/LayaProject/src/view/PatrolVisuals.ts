@@ -1,4 +1,5 @@
-import { battleActorScale } from "./BattleProjection";
+import { paintActorShadow } from "./HeroGroundShadow";
+import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 import { AnchoredTip } from "./AnchoredTip";
 import { SPEECH } from "./config/VillagerSpeechConfig";
 import { PATROL, PATROL_ACTOR_FRAMES, PATROL_SPIN_ACTOR_FRAME, PATROL_SPIN_TWIN } from "../config/PatrolConfig";
@@ -17,11 +18,13 @@ import { C } from "./UiTheme";
 /** 淡紫儿双人与英雄共用站姿可见高度。城门读数按同一高度预留净空。 */
 export const PATROL_ACTOR_HEIGHT = WORLD_ART.villageActor.standingHeight;
 // 沿用村民气泡高度与字体。长句扩宽，蓄力时在箭头侧面留出阅读空间。
-const TIPS = { hint: "按住任一人往下拉，松手发射", call: PATROL.spin.name, width: 340, side: 147 } as const;
+const TIPS = { hint: "按住任一人往下拉，松手发射", call: PATROL.spin.name, width: 340, side: 147, callWidth: 194 } as const;
 /** 蓄力的前半弧度内收回旋转站位，避免刚开始拖动时人物横跳。 */
 const SPREAD_BLEND_ANGLE = .5;
 
 export class PatrolVisuals {
+    private readonly mudPlane = new Laya.Sprite();
+    private readonly mudDisc = this.mudPlane.addChild(new Laya.Sprite());
     private nodes: { root: Laya.Sprite; body: Laya.Sprite; shadow: Laya.Sprite; focus: Laya.Sprite }[] = [];
     private cue: PatrolThrowCue;
     private rapidView?: PatrolRapidView;
@@ -34,11 +37,15 @@ export class PatrolVisuals {
     private callBounds?: Laya.Rectangle;
     constructor(private world: Laya.Sprite, private art: SpriteFrames, private game: GameSession) {
         this.cue = new PatrolThrowCue(world, game, art);
+        this.mudPlane.name = "PatrolSpinGround";
+        this.mudPlane.visible = this.mudPlane.mouseEnabled = this.mudDisc.mouseEnabled = false;
+        this.world.addChild(this.mudPlane);
     }
     get hasLanding() { return this.cue.impact !== null || this.cue.hasRapidWords; }
-    get hasLaunchPreview() { return this.cue.orbitAngle !== null; }
+    get launchAngle() { return this.cue.orbitAngle; }
     destroy() {
         this.cue.dispose();
+        this.mudPlane.destroy(true);
         this.rapidView?.root.destroy(true);
         this.hint?.hide(); this.hint?.removeSelf();
         this.call?.hide(); this.call?.removeSelf();
@@ -47,6 +54,7 @@ export class PatrolVisuals {
     update(battle: BattleSimulation | null, layout: GameLayout, events: CombatFeedback[] = [], time = 0, blocked = false,
         booth?: GroundPoint): WorldItem[] {
         this.cue.update(layout, battle, events, time, blocked, booth);
+        this.mudPlane.visible = false;
         const patrol = battle?.outcome ? null : battle?.patrol;
         for (const { root } of this.nodes) root.visible = false;
         const depth: WorldItem[] = [];
@@ -78,7 +86,6 @@ export class PatrolVisuals {
             root.name = `PatrolActor:${i}`;
             root.mouseEnabled = body.mouseEnabled = false;
             shadow.mouseEnabled = false;
-            shadow.graphics.drawEllipse(0, 1, 13, 5, "rgba(56,34,33,0.30)", null, 0);
             focus.name = "PatrolReadyHalo";
             focus.mouseEnabled = false;
             // 暖米色短边随两只鞋落在地面，保留中央缺口让石板和接地影透出。
@@ -105,12 +112,24 @@ export class PatrolVisuals {
         const waitingSpread = spin?.countdownEntry && !spin.solo && spin.canGather
             ? PATROL_WAITING_SPREAD * Math.max(0, 1 - Math.abs(angle ?? 0) / SPREAD_BLEND_ANGLE) : 0;
         const actors = [...(pair ?? patrol?.units ?? []), ...landing];
-        const ready = !!spin?.canGather && !blocked && this.game.patrolDragReady && (!spin.countdownEntry || !this.hasLaunchPreview);
+        const ready = !!spin?.canGather && !blocked && this.game.patrolDragReady && (!spin.countdownEntry || angle === null);
+        if (spin && !blocked && this.art.ready("night") && (angle !== null || (ready && spin.countdownEntry))) {
+            // 在圆面内旋转、再压成地面透视。按靠后的脚点排序，前后换位时泥痕都在鞋底下。
+            const soloReady = spin.solo && angle === null;
+            const center = projectBattlePoint(layout, soloReady ? spin.actors[0].at : spin.center);
+            const radius = soloReady ? 35 : PATROL.spin.shoulder + waitingSpread + 24;
+            const plane = this.mudPlane;
+            plane.visible = true;
+            plane.pos(center.x, center.y + 2).scale(radius / 114, (soloReady ? 12 : 20) / 114);
+            if (!this.mudDisc.texture) this.art.applyFrame(this.mudDisc, "fx_spin_mud_ring", 296);
+            this.mudDisc.rotation = (angle ?? 0) * .3 * 180 / Math.PI;
+            depth.push({ id: plane.name, y: layout.worldY(spin.center.y - PATROL.spin.orbitDepth) - 1, node: plane, ground: true });
+        }
         const sameAppearance = spin?.solo || spin?.fastFlight || battle.base.night?.patrolSpinEntry === PATROL_SPIN_TWIN;
         actors.forEach((unit, i) => {
-            const { root, body, focus } = this.nodes[i];
+            const { root, body, shadow, focus } = this.nodes[i];
             root.visible = true;
-            focus.visible = ready;
+            focus.visible = ready && !spin?.countdownEntry;
             const onFoot = spin && i < spin.actors.length && (!spin.flying || !spin.solo && i === 0);
             const at = patrolGroundPosition(layout, unit.at, onFoot ? booth : undefined, onFoot ? waitingSpread : 0);
             const scale = battleActorScale(layout, unit.at.y);
@@ -120,6 +139,7 @@ export class PatrolVisuals {
             const width = this.art.widthForVisibleHeight(frame, PATROL_ACTOR_HEIGHT);
             this.art.applyFrame(body, frame, width);
             body.pos(0, -("lift" in unit ? (unit.lift as number ?? 0) / scale : 0));
+            paintActorShadow(shadow, this.art, frame, width, false, -body.y);
             body.rotation = "rotation" in unit ? unit.rotation as number ?? 0 : 0;
             body.scale(1, 1);
             depth.push({ id: root.name, y: root.y, node: root });
@@ -157,17 +177,20 @@ export class PatrolVisuals {
         if (this.callActor !== speaker.index) {
             this.callActor = speaker.index;
             if (!this.call) {
-                this.call = new AnchoredTip(this.art, SPEECH.width, SPEECH.height, SPEECH.font, true, SPEECH.seconds);
+                this.call = new AnchoredTip(this.art, TIPS.callWidth, SPEECH.height, SPEECH.font, true, SPEECH.seconds);
                 this.call.name = "PatrolLaunchCall";
                 this.call.zIndex = 4;
                 this.callBounds = new Laya.Rectangle();
                 scene.addChild(this.call);
             }
             const bounds = this.callBounds!;
-            bounds.setTo(0, -first.body.height, 0, 0);
+            // 双人发射时留在地面的村民站在城门正下方，喊话靠外侧，避开耐久和脚下操作条。
+            if (spin.countdownEntry && !spin.solo) {
+                const side = first.root.x < PATROL.spin.map.width / 2 ? -1 : 1;
+                bounds.setTo(side * TIPS.side / first.root.scaleX, -PATROL_ACTOR_HEIGHT * .32, 0, 0);
+            } else bounds.setTo(0, -first.body.height, 0, 0);
             this.call.show(TIPS.call, () => ({ node: first.root, bounds }));
         }
-        this.callBounds?.setTo(0, -first.body.height, 0, 0);
         this.call?.advance(dt);
     }
 }

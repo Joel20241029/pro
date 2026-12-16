@@ -217,3 +217,32 @@ test('delivery board takes over one looping context and restores the village the
  assert.equal(calls.created,1);
  music.destroy();
 });
+
+test('吃腰子短音按需创建，关闭、打断、静音和销毁都不残留', () => {
+    const { music, tracks, calls, events } = setup();
+    const keys = ['wood', 'bite', 'chew', 'flick', 'oops', 'gold'];
+    music.bbqSound('wood');
+    assert.equal(calls.created, 0);
+    music.setEnabled(true);
+    music.interact();
+    for (const key of keys) music.bbqSound(key);
+    music.bbqSound(null);
+    const effects = tracks.slice(1);
+    assert.equal(effects.length, keys.length);
+    effects.forEach((track, i) => {
+        assert.equal(track.src, 'resources/activity/bbq_' + keys[i] + '.mp3');
+        assert.equal(track.loop, false);
+        assert.equal(track.stops, 1);
+    });
+    music.bbqSound('bite');
+    events.begin.forEach(fn => fn());
+    events.end.forEach(fn => fn());
+    music.bbqSound('bite');
+    assert.equal(effects[1].played.length, 2);
+    music.interact();
+    music.setEnabled(false);
+    music.bbqSound('gold');
+    assert.equal(effects[5].played.length, 1);
+    music.destroy();
+    assert.equal(calls.destroy, keys.length + 1);
+});

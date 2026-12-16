@@ -5,7 +5,7 @@ import type { ErbaiHit } from "../game/ErbaiSortie";
 import type { RoadPoint } from "../game/BattleRoad";
 import { appearanceSeed } from "../game/EnemySeed";
 import type { GameLayout } from "./GameLayout";
-import { heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
 import { WalkAnimation } from "./WalkAnimation";
@@ -15,8 +15,8 @@ import { WORLD_ART } from "./config/WorldArtConfig";
 import { LAYOUT } from "./config/HudConfig";
 
 /** 白天沿中央南侧空地巡村。箭头用头顶基线定位，避开挥棒时变化的外接框。 */
-const STROLL = [{ x: 399, y: 974 }, { x: 371, y: 949 }, { x: 423, y: 905 }] as const;
-const MARK_HEIGHT = WORLD_ART.heroStandingHeight + 21;
+const STROLL = [{ x: 391, y: 974 }, { x: 351, y: 949 }, { x: 404, y: 905 }] as const;
+const MARK_HEIGHT = WORLD_ART.heroStandingHeight + WORLD_ART.erbaiMarks.lift;
 // 接触格只在画面上短暂锁定，下一棒仍按模拟的真实节拍运行。
 const CONTACT = { live: .05, settle: .14 };
 /** 已确认的纯表现抽签。40 桶中 12 桶触发，轮分给四句各 3 桶，独立于重棒抽签。 */
@@ -53,7 +53,6 @@ export class ErbaiVisuals {
         this.body.name = ERBAI.actorId;
         this.body.hitArea = new Laya.Rectangle();
         this.shadow.name = "HeroShadow:erbai";
-        this.shadow.graphics.drawEllipse(0, 1, 16, 5, "rgba(48,29,31,.38)", null, 0);
         this.up.name = "ErbaiAudienceUp";
         this.down.name = "ErbaiAudienceDown";
         this.quipNode.name = "ErbaiAttackQuip";
@@ -131,17 +130,17 @@ export class ErbaiVisuals {
         const root = ERBAI.spritePrefix + "_" + (mirror ? "right" : direction.toLowerCase());
         const position = contact?.at ?? active?.position;
         const at = position ? projectBattlePoint(layout, position) : this.stroll.position(layout);
-        const { frameScale: scale, multiplier, size } = heroBodyAppearance(layout, at.y, position);
+        const { size } = heroBodyAppearance(layout, at.y, position);
         const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
         const walkFrame = this.walk.frameAt(ERBAI.actorId, { ...at, direction, walking }, root + "_walk", width, layout, time);
         const attack = active && (contact || active.motion === "attack");
         const frame = attack ? this.art.frameId(root + "_attack", contact ? ERBAI.contactSeconds : active.motionSeconds) : walkFrame;
-        this.art.applyFrame(this.body, frame, width * scale);
-        this.body.scaleX = mirror ? -multiplier : multiplier;
-        this.body.scaleY = multiplier;
+        applyHeroFrame(this.art, this.body, frame, width, size, mirror);
         this.body.pos(at.x, at.y);
-        for (const mark of [this.up, this.down]) mark.pos(this.body.pivotX, this.body.pivotY - MARK_HEIGHT);
-        this.shadow.scale(size, size);
+        // 涨跌箭头随人物镜像，抵消横向缩放后始终在空投图标右边。
+        const paired = (this.up.visible || this.down.visible) && battle?.airdrop?.active(battle.tick);
+        const markX = this.body.pivotX + (paired ? WORLD_ART.erbaiMarks.halfGap / this.body.scaleX : 0);
+        for (const mark of [this.up, this.down]) mark.pos(markX, this.body.pivotY - MARK_HEIGHT);
         drawHeroGroundShadow(this.shadow, this.art, frame, at, width * size, mirror);
         if (day) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
         return [
@@ -164,9 +163,9 @@ export class ErbaiVisuals {
         const extraWidth = 20, halfWidth = (this.quipFace.textWidth / 2 + extraWidth + lean * this.quipFace.textHeight / 2) * size;
         const halfHeight = (this.quipFace.textHeight / 2 + lean * (this.quipFace.textWidth / 2 + extraWidth)) * size;
         const x = Math.max(QUIP.edge + halfWidth, Math.min(LAYOUT.width - QUIP.edge - halfWidth, at.x));
-        const { multiplier } = heroBodyAppearance(layout, at.y, point);
+        const { size: bodyScale } = heroBodyAppearance(layout, at.y, point);
         const y = Math.max(layout.mapTop + QUIP.edge + halfHeight,
-            at.y - MARK_HEIGHT * multiplier - QUIP.markerClearance - halfHeight - 26 * t * scale);
+            at.y - MARK_HEIGHT * bodyScale - QUIP.markerClearance - halfHeight - 26 * t * scale);
         this.quipNode.rotation = angle;
         this.quipNode.scale(size, size);
         this.quipNode.alpha = Math.min(1, age / .036, (QUIP.seconds - age) / QUIP.fade);

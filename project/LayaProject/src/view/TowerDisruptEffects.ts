@@ -4,7 +4,7 @@ import { enemyDisruptsTower, type BattleSimulation } from "../game/BattleSimulat
 import { RULE } from "../game/GameConfig";
 import type { BuildingVisuals } from "./BuildingVisuals";
 
-/** 塔顶蒲絮按塔身比例绘制，留出炮口和旗帜的空间。升浮周期以战斗秒计，只影响提示表现。 */
+/** 塔顶蒲絮按塔身比例绘制，留出炮口的空间。升浮周期以战斗秒计，只影响提示表现。 */
 const FLUFF = { referenceWidth: 32, roofWidthFactor: .60, roofLift: 23, period: 1.1, rise: 10, drift: 8 } as const;
 /** 一次嘲讽用短弹跳提醒，图标随后停在塔顶，直到这座塔解除嘲讽。 */
 const TAUNT_MARK = { pulseSeconds: .42, lift: 27, separation: 17 } as const;

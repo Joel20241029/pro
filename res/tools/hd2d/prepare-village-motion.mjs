@@ -2,12 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 // 按半分辨率农田画布定位四块作物。范围留出少量固定土床用于拼接，底下的田埂不变形。
-const farmPockets = [
-    [[21,29,40,31],[69,34,34,26],[16,69,43,31],[71,69,39,29]],
-    [[17,31,41,32],[64,35,35,27],[13,71,43,29],[64,72,39,28]],
-    [[24,49,38,25],[70,52,32,21],[24,79,36,24],[69,79,34,24]],
-    [[23,49,37,26],[68,51,32,23],[22,79,36,24],[68,79,34,25]]
-];
+const farmPockets = JSON.parse(fs.readFileSync(new URL('../../source/rendered2d/farm-pockets.json', import.meta.url), 'utf8'));
 const shared = ['brace', 'rivet', 'crest', 'banner'];
 
 // 帧仅替换各块叶片所在的小矩形。形变在边缘收束至零，避免叠影和色缝。

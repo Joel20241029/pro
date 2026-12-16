@@ -1,3 +1,4 @@
+import { CAODAZHUANG } from "../config/CaodazhuangHeroConfig";
 import { MAGUOCHENG } from "../config/MaguochengHeroConfig";
 import { HANDA } from "../config/HandaHeroConfig";
 import { MENGZHAOYI } from "../config/MengzhaoyiHeroConfig";
@@ -29,6 +30,8 @@ export interface FieldOrder {
     charmed?: true;
     target?: HeroTarget;
     aim?: RoadPoint;
+    /** 特殊场按松手时的实际运动阶段重算旭勇落点，不改变旧场或其他英雄的瞄准方式。 */
+    deliveryLanding?: RoadPoint;
     travel?: boolean;
     /** 从村内步行重新入场。保持投射物结算，暂缓触发该英雄的新技能。 */
     returningFromTeleport?: true;
@@ -69,9 +72,13 @@ export interface FieldActor {
     fieldArrivalAt?: RoadPoint;
     // 只读战斗数据供 V5 使用。旧调度继续使用 fieldContact 和原有评分。
     fieldSkillReadyAt?: number;
+    readonly fieldTotemWave?: { from: RoadPoint; targets: readonly number[]; contact: number };
+    inTotem?(kind: "buff", at: RoadPoint, tick: number): boolean;
+    readonly fieldCanCopy?: boolean;
     fieldReleaseDelay?: number;
     fieldTacticalDamage?(enemy: Enemy, tick: number, boost: HeroAttackBoost, ratio?: number): number;
     fieldTacticalContact?(tick: number): FieldContact | undefined;
+    fieldTeamContacts?(tick: number): readonly FieldContact[];
     fieldAim?(enemy: Enemy, at: RoadPoint, slow: number): RoadPoint;
     fieldWhirl?: { starts: number | null; pulse: number; duration: number; radius: number; hitEnemies?: ReadonlySet<number> };
     fieldAuraState?: { period: number; elapsed(seq: number): number; damage(enemy: Enemy, pulses: number, tick: number): number };
@@ -93,6 +100,8 @@ export function fieldProfile(id: HeroChoice, actor: FieldActor, action: NonNulla
         delay: actor.rules!.delay!, radius: actor.rules!.radius, count: actor.rules!.splashTargets, sweep: -1 };
     if (id === LONGLONG.actorId) return { windup: LONGLONG.note.range, hit: LONGLONG.note.range,
         delay: LONGLONG.note.windup + LONGLONG.note.flight, radius: 0, count: 0, sweep: -1 };
+    if (id === CAODAZHUANG.actorId) return { windup: CAODAZHUANG.shot.range, hit: CAODAZHUANG.shot.range,
+        delay: actor.fieldImpactDelay!(0), radius: 0, count: 0, sweep: -1 };
     if (id === MENGZHAOYI.actorId) return { windup: MENGZHAOYI.shot.range, hit: MENGZHAOYI.shot.range,
         delay: actor.fieldImpactDelay!(0), radius: 0, count: 0, sweep: -1 };
     if (id === XUCHAO.actorId) return { windup: XUCHAO.wave.range, hit: XUCHAO.wave.range,
@@ -118,8 +127,9 @@ export function fieldProfile(id: HeroChoice, actor: FieldActor, action: NonNulla
 }
 
 export function fieldTour(id: HeroChoice, team: boolean, scale: number) {
-    // 周博属于常驻调度，进场后守到本夜结束。
-    if (id === ZHOUBO.actorId || id === MINGBO.actorId || id === MAGUOCHENG.actorId || id === MENGZHAOYI.actorId || id === HANDA.actorId) return { fightSeconds: Infinity, restSeconds: 0 };
+    // 常驻调度，进场后守到本场结束。
+    if (id === ZHOUBO.actorId || id === MINGBO.actorId || id === MAGUOCHENG.actorId || id === MENGZHAOYI.actorId ||
+        id === HANDA.actorId || id === CAODAZHUANG.actorId) return { fightSeconds: Infinity, restSeconds: 0 };
     if (id === ERNAN.actorId) return { fightSeconds: HERO_FIELD.ernanFight, restSeconds: HERO_FIELD.ernanRest };
     const solo = id === DELIVERY.actorId ? DELIVERY.solo : id === ZHAO.actorId ? ZHAO :
         id === ZHAIYI.actorId ? ZHAIYI.tour : id === ERBAI.actorId ? ERBAI.tour : id === XUCHAO.actorId ? XUCHAO.tour : id === LONGLONG.actorId ? LONGLONG.tour :

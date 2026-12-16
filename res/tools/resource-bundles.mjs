@@ -9,6 +9,9 @@ export const atlasGroups = {
     // 鸡头连胜的农庄是一张不透明背景，JPG 减少源图页大小，微信包再编码为 ASTC。
     chicken_streak_map: { category: 'activity', stage: 'village', standalone: true, jpegQuality: 88 },
     express_road: { category: 'activity', stage: 'village', standalone: true, jpegQuality: 84 },
+    // 十波奖励关独立背景缩至 480×640，原画动作另页，避免重新排列其他活动。
+    bbq_stall: { category: 'activity', stage: 'village', standalone: true, jpegQuality: 84 },
+    bbq: { category: 'activity', stage: 'village' },
     activity: { category: 'activity', stage: 'village' },
     map: { category: 'map', stage: 'village' },
     buildings: { category: 'buildings', stage: 'village' },
@@ -19,11 +22,11 @@ export const atlasGroups = {
     delivery_combat: { category: 'characters', stage: 'night' },
     night_effects: { category: 'effects', stage: 'night' },
     // 全身立绘一人一页，随村庄分包加载。
-    ...Object.fromEntries(['zhizhuo', 'delivery', 'songlei', 'zhaoliang', 'ernan', 'zhaiyi', 'erbai', 'xuchao', 'longlong', 'zhoubo', 'mingbo', 'mengzhaoyi', 'handa', 'maguocheng']
+    ...Object.fromEntries(['zhizhuo', 'delivery', 'songlei', 'zhaoliang', 'ernan', 'zhaiyi', 'erbai', 'xuchao', 'longlong', 'zhoubo', 'mingbo', 'mengzhaoyi', 'handa', 'maguocheng', 'caodazhuang']
         .map(hero => [`portrait_hero_${hero}_full`, { category: 'characters', stage: 'village', standalone: true }]))
 };
 /** 村内常驻特效及已加载的战技红环，三种品质小图共用此图页。 */
-const villageEffects = new Set(['fx_hearts', 'icon_baby_cry', 'fx_rage_up', 'fx_quality_elite', 'fx_quality_hero', 'fx_quality_legendary', 'delivery_bike']);
+const villageEffects = new Set(['fx_airdrop_finger', 'fx_hearts', 'icon_baby_cry', 'fx_rage_up', 'fx_quality_elite', 'fx_quality_hero', 'fx_quality_legendary', 'delivery_bike']);
 
 /** 英雄和召唤物只发布右侧画帧。四向映射可引用右向动画，不能登记单独的左动画。 */
 export function checkHeroSideAssets(frameIds, clips) {
@@ -36,7 +39,7 @@ export function checkHeroSideAssets(frameIds, clips) {
 export function atlasGroup(asset) {
     const category = asset.category.split('/')[0];
     switch (category) {
-        case 'activity': return atlasGroups[asset.id]?.standalone ? asset.id : 'activity';
+        case 'activity': return atlasGroups[asset.id]?.standalone ? asset.id : asset.id.startsWith('bbq_') ? 'bbq' : 'activity';
         case 'ui': return 'ui';
         case 'terrain': return 'terrain_straight';
         case 'decorations': return 'map';
@@ -44,7 +47,7 @@ export function atlasGroup(asset) {
         case 'characters':
             if (asset.id.startsWith('portrait_hero_') && atlasGroups[asset.id]?.standalone) return asset.id;
             if (asset.id.startsWith('hero_zhizhuo_spin_')) return 'delivery_combat';
-            if (/^hero_(longlong|mengzhaoyi|maguocheng)_/.test(asset.id))
+            if (/^hero_(longlong|mengzhaoyi|maguocheng|caodazhuang)_/.test(asset.id))
                 return /_(attack|dance|slam)_/.test(asset.id) ? 'delivery_combat' : 'heroes';
             if (asset.id.startsWith('hero_zhoubo_demon_')) return 'delivery_combat';
             if (asset.id.startsWith('hero_zhoubo_')) return 'heroes';

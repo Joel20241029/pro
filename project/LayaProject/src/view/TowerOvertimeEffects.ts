@@ -17,7 +17,7 @@ type TowerHost = { node: Laya.Sprite; visual: BuildingVisuals };
 type Particles = { root: Laya.Sprite; clouds: Laya.Sprite[]; sparks: Laya.Sprite[]; gear: Laya.Sprite; flash: Laya.Sprite };
 type Vent = { delay: number; life: number; size: number; x: number; y: number; direction: number };
 
-/** 炮座两侧排气。一大一小的云团错开出生，反侧轻吐，保持炮口和旗帜可读。 */
+/** 炮座两侧排气。一大一小的云团错开出生，反侧轻吐，保持炮口可读。 */
 const OPEN_VENTS: readonly Vent[] = [
     { delay: .085, life: .62, size: 1.24, x: 16, y: -9, direction: 1 },
     { delay: .139, life: .47, size: .89, x: 15, y: -5, direction: 1 },

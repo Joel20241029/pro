@@ -21,7 +21,7 @@ for (let y = 0; y < sourceHeight; y++) {
 }
 if (left >= right || top >= bottom) throw new Error('史莱姆母版缺少可见主体');
 
-// 从已审核的 GIF 取六个动作节点。去掉预览的平移，固定游戏 100 像素画布的脚点 (50, 87.5)。
+// 从已审核的 GIF 取六个动作节点。去掉预览的平移，普通与巨型共用 200 像素画布，脚点 (100, 175)，步幅比例沿用旧帧。
 const poses = [
     [0.00, 1.00, 1.00, -3],
     [0.17, 1.14, 0.82, -15],
@@ -74,5 +74,5 @@ for (const [frame, [phase, wide, tall, shear]] of poses.entries()) {
     }
     const name = 'enemy_slime_walk_' + String(frame).padStart(2, '0') + '.png';
     execFileSync(magick, ['-size', `${canvas}x${canvas}`, '-depth', '8', 'rgba:-',
-        '-filter', 'Mitchell', '-resize', '100x100!', '-strip', 'PNG32:' + file(name)], { input: pixels });
+        '-filter', 'Mitchell', '-resize', '200x200!', '-strip', 'PNG32:' + file(name)], { input: pixels });
 }

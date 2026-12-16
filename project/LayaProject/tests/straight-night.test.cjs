@@ -347,10 +347,11 @@ test('fixed hero damage stays constant across nights while ordinary health follo
         });
         assert.deepEqual(after.base.wave.entries, before.base.wave.entries);
         const { heroFieldRules: oldRules, ...oldSnapshot } = before.base.night;
-        const { heroFieldRules: newRules, heroMovementRules, heroRepositionRules, ...newSnapshot } = after.base.night;
+        const { heroFieldRules: newRules, heroMovementRules, heroRepositionRules, heroDecisionRules, ...newSnapshot } = after.base.night;
         assert.notEqual(oldRules, newRules);
         assert.equal(heroMovementRules, HERO_UNIFIED_WALK);
         assert.equal(heroRepositionRules, HERO_FIELD.repositionRules);
+        assert.equal(heroDecisionRules, HERO_FIELD.decisionRules);
         assert.deepEqual(newSnapshot, oldSnapshot);
         assert.deepEqual(towerStats(after.base, 'ARROW', 1), towerStats(before.base, 'ARROW', 1));
         for (const [kind, spec] of Object.entries(ENEMIES)) {

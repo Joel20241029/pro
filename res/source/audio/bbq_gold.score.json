@@ -1,0 +1,17 @@
+{
+  "title": "有钱就得吃腰子 · 黄金串亮音",
+  "sampleRate": 22050,
+  "durationSeconds": 0.387,
+  "mp3Bitrate": "40k",
+  "synthesis": {
+    "seed": 1355,
+    "peak": 0.76,
+    "notes": [
+      {"voice": "bell", "at": 0, "length": 0.155, "fromHz": 784, "toHz": 784, "gain": 0.5, "decay": 2.5},
+      {"voice": "bell", "at": 0.046, "length": 0.193, "fromHz": 1046.5, "toHz": 1046.5, "gain": 0.67, "decay": 2},
+      {"voice": "bell", "at": 0.099, "length": 0.281, "fromHz": 1568, "toHz": 1568, "gain": 0.45, "decay": 2.2},
+      {"voice": "bell", "at": 0.099, "length": 0.232, "fromHz": 1318.5, "toHz": 1318.5, "gain": 0.29, "decay": 2}
+    ]
+  },
+  "bundle": "activity"
+}

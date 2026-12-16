@@ -1,3 +1,4 @@
+const shadowTexture = require('./shadow-texture.cjs');
 const { test } = require('node:test'), assert = require('node:assert/strict'), path = require('node:path');
 const build = process.env.DAIDAI_TEST_BUILD;
 class Point { constructor(x = 0, y = 0) { this.setTo(x, y); } setTo(x, y) { this.x = x; this.y = y; return this; } }
@@ -10,7 +11,7 @@ class Sprite {
     constructor() {
         this.x = this.y = this.pivotX = this.pivotY = this.width = this.height = 0;
         this.scaleX = this.scaleY = this.alpha = 1; this.visible = true; this.name = '';
-        this.children = []; this.events = {}; this.graphics = { clear() {}, drawCircle() {}, drawEllipse() {}, drawPoly() {}, drawLine() {}, drawLines() {}, drawRoundRect() {} };
+        this.children = []; this.events = {}; this.graphics = { drawTexture() {}, drawTriangles() { return {}; }, clear() {}, drawCircle() {}, drawEllipse() {}, drawPoly() {}, drawLine() {}, drawLines() {}, drawRect() {}, drawRoundRect() {} };
     }
     pos(x, y) { this.x = x; this.y = y; return this; }
     size(width, height) { this.width = width; this.height = height; return this; }
@@ -57,7 +58,7 @@ const art = {
         pivot:{x:32,y:64},groundContact:{x:32,y:64}}),
     widthForVisibleHeight: SpriteFrames.prototype.widthForVisibleHeight,
     animation: () => ({frameIds:['person'],restFrame:'person',stridePixels:48,canvas:{w:256,h:256}}),
-    get: id => id, frameId: clip => clip, walk: () => ({ clip: 'villager_male_a_walk', mirror: false }),
+    get: shadowTexture, frameId: clip => clip, walk: () => ({ clip: 'villager_male_a_walk', mirror: false }),
     applyFrame(node, _id, size) { node.size(size, size).pivot(size / 2, size * 15 / 16); }
 };
 function setup() {

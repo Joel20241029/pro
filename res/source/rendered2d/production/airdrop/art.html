@@ -1,0 +1,40 @@
+<!doctype html><meta charset="UTF-8"><title>空投 · 伞面和手势原稿</title>
+<style>body{background:#435544}canvas{margin:20px}</style>
+<body><script>
+const {abs,max}=Math,tau=2*Math.PI,clamp=v=>Math.min(1,max(0,v));
+let c;
+function at(x,y,rot=0,k=1,a=1,ky=k){c.save();c.translate(x,y);c.rotate(rot);c.scale(k,ky);c.globalAlpha*=clamp(a)}
+function end(){c.restore()}
+function grad(y,z,...cols){let g=c.createLinearGradient(0,y,0,z);cols.forEach((v,i)=>g.addColorStop(i/(cols.length-1),v));return g}
+function draw(path,fill,stroke,width=2){if(fill){c.fillStyle=fill;c.fill(path)}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke(path)}}
+function p(str,...a){draw(new Path2D(str),...a)}
+function e(x,y,r,h,...a){let path=new Path2D;path.ellipse(x,y,r,h,0,0,tau);draw(path,...a)}
+function round(x,y,w,h,r,...a){let path=new Path2D;path.roundRect(x,y,w,h,r);draw(path,...a)}
+const ink='#542d1c';
+function canopy(t,opening,rot,rare){
+at(0,-14,rot,opening,1,opening);
+for(let i of [-3,-2,-1,0,1,2,3]){let x=i*25,y=-58+(3-abs(i))*2;
+let l='M'+x+' '+y+' L'+(i*8)+' 2';p(l,null,'#62341c',2.8);p(l,null,'#fff3bc',1.15)}
+at(0,-54);
+e(0,-53,7,5,'#ffc344',ink,2);
+let xx=[-78,-57,-27,0,27,57,78],yy=[0,1,2,3,2,1,0];
+for(let i=0;i<6;i++){
+ let l=xx[i],r=xx[i+1],a=yy[i],b=yy[i+1],red=[0,2,3,5].includes(i);
+ let q='M0 -54 C'+l*.59+' -54 '+l+' -31 '+l+' '+a+' Q'+(l+r)/2+' '+(max(a,b)-10)+' '+r+' '+b+' C'+r+' -31 '+r*.59+' -54 0 -54Z';
+ p(q,red&&!rare?grad(-54,0,'#ffd464','#ff7143','#ec3724','#b32416'):rare&&red?grad(-54,0,'#fff695','#ffc02e','#ee8b10','#b95c0e'):grad(-54,0,'#fff5c0','#fffceb','#ffe9a0','#daa343'),'#77351c',1.7);
+ p('M'+l+' '+a+' Q'+(l+r)/2+' '+(max(a,b)-10)+' '+r+' '+b+' l-.65 -6 Q'+(l+r)/2+' '+(max(a,b)-16)+' '+(l+.65)+' '+(a-6)+'Z','#ffcf50','#a8561e',.9);
+}
+p('M-64 -28 Q-39 -59 8 -52',null,'#fff9cd99',2.7);
+at(0,-26,0,1.15);p('M0 -12 L4 -5 12 -4 6 2 7 10 0 6 -7 10 -6 2 -12 -4 -4 -5Z',grad(-12,10,'white','#ffe384','#ffbb26'),'#903e1a',1.4);end();end();end()}
+function finger(x,y,q){at(x,y,-.4,1.08-q*.14);
+let outline='M-7 28 L-7 6 C-7 -3 6 -3 6 5 L7 20 Q12 14 18 20 Q24 16 29 23 Q38 21 38 31 L37 43 Q36 51 29 56 L1 56 C-3 48 -14 46 -21 34 Q-24 26 -15 26 L-7 31Z';
+p(outline,grad(1,56,'white','#fffdeb','#ffcf86'),'#66301b',3);p('M7 20v8 M18 20v9 M29 23v6',null,'#ab6a3f',2);round(-2,53,34,11,4,grad(53,64,'#ffed88','#f1910f'),ink,2.8);end()}
+
+for(const [id,w,h,x,y] of [['canopy',168,128,84,128],['gold',168,128,84,128],['finger',96,96,28,10]]){
+ const canvas=document.body.appendChild(document.createElement('canvas'));
+ canvas.id=id;canvas.width=w*2;canvas.height=h*2;
+ c=canvas.getContext('2d');c.scale(2,2);c.translate(x,y);c.lineJoin=c.lineCap='round';
+ if(id==='finger')finger(0,0,0);else canopy(0,1,0,id==='gold');
+ canvas.onclick=()=>{let link=document.createElement('a');link.href=canvas.toDataURL();link.download=id+'.png';link.click()};
+}
+</script>

@@ -1,3 +1,5 @@
+import type { AirdropRule } from "../config/AirdropConfig";
+import type { CAODAZHUANG } from "../config/CaodazhuangHeroConfig";
 import type { MAGUOCHENG, MaguochengCombatRule } from "../config/MaguochengHeroConfig";
 import type { HANDA } from "../config/HandaHeroConfig";
 import type { MENGZHAOYI, MengzhaoyiTotemRule } from "../config/MengzhaoyiHeroConfig";
@@ -13,11 +15,11 @@ import type { ERNAN } from "../config/ErnanHeroConfig";
 import type { ZHAO, HERO_BALANCE, ZhaoReturnMode } from "../config/ZhaoHeroConfig";
 import { EnemyKind, TowerKind, Trait } from "./GameConfig";
 import type { PatrolSpinEntry, PatrolMode } from "../config/PatrolConfig";
-import type { PaidAmmo, TOWER_AMMO_HIT_BONUS, TowerFlag, WaveRhythm } from "../config/DefenseConfig";
-import type { ENDLESS_ENEMY_HEALTH, FLOATFACE_BOSS, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, SNAIL_TAUNT, STUMP_BOSS, TRACTOR_BOSS } from "../config/EnemyConfig";
+import type { PaidAmmo, TOWER_AMMO_HIT_BONUS, WaveRhythm } from "../config/DefenseConfig";
+import type { ENDLESS_ENEMY_HEALTH, FLOATFACE_BOSS, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, BAMBOO_COPTER, SNAIL_TAUNT, STUMP_BOSS, TRACTOR_BOSS } from "../config/EnemyConfig";
 import type { ExtendedHeroSortie, HERO, HERO_UNIFIED_WALK, SONGLEI, ZhizhuoWhirlRules } from "../config/HeroConfig";
 import type { HeroSkillRules } from "../config/HeroSkillConfig";
-import type { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
+import type { HERO_FIELD, HERO_TEAM, HeroDecisionRules } from "../config/HeroTeamConfig";
 import type { DELIVERY_EXPRESS, DELIVERY_GATE_ENTRY, DELIVERY_HERO, DELIVERY_PATROL_HUNT, DeliveryParkingRule } from "../config/DeliveryHeroConfig";
 import type { VillagerQuality } from "../config/VillagerQuality";
 import type { DailyTaskDay } from "./DailyTaskState";
@@ -29,7 +31,7 @@ import type { NIGHT_PACE, PercentCombatRules } from "../config/RuleConfig";
 import type { BattleLighting } from "./EnemySeed";
 
 export type Job = "WAITING" | "SEWING";
-export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId | typeof ERNAN.actorId | typeof ZHAIYI.actorId | typeof ERBAI.actorId | typeof XUCHAO.actorId | typeof LONGLONG.actorId | typeof ZHOUBO.actorId | typeof MINGBO.actorId | typeof MENGZHAOYI.actorId | typeof HANDA.actorId | typeof MAGUOCHENG.actorId;
+export type HeroChoice = typeof HERO.actorId | typeof DELIVERY_HERO.actorId | typeof SONGLEI.actorId | typeof ZHAO.actorId | typeof ERNAN.actorId | typeof ZHAIYI.actorId | typeof ERBAI.actorId | typeof XUCHAO.actorId | typeof LONGLONG.actorId | typeof ZHOUBO.actorId | typeof MINGBO.actorId | typeof MENGZHAOYI.actorId | typeof HANDA.actorId | typeof MAGUOCHENG.actorId | typeof CAODAZHUANG.actorId;
 export interface Person {
     id: string; name: string; sex: "MALE" | "FEMALE"; origin: "FOUNDER" | "TRAVELER" | "BORN";
     appearance: string; traits: Trait[]; generation: number;
@@ -45,7 +47,7 @@ export interface Person {
 export interface Family { id: string; partners: string[]; lastBirth: number | null; }
 /** kind 保存该塔所装弹种；null 表示塔位尚未建设。 */
 export interface Tower {
-    kind: TowerKind | null; level: number; operator: string | null; flag?: TowerFlag;
+    kind: TowerKind | null; level: number; operator: string | null;
     /** 玩家撤防后保留空位，直到手动派驻。旧档和自然空缺无此标记。 */
     heldVacant?: true;
 }
@@ -81,6 +83,8 @@ export interface GameState {
     phase: "DAY" | "NIGHT" | "DAWN" | "GAME_OVER"; coins: number; gate: number;
     /** 已守住的战斗杂物和尔币在同一份存档提交，缺席时背包杂物页为空。 */
     battleLoot?: Record<string, number>;
+    /** 仅保留尚未处理的整十波邀请和唯一一次重试资格。 */
+    bbq?: { retry: boolean };
     /** 本村已报名的活动，获奖或失败演出完成后删除。 */
     chickenStreak?: ChickenStreak;
     /** 本村已入库餐盒和本轮送达数。与钱包同笔提交，重开村庄重新累计。 */
@@ -126,8 +130,6 @@ export interface GameState {
     /** 开局即有此建筑，夜战只读战前快照。 */
     patrol: { level: number; captain: string | null; mode?: PatrolMode; rationReady?: true; radiusReady?: true;
         skillCards?: PatrolCollection };
-    /** 已投出的点数，等下一场开战转入战前快照。 */
-    rewardDie?: number;
     /** 战技学习结果与当前携带；资格由本村成功波数推导，查看提醒使用独立的界面记录。 */
     // 旧档携带项仍是第一槽。额外数组的长度记录已购槽数，null 表示空槽。
     tactics: {
@@ -144,6 +146,9 @@ export interface GameState {
         lootRules?: import("../config/BattleLootConfig").BattleLootRule;
         expressDropRule?: typeof import("../config/XuyongExpressConfig").XUYONG_EXPRESS.dropRule;
         /** 仅新开战斗启用田螺嘲讽，已入战的快照沿用当时的选敌规则。 */
+        airdropRule?: AirdropRule;
+        /** 开战锁定是否启用竹蜻蜓，旧快照不重新抽取。 */
+        bambooRule?: typeof BAMBOO_COPTER.rule;
         snailTauntRules?: typeof SNAIL_TAUNT.rule;
         ammoHitBonusRules?: typeof TOWER_AMMO_HIT_BONUS.rule;
         paceRules?: typeof NIGHT_PACE.rules;
@@ -182,6 +187,8 @@ export interface GameState {
         longlongDance?: LonglongDanceRule;
         zhouboDemon?: ZhouboDemonRule;
         maguochengCombat?: MaguochengCombatRule;
+        /** 只固化腰爆规则。额度来自 returnPoint.coins，已发射的组数随战斗演算，不写入中途存档。 */
+        caodazhuangCombat?: typeof CAODAZHUANG.rule;
         mingboCoins?: MingboCoinRule;
         handa?: typeof HANDA.rule;
         mengzhaoyiTotem?: MengzhaoyiTotemRule;
@@ -189,6 +196,8 @@ export interface GameState {
             typeof HERO_FIELD.tacticalRules | typeof HERO_FIELD.skillTacticsRules;
         heroMovementRules?: typeof HERO_UNIFIED_WALK;
         heroRepositionRules?: typeof HERO_FIELD.repositionRules;
+        /** 协同决策、特殊守村预判及分身选敌版本。不存在时保持开战时的调度。 */
+        heroDecisionRules?: HeroDecisionRules;
         /** 当前夜采用四英平衡，旧夜无标记维持之前参数。 */
         heroBalance?: typeof HERO_BALANCE;
         /** 战前地图标记，旧夜无此字段。 */
@@ -224,8 +233,6 @@ export interface GameState {
         patrolMode?: PatrolMode;
         patrolRation?: true;
         patrolWideImpact?: true;
-        /** 本夜基础奖励的骰子点数。退出守夜时转回白天。 */
-        rewardDie?: number;
     } | null;
     rng: { family: number; world: number };
     stats: { births: number; retirees: number; generation: number }; legacy: Legacy;

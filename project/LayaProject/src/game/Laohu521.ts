@@ -11,7 +11,7 @@ export type LaohuRound = {
     serial: number;
     reels: LaohuReels;
 } & ({ rewardRule: typeof LAOHU521.previousRewardRule; cardCount?: never } |
-    { rewardRule: typeof LAOHU521.rewardRule; cardCount: 0 | typeof LAOHU521.bonus.count });
+    { rewardRule: typeof LAOHU521.triplesCardRule | typeof LAOHU521.rewardRule; cardCount: 0 | typeof LAOHU521.bonus.count });
 
 export function isLaohuJackpot(reels: LaohuReels) {
     return reels.every(symbol => symbol === JACKPOT_SYMBOL);
@@ -22,10 +22,12 @@ export function newLaohuReceipt(before: LaohuRound | undefined, after: LaohuRoun
     return !!after && after.serial > (before?.serial ?? 0);
 }
 
-export function laohuCoins([left, middle, right]: LaohuReels) {
+/** 新开局按当前配置结算。展示已支付的回执时传入当局规则，避免把旧局未中奖显示成返奖。 */
+export function laohuCoins([left, middle, right]: LaohuReels, rule: LaohuRound["rewardRule"] = LAOHU521.rewardRule) {
     const { reward } = LAOHU521;
     if (left === middle && middle === right) return left === JACKPOT_SYMBOL ? reward.jackpot : reward.triple;
-    return left === middle || middle === right || left === right ? reward.pair : reward.distinct;
+    const pair = left === middle || middle === right || left === right;
+    return rule === LAOHU521.rewardRule && pair ? reward.pair : reward.distinct;
 }
 
 /** 大奖测试由 GameSession 核验环境权限，复用常规的单笔扣费与派奖。 */

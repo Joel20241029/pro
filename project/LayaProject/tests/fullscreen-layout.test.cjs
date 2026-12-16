@@ -11,7 +11,7 @@ const { RULE } = require(path.join(compiled, 'config/RuleConfig.js'));
 const { createGame, applyCommand } = require(path.join(compiled, 'game/VillageRules.js'));
 const { BattleSimulation } = require(path.join(compiled, 'game/BattleSimulation.js'));
 const { shoulderRoad } = require(path.join(compiled, 'game/BattleRoad.js'));
-const { FACTORY_PROP, HERO_COMMITTEE_PROP, HOUSE_PROP, FACTORY_YARD, VILLAGE_BUILDING_HEIGHTS, RESIDENT_ART_SCALE } =
+const { FACTORY_PROP, HERO_COMMITTEE_PROP, HOUSE_PROP, FACTORY_YARD, GARDEN, RESIDENT_ART_SCALE } =
     require(path.join(compiled, 'view/config/VillageSceneConfig.js'));
 const profiles = [
     ['small 16:9', 320, 568, 20, 568, 24, 56], ['plus 16:9', 414, 736, 20, 736, 24, 56],
@@ -43,20 +43,19 @@ for(const profile of profiles) test(`${profile[0]}: safe controls, expanded vill
     const adultCanvas = l.personScale * 56 * RESIDENT_ART_SCALE;
     assert(adultCanvas >= 108.36 - 1e-6 && adultCanvas <= 113.4 + 1e-6);
     assert(l.safeBottom-l.safeTop>=860, 'full panel must fit safe region');
-    assert.deepEqual(scene.props.filter(p=>p.id.startsWith('building:house-')).map(p=>p.id), ['building:house-a']);
+    assert(!scene.props.some(p=>p.id===HOUSE_PROP || p.id===HERO_COMMITTEE_PROP));
     assert(!scene.props.some(p => p.id === 'building:hearth'));
     const yardY = l.worldY(964);
     assert(nav.clear({ x: 330, y: yardY }, { x: 390, y: yardY }), 'villagers can cross the former hearth site');
     const building = id => scene.props.find(p => p.id === id);
     assert(!building('building:patrol'));
-    const patrol=scene.legacyBooth, house=building(HOUSE_PROP), committee=building(HERO_COMMITTEE_PROP), factory=building(FACTORY_PROP);
-    assert(patrol.y < house.y && committee.y < factory.y, 'west garden and committee occupy the back row');
-    assert(Math.abs(patrol.y - committee.y) < 8 && Math.abs(house.y - factory.y) < 8);
-    assert(house.footprint.right < 300);
-    assert(Math.min(committee.footprint.left, factory.footprint.left) > 440);
-    for (const [back, front] of [[patrol,house],[committee,factory]])
-        assert(front.y - VILLAGE_BUILDING_HEIGHTS[front.id] * front.visualScale > back.y,
-            'the lower roof leaves a visible gap from the house above');
+    const patrol=scene.legacyBooth, factory=building(FACTORY_PROP);
+    assert(factory.footprint.left>440);
+    assert(factory.y - FACTORY_YARD.height * factory.displayScale > l.gateY);
+    const [peach, patch] = scene.yardDecor;
+    assert.deepEqual([peach.frame,patch.frame], [GARDEN.peach.frame,GARDEN.patch.frame]);
+    for (const part of scene.yardDecor) assert(part.y<l.footerTop && part.y>l.gateY);
+    assert(peach.x + peach.width*peach.displayScale/2 < GARDEN.pathLeft - 40);
     const { PATROL } = require(path.join(compiled, 'config/PatrolConfig.js'));
     near(patrol.x, PATROL.spin.house.x); near(patrol.y, l.worldY(PATROL.spin.house.y));
     assert(scene.stops.nightRest.every(at => {
@@ -72,7 +71,7 @@ for(const profile of profiles) test(`${profile[0]}: safe controls, expanded vill
         for(const end of nav.route(at,p)) { assert(nav.clear(at,end)); at=end; }
         near(distance(at,p),0);
     }
-    near(scene.stops.factoryDoor[0].x, FACTORY_YARD.doorX);
+    near(scene.stops.factoryDoor[0].x, factory.x + FACTORY_YARD.doorOffsetX * factory.visualScale);
     near(scene.stops.factoryDoor[0].y - factory.y, FACTORY_YARD.doorClearance);
     assert.deepEqual(TOWER_VIEW.facing.slice(0, scene.pads.length), [1, -1, 1, -1, -1, 1], `${name}: three towers on each bank`);
     assert.equal(scene.pads.length, 6);
@@ -106,28 +105,23 @@ for(const profile of profiles) test(`${profile[0]}: safe controls, expanded vill
     for(let i=0;i<2400;i++) { motion.update(.05); for(const p of motion.visiblePeople) assert(nav.walkable(motion.get(p.id))); }
     assert.equal(JSON.stringify(state),before);
 });
-test('straight village opens a wider plaza and all stations stay reachable at each screen ratio', () => {
+test('straight village has a clear approach to the door and all stations stay reachable at each screen ratio', () => {
     for (const profile of profiles) {
         const viewport=layout(profile), old=layoutVillage(viewport), scene=layoutVillage(viewport, shoulderRoad);
         const nav=new VillageNavigation(scene.props, scene.landscape, scene.bounds);
         const structure=(layout,id)=>layout.props.find(p=>p.id===id);
-        const oldSpace=structure(old,FACTORY_PROP).footprint.left-structure(old,HOUSE_PROP).footprint.right;
-        const plazaSpace=structure(scene,FACTORY_PROP).footprint.left-structure(scene,HOUSE_PROP).footprint.right;
-        assert(plazaSpace>oldSpace+70, `${profile[0]} central plaza`);
-        for (const [rear,front] of [[HERO_COMMITTEE_PROP,FACTORY_PROP]]) {
-            const back=structure(scene,rear), nearHouse=structure(scene,front);
-            assert(viewport.gateY < back.y-VILLAGE_BUILDING_HEIGHTS[rear]*back.visualScale);
-            assert(back.y < nearHouse.y-VILLAGE_BUILDING_HEIGHTS[front]*nearHouse.visualScale);
-            assert(nearHouse.y < viewport.footerTop);
-            const beforeScale=structure(old,rear).visualScale;
-            assert(back.visualScale>=beforeScale && back.visualScale<=1.5);
-            assert(nearHouse.visualScale>=structure(old,front).visualScale && nearHouse.visualScale<=1.5);
-            if (profile[0]==='iPhone 13' || profile[0]==='long outer screen') near(nearHouse.visualScale, 1.5);
+        assert(!structure(scene,HOUSE_PROP) && !structure(scene,HERO_COMMITTEE_PROP));
+        assert.deepEqual(old.stops.factoryDoor,scene.stops.factoryDoor);
+        for (const at of [...scene.stops.waiting,...scene.stops.rest,...scene.stops.homes]) {
+            assert(at.x>=GARDEN.pathLeft && at.x<=GARDEN.pathRight);
         }
         const factory=structure(scene,FACTORY_PROP), door=scene.stops.factoryDoor[0];
         near(door.x,factory.x+FACTORY_YARD.doorOffsetX*factory.visualScale);
         near(door.y,factory.y+FACTORY_YARD.doorClearance);
-        assert.equal(scene.landscape.length,4, 'straight terrain contains no inner tree obstacle');
+        assert.equal(scene.landscape.length,5, 'four outdoor obstacles plus the back of the workshop');
+        const route=nav.route(scene.stops.residenceDoor[0],door);
+        assert(route.length>=2);
+        assert(route.at(-2).x<factory.footprint.left && route.at(-2).y>factory.y);
         const center=scene.stops.rest[0];
         for (const [key,stops] of Object.entries(scene.stops)) {
             for (const point of stops) {
@@ -300,7 +294,7 @@ test('layout resize without screenTop preserves the visible popup and updates th
     const overlay={numChildren:1,graphics:{clear(){clears++;},drawRect(){}},size(){},getChildAt(){return box;}};
     const view=Object.create(GameView.prototype), w={windowWidth:360,windowHeight:880,statusBarHeight:28,safeArea:{top:28,bottom:856,left:0,right:360}}, menu={width:88,height:32,top:32,bottom:64,left:262,right:350};
     view.finalImpactInput = { hitArea: {} };
-    const village=Object.create(VillageWorld.prototype); Object.assign(village,{layout:old,scene:data.scene,motion,yardDecor:[],heroVisuals:{stroll:{relayout(){}}},deliveryVisuals:{stroll:{relayout(){}}},songLeiVisuals:{stroll:{relayout(){}}}, zhaoVisuals:{stroll:{relayout(){}}}, ernanVisuals:{stroll:{relayout(){}}}, zhaiyiVisuals:{stroll:{relayout(){}}}, erbaiVisuals:{stroll:{relayout(){}}}, xuchaoVisuals:{stroll:{relayout(){}}}, longlongVisuals:{stroll:{relayout(){}}}, zhouboVisuals:{stroll:{relayout(){}}}, mingboVisuals:{stroll:{relayout(){}}},maguochengVisuals:{stroll:{relayout(){}}}, mengzhaoyiVisuals:{stroll:{relayout(){}}},handaVisuals:{stroll:{relayout(){}}},props:data.scene.props.map(p=>({...p,node:{pos(){},getChildByName(){return null;}}}))});
+    const village=Object.create(VillageWorld.prototype); Object.assign(village,{layout:old,scene:data.scene,motion,yardDecor:[],walkers:[{stroll:{relayout(){}}}],heroVisuals:{stroll:{relayout(){}}},deliveryVisuals:{stroll:{relayout(){}}},songLeiVisuals:{stroll:{relayout(){}}}, zhaoVisuals:{stroll:{relayout(){}}}, ernanVisuals:{stroll:{relayout(){}}}, zhaiyiVisuals:{stroll:{relayout(){}}}, erbaiVisuals:{stroll:{relayout(){}}}, xuchaoVisuals:{stroll:{relayout(){}}}, longlongVisuals:{stroll:{relayout(){}}}, zhouboVisuals:{stroll:{relayout(){}}}, mingboVisuals:{stroll:{relayout(){}}},maguochengVisuals:{stroll:{relayout(){}}}, caodazhuangVisuals:{stroll:{relayout(){}}}, mengzhaoyiVisuals:{stroll:{relayout(){}}},handaVisuals:{stroll:{relayout(){}}},props:data.scene.props.map(p=>({...p,node:{pos(){},getChildByName(){return null;}}}))});
     const panels=new GamePanels(game,{}, {}, {},overlay,old,()=>{},{});
     Object.assign(view,{layout:old,village,panels,platform:{window:w,menu},root:{size(){}},overlay,tip:{pos(){}},refresh(preserve){assert.equal(preserve,true);refreshes++;}});
     const before=JSON.stringify(game);view.resize();assert.equal(view.overlay,overlay);assert.equal(view.overlay.getChildAt(0),box);assert.equal(viewportUpdates,1);

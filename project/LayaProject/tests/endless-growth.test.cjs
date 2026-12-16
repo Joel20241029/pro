@@ -143,7 +143,7 @@ test('weddings remain recorded when factory employees and off-map residents do n
  for(let i=0;i<2400;i++){
   if(motion.update(.1))motion.sync(s,s.towers);
   assert.equal(motion.visiblePeople.length,5);
-  assert(!motion.visiblePeople.includes(s.people[3]));
+  if (motion.visiblePeople.includes(s.people[3])) assert.equal(motion.get(s.people[3].id).heartElapsed,null);
   for(const p of motion.visiblePeople)if(motion.get(p.id).heartElapsed!==null)celebrated.add(p.id);
  }
  assert.deepEqual(celebrated,new Set(pairs[0].map(p=>p.id)));assert.equal(s.families.length,3);

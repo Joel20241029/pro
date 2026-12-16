@@ -347,6 +347,7 @@ test('new-night clock slows the run without reintroducing per-wave or affix move
     delete old.night.paceRules;
     delete old.night.heroMovementRules;
     delete old.night.heroRepositionRules;
+    delete old.night.heroDecisionRules;
     delete old.night.combatRules;
     delete old.night.enemyMovementRules;
     delete old.night.lizardChargeRules;

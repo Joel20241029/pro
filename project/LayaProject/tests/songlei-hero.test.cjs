@@ -95,6 +95,7 @@ test('an enemy paralyzed on the crossing step waits at the gate while its neighb
     assert.equal(SONGLEI.paralysis.bossSeconds / RULE.battleSpeed, 1);
     const s = eligible();
     applyCommand(s, recruit); applyCommand(s, select); applyCommand(s, { type: 'NIGHT' }); delete s.night.roadVersion; delete s.night.heroFieldRules;
+    delete s.night.heroDecisionRules;
     s.wave.entries = [];
     s.patrol.captain = null;
     s.towers.forEach(tower => tower.operator = null);

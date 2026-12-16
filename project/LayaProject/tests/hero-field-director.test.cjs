@@ -6,6 +6,11 @@ const { DELIVERY_GATE_ENTRY, DELIVERY_HERO, DELIVERY_ROADSIDE_PARKING, DELIVERY_
 const { HeroFieldDirector } = read('game/HeroFieldDirector');
 const { FieldDamageSchedule, HeroFieldTactics } = read('game/HeroFieldTactics');
 const { fieldThreat } = read('game/FieldThreat');
+const { SPECIAL } = read('config/SpecialNightConfig');
+const { SpecialBattle, survivalTicks, crossingTicks } = read('game/SpecialBattle');
+const { specialTicks } = read('game/SpecialWave');
+const { MaguochengSortie } = read('game/MaguochengSortie');
+const { MAGUOCHENG } = read('config/MaguochengHeroConfig');
 const { centeredSixTowerRoad: road, enemyPoint } = read('game/BattleRoad');
 const { HERO_BASE_DAMAGE, HERO_FIELD } = read('config/HeroTeamConfig');
 const { HERO, HERO_UNIFIED_WALK } = read('config/HeroConfig');
@@ -35,8 +40,8 @@ function actor(position, damage = 60, contact = undefined, delay = .3) {
         fieldBusy: () => !!contact, fieldContact: () => contact, fieldImpactDelay: () => delay,
         rules: { range: 250, radius: 62, splashTargets: 4 }, audience: { targets: 2 }, poseSpeed: 1, auraRadius: 120 };
 }
-function setup(roster, skillTactics = false, reposition = false) {
-    const field = new HeroFieldDirector(road, roster, pace, WAVE_RHYTHM.cardTuned, undefined, skillTactics, reposition);
+function setup(roster, skillTactics = false, reposition = false, decisionRules) {
+    const field = new HeroFieldDirector(road, roster, pace, WAVE_RHYTHM.cardTuned, undefined, skillTactics, reposition, decisionRules);
     const positions = roster.map(([, unit]) => ({ ...unit.position }));
     for (const [, unit] of roster) Object.assign(unit.position, road.pointAt(road.length));
     prepare(field, [], { tick: 119 });
@@ -56,6 +61,116 @@ test('gate forecast counts freezes, paralysis and expiring slows on the correct 
     assert(predicted.at(tick + 3).y > enemy.at.y);
     const crossing = target(2, 0);
     assert.equal(fieldThreat(road, crossing, tick, tick + 9, 9).gateTick, tick);
+});
+
+test('team decision pairs a flexible rescuer with the one who can only cover the left lane', () => {
+    const left = target(21, 65, -.35), right = target(22, 75, .35);
+    for (const reverse of [false, true]) {
+        const flexible = actor(yard(left.at.x), 60, undefined, .15);
+        const local = actor(yard(left.at.x), 60, undefined, .15);
+        local.rules.range = 85;
+        const roster = [['Hero:delivery', flexible], ['Hero:zhaoliang', local]];
+        const field = setup(reverse ? roster.reverse() : roster, true, true, HERO_FIELD.decisionRules);
+        prepare(field, [left, right]);
+        assert.equal(field.intents.get('Hero:zhaoliang')?.seq, 21);
+        assert.equal(field.intents.get('Hero:delivery')?.seq, 22);
+        assert([...field.intents.values()].every(i => i.rescue));
+    }
+});
+
+test('team decision combines two hits only when there is remaining damage to deal', () => {
+    for (const hp of [35, 70]) {
+        const near = target(17, 65, 0, hp);
+        const field = setup(['Hero:delivery', 'Hero:zhaoliang'].map(id => [id, actor(yard(near.at.x), 40, undefined, .15)]),
+            true, true, HERO_FIELD.decisionRules);
+        prepare(field, [near]);
+        assert.equal([...field.intents.values()].filter(i => i.rescue).length, hp === 35 ? 1 : 2);
+    }
+});
+
+test('an uncovered gate threat keeps the third hero and copies off a crossing bag', () => {
+    const special = eventBattle('RICH'), runner = target(SPECIAL.rich.runner - 1, 95);
+    special.enter(runner.enemy, road.length);
+    runner.at = enemyPoint(runner.enemy);
+    const near = target(37, 60, 0, 300);
+    const field = setup(['Hero:delivery', 'Hero:zhaoliang', 'Hero:ernan'].map(id =>
+        [id, actor(yard(near.at.x), 40, undefined, .15)]), true, true, HERO_FIELD.decisionRules);
+    prepare(field, [runner, near], { special });
+    assert.equal(field.intents.size, 3);
+    assert([...field.intents.values()].every(i => i.seq === near.enemy.seq));
+    const copy = { position: runner.at, ready: tick, expires: tick + 100 };
+    assert.equal(field.copyTarget(copy, tick, 160, 45, new Map())?.enemy.seq, undefined);
+    near.enemy.hp = 0;
+    prepare(field, [runner], { tick: tick + 1, special });
+    assert.equal(field.copyTarget(copy, tick + 1, 160, 45, new Map())?.enemy.seq, runner.enemy.seq);
+});
+
+test('a copy respects previous claims and its own remaining lifetime', () => {
+    const a = target(7, 145, -.05), b = target(8, 145, .05);
+    const field = setup([['Hero:handa', actor(a.at, 40, { seq: 99, tick: tick + 1 })]], true, true, HERO_FIELD.decisionRules);
+    prepare(field, [a, b]);
+    const copy = { position: a.at, ready: tick, expires: tick + 100 };
+    assert.equal(field.copyTarget(copy, tick, 170, 45, new Map())?.enemy.seq, a.enemy.seq);
+    assert.equal(field.copyTarget(copy, tick, 170, 45, new Map([[7, 45]]))?.enemy.seq, b.enemy.seq);
+    assert.equal(field.copyTarget({ ...copy, expires: tick + 1 }, tick, 170, 45, new Map()), undefined);
+});
+
+test('Ma reserves both remaining strikes with the same odd split as the actual attack', () => {
+    const ma = new MaguochengSortie(41, road, 42, 28, 160, pace);
+    const enemy = target(7, 80, 0, 60);
+    Object.assign(ma.position, yard(enemy.at.x, 55));
+    ma.skillReadyAt = tick + 100;
+    ma.advance(tick, [enemy], { at: ma.position, target: enemy });
+    const hits = ma.fieldTeamContacts(tick);
+    assert.deepEqual(hits.map(h => h.damage), [21, 20]);
+    assert.deepEqual(hits.map(h => h.tick), MAGUOCHENG.strike.contacts.map(s => tick + Math.round(s * pace / RULE.step)));
+    ma.advance(hits[0].tick, [enemy], { at: ma.position });
+    assert.equal(enemy.enemy.hp, 39);
+    assert.deepEqual(ma.fieldTeamContacts(hits[0].tick + 1), hits.slice(1));
+    ma.advance(hits[1].tick, [enemy], { at: ma.position });
+    assert.equal(enemy.enemy.hp, 19);
+    assert.deepEqual(ma.fieldTeamContacts(hits[1].tick + 1), []);
+});
+
+function eventBattle(id) {
+    return new SpecialBattle({ wave: { special: { id }, entries: [] }, completed: 27 }, 0);
+}
+
+test('a crossing bag never threatens the gate and the courier leads along its actual lane until it exits', () => {
+    const special = eventBattle('RICH'), runner = target(SPECIAL.rich.runner - 1, 95);
+    special.enter(runner.enemy, road.length);
+    runner.at = enemyPoint(runner.enemy);
+    const forecast = fieldThreat(road, runner, tick, tick, 10, undefined, undefined, special);
+    assert.equal(forecast.gateTick, Infinity);
+    assert.equal(forecast.gateDamage, 0);
+    assert.equal(forecast.exitTick, tick + crossingTicks);
+    const courier = actor(runner.at, 45, { seq: runner.enemy.seq, tick: tick + 8 });
+    courier.fieldTacticalContact = () => ({ seq: runner.enemy.seq, tick: tick + 8, release: tick });
+    const field = setup([[DELIVERY_HERO.actorId, courier]], true, true, HERO_FIELD.decisionRules);
+    prepare(field, [runner], { special });
+    const order = field.order(DELIVERY_HERO.actorId, tick);
+    assert.deepEqual(order.deliveryLanding, forecast.at(tick + Math.round(8 * DELIVERY_HERO.lead)));
+    assert(order.deliveryLanding.x > runner.at.x);
+    for (let i = 1; i <= 8; i++) {
+        special.cross(runner.enemy);
+        assert.deepEqual(forecast.at(tick + i), enemyPoint(runner.enemy));
+    }
+    assert(!field.tactics.viable(forecast, forecast.exitTick, DELIVERY_HERO.actorId));
+});
+
+test('forecast spans a red light, the final sprint and the survival deadline', () => {
+    const t = target(13, 200);
+    const red = specialTicks(SPECIAL.green), green = specialTicks(SPECIAL.green + SPECIAL.red);
+    const paused = fieldThreat(road, t, red - 1, red - 1, 9, undefined, undefined, eventBattle('LIGHTS'));
+    assert.equal(paused.progressAt(green - 1), t.enemy.progress);
+    assert.equal(paused.progressAt(green), t.enemy.progress + t.enemy.speed * RULE.step);
+    const rush = survivalTicks - specialTicks(SPECIAL.sprint);
+    const sprint = fieldThreat(road, t, rush - 1, rush - 1, 9, undefined, undefined, eventBattle('HOLD'));
+    assert.equal(sprint.progressAt(rush), t.enemy.progress + t.enemy.speed * RULE.step * SPECIAL.hold.rush);
+    const late = fieldThreat(road, t, survivalTicks - 1, survivalTicks - 1, 9, undefined, undefined, eventBattle('HOLD'));
+    assert.equal(late.gateDamage, 0);
+    assert.equal(late.gateTick, Infinity);
+    assert.equal(late.exitTick, survivalTicks);
 });
 
 test('V5 checks a damage reservation at the requested step and in engine order', () => {
@@ -185,6 +300,21 @@ test('new nights replay actor positions, target reservations and feedback determ
     applyCommand(state, { type: 'NIGHT' });
     validateState(state);
     assert.equal(state.night.heroFieldRules, HERO_FIELD.skillTacticsRules);
+    assert.equal(state.night.heroDecisionRules, HERO_FIELD.decisionRules);
+    for (const rules of [undefined, HERO_FIELD.initialDecisionRules, HERO_FIELD.decisionRules]) {
+        const snapshot = structuredClone(state);
+        if (rules) snapshot.night.heroDecisionRules = rules;
+        else delete snapshot.night.heroDecisionRules;
+        validateState(snapshot);
+        assert.equal(new BattleSimulation(snapshot).scheduler.coordinated, rules !== undefined);
+    }
+    for (const missing of ['heroDecisionRules', 'heroRepositionRules']) {
+        const bad = structuredClone(state);
+        if (missing === 'heroDecisionRules') bad.night.heroDecisionRules = 'unknown';
+        else delete bad.night.heroRepositionRules;
+        assert.throws(() => validateState(bad), /协同决策/);
+        assert.throws(() => new BattleSimulation(bad), /协同决策/);
+    }
     const a = new BattleSimulation(state), b = new BattleSimulation(JSON.parse(JSON.stringify(state)));
     assert(a.scheduler instanceof HeroFieldDirector);
     for (let n = 0; n < 1300 && !a.outcome; n++) {
@@ -198,6 +328,7 @@ test('new nights replay actor positions, target reservations and feedback determ
     previous.night.heroFieldRules = HERO_FIELD.continuousRules;
     delete previous.night.heroMovementRules;
     delete previous.night.heroRepositionRules;
+    delete previous.night.heroDecisionRules;
     validateState(previous);
     assert(!(new BattleSimulation(previous).scheduler instanceof HeroFieldDirector));
 });
@@ -356,6 +487,20 @@ test('new nights move every hero and the independent summon at Zhizhuo’s actua
                 assert(exact(actor.fieldSpeed, speed), id);
                 if (!before.has(id)) continue;
                 const moved = gap(before.get(id), actor.position);
+                // 新的三人末组会触发横向坐摔。空中按起落点插值，起跳前和落地后仍逐步检查步速。
+                if (actor === b.maguocheng && actor.motion === 'slam' && actor.attack?.landing) {
+                    const elapsed = startTick - actor.attack.start;
+                    const rise = Math.round(actor.slam.rise * b.normalPace / RULE.step);
+                    const land = Math.round(actor.slam.land * b.normalPace / RULE.step);
+                    if (elapsed > rise && elapsed <= land) {
+                        const { from, to } = actor.attack.landing;
+                        const t = (elapsed - rise) / (land - rise);
+                        const progress = t * t * (3 - 2 * t);
+                        assert(exact(actor.position.y, from.y + (to.y - from.y) * progress));
+                        assert(exact(actor.position.x, from.x + (to.x - from.x) * progress));
+                        continue;
+                    }
+                }
                 assert(moved - speed * RULE.step < 1e-8, `${id}: ${moved} exceeds ${speed * RULE.step}`);
                 if (exact(moved, maxStep)) sampled.add(id);
             }
@@ -363,6 +508,7 @@ test('new nights move every hero and the independent summon at Zhizhuo’s actua
         if (ids.includes(XUCHAO.actorId)) {
             delete state.night.heroMovementRules;
             delete state.night.heroRepositionRules;
+            delete state.night.heroDecisionRules;
             validateState(state);
             const legacy = new BattleSimulation(state);
             assert.equal(legacy.xuchao.fieldSpeed, XUCHAO.walkSpeed);

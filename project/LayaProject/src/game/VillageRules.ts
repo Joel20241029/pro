@@ -1,4 +1,6 @@
+import { AIRDROP } from "../config/AirdropConfig";
 import { MAGUOCHENG } from "../config/MaguochengHeroConfig";
+import { CAODAZHUANG } from "../config/CaodazhuangHeroConfig";
 import { HANDA } from "../config/HandaHeroConfig";
 import { depletedTowerAmmo, initialAmmoSupply } from "./AmmoSupply";
 import { MENGZHAOYI, MENGZHAOYI_TOTEM } from "../config/MengzhaoyiHeroConfig";
@@ -9,7 +11,7 @@ import { LONGLONG, LONGLONG_DANCE } from "../config/LonglongHeroConfig";
 import { SPRING_ROAD_V2 } from "../config/SpringRoadConfig";
 import { STRAIGHT_ROAD_V5, STRAIGHT_ROAD_V7 } from "../config/StraightRoadConfig";
 import { isStraightNight, usesSlowSiege, usesSustainedCombat, WAVE_RHYTHM } from "../config/DefenseConfig";
-import { ENDLESS_ENEMY_HEALTH, FLOATFACE_BOSS, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, SNAIL_TAUNT, STUMP_BOSS, TRACTOR_BOSS } from "../config/EnemyConfig";
+import { ENDLESS_ENEMY_HEALTH, FLOATFACE_BOSS, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, BAMBOO_COPTER, SNAIL_TAUNT, STUMP_BOSS, TRACTOR_BOSS } from "../config/EnemyConfig";
 import { NIGHT_PACE, PERCENT_COMBAT_RULES } from "../config/RuleConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { XUYONG_EXPRESS } from "../config/XuyongExpressConfig";
@@ -26,7 +28,7 @@ import { ADULT_APPEARANCE, RULE, TRAIT_POOL, TOWERS, TowerKind, VILLAGER_NAMES }
 import { PATROL_MODE, PATROL_SPIN_FAST_TWIN, PatrolMode } from "../config/PatrolConfig";
 import type { DrawCount } from "../config/CardDrawConfig";
 import { PAID_AMMO, STARTER_AMMO, TOWER_AMMO, TOWER_AMMO_HIT_BONUS, TOWER_BUILD_COINS } from "../config/DefenseConfig";
-import { APPEARANCE_DOMAIN, appearanceSeed, BATTLE_LIGHTING, towerFlag } from "./EnemySeed";
+import { APPEARANCE_DOMAIN, appearanceSeed, BATTLE_LIGHTING } from "./EnemySeed";
 import { HERO, HERO_UNIFIED_WALK, SLOWER_HERO_SORTIE, SONGLEI, ZHIZHUO_WHIRL } from "../config/HeroConfig";
 import { HERO_SKILL_RULES } from "../config/HeroSkillConfig";
 import { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
@@ -357,7 +359,6 @@ export function applyCommand(s: GameState, c: Command) {
             if (!t.kind) {
                 requireRule(c.kind === STARTER_AMMO[0], "新塔默认使用樱桃弹");
                 spend(s, TOWER_BUILD_COINS);
-                t.flag = towerFlag(s.run, c.index, s.rng.world);
             }
             t.kind = c.kind;
             if (!t.level)
@@ -390,6 +391,7 @@ export function applyCommand(s: GameState, c: Command) {
             requireRule(s.wave !== null, "波次未准备好");
             requireRule(c.useCherryForEmpty === true || depletedTowerAmmo(s).length === 0, "请先补给或确认本场用樱桃弹");
             if (!s.ammoSupply && PAID_AMMO.some(kind => ownsTowerAmmo(s, kind))) s.ammoSupply = initialAmmoSupply(s);
+            delete s.bbq;
             autoAssignNightDuties(s);
             const reward = economy(s), heroes = selectedHeroes(s);
             const lineup = heroes.length > 1 ? { activeHeroes: [...heroes], heroTeamRules: HERO_TEAM.rules } : heroes.length ? { activeHero: heroes[0] } : {};
@@ -405,10 +407,12 @@ export function applyCommand(s: GameState, c: Command) {
                 roadVersion: isStraightNight(s.wave.rhythm) ? straightRoadVersion : SPRING_ROAD_V2,
                 ...(!heroes.length ? {} : usesSustainedCombat(s.wave.rhythm) ? {
                     heroFieldRules: HERO_FIELD.skillTacticsRules, heroMovementRules: HERO_UNIFIED_WALK,
-                    heroRepositionRules: HERO_FIELD.repositionRules } :
+                    heroRepositionRules: HERO_FIELD.repositionRules, heroDecisionRules: HERO_FIELD.decisionRules } :
                     usesSlowSiege(s.wave.rhythm) ? { heroFieldRules: HERO_FIELD.stableRules } :
                     s.wave.rhythm === WAVE_RHYTHM.wallApproach ? { heroFieldRules: HERO_FIELD.rules } : {}),
                 reinforcedEnemies: true, spreadEnemyFormation: true, heroBalance: HERO_BALANCE, returnPoint: nightReturnPoint(s) };
+            if (s.day >= BAMBOO_COPTER.firstWave && !s.wave.special) s.night.bambooRule = BAMBOO_COPTER.rule;
+            if (s.completed >= AIRDROP.unlockWaves && s.night.heroFieldRules) s.night.airdropRule = AIRDROP.rule;
             if (s.wave.rhythm === WAVE_RHYTHM.cardTuned) {
                 s.night.enemyHealthGrowth = ENDLESS_ENEMY_HEALTH.rule;
                 s.night.combatRules = PERCENT_COMBAT_RULES;
@@ -435,16 +439,13 @@ export function applyCommand(s: GameState, c: Command) {
                     if (id === ZHOUBO.actorId) s.night.zhouboDemon = ZHOUBO_DEMON.rule;
                     if (id === HANDA.actorId) s.night.handa = HANDA.rule;
                     if (id === MAGUOCHENG.actorId) s.night.maguochengCombat = MAGUOCHENG.slam.rule;
+                    if (id === CAODAZHUANG.actorId) s.night.caodazhuangCombat = CAODAZHUANG.rule;
                     if (id === MINGBO.actorId) s.night.mingboCoins = MINGBO.coins.rule;
                     if (id === MENGZHAOYI.actorId) s.night.mengzhaoyiTotem = MENGZHAOYI_TOTEM.placementRule;
                     if (id === XUCHAO.actorId) s.night.xuchao = {
                         rules: XUCHAO_RULES, summonDamage: xuchaoSummonAttackAt(level, s.wave.rhythm), arrival: XUCHAO_FIELD_SUMMON
                     };
                 }
-            }
-            if (s.rewardDie !== undefined) {
-                s.night.rewardDie = s.rewardDie;
-                delete s.rewardDie;
             }
             if (heroes.includes(DELIVERY_HERO.actorId)) {
                 s.night.deliveryPatrol = DELIVERY_PATROL_HUNT;

@@ -1,6 +1,6 @@
 # 高清二维制作源
 
-此目录保留完整可迭代输入，游戏只发布派生二维图集，不发布模型。
+当前素材请从 [现役原稿对照页](../../preview/art-sources.html) 或 [正式配方](../asset_recipe.json) 定位。村民当前渲染帧在 `production/villagers-repaint/`，人物骨骼与重建配置按制作脚本保留。各版本小节记录当时的处理过程。
 
 | 目录/文件 | 内容 |
 | --- | --- |
@@ -10,10 +10,10 @@
 | `generated/` | 建筑、怪物、UI等原始生成图；bright_skins为正式全局UI母版，旧skins保留历史 |
 | `production-sources.mjs` | 明确选择与裁框、主体档位、UI切边及母图到逻辑尺寸比例 |
 | `runtime-texture-sizes.mjs` | 发布纹理的分类尺寸与独立头像名单；只缩派生画布，保留高清母版和场景显示尺寸 |
-| `production_recipe.json` | 导入产物，记录源/输出哈希、画布、脚底、帧数、步幅及分包 |
+| `production_recipe.json` | 正式配方的完整副本，随 `build-resources.mjs --sync` 更新。单独导入时生成的同名候选文件只用于比对 |
 | `production/` | 分类派生图，不能当作唯一制作源 |
 | `native-layout-seeds.json` | Laya明确重制时的初始布局；日常以已保存prefab为准 |
-| `enemy-layouts.mjs` | 10 类怪物逐帧身体补偿、头肩挂点、配饰矩形与前后关系；经 Laya 怪物专用菜单保存后才导出 |
+| `enemy-layouts.mjs` | 怪物逐帧身体补偿、头肩挂点、配饰矩形与前后关系；经 Laya 怪物专用菜单保存后才导出 |
 
 真实模型离线渲染与AI静态图分别记录来源，不把全部AI图片称作实际三维模型输出。四类村民统一画质和转向标准；孩子、老人共享中性外观，不改变存档性别。老人使用较短步幅，脚底和杖尖独立校验。步态是否自然仍须看连续回放和实际游戏，不只看校验哈希。
 

@@ -22,8 +22,6 @@ export const COMPACT_VILLAGE = {
     roadGain: 148, villageRatio: .34, minimumVillageHeight: 188,
     // 村内人物单独缩放，防塔仍受炮口、HUD 和塔名的净空限制。
     actorScale: .84, towerBoost: 1.17,
-    // 按两侧屋檐分别腾出空间。左侧住宅足点略靠后，留出前景树丛和底栏间隙。
-    houseFrontDepth: .975, gateGap: 10, rowGap: 7
 } as const;
 /** 常驻 HUD 的坐标、尺寸与图文间距，单位为逻辑像素。
  * 只管理显示和点击区域；塔标签偏移不得用于战斗或寻路，城门血量始终按同一中心对齐。
@@ -50,13 +48,14 @@ export const HUD = {
     },
     // 共用一块纯色底，两个单元各自居中，容纳缩写余额和三位数人口。
     resource: { width: 269, height: 57, radius: 16, cellInset: 7, font: 28 },
-    // 直道村庄的山石门按人物通行高度绘制，血条在拱顶留出间隙。连发时读数仍在门脚下方。
+    // 直道村庄按原画约 192 高的门架在拱顶留出血条间隙。连发时读数仍在门脚下方。
     gate: { x: 304, width: 112, font: 22, height: 28, stroke: 1.5, barTop: -76, rapidBarBottom: 70,
+        // 石门红瓦脊下的凹槽。白天满耐久收起读数，过路人物不会从数字后穿过。
         stoneArchBarTop: -140,
         // 路面中席留给英雄，城门读数放在门内侧正下方。
         fieldBarBottom: 58,
-        // 短屏仍为旋转双人的头顶和起手预留净空，单位为逻辑像素。
-        spinActorGap: 18, barWidth: 88, barHeight: 7, barInset: 2, fillWidth: 84, fillHeight: 3, dangerRatio: .35 },
+        // 旋转双人身后留出轨道纵深、手绘箭头和两端间隙，避免短屏上箭头碰到血条。
+        spinActorGap: 78, barWidth: 88, barHeight: 7, barInset: 2, fillWidth: 84, fillHeight: 3, dangerRatio: .35 },
     // 四塔说明贴近足底（pad.y-95+124*15/16），统一居中且不按塔位左右偏移。
     // 20号字、2px行距和轻描边让长精英名也与短屏城门分开；144宽保持两行，点击区另按放大后的塔身配置。
     tower: { hitX: -68, hitY: -98, hitWidth: 136, hitHeight: 152, labelWidth: 144, top: 24, font: 20, leading: 2, stroke: 1.5, occupiedHeight: 44, emptyHeight: 28 },

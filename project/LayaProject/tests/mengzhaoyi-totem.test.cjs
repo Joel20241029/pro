@@ -175,6 +175,7 @@ test('new night roster persists its support snapshot, applies spatial buffs, and
     assert.equal(state.night.mengzhaoyiTotem, T.placementRule);
     const previous = structuredClone(state);
     delete previous.night.heroRepositionRules;
+    delete previous.night.heroDecisionRules;
     previous.night.mengzhaoyiTotem = T.rule;
     validateState(previous);
     assert.equal(new BattleSimulation(previous).mengzhaoyi.searchesTotemSite, false);

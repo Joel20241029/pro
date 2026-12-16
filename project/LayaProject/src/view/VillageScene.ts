@@ -6,15 +6,15 @@ import { BATTLE_PERSPECTIVE } from "./BattleProjection";
 import { WORLD_ART } from "./config/WorldArtConfig";
 import { COMPACT_VILLAGE } from "./config/HudConfig";
 import { PATROL } from "../config/PatrolConfig";
-import { COMMITTEE_FLAG, FACTORY_PROP, FACTORY_YARD, HERO_COMMITTEE_PROP, HOUSE_PROP, PATROL_YARD, RESIDENCE_DOOR, STAGGERED_VILLAGE_BUILDINGS, STRAIGHT_VILLAGE_BUILDINGS, VILLAGE_BUILDING_HEIGHTS, VILLAGE_GATE, VILLAGE_HOUSE_SCALE, VILLAGE_YARD_DECOR } from "./config/VillageSceneConfig";
-import { GroundPoint, Footprint, TOWER_VIEW, TOWER_SCREEN_LAYOUTS, VILLAGE_PROPS, STRAIGHT_TOWER_PROPS, LANDSCAPE_FOOTPRINTS, BAKED_TREE_FOOTPRINTS, MOTION, CAMP_STOPS, VILLAGE_STOPS, STRAIGHT_VILLAGE_STOPS } from "./config/VillageSceneConfig";
+import { FACTORY_PROP, FACTORY_YARD, GARDEN, VILLAGE_GATE } from "./config/VillageSceneConfig";
+import { GroundPoint, Footprint, TOWER_VIEW, TOWER_SCREEN_LAYOUTS, VILLAGE_PROPS, STRAIGHT_TOWER_PROPS, LANDSCAPE_FOOTPRINTS, BAKED_TREE_FOOTPRINTS, MOTION, CAMP_STOPS, VILLAGE_STOPS } from "./config/VillageSceneConfig";
 export { GroundPoint, Footprint, VillageProp, TOWER_VIEW, VILLAGE_PROPS, LANDSCAPE_FOOTPRINTS, MOTION, CAMP_STOPS, WEDDING, VILLAGE_STOPS } from "./config/VillageSceneConfig";
 export function towerLaunch(index: number, _kind: TowerKind, pads: readonly GroundPoint[] = PADS): GroundPoint {
     const pad = pads[index], at = TOWER_VIEW.muzzle, scale = TOWER_VIEW.size / TOWER_VIEW.canvas;
     const facing = pad.x < STRAIGHT_ROAD.center ? 1 : -1;
     return { x: pad.x + (at.x - TOWER_VIEW.canvas / 2) * scale * facing, y: pad.y + TOWER_VIEW.top + at.y * scale };
 }
-/** 建筑底座保持图片的真实尺寸；制衣工位跟随厂房足点，不能把动作点单独拉到图外。 */
+/** 工厂门槛和导航共用画面脚点，屋顶和菜圃按门内净高安排。 */
 export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad) {
     const point = (p: GroundPoint): GroundPoint => ({ x: p.x, y: layout.worldY(p.y) });
     const battleHeight = layout.gateY - layout.mapTop;
@@ -113,124 +113,60 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
     const towerScales = pads.map((_, i) => towerScale * (perspective ? BATTLE_PERSPECTIVE.towerFactors[Math.floor(i / 2)] : 1));
     const gateFoot = layout.worldY(VILLAGE_GATE.y);
     const bounds = { ...MOTION.bounds, top: layout.worldY(MOTION.bounds.top), bottom: layout.footerTop - 14 };
-    const rowAbove: Record<string, string> = { [HOUSE_PROP]: PATROL_YARD, [FACTORY_PROP]: HERO_COMMITTEE_PROP };
-    const edgeBuildings = new Map<string, GroundPoint & { visualScale: number }>();
-    const staggered = road === centeredSixTowerRoad;
-    if (staggered && perspective) {
-        const { maxScale, sites } = STAGGERED_VILLAGE_BUILDINGS;
-        const { houseFrontDepth, gateGap, rowGap } = COMPACT_VILLAGE;
-        const available = bounds.bottom - STRAIGHT_VILLAGE_BUILDINGS.frontGap[FACTORY_PROP] - gateFoot;
-        for (const [backId, frontId] of [[PATROL_YARD, HOUSE_PROP], [HERO_COMMITTEE_PROP, FACTORY_PROP]] as const) {
-            const back = sites.find(site => site.id === backId)!;
-            const front = sites.find(site => site.id === frontId)!;
-            const backHeight = (VILLAGE_BUILDING_HEIGHTS[backId] - (backId === HERO_COMMITTEE_PROP ? COMMITTEE_FLAG.y : 0)) * back.scale;
-            const frontHeight = VILLAGE_BUILDING_HEIGHTS[frontId] * front.scale;
-            const frontFoot = gateFoot + available * (frontId === HOUSE_PROP ? houseFrontDepth : 1);
-            const scale = Math.min(maxScale, (frontFoot - gateFoot - gateGap - rowGap) / (backHeight + frontHeight));
-            edgeBuildings.set(backId, { x: back.x, y: gateFoot + gateGap + backHeight * scale, visualScale: scale * back.scale });
-            edgeBuildings.set(frontId, { x: front.x, y: frontFoot, visualScale: scale * front.scale });
-        }
-    } else if (staggered) {
-        const { maxScale, sites } = STAGGERED_VILLAGE_BUILDINGS;
-        const available = bounds.bottom - STRAIGHT_VILLAGE_BUILDINGS.frontGap[FACTORY_PROP] - gateFoot;
-        const scale = Math.min(maxScale, ...sites.map(({ id, depth, scale }) => {
-            const upper = sites.find(site => site.id === rowAbove[id]);
-            const gap = upper ? VILLAGE_HOUSE_SCALE.rowGap : VILLAGE_HOUSE_SCALE.gateGap;
-            const height = VILLAGE_BUILDING_HEIGHTS[id] - (id === HERO_COMMITTEE_PROP ? COMMITTEE_FLAG.y : 0);
-            return ((depth - (upper?.depth ?? 0)) * available - gap) / (height * scale);
-        }));
-        for (const site of sites) {
-            edgeBuildings.set(site.id, { x: site.x, y: gateFoot + site.depth * available, visualScale: scale * site.scale });
-        }
-    } else if (straight) {
-        const edge = STRAIGHT_VILLAGE_BUILDINGS, { rowGap, gateGap, normal } = VILLAGE_HOUSE_SCALE;
-        for (const [back, front] of [[PATROL_YARD, HOUSE_PROP], [HERO_COMMITTEE_PROP, FACTORY_PROP]] as const) {
-            const backHeight = VILLAGE_BUILDING_HEIGHTS[back], frontHeight = VILLAGE_BUILDING_HEIGHTS[front];
-            const backExtent = backHeight - (back === HERO_COMMITTEE_PROP ? COMMITTEE_FLAG.y : 0);
-            const frontLimit = bounds.bottom - edge.frontGap[front];
-            const backY = layout.worldY(back === PATROL_YARD ? PATROL.spin.house.y : VILLAGE_PROPS.find(prop => prop.id === back)!.y);
-            const frontY = layout.worldY(VILLAGE_PROPS.find(prop => prop.id === front)!.y);
-            const currentFrontY = front === FACTORY_PROP ? Math.min(frontY, frontLimit) : frontY;
-            const currentBackScale = Math.min(normal, (backY - gateFoot - gateGap) / backHeight);
-            const currentFrontScale = Math.min(normal, (currentFrontY - backY - rowGap) / frontHeight);
-            const currentHeight = backExtent * currentBackScale + frontHeight * currentFrontScale;
-            const available = frontLimit - gateFoot;
-            const compact = currentHeight * edge.scaleGrowth + gateGap + rowGap > available;
-            const wallGap = compact ? edge.compactGap : gateGap, eaveGap = compact ? edge.compactGap : rowGap;
-            const growth = Math.min(edge.scaleGrowth, (available - wallGap - eaveGap) / currentHeight);
-            const backScale = currentBackScale * growth, frontScale = currentFrontScale * growth;
-            const backFoot = Math.max(gateFoot + wallGap + backExtent * backScale,
-                Math.min(backY, frontLimit - eaveGap - frontHeight * frontScale));
-            const frontFoot = Math.max(backFoot + eaveGap + frontHeight * frontScale, Math.min(frontY, frontLimit));
-            edgeBuildings.set(back, { x: edge.x[back], y: backFoot, visualScale: backScale });
-            edgeBuildings.set(front, { x: edge.x[front], y: frontFoot, visualScale: frontScale });
-        }
-    }
-    const yardSite = edgeBuildings.get(PATROL_YARD);
-    const legacyBooth = yardSite ? { x: yardSite.x, y: yardSite.y } : point(PATROL.spin.house);
-    const yardScale = yardSite ? yardSite.visualScale * (staggered ? 1 : STRAIGHT_VILLAGE_BUILDINGS.depth.far)
-        : Math.min(VILLAGE_HOUSE_SCALE.normal, (legacyBooth.y - gateFoot - VILLAGE_HOUSE_SCALE.gateGap) / VILLAGE_BUILDING_HEIGHTS[PATROL_YARD]);
+    const legacyBooth = point(PATROL.spin.house);
+    const yardHeight = layout.footerTop - gateFoot;
+    const f = FACTORY_YARD, short = yardHeight < f.shortHeight;
+    const factoryHeight = short ? f.lowHeight : f.height;
+    const factoryScale = Math.min((short ? f.shortWidth : f.maxWidth) / f.width,
+        (yardHeight - f.frontGap - 4) / factoryHeight);
+    const factoryWidth = factoryScale * f.width, factoryFoot = layout.footerTop - f.frontGap;
     const sourceProps = straight ? [...VILLAGE_PROPS, ...STRAIGHT_TOWER_PROPS] : VILLAGE_PROPS;
     const props = sourceProps.filter(p => !p.id.startsWith("tower:") || pads[Number(p.id.split(":")[1])]).map(p => {
-        const edge = edgeBuildings.get(p.id);
-        const at = edge ?? point(p);
-        const tower = p.id.startsWith("tower:") ? Number(p.id.split(":")[1]) : -1;
-        if (tower >= 0) {
-            const pad = pads[tower];
-            at.x = pad.x;
-            at.y = pad.y + towerFootOffset;
+        if (p.id === FACTORY_PROP) {
+            const x = f.right - factoryWidth / 2, y = factoryFoot;
+            return { ...p, frame: short ? f.lowFrame : p.frame, x, y, displayX: x,
+                visualScale: factoryScale, displayScale: factoryScale,
+                footprint: { left: f.right - factoryWidth + 6, right: f.right - 6, top: y - 30, bottom: y } };
         }
-        if (p.id === FACTORY_PROP && !edge) at.y = Math.min(at.y, bounds.bottom - FACTORY_YARD.doorClearance - 1);
-        const buildingHeight = VILLAGE_BUILDING_HEIGHTS[p.id], upper = rowAbove[p.id];
-        const upperFoot = upper === PATROL_YARD ? legacyBooth.y : upper ? layout.worldY(VILLAGE_PROPS.find(prop => prop.id === upper)!.y) : gateFoot;
-        const opening = at.y - upperFoot - (upper ? VILLAGE_HOUSE_SCALE.rowGap : VILLAGE_HOUSE_SCALE.gateGap);
-        const scaledTower = perspective && tower >= 0;
-        const visualScale = scaledTower ? towerScales[tower] : edge?.visualScale ??
-            (buildingHeight ? Math.min(VILLAGE_HOUSE_SCALE.normal, opening / buildingHeight) : 1);
-        // 只扩大墙基和门阶占地。屋檐仍可遮住背后的行人。
-        const foundationScale = edge || scaledTower ? visualScale : Math.max(1, visualScale);
-        const { depth, compactGap } = STRAIGHT_VILLAGE_BUILDINGS;
-        // 新点位已同时计入远近倍率与屋檐净空，墙基占地和显示共用缩放。
-        const displayScale = !edge || staggered ? visualScale : upper
-            ? Math.min(visualScale * depth.near, (at.y - edgeBuildings.get(upper)!.y - compactGap) / buildingHeight)
-            : visualScale * depth.far;
-        // 厂门偏离图心。按门口固定横向缩放锚点，工人仍从原来的门槛进出。
-        const displayX = edge && p.id === FACTORY_PROP ? at.x + FACTORY_YARD.doorOffsetX * (visualScale - displayScale) : at.x;
-        return { ...p, ...at, visualScale, displayScale, displayX,
+        const tower = p.id.startsWith("tower:") ? Number(p.id.split(":")[1]) : -1;
+        const at = tower < 0 ? point(p) : { x: pads[tower].x, y: pads[tower].y + towerFootOffset };
+        const visualScale = perspective && tower >= 0 ? towerScales[tower] : 1;
+        return { ...p, ...at, visualScale, displayScale: visualScale, displayX: at.x,
             footprint: p.footprint ? {
-                left: at.x + (p.footprint.left - p.x) * foundationScale,
-                right: at.x + (p.footprint.right - p.x) * foundationScale,
-                top: at.y + (p.footprint.top - p.y) * foundationScale,
+                left: at.x + (p.footprint.left - p.x) * visualScale,
+                right: at.x + (p.footprint.right - p.x) * visualScale,
+                top: at.y + (p.footprint.top - p.y) * visualScale,
                 bottom: at.y + p.footprint.bottom - p.y
             } : null };
     });
-    // 点缀使用画面屋脚和比例，与导航使用的建筑占地分别计算。
-    const yardDecor = VILLAGE_YARD_DECOR.map(({ frame, house, x, y, width }, index) => {
-        const { displayX, y: foot, displayScale } = house === PATROL_YARD
-            ? { displayX: legacyBooth.x, y: legacyBooth.y, displayScale: yardScale }
-            : props.find(prop => prop.id === house)!;
-        return { id: `yard:${house}:${frame}:${index}`, frame, width, displayScale,
-            x: displayX + x * displayScale, y: foot + y * displayScale };
-    });
-    // 小村庄优先占用靠近村中央的位置；基准排序固定，换屏时不交换席位。
+    const { peach, patch } = GARDEN;
+    const peachScale = Math.min(peach.maxWidth / peach.width, (yardHeight - 10) / peach.height);
+    // 较矮的村庄把菜圃移到左坡上方，给天窗、风扇和厂房旁的提示留空。
+    const roofSpace = factoryFoot - factoryHeight * factoryScale - gateFoot;
+    const sidePatch = roofSpace < 58;
+    const patchScale = sidePatch ? .28 : Math.min(.45, (roofSpace - 9) / patch.height);
+    const yardDecor = [
+        { id: "yard:peach", frame: peach.frame, width: peach.width, displayScale: peachScale,
+            x: peach.width * peachScale / 2, y: gateFoot + 6 + peach.height * peachScale },
+        { id: "yard:patch", frame: patch.frame, width: patch.width, displayScale: patchScale,
+            x: sidePatch ? f.right - factoryWidth - 11 : 625, y: gateFoot + 3 + patch.height * patchScale }
+    ];
     const campCenter = { x: 360, y: 964 };
     const campOrder = CAMP_STOPS.map((_, i) => i).sort((a, b) => distance(CAMP_STOPS[a], campCenter) - distance(CAMP_STOPS[b], campCenter));
-    const camp = campOrder.map(i => point(CAMP_STOPS[i]));
-    const nightRest = staggered ? STRAIGHT_VILLAGE_STOPS.nightRest : VILLAGE_STOPS.nightRest;
-    const nightCamp = campOrder.map(i => point(nightRest[i]));
+    const lawn = (p: GroundPoint) => ({ x: GARDEN.pathLeft + (p.x - 244) * (GARDEN.pathRight - GARDEN.pathLeft) / (472 - 244),
+        y: Math.min(bounds.bottom, layout.worldY(p.y)) });
+    const camp = campOrder.map(i => lawn(CAMP_STOPS[i]));
+    const nightCamp = campOrder.map(i => {
+        const at = VILLAGE_STOPS.nightRest[i];
+        return { x: at.x, y: Math.min(bounds.bottom, layout.worldY(at.y)) };
+    });
     const factory = props.find(p => p.id === FACTORY_PROP)!;
-    const factoryDoor = [{
-        x: straight ? factory.x + FACTORY_YARD.doorOffsetX * factory.visualScale : FACTORY_YARD.doorX,
-        y: factory.y + FACTORY_YARD.doorClearance
-    }];
-    const residentStops = straight ? STRAIGHT_VILLAGE_STOPS : VILLAGE_STOPS;
-    const house = props.find(p => p.id === HOUSE_PROP)!;
     const stops = {
-        residenceDoor: [{ x: house.displayX + RESIDENCE_DOOR.offsetX * house.displayScale,
-            y: Math.min(bounds.bottom, house.y + RESIDENCE_DOOR.clearance) }],
-        homes: residentStops.homes.map(point), factoryDoor,
-        rest: camp, nightRest: nightCamp, waiting: residentStops.waiting.map(point),
-        wedding: VILLAGE_STOPS.wedding.map(point), // 首塔在短屏靠近林带边缘，驻塔村民从通行区的一侧接近。
+        residenceDoor: VILLAGE_STOPS.residenceDoor.map(point),
+        outings: VILLAGE_STOPS.outings.map(point), homes: VILLAGE_STOPS.homes.map(point),
+        factoryDoor: [{ x: factory.x + f.doorOffsetX * factoryScale, y: factory.y + f.doorClearance }],
+        rest: camp, nightRest: nightCamp, waiting: VILLAGE_STOPS.waiting.map(point),
+        wedding: VILLAGE_STOPS.wedding.map(point),
         towers: pads.map(p => ({
             x: Math.max(LANDSCAPE_FOOTPRINTS[0].right + MOTION.clearance + MOTION.cornerGap, Math.min(p.x, LANDSCAPE_FOOTPRINTS[1].left - MOTION.clearance - MOTION.cornerGap)),
             y: Math.min(p.y + 54, layout.gateY - 27)
@@ -239,6 +175,8 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
     const landscape = LANDSCAPE_FOOTPRINTS.map((r, i) => ({ ...r,
         top: i < 2 ? layout.worldY(r.top) : layout.gateY - (830 - r.top), bottom: layout.worldY(r.bottom)
     }));
+    // 补齐屋后禁行区，导航自然绕过左墙角再沿门前走，草地阴影仍只按窄墙基绘制。
+    landscape.push({ left: f.right - factoryWidth - 8, right: 720, top: gateFoot, bottom: factoryFoot });
     for (const r of straight ? [] : BAKED_TREE_FOOTPRINTS) {
         const bottom = layout.worldY(r.bottom);
         landscape.push({ ...r, top: bottom - (r.bottom - r.top), bottom });
@@ -260,11 +198,14 @@ export function distance(a: GroundPoint, b: GroundPoint): number { return Math.h
 export class VillageNavigation {
     readonly obstacles: Footprint[];
     private corners: GroundPoint[] = [];
+    private readonly gate?: GroundPoint;
     private edges: {
         to: number;
         cost: number;
     }[][] = [];
     constructor(props = VILLAGE_PROPS, landscape = [...LANDSCAPE_FOOTPRINTS, ...BAKED_TREE_FOOTPRINTS], readonly bounds: Footprint = MOTION.bounds) {
+        const gate = props.find(p => p.id === VILLAGE_GATE.id);
+        if (gate) this.gate = { x: gate.x, y: gate.y };
         // 可开合的双扇门可穿行。门柱已计入两侧城墙的碰撞块。
         this.obstacles = [...props.filter(p => p.footprint && p.id !== "building:gate").map(p => p.footprint!), ...landscape].map(r => ({
             left: r.left - MOTION.clearance, top: r.top - MOTION.clearance,
@@ -336,6 +277,10 @@ export class VillageNavigation {
     route(start: GroundPoint, goal: GroundPoint): GroundPoint[] {
         if (!this.walkable(start) || !this.walkable(goal))
             throw new Error("村民站点落入建筑占地，请检查地图配置");
+        // 穿墙时取门洞中心为必经点，避免最短路径贴着门柱走。分段后一端就在门心。
+        const gate = this.gate;
+        if (gate && (start.y - gate.y) * (goal.y - gate.y) < 0)
+            return this.route(start, gate).concat(this.route(gate, goal));
         if (this.clear(start, goal))
             return [{ ...goal }];
         const n = this.corners.length, points = [...this.corners, start, goal];

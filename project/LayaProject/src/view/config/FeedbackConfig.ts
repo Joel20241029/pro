@@ -38,7 +38,7 @@ export const FEEDBACK = {
     // 单行最多三个，更多时平分为上下两行。行距为常驻群标高度加留白，不改变命中位置。
     enemyStatus: { size: 24, gap: 4, singleRowLimit: 3, rowStep: 34, lift: 24, spiceFrame: "loot_chili" },
     poisonMark: { size: 30 },
-    // 拉个群同步弹出再回落，第一轮共享前收成常驻图标。人数横幅留出一次完整阅读时间。
+    // 拉个群即时显标、分批弹起再回落，第一轮共享前收成常驻图标。人数横幅留出一次完整阅读时间。
     groupMark: { size: 28, flashScale: 1.1, popSeconds: .42, peak: 1.65, lift: 10,
         noticeSeconds: 1.35, fadeSeconds: .25, noticeWidth: 336, noticeHeight: 54 },
     // 秋葵减速黏液标按既有头顶状态的逻辑像素大小绘制。透明度与原炮塔状态一致，避免盖过其他状态。

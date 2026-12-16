@@ -1,3 +1,4 @@
+import { CAODAZHUANG } from "../../config/CaodazhuangHeroConfig";
 import { SPECIAL_NIGHTS, specialPercent } from "../../config/SpecialNightConfig";
 import { drawSpecialCard, specialCardHeight } from "../SpecialNightView";
 import { ZHAIYI } from "../../config/ZhaiyiHeroConfig";
@@ -6,7 +7,6 @@ import { HERO_TEAM } from "../../config/HeroTeamConfig";
 import { selectedHeroes } from "../../game/HeroTeam";
 import { ERNAN } from "../../config/ErnanHeroConfig";
 import { ZHAO } from "../../config/ZhaoHeroConfig";
-import { nightRewardMultiplier } from "../../config/ShopConfig";
 import { PATROL, PATROL_MODE } from "../../config/PatrolConfig";
 import { HERO, SONGLEI } from "../../config/HeroConfig";
 import { DELIVERY_HERO } from "../../config/DeliveryHeroConfig";
@@ -17,7 +17,8 @@ import { unknownCardArt } from "./PanelCards";
 import { featureUnlocked } from "../../config/DailyTaskConfig";
 import { tacticDefinition } from "../../config/TacticConfig";
 import { ENEMIES } from "../../game/GameConfig";
-import { enemyPreview, FLOATFACE_BOSS, SNAIL_TAUNT, TRACTOR_BOSS, type EnemyKind } from "../../config/EnemyConfig";
+import { waveCopter } from "../../game/EnemySeed";
+import { BAMBOO_COPTER, enemyPreview, FLOATFACE_BOSS, SNAIL_TAUNT, TRACTOR_BOSS, type EnemyKind } from "../../config/EnemyConfig";
 import { PAID_AMMO, STARTER_AMMO, TOWER_AMMO, WAVE_RHYTHM } from "../../config/DefenseConfig";
 import { ammoRemaining, depletedTowerAmmo } from "../../game/AmmoSupply";
 import { NIGHT_PACE, WIN_REWARD } from "../../config/RuleConfig";
@@ -124,9 +125,15 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
         return { message: TOWER_AMMO[kind].name + (remaining ? ` · 剩余 ${remaining} 场` : " · 已用完"), color: remaining ? C.green : C.red };
     });
     const status = [...warnings.map(message => ({ message, color: C.red })), ...supplyLines];
+    if (day && s.day >= BAMBOO_COPTER.firstWave && !wave.special) {
+        const count = wave.entries.filter((e, slot) => waveCopter(e.kind, s.rng.world, s.day, slot)).length;
+        if (count) status.push({ message: `竹蜻蜓 ×${count} · 半血击落，停步 ${BAMBOO_COPTER.stopSeconds} 秒`, color: C.green });
+    }
     const loading = ctx.resources.states.night, preparing = !ctx.resources.ready("night"), failed = loading.phase === "FAILED";
     const v = PREPARATION, baseHeight = wave.special ? specialCardHeight : v.overview;
-    const overviewHeight = baseHeight + status.length * v.warning;
+    const team = selectedHeroes(s);
+    const hasCao = team.includes(CAODAZHUANG.actorId);
+    const overviewHeight = baseHeight + (status.length + (hasCao ? 1 : 0)) * v.warning;
     const fullHeight = overviewHeight + v.supplies + v.tactics + v.patrol + v.hero + 4 * v.gap;
     const controlsHeight = UI.action.bottom + UI.action.pairHeight + 20 + (preparing ? v.progress : 0);
     const bodyHeight = Math.min(fullHeight, available - UI.action.bottom - controlsHeight - v.top);
@@ -152,6 +159,12 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
         const warning = ctx.ui.label(threat, message, 23, baseHeight - 3 + i * v.warning, cardWidth - 46, 24, color, true, v.warning);
         warning.overflow = Laya.Text.SHRINK;
     });
+    if (hasCao) {
+        const { maximum, shotsPerCoin } = CAODAZHUANG.burst;
+        const warning = s.coins ? `大壮连发每 ${shotsPerCoin} 发扣 1，单次最多扣 ${maximum / shotsPerCoin}` : "余额为 0，大壮本场只普攻";
+        ctx.ui.iconValue(threat, "icon_coin", warning, 23, overviewHeight - v.warning - 3, cardWidth - 46,
+            v.warning, C.red, 24, "left", s.coins > 0);
+    }
 
     const patrol = new Laya.Sprite().size(cardWidth, v.patrol).pos(0, overviewHeight + v.gap);
     body.content.addChild(patrol);
@@ -189,7 +202,6 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
         if (day && !blocked && tacticActionReady(s)) ctx.ui.cellActionBadge(strip, "TacticActionHint");
     }
     const portraits = HERO_CARD_ROSTER;
-    const team = selectedHeroes(s);
     const heroRow = new Laya.Sprite();
     heroRow.y = strip.y + v.tactics + v.gap; body.content.addChild(heroRow);
     ctx.art.panel(heroRow, "panel_card", cardWidth, v.hero);
@@ -211,11 +223,10 @@ export function drawWavePanel(ctx: PanelContext, s: GameState, p: Panel, availab
 
     const supplies = new Laya.Sprite(); supplies.y = heroRow.y + v.hero + v.gap; body.content.addChild(supplies);
     ctx.art.panel(supplies, "panel_card", cardWidth, v.supplies);
-    const entries = ["胜利基础结算", s.rewardDie === undefined ? "其中工厂追加" : "骰子影响基础奖励", "城门耐久"];
+    const entries = ["胜利基础结算", "其中工厂追加", "城门耐久"];
     entries.forEach((name, i) => ctx.ui.label(supplies, name, 22, 10 + 44 * i, 205, 26, C.ink, true, 40));
     ctx.ui.iconValue(supplies, "icon_coin", `+${amount(balance.total, true)}`, 361, 10, 193, 40, C.green, 27);
-    if (s.rewardDie === undefined) ctx.ui.iconValue(supplies, "icon_coin", `+${amount(balance.sewing, true)}`, 361, 54, 193, 40, C.green, 27);
-    else ctx.ui.label(supplies, `×${nightRewardMultiplier(s.rewardDie)}`, 362, 54, 192, 27, C.timber, true, 40).align = "center";
+    ctx.ui.iconValue(supplies, "icon_coin", `+${amount(balance.sewing, true)}`, 361, 54, 193, 40, C.green, 27);
     const gate = ctx.ui.label(supplies, `${amount(s.gate, true)}/${amount(gateCapacity(s), true)}`, 262, 98, 294, 27, C.ink, true, 40);
     gate.align = "right"; gate.wordWrap = false; gate.overflow = Laya.Text.SHRINK;
 

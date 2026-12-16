@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { syncWorkshopTexture } from './sync-workshop-texture.mjs';
 import { productionBuildings } from '../../source/rendered2d/building-layouts.mjs';
-import { productionEnemyFrames, productionEnemyShadow, enemyMotionProfiles, enemyContactShadow } from '../../source/rendered2d/enemy-layouts.mjs';
+import { productionEnemyFrames, productionEnemyShadow, enemyMotionProfiles } from '../../source/rendered2d/enemy-layouts.mjs';
 
 // 日常图集构建只读原生.lh。明确重做布局时才更新种子并在Laya菜单中重新保存预制体。
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -10,12 +11,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const target = path.join(root, 'editor/BuildingWorkshop/assets');
 const recipe = JSON.parse(fs.readFileSync(path.join(root, 'source/rendered2d/production_recipe.json')));
 const enemiesOnly = process.argv.includes('--enemies-only');
-for (const asset of recipe.assets.filter(a => a.category === 'enemies' || a.id === enemyContactShadow.frame || (!enemiesOnly && a.category === 'building-parts'))) {
-    const family = asset.category === 'building-parts' ? 'buildingAuthoring' : 'enemyAuthoring';
-    const file = path.join(target, family, 'textures', asset.id + '.png');
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.copyFileSync(path.join(root, asset.sourceSheet), file);
-}
+// 与 build-resources 同用最终运行散图。导入源可能是未裁切的整张母片，不可直接写进 prefab。
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json')));
+for (const asset of manifest.assets) syncWorkshopTexture(root, asset, path.join(root, asset.path), enemiesOnly);
 const seedsFile = path.join(root, 'source/rendered2d/native-layout-seeds.json');
 const buildingData = enemiesOnly ? JSON.parse(fs.readFileSync(seedsFile, 'utf8')).buildings : Object.values(productionBuildings());
 const enemyData = [];

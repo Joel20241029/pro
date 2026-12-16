@@ -4,7 +4,7 @@ import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation"
 import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 import { HERO_NIGHT_WALK_CYCLE_DISTANCE, WORLD_ART } from "./config/WorldArtConfig";
 import type { GameLayout } from "./GameLayout";
-import { heroAttachedScale, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
@@ -13,8 +13,8 @@ import type { WorldItem } from "./WorldInteraction";
 
 // 左侧空地的短环路。脚点由村庄导航避开建筑，点击使用精灵当前的可见轮廓。
 const STROLL = [{ x: 330, y: 900 }, { x: 280, y: 926 }, { x: 355, y: 962 }, { x: 384, y: 908 }] as const;
-// 飞行和热舞音符分别用窄屏实显定尺寸。热舞图标外移给角色肩部和摆手留空间。
-const ART = { flightNoteSize: 28, danceNoteSize: 32, danceNoteOffset: 13, hitNoteSize: 12.8, noteLift: .40,
+// 飞行音符按小弹体放大五成，热舞和命中音符保留原尺寸。
+const ART = { flightNoteSize: 42, danceNoteSize: 32, danceNoteOffset: 13, hitNoteSize: 12.8, noteLift: .40,
     beatSize: 31, warm: "#ffd982", violet: "#ce91fc", edge: "#58365f" } as const;
 // 白天一秒一轮。历史守夜用龙龙原先的短步距离，新夜从共用步态定标读取。
 const WALK_TRAVEL = { day: 42, night: 104 } as const;
@@ -39,7 +39,6 @@ export class LonglongVisuals {
         this.shadow.name = "HeroShadow:longlong";
         this.music.name = "LonglongNotes";
         this.danceFloor.name = "LonglongDanceFloor";
-        this.shadow.graphics.drawEllipse(0, 1, 18, 5, "rgba(48,29,31,.38)", null, 0);
         for (const node of [this.danceFloor, this.shadow, this.body, this.music]) {
             node.visible = node.mouseEnabled = false;
             world.addChild(node);
@@ -68,7 +67,7 @@ export class LonglongVisuals {
         const height = WORLD_ART.heroStandingHeight;
         const width = this.art.widthForVisibleHeight(C.portrait, height);
         const at = hero ? projectBattlePoint(layout, hero.position) : this.stroll.position(layout);
-        const { frameScale: scale, multiplier, size } = heroBodyAppearance(layout, at.y, hero?.position);
+        const { frameScale: scale, size } = heroBodyAppearance(layout, at.y, hero?.position);
         const dancing = hero?.motion === "dance";
         const direction = dancing ? "DOWN" : hero?.direction ?? this.stroll.direction;
         const mirror = direction === "LEFT";
@@ -98,11 +97,8 @@ export class LonglongVisuals {
                 contact + Math.floor((tick - release) / recoveryStep);
             frame = clip.frameIds[Math.min(clip.frameIds.length - 1, index)];
         }
-        this.art.applyFrame(this.body, frame, width * scale);
-        this.body.scaleX = mirror ? -multiplier : multiplier;
-        this.body.scaleY = multiplier;
+        applyHeroFrame(this.art, this.body, frame, width, size, mirror);
         this.body.pos(at.x, at.y);
-        this.shadow.scale(size, size);
         drawHeroGroundShadow(this.shadow, this.art, frame, at, width * size, mirror);
         if (day) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
         const depth: WorldItem[] = [

@@ -8,7 +8,7 @@ import type { RoadPoint } from "../game/BattleRoad";
 import type { XuchaoSortie } from "../game/XuchaoSortie";
 import { EnemyVisuals } from "./EnemyVisuals";
 import type { GameLayout } from "./GameLayout";
-import { heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
@@ -18,7 +18,7 @@ import { HERO } from "../config/HeroConfig";
 import { WORLD_ART } from "./config/WorldArtConfig";
 
 /** 南侧巡村站点靠电子厂西边。中间一站保留跨屏的厂房占地净空。 */
-export const XUCHAO_STROLL = [{ x: 489, y: 966 }, { x: 490, y: 1017 }, { x: 462, y: 1020 }] as const;
+export const XUCHAO_STROLL = [{ x: 312, y: 966 }, { x: 314, y: 1017 }, { x: 260, y: 1020 }] as const;
 /** 秒杀字效参照淡紫儿命中飘字的画幅和抬升高度，贴图以字幅上沿中心定位。 */
 // 双锤站姿嘴部在足点上方约六成身高，吸入终点随战场透视缩放。
 const LOOK = { intake: .28, textSeconds: .62, waveSize: 18, mouthHeight: .59, waveHeight: .52,
@@ -38,7 +38,7 @@ type GroundImpact = { at: RoadPoint; direction: HammerHit["direction"]; since: n
 export class XuchaoVisuals {
     readonly body = new Laya.Sprite();
     readonly stroll = new HeroStroll(XUCHAO_STROLL);
-    private readonly companion = new Laya.Sprite();
+    readonly companion = new Laya.Sprite();
     private readonly shadow = new Laya.Sprite();
     private readonly companionShadow = new Laya.Sprite();
     private readonly effects = new Laya.Sprite();
@@ -61,9 +61,7 @@ export class XuchaoVisuals {
         this.companion.name = C.summon.name;
         this.shadow.name = "HeroShadow:xuchao";
         this.companionShadow.name = "HeroShadow:telang";
-        this.shadow.graphics.drawEllipse(0, 1, 16, 5, "rgba(48,29,31,.38)", null, 0);
         // 同伴和徐超共用普通英雄身高与脚下投影。
-        this.companionShadow.graphics.drawEllipse(0, 1, 16, 5, "rgba(48,29,31,.38)", null, 0);
         this.effects.name = "XuchaoEffects";
         this.ground.name = "TelangGroundCrack";
         this.text.name = "TelangInstantKill";
@@ -146,8 +144,10 @@ export class XuchaoVisuals {
             g.clear();
             const t = Math.max(0, Math.min(1, (tick - wave.start) / (wave.contact - wave.start)));
             const point = { x: wave.origin.x + (wave.aim.x - wave.origin.x) * t, y: wave.origin.y + (wave.aim.y - wave.origin.y) * t };
-            const at = projectBattlePoint(layout, point), scale = battleActorScale(layout, point.y);
-            const x = at.x, y = at.y - height * LOOK.waveHeight * scale;
+            const at = projectBattlePoint(layout, point), depthScale = battleActorScale(layout, point.y);
+            const x = at.x, y = at.y - height * LOOK.waveHeight * depthScale;
+            // 能量波的球芯和光圈放大三成，球心高度只随透视变化。
+            const scale = depthScale * 1.3;
             // 冷色光圈内保留深色轮廓，让能量球在草地和浅色怪物身上都能找到边界。
             g.drawCircle(x, y, (LOOK.waveSize + 5) * scale, "rgba(73,231,202,.35)");
             g.drawCircle(x, y, (LOOK.waveSize + 2) * scale, "#145361");
@@ -210,9 +210,8 @@ export class XuchaoVisuals {
         const mirror = direction === "LEFT";
         const root = prefix + "_" + (mirror ? "right" : direction.toLowerCase());
         const at = pose ? projectBattlePoint(layout, pose.position) : this.stroll.position(layout);
-        const original = pose && node !== this.body ? battleActorScale(layout, pose.position.y) : undefined;
-        const { frameScale: scale, multiplier, size } = original === undefined ? heroBodyAppearance(layout, at.y, pose?.position)
-            : { frameScale: original, multiplier: 1, size: original };
+        const size = pose && node !== this.body ? battleActorScale(layout, pose.position.y)
+            : heroBodyAppearance(layout, at.y, pose?.position).size;
         const attacking = pose?.motion === "attack";
         const attack = attacking ? this.art.animation(root + (slam ? "_slam" : "_attack")) : null;
         // 攻击期间登记停步，收招后从相邻过脚相位起步，避免累加攻击经过的时间。
@@ -233,11 +232,8 @@ export class XuchaoVisuals {
         } else if (attack) {
             frame = attack.frameIds[Math.min(attack.frameIds.length - 1, Math.floor(pose!.motionSeconds * attack.fps))];
         }
-        this.art.applyFrame(node, frame, width * scale);
-        node.scaleX = mirror ? -multiplier : multiplier;
-        node.scaleY = multiplier;
+        applyHeroFrame(this.art, node, frame, width, size, mirror);
         node.pos(at.x, at.y);
-        shadow.scale(size, size);
         drawHeroGroundShadow(shadow, this.art, frame, at, width * size, mirror);
         return at;
     }

@@ -10,6 +10,12 @@ export interface EnemyDefinition {
 export const CATTAIL_KIND = "enemy_disruptor" satisfies EnemyKind;
 /** 泥壳田螺在新开防守中首次遇到可嘲讽的驻守塔时发动。每只最多选两座，名额用完或失效后不补选。 */
 export const SNAIL_TAUNT = { kind: "enemy_armored", rule: "SNAIL_TAUNT_V1", maxTowers: 2 } as const;
+/** 竹蜻蜓定稿。新开非特殊波从第 9 波起按原始出场序号独立抽取 10%，
+ * 只对下列五种小怪生效。半血存活时一次性坠地，停步为常速实秒，调整会影响抵门时间。 */
+export const BAMBOO_COPTER = {
+    rule: "BAMBOO_COPTER_V1", firstWave: 9, chance: 10, percentBase: 100, healthFraction: .5, stopSeconds: .6,
+    kinds: ["enemy_raider", "enemy_runner", SNAIL_TAUNT.kind, "enemy_boar", CATTAIL_KIND]
+} as const;
 /** 跃露蛙是自然来敌的移速基准。纽扣兔共用这一敌种的基础属性口径，战斗中再应用独立生命比例。 */
 const FAST_RUNNER = { name: "跃露蛙", brief: "短跳快速突进", hp: 24, speed: 70, gate: 6, cost: 2, weight: 3, unlock: 2, boss: false, summon: false, disrupt: false };
 /** doc/tech/28 已确认5小怪+5首领。旧单位数值保持；野猪为3预算厚血撞门单位。

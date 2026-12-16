@@ -1,3 +1,4 @@
+const shadowTexture = require('./shadow-texture.cjs');
 const { test } = require('node:test'), assert = require('node:assert/strict'), path = require('node:path'), fs = require('node:fs');
 const build = process.env.DAIDAI_TEST_BUILD, read = name => require(path.join(build, name));
 const { CombatPresentation } = read('view/CombatPresentation'), { ProjectileMotion, PROJECTILE_STYLE } = read('view/ProjectileMotion');
@@ -84,7 +85,7 @@ test('defeat preserves the gate death snapshot but does not keep living monsters
 });
 
 class Sprite {
-    constructor() { this.children = []; this.graphics = { clear() {}, drawTexture() {}, drawImage() {}, drawCircle() {}, drawEllipse() {}, drawCurves() {}, drawLines() {} }; }
+    constructor() { this.children = []; this.graphics = { clear() {}, drawTriangles() { return {}; }, drawTexture() {}, drawImage() {}, drawCircle() {}, drawEllipse() {}, drawCurves() {}, drawLines() {} }; }
     addChild(n) { this.children.push(n); return n; } size(w, h) { this.width = w; this.height = h; return this; }
     pivot(x, y) { this.pivotX = x; this.pivotY = y; return this; } scale(x, y) { this.scaleX = x; this.scaleY = y; return this; }
     pos(x, y) { this.x = x; this.y = y; return this; }
@@ -129,7 +130,7 @@ test('villagers are already back when dawn choices open and the gate stays close
             gateOpened ||= open;
         } } }],
         layout: { gateY }, art: { ready: () => false }, feedbackFrame: Laya.timer.currFrame,
-        villageBuildingAmbient: { advance() {} },
+        villageBuildingAmbient: { advance() {} }, breeze: { update() {} },
         logging: { retain() {}, advance() {} }, renderDelta: 0, sceneSeconds: 0,
     });
     const start = motion.get(guard).walkDistance;
@@ -147,7 +148,7 @@ test('last-kill synchronous render cannot spend the old frame delta before conta
         const b = battle(), f = new CombatPresentation(), p = new ProjectileMotion(), event = fatal(b);
         const world = Object.create(VillageWorld.prototype);
         Object.assign(world, { feedback: f, feedbackFrame: -1, props: [{ id: 'building:patrol', node: new Sprite() }], yardDecor: [], people: [], enemies: [], actorShadows: [], qualityRings: [], hearts: [],
-            factoryLight: new Sprite(), bellAura: new Sprite(), cryIcon: new Sprite(), essenceArrow: new Sprite(), patrolCountdown: new Sprite(), workBadges: [], buildingBadges: new Map(), patrolBuffSign: new Sprite(), crying: { dismiss() {} }, hideSpeech() {}, heroTip: { hide() {} }, deliveryTip: { hide() {} }, projectileVisuals: { clear() {} }, rage: { update() {} }, patrolVisuals: { update() { return []; } }, heroVisuals: { update() { return []; } }, deliveryVisuals: { update() { return []; } }, songLeiVisuals: { update() { return []; } }, zhaoVisuals: { update() { return []; } }, ernanVisuals: { update() { return []; } }, zhaiyiVisuals: { update() { return []; } }, erbaiVisuals: { update() { return []; } }, xuchaoVisuals: { update() { return []; } }, longlongVisuals: { update() { return []; } }, zhouboVisuals: { update() { return []; } }, mingboVisuals: { update() { return []; } }, maguochengVisuals: { update() { return []; } }, mengzhaoyiVisuals: { update() { return []; } }, handaVisuals: { update() { return []; } }, shield: { reset() {} },
+            factoryLight: new Sprite(), bellAura: new Sprite(), cryIcon: new Sprite(), essenceArrow: new Sprite(), patrolCountdown: new Sprite(), workBadges: [], buildingBadges: new Map(), patrolBuffSign: new Sprite(), crying: { dismiss() {} }, hideSpeech() {}, heroTip: { hide() {} }, deliveryTip: { hide() {} }, projectileVisuals: { clear() {} }, rage: { update() {} }, patrolVisuals: { update() { return []; } }, heroVisuals: { update() { return []; } }, deliveryVisuals: { update() { return []; } }, songLeiVisuals: { update() { return []; } }, zhaoVisuals: { update() { return []; } }, ernanVisuals: { update() { return []; } }, zhaiyiVisuals: { update() { return []; } }, erbaiVisuals: { update() { return []; } }, xuchaoVisuals: { update() { return []; } }, longlongVisuals: { update() { return []; } }, zhouboVisuals: { update() { return []; } }, mingboVisuals: { update() { return []; } }, maguochengVisuals: { update() { return []; } }, caodazhuangVisuals: { update() { return []; } }, mengzhaoyiVisuals: { update() { return []; } }, handaVisuals: { update() { return []; } }, shield: { reset() {} },
             interaction: { clearDepth() {} }, restBadges: { update() {} }, heroSkills: { update() { return []; } }, overtime: { update() { return []; } }, towerDisrupt: { update() { return []; } }, nanlouVisuals: { clear() {} }, princessVisuals: { clear() {} },
             floatfaceVisuals: { clear() {} },
             tractorVisuals: { update() { return []; } },
@@ -167,7 +168,7 @@ test('last-kill synchronous render cannot spend the old frame delta before conta
 });
 test('all ten monsters retain the same foot pivot and restore full scale/alpha when a dead pool slot is reused', () => {
     for (const kind of Object.keys(layouts)) {
-        const n = new Sprite(), v = new EnemyVisuals(n, { enemyLayouts: layouts, get: id => id });
+        const n = new Sprite(), v = new EnemyVisuals(n, { enemyLayouts: layouts, get: shadowTexture });
         v.draw(kind, 0, 0, true); const normal = { x: n.scaleX, y: n.scaleY, px: n.pivotX, py: n.pivotY };
         v.draw(kind, 0, 0, true, false, { scaleY: .22, alpha: .3 });
         near(n.scaleX, normal.x); near(n.scaleY, normal.y * .22); near(n.alpha, .3); assert.deepEqual([n.pivotX, n.pivotY], [normal.px, normal.py]);
@@ -177,7 +178,7 @@ test('all ten monsters retain the same foot pivot and restore full scale/alpha w
 test('Zhaiyi stench reuses one foot puff without moving the weakness head mark', () => {
     const table = JSON.parse(fs.readFileSync(path.join(project, 'assets/resources/gameplay/enemies/frames.bin'))).frames;
     const textures = [];
-    const n = new Sprite(), v = new EnemyVisuals(n, { enemyLayouts: layouts, get: id => (textures.push(id), id), contentBounds: id => table[id] });
+    const n = new Sprite(), v = new EnemyVisuals(n, { enemyLayouts: layouts, get: id => (textures.push(id), shadowTexture(id)), contentBounds: id => table[id] });
     const draw = (status, mirror = false, death) => v.draw('enemy_raider', 0, 0, mirror,
         false, death, 0, undefined, false, false, undefined, undefined, undefined, undefined, false, status);
     const byName = id => n.children.find(item => item.name === id);
@@ -203,9 +204,9 @@ test('Zhaiyi stench reuses one foot puff without moving the weakness head mark',
 test('Zhaiyi places one shared ground texture on the battle clock and clears it after the battle', () => {
     const { ZhaiyiVisuals } = read('view/ZhaiyiVisuals');
     const world = new Sprite(), art = {
-        ready: () => true, get: id => id, applyFrame() {},
+        ready: () => true, get: shadowTexture, applyFrame() {},
         animation: () => ({ stridePixels: 78, canvas: { w: 200 }, frameIds: ['walk'], restFrame: 'idle' }),
-        contentBounds: () => ({ pivot: { x: 100, y: 160 }, sourceSize: { w: 200 }, groundContact: { x: 100, y: 160 } }),
+        contentBounds: () => ({ rect: {w: 110}, pivot: { x: 100, y: 160 }, sourceSize: { w: 200 }, groundContact: { x: 100, y: 160 } }),
     };
     const visual = new ZhaiyiVisuals(world, art), aura = world.children.find(n => n.name === 'ZhaiyiStenchAura');
     const pictures = [], curves = [];
@@ -219,7 +220,7 @@ test('Zhaiyi places one shared ground texture on the battle clock and clears it 
         const layer = visual.update(battle, layout, [], 2).find(item => item.node === aura);
         assert(layer.ground && layer.y < layout.worldY(hero.position.y));
         assert.equal(pictures.length, 6); assert.equal(curves.length, 2);
-        assert(pictures.every(([id, x, y, width, height, _, alpha]) => id === 'fx_zhaiyi_stench' &&
+        assert(pictures.every(([texture, x, y, width, height, _, alpha]) => texture.id === 'fx_zhaiyi_stench' &&
             [x, y, width, height].every(Number.isFinite) && alpha >= 0 && alpha <= 1));
         hero.auraBoosted = true;
         visual.update(battle, layout, [{ type: 'zhaiyiAura', boosted: true }], 3);

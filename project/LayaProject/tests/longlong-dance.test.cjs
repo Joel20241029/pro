@@ -72,6 +72,7 @@ test("recruitment opens at 24 wins and current nights freeze the Longlong rule w
         assert.equal(new BattleSimulation(restored).longlong.damage, live.longlong.damage);
         delete restored.night.heroMovementRules;
         delete restored.night.heroRepositionRules;
+        delete restored.night.heroDecisionRules;
         assert.equal(new BattleSimulation(restored).longlong.fieldSpeed * live.normalPace, D.walkSpeed * NIGHT_PACE.movementBasis);
         for (const rule of ["LONGLONG_DANCE_V1", "LONGLONG_DANCE_V2"]) {
             restored.night.longlongDance = rule;

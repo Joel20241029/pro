@@ -7,7 +7,7 @@ const GUIDE_SAVE_VERSION = 1;
 export type GuideTrack = "backpack" | "shop" | "tacticChange" | "tacticAction" | "patrolLaunch"
     | "firstNight" | "firstCast" | "firstBuild" | "familyVisit" | "workerVisit" | "itemUse"
     | "skillStar" | "extraTactic" | "heroLifespan"
-    | "nightAction" | "castAction" | "buildAction" | "marriageAction" | "birthAction"
+    | "airdrop" | "nightAction" | "castAction" | "buildAction" | "marriageAction" | "birthAction"
     | "workerAction" | "backpackAction" | "starAction" | "extraSlotAction" | "essenceAction" | "game521Start" | "lootSale"
     // 修门专用记录不采信旧 backpackAction，后者也可能来自消耗巡防道具。首次共享说明独立于战技施放。
     | "gateKitAction" | "groupChatIntro" | "staffAction"

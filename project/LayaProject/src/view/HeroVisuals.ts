@@ -1,7 +1,7 @@
 import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import type { GameLayout } from "./GameLayout";
-import { heroAttachedScale, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
 import type { SpriteFrames } from "./SpriteFrames";
 import type { WorldItem } from "./WorldInteraction";
 import { HeroStroll } from "./HeroStroll";
@@ -13,7 +13,7 @@ import { drawHeroGroundShadow } from "./HeroGroundShadow";
 type HeroStrike = Extract<CombatFeedback, { type: "heroHit" }>;
 export const HERO_ACTOR_ID = HERO.actorId;
 /** 智卓沿原巡村站点走动，保持与大王的右侧路线分开。 */
-const STROLL = [{ x: 454, y: 950 }, { x: 467, y: 884 }, { x: 360, y: 854 }, { x: 305, y: 901 }, { x: 360, y: 968 }] as const;
+const STROLL = [{ x: 378, y: 950 }, { x: 405, y: 884 }, { x: 360, y: 854 }, { x: 305, y: 901 }, { x: 360, y: 968 }] as const;
 /** 宋磊在村内左侧绕行，避开右侧大王和城门中线。 */
 const SONGLEI_STROLL = [{ x: 268, y: 920 }, { x: 224, y: 975 }, { x: 331, y: 982 }, { x: 313, y: 917 }] as const;
 const AIM = { UP: -Math.PI / 2, RIGHT: 0, DOWN: Math.PI / 2, LEFT: Math.PI } as const;
@@ -21,7 +21,7 @@ const AIM = { UP: -Math.PI / 2, RIGHT: 0, DOWN: Math.PI / 2, LEFT: Math.PI } as 
 const WHIRL_SLOT = { DOWN: 0, RIGHT: 1, UP: 2, LEFT: 3 } as const;
 /** 地图显示尺寸和挥击余光按渲染像素及表现秒计算，伤害仍由战斗接触帧决定。 */
 const ART = {
-    size: 127.5, armY: 30, shadowWidth: 16.875, shadowHeight: 4.92,
+    size: 127.5, armY: 30,
     arcRadius: 66, arcHeight: .72, arcTime: .19, arcSamples: 16, arcHalfSweep: 1.17, bladeWidth: 19
 } as const;
 /** 风带从横持的瓶底起笔。加粗风带及外展的风尾，瓶影轨迹仍与手部对齐。 */
@@ -57,8 +57,6 @@ export class HeroVisuals {
             node.mouseEnabled = node.visible = false;
             world.addChild(node);
         }
-        this.shadow.graphics.drawEllipse(0, 1, ART.shadowWidth, ART.shadowHeight,
-            "rgba(48,29,31,.38)", null, 0);
     }
 
     get hasWhirlImpact() { return this.whirlContactSince !== null; }
@@ -115,8 +113,8 @@ export class HeroVisuals {
             const attackTime = contact ? HERO.attackSeconds * HERO.strikeFrames[0] / HERO.attackFrames
                 : nightPose?.motionSeconds;
             let frame: string;
-            const { frameScale: scale, multiplier, size } = heroBodyAppearance(layout, at.y, combatPosition);
-            let frameWidth = width * scale;
+            const { size } = heroBodyAppearance(layout, at.y, combatPosition);
+            let frameWidth = width;
             if (spinning) {
                 const { frameIds, canvas } = this.art.animation(this.model.spritePrefix + "_spin_loop");
                 // 方向只由真实战斗步推进。末次命中停留在已经播到的那一格。
@@ -135,13 +133,10 @@ export class HeroVisuals {
                 const attackClip = this.model === HERO ? "_attack" : "_single_attack";
                 frame = motion === "attack" ? this.art.frameId(root + attackClip, attackTime!) : walkFrame;
             }
-            this.art.applyFrame(this.body, frame, frameWidth);
-            this.body.scaleX = mirror ? -multiplier : multiplier;
-            this.body.scaleY = multiplier;
+            applyHeroFrame(this.art, this.body, frame, frameWidth, size, mirror);
             this.body.pos(at.x, at.y);
             if (strolling) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
-            this.shadow.scaleX = this.shadow.scaleY = poseScale * size;
-            drawHeroGroundShadow(this.shadow, this.art, frame, at, frameWidth * multiplier, mirror);
+            drawHeroGroundShadow(this.shadow, this.art, frame, at, frameWidth * size, mirror);
             depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
                 { id: this.body.name, node: this.body, y: at.y });
         } else this.walk.reset();

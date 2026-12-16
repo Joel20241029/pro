@@ -1,7 +1,6 @@
 import { BOSS_INTERVAL_NIGHTS } from "../config/EnemyConfig";
 import { specialPercent } from "../config/SpecialNightConfig";
 import { NIGHT_VICTORY_GRADES, RESIDENTIAL, WIN_REWARD } from "../config/RuleConfig";
-import { nightRewardWithDice } from "../config/ShopConfig";
 import { RULE } from "./GameConfig";
 import { GameState, isWorkingAdult, NightReward, Person } from "./GameState";
 import { factoryContribution, gateCapacity } from "./Growth";
@@ -38,16 +37,15 @@ export function birthUnavailableReason(s: GameState, familyId: string): string |
         return `还缺 ${RULE.birthCost - s.coins} 尔币`;
     return null;
 }
-/** 守夜准备锁定工资和骰子结果；电子厂在岗村民在战斗前已经确定。 */
+/** 守村准备锁定奖励；电子厂在岗村民在战斗前已经确定。 */
 export function economy(s: GameState): NightReward {
     if (s.night?.reward) return s.night.reward;
     if (s.phase === "NIGHT") return { base: 0, sewing: 0, boss: 0, total: 0 };
-    const basePay = WIN_REWARD.base + WIN_REWARD.perWave * s.completed;
+    const base = WIN_REWARD.base + WIN_REWARD.perWave * s.completed;
     const sewingPay = s.people.reduce((sum, p) => sum + (p.job === "SEWING" && isWorkingAdult(p) ?
         factoryContribution(s, p) : 0), 0);
-    const sewing = Math.min(sewingPay, Math.floor(basePay * WIN_REWARD.sewingLimit));
-    const boss = s.day % BOSS_INTERVAL_NIGHTS === 0 ? Math.floor((basePay + sewing) * WIN_REWARD.bossBonus) : 0;
-    const base = nightRewardWithDice(basePay, s.rewardDie);
+    const sewing = Math.min(sewingPay, Math.floor(base * WIN_REWARD.sewingLimit));
+    const boss = s.day % BOSS_INTERVAL_NIGHTS === 0 ? Math.floor((base + sewing) * WIN_REWARD.bossBonus) : 0;
     return { base, sewing, boss, total: base + sewing + boss };
 }
 
@@ -58,7 +56,7 @@ export function nightVictoryReward(s: GameState, gate: number, collected?: numbe
     const grade = gatePercent >= three.minGatePercent ? three : gatePercent >= two.minGatePercent ? two : one;
     const ordinary = economy(s);
     const bonus = Math.floor(ordinary.total * (grade.multiplier - 1));
-    // 特殊场只按未掷骰的基础值单列，工厂、星级与骰子不参与增幅。
+    // 特殊场只按基础值单列，工厂和星级不参与增幅。
     const id = s.wave?.special?.id;
     if (id === "RICH" && collected === undefined) throw Error("缺少本场钱袋实收");
     const pay = WIN_REWARD.base + WIN_REWARD.perWave * s.completed;

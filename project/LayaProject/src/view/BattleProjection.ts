@@ -24,9 +24,11 @@ const TERRAIN_SHOULDERS = [
     { at: 0, left: 0, right: 0 },
     { at: .16, left: -20, right: 0 },
     { at: .43, left: 0, right: 35 },
-    { at: .65, left: -17, right: 11 },
-    { at: .83, left: -12, right: 0 },
-    { at: .94, left: 0, right: 0 },
+    { at: .65, left: -15, right: 12 },
+    { at: .83, left: -24, right: 24 },
+    { at: .94, left: -18, right: 18 },
+    // 最后一排至门前维持近景开口，进门才与墙脚贴合，不能在下排塔前提前收窄。
+    { at: 1, left: 0, right: 0 },
 ] as const;
 /** 原图中远离路沿的植被列。只在路肩与这两列之间分摊位移，外侧景物沿用原投影。 */
 const TERRAIN_GRASS_ANCHORS = [160, LAYOUT.width - 160] as const;
@@ -102,6 +104,8 @@ export function drawBattleGround(graphics: Laya.Graphics, layout: GameLayout, te
         .sort((a, b) => a - b);
     for (const [row, y] of rows.entries()) {
         const t = (y - y0) / (y1 - y0), referenceY = layout.referenceY(y);
+        // 只改变土路纵向纹理采样。远处石子更密、近处更疏，首尾采样保持原接缝。
+        const textureT = y0 === layout.mapTop && y1 === layout.gateY ? t + .1 * t * (1 - t) : t;
         const progress = depth(referenceY);
         const next = TERRAIN_SHOULDERS.findIndex(point => point.at > progress);
         let leftEdge = 0, rightEdge = 0;
@@ -115,7 +119,7 @@ export function drawBattleGround(graphics: Laya.Graphics, layout: GameLayout, te
             const x = edges[column];
             const offset = x === left ? leftEdge : x === right ? rightEdge : 0;
             vertices.push(battleScreenX(layout, x, referenceY) + offset, y);
-            uvs.push(blend(uv[0], uv[2], x / width), blend(v0, v1, t));
+            uvs.push(blend(uv[0], uv[2], x / width), blend(v0, v1, textureT));
             if (row < rows.length - 1 && column < columns - 1) {
                 const i = row * columns + column;
                 indices.push(i, i + 1, i + columns + 1, i, i + columns + 1, i + columns);

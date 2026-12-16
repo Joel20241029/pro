@@ -23,6 +23,15 @@ export const MUSIC = { file: "village_loop.mp3", battleFile: "battle_loop.mp3", 
         pop: { file: "hero_draw_pop.mp3", volume: .46, intervalMs: 0 },
         reveal: { file: "hero_draw_reveal.mp3", volume: .41, intervalMs: 0 }
     },
+    // 吃腰子单次手势和倒数短音，沿用活动音频目录。动作时间轴负责去重，木梆让位给咬串和亮卡。
+    bbq: {
+        bite: { file: "bbq_bite.mp3", root: ACTIVITY_AUDIO_ROOT, volume: .44, intervalMs: 0 },
+        chew: { file: "bbq_chew.mp3", root: ACTIVITY_AUDIO_ROOT, volume: .44, intervalMs: 0 },
+        flick: { file: "bbq_flick.mp3", root: ACTIVITY_AUDIO_ROOT, volume: .37, intervalMs: 0 },
+        oops: { file: "bbq_oops.mp3", root: ACTIVITY_AUDIO_ROOT, volume: .40, intervalMs: 0 },
+        gold: { file: "bbq_gold.mp3", root: ACTIVITY_AUDIO_ROOT, volume: .32, intervalMs: 0 },
+        wood: { file: "bbq_wood.mp3", root: ACTIVITY_AUDIO_ROOT, volume: .26, intervalMs: 0 }
+    },
     // 521 机械转轴低于按钮声，停稳后的大奖与空奖各播一次。音量只影响当地混音。
     // 4.615 秒快板是派送分镜背景。活动前后恢复当时的村庄背景音乐。
     express: { file: "express_kuaiban.mp3", volume: .72 },
@@ -34,4 +43,5 @@ export const MUSIC = { file: "village_loop.mp3", battleFile: "battle_loop.mp3", 
 } as const;
 
 export type HeroDrawCue = keyof typeof MUSIC.heroDraw;
+export type BarbecueCue = keyof typeof MUSIC.bbq;
 export type LaohuCue = keyof typeof MUSIC.laohu;

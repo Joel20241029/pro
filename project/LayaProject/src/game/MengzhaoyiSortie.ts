@@ -62,6 +62,10 @@ export class MengzhaoyiSortie implements FieldActor {
         if (tick <= contact) return { seq: attack.seq, tick: contact, point: attack.aim, range: MENGZHAOYI.shot.contactRadius, damage: attack.damage };
     }
 
+    get fieldTotemWave() {
+        return this.wave && this.totem && this.wave.contact < this.totem.end ? this.wave : undefined;
+    }
+
     inTotem(kind: MengzhaoyiTotemKind, at: RoadPoint, tick: number) {
         const totem = this.totem;
         return !!totem && totem.kind === kind && tick >= totem.start && tick < totem.end && distance(totem.at, at) <= T.radius;

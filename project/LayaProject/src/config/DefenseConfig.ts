@@ -8,9 +8,6 @@ export const POPCORN = { seconds: 3, hits: 4, radius: 160, targets: 3, damageSha
  */
 export const STARFRUIT_WHEEL = { chance: 20, chanceScale: 100, maxActive: 2, pulseSeconds: .3, pulses: 10,
     radius: 85, damageShare: .25, flightSeconds: .40, seedDomain: 0x53544652 } as const;
-/** 石炮塔可保存的装饰旗样式。仅改变地图外观，使用固定 ID 便于旧村继续读档。 */
-export const TOWER_FLAGS = ["briefs", "bra", "sock"] as const;
-export type TowerFlag = typeof TOWER_FLAGS[number];
 /** 统一石炮塔以弹种区分战斗行为。旧塔型 ID 继续标识已装弹种，保留夜战与存档引用。 */
 export const TOWER_AMMO = {
     ARROW: { name: "樱桃弹", icon: "cannon_ammo_cherry", effect: "单体快攻" },

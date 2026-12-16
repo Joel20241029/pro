@@ -95,7 +95,8 @@ export class NightResultPresentation {
         const battle = game.presentationBattle;
         if (!s || game.battle || game.saves.pending || !battle?.outcome || this.shownResults.has(battle) || battle.base.run !== s.run) return;
         const patrolImpact = patrolImpactPlaying || battle.feedback.some(event => event.type === "patrol" || event.type === "deliveryHit" || event.type === "zhaoFall" || event.type === "zhaoHit" || event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "erbaiHit" || event.type === "mingboHit" ||
-            event.type === "handaHit" || event.type === "mengzhaoyiHit" || event.type === "maguochengHit" || event.type === "laotanerHit" || (event.type === "xuchaoHit" && event.source === "summon"));
+            event.type === "handaHit" || event.type === "mengzhaoyiHit" || event.type === "maguochengHit" || event.type === "caodazhuangHit" ||
+            event.type === "laotanerHit" || (event.type === "xuchaoHit" && event.source === "summon"));
         if (battle.outcome === "LOSE") {
             if (s.phase !== "GAME_OVER" || !patrolImpact) return;
             this.shownResults.add(battle);
@@ -109,7 +110,7 @@ export class NightResultPresentation {
         this.shownResults.add(battle);
         const patrol = battle.patrol;
         this.result = { night: battle.base.day, ...reward,
-            rewardDie: battle.base.night?.rewardDie, patrol: patrol ? { deployments: patrol.deployments, kills: patrol.kills } : undefined };
+            patrol: patrol ? { deployments: patrol.deployments, kills: patrol.kills } : undefined };
         this.featureUnlock = SIDE_FEATURES.findIndex(feature => {
             const threshold = FEATURE_WINS[feature.panel];
             if (feature.panel === "chickenStreak" || feature.panel === "xuyongExpress") return battle.base.completed < threshold && threshold <= s.completed;

@@ -3,7 +3,7 @@ import { NIGHT_PACE, RULE } from "../config/RuleConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import { projectBattlePoint } from "./BattleProjection";
 import type { GameLayout } from "./GameLayout";
-import { heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
@@ -12,8 +12,8 @@ import { WalkAnimation } from "./WalkAnimation";
 import type { WorldItem } from "./WorldInteraction";
 import { WORLD_ART } from "./config/WorldArtConfig";
 
-// 白天沿村委会以南巡走，沿用村庄避障和其他英雄的步频。
-const STROLL = [{ x: 326, y: 1002 }, { x: 282, y: 1035 }, { x: 313, y: 1070 }] as const;
+// 白天沿庭院南侧巡走，沿用村庄避障和其他英雄的步频。
+const STROLL = [{ x: 326, y: 1002 }, { x: 282, y: 970 }, { x: 313, y: 1018 }] as const;
 // 提示显示暂记金额，实际扣款以结算时余额为准。时长按未暂停的画面时钟换算。
 const NOTICE_SECONDS = .85 * NIGHT_PACE.presentationRate;
 /** 浮字的逻辑像素尺寸只影响表现，中心跟随命中坐标。 */
@@ -36,7 +36,6 @@ export class MingboVisuals {
         this.body.name = MINGBO.actorId;
         this.body.hitArea = new Laya.Rectangle();
         this.shadow.name = "HeroShadow:mingbo";
-        this.shadow.graphics.drawEllipse(0, 1, 16, 5, "rgba(48,29,31,.38)", null, 0);
         this.notice.name = "MingboCoinNotice";
         this.notice.size(NOTICE.width, NOTICE.height);
         for (const node of [this.shadow, this.body, this.notice]) {
@@ -73,22 +72,19 @@ export class MingboVisuals {
             const root = `${MINGBO.spritePrefix}_${mirror ? "right" : direction.toLowerCase()}`;
             const position = contact?.at ?? active?.position;
             const at = position ? projectBattlePoint(layout, position) : this.stroll.position(layout);
-            const { frameScale: scale, multiplier, size } = heroBodyAppearance(layout, at.y, position);
-            const width = this.art.widthForVisibleHeight(`${MINGBO.spritePrefix}_down_idle`, WORLD_ART.heroStandingHeight) * scale;
+            const { frameScale, size } = heroBodyAppearance(layout, at.y, position);
+            const width = this.art.widthForVisibleHeight(`${MINGBO.spritePrefix}_down_idle`, WORLD_ART.heroStandingHeight);
             const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
-            const walkFrame = this.walk.frameAt(MINGBO.actorId, { ...at, direction, walking }, root + "_walk", width, layout, time);
+            const walkFrame = this.walk.frameAt(MINGBO.actorId, { ...at, direction, walking }, root + "_walk", width * frameScale, layout, time);
             let frame = walkFrame;
             if (active && (contact || active.motion === "attack")) {
                 const step = contact ? frozenStep : active.motionStep;
                 const index = strike.frameStartSteps.reduce<number>((current, start, i) => step >= start ? i : current, 0);
                 frame = this.art.animation(root + "_attack").frameIds[index];
             }
-            this.art.applyFrame(this.body, frame, width);
-            this.body.scaleX = mirror ? -multiplier : multiplier;
-            this.body.scaleY = multiplier;
+            applyHeroFrame(this.art, this.body, frame, width, size, mirror);
             this.body.pos(at.x, at.y);
-            this.shadow.scale(size, size);
-            drawHeroGroundShadow(this.shadow, this.art, frame, at, width * multiplier, mirror);
+            drawHeroGroundShadow(this.shadow, this.art, frame, at, width * size, mirror);
             if (day) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
             depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },
                 { id: this.body.name, node: this.body, y: at.y });

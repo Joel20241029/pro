@@ -1,0 +1,20 @@
+{
+  "title": "有钱就得吃腰子 · 嚼串",
+  "sampleRate": 22050,
+  "durationSeconds": 0.224,
+  "mp3Bitrate": "40k",
+  "synthesis": {
+    "seed": 1352,
+    "peak": 0.76,
+    "notes": [
+      {"voice": "snap", "at": 0, "length": 0.052, "fromHz": 1630, "toHz": 560, "gain": 0.65, "decay": 1.75},
+      {"voice": "bubble", "at": 0.003, "length": 0.074, "fromHz": 411, "toHz": 178, "gain": 0.67, "decay": 2.3},
+      {"voice": "snap", "at": 0.015, "length": 0.038, "fromHz": 2150, "toHz": 570, "gain": 0.46, "decay": 1.5},
+      {"voice": "water", "at": 0.021, "length": 0.11, "fromHz": 300, "toHz": 113, "gain": 0.68, "decay": 1.8},
+      {"voice": "snap", "at": 0.069, "length": 0.064, "fromHz": 1190, "toHz": 305, "gain": 0.47, "decay": 2.1},
+      {"voice": "bubble", "at": 0.075, "length": 0.131, "fromHz": 271, "toHz": 121, "gain": 0.52, "decay": 2},
+      {"voice": "snap", "at": 0.098, "length": 0.04, "fromHz": 1780, "toHz": 790, "gain": 0.31, "decay": 2}
+    ]
+  },
+  "bundle": "activity"
+}

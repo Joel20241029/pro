@@ -6,9 +6,12 @@ import { atlasGroups } from './resource-bundles.mjs';
 
 export const stages = ['village', 'night'];
 const imageExtension = /\.(png|jpg)$/;
-// 常驻与战斗图页沿用 8×8，activity 专属图页用 10×10 降低包体。GL 格式与块长由同一配置验包。
+// 逐页对照后，保留角色和 UI 的 8×8，主地图和活动散件用 10×10，三张独立活动背景用 12×12。
+// 块越大占用越低。KTX1 的 GL 格式和块长成对用于编码与验包。
 const standardAstc = { block: 8, glInternalFormat: 0x93b7 };
-const activityAstc = { block: 10, glInternalFormat: 0x93bb };
+const compactAstc = { block: 10, glInternalFormat: 0x93bb };
+const backdropAstc = { block: 12, glInternalFormat: 0x93bd };
+const activityBackdrops = new Set(['chicken_streak_map', 'express_road', 'bbq_stall']);
 
 export function nativeResourcePlan(res) {
     const manifest = JSON.parse(fs.readFileSync(path.join(res, 'manifest.json'), 'utf8'));
@@ -26,7 +29,8 @@ export function nativeResourcePlan(res) {
         if (imageExtension.test(source) !== !!page || (page && atlasGroups[page.group]?.stage !== stage))
             throw new Error('图页与分包阶段不符：' + source);
         return { stage, source, bundled, output: source.replace(imageExtension, '.ktx'), page,
-            astc: page && atlasGroups[page.group].category === 'activity' ? activityAstc : standardAstc };
+            astc: page && activityBackdrops.has(page.group) ? backdropAstc :
+                page && (page.group === 'terrain_straight' || atlasGroups[page.group].category === 'activity') ? compactAstc : standardAstc };
     }));
     if ([...pages.keys()].some(file => !planned.has('bundles/' + file))) throw new Error('图页没有加入分包');
     return files;

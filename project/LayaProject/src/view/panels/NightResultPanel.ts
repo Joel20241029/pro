@@ -1,5 +1,4 @@
 import { FEATURE_WINS } from "../../config/DailyTaskConfig";
-import { nightRewardMultiplier } from "../../config/ShopConfig";
 import type { nightVictoryReward } from "../../game/VillageQueries";
 import { C, UI } from "../UiTheme";
 import { SIDE_FEATURES } from "../config/TacticUiConfig";
@@ -8,7 +7,6 @@ import { TacticDefinition } from "../../config/TacticConfig";
 
 export type NightResult = ReturnType<typeof nightVictoryReward> & {
     night: number;
-    rewardDie?: number;
     patrol?: { deployments: number; kills: number };
 };
 
@@ -34,7 +32,7 @@ const easeOut = (progress: number) => 1 - (1 - Math.max(0, Math.min(1, progress)
 export function drawNightResult(ctx: PanelContext, result: NightResult, flying: boolean, collect: () => void, safeHeight: number) {
     const patrol = result.patrol && (result.patrol.deployments || result.patrol.kills) ? result.patrol : undefined;
     const rows: [string, number][] = [
-        [result.rewardDie === undefined ? "守村基础奖励" : `守村基础（骰子 ×${nightRewardMultiplier(result.rewardDie)}）`, result.base]
+        ["守村基础奖励", result.base]
     ];
     if (result.sewing) rows.push(["工厂追加", result.sewing]);
     if (result.special !== undefined) rows.push([result.moneyBags ? "钱袋实收" : "特殊守村追加", result.special]);

@@ -1,6 +1,6 @@
 # 启动图、平台图标与分享素材
 
-`launcher-original.png` 是已选启动图的原稿。正式 1024 × 1536 JPG 在游戏工程的 `assets/resources/launcher.jpg`，随微信主包导出。进度条由启动场景单独绘制，适配不同屏幕比例。
+`launcher-original.png` 是 1.1.0124 村口冲锋启动图的独立原稿，尺寸为 940 × 1674。用 `res/tools/hd2d/render-cartoon.py` 的 `write_launcher()` 单独导出游戏工程的 `assets/resources/launcher.jpg`。主包使用 648 × 1154、质量 54、4:2:0 色度采样的 JPG。启动场景只延展底部草地，木框进度条与嫩芽由主包程序绘制。分享图和平台图标沿用各自的制作来源。
 
 1.1.0102 以泥根桩的现役站姿为参考，用内置 imagegen 局部替换画面右侧的旧狼王，沿用其余构图，并从更新后的母稿同步导出启动图和分享图。
 

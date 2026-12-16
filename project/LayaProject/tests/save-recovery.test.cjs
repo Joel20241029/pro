@@ -8,9 +8,8 @@ const { CONFIG_VERSION } = require(path.join(compiled, 'game/GameConfig.js'));
 global.Laya = { Sprite: class {}, OpenDataContextView: class {}, Texture2D: class {} };
 const { drawBoot } = require(path.join(compiled, 'view/panels/SessionPanels.js'));
 const keys = ['daidai_village.save.a', 'daidai_village.save.b'];
-const recordedLegacyNight = require('./fixtures/save-v22-night.json');
 
-function envelope(configVersion, revision = 1, seed = 1, schemaVersion = 6) {
+function envelope(configVersion, revision = 1, seed = 1, schemaVersion = 7) {
     const body = { schemaVersion, configVersion, revision, commitId: `fixture:${seed}:${revision}`, commitType: 'NORMAL', payload: createGame(seed) };
     return canonical({ ...body, checksum: crc32(canonical(body)) });
 }
@@ -128,7 +127,7 @@ test('device settings write independently of a running battle and village slots'
 });
 
 test('old/future config and schema mismatches preserve both original slots until explicit reset', () => {
-    for (const raw of [envelope(20), envelope(21), envelope(CONFIG_VERSION + 1), envelope(CONFIG_VERSION, 1, 1, 5), envelope(CONFIG_VERSION, 1, 1, 7)]) {
+    for (const raw of [envelope(20), envelope(21), envelope(CONFIG_VERSION + 1), envelope(CONFIG_VERSION, 1, 1, 5), envelope(CONFIG_VERSION, 1, 1, 8)]) {
         const storage = new MemoryStore([raw, raw]), game = session(storage);
         assert.equal(game.boot.kind, 'incompatible'); assert.equal(game.state, null);
         game.retry(); assert.equal(game.boot.kind, 'incompatible');
@@ -269,15 +268,15 @@ test('previous schema leaves the original village and inventory in place until a
     assert.equal(memory.writes.length, 0);
     game.newVillage(true);
     assertNewVillage(game, memory);
-    assert.equal(JSON.parse(memory.read(keys[0])).schemaVersion, 6);
+    assert.equal(JSON.parse(memory.read(keys[0])).schemaVersion, 7);
     assert(!Object.hasOwn(game.state, 'history'));
     assert(!Object.hasOwn(game.state, 'favorites'));
     assert(!Object.hasOwn(game.state.heroCards, 'history'));
     assert.equal(memory.read(backpack), null);
 });
 
-test('recorded rule 22 and retired data are preserved without conversion', () => {
-    const raw = canonical(recordedLegacyNight), memory = new MemoryStore([raw, null]);
+test('inspection alone does not write or convert older envelopes', () => {
+    const raw = envelope(22, 2, 1, 5), memory = new MemoryStore([raw, null]);
     const store = new SaveStore(memory);
     assert.equal(store.inspect().kind, 'incompatible');
     assert.equal(store.pending, null);
@@ -298,4 +297,30 @@ test('current battle snapshot and its return point survive a cold load', () => {
     reopened.abandonNight('VILLAGE');
     assert.equal(reopened.state.phase, 'DAY');
     assert.equal(reopened.state.coins, original.returnPoint.coins);
+});
+
+test('startup replaces verified older villages, including an interrupted reset, without reading their inventory', () => {
+    const old = envelope(CONFIG_VERSION, 47, 2, 6);
+    for (const slots of [[old, old], [null, old], [old, null]]) {
+        const storage = new MemoryStore(slots);
+        storage.remove = key => storage.values.delete(key);
+        const {VILLAGE_ITEM_KEYS} = require(path.join(compiled, 'storage/VillageItemStorage.js'));
+        for (const key of Object.values(VILLAGE_ITEM_KEYS)) storage.values.set(key, 'obsolete');
+        storage.values.set('ranking-independent-record', 'untouched');
+        storage.fail = {attempt:2, mode:'before'};
+        new GameSession(new SaveStore(storage)).loadOrCreateVillage();
+        const first = storage.writes[0][1];
+        const game = new GameSession(new SaveStore(storage));
+        game.loadOrCreateVillage();
+        assertNewVillage(game, storage);
+        assert.equal(storage.read(keys[0]), first);
+        assert.equal(JSON.parse(first).schemaVersion, 7);
+        assert.equal(storage.read('ranking-independent-record'), 'untouched');
+        for (const key of Object.values(VILLAGE_ITEM_KEYS)) assert.equal(storage.read(key), null);
+    }
+    for (const second of ['broken', envelope(CONFIG_VERSION), envelope(CONFIG_VERSION, 1, 1, 8)]) {
+        const storage = new MemoryStore([old, second]);
+        new GameSession(new SaveStore(storage)).loadOrCreateVillage();
+        assert.equal(storage.writes.length, 0);
+    }
 });

@@ -2150,86 +2150,86 @@
   "motion_gate_body": [
     0,
     0,
-    200,
-    153
+    304,
+    232
   ],
   "motion_gate_doors_0": [
     0,
     0,
-    111,
-    105
+    150,
+    131
   ],
   "motion_gate_doors_1": [
     0,
     0,
-    111,
-    105
+    150,
+    131
   ],
   "motion_gate_doors_2": [
     0,
     0,
-    111,
-    105
+    150,
+    131
   ],
   "motion_gate_doors_3": [
     0,
     0,
-    111,
-    105
+    150,
+    131
   ],
   "motion_gate_doors_4": [
     0,
     0,
-    111,
-    105
+    150,
+    131
   ],
   "motion_gate_doors_5": [
     0,
     0,
-    111,
-    105
+    150,
+    131
   ],
   "motion_gate_doors_6": [
     0,
     0,
-    111,
-    105
+    150,
+    131
   ],
   "motion_gate_doors_7": [
     0,
     0,
-    111,
-    105
+    150,
+    131
   ],
   "motion_gate_doors_8": [
     0,
     0,
-    111,
-    105
+    150,
+    131
   ],
   "motion_gate_doors_9": [
     0,
     0,
-    111,
-    105
+    150,
+    131
   ],
   "motion_gate_doors_10": [
     0,
     0,
-    111,
-    105
+    150,
+    131
   ],
   "motion_gate_doors_11": [
     0,
     0,
-    111,
-    105
+    150,
+    131
   ],
   "motion_gate_doors_12": [
     0,
     0,
-    111,
-    105
+    150,
+    131
   ],
   "motion_house_body": [
     0,
@@ -2735,28 +2735,40 @@
     118,
     118
   ],
-  "building_palisade_west": [
+  "deco_wenming_village_sign": [
     0,
     0,
-    654,
-    174
+    292,
+    148
   ],
-  "building_palisade_east": [
+  "building_palisade_stone": [
     0,
     0,
-    654,
-    96
+    536,
+    189
   ],
   "gate_stone_closed": [
     0,
     0,
-    200,
-    153
+    304,
+    232
   ],
   "deco_friendship_road_sign": [
     0,
     0,
-    252,
-    112
+    284,
+    148
+  ],
+  "deco_gate_west_flowers": [
+    0,
+    0,
+    100,
+    68
+  ],
+  "deco_gate_east_flowers": [
+    0,
+    0,
+    124,
+    68
   ]
 }

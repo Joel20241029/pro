@@ -14,7 +14,8 @@ const clips=new Map(recipe.animations.animations.map(c=>[c.id,c]));
 const art={animation:id=>clips.get(id)};
 test('every village and hero walk supplies distinct full frames plus a separate rest pose',()=>{
  const walks=recipe.animations.animations.filter(c=>c.category==='characters'&&c.id.includes('_walk'));
- assert.equal(walks.length,53);
+ assert.equal(walks.length,56);
+ assert.deepEqual(recipe.animations.walkDirections.hero_caodazhuang.LEFT, { clip:'hero_caodazhuang_right_walk', mirror:true });
  assert(walks.some(c=>c.id==='hero_zhaiyi_right_walk'));
  for (const stage of Object.values(RESOURCE_CONTRACT)) {
   assert(![...stage.frames,...stage.clips].some(id=>/^hero_.+_left(?:_|$)/.test(id)));
@@ -198,12 +199,12 @@ test('motion distance counts each route segment, stays frozen when paused, and n
  const before=JSON.stringify(s), people=motion.visiblePeople;
  let moving=0,stopped=0;
  for(let i=0;i<1000;i++){
-  const old=people.map(p=>({...motion.get(p.id)}));motion.update(.05);
+  const old=people.map(p=>({...motion.get(p.id)}));if(motion.update(.05))motion.sync(s,s.towers);
   people.forEach((p,j)=>{const a=old[j],b=motion.get(p.id),delta=b.walkDistance-a.walkDistance;
    assert(delta>=0);assert(delta+1e-7>=Math.hypot(a.x-b.x,a.y-b.y));
    if(delta>0)moving++;else stopped++;
   });
  }
  const saved=people.map(p=>motion.get(p.id).walkDistance);motion.update(0);motion.sync(s,s.towers);
- assert.deepEqual(motion.visiblePeople.map(p=>motion.get(p.id).walkDistance),saved);assert(moving&&stopped);assert.equal(JSON.stringify(s),before);
+ assert.deepEqual(people.map(p=>motion.get(p.id).walkDistance),saved);assert(moving&&stopped);assert.equal(JSON.stringify(s),before);
 });

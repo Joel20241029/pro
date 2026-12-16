@@ -44,6 +44,7 @@ export class MaguochengSortie implements FieldActor {
     readonly slam: (typeof MAGUOCHENG_SLAM_RULES)[MaguochengCombatRule];
     get fieldSpeed() { return this.baseSpeed * this.fieldMoveScale; }
     get heldTarget() { return this.grabbed; }
+    get fieldSkillReadyAt() { return this.skillReadyAt; }
     private ticks(seconds: number) { return Math.round(seconds * this.normalPace / RULE.step); }
     fieldImpactDelay() { return this.ticks(strike.contacts[0]) * RULE.step; }
     fieldBusy(tick: number) {
@@ -57,6 +58,20 @@ export class MaguochengSortie implements FieldActor {
         if (at === undefined || attack.special && !this.grabbed) return;
         return { seq: attack.seq, tick: at, origin: this.position, facing: attack.facing,
             range: attack.range, sweep: strike.sweep, damage: attack.special ? attack.damage * this.slam.primaryDamage : Math.ceil(attack.damage / 2) };
+    }
+
+    /** 只预约尚未结算的拳头，奇数伤害与 advance 一致，前拳向上取整、后拳向下取整。 */
+    fieldTeamContacts(tick: number): readonly FieldContact[] {
+        const attack = this.attack;
+        if (!attack) return [];
+        if (attack.special) {
+            const slam = this.fieldContact(tick);
+            return slam ? [slam] : [];
+        }
+        return strike.contacts.map((seconds, i) => ({
+            seq: attack.seq, tick: attack.start + this.ticks(seconds), origin: this.position, facing: attack.facing,
+            range: attack.range, sweep: strike.sweep, damage: i === 0 ? Math.ceil(attack.damage / 2) : Math.floor(attack.damage / 2)
+        })).filter(hit => hit.tick >= tick);
     }
 
     advance(tick: number, targets: readonly HeroTarget[], order: FieldOrder | undefined): MaguochengHit | null {

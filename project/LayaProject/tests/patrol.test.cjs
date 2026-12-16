@@ -502,15 +502,26 @@ test('one dust plume rises behind the actual hit group, disperses, and stays cli
             constructor() {
                 this.calls = [];
                 this.graphics = { clear: () => { this.calls.length = 0; } };
+                this.graphics.drawTexture = (tex, x, y, w, h, matrix, alpha) => {
+                    this.calls.push({ id: tex.id, ...matrix, alpha });
+                };
                 for (const name of ['save', 'clipRect', 'alpha', 'drawPoly', 'drawLines', 'drawCurves', 'drawCircle', 'drawEllipse', 'restore'])
                     this.graphics[name] = (...args) => this.calls.push([name, ...args]);
             }
+            pos(x, y) { this.x = x; this.y = y; }
             addChild(child) { child.parent = this; return child; }
             on() {}
         }
-        global.Laya = { Sprite, Point: class {}, Rectangle: class {}, Event: {} };
+        class Rectangle { setTo(x,y,width,height) { Object.assign(this,{x,y,width,height}); } }
+        class Matrix { setTo(a,b,c,d,tx,ty) { Object.assign(this,{a,b,c,d,tx,ty}); } }
+        global.Laya = { Sprite, Point: class {}, Rectangle, Matrix, Event: {} };
         try {
-            const cue = new PatrolThrowCue(new Sprite(), { patrolDragReady: false }, { ready: () => true });
+            const art = {
+                ready: () => true, get: id => ({id,sourceWidth:144,sourceHeight:80}),
+                contentBounds: () => ({pivot:{x:72,y:40}}), applyFrame(node,id) { node.texture = id; }
+            };
+            const cue = new PatrolThrowCue(new Sprite(), { patrolDragReady: false }, art);
+            const { back, front } = cue.dust;
             const word = cue.word = { width: 173, height: 95, scale(x) { this.scaleX = x; }, pos(x,y) { this.x = x; this.y = y; } };
             const battle = {};
             cue.update(layout, battle, [...hits, landing], 1, false);
@@ -520,37 +531,42 @@ test('one dust plume rises behind the actual hit group, disperses, and stays cli
                 assert(word.x - word.width * word.scaleX / 2 >= 0);
                 assert(word.y - word.height * word.scaleX / 2 >= layout.mapTop - 1e-6);
                 if (cue.impact.hit) {
-                    assert(cue.dust.zIndex < 0 && cue.dust.visible && !cue.dust.mouseEnabled);
-                    assert.deepEqual(cue.dust.calls.find(c => c[0] === 'clipRect'), clip);
+                    assert(back.zIndex < 0 && front.parent === cue.aim);
+                    for (const node of [back, front]) {
+                        assert(node.visible && !node.mouseEnabled);
+                        const r = node.scrollRect;
+                        assert.deepEqual([node.x+r.x, node.y+r.y, r.width, r.height], clip.slice(1));
+                    }
                 } else {
-                    assert(!cue.dust.visible);
+                    assert(!back.visible && !front.visible);
                     assert.deepEqual(cue.aim.calls.find(c => c[0] === 'clipRect'), clip);
                 }
-                return { ground: cue.dust.calls.slice(), overlay: cue.aim.calls.slice(), alpha: cue.dust.alpha };
+                return { ground: back.calls.slice(), overlay: (cue.impact.hit ? front : cue.aim).calls.slice() };
             });
             cue.update(layout, battle, [], 2, false);
             assert.equal(cue.impact, null);
-            assert(!word.visible && !cue.dust.visible);
+            assert(!word.visible && !back.visible && !front.visible);
+            assert.equal(back.calls.length + front.calls.length, 0);
+            word.texture = null;
+            cue.update(layout, {}, [...hits, landing], 3, false);
+            assert.equal(word.texture, 'fx_patrol_bang');
             return frames;
         } finally { global.Laya = previous; }
     };
     const hit = { type: 'patrol', tick: 24, index: 5 };
     const frames = draw([hit]);
     assert.deepEqual(draw([hit, hit, hit]), frames);
-    const bounds = frame => {
-        const puffs = frame.ground.filter(c => c[0] === 'drawEllipse');
-        return { top: Math.min(...puffs.map(c => c[2] - c[4])), right: Math.max(...puffs.map(c => c[1] + c[3])) };
-    };
-    const start = bounds(frames[0]), peak = bounds(frames[1]);
-    assert(peak.top < start.top - PATROL.spin.radius * .4);
-    assert(peak.right > start.right + PATROL.spin.radius * .3);
-    assert(frames[2].alpha < frames[1].alpha * .5);
-    assert(!frames[1].ground.some(c => c[0] === 'drawLines'));
-    const front = frames[1].overlay.filter(c => c[0] === 'drawEllipse');
-    assert.deepEqual(frames[1].overlay.find(c => c[0] === 'clipRect'), clip);
-    assert(Math.min(...front.map(c => c[1] - c[3])) < at.x - PATROL.spin.radius);
-    assert(Math.max(...front.map(c => c[1] + c[3])) > at.x + PATROL.spin.radius);
-    assert(Math.min(...front.map(c => c[2] - c[4])) > peak.top + PATROL.spin.radius * .25);
+    const [start, peak, tail] = frames;
+    assert.equal(start.ground.filter(p => p.id === 'fx_spin_mud_dust_glint').length, 9);
+    const rear = peak.ground.filter(p => p.id === 'fx_spin_mud_dust_rear');
+    const front = peak.overlay.filter(p => p.id === 'fx_spin_mud_dust_front');
+    const top = Math.min(...rear.map(p => p.ty));
+    assert(top < -landing.radius * .3);
+    assert(Math.min(...front.map(p => p.tx)) < at.x - landing.radius);
+    assert(Math.max(...front.map(p => p.tx)) > at.x + landing.radius);
+    assert(Math.min(...front.map(p => p.ty)) > top + landing.radius * .25);
+    assert.equal(peak.overlay.filter(p => p.id === 'fx_spin_mud_dust_chip').length, 15);
+    assert(tail.ground.length < peak.ground.length && tail.ground.every(p => p.alpha < .5));
     const [miss] = draw([{ ...hit, tick: 23 }, { ...hit, index: 6 }]);
     assert.equal(miss.ground.length, 0);
     assert.deepEqual(miss.overlay.find(c => c[0] === 'drawCircle').slice(1, 4),

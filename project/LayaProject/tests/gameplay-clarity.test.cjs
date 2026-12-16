@@ -1849,6 +1849,7 @@ test('regular full-house visits preserve the arrival clock, random draws, IDs af
 
 test('backpack grid keeps inventory and confirmation tied to the selected item', () => {
     const {game} = session(), view = panelView(game);
+    learnPatrol(game.state);
     view.ui.image = imageNode;
     view.art.portraitId = () => 'portrait';
     game.state.legacy.bestNight = 13;
@@ -1911,13 +1912,61 @@ test('backpack grid keeps inventory and confirmation tied to the selected item',
     assert(hasText(detail('liang_essence'), '没有可使用的英雄或村民'));
     game.villageItems.saveItems({});
     view.refresh();
-    assert(hasText(view.box, '背包里还没有道具'));
+    assert.equal(contents().children.filter(n => n.name === 'BackpackEmptySlot').length, 9);
+    assert.equal(view.box.getChildByName('ScrollList').maximum, 0);
+});
+
+test('backpack grid keeps empty slots inert and single sale separate from all loot', () => {
+    const {game} = session(), view = panelView(game);
+    const {BATTLE_LOOT, BATTLE_LOOT_ITEMS} = require(path.join(compiled, 'config/BattleLootConfig'));
+    view.ui.image = imageNode;
+    game.state.legacy.bestNight = 13;
+    game.villageItems.saveItems({gate_kit:1});
+    const bag = {type:'backpack',id:'gate_kit'};
+    view.open(bag);
+    const tab = name => view.box.getChildByName(name).event('click');
+    const list = () => view.box.getChildByName('BackpackLootList');
+    const cells = () => list().content.children.flatMap(row => row.children);
+    const footer = () => view.box.getChildByName('BackpackLootTotal');
+    const click = id => cells().find(tile => tile.name === 'BackpackLoot:'+id).event('click');
+    tab('BackpackLootTab');
+    assert.equal(list().maximum,0);
+    assert.equal(cells().length,9);
+    assert(cells().every(tile => tile.name === 'BackpackEmptySlot' && !tile.handlers.click));
+    assert(!footer());
+    const ids = Object.keys(BATTLE_LOOT_ITEMS).map(key => 'Hero:zhizhuo/'+key);
+    const before = game.state.coins;
+    game.state.battleLoot = Object.fromEntries(ids.map(id => [id,1]));
+    view.refresh();
+    assert(!footer().getChildByName('SellBattleLoot').handlers.click);
+    assert.equal(list().content.children[0].numChildren,3);
+    assert(list().maximum > 0);
+    list().setOffset(list().maximum);
+    const last = ids.at(-1);
+    click(last);
+    assert.equal(game.state.coins,before);
+    assert.equal(bag.id,'gate_kit');
+    tab('BackpackItemsTab');
+    assert(view.box.getChildByName('ScrollList').content.getChildByName('BackpackDetail:gate_kit'));
+    tab('BackpackLootTab');
+    footer().getChildByName('SellBattleLoot:'+last).event('click');
+    view.refresh();
+    assert.equal(game.state.coins,before+BATTLE_LOOT.saleCoins);
+    assert.equal(game.state.battleLoot[last],undefined);
+    assert(!bag.lootId && !footer().getChildByName('SellBattleLoot').handlers.click);
+    footer().getChildByName('SellAllBattleLoot').event('click');
+    view.refresh();
+    assert.equal(game.state.coins,before+ids.length*BATTLE_LOOT.saleCoins);
+    assert(!footer() && !game.state.battleLoot);
+    assert.equal(list().maximum,0);
+    assert.equal(bag.lootScroll,0);
+    assert.equal(cells().length,9);
 });
 
 test('ice ammo stays out of tower inventory until the shop purchase, then equips for free', () => {
     const {game} = session(), view = panelView(game), s = game.state;
     const { itemActionHints } = require(path.join(compiled, 'view/panels/ItemPanels.js'));
-    const { ICE_AMMO_OFFER, ITEMS, YUEXIU_DICE } = require(path.join(compiled, 'config/ShopConfig.js'));
+    const { ICE_AMMO_OFFER, ITEMS } = require(path.join(compiled, 'config/ShopConfig.js'));
     assert.equal(s.completed, 0); s.coins = ICE_AMMO_OFFER.coins;
     view.ui.image = imageNode;
     const openAmmo = () => view.open({type:'towerAmmo', id:'ARROW', index:0, back:{type:'tower', index:0}});
@@ -1932,13 +1981,11 @@ test('ice ammo stays out of tower inventory until the shop purchase, then equips
     const rows = () => view.box.getChildByName('ScrollList');
     const tab = title => view.box.getChildByName('button:' + title);
     const tabBadge = title => tab(title).getChildByName('buttonFace').getChildByName('ShopTabActionHint');
-    assert.deepEqual(rows().content.children.map(row => row.name), ['ShopProduct:liang_essence','ShopProduct:patrol_ration','ShopProduct:liang_indulgence','ShopProduct:yuexiu_dice']);
+    assert.deepEqual(rows().content.children.map(row => row.name), ['ShopProduct:liang_essence','ShopProduct:patrol_ration','ShopProduct:liang_indulgence']);
     for (const row of rows().content.children) {
         const id = row.name.split(':')[1];
         const description = row.getChildByName('ShopProductEffect');
         assert(description.text.startsWith(ITEMS[id].description));
-        if (id === YUEXIU_DICE.id)
-            assert.equal(row.getChildByName('readout:icon_coin').getChildByName('readoutText').text, `最多 ${YUEXIU_DICE.stakeCap} 参与`);
         assert(description.y + description.height <= row.getChildByName('button:购买').y);
     }
     assert(tabBadge('弹药') && !tabBadge('消耗品'));

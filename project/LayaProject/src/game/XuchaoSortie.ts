@@ -53,7 +53,8 @@ export class XuchaoSortie {
         this.devourRandom = new SeededRandom(appearanceSeed(C.summon.randomDomain, seed, day));
         const sortie = this;
         this.summonFieldActor = {
-            position: this.summon.position, damage: rules.summonDamage, fieldSpeed: uniformWalkSpeed ?? C.summon.walkSpeed * movement,
+            position: this.summon.position, damage: rules.summonDamage, fieldMoveScale: 1,
+            get fieldSpeed() { return (uniformWalkSpeed ?? C.summon.walkSpeed * movement) * this.fieldMoveScale!; },
             get fieldReadyAt() { return sortie.summonReadyAt; },
             get fieldSkillReadyAt() { return sortie.devourReadyAt; },
             fieldBusy(tick) { return sortie.summonAttack !== null && tick < sortie.summonAttack.finish; },

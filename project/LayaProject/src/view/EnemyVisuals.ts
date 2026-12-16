@@ -1,3 +1,5 @@
+import { BambooCopter, type copterActionPose } from "./BambooCopter";
+import { castSilhouette } from "./HeroGroundShadow";
 import { SPECIAL, type SpecialId } from "../config/SpecialNightConfig";
 import { FEEDBACK, SHARED_HIT, TOWER_HIT_DRAW_WIDTH } from "./config/FeedbackConfig";
 import { Enemy } from "../game/BattleSimulation";
@@ -33,7 +35,7 @@ export function lizardActionPose(art: SpriteFrames, enemy: Enemy, tick: number, 
     if (tick < charge.dash) return { dash: false, body: "enemy_taro_windup_00" };
     return { dash: true, body: art.frameId("enemy_taro_dash", (tick - charge.dash) * RULE.step / normalPace) };
 }
-export type EnemyActionPose = { body?: string; dash?: boolean; art?: EnemyArtKind; bodyShift?: number };
+export type EnemyActionPose = { body?: string; dash?: boolean; art?: EnemyArtKind; bodyShift?: number; copter?: NonNullable<ReturnType<typeof copterActionPose>>["copter"] };
 /** 少量贴地砂尘只跟随冲锋动作，坐标为现行96单位怪物画布。 */
 const LIZARD_DUST = { fill: "rgba(248,206,136,.66)", shadow: "rgba(192,129,56,.36)", gap: 34, lift: 8, trailLift: 53 } as const;
 /** 怪物身体、初次命中和弹花弧线使用同一特殊波缩放，避免巨怪的挂粒从身体中间弹开。 */
@@ -49,7 +51,7 @@ export function enemyImpactLift(art: SpriteFrames, enemy: Enemy, action?: EnemyA
     const index = Math.floor(enemy.walkDistance / (definition.stride * scale) * definition.frames.length) % definition.frames.length;
     const frame = definition.frames[index], bounds = art.contentBounds(action?.body ?? frame.body);
     const bodyY = frame.y + (bounds.trimOffset.y + bounds.rect.h * contactRatio) * definition.canvas / bounds.sourceSize.h;
-    return (definition.foot.y - bodyY) * scale;
+    return (definition.foot.y - bodyY + (action?.copter?.lift ?? 0)) * scale;
 }
 /** 一个敌人一个复用容器；阴影和帧序列共用源画布、脚底与父变换。
  * 每个池位只在换帧/换身份时重绘，绝不逐步创建纹理或滤镜。
@@ -57,13 +59,14 @@ export function enemyImpactLift(art: SpriteFrames, enemy: Enemy, action?: EnemyA
 export class EnemyVisuals {
     private key = "";
     private body = new Laya.Sprite();
+    private rotor?: BambooCopter;
     private mark?: Laya.Sprite;
     private guest?: Laya.Sprite;
     private guestBadge = "";
     private kernel?: Laya.Sprite;
     private kernelLift = 0;
     private poisonMark?: Laya.Sprite;
-    private groupMark?: Laya.Sprite;
+    groupMark?: Laya.Sprite;
     private groupBurst?: Laya.Sprite;
     private okraSlowMark?: Laya.Sprite;
     private patrolImpact?: Laya.Sprite;
@@ -84,7 +87,8 @@ export class EnemyVisuals {
         node.addChild(this.body);
     }
     draw(kind: EnemyKind, seed: number, walkDistance: number, mirror: boolean, flashing = false, death?: { scaleY: number; alpha: number }, shake = 0, mindTime?: number, poisoned = false, okraSlowed = false, patrolImpactAge?: number, patrolAir?: { lift: number; degrees: number; ceiling?: { nominal: number; space: number } }, heroImpactAge?: number, electric?: { paralyzed: boolean; age?: number }, spiced = false,
-        zhaiyi?: { stenchTime?: number; weakened: boolean }, deliverySlow = false, spiceFlashAge?: number, depthScale = 1, action?: EnemyActionPose, starfruitImpactAge?: number, slamStunned = false, groupAge?: number, popcorn?: { age: number; hot: boolean }, guest?: Enemy) {
+        zhaiyi?: { stenchTime?: number; weakened: boolean }, deliverySlow = false, spiceFlashAge?: number, depthScale = 1, action?: EnemyActionPose, starfruitImpactAge?: number, slamStunned = false, groupAge?: number, popcorn?: { age: number; hot: boolean }, guest?: Enemy,
+        groupIndex = 0) {
         const artKind = action?.art ?? enemyArt(kind);
         const definition = this.art.enemyLayouts[artKind], look = ENEMY_LOOKS[artKind];
         if (!definition) throw new Error("未声明的怪物布局：" + kind);
@@ -92,7 +96,7 @@ export class EnemyVisuals {
         const index = Math.floor(walkDistance / (definition.stride * baseScale) * definition.frames.length) % definition.frames.length;
         const walking = definition.frames[index];
         const frame = action?.body ? { ...walking, body: action.body } : walking;
-        const key = `${artKind}:${frame.body}:${flashing}`;
+
         // 复用节点必须在缓存提前返回前恢复透明度/高度，尸体不能污染下一个活怪。
         this.node.scale(mirror ? -scale : scale, scale * (death ? death.scaleY : 1));
         this.node.alpha = death ? death.alpha : 1;
@@ -100,7 +104,10 @@ export class EnemyVisuals {
         const bodyShift = (shake + (mindTime === undefined ? 0 : MIND_VISUAL.sway * Math.sin(phase))) / (mirror ? -scale : scale) +
             (action?.bodyShift ?? 0);
         const canvas = definition.canvas;
-        if (kind === LIZARD_CHARGE.kind && action && !death && !patrolAir) {
+        const flight = action?.copter;
+        if (flight) (this.rotor ??= new BambooCopter(this.body)).draw(flight);
+        else if (this.rotor) this.rotor.node.visible = false;
+        if (kind === LIZARD_CHARGE.kind && action?.dash !== undefined && !death && !patrolAir) {
             if (!this.lizardDust) {
                 this.lizardDust = new Laya.Sprite();
                 this.lizardDust.name = "LizardChargeDust";
@@ -134,7 +141,7 @@ export class EnemyVisuals {
         const cap = patrolAir?.ceiling;
         const headHeight = (definition.foot.y - headY) * scale;
         const factor = cap ? Math.max(0, Math.min(1, (cap.space - headHeight) / cap.nominal)) : 1;
-        const lift = (patrolAir?.lift ?? 0) * factor / scale;
+        const lift = patrolAir ? patrolAir.lift * factor / scale : flight?.lift ?? 0;
         // 只转身体，根节点的阴影和地面深度不离开脚点轨迹。
         if (cap) {
             // 回抛不转身体，直接沿原脚点抬升，换帧时也没有旋转轴偏移。
@@ -145,6 +152,10 @@ export class EnemyVisuals {
             this.body.pivot(definition.foot.x, impactY);
             this.body.pos(definition.foot.x + bodyShift, impactY - lift);
             this.body.rotation = (mirror ? -1 : 1) * patrolAir.degrees;
+        } else if (flight) {
+            this.body.pivot(flight.mountX, flight.mountY);
+            this.body.pos(flight.mountX + bodyShift, flight.mountY - lift);
+            this.body.rotation = flight.degrees;
         } else {
             this.body.pivot(0, 0);
             this.body.pos(bodyShift, 0);
@@ -182,19 +193,21 @@ export class EnemyVisuals {
                 for (const [x, y] of [[-21, -15], [20, -16], [21, 14], [-20, 16]])
                     burst.graphics.drawPoly(x, y, [0,-5, 1.5,-1.5, 4,0, 1.5,1.5, 0,5, -1.5,1.5, -4,0, -1.5,-1.5], "#fff8aa", "#248457", 1);
                 drawUiGlyph(this.groupMark, GROUP_CHAT.icon, size, size);
-                // 入群光圈在其余状态图标下方扩散，避免挡住已有标记。
+                // 先按同一个头顶状态行排版。地图在脚点定位后把群标单独提到前景。
                 this.node.addChildAt(this.groupMark, this.node.getChildIndex(this.body) + 1);
             }
-            const t = Math.min(1, groupAge / popSeconds);
+            // 入群时按顺序分批起跳，链环当帧就出现。
+            const stagger = (groupIndex % 5) * .023;
+            const t = Math.max(0, Math.min(1, (groupAge - stagger) / (popSeconds - stagger)));
             const pop = Math.sin(Math.PI * (1 - (1 - t) ** 3));
             groupZoom = t < 1 ? 1 + (peak - 1) * pop : flashing ? flashScale : 1;
             groupLift = lift * pop;
             const burst = this.groupBurst!;
-            burst.visible = t < 1;
+            burst.visible = t > 0 && t < .72;
             if (burst.visible) {
-                const radius = (.70 + 1.65 * (1 - (1 - t) ** 2)) / groupZoom;
+                const radius = (.70 + 1.12 * (1 - (1 - t) ** 2)) / groupZoom;
                 burst.scale(radius, radius);
-                burst.alpha = 1 - t * t;
+                burst.alpha = (1 - (t / .72) ** 2) * .85;
             }
             marks.push(this.groupMark);
         } else if (this.groupMark) this.groupMark.visible = false;
@@ -339,8 +352,11 @@ export class EnemyVisuals {
         } else if (this.guest) this.guest.visible = false;
         if (marks.length) {
             // 只投影头点，图标本身不继承击飞旋转、左右翻转或远近缩放。
-            const head = patrolAir
-                ? this.body.toParentPoint((this.statusHead ??= new Laya.Point()).setTo(definition.foot.x, headY)) : null;
+            const aboveRotor = flight && flight.drop < .6;
+            const head = patrolAir || flight
+                ? this.body.toParentPoint((this.statusHead ??= new Laya.Point()).setTo(
+                    aboveRotor ? flight.mountX : definition.foot.x,
+                    aboveRotor ? flight.mountY - (flight.stem + 18 * flight.k) * flight.unit : headY)) : null;
             this.layoutMarks(head?.x ?? definition.foot.x, head?.y ?? headY, scale, mirror, groupZoom, groupLift);
         }
         if (spiceFlashAge !== undefined && spiceFlashAge < SPICED_TOWER_FLASH) {
@@ -429,6 +445,9 @@ export class EnemyVisuals {
             impact.scale((mirror ? -1 : 1) / scale, 1 / (scale * squash));
             impact.visible = true;
         } else if (this.heroImpact) this.heroImpact.visible = false;
+        // 高度分档只影响地影，镜像、昼夜、闪白及复用状态都参与缓存判定。
+        const heightBand = Math.max(0, Math.min(12, Math.round(lift / canvas * 12)));
+        const key = `${artKind}:${frame.body}:${flashing}:${mirror}:${heightBand}:${this.art.darkGround}:${!!guest?.giant}`;
         if (key === this.key) return;
         this.key = key;
         this.node.size(canvas, canvas).pivot(definition.foot.x, definition.foot.y);
@@ -437,8 +456,30 @@ export class EnemyVisuals {
         this.body.graphics.clear();
         // 固定底层阴影与身体同根，drawTexture 恢复裁边，阴影不参与受击红闪。
         const shadow = definition.shadow;
-        this.node.graphics.drawTexture(this.art.get(shadow.frame), shadow.x, shadow.y, shadow.width, shadow.height, null, shadow.alpha);
-        drawTintedFrame(this.body.graphics, this.art.get(frame.body), frame.x, frame.y, canvas, canvas, flashing ? FEEDBACK.flashColor : "#ffffff");
+        const strength = (1 - heightBand / 16) * (this.art.darkGround ? .5 : 1);
+        const foot = definition.foot, texture = this.art.get(frame.body);
+        const unit = texture.sourceWidth / canvas;
+        castSilhouette(this.node.graphics, texture, foot.x, foot.y, canvas,
+            (foot.x - frame.x) * unit, (foot.y - frame.y) * unit, .23 * strength, false, mirror);
+        // 腾空时以原落点为中心收拢，保留各怪物原始接触影尺寸。
+        const shrink = heightBand / 32;
+        this.node.graphics.drawTexture(this.art.get(shadow.frame), shadow.x + shadow.width * WORLD_ART.shadow.centerX * shrink,
+            shadow.y + shadow.height * WORLD_ART.shadow.centerY * shrink,
+            shadow.width * (1 - shrink), shadow.height * (1 - shrink), null, shadow.alpha * strength);
+        if (guest?.giant && !heightBand) {
+            // 六帧史莱姆每半个步周期压地一次，尘土只画在后层的两侧，随帧缓存，不改变脚点。
+            const ground = this.node.graphics, w = shadow.width;
+            ground.drawTexture(this.art.get(shadow.frame), foot.x - w * .36, foot.y - shadow.height * .35,
+                w * .72, shadow.height * .65, null, .79);
+            const step = index % 3;
+            if (step && definition.frames.length === 6) for (const side of [-1, 1]) {
+                const x = foot.x + side * w * (.39 + .09 * step);
+                ground.drawEllipse(x, foot.y - w * .025 * step, w * .082, w * .032,
+                    step === 1 ? "rgba(248,195,116,.56)" : "rgba(244,179,104,.28)", null, 0);
+                ground.drawCircle(x + side * w * .07, foot.y - w * .072, w * .018, "rgba(255,222,154,.45)");
+            }
+        }
+        drawTintedFrame(this.body.graphics, texture, frame.x, frame.y, canvas, canvas, flashing ? FEEDBACK.flashColor : "#ffffff");
     }
 
     /** 每种状态每帧至多入列一次。上排优先放会向上弹出的群标，按当帧宽度给邻标让位。 */

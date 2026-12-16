@@ -1,3 +1,4 @@
+import { CAODAZHUANG } from "./CaodazhuangHeroConfig";
 import { MAGUOCHENG } from "./MaguochengHeroConfig";
 import { HANDA } from "./HandaHeroConfig";
 import { MENGZHAOYI } from "./MengzhaoyiHeroConfig";
@@ -28,6 +29,7 @@ export const HERO_BASE_DAMAGE = {
     [LONGLONG.actorId]: LONGLONG.damage,
     [ZHOUBO.actorId]: ZHOUBO.damage,
     [MINGBO.actorId]: MINGBO.damage, [MENGZHAOYI.actorId]: MENGZHAOYI.damage, [HANDA.actorId]: HANDA.damage, [MAGUOCHENG.actorId]: MAGUOCHENG.damage,
+    [CAODAZHUANG.actorId]: CAODAZHUANG.damage,
 } as const;
 
 /** 新英雄和无等级旧档从 1 级起，每级增加 1 级基础攻击的 15%，调整影响之后计算的攻击。 */
@@ -37,13 +39,15 @@ export const HERO_TRAINING = { initialLevel: 1, attackPerLevelPercent: 15 } as c
 const REBALANCED_HERO_DAMAGE: Record<keyof typeof HERO_BASE_DAMAGE, number> = {
     [HERO.actorId]: 22, [DELIVERY_HERO.actorId]: 58, [SONGLEI.actorId]: 53, [ZHAO.actorId]: 180,
     [ERNAN.actorId]: 57, [ZHAIYI.actorId]: 40, [ERBAI.actorId]: 156, [XUCHAO.actorId]: XUCHAO.damage,
-    [LONGLONG.actorId]: LONGLONG.damage, [ZHOUBO.actorId]: ZHOUBO.damage, [MINGBO.actorId]: MINGBO.damage, [MENGZHAOYI.actorId]: MENGZHAOYI.damage, [HANDA.actorId]: HANDA.damage, [MAGUOCHENG.actorId]: MAGUOCHENG.damage
+    [LONGLONG.actorId]: LONGLONG.damage, [ZHOUBO.actorId]: ZHOUBO.damage, [MINGBO.actorId]: MINGBO.damage, [MENGZHAOYI.actorId]: MENGZHAOYI.damage, [HANDA.actorId]: HANDA.damage, [MAGUOCHENG.actorId]: MAGUOCHENG.damage,
+    [CAODAZHUANG.actorId]: CAODAZHUANG.damage
 };
 /** V13 同星级的英雄按补位、控制和群伤实测调整。数值用于新夜与同版本详情。 */
 const CARD_HERO_DAMAGE: typeof REBALANCED_HERO_DAMAGE = {
     [HERO.actorId]: 24, [DELIVERY_HERO.actorId]: 51, [SONGLEI.actorId]: 43, [ZHAO.actorId]: 150,
     [ERNAN.actorId]: 61, [ZHAIYI.actorId]: 57, [ERBAI.actorId]: 198, [XUCHAO.actorId]: XUCHAO.damage,
-    [LONGLONG.actorId]: LONGLONG.damage, [ZHOUBO.actorId]: ZHOUBO.damage, [MINGBO.actorId]: MINGBO.damage, [MENGZHAOYI.actorId]: MENGZHAOYI.damage, [HANDA.actorId]: HANDA.damage, [MAGUOCHENG.actorId]: MAGUOCHENG.damage
+    [LONGLONG.actorId]: LONGLONG.damage, [ZHOUBO.actorId]: ZHOUBO.damage, [MINGBO.actorId]: MINGBO.damage, [MENGZHAOYI.actorId]: MENGZHAOYI.damage, [HANDA.actorId]: HANDA.damage, [MAGUOCHENG.actorId]: MAGUOCHENG.damage,
+    [CAODAZHUANG.actorId]: CAODAZHUANG.damage
 };
 export const REBALANCED_HERO_PERCENT = 11;
 export const REBALANCED_ERBAI_INTERVAL = .93;
@@ -74,6 +78,7 @@ export const HERO_TEAM = {
         [LONGLONG.actorId]: LONGLONG.tour,
         [MINGBO.actorId]: { fightSeconds: Infinity, restSeconds: 0 },
         [MAGUOCHENG.actorId]: { fightSeconds: Infinity, restSeconds: 0 },
+        [CAODAZHUANG.actorId]: { fightSeconds: Infinity, restSeconds: 0 },
     }
 } as const;
 
@@ -89,6 +94,10 @@ export const HERO_FIELD = {
     skillTacticsRules: "FIELD_SCHEDULER_V5",
     // 新夜还需冻结远程移动规则。既有 V5 夜战继续使用起战时的站位选择。
     repositionRules: "FIELD_REPOSITION_V1",
+    // 1.1.0133 已写入第一版协同决策，续战时保留其落点与连击预判。无此标记的夜晚仍走原调度。
+    initialDecisionRules: "FIELD_TEAM_DECISIONS_V1",
+    // 新开夜在统一移速与 V5 选位上启用特殊场投掷预判、双拳预约和影球收尾评分。
+    decisionRules: "FIELD_TEAM_DECISIONS_V2",
     ernanFight: 54, ernanRest: 6,
     rearOffsets: [-105, 105, -275], rearDepth: 26,
     // 三席落在撞门线后方的实际土路。移动承诺 0.6 战斗秒，短时突发威胁可提前打断。
@@ -137,6 +146,20 @@ export const HERO_SKILL_TACTICS = {
     earlyLethal: 1.5, // 可按时清掉临近怪的方案优先，即使晚到的群攻还会扫到它。
     earlyShotSlack: 1, // 就地出手损失低于约一个有效额外目标时，省下最后一小段移动。
     usefulTowerHits: 3, // 贪心估算加辣时最多计入的近期塔击，防止塔区吸走全部走位。
+} as const;
+
+export type HeroDecisionRules = typeof HERO_FIELD.decisionRules | typeof HERO_FIELD.initialDecisionRules;
+
+/** 新夜决策的相对收益。沿用 V5 的伤害与路程单位，调整只影响选敌和站位。 */
+export const TEAM_DECISIONS = {
+    // 每席最多带三个不同的临门方案比较两人组合，覆盖双路和补伤，限制密集波最坏耗时。
+    rescueOptions: 3,
+    // 安全时的额外收益上限约为一次有效侧击。导游提供群体护甲，优先级高于同距离的小怪。
+    guide: 1.5, champion: .6, bag: .8,
+    // 换位损失最多半个有效副目标，且不应耽误原本可以立即完成的击杀。
+    shiftCost: .5,
+    // 短距离预判以第一轮接战为准。给近战多一个在前方等待敌人进入攻击范围的选择。
+    interceptSeconds: .65,
 } as const;
 
 export function continuousHeroField(rule: unknown) {

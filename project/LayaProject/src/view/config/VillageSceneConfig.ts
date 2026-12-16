@@ -48,7 +48,7 @@ export const TOWER_VIEW = {
     straightLabels: { compactRowGap: 112, font: 16, normalHeight: 34, compactHeight: 19, topGap: 3, rowGap: 4,
         // 末排靠篱笆时，一行标签侧排在塔外与草边之间。
         wallInset: 12, wallLabelWidth: 92, wallLabelY: -6 },
-    // 新直道按最高炮管、旗尖、回弹预留足点之上的实际范围。两行会挤小塔身时收为一行。
+    // 新直道按最高炮管与回弹预留足点之上的实际范围。两行会挤小塔身时收为一行。
     spreadLabelClearance: { maximumRise: 176, footGap: 6, nextTowerGap: 7, scaleForTwoLines: .68 },
     // 定稿炮管静止姿态，由 Weapon 与 Muzzle 相加，围绕足点放大 25%。
     muzzle: { x: 64 + (70.16 + 31.36 - 64) * 1.25, y: 120 + (57.28 - 29.12 - 120) * 1.25 }
@@ -75,73 +75,28 @@ function prop(id: string, frame: string, left: number, top: number, size: number
     const x = left + size / 2, y = top + size * 15 / 16;
     return { id, frame, x, y, size, footprint: { left: x - baseWidth / 2, top: y - baseDepth, right: x + baseWidth / 2, bottom: y } };
 }
-/** 左上草坪保留原屋脚的排版锚点，供花草和旧战斗的步行起点使用，不创建建筑或占地。 */
-export const PATROL_YARD = "yard:west";
-/** 东侧靠城墙的村委会，与厂房前后分列。 */
+/** 佟楼和村委会仍用于建设、名册等界面，村中只摆放电子厂。 */
 export const HERO_COMMITTEE_PROP = "building:hero-committee";
-/** 东侧第二排为制衣厂，工位沿厂门前沿摆放。 */
 export const FACTORY_PROP = "building:factory";
 export const HOUSE_PROP = "building:house-a";
 export const FACTORY_FRAME = "motion_factory_body";
 export const HERO_COMMITTEE_FRAME = "hero_committee";
-/** 原地图三座房屋和左侧草坪的基准高度。短屏按这一高度算屋檐净空。 */
-export const VILLAGE_BUILDING_HEIGHTS: Record<string, number> = {
-    [PATROL_YARD]: 123, [HERO_COMMITTEE_PROP]: 113,
-    [HOUSE_PROP]: 131, [FACTORY_PROP]: 126
-};
-/** 由定稿局部图的透明边换算到地图逻辑像素，挂点相对房身左上角。 */
-export const COMMITTEE_FLAG = { clip: "motion_committee_flag", x: 134.164, y: -7.907, width: 52.8, height: 47.2 } as const;
-/** 固定旗杆和旗面共用村委会的排序，旗杆只占一张图。 */
-export const COMMITTEE_FLAGPOLE = { frame: "village_committee_flagpole", x: 124.034, y: 3.349, width: 16, height: 111.2 } as const;
-/** 工厂入口、入场间隔与在岗标记，用于地图表现。 */
+/** 原画局部以中心脚点定位。厂门中线 1134、画布中心 1186，前沿净空须大于行人避让半径。 */
 export const FACTORY_YARD = {
-    // 厂门中线在门面原画 x≈37/188，换算至 150 宽基础画面，距离房身中心约 45。
-    doorX: 500, doorOffsetX: -45, doorClearance: 13, doorwayGap: .8,
-    wrenchSize: 23, wrenchGap: 6
+    doorOffsetX: -52, doorClearance: 13, doorwayGap: .8, wrenchSize: 23, wrenchGap: 6,
+    // VillageGarden/bake.cjs 两种屋顶共用门窗尺寸；短屏只把上方 200 像素压至 164。
+    width: 540, height: 452, lowHeight: 416, lowFrame: "yard_factory_low",
+    // 720 设计宽度下，右侧保留 12；门前留足点击和行走区，左侧让开中场人物。
+    right: 708, maxWidth: 252, shortWidth: 218, shortHeight: 250, frontGap: 28
 } as const;
-/** 佟楼门槛在 124 宽画面中心偏右约 3 像素。补位行人的足点放在导航占地边缘之外。 */
-export const RESIDENCE_DOOR = { offsetX: 3, clearance: 8 } as const;
-/** 房屋放大以脚点为中心。紧凑屏优先为城墙及同侧下排留出净空。 */
-export const VILLAGE_HOUSE_SCALE = { normal: 1.2, rowGap: 8, gateGap: 12 } as const;
-/** 直道村庄把前后两排建筑沿外侧布置，常规屏在旧 1.2 倍画面基础上加大四分之一。 */
-export const STRAIGHT_VILLAGE_BUILDINGS = {
-    scaleGrowth: 1.25,
-    // 确认稿的前后排剪影。前排放大受原有屋檐净空限制，占地和步行站点仍使用原尺寸。
-    depth: { far: .88, near: 1.10 },
-    x: { [PATROL_YARD]: 112, [HOUSE_PROP]: 108, [HERO_COMMITTEE_PROP]: 598, [FACTORY_PROP]: 600 },
-    // 左排只需留出底栏净空，右排额外要预留工人离开门槛的足点。
-    frontGap: { [HOUSE_PROP]: 8, [FACTORY_PROP]: FACTORY_YARD.doorClearance + 1 },
-    // 当两座放大屋身无法放进短屏高度时，先收紧装饰留白，保留可见间隙。
-    compactGap: 6
+/** 桃树溪池和菜圃的原画裁区，庭院跟随村内可见高度缩放，人物只在两者之间停留。 */
+export const GARDEN = {
+    peach: { frame: "yard_peach", width: 340, height: 686, maxWidth: 164 },
+    patch: { frame: "yard_patch", width: 276, height: 162 },
+    // 白天载具停在溪岸和人行区之间，守夜出发点沿用战斗配置。
+    scooter: { x: 205, y: 904 },
+    pathLeft: 210, pathRight: 406
 } as const;
-/** 当前六塔村庄从城门向前交错。depth 以城门到厂门前净空的高度为基准，scale 按地面远近放大各栋原画。
- * x 为 720 宽地图的脚点，给中央踏石和屏幕两侧留空。公用缩放上限保留原有屋身大小量级，短屏再按屋檐净空收紧。
- */
-export const STAGGERED_VILLAGE_BUILDINGS = {
-    maxScale: 1.36,
-    sites: [
-        { id: PATROL_YARD, x: 117, depth: .40, scale: .86 },
-        { id: HERO_COMMITTEE_PROP, x: 586, depth: .50, scale: .96 },
-        { id: HOUSE_PROP, x: 115, depth: .85, scale: 1.06 },
-        { id: FACTORY_PROP, x: 602, depth: 1, scale: 1.15 }
-    ]
-} as const;
-/** 春日底图拆出的屋脚点缀。坐标和宽度按所属屋身的原画显示比例换算，正 y 在屋前。
- * 前景点缀贴墙放置，叶冠搭过墙基。横向留出门阶、制衣工人出门线和中央踏石。
- */
-export const VILLAGE_YARD_DECOR = [
-    { frame: "yard_daisies", house: PATROL_YARD, x: -56, y: -48, width: 58 },
-    { frame: "yard_gold_blooms", house: PATROL_YARD, x: -22, y: -43, width: 53 },
-    { frame: "yard_sprig", house: PATROL_YARD, x: 12, y: -38, width: 19 },
-    { frame: "yard_factory_pink", house: PATROL_YARD, x: -76, y: -37, width: 35 },
-    { frame: "yard_sprig", house: PATROL_YARD, x: 51, y: 6, width: 22 },
-    { frame: "yard_gold_blooms", house: HOUSE_PROP, x: 38, y: 3, width: 48 },
-    { frame: "yard_gold_blooms", house: HERO_COMMITTEE_PROP, x: 16, y: 3, width: 38 },
-    { frame: "yard_daisies", house: FACTORY_PROP, x: -5, y: 5, width: 36 },
-    // 把右侧粉花从与墙身相交的底图移到墙脚前。宽度以长屏右边不裁花瓣为准。
-    { frame: "yard_factory_pink", house: FACTORY_PROP, x: 56, y: 4, width: 24 },
-    { frame: "yard_sprig", house: FACTORY_PROP, x: -64, y: -5, width: 22 }
-] as const;
 /** 村民大小为纯表现倍率，与同一布局中复用 personScale 的淡紫儿和战技独立。 */
 export const RESIDENT_ART_SCALE = 1.2;
 /** 村民从城门到村内底边的表现倍率。常用站位的可见高度差约 27%，脚点、步幅和年龄体型基准沿用原规则。 */
@@ -150,14 +105,14 @@ export const RESIDENT_ART_DEPTH = { far: .84, near: 1.15 } as const;
 export const VILLAGE_GATE = prop("building:gate", "motion_gate_body", 307, 730.875, 106, 108, 14);
 const towerProp = (p: GroundPoint, i: number) => prop(`tower:${i}`, "building_tower_pad", p.x - TOWER_VIEW.size / 2,
     p.y + TOWER_VIEW.top, TOWER_VIEW.size, TOWER_VIEW.footprintWidth, TOWER_VIEW.footprintDepth);
+// 两侧沿用原墙脚和排序。无字栏杆仅出一张图，东侧在门柱背后镜像搭接，牌匾单独摆放。
+export const VILLAGE_FENCE = { west: "wall:0", east: "wall:1", frame: "building_palisade_stone" } as const;
 export const VILLAGE_PROPS: VillageProp[] = [
-    // 左右石基栏杆在门柱背后搭接，仍以 y=830 为墙脚。村名牌属于左段素材。
-    { id: "wall:0", frame: "building_palisade_west", x: 158.5, y: 830, size: 327, footprint: null },
-    { id: "wall:1", frame: "building_palisade_east", x: 561.5, y: 830, size: 327, footprint: null },
-    // 左下佟楼画布从 107 到 124；维持参考脚点 (170, 1017)，同步扩大底座占地。
-    prop(HOUSE_PROP, "motion_house_body", 108, 900.75, 124, 112, 34),
-    prop(FACTORY_PROP, FACTORY_FRAME, 477, 877.375, 150, 130, 25),
-    prop(HERO_COMMITTEE_PROP, HERO_COMMITTEE_FRAME, 465.5, 806.8125, 125, 91, 24),
+    { id: VILLAGE_FENCE.west, frame: VILLAGE_FENCE.frame, x: 134, y: 830, size: 268, footprint: null },
+    { id: VILLAGE_FENCE.east, frame: VILLAGE_FENCE.frame, x: 586, y: 830, size: 268, footprint: null },
+    // 参考高度下的投影。实际显示和门槛随当前视口重新布局。
+    { id: FACTORY_PROP, frame: FACTORY_FRAME, x: 599, y: 1010, size: FACTORY_YARD.width,
+        footprint: { left: 498, right: 700, top: 980, bottom: 1010 } },
     VILLAGE_GATE,
     ...TOWER_DISPLAY_PADS.map(towerProp)
 ];
@@ -182,8 +137,12 @@ export const MOTION = {
     adultSpeed: 40, clearance: 7, cornerGap: 1,
     // 放大后的待命村民与固定歇脚点保留此足底间距，避免站定时相叠。
     waitingClearance: 24,
+    // 以近景成年人的可见宽度分开闲逛终点，减少并排驻足时遮脸。
+    standingGap: 62,
     // 闲逛到站后短暂停留，纯表现秒，不改变村民岗位、产出或守夜规则。
     waitingRest: { minimum: 1.8, spread: 2.7 },
+    // 白天演出错峰放行，同类每次只派一人。间隔取穿过村庄和半段塔路的大致耗时，单位为表现秒。
+    outings: { heroGap: 10, firstHero: 1, firstWorker: 4, workerGap: 9, firstResident: 6, residentGap: 12 },
     // 门前接近区略宽于门洞，纵向预留开门所需的步行距离。只驱动门扇表现。
     gateApproachWidth: 62, gateApproachDepth: 36,
     bounds: { left: 44, top: 275, right: 676, bottom: 1028 }
@@ -203,7 +162,8 @@ const leftFrontNightSeat = { x: 111, y: 979 };
 export const NIGHT_CAMP_STOPS = [
     ...[[72, 852], [116, 852], [178, 860], [222, 858],
         [68, 950], [112, 950], [156, 960]].map(([x, y]) => ({ x, y })),
-    leftFrontNightSeat, ...CAMP_STOPS.slice(8)
+    // 最右的席位在厂房背后，移至左侧，避免入夜时从屋内穿出。
+    leftFrontNightSeat, ...CAMP_STOPS.slice(8, -1), { x: 204, y: 972 }
 ];
 /** 成家后的纯视觉庆祝：两人到齐才显示 2.4 秒红心；不延迟成家存档，也不阻塞守夜。 */
 export const WEDDING = {
@@ -212,41 +172,22 @@ export const WEDDING = {
     heartSeconds: 2.4, heartSize: 52, headOffset: 48, rise: 3, fadeIn: .2, fadeOut: .5,
     pulse: .08, pulseSeconds: .8
 } as const;
-/** 地图表现站点均在建筑占地之外。 */
-const residence = VILLAGE_PROPS.find(p => p.id === HOUSE_PROP)!;
+/** 中央草坪使用固定顺序。换屏后继续沿用目标下标，交接位置随佟楼移除改在村门内。 */
 export const VILLAGE_STOPS = {
-    residenceDoor: [{ x: residence.x + RESIDENCE_DOOR.offsetX, y: residence.y + RESIDENCE_DOOR.clearance }],
-    // 家门与中央休息点跨集合留出间距，避免一个回家、另一个休息时仍站在一起。
-    homes: [
-        // 左侧站位沿佟楼与巡防建筑前缘排布，右侧避开厂房底座。
-        ...[[58, 950], [107, 950], [151, 950], [193, 958], [245, 968], [97, 989],
-            [50, 1022], [182, 1027], [239, 1022], [459, 996], [620, 949], [641, 1024], [644, 970], [674, 932], [630, 850]].map(([x, y]) => ({ x, y })),
-        // 左侧两个家门点避开花树，保留至少24像素的停留间距。
-        ...[58, 98, 140, 182, 224].map(x => ({ x, y: x <= 98 ? 878 : 852 }))
+    outings: [{ x: 330, y: 520 }, { x: 400, y: 690 }, { x: 380, y: 580 }],
+    residenceDoor: [{ x: VILLAGE_GATE.x, y: VILLAGE_GATE.y }],
+    homes: [896, 936, 976, 1014, 855].reduce<GroundPoint[]>((stops, y) =>
+        stops.concat([214, 258, 362, 402].map(x => ({ x, y }))), []),
+    factoryDoor: [{ x: 599 + FACTORY_YARD.doorOffsetX * FACTORY_YARD.shortWidth / FACTORY_YARD.width,
+        y: 1010 + FACTORY_YARD.doorClearance }],
+    rest: CAMP_STOPS, nightRest: NIGHT_CAMP_STOPS,
+    // 前五个为户外成人首选站位，前后三人和两人错排，其余供闲逛和多人家庭错位。
+    waiting: [
+        { x: 309, y: 1018 }, { x: 226, y: 1002 }, { x: 400, y: 1015 },
+        { x: 275, y: 931 }, { x: 377, y: 910 },
+        ...[978, 938, 898, 858].reduce<GroundPoint[]>((stops, y) =>
+            stops.concat([GARDEN.pathLeft, 249, 288, 327, 366, GARDEN.pathRight].map(x => ({ x, y }))), [])
     ],
-    factoryDoor: [{ x: FACTORY_YARD.doorX as number, y: 1027 }],
-    // 有意包含屋后与屋前的休息点，行人绕过墙基后会自然发生遮挡切换。
-    rest: CAMP_STOPS,
-    nightRest: NIGHT_CAMP_STOPS,
-    // 南侧和中央草地留足满员的待命席。每排优先靠中间，座位离开两排房屋底座。
-    waiting: [[53,1026],[101,1026],[185,1026],[240,1026],[275,1026],[318,1026],[362,1026],[405,1026],[448,1026],[648,1026],
-        [64,985],[100,977],[254,990],[296,990],[337,990],[376,990],[417,990],[454,990],[650,979],
-        [76,941],[113,946],[251,949],[295,949],[341,949],[390,949],[439,949],[484,949],[535,949],[580,949],[625,949],
-        [264,899],[310,899],[358,899],[406,899],[453,899]]
-        .map(([x, y]) => ({ x, y })).sort((a, b) => b.y - a.y || Math.abs(a.x - 360) - Math.abs(b.x - 360)),
-    // 村中空地的双人会合点，与所有家门/工作点共用导航和足底遮挡；不新增建筑或家庭归属。
     wedding: [{ x: 330, y: 990 }, { x: 370, y: 990 }],
     towers: TOWER_DISPLAY_PADS.map(p => ({ x: p.x, y: p.y + 54 }))
-};
-
-/** 直道村中央的镜头站位。乡邻留在建筑内缘之间，工厂门口另由房身计算。 */
-export const STRAIGHT_VILLAGE_STOPS = {
-    homes: [[214,896],[258,896],[454,896],[484,896],[214,936],[258,936],[454,936],[484,936],
-        [214,976],[258,976],[450,976],[484,976],[214,1014],[258,1014],[446,1014],[484,1014],
-        [219,855],[263,855],[446,855],[484,855]].map(([x, y]) => ({ x, y })),
-    waiting: [1018, 978, 938, 898, 858].reduce<GroundPoint[]>((stops, y) =>
-        stops.concat([220, 256, 292, 328, 364, 400, 436, 472].map(x => ({ x, y }))), [])
-        .sort((a, b) => b.y - a.y || Math.abs(a.x - 360) - Math.abs(b.x - 360)),
-    // 当前六塔地图的佟楼盖住原左前夜间站位，沿同一地面高度移到屋侧空地。
-    nightRest: NIGHT_CAMP_STOPS.map(stop => stop === leftFrontNightSeat ? { ...stop, x: 218 } : stop)
 };

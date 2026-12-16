@@ -1,3 +1,4 @@
+import { CAODAZHUANG } from "../../config/CaodazhuangHeroConfig";
 import { HANDA } from "../../config/HandaHeroConfig";
 import { MENGZHAOYI } from "../../config/MengzhaoyiHeroConfig";
 import { LONGLONG } from "../../config/LonglongHeroConfig";
@@ -26,7 +27,9 @@ const CARD_HEAD_HEIGHT: Readonly<Record<string, number>> = {
     [ERBAI.portrait]: 92 / 180, [XUCHAO.portrait]: 60 / 98, [LONGLONG.portrait]: 60 / 98,
     [ZHOUBO.portrait]: 53 / 96, [MINGBO.portrait]: 108 / 180, [MENGZHAOYI.portrait]: 58 / 100, [HANDA.portrait]: 59 / 95,
     // 马国成卡图只取头和少量领口，按源图头顶至下颌的 116 像素计算裁剪。
-    [MAGUOCHENG.portrait]: 116 / 128
+    [MAGUOCHENG.portrait]: 116 / 128,
+    // 图集裁透明边后起点 y=2，可见高度 122。保留下颌至 y=116 和嘴角下方的痣。
+    [CAODAZHUANG.portrait]: 115 / 122
 };
 
 export function cardDrawArt(s: GameState, id: CardId) {

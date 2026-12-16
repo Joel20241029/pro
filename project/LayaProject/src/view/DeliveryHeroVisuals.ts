@@ -1,3 +1,4 @@
+import { GARDEN } from "./config/VillageSceneConfig";
 import { battleActorScale, battleCircleArc, drawBattleCircle, projectBattlePoint } from "./BattleProjection";
 import { DELIVERY_HERO as C, DELIVERY_ROAD_CENTER_PARKING } from "../config/DeliveryHeroConfig";
 import { RULE } from "../config/RuleConfig";
@@ -5,21 +6,20 @@ import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation"
 import type { DeliverySortie } from "../game/DeliverySortie";
 import { enemyPoint } from "../game/BattleRoad";
 import type { GameLayout } from "./GameLayout";
-import { heroAttachedScale, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
 import type { SpriteFrames } from "./SpriteFrames";
 import { HeroStroll } from "./HeroStroll";
 import type { WorldItem } from "./WorldInteraction";
 import { WORLD_ART } from "./config/WorldArtConfig";
 import { WalkAnimation } from "./WalkAnimation";
-import { drawHeroGroundShadow } from "./HeroGroundShadow";
+import { drawHeroGroundShadow, paintActorShadow } from "./HeroGroundShadow";
 
 /** 路线沿村内右侧空地，与智卓的南侧停留点错开。显示尺寸仅影响地图表现。 */
-const WALK = [{ x: 501, y: 860 }, { x: 548, y: 875 }, { x: 516, y: 949 }, { x: 498, y: 977 }] as const;
+const WALK = [{ x: 344, y: 860 }, { x: 404, y: 875 }, { x: 385, y: 949 }, { x: 328, y: 977 }] as const;
 const LOOK = {
     width: 127.5, word: 138, seconds: .76,
-    // 峰值按实战画幅较上一版收小约三分之一；末段收至峰值一半，保持小、大、小的节奏。
-    // 这些值只影响飞行袋身宽高；离手帧的尺寸、直线路径和命中时点沿用原战斗与动作数据。
-    bag: { peakWidth: 115, peakAt: .25, shrinkFrom: .46, shrinkTo: .80, landingScale: .50 }
+    // 普通和加急外卖的飞行峰值放大两成，离手宽度仍跟随手持帧，保留峰值停顿，后半程尽快收至一半给交战区让位。
+    bag: { peakWidth: 138, peakAt: .25, shrinkFrom: .46, shrinkTo: .64, landingScale: .50 }
 } as const;
 /** 定稿预演的加急纸袋放大系数，只用于飞行尺寸，不作用于手持帧。 */
 const EXPRESS_BAG_SCALE = 1.36;
@@ -31,8 +31,8 @@ const EXPRESS_LOOK = { seconds: .58, edgeSeconds: .33, stampSeconds: .17, flashS
 /** 正、背面的骑姿比站姿头小，取同向站姿和骑姿的头宽比。仅用于电动车骑姿。 */
 const RIDE_HEAD_SCALE = { ridingOut: 82 / 75, ridingBack: 91 / 78 } as const;
 const PARKED_STANDING_GAP = (110 - 84) / 168;
-/** 路中空车按旭勇的正面站姿定标，实显车宽约 64。倍率只作用于围绕车胎锚点绘制的空车。 */
-const ROAD_PARKED_BIKE_SCALE = 1.30;
+/** 车胎位置沿用原路中车位的画布倍率，实显空车在原有村内车图基础上放大 30%。调大小时不移动落点。 */
+const ROAD_PARKED_BIKE = { anchorScale: 1.30, displayScale: 1.30 } as const;
 /** 松手原画映射到 LOOK.width 后的纸袋中心与宽度，已扣除提手偏移以对齐掌心。
  * 左向同步镜像右侧原画与飞行纸袋，共用出手尺寸和高度。 */
 const RELEASE = {
@@ -46,6 +46,7 @@ export class DeliveryHeroVisuals {
     readonly body: Laya.Sprite;
     readonly stroll = new HeroStroll(WALK);
     readonly scooter: Laya.Sprite;
+    private readonly parkedShadow: Laya.Sprite;
     private shadow: Laya.Sprite;
     private splash: Laya.Sprite;
     private word: Laya.Sprite;
@@ -67,11 +68,10 @@ export class DeliveryHeroVisuals {
         };
         this.body = create(C.actorId);
         this.body.hitArea = new Laya.Rectangle();
+        this.parkedShadow = create("ParkedBikeShadow");
         this.scooter = create(DELIVERY_SCOOTER_ID);
         this.scooter.hitArea = new Laya.Rectangle();
         this.shadow = create("DeliveryShadow");
-        this.shadow.graphics.drawEllipse(0, 1, 18, 5,
-            "rgba(48,29,31,.38)", null, 0);
         this.bag.name = "DeliveryBagFlight";
         this.bag.visible = this.bag.mouseEnabled = false;
         this.splash = create("DeliveryFoodSplash");
@@ -129,7 +129,7 @@ export class DeliveryHeroVisuals {
             const left = direction === "LEFT";
             const root = `${C.spritePrefix}_${left ? "right" : direction.toLowerCase()}`;
             const at = active ? projectBattlePoint(layout, { x: active.position.x + seatGap, y: active.position.y }) : this.stroll.position(layout);
-            const { frameScale: scale, multiplier, size } = heroBodyAppearance(layout, at.y, foot);
+            const { size } = heroBodyAppearance(layout, at.y, foot);
             const walking = active ? (active.phase === "fighting" || active.phase === "walkingBack") && active.walking
                 : this.stroll.walking;
             const walkFrame = this.walk.frameAt(C.actorId, { ...at, direction, walking }, root + "_walk", bodyWidth, layout, clock);
@@ -137,27 +137,37 @@ export class DeliveryHeroVisuals {
             // 骑行帧固定从正面或背面取图，只有步行和出手的侧面需要翻转。
             const mirror = left && !riding;
             const frame = usesBattlePose ? this.battleFrame(active, root, tick, clock) : walkFrame;
-            this.art.applyFrame(this.body, frame, bodyWidth * scale);
-            this.body.scaleX = mirror ? -multiplier : multiplier;
-            this.body.scaleY = multiplier;
+            applyHeroFrame(this.art, this.body, frame, bodyWidth, size, mirror);
             this.body.pos(at.x, at.y);
             if (strolling) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
-            this.shadow.scaleX = this.shadow.scaleY = bodyWidth * size / LOOK.width;
             drawHeroGroundShadow(this.shadow, this.art, frame, at, bodyWidth * size, mirror);
             depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .02, ground: true },
                 { id: this.body.name, node: this.body, y: at.y });
         } else this.walk.reset();
         const scooterOpacity = this.scooter.alpha = heroGateOpacity(layout, parkedSpot);
-        this.scooter.visible = (strolling || !!parkedSpot) && scooterOpacity > 0;
+        this.parkedShadow.visible = this.scooter.visible = (strolling || !!parkedSpot) && scooterOpacity > 0;
         this.scooter.mouseEnabled = strolling && pickable;
         if (this.scooter.visible) {
-            const spot = parkedSpot ?? C.garage, at = projectBattlePoint(layout, spot);
+            const spot = parkedSpot ?? GARDEN.scooter, at = projectBattlePoint(layout, spot);
             const { frameScale: scale, multiplier } = heroBodyAppearance(layout, at.y, parkedSpot);
             const vehicleWidth = this.art.widthForVisibleHeight(C.spritePrefix + "_down_idle", WORLD_ART.villageActor.standingHeight);
             const roadParking = parkedSpot && battle?.base?.night?.deliveryRoadside === DELIVERY_ROAD_CENTER_PARKING;
-            this.art.applyFrame(this.scooter, "delivery_bike", vehicleWidth * scale * (roadParking ? ROAD_PARKED_BIKE_SCALE : 1));
-            this.scooter.scaleX = this.scooter.scaleY = multiplier;
+            // 同一车图从村内切到战场会沿用已绘制的大小。保持局部画布一致，以节点变换放大，重绘后也不跳变。
+            const frameWidth = vehicleWidth * (roadParking ? heroBodyAppearance(layout, layout.worldY(C.garage.y)).frameScale : scale);
+            this.art.applyFrame(this.scooter, "delivery_bike", frameWidth);
+            const bikeScale = multiplier * (roadParking ? ROAD_PARKED_BIKE.displayScale : 1);
+            this.scooter.scaleX = this.scooter.scaleY = bikeScale;
+            if (roadParking) {
+                // 保留原画面中车胎的落点。旧画布与村内车图的锚点差只用于显示，车影也跟随该落点。
+                const offset = (vehicleWidth * scale * ROAD_PARKED_BIKE.anchorScale / frameWidth - 1) * multiplier;
+                at.x -= this.scooter.pivotX * offset;
+                at.y -= this.scooter.pivotY * offset;
+            }
             this.scooter.pos(at.x, at.y);
+            this.parkedShadow.alpha = scooterOpacity;
+            this.parkedShadow.pos(at.x, at.y);
+            paintActorShadow(this.parkedShadow, this.art, "delivery_bike", this.scooter.width * bikeScale, false);
+            depth.push({ id: this.parkedShadow.name, node: this.parkedShadow, y: at.y - .02, ground: true });
             if (strolling) this.scooter.getGraphicBounds(false, this.scooter.hitArea as Laya.Rectangle);
             // 同一地面线先画停车层，再盖住靠近车的英雄边缘。
             depth.push({ id: this.scooter.name, node: this.scooter, y: this.scooter.y - .01 });

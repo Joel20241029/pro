@@ -6,15 +6,15 @@ import type { AnchoredTip } from "./AnchoredTip";
 import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 import { HERO_NIGHT_WALK_CYCLE_DISTANCE, WORLD_ART } from "./config/WorldArtConfig";
 import type { GameLayout } from "./GameLayout";
-import { heroAttachedScale, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
 import { WalkAnimation } from "./WalkAnimation";
 import type { WorldItem } from "./WorldInteraction";
 
-// 从村委会南侧空地巡走，实际路径仍由村庄导航避开建筑。
-const STROLL = [{ x: 396, y: 963 }, { x: 457, y: 965 }, { x: 436, y: 1008 }, { x: 368, y: 1000 }] as const;
+// 从庭院南侧空地巡走，实际路径仍由村庄导航避开建筑。
+const STROLL = [{ x: 296, y: 963 }, { x: 370, y: 965 }, { x: 355, y: 1008 }, { x: 272, y: 1000 }] as const;
 // 离手位置取调整头身比后第三格的双掌中点，以 240×180 母画布的统一脚点为原点。
 const HAND = { DOWN: { x: 0, y: -60 }, RIGHT: { x: 62, y: -73 }, UP: { x: 0, y: -102 } } as const;
 const ART = {
@@ -23,8 +23,8 @@ const ART = {
     burnFxSeconds: .36, maxFlames: 18, violet: "#955be5", hot: "#dca0ff", pale: "#fff1f9",
     dark: "#301941", orange: "#fc9763"
 } as const;
-// 半径以同一深度的逻辑像素计。离手时容纳在掌间，飞行球芯放大到直径 54。
-const SHADOW_BALL = { palmRadius: 12, flightRadius: 27, growthEnd: .35, tail: 58 } as const;
+// 同一深度下，暗影球飞行半径放大三成，离手时仍贴合掌心。
+const SHADOW_BALL = { palmRadius: 12, flightRadius: 35.1, growthEnd: .35, tail: 58 } as const;
 type BurnEffect = { event: Extract<CombatFeedback, { type: "zhouboBurn" }>; time: number };
 
 export class ZhouboVisuals {
@@ -82,7 +82,7 @@ export class ZhouboVisuals {
             const height = WORLD_ART.heroStandingHeight * (demon ? ART.demonScale : 1);
             const width = this.art.widthForVisibleHeight(base + "_down_idle", height);
             const at = hero ? projectBattlePoint(layout, hero.position) : this.stroll.position(layout);
-            const { frameScale: scale, multiplier, size } = heroBodyAppearance(layout, at.y, hero?.position);
+            const { frameScale: scale, size } = heroBodyAppearance(layout, at.y, hero?.position);
             const direction = hero ? hero.direction : this.stroll.direction;
             const mirror = direction === "LEFT";
             const root = base + "_" + (mirror ? "right" : direction.toLowerCase());
@@ -101,11 +101,8 @@ export class ZhouboVisuals {
                     : clip.contactFrame! + Math.floor((hero.motionTicks - release) * (clip.frameIds.length - clip.contactFrame!) / (finish - release));
                 frame = clip.frameIds[Math.min(index, clip.frameIds.length - 1)];
             }
-            this.art.applyFrame(this.body, frame, width * scale);
-            this.body.scaleX = mirror ? -multiplier : multiplier;
-            this.body.scaleY = multiplier;
+            applyHeroFrame(this.art, this.body, frame, width, size, mirror);
             this.body.pos(at.x, at.y);
-            this.shadow.scale(size, size);
             drawHeroGroundShadow(this.shadow, this.art, frame, at, width * size, mirror);
             this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
             depth.push({ id: this.shadow.name, node: this.shadow, y: at.y - .01, ground: true },

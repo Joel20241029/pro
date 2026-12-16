@@ -276,6 +276,8 @@ if sum(track['bytes'] for track in game521) > 18_000:
 tracks.extend(game521)
 # 已确认的 4.615 秒原创快板母带。32 kbps 单声道走活动音频目录，保留可重建的无损源。
 tracks.append(build('express_kuaiban', master_samples))
+# 吃腰子按接触帧播放短音，两种咬串声交替；卡片揭晓与失败复用现有声音。
+tracks.extend(build(f'bbq_{cue}', short_cue_samples) for cue in ('bite', 'chew', 'flick', 'oops', 'gold', 'wood'))
 report = {'tracks': tracks, 'bytes': sum(track['bytes'] for track in tracks)}
 (root / 'audio/manifest.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
 if args.sync:

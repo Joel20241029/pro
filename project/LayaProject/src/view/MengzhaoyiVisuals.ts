@@ -5,7 +5,7 @@ import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation"
 import { battleActorScale, drawBattleCircle, projectBattlePoint } from "./BattleProjection";
 import { HERO_NIGHT_WALK_CYCLE_DISTANCE, WORLD_ART } from "./config/WorldArtConfig";
 import type { GameLayout } from "./GameLayout";
-import { heroAttachedScale, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
@@ -13,10 +13,11 @@ import { WalkAnimation } from "./WalkAnimation";
 import type { WorldItem } from "./WorldInteraction";
 
 // 明亮草地短巡路，位置和露鞋比例按最终正、右、背整帧取样。出手偏移按 256×240 源画幅标记。
-export const MENGZHAOYI_STROLL = [{ x: 450, y: 930 }, { x: 494, y: 934 }, { x: 492, y: 974 }, { x: 448, y: 972 }] as const;
+export const MENGZHAOYI_STROLL = [{ x: 230, y: 930 }, { x: 288, y: 934 }, { x: 286, y: 974 }, { x: 228, y: 972 }] as const;
 const RELEASE = { DOWN: { x: -46, y: -60 }, RIGHT: { x: 53, y: -59 }, UP: { x: 25, y: -68 } } as const;
-const ART = { sourceWidth: 256, villageStride: 42, eggSize: 24, totemSize: 68, cycle: 1.4,
-    eggHeight: .36, lift: .16, headWaveSize: 24, impactSize: 8 } as const;
+// 飞蛋和图腾射出的鸡头波按小弹体放大五成，图腾本身和范围圈保持原尺寸。
+const ART = { sourceWidth: 256, villageStride: 42, eggSize: 36, totemSize: 68, cycle: 1.4,
+    eggHeight: .36, lift: .16, headWaveSize: 36, impactSize: 8 } as const;
 const ROOSTER_HEAD = [-12, 5, -11, -3, -8, -5, -9, -10, -5, -12, -1, -9, 1, -12, 5, -10, 4, -5,
     8, -4, 12, -1, 7, 2, 7, 7, 1, 10, -6, 8, -12, 5];
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -41,7 +42,6 @@ export class MengzhaoyiVisuals {
         this.body.name = C.actorId;
         this.body.hitArea = new Laya.Rectangle();
         this.shadow.name = "MengzhaoyiShadow";
-        this.shadow.graphics.drawEllipse(0, 1, 18, 5, "rgba(48,29,31,.38)", null, 0);
         this.egg.name = "MengzhaoyiEgg";
         this.totem.name = "MengzhaoyiTotem";
         this.range.name = "MengzhaoyiTotemRange";
@@ -73,7 +73,7 @@ export class MengzhaoyiVisuals {
         const height = WORLD_ART.heroStandingHeight;
         const width = this.art.widthForVisibleHeight(C.portrait, height);
         const at = actor ? projectBattlePoint(layout, actor.position) : this.stroll.position(layout);
-        const { frameScale: scale, multiplier, size } = heroBodyAppearance(layout, at.y, actor?.position);
+        const { size } = heroBodyAppearance(layout, at.y, actor?.position);
         const direction = actor?.direction ?? this.stroll.direction;
         const mirror = direction === "LEFT";
         const root = C.spritePrefix + "_" + (mirror ? "right" : direction.toLowerCase());
@@ -93,11 +93,8 @@ export class MengzhaoyiVisuals {
             const settle = actor.fieldReleaseDelay + (actor.poseTicks - actor.fieldReleaseDelay) * 140 / (140 + 200);
             frame = clip.frameIds[tick < liftEnd ? 0 : tick < actor.fieldReleaseDelay ? 1 : tick < settle ? contact : contact + 1];
         }
-        this.art.applyFrame(this.body, frame, width * scale);
-        this.body.scaleX = mirror ? -multiplier : multiplier;
-        this.body.scaleY = multiplier;
+        applyHeroFrame(this.art, this.body, frame, width, size, mirror);
         this.body.pos(at.x, at.y);
-        this.shadow.scale(size, size);
         drawHeroGroundShadow(this.shadow, this.art, frame, at, width * size, mirror);
         if (day) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
         const depth: WorldItem[] = [

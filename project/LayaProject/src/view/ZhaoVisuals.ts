@@ -4,20 +4,20 @@ import { RULE } from "../config/RuleConfig";
 import type { BattleSimulation, CombatFeedback, Enemy } from "../game/BattleSimulation";
 import { enemyPoint } from "../game/BattleRoad";
 import type { GameLayout } from "./GameLayout";
-import { heroAttachedScale, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroAttachedScale, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
 import type { WorldItem } from "./WorldInteraction";
 import { WORLD_ART } from "./config/WorldArtConfig";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 
-const STOPS = [{ x: 448, y: 926 }, { x: 483, y: 979 }, { x: 419, y: 1001 }, { x: 405, y: 947 }] as const;
+const STOPS = [{ x: 322, y: 926 }, { x: 394, y: 979 }, { x: 315, y: 1001 }, { x: 262, y: 947 }] as const;
 /** 左右轮辐已有四相整帧。战斗光环尺寸只控制画面。 */
 const FX = {
     lift: 57, outletLift: 94, topPadding: 6, rampSeconds: .38, fallSeconds: .33, impactSeconds: .42,
     wheelPhases: 4, legacyCanvasWidth: 153, wheelHubX: 8,
-    // 只缩放飞行中的三道弧线和描边，蓄力、落点和击飞判定使用原尺寸与时钟。
-    flightScale: 1.7,
+    // 飞行中的三道震波弧线和描边放大两成，蓄力和击飞保持原样。
+    flightScale: 2.04,
     purple: "#a171ff", core: "#f4e4ff", dim: "#634ba8", amber: "#ffc079"
 } as const;
 
@@ -57,7 +57,6 @@ export class ZhaoVisuals {
         this.body.name = ZHAO.actorId;
         this.body.hitArea = new Laya.Rectangle();
         this.shadow.name = "HeroShadow:zhaoliang";
-        this.shadow.graphics.drawEllipse(0, 1, 19, 5, "rgba(48,29,31,.38)", null, 0);
         this.effects.name = "ZhaoGravityWave";
         for (const node of [this.shadow, this.body, this.effects]) {
             node.visible = node.mouseEnabled = false;
@@ -90,7 +89,7 @@ export class ZhaoVisuals {
         if (this.body.visible) {
             const pos = active ? active.position : null;
             const at = pos ? projectBattlePoint(layout, pos) : this.stroll.position(layout);
-            const { frameScale: scale, multiplier, size } = heroBodyAppearance(layout, at.y, pos);
+            const { frameScale: scale, size } = heroBodyAppearance(layout, at.y, pos);
             const direction = (active?.direction ?? this.stroll.direction).toLowerCase();
             const side = direction === "left" || direction === "right";
             const moving = active ? active.phase === "ridingOut" || active.phase === "ridingBack" || active.walking
@@ -111,10 +110,7 @@ export class ZhaoVisuals {
                     g.drawCircle(hubX, y, 2 + 2 * progress, FX.core);
                 }
             }
-            this.art.applyFrame(this.body, frame, width * scale);
-            this.shadow.scale(size, size);
-            this.body.scaleX = mirror ? -multiplier : multiplier;
-            this.body.scaleY = multiplier;
+            applyHeroFrame(this.art, this.body, frame, width, size, mirror);
             this.body.pos(at.x, at.y);
             drawHeroGroundShadow(this.shadow, this.art, frame, at, width * size, mirror);
             if (strolling) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);

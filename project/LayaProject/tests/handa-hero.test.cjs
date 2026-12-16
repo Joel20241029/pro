@@ -1,3 +1,4 @@
+const shadowTexture = require('./shadow-texture.cjs');
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const read = name => require(`${process.env.DAIDAI_TEST_BUILD}/${name}.js`);
@@ -178,7 +179,7 @@ test('五个分身同处展开且补位稳定，跨步后的真实近战命中�
     global.Laya = {
         Rectangle: class {},
         Sprite: class {
-            graphics = { clear() {}, drawLine() {} };
+            graphics = { drawTriangles() { return {}; }, drawTexture() {}, clear() {}, drawLine() {} };
             pos(x, y) { Object.assign(this, { x, y }); }
             scale(x, y) { Object.assign(this, { scaleX: x, scaleY: y }); }
         }
@@ -189,9 +190,9 @@ test('五个分身同处展开且补位稳定，跨步后的真实近战命中�
         { width:88, height:32, top:24, bottom:56, left:292, right:380 }).forBattlePerspective(true);
     const art = {
         ready: () => true,
-        widthForVisibleHeight: () => 144,
+        get: shadowTexture, widthForVisibleHeight: () => 144,
         applyFrame(node, frame) { node.frame = frame; },
-        contentBounds: () => ({ pivot:{x:72,y:133}, sourceSize:{w:144,h:144}, groundContact:{x:72,y:133} })
+        contentBounds: () => ({ rect:{w:96}, pivot:{x:72,y:133}, sourceSize:{w:144,h:144}, groundContact:{x:72,y:133} })
     };
     const view = new HandaVisuals({ addChild() {} }, art);
     const actor = new HandaSortie(130, false, road, 42, 2.4);

@@ -8,11 +8,11 @@ import { clearVillageGuides } from "./VillageGuides";
 /** 微信实现将读异常向外抛出；null 只能表示 keys 列表确认键不存在。 */
 export interface StoragePort { read(key: string): string | null; write(key: string, value: string): void; remove?(key: string): void; }
 const KEYS = ["daidai_village.save.a", "daidai_village.save.b"];
-// 第六版移除家谱和历史回执，要求当前的村庄与战斗快照。旧封套使用确认重开流程。
-const SCHEMA_VERSION = 6;
+// 第七版精简商品及战斗快照。启动时校验旧封套后直接重开，不读取旧村庄内容。
+const SCHEMA_VERSION = 7;
 /** 普通进度轮换单槽；纯净开局的标记让启动时可补齐同一份双槽候选。 */
 type CommitType = "NORMAL" | "CLEAN_START";
-/** RESET 是异版/坏档的显式覆盖流程，仍拒绝跨异版槽自动续写。 */
+/** RESET 将同一份新村写入双槽，不续写异版进度。 */
 export type SaveMode = CommitType | "RESET";
 interface Envelope { schemaVersion: number; configVersion: number; revision: number; commitId: string; commitType: CommitType; villageId?: string; backpackChange?: BackpackChange; payload: unknown; checksum: string; }
 export function canonical(v: unknown): string {
@@ -29,18 +29,20 @@ export function crc32(value: string): string {
     return ((crc ^ 0xffffffff) >>> 0).toString(16).padStart(8, "0");
 }
 type ValidSlot = { kind: "valid"; data: Envelope; state: GameState };
-type Slot = { kind: "missing" } | ValidSlot | { kind: "corrupt" | "version" };
+type Slot = { kind: "missing" } | ValidSlot | { kind: "corrupt" | "version" | "obsolete" };
 function decode(raw: string | null): Slot {
     if (raw === null) return { kind: "missing" };
     try {
         const e: Envelope = JSON.parse(raw);
         if (!e || !Number.isSafeInteger(e.schemaVersion) || !Number.isSafeInteger(e.configVersion)) return { kind: "corrupt" };
+        const { checksum, ...body } = e;
+        if (typeof checksum !== "string" || crc32(canonical(body)) !== checksum || !Number.isSafeInteger(e.revision) || e.revision < 1 || typeof e.commitId !== "string" || !e.commitId.length) return { kind: "corrupt" };
+        if (e.schemaVersion > 0 && e.schemaVersion < SCHEMA_VERSION && e.configVersion > 0 && e.configVersion <= CONFIG_VERSION)
+            return { kind: "obsolete" };
         if (e.schemaVersion !== SCHEMA_VERSION || e.configVersion !== CONFIG_VERSION) return { kind: "version" };
         if (e.commitType !== "NORMAL" && e.commitType !== "CLEAN_START") return { kind: "corrupt" };
         if (e.backpackChange !== undefined && (e.commitType !== "NORMAL" || !validBackpackChange(e.backpackChange))) return { kind: "corrupt" };
         if (e.villageId !== undefined && (typeof e.villageId !== "string" || !e.villageId.length)) return { kind: "corrupt" };
-        const { checksum, ...body } = e;
-        if (typeof checksum !== "string" || crc32(canonical(body)) !== checksum || !Number.isSafeInteger(e.revision) || e.revision < 1 || typeof e.commitId !== "string" || !e.commitId.length) return { kind: "corrupt" };
         const state = e.payload as GameState;
         // 封套验证通过后，已学战技属于现有目录才可按当前规则读取。退役战技明确走版本重开流程。
         if (Array.isArray(state?.tactics?.learned) && state.tactics.learned.every(id => typeof id === "string") &&
@@ -56,7 +58,7 @@ function decode(raw: string | null): Slot {
 /** 补写结果对应已重建的 pending，双槽核对成功前不发布其状态。 */
 export type LoadResult = { kind: "new" | "complete-clean-start" | "complete-backpack-change" } |
     { kind: "ready"; state: GameState } | { kind: "recover"; state: GameState } |
-    { kind: "incompatible"; reason: string } | { kind: "blocked"; reason: string; canReset: boolean };
+    { kind: "incompatible"; reason: string; obsolete?: boolean } | { kind: "blocked"; reason: string; canReset: boolean };
 interface Pending { raw: string; state: GameState; revision: number; target: number; baseline: (string | null)[]; mode: SaveMode; villageId: string | null; opening: boolean; backpack?: { change: BackpackChange; operation: string }; }
 export class SaveStore {
     private baseline: (string | null)[] = []; private revision = 0; private active = -1;
@@ -67,7 +69,11 @@ export class SaveStore {
     inspect(): LoadResult {
         this.baseline = KEYS.map(k => this.port.read(k));
         const slots = this.baseline.map(decode);
-        if (slots.some(s => s.kind === "version")) return { kind: "incompatible", reason: "旧进度来自其他版本，当前版本无法读取。\n确认前保留旧进度，重开后替换旧进度。" };
+        // 仅完整旧档自动重开。上次重开中途退出时，沿用下方的双槽补写，避免再生成一个村庄。
+        const older = slots.some(s => s.kind === "obsolete");
+        const interrupted = older && slots.some(s => s.kind === "valid" && s.data.commitType === "CLEAN_START" && s.data.revision === 1);
+        if (slots.some(s => s.kind === "version") || older && !interrupted) return { kind: "incompatible",
+            obsolete: older && slots.every(s => s.kind === "obsolete" || s.kind === "missing"), reason: "旧进度来自其他版本，当前版本无法读取。\n确认前保留旧进度，重开后替换旧进度。" };
         const valid = slots.map((s, i) => ({ s, i })).filter(v => v.s.kind === "valid") as { s: ValidSlot; i: number }[];
         if (!valid.length) {
             if (slots.every(s => s.kind === "missing")) { this.revision = 0; this.active = -1; this.owner = null; return { kind: "new" }; }
@@ -85,14 +91,14 @@ export class SaveStore {
             return { kind: "complete-backpack-change" };
         }
         if (data.commitType === "CLEAN_START" && this.baseline[0] !== this.baseline[1]) {
-            // 异版与同 revision 冲突已拒绝。保留原始候选字节，只补低 revision、空槽或坏槽。
+            // 保留原始候选字节，补齐另一个槽。
             this.pending = { raw: this.baseline[i]!, state, revision: data.revision, target: i, baseline: this.baseline.slice(),
                 mode: "CLEAN_START", villageId: this.owner, opening: this.owner !== null };
             return { kind: "complete-clean-start" };
         }
         return { kind: slots.some(s => s.kind === "corrupt") ? "recover" : "ready", state };
     }
-    /** RESET 仅由玩家确认放弃异版或损坏进度后传入；同一候选替换双槽，不做旧档迁移。 */
+    /** RESET 用于完整旧版重开或玩家确认放弃进度；同一候选替换双槽，不做旧档迁移。 */
     prepare(state: GameState, mode: SaveMode = "NORMAL", opening = mode !== "NORMAL", backpackChange?: BackpackChange) {
         if (this.pending) throw new Error("请先核对待保存的进度");
         validateCurrentSave(state);
@@ -105,8 +111,9 @@ export class SaveStore {
         const body = { schemaVersion: SCHEMA_VERSION, configVersion: CONFIG_VERSION, revision, commitId,
             commitType: mode === "NORMAL" ? "NORMAL" : "CLEAN_START", ...(villageId === null ? {} : { villageId }),
             ...(backpackChange ? { backpackChange } : {}), payload: state };
-        // 混合版本先替换当前/损坏/空槽，异版槽最后写；中途退出仍会提示确认，不会复活旧村。
-        const target = mode === "RESET" ? (decode(this.baseline[0]).kind === "version" && decode(this.baseline[1]).kind !== "version" ? 1 : 0) : this.active === 0 ? 1 : 0;
+        // 混合版本先替换当前/损坏/空槽，异版槽最后写。
+        const foreign = (raw: string | null) => ["version", "obsolete"].includes(decode(raw).kind);
+        const target = mode === "RESET" ? (foreign(this.baseline[0]) && !foreign(this.baseline[1]) ? 1 : 0) : this.active === 0 ? 1 : 0;
         this.pending = { raw: canonical({ ...body, checksum: crc32(canonical(body)) }), state, revision, target, baseline: this.baseline.slice(), mode, villageId, opening,
             ...(backpackChange ? { backpack: { change: backpackChange, operation: commitId } } : {}) };
     }

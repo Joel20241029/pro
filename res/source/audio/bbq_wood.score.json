@@ -1,0 +1,17 @@
+{
+  "title": "有钱就得吃腰子 · 倒数木梆",
+  "sampleRate": 22050,
+  "durationSeconds": 0.146,
+  "mp3Bitrate": "40k",
+  "synthesis": {
+    "seed": 1356,
+    "peak": 0.76,
+    "notes": [
+      {"voice": "snap", "at": 0, "length": 0.022, "fromHz": 1920, "toHz": 980, "gain": 0.29, "decay": 3.1},
+      {"voice": "bell", "at": 0, "length": 0.117, "fromHz": 762, "toHz": 741, "gain": 0.74, "decay": 3},
+      {"voice": "bell", "at": 0.001, "length": 0.081, "fromHz": 1430, "toHz": 1400, "gain": 0.39, "decay": 3.1},
+      {"voice": "bubble", "at": 0.001, "length": 0.14, "fromHz": 379, "toHz": 330, "gain": 0.67, "decay": 3.6}
+    ]
+  },
+  "bundle": "activity"
+}

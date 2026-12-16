@@ -102,9 +102,9 @@ test('special intro holds live inputs, respects pause and keeps the same plan ac
     assert.equal(game.state.phase,'DAY');assert.deepEqual(game.state.wave,wave);
 });
 
-test('special victory bonus ignores dice and stars, records gap on victory, never pays on defeat',()=>{
+test('special victory bonus ignores stars, records gap on victory, never pays on defeat',()=>{
     for(const [id,pct] of [['LIGHTS',20],['HOLD',30],['TWINS',50],['RICH',100]]) {
-        const s=village(id);s.rewardDie=6;applyCommand(s,{type:'NIGHT'});
+        const s=village(id);applyCommand(s,{type:'NIGHT'});
         const raw=WIN_REWARD.base+WIN_REWARD.perWave*s.completed;
         const r=nightVictoryReward(s,s.gate,raw*2);
         assert.equal(r.special,Math.floor(raw*pct/100));

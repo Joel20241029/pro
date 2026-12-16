@@ -1,3 +1,4 @@
+import { AIRDROP } from "../config/AirdropConfig";
 import { LIANG_ESSENCE } from "../config/ShopConfig";
 import { CARD_DRAW } from "../config/CardDrawConfig";
 import { BOSS_INTERVAL_NIGHTS } from "../config/EnemyConfig";
@@ -38,8 +39,8 @@ export const GUIDE_CHAPTERS: ReadonlyArray<{ title: string; sections: readonly G
                 stars, label: `城门耐久 ${minGatePercent ? `≥ ${minGatePercent}%` : `< ${NIGHT_VICTORY_GRADES[i - 1].minGatePercent}%`} · 奖励 ×${multiplier}`
             })) },
         { title: "战斗杂物", body: "战斗里击败怪物会掉下杂物，落地后自动飞入本场背包。守住这一波才正式入库。回村打开背包的「杂物」页，可以逐件出售或一键出售。" },
-        { title: LAOHU521.title, body: `守住第 ${LAOHU521.unlockWaves} 波后，可点村庄地图右侧的「521」打开。当天领完村礼后也会自动打开一次。点击鼠标开机，三只滚轮一起启动。中间三个图案相同才中奖，奖励自动到账。二百三连另有 ${LAOHU521.bonus.chance}% 概率获得 ${LAOHU521.bonus.count} 张二百卡。余额足够可继续玩。`,
-            coinDetails: [`开机 · ${LAOHU521.price}`,
+        { title: LAOHU521.title, body: `守住第 ${LAOHU521.unlockWaves} 波后，可点村庄地图右侧的「521」打开。当天领完村礼后也会自动打开一次。点击鼠标开机，停稳后只看中间一排。恰好两个相同就返还，首尾相同也算。三个相同只领三连奖励。二百三连另有 ${LAOHU521.bonus.chance}% 概率获得 ${LAOHU521.bonus.count} 张二百卡。奖励自动到账，余额足够可继续玩。`,
+            coinDetails: [`开机 · ${LAOHU521.price}`, `两个相同返还 · ${LAOHU521.reward.pair}`,
                 `普通三连 · ${LAOHU521.reward.triple}`, `二百三连 · ${LAOHU521.reward.jackpot}`] },
         { title: CHICKEN_STREAK.title, body: `守住第 ${CHICKEN_STREAK.unlockWaves} 波后免费报名。达成连胜目标后领取终点宝箱，另有 ${CHICKEN_STREAK.bonus.chance}% 概率获得 ${CHICKEN_STREAK.bonus.count} 张孟昭易卡。` },
         { title: "每日任务", body: `守住 ${DAILY_TASKS.winsToUnlock} 波后，点右侧「任务」查看进度。每天最多 ${DAILY_TASKS.limit} 项，备战时领取道具到背包。跨日未领的奖励会失效。` },
@@ -50,7 +51,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<{ title: string; sections: readonly G
     ] },
     { title: "村民", sections: [
         { title: "来了就干活，也能自己调岗", body: "在村民名册点「安排」，可调整电子厂岗位和驻塔安排。自然空岗会自动补人，主动撤掉的岗位会留空，直到你手动补上。" },
-        { title: "在村里能看到谁", body: "地图上最多同时出现五名未退休的成年村民，孩子和老人另算。员工平时在电子厂工作。有人走进工厂后，下一名待工村民会从民居走出来。" },
+        { title: "在村里能看到谁", body: "地图上最多同时出现五名未退休的成年村民，孩子和老人另算。白天英雄和成年村民会出城走走。工人也会轮流从电子厂出来，外出期间照常生产。" },
         { title: "经营时工作，防守时驻塔", body: "已建塔会自动补人。点塔上的「安排驻守」，可派任在村、未退休的成年人，工厂岗位照常。选其他塔的驻守者会换防。" },
         { title: "“距退休”是什么意思", body: `普通新成人可劳作 ${RULE.adultNights} 天，精英、英雄、传说分别可劳作 ${VILLAGER_QUALITY.ELITE.adultNights}、${VILLAGER_QUALITY.HERO.adultNights}、${VILLAGER_QUALITY.LEGENDARY.adultNights} 天。每成功守住一波，剩余时间减少一天，失败或退出不减。开村人的年龄不同，所以有人较早退休。剩余时间不会因休息增加；要提前养育孩子、接纳旅人接班。` },
         { title: "退休后仍是村里的一员", body: `劳作时间用完会变成老人，退出工作和驻塔，不能再成家或生育。普通老人养老 ${RULE.elderNights} 天，精英、英雄、传说分别 ${VILLAGER_QUALITY.ELITE.elderNights}、${VILLAGER_QUALITY.HERO.elderNights}、${VILLAGER_QUALITY.LEGENDARY.elderNights} 天。养老期间仍占住房，寿终后腾出人口名额。` },
@@ -66,10 +67,10 @@ export const GUIDE_CHAPTERS: ReadonlyArray<{ title: string; sections: readonly G
         { title: "男女与代际接班", body: "出生性别会温和偏向村里较少的一方，仍有随机性，不按一男一女固定轮换。留出住房，分批迎接孩子；结合旅人接纳，避免同一批成年人同时退休后缺少接班人。" }
     ] },
     { title: "建设", sections: [
-        { title: "扩建民居", body: `每级扩建增加 1 个住房名额，村里最多可容纳 ${RULE.populationCap} 人。孩子和老人也占住房。` },
+        { title: "扩建民居", body: `在「建设」中扩建民居，每级增加 1 个住房名额，村里最多可容纳 ${RULE.populationCap} 人。孩子和老人也占住房。` },
         { title: "升级电子厂", body: "升级增加工厂岗位。每两级提高每个在岗村民的贡献，守村成功后一起结算。" },
         { title: PATROL.spin.name, body: `首抽学会后自动启用，不占战技槽。点底部「淡紫儿」查看属性。训练从 ${PATROL.startLevel} 级开始，花尔币升级可提高伤害、缩短就绪间隔。同名卡升星可提高砸地伤害。两人就位后按住任一人向下拉，瞄准后松手发射。` },
-        { title: "英雄名册", body: `点右下角「英雄」或地图上的文明里村委会打开名册，也可在名册跳转到商城抽卡。拿到英雄卡后可以查看头像和合成进度。首次合成会解锁英雄资料和高清立绘。合成后的英雄可以上阵和升星，每场最多上阵 ${HERO_TEAM.limit} 位。` },
+        { title: "英雄名册", body: `点右下角「英雄」打开名册，可跳转到商城抽卡。集卡时可查看头像和合成进度。首次合成解锁英雄资料和高清立绘，之后可以上阵和升星。每场最多上阵 ${HERO_TEAM.limit} 位。有些英雄开大招会自动花钱，上阵前可查看花费。` },
         { title: "商城抽卡", body: "英雄卡、淡紫儿技能卡和战技卡统一在商城购买。首抽一次获得三类开局卡片，普通抽卡支持单抽、五连和十连，已有彩蛋券可抵扣普通抽卡。", coinDetails: [`单抽 ${CARD_DRAW.price}`] },
         { title: "英雄寿命与传承", body: `每守住一波，在世英雄的寿命各减少一天。英雄寿终后，可以用同名卡合成下一代。背包里的靓哥的精华可给在世英雄随机延寿 ${LIANG_ESSENCE.minNights}–${LIANG_ESSENCE.maxNights} 天，英雄可反复使用，成年村民每代每人最多用 ${LIANG_ESSENCE.maxUses} 次。` },
         { title: "城门加固与修复", body: `加固提高城门耐久上限，并补上本次增加的耐久，原有损伤仍保留。修复针对受损城门，每次基础恢复上限的 ${Math.round(GROWTH.repairFraction * 100)}%，最多恢复到满。城门完好时无需修复。背包中的修门工具也能补一格城门耐久。` },
@@ -78,6 +79,8 @@ export const GUIDE_CHAPTERS: ReadonlyArray<{ title: string; sections: readonly G
     ] },
     { title: "守村", sections: [
         { title: "守住城门就是胜利", body: "有人驻守的塔会自动攻击射程内敌人。敌人到达城门会造成伤害并离场；清完本波全部敌人且城门仍有耐久，就算守住一波。城门耐久归零则失败，这一波不计入纪录，也不推进年龄。" },
+        { title: "老六空投", body: `守住第 ${AIRDROP.unlockWaves} 波后，带英雄守村时会有空投。开战 ${AIRDROP.first} 秒后老六首次飞入，之后每隔 ${AIRDROP.gapMin}～${AIRDROP.gapMax} 秒再来。落地前点降落伞或宝箱，所有出战英雄和召唤物共享加成。金伞必出全村狂暴。` },
+        { title: "空投补给", body: AIRDROP.supplies.map(item => `${item.name} · ${item.tip}，持续 ${item.seconds} 秒（${item.weight}%）`).join("。") + "。" },
         { title: "七种弹药各有所长", body: `${TOWER_AMMO.ARROW.name}：单体快攻，适合快速点杀。${TOWER_AMMO.STONE.name}：命中时溅射周围敌人，适合清理成群来敌。${TOWER_AMMO.SLOW.name}：伤害较低，拖慢落点附近的敌人。春笋弹沿弹道贯穿前后排成一线的敌人，单发最多 3 只。豌豆弹有 20% 概率连续射出 3 枚。弹种附伤按每枚结算，樱桃、秋葵、豌豆 +${TOWER_AMMO_HIT_BONUS.damage.ARROW}，核桃、春笋 +${TOWER_AMMO_HIT_BONUS.damage.STONE}。` },
         { title: "爆米花弹", body: `每发直击附伤 +${TOWER_AMMO_HIT_BONUS.damage.POPCORN}，一只怪只挂一粒玉米。挂上后 ${POPCORN.seconds} 秒内再被任意塔直接打中 ${POPCORN.hits} 次，或提前被击倒，就会爆花。过时脱落。爆花飞向 ${POPCORN.radius} 范围内最近的 ${POPCORN.targets} 只其他怪，各造成首击伤害的 ${POPCORN.damageShare * 100}%。附近没怪就回击存活的原目标一次。溅射和弹花不加热，弹花不会连锁。` },
         { title: "杨桃轮", body: `杨桃弹命中有 ${STARFRUIT_WHEEL.chance}% 概率落下一枚杨桃轮，原地旋转 ${STARFRUIT_WHEEL.pulseSeconds * STARFRUIT_WHEEL.pulses} 秒，每 ${STARFRUIT_WHEEL.pulseSeconds} 秒攻击附近怪物。全村同时最多 ${STARFRUIT_WHEEL.maxActive} 个，转完空出位置后可再次触发。` },
@@ -97,7 +100,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<{ title: string; sections: readonly G
         { tactic: GROUP_CHAT_TACTIC, title: tacticDefinition(GROUP_CHAT_TACTIC).name, body: `随机选 ${GROUP_CHAT.minGroup}～${GROUP_CHAT.maxGroup} 只怪，只有 ${GROUP_CHAT.minReady}～${GROUP_CHAT.minGroup - 1} 只时全部入群。头顶出现绿色链环，退场后不补人。每 ${GROUP_CHAT.intervalSeconds} 秒合计其他群员挨打掉的血，小怪额外扣其中的 ${GROUP_CHAT.ordinaryPercent}%，首领扣 ${GROUP_CHAT.bossPercent}%。共享伤害不再转发。共 ${GROUP_CHAT.rounds} 轮，冷却 ${GROUP_CHAT.cooldownSeconds} 秒。` },
         { title: "守村、暂停与换人", body: "守村以固定节奏进行。装备的战技在下方，倒计时显示当前节奏下还剩几秒。按住淡紫儿瞄准时战场放慢，松手恢复。点守村底栏右上角的“暂停”可以休息，再点“继续”即可恢复。打开面板也会临时暂停。防守时换人会保留防塔攻击冷却和本场战技次数。" },
         { title: "防塔无人驻守", body: "无人驻守的塔不会开火。战前准备会提示空塔。点塔的「安排驻守」，到村民名册选一位在村的成年村民。" },
-        { title: "今晚有点怪", body: "第8波起可能遇到特殊守村。两次特殊波至少相差4波，首领夜照常。点击开始守村查看本场规则、建议和追加奖励。开场文字收起后才出怪。特殊追加按原始基础奖励计算，星级与骰子不再加成。钱袋以实际收集为准，守住后领取。" },
+        { title: "今晚有点怪", body: "第8波起可能遇到特殊守村。两次特殊波至少相差4波，首领夜照常。点击开始守村查看本场规则、建议和追加奖励。开场文字收起后才出怪。特殊追加按原始基础奖励计算，不受星级影响。钱袋以实际收集为准，守住后领取。" },
         { title: "持续守村", body: "普通守村中，同种来敌的血量随波次增长，移速和撞门伤害固定。特殊守村按当晚的规则变化。" }
     ] }
 ];

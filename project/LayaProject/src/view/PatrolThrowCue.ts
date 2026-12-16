@@ -7,8 +7,7 @@ import { patrolArc } from "../game/PatrolSpin";
 import type { GameLayout } from "./GameLayout";
 import type { SpriteFrames } from "./SpriteFrames";
 import { HUD } from "./config/HudConfig";
-import { C } from "./UiTheme";
-import { drawLandingDust, LANDING_DUST_SECONDS } from "./LandingDust";
+import { LandingDust, LANDING_DUST_SECONDS } from "./LandingDust";
 
 // 矮寨门横梁距门脚约 53 逻辑像素，炮身转轴、射击起点和起手区均以这里为准。
 export const RAPID_ROOF_LIFT = 53;
@@ -41,7 +40,7 @@ const LOOK = { dragThreshold: 12, arrowGap: 43, arrowMin: 66, arrowGrowth: 130,
     dustCount: 10, cueSeconds: LANDING_DUST_SECONDS, wordWidth: 173, hitWordScale: .66 } as const;
 const bound = (value: number) => Math.max(0, Math.min(1, value));
 
-/** 两种打法共用实心黄箭头。旋甩变化力度，机关枪使用固定箭身。 */
+/** 淡紫儿连发保留实心黄箭头。 */
 export function drawPatrolAimArrow(g: Laya.Graphics, x: number, y: number, ux: number, uy: number, power: number, scale = 1) {
     const gap = LOOK.arrowGap, tip = gap + LOOK.arrowMin + power * LOOK.arrowGrowth;
     const neck = tip - (32 + 20 * power), head = 28 + 18 * power, shaft = 9 + 6 * power;
@@ -93,7 +92,12 @@ export function patrolPull(press: RoadPoint, touch: RoadPoint, center: RoadPoint
 /** 旋甩从待命村民起手，机关枪从炮架及屏幕下方空白区起手。 */
 export class PatrolThrowCue {
     private aim = new Laya.Sprite();
-    private dust = new Laya.Sprite();
+    private readonly dust = new LandingDust(this.art);
+    private readonly mudAim = new Laya.Sprite();
+    private readonly mudClip = new Laya.Rectangle();
+    private readonly mudRing = new Laya.Sprite();
+    private readonly swirl = new Laya.Sprite();
+    private readonly sketchArrow = new Laya.Sprite();
     private touchRegion = new Laya.Rectangle();
     private rapidRearRegion = new Laya.Rectangle();
     private readonly hitArea: Laya.IHitArea = {
@@ -124,13 +128,21 @@ export class PatrolThrowCue {
 
     constructor(private world: Laya.Sprite, private game: GameSession, private art: SpriteFrames) {
         // 尘冠在所有角色后方；低矮土浪单独绘在瞄准层，密集怪群中也能看见着地的一瞬。
-        this.dust.name = "PatrolLandingDust";
-        this.dust.zIndex = -1;
-        this.dust.mouseEnabled = this.dust.visible = false;
-        this.world.addChild(this.dust);
+        this.dust.back.name = "PatrolLandingDust";
+        this.dust.front.name = "PatrolLandingDustFront";
+        this.dust.back.zIndex = -1;
+        this.world.addChild(this.dust.back);
+        this.aim.addChild(this.dust.front);
         this.aim.name = "PatrolThrowCue";
         this.aim.mouseEnabled = false;
         this.aim.hitArea = this.hitArea;
+        this.mudAim.name = "PatrolMudAim";
+        this.mudAim.visible = this.mudAim.mouseEnabled = false;
+        this.aim.addChild(this.mudAim);
+        for (const piece of [this.mudRing, this.swirl, this.sketchArrow]) {
+            piece.mouseEnabled = false;
+            this.mudAim.addChild(piece);
+        }
         this.world.addChild(this.aim);
         // 与 HUD 同属画面根节点，起手区优先于地图上的建筑和村民。
         this.aim.zIndex = 4;
@@ -235,12 +247,13 @@ export class PatrolThrowCue {
     get aimHorizontal() { return this.preview?.ux; }
     get orbitAngle() { return this.preview ? this.angle : null; }
 
-    dispose() { this.cancel(); this.aim.destroy(true); this.dust.destroy(); }
+    dispose() { this.cancel(); this.aim.destroy(true); this.dust.back.destroy(); }
 
     cancel() {
         if (!this.press) return;
         Laya.InputManager.cancelClick(this.press.id);
         this.press = this.preview = null;
+        this.mudAim.visible = false;
         if (this.rapidAim) this.game.stopPatrolRapid();
         this.rapidAim = null;
         this.game.setPatrolAiming(false);
@@ -272,7 +285,6 @@ export class PatrolThrowCue {
         const top = Math.min(a.y, b.y), bottom = Math.max(a.y, b.y);
         this.touchRegion.setTo(left - LOOK.hitPaddingX, top - LOOK.hitAbove,
             right - left + 2 * LOOK.hitPaddingX, bottom - top + LOOK.hitAbove + LOOK.hitBelow);
-        return { left, right, bottom };
     }
 
     update(layout: GameLayout, battle: BattleSimulation | null, events: CombatFeedback[], time: number, blocked: boolean, booth?: RoadPoint) {
@@ -286,6 +298,7 @@ export class PatrolThrowCue {
         }
         if (battle !== this.battle) {
             this.battle = battle; this.impact = null; this.cancel();
+            this.mudRing.texture = this.swirl.texture = this.sketchArrow.texture = null;
             for (const word of this.rapidWords) word.node.visible = false;
         }
         for (const event of events) {
@@ -310,8 +323,8 @@ export class PatrolThrowCue {
         }
         const spin = battle?.patrol?.spin, rapid = battle?.patrol?.rapid;
         const obscured = battle && !battle.outcome && battle.stumpMud?.at(battle.tick - 1);
-        // 只换绘制深度；起手热区和持续拖拽仍由原节点捕获。
-        this.aim.zIndex = rapid || obscured ? 2 : 4;
+        // 泥圈与虚线从 HUD 下方经过，弱拉时不遮耐久。起手热区和持续拖拽仍由原节点捕获。
+        this.aim.zIndex = rapid || obscured ? 2 : spin?.countdownEntry ? 2.75 : 4;
         const enabled = !blocked && (rapid ? this.game.patrolRapidReady : this.game.patrolDragReady);
         if (rapid && enabled) this.placeRapidHitRegion(layout);
         if (!enabled || (this.press && !this.game.patrolAiming)) this.cancel();
@@ -334,31 +347,61 @@ export class PatrolThrowCue {
             node.pos(Math.max(w, Math.min(PATROL.spin.map.width - w, battleScreenX(layout, word.at.x, word.at.y) + word.side * (18 + 12 * t))),
                 Math.max(layout.mapTop + h, Math.min(layout.footerTop - h, layout.worldY(word.at.y) - 22 - 26 * t)));
         }
+        this.mudAim.visible = !!(enabled && spin && this.preview);
         if ((enabled || this.press) && spin) {
             const center = projectBattlePoint(layout, spin.center), { y } = center, radius = PATROL.spin.shoulder;
-            const { left, right, bottom } = this.placeHitRegion(layout, spin.actors,
+            this.placeHitRegion(layout, spin.actors,
                 spin.countdownEntry && !spin.solo ? PATROL_WAITING_SPREAD : 0);
             if (this.preview) {
                 const { power, ux, uy } = this.preview;
-                g.save();
-                g.clipRect(0, layout.mapTop, PATROL.spin.map.width, layout.footerTop - layout.mapTop);
-                // 准星固定为屏幕正圆，圆心随实际落点投影。
-                drawBattleCircle(g, layout, this.landingTarget()!, spin.radius, "rgba(255,175,100,.21)", "#ffedb0", 4);
-                g.restore();
                 this.angle -= (battle!.tick - this.orbitStarted) * (.23 + power * .24);
                 this.orbitStarted = battle!.tick;
-                drawPatrolAimArrow(g, center.x, y - 14, ux, uy, power);
-                g.drawEllipse(center.x, y + 2, radius + 4, 17, null, "rgba(255,229,178,.73)", 3);
+                // 泥圈原稿为 296 方画布，笔迹中线半径 114。只按命中半径缩放，不跟随怪物透视。
+                const at = projectBattlePoint(layout, this.landingTarget()!);
+                const top = layout.mapTop, ringY = at.y - top;
+                this.mudAim.pos(0, top);
+                this.mudClip.setTo(0, 0, PATROL.spin.map.width, layout.footerTop - top);
+                this.mudAim.scrollRect = this.mudClip;
+                if (!this.mudRing.texture) {
+                    this.art.applyFrame(this.mudRing, "fx_spin_mud_ring", spin.radius * 296 / 114);
+                    this.art.applyFrame(this.swirl, "fx_spin_mud_swirl", 48);
+                    this.art.applyFrame(this.sketchArrow, "fx_spin_mud_arrow", 34);
+                }
+                // 读取双人旋转角，外圈慢转，中心转得更快。两者均不改变松手时的抛射角。
+                const turn = this.angle * .12;
+                this.mudRing.pos(at.x, ringY).rotation = turn * 180 / Math.PI;
+                this.swirl.pos(at.x, ringY).rotation = this.mudRing.rotation * 2.5;
+                // 箭头沿人物外缘指向落点。向上留出后排头顶，反向瞄准时让出脚下的文字。
+                const reach = 130 + power * 2;
+                this.sketchArrow.pos(center.x + ux * reach, y - top - 4 + uy * (uy < 0 ? reach : 10));
+                this.sketchArrow.rotation = (Math.atan2(uy, ux) - .06) * 180 / Math.PI + 90;
+                const ink = this.mudAim.graphics;
+                ink.clear();
+                // 粉笔短划留出城门耐久和落点范围。笔触偏移固定，拖动时不闪烁。
+                const stop = Math.hypot(at.x - center.x, at.y - y) - spin.radius - 30;
+                for (let d = 160; d < stop; d += 32) {
+                    const py = y - 4 + uy * d;
+                    if (Math.abs(py - layout.gateY + 34) < 83) continue;
+                    const px = center.x + ux * d + 2 * Math.sin(d), lineY = py - top;
+                    ink.drawLine(px - 6 * ux, lineY - 6 * uy, px + 6 * ux, lineY + 6 * uy, "rgba(117,62,24,.65)", 6);
+                    ink.drawLine(px - 6 * ux, lineY - 6 * uy, px + 6 * ux, lineY + 6 * uy, "#fff3c3", 3.5);
+                }
+                // 两撮泥点错开甩出，随距离缩小。只消费表现角度，不占用战斗随机数。
+                for (const angle of [turn, turn - 2.5]) {
+                    const t = -angle % 1;
+                    const distance = spin.radius * (1.06 + .33 * t);
+                    const dx = at.x + distance * Math.cos(angle), dy = ringY + distance * Math.sin(angle);
+                    ink.drawCircle(dx, dy, 4 * (1 - t), "#a75327", "#763816", 1 - t);
+                    ink.drawCircle(dx - 6, dy - 5, 2.5 * (1 - t), "#ce7937");
+                }
+                // 两侧短笔触跟随旋转快慢，避开中间的鞋底与发射箭头。
+                for (const side of [-1, 1]) {
+                    const x = center.x + side * (radius + 35 + 4 * Math.sin(this.angle * 2));
+                    g.drawLine(x, y - 8, x + side * 14, y - 13, "#fff2b7", 4);
+                    g.drawLine(x, y + 1, x + side * 9, y + 2, "#ffdc79", 3);
+                }
             } else if (spin.ready && !spin.countdownEntry) {
                 g.drawEllipse(center.x, y + 3, radius + 20, 15, "rgba(255,196,112,.12)", "#ffd593", 2.5);
-            } else if (spin.ready && !spin.solo) {
-                // 两段短弧给旋转留出方向感，两端都与脚标分开，中央踏石仍可见。
-                const half = (right - left) / 2, middle = (left + right) / 2;
-                for (const side of [-1, 1]) {
-                    const stroke = [side * half * .40, 7, side * half * .28, 9, side * half * .14, 10];
-                    g.drawLines(middle, bottom + 1, stroke, C.timber, 4);
-                    g.drawLines(middle, bottom, stroke, C.paper, 2);
-                }
             }
         }
         const selected = spin?.destination;
@@ -373,14 +416,14 @@ export class PatrolThrowCue {
                     `rgba(255,210,171,${1 - i * .12})`);
             }
         }
-        if (this.dust.visible) { this.dust.graphics.clear(); this.dust.visible = false; }
+        this.dust.clear();
         if (!this.impact) return;
         const age = time - this.impact.started;
         if (age >= LOOK.cueSeconds) { this.impact = null; return; }
         const t = bound(age / LOOK.cueSeconds), { at, hit, radius } = this.impact;
         const wave = 1 - (1 - t) ** 3;
         if (hit) {
-            drawLandingDust(layout, this.dust, g, at, t, radius, true);
+            this.dust.draw(layout, at, t, radius, true);
         } else {
             g.save();
             g.clipRect(0, layout.mapTop, PATROL.spin.map.width, layout.footerTop - layout.mapTop);
@@ -400,8 +443,8 @@ export class PatrolThrowCue {
             this.word = this.aim.addChild(new Laya.Sprite());
             this.word.name = "PatrolBang";
             this.word.mouseEnabled = false;
-            this.art.applyFrame(this.word, "fx_patrol_bang", LOOK.wordWidth);
         }
+        if (!this.word.texture) this.art.applyFrame(this.word, "fx_patrol_bang", LOOK.wordWidth);
         const scale = (.7 + .45 * Math.sin(Math.PI / 2 * bound(t / .22)) - .15 * bound((t - .22) / .30)) * (hit ? LOOK.hitWordScale : .76);
         this.word.visible = true;
         this.word.scale(scale, scale);

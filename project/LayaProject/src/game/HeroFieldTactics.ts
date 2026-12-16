@@ -1,6 +1,8 @@
+import { CAODAZHUANG } from "../config/CaodazhuangHeroConfig";
 import { MAGUOCHENG } from "../config/MaguochengHeroConfig";
 import { HANDA } from "../config/HandaHeroConfig";
-import { MENGZHAOYI } from "../config/MengzhaoyiHeroConfig";
+import { MENGZHAOYI, MENGZHAOYI_TOTEM } from "../config/MengzhaoyiHeroConfig";
+import { SPECIAL } from "../config/SpecialNightConfig";
 import { MINGBO } from "../config/MingboHeroConfig";
 import { ZHOUBO } from "../config/ZhouboHeroConfig";
 import { DELIVERY_HERO as DELIVERY } from "../config/DeliveryHeroConfig";
@@ -8,7 +10,7 @@ import { ERBAI } from "../config/ErbaiHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { HERO, SONGLEI, ZHIZHUO_WHIRL } from "../config/HeroConfig";
 import { HERO_SKILLS } from "../config/HeroSkillConfig";
-import { HERO_FIELD, HERO_SKILL_TACTICS } from "../config/HeroTeamConfig";
+import { HERO_FIELD, HERO_SKILL_TACTICS, TEAM_DECISIONS, type HeroDecisionRules } from "../config/HeroTeamConfig";
 import { LONGLONG } from "../config/LonglongHeroConfig";
 import { XUCHAO } from "../config/XuchaoHeroConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
@@ -31,7 +33,8 @@ type TimedImpact = FieldImpact & { source: number };
 
 // 顺序与 BattleSimulation 同一步的英雄、战技、撞门一致。
 const actors = [HERO.actorId, SONGLEI.actorId, ERNAN.actorId, ERBAI.actorId, ZHAIYI.actorId,
-    DELIVERY.actorId, ZHAO.actorId, XUCHAO.actorId, XUCHAO.summon.actorId, LONGLONG.actorId, ZHOUBO.actorId, MINGBO.actorId, MENGZHAOYI.actorId, HANDA.actorId, MAGUOCHENG.actorId] as const;
+    DELIVERY.actorId, ZHAO.actorId, XUCHAO.actorId, XUCHAO.summon.actorId, LONGLONG.actorId, ZHOUBO.actorId, MINGBO.actorId,
+    MENGZHAOYI.actorId, HANDA.actorId, CAODAZHUANG.actorId, MAGUOCHENG.actorId] as const;
 const playerSkill = actors.length;
 const gate = playerSkill + 1;
 const skillTactics = HERO_SKILL_TACTICS;
@@ -43,8 +46,9 @@ export class FieldDamageSchedule {
 
     elapsed(tick: number) { return tick > this.first; }
 
-    reserve(id: FieldUnit | "player", hits: readonly FieldImpact[]) {
-        const source = id === "player" ? playerSkill : actors.indexOf(id);
+    reserve(id: FieldUnit | "player" | "totem", hits: readonly FieldImpact[]) {
+        // 图腾波在本步所有英雄行动前命中。
+        const source = id === "totem" ? -1 : id === "player" ? playerSkill : actors.indexOf(id);
         for (const hit of hits) {
             this.first = Math.min(this.first, hit.tick);
             const existing = this.byEnemy.get(hit.seq);
@@ -54,10 +58,11 @@ export class FieldDamageSchedule {
         }
     }
 
-    remaining(threat: FieldThreat, tick: number, id?: FieldUnit) {
+    remaining(threat: FieldThreat, tick: number, id?: FieldUnit, settledThrough?: number) {
         const order = id ? actors.indexOf(id) : gate;
         let health = threat.target.enemy.hp;
         for (const hit of this.byEnemy.get(threat.target.enemy.seq) ?? []) {
+            if (settledThrough !== undefined && hit.tick <= settledThrough) continue;
             if (hit.tick < tick || hit.tick === tick && hit.source < order) health -= hit.damage;
         }
         return Math.max(0, health);
@@ -70,10 +75,12 @@ export class HeroFieldTactics {
     private readonly positions = new Map<number, Map<number, RoadPoint>>();
     private enemies: readonly FieldThreat[];
 
+    private readonly coordinated: boolean;
     constructor(private tick: number, private enemiesBySeq: ReadonlyMap<number, FieldThreat>, private readonly pace: number,
         private readonly action: NonNullable<ReturnType<typeof heroPressureAction>>,
         private readonly towerHits?: (threat: FieldThreat, from: number, through: number) => number,
-        private readonly handaRanged = false) {
+        private readonly handaRanged = false, private readonly decisionRules?: HeroDecisionRules) {
+        this.coordinated = decisionRules !== undefined;
         this.enemies = [...enemiesBySeq.values()];
     }
 
@@ -103,13 +110,22 @@ export class HeroFieldTactics {
             .slice(0, skillTactics.crowdCandidates).map(group => group[Math.floor(group.length / 2)]);
         const lateral = sides.map(side => side.sort((a, b) => a.gateTick - b.gateTick || a.target.enemy.seq - b.target.enemy.seq)
             .slice(0, skillTactics.sideCandidates));
-        return [...new Set([...nearGate, ...lateral[0], ...lateral[1], ...groupCenters])];
+        const candidates = new Set([...nearGate, ...lateral[0], ...lateral[1], ...groupCenters]);
+        if (this.coordinated) {
+            // 仅保留已经可见的导游和临近离场的横穿者，避免被迎面冲锋的十只怪挤出列表。
+            const runners = this.enemies.filter(t => t.target.enemy.crossTicks !== undefined)
+                .sort((a, b) => a.exitTick! - b.exitTick!);
+            for (const runner of runners.slice(0, skillTactics.sideCandidates)) candidates.add(runner);
+            for (const t of this.enemies) if (t.target.enemy.guide) candidates.add(t);
+        }
+        return [...candidates];
     }
 
     private rangedAtGate(id: FieldUnit) { return id === DELIVERY.actorId || id === ZHAO.actorId || id === HANDA.actorId && this.handaRanged; }
 
     viable(threat: FieldThreat, tick: number, id: FieldUnit) {
-        return threat.target.enemy.hp > 0 && (this.rangedAtGate(id) ? tick < threat.gateTick : tick <= threat.gateTick)
+        return threat.target.enemy.hp > 0 && (threat.exitTick === undefined || tick < threat.exitTick) &&
+            (this.rangedAtGate(id) ? tick < threat.gateTick : tick <= threat.gateTick)
             && !zhaoAirborne(threat.target.enemy, tick) && (id !== SONGLEI.actorId || tick >= (threat.target.enemy.paralyzedUntil ?? 0));
     }
 
@@ -119,7 +135,13 @@ export class HeroFieldTactics {
         const reinforcement = enemy.nanlou?.nextRelease ?? (originalReinforcement === undefined ? undefined : enemy.born + originalReinforcement);
         const soon = reinforcement !== undefined && reinforcement <= tick + this.skillTicks(HERO_SKILLS.songlei.duration);
         const nearTower = kind.disrupt && (this.towerHits?.(threat, tick, tick + this.skillTicks(HERO_SKILLS.ernan.duration)) ?? 0) > 0;
-        return Number(soon) + Number(nearTower);
+        let value = Number(soon) + Number(nearTower);
+        if (this.coordinated) {
+            if (enemy.guide) value += TEAM_DECISIONS.guide;
+            if (enemy.champion) value += TEAM_DECISIONS.champion;
+            if (enemy.bag !== undefined) value += TEAM_DECISIONS.bag * SPECIAL.rich.values[enemy.bag] / Math.max(...SPECIAL.rich.values);
+        }
+        return value;
     }
 
     assess(id: FieldUnit, actor: FieldActor, threat: FieldThreat, at: RoadPoint,
@@ -133,7 +155,7 @@ export class HeroFieldTactics {
         if (this.rangedAtGate(id)) {
             const releaseAt = this.at(threat, release);
             if (!this.viable(threat, release, id) || distance(releaseAt, at) > attack.windup || !this.damage.remaining(threat, release, id)) return;
-            if (id === DELIVERY.actorId && actor.fieldAim) center = this.deliveryAim(actor, threat, release);
+            if (id === DELIVERY.actorId && actor.fieldAim) center = this.deliveryAim(actor, threat, release, contact);
         }
         if (id === XUCHAO.actorId && !this.damage.remaining(threat, release, id)) return;
         const shape = this.shape(id, at, aim, attack);
@@ -141,6 +163,14 @@ export class HeroFieldTactics {
         const damage = actor.fieldTacticalDamage?.(enemy, contact, boost) ?? boostedHeroDamage(actor.damage, boost);
         const hits = this.impacts(id, actor, threat, at, center, contact, damage, shape, boost.range, boost);
         if (!hits.length) return;
+        // 马国成两拳分别校验时间、扇区和伤害。坐摔由执行器掷骰，不能提前当作必定触发。
+        if (this.coordinated && id === MAGUOCHENG.actorId) {
+            const second = start + this.skillTicks(MAGUOCHENG.strike.contacts[1]);
+            const total = Math.max(2, Math.floor(damage));
+            hits[0].damage = Math.ceil(total / 2);
+            if (this.viable(threat, second, id) && this.inShape(at, this.at(threat, second), shape))
+                hits.push({ seq: enemy.seq, tick: second, damage: Math.floor(total / 2) });
+        }
         const bonus = evaluateRole ? this.roleBonus(id, actor, threat, at, center, contact, damage, shape, hits, keepFoot) : 0;
         return { aim, hits, bonus };
     }
@@ -151,7 +181,7 @@ export class HeroFieldTactics {
         if (hit.release !== undefined) {
             if (!threat || !this.viable(threat, hit.release, id) || !this.damage.remaining(threat, hit.release, id)) return;
             if (this.rangedAtGate(id) && actor.rules && distance(position, this.at(threat, hit.release)) > actor.rules.range * (hit.boost?.range ?? 1)) return;
-            if (id === DELIVERY.actorId && actor.fieldAim) point = this.deliveryAim(actor, threat, hit.release);
+            if (id === DELIVERY.actorId && actor.fieldAim) point = this.deliveryAim(actor, threat, hit.release, hit.tick);
         }
         if (id === DELIVERY.actorId && point && actor.rules && hit.range) {
             const scale = hit.range / DELIVERY.directTolerance;
@@ -177,13 +207,25 @@ export class HeroFieldTactics {
         this.damage.reserve(id, this.impacts(id, actor, threat, position, aim, hit.tick, hit.damage ?? actor.damage, shape, scale, hit.boost));
     }
 
-    private deliveryAim(actor: FieldActor, threat: FieldThreat, release: number) {
+    deliveryAim(actor: FieldActor, threat: FieldThreat, release: number, contact: number) {
+        // 沿用原有提前量，仅将匀速直线投影换成此时可知的真实运动轨迹。
+        if (this.decisionRules === HERO_FIELD.decisionRules && threat.specialMotion)
+            return this.at(threat, release + Math.round((contact - release) * DELIVERY.lead));
         const enemy = threat.target.enemy, defenseSlow = release < this.tick + enemy.slowTicks ? enemy.slow : 0;
         const slow = Math.max(defenseSlow, deliveryEnemySlow(enemy, release), (actor.teamBoost ?? actor.dance)?.at(release).enemySlow ?? 0);
         return actor.fieldAim!({ ...enemy, progress: threat.progressAt(release) }, this.at(threat, release), slow);
     }
 
     reserveSustained(id: FieldUnit, actor: FieldActor) {
+        if (this.coordinated && actor.fieldTotemWave) {
+            const wave = actor.fieldTotemWave;
+            for (const seq of wave.targets) {
+                const threat = this.enemiesBySeq.get(seq);
+                if (threat && wave.contact > this.tick && this.viable(threat, wave.contact, id) &&
+                    distance(wave.from, this.at(threat, wave.contact)) <= MENGZHAOYI_TOTEM.wave.range)
+                    this.damage.reserve("totem", [{ seq, tick: wave.contact, damage: Math.floor(actor.damage * MENGZHAOYI_TOTEM.wave.damage) }]);
+            }
+        }
         const whirl = actor.fieldWhirl;
         if (whirl && whirl.starts !== null) {
             const elapsed = this.tick - whirl.starts, pulse = whirl.starts + Math.ceil(elapsed / whirl.pulse) * whirl.pulse;
@@ -232,7 +274,8 @@ export class HeroFieldTactics {
     private shape(id: FieldUnit, from: RoadPoint, aim: RoadPoint, attack: FieldAttack): AttackShape {
         if (id === DELIVERY.actorId || id === ZHAO.actorId || id === ZHOUBO.actorId)
             return { radius: attack.radius, count: attack.count, range: 0 };
-        if (id === XUCHAO.actorId || id === LONGLONG.actorId || id === MENGZHAOYI.actorId || id === HANDA.actorId && this.handaRanged) return { radius: 0, count: 0, range: 0 };
+        if (id === XUCHAO.actorId || id === LONGLONG.actorId || id === MENGZHAOYI.actorId || id === CAODAZHUANG.actorId ||
+            id === HANDA.actorId && this.handaRanged) return { radius: 0, count: 0, range: 0 };
         const dx = aim.x - from.x, dy = aim.y - from.y, length = distance(aim, from);
         if (!length || id === ZHAIYI.actorId || id === XUCHAO.summon.actorId)
             return { radius: 0, count: 0, range: attack.hit };
@@ -335,11 +378,32 @@ export class HeroFieldTactics {
                 return skills.xuchao.buffChance / 100;
             case LONGLONG.actorId:
                 return (actor.dance?.rules.chance ?? 0) / 100;
+            case CAODAZHUANG.actorId: {
+                // 只给成群目标加选敌权重，未触发的腰爆不能预约为确定伤害。
+                if (tick < actor.fieldSkillReadyAt!) return 0;
+                const burst = CAODAZHUANG.burst;
+                const others = this.nearby(id, center, { radius: burst.radius, count: 0, range: 0 }, tick).filter(t => t !== primary);
+                return burst.chance / 100 * Math.min(others.length, burst.targets) * burst.ratio;
+            }
             case ZHOUBO.actorId:
+                // 影球落点的有效目标越多越好，优先扫到能在此击处理的漏怪。
+                if (!this.coordinated) return 0;
+                const finishers = hits.filter(hit => this.damage.remaining(this.enemiesBySeq.get(hit.seq)!, tick, id) <= hit.damage).length;
+                return finishers / (this.decisionRules === HERO_FIELD.initialDecisionRules ? skillTactics.pulseSamples : hits.length);
             case MINGBO.actorId:
-            case MAGUOCHENG.actorId:
+                return this.coordinated && remaining <= 0 ? this.controlValue(primary, tick) : 0;
+            case MAGUOCHENG.actorId: {
+                const slam = MAGUOCHENG.slam;
+                if (!this.coordinated || boss || actor.fieldSkillReadyAt === undefined ||
+                    tick - this.skillTicks(MAGUOCHENG.strike.contacts[0]) < actor.fieldSkillReadyAt) return 0;
+                const landing = tick + this.skillTicks(slam.land) - this.skillTicks(MAGUOCHENG.strike.contacts[0]);
+                return slam.chance / 100 * this.nearby(id, center, { radius: slam.radius, count: 0, range: 0 }, landing).length;
+            }
             case HANDA.actorId:
-                return 0;
+                return this.coordinated && !actor.fieldRanged && remaining <= 0 && actor.fieldCanCopy ? 1 : 0;
+            case MENGZHAOYI.actorId:
+                // 投蛋实际命中才有插图腾机会。站位本身在增益区时保住射程与增益。
+                return this.coordinated && actor.inTotem?.("buff", origin, tick) ? MENGZHAOYI_TOTEM.buff.damage - 1 : 0;
         }
     }
 

@@ -2,7 +2,9 @@
 export class VillageMotionScene {
     static async save(crops: Record<string, [number, number, number, number]>) {
         const textures: Record<string, Laya.Texture> = {};
-        const ids = [...Object.keys(crops), ...['brace', 'rivet', 'crest', 'banner'].flatMap(name => ['hd_part_' + name, 'hd_village_part_' + name])];
+        const shared = ['brace', 'rivet', 'crest', 'banner'];
+        const ids = Object.keys(crops);
+        for (const name of shared) ids.push('hd_part_' + name, 'hd_village_part_' + name);
         for (const id of ids) {
             const texture = await Laya.loader.load('buildingAuthoring/textures/' + id + '.png', Laya.Loader.IMAGE) as Laya.Texture;
             if (!texture) throw new Error('未载入村内贴图：' + id);
@@ -20,7 +22,6 @@ export class VillageMotionScene {
             node.pos(node.x + (x - node.anchorX) * node.width, node.y + (y - node.anchorY) * node.height);
             node.anchorX = x; node.anchorY = y;
         };
-        const shared = ['brace','rivet','crest','banner'];
         const replaceShared = (node: Laya.Sprite) => {
             for (const name of shared) if (node.texture && (node.texture === textures['hd_part_' + name] ||
                 node.texture.url?.endsWith('/hd_part_' + name + '.png')))

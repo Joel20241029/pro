@@ -1,0 +1,99 @@
+<!doctype html><meta charset="UTF-8"><title>淡紫儿飞速旋转 · 泥巴旋风</title>
+<style>body{background:#cda467}canvas{vertical-align:middle;margin:12px;border:1px dashed #693425}</style>
+<body><script>
+// 定稿的泥圈笔触按 114 逻辑像素半径绘制，固定随机种子，点击画布可导出对应透明原稿。
+const pi=Math.PI,tau=pi*2,cos=Math.cos,sin=Math.sin;
+let c;
+function path(p,fill,line,w){if(typeof p==='string')p=new Path2D(p);if(line){c.strokeStyle=line;c.lineWidth=w;c.stroke(p)}if(fill){c.fillStyle=fill;c.fill(p)}}
+function circle(x,y,r,fill,line,w){const p=new Path2D();p.arc(x,y,r,0,tau);path(p,fill,line,w)}
+function at(x,y,rot,s=1){c.save();c.translate(x,y);c.rotate(rot);c.scale(s,s)}
+
+for(const [id,w,h] of [['ring',296,296],['swirl',48,48],['arrow',64,88],['brush',336,68]]){
+ const canvas=document.body.appendChild(document.createElement('canvas'));
+ canvas.id=id;canvas.width=w*2;canvas.height=h*2;
+ c=canvas.getContext('2d');c.scale(2,2);c.translate(w/2,h/2);c.lineJoin=c.lineCap='round';
+ const cream='#fff3c3';
+ if(id==='brush'){
+ // 操作提示的干刷底。中间留平整的深色字区，两端刷毛和泥点不随文字重绘。
+ let seed=521;
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ const mud=['#76310e','#813810','#8c4115','#a3541b','#672709'];
+ c.transform(1,-.009,-.45,1,0,0);
+ for(let i=0;i<175;i++){
+   const y=(rand()-.5)*51,x=rand()*11-5;
+   const width=123+rand()*28-Math.abs(y)*.45;
+   const p=new Path2D();
+   p.moveTo(x-width,y);p.quadraticCurveTo(0,y-5+rand()*10,x+width,y+rand()*3-1.5);
+   path(p,null,mud[i%5],rand()*3+.35);
+ }
+ const tint=c.createLinearGradient(0,-23,0,23);
+ tint.addColorStop(0,'#8b3d13');tint.addColorStop(.55,'#71300e');tint.addColorStop(1,'#823710');
+ path('M-143 -9 Q-133 -23 -100 -22 L-65 -24 L-22 -22 L42 -24 L111 -22 Q143 -22 144 -2 Q142 20 119 22 L72 24 L55 22 L-3 24 L-38 22 L-85 24 L-123 21 Q-145 19 -143 -9',tint);
+ for(let i=0;i<140;i++){
+   let x=rand()*264-138,y=rand()*42-21;
+   path('M'+x+' '+y+'l'+(rand()*22+2)+' -1',null,i%2?'#e486321b':'#56250c26',rand()*1.6+.3);
+ }
+ for(const [x,y,r] of [[-157,-7,3],[-156,-15,1.6],[-140,-24,2],[-111,-29,2.6],[-104,-30,1.4],[-96,29,1.7],[116,29,2.5],[153,10,3.4],[156,16,1.4],[156,-6,1.8],[107,-28,1.8]]){
+   circle(x,y,r,'#833711');
+ }
+ }else if(id==='arrow'){
+ const arrow='M-24 -2 Q-12 -19 -3 -30 L1 -35 Q14 -20 26 -5 L19 -1 L5 -13 Q1 11 6 27 L-4 32 Q-9 10 -6 -12 L-19 2 Z';
+ path(arrow,cream,'#6d381b',6);path('M-20 -2 L0 -30 L21 -6 M0 -26 Q-4 2 1 25',null,'#ef6431',5.5);
+ path('M-22 8 L-16 4 M26 4 L29 5 M-7 36 L-6 40',null,cream,2.8);
+
+ }else if(id==='swirl'){
+ const spin='M-20 5 C-20 -11 -6 -18 8 -15 Q24 -11 18 5 C13 18 -8 20 -11 7 Q-14 -4 -2 -6 Q8 -7 7 0 Q7 5 1 4';
+ at(0,0,-.36,.83);
+ for(const [w,ink] of [[11,'#703218'],[8,'#fff0ae'],[4.7,'#e1571e']])path(spin,null,ink,w)
+ c.restore()
+
+ }else{
+ let seed=1232;
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ // 与预览中瞄准引导线用过的随机序列对齐。
+ for(let i=0;i<27;i++)rand();
+ const jitter=t=>2.5*sin(3*t+.56)+1.6*cos(5*t)+1.2*sin(t*9+.7)+.42*cos(t*21);
+ function blob(x,y,rad,ink,tilt=0){
+ at(x,y,tilt);c.scale(1,.6+rand()*.53);
+ const p=new Path2D;
+ for(let j=0;j<14;j++){const th=j*tau/14,rr=rad*(.73+rand()*.41);p.lineTo(rr*cos(th),rr*sin(th))}
+ p.closePath();path(p,ink);c.restore()
+ }
+ function streak(start,end,offset,offset2,width,ink,rough=.7,tail=.32){
+ const p=new Path2D(), n=Math.ceil(Math.abs(end-start)*1.6),phase=rand()*pi;
+ for(const side of [1,-1]){
+ for(let j=0;j<=n;j++){
+ const u=side===1?j/n:1-j/n,t=(start+(end-start)*u)*pi/180;
+ const R=114+jitter(t)+offset+(offset2-offset)*u+side*width*.5*(tail+(1-tail)*Math.pow(Math.sin(pi*u),.52))*(1+.22*sin(t*14+phase))+(rand()-.5)*rough*2;
+ p.lineTo(R*cos(t),R*sin(t))
+ }}p.closePath();path(p,ink)
+ }
+ const soil=c.createRadialGradient(0,0,29,0,0,120);
+ soil.addColorStop(0,'#ffe39500');soil.addColorStop(.79,'#ffe7a00a');soil.addColorStop(1,'#9f461e45');circle(0,0,116,soil)
+ const spots=[-147,-121,-46,-17,22,71,137,171];
+ for(let j=0;j<spots.length;j++){
+ const a=spots[j]*pi/180;
+ for(let k=0;k<13;k++){
+ let rad=119+rand()**2*21,th=a+(rand()-.5)*.28,sz=(rand()**3)*5.8+.65;
+ let x=rad*cos(th),y=rad*sin(th);
+ blob(x,y+1,sz+.7,'#70371e99',th);
+ blob(x,y,sz,k%4?'#904118':'#e48632',th)
+ }
+ }
+ for(const [a,b] of [[-171,-99],[-105,-67],[-61,12],[16,66],[65,114],[120,191]]){
+ streak(a-2,b+2,4,-4,14,'#67301c',1.65);
+ streak(a,b,3,-4,10,'#ac5525',1.6);
+ streak(a+1,b-2,5,-2,5,'#f5a442',1.15);
+ streak(a,b,2,-5,4.3,'#ffe492',1.28);
+ streak(a+17,b+5,13,4,3.5,'#743b20e0');
+ streak(a-7,b-29,-2,-13,2.8,'#92481d');
+ }
+ for (let j=0;j<52;j++){
+ let t=rand()*tau;let rad=106+rand()*15;
+ blob(rad*cos(t),rad*sin(t),rand()*2.7+.6,j%2?'#6a351dc7':'#ffda76',t)
+ }
+
+ }
+ canvas.onclick=()=>{const link=document.createElement('a');link.href=canvas.toDataURL();link.download=id+'.png';link.click()};
+}
+</script>

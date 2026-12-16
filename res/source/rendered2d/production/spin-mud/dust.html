@@ -1,0 +1,69 @@
+<!doctype html><meta charset="UTF-8"><title>淡紫儿与老坛儿 · 落地扬尘</title>
+<style>body{background:#dfae65}canvas{vertical-align:middle;margin:12px;border:1px dashed #693425}</style><body><script>
+// 对应试玩定稿的 114 半径。每张原稿按两倍尺寸输出，点击对应画布可重新导出。
+const frames=[
+ ['rear',144,80,72,40],['front',144,80,72,40],['curl',48,48,24,24],
+ ['glint',96,20,26,10],['chip',24,24,12,12],['shade',80,32,40,16],
+ ['arc_front',248,44,124,4],['arc_rear',248,44,124,40]
+];
+const PI=Math.PI,cos=Math.cos,sin=Math.sin;
+for (const [part,w,h,x,y] of frames){
+ const canvas=document.body.appendChild(document.createElement('canvas'));
+ canvas.id='dust_'+part;canvas.width=w*2;canvas.height=h*2;canvas.title=part;
+ const c=canvas.getContext('2d');c.scale(2,2);c.translate(x,y);c.lineJoin=c.lineCap='round';
+ const stamp=(p,f,s,w)=>{const a=new Path2D(p);if(s){c.strokeStyle=s;c.lineWidth=w;c.stroke(a)}if(f){c.fillStyle=f;c.fill(a)}};
+ const dot=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,2*PI);c.fill()};
+
+ if(part==='rear'||part==='front'){
+  const kind=part==='front';
+  c.scale(1.5,1.5);
+    stamp('M-43 9 Q-30 7 -26 -1 Q-24 -11 -16 -10 C-15 -20 -7 -24 2 -22 C14 -32 28 -20 28 -11 C41 -8 35 8 27 10 Q20 19 8 14 Q-5 21 -16 14 Q-29 14 -43 9Z','#9b4e21','#6e3319',2.3);
+  stamp('M-44 9 Q-28 6 -26 -1 Q-23 -11 -15 -9 C-13 -21 -5 -24 3 -20 C15 -30 27 -20 26 -10 C41 -7 34 7 25 8 Q18 13 10 8 Q1 18 -11 10 Q-22 14 -44 9Z',kind?'#e9a34e':'#d78a41');
+  stamp('M-32 6 Q-28 -7 -20 -7 Q-15 -7 -13 -4 Q-13 -21 3 -19 Q14 -28 22 -18 Q29 -11 21 -4 Q17 0 11 -4 Q11 3 3 4 Q-6 7 -10 1 Q-21 -1 -32 6Z',kind?'#ffda86':'#f9c474')
+  stamp('M-12 -8 Q-9 -24 3 -20 C15 -31 28 -18 24 -12 Q17 -23 6 -15 Q-3 -19 -12 -8Z','#fff1bc')
+  stamp('M-4 -10 C0 -17 13 -16 13 -8 C12 -2 6 -3 5 -7 Q10 -5 9 -9 Q6 -15 -4 -10Z','#bd6d2a');
+  stamp('M-27 1 Q-24 -10 -15 -8 Q-22 -6 -27 1Z M26 -8 Q35 -7 33 1 Q31 -5 26 -8Z','#fff2bd')
+  stamp('M-36 9 Q-18 8 -9 5 Q-1 12 8 6 Q2 15 -10 10 Q-21 14 -36 9Z','#f9bd63')
+
+  dot(15,-18,1.5,'#fff5d9')
+ }else if(part==='curl'){
+  c.scale(1.5,1.5);c.translate(6,3)
+     stamp("M-17 7Q-26 1 -17 -6Q-15 -17 -6 -15 Q4 -15 5 -6Q10 6 0 9Q-11 12 -17 7Z","#e7a255","#9b532b",1.6)
+   stamp("M-18 1Q-16 -14 -8 -13 Q0 -14 3 -6 Q-7 -10 -10 -3Z","#ffe0a1")
+
+ }else if(part==='glint'){
+  c.scale(.93,.93)
+  stamp('M-26 0Q26 -15 71 -3Q34 -3 -26 9Z','#d86c1b');
+   stamp('M-24 0Q27 -8 69 -3Q38 -2 -18 6Z','#fff0a1');
+ }else if(part==='chip'){
+  c.scale(9,9)
+  stamp('M-1 0L-.38 -1L.63 -.84L1 .17L.2 .9L-.8 .64Z','#9b481c','#65351c',.38)
+    stamp('M-1 0L-.38 -1L.63 -.84L.3 -.18Z','#ffd385');
+ }else if(part==='shade'){
+  c.scale(1,.4);const range=40;
+  const shadow=c.createRadialGradient(0,0,2,0,0,range);
+  shadow.addColorStop(0,'#77341795');shadow.addColorStop(.69,'#89410bc9');shadow.addColorStop(1,'#b75b1100');
+  dot(0,0,range,shadow);
+ }else{
+  function sweep(x,y,sx,sy,a,b,width,col) {
+   c.beginPath()
+   for(let k=0;k<2;k++)for(let i=0;i<=24;i++){
+     const f=k?1-i/24:i/24,th=a+(b-a)*f,rad=1+(k?1:-1)*width*Math.pow(Math.sin(PI*f),.85);
+     c.lineTo(x+sx*cos(th)*rad,y+sy*sin(th)*rad)
+   }
+   c.closePath();c.fillStyle=col;c.fill()
+ }
+
+  const t=.17,range=104,front=part==='arc_front';
+  const a=(front?.04:1.08)*PI;
+ for(let i=0;i<2;i++){
+  const start=a+i*1.49+.3*t,stop=start+(i?.87:1.23);
+  sweep(0,3,range,range*.263,start,stop,.095,'#a6541fe5')
+  sweep(0,0,range,range*.263,start,stop,.073,'#fff4ac')
+  sweep(0,0,range*1.12,range*.32,start+.34,stop+.35,.035,'#fff2b4')
+ }
+
+ }
+ canvas.onclick=()=>{const link=document.createElement('a');link.href=canvas.toDataURL();link.download=canvas.id+'.png';link.click()};
+}
+</script>

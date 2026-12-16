@@ -32,10 +32,10 @@ export class PanelMotion {
         if (next) {
             const same = previous?.name === next.name && panel === this.panel && this.transition?.direction !== "exit";
             this.panel = panel;
-            if (!animate) this.transition = null;
+            if (!animate || next.name === "bbq") this.transition = null;
             else if (!same) this.transition = { direction: "enter", elapsed: 0, scale: MOTION.enter.start, alpha: MOTION.enter.alpha };
             previous?.destroy(true);
-        } else if (previous && animate) {
+        } else if (previous && animate && previous.name !== "bbq") {
             this.panel = null;
             if (this.transition?.direction !== "exit")
                 this.transition = { direction: "exit", elapsed: 0, scale: previous.scaleX, alpha: this.overlay.alpha };
@@ -58,7 +58,7 @@ export class PanelMotion {
     private fit(layout: GameLayout) {
         this.overlay.size(LAYOUT.width, layout.height);
         this.overlay.graphics.clear();
-        if (this.box) this.overlay.graphics.drawRect(0, 0, LAYOUT.width, layout.height, MOTION.shade);
+        if (this.box && this.box.name !== "bbq") this.overlay.graphics.drawRect(0, 0, LAYOUT.width, layout.height, MOTION.shade);
         this.pose(layout);
     }
 

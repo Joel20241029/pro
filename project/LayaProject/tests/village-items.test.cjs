@@ -8,7 +8,7 @@ const { GUIDE_SAVE_KEY } = read('storage/VillageGuides');
 const { GameSession } = read('game/GameSession');
 const { createGame } = read('game/VillageRules');
 const { featureUnlocked } = read('config/DailyTaskConfig');
-const { SHOP_PRODUCTS, ITEMS, LIANG_ESSENCE, PATROL_RATION, LIANG_INDULGENCE, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, POPCORN_AMMO_OFFER, YUEXIU_DICE } = read('config/ShopConfig');
+const { SHOP_PRODUCTS, ITEMS, LIANG_ESSENCE, PATROL_RATION, LIANG_INDULGENCE, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, POPCORN_AMMO_OFFER } = read('config/ShopConfig');
 const { learnPatrol } = require('./helpers/patrol-skills.cjs');
 
 const mainA = 'daidai_village.save.a', mainB = 'daidai_village.save.b';
@@ -159,7 +159,7 @@ test('unknown versions and foreign-village inventories remain preserved', () => 
 test('backpack and shop are available before the first night, with only configured offers', () => {
     assert.equal(featureUnlocked(0, 'backpack'), true);
     assert.equal(featureUnlocked(0, 'shop'), true);
-    assert.deepEqual(SHOP_PRODUCTS, [LIANG_ESSENCE, PATROL_RATION, LIANG_INDULGENCE, YUEXIU_DICE, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, POPCORN_AMMO_OFFER]);
+    assert.deepEqual(SHOP_PRODUCTS, [LIANG_ESSENCE, PATROL_RATION, LIANG_INDULGENCE, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, POPCORN_AMMO_OFFER]);
     assert.equal(ITEMS.patrol_ration.name, '靓哥的底线');
     assert.equal(ITEMS.patrol_ration.icon, 'icon_liang_briefs');
     assert.match(PATROL_RATION.lore, /靓哥的红底裤/);
@@ -418,68 +418,4 @@ test('ice purchase unlocks both towers and a single shared upgrade survives reop
     assert.deepEqual(next.state.ammoLevels, game.state.ammoLevels);
     assert.deepEqual(next.state.towers, game.state.towers);
     assert.equal(next.state.iceAmmoUnlocked,true);
-});
-
-test('reward die is committed once, scales one night and returns unchanged when the night is abandoned', () => {
-    const { economy } = read('game/VillageQueries');
-    const { finishNight } = read('game/VillageLifecycle');
-    const id = YUEXIU_DICE.id;
-    for (const [random, roll, multiplier] of [[0, 1, .5], [.5, 4, 2], [.999, 6, 2]]) {
-        const f = fixture(), game = f.reopen();
-        game.newVillage();
-        const opening = game.state.coins;
-        game.buyItem(id);
-        assert.equal(game.state.coins, opening - YUEXIU_DICE.coins);
-        game.villageItems.saveItems({ [id]: 2 });
-        const normal = economy(game.state);
-        const originalRandom = Math.random;
-        let rolls = 0;
-        try {
-            Math.random = () => { rolls++; return random; };
-            f.fault.beforeWrite = keys.backpack;
-            game.rollRewardDice();
-            assert(game.saves.pending);
-            assert.equal(game.state.rewardDie, undefined);
-        } finally { Math.random = originalRandom; }
-        delete f.fault.beforeWrite;
-        game.retry();
-        assert.equal(rolls, 1);
-        assert.equal(game.state.rewardDie, roll);
-        assert.equal(game.villageItems.backpack().items[id], 1);
-        const resumed = f.reopen();
-        assert.equal(resumed.state.rewardDie, roll);
-        resumed.rollRewardDice();
-        assert.equal(resumed.state.rewardDie, roll);
-        assert.equal(resumed.villageItems.backpack().items[id], 1);
-        const adjusted = economy(resumed.state), before = resumed.state.coins;
-        assert.equal(adjusted.base, Math.floor(normal.base * multiplier));
-        assert.equal(adjusted.sewing, normal.sewing);
-        resumed.command({ type: 'NIGHT' });
-        assert.equal(resumed.state.rewardDie, undefined);
-        assert.equal(resumed.state.night.rewardDie, roll);
-        assert.equal(resumed.state.coins, before);
-        assert.equal(economy(resumed.battle.base).total, adjusted.total);
-        const replay = f.reopen();
-        replay.pause('CHOICE'); replay.abandonNight();
-        assert.equal(replay.state.rewardDie, roll);
-        assert.equal(replay.state.coins, before);
-        replay.command({ type: 'NIGHT' });
-        const settled = structuredClone(replay.state);
-        finishNight(settled, 145, replay.battle.operators);
-        assert.equal(settled.rewardDie, undefined);
-        assert.equal(settled.night, null);
-        assert.equal(settled.coins, before + Math.floor(adjusted.total * 1.25));
-        const lost = structuredClone(replay.state);
-        finishNight(lost, 0, replay.battle.operators);
-        assert.equal(lost.phase, 'GAME_OVER');
-        assert.equal(lost.rewardDie, undefined);
-    }
-});
-
-test('only the configured share of a large night reward is affected by the die', () => {
-    const { nightRewardWithDice } = read('config/ShopConfig');
-    const base = 180, stake = YUEXIU_DICE.stakeCap;
-    assert.equal(nightRewardWithDice(base, 1), base - stake + Math.floor(stake * YUEXIU_DICE.lowMultiplier));
-    assert.equal(nightRewardWithDice(base, 6), base - stake + stake * YUEXIU_DICE.highMultiplier);
-    assert.equal(nightRewardWithDice(base), base);
 });

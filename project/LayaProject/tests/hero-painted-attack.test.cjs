@@ -1,3 +1,4 @@
+const shadowTexture = require('./shadow-texture.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const read = path => require(`${process.env.DAIDAI_TEST_BUILD}/${path}.js`);
@@ -20,7 +21,7 @@ const art = {
         return f.rotated ? { ...f, rect: { ...f.rect, w: f.rect.h, h: f.rect.w } } : f;
     },
     ready: () => true,
-    get: id => { assert(frames[id], id); return id; },
+    get: id => { assert(frames[id], id); return shadowTexture(id); },
     animation: id => { assert(clips.has(id), id); return clips.get(id); },
     frameId: SpriteFrames.prototype.frameId,
     applyFrame: (sprite, id, width) => { sprite.frame = id; sprite.width = width; }
@@ -76,7 +77,7 @@ test('Zhizhuo cards unlock his full portrait after synthesis, and saved nights k
 test('the painted throw hands the bag to one upright projectile that moves straight to the hit point in all four directions', () => {
     class Sprite {
         rotation = 0;
-        graphics = { drawEllipse() {} };
+        graphics = { drawTriangles() { return {}; }, drawTexture() {}, drawEllipse() {}, clear() {} };
         pos(x, y) { this.x = x; this.y = y; }
         scale(x, y) { this.scaleX = x; this.scaleY = y; }
     }
@@ -154,7 +155,7 @@ test('the painted throw hands the bag to one upright projectile that moves strai
 test('four directional painted melee clips show their contact poses on simulated hits', () => {
     const { HeroVisuals } = read('view/HeroVisuals');
     class Sprite {
-        graphics = { drawEllipse() {}, clear() {}, drawPoly() {}, drawLines() {} };
+        graphics = { drawTriangles() { return {}; }, drawTexture() {}, drawEllipse() {}, clear() {}, drawPoly() {}, drawLines() {} };
         pos(x, y) { this.x = x; this.y = y; }
     }
     global.Laya = { Sprite, Rectangle: class {} };
@@ -190,7 +191,7 @@ test('four directional painted melee clips show their contact poses on simulated
 test('Songlei uses the one-strike contact cel in each direction and mirrors the right frame on the left', () => {
     const { HeroVisuals } = read('view/HeroVisuals');
     class Sprite {
-        graphics = { drawEllipse() {}, clear() {} };
+        graphics = { drawTriangles() { return {}; }, drawTexture() {}, drawEllipse() {}, clear() {} };
         pos(x, y) { this.x = x; this.y = y; }
     }
     global.Laya = { Sprite, Rectangle: class {} };
@@ -244,7 +245,7 @@ test('V4 changes the whirlwind hit radius while drawing the original V3 effect a
     const { HeroDance } = read('game/HeroDance');
     class Sprite {
         marks = [];
-        graphics = {
+        graphics = { drawTriangles() { return {}; },
             drawEllipse() {}, clear: () => { this.marks.length = 0; },
             drawPoly: (...args) => this.marks.push(args), drawLines: (...args) => this.marks.push(args),
             drawTexture: (...args) => this.marks.push(args)
@@ -298,7 +299,7 @@ test(`Zhizhuo ${enhanced ? HERO_SKILL_RULES : rules} sweeps the intended targets
     const { HeroVisuals } = read('view/HeroVisuals');
     class Sprite {
         textures = [];
-        graphics = {
+        graphics = { drawTriangles() { return {}; },
             drawEllipse() {}, clear: () => { this.textures.length = 0; }, drawPoly() {}, drawLines() {},
             drawTexture: (...parameters) => this.textures.push(parameters)
         };
@@ -357,7 +358,7 @@ test(`Zhizhuo ${enhanced ? HERO_SKILL_RULES : rules} sweeps the intended targets
                 assert.deepEqual(hero.position, anchor);
                 const ghosts = nodes.get('HeroBottleSwings').textures;
                 assert.equal(ghosts.length, 5);
-                assert(ghosts.every(([id,,,length]) => id === 'fx_zhizhuo_bottle_trail' && length === ghosts[0][3]));
+                assert(ghosts.every(([texture,,,length]) => texture.id === 'fx_zhizhuo_bottle_trail' && length === ghosts[0][3]));
                 assert(ghosts.every((ghost, i) => i === 0 || ghost[5].tx > ghosts[i - 1][5].tx));
                 if (event?.phase === 'pulse') {
                     pulses.push(elapsed);
@@ -402,7 +403,7 @@ test('express landing opens a wider paper bag while its ground marks use the hit
         lines = [];
         polygons = [];
         circles = [];
-        graphics = {
+        graphics = { drawTriangles() { return {}; }, drawTexture() {},
             clear: () => { this.lines.length = this.polygons.length = this.circles.length = 0; },
             drawEllipse() {},
             drawCircle: (x, y, radius) => this.circles.push([x, y, radius]),
@@ -449,7 +450,7 @@ test('express landing opens a wider paper bag while its ground marks use the hit
 
 test('seat changes switch directly between riding and standing by the same bike', () => {
     class Sprite {
-        graphics = { drawEllipse() {} };
+        graphics = { drawTriangles() { return {}; }, drawTexture() {}, drawEllipse() {}, clear() {} };
         addChild() {}
         pos(x, y) { this.x = x; this.y = y; }
     }
@@ -494,7 +495,7 @@ test('seat changes switch directly between riding and standing by the same bike'
 
 test('the continuous-night scooter stays at the first dismount through walking, throwing and later travel', () => {
     class Sprite {
-        graphics = { drawEllipse() {}, clear() {}, drawLine() {} };
+        graphics = { drawTriangles() { return {}; }, drawTexture() {}, drawEllipse() {}, clear() {}, drawLine() {} };
         addChild() {}
         pos(x, y) { this.x = x; this.y = y; }
         scale(x, y) { this.scaleX = x; this.scaleY = y; }
@@ -502,7 +503,7 @@ test('the continuous-night scooter stays at the first dismount through walking, 
     }
     global.Laya = { Sprite, Text: class extends Sprite {}, Rectangle: class {} };
     const { legacyRoad } = read('game/BattleRoad');
-    const { DELIVERY_HERO } = read('config/DeliveryHeroConfig');
+    const { GARDEN } = read('view/config/VillageSceneConfig');
     const hero = new DeliverySortie(1, true, undefined, false, undefined, undefined, legacyRoad, false, 1, true);
     const spot = legacyRoad.pointAt(legacyRoad.length);
     Object.assign(hero.position, spot);
@@ -536,12 +537,12 @@ test('the continuous-night scooter stays at the first dismount through walking, 
     assert.equal(bike.visible, false);
     view.update(null, layout, [], 0, 0, true, false);
     assert.equal(bike.visible, true);
-    assert.deepEqual({ x: bike.x, y: bike.y }, DELIVERY_HERO.garage);
+    assert.deepEqual({ x: bike.x, y: bike.y }, GARDEN.scooter);
 });
 
 test('hero ground shadow follows painted contact under different scales and mirroring', () => {
     const { drawHeroGroundShadow } = read('view/HeroGroundShadow');
-    const point = { pos(x, y) { this.x = x; this.y = y; } };
+    const point = { graphics: { clear() {}, drawTexture() {}, drawTriangles() { return {}; } }, pos(x, y) { this.x = x; this.y = y; } };
     for (const [id, originalWidth, standingHeight, originalOffset] of [
         ['hero_songlei_up_walk_0', 216, 165, 18], ['hero_delivery_right_walk_0', 168, 137, -5],
         // 智卓新侧身的鞋底中心在制作画布 x=93，较角色轴线偏右 9 像素。
@@ -564,7 +565,7 @@ test('hero ground shadow follows painted contact under different scales and mirr
 test('batched simulation ticks still show the doctor contacting the enemy on the first rendered lightning frame', () => {
     const { HeroVisuals } = read('view/HeroVisuals');
     class Sprite {
-        graphics = { drawEllipse() {}, clear() {} };
+        graphics = { drawTriangles() { return {}; }, drawTexture() {}, drawEllipse() {}, clear() {} };
         pos(x, y) { this.x = x; this.y = y; }
     }
     global.Laya = { Sprite, Rectangle: class {} };
@@ -602,7 +603,7 @@ test('batched simulation ticks still show the doctor contacting the enemy on the
 test('a winning melee contact shows the real final pose, then clears on the presentation clock', () => {
     const { HeroVisuals } = read('view/HeroVisuals');
     class Sprite {
-        graphics = { drawEllipse() {}, clear() {}, drawPoly() {}, drawLines() {} };
+        graphics = { drawTriangles() { return {}; }, drawTexture() {}, drawEllipse() {}, clear() {}, drawPoly() {}, drawLines() {} };
         pos(x, y) { this.x = x; this.y = y; }
     }
     global.Laya = { Sprite, Rectangle: class {} };
@@ -633,7 +634,7 @@ test('a winning melee contact shows the real final pose, then clears on the pres
 test('Xuchao resumes from the matching passing pose after attacking and stands still without a late step', () => {
     const { XuchaoVisuals } = read('view/XuchaoVisuals');
     class Sprite {
-        graphics = { drawEllipse() {} };
+        graphics = { drawTriangles() { return {}; }, drawTexture() {}, drawEllipse() {}, clear() {} };
         addChild() {}
         pos(x, y) { this.x = x; this.y = y; }
         scale(x, y) { this.scaleX = x; this.scaleY = y; }
@@ -670,12 +671,12 @@ test('Xuchao resumes from the matching passing pose after attacking and stands s
 
 test('Telang separates single taps from double slams, including mirrored and batched hits', () => {
     const { XuchaoVisuals } = read('view/XuchaoVisuals');
-    const { projectBattlePoint } = read('view/BattleProjection');
+    const { battleActorScale } = read('view/BattleProjection');
     const { XUCHAO } = read('config/XuchaoHeroConfig');
     class Sprite {
         polygons = [];
         lines = [];
-        graphics = { drawEllipse() {}, drawCircle() {}, clear: () => { this.polygons = []; this.lines = []; },
+        graphics = { drawTriangles() { return {}; }, drawTexture() {}, drawEllipse() {}, drawCircle() {}, clear: () => { this.polygons = []; this.lines = []; },
             drawPoly: (...args) => this.polygons.push(args), drawLines: (...args) => this.lines.push(args) };
         addChild() {}
         pos(x, y) { this.x = x; this.y = y; }
@@ -721,7 +722,10 @@ test('Telang separates single taps from double slams, including mirrored and bat
         const layer = view.update(battle, layout, [hit], .5).find(n => n.node === ground);
         const clip = clips.get(prefix + '_slam');
         assert.equal(buddy.frame, clip.frameIds[clip.contactFrame]);
-        assert.equal(buddy.scaleX, direction === 'left' ? -1 : 1);
+        const depth = battleActorScale(layout, hero.summon.position.y);
+        assert.equal(buddy.width, spawnWidth);
+        assert.equal(buddy.scaleX, direction === 'left' ? -depth : depth);
+        assert.equal(buddy.scaleY, depth);
         assert(layer.ground && layer.y < buddy.y);
         const projected = projectBattlePoint(layout, at);
         assert.deepEqual(ground.polygons[0].slice(0, 2), [projected.x, projected.y]);
@@ -753,7 +757,7 @@ test('Erbai shows one non-mirrored quip per successful swing roll and keeps the 
     const { appearanceSeed } = read('game/EnemySeed');
     class Sprite {
         children = [];
-        graphics = { drawEllipse() {}, drawPoly() {}, drawLine() {}, clear() {} };
+        graphics = { drawTriangles() { return {}; }, drawTexture() {}, drawEllipse() {}, drawPoly() {}, drawLine() {}, clear() {} };
         addChild(child) { this.children.push(child); }
         pos(x,y) { this.x=x; this.y=y; }
         scale(x,y) { this.scaleX=x; this.scaleY=y; }
@@ -796,4 +800,68 @@ test('Erbai shows one non-mirrored quip per successful swing roll and keeps the 
     assert(!word.visible);
     view.update(null,layout,[],time+.21);
     assert(!word.visible);
+});
+
+test('ground light stays on the right across mirrors, lift, landing and night', () => {
+    const { drawHeroGroundShadow } = read('view/HeroGroundShadow');
+    const node = { pos(x,y){ this.x=x;this.y=y; }, graphics: {
+        clear(){ this.cast = this.foot = null; },
+        drawTriangles(...args){ this.cast = args; return this.cast; }, drawTexture(...args){ this.foot = args; }
+    } };
+    const light = { ...art, darkGround: false };
+    const frame = "hero_zhizhuo_right_idle";
+    for (const mirror of [false,true]) {
+        drawHeroGroundShadow(node, light, frame, {x:300,y:520}, 96, mirror);
+        const [, , , vertices, , , , opacity] = node.graphics.cast;
+        const x = node.x, y = node.y;
+        assert(vertices[0] > vertices[6] && vertices[1] > vertices[7]);
+        assert.equal(node.graphics.foot[0].id, "shadow_actor");
+        drawHeroGroundShadow(node, light, frame, {x:300,y:520}, 96, mirror, 140);
+        assert.equal(node.x,x); assert.equal(node.y,y);
+        assert(node.graphics.cast[7] < opacity);
+        light.darkGround = true;
+        drawHeroGroundShadow(node, light, frame, {x:300,y:520}, 96, mirror);
+        assert(node.graphics.cast[7] < opacity);
+        light.darkGround = false;
+        drawHeroGroundShadow(node, light, frame, {x:300,y:520}, 96, mirror);
+        assert.equal(node.graphics.cast[7],opacity);
+    }
+});
+
+test('hero actions keep a steady contact patch and reuse the shadow when only position changes', () => {
+    const { drawHeroGroundShadow } = read('view/HeroGroundShadow');
+    const node = { pos(x, y) { this.x = x; this.y = y; }, graphics: {
+        clear() { this.cast = this.foot = null; },
+        drawTriangles(...args) { this.cast = args; return args; },
+        drawTexture(...args) { this.foot = args; }
+    } };
+    let checked = 0;
+    for (const clip of clips.values()) {
+        if (!clip.id.startsWith('hero_') || clip.frameIds.length < 2 ||
+            !clip.frameIds.every(id => frames[id].groundContact)) continue;
+        const widths = clip.frameIds.map(id => {
+            drawHeroGroundShadow(node, art, id, { x: 300, y: 480 }, frames[id].sourceSize.w);
+            const { colors } = node.graphics.cast;
+            assert(colors[3] < colors[15] && colors[0] < 1 && colors[1] < 1 && colors[2] < 1);
+            return node.graphics.foot[3] / frames[id].sourceSize.h;
+        });
+        assert(Math.max(...widths) - Math.min(...widths) < 1e-6, clip.id);
+        checked++;
+    }
+    assert(checked > 0);
+    const id = 'hero_zhizhuo_down_idle';
+    // 真实 SpriteFrames 布局表按帧返回同一对象，测试图集对旋转帧则会临时解旋。
+    const idle = art.contentBounds(id);
+    const stable = { ...art, contentBounds: frame => frame === id ? idle : art.contentBounds(frame) };
+    const pose = (x, lift, landing) => drawHeroGroundShadow(node, stable, id, { x, y: 480 }, 96, false, lift, id, landing);
+    pose(300, 0, 0);
+    const { cast, foot } = node.graphics;
+    pose(320, 0, 0);
+    assert.equal(node.graphics.cast, cast);
+    pose(320, 120, 0);
+    assert(node.graphics.foot[3] < foot[3]);
+    pose(320, 0, 1);
+    assert(node.graphics.foot[3] > foot[3]);
+    pose(320, 0, 0);
+    assert.equal(node.graphics.foot[3], foot[3]);
 });

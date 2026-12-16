@@ -136,17 +136,10 @@ test('victory grades use the final gate percent and credit the integer bonus wit
     }
 });
 
-test('boss pay remains separate and the dice can only stake up to 80 base coins', () => {
+test('boss pay and factory pay remain separate from base coins', () => {
     const state = createGame(11);
     state.day = 48; state.completed = 47; state.wave = generateWave(state);
     const normal = economy(state);
     assert(normal.boss > 0);
-    state.rewardDie = 6;
-    const doubled = economy(state);
-    state.rewardDie = 1;
-    const halved = economy(state);
-    assert.equal(doubled.total - normal.total, 80);
-    assert.equal(normal.total - halved.total, 40);
-    assert.equal(doubled.sewing, halved.sewing);
-    assert.equal(doubled.boss, halved.boss);
+    assert.equal(normal.total, normal.base + normal.sewing + normal.boss);
 });

@@ -1,3 +1,4 @@
+import { castSilhouette, GROUND_LIGHT } from "./HeroGroundShadow";
 import { CANNON_MUZZLES } from "./config/CannonArt";
 import { SpriteFrames } from "./SpriteFrames";
 import { BuildingLook, BuildingNode, buildingLayoutId } from "./BuildingLayout";
@@ -6,14 +7,15 @@ import { RULE } from "../game/GameConfig";
 import { GroundPoint } from "./VillageScene";
 import { BuildingAmbient } from "./BuildingAmbient";
 import { TipTarget } from "./AnchoredTip";
-import type { TowerFlag } from "../config/DefenseConfig";
-import { TowerPennant } from "./TowerPennant";
 export { BuildingLook } from "./BuildingLayout";
 
 /** 图稿按原地图足点等比放大25%。这个比例只用于贴图、局部动效和挂点。 */
 const BUILDING_ART_SCALE = 1.25;
 /** 以占地足点为支点，整塔先长高，再统一回弹。单位为表现秒。 */
 const TOWER_GROWTH = { seconds: .6, stretchAt: .65, overshoot: .12 } as const;
+
+// 炮架靠近路缘，投影按竖向高度缩短，给路中怪物和末排城门留出空间。
+const TOWER_CAST = .72;
 
 /** 原生编辑器部件与局部帧共用同一地图足点。 */
 export class BuildingVisuals {
@@ -22,6 +24,7 @@ export class BuildingVisuals {
     private body: Laya.Sprite | null = null; private muzzle: Laya.Sprite | null = null;
     private upgrades: Laya.AnimatorClip2D[] = [];
     private barrel: { rest: Laya.Sprite; aimed: Laya.Sprite; restX: number; restY: number; x: number; y: number } | null = null;
+    private shadowPose: { root: Laya.Sprite; barrel: Laya.Sprite; texture: Laya.Texture } | null = null;
     private above: Laya.Sprite | null = null; private aboveSort: GroundPoint | null = null;
     private upgradePending = 0;
     private gateFlare = 0;
@@ -31,7 +34,6 @@ export class BuildingVisuals {
     private bodyScale = 1;
     private battle: BattleSimulation | null = null; private latestShot: Shot | null = null;
     private cachedBodyRegion: TipTarget | null = null;
-    private pennant: TowerPennant | null = null;
     constructor(private owner: Laya.Sprite, private art: SpriteFrames) {
         this.ambient = new BuildingAmbient(art);
         this.parts.name = "EditorBuilding"; this.parts.mouseEnabled = false; owner.addChild(this.parts);
@@ -60,7 +62,8 @@ export class BuildingVisuals {
         return node;
     }
     sync(kind: BuildingLook | null, level: number, freshVillage: boolean, damaged = false, facing = 1) {
-        const key = `${kind}:${damaged}:${facing}`;
+        const litGate = kind === "GATE" && this.art.darkGround;
+        const key = `${kind}:${damaged}:${facing}:${litGate}`;
         this.tower = kind === "CANNON";
         if (freshVillage) {
             this.upgradePending = 0; this.upgrading = false; this.gateFlare = 0; this.ambient.reset();
@@ -79,7 +82,7 @@ export class BuildingVisuals {
         this.key = key;
         this.upgrading = false;
         this.parts.destroyChildren(); this.above?.destroy(true); this.above = null; this.aboveSort = null;
-        this.body = this.muzzle = null; this.upgrades = []; this.barrel = null; this.ambient.clear();
+        this.shadowPose = null; this.body = this.muzzle = null; this.upgrades = []; this.barrel = null; this.ambient.clear();
         this.cachedBodyRegion = null;
         this.latestShot = null; this.badge.visible = false;
         if (!kind) { this.upgradePending = 0; this.upgrading = false; return; }
@@ -92,6 +95,7 @@ export class BuildingVisuals {
         this.bodyScale = scale * BUILDING_ART_SCALE;
         this.parts.scale(this.bodyScale, this.bodyScale);
         this.body = root.getChildByName("Body") as Laya.Sprite;
+        if (litGate) this.ambient.bindGateLamps(this.body);
         if (kind === "CANNON") {
             this.body.scaleX = facing;
             const weapon = this.body.getChildByName("Weapon") as Laya.Sprite;
@@ -123,10 +127,6 @@ export class BuildingVisuals {
             this.badge.scaleX = this.owner.scaleX;
         }
     }
-    syncPennant(flag: TowerFlag | undefined, facing: number, inward = false) {
-        if (flag) this.pennant ??= new TowerPennant(this.owner);
-        this.pennant?.sync(flag, facing, this.bodyScale, inward);
-    }
     /** 面板收起后再播。塔的整套表现共用足点，其他建筑沿用本地部件动画。 */
     beginVisibleUpgrade(): boolean {
         if (!this.upgradePending || this.upgrading || (!this.tower && !this.upgrades.length)) return false;
@@ -152,7 +152,32 @@ export class BuildingVisuals {
         }
         this.gateFlare = this.upgrading ? Math.sin(Math.PI * progress) : 0;
         this.ambient.advance(delta, night, working);
-        this.pennant?.advance(delta);
+    }
+    /** 地面节点已含远近比例。炮身与炮管分别取编辑器实际部件，后坐只移动投影节点，不扩充网格缓存。 */
+    syncTowerShadow(root: Laya.Sprite, shade: number) {
+        const body = this.body!, barrel = this.barrel!;
+        const gun = barrel.aimed.visible ? barrel.aimed : barrel.rest;
+        const weapon = gun.parent as Laya.Sprite, mirror = body.scaleX < 0;
+        const texture = gun.texture!;
+        if (this.shadowPose?.root !== root) {
+            root.graphics.clear();
+            root.destroyChildren();
+            const base = body.getChildByName("Structure") as Laya.Sprite, stone = base.texture!;
+            castSilhouette(root.graphics, stone, 0, 0, base.width, (body.pivotX - base.x) * stone.sourceWidth / base.width,
+                (body.pivotY - base.y) * stone.sourceHeight / base.height, shade, mirror, false, TOWER_CAST);
+            const tube = root.addChild(new Laya.Sprite());
+            tube.mouseEnabled = false;
+            this.shadowPose = { root, barrel: tube, texture };
+        }
+        const pose = this.shadowPose;
+        if (pose.texture !== texture || !pose.barrel.graphics.cmds.length) {
+            pose.texture = texture;
+            pose.barrel.graphics.clear();
+            castSilhouette(pose.barrel.graphics, texture, 0, 0, gun.width, 0, 0, shade * .86, mirror, false, TOWER_CAST);
+        }
+        const rise = (body.pivotY - weapon.y - gun.y) * TOWER_CAST;
+        pose.barrel.pos((weapon.x + gun.x - body.pivotX) * body.scaleX + rise * GROUND_LIGHT.x, rise * GROUND_LIGHT.y);
+        root.scale(this.parts.scaleX, this.parts.scaleY);
     }
     upgradeFlare() { return this.gateFlare; }
     /** 实际贴图范围用于民房点击和屋顶提示；编辑器bounds含安全留白，不能作为屋顶。

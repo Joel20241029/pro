@@ -7,6 +7,8 @@ import { buildEnemyLayouts } from './build-enemy-layouts.mjs';
 import { atlasGroup, atlasGroups, checkHeroSideAssets, syncGameplayAssets, writeBundles } from './resource-bundles.mjs';
 import { villagerDirections, villagerWorkDirections } from './hd2d/import-villagers.mjs';
 import { buildBuildingLayouts } from './build-building-layouts.mjs';
+import { syncWorkshopTexture } from './hd2d/sync-workshop-texture.mjs';
+import { writeArtSourceIndex } from './art-source-index.mjs';
 import { runtimeTextureSizes } from '../source/rendered2d/runtime-texture-sizes.mjs';
 import { enemyMotionProfiles } from '../source/rendered2d/enemy-layouts.mjs';
 
@@ -67,9 +69,9 @@ for (const asset of recipe.assets) {
     // 村民等已定稿序列沿用配方登记的规范化尺寸。
     if (!heroScale && asset.provenance?.runtimeScale === 1.5 &&
         (asset.provenance.method === 'paintedCel' || asset.provenance.renderer === 'tools/hd2d/render-expressive-cast.py')) continue;
-    const width = asset.id.startsWith('portrait_hd_') ? 320
+    const width = runtimeTextureSizes.bossCels[asset.animation] ?? (asset.id.startsWith('portrait_hd_') ? 320
         : asset.category !== 'characters' ? undefined
-        : asset.id.startsWith('hd_') ? compactVillagerWidths[asset.width] : undefined;
+        : asset.id.startsWith('hd_') ? compactVillagerWidths[asset.width] : undefined);
     if (!heroScale && (!width || width >= asset.width)) continue;
     const scale = heroScale || width / asset.width;
     const scaledWidth = Math.round(asset.width * scale), scaledHeight = Math.round(asset.height * scale);
@@ -151,8 +153,6 @@ for (const a of recipe.assets) {
         }
         nineSliceOriginalPixels += base.w * base.h; nineSliceCompactPixels += a.width * a.height;
     }
-    // 部件导入源与运行裁片来自同一配方，防止编辑器看到的图和微信运行图不一致。
-    if (a.category === 'building-parts' && a.runtime) fs.copyFileSync(out, path.join(root, 'editor/BuildingWorkshop/assets/buildingAuthoring/textures', a.id + '.png'));
     if (a.alphaCutoff) {
         const rgba = decode(out);
         for (let i = 0; i < rgba.length; i += 4) {
@@ -161,13 +161,10 @@ for (const a of recipe.assets) {
         execFileSync(magick, ['-size', `${a.width}x${a.height}`, '-depth', '8', 'rgba:-', '-strip', out], { input: rgba });
     }
     const pixels = decode(out);
-    if ((a.category === 'enemies' || a.category === 'enemy-parts' || a.id === 'shadow_actor') && a.runtime) {
-        const editorTextures = path.join(root, 'editor/BuildingWorkshop/assets/enemyAuthoring/textures');
-        fs.mkdirSync(editorTextures, { recursive: true }); fs.copyFileSync(out, path.join(editorTextures, a.id + '.png'));
-    }
+    syncWorkshopTexture(root, a, out);
     if (pixels.length !== a.width * a.height * 4) throw new Error(`画布尺寸不符：${a.id}`);
     const bounds = alphaBounds(a, pixels);
-    const groundContact = /^hero_(zhizhuo|delivery|songlei|zhaoliang|ernan|zhaiyi|erbai|xuchao|telang|longlong|zhoubo|mingbo|mengzhaoyi|handa|maguocheng)_/.test(a.id)
+    const groundContact = /^hero_(zhizhuo|delivery|songlei|zhaoliang|ernan|zhaiyi|erbai|xuchao|telang|longlong|zhoubo|mingbo|mengzhaoyi|handa|maguocheng|caodazhuang)_/.test(a.id)
         ? heroGroundContact(a, pixels, bounds.y + bounds.h - 1) : undefined;
     // 九宫格的固定边缘与中心区域保留原画布，普通图片只删除完全透明的外圈。
     const trim = a.nineSlice ? { x: 0, y: 0, w: a.width, h: a.height } : bounds;
@@ -361,7 +358,9 @@ write('budget_report.json', { generatedAt: new Date().toISOString(), runtimeAsse
     animationFrames: recipe.animations.animations.reduce((s, a) => s + a.frameCount, 0), categoryStats, atlasPages: pages, packing,
     selectedRuntime: { mode: 'atlas_plus_audio', atlasImageBytes, metadataBytes, audioBytes: audio.bytes, totalBytes: atlasImageBytes + metadataBytes + audio.bytes, files: runtimeFiles },
     nineSliceCompaction: { originalPixels: nineSliceOriginalPixels, compactPixels: nineSliceCompactPixels, cornersPreserved: true },
-    budgets: { mainPackageLimit: 4 * 1024 * 1024, totalPackageLimit: 30 * 1024 * 1024, source: 'doc/tech/32_高清预渲染二维美术重制.md', note: 'PNG大小不是微信上传压缩大小，最终检查包含代码和引擎' }, sourceBytes: read('source/generation_records.json').records.reduce((sum, r) => sum + r.bytes, 0),
+    budgets: { mainPackageLimit: 4 * 1024 * 1024, totalPackageLimit: 30 * 1024 * 1024, source: 'doc/tech/32_高清预渲染二维美术重制.md', note: 'PNG大小不是微信上传压缩大小，最终检查包含代码和引擎' }, 
+    // 当前正式配方引用的导入原图大小。分帧共用同一张图时只计一次，和上传包的大小分开统计。
+    sourceBytes: [...new Set(assets.map(a => a.sourceSheet))].reduce((sum, file) => sum + fs.statSync(path.join(root, file)).size, 0),
     budgetComparison: Object.fromEntries(Object.keys(bundleFiles).map(stage => [stage + 'AtlasImageBytes', pages.filter(p => atlasGroups[p.group].stage === stage).reduce((sum, page) => sum + page.bytes, 0)])),
     limitations: ['Atlas content-pixel savings are not identical to PNG byte savings', 'No real phone or platform upload measurement'] });
 if (Object.keys(frames).length !== runtimeAssets.length || reserveAssets.some(a => frames[a.id])) throw new Error('运行与备用素材边界不一致');
@@ -396,7 +395,12 @@ const nineSlicePreview = '<h2>九宫格实际拉伸预览</h2><section>' + asset
     return `<article><strong>${a.id} · ${a.width}×${a.height}</strong><div style="box-sizing:border-box;width:280px;height:${height}px;border:solid transparent;border-width:${g.top * scale}px ${g.right * scale}px ${g.bottom * scale}px ${g.left * scale}px;border-image-source:url(../${a.path});border-image-slice:${g.top} ${g.right} ${g.bottom} ${g.left} fill;border-image-repeat:stretch"></div></article>`;
 }).join('') + '</section>';
 const html = `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>代代守村 · 可迭代资源预览</title><style>body{margin:0;padding:32px;background:#e9e0c9;color:#392c20;font:16px/1.7 system-ui}h1{margin:0}button{font:inherit;padding:8px 20px}section{display:flex;flex-wrap:wrap;gap:20px;margin:24px 0}article{background:#fff4d8;border:2px solid #ae854b;padding:14px;text-align:center;min-width:190px}.sprite{height:176px;display:flex;align-items:center;justify-content:center;background:#dce0c7}img{image-rendering:auto}small{display:block}a{color:#5b723c}.contact{max-width:100%}</style><h1>代代守村 · 方向与资源预览</h1><p>${assets.length} 张源画布 / ${clips.length} 组动画 / ${pages.length} 页图集。打图集裁透明边，源画布与脚底保持完整。裁边减少内容占用 ${packing.savedContentPercent}%。</p><button id="pause">暂停 / 播放</button><button id="step">下一帧</button><h2>四方向连续转向</h2><section id="turns"></section><h2>全部动作</h2><section id="clips"></section>${nineSlicePreview}<h2>静态资源</h2><img class="contact" src="static_contact.png"><script>const clips=${JSON.stringify(clips)},dirs=${JSON.stringify(recipe.animations.walkDirections)};let elapsed=0,last=performance.now(),paused=false;document.querySelector('#pause').onclick=()=>paused=!paused;document.querySelector('#step').onclick=()=>{paused=true;elapsed+=125;render()};const card=(title)=>{let e=document.createElement('article');e.innerHTML='<strong>'+title+'</strong><div class="sprite"><img width="144" height="144"></div><small></small>';return e};const cards=clips.map(c=>{let e=card(c.id);document.querySelector('#clips').append(e);return e});const turns=Object.keys(dirs).map(k=>{let e=card(k);document.querySelector('#turns').append(e);return e});function render(){clips.forEach((c,i)=>{cards[i].querySelector('img').src=c.urls[Math.floor(elapsed*c.fps/1000)%c.frameCount];cards[i].querySelector('small').textContent=c.frameCount+'帧 · '+c.fps+'FPS'});Object.keys(dirs).forEach((k,i)=>{const headings=Object.keys(dirs[k]),direction=headings[Math.floor(elapsed/1600)%headings.length],d=dirs[k][direction],c=clips.find(c=>c.id===d.clip),img=turns[i].querySelector('img');img.src=c.urls[Math.floor(elapsed*c.fps/1000)%c.frameCount];img.style.transform=d.mirror?'scaleX(-1)':'';turns[i].querySelector('small').textContent=direction})}function tick(now){if(!paused)elapsed+=Math.min(100,now-last);last=now;render();requestAnimationFrame(tick)}requestAnimationFrame(tick)</script></html>`;
-fs.writeFileSync(path.join(root, 'preview/index.html'), html.replace('<h2>静态资源</h2>', `<h2>运行静态资源 · ${staticAssets.length} 张</h2>`));
+fs.writeFileSync(path.join(root, 'preview/index.html'), html.replace('</h1>', '</h1><a href="art-sources.html">查看现役原稿与游戏散图</a>').replace('<h2>静态资源</h2>', `<h2>运行静态资源 · ${staticAssets.length} 张</h2>`));
 
-if (args.includes('--sync')) syncGameplayAssets(root, runtimeFiles, previousFiles, mainAudio);
+if (args.includes('--sync')) {
+    writeArtSourceIndex(root, publicAssets, pages, frames);
+    syncGameplayAssets(root, runtimeFiles, previousFiles, mainAudio);
+    // 编辑器菜单读取制作画布，不能把已应用发布倍率的 recipe 对象写回去。
+    fs.copyFileSync(path.join(root, 'source/asset_recipe.json'), path.join(root, 'source/rendered2d/production_recipe.json'));
+}
 console.log(JSON.stringify({ assets: assets.length, runtimeAssets: runtimeAssets.length, reserveAssets: reserveAssets.length, clips: clips.length, pages: pages.length, runtimeBytes: atlasImageBytes + metadataBytes + audio.bytes, packing, sync: args.includes('--sync') }));

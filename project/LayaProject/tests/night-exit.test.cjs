@@ -120,6 +120,7 @@ test('historic day or returned night keeps planned monsters and upgrades its wav
         if (prior === WAVE_RHYTHM.sustainedCombat) night.night.heroFieldRules = HERO_FIELD.stableRules;
         delete night.night.heroMovementRules;
         delete night.night.heroRepositionRules;
+        delete night.night.heroDecisionRules;
         const { game, open } = session(night);
         assert.deepEqual(game.state.wave, night.wave);
         assert.equal(game.state.night.heroFieldRules, night.night.heroFieldRules);
@@ -188,13 +189,11 @@ test('restarting replays the same night from tick zero and restores items and te
     const s = village(50);
     applyCommand(s, { type: 'DRAW_CARDS', size: 1, starter: true, previousSerial: 0 });
     assert.equal(s.patrol.mode, 'spin');
-    s.rewardDie = 4;
     s.patrol.rationReady = s.patrol.radiusReady = true;
     const { game, open, failWrites } = session(s);
     game.command({ type: 'NIGHT' });
     game.command({ type: 'DAILY_RATION', date });
     const opening = clone(game.state), battle = game.battle;
-    assert.equal(opening.night.rewardDie, 4);
     assert(opening.night.patrolRation && opening.night.patrolWideImpact);
     game.update(.25);
     game.pause('USER');

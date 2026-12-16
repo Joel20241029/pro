@@ -20,7 +20,8 @@ RECIPE = ROOT / 'source/asset_recipe.json'
 ARTS = {}
 PATROL_CANNON_FRAMES = ('patrol_rapid_gun', *LAYER_FRAMES)
 QUALITY_RING_FRAMES = ( 'fx_quality_elite', 'fx_quality_hero', 'fx_quality_legendary')
-STONE_GATE_DECORATIONS = ('gate_stone_closed', 'building_palisade_west', 'building_palisade_east', 'deco_friendship_road_sign')
+STONE_GATE_DECORATIONS = ('gate_stone_closed', 'building_palisade_stone', 'deco_wenming_village_sign',
+                          'deco_friendship_road_sign', 'deco_gate_west_flowers', 'deco_gate_east_flowers')
 INK = '#39271e'
 SCALE = Image.Resampling.LANCZOS
 
@@ -410,7 +411,10 @@ def building(asset,registration):
         for left, right, target in [(0, mid, w//2), (mid, pair.width, w-w//2)]:
             width = max(1, round(target * (1-opening*.85)))
             leaf = pair.crop((left, 0, right, pair.height)).resize((width, h), SCALE)
-            out.alpha_composite(leaf, (0 if left == 0 else w-width, 0))
+            # The 322 px GateDoors canvas has 7 px of clearance up to each jamb.
+            # Keep the hinge fixed when projecting the leaf into the open doorway.
+            inset = round((target - width) * 7 / mid)
+            out.alpha_composite(leaf, (inset if left == 0 else w-width-inset, 0))
         # The stone arch stays fixed while the leaves fold toward their outer hinges.
         out.putalpha(ImageChops.multiply(out.getchannel('A'), closed.getchannel('A')))
         return out, master
@@ -470,31 +474,20 @@ def decoration(asset,registration):
     if name == 'gate_stone_closed':
         master = MASTERS / 'palisade-gate-closed.png'
         return Image.open(master).convert('RGBA').resize((w, h), SCALE), master
-    if name == 'deco_friendship_road_sign':
-        master = ROOT / 'source/rendered2d/production/terrain/spring-village/friendship-road-sign-master.png'
+    if name in ('deco_wenming_village_sign', 'deco_friendship_road_sign'):
+        master = MASTERS / ('palisade-wenming.png' if name == 'deco_wenming_village_sign' else
+                            'palisade-friendship.png')
         sign = ImageOps.contain(Image.open(master).convert('RGBA'), (w, h), SCALE)
         out = blank((w, h))
         out.alpha_composite(sign, ((w - sign.width) // 2, h - sign.height))
         return out, master
-    if name in ('building_palisade_west', 'building_palisade_east'):
-        master = MASTERS / 'palisade-stone-span.png'
-        # Three rail sections share the overlapping pillar. The inner edge tucks behind the arch.
-        span_width, span_height, shared_pillar = 255, 76, 46
-        stride = span_width - shared_pillar
-        span = Image.open(master).convert('RGBA').resize((span_width, span_height), SCALE)
-        out = blank((w, h))
-        start = (w - span_width - stride * 2) // 2
-        for section in range(3):
-            out.alpha_composite(span, (start + section * stride, h - span_height))
-        ImageDraw.Draw(out).rectangle((w-10, 0, w-1, h-1), fill=(0,0,0,0))
-        if name == 'building_palisade_east':
-            return ImageOps.mirror(out), master
-        plaque_master = MASTERS / 'palisade-village-plaque.png'
-        plaque = ImageOps.contain(Image.open(plaque_master).convert('RGBA'), (360, h - span_height // 2), SCALE)
-        # Fence feet remain on the old baseline. The wide nameplate rises from the rail.
-        out.alpha_composite(plaque, ((w - plaque.width) // 2, h - span_height // 2 - plaque.height))
-        asset['provenance']['plaque'] = {'source': plaque_master.relative_to(ROOT).as_posix(), 'sourceHash': digest(plaque_master)}
-        return out, master
+    if name == 'building_palisade_stone':
+        master = MASTERS / 'palisade-stone-wing.png'
+        return Image.open(master).convert('RGBA').resize((w, h), SCALE), master
+    if name in ('deco_gate_west_flowers', 'deco_gate_east_flowers'):
+        master = MASTERS / ('palisade-west-flowers.png' if name == 'deco_gate_west_flowers' else
+                            'palisade-east-flowers.png')
+        return Image.open(master).convert('RGBA').resize((w, h), SCALE), master
     sources={'deco_pear_pair':'pears','deco_blossom_ivory':'blossom','deco_tree_oak':'oak','deco_tree_pine':'pine',
              'deco_village_sign':'sign','deco_apple_pair':'apples','deco_log_pile':'logs',
              'building_palisade':'palisade','building_tower_pad':'empty-pad'}
@@ -554,16 +547,23 @@ def render(asset,registration,actors):
     raise ValueError(name)
 
 
+def write_launcher():
+    # 独立原稿按比例导出。648 宽与 4:2:0 质量 54 保持标题轮廓，主包约 0.10 MB。
+    original=Image.open(ROOT/'branding/launcher-original.png').convert('RGB')
+    width=648
+    still=original.resize((width,round(original.height*width/original.width)),SCALE)
+    still.save(ROOT.parent/'project/LayaProject/assets/resources/launcher.jpg',quality=54,optimize=True,subsampling=2)
+
+
 def write_branding(actors):
+    write_launcher()
     original=Image.open(MASTERS/'simple/branding.png').convert('RGB')
     branding=ROOT/'branding'
-    original.save(branding/'launcher-original.png')
-    still=ImageOps.fit(original,(1024,1536),SCALE,centering=(.5,.36))
-    still.save(ROOT.parent/'project/LayaProject/assets/resources/launcher.jpg',quality=87,optimize=True,subsampling=0)
     card=ImageOps.fit(original,(1000,800),SCALE,centering=(.5,.7))
     share=branding/'share'
     card.save(share/'village-share-original.png')
-    card.resize((500,400),SCALE).save(share/'village-share.jpg',quality=88,optimize=True)
+    # 500×400 分享卡按手机尺寸对照选用 Q76，缩减主包且保留人物线条。启动图独立导出。
+    card.resize((500,400),SCALE).save(share/'village-share.jpg',quality=76,optimize=True)
     dest=ROOT.parent/'project/LayaProject/build-templates/wxgame/share/village-share.jpg'
     dest.write_bytes((share/'village-share.jpg').read_bytes())
     icon=Image.new('RGBA',(512,512),'#9dcc45')

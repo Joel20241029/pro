@@ -41,18 +41,23 @@ export class Hd2dProductionScene {
         fs.writeFileSync(output + '/arrow-report.json', JSON.stringify({ file, checks }, null, 2));
         return { file, variants: checks.length, output };
     }
-    static async build(seeds: any, recipe: any, output: string) {
+    static async build(seeds: any, _recipe: any, output: string) {
         const fs = IEditorEnv.require('fs'), BufferClass = IEditorEnv.require('buffer').Buffer;
         fs.mkdirSync(output, { recursive: true });
         const upgrade = await Laya.loader.load('buildingAuthoring/animations/upgrade.mc') as Laya.AnimationClip2D;
         const attack = await Laya.loader.load('buildingAuthoring/animations/attack.mc') as Laya.AnimationClip2D;
         const textures: Record<string, Laya.Texture> = {};
-        const shadowFrame = seeds.enemies[0].children.find((n: any) => n.name === 'ContactShadow').frame;
-        for (const item of recipe.assets.filter((a: any) => ['building-parts', 'enemies', 'enemy-parts'].includes(a.category) || a.id === shadowFrame)) {
-            const family = item.category === 'building-parts' ? 'buildingAuthoring' : 'enemyAuthoring';
-            const texture = await Laya.loader.load(`${family}/textures/${item.id}.png`, Laya.Loader.IMAGE);
-            if (!texture) throw new Error('高清制作纹理加载失败:' + item.id);
-            textures[item.id] = texture;
+        // 农田和伐木场的编辑器底图只存在于布局，按保存的节点树取图，避免运行配方更新后丢层。
+        for (const [family, roots] of [['buildingAuthoring', seeds.buildings], ['enemyAuthoring', seeds.enemies]] as [string, any[]][]) {
+            const pending = roots.slice();
+            while (pending.length) {
+                const item = pending.pop();
+                if (item.children) pending.push(...item.children);
+                if (!item.frame || textures[item.frame]) continue;
+                const texture = await Laya.loader.load(`${family}/textures/${item.frame}.png`, Laya.Loader.IMAGE);
+                if (!texture) throw new Error('高清制作纹理加载失败 ' + item.frame);
+                textures[item.frame] = texture;
+            }
         }
         const create = (data: any): Laya.Sprite => {
             const node = new Laya.Sprite(); node.name = data.name;
@@ -94,12 +99,14 @@ export class Hd2dProductionScene {
             fs.writeFileSync(output + '/' + name, BufferClass.from(canvas.source.toDataURL('image/png').split(',')[1], 'base64'));
         };
         save(scene, 1920, 1370, '建筑108变体.png'); scene.destroy(true);
-        const enemies = new Laya.Scene(); enemies.size(960, 600); enemies.graphics.drawRect(0, 0, 960, 600, '#a7be7b');
-        const enemyNodes = seeds.enemies.map((data: any, i: number) => { const node = create(data); node.pos(i % 5 * 192 + 32, Math.floor(i / 5) * 270 + 32).scale(1.4, 1.4); enemies.addChild(node); return node; });
+        // 沿用每排五只和原行距，给最后一排留足完整画布。
+        const enemyHeight = Math.ceil(seeds.enemies.length / 5) * 270 + 60;
+        const enemies = new Laya.Scene(); enemies.size(960, enemyHeight); enemies.graphics.drawRect(0, 0, 960, enemyHeight, '#a7be7b');
+        const enemyNodes: Laya.Sprite[] = seeds.enemies.map((data: any, i: number) => { const node = create(data); node.pos(i % 5 * 192 + 32, Math.floor(i / 5) * 270 + 32).scale(1.4, 1.4); enemies.addChild(node); return node; });
         const enemyFrames = enemyNodes.map((node: Laya.Sprite) => Array.from({ length: node.numChildren }, (_, i) => node.getChildAt(i) as Laya.Sprite).filter(n => n.name.startsWith('Frame')));
         for (let frame = 0; frame < Math.max(...enemyFrames.map(frames => frames.length)); frame++) {
             for (const frames of enemyFrames) frames.forEach((node, i) => node.visible = i === frame % frames.length);
-            save(enemies, 960, 600, `怪物帧_${frame}.png`);
+            save(enemies, 960, enemyHeight, `怪物帧_${frame}.png`);
         }
         await IEditorEnv.CreateAssetUtil.createScene(enemies, 'Hd2dProductionEnemies.ls'); enemies.destroy(true);
         return { prefabs, buildingVariants: bounds.length, enemyKinds: enemyNodes.length, animationChecks, bounds };

@@ -99,7 +99,8 @@ export class Main extends Laya.Script {
                 this.music?.interact(); this.music?.click();
             }, this.resources, () => {
                 if (session.state?.settings.music && this.resources.ready("night")) this.music?.enemyDefeat();
-            }, cue => this.music?.heroDrawSound(cue), cue => this.music?.laohuSound(cue), playing => this.music?.setExpress(playing));
+            }, cue => this.music?.heroDrawSound(cue), cue => this.music?.laohuSound(cue), playing => this.music?.setExpress(playing),
+            cue => this.music?.bbqSound(cue));
             this.music = new WechatMusic(() => this.view?.showMusicProblem());
             Laya.stage.on(Laya.Event.CLICK, this, this.interact);
             Laya.stage.addChild(this.view.root);

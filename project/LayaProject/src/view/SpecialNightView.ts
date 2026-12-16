@@ -254,7 +254,7 @@ export class SpecialFieldSigns {
         if (sp.id === "GIANT") {
             const giant = b.enemies.find(e => e.giant);
             if (giant) {
-                const x = 201, y = layout.resourcesY + 7, w = 318;
+                const x = 201, y = layout.resourcesY - 10, w = 318;
                 g.drawRoundRect(x,y,w,22,10,10,10,10,rim,ivory,2);
                 g.drawRoundRect(x+3,y+3,(w-6)*giant.hp/giant.maxHp,16,5,5,5,5,giant.raging ? "#ff4132" : "#ff9272");
                 for (const at of SPECIAL.giant.thresholds) g.drawLine(x+w*at,y+2,x+w*at,y+20,ivory,2);

@@ -11,9 +11,10 @@ import { prepareVillageMotion } from './prepare-village-motion.mjs';
 // 技术导入：清理生成稿的低alpha背景，再统一画布/足点和平滑缩小。
 // 不绘制或替换主体，不镜像、不把静止图片伪装成行走；不会同步正式游戏。
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const output = path.join(root, 'source/rendered2d/production');
 const args = process.argv.slice(2), work = args[args.indexOf('--work') + 1];
 if (!work?.startsWith('/Users/happyelements/Downloads/')) throw new Error('显式 --work 必须位于 Downloads');
+// 旧导入器只生成部分候选稿。既不覆盖已定稿的同名裁片，也不替换编辑器的全量配方。
+const output = path.join(work, 'production');
 fs.mkdirSync(work, { recursive: true }); fs.mkdirSync(output, { recursive: true });
 const magick = '/opt/homebrew/bin/magick';
 const run = a => execFileSync(magick, a, { maxBuffer: 64 * 1024 * 1024 });
@@ -115,7 +116,7 @@ if (args.includes('--battle-loot-icons-only')) {
 }
 // 现役怪物和专用动作已从独立母片定稿，直接沿用正式配方及朝向。
 const approved = JSON.parse(fs.readFileSync(path.join(root, 'source/asset_recipe.json')));
-assets.push(...approved.assets.filter(asset => asset.mapping === 'tower-ammo'));
+assets.push(...approved.assets.filter(asset => asset.mapping === 'tower-ammo' || asset.mapping === 'airdrop' || asset.mapping === 'spin-mud'));
 animations.push(...approved.animations.animations.filter(animation => animation.mapping === 'tower-ammo'));
 const approvedEnemies = approved.assets.filter(asset => asset.category === 'enemies');
 const enemyFrameIds = new Set(approvedEnemies.map(asset => asset.id));
@@ -233,6 +234,7 @@ for (const asset of assets) {
     const original = { width: asset.width, height: asset.height, pivot: { ...asset.pivot } };
     const scale = width / asset.width, height = Math.round(asset.height * scale);
     const target = path.join(root, asset.sourceSheet), resized = path.join(work, asset.id + '-sized.png');
+    if (!target.startsWith(output + path.sep)) throw new Error('候选缩放路径超出工作目录 ' + asset.id);
     run([target, '-filter', 'Lanczos', '-resize', `${width}x${height}!`, '-depth', '8', '-strip', resized]);
     fs.copyFileSync(resized, target);
     asset.width = width; asset.height = height;
@@ -250,5 +252,5 @@ for (const animation of animations) {
 }
 const recipe = { version: 4, status: 'HD staging, not published', atlas: { padding: 2, trimAlphaThreshold: 0, preserveNineSliceCanvas: true, sampling: 'linear' }, assets,
     animations: { version: 3, animations, walkDirections, laborDirections, enemyNativeFacing }, externalAssets: [] };
-fs.writeFileSync(path.join(root, 'source/rendered2d/production_recipe.json'), JSON.stringify(recipe, null, 2) + '\n');
+fs.writeFileSync(path.join(work, 'production_recipe.json'), JSON.stringify(recipe, null, 2) + '\n');
 console.log(JSON.stringify({ status: recipe.status, assets: assets.length, clips: animations.length, output }));

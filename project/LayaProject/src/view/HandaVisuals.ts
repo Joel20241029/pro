@@ -7,14 +7,14 @@ import { projectBattlePoint } from "./BattleProjection";
 import type { GameLayout } from "./GameLayout";
 import { drawHeroGroundShadow } from "./HeroGroundShadow";
 import { HeroStroll } from "./HeroStroll";
-import { heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
 import type { SpriteFrames } from "./SpriteFrames";
 import { WalkAnimation } from "./WalkAnimation";
 import type { WorldItem } from "./WorldInteraction";
 import { WORLD_ART } from "./config/WorldArtConfig";
 
 // 村内沿中间空地四向巡走，停靠点避开不同画幅下的建筑占地。
-const route = [{ x: 323, y: 981 }, { x: 405, y: 981 }, { x: 405, y: 1026 }, { x: 323, y: 1026 }] as const;
+const route = [{ x: 323, y: 981 }, { x: 405, y: 981 }, { x: 405, y: 1018 }, { x: 323, y: 1018 }] as const;
 const hover = [0, 1, 2, 1] as const;
 // 右侧取原画，左侧的手点与画面同时镜像。偏移按人形站姿 95 像素实显记录。
 const hand = { DOWN: [-29, -38], RIGHT: [37, -43], UP: [34, -38], LEFT: [-37, -43] } as const;
@@ -119,7 +119,7 @@ export class HandaVisuals {
                 } else {
                     frame = this.walk.frameAt(C.actorId, { ...at, direction, walking }, root + "_walk", frameWidth, layout, time);
                 }
-                this.draw(this.body, this.shadow, frame, at, frameWidth, size.multiplier, mirror && !active?.transforming(tick), depth);
+                this.draw(this.body, this.shadow, frame, at, width, size.size, mirror && !active?.transforming(tick), depth);
             }
             if (daytime) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
             if (active) this.lastFoot = { ...active.position };
@@ -153,7 +153,8 @@ export class HandaVisuals {
             const scale = heroBodyAppearance(layout, from.y, shot.from).size;
             const x = from.x + hx * scale, y = from.y + hy * scale;
             this.bra.visible = true;
-            this.art.applyFrame(this.bra, "fx_handa_bra", (50 + 6 * Math.sin(travel * Math.PI) ** 2) * scale);
+            // 白天的投掷物放大三成，起伏幅度随弹体缩放，离手和落点坐标不变。
+            this.art.applyFrame(this.bra, "fx_handa_bra", (50 + 6 * Math.sin(travel * Math.PI) ** 2) * scale * 1.3);
             this.bra.pos(x + (to.x - x) * travel, y + (to.y - 20 * scale - y) * travel - 64 * travel * (1 - travel) * scale);
             this.bra.rotation = 8 + 23 * Math.sin(travel * 2 * Math.PI) - 13 * travel;
             depth.push({ id: this.bra.name, node: this.bra, y: Infinity });
@@ -204,7 +205,7 @@ export class HandaVisuals {
         const foot = { x: at.x + side * converge + axis.x * advance, y: at.y + front * converge + axis.y * advance };
         const stretch = 1 + .18 * travel - .13 * brace;
         const faceX = Math.abs(axis.x), faceY = Math.abs(axis.y);
-        this.draw(body, shadow, frame, foot, width * size.frameScale, size.multiplier, mirror, depth,
+        this.draw(body, shadow, frame, foot, width, size.size, mirror, depth,
             1 + (stretch - 1) * faceX, 1 + (stretch - 1) * faceY);
         if (body.visible && striking && (travel > .05 || touching)) {
             this.rushTrails.visible = true;
@@ -221,8 +222,9 @@ export class HandaVisuals {
 
     private draw(body: Laya.Sprite, shadow: Laya.Sprite, frame: string, at: { x: number; y: number },
         width: number, scale: number, mirror: boolean, depth: WorldItem[], stretchX = 1, stretchY = 1) {
-        this.art.applyFrame(body, frame, width);
-        body.scale(mirror ? -scale * stretchX : scale * stretchX, scale * stretchY);
+        applyHeroFrame(this.art, body, frame, width, scale, mirror);
+        body.scaleX *= stretchX;
+        body.scaleY *= stretchY;
         body.pos(at.x, at.y);
         drawHeroGroundShadow(shadow, this.art, frame, at, width * scale, mirror);
         depth.push({ id: shadow.name, node: shadow, y: at.y - .01, ground: true },

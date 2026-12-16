@@ -1,7 +1,8 @@
+import { WORLD_ART } from "./config/WorldArtConfig";
 import { specialPreview } from "./SpecialNightView";
 import { TOWER_AMMO } from "../config/DefenseConfig";
 import { FEATURE_WINS, featureUnlocked } from "../config/DailyTaskConfig";
-import { ITEMS, LIANG_INDULGENCE, nightRewardMultiplier, PATROL_RATION } from "../config/ShopConfig";
+import { ITEMS, LIANG_INDULGENCE, PATROL_RATION } from "../config/ShopConfig";
 import { BLAST_TACTIC, DRAGON_POISON, tacticDefinition } from "../config/TacticConfig";
 import { dailyTasksClaimable } from "../game/DailyTaskState";
 import { HUD, LAYOUT } from "./config/HudConfig";
@@ -17,7 +18,7 @@ import { C, UI } from "./UiTheme";
 import { UiWidgets } from "./UiWidgets";
 import { GamePanels } from "./GamePanels";
 import { amount, coloredName, displayVillageSummary, splitCoinRecap } from "./ViewText";
-import { actionHints, actionHintsBlocked } from "./ActionHints";
+import { actionHints, actionHintsBlocked, villageBuildingActionHints } from "./ActionHints";
 import { itemActionHints } from "./panels/ItemPanels";
 import { tacticActionReady } from "./panels/TacticLoadoutPanels";
 import { patrolActionHints } from "./PatrolActionHints";
@@ -31,6 +32,12 @@ interface WorldHudAnchors { towerAnchor(index: number): { x: number; y: number }
 const NIGHT_EFFECTS = { width: 122, margin: 8, titleHeight: 28, cell: 38, rowHeight: 48, columns: 3, icon: 26 } as const;
 /** 日间活动常驻右侧，可独立于左侧功能菜单操作。 */
 const RIGHT_FEATURE_COLUMN = "RightFeatureColumn";
+/** 六塔地图从远到近的铭牌左缘和宽度，按 720 宽地图的路肩和侧栏留白调整，仅影响塔下标识。 */
+const TOWER_PLATE_ROWS = [
+    { left: 122, right: 488, width: 96 },
+    { left: 122, right: 523, width: 82 },
+    { left: 98, right: 528, width: 96 }
+] as const;
 /** 常驻信息与操作区。每次 refresh 重画 chrome；战斗帧只更新文字、血条，不重建按钮。 */
 export class GameHud {
     readonly node = new Laya.Sprite();
@@ -41,6 +48,10 @@ export class GameHud {
     private shieldCompact = false;
     private nightControls: NightControls | null = null;
     private nightStatus: Laya.Text | null = null;
+    private burstHud?: {
+        spent: number; balance: (spent: number) => Laya.Sprite;
+        debit: Laya.Text; status: Laya.Sprite; ribbon: Laya.Sprite; timer: Laya.Text;
+    };
     private nightEffects: Laya.Sprite | null = null;
     private shownNightEffects = "";
     private buildHints: Laya.Sprite[] = [];
@@ -54,11 +65,12 @@ export class GameHud {
     guideTargets: Partial<Record<StarterTarget, Laya.Sprite>> = {};
     startButton: Laya.Sprite | null = null;
     tacticBadge: Laya.Sprite | null = null;
-    constructor(private game: GameSession, _art: SpriteFrames, private ui: UiWidgets, private panels: GamePanels, private refresh: () => void) { }
+    constructor(private game: GameSession, private art: SpriteFrames, private ui: UiWidgets, private panels: GamePanels, private refresh: () => void) { }
     clear() {
         this.gateGauge = this.gateShield = null;
         this.nightControls = null;
         this.nightStatus = null;
+        this.burstHud = undefined;
         this.nightEffects = null;
         this.shownNightEffects = "";
         this.buildHints.length = 0;
@@ -128,8 +140,10 @@ export class GameHud {
         readouts.graphics.drawRoundRect(0, 0, resourceWidth, resource.height, radius, radius, radius, radius, C.cream, C.trim, 2);
         if (night) readouts.graphics.drawLine(12, cellHeight, resourceWidth - 12, cellHeight, C.trim, 1);
         else readouts.graphics.drawLine(half, 12, half, resource.height - 12, C.trim, 2);
-        this.coinIcon = this.ui.iconValue(readouts, "icon_coin", amount(displayedCoins, true), resource.cellInset, 0,
+        // 离手才暂扣。结算后由已提交余额接管，不从上一局的演出再次扣款。
+        const balance = (spent: number) => this.ui.iconValue(readouts, "icon_coin", amount(displayedCoins - spent, true), resource.cellInset, 0,
             cell, cellHeight, C.ink, resourceFont);
+        this.coinIcon = balance(battle?.caodazhuang?.coinsSpent ?? 0);
         this.ui.iconValue(readouts, "icon_population", `${s.people.length}/${capacity(s)}`, (night ? 0 : half) + resource.cellInset, night ? cellHeight : 0,
             cell, cellHeight, C.ink, resourceFont);
         const statusWidth = night ? top.nightStatusWidth : top.statusWidth;
@@ -145,10 +159,20 @@ export class GameHud {
         this.nightStatus.align = "center";
         this.nightStatus.wordWrap = false;
         this.nightStatus.overflow = Laya.Text.SHRINK;
+        if (battle?.caodazhuang && this.art.ready("night")) {
+            const debit = this.ui.label(readouts, "−1", resourceWidth - 10, 0, 44, 27, "#ffeba1", true, 32);
+            debit.name = "CaodazhuangDebit";
+            debit.stroke = 4; debit.strokeColor = "#5e2315"; debit.align = "center";
+            // 暂借左侧波数的位置，保持道路、首领血条和空投区域清晰。
+            const ribbon = this.ui.image(this.node, "fx_spin_mud_brush", status.x - 12, status.y - 5,
+                statusWidth + 24, top.statusHeight + 10, false);
+            ribbon.name = "CaodazhuangBurstClock";
+            const timer = this.ui.label(ribbon, "", 13, 0, statusWidth - 2, 24, "#ffe791", true, ribbon.height);
+            timer.align = "center"; timer.wordWrap = false; timer.stroke = 2; timer.strokeColor = "#693414";
+            debit.visible = ribbon.visible = false;
+            this.burstHud = { spent: battle.caodazhuang.coinsSpent, balance, debit, status, ribbon, timer };
+        }
         const side = TACTIC_UI.side, sideX = layout.resourcesX - top.inset + side.x;
-        if (night)
-            this.sideButton(this.node, "设置", sideX, layout.leftControlsY, side, "icon_settings", "regular",
-                () => this.panels.open({ type: "settings" }));
         if (battle) {
             const effects = this.nightEffects = this.node.addChild(new Laya.Sprite());
             effects.name = "NightEffects";
@@ -239,6 +263,7 @@ export class GameHud {
         this.hp.name = "GateHealthReadout";
         this.hp.fontSize = HUD.gate.font;
         this.hp.stroke = HUD.gate.stroke;
+        this.hp.strokeColor = "#50291f";
         this.hp.align = "center";
         this.hp.wordWrap = false;
         this.hp.overflow = Laya.Text.SHRINK;
@@ -289,10 +314,14 @@ export class GameHud {
             this.node.addChild(b);
             if (i === guidePad) this.guideTargets.tower = b;
             if (!t.kind) {
-                const hint = HUD.towerBuildHint, icon = this.ui.image(this.node, "icon_build_plus", pos.x, scene.pads[i].y - hint.centerAbovePad, hint.size);
+                const hint = HUD.towerBuildHint;
+                // 只缩放石圈上的十字；引导高亮与整块点击区不变。
+                const depth = scene.perspective ? scene.towerScales[i] / scene.towerScale : 1;
+                const size = Math.round(hint.size * depth);
+                const icon = this.ui.image(this.node, "icon_build_plus", pos.x, pad.y - hint.centerAbovePad * depth, size);
                 icon.name = `BuildTowerHint:${i}`;
-                icon.pivot(hint.size / 2, hint.size / 2);
-                icon.alpha = s.phase === "DAY" ? 1 : .55;
+                icon.pivot(size / 2, size / 2);
+                icon.alpha = s.phase === "DAY" ? 1 : .28;
                 if (s.phase === "DAY") this.buildHints.push(icon);
                 continue;
             }
@@ -313,20 +342,51 @@ export class GameHud {
                 : left;
             const towerInfo = `${TOWER_AMMO[t.kind].name} ${amount(t.level)}阶`;
             const oneLine = atWall || scene.compactTowerLabels && !fullCaption;
-            const caption = oneLine ? t.operator ? op : towerInfo : `${towerInfo}\n${op}`;
             const labelY = atWall ? pad.y + towerLabel.wallLabelY : scene.straight ? pad.y + scene.towerFootOffset + scene.straightLabelTopGap : pos.y;
-            const fontSize = scene.straight ? towerLabel.font : HUD.tower.font;
-            const labelHeight = fullCaption ? towerLabel.normalHeight : atWall ? towerLabel.compactHeight
-                : scene.straight ? scene.straightLabelHeight : HUD.tower.occupiedHeight;
-            const label = this.ui.label(this.node, caption, labelX, labelY, labelWidth, fontSize, t.operator ? C.cream : "#fff0b2", true, labelHeight);
-            label.name = `TowerOperator:${i}`;
-            label.fontSize = fontSize;
-            label.leading = scene.straight ? 0 : HUD.tower.leading;
-            label.stroke = HUD.tower.stroke;
-            label.align = sharesGateSpace ? gateOnRight ? "right" : "left" : "center";
-            label.valign = "top";
-            label.wordWrap = false;
-            label.overflow = Laya.Text.SHRINK;
+            const bank = scene.labelsBelowLastRow ? TOWER_PLATE_ROWS[Math.floor(i / 2)] : null;
+            const width = bank ? bank.width : Math.min(96, labelWidth);
+            const leftEdge = bank ? (gateOnRight ? bank.left : bank.right) : labelX + (labelWidth - width) / 2;
+            const x = Math.round(Math.min(LAYOUT.width - width - 2, Math.max(2, leftEdge)));
+            const foundation = WORLD_ART.buildingGround.tower;
+            const plateTop = bank ? pad.y + scene.towerFootOffset + foundation.front * scene.towerScales[i] +
+                (lastRow ? 1 : foundation.captionGap) : labelY - 2;
+            const plate = this.node.addChild(new Laya.Sprite()).pos(x, Math.round(plateTop)).size(width, oneLine ? 20 : 36);
+            plate.name = `TowerPlate:${i}`;
+            plate.mouseEnabled = false;
+            if (bank) plate.alpha = (battle ? .80 : .92) + Math.floor(i / 2) * .04;
+            // 旧地图窄行沿用单行净空。弹种徽章使用换弹面板的图标，跟随实际装填更新。
+            const g = plate.graphics, rim = "#592b1d";
+            if (!oneLine) {
+                g.drawRoundRect(14, 10, width - 17, 26, 6, 6, 6, 6, "#a05320", rim, 1.5);
+                g.drawRoundRect(15, 10, width - 19, 24, 5, 5, 5, 5, "#ffd27b");
+                g.drawRoundRect(17, 12, width - 23, 21, 4, 4, 4, 4, "#fff0c3", "#b47138", 1);
+            }
+            g.drawRoundRect(10, 0, width - 11, 20, 5, 5, 5, 5, "#f6b54d", rim, 1.5);
+            g.drawRoundRect(12, 2, width - 15, 16, 4, 4, 4, 4, "#264841", rim, 1);
+            g.drawLine(16, 3, width - 8, 3, "#528479", 1);
+            const r = oneLine ? 10 : width < 90 ? 12 : 14, cy = oneLine ? 10 : 17;
+            g.drawCircle(r + 1, cy + 1, r, "#853c23", rim, 1.5);
+            g.drawCircle(r + 1, cy, r - 1, "#eda540");
+            g.drawCircle(r + 1, cy - 1, r - 3, "#fff09d");
+            g.drawCircle(r + 1, cy, r - 4, "#ffe6a7", "#9b5128", 1);
+            this.ui.image(plate, TOWER_AMMO[t.kind].icon, 4, cy - r + 3, 2 * r - 6).name = `TowerAmmoIcon:${i}`;
+            const textX = 2 * r + 1, textWidth = width - textX - 4;
+            const title = this.ui.label(plate, oneLine && t.operator ? `${towerInfo} · ${op}` : towerInfo, textX, 1, textWidth, 14, "#fff3c3", true, 19);
+            title.name = oneLine ? `TowerOperator:${i}` : `TowerAmmo:${i}`;
+            const labels = [title];
+            if (!oneLine) {
+                const owner = this.ui.label(plate, op, textX - 1, 18, textWidth, 14, "#562b1a", true, 16);
+                owner.name = `TowerOperator:${i}`;
+                labels.push(owner);
+            }
+            for (const label of labels) {
+                label.fontSize = label === title ? 14 : 13;
+                label.leading = label.stroke = 0;
+                label.align = "center";
+                label.valign = "middle";
+                label.wordWrap = false;
+                label.overflow = Laya.Text.SHRINK;
+            }
         }
         const footer = HUD.footer;
         if (s.phase === "DAY") {
@@ -402,7 +462,7 @@ export class GameHud {
             } else if (panel === "patrol") {
                 const patrol = patrolActionHints(s, blocked);
                 if (patrol.upgrade || patrol.skillUpgrade) this.ui.actionBadge(button, "PatrolActionDot", nav.dot);
-            } else if (panel !== "heroCommittee" && hints[panel]) this.ui.actionBadge(button, `ActionHint:${panel}`, nav.dot);
+            } else if (panel === "heroCommittee" ? villageBuildingActionHints(s, blocked).committee : hints[panel]) this.ui.actionBadge(button, `ActionHint:${panel}`, nav.dot);
         });
     }
     update() {
@@ -413,6 +473,28 @@ export class GameHud {
         this.drawNightEffects();
         if (battle) {
             const ringing = !battle.outcome && battle.bellTicks > 0, seconds = Math.ceil(battle.bellTicks * RULE.step / this.game.battleSpeed);
+            const actor = battle.caodazhuang, hud = this.burstHud;
+            if (actor && hud) {
+                if (hud.spent !== actor.coinsSpent) {
+                    // 数字跨位时一并重排图标和数字，维持同一行居中。
+                    this.coinIcon!.parent!.destroy(true);
+                    hud.spent = actor.coinsSpent;
+                    this.coinIcon = hud.balance(hud.spent);
+                }
+                const age = (battle.tick - actor.lastSpendAt) * RULE.step / battle.normalPace;
+                hud.debit.visible = age >= 0 && age < .45;
+                if (hud.debit.visible) {
+                    hud.debit.y = 10 - age * 54;
+                    hud.debit.alpha = Math.min(1, (.45 - age) * 8);
+                }
+                const remaining = actor.burstSecondsLeft(battle.tick);
+                hud.ribbon.visible = remaining > 0 && !battle.outcome;
+                hud.status.visible = !hud.ribbon.visible || ringing || this.game.blastAiming;
+                if (hud.ribbon.visible) {
+                    hud.ribbon.x = hud.status.x + (hud.status.visible ? hud.status.width : -12);
+                    hud.timer.text = `腰爆 ${(Math.ceil(remaining * 10) / 10).toFixed(1)} 秒`;
+                }
+            }
             if (this.nightStatus) {
                 const tactic = battle.tactic;
                 const effect = tactic?.effect === "GATE_INVULNERABLE" ? "城门无敌" :
@@ -434,6 +516,9 @@ export class GameHud {
             const y = this.gateAnchorY - (protectedGate && !this.shieldCompact ? shield.raise : 0);
             this.hp.fontSize = protectedGate && this.shieldCompact ? shield.compactFont : HUD.gate.font;
             this.hp.y = y - HUD.gate.height - HUD.gate.barHeight - 5;
+            const fullDay = s.phase === "DAY" && ratio >= 1;
+            this.hp.visible = !fullDay;
+            this.gateGauge.visible = !fullDay;
             this.gateGauge.y = y - HUD.gate.barHeight;
             if (this.gateShield) { this.gateShield.visible = protectedGate; this.gateShield.y = this.hp.y; }
             this.gateGauge.graphics.clear();
@@ -446,14 +531,10 @@ export class GameHud {
         if (!box || !battle) return;
         const night = battle.base.night;
         if (!night) return;
-        const signature = `${night.rewardDie}|${night.patrolRation}|${night.patrolWideImpact}|${battle.wavePoisoned}`;
+        const signature = `${night.patrolRation}|${night.patrolWideImpact}|${battle.wavePoisoned}`;
         if (signature === this.shownNightEffects) return;
         this.shownNightEffects = signature;
-        const effects: { icon: string; name: string; value: string; penalty?: boolean }[] = [];
-        if (night.rewardDie !== undefined) {
-            const multiplier = nightRewardMultiplier(night.rewardDie);
-            effects.push({ icon: ITEMS.yuexiu_dice.icon, name: "骰子产出", value: `×${multiplier}`, penalty: multiplier < 1 });
-        }
+        const effects: { icon: string; name: string; value: string }[] = [];
         if (night.patrolRation) effects.push({ icon: ITEMS.patrol_ration.icon, name: "旋转伤害", value: `+${Math.round((PATROL_RATION.damageMultiplier - 1) * 100)}%` });
         if (night.patrolWideImpact) effects.push({ icon: ITEMS.liang_indulgence.icon, name: "砸地半径", value: `+${Math.round((LIANG_INDULGENCE.radiusMultiplier - 1) * 100)}%` });
         if (battle.wavePoisoned) effects.push({ icon: DRAGON_POISON.icon, name: "整波来敌中毒", value: "中毒" });
@@ -470,7 +551,7 @@ export class GameHud {
             const row = Math.floor(i / columns), count = Math.min(columns, effects.length - row * columns);
             const x = (width - count * cell) / 2 + (i % columns) * cell, y = titleHeight + row * rowHeight;
             this.ui.image(box, effect.icon, x + (cell - icon) / 2, y + 2, icon).name = effect.name;
-            const value = this.ui.label(box, effect.value, x, y + icon, cell, 17, effect.penalty ? C.red : C.green, true, rowHeight - icon);
+            const value = this.ui.label(box, effect.value, x, y + icon, cell, 17, C.green, true, rowHeight - icon);
             value.align = "center"; value.fontSize = 17; value.wordWrap = false; value.overflow = Laya.Text.SHRINK;
         });
     }

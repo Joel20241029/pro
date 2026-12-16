@@ -42,6 +42,11 @@ export function crossesTotem(from: RoadPoint, to: RoadPoint, center: RoadPoint) 
 
 export function nextTotemWaypoint(road: BattleRoad, from: RoadPoint, goal: RoadPoint, center: RoadPoint) {
     if (!crossesTotem(from, goal, center)) return goal;
+    return totemDetour(road, from, goal, center).waypoint;
+}
+
+/** 已确认直线路径穿过图腾时，寻路和出手预判共用同一条绕行路线。 */
+export function totemDetour(road: BattleRoad, from: RoadPoint, goal: RoadPoint, center: RoadPoint) {
     const { halfWidth, halfDepth, orbit, sides } = SITE.ground;
     const vertices: RoadPoint[] = [];
     for (let i = 0; i < sides; i++) {
@@ -51,11 +56,13 @@ export function nextTotemWaypoint(road: BattleRoad, from: RoadPoint, goal: RoadP
         const bounds = road.roadFootprintBounds(at.y, foot);
         if (at.x >= bounds.left && at.x <= bounds.right) vertices.push(at);
     }
-    if (crossesTotem(from, from, center))
-        return vertices.sort((a, b) => distance(from, a) - distance(from, b) || distance(a, goal) - distance(b, goal))[0] ?? from;
+    if (crossesTotem(from, from, center)) {
+        const waypoint = vertices.sort((a, b) => distance(from, a) - distance(from, b) || distance(a, goal) - distance(b, goal))[0] ?? from;
+        return { waypoint, length: distance(from, waypoint) + distance(waypoint, goal) };
+    }
     if (crossesTotem(goal, goal, center))
         goal = vertices.sort((a, b) => distance(a, goal) - distance(b, goal) || distance(from, a) - distance(from, b))[0] ?? from;
-    if (!crossesTotem(from, goal, center)) return goal;
+    if (!crossesTotem(from, goal, center)) return { waypoint: goal, length: distance(from, goal) };
 
     // 只有一个固定障碍。在可走的边缘点上找最短绕行，把第一个拐点交给已有移动执行器。
     const points = [from, goal, ...vertices], costs = points.map(() => Infinity), first: RoadPoint[] = [];
@@ -66,7 +73,7 @@ export function nextTotemWaypoint(road: BattleRoad, from: RoadPoint, goal: RoadP
         for (let i = 0; i < points.length; i++)
             if (!visited.has(i) && (current < 0 || costs[i] < costs[current])) current = i;
         if (current < 0 || !Number.isFinite(costs[current])) break;
-        if (current === 1) return first[current];
+        if (current === 1) return { waypoint: first[current], length: costs[current] };
         visited.add(current);
         for (let i = 1; i < points.length; i++) {
             if (visited.has(i) || crossesTotem(points[current], points[i], center)) continue;
@@ -77,5 +84,5 @@ export function nextTotemWaypoint(road: BattleRoad, from: RoadPoint, goal: RoadP
             }
         }
     }
-    return from;
+    return { waypoint: from, length: Infinity };
 }

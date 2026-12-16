@@ -1,3 +1,4 @@
+const shadowTexture = require('./shadow-texture.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const built=process.env.DAIDAI_TEST_BUILD;
 assert(built,'DAIDAI_TEST_BUILD must point to compiled src');
@@ -7,7 +8,7 @@ const {FEEDBACK,SHARED_HIT}=require(path.join(built,'view/config/FeedbackConfig.
 const definitions=require('../../../res/native/enemies.json').definitions;
 const frames=require('../../../res/atlases/frames.json').frames;
 class Sprite {
- constructor(){this.calls=[];this.children=[];this.graphics={clear:()=>this.calls.length=0,drawImage:(...args)=>this.calls.push(args),drawTexture:(...args)=>this.calls.push(args),drawTriangles:(...args)=>this.calls.push(args),drawCircle(){},drawCurves(){},drawPoly(){},drawRoundRect(){},drawLines:(...args)=>this.calls.push(args)};}
+ constructor(){this.calls=[];this.children=[];this.graphics={clear:()=>this.calls.length=0,drawImage:(...args)=>this.calls.push(args),drawTexture:(...args)=>this.calls.push(args),drawTriangles:(...args)=>{this.calls.push(args);return args;},drawCircle(){},drawCurves(){},drawPoly(){},drawRoundRect(){},drawLines:(...args)=>this.calls.push(args)};}
  addChild(child){this.children.push(child);return child;}
  addChildAt(child,i){this.children.splice(i,0,child);return child;}
  getChildIndex(child){return this.children.indexOf(child);}
@@ -22,13 +23,15 @@ class Sprite {
 }
 global.Laya={Sprite,Point:class{setTo(x,y){this.x=x;this.y=y;return this;}}};
 function fixture(get=id=>id){
- const node=new Sprite(),art={enemyLayouts:definitions,get,contentBounds:id=>{
+ const node=new Sprite(),art={enemyLayouts:definitions,get(id){const t=get(id);return typeof t==="string"?shadowTexture(t):t;},contentBounds:id=>{
   const f=frames[id];return f.rotated?{...f,rect:{...f.rect,w:f.rect.h,h:f.rect.w}}:f;
  },
   frameId:(id,age)=>`${id}_${1+Math.floor(age*FEEDBACK.impact.fps)}`,
   applyFrame:(sprite,id,size)=>{sprite.texture=id;sprite.size(size,size);}};
  const visual=new EnemyVisuals(node,art);
- return {node,art,visual,get calls(){return [...node.calls,...node.children[0].calls];}};
+ return {node,art,visual,
+  get casts(){return node.calls.filter(c=>c[8]==='#251b13')},
+  get calls(){return [...node.calls.filter(c=>c[8]!=='#251b13'),...node.children[0].calls].map(([t,...a])=>[t.id??t,...a]);}};
 }
 test('all enemy walking poses render their original colors and size for every appearance seed',()=>{
  const f=fixture();let samples=0;
@@ -246,6 +249,11 @@ test('ground shadow and feet share the same transform across movement, scale and
  for(const [kind,def]of Object.entries(definitions))for(const mirror of [false,true])for(let i=0;i<def.frames.length;i++){
   const step=def.stride*ENEMY_LOOKS[kind].size/def.canvas;
   f.visual.draw(kind,8,(i+.01)*step/def.frames.length,mirror);
+  assert.equal(f.casts.length,1);
+  const cast=f.casts[0];
+  assert.equal(cast[0].id,def.frames[i].body);
+  assert.equal(cast[1],def.foot.x);assert.equal(cast[2],def.foot.y);
+  assert((cast[3][0]-cast[3][6])*f.node.scaleX>0);
   const c=f.calls[0],center={x:c[1]+c[3]*98.56/192,y:c[2]+c[4]*140.46/192};
   for(const [x,y]of [[310,280],[360,480],[420,760]]){
    assert(Math.abs((center.x-f.node.pivotX)*f.node.scaleX+x-x)<=.5*Math.abs(f.node.scaleX));

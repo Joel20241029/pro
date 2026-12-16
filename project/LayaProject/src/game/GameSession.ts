@@ -1,3 +1,6 @@
+import { BBQ, BarbecueRound } from "./Barbecue";
+import { ERNAN } from "../config/ErnanHeroConfig";
+import { AIRDROP } from "../config/AirdropConfig";
 import { SPECIAL } from "../config/SpecialNightConfig";
 import { ZHOUBO } from "../config/ZhouboHeroConfig";
 import { BATTLE_LOOT, battleLootItem } from "../config/BattleLootConfig";
@@ -17,8 +20,8 @@ import { validateState } from "../storage/StateValidation";
 import { DeviceSettings } from "../storage/DeviceSettings";
 import { BackpackChange, VillageItemStorage } from "../storage/VillageItemStorage";
 import { VillageGuides, type GuideTrack } from "../storage/VillageGuides";
-import { ItemId, ITEMS, LIANG_ESSENCE, LIANG_INDULGENCE, PatrolItemId, SHOP_PRODUCTS, YUEXIU_DICE } from "../config/ShopConfig";
-import { essenceTargets, heroEssenceTargets, gateKitUnavailable, patrolItemUnavailable, rewardDiceUnavailable, shopOffer } from "./ShopRules";
+import { ItemId, ITEMS, LIANG_ESSENCE, LIANG_INDULGENCE, PatrolItemId, SHOP_PRODUCTS } from "../config/ShopConfig";
+import { essenceTargets, heroEssenceTargets, gateKitUnavailable, patrolItemUnavailable, shopOffer } from "./ShopRules";
 import { DAILY_GIFT_ITEM, dailyGiftAvailable, localGiftDate, validGiftDate } from "./DailyRation";
 import { BLAST_TACTIC } from "../config/TacticConfig";
 import { gateCapacity, gateRepairQuote } from "./Growth";
@@ -212,8 +215,9 @@ export class GameSession {
     }
     loadOrCreateVillage() {
         this.load();
-        // 两个存档槽均为空时才自动开村。恢复、异版和损坏存档仍由玩家处理。
+        // 已验证的旧格式直接用新村覆盖。读取失败、混合版本和坏档保留保护流程。
         if (!this.state && this.boot?.kind === "new") this.newVillage();
+        else if (!this.state && this.boot?.kind === "incompatible" && this.boot.obsolete) this.newVillage(true);
     }
     load() {
         if (this.saves.pending) { this.retry(); return; }
@@ -272,6 +276,10 @@ export class GameSession {
             this.battle = s.phase === "NIGHT" ? new BattleSimulation(s, this.taskCombat ?? undefined,
                 this.testEntryEnabled && this.testGateInvulnerable,
                 this.testEntryEnabled && this.temporaryTest?.zhouboTransform === true) : null; this.accumulator = 0;
+            if (this.battle?.airdrop && !this.recordedGuides.has("airdrop")) {
+                try { if (this.guides.get("airdrop")) this.recordedGuides.add("airdrop"); }
+                catch (error) { console.warn("[村庄引导] 无法读取进度", error); }
+            }
             this.specialIntroLeft = this.battle?.special ? SPECIAL.intro : 0;
         }
         this.battleSaveMode = false;
@@ -433,6 +441,16 @@ export class GameSession {
         else return;
         this.submit(next);
     }
+    resolveBarbecue(observed: GameState["bbq"], round: BarbecueRound | null) {
+        const state = this.state;
+        if (!observed || state?.phase !== "DAY" || state.bbq !== observed || this.saves.pending ||
+            [...this.pauses].some(reason => reason !== "CHOICE") || round && !round.finished) return;
+        const next = clone(state);
+        if (round?.won) awardHeroCards(next.heroCards!, ERNAN.actorId, BBQ.reward);
+        if (round && !round.won && !observed.retry) next.bbq = { retry: true };
+        else delete next.bbq;
+        this.submit(next);
+    }
     claimChickenStreak(observed: ChickenStreak) {
         const state = this.state;
         if (state?.phase !== "DAY" || state.chickenStreak !== observed || observed.failed || observed.shown !== observed.target ||
@@ -466,19 +484,6 @@ export class GameSession {
         if (Math.random() * 100 < EXPRESS.bonus.percent) awardHeroCards(next.heroCards!, EXPRESS.bonus.hero, EXPRESS.bonus.count);
         this.submit(next, false, undefined, undefined, undefined, "expressClaim");
         return true;
-    }
-    rollRewardDice() {
-        const state = this.state;
-        if (!state || this.saves.pending || this.pauses.has("BACKGROUND") || this.pauses.has("DISABLED")) return;
-        try {
-            const reason = rewardDiceUnavailable(state), id = YUEXIU_DICE.id;
-            if (reason) throw new Error(reason);
-            const count = this.villageItems.backpack().items[id] ?? 0;
-            if (!count) throw new Error("背包里没有「越秀路六家」");
-            // 和道具扣除一起提交，动画和存档重试都读取同一颗骰子的结果。
-            const rewardDie = 1 + Math.floor(Math.random() * YUEXIU_DICE.faces);
-            this.submit({ ...state, rewardDie }, false, undefined, { id, delta: -1, before: count });
-        } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
     }
     jumpToTestNight() {
         const state = this.state;
@@ -650,7 +655,6 @@ export class GameSession {
         }
         if (night.patrolRation) next.patrol.rationReady = true;
         if (night.patrolWideImpact) next.patrol.radiusReady = true;
-        if (night.rewardDie !== undefined) next.rewardDie = night.rewardDie;
         next.night = null;
         next.phase = "DAY";
         convertRapidCards(next);
@@ -705,9 +709,25 @@ export class GameSession {
     get patrolAiming() {
         return !!this.aimingPatrolIn && this.aimingPatrolIn === this.battle && (this.patrolDragReady || this.patrolRapidReady);
     }
+    get canCollectAirdrop() {
+        const battle = this.battle;
+        return !!battle?.airdrop && !battle.outcome && !this.specialIntroLeft && !this.pauses.size &&
+            !this.saves.pending && !this.patrolAiming && !this.blastAiming && battle.airdrop.canCollect(battle.tick);
+    }
+    get teachingAirdrop() {
+        return this.canCollectAirdrop && !this.recordedGuides.has("airdrop") &&
+            this.battle!.airdrop!.fallTime(this.battle!.tick) >= AIRDROP.guideDelay;
+    }
+    collectAirdrop() {
+        if (!this.canCollectAirdrop || !this.battle!.airdrop!.collect(this.battle!.tick)) return false;
+        this.recordGuide("airdrop");
+        this.changed();
+        return true;
+    }
     get battleSpeed() {
         const pace = this.battle?.normalPace ?? nightPace(null);
-        return this.patrolAiming ? pace * PATROL.spin.aimSpeedRatio : pace;
+        if (this.patrolAiming) return pace * PATROL.spin.aimSpeedRatio;
+        return this.teachingAirdrop ? pace * AIRDROP.guideSpeed : pace;
     }
     get hasFiredPatrolRapid() { return this.deviceSettings.hasFiredPatrolRapid; }
     get hasLaunchedPatrol() { return this.deviceSettings.hasLaunchedPatrol; }
@@ -777,6 +797,7 @@ export class GameSession {
         // 每批人只产生一个落地事件，包括空砸；在本步结算换场前交付音效，表现信箱仍保留完整事件。
         if (this.onPatrolLanding && battle.feedback.some(event => event.type === "patrolLanding")) this.onPatrolLanding();
         if (this.onHeroHit && battle.feedback.some(event => (event.type === "heroHit" || event.type === "zhizhuoWhirl" ||
+            event.type === "caodazhuangHit" ||
             event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "erbaiHit" || event.type === "xuchaoHit" || event.type === "longlongHit" || event.type === "zhouboHit" || event.type === "mingboHit" || event.type === "maguochengHit" || event.type === "handaHit" || event.type === "mengzhaoyiHit" || event.type === "laotanerHit") &&
             event.hurt.length)) this.onHeroHit();
         if (this.onDeliveryHit && battle.feedback.some(event => event.type === "deliveryHit")) this.onDeliveryHit();
@@ -805,6 +826,9 @@ export class GameSession {
         if (this.taskCombat) creditTaskVictory(next, this.taskDate, battle, this.taskCombat);
         next.patrol.captain = battle.base.patrol.captain;
         const discovery = revealHeroEffects(next, battle.deployedHeroes);
+        // 按成对出手暂记的费用优先于明波结算。只写入这份胜败候选，重试保存不会再次花费。
+        const kidneyCost = battle.caodazhuang?.coinsSpent ?? 0;
+        if (kidneyCost) spend(next, kidneyCost);
         let gained = 0, lost = 0;
         for (const change of battle.mingbo?.coinChanges ?? []) {
             if (change > 0) {
@@ -817,6 +841,8 @@ export class GameSession {
             }
         }
         finishNight(next, battle.gate, battle.operators, battle.base.towers, battle.special?.coins);
+        if (battle.outcome === "WIN" && !this.temporaryTest && next.completed % BBQ.interval === 0)
+            next.bbq = { retry: false };
         const streak = next.chickenStreak;
         if (streak && !streak.failed && streak.wins < streak.target) {
             if (battle.outcome === "LOSE") streak.failed = true;

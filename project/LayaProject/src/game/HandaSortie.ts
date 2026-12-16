@@ -6,6 +6,7 @@ import type { BattleRoad, RoadPoint } from "./BattleRoad";
 import type { Enemy } from "./BattleSimulation";
 import { BASE_HERO_COMBAT, boostedHeroDamage, type HeroAttackBoost, type HeroAttackBoostSource } from "./HeroDance";
 import type { FieldActor, FieldContact, FieldOrder } from "./HeroScheduler";
+import type { HeroFieldDirector } from "./HeroFieldDirector";
 import type { HeroTarget } from "./HeroSortie";
 import { zhaoAirborne } from "./DeliverySortie";
 
@@ -23,10 +24,12 @@ const footprint = { halfWidth: HERO.roadEdgeInset, back: 0, front: 0 };
 export class HandaSortie implements FieldActor {
     readonly main: Pawn = { position: { ...HERO.restPoint }, direction: "UP", ready: 0, attack: null };
     readonly copies: HandaCopy[] = [];
+    private readonly copyClaims = new Map<number, number>();
     readonly damage: number;
     readonly rules: { range: number; radius: number; splashTargets: number };
     readonly fieldArrivalAt?: RoadPoint;
     teamBoost?: HeroAttackBoostSource;
+    copySupply?: HeroAttackBoostSource;
     fieldMoveScale = 1;
     flight: HandaFlight | null = null;
     transformAt: number | null = null;
@@ -44,6 +47,7 @@ export class HandaSortie implements FieldActor {
     }
 
     get fieldRanged() { return this.ranged; }
+    get fieldCanCopy() { return !this.ranged && this.copies.length < C.copy.limit; }
     get position() { return this.main.position; }
     get fieldSpeed() { return this.walkSpeed * (this.ranged ? 1 : C.night.movementScale) * this.fieldMoveScale; }
     get fieldReadyAt() { return this.main.ready; }
@@ -73,7 +77,7 @@ export class HandaSortie implements FieldActor {
             damage: attack.damage, boost: attack.boost };
     }
 
-    advance(tick: number, targets: readonly HeroTarget[], order: FieldOrder | undefined) {
+    advance(tick: number, targets: readonly HeroTarget[], order: FieldOrder | undefined, team?: HeroFieldDirector) {
         const live = targets.filter(t => t.enemy.hp > 0 && !zhaoAirborne(t.enemy, tick));
         const hits: HandaHit[] = [];
         if (this.flight && tick >= this.flight.contact) {
@@ -104,6 +108,13 @@ export class HandaSortie implements FieldActor {
                     this.start(this.main, order.target, order.aim ?? order.target.at, tick);
             }
         }
+        if (team) {
+            this.copyClaims.clear();
+            for (const { attack } of this.copies) {
+                if (attack && attack.start + ticks(C.night.windup) > tick)
+                    this.copyClaims.set(attack.seq, (this.copyClaims.get(attack.seq) ?? 0) + attack.damage);
+            }
+        }
         for (const copy of this.copies) {
             if (tick <= copy.born) continue;
             if (this.attackAge(copy, tick) >= 0) {
@@ -112,27 +123,33 @@ export class HandaSortie implements FieldActor {
                 continue;
             }
             copy.attack = null;
-            const target = live.filter(item => item.enemy.hp > 0).reduce<HeroTarget | undefined>((best, candidate) => {
+            const target = team ? team.copyTarget(copy, tick, this.fieldSpeed, this.copyDamage, this.copyClaims) :
+                live.filter(item => item.enemy.hp > 0).reduce<HeroTarget | undefined>((best, candidate) => {
                 if (!best) return candidate;
                 const delta = distance(copy.position, candidate.at) - distance(copy.position, best.at);
                 return delta < 0 || delta === 0 && candidate.enemy.seq < best.enemy.seq ? candidate : best;
             }, undefined);
             if (!target) continue;
             if (distance(copy.position, target.at) > C.night.rushRange) this.walk(copy, target.at);
-            else this.start(copy, target, target.at, tick, true);
+            else {
+                const attack = this.start(copy, target, target.at, tick, true);
+                if (team && attack) this.copyClaims.set(target.enemy.seq,
+                    (this.copyClaims.get(target.enemy.seq) ?? 0) + attack.damage);
+            }
         }
         return hits;
     }
 
     private start(pawn: Pawn, target: HeroTarget, point: RoadPoint, tick: number, copy = false) {
-        const boost = copy ? BASE_HERO_COMBAT : this.teamBoost?.at(tick) ?? BASE_HERO_COMBAT;
+        const boost = (copy ? this.copySupply : this.teamBoost)?.at(tick) ?? BASE_HERO_COMBAT;
         if (tick < pawn.ready || target.enemy.hp <= 0 || zhaoAirborne(target.enemy, tick) ||
             distance(pawn.position, target.at) > this.rules.range * boost.range) return;
         const interval = copy ? C.copy.interval : this.ranged ? C.day.interval : C.night.interval;
         pawn.direction = walkDirection(point.x - pawn.position.x, point.y - pawn.position.y, pawn.direction);
         pawn.attack = { start: tick, seq: target.enemy.seq, point: { ...point }, boost,
-            damage: copy ? this.copyDamage : Math.floor(boostedHeroDamage(this.damage, boost)) };
+            damage: Math.floor(boostedHeroDamage(copy ? this.copyDamage : this.damage, boost)) };
         pawn.ready = tick + Math.max(ticks(this.ranged ? C.day.pose : C.night.pose), ticks(interval / boost.attackSpeed));
+        return pawn.attack;
     }
 
     private walk(pawn: Pawn, point: RoadPoint, speed = this.fieldSpeed) {

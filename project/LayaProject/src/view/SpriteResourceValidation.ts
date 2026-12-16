@@ -40,11 +40,13 @@ export function validateSpriteStage(content: {
         // 单锤复用待机起手，双锤多一格收招。两套都在第三格接触，避免回收越界。
         const hammer = /^hero_telang_(down|right|up)_(attack|slam)$/.test(clip.id);
         // 旭勇的攻击片段须同时包含持袋与空手姿势；contactFrame 是独立飞行外卖接替的第一帧。
-        const throwContact = /^hero_(delivery|longlong|zhoubo_demon|mengzhaoyi)_\w+_attack$/.test(clip.id);
+        const throwContact = /^hero_(delivery|longlong|zhoubo_demon|mengzhaoyi|caodazhuang)_\w+_attack$/.test(clip.id);
         if (loaded.clips.has(clip.id) || !Number.isFinite(clip.fps) || clip.fps <= 0 || clip.frameIds.length < 2 ||
             !clip.frameIds.every(id => created.has(id)) || !created.has(clip.restFrame) || !clip.canvas ||
             (clip.displayScale !== undefined && (!Number.isFinite(clip.displayScale) || clip.displayScale <= 0)) ||
             (clip.id.includes("_walk") && stage === "village" && !(clip.stridePixels > 0)) ||
+            // 腰王的普攻和连发共用四张原画。前两格持物，第三格由独立弹体接替。
+            (clip.id.startsWith("hero_caodazhuang_") && throwContact && (clip.contactFrame !== 2 || clip.frameIds.length !== 4)) ||
             (hammer && (clip.contactFrame !== 2 || clip.frameIds.length !== (clip.id.endsWith("_slam") ? 5 : 4))) ||
             ((directContact || throwContact) && (!Number.isInteger(clip.contactFrame) ||
                 clip.contactFrame < (throwContact ? 1 : 0) || clip.contactFrame >= clip.frameIds.length)))

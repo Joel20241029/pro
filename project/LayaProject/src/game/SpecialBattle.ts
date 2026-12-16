@@ -10,7 +10,11 @@ import { bagType, specialTicks } from "./SpecialWave";
 export type SpecialSpawn = { kind: EnemyKind; progress: number; appearanceSeed: number; generation?: number; lane?: number };
 export const survivalTicks = specialTicks(S.survival);
 const cycle = specialTicks(S.green + S.red);
+// 预判与实际运动共用灯色切换、末段冲刺和横穿用时，修改特殊场配置时两条路径同步。
+const greenTicks = specialTicks(S.green), rushAt = survivalTicks - specialTicks(S.sprint);
+export const crossingTicks = specialTicks(S.rich.cross);
 const laneLimit = .48; // 横穿、分裂使用路面归一化宽度，给脚底留出少量边距。
+export const crossingLane = (elapsed: number) => laneLimit * (elapsed / crossingTicks * 2 - 1);
 const lane = (x: number) => Math.max(-laneLimit, Math.min(laneLimit, x));
 
 /** 本夜临时状态，只在固定战斗步变化。战中重开和任务预演从同一排期重新演算。 */
@@ -88,10 +92,10 @@ export class SpecialBattle {
     prepare(tick: number, enemies: Enemy[]) {
         if (this.id === "LIGHTS") {
             const at = tick % cycle;
-            this.red = at >= specialTicks(S.green);
-            this.lightLeft = (this.red ? cycle : specialTicks(S.green)) - at;
+            this.red = at >= greenTicks;
+            this.lightLeft = (this.red ? cycle : greenTicks) - at;
         }
-        if (this.id === "HOLD") this.rushing = tick >= survivalTicks - specialTicks(S.sprint);
+        if (this.id === "HOLD") this.rushing = tick >= rushAt;
         if (this.id !== "TOUR") return;
         const guide = this.guide;
         // 护盾增减等比例调整剩余耐久，不计治疗或共享伤害，堵住反复出入范围刷伤害。
@@ -106,12 +110,22 @@ export class SpecialBattle {
     }
     frozen(tick: number) { return this.red || tick < this.stoppedUntil; }
 
+    /** 只读取已发生的停步和公开倒计时，不提前触发导游死亡、碰撞或随机事件。 */
+    movementPhase(tick: number) {
+        if (this.id === "LIGHTS") {
+            const at = tick % cycle;
+            return { scale: at < greenTicks ? 1 : 0, until: tick - at + (at < greenTicks ? greenTicks : cycle) };
+        }
+        if (tick < this.stoppedUntil) return { scale: 0, until: this.stoppedUntil };
+        if (this.id === "HOLD" && tick < rushAt) return { scale: 1, until: rushAt };
+        return { scale: this.id === "HOLD" ? S.hold.rush : 1, until: Infinity };
+    }
+
     /** 横穿者到达路缘后自行离场，既不撞门也不算击杀。 */
     cross(e: Enemy) {
         e.crossTicks!++;
-        const t = e.crossTicks! / specialTicks(S.rich.cross);
-        e.roadLane = laneLimit * (t * 2 - 1);
-        if (t >= 1) {
+        e.roadLane = crossingLane(e.crossTicks!);
+        if (e.crossTicks! >= crossingTicks) {
             if (e.groupStartHp !== undefined) e.groupStartHp -= e.hp;
             e.escaped = true;
             e.hp = 0;

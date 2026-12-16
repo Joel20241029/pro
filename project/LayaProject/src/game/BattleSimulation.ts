@@ -1,6 +1,10 @@
+import { Airdrop } from "./Airdrop";
+import { isAirdropRule } from "../config/AirdropConfig";
 import { SPECIAL } from "../config/SpecialNightConfig";
 import { SpecialBattle, SpecialSpawn, survivalTicks } from "./SpecialBattle";
 import { MAGUOCHENG, MAGUOCHENG_SLAM_RULES } from "../config/MaguochengHeroConfig";
+import { CAODAZHUANG } from "../config/CaodazhuangHeroConfig";
+import { CaodazhuangSortie, type CaodazhuangHit } from "./CaodazhuangSortie";
 import { MaguochengSortie, maguochengStopped, type MaguochengHit } from "./MaguochengSortie";
 import { HandaSortie, type HandaHit } from "./HandaSortie";
 import { isPaidAmmo, STARTER_AMMO } from "../config/DefenseConfig";
@@ -30,9 +34,9 @@ import { ZhaiyiSortie, zhaiyiDamage, type ZhaiyiHit, type ZhaiyiAura } from "./Z
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { ErnanSortie, ernanDamage, spiced, type ErnanHit } from "./ErnanSortie";
 import { HERO_BALANCE, ZHAO } from "../config/ZhaoHeroConfig";
-import { appearanceSeed, APPEARANCE_DOMAIN, BATTLE_LIGHTING } from "./EnemySeed";
+import { appearanceSeed, APPEARANCE_DOMAIN, BATTLE_LIGHTING, waveCopter } from "./EnemySeed";
 import { BAMBOO_PIERCE, PEA_BURST, POPCORN, STARFRUIT_WHEEL, COMBAT, EXPANDED_DEFENSE, expandedOrdinaryHealth, FIXED_NIGHT, isDenseWave, REINFORCED_NIGHT, HERO_PRESSURE, heroCombatMode, heroPressureAction, heroPressureScales, straightHeroEffects, type HeroCombatMode, usesFixedNightStats, usesHeroPressure, usesSlowSiege, usesSustainedCombat, usesWallApproach, slowSiegeHealth, sustainedCombatHealth, wallApproachHealth, WAVE, WAVE_RHYTHM, HIGH_HEALTH_NIGHT_SCALE, DOUBLE_HEALTH_NIGHT_SCALE, INCREASED_HEALTH_NIGHT_SCALE } from "../config/DefenseConfig";
-import { BUTTON_RABBIT_KIND, ENDLESS_ENEMY_HEALTH, endlessEnemyMaxHp, FIXED_ENEMY_MOTION, FLOATFACE_BOSS, HEAVY_ORDINARY, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, QUICK_ENEMY_SPEED, REDUCED_ENEMY_MOVEMENT, SNAIL_TAUNT, STUMP_BOSS, TRACTOR_BOSS } from "../config/EnemyConfig";
+import { BUTTON_RABBIT_KIND, ENDLESS_ENEMY_HEALTH, endlessEnemyMaxHp, FIXED_ENEMY_MOTION, FLOATFACE_BOSS, HEAVY_ORDINARY, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, QUICK_ENEMY_SPEED, REDUCED_ENEMY_MOVEMENT, BAMBOO_COPTER, SNAIL_TAUNT, STUMP_BOSS, TRACTOR_BOSS } from "../config/EnemyConfig";
 import { NanlouToss, type NanlouBossState } from "./NanlouToss";
 import { PrincessCharm, type PrincessCast } from "./PrincessCharm";
 import { StumpMud, type StumpCast } from "./StumpMud";
@@ -111,6 +115,8 @@ export interface Enemy {
     zhaiyiWeakness?: { until: number; percent?: number };
     born: number;
     summoned: number;
+    /** 仅自然出场时挂载。击落后记录动画起点及恢复移动的首个逻辑步，落地后移除。 */
+    copter?: "air" | { fall: number; resume: number };
     /** 特殊守村的战时标记，同步进入命中表现快照，不写入村庄。 */
     giant?: true; raging?: true; champion?: boolean; generation?: number; guide?: true; escorted?: number;
     bag?: number; crossTicks?: number; escaped?: true; knockedAt?: number; noKillCredit?: true;
@@ -179,10 +185,11 @@ export type CombatFeedback = LaotanerHit | { type: "shot"; shot: Shot; target: n
     { type: "starfruitPulse"; hurt: Enemy[] } |
     { type: "patrolLanding"; at: RoadPoint; actor: number; tick: number; radius: number } |
     ({ type: "heroHit"; tick: number; actorId?: HeroChoice } & HeroHit) | ZhizhuoWhirlEvent |
-    DeliveryEvent | ZhaoEvent | ErnanHit | ZhaiyiHit | ZhaiyiAura | ErbaiHit | ErbaiSwing | XuchaoHit | LonglongHit | ZhouboHit | ZhouboBurn | MingboHit | MengzhaoyiHit | HandaHit | MaguochengHit |
+    DeliveryEvent | ZhaoEvent | ErnanHit | ZhaiyiHit | ZhaiyiAura | ErbaiHit | ErbaiSwing | XuchaoHit | LonglongHit | ZhouboHit | ZhouboBurn | MingboHit | MengzhaoyiHit | HandaHit | MaguochengHit | CaodazhuangHit |
     ({ type: "patrol"; tick: number } & PatrolCollision);
 export class BattleSimulation {
     readonly base: GameState;
+    readonly airdrop?: Airdrop;
     readonly loot?: BattleLoot;
     readonly expressDrops?: XuyongExpressDrops;
     readonly tactics: readonly TacticDefinition[];
@@ -214,9 +221,10 @@ export class BattleSimulation {
     readonly zhoubo: ZhouboSortie | null;
     readonly mingbo: MingboSortie | null;
     readonly maguocheng: MaguochengSortie | null;
+    readonly caodazhuang: CaodazhuangSortie | null;
     readonly handa: HandaSortie | null;
     readonly mengzhaoyi: MengzhaoyiSortie | null;
-    private readonly totemAllies: Pick<FieldActor, "position" | "fieldMoveScale">[] = [];
+    private readonly movingAllies: Pick<FieldActor, "position" | "fieldMoveScale">[] = [];
     readonly dance: HeroDance | null;
     blastAt: Readonly<RoadPoint> | null = null;
     /** 施放后保留至本夜结束。每只来敌从染毒的战斗步开始单独计时。 */
@@ -246,7 +254,7 @@ export class BattleSimulation {
     private readonly sustainedHealthScale: number;
     private readonly heroCombat: HeroCombatMode;
     private readonly rebalanced: boolean;
-    private queued: SpecialSpawn[] = [];
+    private queued: (SpecialSpawn & { copter?: true })[] = [];
     readonly special?: SpecialBattle;
     readonly road: BattleRoad;
     readonly normalPace: number;
@@ -273,6 +281,7 @@ export class BattleSimulation {
             if (isPaidAmmo(kind) && !spent.includes(kind) && ammoRemaining(state, kind) === 0) tower.kind = STARTER_AMMO[0];
         }
         this.normalPace = nightPace(state.night);
+        if (isAirdropRule(state.night.airdropRule)) this.airdrop = new Airdrop(state, this.normalPace);
         if (state.night.lizardChargeRules === LIZARD_CHARGE.rule) this.lizardChargeTicks = {
             windup: Math.round(LIZARD_CHARGE.windupSeconds * this.normalPace / RULE.step),
             dash: Math.round((state.wave.special?.id === "BOWLING" ? SPECIAL.bowling.dash : LIZARD_CHARGE.dashSeconds) * this.normalPace / RULE.step)
@@ -313,6 +322,10 @@ export class BattleSimulation {
             : 100;
         this.patrol = (state.night.patrolUnstaffed || this.base.patrol.captain) && state.night.patrolSkillStars !== 0 ? new Patrol(this.base, this.road) : null;
         const night = state.night, team = night.heroTeamRules === HERO_TEAM.rules ? night.activeHeroes : undefined;
+        const coordinated = night.heroDecisionRules === HERO_FIELD.decisionRules || night.heroDecisionRules === HERO_FIELD.initialDecisionRules;
+        if (night.heroDecisionRules !== undefined && (!coordinated || !(night.activeHero || team?.length) ||
+            night.heroFieldRules !== HERO_FIELD.skillTacticsRules || night.heroMovementRules !== HERO_UNIFIED_WALK ||
+            night.heroRepositionRules !== HERO_FIELD.repositionRules)) throw new Error("本场英雄协同决策快照无效");
         const heroMovement = this.fixedMovement ? NIGHT_PACE.movementBasis / this.normalPace : undefined;
         const uniformWalkSpeed = this.unifiedHeroMovement ? HERO.steadyMovement.walk * heroMovement! : undefined;
         const movementFor = (originalSpeed: number) => uniformWalkSpeed === undefined ? heroMovement : uniformWalkSpeed / originalSpeed;
@@ -396,6 +409,12 @@ export class BattleSimulation {
             uniformWalkSpeed === undefined)) throw new Error("缺少马国成战前快照");
         this.maguocheng = hasHero(MAGUOCHENG.actorId) ? new MaguochengSortie(night.heroAttack![MAGUOCHENG.actorId]!,
             this.road, state.rng.world, state.day, uniformWalkSpeed!, this.normalPace, night.maguochengCombat!) : null;
+        if (hasHero(CAODAZHUANG.actorId) && (night.caodazhuangCombat !== CAODAZHUANG.rule ||
+            night.heroFieldRules !== HERO_FIELD.skillTacticsRules || night.paceRules !== NIGHT_PACE.rules ||
+            !night.heroAttack?.[CAODAZHUANG.actorId] || uniformWalkSpeed === undefined ||
+            night.returnPoint?.coins !== state.coins)) throw new Error("缺少曹大壮的战前快照");
+        this.caodazhuang = hasHero(CAODAZHUANG.actorId) ? new CaodazhuangSortie(night.heroAttack![CAODAZHUANG.actorId]!,
+            this.road, state.rng.world, state.day, uniformWalkSpeed!, this.normalPace, night.returnPoint!.coins) : null;
         if (hasHero(MINGBO.actorId) && (!isMingboCoinRule(night.mingboCoins) ||
             night.heroFieldRules !== HERO_FIELD.skillTacticsRules || night.paceRules !== NIGHT_PACE.rules ||
             !night.heroAttack?.[MINGBO.actorId] || uniformWalkSpeed === undefined)) throw new Error("缺少明波的战前快照");
@@ -418,7 +437,7 @@ export class BattleSimulation {
             return attackAuraBonusPercent ? { ...base, attackAuraBonusPercent } : base;
         } } : this.dance ?? undefined;
         if (teamBoost) {
-            for (const actor of [this.hero, this.songLei, this.ernan, this.erbai, this.zhaiyi, this.delivery, this.zhao, this.xuchao, this.mingbo, this.handa, this.maguocheng]) {
+            for (const actor of [this.hero, this.songLei, this.ernan, this.erbai, this.zhaiyi, this.delivery, this.zhao, this.xuchao, this.mingbo, this.handa, this.maguocheng, this.caodazhuang]) {
                 if (actor) actor.teamBoost = teamBoost;
             }
             if (this.xuchao) this.xuchao.summonFieldActor.teamBoost = teamBoost;
@@ -428,9 +447,9 @@ export class BattleSimulation {
             this.mengzhaoyi.teamBoost = teamBoost;
             const buff = MENGZHAOYI_TOTEM.buff;
             for (const actor of [this.hero, this.songLei, this.ernan, this.erbai, this.zhaiyi, this.delivery, this.zhao,
-                this.xuchao, this.longlong, this.zhoubo, this.mingbo, this.mengzhaoyi, this.handa, this.maguocheng]) {
+                this.xuchao, this.longlong, this.zhoubo, this.mingbo, this.mengzhaoyi, this.handa, this.maguocheng, this.caodazhuang]) {
                 if (!actor) continue;
-                this.totemAllies.push(actor);
+                this.movingAllies.push(actor);
                 const previous = actor === zhoubo ? this.dance : actor.teamBoost;
                 actor.teamBoost = { at: tick => {
                     const base = previous?.at(tick) ?? BASE_HERO_COMBAT;
@@ -446,12 +465,28 @@ export class BattleSimulation {
                     id === ERNAN.actorId ? this.ernan : id === ZHAIYI.actorId ? this.zhaiyi : id === ERBAI.actorId ? this.erbai : id === XUCHAO.actorId ? this.xuchao :
                     id === LONGLONG.actorId ? this.longlong : id === ZHOUBO.actorId ? this.zhoubo :
                     id === MINGBO.actorId ? this.mingbo : id === MENGZHAOYI.actorId ? this.mengzhaoyi :
-                    id === HANDA.actorId ? this.handa : id === MAGUOCHENG.actorId ? this.maguocheng : this.meleeHero(id);
+                    id === HANDA.actorId ? this.handa : id === MAGUOCHENG.actorId ? this.maguocheng :
+                    id === CAODAZHUANG.actorId ? this.caodazhuang : this.meleeHero(id);
                 return [id, actor!] as [HeroChoice, FieldActor];
             });
+            const drop = this.airdrop;
+            if (drop) {
+                // 队伍加成完成后再套空投，保留每位英雄自己的光环和图腾资格。
+                for (const [, actor] of roster) {
+                    const previous = actor.teamBoost ?? actor.dance;
+                    actor.teamBoost = { at: tick => drop.at(tick, previous?.at(tick)) };
+                    if (!this.mengzhaoyi) this.movingAllies.push(actor);
+                }
+                if (this.handa) this.handa.copySupply = drop;
+                if (this.xuchao) {
+                    const summon = this.xuchao.summonFieldActor, previous = summon.teamBoost;
+                    summon.teamBoost = { at: tick => drop.at(tick, previous?.at(tick)) };
+                }
+            }
             this.scheduler = tacticalHeroField(night.heroFieldRules)
                 ? new HeroFieldDirector(this.road, roster, this.normalPace, state.wave.rhythm, this.dance ?? undefined,
-                    night.heroFieldRules === HERO_FIELD.skillTacticsRules, night.heroRepositionRules === HERO_FIELD.repositionRules)
+                    night.heroFieldRules === HERO_FIELD.skillTacticsRules, night.heroRepositionRules === HERO_FIELD.repositionRules,
+                    night.heroDecisionRules)
                 : new HeroScheduler(this.road, roster, fightScale, night.heroFieldRules !== HERO_FIELD.rules,
                     continuousHeroField(night.heroFieldRules), state.wave.rhythm);
         } else this.scheduler = null;
@@ -661,7 +696,8 @@ export class BattleSimulation {
         const impacts: FieldImpact[] = [], blastTick = this.tick + this.bellTicks - 1;
         for (const threat of threats) {
             const enemy = threat.target.enemy, boss = ENEMIES[enemy.kind].boss;
-            if (this.blastAt && blastTick <= threat.gateTick) {
+            const deadline = Math.min(threat.gateTick, (threat.exitTick ?? Infinity) - 1);
+            if (this.blastAt && blastTick <= deadline) {
                 const foot = threat.at(blastTick);
                 if (Math.hypot(foot.x - this.blastAt.x, foot.y - this.blastAt.y) <= this.tacticNumbers.blast.radius) {
                     const percent = boss ? PERCENT_TACTIC_DAMAGE.blastBoss : PERCENT_TACTIC_DAMAGE.blastOrdinary;
@@ -669,10 +705,10 @@ export class BattleSimulation {
                 }
             }
             const zhoubo = this.zhoubo;
-            if (zhoubo && zhoubo.burnAt !== null && zhoubo.burnAt <= threat.gateTick)
+            if (zhoubo && zhoubo.burnAt !== null && zhoubo.burnAt <= deadline)
                 impacts.push({ seq: enemy.seq, tick: zhoubo.burnAt, damage: zhoubo.burnDamage(enemy) });
             const poison = this.poison?.targets.get(enemy.seq);
-            if (poison && poison.nextTick <= poison.lastTick && poison.nextTick <= threat.gateTick) {
+            if (poison && poison.nextTick <= poison.lastTick && poison.nextTick <= deadline) {
                 const spec = this.tacticNumbers.poison, permille = boss ? spec.bossPermille : spec.smallPermille;
                 impacts.push({ seq: enemy.seq, tick: poison.nextTick, damage: Math.floor(enemy.maxHp * permille / 1000) });
             }
@@ -689,7 +725,7 @@ export class BattleSimulation {
     }
 
     private towerOpportunities(threat: FieldThreat, from: number, through: number) {
-        through = Math.min(through, threat.gateTick - 1);
+        through = Math.min(through, threat.gateTick - 1, (threat.exitTick ?? Infinity) - 1);
         if (through < from) return 0;
         let hits = 0;
         for (const [index, at] of this.road.pads.entries()) {
@@ -799,7 +835,18 @@ export class BattleSimulation {
     }
 
     reassign(index: number, id: string | null) { assignOperator(this.base, index, id); }
-    private spawn(kind: EnemyKind, progress: number, seed: number, fixedLane?: number, generation?: number) {
+    /** 移动前结算的伤害可当步停下，移动后受击则从下一步起算完整停顿。击杀仍走原结算。 */
+    private knockDownCopter(e: Enemy, firstStoppedTick: number) {
+        if (e.copter === "air" && e.hp > 0 && e.hp <= e.maxHp * BAMBOO_COPTER.healthFraction) {
+            const ticks = Math.round(BAMBOO_COPTER.stopSeconds * this.normalPace / RULE.step);
+            e.copter = { fall: this.tick, resume: firstStoppedTick + ticks };
+            // 整段平移已有蓄力或冲锋的时钟，预判和实战共用恢复点，保留剩余时长。
+            const charge = e.lizardCharge;
+            if (charge && charge !== "spent")
+                e.lizardCharge = { start: charge.start + ticks, dash: charge.dash + ticks, end: charge.end + ticks };
+        }
+    }
+    private spawn(kind: EnemyKind, progress: number, seed: number, fixedLane?: number, generation?: number, copter?: true) {
         const rabbit = kind === BUTTON_RABBIT_KIND;
         const statKind = rabbit ? NANLOU_BOSS.fastestOrdinary : kind;
         const nanlou = kind === NANLOU_BOSS.kind ? this.nanlouToss : undefined;
@@ -855,6 +902,7 @@ export class BattleSimulation {
             this.base.night!.enemyMovementRules === REDUCED_ENEMY_MOVEMENT.rule ? speed * REDUCED_ENEMY_MOVEMENT.speedScale : speed;
         this.enemies.push({ seq, kind, appearanceSeed: seed, progress, roadLane, roadVersion: this.base.night!.roadVersion,
             walkDistance: 0, hp: maxHp, maxHp, speed: spawnSpeed, slow: 0, slowTicks: 0, born: this.tick, summoned: 0 });
+        if (copter) this.enemies[this.enemies.length - 1].copter = "air";
         if (this.special) this.special.enter(this.enemies[this.enemies.length - 1], this.road.length, generation);
         if (nanlou) this.enemies[this.enemies.length - 1].nanlou = nanlou.bossAt(this.tick);
         if (princess) this.enemies[this.enemies.length - 1].princess = princess.bossAt(this.tick);
@@ -891,8 +939,12 @@ export class BattleSimulation {
             this.mengzhaoyi.placePendingTotem(this.tick, occupied);
         }
         const entries = this.base.wave!.entries;
-        while (this.cursor < entries.length && entries[this.cursor].tick <= this.tick)
-            this.queued.push({ ...entries[this.cursor++], progress: 0 });
+        while (this.cursor < entries.length && entries[this.cursor].tick <= this.tick) {
+            const slot = this.cursor++, entry = entries[slot];
+            const flies = this.base.night!.bambooRule === BAMBOO_COPTER.rule && !this.special &&
+                waveCopter(entry.kind, this.base.rng.world, this.base.day, slot);
+            this.queued.push({ ...entry, progress: 0, copter: flies ? true : undefined });
+        }
         for (const e of this.enemies)
             if (!e.nanlou && ENEMIES[e.kind].summon && e.summoned < RULE.summonTicks.length && this.tick - e.born >= RULE.summonTicks[e.summoned]) {
                 e.summoned++;
@@ -900,7 +952,7 @@ export class BattleSimulation {
             }
         while (this.queued.length && (this.denseWave || this.enemies.length < RULE.legacyEnemyCap)) {
             const q = this.queued.shift()!;
-            this.spawn(q.kind, q.progress, q.appearanceSeed, q.lane, q.generation);
+            this.spawn(q.kind, q.progress, q.appearanceSeed, q.lane, q.generation, q.copter);
         }
         this.nanlouToss?.land(this.tick, flight => this.spawn(BUTTON_RABBIT_KIND, flight.progress, flight.seed, flight.lane));
         const existingSlow = new Set(this.enemies.filter(e => e.slowTicks > 0).map(e => e.seq));
@@ -928,13 +980,16 @@ export class BattleSimulation {
                     if (e.hp <= 0) continue;
                 }
             }
+            if (typeof e.copter === "object" && this.tick >= e.copter.resume) delete e.copter;
+            if (e.copter === "air") this.knockDownCopter(e, this.tick);
             const carried = zhaoAirborne(e, this.tick) && e.zhaoLift?.route;
             if (carried) e.progress = zhaoReturnProgress(e.zhaoLift, this.tick);
             const startProgress = e.progress;
             const before = enemyPoint(e);
             const stopped = returned || frozen || paralyzed(e, this.tick) || maguochengStopped(e, this.tick) || zhaoAirborne(e, this.tick);
             let chargeSpeed = 1;
-            if (this.lizardChargeTicks && e.kind === LIZARD_CHARGE.kind && e.hp > 0) {
+            const falling = typeof e.copter === "object";
+            if (!falling && this.lizardChargeTicks && e.kind === LIZARD_CHARGE.kind && e.hp > 0) {
                 if (!e.lizardCharge && !stopped && e.progress >= this.road.length * (bowling ? SPECIAL.bowling.start : LIZARD_CHARGE.startFraction)) {
                     const dash = this.tick + this.lizardChargeTicks.windup;
                     e.lizardCharge = { start: this.tick, dash, end: dash + this.lizardChargeTicks.dash };
@@ -956,7 +1011,7 @@ export class BattleSimulation {
             const rumbling = e.tractor && e.hp > 0 && this.tractorRumble!.step(e, this.tick, stopped, this.gate,
                 this.gateProtected || this.testGateInvulnerable);
             if (e.crossTicks !== undefined && !stopped) special!.cross(e);
-            else if (!stopped && !throwing && !kissing && !muddying && !shifting && !rumbling && this.tick >= (e.rabbitLandingThrough ?? this.tick))
+            else if (!falling && !stopped && !throwing && !kissing && !muddying && !shifting && !rumbling && this.tick >= (e.rabbitLandingThrough ?? this.tick))
                 e.progress += e.speed * chargeSpeed * (special?.rushing ? SPECIAL.hold.rush : 1) * RULE.step * (1 - Math.max(e.slowTicks > 0 ? e.slow : 0,
                     deliveryEnemySlow(e, this.tick), danceSlow, this.mengzhaoyi?.slowAt(e, before, this.tick) ?? 0));
             const after = enemyPoint(e);
@@ -988,9 +1043,12 @@ export class BattleSimulation {
         if (this.mengzhaoyi) {
             const wave = this.mengzhaoyi.advanceTotem(this.tick, heroTargets);
             if (wave) this.feedback.push(wave);
-            for (const actor of this.totemAllies)
-                actor.fieldMoveScale = this.mengzhaoyi.inTotem("buff", actor.position, this.tick) ? MENGZHAOYI_TOTEM.buff.movement : 1;
         }
+        // 每步从基础速度重算，调度器预测与实际追击同步，离开图腾或补给到期立即还原。
+        const move = this.airdrop?.active(this.tick) ? 1 + this.airdrop.effect!.movement / 100 : 1;
+        for (const actor of this.movingAllies)
+            actor.fieldMoveScale = move * (this.mengzhaoyi?.inTotem("buff", actor.position, this.tick) ? MENGZHAOYI_TOTEM.buff.movement : 1);
+        if (this.airdrop && this.xuchao) this.xuchao.summonFieldActor.fieldMoveScale = move;
         if (director) {
             if (this.xuchao && this.xuchao.spawnProgress(this.tick) >= 1) director.joinCompanion(this.xuchao.summonFieldActor);
             const frost = this.mengzhaoyi?.totem;
@@ -998,7 +1056,8 @@ export class BattleSimulation {
                 totemFoot: this.mengzhaoyi?.searchesTotemSite ? frost?.at : undefined,
                 coldZone: frost?.kind === "slow" ? { ...frost, radius: MENGZHAOYI_TOTEM.radius,
                     strength: enemy => ENEMIES[enemy.kind].boss ? MENGZHAOYI_TOTEM.slow.boss : MENGZHAOYI_TOTEM.slow.ordinary } : undefined,
-                thawAt: frozen ? this.tick + this.bellTicks : this.tick,
+                special: director.coordinated ? special : undefined,
+                thawAt: (director.coordinated ? this.mindLocked : frozen) ? this.tick + this.bellTicks : this.tick,
                 protectedThrough: this.testGateInvulnerable ? Infinity : this.gateProtected ? this.tick + this.bellTicks - 1 : -Infinity,
                 gateDamage: ({ enemy }) => this.gateImpact(enemy), towerCoverage: coverage,
                 ...(director.skillTactics ? {
@@ -1062,7 +1121,9 @@ export class BattleSimulation {
         }
         const eggHit = this.mengzhaoyi?.advance(this.tick, heroTargets, orderFor(MENGZHAOYI.actorId));
         if (eggHit) this.feedback.push(eggHit);
-        if (this.handa) this.feedback.push(...this.handa.advance(this.tick, heroTargets, orderFor(HANDA.actorId)));
+        if (this.handa) this.feedback.push(...this.handa.advance(this.tick, heroTargets, orderFor(HANDA.actorId),
+            director?.coordinated ? director : undefined));
+        if (this.caodazhuang) this.feedback.push(...this.caodazhuang.advance(this.tick, heroTargets, orderFor(CAODAZHUANG.actorId)));
         const maguochengHit = this.maguocheng?.advance(this.tick, heroTargets, orderFor(MAGUOCHENG.actorId));
         if (maguochengHit) this.feedback.push(maguochengHit);
         // 读引爆这一战斗步的真实足点；同一步内先结算爆炸，再处理仍活着的触门敌人。
@@ -1073,7 +1134,8 @@ export class BattleSimulation {
         special?.resolve(this.enemies, this.queued, this.tick);
         for (const e of this.enemies) {
             if (e.hp <= 0 && this.poison?.targets.delete(e.seq)) poisonedKills++;
-            if (e.hp > 0 && e.progress >= this.road.length && !paralyzed(e, this.tick) && !maguochengStopped(e, this.tick) && !zhaoAirborne(e, this.tick)) {
+            if (e.copter === "air") this.knockDownCopter(e, this.tick + 1);
+            if (e.hp > 0 && typeof e.copter !== "object" && e.progress >= this.road.length && !paralyzed(e, this.tick) && !maguochengStopped(e, this.tick) && !zhaoAirborne(e, this.tick)) {
                 const shielded = this.gateProtected, blocked = shielded || this.testGateInvulnerable, at = enemyPoint(e);
                 if (!blocked) this.gate -= this.gateImpact(e);
                 if (e.guide) special!.guideLeft();
@@ -1206,7 +1268,10 @@ export class BattleSimulation {
             for (const [seq, timer] of poison.targets) if (timer.lastTick <= this.tick) poison.targets.delete(seq);
         }
         special?.resolve(this.enemies, this.queued, this.tick);
-        this.enemies = this.enemies.filter(e => e.hp > 0);
+        this.enemies = this.enemies.filter(e => {
+            if (e.copter === "air") this.knockDownCopter(e, this.tick + 1);
+            return e.hp > 0;
+        });
         this.shots = this.shots.filter(s => this.tick - s.tick < COMBAT.shotLifetimeTicks).slice(-RULE.effectCap);
         if (special?.id === "HOLD") {
             // 最后一步先结算撞门，尚存城门才算守住。撤退者不进入击杀与战利品。
@@ -1222,6 +1287,7 @@ export class BattleSimulation {
         if (this.group && (this.outcome || !this.bellTicks)) this.endGroup();
         this.tasks?.observe(this.feedback);
         this.tick++;
+        if (!this.outcome) this.airdrop?.advance(this.tick);
     }
 
     /** 调度预警和真实撞门共用扣血口径。 */

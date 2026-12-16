@@ -1,3 +1,4 @@
+import { CAODAZHUANG } from "../../config/CaodazhuangHeroConfig";
 import { MAGUOCHENG } from "../../config/MaguochengHeroConfig";
 import { HANDA, handaBraDamage } from "../../config/HandaHeroConfig";
 import { MENGZHAOYI, MENGZHAOYI_TOTEM } from "../../config/MengzhaoyiHeroConfig";
@@ -261,6 +262,16 @@ const ROSTER: readonly RosterEntry[] = [
                 `分身每 ${seconds(s, HANDA.copy.interval)} 秒冲撞，单击伤害 ${amount(Math.floor(contact * HANDA.copy.damageRatio))}`
             ].join("\n");
         }, lore: HANDA.lore },
+    { id: CAODAZHUANG.actorId, name: CAODAZHUANG.name, spritePrefix: CAODAZHUANG.spritePrefix, skill: CAODAZHUANG.burst.name,
+        describe: (_s, attack) => {
+            const { chance, seconds, cooldown, maximum, targets, ratio } = CAODAZHUANG.burst;
+            return [
+                `${CAODAZHUANG.attackName}，单体伤害 ${amount(attack ?? CAODAZHUANG.damage)}。`,
+                `普攻命中有 ${chance}% 概率连发，${seconds} 秒最多 ${maximum} 发。`,
+                `腰爆另打附近最多 ${targets} 只，各受 ${Math.round(ratio * 100)}% 伤害。`,
+                `余额不足只普攻，连发结束后冷却 ${cooldown} 秒。`
+            ].join("\n");
+        }, lore: CAODAZHUANG.lore },
 ];
 
 // 只让卡片内容滚动。名单、详情和阵容顶部使用同一面板尺寸。
@@ -338,6 +349,7 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
         const multiplier = singleStrike ? SONGLEI.singleStrike.damageMultiplier : 1;
         const isZhoubo = hero.id === ZHOUBO.actorId;
         const isErbai = hero.id === ERBAI.actorId;
+        const isCao = hero.id === CAODAZHUANG.actorId;
         const baseAttack = life ? (isZhoubo || isErbai || hero.id === DELIVERY.actorId || hero.id === XUCHAO.actorId ? s.night?.heroAttack?.[hero.id] : undefined) ??
             heroAttackAt(hero.id, life.stars, s.wave?.rhythm) * multiplier : undefined;
         const attack = isErbai && baseAttack !== undefined ? erbaiCombatDamage(baseAttack, erbaiRules(s)) : baseAttack;
@@ -390,7 +402,11 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
             if (effectsUnlocked) line(attack === undefined ? skill : shadowRate ?
                 `暗影球 ${zhouboShotPercent(shadowRate.common, attack)} / ${zhouboShotPercent(shadowRate.boss, attack)} · ${skill}` :
                 `基础攻击 ${amount(attack)} · ${skill}`, 104, C.ink);
-            else if (unlocked) line(HERO_TRIAL_HINT, 104, C.muted);
+            else if (unlocked && isCao) {
+                // 首战前保留技能保密规则，但上阵前必须看得到自动扣费。
+                ctx.ui.iconValue(card, "icon_coin", `大招每 ${CAODAZHUANG.burst.shotsPerCoin} 发自动扣 1`,
+                    textX, 104, textWidth, 31, C.red, 24, "center", true);
+            } else if (unlocked) line(HERO_TRIAL_HINT, 104, C.muted);
             const progress = line(`同名卡 ${amount(count)} / ${amount(cost)}`, unlocked ? 139 : 119, count >= cost ? C.green : C.muted);
             progress.name = "HeroCardProgress";
             const gap = 10, y = 174, width = (textWidth - gap * 2) / 3;
@@ -437,14 +453,19 @@ export function drawHeroCommittee(ctx: PanelContext, s: GameState, p: Panel, ava
             });
             const copy = !effectsUnlocked ? HERO_TRIAL_HINT : section === 1 ? hero.lore : hero.describe(s, attack);
             const pawnshop = effectsUnlocked && section === 0 && hero.id === MINGBO.actorId;
+            const showCost = isCao && (!effectsUnlocked || section === 0);
             const coinRow = 40, bodyWidth = rowWidth - 48;
-            const body = ctx.ui.label(card, copy, 24, 189, bodyWidth, 25, C.ink, false, LAYOUT.detailHeight - 207 - (pawnshop ? coinRow : 0));
+            const body = ctx.ui.label(card, copy, 24, 189, bodyWidth, 25, C.ink, false, LAYOUT.detailHeight - 207 - (pawnshop || showCost ? coinRow : 0));
             body.name = `HeroDetailSection:${section}`;
             body.align = "center"; body.leading = 6; body.wordWrap = true; body.overflow = Laya.Text.SHRINK;
             if (pawnshop) {
                 const { gainChance, lossChance, gain, loss } = MINGBO.coins;
                 const amounts = [`${gainChance}% 获得 ${gain.join("–")}`, `${lossChance}% 扣除 ${loss.join("–")}`] as const;
                 ctx.ui.coinPair(card, amounts, 24, body.y + body.height, bodyWidth, coinRow, 24);
+            } else if (showCost) {
+                const { maximum, shotsPerCoin } = CAODAZHUANG.burst;
+                ctx.ui.iconValue(card, "icon_coin", `大招每 ${shotsPerCoin} 发自动扣 1，单次最多扣 ${maximum / shotsPerCoin}`,
+                    24, body.y + body.height, bodyWidth, coinRow, C.red, 24, "center", true);
             }
         }
     }

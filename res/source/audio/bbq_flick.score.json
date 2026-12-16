@@ -1,0 +1,19 @@
+{
+  "title": "有钱就得吃腰子 · 甩签风声",
+  "sampleRate": 22050,
+  "durationSeconds": 0.248,
+  "mp3Bitrate": "40k",
+  "synthesis": {
+    "seed": 1353,
+    "peak": 0.76,
+    "notes": [
+      {"voice": "water", "at": 0, "length": 0.124, "fromHz": 310, "toHz": 880, "gain": 0.15, "decay": 1.4},
+      {"voice": "water", "at": 0.024, "length": 0.126, "fromHz": 520, "toHz": 1040, "gain": 0.32, "decay": 1.5},
+      {"voice": "water", "at": 0.043, "length": 0.175, "fromHz": 900, "toHz": 310, "gain": 0.5, "decay": 1.65},
+      {"voice": "water", "at": 0.063, "length": 0.17, "fromHz": 1130, "toHz": 411, "gain": 0.78, "decay": 2},
+      {"voice": "water", "at": 0.077, "length": 0.146, "fromHz": 810, "toHz": 343, "gain": 0.64, "decay": 1.7},
+      {"voice": "water", "at": 0.102, "length": 0.139, "fromHz": 710, "toHz": 289, "gain": 0.36, "decay": 2.35}
+    ]
+  },
+  "bundle": "activity"
+}

@@ -38,8 +38,3 @@ export function patrolItemUnavailable(state: GameState, id: PatrolItemId) {
         patrolSkillStars(state, PATROL_MODE.spin)).damage)) return "伤害已达安全范围";
     return null;
 }
-
-export function rewardDiceUnavailable(state: GameState) {
-    if (state.phase !== "DAY" || !featureUnlocked(state.legacy.bestNight, "backpack")) return "备战时才可在背包使用";
-    return state.rewardDie === undefined ? null : "下场防守的骰子点数已确定";
-}

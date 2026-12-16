@@ -1,0 +1,19 @@
+{
+  "title": "有钱就得吃腰子 · 误吃咕噜",
+  "sampleRate": 22050,
+  "durationSeconds": 0.498,
+  "mp3Bitrate": "40k",
+  "synthesis": {
+    "seed": 1354,
+    "peak": 0.76,
+    "notes": [
+      {"voice": "bubble", "at": 0, "length": 0.132, "fromHz": 284, "toHz": 612, "gain": 0.84, "decay": 1.6},
+      {"voice": "water", "at": 0.018, "length": 0.213, "fromHz": 251, "toHz": 113, "gain": 0.53, "decay": 2.6},
+      {"voice": "bubble", "at": 0.091, "length": 0.134, "fromHz": 610, "toHz": 189, "gain": 0.67, "decay": 1.4},
+      {"voice": "bubble", "at": 0.167, "length": 0.139, "fromHz": 164, "toHz": 388, "gain": 0.88, "decay": 1.6},
+      {"voice": "water", "at": 0.205, "length": 0.226, "fromHz": 192, "toHz": 78, "gain": 0.62, "decay": 1.8},
+      {"voice": "bubble", "at": 0.27, "length": 0.212, "fromHz": 260, "toHz": 97, "gain": 0.74, "decay": 1.8}
+    ]
+  },
+  "bundle": "activity"
+}

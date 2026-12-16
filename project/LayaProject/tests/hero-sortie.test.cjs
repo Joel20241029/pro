@@ -13,24 +13,18 @@ const { SaveStore } = read('storage/SaveStore');
 const { validateState } = read('storage/StateValidation');
 const { heroStrikeDamage } = read('game/HeroSortie');
 const { generateWave } = read('game/WaveGenerator');
-const { TOWER_FLAGS, EXPANDED_DEFENSE, HERO_PRESSURE, WAVE_RHYTHM } = read('config/DefenseConfig');
+const { EXPANDED_DEFENSE, HERO_PRESSURE, WAVE_RHYTHM } = read('config/DefenseConfig');
 
-test('a newly built tower saves its flag without consuming gameplay randomness', () => {
-    const flags = new Set();
+test('a newly built tower can switch ammunition without consuming gameplay randomness', () => {
     for (let seed = 1; seed <= 32; seed++) {
         const state = createGame(seed), before = state.rng.world;
         applyCommand(state, { type: 'TOWER', index: 2, kind: 'ARROW' });
-        const flag = state.towers[2].flag;
-        assert(TOWER_FLAGS.includes(flag));
-        flags.add(flag);
         assert.equal(state.rng.world, before);
         const restored = JSON.parse(JSON.stringify(state));
         validateState(restored);
         applyCommand(restored, { type: 'TOWER', index: 2, kind: 'STONE' });
-        assert.equal(restored.towers[2].flag, flag);
-        assert.equal(restored.towers[3].flag, undefined);
+        assert.equal(restored.towers[2].kind, 'STONE');
     }
-    assert.deepEqual(flags, new Set(TOWER_FLAGS));
 });
 
 test('pre-card nights with the free hero keep their original rules', () => {

@@ -114,7 +114,7 @@ export class LonglongSortie implements FieldActor {
             const damage = Math.floor(boostedHeroDamage(this.damage, boost));
             this.attack = { start: tick, release: tick + ticks(C.note.windup), finish: tick + ticks(C.note.pose), seq: target.enemy.seq, aim,
                 ...(damage === this.damage ? {} : { damage }) };
-            this.fieldReadyAt = tick + ticks(C.note.interval / (boost.totemAttackSpeed ?? 1));
+            this.fieldReadyAt = tick + ticks(C.note.interval / (boost.totemAttackSpeed ?? 1) / (1 + (boost.airdrop?.speed ?? 0) / 100));
         }
         return event;
     }

@@ -60,7 +60,7 @@ test('the approved animations only replace local components with small registere
   v.sync(kind, 25, true);
   const nodes = descendants(owner).filter(n=>/^Loop:|^Attack:|^GateDoors$/.test(n.name));
   if (kind === 'CANNON') {
-   assert.equal(nodes.length, 0, 'the cannon uses its aiming frames and a separate map pennant');
+   assert.equal(nodes.length, 0, 'the cannon uses its aiming frames');
    continue;
   }
   assert(nodes.length, kind);
@@ -97,7 +97,7 @@ test('house, patrol, committee and factory add local light cycles alongside thei
   assert.equal(lamp.alpha,before.alpha);
  }
 
- const scene = new BuildingAmbient(art), committee = new Sprite().size(156,141), factory = new Sprite().size(188,158);
+ const scene = new BuildingAmbient(art), committee = new Sprite().size(156,141), factory = new Sprite().size(540,452);
  scene.bindWindow(committee,'committee');
  scene.bindFactory(factory);
  const window = committee.getChildByName('WindowGlow');
@@ -105,8 +105,9 @@ test('house, patrol, committee and factory add local light cycles alongside thei
  const rotor = descendants(factory).find(node=>node.name==='FactoryFanRotor');
  scene.advance(.8,false,false);
  assert(window.alpha>.18 && status.alpha>.18);
- assert.equal(rotor.rotation,0);
+ assert(rotor.rotation>0);
  scene.advance(.8,false,false,true);
+ scene.advance(1.06,false,false,true);
  assert(rotor.rotation>0);
  assert(descendants(factory).some(node=>node.name?.startsWith('FactoryTrace:') && node.alpha>0));
 });
@@ -127,6 +128,34 @@ test('expanding without more visible rooms and consecutive upgrades each play a 
   assert.equal(v.upgradeFlare(), 0);
  }
  assert(!v.beginVisibleUpgrade());
+});
+
+test('both walls share an unlettered fence, each sign and the hinged doors have their own art', () => {
+ const { WORLD_ART } = require(path.join(build, 'view/config/WorldArtConfig.js'));
+ const walls = VILLAGE_PROPS.filter(p => p.id.startsWith('wall:'));
+ assert.equal(walls.length, 2);
+ assert.equal(walls[0].frame, walls[1].frame);
+ const pieces = [walls[0].frame, WORLD_ART.villageSign.frame, WORLD_ART.friendshipSign.frame,
+  WORLD_ART.westFlowers.frame, WORLD_ART.eastFlowers.frame];
+ assert.equal(new Set(pieces).size, pieces.length);
+ for (const id of pieces) assert(frames.has(id), id);
+ assert(!frames.has('building_palisade_west') && !frames.has('building_palisade_east'));
+ const {visual, owner} = create();
+ const gate = VILLAGE_PROPS.find(p => p.id === 'building:gate');
+ owner.size(gate.size, gate.size);
+ visual.sync('GATE', 1, true);
+ const arch = visual.body.getChildByName('Structure'), leaves = visual.body.getChildByName('GateDoors');
+ // Match the 652 x 498 gate window from the approved 1859 px wide painting on a 720 px stage.
+ assert(Math.abs(arch.width * visual.parts.scaleX - 720 * 652 / 1859) < 1);
+ assert(Math.abs(arch.height * visual.parts.scaleY - 720 * 498 / 1859) < 1);
+ assert(Math.abs(arch.x + arch.width / 2 - (leaves.x + leaves.width / 2)) < 1e-6);
+ assert(Math.abs(arch.y + arch.height - layouts.GATE_1_1.sort.y) < 1e-6);
+ const door = clips.get('motion_gate_doors');
+ assert.equal(door.fps, 10);
+ assert.equal(door.frameIds.length, 13);
+ const hashes = door.frameIds.map(id => recipe.assets.find(a => a.id === id).provenance.outputHash);
+ assert.equal(hashes[0], hashes.at(-1));
+ assert.notEqual(hashes[0], hashes[6]);
 });
 
 test('daytime crossings hold the leaves open; night closes them and dawn plays one opening cycle', () => {
@@ -224,7 +253,8 @@ test('cannon support remains within the center of its stone deck on either bank'
 });
 
 test('authored hard footprints remain inside the pre-reserved navigation base', () => {
- const propFor = { HOUSE: ['building:house-a'], GATE: ['building:gate'], CANNON: ['tower:0'] };
+ assert(!VILLAGE_PROPS.some(p=>p.id==='building:house-a'));
+ const propFor = { GATE: ['building:gate'], CANNON: ['tower:0'] };
  for (const [id, layout] of Object.entries(layouts)) {
   for (const region of [layout.bounds, layout.footprint, ...(layout.aboveFootprint ? [layout.aboveFootprint] : [])]) {
    assert(Object.values(region).every(Number.isFinite), id); assert(region.width >= 0 && region.height >= 0, id);
@@ -247,14 +277,20 @@ test('factory frontage uses one signed image and retires both production prefab 
 
 test('factory runs a local light sequence and coasts to idle when work stops', () => {
  const { BuildingAmbient } = require(path.join(build, 'view/BuildingAmbient.js'));
- const body = new Sprite().size(150, 126).pos(552, 1018);
+ const body = new Sprite().size(540, 452).pos(552, 1018);
  const clock = new BuildingAmbient(art);
  clock.bindFactory(body);
  const nodes = descendants(body), rotor = nodes.find(n => n.name === 'FactoryFanRotor');
- const lights = nodes.filter(n => n.name?.startsWith('FactoryTrace:'));
+ const lights = nodes.filter(n => n.name?.startsWith('FactoryLight:'));
+ const vents = nodes.find(n=>n.name==='FactoryVents'), lamp=nodes.find(n=>n.name==='FactoryDeskLamp');
+ assert(!vents.visible && lamp.texture==='yard_lamp_0');
  assert(lights.length > 2 && lights.every(n => n.alpha === 0));
  for (let i = 0; i < 20; i++) clock.advance(.04, false, false, true);
+ assert(vents.visible && lamp.texture!=='yard_lamp_0');
  const first = lights.map(n => n.alpha), angle = rotor.rotation;
+ const paused = [rotor.rotation,vents.texture,lamp.texture,...first];
+ clock.advance(0,false,false,true);
+ assert.deepEqual([rotor.rotation,vents.texture,lamp.texture,...lights.map(n=>n.alpha)], paused);
  for (let i = 0; i < 10; i++) clock.advance(.04, false, false, true);
  assert.notDeepEqual(lights.map(n => n.alpha), first);
  assert.notEqual(rotor.rotation, angle);
@@ -264,8 +300,9 @@ test('factory runs a local light sequence and coasts to idle when work stops', (
  assert(lights.every(n => n.alpha === 0));
  const stop = rotor.rotation;
  clock.advance(.04, false, false, false);
- assert.equal(rotor.rotation, stop);
- assert.deepEqual([body.x, body.y, body.width, body.height], [552, 1018, 150, 126]);
+ assert(Math.abs((rotor.rotation - stop + 360) % 360 - 42 * .04) < 1e-6);
+ assert(!vents.visible && lamp.texture==='yard_lamp_0');
+ assert.deepEqual([body.x, body.y, body.width, body.height], [552, 1018, 540, 452]);
  clock.reset();
  assert.equal(rotor.rotation, 0);
 });
@@ -396,4 +433,63 @@ test('overtime steam begins at staffed tower pivots, follows battle time and rel
  assert.deepEqual(draw({...battle,bellTicks:300,tactic:{effect:'MULTI_TARGET',ticks:300}}),[]);
  assert.deepEqual(draw({...battle,bellTicks:300,outcome:'WIN'}),[]);
  assert.deepEqual(draw(null),[]);
+});
+
+test('gate lanterns follow map light, survive a damaged gate rebuild and clear by day', () => {
+ const { owner, visual } = create();
+ const lamps = () => descendants(owner).filter(n => n.name === 'GateLantern');
+ const gradients = [];
+ const original = { ...Laya };
+ try {
+  Laya.TextureFormat = { R8G8B8A8: 1 };
+  Laya.Texture2D = class { setPixelsData(pixels) { gradients.push(pixels); } };
+  Laya.Texture = class {};
+  // 灯罩是门楼 Body 下的纯表现节点，沿用建筑测试的空绘制接口。
+  Laya.Sprite = class extends Sprite {
+   constructor() { super(); Object.assign(this.graphics, { drawRoundRect() {}, drawTexture() {} }); }
+  };
+  art.darkGround = false;
+  visual.sync('GATE', 1, true);
+  visual.advance(.1, true, false);
+  assert.equal(lamps().length, 0);
+  art.darkGround = true;
+  visual.sync('GATE', 1, false);
+  const pair = lamps();
+  assert.equal(pair.length, 2);
+  assert(pair.every(n => n.parent.name === 'Body' && !n.mouseEnabled));
+  assert(pair[0].x < 0 && pair[1].x > 128);
+  const halo = pair[0].getChildByName('GateLanternGlow'), start = halo.alpha;
+  visual.advance(.6, true, false);
+  assert(halo.alpha > start);
+  visual.sync('GATE', 1, false);
+  assert.equal(lamps()[0], pair[0]);
+  visual.sync('GATE', 1, false, true);
+  assert.equal(lamps().length, 2);
+  assert.notEqual(lamps()[0], pair[0]);
+  assert.equal(gradients.length, 1);
+  art.darkGround = false;
+  visual.sync('GATE', 1, false, true);
+  assert.equal(lamps().length, 0);
+ } finally {
+  delete art.darkGround;
+  global.Laya = original;
+ }
+});
+
+test('peach swing and stream play independently, pause and reset without moving the bank', () => {
+ const body=new Sprite().size(340,686), clock=new BuildingAmbient(art);
+ clock.bindPeach(body);
+ const nodes=descendants(body);
+ assert(nodes.slice(1).every(n=>!n.mouseEnabled));
+ const frame=name=>nodes.find(n=>n.name===name).texture;
+ const state=()=>[frame('PeachSwing'),frame('Brook'),frame('Koi:0'),nodes.find(n=>n.name==='Koi:1').x];
+ const start=state();
+ clock.advance(.44,false,false);
+ const moving=state();
+ assert(moving.every((v,i)=>v!==start[i]));
+ clock.advance(0,false,false);
+ assert.deepEqual(state(),moving);
+ clock.reset();
+ assert.deepEqual(state(),start);
+ assert.deepEqual([body.width,body.height,body.x,body.y],[340,686,0,0]);
 });

@@ -1,5 +1,11 @@
 # 代代守村 · 高清二维资源与制作工程
 
+## 从游戏画面找原稿
+
+先打开 [现役原稿对照页](preview/art-sources.html)，按素材 ID、动作名或路径检索。左图是导入源，右图是发布前的运行散图。可追到独立母图和图集裁框。图层叠加、灯光、角色遮挡和脚点需在游戏场景验收。正式清单以 [manifest.json](manifest.json) 为准，分包只读取白名单。下文历次统计保留各自版本的口径。
+
+2026-12-16 清理退役稿件，保留预留素材、共享母图和仍被制作流程使用的骨骼参数。现役 1,214 张，预留 53 张，141 组动画，41 页图集。美术对照页和制作源不进入游戏包。
+
 2026-12-14 清理已替换的怪物原稿、旧 3D 源、配方和制作工程资源。现役怪物素材均从 `source/asset_recipe.json` 记录的独立原稿读取。守村与敌情共用现役外观，已开战的场次按保存的战斗规则继续。11 套原生布局和 86 项怪物素材一同经正式流程打包。
 
 2026-12-10 全链路清理退役斜向帧、旧动作预览、淘汰设计稿、旧命中特效和缓存。移除旧旋刃后，当前运行图集为 922 帧、121 段动画及 30 张图页。村民精华箭头和盾牌图标分别使用独立原稿。生成预览仅回收退出上一份动画清单的对应文件。
@@ -66,10 +72,10 @@
 
 ## 重建与迭代
 
-1. 修改 `source/rendered2d/production-sources.mjs` 指向的原始稿，或角色 `rig-profile.json` 和可编辑Blender源；重新离线渲染，运行足底/朝向检查。
-2. 按 `source/rendered2d/runtime-texture-sizes.mjs` 核对发布尺寸，运行 `node res/tools/hd2d/prepare-production.mjs --work <Downloads内目录>`，审查派生图及 `production_recipe.json`，再同步为 `source/asset_recipe.json`。导入器先规范画布，再统一缩放；静态头像独立保留原分辨率，不能直接缩母版或逐帧重新裁主体。
-3. 建筑/怪物贴图或布局改变时用 `prepare-native-prefabs.mjs` 同步贴图和种子；它不写 prefab 或覆盖 UUID。怪物布局使用 `工具 / RefineHdEnemyAttachments`，仅保存十种怪物。`工具 / BuildHd2dProduction` 会重建全部建筑和怪物，仅在明确整套重制时使用；日常小改直接编辑对应原生 prefab。
-4. 运行 `node res/tools/build-resources.mjs --work <Downloads内目录> --sync`。透明裁边、外扩和像素校验完成后，脚本按发布白名单同步正式 Laya 工程。
+1. 用素材 ID 在 `source/asset_recipe.json` 查 `sourceSheet`、`provenance` 和制作工程，修改对应母图、分层、动作或骨骼并重新导出。检查共同脚点和朝向。
+2. 按 `source/rendered2d/runtime-texture-sizes.mjs` 复核尺寸。需要旧批量导入器时运行 `node res/tools/hd2d/prepare-production.mjs --work <Downloads内目录>`。它只在任务目录生成部分候选稿。将确认的文件放回正式目录，逐项合并记录并修正相对路径。禁止用候选配方整体覆盖正式配方。
+3. 仅更新贴图时由下一步同步已有编辑器贴图。明确重做布局时，先核对对应的运行散图已更新，再由 `prepare-native-prefabs.mjs` 读取散图并准备种子，使用 Laya 菜单编辑保存对应原生 prefab，最后重跑同步。
+4. 在仓库根目录运行 `node res/tools/build-resources.mjs --work <Downloads内目录> --sync`。构建验证裁边、图集像素和配方声明的原图哈希，同步 Laya 工程，生成原稿对照页，并将完整正式配方同步到 `source/rendered2d/production_recipe.json`。核对现役与预留引用后清理替换下来的旧稿，同步复验。
 5. 运行微信原生分包构建脚本，生成村庄和守夜 ASTC 分包。命令和校验说明见 [微信原生 ASTC 分包](../doc/tech/62_微信原生ASTC分包.md)。
 6. 使用 `tryVersion/wxgame` 验证冷启动、守夜前加载、失败重试和恢复夜间存档。标准包验证后用于上传体验版。
 
@@ -124,7 +130,7 @@ node res/tools/build-resources.mjs \
 
 只发布 `manifest.runtimeWhitelist`，不递归复制整个 res。当时 295 张源画布，264 张运行素材、31 张备用素材，37 组人物/敌人动画、128 张动画帧、5 页图集。弃用的 10 张旧升级挂饰、旧抛石机关及旧屏中 Tip 底板已退出运行图集，原始素材保留。
 
-纯色 UI 的底板、标题、卡片、按钮和提示气泡由 `tools/hd2d/render-cartoon.py --ui-surfaces-only` 重制，并按同一份资源配方同步。九宫格固定边以每逻辑像素 2 个纹理像素制作，中线留 2 个纹理像素，由 Laya 拉伸成目标尺寸。微信村庄分包的 UI 使用 ASTC 4×4。需要更新圆角、边线或底带时，同步检查配方的裁切边距，并以小按钮和宽底板复核压缩效果。
+纯色 UI 的底板、标题、卡片、按钮和提示气泡由 `tools/hd2d/render-cartoon.py --ui-surfaces-only` 重制，并按同一份资源配方同步。九宫格固定边以每逻辑像素 2 个纹理像素制作，中线留 2 个纹理像素，由 Laya 拉伸成目标尺寸。微信村庄分包的 UI 使用 ASTC 8×8。需要更新圆角、边线或底带时，同步检查配方的裁切边距，并以小按钮和宽底板复核压缩效果。
 
 图集仅裁 alpha=0 外圈，frames.json 恢复源画布偏移和脚底；九宫格保持完整尺寸。建筑母版的分格裁片额外使用显式主体矩形，避免邻格碎片进入部件；这个制作裁切与运行图集透明裁边是两个步骤。
 

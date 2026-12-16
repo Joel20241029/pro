@@ -1,7 +1,7 @@
 import { CARD_DRAW } from "../config/CardDrawConfig";
 import { openingDrawPending } from "../game/CardDraw";
 import { ResourcePreparation } from "../platform/ResourcePreparation";
-import type { HeroDrawCue, LaohuCue } from "../config/AudioConfig";
+import type { BarbecueCue, HeroDrawCue, LaohuCue } from "../config/AudioConfig";
 import { drawNightResourcePanel } from "./panels/ResourcePanel";
 import { familyActionHints, towerActionHints, actionHintsBlocked, constructionHints, jobVacancyHints } from "./ActionHints";
 import { houseExpansionSpend } from "./panels/BuildingPanels";
@@ -107,7 +107,7 @@ export class GameView {
     });
     private panels = new GamePanels(this.game, this.art, this.platform, this.ui, this.overlay, this.layout, () => this.refresh(), this.resources,
         this.tacticNotices, (kind, date, icon) => this.results.claimDaily(this.game, kind, date, icon),
-        this.heroDrawSound, (icon, coins, jackpot) => this.results.collectCoins(icon, coins, jackpot), this.laohuSound, this.expressSound);
+        this.heroDrawSound, (icon, coins, jackpot) => this.results.collectCoins(icon, coins, jackpot), this.laohuSound, this.expressSound, this.bbqSound);
     private hud = new GameHud(this.game, this.art, this.ui, this.panels, () => this.refresh());
     private results = new NightResultPresentation(this.ui, this.hud, () => this.refresh());
     private battleLoot = new BattleLootPresentation(this.ui);
@@ -123,7 +123,7 @@ export class GameView {
     constructor(private game: GameSession, private art: SpriteFrames, private platform: WechatPlatform, private playClick: () => void,
         private resources: ResourcePreparation, private playDefeat?: () => void,
         private heroDrawSound?: (cue: HeroDrawCue | null) => void, private laohuSound?: (cue: LaohuCue | null) => void,
-        private expressSound?: (playing: boolean) => void) {
+        private expressSound?: (playing: boolean) => void, private bbqSound?: (cue: BarbecueCue | null) => void) {
         this.root.name = "VillageGame";
         this.root.size(720, this.layout.height);
         this.root.stackingRoot = true;
@@ -147,6 +147,9 @@ export class GameView {
         this.village.deliveryParcel.stackingRoot = true;
         this.village.deliveryParcel.zIndex = this.village.shots.zIndex;
         this.root.addChild(this.village.deliveryParcel);
+        this.village.airdrop.node.stackingRoot = true;
+        this.village.airdrop.node.zIndex = this.village.shots.zIndex + .25;
+        this.root.addChild(this.village.airdrop.node);
         // 泥浆盖在战场和泥下瞄准效果上方，HUD 与菜单仍保持可读。
         this.stumpMud.node.zIndex = (this.village.shots.zIndex + this.hud.node.zIndex) / 2;
         this.root.addChild(this.stumpMud.node);
@@ -157,8 +160,9 @@ export class GameView {
         this.village.deliveryTip.name = "DeliveryThought";
         this.village.zhouboTip.name = "ZhouboThought";
         this.village.maguochengTip.name = "MaguochengSlamTip";
+        this.village.caodazhuangTip.name = "CaodazhuangBurstTip";
         for (const node of [this.village.heroTip, this.village.deliveryTip, this.village.zhouboTip, this.village.maguochengTip,
-            this.village.essenceArrow, this.village.essenceTip]) {
+            this.village.caodazhuangTip, this.village.essenceArrow, this.village.essenceTip]) {
             node.mouseEnabled = false; node.visible = false; node.zIndex = 3;
             this.root.addChild(node);
         }
@@ -308,7 +312,7 @@ export class GameView {
             const pending = this.panels.current?.laohuPayout, receipt = s.laohu521;
             const chest = this.panels.current?.chickenChest;
             const express = this.panels.current?.expressMotion;
-            const pendingCoins = pending && newLaohuReceipt(pending.before, receipt) ? laohuCoins(receipt!.reels) :
+            const pendingCoins = pending && newLaohuReceipt(pending.before, receipt) ? laohuCoins(receipt!.reels, receipt!.rewardRule) :
                 chest && !s.chickenStreak && !chest.flying ? chest.coins :
                     express && !express.flying && expressMotionCommitted(s, express)
                         ? express.kind === "send" ? XUYONG_EXPRESS.tipCoins : XUYONG_EXPRESS.bonusCoins
@@ -326,9 +330,13 @@ export class GameView {
                 drawSessionPanel(this.panels, s, safeHeight, () => {
                     if (this.results.draw(this.panels, safeHeight)) return true;
                     const streak = s.chickenStreak;
-                    if (!streak || actionHintsBlocked(this.game) || !this.resources.ready("village")) return false;
-                    const show = s.phase === "GAME_OVER" && streak.failed ||
-                        s.phase === "DAY" && (streak.failed || streak.shown < streak.wins);
+                    if (actionHintsBlocked(this.game) || !this.resources.ready("village")) return false;
+                    const show = streak && (s.phase === "GAME_OVER" && streak.failed ||
+                        s.phase === "DAY" && (streak.failed || streak.shown < streak.wins));
+                    if (!show && s.phase === "DAY" && s.bbq && !this.panels.current) {
+                        this.panels.current = { type: "bbq" };
+                        this.game.pause("CHOICE");
+                    }
                     if (!show || this.panels.current && this.panels.current.type !== "chickenStreak") return false;
                     this.panels.current ??= { type: "chickenStreak" };
                     this.game.pause("CHOICE");
@@ -385,7 +393,7 @@ export class GameView {
 
     private updateOpeningGuide(free: boolean) {
         const s = this.game.state, panel = this.panels.current;
-        if (!free || panel?.type === "testTools" || panel?.laohuJackpotTest || s?.phase !== "DAY" || !s.openingGuide || s.openingGuide.complete) {
+        if (!free || panel?.type === "testTools" || panel?.bbqTest || panel?.laohuJackpotTest || s?.phase !== "DAY" || !s.openingGuide || s.openingGuide.complete) {
             this.openingGuide.hide();
             return false;
         }
@@ -458,7 +466,7 @@ export class GameView {
 
         // 面板入退场、帮助、存档及恢复流程优先，关闭后再按当前可见控件定位。
         const box = this.overlay.numChildren ? this.overlay.getChildAt(0) as Laya.Sprite : undefined;
-        const canPrompt = free && !opening && !this.anchoredTip.visible && panel?.type !== "testTools" && !panel?.laohuJackpotTest &&
+        const canPrompt = free && !opening && !this.anchoredTip.visible && panel?.type !== "testTools" && panel?.type !== "bbq" && !panel?.laohuJackpotTest &&
             (panel ? !!box?.mouseEnabled && !box.getChildByName("PanelHelp") : !box);
         const onMap = canPrompt && s?.phase === "DAY" && !this.overlay.numChildren;
         const chosen = this.dayPrompt?.day === s?.day ? this.dayPrompt : undefined;

@@ -18,16 +18,16 @@
       "category": "enemies",
       "mapping": "enemy_raider",
       "canvas": {
-        "w": 100,
-        "h": 100
+        "w": 200,
+        "h": 200
       },
       "pivot": {
-        "x": 50,
-        "y": 87.5
+        "x": 100,
+        "y": 175
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 47.202750000000016
+      "stridePixels": 94.40550000000003
     },
     {
       "id": "enemy_runner_walk",
@@ -724,8 +724,8 @@
       "restFrame": "motion_gate_doors_0",
       "category": "building-parts",
       "canvas": {
-        "w": 111,
-        "h": 105
+        "w": 150,
+        "h": 131
       },
       "pivot": {
         "x": 0,
@@ -3239,16 +3239,16 @@
       "category": "enemies",
       "mapping": "enemy_floatface",
       "canvas": {
-        "w": 384,
-        "h": 384
+        "w": 320,
+        "h": 320
       },
       "pivot": {
-        "x": 192,
-        "y": 344
+        "x": 160,
+        "y": 286.6666666666667
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 36
+      "stridePixels": 30
     },
     {
       "id": "enemy_floatface_cast",
@@ -3267,12 +3267,12 @@
       "category": "enemy-actions",
       "mapping": "enemy_floatface",
       "canvas": {
-        "w": 384,
-        "h": 384
+        "w": 320,
+        "h": 320
       },
       "pivot": {
-        "x": 192,
-        "y": 344
+        "x": 160,
+        "y": 286.6666666666667
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas"
@@ -3294,16 +3294,16 @@
       "category": "enemies",
       "mapping": "enemy_tractor",
       "canvas": {
-        "w": 384,
-        "h": 384
+        "w": 320,
+        "h": 320
       },
       "pivot": {
-        "x": 192,
-        "y": 344
+        "x": 160,
+        "y": 286.6666666666667
       },
       "clock": "battle",
       "trimPolicy": "atlas_trim_restore_source_canvas",
-      "stridePixels": 36
+      "stridePixels": 30
     },
     {
       "id": "hero_handa_down_walk",
@@ -3712,6 +3712,168 @@
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "clock": "battle",
       "contactFrame": 1
+    },
+    {
+      "id": "hero_caodazhuang_down_walk",
+      "frameIds": [
+        "hero_caodazhuang_down_walk_0",
+        "hero_caodazhuang_down_walk_1",
+        "hero_caodazhuang_down_walk_2",
+        "hero_caodazhuang_down_walk_3",
+        "hero_caodazhuang_down_walk_4",
+        "hero_caodazhuang_down_walk_5"
+      ],
+      "frameCount": 6,
+      "fps": 6,
+      "loop": true,
+      "restFrame": "hero_caodazhuang_down_idle",
+      "category": "characters",
+      "mapping": "caodazhuang",
+      "canvas": {
+        "w": 120,
+        "h": 106
+      },
+      "pivot": {
+        "x": 60,
+        "y": 100
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_caodazhuang_down_attack",
+      "frameIds": [
+        "hero_caodazhuang_down_attack_0",
+        "hero_caodazhuang_down_attack_1",
+        "hero_caodazhuang_down_attack_2",
+        "hero_caodazhuang_down_attack_3"
+      ],
+      "frameCount": 4,
+      "fps": 8,
+      "loop": false,
+      "restFrame": "hero_caodazhuang_down_attack_3",
+      "category": "characters",
+      "mapping": "caodazhuang",
+      "canvas": {
+        "w": 120,
+        "h": 106
+      },
+      "pivot": {
+        "x": 60,
+        "y": 100
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 2
+    },
+    {
+      "id": "hero_caodazhuang_right_walk",
+      "frameIds": [
+        "hero_caodazhuang_right_walk_0",
+        "hero_caodazhuang_right_walk_1",
+        "hero_caodazhuang_right_walk_2",
+        "hero_caodazhuang_right_walk_3",
+        "hero_caodazhuang_right_walk_4",
+        "hero_caodazhuang_right_walk_5"
+      ],
+      "frameCount": 6,
+      "fps": 6,
+      "loop": true,
+      "restFrame": "hero_caodazhuang_right_idle",
+      "category": "characters",
+      "mapping": "caodazhuang",
+      "canvas": {
+        "w": 120,
+        "h": 106
+      },
+      "pivot": {
+        "x": 60,
+        "y": 100
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_caodazhuang_right_attack",
+      "frameIds": [
+        "hero_caodazhuang_right_attack_0",
+        "hero_caodazhuang_right_attack_1",
+        "hero_caodazhuang_right_attack_2",
+        "hero_caodazhuang_right_attack_3"
+      ],
+      "frameCount": 4,
+      "fps": 8,
+      "loop": false,
+      "restFrame": "hero_caodazhuang_right_attack_3",
+      "category": "characters",
+      "mapping": "caodazhuang",
+      "canvas": {
+        "w": 120,
+        "h": 106
+      },
+      "pivot": {
+        "x": 60,
+        "y": 100
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 2
+    },
+    {
+      "id": "hero_caodazhuang_up_walk",
+      "frameIds": [
+        "hero_caodazhuang_up_walk_0",
+        "hero_caodazhuang_up_walk_1",
+        "hero_caodazhuang_up_walk_2",
+        "hero_caodazhuang_up_walk_3",
+        "hero_caodazhuang_up_walk_4",
+        "hero_caodazhuang_up_walk_5"
+      ],
+      "frameCount": 6,
+      "fps": 6,
+      "loop": true,
+      "restFrame": "hero_caodazhuang_up_idle",
+      "category": "characters",
+      "mapping": "caodazhuang",
+      "canvas": {
+        "w": 120,
+        "h": 106
+      },
+      "pivot": {
+        "x": 60,
+        "y": 100
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "travel",
+      "stridePixels": 42
+    },
+    {
+      "id": "hero_caodazhuang_up_attack",
+      "frameIds": [
+        "hero_caodazhuang_up_attack_0",
+        "hero_caodazhuang_up_attack_1",
+        "hero_caodazhuang_up_attack_2",
+        "hero_caodazhuang_up_attack_3"
+      ],
+      "frameCount": 4,
+      "fps": 8,
+      "loop": false,
+      "restFrame": "hero_caodazhuang_up_attack_3",
+      "category": "characters",
+      "mapping": "caodazhuang",
+      "canvas": {
+        "w": 120,
+        "h": 106
+      },
+      "pivot": {
+        "x": 60,
+        "y": 100
+      },
+      "trimPolicy": "atlas_trim_restore_source_canvas",
+      "clock": "battle",
+      "contactFrame": 2
     }
   ],
   "walkDirections": {
@@ -3856,6 +4018,24 @@
       },
       "LEFT": {
         "clip": "hero_maguocheng_right_walk",
+        "mirror": true
+      }
+    },
+    "hero_caodazhuang": {
+      "DOWN": {
+        "clip": "hero_caodazhuang_down_walk",
+        "mirror": false
+      },
+      "RIGHT": {
+        "clip": "hero_caodazhuang_right_walk",
+        "mirror": false
+      },
+      "UP": {
+        "clip": "hero_caodazhuang_up_walk",
+        "mirror": false
+      },
+      "LEFT": {
+        "clip": "hero_caodazhuang_right_walk",
         "mirror": true
       }
     }

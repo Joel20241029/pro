@@ -12,6 +12,6 @@
 
 ## 接入
 
-用 `res/tools/hd2d/prepare-production.mjs` 导入母片，将制作配方同步为 `res/source/asset_recipe.json`，再用 `res/tools/build-resources.mjs --sync` 生成图集。两个工具的 `--work` 均使用 Downloads 下的制作目录。头像、行走和劳动随进村资源下载。
+按 [重建与迭代](../../../../README.md#重建与迭代) 合并已确认的角色与动作，核对脚点、朝向和动作数量。候选导入只覆盖部分素材，请勿替换完整正式配方。
 
 现有内部身份键继续使用。黄色胖男仍用 `straw` 键，以对应现有角色选择和动画索引。

@@ -1,10 +1,10 @@
 # 高清二维建筑与怪物制作工程
 
-当前使用LayaAir 3.4.2，七种建筑各一个prefab，十种怪物各一个prefab；完整目录说明见 [上级说明](../README.md)。
+当前使用LayaAir 3.4.2，七种建筑各一个prefab，11 种怪物各一个 prefab；完整目录说明见 [上级说明](../README.md)。
 
 `工具 / BuildHd2dProduction` 读取 `res/source/rendered2d/native-layout-seeds.json` 和当前配方，原生保存17个prefab，验证108建筑布局及三种塔攻击时间轴。该菜单会重做布局，仅在明确重制时运行；日常微调直接编辑对应 `.lh`。
 
-怪物专项校准使用 `工具 / RefineHdEnemyAttachments`：从 [逐帧配置](../../source/rendered2d/enemy-layouts.mjs) 生成的种子保存十个独立怪物 prefab，保留原 UUID，不触碰建筑。身体画布、配饰矩形及前后顺序以原生节点为准，导出合同为版本 3（小怪 6 帧、首领 8 帧、分类型足点与整轮步幅）。2026-11-16 已执行原生生成并验证 70 帧、96 组组合，制作与实测记录见 [长期经营与怪物重制](../../../doc/tech/46_长期经营与怪物重制.md)；[旧配饰校准记录](../../../doc/tech/38_怪物移动与配饰校准.md) 仅保留当时的帧数。
+怪物专项校准使用 `工具 / RefineHdEnemyAttachments`：从 [逐帧配置](../../source/rendered2d/enemy-layouts.mjs) 生成的种子保存 11 个独立怪物 prefab，保留原 UUID，不触碰建筑。身体画布、配饰矩形及前后顺序以原生节点为准，导出合同为版本 3（小怪 6 帧、首领 8 帧、分类型足点与整轮步幅）。2026-11-16 已执行原生生成并验证 70 帧、96 组组合，制作与实测记录见 [长期经营与怪物重制](../../../doc/tech/46_长期经营与怪物重制.md)；[旧配饰校准记录](../../../doc/tech/38_怪物移动与配饰校准.md) 仅保留当时的帧数。
 
 `prepare-native-prefabs.mjs` 只同步纹理和种子，不手写原生prefab、不重写meta、不建立重复UUID制作区。历史 `hd2dProduction` staging已归档。正式构建始终从当前 `buildingAuthoring` 和 `enemyAuthoring` 转换。
 
@@ -34,7 +34,7 @@
 
 - `工具 / CompareGameRefactor`：读取 `~/Downloads/daidai-refactor-20261112/` 内两份正式 CommonJS 编译，在原生 Laya 中对照 8 组场景和 23 个面板；PNG 和节点树输出到 native-baseline/native-current。只用于行为保持验收，见 [技术文档 25](../../../doc/tech/25_代码分层与行为保持重构.md)。
 
-两个原有验证菜单的中间输出位于 `~/Downloads/daidai-building-editor-20261112/evidence/`。正式保留的效果图在 `res/preview/buildings/`。GameView验收所需 `assets/resources/` 是自动复制缓存，已排除版本控制与建筑发布，制作源仍以 res/source 和原生预制体为准。
+两个原有验证菜单的中间输出位于 `~/Downloads/daidai-building-editor-20261112/evidence/`。旧版效果图已清理。当前贴图请查 [现役原稿对照页](../../preview/art-sources.html)。GameView验收所需 `assets/resources/` 是自动复制缓存，已排除版本控制与建筑发布，制作源仍以 res/source 和原生预制体为准。
 
 ## 发布到游戏
 

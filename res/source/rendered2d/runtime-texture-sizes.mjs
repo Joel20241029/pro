@@ -4,6 +4,8 @@
  * 只缩规范化后的完整画布，不重新fit主体；修改场景最大尺寸时须重查本表，不能改母版或玩法。
  */
 export const runtimeTextureSizes = {
+    // 首领交付图从 384 整幅采样至 320。歪门脸悬浮和施法必须同档，传送特效和 96 单位场景布局保持原样。
+    bossCels: { enemy_floatface_walk: 320, enemy_floatface_cast: 320, enemy_tractor_walk: 320 },
     // 按390逻辑宽/3倍屏对照，村民动画从母版以旧宽高的一半重采样。
     // 劳作仍按动作取景倍率扩画布，头像仍用384像素供详情面板展示。
     characters: { adult: 120, child: 104, elder: 120, baby: 96, portrait: 384 },
@@ -13,7 +15,9 @@ export const runtimeTextureSizes = {
         // 明波整幅 256 像素缩为 160，约 154 像素的身体缩为约 96，三种动作共用。
         // 孟昭易共用 256×240 的脚点画布，五分之八采样后有效身高约 93 像素。
         // 马国成全动作共用 200×220 母画布，五分之三采样后站姿有效高度约 96 像素。
-        zhaiyi: 19 / 20, xuchao: 3 / 4, telang: 3 / 4, mingbo: 5 / 8, mengzhaoyi: 5 / 8, maguocheng: 3 / 5 },
+        zhaiyi: 19 / 20, xuchao: 3 / 4, telang: 3 / 4, mingbo: 5 / 8, mengzhaoyi: 5 / 8, maguocheng: 3 / 5,
+        // 曹大壮定稿 480×424 整帧缩为 120×106，站高约 94 像素，行走与投掷共用 (60, 100) 足点。
+        caodazhuang: 1 / 4 },
     // 箭塔主体和双向弩机按1.0.49发布宽高各减半，显示尺寸仍取原生预制体。
     buildingParts: {
         hd_arrow_body_0: 120, hd_arrow_body_1: 128, hd_arrow_body_2: 128, hd_arrow_body_3: 128,

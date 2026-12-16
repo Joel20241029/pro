@@ -1,7 +1,5 @@
 # 资源预览与验收
 
-index.html为人物方向、逐帧和九宫格预览；static_contact为运行静态总览，reserve_contact为备用素材；animations和strips为动图及帧条；buildings为Laya真实渲染结果。此目录全部用于验收，不加入发布白名单。
+[现役原稿对照页](art-sources.html) 可检索素材、母图、导入源、散图和图集裁框。[动作预览](index.html) 可检查角色方向、连续动作和九宫格。运行静态总览为 `static_contact.png`，预留稿为 `reserve_contact.png`，动图与帧条分别放在 `animations/` 和 `strips/`。
 
-village-sign为加入“文明里村”路牌后的正式GameView实绘及本轮姓名、发布验证摘要。
-
-compact-header 为顶部紧凑布局效果稿、完整生成提示词，以及塔位微调和民居放大后的 Laya 实绘。效果稿与已经落地的场景验收分别标注，见该目录 README。
+这些文件由正式配方构建，随原稿同步更新，均不进入微信白名单。实际游戏截图与阶段对比放在 Downloads 任务目录。

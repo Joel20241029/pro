@@ -48,6 +48,7 @@ function fieldBattle(ids, rules = HERO_FIELD.stableRules) {
     state.night.heroFieldRules = rules;
     delete state.night.heroMovementRules;
     delete state.night.heroRepositionRules;
+    delete state.night.heroDecisionRules;
     delete state.night.deliveryRoadside;
     delete state.night.deliveryGateEntry;
     const battle = new BattleSimulation(state);

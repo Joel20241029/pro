@@ -1,3 +1,4 @@
+import { paintActorShadow } from "./HeroGroundShadow";
 import { ENEMIES } from "../config/EnemyConfig";
 import { RULE } from "../config/RuleConfig";
 import { LAOTANER } from "../config/TacticConfig";
@@ -5,7 +6,7 @@ import type { RoadPoint } from "../game/BattleRoad";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 import type { GameLayout } from "./GameLayout";
-import { drawLandingDust, LANDING_DUST_SECONDS } from "./LandingDust";
+import { LandingDust, LANDING_DUST_SECONDS } from "./LandingDust";
 import type { SpriteFrames } from "./SpriteFrames";
 import { WalkAnimation } from "./WalkAnimation";
 import type { WorldItem } from "./WorldInteraction";
@@ -18,8 +19,8 @@ const RALLY = { lead: .13, duration: .88, fadeStart: .50, ringLife: .58, gap: .1
 type Impact = { at: RoadPoint; started: number; radius: number };
 
 export class LaotanerVisuals {
-    private readonly units: { root: Laya.Sprite; body: Laya.Sprite }[] = [];
-    private readonly dustNodes: { back: Laya.Sprite; front: Laya.Sprite }[] = [];
+    private readonly units: { root: Laya.Sprite; body: Laya.Sprite; shadow: Laya.Sprite }[] = [];
+    private readonly dustNodes: LandingDust[] = [];
     private rally?: Laya.Sprite;
     private impacts: Impact[] = [];
     private battle: BattleSimulation | null = null;
@@ -37,7 +38,7 @@ export class LaotanerVisuals {
         const charge = battle?.outcome ? undefined : battle?.laotaner ?? undefined;
         if (this.charge !== charge) { this.charge = charge; this.walk.reset(); }
         this.units.forEach(({ root }) => root.visible = false);
-        for (const { back, front } of this.dustNodes) back.visible = front.visible = false;
+        for (const dust of this.dustNodes) dust.clear();
         if (this.rally) this.rally.visible = false;
         if (!battle) return [];
 
@@ -78,12 +79,11 @@ export class LaotanerVisuals {
                 root.name = `Laotaner:${runner.index}`;
                 root.mouseEnabled = false;
                 const shadow = root.addChild(new Laya.Sprite());
-                shadow.graphics.drawEllipse(0, 1, 13, 5, "rgba(56,34,33,0.30)", null, 0);
                 const body = root.addChild(new Laya.Sprite());
                 body.mouseEnabled = shadow.mouseEnabled = false;
-                this.units[runner.index] = { root, body };
+                this.units[runner.index] = { root, body, shadow };
             }
-            const { root, body } = this.units[runner.index];
+            const { root, body, shadow } = this.units[runner.index];
             const at = projectBattlePoint(layout, runner.position), scale = battleActorScale(layout, runner.position.y);
             const model = (runner.index + Math.floor(runner.index / LAOTANER.lanes.length)) % 2 ? "red" : "blue";
             const clipId = this.art.walk(model, "UP").clip, clip = this.art.animation(clipId);
@@ -94,6 +94,7 @@ export class LaotanerVisuals {
                 travel: { distance, cycleDistance: width * clip.stridePixels / clip.canvas.w } }, clipId, width, layout, time);
             this.art.applyFrame(body, frame, width);
             body.pos(0, -LOOK.jumpHeight * Math.sin(Math.PI * Math.min(1, elapsed / LOOK.jumpSeconds)));
+            paintActorShadow(shadow, this.art, frame, width, false, -body.y);
             root.pos(at.x, at.y).scale(scale, scale);
             root.alpha = Math.min(1, elapsed / LOOK.appearSeconds);
             root.visible = true;
@@ -102,14 +103,12 @@ export class LaotanerVisuals {
 
         this.impacts.forEach((impact, index) => {
             if (!this.dustNodes[index]) {
-                const back = this.world.addChild(new Laya.Sprite()), front = this.world.addChild(new Laya.Sprite());
-                back.name = `LaotanerDustBack:${index}`; front.name = `LaotanerDustFront:${index}`;
-                back.mouseEnabled = front.mouseEnabled = false;
-                this.dustNodes[index] = { back, front };
+                const dust = this.dustNodes[index] = new LandingDust(this.art);
+                this.world.addChild(dust.back).name = `LaotanerDustBack:${index}`;
+                this.world.addChild(dust.front).name = `LaotanerDustFront:${index}`;
             }
             const { back, front } = this.dustNodes[index];
-            back.graphics.clear(); front.graphics.clear(); front.visible = true;
-            drawLandingDust(layout, back, front.graphics, impact.at, (time - impact.started) / LANDING_DUST_SECONDS, impact.radius, false);
+            this.dustNodes[index].draw(layout, impact.at, (time - impact.started) / LANDING_DUST_SECONDS, impact.radius, false);
             const y = layout.worldY(impact.at.y);
             depth.push({ id: back.name, y: y - LOOK.bossDust, node: back, ground: true },
                 { id: front.name, y: y + LOOK.bossDust, node: front, ground: true });

@@ -1,4 +1,7 @@
+import { BBQ } from "../game/Barbecue";
+import { AIRDROP, isAirdropRule } from "../config/AirdropConfig";
 import { MAGUOCHENG, MAGUOCHENG_SLAM_RULES } from "../config/MaguochengHeroConfig";
+import { CAODAZHUANG } from "../config/CaodazhuangHeroConfig";
 import { HANDA } from "../config/HandaHeroConfig";
 import { MENGZHAOYI, validMengzhaoyiTotemRule } from "../config/MengzhaoyiHeroConfig";
 import { BATTLE_LOOT, battleLootItem, isBattleLootRule } from "../config/BattleLootConfig";
@@ -14,12 +17,12 @@ import { BATTLE_LIGHTING } from "../game/EnemySeed";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { XUCHAO, XUCHAO_FIELD_SUMMON, XUCHAO_PREVIOUS_RULES, XUCHAO_RULES, isXuchaoRules } from "../config/XuchaoHeroConfig";
 import { NIGHT_PACE, PERCENT_COMBAT_RULES, isPercentCombatRules } from "../config/RuleConfig";
-import { BUTTON_RABBIT_KIND, ENDLESS_ENEMY_HEALTH, FLOATFACE_BOSS, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, SNAIL_TAUNT, STUMP_BOSS, TRACTOR_BOSS } from "../config/EnemyConfig";
+import { BUTTON_RABBIT_KIND, ENDLESS_ENEMY_HEALTH, FLOATFACE_BOSS, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, BAMBOO_COPTER, SNAIL_TAUNT, STUMP_BOSS, TRACTOR_BOSS } from "../config/EnemyConfig";
 import { ERBAI, ERBAI_COMBAT } from "../config/ErbaiHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { HERO_BALANCE, ZHAO, ZHAO_RETURN, ZHAO_SLOW_RETURN, ZHAO_OUTLET_RETURN } from "../config/ZhaoHeroConfig";
 import { PATROL, PATROL_MODE, isPatrolSpinEntry } from "../config/PatrolConfig";
-import { LIANG_ESSENCE, YUEXIU_DICE } from "../config/ShopConfig";
+import { LIANG_ESSENCE } from "../config/ShopConfig";
 import { SLOWER_HERO_SORTIE, SONGLEI } from "../config/HeroConfig";
 import { HERO_FIELD, HERO_TEAM, HERO_TRAINING, continuousHeroField, tacticalHeroField } from "../config/HeroTeamConfig";
 import { DELIVERY_EXPRESS, DELIVERY_GATE_ENTRY, DELIVERY_HERO, DELIVERY_PATROL_HUNT, DELIVERY_ROADSIDE_PARKING, DELIVERY_ROAD_CENTER_PARKING } from "../config/DeliveryHeroConfig";
@@ -42,7 +45,7 @@ import { validGiftDate } from "../game/DailyRation";
 import { LAOHU521 } from "../config/Laohu521Config";
 import { isLaohuJackpot } from "../game/Laohu521";
 import { capacity } from "../game/VillageQueries";
-import { AMMO_SUPPLY, isPaidAmmo, PAID_AMMO, TOWER_AMMO_HIT_BONUS, TOWER_FLAGS, WAVE_PROGRESSION, WAVE, WAVE_RHYTHM, usesBalancedCombat, isStraightNight, usesSustainedCombat } from "../config/DefenseConfig";
+import { AMMO_SUPPLY, isPaidAmmo, PAID_AMMO, TOWER_AMMO_HIT_BONUS, WAVE_PROGRESSION, WAVE, WAVE_RHYTHM, usesBalancedCombat, isStraightNight, usesSustainedCombat } from "../config/DefenseConfig";
 import { SPECIAL, SPECIAL_IDS, SPECIAL_NIGHTS } from "../config/SpecialNightConfig";
 import { BOSS_INTERVAL_NIGHTS } from "../config/EnemyConfig";
 import { specialEntries } from "../game/SpecialWave";
@@ -113,6 +116,8 @@ function validateHeroCollection(s: GameState) {
 /** 载入即验证业务引用；损坏内容不自动补值、不自动清档。 */
 export function validateState(s: GameState) {
     check(s && int(s.run, 1) && int(s.nextPerson, 1) && int(s.nextFamily, 1) && int(s.day, 1) && int(s.completed) && s.day === s.completed + 1);
+    if (s.bbq !== undefined) check(s.bbq && typeof s.bbq.retry === "boolean" && s.completed >= BBQ.interval &&
+        s.completed % BBQ.interval === 0 && (s.phase === "DAY" || s.phase === "DAWN"), "吃腰子邀请无效");
     const streak = s.chickenStreak;
     if (streak !== undefined) {
         check(streak && s.completed >= CHICKEN_STREAK.unlockWaves &&
@@ -122,14 +127,13 @@ export function validateState(s: GameState) {
             (streak.failed === undefined || streak.failed === true && streak.wins < streak.target && (s.phase === "DAY" || s.phase === "GAME_OVER")) &&
             (s.phase !== "GAME_OVER" || streak.failed === true || streak.wins === streak.target), "鸡头连胜存档无效");
     }
-    check(s.rewardDie === undefined || s.phase === "DAY" && int(s.rewardDie, 1, YUEXIU_DICE.faces), "下场防守骰子点数无效");
     const laohu = s.laohu521;
     if (laohu !== undefined) {
         check(laohu && Array.isArray(laohu.reels) && laohu.reels.length === 3 &&
             [...laohu.reels].every(symbol => LAOHU521.symbols.includes(symbol)), "521存档无效");
         check(laohu.kind === "paid" && int(laohu.serial, 1) &&
             (laohu.rewardRule === LAOHU521.previousRewardRule && !("cardCount" in laohu) ||
-                laohu.rewardRule === LAOHU521.rewardRule &&
+                (laohu.rewardRule === LAOHU521.triplesCardRule || laohu.rewardRule === LAOHU521.rewardRule) &&
                 (laohu.cardCount === 0 || laohu.cardCount === LAOHU521.bonus.count && isLaohuJackpot(laohu.reels))), "521存档无效");
     }
     check(s.deliveryUnlocked === undefined || (s.deliveryUnlocked === true && s.completed >= DELIVERY_HERO.recruitment.waves), "外卖大王招募状态无效");
@@ -218,7 +222,6 @@ export function validateState(s: GameState) {
     const operators: string[] = [];
     for (const t of s.towers) {
         check(t.kind === null ? t.level === 0 && t.operator === null : own(t.kind, TOWERS) && int(t.level, 1) && Number.isSafeInteger(Math.ceil(levelPower(t.level) * TOWERS[t.kind].damage)));
-        check(t.flag === undefined || (t.kind !== null && TOWER_FLAGS.includes(t.flag)), "塔旗样式无效");
         check(t.heldVacant === undefined || (t.heldVacant === true && t.kind !== null && t.operator === null), "塔位保留空岗无效");
         if (t.kind === "SLOW") check(s.iceAmmoUnlocked === true, "未解锁秋葵弹");
         if (t.kind === "PIERCE") check(s.ammoLevels.PIERCE !== undefined, "未解锁春笋弹");
@@ -306,6 +309,10 @@ export function validateState(s: GameState) {
         check(s.night.expressDropRule === undefined || s.night.expressDropRule === XUYONG_EXPRESS.dropRule &&
             s.completed >= XUYONG_EXPRESS.unlockWaves, "宅急送掉落规则无效");
         check(s.night.ammoHitBonusRules === undefined || s.night.ammoHitBonusRules === TOWER_AMMO_HIT_BONUS.rule, "石炮塔附伤快照无效");
+        check(s.night.airdropRule === undefined || (isAirdropRule(s.night.airdropRule) &&
+            s.completed >= AIRDROP.unlockWaves && !!(s.night.activeHero || s.night.activeHeroes?.length)), "空投快照无效");
+        check(s.night.bambooRule === undefined || (s.night.bambooRule === BAMBOO_COPTER.rule &&
+            s.day >= BAMBOO_COPTER.firstWave && !s.wave.special), "竹蜻蜓快照无效");
         check(s.night.snailTauntRules === undefined || s.night.snailTauntRules === SNAIL_TAUNT.rule, "田螺嘲讽快照无效");
         check(s.night.paceRules === undefined || s.night.paceRules === NIGHT_PACE.rules, "本场守村节拍无效");
         check(s.night.combatRules === undefined || isPercentCombatRules(s.night.combatRules) &&
@@ -349,6 +356,10 @@ export function validateState(s: GameState) {
              continuousHeroField(s.night.heroFieldRules) && usesSustainedCombat(s.wave!.rhythm)), "本场场上调度快照无效");
         check(s.night.heroMovementRules === undefined || s.night.heroMovementRules === HERO_UNIFIED_WALK &&
             s.night.heroFieldRules === HERO_FIELD.skillTacticsRules && s.night.paceRules === NIGHT_PACE.rules, "本场英雄移速快照无效");
+        check(s.night.heroDecisionRules === undefined ||
+            (s.night.heroDecisionRules === HERO_FIELD.decisionRules || s.night.heroDecisionRules === HERO_FIELD.initialDecisionRules) &&
+            !!(s.night.activeHero || s.night.activeHeroes?.length) && s.night.heroRepositionRules === HERO_FIELD.repositionRules,
+            "本场英雄协同决策快照无效");
         check(s.night.heroRepositionRules === undefined || s.night.heroRepositionRules === HERO_FIELD.repositionRules &&
             s.night.heroMovementRules === HERO_UNIFIED_WALK && s.night.heroFieldRules === HERO_FIELD.skillTacticsRules,
             "本场远程换位快照无效");
@@ -385,6 +396,11 @@ export function validateState(s: GameState) {
                 s.night.paceRules === NIGHT_PACE.rules && s.night.heroMovementRules === HERO_UNIFIED_WALK &&
                 int(s.night.heroAttack?.[MAGUOCHENG.actorId], 1)
             : s.night.maguochengCombat === undefined, "本场马国成战斗快照无效");
+        check(heroes.includes(CAODAZHUANG.actorId)
+            ? s.night.caodazhuangCombat === CAODAZHUANG.rule && s.night.heroFieldRules === HERO_FIELD.skillTacticsRules &&
+                s.night.paceRules === NIGHT_PACE.rules && s.night.heroMovementRules === HERO_UNIFIED_WALK &&
+                s.night.returnPoint?.coins === s.coins && int(s.night.heroAttack?.[CAODAZHUANG.actorId], 1)
+            : s.night.caodazhuangCombat === undefined, "本场曹大壮腰爆快照无效");
         check(heroes.includes(MINGBO.actorId)
             ? isMingboCoinRule(s.night.mingboCoins) && s.night.heroFieldRules === HERO_FIELD.skillTacticsRules &&
                 s.night.paceRules === NIGHT_PACE.rules && s.night.heroMovementRules === HERO_UNIFIED_WALK &&
@@ -469,7 +485,6 @@ export function validateState(s: GameState) {
         }
         if (s.night.patrolRation !== undefined) check(s.night.patrolRation === true && s.night.patrolSpin === true, "本场淡紫儿鼓舞无效");
         if (s.night.patrolWideImpact !== undefined) check(s.night.patrolWideImpact === true && s.night.patrolSpin === true, "本场淡紫儿砸地范围无效");
-        check(s.night.rewardDie === undefined || int(s.night.rewardDie, 1, YUEXIU_DICE.faces), "本场骰子点数无效");
         const nightExtra = s.night.extraSlots;
         check(nightExtra === undefined ? extra === undefined : Array.isArray(nightExtra) && nightExtra.length === extra?.length &&
             nightExtra.every((id, i) => id === extra[i]), "本场战技槽快照不一致");

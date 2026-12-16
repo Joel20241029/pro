@@ -93,6 +93,7 @@ export function setTestWave(s: GameState, day: number) {
     s.legacy.bestNight = Math.max(s.legacy.bestNight, completed);
     s.factory = { ...s.factory, batches: 0, earned: 0, elapsedMs: 0 };
     if (!offset) return;
+    delete s.bbq;
     if (s.lastTraveler !== null) s.lastTraveler = Math.min(completed, Math.max(1, s.lastTraveler + offset)) || null;
     for (const f of s.families)
         if (f.lastBirth !== null) f.lastBirth = Math.max(0, f.lastBirth + offset);

@@ -2,7 +2,7 @@ import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
 import type { GameLayout } from "./GameLayout";
-import { heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
+import { applyHeroFrame, heroBodyAppearance, heroGateOpacity } from "./HeroWorldAppearance";
 import { HeroStroll } from "./HeroStroll";
 import type { SpriteFrames } from "./SpriteFrames";
 import { WalkAnimation } from "./WalkAnimation";
@@ -37,7 +37,6 @@ export class ZhaiyiVisuals {
         this.body.name = ZHAIYI.actorId;
         this.body.hitArea = new Laya.Rectangle();
         this.shadow.name = "HeroShadow:zhaiyi";
-        this.shadow.graphics.drawEllipse(0, 1, 16, 5, "rgba(48,29,31,.38)", null, 0);
         this.aura.name = "ZhaiyiStenchAura";
         for (const node of [this.aura, this.shadow, this.body]) {
             node.mouseEnabled = node.visible = false;
@@ -78,16 +77,13 @@ export class ZhaiyiVisuals {
         const root = ZHAIYI.spritePrefix + "_" + (mirror ? "right" : direction.toLowerCase());
         const position = contact?.at ?? active?.position;
         const at = position ? projectBattlePoint(layout, position) : this.stroll.position(layout);
-        const { frameScale: scale, multiplier, size } = heroBodyAppearance(layout, at.y, position);
+        const { size } = heroBodyAppearance(layout, at.y, position);
         const walking = active ? !contact && active.motion === "walk" : this.stroll.walking;
         const walkFrame = this.walk.frameAt(ZHAIYI.actorId, { ...at, direction, walking }, root + "_walk", width, layout, time);
         const attack = active && (contact || active.motion === "attack");
         const frame = attack ? this.art.frameId(root + "_attack", contact ? ZHAIYI.contactSeconds : active.motionSeconds) : walkFrame;
-        this.art.applyFrame(this.body, frame, width * scale);
-        this.body.scaleX = mirror ? -multiplier : multiplier;
-        this.body.scaleY = multiplier;
+        applyHeroFrame(this.art, this.body, frame, width, size, mirror);
         this.body.pos(at.x, at.y);
-        this.shadow.scale(size, size);
         drawHeroGroundShadow(this.shadow, this.art, frame, at, width * size, mirror);
         if (day) this.body.getGraphicBounds(false, this.body.hitArea as Laya.Rectangle);
         if (active?.auraActive && !battle?.outcome) {

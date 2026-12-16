@@ -28,10 +28,10 @@
               "_$id": "0fe6fb39",
               "_$type": "Sprite",
               "name": "GateDoors",
-              "x": 19.56,
-              "y": 36.37,
-              "width": 88.88,
-              "height": 83.63,
+              "x": 4,
+              "y": -0.38,
+              "width": 120,
+              "height": 105.1,
               "texture": {
                 "_$uuid": "808db883-f173-948a-4f0d-b7b047ec2782",
                 "_$type": "Texture"
@@ -50,10 +50,10 @@
               "_$id": "771b12b1",
               "_$type": "Sprite",
               "name": "Structure",
-              "x": -16,
-              "y": -2,
-              "width": 160,
-              "height": 122,
+              "x": -57.6,
+              "y": -65.6,
+              "width": 243.2,
+              "height": 185.6,
               "texture": {
                 "_$uuid": "515128f0-62ab-b730-c5a0-0602502b2f71",
                 "_$type": "Texture"
@@ -65,10 +65,10 @@
           "_$id": "ecfba2b4",
           "_$type": "Sprite",
           "name": "VisualBounds",
-          "x": -16,
-          "y": -2,
-          "width": 160,
-          "height": 122,
+          "x": -57.6,
+          "y": -65.6,
+          "width": 243.2,
+          "height": 185.6,
           "visible": false
         },
         {

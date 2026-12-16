@@ -3,18 +3,6 @@ import { AMMO_SUPPLY, POPCORN, STARFRUIT_WHEEL, TOWER_AMMO, type PaidAmmo } from
 import { PATROL } from "./PatrolConfig";
 import { BATTLE_BALANCE } from "./BattleBalanceConfig";
 
-/** 越秀路六家只赌基础守夜奖的一部分；80 的上限让 24 币的道具在长期保持负期望。 */
-export const YUEXIU_DICE = {
-    id: "yuexiu_dice", coins: 24, stakeCap: 80, faces: 6, highFrom: 4, highMultiplier: 2, lowMultiplier: .5
-} as const;
-export function nightRewardMultiplier(roll: number | undefined) {
-    if (roll === undefined) return 1;
-    return roll >= YUEXIU_DICE.highFrom ? YUEXIU_DICE.highMultiplier : YUEXIU_DICE.lowMultiplier;
-}
-export function nightRewardWithDice(baseCoins: number, roll: number | undefined) {
-    const stake = Math.min(baseCoins, YUEXIU_DICE.stakeCap);
-    return baseCoins - stake + Math.floor(stake * nightRewardMultiplier(roll));
-}
 /** 道具 ID 用于独立背包存档。下架时只移除 SHOP_PRODUCTS 中的引用，保留已有道具定义。 */
 export const ITEMS = {
     ice_ammo: { name: TOWER_AMMO.SLOW.name, description: `爆开黏液减速。每组可供全村石炮塔使用 ${AMMO_SUPPLY.pack} 场。`, icon: TOWER_AMMO.SLOW.icon },
@@ -25,7 +13,6 @@ export const ITEMS = {
     gate_kit: { name: "修门工具", description: "使用后修复一次城门耐久", icon: "icon_build" },
     patrol_ration: { name: "靓哥的底线", description: `下次使用「${PATROL.spin.name}」出战时，砸地伤害 +${Math.round((BATTLE_BALANCE.patrol.spin.ration - 1) * 100)}%`, icon: "icon_liang_briefs" },
     liang_indulgence: { name: "靓哥的放纵", description: `下次使用「${PATROL.spin.name}」出战时，砸地半径 +${Math.round((BATTLE_BALANCE.patrol.spin.wideImpact - 1) * 100)}%`, icon: "icon_liang_bra" },
-    yuexiu_dice: { name: "越秀路六家", description: "下场防守的部分基础奖励，掷出 1–3 点减半，4–6 点翻倍。", icon: "icon_yuexiu_cards" },
     hero_invitation: { name: CARD_DRAW.name, description: "可抵扣商城一次抽卡", icon: "hero_egg_machine" },
     liang_essence: { name: "靓哥的精华", description: "英雄延寿 5–20 天，成年村民延后退休 5–20 天", icon: "icon_liang_essence" }
 } as const;
@@ -62,4 +49,4 @@ export const STARFRUIT_AMMO_OFFER = { id: "starfruit_ammo", ammo: "STARFRUIT", c
 /** 爆米花弹按春笋档定价，独立补给场次和升级。 */
 export const POPCORN_AMMO_OFFER = { id: "popcorn_ammo", ammo: "POPCORN", coins: BATTLE_BALANCE.economy.ammoUnlock.POPCORN } as const;
 /** 按商品上架顺序陈列，详情显示配置的传闻。道具下架后，背包仍按 ITEMS 识别。 */
-export const SHOP_PRODUCTS: readonly { readonly id: ItemId; readonly coins: number; readonly ammo?: PaidAmmo; readonly lore?: string }[] = [LIANG_ESSENCE, PATROL_RATION, LIANG_INDULGENCE, YUEXIU_DICE, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, POPCORN_AMMO_OFFER];
+export const SHOP_PRODUCTS: readonly { readonly id: ItemId; readonly coins: number; readonly ammo?: PaidAmmo; readonly lore?: string }[] = [LIANG_ESSENCE, PATROL_RATION, LIANG_INDULGENCE, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, POPCORN_AMMO_OFFER];

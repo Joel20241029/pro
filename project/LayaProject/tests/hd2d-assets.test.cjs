@@ -129,13 +129,43 @@ test('enemy walking frame counts, native ground points and the full source canva
   assert(a.provenance.fullCanvas);assert.equal(a.pivot.x/a.width,.5);assert(Math.abs(a.pivot.y/a.height-d.foot.y/d.canvas)<1e-12);
   const f=packed[a.id], w=f.rotated?f.rect.h:f.rect.w, h=f.rotated?f.rect.w:f.rect.h;
   // The atlas counts faint resampling pixels as content, including the soft fringe around the sole.
-  assert(Math.min(f.trimOffset.x,f.trimOffset.y,a.width-f.trimOffset.x-w,a.height-f.trimOffset.y-h)>=1);
-  const lift=a.pivot.y-f.trimOffset.y-h;
+  assert(Math.min(f.trimOffset.x,f.trimOffset.y,f.sourceSize.w-f.trimOffset.x-w,f.sourceSize.h-f.trimOffset.y-h)>=1);
+  assert.equal(f.pivot.x/f.sourceSize.w,a.pivot.x/a.width);
+  assert(Math.abs(f.pivot.y/f.sourceSize.h-a.pivot.y/a.height)<1e-12);
+  // Compare the packed frame's clearance in the original canvas units.
+  const lift=(f.pivot.y-f.trimOffset.y-h)*a.height/f.sourceSize.h;
   if (/^enemy_frog_walk_0[23]$/.test(a.id)) assert(lift>1 && lift<14);
   else if (a.id==='enemy_stump_walk_00') assert(lift< -5 && lift> -14);
   else if (kind==='enemy_floatface') assert(lift-d.frames.find(pose=>pose.body===a.id).y*a.height/d.canvas>28);
   else assert(Math.abs(lift)<5);
  }}
+});
+test('compact boss frames preserve the master timing, pose origin and normalized stride',()=>{
+ const frames=require('../../../res/atlases/frames.json').frames;
+ const clips=require('../../../res/animations.json').animations;
+ for(const id of ['enemy_floatface_walk','enemy_floatface_cast','enemy_tractor_walk']){
+  const master=recipe.animations.animations.find(c=>c.id===id),clip=clips.find(c=>c.id===id);
+  assert.deepEqual(master.canvas,{w:384,h:384});
+  assert.deepEqual(clip.canvas,{w:320,h:320});
+  assert.deepEqual(clip.frameIds,master.frameIds);
+  assert.equal(clip.fps,master.fps);
+  assert.equal(clip.restFrame,master.restFrame);
+  if(master.stridePixels)assert.equal(clip.stridePixels/clip.canvas.w,master.stridePixels/master.canvas.w);
+  for(const key of clip.frameIds){
+   assert.deepEqual(frames[key].sourceSize,clip.canvas);
+   assert.deepEqual(frames[key].pivot,clip.pivot);
+   assert.equal(clip.pivot.x/clip.canvas.w,master.pivot.x/master.canvas.w);
+   assert(Math.abs(clip.pivot.y/clip.canvas.h-master.pivot.y/master.canvas.h)<1e-12);
+  }
+ }
+});
+test('native ASTC formats isolate the map and three standalone activity backdrops',async()=>{
+ const {nativeResourcePlan}=await import('../../../res/tools/prepare-native-subpackages.mjs');
+ for(const {page,astc} of nativeResourcePlan(source).filter(entry=>entry.page)){
+  const expected=['chicken_streak_map','express_road','bbq_stall'].includes(page.group)?[12,0x93bd]:
+   ['terrain_straight','activity','bbq'].includes(page.group)?[10,0x93bb]:[8,0x93b7];
+  assert.deepEqual([astc.block,astc.glInternalFormat],expected,page.id);
+ }
 });
 test('native stages include an activity atlas category and audio remains in the main package',()=>{
  const manifest=require('../../../res/manifest.json'), ids=new Set(), all=new Set();
