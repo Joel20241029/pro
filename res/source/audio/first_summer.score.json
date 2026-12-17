@@ -1,0 +1,12 @@
+{
+  "title": "开村 · 那年夏天",
+  "bundle": "base",
+  "sampleRate": 24000,
+  "durationSeconds": 24,
+  "masterWav": "source/audio/first_summer.master.wav",
+  "masterSha256": "feef54ee2c28258b08e3a26ae3160cfdc0593dfe95aafb23239a6fd05ac3d0a9",
+  "mp3Bitrate": "40k",
+  "synthesis": {
+    "peak": 0.69
+  }
+}

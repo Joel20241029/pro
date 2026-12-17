@@ -78,8 +78,8 @@ export class LandingDust {
             this.stamp(front, "fx_spin_mud_dust_arc_front", x, y + 2 * z, 0, range / 104, range / 104, flash);
             // 贴地冲击先闪一下，随后由两翼土浪接替，避开中央受击动作。
             const burst = 1 - smooth((t - .035) / .20);
-            if (burst > 0) for (let i = 0; i < 9; i++) {
-                const a = -.21 - (i + 1) * .27;
+            if (burst > 0) for (let i = 0; i < 3; i++) {
+                const a = -.21 - (i + 1) * .68;
                 this.stamp(back, "fx_spin_mud_dust_glint", x + Math.cos(a) * range * .52, y + Math.sin(a) * range * .31, a,
                     z * (.42 + i % 4 * .19) * (.68 + impulse * .57) / .93, z * .8 / .93, burst);
             }
@@ -97,26 +97,14 @@ export class LandingDust {
                 const scale = z * size * (.23 + .77 * ease(v / .36)) * (1 - .76 * smooth((v - .43) / .57));
                 const alpha = (1 - smooth((v - .47) / .52)) * smooth(v / .06);
                 const a = side * (-incline * (1 - v) + v * .13);
-                // 卷云原稿以 1.5 倍绘制。初始扁平，抬起后翻卷，尾端分出小朵。
+                // 卷云原稿以 1.5 倍绘制。初始扁平，抬起后翻卷。
                 const sx = side * scale * (1 - .21 * smooth(v / .7)), sy = scale * (.50 + .56 * smooth(v / .57));
                 this.stamp(g, id, px, py, a, sx / 1.5, sy / 1.5, alpha);
-                if (!full) continue;
-                if (v > .27) {
-                    const curl = smooth((v - .27) / .52);
-                    const dx = (11 + 6 * curl) * sx, dy = (2 + 3 * curl) * sy;
-                    this.stamp(g, "fx_spin_mud_dust_curl", px - dx * Math.cos(a) + dy * Math.sin(a),
-                        py - dx * Math.sin(a) - dy * Math.cos(a), a, sx * curl / 1.5, sy * curl / 1.5, alpha * curl);
-                }
-                if (v > .24 && i % 3 !== 1) {
-                    const m = (v - .24) / .76, flake = scale * (.17 + .12 * Math.sin(m * Math.PI)) / 1.5;
-                    this.stamp(g, "fx_spin_mud_dust_front", px + z * side * (19 + 22 * m), py - z * (8 + m * 17),
-                        -side * .14, side * flake, .81 * flake, alpha * smooth(m / .32));
-                }
             }
         }
         if (!full) return;
-        // 定稿的 15 块土屑各走一条抛物线，落地错峰。序号固定，不使用战斗随机数。
-        for (let i = 0; i < 15; i++) {
+        // 8 块土屑各走一条抛物线，落地错峰。序号固定，不使用战斗随机数。
+        for (let i = 0; i < 8; i++) {
             const side = i % 2 ? -1 : 1, v = (t - i % 3 * .026) / (.43 + i * 37 % 47 * .01);
             if (v < 0 || v >= 1) continue;
             const dx = side * (13 + (74 + i * 67 % 84) * (1 - (1 - v) ** 1.7));
@@ -124,12 +112,6 @@ export class LandingDust {
             const size = z * (i % 3 === 0 ? 5.5 : i % 3 === 1 ? 3.5 : 2.1) * (1 - .5 * v) / 9;
             this.stamp(front, "fx_spin_mud_dust_chip", x + z * dx, y + z * dy, side * (i * 2 + 6 * v), size, size,
                 1 - smooth((v - .68) / .32));
-        }
-        for (let i = 0; i < 15; i++) {
-            const a = 2.395 * i + .5, v = bound(t / (.37 + i % 5 * .094));
-            const d = z * (60 + i * 7) * (1 - (1 - v) ** 2);
-            if (v < 1) front.drawCircle(x + Math.cos(a) * d, y + Math.sin(a) * d * .36 - 15 * v * z,
-                z * 2.9 * (1 - v), i % 3 ? "#ffeca6" : "#a54f22");
         }
     }
 }

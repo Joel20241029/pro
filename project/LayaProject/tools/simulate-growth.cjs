@@ -83,7 +83,7 @@ function play(seed, nights = 300, verbose = false, options = {}) {
         validateState(s);
         if (b.outcome === 'LOSE') break;
     }
-    const fought = s.completed + Number(s.phase === 'GAME_OVER');
+    const fought = s.completed + s.defeats;
     return { seed, completed: s.completed, births: s.stats.births, retired: s.stats.retirees, upgrades, maxPeople, maxEnemies,
         leakNights, claimed, pending: s.population.pending, averageBattleSeconds: fought ? totalBattleSeconds / fought : 0, log };
 }

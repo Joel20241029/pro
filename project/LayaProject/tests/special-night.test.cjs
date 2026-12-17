@@ -72,17 +72,25 @@ test('dawn selects a reproducible wave without perturbing ordinary random stream
     const s=village();
     while (!drawSpecial(s)) ++s.rng.world;
     const normal=structuredClone(s),again=structuredClone(s);
-    generateWave(normal);
+    const ordinary=generateWave(normal);
     s.phase='DAWN';s.wave=null;
     applyCommand(s,{type:'FINALIZE'});
     assert.deepEqual(s.wave,planVillageNight(again));
     assert.deepEqual(s.rng,normal.rng);
     assert(s.wave.special && s.wave.affix==='NONE');
     validateState(s);
-    for(const bad of [{rule:'FUTURE'},{id:'UNKNOWN'},{seed:-1}]){
+    for(const bad of [{rule:'FUTURE'},{id:'UNKNOWN'},{seed:-1},{ordinarySeed:-1}]){
         const copy=structuredClone(s);Object.assign(copy.wave.special,bad);assert.throws(()=>validateState(copy));
     }
     const bad=structuredClone(s);bad.wave.entries[0].tick++;assert.throws(()=>validateState(bad));
+    for (const gate of [0, s.gate]) {
+        const copy=structuredClone(s);
+        applyCommand(copy,{type:'NIGHT'});
+        finishNight(copy,gate,0);
+        assert.deepEqual(copy.wave,ordinary);
+        assert.deepEqual(copy.rng,normal.rng);
+        validateState(copy);
+    }
     const old=village();assert.equal(session(old).open().state.wave.special,undefined);
 });
 
@@ -102,7 +110,7 @@ test('special intro holds live inputs, respects pause and keeps the same plan ac
     assert.equal(game.state.phase,'DAY');assert.deepEqual(game.state.wave,wave);
 });
 
-test('special victory bonus ignores stars, records gap on victory, never pays on defeat',()=>{
+test('special victory bonus ignores stars, both results record the gap and defeat never pays',()=>{
     for(const [id,pct] of [['LIGHTS',20],['HOLD',30],['TWINS',50],['RICH',100]]) {
         const s=village(id);applyCommand(s,{type:'NIGHT'});
         const raw=WIN_REWARD.base+WIN_REWARD.perWave*s.completed;
@@ -111,7 +119,8 @@ test('special victory bonus ignores stars, records gap on victory, never pays on
         assert.equal(r.total,s.night.reward.total+r.bonus+r.special);
         const lost=structuredClone(s),before=s.coins;
         finishNight(lost,0,raw);
-        assert.equal(lost.coins,before);assert.equal(lost.lastSpecialDay,undefined);
+        assert.equal(lost.coins,before);assert.equal(lost.lastSpecialDay,28);
+        assert.equal(lost.phase,'DAY');assert.equal(lost.wave.special,undefined);validateState(lost);
         finishNight(s,s.gate,raw);
         assert.equal(s.lastSpecialDay,28);assert.equal(s.coins,before+r.total);
         validateState(s);assert.equal(drawSpecial(s),undefined);
@@ -222,8 +231,8 @@ test('引怪香不改今晚，预选不重复，保留首领夜，回档后第�
         const actual = loaded.state;
         while(actual.day < expected) {
             applyCommand(actual,{type:'NIGHT'});
-            finishNight(actual,actual.gate);
-            applyCommand(actual,{type:'FINALIZE'});
+            finishNight(actual,actual.gate,0);
+            if(actual.phase==='DAWN') applyCommand(actual,{type:'FINALIZE'});
             validateState(actual);
             if(actual.day<expected) {
                 assert(!actual.wave.special);
@@ -233,4 +242,108 @@ test('引怪香不改今晚，预选不重复，保留首领夜，回档后第�
         assert.equal(actual.wave.special.id,choices[1]);
         assert.equal(actual.reservedSpecial,undefined);
     }
+});
+
+test('十种附加关胜负均原地续接正式波，连胜、人口、寿命、城门和排行保持原值',()=>{
+    for(const id of SPECIAL_IDS) for (const won of [false,true]) {
+        const s=village(id);
+        s.chickenStreak={target:7,wins:3,shown:3};
+        s.gate=137;
+        s.handaNightReady=true;
+        s.dailyTasks={date:s.legacy.lastRationDate,tasks:[{kind:'win',goal:2,progress:0,reward:'village_horn',claimed:false}]};
+        const f=session(s),g=f.open();
+        g.command({type:'NIGHT'});
+        const b=g.battle;
+        assert(b,g.error);
+        b.gate=won?84:0;
+        b.outcome=won?'WIN':'LOSE';
+        const expected=nightVictoryReward(b.base,b.gate,b.special.coins);
+        g.finishBattle(b,structuredClone(g.state));
+        assert.equal(g.error,'');
+        assert.equal(g.presentationBattle,b);
+        const next=f.open().state;
+        assert.equal(next.phase,'DAY');
+        assert.equal(next.lastSpecialDay,s.day);
+        assert.equal(next.wave.special,undefined);
+        assert.deepEqual(next.wave,generateWave(structuredClone(s)), '旧存档从当前种子补排正式波');
+        for(const field of ['day','completed','legacy','gate','population','stats','heroCards','chickenStreak','rng'])
+            assert.deepEqual(next[field],s[field],id+' '+field);
+        assert.equal(next.coins,s.coins+(won?expected.total:0));
+        assert.equal(next.dailyTasks.tasks[0].progress,won?1:0);
+        assert.equal(next.handaNightReady,won?undefined:true);
+        validateState(next);
+        const normal=f.open();
+        normal.command({type:'NIGHT'});
+        assert.equal(normal.battle.special==null,true);
+        normal.battle.gate=0;
+        normal.update(.2);
+        assert.equal(normal.state.phase,'DAY',normal.error);
+        assert.equal(f.open().state.chickenStreak.failed,true);
+    }
+});
+
+test('附加场弹药首发扣次，重来和回村恢复，失守重试不扣战斗道具或技能费用，胜利照常扣一次',()=>{
+    const {REWIND}=read('config/ShopConfig');
+    for(const result of ['RESTART','VILLAGE','LOSE','WIN']) {
+        const s=village('RICH');
+        s.chickenStreak={target:7,wins:3,shown:3};
+        s.ammoLevels.PEA=1;
+        s.towers[0].kind='PEA';
+        s.ammoSupply={PEA:1,SLOW:0,PIERCE:0};
+        const f=session(s),initial=f.open();
+        initial.villageItems.saveItems({[REWIND.id]:2});
+        initial.command({type:'NIGHT',battleItem:REWIND.id});
+        for(let i=0;i<200 && initial.state.ammoSupply.PEA;i++) initial.update(.2);
+        assert.equal(initial.state.ammoSupply.PEA,0,initial.error);
+        const g=f.open(),b=g.battle;
+        assert.deepEqual(g.state.night.ammoSpent,['PEA']);
+        for(let i=0;i<10&&g.specialIntroLeft;i++)g.update(.2);
+        b.spawn('enemy_raider',b.road.length*.6,b.enemies.length+1);
+        assert(g.useBattleItem(b));
+        f.fail(true);
+        if(result==='RESTART'||result==='VILLAGE'){
+            g.pause('CHOICE');g.abandonNight(result,b);
+        } else {
+            b.outcome=result;b.gate=result==='LOSE'?0:100;
+            b.caodazhuang={coinsSpent:4};
+            b.mingbo={coinChanges:[-3]};
+            g.finishBattle(b,structuredClone(g.state));
+        }
+        assert(g.saves.pending,g.error);
+        assert.equal(g.state.phase,'NIGHT');
+        f.fail(false);g.retry();
+        const loaded=f.open(),next=loaded.state;
+        assert.deepEqual(next.chickenStreak,s.chickenStreak);
+        assert.equal(next.phase,result==='RESTART'?'NIGHT':'DAY');
+        assert.equal(next.ammoSupply.PEA,result==='WIN'?0:1);
+        assert.equal(loaded.villageItems.backpack().items[REWIND.id],result==='WIN'?1:2);
+        assert.equal(next.coins,result==='WIN'?s.coins-7+nightVictoryReward(b.base,b.gate,b.special.coins).total:s.coins);
+        assert.equal(g.takePurchaseFeedback(),false);
+        if(result==='RESTART'||result==='VILLAGE')assert.deepEqual(next.wave,s.wave);
+        else assert.equal(next.wave.special,undefined);
+    }
+});
+
+test('十波邀请不因附加关重复或丢失，正式波照常推进，下一波首领不变',()=>{
+    const s=village('LIGHTS',11);
+    s.bbq={retry:true};
+    s.chickenStreak={target:7,wins:0,shown:0};
+    const f=session(s),g=f.open();
+    g.command({type:'NIGHT'});
+    assert.deepEqual(f.open().state.bbq,s.bbq);
+    const b=g.battle;
+    b.outcome='WIN';
+    g.finishBattle(b,structuredClone(g.state));
+    const day=f.open();
+    assert.deepEqual(day.state.bbq,s.bbq);
+    day.command({type:'NIGHT'});
+    const formal=day.battle;
+    formal.outcome='WIN';
+    day.finishBattle(formal,structuredClone(day.state));
+    const loaded=f.open().state;
+    assert.equal(loaded.day,12);assert.equal(loaded.completed,11);
+    assert.equal(loaded.chickenStreak.wins,1);
+    assert.equal(loaded.bbq,undefined);
+    assert.equal(loaded.wave.special,undefined);
+    assert(loaded.wave.entries.some(e=>read('config/EnemyConfig').ENEMIES[e.kind].boss));
 });

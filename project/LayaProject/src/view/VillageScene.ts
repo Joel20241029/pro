@@ -38,6 +38,8 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
     const topScale = sixTowers ? (point(road.pads[0]).y - layout.mapTop - TOWER_VIEW.hudEdgePadding) / TOWER_VIEW.hudClearance : towerScaleLimit;
     let towerScale = straight ? Math.min(towerScaleLimit, rowScale, topScale) : authored.scale;
     const footShift = TOWER_VIEW.top + TOWER_VIEW.size * 15 / 16;
+    const perspective = layout.battlePerspective && road === centeredSixTowerRoad;
+    const stagger = perspective ? TOWER_VIEW.centeredRows.stagger : 0;
     let sixTowerRows: readonly number[] | undefined;
     if (sixTowers) {
         const centered = road === centeredSixTowerRoad;
@@ -46,15 +48,16 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
         const sign = WORLD_ART.friendshipSign;
         const lowerClearance = centered ? sign.height + sign.fenceGap + sign.captionGap : TOWER_VIEW.sixTowerGateCaptionGap;
         const rowFactors = centered ? BATTLE_PERSPECTIVE.towerFactors : [1, 1, 1];
-        const headroom = rowFactors[0] * TOWER_VIEW.hudClearance;
+        // 透视图按右上塔的实际足点留出顶部净空，左下塔的错位量计入末排预算。
+        const headroom = rowFactors[0] * TOWER_VIEW.hudClearance - (perspective ? footShift : 0);
         const middleRise = rowFactors[1] * towerRise, lastRise = rowFactors[2] * towerRise;
         const hudGap = TOWER_VIEW.hudEdgePadding + (centered ? TOWER_VIEW.centeredRows.topHudGap : 0);
         const fixedSpace = hudGap + labels.normalHeight + straightLabelTopGap + lowerClearance;
         const availableScale = (battleHeight - fixedSpace - 2 * (straightLabelHeight + straightLabelTopGap + rowGap)) /
-            (headroom + footShift + middleRise + lastRise);
+            (headroom + footShift + middleRise + lastRise + stagger);
         towerScale = Math.min(preferred, availableScale);
         const minY = layout.mapTop + hudGap + towerScale * headroom;
-        const maxY = layout.gateY - fixedSpace + hudGap - towerScale * footShift;
+        const maxY = layout.gateY - fixedSpace + hudGap - towerScale * (footShift + stagger);
         const captionSpace = straightLabelHeight + straightLabelTopGap + rowGap;
         const middleGap = middleRise * towerScale + captionSpace, lastGap = lastRise * towerScale + captionSpace;
         const lift = centered ? TOWER_VIEW.centeredRows.lift : [0, 0, 0];
@@ -75,12 +78,11 @@ export function layoutVillage(layout: GameLayout, road: BattleRoad = legacyRoad)
             (i === road.profile.length - 1 || road.profile[i + 1][0] >= top));
         return onLeft ? Math.min(...samples.map(([, left]) => left)) : Math.max(...samples.map(([, , right]) => right));
     };
-    const perspective = layout.battlePerspective && road === centeredSixTowerRoad;
     const pads = straight ? road.pads.map((p, index) => {
         const row = Math.floor(index / 2);
         const left = BATTLE_PERSPECTIVE.leftColumns[row];
         const x = perspective ? (p.x < STRAIGHT_ROAD.center ? left : STRAIGHT_ROAD.center * 2 - left) : p.x;
-        return sixTowerRows ? { x, y: sixTowerRows[row] } : point(p);
+        return sixTowerRows ? { x, y: sixTowerRows[row] + (x < STRAIGHT_ROAD.center ? stagger * towerScale : 0) } : point(p);
     }) : revised
         ? road.pads.map((p, i) => point(i === road.pads.length - 1 ? { x: p.x, y: TOWER_VIEW.springSixthDisplayY } : p)) : authored.points.map(([baseX, refY], index) => {
         const minY = layout.mapTop + TOWER_VIEW.hudClearance * towerScale + TOWER_VIEW.hudEdgePadding;

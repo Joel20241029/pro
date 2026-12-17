@@ -1,3 +1,4 @@
+import { tacticClock } from "../game/Tactics";
 import { RULE } from "../config/RuleConfig";
 import type { BattleSimulation } from "../game/BattleSimulation";
 import { STRAIGHT_PADS } from "../config/StraightRoadConfig";
@@ -31,6 +32,7 @@ export class TowerRageEffects {
     private readonly pairs: HeatLayers[];
     private battle: BattleSimulation | null = null;
     private endsAt = -Infinity;
+    private startsAt = -Infinity;
 
     constructor(world: Laya.Sprite, private readonly art: SpriteFrames) {
         this.pairs = STRAIGHT_PADS.map((_, index) => {
@@ -77,19 +79,23 @@ export class TowerRageEffects {
     update(battle: BattleSimulation | null, towers: readonly TowerHost[]): WorldItem[] {
         for (const pair of this.pairs) pair.back.visible = pair.front.visible = false;
         if (battle !== this.battle) { this.battle = battle; this.endsAt = -Infinity; }
-        if (!battle || battle.outcome || battle.tactic?.effect !== "ATTACK_DAMAGE" || !this.art.ready("night")) {
+        if (!battle || battle.outcome || !this.art.ready("night")) {
             this.endsAt = -Infinity;
             return [];
         }
 
         const secondsPerStep = RULE.step / battle.normalPace;
-        const active = battle.bellTicks > 0;
-        if (active) this.endsAt = battle.tick + battle.bellTicks;
+        const remaining = tacticClock(battle, "ATTACK_DAMAGE");
+        const active = !!remaining?.bellTicks;
+        if (active) {
+            this.endsAt = battle.tick + remaining.bellTicks;
+            this.startsAt = this.endsAt - remaining.tactic!.ticks;
+        }
         const after = (battle.tick - this.endsAt) * secondsPerStep;
         if (!active && (after < 0 || after >= V.fadeSeconds)) return [];
 
         // 用实际剩余步反推开招时刻。暂停与重绘停在同一相位，追帧直接落到该阶段。
-        const age = (battle.tick - (this.endsAt - battle.tactic.ticks)) * secondsPerStep;
+        const age = (battle.tick - this.startsAt) * secondsPerStep;
         const warm = clamp(age / V.castSeconds);
         const heat = active ? .19 + .81 * warm * (2 - warm) : (1 - after / V.fadeSeconds) ** 1.4;
         const surge = active ? Math.sin(warm * Math.PI) : 0;

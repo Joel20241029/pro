@@ -189,7 +189,11 @@ export function drawPeople(ctx: PanelContext, s: GameState, p: Panel) {
     row(ui, foot, cx, 26, 158, text("累计待领", 27, C.muted, 0, false));
     row(ui, foot, cx, 77, wide ? 288 : 156, coin(50, 0, "LaborCoin"), text(amount, 47, available ? C.timber : C.muted, 10, true, 0, 2));
     const face = ui.button(foot, available ? "一键领取" : s.completed ? "已领取" : "待劳作", 306, 9, 294,
-        () => { if (ctx.current === p && ctx.game.state === s) ctx.game.claimLabor(); }, C.gold, 98, ready).getChildByName("buttonFace") as Laya.Sprite;
+        () => {
+            if (ctx.current !== p || ctx.game.state !== s || ctx.game.saves.pending) return;
+            ctx.prepareCoinClaim?.(foot.getChildByName("LaborCoin") as Laya.Sprite, "labor");
+            ctx.game.claimLabor();
+        }, C.gold, 98, ready).getChildByName("buttonFace") as Laya.Sprite;
     if (ready) highlights.set(p, new LaborGlow(ui, face));
     else highlights.delete(p);
     const cta = face.getChildByName("buttonText") as Laya.Text;

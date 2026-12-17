@@ -5,7 +5,7 @@ const { layouts } = require('../../../res/native/buildings.json');
 const { VILLAGE_PROPS, TOWER_VIEW } = require(path.join(build, 'view/VillageScene.js'));
 const recipe = require('../../../res/source/asset_recipe.json');
 const frames = new Set(recipe.assets.filter(a => a.runtime).map(a => a.id));
-const kinds = ['HOUSE', 'GATE', 'CANNON', 'PATROL', 'HEARTH'];
+const kinds = ['HOUSE', 'GATE', 'CANNON'];
 
 // Sprite matrix semantics are isolated here; actual .mc decoding/rendering is also checked in the editor.
 class Sprite {
@@ -49,36 +49,24 @@ test('each native prefab has one fixed static body for all levels and rooms', ()
    assert.equal(v.parts.scaleX, 1.25);
   }
  }
- assert(frames.has('motion_patrol_icon')); // Historical layout art is still in the shared atlas.
+ assert(frames.has('motion_house_body'));
  assert(!require(path.join(build, 'view/config/VillageSceneConfig.js')).VILLAGE_PROPS.some(p => p.id === 'building:patrol'));
 });
 
-test('the approved animations only replace local components with small registered frames', () => {
- const assets = new Map(recipe.assets.map(a=>[a.id,a]));
+test('retired village decorations stay out of prefabs, frame indices and clips', () => {
+ const retired = /^(?:motion_(?:patrol|hearth|house_smoke|committee_flag)(?:_|$)|village_committee_flagpole$)/;
+ const atlas = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../../res/bundles/map/frames.bin'))).frames;
+ for (const id of [...frames, ...Object.keys(atlas), ...clips.keys()]) assert(!retired.test(id), id);
+ for (const clip of clips.values()) {
+  for (const id of [...clip.frameIds, clip.restFrame]) assert(!retired.test(id), id);
+ }
  for (const kind of kinds) {
   const { visual: v, owner } = create();
   v.sync(kind, 25, true);
-  const nodes = descendants(owner).filter(n=>/^Loop:|^Attack:/.test(n.name));
-  if (kind === 'CANNON' || kind === 'GATE') {
-   assert.equal(nodes.length, 0, kind);
-   continue;
-  }
-  assert(nodes.length, kind);
-  for (const node of nodes) {
-   const id = node.name.split(':')[1];
-   const anim = clips.get(id);
-   assert(anim.frameIds.length > 1);
-   assert(node.width * node.height < 128 * 128);
-   assert(anim.frameIds.every(frame => assets.get(frame)?.runtime && assets.get(frame)?.animation===id));
-   assert(anim.frameIds.every(frame => assets.get(frame).width===Math.round(node.width*1.25) && assets.get(frame).height===Math.round(node.height*1.25)));
-  }
-  const target = nodes.find(n=>n.name.startsWith('Loop:'));
-  if (target) {
-   const first = target.texture;
-   v.advance(.49);
-   assert.notEqual(target.texture, first);
-  }
+  assert.deepEqual(descendants(owner).filter(n => /^Loop:|^Attack:/.test(n.name)), [], kind);
  }
+ const house = layouts.HOUSE_1_1.children.find(n => n.name === 'Body');
+ assert.deepEqual(house.children.map(n => n.frame), ['motion_house_body']);
  assert.equal(clips.has('hearth_burn'), false);
 });
 

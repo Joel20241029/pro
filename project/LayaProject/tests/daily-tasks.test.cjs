@@ -54,7 +54,7 @@ test('three entrances open at 1, 0 and 6; existing scores qualify on loaded save
     assert(validDailyTaskDay(s.dailyTasks));
 });
 test('generated tasks remain unchanged on same date, carry one small reward each and leave actual village RNG, towers and wave intact', () => {
-    const seen = new Set();
+    const seen = new Set(), pools = [new Set(), new Set()];
     for (let seed=1;seed<=35;seed++) {
         const s = village(seed);
         s.coins = 150; s.gate -= 20;
@@ -67,6 +67,7 @@ test('generated tasks remain unchanged on same date, carry one small reward each
         const rewards = s.dailyTasks.tasks.map(task => task.reward);
         assert.equal(new Set(rewards).size, 3);
         assert(rewards.slice(0, 2).every(id => DAILY_TASKS.pool.includes(id)));
+        pools.forEach((pool, slot) => pool.add(rewards[slot]));
         assert.equal(rewards[2], 'liang_essence');
         s.dailyTasks.tasks.forEach(t=>{
             assert(!['farmer', 'loggers', 'rations'].includes(t.kind));
@@ -83,6 +84,7 @@ test('generated tasks remain unchanged on same date, carry one small reward each
         prepareDailyTasks(s,'2026-11-17');
         assert.equal(s.dailyTasks,dailyTasks);
     }
+    for (const pool of pools) assert.deepEqual(pool, new Set(DAILY_TASKS.pool));
     assert(seen.size >= 12, [...seen].join(','));
 });
 test('full repair charges once at the single-repair price including the last partial repair', () => {
@@ -194,7 +196,7 @@ test('每日三件奖励入背包，重登不能重领，精华可给在世英�
     const state = village();
     prepareTestOpening(state);
     const actor = state.selectedHeroes[0], years = state.heroCards.living[actor].years;
-    assert.deepEqual(DAILY_TASKS.pool, ['village_horn', 'monster_incense', 'favor_envelope']);
+    assert.deepEqual(DAILY_TASKS.pool, ['village_horn', 'monster_incense', 'favor_envelope', 'handa_night']);
     const rewards = ['village_horn', 'favor_envelope', DAILY_TASKS.last];
     attach(state, ['win', 'repair', 'houseBuild'].map((kind, index) =>
         ({ kind, progress: 1, reward: rewards[index] })));
@@ -213,7 +215,7 @@ test('每日三件奖励入背包，重登不能重领，精华可给在世英�
     assert.deepEqual(after.villageItems.backpack().items, { village_horn: 1, favor_envelope: 1 });
 });
 
-test('四种任务消耗品在写入中断后重试及读档都只发一件', () => {
+test('五种任务消耗品在写入中断后重试及读档都只发一件', () => {
     for (const reward of [...DAILY_TASKS.pool, DAILY_TASKS.last]) {
         const s = attach(village(), [{ kind: 'win', progress: 1, reward }]);
         const f = savedSession(s), game = f.open(), write = f.port.write;
@@ -372,16 +374,16 @@ test('a long win recap saves and reloads before any new-date task forecast runs'
     }
 });
 
-test('旧任务只替换未领奖品，战前回村快照同步，已领库存不变', () => {
+test('当前任务与战前回村快照使用相同奖励，已领库存不变', () => {
     const s = attach(village(), [
-        {kind: 'win', goal: 2, progress: 1, reward: 'gate_kit'},
-        {kind: 'repair', progress: 1, reward: 'airdrop_pager'},
-        {kind: 'towerUpgrade', progress: 1, reward: 'airdrop_pager', claimed: true}
+        {kind: 'win', goal: 2, progress: 1, reward: 'village_horn'},
+        {kind: 'repair', progress: 1, reward: 'favor_envelope'},
+        {kind: 'towerUpgrade', progress: 1, reward: 'liang_essence', claimed: true}
     ]);
     prepareTestOpening(s);
     applyCommand(s, {type: 'NIGHT'});
     const f = savedSession(s), g = f.open();
-    const expected = ['village_horn', 'favor_envelope', 'airdrop_pager'];
+    const expected = ['village_horn', 'favor_envelope', 'liang_essence'];
     for (const day of [g.state.dailyTasks, g.state.night.returnPoint.dailyTasks]) {
         assert.deepEqual(day.tasks.map(t => t.reward), expected);
         assert.deepEqual(day.tasks.map(t => [t.progress, t.claimed]), [[1,false],[1,false],[1,true]]);

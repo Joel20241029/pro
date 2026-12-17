@@ -11,6 +11,15 @@ export const atlasGroups = {
     express_road: { category: 'activity', stage: 'village', standalone: true, jpegQuality: 84 },
     // 十波奖励关独立背景缩至 480×640，原画动作另页，避免重新排列其他活动。
     bbq_stall: { category: 'activity', stage: 'village', standalone: true, jpegQuality: 84 },
+    // 开村镜头独立分组，课桌压缩最强，合影保留相纸题字的分辨率。
+    prologue_desk: { category: 'prologue', stage: 'village', standalone: true, jpegQuality: 78 },
+    prologue_mount: { category: 'prologue', stage: 'village', standalone: true },
+    // 合照显影的人物与相纸使用同一档 8×8，独立打包以免改变开场的压缩率。
+    prologue_friends: { category: 'prologue', stage: 'village' },
+    prologue: { category: 'prologue', stage: 'village' },
+    // 吴家窑诊所独立图页，静态立绘和工具走角色清晰度。背景单独按活动整图编码。
+    clinic_room: { category: 'activity', stage: 'village', standalone: true },
+    clinic: { category: 'activity', stage: 'village' },
     bbq: { category: 'activity', stage: 'village' },
     activity: { category: 'activity', stage: 'village' },
     map: { category: 'map', stage: 'village' },
@@ -20,6 +29,8 @@ export const atlasGroups = {
     enemies: { category: 'enemies', stage: 'night' },
     heroes: { category: 'characters', stage: 'village' },
     delivery_combat: { category: 'characters', stage: 'night' },
+    // 短效独立页可提高压缩率，文字、状态和范围提示沿用高清页。
+    night_bursts: { category: 'effects', stage: 'night' },
     night_effects: { category: 'effects', stage: 'night' },
     // 全身立绘一人一页，随村庄分包加载。
     ...Object.fromEntries(['zhizhuo', 'delivery', 'songlei', 'zhaoliang', 'ernan', 'zhaiyi', 'erbai', 'xuchao', 'longlong', 'zhoubo', 'mingbo', 'mengzhaoyi', 'handa', 'maguocheng', 'caodazhuang', 'sibeier']
@@ -39,7 +50,8 @@ export function checkHeroSideAssets(frameIds, clips) {
 export function atlasGroup(asset) {
     const category = asset.category.split('/')[0];
     switch (category) {
-        case 'activity': return atlasGroups[asset.id]?.standalone ? asset.id : asset.id.startsWith('bbq_') ? 'bbq' : 'activity';
+        case 'prologue': return atlasGroups[asset.id]?.standalone ? asset.id : asset.id.startsWith('prologue_friend_') ? 'prologue_friends' : 'prologue';
+        case 'activity': return atlasGroups[asset.id]?.standalone ? asset.id : asset.id.startsWith('clinic_') ? 'clinic' : asset.id.startsWith('bbq_') ? 'bbq' : 'activity';
         // 村民静态形象与同页庭院、星芒共用原人物图页，不给通用 UI 增页。
         case 'ui': return asset.category === 'ui/resident-panel' ? 'characters' : 'ui';
         case 'terrain': return 'terrain_straight';
@@ -61,7 +73,11 @@ export function atlasGroup(asset) {
         }
         case 'enemies':
         case 'enemy-parts': return 'enemies';
-        case 'effects': return villageEffects.has(asset.id) ? 'village_effects' : 'night_effects';
+        case 'effects':
+            if (villageEffects.has(asset.id)) return 'village_effects';
+            if (/^(floatface_(arrive|vanish)|fx_(impact_arrow|tower_(walnut|okra|cherry)_impact|timed_blast_cloud|sibeier_(halo|portal)|rage_(glow|hit)|caodazhuang_(blast|flare|ring)|princess_hit|spin_mud_dust))/.test(asset.id))
+                return 'night_bursts';
+            return 'night_effects';
         default: throw new Error('素材缺少发布分类：' + asset.id);
     }
 }

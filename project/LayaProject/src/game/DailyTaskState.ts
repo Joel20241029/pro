@@ -1,4 +1,4 @@
-import { DAILY_TASKS, OLD_TASK_REWARDS, DENSE_TASK_GOALS, TASK_GOALS, TaskKind, DailyTaskReward, featureUnlocked } from "../config/DailyTaskConfig";
+import { DAILY_TASKS, DENSE_TASK_GOALS, TASK_GOALS, TaskKind, DailyTaskReward, featureUnlocked } from "../config/DailyTaskConfig";
 import { TACTICS } from "../config/TacticConfig";
 import { validGiftDate } from "./DailyRation";
 import { ENEMIES, EnemyKind } from "./GameConfig";
@@ -16,14 +16,6 @@ export interface DailyTask {
     favor?: true;
 }
 export interface DailyTaskDay { date: string; tasks: DailyTask[]; }
-
-export function convertOldTaskRewards(day: DailyTaskDay | undefined) {
-    if (!day) return;
-    for (const task of day.tasks) {
-        if (!task.claimed && Object.prototype.hasOwnProperty.call(OLD_TASK_REWARDS, task.reward))
-            task.reward = OLD_TASK_REWARDS[task.reward as keyof typeof OLD_TASK_REWARDS];
-    }
-}
 
 export function favorTargets(day: DailyTaskDay) {
     if (day.tasks.some(task => task.favor)) return [];
@@ -69,8 +61,7 @@ export function validDailyTaskDay(day: DailyTaskDay): boolean {
             inRange(task.progress, 0, task.goal) && typeof task.claimed === "boolean" && (!task.claimed || task.progress === task.goal) &&
             (task.favor === undefined || task.favor === true && (task.progress === 0 || task.progress === task.goal) &&
                 (task.kind !== "win" || task.goal > 1)) &&
-            (task.reward === DAILY_TASKS.last || DAILY_TASKS.pool.some(id => id === task.reward) ||
-                typeof task.reward === "string" && Object.prototype.hasOwnProperty.call(OLD_TASK_REWARDS, task.reward)) &&
+            (task.reward === DAILY_TASKS.last || DAILY_TASKS.pool.some(id => id === task.reward)) &&
             (task.kind === "enemyKind" ? ENEMIES[task.enemy!]?.boss === false : task.enemy === undefined) &&
             (task.kind === "equipped" ? typeof task.tactic === "string" && TACTICS.some(t => t.id === task.tactic) : task.tactic === undefined);
     });

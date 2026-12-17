@@ -6,6 +6,7 @@ const { DRAGON_POISON_TACTIC } = require(path.join(compiled, 'config/TacticConfi
 const { createGame, applyCommand } = require(path.join(compiled, 'game/VillageRules.js'));
 const { GameSession } = require(path.join(compiled, 'game/GameSession.js'));
 const { SaveStore, canonical, crc32 } = require(path.join(compiled, 'storage/SaveStore.js'));
+const { unpackVillage } = require(path.join(compiled, 'storage/VillageSections.js'));
 const keys = ['daidai_village.save.a', 'daidai_village.save.b'], date = '2026-11-12', seed = 9001;
 
 function fixture(state = createGame(1)) {
@@ -54,8 +55,8 @@ test('a save containing a retired tactic requires confirmation to start a new vi
     for (const id of ['ZHIZHUO_SUMMON', 'ZHOU_BO_LOVE', 'KING_MERCY', 'MINGBO_HAND_SPEED']) {
         const f = fixture(), current = f.values.get(keys[1]);
         const old = JSON.parse(current).payload;
-        old.tactics.learned.push(id);
-        old.tactics.equipped = id;
+        old.skills.data.tactics.learned.push(id);
+        old.skills.data.tactics.equipped = id;
         f.values.set(keys[1], reencode(current, { payload: old }));
         const before = Object.fromEntries(f.values), game = f.reopen();
         assert.equal(game.boot.kind, 'incompatible');
@@ -77,7 +78,7 @@ test('restart replaces all village progress with fresh defaults and preserves in
     Object.assign(old.legacy, { lastRationDate: date }); old.coins = 125; old.settings.speed = 3;
     old.tactics.learned.push(DRAGON_POISON_TACTIC);
     old.tactics.extraSlots = [DRAGON_POISON_TACTIC];
-    old.dailyTasks = { date, tasks: [{ kind: 'win', goal: 1, progress: 1, reward: 'gate_kit', claimed: true }] };
+    old.dailyTasks = { date, tasks: [{ kind: 'win', goal: 1, progress: 1, reward: 'village_horn', claimed: true }] };
     applyCommand(old, { type: 'NIGHT' });
     const f = fixture(old), { game } = f, expected = createGame(seed);
     f.values.set('external-rank-cache', 'untouched');
@@ -168,7 +169,7 @@ test('restart after a durable first slot keeps completing the same candidate acr
     f.port.fail = attempt => attempt === 1 ? 'after' : 'before';
     start(f.game);
     const raw = f.writes[0][1], stored = JSON.parse(raw);
-    assert.equal(stored.revision, 3); assert.equal(stored.payload.legacy.bestNight, 0);
+    assert.equal(stored.revision, 3); assert.equal(stored.payload.progress.data.legacy.bestNight, 0);
     const probe = new SaveStore(f.port);
     assert.equal(probe.inspect().kind, 'complete-clean-start');
     assert.equal(probe.pending.raw, raw); assert.equal(probe.pending.revision, stored.revision);
@@ -177,7 +178,7 @@ test('restart after a durable first slot keeps completing the same candidate acr
         assert.equal(game.state, null); assert.equal(game.boot.kind, 'complete-clean-start');
         assert.equal(game.villageRevision, 0); assert(game.pauses.has('SAVE_PENDING'));
         const pending = game.saves.pending;
-        assert.equal(pending.raw, raw); assert.deepEqual(pending.state, stored.payload);
+        assert.equal(pending.raw, raw); assert.deepEqual(pending.state, unpackVillage(stored.payload));
         game.enter(); game.claimDailyRation(); game.load(); assert.equal(game.saves.pending, pending);
         assert.equal(f.writes.length, 1); assert.equal(game.dailyRationDate, null);
     }
@@ -192,7 +193,7 @@ test('restart after a durable first slot keeps completing the same candidate acr
 test('a completed clean start restores its new village after either slot becomes corrupt or missing', () => {
     for (const key of keys) for (const broken of ['corrupt', null]) {
         const old = createGame(1); old.legacy.bestNight = 9; old.coins = 5;
-        old.dailyTasks = { date, tasks: [{ kind: "win", goal: 1, progress: 1, reward: "gate_kit", claimed: true }] };
+        old.dailyTasks = { date, tasks: [{ kind: "win", goal: 1, progress: 1, reward: "village_horn", claimed: true }] };
         const f = fixture(old); start(f.game);
         const raw = f.values.get(key);
         if (broken === null) f.values.delete(key); else f.values.set(key, broken);
@@ -241,4 +242,42 @@ test('ordinary run-one day-one startup and a higher normal save do not trigger c
     const reopened = f.reopen();
     assert.deepEqual(reopened.state, ordinary.state); assert.equal(reopened.villageRevision, 0);
     assert.equal(f.writes.length, 4);
+});
+
+test('the desk opens once after a committed village, never on a cold read or an uncommitted retry', () => {
+    const f = fixture(null);
+    const g = f.game;
+    assert.equal(g.takeVillageOpening(), false);
+    g.loadOrCreateVillage();
+    assert.equal(g.takeVillageOpening(), true);
+    assert.equal(g.takeVillageOpening(), false);
+    // 进程在播放中关闭，下一次读取的是已提交的新村。
+    const loaded = f.reopen();
+    assert.equal(loaded.takeVillageOpening(), false);
+    f.port.fail = () => 'before';
+    start(loaded);
+    assert(loaded.saves.pending);
+    assert.equal(loaded.takeVillageOpening(), false);
+    f.port.fail = undefined;
+    loaded.retry();
+    assert.equal(loaded.takeVillageOpening(), true);
+    loaded.enter();
+    loaded.hide(); loaded.show();
+    assert.equal(loaded.takeVillageOpening(), false);
+    assert.equal(f.reopen().takeVillageOpening(), false);
+});
+
+test('creating and leaving a temporary hero trial both reset the scene without starting the prologue', () => {
+    const { SIBEIER } = require(path.join(compiled, 'config/SibeierHeroConfig.js'));
+    const f = fixture();
+    const game = new GameSession(new SaveStore(f.port), () => date, true);
+    game.load();
+    game.runTestAction({ type: 'wave', wave: 34 });
+    const revision = game.villageRevision;
+    game.runTestAction({ type: 'hero', hero: SIBEIER.actorId });
+    assert(game.heroTrialActive && game.villageRevision > revision);
+    assert.equal(game.takeVillageOpening(), false);
+    game.runTestAction({ type: 'return' });
+    assert(!game.temporaryTestActive);
+    assert.equal(game.takeVillageOpening(), false);
 });

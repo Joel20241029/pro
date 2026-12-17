@@ -1,6 +1,9 @@
+import { validPatient } from "../game/Clinic";
+import { CLINIC } from "../config/ClinicConfig";
 import { SIBEIER } from "../config/SibeierHeroConfig";
 import { BBQ } from "../game/Barbecue";
-import { PAGER } from "../config/ShopConfig";
+import { hasPermitPair } from "../game/Tactics";
+import { PAGER, REWIND, PERMIT } from "../config/ShopConfig";
 import { AIRDROP, isAirdropRule } from "../config/AirdropConfig";
 import { MAGUOCHENG, MAGUOCHENG_SLAM_RULES } from "../config/MaguochengHeroConfig";
 import { CAODAZHUANG } from "../config/CaodazhuangHeroConfig";
@@ -19,13 +22,13 @@ import { BATTLE_LIGHTING } from "../game/EnemySeed";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
 import { XUCHAO, XUCHAO_FIELD_SUMMON, XUCHAO_PREVIOUS_RULES, XUCHAO_RULES, isXuchaoRules } from "../config/XuchaoHeroConfig";
 import { NIGHT_PACE, PERCENT_COMBAT_RULES, POPULATION, isPercentCombatRules } from "../config/RuleConfig";
-import { BUTTON_RABBIT_KIND, ENDLESS_ENEMY_HEALTH, FLOATFACE_BOSS, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, BAMBOO_COPTER, SNAIL_TAUNT, STUMP_BOSS, TRACTOR_BOSS } from "../config/EnemyConfig";
+import { GOUBULI, BUTTON_RABBIT_KIND, ENDLESS_ENEMY_HEALTH, FLOATFACE_BOSS, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, REDUCED_ENEMY_MOVEMENT, BAMBOO_COPTER, SNAIL_TAUNT, STUMP_BOSS, TRACTOR_BOSS } from "../config/EnemyConfig";
 import { ERBAI, ERBAI_COMBAT } from "../config/ErbaiHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { HERO_BALANCE, ZHAO, ZHAO_RETURN, ZHAO_SLOW_RETURN, ZHAO_OUTLET_RETURN } from "../config/ZhaoHeroConfig";
 import { PATROL, PATROL_MODE, isPatrolSpinEntry } from "../config/PatrolConfig";
 import { SLOWER_HERO_SORTIE, SONGLEI } from "../config/HeroConfig";
-import { HERO_FIELD, HERO_TEAM, HERO_TRAINING, continuousHeroField, tacticalHeroField } from "../config/HeroTeamConfig";
+import { HERO_FIELD, HERO_TEAM, HERO_TRAINING, continuousHeroField, tacticalHeroField, usesTeamForecasts } from "../config/HeroTeamConfig";
 import { DELIVERY_EXPRESS, DELIVERY_GATE_ENTRY, DELIVERY_HERO, DELIVERY_PATROL_HUNT, DELIVERY_ROADSIDE_PARKING, DELIVERY_ROAD_CENTER_PARKING } from "../config/DeliveryHeroConfig";
 import { patrolDamageSafe, patrolSpinStats } from "../game/PatrolRules";
 import { validDailyTaskDay } from "../game/DailyTaskState";
@@ -92,22 +95,29 @@ function validateHeroCollection(s: GameState) {
         untried.every(id => heroCardId(id) && int(box.generations[id], 1)), message);
     check(Object.entries(box.living).every(([id, life]) => heroCardId(id) && life &&
         life.generation === box.generations[id] && int(life.generation, 1) && int(life.stars, 1) &&
-        int(heroAttackAt(id, life.stars), 1) && int(life.years, 1) && int(life.lived, 0, s.completed)), message);
+        int(heroAttackAt(id, life.stars), 1) && int(life.years, 1) && int(life.lived, 0, s.completed + s.defeats)), message);
 }
 
 /** 载入即验证业务引用；损坏内容不自动补值、不自动清档。 */
 export function validateState(s: GameState) {
     check(s && int(s.run, 1) && int(s.day, 1) && int(s.completed) && s.day === s.completed + 1);
+    check(int(s.defeats) && Number.isSafeInteger(s.completed + s.defeats), "正式守村场次无效");
     if (s.bbq !== undefined) check(s.bbq && typeof s.bbq.retry === "boolean" && s.completed >= BBQ.interval &&
-        s.completed % BBQ.interval === 0 && (s.phase === "DAY" || s.phase === "DAWN"), "吃腰子邀请无效");
+        s.completed % BBQ.interval === 0 && (s.phase === "DAY" || s.phase === "DAWN" ||
+            s.phase === "NIGHT" && s.wave?.special !== undefined), "吃腰子邀请无效");
+    if (s.clinic !== undefined) {
+        const day = s.clinic;
+        check(day && s.completed >= CLINIC.unlockWaves && validGiftDate(day.date) &&
+            int(day.issued, 1, CLINIC.dailyLimit) && int(day.remaining, 0, day.issued) &&
+            (day.patient === undefined || validPatient(day.patient)), "诊所接诊记录无效");
+    }
     const streak = s.chickenStreak;
     if (streak !== undefined) {
         check(streak && s.completed >= CHICKEN_STREAK.unlockWaves &&
             int(streak.target, CHICKEN_STREAK.minimumTarget, CHICKEN_STREAK.maximumTarget) &&
             int(streak.wins, 0, Math.min(streak.target, s.completed - CHICKEN_STREAK.unlockWaves)) &&
             int(streak.shown, 0, streak.wins) &&
-            (streak.failed === undefined || streak.failed === true && streak.wins < streak.target && (s.phase === "DAY" || s.phase === "GAME_OVER")) &&
-            (s.phase !== "GAME_OVER" || streak.failed === true || streak.wins === streak.target), "鸡头连胜存档无效");
+            (streak.failed === undefined || streak.failed === true && streak.wins < streak.target && s.phase === "DAY"), "鸡头连胜存档无效");
     }
     const laohu = s.laohu521;
     if (laohu !== undefined) {
@@ -133,7 +143,7 @@ export function validateState(s: GameState) {
             Object.entries(levels).every(([id, level]) => heroAvailable(s, id) && int(level, HERO_TRAINING.initialLevel + 1) &&
                 int(heroAttackAt(id, level), 1)), "英雄等级存档无效");
     }
-    check(["DAY", "NIGHT", "DAWN", "GAME_OVER"].includes(s.phase));
+    check(["DAY", "NIGHT", "DAWN"].includes(s.phase));
     check(s.tactics && ids(s.tactics.learned, TACTICS.length) && s.tactics.learned.every(isTacticCard) &&
         (s.tactics.equipped === null ? s.openingGuide !== undefined : s.tactics.learned.includes(s.tactics.equipped)), "战技存档无效");
     if (s.openingGuide !== undefined) {
@@ -148,7 +158,7 @@ export function validateState(s: GameState) {
         check(new Set(carried).size === carried.length, "战技槽重复携带");
     }
     check(int(s.gateLevel, 1) && int(gateCapacity(s), RULE.gateMax));
-    check(int(s.coins) && int(s.gate, 0, gateCapacity(s)) && (s.phase === "GAME_OVER" ? s.gate === 0 : s.gate > 0));
+    check(int(s.coins) && int(s.gate, 1, gateCapacity(s)));
     if (s.battleLoot !== undefined) {
         const inventory = s.battleLoot;
         check(inventory && typeof inventory === "object" && !Array.isArray(inventory) &&
@@ -220,8 +230,12 @@ export function validateState(s: GameState) {
                 ? !!skillBox?.skills[card.id] : s.tactics.learned.includes(card.id))), "商城抽卡回执无效");
     }
     // 旋转出战时，已备道具与当夜快照同笔提交。
+    check(s.handaNightReady === undefined || s.handaNightReady === true &&
+        (s.phase === "DAY" || s.phase === "NIGHT" && s.night?.mapLighting === BATTLE_LIGHTING.night), "韩达夜景状态无效");
     check(s.reservedSpecial === undefined || SPECIAL_IDS.includes(s.reservedSpecial), "引怪香预约无效");
-    check(s.lastSpecialDay === undefined || int(s.lastSpecialDay, SPECIAL.first, s.completed) &&
+    // 同波正式防守即使随后失守，最后一次附加关仍记录在当日。
+    const afterChallenge = (s.phase === "DAY" || s.phase === "NIGHT") && s.wave && !s.wave.special;
+    check(s.lastSpecialDay === undefined || int(s.lastSpecialDay, SPECIAL.first, afterChallenge ? s.day : s.completed) &&
         s.lastSpecialDay % BOSS_INTERVAL_NIGHTS !== 0, "特殊守村间隔记录无效");
     if (s.phase === "DAY" || s.phase === "NIGHT") {
         const w = s.wave;
@@ -236,6 +250,7 @@ export function validateState(s: GameState) {
         if (w.special !== undefined) {
             const spec = w.special;
             check(spec && spec.rule === SPECIAL.rule && SPECIAL_IDS.includes(spec.id) && int(spec.seed, 0, 0xffffffff) &&
+                (spec.ordinarySeed === undefined || int(spec.ordinarySeed, 0, 0xffffffff)) &&
                 w.rhythm === WAVE_RHYTHM.cardTuned && w.affix === "NONE" && s.day >= SPECIAL_NIGHTS[spec.id].first &&
                 s.day % BOSS_INTERVAL_NIGHTS !== 0 && (s.lastSpecialDay === undefined || s.day - s.lastSpecialDay >= SPECIAL.gap), "特殊守村规则无效");
             const expected = specialEntries(s.day, spec, plan!);
@@ -248,6 +263,10 @@ export function validateState(s: GameState) {
             w.ordinaryHealthPercent === WAVE.ordinaryHealth[healthBand] || w.ordinaryHealthPercent === WAVE.legacyOrdinaryHealth[healthBand], "波次生命倍率不合法");
         let last = 0, budget = 0;
         for (const e of w.entries) { check(e.kind !== BUTTON_RABBIT_KIND && own(e.kind, ENEMIES) && int(e.tick, last, lastAllowedTick) && int(e.appearanceSeed, 0, 0xffffffff) && ENEMIES[e.kind].unlock <= s.day); last = e.tick; budget += ENEMIES[e.kind].cost; }
+        const steamers = w.entries.filter(e => e.kind === GOUBULI.kind).length;
+        if (steamers) check(!w.special && s.day % BOSS_INTERVAL_NIGHTS !== 0 &&
+            !w.entries.some(e => ENEMIES[e.kind].boss) &&
+            steamers <= [...GOUBULI.bands].reverse().find(b => s.day >= b.from)!.max, "包子怪编队无效");
         check(budget === w.budget);
     } else check(s.wave === null);
     if (s.phase === "NIGHT") {
@@ -264,7 +283,9 @@ export function validateState(s: GameState) {
         check(s.night.airdropRule === undefined || (isAirdropRule(s.night.airdropRule) &&
             s.completed >= AIRDROP.unlockWaves && !!(s.night.activeHero || s.night.activeHeroes?.length)), "空投快照无效");
         const carriedItem = s.night.battleItem;
-        check(carriedItem === undefined || (carriedItem?.id === PAGER.id && s.night.airdropRule === AIRDROP.rule &&
+        check(carriedItem === undefined || ((carriedItem?.id === PAGER.id && s.night.airdropRule === AIRDROP.rule ||
+            carriedItem?.id === REWIND.id && s.completed >= REWIND.unlockWaves ||
+            carriedItem?.id === PERMIT.id && s.completed >= PERMIT.unlockWaves && hasPermitPair(s)) &&
             int(carriedItem.stock, 1) && Number.isSafeInteger(carriedItem.stock)), "战斗道具携带记录无效");
         check(s.night.bambooRule === undefined || (s.night.bambooRule === BAMBOO_COPTER.rule &&
             s.day >= BAMBOO_COPTER.firstWave && !s.wave.special), "竹蜻蜓快照无效");
@@ -312,7 +333,7 @@ export function validateState(s: GameState) {
         check(s.night.heroMovementRules === undefined || s.night.heroMovementRules === HERO_UNIFIED_WALK &&
             s.night.heroFieldRules === HERO_FIELD.skillTacticsRules && s.night.paceRules === NIGHT_PACE.rules, "本场英雄移速快照无效");
         check(s.night.heroDecisionRules === undefined ||
-            (s.night.heroDecisionRules === HERO_FIELD.decisionRules || s.night.heroDecisionRules === HERO_FIELD.initialDecisionRules) &&
+            (usesTeamForecasts(s.night.heroDecisionRules) || s.night.heroDecisionRules === HERO_FIELD.initialDecisionRules) &&
             !!(s.night.activeHero || s.night.activeHeroes?.length) && s.night.heroRepositionRules === HERO_FIELD.repositionRules,
             "本场英雄协同决策快照无效");
         check(s.night.heroRepositionRules === undefined || s.night.heroRepositionRules === HERO_FIELD.repositionRules &&

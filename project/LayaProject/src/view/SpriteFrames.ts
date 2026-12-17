@@ -31,6 +31,7 @@ export function drawTintedFrame(graphics: Laya.Graphics, texture: Laya.Texture, 
 /** 村庄配方允许独立不透明背景以 JPG 图页声明，微信交付用同一路径键读取 ASTC。 */
 const VILLAGE_JPEG_PAGES: Readonly<Record<string, string>> = {
     terrain_straight_0: "map/terrain_straight_0.jpg", chicken_streak_map_0: "activity/chicken_streak_map_0.jpg",
+    prologue_desk_0: "prologue/prologue_desk_0.jpg",
     express_road_0: "activity/express_road_0.jpg", bbq_stall_0: "activity/bbq_stall_0.jpg"
 };
 /** 高清预渲染二维合同：恢复源画布、共同足底与真实方向，九宫格保留原图的固定角和描边。 */

@@ -43,6 +43,7 @@ export class AnchoredTip extends Laya.Sprite {
         this.addChild(t);
     }
     show(text: string, target: () => TipTarget) {
+        this.message.html = text.includes("<font ");
         this.message.text = text;
         this.target = target;
         this.elapsed = 0;

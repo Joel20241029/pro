@@ -1,16 +1,20 @@
 {
-  "title": "防塔发射",
-  "authorship": "Original procedural short launch sound; shared by all tower types.",
+  "title": "防塔开炮 · 帆船重炮 C",
+  "authorship": "Thimras, Battle at sea, cannon_fire_1.ogg. Trimmed, filtered and level matched for tower volleys.",
+  "license": "Thimras — Battle at sea (CC0)",
+  "references": [
+    "https://opengameart.org/content/battle-at-sea",
+    "https://opengameart.org/sites/default/files/cannon_fire_1.ogg"
+  ],
+  "auditionSha256": "6d1f46d6f6a4256318e671d777826221019bba6a6fe0aa276f13138990c46312",
+  "masterWav": "source/audio/tower_fire.master.wav",
+  "masterSha256": "d621d0932beebfbb96e72b34fcdf26c1ef74ca56b5fa20db60efb3e2850e8621",
   "sampleRate": 22050,
-  "durationSeconds": 0.09,
-  "mp3Bitrate": "32k",
+  "durationSeconds": 0.44,
+  "mp3Bitrate": "12k",
+  "mp3Mode": "abr",
   "synthesis": {
-    "frequencyHz": 740,
-    "sweepHz": 440,
-    "noiseGain": 0.35,
-    "noiseSeed": 46,
-    "attackSeconds": 0.003,
-    "peak": 0.45
+    "peak": 0.8079775383770257
   },
   "bundle": "battle"
 }

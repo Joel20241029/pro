@@ -1,4 +1,5 @@
 import { C } from "./view/UiTheme";
+import { PERMIT } from "./config/ShopConfig";
 import { GameSession } from "./game/GameSession";
 import { BattleSimulation } from "./game/BattleSimulation";
 import { SaveStore } from "./storage/SaveStore";
@@ -42,6 +43,7 @@ export class Main extends Laya.Script {
     private nightIdleSeconds = 0;
     private memoryWarningPending = false;
     private nightAudioRetained = false;
+    private permitSeals = 0;
     private memoryWarning = () => {
         this.memoryWarningPending = true;
         this.reclaimIdleNight(0);
@@ -52,7 +54,7 @@ export class Main extends Laya.Script {
     private resize = () => { this.loading?.resize(); this.view?.resize(); };
     private interact = () => {
         const session = this.session;
-        if (!session?.state || ["BACKGROUND", "WAIT_RESUME", "DAILY_RATION", "DISABLED", "ASSETS"].some(p => session.pauses.has(p as any))) return;
+        if (this.view?.inPrologue || !session?.state || ["BACKGROUND", "WAIT_RESUME", "DAILY_RATION", "DISABLED", "ASSETS"].some(p => session.pauses.has(p as any))) return;
         this.music?.setEnabled(session.state.settings.music); this.music?.interact();
     };
     async onStart() {
@@ -92,16 +94,16 @@ export class Main extends Laya.Script {
                 session.enter();
             }
             if (session.state?.phase === "NIGHT" && (!await this.resources.ensure("night") || this.disposed)) return;
+            this.music = new WechatMusic(() => this.view?.showMusicProblem());
             this.view = new GameView(session, this.frames, this.platform!, () => {
-                if (!session.state || session.saves.pending || session.pauses.has("BACKGROUND") || session.pauses.has("DISABLED") || session.pauses.has("ASSETS")) return;
+                if (this.view?.inPrologue || !session.state || session.saves.pending || session.pauses.has("BACKGROUND") || session.pauses.has("DISABLED") || session.pauses.has("ASSETS")) return;
                 this.music?.setEnabled(session.state.settings.music);
                 this.music?.setBattle(session.state.phase === "NIGHT" && this.resources.ready("night"));
                 this.music?.interact(); this.music?.click();
             }, this.resources, () => {
                 if (session.state?.settings.music && this.resources.ready("night")) this.music?.enemyDefeat();
             }, cue => this.music?.heroDrawSound(cue), cue => this.music?.laohuSound(cue), playing => this.music?.setExpress(playing),
-            cue => this.music?.bbqSound(cue));
-            this.music = new WechatMusic(() => this.view?.showMusicProblem());
+            cue => this.music?.bbqSound(cue), this.music);
             Laya.stage.on(Laya.Event.CLICK, this, this.interact);
             Laya.stage.addChild(this.view.root);
             this.loading!.destroy(); this.loading = null;
@@ -137,6 +139,8 @@ export class Main extends Laya.Script {
         this.resources.advance(delta, !!this.session && !this.session.pauses.has("BACKGROUND") && !this.session.pauses.has("DISABLED"));
         this.updateLoadingStatus();
         this.syncResourcePause();
+        // 剧情只走前台实际时间。开村礼包、引导及每日任务等到片尾再推进。
+        if (this.view?.inPrologue) { this.view.update(delta); return; }
         // update可能在最后一轮发射后完成结算并清空battle；保留该对象消费真实发射事件。
         const finishingBattle = this.session?.battle;
         this.session?.update(delta); this.view?.update(delta);
@@ -156,6 +160,12 @@ export class Main extends Laya.Script {
             const night = this.session.state.phase === "NIGHT" && this.resources.ready("night");
             this.music?.setBattle(night);
             const live = this.session.battle;
+            // 只跟随两次落章越过的战斗时间点发声。暂停和界面重绘不会重复盖章。
+            const age = night ? live?.permitAge : undefined;
+            const seals = age === undefined ? 0 : age < PERMIT.stampGap ? 1 : 2;
+            if (seals > this.permitSeals && !this.session.pauses.size) this.music?.permitStamp();
+            this.permitSeals = seals;
+            this.music?.setRewind(night && !live?.outcome ? live?.rewindPhase : undefined, !!this.session.pauses.size);
             this.music?.setPatrolFlight(night && !this.session.pauses.size && !live?.outcome && !!live?.patrol?.spin?.flying);
             if (this.session.presentationBattle) this.nightAudioRetained = true;
             else if (this.nightAudioRetained) {

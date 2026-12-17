@@ -1,6 +1,7 @@
 import { paintActorShadow } from "./HeroGroundShadow";
 import { battleActorScale, projectBattlePoint } from "./BattleProjection";
 import { AnchoredTip } from "./AnchoredTip";
+import { guideText } from "./config/StarterGuideConfig";
 import { SPEECH } from "./config/ActorSpeechConfig";
 import { PATROL, PATROL_SPIN_ACTOR_FRAME } from "../config/PatrolConfig";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
@@ -17,7 +18,7 @@ import { C } from "./UiTheme";
 /** 淡紫儿双人与英雄共用站姿可见高度。城门读数按同一高度预留净空。 */
 export const PATROL_ACTOR_HEIGHT = WORLD_ART.villageActor.standingHeight;
 // 沿用英雄气泡高度与字体。长句扩宽，蓄力时在箭头侧面留出阅读空间。
-const TIPS = { hint: "按住任一人往下拉，松手发射", call: PATROL.spin.name, width: 340, side: 147, callWidth: 194 } as const;
+const TIPS = { hint: guideText("按住任一人往下拉，松手发射"), call: PATROL.spin.name, width: 340, side: 147, callWidth: 194 } as const;
 /** 蓄力的前半弧度内收回旋转站位，避免刚开始拖动时人物横跳。 */
 const SPREAD_BLEND_ANGLE = .5;
 

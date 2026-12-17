@@ -79,7 +79,7 @@ test('failed final save retries without duplicating damage or feedback; pure res
     g.newVillage(); assert.equal(g.presentationBattle, null);
 });
 test('defeat preserves the gate death snapshot but does not keep living monsters displayed', () => {
-    const { g, b } = endingSession(1, true); g.update(.05); assert.equal(g.state.phase, 'GAME_OVER'); assert.equal(g.battle, null);
+    const { g, b } = endingSession(1, true); g.update(.05); assert.equal(g.state.phase, 'DAY'); assert.equal(g.battle, null);
     const f = new CombatPresentation(); f.sync(g.presentationBattle, g.takeCombatFeedback()); assert.equal(g.presentationBattle, b); assert(f.deathPose(1));
     f.advance(.87); assert.equal(f.deaths.size, 0);
 });

@@ -153,28 +153,6 @@
     },
     "clips": [
       {
-        "id": "motion_house_smoke",
-        "x": 77,
-        "y": 8,
-        "w": 21,
-        "h": 25,
-        "frames": [
-          "motion_house_smoke_0",
-          "motion_house_smoke_1",
-          "motion_house_smoke_2",
-          "motion_house_smoke_3",
-          "motion_house_smoke_4",
-          "motion_house_smoke_5",
-          "motion_house_smoke_6",
-          "motion_house_smoke_7",
-          "motion_house_smoke_8",
-          "motion_house_smoke_9"
-        ],
-        "rest": "motion_house_smoke_0",
-        "fps": 8,
-        "attack": false
-      },
-      {
         "id": "motion_house_window",
         "x": 66,
         "y": 77,
@@ -281,90 +259,6 @@
         ],
         "rest": "motion_logging_saw_0",
         "fps": 12,
-        "attack": false
-      }
-    ]
-  },
-  "patrol": {
-    "body": {
-      "id": "motion_patrol_body",
-      "x": 16,
-      "y": 15,
-      "w": 96,
-      "h": 105
-    },
-    "clips": [
-      {
-        "id": "motion_patrol_lantern",
-        "x": 88,
-        "y": 53,
-        "w": 28,
-        "h": 37,
-        "frames": [
-          "motion_patrol_lantern_0",
-          "motion_patrol_lantern_1",
-          "motion_patrol_lantern_2",
-          "motion_patrol_lantern_3",
-          "motion_patrol_lantern_4",
-          "motion_patrol_lantern_5",
-          "motion_patrol_lantern_6",
-          "motion_patrol_lantern_7"
-        ],
-        "rest": "motion_patrol_lantern_0",
-        "fps": 7,
-        "attack": false
-      },
-      {
-        "id": "motion_patrol_streamer",
-        "x": 15,
-        "y": 54,
-        "w": 35,
-        "h": 31,
-        "frames": [
-          "motion_patrol_streamer_0",
-          "motion_patrol_streamer_1",
-          "motion_patrol_streamer_2",
-          "motion_patrol_streamer_3",
-          "motion_patrol_streamer_4",
-          "motion_patrol_streamer_5",
-          "motion_patrol_streamer_6",
-          "motion_patrol_streamer_7"
-        ],
-        "rest": "motion_patrol_streamer_0",
-        "fps": 7,
-        "attack": false
-      }
-    ]
-  },
-  "hearth": {
-    "body": {
-      "id": "motion_hearth_body",
-      "x": 23,
-      "y": 44,
-      "w": 82,
-      "h": 76
-    },
-    "clips": [
-      {
-        "id": "motion_hearth_flame",
-        "x": 43,
-        "y": 43,
-        "w": 35,
-        "h": 45,
-        "frames": [
-          "motion_hearth_flame_0",
-          "motion_hearth_flame_1",
-          "motion_hearth_flame_2",
-          "motion_hearth_flame_3",
-          "motion_hearth_flame_4",
-          "motion_hearth_flame_5",
-          "motion_hearth_flame_6",
-          "motion_hearth_flame_7",
-          "motion_hearth_flame_8",
-          "motion_hearth_flame_9"
-        ],
-        "rest": "motion_hearth_flame_0",
-        "fps": 13,
         "attack": false
       }
     ]

@@ -16,19 +16,6 @@ function journal(s: Laya.Sprite) {
 }
 const PAINTERS: Record<string, Painter> = {
     icon_settings: journal, icon_journal: journal,
-    icon_feature_menu: s => {
-        // 64 逻辑像素图标中的四格菜单；主体和其他边栏图标使用同一棕色轮廓。
-        for (const y of [9, 35]) for (const x of [9, 35])
-            s.graphics.drawRoundRect(x, y, 20, 20, 4, 4, 4, 4, G.cream, G.dark, 3);
-    },
-    // 收起箭头的画内留白比方形图标多，抬高可见笔画来平衡下方文字。
-    icon_feature_collapse: s => line(s.graphics, [12, 32, 32, 12, 52, 32], G.dark, 7),
-    icon_test_tools: s => {
-        const g = s.graphics;
-        g.drawCircle(32, 32, 29, "#fbefd0", "#815a3c", 3);
-        poly(g, [13,46,32,27,32,18,40,10,46,10,41,21,45,25,55,20,54,29,47,36,38,36,19,54,13,53], "#73858c", "#333840", 3.6);
-        line(g, [19,46,33,32], "#e3edf0", 3);
-    },
     icon_back: s => line(s.graphics, [41, 11, 20, 32, 41, 53], G.dark, 8),
     icon_question: s => {
         const g = s.graphics;

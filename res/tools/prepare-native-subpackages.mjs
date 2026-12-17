@@ -6,12 +6,12 @@ import { atlasGroups } from './resource-bundles.mjs';
 
 export const stages = ['village', 'night'];
 const imageExtension = /\.(png|jpg)$/;
-// 逐页对照后，保留角色和 UI 的 8×8，主地图和活动散件用 10×10，三张独立活动背景用 12×12。
+// 逐页对照后，保留角色和 UI 的 8×8，主地图和活动散件用 10×10，独立活动背景和开村课桌用 12×12。
 // 块越大占用越低。KTX1 的 GL 格式和块长成对用于编码与验包。
 const standardAstc = { block: 8, glInternalFormat: 0x93b7 };
 const compactAstc = { block: 10, glInternalFormat: 0x93bb };
 const backdropAstc = { block: 12, glInternalFormat: 0x93bd };
-const activityBackdrops = new Set(['chicken_streak_map', 'express_road', 'bbq_stall']);
+const compressedBackdrops = new Set(['chicken_streak_map', 'express_road', 'bbq_stall', 'clinic_room', 'prologue_desk']);
 
 export function nativeResourcePlan(res) {
     const manifest = JSON.parse(fs.readFileSync(path.join(res, 'manifest.json'), 'utf8'));
@@ -29,8 +29,9 @@ export function nativeResourcePlan(res) {
         if (imageExtension.test(source) !== !!page || (page && atlasGroups[page.group]?.stage !== stage))
             throw new Error('图页与分包阶段不符：' + source);
         return { stage, source, bundled, output: source.replace(imageExtension, '.ktx'), page,
-            astc: page && activityBackdrops.has(page.group) ? backdropAstc :
-                page && (page.group === 'terrain_straight' || atlasGroups[page.group].category === 'activity') ? compactAstc : standardAstc };
+            // 诊所的表情立绘接近原图大小显示，沿用角色的 8×8 编码，保留发丝和眼睛轮廓。
+            astc: page?.group === 'clinic' ? standardAstc : page && compressedBackdrops.has(page.group) ? backdropAstc :
+                page && (page.group === 'terrain_straight' || page.group === 'prologue' || page.group === 'night_bursts' || atlasGroups[page.group].category === 'activity') ? compactAstc : standardAstc };
     }));
     if ([...pages.keys()].some(file => !planned.has('bundles/' + file))) throw new Error('图页没有加入分包');
     return files;
@@ -47,6 +48,24 @@ export function verifyAstcPage(data, { page, output, astc }) {
         throw new Error('ASTC 图页格式或尺寸不符：' + output);
 }
 
+/** 微信专用帧表。固定列省去每帧反复出现的字段名，编辑器仍保留原 v4 结构。
+ * 可选列是接地坐标和站宽。未声明的字段必须先更新两端格式及还原测试，不能在发布时被丢弃。 */
+export function nativeMetadata(source, bytes) {
+    if (!source.endsWith('/frames.bin')) return bytes;
+    const { frames, ...table } = JSON.parse(bytes);
+    const pages = new Map(table.pages.map((p, index) => [p.id, index]));
+    const rows = Object.entries(frames).map(([id, frame]) => {
+        const { page, rect, sourceSize, trimOffset, pivot, nineSlice, rotated, groundContact, standingWidthRatio, ...extra } = frame;
+        if (Object.keys(extra).length || !pages.has(page)) throw new Error('未支持的帧数据：' + id);
+        const row = [id, pages.get(page), rect.x, rect.y, rect.w, rect.h, sourceSize.w, sourceSize.h,
+            trimOffset.x, trimOffset.y, pivot.x, pivot.y, nineSlice, Number(!!rotated)];
+        if (groundContact || standingWidthRatio !== undefined) row.push(groundContact?.x, groundContact?.y);
+        if (standingWidthRatio !== undefined) row.push(standingWidthRatio);
+        return row;
+    });
+    return Buffer.from(JSON.stringify({ ...table, frameRows: rows }));
+}
+
 /** 从制作清单生成临时项目的微信分包。Laya 编辑器预览继续读取未压缩的制作图集。 */
 export function prepareNativeSubpackages(res, assets, destination, encoder = process.env.DAIDAI_ASTCENC || 'astcenc') {
     for (const entry of nativeResourcePlan(res)) {
@@ -58,7 +77,7 @@ export function prepareNativeSubpackages(res, assets, destination, encoder = pro
             throw new Error('待压缩图页与制作帧表不符：' + source);
         const target = path.join(destination, stage, output);
         fs.mkdirSync(path.dirname(target), { recursive: true });
-        if (!page) { fs.writeFileSync(target, bytes); continue; }
+        if (!page) { fs.writeFileSync(target, nativeMetadata(source, bytes)); continue; }
         // Laya 从压缩块上传时不转换 alpha，编码阶段完成预乘。
         execFileSync(encoder, ['-cl', original, target, `${astc.block}x${astc.block}`, '-thorough', '-pp-premultiply']);
         verifyAstcPage(fs.readFileSync(target), entry);

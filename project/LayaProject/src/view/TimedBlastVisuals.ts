@@ -1,5 +1,6 @@
 import { battleActorScale, battleCircleArc, drawBattleCircle, projectBattlePoint, unprojectBattlePoint } from "./BattleProjection";
 import { RULE } from "../config/RuleConfig";
+import { tacticClock } from "../game/Tactics";
 import { TIMED_BLAST } from "../config/TacticConfig";
 import { type RoadPoint } from "../game/BattleRoad";
 import type { BattleSimulation, CombatFeedback } from "../game/BattleSimulation";
@@ -74,7 +75,7 @@ export class TimedBlastVisuals {
         const planted = battle && !battle.outcome ? battle.blastAt : null;
         const at = planted ?? (aiming && battle ? this.preview === undefined ? battle.road.pointAt(battle.road.length / 2) : this.preview : null);
         if (at) {
-            const remaining = planted ? battle!.bellTicks * RULE.step : spec.delaySeconds;
+            const remaining = planted ? tacticClock(battle!, "TIMED_BLAST")!.bellTicks * RULE.step : spec.delaySeconds;
             const flash = remaining < V.blinkSeconds && Math.floor(remaining / V.blinkSeconds * V.blinkCount * 2) % 2 === 0;
             this.circle(at, spec.radius, flash ? "rgba(255,106,26,0.23)" : "rgba(232,108,35,0.14)", flash);
             if (planted) {

@@ -4,7 +4,7 @@
     const supported = function supportsNativeRankingSdk(version, minimum) {
     if (!version || !/^\d+\.\d+\.\d+$/.test(version)) return false;
     const parts = version.split(".").map(Number);
-    const difference = parts.findIndex((part, i) => part !== minimum[i]);
+    const difference = parts.findIndex((part2, i) => part2 !== minimum[i]);
     return difference < 0 || parts[difference] > minimum[difference];
   };
     const createCanvas = wx.createCanvas;

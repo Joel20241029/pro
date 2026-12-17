@@ -15,15 +15,15 @@ import type { LaohuRound, LaohuReels } from "../../game/Laohu521";
 export type SpendDetails = {
     title: string;
     actionText: string;
-    /** 只在标题隐藏身份时显示小头像，供玩家确认选中的对象。 */
-    image?: string;
-    avatarOnly?: boolean;
+    /** 左卡标题或英雄升星前后的星级。 */
+    benefit: string | readonly [before: number, after: number];
+    icon?: string;
     detail?: string;
-    starChange?: readonly [number, number];
-    coins?: number;
-    quantity?: string;
     showBadge?: boolean;
-};
+} & ({ coins: number; material?: never } | { material: ConfirmMaterial; coins?: never });
+
+/** 按实际道具或英雄卡显示单次消耗，不从说明文字反解数量。 */
+export type ConfirmMaterial = { image: string; count: number; name: string; avatarOnly?: boolean };
 export type ShopCatalogPage = "heroes" | "patrol" | "tactics";
 export type Panel = {
     type: string;
@@ -34,14 +34,25 @@ export type Panel = {
     scroll?: number;
     /** 村委会中浏览的人选和今晚出战人选分开。回到名单仍显示原卡片和滚动位置。 */
     heroPreview?: HeroChoice;
-    /** 卡片的合成链接只滚动到对应的名册行，继续由玩家点原有合成按钮。 */
+    /** 当前卡片只决定固定操作栏，不写入出战阵容。 */
+    heroSelection?: HeroChoice;
+    /** 卡册选中项只决定操作栏，preview 单独记录是否正在读资料。 */
+    tacticSelection?: string;
+    /** 抽卡结果首次到达名册时选中并滚到该英雄，之后保留玩家自己的滚动位置。 */
     heroFocus?: HeroChoice;
     /** 立绘浮层只存在于当前英雄名册或资料页，关闭后保留本页的滚动与页签。 */
     heroPortrait?: HeroChoice;
     bbqTest?: true;
+    /** 白天测试面板的一次性演出请求，由 GameView 在当次刷新中取走，不进入村庄命令。 */
+    photoTest?: "opening" | HeroChoice;
+    clinicTest?: true;
+    clinicScene?: import("./ClinicPanel").ClinicScene;
     bbq?: import("./BarbecuePanel").BarbecueScene;
     /** 播放游标只在本次打开期间存在，窗口重绘时也不会重放已发出的音效。 */
     patrolPreview?: (seconds: number) => void;
+    /** 本次备战列阵的画面时钟。切页注销绘制，返回时沿用已经走过的时间。 */
+    preparationTime?: number;
+    preparationPreview?: (seconds: number) => void;
     heroDrawMotion?: { after: number; started?: number; cue?: HeroDrawCue };
     /** 仅在本次打开中展示已揭晓的序号。存档回执仍由抽卡事务保留。 */
     heroRevealedSerial?: number;
@@ -73,6 +84,12 @@ export type Panel = {
     tabFeedback?: boolean;
     /** 商城打开期间按各商品页签分别记住滚动位置。 */
     shopScroll?: number[];
+    /** 页内选中的货位与只读详情均不进入购买指令或存档。 */
+    shopSelection?: number[];
+    shopDetails?: boolean;
+    shopPreview?: (seconds: number) => void;
+    /** 仅供战斗道具选择页使用，筛选不改变已携带的物品。 */
+    onlyAvailable?: boolean;
     /** 本次守村准备选择的一件道具；返回英雄、补给等页面后沿用，退出备战即撤销。 */
     battleItem?: import("../../config/ShopConfig").BattleItemId;
     /** 同一次打开商城期间记住卡册分类和各自的列表位置，返回时沿用原面板。 */
@@ -95,6 +112,7 @@ export interface PanelContext {
     readonly ui: UiWidgets;
     current: Panel | null;
     readonly refresh: () => void;
+    readonly prepareCoinClaim?: (icon: Laya.Sprite, coins: number | "labor") => void;
     readonly heroDrawSound?: (cue: HeroDrawCue | null) => void;
     readonly laohuSound?: (cue: LaohuCue | null) => void;
     readonly expressSound?: (playing: boolean) => void;

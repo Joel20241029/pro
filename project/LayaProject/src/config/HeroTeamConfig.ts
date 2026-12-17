@@ -98,8 +98,10 @@ export const HERO_FIELD = {
     repositionRules: "FIELD_REPOSITION_V1",
     // 1.1.0133 已写入第一版协同决策，续战时保留其落点与连击预判。无此标记的夜晚仍走原调度。
     initialDecisionRules: "FIELD_TEAM_DECISIONS_V1",
-    // 新开夜在统一移速与 V5 选位上启用特殊场投掷预判、双拳预约和影球收尾评分。
-    decisionRules: "FIELD_TEAM_DECISIONS_V2",
+    // V2 已启用特殊场投掷预判、双拳预约和影球收尾评分。旧夜重演时保留原接敌纵深和待命行为。
+    forecastDecisionRules: "FIELD_TEAM_DECISIONS_V2",
+    // 新开守夜在 V2 队伍协同上启用全场追击。预约只影响分工，不让可行动的输出英雄提前回防待命。
+    decisionRules: "FIELD_TEAM_DECISIONS_V3",
     ernanFight: 54, ernanRest: 6,
     rearOffsets: [-105, 105, -275], rearDepth: 26,
     // 三席落在撞门线后方的实际土路。移动承诺 0.6 战斗秒，短时突发威胁可提前打断。
@@ -150,7 +152,12 @@ export const HERO_SKILL_TACTICS = {
     usefulTowerHits: 3, // 贪心估算加辣时最多计入的近期塔击，防止塔区吸走全部走位。
 } as const;
 
-export type HeroDecisionRules = typeof HERO_FIELD.decisionRules | typeof HERO_FIELD.initialDecisionRules;
+export type HeroDecisionRules = typeof HERO_FIELD.decisionRules | typeof HERO_FIELD.forecastDecisionRules | typeof HERO_FIELD.initialDecisionRules;
+
+/** 开战、读档和规划器共用同一组具备 V2 命中预判的快照版本。 */
+export function usesTeamForecasts(rule: unknown) {
+    return rule === HERO_FIELD.forecastDecisionRules || rule === HERO_FIELD.decisionRules;
+}
 
 /** 新夜决策的相对收益。沿用 V5 的伤害与路程单位，调整只影响选敌和站位。 */
 export const TEAM_DECISIONS = {

@@ -115,7 +115,7 @@ function session(savedCoinRule) {
     return { game, failWrites(value) { fail = value; } };
 }
 
-test('every settlement consumes the ledger in order from current balance and commits once even after a storage retry', () => {
+test('only a win consumes the ledger in order from current balance and commits once even after a storage retry', () => {
     for (const outcome of ['WIN', 'LOSE']) {
         const { game, failWrites } = session(), battle = game.battle;
         const reward = outcome === 'WIN' ? Math.floor(game.state.night.reward.total * 1.5) : 0;
@@ -131,10 +131,11 @@ test('every settlement consumes the ledger in order from current balance and com
         failWrites(false);
         game.retry();
         assert(!game.saves.pending);
-        assert.equal(game.state.coins, 3 + reward);
-        assert.match(game.state.summary, /明波当铺结算，获得 5 尔币，扣除 3 尔币/);
+        assert.equal(game.state.coins, outcome === 'WIN' ? 3 + reward : 1);
+        if (outcome === 'WIN') assert.match(game.state.summary, /明波当铺结算，获得 5 尔币，扣除 3 尔币/);
+        else assert.doesNotMatch(game.state.summary, /明波当铺结算/);
         game.retry();
-        assert.equal(game.state.coins, 3 + reward);
+        assert.equal(game.state.coins, outcome === 'WIN' ? 3 + reward : 1);
     }
 });
 

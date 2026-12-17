@@ -11,9 +11,10 @@ const { drawBoot } = require(path.join(compiled, 'view/panels/SessionPanels.js')
 const keys = ['daidai_village.save.a', 'daidai_village.save.b'];
 
 // Pin the last pre-removal release and the current village format independently of the writer.
-const currentSchema = 9, previousSchema = 8, previousRules = 24;
+const { packVillage, unpackVillage } = require(path.join(compiled, 'storage/VillageSections.js'));
+const currentSchema = 10, previousSchema = 9, previousRules = 25;
 function envelope(configVersion, revision = 1, seed = 1, schemaVersion = currentSchema) {
-    const body = { schemaVersion, configVersion, revision, commitId: `fixture:${seed}:${revision}`, commitType: 'NORMAL', payload: createGame(seed) };
+    const body = { schemaVersion, configVersion, revision, commitId: `fixture:${seed}:${revision}`, commitType: 'NORMAL', payload: schemaVersion === currentSchema ? packVillage(createGame(seed)) : createGame(seed) };
     return canonical({ ...body, checksum: crc32(canonical(body)) });
 }
 class MemoryStore {
@@ -44,7 +45,7 @@ function assertNewVillage(game, storage) {
     assert.equal(populationCounts(game.state).workers, POPULATION.founderWorkLeft.length);
     assert.equal(game.state.completed, 0); assert.equal(game.saves.pending, null);
     const raw = storage.values.get(keys[0]); assert.equal(storage.values.get(keys[1]), raw);
-    assert.deepEqual(JSON.parse(raw).payload, game.state); assert.equal(JSON.parse(raw).configVersion, CONFIG_VERSION);
+    assert.deepEqual(unpackVillage(JSON.parse(raw).payload), game.state); assert.equal(JSON.parse(raw).configVersion, CONFIG_VERSION);
     const writes = storage.writes.length, reopened = session(storage);
     assert.deepEqual(reopened.state, game.state); assert.equal(storage.writes.length, writes);
 }
@@ -107,7 +108,7 @@ test('a prior annual-challenge save remains untouched until the player chooses t
 test('device settings write independently of a running battle and village slots', () => {
     const body = JSON.parse(envelope(CONFIG_VERSION));
     delete body.checksum;
-    body.payload.settings = { speed: 3, music: false };
+    body.payload.progress.data.settings = { speed: 3, music: false };
     const raw = canonical({ ...body, checksum: crc32(canonical(body)) });
     const storage = new MemoryStore([raw, null]), game = session(storage);
     assert.deepEqual(game.state.settings, { speed: 3, music: false });
@@ -414,10 +415,12 @@ test('cold loads retain a winning notice independently of unclaimed income and n
     finishNight(closed, 0);
     store.prepare(closed); store.commit();
     const failed = new SaveStore(memory).inspect().state;
-    assert.equal(failed.phase, 'GAME_OVER');
+    assert.equal(failed.phase, 'DAY');
     assert.equal(failed.population.pending, net);
     assert.equal(failed.population.notice, undefined);
-    failed.population.notice = expected;
+    assert.equal(failed.gate, 1);
+    assert.equal(failed.defeats, 1);
+    failed.population.notice = { ...expected, day: failed.day };
     assert.throws(() => store.prepare(failed), /村民结算提示/);
 });
 

@@ -1,6 +1,6 @@
+import { tacticClock } from "../game/Tactics";
 import { SIBEIER } from "../config/SibeierHeroConfig";
 import { SibeierVisuals } from "./SibeierVisuals";
-import { TOWER_AMMO } from "../config/DefenseConfig";
 import type { HeroStroll } from "./HeroStroll";
 import { CAODAZHUANG } from "../config/CaodazhuangHeroConfig";
 import { CAODAZHUANG_TIP, CaodazhuangVisuals } from "./CaodazhuangVisuals";
@@ -69,6 +69,7 @@ import { WORLD_ART } from "./config/WorldArtConfig";
 import { TowerRageEffects } from "./TowerRageEffects";
 import { TowerOvertimeEffects } from "./TowerOvertimeEffects";
 import { TowerDisruptEffects } from "./TowerDisruptEffects";
+import { BunProjectiles, steamerPose } from "./GoubuliVisuals";
 import { GateShieldEffects } from "./GateShieldEffects";
 import { WorldInteraction, WorldItem } from "./WorldInteraction";
 import { ProjectileVisuals } from "./ProjectileVisuals";
@@ -192,6 +193,7 @@ export class VillageWorld {
     private readonly floatfaceVisuals = new FloatfaceVisuals(this.world, this.art);
     private readonly tractorVisuals = new TractorVisuals(this.world);
     private shield: GateShieldEffects;
+    private bunProjectiles?: BunProjectiles;
     private lastBattle: BattleSimulation | null = null;
     private renderedBattle: BattleSimulation | null = null;
     private lastBattleTick = 0;
@@ -200,7 +202,7 @@ export class VillageWorld {
     // 地表可跨帧缓存，塔位是否已建以当前画面所用的战斗快照或村庄为准。
     private readonly towerGrounds = new Map<string, { soil: Laya.Sprite; stones: Laya.Sprite; cast: Laya.Sprite }>();
     private battleScene = false;
-    private readonly towerDetails = new Map<number, { pad: Laya.Sprite; emblem: Laya.Sprite }>();
+    private readonly towerPads = new Map<number, Laya.Sprite>();
     private edgeLight?: Laya.Sprite;
     private entranceAt = 0;
     private renderDelta = 0;
@@ -267,10 +269,7 @@ export class VillageWorld {
                 pad.name = "VacantTowerPad";
                 pad.mouseEnabled = false;
                 pad.scale(1 / TOWER_VIEW.emptyScale, 1 / TOWER_VIEW.emptyScale);
-                // 铜章嵌在石塔原有的海报位置，不改塔身、转轴和升级动作。
-                const badge = node.addChild(new Laya.Sprite()).size(26, 26);
-                badge.mouseEnabled = false;
-                this.towerDetails.set(Number(p.id.split(":")[1]), { pad, emblem: badge });
+                this.towerPads.set(Number(p.id.split(":")[1]), pad);
             }
         }
         this.projectileVisuals = new ProjectileVisuals(this.shots, art);
@@ -329,6 +328,7 @@ export class VillageWorld {
         }
     }
     private releaseBattleNodes() {
+        this.bunProjectiles?.reset();
         this.patrolWasCharging = false;
         this.patrolReadyAt = 0;
         for (const visual of this.enemyVisuals) visual.groupMark?.destroy(true);
@@ -498,7 +498,7 @@ export class VillageWorld {
                 for (const node of [soil, stones, cast]) node.mouseEnabled = false;
                 soil.pos(x, y).scale(scale, scale);
                 stones.pos(x, y).scale(scale, scale);
-                paintTowerSite(this.art, soil.graphics, stones.graphics, this.towerDetails.get(index)!.pad,
+                paintTowerSite(this.art, soil.graphics, stones.graphics, this.towerPads.get(index)!,
                     index, this.scene.towerFacing[index], this.scene.perspective);
                 cast.pos(0, -9);
                 this.towerGrounds.set(prop.id, { soil, stones, cast });
@@ -612,7 +612,7 @@ export class VillageWorld {
         const mud = presentation?.stumpMud;
         const face = presentation?.floatfaceShift;
         const enemyAction = (enemy: Enemy) => presentation &&
-            (copterActionPose(this.art, enemy, presentation.tick - 1, presentation.normalPace) ||
+            (enemy.steamer ? { steamer: steamerPose(enemy, presentation.normalPace) } : copterActionPose(this.art, enemy, presentation.tick - 1, presentation.normalPace) ||
                 toss && nanlouActionPose(enemy, presentation, toss) || charm && princessActionPose(enemy, charm) ||
                 mud && stumpActionPose(enemy, mud) ||
                 face && floatfaceActionPose(this.art, enemy, presentation.tick - 1, presentation, face) ||
@@ -745,20 +745,7 @@ export class VillageWorld {
                 const scale = this.scene.towerScales[index] * (t.kind ? 1 : TOWER_VIEW.emptyScale);
                 p.node.scale(scale, scale);
                 facing = this.scene.towerFacing[index];
-                const { pad, emblem } = this.towerDetails.get(index)!;
-                pad.visible = !t.kind;
-                emblem.visible = !!t.kind;
-                if (t.kind && emblem.name !== t.kind + this.art.darkGround) {
-                    emblem.name = t.kind + this.art.darkGround;
-                    const g = emblem.graphics;
-                    g.clear();
-                    if (this.art.darkGround) drawLightPool(g, 13, 23, 29, 36, "#ffac32", .53);
-                    g.drawCircle(13, 14, 13, "#783c25", "#55241d", 1.4);
-                    g.drawCircle(13, 12, 12, "#ffcf65", "#9f5626", 1);
-                    g.drawCircle(13, 12, 9, this.art.darkGround ? "#fff6bb" : "#fff1c3");
-                    drawTintedFrame(g, this.art.get(TOWER_AMMO[t.kind].icon), 3, 2, 20, 20, "#ffffff");
-                }
-                if (t.kind) emblem.pos(49, 68);
+                this.towerPads.get(index)!.visible = !t.kind;
                 kind = t.kind ? "CANNON" : null;
                 level = t.level;
             }
@@ -791,7 +778,7 @@ export class VillageWorld {
         this.freshBuildingVillage = false;
         const gate = this.props.find(p => p.id === "building:gate")!;
         if (battle && this.art.ready("night")) {
-            const ringing = !battle.outcome && battle.bellTicks > 0 && battle.tactic?.effect === "MULTI_TARGET";
+            const ringing = !battle.outcome && !!tacticClock(battle, "MULTI_TARGET")?.bellTicks;
             if (ringing) {
                 this.bellAura.visible = true;
                 // 相位只跟随战斗 tick，暂停和打开面板时冻结。光圈沿用所在塔排的表现倍率。
@@ -850,7 +837,8 @@ export class VillageWorld {
                     this.feedback.spiceFlashAge(e.seq), battleActorScale(this.layout, at.y) * size, enemyAction(e),
                     this.feedback.starfruitImpactAge(e.seq), e.hp > 0 && presentation.tick < (e.maguochengStunnedUntil ?? 0),
                     e.hp > 0 && e.groupStartHp !== undefined ? groupAge : undefined, this.feedback.popcornMark(e), presentation.special ? e : undefined,
-                    groupHeads?.length);
+                    groupHeads?.length, e.rewind && e.hp > 0 && !presentation.outcome && !carried && !e.zhaoLift ? presentation.rewindAge : undefined,
+                    !!e.rewind && presentation.tick > e.rewind.start && presentation.tick <= e.rewind.end);
                 if (fleeing) n.alpha = Math.max(0, 1 - this.retreatAge);
                 const recoil = this.feedback.patrolRecoil(e.seq, verticalScale);
                 if (carried) n.pos(carried.x, carried.y);
@@ -906,6 +894,9 @@ export class VillageWorld {
         const disruptDepth = this.towerDisrupt.update(this.art.ready("night") ? battle : null, towerVisuals);
         const tractorDepth = this.tractorVisuals.update(battle, this.layout, towerVisuals, { node: gate.node, visual: gate.visual! });
         const shieldDepth = this.shield.update(battle, { node: gate.node, visual: gate.visual! }, this.layout, events);
+        if (presentation?.buns.length || events.some(e => e.type === "bunGate"))
+            this.bunProjectiles ??= new BunProjectiles(this.shots, this.art);
+        this.bunProjectiles?.update(presentation, this.layout, gate.visual!, events, this.feedback.time);
         const presentedSpin = presentation?.patrol?.spin;
         // 旧夜仍用原房门坐标投影行进路线，战斗画面上的房屋统一隐藏。
         const legacyBooth = presentedSpin && !presentedSpin.countdownEntry ? this.scene.legacyBooth : undefined;

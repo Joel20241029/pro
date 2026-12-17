@@ -51,6 +51,7 @@ function battle(game) {
 }
 
 function win(game) {
+    const streak = structuredClone(game.state.chickenStreak);
     const simulation = battle(game);
     simulation.cursor = simulation.base.wave.entries.length;
     // 跳过队列模拟胜利时仍须播完特殊开场，生存局须到达末步。
@@ -59,6 +60,12 @@ function win(game) {
     if (simulation.special?.id === 'HOLD') simulation.tick = require(path.join(process.env.DAIDAI_TEST_BUILD, 'game/SpecialBattle')).survivalTicks - 1;
     game.update(.1);
     assert.equal(simulation.outcome, 'WIN');
+    if (simulation.special) {
+        assert.deepEqual(game.state.chickenStreak, streak);
+        assert.equal(game.state.wave.special, undefined);
+        assert.equal(game.state.population.notice, undefined);
+        return win(game);
+    }
     assert.equal(game.state.population.notice.day, game.state.completed);
     game.dismissLabor(game.state.completed);
     assert.equal(game.state.phase, 'DAY', game.error);
@@ -147,7 +154,7 @@ test('same-wave restart preserves progress, retreat clears the attempt, and a ne
     assert.equal(game.state.chickenStreak.target, event.maximumTarget);
     battle(game).gate = 0;
     game.update(.1);
-    assert.equal(open().state.phase, 'GAME_OVER');
+    assert.equal(open().state.phase, 'DAY');
     assert.equal(open().state.chickenStreak.failed, true);
     game.newVillage();
     assert.equal(open().state.completed, 0);

@@ -28,7 +28,7 @@ import { TOWERS, TowerKind } from "./GameConfig";
 import { PATROL_MODE, PATROL_SPIN_FAST_TWIN, PatrolMode } from "../config/PatrolConfig";
 import type { DrawCount } from "../config/CardDrawConfig";
 import { PAID_AMMO, STARTER_AMMO, TOWER_AMMO, TOWER_AMMO_HIT_BONUS, TOWER_BUILD_COINS } from "../config/DefenseConfig";
-import { APPEARANCE_DOMAIN, appearanceSeed, BATTLE_LIGHTING } from "./EnemySeed";
+import { BATTLE_LIGHTING, naturalBattleLighting } from "./EnemySeed";
 import { HERO, HERO_UNIFIED_WALK, SLOWER_HERO_SORTIE, SONGLEI, ZHIZHUO_WHIRL } from "../config/HeroConfig";
 import { HERO_SKILL_RULES } from "../config/HeroSkillConfig";
 import { HERO_FIELD, HERO_TEAM } from "../config/HeroTeamConfig";
@@ -300,15 +300,14 @@ export function applyCommand(s: GameState, c: Command) {
             requireRule(s.wave !== null, "波次未准备好");
             requireRule(c.useCherryForEmpty === true || depletedTowerAmmo(s).length === 0, "请先补给或确认本场用樱桃弹");
             if (!s.ammoSupply && PAID_AMMO.some(kind => ownsTowerAmmo(s, kind))) s.ammoSupply = initialAmmoSupply(s);
-            delete s.bbq;
+            if (!s.wave.special) delete s.bbq;
             const reward = economy(s), heroes = selectedHeroes(s);
             const lineup = heroes.length > 1 ? { activeHeroes: [...heroes], heroTeamRules: HERO_TEAM.rules } : heroes.length ? { activeHero: heroes[0] } : {};
             const straightRoadVersion = s.towerLayout ? STRAIGHT_ROAD_V7 : STRAIGHT_ROAD_V5;
-            const lightingRoll = appearanceSeed(APPEARANCE_DOMAIN.battleLighting, s.rng.world, s.run, s.day);
             const { workers, total } = populationCounts(s);
             s.night = { labor: { workers, total },
                 ...(s.ammoSupply ? { ammoSpent: [] } : {}),
-                mapLighting: lightingRoll % 2 === 0 ? BATTLE_LIGHTING.day : BATTLE_LIGHTING.night,
+                mapLighting: s.handaNightReady ? BATTLE_LIGHTING.night : naturalBattleLighting(s),
                 lootRules: BATTLE_LOOT.rule, snailTauntRules: SNAIL_TAUNT.rule,
                 ...(s.completed >= XUYONG_EXPRESS.unlockWaves ? { expressDropRule: XUYONG_EXPRESS.dropRule } : {}),
                 ammoHitBonusRules: TOWER_AMMO_HIT_BONUS.rule,

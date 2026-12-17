@@ -8,7 +8,6 @@
 | `stone_parts.png` | 石塔固定主体、装石托兜和空托兜；当前小场景只检查装石组合 |
 | `frost_parts.png` | 寒塔主体与独立顶部核心 |
 | `road_sprite.png` | 按用户允许的独立图片方案制作的圆弯道路，带透明通道 |
-| `road_material.png` | 前一轮程序道路的材质试验输入，保留溯源；当前场景不使用 |
 | `sources.json`、`road-source.json` | 完整提示词、参考及生成来源 |
 | `probe-recipe.json` | 原图裁切范围、输出高度与制作工程目标路径，可重复构建 |
 | `road-coverage.json` | 既有逻辑道路的 505 个采样点与道路图片透明度覆盖检查，未改变寻路点 |

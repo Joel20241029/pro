@@ -146,6 +146,7 @@ class Sprite {
     scale(x,y) { this.scaleX=x; this.scaleY=y; return this; }
     pivot(x,y) { this.pivotX=x; this.pivotY=y; return this; }
     addChild(n) { this.children.push(n); n.parent = this; return n; }
+    removeSelf() { this.parent.children.splice(this.parent.children.indexOf(this), 1); this.parent = null; return this; }
     destroyChildren() { this.children.length = 0; }
     destroy() { this.destroyChildren();this.destroyed=true;if(this.parent)this.parent.children.splice(this.parent.children.indexOf(this),1);this.parent=null;this.handlers={}; }
     getChildAt(i) { return this.children[i]; }
@@ -179,7 +180,7 @@ function panelView(game, overlay = new Sprite()) {
     const ui = new UiWidgets(art, () => view.clickSounds++);
     Object.assign(view, { resources: { ready: () => true }, ui, clickSounds: 0, modal(title, subtitle, close, size = { width: 668, height: 860 }, help) {
         this.help = help;
-        this.box = new Sprite().size(size.width, size.height);
+        this.box = new Sprite().addChild(new Sprite()).size(size.width, size.height);
         return this.box;
     } });
     ui.label = (parent, text, x, y, w, font, color, bold, h) => {
@@ -188,7 +189,7 @@ function panelView(game, overlay = new Sprite()) {
     return view;
 }
 function imageNode(parent, id, x, y, width, height = width) {
-    const node = new Sprite().pos(x, y).size(width, height); node.name = id;
+    const node = new Sprite().pos(x, y).size(width, height); node.name = id; node.assetId = id;
     node.pivot = (x,y) => { node.pivotX=x; node.pivotY=y; return node; };
     node.scale = (x,y) => { node.scaleX=x; node.scaleY=y; return node; };
     parent.addChild(node); return node;
@@ -205,7 +206,7 @@ function assertCellBadge(card, name) {
 }
 
 test('training opens directly, confirms once and returns to preparation', () => {
-    const { game } = session(), view = panelView(game);
+    const { game } = session(), view = preparationView(game);
     const nodes = node => [node, ...node.children.flatMap(nodes)];
     const find = name => nodes(view.box).find(n => n.name === name);
     view.ui.image = imageNode;
@@ -213,7 +214,6 @@ test('training opens directly, confirms once and returns to preparation', () => 
     const state = learnPatrol(game.state);
     state.coins = 0;
     const before = canonical(state);
-    view.resources = { ready:()=>true, states:{night:{phase:'READY'}}, ensure:()=>{} };
     const preparation = { type: 'start', scroll: 14 };
     const house = { type: 'patrol', back: preparation };
     view.open(house);
@@ -250,8 +250,16 @@ test('spin training fits a short screen with the base radius and stars in place'
     assert(view.box.height < 558);
     const body = find('PatrolHomeShopLink').parent;
     assert(body.y + body.height * body.scaleY <= view.box.height);
-    assert.match(copy(), /淡紫儿飞速旋转/);
-    assert.match(copy(), /砸地伤害.*就绪间隔.*砸地半径/);
+    assert.match(copy(), /飞速旋转/);
+    assert(find('PatrolTrainingYard') && find('HeroCardProgress'));
+    assert(!copy().includes('自动出战') && view.help[0].body.includes('不占战技槽'));
+    const flyer = find('PatrolPreviewFlyer'), initialY = flyer.y, snapshot = canonical(game.state);
+    house.patrolPreview(1.54);
+    assert(flyer.y < initialY && flyer.rotation > 0);
+    house.patrolPreview(2.06);
+    assert.equal(flyer.y, initialY);
+    assert.equal(canonical(game.state), snapshot);
+    assert.match(copy(), /伤害.*间隔.*半径/);
     assert.doesNotMatch(copy(), /连发|弹仓|射速|补弹/);
     assert(!find('PatrolSkillEquip:spin') && !find('PatrolMode:rapid'));
     assert(find('PatrolSkillActionHint'));
@@ -260,7 +268,7 @@ test('spin training fits a short screen with the base radius and stars in place'
     assert.equal(view.current, house);
     assert.equal(game.state.patrol.skillCards.skills.spin.stars, initial + 1);
     assert.equal(game.state.coins, coins);
-    assert.match(copy(), /砸地半径 114 自动出战/);
+    assert.match(copy(), /半径 114/);
     view.layout.safeBottom = view.layout.safeTop + 760;
     find('PatrolHomeShopLink').event('click');
     assert.equal(view.current.shopCatalog.page, 'patrol');
@@ -271,7 +279,7 @@ test('spin training fits a short screen with the base radius and stars in place'
     view.close();
     game.command({ type: 'NIGHT' });
     view.open(house);
-    assert.match(copy(), /砸地半径 114 自动出战/);
+    assert.match(copy(), /半径 114/);
     assert(!find('PatrolSkillEquip:spin'));
     assert(!find('PatrolSkillUpgrade:spin'));
     assert(!find('button:升级'));
@@ -434,7 +442,7 @@ test('empty tower plus keeps its phase, fixed hit bounds and disappears after co
     game.state.towers[id]={kind:'ARROW',level:1};hud.clear();hud.draw(game.state,layout,{pads:PADS},anchors);hud.advance(.1);
     assert.equal(hud.node.getChildByName(`BuildTowerHint:${id}`),undefined);
 });
-test('the bottom recap is omitted after a win and still shown after a defeat', () => {
+test('both outcomes leave the village HUD free of the terminal recap', () => {
     const { finishNight } = require(path.join(compiled, 'game/VillageRules.js'));
     const layout = { mapTop: 280, footerTop: 980, gateY: 680, height: 1280, safeTop: 0, dateY: 42, resourcesY: 124 };
     const anchors = { towerAnchor: i => PADS[i], gateAnchor: () => ({ x: 360, y: 680 }) };
@@ -446,7 +454,7 @@ test('the bottom recap is omitted after a win and still shown after a defeat', (
         applyCommand(state, { type: 'NIGHT' });
         finishNight(state, outcome === 'WIN' ? state.gate : 0);
         if (outcome === 'WIN') state.summary += '\n本场捡到 3 件杂物，可到背包的「杂物」页出售。';
-        assert.equal(state.phase, outcome === 'WIN' ? 'DAWN' : 'GAME_OVER');
+        assert.equal(state.phase, outcome === 'WIN' ? 'DAWN' : 'DAY');
         const lines = [];
         const label = view.ui.label.bind(view.ui);
         view.ui.label = (parent, text, ...args) => {
@@ -454,7 +462,7 @@ test('the bottom recap is omitted after a win and still shown after a defeat', (
             return label(parent, text, ...args);
         };
         hud.draw(state, layout, { pads: PADS }, anchors);
-        assert.equal(lines.includes(state.summary), outcome === 'LOSE');
+        assert.equal(lines.includes(state.summary), false);
         assert(hud.node.getChildByName('button:村民'));
     }
 });
@@ -533,6 +541,7 @@ test('leaving a pressed button, ranking entry or tower cancels the engine click 
     hud.draw(game.state, layout, { pads: PADS }, anchors);
     const toggle = hud.node.getChildByName('SideMenuLayer').getChildByName('SideMenuToggle');
     assert.equal(toggle.getChildByName('buttonFace').getChildByName('buttonText').text, '功能');
+    assert.equal(toggle.getChildByName('buttonFace').getChildByName('buttonIcon').assetId, 'hud_side_menu');
     assert.equal(hud.featureTarget('RankingButton'), toggle);
     toggle.event('click', { touchId: 42 });
     hud.clear(); hud.draw(game.state, layout, { pads: PADS }, anchors);
@@ -589,7 +598,7 @@ test('leaving a pressed button, ranking entry or tower cancels the engine click 
     assert.deepEqual(cancelled, [0, 1, 2]);
 });
 
-test('daily tasks and the three unlocked activities remain on the right when the left menu is closed', () => {
+test('daily tasks and the four unlocked activities remain on the right when the left menu is closed', () => {
     const { game } = session(), view = panelView(game), opened = [];
     const { SIDE_FEATURES, TACTIC_UI } = require(path.join(compiled, 'view/config/TacticUiConfig.js'));
     const { HUD, LAYOUT } = require(path.join(compiled, 'view/config/HudConfig.js'));
@@ -643,7 +652,18 @@ test('daily tasks and the three unlocked activities remain on the right when the
     assert.equal(express.parent, right());
     assert(express.y > streak.y + streak.height);
     express.event('click', { touchId: 4 });
-    assert.deepEqual(opened, [{ type: 'dailyTasks' }, { type: 'laohu521' }, { type: 'chickenStreak' }, { type: 'xuyongExpress' }]);
+    const { CLINIC } = require(path.join(compiled, 'config/ClinicConfig.js'));
+    game.state.legacy.bestNight = CLINIC.unlockWaves;
+    game.state.completed = CLINIC.unlockWaves - 1;
+    redraw();
+    assert.equal(hud.featureTarget('ClinicButton', true), undefined);
+    game.state.completed = CLINIC.unlockWaves;
+    redraw();
+    const clinic = hud.featureTarget('ClinicButton', true);
+    assert.equal(clinic.parent, right());
+    assert(clinic.y > express.y + express.height);
+    clinic.event('click', { touchId: 5 });
+    assert.deepEqual(opened, [{ type: 'dailyTasks' }, { type: 'laohu521' }, { type: 'chickenStreak' }, { type: 'xuyongExpress' }, { type: 'clinic' }]);
     assert.equal(column().visible, false);
     assert.equal(hud.featureTarget('TacticsButton', true).parent, hud.node);
     assert.equal(column().visible, false);
@@ -655,6 +675,16 @@ test('daily tasks and the three unlocked activities remain on the right when the
         SIDE_FEATURES.filter(({ category }) => category !== 'activity')
             .map(({ name }, i) => [name, i * (size + gap), size, size]));
     assert.equal(hud.featureTarget('ShopButton', true), column().getChildByName('ShopButton'));
+    for (const [button, key] of [[layer().getChildByName('button:设置'), 'settings'],
+        [layer().getChildByName('SideMenuToggle'), 'collapse'],
+        ...SIDE_FEATURES.map(entry => [hud.featureTarget(entry.name), entry.panel])]) {
+        const face = button.getChildByName('buttonFace'), icon = face.getChildByName('buttonIcon');
+        assert.equal(icon.assetId, 'hud_side_' + key);
+        assert.equal(face.getChildByName('buttonText').visible, false);
+        assert.equal(icon.width, HUD.sideButton.artSize);
+        assert.equal(icon.x * 2 + icon.width, button.width);
+        assert.equal(icon.y * 2 + icon.height, button.height);
+    }
     assert(!column().getChildByName('TacticsButton'));
     layer().getChildByName('SideMenuToggle').event('click', { touchId: 2 });
     assert.equal(column().visible, false);
@@ -746,6 +776,7 @@ test('resizing an open guide preserves its panel, scroll list, offset and pause 
     const window = { windowWidth: 390, windowHeight: 844, statusBarHeight: 47, safeArea: { top: 47, bottom: 810 } };
     const menu = { width: 88, height: 32, top: 51, bottom: 83, left: 292, right: 380 };
     const view = Object.create(GameView.prototype);
+    view.albumFrame = { node: new Sprite(), sync() {} };
     view.finalImpactInput = { hitArea: {} };
     Object.assign(view, { resources: { ready: () => true }, game, panels, overlay, layout: new GameLayout(window, menu), platform: { window: { ...window, windowHeight: 900, safeArea: { top: 47, bottom: 866 } }, menu },
         root: new Sprite(), tip: { pos() {} }, results:{observe(){}}, tacticNotices:{observe(){}}, observedVillageRevision: game.villageRevision,
@@ -758,35 +789,58 @@ test('resizing an open guide preserves its panel, scroll list, offset and pause 
     assert(game.pauses.has('CHOICE')); assert.equal(canonical([...values]), saved); assert.equal(canonical(game.state), state);
 });
 
-test('night preparation opens enemy details and returns from spin training',()=>{
-    const {game} = session(), view = panelView(game); view.ui.image = imageNode;
-    learnPatrol(game.state);
-    view.art.portraitId = () => 'portrait';
+function preparationView(game) {
+    const view = panelView(game);
+    view.ui.image = imageNode;
     const { SpriteFrames } = require(path.join(compiled, 'view/SpriteFrames.js'));
     const clips = require('../../../res/animations.json').animations;
-    view.art.frameId = SpriteFrames.prototype.frameId.bind({animation: id => clips.find(clip => clip.id === id)});
+    Object.assign(view.art, {
+        portraitId: () => 'portrait',
+        animation: id => clips.find(clip => clip.id === id),
+        frameId: SpriteFrames.prototype.frameId,
+        widthForVisibleHeight: SpriteFrames.prototype.widthForVisibleHeight,
+        applyFrame(actor, id) { actor.frame = id; }
+    });
     view.resources = { ready:()=>true, states:{night:{phase:'READY'}}, ensure:()=>{} };
+    return view;
+}
+
+test('night preparation shows full-width tactics before items unlock and returns from enemy details',()=>{
+    const {game} = session(), view = preparationView(game);
+    learnPatrol(game.state);
     const nodes = node => [node,...node.children.flatMap(nodes)];
     const texts = () => nodes(view.box).map(node => node.text).filter(Boolean);
     const panel = {type:'start'}; view.open(panel);
-    assert(texts().includes('已建炮塔 2 座'));
-    assert(texts().includes('淡紫儿飞速旋转'));
-    assert(texts().includes('城门耐久') && texts().includes('胜利基础结算'));
+    assert(texts().includes('敌情') && texts().includes('×' + game.state.wave.entries.length));
+    assert(!texts().includes('淡紫儿') && !texts().includes('飞速旋转'));
+    assert(!nodes(view.box).some(n => n.name === 'PatrolDetails' || n.name === 'PatrolActionDot'));
+    const tactics = nodes(view.box).find(n => n.text === '战技').parent.parent;
+    assert.equal(tactics.width, tactics.parent.width);
+    assert(texts().some(t => t.startsWith(game.state.gate + '/')));
+    assert.equal(nodes(view.box).filter(node => node.name === 'LineupVacancy').length, 3);
     assert(!texts().includes('基础结算合计'));
+    assert(!nodes(view.box).some(node => node.name === 'ScrollList'));
+    assert.equal(view.box.getChildByName('PreparationContent').scaleX, 1);
     view.layout.safeBottom = view.layout.safeTop + 650;
     view.refresh();
-    const prepareList = view.box.getChildByName('ScrollList');
+    const content = view.box.getChildByName('PreparationContent');
     const start = view.box.getChildByName('button:开始守村');
-    assert(prepareList.maximum > 0);
-    assert(prepareList.y + prepareList.height < start.y);
+    assert(!nodes(view.box).some(node => node.name === 'ScrollList'));
+    assert(content.scaleX === content.scaleY && content.scaleX > 0 && content.scaleX < 1);
+    assert(content.y + content.height * content.scaleY < start.y);
+    assert(content.x + content.width * content.scaleX <= view.box.width);
+    assert(view.box.height <= 650);
     assert(start.y + start.height + 48 === view.box.height);
     game.state.wave.entries.push({ ...game.state.wave.entries.at(-1), kind: 'enemy_runner' });
     game.state.wave.entries.push({ ...game.state.wave.entries.at(-1), kind: 'enemy_armored' });
     game.state.wave.entries.push({ ...game.state.wave.entries.at(-1), kind: 'enemy_boar' });
-    view.box.getChildByName('button:敌情与收支').event('click',{});
+    nodes(view.box).find(node => node.name === 'button:敌情与收支').event('click',{});
     assert.equal(view.current.type,'nightDetails');
+    assert.equal(panel.preparationPreview, undefined);
+    assert(texts().some(t => t.includes('炮塔 2 座')));
     assert.equal(view.current.back,panel);
     assert(texts().includes('基础结算合计'));
+    assert(texts().includes('守村基础奖励') && texts().includes('村民净得（待领）'));
     assert(nodes(view.box).some(node => node.name === 'enemy_slime_walk_00'));
     for (const [id, name] of [['enemy_frog_walk_00','跃露蛙'], ['enemy_snail_walk_00','泥壳田螺']]) {
         assert(nodes(view.box).some(node => node.name === id));
@@ -799,21 +853,69 @@ test('night preparation opens enemy details and returns from spin training',()=>
     assert(!view.box.getChildByName('button:开始守村'));
     view.box.getChildByName('PanelBack').event('click',{});
     assert.equal(view.current,panel);
-    assert(texts().includes('已建炮塔 2 座'));
-    assert(texts().includes('淡紫儿飞速旋转'));
+    assert(!texts().some(t => t.includes('炮塔 2 座')));
+    assert(!texts().includes('淡紫儿') && !texts().includes('飞速旋转'));
     assert(!texts().includes('守村奖励合计'));
-    nodes(view.box).find(node => node.name === 'PatrolDetails').event('click',{});
     assert.equal(game.state.phase,'DAY');
-    assert.equal(view.current.type,'patrol');
-    assert.equal(view.current.back,panel);
-    view.box.getChildByName('PatrolDetailBack').event('click',{});
-    assert.equal(view.current,panel);
     nodes(view.box).find(node => node.name === 'button:选英雄').event('click', {});
     assert.equal(view.current.type, 'heroCommittee');
     assert.equal(view.current.back, panel);
     assert(nodes(view.box).some(node => node.name === 'HeroRosterShopLink'));
     view.box.getChildByName('heroCommittee:back').event('click', {});
     assert.equal(view.current, panel);
+});
+
+test('备战列阵分步入场，切页、后台和重绘不重播，不改村庄进度', () => {
+    const {game} = session(), view = preparationView(game);
+    const nodes = node => [node,...node.children.flatMap(nodes)];
+    const find = name => nodes(view.box).find(node => node.name === name);
+    prepareTestOpening(game.state);
+    game.state.selectedHeroes = ['Hero:longlong', 'Hero:zhaoliang', 'Hero:sibeier'];
+    const before = canonical(game.state), panel = {type:'start'};
+    view.open(panel);
+    const team = () => game.state.selectedHeroes.map(id => find('Lineup:' + id));
+    const [first, chair, last] = team(), origin = first.y;
+    view.advance(.1);
+    assert(first.y > origin && last.y === origin);
+    assert(first.frame.startsWith('hero_longlong_down_walk'));
+    view.advance(.5);
+    assert(chair.y > origin && chair.frame === 'hero_zhaoliang_down_idle');
+    game.pause('BACKGROUND');
+    view.advance(2);
+    assert.equal(panel.preparationTime, .6);
+    game.resume('BACKGROUND');
+    view.advance(2);
+    const feet = team().map(actor => actor.y);
+    assert(team().every(actor => actor.frame.endsWith('_down_idle')));
+    view.refresh();
+    assert.deepEqual(team().map(actor => actor.y), feet);
+    assert.equal(canonical(game.state), before);
+    find('LineupSelect').event('click', {});
+    assert.equal(view.current.type, 'heroCommittee');
+    assert.equal(panel.preparationPreview, undefined);
+});
+
+test('守夜分包未到时只画村庄，保留重试和敌情，加载后才挂载敌人', t => {
+    const {game} = session(), view = preparationView(game);
+    const previous = { timer: Laya.timer, Text: Laya.Text };
+    t.after(() => Object.assign(Laya, previous));
+    Laya.timer = { frameLoop() {}, clearAll() {} };
+    Laya.Text = class extends Sprite { static SHRINK = 'shrink'; };
+    const nodes = node => [node,...node.children.flatMap(nodes)];
+    const find = name => nodes(view.box).find(node => node.name === name);
+    const state = {phase:'DECODE',progress:1}, requests = [];
+    view.resources = { ready:id=>id === 'village' || state.phase === 'READY', states:{night:state}, ensure:id=>requests.push(id) };
+    const animation = view.art.animation;
+    view.art.animation = id => { assert(!id.startsWith('enemy_') || state.phase === 'READY'); return animation(id); };
+    view.open({type:'start'});
+    assert(find('PreparationLineup') && find('button:敌情与收支').mouseEnabled);
+    assert(find('ResourceProgress') && !find('button:开始守村').mouseEnabled);
+    state.phase = 'FAILED'; view.refresh();
+    find('button:重试准备守村').event('click', {});
+    assert.deepEqual(requests, ['night','night']);
+    state.phase = 'READY'; view.refresh();
+    assert(find('button:开始守村').mouseEnabled && !find('ResourceProgress'));
+    assert(nodes(view.box).some(node => node.name.startsWith('WaveEnemy:') && node.frame));
 });
 
 test('彩蛋按展示数量缩放并整组居中，全部到位后依次破壳', t => {
@@ -947,14 +1049,18 @@ test('synthesis reveals hero identity and the first trial reveals skills and sta
     assert(!collect().some(n => n.name === 'portrait_hero_zhizhuo_full'));
 
     view.open({ type: 'heroCommittee', id: hero, heroPortrait: hero });
-    assert(text().includes('尚未合成'));
+    assert(text().includes('待合成') && text().includes('同名卡已集齐'));
     assert(!text().some(label => /智卓|双瓶|传闻/.test(label)));
     assert(!collect().some(n => n.name === 'HeroPortraitMask' || n.name.startsWith('HeroDetailSection:')));
     collect().find(n => n.name === 'HeroCombineAction').event('click');
     assert.equal(view.current.type, 'spendConfirm');
     assert.equal(view.current.spend.title, '合成英雄');
-    assert.equal(view.current.spend.image,'zhizhuo_portrait');
-    assert(view.current.spend.avatarOnly);
+    assert.equal(view.current.spend.material.image,'zhizhuo_portrait');
+    assert(view.current.spend.material.avatarOnly);
+    assert(text().includes('同名英雄卡') && text().includes('×' + view.current.spend.material.count));
+    assert(!text().some(label => /智卓|双瓶|传闻/.test(label)));
+    assert(view.box.getChildByName('ConfirmExpense').getChildByName('HeroCardHead'));
+    assert(!view.box.getChildByName('ConfirmExpense').getChildByName('ConfirmCoin'));
     view.box.getChildByName('button:取消').event('click');
     assert(!game.state.heroCards.living[hero]);
 
@@ -1049,6 +1155,91 @@ test('shop catalog tabs filter cards and restore the same page and scroll after 
     assert.equal(scroll().content.y, -68);
 });
 
+test('英雄名册三列固定外框，滚动到指定英雄，换页和选择不改阵容', () => {
+    const { game } = session(), view = panelView(game);
+    const { HERO_CARD_ROSTER } = require(path.join(compiled, 'config/HeroCardConfig.js'));
+    const { heroCardCost } = require(path.join(compiled, 'game/HeroCollection.js'));
+    const s = game.state, ids = HERO_CARD_ROSTER.map(h => h.actorId);
+    s.openingGuide.complete = true;
+    view.ui.image = imageNode;
+    ids.forEach(id => grantTestHero(s, id));
+    s.selectedHeroes = ids.slice(0, 3);
+    s.heroCards.living[ids.at(-1)].stars = 16;
+    const before = canonical(s);
+    const page = {type:'heroCommittee', heroFocus:"Hero:caodazhuang"};
+    const all = node => [node, ...node.children.flatMap(all)];
+    const get = name => all(view.box).find(n => n.name === name);
+    const frame = () => {
+        assert.deepEqual([view.box.name,view.box.width,view.box.height],['panel:英雄名册',668,1124]);
+        assert.equal(get('HeroStarAction').y, 1029);
+        assert.equal(get('HeroLineupAction').y, 1029);
+    };
+    view.open(page);
+    frame();
+    assert.equal(page.heroSelection, "Hero:caodazhuang");
+    assert(!page.heroFocus && page.scroll > 0);
+    assert(!get('HeroLineupAction').mouseEnabled);
+    const list = get('ScrollList');
+    assert.equal(list.content.children.length, ids.length);
+    const [a,b,c,d] = list.content.children;
+    assert.equal(a.y,c.y);
+    assert(b.x > a.x+a.width && c.x > b.x+b.width && d.y > a.y+a.height);
+    const focused = get("heroCommittee:" + page.heroSelection);
+    assert(list.rowVisible(focused.y, focused.height));
+    for (const id of ids) {
+        const tile = get('heroCommittee:' + id);
+        if (id !== page.heroSelection) tile.event('click',{});
+        assert.equal(page.heroSelection,id);
+        const scroll = page.scroll;
+        const cost = heroCardCost(id,s.heroCards.living[id].stars);
+        assert(get('heroCommittee:' + id).getChildByName('HeroCardProgress').children.some(n => n.text === '0 / ' + cost));
+        get('button:资料').event('click');
+        frame();
+        assert(get('HeroPortrait:' + id) && get('HeroDetailSection:0'));
+        if (id === 'Hero:caodazhuang') assert(get('readout:icon_coin'));
+        get('button:传闻').event('click');
+        frame();
+        assert(get('HeroDetailSection:1'));
+        get('heroCommittee:back').event('click');
+        frame();
+        assert.equal(page.scroll, scroll);
+        assert.equal(page.heroSelection,id);
+    }
+    assert.equal(canonical(s),before);
+});
+
+test('首抽名册固定操作栏从合成接到上阵与完成，升星只提交一次', () => {
+    const {game} = session(), view = panelView(game);
+    view.ui.image = imageNode;
+    game.changed = () => view.refresh();
+    game.command({type:'DRAW_CARDS',size:1,starter:true,previousSerial:0});
+    const page = {type:'heroCommittee'};
+    view.open(page);
+    const tap = name => view.box.getChildByName(name).event('click',{});
+    tap('HeroCombineAction');
+    tap('button:确认合成');
+    const hero = 'Hero:zhizhuo';
+    assert.equal(game.state.heroCards.living[hero].stars,1);
+    tap('HeroLineupAction');
+    assert.deepEqual(game.state.selectedHeroes,[hero]);
+    tap('HeroRosterDone');
+    assert(!view.current);
+    game.state.openingGuide.complete = true;
+    game.state.heroCards.cards[hero] = 2;
+    view.open(page);
+    const tile = view.box.getChildByName('ScrollList').content.getChildByName('heroCommittee:' + hero);
+    assertCellBadge(tile,'HeroCardActionHint');
+    tap('button:资料');
+    tap('HeroStarAction');
+    const confirm = view.box.getChildByName('button:确认升星');
+    confirm.event('click'); confirm.event('click');
+    assert.equal(game.state.heroCards.living[hero].stars,2);
+    assert.equal(game.state.heroCards.cards[hero],0);
+    assert.equal(view.current.heroPreview, hero);
+    tap('HeroLineupAction');
+    assert.deepEqual(game.state.selectedHeroes,[]);
+});
+
 test('hero roster and details reuse the full portrait and closing it preserves the current page', () => {
     const { game } = session(), view = panelView(game);
     const hero = 'Hero:songlei', frame = 'portrait_hero_songlei_full';
@@ -1059,6 +1250,7 @@ test('hero roster and details reuse the full portrait and closing it preserves t
         return node;
     };
     const page = { type: 'heroCommittee', scroll: 355 };
+    const descendants = node => [node, ...node.children.flatMap(descendants)];
     const card = () => view.box.getChildByName('ScrollList').content.getChildByName('heroCommittee:' + hero);
     view.open(page);
     assert(!card().getChildByName('HeroPortrait:' + hero));
@@ -1069,9 +1261,10 @@ test('hero roster and details reuse the full portrait and closing it preserves t
     Object.assign(life, { years: 1, lived: 29 });
     view.refresh();
     const tapPortrait = () => {
-        const button = card().getChildByName('HeroPortrait:' + hero);
-        assert.equal(button.frame, frame);
-        assert(!button.filters?.length);
+        const button = page.heroPreview ? descendants(view.box).find(n => n.name === 'HeroPortrait:' + hero) : card();
+        const picture = descendants(button).find(n => n.frame === frame);
+        assert(picture);
+        assert(!picture.filters?.length);
         button.event('click', { stopPropagation() {} });
         const viewer = view.box.getChildByName('HeroPortraitMask').getChildByName('panel:英雄立绘');
         const fullPortrait = viewer.getChildByName('HeroPortraitFull');
@@ -1113,6 +1306,31 @@ test('newly drawn Zhoubo and Mingbo have finite head crops on the result and ros
             assert(Number.isFinite(head.y) && Number.isFinite(head.height) && head.height > 0);
             assert(Number.isFinite(head.getChildByName(hero.portrait).height));
         }
+    }
+});
+
+test('确认框分列显示收益和完整费用，金额不足时差额独立，取消不提交', () => {
+    const { game } = session(), view = panelView(game);
+    view.ui.image = imageNode;
+    const wallet = game.state.coins;
+    for (const coins of [9876, 12345, 123456]) {
+        view.confirmSpend({ title: '升级城门', actionText: '确认升级', benefit: '耐久上限', detail: '200 → 300', coins },
+            () => assert.fail('余额不足不能提交'));
+        const left = view.box.getChildByName('ConfirmBenefit'), right = view.box.getChildByName('ConfirmExpense');
+        const confirm = view.box.getChildByName('button:确认升级'), coin = right.getChildByName('ConfirmCoin');
+        const price = right.children.find(n => n.text === String(coins));
+        const shortage = right.children.find(n => n.text === '还差 ' + (coins - wallet));
+        assert(left.children.some(n => n.text === '200 → 300'));
+        assert(left.x + left.width < right.x && right.y + right.height < confirm.y);
+        assert.equal(price.fontSize, 46);
+        assert(price.y < shortage.y && price.x + price.width <= right.width);
+        if (coins >= 10000) {
+            assert.equal(price.x + price.width / 2, right.width / 2);
+            assert(coin.y + coin.height < price.y);
+        } else assert(coin.x + coin.width < price.x);
+        assert(!confirm.handlers.click);
+        view.box.getChildByName('button:取消').event('click');
+        assert.equal(game.state.coins, wallet);
     }
 });
 
@@ -1293,84 +1511,128 @@ test('a newly drawn tactic shows one action badge and inspecting it clears unrea
     view.open(panel);
     const list=()=>view.box.getChildByName('ScrollList');
     const row=id=>list().content.getChildByName('TacticCard:'+id);
-    const inspect=id=>row(id).getChildByName('TacticInspect');
-    const badge=id=>row(id).getChildByName('TacticReadHint');
-    const action=id=>row(id).getChildByName('TacticChoiceActionHint');
-    assert(!badge(focus.id));
-    assertCellBadge(row(focus.id), 'TacticChoiceActionHint');
-    assert(!badge(other.id) && action(other.id));
+    assertCellBadge(row(focus.id),'TacticReadHint');
+    assertCellBadge(row(other.id),'TacticReadHint');
     list().setOffset(list().maximum);
     const saved=list().offset;
-    inspect(focus.id).event('click');
+    row(focus.id).event('click');
+    assert.equal(panel.tacticSelection,focus.id);
+    assert.equal(panel.preview,undefined);
+    assert.deepEqual([...unread],[focus.id,other.id]);
+    view.box.getChildByName('button:资料').event('click');
     assert.equal(view.current,panel);assert.equal(panel.preview,focus.id);
     assert.deepEqual([...unread],[other.id]);
-    assert(!badge(focus.id) && !action(focus.id));
-    assert(!badge(other.id) && action(other.id));
-    inspect(focus.id).event('click');
+    view.box.getChildByName('button:返回卡册').event('click');
     assert.equal(view.current,panel);assert.equal(panel.preview,undefined);assert.equal(panel.scroll,saved);
+    assert(!row(focus.id).getChildByName('TacticReadHint'));
+    assertCellBadge(row(other.id),'TacticReadHint');
 });
-test('the list hides undrawn tactics and reveals details and free equipment for collected cards',()=>{
+test('the grid hides undrawn tactics, keeps a single shop link and separates selection from equipment',()=>{
     const {game}=session(),view=panelView(game),{TACTICS}=require(path.join(compiled,'config/TacticConfig'));
-    view.ui.image=imageNode;const labels=n=>[n.text||'',...n.children.flatMap(labels)].join(' ');
-    const nodes=n=>[n,...n.children.flatMap(nodes)];
+    view.ui.image=imageNode;
+    const labels=n=>[n.text||'',...n.children.flatMap(labels)].join(' ');
     const list=()=>view.box.getChildByName('ScrollList');
-    const card=id=>list().content.getChildByName(`TacticCard:${id}`);
-    const expanded=()=>list().content.getChildByName('TacticDetails');
+    const card=id=>list().content.getChildByName('TacticCard:'+id);
+    const expanded=()=>view.box.getChildByName('TacticDetails');
     const { nightPace, usesPercentCombat } = require(path.join(compiled,'config/RuleConfig'));
     for(let revealed=0; revealed <= TACTICS.length; revealed++){
         game.state.tactics.learned=TACTICS.slice(0,revealed).map(t=>t.id);
         view.open({type:'tactics'});const content=list().content;
         assert.equal(content.children.filter(c=>c.name.startsWith('TacticCard:')).length,revealed);
-        assert.equal(content.children.filter(c=>c.name==='UnknownTactic').length,TACTICS.length-revealed);
+        const unknown=content.children.filter(c=>c.name==='UnknownTactic');
+        assert.equal(unknown.length,TACTICS.length-revealed);
+        assert(unknown.every(c=>!c.handlers.click));
+        assert.equal(view.box.children.filter(c=>c.name==='TacticShopLink').length,1);
+        assert.equal(content.children.filter(c=>list().rowVisible(c.y,c.height)).length,6);
         for(const t of TACTICS.slice(revealed))assert(!labels(view.box).includes(t.name));
         for(const t of TACTICS)assert(!labels(view.box).includes(t.lore));
     }
-    game.state.tactics.learned = [];
+    prepareTestOpening(game.state);
     const panel={type:'tactics'};
     view.open(panel);
-    const before=JSON.stringify(game.state.tactics);
-    list().setOffset(list().maximum);
-    const locked=()=>list().content.children.filter(row=>row.name==='UnknownTactic').at(-1);
-    const last=TACTICS.at(-1);
-    locked().getChildByName('TacticInspect').event('click');
-    assert.equal(view.current,panel);assert.equal(panel.preview,last.id);
-    assert(expanded().getChildByName('TacticLockedHint'));
-    assert(!labels(expanded()).includes(last.lore));
-    assert(!labels(locked()).includes(last.name) && !labels(locked()).includes(last.summary));
-    assert(!labels(expanded()).includes(last.name) && !labels(expanded()).includes(last.summary));
-    assert(locked().getChildByName('TacticShopLink'));
-    assert(!locked().getChildByName('TacticEquip:'+last.id));
-    locked().getChildByName('TacticInspect').event('click');
-    assert.equal(expanded(),undefined);
-
-    assert.equal(JSON.stringify(game.state.tactics),before);
-    game.state.tactics.learned = TACTICS.map(t=>t.id);
+    assert(!view.box.getChildByName('TacticEquip:'+DEFAULT_TACTIC));
     const drawn=JSON.stringify(game.state.tactics);
-    view.refresh();
     for(const {id} of TACTICS){
-        const t = tacticDefinition(id, game.state.wave.rhythm, nightPace(game.state.night), usesPercentCombat(game.state.night));
-        card(t.id).getChildByName('TacticInspect').event('click');
-        assert.equal(view.current,panel);assert.equal(panel.preview,t.id);
-        assert(expanded().getChildByName('TacticEffect').text.includes(t.summary));
+        const t=tacticDefinition(id,game.state.wave.rhythm,nightPace(game.state.night),usesPercentCombat(game.state.night));
+        card(id).event('click');
+        assert.equal(panel.tacticSelection,id);
+        assert(list().rowVisible(card(id).y,card(id).height));
+        assert.equal(panel.preview,undefined);
+        view.box.getChildByName('button:资料').event('click');
+        assert.equal(view.current,panel);assert.equal(panel.preview,id);
+        assert.equal(expanded().getChildByName('TacticEffect').text,t.summary);
         assert.equal(expanded().getChildByName('TacticLore'),undefined);
         expanded().getChildByName('button:使用').event('click');
         const timing=expanded().getChildByName('TacticTiming').text;
-        assert(timing.includes(t.usesPerNight === undefined ? `冷却型 · ${t.cooldownSeconds} 秒` : `每场 ${t.usesPerNight} 次`));
+        assert(timing.includes(t.usesPerNight === undefined ? '冷却型 · '+t.cooldownSeconds+' 秒' : '每场 '+t.usesPerNight+' 次'));
         expanded().getChildByName('button:传闻').event('click');
         const lore=expanded().getChildByName('TacticLore');
         assert.equal(lore.text,t.lore);assert(lore.height>=lore.textHeight);
         assert.equal(expanded().getChildByName('TacticEffect'),undefined);
+        view.box.getChildByName('PanelBack').event('click');
+        assert.equal(panel.preview,undefined);assert.equal(panel.tacticSelection,id);
     }
     assert.equal(JSON.stringify(game.state.tactics),drawn);
     const commands=[];view.send=command=>commands.push(command);
     game.state.coins=0;
-    view.open({type:'tactics'});
-    const id = TACTICS[1].id;
-    card(id).getChildByName('TacticEquip:'+id).event('click');
+    const id=TACTICS[1].id;
+    card(id).event('click');
+    view.box.getChildByName('TacticEquip:'+id).event('click');
     assert.deepEqual(commands,[{type:'TACTIC_EQUIP',id,slot:0}]);
-    game.state.tactics.learned = [];
+    game.state.tactics.learned=[];
+    game.state.tactics.equipped=null;
     game.state.completed=0;
     view.open({type:'guide',tab:3});for(const t of TACTICS.slice(1))assert(!labels(view.box).includes(t.name));
+});
+
+test('first tactic is ready in the fixed footer and only a saved equip ends onboarding', () => {
+    const { game } = session(), view = panelView(game);
+    const hero = require(path.join(compiled, 'config/HeroCardConfig')).HERO_CARD_ROSTER[0].actorId;
+    game.command({ type: 'DRAW_CARDS', size: 1, starter: true, previousSerial: 0 });
+    game.command({ type: 'SPEND_HERO_CARDS', id: hero, stars: 0, generation: 0 });
+    game.command({ type: 'SET_HERO_TEAM', ids: [hero] });
+    view.ui.image = imageNode;
+    game.changed = () => view.refresh();
+    const panel = { type: 'tactics' };
+    view.open(panel);
+    const button = view.box.getChildByName('TacticEquip:' + DEFAULT_TACTIC);
+    assert(button.handlers.click && button.y + button.height <= view.box.height);
+    assert(!game.state.openingGuide.complete);
+    const write = game.saves.port.write;
+    game.saves.port.write = () => { throw Error('首次装配写盘失败'); };
+    button.event('click');
+    assert(game.saves.pending && panel.pendingTactic.openingEquip);
+    assert(!game.state.openingGuide.complete && game.state.tactics.equipped === null);
+    assert.equal(view.current, panel);
+    game.saves.port.write = write;
+    game.retry();
+    assert.equal(view.current, null);
+    assert.equal(game.state.tactics.equipped, DEFAULT_TACTIC);
+    assert(game.state.openingGuide.complete && !panel.pendingTactic);
+});
+
+test('slot change locates a spare offscreen without equipping, and night mode keeps only details', () => {
+    const { game } = session(), view = panelView(game);
+    const last = require(path.join(compiled, 'config/TacticConfig')).TACTICS.at(-1);
+    const s = game.state;
+    prepareTestOpening(s);
+    s.tactics.extraSlots = [null];
+    s.tactics.learned.push(last.id);
+    view.ui.image = imageNode;
+    const panel = { type: 'tactics', tacticSelection: DEFAULT_TACTIC };
+    view.open(panel);
+    view.box.getChildByName('TacticSlot:2').event('click');
+    const list = view.box.getChildByName('ScrollList');
+    const card = list.content.getChildByName('TacticCard:' + last.id);
+    assert(list.rowVisible(card.y, card.height) && panel.scroll > 0);
+    assert(view.box.getChildByName('TacticEquip:' + last.id).handlers.click);
+    assert.equal(s.tactics.extraSlots[0], null);
+    s.phase = 'NIGHT';
+    view.refresh();
+    assert(!view.box.getChildByName('TacticShopLink') && !view.box.getChildByName('TacticEquip:' + last.id));
+    view.box.getChildByName('button:资料').event('click');
+    assert(view.box.getChildByName('TacticDetails').getChildByName('TacticEffect'));
+    assert(!view.box.getChildByName('TacticEquip:' + last.id));
 });
 
 test('round slots retain their page until unlock and show affordability only for a spare tactic', () => {
@@ -1400,7 +1662,7 @@ test('round slots retain their page until unlock and show affordability only for
     game.state.completed = 15; game.state.coins = TACTIC_SLOTS[0].coins - 5; view.refresh();
     assert(!view.box.getChildByName('TacticSlot:2').getChildByName('TacticSlotUnlockHint'));
     choose(2);
-    assert(view.box.children.some(node => node.name === 'readout:icon_coin' && node.getChildByName('readoutText')?.text === '还缺 5'));
+    assert(view.box.getChildByName('ConfirmExpense').children.some(node => node.text === '还差 5'));
     assert(!confirm().handlers.click);
     view.box.getChildByName('button:取消').event('click');
     choose(3);
@@ -1480,10 +1742,12 @@ test('tactic reminders continue from an actionable slot to the candidate and cle
     assert.equal(view.current, overview);
     assert.equal(overview.index, 1);
     assert(!slot(2).getChildByName('TacticSlotActionHint'));
-    assert(!row(DEFAULT_TACTIC).getChildByName('button:装配'));
+    row(DEFAULT_TACTIC).event('click');
+    assert(!view.box.getChildByName('TacticEquip:'+DEFAULT_TACTIC));
+    row(SHIELD_TACTIC).event('click');
     assert.equal(s.tactics.extraSlots[0],null);
-    const equip = row(SHIELD_TACTIC).getChildByName('TacticEquip:'+SHIELD_TACTIC), commands = [];
-    assertCellBadge(equip.parent, 'TacticChoiceActionHint');
+    const equip = view.box.getChildByName('TacticEquip:'+SHIELD_TACTIC), commands = [];
+    assert(equip.getChildByName('buttonFace').getChildByName('TacticChoiceActionHint'));
     view.send = command => commands.push(command);
     equip.event('click');
     assert.deepEqual(commands,[{type:'TACTIC_EQUIP',id:SHIELD_TACTIC,slot:1}]);
@@ -1493,7 +1757,7 @@ test('tactic reminders continue from an actionable slot to the candidate and cle
     assert(!tacticActionReady(s));
     view.open(overview);
     assert(!slot(2).getChildByName('TacticSlotActionHint'));
-    row(SHIELD_TACTIC).getChildByName('TacticEquip:'+SHIELD_TACTIC).event('click');
+    view.box.getChildByName('TacticEquip:'+SHIELD_TACTIC).event('click');
     assert.deepEqual(commands.at(-1), {type:'TACTIC_CLEAR_SLOT',slot:1});
     s.tactics.extraSlots[0] = null;
     game.pause('SAVE_PENDING'); view.refresh();
@@ -1526,7 +1790,9 @@ test('Zhizhuo tips follow the current lessons and remember acknowledged steps',(
     for(let wave=1;wave<=STARTER_LESSONS.length;wave++){
         guide.tick(wave,layout,0);
         assert(guide.node.visible && guide.node.mouseThrough);
-        assert(guide.node.children.some(node=>node.text===STARTER_LESSONS[wave-1].text));
+        const body=guide.node.getChildByName('ZhizhuoGuideBody');
+        assert(body.html && body.text.includes('<font color='));
+        assert.equal(body.text.replace(/<[^>]+>/g,''),STARTER_LESSONS[wave-1].text);
         assert(guide.node.y+guide.node.height<layout.footerTop);
         assert.equal(game.pauses.size,0);
         if(wave===1)guide.tick(wave,layout,9);
@@ -1535,11 +1801,38 @@ test('Zhizhuo tips follow the current lessons and remember acknowledged steps',(
     }
     const reopened=attach();reopened.tick(1,layout,0);assert(!reopened.node.visible);
     records.clear();const migrated=attach();migrated.tick(3,layout,0);
-    assert(migrated.node.children.some(node=>node.text===STARTER_LESSONS[2].text));
+    assert.equal(migrated.node.getChildByName('ZhizhuoGuideBody').text.replace(/<[^>]+>/g,''),STARTER_LESSONS[2].text);
     migrated.tick(null,layout,0);assert(!migrated.node.visible);
     migrated.tick(4,layout,0);migrated.node.getChildByName('button:知道了').event('click');
     const acknowledged=attach();acknowledged.tick(4,layout,0);assert(!acknowledged.node.visible);
     assert(STARTER_LESSONS.every(lesson=>GUIDE_CHAPTERS[0].sections[0].body.includes(lesson.text)));
+});
+
+test('guide emphasis distinguishes actions, rewards, costs and abilities without changing the copy',()=>{
+    const { guideText, VILLAGE_TIPS, EXPRESS_GUIDE }=require(path.join(compiled,'view/config/StarterGuideConfig.js'));
+    for(const copy of [...Object.values(VILLAGE_TIPS),...Object.values(EXPRESS_GUIDE).map(x=>x.text)]){
+        const html=guideText(copy);
+        assert.match(html,/<font color="#[0-9a-f]{6}">/);
+        assert.equal(html.replace(/<[^>]*>/g,''),copy);
+    }
+    const text=guideText('城门受损。打开背包，用修门工具免费修门。');
+    const colors=new Map([...text.matchAll(/<font color="([^"]+)">([^<]+)<\/font>/g)].map(([,color,word])=>[word,color]));
+    assert.deepEqual([...colors.keys()],['城门受损','打开背包','修门工具','免费修门']);
+    assert.equal(new Set(colors.values()).size,4);
+    assert.notEqual(guideText('点我倒带','field'),guideText('点我倒带'));
+});
+
+test('guide coin line fits between text and action while the panel clock is stopped',()=>{
+    const { StarterGuide }=require(path.join(compiled,'view/StarterGuide.js'));
+    const { EXPRESS_GUIDE }=require(path.join(compiled,'view/config/StarterGuideConfig.js'));
+    const view=panelView(session().game), root=new Sprite().size(720,1024), layout={safeTop:40,safeBottom:990,footerTop:810};
+    const guide=new StarterGuide({read:()=>null,write(){assert.fail('no acknowledgement')}},view.art,view.ui,[EXPRESS_GUIDE.claim]);
+    root.addChild(guide.node);
+    for(let i=0;i<100;i++)guide.follow(EXPRESS_GUIDE.claim.text,layout,undefined,0,.1);
+    const body=guide.node.getChildByName('ZhizhuoGuideBody'), coin=guide.node.getChildByName('readout:icon_coin');
+    assert(guide.node.visible && guide.node.alpha===1);
+    assert(coin.y>body.y+body.height && coin.y+coin.height<guide.node.getChildByName('button:知道了').y);
+    assert.equal(coin.getChildByName('readoutText').text,EXPRESS_GUIDE.claim.coins);
 });
 
 test('guide shade leaves a live target window and disappears with the guide',()=>{
@@ -1550,29 +1843,47 @@ test('guide shade leaves a live target window and disappears with the guide',()=
     const guide=new StarterGuide({read:()=>null,write(){}},view.art,view.ui),rects=[];
     root.addChild(guide.spotlight);root.addChild(guide.node);
     guide.spotlight.graphics.drawRect=(...args)=>rects.push(args);
+    const rings=[],rounds=[];
+    guide.halo.graphics.drawRoundRect=(...args)=>rings.push(args);
+    guide.halo.graphics.drawCircle=(...args)=>rounds.push(args);
     const target=new Sprite().pos(300,1020).size(120,110);
     target.visible=true;target.localToGlobal=point=>point.setTo(target.x+point.x,target.y+point.y);
     guide.tick(1,layout,0,target);
     assert(guide.spotlight.visible && !guide.spotlight.mouseEnabled);
     const title=guide.node.getChildByName('GuideTitle'), body=guide.node.getChildByName('ZhizhuoGuideBody');
     const portrait=guide.node.getChildByName('GuidePortrait'), button=guide.node.getChildByName('button:知道了');
-    assert.equal(body.fontSize,36);
+    const badge=guide.node.getChildByName('GuideName'), pointer=guide.node.getChildByName('GuidePointer');
+    assert(!title.visible && badge.text==='村长·智卓');
+    assert.equal(body.fontSize,32);
     assert.equal(body.align,'center');
-    assert.equal((title.y+body.y+body.height)/2,portrait.y+portrait.height/2);
-    assert.equal(button.x+button.width/2,guide.node.width/2);
+    assert(portrait.x+portrait.width<body.x && badge.x+badge.width<body.x);
+    assert.equal(button.x+button.width/2,body.x+body.width/2);
     assert.equal(button.height,82);
-    assert(body.y+body.height<button.y);
-    assert.equal(title.y,guide.node.height-button.y-button.height);
+    assert(body.y+body.height<button.y && button.y+button.height<guide.node.height);
     assert(guide.node.height<300);
-    assert.deepEqual(rects.at(-1).slice(0,5),[292,1012,136,126,null]);
+    assert.equal(rects.length,4);
+    assert.deepEqual(rings.at(-1).slice(0,4),[292,1012,136,126]);
+    assert(pointer.visible && pointer.scaleY===1);
+    assert.equal(pointer.x+guide.node.x,360);
+    const tips=[];
+    pointer.graphics.drawLines=(x,y,points)=>tips.push(points);
+    target.x=0;
+    guide.tick(1,layout,0,target);
+    assert.equal(guide.node.x+pointer.x+tips.at(-1)[2],64);
+    target.x=300;
+    target.name='button:开始守村'; target.size(120,120);
+    guide.tick(1,layout,.3,target);
+    assert.deepEqual(rounds.at(-1).slice(0,3),[360,1080,68]);
+    assert.deepEqual([target.x,target.y,target.width,target.height],[300,1020,120,120]);
     target.y=650;
     guide.tick(1,layout,0,target);
     assert(guide.node.y+guide.node.height<target.y-8);
-    target.y=400;
+    target.y=230;
     guide.tick(1,layout,0,target);
+    assert(pointer.visible && pointer.scaleY===-1);
     assert(guide.node.y>target.y+target.height+8 && guide.node.y+guide.node.height<=layout.safeBottom);
     target.visible=false;guide.tick(1,layout,0,target);
-    assert(guide.node.visible && !guide.spotlight.visible);
+    assert(guide.node.visible && !guide.spotlight.visible && !pointer.visible);
     target.visible=true;guide.tick(1,layout,0,target);
     guide.tick(null,layout,0,target);
     assert(!guide.node.visible && !guide.spotlight.visible);
@@ -1824,9 +2135,9 @@ test('ice ammo stays out of tower inventory until the shop purchase, then equips
         assert.equal(icon.x, page.width - label.x - label.width);
     }
     tab('战斗道具').event('click');
-    assert.deepEqual(rows().content.children.map(row=>row.name),['ShopProduct:airdrop_pager']);
+    assert.deepEqual(rows().content.children.map(row=>row.name),['ShopProduct:airdrop_pager','ShopProduct:rewind_tape','ShopProduct:father_permit']);
     tab('消耗品').event('click');
-    assert.deepEqual(rows().content.children.map(row => row.name), ['ShopProduct:monster_incense', 'ShopProduct:favor_envelope',
+    assert.deepEqual(rows().content.children.map(row => row.name), ['ShopProduct:handa_night', 'ShopProduct:monster_incense', 'ShopProduct:favor_envelope',
         'ShopProduct:village_horn', 'ShopProduct:liang_essence']);
     for (const row of rows().content.children) {
         const id = row.name.split(':')[1];
@@ -1838,7 +2149,10 @@ test('ice ammo stays out of tower inventory until the shop purchase, then equips
     const safeBottom = view.layout.safeBottom;
     view.layout.safeBottom = 620;
     view.refresh();
-    assert(rows().maximum > 0, '短屏可以滚到第四件消耗品');
+    assert(rows().maximum > 0, '短屏可以滚到第五件消耗品');
+    rows().setOffset(rows().maximum);
+    assert(rows().content.getChildByName('ShopProduct:liang_essence'));
+    rows().setOffset(0);
     tab('弹药').event('click');
     assert.equal(rows().offset, 0);
     assert(!tabBadge('弹药'));
@@ -1868,12 +2182,14 @@ test('ice ammo stays out of tower inventory until the shop purchase, then equips
     assert.equal(view.current.type, 'itemOffer');
     assert.equal(game.state.coins, ICE_AMMO_OFFER.coins);
     assert(!game.state.iceAmmoUnlocked);
-    assert(hasText(view.box, '补给 10 场？\n同种弹药全村共享，每场首次开火扣 1 场。'));
-    assert(!view.box.children.some(child => child.getChildByName(ITEMS.ice_ammo.icon)));
-    const cost = view.box.getChildByName('ShopOfferPrice');
-    const readout = cost.getChildByName('readout:icon_coin');
-    const coin = readout.getChildByName('readoutIcon'), amount = readout.getChildByName('readoutText');
-    assert.equal((coin.x + amount.x + amount.width) / 2 + readout.x, cost.width / 2);
+    const benefit = view.box.getChildByName('ConfirmBenefit'), cost = view.box.getChildByName('ShopOfferPrice');
+    assert(hasText(benefit, '补给 10 场'));
+    assert(hasText(benefit, '同种弹药全村共享\n每场首次开火扣 1 场'));
+    assert(benefit.x + benefit.width < cost.x);
+    assert(benefit.getChildByName(ITEMS.ice_ammo.icon).width <= 72);
+    const coin = cost.getChildByName('ConfirmCoin'), price = cost.children.find(node => node.text === String(ICE_AMMO_OFFER.coins));
+    assert.equal(price.fontSize, 46);
+    assert.equal((coin.x + price.x + price.width) / 2, cost.width / 2);
     view.box.getChildByName('PanelBack').event('click');
     assert.equal(view.current, shop);
     assert.equal(rows().content.children[0].name, 'ShopProduct:ice_ammo');
@@ -1885,6 +2201,11 @@ test('ice ammo stays out of tower inventory until the shop purchase, then equips
     confirm.event('click');
     assert(game.state.iceAmmoUnlocked);
     assert.equal(game.state.ammoSupply.SLOW, 10);
+    view.open({ type: 'itemOffer', id: 'ice_ammo', back: shop });
+    assert(hasText(view.box, '剩余 10 场'));
+    assert(!view.box.getChildByName('ShopOfferPrice') && !view.box.getChildByName('button:确认补给'));
+    view.box.getChildByName('PanelBack').event('click');
+    assert.equal(view.current, shop);
     assert(!itemActionHints(game, game.state, false).shop, 'the remaining balance cannot cover the opening pull');
     assert.equal(game.state.coins, 0);
     openAmmo();
@@ -2029,12 +2350,130 @@ test('first cast is taught next to the button without replacing enemy counts or 
     assert.equal(game.guides.get('castAction'), 1);
 });
 
-test('战斗道具从备战到左侧竹匾，暂停不可用，使用后重绘不补位', () => {
+test('备战只显示一个装备位，预览不改携带，购买回来刷新库存，换阵后重验条件', () => {
+    const { game } = session(), view = preparationView(game);
+    const { setTestWave } = require(path.join(compiled, 'game/TestTools.js'));
+    const { PAGER, REWIND, PERMIT } = require(path.join(compiled, 'config/ShopConfig.js'));
+    const nodes = node => [node, ...node.children.flatMap(nodes)];
+    const find = name => nodes(view.box).find(n => n.name === name);
+    const click = name => { assert(find(name)?.mouseEnabled, name); find(name).event('click'); };
+    const text = value => nodes(view.box).find(n => n.text === value);
+    prepareTestOpening(game.state);
+    const start = { type: 'start' };
+    const stock = { [PAGER.id]:2, [PERMIT.id]:1 };
+    game.villageItems.saveItems(stock);
+    for (const [day, count] of [[7,1],[13,2],[19,3]]) {
+        setTestWave(game.state,day);
+        view.open(start);
+        assert.equal(nodes(view.box).filter(n => n.name === 'BattleItemPreparation').length, 1);
+        assert(!text('淡紫儿') && !find('PatrolDetails') && !find('PatrolActionDot'));
+        const heads = ['战技','道具'].map(text);
+        assert(heads.every(n => n.align === 'center' && n.width === n.parent.parent.width && n.y === heads[0].y));
+        const actions = heads.map(n => n.parent.parent);
+        assert(actions.every(n => n.y === actions[0].y && n.height === actions[0].height));
+        assert.equal(actions[1].parent.x - actions[0].width, 12);
+        assert.equal(actions[1].parent.x + actions[1].width, actions[0].parent.width);
+        const pack = find('icon_backpack');
+        assert.equal(pack.x + pack.width / 2, actions[1].width / 2);
+        click('BattleItemSelect');
+        const cards = nodes(view.box).filter(n => n.name.startsWith('BattleItem:'));
+        assert.equal(cards.length,count);
+        assert.equal(cards[0].x + cards.at(-1).x + cards[0].width, 600);
+        assert(!find('button:全部 ' + count));
+        click('PanelBack');
+        assert.equal(view.current, start);
+    }
+    assert(find('icon_backpack') && !find('BattleItemEquipped'));
+    click('BattleItemSelect');
+    click('BattleItem:' + PERMIT.id);
+    assert(text('需先装配两种不同的战技') && !find('button:条件不足').mouseEnabled);
+    click('BattleItem:' + PAGER.id);
+    click('button:确认携带');
+    click('BattleItemSelect');
+    click('BattleItem:' + REWIND.id);
+    click('PanelBack');
+    assert.equal(start.battleItem,PAGER.id);
+    assert(find('BattleItemEquipped'));
+    click('BattleItemSelect');
+    click('BattleItem:' + REWIND.id);
+    const picker = view.current;
+    click('button:去购买');
+    assert.equal(view.current.type,'itemOffer');
+    assert.equal(view.current.id,REWIND.id);
+    assert.equal(view.current.back, picker);
+    game.villageItems.saveItems({...stock,[REWIND.id]:1});
+    view.open(picker,true);
+    assert.equal(picker.preview,REWIND.id);
+    assert.equal(start.battleItem,PAGER.id);
+    click('button:确认携带');
+    assert.equal(start.battleItem,REWIND.id);
+    game.state.selectedHeroes = [];
+    view.refresh();
+    assert.equal(start.battleItem,REWIND.id);
+    click('BattleItemSelect');
+    click('BattleItem:' + PAGER.id);
+    assert(text('需先选择出战英雄') && !find('button:条件不足').mouseEnabled);
+    click('PanelBack');
+    game.state.tactics.extraSlots = ['BAIYILIANG_RAGE'];
+    view.refresh();
+    click('BattleItemSelect');
+    click('BattleItem:' + PERMIT.id);
+    click('button:确认携带');
+    assert.equal(start.battleItem, PERMIT.id);
+    game.state.tactics.extraSlots = [null];
+    view.refresh();
+    assert.equal(start.battleItem, undefined);
+    game.villageItems.backpack = () => { throw Error('unreadable'); };
+    view.refresh();
+    assert(text('背包读取失败') && !find('BattleItemSelect').mouseEnabled);
+});
+
+test('战斗道具网格最多三行，筛选不挪动详情或操作，长列表可定位，空列表不可确认', () => {
     const { game } = session(), view = panelView(game);
+    const { drawBattleItemPicker, battleItemOptions, BATTLE_ITEM_PICKER } = require(path.join(compiled, 'view/panels/BattleItemPicker.js'));
+    const { PAGER } = require(path.join(compiled, 'config/ShopConfig.js'));
+    const [base] = battleItemOptions(20, { [PAGER.id]:1 }, true, true);
+    const nodes = node => [node,...node.children.flatMap(nodes)];
+    const find = name => nodes(view.box).find(n => n.name === name);
+    const panel = view.current = { type:BATTLE_ITEM_PICKER, back:{type:'start'} };
+    view.ui.image = imageNode;
+    let data;
+    view.refresh = () => drawBattleItemPicker(view,panel,1190,data,true);
+    for (const n of [3,4,6,7,12,13,30,60]) {
+        data = Array.from({length:n},(_,i) => ({...base, id:'example'+i, ready:i<6, stock:i<6?1:0}));
+        view.refresh();
+        const list = find('ScrollList');
+        const first = find('BattleItem:example0'), next = find('BattleItem:example'+(n<=6?3:4));
+        if (next) assert(next.parent.y > first.parent.y);
+        assert.equal(list.maximum>0,n>12);
+        assert.equal(!!find('button:全部 '+n),n>12);
+        assert(!nodes(view.box).some(n => /搜索|滑动查看更多/.test(n.text)));
+    }
+    const fixedY = find('button:确认携带').y;
+    const list = find('ScrollList');
+    const locate = nodes(view.box).find(n => n.text === '定位所选');
+    assert(!locate.visible);
+    list.setOffset(list.maximum);
+    assert(locate.visible && find('BattleItem:example59'));
+    assert.equal(find('button:确认携带').y, fixedY);
+    locate.event('click');
+    assert.equal(panel.scroll,0);
+    find('button:可带 6').event('click');
+    assert(panel.onlyAvailable && !find('BattleItem:example6'));
+    assert.equal(find('button:确认携带').y, fixedY);
+    data.forEach(item => { item.ready = false; item.stock = 0; });
+    view.refresh();
+    assert(!find('button:确认携带').mouseEnabled);
+    find('button:查看全部').event('click');
+    assert(!panel.onlyAvailable && find('button:去购买').mouseEnabled);
+    drawBattleItemPicker(view,panel,650,data,true);
+    assert(view.box.height < 650 && find('ScrollList').height >= find('BattleItem:example0').height);
+});
+
+test('战斗道具从备战到左侧竹匾，暂停不可用，使用后重绘不补位', () => {
+    const { game } = session(), view = preparationView(game);
     const { setTestWave } = require(path.join(compiled, 'game/TestTools.js'));
     const { PAGER } = require(path.join(compiled, 'config/ShopConfig.js'));
-    view.ui.image = imageNode;
-    view.resources = { ready:()=>true, states:{night:{phase:'READY'}}, ensure:()=>{} };
     const nodes = node => [node, ...node.children.flatMap(nodes)];
     const find = name => nodes(view.box).find(n => n.name === name);
     prepareTestOpening(game.state);
@@ -2047,10 +2486,15 @@ test('战斗道具从备战到左侧竹匾，暂停不可用，使用后重绘�
     view.open(start);
     assert(find('BattleItemSelect').mouseEnabled);
     find('BattleItemSelect').event('click');
+    assert.equal(view.current.back,start);
+    assert.equal(start.battleItem,undefined);
+    find('button:确认携带').event('click');
     assert.equal(start.battleItem,PAGER.id);
     find('BattleItemSelect').event('click');
+    find('button:不携带').event('click');
     assert.equal(start.battleItem,undefined);
     find('BattleItemSelect').event('click');
+    find('button:确认携带').event('click');
     find('button:开始守村').event('click');
     assert.ok(game.battle, game.error);
     const layout = {mapTop:280,footerTop:980,gateY:680,height:1280,safeTop:0,dateY:42,resourcesY:124,worldY:y=>y};

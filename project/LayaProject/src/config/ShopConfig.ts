@@ -5,7 +5,29 @@ import { BATTLE_BALANCE } from "./BattleBalanceConfig";
 /** 老六的 BP 机，守村准备时可选一件。售价按单次金伞定为 15，调整影响购买和扣款。 */
 export const PAGER = { id: "airdrop_pager", coins: 15 } as const;
 /** 战斗道具以单个物品 ID 进场。每场只有一格，每次携带一件。 */
-export type BattleItemId = typeof PAGER.id;
+export type BattleItemId = typeof PAGER.id | typeof REWIND.id | typeof PERMIT.id;
+
+/** 龙龙的旧磁带。守住第 12 波后每盘 20 尔币。倒带距离占全路的比例，巨型怪按首领计算。
+ * 时间按常速秒，准备、倒放、收尾共用战斗时钟，改变时间会同步影响位移、预判、图像和音效。 */
+export const REWIND = {
+    id: "rewind_tape", coins: 20, unlockWaves: 12,
+    ordinary: .30, boss: .10, windup: .3, reverse: 1.5, release: .4
+} as const;
+
+/** 四辈儿的特批条。守住 18 波后每张 20 尔币，商城、备战与快照共用门槛。
+ * 双章间隔及提示时长按常速实秒设计，只控制画面与按章声音，不改变战技时间。 */
+export const PERMIT = {
+    id: "father_permit", coins: 20, unlockWaves: 18,
+    lore: "村长只批了一张条子。四辈儿捧着经书念了几句，变成了两张。他推推黑框眼镜，说：「神的旨意。」",
+    stampGap: .19, noticeSeconds: 1.55, line: "感谢 father！又批了一张！"
+} as const;
+
+/** 商店页签、红点、购买和备战共用每件道具的开放门槛。 */
+export function battleItemUnlock(id: string) {
+    if (id === PAGER.id) return AIRDROP.unlockWaves;
+    if (id === REWIND.id) return REWIND.unlockWaves;
+    if (id === PERMIT.id) return PERMIT.unlockWaves;
+}
 
 /** 白天背包道具与商店共用的单件价格。按招工约八夜回本、早期特殊场加奖及一次改任务定价。
  * 改价只影响之后的购买，库存和每日任务按稳定 ID 结算。 */
@@ -13,12 +35,18 @@ export const HORN = { id: "village_horn", coins: 24, lore: "智卓在村口喊�
 export const INCENSE = { id: "monster_incense", coins: 12, lore: "徐超点香原想找回失散的召唤物。村外应了一声，来的却是一整支旅游团。" } as const;
 export const ENVELOPE = { id: "favor_envelope", coins: 18, lore: "二百拍着胸脯说，条件我去谈，村还得你自己守。" } as const;
 
+/** 韩达夜里不是人。按确认的单场夜景定价 10 尔币，改价只影响商城购买，任务和库存共用此 ID。 */
+export const HANDA_NIGHT = { id: "handa_night", coins: 10, lore: "韩达说自己晚上脾气好。村民问他好在哪儿，他说，天一黑就好打架。" } as const;
+
 /** 道具 ID 用于独立背包存档。下架时只移除 SHOP_PRODUCTS 中的引用，保留已有道具定义。 */
 export const ITEMS = {
+    [HANDA_NIGHT.id]: { name: "韩达夜里不是人", description: "下次守村必为夜晚，韩达出战时变身。原本是夜晚时不消耗。", icon: "icon_handa_night" },
     [HORN.id]: { name: "智卓的大喇叭", description: "招来 1 名成年劳动力，立即入住。需要 1 张空床。", icon: "icon_village_horn" },
     [INCENSE.id]: { name: "徐超的引怪香", description: "两种特殊守村选一种，预约下一次符合条件的波次。", icon: "icon_monster_incense" },
     [ENVELOPE.id]: { name: "二百的关系红包", description: "把一项未完成的每日任务改为再守住 1 波，奖励不变。每天限 1 次。", icon: "icon_favor_envelope" },
     [PAGER.id]: { name: "老六的 BP 机", description: `点竹匾呼叫金伞，落地前点箱。\n${AIRDROP.frenzy.tip} · ${AIRDROP.frenzy.seconds} 秒。`, icon: "icon_airdrop_pager" },
+    [REWIND.id]: { name: "龙龙的旧磁带", description: `点竹匾倒带，场上小怪后退全程的 ${REWIND.ordinary * 100}%。\n首领和巨型怪后退 ${REWIND.boss * 100}%，生命不变。`, icon: "icon_rewind" },
+    [PERMIT.id]: { name: "四辈儿的特批条", description: "战技生效时点竹匾，再放另一招。\n两招同时生效，第二招成功才用掉。", icon: "icon_father_permit" },
     ice_ammo: { name: TOWER_AMMO.SLOW.name, description: `爆开黏液减速。每组可供全村石炮塔使用 ${AMMO_SUPPLY.pack} 场。`, icon: TOWER_AMMO.SLOW.icon },
     bamboo_ammo: { name: TOWER_AMMO.PIERCE.name, description: `直线贯穿最多 3 只怪物。每组可用 ${AMMO_SUPPLY.pack} 场。`, icon: TOWER_AMMO.PIERCE.icon },
     pea_ammo: { name: TOWER_AMMO.PEA.name, description: `每轮有 20% 概率连发 3 枚。每组可用 ${AMMO_SUPPLY.pack} 场。`, icon: TOWER_AMMO.PEA.icon },
@@ -47,4 +75,4 @@ export const STARFRUIT_AMMO_OFFER = { id: "starfruit_ammo", ammo: "STARFRUIT", c
 /** 爆米花弹按春笋档定价，独立补给场次和升级。 */
 export const POPCORN_AMMO_OFFER = { id: "popcorn_ammo", ammo: "POPCORN", coins: BATTLE_BALANCE.economy.ammoUnlock.POPCORN } as const;
 /** 按商品上架顺序陈列，详情显示配置的传闻。道具下架后，背包仍按 ITEMS 识别。 */
-export const SHOP_PRODUCTS: readonly { readonly id: ItemId; readonly coins: number; readonly ammo?: PaidAmmo; readonly lore?: string }[] = [INCENSE, ENVELOPE, HORN, LIANG_ESSENCE, PAGER, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, POPCORN_AMMO_OFFER];
+export const SHOP_PRODUCTS: readonly { readonly id: ItemId; readonly coins: number; readonly ammo?: PaidAmmo; readonly lore?: string }[] = [HANDA_NIGHT, INCENSE, ENVELOPE, HORN, LIANG_ESSENCE, PAGER, REWIND, PERMIT, ICE_AMMO_OFFER, BAMBOO_AMMO_OFFER, PEA_AMMO_OFFER, STARFRUIT_AMMO_OFFER, POPCORN_AMMO_OFFER];

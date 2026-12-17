@@ -27,20 +27,12 @@ export const HUD = {
     top: { inset: 14, menuGap: 8, moreGamesWidth: 170, sideGap: 13,
         // 夜间读数与状态共用左侧窄列，给中央入场的怪物留出可见宽度。
         statusGap: 8, statusHeight: 36, statusWidth: 239, nightStatusWidth: 156 },
-    // 720 宽布局下，右侧活动的图文按圆形正面的中心排布。
-    activity: { right: 10, size: 108, gap: 10, icon: 38, iconY: 22, textY: 58, font: 23 },
-    // 主面板左右圆钮按功能分类着色。规格以 720 宽画布为准，只影响底色、图文和红点的画面占用。
+    // 两列共用 108 的固定热区。144 像素图文画布按 853 宽的定稿折算到 720 宽，含透明边。
+    activity: { right: 10, size: 108, gap: 22 },
     sideButton: {
-        skins: {
-            regular: { fill: "#F4D6A0", rim: "#BC884C" },
-            system: { fill: "#A7D1F0", rim: "#648FAD" },
-            activity: { fill: "#D3B9EF", rim: "#9979BA" }
-        },
-        outline: "#674832", highlight: "#FFF5DA", textInset: 10, textHeight: 28,
-        // 长文案抬高到圆内更宽的一段，两端避开底边弧线。
-        longCaption: { minLength: 4, font: 19, inset: 14, rise: 4 },
-        decoration: { outlineWidth: 3, rimDrop: 4, highlightRadius: 3.5 },
-        dot: { size: 34, inset: 16 }
+        artSize: 122,
+        // 原图右上角的提醒独立绘制，随功能状态消失。
+        dot: { size: 34, inset: 13 }
     },
     // 共用一块纯色底，两个单元各自居中，容纳缩写余额和三位数人口。
     resource: { width: 269, height: 57, radius: 16, cellInset: 7, font: 28 },
@@ -54,8 +46,8 @@ export const HUD = {
         fieldBarBottom: 58,
         // 旋转双人身后留出轨道纵深、手绘箭头和两端间隙，避免短屏上箭头碰到血条。
         spinActorGap: 78, barWidth: 88, barHeight: 7, barInset: 2, fillWidth: 84, fillHeight: 3, dangerRatio: .35 },
-    // 塔脚单行展示弹种与等级，铭牌与城门血条错开，点击区仍按塔身覆盖。
-    tower: { hitX: -68, hitY: -98, hitWidth: 136, hitHeight: 152, labelWidth: 144, top: 24, plateHeight: 22 },
+    // 弹种标识统一放在塔脚，28 高的单行铭牌参与塔排净空计算，点击区仍按塔身覆盖。
+    tower: { hitX: -68, hitY: -98, hitWidth: 136, hitHeight: 152, labelWidth: 144, top: 24, plateHeight: 28 },
     // 加号挂在空底座中心，较明显的呼吸帮助找出可建位置。命中区域仍用固定矩形。
     towerBuildHint: { size: 42, centerAbovePad: 29, hitHeight: 176, seconds: 1.65, amplitude: .16 },
     // 按钮右上角28px矢量红点，圆心内缩7px，约14px手机显示；随 buttonFace 按压，不遮图文。
@@ -74,9 +66,7 @@ export const HUD = {
         start: { x: 274, y: 8, size: 172, icon: 70, iconY: 17, textX: 29, textY: 90, textWidth: 114, textHeight: 36, font: 28 },
         // 城门操作回到地图。两侧各两项，点击区延伸到按钮间隙的中线。
         navigation: { xs: [12, 142, 460, 590], y: 61, width: 118, hitWidth: 130, height: 112,
-            icon: 49, iconY: 12, textX: 4, textY: 67, textHeight: 34, font: 25, dot: { size: 24, inset: 13 } },
-        // 清晨和失败的系统摘要独立成牌，并为下一行入口和安全区预留高度。
-        summary: { x: 28, y: 9, width: 664, height: 79, inset: 12, font: 23, navigationY: 99, gap: 14 }
+            icon: 49, iconY: 12, textX: 4, textY: 67, textHeight: 34, font: 25, dot: { size: 24, inset: 13 } }
     },
     /** C 款竹匾跟随淡紫儿站位。尺寸按 720 参考宽度，与下拉提示和底栏分离。 */
     battleItem: { x: 131, lift: 33, hit: 124, tray: "fx_airdrop_tray", trayWidth: 126, trayHeight: 60, icon: 83 },

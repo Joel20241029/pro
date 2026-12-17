@@ -1,6 +1,6 @@
 import { drawSpecial, specialWave } from "./SpecialWave";
 import { appearanceSeed, APPEARANCE_DOMAIN } from "./EnemySeed";
-import { BOSS_INTERVAL_NIGHTS, BOSS_ROTATION } from "../config/EnemyConfig";
+import { BOSS_INTERVAL_NIGHTS, BOSS_ROTATION, GOUBULI } from "../config/EnemyConfig";
 import { PATROL } from "../config/PatrolConfig";
 import { CURRENT_WAVE_RHYTHM, WAVE_PROGRESSION, WAVE, WaveRhythm } from "../config/DefenseConfig";
 import { ENEMIES, EnemyKind } from "./GameConfig";
@@ -10,6 +10,7 @@ import { burstArrivalTick, waveArrivalTick, waveDifficulty } from "./WaveDifficu
 /** 只有正式清晨排期参加特殊抽签。试战和定向跳波仍要得到指定的普通编队。 */
 export function planVillageNight(s: GameState): Wave {
     const special = drawSpecial(s);
+    if (special) special.ordinarySeed = s.rng.world;
     const normal = generateWave(s);
     return special ? { ...normal, ...specialWave(s.day, special, waveDifficulty(s.day, CURRENT_WAVE_RHYTHM)) } : normal;
 }
@@ -45,6 +46,21 @@ export function generateWave(s: GameState, rhythm: WaveRhythm = CURRENT_WAVE_RHY
     if (bossWave) {
         const index = (s.day / BOSS_INTERVAL_NIGHTS - 1) % BOSS_ROTATION.length;
         kinds.splice(Math.floor(kinds.length / 2), 0, BOSS_ROTATION[index]);
+    }
+    // 每个时段只替换一只史莱姆，保留出场序号、波次预算和原有随机流。特殊场由 specialWave 单独排布。
+    if (!bossWave && s.day >= GOUBULI.bands[0].from) {
+        const band = [...GOUBULI.bands].reverse().find(b => s.day >= b.from)!;
+        const roll = appearanceSeed(APPEARANCE_DOMAIN.goubuli, s.rng.world, s.day);
+        const count = band.min + roll % (band.max - band.min + 1);
+        for (let i = 0; i < count; ++i) {
+            const center = kinds.length * (i + .5) / count;
+            let slot = -1;
+            for (let k = 0; k < kinds.length; ++k) {
+                if (kinds[k] !== GOUBULI.base || Math.floor(k * count / kinds.length) !== i) continue;
+                if (slot < 0 || Math.abs(k - center) < Math.abs(slot - center)) slot = k;
+            }
+            if (slot >= 0) kinds[slot] = GOUBULI.kind;
+        }
     }
     const entries = timeWave(kinds.map((kind, i) => ({
         kind, appearanceSeed: appearanceSeed(APPEARANCE_DOMAIN.wave, s.rng.world, s.day, i)

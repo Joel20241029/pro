@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { nativeResourcePlan, stages, verifyAstcPage } from '../../../res/tools/prepare-native-subpackages.mjs';
+import { nativeMetadata, nativeResourcePlan, stages, verifyAstcPage } from '../../../res/tools/prepare-native-subpackages.mjs';
 import { checkHeroSideAssets } from '../../../res/tools/resource-bundles.mjs';
 // 首屏在微信主包，其余运行素材由微信按阶段下载。
 // 此处保守用目录原始字节校验，微信工具上传压缩量另记，不能混作同一数据。
@@ -74,7 +74,8 @@ for (const [stage, dir] of Object.entries(roots)) {
         // Laya 发布器为原生帧动画文件附加二进制后缀。
         const name = local + (item.output.endsWith('.mc') ? '.bin' : '');
         const packed = byPath.get(name);
-        const expectedHash = inputs ? digests.get('assets/' + local) : item.page ? null : hash(path.join(resRoot, item.bundled));
+        const expectedHash = inputs ? digests.get('assets/' + local) : item.page ? null :
+            crypto.createHash('sha256').update(nativeMetadata(item.source, fs.readFileSync(path.join(resRoot, item.bundled)))).digest('hex');
         if (!packed || (expectedHash && packed.sha256 !== expectedHash) || (inputs && !expectedHash))
             errors.push('原生分包文件或哈希不符：' + name);
         else if (item.page) {
@@ -87,7 +88,11 @@ for (const [stage, dir] of Object.entries(roots)) {
     for (const name of ['game.js', 'fileconfig.json']) if (!names.delete(dir + '/' + name)) errors.push('原生分包缺少入口：' + dir);
     if (names.size) errors.push('原生分包含多余文件：' + [...names].join(','));
     const category = stage === 'village' ? 'map' : 'enemies';
-    const table = read(dir + '/' + category + '/frames.bin');
+    const source = category + '/frames.bin';
+    const original = fs.readFileSync(path.join(resRoot, 'bundles', source));
+    const table = JSON.parse(original);
+    if (!nativeMetadata(source, original).equals(fs.readFileSync(path.join(root, dir, source))))
+        errors.push('微信紧凑帧表与现役图集不一致：' + stage);
     const animations = read(dir + '/' + (stage === 'village' ? 'characters' : 'enemies') + '/animations.bin');
     try { checkHeroSideAssets(Object.keys(table.frames), animations.animations); }
     catch (error) { errors.push(error.message); }

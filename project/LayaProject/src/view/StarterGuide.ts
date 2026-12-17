@@ -4,53 +4,145 @@ import { GameLayout } from "./GameLayout";
 import { SpriteFrames } from "./SpriteFrames";
 import { UiWidgets } from "./UiWidgets";
 import { C } from "./UiTheme";
-import { STARTER_LESSONS } from "./config/StarterGuideConfig";
+import { guideText, STARTER_LESSONS } from "./config/StarterGuideConfig";
 
 /** 轨迹接口保留原来的读写方式，正式入口由独立引导档适配此键。 */
 const KEY = "daidai_village.starter_guide";
-/** 720 逻辑宽度下的引导图文尺寸。正文按实际行高撑开，触控目标与卡片保持间隔。 */
-const CARD = { width: 648, inset: 24, gap: 18, figureWidth: 106, figureHeight: 116,
-    titleSize: 38, titleHeight: 48, textGap: 4, bodySize: 36, textPadding: 4 } as const;
-/** 弱提示确认按钮使用原触控高度，仍按现有前台时钟收起。 */
-const WEAK_CARD = { actionHeight: 82, actionWidth: 204, actionGap: 14, seconds: 8 } as const;
-/** 资源读数在引导正文与确认按钮之间单独成行。 */
-const GUIDE_COIN = { height: 42, font: 32 } as const;
+/** 720 宽的村长气泡。上下间距含指角和金光；正文按实际行高撑开。 */
+const CARD = { width: 676, gap: 32, inset: 24, bodySize: 32, titleHeight: 48, actionHeight: 82, actionWidth: 204,
+    actionGap: 10, coinHeight: 42, coinFont: 30, edge: "#703512", cream: "#fff3ce" } as const;
+/** 弱提示沿用原前台 8 秒阅读时间，动画另用视觉时钟，面板中不消耗阅读时间。 */
+const READING_SECONDS = 8;
+const SPOT = { shade: "rgba(0,0,0,0.42)", inset: 8 };
 
-/** 强弱引导共用一行全身像与文案。正文高度以 Laya 实际换行结果为准。 */
-class GuideDialogue {
-    private readonly figure: Laya.Sprite;
-    private readonly title: Laya.Text;
-    private readonly body: Laya.Text;
-
-    constructor(parent: Laya.Sprite, ui: UiWidgets, bodyName: string) {
-        const { width, inset, gap, figureWidth, figureHeight, titleSize, titleHeight, bodySize } = CARD;
-        const textX = inset + figureWidth + gap, textWidth = width - textX - inset;
-        this.figure = ui.image(parent, `${HERO.spritePrefix}_down_idle`, inset, inset, figureWidth, figureHeight);
-        this.figure.name = "GuidePortrait";
-        this.title = ui.label(parent, HERO.name, textX, inset, textWidth, titleSize, C.timber, true, titleHeight);
-        this.title.name = "GuideTitle";
-        this.title.align = "center";
-        this.body = ui.label(parent, "", textX, inset, textWidth, bodySize, C.ink, false);
-        this.body.name = bodyName;
-        this.body.align = "center";
-        this.body.valign = "top";
-    }
-
-    layout(copy: string, stage?: string) {
-        if (stage) this.title.text = stage;
-        const { inset, figureHeight, titleHeight, textGap, textPadding } = CARD;
-        this.body.text = copy;
-        this.body.height = Math.ceil(this.body.textHeight) + textPadding;
-        const textHeight = titleHeight + textGap + this.body.height;
-        const rowHeight = Math.max(figureHeight, textHeight);
-        this.figure.y = inset + (rowHeight - figureHeight) / 2;
-        this.title.y = inset + (rowHeight - textHeight) / 2;
-        this.body.y = this.title.y + titleHeight + textGap;
-        return inset + rowHeight;
+/** 奶油纸和名牌上的成对嫩叶。叶脉沿尖端延伸，图形仅在排版时生成。 */
+function leaves(g: Laya.Graphics, x: number, y: number, side: number) {
+    for (const [dx, dy, fill] of [[36, -5, "#7cad22"], [21, -32, "#adcf28"]] as const) {
+        const a = dx * side, b = dy * side;
+        g.drawPoly(x, y, [0,0, a*.3+b*.26,dy*.3-dx*.26, a*.6+b*.23,dy*.6-dx*.23, a,dy,
+            a*.6-b*.21,dy*.6+dx*.21, a*.32-b*.2,dy*.32+dx*.2], fill, "#534315", 2.5);
+        g.drawLine(x, y, x+a*.71, y+dy*.71, "#e4ed70", 2);
     }
 }
-/** 42% 纯黑仍保留地图细节。逻辑像素留白与金边只影响显示，点击沿用原入口。 */
-const SPOT = { shade: "rgba(0,0,0,0.42)", edge: "#ffe29d", inset: 8, line: 3 };
+
+/** 强弱引导共用头像、名牌和正文。只有提示卡有确认行，强引导在正文上方显示步骤。 */
+class GuideDialogue {
+    private readonly paper = new Laya.Sprite();
+    private readonly pointer = new Laya.Sprite();
+    private readonly figure: Laya.Sprite;
+    private readonly eyelids = new Laya.Sprite();
+    private readonly badge = new Laya.Sprite();
+    private readonly name: Laya.Text;
+    private readonly title: Laya.Text;
+    private readonly body: Laya.Text;
+    private elapsed = 0;
+    private portraitY = 0;
+    private tipOffset?: number;
+
+    constructor(private parent: Laya.Sprite, private ui: UiWidgets, opening: boolean) {
+        const size = opening ? 152 : 192;
+        const x = size + 34, w = CARD.width - x - 32;
+        for (const node of [this.paper, this.pointer]) {
+            parent.addChild(node);
+            node.mouseEnabled = false;
+        }
+        this.pointer.name = "GuidePointer";
+        this.figure = ui.image(parent, HERO.portrait, 18, 0, size);
+        this.figure.name = "GuidePortrait";
+        // 眼镜内侧的小闭眼线，以现役 144 方形头像坐标为准，随头像一同缩放。
+        this.figure.addChild(this.eyelids);
+        this.eyelids.mouseEnabled = this.eyelids.visible = false;
+        this.eyelids.scale(size / 144, size / 144);
+        for (const cx of [57, 87]) {
+            this.eyelids.graphics.drawRoundRect(cx-5, 78, 10, 11, 2,2,4,4, "#e7b198");
+            this.eyelids.graphics.drawLine(cx-6, 84, cx+6, 84, "#522014", 3);
+        }
+        parent.addChild(this.badge);
+        this.badge.mouseEnabled = false;
+        const g = this.badge.graphics, width = size + 12;
+        leaves(g, 13, 28, -1);
+        leaves(g, width-13, 28, 1);
+        g.drawRoundRect(0, 0, width, 52, 23,23,21,21, "#a2380f", CARD.edge, 4);
+        g.drawRoundRect(3, 2, width-6, 42, 20,20,16,16, "#d95a22", "#ffae56", 2);
+        g.drawCircle(13, 12, 3.5, "#fff0bc");
+        this.name = ui.label(parent, HERO.name, 12, 0, width, opening ? 28 : 34, "#fff4d4", true, 48);
+        this.name.name = "GuideName";
+        this.name.align = "center"; this.name.wordWrap = false;
+        this.name.stroke = 3; this.name.strokeColor = "#782d0e";
+        this.title = ui.label(parent, "", x, 0, w, 35, "#984514", true, CARD.titleHeight);
+        this.title.name = "GuideTitle";
+        this.title.align = "center";
+        this.body = ui.label(parent, "", x, 0, w, CARD.bodySize, "#4c2b1b", true);
+        this.body.name = opening ? "OpeningGuideBody" : "ZhizhuoGuideBody";
+        this.body.align = "center"; this.body.valign = "top"; this.body.html = true;
+    }
+
+    get textCenter() { return this.body.x + this.body.width / 2; }
+
+    layout(copy: string, stage?: string, coins?: string) {
+        const { width, inset, titleHeight, actionHeight, actionGap, coinHeight, coinFont } = CARD;
+        this.elapsed = 0;
+        this.title.visible = !!stage;
+        if (stage) this.title.text = stage;
+        this.body.text = guideText(copy);
+        this.body.height = Math.ceil(this.body.textHeight) + 4;
+        const heading = stage ? titleHeight + 5 : 0;
+        const rows = heading + this.body.height + (coins ? coinHeight + actionGap : 0) + (stage ? 0 : actionHeight + actionGap);
+        const height = Math.max(this.figure.height + 44, 2 * inset + rows + 22);
+        this.parent.size(width, height);
+        this.title.y = Math.floor((height - rows + 16) / 2);
+        this.body.y = this.title.y + heading;
+        const textEnd = this.body.y + this.body.height + actionGap;
+        if (coins) this.ui.iconValue(this.parent, "icon_coin", coins, this.body.x, textEnd, this.body.width, coinHeight, C.green, coinFont);
+        this.portraitY = (height - this.figure.height - 42) / 2;
+        this.figure.y = this.portraitY;
+        this.name.y = this.portraitY + this.figure.height - 10;
+        this.badge.pos(this.name.x, this.name.y);
+        const g = this.paper.graphics, h = height - 28;
+        g.clear();
+        g.drawRoundRect(1, 26, width-2, h, 76,84,70,84, "#713315", "#512309", 4);
+        g.drawRoundRect(3, 23, width-6, h-3, 76,82,68,82, "#f1ad50", "#9e531d", 3);
+        g.drawRoundRect(8, 27, width-16, h-15, 72,78,64,78, "#ffe2a1", "#fffbe4", 4);
+        g.drawRoundRect(13, 33, width-26, h-29, 68,72,60,72, CARD.cream);
+        leaves(g, width-55, 31, 1);
+        leaves(g, width-53, height-13, 1);
+        this.pointer.visible = false;
+        return textEnd + (coins ? coinHeight + actionGap : 0);
+    }
+
+    clearPointer() { this.pointer.visible = false; }
+
+    pointAt(center: number, top: number, bottom: number) {
+        const card = this.parent, above = card.y + card.height <= top;
+        const gap = above ? top - card.y - card.height : card.y - bottom;
+        this.pointer.visible = gap >= 22;
+        if (!this.pointer.visible) return;
+        const x = Math.max(78, Math.min(card.width - 78, center - card.x));
+        const overPortrait = !above && x < this.figure.x + this.figure.width;
+        this.pointer.pos(x, above ? card.height - 3 : overPortrait ? this.portraitY + 4 : 24);
+        this.pointer.scaleY = above ? 1 : -1;
+        // 边缘按钮的中心在圆角以外，根部留在纸面，尖端单独对齐。避免整块斜切后指角缩短或指反。
+        const offset = Math.round(center - card.x - x);
+        if (offset === this.tipOffset) return;
+        this.tipOffset = offset;
+        const tail = this.pointer.graphics;
+        tail.clear();
+        tail.drawPoly(0, 0, [-23,-4, offset,21, 23,-4], "#efae52");
+        tail.drawLines(0, 0, [-23,-2, offset,21, 23,-2], CARD.edge, 4);
+        tail.drawPoly(0, 0, [-22,-10, offset*.75,13, 22,-10], CARD.cream);
+    }
+
+    advance(delta: number, halo: Laya.Sprite, opacity = 1) {
+        this.elapsed += delta;
+        const t = Math.min(1, this.elapsed / .22), rise = 1 - t;
+        const scale = 1 - .065 * rise * rise + .018 * Math.sin(t * Math.PI);
+        this.paper.scale(scale, scale).pos((1-scale)*this.parent.width/2, (1-scale)*this.parent.height/2);
+        this.parent.alpha = (.65 + .35*t) * opacity;
+        this.figure.y = this.portraitY + 16 * rise * rise;
+        this.eyelids.visible = this.elapsed % 3.6 > 3.48;
+        halo.alpha = (.85 + .15 * Math.cos(this.elapsed * 5)) * opacity;
+    }
+}
 
 /** 优先整张卡放在热点外。空间紧时先让出边距，再使用热点上下较宽的一侧。 */
 function guideCardBeside(layout: GameLayout, height: number, top: number, bottom: number) {
@@ -62,19 +154,41 @@ function guideCardBeside(layout: GameLayout, height: number, top: number, bottom
     return top - layout.safeTop >= layout.safeBottom - bottom ? layout.safeTop : last;
 }
 
-/** 地图入口和面板内入口共用挖空遮罩，触摸由各自的引导层处理。 */
-export function drawGuideSpotlight(g: Laya.Graphics, width: number, height: number, left: number, top: number, right: number, bottom: number) {
+/** 仅在热点换位时重画遮罩，光圈以独立节点呼吸，点击区域仍由原控件决定。 */
+function drawGuideSpotlight(g: Laya.Graphics, halo: Laya.Graphics, width: number, height: number,
+    left: number, top: number, right: number, bottom: number, round: boolean) {
     g.clear();
+    halo.clear();
+    const w = right-left, h = bottom-top;
     g.drawRect(0, 0, width, top, SPOT.shade);
     g.drawRect(0, bottom, width, height - bottom, SPOT.shade);
-    g.drawRect(0, top, left, bottom - top, SPOT.shade);
-    g.drawRect(right, top, width - right, bottom - top, SPOT.shade);
-    g.drawRect(left, top, right - left, bottom - top, null, SPOT.edge, SPOT.line);
+    g.drawRect(0, top, left, h, SPOT.shade);
+    g.drawRect(right, top, width - right, h, SPOT.shade);
+    const radius = Math.min(w/2, h/2, round ? Infinity : 21);
+    // 按圆弧补齐四个角，避免圆钮周围露出一个亮方块。
+    for (const dx of [-1,1]) for (const dy of [-1,1]) {
+        const arc = [0,0];
+        for (let i=0; i<=12; i++) {
+            const angle = i * Math.PI / 24;
+            arc.push(dx*radius*(1-Math.cos(angle)), dy*radius*(1-Math.sin(angle)));
+        }
+        g.drawPoly(dx>0 ? left : right, dy>0 ? top : bottom, arc, SPOT.shade);
+    }
+    for (const [stroke, weight] of [["rgba(255,167,0,.20)", 17], ["rgba(255,188,10,.48)", 9], ["#ffdb49", 5], ["#fffbd5", 2.5]] as const) {
+        if (round) halo.drawCircle(left+w/2, top+h/2, radius, null, stroke, weight);
+        else halo.drawRoundRect(left,top,w,h,radius,radius,radius,radius,null,stroke,weight);
+    }
+    for (const dir of [-1,1]) {
+        const x = left + w/2 + dir * (w/2 - radius*.29), y = top + h/2 + dir * (h/2 - radius*.29);
+        halo.drawPoly(x,y,[0,-14,3,-3,11,0,3,3,0,14,-3,3,-11,0,-3,-3],"#fffce1","#ffca39",1.5);
+    }
 }
 
 export class StarterGuide {
     readonly node = new Laya.Sprite();
     readonly spotlight = new Laya.Sprite();
+    private readonly halo = this.spotlight.addChild(new Laya.Sprite());
+    private dialogue?: GuideDialogue;
     private topLeft = new Laya.Point();
     private bottomRight = new Laya.Point();
     private cutout = "";
@@ -83,12 +197,13 @@ export class StarterGuide {
     private instruction?: string;
     private remaining = 0;
 
-    constructor(private storage: StoragePort, private art: SpriteFrames, private ui: UiWidgets,
-        private lessons: readonly { text: string; coins?: string; nearTarget?: boolean }[] = STARTER_LESSONS, private key = KEY) {
+    constructor(private storage: StoragePort, _art: SpriteFrames, private ui: UiWidgets,
+        private lessons: readonly { text: string; coins?: string }[] = STARTER_LESSONS, private key = KEY) {
         this.node.name = "ZhizhuoStarterGuide";
         this.node.mouseEnabled = true;
         this.node.mouseThrough = true;
         this.node.visible = false;
+        this.halo.mouseEnabled = false;
         this.spotlight.name = "ZhizhuoSpotlight";
         this.spotlight.mouseEnabled = false;
         this.spotlight.visible = false;
@@ -99,6 +214,7 @@ export class StarterGuide {
         this.node.visible = false;
         this.spotlight.visible = false;
         this.node.destroyChildren();
+        this.dialogue = undefined;
         this.activeWave = 0;
     }
 
@@ -113,7 +229,7 @@ export class StarterGuide {
     get completed() { return this.readSeen() >= this.lessons.length; }
 
     /** 每个可点击步骤沿用同一卡片，确认和成功操作都沿用该功能的引导记录。 */
-    follow(copy: string | undefined, layout: GameLayout, target?: Laya.Sprite, seconds = 0) {
+    follow(copy: string | undefined, layout: GameLayout, target?: Laya.Sprite, seconds = 0, visualDelta = seconds) {
         const instruction = this.completed ? undefined : copy;
         if (this.instruction !== instruction) {
             this.hide();
@@ -123,6 +239,7 @@ export class StarterGuide {
         if (!this.node.visible) return;
         this.layoutCard(layout, target);
         // 主界面到时仅收起，不代替操作或主动跳过。指向面板内按钮时沿用原来的跟随方式。
+        this.dialogue!.advance(visualDelta, this.halo, Math.min(1, this.remaining / .18));
         this.remaining -= seconds;
         if (this.remaining <= 0) this.hide();
     }
@@ -145,6 +262,7 @@ export class StarterGuide {
         if (!this.node.visible && wave > this.readSeen()) this.show(wave);
         if (!this.node.visible) return;
         this.layoutCard(layout, target);
+        this.dialogue!.advance(seconds, this.halo, Math.min(1, this.remaining / .18));
         this.remaining -= seconds;
         // 只在可阅读的展示时长走完或主动确认时记为已读，提前离开下次仍可看到。
         if (this.remaining <= 0) { this.saveSeen(wave); this.hide(); }
@@ -168,21 +286,22 @@ export class StarterGuide {
         const y = Math.max(layout.safeTop, Math.min(last, layout.footerTop - this.node.height - CARD.gap));
         this.node.pos(x, y);
         this.spotlight.visible = false;
-        if (!target?.visible) return;
+        if (!target?.visible) return this.dialogue!.clearPointer();
         target.localToGlobal(this.topLeft.setTo(0, 0), false, root);
         target.localToGlobal(this.bottomRight.setTo(target.width, target.height), false, root);
         const left = Math.max(0, this.topLeft.x - SPOT.inset), top = Math.max(0, this.topLeft.y - SPOT.inset);
         const right = Math.min(root.width, this.bottomRight.x + SPOT.inset), bottom = Math.min(root.height, this.bottomRight.y + SPOT.inset);
-        if (right <= left || bottom <= top) return;
-        if (this.lessons[this.activeWave - 1]?.nearTarget ||
-            x < right && x + this.node.width > left && y < bottom && y + this.node.height > top) {
-            this.node.y = guideCardBeside(layout, this.node.height, top, bottom);
-        }
+        if (right <= left || bottom <= top) return this.dialogue!.clearPointer();
+        // 额外槽提示和首次装配都要让出按钮上方的战技名与效果。
+        const aboveAction = target.name.startsWith("TacticEquip:") ? top - 84 : top;
+        this.node.y = guideCardBeside(layout, this.node.height, aboveAction, bottom);
+        this.dialogue!.pointAt((left+right)/2, top, bottom);
         this.spotlight.visible = true;
-        const bounds = [root.width, root.height, left, top, right, bottom].join(",");
+        const round = target.name === "button:开始守村";
+        const bounds = [root.width, root.height, left, top, right, bottom, round].join(",");
         if (bounds === this.cutout) return;
         this.cutout = bounds;
-        drawGuideSpotlight(this.spotlight.graphics, root.width, root.height, left, top, right, bottom);
+        drawGuideSpotlight(this.spotlight.graphics, this.halo.graphics, root.width, root.height, left, top, right, bottom, round);
     }
 
     private saveSeen(wave: number) {
@@ -192,28 +311,26 @@ export class StarterGuide {
     }
 
     private show(wave: number, instruction?: string) {
-        const { width, inset } = CARD;
-        const { actionWidth, actionHeight, actionGap } = WEAK_CARD;
-        const paper = new Laya.Sprite();
-        paper.mouseEnabled = false;
-        this.node.addChild(paper);
-        const dialogue = new GuideDialogue(this.node, this.ui, "ZhizhuoGuideBody");
-        const lesson = this.lessons[wave - 1];
-        let actionTop = dialogue.layout(instruction ?? lesson.text) + actionGap;
-        if (lesson.coins) {
-            this.ui.iconValue(this.node, "icon_coin", lesson.coins, inset, actionTop, width - 2 * inset,
-                GUIDE_COIN.height, C.green, GUIDE_COIN.font);
-            actionTop += GUIDE_COIN.height + actionGap;
-        }
-        const height = actionTop + actionHeight + inset;
-        this.art.panel(paper, "panel_card", width, height);
-        this.ui.button(this.node, "知道了", (width - actionWidth) / 2, actionTop, actionWidth, () => {
+        const { actionWidth, actionHeight } = CARD;
+        this.dialogue = new GuideDialogue(this.node, this.ui, false);
+        const lesson = this.lessons[wave-1];
+        const actionTop = this.dialogue.layout(instruction ?? lesson.text, undefined, lesson.coins);
+        const actionX = this.dialogue.textCenter - actionWidth / 2;
+        const button = this.ui.button(this.node, "知道了", actionX, actionTop, actionWidth, () => {
             if (wave > this.readSeen()) this.saveSeen(wave);
             this.hide();
         }, C.green, actionHeight);
-        this.node.size(width, height);
+        const face = button.getChildByName("buttonFace") as Laya.Sprite;
+        const g = face.graphics;
+        g.clear();
+        g.drawRoundRect(3,6,198,72,36,36,36,36,"#57890d","#335101",3);
+        g.drawRoundRect(6,7,192,62,31,31,31,31,"#74b20e","#b4dc42",3);
+        g.drawRoundRect(22,10,160,21,12,12,10,10,"#92c729");
+        g.drawCircle(25,23,5,"#edffa6");
+        const text = face.getChildByName("buttonText") as Laya.Text;
+        text.fontSize = 35; text.color = "#fff5d5"; text.strokeColor = "#365e08"; text.stroke = 3;
         this.activeWave = wave;
-        this.remaining = WEAK_CARD.seconds;
+        this.remaining = READING_SECONDS;
         this.node.visible = true;
     }
 }
@@ -221,6 +338,7 @@ export class StarterGuide {
 /** 强引导默认只代理当前按钮，选人时把一个名单视口交给原生触摸。 */
 export class OpeningGuide extends Laya.Sprite {
     private shade = new Laya.Sprite();
+    private halo = this.shade.addChild(new Laya.Sprite());
     private tap = new Laya.Sprite();
     private fullScreen = new Laya.Rectangle();
     private listArea?: Laya.HitArea;
@@ -233,13 +351,13 @@ export class OpeningGuide extends Laya.Sprite {
     private pressed = new Set<number>();
     private cutout = "";
 
-    constructor(private readonly art: SpriteFrames, ui: UiWidgets) {
+    constructor(_art: SpriteFrames, ui: UiWidgets) {
         super();
         this.name = "OpeningGuide";
         this.mouseEnabled = true;
         this.stackingRoot = true;
         this.visible = false;
-        this.shade.mouseEnabled = false;
+        this.halo.mouseEnabled = this.shade.mouseEnabled = false;
         this.addChild(this.shade);
         this.hitArea = this.fullScreen;
         this.tap.name = "OpeningGuideTarget";
@@ -248,7 +366,7 @@ export class OpeningGuide extends Laya.Sprite {
         this.addChild(this.tap);
         this.note.name = "OpeningGuideNote";
         this.note.mouseEnabled = false;
-        this.dialogue = new GuideDialogue(this.note, ui, "OpeningGuideBody");
+        this.dialogue = new GuideDialogue(this.note, ui, true);
         this.addChild(this.note);
         // 名单从罩内拖到罩外时，ScrollList 仍需收到 stage 上的松手事件来结束拖动。
         for (const type of [Laya.Event.MOUSE_DOWN, Laya.Event.MOUSE_UP, Laya.Event.CLICK, Laya.Event.DOUBLE_CLICK, Laya.Event.MOUSE_WHEEL])
@@ -275,6 +393,7 @@ export class OpeningGuide extends Laya.Sprite {
 
     hide() {
         this.visible = false;
+        this.copy = "";
         this.pressed.clear();
         this.target = this.activate = undefined;
     }
@@ -314,8 +433,9 @@ export class OpeningGuide extends Laya.Sprite {
         if (cutout !== this.cutout) {
             this.cutout = cutout;
             const graphics = this.shade.graphics;
+            this.halo.visible = open;
             if (open) {
-                drawGuideSpotlight(graphics, root.width, root.height, left, top, right, bottom);
+                drawGuideSpotlight(graphics, this.halo.graphics, root.width, root.height, left, top, right, bottom, false);
                 this.tap.pos(left, top).size(right - left, bottom - top);
                 (this.tap.hitArea as Laya.Rectangle).setTo(0, 0, this.tap.width, this.tap.height);
             } else {
@@ -336,19 +456,31 @@ export class OpeningGuide extends Laya.Sprite {
         if (!copy) return;
         if (this.copy !== copy) {
             this.copy = copy;
-            this.note.size(CARD.width, this.dialogue.layout(copy, interaction?.stage) + CARD.inset);
-            this.note.graphics.clear();
-            this.art.panel(this.note, "panel_card_fern", this.note.width, this.note.height);
+            this.dialogue.layout(copy, interaction?.stage);
         }
         const lastRow = layout.safeBottom - this.note.height;
-        const details = target?.name === "HeroCombineAction" || target?.name === "CardDrawDone" ? target.parent as Laya.Sprite : undefined;
+        const roster = target?.name === "HeroCombineAction" || target?.name === "HeroLineupAction" || target?.name === "HeroRosterDone";
+        const details = roster || target?.name === "CardDrawDone" ||
+            target?.name === "button:确认抽卡" || target?.name === "button:确认合成" ? target.parent as Laya.Sprite : undefined;
         const belowDetails = details ? root.globalToLocal(details.localToGlobal(new Laya.Point(0, details.height))).y + CARD.gap : layout.safeBottom;
         const aboveDetails = details ? root.globalToLocal(details.localToGlobal(new Laya.Point())).y - this.note.height - CARD.gap : -Infinity;
-        // 说明优先放在卡片之外，保留人选、头像、材料和费用的可见空间。
+        // 名册和战技卡册的固定操作栏上方都留出摘要。战技页下方空间足够时优先放到按钮下。
+        const tactic = target?.name.startsWith("TacticEquip:");
+        const aboveAction = roster || tactic ? top - 84 : top;
+        const belowTactic = tactic && bottom + CARD.gap <= lastRow;
+        // 首抽短屏无法整张避开时，借用标题区域，保留三项奖励和底部操作。
         const y = belowDetails >= layout.safeTop && belowDetails <= lastRow ? belowDetails
             : aboveDetails >= layout.safeTop && aboveDetails <= lastRow ? aboveDetails
-            : open ? guideCardBeside(layout, this.note.height, top, bottom) : lastRow;
+            : target?.name === "CardDrawDone" ? layout.safeTop
+            : belowTactic ? bottom + CARD.gap
+            : open ? guideCardBeside(layout, this.note.height, aboveAction, bottom) : lastRow;
         this.note.pos((root.width - this.note.width) / 2, y);
+        if (open) this.dialogue.pointAt((left+right)/2, top, bottom);
+        else this.dialogue.clearPointer();
+    }
+
+    advance(delta: number) {
+        if (this.note.visible) this.dialogue.advance(delta, this.halo);
     }
 }
 

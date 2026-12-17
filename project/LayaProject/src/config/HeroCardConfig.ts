@@ -35,7 +35,7 @@ export function heroFullPortrait(hero: { spritePrefix: string }) {
     return `portrait_${hero.spritePrefix}_full`;
 }
 
-/** 起始寿命按胜场消耗，晚年和预警阈值只影响表现。 */
+/** 寿命按正式守村胜负各消耗一天，晚年和预警阈值只影响表现。 */
 export const HERO_CARDS = {
     recruitCards: 4, starCardOffset: 1, startingYears: 30, elderYears: 6, warningYears: 3,
     /** 二百与孟昭易新增活动来源，合成改用 6 张，每次升星在原门槛上加 1 张。 */

@@ -218,6 +218,35 @@ test('delivery board takes over one looping context and restores the village the
  music.destroy();
 });
 
+test('电疗三种放电音按需创建，关闭、打断、静音和销毁都不残留', () => {
+    const { music, tracks, calls, events } = setup();
+    const keys = ['low', 'hit', 'hot'];
+    music.clinicSound('low');
+    assert.equal(calls.created, 0);
+    music.setEnabled(true);
+    music.interact();
+    for (const key of keys) music.clinicSound(key);
+    music.clinicSound(null);
+    const effects = tracks.slice(1);
+    assert.equal(effects.length, keys.length);
+    effects.forEach((track, i) => {
+        assert.equal(track.src, 'resources/activity/clinic_' + keys[i] + '.mp3');
+        assert.equal(track.loop, false);
+        assert.equal(track.stops, 1);
+    });
+    music.clinicSound('hit');
+    events.begin.forEach(fn => fn());
+    events.end.forEach(fn => fn());
+    music.clinicSound('hit');
+    assert.equal(effects[1].played.length, 2);
+    music.interact();
+    music.setEnabled(false);
+    music.clinicSound('hot');
+    assert.equal(effects[2].played.length, 1);
+    music.destroy();
+    assert.equal(calls.destroy, keys.length + 1);
+});
+
 test('吃腰子短音按需创建，关闭、打断、静音和销毁都不残留', () => {
     const { music, tracks, calls, events } = setup();
     const keys = ['wood', 'bite', 'chew', 'flick', 'oops', 'gold'];
@@ -245,4 +274,60 @@ test('吃腰子短音按需创建，关闭、打断、静音和销毁都不残�
     assert.equal(effects[5].played.length, 1);
     music.destroy();
     assert.equal(calls.destroy, keys.length + 1);
+});
+
+test('the prologue waits for the desk tap, resumes a single track, then returns to the day loop', () => {
+    const { music, tracks, calls } = setup();
+    music.setEnabled(true);
+    music.setPrologue(true);
+    assert.equal(calls.play, 0);
+    music.interact();
+    const bgm = tracks[0];
+    assert.equal(bgm.loop, false);
+    assert.equal(bgm.src, 'resources/music/first_summer.mp3');
+    music.suspend();
+    assert(music.prologuePaused);
+    music.interact();
+    assert.equal(bgm.played.length, 2);
+    assert.equal(calls.created, 1);
+    music.setPrologue(false);
+    assert.equal(bgm.loop, true);
+    assert.equal(bgm.src, 'resources/music/village_loop.mp3');
+    music.setPrologue(true);
+    assert.equal(bgm.played.length, 3);
+    music.setEnabled(false);
+    music.interact();
+    assert.equal(music.prologuePaused, false);
+    music.setPrologue(false);
+    assert.equal(bgm.played.length, 3);
+    music.destroy();
+});
+
+test('收币复用黄金串声音，活动关闭和战斗释放不会截断，后台和静音不播放', () => {
+    const { music, tracks, calls, events } = setup();
+    music.coinArrival();
+    assert.equal(calls.created, 0);
+    music.setEnabled(true);
+    music.interact();
+    music.coinArrival();
+    const coin = tracks[1];
+    assert.equal(coin.src, 'resources/activity/bbq_gold.mp3');
+    assert.equal(coin.loop, false);
+    music.bbqSound('gold');
+    assert.equal(tracks[2].src, coin.src);
+    music.bbqSound(null);
+    music.releaseNightSounds();
+    assert.equal(coin.stops, 0);
+    events.begin.forEach(fn => fn());
+    music.coinArrival();
+    assert.equal(coin.played.length, 1);
+    events.end.forEach(fn => fn());
+    music.interact();
+    music.coinArrival();
+    assert.equal(coin.played.length, 2);
+    music.setEnabled(false);
+    music.coinArrival();
+    assert.equal(coin.played.length, 2);
+    music.destroy();
+    assert.equal(calls.created, calls.destroy);
 });

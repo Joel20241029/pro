@@ -1,3 +1,4 @@
+import { tacticClock } from "../game/Tactics";
 import { RULE } from "../config/RuleConfig";
 import type { BattleSimulation } from "../game/BattleSimulation";
 import type { BuildingVisuals } from "./BuildingVisuals";
@@ -71,6 +72,7 @@ export class TowerOvertimeEffects {
     private readonly pools: Particles[] = [];
     private battle: BattleSimulation | null = null;
     private endsAt = -Infinity;
+    private startsAt = -Infinity;
 
     constructor(private readonly world: Laya.Sprite) {}
 
@@ -126,15 +128,19 @@ export class TowerOvertimeEffects {
         for (const particles of this.pools) if (particles) particles.root.visible = false;
         const depth: WorldItem[] = [];
         if (battle !== this.battle) { this.battle = battle; this.endsAt = -Infinity; }
-        if (!battle || battle.outcome || battle.tactic?.effect !== "ATTACK_SPEED") { this.endsAt = -Infinity; return depth; }
+        if (!battle || battle.outcome) { this.endsAt = -Infinity; return depth; }
 
-        const active = battle.bellTicks > 0;
+        const remaining = tacticClock(battle, "ATTACK_SPEED");
+        const active = !!remaining?.bellTicks;
         const stepSeconds = RULE.step / battle.normalPace;
         // 真实剩余步决定起手与结束，重绘或续接时不会从头播放。暂停不推进任何相位。
-        if (active) this.endsAt = battle.tick + battle.bellTicks;
+        if (active) {
+            this.endsAt = battle.tick + remaining.bellTicks;
+            this.startsAt = this.endsAt - remaining.tactic!.ticks;
+        }
         const finishAge = (battle.tick - this.endsAt) * stepSeconds;
         if (!active && (finishAge < 0 || finishAge >= ART.closeSeconds)) return depth;
-        const age = (battle.tactic.ticks - battle.bellTicks) * stepSeconds;
+        const age = (Math.min(this.endsAt, battle.tick) - this.startsAt) * stepSeconds;
         battle.base.towers.forEach((tower, index) => {
             const host = towers[index];
             if (!battle.road.pads[index] || !tower.kind || !host?.node.visible) return;

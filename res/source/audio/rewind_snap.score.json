@@ -1,0 +1,49 @@
+{
+  "title": "龙龙的旧磁带 · 按键与弹起",
+  "sampleRate": 22050,
+  "durationSeconds": 0.178,
+  "mp3Bitrate": "32k",
+  "synthesis": {
+    "seed": 16721,
+    "peak": 0.76,
+    "notes": [
+      {
+        "voice": "snap",
+        "at": 0,
+        "length": 0.046,
+        "fromHz": 1860,
+        "toHz": 780,
+        "gain": 0.39,
+        "decay": 3
+      },
+      {
+        "voice": "bell",
+        "at": 0.007,
+        "length": 0.062,
+        "fromHz": 370,
+        "toHz": 197,
+        "gain": 0.8,
+        "decay": 4
+      },
+      {
+        "voice": "snap",
+        "at": 0.049,
+        "length": 0.088,
+        "fromHz": 1030,
+        "toHz": 417,
+        "gain": 0.92,
+        "decay": 4
+      },
+      {
+        "voice": "bubble",
+        "at": 0.054,
+        "length": 0.124,
+        "fromHz": 305,
+        "toHz": 139,
+        "gain": 0.76,
+        "decay": 4
+      }
+    ]
+  },
+  "bundle": "base"
+}

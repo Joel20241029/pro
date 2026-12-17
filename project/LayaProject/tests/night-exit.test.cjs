@@ -19,7 +19,7 @@ function village(completed = 6) {
     s.wave = generateWave(s);
     s.coins = 199;
     s.gate = 150;
-    s.dailyTasks = { date, tasks: [{ kind: 'houseBuild', goal: 1, progress: 0, reward: 'gate_kit', claimed: false }] };
+    s.dailyTasks = { date, tasks: [{ kind: 'houseBuild', goal: 1, progress: 0, reward: 'village_horn', claimed: false }] };
     return s;
 }
 
@@ -216,7 +216,92 @@ test('restart is unavailable once the gate falls, including while defeat is wait
     assert.equal(game.saves.pending, pending);
     failWrites(false);
     game.retry();
-    assert.equal(game.state.phase, 'GAME_OVER');
+    assert.equal(game.state.phase, 'DAY');
     game.abandonNight('RESTART', battle);
-    assert.equal(game.state.phase, 'GAME_OVER');
+    assert.equal(game.state.phase, 'DAY');
+});
+
+test('韩达夜里不是人仅在自然白天可用，天然夜晚不扣库存或改变随机序列', () => {
+    const { HANDA_NIGHT, ITEMS } = read('config/ShopConfig');
+    const { id } = HANDA_NIGHT;
+    assert.equal(ITEMS[id].name, '韩达夜里不是人');
+    const s = createGame(1);
+    s.coins = 100;
+    const { game } = session(s);
+    game.buyItem(id);
+    assert.equal(game.state.coins, 90);
+    const before = clone(game.state);
+    game.useVillageItem({ id });
+    assert.match(game.error, /本来就是夜晚/);
+    assert.equal(game.villageItems.backpack().items[id], 1);
+    assert.deepEqual(game.state, before);
+    game.command({ type: 'NIGHT' });
+    assert.equal(game.state.night.mapLighting, 'NIGHT');
+    assert.equal(game.state.handaNightReady, undefined);
+});
+
+test('未上阵韩达也能转夜景，保存失败重试只扣一件，同波重来、读档和回村保留到失败结算', () => {
+    const { id } = read('config/ShopConfig').HANDA_NIGHT;
+    const s = createGame(4), original = clone(s);
+    applyCommand(original, {type:'NIGHT'});
+    assert.equal(original.night.mapLighting, 'DAY');
+    const { game, open, failWrites } = session(s);
+    game.villageItems.saveItems({[id]: 2});
+    failWrites(true);
+    game.useVillageItem({ id });
+    assert(game.saves.pending);
+    assert.equal(game.state.handaNightReady, undefined);
+    failWrites(false);
+    game.retry();
+    const ready = open();
+    assert.equal(ready.state.handaNightReady, true);
+    ready.useVillageItem({ id });
+    assert.match(ready.error, /已生效/);
+    assert.equal(ready.villageItems.backpack().items[id], 1);
+    ready.command({type:'NIGHT'});
+    const loaded = open();
+    assert.equal(loaded.battle.handa, null);
+    assert.equal(loaded.state.night.mapLighting, 'NIGHT');
+    assert.deepEqual(loaded.state.wave, original.wave);
+    assert.deepEqual(loaded.state.rng, original.rng);
+    loaded.pause('CHOICE');
+    const first = loaded.battle;
+    loaded.abandonNight('RESTART', first);
+    assert.notEqual(loaded.battle, first);
+    assert.equal(loaded.state.night.mapLighting, 'NIGHT');
+    loaded.pause('CHOICE');
+    loaded.abandonNight('VILLAGE');
+    const day = open();
+    assert.equal(day.state.phase, 'DAY');
+    assert.equal(day.state.handaNightReady, true);
+    day.command({type:'NIGHT'});
+    assert.equal(day.state.night.mapLighting, 'NIGHT');
+    day.battle.gate = 0;
+    day.update(.1);
+    assert.equal(day.state.phase, 'DAY');
+    assert.equal(open().state.handaNightReady, undefined);
+    assert.equal(open().villageItems.backpack().items[id], 1);
+});
+
+test('出战韩达继承夜间变身，守胜清除效果，存档拒绝相互矛盾的光照', () => {
+    const { id } = read('config/ShopConfig').HANDA_NIGHT;
+    const { actorId } = read('config/HandaHeroConfig').HANDA;
+    const { validateState } = read('storage/StateValidation');
+    const s = createGame(4);
+    s.heroCards.cards[actorId] = read('config/HeroCardConfig').HERO_CARDS.recruitCards;
+    applyCommand(s, {type:'SPEND_HERO_CARDS', id:actorId, stars:0, generation:0});
+    applyCommand(s, {type:'SET_HERO_TEAM', ids:[actorId]});
+    const { game, open } = session(s);
+    game.villageItems.saveItems({[id]: 1});
+    game.useVillageItem({ id });
+    game.command({ type: 'NIGHT' });
+    const loaded = open();
+    assert.equal(loaded.battle.handa.ranged, false);
+    assert.equal(loaded.battle.handa.damage, 130);
+    const invalid = clone(loaded.state);
+    invalid.night.mapLighting = 'DAY';
+    assert.throws(() => validateState(invalid), /韩达夜景/);
+    for (let i = 0; i < 600 && loaded.state.phase === 'NIGHT'; i++) loaded.update(.2);
+    assert.equal(loaded.state.completed, 1);
+    assert.equal(open().state.handaNightReady, undefined);
 });

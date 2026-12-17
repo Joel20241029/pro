@@ -11,15 +11,13 @@
 | `prefabs/elite_ring.lh` | 精英村民脚底金色粒子环，20 粒/秒、每粒 0.6 秒 |
 | `meshes/fragment.lm` | 所有效果复用的 1 单位立方体网格，粒子大小在各预制体中配置 |
 | `materials/fragment.lmat` | 原生 `PARTICLESHURIKEN` 材质，透明混合、正常深度测试、不写深度 |
-| `WorldParticle3DWorkshopScene.ts` | 原生创建、保存和解码验证入口；使用编辑器 `CreateAssetUtil`，不是手写预制体 JSON |
 
 所有发射器均为 `ShurikenParticleRenderer` 的 Mesh 渲染模式。碎粒具有真实三维几何并接受世界遮挡，不在全局 UI 顶层绘制。无需增加 PNG 贴图，也没有将整张二维人物图伪装成三维粒子。
 
 ## 制作与参数
 
-参数唯一源是 `project/LayaProject/src/view/config/WorldParticle3DConfig.ts`，单位比例来自 `World3DConfig.ts` 的 `WORLD_3D.pixelsPerUnit`，本次为 48。编辑器入口直接导入这两份配置。改动配方后需重新执行原生制作并核对预制体。
+以下为 1.0.13 的历史制作与验证记录。当时的单位比例为每世界单位 48 像素。实时三维配置和依赖这些配置的编辑器生成脚本均已退役，现存原生预制体可供查阅。
 
-使用编辑器场景脚本 `WorldParticle3DWorkshopScene.build` 生成资源。保存完成后由编辑器主进程执行 `Editor.assetDb.flushChanges()`，等网格导入完成，再调用 `WorldParticle3DWorkshopScene.verify(outputDirectory)`。验证产物必须写入下载文件夹。
 
 本次 CLI 入口及验证报告放在 `/Users/happyelements/Downloads/daidai-3d-implementation-20261113/effects/`。`build-native.ts` 是临时调用入口；目录内这份原生制作脚本和配置才是可持续维护的源文件。
 

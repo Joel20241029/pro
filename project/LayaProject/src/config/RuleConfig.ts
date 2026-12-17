@@ -1,7 +1,9 @@
 import { BATTLE_BALANCE } from "./BattleBalanceConfig";
 
-/** v25 每日任务改发修门工具、BP 机和靓哥的精华。配合第九版村庄存档重开，避免继续发放已移除的奖励。 */
-export const CONFIG_VERSION = 25;
+/** v26 正式失守可重试并结算英雄年龄，与首版分区存档同时启用。后续单个模块变化只升级对应分区。 */
+export const CONFIG_VERSION = 26;
+/** 正式波失守后按约定只留 1 点门血。只影响回村与再战，附加关和主动退出仍恢复战前耐久。 */
+export const DEFEAT_GATE = 1;
 /** 城门容量、历史夜和旧档校验沿用已有成长；下一次建设按战斗经济配置报价。 */
 export const GROWTH = {
     powerLinear: .45, powerQuadratic: .05, enemyStartDay: 12, enemyLevelNights: 32,

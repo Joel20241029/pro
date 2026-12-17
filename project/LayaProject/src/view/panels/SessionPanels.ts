@@ -4,7 +4,6 @@ import { coinReason } from "../ViewText";
 import { DAILY_GIFT_ITEM } from "../../game/DailyRation";
 import { ITEMS } from "../../config/ShopConfig";
 import { PanelContext } from "./PanelContext";
-import { drawGameOver } from "./DefeatPanel";
 import { cardArt } from "./PanelCards";
 
 /** 启动、恢复和离开守夜都使用插图与独立操作区。 */
@@ -61,7 +60,8 @@ export function drawNightExitConfirm(ctx: PanelContext, s: GameState) {
     const width = 620, y = STATUS.footer, gap = 12;
     const battle = ctx.game.battle;
     const available = !!s.night?.returnPoint;
-    const text = available ? "重来会从本场开战时重新开始。\n退出会回到开战前的村庄。" : "这场旧版防守缺少战前记录。\n下一场防守就可以使用退出。";
+    const text = !available ? "这场旧版防守缺少战前记录。\n下一场防守就可以使用退出。" :
+        s.wave?.special ? "重来或回村都不会中断连胜。\n回村后仍可挑战本场附加关。" : "重来会从本场开战时重新开始。\n退出会回到开战前的村庄。";
     const box = statusBox(ctx, available ? "离开本次守村？" : "本场暂不可退出", text, "icon_night_shield", width, y, UI.action.pairHeight);
     if (!available) {
         ctx.ui.centerButton(box, "继续守村", y, () => ctx.close(), C.muted, true, 240, UI.action.pairHeight);
@@ -93,8 +93,6 @@ export function drawSessionPanel(ctx: PanelContext, s: GameState, drawResult?: (
         ctx.ui.centerButton(box, "继续游戏", buttonY, () => { ctx.game.resume("WAIT_RESUME"); ctx.refresh(); }, C.gold, true, 286, buttonHeight);
     }
     else if (!ctx.game.pauses.has("BACKGROUND") && drawResult?.()) return;
-    else if (s.phase === "GAME_OVER")
-        drawGameOver(ctx, s);
     // 切后台只释放已打开的开放域；回前台点“继续游戏”后再请求授权与绘制。
     else if (ctx.current && !ctx.game.pauses.has("BACKGROUND"))
         ctx.draw(s, ctx.current);

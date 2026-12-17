@@ -60,7 +60,6 @@ const clipNode = clip => piece(
     clip, clip.rest
 );
 const upgrades = JSON.parse(fs.readFileSync(path.join(workshop, 'animations/upgrade.mc.meta'))).uuid;
-asset('motion_patrol_icon');
 for (const [id, art] of Object.entries(approved)) {
     const kind = id.toUpperCase(), file = path.join(workshop, 'prefabs', kind + '.lh');
     const prior = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : null;
@@ -113,7 +112,7 @@ for (const [id, art] of Object.entries(approved)) {
         for (const node of nodes) {
             if (node._$child) applyUpgrade(node._$child);
             else if (node.name.startsWith('Attack:') || node.name === 'GateDoors' ||
-                /^(Loop:motion_(?:house_window|farm_wheat|logging_saw|patrol_lantern))$/.test(node.name)) {
+                /^(Loop:motion_(?:house_window|farm_wheat|logging_saw))$/.test(node.name)) {
                 node._$comp = [{ _$type: 'AnimatorClip2D', clip: { _$uuid: upgrades }, autoPlay: false }];
             }
         }

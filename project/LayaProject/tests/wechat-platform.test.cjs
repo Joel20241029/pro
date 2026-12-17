@@ -2,7 +2,7 @@ const { test } = require('node:test'), assert = require('node:assert/strict'), p
 const compiled = process.env.DAIDAI_TEST_BUILD;
 if (!compiled) throw new Error('Set DAIDAI_TEST_BUILD to the compiled project under Downloads');
 class Sprite {
-    constructor() { this.visible = true; this.children = []; this.graphics = { clear() {}, drawRect() {}, drawLine() {}, drawRoundRect() {}, drawCircle() {}, drawCurves() {}, drawLines() {}, drawEllipse() {} }; }
+    constructor() { this.visible = true; this.children = []; this.graphics = { clear() {}, drawRect() {}, drawLine() {}, drawRoundRect() {}, drawCircle() {}, drawCurves() {}, drawLines() {}, drawEllipse() {}, drawPoly() {} }; }
     pos(x, y) { this.x = x; this.y = y; return this; } size(width, height) { this.width = width; this.height = height; return this; }
     addChild(child) { this.children.push(child); child.parent = this; return child; }
     setChildIndex(child, index) { this.children.splice(this.children.indexOf(child), 1); this.children.splice(index, 0, child); }
@@ -129,6 +129,8 @@ test('native SDK gate compares numeric versions and never creates default-mode c
 
 function gameView(session, platform) {
     const view = Object.create(GameView.prototype), overlay = new Sprite(), art = { panel() {} };
+    view.albumFrame = { node: new Sprite(), sync() {}, advance() {} };
+    view.albumTip = { hide() {}, advance() {} };
     view.finalImpactInput = { hitArea: {} };
     const itemGuide = { resetProgress() {}, tick() {}, node: { visible: false } };
     view.itemGuides = { backpack: itemGuide, shop: itemGuide };
@@ -146,7 +148,7 @@ function gameView(session, platform) {
             label.text = String(text); label.fontSize = fontSize; return label;
         }, glyphInk: text => ({ center: (text.height || 0) / 2, height: text.fontSize }), button: fakeButton,
         centerButton: UiWidgets.prototype.centerButton, bindClick() {} };
-    const panels = new GamePanels(session, art, platform, ui, overlay, layout, () => view.refresh(), { ready: () => true });
+    const panels = new GamePanels(session, art, platform, ui, overlay, layout, () => view.refresh(), { ready: () => true, ensure: async () => {}, states: { night: { phase: "READY" } } });
     const village = Object.create(VillageWorld.prototype);
     village.enemies = [];
     village.enemyVisuals = [];
@@ -162,6 +164,7 @@ function gameView(session, platform) {
         tacticNotices: new TacticNotices(platform), updateActors() {} });
     view.hud = new GameHud(session, art, ui, panels, () => view.refresh());
     view.results = new NightResultPresentation(ui, view.hud, () => view.refresh());
+    panels.prepareCoinClaim = (icon, coins) => view.results.prepareClaim(icon, session.state.coins, coins);
     const parent = new Sprite(); [view.hud.node,overlay,view.results.layer].forEach(node=>parent.addChild(node));
     return view;
 }
@@ -171,7 +174,7 @@ test('the terminal patrol impact plays before both the victory and defeat panels
             const base = createGame(7); applyCommand(base, { type: 'NIGHT' });
             const state = JSON.parse(JSON.stringify(base));
             finishNight(state, outcome === 'WIN' ? base.gate : 0);
-            const battle = { outcome, base, gate: state.gate, feedback: hitInFinalStep ? [{ type: 'patrol' }] : [] };
+            const battle = { outcome, base, loot: { killCount: 0 }, enemies: [], totalEnemies: 1, pendingCount: 1, gate: state.gate, feedback: hitInFinalStep ? [{ type: 'patrol' }] : [] };
             const game = { battle: null, presentationBattle: battle, saves: { pending: false } };
             let refreshes = 0;
             const view = new NightResultPresentation({}, { featureButtons: [] }, () => refreshes++);
@@ -181,7 +184,7 @@ test('the terminal patrol impact plays before both the victory and defeat panels
             assert(view.playingFinalImpact); assert.equal(refreshes, 0);
             view.advance(outcome === "WIN" ? FEEDBACK.victoryClearSeconds : 0, false);
             assert(!view.playingFinalImpact); assert.equal(refreshes, 1);
-            assert.equal(view.active, outcome === 'WIN');
+            assert(view.active); assert.equal(view.hasDefeat, outcome === 'LOSE');
             view.observe(game, state, false); assert(!view.playingFinalImpact);
         }
     }
@@ -276,7 +279,8 @@ test('overlapping coin clusters hold each reward until its own last coin lands',
     const ui = { image(parent, id, x, y, w) { return parent.addChild(new Sprite().pos(x, y).size(w, w)); },
         iconValue(parent) { return parent.addChild(new Sprite()).addChild(new Sprite()); } };
     let refreshes = 0;
-    const view = new NightResultPresentation(ui, hud, () => refreshes++);
+    const arrivals = [];
+    const view = new NightResultPresentation(ui, hud, () => refreshes++, () => arrivals.push(view.heldCoins));
     root.addChild(view.layer);
     const source = root.addChild(new Sprite().pos(400, 720).size(40, 40));
     view.collectCoins(source, 60);
@@ -293,8 +297,70 @@ test('overlapping coin clusters hold each reward until its own last coin lands',
     assert.equal(view.heldCoins, 0);
     assert.equal(view.coinAmount.name, '+25');
     assert.equal(refreshes, 2);
+    assert.deepEqual(arrivals, [25, 0]);
     view.advance(.46);
     assert.equal(view.layer.visible, false);
+    view.collectCoins(source, 0);
+    view.collectCoins(source, -1);
+    view.advance(1);
+    assert.equal(arrivals.length, 2);
+    view.collectCoins(source, 4);
+    view.collectCoins(source, 8);
+    view.advance(.77);
+    assert.equal(arrivals.length, 2);
+    view.advance(.02);
+    view.advance(1);
+    assert.deepEqual(arrivals, [25, 0, 0], 'two sales landing in the same frame chime once');
+});
+
+test('wallet flight survives removal of the source and only launches on the matching commit', () => {
+    const root = new Sprite(), hud = { coinIcon: root.addChild(new Sprite().size(32, 32)) };
+    const source = root.addChild(new Sprite().pos(128, 490).size(28, 28));
+    let sounds = 0;
+    const view = new NightResultPresentation({}, hud, () => {}, () => sounds++);
+    root.addChild(view.layer);
+    const game = { saves: { pending: true } }, state = { coins: 50 };
+    view.prepareClaim(source, state.coins, 12);
+    source.pos(0, 0).removeSelf();
+    view.observe(game, state, false);
+    assert.equal(view.heldCoins, 0);
+    game.saves.pending = false;
+    state.coins += 12;
+    view.observe(game, state, false);
+    view.observe(game, state, false);
+    assert.equal(view.heldCoins, 12);
+    assert.equal(view.coinFlights[0].source.size, 28);
+    assert.equal(sounds, 0);
+    view.advance(2);
+    assert.equal(sounds, 1);
+    view.prepareClaim(hud.coinIcon, state.coins, 4);
+    view.observe(game, state, false);
+    state.coins += 4;
+    view.observe(game, state, false);
+    assert.equal(view.heldCoins, 0);
+    view.prepareClaim(hud.coinIcon, state.coins, 4);
+    view.reset();
+    state.coins += 4;
+    view.observe(game, state, false);
+    assert.equal(view.heldCoins, 0);
+});
+
+test('only a committed win includes gross Mingbo gains without multiplying them by the star rating', () => {
+    const base = createGame(7); applyCommand(base, { type: 'NIGHT' });
+    const state = JSON.parse(JSON.stringify(base));
+    const initial = state.coins;
+    finishNight(state, state.gate);
+    const reward = state.coins - initial;
+    const battle = { outcome: 'WIN', base, gate: state.gate, feedback: [], mingbo: { coinChanges: [5, -8, 4] } };
+    const game = { battle: null, presentationBattle: battle, saves: { pending: true } };
+    const view = new NightResultPresentation({}, {}, () => {});
+    view.observe(game, state, false);
+    assert.equal(view.heldCoins, 0);
+    game.saves.pending = false;
+    view.observe(game, state, false);
+    assert.equal(view.result.pawnIncome, 9);
+    assert.equal(view.heldCoins, reward + 9);
+    assert.equal(view.result.ordinaryTotal + view.result.bonus, view.heldCoins);
 });
 test('failed first wave and an uncommitted victory do not unlock ranking', () => {
     const s = setup(), session = new GameSession(new SaveStore(s.platform)); session.load(); session.newVillage();
@@ -303,7 +369,7 @@ test('failed first wave and an uncommitted victory do not unlock ranking', () =>
     session.newVillage(); const candidate = JSON.parse(JSON.stringify(session.state)); applyCommand(candidate, { type: 'NIGHT' }); finishNight(candidate, 200);
     session.saves.prepare(candidate); view.refresh(); assert.equal(view.hud.featureButtons.find(button => button.name === 'RankingButton'), undefined);
 });
-test('a committed defeat opens restart directly without collection or an unlock', () => {
+test('a committed defeat shows the wave report and retries through preparation without a reset', () => {
     const env = setup(), session = new GameSession(new SaveStore(env.platform)); session.load(); session.newVillage();
     const view = gameView(session, env.platform);
     session.changed = () => view.refresh();
@@ -312,31 +378,51 @@ test('a committed defeat opens restart directly without collection or an unlock'
     session.command({ type: 'NIGHT' });
     for (let i=0;i<1000&&session.state.phase==='NIGHT';i++) session.update(.25);
     const box=()=>view.overlay.getChildAt(0);
-    assert.equal(session.state.phase,'GAME_OVER');
+    assert.equal(session.state.phase,'DAY');
     assert.equal(session.state.population.notice, undefined);
     assert.notEqual(view.panels.current?.type, 'people');
     const stored=JSON.stringify([...env.storage]);
     assert.equal(box().name,'panel:守村失败');
-    const labels = name => box().getChildByName(name).children.flatMap(n => typeof n.text === 'string' ? [n.text] : []);
-    assert.deepEqual(labels('DefeatScore'), ['本局守住', '0', '波']);
-    const history = box().getChildByName('DefeatHistory');
-    assert.deepEqual(labels('DefeatVillage'), ['本局村庄', '村民', '6 人', '迎来孩子', '0 人', '荣休村民', '0 位']);
-    assert(!box().getChildByName('DefeatRecords'));
-    const cardBottom = box().getChildByName('DefeatVillage');
-    const restart = box().getChildByName('button:重新开村');
-    assert.equal(restart.y - (history.y + history.height), 18);
-    assert(cardBottom.y + cardBottom.height < restart.y);
-    assert.equal(box().height - restart.y - restart.height, 48);
-    assert.equal(box().getChildByName('button:收下'),undefined);
-    view.results.advance(2); assert.equal(view.results.layer.visible,false);
-    assert.equal(view.hud.featureButtons.find(button => button.name === 'RankingButton'),undefined);
-    assert.equal(JSON.stringify([...env.storage]),stored);
-    restart.action();
-    assert.equal(box().name, 'panel:确认重新开村');
-    assert.equal(JSON.stringify([...env.storage]),stored);
-    box().getChildByName('button:确认重新开村').action();
-    assert.equal(session.state.phase,'DAY');
-    assert.equal(session.state.day,1);
+    const labels = node => typeof node.text === 'string' ? [node.text] : node.children.flatMap(labels);
+    assert.equal(box().getChildByName('PanelHeaderTitle').text, '第 1 波 · 守村失败');
+    assert.deepEqual(labels(box().getChildByName('DefeatScene')), ['村庄进度已保留']);
+    const lines = labels(box());
+    assert(lines.some(line => /^击败 \d+ 只  ·  剩余 \d+ 只  ·  击败率 \d+%$/.test(line)));
+    assert(!lines.some(line => /城门仅剩|建议先修门|本场无收益|全体在世英雄|整顿防线/.test(line)));
+    assert.equal(lines.length, 5);
+    assert.equal(box().getChildByName('button:重新开村'), undefined);
+    assert.equal(box().getChildByName('button:收下'), undefined);
+    assert(box().getChildByName('button:回村调整'));
+    assert.equal(session.state.gate, 1);
+    assert.equal(session.state.defeats, 1);
+    view.results.advance(2);
+    assert.equal(view.results.layer.visible, false);
+    // Route through the real open/pause path. Full preparation art is exercised in the simulator.
+    const draw = view.panels.draw.bind(view.panels);
+    view.panels.draw = (state, panel) => panel.type === 'start' ? undefined : draw(state, panel);
+    box().getChildByName('button:再战本波').action();
+    assert.equal(view.panels.current.type, 'start');
+    assert.equal(JSON.stringify([...env.storage]), stored);
+    assert.equal(session.state.day, 1);
+});
+test('失守短屏完整显示寿终、寿命预警和道具，按钮保持原尺寸', () => {
+    const { drawDefeat } = require(path.join(compiled, 'view/panels/DefeatPanel'));
+    const env = setup(), game = new GameSession(new SaveStore(env.platform)); game.load(); game.newVillage();
+    const view = gameView(game, env.platform);
+    const notices = ['寿终 · 智卓', '余寿 3 天 · 旭勇、二楠、曹大壮、孟昭易',
+        '余寿 3 天 · 明波、周博、马国成、龙龙', '余寿 3 天 · 二百、韩达、徐超、四辈儿',
+        '余寿 3 天 · 宋磊、霍毅、赵靓', '已消耗 老六的 BP 机 ×1'];
+    view.overlay.destroyChildren();
+    const safeHeight = 720;
+    drawDefeat(view.panels, {wave: 20, kills: 0, total: 169, remaining: 169, notices}, () => {}, safeHeight);
+    const box = view.overlay.getChildAt(0), retry = box.getChildByName('button:再战本波');
+    const scene = box.getChildByName('DefeatScene');
+    assert(box.height <= safeHeight && scene.scaleY < 1 && scene.scaleY > 0);
+    const rows = box.children.filter(c => notices.includes(c.text));
+    assert.deepEqual(rows.map(c => c.text), notices);
+    assert(rows.at(-1).y + rows.at(-1).height < retry.y);
+    assert.equal(retry.height, 76);
+    assert.equal(box.getChildByName('button:回村调整').y, retry.y);
 });
 test('new tactic marks survive reload and are cleared by viewing, rollback and a clean restart', () => {
     const local = new Map(), port = { read:k => local.get(k) ?? null, write:(k,v) => local.set(k,v) };

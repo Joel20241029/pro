@@ -12,6 +12,7 @@ import { FEEDBACK } from "./config/FeedbackConfig";
 import { UiWidgets } from "./UiWidgets";
 import { SIDE_FEATURES } from "./config/TacticUiConfig";
 import { drawFeatureUnlock, drawNightResult, drawTacticUnlock, NightResult } from "./panels/NightResultPanel";
+import { defeatReport, drawDefeat } from "./panels/DefeatPanel";
 import { PanelContext } from "./panels/PanelContext";
 
 /** 实时表现秒。首解锁先让玩家看清功能，再依次飞向左侧，落点稍微放大后回稳。 */
@@ -38,10 +39,14 @@ export class NightResultPresentation {
     readonly layer = new Laya.Sprite();
     private tiles: Laya.Sprite[] = [];
     private shownResults = new WeakSet<BattleSimulation>();
+    private defeat: ReturnType<typeof defeatReport> | null = null;
+    get hasDefeat() { return this.defeat !== null; }
     private result: NightResult | null = null;
     private featureUnlock = -1;
     private dailyFlight: DailyFlight | null = null;
     private coinFlights: CoinFlight[] = [];
+    // 领取会销毁发起按钮。仅在等待本次提交期间保留起点和收款前余额，重试沿用原起点。
+    private pendingClaim?: { source: FlightPoint; before: number; coins: number | "labor" };
     private victoryFlight: CoinFlight | null = null;
     private coinLanding = new Laya.Sprite();
     private coinAmount?: Laya.Sprite;
@@ -53,7 +58,7 @@ export class NightResultPresentation {
     private summaryMotion: ((elapsed: number) => boolean) | null = null;
     private point = new Laya.Point();
     shownFeatures: number = SIDE_FEATURES.length;
-    get active() { return this.phase !== null; }
+    get active() { return this.hasDefeat || this.phase !== null; }
     get revealingSideFeature() {
         return this.phase === "unlock" ? SIDE_FEATURES[this.featureUnlock]?.name
             : this.phase === "tactic" ? "TacticsButton" : undefined;
@@ -66,7 +71,7 @@ export class NightResultPresentation {
         return this.coinFlights.reduce((sum, flight) => sum + (flight.elapsed < coinArrival(flight.count) ? flight.coins : 0), pendingVictory);
     }
 
-    constructor(private ui: UiWidgets, private hud: GameHud, private refresh: () => void) {
+    constructor(private ui: UiWidgets, private hud: GameHud, private refresh: () => void, private onCoinArrival?: () => void) {
         this.layer.name = "NightFlights"; this.layer.mouseEnabled = false;
         this.coinLanding.name = "CoinLanding";
         this.coinLanding.mouseEnabled = this.coinLanding.visible = false;
@@ -75,17 +80,29 @@ export class NightResultPresentation {
 
     reset() {
         this.dailyFlight = null;
+        this.pendingClaim = undefined;
         this.coinFlights = [];
         this.victoryFlight = null;
         this.featureUnlock = -1;
+        this.defeat = null;
         this.shownResults = new WeakSet(); this.result = null; this.phase = null; this.box = null; this.sources = []; this.newTactic = null;
         this.summaryMotion = null;
         this.hideFlights();
         this.shownFeatures = SIDE_FEATURES.length;
     }
 
+    prepareClaim(icon: Laya.Sprite, before: number, coins: number | "labor") {
+        this.pendingClaim = { source: this.center(icon), before, coins };
+    }
+
     observe(game: GameSession, s: GameState | null, patrolImpactPlaying: boolean) {
         this.hideFlights();
+        const claim = this.pendingClaim;
+        if (claim && !game.saves.pending) {
+            this.pendingClaim = undefined;
+            const coins = claim.coins === "labor" ? game.takeLaborFeedback() : claim.coins;
+            if (s && s.coins === claim.before + coins) this.launchCoins(claim.source, coins, false);
+        }
         const flight = this.dailyFlight;
         if (flight && flight.elapsed === null && !game.saves.pending) {
             if (s && activeDailyTasks(s, flight.date)?.tasks.some(task => task.kind === flight.kind && task.claimed)) flight.elapsed = 0;
@@ -96,23 +113,35 @@ export class NightResultPresentation {
         const patrolImpact = patrolImpactPlaying || battle.feedback.some(event => event.type === "patrol" || event.type === "deliveryHit" || event.type === "zhaoFall" || event.type === "zhaoHit" || event.type === "ernanHit" || event.type === "zhaiyiHit" || event.type === "erbaiHit" || event.type === "mingboHit" ||
             event.type === "handaHit" || event.type === "mengzhaoyiHit" || event.type === "maguochengHit" || event.type === "sibeierHit" || event.type === "caodazhuangHit" ||
             event.type === "laotanerHit" || (event.type === "xuchaoHit" && event.source === "summon"));
+        const challengeDone = !!battle.special && s.phase === "DAY" && s.day === battle.base.day &&
+            s.lastSpecialDay === s.day && !s.wave?.special;
         if (battle.outcome === "LOSE") {
-            if (s.phase !== "GAME_OVER" || !patrolImpact) return;
+            if (challengeDone) {
+                this.shownResults.add(battle);
+                return s.summary;
+            }
+            if (battle.special || s.phase !== "DAY" || s.day !== battle.base.day || s.defeats !== battle.base.defeats + 1) return;
             this.shownResults.add(battle);
+            this.defeat = defeatReport(battle, s);
+            if (!patrolImpact) return;
             this.phase = "impact";
             this.elapsed = 0;
             return;
         }
-        const committed = s.completed === battle.base.completed + 1 && (s.phase === "DAWN" || s.phase === "DAY");
+        const committed = challengeDone || s.completed === battle.base.completed + 1 && (s.phase === "DAWN" || s.phase === "DAY");
         if (!committed) return;
         const reward = nightVictoryReward(battle.base, battle.gate, battle.special?.coins);
         this.shownResults.add(battle);
         const patrol = battle.patrol;
-        this.result = { night: battle.base.day, ...reward, labor: s.population.notice?.amount,
+        // 只统计本场提交的正向流水，扣款可能发生在收款前或后，不能用钱包净差额代替。
+        const pawnIncome = battle.mingbo?.coinChanges.reduce((sum, change) => sum + Math.max(0, change), 0) ?? 0;
+        this.result = { night: battle.base.day, ...reward, pawnIncome,
+            ordinaryTotal: reward.ordinaryTotal + pawnIncome, total: reward.total + pawnIncome,
+            labor: challengeDone ? undefined : s.population.notice?.amount,
             patrol: patrol ? { deployments: patrol.deployments, kills: patrol.kills } : undefined };
         this.featureUnlock = SIDE_FEATURES.findIndex(feature => {
             const threshold = FEATURE_WINS[feature.panel];
-            if (feature.panel === "chickenStreak" || feature.panel === "xuyongExpress") return battle.base.completed < threshold && threshold <= s.completed;
+            if (feature.panel === "chickenStreak" || feature.panel === "xuyongExpress" || feature.panel === "clinic") return battle.base.completed < threshold && threshold <= s.completed;
             return battle.base.legacy.bestNight < threshold && threshold <= s.legacy.bestNight;
         });
         this.newTactic = TACTICS.find(t => !tacticRevealed(battle.base, t.id) && tacticRevealed(s, t.id)) ?? null;
@@ -133,14 +162,28 @@ export class NightResultPresentation {
     }
 
     collectCoins(icon: Laya.Sprite, coins: number, jackpot = false) {
+        return this.launchCoins(this.center(icon), coins, jackpot);
+    }
+
+    private launchCoins(source: FlightPoint, coins: number, jackpot: boolean) {
         if (coins <= 0 || !this.hud.coinIcon) return null;
-        const flight = { source: this.center(icon), coins, count: jackpot ? COIN_FLIGHT.jackpot : COIN_FLIGHT.normal, elapsed: 0 };
+        const flight = { source, coins, count: jackpot ? COIN_FLIGHT.jackpot : COIN_FLIGHT.normal, elapsed: 0 };
         this.coinFlights.push(flight);
         return flight;
     }
 
     draw(ctx: PanelContext, safeHeight: number): boolean {
         if (this.phase === "impact") return true;
+        const report = this.defeat;
+        if (report && !ctx.game.state?.chickenStreak?.failed) {
+            drawDefeat(ctx, report, retry => {
+                if (this.defeat !== report || ctx.game.saves.pending || ctx.game.state?.phase !== "DAY") return;
+                this.defeat = null;
+                if (retry) ctx.open({ type: "start" });
+                else this.refresh();
+            }, safeHeight);
+            return true;
+        }
         if (!this.phase || !this.result) return false;
         if (this.phase === "unlock" || this.phase === "tactic") {
             const view = this.phase === "unlock" ? drawFeatureUnlock(ctx, this.featureUnlock) : drawTacticUnlock(ctx, this.newTactic!);
@@ -290,7 +333,11 @@ export class NightResultPresentation {
             if (before < end && flight.elapsed >= end) arrived = true;
             return flight.elapsed < end + COIN_FLIGHT.tail;
         });
-        if (arrived) this.refresh();
+        // 余额与音效都在最后一枚落下时更新。同帧抵达的多笔奖励只响一次。
+        if (arrived) {
+            this.onCoinArrival?.();
+            this.refresh();
+        }
         const icon = this.hud.coinIcon;
         if (!icon || !this.coinFlights.length) return;
         const target = this.center(icon);

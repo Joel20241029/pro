@@ -10,7 +10,8 @@ import { C, UI } from "../UiTheme";
 import { HUD } from "../config/HudConfig";
 import { ScrollList } from "../ScrollList";
 import { Panel, PanelContext } from "./PanelContext";
-import { amount, growthPreview } from "../ViewText";
+import { confirmBenefit, confirmLayout, confirmLine } from "./PanelCards";
+import { amount, growthPreview, reasonBesideCost } from "../ViewText";
 import { actionHintsBlocked, constructionHints, towerActionHints, towerAmmoActionHints } from "../ActionHints";
 
 /** 弹药单列卡片承载大图和操作，比较区独立于列表滚动。单位为逻辑像素。 */
@@ -19,7 +20,7 @@ const AMMO_LAYOUT = { top: 116, row: 174, step: 186, listMax: 368, gap: 14, comp
 export function houseExpansionSpend(s: GameState) {
     return {
         title: "增建民居", actionText: "确认增建",
-        detail: "住房 +1",
+        benefit: "住房 +1", icon: "motion_house_body",
         coins: residentialCost(s.houses).coins, showBadge: true
     };
 }
@@ -30,7 +31,7 @@ export function confirmGateRepair(ctx: PanelContext, s: GameState, full: boolean
     const restored = full ? repair.maximum : Math.min(repair.maximum, s.gate + repair.perRepair);
     ctx.confirmSpend({
         title: full ? "修满城门" : "修复城门", actionText: full ? "确认修满" : "确认修复",
-        detail: `耐久 ${growthPreview(s.gate, restored)}`,
+        benefit: "城门耐久", icon: "gate_stone_closed", detail: growthPreview(s.gate, restored),
         coins: full ? repair.fullCost : repairCost(s), showBadge: true
     }, () => ctx.send({ type: "REPAIR", full }));
 }
@@ -43,7 +44,8 @@ export function drawGateActions(ctx: GamePanels, s: GameState, p: Panel) {
         label: "加固", price: cost.coins, enabled: ready.GATE,
         action: () => ctx.confirmSpend({
             title: "升级城门", actionText: "确认升级", coins: cost.coins, showBadge: true,
-            detail: `耐久上限 ${growthPreview(repair.maximum, gateCapacity({ ...s, gateLevel: s.gateLevel + 1 }))}`
+            benefit: "耐久上限", icon: "gate_stone_closed",
+            detail: growthPreview(repair.maximum, gateCapacity({ ...s, gateLevel: s.gateLevel + 1 }))
         }, () => ctx.send({ type: "BUILD", kind: "GATE" }))
     }];
     if (repair.count) options.push({
@@ -76,6 +78,32 @@ export function drawGateActions(ctx: GamePanels, s: GameState, p: Panel) {
     });
 }
 
+/** 塔身与弹药共用等级和伤害两行。箭头对齐，三位等级时收窄箭头给数字留空间。 */
+function upgradeStats(ctx: PanelContext, stats: Laya.Sprite, icon: string, title: string, level: number,
+    before: number, after: number, ammoGain?: string) {
+    ctx.ui.image(stats, icon, 22, 12, 85);
+    stats.graphics.drawLine(21, 107, 289, 107, "#e3c68d", 2);
+    const longLevel = level + 1 >= 100, sameDamage = before !== after && amount(before) === amount(after);
+    confirmLine(ctx, stats, title, 108, 31, 188, 26, C.muted);
+    confirmLine(ctx, stats, `${amount(level)}级`, 113, 73, 72, longLevel ? 26 : 30);
+    confirmLine(ctx, stats, `${amount(level + 1)}级`, 217, 73, 78, longLevel ? 27 : 32, C.green);
+    const damageY = ammoGain ? 134 : 149;
+    confirmLine(ctx, stats, "单发伤害", 12, damageY, 104, 25, C.muted);
+    if (sameDamage) {
+        confirmLine(ctx, stats, growthPreview(before, after), 124, damageY, 174, 28, C.green);
+    } else {
+        confirmLine(ctx, stats, amount(before), 117, damageY, 64, 32);
+        confirmLine(ctx, stats, amount(after), 221, damageY, 70, 34, C.green);
+    }
+    for (const y of sameDamage ? [73] : [73, damageY]) {
+        const narrow = longLevel && y === 73;
+        stats.graphics.drawPoly(narrow ? 191 : 187, y, narrow
+            ? [0, -3, 11, -3, 11, -9, 22, 0, 11, 9, 11, 3, 0, 3]
+            : [0, -4, 15, -4, 15, -11, 30, 0, 15, 11, 15, 4, 0, 4], "#76a14f");
+    }
+    if (ammoGain) confirmLine(ctx, stats, ammoGain, 15, 169, 280, 24, C.green);
+}
+
 export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, availableHeight: number) {
     const day = s.phase === "DAY";
     const blocked = actionHintsBlocked(ctx.game);
@@ -87,19 +115,14 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
         const cost = to ? { coins: TOWER_BUILD_COINS } : upgradeCost("TOWER", level);
         const reason = !tower || tower.kind !== from || tower.level !== level ? "塔位状态已变化，请返回重选"
             : upgradeUnavailableReason(s, cost);
-        // 空塔位已显示初始弹药；升级确认留一行给本次伤害变化。
-        const footer = to ? 248 : 290;
-        const box = ctx.modal(to ? "建造石炮塔" : "升级塔身", "", false, { width: 586, height: footer + UI.action.pairHeight + UI.action.bottom });
-        const description = `第 ${index + 1} 塔位${to ? "" : ` · ${amount(level)} → ${amount(level + 1)} 级`}`;
-        const details = ctx.ui.label(box, description, 34, 110, 518, 30, C.cream, true, 44);
-        details.align = "center";
-        if (!to) {
-            const current = towerStats(s, kind, level), next = towerStats(s, kind, level + 1);
-            ctx.ui.label(box, `单发伤害 ${growthPreview(Math.floor(current.damage), Math.floor(next.damage))}`,
-                34, 156, 518, 26, C.green, true, 40).align = "center";
+        const { box, benefit, footer } = confirmLayout(ctx, s, to ? "建造石炮塔" : "升级塔身", cost.coins,
+            { notice: reasonBesideCost(reason) });
+        if (to) {
+            confirmBenefit(ctx, benefit, `第 ${index + 1} 塔位`, `初始弹药 · ${TOWER_AMMO[to].name}`, "cannon_portrait");
+        } else {
+            upgradeStats(ctx, benefit, "cannon_portrait", `${index + 1} 号塔`, level,
+                Math.floor(towerStats(s, kind, level).damage), Math.floor(towerStats(s, kind, level + 1).damage));
         }
-        if (cost.coins) ctx.ui.coinCost(box, s, cost, 101, footer - 86, 384, 50);
-        if (reason) ctx.ui.costReason(box, reason, 34, footer - 36, 518, 32, 23);
         ctx.ui.button(box, "取消", 69, footer, 170, () => ctx.open(p.back!, true), C.muted, UI.action.pairHeight);
         const canConfirm = day && !blocked && !reason && !change.submitted;
         const confirm = ctx.ui.button(box, `确认${verb}`, 263, footer, 254, () => {
@@ -170,24 +193,17 @@ export function drawBuildingPanel(ctx: PanelContext, s: GameState, p: Panel, ava
         const upgraded = { ...state, ammoLevels: { ...state.ammoLevels, [selected]: level + 1 } };
         const next = towerStats(upgraded, selected, tower.level).damage;
         const before = Math.floor(current), after = Math.floor(next), gain = after - before;
-        const footer = gain ? 301 : 334;
-        const box = ctx.modal("升级弹药", "", false, { width: UI.panelWidth, height: footer + 99 });
-        ctx.ui.label(box, `${ammo.name}  ${level} → ${level + 1} 级`, UI.inset, 108, UI.contentWidth, 32, C.ink, true, 44).align = "center";
-        ctx.ui.label(box, "全村使用此弹药的塔同步提升", UI.inset, 151, UI.contentWidth, 25, C.muted, false, 33).align = "center";
-        ctx.ui.label(box, `本塔单发伤害  ${amount(before)} → ${amount(after)}${gain ? `（+${amount(gain)}）` : ""}`,
-            UI.inset, 185, UI.contentWidth, 29, gain ? C.green : C.ink, true, 38).align = "center";
-        if (!gain) ctx.ui.label(box, `取整前伤害 +${Number((next - current).toFixed(2))}`,
-            UI.inset, 224, UI.contentWidth, 24, C.muted, false, 30).align = "center";
-        ctx.ui.iconValue(box, "icon_coin", amount(cost.coins, true), UI.inset, footer - 77, UI.contentWidth, 38,
-            s.coins < cost.coins ? C.red : C.timber, 27);
-        const reason = upgradeUnavailableReason(s, cost);
-        if (reason) ctx.ui.costReason(box, reason, UI.inset, footer - 35, UI.contentWidth, 32, 23);
-        ctx.ui.button(box, "取消", 91, footer, 191, () => ctx.open(p.back!, true), C.muted, 60);
-        const confirm = ctx.ui.button(box, "确认升级", 328, footer, 242, () => {
+        const { box, benefit, footer } = confirmLayout(ctx, s, "升级弹药", cost.coins, {
+            notice: reasonBesideCost(upgradeUnavailableReason(s, cost)), note: "全村使用此弹药的塔同步提升"
+        });
+        upgradeStats(ctx, benefit, ammo.icon, ammo.name, level, before, after,
+            gain ? `本塔伤害 +${amount(gain)}` : `取整前伤害 +${Number((next - current).toFixed(2))}`);
+        ctx.ui.button(box, "取消", 69, footer, 170, () => ctx.open(p.back!, true), C.muted, UI.action.pairHeight);
+        const confirm = ctx.ui.button(box, "确认升级", 263, footer, 254, () => {
             if (ctx.current !== p || ctx.game.saves.pending) return;
             p.pendingChoice = { accepted: next => next.ammoLevels[selected] === level + 1, back: p.back! };
             ctx.send({ type: "UPGRADE_AMMO", kind: selected, level });
-        }, C.gold, 60, selectedHints.upgrade);
+        }, C.gold, UI.action.pairHeight, selectedHints.upgrade);
         if (selectedHints.upgrade) ctx.ui.actionBadge(confirm, "AmmoConfirmActionHint");
         return;
     }

@@ -49,20 +49,20 @@ export const FEEDBACK = {
 /** 128 px 定稿设计网格对应既有 160 逻辑像素，供复用箭击的表现保留原有大小。 */
 const SHARED_HIT_SIZE = 128 * 1.25;
 /** 英雄复用箭击帧时保留 300 逻辑像素的原展示尺度。 */
-export const SHARED_HIT = { clip: "fx_impact_arrow", size: SHARED_HIT_SIZE, scale: 300 / SHARED_HIT_SIZE } as const;
+export const SHARED_HIT = { core: "fx_impact_arrow_3", size: SHARED_HIT_SIZE, scale: 300 / SHARED_HIT_SIZE } as const;
 /** 320 像素原帧在守夜画布上的显示宽度。樱桃突出单体命中，核桃扩大碎壳散开的可见范围；数值只用于绘制。 */
 export const TOWER_HIT_DRAW_WIDTH = { ARROW: 400, STONE: 440, SLOW: 280, PIERCE: 160, PEA: 110, STARFRUIT: 160, POPCORN: 160 } as const;
 export const TOWER_IMPACT = {
-    // 对应三段已定稿弹药命中序列，帧数及帧率沿用同弹种原时长，影响表现留存而非伤害。
+    // 樱桃保留序列。其余弹种使用第三格爆心，沿用原帧数和帧率计算粒子寿命，不影响命中判定。
     ARROW: { clip: "fx_tower_cherry_impact", fps: FEEDBACK.impact.fps, frameCount: FEEDBACK.impact.frameCount },
-    STONE: { clip: "fx_tower_walnut_impact", fps: 28, frameCount: 8 },
-    SLOW: { clip: "fx_tower_okra_impact", fps: 30, frameCount: 8 },
-    // 春笋多次接触复用巡防的金色序列；使用较小画布，保持相邻接触可辨。
-    PIERCE: { clip: SHARED_HIT.clip, fps: FEEDBACK.impact.fps, frameCount: FEEDBACK.impact.frameCount },
+    STONE: { core: "fx_tower_walnut_impact_3", fps: 28, frameCount: 8 },
+    SLOW: { core: "fx_tower_okra_impact_3", fps: 30, frameCount: 8 },
+    // 春笋多次接触复用巡防的金色爆心；使用较小画布，保持相邻接触可辨。
+    PIERCE: { core: SHARED_HIT.core, fps: FEEDBACK.impact.fps, frameCount: FEEDBACK.impact.frameCount },
     // 豌豆缩小并着色复用同一组命中帧，短闪之间留出三连发节拍。
-    PEA: { clip: SHARED_HIT.clip, fps: 44, frameCount: FEEDBACK.impact.frameCount },
+    PEA: { core: SHARED_HIT.core, fps: 44, frameCount: FEEDBACK.impact.frameCount },
     // 爆米花首次直击与弹花均使用现有金色命中帧，不引入额外的受击资源。
-    POPCORN: { clip: SHARED_HIT.clip, fps: FEEDBACK.impact.fps, frameCount: FEEDBACK.impact.frameCount },
+    POPCORN: { core: SHARED_HIT.core, fps: FEEDBACK.impact.fps, frameCount: FEEDBACK.impact.frameCount },
     // 杨桃直击与轮击共用金色命中帧，尺寸沿用同为单点命中的春笋。
-    STARFRUIT: { clip: SHARED_HIT.clip, fps: FEEDBACK.impact.fps, frameCount: FEEDBACK.impact.frameCount }
+    STARFRUIT: { core: SHARED_HIT.core, fps: FEEDBACK.impact.fps, frameCount: FEEDBACK.impact.frameCount }
 } as const;

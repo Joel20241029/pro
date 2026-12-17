@@ -12,13 +12,14 @@ import { ScrollList } from "../ScrollList";
 import { C, UI } from "../UiTheme";
 import { amount } from "../ViewText";
 import { cardDrawArt, drawCardImage } from "./CardDrawCards";
+import { drawShopStall, shopBalance } from "./ShopStall";
+import { rosterText, rosterTile, ROSTER_VIEW } from "./HeroRosterArt";
 import { unknownCardArt } from "./PanelCards";
 import type { Panel, PanelContext, ShopCatalogPage } from "./PanelContext";
 
-/** 通用商品在上方。按钮第二行显示实际支付，余额靠右，窄屏沿用商城滚动区。 */
-const OFFER = { height: 220, gap: 12, inset: 17, buttonHeight: 96, priceY: 50, priceHeight: 33, balanceWidth: 228 } as const;
-/** 只滚动卡片网格，页签与抽卡按钮在短屏上也保留在视口内。 */
-const CATALOG = { columns: 3, gap: 12, cellHeight: 148, headerHeight: 42, tabHeight: 48 } as const;
+/** 抽数与价格分两行，按钮和分类固定，卡册按名册的列距滚动。 */
+const OFFER = { gap: 12, inset: 17, buttonHeight: 101, priceY: 49, priceHeight: 40 } as const;
+const CATALOG = { columns: ROSTER_VIEW.columns, gap: 14, cellHeight: 166, headerHeight: 80, tabHeight: 54 } as const;
 /** 卡册分组和抽卡结果使用相同的三种卡片分类。 */
 const CATALOG_PAGES: ReadonlyArray<{ id: ShopCatalogPage; title: string; cards: readonly string[] }> = [
     { id: "heroes", title: "英雄", cards: HERO_CARD_ROSTER.map(card => card.actorId) },
@@ -32,13 +33,7 @@ export function shopDrawReady(s: GameState) {
 }
 
 export function drawShopCardOffers(ctx: PanelContext, s: GameState, p: Panel, box: Laya.Sprite, top: number, bottom: number) {
-    const balance = new Laya.Sprite().pos(UI.inset + UI.contentWidth - OFFER.balanceWidth, top);
-    balance.name = "CardShopBalance";
-    box.addChild(balance);
-    ctx.ui.iconValue(balance, "icon_coin", `余额 ${amount(s.coins)}`, 0, 0, OFFER.balanceWidth, 41, C.ink, 27);
-    top += 48;
-    const width = UI.contentWidth - UI.scrollGutter;
-
+    const width = UI.contentWidth;
     const purchase = (size: DrawCount, starter: boolean) => {
         const quote = cardDrawQuote(s, size, starter);
         if (ctx.current !== p || ctx.game.state !== s || actionHintsBlocked(ctx.game) || !quote.ready) return;
@@ -46,7 +41,8 @@ export function drawShopCardOffers(ctx: PanelContext, s: GameState, p: Panel, bo
         ctx.confirmSpend({
             title: CARD_DRAW.labels[size],
             actionText: "确认抽卡",
-            detail: starter ? "首抽获得英雄卡、淡紫儿技能和战技" : undefined,
+            icon: "hero_egg_machine", benefit: starter ? "首抽奖励" : `随机抽取 ${size} 张卡`,
+            detail: starter ? "获得英雄卡、战技\n和淡紫儿技能" : undefined,
             coins: quote.coins
         }, () => {
             const live = ctx.game.state!;
@@ -58,25 +54,22 @@ export function drawShopCardOffers(ctx: PanelContext, s: GameState, p: Panel, bo
         });
     };
     const active = !actionHintsBlocked(ctx.game), opening = openingDrawPending(s);
-    const offer = box.addChild(new Laya.Sprite()).pos(UI.inset, top).size(width, OFFER.height);
+    const stageEnd = drawShopStall(ctx, p, box, "draw", top, { icon: "hero_egg_machine", name: CARD_DRAW.name });
+    const offer = box.addChild(new Laya.Sprite()).pos(UI.inset, stageEnd + 17).size(width, OFFER.buttonHeight);
     offer.name = "CardOffer";
-    ctx.art.panel(offer, "panel_card", width, OFFER.height);
-    ctx.ui.image(offer, "hero_egg_machine", OFFER.inset, 10, 85, 90);
-    ctx.ui.label(offer, CARD_DRAW.name, 114, opening ? 12 : 30, width - 130, 35, C.ink, true, 49);
-    if (opening) ctx.ui.label(offer, "首抽获得三类开局卡片", 114, 59, width - 130, 25, C.muted, false, 38).overflow = Laya.Text.SHRINK;
-    const actionWidth = (width - OFFER.inset * 2 - OFFER.gap * (CARD_DRAW.sizes.length - 1)) / CARD_DRAW.sizes.length;
+    const actionWidth = (width - OFFER.gap * (CARD_DRAW.sizes.length - 1)) / CARD_DRAW.sizes.length;
     CARD_DRAW.sizes.forEach((size, i) => {
         const starter = opening && size === CARD_DRAW.single;
         const quote = cardDrawQuote(s, size, starter);
         const enabled = active && quote.ready;
-        const button = ctx.ui.button(offer, CARD_DRAW.labels[size], OFFER.inset + i * (actionWidth + OFFER.gap), 102,
+        const button = ctx.ui.button(offer, CARD_DRAW.labels[size], i * (actionWidth + OFFER.gap), 0,
             actionWidth, () => purchase(size, starter), C.gold, OFFER.buttonHeight, enabled);
         button.name = `CardDrawBuy:${size}`;
         const face = button.getChildByName("buttonFace") as Laya.Sprite;
         const title = face.getChildByName("buttonText") as Laya.Text;
         title.height = OFFER.priceY - title.y;
         const priceColor = enabled ? C.ink : C.muted, innerWidth = actionWidth - 2 * OFFER.inset;
-        ctx.ui.iconValue(face, "icon_coin", amount(quote.coins), OFFER.inset, OFFER.priceY, innerWidth, OFFER.priceHeight, priceColor, 22);
+        ctx.ui.iconValue(face, "icon_coin", amount(quote.coins), OFFER.inset, OFFER.priceY, innerWidth, OFFER.priceHeight, priceColor, 26);
     });
 
     const catalog = p.shopCatalog ??= { page: "heroes", scroll: {} };
@@ -84,12 +77,11 @@ export function drawShopCardOffers(ctx: PanelContext, s: GameState, p: Panel, bo
     const { cards } = CATALOG_PAGES.find(entry => entry.id === page)!;
     const known = cards.map(id => heroCardId(id) ? heroDiscovered(s, id)
         : id === PATROL_MODE.spin ? patrolSkillStars(s, id) > 0 : s.tactics.learned.includes(id));
-    const headerY = top + OFFER.height + CATALOG.gap, tabsY = headerY + CATALOG.headerHeight;
-    ctx.ui.label(box, "卡册", UI.inset + 12, headerY, 115, 31, C.ink, true, CATALOG.headerHeight);
+    const headerY = offer.y + offer.height, tabsY = headerY + CATALOG.headerHeight;
     const summary = `已发现 ${known.filter(Boolean).length} / ${cards.length}`;
-    const summaryLabel = ctx.ui.label(box, summary, UI.inset + 126, headerY, width - 138, 24, C.muted, false, CATALOG.headerHeight);
-    summaryLabel.name = "CardCatalogSummary";
-    summaryLabel.align = "right";
+    rosterText(ctx, box, "卡册", UI.inset, headerY + 40, 86, 33, C.ink, "left");
+    rosterText(ctx, box, summary, 123, headerY + 40, 278, 25, C.muted, "left").name = "CardCatalogSummary";
+    shopBalance(ctx, box, s.coins, headerY + 40);
     const tabWidth = (width - CATALOG.gap * (CATALOG_PAGES.length - 1)) / CATALOG_PAGES.length;
     CATALOG_PAGES.forEach(({ id, title }, index) => {
         const selected = page === id;
@@ -104,24 +96,21 @@ export function drawShopCardOffers(ctx: PanelContext, s: GameState, p: Panel, bo
     });
     const patrol = page === "patrol";
     const columns = patrol ? 1 : CATALOG.columns;
-    const listY = tabsY + CATALOG.tabHeight + CATALOG.gap, viewport = box.height - listY - bottom;
-    const cellHeight = patrol ? Math.max(104, Math.min(214, viewport)) : CATALOG.cellHeight;
+    const listY = tabsY + CATALOG.tabHeight + 18, viewport = box.height - listY - bottom;
+    const cellHeight = patrol ? Math.min(214, viewport) : CATALOG.cellHeight;
     const step = cellHeight + CATALOG.gap;
     const contentHeight = Math.ceil(cards.length / columns) * step - CATALOG.gap;
-    const fullRow = patrol && contentHeight <= viewport;
-    // 单张旋转卡不滚动时，用完整内容宽度居中。
-    const list = new ScrollList(UI.contentWidth + (fullRow ? UI.scrollGutter : 0), viewport, contentHeight,
+    const list = new ScrollList(width + UI.scrollGutter, viewport, contentHeight,
         catalog.scroll[page], offset => catalog.scroll[page] = offset);
     list.name = "CardCatalogList";
     box.addChild(list).pos(UI.inset, listY);
-    const rowWidth = fullRow ? UI.contentWidth : width;
-    const cellWidth = (rowWidth - CATALOG.gap * (columns - 1)) / columns;
+    const cellWidth = patrol ? width : ROSTER_VIEW.tileWidth;
     cards.forEach((id, index) => {
         const row = Math.floor(index / columns), column = index % columns;
         const cell = list.content.addChild(new Laya.Sprite()).size(cellWidth, cellHeight)
             .pos(column * (cellWidth + CATALOG.gap), row * step);
         cell.name = known[index] ? `CardCatalog:${id}` : `CardCatalog:unknown:${index}`;
-        ctx.art.panel(cell, "panel_card", cell.width, cell.height);
+        if (!known[index] || page !== "heroes") ctx.art.panel(cell, "panel_card", cell.width, cell.height);
         if (!known[index]) {
             const cover = patrol ? Math.min(145, cellHeight - 38) : cell.width - 76;
             unknownCardArt(ctx, cell, (cellWidth - cover) / 2, 19, cover, cellHeight - 38);
@@ -129,12 +118,14 @@ export function drawShopCardOffers(ctx: PanelContext, s: GameState, p: Panel, bo
         }
         const art = cardDrawArt(s, id);
         const details = heroCardId(id) && heroInfoUnlocked(s, id);
-        const artWidth = patrol ? 158 : 71, artHeight = patrol ? cellHeight - 62 : 64;
-        drawCardImage(ctx, cell, art.portrait, (cellWidth - artWidth) / 2, patrol ? 12 : 7, artWidth, artHeight, art.headOnly);
-        const title = ctx.ui.label(cell, art.name, 7, patrol ? cellHeight - 43 : details ? 72 : 83,
-            cellWidth - 14, patrol ? 29 : 24, C.ink, true, 31);
-        title.align = "center"; title.wordWrap = false; title.overflow = Laya.Text.SHRINK;
-        if (details) ctx.ui.label(cell, "英雄资料 ›", 7, 107, cellWidth - 14, 22, C.muted, false, 35).align = "center";
+        if (page === "heroes") {
+            rosterTile(ctx, cell, false, false, HERO_CARD_ROSTER[index], details);
+        } else {
+            const size = patrol ? cellHeight - 62 : 111;
+            drawCardImage(ctx, cell, art.portrait, (cellWidth - size) / 2, 10, size, size, art.headOnly);
+        }
+        rosterText(ctx, cell, details ? `${art.name} ›` : art.name, 5, cellHeight - (patrol ? 29 : 21),
+            cellWidth - 10, patrol ? 29 : 23);
         if (details && active) ctx.ui.bindClick(cell, () => {
             if (ctx.current === p && ctx.game.state === s && !actionHintsBlocked(ctx.game))
                 ctx.open({ type: "heroCommittee", id, back: p }, true);

@@ -65,7 +65,7 @@ export function drawSpecialCard(ctx: PanelContext, parent: Laya.Sprite, s: GameS
     for (const x of [24,width-24]) g.drawPoly(x, 24, sparkle, honey);
     card.addChild(crest(ui, ctx.art, wave, ctx.resources.ready("night"), 62)).pos(86,86);
     const w = width-178;
-    line(ui,card,`第 ${s.day} 波  ·  今晚有点怪`,151,17,w,36,25,"#f7d7ff");
+    line(ui,card,"附加关 · 失守无损，连胜不变",151,17,w,36,25,"#f7d7ff");
     const title = line(ui,card,data.name,151,49,w,56,41,ivory);
     title.stroke = 4; title.strokeColor = rim;
     const pay = id === "RICH" ? "钱袋最高" : "守住追加";

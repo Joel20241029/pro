@@ -31,10 +31,10 @@ test("Walnut follows a rotating arc and survives removal from the five-tick even
     near(p.x, (start.x + s.x) / 2); near(p.y, (start.y + s.y - 20) / 2 - Math.min(PROJECTILE_STYLE.STONE.arc, Math.hypot(s.x - start.x, s.y - 20 - start.y) * .35)); ok(p.rotation > 0);
     b.shots = []; b.tick = 7; m.update(b); equal(m.poses.length, 1); equal(p.frame, "fx_tower_walnut");
     b.tick = 11; m.update(b); equal(p.frame, "fx_tower_walnut"); ok(p.contact); near(p.x, s.x); near(p.y, s.y - 20);
-    equal(p.impactFrame, "fx_tower_walnut_impact_1");
+    equal(p.impactFrame, "fx_tower_walnut_impact_3");
     equal(p.impactAt, { x: s.x, y: s.y });
     s.x += 25; s.y += 40;
-    b.tick = 16; m.update(b); equal(p.impactFrame, "fx_tower_walnut_impact_8");
+    b.tick = 16; m.update(b); equal(p.impactFrame, "fx_tower_walnut_impact_3");
     equal(p.impactAt, { x: s.x - 25, y: s.y - 40 });
     b.tick = 17; m.update(b); equal(m.poses.length, 0);
 });
@@ -73,9 +73,9 @@ test("Okra splash remains at its original ground contact after the target moves"
     const b = battle(), m = new ProjectileMotion(), s = shot("SLOW"); b.shots = [s]; b.tick = 1; m.update(b);
     equal(m.poses[0].frame, "fx_tower_okra"); equal(m.poses[0].impactFrame, undefined);
     b.tick = 9; m.update(b); equal(m.poses[0].frame, "fx_tower_okra"); ok(m.poses[0].contact);
-    equal(m.poses[0].impactFrame, "fx_tower_okra_impact_1");
+    equal(m.poses[0].impactFrame, "fx_tower_okra_impact_3");
     s.y += 30;
-    b.tick = 14; m.update(b); equal(m.poses[0].impactFrame, "fx_tower_okra_impact_8");
+    b.tick = 14; m.update(b); equal(m.poses[0].impactFrame, "fx_tower_okra_impact_3");
     near(m.poses[0].y, s.y - 20); equal(m.poses[0].impactAt, { x: s.x, y: s.y - 30 });
     b.tick = 15; m.update(b); equal(m.poses.length, 0);
 });

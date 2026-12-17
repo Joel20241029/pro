@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-12-16T12:57:41.624Z",
-  "runtimeAssetCount": 1167,
+  "generatedAt": "2026-12-17T07:36:19.820Z",
+  "runtimeAssetCount": 1182,
   "reserveAssetCount": 53,
-  "animationCount": 139,
-  "animationFrames": 816,
+  "animationCount": 132,
+  "animationFrames": 721,
   "categoryStats": {
     "enemies": {
-      "count": 86,
-      "bytes": 3744468,
-      "runtime": 86,
+      "count": 93,
+      "bytes": 3798727,
+      "runtime": 93,
       "reserve": 0
     },
     "effects": {
-      "count": 138,
-      "bytes": 2613149,
-      "runtime": 138,
+      "count": 121,
+      "bytes": 2077098,
+      "runtime": 121,
       "reserve": 0
     },
     "characters": {
@@ -24,15 +24,15 @@
       "reserve": 0
     },
     "building-parts": {
-      "count": 137,
-      "bytes": 2258747,
-      "runtime": 93,
+      "count": 59,
+      "bytes": 1913403,
+      "runtime": 15,
       "reserve": 44
     },
     "ui/icons": {
-      "count": 48,
-      "bytes": 862011,
-      "runtime": 48,
+      "count": 52,
+      "bytes": 1002875,
+      "runtime": 52,
       "reserve": 0
     },
     "ui/panels": {
@@ -43,7 +43,7 @@
     },
     "ui/buttons": {
       "count": 1,
-      "bytes": 7244,
+      "bytes": 21187,
       "runtime": 1,
       "reserve": 0
     },
@@ -66,15 +66,27 @@
       "reserve": 0
     },
     "activity": {
-      "count": 38,
-      "bytes": 5971088,
-      "runtime": 38,
+      "count": 48,
+      "bytes": 7818867,
+      "runtime": 48,
       "reserve": 0
     },
     "ui/resident-panel": {
       "count": 11,
       "bytes": 250173,
       "runtime": 11,
+      "reserve": 0
+    },
+    "prologue": {
+      "count": 77,
+      "bytes": 3701622,
+      "runtime": 77,
+      "reserve": 0
+    },
+    "ui/side": {
+      "count": 12,
+      "bytes": 495404,
+      "runtime": 12,
       "reserve": 0
     }
   },
@@ -83,20 +95,20 @@
       "id": "ui_0",
       "path": "atlases/ui_0.png",
       "runtimeFile": "ui/ui_0.png",
-      "width": 1024,
-      "height": 891,
-      "bytes": 995057,
-      "sha256": "98bca9332d0b278dec7d55314ee78f445e573bc2ec8312ab476286e3bc7179ec",
+      "width": 896,
+      "height": 1023,
+      "bytes": 1138215,
+      "sha256": "4f514add4204505ab41bd6a0e20c014f1256871d72b49bea695fe59e60f0ad4c",
       "group": "ui"
     },
     {
       "id": "ui_1",
       "path": "atlases/ui_1.png",
       "runtimeFile": "ui/ui_1.png",
-      "width": 685,
-      "height": 893,
-      "bytes": 676570,
-      "sha256": "4c1275d2d7da71773217743358e79179770e165d9060e9d7f10c3ad09228ad47",
+      "width": 896,
+      "height": 1001,
+      "bytes": 1135141,
+      "sha256": "1447c9319e04deac75f1c0c5c3baf032727cd0fd050def13caa5ffa77b8b028e",
       "group": "ui"
     },
     {
@@ -140,33 +152,103 @@
       "group": "bbq_stall"
     },
     {
+      "id": "prologue_desk_0",
+      "path": "atlases/prologue_desk_0.jpg",
+      "runtimeFile": "prologue/prologue_desk_0.jpg",
+      "width": 544,
+      "height": 964,
+      "bytes": 98889,
+      "sha256": "4979b85cc6185e7efc1f1094af0cafb762db625f76d135a0cc01979df7909e39",
+      "group": "prologue_desk"
+    },
+    {
+      "id": "prologue_mount_0",
+      "path": "atlases/prologue_mount_0.png",
+      "runtimeFile": "prologue/prologue_mount_0.png",
+      "width": 872,
+      "height": 645,
+      "bytes": 480904,
+      "sha256": "4872c7e23fe3296dd95f9084c282b11a0ec9fb35817da797e10176e655648edc",
+      "group": "prologue_mount"
+    },
+    {
+      "id": "prologue_friends_0",
+      "path": "atlases/prologue_friends_0.png",
+      "runtimeFile": "prologue/prologue_friends_0.png",
+      "width": 670,
+      "height": 982,
+      "bytes": 940998,
+      "sha256": "c5f0a87892394f4d3e501dcab134ea580c724c70f14db5e9335dc95de91a1a80",
+      "group": "prologue_friends"
+    },
+    {
+      "id": "prologue_0",
+      "path": "atlases/prologue_0.png",
+      "runtimeFile": "prologue/prologue_0.png",
+      "width": 1024,
+      "height": 959,
+      "bytes": 942225,
+      "sha256": "749bd3f6da872e6f46b04a10c815cc11e7ab4fb312896ee879b84856f5e27263",
+      "group": "prologue"
+    },
+    {
+      "id": "prologue_1",
+      "path": "atlases/prologue_1.png",
+      "runtimeFile": "prologue/prologue_1.png",
+      "width": 242,
+      "height": 952,
+      "bytes": 218735,
+      "sha256": "24b423c36d2555845450d8443f11d18612bcbdc20f60ea4cd0b7346fd4e4b8b2",
+      "group": "prologue"
+    },
+    {
+      "id": "clinic_room_0",
+      "path": "atlases/clinic_room_0.png",
+      "runtimeFile": "activity/clinic_room_0.png",
+      "width": 760,
+      "height": 1000,
+      "bytes": 1189992,
+      "sha256": "ef3b47f4c40b851b57161575b0d04f8a909964b25119f70eaaa0cfc428e34e03",
+      "group": "clinic_room"
+    },
+    {
+      "id": "clinic_0",
+      "path": "atlases/clinic_0.png",
+      "runtimeFile": "activity/clinic_0.png",
+      "width": 821,
+      "height": 896,
+      "bytes": 1018225,
+      "sha256": "cfd55fcd8cd1b617882f77e265b45b980421a5353e14977088d60a55629c629f",
+      "group": "clinic"
+    },
+    {
       "id": "bbq_0",
       "path": "atlases/bbq_0.png",
       "runtimeFile": "activity/bbq_0.png",
-      "width": 1001,
-      "height": 991,
-      "bytes": 857398,
-      "sha256": "f1b2fedf5f861338465e40cff971c8b8cbfd8da8c0fec2dfb1b8f6cb29d75cc5",
+      "width": 1022,
+      "height": 1021,
+      "bytes": 934257,
+      "sha256": "3ebf450b6971e57522cf20fea05fc95f9e0d2a586d6d934cc5a90645501ca302",
       "group": "bbq"
     },
     {
       "id": "bbq_1",
       "path": "atlases/bbq_1.png",
       "runtimeFile": "activity/bbq_1.png",
-      "width": 955,
-      "height": 729,
-      "bytes": 672572,
-      "sha256": "0a8d908883a3fb9aedc971e508e12b978f1ab1c5561f845838187c2dfd832942",
+      "width": 825,
+      "height": 943,
+      "bytes": 803866,
+      "sha256": "06f7e9e9c9a0f53864fa5f1b1605a716f58279dc032bd9ab72daf1dd46437eb4",
       "group": "bbq"
     },
     {
       "id": "bbq_2",
       "path": "atlases/bbq_2.png",
       "runtimeFile": "activity/bbq_2.png",
-      "width": 999,
-      "height": 703,
-      "bytes": 687226,
-      "sha256": "a9759edb7f3adc9052ed288e8ef02668161271574fe068536a053b1123e3ab31",
+      "width": 269,
+      "height": 272,
+      "bytes": 92746,
+      "sha256": "521e7b9d7a3a6297b80c0a21f0014b743d6efe9a17d10f96d5ef54913f4798ae",
       "group": "bbq"
     },
     {
@@ -193,10 +275,10 @@
       "id": "buildings_0",
       "path": "atlases/buildings_0.png",
       "runtimeFile": "buildings/buildings_0.png",
-      "width": 791,
-      "height": 896,
-      "bytes": 826198,
-      "sha256": "8444bc373fef0d7df5f0b050fbf054539f3f32ff37038adf36d6030335b33506",
+      "width": 475,
+      "height": 891,
+      "bytes": 485619,
+      "sha256": "ab78f2742634166eee73b8c80e829731edf6298e035fba2d2c5c220d7753f1ed",
       "group": "buildings"
     },
     {
@@ -225,8 +307,8 @@
       "runtimeFile": "enemies/enemies_0.png",
       "width": 895,
       "height": 1024,
-      "bytes": 1288119,
-      "sha256": "95660f2d130047d1606f9ea54167bf356c5a49602d2daa8f11975f0c36010ca5",
+      "bytes": 1295017,
+      "sha256": "126d7713836ae85f53c089de9b46c7a6703124b1d4b7a595dabafbb516a250ee",
       "group": "enemies"
     },
     {
@@ -235,8 +317,8 @@
       "runtimeFile": "enemies/enemies_1.png",
       "width": 896,
       "height": 1023,
-      "bytes": 1471774,
-      "sha256": "27cad5fc71c06c185e8c883a782401e44fc1a7fa1c8a8a2e2d1c5865812ab124",
+      "bytes": 1487905,
+      "sha256": "2811a691a11d97b2e7e6f0fc758f8560f5658ad1f42c7538cd011be2ad3a6f37",
       "group": "enemies"
     },
     {
@@ -245,8 +327,8 @@
       "runtimeFile": "enemies/enemies_2.png",
       "width": 894,
       "height": 527,
-      "bytes": 751244,
-      "sha256": "8db997c15a5c6ae0faea6d0255f6ad2492d022278a271b5d7ffea530dbbf7e71",
+      "bytes": 779164,
+      "sha256": "17c23c9024a4b386df9a6fe8dbf022d740b54b4b23a9d488bb6d6ad2940caa56",
       "group": "enemies"
     },
     {
@@ -310,33 +392,23 @@
       "group": "delivery_combat"
     },
     {
+      "id": "night_bursts_0",
+      "path": "atlases/night_bursts_0.png",
+      "runtimeFile": "effects/night_bursts_0.png",
+      "width": 896,
+      "height": 590,
+      "bytes": 625153,
+      "sha256": "2e83d1e790f4632a6662818af7af0e566427c33bb76c48f4ec5ccdd7964bc193",
+      "group": "night_bursts"
+    },
+    {
       "id": "night_effects_0",
       "path": "atlases/night_effects_0.png",
       "runtimeFile": "effects/night_effects_0.png",
       "width": 1024,
-      "height": 1009,
-      "bytes": 1198722,
-      "sha256": "a02f63915cc3a5f5aeb605da192851c628d54d4e461d262ed466f8a8d2a358e7",
-      "group": "night_effects"
-    },
-    {
-      "id": "night_effects_1",
-      "path": "atlases/night_effects_1.png",
-      "runtimeFile": "effects/night_effects_1.png",
-      "width": 1024,
-      "height": 1024,
-      "bytes": 1314968,
-      "sha256": "816dd85d06ddcb5d9eaa2bc2f4aec8e7c5b79f1e43c2ff961c5d6bee75701f2f",
-      "group": "night_effects"
-    },
-    {
-      "id": "night_effects_2",
-      "path": "atlases/night_effects_2.png",
-      "runtimeFile": "effects/night_effects_2.png",
-      "width": 173,
-      "height": 58,
-      "bytes": 15018,
-      "sha256": "6452edca738d5e01046a936bd6ba812e1a066dd5c1a7c92854805ddbb1432629",
+      "height": 1022,
+      "bytes": 1317149,
+      "sha256": "2940178f9a7b00737db5955076168f407dc94fbb311d839c6f2a5de4d0de51d6",
       "group": "night_effects"
     },
     {
@@ -501,21 +573,21 @@
     }
   ],
   "packing": {
-    "sourceCanvasPixels": 34951310,
-    "atlasContentPixels": 19033135,
-    "savedContentPixels": 15918175,
-    "savedContentPercent": 45.54,
-    "trimmedAssetCount": 1099,
+    "sourceCanvasPixels": 47854519,
+    "atlasContentPixels": 22213775,
+    "savedContentPixels": 25640744,
+    "savedContentPercent": 53.58,
+    "trimmedAssetCount": 1100,
     "alphaThreshold": 0,
     "nineSlicePreserved": true,
     "paddingPerSide": 2
   },
   "selectedRuntime": {
     "mode": "atlas_plus_audio",
-    "atlasImageBytes": 26792041,
-    "metadataBytes": 332625,
-    "audioBytes": 242908,
-    "totalBytes": 27367574,
+    "atlasImageBytes": 31021375,
+    "metadataBytes": 332505,
+    "audioBytes": 374736,
+    "totalBytes": 31728616,
     "files": [
       "bundles/map/frames.bin",
       "bundles/characters/animations.bin",
@@ -525,6 +597,13 @@
       "bundles/activity/chicken_streak_map_0.jpg",
       "bundles/activity/express_road_0.jpg",
       "bundles/activity/bbq_stall_0.jpg",
+      "bundles/prologue/prologue_desk_0.jpg",
+      "bundles/prologue/prologue_mount_0.png",
+      "bundles/prologue/prologue_friends_0.png",
+      "bundles/prologue/prologue_0.png",
+      "bundles/prologue/prologue_1.png",
+      "bundles/activity/clinic_room_0.png",
+      "bundles/activity/clinic_0.png",
       "bundles/activity/bbq_0.png",
       "bundles/activity/bbq_1.png",
       "bundles/activity/bbq_2.png",
@@ -563,9 +642,8 @@
       "bundles/characters/delivery_combat_0.png",
       "bundles/characters/delivery_combat_1.png",
       "bundles/characters/delivery_combat_2.png",
+      "bundles/effects/night_bursts_0.png",
       "bundles/effects/night_effects_0.png",
-      "bundles/effects/night_effects_1.png",
-      "bundles/effects/night_effects_2.png",
       "bundles/enemies/enemies.bin",
       "bundles/music/village_loop.mp3",
       "bundles/music/battle_loop.mp3",
@@ -584,12 +662,18 @@
       "bundles/activity/game521_jackpot.mp3",
       "bundles/activity/game521_miss.mp3",
       "bundles/activity/express_kuaiban.mp3",
+      "bundles/activity/clinic_low.mp3",
+      "bundles/activity/clinic_hit.mp3",
+      "bundles/activity/clinic_hot.mp3",
       "bundles/activity/bbq_bite.mp3",
       "bundles/activity/bbq_chew.mp3",
       "bundles/activity/bbq_flick.mp3",
       "bundles/activity/bbq_oops.mp3",
       "bundles/activity/bbq_gold.mp3",
-      "bundles/activity/bbq_wood.mp3"
+      "bundles/activity/bbq_wood.mp3",
+      "bundles/music/rewind_snap.mp3",
+      "bundles/music/rewind_motor.mp3",
+      "bundles/music/first_summer.mp3"
     ]
   },
   "nineSliceCompaction": {
@@ -603,10 +687,10 @@
     "source": "doc/tech/32_高清预渲染二维美术重制.md",
     "note": "PNG大小不是微信上传压缩大小，最终检查包含代码和引擎"
   },
-  "sourceBytes": 87538276,
+  "sourceBytes": 106678799,
   "budgetComparison": {
-    "villageAtlasImageBytes": 15621569,
-    "nightAtlasImageBytes": 11170472
+    "villageAtlasImageBytes": 20386360,
+    "nightAtlasImageBytes": 10635015
   },
   "limitations": [
     "Atlas content-pixel savings are not identical to PNG byte savings",

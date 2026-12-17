@@ -58,7 +58,7 @@ export function drawDailyTaskPanel(ctx: PanelContext, s: GameState, claim: (task
     const viewport = height - spec.top - spec.footer;
     const canClaim = s.phase === "DAY" && !actionHintsBlocked(ctx.game);
     const box = ctx.modal("每日任务", "", true, { width: UI.panelWidth, height },
-        `每日最多 ${DAILY_TASKS.limit} 项。前两项从大喇叭、引怪香和关系红包中随机选取，不重复。第三项奖励靓哥的精华。每项 1 件，领取后放入背包，跨日未领失效。`);
+        `每日最多 ${DAILY_TASKS.limit} 项。前两项从大喇叭、引怪香、关系红包和「韩达夜里不是人」中随机选取，不重复。第三项奖励靓哥的精华。每项 1 件，领取后放入背包，跨日未领失效。`);
     const panel = ctx.current, list = tasks.length && cards > viewport
         ? new ScrollList(spec.cardWidth + UI.scrollGutter, viewport, cards, panel?.scroll,
             offset => { if (panel) panel.scroll = offset; }) : null;

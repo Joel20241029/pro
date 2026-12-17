@@ -41,6 +41,7 @@ export interface ProjectilePose {
     impactTime: number | null;
     contact: boolean;
     impactFrame?: string;
+    impactProgress?: number;
     impactAngle?: number;
     impactShift?: number;
     /** 范围命中锁定接触时的路面坐标，换屏时重新投影。 */
@@ -49,7 +50,7 @@ export interface ProjectilePose {
     bamboo?: {
         next: number;
         active: { fraction: number; started: number }[];
-        visible: { x: number; y: number; depth: number; frame: string }[];
+        visible: { x: number; y: number; depth: number; frame: string; progress: number }[];
         tailX: number;
         tailY: number;
     };
@@ -128,7 +129,9 @@ export class ProjectileMotion {
                 const impact = TOWER_IMPACT[shot.kind];
                 const impactAge = now - p.impactTime!, impactIndex = Math.floor(impactAge * impact.fps);
                 p.contact = !shot.missed && impactAge < FEEDBACK.contactSeconds;
-                p.impactFrame = !shot.missed && impactIndex < impact.frameCount ? `${impact.clip}_${impactIndex + 1}` : undefined;
+                p.impactProgress = impactAge * impact.fps / impact.frameCount;
+                p.impactFrame = shot.missed || impactIndex >= impact.frameCount ? undefined :
+                    "core" in impact ? impact.core : `${impact.clip}_${impactIndex + 1}`;
                 p.impactAngle = (shot.kind === "ARROW" || shot.kind === "PEA") ? Math.atan2(dy, dx) * 180 / Math.PI : 0;
                 // 碎壳与黏液固定在接触地点。樱桃汁跟随身体落点及受击震动。
                 p.impactShift = !p.impactGround && impactAge > 0 && event ? feedback!.hitShake(event.target) : 0;
@@ -183,7 +186,7 @@ export class ProjectileMotion {
         state.visible.length = 0;
         for (const hit of state.active) {
             state.visible.push({ x: from.x + dx * hit.fraction, y: from.y + dy * hit.fraction, depth: depth(hit.fraction),
-                frame: clip.clip + "_" + (Math.floor((now - hit.started) * clip.fps) + 1) });
+                frame: clip.core, progress: (now - hit.started) * clip.fps / clip.frameCount });
         }
     }
 }

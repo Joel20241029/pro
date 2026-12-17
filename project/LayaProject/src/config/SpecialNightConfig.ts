@@ -27,7 +27,11 @@ export const SPECIAL = {
 } as const;
 
 export type SpecialId = "MIGRATION" | "RACE" | "GIANT" | "SPLIT" | "BOWLING" | "TOUR" | "LIGHTS" | "RICH" | "HOLD" | "TWINS";
-export type SpecialPlan = { rule: typeof SPECIAL.rule; id: SpecialId; seed: number };
+export type SpecialPlan = {
+    rule: typeof SPECIAL.rule; id: SpecialId; seed: number;
+    /** 排普通编队前的世界种子。附加关结束后复原同波，旧计划未保存此值。 */
+    ordinarySeed?: number;
+};
 /** 首批十种玩法，有放回抽取。开放波次与相对权重取自随机池方案，改变只影响尚未排定的夜晚。 */
 export const SPECIAL_NIGHTS: Record<SpecialId, { first: number; weight: number; name: string; brief: string; tip: string; quote: string }> = {
     MIGRATION: { first: SPECIAL.first, weight: 15, name: "史莱姆大迁徙", brief: "成群涌入，最后一批最多", tip: "等它们挤在一起再用范围攻击", quote: "隔壁池塘干了，全搬咱这儿啦！" },

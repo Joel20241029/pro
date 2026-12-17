@@ -1,3 +1,4 @@
+import type { Pulse } from "../game/Clinic";
 import { ACTIVITY_AUDIO_ROOT, MUSIC_ROOT } from "../config/ResourceConfig";
 import { MUSIC } from "../game/GameConfig";
 import type { BarbecueCue, HeroDrawCue, LaohuCue } from "../config/AudioConfig";
@@ -36,7 +37,10 @@ export class WechatMusic {
     private rapidFire: CombatAudio = { spec: MUSIC.rapidFire, context: null, lastAt: -Infinity };
     private heroHit: CombatAudio = { spec: MUSIC.heroHit, context: null, lastAt: -Infinity };
     private deliveryHit: CombatAudio = { spec: MUSIC.deliverySplash, context: null, lastAt: -Infinity };
-    private readonly nightSounds = [this.tower, this.defeat, this.flight, this.landing, this.rapidFire, this.heroHit, this.deliveryHit];
+    private rewindSnap: CombatAudio = { spec: MUSIC.rewindSnap, context: null, lastAt: -Infinity };
+    private rewindMotor: SoundCue = { spec: MUSIC.rewindMotor, context: null };
+    private rewindPhase?: "windup" | "reverse" | "release";
+    private readonly nightSounds = [this.rewindSnap, this.rewindMotor, this.tower, this.defeat, this.flight, this.landing, this.rapidFire, this.heroHit, this.deliveryHit];
     private heroDrawSounds: Record<HeroDrawCue, CombatAudio> = {
         flush: { spec: MUSIC.heroDraw.flush, context: null, lastAt: -Infinity },
         pop: { spec: MUSIC.heroDraw.pop, context: null, lastAt: -Infinity },
@@ -46,6 +50,13 @@ export class WechatMusic {
         spin: { spec: MUSIC.laohu.spin, context: null, lastAt: -Infinity },
         jackpot: { spec: MUSIC.laohu.jackpot, context: null, lastAt: -Infinity },
         miss: { spec: MUSIC.laohu.miss, context: null, lastAt: -Infinity }
+    };
+    // 收币与烤串共用黄金短音，独立音轨避免活动关窗或切换战场打断收币尾音。
+    private coin: CombatAudio = { spec: MUSIC.bbq.gold, context: null, lastAt: -Infinity };
+    private clinicSounds: Record<Pulse, CombatAudio> = {
+        low: { spec: MUSIC.clinic.low, context: null, lastAt: -Infinity },
+        hit: { spec: MUSIC.clinic.hit, context: null, lastAt: -Infinity },
+        hot: { spec: MUSIC.clinic.hot, context: null, lastAt: -Infinity }
     };
     private bbqSounds: Record<BarbecueCue, CombatAudio> = {
         bite: { spec: MUSIC.bbq.bite, context: null, lastAt: -Infinity },
@@ -58,6 +69,7 @@ export class WechatMusic {
     private flightPlaying = false;
     private battle = false;
     private express = false;
+    private prologue = false;
     private enabled = false;
     private active = false;
     private failed = false;
@@ -86,13 +98,23 @@ export class WechatMusic {
     setBattle(battle: boolean) {
         if (this.battle === battle || this.disposed) return;
         this.battle = battle;
-        if (!battle) this.setPatrolFlight(false);
+        if (!battle) { this.setPatrolFlight(false); this.setRewind(); }
         this.switchMusic();
     }
     setExpress(playing: boolean) {
         if (this.express === playing || this.disposed) return;
         this.express = playing;
         this.switchMusic();
+    }
+    /** 开村先停掉旧村音乐，等课桌上的手势。片尾复用此音轨切回村庄循环。 */
+    setPrologue(open: boolean) {
+        if (this.prologue === open || this.disposed) return;
+        if (open) this.suspend();
+        this.prologue = open;
+        this.switchMusic();
+    }
+    get prologuePaused() {
+        return this.prologue && this.enabled && !this.failed && (!this.active || this.interrupted);
     }
     private switchMusic() {
         const audio = this.audio;
@@ -104,7 +126,11 @@ export class WechatMusic {
         } catch (error) { this.fail(error); }
     }
     private setMusicSource(audio: InnerAudio) {
-        if (!this.battle && this.express) {
+        audio.loop = !this.prologue;
+        if (this.prologue) {
+            audio.volume = MUSIC.prologue.volume;
+            audio.src = MUSIC_ROOT + "/" + MUSIC.prologue.file;
+        } else if (!this.battle && this.express) {
             audio.volume = MUSIC.express.volume;
             audio.src = ACTIVITY_AUDIO_ROOT + "/" + MUSIC.express.file;
         } else {
@@ -120,7 +146,7 @@ export class WechatMusic {
                 const audio = this.audio = wx.createInnerAudioContext();
                 // 微信默认遵循系统静音；本项目不更改全局音频选项。
                 // 不把 DevTools 不支持的 setInnerAudioOption 作为播放前置条件。
-                audio.loop = true; audio.autoplay = false;
+                audio.autoplay = false;
                 audio.onError(error => { if (this.audio === audio) this.fail(error); });
                 this.setMusicSource(audio);
             }
@@ -142,6 +168,7 @@ export class WechatMusic {
     }
     suspend() {
         this.active = false;
+        this.setRewind();
         try { this.audio?.pause(); } catch (error) { this.fail(error); }
         try { this.clickAudio?.stop(); } catch (error) { this.fail(error); }
         try { this.tower.context?.stop(); } catch (error) { this.fail(error); }
@@ -150,13 +177,32 @@ export class WechatMusic {
         this.heroDrawSound(null);
         this.laohuSound(null);
         this.bbqSound(null);
-        for (const cue of [this.landing, this.rapidFire, this.heroHit, this.deliveryHit]) {
+        this.clinicSound(null);
+        for (const cue of [this.coin, this.landing, this.rapidFire, this.heroHit, this.deliveryHit]) {
             try { cue.context?.stop(); } catch (error) { this.fail(error); }
         }
     }
+    /** 磁带与特批条共用短促按键声和一个音轨，二者不会在同一场携带。 */
+    permitStamp() { if (this.battle) this.playCombatSound(this.rewindSnap); }
+    coinArrival() { this.playCombatSound(this.coin); }
     towerShot() { if (this.battle) this.playCombatSound(this.tower); }
     /** 最后一发可以在 BGM 切回白天后才命中，仍随实际死亡开始播放。 */
     enemyDefeat() { this.playCombatSound(this.defeat); }
+    /** 只在阶段边界换音。暂停不拖尾，恢复时仅续转卷盘。 */
+    setRewind(phase?: typeof this.rewindPhase, paused = false) {
+        if (!this.active || !this.battle || this.interrupted || this.disposed || this.failed) phase = undefined;
+        if (paused && phase === "reverse") phase = undefined;
+        if (this.rewindPhase === phase) return;
+        this.rewindPhase = phase;
+        try {
+            if (phase === "reverse") this.soundContext(this.rewindMotor, true).play();
+            else {
+                this.rewindMotor.context?.stop();
+                if (phase && !paused) this.playCombatSound(this.rewindSnap);
+                else this.rewindSnap.context?.stop();
+            }
+        } catch (error) { this.fail(error); }
+    }
     setPatrolFlight(flying: boolean) {
         const play = flying && this.battle && this.active && !this.failed && !this.interrupted && !this.disposed;
         if (play === this.flightPlaying) return;
@@ -180,6 +226,12 @@ export class WechatMusic {
     heroDrawSound(cue: HeroDrawCue | null) {
         if (cue) this.playCombatSound(this.heroDrawSounds[cue]);
         else for (const sound of Object.values(this.heroDrawSounds)) {
+            try { sound.context?.stop(); } catch (error) { this.fail(error); }
+        }
+    }
+    clinicSound(cue: Pulse | null) {
+        if (cue) this.playCombatSound(this.clinicSounds[cue]);
+        else for (const sound of Object.values(this.clinicSounds)) {
             try { sound.context?.stop(); } catch (error) { this.fail(error); }
         }
     }
@@ -219,6 +271,7 @@ export class WechatMusic {
     }
     /** 回村并播完最后一击后归还守夜音效，下一场按原用户手势懒加载。 */
     releaseNightSounds() {
+        this.rewindPhase = undefined;
         this.flightPlaying = false;
         for (const sound of this.nightSounds) {
             const audio = sound.context;
@@ -231,10 +284,11 @@ export class WechatMusic {
         const contexts = [this.audio, this.clickAudio];
         // 先解除引用，销毁过程中及之后的错误都不能影响当前状态。
         this.audio = this.clickAudio = null;
-        for (const sound of [...this.nightSounds, ...Object.values(this.heroDrawSounds), ...Object.values(this.laohuSounds), ...Object.values(this.bbqSounds)]) {
+        for (const sound of [this.coin, ...this.nightSounds, ...Object.values(this.heroDrawSounds), ...Object.values(this.laohuSounds), ...Object.values(this.bbqSounds), ...Object.values(this.clinicSounds)]) {
             contexts.push(sound.context);
             sound.context = null;
         }
+        this.rewindPhase = undefined;
         this.flightPlaying = false;
         let failure: { error: unknown } | null = null;
         for (const audio of contexts) {

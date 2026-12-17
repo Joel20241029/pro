@@ -106,7 +106,8 @@ export class PatrolThrowCue {
     };
     private capture = new Laya.Sprite();
     private word?: Laya.Sprite;
-    // 每颗命中弹独立弹字；同一轮连射反复利用已淡出的节点。
+    // 每个弹匣只在首次命中时弹字，空枪不消耗本轮反馈。
+    private rapidWordMagazine = -1;
     private rapidWords: { node: Laya.Sprite; at: RoadPoint; started: number; side: number }[] = [];
     get hasRapidWords() { return this.rapidWords.some(word => word.node.visible); }
     private layout: GameLayout | null = null;
@@ -299,10 +300,14 @@ export class PatrolThrowCue {
         if (battle !== this.battle) {
             this.battle = battle; this.impact = null; this.cancel();
             this.mudRing.texture = this.swirl.texture = this.sketchArrow.texture = null;
+            this.rapidWordMagazine = -1;
             for (const word of this.rapidWords) word.node.visible = false;
         }
         for (const event of events) {
             if (event.type === "patrol" && battle?.patrol?.rapid && this.art.ready("night")) {
+                const magazine = Math.floor(event.index / battle.patrol.rapid.capacity);
+                if (magazine <= this.rapidWordMagazine) continue;
+                this.rapidWordMagazine = magazine;
                 let word = this.rapidWords.find(entry => !entry.node.visible);
                 if (!word) {
                     const node = this.aim.addChild(new Laya.Sprite());

@@ -2,7 +2,7 @@ import { SIBEIER } from "../../config/SibeierHeroConfig";
 import { HERO_CARD_ROSTER } from "../../config/HeroCardConfig";
 import { ZHOUBO_TRANSFORM_TRIAL_CHANCE } from "../../config/ZhouboHeroConfig";
 import { BOSS_INTERVAL_NIGHTS, enemyPreview } from "../../config/EnemyConfig";
-import type { GameState } from "../../game/GameState";
+import type { GameState, HeroChoice } from "../../game/GameState";
 import { TEST_BOSS_TRIALS, TEST_COIN_AMOUNTS, TEST_SYSTEM_WAVE, TEST_WAVES, type TestAction } from "../../game/TestTools";
 import { ScrollList } from "../ScrollList";
 import { C, UI } from "../UiTheme";
@@ -11,7 +11,8 @@ import type { Panel, PanelContext } from "./PanelContext";
 
 /** 720 逻辑宽度下双列排布，短屏沿用面板内滚动，不移动关闭按钮。 */
 const LAYOUT = { width: 620, top: 142, row: 68, gap: 12, heading: 42, bottom: 26 } as const;
-type Entry = { title: string; action: TestAction | { type: "laohuJackpot" } | { type: "bbqTest" }; id: string; icon?: string };
+type Entry = { title: string; action: TestAction | { type: "laohuJackpot" } | { type: "bbqTest" } | { type: "clinicTest" }
+    | { type: "photoTest"; target: "opening" | HeroChoice }; id: string; icon?: string };
 
 export function drawTestToolsPanel(ctx: PanelContext, s: GameState, p: Panel, available: number) {
     const { game, ui } = ctx;
@@ -26,9 +27,16 @@ export function drawTestToolsPanel(ctx: PanelContext, s: GameState, p: Panel, av
         ]
     }];
     if (daytime) sections.push({
-        title: "小游戏",
+        title: "小游戏与剧情",
         items: [{ title: "521 大奖测试", action: { type: "laohuJackpot" }, id: "TestLaohuJackpot" },
-            { title: "吃腰子测试", action: { type: "bbqTest" }, id: "TestBarbecue" }]
+            { title: "吃腰子测试", action: { type: "bbqTest" }, id: "TestBarbecue" },
+            { title: "诊所测试", action: { type: "clinicTest" }, id: "TestClinic" },
+            { title: "重播开场剧情", action: { type: "photoTest", target: "opening" }, id: "TestOpening" }]
+    }, {
+        title: "合照解锁 · 仅预览",
+        items: HERO_CARD_ROSTER.map(hero => ({
+            title: hero.name, action: { type: "photoTest", target: hero.actorId } as const, id: `TestPhoto:${hero.actorId}`
+        }))
     });
     if (daytime && !game.temporaryTestActive) sections.push({
         title: "首领试战",
@@ -92,12 +100,24 @@ export function drawTestToolsPanel(ctx: PanelContext, s: GameState, p: Panel, av
         y += heading;
         section.items.forEach(({ title, action, id, icon }, i) => {
             const gateLocked = action.type === "gate" && game.heroTrialActive;
+            const preview = action.type === "laohuJackpot" || action.type === "bbqTest" || action.type === "clinicTest" || action.type === "photoTest";
             const button = ui.button(rows.content, title, i % 2 * (column + gap), y + Math.floor(i / 2) * (row + gap),
                 column, () => {
                     if (ctx.current !== p) return;
+                    if (action.type === "photoTest") {
+                        if (!game.canUseTestTools || game.state?.phase !== "DAY" || game.pauses.has("USER")) return;
+                        p.photoTest = action.target;
+                        ctx.refresh();
+                        return;
+                    }
+                    if (action.type === "clinicTest") { ctx.open({ type: "clinic", clinicTest: true }); return; }
                     if (action.type === "bbqTest") { ctx.open({ type: "bbq", bbqTest: true }); return; }
                     if (action.type === "laohuJackpot") { ctx.open({ type: "laohu521", laohuJackpotTest: true }); return; }
                     const before = game.state, wasTemporary = game.temporaryTestActive;
+                    if (action.type === "coins" && !game.saves.pending) {
+                        const face = button.getChildByName("buttonFace") as Laya.Sprite;
+                        ctx.prepareCoinClaim?.(face.getChildByName("buttonIcon") as Laya.Sprite, action.amount);
+                    }
                     game.runTestAction(action);
                     if ((action.type === "boss" || action.type === "hero" || action.type === "zhouboTransform") && game.state !== before &&
                         !game.error && !game.saves.pending) ctx.open({ type: "start" });
@@ -105,7 +125,7 @@ export function drawTestToolsPanel(ctx: PanelContext, s: GameState, p: Panel, av
                         ctx.open({ type: "testTools", scroll: p.scroll });
                     if (action.type === "return" && !game.temporaryTestActive) ctx.close();
                 }, action.type === "gate" && game.testGateInvulnerable ? C.red : C.gold, row,
-                canAct && !gateLocked && (action.type !== "laohuJackpot" && action.type !== "bbqTest" || !game.pauses.has("USER")));
+                canAct && !gateLocked && (!preview || !game.pauses.has("USER")));
             button.name = id;
             if (icon) ui.buttonIcon(button, icon, 28);
         });

@@ -1,4 +1,4 @@
-import { BUTTON_RABBIT_KIND, CATTAIL_KIND, FLOATFACE_BOSS, NANLOU_BOSS, PRINCESS_BOSS, STUMP_BOSS, TRACTOR_BOSS, type enemyArt } from "../../config/EnemyConfig";
+import { GOUBULI, BUTTON_RABBIT_KIND, CATTAIL_KIND, FLOATFACE_BOSS, NANLOU_BOSS, PRINCESS_BOSS, STUMP_BOSS, TRACTOR_BOSS, type enemyArt } from "../../config/EnemyConfig";
 export type EnemyArtKind = ReturnType<typeof enemyArt>;
 export interface EnemyLayout {
     canvas: number; fps: number; stride: number; foot: { x: number; y: number };
@@ -17,7 +17,7 @@ export const COMPACT_ENEMY_WALK: Partial<Record<EnemyArtKind, number>> = { enemy
     [FLOATFACE_BOSS.art]: 6, [TRACTOR_BOSS.art]: 6 };
 /** 地图画布显示尺寸，同时缩放身体、阴影与受击位置。同景深下蛙和史莱姆接近同高，
  * 田螺的高壳与撞头芋的宽身略大；迷絮蒲按同组高度缩放，配方反向补偿步幅。 */
-export const ENEMY_LOOKS: Record<EnemyArtKind, { size: number }> = {
+export const ENEMY_LOOKS: Record<Exclude<EnemyArtKind, typeof GOUBULI.kind>, { size: number }> = {
     enemy_raider: { size: 92 },
     enemy_runner: { size: 102 },
     enemy_armored: { size: 98 },

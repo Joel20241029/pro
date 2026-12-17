@@ -120,7 +120,7 @@ test('background and disabled states cannot accept the visible reward', () => {
     }
 });
 
-test('a cold dawn retains its labor notice through the daily gift, game over blocks gifts and a new village can claim again', () => {
+test('a cold dawn retains its labor notice through the daily gift, defeat preserves a claimed daily gift and a new village can claim again', () => {
     const dawn = createGame(7);
     applyCommand(dawn, { type: 'NIGHT' });
     finishNight(dawn, dawn.gate);
@@ -137,7 +137,7 @@ test('a cold dawn retains its labor notice through the daily gift, game over blo
     assert.equal(first.state.population.pending, 0);
     assert.equal(first.state.legacy.lastRationDate, null); assert.equal(first.dailyRationDate, '2026-11-11'); assert.equal(first.state.coins, RULE.initialCoins); assert.equal(giftCount(first), 0);
     first.claimDailyRation(); assert.equal(giftCount(first), 1);
-    const lost = createGame(3); lost.phase = 'GAME_OVER'; lost.gate = 0; lost.wave = null;
+    const lost = createGame(3); lost.legacy.lastRationDate = '2026-11-11'; applyCommand(lost, { type: 'NIGHT' }); finishNight(lost, 0);
     const second = fixture(lost).game; second.enter(); assert.equal(second.dailyRationDate, null);
     second.newVillage(); assert.equal(second.dailyRationDate, '2026-11-11');
 });

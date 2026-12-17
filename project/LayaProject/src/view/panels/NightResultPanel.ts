@@ -9,6 +9,8 @@ export type NightResult = ReturnType<typeof nightVictoryReward> & {
     night: number;
     /** 村民收益只显示在战斗明细外，不能并入飞币金额和星级倍率。 */
     labor?: number;
+    /** 胜利才入账的当铺正收益。只加到显示合计，守村评级和奖励倍率沿用原值。 */
+    pawnIncome?: number;
     patrol?: { deployments: number; kills: number };
 };
 
@@ -38,6 +40,7 @@ export function drawNightResult(ctx: PanelContext, result: NightResult, flying: 
     ];
     if (result.special !== undefined) rows.push([result.moneyBags ? "钱袋实收" : "特殊守村追加", result.special]);
     if (result.boss) rows.push(["击败首领", result.boss]);
+    if (result.pawnIncome) rows.push(["明波当铺收入", result.pawnIncome]);
     const regular = VICTORY_LAYOUT.regular, margin = 24;
     const regularHeight = regular.top + regular.board.height + regular.rewardGap + regular.rowStart +
         rows.length * regular.rowHeight + 6 + regular.bonusHeight + (patrol ? 8 + regular.patrolHeight : 0) +
@@ -53,7 +56,9 @@ export function drawNightResult(ctx: PanelContext, result: NightResult, flying: 
     // 紧凑布局仍需容纳多项奖励和巡防明细时，按可用高度等比收整正文。
     const bodyScale = Math.min(1, Math.max(1, safeHeight - margin - fixed) / content);
     const bodyHeight = content * bodyScale;
-    const box = ctx.modal("守村成功", result.labor === undefined ? `第 ${result.night} 波结算` : "", false, { width: UI.panelWidth, height: fixed + bodyHeight });
+    const challenge = result.special !== undefined;
+    const subtitle = challenge ? `接下来守第 ${result.night} 波 · 连胜不变` : result.labor === undefined ? `第 ${result.night} 波结算` : "";
+    const box = ctx.modal(challenge ? "附加关挑战成功" : "守村成功", subtitle, false, { width: UI.panelWidth, height: fixed + bodyHeight });
 
     const centerLine = (text: Laya.Text, center: number, align: "left" | "center" | "right" = "center") => {
         text.align = align; text.wordWrap = false; text.overflow = Laya.Text.SHRINK;

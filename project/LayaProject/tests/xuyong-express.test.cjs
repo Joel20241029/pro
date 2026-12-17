@@ -135,7 +135,7 @@ test('retreat, retry of the wave and defeat do not add orders', () => {
     third.expressDrops.drops.set(10, { seq: 10, at: { x: 0, y: 0 } });
     third.gate = 0;
     game.update(.1);
-    assert.equal(game.state.phase, 'GAME_OVER');
+    assert.equal(game.state.phase, 'DAY');
     assert.deepEqual(game.state.xuyongExpress, { orders: 1, delivered: 0 });
 });
 

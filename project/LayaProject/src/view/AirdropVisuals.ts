@@ -1,3 +1,5 @@
+import { HERO } from "../config/HeroConfig";
+import { guideText } from "./config/StarterGuideConfig";
 import { AIRDROP as C, AIRDROP_V1 } from "../config/AirdropConfig";
 import type { HeroChoice } from "../game/GameState";
 import type { GameSession } from "../game/GameSession";
@@ -40,12 +42,13 @@ export class AirdropVisuals {
         }
         this.chest.name = "AirdropChest";
         this.guide.name = "AirdropGuide";
-        this.guide.graphics.drawRoundRect(-155, 0, 310, 92, 18, 18, 18, 18, "#fff2c7", "#78451e", 3);
+        this.guide.graphics.drawRoundRect(-155, 0, 310, 92, 42,42,42,42, "#ffdb86", "#78451e", 3);
+        this.guide.graphics.drawRoundRect(-151, 4, 302, 79, 38,38,38,38, "#fff3ce");
         this.guide.addChild(this.chief);
         this.chief.mouseEnabled = false;
-        ui.label(this.guide, "村长·智卓", -76, 6, 223, 22, "#9e4b19", true, 36);
-        const hint = ui.label(this.guide, "落地前点宝箱！", -76, 38, 222, 26, "#55321c", true, 46);
-        hint.wordWrap = false;
+        ui.label(this.guide, HERO.name, -60, 6, 197, 24, "#9e4b19", true, 36).align = "center";
+        const hint = ui.label(this.guide, guideText("落地前点宝箱！"), -60, 37, 197, 26, "#55321c", true, 46);
+        hint.align = "center"; hint.wordWrap = false;
         hint.overflow = Laya.Text.SHRINK;
         // 与空投预览一致的绿底金边横幅，背景和文字只创建一次，不拦截战场点击。
         this.node.addChild(this.banner);
@@ -114,8 +117,8 @@ export class AirdropVisuals {
         if (teaching) {
             g.drawRect(0, 0, LAYOUT.width, layout.height, "rgba(39,20,13,.22)");
             this.guide.pos(helpX, helpY);
-            this.art.applyFrame(this.chief, "hero_zhizhuo_down_idle", 82);
-            this.chief.pos(-117, 81);
+            this.chief.texture = this.art.get(HERO.portrait);
+            this.chief.size(80, 80).pos(-144, 2);
             const press = Math.pow(Math.max(0, Math.cos((fall - C.guideDelay) * 13)), 4);
             this.art.applyFrame(this.finger, "fx_airdrop_finger", 110 - 15 * press);
             this.finger.pos(x + 23 - 18 * press, y + 13 - 15 * press);

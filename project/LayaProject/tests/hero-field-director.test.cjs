@@ -88,18 +88,20 @@ test('team decision combines two hits only when there is remaining damage to dea
     }
 });
 
-test('an uncovered gate threat keeps the third hero and copies off a crossing bag', () => {
+for (const rule of [HERO_FIELD.forecastDecisionRules, HERO_FIELD.decisionRules])
+test(`an uncovered gate threat keeps the third hero and copies off a crossing bag (${rule})`, () => {
     const special = eventBattle('RICH'), runner = target(SPECIAL.rich.runner - 1, 95);
     special.enter(runner.enemy, road.length);
     runner.at = enemyPoint(runner.enemy);
     const near = target(37, 60, 0, 300);
     const field = setup(['Hero:delivery', 'Hero:zhaoliang', 'Hero:ernan'].map(id =>
-        [id, actor(yard(near.at.x), 40, undefined, .15)]), true, true, HERO_FIELD.decisionRules);
+        [id, actor(yard(near.at.x), 40, undefined, .15)]), true, true, rule);
     prepare(field, [runner, near], { special });
     assert.equal(field.intents.size, 3);
     assert([...field.intents.values()].every(i => i.seq === near.enemy.seq));
     const copy = { position: runner.at, ready: tick, expires: tick + 100 };
-    assert.equal(field.copyTarget(copy, tick, 160, 45, new Map())?.enemy.seq, undefined);
+    assert.equal(field.copyTarget(copy, tick, 160, 45, new Map())?.enemy.seq,
+        rule === HERO_FIELD.decisionRules ? near.enemy.seq : undefined);
     near.enemy.hp = 0;
     prepare(field, [runner], { tick: tick + 1, special });
     assert.equal(field.copyTarget(copy, tick + 1, 160, 45, new Map())?.enemy.seq, runner.enemy.seq);
@@ -112,6 +114,7 @@ test('a copy respects previous claims and its own remaining lifetime', () => {
     const copy = { position: a.at, ready: tick, expires: tick + 100 };
     assert.equal(field.copyTarget(copy, tick, 170, 45, new Map())?.enemy.seq, a.enemy.seq);
     assert.equal(field.copyTarget(copy, tick, 170, 45, new Map([[7, 45]]))?.enemy.seq, b.enemy.seq);
+    assert.equal(field.copyTarget(copy, tick, 170, 45, new Map([[7, 45], [8, 45]])), a);
     assert.equal(field.copyTarget({ ...copy, expires: tick + 1 }, tick, 170, 45, new Map()), undefined);
 });
 
@@ -291,6 +294,117 @@ test('summoned partner has its own idle point, cooldown and reachable rescue out
     assert.equal(field.intents.get(XUCHAO.actorId)?.rescue ?? false, false);
 });
 
+test('new nights close on a lone distant enemy immediately, even during an empty planning interval', () => {
+    const far = target(11, road.length - 1, -.2, 300, 12);
+    for (const rule of [HERO_FIELD.forecastDecisionRules, HERO_FIELD.decisionRules]) {
+        const hero = actor(yard(360)), field = setup([[HERO.actorId, hero]], true, true, rule);
+        const idle = field.order(HERO.actorId, tick).at;
+        prepare(field, [far]);
+        assert.equal(field.intents.size, 0);
+        assert.deepEqual(field.order(HERO.actorId, tick).at, rule === HERO_FIELD.decisionRules ? far.at : idle);
+        const replan = tick + 10;
+        prepare(field, [far], { tick: replan, thawAt: replan });
+        assert.equal(field.intents.get(HERO.actorId)?.seq, rule === HERO_FIELD.decisionRules ? far.enemy.seq : undefined);
+        far.enemy.hp = 0;
+        prepare(field, [], { tick: replan + 1 });
+        assert.equal(field.order(HERO.actorId, replan + 1).target, undefined);
+        far.enemy.hp = far.enemy.maxHp;
+    }
+});
+
+test('the last living enemy is still attacked after a teammate reserves lethal damage', () => {
+    const lone = target(2, 110, 0, 1, 20);
+    const ids = [HERO.actorId, DELIVERY_HERO.actorId, XUCHAO.actorId];
+    const field = setup(ids.map(id => [id, actor(yard(360, 100))]), true, true, HERO_FIELD.decisionRules);
+    const now = tick + 10;
+    prepare(field, [lone], { tick: now, thawAt: now });
+    assert.equal(field.intents.size, 1, 'the team schedule counts a kill only once');
+    for (const id of ids) assert.equal(field.order(id, now).target, lone);
+    const partner = actor(lone.at);
+    field.joinCompanion(partner);
+    assert.equal(field.order(XUCHAO.summon.actorId, now).target, lone);
+    partner.fieldReadyAt = now + 1;
+    assert.equal(field.order(XUCHAO.summon.actorId, now).target, undefined);
+    Object.assign(partner.position, yard(360, 450));
+    assert.deepEqual(field.order(XUCHAO.summon.actorId, now).at, lone.at, 'cooldown does not block pursuit');
+});
+
+test('a same-step kill, grab or lift redirects both the next hero and a prayer copy without another plan', () => {
+    const hero = actor(yard(360, 100)), field = setup([[HERO.actorId, hero]], true, true, HERO_FIELD.decisionRules);
+    const now = tick + 10, close = target(2, 110), other = target(3, 350), far = target(4, 540);
+    const targets = [far, close, other];
+    prepare(field, targets, { tick: now, thawAt: now });
+    assert.equal(field.order(HERO.actorId, now).target, close);
+    for (const effect of [{ hp: 0 }, { maguochengHeld: true }, { zhaoLift: { until: now + 1 } }]) {
+        Object.assign(close.enemy, { hp: 32, maguochengHeld: false, zhaoLift: undefined }, effect);
+        assert.deepEqual(field.order(HERO.actorId, now).at, other.at);
+        assert.deepEqual(field.copyOrder(HERO.actorId, hero, targets, now).at, other.at);
+    }
+});
+
+test('charm, an ongoing action and the priest patrol retain precedence over pursuit', () => {
+    const far = target(2, 530), hero = actor(yard(360)), priest = actor(yard(300)), busy = actor(yard(270));
+    const patrol = yard(350, 50);
+    priest.fieldPatrolAt = () => patrol;
+    busy.fieldBusy = () => true;
+    const field = setup([[HERO.actorId, hero], ['Hero:sibeier', priest], [DELIVERY_HERO.actorId, busy]], true, true, HERO_FIELD.decisionRules);
+    prepare(field, [far], { charmed: id => id === HERO.actorId });
+    assert.equal(field.order(HERO.actorId, tick).charmed, true);
+    assert.equal(field.order('Hero:sibeier', tick).at, patrol);
+    assert.equal(field.order(DELIVERY_HERO.actorId, tick).at, busy.position);
+});
+
+test('Songlei closes on a paralyzed last enemy without hitting early and gives priority to a live alternative', () => {
+    const id = 'Hero:songlei', hero = actor(yard(360, 100));
+    const field = setup([[id, hero]], true, true, HERO_FIELD.decisionRules);
+    const stunned = target(6, 250, 0, 100, 20, { paralyzedUntil: tick + 45 });
+    const other = target(7, 480);
+    prepare(field, [stunned, other]);
+    assert.deepEqual(field.order(id, tick).at, other.at);
+    other.enemy.hp = 0;
+    assert.deepEqual(field.order(id, tick).at, stunned.at);
+    Object.assign(hero.position, stunned.at);
+    assert.deepEqual(field.order(id, tick), { at: hero.position, steady: true });
+    assert.equal(field.copyOrder(id, hero, [stunned], tick).target, undefined);
+    assert.equal(field.order(id, stunned.enemy.paralyzedUntil).target, stunned);
+});
+
+test('every damage hero starts closing immediately and keeps advancing to the first hit without walking back to a stale post', () => {
+    for (const id of Object.keys(HERO_BASE_DAMAGE)) {
+        if (id === 'Hero:sibeier') continue;
+        const state = createGame(43);
+        setTestWave(state, 36);
+        grantTestHeroes(state);
+        prepareTestOpening(state, id);
+        applyCommand(state, { type: 'SET_HERO_TEAM', ids: [id] });
+        applyCommand(state, { type: 'NIGHT' });
+        state.wave.entries = [{ ...state.wave.entries[0], tick: 6000 }];
+        state.towers.forEach(t => t.kind = null);
+        const battle = new BattleSimulation(state, undefined, true);
+        battle.patrol = null;
+        battle.spawn('enemy_raider', 8, 21, 0);
+        const enemy = battle.enemies[0], field = battle.scheduler, member = field.members[0];
+        enemy.hp = enemy.maxHp = 100000;
+        enemy.speed = 12;
+        const order = field.order.bind(field);
+        let advances = 0;
+        field.order = (who, now) => {
+            const result = order(who, now);
+            const actor = member.actor;
+            if (who === id && member.phase === 'active' && !actor.fieldBusy(now)) {
+                const point = enemyPoint(enemy), d = gap(point, actor.position);
+                if (d > field.attack(member, now).windup) {
+                    assert(gap(point, result.at) < d, `${id} reversed or waited at tick ${now}`);
+                    advances++;
+                }
+            }
+            return result;
+        };
+        for (let t = 0; t < 420 && !battle.outcome && enemy.hp === enemy.maxHp; t++) battle.step();
+        assert(advances > 0 && enemy.hp < enemy.maxHp, id);
+    }
+});
+
 test('new nights replay actor positions, target reservations and feedback deterministically', () => {
     const state = createGame(43);
     setTestWave(state, 28);
@@ -301,7 +415,7 @@ test('new nights replay actor positions, target reservations and feedback determ
     validateState(state);
     assert.equal(state.night.heroFieldRules, HERO_FIELD.skillTacticsRules);
     assert.equal(state.night.heroDecisionRules, HERO_FIELD.decisionRules);
-    for (const rules of [undefined, HERO_FIELD.initialDecisionRules, HERO_FIELD.decisionRules]) {
+    for (const rules of [undefined, HERO_FIELD.initialDecisionRules, HERO_FIELD.forecastDecisionRules, HERO_FIELD.decisionRules]) {
         const snapshot = structuredClone(state);
         if (rules) snapshot.night.heroDecisionRules = rules;
         else delete snapshot.night.heroDecisionRules;

@@ -197,7 +197,7 @@ export class DeliveryHeroVisuals {
             this.bag.scale(facing * scale, scale);
         }
         const express = this.landing?.hit.express === true;
-        this.word.visible = !!this.landing && !express;
+        this.word.visible = !!this.landing?.hit.rush && !express;
         this.splash.visible = !!this.landing;
         this.expressAir.visible = express;
         this.expressBag.visible = false;
@@ -238,14 +238,17 @@ export class DeliveryHeroVisuals {
                 }
                 g.drawPoly(x - 23 * peel, y - lift * 1.28 - 13, [-7, -3, 6, -5, 8, 2, -5, 4], cream(alpha));
             }
-            this.art.applyFrame(this.word, "fx_delivery_arrived", rush ? LOOK.word : LOOK.word * .68);
-            const scale = .72 + .38 * Math.sin(Math.min(1, t / .26) * Math.PI / 2) - .1 * t;
-            this.word.scale(scale, scale);
-            this.word.alpha = Math.min(rush ? 1 : .78, (1 - t) * 2.2);
-            const halfWidth = this.word.width * scale / 2, halfHeight = this.word.height * scale / 2;
-            this.word.pos(Math.max(halfWidth, Math.min(720 - halfWidth, x + 13)),
-                Math.max(layout.mapTop + halfHeight, Math.min(layout.footerTop - halfHeight, y - 96 - 25 * t)));
-            depth.push({ id: this.splash.name, node: this.splash, y: y + 1 }, { id: this.word.name, node: this.word, y: y + 124 });
+            depth.push({ id: this.splash.name, node: this.splash, y: y + 1 });
+            if (rush) {
+                this.art.applyFrame(this.word, "fx_delivery_arrived", LOOK.word);
+                const scale = .72 + .38 * Math.sin(Math.min(1, t / .26) * Math.PI / 2) - .1 * t;
+                this.word.scale(scale, scale);
+                this.word.alpha = Math.min(1, (1 - t) * 2.2);
+                const halfWidth = this.word.width * scale / 2, halfHeight = this.word.height * scale / 2;
+                this.word.pos(Math.max(halfWidth, Math.min(720 - halfWidth, x + 13)),
+                    Math.max(layout.mapTop + halfHeight, Math.min(layout.footerTop - halfHeight, y - 96 - 25 * t)));
+                depth.push({ id: this.word.name, node: this.word, y: y + 124 });
+            }
         }
         return depth;
     }

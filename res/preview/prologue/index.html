@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>那年夏天 · 分层对照</title>
+<style>
+body{background:#30190f;color:#ffefca;margin:5vh auto;width:min(94%,960px);font-family:system-ui}
+section{display:flex;align-items:center;gap:3%}figure{margin:1em 0;flex:1}img{width:100%}figcaption{margin:1em 0}
+</style>
+<h1>那年夏天 · 开村分层对照</h1>
+<section>
+<figure><img src="../../runtime/prologue/prologue_desk.png"><figcaption>旧课桌</figcaption></figure>
+<figure><img src="../../runtime/prologue/prologue_mount.png"><figcaption>清晰镂空相纸</figcaption>
+<img src="../../runtime/prologue/prologue_scenery_fog.png"><figcaption>开场专用的失焦风景</figcaption></figure>
+</section>
+<section>
+<figure><canvas id="opening" width="868" height="641" style="width:100%"></canvas><figcaption>开场 · 风景和人物都朦胧</figcaption>
+<input aria-label="开场人物失焦程度" id="focus" type="range" min="0" max="100" value="100"></figure>
+<figure><canvas id="album" width="868" height="641" style="width:100%"></canvas>
+<figcaption>解锁 · 风景清晰，点名字切换人物清晰度</figcaption></figure>
+</section>
+<div id="choices"></div>
+<script>
+const cast = ['handa','mingbo','songlei','caodazhuang','delivery','erbai','zhaiyi','longlong','maguocheng','ernan','sibeier','zhoubo','mengzhaoyi','xuchao','zhaoliang','zhizhuo']
+const names = '韩达 明波 宋磊 曹大壮 旭勇 二百 翟毅 龙龙 马国成 二楠 四辈儿 周博 孟昭易 徐超 赵靓 智卓'.split(' ')
+const active = new Set(), images = {}, focusSlider = document.getElementById('focus')
+function drawAlbum(opening=false){
+ const ctx = document.getElementById(opening?'opening':'album').getContext('2d')
+ ctx.clearRect(0,0,868,641)
+ const draw = id=>ctx.drawImage(images[id],0,0,868,641)
+ if(opening){draw('mount');draw('scenery_fog')}
+ for(const id of cast)draw('soft_'+id)
+ if(opening){
+  ctx.globalAlpha=Number(focusSlider.value)/100
+  for(const id of cast)draw('mist_'+id)
+  ctx.globalAlpha=1
+ }else{
+  draw('mount')
+  for(const id of cast)if(active.has(id))draw('friend_'+id)
+ }
+}
+Promise.all(['mount','scenery_fog',...cast.flatMap(id=>['soft_'+id,'mist_'+id,'friend_'+id])].map(id=>new Promise((resolve,reject)=>{
+ const image = images[id] = new Image()
+ image.onload = resolve
+ image.onerror = reject
+ image.src = '../../runtime/prologue/prologue_'+id+'.png'
+}))).then(()=>{
+ drawAlbum()
+ drawAlbum(true)
+ focusSlider.oninput=()=>drawAlbum(true)
+ cast.forEach((id,i)=>{
+  const button=document.createElement('button')
+  button.textContent=names[i]
+  button.onclick=()=>{
+   if(active.has(id))active.delete(id)
+   else active.add(id)
+   button.style.background=active.has(id)?'#ffc35d':''
+   drawAlbum()
+  }
+  document.getElementById('choices').append(button)
+ })
+})
+</script>
+<h2>持握、松手与收手</h2>
+<section><figure><img src="../../source/prologue/zhizhuo-hand-master.png"><figcaption>相纸下方的手掌</figcaption></figure>
+<figure><img src="../../source/prologue/thumbs.png"><figcaption>相纸上方的拇指</figcaption></figure></section>
+<h2>字幕</h2>
+<section><figure id="captions"></figure></section>
+<script>
+for(let i=0;i<10;i++){
+ const line=new Image();line.src='../../runtime/prologue/prologue_line_'+i+'.png'
+ document.getElementById('captions').append(line)
+}
+</script>
+</html>

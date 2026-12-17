@@ -1,3 +1,4 @@
+import { clinicDay } from "../game/Clinic";
 import { CHICKEN_STREAK } from "../config/ChickenStreakConfig";
 import { LAOHU521 } from "../config/Laohu521Config";
 import { XUYONG_EXPRESS } from "../config/XuyongExpressConfig";
@@ -38,6 +39,12 @@ export function activityOffer(panel: Activity, s: GameState, date: string, shown
             if (express && express.orders > 0 && express.delivered < XUYONG_EXPRESS.ordersPerBonus)
                 return { key: `orders:${express.orders + express.delivered}`, text: `有 ${express.orders} 单待送`, claim: false };
             break;
+        case "clinic": {
+            const day = clinicDay(s, date);
+            if (day.patient) return { key: "continue", text: "村民还在等你", claim: false };
+            if (day.remaining) return { key: date + day.issued, text: "可接诊 " + day.remaining + " 次", claim: false };
+            break;
+        }
         case "laohu521":
             if (!shown521 && s.coins >= LAOHU521.price) return { key: date, text: "来玩一局吧", claim: false };
             break;

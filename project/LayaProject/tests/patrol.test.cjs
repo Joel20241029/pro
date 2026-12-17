@@ -510,15 +510,17 @@ test('one dust plume rises behind the actual hit group, disperses, and stays cli
     const frames = draw([hit]);
     assert.deepEqual(draw([hit, hit, hit]), frames);
     const [start, peak, tail] = frames;
-    assert.equal(start.ground.filter(p => p.id === 'fx_spin_mud_dust_glint').length, 9);
+    assert.equal(start.ground.filter(p => p.id === 'fx_spin_mud_dust_glint').length, 3);
     const rear = peak.ground.filter(p => p.id === 'fx_spin_mud_dust_rear');
     const front = peak.overlay.filter(p => p.id === 'fx_spin_mud_dust_front');
     const top = Math.min(...rear.map(p => p.ty));
     assert(top < -landing.radius * .3);
-    assert(Math.min(...front.map(p => p.tx)) < at.x - landing.radius);
-    assert(Math.max(...front.map(p => p.tx)) > at.x + landing.radius);
+    // 用测试纹理的左右边界检查土浪覆盖范围，去掉飞沫后最远的中心点不再代表土浪边缘。
+    assert.equal(front.length, 6);
+    assert(Math.min(...front.map(p => p.tx - Math.abs(p.a) * 72)) < at.x - landing.radius);
+    assert(Math.max(...front.map(p => p.tx + Math.abs(p.a) * 72)) > at.x + landing.radius);
     assert(Math.min(...front.map(p => p.ty)) > top + landing.radius * .25);
-    assert.equal(peak.overlay.filter(p => p.id === 'fx_spin_mud_dust_chip').length, 15);
+    assert.equal(peak.overlay.filter(p => p.id === 'fx_spin_mud_dust_chip').length, 8);
     assert(tail.ground.length < peak.ground.length && tail.ground.every(p => p.alpha < .5));
     const [miss] = draw([{ ...hit, tick: 23 }, { ...hit, index: 6 }]);
     assert.equal(miss.ground.length, 0);

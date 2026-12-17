@@ -39,9 +39,10 @@ export function fieldThreat(road: BattleRoad, target: HeroTarget, tick: number, 
             } };
     }
     const landedAt = typeof enemy.copter === "object" ? enemy.copter.resume : tick;
-    const stoppedUntil = Math.max(landedAt, thawAt, enemy.paralyzedUntil ?? tick, enemy.maguochengStunnedUntil ?? tick, enemy.nanlou?.stoppedThrough ?? tick,
+    const stoppedUntil = Math.max(landedAt, thawAt, enemy.steamer?.holdUntil ?? tick, enemy.paralyzedUntil ?? tick, enemy.maguochengStunnedUntil ?? tick, enemy.nanlou?.stoppedThrough ?? tick,
         enemy.princess?.stoppedThrough ?? tick, enemy.stump?.stoppedThrough ?? tick,
         enemy.floatface?.stoppedThrough ?? tick, enemy.tractor?.stoppedThrough ?? tick, enemy.rabbitLandingThrough ?? tick);
+    const rewind = enemy.rewind;
     const activeCharge = enemy.lizardCharge;
     const charge = activeCharge && activeCharge !== "spent" && !(tick < activeCharge.dash && stoppedUntil > Math.max(tick + 1, landedAt))
         ? activeCharge : undefined;
@@ -51,14 +52,21 @@ export function fieldThreat(road: BattleRoad, target: HeroTarget, tick: number, 
     const half = zone ? Math.sqrt(zone.radius * zone.radius - dx * dx) : 0;
     const middle = zone ? enemy.progress + zone.at.y - target.at.y : 0;
     const enter = middle - half, exit = middle + half;
-    const boundaries = [...new Set([tick + 1, stoppedUntil, tick + enemy.slowTicks,
+    const boundaries = [...new Set([tick + 1, rewind?.start ?? tick, rewind?.end ?? tick, stoppedUntil, tick + enemy.slowTicks,
         enemy.deliverySlowUntil ?? tick, enemy.deliveryRushSlowUntil ?? tick, dance?.startsAt ?? tick, dance?.endsAt ?? tick,
         zone?.start ?? tick, zone?.end ?? tick, charge?.dash ?? tick, charge?.end ?? tick])].filter(t => t > tick).sort((a, b) => a - b);
     const segments: { from: number; until: number; progress: number; step: number }[] = [];
-    let progress = enemy.progress, gateTick = progress >= road.length ? Math.max(landedAt, enemy.paralyzedUntil ?? tick, enemy.maguochengStunnedUntil ?? tick) : Infinity;
+    let progress = enemy.progress, gateTick = !rewind && progress >= road.length ? Math.max(landedAt, enemy.paralyzedUntil ?? tick, enemy.maguochengStunnedUntil ?? tick) : Infinity;
     for (const [index, first] of boundaries.entries()) {
         const boundary = boundaries[index + 1] ?? Infinity;
         for (let from = first; from < boundary;) {
+            // 仅预判沿路的位置。到位后继续按当时的减速区和剩余控制时间估算首次撞门。
+            if (rewind && from < rewind.end) {
+                const step = from < rewind.start ? 0 : (rewind.to - rewind.origin) / (rewind.end - rewind.start);
+                segments.push({ from, until: boundary, progress, step });
+                progress = boundary === rewind.end ? rewind.to : progress + step * (boundary - from);
+                break;
+            }
             const active = zone && from >= zone.start && from < zone.end;
             const inCircle = active && progress >= enter - 1e-9 && progress <= exit + 1e-9;
             const chargeSpeed = !charge || from >= charge.end ? 1 : from < charge.dash ? 0 : LIZARD_CHARGE.dashSpeedScale;
@@ -90,7 +98,7 @@ export function fieldThreat(road: BattleRoad, target: HeroTarget, tick: number, 
     };
     const exitTick = special?.id === "HOLD" ? survivalTicks : undefined;
     if (exitTick !== undefined && gateTick >= exitTick) { gateTick = Infinity; gateDamage = 0; }
-    const specialMotion = landedAt > tick || special?.id === "LIGHTS" || special?.id === "HOLD" || special?.id === "TOUR";
+    const specialMotion = !!enemy.steamer || !!rewind || landedAt > tick || special?.id === "LIGHTS" || special?.id === "HOLD" || special?.id === "TOUR";
     return { target, gateDamage, gateTick, exitTick, specialMotion, progressAt, at(atTick) {
         if (atTick <= tick) return target.at;
         return enemyPoint({ seq: enemy.seq, kind: enemy.kind, roadLane: enemy.roadLane, roadVersion: enemy.roadVersion,

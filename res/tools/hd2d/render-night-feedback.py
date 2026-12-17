@@ -64,10 +64,9 @@ def main():
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    for frame in range(5):
-        canvas = Canvas(EXTENT, EXTENT)
-        arrow(canvas, frame)
-        canvas.save(args.output / f"fx_impact_arrow_{frame + 1}.png")
+    canvas = Canvas(EXTENT, EXTENT)
+    arrow(canvas, 2)
+    canvas.save(args.output / "fx_impact_arrow_3.png")
 
 
 if __name__ == "__main__":

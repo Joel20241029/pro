@@ -1,0 +1,166 @@
+{
+  "title": "龙龙的旧磁带 · 卷盘高速回转",
+  "sampleRate": 22050,
+  "durationSeconds": 0.58,
+  "mp3Bitrate": "32k",
+  "synthesis": {
+    "seed": 16721,
+    "peak": 0.76,
+    "notes": [
+      {
+        "voice": "water",
+        "at": 0,
+        "length": 0.56,
+        "fromHz": 379,
+        "toHz": 905,
+        "gain": 0.14,
+        "decay": 0.6
+      },
+      {
+        "voice": "bell",
+        "at": 0,
+        "length": 0.55,
+        "fromHz": 545,
+        "toHz": 1210,
+        "gain": 0.26,
+        "decay": 0.25
+      },
+      {
+        "voice": "bubble",
+        "at": 0.02,
+        "length": 0.52,
+        "fromHz": 261,
+        "toHz": 604,
+        "gain": 0.61,
+        "decay": 0.43
+      },
+      {
+        "voice": "bell",
+        "at": 0.14,
+        "length": 0.44,
+        "fromHz": 983,
+        "toHz": 1372,
+        "gain": 0.15,
+        "decay": 0.35
+      },
+      {
+        "voice": "snap",
+        "at": 0,
+        "length": 0.042,
+        "fromHz": 870,
+        "toHz": 320,
+        "gain": 0.25,
+        "decay": 2.5
+      },
+      {
+        "voice": "snap",
+        "at": 0.049,
+        "length": 0.042,
+        "fromHz": 935,
+        "toHz": 320,
+        "gain": 0.25,
+        "decay": 2.5
+      },
+      {
+        "voice": "snap",
+        "at": 0.097,
+        "length": 0.042,
+        "fromHz": 1000,
+        "toHz": 320,
+        "gain": 0.25,
+        "decay": 2.5
+      },
+      {
+        "voice": "snap",
+        "at": 0.144,
+        "length": 0.042,
+        "fromHz": 1065,
+        "toHz": 320,
+        "gain": 0.25,
+        "decay": 2.5
+      },
+      {
+        "voice": "snap",
+        "at": 0.189,
+        "length": 0.042,
+        "fromHz": 1130,
+        "toHz": 320,
+        "gain": 0.25,
+        "decay": 2.5
+      },
+      {
+        "voice": "snap",
+        "at": 0.233,
+        "length": 0.042,
+        "fromHz": 1195,
+        "toHz": 320,
+        "gain": 0.25,
+        "decay": 2.5
+      },
+      {
+        "voice": "snap",
+        "at": 0.276,
+        "length": 0.042,
+        "fromHz": 1260,
+        "toHz": 320,
+        "gain": 0.25,
+        "decay": 2.5
+      },
+      {
+        "voice": "snap",
+        "at": 0.318,
+        "length": 0.042,
+        "fromHz": 1325,
+        "toHz": 320,
+        "gain": 0.25,
+        "decay": 2.5
+      },
+      {
+        "voice": "snap",
+        "at": 0.358,
+        "length": 0.042,
+        "fromHz": 1390,
+        "toHz": 320,
+        "gain": 0.25,
+        "decay": 2.5
+      },
+      {
+        "voice": "snap",
+        "at": 0.397,
+        "length": 0.042,
+        "fromHz": 1455,
+        "toHz": 320,
+        "gain": 0.25,
+        "decay": 2.5
+      },
+      {
+        "voice": "snap",
+        "at": 0.434,
+        "length": 0.042,
+        "fromHz": 1520,
+        "toHz": 320,
+        "gain": 0.25,
+        "decay": 2.5
+      },
+      {
+        "voice": "snap",
+        "at": 0.47,
+        "length": 0.042,
+        "fromHz": 1585,
+        "toHz": 320,
+        "gain": 0.25,
+        "decay": 2.5
+      },
+      {
+        "voice": "snap",
+        "at": 0.505,
+        "length": 0.042,
+        "fromHz": 1650,
+        "toHz": 320,
+        "gain": 0.25,
+        "decay": 2.5
+      }
+    ]
+  },
+  "bundle": "base"
+}

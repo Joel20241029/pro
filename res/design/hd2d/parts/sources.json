@@ -17,11 +17,6 @@
       "file": "frost_parts.png",
       "source": "exec-65afd817-27f7-4bd0-bc69-e40ac005c921.png",
       "prompt": "Decompose this exact cyan-crystal wooden pavilion tower into TWO high-definition 2D game sprites on a transparent wide sheet. LEFT: complete original static tower base, stone feet, wooden rounded walls, cream hanging banners, exact golden curved roof and circular gold socket on top, but remove ONLY the large cyan ice crystal sitting in that socket, leaving the empty socket interior visible. Keep the small cyan ornament on front wall. RIGHT: just the removed large cyan crystal, whole pointed crystal with exact facet shape, camera, blue-cyan colors, material highlights and bottom facet, isolated at matching scale. Preserve original structure and softly sculpted 3D-prerender quality with upper-left warm key light and gentle cool crystal reflections. No ground cast shadow, no particles or glowing haze outside silhouette, no scenery, no text, no labels, no grid. Clean alpha-zero background, solid opaque wood and stone, crisp solid crystal with bright internal facets rather than transparent invisible glass. Generous separation so sprites can be cropped independently."
-    },
-    {
-      "file": "road_material.png",
-      "source": "exec-7abce5de-5cb2-4f2b-938f-4652ae63095c.png",
-      "prompt": "Create a high-definition seamlessly tileable stylized game DIRT ROAD MATERIAL, flat top-down orthographic square texture only. Match the warm soft sculpted 3D-prerender Chinese chibi village reference: pale honey-beige packed earth, gently varying broad soft patches, extremely fine restrained grain, a few tiny rounded sandy particles but NO separate stones, NO ruts, NO hard edges or cracks, NO grass, NO trees, NO objects, NO border, NO lettering, NO gradient from top to bottom, uniform diffuse illumination. This is a quiet ground surface under small characters, low contrast, neither photographic gritty sand nor flat vector. Seamless left-right and top-bottom edges, diffuse albedo with soft painterly volume at tiny scale. Warm beige around #dcc18e, avoid bright yellow or orange. 1024x1024 square opaque texture."
     }
   ]
 }

@@ -275,35 +275,11 @@
     48,
     39
   ],
-  "fx_impact_arrow_1": [
-    27,
-    27,
-    28,
-    28
-  ],
-  "fx_impact_arrow_2": [
-    21,
-    22,
-    43,
-    39
-  ],
   "fx_impact_arrow_3": [
     21,
     22,
     46,
     37
-  ],
-  "fx_impact_arrow_4": [
-    18,
-    19,
-    54,
-    43
-  ],
-  "fx_impact_arrow_5": [
-    16,
-    17,
-    59,
-    47
   ],
   "patrol_walk_0": [
     6,
@@ -394,12 +370,6 @@
     4,
     68,
     88
-  ],
-  "motion_patrol_icon": [
-    0,
-    0,
-    120,
-    131
   ],
   "motion_arrow_body": [
     0,
@@ -659,66 +629,6 @@
     135,
     119
   ],
-  "motion_house_smoke_0": [
-    0,
-    4,
-    24,
-    26
-  ],
-  "motion_house_smoke_1": [
-    0,
-    1,
-    25,
-    30
-  ],
-  "motion_house_smoke_2": [
-    0,
-    4,
-    24,
-    26
-  ],
-  "motion_house_smoke_3": [
-    0,
-    1,
-    25,
-    30
-  ],
-  "motion_house_smoke_4": [
-    0,
-    4,
-    24,
-    26
-  ],
-  "motion_house_smoke_5": [
-    0,
-    1,
-    25,
-    30
-  ],
-  "motion_house_smoke_6": [
-    0,
-    4,
-    24,
-    26
-  ],
-  "motion_house_smoke_7": [
-    0,
-    1,
-    25,
-    30
-  ],
-  "motion_house_smoke_8": [
-    0,
-    4,
-    24,
-    26
-  ],
-  "motion_house_smoke_9": [
-    0,
-    1,
-    25,
-    30
-  ],
   "motion_house_window_0": [
     0,
     0,
@@ -928,174 +838,6 @@
     0,
     30,
     25
-  ],
-  "motion_patrol_body": [
-    0,
-    0,
-    120,
-    131
-  ],
-  "motion_patrol_lantern_0": [
-    3,
-    0,
-    29,
-    46
-  ],
-  "motion_patrol_lantern_1": [
-    2,
-    0,
-    31,
-    46
-  ],
-  "motion_patrol_lantern_2": [
-    2,
-    0,
-    32,
-    45
-  ],
-  "motion_patrol_lantern_3": [
-    2,
-    0,
-    32,
-    46
-  ],
-  "motion_patrol_lantern_4": [
-    2,
-    0,
-    32,
-    46
-  ],
-  "motion_patrol_lantern_5": [
-    1,
-    0,
-    33,
-    45
-  ],
-  "motion_patrol_lantern_6": [
-    0,
-    0,
-    33,
-    46
-  ],
-  "motion_patrol_lantern_7": [
-    1,
-    0,
-    31,
-    45
-  ],
-  "motion_patrol_streamer_0": [
-    0,
-    0,
-    44,
-    36
-  ],
-  "motion_patrol_streamer_1": [
-    2,
-    0,
-    42,
-    37
-  ],
-  "motion_patrol_streamer_2": [
-    3,
-    0,
-    41,
-    37
-  ],
-  "motion_patrol_streamer_3": [
-    2,
-    0,
-    42,
-    37
-  ],
-  "motion_patrol_streamer_4": [
-    0,
-    0,
-    44,
-    36
-  ],
-  "motion_patrol_streamer_5": [
-    0,
-    0,
-    44,
-    34
-  ],
-  "motion_patrol_streamer_6": [
-    0,
-    0,
-    44,
-    33
-  ],
-  "motion_patrol_streamer_7": [
-    0,
-    0,
-    44,
-    34
-  ],
-  "motion_hearth_body": [
-    0,
-    0,
-    103,
-    95
-  ],
-  "motion_hearth_flame_0": [
-    1,
-    2,
-    42,
-    53
-  ],
-  "motion_hearth_flame_1": [
-    0,
-    1,
-    43,
-    55
-  ],
-  "motion_hearth_flame_2": [
-    0,
-    4,
-    44,
-    52
-  ],
-  "motion_hearth_flame_3": [
-    0,
-    4,
-    44,
-    52
-  ],
-  "motion_hearth_flame_4": [
-    0,
-    1,
-    43,
-    55
-  ],
-  "motion_hearth_flame_5": [
-    1,
-    2,
-    42,
-    53
-  ],
-  "motion_hearth_flame_6": [
-    3,
-    0,
-    40,
-    55
-  ],
-  "motion_hearth_flame_7": [
-    4,
-    0,
-    38,
-    55
-  ],
-  "motion_hearth_flame_8": [
-    4,
-    0,
-    38,
-    55
-  ],
-  "motion_hearth_flame_9": [
-    3,
-    0,
-    40,
-    55
   ],
   "patrol_rapid_gun": [
     4,

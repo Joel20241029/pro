@@ -220,13 +220,15 @@ test('patrol uses arrow impact frames and keeps their size as the target moves, 
  visual.draw(kind,0,0,false,true,undefined,4,undefined,false,true,0);
  const impact=node.children.find(child=>child.name==='PatrolImpact'), body=node.children[0];
  assert(impact.visible&&node.children.find(child=>child.name==='OkraSlowMark').visible);
- assert.equal(impact.texture,'fx_impact_arrow_1');
+ assert.equal(impact.texture,'fx_impact_arrow_3');assert.equal(impact.alpha,1);
  const offset=()=>(impact.y-node.pivotY)*node.scaleY;
  const height=offset();
  assert(height<0);assert.equal(impact.x,node.pivotX+body.x);
  visual.draw(kind,0,0,true,false,{scaleY:.22,alpha:1},0,undefined,false,false,.11);
  assert(Math.abs(offset()-height*.22)<1e-9);assert.equal(impact.texture,'fx_impact_arrow_3');
- assert(Math.abs(node.scaleY*impact.scaleY*impact.width-SHARED_HIT.size*1.48)<1e-9);
+ const progress=.11/FEEDBACK.patrolHit.seconds;
+ assert(Math.abs(node.scaleY*impact.scaleY*impact.width-SHARED_HIT.size*1.48*(1-.24*progress*progress))<1e-9);
+ assert(impact.alpha>0&&impact.alpha<1);
  visual.draw(kind,0,0,true);
  assert(!impact.visible);assert.equal(node.children.filter(child=>child.name==='PatrolImpact').length,1);
 });

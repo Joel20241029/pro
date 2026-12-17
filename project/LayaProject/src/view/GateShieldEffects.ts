@@ -88,7 +88,7 @@ export class GateShieldEffects {
         if (this.active && !active) this.endedAt = now;
         this.active = active;
         for (const event of events) {
-            if (event.type !== "gate" || !event.shielded) continue;
+            if ((event.type !== "gate" && event.type !== "bunGate") || !event.shielded) continue;
             const hit = this.hits[this.nextHit++ % this.hits.length];
             hit.at = now; hit.x = event.x; hit.y = event.y;
         }

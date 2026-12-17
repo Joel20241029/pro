@@ -103,7 +103,8 @@ export function spendHeroCards(state: GameState, id: HeroChoice, stars: number, 
     box.cards[id] = count - cost;
 }
 
-export function resolveHeroVictory(state: GameState): string {
+/** 正式守村每次胜负均结算全体在世英雄。寿终仅撤下本代，卡片与显影进度仍在。 */
+export function advanceHeroAge(state: GameState): string {
     const box = state.heroCards;
     if (!box) return "";
     const messages: string[] = [];

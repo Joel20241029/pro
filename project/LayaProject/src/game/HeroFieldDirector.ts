@@ -6,7 +6,7 @@ import { LONGLONG } from "../config/LonglongHeroConfig";
 import { WAVE_RHYTHM, heroCombatMode, heroPressureAction, straightHeroEffects, type WaveRhythm } from "../config/DefenseConfig";
 import { HERO, SONGLEI } from "../config/HeroConfig";
 import { FLOATFACE_BOSS } from "../config/EnemyConfig";
-import { HERO_FIELD, HERO_REPOSITION, HERO_SKILL_TACTICS, HERO_TACTICS, HERO_TEAM, TEAM_DECISIONS, type HeroDecisionRules } from "../config/HeroTeamConfig";
+import { HERO_FIELD, HERO_REPOSITION, HERO_SKILL_TACTICS, HERO_TACTICS, HERO_TEAM, TEAM_DECISIONS, usesTeamForecasts, type HeroDecisionRules } from "../config/HeroTeamConfig";
 import type { SpecialBattle } from "./SpecialBattle";
 import type { HandaCopy } from "./HandaSortie";
 import { DELIVERY_HERO as DELIVERY } from "../config/DeliveryHeroConfig";
@@ -40,7 +40,7 @@ type Frame = { tick: number; targets: readonly HeroTarget[]; thawAt: number; pro
     towerHits?(threat: FieldThreat, from: number, through: number): number;
     playerImpacts?(threats: Iterable<FieldThreat>): readonly FieldImpact[]; playerChanged?: boolean; tacticStamp?: string };
 
-/** 优先选择器。生命周期和已出手动作优先，救援可抢占走位，最后回到各自的守望点。 */
+/** 入场和已出手动作优先，救援可抢占走位。新夜只有场上没有可追目标时才守望。 */
 const FIELD_TREE = ["arrival", "committedAction", "rescue", "pursuit", "role", "watch"] as const;
 const ticks = (seconds: number) => Math.ceil(seconds / RULE.step - 1e-9);
 const distance = (a: RoadPoint, b: RoadPoint) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -71,10 +71,12 @@ export class HeroFieldDirector {
     private isCharmed?: Frame["charmed"];
 
     readonly coordinated: boolean;
+    private readonly fullPursuit: boolean;
     constructor(private readonly road: BattleRoad, roster: readonly [HeroChoice, FieldActor][], private readonly pace: number,
         rhythm?: WaveRhythm, private readonly dance?: HeroDance, readonly skillTactics = false,
         private readonly reposition = false, private readonly decisionRules?: HeroDecisionRules) {
         this.coordinated = decisionRules !== undefined;
+        this.fullPursuit = decisionRules === HERO_FIELD.decisionRules;
         const mode = heroCombatMode(rhythm ?? WAVE_RHYTHM.heroPressure);
         this.action = heroPressureAction(mode)!;
         this.effects = straightHeroEffects(mode)!;
@@ -284,7 +286,7 @@ export class HeroFieldDirector {
         for (const member of this.members) {
             if (member.phase !== "active" || member.actor.fieldPatrolAt || this.charmed(member.id)) continue;
             const { actor, id } = member;
-            if (this.decisionRules === HERO_FIELD.decisionRules && actor.fieldTeamContacts) {
+            if (usesTeamForecasts(this.decisionRules) && actor.fieldTeamContacts) {
                 for (const hit of actor.fieldTeamContacts(tick)) tactics.reserveContact(id, actor, this.threats.get(hit.seq), hit);
             } else {
                 const hit = actor.fieldTacticalContact ? actor.fieldTacticalContact(tick) : actor.fieldContact(tick);
@@ -446,7 +448,7 @@ export class HeroFieldDirector {
         const candidates = tactics.ordinaryCandidates(nearGate, this.mouth.x, this.road.endY - this.road.length * HERO_FIELD.engagementDepth);
         const safe = danger.every(t => !tactics.damage.remaining(t, t.gateTick));
         // 两席救援后仍有漏怪时，余下队员优先原地补伤，不再延续对横穿钱袋的追击。
-        const defend = !safe && this.decisionRules === HERO_FIELD.decisionRules;
+        const defend = !safe && usesTeamForecasts(this.decisionRules);
         const choices: { member: Member; options: Intent[]; priority: number }[] = [];
         for (const member of active) {
             if (this.intents.has(member.id)) continue;
@@ -518,20 +520,29 @@ export class HeroFieldDirector {
 
     /** 韩达分身不占大队救援席。按剩余寿命、接触步和队友已锁定的伤害分摊近处目标。 */
     copyTarget(copy: HandaCopy, tick: number, speed: number, damage: number, claims: ReadonlyMap<number, number>) {
+        const windup = ticks(HANDA.night.windup);
+        if (tick + windup >= copy.expires) return;
         let best: HeroTarget | undefined, score = -Infinity;
+        let nearest: HeroTarget | undefined, shortest = Infinity;
         let canChase: boolean | undefined;
         const w = HERO_FIELD.priority;
         for (const threat of this.threats.values()) {
             const { target, gateTick } = threat, { enemy } = target;
             if (enemy.hp <= 0 || zhaoAirborne(enemy, tick)) continue;
-            if (this.decisionRules === HERO_FIELD.decisionRules && enemy.crossTicks !== undefined) {
+            if (this.fullPursuit && enemy.maguochengHeld) continue;
+            if (usesTeamForecasts(this.decisionRules) && enemy.crossTicks !== undefined) {
                 canChase ??= ![...this.threats.values()].some(other => other.gateTick <= tick + this.warningTicks &&
                     other.gateTick > this.protectedThrough && this.tactics!.damage.remaining(other, other.gateTick, undefined, tick) > 0);
                 if (!canChase) continue;
             }
             const gap = distance(copy.position, target.at);
+            // 分摊不到预期伤害也继续接敌，消失时刻和实际命中仍交给分身执行器。
+            if (this.fullPursuit && gap < shortest) {
+                nearest = target;
+                shortest = gap;
+            }
             const start = Math.max(copy.ready, tick + ticks(Math.max(0, gap - HANDA.night.rushRange) / speed));
-            const hit = start + ticks(HANDA.night.windup);
+            const hit = start + windup;
             if (hit >= copy.expires || hit > gateTick || hit >= (threat.exitTick ?? Infinity)) continue;
             const hp = this.tactics!.damage.remaining(threat, hit, HANDA.actorId, tick) - (claims.get(enemy.seq) ?? 0);
             if (hp <= 0) continue;
@@ -539,25 +550,42 @@ export class HeroFieldDirector {
                 w.damage * Math.min(1, damage / hp) - w.travel * gap / speed;
             if (value > score) { score = value; best = target; }
         }
-        return best;
+        return best ?? nearest;
+    }
+
+    /** 本体和四辈儿的复制体按出手顺序读取当前血量，跳过同一步刚被击杀、抓住或抛起的怪。 */
+    private nearestThreat(id: UnitId, here: RoadPoint, tick: number, candidates: Iterable<HeroTarget | FieldThreat>) {
+        let nearest: FieldThreat | undefined, gap = Infinity;
+        let paralyzed: FieldThreat | undefined, blockedGap = Infinity;
+        for (const candidate of candidates) {
+            const threat = "target" in candidate ? candidate : this.threats.get(candidate.enemy.seq);
+            if (!threat) continue;
+            const { enemy, at } = threat.target;
+            if (enemy.hp <= 0 || enemy.maguochengHeld || zhaoAirborne(enemy, tick)) continue;
+            const d = distance(here, at);
+            // 宋磊优先打其他怪。只剩麻痹目标时先靠近，解除后才允许出手。
+            if (!this.canAttack(id, threat, tick)) {
+                if (this.fullPursuit && d < blockedGap) { paralyzed = threat; blockedGap = d; }
+                continue;
+            }
+            if (d < gap || this.fullPursuit && d === gap && nearest && enemy.seq < nearest.target.enemy.seq) {
+                nearest = threat;
+                gap = d;
+            }
+        }
+        return nearest ?? paralyzed;
     }
 
     /** 临时分身只读取真实目标、该职业的距离和出手时刻，不占队伍席位和救援意图。 */
     copyOrder(id: HeroChoice, actor: FieldActor, targets: readonly HeroTarget[], tick: number): FieldOrder {
         const here = actor.position;
         if (actor.fieldBusy(tick)) return { at: here, steady: true };
-        const profile = fieldProfile(id, actor, this.action, this.effects);
-        let nearest: FieldThreat | undefined, gap = Infinity;
-        for (const target of targets) {
-            const threat = this.threats.get(target.enemy.seq);
-            if (!threat || target.enemy.hp <= 0 || target.enemy.maguochengHeld || zhaoAirborne(target.enemy, tick) ||
-                !this.canAttack(id, threat, tick)) continue;
-            const d = distance(here, target.at);
-            if (d < gap) { nearest = threat; gap = d; }
-        }
+        const nearest = this.nearestThreat(id, here, tick, targets);
         if (!nearest) return { at: here, steady: true };
+        const profile = fieldProfile(id, actor, this.action, this.effects);
         const target = nearest.target;
-        if (gap <= profile.windup) {
+        if (distance(here, target.at) <= profile.windup) {
+            if (!this.canAttack(id, nearest, tick)) return { at: here, steady: true };
             const delay = actor.fieldImpactDelay?.(tick) ?? profile.delay;
             return { at: here, target, aim: nearest.at(tick + ticks(delay)), steady: true };
         }
@@ -569,8 +597,18 @@ export class HeroFieldDirector {
         const m = this.members.find(unit => unit.id === id);
         if (!m) return;
         if (this.charmed(id)) return { at: m.actor.position, charmed: true, steady: true };
-        const order = this.nextOrder(m, tick);
-        if (!order || m.actor.fieldBusy(tick) || !this.totemFoot || distance(order.at, m.actor.position) <= .01) return order;
+        let order = this.nextOrder(m, tick);
+        if (!order || m.actor.fieldBusy(tick)) return order;
+        if (this.fullPursuit && m.phase === "active" && !m.actor.fieldPatrolAt &&
+            !order.target && !order.deliveryLanding && (!this.intents.has(id) || distance(order.at, m.actor.position) <= .01)) {
+            const pursuit = this.pursueNearest(m, tick);
+            if (pursuit) {
+                // 已离开原站位就撤掉旧指令，否则下一步会被光环站位等旧目标拉回去。
+                if (pursuit.at !== m.actor.position) this.intents.delete(id);
+                order = pursuit;
+            }
+        }
+        if (!this.totemFoot || distance(order.at, m.actor.position) <= .01) return order;
         const waypoint = nextTotemWaypoint(this.road, m.actor.position, order.at, this.totemFoot);
         return waypoint === order.at ? order : { ...order, at: waypoint, target: undefined };
     }
@@ -592,7 +630,7 @@ export class HeroFieldDirector {
                         ...(m.returningFromTeleport ? { returningFromTeleport: true } : {}) };
                     break;
                 case "committedAction":
-                    if (this.decisionRules === HERO_FIELD.decisionRules && m.id === DELIVERY.actorId && this.tactics) {
+                    if (usesTeamForecasts(this.decisionRules) && m.id === DELIVERY.actorId && this.tactics) {
                         const flight = m.actor.fieldTacticalContact?.(tick);
                         const threat = flight?.release === tick && this.threats.get(flight.seq);
                         if (threat && threat.specialMotion) return { at: here, steady: true,
@@ -635,10 +673,22 @@ export class HeroFieldDirector {
             delay: ticks(m.actor.fieldImpactDelay?.(tick) ?? profile.delay) };
     }
 
+    /** 分工落空或前一位英雄刚打掉目标时，按这一刻的存活状态接敌，不等下一轮重排，也不扣除预计伤害。 */
+    private pursueNearest(m: Member, tick: number): FieldOrder | undefined {
+        const here = m.actor.position;
+        const nearest = this.nearestThreat(m.id, here, tick, this.threats.values());
+        if (!nearest) return;
+        const p = this.attack(m, tick);
+        if (distance(here, nearest.target.at) > p.windup) return { at: nearest.target.at, steady: true };
+        if (tick < m.actor.fieldReadyAt || !this.canAttack(m.id, nearest, tick)) return { at: here, steady: true };
+        return { at: here, target: nearest.target, aim: nearest.at(tick + p.delay), steady: true };
+    }
+
     private follow(m: Member, intent: Intent, tick: number): FieldOrder {
         const { seq, at } = intent;
         const threat = this.threats.get(seq), here = m.actor.position;
-        if (!threat || threat.target.enemy.hp <= 0 || zhaoAirborne(threat.target.enemy, tick)) return { at: here, steady: true };
+        if (!threat || threat.target.enemy.hp <= 0 || zhaoAirborne(threat.target.enemy, tick) ||
+            this.fullPursuit && threat.target.enemy.maguochengHeld) return { at: here, steady: true };
         const moving = distance(here, at) > .01;
         const p = this.attack(m, tick), hit = tick + p.delay;
         const aim = threat.at(hit);
@@ -698,7 +748,7 @@ export class HeroFieldDirector {
         const p = this.attack(m, tick), rear = isRear(id, m.actor), target = threat.target;
         const projection = threat.at(Math.min(threat.gateTick - 1,
             tick + ticks(distance(here, target.at) / (actor.fieldSpeed + target.enemy.speed))));
-        if (!rescue && projection.y < this.road.endY - this.road.length * HERO_FIELD.engagementDepth &&
+        if (!this.fullPursuit && !rescue && projection.y < this.road.endY - this.road.length * HERO_FIELD.engagementDepth &&
             threat.gateTick - tick > ticks(HERO_FIELD.lookAhead)) return;
         const lead = p.windup * (rear ? HERO_FIELD.rangedLead : HERO_FIELD.meleeLead);
         const y = Math.min(this.road.endY, projection.y + lead);

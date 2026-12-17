@@ -55,12 +55,15 @@ test('HD replacement contains only selected source images; pixels and native pre
  for(const a of recipe.assets){
   assert(!ids.has(a.id));ids.add(a.id);
   assert.equal(typeof a.runtime,'boolean');
-  assert(/^source\/(?:buildings\/stone-cannon|rendered2d\/production|activity\/(?:xuyong|ernan)|ui\/night-victory)\//.test(a.sourceSheet),a.id);
+  assert(/^source\/(?:prologue|buildings\/stone-cannon|rendered2d\/production|activity\/(?:xuyong|ernan|clinic)|ui\/night-(?:victory|defeat))\//.test(a.sourceSheet),a.id);
   assert(fs.existsSync(path.join(source,a.sourceSheet)));assert.equal(a.sampling,'Lanczos');
   assert(a.provenance.sourceHash,a.id);
   if(!a.provenance.outputHash)assert.equal(sha(a.sourceSheet),a.provenance.sourceHash,a.id);
   if(a.category==='building-parts')assert.equal(a.bundle,'buildings');
  }
+ const pose=recipe.assets.find(a=>a.id==='defeat_zhizhuo');
+ assert(pose.runtime && pose.sourceSheet==='source/ui/night-defeat/defeat_zhizhuo.png');
+ assert.equal(require('../../../res/atlases/frames.json').frames[pose.id].sourceSize.h,pose.height);
  assert(recipe.assets.some(a=>a.id==='icon_coin'&&a.runtime));
  assert.deepEqual(Object.keys(recipe.animations.walkDirections).sort(),['hero_caodazhuang','hero_ernan','hero_handa','hero_longlong','hero_maguocheng','hero_mengzhaoyi','hero_mingbo','hero_sibeier']);
  assert(!('laborDirections' in recipe.animations));
@@ -89,13 +92,22 @@ test('HD replacement contains only selected source images; pixels and native pre
  assert.deepEqual(TOWER_HIT_DRAW_WIDTH,{ARROW:400,STONE:440,SLOW:280,PIERCE:160,PEA:110,STARFRUIT:160,POPCORN:160});
  assert.equal(SHARED_HIT.size*SHARED_HIT.scale,300);
  for (const [kind,{clip:id,frameCount,fps}] of Object.entries(TOWER_IMPACT)){
+  if(kind!=='ARROW'){
+   const core=TOWER_IMPACT[kind].core;
+   assert.deepEqual(packed[core].sourceSize,{w:192,h:192});
+   assert.deepEqual(packed[core].pivot,{x:96,y:96});
+   assert.equal(packed[core].page,'night_bursts_0');
+   assert(!recipe.animations.animations.some(a=>a.id===core.slice(0,-2)));
+   assert.deepEqual([frameCount,fps],kind==='STONE'?[8,28]:kind==='SLOW'?[8,30]:[5,kind==='PEA'?44:24]);
+   continue;
+  }
   const size=320;
   const clip=recipe.animations.animations.find(a=>a.id===id);assert.equal(clip.frameCount,frameCount);assert.equal(clip.fps,kind==='PEA' ? TOWER_IMPACT.PIERCE.fps : fps);assert.equal(clip.loop,false);
   assert.deepEqual(clip.canvas,{w:size,h:size});assert.deepEqual(clip.pivot,{x:size/2,y:size/2});
   for(const frame of clip.frameIds){const a=recipe.assets.find(asset=>asset.id===frame);assert(a.runtime);assert.equal(a.bundle,'battle');assert.equal(a.width,size);assert.equal(a.height,size);assert.deepEqual(packed[frame].sourceSize,{w:size,h:size});}
  }
- assert.equal(TOWER_IMPACT.PIERCE.clip,SHARED_HIT.clip);
- assert.equal(TOWER_IMPACT.PEA.clip,SHARED_HIT.clip);
+ assert.equal(TOWER_IMPACT.PIERCE.core,SHARED_HIT.core);
+ assert.equal(TOWER_IMPACT.PEA.core,SHARED_HIT.core);
  assert.equal(recipe.assets.find(a=>a.id==='fx_tower_pea').bundle,'battle');
  assert.equal(recipe.assets.find(a=>a.id==='cannon_ammo_pea').bundle,'base');
  assert.equal(recipe.assets.find(a=>a.id==='cannon_ammo_bamboo').bundle,'base');
@@ -173,11 +185,11 @@ test('compact boss frames preserve the master timing, pose origin and normalized
   }
  }
 });
-test('native ASTC formats isolate the map and three standalone activity backdrops',async()=>{
+test('native ASTC formats isolate the map, prologue photo, desk and activity backdrops',async()=>{
  const {nativeResourcePlan}=await import('../../../res/tools/prepare-native-subpackages.mjs');
  for(const {page,astc} of nativeResourcePlan(source).filter(entry=>entry.page)){
-  const expected=['chicken_streak_map','express_road','bbq_stall'].includes(page.group)?[12,0x93bd]:
-   ['terrain_straight','activity','bbq'].includes(page.group)?[10,0x93bb]:[8,0x93b7];
+  const expected=['chicken_streak_map','express_road','bbq_stall','clinic_room','prologue_desk'].includes(page.group)?[12,0x93bd]:
+   ['terrain_straight','activity','bbq','prologue','night_bursts'].includes(page.group)?[10,0x93bb]:[8,0x93b7];
   assert.deepEqual([astc.block,astc.glInternalFormat],expected,page.id);
  }
 });
@@ -191,7 +203,7 @@ test('native stages include an activity atlas category and audio remains in the 
   for(const file of files){assert(!all.has(file));assert(fs.existsSync(path.join(source,file)));all.add(file);}
   assert(table.pages.every(page=>files.includes('bundles/'+page.runtimeFile)));
  }
- assert.deepEqual([...new Set([...all].map(file=>file.split('/')[1]))].sort(),['activity','buildings','characters','effects','enemies','map','ui']);
+ assert.deepEqual([...new Set([...all].map(file=>file.split('/')[1]))].sort(),['activity','buildings','characters','effects','enemies','map','prologue','ui']);
  const audio=manifest.audio.tracks.map(track=>'bundles/'+(track.bundle==='activity'?'activity/':'music/')+track.packageFile);
  assert.deepEqual(manifest.mainAudio,audio);
  const assets=path.join(__dirname,'../assets/resources');
@@ -375,20 +387,55 @@ test('actor texture budgets preserve normalized pivots, animation cadence and st
  assert(Math.abs(rect.w-rect.h)<=1);
 });
 
-test('the trial and developer HUD can paint the tools shortcut without a factory atlas', () => {
- const { drawUiGlyph } = require(path.join(process.env.DAIDAI_TEST_BUILD, 'view/UiGlyphs.js'));
- const hud = fs.readFileSync(path.resolve(__dirname, '../src/view/GameHud.ts'), 'utf8');
- const tool = hud.match(/side, "(icon_\w+)", "system", \(\) => this\.panels\.open\(\{ type: "testTools" \}\)/);
- assert(tool);
- const before = global.Laya, shapes = [];
- class Sprite {
-  graphics = { drawCircle: () => shapes.push('circle'), drawPoly: () => shapes.push('poly'), drawLines: () => shapes.push('lines') };
-  scale() {}
-  addChild() {}
+test('village side buttons ship complete illustrated labels and an independent tools shortcut', () => {
+ const { SIDE_FEATURES } = require(path.join(process.env.DAIDAI_TEST_BUILD, 'view/config/TacticUiConfig.js'));
+ const { frames } = require('../../../res/atlases/frames.json');
+ const expected = new Map([['settings','设置'],['test','测试'],['menu','功能'],['collapse','收起'],
+  ...SIDE_FEATURES.map(item => [item.panel, item.title])]);
+ const buttons = recipe.assets.filter(a=>a.category==='ui/side');
+ assert.equal(buttons.length, expected.size);
+ for (const [key, title] of expected) {
+  const id = 'hud_side_' + key, a = buttons.find(asset=>asset.id===id);
+  assert(a?.runtime && frames[id], id);
+  assert.equal(a.label, title);
+  assert.equal(a.width, a.height);
+  assert.equal(sha(a.sourceSheet), a.provenance.outputHash);
+  assert.equal(sha(a.provenance.source), a.provenance.sourceHash);
  }
- try {
-  global.Laya = { Sprite };
-  assert.equal(drawUiGlyph(new Sprite(), tool[1], 48, 48), true);
-  assert(shapes.length > 0);
- } finally { global.Laya = before; }
+});
+
+test('the summer photo only ships its cut-out mount and the roster’s aligned fragments', () => {
+ const { HERO_CARD_ROSTER } = require(path.join(process.env.DAIDAI_TEST_BUILD,'config/HeroCardConfig.js'));
+ const { SUMMER_FRIENDS } = require(path.join(process.env.DAIDAI_TEST_BUILD,'view/config/SummerShotConfig.js'));
+ const { frames } = require('../../../res/atlases/frames.json');
+ assert.deepEqual(Object.keys(SUMMER_FRIENDS).sort(), HERO_CARD_ROSTER.map(h=>h.actorId).sort());
+ assert(frames.prologue_mount && frames.prologue_scenery_fog && !frames.prologue_photo && !frames.prologue_haze);
+ assert.deepEqual(frames.prologue_mount.sourceSize, { w: 868, h: 641 });
+ assert.deepEqual(frames.prologue_scenery_fog.sourceSize, { w: 233, h: 172 });
+ assert.notEqual(frames.prologue_mount.page, frames.prologue_scenery_fog.page);
+ const keys=new Set();
+ for(const {key,x,y} of Object.values(SUMMER_FRIENDS)) {
+  assert(!keys.has(key)); keys.add(key);
+  for(const stage of ['soft','mist','friend']) {
+   const f=frames['prologue_'+stage+'_'+key];
+   const {w,h}=f.sourceSize;
+   const px=(x/868+.5)*w,py=(y/641+.5)*h;
+   const dx=px-f.trimOffset.x,dy=py-f.trimOffset.y;
+   assert(dx>0&&dy>0&&dx<(f.rotated?f.rect.h:f.rect.w)&&dy<(f.rotated?f.rect.w:f.rect.h),key);
+  }
+ }
+});
+
+test('clinic artwork stays in the village with four reactions for each random villager',()=>{
+ const frames=JSON.parse(fs.readFileSync(path.join(source,'bundles/map/frames.bin'),'utf8')).frames;
+ const clinic=recipe.assets.filter(a=>a.id.startsWith('clinic_'));
+ assert.equal(clinic.length,10);
+ for(const a of clinic){
+  assert.equal(frames[a.id].page,a.id==='clinic_room'?'clinic_room_0':'clinic_0');
+  assert.equal(a.animation,null);
+  if(/^clinic_(male|female)_/.test(a.id))assert(frames[a.id].sourceSize.h>=300);
+ }
+ for(const actor of ['male','female'])for(const pose of ['idle','zap','happy','hot'])
+  assert(frames['clinic_'+actor+'_'+pose]);
+ assert(frames.hud_side_clinic);
 });

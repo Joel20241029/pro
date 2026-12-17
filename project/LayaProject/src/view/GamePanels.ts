@@ -1,3 +1,4 @@
+import { drawClinic } from "./panels/ClinicPanel";
 import { drawBarbecue } from "./panels/BarbecuePanel";
 import { featureUnlocked, TaskKind } from "../config/DailyTaskConfig";
 import { drawDailyTaskPanel } from "./panels/DailyTaskPanel";
@@ -18,6 +19,7 @@ import { drawPeople, updatePeople } from "./panels/PeoplePanels";
 import { drawBuildingPanel, drawGateActions } from "./panels/BuildingPanels";
 import { drawHeroDraw } from "./panels/HeroDrawPanel";
 import { drawHeroCommittee } from "./panels/HeroCommitteePanel";
+import { BATTLE_ITEM_PICKER } from "./panels/BattleItemPicker";
 import { drawWavePanel } from "./panels/WavePanel";
 import { drawJournalPanel } from "./panels/JournalPanels";
 import { drawTacticPanel } from "./panels/TacticPanels";
@@ -42,12 +44,14 @@ export class GamePanels implements PanelContext {
         const previous = this.panel;
         if (previous === next) return;
         this.panel = next;
+        if (previous?.type === "start") delete previous.preparationPreview;
         if (previous?.type === "patrol") delete previous.patrolPreview;
         if (previous?.type === "heroDraw") {
             delete previous.heroDrawMotion;
             delete previous.heroRevealedSerial;
             this.heroDrawSound?.(null);
         }
+        if (previous?.type === "clinic") this.clinicSound?.(null);
         if (previous?.type === "bbq") {
             this.bbqSound?.(null);
             if (previous.bbq?.phase === "won") this.heroDrawSound?.(null);
@@ -56,7 +60,7 @@ export class GamePanels implements PanelContext {
         if (previous?.type === "laohu521") this.laohuSound?.(null);
         if (previous?.type === "xuyongExpress") this.expressSound?.(false);
         const type = next?.type;
-        if ((type === "laohu521" || type === "chickenStreak" || type === "xuyongExpress") && !next?.laohuJackpotTest)
+        if ((type === "laohu521" || type === "chickenStreak" || type === "xuyongExpress" || type === "clinic") && !next?.laohuJackpotTest && !next?.clinicTest)
             this.finishGuide(ACTIVITY_VISIT[type]);
     }
     private motion = new PanelMotion(this.overlay);
@@ -68,7 +72,9 @@ export class GamePanels implements PanelContext {
         private onActivityCollect?: (icon: Laya.Sprite, coins: number, jackpot: boolean) => void,
         readonly laohuSound?: (cue: LaohuCue | null) => void,
         readonly expressSound?: (playing: boolean) => void,
-        readonly bbqSound?: (cue: BarbecueCue | null) => void) { }
+        readonly bbqSound?: (cue: BarbecueCue | null) => void,
+        readonly prepareCoinClaim?: PanelContext["prepareCoinClaim"],
+        readonly clinicSound?: (cue: import("../game/Clinic").Pulse | null) => void) { }
     open(panel: Panel, _preserve = false) {
         if (!this.resources.ready("village") || this.game.pauses.has("ASSETS")) return;
         if (panel.type === "gate" && (this.game.state?.phase !== "DAY" || this.game.heroTrialActive ||
@@ -82,8 +88,12 @@ export class GamePanels implements PanelContext {
         if ((panel.type.startsWith("hero") || panel.type === "people") && this.game.state?.phase !== "DAY") return;
         const bestNight = this.game.state?.legacy.bestNight ?? 0;
         if (panel.type === "dailyTasks" && (!featureUnlocked(bestNight, "dailyTasks") || this.game.state?.phase !== "DAY")) return;
-        if (panel.type === "chickenStreak" || panel.type === "xuyongExpress") {
+        if (panel.type === "clinic" && panel.clinicTest) {
+            if (this.current?.type !== "testTools" || !this.game.canUseTestTools || this.game.state?.phase !== "DAY" ||
+                this.game.pauses.has("USER") || actionHintsBlocked(this.game)) return;
+        } else if (panel.type === "chickenStreak" || panel.type === "xuyongExpress" || panel.type === "clinic") {
             const s = this.game.state;
+            if (panel.type === "clinic" && this.game.temporaryTestActive) return;
             if (s?.phase !== "DAY" || !featureUnlocked(s.completed, panel.type) ||
                 s.openingGuide && !s.openingGuide.complete || actionHintsBlocked(this.game)) return;
         }
@@ -138,10 +148,6 @@ export class GamePanels implements PanelContext {
             this.current = null;
             this.game.resume("CHOICE");
         }
-        if (this.current?.type === "chickenStreak" && this.game.state?.phase === "GAME_OVER" && !this.game.state.chickenStreak?.failed) {
-            this.current = null;
-            this.game.resume("CHOICE");
-        }
         if (this.current?.type === "nightExit" && (this.game.state?.phase !== "NIGHT" || this.game.battle?.outcome ||
             this.current.nightExitBattle !== this.game.battle)) {
             this.current = null;
@@ -171,8 +177,11 @@ export class GamePanels implements PanelContext {
     }
     advance(seconds: number) {
         this.current?.patrolPreview?.(seconds);
+        this.current?.shopPreview?.(seconds);
+        if (this.current?.type === "start" && !actionHintsBlocked(this.game)) this.current.preparationPreview?.(seconds);
         if (this.current?.type === "people") updatePeople(this, this.current, seconds);
         if (this.current?.bbq && !actionHintsBlocked(this.game)) this.current.bbq.advance(seconds);
+        this.current?.clinicScene?.advance?.(seconds);
         return this.motion.advance(seconds, this.layout);
     }
     confirmSpend(details: SpendDetails, commit: () => void) {
@@ -232,9 +241,9 @@ export class GamePanels implements PanelContext {
         if (custom) { controls(); return box; }
         const header = new Laya.Sprite(); header.pos(18, 17); header.mouseEnabled = false;
         const page = this.current?.type;
-        const battleHeader = page === "start" || page === "ammoShortage" || page === "nightDetails" ||
+        const battleHeader = page === "start" || page === BATTLE_ITEM_PICKER || page === "ammoShortage" || page === "nightDetails" ||
             page === "nightExit" || page === "tactics" || page === "tacticSlotUnlock" ||
-            page === "ranking" || ["守村成功", "守村失败", "防守资源", "恢复防守", "新战技揭晓"].includes(title);
+            page === "ranking" || ["守村成功", "附加关挑战成功", "防守资源", "恢复防守", "新战技揭晓"].includes(title);
         const villageHeader = page === "tower" || page === "towerConfirm" || page === "towerAmmo" ||
             page === "ammoUpgrade" || page?.startsWith("hero") || page === "patrol" ||
             page === "spendConfirm" && this.current?.back?.type === "gate";
@@ -270,6 +279,7 @@ export class GamePanels implements PanelContext {
                 list.index = slot;
                 delete list.scroll;
                 delete list.preview;
+                delete list.tacticSelection;
                 this.current = p = list;
             }
         }
@@ -288,6 +298,7 @@ export class GamePanels implements PanelContext {
             }
         }
         if (p.type === "gate") return drawGateActions(this, s, p);
+        if (p.type === "clinic") return drawClinic(this, s, p, this.onActivityCollect);
         if (p.type === "bbq") return drawBarbecue(this, s, p);
         if (p.spend) drawSpendConfirm(this, s, p);
         else if (p.type === "testTools" && this.game.testEntryEnabled)
@@ -309,7 +320,7 @@ export class GamePanels implements PanelContext {
             drawXuyongExpressPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop, this.onActivityCollect);
         else if (["backpack", "shop", "itemOffer", "essenceConfirm"].includes(p.type))
             drawItemPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
-        else if (p.type === "start" || p.type === "ammoShortage" || p.type === "nightDetails")
+        else if (p.type === "start" || p.type === BATTLE_ITEM_PICKER || p.type === "ammoShortage" || p.type === "nightDetails")
             drawWavePanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);
         else if (p.type === "tower" || p.type === "towerConfirm" || p.type === "towerAmmo" || p.type === "ammoUpgrade")
             drawBuildingPanel(this, s, p, this.layout.safeBottom - this.layout.safeTop);

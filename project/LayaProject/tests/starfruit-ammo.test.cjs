@@ -115,7 +115,7 @@ test('the projectile reaches the fixed ground point on the landing step and whee
     while (battle.tick <= active.landed) battle.step();
     motion.update(battle, undefined, battle.road.pads, undefined, presentation);
     assert.equal(motion.arrivals[0].x, active.at.x);
-    assert.equal(motion.arrivals[0].impactFrame, 'fx_impact_arrow_1');
+    assert.equal(motion.arrivals[0].impactFrame, 'fx_impact_arrow_3');
     enemy.hp = 1;
     while (!battle.outcome) battle.step();
     presentation.sync(battle, battle.feedback);

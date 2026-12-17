@@ -15,7 +15,7 @@ export function createGame(seed: number, old?: Legacy): GameState {
     const legacy: Legacy = old ? { ...clone(old), lastRationDate: null } : { births: 0, retirees: 0, bestNight: 0, nextRun: 1, lastRationDate: null };
     requireRule(Number.isSafeInteger(legacy.nextRun + 1), "村落编号已达安全范围");
     const s: GameState = {
-        run: legacy.nextRun++, day: 1, completed: 0,
+        run: legacy.nextRun++, day: 1, completed: 0, defeats: 0,
         phase: "DAY", coins: RULE.initialCoins, gate: RULE.gateMax,
         houses: 1, gateLevel: 1, tier: RULE.maxTier,
         population: initialPopulation(), towers: [], towerLayout: STRAIGHT_ROAD_V6, wave: null, night: null,

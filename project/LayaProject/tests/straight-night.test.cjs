@@ -41,7 +41,7 @@ test('new battles sample both light levels without advancing gameplay RNG and ol
     assert(counts.get(BATTLE_LIGHTING.day) > 90 && counts.get(BATTLE_LIGHTING.night) > 90);
 });
 
-test('new villages center six tower pads and leave a single plate beneath the last row', () => {
+test('six tower displays alternate right and left without moving battle pads or covering the gate signs', () => {
     const { centeredSixTowerRoad, sixTowerRoad } = read('game/BattleRoad');
     const { createGame } = read('game/VillageRules');
     const { WORLD_ART } = read('view/config/WorldArtConfig');
@@ -68,11 +68,11 @@ test('new villages center six tower pads and leave a single plate beneath the la
         const gapRatio = (middle - far) / (near - middle);
         assert(gapRatio >= TOWER_VIEW.centeredRows.farGapRatio - 1e-6 && gapRatio < .90);
         if (width / height <= 375 / 667) assert(scene.towerScale > .86);
-        const farTowerTop = far - TOWER_VIEW.hudClearance * scene.towerScale * BATTLE_PERSPECTIVE.towerFactors[0];
+        const farTowerTop = scene.pads[1].y + scene.towerFootOffset - TOWER_VIEW.hudClearance * scene.towerScales[1];
         assert(farTowerTop >= layout.mapTop + TOWER_VIEW.hudEdgePadding + TOWER_VIEW.centeredRows.topHudGap - 1e-6);
         assert(scene.labelsBelowLastRow);
         assert(!previousScene.labelsBelowLastRow);
-        const labelBottom = scene.pads[5].y + scene.towerFootOffset + scene.straightLabelTopGap + TOWER_VIEW.straightLabels.normalHeight;
+        const labelBottom = near + scene.towerFootOffset + scene.straightLabelTopGap + TOWER_VIEW.straightLabels.normalHeight;
         const sign = WORLD_ART.friendshipSign;
         assert(labelBottom <= layout.gateY - sign.fenceGap - sign.height - sign.captionGap + 1e-6);
         assert.equal(scene.props.filter(p => p.id.startsWith('tower:')).length, 6);
@@ -82,12 +82,17 @@ test('new villages center six tower pads and leave a single plate beneath the la
         const navigation = new VillageNavigation(scene.props, scene.landscape, scene.bounds);
         assert(!navigation.walkable({ x: 360, y: layout.gateY }));
         for (let i = 0; i < scene.pads.length; i += 2) {
-            assert.equal(scene.pads[i].y, scene.pads[i + 1].y);
+            assert.equal(previousScene.pads[i].y, previousScene.pads[i + 1].y);
+            const offset = scene.pads[i].y - scene.pads[i + 1].y;
+            assert(offset > scene.straightLabelHeight);
+            assert(Math.abs(offset - TOWER_VIEW.centeredRows.stagger * scene.towerScale) < 1e-6);
             assert(scene.pads[i].x < scene.pads[i + 1].x);
             assert(scene.pads[i].y < previousScene.pads[i].y);
-            if (i) {
-                const previousLabelBottom = scene.pads[i - 2].y + scene.towerFootOffset + scene.straightLabelTopGap + scene.straightLabelHeight;
-                const nextTowerTop = scene.pads[i].y + scene.towerFootOffset - TOWER_VIEW.spreadLabelClearance.maximumRise * scene.towerScale * BATTLE_PERSPECTIVE.towerFactors[i / 2];
+            if (!i) continue;
+            assert(scene.pads[i - 2].y < scene.pads[i + 1].y);
+            for (const index of [i, i + 1]) {
+                const previousLabelBottom = scene.pads[index - 2].y + scene.towerFootOffset + scene.straightLabelTopGap + scene.straightLabelHeight;
+                const nextTowerTop = scene.pads[index].y + scene.towerFootOffset - TOWER_VIEW.spreadLabelClearance.maximumRise * scene.towerScale * BATTLE_PERSPECTIVE.towerFactors[i / 2];
                 assert(nextTowerTop >= previousLabelBottom + TOWER_VIEW.spreadLabelClearance.nextTowerGap - 1e-6);
             }
         }

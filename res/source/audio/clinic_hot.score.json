@@ -1,0 +1,58 @@
+{
+  "title": "宋氏电疗 · 过载",
+  "sampleRate": 22050,
+  "durationSeconds": 0.46,
+  "mp3Bitrate": "40k",
+  "synthesis": {
+    "seed": 3714,
+    "peak": 0.74,
+    "notes": [
+      {
+        "voice": "snap",
+        "at": 0,
+        "length": 0.035,
+        "fromHz": 2450,
+        "toHz": 620,
+        "gain": 0.65,
+        "decay": 3
+      },
+      {
+        "voice": "arc",
+        "at": 0.003,
+        "length": 0.37,
+        "fromHz": 810,
+        "toHz": 86,
+        "gain": 0.86,
+        "decay": 1.3
+      },
+      {
+        "voice": "snap",
+        "at": 0.067,
+        "length": 0.04,
+        "fromHz": 1800,
+        "toHz": 780,
+        "gain": 0.37,
+        "decay": 2.6
+      },
+      {
+        "voice": "snap",
+        "at": 0.18,
+        "length": 0.117,
+        "fromHz": 1610,
+        "toHz": 440,
+        "gain": 0.56,
+        "decay": 2
+      },
+      {
+        "voice": "arc",
+        "at": 0.136,
+        "length": 0.31,
+        "fromHz": 305,
+        "toHz": 74,
+        "gain": 0.67,
+        "decay": 2.4
+      }
+    ]
+  },
+  "bundle": "activity"
+}

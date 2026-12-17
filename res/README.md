@@ -2,6 +2,8 @@
 
 ## 从游戏画面找原稿
 
+当前建筑布局由 `buildingAuthoring/prefabs` 下的 `HOUSE.lh`、`GATE.lh` 和 `CANNON.lh` 导出。民居保留面板使用的 `motion_house_body`。旧民居炊烟、村委会旗杆和旗帜、巡防屋及其灯笼和图标、炉体及炉火已从配方、预制体和图集中移除。共享母图保留原有裁切坐标。城门灯光、巡村角色和守村炮塔使用各自的素材。
+
 先打开 [现役原稿对照页](preview/art-sources.html)，按素材 ID、动作名或路径检索。左图是导入源，右图是发布前的运行散图。可追到独立母图和图集裁框。图层叠加、灯光、角色遮挡和脚点需在游戏场景验收。正式清单以 [manifest.json](manifest.json) 为准，分包只读取白名单。下文历次统计保留各自版本的口径。
 
 2026-12-16 村民系统简化后，共有 1,122 张运行图、53 张预留图、131 组动画、40 页图集。[四张立绘](source/rendered2d/production/villagers-repaint/README.md)和[村民小院](editor/VillagerPanel/README.md)随进村阶段加载。[春日庭院](editor/VillageGarden/README.md)保留秋千、溪流和锦鲤。老坛儿和淡紫儿使用独立背影，曹大壮的金环单独归入守夜特效。美术对照页和制作源不进入游戏包。

@@ -65,8 +65,9 @@ for (const asset of recipe.assets) {
     const hero = /^hero_([a-z]+)_/.exec(asset.id)?.[1];
     const heroScale = hero && runtimeTextureSizes.heroCels[hero];
     const width = runtimeTextureSizes.bossCels[asset.animation];
-    if (!heroScale && (!width || width >= asset.width)) continue;
-    const scale = heroScale || width / asset.width;
+    const presentation = runtimeTextureSizes.presentationScale(asset.id);
+    if (!presentation && !heroScale && (!width || width >= asset.width)) continue;
+    const scale = presentation || heroScale || width / asset.width;
     const scaledWidth = Math.round(asset.width * scale), scaledHeight = Math.round(asset.height * scale);
     if (heroScale) {
         if (asset.fitPadding || asset.nineSliceSourceSize || asset.alphaCutoff ||

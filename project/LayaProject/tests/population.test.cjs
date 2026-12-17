@@ -10,6 +10,14 @@ const { SaveStore } = read('storage/SaveStore');
 const { GameSession } = read('game/GameSession');
 
 function win(s) {
+    if (s.wave.special) {
+        const before = structuredClone(s.population);
+        applyCommand(s, { type: 'NIGHT' });
+        finishNight(s, s.gate, 0);
+        validateState(s);
+        assert.deepEqual(s.population, before);
+        assert.equal(s.wave.special, undefined);
+    }
     applyCommand(s, { type: 'NIGHT' });
     finishNight(s, s.gate, 0);
     validateState(s);

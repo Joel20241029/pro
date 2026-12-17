@@ -1,5 +1,6 @@
+import { tacticClock } from "../game/Tactics";
 import { specialStatus } from "./SpecialNightView";
-import { VILLAGE_TIPS } from "./config/StarterGuideConfig";
+import { guideText, VILLAGE_TIPS } from "./config/StarterGuideConfig";
 import { DEFAULT_TACTIC, GROUP_CHAT, tacticCooldownTicks } from "../config/TacticConfig";
 import type { TacticDefinition } from "../config/TacticConfig";
 import { GameSession } from "../game/GameSession";
@@ -10,6 +11,10 @@ import { HUD, LAYOUT } from "./config/HudConfig";
 import { C } from "./UiTheme";
 import { UiWidgets } from "./UiWidgets";
 import { amount } from "./ViewText";
+
+// 守夜提示每帧读取，富文本只排一次。深色状态栏使用亮色强调。
+const CAST_TIP = guideText(VILLAGE_TIPS.cast), AUTO_TIP = guideText("英雄和塔自动攻击");
+const GROUP_TIP = guideText("打中绿链怪，其他群员也掉血", "field");
 
 /** 守夜底栏的纯表现组件。随HUD销毁，不注册计时器；所有操作和倒计时读取既有会话。 */
 export class NightControls {
@@ -33,6 +38,7 @@ export class NightControls {
         status.mouseEnabled = false;
         status.graphics.drawRoundRect(0, 0, spec.width, spec.height, radius, radius, radius, radius, C.outline, C.trim, 2);
         this.status = ui.label(this.node, "", spec.x, spec.y, spec.width, spec.font, C.lightEdge, true, spec.height);
+        this.status.html = true;
         this.status.name = "NightStatus";
         this.status.align = "center"; this.status.wordWrap = false; this.status.overflow = Laya.Text.SHRINK;
         const paused = game.pauses.has("USER");
@@ -90,10 +96,11 @@ export class NightControls {
             ring.mouseEnabled = false;
             ring.graphics.drawCircle(heart.width / 2, heart.height / 2, heart.width / 2 + 4, null, "#fff7a2", 5);
             const width = 228, height = 56, x = -width - 30, y = 54;
-            hint.graphics.drawRoundRect(x, y, width, height, 18, 18, 18, 18, C.cream, C.trim, 3);
+            hint.graphics.drawRoundRect(x, y, width, height, 27,27,27,27, "#ffdd91", C.outline, 3);
+            hint.graphics.drawRoundRect(x+4,y+3,width-8,height-9,23,23,23,23,C.cream);
             hint.graphics.drawPoly(x + width, y + height / 2, [-2, -10, 14, 0, -2, 10], C.cream);
             const label = ui.label(hint, "", x + 6, y, width - 12, 25, C.ink, true, height);
-            label.align = "center"; label.wordWrap = false; label.overflow = Laya.Text.SHRINK;
+            label.html = true; label.align = "center"; label.wordWrap = false; label.overflow = Laya.Text.SHRINK;
             this.castHint = { node: hint, ring, label };
         }
         const share = tactics.find(t => t.effect === "DAMAGE_SHARE");
@@ -135,7 +142,7 @@ export class NightControls {
                 banner.scale(scale, scale);
                 banner.alpha = Math.min(1, (noticeSeconds - age) / fadeSeconds);
                 banner.y = 15 - 5 * (1 - banner.alpha);
-                text.text = `${battle.tactic!.name} · ${battle.groupJoined} 只入群！`;
+                text.text = `${tacticClock(battle, "DAMAGE_SHARE")!.tactic!.name} · ${battle.groupJoined} 只入群！`;
             }
         }
         const stateText = this.game.pauses.size ? "已暂停 · " : this.game.patrolAiming ? "瞄准中 · " : "";
@@ -148,7 +155,7 @@ export class NightControls {
             const elapsed = this.castStart === undefined ? 0 : (battle.tick - this.castStart) * RULE.step / battle.normalPace;
             node.visible = canTeach && (battle.towerHasFired ? elapsed < HUD.night.lessonSeconds : battle.enemies.length > 0);
             if (node.visible) {
-                label.text = battle.towerHasFired ? VILLAGE_TIPS.cast : "英雄和塔自动攻击";
+                label.text = battle.towerHasFired ? CAST_TIP : AUTO_TIP;
                 ring.visible = battle.towerHasFired;
                 ring.alpha = .7 + .3 * Math.cos(elapsed * 8);
             }
@@ -157,18 +164,19 @@ export class NightControls {
             const elapsed = battle.groupAge - FEEDBACK.groupMark.noticeSeconds;
             if (elapsed >= HUD.night.lessonSeconds) this.explainGroup = false;
             else if (elapsed >= 0) {
-                this.status.text = "打中绿链怪，其他群员也掉血";
+                this.status.text = GROUP_TIP;
                 this.panels.finishGuide("groupChatIntro");
             }
         }
         for (const button of this.buttons) {
             const { tactic, heart, skin, icon, note, ring } = button;
-            const ringing = active && battle.tactic?.id === tactic.id;
+            const current = tacticClock(battle, tactic.effect);
+            const ringing = active && !!current?.bellTicks;
             const left = battle.usesLeftFor(tactic);
             const cooldown = battle.cooldownFor(tactic.id);
             const cooling = !ringing && left !== 0 && cooldown > 0;
             const clock = ringing ? "active" : cooling ? "cooldown" : null;
-            const ticks = ringing ? battle.bellTicks : cooling ? cooldown : 0;
+            const ticks = ringing ? current!.bellTicks : cooling ? cooldown : 0;
             const seconds = Math.ceil(ticks * RULE.step / this.game.battleSpeed);
             const enabled = this.game.canCast(tactic.id);
             heart.mouseEnabled = enabled;
@@ -184,7 +192,7 @@ export class NightControls {
                 ringing ? `${blast ? "引爆" : "生效"} ${seconds}秒` :
                 left === 0 ? "本场已用完" :
                 cooling ? (left === null ? `冷却 ${seconds}秒` : `余${left}次 · ${seconds}秒`) :
-                this.game.pauses.size ? "暂停中" : active ? "待机" :
+                this.game.pauses.size ? "暂停中" : enabled && battle.permitPending ? "可特批" : active && !battle.permitPending ? "待机" :
                 tactic.effect === "DAMAGE_SHARE" && !battle.canCast(tactic.id) ? `至少${GROUP_CHAT.minReady}只` : left === null ? "就绪" : `剩 ${left} 次`;
             if (button.shownTicks === ticks && button.shownClock === clock) continue;
             button.shownTicks = ticks; button.shownClock = clock;

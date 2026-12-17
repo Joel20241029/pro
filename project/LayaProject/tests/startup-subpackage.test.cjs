@@ -252,7 +252,7 @@ test('bundled launcher is ready before the village download and startup waits fo
     assert.equal(f.views, 1);
     assert(f.main.frames.ready('village'));
     assert.equal(f.main.session.state.day, 1);
-    assert.equal(JSON.parse(f.storage.get('daidai_village.save.a')).payload.phase, 'DAY');
+    assert.equal(JSON.parse(f.storage.get('daidai_village.save.a')).payload.progress.data.phase, 'DAY');
     assert(f.main.frames.get('hd_blue_down_idle'));
     assert.equal(f.main.resources.states.night.phase, 'IDLE');
     assert(!f.main.session.pauses.has('ASSETS'));
@@ -344,7 +344,7 @@ for (const [label, file, mutate] of [
     ['missing frame', villageFrames, data => { delete data.frames[Object.keys(data.frames)[0]]; }],
     ['incomplete clips', villageAnimations, data => data.animations.pop()],
     ['missing hero walk direction', villageAnimations, data => { delete data.walkDirections.hero_ernan.RIGHT; }],
-    ['missing committee flag frame', root + 'map/frames.bin', data => { delete data.frames.motion_committee_flag_3; }],
+    ['missing house body frame', villageFrames, data => { delete data.frames.motion_house_body; }],
     ['invalid building layout', root + 'buildings/buildings.bin', data => { delete data.layouts.HOUSE_1_1; }],
     ['invalid late frame', villageFrames, data => { data.frames[Object.keys(data.frames)[2]].rect.w = 0; }]
 ]) test(label + ' rolls back staged textures and retries metadata', async () => {

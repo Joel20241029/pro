@@ -69,18 +69,24 @@ export interface ChickenStreak {
     failed?: true;
 }
 export interface GameState {
-    /** 上次守住特殊波的波号。待战/战斗中尚未守住的本场由 wave.special 锁定。 */
+    /** 上次结算附加关的正式波号。挑战结束至正式波结算之间可以等于 day。 */
     lastSpecialDay?: number;
     /** 引怪香已选玩法，排入正式波次时移入 wave.special。 */
     reservedSpecial?: import("../config/SpecialNightConfig").SpecialId;
+    /** 韩达道具已激活。同波重来、读档和回村保留，胜负结算时清除。 */
+    handaNightReady?: true;
     run: number; day: number; completed: number;
-    phase: "DAY" | "NIGHT" | "DAWN" | "GAME_OVER"; coins: number; gate: number;
+    /** 本村正式失守次数。与已守波数之和为英雄最多经历的天数，不计附加关及主动退出。 */
+    defeats: number;
+    phase: "DAY" | "NIGHT" | "DAWN"; coins: number; gate: number;
     /** 已守住的战斗杂物和尔币在同一份存档提交，缺席时背包杂物页为空。 */
     battleLoot?: Record<string, number>;
     /** 仅保留尚未处理的整十波邀请和唯一一次重试资格。 */
     bbq?: { retry: boolean };
     /** 本村已报名的活动，获奖或失败演出完成后删除。 */
     chickenStreak?: ChickenStreak;
+    /** 诊所未用号和已扣号的患者随村庄存档，与每日任务刷新分开。 */
+    clinic?: import("./Clinic").ClinicDay;
     /** 本村已入库餐盒和本轮送达数。与钱包同笔提交，重开村庄重新累计。 */
     xuyongExpress?: { orders: number; delivered: number };
     houses: number; gateLevel: number; tier: number;
@@ -131,7 +137,7 @@ export interface GameState {
         /** 新开防守使用战前冻结的杂物掉落规则。 */
         lootRules?: import("../config/BattleLootConfig").BattleLootRule;
         expressDropRule?: typeof import("../config/XuyongExpressConfig").XUYONG_EXPRESS.dropRule;
-        /** 本场空投规则。选择携带时冻结背包前值，呼叫成功才在胜败提交中扣一件。 */
+        /** 本场空投规则及单件战斗道具。携带时冻结背包前值，实际使用才在胜败提交中扣一件。 */
         airdropRule?: AirdropRule;
         battleItem?: { id: BattleItemId; stock: number };
         /** 开战锁定是否启用竹蜻蜓，旧快照不重新抽取。 */

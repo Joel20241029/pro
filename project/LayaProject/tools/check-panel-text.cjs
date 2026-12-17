@@ -29,6 +29,7 @@ async function inspect({ width, height, top, bottom }) {
     const { TACTICS } = require('config/TacticConfig');
     const { HERO_CARD_ROSTER } = require('config/HeroCardConfig');
     const { SHOP_PRODUCTS } = require('config/ShopConfig');
+    const { BATTLE_ITEM_PICKER, battleItemOptions } = require('view/panels/BattleItemPicker');
     const { GUIDE_CHAPTERS } = require('view/GameGuide');
     const { SPECIAL_IDS, SPECIAL } = require('config/SpecialNightConfig');
     const memory = new Map();
@@ -111,6 +112,9 @@ async function inspect({ width, height, top, bottom }) {
     }
     for (const type of ['people','gate','start','nightDetails','patrol','dailyTasks','settings','backpack','heroCommittee',
         'tactics','laohu521','chickenStreak','xuyongExpress']) render(type);
+    for (const { id } of battleItemOptions(s.completed, {}, true, true)) {
+        render(BATTLE_ITEM_PICKER, { preview: id, back: { type: 'start' } });
+    }
     for (const id of SPECIAL_IDS) {
         const day = s.day + 1;
         const wave = require('game/SpecialWave').specialWave(day, { id, seed: 982, rule: SPECIAL.rule },

@@ -271,7 +271,7 @@ test('unsettled Mingbo winnings cannot fund a burst when the opening balance is 
     assert.equal(battle.caodazhuang.coinsSpent, 0);
 });
 
-test('replaying a spent pair from the saved night commits exactly one coin without other payouts', () => {
+test('replaying a spent pair from the saved night charges nothing on defeat', () => {
     const { game } = session(3);
     firstPair(game);
     game.load();
@@ -281,12 +281,12 @@ test('replaying a spent pair from the saved night commits exactly one coin witho
     battle.gate = 0;
     battle.outcome = 'LOSE';
     assert(game.collectBattleStep(battle, game.state));
-    assert.equal(game.state.coins, 2);
+    assert.equal(game.state.coins, 3);
     game.load();
-    assert.equal(game.state.coins, 2);
+    assert.equal(game.state.coins, 3);
 });
 
-test('win and loss debit Cao before Mingbo, exactly once across an interrupted save and reload', () => {
+test('wins debit Cao before Mingbo and defeats cancel both, exactly once across an interrupted save and reload', () => {
     for (const outcome of ['WIN', 'LOSE']) {
         const { game, blockWrites } = session(1);
         firstPair(game);
@@ -303,11 +303,12 @@ test('win and loss debit Cao before Mingbo, exactly once across an interrupted s
         blockWrites(false);
         game.retry();
         assert(!game.saves.pending);
-        assert.equal(game.state.coins, 3 + reward);
-        assert.match(game.state.summary, /明波当铺结算，获得 5 .*扣除 2 /);
+        assert.equal(game.state.coins, outcome === 'WIN' ? 3 + reward : 1);
+        if (outcome === 'WIN') assert.match(game.state.summary, /明波当铺结算，获得 5 .*扣除 2 /);
+        else assert.doesNotMatch(game.state.summary, /明波当铺结算/);
         game.retry();
         game.load();
-        assert.equal(game.state.coins, 3 + reward);
+        assert.equal(game.state.coins, outcome === 'WIN' ? 3 + reward : 1);
         assert.equal(game.battle, null);
     }
 });

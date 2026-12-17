@@ -4,6 +4,17 @@
  * 只缩规范化后的完整画布，不重新fit主体；修改场景最大尺寸时须重查本表，不能改母版或玩法。
  */
 export const runtimeTextureSizes = {
+    // 0194 发布档。原画与摆放单位保持不变，只调整运行采样，短命中保留第 3 格作为爆心。
+    // 侧栏实际宽 122，主圆钮宽 172，图腾基准宽 68，传送门基准宽 130。
+    presentationScale(id) {
+        if (id.startsWith('hud_side_')) return 160 / 216;
+        if (id === 'button_heart_round') return 256 / 384;
+        if (/^fx_(impact_arrow|tower_(walnut|okra)_impact)_3$/.test(id)) return 192 / 320;
+        if (/^floatface_(vanish|arrive)_/.test(id)) return 220 / 352;
+        if (id.startsWith('fx_mengzhaoyi_totem_')) return 96 / 144;
+        if (id.startsWith('bbq_ernan_')) return .8;
+        if (/^prologue_(soft_|mist_|arm_|thumb_|scenery_fog$)/.test(id)) return .75;
+    },
     // 首领交付图从 384 整幅采样至 320。歪门脸悬浮和施法必须同档，传送特效和 96 单位场景布局保持原样。
     bossCels: { enemy_floatface_walk: 320, enemy_floatface_cast: 320, enemy_tractor_walk: 320 },
     // 世界英雄以二百的 96 像素正面有效高度为采样参照。每套动作按同一比例缩整张原画布。

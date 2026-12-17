@@ -6,11 +6,11 @@ import math
 
 ROOT = Path(__file__).resolve().parents[2] / 'source/rendered2d/production/building-motion'
 sheet = Image.open(ROOT / 'approved-sheet.png').convert('RGBA')
-# Art boxes, ordered as the three towers, gate, house, farm, workshop, patrol booth and hearth.
+# Art boxes, ordered as the three towers, gate, house, farm and workshop.
 boxes = [(82,18,388,419),(478,13,799,414),(948,12,1185,419),(14,447,421,787),
-         (435,438,831,785),(844,460,1257,786),(15,840,420,1201),(448,820,806,1212),(922,895,1231,1183)]
-sizes = [(98,125),(99,115),(90,119),(133,107),(108,112),(105,86),(109,101),(104,105),(86,76)]
-kinds = ['arrow','stone','slow','gate','house','farm','logging','patrol','hearth']
+         (435,438,831,785),(844,460,1257,786),(15,840,420,1201)]
+sizes = [(98,125),(99,115),(90,119),(133,107),(108,112),(105,86),(109,101)]
+kinds = ['arrow','stone','slow','gate','house','farm','logging']
 # Existing layer rectangles are in Laya logical pixels; only raster density increases.
 layers = json.loads((ROOT / 'layers.json').read_text())
 clips = {clip['id']: clip for layer in layers.values() for clip in layer['clips']}
@@ -71,20 +71,6 @@ def embers(img, pt, phase, color, count, spread, height):
         r = 1.6-q
         ImageDraw.Draw(img).ellipse(tuple(map(pixel, (x-r,y-r,x+r,y+r))),fill=(*color,opacity))
 
-def flame(pt, phase, scale):
-    x,y=pt
-    img=fx((x,y-4*scale),11*scale,(255,156,60),.49)
-    d=ImageDraw.Draw(img)
-    for j,col in enumerate(((222,72,17,239),(255,155,30,255),(255,225,113,255),(255,252,188,255))):
-        wiggle=math.sin(phase*math.tau+j*.7)
-        h=(20-3.5*j+3*wiggle)*scale
-        w=(7-j*1.15)*scale
-        points=[(x-w,y),(x-w*.9,y-h*.38),(x-w*.37,y-h*.58),(x+w*.44*wiggle,y-h),
-                (x+w*.31,y-h*.6),(x+w*.87,y-h*.36),(x+w,y),(x,y+2*scale)]
-        polygon(d,points,fill=col)
-    embers(img,pt,phase,(255,184,64),6,12*scale,34*scale)
-    return img
-
 for i,kind in enumerate(kinds):
     # The current palisade and its closed doors are rendered by render-cartoon.py.
     if kind == 'gate':
@@ -101,7 +87,6 @@ for i,kind in enumerate(kinds):
     base=blank()
     art = master.resize((pixel(width), pixel(height)), Image.Resampling.LANCZOS)
     base.alpha_composite(art,(pixel(left),pixel(top)))
-    full=base.copy()
     def separate(polygon):
         mask=Image.new('L',base.size)
         ImageDraw.Draw(mask).polygon([tuple(map(pixel, loc(*p))) for p in polygon],fill=255)
@@ -149,25 +134,11 @@ for i,kind in enumerate(kinds):
             clip('motion_slow_idle',[angular(sprite,cut,hinge,0,round(4*math.sin(k*math.tau/10))) for k in range(10)],6)
         clip('motion_'+kind+'_attack',frames,18,True,idle)
     if i==4:
-        smoke=[]
-        for k in range(10):
-            img=blank()
-            x,y=loc(751,452)
-            for j in range(5):
-                u=(k/10+j/5)%1
-                mist=fx((x+u*11,y-u*20),2+u*5,(225,223,205),.64*math.sin(math.pi*u))
-                img.alpha_composite(mist)
-            img.alpha_composite(fx(loc(672,652),7,(255,174,57),.33+.26*math.sin(k*math.tau/10)))
-            smoke.append(img)
-        # Windows and chimney are stored as two clips so empty facade area never enters the frames.
-        clip('motion_house_smoke',smoke,8)
         clip('motion_house_window',[fx(loc(672,652),7,(255,174,57),.43+.27*math.sin(k*math.tau/8)) for k in range(8)],5)
-    if i in (5,6,7):
+    if i in (5,6):
         components={
             5:[('wheat',[(920,522),(933,499),(953,483),(993,471),(1044,465),(1069,474),(1083,497),(1076,529),(1058,545),(1033,567),(1015,572),(981,558),(955,548),(935,539)],(1003,557),4)],
             6:[('saw',[(222,1106),(226,1080),(242,1061),(258,1051),(281,1053),(294,1073),(296,1090),(277,1090),(270,1100),(253,1110)],(265,1100),5)],
-            7:[('lantern',[(756,966),(776,968),(778,977),(798,996),(803,1018),(784,1043),(775,1048),(772,1099),(757,1098),(756,1045),(733,1031),(728,1008),(741,987),(757,976)],(768,971),13),
-               ('streamer',[(552,971),(567,988),(565,1019),(551,1049),(533,1071),(490,1069),(470,1054),(466,1035),(449,1009),(463,1000),(511,992),(540,980)],(550,979),9)]
         }[i]
         for name,poly,h,amplitude in components:
             spr,cut=separate(poly)
@@ -175,8 +146,6 @@ for i,kind in enumerate(kinds):
             if i==6:
                 for k,frm in enumerate(frames):
                     embers(frm,loc(269,1084),k/8,(226,173,81),7,13,10)
-            if name=='lantern':
-                for k,frm in enumerate(frames): frm.alpha_composite(fx(loc(769,1011),10,(250,130,145),.12+.32*math.sin(k*math.pi/7)))
             clip('motion_'+kind+'_'+name,frames,12 if i==6 else 7)
         if i==5:
             wheel_art, wheel_cut = separate([(1096,715),(1101,674),(1119,646),(1153,620),(1190,621),(1221,645),(1232,678),(1225,732),(1201,752),(1125,760),(1115,742)])
@@ -198,16 +167,5 @@ for i,kind in enumerate(kinds):
                     d.line(tuple(map(pixel, (wx-3*q,wy+q*7,wx-3*q,wy+q*7+2))),fill=(161,222,228,round(230*math.sin(math.pi*q))),width=RASTER_SCALE)
                 frames.append(frame)
             clip('motion_farm_wheel',frames,10)
-    if i==8:
-        sprite,cut=separate([(1047,896),(1082,898),(1113,946),(1122,981),(1112,1025),(1088,1052),(1045,1052),(1020,1038),(1007,1013),(1015,970),(1032,951)])
-        frames=[]
-        for k in range(10):
-            f=angular(sprite,cut,loc(1067,1035),5*math.sin(k*math.tau/10),round(2*math.sin(k*math.tau/10)),1+.1*math.sin(k*math.tau/10))
-            f.alpha_composite(flame(loc(1067,1041),k/10,.58))
-            frames.append(f)
-        clip('motion_hearth_flame',frames,13)
     body = layers[kind]['body']
     save_texture(base, body['id'], layer_rect(body))
-    if i == 7:
-        a,b,c,d = guide.getbbox()
-        save_texture(full, 'motion_patrol_icon', (left+a,top+b,left+c,top+d))

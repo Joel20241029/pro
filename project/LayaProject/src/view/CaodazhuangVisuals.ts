@@ -169,12 +169,12 @@ export class CaodazhuangVisuals {
         const alpha = Math.min(1, (elapsed + 4) / 5, (left + 5) / 6);
         this.place(this.rear, ART.glow, at.x, at.y - 50*z, 242*z, .72*alpha);
         if (elapsed < 9) this.place(this.rear, ART.ring, at.x, at.y - 74*z, (92 + 19*elapsed)*z, .93*(1-elapsed/9), .04);
-        for (let i = 0; i < 3; i++) {
-            const a = elapsed*.26 + i*Math.PI*2/3;
+        for (let i = 0; i < 2; i++) {
+            const a = elapsed*.26 + i*Math.PI;
             this.place(this.rear, ART.glint, at.x + Math.cos(a)*68*z, at.y + (-78 + Math.sin(a)*72)*z, 44*z,
                 alpha*(.77 + .12*Math.sin(a)), a + Math.PI/2);
         }
-        for (let j = 0; j < 16; j++) {
+        for (let j = 0; j < 6; j++) {
             const t = ((elapsed + 56 + j*11) % 27) / 27, a = j*2.09 + .2*elapsed;
             const x = at.x + Math.sign(Math.cos(a))*(53 + 22*Math.sin(j*7 + t*2))*z;
             this.place(this.rear, ART.star, x, at.y - 170*t*z, (13 + j%3*4)*z, Math.sin(t*Math.PI)*alpha, .13*elapsed + j);
@@ -232,9 +232,9 @@ export class CaodazhuangVisuals {
         const t = f / POP_FRAMES;
         this.place(this.front, ART.glow, x, y, 155*z, .67*(1-t));
         if (f < 4) this.place(this.front, ART.blast, x, y, z*[85,145,155,160][f], [.98,1,.63,.19][f], -.12+.07*f);
-        if (f < 6) this.place(this.front, ART.ring, x, y, (50+f*22)*z, (1-t)*.86);
-        for (let i = 0; i < 8; i++) {
-            const theta = i*Math.PI/4 + .34 + f*.07, dist = z*(31 + 58*(1-(1-t)**2))*(i%2 ? .79 : 1.1);
+        if (!pop.major && f < 6) this.place(this.front, ART.ring, x, y, (50+f*22)*z, (1-t)*.86);
+        for (let i = 0; i < 4; i++) {
+            const theta = i*Math.PI/2 + .34 + f*.07, dist = z*(31 + 58*(1-(1-t)**2))*(i%2 ? .79 : 1.1);
             this.place(this.front, i%2 ? ART.star : ART.glint, x + dist*Math.cos(theta), y + dist*Math.sin(theta) + t*t*13*z,
                 z*(i%2 ? 19 : 29)*(1-.5*t), 1-t, theta + t*.2);
         }

@@ -217,7 +217,7 @@ test('winning or losing cannot award cards or advance the shop roll', () => {
     }
     applyCommand(s, { type: 'NIGHT' });
     finishNight(s, 0);
-    assert.equal(s.phase, 'GAME_OVER');
+    assert.equal(s.phase, 'DAY');
     assert.deepEqual(s.heroCards, before);
     validateState(s);
 });
@@ -279,7 +279,7 @@ test('a retired pre-card payload cannot be written as a current village in eithe
     assert.throws(() => fixture(s), /存档缺少当前版本的村庄数据/);
 });
 
-test('failed or abandoned battles never grant a card or age a hero', () => {
+test('failed defense ages heroes without granting cards, abandonment does neither', () => {
     const s = createGame(12);
     applyCommand(s, starter);
     applyCommand(s, combine);
@@ -292,7 +292,53 @@ test('failed or abandoned battles never grant a card or age a hero', () => {
     const lost = structuredClone(game.state);
     applyCommand(lost, { type: 'NIGHT' });
     finishNight(lost, 0);
-    assert.equal(lost.phase, 'GAME_OVER');
+    assert.equal(lost.phase, 'DAY');
+    assert.equal(lost.defeats, 1);
+    for (const life of Object.values(before.living)) { life.lived++; life.years--; }
     assert.deepEqual(lost.heroCards, before);
     validateState(lost);
+});
+
+test('the first synthesis develops one photo fragment only after saving and never on draw or load', () => {
+    const { game, open, block } = fixture(createGame(42));
+    game.command(starter);
+    assert.equal(game.takePhotoHero(), undefined);
+    block(true);
+    game.command(combine);
+    assert(game.saves.pending);
+    assert.equal(game.takePhotoHero(), undefined);
+    block(false);
+    game.retry();
+    assert.equal(game.takePhotoHero(), id);
+    assert.equal(game.takePhotoHero(), undefined);
+    assert.equal(open().takePhotoHero(), undefined);
+    const next = open();
+    assert(heroInfoUnlocked(next.state, id));
+    assert(!heroEffectsUnlocked(next.state, id));
+    next.command(combine);
+    assert.equal(next.takePhotoHero(), undefined);
+});
+
+test('the album tracks each hero, not star upgrades or another generation, and clears on a new village', () => {
+    const s = createGame(42);
+    applyCommand(s, starter);
+    const { HERO_CARD_ROSTER } = read('config/HeroCardConfig');
+    for (const { actorId } of HERO_CARD_ROSTER) s.heroCards.cards[actorId] = 12;
+    const { game, open } = fixture(s);
+    for (const { actorId } of HERO_CARD_ROSTER) {
+        game.command({ ...combine, id: actorId });
+        assert.equal(game.takePhotoHero(), actorId);
+        game.command({ ...combine, id: actorId, stars: 1, generation: 1 });
+        assert.equal(game.takePhotoHero(), undefined);
+    }
+    const old = open().state;
+    assert(HERO_CARD_ROSTER.every(hero => heroInfoUnlocked(old, hero.actorId)));
+    delete old.heroCards.living[id];
+    assert(heroInfoUnlocked(old, id));
+    const again = fixture(old).game;
+    again.command({ ...combine, generation: 1 });
+    assert.equal(again.state.heroCards.generations[id], 2);
+    assert.equal(again.takePhotoHero(), undefined);
+    again.newVillage();
+    assert(!HERO_CARD_ROSTER.some(hero => heroInfoUnlocked(again.state, hero.actorId)));
 });

@@ -1,6 +1,7 @@
 import { SIBEIER } from "../config/SibeierHeroConfig";
 import { SibeierSortie, type SibeierHit, type SibeierCopy } from "./SibeierSortie";
-import { PAGER } from "../config/ShopConfig";
+import { tacticClock, type ExtraCast } from "./Tactics";
+import { PAGER, REWIND, PERMIT } from "../config/ShopConfig";
 import { Airdrop } from "./Airdrop";
 import { isAirdropRule } from "../config/AirdropConfig";
 import { SPECIAL } from "../config/SpecialNightConfig";
@@ -39,7 +40,7 @@ import { ErnanSortie, ernanDamage, spiced, type ErnanHit } from "./ErnanSortie";
 import { HERO_BALANCE, ZHAO } from "../config/ZhaoHeroConfig";
 import { appearanceSeed, APPEARANCE_DOMAIN, BATTLE_LIGHTING, waveCopter } from "./EnemySeed";
 import { BAMBOO_PIERCE, PEA_BURST, POPCORN, STARFRUIT_WHEEL, COMBAT, EXPANDED_DEFENSE, expandedOrdinaryHealth, FIXED_NIGHT, isDenseWave, REINFORCED_NIGHT, HERO_PRESSURE, heroCombatMode, heroPressureAction, heroPressureScales, straightHeroEffects, type HeroCombatMode, usesFixedNightStats, usesHeroPressure, usesSlowSiege, usesSustainedCombat, usesWallApproach, slowSiegeHealth, sustainedCombatHealth, wallApproachHealth, WAVE, WAVE_RHYTHM, HIGH_HEALTH_NIGHT_SCALE, DOUBLE_HEALTH_NIGHT_SCALE, INCREASED_HEALTH_NIGHT_SCALE } from "../config/DefenseConfig";
-import { BUTTON_RABBIT_KIND, ENDLESS_ENEMY_HEALTH, endlessEnemyMaxHp, FIXED_ENEMY_MOTION, FLOATFACE_BOSS, HEAVY_ORDINARY, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, QUICK_ENEMY_SPEED, REDUCED_ENEMY_MOVEMENT, BAMBOO_COPTER, SNAIL_TAUNT, STUMP_BOSS, TRACTOR_BOSS } from "../config/EnemyConfig";
+import { GOUBULI, BUTTON_RABBIT_KIND, ENDLESS_ENEMY_HEALTH, endlessEnemyMaxHp, FIXED_ENEMY_MOTION, FLOATFACE_BOSS, HEAVY_ORDINARY, LIZARD_CHARGE, NANLOU_BOSS, PRINCESS_BOSS, QUICK_ENEMY_SPEED, REDUCED_ENEMY_MOVEMENT, BAMBOO_COPTER, SNAIL_TAUNT, STUMP_BOSS, TRACTOR_BOSS } from "../config/EnemyConfig";
 import { NanlouToss, type NanlouBossState } from "./NanlouToss";
 import { PrincessCharm, type PrincessCast } from "./PrincessCharm";
 import { StumpMud, type StumpCast } from "./StumpMud";
@@ -49,7 +50,7 @@ import { NIGHT_PACE, PERCENT_COMBAT_RULES_V1, nightPace, usesPercentCombat } fro
 import { PATROL } from "../config/PatrolConfig";
 import { HERO, HERO_UNIFIED_WALK, SONGLEI } from "../config/HeroConfig";
 import { HERO_SKILLS, isHeroSkillRules, songleiChainChance, type HeroSkillClock } from "../config/HeroSkillConfig";
-import { CARD_ERBAI_INTERVAL, HERO_FIELD, HERO_SKILL_TACTICS, HERO_TEAM, REBALANCED_ERBAI_INTERVAL, continuousHeroField, tacticalHeroField } from "../config/HeroTeamConfig";
+import { CARD_ERBAI_INTERVAL, HERO_FIELD, HERO_SKILL_TACTICS, HERO_TEAM, REBALANCED_ERBAI_INTERVAL, continuousHeroField, tacticalHeroField, usesTeamForecasts } from "../config/HeroTeamConfig";
 import { DELIVERY_EXPRESS, DELIVERY_GATE_ENTRY, DELIVERY_HERO, DELIVERY_PATROL_HUNT } from "../config/DeliveryHeroConfig";
 import { towerStats } from "./TowerStats";
 import { CARD_BATTLE_BALANCE, BATTLE_BALANCE, balanceAtNight } from "../config/BattleBalanceConfig";
@@ -70,7 +71,12 @@ import { Patrol, PatrolTarget, type PatrolCollision } from "./Patrol";
 import { HeroSortie, heroStrikeDamage, HeroHit, HeroTarget, paralyzed, type ZhizhuoWhirlEvent } from "./HeroSortie";
 import { zhaoAirborne, zhaoReturnProgress, zhaoDamage, type ZhaoEvent, DeliverySortie, deliveryDamage, deliveryEnemySlow, DeliveryEvent } from "./DeliverySortie";
 import type { DailyTaskCombat } from "./DailyTaskCombat";
+/** 飞行物脱离敌人后独立结算。记录出手位置，投手死亡或被抓不改变已发射的包子。 */
+export interface BunFlight {
+    x: number; y: number; start: number; land: number; index: number;
+}
 export interface Enemy {
+    steamer?: { fired: number; elapsed?: number; launched?: boolean; holdUntil?: number };
     seq: number;
     kind: EnemyKind;
     appearanceSeed: number;
@@ -80,6 +86,8 @@ export interface Enemy {
     roadVersion?: RoadVersion;
     /** 累计实际二维路程；出生横向偏移不计，减速会同步放慢步态，不进入业务存档。 */
     walkDistance: number;
+    /** 本场倒带路线，起止步为半开区间。保存实际起点，预判和移动都不累积浮点误差。 */
+    rewind?: { start: number; end: number; origin: number; to: number };
     /** 冲锋只在本次出场尝试一次，时间点由战斗重演生成。 */
     lizardCharge?: { start: number; dash: number; end: number } | "spent";
     nanlou?: NanlouBossState;
@@ -178,6 +186,7 @@ function bambooPath(from: RoadPoint, center: RoadPoint, target: Enemy, candidate
 }
 /** 只读表现事件：快照不参与伤害、索敌或存档；每步由 GameSession 收集。 */
 export type CombatFeedback = LaotanerHit | { type: "shot"; shot: Shot; target: number; hurt: Enemy[]; slowed?: number[] } |
+    { type: "bunGate"; index: number; blocked: boolean; shielded?: true; tick: number; x: number; y: number } |
     { type: "gate"; enemy: Enemy; blocked: boolean; shielded?: true; tick: number; x: number; y: number } |
     { type: "blast"; at: RoadPoint; hurt: Enemy[]; tick: number } |
     { type: "bowling"; hurt: Enemy[] } |
@@ -190,17 +199,61 @@ export type CombatFeedback = LaotanerHit | { type: "shot"; shot: Shot; target: n
     DeliveryEvent | ZhaoEvent | ErnanHit | ZhaiyiHit | ZhaiyiAura | ErbaiHit | ErbaiSwing | XuchaoHit | LonglongHit | ZhouboHit | ZhouboBurn | MingboHit | MengzhaoyiHit | HandaHit | MaguochengHit | CaodazhuangHit | SibeierHit |
     ({ type: "patrol"; tick: number } & PatrolCollision);
 export class BattleSimulation {
+    readonly buns: BunFlight[] = [];
     readonly base: GameState;
     readonly airdrop?: Airdrop;
     /** 所有战斗道具共用一次释放机会，只有效果真正启动才占用；重开会重建战斗。 */
     private usedItem = false;
+    /** 点竹匾只允许挑选第二招。成功施放后才记使用时刻，重开时由新战斗清空。 */
+    private permitArmed = false;
+    private permitAt?: number;
+    get permitPending() { return this.permitArmed && this.bellTicks > 0 && !this.outcome; }
+    get permitAge() {
+        if (this.permitAt !== undefined && !this.outcome) return (this.tick - this.permitAt) * RULE.step / this.normalPace;
+    }
+    private rewindAt?: number;
+    get rewindAge() {
+        return this.rewindAt === undefined ? 0 : (this.tick - this.rewindAt) * RULE.step / this.normalPace;
+    }
+    get rewindPhase() {
+        if (this.rewindAt === undefined || this.outcome) return;
+        const age = this.rewindAge;
+        if (age < REWIND.windup) return "windup";
+        if (age < REWIND.windup + REWIND.reverse) return "reverse";
+        if (age < REWIND.windup + REWIND.reverse + REWIND.release) return "release";
+    }
     get battleItemUsed() { return this.usedItem; }
+    private canRewind(e: Enemy) {
+        return e.hp > 0 && e.progress > 0 && e.crossTicks === undefined && !e.maguochengHeld && !e.zhaoLift;
+    }
     get battleItemReady() {
+        if (this.outcome || this.usedItem) return false;
         const item = this.base.night!.battleItem;
-        return !this.outcome && !this.usedItem && item?.id === PAGER.id && !!this.airdrop && !this.airdrop.busy(this.tick);
+        if (item?.id === PERMIT.id) return !this.permitArmed && this.bellTicks > 0 && this.tactics.length > 1;
+        if (item?.id === REWIND.id) return this.enemies.some(e => this.canRewind(e));
+        return item?.id === PAGER.id && !!this.airdrop && !this.airdrop.busy(this.tick);
     }
     useBattleItem() {
-        if (!this.battleItemReady || !this.airdrop!.callPager(this.tick)) return false;
+        if (!this.battleItemReady) return false;
+        const id = this.base.night!.battleItem!.id;
+        if (id === PERMIT.id) {
+            this.permitArmed = true;
+            return true;
+        }
+        if (id === REWIND.id) {
+            this.rewindAt = this.tick;
+            const hz = this.normalPace / RULE.step;
+            const start = this.tick + Math.ceil(REWIND.windup * hz);
+            const end = start + Math.round(REWIND.reverse * hz);
+            // 点按时一次锁定本批目标。倒带只改路线进度，不回滚怪物状态或战斗时钟。
+            for (const e of this.enemies) {
+                if (!this.canRewind(e)) continue;
+                const ratio = e.giant || ENEMIES[e.kind].boss ? REWIND.boss : REWIND.ordinary;
+                const to = Math.max(0, e.progress - this.road.length * ratio);
+                e.rewind = { start, end, origin: e.progress, to };
+                if (e.lizardCharge) e.lizardCharge = "spent";
+            }
+        } else if (!this.airdrop!.callPager(this.tick)) return false;
         this.usedItem = true;
         return true;
     }
@@ -210,6 +263,7 @@ export class BattleSimulation {
     readonly tacticNumbers: ReturnType<typeof tacticEffects>;
     /** 当前或最近一次发动的战技，供效果退场动画继续读取。 */
     tactic?: TacticDefinition;
+    extraCast?: ExtraCast;
     enemies: Enemy[] = [];
     shots: Shot[] = [];
     /** 本场守夜是否已有防塔开火，供首夜提示使用，不随弹道表现的清理重置。 */
@@ -337,7 +391,7 @@ export class BattleSimulation {
             : 100;
         this.patrol = state.night.patrolSkillStars !== 0 ? new Patrol(this.base, this.road) : null;
         const night = state.night, team = night.heroTeamRules === HERO_TEAM.rules ? night.activeHeroes : undefined;
-        const coordinated = night.heroDecisionRules === HERO_FIELD.decisionRules || night.heroDecisionRules === HERO_FIELD.initialDecisionRules;
+        const coordinated = usesTeamForecasts(night.heroDecisionRules) || night.heroDecisionRules === HERO_FIELD.initialDecisionRules;
         if (night.heroDecisionRules !== undefined && (!coordinated || !(night.activeHero || team?.length) ||
             night.heroFieldRules !== HERO_FIELD.skillTacticsRules || night.heroMovementRules !== HERO_UNIFIED_WALK ||
             night.heroRepositionRules !== HERO_FIELD.repositionRules)) throw new Error("本场英雄协同决策快照无效");
@@ -556,15 +610,20 @@ export class BattleSimulation {
         if (id === ERNAN.actorId) return this.ernan?.ready === true;
         return this.meleeHero(id)?.ready === true;
     }
+    /** 失败战报计入已经登场和待入场的增援，含首领召出的敌人。 */
+    get totalEnemies() { return this.seq + this.pendingCount; }
     get pendingCount() { return this.base.wave!.entries.length - this.cursor + this.queued.length + (this.nanlouToss?.flights.length ?? 0); }
     get tacticCooldownTicks() { return this.tactics.length ? this.cooldownFor(this.tactics[0].id) : 0; }
     get canCastTactic() { return this.tactics.length > 0 && this.canCast(this.tactics[0].id); }
-    get mindLocked() { return !this.outcome && this.bellTicks > 0 && this.tactic?.effect === "MIND_LOCK"; }
+    get mindLocked() { return !this.outcome && !!tacticClock(this, "MIND_LOCK")?.bellTicks; }
     /** 入群横幅固定显示施放时的人数。常驻状态只显示还活着的成员。 */
     get groupJoined() { return this.group?.members.length; }
     get groupSize() { return this.group ? this.group.members.reduce((n, e) => n + Number(e.hp > 0), 0) : 0; }
     get groupAge() {
-        if (this.group && this.tactic) return (this.tactic.ticks - this.bellTicks) * RULE.step / this.normalPace;
+        if (this.group) {
+            const clock = tacticClock(this, "DAMAGE_SHARE")!;
+            return (clock.tactic!.ticks - clock.bellTicks) * RULE.step / this.normalPace;
+        }
     }
     get wavePoisoned() { return this.poison !== null; }
     isPoisoned(seq: number) { return !this.outcome && !!this.poison?.targets.has(seq); }
@@ -574,14 +633,15 @@ export class BattleSimulation {
     cooldownFor(id: string) { return Math.max(0, (this.personal.get(id)?.readyAt ?? 0) - this.tick); }
     canCast(id: string) {
         const tactic = this.tactics.find(t => t.id === id);
-        if (!tactic || this.outcome || this.bellTicks > 0 || this.usesLeftFor(tactic) === 0 || this.cooldownFor(id) > 0) return false;
+        if (!tactic || this.outcome || this.usesLeftFor(tactic) === 0 || this.cooldownFor(id) > 0) return false;
+        if (this.bellTicks > 0 && (!this.permitPending || this.tactic?.id === id)) return false;
         if (tactic.effect !== "DAMAGE_SHARE") return true;
         let eligible = 0;
         for (const e of this.enemies) if (this.canHitEnemy(e) && ++eligible >= GROUP_CHAT.minReady) return true;
         return false;
     }
     /** 与扣血判定共用：最后一个有效步保护该步全部触门者，步末才减时。 */
-    get gateProtected() { return !this.outcome && this.bellTicks > 0 && this.tactic?.effect === "GATE_INVULNERABLE"; }
+    get gateProtected() { return !this.outcome && !!tacticClock(this, "GATE_INVULNERABLE")?.bellTicks; }
     /** 画面读取上个已处理的战斗步。胜利结算和修门仍使用真实耐久。 */
     get effectiveGate() { return Math.max(0, this.gateAt(this.tick - 1)); }
     private gateAt(tick: number) {
@@ -591,13 +651,21 @@ export class BattleSimulation {
         if (!id || !this.canCast(id)) return false;
         const tactic = this.tactics.find(t => t.id === id)!;
         if (tactic.effect === "TIMED_BLAST" && (!at || !this.road.onBattleRoad(at))) return false;
-        this.tactic = tactic;
+        // 人数、冷却、次数和落点均有效后才扣本次机会。老坛儿用实际道路长度确定时长。
+        const bellTicks = tactic.effect === "LAOTANER_CHARGE" ? laotanerChargeTicks(this.road.length, this.normalPace) : tactic.ticks;
+        if (this.permitPending) {
+            this.extraCast = { tactic, bellTicks };
+            this.permitArmed = false;
+            this.usedItem = true;
+            this.permitAt = this.tick;
+        } else {
+            this.tactic = tactic;
+            this.bellTicks = bellTicks;
+        }
         this.personal.set(id, { uses: (this.personal.get(id)?.uses ?? 0) + 1, readyAt: this.tick + tacticCooldownTicks(tactic, this.normalPace) });
-        this.bellTicks = tactic.ticks;
-        if (this.tactic?.effect === "TIMED_BLAST") this.blastAt = { ...at! };
+        if (tactic.effect === "TIMED_BLAST") this.blastAt = { ...at! };
         if (tactic.effect === "LAOTANER_CHARGE") {
             this.laotaner = new LaotanerCharge(this.road, this.tick, this.normalPace);
-            this.bellTicks = laotanerChargeTicks(this.road.length, this.normalPace);
         }
         if (tactic.effect === "DAMAGE_SHARE") {
             const pool = this.enemies.filter(e => this.canHitEnemy(e));
@@ -711,7 +779,8 @@ export class BattleSimulation {
         if (!extra) return;
         poison.extraSeconds += extra;
         for (const timer of poison.targets.values()) timer.lastTick += extra * intervalTicks;
-        if (this.tactic?.effect === "DRAGON_POISON" && this.bellTicks > 0) this.bellTicks += extra * intervalTicks;
+        const clock = tacticClock(this, "DRAGON_POISON");
+        if (clock?.bellTicks) clock.bellTicks += extra * intervalTicks;
     }
     private detonate(at: RoadPoint) {
         const hurt: Enemy[] = [];
@@ -728,7 +797,7 @@ export class BattleSimulation {
     }
 
     private scheduledTacticDamage(threats: Iterable<FieldThreat>) {
-        const impacts: FieldImpact[] = [], blastTick = this.tick + this.bellTicks - 1;
+        const impacts: FieldImpact[] = [], blastTick = this.tick + (this.blastAt ? tacticClock(this, "TIMED_BLAST")!.bellTicks : 0) - 1;
         for (const threat of threats) {
             const enemy = threat.target.enemy, boss = ENEMIES[enemy.kind].boss;
             const deadline = Math.min(threat.gateTick, (threat.exitTick ?? Infinity) - 1);
@@ -753,7 +822,8 @@ export class BattleSimulation {
 
     private towerChargeSpeed(at: RoadPoint, tick: number) {
         let speed = 1;
-        if (tick < this.tick + this.bellTicks && this.tactic?.effect === "ATTACK_SPEED") speed *= this.tactic.multiplier;
+        const boost = tacticClock(this, "ATTACK_SPEED");
+        if (boost?.tactic?.effect === "ATTACK_SPEED" && tick < this.tick + boost.bellTicks) speed *= boost.tactic.multiplier;
         if (this.enemies.some(enemy => enemyDisruptsTower(enemy, at)))
             speed *= this.rebalanced ? BATTLE_BALANCE.wave.disruptRate : RULE.disruptSpeed;
         return speed;
@@ -882,13 +952,13 @@ export class BattleSimulation {
     }
     private spawn(kind: EnemyKind, progress: number, seed: number, fixedLane?: number, generation?: number, copter?: true) {
         const rabbit = kind === BUTTON_RABBIT_KIND;
-        const statKind = rabbit ? NANLOU_BOSS.fastestOrdinary : kind;
+        const statKind = rabbit ? NANLOU_BOSS.fastestOrdinary : kind === GOUBULI.kind ? GOUBULI.base : kind;
         const nanlou = kind === NANLOU_BOSS.kind ? this.nanlouToss : undefined;
         const princess = kind === PRINCESS_BOSS.kind ? this.princessCharm : undefined;
         const stump = kind === STUMP_BOSS.kind ? this.stumpMud : undefined;
         const face = kind === FLOATFACE_BOSS.kind ? this.floatfaceShift : undefined;
         const tractor = kind === TRACTOR_BOSS.kind ? this.tractorRumble : undefined;
-        const data = ENEMIES[kind], { affix, ordinaryHealthPercent, rhythm } = this.base.wave!;
+        const data = ENEMIES[kind === GOUBULI.kind ? GOUBULI.base : kind], { affix, ordinaryHealthPercent, rhythm } = this.base.wave!;
         const healthScale = data.boss ? 1 : ordinaryHealthPercent / 100;
         const difficulty = this.waveDifficulty;
         const power = difficulty ? (data.boss ? difficulty.bossHealth : difficulty.health) : this.olderEnemyPower;
@@ -900,7 +970,7 @@ export class BattleSimulation {
         const patrolHealth = !current && (this.patrol?.spin || this.patrol?.rapid) && !data.boss && day >= pressure.from
             ? 1 + pressure.start + (pressure.maximum - pressure.start) * Math.min(1, (day - pressure.from) / (pressure.full - pressure.from))
             : 1;
-        const baseHp = this.fixedPace && !data.boss ? data.hp * (kind === "enemy_raider" ? FIXED_NIGHT.raiderHealth : FIXED_NIGHT.otherOrdinaryHealth) : data.hp;
+        const baseHp = this.fixedPace && !data.boss ? data.hp * (statKind === GOUBULI.base ? FIXED_NIGHT.raiderHealth : FIXED_NIGHT.otherOrdinaryHealth) : data.hp;
         const baseSpeed = this.fixedPace ? data.speed * FIXED_NIGHT.enemySpeed : data.speed;
         const heroPressure = !current && (this.base.night!.activeHero !== undefined || this.base.night!.activeHeroes?.length || this.hero) &&
             !data.boss ? 1 + HERO.ordinaryHealthBonus : 1;
@@ -920,7 +990,7 @@ export class BattleSimulation {
         const stagedHealth = current && this.base.night!.enemyHealthGrowth === ENDLESS_ENEMY_HEALTH.rule;
         const scaledHp = stagedHealth ? endlessEnemyMaxHp(statKind, day, affixHealth, nanlou ? NANLOU_BOSS.debutHp : undefined) : balance ? Math.max(1, Math.round(sustainedHp * balanceAtNight(day,
             data.boss ? balance.bossHealth : balance.ordinaryHealth))) : increased ? doubleHp * INCREASED_HEALTH_NIGHT_SCALE : doubleHp;
-        const maxHp = rabbit ? Math.max(1, Math.round(scaledHp * NANLOU_BOSS.rabbitHealthRatio)) : scaledHp;
+        const maxHp = kind === GOUBULI.kind ? Math.max(1, Math.round(scaledHp * GOUBULI.hp)) : rabbit ? Math.max(1, Math.round(scaledHp * NANLOU_BOSS.rabbitHealthRatio)) : scaledHp;
 
         const seq = this.seq++;
         const roadLane = fixedLane ?? (this.entranceRandom ? this.entranceRandom.next() / STRAIGHT_ROAD.seedSpan - .5
@@ -935,7 +1005,8 @@ export class BattleSimulation {
             tractor ? TRACTOR_BOSS.walkSpeed / this.normalPace :
             this.base.night!.enemyMovementRules === REDUCED_ENEMY_MOVEMENT.rule ? speed * REDUCED_ENEMY_MOVEMENT.speedScale : speed;
         this.enemies.push({ seq, kind, appearanceSeed: seed, progress, roadLane, roadVersion: this.base.night!.roadVersion,
-            walkDistance: 0, hp: maxHp, maxHp, speed: spawnSpeed, slow: 0, slowTicks: 0, born: this.tick, summoned: 0 });
+            walkDistance: 0, hp: maxHp, maxHp, speed: kind === GOUBULI.kind ? spawnSpeed * GOUBULI.speed : spawnSpeed, slow: 0, slowTicks: 0, born: this.tick, summoned: 0 });
+        if (kind === GOUBULI.kind) this.enemies[this.enemies.length - 1].steamer = { fired: 0 };
         if (copter) this.enemies[this.enemies.length - 1].copter = "air";
         if (this.special) this.special.enter(this.enemies[this.enemies.length - 1], this.road.length, generation);
         if (nanlou) this.enemies[this.enemies.length - 1].nanlou = nanlou.bossAt(this.tick);
@@ -946,6 +1017,37 @@ export class BattleSimulation {
         if (rabbit) this.enemies[this.enemies.length - 1].rabbitLandingThrough = this.tick + this.nanlouToss!.settle;
         if (this.zhao?.returnToSpawn) this.enemies[this.enemies.length - 1].spawnProgress = progress;
         if (this.poison) this.infect(seq);
+    }
+    /** 每次停步由路程触发一次。控制暂停动作，抓举或回退打断蓄力，已离手的弹药不归还。 */
+    private tossBun(e: Enemy, stopped: boolean) {
+        const state = e.steamer!;
+        if (e.rewind || e.maguochengHeld || e.zhaoLift) {
+            delete state.elapsed;
+            delete state.launched;
+            delete state.holdUntil;
+            return false;
+        }
+        const target = GOUBULI.targets[state.fired];
+        if (state.elapsed === undefined) {
+            if (!target || e.progress < this.road.length * target.progress || stopped) return false;
+            state.elapsed = 0;
+        }
+        const hz = this.normalPace / RULE.step;
+        const release = Math.round(GOUBULI.windup * hz);
+        const resume = release + Math.round(GOUBULI.recovery * hz);
+        if (!stopped) state.elapsed++;
+        const elapsed = state.elapsed;
+        if (elapsed === release && !state.launched) {
+            state.launched = true;
+            this.buns.push({ ...enemyPoint(e), start: this.tick, land: this.tick + Math.round(GOUBULI.flight * hz), index: state.fired++ });
+        }
+        state.holdUntil = this.tick + Math.max(0, resume - elapsed);
+        if (elapsed >= release + Math.ceil(GOUBULI.close * hz)) {
+            delete state.elapsed;
+            delete state.launched;
+            delete state.holdUntil;
+        }
+        return elapsed < resume;
     }
     step(realSeconds = RULE.step / this.normalPace) {
         if (this.outcome)
@@ -1004,6 +1106,8 @@ export class BattleSimulation {
             this.delivery?.needsTargets || this.zhao?.needsTargets || this.ernan || this.zhaiyi || this.erbai;
         const danceSlow = this.dance?.at(this.tick).enemySlow ?? 0;
         for (const e of this.enemies) {
+            // 抓举接管位置后永久退出本次倒带，落地时不能跳回旧轨迹。
+            if (e.rewind && (this.tick >= e.rewind.end || e.maguochengHeld || e.zhaoLift)) delete e.rewind;
             let returned = false;
             if (e.zhaoLift && !zhaoAirborne(e, this.tick)) {
                 const { damage, route } = e.zhaoLift;
@@ -1024,7 +1128,7 @@ export class BattleSimulation {
             const stopped = returned || frozen || paralyzed(e, this.tick) || maguochengStopped(e, this.tick) || zhaoAirborne(e, this.tick);
             let chargeSpeed = 1;
             const falling = typeof e.copter === "object";
-            if (!falling && this.lizardChargeTicks && e.kind === LIZARD_CHARGE.kind && e.hp > 0) {
+            if (!e.rewind && !falling && this.lizardChargeTicks && e.kind === LIZARD_CHARGE.kind && e.hp > 0) {
                 if (!e.lizardCharge && !stopped && e.progress >= this.road.length * (bowling ? SPECIAL.bowling.start : LIZARD_CHARGE.startFraction)) {
                     const dash = this.tick + this.lizardChargeTicks.windup;
                     e.lizardCharge = { start: this.tick, dash, end: dash + this.lizardChargeTicks.dash };
@@ -1035,6 +1139,7 @@ export class BattleSimulation {
                     else chargeSpeed = this.tick < charge.dash ? 0 : LIZARD_CHARGE.dashSpeedScale;
                 }
             }
+            const tossing = e.steamer && e.hp > 0 && this.tossBun(e, stopped);
             const throwing = e.nanlou && e.hp > 0 && this.nanlouToss!.step(e, this.tick, stopped, this.enemies);
             // 双王的魅惑和传送错开起手，不能串联锁住同一批英雄。
             const kissing = e.princess && e.hp > 0 && charm!.step(e, this.tick, stopped ||
@@ -1045,12 +1150,16 @@ export class BattleSimulation {
                     this.enemies.some(other => other.princess?.elapsed !== undefined)), director, active, this.mengzhaoyi?.totem?.at);
             const rumbling = e.tractor && e.hp > 0 && this.tractorRumble!.step(e, this.tick, stopped, this.gate,
                 this.gateProtected || this.testGateInvulnerable);
-            if (e.crossTicks !== undefined && !stopped) special!.cross(e);
-            else if (!falling && !stopped && !throwing && !kissing && !muddying && !shifting && !rumbling && this.tick >= (e.rabbitLandingThrough ?? this.tick))
+            if (e.rewind) {
+                const { start, end, origin, to } = e.rewind;
+                if (this.tick >= start) e.progress = this.tick + 1 === end ? to :
+                    origin + (to - origin) * (this.tick - start + 1) / (end - start);
+            } else if (e.crossTicks !== undefined && !stopped) special!.cross(e);
+            else if (!falling && !stopped && !tossing && !throwing && !kissing && !muddying && !shifting && !rumbling && this.tick >= (e.rabbitLandingThrough ?? this.tick))
                 e.progress += e.speed * chargeSpeed * (special?.rushing ? SPECIAL.hold.rush : 1) * RULE.step * (1 - Math.max(e.slowTicks > 0 ? e.slow : 0,
                     deliveryEnemySlow(e, this.tick), danceSlow, this.mengzhaoyi?.slowAt(e, before, this.tick) ?? 0));
             const after = enemyPoint(e);
-            e.walkDistance += Math.hypot(after.x - before.x, after.y - before.y);
+            e.walkDistance += (e.rewind ? -1 : 1) * Math.hypot(after.x - before.x, after.y - before.y);
             if (!this.canHitEnemy(e)) continue;
             if (this.patrol && !this.patrol.rapid) patrolTargets.push({ enemy: e, fromY: before.y, at: after });
             if (needsHeroTargets) heroTargets.push({ enemy: e, at: after });
@@ -1068,7 +1177,10 @@ export class BattleSimulation {
         if (landing) this.feedback.push({ type: "patrolLanding", tick: this.tick, ...landing });
         if (this.laotaner) {
             this.feedback.push(...this.laotaner.advance(this.tick, traces));
-            if (this.laotaner.finished) { this.laotaner = null; this.bellTicks = 0; }
+            if (this.laotaner.finished) {
+                this.laotaner = null;
+                tacticClock(this, "LAOTANER_CHARGE")!.bellTicks = 0;
+            }
         }
         const coverage = (target: HeroTarget) => this.road.pads.reduce((count, pad, i) => {
             const tower = this.base.towers[i];
@@ -1094,14 +1206,15 @@ export class BattleSimulation {
                 coldZone: frost?.kind === "slow" ? { ...frost, radius: MENGZHAOYI_TOTEM.radius,
                     strength: enemy => ENEMIES[enemy.kind].boss ? MENGZHAOYI_TOTEM.slow.boss : MENGZHAOYI_TOTEM.slow.ordinary } : undefined,
                 special: director.coordinated ? special : undefined,
-                thawAt: (director.coordinated ? this.mindLocked : frozen) ? this.tick + this.bellTicks : this.tick,
-                protectedThrough: this.testGateInvulnerable ? Infinity : this.gateProtected ? this.tick + this.bellTicks - 1 : -Infinity,
+                thawAt: director.coordinated ? this.tick + (tacticClock(this, "MIND_LOCK")?.bellTicks ?? 0) :
+                    frozen ? this.tick + this.bellTicks : this.tick,
+                protectedThrough: this.testGateInvulnerable ? Infinity : this.gateProtected ? this.tick + tacticClock(this, "GATE_INVULNERABLE")!.bellTicks - 1 : -Infinity,
                 gateDamage: ({ enemy }) => this.gateImpact(enemy), towerCoverage: coverage,
                 ...(director.skillTactics ? {
                     towerHits: (threat: FieldThreat, from: number, through: number) => this.towerOpportunities(threat, from, through),
                     playerImpacts: (threats: Iterable<FieldThreat>) => this.scheduledTacticDamage(threats),
                     playerChanged: this.feedback.some(event => event.type === "patrol" || event.type === "zhaoFall" || event.type === "mengzhaoyiHit" || event.type === "laotanerHit"),
-                    tacticStamp: `${this.bellTicks > 0 ? this.tactic?.id : ""}${charm || face ? "/" + active.filter(held).join(",") : ""}`,
+                    tacticStamp: `${this.bellTicks > 0 ? this.tactic?.id : ""}${this.extraCast?.bellTicks ? "+" + this.extraCast.tactic.id : ""}${charm || face ? "/" + active.filter(held).join(",") : ""}`,
                 } : {}) });
         }
         const orderFor = (id: HeroChoice) => scheduler instanceof HeroScheduler
@@ -1166,7 +1279,7 @@ export class BattleSimulation {
         if (maguochengHit) this.feedback.push(maguochengHit);
         if (this.sibeier?.copy) this.feedback.push(...this.sibeier.advanceCopy(this.tick, heroTargets, director!));
         // 读引爆这一战斗步的真实足点；同一步内先结算爆炸，再处理仍活着的触门敌人。
-        if (this.blastAt && this.bellTicks === 1) this.detonate(this.blastAt);
+        if (this.blastAt && tacticClock(this, "TIMED_BLAST")!.bellTicks === 1) this.detonate(this.blastAt);
         let poisonedKills = this.tickPoison();
         this.pulseStarfruitWheels();
         this.burstPopcorn();
@@ -1174,7 +1287,7 @@ export class BattleSimulation {
         for (const e of this.enemies) {
             if (e.hp <= 0 && this.poison?.targets.delete(e.seq)) poisonedKills++;
             if (e.copter === "air") this.knockDownCopter(e, this.tick + 1);
-            if (e.hp > 0 && typeof e.copter !== "object" && e.progress >= this.road.length && !paralyzed(e, this.tick) && !maguochengStopped(e, this.tick) && !zhaoAirborne(e, this.tick)) {
+            if (e.hp > 0 && !e.rewind && typeof e.copter !== "object" && e.progress >= this.road.length && !paralyzed(e, this.tick) && !maguochengStopped(e, this.tick) && !zhaoAirborne(e, this.tick)) {
                 const shielded = this.gateProtected, blocked = shielded || this.testGateInvulnerable, at = enemyPoint(e);
                 if (!blocked) this.gate -= this.gateImpact(e);
                 if (e.guide) special!.guideLeft();
@@ -1186,6 +1299,15 @@ export class BattleSimulation {
                 // 快照记录逻辑坐标及当步保护状态；追帧、到期和窗口重排不能改写旧反馈。
                 this.feedback.push({ type: "gate", enemy: { ...e }, blocked, ...(shielded ? { shielded: true } : {}), tick: this.tick, x: at.x, y: at.y });
             }
+        }
+        for (let i = this.buns.length - 1; i >= 0; --i) {
+            const bun = this.buns[i];
+            if (this.tick < bun.land) continue;
+            this.buns.splice(i, 1);
+            const shielded = this.gateProtected, blocked = shielded || this.testGateInvulnerable;
+            if (!blocked) this.gate -= GOUBULI.targets[bun.index].damage;
+            this.feedback.push({ type: "bunGate", index: bun.index, blocked, ...(shielded ? { shielded: true } : {}),
+                tick: this.tick, ...this.road.pointAt(this.road.length) });
         }
         this.enemies = this.enemies.filter(e => e.hp > 0);
         if (this.gateAt(this.tick) <= 0) {
@@ -1231,9 +1353,10 @@ export class BattleSimulation {
                 // 较早开火的炮塔可能已经击杀它，当前塔直接沿用自己的可命中候选。
                 if (rank > 0) candidates.unshift(candidates.splice(rank, 1)[0]);
             }
-            const targets = candidates.slice(0, this.bellTicks > 0 && this.tactic?.effect === "MULTI_TARGET" ? this.tactic.targets : 1);
-            const empowered = this.bellTicks > 0 && this.tactic?.effect === "ATTACK_DAMAGE";
-            const tacticDamage = this.bellTicks > 0 && this.tactic?.effect === "ATTACK_DAMAGE" ? this.tactic.multiplier : 1;
+            const split = tacticClock(this, "MULTI_TARGET"), rage = tacticClock(this, "ATTACK_DAMAGE");
+            const targets = candidates.slice(0, split?.bellTicks && split.tactic?.effect === "MULTI_TARGET" ? split.tactic.targets : 1);
+            const empowered = !!rage?.bellTicks;
+            const tacticDamage = empowered && rage.tactic?.effect === "ATTACK_DAMAGE" ? rage.tactic.multiplier : 1;
             if (tower.kind === "PEA") {
                 const roll = appearanceSeed(PEA_BURST.seedDomain, this.base.rng.world, this.base.run, this.base.day, i, this.tick);
                 const burst = roll % PEA_BURST.chanceScale < PEA_BURST.chance;
@@ -1295,7 +1418,7 @@ export class BattleSimulation {
             this.burstPopcorn();
         }
         // bellTicks 在步末递减。最后一步仍接收本步塔击，结完第十二轮才解除标记。
-        if (this.group && (this.bellTicks - 1) % this.group.interval === 0) {
+        if (this.group && (tacticClock(this, "DAMAGE_SHARE")!.bellTicks - 1) % this.group.interval === 0) {
             this.settleGroup(this.group.members);
             this.burstPopcorn();
         }
@@ -1315,15 +1438,25 @@ export class BattleSimulation {
         if (special?.id === "HOLD") {
             // 最后一步先结算撞门，尚存城门才算守住。撤退者不进入击杀与战利品。
             if (this.tick + 1 >= survivalTicks) this.outcome = "WIN";
-        } else if (!this.enemies.length && this.pendingCount === 0 && !this.patrol?.spin?.flying && !this.delivery?.flight &&
+        } else if (!this.enemies.length && !this.buns.length && this.pendingCount === 0 && !this.patrol?.spin?.flying && !this.delivery?.flight &&
             !this.zhao?.flight && !this.zhoubo?.ball && !this.handa?.flight && !this.floatfaceShift?.effect)
             this.outcome = "WIN";
         for (const e of this.enemies)
             if (existingSlow.has(e.seq) && !refreshed.has(e.seq) && e.slowTicks > 0)
                 e.slowTicks--;
-        if (this.bellTicks > 0)
-            this.bellTicks--;
-        if (this.group && (this.outcome || !this.bellTicks)) this.endGroup();
+        if (this.bellTicks > 0) this.bellTicks--;
+        if (this.extraCast?.bellTicks) this.extraCast.bellTicks--;
+        if (this.group && (this.outcome || !tacticClock(this, "DAMAGE_SHARE")!.bellTicks)) this.endGroup();
+        // 最后一步的群伤、毒伤续时均结清后才换槽，不能把接手的战技再减一步。
+        if (!this.bellTicks) {
+            this.permitArmed = false;
+            if (this.extraCast?.bellTicks) {
+                this.tactic = this.extraCast.tactic;
+                this.bellTicks = this.extraCast.bellTicks;
+                this.extraCast = undefined;
+            }
+        }
+        if (this.extraCast && !this.extraCast.bellTicks) this.extraCast = undefined;
         this.tasks?.observe(this.feedback);
         this.tick++;
         if (!this.outcome) this.airdrop?.advance(this.tick);
@@ -1331,6 +1464,7 @@ export class BattleSimulation {
 
     /** 调度预警和真实撞门共用扣血口径。 */
     private gateImpact(e: Enemy) {
+        if (e.kind === GOUBULI.kind) return GOUBULI.gate;
         if (e.kind === BUTTON_RABBIT_KIND) return FIXED_ENEMY_MOTION[NANLOU_BOSS.fastestOrdinary].gate;
         if (this.special?.id === "TWINS" && ENEMIES[e.kind].boss)
             return Math.ceil((e.nanlou ? NANLOU_BOSS.gate : FIXED_ENEMY_MOTION[e.kind].gate) * SPECIAL.twins.gate);

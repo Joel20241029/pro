@@ -117,5 +117,5 @@ test('loading, foreground confirmation, rewards and save-pending suppress hints;
     game.pause('CHOICE');assert.equal(actionHintsBlocked(game),false);assert(hint(game.state).people);
     game.dailyRationDate='2026-11-13';assert(actionHintsBlocked(game));game.dailyRationDate=null;
     store.inspect();store.prepare(game.state);assert(actionHintsBlocked(game));store.commit();assert.equal(actionHintsBlocked(game),false);
-    for(const phase of ['NIGHT','DAWN','GAME_OVER']) {game.state.phase=phase;assert(!Object.values(hint(game.state)).some(Boolean));}
+    for(const phase of ['NIGHT','DAWN']) {game.state.phase=phase;assert(!Object.values(hint(game.state)).some(Boolean));}
 });

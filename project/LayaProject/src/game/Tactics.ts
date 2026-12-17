@@ -1,8 +1,20 @@
-import { TACTIC_SLOTS, tacticDefinition } from "../config/TacticConfig";
+import { TACTIC_SLOTS, type TacticDefinition, tacticDefinition } from "../config/TacticConfig";
 import { GameState } from "./GameState";
 import { requireRule, spend } from "./VillageStateOps";
 
 export function equippedTactics(s: GameState) { return [s.tactics.equipped, ...(s.tactics.extraSlots ?? [])]; }
+/** 特批只给不同且实际装配的战技。已解锁但还空着的槽位不能计入。 */
+export function hasPermitPair(s: GameState) {
+    return new Set(equippedTactics(s).filter(id => id !== null)).size >= 2;
+}
+
+/** 主战技和特批战技按效果分别读写剩余步。主槽到期时由战斗将仍生效的副槽移到主槽。 */
+export type ExtraCast = { tactic: TacticDefinition; bellTicks: number };
+export function tacticClock(battle: { tactic?: TacticDefinition; bellTicks: number; extraCast?: ExtraCast }, effect: TacticDefinition["effect"]) {
+    if (battle.tactic?.effect === effect) return battle;
+    if (battle.extraCast?.tactic.effect === effect) return battle.extraCast;
+}
+
 /** 读实时余额，确认面板与提交共用同一修门报价。 */
 export function tacticRevealed(s: GameState, id: string): boolean {
     return s.tactics.learned.includes(id);

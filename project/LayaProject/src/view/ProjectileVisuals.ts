@@ -1,6 +1,7 @@
+import { drawImpactBurst } from "./ImpactBurst";
 import { RULE } from "../game/GameConfig";
 import { ProjectilePose } from "./ProjectileMotion";
-import { drawTintedFrame, SpriteFrames } from "./SpriteFrames";
+import { SpriteFrames } from "./SpriteFrames";
 import { RAGE_VISUAL } from "./config/RageVisualConfig";
 import type { CombatPresentation } from "./CombatPresentation";
 import { enemyPoint } from "../game/BattleRoad";
@@ -26,7 +27,7 @@ const STARFRUIT_VISUAL = { size: 110, squash: 51 / 87, top: -5, rind: 1, spin: 4
 
 /** 投射物固定节点池：只呈现已有弹道，生命周期由 shots 父节点管理，不推进战斗或动画时钟。 */
 export class ProjectileVisuals {
-    private tintedGlows = new Set<Laya.Sprite>();
+    private burstGlows = new Set<Laya.Sprite>();
     private bambooTrail = new Laya.Sprite();
     private popcornNodes: Laya.Sprite[] = [];
     private bambooImpacts: Laya.Sprite[] = [];
@@ -53,8 +54,8 @@ export class ProjectileVisuals {
         this.projectileNodes.forEach(n => n.visible = false);
         this.projectileGlows.forEach(n => n.visible = false);
         this.wheelNodes.forEach(({ plane }) => plane.visible = false);
-        for (const glow of this.tintedGlows) { glow.graphics.clear(); glow.scale(1, 1); }
-        this.tintedGlows.clear();
+        for (const glow of this.burstGlows) { glow.graphics.clear(); glow.scale(1, 1); }
+        this.burstGlows.clear();
     }
     releaseBattle() {
         this.clear();
@@ -203,10 +204,10 @@ export class ProjectileVisuals {
                 }
             }
             if (p.shot.kind === "POPCORN" && !p.impacted) {
-                for (let j = 1; j <= 6; j++) {
-                    const t = j * .04;
+                for (let j = 1; j <= 3; j++) {
+                    const t = j * .08;
                     this.bambooTrail.graphics.drawCircle(p.x + (p.from.x - p.x) * t, p.y + (p.from.y - p.y) * t,
-                        (7 - j) * p.depthScale, j % 2 ? "#ffb128" : "#ffeb91");
+                        (8 - 2 * j) * p.depthScale, j % 2 ? "#ffb128" : "#ffeb91");
                 }
             }
             if (p.bamboo) {
@@ -224,7 +225,7 @@ export class ProjectileVisuals {
                         this.bambooImpacts[bambooImpact] = sprite;
                     }
                     bambooImpact++;
-                    this.art.applyFrame(sprite, hit.frame, TOWER_HIT_DRAW_WIDTH.PIERCE * hit.depth);
+                    drawImpactBurst(sprite, this.art, hit.frame, TOWER_HIT_DRAW_WIDTH.PIERCE * hit.depth, hit.progress);
                     sprite.pos(hit.x, hit.y);
                     sprite.rotation = p.rotation;
                     sprite.visible = true;
@@ -232,18 +233,18 @@ export class ProjectileVisuals {
             }
             if (p.impactFrame) {
                 const size = TOWER_HIT_DRAW_WIDTH[p.shot.kind] * p.depthScale;
-                if (p.shot.kind === "PEA") {
-                    const { sourceSize, pivot } = this.art.contentBounds(p.impactFrame);
-                    glow.texture = null;
-                    glow.size(sourceSize.w, sourceSize.h).pivot(pivot.x, pivot.y);
-                    glow.scale(size / sourceSize.w, size / sourceSize.w);
-                    drawTintedFrame(glow.graphics, this.art.get(p.impactFrame), 0, 0, sourceSize.w, sourceSize.h, PEA_VISUAL.tint);
-                    this.tintedGlows.add(glow);
-                } else this.art.applyFrame(glow, p.impactFrame, size);
+                if (p.shot.kind === "ARROW") {
+                    this.art.applyFrame(glow, p.impactFrame, size);
+                    glow.alpha = 1;
+                } else {
+                    drawImpactBurst(glow, this.art, p.impactFrame, size, p.impactProgress!,
+                        p.shot.kind === "PEA" ? PEA_VISUAL.tint : undefined);
+                    this.burstGlows.add(glow);
+                }
                 glow.name = `impact:${p.shot.kind}:${i}`;
                 glow.pos((p.impactAt?.x ?? p.x) + p.impactShift!, p.impactAt?.y ?? p.y);
                 glow.rotation = p.impactAngle!;
-                glow.alpha = p.contact ? 1 : 1 - .76 * overlap;
+                if (!p.contact) glow.alpha *= 1 - .76 * overlap;
                 glow.visible = true;
             }
         });

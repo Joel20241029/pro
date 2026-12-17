@@ -2,7 +2,7 @@
 <style>body{background:#dfae65}canvas{vertical-align:middle;margin:12px;border:1px dashed #693425}</style><body><script>
 // 对应试玩定稿的 114 半径。每张原稿按两倍尺寸输出，点击对应画布可重新导出。
 const frames=[
- ['rear',144,80,72,40],['front',144,80,72,40],['curl',48,48,24,24],
+ ['rear',144,80,72,40],['front',144,80,72,40],
  ['glint',96,20,26,10],['chip',24,24,12,12],['shade',80,32,40,16],
  ['arc_front',248,44,124,4],['arc_rear',248,44,124,40]
 ];
@@ -26,11 +26,6 @@ for (const [part,w,h,x,y] of frames){
   stamp('M-36 9 Q-18 8 -9 5 Q-1 12 8 6 Q2 15 -10 10 Q-21 14 -36 9Z','#f9bd63')
 
   dot(15,-18,1.5,'#fff5d9')
- }else if(part==='curl'){
-  c.scale(1.5,1.5);c.translate(6,3)
-     stamp("M-17 7Q-26 1 -17 -6Q-15 -17 -6 -15 Q4 -15 5 -6Q10 6 0 9Q-11 12 -17 7Z","#e7a255","#9b532b",1.6)
-   stamp("M-18 1Q-16 -14 -8 -13 Q0 -14 3 -6 Q-7 -10 -10 -3Z","#ffe0a1")
-
  }else if(part==='glint'){
   c.scale(.93,.93)
   stamp('M-26 0Q26 -15 71 -3Q34 -3 -26 9Z','#d86c1b');

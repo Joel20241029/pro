@@ -23,7 +23,7 @@ const DISTANCES = ROUTE.reduce<number[]>((distance, [x, y], i) => {
 const MOTION = { hop: 550, settle: 240, fail: 1230, open: 480, shower: 1400 } as const;
 const HELP: PanelHelpText = [
     { title: "从哪一波开始？", body: `本村守住第 ${EVENT.unlockWaves} 波后即可免费报名，每次会抽到 ${EVENT.minimumTarget}–${EVENT.maximumTarget} 波的连胜目标。` },
-    { title: "怎么走到终点？", body: "每守住一波，孟昭易就向前跳一步。同一波重来或继续读档会保留进度。中途退出到村庄会中断，城门失守后新村需要重新解锁。" },
+    { title: "怎么走到终点？", body: "每守住一波正式防守，孟昭易前进一步。中途重来或读档保留连胜。正式失守或中途回村结束本轮，可重新报名。达标未领的宝箱保留。特殊防守是附加关，守住、失守或回村都不改变连胜。" },
     { title: "宝箱奖励", body: `到达终点后点宝箱或领取按钮。目标每多一波，奖励增加 ${EVENT.coinsPerWave}。每个宝箱另有 ${EVENT.bonus.chance}% 概率获得 ${EVENT.bonus.count} 张孟昭易卡。`,
         rewards: [`最少 ${EVENT.minimumTarget * EVENT.coinsPerWave}`, `最多 ${EVENT.maximumTarget * EVENT.coinsPerWave}`] }
 ];

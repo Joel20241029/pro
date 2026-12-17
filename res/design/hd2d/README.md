@@ -36,7 +36,7 @@
 
 原图保留完整透明通道，不覆盖修改。原生小场景的派生图按 `parts/probe-recipe.json` 裁透明边并平滑缩放，未用脚本重画人物。正式图集边缘外扩、染色遮罩及压缩仍未实施。`samples/manifest.json` 的浏览器展示边界不能直接当作正式图集裁切参数。
 
-被放弃的草地第一版、按钮第一版、动作试作及过程日志放在 `/Users/happyelements/Downloads/daidai-hd2d-20261113/`。较修长的第一版角色留在本目录供溯源，`samples/manifest.json` 的 `supersededBy` 指向新候选。九张静态候选原文件约 9.09 MB；原生小场景目前加载 45 张派生图，共 3,576,643 字节（约 3.41 MiB）。未使用的派生试验图已归档到下载目录，原始设计保留。这些都不是预计微信包体，完整图集与压缩尚未确定。
+2026-12-17 已移除三张被替换的早期村民比例图和程序道路材质试稿。现存九张候选图见 `samples/manifest.json`。旧村民输入图的来源与哈希保留在 `samples/chibi-prompts.json` 的 `retiredInput`，提示词可追溯。编辑器使用的独立道路仍取自 `parts/road_sprite.png`。
 
 ## 查看方式
 

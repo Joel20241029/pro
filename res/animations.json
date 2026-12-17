@@ -400,32 +400,6 @@
       "trimPolicy": "atlas_trim_restore_source_canvas"
     },
     {
-      "id": "fx_impact_arrow",
-      "frameIds": [
-        "fx_impact_arrow_1",
-        "fx_impact_arrow_2",
-        "fx_impact_arrow_3",
-        "fx_impact_arrow_4",
-        "fx_impact_arrow_5"
-      ],
-      "frameCount": 5,
-      "fps": 24,
-      "loop": false,
-      "restFrame": "fx_impact_arrow_1",
-      "category": "effects",
-      "mapping": "arrow",
-      "canvas": {
-        "w": 320,
-        "h": 320
-      },
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "clock": "scene_visual_or_battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas"
-    },
-    {
       "id": "fx_timed_blast_cloud",
       "frameIds": [
         "fx_timed_blast_cloud_1",
@@ -451,35 +425,6 @@
       },
       "clock": "scene_visual_or_battle",
       "trimPolicy": "atlas_trim_restore_source_canvas"
-    },
-    {
-      "id": "motion_hearth_flame",
-      "frameIds": [
-        "motion_hearth_flame_0",
-        "motion_hearth_flame_1",
-        "motion_hearth_flame_2",
-        "motion_hearth_flame_3",
-        "motion_hearth_flame_4",
-        "motion_hearth_flame_5",
-        "motion_hearth_flame_6",
-        "motion_hearth_flame_7",
-        "motion_hearth_flame_8",
-        "motion_hearth_flame_9"
-      ],
-      "frameCount": 10,
-      "fps": 13,
-      "loop": true,
-      "restFrame": "motion_hearth_flame_0",
-      "category": "building-parts",
-      "canvas": {
-        "w": 44,
-        "h": 56
-      },
-      "pivot": {
-        "x": 0,
-        "y": 0
-      },
-      "clock": "scene_visual_or_battle"
     },
     {
       "id": "hero_zhizhuo_down_walk",
@@ -854,127 +799,6 @@
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "stridePixels": 42
-    },
-    {
-      "id": "motion_house_smoke",
-      "frameIds": [
-        "motion_house_smoke_0",
-        "motion_house_smoke_1",
-        "motion_house_smoke_2",
-        "motion_house_smoke_3",
-        "motion_house_smoke_4",
-        "motion_house_smoke_5",
-        "motion_house_smoke_6",
-        "motion_house_smoke_7",
-        "motion_house_smoke_8",
-        "motion_house_smoke_9",
-        "motion_house_smoke_10",
-        "motion_house_smoke_11",
-        "motion_house_smoke_12",
-        "motion_house_smoke_13",
-        "motion_house_smoke_14",
-        "motion_house_smoke_15",
-        "motion_house_smoke_16",
-        "motion_house_smoke_17",
-        "motion_house_smoke_18",
-        "motion_house_smoke_19",
-        "motion_house_smoke_20",
-        "motion_house_smoke_21",
-        "motion_house_smoke_22",
-        "motion_house_smoke_23"
-      ],
-      "frameCount": 24,
-      "fps": 10,
-      "loop": true,
-      "restFrame": "motion_house_smoke_0",
-      "category": "building-parts",
-      "canvas": {
-        "w": 74,
-        "h": 70
-      },
-      "pivot": {
-        "x": 0,
-        "y": 0
-      },
-      "clock": "scene_visual_or_battle"
-    },
-    {
-      "id": "motion_patrol_lantern",
-      "frameIds": [
-        "motion_patrol_lantern_0",
-        "motion_patrol_lantern_1",
-        "motion_patrol_lantern_2",
-        "motion_patrol_lantern_3",
-        "motion_patrol_lantern_4",
-        "motion_patrol_lantern_5",
-        "motion_patrol_lantern_6",
-        "motion_patrol_lantern_7",
-        "motion_patrol_lantern_8",
-        "motion_patrol_lantern_9",
-        "motion_patrol_lantern_10",
-        "motion_patrol_lantern_11",
-        "motion_patrol_lantern_12",
-        "motion_patrol_lantern_13",
-        "motion_patrol_lantern_14",
-        "motion_patrol_lantern_15"
-      ],
-      "frameCount": 16,
-      "fps": 10,
-      "loop": true,
-      "restFrame": "motion_patrol_lantern_0",
-      "category": "building-parts",
-      "canvas": {
-        "w": 37,
-        "h": 41
-      },
-      "pivot": {
-        "x": 0,
-        "y": 0
-      },
-      "clock": "scene_visual_or_battle"
-    },
-    {
-      "id": "motion_committee_flag",
-      "frameIds": [
-        "motion_committee_flag_0",
-        "motion_committee_flag_1",
-        "motion_committee_flag_2",
-        "motion_committee_flag_3",
-        "motion_committee_flag_4",
-        "motion_committee_flag_5",
-        "motion_committee_flag_6",
-        "motion_committee_flag_7",
-        "motion_committee_flag_8",
-        "motion_committee_flag_9",
-        "motion_committee_flag_10",
-        "motion_committee_flag_11",
-        "motion_committee_flag_12",
-        "motion_committee_flag_13",
-        "motion_committee_flag_14",
-        "motion_committee_flag_15",
-        "motion_committee_flag_16",
-        "motion_committee_flag_17",
-        "motion_committee_flag_18",
-        "motion_committee_flag_19",
-        "motion_committee_flag_20",
-        "motion_committee_flag_21",
-        "motion_committee_flag_22",
-        "motion_committee_flag_23"
-      ],
-      "frameCount": 24,
-      "fps": 10,
-      "loop": true,
-      "restFrame": "motion_committee_flag_0",
-      "category": "building-parts",
-      "canvas": {
-        "w": 66,
-        "h": 59
-      },
-      "pivot": {
-        "x": 0,
-        "y": 0
-      },
-      "clock": "scene_visual_or_battle"
     },
     {
       "id": "hero_delivery_down_ride_cycle",
@@ -2913,12 +2737,12 @@
       "category": "effects",
       "mapping": "mengzhaoyi",
       "canvas": {
-        "w": 144,
-        "h": 144
+        "w": 96,
+        "h": 96
       },
       "pivot": {
-        "x": 72,
-        "y": 140
+        "x": 48,
+        "y": 93.33333333333333
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "clock": "battle"
@@ -2942,12 +2766,12 @@
       "category": "effects",
       "mapping": "mengzhaoyi",
       "canvas": {
-        "w": 144,
-        "h": 144
+        "w": 96,
+        "h": 96
       },
       "pivot": {
-        "x": 72,
-        "y": 140
+        "x": 48,
+        "y": 93.33333333333333
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "clock": "battle"
@@ -2971,12 +2795,12 @@
       "category": "effects",
       "mapping": "mengzhaoyi",
       "canvas": {
-        "w": 144,
-        "h": 144
+        "w": 96,
+        "h": 96
       },
       "pivot": {
-        "x": 72,
-        "y": 140
+        "x": 48,
+        "y": 93.33333333333333
       },
       "trimPolicy": "atlas_trim_restore_source_canvas",
       "clock": "battle"
@@ -3239,64 +3063,6 @@
       "fps": 24,
       "loop": false,
       "restFrame": "fx_tower_cherry_impact_1",
-      "category": "effects",
-      "mapping": "tower-ammo",
-      "canvas": {
-        "w": 320,
-        "h": 320
-      },
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "clock": "scene_visual_or_battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas"
-    },
-    {
-      "id": "fx_tower_walnut_impact",
-      "frameIds": [
-        "fx_tower_walnut_impact_1",
-        "fx_tower_walnut_impact_2",
-        "fx_tower_walnut_impact_3",
-        "fx_tower_walnut_impact_4",
-        "fx_tower_walnut_impact_5",
-        "fx_tower_walnut_impact_6",
-        "fx_tower_walnut_impact_7",
-        "fx_tower_walnut_impact_8"
-      ],
-      "frameCount": 8,
-      "fps": 28,
-      "loop": false,
-      "restFrame": "fx_tower_walnut_impact_1",
-      "category": "effects",
-      "mapping": "tower-ammo",
-      "canvas": {
-        "w": 320,
-        "h": 320
-      },
-      "pivot": {
-        "x": 160,
-        "y": 160
-      },
-      "clock": "scene_visual_or_battle",
-      "trimPolicy": "atlas_trim_restore_source_canvas"
-    },
-    {
-      "id": "fx_tower_okra_impact",
-      "frameIds": [
-        "fx_tower_okra_impact_1",
-        "fx_tower_okra_impact_2",
-        "fx_tower_okra_impact_3",
-        "fx_tower_okra_impact_4",
-        "fx_tower_okra_impact_5",
-        "fx_tower_okra_impact_6",
-        "fx_tower_okra_impact_7",
-        "fx_tower_okra_impact_8"
-      ],
-      "frameCount": 8,
-      "fps": 30,
-      "loop": false,
-      "restFrame": "fx_tower_okra_impact_1",
       "category": "effects",
       "mapping": "tower-ammo",
       "canvas": {

@@ -4,9 +4,7 @@
   "sources": {
     "CANNON": "f2a1f43dd7202fadd4535512c149495945e220d4d5ab55369651dad08f262144",
     "GATE": "09f2318112e749bca8837d8c049e8cb340250bdebab7cb7f2c3acb418cfb09da",
-    "HEARTH": "b7db6f7cd141cafbeaa5fdd1fa0113b1041b156c04784a6030c9f16e506eca72",
-    "HOUSE": "5643bb09cbab53e8df7b66ecc01541d0c2e53414347e445b1d190823d535203a",
-    "PATROL": "09111038c7e50f8284f9ac9b7267710e7653e1b8c59203674ad256e2644f706f"
+    "HOUSE": "e966490e22e5e83471e830a6db87de78ec4e2a70c93a7b8ad58875234aba9bf1"
   },
   "nativeFiles": [
     "native/building_upgrade.mc",

@@ -189,15 +189,9 @@ for (let index = 0; index < 12; index++) {
     importImage({ id, source, crop, category: index < 8 ? 'building-parts' : index === 11 ? 'ui/panels' : 'decorations',
         width: index === 11 ? 64 : 192, alphaCutoff: [9, 10].includes(index) ? 0 : 240, isolate: index >= 8 });
 }
-// 箭击沿用这组母帧，石塔和冰塔由各自的专用命中序列生成。
-const arrowImpact = 'fx_impact_arrow';
-const arrowImpactIds = [1, 2, 3, 4, 5].map(frame => {
-    const id = `${arrowImpact}_${frame}`;
-    return importImage({ id, source: `source/rendered2d/feedback134/${id}.png`, category: 'effects',
-        bundle: 'battle', width: 80, pivot: { x: 40, y: 40 }, alphaCutoff: 0, fullCanvas: true, animation: arrowImpact });
-});
-clip(arrowImpact, arrowImpactIds, 24, 'effects', 'arrow');
-animations.at(-1).loop = false;
+// 命中外层使用程序粒子，旧候选导入器也只保留第三格。
+importImage({ id: 'fx_impact_arrow_3', source: 'source/rendered2d/feedback134/fx_impact_arrow_3.png', category: 'effects',
+    bundle: 'battle', width: 80, pivot: { x: 40, y: 40 }, alphaCutoff: 0, fullCanvas: true });
 // 历史地形组件用于复现旧版，当前画面由整图提供。
 importImage({ id: 'tile_ground_grass', source: 'source/rendered2d/generated/environment/grass_ground_soft.png', category: 'terrain', width: 512,
     alphaCutoff: 0, fullCanvas: true, modulate: '105,85,100' });

@@ -2,14 +2,16 @@ import { CONFIG_VERSION } from "../game/GameConfig";
 import { isTacticCard } from "../game/CardDraw";
 import type { GameState } from "../game/GameState";
 import { validateCurrentSave } from "./StateValidation";
-import { convertOldTaskRewards } from "../game/DailyTaskState";
+import { packVillage, unpackVillage } from "./VillageSections";
 import { BackpackChange, clearVillageItemSaves, validBackpackChange, VillageItemStorage } from "./VillageItemStorage";
 import { clearVillageGuides } from "./VillageGuides";
 /** 微信实现将读异常向外抛出；null 只能表示 keys 列表确认键不存在。 */
 export interface StoragePort { read(key: string): string | null; write(key: string, value: string): void; remove?(key: string): void; }
 const KEYS = ["daidai_village.save.a", "daidai_village.save.b"];
-// 第九版移除巡防道具的待用与战中状态。和 v25 规则同时生效，完整旧档沿用双槽重开并清理关联背包。
-const SCHEMA_VERSION = 9;
+// 第十版改用独立编号的分区。仅校验完整的旧版平铺封套后重开，分区升级不再走整村清理。
+const SCHEMA_VERSION = 10;
+/** 封存本次获准覆盖的最高旧格式和玩法版本，避免将来提高版本时误删已有分区存档。 */
+const LAST_FLAT_SAVE = { schema: 9, rules: 25 } as const;
 /** 普通进度轮换单槽；纯净开局的标记让启动时可补齐同一份双槽候选。 */
 type CommitType = "NORMAL" | "CLEAN_START";
 /** RESET 将同一份新村写入双槽，不续写异版进度。 */
@@ -37,7 +39,7 @@ function decode(raw: string | null): Slot {
         if (!e || !Number.isSafeInteger(e.schemaVersion) || !Number.isSafeInteger(e.configVersion)) return { kind: "corrupt" };
         const { checksum, ...body } = e;
         if (typeof checksum !== "string" || crc32(canonical(body)) !== checksum || !Number.isSafeInteger(e.revision) || e.revision < 1 || typeof e.commitId !== "string" || !e.commitId.length) return { kind: "corrupt" };
-        if (e.schemaVersion > 0 && e.schemaVersion < SCHEMA_VERSION && e.configVersion > 0 && e.configVersion < CONFIG_VERSION) {
+        if (e.schemaVersion > 0 && e.schemaVersion <= LAST_FLAT_SAVE.schema && e.configVersion > 0 && e.configVersion <= LAST_FLAT_SAVE.rules) {
             if (!e.payload || typeof e.payload !== "object" || Array.isArray(e.payload)) return { kind: "corrupt" };
             return { kind: "obsolete", revision: e.revision };
         }
@@ -45,14 +47,12 @@ function decode(raw: string | null): Slot {
         if (e.commitType !== "NORMAL" && e.commitType !== "CLEAN_START") return { kind: "corrupt" };
         if (e.backpackChange !== undefined && (e.commitType !== "NORMAL" || !validBackpackChange(e.backpackChange))) return { kind: "corrupt" };
         if (e.villageId !== undefined && (typeof e.villageId !== "string" || !e.villageId.length)) return { kind: "corrupt" };
-        const state = e.payload as GameState;
+        const state = unpackVillage(e.payload);
+        if (state === "version") return { kind: "version" };
         // 封套验证通过后，已学战技属于现有目录才可按当前规则读取。退役战技明确走版本重开流程。
         if (Array.isArray(state?.tactics?.learned) && state.tactics.learned.every(id => typeof id === "string") &&
             state.tactics.learned.some(id => !isTacticCard(id))) return { kind: "version" };
         validateCurrentSave(state);
-        // 先校验原始封套和进度。同步更换回村快照，防止主动撤回时旧奖品重新出现。
-        convertOldTaskRewards(state.dailyTasks);
-        convertOldTaskRewards(state.night?.returnPoint?.dailyTasks);
         return { kind: "valid", data: e, state };
     } catch { return { kind: "corrupt" }; }
 }
@@ -114,7 +114,7 @@ export class SaveStore {
         const commitId = `${state.run}:${revision}:${crc32(canonical(state))}`;
         const body = { schemaVersion: SCHEMA_VERSION, configVersion: CONFIG_VERSION, revision, commitId,
             commitType: mode === "NORMAL" ? "NORMAL" : "CLEAN_START", ...(villageId === null ? {} : { villageId }),
-            ...(backpackChange ? { backpackChange } : {}), payload: state };
+            ...(backpackChange ? { backpackChange } : {}), payload: packVillage(state) };
         // 混合版本先替换当前/损坏/空槽，异版槽最后写。
         const foreign = (raw: string | null) => ["version", "obsolete"].includes(decode(raw).kind);
         const target = mode === "RESET" ? (foreign(this.baseline[0]) && !foreign(this.baseline[1]) ? 1 : 0) : this.active === 0 ? 1 : 0;

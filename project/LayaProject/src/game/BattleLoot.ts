@@ -16,6 +16,8 @@ export interface BattleLootDrop { id: string; at: RoadPoint; }
 export class BattleLoot {
     readonly drops: BattleLootDrop[] = [];
     private readonly killed = new Set<number>();
+    /** 失败战报与掉落共用按敌人编号去重的击倒数，撞门不计。 */
+    get killCount() { return this.killed.size; }
     private readonly thresholds?: readonly number[];
     private readonly seed: number;
     private readonly heroes: typeof HERO_CARD_ROSTER[number][];
@@ -34,12 +36,13 @@ export class BattleLoot {
             (rule === BATTLE_LOOT.rule || rule === BATTLE_LOOT_V4 || rule === BATTLE_LOOT_V3 || hero.actorId !== HANDA.actorId));
     }
 
-    observe(events: readonly CombatFeedback[]) {
+    observe(events: readonly CombatFeedback[], countOnly = false) {
         const thresholds = this.thresholds;
         if (thresholds && this.killed.size >= thresholds[thresholds.length - 1]) return;
         for (const event of events) for (const enemy of defeatedEnemies(event)) {
             if (this.killed.has(enemy.seq)) continue;
             this.killed.add(enemy.seq);
+            if (countOnly) continue;
             if (thresholds && !thresholds.includes(this.killed.size)) continue;
             // V1 按实际击杀次序抽物品。V2 按怪物编号抽取，密集同帧击杀和逐个击杀得到同一批物品。
             const random = new SeededRandom(appearanceSeed(BATTLE_LOOT.seedDomain, this.seed, thresholds ? this.killed.size : enemy.seq));

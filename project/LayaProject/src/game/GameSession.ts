@@ -1,3 +1,5 @@
+import { CLINIC } from "../config/ClinicConfig";
+import { clinicDay, ClinicRound, createClinicPatient, issueClinicTicket } from "./Clinic";
 import { SIBEIER } from "../config/SibeierHeroConfig";
 import { SONGLEI } from "../config/HeroConfig";
 import { BBQ, BarbecueRound } from "./Barbecue";
@@ -8,20 +10,22 @@ import { ZHOUBO } from "../config/ZhouboHeroConfig";
 import { BATTLE_LOOT, battleLootItem } from "../config/BattleLootConfig";
 import { CHICKEN_STREAK } from "../config/ChickenStreakConfig";
 import { XUYONG_EXPRESS as EXPRESS } from "../config/XuyongExpressConfig";
-import { awardHeroCards, heroCardId, revealHeroEffects } from "./HeroCollection";
+import { awardHeroCards, heroCardId, heroInfoUnlocked, revealHeroEffects } from "./HeroCollection";
 import { BattleSimulation, CombatFeedback } from "./BattleSimulation";
-import { clone, GameState, type ChickenStreak } from "./GameState";
+import { clone, GameState, type HeroChoice, type ChickenStreak } from "./GameState";
 import { AMMO_SUPPLY, isPaidAmmo } from "../config/DefenseConfig";
 import { ammoRemaining, initialAmmoSupply } from "./AmmoSupply";
 import { RULE } from "./GameConfig";
 import { nightPace } from "../config/RuleConfig";
 import { applyCommand, Command, createGame, finishNight } from "./VillageRules";
+import { restoreNightStart } from "./VillageLifecycle";
 import { LoadResult, SaveMode, SaveStore, type StoragePort } from "../storage/SaveStore";
 import { validateState } from "../storage/StateValidation";
 import { DeviceSettings } from "../storage/DeviceSettings";
 import { BackpackChange, VillageItemStorage } from "../storage/VillageItemStorage";
 import { VillageGuides, type GuideTrack } from "../storage/VillageGuides";
-import { PAGER, ItemId, ITEMS, LIANG_ESSENCE, SHOP_PRODUCTS, HORN, INCENSE, ENVELOPE } from "../config/ShopConfig";
+import { hasPermitPair } from "./Tactics";
+import { PAGER, REWIND, PERMIT, ItemId, ITEMS, LIANG_ESSENCE, SHOP_PRODUCTS, HORN, INCENSE, ENVELOPE, HANDA_NIGHT } from "../config/ShopConfig";
 import { heroEssenceTargets, gateKitUnavailable, shopOffer, villageItemUnavailable, type VillageItemUse } from "./ShopRules";
 import { incenseChoices, incenseDay } from "./SpecialWave";
 import { DAILY_GIFT_ITEM, dailyGiftAvailable, localGiftDate, validGiftDate } from "./DailyRation";
@@ -94,6 +98,13 @@ export class GameSession {
     /** 供表现层识别已保存的新村；同 run 的纯净开局也递增，普通进度保存不递增。 */
     private currentVillageRevision = 0;
     get villageRevision() { return this.currentVillageRevision; }
+    /** 只消费已提交的开村事件。试战返回也会重置场景，不能用场景版本单独判断。 */
+    private villageOpening = false;
+    takeVillageOpening() {
+        const pending = this.villageOpening;
+        this.villageOpening = false;
+        return pending;
+    }
     /** 标记当前候选为开村操作；提交失败后重试也要在成功时清理旧村表现。 */
     private pendingNewVillage = false;
     /** 只在进入/返回/重开时更新；不会在常驻跨午夜时自动打断游戏。 */
@@ -129,6 +140,14 @@ export class GameSession {
     }
     private pendingGuide?: GuideTrack;
     private recordedGuides = new Set<GuideTrack>();
+    // 只在合成命令成功提交时交给表现层一次，重试沿用同一笔候选，普通读档不补播。
+    private pendingPhotoHero?: HeroChoice;
+    private photoHero?: HeroChoice;
+    takePhotoHero() {
+        const id = this.photoHero;
+        this.photoHero = undefined;
+        return id;
+    }
     private pendingEssence: EssenceFeedback | undefined;
     private essenceFeedback: EssenceFeedback | undefined;
     private purchaseFeedback = false;
@@ -283,11 +302,14 @@ export class GameSession {
     private accept(s: GameState, newVillage = false) {
         const settings = this.deviceSettings.resolve(s.settings);
         if (s.settings.music !== settings.music || s.settings.speed !== settings.speed) s = { ...s, settings };
-        const abandonedNight = this.state?.phase === "NIGHT" && s.phase === "DAY";
+        // 附加关结算也直接回到白天，保留最后一击与奖励演出，主动回村才清除。
+        const abandonedNight = this.state?.phase === "NIGHT" && s.phase === "DAY" && !this.finishedBattle;
         const sameNight = !newVillage && (this.battleSaveMode === true || this.battleSaveMode === "AMMO_SPEND") &&
             this.battle !== null && s.phase === "NIGHT";
         if (newVillage) {
             this.currentVillageRevision++;
+            // 试战用 CLEAN_START 在内存里复制村庄，进出试战都不算重新开村。
+            this.villageOpening = !this.temporaryTestActive;
             // 前后台、等待恢复和禁用来自应用生命周期；清除旧村自身的暂停。
             this.pauses.delete("USER"); this.pauses.delete("CHOICE"); this.pauses.delete("DAILY_RATION");
             this.dailyRationDate = null;
@@ -324,11 +346,11 @@ export class GameSession {
         try { this.guides.mark(guide); this.recordedGuides.add(guide); }
         catch (error) { console.warn("[村庄引导] 无法记录操作结果", error); }
     }
-    private submit(next: GameState, battleMode: typeof this.battleSaveMode = false, start?: SaveMode, backpack?: BackpackChange, essence?: EssenceFeedback, guide?: GuideTrack) {
+    private submit(next: GameState, battleMode: typeof this.battleSaveMode = false, start?: SaveMode, backpack?: BackpackChange, essence?: EssenceFeedback, guide?: GuideTrack, photoHero?: HeroChoice) {
         try {
             if (start !== undefined) next.settings = this.deviceSettings.resolve(next.settings);
             this.saves.prepare(next, start, start !== undefined, backpack); this.battleSaveMode = battleMode; this.pendingNewVillage = start !== undefined;
-            this.pendingEssence = essence; this.pendingGuide = guide;
+            this.pendingEssence = essence; this.pendingGuide = guide; this.pendingPhotoHero = photoHero;
             if (battleMode !== "AMMO_SPEND") this.stopPatrolRapid();
             this.pauses.add("SAVE_PENDING"); this.retry();
         } catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
@@ -340,8 +362,9 @@ export class GameSession {
             const change = this.saves.pending.backpack?.change;
             const state = this.saves.commit(), newVillage = this.pendingNewVillage;
             this.usedItem = change?.delta === -1 ? change.id : undefined;
+            this.photoHero = this.pendingPhotoHero; this.pendingPhotoHero = undefined;
             this.essenceFeedback = this.pendingEssence; this.pendingEssence = undefined;
-            this.purchaseFeedback = purchase || !!(this.state && !newVillage && SHOP_PRODUCTS.some(({ ammo }) =>
+            this.purchaseFeedback = purchase || !!(this.state?.phase === "DAY" && !newVillage && SHOP_PRODUCTS.some(({ ammo }) =>
                 ammo && ammoRemaining(state, ammo) > ammoRemaining(this.state!, ammo)));
             if (newVillage) { this.recordedGuides.clear(); this.laborFeedback = 0; }
             if (this.pendingGuide === "claim" && this.state) this.laborFeedback = this.state.population.pending;
@@ -420,6 +443,9 @@ export class GameSession {
             requireRule(count > 0, "背包中没有这件道具");
             const next = clone(state);
             switch (use.id) {
+                case HANDA_NIGHT.id:
+                    next.handaNightReady = true;
+                    break;
                 case HORN.id:
                     // 首个成年年龄格拥有完整劳作期。外来人口不计入本村出生数。
                     next.population.ages[RULE.growNights]++;
@@ -491,6 +517,28 @@ export class GameSession {
             this.submit(next, false, undefined, undefined, undefined, "claim");
         } catch (error) { this.error = error instanceof Error ? error.message : String(error); this.changed(); }
     }
+    startClinic() {
+        const s = this.state, date = this.taskDate;
+        if (s?.phase !== "DAY" || s.completed < CLINIC.unlockWaves || s.openingGuide && !s.openingGuide.complete ||
+            this.temporaryTestActive || this.saves.pending || [...this.pauses].some(p => p !== "CHOICE")) return;
+        const day = clinicDay(s, date);
+        if (day.date !== date || !day.remaining || day.patient) return;
+        this.submit({ ...s, clinic: { ...day, remaining: day.remaining - 1, patient: createClinicPatient() } });
+    }
+    dischargeClinic(round: ClinicRound) {
+        const s = this.state, result = round.result;
+        if (!round.next || s?.phase !== "DAY" || !s.clinic?.patient || s.clinic.patient !== round.patient ||
+            this.temporaryTestActive || this.saves.pending || [...this.pauses].some(p => p !== "CHOICE")) return;
+        if (!result) {
+            this.submit({ ...s, clinic: { ...s.clinic, patient: round.next } });
+            return;
+        }
+        // 同一笔提交清除患者并入账。跨日时保留原发号日期，今日额度由 clinicDay 计算。
+        const next = { ...s, clinic: { ...s.clinic } };
+        delete next.clinic.patient;
+        earnCoins(next, result.fee);
+        this.submit(next);
+    }
     joinChickenStreak() {
         const state = this.state;
         if (state?.phase !== "DAY" || state.chickenStreak || this.saves.pending || !featureUnlocked(state.completed, "chickenStreak") ||
@@ -502,7 +550,7 @@ export class GameSession {
     acknowledgeChickenStreak(observed: ChickenStreak) {
         const state = this.state;
         if (!state || state.chickenStreak !== observed || this.saves.pending || [...this.pauses].some(reason => reason !== "CHOICE")) return;
-        if (state.phase !== "DAY" && !(state.phase === "GAME_OVER" && observed.failed)) return;
+        if (state.phase !== "DAY") return;
         const next = { ...state };
         if (observed.failed) delete next.chickenStreak;
         else if (observed.shown < observed.wins) next.chickenStreak = { ...observed, shown: observed.wins };
@@ -557,8 +605,8 @@ export class GameSession {
         const state = this.state;
         if (!this.testEntryEnabled || state?.phase !== "DAY" || this.saves.pending || this.pauses.size || this.dailyRationDate !== null) return;
         const next = clone(state), collection = next.heroCards!;
-        // 测试跳关不能早于在世英雄已经完成的守护波数。
-        const earliest = 1 + Math.max(0, ...Object.values(collection.living).map(hero => hero.lived));
+        // 测试跳关保留失守计龄，只限制已经历的胜利次数。
+        const earliest = 1 + Math.max(0, ...Object.values(collection.living).map(hero => hero.lived - next.defeats));
         setTestWave(next, Math.max(TEST_ENTRY.day, earliest));
         next.coins = TEST_ENTRY.resources;
         try { grantTestHeroes(next); }
@@ -658,6 +706,8 @@ export class GameSession {
             }
             prepareDailyTasks(next, this.taskDate);
             if (temporary) {
+                // 仅在隔离试战副本中移除，回到正式村庄仍可享受已激活的夜景。
+                delete next.handaNightReady;
                 validateState(next);
                 const values = new Map<string, string>();
                 const port: StoragePort = { read: key => values.get(key) ?? null,
@@ -689,10 +739,15 @@ export class GameSession {
             const gift = c.type === "DAILY_RATION" ? DAILY_GIFT_ITEM : null;
             applyCommand(next, c);
             if (c.type === "NIGHT" && c.battleItem !== undefined) {
-                requireRule(c.battleItem === PAGER.id && next.night?.airdropRule === AIRDROP.rule,
+                if (c.battleItem === PERMIT.id) {
+                    requireRule(next.completed >= PERMIT.unlockWaves, `守住第 ${PERMIT.unlockWaves} 波后才能携带特批条`);
+                    requireRule(hasPermitPair(next), "需装配两种不同战技才能携带特批条");
+                } else if (c.battleItem === REWIND.id) requireRule(next.completed >= REWIND.unlockWaves,
+                    `守住第 ${REWIND.unlockWaves} 波后才能携带旧磁带`);
+                else requireRule(c.battleItem === PAGER.id && next.night?.airdropRule === AIRDROP.rule,
                     `守住第 ${AIRDROP.unlockWaves} 波后，带英雄出战才能携带 BP 机`);
                 const stock = this.villageItems.backpack().items[c.battleItem];
-                requireRule(stock > 0, "背包里没有 BP 机");
+                requireRule(stock > 0, c.battleItem === PERMIT.id ? "背包里没有特批条" : c.battleItem === REWIND.id ? "背包里没有旧磁带" : "背包里没有 BP 机");
                 next.night!.battleItem = { id: c.battleItem, stock };
             }
             creditTaskCommand(before, next, c, date);
@@ -703,9 +758,11 @@ export class GameSession {
             }
             const backpack = typeof gift === "string"
                 ? { id: gift, delta: 1 as const, before: this.villageItems.backpack().items[gift] ?? 0 } : undefined;
+            const photoHero = c.type === "SPEND_HERO_CARDS" && !this.temporaryTestActive && !heroInfoUnlocked(before, c.id)
+                && heroInfoUnlocked(next, c.id) ? c.id : undefined;
             const nonGuideAction = c.type === "TACTIC_EQUIP" && !c.slot;
             this.submit(next, next.phase === "NIGHT" && before.phase === "NIGHT", undefined, backpack, undefined,
-                nonGuideAction ? undefined : GUIDE_COMMANDS[c.type]);
+                nonGuideAction ? undefined : GUIDE_COMMANDS[c.type], photoHero);
         }
         catch (e) { this.error = e instanceof Error ? e.message : String(e); this.changed(); }
     }
@@ -713,11 +770,8 @@ export class GameSession {
         const { state, battle } = this;
         if (state?.phase !== "NIGHT" || !state.night?.returnPoint || !battle || battle !== expectedBattle || battle.outcome || this.saves.pending ||
             !this.pauses.has("CHOICE") || [...this.pauses].some(reason => reason !== "CHOICE" && reason !== "USER")) return;
-        const next = clone(state), night = next.night!, back = night.returnPoint!;
-        next.coins = back.coins;
-        next.gate = back.gate;
-        if (back.dailyTasks) next.dailyTasks = back.dailyTasks;
-        else delete next.dailyTasks;
+        const next = clone(state);
+        restoreNightStart(next);
         if (destination === "RESTART") {
             this.submit(next, "RESTART_NIGHT");
             return;
@@ -725,7 +779,7 @@ export class GameSession {
         next.night = null;
         next.phase = "DAY";
         refreshPlannedWave(next);
-        if (next.chickenStreak && next.chickenStreak.wins < next.chickenStreak.target) next.chickenStreak.failed = true;
+        if (!next.wave?.special && next.chickenStreak && next.chickenStreak.wins < next.chickenStreak.target) next.chickenStreak.failed = true;
         // SaveStore publishes the state only after the same candidate has committed, including retries.
         this.submit(next);
     }
@@ -744,7 +798,7 @@ export class GameSession {
         const aim = id === BLAST_TACTIC && !this.blastAiming;
         if (aim) this.stopPatrolRapid();
         this.aimingBlastIn = aim ? this.battle : null;
-        if (id !== BLAST_TACTIC && this.battle.bell(id)) this.recordGuide("castAction");
+        if (id !== BLAST_TACTIC && this.battle.bell(id)) this.recordCastGuides();
         this.changed();
     }
     get patrolRapidReady() {
@@ -781,7 +835,8 @@ export class GameSession {
     }
     useBattleItem(expected: BattleSimulation) {
         if (expected !== this.battle || !this.canUseBattleItem || !expected.useBattleItem()) return false;
-        this.recordGuide("callPager");
+        const id = expected.base.night!.battleItem!.id;
+        if (id !== PERMIT.id) this.recordGuide(id === REWIND.id ? "rewindTape" : "callPager");
         this.changed();
         return true;
     }
@@ -812,9 +867,14 @@ export class GameSession {
         this.deviceSettings.markPatrolLaunched();
         return true;
     }
+    /** 点竹匾或进入瞄准不算完成特批教学。普通点击和埋弹落地共用成功入口。 */
+    private recordCastGuides() {
+        this.recordGuide("castAction");
+        if (this.battle!.extraCast) this.recordGuide("usePermit");
+    }
     placeBlast(at: RoadPoint) {
         if (!this.blastAiming || !this.battle?.bell(BLAST_TACTIC, at)) return false;
-        this.recordGuide("castAction");
+        this.recordCastGuides();
         this.aimingBlastIn = null;
         this.changed();
         return true;
@@ -844,7 +904,10 @@ export class GameSession {
             const battle = this.battle;
             const rapid = battle.patrol?.rapid;
             const previousShots = rapid?.shotsFired;
+            const aimingSecond = this.aimingBlastIn === battle && battle.permitPending;
             battle.step(realStep);
+            // 首招先结束，特批瞄准不能变成一次普通埋弹。
+            if (aimingSecond && !battle.permitPending) this.aimingBlastIn = null;
             if (rapid && !rapid.ammo) this.aimingPatrolIn = null;
             if (rapid && previousShots !== undefined && rapid.shotsFired > previousShots) {
                 this.onPatrolRapidFire?.();
@@ -856,10 +919,8 @@ export class GameSession {
     /** 即时战技和普通战斗步共用入口。试战的击杀不进入正式杂物流程。 */
     private captureCombatFeedback(events: readonly CombatFeedback[]) {
         this.combatFeedback.push(...events);
-        if (!this.temporaryTest) {
-            this.battle?.loot?.observe(events);
-            this.battle?.expressDrops?.observe(events);
-        }
+        this.battle?.loot?.observe(events, this.temporaryTestActive);
+        if (!this.temporaryTest) this.battle?.expressDrops?.observe(events);
     }
     /** 普通战斗步、连点倒计时与达标引爆共用反馈、胜负与保存结果。 */
     private collectBattleStep(battle: BattleSimulation, state: GameState) {
@@ -893,13 +954,20 @@ export class GameSession {
     /** 末击的弹药消耗与本场收益共用同一份候选存档。 */
     private finishBattle(battle: BattleSimulation, next: GameState) {
         this.finishedBattle = battle;
+        // 附加关失守不提交英雄开销、战斗道具、掉落或任务，也不触发村破。
+        if (battle.special && battle.outcome === "LOSE") {
+            finishNight(next, battle.gate);
+            this.submit(next);
+            return;
+        }
         if (this.taskCombat) creditTaskVictory(next, this.taskDate, battle, this.taskCombat);
         const discovery = revealHeroEffects(next, battle.deployedHeroes);
-        // 按成对出手暂记的费用优先于明波结算。只写入这份胜败候选，重试保存不会再次花费。
-        const kidneyCost = battle.caodazhuang?.coinsSpent ?? 0;
+        // 正式失守撤销本场英雄尔币收支。胜利先结算连发，再结算明波，均随同一份候选保存。
+        const won = battle.outcome === "WIN";
+        const kidneyCost = won ? battle.caodazhuang?.coinsSpent ?? 0 : 0;
         if (kidneyCost) spend(next, kidneyCost);
         let gained = 0, lost = 0;
-        for (const change of battle.mingbo?.coinChanges ?? []) {
+        for (const change of won ? battle.mingbo?.coinChanges ?? [] : []) {
             if (change > 0) {
                 earnCoins(next, change);
                 gained += change;
@@ -913,9 +981,10 @@ export class GameSession {
         const item = battle.battleItemUsed ? next.night!.battleItem : undefined;
         const consumed = item && { id: item.id, delta: -1 as const, before: item.stock };
         finishNight(next, battle.gate, battle.special?.coins, this.temporaryTestActive);
-        if (battle.outcome === "WIN" && !this.temporaryTest && next.completed % BBQ.interval === 0)
+        if (!battle.special && !this.temporaryTestActive) issueClinicTicket(next, this.taskDate);
+        if (!battle.special && battle.outcome === "WIN" && !this.temporaryTest && next.completed % BBQ.interval === 0)
             next.bbq = { retry: false };
-        const streak = next.chickenStreak;
+        const streak = battle.special ? undefined : next.chickenStreak;
         if (streak && !streak.failed && streak.wins < streak.target) {
             if (battle.outcome === "LOSE") streak.failed = true;
             else if (!this.temporaryTest) streak.wins++;
@@ -931,7 +1000,7 @@ export class GameSession {
             progress.orders += orders;
             next.summary += `\n收集 ${orders} 份青绿外卖，可到「旭勇宅急送」派送。`;
         }
-        if (battle.mingbo?.coinChanges.length) next.summary += `明波当铺结算，获得 ${gained} 尔币，扣除 ${lost} 尔币。`;
+        if (won && battle.mingbo?.coinChanges.length) next.summary += `明波当铺结算，获得 ${gained} 尔币，扣除 ${lost} 尔币。`;
         next.summary += discovery;
         this.submit(next, false, undefined, consumed);
     }

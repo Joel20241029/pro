@@ -14,7 +14,7 @@ function environment(capable, makePackage) {
         LayaGL: { renderEngine: { getCapable(key) { assert.equal(key, 'astc'); return capable; } } },
         Loader: { IMAGE: 'image', JSON: 'json', preLoadedMap: {} }, WrapMode: { Clamp: 1 },
         URL: { formatURL(url) { return url; } }, PAL: { fs: { async readFile(file, encoding) {
-            reads.push({ file, encoding }); return '{"purpose":"stage"}';
+            reads.push({ file, encoding }); return JSON.stringify({purpose:"stage",frameRows:[]});
         } } },
         loader: {
             loadPackage(root, progress) { calls.push(root); return makePackage(progress, calls.length); },
@@ -52,7 +52,7 @@ test('each stage resolves to its own KTX or existing logical metadata and movie 
         'resources/gameplay/village/buildings/building_upgrade.mc'
     ]);
     assert.deepEqual(reads, [{ file: 'resources/gameplay/night/enemies/frames.bin', encoding: 'utf8' }]);
-    assert.deepEqual(loads[2].registered, { purpose: 'stage' });
+    assert.deepEqual(loads[2].registered, { purpose: 'stage', frames: Object.create(null) });
     assert.deepEqual(Laya.Loader.preLoadedMap, {});
     assert.equal(loads[0].options.ignoreCache, true);
     assert.deepEqual(loads[0].options.propertyParams, { premultiplyAlpha: false, wrapModeU: 1, wrapModeV: 1 });
@@ -105,4 +105,18 @@ test('only the exact cached texture releases the independent atlas GPU bitmap', 
     assert.deepEqual(events, []);
     releaseLoadedResource(url, current);
     assert.deepEqual(events, [current, url]);
+});
+
+test('both native frame tables round-trip all atlas metadata including ground contacts and nine-slices', async () => {
+    const { nativeMetadata } = await import('../../../res/tools/prepare-native-subpackages.mjs');
+    const fs = require('node:fs'), path = require('node:path');
+    for (const [stage, file] of [['village', 'map/frames.bin'], ['night', 'enemies/frames.bin']]) {
+        const { resources, loads } = environment(true, async () => true);
+        const source = fs.readFileSync(path.resolve(__dirname, '../../../res/bundles', file));
+        const encoded = nativeMetadata(file, source);
+        assert(encoded.length < source.length / 2);
+        Laya.PAL.fs.readFile = async () => encoded.toString();
+        await resources.load(stage, file, {type: 'json'});
+        assert.deepEqual(JSON.parse(JSON.stringify(loads[0].registered)), JSON.parse(source));
+    }
 });

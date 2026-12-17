@@ -34,7 +34,8 @@ export const TOWER_VIEW = {
     sixTowerDisplayBoost: 1.20, sixTowerGateCaptionGap: 14,
     // 当前六塔直道使用完整的六塔目标比例；常见竖屏约比 .91 档大 6%，短屏仍由三排武器和铭牌净空限制。
     // 中排优先按远段是近段 85% 排布，净空不足时以武器及文字边缘为准。数值仅影响画面塔位和尺寸。
-    centeredRows: { lift: [36, 55, 74], scale: 1, farGapRatio: .85, topHudGap: 4 },
+    // 六塔透视图右岸先出现，左岸按塔的显示倍率下移。基准差约占一排间距的三成，增大会挤占可用于塔身的高度。
+    centeredRows: { lift: [36, 55, 74], scale: 1, farGapRatio: .85, topHudGap: 4, stagger: 64 },
     // 放大后的武器最高轮廓与顶栏之间预留空间。
     hudClearance: 176, hudEdgePadding: 8,
     // 塔脚离逻辑路边的余量含美术加宽的土路外沿及底座可见宽度。

@@ -1,7 +1,17 @@
 export type WaveEnemyKind = "enemy_raider" | "enemy_runner" | "enemy_armored" | "enemy_boar" | "enemy_disruptor" | "enemy_chief" | "enemy_commander" | "enemy_wolfking" | "enemy_tuskking" | "enemy_shaman";
 /** 仅由南楼大叔扔出。与自然波次的来敌使用同一命中体系，但拥有自己的立绘、动作和落点。 */
 export const BUTTON_RABBIT_KIND = "enemy_button_rabbit";
-export type EnemyKind = WaveEnemyKind | typeof BUTTON_RABBIT_KIND;
+/** 狗不理包子按确认稿使用独立名额，属性取同波史莱姆。改距离会影响停步点，改秒数会同步改变出手与投影节奏。
+ * 两投与贴门合计至多损失 4 耐久，按普通史莱姆一次撞门的预算设计。 */
+export const GOUBULI = {
+    kind: "enemy_goubuli", base: "enemy_raider", hp: .8, speed: .85, gate: 1,
+    targets: [{ progress: .35, damage: 1 }, { progress: .70, damage: 2 }],
+    windup: .76, recovery: .46, flight: .8, close: .9,
+    // 以十二波首领周期分档。各档在最小到最大数量之间等概率抽取，后期不再增加。
+    bands: [{ from: 13, min: 1, max: 1 }, { from: 25, min: 1, max: 2 },
+        { from: 49, min: 2, max: 2 }, { from: 73, min: 2, max: 3 }]
+} as const;
+export type EnemyKind = WaveEnemyKind | typeof BUTTON_RABBIT_KIND | typeof GOUBULI.kind;
 export interface EnemyDefinition {
     name: string; brief: string; hp: number; speed: number; gate: number; cost: number; weight: number; unlock: number;
     boss: boolean; summon: boolean; disrupt: boolean;
@@ -18,13 +28,18 @@ export const BAMBOO_COPTER = {
 } as const;
 /** 跃露蛙是自然来敌的移速基准。纽扣兔共用这一敌种的基础属性口径，战斗中再应用独立生命比例。 */
 const FAST_RUNNER = { name: "跃露蛙", brief: "短跳快速突进", hp: 24, speed: 70, gate: 6, cost: 2, weight: 3, unlock: 2, boss: false, summon: false, disrupt: false };
-/** doc/tech/28 已确认5小怪+5首领。旧单位数值保持；野猪为3预算厚血撞门单位。
+/** 狗不理包子占用一个史莱姆名额，静态图鉴与战斗都以该单位为基准。 */
+const SLIME = { name: "田埂史莱姆", brief: "基础来敌", hp: 36, speed: 36, gate: 8, cost: 1, weight: 6, unlock: 1, boss: false, summon: false, disrupt: false };
+/** doc/tech/28 的原始5小怪+5首领。旧单位数值保持；野猪为3预算厚血撞门单位。
  * 首领统一12预算，每12夜轮换：以原匪首及4次召唤的综合压力为参照，分别突出速度、撞门和集火。
  * brief 是战前列表的定位提示，与实际能力一致，颜色和饰物不赋予额外属性。
  * summon/disrupt 复用原有能力，无新战斗机制。改动数值须跑300夜模拟并升级配置版本。
  */
 export const ENEMIES: Record<EnemyKind, EnemyDefinition> = {
-    enemy_raider: { name: "田埂史莱姆", brief: "基础来敌", hp: 36, speed: 36, gate: 8, cost: 1, weight: 6, unlock: 1, boss: false, summon: false, disrupt: false },
+    enemy_raider: SLIME,
+    [GOUBULI.kind]: { ...SLIME, name: "狗不理包子", brief: "沿途投两次包子，城门扣 1、2 点",
+        hp: Math.round(SLIME.hp * GOUBULI.hp), speed: SLIME.speed * GOUBULI.speed,
+        gate: GOUBULI.gate, weight: 0, unlock: GOUBULI.bands[0].from },
     enemy_runner: FAST_RUNNER,
     [SNAIL_TAUNT.kind]: { name: "泥壳田螺", brief: "首次嘲讽最多两座防塔", hp: 160, speed: 22, gate: 18, cost: 5, weight: 2, unlock: 4, boss: false, summon: false, disrupt: false },
     enemy_boar: { name: "撞头芋", brief: "蓄力后沿路冲锋一次", hp: 100, speed: 28, gate: 14, cost: 3, weight: 2, unlock: 6, boss: false, summon: false, disrupt: false },

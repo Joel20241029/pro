@@ -36,28 +36,6 @@
                 "_$uuid": "77f01e64-02fb-a53c-7dfc-c9b30dc86adc",
                 "_$type": "Texture"
               }
-            },
-            {
-              "_$id": "a2c1575e",
-              "_$type": "Sprite",
-              "name": "Loop:motion_house_smoke",
-              "x": 37.2,
-              "y": -25.7,
-              "width": 59.2,
-              "height": 56.0,
-              "texture": {
-                "_$uuid": "7c52856c-09f1-4595-56e2-e69938566072",
-                "_$type": "Texture"
-              },
-              "_$comp": [
-                {
-                  "_$type": "AnimatorClip2D",
-                  "clip": {
-                    "_$uuid": "068ee65b-f485-4791-88bd-87e719ae37b4"
-                  },
-                  "autoPlay": false
-                }
-              ]
             }
           ]
         },
@@ -66,9 +44,9 @@
           "_$type": "Sprite",
           "name": "VisualBounds",
           "x": 10.0,
-          "y": -25.7,
+          "y": 12.0,
           "width": 108,
-          "height": 145.7,
+          "height": 108.0,
           "visible": false
         },
         {

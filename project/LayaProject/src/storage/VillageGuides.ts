@@ -7,11 +7,11 @@ const GUIDE_SAVE_VERSION = 1;
 export type GuideTrack = "backpack" | "shop" | "tacticChange" | "tacticAction" | "patrolLaunch"
     | "firstNight" | "firstCast" | "firstBuild" | "itemUse"
     | "skillStar" | "extraTactic" | "heroLifespan"
-    | "callPager" | "airdrop" | "nightAction" | "castAction" | "buildAction"
+    | "callPager" | "rewindTape" | "usePermit" | "airdrop" | "nightAction" | "castAction" | "buildAction"
     | "claim" | "starAction" | "extraSlotAction" | "essenceAction" | "game521Start" | "lootSale"
     // 修门工具在提交成功后单独记录。首次共享说明独立于战技施放。
     | "gateAction" | "gateKitAction" | "groupChatIntro"
-    | "game521Visit" | "chickenStreakVisit" | "expressVisit" | "expressUnlock" | "expressSend" | "expressClaim";
+    | "clinicVisit" | "game521Visit" | "chickenStreakVisit" | "expressVisit" | "expressUnlock" | "expressSend" | "expressClaim";
 interface GuideSave { version: number; villageId: string | null; progress: Partial<Record<GuideTrack, number>>; }
 
 export function clearVillageGuides(port: StoragePort) {

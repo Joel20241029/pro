@@ -1,0 +1,40 @@
+{
+  "title": "宋氏电疗 · 欠电",
+  "sampleRate": 22050,
+  "durationSeconds": 0.2,
+  "mp3Bitrate": "40k",
+  "synthesis": {
+    "seed": 3712,
+    "peak": 0.74,
+    "notes": [
+      {
+        "voice": "snap",
+        "at": 0,
+        "length": 0.035,
+        "fromHz": 2450,
+        "toHz": 620,
+        "gain": 0.65,
+        "decay": 3
+      },
+      {
+        "voice": "arc",
+        "at": 0.003,
+        "length": 0.18,
+        "fromHz": 420,
+        "toHz": 105,
+        "gain": 0.86,
+        "decay": 1.3
+      },
+      {
+        "voice": "snap",
+        "at": 0.067,
+        "length": 0.04,
+        "fromHz": 1800,
+        "toHz": 780,
+        "gain": 0.37,
+        "decay": 2.6
+      }
+    ]
+  },
+  "bundle": "activity"
+}

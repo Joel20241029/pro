@@ -104,19 +104,6 @@ def click_samples(score):
     return samples
 
 
-def tower_samples(score):
-    rate, length, voice = score['sampleRate'], score['durationSeconds'], score['synthesis']
-    rng = random.Random(voice['noiseSeed'])
-    samples, smooth = [], 0.0
-    for i in range(round(rate * length)):
-        t = i / rate
-        smooth = smooth * .65 + rng.uniform(-1, 1) * .35
-        env = min(1, t / voice['attackSeconds']) * (1 - t / length) ** 2
-        phase = 2 * math.pi * (voice['frequencyHz'] * t - voice['sweepHz'] * t * t / (2 * length))
-        samples.append(env * (smooth * voice['noiseGain'] + math.sin(phase)))
-    return samples
-
-
 def master_samples(score):
     # 使用批准的母带及其校验值，确保资源重建时保留试听音色和时长。
     master = root / score['masterWav']
@@ -210,6 +197,10 @@ def short_cue_samples(score):
             filtered += .22 * (noise - filtered)
             if voice == 'water':
                 signal = 1.5 * filtered + .31 * math.sin(phase + .35 * math.sin(phase * .73))
+            elif voice == 'arc':
+                # 电弧的脉冲底噪与调频嗡鸣，音高由每次放电曲线控制。
+                buzz = math.tau * 53 * i / rate
+                signal = (.72 * math.sin(phase + 1.8 * math.sin(buzz)) + .31 * (noise - filtered) + .26 * math.sin(phase * 2.04)) * (.74 + .26 * math.cos(buzz))
             elif voice == 'snap':
                 signal = .72 * (noise - filtered) + .43 * math.sin(phase) + .19 * math.sin(phase * 2.6)
             elif voice == 'bell':
@@ -239,8 +230,10 @@ def build(name, render):
     package_file = f'{name}.mp3'
     output = root / 'audio' / ('activity' if score['bundle'] == 'activity' else '') / package_file
     output.parent.mkdir(parents=True, exist_ok=True)
+    # 防塔炮声按平均码率分配起音与余响的容量。只移除 ID3，保留 Xing 的编码延迟与补齐信息。
+    mode = ['-abr', '1', '-id3v2_version', '0'] if score.get('mp3Mode') == 'abr' else []
     subprocess.run(['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-i', str(wav_path),
-                    '-codec:a', 'libmp3lame', '-b:a', score['mp3Bitrate'], '-ac', '1', '-ar', str(rate),
+                    '-codec:a', 'libmp3lame', *mode, '-b:a', score['mp3Bitrate'], '-ac', '1', '-ar', str(rate),
                     '-map_metadata', '-1', str(output)], check=True)
     subprocess.run(['ffmpeg', '-v', 'error', '-i', str(output), '-f', 'null', '-'], check=True)
     return {'title': score['title'], 'source': score_path.relative_to(root).as_posix(), 'generator': 'tools/build-audio.py',
@@ -249,11 +242,11 @@ def build(name, render):
             'bytes': output.stat().st_size, 'sha256': hashlib.sha256(output.read_bytes()).hexdigest(),
             'sourceSha256': hashlib.sha256(score_path.read_bytes()).hexdigest(), 'sourcePeak': source_peak,
             'sourceBoundaryDifference': abs(pcm[-1] - pcm[0]) / 32768,
-            'license': 'Original score and synthesis; no third-party samples', 'phoneListeningVerified': False}
+            'license': score.get('license', 'Original score and synthesis; no third-party samples'), 'phoneListeningVerified': False}
 
 
 tracks = [build('village_loop', village_samples), build('battle_loop', battle_samples), build('ui_click', click_samples),
-          build('tower_fire', tower_samples), build('enemy_defeat', master_samples)]
+          build('tower_fire', master_samples), build('enemy_defeat', master_samples)]
 if tracks[-1]['bytes'] > 3_000:
     raise ValueError('Enemy defeat sound exceeded the approved 3 KB target')
 tracks.extend([build('patrol_flight', patrol_flight_samples), build('patrol_landing', patrol_landing_samples)])
@@ -277,7 +270,13 @@ tracks.extend(game521)
 # 已确认的 4.615 秒原创快板母带。32 kbps 单声道走活动音频目录，保留可重建的无损源。
 tracks.append(build('express_kuaiban', master_samples))
 # 吃腰子按接触帧播放短音，两种咬串声交替；卡片揭晓与失败复用现有声音。
+tracks.extend(build(f'clinic_{cue}', short_cue_samples) for cue in ('low', 'hit', 'hot'))
 tracks.extend(build(f'bbq_{cue}', short_cue_samples) for cue in ('bite', 'chew', 'flick', 'oops', 'gold', 'wood'))
+# 独立按键和短循环，倒带起手和收尾共用同一按键声。
+tracks.extend(build(f'rewind_{cue}', short_cue_samples) for cue in ('snap', 'motor'))
+# 开村原声按整段乐谱播放一次，不参与循环音乐的时长预算。
+tracks.append(build('first_summer', master_samples))
+tracks[-1]['license'] = 'Original composition rendered with software instruments'
 report = {'tracks': tracks, 'bytes': sum(track['bytes'] for track in tracks)}
 (root / 'audio/manifest.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
 if args.sync:

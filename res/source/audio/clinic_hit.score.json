@@ -1,0 +1,58 @@
+{
+  "title": "宋氏电疗 · 命中",
+  "sampleRate": 22050,
+  "durationSeconds": 0.45,
+  "mp3Bitrate": "40k",
+  "synthesis": {
+    "seed": 3713,
+    "peak": 0.74,
+    "notes": [
+      {
+        "voice": "snap",
+        "at": 0,
+        "length": 0.035,
+        "fromHz": 2450,
+        "toHz": 620,
+        "gain": 0.65,
+        "decay": 3
+      },
+      {
+        "voice": "arc",
+        "at": 0.003,
+        "length": 0.22,
+        "fromHz": 360,
+        "toHz": 1010,
+        "gain": 0.86,
+        "decay": 1.3
+      },
+      {
+        "voice": "snap",
+        "at": 0.067,
+        "length": 0.04,
+        "fromHz": 1800,
+        "toHz": 780,
+        "gain": 0.37,
+        "decay": 2.6
+      },
+      {
+        "voice": "bell",
+        "at": 0.094,
+        "length": 0.17,
+        "fromHz": 1046,
+        "toHz": 1046,
+        "gain": 0.48,
+        "decay": 3
+      },
+      {
+        "voice": "bell",
+        "at": 0.17,
+        "length": 0.26,
+        "fromHz": 1568,
+        "toHz": 1568,
+        "gain": 0.56,
+        "decay": 3.9
+      }
+    ]
+  },
+  "bundle": "activity"
+}

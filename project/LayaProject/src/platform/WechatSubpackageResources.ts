@@ -41,7 +41,23 @@ export class WechatSubpackageResources {
             // 元数据以 .bin 打进原生分包，内容是 UTF-8 JSON，直接读取包内文件名。
             const text = await Laya.PAL.fs.readFile(url, "utf8") as string;
             const key = Laya.URL.formatURL(url);
-            Laya.Loader.preLoadedMap[key] = JSON.parse(text);
+            const data = JSON.parse(text);
+            // 对应 prepare-native-subpackages 的固定列，交给 SpriteFrames 前恢复原始 v4 帧表。
+            if (file.endsWith("/frames.bin")) {
+                const frames = Object.create(null);
+                for (const [id, page, x, y, w, h, sw, sh, ox, oy, px, py, nineSlice, rotated, gx, gy, ratio] of data.frameRows) {
+                    frames[id] = {
+                        page: data.pages[page].id, rect: { x, y, w, h }, sourceSize: { w: sw, h: sh },
+                        trimOffset: { x: ox, y: oy }, pivot: { x: px, y: py }, nineSlice
+                    };
+                    if (rotated) frames[id].rotated = true;
+                    if (gx != null) frames[id].groundContact = { x: gx, y: gy };
+                    if (ratio !== undefined) frames[id].standingWidthRatio = ratio;
+                }
+                delete data.frameRows;
+                data.frames = frames;
+            }
+            Laya.Loader.preLoadedMap[key] = data;
             try { return await Laya.loader.load(url, options); }
             finally { delete Laya.Loader.preLoadedMap[key]; }
         }

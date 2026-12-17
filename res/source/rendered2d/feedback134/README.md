@@ -1,7 +1,3 @@
-# 箭击序列与村务图标
+# 公用命中核心图
 
-- `fx_impact_arrow_1.png` 至 `fx_impact_arrow_5.png` 为箭尖接触的暖金尖星和短火星。
-- `icon_baby_cry.png` 为床中婴儿的世界提示。
-- 石塔与寒塔现在分别使用正式的八帧石尘与冰晶序列。原五帧版本已清理。
-
-可编辑的颜色、轨迹、关键帧和叠层保存在 [Pillow 绘制脚本](../../../tools/hd2d/render-night-feedback.py)。运行脚本时将输出目录作为首个参数。箭击原画布为 80×80，接触点为（40，40）。正式配方裁边后将动画导入守夜分包。
+0194 保留第三格的母版形状。这里的 80 像素源由 tools/hd2d/render-night-feedback.py 生成。现役图由 production/cartoon-v1 的登记和 render-cartoon.py 提供 320 像素原稿，交付时由 runtime-texture-sizes.mjs 采样到 192。核桃和秋葵的独立第三格保留在 production/tower-ammo。三组均使用 ImpactBurst.ts 绘制外层粒子，时长由 FeedbackConfig.ts 控制，见 doc/tech/72_轻量命中与分包索引.md。

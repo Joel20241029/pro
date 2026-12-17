@@ -1,3 +1,4 @@
+import { CLINIC } from "../config/ClinicConfig";
 import { PATROL_SKILL_CARDS } from "../config/CardDrawConfig";
 import { FEATURE_WINS } from "../config/DailyTaskConfig";
 import { CHICKEN_STREAK } from "../config/ChickenStreakConfig";
@@ -114,13 +115,14 @@ export function prepareBossTrial(s: GameState, kind: EnemyKind) {
 /** 只作用于内存场景的副本，保留出战配置，去掉目标波次尚无法容纳的历史引用。 */
 export function adaptTemporaryTestWave(s: GameState) {
     const heroes = s.heroCards!;
-    for (const hero of Object.values(heroes.living)) hero.lived = Math.min(hero.lived, s.completed);
+    for (const hero of Object.values(heroes.living)) hero.lived = Math.min(hero.lived, s.completed + s.defeats);
     if (heroes.wish !== undefined && !heroCardPool(s.completed).some(hero => hero.actorId === heroes.wish)) {
         delete heroes.wish; heroes.wishMisses = 0;
     }
     delete s.deliveryUnlocked; delete s.songLeiUnlocked; delete s.zhaoUnlocked;
     delete s.ernanUnlocked; delete s.zhaiyiUnlocked; delete s.erbaiUnlocked;
     // 回跳只调整临时村庄。目标波次不足以承载已取得的连胜时，原活动留在实际村庄。
+    if (s.completed < CLINIC.unlockWaves) delete s.clinic;
     if (s.chickenStreak && s.completed < CHICKEN_STREAK.unlockWaves + s.chickenStreak.wins) delete s.chickenStreak;
     s.summary = "";
 }

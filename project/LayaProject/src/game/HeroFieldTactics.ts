@@ -11,7 +11,7 @@ import { ERBAI, erbaiTargets } from "../config/ErbaiHeroConfig";
 import { ERNAN } from "../config/ErnanHeroConfig";
 import { HERO, SONGLEI, ZHIZHUO_WHIRL } from "../config/HeroConfig";
 import { HERO_SKILLS } from "../config/HeroSkillConfig";
-import { HERO_FIELD, HERO_SKILL_TACTICS, TEAM_DECISIONS, type HeroDecisionRules } from "../config/HeroTeamConfig";
+import { HERO_FIELD, HERO_SKILL_TACTICS, TEAM_DECISIONS, usesTeamForecasts, type HeroDecisionRules } from "../config/HeroTeamConfig";
 import { LONGLONG } from "../config/LonglongHeroConfig";
 import { XUCHAO } from "../config/XuchaoHeroConfig";
 import { ZHAIYI } from "../config/ZhaiyiHeroConfig";
@@ -210,7 +210,7 @@ export class HeroFieldTactics {
 
     deliveryAim(actor: FieldActor, threat: FieldThreat, release: number, contact: number) {
         // 沿用原有提前量，仅将匀速直线投影换成此时可知的真实运动轨迹。
-        if (this.decisionRules === HERO_FIELD.decisionRules && threat.specialMotion)
+        if (usesTeamForecasts(this.decisionRules) && threat.specialMotion)
             return this.at(threat, release + Math.round((contact - release) * DELIVERY.lead));
         const enemy = threat.target.enemy, defenseSlow = release < this.tick + enemy.slowTicks ? enemy.slow : 0;
         const slow = Math.max(defenseSlow, deliveryEnemySlow(enemy, release), (actor.teamBoost ?? actor.dance)?.at(release).enemySlow ?? 0);
